@@ -80,7 +80,7 @@ void test_pairing() {
     check(!pairs.MoveChild(base, b) && pairs.MoveChild(other, b) && pairs.GetChildren(base) == std::vector{a}
           && pairs.GetParent(b) == other && !pairs.RemoveChild(base, b), "move by full key");
     check(!pairs.MoveChild(invalid, b) && !pairs.GetNumChildren(other) &&
-          reports == std::vector{pairs.added, pairs.added, pairs.removed, pairs.added, pairs.removed},
+          reports == std::vector<unsigned>{pairs.added, pairs.added, pairs.removed, pairs.added, pairs.removed},
           "moving to invalid removes the previous pairing before failed add");
     pairs.Reset();
     check(!pairs.GetNumChildren(base) && pairs.GetParent(a) == invalid && reports.size() == 5,

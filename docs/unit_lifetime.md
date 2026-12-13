@@ -42,6 +42,27 @@ Keep them in sync when importing state.
   `auto_siege` (the unit ability ABILITY_AUTO_SIEGE) and `at_war`
   to current state. Pairing and siege report subscribers are optional.
 
+## Overstacking scan
+
+`Processor::DoOverstackedCheck` at `0x2b5c3d0` returns immediately for
+a human. For other players it snapshots unit IDs, finds each again by
+slot, reads the unit's fortification and inspects its current map layer.
+The comparison at `0x2b5c51c` skips the count when `CanShareLocation`
+returns false. The stock XP2 function at `0x2c43290` always returns false.
+This leaves the unit-limit and fortification comparison unreachable,
+including its early exit via `ValidateRange`. Even a crowded stack stays
+in place. Each found unit reaches `DoDelayedDeath` through manager slot
++0x80, confirmed by the ELF relocation at `0x3ab31c0`.
+
+Pass the same map, player roster and unit manager as the placement rules.
+This is an explicit cleanup boundary. Inspection of the pinned library
+found no direct call or dynamic relocation to this exported processor
+function. The player activation path instead dispatches [forced rebase](improvement_capture.md).
+The [tests](../tests/placement_rules.cpp) use synthetic units on the live
+map and check human exclusion, adjacent erasures, surviving stacks, reports
+and unchanged gameplay and map RNG. The [records](functions/placement_rules.tsv)
+are based on static inspection. No engine comparison covers this scan.
+
 ## Creation with coordinates
 
 `Manager::Create` follows Player::Units::Create at 0x2ba5450. It calls the

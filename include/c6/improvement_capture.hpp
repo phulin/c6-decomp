@@ -16,8 +16,8 @@ struct DistrictWork;
 struct ObjectPairing {
     using Key = NotificationTarget;
     static constexpr Key invalid{-1, 0, UINT32_MAX};
-    static constexpr std::uint32_t added = 0x9442ce92, removed = 0x67872549;
-    std::function<void(std::uint32_t subtype, Key parent, Key child)> report{};
+    enum Event : std::uint32_t { added = 0x9442ce92, removed = 0x67872549 };
+    std::function<void(Event subtype, Key parent, Key child)> report{};
     components::Game* game = nullptr;
     void Initialize(components::Game*);
     void Reset();
@@ -79,6 +79,10 @@ struct ImprovementCapture {
     std::function<void(TurnUnit&, bool delayed, Id killer)> kill{};
     // Subscribes to both builder writes. Keep the plot view live across them.
     std::function<void(PlotCoord, Id type, Id owner, Id city, bool)> set_improvement{};
+
+    // Bound captures read layered occupancy and dispatch loss through the same manager.
+    unit_lifetime::Manager* units = nullptr;
+    void BindUnits(unit_lifetime::Manager&);
 
     [[nodiscard]] std::span<const Id> GetImprovementPlots() const noexcept;
     [[nodiscard]] bool IsOccupiedByEnemy(Id index, bool major_only) const;

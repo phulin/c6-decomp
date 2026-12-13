@@ -458,6 +458,7 @@ struct Unit {
     [[nodiscard]] bool GetIgnoreTerrainCost() const;
     [[nodiscard]] std::int32_t GetOriginalOwner() const;
     void SetOriginalOwner(std::int32_t);
+    [[nodiscard]] std::vector<std::int32_t> GetInvalidTerrains() const;
     [[nodiscard]] bool GetInvalidTerrain(std::int32_t index) const;
     [[nodiscard]] bool IsCargo() const;
     // Linux XP2 RVA 0x2b5cb10
@@ -926,11 +927,18 @@ struct Placement {
     [[nodiscard]] bool CanEmbark(const Unit&) const;
     [[nodiscard]] bool AreTheSameType(std::int32_t a, std::int32_t b) const;
     [[nodiscard]] bool AreUnitsOfSameType(const Unit&, const Unit&, bool) const;
+    [[nodiscard]] static bool CanShareLocation(const Unit*, const Unit*) noexcept;
+    [[nodiscard]] static std::int32_t Validate(const Unit*, bool) noexcept;
+    [[nodiscard]] static std::int32_t ValidateRange(const Unit*, std::int32_t, bool) noexcept;
     [[nodiscard]] bool AreRivalUnits(const Unit&, const Unit&) const;
     [[nodiscard]] std::uint32_t GetFriendlyUnitsOfTypeCount(const Unit&, Occupants, bool) const;
     [[nodiscard]] std::uint32_t GetFriendlyUnitsOfTypeCount(Occupants, bool) const;
     [[nodiscard]] std::uint32_t GetVisibleOpposingUnits(std::int32_t player, Occupants,
         std::vector<const Unit*>& result) const;
+    [[nodiscard]] std::uint32_t GetVisibleOpposingUnits(std::int32_t player, std::span<Unit* const>,
+        std::vector<Unit*>& result) const;
+    [[nodiscard]] bool HasVisibleEnemyUnit(std::int32_t player, Occupants) const;
+    [[nodiscard]] bool HasVisibleEnemyUnit(std::int32_t player, Occupants, bool* obstructs) const;
     [[nodiscard]] bool HasEnemyUnit(std::int32_t player, Occupants) const;
     [[nodiscard]] bool HasRivalUnit(const Formation&, Occupants) const;
     [[nodiscard]] bool HasVisibleEnemyUnit(const Formation*, Occupants) const;

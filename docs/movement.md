@@ -213,6 +213,11 @@ The evidence starts with the local c6-re notes `linux-unit-placement.md`,
 inventory call edges, including the general options beyond shore flags
 1 and 129. The [function records](functions/units.tsv) map entries to tests.
 
+* `Unit::GetInvalidTerrains` at `0x2c27ba0` returns a separate list of set
+  terrain indices, from lowest to highest. Placement reads individual
+  bits of that same mask. `Validate` and `ValidateRange` at `0x2c42d50`
+  and `0x2c42d60` simply return placement result 1, even for a null unit.
+  See the [overstacking scan](unit_lifetime.md#overstacking-scan).
 * Unit placement at `0x2c424c0` accumulates impassability, invalid terrain,
   domain and spy restrictions. A naval unit can use a land city with a
   matching domain mask or option 0x80. Land units on water need individual
@@ -250,7 +255,11 @@ inventory call edges, including the general options beyond shore flags
   hidden visibility but still requires valid coordinates and an eligible
   definition when the player has visibility state. Path obstruction uses
   a separate list at `0x2c434b0`. A war enemy suppresses the rivalry check
-  even if the enemy is a civilian that does not obstruct.
+  even if the enemy is a civilian that does not obstruct. The editable
+  list overload at `0x2c435a0` also clears its output before checking
+  player validity and keeps repeated visible entries. The player overloads
+  at `0x2c43730` and `0x2c43870` test only war enemies. The latter clears
+  its optional obstruction flag even when the visible list is empty.
 * Shore legality at `0x2bedd70` and `0x2bedeb0` checks cached formation
   capability, source neighbors, directional cliffs with city and escort
   exceptions, then formation placement. Embark grants check the current

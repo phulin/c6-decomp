@@ -30,6 +30,7 @@
 #include "c6/dismissal_commands.hpp"
 #include "c6/trade.hpp"
 #include "c6/unit_activation.hpp"
+#include "c6/unit_lifetime.hpp"
 #include "c6/production.hpp"
 
 #include <algorithm>
@@ -1891,6 +1892,44 @@ void Processor::EndTurn(TurnEffects& effects) {
     if (effects.diplomacy) diplomacy::SessionSetup::TurnEnded{*effects.diplomacy}(turn);
     effects.EndWorldTurn(turn);
     autoplay.EndTurn(effects);
+}
+
+// Linux XP2 RVA 0x2b5c3d0
+void Processor::DoOverstackedCheck(std::int32_t id, unit_lifetime::Manager& manager,
+                                   const movement::Placement& rules) const {
+    if (players.at(id).human) return;
+    auto& grants = manager.world.grants;
+    auto player = grants.players.find(id);
+    if (player == grants.players.end()) return;
+    auto& roster = player->second;
+    std::vector<movement::Id> ids;
+    roster.GetUnitIDs(ids);
+    for (auto key : ids) {
+        auto* unit = roster.FindByID(key);
+        if (!unit) continue;
+        const auto turns = fortify::GetFortifyTurns(unit->operations);
+        (void)unit->GetPlot(rules.map);
+        const auto location = unit->GetLayeredLocation(grants.occupants);
+        const auto residents = grants.occupants.GetUnits(location);
+        const auto& moving = roster.movement.units.at(unit->GetID());
+        bool over_limit = false;
+        for (auto resident : residents) {
+            const auto* other = manager.EditUnit(resident);
+            if (!other || unit == other || other->GetOwner() != unit->GetOwner()) continue;
+            const auto& peer = roster.movement.units.at(other->GetID());
+            // The XP2 sharing predicate is constant false. Keep the caller's
+            // positive test, fortification tie and whole-scan early return.
+            if (!rules.CanShareLocation(&moving, &peer)) continue;
+            const auto occupants = rules.occupants(location.location, location.layer);
+            if (rules.GetFriendlyUnitsOfTypeCount(moving, occupants, false) > rules.plot_unit_limit &&
+                fortify::GetFortifyTurns(other->operations) >= turns) over_limit = true;
+        }
+        if (over_limit) {
+            (void)rules.ValidateRange(&moving, 1, true);
+            return;
+        }
+        manager.DoDelayedDeath(*unit);
+    }
 }
 
 // Linux XP2 RVA 0x2b5ac00

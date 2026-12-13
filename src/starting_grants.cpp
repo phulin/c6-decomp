@@ -881,7 +881,7 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
         else effects->remove(*actor, from);
         if (layer == 0) {
             --(*counts)[prior];
-            if (turn) std::erase(bases->owner.plots[prior].layer_zero, turn);
+            if (turn && !bases->owner.units) std::erase(bases->owner.plots[prior].layer_zero, turn);
         }
         if (layer != -1 && !destination.IsValid()) {
             if (sight) sight->UpdateMap(*unit, from, false);
@@ -917,7 +917,7 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
         occupants->AddUnit(key, destination, layer, map);
         if (layer == 0) {
             ++(*counts)[map.GetPlotIndex(destination)];
-            if (turn) bases->owner.plots[dest->index].layer_zero.push_back(turn);
+            if (turn && !bases->owner.units) bases->owner.plots[dest->index].layer_zero.push_back(turn);
         }
     } else effects->add(*actor, destination);
 

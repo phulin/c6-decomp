@@ -3,6 +3,7 @@ rva	implementation	test	status	limits
 0x26b17f0	c6::skip_turn::PathNode::Clear	tests/skip_turn.cpp ResultNodes	implemented	-
 0x2882f20	c6::found_city::ExpelOptions::ExpelOptions	tests/placement_rules.cpp options	implemented	-
 0x2a4eb20	c6::components::PlacementRules::ChangeUnitLayer	tests/placement_rules.cpp lifecycle	implemented	Container, zero-layer counts and local layer views share the same roster.
+0x2b5c3d0	c6::Processor::DoOverstackedCheck	tests/placement_rules.cpp overstacked	implemented	Explicit call. The stock sharing gate prevents range validation. Nonhuman units run delayed-death cleanup.
 0x2bbab40	c6::visibility::Instance::Layer::MoveCopy	tests/visibility.cpp layer_storage	implemented	Transfers vector storage. Source retains identifiers and width.
 0x2bbc0d0	c6::visibility::Instance::Layer::Layer(id,index)	tests/visibility.cpp layer_storage	implemented	-
 0x2bbc980	c6::visibility::Instance::Layer::Layer(move)	tests/visibility.cpp layer_storage	implemented	-
@@ -33,3 +34,10 @@ rva	implementation	test	status	limits
 0x2bf0e30	c6::components::PlacementRules::ExpelFilter::operator()	tests/placement_rules.cpp options	implemented	-
 0x2bf0ec0	c6::found_city::Record::GetLastBarbarianInvasionTurn	tests/placement_rules.cpp approach	implemented	-
 0x2bf0ed0	c6::found_city::Record::SetLastBarbarianInvasionTurn	tests/placement_rules.cpp approach	implemented	-
+0x2c27ba0	c6::movement::Unit::GetInvalidTerrains	tests/movement.cpp CheckUnitPlacement, tests/placement_rules.cpp activation	implemented	Live unit terrain mask in definition index order.
+0x2c42d50	c6::movement::Placement::Validate	tests/movement.cpp CheckStacking	implemented	Constant placement result 1.
+0x2c42d60	c6::movement::Placement::ValidateRange	tests/movement.cpp CheckStacking	implemented	Constant placement result 1.
+0x2c43290	c6::movement::Placement::CanShareLocation	tests/movement.cpp CheckStacking	implemented	Constant false in Linux XP2.
+0x2c435a0	c6::movement::Placement::GetVisibleOpposingUnits(mutable)	tests/movement.cpp CheckVisibility	implemented	Resolved editable occupants, player validity and hidden visibility layer.
+0x2c43730	c6::movement::Placement::HasVisibleEnemyUnit(player)	tests/movement.cpp CheckVisibility	implemented	Resolved occupants, visibility and war state.
+0x2c43870	c6::movement::Placement::HasVisibleEnemyUnit(player,obstructs)	tests/movement.cpp CheckVisibility	implemented	Resets obstruction before testing the visible list. Resolved occupants, visibility and war state.

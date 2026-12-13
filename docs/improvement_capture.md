@@ -43,19 +43,29 @@ records. No live capture or engine comparisons cover this path.
 [Rebase](../include/c6/rebase.hpp) borrows the capture manager, the
 [unit container](../include/c6/starting_grants.hpp) and its layer-zero
 counts. Use one player's districts and units in their native list order.
-Keep the capture plot rosters and the unit container consistent. The
-aircraft's turn unit and operation manager must share the same movement
-and operations objects. Give the manager its live formation, path cache,
-map, movement services and owner visibility query.
+When using separate capture plot rosters, keep those lists in sync with
+the unit container. The aircraft's turn unit and operation manager must
+share the same movement and operations objects. Give the manager its live
+formation, path cache, map, movement services and owner visibility query.
 
+* For live units, construct `ImprovementCapture` with the map and
+  `unit_lifetime::Manager::pairings`, then call `BindUnits(manager)`.
+  The lifetime and rebase managers now use the same `ObjectPairing`.
+  Occupation reads layer zero directly for each query, including after
+  placement. A failed rebase notifies the owner before the manager detaches
+  the child and requests delayed death. The unit stays in the roster.
 * `BindCapture` installs the unit lookup and rebase callbacks for the
-  forced pass. Retain the existing notification and kill handlers.
+  forced pass. Supply the notification handler. Unbound captures still
+  require the ground roster and kill handler.
 * `BindChildren` connects the paired-child lookup and the out-of-range
   interceptor call from Move To.
 * `BindAirPlacement` installs the deployed aircraft branch of placement
   on the supplied movement services. Use this binding for aircraft only.
   For mixed units the host can dispatch to `SetAirUnit` for aircraft and
-  the appropriate placement function for other domains.
+  the appropriate placement function for other domains. With `BindUnits`,
+  this also binds live grants and uses their validation when no validator
+  was supplied. Custom movement filters require a movement validator.
+  Keep the same map, occupancy, counts and roster throughout.
 * Keep these borrowed bindings and the list entries stable during calls.
   Supply `end_plot` and the existing sight, move report, improvement,
   fortification and aftermath callbacks. Placement updates the layer
@@ -94,3 +104,12 @@ Option 8 on a deferred move reads the parent from the supplied grants
 query or the live pairing manager. The test checks the parent and movement
 completion before the visibility loss report. Map validation, movement
 cost, visibility and plot-entry subscribers still require bindings.
+
+The activation case in [placement rules](../tests/placement_rules.cpp)
+uses a synthetic district, a ground occupant and an alternate improvement.
+It exercises terrain rejection before placement, repeat activation,
+a successful forced move before unit restoration and a subsequent failed
+rebase. It checks map membership, pairing, reporting order and both RNG
+streams. The test supplies visibility, war, movement costs and turn effects.
+The occupation reads follow `0x2bee850` and `0x2b1d270`, and the loss
+sequence follows `0x2bef760` in the pinned module.

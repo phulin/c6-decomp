@@ -2,6 +2,7 @@
 #include "c6/coastal_raid.hpp"
 #include "c6/diplomacy.hpp"
 #include "c6/upkeep.hpp"
+#include "c6/rebase.hpp"
 #include "unit_owner_fixture.hpp"
 
 #include <iostream>
@@ -89,6 +90,180 @@ void lifecycle() {
     check(rules.ChangeUnitLayer({0, first.id}, center, 3, 0) &&
           !first.GetLocationLayer(g.occupants) && g.layer_zero_counts[index] == 3, "return to zero");
     check(g.InitUnit(1, apostle, center)->layer == 3, "new placement uses the same rule");
+    f.unchanged_rng();
+}
+
+void overstacked() {
+    Fixture f;
+    auto& grants = f.grants;
+    auto& owner = grants.State(0);
+    auto& first = *grants.InitUnit(0, warrior, center);
+    auto& second = *grants.InitUnit(0, warrior, center);
+    auto& other = *grants.InitUnit(1, warrior, center);
+    auto& group = owner.movement.formations.at(*f.moving(first).formation);
+    movement::Placement rules{f.map, group, owner.movement.units, 0, 0};
+    rules.occupants = [](PlotCoord, Id) -> movement::Occupants {
+        throw std::runtime_error("constant sharing gate must precede the stack count");
+    };
+    const auto run = [&] { f.processor.DoOverstackedCheck(0, f.lifetime, rules); };
+    grants.occupants.AddUnit({1, 0x1234}, center, 0, f.map);
+    first.operations.fortify_turns = 1;
+    second.operations.fortify_turns = 2;
+    auto& dead = *grants.InitUnit(0, warrior, {1, 4});
+    auto& last = *grants.InitUnit(0, warrior, {2, 4});
+    const auto dead_id = dead.id;
+    const auto last_id = last.id;
+    f.lifetime.Kill(&dead, true, -1);
+    f.lifetime.Kill(&last, true, -1);
+    f.reports.clear();
+    f.events.clear();
+    f.trace.clear();
+    f.processor.players[0].human = true;
+    run();
+    check(owner.GetCount() == 4 && owner.FindByID(dead_id) && owner.FindByID(last_id) &&
+          f.events.empty() && f.reports.empty() && f.trace.empty(), "human skips cleanup");
+    f.processor.players[0].human = false;
+    f.config.slots[0].status = 1;
+    run();
+    check(owner.GetCount() == 2 && !owner.FindByID(dead_id) && !owner.FindByID(last_id) &&
+          !owner.movement.formations.contains(dead_id) && !owner.movement.formations.contains(last_id) &&
+          owner.unit_slots.released == std::vector<std::uint16_t>{2, 3},
+          "all delayed deaths resolved in snapshot order despite adjacent erases");
+    check(first.GetLocation() == center && second.GetLocation() == center && other.GetLocation() == center &&
+          first.operations.fortify_turns == 1 && second.operations.fortify_turns == 2 &&
+          grants.occupants.GetUnitCount(center, 0) == 4, "no relocation even above the unit limit");
+    run();
+    check(f.events.empty() && f.reports.empty() && f.trace.empty(), "no placement or repeat death signals");
+    f.unchanged_rng();
+}
+
+struct Activation : ActivationEffects {
+    Unit& subject;
+    Hash group;
+    std::vector<PlotCoord> visits;
+
+    Activation(Unit& unit, Hash formation) : subject(unit), group(formation) {}
+    void Run(ActivationStep step) override {
+        check(step != ActivationStep::forced_unit_rebase && step != ActivationStep::improvement_captures,
+              "bound activation uses placement rules");
+    }
+    void CalculateScore(bool) override {}
+    void ActivateAIControl(bool) override {}
+    std::span<const Hash> CityOrder() const override { return {}; }
+    ActivationCity* FindCity(Hash) override { return nullptr; }
+    void ActivateCity(Hash) override {}
+    void TransferCityByCulturalIdentity(Hash, std::int32_t) override {}
+    std::span<const Hash> UnitOrder() const override { return {&subject.id, 1}; }
+    void TurnStartCheck(Hash) override { visits.push_back(subject.GetLocation()); }
+    void CheckPromoteNotification(Hash) override {}
+    bool& ProcessedTurn(Hash) override { return subject.processed_turn; }
+    void ReportAttacksRemaining(Hash, std::int32_t) override {}
+    void ReportProcessedTurn(Hash) override {}
+    std::span<const Hash> FormationOrder() const override { return {&group, 1}; }
+    void Send(movement::Event) override {}
+};
+
+void activation() {
+    Fixture f;
+    auto& grants = f.grants;
+    grants.types[apostle].domain = 1;
+    auto& child = *grants.InitUnit(0, apostle, center);
+    auto& moving = f.moving(child);
+    auto& owner = grants.State(0);
+    auto& player = owner.movement;
+    auto& enemy = *grants.InitUnit(1, warrior, center);
+    const PlotCoord target{1, 4};
+    const auto from = f.map.GetPlotIndex(center);
+    const auto to = f.map.GetPlotIndex(target);
+    const auto child_key = unit_lifetime::GetComponentID(child);
+    const NotificationTarget district{0, 3, 7};
+    auto& pairs = f.lifetime.pairings;
+    pairs.AddChild(district, child_key);
+    ImprovementCapture capture{0, true, f.map, pairs};
+    capture.BindUnits(f.lifetime);
+    capture.at_war = [](Id owner) { return owner == 1; };
+    capture.districts.push_back({district, from, 1});
+    capture.improvement_plots = {to};
+    capture.definitions[7].air_slots = 1;
+    auto& site = capture.plots[to];
+    site.type = 7;
+    site.improvement_owner = 0;
+    const auto field = site.GetImprovementID(to);
+    auto& group = player.formations.at(*moving.formation);
+    ops::FormationState formation{group, center, {}};
+    ops::MoveServices services{player, f};
+    ops::PathCache path;
+    ops::Context ctx{};
+    ctx.owner = 0;
+    ctx.unit_id = child.id;
+    ctx.map = &f.map;
+    ctx.visible_to_owner = [](const auto&) { return true; };
+    ops::Manager orders{moving, child.operations, &path, ctx, f, &formation, &services};
+    formation.find = [&](Hash id) { return id == child.id ? &orders : nullptr; };
+    TurnUnit view{moving, child.health, child.operations};
+    view.location = child.GetLocation();
+    Rebase rebase{capture, grants.occupants, grants.layer_zero_counts, {{view, &orders}}};
+    rebase.BindCapture();
+    rebase.BindChildren(services);
+    rebase.BindAirPlacement(services);
+    services.edge = [](PlotCoord a, PlotCoord b) {
+        movement::Step step{{1, 2, 2, 2}, {12, 9, true, false}, {}, {}, {}, false, false, false, {}};
+        step.from.location = a;
+        step.to.location = b;
+        step.to.terrain_cost = 1;
+        return step;
+    };
+    services.in_zoc = [](auto) { return false; };
+    std::vector<PlotCoord> notices;
+    std::vector<Hash> placements;
+    capture.notify = [&](Id owner, Hash type, PlotCoord at) {
+        check(owner == 0 && type == 0xf9daff70 && !view.IsDelayedDeath(), "notice before death");
+        notices.push_back(at);
+        f.trace += "notice ";
+    };
+    grants.placement.report = [&](const auto&, auto report) { placements.push_back(report.event); };
+    grants.plot = [&](const auto&, const Map::Plot& plot) {
+        return initialization::PlacementPlot{.terrain = plot.index == to ? 3 : 2, .revealed = true};
+    };
+    initialization::StartingGrants::SetInvalidTerrain(moving, 3);
+    f.events.clear();
+    f.reports.clear();
+    check(!rebase.PlaceUnit(rebase.units.front(), invalid) &&
+          !rebase.SetAirUnit(rebase.units.front(), target, 1, 0) &&
+          moving.GetInvalidTerrains() == std::vector<Id>{3, 16} &&
+          child.GetLocation() == center && group.GetLocation() == center && view.location == center &&
+          f.events.empty() && f.reports.empty() && notices.empty() && placements.empty() &&
+          pairs.GetParent(child_key) == district && grants.occupants.GetUnits(target, 0).empty(),
+          "invalid terrain reaches live validation without movement or reporting");
+    f.unchanged_rng();
+    moving.RemoveInvalidTerrain(3);
+    Activation effects{child, *moving.formation};
+    PlayerTurnManager manager{player, effects};
+    manager.improvements = &capture;
+    f.rules.ChangeUnitLayer({1, enemy.id}, center, 0, 3);
+    check(!capture.IsOccupiedByEnemy(from, true), "non-ground occupant excluded");
+    f.rules.ChangeUnitLayer({1, enemy.id}, center, 3, 0);
+    check(capture.IsOccupiedByEnemy(from, true), "live opponent with no synthetic plot roster");
+    manager.DoTurnActivate(false);
+    check(notices.empty() && placements.empty() && effects.visits.empty() && child.GetLocation() == center,
+          "repeat activation does not inspect occupied bases");
+    manager.DoTurnActivate(true);
+    check(child.GetLocation() == target && view.location == target && group.GetLocation() == target &&
+          pairs.GetParent(child_key) == field && !pairs.GetNumChildren(district) &&
+          grants.occupants.IsUnitAt({0, child.id}, target.x, target.y, 0) &&
+          site.layer_zero.empty() && capture.GetOccupyingPlayer(to) == 0 && notices == std::vector{center} &&
+          effects.visits == std::vector{target} && placements == std::vector<Hash>{0xbe121408},
+          "forced rebase changes live pairing, map and unit before turn start");
+    capture.districts.front().pillaged = true;
+    site.pillaged = true;
+    f.trace.clear();
+    manager.DoTurnActivate(true);
+    check(notices == std::vector{center, target} && f.trace == "notice death sight " &&
+          view.IsDelayedDeath() && child.operations.IsDelayedDeath() && !view.location.IsValid() &&
+          pairs.GetParent(child_key) == ObjectPairing::invalid && grants.occupants.GetUnits(target, 0).empty() &&
+          capture.GetOccupyingPlayer(to) == -1 && owner.FindByID(child.id) == &child &&
+          effects.visits == std::vector{target, invalid},
+          "failed rebase detaches the live unit and defers roster destruction");
     f.unchanged_rng();
 }
 
@@ -439,6 +614,8 @@ void expel_city() {
 
 int main() try {
     lifecycle();
+    overstacked();
+    activation();
     embarkation();
     bonuses();
     approach();

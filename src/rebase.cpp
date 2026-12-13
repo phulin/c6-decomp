@@ -1,5 +1,6 @@
 #include "c6/rebase.hpp"
 #include "c6/fortify.hpp"
+#include "c6/unit_lifetime.hpp"
 #include "unit_placement.hpp"
 
 #include <algorithm>
@@ -76,6 +77,29 @@ void Rebase::BindChildren(skip_turn::MoveServices& world) {
 }
 
 void Rebase::BindAirPlacement(skip_turn::MoveServices& world) {
+    if (owner.units) {
+        auto& grants = owner.units->world.grants;
+        auto& player = grants.players.at(owner.player);
+        if (&occupants != &grants.occupants || &layer_zero_counts != &grants.layer_zero_counts ||
+            &world.player != &player.movement || (roster && roster != &player) ||
+            (world.ordinary.grants && world.ordinary.grants != &grants))
+            throw std::invalid_argument("air placement requires the captured player's map and roster");
+        roster = &player;
+        world.ordinary.grants = &grants;
+        // The rebase path requests unfiltered unit validation. An explicitly
+        // bound movement validator can also handle custom movement filters.
+        if (!world.validate) world.validate = [this, &grants](const movement::Unit& moving,
+                 PlotCoord at, std::uint32_t flags, PlotCoord* out, std::int32_t range,
+                 const movement::PlacementFilter& filter) {
+            if (filter) throw std::invalid_argument("filtered movement requires placement rules");
+            const auto member = std::ranges::find_if(units, [&](const RebaseMember& entry) {
+                return &entry.unit.movement == &moving;
+            });
+            if (member == units.end()) throw std::invalid_argument("missing rebase member");
+            const auto& unit = roster->units.at(member->unit.health.id);
+            return grants.IsValidLocation(unit, at, flags, out, range);
+        };
+    }
     world.placement = [this](skip_turn::Manager& unit, PlotCoord dest, std::uint32_t options,
                              std::uint32_t validate) {
         return SetAirUnit(Member(unit), dest, options, validate);

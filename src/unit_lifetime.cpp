@@ -6,7 +6,6 @@
 #include "c6/teleport_operations.hpp"
 
 #include <algorithm>
-#include <tuple>
 
 namespace c6::unit_lifetime {
 
@@ -78,65 +77,6 @@ void RemovePromotableUnit(PromoteUnit& notice, Component unit) {
             notice.SetTarget(notice.units.front());
         }
     }
-}
-
-bool Pairings::Less::operator()(Component a, Component b) const {
-    return std::tie(a.owner, a.type, a.id) < std::tie(b.owner, b.type, b.id);
-}
-
-// Linux XP2 RVA 0x26967b0
-bool Pairings::AddChild(Component parent, Component child) {
-    if (parent == empty || child == empty) return false;
-    auto& list = children[parent];
-    if (std::ranges::find(list, child) != list.end()) return false;
-    list.push_back(child);
-    parents[child] = parent;
-    if (report) report(Event::added, parent, child);
-    return true;
-}
-
-// Linux XP2 RVA 0x26969d0
-bool Pairings::RemoveChild(Component parent, Component child) {
-    if (parent == empty || child == empty) return false;
-    const auto found = children.find(parent);
-    if (found == children.end()) return false;
-    auto& list = found->second;
-    const auto it = std::ranges::find(list, child);
-    if (it == list.end()) return false;
-    list.erase(it);
-    parents.erase(child);
-    if (report) report(Event::removed, parent, child);
-    return true;
-}
-
-// Linux XP2 RVA 0x2696b40
-bool Pairings::MoveChild(Component parent, Component child) {
-    const auto previous = GetParent(child);
-    if (previous == parent) return false;
-    RemoveChild(previous, child);
-    return AddChild(parent, child);
-}
-
-// Linux XP2 RVA 0x2696bb0
-Component Pairings::GetParent(Component child) const {
-    if (child == empty) return empty;
-    const auto it = parents.find(child);
-    return it == parents.end() ? empty : it->second;
-}
-
-// Linux XP2 RVA 0x2696c70
-const std::vector<Component>& Pairings::GetChildren(Component parent) const {
-    static const std::vector<Component> none;
-    if (parent == empty) return none;
-    const auto it = children.find(parent);
-    return it == children.end() ? none : it->second;
-}
-
-// Linux XP2 RVA 0x2696d60
-std::uint32_t Pairings::GetNumChildren(Component parent) const {
-    if (parent == empty) return 0;
-    const auto it = children.find(parent);
-    return it == children.end() ? 0 : static_cast<std::uint32_t>(it->second.size());
 }
 
 // XP2 ignores the optional placement parameters and always passes (1, 0).

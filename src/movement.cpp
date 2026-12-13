@@ -382,6 +382,16 @@ bool Placement::CanEmbark(const Unit& unit) const {
          players.at(unit.original_owner).valid && CanEmbark(unit.original_owner, unit.type));
 }
 
+// Linux XP2 RVA 0x2c27ba0
+std::vector<int32_t> Unit::GetInvalidTerrains() const {
+    std::vector<int32_t> result;
+    const auto count = static_cast<int32_t>(invalid_terrain.size());
+    for (int32_t i = 0; i < count; ++i) {
+        if (invalid_terrain[i]) result.push_back(i);
+    }
+    return result;
+}
+
 // Linux XP2 RVA 0x2c27c30
 bool Unit::GetInvalidTerrain(int32_t index) const {
     return index != -1 && index < static_cast<int32_t>(invalid_terrain.size())
@@ -431,6 +441,16 @@ bool Placement::AreTheSameType(int32_t a, int32_t b) const {
     return first_combat == second_combat && AreSameFormationClass(first, second);
 }
 
+// These three XP2 entry points return constants without inspecting their arguments.
+// Linux XP2 RVA 0x2c42d50
+int32_t Placement::Validate(const Unit*, bool) noexcept { return 1; }
+
+// Linux XP2 RVA 0x2c42d60
+int32_t Placement::ValidateRange(const Unit*, int32_t, bool) noexcept { return 1; }
+
+// Linux XP2 RVA 0x2c43290
+bool Placement::CanShareLocation(const Unit*, const Unit*) noexcept { return false; }
+
 // Linux XP2 RVA 0x2c43240
 bool Placement::AreUnitsOfSameType(const Unit& a, const Unit& b, bool) const {
     return AreTheSameType(a.type, b.type);
@@ -471,19 +491,47 @@ uint32_t Placement::GetFriendlyUnitsOfTypeCount(Occupants list, bool flag) const
     return count;
 }
 
-// Linux XP2 RVA 0x2c434b0
-uint32_t Placement::GetVisibleOpposingUnits(int32_t player, Occupants list,
-                                            std::vector<const Unit*>& result) const {
+namespace {
+template<class T>
+uint32_t visible_opponents(const Placement& rules, int32_t player, std::span<T* const> list,
+                           std::vector<T*>& result) {
     result.clear();
-    if (player != -1 && players.at(player).valid) {
-        for (const auto* other : list) {
+    const auto owner = rules.players.find(player);
+    if (player != -1 && owner != rules.players.end() && owner->second.valid) {
+        for (auto* other : list) {
             if (other && other->owner != player &&
-                (!other->hidden_visibility || hidden_visible(player, location(*other)))) {
+                (!other->hidden_visibility || rules.hidden_visible(player, rules.location(*other)))) {
                 result.push_back(other);
             }
         }
     }
     return static_cast<uint32_t>(result.size());
+}
+} // namespace
+
+// Linux XP2 RVA 0x2c434b0
+uint32_t Placement::GetVisibleOpposingUnits(int32_t player, Occupants list,
+                                            std::vector<const Unit*>& result) const {
+    return visible_opponents(*this, player, list, result);
+}
+
+// Linux XP2 RVA 0x2c435a0
+uint32_t Placement::GetVisibleOpposingUnits(int32_t player, std::span<Unit* const> list,
+                                            std::vector<Unit*>& result) const {
+    return visible_opponents(*this, player, list, result);
+}
+
+// Linux XP2 RVA 0x2c43730
+bool Placement::HasVisibleEnemyUnit(int32_t player, Occupants list) const {
+    std::vector<const Unit*> opposing;
+    return GetVisibleOpposingUnits(player, list, opposing) && HasEnemyUnit(player, opposing);
+}
+
+// Linux XP2 RVA 0x2c43870
+bool Placement::HasVisibleEnemyUnit(int32_t player, Occupants list, bool* obstructs) const {
+    if (obstructs) *obstructs = false;
+    std::vector<const Unit*> opposing;
+    return GetVisibleOpposingUnits(player, list, opposing) && HasEnemyUnit(player, opposing, obstructs);
 }
 
 // Linux XP2 RVA 0x2be16c0

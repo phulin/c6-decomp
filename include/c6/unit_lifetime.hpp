@@ -2,6 +2,7 @@
 
 #include "c6/found_city.hpp"
 #include "c6/game_components.hpp"
+#include "c6/improvement_capture.hpp"
 #include "c6/unit_activation.hpp"
 
 namespace c6::routes { class Manager; }
@@ -18,24 +19,7 @@ inline constexpr Component empty{-1, 0, UINT32_MAX};
 [[nodiscard]] Component GetComponentID(const StartingUnit&);
 void RemovePromotableUnit(PromoteUnit&, Component);
 
-struct Pairings {
-    enum class Event : std::uint32_t { added = 0x9442ce92, removed = 0x67872549 };
-    std::function<void(Event, Component parent, Component child)> report{};
-
-    bool AddChild(Component parent, Component child);
-    bool RemoveChild(Component parent, Component child);
-    bool MoveChild(Component parent, Component child);
-    [[nodiscard]] Component GetParent(Component child) const;
-    [[nodiscard]] const std::vector<Component>& GetChildren(Component parent) const;
-    [[nodiscard]] std::uint32_t GetNumChildren(Component parent) const;
-
-private:
-    struct Less {
-        bool operator()(Component a, Component b) const;
-    };
-    std::map<Component, std::vector<Component>, Less> children{};
-    std::map<Component, Component, Less> parents{};
-};
+using Pairings = ObjectPairing;
 
 struct District {
     WorkerCityID city;

@@ -1,6 +1,7 @@
 #include "c6/improvement_capture.hpp"
 #include "c6/production.hpp"
 #include "c6/fortify.hpp"
+#include "c6/unit_lifetime.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -98,15 +99,40 @@ std::span<const ImprovementCapture::Id> ImprovementCapture::GetImprovementPlots(
     return improvement_plots;
 }
 
-// Linux XP2 RVA 0x2bee850
-bool ImprovementCapture::IsOccupiedByEnemy(Id index, bool major_only) const {
-    const auto it = plots.find(index);
-    if (!map.GetPlot(index) || it == plots.end()) return false;
-    for (const auto* unit : it->second.layer_zero) {
-        if (unit && !unit->IsDelayedDeath() && fortify::IsCombat(unit->movement) &&
-            at_war(unit->health.owner) && (!major_only || major)) return true;
+void ImprovementCapture::BindUnits(unit_lifetime::Manager& manager) {
+    if (&map != manager.world.grants.game.map || &pairing != &manager.pairings)
+        throw std::invalid_argument("capture requires the unit manager's map and pairings");
+    units = &manager;
+}
+
+namespace {
+// Both occupation queries read the live layer each time, including after rebase.
+template<class Visitor>
+bool visit_occupants(const ImprovementCapture& capture, std::int32_t index, Visitor visit) {
+    const auto* plot = capture.map.GetPlot(index);
+    if (!plot) return false;
+    if (auto* manager = capture.units) {
+        const auto& grants = manager->world.grants;
+        for (auto key : grants.occupants.GetUnits(plot->location, 0)) {
+            const auto* unit = manager->EditUnit(key);
+            if (!unit || unit->health.delayed_death) continue;
+            const auto& player = grants.players.at(unit->GetOwner());
+            if (visit(unit->GetOwner(), player.movement.units.at(unit->GetID()))) return true;
+        }
+    } else if (auto it = capture.plots.find(index); it != capture.plots.end()) {
+        for (const auto* unit : it->second.layer_zero) {
+            if (unit && !unit->IsDelayedDeath() && visit(unit->health.owner, unit->movement)) return true;
+        }
     }
     return false;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2bee850
+bool ImprovementCapture::IsOccupiedByEnemy(Id index, bool major_only) const {
+    return visit_occupants(*this, index, [&](Id owner, const movement::Unit& unit) {
+        return fortify::IsCombat(unit) && at_war(owner) && (!major_only || major);
+    });
 }
 
 // Linux XP2 RVA 0x2b1d1d0
@@ -119,12 +145,11 @@ bool ImprovementCapture::IsOccupiedByEnemy(Id index) const {
 ImprovementCapture::Id ImprovementCapture::GetOccupyingPlayer(Id index) const {
     Id result = -1;
     for (auto plot : improvement_plots) {
-        if (plot != index || !map.GetPlot(index)) continue;
-        const auto it = plots.find(index);
-        if (it == plots.end()) continue;
-        for (const auto* unit : it->second.layer_zero) {
-            if (unit && !unit->IsDelayedDeath()) result = unit->health.owner;
-        }
+        if (plot != index) continue;
+        visit_occupants(*this, index, [&](Id owner, const movement::Unit&) {
+            result = owner;
+            return false;
+        });
     }
     return result;
 }
@@ -137,13 +162,24 @@ void ImprovementCapture::ExecuteForcedUnitRebase(std::span<const NotificationTar
                                                 PlotCoord location) {
     for (auto child : children) {
         if (child.GetType() != 1) continue;
-        auto* unit = find_unit(child);
+        auto* live = units ? units->EditUnit({child.owner, child.id}) : nullptr;
+        if (units && !live) continue;
+        auto* unit = find_unit(live ? unit_lifetime::GetComponentID(*live) : child);
+        if (live && (!unit || &unit->health != &live->health || &unit->operations != &live->operations ||
+                     &unit->movement != &units->world.grants.players.at(live->owner).movement.units.at(live->id)))
+            throw std::invalid_argument("rebase requires the live child and its movement state");
         if (!unit) continue;
         const auto* plot = map.GetPlot(location);
         if (!plot) throw std::invalid_argument("invalid aircraft base location");
         if (try_rebase(*unit, *plot, true)) continue;
         notify(unit->health.owner, 0xf9daff70, location);
-        kill(*unit, true, -1);
+        if (live) {
+            units->Kill(live, true, -1);
+            unit->location = live->GetLocation();
+            if (!unit->location.IsValid()) unit->plot = nullptr;
+        } else {
+            kill(*unit, true, -1);
+        }
     }
 }
 

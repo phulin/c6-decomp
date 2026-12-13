@@ -22,6 +22,7 @@
 namespace c6 {
 
 namespace capabilities { class Manager; }
+namespace unit_lifetime { struct Manager; }
 
 struct PlayerTurn {
     bool valid = false;
@@ -794,6 +795,7 @@ public:
     void SetTurnActive(std::int32_t id, bool active, TurnEffects& effects);
     void SetPlayerRevived(std::int32_t id, TurnEffects& effects);
     void DoTurnActivate(std::int32_t id, TurnEffects& effects);
+    void DoOverstackedCheck(std::int32_t id, unit_lifetime::Manager&, const movement::Placement&) const;
     void DoTurn(std::int32_t id, TurnEffects& effects);
     void UpdatePlayer(std::int32_t id, TurnEffects& effects);
     void UpdateEndTurnBlockingState(std::int32_t id, TurnEffects& effects);

@@ -395,6 +395,13 @@ void CheckEmbarkGrants() {
 void CheckStacking() {
     Board b;
     auto& r = b.rules;
+    Check(!Placement::CanShareLocation(&b.actor, &b.friend_unit) &&
+          !Placement::CanShareLocation(&b.actor, &b.actor) && !Placement::CanShareLocation(nullptr, nullptr),
+          "constant sharing gate");
+    Check(Placement::Validate(&b.actor, false) == 1 && Placement::Validate(nullptr, true) == 1 &&
+          Placement::ValidateRange(&b.actor, 1, true) == 1 &&
+          Placement::ValidateRange(nullptr, INT32_MIN, false) == 1 && !b.visits,
+          "validation helpers accept without a placement search");
     auto& first = r.definitions.at(0);
     auto& second = r.definitions.at(1);
     Check(!AreSameFormationClass(&first, &second) && !AreSameFormationClass(nullptr, &first)
@@ -456,7 +463,14 @@ void CheckVisibility() {
     std::vector<const Unit*> out{nullptr};
     Check(r.GetVisibleOpposingUnits(0, b.list, out) == 1 && out[0] == &b.rival,
           "opposing list strips same owner, missing and hidden entries");
+    std::vector<Unit*> residents{nullptr, &b.actor, &u, &b.rival, &u};
+    std::vector<Unit*> editable{nullptr};
+    Check(!r.GetVisibleOpposingUnits(64, residents, editable) && editable.empty() &&
+          r.GetVisibleOpposingUnits(0, residents, editable) == 1 && editable.front() == &b.rival,
+          "editable list clears before player validation and filters hidden units");
     b.hidden = true;
+    Check(r.GetVisibleOpposingUnits(0, residents, editable) == 3 &&
+          editable == std::vector<Unit*>{&u, &b.rival, &u}, "editable list retains aliases and order");
     Check(r.GetVisibleOpposingUnits(0, b.list, out) == 3 && out.front() == &u && out.back() == &u,
           "opposing list preserves order and aliases independently of team visibility");
     bool blocks = true;
@@ -468,6 +482,10 @@ void CheckVisibility() {
     Check(!r.HasEnemyUnit(0, out, &blocks) && !blocks, "peaceful list resets obstruction");
     u.religious_strength = b.actor.religious_strength = 1;
     u.religion = 4;
+    blocks = true;
+    Check(!r.HasVisibleEnemyUnit(0, {}, &blocks) && !blocks &&
+          !r.HasVisibleEnemyUnit(0, b.list) && !r.HasVisibleEnemyUnit(0, b.list, nullptr),
+          "player checks reset even empty output and omit religious rivalry");
     Check(r.HasRivalUnit(b.group, out) && r.HasVisibleEnemyUnit(&b.group, b.list),
           "visible religious rival without obstruction query");
     Check(r.HasRivalUnit(b.group, out, &blocks) && blocks &&
@@ -478,6 +496,13 @@ void CheckVisibility() {
           "war with a civilian suppresses religious fallback");
     b.rival.bombard_combat = 1;
     Check(r.HasEnemyUnit(0, out, &blocks) && blocks, "combat enemy obstructs");
+    blocks = false;
+    Check(r.HasVisibleEnemyUnit(0, b.list) && r.HasVisibleEnemyUnit(0, b.list, &blocks) && blocks,
+          "player queries find visible wartime opposition");
+    b.rival.hidden_visibility = true;
+    b.hidden = false;
+    Check(!r.HasVisibleEnemyUnit(0, b.list) && !r.HasVisibleEnemyUnit(0, b.list, &blocks) && !blocks,
+          "hidden opposition excluded before war check");
 }
 
 void CheckDefenders() {
@@ -542,6 +567,13 @@ void CheckUnitPlacement() {
     c6::PlotCoord out{-1, -1};
     Check(!r.IsValidLocation(u, {-1, -1}, 0, &out) && !b.visits &&
           r.IsValidLocation(u, p.location, 0, &out) == 1 && out == p.location, "plot and output");
+    Check(u.GetInvalidTerrains().empty(), "empty terrain mask");
+    u.invalid_terrain.assign(70, false);
+    for (int index : {69, 0, 3, 64}) u.invalid_terrain[index] = true;
+    const auto rejected = u.GetInvalidTerrains();
+    u.RemoveInvalidTerrain(3);
+    Check(rejected == std::vector<std::int32_t>{0, 3, 64, 69} &&
+          u.GetInvalidTerrains() == std::vector<std::int32_t>{0, 64, 69}, "ordered independent terrain lists");
     u.invalid_terrain = {false, true};
     Check(!u.GetInvalidTerrain(-1) && !u.GetInvalidTerrain(2) && u.GetInvalidTerrain(1)
           && !valid(), "invalid terrain index and bounds");
