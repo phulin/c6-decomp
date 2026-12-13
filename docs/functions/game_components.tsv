@@ -1,16 +1,25 @@
 rva	implementation	test	status	limits
 0x264c090	c6::components::Game::EditComponentByIndex	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2660670	c6::components::Game::Game (owned state)	tests/game_stream.cpp instance_lifetime	partial	Tracks the gameplay random variable and archive ID. Host archive registration and ordinary variant map are external.
+0x2660a70	c6::components::Game::~Game	tests/game_stream.cpp instance_destruction, instance_lifetime	partial	Releases simulator services, registration tables and live components. External archive and ordinary variant map teardown omitted.
 0x2660c10	c6::components::Game::CreateComponents	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2660e50	c6::components::Game::RegisterComponents	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2660e70	c6::components::Game::EditParent	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2660e80	c6::components::Game::RegisterComponent	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x26614d0	c6::initialization::GameState::OnMapInitialized	tests/game_stream.cpp instance_lifetime	implemented	Empty body.
 0x2661530	c6::initialization::Initializer::IsInitialized	tests/initialization.cpp test_component_startup	implemented	-
 0x2661540	c6::components::Game::UninitializeComponents	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2661590	c6::components::Game::GetParent	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x26615a0	c6::components::Game::CreatePlayerManager	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2661610	c6::components::Game::CreateMap	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2662330	c6::components::GameComponents::AddComponent	tests/game_components.cpp game_container	implemented	255-byte live name, full hash and transferred component ownership.
+0x2667740	c6::initialization::MapInitializedSignal::Subscribe	tests/map_instance.cpp map_signal	implemented	The stable address of each list entry serves as its link ID.
 0x2667810	c6::components::Game::GetComponentCount	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x268e9d0	c6::initialization::MapInitializedSignal::Unsubscribe	tests/map_instance.cpp map_signal	implemented	Valid or empty handles. Unknown link IDs are rejected locally.
+0x26a8de0	c6::components::GameComponents::GetComponentByName	tests/game_components.cpp game_container	partial	First matching name. Uses exact byte comparison for the imported host string comparator.
 0x290d760	c6::components::Context::RegisterComponents	tests/game_components.cpp base	implemented	-
+0x29f5300	c6::components::GameComponents::GameComponents	tests/game_components.cpp game_container	implemented	Empty live array.
+0x29f5310	c6::components::GameComponents::~GameComponents	tests/game_components.cpp game_container	implemented	Releases owned components in reverse order.
 0x2a44360	c6::components::Map::Map	tests/game_components.cpp base	partial	Models parent and component ownership. Simulator geometry is constructed separately with positive dimensions and has no pre-grid zero dimensions.
 0x2a443c0	c6::components::Map::~Map	tests/game_components.cpp base	implemented	C++ owns component and factory lifetimes.
 0x2a44400	c6::components::Map::RegisterComponent	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
@@ -19,6 +28,7 @@ rva	implementation	test	status	limits
 0x2a44630	c6::components::Map::ReadComponents	tests/game_components.cpp base	implemented	Supplied component reader owns the serialization format.
 0x2a44660	c6::components::Map::WriteComponents	tests/game_components.cpp base	implemented	Supplied component writer owns the serialization format.
 0x2a488e0	c6::components::Map::RegisterComponents	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2a492b0	c6::initialization::MapInitializedSignal::Dispatch	tests/map_instance.cpp map_signal	implemented	Live iteration with the void collector. C++ list storage pins links during dispatch.
 0x2b1c650	c6::components::PlayerComponents::GetComponentByIndex	tests/initialization.cpp test_player_components	implemented	-
 0x2b1c670	c6::components::PlayerComponents::EditComponentByIndex	tests/initialization.cpp test_player_components	implemented	-
 0x2b1c690	c6::components::PlayerComponents::GetComponentCount	tests/initialization.cpp test_player_components	implemented	-
@@ -45,7 +55,15 @@ rva	implementation	test	status	limits
 0x2bec430	c6::components::RuleManager::GetRules	tests/game_components.cpp rules	implemented	-
 0x2bec560	c6::components::RuleManager::Register	tests/game_components.cpp rules	implemented	-
 0x2bf4030	c6::components::UnitRules::Initialize	tests/game_components.cpp rules	implemented	Zeroes the rule version word.
+0x2d52050	c6::initialization::MessageHandle::MessageHandle (empty)	tests/game_components.cpp message_handles	implemented	-
+0x2d52060	c6::initialization::MessageHandle::MessageHandle (ID and signal)	tests/game_components.cpp message_handles	implemented	Non-owning signal pointer.
+0x2d52070	c6::initialization::MessageHandle::~MessageHandle	tests/game_components.cpp message_handles	implemented	Signal must outlive subscribed handles.
+0x2d52080	c6::initialization::MessageHandle::Unsubscribe	tests/game_components.cpp message_handles	implemented	Receiver owns handle clearing.
+0x2d520a0	c6::initialization::MessageHandle::MessageHandle (move)	tests/game_components.cpp message_handles	implemented	-
+0x2d520c0	c6::initialization::MessageHandle::operator= (move)	tests/game_components.cpp message_handles	implemented	Overwrites without releasing a previous subscription.
+0x2d520e0	c6::initialization::MessageHandle::clear	tests/game_components.cpp message_handles	implemented	Returns the 64-bit ID.
 0x2d76ac0	c6::components::XP2Context::RegisterComponents	tests/game_components.cpp base	implemented	-
+0x2d76b70	c6::components::XP2Game::XP2Game (owned state)	tests/game_stream.cpp instance_lifetime	implemented	Delegates to the partial base constructor.
 0x2d76b90	c6::components::XP2Game::CreatePlayerManager	tests/game_components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2d76d20	c6::components::XP2Game::RegisterComponents	tests/game_components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2d77f20	c6::components::XP2Game::CreateMap	tests/game_components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.

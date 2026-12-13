@@ -11,7 +11,8 @@
 #include <vector>
 
 namespace c6::eras { struct GameEras; }
-namespace c6::initialization { struct Player; }
+namespace c6 { class Random; }
+namespace c6::initialization { struct Player; struct Configuration; struct Effects; struct GameState; }
 
 namespace c6::components {
 
@@ -170,15 +171,26 @@ struct XP2Context : Context {
     void RegisterComponents(Hash) override;
 };
 
-struct Game {
-    Game(Context& parent, Resolve resolve) : parent(parent), resolve(std::move(resolve)) {}
-    virtual ~Game() = default;
+struct GameComponents {
+    GameComponents();
+    ~GameComponents();
+    std::vector<Entry> live;
+    void AddComponent(std::unique_ptr<Component>, const char* name);
+    [[nodiscard]] const Component* GetComponentByName(const char* name) const;
+};
+
+struct Game : GameComponents {
+    // The two-argument form supports registries with externally managed gameplay.
+    Game(Context&, Resolve);
+    Game(Context&, Resolve, initialization::Configuration&, Random& map_random, initialization::Effects&);
+    virtual ~Game();
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;
     Context& parent;
     Resolve resolve;
     std::function<MapFactory(std::string_view)> resolve_map;
-    std::vector<Entry> factories, live;
+    std::unique_ptr<initialization::GameState> state;
+    std::vector<Entry> factories;
     Hash barbarian_index = UINT32_MAX, barbarian_hash = 0;
     Hash unit_manager_index = UINT32_MAX, unit_manager_hash = 0;
     Hash great_people_index = UINT32_MAX, great_people_hash = 0;
@@ -210,7 +222,8 @@ struct Game {
 };
 
 struct XP2Game final : Game {
-    using Game::Game;
+    XP2Game(Context& parent, Resolve resolve) : Game(parent, std::move(resolve)) {}
+    XP2Game(Context&, Resolve, initialization::Configuration&, Random& map_random, initialization::Effects&);
     PlayerManager& CreatePlayerManager() override;
     std::unique_ptr<Map> CreateMap() override;
     void RegisterComponents() override;

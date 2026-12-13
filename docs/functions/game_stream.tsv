@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x2660fb0	c6::initialization::GameStream::Reset	tests/game_stream.cpp lifecycle, context	implemented	Reuses the attached initializer. Does not invoke new-game creation.
-0x2660fd0	c6::initialization::GameStream::Uninitialize	tests/game_stream.cpp lifecycle	implemented	Bound manager teardown and external shutdown hooks. Host owns the modifier system, keyed parameters and subscriptions.
+0x2660fd0	c6::initialization::GameStream::Uninitialize	tests/game_stream.cpp lifecycle, instance_lifetime	implemented	Owned games release their map subscription and modifier system. Other subscriptions and keyed parameters use host hooks.
 0x2824810	c6::initialization::UninitializeAutoplay	tests/game_stream.cpp lifecycle	implemented	Empty native body.
 0x290bbe0	c6::initialization::ContextStream::IsLoading	tests/game_stream.cpp metadata, context	implemented	-
 0x290bbf0	c6::initialization::ContextStream::Write	tests/game_stream.cpp context, archive	implemented	Context v5. Host provides delegated game records and both trailers.

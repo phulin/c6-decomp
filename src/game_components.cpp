@@ -242,7 +242,11 @@ void XP2Context::RegisterComponents(Hash) {}
 Map::Map(Game& game) : parent(game) {}
 
 // Linux XP2 RVA 0x2a443c0
-Map::~Map() = default;
+Map::~Map() {
+    // The native factory array is separate from the base live component array.
+    for (auto it = entries.rbegin(); it != entries.rend(); ++it) it->create = {};
+    while (!entries.empty()) entries.pop_back();
+}
 
 // Linux XP2 RVA 0x2a44510
 void Map::RegisterBaseComponents() {}
@@ -288,6 +292,29 @@ void XP2Map::RegisterComponents() {
 // Linux XP2 RVA 0x2a44520
 void Map::CreateComponents() {
     for (auto& entry : entries) entry.instance = entry.create();
+}
+
+// Linux XP2 RVA 0x29f5300
+GameComponents::GameComponents() = default;
+
+// Linux XP2 RVA 0x29f5310
+GameComponents::~GameComponents() {
+    while (!live.empty()) live.pop_back();
+}
+
+// Linux XP2 RVA 0x2662330
+void GameComponents::AddComponent(std::unique_ptr<Component> instance, const char* name) {
+    // The fixed buffer stores at most 255 bytes, but the hash covers the original.
+    const auto text = std::string_view{name ? name : "Unknown"}.substr(0, 255);
+    live.push_back({name ? initialization::MakeHash(name) : 0, std::string(text), {}, std::move(instance)});
+}
+
+// Linux XP2 RVA 0x26a8de0
+const Component* GameComponents::GetComponentByName(const char* name) const {
+    if (name)
+        for (const auto& entry : live)
+            if (entry.name == name) return entry.instance.get();
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2660e70
@@ -402,7 +429,7 @@ void Game::CreateComponents() {
     parameters = resolve(Group::service, "GlobalParameters")();
     for (auto& entry : factories) {
         auto instance = entry.create();
-        live.push_back({entry.hash, entry.name, {}, std::move(instance)});
+        AddComponent(std::move(instance), entry.name.c_str());
     }
     auto& manager = CreatePlayerManager();
     map = CreateMap();

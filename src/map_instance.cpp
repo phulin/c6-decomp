@@ -2,6 +2,7 @@
 
 #include "c6/builder_operations.hpp"
 #include "c6/game_components.hpp"
+#include "c6/player_events.hpp"
 #include "c6/growth_effects.hpp"
 #include "c6/stats.hpp"
 #include "c6/teleport_operations.hpp"
@@ -211,6 +212,7 @@ void Instance::Initialize(const MapParameters& params) {
     EditUnits().Initialize(grid.GetGridWidth(), grid.GetGridHeight());
     EditUnits().AddLayer(0, grid);
     InitializeComponents();
+    if (game.signals) game.GetSignals().map_initialized.Dispatch(this);
     if (initialized) initialized(*this);
 }
 

@@ -1,7 +1,7 @@
 #include "c6/initialization.hpp"
 #include "c6/pillage.hpp"
 #include "c6/player_events.hpp"
-#include "c6/game_components.hpp"
+#include "c6/game_instance.hpp"
 #include "c6/map_generation.hpp"
 #include "c6/map_instance.hpp"
 #include "c6/city_commands.hpp"
@@ -219,12 +219,12 @@ Hash Initializer::GetRandomSeed() const noexcept {
 
 // Linux XP2 RVA 0x2cb5400
 void Initializer::SetRandomSeed(Hash seed) noexcept {
-    gameplay.Reseed(seed);
+    EditGameplay(*this).Reseed(seed);
 }
 
 // Linux XP2 RVA 0x1fe5240
 std::uint16_t Initializer::GetRandNum(std::uint16_t bound) noexcept {
-    return gameplay.Get(bound);
+    return EditGameplay(*this).Get(bound);
 }
 
 // Linux XP2 RVA 0x29fb730
@@ -335,13 +335,18 @@ bool Initializer::InitializeGame() {
     if (IsInitialized()) return true;
     initializing = true;
     game_state_locks = 0;
-    gameplay.Lock();
-    // The simulator initializes the game aggregate here. The native game
-    // constructor (0x266088a) and teardown both set this flag.
-    processor.auto_player_game = true;
-    if (!signals) signals = make_signals();
+    EditGameplay(*this).Lock();
+    auto* state = OwnedState(*this);
+    // Standalone initializers have no preceding game constructor.
+    if (!state) processor.auto_player_game = true;
+    // A host exception can leave the subscription from an interrupted pass.
+    if (state && state->map_initialized.signal) state->map_initialized.Unsubscribe();
+    if (state || !signals) signals = make_signals();
     effects.Run(Step::create_signals);
-    effects.Run(Step::create_game_effects);
+    if (state) {
+        state->effects = std::make_unique<modifiers::ModifierSystem>();
+        game_effects = state->effects.get();
+    } else effects.Run(Step::create_game_effects);
     effects.Run(Step::global_parameters);
     if (capability_manager) capability_manager->Initialize(config);
     else effects.Run(Step::capabilities);
@@ -358,7 +363,10 @@ bool Initializer::InitializeGame() {
     processor.turn = 1;
     max_turns = config.CalculateMaxTurn();
     InitializePlayerManager();
-    effects.Run(Step::subscribe_map_initialized);
+    if (state)
+        state->map_initialized = GetSignals().map_initialized.Subscribe(
+            [state](map::Instance* map) { state->OnMapInitialized(map); });
+    else effects.Run(Step::subscribe_map_initialized);
     effects.Run(Step::formation_movement);
     effects.Run(Step::trade_movement);
     effects.Run(Step::uninitialize_global_ai);
@@ -379,7 +387,7 @@ bool Initializer::InitializeGame() {
     effects.Run(Step::game_summary);
     effects.Run(Step::subscribe_lua);
     InitializeComponents();
-    gameplay.Unlock();
+    EditGameplay(*this).Unlock();
     initialized = true;
     initializing = false;
     return true;
@@ -395,7 +403,7 @@ void Initializer::InitializeGameInstance() {
         reset->Reset();
         if (grants) grants->boost_manager = reset;
     } else effects.Run(Step::reset_boosts);
-    if (gameplay.GetSeed() == 0) gameplay.Reset(config.sync_seed);
+    if (EditGameplay(*this).GetSeed() == 0) EditGameplay(*this).Reset(config.sync_seed);
     for (Hash i = 0; i < (components ? components->GetComponentCount() : effects.ComponentCount()); ++i) {
         if (graphs && i == graphs->culture_index)
             graphs->culture.InitializeNewGame(gameplay, game_attached);

@@ -1,4 +1,5 @@
 #include "c6/game_components.hpp"
+#include "c6/map_signal.hpp"
 #include "c6/starting_grants.hpp"
 
 #include <iostream>
@@ -87,6 +88,71 @@ void rules() {
           "all factories before initialization");
 }
 
+void message_handles() {
+    using c6::initialization::MessageHandle;
+    struct Receiver final : c6::initialization::SignalReceiver {
+        std::vector<std::uint64_t> removed;
+        bool Unsubscribe(MessageHandle& handle) override {
+            if (!handle.id) return false;
+            removed.push_back(handle.clear());
+            return true;
+        }
+    } receiver;
+    MessageHandle empty;
+    check(!empty.id && !empty.signal && !empty.Unsubscribe() && !empty.clear(), "empty handle");
+    constexpr std::uint64_t key = 0x123456789abcdef0ull;
+    {
+        MessageHandle attached(key, &receiver);
+        check(attached.id == key && attached.signal == &receiver, "full-width subscription ID");
+        MessageHandle moved(std::move(attached));
+        check(!attached.id && !attached.signal && !attached.Unsubscribe() && moved.id == key &&
+              moved.signal == &receiver, "move construction transfers the pair");
+        MessageHandle previous(23, &receiver);
+        check(&(previous = std::move(moved)) == &previous && !moved.id && !moved.signal &&
+              previous.id == key && previous.signal == &receiver && receiver.removed.empty(),
+              "move assignment does not unsubscribe the overwritten pair");
+        MessageHandle discarded(99, &receiver);
+        check(discarded.clear() == 99 && !discarded.id && !discarded.signal &&
+              !discarded.Unsubscribe(), "clear returns the key without dispatch");
+        MessageHandle rejected(0, &receiver);
+        check(!rejected.Unsubscribe() && rejected.signal == &receiver, "the receiver owns clearing");
+        MessageHandle direct(31, &receiver);
+        check(direct.Unsubscribe() && !direct.signal && !direct.Unsubscribe(), "unsubscribe once");
+    }
+    check(receiver.removed == std::vector<std::uint64_t>{31, key},
+          "destruction invokes the receiver for the remaining subscription");
+}
+
+void game_container() {
+    Log log;
+    {
+        GameComponents components;
+        check(components.live.empty() && !components.GetComponentByName("missing"), "empty container");
+        auto add = [&](const char* name, const char* tag) {
+            components.AddComponent(std::make_unique<Recorder>(log, tag), name);
+        };
+        add(nullptr, "anonymous");
+        add("A", "first");
+        add("A", "second");
+        const std::string prefix(255, 'x'), full = prefix + 'y';
+        add(full.c_str(), "long");
+        components.AddComponent(nullptr, "absent");
+        add("absent", "shadowed");
+        const auto& live = components.live;
+        check(live.size() == 6 && !live[0].hash && live[0].name == "Unknown" &&
+              components.GetComponentByName("Unknown") == live[0].instance.get() &&
+              components.GetComponentByName("A") == live[1].instance.get() &&
+              live[2].hash == MakeHash("A"), "append duplicates and find the first");
+        check(!components.GetComponentByName(nullptr) && !components.GetComponentByName("a") &&
+              !components.GetComponentByName("absent") && !components.GetComponentByName(full.c_str()) &&
+              components.GetComponentByName(prefix.c_str()) == live[3].instance.get() &&
+              live[3].hash == MakeHash(full.c_str()), "nulls, exact name and untruncated hash");
+        log.clear();
+    }
+    check(log == Log{"-shadowed", "-long", "-second", "-first", "-anonymous"},
+          "container releases owned components in reverse");
+}
+
 void player_lifetime() {
     CorePlayerComponent core;
     check(!core.parent && core.active, "standalone core starts active without a parent");
@@ -163,6 +229,18 @@ void base() {
         });
     }
     check(f.log == Log{"+test","-test"}, "registry owns and releases components");
+    {
+        Map registry(game);
+        for (const auto* name : {"X", "Y"}) {
+            auto held = std::make_shared<Recorder>(f.log, std::string("factory ") + name);
+            registry.RegisterComponent(name, [&, held, name](Map&) {
+                return std::make_unique<Recorder>(f.log, name);
+            });
+        }
+        registry.CreateComponents();
+        f.log.clear();
+    }
+    check(f.log == Log{"-factory Y", "-factory X", "-Y", "-X"}, "map factories precede live entries");
     f.log.clear();
     auto map = game.CreateMap();
     map->RegisterComponents();
@@ -231,6 +309,8 @@ void expansion() {
 int main() {
     try {
         rules();
+        message_handles();
+        game_container();
         player_lifetime();
         base();
         expansion();

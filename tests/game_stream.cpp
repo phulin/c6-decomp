@@ -4,6 +4,7 @@
 #include "c6/elimination.hpp"
 #include "c6/eras.hpp"
 #include "c6/game_stream.hpp"
+#include "c6/game_instance.hpp"
 #include "c6/history.hpp"
 #include "c6/message_stream.hpp"
 #include "c6/messages.hpp"
@@ -162,6 +163,172 @@ struct Fixture : test::ConstructionFixture, TurnEffects {
         queue_context.ProcessMessages();
     }
 };
+
+struct InstanceHost : Fixture {
+    GameState* state = nullptr;
+    void Run(Step step, Id id, Id arg) override {
+        if (step == Step::register_xp2_commands)
+            messages.BindTurns(state->processor, *this, [this] { return state->pause.IsPaused(); });
+        else Fixture::Run(step, id, arg);
+    }
+    void Attach(GameState& owned) {
+        state = &owned;
+        state->game.messages = &messages;
+    }
+};
+
+void instance_lifetime() {
+    InstanceHost f;
+    components::XP2Context parent;
+    f.map_rng.Initialize(193);
+    f.map_rng.Get(7);
+    const auto map_state = rng(f.map_rng);
+    f.config.sync_seed = 813;
+    auto factory = [](components::Group, std::string_view) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    };
+    {
+        components::Game owner(parent, factory, f.config, f.map_rng, f);
+        auto& state = *owner.state;
+        auto& game = state.game;
+        check(game.components == &owner && &owner.GetParent() == &parent &&
+              &game.processor == &state.processor && &game.gameplay == &state.gameplay &&
+              &game.map_random == &f.map_rng && !owner.map && !owner.ActiveManager() &&
+              !owner.GetComponentCount() && owner.factories.empty(), "base game binds fresh storage");
+        check(state.archive_id == 0x4ffff && game.GetCurrentGameTurn() == 1 && !game.GetMaxGameTurns() &&
+              game.GetDynamicProperties().empty() && !state.pause.IsPaused() && !game.IsInitialized() &&
+              !game.initializing && !game.IsUninitializing() && !game.game_state_locks &&
+              game.processor.auto_player_game && !game.signals && !game.GetGameEffects() &&
+              !state.map_initialized.signal, "game archive fields and lifetime flags");
+        check(state.gameplay_changed && rng(game.gameplay) == std::tuple{0u, 0u, 1u, 1u, 0u} &&
+              rng(f.map_rng) == map_state, "constructor marks synchronous RNG without a draw");
+        const auto untouched = rng(state.gameplay);
+        state.OnMapInitialized(nullptr);
+        check(owner.RegisterComponent(nullptr, {}) == -1 && !game.initialized &&
+              !game.signals && rng(state.gameplay) == untouched, "map callback and rejected registration");
+    }
+
+    components::XP2Game owner(parent, factory, f.config, f.map_rng, f);
+    auto& state = *owner.state;
+    auto& game = state.game;
+    check(&owner.GetParent() == &parent && game.components == &owner && state.archive_id == 0x4ffff &&
+          !game.signals && state.gameplay_changed && rng(game.gameplay) == std::tuple{0u, 0u, 1u, 1u, 0u},
+          "XP2 delegates to the base constructor");
+    f.Attach(state);
+    GameStream stream{game, f, state.pause, f.deals};
+    stream.run = [&](S step) { f.steps.push_back(step); };
+    stream.Uninitialize();
+    check(f.steps.empty() && !game.signals && !state.map_initialized.signal, "no shutdown before startup");
+    owner.RegisterComponents();
+    owner.CreateComponents();
+    state.gameplay_changed = false;
+    game.map = &f.map;
+    f.config.map_seed = 517;
+    f.config.start_era = 0x10000;
+    f.config.eras = {{0x10000, 0}};
+    f.config.start_eras = {{0x10000, -4000}};
+    f.config.slots[4].status = 2;
+    f.config.slots[0].position = {3, 0};
+    f.config.slots[1].position = {7, 0};
+    check(game.InitializeNewGame() && game.GetAlive() == std::vector<Id>{0, 1} && game.GetLocalPlayer() == 0 &&
+          owner.ActiveManager()->allocated == 2 && state.processor.players[1].alive &&
+          rng(f.map_rng) == std::tuple{517u, 1u, 1u, 0u, 0u},
+          "owned new game allocates human slots and resets only the supplied map stream");
+    const auto generated = rng(f.map_rng);
+    check(owner.GetComponentCount() == 34 && owner.players.HasInstance() && game.IsInitialized() &&
+          game.manager_initialized && state.effects && game.GetGameEffects() == state.effects.get() &&
+          game.GetSignals().map_initialized.count == 1 && state.map_initialized.id &&
+          state.gameplay_changed && rng(game.gameplay) == std::tuple{813u, 0u, 2u, 1u, 0u},
+          "registered game starts with the owned RNG, signal and modifier system");
+    auto previous = game.signals;
+    state.gameplay_changed = false;
+    check(game.InitializeGame() && game.signals == previous && previous->map_initialized.count == 1 &&
+          !state.gameplay_changed, "repeat initialization neither subscribes nor edits RNG");
+    check(game.GetRandomSeed() == 813 && !state.gameplay_changed, "const seed query leaves archive clean");
+    game.InitializeGameInstance();
+    check(state.gameplay_changed && rng(game.gameplay) == std::tuple{813u, 0u, 2u, 1u, 0u},
+          "new-game seed check uses the mutable getter even when already seeded");
+    state.gameplay_changed = false;
+    game.SetRandomSeed(23);
+    check(state.gameplay_changed && game.gameplay.seed == 23, "seed writes use the tracked stream");
+    state.gameplay_changed = false;
+    game.GetRandNum(7);
+    check(state.gameplay_changed && game.gameplay.calls == 1, "draw through the owned game");
+    const auto before = rng(game.gameplay);
+    game.processor.auto_player_game = false;
+    state.pause.paused = true;
+    game.properties[7].Set(22);
+    game.SetCurrentGameTurn(85);
+    stream.Uninitialize();
+    check(!game.signals && !previous->map_initialized.count && !state.map_initialized.signal &&
+          !game.GetGameEffects() && !state.effects && !game.IsInitialized() && !game.manager_initialized &&
+          game.GetCurrentGameTurn() == 1 && game.processor.auto_player_game && stream.pause.IsPaused() &&
+          game.properties.at(7).AsInt() == 22 && rng(game.gameplay) == before &&
+          owner.GetComponentCount() == 34 && owner.rules.entries.empty() && !owner.ActiveManager()->allocated &&
+          !game.GetPlayer(0), "shutdown releases players and retains archive and components");
+    check(std::ranges::find(f.steps, S::unsubscribe_map) == f.steps.end() &&
+          std::ranges::find(f.steps, S::destroy_effects) == f.steps.end() &&
+          f.steps.back() == S::clear_keyed_parameters, "bound lifecycle calls replace only their host steps");
+    const auto steps = f.steps;
+    stream.Uninitialize();
+    check(f.steps == steps && rng(state.gameplay) == before && rng(f.map_rng) == generated,
+          "repeat shutdown does nothing");
+    stream.Reset();
+    check(game.signals != previous && game.GetSignals().map_initialized.count == 1 &&
+          state.effects && rng(game.gameplay) == before, "restart installs fresh service objects");
+    stream.Uninitialize();
+}
+
+void instance_destruction() {
+    InstanceHost f;
+    components::Context parent;
+    using Log = std::vector<std::string>;
+    Log log;
+    struct Release final : components::Component {
+        Log& log;
+        std::string name;
+        Release(Log& trace, std::string name) : log(trace), name(std::move(name)) {}
+        ~Release() override { log.push_back(name); }
+        void Uninitialize() override { log.push_back("shutdown"); }
+    };
+    auto resolve = [&](components::Group, std::string_view name) -> components::Factory {
+        return [&, text = std::string(name)] { return std::make_unique<Release>(log, text); };
+    };
+    const auto before = rng(f.map_rng);
+    std::shared_ptr<GameSignals> signals;
+    {
+        components::Game owner(parent, resolve, f.config, f.map_rng, f);
+        for (const auto* name : {"one", "two"}) {
+            auto held = std::make_shared<Release>(log, std::string("factory ") + name);
+            owner.RegisterComponent(name, [&, name, held] { return std::make_unique<Release>(log, name); });
+        }
+        owner.CreateComponents();
+        auto& game = owner.state->game;
+        f.Attach(*owner.state);
+        game.InitializeGame();
+        owner.ActiveManager()->roster[0].AddComponent(std::make_unique<Release>(log, "player"));
+        signals = game.signals;
+        game.properties[1].entries = std::shared_ptr<plot_yield::PropertyMap>(
+            new plot_yield::PropertyMap, [&](auto* values) { delete values; log.push_back("properties"); });
+        check(signals->map_initialized.count == 1 && log.empty() &&
+              rng(game.gameplay) == std::tuple{0u, 0u, 1u, 1u, 0u}, "direct destruction with services live");
+    }
+    check(!signals->map_initialized.count && rng(f.map_rng) == before &&
+          log == Log{"Analysis", "player", "Route", "GlobalAi", "VictoryManager", "GlobalParameters",
+                     "GameSummary", "factory two", "factory one", "properties", "two", "one"},
+          "manager order, unsubscribe, reversed factories, archive and reversed live components");
+    log.clear();
+    struct Rejected {};
+    try {
+        components::Game owner(parent, resolve, f.config, f.map_rng, f);
+        owner.RegisterComponent("first", resolve(components::Group::game, "first"));
+        owner.RegisterComponent("reject", []() -> std::unique_ptr<components::Component> { throw Rejected{}; });
+        owner.CreateComponents();
+        throw std::runtime_error("component factory failure ignored");
+    } catch (Rejected) {}
+    check(log == Log{"GlobalParameters", "first"} && rng(f.map_rng) == before,
+          "interrupted creation releases only completed objects");
+}
 
 void lifecycle() {
     Fixture f;
@@ -663,6 +830,8 @@ int main(int argc, char** argv) try {
         archive(argv[2], false);
         return 0;
     }
+    instance_lifetime();
+    instance_destruction();
     lifecycle();
     rules();
     handoff();

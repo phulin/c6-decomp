@@ -1,6 +1,7 @@
 #include "c6/fractal.hpp"
 #include "c6/diplomacy_messages.hpp"
 #include "c6/map_instance.hpp"
+#include "c6/player_events.hpp"
 #include "c6/game_components.hpp"
 #include "c6/builder_operations.hpp"
 #include "c6/unit_activation.hpp"
@@ -727,6 +728,37 @@ void initialization_order() {
     check(!f.gameplay.calls && !f.map_rng.calls, "no RNG");
 }
 
+void map_signal() {
+    Fixture f;
+    auto& signal = f.game.GetSignals().map_initialized;
+    signal.Dispatch(nullptr);
+    init::MessageHandle empty;
+    check(!signal.count && !signal.Unsubscribe(empty), "reject empty signal handle");
+    std::vector<Id> log;
+    init::MessageHandle first, pending, appended;
+    first = signal.Subscribe([&](Instance* world) {
+        check(world == &f.world, "dispatch supplies the live map");
+        log.push_back(1);
+        check(first.Unsubscribe() && signal.Unsubscribe(pending) && !signal.Unsubscribe(pending),
+              "release current and pending slots once");
+        appended = signal.Subscribe([&](Instance*) { log.push_back(4); });
+    });
+    pending = signal.Subscribe([&](Instance*) { log.push_back(2); });
+    auto third = signal.Subscribe([&](Instance*) { log.push_back(3); });
+    auto null = signal.Subscribe({});
+    check(signal.count == 4 && first.signal == &signal && first.id && first.id != pending.id,
+          "distinct handles for every registration including an empty callback");
+    signal.Dispatch(&f.world);
+    check(log == std::vector<Id>{1, 3, 4} && signal.count == 3 && !first.signal && !pending.id,
+          "read next after invoking each callback");
+    log.clear();
+    f.world.Initialize();
+    check(log == std::vector<Id>{3, 4} && signal.count == 3 &&
+          !f.gameplay.calls && !f.map_rng.calls, "live map initialization dispatches surviving slots");
+    check(signal.Unsubscribe(null) && third.Unsubscribe() && appended.Unsubscribe() && !signal.count,
+          "release all callbacks");
+}
+
 void generation() {
     Fixture f;
     f.config.world_builder = true;
@@ -1035,6 +1067,7 @@ int main(int argc, char** argv) try {
     observer();
     propagation();
     initialization_order();
+    map_signal();
     generation();
     counts();
     records();

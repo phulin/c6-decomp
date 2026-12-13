@@ -1,4 +1,5 @@
 #include "c6/game_stream.hpp"
+#include "c6/game_instance.hpp"
 
 #include "c6/deals.hpp"
 #include "c6/diplomacy_messages.hpp"
@@ -34,15 +35,17 @@ void GameStream::Uninitialize() {
     if (game.components) game.components->UninitializeComponents();
     else run(uninitialize_components);
     run(unsubscribe_lua);
-    run(unsubscribe_map);
+    auto* state = OwnedState(game);
+    if (state) state->map_initialized.Unsubscribe();
+    else run(unsubscribe_map);
     game.effects.Run(Step::uninitialize_global_ai);
     if (game.victory) game.victory->Uninitialize();
     else run(uninitialize_victory);
     if (game.components && game.components->analysis) game.components->analysis->Uninitialize();
     else run(uninitialize_analysis);
-    // The host owns the modifier system and its subscriptions.
     game.game_effects = nullptr;
-    run(destroy_effects);
+    if (state) state->effects.reset();
+    else run(destroy_effects);
     if (game.components && game.components->summary) game.components->summary->Uninitialize();
     else run(uninitialize_summary);
     deals.Uninitialize();
@@ -314,7 +317,7 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     load(barbarians);
     if (version >= 15) load(free_cities);
     else restore_free_cities(stream);
-    in >> game.gameplay;
+    in >> EditGameplay(game);
     for (auto section : after_random)
         if (version >= section.since) load(section.record);
     if (version <= 8) load(religion);

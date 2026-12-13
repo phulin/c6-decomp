@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/initialization.hpp"
+#include "c6/map_signal.hpp"
 #include "c6/player_districts.hpp"
 #include "c6/requirements.hpp"
 #include "c6/stockpile.hpp"
@@ -26,6 +27,7 @@ struct GameSignals {
     using Plot = Map::Plot;
     using City = found_city::Record;
     template<class... Args> using Signal = requirements::Signal<Args...>;
+    MapInitializedSignal map_initialized;
     Signal<bool> state_locked;
     Signal<const StartingUnit*, const Plot*, Id> artifact_extracted;
     Signal<Id, Id, bool> diplomatic_vp_changed;

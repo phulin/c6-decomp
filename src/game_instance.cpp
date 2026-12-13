@@ -1,0 +1,143 @@
+#include "c6/game_instance.hpp"
+
+#include "c6/blocking.hpp"
+#include "c6/game.hpp"
+#include "c6/player_events.hpp"
+
+#include <algorithm>
+#include <utility>
+
+namespace c6::initialization {
+
+// Linux XP2 RVA 0x2d52050
+MessageHandle::MessageHandle() : id(0), signal(nullptr) {}
+
+// Linux XP2 RVA 0x2d52060
+MessageHandle::MessageHandle(std::uint64_t key, SignalReceiver* receiver) : id(key), signal(receiver) {}
+
+// Linux XP2 RVA 0x2d52070
+MessageHandle::~MessageHandle() { Unsubscribe(); }
+
+// Linux XP2 RVA 0x2d52080
+bool MessageHandle::Unsubscribe() {
+    return signal && signal->Unsubscribe(*this);
+}
+
+// Linux XP2 RVA 0x2d520a0
+MessageHandle::MessageHandle(MessageHandle&& other) noexcept
+    : id(std::exchange(other.id, 0)), signal(std::exchange(other.signal, nullptr)) {}
+
+// Linux XP2 RVA 0x2d520c0
+MessageHandle& MessageHandle::operator=(MessageHandle&& other) noexcept {
+    // XP2 overwrites the previous pair without unsubscribing it.
+    id = other.id;
+    signal = other.signal;
+    other.id = 0;
+    other.signal = nullptr;
+    return *this;
+}
+
+// Linux XP2 RVA 0x2d520e0
+std::uint64_t MessageHandle::clear() {
+    signal = nullptr;
+    return std::exchange(id, 0);
+}
+
+// Linux XP2 RVA 0x2667740
+MessageHandle MapInitializedSignal::Subscribe(Callback callback) {
+    ++count;
+    auto& link = links.emplace_back(std::make_shared<Callback>(std::move(callback)));
+    return {reinterpret_cast<std::uintptr_t>(&link), this};
+}
+
+// Linux XP2 RVA 0x268e9d0
+bool MapInitializedSignal::Unsubscribe(MessageHandle& handle) {
+    const auto id = handle.clear();
+    if (!id) return false;
+    auto it = std::ranges::find_if(links, [id](const auto& link) {
+        return reinterpret_cast<std::uintptr_t>(&link) == id;
+    });
+    if (it == links.end() || !it->callback) return false;
+    --count;
+    it->callback.reset();
+    if (!dispatches) links.erase(it);
+    return true;
+}
+
+// Linux XP2 RVA 0x2a492b0
+void MapInitializedSignal::Dispatch(map::Instance* map) {
+    // Read the next link after each call. A subscription appended during a
+    // callback can still receive this dispatch. Removed callbacks stay skipped.
+    ++dispatches;
+    struct DispatchScope {
+        MapInitializedSignal& owner;
+        ~DispatchScope() {
+            if (!--owner.dispatches)
+                owner.links.remove_if([](const auto& link) { return !link.callback; });
+        }
+    } scope{*this};
+    for (const auto& link : links)
+        if (auto invoke = link.callback; invoke && *invoke) (*invoke)(map);
+}
+
+// Linux XP2 RVA 0x26614d0
+void GameState::OnMapInitialized(map::Instance*) {}
+
+GameState::GameState(components::Game& owner, Configuration& config, Random& map_random, Effects& host)
+    : game{.config = config, .processor = processor, .gameplay = gameplay, .map_random = map_random,
+           .effects = host, .components = &owner, .signals = {}} {}
+
+GameState* OwnedState(Initializer& game) {
+    auto* state = game.components ? game.components->state.get() : nullptr;
+    return state && &state->game == &game ? state : nullptr;
+}
+
+Random& EditGameplay(Initializer& game) noexcept {
+    auto* state = OwnedState(game);
+    return SyncRandomVariable{game.gameplay, state ? &state->gameplay_changed : nullptr}.edit();
+}
+
+} // namespace c6::initialization
+
+namespace c6::components {
+
+Game::Game(Context& context, Resolve resolver) : parent(context), resolve(std::move(resolver)) {}
+
+// Partial. The external archive and keyed-parameter service remain host bindings.
+// Linux XP2 RVA 0x2660670
+Game::Game(Context& context, Resolve resolver, initialization::Configuration& config,
+           Random& map_random, initialization::Effects& host)
+    : parent(context), resolve(std::move(resolver)),
+      state(std::make_unique<initialization::GameState>(*this, config, map_random, host)) {
+    state->processor.auto_player_game = true;
+    initialization::EditGameplay(state->game).SetSynchronous(true);
+    state->archive_id = NotificationTarget{-1, 4, 0}.GetBits();
+}
+
+// Linux XP2 RVA 0x2d76b70
+XP2Game::XP2Game(Context& context, Resolve resolver, initialization::Configuration& config,
+                 Random& map_random, initialization::Effects& host)
+    : Game(context, std::move(resolver), config, map_random, host) {}
+
+// Partial. The host retains external archive and keyed-parameter subscriptions.
+// Linux XP2 RVA 0x2660a70
+Game::~Game() {
+    analysis.reset();
+    players.SetInstance(nullptr);
+    base_player_manager.reset();
+    map.reset();
+    global_ai.reset();
+    victory.reset();
+    parameters.reset();
+    summary.reset();
+    if (state) {
+        state->map_initialized.Unsubscribe();
+        state->game.signals.reset();
+        state->game.game_effects = nullptr;
+        state->effects.reset();
+    }
+    while (!factories.empty()) factories.pop_back();
+    // Archive fields follow the factories. The base then releases live components.
+}
+
+} // namespace c6::components

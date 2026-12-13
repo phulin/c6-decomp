@@ -2,6 +2,63 @@
 
 [Function records](functions/game_components.tsv) · [Interface](../include/c6/game_components.hpp) · [Tests](../tests/game_components.cpp)
 
+## Construct and release a game
+
+The five-argument constructor binds the component registry to one
+[live game state](../include/c6/game_instance.hpp). The configuration,
+map random stream, parent context and host services must outlive the game.
+
+```cpp
+components::XP2Game owner(parent, resolve, config, map_random, effects);
+auto& state = *owner.state;
+auto& game = state.game;
+owner.RegisterComponents();
+owner.CreateComponents();
+// Attach the map, player services and external decisions to game.
+game.InitializeGameInstance();
+initialization::GameStream stream{game, turns, state.pause, deals};
+// Bind stream.run and the external records before using the stream.
+stream.Uninitialize();
+```
+
+Use `InitializeNewGame` for the path that also creates players and generates
+the map. It calls `InitializeGameInstance` internally. The owned processor
+starts at turn 1 with the auto-player flag set. The limit, pause state and
+game locks start at zero. Component creation has its own pass. Signals and
+the modifier system are absent until initialization locks gameplay RNG.
+The constructor marks the gameplay variable changed and makes it synchronous
+without a draw. The seed is zero, the reset count is one and the call and
+lock counts are zero. The game archive key is `0x4ffff` from player −1, type
+4 and object 0. The local `c6-re/docs/linux-rng-inventory.md`
+identifies the wrapper edit. The simulator tracks this one changed variable
+on game access, with no tracking for raw references used elsewhere.
+Host archive registration, keyed parameters and their cleanup remain
+external, so the constructor and destructor are partial.
+
+The game subscribes to map initialization through its signals. The game's
+own listener immediately returns. Both map initialization passes dispatch
+the live map after component setup. Subscriptions append at the tail. A
+listener can remove a pending callback or append one for the same dispatch.
+Keep the signal alive until its handles have unsubscribed. A move assignment
+overwrites the destination without releasing an old subscription. A handle
+destructor asks its receiver to unsubscribe. An empty handle returns false.
+
+Explicit shutdown removes the map subscription after the Lua subscriptions.
+It releases modifiers after analysis and signals after the rules. Pause,
+dynamic properties and gameplay RNG survive this step. Destruction does
+not run shutdown. It releases analysis, players, map, the external AI
+service, victory, global parameters and summary in that order. Remaining
+map subscription, signals and modifiers follow. Game factories release in
+reverse order, then the archive values, then live components in reverse.
+The map also releases its factory references before its live components.
+The related tests in [game_stream.cpp](../tests/game_stream.cpp) cover both
+paths, a two-player new game, a failed factory and a restart. [Map tests](../tests/map_instance.cpp)
+exercise dispatch mutation and the live map. The evidence comes from static
+inspection of the pinned XP2 constructor, destructor, initialization and
+map signal calls, plus synthetic tests. No original engine was run.
+
+## Standalone registry
+
 Construct `components::XP2Game` with a parent context and a resolver that
 returns a factory for each group and name. Register components, then call
 `CreateComponents`. Bind the resulting game through
@@ -33,7 +90,11 @@ external AI hooks. No built-in strategy runs here.
   34 game components and 20 rules. The hash identifies a slot. A second
   registration with the same hash replaces its name and factory in place.
 * Creation starts with global parameters and invokes game factories in
-  registration order. XP2 installs the player manager before registering
+  registration order. Live entries append even for duplicate names. A null
+  name becomes `Unknown` with hash zero. Names keep the first 255 bytes and
+  hash the entire input. Lookup compares names in order and stops on the
+  first match, including a null component. The imported host comparator is
+  modeled as exact byte equality. XP2 installs the player manager before registering
   Bonuses, Governors, Congress and the separate AI governor hook. The
   player manager's own CreateComponents body at `0x2b53250` is empty.
   Each game has its own manager slot.
