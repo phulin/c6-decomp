@@ -442,7 +442,8 @@ struct UnitTraining {
 
 enum class BuildingEvent : std::uint32_t {
     feature_removed = 0x878cd252, started = 0x07c83dae, removed = 0xe074eef4, progress = 0x4d2a6519,
-    plot_progress = 0xe66012a7, order_removed = 0x2842ce14, revealed = 0x037a1bee
+    plot_progress = 0xe66012a7, order_removed = 0x2842ce14, revealed = 0x037a1bee,
+    finished = 0x3182bc8e, coastal_started = 0x731d8604, coastal_progress = 0x61f2c9bf
 };
 
 struct BuildingWork {
@@ -458,12 +459,14 @@ struct BuildingWork {
     std::span<const std::int32_t> religious_buildings{};
     bool shutting_down = false;
     bool visibility_disabled = false;
-    std::function<bool(std::int32_t plot)> revealed{};
+    std::function<std::int32_t(std::int32_t plot)> revealed{};
     std::function<void(std::int32_t building, std::int32_t plot, bool is_new)> place{};
     std::function<void(std::int32_t building, std::int32_t plot)> remove{};
     std::function<std::int32_t(std::int32_t plot)> wonder{};
     std::function<void(std::int32_t plot)> clear_wonder{};
     std::function<void(std::int32_t building, std::int32_t plot, std::int32_t percent)> update{};
+    std::function<void(std::int32_t building, std::int32_t plot, bool constructed)> game_constructed{};
+    std::function<void(std::int32_t building, std::uint32_t city)> player_constructed{};
     std::function<void(BuildingEvent, std::int32_t building, std::int32_t plot, std::int32_t value)> report{};
 };
 
@@ -500,9 +503,11 @@ struct BuildingDefinition {
     bool requires_adjacent_river = false, requires_religion = false, blocks_coastal_flooding = false;
     // Resolved Building_XP2 row, zero multipliers when absent.
     std::int32_t cost_per_tile = 0, cost_per_sea_level = 0;
-    bool requires_placement = false;
+    bool requires_placement = false, nuclear_reactor = false;
 };
 
+struct CityCombat;
+struct CityDefenses;
 namespace wonders { struct Construction; }
 namespace climate { struct Manager; }
 namespace found_city { struct World; struct Record; }
@@ -584,12 +589,32 @@ struct BuildingProduction {
     // The wonder binding already includes the city, game, map and optional climate.
     found_city::Record* city = nullptr;
     found_city::World* game = nullptr;
-    const climate::Manager* climate = nullptr;
+    climate::Manager* climate = nullptr;
     std::span<const std::int32_t> government_tier_sorting{};
     // With this binding the queue derives costs from completion.definition_cost and speed.
     const BuildingCosts* costs = nullptr;
     relics::Buildings* great_works = nullptr;
     const relics::Rules* slot_rules = nullptr;
+    const CityDefenses* defenses = nullptr;
+    const CityCombat* combat = nullptr; // Unbound city, otherwise use the live city turn state.
+    std::uint32_t city_id = UINT32_MAX;
+    std::function<std::optional<bool>(std::int32_t building)> culture_bomb_trigger{};
+    std::function<void(std::int32_t plot, bool)> culture_bomb{};
+    std::function<void(BuildingEvent, std::int32_t building, std::int32_t plot,
+        std::int32_t lowland, std::int32_t percent)> report_coastal{};
+    void OnConstructionChanged(std::int32_t index, std::int32_t plot, std::int32_t percent, bool started) const;
+    void OnConstructionComplete(CityBuildQueue&, std::int32_t index, std::int32_t plot, bool transfer) const;
+    void OnPostConstructionComplete(std::int32_t index, bool transfer) const;
+};
+
+struct CoastalConstruction {
+    const BuildingProduction& production;
+    climate::Manager& climate;
+    std::int32_t building, plot;
+    void Changed(std::int32_t lowland, std::int32_t percent, bool started) const;
+    void Complete(std::int32_t lowland) const;
+    void ClearCoastalFlooding(WorkerCityID city) const;
+    void ClearFlood(WorkerCityID city, std::int32_t lowland) const;
 };
 
 struct ConstructionOptions {
@@ -940,6 +965,7 @@ struct CityBuildQueue {
     [[nodiscard]] bool CanZoneFront(std::int32_t index, std::int32_t plot) const;
     bool OnNewFrontDistrict();
     void RepairDistrict(DistrictWork& district);
+    bool PreCreateCanalConnection(std::int32_t index, std::int32_t plot, std::int32_t connection);
     bool PreCreateDistrict(std::int32_t index, std::int32_t plot);
     bool CreateDistrict(std::int32_t index, std::int32_t plot, std::int32_t percent);
     bool PostCreateDistrict(std::int32_t index, std::int32_t plot, bool report);
@@ -1064,6 +1090,8 @@ struct CityBuildQueue {
     [[nodiscard]] std::int32_t GetConstructionPlot(std::int32_t index) const noexcept;
     void SetConstructionPlot(std::int32_t index, std::int32_t plot) noexcept;
     bool PostCreateBuilding(std::int32_t index, std::int32_t plot, const BuildingCompletion& completion);
+    bool CheckIfBuildingFinished(const BuildQueueNode* node, const ProductionRules& rules,
+        BuildProgressStatus& status, const BuildingCompletion* completion = nullptr);
     bool CheckIfBuildingFinished(const ProductionRules& rules, BuildProgressStatus& status,
         const BuildingCompletion* completion = nullptr);
 

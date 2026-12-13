@@ -12,5 +12,12 @@ rva	implementation	test	status	limits
 0x28bcd80	c6::BuildingStats::GetNumBuildingsBuilt	tests/production.cpp::CheckBuildingRecords	implemented	-
 0x2855900	c6::CityBuildQueue::GetConstructionPlot	tests/production.cpp::CheckBuildingRecords	implemented	-
 0x2858710	c6::CityBuildQueue::SetConstructionPlot	tests/production.cpp::CheckBuildingRecords	implemented	-
-0x2859570	c6::CityBuildQueue::PostCreateBuilding	tests/production.cpp::CheckBuildingCompletion, tests/wonders.cpp construction, tests/appeal.cpp completion	partial	Ordinary and wonder yields. Free plots and appeal via hooks. Omits defense and global winner effects.
-0x2858e80	c6::CityBuildQueue::CheckIfBuildingFinished	tests/production.cpp::CheckBuildingCompletion, tests/wonders.cpp construction	partial	Front order only. Resolved plots, ordinary and wonder completion, local repairs.
+0x2859570	c6::CityBuildQueue::PostCreateBuilding	tests/production.cpp::CheckBuildingCompletion, tests/wonders.cpp construction, tests/appeal.cpp completion, tests/production.cpp CheckBuildingDefense, tests/wonders.cpp wonder_race, wonder_free_plots	implemented	Placement, city rules, newly enabled defenses, visibility and game/player signals. Bind districts, yield sinks, observers and player managers.
+0x2858e80	c6::CityBuildQueue::CheckIfBuildingFinished	tests/production.cpp::CheckBuildingCompletion, tests/wonders.cpp construction, tests/production.cpp CheckBuildingDefense	implemented	Explicit node or front. Resolved plots and definition catalog. A queue without a catalog accepts supplied costs, hash and completion.
+0x2bd4380	c6::BuildingProduction::OnConstructionChanged	tests/wonders.cpp coastal_completion	implemented	Bind city, climate and coastal report handler.
+0x2bd4580	c6::BuildingProduction::OnConstructionComplete	tests/wonders.cpp coastal_completion, canal_connections	implemented	Live reactor, barrier, bridge, canal and wonder effects. Bind culture bomb query and handler.
+0x2bd49e0	c6::BuildingProduction::OnPostConstructionComplete	tests/wonders.cpp wonder_race	implemented	Bound city wonder context.
+0x2bd7250	c6::CoastalConstruction::Changed	tests/wonders.cpp coastal_completion	implemented	Resolved lowland plot. Reporting fields supplied to observer.
+0x2bd7510	c6::CoastalConstruction::Complete	tests/wonders.cpp coastal_completion	implemented	Resolved lowland plot. Reports even when already protected.
+0x2defd80	c6::CoastalConstruction::ClearCoastalFlooding	tests/wonders.cpp coastal_completion	implemented	City identified by owner and ID on the climate map.
+0x2df1d10	c6::CoastalConstruction::ClearFlood	tests/wonders.cpp coastal_completion	implemented	Resolved lowland plot.

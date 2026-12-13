@@ -335,6 +335,14 @@ void Manager::SetFlooded(Int plot, bool value) {
     if (effects.set_valid_domains) effects.set_valid_domains(plot);
 }
 
+// Linux XP2 RVA 0x2dee980
+void Manager::SetProtected(Int plot, bool value) {
+    auto* tile = EditCoastalLowLand(plot);
+    if (!tile || tile->protected_from_flooding == value) return;
+    tile->protected_from_flooding = value;
+    if (!resources.generating && effects.report_protection) effects.report_protection(plot, value);
+}
+
 // Linux XP2 RVA 0x2dee7f0
 void Manager::SetSubmerged(Int plot, bool value) {
     auto* tile = EditCoastalLowLand(plot);

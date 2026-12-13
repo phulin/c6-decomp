@@ -47,7 +47,7 @@ struct CoastalLowland {
 
 struct Lowland {
     Int type, plot;
-    bool flooded = false, submerged = false;
+    bool flooded = false, submerged = false, protected_from_flooding = false;
 };
 
 struct Ice {
@@ -70,6 +70,7 @@ struct MapEffects {
     std::function<void(Int plot, Int type, Int count)> resource_changed{};
     std::function<void(Int)> report_melt{}, sea_level_signal{};
     std::function<void(const Event&)> report_event{};
+    std::function<void(Int plot, bool)> report_protection{};
 };
 
 struct Manager {
@@ -143,6 +144,7 @@ struct Manager {
     void ChangeTilesFlooded(Int delta);
     void ChangeTilesSubmerged(Int delta);
     void SetFlooded(Int plot, bool value);
+    void SetProtected(Int plot, bool value);
     void SetSubmerged(Int plot, bool value);
     void FloodTile(Int plot);
     void SubmergeTile(Int plot);

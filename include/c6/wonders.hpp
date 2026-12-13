@@ -1,10 +1,12 @@
 #pragma once
 
 #include "c6/builder.hpp"
+#include "c6/influence.hpp"
 
 namespace c6 {
 struct ImprovementCapture;
 namespace climate { struct Manager; }
+namespace stats { struct Stats; }
 namespace world { struct Fallout; }
 }
 
@@ -28,13 +30,15 @@ struct Permissions {
     bool skip_district = false, valid_feature = false;
 };
 
+enum class WonderNotice { own, met, unmet, salvage };
+
 struct World {
     builder::World& builder;
     std::map<Id, Definition> definitions{}; // Building collection indices
     std::set<Id> removable_improvements{}, valid_wonder_placement{}, shallow_terrains{};
     Id lake_max_size = 9;
-    const world::Fallout* fallout = nullptr;
-    const climate::Manager* climate = nullptr;
+    world::Fallout* fallout = nullptr;
+    climate::Manager* climate = nullptr;
     std::map<Id, const ImprovementCapture*> improvements{};
     std::function<bool(const Plot&)> can_have_canal{};
     std::function<Id(const Plot&)> canal_wonder_direction{};
@@ -42,6 +46,15 @@ struct World {
     std::map<Id, std::vector<std::pair<Id, bool>>> chop_rules{}; // Player to ordered (feature, banned)
     std::map<Id, Id> prevent_harvest{}; // Player to modifier count
     std::function<void(CityRecord&, Id plot)> destroy_district{};
+
+    std::map<Id, stats::Stats*> statistics{};
+    std::function<bool(Id recipient, Id owner)> has_met{};
+    std::function<void(WonderNotice, Id recipient, WorkerCityID city, Id building, Id plot, Id amount)> notify{};
+    std::function<bool(const Plot&, const Plot& connection, bool)> can_connect_canal{};
+    void MarkAdjacentCitiesNavigable(const Plot& site);
+    void RemoveWonderFromCities(Id building, WorkerCityID winner);
+    void VisitCanalConnections(CityBuildQueue&, const Plot& site,
+        const std::function<void(DistrictProduction&, Id, const Plot&)>& visit) const;
 
     [[nodiscard]] bool IsChopBanned(Id player, Id feature) const;
     [[nodiscard]] bool IsPreventHarvestResource(Id player) const;
@@ -87,6 +100,15 @@ struct Construction {
     std::vector<Id> yield_percent{};
     [[nodiscard]] Id GetYieldPerWonderComplete(Id yield) const;
     void ChangeYieldPerWonderComplete(Id yield, Id delta);
+
+    Id grant_envoys = 0;
+    influence::PlayerInfluence* influence = nullptr;
+    influence::Observer observe_influence{};
+    [[nodiscard]] Id GetWonderGrantEnvoys() const;
+    void ChangeWonderGrantEnvoys(Id delta);
+    bool OnPreCreateWonder(Id building, const Plot& site);
+    void WonderConstructionComplete(Id building, Id plot, bool transfer);
+    void PostWonderConstructionComplete(Id building, bool transfer);
 
     // Placement portions of CanConstruct and PreCreateBuilding.
     [[nodiscard]] bool Allows(Id building, Id plot) const;

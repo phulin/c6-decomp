@@ -351,14 +351,17 @@ tests and RVAs. The Linux XP2 call sites in `edges.tsv` and disassembly show
 the following sequence.
 
 1. `CheckIfBuildingFinished` at `0x2858e80` resets the finished flag. A building
-   front sets the whole cost, then a known definition supplies raw progress.
-   The status preserves progress before clearing, including excess Q8. Meeting
-   cost pops the front and sets the previous hash. The model uses the progress
-   vector extent for the definition lookup.
+   node reads the whole cost of the current front. The passed node provides
+   the building index for the definition, raw progress and hash. An unknown
+   definition leaves the old status progress unchanged. A queue without a
+   catalog uses the progress vector extent instead. The status preserves
+   excess Q8. Meeting cost pops the front and sets the previous hash.
 2. Pillaged buildings call [SetPillaged](pillage.md) at `0x2864ba0`.
    On an existing plot this clears the flag and sets progress to 100 percent
-   at `0x2864dbd`. Repair then clears the construction plot and updates the era
-   without granting creation bonuses or changing the count.
+   at `0x2864dbd`, querying the repaired building’s cost again. The pillage
+   callbacks see this temporary balance before repair clears the construction
+   plot, updates the era and resets progress. A repair skips the creation
+   bonuses and statistics, so it needs no yield sink.
 3. Otherwise plot −1 skips creation. `PostCreateBuilding` at `0x2859570`
    falls back to the stored plot for an invalid direct argument. For ordinary
    buildings the loop at `0x2859744` grants positive completion percentages
@@ -390,12 +393,51 @@ The coordinate and integer forms accept the same optional building context.
 The queue forwards its context during completion. A standalone unbound
 setter changes only the local record.
 
-Bound wonders use a separate completion yield table and free-plot hook.
-The [appeal update](appeal.md) runs at `0x2859971` after construction plot
-clearing and before statistics, even with visibility messages disabled.
-It uses the same callback as building repair.
-Defense, city rules callbacks, reports and other signal listeners
-remain outside this reconstruction. The local path draws no RNG.
+### City rules and defenses
+
+The Linux city strike setup in `c6-re/tools/linux/small_fixture_city_strike.py`
+uses `CreateBuilding` at `0x285bea0` to complete walls. The ordered effects
+below come from the pinned Linux XP2 instruction stream. I used the Cities
+vtable entries at `0x3ae2988`, `0x3ae2990` and `0x3ae2998` to identify the
+construction progress, completion and post-completion handlers.
+
+* After the grants, `0x2859833` reads outer defense **strength**. A positive
+  value and a district at the site trigger an attack eligibility check
+  before placement. Bind `BuildingProduction::defenses` to the city defense
+  inputs and use the same district combat ID and damage storage for the
+  queue and city. The live city supplies `turn.combat`, with `combat` as
+  a standalone alternative.
+* After location, era and construction plot changes, city rules at
+  `0x2bd4580` register a nuclear reactor at its stored location, query
+  the culture bomb trigger and apply the trigger at the supplied site.
+  The trigger returns an optional flag. An engaged false flag still
+  causes a bomb. Bind the fallout manager on the wonder world or through
+  the pillage context. Next come Flood Barrier, bridge, canal and
+  [wonder effects](wonders.md).
+* For a Flood Barrier, the lowland progress visitor at `0x2bd7250` skips
+  submerged sites. Completion first clears existing floods for the owned
+  city through `0x2defd80` and `0x2df1d10`. A second pass at `0x2bd7510`
+  sets protection on unsubmerged sites and reports 100 percent with the
+  startup event. Bind the climate map and its city list. `SetProtected`
+  at `0x2dee980` writes only changes and suppresses reports during generation.
+  The separate sea-level event protection query and removal listeners
+  still need bindings.
+* A 100 percent report precedes the [appeal update](appeal.md) at
+  `0x2859971`. Only a transition from unable to able to attack calls
+  `DistrictCombat::Restore` at `0x2859999`. A wall upgrade that leaves
+  attacks enabled preserves the district’s remaining attacks.
+* The local reveal state is reported when nonzero and enabled. The
+  completion report `0x3182bc8e` precedes the game signal at `0x2859a7b`
+  and player signal at `0x2859aa9`. The game signal uses the current stored
+  location. The player signal takes the city ID. The last city rule call
+  at `0x2859ae9` can award wonder envoys. Bind the optional subscribers on
+  `BuildingWork`. Additional game listeners run after the statistics write
+  in this model. Their relative order in the original remains unverified.
+
+`CheckBuildingDefense` and the new [wonder tests](../tests/wonders.cpp)
+use synthetic state and disassembly-derived expectations. No engine ran.
+Ordinary completion makes no direct draw. Wonder free plots can invoke
+the city’s gameplay RNG.
 
 ## Unit eligibility
 
@@ -790,7 +832,9 @@ first completed match. An explicit plot only needs a matching district
 there, even if unfinished, once the city has passed the completion test.
 Without a manager, supply the ordered eligible plots in `district_plots`.
 An existing religious building under construction at that plot takes
-precedence over a conflicting exclusive building. Removal at
+precedence over a conflicting exclusive building. When the supplied
+religious list is empty, the queue scans the bound catalog. Removal uses
+the incumbent’s work context. Removal at
 `0x285bbe0` restarts at the beginning after
 each matching queue deletion. It clears the saved progress and checks for
 an idle city even when no order was removed.

@@ -4,6 +4,7 @@
 #include "c6/city_yield.hpp"
 #include "c6/turn.hpp"
 #include "c6/blocking.hpp"
+#include "c6/pillage.hpp"
 
 #include <array>
 #include <cstdint>
@@ -532,8 +533,8 @@ void CheckBuildingProgress() {
           "order of start costs, creation, rules and reporting");
     trace.clear();
     work.update = {};
-    Check(q.AddProgress(rules, 3328, &completion) && trace == std::vector<int>{8} &&
-          buildings.HasBuilding(0), "completion skips repeat costs and incomplete plot report");
+    Check(q.AddProgress(rules, 3328, &completion) && trace == std::vector<int>{8, 7, 7} &&
+          buildings.HasBuilding(0), "completion skips repeat costs and reports 100 percent then finished");
     q.entries = {{building}};
     q.SetIgnoreStrategicResourceRequirements(true);
     work.place = {};
@@ -583,6 +584,22 @@ void CheckBuildingPlacement() {
     events.clear();
     Check(q.PreCreateBuilding(0, 11, rules, completion) && q.GetConstructionPlot(0) == 11 &&
           events == std::vector{plot_progress}, "existing building emits zero progress");
+    c6::BuildingWork prior{.religious = true};
+    c6::BuildingCompletion previous{.buildings = buildings, .game_era = 0, .work = &prior};
+    std::array<c6::BuildingDefinition, 3> rows{};
+    rows[0].completion = &completion;
+    rows[2].completion = &previous;
+    c6::BuildingProduction catalog{rows};
+    q.effects.buildings = &catalog;
+    q.SetConstructionPlot(2, 10);
+    work.religious_buildings = {};
+    int cancelled = 0;
+    prior.remove = [&](int index, int plot) {
+        Check(index == 2 && plot == 10, "cancel incumbent at the requested site");
+        ++cancelled;
+    };
+    Check(q.PreCreateBuilding(0, 10, rules, completion) && cancelled == 1 && q.GetConstructionPlot(2) == -1 &&
+          q.GetConstructionPlot(0) == 10, "religious conflict and removal use the definition catalog");
 }
 
 void CheckBuildingCompletion() {
@@ -1228,6 +1245,118 @@ struct DistrictFixture {
         q.zoning_plots.assign(3, -1);
     }
 };
+
+void CheckBuildingDefense() {
+    using enum c6::BuildingEvent;
+    DistrictFixture f;
+    auto& q = f.q;
+    c6::CityBuildings buildings{{{}, {}}};
+    c6::BuildingStats stats{{0, 0}};
+    c6::BuildingWork work{.center = 503};
+    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 2, .stats = &stats, .work = &work};
+    std::array<c6::BuildingDefinition, 2> rows{};
+    for (auto& row : rows) {
+        row.rules = {5, 57};
+        row.completion = &completion;
+        row.outer_defense_strength = 2;
+        row.outer_defense_hp = 100;
+    }
+    c6::BuildingProduction catalog{rows};
+    q.effects.buildings = &catalog;
+    q.buildings_q8 = {1281, 0};
+    q.construction_plots = {503, -1};
+    q.entries = {{building}};
+    c6::DistrictCombat attacks{.hit_points = 100};
+    c6::TurnDistrict live{42, attacks.damage, attacks.outer_damage};
+    f.instance.combat = &live;
+    const std::optional<int> hp[]{100, 100};
+    c6::CityCombat combat{.attacks_per_turn = 2};
+    c6::CityDefenses defense{.max_ranged_strength_trained = 15, .building_hit_points = hp};
+    defense.find_district = [&](std::uint32_t id) { return id == 42 ? &attacks : nullptr; };
+    catalog.defenses = &defense;
+    catalog.combat = &combat;
+    catalog.city_id = 101;
+    std::vector<int> log;
+    catalog.culture_bomb_trigger = [](int) { return std::optional{false}; };
+    catalog.culture_bomb = [&](int plot, bool flag) {
+        Check(!flag && plot == 503 && !q.Front() && q.previous_type_hash == 57 &&
+              buildings.GetEraCreated(0) == 2 && q.GetConstructionPlot(0) == -1, "post-placement city rules");
+        log.push_back(1);
+    };
+    work.report = [&](auto event, int index, int plot, int value) {
+        Check(!index && q.buildings_q8[0] == 1281 && !stats.GetNumBuildings(0), "signal before progress reset");
+        if (event == plot_progress && plot == 503 && value == 100) log.push_back(2);
+        else if (event == revealed && plot == 503 && value == 3) log.push_back(5);
+        else if (event == finished && plot == -1 && value == 1) log.push_back(6);
+        else throw std::runtime_error("unexpected wall event");
+    };
+    f.work.update_appeal = [&](int plot) {
+        Check(plot == 503 && !attacks.attacks_remaining, "appeal before restoration");
+        log.push_back(3);
+    };
+    work.revealed = [&](int) {
+        Check(attacks.attacks_remaining == 2, "restored attacks before visibility");
+        log.push_back(4);
+        return 3;
+    };
+    work.game_constructed = [&](int, int plot, bool constructed) {
+        Check(constructed && plot == 503 && stats.GetNumBuildings(0) == 1, "game signal on stored location");
+        log.push_back(7);
+    };
+    work.player_constructed = [&](int index, unsigned city) {
+        Check(!index && city == 101, "player signal includes city");
+        log.push_back(8);
+    };
+    c6::BuildProgressStatus status;
+    Check(q.CheckIfBuildingFinished(q.Front(), rows[0].rules, status) && status.finished &&
+          status.progress_q8 == 1281 && !q.buildings_q8[0] && log == std::vector{1,2,3,4,5,6,7,8},
+          "wall completion order and bound catalog lookup");
+    work = {.center = 503};
+    catalog.culture_bomb_trigger = {};
+    f.work.update_appeal = {};
+    attacks.attacks_remaining = 0;
+    Check(q.CreateBuilding(1, -1, 100, false, false) && !attacks.attacks_remaining,
+          "upgrading an attack-capable district does not restore spent attacks");
+    buildings.SetBuildingLocation(1, -1);
+    attacks.outer_damage = 100;
+    rows[1].outer_defense_strength = 0;
+    Check(q.PostCreateBuilding(1, 503, completion) && !attacks.attacks_remaining,
+          "zero defense strength skips the newly enabled attack");
+    buildings.SetBuildingLocation(1, -1);
+    rows[1].outer_defense_strength = 1;
+    Check(q.PostCreateBuilding(1, 503, completion) && attacks.attacks_remaining == 2,
+          "upgrade restores attacks when old outer defense was exhausted");
+    // The node supplies the type and progress index. The front supplies the cost and is popped.
+    q.entries = {{building}, {{ProductionKind::building, 1}}};
+    q.buildings_q8[1] = 1279;
+    rows[1].rules = {99, 67};
+    Check(!q.CheckIfBuildingFinished(&q.entries.back(), rows[0].rules, status) &&
+          status.progress_q8 == 1279 && status.cost == 5, "distinct node and front");
+    q.buildings_q8[1] = 1280;
+    buildings.entries[1].pillaged = true;
+    const int yields[]{25};
+    completion.yield_percent = yields;
+    completion.game_era = 4;
+    q.SetConstructionPlot(1, 502);
+    c6::PillageEffects damage{f.map};
+    q.effects.pillage = &damage;
+    int repaired = 0;
+    damage.building_changed = [&](int index, bool value) {
+        Check(index == 1 && !value && q.GetConstructionPlot(1) == 502 && q.previous_type_hash == 67 &&
+              buildings.GetEraCreated(1) == 2 && q.buildings_q8[1] == 99 * 256, "repair cost precedes era write");
+        ++repaired;
+    };
+    Check(q.CheckIfBuildingFinished(&q.entries.back(), rows[0].rules, status) &&
+          q.Front()->GetBuildingType() == 1 && !q.buildings_q8[1] && repaired == 1 &&
+          buildings.GetEraCreated(1) == 4 && buildings.GetBuildingLocation(1) == 503 &&
+          !buildings.IsPillaged(1) && q.GetConstructionPlot(1) == -1 && stats.GetNumBuildings(1) == 3,
+          "repair without a creation yield sink preserves location and statistics");
+    q.buildings_q8.resize(3);
+    c6::BuildQueueNode unknown{{ProductionKind::building, 2}};
+    status.progress_q8 = 72;
+    Check(!q.CheckIfBuildingFinished(&unknown, rows[1].rules, status) && status.progress_q8 == 72 &&
+          status.cost == 99 && !status.finished, "catalog bounds checked before progress vector");
+}
 
 struct QueryFixture : DistrictFixture {
     c6::BuildingDefinition building_row;
@@ -2851,6 +2980,7 @@ int main() {
         CheckBuildingProgress();
         CheckBuildingPlacement();
         CheckBuildingCompletion();
+        CheckBuildingDefense();
         CheckUnitModifiers();
         CheckTrainableUnits();
         CheckObsoleteUnits();

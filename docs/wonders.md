@@ -1,8 +1,8 @@
 # Wonder placement and construction
 
-[Function records](functions/wonders.tsv) cover 20 implemented Linux XP2 addresses and
-three partial ones. The existing [building queue](production.md) functions remain
-partial where other requirements or subscribers are missing.
+[Function records](functions/wonders.tsv) cover 28 implemented Linux XP2 addresses and
+three partial ones. See [building completion](production.md) for the queue,
+defense and coastal effects.
 
 ## Evidence
 
@@ -15,8 +15,8 @@ GetCanalWonderDirection and OnPreCreateWonder. The base global parameters give
 a maximum lake size of nine and two free plots upon wonder completion.
 
 [Tests](../tests/wonders.cpp) use synthetic city, player and map records. They check
-acceptance, rejection, ordering, Q8 amounts, map and building state, and unchanged
-gameplay and map RNG counters. No original-engine comparisons were run.
+acceptance, rejection, ordering, Q8 amounts, map and building state, gameplay
+RNG draws on annexation and unchanged counters on other paths. No original-engine comparisons were run.
 
 ## Binding the map
 
@@ -51,8 +51,10 @@ factors. The construction plot determines whether the river factor applies.
 
 ## Queue behavior
 
-In the supported building catalog, wonders require placement and ordinary
-buildings use the existing district or city-center path. An explicit site is
+Set `BuildingDefinition::requires_placement` for map placement. The queue
+reads that flag at `0x28529a7`, `0x28565a0` and `0x285af87` independently of
+`rules.wonder`, which selects the completion bonuses. Buildings without
+placement use the prerequisite district or city-center path. An explicit site is
 checked at admission and again on becoming the front. The public no-site query
 visits all noncentral city plots, including checks for potential alternatives.
 The automatic selector at `0x26ac220` instead takes the first matching existing
@@ -77,8 +79,52 @@ the speed-adjusted definition cost. Ordinary building yield percentages are
 skipped. Recording the building location makes the wonder complete for plot
 yield queries.
 
-The diagnostic maps, complete terrain and resource setter side effects, pillage
-listeners, visibility, special building requirements and city rules subscribers
-remain external. The host provides free-plot acquisition, special pre-creation
-work such as canals, and global winner effects including cancellation in other
-cities. This does not settle a race between two cities automatically.
+## Completion and competing cities
+
+The Cities vtable entries at `0x3ae29c0`, `0x3ae29c8` and `0x3ae29d0`
+identify wonder completion, post-completion and order cancellation. Bind
+the same founding world and processor for all participating queues.
+
+* The free-plot hook takes precedence. Otherwise, with `buyable` and
+  `workers` bound, the queue calls `World::AcquirePlots` without an initial
+  ring. Each nonempty candidate list consumes one gameplay draw.
+  `wonder_free_plots` checks two draws and both ownership changes.
+* At `0x2bd4de0` the winner sends completion notices to alive humans in
+  manager order. Single-player skips the winner’s own notice. Use
+  `has_met` for contact with the winner. The notification hook receives
+  the underlying site and city for routing. It must handle visibility,
+  localization and delivery.
+* `RemoveWonderFromCities` at `0x2bd6b30` visits alive players and cities
+  in recycled slot order. Every queue removes the building, even without
+  a construction plot. For a different city with a saved plot, the losing
+  progress is first reduced to whole production. Positive whole progress
+  records the plot in the owner’s statistics. The refund scales that whole
+  amount by 50 then divides by 100 in Q8. The city receives any positive
+  refund even if no order was removed. Active owners immediately credit the
+  new front or bank overflow. Inactive owners save it for activation. Supply
+  `rules_for` for a replacement order without a bound cost context. Removed
+  orders trigger another active production check after the salvage notice.
+* The post-completion hook at `0x2bd5110` reads the signed city envoy bonus
+  and applies a positive value through the owner’s `PlayerInfluence`.
+  Transfer suppresses both the wonder race and this award.
+
+## Canal and bridge effects
+
+OnPreCreateWonder at `0x2bd6740` tries the canal direction and its opposite,
+skipping missing neighbors, shallow water and cities. `0x285c730` checks
+the canal connection before auto-harvesting, then attempts district
+placement even when the check failed. Bind the district placement world
+or supply the canal query and allocation callbacks. The site direction
+remains an input.
+
+Completion adds domain bit 4 for bridges and bit 1 for canals. The latter
+also sets bit 1 on adjacent cities at `0x2bd6560`. Each adjacent unfinished
+canal runs district completion without its separate finished report.
+A losing canal order removes unfinished connections that also exist in
+the losing city’s district list. Bind district destruction for externally
+allocated records.
+
+The diagnostic maps, full terrain and resource subscribers, district ID
+allocation, visibility delivery and additional listeners remain external.
+The race and canal tests use synthetic worlds and local disassembly. No
+native multiplayer execution or full callback RNG comparison ran.

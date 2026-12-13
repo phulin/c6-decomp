@@ -255,8 +255,10 @@ void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
         }
         if (completion && item.kind == ProductionKind::building) {
             const auto* wonder = WonderFor(queue, item.index);
-            if (rules.wonder && !wonder) throw std::invalid_argument("missing wonder construction");
-            ValidateCompletion(item.index, *completion, wonder);
+            if (!completion->buildings.IsPillaged(item.index)) {
+                if (rules.wonder && !wonder) throw std::invalid_argument("missing wonder construction");
+                ValidateCompletion(item.index, *completion, wonder);
+            }
             const auto* work = completion->work;
             if (work && !work->resources && !queue.CanIgnoreStrategicResourceRequirements() &&
                 !queue.HasProductionProgress(item) &&
@@ -1177,8 +1179,9 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool pr
         }
         return false;
     }
-    const auto* wonder = WonderFor(*this, index);
-    if (!wonder || HasBuildingBeenPlaced(index)) return true;
+    const auto* wonder = effects.buildings->wonders;
+    if (!effects.buildings->definitions[index].requires_placement || HasBuildingBeenPlaced(index)) return true;
+    if (!wonder) return false;
     const auto* completion = effects.buildings->definitions[index].completion;
     if (plot == -1 && completion->buildings.HasBuilding(index)) return true;
     const bool allowed = wonder->Allows(index, plot);
@@ -1186,7 +1189,6 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool pr
     return allowed;
 }
 
-// Partial. Some construction requirements are supplied.
 // Linux XP2 RVA 0x285ada0
 bool CityBuildQueue::OnNewFrontBuilding() {
     const auto* production = effects.buildings;
@@ -1210,8 +1212,10 @@ bool CityBuildQueue::OnNewFrontBuilding() {
                 }
             });
             auto site = plot;
-            if (auto* wonder = WonderFor(*this, index); accepted && wonder) {
-                if (site == -1) {
+            if (accepted && def.requires_placement) {
+                auto* wonder = production->wonders;
+                if (!wonder) accepted = false;
+                else if (site == -1) {
                     const auto* best = wonder->GetBestWonderLocation(index);
                     if (best) site = best->index;
                     else accepted = false;
@@ -2035,7 +2039,7 @@ bool CityBuildQueue::JustRemoveBuilding(std::int32_t index, const BuildingWork& 
         const auto plot = GetConstructionPlot(index);
         if (work.remove) work.remove(index, plot);
         if (!work.shutting_down && work.report) work.report(BuildingEvent::removed, index, plot, 0);
-        if (auto* wonder = WonderFor(*this, index)) {
+        if (auto* wonder = effects.buildings ? effects.buildings->wonders : nullptr) {
             auto& world = wonder->world;
             if (world.builder.yields.plots.at(plot).wonder == index)
                 world.SetWonderType(world.builder.yields.map.GetPlot(plot), -1, wonder->city.key.owner);
@@ -2101,17 +2105,24 @@ bool DistrictProduction::HasPrereqDistrictAt(std::int32_t district, PlotCoord lo
     return HasPrereqDistrictAt(district, world.map.GetPlotIndex(location));
 }
 
-// Partial. Wonder startup uses supplied district allocation and rules subscribers.
 // Linux XP2 RVA 0x2852980
 bool CityBuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requested_plot,
     const ProductionRules& rules, const BuildingCompletion& completion) {
     if (!completion.work) return false;
-    if (rules.wonder) {
-        auto* wonder = WonderFor(*this, index);
+    const auto* production = effects.buildings;
+    const bool bound = production && Valid(production->definitions, index);
+    if (bound ? production->definitions[index].requires_placement : rules.wonder) {
+        auto* wonder = production ? production->wonders : nullptr;
         return wonder && wonder->Start(index, requested_plot, *completion.work);
     }
     const auto& work = *completion.work;
     auto plot = work.center;
+    if (bound && production->wonders) {
+        const auto& sites = *production->wonders;
+        plot = sites.world.builder.yields.map.GetPlotIndex(sites.city.identity.location);
+    } else if (bound && production->city && production->game && production->game->grants.game.map) {
+        plot = production->game->grants.game.map->GetPlotIndex(production->city->identity.location);
+    }
     if (rules.prerequisite_district != -1) {
         const auto district = rules.prerequisite_district;
         if (const auto* live = effects.districts) {
@@ -2133,7 +2144,17 @@ bool CityBuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requeste
             break;
         }
     }
-    if (work.religious) {
+    if (work.religious && bound && work.religious_buildings.empty()) {
+        for (std::size_t i = 0; i < production->definitions.size(); ++i) {
+            const auto* other = production->definitions[i].completion;
+            const auto type = static_cast<std::int32_t>(i);
+            if (type != index && other && other->work && other->work->religious &&
+                GetConstructionPlot(type) == plot) {
+                conflict = type;
+                break;
+            }
+        }
+    } else if (work.religious) {
         for (auto other : work.religious_buildings) {
             if (other != index && GetConstructionPlot(other) == plot) {
                 conflict = other;
@@ -2141,17 +2162,23 @@ bool CityBuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requeste
             }
         }
     }
-    if (conflict != -1) JustRemoveBuilding(conflict, work);
+    if (conflict != -1) {
+        const auto* other = production && Valid(production->definitions, conflict)
+            ? production->definitions[conflict].completion : nullptr;
+        JustRemoveBuilding(conflict, other && other->work ? *other->work : work);
+    }
     if (conflict != -1 || GetConstructionPlot(index) == -1) {
         const bool is_new = conflict != -1 || !completion.buildings.HasBuilding(index);
         SetConstructionPlot(index, plot);
+        if (production) production->OnConstructionChanged(index, plot, 0, is_new);
         if (work.place) work.place(index, plot, is_new);
         if (work.report) {
             work.report(is_new ? BuildingEvent::started : BuildingEvent::plot_progress, index, plot, 0);
         }
     }
-    if (!work.visibility_disabled && work.revealed && work.revealed(plot) && work.report) {
-        work.report(BuildingEvent::revealed, index, plot, 0);
+    if (!work.visibility_disabled && work.revealed) {
+        const auto state = work.revealed(plot);
+        if (state && work.report) work.report(BuildingEvent::revealed, index, plot, state);
     }
     return true;
 }
@@ -2222,7 +2249,6 @@ void CityBuildQueue::CheckActiveProduction() {
     CheckProduction();
 }
 
-// Partial. Ordinary buildings with resolved replacements and placement hooks.
 // Linux XP2 RVA 0x285bea0
 bool CityBuildQueue::CreateBuilding(std::int32_t index, std::int32_t plot, std::int32_t percent,
     bool replace, bool salvage) {
@@ -2254,6 +2280,7 @@ bool CityBuildQueue::CreateBuilding(std::int32_t index, std::int32_t plot, std::
             SetBuildingPercentComplete(index, GetBuildingProductionCost(index), percent);
             const auto site = GetConstructionPlot(index);
             if (site >= 0) {
+                production->OnConstructionChanged(index, site, percent, false);
                 if (work.update) work.update(index, site, percent);
                 if (work.report) work.report(BuildingEvent::plot_progress, index, site, percent);
             }
@@ -3713,6 +3740,7 @@ void CityBuildQueue::UpdateBuildingProgress(const BuildQueueNode& node, const Pr
         if (work->report) work->report(BuildingEvent::progress, index, -1, 0);
         const auto plot = GetConstructionPlot(index);
         if (percent < 100 && plot >= 0) {
+            if (effects.buildings) effects.buildings->OnConstructionChanged(index, plot, percent, false);
             if (work->update) work->update(index, plot, percent);
             if (work->report) work->report(BuildingEvent::plot_progress, index, plot, percent);
         }
@@ -3775,7 +3803,103 @@ std::int32_t BuildingCompletion::GetYieldPerBuildingComplete(std::int32_t yield)
     return Valid(yield_percent, yield) ? yield_percent[yield] : yield_fallback;
 }
 
-// Partial. Defense, global winner effects and other listeners remain external.
+// Linux XP2 RVA 0x2bd7250
+void CoastalConstruction::Changed(std::int32_t lowland, std::int32_t percent, bool started) const {
+    if (climate.IsSubmerged(lowland)) return;
+    if (production.report_coastal) production.report_coastal(
+        started ? BuildingEvent::coastal_started : BuildingEvent::coastal_progress, building, plot, lowland, percent);
+}
+
+// Linux XP2 RVA 0x2bd7510
+void CoastalConstruction::Complete(std::int32_t lowland) const {
+    if (climate.IsSubmerged(lowland)) return;
+    climate.SetProtected(lowland, true);
+    if (production.report_coastal)
+        production.report_coastal(BuildingEvent::coastal_started, building, plot, lowland, 100);
+}
+
+// Linux XP2 RVA 0x2df1d10
+void CoastalConstruction::ClearFlood(WorkerCityID city, std::int32_t lowland) const {
+    if (!climate.map || !climate.map->map.GetPlot(lowland)) return;
+    const auto& tile = climate.map->plots.at(lowland);
+    if (WorkerCityID{tile.owner, tile.city_id} == city && climate.IsFlooded(lowland))
+        climate.SetFlooded(lowland, false);
+}
+
+// Linux XP2 RVA 0x2defd80
+void CoastalConstruction::ClearCoastalFlooding(WorkerCityID city) const {
+    if (!climate.map) return;
+    const BuildingTerrain terrain{*climate.map, climate};
+    terrain.EnumerateCityCoastalLowlands(city, [&](PlotCoord location) {
+        ClearFlood(city, terrain.world.map.GetPlotIndex(location));
+    });
+}
+
+// Linux XP2 RVA 0x2bd4380
+void BuildingProduction::OnConstructionChanged(std::int32_t index, std::int32_t plot,
+    std::int32_t percent, bool started) const {
+    if (!Valid(definitions, index) || !definitions[index].blocks_coastal_flooding) return;
+    const auto* record = wonders ? &wonders->city : city;
+    auto* manager = wonders && wonders->world.climate ? wonders->world.climate : climate;
+    if (!record || !manager || !manager->map) return;
+    const CoastalConstruction coast{*this, *manager, index, plot};
+    const BuildingTerrain terrain{*manager->map, *manager};
+    terrain.EnumerateCityCoastalLowlands(record->key, [&](PlotCoord location) {
+        coast.Changed(terrain.world.map.GetPlotIndex(location), percent, started);
+    });
+}
+
+// Linux XP2 RVA 0x2bd4580
+void BuildingProduction::OnConstructionComplete(CityBuildQueue& queue, std::int32_t index,
+    std::int32_t plot, bool transfer) const {
+    if (!Valid(definitions, index)) return;
+    const auto& def = definitions[index];
+    const auto* record = wonders ? &wonders->city : city;
+    const auto* pillage = queue.effects.pillage;
+    auto* fallout_manager = wonders && wonders->world.fallout ? wonders->world.fallout :
+        pillage ? pillage->fallout : nullptr;
+    if (def.nuclear_reactor && def.completion && fallout_manager && record) {
+        const auto site = def.completion->buildings.GetBuildingLocation(index);
+        if (site >= 0) fallout_manager->AddNuclearReactor(site, record->key.owner);
+    }
+    if (culture_bomb_trigger) {
+        const auto flag = culture_bomb_trigger(index);
+        if (flag && culture_bomb) culture_bomb(plot, *flag);
+    }
+    auto* manager = wonders && wonders->world.climate ? wonders->world.climate : climate;
+    if (def.blocks_coastal_flooding && record && manager && manager->map) {
+        const CoastalConstruction coast{*this, *manager, index, plot};
+        coast.ClearCoastalFlooding(record->key);
+        const BuildingTerrain terrain{*manager->map, *manager};
+        terrain.EnumerateCityCoastalLowlands(record->key, [&](PlotCoord location) {
+            coast.Complete(terrain.world.map.GetPlotIndex(location));
+        });
+    }
+    if (wonders && wonders->world.definitions.contains(index)) {
+        auto& world = wonders->world;
+        const auto& special = world.definitions.at(index);
+        auto& plots = world.builder.game.plots;
+        const auto* site = world.builder.yields.map.GetPlot(plot);
+        if (site && special.bridge) plots.at(plot).SetDomainValid(4, true);
+        if (site && special.canal) {
+            plots.at(plot).SetDomainValid(1, true);
+            world.MarkAdjacentCitiesNavigable(*site);
+            world.VisitCanalConnections(queue, *site, [&](DistrictProduction&, auto type, const Map::Plot& p) {
+                queue.PostCreateDistrict(type, p.index, false);
+            });
+        }
+    } else if (pillage && pillage->bridge && pillage->bridge(index) && Valid(pillage->plots, plot)) {
+        pillage->plots[plot].SetDomainValid(4, true);
+    }
+    if (def.rules.wonder && wonders) wonders->WonderConstructionComplete(index, plot, transfer);
+}
+
+// Linux XP2 RVA 0x2bd49e0
+void BuildingProduction::OnPostConstructionComplete(std::int32_t index, bool transfer) const {
+    if (Valid(definitions, index) && definitions[index].rules.wonder && wonders)
+        wonders->PostWonderConstructionComplete(index, transfer);
+}
+
 // Linux XP2 RVA 0x2859570
 bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
     const BuildingCompletion& completion) {
@@ -3786,17 +3910,35 @@ bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
         }
     }
     const auto* wonder = WonderFor(*this, index);
+    const auto* production = effects.buildings;
+    const auto* city = production && production->wonders ? &production->wonders->city :
+        production ? production->city : nullptr;
+    const auto* work = completion.work;
     ValidateCompletion(index, completion, wonder);
     if (wonder) {
         if (wonder->acquire_plots) wonder->acquire_plots(wonder->free_tiles, false);
+        else if (auto& game = wonder->world.builder.game; game.buyable)
+            game.AcquirePlots(wonder->city, wonder->free_tiles, false);
         GrantCompletionYields(completion.definition_cost,
             WonderGrants{completion.economic, wonder->yield_percent, completion.grant_yield});
     } else {
         GrantCompletionYields(completion.definition_cost, completion);
     }
     auto& buildings = completion.buildings;
+    const auto* defenses = production ? production->defenses : nullptr;
+    const auto* combat = city ? &city->turn.combat : production ? production->combat : nullptr;
+    const auto* district = effects.districts ? DistrictAt(*effects.districts, plot) : nullptr;
+    const bool walls = production && Valid(production->definitions, index) &&
+        production->definitions[index].outer_defense_strength > 0;
+    auto* attack = walls && district && district->combat && combat && defenses && defenses->find_district
+        ? defenses->find_district(district->combat->id) : nullptr;
+    const auto can_attack = [&] {
+        return attack && attack->CanAttack(combat->GetOuterDefenseHitPoints(*defenses, buildings),
+            defenses->max_ranged_strength_trained, *combat);
+    };
+    const bool could_attack = can_attack();
     const Map* map = nullptr;
-    if (const auto* production = effects.buildings) {
+    if (production) {
         if (production->wonders) map = &production->wonders->world.builder.yields.map;
         else if (production->game) map = production->game->grants.game.map;
         else if (effects.districts) map = &effects.districts->world.map;
@@ -3806,39 +3948,60 @@ bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
     else buildings.SetBuildingLocation(index, plot, effects.buildings);
     buildings.SetEraCreatedToGameEra(index, completion.game_era);
     SetConstructionPlot(index, -1);
+    if (production) production->OnConstructionComplete(*this, index, plot, false);
+    if (work && work->report) work->report(BuildingEvent::plot_progress, index, plot, 100);
     // Use the same city appeal callback as building damage and repair.
     if (effects.pillage && effects.pillage->update_appeal) effects.pillage->update_appeal(plot);
     else if (effects.districts && effects.districts->update_appeal) effects.districts->update_appeal(plot);
-    if (completion.stats) {
-        completion.stats->OnBuildingConstructed(index, buildings.GetBuildingLocation(index), true);
+    if (!could_attack && can_attack())
+        attack->Restore(combat->GetOuterDefenseHitPoints(*defenses, buildings),
+            defenses->max_ranged_strength_trained, *combat);
+    if (work) {
+        if (!work->visibility_disabled && work->revealed) {
+            const auto state = work->revealed(plot);
+            if (state && work->report) work->report(BuildingEvent::revealed, index, plot, state);
+        }
+        if (work->report) work->report(BuildingEvent::finished, index, -1, 1);
     }
+    const auto location = buildings.GetBuildingLocation(index);
+    if (completion.stats) completion.stats->OnBuildingConstructed(index, location, true);
+    if (work && work->game_constructed) work->game_constructed(index, location, true);
+    if (work && work->player_constructed)
+        work->player_constructed(index, city ? city->key.id : production ? production->city_id : UINT32_MAX);
+    if (production) production->OnPostConstructionComplete(index, false);
     return true;
 }
 
 // Linux XP2 RVA 0x2858e80
 bool CityBuildQueue::CheckIfBuildingFinished(const ProductionRules& rules, BuildProgressStatus& status,
     const BuildingCompletion* completion) {
-    status.finished = false;
-    if (entries.empty() || entries.front().item.kind != ProductionKind::building) {
-        return false;
-    }
-    const auto index = entries.front().item.index;
-    status.cost = OrderCost(*this, entries.front().item, rules);
-    if (static_cast<std::size_t>(index) >= buildings_q8.size()) {
-        return false;
-    }
-    status.progress_q8 = buildings_q8[index];
-    if (status.progress_q8 < FromWhole(status.cost)) {
-        return false;
-    }
+    return CheckIfBuildingFinished(Front(), rules, status, completion);
+}
 
-    ValidateFront(*this, rules, completion);
+// Linux XP2 RVA 0x2858e80
+bool CityBuildQueue::CheckIfBuildingFinished(const BuildQueueNode* node, const ProductionRules& rules,
+    BuildProgressStatus& status, const BuildingCompletion* completion) {
+    status.finished = false;
+    if (!node || node->item.kind != ProductionKind::building) return false;
+    status.cost = Front() ? OrderCost(*this, Front()->item, rules) : 0;
+    const auto index = node->GetBuildingType();
+    const auto* production = effects.buildings;
+    if (production && !Valid(production->definitions, index)) return false;
+    if (!Valid(buildings_q8, index)) return false;
+    status.progress_q8 = buildings_q8[index];
+    if (status.progress_q8 < FromWhole(status.cost)) return false;
+    const auto* def = production ? &production->definitions[index] : nullptr;
+    if (!completion && def) completion = def->completion;
+    if (completion && !completion->buildings.IsPillaged(index) && GetConstructionPlot(index) != -1)
+        ValidateCompletion(index, *completion, WonderFor(*this, index));
     JustPopFront();
-    previous_type_hash = rules.type_hash;
+    previous_type_hash = def ? def->rules.type_hash : rules.type_hash;
     if (completion) {
         auto& buildings = completion->buildings;
         if (buildings.IsPillaged(index)) {
-            buildings.SetPillaged(index, false, false, -1, *this, status.cost);
+            // SetBuildingPercentComplete re-queries the repaired type, even for a different front.
+            const auto cost = def ? GetBuildingProductionCost(index) : status.cost;
+            buildings.SetPillaged(index, false, false, -1, *this, cost);
             SetConstructionPlot(index, -1);
             buildings.SetEraCreatedToGameEra(index, completion->game_era);
         } else if (const auto plot = GetConstructionPlot(index); plot != -1) {

@@ -4,6 +4,7 @@
 #include "c6/fallout.hpp"
 #include "c6/climate.hpp"
 #include "c6/relics.hpp"
+#include "c6/stats.hpp"
 
 #include <stdexcept>
 
@@ -37,6 +38,7 @@ struct Fixture : test::ConstructionFixture {
         completion.work = &work;
         row.rules.cost = 100;
         row.rules.wonder = true;
+        row.requires_placement = true;
         row.completion = &completion;
         production.wonders = &construction;
         queue.effects.buildings = &production;
@@ -501,7 +503,7 @@ void coastal_sites() {
     test(f.neighbor(1)->location);
     test(f.p->location);
     check(!test.found, "foreign or submerged plots do not count");
-    f.row.rules.wonder = false;
+    f.row.rules.wonder = f.row.requires_placement = false;
     f.row.blocks_coastal_flooding = true;
     ConstructionResults result;
     check(!f.queue.CanConstruct(0, result) && result.blocked && !f.queue.CanConstruct(0, -1, true),
@@ -628,6 +630,311 @@ void selection() {
           !q.HasBuildingBeenPlaced(0), "remove live construction");
 }
 
+void placement_flags() {
+    Site f;
+    auto& queue = f.queue;
+    const auto site = f.p->index;
+    const auto center = f.map.GetPlotIndex(f.city.identity.location);
+    f.row.requires_placement = false;
+    f.work.center = -1;
+    f.work.revealed = [](int) { return 7; };
+    int reports = 0;
+    f.work.report = [&](BuildingEvent event, int, int plot, int value) {
+        if (event == BuildingEvent::revealed) {
+            check(value == 7 && plot == center, "ordinary site reports full reveal state");
+            ++reports;
+        }
+    };
+    queue.entries = {{{ProductionKind::building, 0}, 0, site}};
+    check(queue.OnNewFrontBuilding() && queue.GetConstructionPlot(0) == center && reports == 1 &&
+          !f.plot.district, "placement flag is independent of wonder yield eligibility");
+    f.row.rules.wonder = false;
+    f.row.requires_placement = true;
+    queue.SetConstructionPlot(0, -1);
+    f.work.report = {};
+    queue.Front()->plot = 999;
+    check(!queue.OnNewFrontBuilding() && !queue.Front(), "invalid required site removes the order");
+    int last = -1;
+    f.work.report = [&](auto event, int, int, int value) {
+        if (event == BuildingEvent::revealed) last = value;
+    };
+    check(queue.PreCreateBuilding(0, site, f.row.rules, f.completion) &&
+          queue.GetConstructionPlot(0) == site && f.plot.wonder == 0 && last == 7,
+          "non-wonder with placement uses map and start reports");
+    f.work.visibility_disabled = true;
+    last = -1;
+    check(!queue.CreateBuilding(0, site, -7, false, false) && !queue.buildings_q8[0] && last == -1,
+          "negative percentage writes zero and keeps saved site");
+}
+
+void coastal_completion() {
+    Site f;
+    ResourceClimate resources;
+    climate::Manager climate{resources, &f.yields};
+    f.world.climate = &climate;
+    const int plot = f.p->index, submerged = f.neighbor(0)->index, foreign = f.neighbor(1)->index;
+    f.other(0).owner = 0;
+    f.other(0).city_id = f.city.key.id;
+    f.other(1).owner = 1;
+    f.other(1).city_id = f.city.key.id;
+    climate.lowlands = {{0, plot, true}, {1, submerged, false, true}, {2, foreign, true}};
+    climate.tiles_flooded = 2;
+    f.row.rules.wonder = f.row.requires_placement = false;
+    f.row.blocks_coastal_flooding = true;
+    const int center = f.map.GetPlotIndex(f.city.identity.location);
+    CoastalConstruction coast{f.production, climate, 0, center};
+    std::vector<int> log;
+    climate.effects.report_change = [&](int at, bool sea, bool value) {
+        check(at == plot && !sea && !value, "flood cleared for this city only");
+        log.push_back(1);
+    };
+    climate.effects.report_protection = [&](int at, bool value) {
+        check(at == plot && value && climate.GetCoastalLowLand(at)->protected_from_flooding,
+              "protection flag precedes signal");
+        log.push_back(2);
+    };
+    f.production.report_coastal = [&](auto event, int index, int site, int at, int percent) {
+        check(index == 0 && site == center && at == plot, "coastal signal includes both locations");
+        check(event == (percent == 25 ? BuildingEvent::coastal_progress : BuildingEvent::coastal_started),
+              "coastal start and progress differ");
+        log.push_back(percent);
+    };
+    coast.ClearFlood(f.city.key, foreign);
+    coast.ClearFlood(f.city.key, -1);
+    coast.Complete(submerged);
+    coast.Changed(submerged, 10, false);
+    check(log.empty() && climate.IsFlooded(foreign), "reject foreign flood and submerged reports");
+    coast.ClearCoastalFlooding(f.city.key);
+    coast.Complete(plot);
+    coast.Changed(plot, 25, false);
+    climate.SetProtected(plot, true);
+    climate.SetProtected(-1, true);
+    check(log == std::vector{1,2,100,25} && climate.tiles_flooded == 1, "coastal clearing and protection");
+    resources.generating = true;
+    climate.SetProtected(plot, false);
+    climate.SetFlooded(plot, true);
+    resources.generating = false;
+    check(log.size() == 4 && !climate.GetCoastalLowLand(plot)->protected_from_flooding,
+          "generation suppresses reports only");
+    log.clear();
+    f.production.OnConstructionChanged(-1, center, 25, false);
+    f.production.OnConstructionChanged(0, center, 25, false);
+    check(log == std::vector{25}, "only valid barrier rows enumerate owned lowlands");
+    log.clear();
+    check(!f.queue.CreateBuilding(0, -1, 25, false, false) && f.queue.GetProgress({ProductionKind::building, 0}) == 25 &&
+          log == std::vector{0,25}, "creation emits coastal start and partial progress");
+    check(f.queue.CreateBuilding(0, -1, 100, false, false) && log == std::vector{0,25,1,2,100} &&
+          climate.IsFlooded(foreign) && !climate.IsFlooded(plot) && !climate.GetCoastalLowLand(submerged)->protected_from_flooding,
+          "barrier clears flooding before protecting all unsubmerged sites");
+    world::Fallout fallout{f.map};
+    f.world.fallout = &fallout;
+    f.row.blocks_coastal_flooding = false;
+    f.row.nuclear_reactor = true;
+    f.production.culture_bomb_trigger = [](int) { return std::optional{true}; };
+    f.production.culture_bomb = [&](int at, bool flag) {
+        check(at == plot && flag && fallout.HasNuclearReactor(center) &&
+              fallout.GetReactorByIndex(0)->owner == 0, "reactor uses stored site before culture bomb");
+        log.push_back(3);
+    };
+    f.production.OnConstructionComplete(f.queue, 0, plot, true);
+    check(log.back() == 3 && fallout.GetReactorCount() == 1, "transfer processes ordinary rule effects");
+}
+
+void wonder_race() {
+    Site f;
+    auto& site = f.construction;
+    auto& w = f.world;
+    auto& other = f.cities.players[1].cities.try_emplace(42, WorkerCityID{1, 42},
+        f.grants.State(1).religion).first->second;
+    other.identity.location = {4, 4};
+    const auto lost = f.neighbor(0)->index;
+    auto& queue = other.queue;
+    BuildingWork work;
+    BuildingCompletion completion{.buildings = other.buildings, .game_era = 3, .work = &work};
+    auto row = f.row;
+    row.completion = &completion;
+    wonders::Construction construction{w, other};
+    BuildingProduction production{std::span{&row, 1}};
+    production.wonders = &construction;
+    queue.effects.buildings = &production;
+    const BuildQueueNode order{{ProductionKind::building, 0}};
+    queue.entries = {order, order};
+    queue.construction_plots = {static_cast<short>(lost)};
+    queue.buildings_q8 = {5 * 256 + 255};
+    f.other(0).owner = 1;
+    f.other(0).city_id = 42;
+    f.other(0).wonder = 0;
+    f.game.lists.alive = {0, 2, 1, 3};
+    for (int player : {0, 1, 2}) f.processor.players[player].human = true;
+    congress::Player congress;
+    stats::Stats stats{f.grants.State(1).treasury, congress};
+    w.statistics[1] = &stats;
+    std::vector<int> trace;
+    using enum wonders::WonderNotice;
+    w.has_met = [](int player, int owner) { return player == 1 && owner == 0; };
+    w.notify = [&](auto notice, int recipient, WorkerCityID city, int index, int plot, int amount) {
+        check(index == 0, "expected wonder");
+        if (notice == salvage) {
+            check(recipient == 1 && city.owner == 1 && plot == f.map.GetPlotIndex(
+                f.cities.players.at(1).cities.at(city.id).identity.location), "salvage is sent at losing city center");
+            trace.push_back(10 + amount);
+        } else {
+            check(city == f.city.key && plot == f.p->index, "completion identifies winner");
+            trace.push_back(notice == own ? 1 : notice == met ? 2 : 3);
+        }
+    };
+    work.remove = [&](int, int plot) {
+        check(stats.IsWonderLostPlot(plot), "lost statistic before order cancellation");
+        trace.push_back(4);
+    };
+    influence::PlayerInfluence influence;
+    site.influence = &influence;
+    site.ChangeWonderGrantEnvoys(-1);
+    site.PostWonderConstructionComplete(0, false);
+    check(!influence.GetTokensToGive() && site.GetWonderGrantEnvoys() == -1, "no negative envoy grant");
+    site.ChangeWonderGrantEnvoys(3);
+    site.PostWonderConstructionComplete(0, true);
+    f.production.OnPostConstructionComplete(-1, false);
+    site.WonderConstructionComplete(0, f.p->index, true);
+    check(trace.empty() && !influence.GetTokensToGive() && queue.Front(), "transfer skips victory effects");
+    site.observe_influence = [&](const auto&, auto signal) {
+        if (signal == influence::Signal::InfluenceChanged) trace.push_back(7);
+    };
+    f.work.game_constructed = [&](int, int, bool) {
+        check(!queue.Front() && queue.salvage_q8 == 640 && !influence.GetTokensToGive(),
+              "half of whole loser progress refunded before game signal");
+        trace.push_back(5);
+    };
+    f.work.player_constructed = [&](int, unsigned) { trace.push_back(6); };
+    check(f.queue.CreateBuilding(0, f.p->index, 100, false, false) &&
+          trace == std::vector{1,3,2,4,12,5,6,7} && influence.GetTokensToGive() == 2 &&
+          f.plot.wonder == 0 && f.other(0).wonder == -1 && stats.lost_plots == std::vector{lost},
+          "alive order, cancellation across equal numeric city IDs, player signal and envoys");
+    trace.clear();
+    f.config.game_mode = 0xe9685ee7;
+    f.processor.players[1].active = true;
+    queue.buildings_q8[0] = 3 * 256 + 1;
+    queue.SetConstructionPlot(0, lost);
+    queue.entries = {{{ProductionKind::unit, 0}}};
+    queue.units_q8 = {10};
+    queue.effects.rules_for = [](const auto&) { return ProductionRules{10, 81}; };
+    site.WonderConstructionComplete(0, f.p->index, false);
+    check(trace == std::vector{3,2,4,11} && queue.units_q8[0] == 394 && queue.salvage_q8 == 640 &&
+          !queue.buildings_q8[0] && stats.lost_plots == std::vector{lost, lost},
+          "single-player omits own notice, active owner immediately receives saved-site refund");
+    trace.clear();
+    work.remove = {};
+    queue.SetConstructionPlot(0, lost);
+    queue.buildings_q8[0] = 255;
+    w.RemoveWonderFromCities(0, f.city.key);
+    check(trace.empty() && !queue.buildings_q8[0] && !queue.HasBuildingBeenPlaced(0) &&
+          stats.lost_plots.size() == 2, "fractional progress neither refunded nor counted");
+    queue.entries = {order};
+    queue.buildings_q8[0] = 8 * 256;
+    w.RemoveWonderFromCities(0, f.city.key);
+    check(!queue.Front() && !queue.buildings_q8[0] && trace.empty(), "orders without a site are removed");
+    auto& reused = f.cities.players[1].cities.try_emplace(0x30001, WorkerCityID{1, 0x30001},
+        f.grants.State(1).religion).first->second;
+    reused.queue.effects.buildings = &production;
+    reused.queue.construction_plots = {static_cast<short>(lost + 1)};
+    reused.queue.buildings_q8 = {512};
+    queue.SetConstructionPlot(0, lost);
+    queue.buildings_q8[0] = 512;
+    f.processor.players[1].active = false;
+    stats.lost_plots.clear();
+    w.RemoveWonderFromCities(0, f.city.key);
+    check(stats.lost_plots == std::vector{lost + 1, lost}, "recycled city slot order precedes serial order");
+    f.production.OnPostConstructionComplete(0, false);
+    check(influence.GetTokensToGive() == 4 && !f.gameplay.GetCallCount(), "post-construction dispatch");
+}
+
+void canal_connections() {
+    Site f;
+    f.zones[1].canal = true;
+    f.zones[1].cost = 50;
+    f.def.canal = true;
+    f.world.canal_wonder_direction = [](const auto&) { return 0; };
+    f.builder.harvestable.insert(0);
+    const int first = f.neighbor(0)->index, second = f.neighbor(3)->index;
+    py::DistrictState left{1}, right{1}, center{0, true};
+    DistrictWork a{left, first}, b{right, second};
+    f.districts.districts = {&a, &b};
+    f.other(1).district = &center;
+    f.world.MarkAdjacentCitiesNavigable(*f.p);
+    check(f.cities.plots[f.neighbor(1)->index].valid_domains == 1 &&
+          !f.cities.plots[first].valid_domains, "only adjacent city centers become navigable");
+    std::vector<int> log;
+    for (auto plot : {first, second}) {
+        auto& tile = f.yields.plots[plot];
+        tile.owner = f.city.key.owner;
+        tile.city_id = f.city.key.id;
+        tile.resource = 0;
+        f.builder.tiles[plot].resource_count = 1;
+    }
+    f.world.can_connect_canal = [&](const auto& plot, const auto& neighbor, bool allow_district) {
+        check(&neighbor == f.p && allow_district, "test against the canal wonder");
+        return plot.index == first;
+    };
+    f.districts.set_district_type = [&](int type, int plot) {
+        check(type == 1, "canal district");
+        log.push_back(plot);
+        return true;
+    };
+    check(f.queue.PreCreateCanalConnection(1, second, f.p->index) && f.other(3).resource == 0 &&
+          log == std::vector{second}, "failed optional harvest check still places canal");
+    log.clear();
+    check(f.construction.OnPreCreateWonder(0, *f.p) && log == std::vector{first, second} &&
+          f.other(0).resource == -1 && f.builder.tiles[first].resource_count == 0 && f.other(3).resource == 0,
+          "opposite directions and conditional auto-harvest");
+    log.clear();
+    f.other(3).district = &center;
+    f.world.shallow_terrains.insert(1);
+    f.other(0).terrain = 1;
+    check(f.construction.OnPreCreateWonder(0, *f.p) && log.empty(), "shallow water and cities skip connections");
+    f.other(0).terrain = 0;
+    f.other(3).district = &right;
+    right.complete = true;
+    f.production.OnConstructionComplete(f.queue, 0, f.p->index, true);
+    check(log == std::vector{first} && left.complete && f.cities.plots[f.p->index].valid_domains == 1,
+          "finish only adjacent unfinished canals even during transfer");
+    f.def.canal = false;
+    f.def.bridge = true;
+    f.production.OnConstructionComplete(f.queue, 0, f.p->index, true);
+    check(f.cities.plots[f.p->index].valid_domains == 5, "bridges add land access and preserve sea");
+    f.def.canal = true;
+    left.complete = false;
+    f.game.lists.alive = {0};
+    f.queue.construction_plots = {static_cast<short>(f.p->index)};
+    f.world.destroy_district = [&](auto& city, int plot) {
+        check(&city == &f.city && plot == first, "loser removes only incomplete connection");
+        log.push_back(plot);
+    };
+    f.world.RemoveWonderFromCities(0, {1, 42});
+    check(log == std::vector{first,first}, "cancel canal connection with the losing site");
+}
+
+void wonder_free_plots() {
+    Site f;
+    const auto left = f.neighbor(0)->index, right = f.neighbor(1)->index;
+    int requests = 0;
+    f.cities.buyable = [&](const auto& city) {
+        check(!city.buildings.HasBuilding(0), "acquisition before placement");
+        return std::vector{requests++ ? right : left};
+    };
+    f.cities.workers = [](auto&) {
+        return WorkerInputs{.food_surplus_q8 = [] { return 0; }};
+    };
+    f.gameplay.Initialize(123);
+    auto expected = f.gameplay;
+    (void)expected.Get(1);
+    (void)expected.Get(1);
+    check(f.queue.CreateBuilding(0, f.p->index, 100, false, false) &&
+          f.cities.plots[left].purchased == f.city.key && f.cities.plots[right].purchased == f.city.key &&
+          f.city.turn.culture.plots_acquired == 2 && requests == 2 &&
+          f.gameplay.GetCallCount() == 2 && f.gameplay == expected && !f.map_rng.GetCallCount(),
+          "two free plots use city acquisition and gameplay draws");
+}
+
 void construction() {
     Site f;
     auto& q = f.queue;
@@ -712,5 +1019,10 @@ int main() {
     coastal_sites();
     city_requirements();
     selection();
+    placement_flags();
+    coastal_completion();
+    wonder_race();
+    canal_connections();
+    wonder_free_plots();
     construction();
 }

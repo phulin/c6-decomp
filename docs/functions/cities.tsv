@@ -117,7 +117,7 @@ rva	implementation	test	status	limits
 0x28524c0	c6::CityBuildQueue::GetUnitResourceCost	tests/production.cpp CheckUnitModifiers	implemented	-
 0x28525e0	c6::CityBuildQueue::AddOrder	tests/production.cpp CheckRecordedGranary, CheckRecordedCampus	implemented	Request overload. Uses decoded Build parameters.
 0x28528c0	c6::CityBuildQueue::GetTotalDistrictBuildingModifier	tests/production.cpp CheckDistrictModifiers	implemented	-
-0x2852980	c6::CityBuildQueue::PreCreateBuilding, c6::wonders::Construction::Start	tests/production.cpp CheckBuildingPlacement, tests/purchase.cpp CheckPrerequisitePlots, tests/wonders.cpp selection, construction	partial	District allocation, special wonder rules and terrain subscribers supplied.
+0x2852980	c6::CityBuildQueue::PreCreateBuilding, c6::wonders::Construction::Start	tests/production.cpp CheckBuildingPlacement, tests/purchase.cpp CheckPrerequisitePlots, tests/wonders.cpp selection, construction, placement_flags, canal_connections	implemented	Placement flag, prerequisite district and competing orders. Map allocation, terrain subscribers and citizen reallocation use bindings.
 0x2853260	c6::CityBuildQueue::GetPercentComplete	tests/production.cpp CheckQueries	implemented	Building cost supplied.
 0x28532c0	c6::CityBuildQueue::IsZoningPlotRiver	tests/production.cpp CheckDistrictProgress	implemented	-
 0x2853330	c6::CityBuildQueue::IsZoningPlotValidAdjacentNaturalWonder	tests/production.cpp CheckDistrictProgress	implemented	Feature multiplier list and map supplied.
@@ -178,13 +178,13 @@ rva	implementation	test	status	limits
 0x285a7c0	c6::CityBuildQueue::AddOrder	tests/production.cpp CheckBuildEdits, CheckBuildDispatch, CheckUnitProgress	implemented	All insertion and edit modes. Decoded node and event sinks supplied.
 0x285aad0	c6::CityBuildQueue::Remove	tests/production.cpp CheckBuildEdits	implemented	Queue report and production decision subscribers supplied.
 0x285abd0	c6::CityBuildQueue::OnNewFrontUnit	tests/production.cpp CheckUnitProgress	implemented	Uses partial CanTrain and supplied city event sink.
-0x285ada0	c6::CityBuildQueue::OnNewFrontBuilding	tests/production.cpp CheckConstruction, tests/wonders.cpp selection, construction	partial	Includes wonder plot validation and automatic selection. Some requirements supplied.
+0x285ada0	c6::CityBuildQueue::OnNewFrontBuilding	tests/production.cpp CheckConstruction, tests/wonders.cpp selection, construction, placement_flags	implemented	Inner queued eligibility, resource reservations, placement checks and automatic site selection. Bind eligibility queries.
 0x285b190	c6::CityBuildQueue::OnNewFrontDistrict	tests/production.cpp CheckDistrictPlacement, CheckRecordedCampus	partial	Uses partial queued CanZone. Redundant terrain probes omitted.
 0x285b3a0	c6::CityBuildQueue::OnNewFrontProject	tests/production.cpp CheckProjectProgress	implemented	Uses partial CanAdvance and PreCreateBuilding.
 0x285b610	c6::CityBuildQueue::GetDistrictConstructionPlot	tests/production.cpp CheckDistrictProgress	implemented	Resolved definition index.
 0x285b640	c6::CityBuildQueue::PreCreateDistrict, c6::district_placement::Construction::Probe	tests/production.cpp CheckDistrictPlacement, CheckRecordedCampus, tests/district_placement.cpp production	partial	Live placement queries and map changes when bound. Terrain and resource subscribers external.
 0x285bbe0	c6::CityBuildQueue::JustRemoveBuilding	tests/production.cpp CheckBuildingPlacement	implemented	World callbacks and resolved plots.
-0x285bea0	c6::CityBuildQueue::CreateBuilding	tests/purchase.cpp CheckBuildingCreation, tests/production.cpp CheckPlayerBuildings	partial	Player replacement table and supplied placement effects. Limited special building side effects.
+0x285bea0	c6::CityBuildQueue::CreateBuilding	tests/purchase.cpp CheckBuildingCreation, tests/production.cpp CheckPlayerBuildings, CheckBuildingDefense, tests/wonders.cpp coastal_completion, wonder_race, placement_flags	implemented	Bound catalog, player replacements and placement managers. Returns false for partial progress.
 0x285c210	c6::CityBuildQueue::IsBuildingQueued	tests/production.cpp CheckQueries	implemented	-
 0x285c270	c6::CityBuildQueue::RemoveBuilding	tests/production.cpp CheckPlayerBuildings	implemented	Requires a bound building catalog and work.
 0x285c5b0	c6::CityBuildQueue::RemoveDistrictProgress	tests/production.cpp CheckDistrictRepair	implemented	City order and repair percentage supplied.

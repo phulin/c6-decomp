@@ -22,3 +22,11 @@ rva	implementation	test	status	limits
 0x2d02740	c6::wonders::World::LandmassIsLake	tests/wonders.cpp water	implemented	Resolved landmass size, water and maximum.
 0x2d18040	c6::wonders::World::CanCityRemoveFeature	tests/wonders.cpp permissions	implemented	Delegates to the player query without diagnostics.
 0x2d180d0	c6::wonders::World::CanPlayerRemoveFeature	tests/wonders.cpp permissions	partial	No diagnostic map. Resolved feature removal technology.
+0x285c730	c6::CityBuildQueue::PreCreateCanalConnection	tests/wonders.cpp canal_connections	implemented	Live district placement or supplied canal query. Resource subscribers external.
+0x2bd6560	c6::wonders::World::MarkAdjacentCitiesNavigable	tests/wonders.cpp canal_connections	implemented	Update the shared founding plot domain mask.
+0x2bd6740	c6::wonders::Construction::OnPreCreateWonder	tests/wonders.cpp canal_connections	implemented	Supply canal direction. Calls PreCreateDistrict for eligible opposite banks.
+0x2bd6b30	c6::wonders::World::RemoveWonderFromCities	tests/wonders.cpp wonder_race, canal_connections	implemented	Alive list and city slots. Bind losing queues, player stats and new front rules for active refunds.
+0x2bd4de0	c6::wonders::Construction::WonderConstructionComplete	tests/wonders.cpp wonder_race	implemented	Resolved human status and contact. Notification localization, visible site selection and delivery external.
+0x2423b00	c6::wonders::Construction::ChangeWonderGrantEnvoys	tests/wonders.cpp wonder_race	implemented	Signed city modifier count.
+0x2bd7b60	c6::wonders::Construction::GetWonderGrantEnvoys	tests/wonders.cpp wonder_race	implemented	Signed city modifier count.
+0x2bd5110	c6::wonders::Construction::PostWonderConstructionComplete	tests/wonders.cpp wonder_race	implemented	Bind the owner influence manager and its subscribers.

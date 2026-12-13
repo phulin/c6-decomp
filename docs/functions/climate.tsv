@@ -36,3 +36,4 @@ rva	implementation	test	status	limits
 0x2def840	c6::climate::Manager::SubmergeTile	tests/climate.cpp sea_level	partial	Unit layer effects delegated. Other builder, district and signal effects supplied.
 0x2df3320	c6::climate::Manager::ChangeTilesFlooded	tests/climate.cpp ice_and_flags	implemented	-
 0x2df3350	c6::climate::Manager::ChangeTilesSubmerged	tests/climate.cpp ice_and_flags	implemented	-
+0x2dee980	c6::climate::Manager::SetProtected	tests/wonders.cpp coastal_completion	implemented	Local observer visibility and event delivery are external.
