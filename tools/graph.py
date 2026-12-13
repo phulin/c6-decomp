@@ -309,6 +309,12 @@ def dispatch(names, sites, by_type, slots, points, registry):
             require(src == 0x2c120f0 and arg == "*%rbp" and slots[0x3ab3140, 0x70] == 0x26af000,
                     "archaeology manager changed")
             slot, owner, evidence = 0x70, "GameCore::Unit::Manager", "saved-rbp@0x2c1217a"
+        elif pc == 0x2c1c7e3:
+            # GetLocationLayer selects Map::GetInstance or Cache::Map::GetInstance.
+            # Both return in rax at the join. The linear scan sees only the latter.
+            require(src == 0x2c1c790 and slot == 0xc0 and evidence == "return@0x2c1c7d8",
+                    "map receiver join changed")
+            owner, evidence = "GameCore::Map::IInstance", "return-join@0x2c1c7d1,0x2c1c7d8"
         elif pc == 0x2d24679:
             owner, evidence = "GameCore::Messages::BaseMessage", "message-registry"
         elif pc == 0x2bec35b:

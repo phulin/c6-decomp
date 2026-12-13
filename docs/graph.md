@@ -49,23 +49,23 @@ address point, byte offset and slot target. This catches inconsistent tables.
 It cannot detect a receiver missing from all the input tables.
 
 * In `target/graph/dispatch_sites.tsv`, filter to `stock=1`. Of 8,684 sites,
-  1,944 retain one distinct target and 813 retain several. Review the ten
-  sites that lost every candidate to class selection (one) or a scope
-  boundary (nine). The other 5,917 have no static virtual candidate.
+  1,945 retain one distinct target and 813 retain several. Review the nine
+  sites that lost every candidate to a scope boundary. The other 5,917 have no static virtual candidate.
   Separate callbacks, switch jumps and external calls before estimating
   how many of those require more gameplay code.
 * In `dispatch_samples.tsv`, the two perf recordings give 513 distinct
-  stock site/child pairs. Of those, 194 match retained targets and 25
+  stock site/child pairs. Of those, 195 match retained targets and 25
   could pass through direct tail jumps. Another 280 have no predicted
-  candidate and 14 show a different child. All 14 children have records.
+  candidate and 13 show a different child. All 13 children have records.
   These stacks also inform reachability, so they are not a holdout set.
   Perf can omit intermediate frames.
 * Start with `different-child` rows with matching `same_slot_owners`.
   At `0x2c1c7e3` in GetLocationLayer, both Map::GetInstance at
   `0x2c1c7d1` and Cache::Map::GetInstance at `0x2c1c7d8` reach the vptr
-  load at `0x2c1c7dd`. The backward scan sees only the latter. The live
+  load at `0x2c1c7dd`. The backward scan saw only the latter. The live
   Map and XP2 Map both have the sampled GetUnits at slot `0xc0`.
-  Matching a displacement alone does not justify adding an edge.
+  The graph now uses the shared Map::IInstance at this join. Matching
+  a displacement alone does not justify adding an edge.
 
 For stronger evidence, propagate receiver sets across control-flow joins
 and resolve secondary address points and adjusting thunks before comparing
@@ -133,8 +133,8 @@ walk, whereas `extra_slots` shows additions only.
   per-site evidence. A 24-instruction backward scan looks for a vptr and a
   unique DWARF register location or return type. It stops at explicit
   branches but can cross incoming joins and miss aliases or register writes.
-  These and the three pinned site interpretations yield **candidates** at
-  5,320 sites (23,494 site/target pairs). All 527 prior dispatch rows are
+  These and the four pinned site interpretations yield **candidates** at
+  5,320 sites (23,495 site/target pairs). All 527 prior dispatch rows are
   checked by site, class and target. The other 31,639 sites have no such
   internal candidate.
 * `references.tsv` and `pointers.tsv` retain code references and relocated
@@ -152,7 +152,7 @@ walk, whereas `extra_slots` shows additions only.
   cases in [research_init.cpp](../src/research_init.cpp) to 74 listener
   sites, 52 with fixture definitions.
 * `observed.tsv` pairs adjacent XP2 stack frames at indirect calls using
-  the saved return address minus one. Of 633 distinct pairs, 211 match a
+  the saved return address minus one. Of 633 distinct pairs, 212 match a
   static virtual candidate. Tail calls can expose deeper descendants.
   Sampling covers only two workloads.
 
