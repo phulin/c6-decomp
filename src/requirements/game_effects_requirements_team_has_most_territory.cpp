@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamHasMostTerritory
-// XP2 pending 0x2553c40
-GameEffects::Requirements::TeamHasMostTerritory::TeamHasMostTerritory() {
-    throw "TODO: reconstruct 0x2553c40";
-}
 // XP2 pending 0x2394e00
 GameEffects::Requirements::TeamHasMostTerritory::~TeamHasMostTerritory() {
     throw "TODO: reconstruct 0x2394e00";
@@ -12,10 +8,6 @@ GameEffects::Requirements::TeamHasMostTerritory::~TeamHasMostTerritory() {
 // XP2 pending 0x2394e60
 GameEffects::Requirements::TeamHasMostTerritory::~TeamHasMostTerritory() {
     throw "TODO: reconstruct 0x2394e60";
-}
-// XP2 pending 0x2394ba0
-const char * GameEffects::Requirements::TeamHasMostTerritory::GetTypeName() {
-    throw "TODO: reconstruct 0x2394ba0";
 }
 // XP2 pending 0x2394bb0
 void GameEffects::Requirements::TeamHasMostTerritory::GetTypeInfo(GameEffects::TypeInfo & info) {

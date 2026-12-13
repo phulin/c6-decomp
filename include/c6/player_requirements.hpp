@@ -157,6 +157,7 @@ private:
 
 class PlayerHasCompletedProject final : public PlayerTargetRequirement {
 public:
+    // Linux XP2 RVA 0x2522d50
     PlayerHasCompletedProject(PlayerQueries queries, std::int32_t project,
                               std::int32_t minimum_q8 = 256)
         : PlayerTargetRequirement(std::move(queries), project), minimum_q8_(minimum_q8) {}
@@ -169,8 +170,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasCompletedProject
 public:
-    // XP2 declaration 0x2522d50
-    PlayerHasCompletedProject();
     // XP2 declaration 0x2381090
     // XP2 declaration 0x23810f0
     virtual ~PlayerHasCompletedProject();  // virtual slot 0

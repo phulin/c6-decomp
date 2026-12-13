@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasImprovement
-// XP2 pending 0x2525d20
-GameEffects::Requirements::PlayerHasImprovement::PlayerHasImprovement() {
-    throw "TODO: reconstruct 0x2525d20";
-}
 // XP2 pending 0x2383420
 GameEffects::Requirements::PlayerHasImprovement::~PlayerHasImprovement() {
     throw "TODO: reconstruct 0x2383420";
@@ -12,10 +8,6 @@ GameEffects::Requirements::PlayerHasImprovement::~PlayerHasImprovement() {
 // XP2 pending 0x23834f0
 GameEffects::Requirements::PlayerHasImprovement::~PlayerHasImprovement() {
     throw "TODO: reconstruct 0x23834f0";
-}
-// XP2 pending 0x2383180
-const char * GameEffects::Requirements::PlayerHasImprovement::GetTypeName() {
-    throw "TODO: reconstruct 0x2383180";
 }
 // XP2 pending 0x2383190
 void GameEffects::Requirements::PlayerHasImprovement::GetTypeInfo(GameEffects::TypeInfo & info) {

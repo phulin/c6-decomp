@@ -1,17 +1,29 @@
 #pragma once
 
+#include "c6/requirements.hpp"
+
+namespace c6::requirements {
+
+class PlayerHasGoldenHordeVictory : public SimpleRequirement {
+public:
+    // Linux XP2 RVA 0x25248b0
+    PlayerHasGoldenHordeVictory() = default;
+    // Linux XP2 RVA 0x2381f80
+    static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_GOLDEN_HORDE_VICTORY"; }
+private:
+    Unsubscribe m_OnGameTurnIncrementedEventHandle{};
+};
+
+} // namespace c6::requirements
+
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasGoldenHordeVictory
 namespace GameEffects::Requirements {
 class PlayerHasGoldenHordeVictory : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x25248b0
-    PlayerHasGoldenHordeVictory();
     // XP2 declaration 0x2382680
     // XP2 declaration 0x23826e0
     virtual ~PlayerHasGoldenHordeVictory();  // virtual slot 0
-    // XP2 declaration 0x2381f80
-    static const char * GetTypeName();
     // XP2 declaration 0x2381f90
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2381fa0

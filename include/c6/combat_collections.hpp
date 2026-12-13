@@ -44,7 +44,8 @@ public:
 };
 
 struct UnitCombat final : CombatCollection {
-    using CombatCollection::CombatCollection;
+    // Linux XP2 RVA 0x2467f50
+    explicit UnitCombat(CombatRoster& roster) : CombatCollection(roster) {}
     static std::string_view GetTypeName();
     bool GetItems(Objects&) override;
     bool ObjectRelevant(const Object&) const;
@@ -56,8 +57,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Collections::UnitCombat
 public:
-    // XP2 declaration 0x2467f50  stock constructor
-    UnitCombat();
     // XP2 declaration 0x2343340
     // XP2 declaration 0x23433a0
     virtual ~UnitCombat();  // virtual slot 0

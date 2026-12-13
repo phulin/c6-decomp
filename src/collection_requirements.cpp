@@ -424,10 +424,6 @@ void c6::requirements::CollectionCountGreaterThan::GetTypeInfo(GameEffects::Type
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CollectionRequirement
-// XP2 pending 0x2451050
-c6::requirements::CollectionRequirement::CollectionRequirement() {
-    throw "TODO: reconstruct 0x2451050";
-}
 // XP2 pending 0x2339540
 c6::requirements::CollectionRequirement::~CollectionRequirement() {
     throw "TODO: reconstruct 0x2339540";
@@ -456,10 +452,6 @@ void c6::requirements::NeverMetRequirement::GetTypeInfo(GameEffects::TypeInfo & 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::RequirementSetIsMet
-// XP2 pending 0x254eea0
-c6::requirements::RequirementSetIsMet::RequirementSetIsMet() {
-    throw "TODO: reconstruct 0x254eea0";
-}
 // XP2 pending 0x23913a0
 c6::requirements::RequirementSetIsMet::~RequirementSetIsMet() {
     throw "TODO: reconstruct 0x23913a0";

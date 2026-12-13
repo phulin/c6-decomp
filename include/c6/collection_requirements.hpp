@@ -50,6 +50,7 @@ struct CollectionRules {
 };
 
 struct RequirementSetIsMet final : SimpleRequirement {
+    // Linux XP2 RVA 0x254eea0
     explicit RequirementSetIsMet(CollectionRules& rules) : rules_(rules) {}
     ~RequirementSetIsMet() override;
     static std::string_view GetTypeName();
@@ -64,8 +65,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::RequirementSetIsMet
 public:
-    // XP2 declaration 0x254eea0  stock constructor
-    RequirementSetIsMet();
     // XP2 declaration 0x23913a0
     // XP2 declaration 0x2391430
     virtual ~RequirementSetIsMet();  // virtual slot 0
@@ -81,6 +80,7 @@ public:
         modifiers::Set set;
         Unsubscribe disconnect;
     };
+    // Linux XP2 RVA 0x2451050
     explicit CollectionRequirement(CollectionRules& rules) : rules_(rules) {}
     ~CollectionRequirement() override;
     bool OnInitialize(const Parameters&) override;
@@ -106,8 +106,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CollectionRequirement
 public:
-    // XP2 declaration 0x2451050
-    CollectionRequirement();
     // XP2 declaration 0x2339540
     // XP2 declaration 0x23f8980
     virtual ~CollectionRequirement();  // virtual slot 0

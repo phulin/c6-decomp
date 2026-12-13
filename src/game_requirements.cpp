@@ -1,6 +1,9 @@
 #include "c6/game_requirements.hpp"
 
 #include "c6/eras.hpp"
+#include "c6/modifier_arguments.hpp"
+
+#include <bit>
 #include "c6/requirement_system.hpp"
 #include "c6/starting_grants.hpp"
 
@@ -29,6 +32,93 @@ bool GameConditions::HasTrait(std::int32_t player, const std::string& trait, boo
     const bool civilization = contains(row->civilization_traits);
     if (civilization && stop_on_match) return true;
     return contains(row->leader_traits) || civilization;
+}
+
+// Linux XP2 RVA 0x237a100
+bool GameEraAtLeast::OnInitialize(const Parameters& p) {
+    m_eraDefIndex = data_->Arguments(p).era;
+    if (m_eraDefIndex == -1) return false;
+    if (auto chronology = data_->Chronology(m_eraDefIndex)) m_minGameEraChronIndex = *chronology;
+    if (m_OnPlayerChangeEraEventHandle) m_OnPlayerChangeEraEventHandle();
+    m_OnPlayerChangeEraEventHandle = data_->player_era_changed.Subscribe(
+        [this](auto player, auto previous, auto next) { OnPlayerChangeEra(player, previous, next); });
+    return true;
+}
+
+// Linux XP2 RVA 0x237a050
+bool GameEraAtLeast::IsEraReached() const {
+    const auto* world = data_->players.game ? data_->players.game(GetSubject()) : nullptr;
+    if (!world) return false;
+    for (auto id : world->game.GetAliveMajors()) {
+        const auto* player = world->game.GetPlayer(id);
+        if (!player) continue;
+        auto index = data_->Chronology(player->GetEra());
+        if (index && *index >= m_minGameEraChronIndex) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x237a2c0
+State GameEraAtLeast::Test() {
+    return IsEraReached() ? AlwaysMet : NotMet;
+}
+
+// Linux XP2 RVA 0x237a2d0
+void GameEraAtLeast::OnPlayerChangeEra(std::int32_t, std::int32_t, std::int32_t next) {
+    const auto index = data_->Chronology(next);
+    if (index && *index >= m_minGameEraChronIndex) Invalidate();
+}
+
+// Linux XP2 RVA 0x237a500
+bool GameTurnAtLeast::OnInitialize(const Parameters& p) {
+    modifiers::ArgumentProcessor args(p.definition->GetArguments(), {});
+    m_MinGameTurn = args.GetNumericValue("MinGameTurn", 0) >> 8;
+    m_AdjustForGameSpeed = args.GetBooleanValue("AdjustForGameSpeed", false);
+    if (m_AdjustForGameSpeed)
+        m_MinGameTurn = data_->eras.rules.speed.AdjustForGameSpeed(m_MinGameTurn, 0xafc894aau);
+    if (m_OnGameTurnIncrementedEventHandle) m_OnGameTurnIncrementedEventHandle();
+    m_OnGameTurnIncrementedEventHandle = data_->turn_incremented.Subscribe([this] { OnGameTurnIncremented(); });
+    return true;
+}
+
+// Linux XP2 RVA 0x237a4a0
+bool GameTurnAtLeast::IsTurnAtLeast() const {
+    const auto* world = data_->players.game ? data_->players.game(GetSubject()) : nullptr;
+    if (!world) return false;
+    const auto current = static_cast<std::uint32_t>(world->game.GetCurrentGameTurn());
+    const auto start = static_cast<std::uint32_t>(world->game.GetGameStartTurn());
+    return std::bit_cast<std::int32_t>(current - start) >= m_MinGameTurn;
+}
+
+// Linux XP2 RVA 0x237a700
+State GameTurnAtLeast::Test() {
+    return IsTurnAtLeast() ? AlwaysMet : NotMet;
+}
+
+// Linux XP2 RVA 0x237a710
+void GameTurnAtLeast::OnGameTurnIncremented() {
+    Invalidate();
+}
+
+// Linux XP2 RVA 0x23f2540
+bool GameClimateLevelAtLeast::OnInitialize(const Parameters& p) {
+    modifiers::ArgumentProcessor args(p.definition->GetArguments(), {});
+    // INT_MAX shifted into signed Q8 is -256. AsInt() then returns -1.
+    m_iClimateLevel = args.GetNumericValue("Amount", -256) >> 8;
+    if (!data_->climate_level) return false;
+    if (m_OnGameTurnStarted) m_OnGameTurnStarted();
+    m_OnGameTurnStarted = data_->turn_started.Subscribe([this] { OnTurnStarted(); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23f2700
+State GameClimateLevelAtLeast::Test() {
+    return data_->climate_level() >= m_iClimateLevel ? AlwaysMet : NotMet;
+}
+
+// Linux XP2 RVA 0x23f2730
+void GameClimateLevelAtLeast::OnTurnStarted() {
+    if (data_->climate_level() >= m_iClimateLevel) Invalidate();
 }
 
 // Linux XP2 RVA 0x2377b40
@@ -216,6 +306,12 @@ bool GameConditions::Register(modifiers::RequirementSystem& system, std::uint32_
     modifiers::RequirementSystem::Factory factory;
     if (name == CivilizationLevel::GetTypeName())
         factory.create = [this] { return std::make_shared<CivilizationLevel>(*this); };
+    else if (name == GameEraAtLeast::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEraAtLeast>(*this); };
+    else if (name == GameTurnAtLeast::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameTurnAtLeast>(*this); };
+    else if (name == GameClimateLevelAtLeast::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameClimateLevelAtLeast>(*this); };
     else if (name == MapHasFeature::GetTypeName())
         factory.create = [this] { return std::make_shared<MapHasFeature>(*this); };
     else if (name == PlayerHasCivilizationOrLeaderTrait::GetTypeName())

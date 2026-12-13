@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotNearCapital
-// XP2 test 0x2548ae0
-void test_0x2548ae0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2548ae0";
-}
 // XP2 test 0x238e930
 void test_0x238e930() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -15,11 +10,6 @@ void test_0x238e930() {
 void test_0x238e990() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x238e990";
-}
-// XP2 test 0x238e880
-void test_0x238e880() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x238e880";
 }
 // XP2 test 0x238e890
 void test_0x238e890() {

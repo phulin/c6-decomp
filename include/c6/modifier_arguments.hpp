@@ -14,6 +14,9 @@ struct LexicalConversion {
 };
 
 struct ArgumentFunction {
+    static std::vector<ArgumentFunction*>& GetFunctions();
+    static void Add(ArgumentFunction*);
+    static void Remove(ArgumentFunction*);
     std::string name;
     bool dependent;
     std::function<bool(Id value_q8, const std::string& extra, const std::string& second_extra,
@@ -24,6 +27,8 @@ class ArgumentProcessor {
 public:
     ArgumentProcessor(const ModifierArguments&, const Object&);
     ArgumentProcessor(const Definition&, const Object&);
+    ArgumentProcessor(const requirements::Parameters&,
+                      const std::function<Object(const requirements::Object&)>& resolve);
     std::span<const ArgumentFunction> functions{};
 
     const ArgumentDefinition* FindArgument(std::string_view) const;
@@ -46,14 +51,18 @@ public:
     std::string* GetStringValues(std::string_view, std::array<std::string, 32>&) const;
 
 private:
+    template<class Predicate>
+    const ArgumentFunction* FindFunction(Predicate matches) const {
+        for (const auto& fn : functions) if (matches(fn)) return &fn;
+        for (const auto* fn : ArgumentFunction::GetFunctions()) if (fn && matches(*fn)) return fn;
+        return nullptr;
+    }
     const ModifierArguments& arguments_;
     Object owner_;
 
 #if 0 // XP2 scaffold
 // GameEffects::ArgumentProcessor
 public:
-    // XP2 declaration 0x2326200  stock constructor
-    ArgumentProcessor(const GameEffects::RequirementParameters & parameters);
     // XP2 declaration 0x20dd310
     // XP2 declaration 0x20e0c60
     virtual ~ArgumentProcessor();  // virtual slot 0

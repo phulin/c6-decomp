@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitHasAbility
-// XP2 pending 0x2559c00
-GameEffects::Requirements::UnitHasAbility::UnitHasAbility() {
-    throw "TODO: reconstruct 0x2559c00";
-}
 // XP2 pending 0x2396e30
 GameEffects::Requirements::UnitHasAbility::~UnitHasAbility() {
     throw "TODO: reconstruct 0x2396e30";
@@ -12,10 +8,6 @@ GameEffects::Requirements::UnitHasAbility::~UnitHasAbility() {
 // XP2 pending 0x2396eb0
 GameEffects::Requirements::UnitHasAbility::~UnitHasAbility() {
     throw "TODO: reconstruct 0x2396eb0";
-}
-// XP2 pending 0x2396ca0
-const char * GameEffects::Requirements::UnitHasAbility::GetTypeName() {
-    throw "TODO: reconstruct 0x2396ca0";
 }
 // XP2 pending 0x2396cb0
 void GameEffects::Requirements::UnitHasAbility::GetTypeInfo(GameEffects::TypeInfo & info) {

@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasCompStompVictory
-// XP2 test 0x2521b80
-void test_0x2521b80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2521b80";
-}
 // XP2 test 0x2380800
 void test_0x2380800() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -15,11 +10,6 @@ void test_0x2380800() {
 void test_0x2380880() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2380880";
-}
-// XP2 test 0x2380450
-void test_0x2380450() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2380450";
 }
 // XP2 test 0x2380460
 void test_0x2380460() {

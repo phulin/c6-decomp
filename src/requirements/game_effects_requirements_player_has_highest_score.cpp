@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasHighestScore
-// XP2 pending 0x25250c0
-GameEffects::Requirements::PlayerHasHighestScore::PlayerHasHighestScore() {
-    throw "TODO: reconstruct 0x25250c0";
-}
 // XP2 pending 0x2382c10
 GameEffects::Requirements::PlayerHasHighestScore::~PlayerHasHighestScore() {
     throw "TODO: reconstruct 0x2382c10";
@@ -12,10 +8,6 @@ GameEffects::Requirements::PlayerHasHighestScore::~PlayerHasHighestScore() {
 // XP2 pending 0x2382c70
 GameEffects::Requirements::PlayerHasHighestScore::~PlayerHasHighestScore() {
     throw "TODO: reconstruct 0x2382c70";
-}
-// XP2 pending 0x2382b40
-const char * GameEffects::Requirements::PlayerHasHighestScore::GetTypeName() {
-    throw "TODO: reconstruct 0x2382b40";
 }
 // XP2 pending 0x2382b50
 void GameEffects::Requirements::PlayerHasHighestScore::GetTypeInfo(GameEffects::TypeInfo & info) {

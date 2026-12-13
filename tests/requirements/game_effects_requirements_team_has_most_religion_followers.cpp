@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamHasMostReligionFollowers
-// XP2 test 0x2553410
-void test_0x2553410() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2553410";
-}
 // XP2 test 0x2394880
 void test_0x2394880() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -15,11 +10,6 @@ void test_0x2394880() {
 void test_0x23948f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23948f0";
-}
-// XP2 test 0x2394660
-void test_0x2394660() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2394660";
 }
 // XP2 test 0x2394670
 void test_0x2394670() {

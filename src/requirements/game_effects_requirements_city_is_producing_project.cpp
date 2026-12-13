@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityIsProducingProject
-// XP2 pending 0x2504180
-GameEffects::Requirements::CityIsProducingProject::CityIsProducingProject() {
-    throw "TODO: reconstruct 0x2504180";
-}
 // XP2 pending 0x23775c0
 GameEffects::Requirements::CityIsProducingProject::~CityIsProducingProject() {
     throw "TODO: reconstruct 0x23775c0";
@@ -12,10 +8,6 @@ GameEffects::Requirements::CityIsProducingProject::~CityIsProducingProject() {
 // XP2 pending 0x2377620
 GameEffects::Requirements::CityIsProducingProject::~CityIsProducingProject() {
     throw "TODO: reconstruct 0x2377620";
-}
-// XP2 pending 0x23774d0
-const char * GameEffects::Requirements::CityIsProducingProject::GetTypeName() {
-    throw "TODO: reconstruct 0x23774d0";
 }
 // XP2 pending 0x23774e0
 void GameEffects::Requirements::CityIsProducingProject::GetTypeInfo(GameEffects::TypeInfo & info) {

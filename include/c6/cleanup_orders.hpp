@@ -52,6 +52,8 @@ struct PlotHasFallout final : requirements::SimpleRequirement {
     std::function<requirements::Unsubscribe(Changed)> subscribe_changed{};
     std::function<requirements::Unsubscribe(Moved)> subscribe_moved{};
 
+    // Linux XP2 RVA 0x2543620
+    PlotHasFallout() = default;
     ~PlotHasFallout() override;
     bool OnInitialize(const requirements::Parameters&) override;
     requirements::State Test() override;
@@ -63,8 +65,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasFallout
 public:
-    // XP2 declaration 0x2543620
-    PlotHasFallout();
     // XP2 declaration 0x238d830
     virtual ~PlotHasFallout();  // virtual slot 0
     // XP2 declaration 0x238d650

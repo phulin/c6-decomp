@@ -1,17 +1,33 @@
 #pragma once
 
+#include "c6/requirements.hpp"
+
+namespace c6::requirements {
+
+class PlayerHasImprovement : public SimpleRequirement {
+public:
+    // Linux XP2 RVA 0x2525d20
+    PlayerHasImprovement() = default;
+    // Linux XP2 RVA 0x2383180
+    static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_IMPROVEMENT"; }
+private:
+    std::int32_t m_eImprovementType{};
+    Unsubscribe m_ImprovementConstructedEventHandle{};
+    Unsubscribe m_ImprovementDestroyedEventHandle{};
+    Unsubscribe m_ImprovementPillagedEventHandle{};
+    Unsubscribe m_ImprovementRepairedEventHandle{};
+};
+
+} // namespace c6::requirements
+
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasImprovement
 namespace GameEffects::Requirements {
 class PlayerHasImprovement : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x2525d20
-    PlayerHasImprovement();
     // XP2 declaration 0x2383420
     // XP2 declaration 0x23834f0
     virtual ~PlayerHasImprovement();  // virtual slot 0
-    // XP2 declaration 0x2383180
-    static const char * GetTypeName();
     // XP2 declaration 0x2383190
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:

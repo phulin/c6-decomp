@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitDeathXTurnsAgo
-// XP2 pending 0x2557c50
-GameEffects::Requirements::UnitDeathXTurnsAgo::UnitDeathXTurnsAgo() {
-    throw "TODO: reconstruct 0x2557c50";
-}
 // XP2 pending 0x2396770
 GameEffects::Requirements::UnitDeathXTurnsAgo::~UnitDeathXTurnsAgo() {
     throw "TODO: reconstruct 0x2396770";
@@ -12,10 +8,6 @@ GameEffects::Requirements::UnitDeathXTurnsAgo::~UnitDeathXTurnsAgo() {
 // XP2 pending 0x23967d0
 GameEffects::Requirements::UnitDeathXTurnsAgo::~UnitDeathXTurnsAgo() {
     throw "TODO: reconstruct 0x23967d0";
-}
-// XP2 pending 0x2396520
-const char * GameEffects::Requirements::UnitDeathXTurnsAgo::GetTypeName() {
-    throw "TODO: reconstruct 0x2396520";
 }
 // XP2 pending 0x2396530
 void GameEffects::Requirements::UnitDeathXTurnsAgo::GetTypeInfo(GameEffects::TypeInfo & info) {

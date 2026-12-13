@@ -1,17 +1,37 @@
 #pragma once
 
+#include "c6/requirements.hpp"
+
+namespace c6::requirements {
+
+class CityHasResourceTypeImproved : public SimpleRequirement {
+public:
+    // Linux XP2 RVA 0x25026a0
+    CityHasResourceTypeImproved() = default;
+    // Linux XP2 RVA 0x23767d0
+    static constexpr std::string_view GetTypeName() { return "REQUIREMENT_CITY_HAS_RESOURCE_TYPE_IMPROVED"; }
+private:
+    std::int32_t m_ResourceType{};
+    Unsubscribe m_OnPlayerResourcesChangedHandle{};
+    Unsubscribe m_OnPlotAnnexedHandle{};
+    Unsubscribe m_OnCityBuiltHandle{};
+    Unsubscribe m_OnCityDestroyedHandle{};
+    Unsubscribe m_ImprovementConstructedEventHandle{};
+    Unsubscribe m_ImprovementDestroyedEventHandle{};
+    Unsubscribe m_ImprovementPillagedEventHandle{};
+    Unsubscribe m_ImprovementRepairedEventHandle{};
+};
+
+} // namespace c6::requirements
+
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasResourceTypeImproved
 namespace GameEffects::Requirements {
 class CityHasResourceTypeImproved : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x25026a0
-    CityHasResourceTypeImproved();
     // XP2 declaration 0x2376cc0
     // XP2 declaration 0x2376e30
     virtual ~CityHasResourceTypeImproved();  // virtual slot 0
-    // XP2 declaration 0x23767d0
-    static const char * GetTypeName();
     // XP2 declaration 0x23767e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:

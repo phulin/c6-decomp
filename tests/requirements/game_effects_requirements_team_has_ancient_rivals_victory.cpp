@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamHasAncientRivalsVictory
-// XP2 test 0x2550f80
-void test_0x2550f80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2550f80";
-}
 // XP2 test 0x2392d40
 void test_0x2392d40() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -15,11 +10,6 @@ void test_0x2392d40() {
 void test_0x2392da0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2392da0";
-}
-// XP2 test 0x23922a0
-void test_0x23922a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23922a0";
 }
 // XP2 test 0x23922b0
 void test_0x23922b0() {

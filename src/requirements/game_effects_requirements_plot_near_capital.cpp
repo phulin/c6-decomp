@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotNearCapital
-// XP2 pending 0x2548ae0
-GameEffects::Requirements::PlotNearCapital::PlotNearCapital() {
-    throw "TODO: reconstruct 0x2548ae0";
-}
 // XP2 pending 0x238e930
 GameEffects::Requirements::PlotNearCapital::~PlotNearCapital() {
     throw "TODO: reconstruct 0x238e930";
@@ -12,10 +8,6 @@ GameEffects::Requirements::PlotNearCapital::~PlotNearCapital() {
 // XP2 pending 0x238e990
 GameEffects::Requirements::PlotNearCapital::~PlotNearCapital() {
     throw "TODO: reconstruct 0x238e990";
-}
-// XP2 pending 0x238e880
-const char * GameEffects::Requirements::PlotNearCapital::GetTypeName() {
-    throw "TODO: reconstruct 0x238e880";
 }
 // XP2 pending 0x238e890
 void GameEffects::Requirements::PlotNearCapital::GetTypeInfo(GameEffects::TypeInfo & info) {

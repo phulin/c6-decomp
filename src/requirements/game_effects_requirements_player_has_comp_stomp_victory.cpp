@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasCompStompVictory
-// XP2 pending 0x2521b80
-GameEffects::Requirements::PlayerHasCompStompVictory::PlayerHasCompStompVictory() {
-    throw "TODO: reconstruct 0x2521b80";
-}
 // XP2 pending 0x2380800
 GameEffects::Requirements::PlayerHasCompStompVictory::~PlayerHasCompStompVictory() {
     throw "TODO: reconstruct 0x2380800";
@@ -12,10 +8,6 @@ GameEffects::Requirements::PlayerHasCompStompVictory::~PlayerHasCompStompVictory
 // XP2 pending 0x2380880
 GameEffects::Requirements::PlayerHasCompStompVictory::~PlayerHasCompStompVictory() {
     throw "TODO: reconstruct 0x2380880";
-}
-// XP2 pending 0x2380450
-const char * GameEffects::Requirements::PlayerHasCompStompVictory::GetTypeName() {
-    throw "TODO: reconstruct 0x2380450";
 }
 // XP2 pending 0x2380460
 void GameEffects::Requirements::PlayerHasCompStompVictory::GetTypeInfo(GameEffects::TypeInfo & info) {

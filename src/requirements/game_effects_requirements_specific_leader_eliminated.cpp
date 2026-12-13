@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::SpecificLeaderEliminated
-// XP2 pending 0x254fef0
-GameEffects::Requirements::SpecificLeaderEliminated::SpecificLeaderEliminated() {
-    throw "TODO: reconstruct 0x254fef0";
-}
 // XP2 pending 0x23918e0
 GameEffects::Requirements::SpecificLeaderEliminated::~SpecificLeaderEliminated() {
     throw "TODO: reconstruct 0x23918e0";
@@ -12,10 +8,6 @@ GameEffects::Requirements::SpecificLeaderEliminated::~SpecificLeaderEliminated()
 // XP2 pending 0x2391940
 GameEffects::Requirements::SpecificLeaderEliminated::~SpecificLeaderEliminated() {
     throw "TODO: reconstruct 0x2391940";
-}
-// XP2 pending 0x23917b0
-const char * GameEffects::Requirements::SpecificLeaderEliminated::GetTypeName() {
-    throw "TODO: reconstruct 0x23917b0";
 }
 // XP2 pending 0x23917c0
 void GameEffects::Requirements::SpecificLeaderEliminated::GetTypeInfo(GameEffects::TypeInfo & info) {

@@ -10,6 +10,31 @@ void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
+void registered_functions() {
+    auto def = std::make_shared<c6::requirements::Definition>();
+    def->arguments.emplace_back("X", "2", "Scale", "", "");
+    auto owner = std::make_shared<ModifierObject>(9);
+    c6::requirements::Parameters params{def, owner, {}};
+    ArgumentProcessor p(params, [&](const auto& context) {
+        check(context == owner, "resolve context, not subject");
+        return owner;
+    });
+    ArgumentFunction fn{"Scale", true, [&](Id value, const auto&, const auto&, Id& result, const Object& obj) {
+        check(obj == owner, "requirement owner retained");
+        result = 3 * value;
+        return true;
+    }};
+    auto& registered = ArgumentFunction::GetFunctions();
+    check(registered.empty() && p.FindArgument("X") == &def->arguments.front(), "borrow definition arguments");
+    ArgumentFunction::Add(&fn);
+    ArgumentFunction::Add(&fn);
+    bool dependent = false;
+    check(registered.size() == 2 && p.GetArgumentDependencies("X", dependent) && dependent &&
+          p.GetNumericValue("X", -1) == 1536, "late registration visible");
+    ArgumentFunction::Remove(&fn);
+    check(registered.empty() && p.GetNumericValue("X", -1) == 512, "remove all registrations");
+}
+
 void definitions() {
     ArgumentDefinition blank;
     check(blank == ArgumentDefinition{"", ""} && blank.type.empty() && blank.second_extra.empty(),
@@ -133,6 +158,7 @@ void arrays() {
 
 int main() {
     try {
+        registered_functions();
         definitions();
         lexical();
         scalars();
@@ -145,11 +171,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameEffects::ArgumentProcessor
-// XP2 test 0x2326200
-void test_0x2326200() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2326200";
-}
 // XP2 test 0x20dd310
 void test_0x20dd310() {
     // Arrange a direct call and check return, state, effects and RNG.

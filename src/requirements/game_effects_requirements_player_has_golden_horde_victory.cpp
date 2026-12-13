@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasGoldenHordeVictory
-// XP2 pending 0x25248b0
-GameEffects::Requirements::PlayerHasGoldenHordeVictory::PlayerHasGoldenHordeVictory() {
-    throw "TODO: reconstruct 0x25248b0";
-}
 // XP2 pending 0x2382680
 GameEffects::Requirements::PlayerHasGoldenHordeVictory::~PlayerHasGoldenHordeVictory() {
     throw "TODO: reconstruct 0x2382680";
@@ -12,10 +8,6 @@ GameEffects::Requirements::PlayerHasGoldenHordeVictory::~PlayerHasGoldenHordeVic
 // XP2 pending 0x23826e0
 GameEffects::Requirements::PlayerHasGoldenHordeVictory::~PlayerHasGoldenHordeVictory() {
     throw "TODO: reconstruct 0x23826e0";
-}
-// XP2 pending 0x2381f80
-const char * GameEffects::Requirements::PlayerHasGoldenHordeVictory::GetTypeName() {
-    throw "TODO: reconstruct 0x2381f80";
 }
 // XP2 pending 0x2381f90
 void GameEffects::Requirements::PlayerHasGoldenHordeVictory::GetTypeInfo(GameEffects::TypeInfo & info) {

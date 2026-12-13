@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::EraIs
-// XP2 test 0x250cb80
-void test_0x250cb80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x250cb80";
-}
 // XP2 test 0x2379850
 void test_0x2379850() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -15,11 +10,6 @@ void test_0x2379850() {
 void test_0x23798c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23798c0";
-}
-// XP2 test 0x23796f0
-void test_0x23796f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23796f0";
 }
 // XP2 test 0x2379700
 void test_0x2379700() {

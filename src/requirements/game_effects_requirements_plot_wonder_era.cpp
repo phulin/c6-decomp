@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotWonderEra
-// XP2 pending 0x254de30
-GameEffects::Requirements::PlotWonderEra::PlotWonderEra() {
-    throw "TODO: reconstruct 0x254de30";
-}
 // XP2 pending 0x2390b10
 GameEffects::Requirements::PlotWonderEra::~PlotWonderEra() {
     throw "TODO: reconstruct 0x2390b10";
@@ -12,10 +8,6 @@ GameEffects::Requirements::PlotWonderEra::~PlotWonderEra() {
 // XP2 pending 0x2390bc0
 GameEffects::Requirements::PlotWonderEra::~PlotWonderEra() {
     throw "TODO: reconstruct 0x2390bc0";
-}
-// XP2 pending 0x2390830
-const char * GameEffects::Requirements::PlotWonderEra::GetTypeName() {
-    throw "TODO: reconstruct 0x2390830";
 }
 // XP2 pending 0x2390840
 void GameEffects::Requirements::PlotWonderEra::GetTypeInfo(GameEffects::TypeInfo & info) {

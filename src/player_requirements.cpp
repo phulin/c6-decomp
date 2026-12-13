@@ -577,10 +577,6 @@ void c6::requirements::PlayerHasCivic::PushTextArguments(GameEffects::LocalizedS
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasCompletedProject
-// XP2 pending 0x2522d50
-c6::requirements::PlayerHasCompletedProject::PlayerHasCompletedProject() {
-    throw "TODO: reconstruct 0x2522d50";
-}
 // XP2 pending 0x2381090
 c6::requirements::PlayerHasCompletedProject::~PlayerHasCompletedProject() {
     throw "TODO: reconstruct 0x2381090";

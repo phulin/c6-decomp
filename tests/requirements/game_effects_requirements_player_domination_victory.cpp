@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerDominationVictory
-// XP2 test 0x25bed80
-void test_0x25bed80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25bed80";
-}
 // XP2 test 0x23bab40
 void test_0x23bab40() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -15,11 +10,6 @@ void test_0x23bab40() {
 void test_0x23bac10() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23bac10";
-}
-// XP2 test 0x23ba680
-void test_0x23ba680() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23ba680";
 }
 // XP2 test 0x23ba690
 void test_0x23ba690() {

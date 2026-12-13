@@ -1,6 +1,9 @@
 #pragma once
 
 #include "c6/player_requirements.hpp"
+#include "c6/requirements/game_effects_requirements_game_climate_change_level_at_least.hpp"
+#include "c6/requirements/game_effects_requirements_game_turn_at_least.hpp"
+#include "c6/requirements/game_effects_requirements_game_era_at_least.hpp"
 
 #include <map>
 
@@ -22,6 +25,10 @@ struct GameConditions {
     std::map<std::uint32_t, std::string> leader_sex{};
     Signal<std::int32_t, std::int32_t> era_changed{};
     std::function<GameArguments(const Parameters&)> arguments{};
+
+    Signal<> turn_incremented{}, turn_started{};
+    Signal<std::int32_t, std::int32_t, std::int32_t> player_era_changed{};
+    std::function<std::int32_t()> climate_level{};
 
     GameArguments Arguments(const Parameters&) const;
     std::optional<std::int32_t> Chronology(std::int32_t era) const;

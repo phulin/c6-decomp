@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CityHasCounterspy
-// XP2 pending 0x25007f0
-GameEffects::Requirements::CityHasCounterspy::CityHasCounterspy() {
-    throw "TODO: reconstruct 0x25007f0";
-}
 // XP2 pending 0x2375970
 GameEffects::Requirements::CityHasCounterspy::~CityHasCounterspy() {
     throw "TODO: reconstruct 0x2375970";
@@ -12,10 +8,6 @@ GameEffects::Requirements::CityHasCounterspy::~CityHasCounterspy() {
 // XP2 pending 0x23759f0
 GameEffects::Requirements::CityHasCounterspy::~CityHasCounterspy() {
     throw "TODO: reconstruct 0x23759f0";
-}
-// XP2 pending 0x2375810
-const char * GameEffects::Requirements::CityHasCounterspy::GetTypeName() {
-    throw "TODO: reconstruct 0x2375810";
 }
 // XP2 pending 0x2375820
 void GameEffects::Requirements::CityHasCounterspy::GetTypeInfo(GameEffects::TypeInfo & info) {

@@ -1,17 +1,31 @@
 #pragma once
 
+#include "c6/requirements.hpp"
+
+namespace c6::requirements {
+
+class UnitHasAbility : public SimpleRequirement {
+public:
+    // Linux XP2 RVA 0x2559c00
+    UnitHasAbility() = default;
+    // Linux XP2 RVA 0x2396ca0
+    static constexpr std::string_view GetTypeName() { return "REQUIREMENT_UNIT_HAS_ABILITY"; }
+private:
+    Unsubscribe m_OnUnitAbilityEarnedHandle{};
+    Unsubscribe m_OnUnitAbilityRevokedHandle{};
+    std::int32_t m_AbilityType{};
+};
+
+} // namespace c6::requirements
+
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitHasAbility
 namespace GameEffects::Requirements {
 class UnitHasAbility : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x2559c00
-    UnitHasAbility();
     // XP2 declaration 0x2396e30
     // XP2 declaration 0x2396eb0
     virtual ~UnitHasAbility();  // virtual slot 0
-    // XP2 declaration 0x2396ca0
-    static const char * GetTypeName();
     // XP2 declaration 0x2396cb0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:

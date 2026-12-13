@@ -204,6 +204,7 @@ void differential() {
 void projects() {
     Fixture f;
     PlayerHasCompletedProject first(f.queries, 1), two(f.queries, 1, 767), missing(f.queries, -1);
+    c6::test::CheckFreshRequirement(first);
     check(first.Initialize(f.params) && two.Initialize(f.params) && missing.Initialize(f.params) &&
           first.Test() == NotMet && missing.Test() == NeverMet, "project definition");
     WorkerCityID own{1, 45}, foreign{0, 13};
@@ -534,11 +535,6 @@ void test_0x237ff70() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasCompletedProject
-// XP2 test 0x2522d50
-void test_0x2522d50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2522d50";
-}
 // XP2 test 0x2381090
 void test_0x2381090() {
     // Arrange a direct call and check return, state, effects and RNG.

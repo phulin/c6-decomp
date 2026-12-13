@@ -129,6 +129,7 @@ struct TeamScore {
 
 class TeamHasHighestScore final : public requirements::SimpleRequirement {
 public:
+    // Linux XP2 RVA 0x2551950
     TeamHasHighestScore(TeamWorld& world, Id team, bool game_interface = true)
         : world_(world), team_(team), game_interface_(game_interface) {}
     ~TeamHasHighestScore() override;
@@ -146,8 +147,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamHasHighestScore
 public:
-    // XP2 declaration 0x2551950
-    TeamHasHighestScore();
     // XP2 declaration 0x2393520
     virtual ~TeamHasHighestScore();  // virtual slot 0
     // XP2 declaration 0x23932b0
@@ -159,6 +158,7 @@ public:
 
 class TeamDominationVictory final : public requirements::SimpleRequirement {
 public:
+    // Linux XP2 RVA 0x25dba50
     TeamDominationVictory(TeamWorld& world, Id team) : world_(world), team_(team) {}
     ~TeamDominationVictory() override;
     bool GetProgress(Id& current, Id& total) const override;
@@ -175,8 +175,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamDominationVictory
 public:
-    // XP2 declaration 0x25dba50
-    TeamDominationVictory();
     // XP2 declaration 0x23c95d0
     virtual ~TeamDominationVictory();  // virtual slot 0
     // XP2 declaration 0x23c9040

@@ -37,6 +37,23 @@ Id LexicalConversion::ToQ8(float value) {
     return static_cast<Id>((std::uint32_t(truncate(whole)) << 8) | (fraction & 255));
 }
 
+// Linux XP2 RVA 0x2325ce0
+std::vector<ArgumentFunction*>& ArgumentFunction::GetFunctions() {
+    static std::vector<ArgumentFunction*> functions;
+    return functions;
+}
+
+// Linux XP2 RVA 0x2325c30
+void ArgumentFunction::Add(ArgumentFunction* fn) { GetFunctions().push_back(fn); }
+
+// Linux XP2 RVA 0x2325c80
+void ArgumentFunction::Remove(ArgumentFunction* fn) { std::erase(GetFunctions(), fn); }
+
+// Linux XP2 RVA 0x2326200
+ArgumentProcessor::ArgumentProcessor(const requirements::Parameters& params,
+                                     const std::function<Object(const requirements::Object&)>& resolve)
+    : arguments_(params.definition->GetArguments()), owner_(resolve(params.context)) {}
+
 // Linux XP2 RVA 0x2326130
 ArgumentProcessor::ArgumentProcessor(const ModifierArguments& arguments, const Object& owner)
     : arguments_(arguments), owner_(owner) {}
@@ -58,10 +75,10 @@ bool ArgumentProcessor::GetArgumentDependencies(std::string_view name, bool& dep
     if (!arg) return false;
     dependent = false;
     if (!arg->type.empty()) {
-        const auto it = std::ranges::find_if(functions,
+        const auto* fn = FindFunction(
             // Linux XP2 RVA 0x23f90a0
             [arg](const ArgumentFunction& fn) { return arg->type == fn.name; });
-        if (it != functions.end()) dependent = it->dependent;
+        if (fn) dependent = fn->dependent;
     }
     return true;
 }
@@ -90,11 +107,11 @@ bool ArgumentProcessor::Parse(const std::string& text, Id& value) {
 Id ArgumentProcessor::ProcessNumeric(const std::string& type, Id value, const std::string& extra,
                                      const std::string& second) const {
     if (type.empty()) return value;
-    const auto it = std::ranges::find_if(functions,
+    const auto* fn = FindFunction(
         // Linux XP2 RVA 0x23f9110
         [&type](const ArgumentFunction& fn) { return type == fn.name; });
     Id output = 0;
-    if (it != functions.end() && it->evaluate(value, extra, second, output, owner_)) return output;
+    if (fn && fn->evaluate(value, extra, second, output, owner_)) return output;
     return value;
 }
 
@@ -210,10 +227,6 @@ std::string* ArgumentProcessor::GetStringValues(std::string_view name, std::arra
 
 #if 0 // XP2 scaffold
 // GameEffects::ArgumentProcessor
-// XP2 pending 0x2326200
-c6::modifiers::ArgumentProcessor::ArgumentProcessor(const GameEffects::RequirementParameters & parameters) {
-    throw "TODO: reconstruct 0x2326200";
-}
 // XP2 pending 0x20dd310
 c6::modifiers::ArgumentProcessor::~ArgumentProcessor() {
     throw "TODO: reconstruct 0x20dd310";

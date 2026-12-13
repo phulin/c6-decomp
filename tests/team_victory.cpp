@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/team_victory.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/player_events.hpp"
@@ -81,6 +82,7 @@ void team_scores() {
     check(rejected, "a missing scoring component cannot silently supply zero");
     check(&w.GetScoring(1) == &second && w.GetScore(0) == 20, "current-turn scoring component");
     TeamHasHighestScore zero(w, 0), one(w, 1), minor(w, 3), invalid(w, none), absent(w, 0, false);
+    c6::test::CheckFreshRequirement(zero);
     check(zero.Initialize(f.params) && one.Initialize(f.params) && zero.IsMet() && !one.IsMet(),
           "sum living majors by team");
     check(zero.OnInitialize(f.params) && !signals.player_turn_start.Empty() &&
@@ -126,6 +128,7 @@ void domination() {
           "eliminated founders survive and peak outlives the final city");
     Id current = 7, total = 8;
     TeamDominationVictory empty(w, none);
+    c6::test::CheckFreshRequirement(empty);
     check(empty.Initialize(f.params) && empty.GetState() == NeverMet &&
           !empty.GetProgress(current, total) && current == 7 && total == 8, "missing team");
     TeamDominationVictory rule(w, 0);
@@ -348,11 +351,6 @@ void test_0x231e2b0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamDominationVictory
-// XP2 test 0x25dba50
-void test_0x25dba50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25dba50";
-}
 // XP2 test 0x23c95d0
 void test_0x23c95d0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -372,11 +370,6 @@ void test_0x23c9050() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamHasHighestScore
-// XP2 test 0x2551950
-void test_0x2551950() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2551950";
-}
 // XP2 test 0x2393520
 void test_0x2393520() {
     // Arrange a direct call and check return, state, effects and RNG.

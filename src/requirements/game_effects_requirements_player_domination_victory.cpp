@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerDominationVictory
-// XP2 pending 0x25bed80
-GameEffects::Requirements::PlayerDominationVictory::PlayerDominationVictory() {
-    throw "TODO: reconstruct 0x25bed80";
-}
 // XP2 pending 0x23bab40
 GameEffects::Requirements::PlayerDominationVictory::~PlayerDominationVictory() {
     throw "TODO: reconstruct 0x23bab40";
@@ -12,10 +8,6 @@ GameEffects::Requirements::PlayerDominationVictory::~PlayerDominationVictory() {
 // XP2 pending 0x23bac10
 GameEffects::Requirements::PlayerDominationVictory::~PlayerDominationVictory() {
     throw "TODO: reconstruct 0x23bac10";
-}
-// XP2 pending 0x23ba680
-const char * GameEffects::Requirements::PlayerDominationVictory::GetTypeName() {
-    throw "TODO: reconstruct 0x23ba680";
 }
 // XP2 pending 0x23ba690
 void GameEffects::Requirements::PlayerDominationVictory::GetTypeInfo(GameEffects::TypeInfo & info) {

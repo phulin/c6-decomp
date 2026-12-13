@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerDistrictThreshold
-// XP2 pending 0x25be4d0
-GameEffects::Requirements::PlayerDistrictThreshold::PlayerDistrictThreshold() {
-    throw "TODO: reconstruct 0x25be4d0";
-}
 // XP2 pending 0x23ba390
 GameEffects::Requirements::PlayerDistrictThreshold::~PlayerDistrictThreshold() {
     throw "TODO: reconstruct 0x23ba390";
@@ -12,10 +8,6 @@ GameEffects::Requirements::PlayerDistrictThreshold::~PlayerDistrictThreshold() {
 // XP2 pending 0x23ba460
 GameEffects::Requirements::PlayerDistrictThreshold::~PlayerDistrictThreshold() {
     throw "TODO: reconstruct 0x23ba460";
-}
-// XP2 pending 0x23b9b00
-const char * GameEffects::Requirements::PlayerDistrictThreshold::GetTypeName() {
-    throw "TODO: reconstruct 0x23b9b00";
 }
 // XP2 pending 0x23b9b10
 void GameEffects::Requirements::PlayerDistrictThreshold::GetTypeInfo(GameEffects::TypeInfo & info) {

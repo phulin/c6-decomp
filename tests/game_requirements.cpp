@@ -36,6 +36,7 @@ struct Fixture : test::ConstructionFixture {
     plot_yield::Player other_player;
 
     Fixture() {
+        data.climate_level = [] { return 0; };
         game.players[0].id = 0;
         game.players[1].id = 1;
         game.lists.majors = {0, 1};
@@ -54,8 +55,60 @@ struct Fixture : test::ConstructionFixture {
     }
 };
 
+void thresholds() {
+    Fixture f;
+    auto def = std::make_shared<Definition>();
+    f.params.definition = def;
+    def->arguments = {{"MinGameTurn", "3.75"}, {"AdjustForGameSpeed", "true"}, {"Amount", "2"}};
+    f.config.turn_from_date = [](auto...) { return 10; };
+    f.eras.rules.speed.cost_percent = 200;
+    f.game.processor.turn = 15;
+    int level = 1;
+    f.data.climate_level = [&] { return level; };
+    {
+        GameTurnAtLeast turn(f.data);
+        check(turn.Initialize(f.params) && turn.Test() == NotMet, "scaled turn relative to start");
+        f.game.processor.turn = 16;
+        f.data.turn_incremented.Emit();
+        check(turn.GetState() == AlwaysMet && turn.IsTurnAtLeast(), "turn reached");
+        f.subject_game = false;
+        check(!turn.IsTurnAtLeast(), "missing game");
+        f.subject_game = true;
+        GameClimateLevelAtLeast climate(f.data);
+        check(climate.Initialize(f.params) && climate.Test() == NotMet, "below climate level");
+        f.data.turn_started.Emit();
+        level = 2;
+        f.data.turn_started.Emit();
+        check(climate.GetState() == AlwaysMet, "climate threshold crossed");
+        def->arguments.clear();
+        GameClimateLevelAtLeast fallback(f.data);
+        level = 0;
+        check(fallback.Initialize(f.params) && fallback.Test() == AlwaysMet, "Q8 fallback wraps");
+        GameEraAtLeast era(f.data);
+        f.game.turn_state(0).valid = f.game.turn_state(1).valid = true;
+        f.game.players[0].era = 1;
+        f.game.players[1].era = -1;
+        check(era.Initialize(f.params) && era.Test() == NotMet, "no major reached era");
+        f.game.players[1].era = 2;
+        f.data.player_era_changed.Emit(1, 1, 1);
+        check(era.GetState() == NotMet, "earlier era ignores signal");
+        f.data.player_era_changed.Emit(1, 1, 2);
+        check(era.GetState() == AlwaysMet && era.IsEraReached(), "any major meets chronology");
+        f.game.lists.majors = {0};
+        check(!era.IsEraReached(), "exclude eliminated player");
+        f.args.era = -1;
+        GameEraAtLeast invalid(f.data);
+        check(!invalid.Initialize(f.params), "invalid era");
+    }
+    check(f.data.turn_started.Empty() && f.data.turn_incremented.Empty() &&
+          f.data.player_era_changed.Empty(), "release turn and era subscriptions");
+}
+
 void registration() {
     Fixture f;
+    f.registration<GameEraAtLeast>("REQUIREMENT_GAME_ERA_ATLEAST");
+    f.registration<GameTurnAtLeast>("REQUIREMENT_GAME_TURN_ATLEAST");
+    f.registration<GameClimateLevelAtLeast>("REQUIREMENT_GAME_CLIMATE_CHANGE_LEVEL_AT_LEAST");
     f.registration<CivilizationLevel>("REQUIREMENT_CIVILIZATION_LEVEL");
     f.registration<MapHasFeature>("REQUIREMENT_MAP_HAS_FEATURE");
     f.registration<PlayerHasCivilizationOrLeaderTrait>("REQUIREMENT_PLAYER_HAS_CIVILIZATION_OR_LEADER_TRAIT");
@@ -173,6 +226,7 @@ void test_constructors() {
 
 int main() try {
     test_constructors();
+    thresholds();
     registration();
     era_thresholds();
     levels();

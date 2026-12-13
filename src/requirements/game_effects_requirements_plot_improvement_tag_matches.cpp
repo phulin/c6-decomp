@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotImprovementTagMatches
-// XP2 pending 0x2544070
-GameEffects::Requirements::PlotImprovementTagMatches::PlotImprovementTagMatches() {
-    throw "TODO: reconstruct 0x2544070";
-}
 // XP2 pending 0x238dc30
 GameEffects::Requirements::PlotImprovementTagMatches::~PlotImprovementTagMatches() {
     throw "TODO: reconstruct 0x238dc30";
@@ -12,10 +8,6 @@ GameEffects::Requirements::PlotImprovementTagMatches::~PlotImprovementTagMatches
 // XP2 pending 0x238dcc0
 GameEffects::Requirements::PlotImprovementTagMatches::~PlotImprovementTagMatches() {
     throw "TODO: reconstruct 0x238dcc0";
-}
-// XP2 pending 0x238d9e0
-const char * GameEffects::Requirements::PlotImprovementTagMatches::GetTypeName() {
-    throw "TODO: reconstruct 0x238d9e0";
 }
 // XP2 pending 0x238d9f0
 void GameEffects::Requirements::PlotImprovementTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {

@@ -245,10 +245,6 @@ void c6::modifiers::collections::PlayerCombat::GetTypeInfo(GameEffects::TypeInfo
 
 #if 0 // XP2 scaffold
 // GameEffects::Collections::UnitCombat
-// XP2 pending 0x2467f50
-c6::modifiers::collections::UnitCombat::UnitCombat() {
-    throw "TODO: reconstruct 0x2467f50";
-}
 // XP2 pending 0x2343340
 c6::modifiers::collections::UnitCombat::~UnitCombat() {
     throw "TODO: reconstruct 0x2343340";

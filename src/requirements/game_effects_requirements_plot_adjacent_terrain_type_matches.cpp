@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAdjacentTerrainTypeMatches
-// XP2 pending 0x25d3ab0
-GameEffects::Requirements::PlotAdjacentTerrainTypeMatches::PlotAdjacentTerrainTypeMatches() {
-    throw "TODO: reconstruct 0x25d3ab0";
-}
 // XP2 pending 0x23c4e90
 GameEffects::Requirements::PlotAdjacentTerrainTypeMatches::~PlotAdjacentTerrainTypeMatches() {
     throw "TODO: reconstruct 0x23c4e90";
@@ -12,10 +8,6 @@ GameEffects::Requirements::PlotAdjacentTerrainTypeMatches::~PlotAdjacentTerrainT
 // XP2 pending 0x23c4ef0
 GameEffects::Requirements::PlotAdjacentTerrainTypeMatches::~PlotAdjacentTerrainTypeMatches() {
     throw "TODO: reconstruct 0x23c4ef0";
-}
-// XP2 pending 0x23c4c30
-const char * GameEffects::Requirements::PlotAdjacentTerrainTypeMatches::GetTypeName() {
-    throw "TODO: reconstruct 0x23c4c30";
 }
 // XP2 pending 0x23c4c40
 void GameEffects::Requirements::PlotAdjacentTerrainTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {

@@ -1,17 +1,31 @@
 #pragma once
 
+#include "c6/plot_requirements.hpp"
+
+namespace c6::requirements {
+
+class PlotAnyAdjacentResource : public AdjacentPlotRequirement {
+public:
+    // Linux XP2 RVA 0x25d4b50
+    explicit PlotAnyAdjacentResource(PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    // Linux XP2 RVA 0x23c5670
+    static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLOT_ANY_ADJACENT_RESOURCE"; }
+private:
+    Unsubscribe m_PlotAnnexedHandle{};
+    Unsubscribe m_ResourceHarvestedHandle{};
+    Unsubscribe m_PlayerResourcesPlotVisibilityChangedHandle{};
+};
+
+} // namespace c6::requirements
+
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotAnyAdjacentResource
 namespace GameEffects::Requirements {
 class PlotAnyAdjacentResource : public GameEffects::Requirements::AdjacentPlotRequirement {
 public:
-    // XP2 declaration 0x25d4b50
-    PlotAnyAdjacentResource();
     // XP2 declaration 0x23c5ab0
     // XP2 declaration 0x23c5b60
     virtual ~PlotAnyAdjacentResource();  // virtual slot 0
-    // XP2 declaration 0x23c5670
-    static const char * GetTypeName();
     // XP2 declaration 0x23c5680
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:

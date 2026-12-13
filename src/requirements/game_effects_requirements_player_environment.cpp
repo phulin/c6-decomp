@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerEnvironment
-// XP2 pending 0x251a5c0
-GameEffects::Requirements::PlayerEnvironment::PlayerEnvironment() {
-    throw "TODO: reconstruct 0x251a5c0";
-}
 // XP2 pending 0x237ddb0
 GameEffects::Requirements::PlayerEnvironment::~PlayerEnvironment() {
     throw "TODO: reconstruct 0x237ddb0";
@@ -12,10 +8,6 @@ GameEffects::Requirements::PlayerEnvironment::~PlayerEnvironment() {
 // XP2 pending 0x237de10
 GameEffects::Requirements::PlayerEnvironment::~PlayerEnvironment() {
     throw "TODO: reconstruct 0x237de10";
-}
-// XP2 pending 0x237db20
-const char * GameEffects::Requirements::PlayerEnvironment::GetTypeName() {
-    throw "TODO: reconstruct 0x237db20";
 }
 // XP2 pending 0x237db30
 void GameEffects::Requirements::PlayerEnvironment::GetTypeInfo(GameEffects::TypeInfo & info) {

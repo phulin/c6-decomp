@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamHasMostPromotionClass
-// XP2 pending 0x2552710
-GameEffects::Requirements::TeamHasMostPromotionClass::TeamHasMostPromotionClass() {
-    throw "TODO: reconstruct 0x2552710";
-}
 // XP2 pending 0x23941c0
 GameEffects::Requirements::TeamHasMostPromotionClass::~TeamHasMostPromotionClass() {
     throw "TODO: reconstruct 0x23941c0";
@@ -12,10 +8,6 @@ GameEffects::Requirements::TeamHasMostPromotionClass::~TeamHasMostPromotionClass
 // XP2 pending 0x2394290
 GameEffects::Requirements::TeamHasMostPromotionClass::~TeamHasMostPromotionClass() {
     throw "TODO: reconstruct 0x2394290";
-}
-// XP2 pending 0x2393b70
-const char * GameEffects::Requirements::TeamHasMostPromotionClass::GetTypeName() {
-    throw "TODO: reconstruct 0x2393b70";
 }
 // XP2 pending 0x2393b80
 void GameEffects::Requirements::TeamHasMostPromotionClass::GetTypeInfo(GameEffects::TypeInfo & info) {

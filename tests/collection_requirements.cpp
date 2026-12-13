@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/collection_requirements.hpp"
 
 #include "c6/starting_grants.hpp"
@@ -94,6 +95,8 @@ void registration() {
 void nested() {
     Fixture f;
     RequirementSetIsMet leaf(f.rules);
+    check(CollectionCountEquals(f.rules).GetRequirements().empty(), "empty collection before initialization");
+    c6::test::CheckFreshRequirement(leaf);
     f.args.requirement_set.clear();
     check(!leaf.Initialize(f.p) && leaf.Test() == NeverMet, "unresolved set");
     f.args.requirement_set = "CHILD";
@@ -355,11 +358,6 @@ void test_0x23393f0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::CollectionRequirement
-// XP2 test 0x2451050
-void test_0x2451050() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2451050";
-}
 // XP2 test 0x2339540
 void test_0x2339540() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -393,11 +391,6 @@ void test_0x233aa70() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::RequirementSetIsMet
-// XP2 test 0x254eea0
-void test_0x254eea0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x254eea0";
-}
 // XP2 test 0x23913a0
 void test_0x23913a0() {
     // Arrange a direct call and check return, state, effects and RNG.

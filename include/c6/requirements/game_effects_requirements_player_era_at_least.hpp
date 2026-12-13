@@ -1,17 +1,31 @@
 #pragma once
 
+#include "c6/requirements.hpp"
+
+namespace c6::requirements {
+
+class PlayerEraAtLeast : public SimpleRequirement {
+public:
+    // Linux XP2 RVA 0x251add0
+    PlayerEraAtLeast() = default;
+    // Linux XP2 RVA 0x237df90
+    static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_ERA_AT_LEAST"; }
+private:
+    Unsubscribe m_OnPlayerChangedEraHandle{};
+    std::int32_t m_EraType{};
+    std::int32_t m_EraChronologyIndex{};
+};
+
+} // namespace c6::requirements
+
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerEraAtLeast
 namespace GameEffects::Requirements {
 class PlayerEraAtLeast : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x251add0
-    PlayerEraAtLeast();
     // XP2 declaration 0x237e0f0
     // XP2 declaration 0x237e150
     virtual ~PlayerEraAtLeast();  // virtual slot 0
-    // XP2 declaration 0x237df90
-    static const char * GetTypeName();
     // XP2 declaration 0x237dfa0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:

@@ -149,6 +149,7 @@ void collections_test() {
     Fixture f;
     col::PlayerCombat p{f.roster};
     col::UnitCombat u{f.roster};
+    check(!u.GetOwner(), "unit combat starts unbound");
     col::AllianceCombats a{f.roster};
     col::EmergencyCombats e{f.roster};
     check(p.GetTypeName() == "COLLECTION_PLAYER_COMBAT" && u.GetTypeName() == "COLLECTION_UNIT_COMBAT" &&
@@ -321,11 +322,6 @@ void test_0x23413c0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Collections::UnitCombat
-// XP2 test 0x2467f50
-void test_0x2467f50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2467f50";
-}
 // XP2 test 0x2343340
 void test_0x2343340() {
     // Arrange a direct call and check return, state, effects and RNG.

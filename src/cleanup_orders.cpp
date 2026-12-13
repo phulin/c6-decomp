@@ -240,10 +240,6 @@ c6::cleanup_orders::Retrain::~Retrain() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasFallout
-// XP2 pending 0x2543620
-c6::cleanup_orders::PlotHasFallout::PlotHasFallout() {
-    throw "TODO: reconstruct 0x2543620";
-}
 // XP2 pending 0x238d830
 c6::cleanup_orders::PlotHasFallout::~PlotHasFallout() {
     throw "TODO: reconstruct 0x238d830";

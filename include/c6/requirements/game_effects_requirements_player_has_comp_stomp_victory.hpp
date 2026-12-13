@@ -1,17 +1,30 @@
 #pragma once
 
+#include "c6/requirements.hpp"
+
+namespace c6::requirements {
+
+class PlayerHasCompStompVictory : public SimpleRequirement {
+public:
+    // Linux XP2 RVA 0x2521b80
+    PlayerHasCompStompVictory() = default;
+    // Linux XP2 RVA 0x2380450
+    static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_COMP_STOMP_VICTORY"; }
+private:
+    Unsubscribe m_OnGameTurnIncrementedEventHandle{};
+    Unsubscribe m_OnCityConqueredEventHandle{};
+};
+
+} // namespace c6::requirements
+
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasCompStompVictory
 namespace GameEffects::Requirements {
 class PlayerHasCompStompVictory : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x2521b80
-    PlayerHasCompStompVictory();
     // XP2 declaration 0x2380800
     // XP2 declaration 0x2380880
     virtual ~PlayerHasCompStompVictory();  // virtual slot 0
-    // XP2 declaration 0x2380450
-    static const char * GetTypeName();
     // XP2 declaration 0x2380460
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2380470

@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasAtLeastNumBuildings
-// XP2 test 0x251ec60
-void test_0x251ec60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x251ec60";
-}
 // XP2 test 0x237f7e0
 void test_0x237f7e0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -15,11 +10,6 @@ void test_0x237f7e0() {
 void test_0x237f890() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x237f890";
-}
-// XP2 test 0x237f530
-void test_0x237f530() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x237f530";
 }
 // XP2 test 0x237f540
 void test_0x237f540() {

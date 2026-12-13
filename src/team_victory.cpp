@@ -386,10 +386,6 @@ void c6::victory::TieBreaker::ResolveProperties(Database::IDatabaseQuery1 * pQue
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamDominationVictory
-// XP2 pending 0x25dba50
-c6::victory::TeamDominationVictory::TeamDominationVictory() {
-    throw "TODO: reconstruct 0x25dba50";
-}
 // XP2 pending 0x23c95d0
 c6::victory::TeamDominationVictory::~TeamDominationVictory() {
     throw "TODO: reconstruct 0x23c95d0";
@@ -406,10 +402,6 @@ void c6::victory::TeamDominationVictory::GetTypeInfo(GameEffects::TypeInfo & inf
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamHasHighestScore
-// XP2 pending 0x2551950
-c6::victory::TeamHasHighestScore::TeamHasHighestScore() {
-    throw "TODO: reconstruct 0x2551950";
-}
 // XP2 pending 0x2393520
 c6::victory::TeamHasHighestScore::~TeamHasHighestScore() {
     throw "TODO: reconstruct 0x2393520";

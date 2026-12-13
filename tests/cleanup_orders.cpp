@@ -1,3 +1,4 @@
+#include "requirement_fixture.hpp"
 #include "c6/cleanup_orders.hpp"
 
 #include "c6/builder_operations.hpp"
@@ -262,6 +263,7 @@ void requirement() {
     std::vector<req::State> states;
     {
         PlotHasFallout leaf;
+        c6::test::CheckFreshRequirement(leaf);
         leaf.plot = [&](const req::Object& object) {
             check(object == subject, "read plot from subject");
             return current;
@@ -376,11 +378,6 @@ void test_0x2dab340() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotHasFallout
-// XP2 test 0x2543620
-void test_0x2543620() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2543620";
-}
 // XP2 test 0x238d830
 void test_0x238d830() {
     // Arrange a direct call and check return, state, effects and RNG.

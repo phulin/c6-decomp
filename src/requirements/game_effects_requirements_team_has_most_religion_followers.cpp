@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamHasMostReligionFollowers
-// XP2 pending 0x2553410
-GameEffects::Requirements::TeamHasMostReligionFollowers::TeamHasMostReligionFollowers() {
-    throw "TODO: reconstruct 0x2553410";
-}
 // XP2 pending 0x2394880
 GameEffects::Requirements::TeamHasMostReligionFollowers::~TeamHasMostReligionFollowers() {
     throw "TODO: reconstruct 0x2394880";
@@ -12,10 +8,6 @@ GameEffects::Requirements::TeamHasMostReligionFollowers::~TeamHasMostReligionFol
 // XP2 pending 0x23948f0
 GameEffects::Requirements::TeamHasMostReligionFollowers::~TeamHasMostReligionFollowers() {
     throw "TODO: reconstruct 0x23948f0";
-}
-// XP2 pending 0x2394660
-const char * GameEffects::Requirements::TeamHasMostReligionFollowers::GetTypeName() {
-    throw "TODO: reconstruct 0x2394660";
 }
 // XP2 pending 0x2394670
 void GameEffects::Requirements::TeamHasMostReligionFollowers::GetTypeInfo(GameEffects::TypeInfo & info) {

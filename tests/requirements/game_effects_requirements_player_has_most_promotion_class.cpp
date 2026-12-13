@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasMostPromotionClass
-// XP2 test 0x2526dc0
-void test_0x2526dc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2526dc0";
-}
 // XP2 test 0x2383df0
 void test_0x2383df0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -15,11 +10,6 @@ void test_0x2383df0() {
 void test_0x2383ec0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2383ec0";
-}
-// XP2 test 0x23837d0
-void test_0x23837d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23837d0";
 }
 // XP2 test 0x23837e0
 void test_0x23837e0() {

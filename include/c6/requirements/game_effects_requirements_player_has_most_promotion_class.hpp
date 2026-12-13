@@ -1,17 +1,32 @@
 #pragma once
 
+#include "c6/requirements.hpp"
+
+namespace c6::requirements {
+
+class PlayerHasMostPromotionClass : public SimpleRequirement {
+public:
+    // Linux XP2 RVA 0x2526dc0
+    PlayerHasMostPromotionClass() = default;
+    // Linux XP2 RVA 0x23837d0
+    static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_MOST_PROMOTION_CLASS"; }
+private:
+    std::string m_promotionClass{};
+    Unsubscribe m_OnGameTurnIncrementedEventHandle{};
+    Unsubscribe m_OnUnitCreatedEventHandle{};
+    Unsubscribe m_OnUnitDestroyedEventHandle{};
+};
+
+} // namespace c6::requirements
+
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasMostPromotionClass
 namespace GameEffects::Requirements {
 class PlayerHasMostPromotionClass : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x2526dc0
-    PlayerHasMostPromotionClass();
     // XP2 declaration 0x2383df0
     // XP2 declaration 0x2383ec0
     virtual ~PlayerHasMostPromotionClass();  // virtual slot 0
-    // XP2 declaration 0x23837d0
-    static const char * GetTypeName();
     // XP2 declaration 0x23837e0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23837f0

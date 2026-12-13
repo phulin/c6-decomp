@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamHasMostTerritory
-// XP2 test 0x2553c40
-void test_0x2553c40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2553c40";
-}
 // XP2 test 0x2394e00
 void test_0x2394e00() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -15,11 +10,6 @@ void test_0x2394e00() {
 void test_0x2394e60() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2394e60";
-}
-// XP2 test 0x2394ba0
-void test_0x2394ba0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2394ba0";
 }
 // XP2 test 0x2394bb0
 void test_0x2394bb0() {

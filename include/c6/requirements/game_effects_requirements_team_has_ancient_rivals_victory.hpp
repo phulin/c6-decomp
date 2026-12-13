@@ -1,17 +1,29 @@
 #pragma once
 
+#include "c6/requirements.hpp"
+
+namespace c6::requirements {
+
+class TeamHasAncientRivalsVictory : public SimpleRequirement {
+public:
+    // Linux XP2 RVA 0x2550f80
+    TeamHasAncientRivalsVictory() = default;
+    // Linux XP2 RVA 0x23922a0
+    static constexpr std::string_view GetTypeName() { return "REQUIREMENT_TEAM_HAS_ANCIENT_RIVALS_VICTORY"; }
+private:
+    Unsubscribe m_OnGameTurnIncrementedEventHandle{};
+};
+
+} // namespace c6::requirements
+
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamHasAncientRivalsVictory
 namespace GameEffects::Requirements {
 class TeamHasAncientRivalsVictory : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x2550f80
-    TeamHasAncientRivalsVictory();
     // XP2 declaration 0x2392d40
     // XP2 declaration 0x2392da0
     virtual ~TeamHasAncientRivalsVictory();  // virtual slot 0
-    // XP2 declaration 0x23922a0
-    static const char * GetTypeName();
     // XP2 declaration 0x23922b0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23922c0

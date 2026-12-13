@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasGoldenHordeVictory
-// XP2 test 0x25248b0
-void test_0x25248b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25248b0";
-}
 // XP2 test 0x2382680
 void test_0x2382680() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -15,11 +10,6 @@ void test_0x2382680() {
 void test_0x23826e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23826e0";
-}
-// XP2 test 0x2381f80
-void test_0x2381f80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2381f80";
 }
 // XP2 test 0x2381f90
 void test_0x2381f90() {

@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamHasAncientRivalsVictory
-// XP2 pending 0x2550f80
-GameEffects::Requirements::TeamHasAncientRivalsVictory::TeamHasAncientRivalsVictory() {
-    throw "TODO: reconstruct 0x2550f80";
-}
 // XP2 pending 0x2392d40
 GameEffects::Requirements::TeamHasAncientRivalsVictory::~TeamHasAncientRivalsVictory() {
     throw "TODO: reconstruct 0x2392d40";
@@ -12,10 +8,6 @@ GameEffects::Requirements::TeamHasAncientRivalsVictory::~TeamHasAncientRivalsVic
 // XP2 pending 0x2392da0
 GameEffects::Requirements::TeamHasAncientRivalsVictory::~TeamHasAncientRivalsVictory() {
     throw "TODO: reconstruct 0x2392da0";
-}
-// XP2 pending 0x23922a0
-const char * GameEffects::Requirements::TeamHasAncientRivalsVictory::GetTypeName() {
-    throw "TODO: reconstruct 0x23922a0";
 }
 // XP2 pending 0x23922b0
 void GameEffects::Requirements::TeamHasAncientRivalsVictory::GetTypeInfo(GameEffects::TypeInfo & info) {

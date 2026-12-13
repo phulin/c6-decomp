@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerStandingArmyLead
-// XP2 test 0x2536fb0
-void test_0x2536fb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2536fb0";
-}
 // XP2 test 0x23890e0
 void test_0x23890e0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -15,11 +10,6 @@ void test_0x23890e0() {
 void test_0x2389190() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2389190";
-}
-// XP2 test 0x2388e00
-void test_0x2388e00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2388e00";
 }
 // XP2 test 0x2388e10
 void test_0x2388e10() {

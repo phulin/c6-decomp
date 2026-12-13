@@ -1,17 +1,33 @@
 #pragma once
 
+#include "c6/requirements.hpp"
+
+namespace c6::requirements {
+
+class PlayerHasAtLeastNumBuildings : public SimpleRequirement {
+public:
+    // Linux XP2 RVA 0x251ec60
+    PlayerHasAtLeastNumBuildings() = default;
+    // Linux XP2 RVA 0x237f530
+    static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_BUILDINGS"; }
+private:
+    std::int32_t m_Amount{};
+    std::int32_t m_eBuilding{};
+    Unsubscribe m_OnBuildingConstructed{};
+    Unsubscribe m_OnBuildingDestroyed{};
+    Unsubscribe m_OnBuildingPillageChanged{};
+};
+
+} // namespace c6::requirements
+
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasAtLeastNumBuildings
 namespace GameEffects::Requirements {
 class PlayerHasAtLeastNumBuildings : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x251ec60
-    PlayerHasAtLeastNumBuildings();
     // XP2 declaration 0x237f7e0
     // XP2 declaration 0x237f890
     virtual ~PlayerHasAtLeastNumBuildings();  // virtual slot 0
-    // XP2 declaration 0x237f530
-    static const char * GetTypeName();
     // XP2 declaration 0x237f540
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:

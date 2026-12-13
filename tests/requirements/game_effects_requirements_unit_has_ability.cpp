@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::UnitHasAbility
-// XP2 test 0x2559c00
-void test_0x2559c00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2559c00";
-}
 // XP2 test 0x2396e30
 void test_0x2396e30() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -15,11 +10,6 @@ void test_0x2396e30() {
 void test_0x2396eb0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2396eb0";
-}
-// XP2 test 0x2396ca0
-void test_0x2396ca0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2396ca0";
 }
 // XP2 test 0x2396cb0
 void test_0x2396cb0() {

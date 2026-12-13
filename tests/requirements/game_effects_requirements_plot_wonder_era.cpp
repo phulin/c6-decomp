@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlotWonderEra
-// XP2 test 0x254de30
-void test_0x254de30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x254de30";
-}
 // XP2 test 0x2390b10
 void test_0x2390b10() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -15,11 +10,6 @@ void test_0x2390b10() {
 void test_0x2390bc0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2390bc0";
-}
-// XP2 test 0x2390830
-void test_0x2390830() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2390830";
 }
 // XP2 test 0x2390840
 void test_0x2390840() {

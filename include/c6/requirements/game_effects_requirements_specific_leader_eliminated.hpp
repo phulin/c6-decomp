@@ -1,17 +1,30 @@
 #pragma once
 
+#include "c6/requirements.hpp"
+
+namespace c6::requirements {
+
+class SpecificLeaderEliminated : public SimpleRequirement {
+public:
+    // Linux XP2 RVA 0x254fef0
+    SpecificLeaderEliminated() = default;
+    // Linux XP2 RVA 0x23917b0
+    static constexpr std::string_view GetTypeName() { return "REQUIREMENT_SPECIFIC_LEADER_ELIMINATED"; }
+private:
+    Unsubscribe m_OnPlayerTurnStartHandle{};
+    std::int32_t m_eSpecificLeader{};
+};
+
+} // namespace c6::requirements
+
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::SpecificLeaderEliminated
 namespace GameEffects::Requirements {
 class SpecificLeaderEliminated : public GameEffects::Requirements::SimpleRequirement {
 public:
-    // XP2 declaration 0x254fef0
-    SpecificLeaderEliminated();
     // XP2 declaration 0x23918e0
     // XP2 declaration 0x2391940
     virtual ~SpecificLeaderEliminated();  // virtual slot 0
-    // XP2 declaration 0x23917b0
-    static const char * GetTypeName();
     // XP2 declaration 0x23917c0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:

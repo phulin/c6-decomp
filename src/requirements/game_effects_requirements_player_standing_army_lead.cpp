@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerStandingArmyLead
-// XP2 pending 0x2536fb0
-GameEffects::Requirements::PlayerStandingArmyLead::PlayerStandingArmyLead() {
-    throw "TODO: reconstruct 0x2536fb0";
-}
 // XP2 pending 0x23890e0
 GameEffects::Requirements::PlayerStandingArmyLead::~PlayerStandingArmyLead() {
     throw "TODO: reconstruct 0x23890e0";
@@ -12,10 +8,6 @@ GameEffects::Requirements::PlayerStandingArmyLead::~PlayerStandingArmyLead() {
 // XP2 pending 0x2389190
 GameEffects::Requirements::PlayerStandingArmyLead::~PlayerStandingArmyLead() {
     throw "TODO: reconstruct 0x2389190";
-}
-// XP2 pending 0x2388e00
-const char * GameEffects::Requirements::PlayerStandingArmyLead::GetTypeName() {
-    throw "TODO: reconstruct 0x2388e00";
 }
 // XP2 pending 0x2388e10
 void GameEffects::Requirements::PlayerStandingArmyLead::GetTypeInfo(GameEffects::TypeInfo & info) {
