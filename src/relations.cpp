@@ -16,6 +16,16 @@
 #include <stdexcept>
 
 namespace c6::diplomacy {
+
+// Linux XP2 RVA 0x2992700
+GrievanceLogItem::GrievanceLogItem() = default;
+
+// Linux XP2 RVA 0x298a490
+GrievanceLogItem::GrievanceLogItem(const GrievanceLogItem&) = default;
+
+// Linux XP2 RVA 0x298a560
+GrievanceLogItem::GrievanceLogItem(GrievanceLogItem&&) noexcept = default;
+
 namespace {
 
 Int add(Int a, Int b) { return static_cast<Int>(static_cast<Id>(a) + static_cast<Id>(b)); }

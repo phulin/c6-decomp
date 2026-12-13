@@ -200,7 +200,9 @@ void eligibility() {
     expect(h.IsValid(row, nullptr, &tile) && h.IsValid(row, &f.unit, &tile), "parent trade capacity");
 
     diplomacy::DiplomaticRelations relations(4);
-    diplomacy::PlayerDiplomacy owner{0}, minor{2};
+    diplomacy::PlayerDiplomacy owner, minor;
+    owner.player = 0;
+    minor.player = 2;
     relations.players[0] = &owner;
     relations.players[2] = &minor;
     h.relations = &relations;

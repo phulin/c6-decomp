@@ -1,12 +1,14 @@
 #pragma once
 
 #include "c6/contact.hpp"
+#include "c6/city_transfer.hpp"
 #include "c6/diplomacy_messages.hpp"
 #include "c6/treaty_terms.hpp"
 
 namespace c6::congress { struct EmergencyStore; }
 namespace c6::found_city { struct World; }
 namespace c6::stats { struct Stats; }
+namespace c6::tourism { struct Player; }
 
 namespace c6::diplomacy {
 
@@ -29,7 +31,11 @@ struct DiplomacyState {
     contact::Manager& contacts;
     ProposalEffects& proposals;
     PlayerDiplomacy scratch{};
-    std::size_t unit_count = 0, yield_count = 6;
+    WarPlayer scratch_war{};
+    city_transfer::Diplomacy scratch_occupation{};
+    std::size_t unit_count = 0, yield_count = 6, discussion_count = 0;
+    std::array<CityWarWeariness*, 65> city_weariness{};
+    std::array<tourism::Player*, 65> tourism{};
     Int science = 3, culture = 4, gold = 2;
     Int incursion_distance = 0;
     Int defensive = 0, ally = 0, friend_share = 0, final_city = 0;

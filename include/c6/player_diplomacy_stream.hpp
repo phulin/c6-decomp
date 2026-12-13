@@ -31,9 +31,6 @@ struct PlayerDiplomacyStream {
     tourism::Player& tourism;
     Hashes yields, units, actions, visibility_sources;
     Hashes civics{}, technologies{}, civilizations{};
-    // The host owns the excluded block between culture and conversion.
-    std::function<void(std::ostream&)> write_excluded{};
-    std::function<void(std::istream&)> read_excluded{};
     struct LegacyDiscussions {
         Hashes types;
         std::array<std::vector<bool>, 64> by_player{};

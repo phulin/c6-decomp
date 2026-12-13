@@ -319,6 +319,8 @@ void jobs() {
     PathfinderCachingJob::Work work{{0, start, {2, 0}, edge}, {0, start, end, nullptr}};
     PathfinderCachingJob::Claims claims{0, 1};
     PathfinderCachingJob job{g};
+    check(&Movement::Edit(g) == &m && &job.game == &g && !job.work && !job.claims && job.result.empty(),
+          "game movement pool and fresh job");
     job.Initialize(work, claims);
     check(job.work == &work && job.claims == &claims, "job borrows both lists");
     job.Execute(nullptr, work[0]);
@@ -326,6 +328,10 @@ void jobs() {
     auto* finder = m.AcquirePathFinder();
     job.Execute(finder, work[1]);
     check(job.result.size() == 5 && edge->path.empty(), "missing edge still performs search");
+    PathfinderCachingJob copy(job);
+    check(&copy.game == &g && copy.work == &work && copy.claims == &claims &&
+          copy.result == job.result && copy.result.data() != job.result.data(),
+          "job copies results and borrows the same claims");
     finder->ReleaseLock();
     job.Execute();
     check(edge->path == Path{0, 1, 2} && claims == PathfinderCachingJob::Claims{1, 1} &&
@@ -411,11 +417,6 @@ void test_0x26677e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x26677e0";
 }
-// XP2 test 0x2bfd3a0
-void test_0x2bfd3a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bfd3a0";
-}
 // XP2 test 0x2c10730
 void test_0x2c10730() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -439,16 +440,6 @@ void test_0x26aebe0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Trade::PathfinderCachingJob
-// XP2 test 0x2c04f20
-void test_0x2c04f20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c04f20";
-}
-// XP2 test 0x2bf9580
-void test_0x2bf9580() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bf9580";
-}
 // XP2 test 0x2bf95d0
 void test_0x2bf95d0() {
     // Arrange a direct call and check return, state, effects and RNG.

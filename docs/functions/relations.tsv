@@ -161,3 +161,6 @@ rva	implementation	test	status	limits
 0x2b8d710	c6::diplomacy::DiplomaticRelations::FindBestTechtoStealFromPlayer	tests/relations.cpp TestResearch	implemented	Initialized graph iteration and critical technology flags
 0x2be5b50	c6::diplomacy::PlayerDiplomacy::ChangeNumTilesCultureBombed	tests/relations.cpp TestWarModifiers	implemented	Caller supplies counter changes for valid slots
 0x2c0b740	c6::diplomacy::CountOutgoingRoutesTo	tests/relations.cpp TestPoints	implemented	Bound trade graph with initialized city list
+0x2992700	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/relations.cpp TestGrievanceModifiers	implemented	Initializes the two strings. Caller populates numeric fields before use.
+0x298a490	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/relations.cpp TestGrievanceModifiers	implemented	Copies both string keys.
+0x298a560	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/relations.cpp TestGrievanceModifiers	implemented	Moves the string keys and preserves numeric fields.

@@ -1,7 +1,7 @@
 # Player diplomacy state
 
-[Function records](functions/diplomacy_state.tsv) identify 63 implemented
-addresses and two partial ones. The research in
+[Function records](functions/diplomacy_state.tsv) identify 72 implemented
+addresses. The research in
 `c6-re/tools/linux/research_acquisition_initial.rs` and
 `research_action_check.rs` identifies the technology and civic subscribers.
 The branches, jump tables, constants and ordering here come from the pinned
@@ -34,10 +34,20 @@ Ordinary initialization at `0x2aa0ef0` initializes the blackboard, then
 calls Reset at `0x2a9db60`. Reset uninitializes and initializes it again.
 Each pass draws 64 first impressions when both initialization flags are
 false. Deserialization suppresses these draws. Scratch players skip
-subscriptions and the initial pass. Reset and Initialize remain partial.
-WMD state and its listener, obsolete promise storage, discussion rows,
-unresolved archive fields and archive diagnostics are omitted. The shared
-relation table has its own lifetime.
+subscriptions and the initial pass. They use separate action bans, conversion
+flags and occupation records. Reset clears the discussion flags for each of
+64 players using the supplied discussion count. Bind the player's
+`city_weariness` and `tourism` entries to the same city losses and tourism
+records used during upkeep and serialization. Reset clears the alliance
+tourism multiplier before the blackboard pass and city losses after it.
+Archive diagnostics remain external. The shared relation table has its own lifetime.
+
+The ninth of sixteen subscriptions receives the game's `nuke_used` signal.
+The listener counts an event only for a valid living aggressor at war with
+the listener. It ignores the location and event subtype. Reset clears all
+64 counters. The player stream stores them between culture bomb counts and
+conversion flags. The host supplies the event. Direct tests cover subscription
+replacement, teardown, signed rollover and the last counter's wire offset.
 
 ## Event effects
 

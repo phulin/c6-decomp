@@ -4,6 +4,13 @@
 #include <algorithm>
 
 namespace c6::diplomacy {
+
+// Linux XP2 RVA 0x2aca960
+DiplomaticModifierTracker::DiplomaticModifierTracker(const DiplomaticModifierTracker&) = default;
+
+// Linux XP2 RVA 0x2910560
+DiplomacyBlackboard& PlayerDiplomacy::GetBlackboard() { return blackboard; }
+
 namespace {
 Int Product(Int a, Int b) { return Int((std::int64_t{a} * b) >> 8); }
 Int Magnitude(Int n) { return n < 0 ? Int(0u - Id(n)) : n; }
@@ -333,10 +340,6 @@ void c6::diplomacy::DiplomacyBlackboard::LogModifierDeactivation(GameCore::Playe
 // XP2 pending 0x2ac9cd0
 c6::diplomacy::DiplomaticModifierTracker::~DiplomaticModifierTracker() {
     throw "TODO: reconstruct 0x2ac9cd0";
-}
-// XP2 pending 0x2aca960
-c6::diplomacy::DiplomaticModifierTracker::DiplomaticModifierTracker(const GameCore::Player::DiplomaticModifierTracker &) {
-    throw "TODO: reconstruct 0x2aca960";
 }
 // XP2 pending 0x2adae60
 AutoVariableString c6::diplomacy::DiplomaticModifierTracker::toString() const {

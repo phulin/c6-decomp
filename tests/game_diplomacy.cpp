@@ -46,25 +46,10 @@ void test_0x2987e80() {
 
 #if 0 // XP2 scaffold
 // GameCore::Game::GrievanceLogItem
-// XP2 test 0x298a490
-void test_0x298a490() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x298a490";
-}
-// XP2 test 0x298a560
-void test_0x298a560() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x298a560";
-}
 // XP2 test 0x298a660
 void test_0x298a660() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x298a660";
-}
-// XP2 test 0x2992700
-void test_0x2992700() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2992700";
 }
 // XP2 test 0x2988a30
 void test_0x2988a30() {

@@ -41,21 +41,9 @@ GameCore::Game::DiplomaticRelationship<int>::DiplomaticRelationship() {
 
 #if 0 // XP2 scaffold
 // GameCore::Game::GrievanceLogItem
-// XP2 pending 0x298a490
-GameCore::Game::GrievanceLogItem::GrievanceLogItem(const GameCore::Game::GrievanceLogItem &) {
-    throw "TODO: reconstruct 0x298a490";
-}
-// XP2 pending 0x298a560
-GameCore::Game::GrievanceLogItem::GrievanceLogItem(GameCore::Game::GrievanceLogItem &&) {
-    throw "TODO: reconstruct 0x298a560";
-}
 // XP2 pending 0x298a660
 GameCore::Game::GrievanceLogItem::~GrievanceLogItem() {
     throw "TODO: reconstruct 0x298a660";
-}
-// XP2 pending 0x2992700
-GameCore::Game::GrievanceLogItem::GrievanceLogItem() {
-    throw "TODO: reconstruct 0x2992700";
 }
 // XP2 pending 0x2988a30
 AutoVariableString GameCore::Game::GrievanceLogItem::toString() const {

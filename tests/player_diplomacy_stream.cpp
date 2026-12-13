@@ -69,7 +69,6 @@ struct Fixture : test::ConstructionFixture {
     city_transfer::World transfers{cities};
     WearinessDistribution distribution;
     tourism::Player visitor{0};
-    std::array<char, 256> external{};
     Stream stream{player, transfers.diplomacy[0], distribution.losses, visitor, yield_keys, unit_keys,
                   action_keys, source_keys, civic_keys, tech_keys, civilization_keys};
 
@@ -85,8 +84,6 @@ struct Fixture : test::ConstructionFixture {
         player.state = &state;
         state.unit_count = state.yield_count = 2;
         state.Bind();
-        stream.write_excluded = [this](std::ostream& out) { out.write(external.data(), external.size()); };
-        stream.read_excluded = [this](std::istream& in) { in.read(external.data(), external.size()); };
         gameplay.Initialize(479);
         PlayerDiploInitParameters init;
         init.serialization = true;
@@ -314,6 +311,7 @@ void diplomacy_body() {
     p.denounced_turn[1] = 81;
     p.warmonger_modifiers[2] = 55;
     p.weariness[1] = 321;
+    p.nukes_used_against[63] = -7;
     s.occupation.razed[1] = 5;
     s.occupation.liberated[1] = 2;
     s.occupation.no_penalties = s.occupation.occupying[2] = war.converted_by[4] = true;
@@ -350,6 +348,8 @@ void diplomacy_body() {
           wire.substr(216, 4) == bytes(4) && wire.substr(969, 4) == bytes(5) &&
           wire.substr(1225, 4) == bytes(2) && wire.ends_with(bytes(2, 301, 7, 302, -8)),
           "fixed slots and banned actions");
+    check(wire.substr(1985, 4) == bytes(-7), "last opposing player counter");
+    p.nukes_used_against[63] = 0;
     const auto turns = wire.find(bytes(20, 30, 10, 40, 50, 80, 60, 70));
     check(turns != std::string::npos, "modifier source turn order");
     const auto visibility = turns + 86;
@@ -365,7 +365,7 @@ void diplomacy_body() {
     check(!p.promises.contains(5) && p.promises.at(1).at(302).turn == 99 && p.favor == 6 &&
           p.messages.size() == 1 && p.last_promises.at(3).at(302).broken &&
           p.incursions.at(1).at(301).at(0).turn == 81 && p.GetVisibilitySource(1) == 1 &&
-          p.weariness[1] == 321 && p.warmonger_modifiers[2] == 55 &&
+          p.NukesUsedAgainstMe(63) == -7 && p.weariness[1] == 321 && p.warmonger_modifiers[2] == 55 &&
           s.occupation.GetNumCitiesRazed(1) == 5 && s.occupation.GetNumCitiesLiberated(1) == 2 &&
           war.HasCityConvertedBy(4) && s.occupation.IsOccupyingOriginalCity(2) &&
           s.weariness.entries.size() == 2 && s.tourism.alliance_percent == 32 &&
@@ -397,10 +397,6 @@ void diplomacy_body() {
     check(!p.embassy[8] && p.promises.empty() && s.weariness.entries.empty(), "reset before version read");
     s.units = {};
     reject([&] { s.WriteDiplomacy(out); });
-    s.write_excluded = {};
-    reject([&] { s.WriteDiplomacy(out); });
-    s.read_excluded = {};
-    reject([&] { rerun(); });
     f.no_draws();
 }
 

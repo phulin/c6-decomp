@@ -511,6 +511,7 @@ struct DiplomaticMovementModifier { Int source, turns, amount; };
 struct DiplomaticCombatModifier { Int source, turns, amount; bool religious; };
 
 struct PlayerDiplomacy {
+    PlayerDiplomacy();
     Int player = -1;
     Manager* manager = nullptr;
     std::vector<Int> alive_majors{};
@@ -562,6 +563,7 @@ struct PlayerDiplomacy {
 
     DiplomacyBlackboard blackboard{};
     [[nodiscard]] const DiplomacyBlackboard& GetBlackboard() const;
+    DiplomacyBlackboard& GetBlackboard();
     DiplomacyBlackboard& EditBlackboard();
     void RecordLastPromiseData(Int other, Id type, Int turn);
     void AddPromiseData(Int other, Id type, Int turn, bool refused, const ProposalEffects&);
@@ -741,6 +743,15 @@ struct PlayerDiplomacy {
     bool enforce_borders = false;
     Int warmonger_scaling_q8 = 256, wars_declared = 0, surprise_wars = 0;
     std::array<Int, 9> source_turn{};
+    std::array<Int, 64> nukes_used_against{};
+    std::array<std::vector<bool>, 64> discussions{};
+    void OnNukeUsed(Int actor, PlotCoord target, Int type);
+    [[nodiscard]] Int NukesUsedAgainstMe(Int other) const;
+    [[nodiscard]] Int GetTurnLastWarInitiated() const;
+    [[nodiscard]] Int GetTurnLastWarReceived() const;
+    [[nodiscard]] Int GetTurnLastSurpriseWarInitiated() const;
+    [[nodiscard]] Int GetNumWarsDeclared() const;
+    [[nodiscard]] Int GetNumSurpriseWarsDeclared() const;
     std::vector<DiplomaticYieldModifier> yield_modifiers{};
     std::vector<DiplomaticMovementModifier> movement_modifiers{};
     std::vector<DiplomaticCombatModifier> combat_modifiers{};
@@ -793,38 +804,24 @@ struct PlayerDiplomacy {
 #if 0 // XP2 scaffold
 // GameCore::Player::Diplomacy
 public:
-    // XP2 declaration 0x2a9eae0  stock constructor
-    PlayerDiplomacy();
     // XP2 declaration 0x2aa0a90
     ~PlayerDiplomacy();
     // XP2 declaration 0x2aa7920
     void NeverMakePeaceWith(GameCore::PlayerTypes eRecipient);
-    // XP2 declaration 0x206df80
-    int NukesUsedAgainstMe(GameCore::PlayerTypes ePlayer) const;
     // No separate body
     int GetAlliedWarWarmongerDiscount() const;
     // No separate body
     GameCore::FixedPoint GetWarmongerScalingMultiplier() const;
-    // XP2 declaration 0x2421780
-    void SetNoOccupationPenalties(bool bNewValue);
-    // XP2 declaration 0x2910560  stock game-access
-    GameCore::Player::DiplomacyBlackboard & GetBlackboard();
     // XP2 declaration 0x2aaec30
     GameCore::AI::DiplomaticStates GetDiplomaticState(GameCore::PlayerTypes eOtherPlayer) const;
-    // XP2 declaration 0x2429330
-    int GetTurnLastWarInitiated() const;
     // No separate body
     void SetTurnLastWarInitiated(int);
-    // XP2 declaration 0x2429340
-    int GetTurnLastWarReceived() const;
     // No separate body
     void SetTurnLastWarReceived(int);
     // No separate body
     int GetTurnLastCityLiberated() const;
     // No separate body
     void SetTurnLastCityLiberated(int);
-    // XP2 declaration 0x2423680
-    int GetTurnLastSurpriseWarInitiated() const;
     // No separate body
     void SetTurnLastSurpriseWarInitiated(int);
     // No separate body
@@ -839,17 +836,10 @@ public:
     int GetTurnLastTerritorialWarInitiated() const;
     // No separate body
     void SetTurnLastTerritorialWarInitiated(int);
-    // XP2 declaration 0x2429320
-    int GetNumWarsDeclared() const;
     // No separate body
     void ChangeNumWarsDeclared(int);
-    // XP2 declaration 0x2423670
-    int GetNumSurpriseWarsDeclared() const;
     // No separate body
     void ChangeNumSurpriseWarsDeclared(int);
-private:
-    // XP2 declaration 0x2aa2070
-    void OnNukeUsed(const GameCore::Player::Instance * aggressor, const GameCore::PlotCoord & target, const GameCore::WMDTypes eWMD);
 #endif // XP2 scaffold
 };
 

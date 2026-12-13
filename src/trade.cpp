@@ -14,6 +14,31 @@
 #include <stdexcept>
 
 namespace c6::trade {
+
+// Linux XP2 RVA 0x2c116d0
+Route::Route(Int count) : origin_bonus(count), destination_bonus(count) {}
+
+// Linux XP2 RVA 0x2c03d10
+Route::Route(const Route&) = default;
+
+// Linux XP2 RVA 0x2bfd630
+Route& Route::operator=(const Route&) = default;
+
+// Linux XP2 RVA 0x2bfd750
+CityRouteInfo::CityRouteInfo() = default;
+
+// Linux XP2 RVA 0x2c03ba0
+CityRouteInfo::CityRouteInfo(const CityRouteInfo&) = default;
+
+// Linux XP2 RVA 0x2c03d90
+CityRouteInfo::CityRouteInfo(CityRouteInfo&&) = default;
+
+// Linux XP2 RVA 0x2c03de0
+CityRouteInfo& CityRouteInfo::operator=(const CityRouteInfo&) = default;
+
+// Linux XP2 RVA 0x2c03f90
+CityRouteInfo& CityRouteInfo::operator=(CityRouteInfo&&) = default;
+
 namespace {
 
 Int add(Int a, Int b) {
@@ -1169,10 +1194,10 @@ bool Graph::HasRoute(CityID from, CityID to, UnitID trader) const {
 }
 
 // Linux XP2 RVA 0x2bf9ad0
-bool Graph::RemoveRouteByCityPair(CityID from, CityID to, Route& removed) {
+bool Graph::RemoveRouteByCityPair(CityID from, CityID to, CityRouteInfo& removed) {
     auto* edge = EditEdge(from, to);
     if (!edge || !edge->active) return false;
-    removed = edge->route;
+    removed.route = edge->route;
     removed.origin = from;
     removed.destination = to;
     edge->RemoveCurrentRoute();
@@ -1180,8 +1205,8 @@ bool Graph::RemoveRouteByCityPair(CityID from, CityID to, Route& removed) {
 }
 
 namespace {
-void copy_removed(Edge& edge, Route& removed) {
-    removed = edge.route;
+void copy_removed(Edge& edge, CityRouteInfo& removed) {
+    removed.route = edge.route;
     removed.origin = edge.origin.AsCityID();
     removed.destination = edge.destination.AsCityID();
     edge.RemoveCurrentRoute();
@@ -1189,7 +1214,7 @@ void copy_removed(Edge& edge, Route& removed) {
 } // namespace
 
 // Linux XP2 RVA 0x2bf9dc0
-void Graph::RemoveRouteByUnit(UnitID unit, Route& removed) {
+void Graph::RemoveRouteByUnit(UnitID unit, CityRouteInfo& removed) {
     for (auto& edge : edges) {
         if (edge.active && edge.route.GetTraderUnit() == unit) {
             copy_removed(edge, removed);
@@ -1199,21 +1224,21 @@ void Graph::RemoveRouteByUnit(UnitID unit, Route& removed) {
 }
 
 // Linux XP2 RVA 0x2bf9f00
-void Graph::RemoveRoutesByCity(CityID key, std::vector<Route>& removed) {
+void Graph::RemoveRoutesByCity(CityID key, std::vector<CityRouteInfo>& removed) {
     for (auto& edge : edges)
         if (edge.active && (edge.origin == Vertex(key) || edge.destination == Vertex(key)))
             copy_removed(edge, removed.emplace_back());
 }
 
 // Linux XP2 RVA 0x2bfa0c0
-void Graph::RemoveRoutesByPlayer(Int player, std::vector<Route>& removed) {
+void Graph::RemoveRoutesByPlayer(Int player, std::vector<CityRouteInfo>& removed) {
     for (auto& edge : edges)
         if (edge.active && (edge.origin.GetPlayer() == player || edge.destination.GetPlayer() == player))
             copy_removed(edge, removed.emplace_back());
 }
 
 // Linux XP2 RVA 0x2bf9c20
-void Graph::RemoveRoutesByPlayerPair(Int from, Int to, std::vector<Route>& removed) {
+void Graph::RemoveRoutesByPlayerPair(Int from, Int to, std::vector<CityRouteInfo>& removed) {
     for (auto& edge : edges) {
         if (edge.origin.GetPlayer() != from || edge.destination.GetPlayer() != to || !edge.active) continue;
         copy_removed(edge, removed.emplace_back());
@@ -1677,7 +1702,7 @@ void Manager::OnUnitDestroyed(const Unit* unit) {
     if (!unit || !signals || signals->uninitializing) return;
     const auto& player = players.at(unit->key.owner);
     if (player.scratch || player.observer || !unit->definition || !unit->trader) return;
-    Route removed;
+    CityRouteInfo removed;
     graph.RemoveRouteByUnit(unit->key, removed);
     CleanupRemovedRoute(removed, false, 3);
 }
@@ -1685,7 +1710,7 @@ void Manager::OnUnitDestroyed(const Unit* unit) {
 // Linux XP2 RVA 0x2c0c2d0
 void Manager::OnCityDestroyed(const CityTrade* destroyed) {
     if (!destroyed || !signals || signals->uninitializing) return;
-    std::vector<Route> removed;
+    std::vector<CityRouteInfo> removed;
     graph.RemoveRoutesByCity(destroyed->key, removed);
     CleanupRemovedRoutes(removed, true, 4);
 
@@ -1712,7 +1737,7 @@ void Manager::OnCityDestroyed(const CityTrade* destroyed) {
 // Linux XP2 RVA 0x2c0c600
 void Manager::OnPlayerDestroyed(const Player* player) {
     if (!player || !signals || signals->uninitializing) return;
-    std::vector<Route> removed;
+    std::vector<CityRouteInfo> removed;
     graph.RemoveRoutesByPlayer(player->GetPlayer(), removed);
     CleanupRemovedRoutes(removed, true, 5);
 }
@@ -1720,7 +1745,7 @@ void Manager::OnPlayerDestroyed(const Player* player) {
 // Linux XP2 RVA 0x2c0c690
 void Manager::OnWarDeclared(const Player* first, const Player* second, Int, bool) {
     if (!first || !second) return;
-    std::vector<Route> removed;
+    std::vector<CityRouteInfo> removed;
     graph.RemoveRoutesByPlayerPair(first->GetPlayer(), second->GetPlayer(), removed);
     graph.RemoveRoutesByPlayerPair(second->GetPlayer(), first->GetPlayer(), removed);
     CleanupRemovedRoutes(removed, true, 6);
@@ -1882,7 +1907,7 @@ Route* Manager::EditTempRoute(CityID from, CityID to) {
 
 // Linux XP2 RVA 0x2c0ab70
 Route& Manager::CreateTempRoute(CityID from, CityID to, Int) {
-    auto& route = temporary.emplace_back();
+    auto& route = temporary.emplace_back(yield_count);
     route.Initialize(-1, turn, {}, from, to, yield_count);
     return route;
 }
@@ -1907,7 +1932,7 @@ bool Manager::StartRoute(Unit& unit, CityID from, CityID to, Int resource) {
         FindNewPath(from, to, path);
         graph.AddPathToCity(from, to, path);
     }
-    Route route;
+    Route route(yield_count);
     const Int id = next_id;
     next_id = add(next_id, 1);
     route.Initialize(id, turn, unit.key, from, to, yield_count);
@@ -1941,7 +1966,7 @@ void Manager::UpdateCitiesAlongPath(const Path& path, Int owner, Int delta) {
 // Linux XP2 RVA 0x2c06870
 void Manager::ExpireRoute(CityID from, CityID to) {
     if (!HasOutgoingRoute(from, to)) return;
-    Route removed;
+    CityRouteInfo removed;
     graph.RemoveRouteByCityPair(from, to, removed);
     auto* a = city(*this, from);
     auto* b = city(*this, to);
@@ -1954,7 +1979,7 @@ void Manager::ExpireRoute(CityID from, CityID to) {
 // Linux XP2 RVA 0x2c070d0
 void Manager::CancelRoute(CityID from, CityID to) {
     if (!HasOutgoingRoute(from, to)) return;
-    Route removed;
+    CityRouteInfo removed;
     graph.RemoveRouteByCityPair(from, to, removed);
     CleanupRemovedRoute(removed, true, 1);
 }
@@ -1966,16 +1991,16 @@ void Manager::PlunderTrader(UnitID actor, Unit& trader, Int recipient) {
         const Int plot = trader.plot;
         const auto from = trader.GetLastOriginTradeCity(), to = trader.GetLastDestinationTradeCity();
         if (!HasOutgoingRoute(from, to)) return;
-        Route removed;
+        CityRouteInfo removed;
         graph.RemoveRouteByCityPair(from, to, removed);
         for (Int i = 0; i < yield_count; ++i) {
-            const Int origin = removed.GetOriginYieldAmount(*this, i);
-            const Int destination = removed.GetDestinationYieldAmount(*this, i);
+            const Int origin = removed.route.GetOriginYieldAmount(*this, i);
+            const Int destination = removed.route.GetDestinationYieldAmount(*this, i);
             accumulate(amount, add(origin, destination), i == gold ? 1 : gold_equivalent_other_yields);
         }
         amount = multiply(amount, whole(AdjustWholeForGameSpeed(economic, base_duration) / 2));
         CleanupRemovedRoute(removed, false, 2);
-        if (effects.notify_plunder) effects.notify_plunder(trader.key, plot, removed);
+        if (effects.notify_plunder) effects.notify_plunder(trader.key, plot, removed.route);
         if (effects.plundered) effects.plundered(actor, trader.key, plot);
     }
     amount = whole(std::max(50, amount >> 8));
@@ -1987,7 +2012,7 @@ void Manager::PlunderTrader(UnitID actor, Unit& trader, Int recipient) {
 namespace {
 void remove_international(Manager& game, Int owner, bool majors) {
     if (static_cast<unsigned>(owner) >= 65 || !game.players.contains(owner)) return;
-    std::vector<Route> removed;
+    std::vector<CityRouteInfo> removed;
     const auto remove = [&](Int other) {
         const auto it = game.players.find(other);
         if (other == owner || it == game.players.end() || it->second.major != majors) return;
@@ -2016,19 +2041,20 @@ void Manager::DisableInternationalMinorsRoutesForPlayer(Int owner) {
 // Linux XP2 RVA 0x2c07cb0
 void Manager::DisableDomesticRoutesForPlayer(Int owner) {
     if (static_cast<unsigned>(owner) >= 65 || !players.contains(owner)) return;
-    std::vector<Route> removed;
+    std::vector<CityRouteInfo> removed;
     graph.RemoveRoutesByPlayerPair(owner, owner, removed);
     CleanupRemovedRoutes(removed, true, 7);
 }
 
 // Linux XP2 RVA 0x2c07b10
-void Manager::CleanupRemovedRoutes(const std::vector<Route>& routes, bool relocate, Int reason) {
+void Manager::CleanupRemovedRoutes(const std::vector<CityRouteInfo>& routes, bool relocate, Int reason) {
     for (const auto& route : routes) CleanupRemovedRoute(route, relocate, reason);
 }
 
 // Linux XP2 RVA 0x2c06c60
-void Manager::CleanupRemovedRoute(const Route& route, bool relocate, Int reason) {
-    const auto from = route.origin, to = route.destination;
+void Manager::CleanupRemovedRoute(const CityRouteInfo& info, bool relocate, Int reason) {
+    const auto& route = info.route;
+    const auto from = info.origin, to = info.destination;
     if (!valid(from) || !valid(to)) return;
     auto& player = players.at(from.owner);
     const auto* path = graph.GetPathToCity(from, to);
@@ -2723,10 +2749,6 @@ void c6::trade::Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableB
 
 #if 0 // XP2 scaffold
 // GameCore::Trade::Manager
-// XP2 pending 0x2c051d0
-const GameCore::Trade::Manager & c6::trade::Manager::Get() {
-    throw "TODO: reconstruct 0x2c051d0";
-}
 // XP2 pending 0x2c05290
 GameCore::Trade::Manager * c6::trade::Manager::CreateComponent() {
     throw "TODO: reconstruct 0x2c05290";
@@ -2775,18 +2797,6 @@ c6::trade::Features::Features() {
 
 #if 0 // XP2 scaffold
 // GameCore::Trade::Route
-// XP2 pending 0x2bfd630
-GameCore::Trade::Route & c6::trade::Route::operator=(const GameCore::Trade::Route &) {
-    throw "TODO: reconstruct 0x2bfd630";
-}
-// XP2 pending 0x2c03d10
-c6::trade::Route::Route(const GameCore::Trade::Route &) {
-    throw "TODO: reconstruct 0x2c03d10";
-}
-// XP2 pending 0x2c116d0
-c6::trade::Route::Route() {
-    throw "TODO: reconstruct 0x2c116d0";
-}
 // XP2 pending 0x2c117a0
 c6::trade::Route::~Route() {
     throw "TODO: reconstruct 0x2c117a0";

@@ -46,6 +46,53 @@ struct Fixture {
     }
 };
 
+void route_records() {
+    Route r(3);
+    check(r.id == -1 && r.turn == -1 && r.trader == UnitID{} && r.origin == no_city &&
+          r.destination == no_city && r.resource == -1 && !r.resource_amount && !r.finalizing &&
+          r.origin_bonus == Amounts(3) && r.destination_bonus == Amounts(3), "route definition count");
+    r.Initialize(2, 4, trader, home, foreign, 3);
+    r.SetResourceAttached(7, 12);
+    r.SetFinalizing();
+    r.origin_bonus[2] = -257;
+    r.destination_bonus[0] = 513;
+    Route copy(r);
+    r.origin_bonus[2] = r.destination_bonus[0] = 0;
+    check(copy.id == 2 && copy.turn == 4 && copy.trader == trader && copy.origin == home &&
+          copy.destination == foreign && copy.resource == 7 && copy.resource_amount == 12 &&
+          copy.finalizing && copy.origin_bonus[2] == -257 && copy.destination_bonus[0] == 513,
+          "route copy owns both yield arrays");
+    CityRouteInfo row;
+    check(row.origin == no_city && row.destination == no_city && row.route.id == -1 &&
+          row.route.origin_bonus == Amounts(6), "default city record");
+    check(&(row.route = copy) == &row.route, "route assignment returns destination");
+    row.origin = local;
+    row.destination = abroad;
+    CityRouteInfo other(row);
+    CityRouteInfo moved(std::move(row));
+    check(other.origin == local && other.destination == abroad && other.route.origin == home &&
+          other.route.destination == foreign && moved.origin == local && moved.destination == abroad &&
+          moved.route.destination_bonus[0] == 513 && row.route.origin_bonus[2] == -257,
+          "city records preserve both endpoint pairs and copy the route even on move");
+    other.route.origin_bonus[2] = 3;
+    check(&(row = other) == &row && &(moved = std::move(other)) == &moved &&
+          other.route.origin_bonus[2] == 3 && moved.route.origin_bonus[2] == 3 &&
+          row.route.origin_bonus[2] == 3 && copy.origin_bonus[2] == -257, "city record assignments");
+
+    Fixture f;
+    auto& graph = f.game.graph;
+    graph.AddPath(local, abroad, {2, 6});
+    graph.AddRoute(local, abroad, copy);
+    CityRouteInfo removed;
+    check(graph.RemoveRouteByCityPair(local, abroad, removed) && removed.origin == local &&
+          removed.destination == abroad && removed.route.origin == home && removed.route.destination == foreign,
+          "graph removal retains the original route");
+    bool ended = false;
+    f.game.effects.ended = [&](const Route& route, bool) { ended = route.origin == home && route.destination == foreign; };
+    f.game.CleanupRemovedRoute(removed, false, 1);
+    check(ended, "route end receives the stored payload");
+}
+
 void trader_state() {
     Unit unit;
     check(unit.key == UnitID{} && unit.GetLastOriginTradeCity() == no_city &&
@@ -353,10 +400,10 @@ void restrictions() {
     check(ends.back() == 7, "other player domestic cancellation");
     link(g, local, foreign, 10);
     link(g, home, abroad, 11);
-    std::vector<Route> removed(1);
+    std::vector<CityRouteInfo> removed(1);
     g.graph.RemoveRoutesByPlayerPair(0, 1, removed);
     g.graph.RemoveRoutesByPlayerPair(0, 1, removed);
-    check(removed.size() == 3 && removed[1].id == 10 && removed[2].id == 11 &&
+    check(removed.size() == 3 && removed[1].route.id == 10 && removed[2].route.id == 11 &&
           g.graph.GetPath(local, foreign) && g.graph.GetEdge(local, foreign)->ends == 1,
           "append active matches in edge order and retain paths");
     g.CleanupRemovedRoutes(removed, false, 7);
@@ -775,9 +822,9 @@ void graph() {
     check(e.AdvancePathToNextPlot() == 3 && e.AdvancePathToNextPlot() == 4 && e.forward &&
           e.AdvancePathToNextPlot() == 3 && !e.forward && e.AdvancePathToNextPlot() == 0 &&
           e.AdvancePathToNextPlot() == 3 && e.forward, "reverse only on departure from endpoint");
-    Route removed;
-    check(!g.RemoveRouteByCityPair(foreign, home, removed) && removed.id == -1, "absent direction");
-    check(g.RemoveRouteByCityPair(home, foreign, removed) && removed.id == 1 && !e.active &&
+    CityRouteInfo removed;
+    check(!g.RemoveRouteByCityPair(foreign, home, removed) && removed.route.id == -1, "absent direction");
+    check(g.RemoveRouteByCityPair(home, foreign, removed) && removed.route.id == 1 && !e.active &&
           e.path.size() == 3 && e.ends == 1 && e.cursor == 1, "removal leaves cached path");
     e.RemoveCurrentRoute();
     check(e.ends == 1 && !g.CountIncomingRoutes(foreign), "inactive no-op");
@@ -870,19 +917,19 @@ void graph_removals() {
     link(game, local, abroad, 12);
     link(game, foreign, home, 13);
     link(game, abroad, foreign, 14);
-    Route removed;
+    CityRouteInfo removed;
     g.RemoveRouteByUnit({2, trader.id}, removed);
-    check(removed.id == -1, "absent trader leaves output untouched");
+    check(removed.route.id == -1, "absent trader leaves output untouched");
     g.RemoveRouteByUnit(trader, removed);
-    check(removed.id == 11 && !g.HasRoute(home, foreign) && g.HasRoute(local, abroad),
+    check(removed.route.id == 11 && !g.HasRoute(home, foreign) && g.HasRoute(local, abroad),
           "unit removes first active match only");
-    std::vector<Route> batch{removed};
+    std::vector<CityRouteInfo> batch{removed};
     g.RemoveRoutesByCity(home, batch);
-    check(batch.size() == 2 && batch[1].id == 13 && !g.HasRoute(foreign, home), "remove incoming city match");
+    check(batch.size() == 2 && batch[1].route.id == 13 && !g.HasRoute(foreign, home), "remove incoming city match");
     g.RemoveRoutesByPlayer(0, batch);
-    check(batch.size() == 3 && batch[2].id == 12 && g.HasRoute(abroad, foreign), "player endpoint removal");
+    check(batch.size() == 3 && batch[2].route.id == 12 && g.HasRoute(abroad, foreign), "player endpoint removal");
     g.RemoveRoutesByPlayer(1, batch);
-    check(batch.size() == 4 && batch.back().id == 14 && g.HasPath(abroad, foreign) && g.Validate(),
+    check(batch.size() == 4 && batch.back().route.id == 14 && g.HasPath(abroad, foreign) && g.Validate(),
           "domestic route removed once and paths retained");
 }
 
@@ -1425,15 +1472,17 @@ void expiration() {
     g.CancelRoute(home, foreign);
     g.CancelRoute(home, foreign);
     check(order == "USAEXR", "cancellation bypasses posts");
-    Route bad;
+    CityRouteInfo bad;
     g.CleanupRemovedRoute(bad, true, 0);
     check(order == "USAEXR", "invalid cleanup refused");
     g.UpdateCitiesAlongPath({0, 2, 4, 4, -1, 7}, 0, 8);
     check(a.foreign_routes == 0 && b.foreign_routes == 2, "clamp per plot, preserve repeats");
     b.ChangeNumForeignRoutesPassingThrough(-9);
     check(b.foreign_routes == 0, "foreign count lower bound");
-    Route cancelled;
-    cancelled.Initialize(77, 1, trader, home, foreign, 6);
+    CityRouteInfo cancelled;
+    cancelled.origin = home;
+    cancelled.destination = foreign;
+    cancelled.route.Initialize(77, 1, trader, home, foreign, 6);
     u.plot = 3;
     g.effects.ended = {};
     order.clear();
@@ -1774,6 +1823,7 @@ void city_yields() {
 
 int main() {
     try {
+        route_records();
         trader_state();
         vertices();
         edge_state();
@@ -1888,11 +1938,6 @@ void test_0x2bfbec0() {
 
 #if 0 // XP2 scaffold
 // GameCore::Trade::Manager
-// XP2 test 0x2c051d0
-void test_0x2c051d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c051d0";
-}
 // XP2 test 0x2c05290
 void test_0x2c05290() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1951,21 +1996,6 @@ void test_0x2c0d710() {
 
 #if 0 // XP2 scaffold
 // GameCore::Trade::Route
-// XP2 test 0x2bfd630
-void test_0x2bfd630() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2bfd630";
-}
-// XP2 test 0x2c03d10
-void test_0x2c03d10() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c03d10";
-}
-// XP2 test 0x2c116d0
-void test_0x2c116d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c116d0";
-}
 // XP2 test 0x2c117a0
 void test_0x2c117a0() {
     // Arrange a direct call and check return, state, effects and RNG.

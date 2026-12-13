@@ -65,3 +65,4 @@ rva	implementation	test	status	limits
 0x2aac450	c6::city_transfer::World::CanLiberateCityTo	tests/city_transfer.cpp captured_rules	implemented	Supplied play by cloud configuration and war flags
 0x2ba10b0	c6::city_transfer::Player::TransferCityByCulturalIdentity	tests/city_transfer.cpp rebellion	implemented	Uses transfer and command managers, notification and visibility callbacks
 0x2bf1820	c6::city_transfer::World::CanRaze	tests/city_transfer.cpp captured_rules	implemented	Bound alliance data, separate from command admission
+0x2421780	c6::city_transfer::Diplomacy::SetNoOccupationPenalties	tests/city_transfer.cpp occupation	implemented	Shared occupation flag.

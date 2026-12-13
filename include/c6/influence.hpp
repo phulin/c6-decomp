@@ -10,6 +10,8 @@ namespace GameCore::Definition { class Government_SlotCount; }
 #include <optional>
 #include <span>
 
+namespace c6::initialization { struct Player; }
+
 namespace c6::influence {
 
 using Id = std::int32_t;
@@ -187,6 +189,8 @@ using Observer = std::function<void(const PlayerInfluence&, Signal)>;
 
 struct PlayerInfluence {
     PlayerInfluence();
+    initialization::Player* parent = nullptr;
+    initialization::Player& EditPlayer();
     bool initialized = false;
     Id owner = none;
     std::int32_t points_earned_q8 = 0;
@@ -301,8 +305,6 @@ private:
 public:
     // XP2 declaration 0x2b34030
     ~PlayerInfluence();
-    // XP2 declaration 0x2b25870  stock game-access
-    GameCore::Player::Instance & EditPlayer();
     // No separate body
     bool IsNotEarningPoints() const;
     // No separate body

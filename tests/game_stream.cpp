@@ -235,6 +235,7 @@ void world_registry() {
         check(index == expected && index < registered && hash == MakeHash(name) &&
               owner.factories.at(index).name == name, "re-registration preserves the native index and hash");
     };
+    check(!cc::TradeComponent::Get(owner), "trade absent before component creation");
     bind.operator()<cc::TradeComponent>("TradeManager", routes, owner.trade_index, owner.trade_hash);
     bind.operator()<cc::QuestsComponent>("GameQuests", quests, owner.quests_index, owner.quests_hash);
     bind.operator()<cc::ErasComponent>("GameEras", eras, owner.eras_index, owner.eras_hash);
@@ -290,7 +291,8 @@ void world_registry() {
     check(route && route == owner.map->entries[0].instance.get(), "base map turn receiver");
     route->DoTurn();
     check(owner.map->GetComponentCount() == 6 && rng(state.gameplay) == untouched, "inert base map turn");
-    check(cc::TradeComponent::Edit(owner) == &routes && cc::QuestsComponent::Edit(owner) == &quests &&
+    check(cc::TradeComponent::Get(owner) == &routes && cc::TradeComponent::Edit(owner) == &routes &&
+          cc::QuestsComponent::Edit(owner) == &quests &&
           cc::ErasComponent::Edit(owner) == &eras && cc::EmergencyComponent::Edit(owner) == &emergencies &&
           cc::CongressComponent::Edit(owner) == &session && cc::HeroesComponent::Edit(owner) == &heroes &&
           &Faith::Edit(owner)->world == &f.faith, "component edits resolve borrowed managers");
@@ -299,6 +301,7 @@ void world_registry() {
         check(!edit(owner), "unrelated component type rejected");
         index = old;
     };
+    reject(cc::TradeComponent::Get, owner.trade_index);
     reject(cc::TradeComponent::Edit, owner.trade_index);
     reject(cc::QuestsComponent::Edit, owner.quests_index);
     reject(cc::ErasComponent::Edit, owner.eras_index);

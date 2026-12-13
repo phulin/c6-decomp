@@ -14,3 +14,4 @@ rva	implementation	test	status	limits
 0x240eee0	c6::trade::AllianceCityHasRouteBetweenAllies::OnRouteAdded	tests/trade_requirements.cpp alliance_city	implemented	-
 0x240f030	c6::trade::AllianceCityHasRouteBetweenAllies::OnRouteEnded	tests/trade_requirements.cpp alliance_city	implemented	Resolved destination player ID and origin city.
 0x240f140	c6::trade::AllianceCityHasRouteBetweenAllies::CheckDestination	tests/trade_requirements.cpp alliance_city	implemented	-
+0x25a4fe0	c6::trade::AllianceCityHasRouteBetweenAllies::AllianceCityHasRouteBetweenAllies	tests/trade_requirements.cpp alliance_city	implemented	Caller supplies route queries. Both handles start empty.

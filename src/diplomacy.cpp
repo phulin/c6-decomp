@@ -9,6 +9,10 @@
 #include <stdexcept>
 
 namespace c6::diplomacy {
+
+// Linux XP2 RVA 0x2a9eae0
+PlayerDiplomacy::PlayerDiplomacy() = default;
+
 namespace {
 
 bool Includes(const Session& session, Int player) {
@@ -977,10 +981,6 @@ bool c6::diplomacy::Statement::GetDefaultNotificationText(const char * szKey, co
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Diplomacy
-// XP2 pending 0x2a9eae0
-c6::diplomacy::PlayerDiplomacy::PlayerDiplomacy() {
-    throw "TODO: reconstruct 0x2a9eae0";
-}
 // XP2 pending 0x2aa0a90
 c6::diplomacy::PlayerDiplomacy::~PlayerDiplomacy() {
     throw "TODO: reconstruct 0x2aa0a90";
@@ -989,45 +989,9 @@ c6::diplomacy::PlayerDiplomacy::~PlayerDiplomacy() {
 void c6::diplomacy::PlayerDiplomacy::NeverMakePeaceWith(GameCore::PlayerTypes eRecipient) {
     throw "TODO: reconstruct 0x2aa7920";
 }
-// XP2 pending 0x206df80
-int c6::diplomacy::PlayerDiplomacy::NukesUsedAgainstMe(GameCore::PlayerTypes ePlayer) const {
-    throw "TODO: reconstruct 0x206df80";
-}
-// XP2 pending 0x2421780
-void c6::diplomacy::PlayerDiplomacy::SetNoOccupationPenalties(bool bNewValue) {
-    throw "TODO: reconstruct 0x2421780";
-}
-// XP2 pending 0x2910560
-GameCore::Player::DiplomacyBlackboard & c6::diplomacy::PlayerDiplomacy::GetBlackboard() {
-    throw "TODO: reconstruct 0x2910560";
-}
 // XP2 pending 0x2aaec30
 GameCore::AI::DiplomaticStates c6::diplomacy::PlayerDiplomacy::GetDiplomaticState(GameCore::PlayerTypes eOtherPlayer) const {
     throw "TODO: reconstruct 0x2aaec30";
-}
-// XP2 pending 0x2429330
-int c6::diplomacy::PlayerDiplomacy::GetTurnLastWarInitiated() const {
-    throw "TODO: reconstruct 0x2429330";
-}
-// XP2 pending 0x2429340
-int c6::diplomacy::PlayerDiplomacy::GetTurnLastWarReceived() const {
-    throw "TODO: reconstruct 0x2429340";
-}
-// XP2 pending 0x2423680
-int c6::diplomacy::PlayerDiplomacy::GetTurnLastSurpriseWarInitiated() const {
-    throw "TODO: reconstruct 0x2423680";
-}
-// XP2 pending 0x2429320
-int c6::diplomacy::PlayerDiplomacy::GetNumWarsDeclared() const {
-    throw "TODO: reconstruct 0x2429320";
-}
-// XP2 pending 0x2423670
-int c6::diplomacy::PlayerDiplomacy::GetNumSurpriseWarsDeclared() const {
-    throw "TODO: reconstruct 0x2423670";
-}
-// XP2 pending 0x2aa2070
-void c6::diplomacy::PlayerDiplomacy::OnNukeUsed(const GameCore::Player::Instance * aggressor, const GameCore::PlotCoord & target, const GameCore::WMDTypes eWMD) {
-    throw "TODO: reconstruct 0x2aa2070";
 }
 #endif // XP2 scaffold
 

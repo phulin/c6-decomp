@@ -520,7 +520,6 @@ void read_history(In& in, Id saved, std::map<Id, PlayerDiplomacyStream::Promises
 Out& PlayerDiplomacyStream::WriteDiplomacy(Out& out) const {
     const auto& p = player;
     const auto& war = war_player(*this);
-    if (!write_excluded) throw std::logic_error("missing diplomacy block writer");
     Write(out, version);
     write_slots(out, p.friendly_meeting);
     write_slots(out, p.delegation);
@@ -532,7 +531,7 @@ Out& PlayerDiplomacyStream::WriteDiplomacy(Out& out) const {
     write_slots(out, occupation.razed);
     write_slots(out, occupation.liberated);
     write_slots(out, p.tiles_culture_bombed);
-    write_excluded(out);
+    write_slots(out, p.nukes_used_against);
     write_slots(out, war.converted_by);
     write_slots(out, occupation.occupying);
     write_slots(out, p.last_deal_turn);
@@ -611,10 +610,7 @@ In& PlayerDiplomacyStream::ReadDiplomacy(In& in) const {
         read_slots(in, occupation.liberated);
     }
     if (saved >= 18) read_slots(in, p.tiles_culture_bombed);
-    if (saved >= 10) {
-        if (!read_excluded) throw std::logic_error("missing diplomacy block reader");
-        read_excluded(in);
-    }
+    if (saved >= 10) read_slots(in, p.nukes_used_against);
     read_slots(in, war.converted_by);
     read_slots(in, occupation.occupying);
     if (saved >= 2) read_slots(in, p.last_deal_turn);

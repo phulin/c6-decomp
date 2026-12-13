@@ -23,6 +23,8 @@ struct DiplomaticModifierTracker {
     Int initial = 0, maximum = 0, increment = 0, increment_turns = 0, reduction = 0, reduction_turns = 0;
 
     DiplomaticModifierTracker();
+    DiplomaticModifierTracker(const DiplomaticModifierTracker&);
+    DiplomaticModifierTracker& operator=(const DiplomaticModifierTracker&) = default;
     bool Initialize(Int start, Int limit, Int step, Int interval, Int decay_interval,
                     Int decay, const std::string& label, Int access);
     void Activate();
@@ -38,8 +40,6 @@ struct DiplomaticModifierTracker {
 public:
     // XP2 declaration 0x2ac9cd0
     ~DiplomaticModifierTracker();
-    // XP2 declaration 0x2aca960  stock constructor
-    DiplomaticModifierTracker(const GameCore::Player::DiplomaticModifierTracker &);
     // XP2 declaration 0x2adae60
     AutoVariableString toString() const;
 #endif // XP2 scaffold

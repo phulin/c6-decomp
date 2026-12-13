@@ -17,3 +17,4 @@ rva	implementation	test	status	limits
 0x2c05210	c6::components::TradeComponent::RegisterComponent	tests/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
 0x2c49ce0	c6::components::CongressComponent::Edit	tests/game_stream.cpp world_registry	implemented	Wrong local component type returns null.
 0x2c49d00	c6::components::CongressComponent::RegisterComponent	tests/game_stream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
+0x2c051d0	c6::components::TradeComponent::Get	tests/game_stream.cpp world_registry	implemented	Uses the active game registry. Missing or unrelated components return null.

@@ -83,3 +83,11 @@ rva	implementation	test	status	limits
 0x2c48750	c6::trade::Unit::SetActiveRoute	tests/trade.cpp activation	implemented	Report subscriber supplied.
 0x2da0ae0	c6::trade::MakeTradeRoute::Update	tests/trade.cpp movement, recorded_trip and tests/trade_operations.cpp continuation, recorded_trip	implemented	Queue adapter supplies locations and live formation movement.
 0x2da0c30	c6::trade::MakeTradeRoute::CheckComplete	tests/trade.cpp movement, recorded_trip and tests/trade_operations.cpp continuation, recorded_trip	implemented	Queue adapter supplies locations, push turn and completion storage.
+0x2c116d0	c6::trade::Route::Route	tests/trade.cpp route_records	implemented	Loaded yield count supplied, six by default.
+0x2c03d10	c6::trade::Route::Route	tests/trade.cpp route_records	implemented	-
+0x2bfd630	c6::trade::Route::operator=	tests/trade.cpp route_records	implemented	-
+0x2bfd750	c6::trade::CityRouteInfo::CityRouteInfo	tests/trade.cpp route_records	implemented	-
+0x2c03ba0	c6::trade::CityRouteInfo::CityRouteInfo	tests/trade.cpp route_records	implemented	-
+0x2c03d90	c6::trade::CityRouteInfo::CityRouteInfo	tests/trade.cpp route_records	implemented	Move copies the route and moves the two graph city IDs.
+0x2c03de0	c6::trade::CityRouteInfo::operator=	tests/trade.cpp route_records	implemented	-
+0x2c03f90	c6::trade::CityRouteInfo::operator=	tests/trade.cpp route_records	implemented	Move assignment copies the route and moves the two graph city IDs.

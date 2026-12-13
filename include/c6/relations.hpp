@@ -600,6 +600,14 @@ enum class RelationSignal {
 };
 
 struct GrievanceLogItem {
+    GrievanceLogItem();
+    GrievanceLogItem(const GrievanceLogItem&);
+    GrievanceLogItem(GrievanceLogItem&&) noexcept;
+    GrievanceLogItem& operator=(const GrievanceLogItem&) = default;
+    GrievanceLogItem(Int target, Int initiator, Int stamp, Int delta, std::string description, std::string argument)
+        : player(target), other(initiator), turn(stamp), amount(delta),
+          reason(std::move(description)), detail(std::move(argument)) {}
+
     Int player, other, turn, amount;
     std::string reason, detail;
 };

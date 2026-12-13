@@ -458,7 +458,15 @@ void TestGrievanceModifiers() {
     a.ApplyGrievancesFromPlayer(1, 1, g, 10, "round");
     check(!g.grievance_log.back().amount && g.pairs.at(g.index(0, 1)).grievance_turn == 10,
           "nonzero input logs even after scaling to zero");
+    GrievanceLogItem blank;
+    check(blank.reason.empty() && blank.detail.empty(), "empty grievance keys");
     GrievanceLogItem item{1, 3, 11, 8, "test", "value"};
+    GrievanceLogItem copy(item);
+    copy.reason += " copy";
+    GrievanceLogItem moved(std::move(copy));
+    check(moved.player == 1 && moved.other == 3 && moved.turn == 11 && moved.amount == 8 &&
+          moved.reason == "test copy" && moved.detail == "value" && item.reason == "test" &&
+          copy.amount == 8, "copy and move both grievance keys and event fields");
     g.AddGrievanceLogEntry(item, false);
     item.detail.clear();
     check(g.grievance_log.back().detail == "value", "log owns its strings");

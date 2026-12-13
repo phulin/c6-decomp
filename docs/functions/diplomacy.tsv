@@ -110,3 +110,4 @@ rva	implementation	test	status	limits
 0x2c760b0	c6::diplomacy::PendingDeal::GetFromPlayer	tests/diplomacy.cpp TestRecords	implemented	-
 0x2c760c0	c6::diplomacy::PendingDeal::GetToPlayer	tests/diplomacy.cpp TestRecords	implemented	-
 0x2c760d0	c6::diplomacy::PendingDeal::PendingDeal	tests/diplomacy.cpp TestRecords	implemented	-
+0x2a9eae0	c6::diplomacy::PlayerDiplomacy::PlayerDiplomacy	tests/diplomacy.cpp TestTurn	implemented	Gameplay fields and empty signal handles. Archive registration and logging are external.

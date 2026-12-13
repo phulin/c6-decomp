@@ -1,6 +1,6 @@
 # Trade routes in Linux XP2
 
-[Function records](functions/trade.tsv) cover 84 distinct native addresses. The [path search](functions/trade_paths.tsv) and [requirements](functions/trade_requirements.tsv) add 55 and 15 addresses respectively. The [player trade records](functions/player_trade.tsv) cover 96 more addresses, including six graph and manager routines. The [city trade records](functions/city_trade.tsv) add 39 addresses and the [yield effects](functions/trade_effects.tsv) add 108. The [graph, manager and batch yield records](functions/trade_graph.tsv) add 71 addresses. The focused checks exercise all 468 implementations. The [formation and trade records](functions/formation_trade_state.tsv) add 31 trade functions and the unit trade accessor. The [shared search](movement.md) supports formation and trade delegates. Other delegate configurations remain open.
+[Function records](functions/trade.tsv) cover 92 distinct native addresses. The [path search](functions/trade_paths.tsv) and [requirements](functions/trade_requirements.tsv) add 58 and 16 addresses respectively. The [player trade records](functions/player_trade.tsv) cover 96 more addresses, including six graph and manager routines. The [city trade records](functions/city_trade.tsv) add 39 addresses and the [yield effects](functions/trade_effects.tsv) add 108. The [graph, manager and batch yield records](functions/trade_graph.tsv) add 71 addresses. The focused checks exercise all 480 implementations. The [formation and trade records](functions/formation_trade_state.tsv) add 31 trade functions and the unit trade accessor. The [shared search](movement.md) supports formation and trade delegates. Other delegate configurations remain open.
 
 ## Live trader components
 
@@ -36,6 +36,16 @@ Active movement belongs to `MakeTradeRoute::Update` at `0x2da0ae0`. It advances 
 Expiration deactivates the edge first. If both cities still exist it offers the origin player's post at the origin, then the destination. An existing inactive post also suppresses creation. Cancellation skips post creation. Cleanup decrements passing counts, reverses the resource signal's city order, checks the trader for relocation, sends the completion flag and updates road connectivity along the retained path. Presentation reports and logs are excluded.
 
 ## Graph and game events
+
+`TradeComponent::Get` resolves the game's registered trade manager.
+Each manager owns its movement pool. Cache jobs borrow the same work
+and claim lists while keeping independent path results.
+
+A fresh route has separate zeroed Q8 arrays sized from the yield definition
+count, with six as the standalone default. Graph removal produces a
+`CityRouteInfo` that preserves both the route and the graph's city IDs.
+Cleanup uses the graph IDs for lookups and supplies the original route to
+the end callback. Even moving a removal record copies the route arrays.
 
 Call `Manager::Initialize` with a `trade::Signals` instance to subscribe to unit, city and player destruction and war declarations. A null signal source represents an absent game. The host relays events before removing their objects from the roster. Set `uninitializing` during game teardown to suppress destruction handling. Reset tears down the graph, zeroes route and edge IDs, re-creates the cache job list and reattaches to the same game. It leaves the temporary previews for world turn cleanup. The graph owns the job list after initialization. Standalone cache searches use a local list if needed.
 

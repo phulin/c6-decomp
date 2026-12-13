@@ -28,6 +28,9 @@ void ConstructionAndNotification() {
           !p.duplicate_first_tokens && !p.tokens_on_first_to_meet && !p.tokens_on_trade_route_started &&
           !p.duplicate_tokens_when_rival_government && !p.duplicate_tokens_when_trade_route_to &&
           !p.duplicate_tokens_when_same_religion, "fresh influence");
+    bool unbound = false;
+    try { (void)p.EditPlayer(); } catch (const std::logic_error&) { unbound = true; }
+    Check(unbound, "unbound influence has no player");
     p.owner = 12;
     int calls = 0;
     p.CheckSendTokenNotification([&](const PlayerInfluence& state, Signal signal) {
@@ -569,11 +572,6 @@ void test_0x231c300() {
 void test_0x2b34030() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b34030";
-}
-// XP2 test 0x2b25870
-void test_0x2b25870() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b25870";
 }
 // XP2 test 0x2b20220
 void test_0x2b20220() {

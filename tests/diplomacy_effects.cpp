@@ -634,7 +634,7 @@ void TradeRelations() {
     Check(effect.Apply(1, 11) && effect.GetCurrentValue(1) == 9, "both directions per route");
     effect.only_inbound = true;
     Check(effect.Apply(1, 11) && effect.GetCurrentValue(1) == 6, "inbound only");
-    c6::trade::Route removed;
+    c6::trade::CityRouteInfo removed;
     game.graph.RemoveRouteByCityPair(b, a, removed);
     game.graph.RemoveRouteByCityPair(c, a, removed);
     trader.SetActiveRoute(b, d, {});

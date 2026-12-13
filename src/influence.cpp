@@ -43,6 +43,12 @@ std::int32_t Government::GetInfluenceTokensPerThreshold() const { return tokens_
 // Linux XP2 RVA 0x2b1f5f0
 PlayerInfluence::PlayerInfluence() = default;
 
+// Linux XP2 RVA 0x2b25870
+initialization::Player& PlayerInfluence::EditPlayer() {
+    if (!parent) throw std::logic_error("unbound influence player");
+    return *parent;
+}
+
 // Linux XP2 RVA 0x2b25010
 Id PlayerInfluence::GetPlayer() const { return owner; }
 
@@ -459,10 +465,6 @@ void c6::influence::Government::ResolveProperties(Database::IDatabaseQuery1 * pQ
 // XP2 pending 0x2b34030
 c6::influence::PlayerInfluence::~PlayerInfluence() {
     throw "TODO: reconstruct 0x2b34030";
-}
-// XP2 pending 0x2b25870
-GameCore::Player::Instance & c6::influence::PlayerInfluence::EditPlayer() {
-    throw "TODO: reconstruct 0x2b25870";
 }
 // XP2 pending 0x2b20220
 void c6::influence::PlayerInfluence::InitializeLogging() const {

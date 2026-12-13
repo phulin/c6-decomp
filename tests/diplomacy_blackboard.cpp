@@ -20,6 +20,12 @@ void Tracker() {
     t.Activate();
     t.Update();
     t.Activate();
+    DiplomaticModifierTracker copied(t);
+    copied.name.clear();
+    Check(t.name == "first" && copied.active && copied.value == 256 && copied.elapsed == 1 &&
+          copied.visibility == 3 && copied.initial == 256 && copied.maximum == 640 && copied.increment == 257 &&
+          copied.increment_turns == 2 && copied.reduction == -384 && copied.reduction_turns == 3,
+          "copy preserves tracker timing and signed Q8 fields");
     Check(t.IsActive() && t.Value() == 256 && t.elapsed == 1, "active repeat preserves elapsed");
     t.Update();
     Check(t.Value() == 513 && !t.elapsed, "positive growth");
@@ -73,7 +79,8 @@ void Tracker() {
 void Records() {
     PlayerDiplomacy p;
     DiplomacyBlackboard& b = p.EditBlackboard();
-    const auto& read = p.GetBlackboard();
+    const PlayerDiplomacy& owner = p;
+    const auto& read = owner.GetBlackboard();
     Check(&read == &b && b.trackers.empty(), "owner storage");
     Check(b.GetId(UINT32_MAX, 2) == -4294967294LL && b.GetId(1, UINT32_MAX) == 8589934591LL,
           "signed composite key");
@@ -97,7 +104,8 @@ void Records() {
 }
 
 void Initialize() {
-    PlayerDiplomacy p{.player = 3};
+    PlayerDiplomacy p;
+    p.player = 3;
     c6::Random rng;
     rng.Initialize(12345);
     auto& b = p.EditBlackboard();
@@ -235,11 +243,6 @@ void test_0x2adbb90() {
 void test_0x2ac9cd0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2ac9cd0";
-}
-// XP2 test 0x2aca960
-void test_0x2aca960() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2aca960";
 }
 // XP2 test 0x2adae60
 void test_0x2adae60() {

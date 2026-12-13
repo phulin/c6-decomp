@@ -26,7 +26,7 @@ int main() {
     route.origin = end;
     check(object.Equal(snapshot) && snapshot.GetRoute() == active && object.EditRoute() == active,
           "copy endpoints from route and resolve current edge");
-    trade::Route removed;
+    trade::CityRouteInfo removed;
     routes.graph.RemoveRouteByCityPair(start, end, removed);
     check(!object.EditRoute() && !object.GetRoute(), "removed route has no fallback");
     check(object.GetGame() == &f.game && object.EditGame() == &f.game, "bound game");

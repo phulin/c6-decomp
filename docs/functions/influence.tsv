@@ -53,3 +53,4 @@ rva	implementation	test	status	limits
 0x2b25a60	c6::influence::PlayerInfluence::ChangePointsThreshold	tests/influence.cpp:Awards	implemented	-
 0x2b25a90	c6::influence::PlayerInfluence::ChangeTokensPerThreshold	tests/influence.cpp:Awards	implemented	-
 0x2b25ac0	c6::influence::Government::GetInfluenceTokensPerThreshold	tests/hotseat_policies.cpp definitions	implemented	Resolved government row.
+0x2b25870	c6::influence::PlayerInfluence::EditPlayer	tests/envoy_orders.cpp city_effects, tests/city_transfer.cpp player_views, tests/influence.cpp ConstructionAndNotification	implemented	Live parent supplied by player initialization or game binding. Unbound access raises a local error.

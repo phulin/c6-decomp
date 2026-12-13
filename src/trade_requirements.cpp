@@ -149,10 +149,6 @@ bool TradeRouteDestinationIsCityState::OnInitialize(const req::Parameters& param
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::AllianceCityHasRouteBetweenAllies
-// XP2 pending 0x25a4fe0
-c6::trade::AllianceCityHasRouteBetweenAllies::AllianceCityHasRouteBetweenAllies() {
-    throw "TODO: reconstruct 0x25a4fe0";
-}
 // XP2 pending 0x23afb30
 c6::trade::AllianceCityHasRouteBetweenAllies::~AllianceCityHasRouteBetweenAllies() {
     throw "TODO: reconstruct 0x23afb30";

@@ -211,9 +211,10 @@ void TestLiveRoutes() {
     f.a.trade_city = &city;
     f.a.outgoing_destinations = {0, 0, 0};
     f.players[0].ChangeIdentityPerTurnForTradeRouteOrigin(-75);
-    c6::trade::Route home{.origin = city.key, .destination = {0, 42}};
-    c6::trade::Route away{.origin = city.key, .destination = {1, 42}};
-    c6::trade::Route incoming{.origin = home.destination, .destination = city.key};
+    c6::trade::Route home, away, incoming;
+    home.origin = away.origin = incoming.destination = city.key;
+    home.destination = incoming.origin = {0, 42};
+    away.destination = {1, 42};
     Int total = 4;
     f.a.VisitOutgoingRoute(home, -75, total);
     f.a.VisitOutgoingRoute(away, -75, total);
@@ -225,7 +226,7 @@ void TestLiveRoutes() {
     check(f.a.GetIdentityPerTurnFromTradeRoutes(f.w) == -75, "only active domestic outgoing routes");
     f.a.DoTurnActivate(f.w);
     check(f.a.GetLastLoyaltyChnage() == 1280 - 75, "live routes feed activation");
-    c6::trade::Route removed;
+    c6::trade::CityRouteInfo removed;
     check(routes.graph.RemoveRouteByCityPair(home.origin, home.destination, removed) &&
           f.a.GetIdentityPerTurnFromTradeRoutes(f.w) == 0, "removed route stops contributing");
 }

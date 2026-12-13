@@ -10,6 +10,13 @@
 
 namespace c6::components {
 
+// Linux XP2 RVA 0x2c051d0
+const trade::Manager* TradeComponent::Get(const Game& game) {
+    const auto* slot = dynamic_cast<const TradeComponent*>(game.GetComponentByIndex(game.trade_index));
+    return slot ? &slot->manager : nullptr;
+}
+
+
 // Linux XP2 RVA 0x2a426a0
 void MapComponent::DoTurn() {}
 

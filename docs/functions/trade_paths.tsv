@@ -54,3 +54,6 @@ rva	implementation	test	status	limits
 0x2c10d50	c6::trade::TradePathCacheData::GetOwnerIsMajor	tests/trade_paths.cpp ranges	implemented	-
 0x2c10d60	c6::trade::TradePathCacheData::IsWaterRouteAllowed	tests/trade_paths.cpp ranges	implemented	-
 0x2c10da0	c6::trade::TradePathCacheData::IsLandRouteAllowed	tests/trade_paths.cpp ranges	implemented	-
+0x2bfd3a0	c6::trade::Movement::Edit	tests/trade_paths.cpp jobs	implemented	One movement pool per manager in place of the process singleton.
+0x2bf9580	c6::trade::PathfinderCachingJob::PathfinderCachingJob	tests/trade_paths.cpp jobs	implemented	Explicit game binding. Platform job bookkeeping is external.
+0x2c04f20	c6::trade::PathfinderCachingJob::PathfinderCachingJob	tests/trade_paths.cpp jobs	implemented	Shared work and claims, independent result nodes. Platform job bookkeeping is external.

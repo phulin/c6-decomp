@@ -92,6 +92,8 @@ void alliance_city() {
     Fixture f;
     auto& g = f.game;
     AllianceCityHasRouteBetweenAllies leaf{f.query};
+    check(!leaf.IsActive() && leaf.GetInstanceId() == -1 && f.signals.started.Empty() && f.signals.ended.Empty(),
+          "fresh requirement has no route subscriptions");
     check(leaf.OnInitialize(f.args) && leaf.Initialize(f.args) && !leaf.IsMet(), "empty city");
     auto result = req::NotMet;
     leaf.CheckDestination(f.route, 0, result);
@@ -155,11 +157,6 @@ int main() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::AllianceCityHasRouteBetweenAllies
-// XP2 test 0x25a4fe0
-void test_0x25a4fe0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25a4fe0";
-}
 // XP2 test 0x23afb30
 void test_0x23afb30() {
     // Arrange a direct call and check return, state, effects and RNG.

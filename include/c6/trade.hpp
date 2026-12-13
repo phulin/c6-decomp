@@ -30,6 +30,9 @@ using Path = std::vector<Int>;
 using Amounts = std::vector<Int>; // Raw signed Q8 by yield index.
 
 struct Route {
+    Route(Int yield_count = 6);
+    Route(const Route&);
+    Route& operator=(const Route&);
     Int id = -1, turn = -1;
     UnitID trader{};
     CityID origin = no_city, destination = no_city;
@@ -56,12 +59,6 @@ struct Route {
 #if 0 // XP2 scaffold
 // GameCore::Trade::Route
 public:
-    // XP2 declaration 0x2bfd630
-    GameCore::Trade::Route & operator=(const GameCore::Trade::Route &);
-    // XP2 declaration 0x2c03d10  stock constructor
-    Route(const GameCore::Trade::Route &);
-    // XP2 declaration 0x2c116d0  stock constructor
-    Route();
     // XP2 declaration 0x2c117a0
     ~Route();
     // No separate body
@@ -77,6 +74,18 @@ public:
     // No separate body
     bool IsFinalizing() const;
 #endif // XP2 scaffold
+};
+
+// Removal records retain graph endpoints independently of the route payload.
+struct CityRouteInfo {
+    Route route;
+    CityID origin = no_city, destination = no_city;
+
+    CityRouteInfo();
+    CityRouteInfo(const CityRouteInfo&);
+    CityRouteInfo(CityRouteInfo&&);
+    CityRouteInfo& operator=(const CityRouteInfo&);
+    CityRouteInfo& operator=(CityRouteInfo&&);
 };
 
 // Vertex payloads are two 32-bit words. Only the tag determines their meaning.
@@ -199,11 +208,11 @@ struct Graph {
     const Path* GetPath(CityID from, CityID to) const;
     bool HasRoute(CityID from, CityID to) const;
     bool HasRoute(CityID from, CityID to, UnitID trader) const;
-    bool RemoveRouteByCityPair(CityID from, CityID to, Route& removed);
-    void RemoveRouteByUnit(UnitID unit, Route& removed);
-    void RemoveRoutesByCity(CityID city, std::vector<Route>& removed);
-    void RemoveRoutesByPlayer(Int player, std::vector<Route>& removed);
-    void RemoveRoutesByPlayerPair(Int from, Int to, std::vector<Route>& removed);
+    bool RemoveRouteByCityPair(CityID from, CityID to, CityRouteInfo& removed);
+    void RemoveRouteByUnit(UnitID unit, CityRouteInfo& removed);
+    void RemoveRoutesByCity(CityID city, std::vector<CityRouteInfo>& removed);
+    void RemoveRoutesByPlayer(Int player, std::vector<CityRouteInfo>& removed);
+    void RemoveRoutesByPlayerPair(Int from, Int to, std::vector<CityRouteInfo>& removed);
     void IterateRoutes(const std::function<void(const Route&)>& visit) const;
     bool HasActiveRoute(Int index) const;
     std::uint64_t GetPlotRouteConnectivity(const Manager& game, PlotCoord plot) const;
@@ -670,7 +679,7 @@ struct Manager {
     void DisableInternationalMajorsRoutesForPlayer(Int owner);
     void DisableInternationalMinorsRoutesForPlayer(Int owner);
     void DisableDomesticRoutesForPlayer(Int owner);
-    void CleanupRemovedRoutes(const std::vector<Route>& routes, bool relocate, Int reason);
+    void CleanupRemovedRoutes(const std::vector<CityRouteInfo>& routes, bool relocate, Int reason);
     bool HasOutgoingRoute(CityID from, CityID to) const;
     bool HasOutgoingRoute(CityID from, CityID to, UnitID unit) const;
     bool IsRouteAllowed(CityID from, CityID to, bool ignore_capacity) const;
@@ -684,7 +693,7 @@ struct Manager {
     void ExpireRoute(CityID from, CityID to);
     void CancelRoute(CityID from, CityID to);
     void PlunderTrader(UnitID actor, Unit& trader, Int recipient);
-    void CleanupRemovedRoute(const Route& route, bool relocate, Int reason);
+    void CleanupRemovedRoute(const CityRouteInfo& info, bool relocate, Int reason);
     void RelocateTrader(Unit* unit, Int preferred);
     Int GetEarliestEndTurnForRoute(Int start) const;
     CityTrade* GetNearestPlayerCity(Int owner, Int plot, Int radius);
@@ -731,8 +740,6 @@ struct Manager {
 #if 0 // XP2 scaffold
 // GameCore::Trade::Manager
 public:
-    // XP2 declaration 0x2c051d0  stock game-access
-    static const GameCore::Trade::Manager & Get();
     // XP2 declaration 0x2c05290
     static GameCore::Trade::Manager * CreateComponent();
     // XP2 declaration 0x2c05570

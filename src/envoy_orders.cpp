@@ -617,6 +617,7 @@ Id EnvoyPlayer::GetSendInfluenceTokenFavorByBonusType(Id bonus) const {
 void EnvoyOrders::BindGame(initialization::Initializer& world) {
     game = &world;
     game->GetSignals().envoys = this;
+    for (auto& [id, row] : players) row.influence.parent = &world.players.at(id);
 }
 
 void EnvoyOrders::Dispatch(Id recipient, Id sender, Id delta, Id previous, bool levy) {

@@ -8,6 +8,7 @@
 #include "c6/skip_turn.hpp"
 #include "c6/stats.hpp"
 #include "c6/upkeep.hpp"
+#include "c6/tourism.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -301,27 +302,15 @@ PlayerDiploInitParameters::PlayerDiploInitParameters() : scratch(false), seriali
 // Linux XP2 RVA 0x2428e40
 void PlayerDiplomacy::SetWarmongerScalingMultiplier(Int value_q8) { warmonger_scaling_q8 = value_q8; }
 
-// Partial. The obsolete promise and discussion lists and WMD counters are not modeled.
 // Linux XP2 RVA 0x2a9db60
 void PlayerDiplomacy::Reset(const PlayerDiploInitParameters& init) {
     visibility.fill(0);
     visibility_source.fill(-1);
     alliance_points.assign(64, 0);
     auto& war = state->proposals.world;
-    if (player != initialization::Initializer::scratch_id) {
-        auto& owner = war.players.at(player);
-        owner.banned.assign(war.rules.size(), 0);
-        owner.banned_for.clear();
-        owner.converted_by.fill(false);
-        if (auto* transfer = war.treaties().transfers) {
-            auto& row = transfer->diplomacy.at(player);
-            row.occupying.fill(false);
-            row.liberated.fill(0);
-            row.razed.fill(0);
-            row.no_penalties = false;
-            row.relations = this;
-        }
-    }
+    const bool scratch = player == initialization::Initializer::scratch_id;
+    auto& owner = scratch ? state->scratch_war : war.players.at(player);
+    owner.banned.assign(war.rules.size(), 0);
     gossip.clear();
     additions.clear();
     promises.clear();
@@ -331,15 +320,27 @@ void PlayerDiplomacy::Reset(const PlayerDiploInitParameters& init) {
     movement_modifiers.clear();
     combat_modifiers.clear();
     action_overrides.clear();
+    owner.banned_for.clear();
     enforce_borders = false;
     delegation.fill(false);
     embassy.fill(false);
     friendly_meeting.fill(false);
     open_borders_from.fill(0);
     borders_closed_turn.fill(-1);
+    auto* occupation = scratch ? &state->scratch_occupation : nullptr;
+    if (!scratch && war.treaties().transfers) occupation = &war.treaties().transfers->diplomacy.at(player);
+    if (occupation) {
+        occupation->relations = this;
+        occupation->liberated.fill(0);
+        occupation->razed.fill(0);
+        occupation->occupying.fill(false);
+    }
     tiles_culture_bombed.fill(0);
+    nukes_used_against.fill(0);
+    owner.converted_by.fill(false);
     met_era.fill(-1);
     available_casus_belli.fill({});
+    for (auto& row : discussions) row.assign(state->discussion_count, false);
     denounced_turn.fill(-1);
     per_delegation.assign(state->yield_count, 0);
     per_embassy.assign(state->yield_count, 0);
@@ -351,19 +352,21 @@ void PlayerDiplomacy::Reset(const PlayerDiploInitParameters& init) {
     max_warmonger_percent = INT32_MAX;
     grievance_generation_modifier = grievance_decay_modifier = 0;
     warmonger_scaling_q8 = 256;
+    if (occupation) occupation->SetNoOccupationPenalties(false);
     shared_visibility = grievance_decay_disabled = false;
     favor_per_delegation = favor_per_embassy = 0;
     alliance_culture = alliance_envoys = alliance_pressure = alliance_science = alliance_faith = 0;
     alliance_modifier = trade_modifier = common_enemy_modifier = alliance_research_turns = 0;
+    if (auto* visitor = state->tourism.at(player)) visitor->SetAllianceTourismMultiplier(0);
     source_turn.fill(0);
     wars_declared = surprise_wars = 0;
     blackboard.Uninitialize();
     blackboard.Initialize(*this, state->contacts.game.gameplay, init.scratch, init.serialization);
+    if (auto* losses = state->city_weariness.at(player)) losses->entries.clear();
     messages.clear();
     blocked_entry.assign(state->unit_count, false);
 }
 
-// Partial. The WMD listener and archive diagnostics are outside this simulation.
 // Linux XP2 RVA 0x2aa0ef0
 void PlayerDiplomacy::Initialize(Int owner, DiplomacyState& world, const PlayerDiploInitParameters& init) {
     player = owner;
@@ -380,6 +383,8 @@ void PlayerDiplomacy::Initialize(Int owner, DiplomacyState& world, const PlayerD
         if (auto* transfers = world.proposals.world.treaties().transfers)
             world.cities.at(owner) = &transfers->cities.players[owner];
         auto& s = game.GetSignals();
+        for (auto& unsubscribe : subscriptions) unsubscribe();
+        subscriptions.clear();
         const auto listen = [this](auto& event, auto callback) {
             subscriptions.push_back(event.Subscribe(std::move(callback)));
         };
@@ -391,6 +396,7 @@ void PlayerDiplomacy::Initialize(Int owner, DiplomacyState& world, const PlayerD
         listen(s.civic_culturevated, [this](Int a, Int civic) { CivicCulturevated(a, civic); });
         listen(s.player_turn_start, [this](Int a) { OnPlayerTurnStart(a, current_turn(), state->proposals.world); });
         listen(s.city_built, [this](const auto* city, bool transfer) { OnCityBuilt(*city, transfer); });
+        listen(s.nuke_used, [this](Int a, PlotCoord p, Int type) { OnNukeUsed(a, p, type); });
         listen(s.city_occupied, [this](Int a, const auto* city) { OnCityOccupied(a, *city); });
         listen(s.last_occupied, [this](Int a, const auto* city) { OnLastCityOccupied(a, *city); });
         listen(s.city_liberated, [this](Int a, const auto* city) { OnCityLiberated(a, *city); });
@@ -713,6 +719,34 @@ void PlayerDiplomacy::OnCityReturned(Int previous, const found_city::Record& cit
     ForgiveGrievancesFromPlayer(previous, Int(0u - Id(amount)), relations, current_turn(),
         "LOC_DIPLO_GRIEVANCE_LOG_CITY_RETURNED", city.name.c_str());
 }
+
+// Linux XP2 RVA 0x2aa2070
+void PlayerDiplomacy::OnNukeUsed(Int actor, PlotCoord, Int) {
+    auto& game = state->contacts.game;
+    if (game.EditValidPlayer(actor) && game.turn_state(actor).IsAlive() &&
+        state->contacts.relations.IsAtWar(player, actor)) {
+        auto& count = nukes_used_against.at(actor);
+        count = add(count, 1);
+    }
+}
+
+// Linux XP2 RVA 0x206df80
+Int PlayerDiplomacy::NukesUsedAgainstMe(Int other) const { return nukes_used_against.at(other); }
+
+// Linux XP2 RVA 0x2429330
+Int PlayerDiplomacy::GetTurnLastWarInitiated() const { return source_turn[initiated]; }
+
+// Linux XP2 RVA 0x2429340
+Int PlayerDiplomacy::GetTurnLastWarReceived() const { return source_turn[received]; }
+
+// Linux XP2 RVA 0x2423680
+Int PlayerDiplomacy::GetTurnLastSurpriseWarInitiated() const { return source_turn[surprise]; }
+
+// Linux XP2 RVA 0x2429320
+Int PlayerDiplomacy::GetNumWarsDeclared() const { return wars_declared; }
+
+// Linux XP2 RVA 0x2423670
+Int PlayerDiplomacy::GetNumSurpriseWarsDeclared() const { return surprise_wars; }
 
 // Linux XP2 RVA 0x2aadee0
 void PlayerDiplomacy::OnWarDeclared(Int actor, Int target, Id type, bool) {

@@ -506,6 +506,11 @@ void TestMessages() {
 void TestTurn() {
     auto m = Game();
     PlayerDiplomacy p;
+    Check(!p.state && p.player == -1 && p.subscriptions.empty() && p.messages.empty() &&
+          p.blackboard.trackers.empty() && !p.blackboard.player, "diplomacy construction precedes initialization");
+    auto& board = p.GetBlackboard();
+    board.SetBool(3, 4, 5, true);
+    Check(&board == &p.EditBlackboard() && p.blackboard.GetBool(3, 4, 5), "mutable owned blackboard");
     p.player = 0;
     p.manager = &m;
     p.alive_majors = {2, 1, 3};
@@ -678,11 +683,6 @@ void test_0x2918960() {
 
 #if 0 // XP2 scaffold
 // GameCore::Player::Diplomacy
-// XP2 test 0x2a9eae0
-void test_0x2a9eae0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a9eae0";
-}
 // XP2 test 0x2aa0a90
 void test_0x2aa0a90() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -693,55 +693,10 @@ void test_0x2aa7920() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2aa7920";
 }
-// XP2 test 0x206df80
-void test_0x206df80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x206df80";
-}
-// XP2 test 0x2421780
-void test_0x2421780() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2421780";
-}
-// XP2 test 0x2910560
-void test_0x2910560() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2910560";
-}
 // XP2 test 0x2aaec30
 void test_0x2aaec30() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2aaec30";
-}
-// XP2 test 0x2429330
-void test_0x2429330() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2429330";
-}
-// XP2 test 0x2429340
-void test_0x2429340() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2429340";
-}
-// XP2 test 0x2423680
-void test_0x2423680() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2423680";
-}
-// XP2 test 0x2429320
-void test_0x2429320() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2429320";
-}
-// XP2 test 0x2423670
-void test_0x2423670() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2423670";
-}
-// XP2 test 0x2aa2070
-void test_0x2aa2070() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2aa2070";
 }
 #endif // XP2 scaffold
 

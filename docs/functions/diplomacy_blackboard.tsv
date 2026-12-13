@@ -41,3 +41,5 @@ rva	implementation	test	status	limits
 0x2adc5d0	c6::diplomacy::DiplomacyBlackboard::GetBool	tests/diplomacy_blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
 0x2adc690	c6::diplomacy::DiplomacyBlackboard::GetBool	tests/diplomacy_blackboard.cpp Records	implemented	Missing rows return a shared zero
 0x2adc700	c6::diplomacy::DiplomacyBlackboard::SetBool	tests/diplomacy_blackboard.cpp Records	implemented	Lazily create zero-initialized 64-slot row
+0x2aca960	c6::diplomacy::DiplomaticModifierTracker::DiplomaticModifierTracker	tests/diplomacy_blackboard.cpp Tracker	implemented	Copies label, counters and signed Q8 values.
+0x2910560	c6::diplomacy::PlayerDiplomacy::GetBlackboard	tests/diplomacy.cpp TestTurn	implemented	Mutable access to the owned board.

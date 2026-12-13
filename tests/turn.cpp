@@ -2502,7 +2502,10 @@ void test_managed_upkeep() {
     host.manager.player_eras = &era;
     diplomacy::Manager sessions;
     f.diplomacy = &sessions;
-    diplomacy::PlayerDiplomacy relations{.player = 0, .manager = &sessions, .alive_majors = {0, 1}};
+    diplomacy::PlayerDiplomacy relations;
+    relations.player = 0;
+    relations.manager = &sessions;
+    relations.alive_majors = {0, 1};
     diplomacy::WarContext wars{context};
     sessions.wars = &wars;
     relations.promises[1][123].turn = 10;

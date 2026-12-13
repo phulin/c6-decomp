@@ -32,8 +32,8 @@ rva	implementation	test	status	limits
 0x23a1490	c6::diplomacy::AddDiploYieldModifier::SupportsRemove	tests/diplomacy_state.cpp yields_and_effects	implemented	True
 0x2ab4410	c6::diplomacy::PlayerDiploInitParameters::PlayerDiploInitParameters	tests/diplomacy_state.cpp lifecycle	implemented	Both flags initially clear
 0x2428e40	c6::diplomacy::PlayerDiplomacy::SetWarmongerScalingMultiplier	tests/diplomacy_state.cpp lifecycle	implemented	Raw signed Q8
-0x2a9db60	c6::diplomacy::PlayerDiplomacy::Reset	tests/diplomacy_state.cpp lifecycle	partial	Obsolete promise and discussion storage, WMD counters and unresolved archive fields omitted
-0x2aa0ef0	c6::diplomacy::PlayerDiplomacy::Initialize	tests/diplomacy_state.cpp lifecycle	partial	Fifteen game signal subscriptions, two ordinary blackboard passes. WMD listener and archive debug mode omitted
+0x2a9db60	c6::diplomacy::PlayerDiplomacy::Reset	tests/diplomacy_state.cpp lifecycle, conflict_events	implemented	Supply definition counts, transfers, tourism and city weariness. Scratch uses separate action and occupation records.
+0x2aa0ef0	c6::diplomacy::PlayerDiplomacy::Initialize	tests/diplomacy_state.cpp lifecycle, conflict_events	implemented	Sixteen game signal subscriptions, two ordinary blackboard passes. Archive diagnostics are external.
 0x2aa2b80	c6::diplomacy::PlayerDiplomacy::Uninitialize	tests/diplomacy_state.cpp lifecycle	implemented	Disconnect modeled handles and release blackboard trackers
 0x2aa1a50	c6::diplomacy::PlayerDiplomacy::OnPlayerDestroyed	tests/diplomacy_state.cpp contacts	implemented	Ends war and clears current, past and incursion rows for other players
 0x2aa2b20	c6::diplomacy::PlayerDiplomacy::OnPlayerConnected	tests/diplomacy_state.cpp lifecycle	implemented	Only the connected human owner loses queued messages
@@ -64,3 +64,10 @@ rva	implementation	test	status	limits
 0x2aaa920	c6::diplomacy::PlayerDiplomacy::SetCanEnforceBorders	tests/diplomacy_state.cpp expulsion	implemented	Both transitions scan other living players and report inverse flag
 0x2aaaba0	c6::diplomacy::PlayerDiplomacy::IsEnforcingBorders	tests/diplomacy_state.cpp expulsion	implemented	Uses live open borders and alliance state
 0x2ab1030	c6::diplomacy::PlayerDiplomacy::SetBlockedEntry	tests/diplomacy_state.cpp expulsion	implemented	Every true write scans, even repeated ones. Supplied notice sink
+0x2aa2070	c6::diplomacy::PlayerDiplomacy::OnNukeUsed	tests/diplomacy_state.cpp conflict_events	implemented	Game supplies the event. Uses the live player roster and war table.
+0x206df80	c6::diplomacy::PlayerDiplomacy::NukesUsedAgainstMe	tests/diplomacy_state.cpp conflict_events	implemented	-
+0x2429330	c6::diplomacy::PlayerDiplomacy::GetTurnLastWarInitiated	tests/diplomacy_state.cpp declarations	implemented	-
+0x2429340	c6::diplomacy::PlayerDiplomacy::GetTurnLastWarReceived	tests/diplomacy_state.cpp declarations	implemented	-
+0x2423680	c6::diplomacy::PlayerDiplomacy::GetTurnLastSurpriseWarInitiated	tests/diplomacy_state.cpp declarations	implemented	-
+0x2429320	c6::diplomacy::PlayerDiplomacy::GetNumWarsDeclared	tests/diplomacy_state.cpp declarations	implemented	-
+0x2423670	c6::diplomacy::PlayerDiplomacy::GetNumSurpriseWarsDeclared	tests/diplomacy_state.cpp declarations	implemented	-

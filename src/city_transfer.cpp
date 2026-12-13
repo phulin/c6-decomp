@@ -247,6 +247,9 @@ void SetLastTransferType(Record& city, Hash type) {
     city.transfer = type;
 }
 
+// Linux XP2 RVA 0x2421780
+void Diplomacy::SetNoOccupationPenalties(bool value) { no_penalties = value; }
+
 // Linux XP2 RVA 0x289be70
 bool Diplomacy::IsNoOccupationPenalties() const {
     return no_penalties;

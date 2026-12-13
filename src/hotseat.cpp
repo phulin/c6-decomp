@@ -608,6 +608,7 @@ void GameSession::Hotseat::bind_government(Id id) {
     upkeep.culture_turn.policies = &state.policies;
     upkeep.culture_turn.context = &owner.policy_context;
     upkeep.influence.owner = id;
+    upkeep.influence.parent = &game.players[id];
     upkeep.influence_context.governments = influence_rows;
     state.culture.game_signals = &game.GetSignals();
     game.players[id].InitializeListeners(*this);

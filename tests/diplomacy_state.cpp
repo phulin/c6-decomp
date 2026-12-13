@@ -4,6 +4,7 @@
 #include "c6/congress.hpp"
 #include "c6/player_events.hpp"
 #include "c6/stats.hpp"
+#include "c6/tourism.hpp"
 #include "construction_fixture.hpp"
 
 #include <iostream>
@@ -105,7 +106,17 @@ void lifecycle() {
     p.delegation[2] = p.blocked_entry[1] = true;
     p.AddDiplomaticCombatModifier(2, 3, 4, false);
     f.wars.rules[0].index = 0;
+    tourism::Player visitor{0};
+    visitor.SetAllianceTourismMultiplier(21);
+    CityWarWeariness losses;
+    losses.entries.push_back({7, 5});
+    f.state.tourism[0] = &visitor;
+    f.state.city_weariness[0] = &losses;
+    f.state.discussion_count = 3;
+    p.discussions[63] = {true, true};
     p.Reset(init);
+    check(!visitor.alliance_percent && losses.entries.empty() && p.discussions[0] == std::vector<bool>(3) &&
+          p.discussions[63] == std::vector<bool>(3), "reset clears bound effects and all discussion rows");
     check(f.gameplay.calls == 192 && p.warmonger_scaling_q8 == 256 && p.gossip.empty() &&
           !p.delegation[2] && !p.blocked_entry[1] && p.blocked_entry.size() == 4 && p.combat_modifiers.empty() &&
           p.denounced_turn[1] == -1 && f.wars.players[0].banned.size() == 1 && reports == 1, "reset state");
@@ -120,7 +131,13 @@ void lifecycle() {
     f.state.report = {};
     init.scratch = true;
     f.game.scratch_player.scratch = true;
+    f.state.scratch_war.converted_by[1] = true;
+    f.state.scratch_occupation.razed[1] = 2;
+    f.state.scratch_occupation.SetNoOccupationPenalties(true);
     f.state.scratch.Initialize(64, f.state, init);
+    check(f.state.scratch_war.banned == std::vector<Int>(1) && !f.state.scratch_war.converted_by[1] &&
+          !f.state.scratch_occupation.razed[1] && !f.state.scratch_occupation.IsNoOccupationPenalties(),
+          "scratch has independent action and occupation state");
     check(f.state.scratch.subscriptions.empty() && f.gameplay.calls == 192 &&
           &GetPlayer(f.state.scratch) == &f.game.scratch_player, "scratch skips registration and draws");
     f.state.scratch.Uninitialize();
@@ -132,6 +149,39 @@ void lifecycle() {
           f.gameplay.calls == 192, "initializer binds the component and forwards the load flag");
     f.game.UninitializePlayerInstance(0);
     check(p.subscriptions.empty() && !p.state, "player teardown unsubscribes diplomacy");
+}
+
+void conflict_events() {
+    Fixture f;
+    auto& p = f.owner;
+    auto& signals = f.game.GetSignals();
+    PlayerDiploInitParameters init;
+    init.serialization = true;
+    p.Initialize(0, f.state, init);
+    f.game.player_to_index[1] = 1;
+    check(p.subscriptions.size() == 16, "reinitialization replaces all diplomacy subscriptions");
+    p.OnNukeUsed(1, {2, 3}, 9);
+    check(!p.NukesUsedAgainstMe(1), "peace ignores event");
+    f.terms.SetAtWar(f.context, 0, 1, Int(war::surprise));
+    p.OnNukeUsed(1, {2, 3}, 9);
+    signals.nuke_used.Emit(1, {7, 8}, 0);
+    check(p.NukesUsedAgainstMe(1) == 2 && !f.players[2].NukesUsedAgainstMe(1),
+          "all opposing players count the event regardless of location");
+    f.game.player_to_index[1] = -1;
+    signals.nuke_used.Emit(1, {}, 0);
+    f.game.player_to_index[1] = 1;
+    f.processor.players[1].alive = false;
+    signals.nuke_used.Emit(1, {}, 0);
+    check(p.NukesUsedAgainstMe(1) == 2, "eliminated actor");
+    f.processor.players[1].alive = true;
+    p.nukes_used_against[1] = INT32_MAX;
+    signals.nuke_used.Emit(1, {}, 0);
+    check(p.NukesUsedAgainstMe(1) == INT32_MIN, "signed counter rollover");
+    p.Reset(init);
+    check(!p.NukesUsedAgainstMe(1) && !f.gameplay.calls, "reset clears counters without loading draws");
+    p.Uninitialize();
+    signals.nuke_used.Emit(1, {}, 0);
+    check(!p.NukesUsedAgainstMe(1), "listener removed on teardown");
 }
 
 void player_reset() {
@@ -376,11 +426,11 @@ void declarations() {
     f.state.defensive = 100;
     auto& p = f.owner;
     p.OnWarDeclared(0, 1, war::surprise, false);
-    check(p.wars_declared == 1 && p.surprise_wars == 1 && p.source_turn[2] == 12 &&
-          p.source_turn[4] == 12, "declarer timestamps");
+    check(p.GetNumWarsDeclared() == 1 && p.GetNumSurpriseWarsDeclared() == 1 && p.GetTurnLastWarInitiated() == 12 &&
+          p.GetTurnLastSurpriseWarInitiated() == 12, "declarer timestamps");
     auto& target = f.players[1];
     target.OnWarDeclared(0, 1, war::surprise, true);
-    check(target.source_turn[3] == 12 && f.relations.GetGrievanceScore(1, 0) == 47, "target grievance");
+    check(target.GetTurnLastWarReceived() == 12 && f.relations.GetGrievanceScore(1, 0) == 47, "target grievance");
     int warnings = 0;
     f.state.grievance_notice = [&](Int observer, Int actor, Int victim, Int amount) {
         check(observer == 2 && actor == 0 && victim == 1 && amount == 23, "grievance message");
@@ -495,6 +545,7 @@ void expulsion() {
 
 int main() try {
     lifecycle();
+    conflict_events();
     player_reset();
     contacts();
     yields_and_effects();

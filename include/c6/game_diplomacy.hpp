@@ -75,14 +75,8 @@ public:
 namespace GameCore::Game {
 struct GrievanceLogItem {
 public:
-    // XP2 declaration 0x298a490  stock constructor
-    GrievanceLogItem(const GameCore::Game::GrievanceLogItem &);
-    // XP2 declaration 0x298a560  stock constructor
-    GrievanceLogItem(GameCore::Game::GrievanceLogItem &&);
     // XP2 declaration 0x298a660
     ~GrievanceLogItem();
-    // XP2 declaration 0x2992700
-    GrievanceLogItem();
     // XP2 declaration 0x2988a30
     AutoVariableString toString() const;
     GameCore::PlayerTypes m_eTarget;  // offset 0x0

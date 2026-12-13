@@ -942,6 +942,8 @@ void city_effects() {
     o.OnCityToken(f.cities, record, sender, rival, 2);
     check(!f.gameplay.calls && target.tokens.empty(), "ignore null sender and foreign recipients");
     o.BindGame(f.game);
+    check(&o.players.at(sender).influence.EditPlayer() == &f.game.players[sender] &&
+          &o.players.at(city).influence.EditPlayer() == &f.game.players[city], "live influence parents");
     o.SetTokensReceived(city, sender, 3);
     check(sight.GetVisibility(sender).GetVisibilityCount(4) == 2 &&
           sight.GetVisibility(city).HasOutgoingVisibilityTo(sender) &&

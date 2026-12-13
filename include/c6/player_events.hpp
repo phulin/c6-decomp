@@ -39,6 +39,7 @@ struct GameSignals {
     Signal<Id, Id> government_enacted, government_retracted;
     Signal<Id, Id> tech_researched, civic_culturevated;
     Signal<Id> player_destroyed;
+    Signal<Id, PlotCoord, Id> nuke_used;
     Signal<Id, const City*> city_liberated;
     Signal<Id, const City*> city_conquered{};
     Signal<Id, const City*> city_occupied{}, last_occupied{}, city_ceded{}, city_razed{}, city_returned{};

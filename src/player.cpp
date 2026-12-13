@@ -435,7 +435,9 @@ const influence::PlayerInfluence* Player::GetInfluence() const {
 // Linux XP2 RVA 0x208ec80
 influence::PlayerInfluence* Player::EditInfluence() {
     auto* active = active_upkeep();
-    return active ? &active->influence : nullptr;
+    if (!active) return nullptr;
+    active->influence.parent = this;
+    return &active->influence;
 }
 
 // Linux XP2 RVA 0x20a1090
@@ -1030,8 +1032,10 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
                 points->Initialize(points->EditPlayer());
             break;
         case Kind::influence:
-            if (auto* envoys = envoys_for(player))
+            if (auto* envoys = envoys_for(player)) {
+                envoys->influence.parent = &player;
                 envoys->Initialize(id, static_cast<Hash>(envoys->yield_per_given_token.size()));
+            }
             break;
         case Kind::quests:
             if (auto* quests = player.EditQuests(); quests && quests->parent)

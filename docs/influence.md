@@ -27,6 +27,11 @@ Linux XP2 Steam build 15296837, `libGameCore_XP2.so` SHA-256 `a0b6611f45ed28fa7b
 
 The GNU constructor symbols share RVA `0x2b1f5f0`. The default `PlayerInfluence`, [EnvoyPlayer](envoy_orders.md) and levy records together represent one component. The parent starts absent, the suzerain and levy counter start at −1, and the considered flag starts true. The simulation keeps fixed storage for the 64 player slots and sizes three Q8 yield vectors from the loaded definition count. Archive registration and memory layout are outside the simulation.
 
+`PlayerInfluence::EditPlayer` returns the player instance bound during
+player initialization, envoy game binding or hotseat setup. Standalone
+influence snapshots can still use the numeric owner ID. Accessing an
+unbound parent raises a local error.
+
 Call `EnvoyPlayer::Initialize` on a fresh set of records. It binds the parent by slot ID, calls the optional logging hook, resets gameplay fields and sets the initialization flag. A repeated call leaves the binding and state alone. Reset at `0x2b202b0` preserves the parent, the initialization flag and the current considered flag. It clears balances, modifiers, receipt histories, restrictions, discounts, copy counters, yield rates, control and levy state without invoking gameplay setters. Uninitialization at `0x2b206f0` clears only real, virtual, modifier, maximum and blocked sender entries and drops the initialization flag. Existing callers supplying initialized snapshots can still populate the fields directly.
 
 `CheckSendTokenNotification` at `0x2b20be0` always requests type `0x579b28d1` for the owning player. It has no eligibility, balance or considered test. The observer receives the state, including the bound owner ID, and the request. Award, government, consideration and turn calls use this same boundary.

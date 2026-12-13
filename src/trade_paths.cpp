@@ -347,7 +347,17 @@ MovementPathFinder* Movement::AcquirePathFinder() {
     }
 }
 
+// Linux XP2 RVA 0x2bfd3a0
+Movement& Movement::Edit(const Manager& game) { return game.movement; }
+
+// Linux XP2 RVA 0x2bf9580
+PathfinderCachingJob::PathfinderCachingJob(Manager& owner) : game(owner) {}
+
+// Linux XP2 RVA 0x2c04f20
+PathfinderCachingJob::PathfinderCachingJob(const PathfinderCachingJob&) = default;
+
 Movement& Manager::PathFinders() const {
+    auto& movement = Movement::Edit(*this);
     if (movement.map != &map || movement.finders.size() != movement.GetMaxPathFinders())
         movement.Initialize(map);
     return movement;
@@ -396,7 +406,7 @@ void PathfinderCachingJob::Execute(MovementPathFinder* finder, WorkEntry& entry)
         auto nodes = game.effects.test_path(entry.edge->origin.AsCityID(), entry.edge->destination.AsCityID());
         if (!nodes) return;
         result = std::move(*nodes);
-    } else if (!game.movement.TestPath(finder, game, entry.owner, entry.from, entry.to, 0, &result)) {
+    } else if (!Movement::Edit(game).TestPath(finder, game, entry.owner, entry.from, entry.to, 0, &result)) {
         return;
     }
     if (entry.edge) entry.edge->AddNewPathFromCacheResult(game.map, result);
@@ -404,7 +414,7 @@ void PathfinderCachingJob::Execute(MovementPathFinder* finder, WorkEntry& entry)
 
 // Linux XP2 RVA 0x2bf9630
 void PathfinderCachingJob::Execute() {
-    auto* finder = game.movement.AcquirePathFinder();
+    auto* finder = Movement::Edit(game).AcquirePathFinder();
     if (!finder) return;
     Release release{finder};
     for (std::size_t i = 0; i < claims->size(); ++i) {
@@ -551,10 +561,6 @@ c6::trade::Movement::~Movement() {
 GameCore::Trade::Movement & c6::trade::Movement::GetInstance() {
     throw "TODO: reconstruct 0x26677e0";
 }
-// XP2 pending 0x2bfd3a0
-GameCore::Trade::Movement & c6::trade::Movement::Edit() {
-    throw "TODO: reconstruct 0x2bfd3a0";
-}
 // XP2 pending 0x2c10730
 int c6::trade::Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, GameCore::FixedPoint cost) {
     throw "TODO: reconstruct 0x2c10730";
@@ -575,14 +581,6 @@ c6::trade::MovementPathFinder::~MovementPathFinder() {
 
 #if 0 // XP2 scaffold
 // GameCore::Trade::PathfinderCachingJob
-// XP2 pending 0x2c04f20
-c6::trade::PathfinderCachingJob::PathfinderCachingJob(const GameCore::Trade::PathfinderCachingJob &) {
-    throw "TODO: reconstruct 0x2c04f20";
-}
-// XP2 pending 0x2bf9580
-c6::trade::PathfinderCachingJob::PathfinderCachingJob() {
-    throw "TODO: reconstruct 0x2bf9580";
-}
 // XP2 pending 0x2bf95d0
 c6::trade::PathfinderCachingJob::~PathfinderCachingJob() {
     throw "TODO: reconstruct 0x2bf95d0";

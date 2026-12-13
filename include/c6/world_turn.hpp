@@ -42,6 +42,7 @@ using RiverComponent = ManagerBinding<map_turn::RiverManager>;
 
 struct TradeComponent final : ManagerBinding<trade::Manager> {
     using ManagerBinding::ManagerBinding;
+    static const trade::Manager* Get(const Game&);
     static trade::Manager* Edit(Game&);
     static void RegisterComponent(Game&, const char*, Factory);
 };

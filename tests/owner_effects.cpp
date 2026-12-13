@@ -76,7 +76,8 @@ int main() {
     route.expected = routes.EditRoute(start, end);
     auto link = std::make_shared<ev::TradeRouteObject>(f.objects, routes, start, end);
     dispatch(route, link);
-    routes.graph.RemoveRouteByCityPair(start, end, entry);
+    trade::CityRouteInfo removed;
+    routes.graph.RemoveRouteByCityPair(start, end, removed);
     missing(route, link);
 
     Governor governor;

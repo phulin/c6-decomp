@@ -168,7 +168,7 @@ void occupation() {
     check(second.identity.capital && second.buildings.HasBuilding(1) && !third.identity.capital,
           "first largest eligible city receives the palace");
     f.cities.SetAsCapital(second, false);
-    diplomacy.no_penalties = true;
+    diplomacy.SetNoOccupationPenalties(true);
     check(diplomacy.IsNoOccupationPenalties() && !world.IsOccupied(first_city, false) &&
           world.IsOccupied(first_city, true), "raw occupation ignores exemption");
     world.FindandMovetoNewCapital(0);
@@ -2506,7 +2506,7 @@ void player_views() {
 
         check(view.GetTrade() == &routes && p.EditTrade() == &routes &&
               view.GetResources() == &resources && p.EditResources() == &resources &&
-              view.GetInfluence() == &influence && p.EditInfluence() == &influence,
+              view.GetInfluence() == &influence && p.EditInfluence() == &influence && &influence.EditPlayer() == &p,
               "trade, resources and influence borrow the active managers");
         check(view.GetStats() == &stats && p.EditStats() == &stats &&
               view.GetDiplomacy() == &diplo && p.EditDiplomacy() == &diplo &&

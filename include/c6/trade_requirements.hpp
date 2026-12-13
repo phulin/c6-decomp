@@ -29,6 +29,7 @@ struct RouteQueries {
 
 class AllianceCityHasRouteBetweenAllies final : public requirements::SimpleRequirement {
 public:
+    // Linux XP2 RVA 0x25a4fe0
     explicit AllianceCityHasRouteBetweenAllies(RouteQueries queries) : queries_(std::move(queries)) {}
     ~AllianceCityHasRouteBetweenAllies() override;
     static std::string_view GetTypeName();
@@ -46,8 +47,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::AllianceCityHasRouteBetweenAllies
 public:
-    // XP2 declaration 0x25a4fe0
-    AllianceCityHasRouteBetweenAllies();
     // XP2 declaration 0x23afb30
     // XP2 declaration 0x23afbb0
     virtual ~AllianceCityHasRouteBetweenAllies();  // virtual slot 0

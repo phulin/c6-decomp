@@ -110,6 +110,7 @@ struct Diplomacy {
     [[nodiscard]] Int GetNumCitiesLiberated(Int other) const;
     [[nodiscard]] Int GetNumCitiesRazed(Int other) const;
 
+    void SetNoOccupationPenalties(bool value);
     [[nodiscard]] bool IsNoOccupationPenalties() const;
     [[nodiscard]] bool IsOccupyingOriginalCity(Int other) const;
     [[nodiscard]] Int DisposeOfRebelledCity(const ActivationCity&) const;

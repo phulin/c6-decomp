@@ -89,6 +89,7 @@ public:
 };
 
 struct Movement {
+    static Movement& Edit(const Manager&);
     const Map* map = nullptr;
     std::vector<std::unique_ptr<MovementPathFinder>> finders{};
     void Initialize(const std::function<std::uint32_t(std::uint32_t, std::uint32_t)>& option);
@@ -128,8 +129,6 @@ public:
     static GameCore::Trade::Movement & GetInstance();
     // No separate body
     static const GameCore::Trade::Movement & Get();
-    // XP2 declaration 0x2bfd3a0  stock game-access
-    static GameCore::Trade::Movement & Edit();
     // XP2 declaration 0x2c10730
     int PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, GameCore::FixedPoint cost);
 #endif // XP2 scaffold
@@ -143,6 +142,8 @@ struct PathfinderCachingJob {
     };
     using Work = std::vector<WorkEntry>;
     using Claims = std::vector<long>;
+    explicit PathfinderCachingJob(Manager&);
+    PathfinderCachingJob(const PathfinderCachingJob&);
     Manager& game;
     Work* work = nullptr;
     Claims* claims = nullptr;
@@ -155,10 +156,6 @@ struct PathfinderCachingJob {
 #if 0 // XP2 scaffold
 // GameCore::Trade::PathfinderCachingJob
 public:
-    // XP2 declaration 0x2c04f20  stock constructor
-    PathfinderCachingJob(const GameCore::Trade::PathfinderCachingJob &);
-    // XP2 declaration 0x2bf9580  stock constructor
-    PathfinderCachingJob();
     // XP2 declaration 0x2bf95d0
     // XP2 declaration 0x2bf9600
     virtual ~PathfinderCachingJob();  // virtual slot 0
