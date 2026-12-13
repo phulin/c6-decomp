@@ -5,6 +5,7 @@
 #include <optional>
 
 namespace c6::initialization {
+struct GrantPlayer;
 struct UnitContainer;
 struct Occupant;
 }
@@ -30,6 +31,9 @@ struct Rebase {
     std::vector<RebaseMember> units{};
     // Resolve the new end-turn plot when using SetAirUnit.
     std::function<UnitEndPlot*(std::int32_t)> end_plot{};
+
+    // Bind when the operation managers use this player's starting units.
+    initialization::GrantPlayer* roster = nullptr;
 
     // Install borrowed callbacks. Keep this object alive and the unit list stable.
     void BindCapture();

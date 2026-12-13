@@ -248,11 +248,15 @@ std::int32_t Rebase::SetAirUnit(RebaseMember& member, PlotCoord destination,
     }
     manager.operations.SetLocation(destination);
     member.unit.location = destination;
-    if (manager.formation) manager.formation->location = destination;
+    if (manager.formation) {
+        manager.formation->location = destination;
+        if (roster) roster->formation_locations.at(manager.unit.formation.value()) = destination;
+    }
     const auto index = owner.map.GetPlotIndex(destination);
     member.unit.plot = end_plot(index);
     if (layer == -1) layer = manager.unit.layer;
     manager.unit.layer = layer;
+    if (roster) roster->units.at(key.id).layer = layer;
     occupants.AddUnit(key, destination, layer, owner.map);
     if (layer == 0) {
         ++layer_zero_counts[index];

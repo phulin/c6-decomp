@@ -11,4 +11,4 @@ rva	implementation	test	status	limits
 0x2bee230	c6::Rebase::GetReBaseLocations	tests/rebase.cpp locations	implemented	Ordered owner records, valid cities and nonnegative search radius.
 0x2beedb0	c6::Rebase::InspectImprovement	tests/rebase.cpp inspect	implemented	Owner visibility supplied. Occupation uses the improvement type.
 0x2c291b0	c6::RebaseMember::GetAirSlots	tests/rebase.cpp slots	implemented	Optional definition slots and signed adjustment.
-0x2c41520	c6::Rebase::SetAirUnit	tests/rebase.cpp placement, try_rebase	partial	Deployed aircraft with stable local visibility. Live sight and improvement bindings. Reports and additional entry effects supplied. Also partial in units.tsv and starting_grants.tsv.
+0x2c41520	c6::Rebase::SetAirUnit	tests/rebase.cpp placement, try_rebase, tests/deploy_operations.cpp start, queue_and_return	partial	Deployed aircraft with stable local visibility. Optional live roster layer and formation location. Live sight and improvement bindings. Reports and additional entry effects supplied. Also partial in units.tsv and starting_grants.tsv.
