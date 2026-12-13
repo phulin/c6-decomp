@@ -380,6 +380,27 @@ void queue_commands() {
     check(f.mover.activity == ops::awake && f.events.back().subtype == wake, "wake with empty queue");
 }
 
+void priority_requests() {
+    Manager manager;
+    check(PriorityTarget::MakeRequest(manager).runtime_id == -1, "missing priority registration");
+    PriorityTarget handler(nullptr);
+    check(handler.GetHash() == 0x940a6c81 && PriorityTarget::Create(nullptr)->GetHash() == priority_target,
+          "priority constructor and factory");
+    PriorityTarget::Register(manager);
+    check(dynamic_cast<PriorityTarget*>(manager.GetHandler(0)), "direct priority registration");
+    manager.Initialize();
+    auto request = PriorityTarget::MakeRequest(manager);
+    check(request.runtime_id == 37 && !PriorityTarget::GetParameters(request.parameters) &&
+          dynamic_cast<PriorityTarget*>(manager.GetHandler(37)), "typed priority request only sets slot");
+    request.parameters = handler.MakeParameters();
+    auto* params = PriorityTarget::GetParameters(request.parameters);
+    check(params && params == request.parameters.get() && !params->target.IsValid() && !params->modifiers,
+          "fresh priority location");
+    check(manager.MakeRequest(priority_target, {{{0x97b20a17, 16}}}, request) &&
+          PriorityTarget::GetParameters(request.parameters)->modifiers == 16,
+          "priority location factory works without combat bindings");
+}
+
 void requests() {
     Manager m;
     m.Initialize();
@@ -687,6 +708,7 @@ void external_selection() {
 
 int main() {
     registration();
+    priority_requests();
     command_messages();
     dispatch();
     cycling();

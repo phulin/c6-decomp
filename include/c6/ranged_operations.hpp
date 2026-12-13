@@ -191,6 +191,8 @@ struct World {
     [[nodiscard]] bool CanAttackTarget(const Actor&, Id player, const Site*, Type) const;
     [[nodiscard]] bool CanAttackTarget(const Actor&, const Site&, Type) const;
     [[nodiscard]] bool CanAttackTarget(const Actor&, const Actor&, Type) const;
+    [[nodiscard]] bool TestPriorityTargetAttackInto(const Actor&, PlotCoord) const;
+    bool PriorityTargetAttackInto(Actor&, PlotCoord) const;
     [[nodiscard]] bool TestRangedAttackInto(const Actor&, PlotCoord) const;
     bool RangedAttackInto(Actor&, PlotCoord) const;
     bool RangedAttackInto(Actor&, Id x, Id y) const;
@@ -217,7 +219,7 @@ private:
     void generate_air_strike(Results&, Type) const;
     void resolve_support(const Results&, Id initial_damage) const;
     void pillage_location(const Results&, const Map::Plot&) const;
-    const Unit* best_defender(const Actor&, PlotCoord) const;
+    const Unit* best_defender(const Actor&, PlotCoord, Hash flags = 1) const;
     const Unit* melee_defender(const Actor&, PlotCoord) const;
     Id melee_move_cost(Actor&, PlotCoord) const;
     void advance(const Results&, PlotCoord, bool captured) const;
@@ -233,6 +235,25 @@ private:
 [[nodiscard]] bool CanFightWhileEmbarked(const Unit&, Type);
 [[nodiscard]] Id CalculateExperienceEarned(const Results&, bool attacking, bool kill);
 void ChangeDamage(District*, Id delta, Hash defense, Id owner, Id turn);
+
+[[nodiscard]] bool CanBypassCombatUnits(const Unit&);
+void SetBypassCombatUnits(Unit&, bool);
+[[nodiscard]] bool CanFightWhileEmbarked(const Unit&);
+void SetFightWhileEmbarked(Unit&, bool);
+
+struct AdjustUnitBypassCombatUnit {
+    Id enabled = 0;
+    bool Initialize(std::optional<bool> bypass);
+    bool Apply(Unit&) const;
+    bool Remove(Unit&) const;
+};
+
+struct AdjustUnitFightWhileEmbarked {
+    Id enabled = 0;
+    bool Initialize(std::optional<bool> can_fight);
+    bool Apply(Unit&) const;
+    bool Remove(Unit&) const;
+};
 
 struct AirAttack final : ops::BaseHandler {
     World& world;

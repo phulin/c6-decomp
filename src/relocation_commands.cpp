@@ -65,7 +65,7 @@ bool AdjustUnitJumpAbility::Remove(movement::Unit& unit) const {
 
 namespace {
 namespace ops = skip_turn;
-constexpr Hash priority_target = 0x940a6c81;
+using unit_commands::priority_target;
 constexpr std::string_view full_moves = "LOC_UNITCOMMAND_PARADROP_FAILURE_REQUIRES_FULL_MOVEMENT";
 constexpr std::string_view in_zoc = "LOC_UNITCOMMAND_PARADROP_FAILURE_IN_ZOC";
 

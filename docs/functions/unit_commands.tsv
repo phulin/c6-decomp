@@ -30,6 +30,15 @@ rva	implementation	test	status	limits
 0x2d8ba80	c6::unit_commands::Manager::MakeParameters	tests/unit_commands.cpp requests	implemented	-
 0x2d8bb00	c6::unit_commands::Manager::HoldCycling	tests/unit_commands.cpp cycling	implemented	Loaded hold-cycling definitions supplied by hash.
 0x2d8bc30	c6::unit_commands::Manager::Register	tests/unit_commands.cpp registration	implemented	-
+0x2d8ea10	c6::unit_commands::PriorityTarget::Register	tests/unit_commands.cpp priority_requests	implemented	Borrows the command manager's ranged world.
+0x2d8ea90	c6::unit_commands::PriorityTarget::Create	tests/unit_commands.cpp priority_requests	implemented	-
+0x2d8ead0	c6::unit_commands::PriorityTarget::PriorityTarget	tests/unit_commands.cpp priority_requests	implemented	-
+0x2d8eaf0	c6::unit_commands::PriorityTarget::CanStart	tests/ranged_operations.cpp priority_eligibility, priority_targets	implemented	Bound placement, sight and live actors. Nonnegative range for enumeration.
+0x2d8efd0	c6::unit_commands::PriorityTarget::Start	tests/ranged_operations.cpp priority_start	implemented	Requires location payload. Shared combat world, player movement and command events.
+0x2d8f0d0	c6::unit_commands::PriorityTarget::MakeRequest	tests/unit_commands.cpp priority_requests	implemented	Typed helper sets the slot only.
+0x2d8f120	c6::unit_commands::PriorityTarget::MakeParameters	tests/unit_commands.cpp priority_requests	implemented	Shared location payload.
+0x2d8f2a0	c6::unit_commands::PriorityTarget::VisitNeighbor	tests/ranged_operations.cpp priority_targets	implemented	CanStart callback. Supplied map and visibility.
+0x2d8f3d0	c6::unit_commands::PriorityTarget::GetParameters	tests/unit_commands.cpp priority_requests	implemented	Assumes the registered location type.
 0x2d8fa50	c6::unit_commands::Promote::ClassParameters::Read	tests/unit_commands.cpp requests	implemented	-
 0x2d8fa80	c6::unit_commands::Promote::GetCommandType	tests/unit_commands.cpp requests	implemented	-
 0x2d8faa0	c6::unit_commands::Promote::Promote	tests/unit_commands.cpp requests	implemented	-

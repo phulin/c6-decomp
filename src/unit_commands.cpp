@@ -4,6 +4,8 @@
 #include "c6/great_activation.hpp"
 #include "c6/production_commands.hpp"
 #include "c6/relocation_commands.hpp"
+#include "c6/ranged_operations.hpp"
+#include "c6/visibility.hpp"
 #include "c6/religious_actions.hpp"
 #include "c6/trade_operations.hpp"
 #include "c6/fortify.hpp"
@@ -138,6 +140,10 @@ bool Manager::RegisterBound(Hash hash, bool expansion) {
         case project: production_commands::ProjectProduction::Register(*this, *state); return true;
         }
     }
+    if (hash == priority_target) {
+        PriorityTarget::Register(*this);
+        return true;
+    }
     if (auto* state = worlds.relocation) {
         using namespace relocation_commands;
         if (&state->registry != this) throw std::invalid_argument("relocation registry mismatch");
@@ -220,7 +226,7 @@ void Manager::RegisterCommands() {
     RegisterExternal(0xba044881); // PetTheDog
     RegisterExternal(0xb3ec17d3); // ProjectProduction
     RegisterExternal(0xd854f833); // Paradrop
-    RegisterExternal(0x940a6c81); // PriorityTarget
+    RegisterExternal(priority_target);
     RegisterExternal(0xb45e3413); // SpreadDissent
     RegisterExternal(0xdc60e164, true); // XP2 CondemnHeretic
     RegisterExternal(0xb8e60f7f, true); // XP2 DistrictProduction
@@ -366,6 +372,111 @@ void Manager::Bind(ClanEntry& entry, std::function<Actor(TurnUnit&)> resolve) {
         auto actor = resolve(unit);
         Start(actor, request);
     };
+}
+
+// Linux XP2 RVA 0x2d8ead0
+PriorityTarget::PriorityTarget(ranged_operations::World* state) : BaseHandler(priority_target), world(state) {}
+
+// Linux XP2 RVA 0x2d8ea90
+std::unique_ptr<PriorityTarget> PriorityTarget::Create(ranged_operations::World* state) {
+    return std::make_unique<PriorityTarget>(state);
+}
+
+// Linux XP2 RVA 0x2d8ea10
+void PriorityTarget::Register(Manager& manager) {
+    manager.Register(Create(manager.worlds.ranged));
+}
+
+// Linux XP2 RVA 0x2d8f0d0
+Request PriorityTarget::MakeRequest(const Manager& manager) {
+    Request request;
+    request.runtime_id = manager.GetHandlerIDFromHash(priority_target);
+    return request;
+}
+
+// Linux XP2 RVA 0x2d8f120
+std::shared_ptr<Parameters> PriorityTarget::MakeParameters() const {
+    return std::make_shared<Location>();
+}
+
+// Linux XP2 RVA 0x2d8f3d0
+const PriorityTarget::Location* PriorityTarget::GetParameters(const std::shared_ptr<Parameters>& params) {
+    return static_cast<const Location*>(params.get());
+}
+
+namespace {
+bool in_range(const Map& map, PlotCoord from, PlotCoord target, Int range) {
+    return Map::GetPlotDistance(from, target, map.GetGridWidth(), map.GetGridHeight(),
+                                map.IsWrapX(), map.IsWrapY()) <= range;
+}
+}
+
+// Linux XP2 RVA 0x2d8f2a0
+void PriorityTarget::VisitNeighbor(const ranged_operations::Actor& a, PlotCoord origin, Int range,
+                                   const Map::Plot& plot, Targets& out) const {
+    if (!world) throw std::logic_error("Priority Target requires ranged combat bindings");
+    const auto owner = a.orders.unit.owner;
+    const auto target = plot.location;
+    if (!world->sight.visibility.GetVisibility(owner).IsVisible(target) ||
+        (range <= 2 && !world->sight.CanSeePlot(&a.xp.state.unit, owner, range, origin, target)) ||
+        !in_range(world->placement(a).map, origin, target, range)) return;
+    out.plots.push_back(plot.index);
+    const bool legal = world->TestPriorityTargetAttackInto(a, target);
+    out.types.push_back(legal ? 0x34fec04d : 0);
+    out.any |= legal;
+}
+
+// Linux XP2 RVA 0x2d8eaf0
+bool PriorityTarget::CanStart(const Actor& actor, const Command& command, bool preview, Values* out) {
+    if (!world) throw std::logic_error("Priority Target requires ranged combat bindings");
+    const auto& manager = actor.operations;
+    const auto& unit = manager.unit;
+    if (!unit.formation || !manager.formation || unit.GetMovesRemaining() <= 0) return false;
+    const auto& a = world->actor(unit);
+    if ((!a.GetCanAttackAfterMoving() && unit.HasMoved()) ||
+        (unit.domain == 2 && unit.embarked && !ranged_operations::CanFightWhileEmbarked(unit)) ||
+        !ranged_operations::CanBypassCombatUnits(unit) ||
+        (unit.ranged_combat <= 0 && unit.bombard_combat <= 0)) return false;
+    if (preview) return true;
+
+    const auto& rules = world->placement(a);
+    const auto origin = manager.operations.location;
+    if (rules.GetFriendlyUnitsOfTypeCount(rules.occupants(origin, unit.layer), false) >
+        manager.context.plot_unit_limit) return false;
+    const auto range = a.GetRange();
+    const auto* params = GetParameters(command.parameters);
+    if (params && params->target.IsValid()) {
+        const auto target = params->target;
+        return in_range(rules.map, origin, target, range) &&
+               world->sight.visibility.GetVisibility(unit.owner).GetRevealedState(target) ==
+                   visibility::State::visible &&
+               (range > 2 || world->sight.CanSeePlot(&actor.unit, unit.owner, range, origin, target)) &&
+               world->TestPriorityTargetAttackInto(a, target);
+    }
+    if (!out) return true;
+    if (range < 0) return false;
+    Targets targets;
+    rules.map.IterateNeighbors(origin.x, origin.y, range, [&](const auto* plot) {
+        VisitNeighbor(a, origin, range, *plot, targets);
+    });
+    if (!targets.plots.empty()) {
+        out->arrays[0x7341ab55] = std::move(targets.plots);
+        out->arrays[0x257d8b5f] = std::move(targets.types);
+    }
+    return targets.any;
+}
+
+// Linux XP2 RVA 0x2d8efd0
+void PriorityTarget::Start(Actor& actor, const Command& command) {
+    if (!world) throw std::logic_error("Priority Target requires ranged combat bindings");
+    const auto* params = GetParameters(command.parameters);
+    if (!params) throw std::invalid_argument("Priority Target requires location parameters");
+    auto& a = world->actor(actor.operations.unit);
+    if (world->TestPriorityTargetAttackInto(a, params->target))
+        world->PriorityTargetAttackInto(a, GetParameters(command.parameters)->target);
+    auto& player = world->sight.units.players.at(actor.unit.owner).movement;
+    player.FinishUnitMoves(actor.unit.id, world->reports);
+    BaseHandler::Start(actor, command);
 }
 
 // Linux XP2 RVA 0x2d91890

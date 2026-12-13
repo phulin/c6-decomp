@@ -11,18 +11,11 @@ using namespace c6::relocation_commands;
 namespace ops = skip_turn;
 namespace init = initialization;
 constexpr PlotCoord near{7, 6}, far{10, 6};
-constexpr Hash priority_target = 0x940a6c81;
+using unit_commands::priority_target;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
-
-// Only the parameter factory is needed for the two native typed request helpers.
-struct PriorityParameters final : BaseHandler {
-    PriorityParameters() : BaseHandler(priority_target) {}
-    std::shared_ptr<Parameters> MakeParameters() const override { return std::make_shared<Location>(); }
-    bool CanStart(const Actor&, const Command&, bool, Values*) override { return false; }
-};
 
 struct Fixture : test::ConstructionFixture, ops::Effects {
     unit_lifetime::Manager lifetime{cities};
@@ -235,7 +228,6 @@ void factories() {
 
 void requests() {
     Fixture f;
-    f.commands.Register(std::make_unique<PriorityParameters>());
     const auto verify = [&]<typename Handler>(Hash hash, Int slot) {
         Handler h(f.state);
         check(h.GetHash() == hash && h.GetCommandType(f.commands) == slot &&

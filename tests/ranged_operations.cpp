@@ -3,6 +3,7 @@
 #include "c6/relations.hpp"
 #include "c6/score.hpp"
 #include "c6/unit_pillage.hpp"
+#include "c6/unit_commands.hpp"
 #include "c6/visibility.hpp"
 #include "construction_fixture.hpp"
 
@@ -247,6 +248,27 @@ void actor_fields() {
           "formation attributes refreshed");
 }
 
+void priority_modifiers() {
+    Unit unit;
+    SetBypassCombatUnits(unit, true);
+    SetFightWhileEmbarked(unit, true);
+    check(CanBypassCombatUnits(unit) && CanFightWhileEmbarked(unit), "independent combat abilities");
+    AdjustUnitBypassCombatUnit bypass;
+    check(bypass.Initialize({}) && bypass.Apply(unit) && !CanBypassCombatUnits(unit) &&
+          CanFightWhileEmbarked(unit) && bypass.Remove(unit) && CanBypassCombatUnits(unit),
+          "missing Bypass defaults false, removal inverts it");
+    check(bypass.Initialize(true) && bypass.Apply(unit) && CanBypassCombatUnits(unit) &&
+          bypass.Remove(unit) && !CanBypassCombatUnits(unit), "bypass removal does not restore prior state");
+    AdjustUnitFightWhileEmbarked fight;
+    check(fight.Initialize({}) && fight.Apply(unit) && !CanFightWhileEmbarked(unit) &&
+          fight.Remove(unit) && CanFightWhileEmbarked(unit), "missing CanFight and inverse removal");
+    unit.domain = 2;
+    unit.embarked = true;
+    check(fight.Initialize(true) && fight.Apply(unit) && CanFightWhileEmbarked(unit, Type::ranged) &&
+          fight.Remove(unit) && !CanFightWhileEmbarked(unit, Type::ranged) && !CanBypassCombatUnits(unit),
+          "stock ability feeds the embarked ranged rule");
+}
+
 void legality() {
     Fixture f;
     auto& a = f.a.move;
@@ -314,6 +336,48 @@ void legality() {
     w.banned = [](Id, Hash) { return false; };
     check(w.CanAttackPlayer(shooter, 0, barbarian) && !w.TestRangedAttackInto(shooter, to),
           "declaration allowed but best-defender query requires war");
+}
+
+void priority_rules() {
+    Fixture f;
+    auto& w = f.combat_world;
+    auto& a = f.a.move;
+    auto& d = f.d.move;
+    const auto allowed = [&] { return w.TestPriorityTargetAttackInto(f.a.actor, to); };
+    SetBypassCombatUnits(a, true);
+    check(!allowed(), "priority cannot target combat units");
+    auto escort = d;
+    f.defenders.insert(f.defenders.begin(), &escort);
+    d.combat = f.d.unit.health.combat = 0;
+    d.formation_class = 1;
+    check(allowed(), "priority selects unarmed support behind a stronger escort");
+    a.attacks_remaining = 0;
+    check(!allowed(), "priority requires attack");
+    a.attacks_remaining = 1;
+    f.target.district = f.site;
+    check(!allowed(), "defensible district shields the support");
+    f.target.district->defensible = false;
+    check(allowed(), "nondefensible enemy district");
+    d.domain = 1;
+    check(!allowed(), "land attack skips air");
+    a.domain = 1;
+    f.a.actor.target_air = true;
+    check(allowed(), "air domain permitted by 0x29 flags");
+    a.domain = d.domain = 2;
+    a.bombard_combat = a.ranged_combat;
+    check(!allowed(), "priority test uses combat type even at a tie");
+    a.bombard_combat = 0;
+    d.formation_class = 2;
+    check(!allowed(), "unembarked civilian excluded");
+    d.embarked = true;
+    check(allowed(), "embarked civilian bypass");
+    d.hidden_visibility = true;
+    check(!allowed(), "hidden target filtered");
+    d.hidden_visibility = false;
+    std::ranges::fill(f.placement.relations.war_types, -1);
+    w.can_declare = [](Id, Id) { return true; };
+    w.banned = [](Id, Hash) { return false; };
+    check(!allowed() && f.gameplay.calls == 601, "priority requires war before declaration rules");
 }
 
 void targeting() {
@@ -598,6 +662,246 @@ void update() {
     a.unit.range = 0;
     check(!f.handler.Update(a.manager, node, data) && data.done && !data.action &&
           f.d.unit.health.damage == 29, "update repeats target test only");
+}
+
+namespace commands = unit_commands;
+
+struct PriorityFixture : Fixture {
+    commands::Manager commands;
+    unit_commands::Actor actor{a.manager, a.unit};
+    unit_commands::Request order;
+    unit_commands::Values args{{{unit_operations::key::x, to.x}, {unit_operations::key::y, to.y},
+                                {0x97b20a17, 16}}};
+    Id blocker_updates = 0;
+
+    PriorityFixture() {
+        commands.worlds.ranged = &combat_world;
+        commands.Initialize();
+        check(commands.MakeRequest(unit_commands::priority_target, args, order), "priority location request");
+        AdjustUnitBypassCombatUnit ability;
+        ability.Initialize(true);
+        ability.Apply(a.move);
+        d.move.combat = d.unit.health.combat = 0;
+        d.move.formation_class = 1;
+    }
+
+    unit_commands::PriorityTarget& handler() {
+        return dynamic_cast<unit_commands::PriorityTarget&>(*commands.GetHandler(37));
+    }
+    void Send(Id owner, Hash unit, ops::Event event) override {
+        if (event.type == unit_commands::command_started)
+            check(!a.move.remaining_q8 && owner == 0 && unit == archer &&
+                  event.subtype == unit_commands::priority_target, "finish unit before local command event");
+        events.push_back(event);
+    }
+    void UpdateEndTurnBlockingState(Id owner) override {
+        check(owner == 0 && !events.empty() && events.back().type == unit_commands::command_started,
+              "message updates blockers after command");
+        ++blocker_updates;
+    }
+};
+
+void priority_eligibility() {
+    PriorityFixture f;
+    auto& a = f.a;
+    auto& h = f.handler();
+    const auto allowed = [&](bool preview = false) { return h.CanStart(f.actor, f.order, preview, nullptr); };
+    check(allowed() && allowed(true), "priority accepts support with modifier 16 and no combat escort");
+    a.move.formation.reset();
+    check(!allowed(true), "priority needs formation");
+    a.move.formation = archer;
+    a.move.remaining_q8 = 511;
+    check(!allowed(true), "cannot fire after moving");
+    a.actor.attack_after_moving = true;
+    check(allowed(), "attack after moving");
+    a.move.remaining_q8 = 0;
+    check(!allowed(true), "even attack after moving requires positive movement");
+    a.move.remaining_q8 = 1;
+    SetBypassCombatUnits(a.move, false);
+    check(!allowed(true), "requires bypass");
+    SetBypassCombatUnits(a.move, true);
+    a.move.embarked = true;
+    check(!allowed(true), "embarked land gate");
+    SetFightWhileEmbarked(a.move, true);
+    check(allowed(), "embarked ability");
+    a.move.embarked = false;
+    a.move.domain = 1;
+    check(allowed(), "priority permits air attackers");
+    a.move.domain = 2;
+    a.move.ranged_combat = 0;
+    check(!allowed(true), "requires strength");
+    a.move.bombard_combat = 30;
+    check(allowed(), "bombard alone suffices");
+    std::vector<const Unit*> stack{&a.move};
+    f.placement.occupants = [&](PlotCoord loc, Id layer) -> movement::Occupants {
+        check(layer == a.move.layer, "priority stack layer");
+        if (loc == from) return stack;
+        return f.defenders;
+    };
+    check(allowed(), "stack equal to limit");
+    auto friend_unit = a.move;
+    stack.push_back(&friend_unit);
+    check(allowed(true) && !allowed(), "preview bypasses live stacking");
+    stack.pop_back();
+    a.unit.range = 0;
+    check(!allowed(), "explicit target distance");
+    a.unit.range = 2;
+    a.unit.vision.plots.clear();
+    check(!allowed(), "direct sight required at two");
+    a.unit.range = 3;
+    check(allowed(), "indirect priority at three");
+    auto& visibility = f.vision.EditVisibility(0);
+    visibility.SetGroupVisibilityCount(visibility::combined, f.grid.GetPlotIndex(to), 0);
+    visibility.SetGroupRevealed(visibility::combined, f.grid.GetPlotIndex(to), true);
+    check(!allowed() && allowed(true) && f.events.empty() && f.gameplay.calls == 601,
+          "indirect still requires current visibility");
+}
+
+void priority_targets() {
+    PriorityFixture f;
+    auto& h = f.handler();
+    auto& a = f.a;
+    const auto query = commands::PriorityTarget::MakeRequest(f.commands);
+    commands::PriorityTarget::Targets targets;
+    const auto visit = [&](PlotCoord where, Id range) {
+        h.VisitNeighbor(a.actor, from, range, *f.grid.GetPlot(where), targets);
+    };
+    visit(from, 2);
+    visit(to, 2);
+    const auto defense = f.grid.GetPlotIndex(to);
+    check(targets.plots == std::vector<Id>{defense} && targets.types == std::vector<Id>{0x34fec04d} &&
+          targets.any, "neighbor ignores unseen origin, marks legal support");
+    auto& view = f.vision.EditVisibility(0);
+    const auto origin = f.grid.GetPlotIndex(from);
+    view.SetGroupVisibilityCount(visibility::combined, origin, 1);
+    visit(from, 2);
+    check(targets.plots.size() == 1, "visible origin outside cached unit sight");
+    visit(from, 3);
+    check(targets.any && targets.types == std::vector<Id>{0x34fec04d, 0}, "retain previous legal flag");
+    const PlotCoord distant{22, 12};
+    view.SetGroupVisibilityCount(visibility::combined, f.grid.GetPlotIndex(distant), 1);
+    visit(distant, 3);
+    check(targets.plots.size() == 2, "distance checked on indirect visitor");
+    commands::Values out;
+    constexpr Hash plots = 0x7341ab55, types = 0x257d8b5f;
+    out.arrays[plots] = {7};
+    a.unit.vision.plots.clear();
+    check(!h.CanStart(f.actor, query, false, &out) && out.arrays.at(plots) == std::vector<Id>{7} &&
+          !out.arrays.contains(types), "empty enumeration leaves results untouched");
+    a.unit.range = 3;
+    check(h.CanStart(f.actor, query, false, &out) &&
+          out.arrays.at(plots) == std::vector<Id>{origin, defense} &&
+          out.arrays.at(types) == std::vector<Id>{0, 0x34fec04d}, "center first, parallel target arrays");
+    f.commands.hold_cycling[commands::priority_target] = true;
+    check(f.commands.HoldCycling(f.actor) && !f.commands.GetResults(f.actor, query, false, &out),
+          "cycling uses CanStart enumeration and inherited GetResults stays false");
+    a.move.attacks_remaining = 0;
+    check(!f.commands.HoldCycling(f.actor) && !h.CanStart(f.actor, query, false, &out) &&
+          out.arrays.at(types) == std::vector<Id>{0, 0} && h.CanStart(f.actor, query, false, nullptr) &&
+          !h.CanStart(f.actor, f.order, false, nullptr), "untargeted check without output skips attack test");
+}
+
+void priority_start() {
+    PriorityFixture f;
+    auto& a = f.a;
+    auto& h = f.handler();
+    check(h.CanStart(f.actor, f.order, false, nullptr), "eligible before defender leaves");
+    f.defenders.clear();
+    f.commands.Execute(f.actor, f.order);
+    check(a.move.remaining_q8 == 512 && f.events.empty(), "manager rejects before Start");
+    h.Start(f.actor, f.order);
+    check(!a.move.remaining_q8 && a.move.attacks_remaining == 1 && f.events.size() == 1 &&
+          f.events.back().type == commands::command_started && f.gameplay.calls == 601,
+          "failed Start recheck still finishes movement and reports");
+
+    PriorityFixture changed;
+    Id selections = 0;
+    changed.placement.occupants = [&](PlotCoord loc, Id) -> movement::Occupants {
+        if (loc == to && ++selections == 1) return changed.defenders;
+        return {};
+    };
+    changed.a.context.local_player = barbarian;
+    changed.handler().Start(changed.actor, changed.order);
+    check(selections == 2 && !changed.a.move.remaining_q8 && changed.a.move.attacks_remaining == 1 &&
+          !changed.d.unit.health.damage && changed.events.empty() && changed.gameplay.calls == 601,
+          "defender disappears between test and combat, nonlocal unit still finishes silently");
+
+    PriorityFixture g;
+    auto& sender = g.a;
+    sender.move.attacks_remaining = 2;
+    sender.move.move_after_attacking = 1;
+    commands::UnitCommand message;
+    commands::Cache cache{g.commands,
+        [&](Id owner, Hash unit) { return owner == 0 && unit == archer ? &g.actor : nullptr; },
+        [](Id) { return true; }, [](Id) { return true; },
+        [&](const auto& sent) {
+            std::stringstream body;
+            commands::Codec wire{g.commands};
+            wire.PutInBufferBody(body, sent);
+            wire.SetFromBufferBody(body, message);
+        }};
+    cache.RequestCommand(0, archer, commands::priority_target, g.args);
+    check(message.request.runtime_id == 37 && !g.d.unit.health.damage, "broadcast pending priority order");
+    sender.context.turn_active = false;
+    message.Execute(cache);
+    check(!g.blocker_updates && sender.move.remaining_q8 == 512, "receiver rejects inactive turn");
+    sender.context.turn_active = true;
+    message.Execute(cache);
+    check(g.blocker_updates == 1 && g.d.unit.health.damage == 65 && !sender.move.remaining_q8 &&
+          sender.move.attacks_remaining == 1 && g.gameplay.calls == 601,
+          "wire execution spends unit moves with another attack remaining");
+    message.Execute(cache);
+    check(g.blocker_updates == 1 && !g.kills, "duplicate rejected");
+}
+
+void priority_resolution() {
+    Fixture f;
+    auto& a = f.a;
+    auto& d = f.d;
+    auto& w = f.combat_world;
+    SetBypassCombatUnits(a.move, true);
+    a.unit.operations.fortify_turns = a.unit.health.fortify_turns = 2;
+    a.unit.operations.needs_movement_completion = true;
+    a.maintenance.SetHiddenVisibility(true);
+    a.unit.operations.automation = d.unit.operations.automation = 4;
+    a.move.move_after_attacking = 1;
+    a.move.bombard_combat = a.move.ranged_combat;
+    f.defenders.clear();
+    check(!w.PriorityTargetAttackInto(a.actor, to) && a.unit.operations.fortify_turns == 2 &&
+          a.unit.operations.automation == 4 && a.unit.operations.needs_movement_completion &&
+          a.move.attacks_remaining == 1 && f.events.empty(), "no defender leaves attacker intact");
+    auto escort = d.move;
+    d.move.combat = d.unit.health.combat = 0;
+    d.move.formation_class = 1;
+    f.defenders = {&escort, &d.move};
+    Type generated = Type::none;
+    f.placement.delayed_death = [](const Unit&) { return false; };
+    w.actor = [&](const Unit& unit) -> Actor& {
+        check(&unit == &d.move, "priority selected the support");
+        return d.actor;
+    };
+    w.effect = [&](Stage step, const Results& r) {
+        if (step == Stage::propose) {
+            generated = r.type;
+            check(a.unit.operations.automation == 4 && d.unit.operations.automation == 4,
+                  "generate before clearing automation");
+        }
+    };
+    check(w.PriorityTargetAttackInto(a.actor, to) && generated == Type::ranged &&
+          d.unit.health.damage == 65 && !a.move.attacks_remaining && a.move.remaining_q8 == 512 &&
+          !a.xp.points && !d.xp.points, "execution tie selects ranged, no forced finish in combat manager");
+    check(!a.unit.operations.fortify_turns && !a.unit.health.fortify_turns &&
+          a.unit.operations.automation == -1 && d.unit.operations.automation == -1 &&
+          !a.unit.operations.needs_movement_completion && a.move.hidden_visibility &&
+          !a.maintenance.hidden_visibility_forfeited, "priority preparation retains concealment");
+    a.move.bombard_combat++;
+    a.move.attacks_remaining = 1;
+    w.effect = [&](Stage step, const Results& r) {
+        if (step == Stage::propose) generated = r.type;
+    };
+    check(w.PriorityTargetAttackInto(a.actor, to) && generated == Type::bombard &&
+          d.unit.health.damage == 100 && f.kills == 1 && f.gameplay.calls == 601 &&
+          f.gameplay.seed == 0xb3d48262, "bombard kills unarmed support without a damage draw");
 }
 
 void archive() {
@@ -1012,7 +1316,9 @@ int main() {
     try {
         registration();
         actor_fields();
+        priority_modifiers();
         legality();
+        priority_rules();
         targeting();
         experience();
         generation();
@@ -1021,6 +1327,10 @@ int main() {
         resolution();
         districts();
         update();
+        priority_eligibility();
+        priority_targets();
+        priority_start();
+        priority_resolution();
         archive();
         air_orders();
         air_targets();

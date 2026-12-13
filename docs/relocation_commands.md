@@ -31,9 +31,10 @@ the logical negation of the configured value, including 1 for a zero range.
   hash and the [shared coordinate keys](unit_operations.md). All three
   allocate `Upgrade::Location`. The distinct typed request helpers for
   Jump and Paradrop look up Priority Target (`0x940a6c81` at `0x2d8b0a5`
-  and `0x2d8d975`). Calling those helpers requires its location factory,
-  supplied separately in the test. They do not create a Jump or Paradrop
-  request. Airlift's helper uses its own hash.
+  and `0x2d8d975`). The [Priority Target](ranged_operations.md#priority-target)
+  handler supplies its location factory even without combat bindings.
+  Both helpers therefore construct Priority Target orders. Airlift's
+  helper uses its own hash.
 
 ## Target selection
 

@@ -23,6 +23,7 @@ namespace dismissal_commands { struct State; }
 namespace great_people { struct GreatActivation; }
 namespace production_commands { struct World; }
 namespace relocation_commands { struct State; }
+namespace ranged_operations { struct World; struct Actor; }
 namespace religious_actions { struct Rules; }
 namespace trade_operations { struct World; }
 struct PromoteUnit;
@@ -35,6 +36,7 @@ using Hash = std::uint32_t;
 using Int = std::int32_t;
 inline constexpr Hash wake = 0x0bf458e5, cancel = 0x1fc9af6d, promote = 0xb4edd43f,
                       upgrade = 0xd34b69c0, disperse_clan = 0x25eb8706, raid_clan = 0xad4cd51e;
+inline constexpr Hash priority_target = 0x940a6c81;
 inline constexpr auto command_started = static_cast<skip_turn::EventType>(0xfc7db95e);
 
 // Decoded scalar input and scalar/array output for the supported handlers.
@@ -140,6 +142,7 @@ struct Manager {
         relocation_commands::State* relocation = nullptr;
         religious_actions::Rules* religious = nullptr;
         trade_operations::World* trade = nullptr;
+        ranged_operations::World* ranged = nullptr;
     } worlds;
 
     void Initialize();
@@ -185,6 +188,26 @@ struct Upgrade : BaseHandler {
     static bool MakeRequests(const Manager&, PlotCoord location, Request&);
     std::shared_ptr<Parameters> MakeParameters() const override;
     bool CanStart(const Actor&, const Command&, bool, Values*) override;
+    void Start(Actor&, const Command&) override;
+};
+
+struct PriorityTarget final : BaseHandler {
+    using Location = Upgrade::Location;
+    ranged_operations::World* world;
+    explicit PriorityTarget(ranged_operations::World*);
+    static std::unique_ptr<PriorityTarget> Create(ranged_operations::World*);
+    static void Register(Manager&);
+    static Request MakeRequest(const Manager&);
+    using BaseHandler::MakeRequest;
+    static const Location* GetParameters(const std::shared_ptr<Parameters>&);
+    std::shared_ptr<Parameters> MakeParameters() const override;
+    struct Targets {
+        std::vector<Int> plots{}, types{};
+        bool any = false;
+    };
+    void VisitNeighbor(const ranged_operations::Actor&, PlotCoord origin, Int range, const Map::Plot&,
+                       Targets&) const;
+    bool CanStart(const Actor&, const Command&, bool preview, Values*) override;
     void Start(Actor&, const Command&) override;
 };
 

@@ -110,10 +110,66 @@ bool CanAttackDomain(const Unit& a, Id domain) {
     return domain != 1 || (a.domain == 1 && a.bombard_combat <= a.ranged_combat);
 }
 
+// Linux XP2 RVA 0x28e04e0
+bool CanBypassCombatUnits(const Unit& unit) {
+    return unit.bypass_combat;
+}
+
+// Linux XP2 RVA 0x24225d0
+void SetBypassCombatUnits(Unit& unit, bool value) {
+    unit.bypass_combat = value;
+}
+
+// Linux XP2 RVA 0x2355970
+bool AdjustUnitBypassCombatUnit::Initialize(std::optional<bool> bypass) {
+    enabled = bypass.value_or(false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23559e0
+bool AdjustUnitBypassCombatUnit::Apply(Unit& unit) const {
+    SetBypassCombatUnits(unit, enabled != 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x2355a10
+bool AdjustUnitBypassCombatUnit::Remove(Unit& unit) const {
+    SetBypassCombatUnits(unit, enabled == 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x28e0500
+bool CanFightWhileEmbarked(const Unit& unit) {
+    return unit.fight_while_embarked;
+}
+
+// Linux XP2 RVA 0x242cef0
+void SetFightWhileEmbarked(Unit& unit, bool value) {
+    unit.fight_while_embarked = value;
+}
+
+// Linux XP2 RVA 0x23d7e70
+bool AdjustUnitFightWhileEmbarked::Initialize(std::optional<bool> can_fight) {
+    enabled = can_fight.value_or(false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7ee0
+bool AdjustUnitFightWhileEmbarked::Apply(Unit& unit) const {
+    SetFightWhileEmbarked(unit, enabled != 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d7f10
+bool AdjustUnitFightWhileEmbarked::Remove(Unit& unit) const {
+    SetFightWhileEmbarked(unit, enabled == 0);
+    return true;
+}
+
 // Linux XP2 RVA 0x2be11f0
 bool CanFightWhileEmbarked(const Unit& a, Type type) {
     return (type != Type::ranged && type != Type::bombard) || a.domain != 2 ||
-           !a.embarked || a.fight_while_embarked;
+           !a.embarked || CanFightWhileEmbarked(a);
 }
 
 // Linux XP2 RVA 0x2be0290
@@ -151,7 +207,7 @@ bool World::CanAttackTarget(const Actor& attacker, const Actor& defender, Type t
     case Type::bombard: {
         if (a.ranged_combat <= 0 && a.bombard_combat <= 0) return false;
         bool valid = d.formation_class != 2 && d.formation_class != 1;
-        if ((d.formation_class == 1 || d.embarked) && a.bypass_combat) valid = true;
+        if ((d.formation_class == 1 || d.embarked) && CanBypassCombatUnits(a)) valid = true;
         if (d.formation_class == 1 && defender.maintenance.unit.health.GetCombat(true) != 0 &&
             defender.GetFormationUnitCount() == 1) valid = true;
         if (!valid) return false;
@@ -170,10 +226,21 @@ bool World::CanAttackTarget(const Actor& attacker, const Actor& defender, Type t
     return CanAttackPlayer(attacker, a.owner, d.owner);
 }
 
-const Unit* World::best_defender(const Actor& a, PlotCoord location) const {
+const Unit* World::best_defender(const Actor& a, PlotCoord location, Hash flags) const {
     const auto& unit = a.orders.unit;
-    const Hash flags = CanAttackDomain(unit, 1) ? 1 : 0x11;
+    if (!CanAttackDomain(unit, 1)) flags |= 0x10;
     return placement(a).GetBestDefender(location, -1, unit.owner, &unit, flags);
+}
+
+// Linux XP2 RVA 0x28ccc20
+bool World::TestPriorityTargetAttackInto(const Actor& a, PlotCoord location) const {
+    if (a.GetAttacksRemaining() <= 0) return false;
+    const auto& unit = a.orders.unit;
+    const auto* site = placement(a).GetEnemyDistrict(location, unit.owner);
+    if (site && site->defensible) return false;
+    const auto* defender = best_defender(a, location, 0x29);
+    if (!defender || fortify::IsCombat(*defender)) return false;
+    return CanAttackTarget(a, actor(*defender), GetCombatType(&unit, defender));
 }
 
 // Linux XP2 RVA 0x28ccde0
@@ -705,6 +772,22 @@ void World::ResolveCombat(Results& r) const {
     emit(Step::stats, r);
     emit(Step::game_signal, r);
     emit(Step::player_signal, r);
+}
+
+// Linux XP2 RVA 0x28ccaf0
+bool World::PriorityTargetAttackInto(Actor& a, PlotCoord location) const {
+    const auto& unit = a.orders.unit;
+    const auto type = unit.bombard_combat > unit.ranged_combat ? Type::bombard : Type::ranged;
+    const auto* defender = best_defender(a, location, 0x29);
+    Results r;
+    if (!defender || !GenerateCombatResults(type, &a, &actor(*defender), r)) return false;
+    r.defender->orders.SetAutomateType(-1);
+    fortify::SetFortifyTurns(a.orders.operations, 0);
+    a.maintenance.unit.health.fortify_turns = 0;
+    a.orders.SetAutomateType(-1);
+    a.orders.CompleteMovement();
+    ResolveCombat(r);
+    return true;
 }
 
 // Linux XP2 RVA 0x28cc5a0

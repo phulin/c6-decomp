@@ -15,6 +15,53 @@ The host binds each movement unit to an `Actor` referencing its operation manage
 * `Update` repeats the attack test. A defensible enemy district takes priority. Otherwise the placement manager finds the best defender with flags 1 or 17 according to the attacker's ability to target air. A ranged and bombard strength tie falls back to combat type selection for the test. Execution uses ranged on ties.
 * At `0x28cc5a0`, the operation-manager virtual call with argument -1 resolves to `SetAutomateType` (slot +0xc0), which can clear orders. The later calls during resolution use `Clear` (+0x70). This distinction follows the pinned library's relocations. The attacker also loses fortification and concealment and completes pending movement before resolution.
 
+## Priority Target
+
+Set `unit_commands::Manager::worlds.ranged` before [command registration](unit_commands.md).
+The handler in slot 37 shares the ranged world's units, placement, sight,
+movement and reporting. Its hash is `0x940a6c81`. Use the manager's scalar
+request path to supply coordinates. The typed `PriorityTarget::MakeRequest`
+only sets the slot. The shared location factory works without a combat
+binding. Validation and execution require that binding, and Start requires
+a location payload.
+
+Preview requires a formation, positive movement, the attack-after-moving
+check, the embarked land check, bypass ability and positive ranged or
+bombard strength. Air units can qualify. The two stock effects read
+`Bypass` and `CanFight` respectively. They default to false, apply the
+configured value and write its inverse on removal. Supply decoded arguments
+and ability assignment. The flags live on the movement unit.
+
+Full validation counts matching friendly units at the origin on the
+attacker's layer. Explicit targets require distance within range, current
+visibility and unit sight through range two. With no coordinates or output,
+validation succeeds after the stack check. With output it visits visible
+neighbors in map order, including the origin, applying unit sight through
+range two and checking distance again. The same parallel arrays as Range
+Attack record every candidate and whether an attack is legal. An empty
+search leaves both keys untouched. Loaded ranges must be nonnegative.
+
+The combat test rejects spent attacks and defensible enemy districts.
+Defender selection uses flags `0x29`, adding `0x10` when air targets are
+excluded. This can select a support unit behind an escort. A combat unit
+fails even if selected. The test uses the shared combat type and target
+rules. Execution selects the defender again and chooses bombard only for
+strictly greater strength. It clears defender automation, attacker
+fortification and attacker automation, completes pending movement and
+resolves the hit. The attacker keeps concealment.
+
+Start repeats the combat test. Even if it fails or the target disappears,
+Start finishes the acting unit's movement before the local command report.
+Rejection by the manager before Start leaves movement untouched.
+
+The pinned XP2 command vtable at `0x3afd210`, dispatch inventory and
+instructions for the [recorded addresses](functions/unit_commands.tsv)
+supply this control flow. The stock ability names come from the base and
+expansion unit ability data. Synthetic tests exercise message delivery,
+target arrays, movement and a zero-strength support hit for 65 damage
+without a gameplay draw. There is no live or archived Priority Target
+comparison. The archived ranged orders below only cover Range Attack.
+
 ## Gameplay effects
 
 Damage uses the existing [combat](combat.md) helpers. The caller can supply bonuses from active proposals and other effects. The stock strength penalty is 17 for land ranged against naval units, bombard against land units and non-naval ranged against districts without the exemption. Ordinary positive-strength unit hits consume one gameplay draw. There is no retaliation or advance. Experience uses the base strength ratio, a ceiling before applying the experience modifier, then another ceiling and a cap of ten. The level-two barbarian and Free Cities unit limit returns one early. Kill experience precedes the retreat check.

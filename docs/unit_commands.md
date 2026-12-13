@@ -31,6 +31,7 @@ it returns a handler. A null result lets the manager use its normal binding.
 | `formation` | Enter Formation, Exit Formation, Form Corps, Form Army |
 | `great_people` | Activate Great Person |
 | `production` | District, Wonder, Building and Project Production, Harvest Wonder |
+| `ranged` | [Priority Target](ranged_operations.md#priority-target) |
 | `relocation` | Airlift, Jump, Paradrop |
 | `religious` | Condemn Heretic, Spread Dissent |
 | `trade` | Plunder Trade Route |

@@ -1,4 +1,12 @@
 rva	implementation	test	status	limits
+0x2355970	c6::ranged_operations::AdjustUnitBypassCombatUnit::Initialize	tests/ranged_operations.cpp priority_modifiers	implemented	Decoded Bypass argument.
+0x23559e0	c6::ranged_operations::AdjustUnitBypassCombatUnit::Apply	tests/ranged_operations.cpp priority_modifiers	implemented	-
+0x2355a10	c6::ranged_operations::AdjustUnitBypassCombatUnit::Remove	tests/ranged_operations.cpp priority_modifiers	implemented	-
+0x23d7e70	c6::ranged_operations::AdjustUnitFightWhileEmbarked::Initialize	tests/ranged_operations.cpp priority_modifiers	implemented	Decoded CanFight argument.
+0x23d7ee0	c6::ranged_operations::AdjustUnitFightWhileEmbarked::Apply	tests/ranged_operations.cpp priority_modifiers	implemented	-
+0x23d7f10	c6::ranged_operations::AdjustUnitFightWhileEmbarked::Remove	tests/ranged_operations.cpp priority_modifiers	implemented	-
+0x24225d0	c6::ranged_operations::SetBypassCombatUnits	tests/ranged_operations.cpp priority_modifiers	implemented	Stored on the movement unit.
+0x242cef0	c6::ranged_operations::SetFightWhileEmbarked	tests/ranged_operations.cpp priority_modifiers	implemented	Stored on the movement unit.
 0x26b0d90	c6::ranged_operations::Actor::GetAttacksRemaining	tests/ranged_operations.cpp actor_fields	implemented	-
 0x28b93e0	c6::ranged_operations::ChangeDamage	tests/ranged_operations.cpp districts	implemented	Supply turn and city end effects.
 0x28c9dd0	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, District*, Results&)	tests/ranged_operations.cpp dispatch	implemented	Unit and district. Default support flags, explicit combat type.
@@ -7,6 +15,8 @@ rva	implementation	test	status	limits
 0x28cc5a0	c6::ranged_operations::World::RangedAttackInto(Actor&, PlotCoord)	tests/ranged_operations.cpp districts	implemented	Resolved placement, actor and district bindings. Requires stable units through resolution.
 0x28cca30	c6::ranged_operations::World::RangedAttackInto(Actor&, Id, Id)	tests/ranged_operations.cpp update	implemented	-
 0x28cca60	c6::ranged_operations::World::RangedAttackInto(Actor&, Plot*)	tests/ranged_operations.cpp update	implemented	-
+0x28ccaf0	c6::ranged_operations::World::PriorityTargetAttackInto	tests/ranged_operations.cpp priority_resolution	implemented	Bound defender selection and combat resolution. Caller tests legality first.
+0x28ccc20	c6::ranged_operations::World::TestPriorityTargetAttackInto	tests/ranged_operations.cpp priority_rules	implemented	Loaded combat values, ordered occupants and visibility.
 0x28ccce0	c6::ranged_operations::GetCombatType(Unit*, Unit*)	tests/ranged_operations.cpp legality	implemented	-
 0x28ccde0	c6::ranged_operations::World::TestRangedAttackInto	tests/ranged_operations.cpp legality	implemented	Live placement and pre-bound actors.
 0x28ccf20	c6::ranged_operations::GetCombatType(Unit*, Site*)	tests/ranged_operations.cpp legality	implemented	-
@@ -20,6 +30,8 @@ rva	implementation	test	status	limits
 0x28d5590	c6::ranged_operations::World::ResolveRangedCombat	tests/ranged_operations.cpp dispatch	partial	Attacking unit cases only.
 0x28d89a0	c6::ranged_operations::World::ResolveRangedUnitVsUnitCombat	tests/ranged_operations.cpp resolution	implemented	Supply delayed death, joint war XP, capture, relic, reporting and death notification subscribers.
 0x28d9280	c6::ranged_operations::World::ResolveRangedUnitVsDistrictCombat	tests/ranged_operations.cpp districts	implemented	Supply district state, city end effects and joint war XP.
+0x28e04e0	c6::ranged_operations::CanBypassCombatUnits	tests/ranged_operations.cpp priority_modifiers	implemented	-
+0x28e0500	c6::ranged_operations::CanFightWhileEmbarked(Unit)	tests/ranged_operations.cpp priority_modifiers	implemented	Combat modifier getter.
 0x28e0800	c6::ranged_operations::Actor::GetCanMoveAfterAttacking	tests/ranged_operations.cpp actor_fields	implemented	-
 0x293d400	c6::ranged_operations::Actor::SyncMovesRemaining	tests/ranged_operations.cpp actor_fields	implemented	-
 0x2bd8cc0	c6::ranged_operations::World::CalculateDamage	tests/ranged_operations.cpp districts, tests/melee_operations.cpp district_generation	partial	Melee, ranged and bombard. Supply urban defense, bypass, siege support and permanent allowances.
