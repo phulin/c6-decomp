@@ -1,7 +1,7 @@
 # City unit creation
 
 The [function records](functions/training.tsv) cover 15 distinct Linux XP2
-addresses, 14 implemented and one partial. The city manager at `0x28b9740`
+addresses, all implemented. The city manager at `0x28b9740`
 uses the same [unit roster and map](starting_grants.md) as starting grants.
 
 ## Binding the city
@@ -25,9 +25,12 @@ Omitting the binding keeps the existing creation and purchase callbacks.
   [district records](improvement_capture.md) grouped by valid player. Supply
   the same `ObjectPairing` used for rebase. Keep district keys, state and
   spans current across ownership, completion and capacity changes.
-* Bind city and game religion state for religious units. Supply
-  `religion_hashes` in definition order to run the [unit religion](religious_units.md)
-  setter. Without this lookup, use resolved collection indices. The extra promotion
+* Religious units read the queue's city religion, then the explicit training
+  binding if the queue has none. A bound founding world can supply the
+  city's religion by owner and ID, and the game religion manager. The
+  [unit religion](religious_units.md) setter takes the training or game
+  manager's `religion_hashes` in definition order. Without this lookup,
+  use resolved collection indices. The extra promotion
   count comes from the city. Supply the ordered prerequisite buildings for
   archaeologists, using −1 for unresolved references. Bind subscribers
   without invalidating the active objects, district traversal or definitions.
@@ -42,7 +45,10 @@ the decoded command has its own coordinate.
    value enables the military district pass. Every qualifying district
    replaces the current destination. The code checks occupation twice for
    a matching military domain. Fallout and pillage checks apply to the
-   district type. A nonstackable unit scans all residents on its layer.
+   district type. A missing district ends the type lookup at 0x288535f,
+   but the outer loop skips that entry and continues. A nonstackable
+   unit scans all residents on its layer using the low 16 bits of each
+   slot ID to look up the current unit.
    If blocked, the original coordinate wins only when clear and, for
    domain zero, the city passes `IsCoastalLand(-1)`. Otherwise the blocked
    district stays selected. Purchase admission separately uses the city's
@@ -50,16 +56,21 @@ the decoded command has its own coordinate.
    or a sea-valid city center. Pillage does not remove this permission.
 2. A unit tracking religion first tries city majority, then founder religion,
    then the majority of owned cities. Failure exits before allocation.
-   These units and qualifying heroes run a second district pass. A blocked
-   holy district immediately restores the requested coordinate. A later
+   These units run a second district pass. The hero query at 0x2658c00
+   always returns false on this build. A supplied `hero_at_holy_site`
+   callback can exercise the alternative branch. A blocked holy
+   district immediately restores the requested coordinate. A later
    district may override it. Reject an invalid final coordinate.
 3. The city passes the type hash and originating city to the parameter
    overload of InitUnit with an invalid initial location. The grant's
    `game_unit` signal receives the city ID before placement. Assigning a
    changed corps or army reports the event before its signal. Air units
-   can attach to a completed district with positive air slots. Religious
-   promotions, archaeology home city and first resolved prerequisite
-   building follow. Changing the building replaces its subscription.
+   can attach to a completed district with positive air slots. At 0x28b9da6
+   the definition's tracking flag is read again. If a subscriber enabled
+   tracking after religion selection, creation returns null and leaves
+   the new unit unplaced. Religious promotions, archaeology home city
+   and the first resolved prerequisite building follow. Changing the
+   building replaces its subscription.
 4. Call placement with validation and ignore its result. A rejection can
    leave a live unplaced unit. Dispatch the city creation signal when the
    owner is at most 63 and differs from −1. Record statistics and recompute
@@ -97,6 +108,9 @@ admission sequence come from `c6-re/evidence/linux/city-purchase-native-50818.js
 The initial two roster slots, definition views and placement queries are
 supplied. These checks compare selected fields only. The other cases use
 synthetic inputs, including the single gameplay draw for a named archaeologist.
-No engine ran. Remaining limits include full unit initialization and plot
-entry effects, hero rules, resolved religion indices, subscription delivery
-and maintenance of external turn and stats views. Subscribers may draw RNG.
+No engine ran. Keep the training and grant catalogs aligned. The city uses
+the training definition's hash when provided and otherwise reads the grant
+definition's hash. The live player manager must have allocated the owner.
+Synthetic fixtures without a player manager supply the grant roster.
+Placement and component subscriptions depend on their bindings. The caller
+maintains external turn and stats views. Subscribers may draw RNG.

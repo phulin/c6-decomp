@@ -2,6 +2,7 @@
 
 #include "c6/found_city.hpp"
 #include "c6/plot_yield.hpp"
+#include "c6/unit_lifetime.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -16,6 +17,20 @@ stats::Unit View(const initialization::GrantPlayer& player, const Unit& unit) {
     const auto& moving = player.movement.units.at(unit.id);
     return {unit.health, unit.type, moving.domain, moving.ranged_combat, moving.bombard_combat,
             0, 0, unit.levied, unit.military_formation == -1};
+}
+
+bool BlockedOnLayer(initialization::StartingGrants& grants, Id type, PlotCoord location, Id layer,
+                    bool stop_at_first) {
+    bool conflict = false;
+    for (const auto& key : grants.occupants.GetUnits(location, layer)) {
+        const auto* resident = grants.players.at(key.owner).FindByID(key.id);
+        if (!resident) throw std::logic_error("missing district occupant");
+        if (grants.AreTheSameType(type, resident->GetType())) {
+            if (stop_at_first) return true;
+            conflict = true;
+        }
+    }
+    return conflict;
 }
 } // namespace
 
@@ -173,76 +188,90 @@ Id CityTraining::RecomputeCost(const UnitTraining& training, Id type) const {
 }
 
 bool CityTraining::Blocked(Id type, PlotCoord location, bool stop_at_first) const {
-    const auto layer = grants.types.at(type).layer;
-    bool conflict = false;
-    for (const auto& key : grants.occupants.GetUnits(location, layer)) {
-        const auto& resident = grants.players.at(key.owner).units.at(key.id);
-        if (grants.AreTheSameType(type, resident.type)) {
-            if (stop_at_first) return true;
-            conflict = true;
-        }
-    }
-    return conflict;
+    return BlockedOnLayer(grants, type, location, grants.types.at(type).layer, stop_at_first);
 }
 
-// Partial. Resolved definition indices and supplied hero rules.
 // Linux XP2 RVA 0x28b9740
 CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const DistrictProduction* districts,
     Id type, PlotCoord requested, Id formation, bool use_replacement) const {
-    if (!source || !source->city) return nullptr;
+    if (!source || !source->city || static_cast<Hash>(owner) > initialization::Initializer::scratch_id)
+        return nullptr;
     auto& player = grants.State(owner);
-    if (use_replacement) type = player.GetBuildUnit(type);
-    if (static_cast<std::size_t>(type) >= source->definitions.size()) return nullptr;
+    if (use_replacement) {
+        if (static_cast<Hash>(type) >= player.build_units.size()) return nullptr;
+        type = player.GetBuildUnit(type);
+    }
+    if (static_cast<Hash>(type) >= source->definitions.size() ||
+        static_cast<Hash>(type) >= grants.types.size()) return nullptr;
     const auto& def = source->definitions[type];
-    const auto& unit_type = grants.types.at(type);
+    const auto& unit_type = grants.types[type];
     PlotCoord location = requested;
+    const auto layer = unit_type.layer;
+    const auto domain = def.domain;
     // Each qualifying district replaces the last candidate. The military pass
     // scans all residents of both sites. The holy pass stops at its first blocker.
     auto select = [&](bool holy) {
         if (!districts) return;
         for (const auto* district : districts->districts) {
-            if (!district || !district->state.complete) continue;
-            const auto index = district->state.type;
-            const auto& occupied = districts->district_occupied;
-            if (occupied && occupied(index)) continue;
+            if (!district || !district->IsComplete()) continue;
+            const auto index = district->GetType();
+            if (districts->IsOccupiedByEnemy(index)) continue;
             const auto& zone = districts->player.definitions[index];
-            if (!holy && (district->GetMilitaryDomain(&zone) != def.domain ||
-                          (occupied && occupied(index)))) continue;
+            if (!holy && (district->GetMilitaryDomain(&zone) != domain ||
+                          districts->IsOccupiedByEnemy(index))) continue;
             if (districts->IsContaminated(index) || districts->AreAllPillaged(index)) continue;
             if (holy && !zone.allows_holy_city) continue;
-            location = districts->world.map.GetPlotXY(district->plot);
-            if (def.stackable || !Blocked(type, location, holy)) continue;
+            location = district->GetLocation(districts->world.map);
+            if (def.stackable || !BlockedOnLayer(grants, type, location, layer, holy)) continue;
             if (holy) {
                 location = requested;
                 continue;
             }
             const bool on_coast = territory
                 ? territory->IsCoastalLand(*grants.game.map->GetPlot(center), -1) : coastal;
-            if ((def.domain != 0 || on_coast) && !Blocked(type, requested, false)) location = requested;
+            if ((domain != 0 || on_coast) && !BlockedOnLayer(grants, type, requested, layer, false))
+                location = requested;
         }
     };
     if (def.combat > 0) select(false);
+    const auto* game_faith = religions;
+    if (!game_faith && territory) game_faith = &territory->religions;
     Id religion = -1;
-    if (def.tracks_religion) {
-        if (city_religion) religion = city_religion->GetMajorityReligion();
-        if (religion == -1 && religions) religion = player.religion.GetReligionTypeCreated(*religions);
-        if (religion == -1 && religions) religion = player.religion.GetReligionInMajorityOfCities(*religions);
+    const bool tracks = def.tracks_religion;
+    if (tracks) {
+        const auto* local = source->city_religion ? source->city_religion : city_religion;
+        if (!local && territory) {
+            const auto p = territory->players.find(owner);
+            if (p != territory->players.end()) {
+                const auto site = p->second.cities.find(city);
+                if (site != p->second.cities.end()) local = &site->second.faith;
+            }
+        }
+        if (local) religion = local->GetMajorityReligion();
+        if (religion == -1 && game_faith) religion = player.religion.GetReligionTypeCreated(*game_faith);
+        if (religion == -1 && game_faith) religion = player.religion.GetReligionInMajorityOfCities(*game_faith);
         if (religion == -1) return nullptr;
     }
+    // HeroesManager at 0x2658c00 returns false in the pinned build.
     const bool hero = hero_at_holy_site && hero_at_holy_site(type);
-    if (def.tracks_religion || hero) select(true);
+    if (tracks || hero) select(true);
     if (!location.IsValid()) return nullptr;
-    auto* unit = grants.InitUnit(owner, initialization::invalid, unit_type.hash, city);
+    if (grants.game.manager_initialized && !grants.game.GetPlayer(owner)) return nullptr;
+    const auto hash = def.hash ? def.hash : unit_type.hash;
+    auto* unit = grants.InitUnit(owner, initialization::invalid, hash, city);
     if (!unit) return nullptr;
     SetMilitaryFormation(*unit, formation);
     const auto* district = district_map ? district_map->GetDistrictAt(location) : nullptr;
     auto& moving = player.movement.units.at(unit->id);
-    if (district && district->complete && moving.domain == 1 && district->GetAirSlots() > 0 && pairing) {
-        pairing->AddChild(district->key, {static_cast<std::int16_t>(owner), 1, unit->id});
+    if (district && district->complete && moving.GetDomain() == 1 && district->GetAirSlots() > 0 && pairing) {
+        pairing->AddChild(district->key, unit_lifetime::GetComponentID(*unit));
     }
+    // The definition is read again after the initialization and pairing signals.
     if (def.tracks_religion) {
-        if (religion_hashes.empty()) moving.religion = religion;
-        else unit->religion.SetReligionType(moving, religion, religion_hashes);
+        if (religion == -1) return nullptr;
+        const auto hashes = religion_hashes.empty() && game_faith ? game_faith->religion_hashes : religion_hashes;
+        if (hashes.empty()) moving.religion = religion;
+        else unit->religion.SetReligionType(moving, religion, hashes);
         if (GetNumExtraPromotions() > 0) ChangeStoredPromotions(*unit, GetNumExtraPromotions());
     }
     if (unit_type.archaeologist) {
@@ -254,7 +283,7 @@ CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const D
         }
     }
     // Placement failure does not undo allocation or suppress the following effects.
-    grants.Set(*unit, location, true);
+    grants.Set(*unit, location, 1, 0);
     if (owner != -1 && owner <= 63 && created) created(*unit, city);
     stats.UnitConstructed(View(player, *unit));
     RecomputeCost(*source, type);

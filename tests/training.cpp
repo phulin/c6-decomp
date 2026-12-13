@@ -208,7 +208,7 @@ void CheckPlacement() {
     Check(!live.CreateUnit(nullptr, nullptr, scout, center, 0, false) && !f.Create(-1) &&
           !live.CreateUnit(&f.training, nullptr, scout, invalid, 0, false) &&
           f.player.units.empty() && f.gameplay.calls == 601, "invalid inputs before allocation");
-    f.districts.districts = {nullptr, &f.first, &f.second};
+    f.districts.districts = {&f.first, &f.second, nullptr};
     std::vector<Id> visits;
     f.districts.district_occupied = [&](Id type) { visits.push_back(type); return false; };
     Check(f.Create()->operations.location == west && visits == std::vector<Id>{0, 0, 1, 1},
@@ -250,6 +250,100 @@ void CheckPlacement() {
     Check(sea.Create()->operations.location == east, "noncoastal city retains blocked naval district");
     sea.live.coastal = true;
     Check(sea.Create()->operations.location == center, "coastal fallback");
+}
+
+void CheckCreationBindings() {
+    Fixture f;
+    auto& live = f.live;
+    auto& work = f.districts;
+    work.districts = {&f.first, &f.second};
+    std::vector<Id> queried;
+    work.occupied_by_enemy = [&](Id plot, bool include) {
+        Check(include, "occupation includes enemy units");
+        queried.push_back(plot);
+        return plot == 501;
+    };
+    f.grants.hero_types = {scout_hash};
+    f.zones[1].allows_holy_city = true;
+    auto* unit = f.Create();
+    Check(unit && unit->operations.location == east && unit->hero_class == 0 &&
+          queried == std::vector<Id>{503, 503, 501}, "live plot occupation, stock hero skips holy pass");
+
+    queried.clear();
+    work.districts = {nullptr, &f.first, &f.second};
+    Check(f.Create()->operations.location == west && queried.empty(),
+          "missing first district ends type lookup but outer placement traversal continues");
+
+    // A recycled ID in the map resolves to the current unit in that slot.
+    work.occupied_by_enemy = {};
+    work.districts = {&f.first};
+    f.grants.occupants.RemoveUnit({0, unit->id}, east, 0);
+    f.grants.occupants.AddUnit({0, unit->id + 65536}, east, 0, f.map);
+    Check(f.Create()->operations.location == center, "resident lookup resolves the low word");
+    auto& def = f.defs[scout];
+    def.tracks_religion = true;
+    def.stackable = true;
+    found_city::World world{f.grants, f.religions};
+    auto& city = *world.Create(0, {});
+    f.training.city = &city.city;
+    live.territory = &world;
+    live.city_religion = nullptr;
+    live.religions = nullptr;
+    city.faith.majority = 0x4302;
+    const Hash hashes[]{0x4301, 0x4302};
+    f.religions.religion_hashes = hashes;
+    work.districts = {&f.first, &f.second};
+    f.zones[0].allows_holy_city = true;
+    queried.clear();
+    work.occupied_by_enemy = [&](Id plot, bool) {
+        queried.push_back(plot);
+        // Occupation changes between the military and religious passes.
+        return queried.size() > 4 && plot == 501;
+    };
+    unit = f.Create();
+    Check(queried == std::vector<Id>{503, 503, 501, 501, 503, 501} && unit &&
+          unit->operations.location == east && f.player.movement.units.at(unit->id).religion == 1,
+          "holy pass checks current occupation and resolves the owning city's religion hash");
+    f.city_religion.majority = 0x4301;
+    f.training.city_religion = &f.city_religion;
+    unit = f.Create();
+    Check(f.player.movement.units.at(unit->id).religion == 0 && f.gameplay.calls == 601,
+          "queue and creation share the bound city religion");
+}
+
+void CheckCreationExits() {
+    Fixture f;
+    auto& live = f.live;
+    f.game.manager_initialized = true;
+    Check(!f.Create() && f.player.units.empty(), "unallocated owner");
+    f.turns.players[0].valid = true;
+    Check(!live.CreateUnit(&f.training, nullptr, count, center, 0, true), "invalid replacement request");
+    auto& def = f.defs[scout];
+    def.hash = 0xaabbccdd;
+    Check(!f.Create() && f.player.units.empty() && f.player.unit_slots.serial == 0,
+          "unresolved initialization hash skips allocation");
+    def.hash = scout_hash;
+    f.grants.dispatch = [&](GrantStep step, Id, StartingUnit*, Id) {
+        if (step == GrantStep::player_unit) def.tracks_religion = true;
+    };
+    f.costs.entries[scout].cost = 11;
+    bool created = false;
+    live.created = [&](StartingUnit&, Hash) { created = true; };
+    Check(!f.Create(scout, 1) && f.player.units.size() == 1 && !created &&
+          f.player.units.at(65536).military_formation == 1 &&
+          !f.player.units.at(65536).operations.location.IsValid() &&
+          !f.stats.GetNumUnitsConstructed(scout) && f.costs.GetCost(scout) == 11 &&
+          f.gameplay.calls == 601, "second religion check exits after formation and before placement");
+
+    Fixture scratch;
+    scratch.live.owner = Initializer::scratch_id;
+    scratch.game.scratch_player.scratch = true;
+    auto& owner = scratch.grants.State(Initializer::scratch_id);
+    scratch.stats.player = &owner;
+    scratch.live.created = [&](StartingUnit&, Hash) { created = true; };
+    Check(scratch.Create() && !created && owner.units.size() == 1 &&
+          scratch.stats.GetNumUnitsConstructed(scout) == 1 && scratch.gameplay.calls == 601,
+          "scratch owner skips only the city creation signal");
 }
 
 void CheckDomains() {
@@ -669,6 +763,8 @@ int main() {
         CheckScout();
         CheckPurchaseEffects();
         CheckPlacement();
+        CheckCreationBindings();
+        CheckCreationExits();
         CheckDomains();
         CheckReligion();
         CheckFormationAndCost();
