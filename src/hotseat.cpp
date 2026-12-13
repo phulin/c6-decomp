@@ -5,6 +5,7 @@
 #include "c6/city_transfer.hpp"
 #include "c6/messages.hpp"
 #include "c6/player_operation_requests.hpp"
+#include "c6/purchase.hpp"
 #include "c6/upkeep.hpp"
 #include "c6/score.hpp"
 
@@ -209,6 +210,8 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         score::CityView view{city.city, city.buildings};
         BuildingWork work{.center = center};
         BuildingCompletion completion{city.buildings, 0, nullptr, 0, Economic{100}, {}, {}, &work};
+        BuildingCompletion completions[3]{completion, completion, completion};
+        CityPurchase purchase;
         BuildingDefinition rows[3]{};
         BuildingProduction production{rows};
         BorderExpansion border = host.cities.CultureBorders(city);
@@ -241,7 +244,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     orders::Manager& operations(Id);
     void choose(Id, bool science, Id index);
     void build(Id, Hash city, Hash building);
-    void citizen_order(Id, Hash city, Hash command, const commands::Arguments&);
+    void city_order(Id, Hash city, Hash command, const commands::Arguments&);
     void show_plots(Id, std::ostream&) const;
     void end(Id, Hash reason);
     void step();
@@ -259,7 +262,8 @@ WorkerInputs GameSession::Hotseat::Capital::workers() {
 
 GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, found_city::Record& record,
                                        const City& start, Id plot)
-    : host(h), city(record), center(plot) {
+    : host(h), city(record), center(plot),
+      purchase{city.queue, city.key.id, owner.state.treasury, owner.state.religion, owner.upkeep.faith->inputs, h} {
     city.SetComponentID(city.key.owner, city.key.id);
     city.city.population = start.population;
     city.city.growth.food_q8 = start.growth.GetFood();
@@ -268,7 +272,12 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, found_city::Re
     city.identity.capital = city.original_capital = true;
     city.faith.entries = {{-1, start.population, start.population * 12800, 0, true}};
     city.plot_state.center = center;
-    host.terrain.plots[center].terrain = 0;
+    city.gold.Initialize(city, {0, 3, h.defs.districts.size(), h.defs.terrains.size()});
+    purchase.gold = &city.gold;
+    purchase.territory = &host.cities;
+    purchase.center = center;
+    purchase.plot_purchase_enabled = true;
+    host.cities.plots[center].terrain = host.terrain.plots[center].terrain = 0;
     for (Id index : {center, center - 1, center + 1}) {
         const auto at = host.map.GetPlotXY(index);
         host.cities.SetPurchasedByCity(at, city.key.owner, city.key.id);
@@ -289,12 +298,13 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, found_city::Re
     city.growth.buildings = growth;
     city.growth.housing.fresh_water = true;
     city.queue.Reset({3, 0, 0, 0, 0});
-    for (Id i = 0; i < 3; ++i) {
-        rows[i].completion = &completion;
-        rows[i].rules.type_hash = building_hashes[i];
-    }
     rows[monument].rules.cost = 60;
     rows[granary].rules.cost = 65;
+    for (Id i = 0; i < 3; ++i) {
+        completions[i].definition_cost = rows[i].rules.cost;
+        rows[i].completion = &completions[i];
+        rows[i].rules.type_hash = building_hashes[i];
+    }
     rows[granary].technology = 0;
     rows[palace].capital = true;
     owner.construction.SetCanEverConstruct(rows, {.civilization = std::span<const Id>{}});
@@ -349,8 +359,9 @@ GameSession::Hotseat::Capital::Capital(Hotseat& h, Player& owner, found_city::Re
 }
 
 CityTurnInputs GameSession::Hotseat::Capital::inputs(ActivationCity& activation) {
-    CityTurnInputs result{completion, border, {}, {}};
-    if (const auto index = city.queue.GetCurrentProductionBuilding(); index != -1)
+    const auto index = city.queue.GetCurrentProductionBuilding();
+    CityTurnInputs result{index == -1 ? completion : completions[index], border, {}, {}};
+    if (index != -1)
         result.production = rows[index].rules;
     result.growth = city.growth;
     result.yields = &*city.yields;
@@ -379,7 +390,8 @@ GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second)
     defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}}};
     defs.districts = {{py::city_center}};
     cities.plots.resize(map.GetPlotCount());
-    for (auto& plot : terrain.plots) plot.terrain = 1;
+    for (Id i = 0; i < map.GetPlotCount(); ++i)
+        cities.plots[i].terrain = terrain.plots[i].terrain = 1;
     cities.BindPlotYields(terrain);
     cities.plot_influence = {3, 10, 12, 6, -3, -5, -7, -1};
     cities.workers = [this](found_city::Record& record) {
@@ -413,6 +425,10 @@ GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second)
     messages.Initialize();
     messages.BindTurns(turns, *this);
     owners.effects.update_blocking = [this](Id id) { UpdateEndTurnBlockingState(id); };
+    command_world.purchase = [this](found_city::Record& record) -> const CityPurchase* {
+        const auto it = capitals.find(record.key.owner);
+        return it != capitals.end() && &it->second.city == &record ? &it->second.purchase : nullptr;
+    };
     messages.BindCityCommands(command_world);
     messages.BindPlayerOperations([this](Id id) {
         return players.contains(id) ? &operations(id) : nullptr;
@@ -493,16 +509,22 @@ void GameSession::Hotseat::build(Id id, Hash city, Hash building) {
     context.ProcessMessages();
 }
 
-void GameSession::Hotseat::citizen_order(Id id, Hash city, Hash command, const commands::Arguments& args) {
+void GameSession::Hotseat::city_order(Id id, Hash city, Hash command, const commands::Arguments& args) {
     require(capitals.contains(id) && context.PlayerDecisionReady(id) && capitals.at(id).city.key.id == city);
     const commands::Target target{static_cast<std::int16_t>(id), 0, city};
     CityCommandResults preview;
     require(command_cache.CanStartCommand(target, command, args, true, &preview));
-    if (command == CityCommand::manage_citizen) {
-        // Native preview lists the whole city. Only offer plots with worker slots.
+    if (command == CityCommand::manage_citizen || args.contains(commands::key::plot)) {
+        // Both previews list the whole city. Validate the specific choice before sending.
         const auto plot = map.GetPlotIndex({Id(args.at(commands::key::x)), Id(args.at(commands::key::y))});
         const auto found = std::ranges::find(preview.plots, Hash(plot));
-        require(found != preview.plots.end() && preview.capacities.at(found - preview.plots.begin()) > 0);
+        require(found != preview.plots.end());
+        if (command == CityCommand::manage_citizen)
+            require(preview.capacities.at(found - preview.plots.begin()) > 0);
+        else {
+            const auto& purchase = capitals.at(id).purchase;
+            require(purchase.treasury.CanAffordPlot(city, map.GetPlotXY(plot), purchase));
+        }
     }
     require(command_cache.CanStartCommand(target, command, args));
     command_cache.RequestCommand(target, command, args);
@@ -607,14 +629,36 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
             const auto building = number<Hash>(fields);
             finish(fields);
             live.build(id, city, building);
-        } else if (command == "citizen") {
+        } else if (command == "buy-building") {
+            const auto city = number<Hash>(fields);
+            const auto building = number<Hash>(fields);
+            finish(fields);
+            require(live.capitals.contains(id) && (building == monument || building == granary));
+            const auto at = live.capitals.at(id).city.GetLocation();
+            live.city_order(id, city, CityCommand::purchase,
+                {{commands::key::building, building_hashes[building]}, {commands::key::yield, Hash(PurchaseYield::gold)},
+                 {commands::key::x, Hash(at.x)}, {commands::key::y, Hash(at.y)}});
+        } else if (command == "citizen" || command == "buy-plot") {
             const auto city = number<Hash>(fields);
             const auto* plot = live.map.GetPlot(number<Id>(fields));
             finish(fields);
             require(plot);
-            live.citizen_order(id, city, CityCommand::manage_citizen,
-                {{commands::key::citizen, 0}, {commands::key::x, Hash(plot->location.x)},
-                 {commands::key::y, Hash(plot->location.y)}});
+            const bool buy = command == "buy-plot";
+            commands::Arguments args{{buy ? commands::key::plot : commands::key::citizen, 0},
+                {commands::key::x, Hash(plot->location.x)}, {commands::key::y, Hash(plot->location.y)}};
+            if (buy) args.emplace(commands::key::yield, Hash(PurchaseYield::gold));
+            live.city_order(id, city, buy ? CityCommand::purchase : CityCommand::manage_citizen, args);
+        } else if (command == "land") {
+            finish(fields);
+            require(live.capitals.contains(id));
+            const auto& purchase = live.capitals.at(id).purchase;
+            std::vector<Hash> plots;
+            if (purchase.plot_purchase_enabled) (void)purchase.CanPurchasePlots(&plots);
+            output << plots.size();
+            for (auto plot : plots)
+                output << ' ' << plot << ' ' << purchase.GetPlotPurchaseCost(live.map.GetPlotXY(plot));
+            output << '\n';
+            return;
         } else if (command == "focus") {
             const auto city = number<Hash>(fields);
             const auto yield = number<Hash>(fields);
@@ -622,7 +666,7 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
             const auto enabled = number<Hash>(fields);
             finish(fields);
             require(yield < live.defs.yields.size() && mode <= 1 && enabled <= 1);
-            live.citizen_order(id, city, CityCommand::set_focus,
+            live.city_order(id, city, CityCommand::set_focus,
                 {{commands::key::yield, yield}, {commands::key::flags, mode}, {commands::key::enabled, enabled}});
         } else if (command == "plots") {
             finish(fields);

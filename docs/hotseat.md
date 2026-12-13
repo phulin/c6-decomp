@@ -33,6 +33,12 @@ invalid ID 4294967295.
   leaves the workers unchanged. Focus settings belong to each city and feed
   both worker reallocation and subsequent growth. The `plots` query uses the
   same live list and includes the center with zero worker capacity.
+* Gold purchases go through the [city purchase handlers](purchase.md).
+  The land list reflects adjacency, ownership and the owner's research.
+  The driver checks the requested plot and balance before broadcasting.
+  The receiver checks affordability again before debiting the treasury.
+  Bought plots become workable immediately and do not raise the culture
+  expansion threshold. The Monument and Granary each use their own cost.
 * A human end request runs through the completion receiver, including the
   forced overflow hook. Research, civic and production blockers refresh
   after activation and orders. They do not veto the raw completion message.
@@ -64,7 +70,9 @@ The session, command syntax and scenario bindings are local code.
 `tests/game.cpp` checks 15 turns of computed gameplay, including 30
 border choices, completed buildings, research and civic progression,
 worker locks on newly acquired land, focus changes, rejected orders and
-forced overflow cleanup. These are synthetic checks.
+forced overflow cleanup. A second scenario sets treasury balances to test
+purchase thresholds, changes in land prices and building unlocks after
+research. These are synthetic checks.
 `tests/turn.cpp --trace` compares this driver with both existing fixture
 passes. `tests/turn.py` compares the resulting scheduling fields at 54
 boundaries to the pinned six-round Plantation captures. The capture checks

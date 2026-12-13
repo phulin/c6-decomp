@@ -433,6 +433,61 @@ void test_hotseat() {
           "forced completion clears idle overflow without additional randomness");
 }
 
+void test_hotseat_purchases() {
+    c6::GameSession session;
+    for (auto line : {"setup 11 22 33", "city 9 1 0", "city 6 1 0", "hotseat 9 6", "step", "step"})
+        run(session, line);
+    const auto& city = session.capital(0);
+    auto& treasury = session.player(0).treasury;
+    const auto random = session.game.gameplay;
+    const auto land = run(session, "land 0");
+    const auto reject = [&](const char* line) {
+        const auto before = run(session, "inspect 0");
+        const auto offers = run(session, "land 0");
+        try {
+            run(session, line);
+            throw std::runtime_error(std::string("accepted purchase ") + line);
+        } catch (const std::invalid_argument&) {}
+        check(before == run(session, "inspect 0") && offers == run(session, "land 0") &&
+              same_random(random, session.game.gameplay) && session.ready(0), "purchase rejection mutated state");
+    };
+    check(land.find(" 547 25 ") != std::string::npos, "first ring quote");
+    treasury.SetGoldBalance(25 * 256 - 1);
+    reject("buy-plot 0 9 547");
+    treasury.SetGoldBalance(25 * 256);
+    for (auto line : {"buy-plot 0 6 547", "buy-plot 1 6 569", "buy-plot 0 9 502", "buy-plot 0 9 524",
+                      "buy-plot 0 9 591", "buy-plot 0 9 -1", "buy-plot 0 9 1144", "land 63"})
+        reject(line);
+    run(session, "buy-plot 0 9 547");
+    check(!treasury.GetGoldBalance() && city.turn.culture.plots_acquired == 1 &&
+          !city.turn.culture.plots_from_culture && city.turn.culture.GetNextPlot() == -1 &&
+          city.yields->rules.plots.at(547).city_id == 9 && run(session, "land 0") != land,
+          "debit and annex once without raising the next culture threshold");
+    run(session, "citizen 0 9 547");
+    check(city.citizens.GetPlotForcedWorkers(1) == 1, "purchased plot immediately workable");
+    treasury.SetGoldBalance(240 * 256 - 1);
+    reject("buy-building 0 9 0");
+    treasury.SetGoldBalance(500 * 256);
+    for (auto line : {"buy-plot 0 9 547", "buy-building 0 9 2", "buy-building 0 9 1", "buy-building 0 9 3",
+                      "buy-building 0 6 0", "buy-building 1 6 0"})
+        reject(line);
+    run(session, "buy-building 0 9 0");
+    check(city.buildings.HasBuilding(0) && treasury.GetGoldBalance() == 260 * 256 &&
+          !session.capital(1).buildings.HasBuilding(0) && !session.player(1).treasury.GetGoldBalance() &&
+          same_random(random, session.game.gameplay), "Monument payment and creation are local to the active city");
+    reject("buy-building 0 9 0");
+    for (auto line : {"research 0 0", "end 0", "step", "end 1", "end 62", "step", "end 63", "step",
+                      "step", "step"})
+        run(session, line);
+    check(run(session, "land 0").find(" 591 150 ") != std::string::npos,
+          "new adjacency and half the technology graph raise the ring two quote to 150");
+    const auto after_research = session.game.gameplay;
+    const auto balance = treasury.GetGoldBalance();
+    run(session, "buy-building 0 9 2");
+    check(city.buildings.HasBuilding(2) && treasury.GetGoldBalance() == balance - 260 * 256 &&
+          same_random(after_research, session.game.gameplay), "research enables the Granary at its own price");
+}
+
 void test_one_line() {
     c6::Game game;
     std::istringstream input("setup 1 2 3\ndraw map 0\n");
@@ -453,6 +508,7 @@ int main() {
         test_granary_activation();
         test_validation();
         test_hotseat();
+        test_hotseat_purchases();
         test_one_line();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

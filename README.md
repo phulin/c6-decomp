@@ -62,6 +62,9 @@ printf '%s\n' 'setup 11 22 33' 'city 9 1 3839' 'city 6 1 0' 'hotseat 9 6' \
 | `step` | Deliver a pending completion or perform one game update. Stops at a decision. |
 | `research player index` or `civic player index` | Queue a choice for the ready human. In each graph, 0 unlocks 1. |
 | `build player city_id index` | Submit Monument (0) or Granary (2). Granary requires technology 0. |
+| `land player` | Read the number of purchasable plots followed by map index and whole gold price for each. Quotes include unaffordable plots. |
+| `buy-plot player city_id plot_index` | Pay gold and annex a plot listed by `land`. |
+| `buy-building player city_id index` | Buy a Monument (0) for 240 gold or a Granary (2) for 260 gold after technology 0. |
 | `plots player` | Read the plot count followed by groups of four values for map index, workers, capacity and forced workers in city order. |
 | `citizen player city_id plot_index` | Toggle a worker lock on a plot with capacity. Use a map index from `plots`. |
 | `focus player city_id yield mode enabled` | Set favored (mode 0) or disfavored (mode 1) to 0 or 1. Yield indices 0–5 are food, production, gold, science, culture and faith. |
@@ -69,7 +72,7 @@ printf '%s\n' 'setup 11 22 33' 'city 9 1 3839' 'city 6 1 0' 'hotseat 9 6' \
 | `force player` | Force human completion, clearing idle production overflow. |
 | `inspect player` | Read city ID, population, food Q8, current building, production Q8, gold Q8 and gameplay draw count, followed by research and civic queues, each prefixed with its length. |
 
-All hotseat commands except `inspect` and `plots` return the same five fields as
+All hotseat commands except `inspect`, `land` and `plots` return the same five fields as
 `status`. A missing phase, player or building is −1. The sample ends on
 turn two with `9 2 1023 0 2304 2560 3 0 1 0`.
 
