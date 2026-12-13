@@ -1,4 +1,5 @@
 #include "c6/district_placement.hpp"
+#include "c6/player_events.hpp"
 
 #include "c6/builder_operations.hpp"
 #include "c6/great_people.hpp"
@@ -187,6 +188,7 @@ void DistrictWork::SetComplete(bool complete, bool notify, World* game) {
     auto& player = builder.game.grants.State(owner);
     auto& city = *EditCity(*game);
     if (game->player_completed) game->player_completed(owner, GetType(), city.GetID());
+    builder.game.grants.game.GetSignals().district_constructed.Emit(this, notify);
     if (game->game_completed) game->game_completed(*this, notify);
 
     const auto* def = GetDefinition(game->definitions);

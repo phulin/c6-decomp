@@ -1,4 +1,5 @@
 #include "c6/unit_pillage.hpp"
+#include "c6/player_events.hpp"
 
 #include "c6/fortify.hpp"
 
@@ -149,12 +150,16 @@ void World::SetImprovementPillaged(const Plot* p, bool value, Id actor) {
     const Id type = plot.improvement;
     if (improvement_changed) improvement_changed(*p, type, value);
     if (value) {
-        if (plot.owner != -1) OnImprovementPillaged(plot.owner, p, type);
+        auto& signals = build.game.grants.game.GetSignals();
+        if (signals.pillage == this) signals.improvement_pillaged.Emit(p, type);
+        else if (plot.owner != -1) OnImprovementPillaged(plot.owner, p, type);
         if (actor != -1 && plot.owner != -1 && Hash(plot.improvement) < build.definitions.size() &&
             Owner(*p) && notify_owner) notify_owner(*p, actor);
     } else {
         for (const auto& boost : build.boosts) build.OnImprovementConstructed(*p, type, boost);
-        if (plot.owner != -1) OnImprovementRepaired(plot.owner, p, type);
+        auto& signals = build.game.grants.game.GetSignals();
+        if (signals.pillage == this) signals.improvement_repaired.Emit(p, type);
+        else if (plot.owner != -1) OnImprovementRepaired(plot.owner, p, type);
     }
     if (!messages_disabled && update_appeal) update_appeal(*p);
 }

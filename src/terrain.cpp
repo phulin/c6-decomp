@@ -1,4 +1,5 @@
 #include "c6/terrain.hpp"
+#include "c6/player_events.hpp"
 #include "c6/climate.hpp"
 #include "c6/map_generation.hpp"
 #include "c6/map_instance.hpp"
@@ -1260,7 +1261,10 @@ bool Builder::ApplyFeatureType(const Plot& p, FeatureParam param, Hash position)
         }
     }
     world.OnTerrainOrFeatureChanged(p);
+    auto& signals = world.build.game.grants.game.GetSignals();
+    signals.feature_placed.Emit(&p, type);
     if (world.feature_changed) world.feature_changed(p, type);
+    signals.feature_removed.Emit(&p, old);
     if (world.feature_removed) world.feature_removed(p, old);
     if (type != -1 && !world.visibility.AreVisibilityUpdateMessagesDisabled()) {
         if (world.terrain_report) {

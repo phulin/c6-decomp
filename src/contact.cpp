@@ -1,4 +1,5 @@
 #include "c6/contact.hpp"
+#include "c6/player_events.hpp"
 
 #include "c6/found_city.hpp"
 #include "c6/trade.hpp"
@@ -268,6 +269,7 @@ void Manager::Meet(Int first, Int second, const Map::Plot* plot, NotificationTar
         }
     }
     a.OnPlayersMet(first, second, *this);
+    game.GetSignals().players_met.Emit(first, second);
     if (players_met) players_met(first, second);
 }
 

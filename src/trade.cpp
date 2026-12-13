@@ -1,4 +1,5 @@
 #include "c6/trade.hpp"
+#include "c6/player_events.hpp"
 #include "c6/found_city.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/production.hpp"
@@ -61,7 +62,8 @@ void place(Manager& game, Unit& unit, Int plot, Int mode) {
 }
 void offer_post(Manager& game, CityTrade& target, Int owner) {
     if (target.HasActiveTradingPost(owner, game) || target.HasInactiveTradingPost(owner, game)) return;
-    game.players.at(owner).OnTradePostToBeCreated(game, &target, owner);
+    if (game.game_signals) game.game_signals->trade_post_creating.Emit(&target, owner);
+    else game.players.at(owner).OnTradePostToBeCreated(game, &target, owner);
     if (game.effects.creating_post) game.effects.creating_post(target.key, owner);
     target.SetHasConstructedTradingPost(owner, true, &game);
     if (game.effects.notify_post) game.effects.notify_post(target.key, owner);
@@ -1703,6 +1705,7 @@ bool Manager::StartRoute(Unit& unit, CityID from, CityID to, Int resource) {
     route.Initialize(id, turn, unit.key, from, to, yield_count);
     unit.SetActiveRoute(from, to, effects.active_route);
     graph.AddRouteToCity(from, to, route);
+    if (game_signals) game_signals->resource_traded.Emit(resource, from, to);
     if (effects.resource) effects.resource(resource, from, to);
     if (auto* temp = EditTempRoute(from, to)) {
         temp->finalizing = true;
@@ -1711,6 +1714,7 @@ bool Manager::StartRoute(Unit& unit, CityID from, CityID to, Int resource) {
     }
     if (auto* path = graph.GetPathToCity(from, to)) UpdateCitiesAlongPath(*path, from.owner, 1);
     if (players.at(from.owner).IsImmediateTradingPost()) offer_post(*this, *destination, from.owner);
+    if (game_signals) game_signals->route_started.Emit(from, to);
     if (effects.started) effects.started(route);
     return true;
 }
@@ -1819,6 +1823,7 @@ void Manager::CleanupRemovedRoute(const Route& route, bool relocate, Int reason)
     auto& player = players.at(from.owner);
     const auto* path = graph.GetPathToCity(from, to);
     if (path) UpdateCitiesAlongPath(*path, from.owner, -1);
+    if (game_signals) game_signals->resource_traded.Emit(route.resource, to, from);
     if (effects.resource) effects.resource(route.resource, to, from);
     auto it = std::ranges::find_if(player.units, [&](const Unit& u) { return u.key.id == route.trader.id; });
     if (it != player.units.end() && relocate && map.IsPlot(it->plot) && !it->dead && !it->delayed_death) {

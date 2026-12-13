@@ -18,6 +18,7 @@ namespace c6 {
 struct CityYields;
 class Random;
 namespace research { struct BoostWorld; }
+namespace initialization { struct GameSignals; }
 namespace found_city { struct CityResources; }
 namespace religion { struct ReligionStats; struct CityReligion; }
 }
@@ -485,6 +486,7 @@ struct Manager {
     Int science = -1, culture = -1;
     Int gold = -1, dominance_gold = 0, foreign_post_gold = 0, own_post_gold = 0;
     Int best_road = -1, gold_equivalent_other_yields = 0;
+    initialization::GameSignals* game_signals = nullptr;
     bool place_roads = false;
     Efficiency efficiency{};
     std::map<Int, Player> players{};

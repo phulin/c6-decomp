@@ -24,6 +24,8 @@ struct Context;
 enum class Signal;
 }
 
+namespace c6::initialization { struct GameSignals; struct Initializer; }
+
 namespace c6::civics {
 
 using CivicId = std::int32_t;
@@ -150,6 +152,7 @@ enum class Report : std::uint32_t {
     completed_notification = 0xb73826b0,
     anarchy_started = 0x862d3681,
     civic_completion_changed = 0x0a981150,
+    policy_unlocked = 0x607bbe26,
     policy_locked = 0x20abbc3b,
     policy_obsoleted = 0xd127ff37,
     policy_changed = 0x44855c91,
@@ -331,6 +334,8 @@ struct PlayerCulture {
     research::BoostManager* boost_manager = nullptr;
     std::int32_t owner = -1;
     resource_reveal::Resources* resources = nullptr;
+    // When attached, the player's event listener delivers the resource callback.
+    initialization::GameSignals* game_signals = nullptr;
 
     initialization::Player* parent = nullptr;
     std::uint64_t archive_id = UINT32_MAX;
@@ -482,7 +487,8 @@ struct PlayerCulture {
         bool anarchy_ended = false, bool dark_or_golden_age_started = false);
     void DoEndTurn();
     void OnPlayerCivicCulturevated(const GameCulture& game, CivicId id, PlayerKind source,
-        PlayerKind recipient, std::span<const PlayerCulture> alive_majors);
+        PlayerKind recipient, std::span<const PlayerCulture> alive_majors,
+        const initialization::Initializer* live = nullptr);
 
     [[nodiscard]] bool CanTriggerBoost(const GameCulture& game, CivicId id,
         const research::GameTechs& techs, const research::PlayerTechs& player_techs,

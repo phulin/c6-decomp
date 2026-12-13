@@ -1,4 +1,5 @@
 #include "c6/initialization.hpp"
+#include "c6/player_events.hpp"
 #include "c6/game_components.hpp"
 #include "c6/discovery.hpp"
 #include "c6/city_transfer.hpp"
@@ -123,12 +124,13 @@ void Player::SetModifierObject(std::shared_ptr<modifiers::ModifierObject> object
     modifier = std::move(object);
 }
 
-namespace {
 // These adapters only borrow existing storage. A roster can be installed
 // before upkeep is attached, and the host may rebind upkeep between turns.
-PlayerUpkeep* upkeep(city_transfer::Roster* roster) {
-    return roster ? roster->manager.upkeep : nullptr;
+PlayerUpkeep* Player::active_upkeep() const {
+    return roster ? roster->manager.upkeep : upkeep;
 }
+
+namespace {
 
 found_city::Player* city_manager(city_transfer::Roster* roster) {
     if (!roster) return nullptr;
@@ -210,140 +212,140 @@ Id Player::GetEra() const {
 }
 
 // Linux XP2 RVA 0x1fcd0f0
-const trade::Player* Player::GetTrade() const { return trade_manager(upkeep(roster)); }
+const trade::Player* Player::GetTrade() const { return trade_manager(active_upkeep()); }
 
 // Linux XP2 RVA 0x24204c0
-trade::Player* Player::EditTrade() { return trade_manager(upkeep(roster)); }
+trade::Player* Player::EditTrade() { return trade_manager(active_upkeep()); }
 
 // Linux XP2 RVA 0x1fcd110
 const research::PlayerTechs* Player::GetTechs() const {
-    if (auto* active = upkeep(roster)) return &active->techs;
+    if (auto* active = active_upkeep()) return &active->techs;
     return roster ? &roster->grants.techs : nullptr;
 }
 
 // Linux XP2 RVA 0x2189e70
 research::PlayerTechs* Player::EditTechs() {
-    if (auto* active = upkeep(roster)) return &active->techs;
+    if (auto* active = active_upkeep()) return &active->techs;
     return roster ? &roster->grants.techs : nullptr;
 }
 
 // Linux XP2 RVA 0x1fcd190
 const PlayerResources* Player::GetResources() const {
-    auto* active = upkeep(roster);
+    auto* active = active_upkeep();
     return active ? &active->resources : nullptr;
 }
 
 // Linux XP2 RVA 0x2421650
 PlayerResources* Player::EditResources() {
-    auto* active = upkeep(roster);
+    auto* active = active_upkeep();
     return active ? &active->resources : nullptr;
 }
 
 // Linux XP2 RVA 0x1fe27b0
 const stats::Stats* Player::GetStats() const {
-    if (auto* active = upkeep(roster); active && active->stats) return active->stats;
+    if (auto* active = active_upkeep(); active && active->stats) return active->stats;
     return roster ? roster->grants.statistics : nullptr;
 }
 
 // Linux XP2 RVA 0x2423e20
 stats::Stats* Player::EditStats() {
-    if (auto* active = upkeep(roster); active && active->stats) return active->stats;
+    if (auto* active = active_upkeep(); active && active->stats) return active->stats;
     return roster ? roster->grants.statistics : nullptr;
 }
 
 // Linux XP2 RVA 0x1fe28b0
 const civics::PlayerCulture* Player::GetCulture() const {
-    if (auto* active = upkeep(roster)) return &active->culture;
+    if (auto* active = active_upkeep()) return &active->culture;
     return roster ? &roster->grants.culture : nullptr;
 }
 
 // Linux XP2 RVA 0x2037910
 civics::PlayerCulture* Player::EditCulture() {
-    if (auto* active = upkeep(roster)) return &active->culture;
+    if (auto* active = active_upkeep()) return &active->culture;
     return roster ? &roster->grants.culture : nullptr;
 }
 
 // Linux XP2 RVA 0x1fe51f0
 const religion::PlayerReligion* Player::GetReligion() const {
-    if (auto* active = upkeep(roster); active && active->faith) return &active->faith->player;
+    if (auto* active = active_upkeep(); active && active->faith) return &active->faith->player;
     return roster ? &roster->grants.religion : nullptr;
 }
 
 // Linux XP2 RVA 0x241f780
 religion::PlayerReligion* Player::EditReligion() {
-    if (auto* active = upkeep(roster); active && active->faith) return &active->faith->player;
+    if (auto* active = active_upkeep(); active && active->faith) return &active->faith->player;
     return roster ? &roster->grants.religion : nullptr;
 }
 
 // Linux XP2 RVA 0x1fe5670
 const diplomacy::PlayerDiplomacy* Player::GetDiplomacy() const {
-    auto* active = upkeep(roster);
+    auto* active = active_upkeep();
     return active ? active->diplomacy : nullptr;
 }
 
 // Linux XP2 RVA 0x206da80
 diplomacy::PlayerDiplomacy* Player::EditDiplomacy() {
-    auto* active = upkeep(roster);
+    auto* active = active_upkeep();
     return active ? active->diplomacy : nullptr;
 }
 
 // Linux XP2 RVA 0x206f260
 const PlayerEspionage* Player::GetEspionage() const {
-    auto* active = upkeep(roster);
+    auto* active = active_upkeep();
     return active ? active->espionage : nullptr;
 }
 
 // Linux XP2 RVA 0x24215d0
 PlayerEspionage* Player::EditEspionage() {
-    auto* active = upkeep(roster);
+    auto* active = active_upkeep();
     return active ? active->espionage : nullptr;
 }
 
 // Linux XP2 RVA 0x206f340
 const Treasury* Player::GetTreasury() const {
-    if (auto* active = upkeep(roster)) return &active->treasury;
+    if (auto* active = active_upkeep()) return &active->treasury;
     return roster ? &roster->grants.treasury : nullptr;
 }
 
 // Linux XP2 RVA 0x24212e0
 Treasury* Player::EditTreasury() {
-    if (auto* active = upkeep(roster)) return &active->treasury;
+    if (auto* active = active_upkeep()) return &active->treasury;
     return roster ? &roster->grants.treasury : nullptr;
 }
 
 // Linux XP2 RVA 0x208ec20
 const influence::PlayerInfluence* Player::GetInfluence() const {
-    auto* active = upkeep(roster);
+    auto* active = active_upkeep();
     return active ? &active->influence : nullptr;
 }
 
 // Linux XP2 RVA 0x208ec80
 influence::PlayerInfluence* Player::EditInfluence() {
-    auto* active = upkeep(roster);
+    auto* active = active_upkeep();
     return active ? &active->influence : nullptr;
 }
 
 // Linux XP2 RVA 0x20a1090
 const great_people::GreatPeoplePoints* Player::GetGreatPeoplePoints() const {
-    auto* active = upkeep(roster);
+    auto* active = active_upkeep();
     return active && active->great_people ? &active->great_people->points : nullptr;
 }
 
 // Linux XP2 RVA 0x2421350
 great_people::GreatPeoplePoints* Player::EditGreatPeoplePoints() {
-    auto* active = upkeep(roster);
+    auto* active = active_upkeep();
     return active && active->great_people ? &active->great_people->points : nullptr;
 }
 
 // Linux XP2 RVA 0x2b34bc0
 quests::PlayerQuests* Player::EditQuests() {
-    auto* active = upkeep(roster);
+    auto* active = active_upkeep();
     return active ? active->quests : nullptr;
 }
 
 // Linux XP2 RVA 0x2907230
 score::Scoring* Player::EditScoring() {
-    auto* active = upkeep(roster);
+    auto* active = active_upkeep();
     return active ? active->scoring : nullptr;
 }
 
@@ -357,8 +359,7 @@ bool player_yield(Id index, const plot_yield::YieldTypes& types) {
     return index == types.culture || index == types.gold || index == types.science || index == types.faith;
 }
 
-PlayerUpkeep& yield_sources(city_transfer::Roster* roster) {
-    auto* active = upkeep(roster);
+PlayerUpkeep& yield_sources(PlayerUpkeep* active) {
     if (!active) throw std::logic_error("missing player yield sources");
     return *active;
 }
@@ -368,7 +369,7 @@ PlayerUpkeep& yield_sources(city_transfer::Roster* roster) {
 Id Player::GetYieldRate(Hash key, const plot_yield::Definitions& defs) const {
     const auto index = plot_yield::FindYieldIndex(defs, key);
     if (!player_yield(index, defs.types)) return 0;
-    const auto& active = yield_sources(roster);
+    const auto& active = yield_sources(active_upkeep());
     if (index == defs.types.culture) return GetCulture()->GetCultureYield(active.culture_turn.yield);
     if (index == defs.types.gold) return GetTreasury()->GetGoldYield(active.gold);
     if (index == defs.types.science) return GetTechs()->GetScienceYield(active.science);
@@ -380,7 +381,7 @@ Id Player::GetYieldRate(Hash key, const plot_yield::Definitions& defs) const {
 void Player::ChangeYieldRate(Id yield, Id delta, const plot_yield::YieldTypes& types) {
     // The change path takes an index directly, without a definition lookup.
     if (!player_yield(yield, types)) return;
-    auto& active = yield_sources(roster);
+    auto& active = yield_sources(active_upkeep());
     const Id amount = static_cast<Id>(static_cast<Hash>(delta) << 8);
     if (yield == types.culture) {
         EditCulture()->ChangeCultureRateChange(amount, active.culture_turn.report);
@@ -519,6 +520,7 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
     const Id id = params.id;
     auto& player = id == scratch_id ? scratch_player : players.at(id);
     if (player.IsInitialized()) return true;
+    player.game = this;
     player.in_use = true;
     player.id = id;
     player.difficulty = params.difficulty;
@@ -549,6 +551,10 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
         // A grant state can predate allocation or survive a previous teardown.
         if (kind == Kind::techs && grants && grants->players.contains(id))
             grants->players.at(id).techs.Initialize(grants->techs, player);
+        if (kind == Kind::events) {
+            if (!player.events) player.events = std::make_shared<EventManager>();
+            player.EditEvents()->Initialize(&player);
+        }
         if (auto* component = attached_component(components, id, kind))
             component->InitializePlayer(id);
         else if (player_lifecycle.initialize)
@@ -590,6 +596,8 @@ void Initializer::UninitializePlayerInstance(Id id) {
     auto uninitialize = [&](Kind kind) {
         if (kind == Kind::techs && grants && grants->players.contains(id))
             grants->players.at(id).techs.Uninitialize();
+        if (kind == Kind::events && player.EditEvents())
+            player.EditEvents()->Uninitialize(game_attached);
         if (auto* component = attached_component(components, id, kind))
             component->Uninitialize();
         else if (player_lifecycle.uninitialize)
@@ -620,8 +628,9 @@ void Initializer::UninitializePlayerInstance(Id id) {
 void Player::InitializeCivilization() {}
 
 // Linux XP2 RVA 0x2b30ec0
-void Player::InitializeListeners(Effects& game) {
-    game.Run(Step::listeners, GetID());
+void Player::InitializeListeners(Effects& effects) {
+    if (auto* manager = EditEvents()) manager->InitializeListeners(game && game->IsInstanced() ? game : nullptr);
+    effects.Run(Step::listeners, GetID());
 }
 
 // Linux XP2 RVA 0x2103ff0

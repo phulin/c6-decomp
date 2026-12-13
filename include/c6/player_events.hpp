@@ -1,0 +1,151 @@
+#pragma once
+
+#include "c6/initialization.hpp"
+#include "c6/requirements.hpp"
+#include "c6/stockpile.hpp"
+
+namespace c6::found_city { struct Record; }
+namespace c6::builder { struct World; struct Parameters; }
+namespace c6::harvest { struct World; }
+namespace c6::unit_pillage { struct World; }
+namespace c6::influence { struct EnvoyOrders; }
+namespace c6::trade { struct Manager; struct CityTrade; }
+
+namespace c6::initialization {
+
+struct StartingUnit;
+
+// Shared by the producers and all players in one game. Player IDs refer to
+// the live manager slots. Callees needing the original object use it directly.
+struct GameSignals {
+    using Plot = Map::Plot;
+    using City = found_city::Record;
+    template<class... Args> using Signal = requirements::Signal<Args...>;
+    Signal<bool> state_locked;
+    Signal<Id, Id> government_enacted, government_retracted;
+    Signal<Id, Id> tech_researched, civic_culturevated;
+    Signal<Id> player_destroyed;
+    Signal<Id, const City*> city_liberated;
+    Signal<DistrictWork*, bool> district_constructed;
+    Signal<const DistrictWork*> district_pillaged, district_repaired, district_destroyed;
+    Signal<City*, Id, Id, bool> building_constructed, building_destroyed;
+    Signal<City*, bool> city_built;
+    Signal<Id, Id, ResourceOwnership, Id> resources_changed;
+    Signal<const Plot*, const builder::Parameters&> improvement_constructed;
+    Signal<const Plot*, Id> improvement_pillaged, improvement_repaired;
+    Signal<const Plot*, Id, Id, bool> improvement_destroyed;
+    Signal<Id, const StartingUnit*> improvement_destroyed_by_unit;
+    Signal<Id, WorkerCityID, WorkerCityID> resource_traded;
+    Signal<const trade::CityTrade*, Id> trade_post_creating;
+    Signal<WorkerCityID, WorkerCityID> route_started;
+    Signal<Id, Id> players_met;
+    Signal<Id, Id, Hash, bool> war_declared;
+    Signal<Id, Id> peace_declared;
+    Signal<const Plot*, Id> feature_removed, feature_placed;
+    Signal<Id, PlotCoord> park_constructed;
+    Signal<StartingUnit*, Id, Id, Id> great_person_created;
+
+    // Borrow these worlds for the lifetime of the subscriptions.
+    influence::EnvoyOrders* envoys = nullptr;
+    trade::Manager* trade = nullptr;
+    builder::World* build = nullptr;
+    unit_pillage::World* pillage = nullptr;
+    harvest::World* harvest = nullptr;
+    std::span<const ZoningDefinition> districts{};
+    std::span<const BuildingDefinition> buildings{};
+    Id camp = -1;
+    struct CivicAgenda { Id civic, count; std::vector<Id> tags; Id visibility; };
+    std::vector<CivicAgenda> agendas{};
+    // External component calls. The first argument identifies the listener.
+    std::function<void(Player&, DistrictWork*, bool)> district_grants{};
+    std::function<void(Player&, City*, Id, Id, bool)> building_grants{};
+    std::function<void(Player&, Id, Hash)> project_points{};
+    std::function<void(Player&, StartingUnit*, Id, Id, Id)> person_points{};
+    std::function<void(Player&, Id, Id, Hash, bool)> diplomacy_war{};
+    [[nodiscard]] Id GetEraOfPrereqs(Id building, const Configuration&) const;
+};
+
+// Player::Resources event methods share the tile and stockpile state of
+// builder::World. The owner is the listener, even for foreign plots.
+struct ResourceEvents {
+    GameSignals& world;
+    Id owner;
+
+    [[nodiscard]] Id GetResourceExtractableAt(const Map::Plot*, Id district) const;
+    void OnDistrictConstructed(const DistrictWork*);
+    void OnDistrictPillaged(const DistrictWork*);
+    void OnDistrictRepaired(const DistrictWork*);
+    void OnDistrictDestroyed(const DistrictWork*);
+    void OnBuildingConstructed(const found_city::Record*, Id, Id, bool);
+    void OnBuildingDestroyed(const found_city::Record*, Id, Id, bool);
+    void OnResourceTraded(PlayerResources&, const ResourceEffects&, Id, WorkerCityID, WorkerCityID);
+
+private:
+    const Map::Plot* district_plot(const DistrictWork*) const;
+    const Map::Plot* building_plot(const found_city::Record*, Id, Id) const;
+    void change(const Map::Plot&, Id before_district, Id after_district);
+};
+
+void TechEraChanged(PlayerUpkeep&, Id owner, Id source, Id era, Random&);
+void CivicEraChanged(PlayerUpkeep&, Id owner, Id source, Id era, Random&);
+void UnlockBuildingPolicy(PlayerUpkeep&, Id city_owner, Id building);
+void TechBuildingConstructed(PlayerUpkeep&, Initializer&, Id owner, Id city_owner, Id type, bool constructed);
+void CivicBuildingConstructed(PlayerUpkeep&, Initializer&, Id owner, Id city_owner, Id type, bool constructed);
+
+struct EventManager {
+    EventManager() = default;
+    EventManager(const EventManager&) = delete;
+    EventManager& operator=(const EventManager&) = delete;
+    ~EventManager();
+
+    // These two subscriptions belong to Player::Instance::GetSignals().
+    requirements::Signal<Id, Id> era_changed;
+    requirements::Signal<Id, Hash> project_advanced;
+    Player* owner = nullptr;
+    void Initialize(Player*);
+    void Reset();
+    void InitializeListeners(Initializer*);
+    void Uninitialize(bool game_present);
+
+    void OnGovernmentEnacted(Id, Id);
+    void OnGovernmentRetracted(Id, Id);
+    void OnPlayerEraChanged(Id, Id);
+    void OnPlayerTechResearched(Id, Id);
+    void OnPlayerCivicCulturevated(Id, Id);
+    void OnPlayerDestroyed(Id);
+    void OnCityLiberated(Id, const found_city::Record*);
+    void OnDistrictConstructed(DistrictWork*, bool);
+    void OnDistrictPillaged(const DistrictWork*);
+    void OnDistrictRepaired(const DistrictWork*);
+    void OnDistrictDestroyed(const DistrictWork*);
+    void OnBuildingConstructed(found_city::Record*, Id, Id, bool);
+    void OnBuildingDestroyed(found_city::Record*, Id, Id, bool);
+    void OnProjectAdvanced(Id, Hash);
+    void OnCityBuilt(found_city::Record*, bool);
+    void OnPlayerResourcesChanged(Id, Id, ResourceOwnership, Id);
+    void OnImprovementConstructed(const Map::Plot*, const builder::Parameters&);
+    void OnImprovementPillaged(const Map::Plot*, Id);
+    void OnImprovementRepaired(const Map::Plot*, Id);
+    void OnImprovementDestroyed(const Map::Plot*, Id, Id, bool);
+    void OnImprovementDestroyedByUnit(Id, const StartingUnit*);
+    void OnResourceTraded(Id, WorkerCityID, WorkerCityID);
+    void OnTradePostToBeCreated(const trade::CityTrade*, Id);
+    void OnTradeRouteStarted(WorkerCityID, WorkerCityID);
+    void OnPlayersMet(Id, Id);
+    void OnWarDeclared(Id, Id, Hash, bool);
+    void OnPeaceDeclared(Id, Id);
+    void OnFeatureRemoved(const Map::Plot*, Id);
+    void OnNationalParkConstructed(Id, PlotCoord);
+    void OnFeaturePlaced(const Map::Plot*, Id);
+    void OnGreatPersonCreated(StartingUnit*, Id, Id, Id);
+
+private:
+    std::array<requirements::Unsubscribe, 31> handles{};
+    Initializer* game = nullptr;
+    GameSignals& signals() const;
+    ResourceEvents resources() const;
+    trade::Manager* trades() const;
+    influence::EnvoyOrders* envoys() const;
+};
+
+} // namespace c6::initialization

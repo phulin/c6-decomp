@@ -1,4 +1,5 @@
 #include "c6/policies.hpp"
+#include "c6/player_events.hpp"
 #include "c6/production.hpp"
 
 #include <algorithm>
@@ -922,6 +923,8 @@ bool PlayerPolicies::SetCurrentGovernment(const Context& c, GovernmentId id, con
                                           const civics::Observer& report) {
     if (!Valid(c.rules.governments, id)) return false;
     const auto original = current;
+    if (current != none && c.player.game_signals)
+        c.player.game_signals->government_retracted.Emit(c.player.owner, current);
     if (current != none && observe) observe(*this, Signal::GovernmentRemoved, current);
     StorePreviousGovernmentPolicies(c);
     ClearPolicies(none, observe, report);
@@ -946,6 +949,7 @@ bool PlayerPolicies::SetCurrentGovernment(const Context& c, GovernmentId id, con
     }
     if (duration == 0) {
         BuildSlots(c, id, observe);
+        if (c.player.game_signals) c.player.game_signals->government_enacted.Emit(c.player.owner, current);
         if (observe) observe(*this, Signal::GovernmentAdded, current);
     }
     if (report) report(civics::Report::government_changed, current);

@@ -140,6 +140,9 @@ void test_new_game_defeat() {
     auto& g = f.game;
     g.grants = &f.grants;
     g.victory = &f.victory;
+    const auto& read_game = g;
+    check(g.GetVictoryManager() == &f.victory && read_game.GetVictoryManager() == &f.victory &&
+          g.EditVictoryManager() == &f.victory, "bound victory manager");
     f.config.start_era = 0x10000;
     f.config.eras = {{0x10000, 0}};
     f.config.start_eras = {{0x10000, -4000}};

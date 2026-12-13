@@ -1,4 +1,5 @@
 #include "c6/pillage.hpp"
+#include "c6/player_events.hpp"
 
 #include "c6/district_placement.hpp"
 #include "c6/fallout.hpp"
@@ -162,6 +163,8 @@ void DistrictProduction::SetPillaged(DistrictWork* district, bool value, Index a
         if (!value && enable_canal) enable_canal(district->plot);
     }
     if (value) {
+        if (transfer == -1 && sites)
+            sites->world.terrain.builder.game.grants.game.GetSignals().district_pillaged.Emit(district);
         if (transfer == -1 && effects && effects->district_pillaged) effects->district_pillaged(*district);
         if (actor != -1 && defined && effects && effects->notify)
             effects->notify({ProductionKind::district, index}, district->plot, actor);
@@ -171,6 +174,8 @@ void DistrictProduction::SetPillaged(DistrictWork* district, bool value, Index a
             if (effects && effects->fallout) effects->fallout->RemoveFallout(plot->index);
             else if (remove_fallout) remove_fallout(plot->index);
         }
+        if (transfer == -1 && sites)
+            sites->world.terrain.builder.game.grants.game.GetSignals().district_repaired.Emit(district);
         if (transfer == -1 && repaired) repaired(*district);
     }
     if (report) report(DistrictEvent::repair, index, district->plot, percent);

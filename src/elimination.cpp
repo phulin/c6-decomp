@@ -1,4 +1,5 @@
 #include "c6/elimination.hpp"
+#include "c6/player_events.hpp"
 #include "c6/emergency.hpp"
 
 #include <stdexcept>
@@ -145,6 +146,7 @@ void World::PlayerDefeated(Id listener, Id player, Id) {
     for (Id id : game.allocation) {
         if (static_cast<Hash>(id) < captivity.size()) captivity[id].OnPlayerDestroyed(player);
     }
+    game.GetSignals().player_destroyed.Emit(player);
     if (destroyed) destroyed(player);
     game.processor.SetTurnComplete(player, true, 0xb6fa1284, turns);
     if (game.processor.players[player].IsTurnActive()) game.processor.GameUpdate(turns);

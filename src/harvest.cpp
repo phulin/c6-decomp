@@ -1,5 +1,6 @@
 #include "c6/harvest.hpp"
 #include "c6/parks.hpp"
+#include "c6/player_events.hpp"
 #include "c6/builder_operations.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/fortify.hpp"
@@ -513,6 +514,7 @@ void RemoveFeature::Start(ops::Manager& manager, const ops::Node&, ops::StartDat
     manager.Send({ops::EventType::started, hash, 0});
     world.ClearFeature(world.Location(unit));
     // XP2 sends the old feature a second time, then reads the persistent added flag.
+    world.build.game.grants.game.GetSignals().feature_removed.Emit(&world.Location(unit), feature);
     if (world.feature_removed) world.feature_removed(world.Location(unit), feature);
     Id total = 0;
     if (!lookup(world.feature_plots, world.Location(unit).index).added)

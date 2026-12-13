@@ -1,4 +1,5 @@
 #include "c6/culture_operations.hpp"
+#include "c6/player_events.hpp"
 #include "c6/formation_commands.hpp"
 #include "c6/harvest.hpp"
 #include "tourism_sort.hpp"
@@ -242,6 +243,7 @@ void NationalParks::DesignatePark(Id player, PlotCoord base) {
     parks.push_back(park);
     for (Id index : park.plots) world.tiles.at(index).national_park = true;
     park_constructed.Emit(player, base);
+    world.game.grants.game.GetSignals().park_constructed.Emit(player, base);
     if (constructed) constructed(player, base);
     if (!parks.empty()) RestoreVisualState(&parks.back());
 }

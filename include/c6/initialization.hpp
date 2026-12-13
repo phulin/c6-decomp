@@ -24,7 +24,7 @@ namespace c6::visibility { struct Manager; struct Instance; }
 namespace c6::city_transfer { struct Roster; }
 namespace c6::found_city { struct Player; }
 namespace c6::identity { struct Player; }
-namespace c6::modifiers { struct ModifierObject; }
+namespace c6::modifiers { struct ModifierObject; class ModifierSystem; }
 namespace c6::stats { struct Stats; }
 namespace c6::trade { struct Player; }
 namespace c6::quests { struct PlayerQuests; }
@@ -192,6 +192,11 @@ struct PlayerModifiers {
     Id ignore_strategic_resource_levied = 0, healing_from_dispersal = 0;
 };
 
+struct Initializer;
+struct EventManager;
+struct GameSignals;
+std::shared_ptr<GameSignals> make_signals();
+
 struct GrantPlayer;
 struct Effects;
 
@@ -231,6 +236,12 @@ struct Player : StartingValues {
     city_transfer::Roster* roster = nullptr;
     PlayerDistrictProduction* districts = nullptr;
 
+    // When no activation roster exists yet, the host may attach upkeep directly.
+    PlayerUpkeep* upkeep = nullptr;
+    [[nodiscard]] PlayerUpkeep* active_upkeep() const;
+    Initializer* game = nullptr;
+    std::shared_ptr<EventManager> events{};
+    [[nodiscard]] EventManager* EditEvents();
     void InitializeListeners(Effects&);
     void InitializeCivilization();
     [[nodiscard]] Id GetID() const noexcept;
@@ -456,6 +467,38 @@ struct Initializer {
     components::Game* components = nullptr;
     PlayerLifecycle player_lifecycle{};
     map::Instance* map_instance = nullptr;
+    bool uninitializing = false;
+    plot_yield::PropertyMap properties{};
+    modifiers::ModifierSystem* game_effects = nullptr;
+    std::shared_ptr<GameSignals> signals = make_signals();
+
+    [[nodiscard]] GameSignals& GetSignals();
+    Hash IncrementGameStateLock();
+    Hash DecrementGameStateLock();
+    [[nodiscard]] bool IsInstanced() const;
+    [[nodiscard]] bool IsUninitializing() const;
+    [[nodiscard]] Id GetMaxGameTurns() const;
+    [[nodiscard]] const plot_yield::PropertyMap& GetDynamicProperties() const;
+    [[nodiscard]] plot_yield::PropertyMap& EditDynamicProperties();
+    [[nodiscard]] modifiers::ModifierSystem* GetGameEffects();
+    [[nodiscard]] const modifiers::ModifierSystem* GetGameEffects() const;
+    [[nodiscard]] map::Instance* GetMap();
+    [[nodiscard]] const map::Instance* GetMap() const;
+    [[nodiscard]] map::Instance* EditMap();
+    [[nodiscard]] victory::VictoryManager* GetVictoryManager();
+    [[nodiscard]] const victory::VictoryManager* GetVictoryManager() const;
+    [[nodiscard]] victory::VictoryManager* EditVictoryManager();
+    // The live player manager and the game view share the initializer's roster.
+    [[nodiscard]] Initializer& GetPlayerManager();
+    [[nodiscard]] const Initializer& GetPlayerManager() const;
+    [[nodiscard]] Initializer& EditPlayerManager();
+    [[nodiscard]] Player* GameGetPlayer(Id);
+    [[nodiscard]] const Player* GameGetPlayer(Id) const;
+    [[nodiscard]] Player* EditPlayer(Id);
+    [[nodiscard]] Id GetLocalPlayer() const;
+    [[nodiscard]] Id GetLocalObserver() const;
+    [[nodiscard]] bool ObserverCanSeePlayer(Id) const;
+    [[nodiscard]] Hash GetNumPlayersAlive() const;
 
     [[nodiscard]] bool ResolveScriptPath(std::string& path) const;
     bool OpenWorldBuilderMap();

@@ -41,7 +41,7 @@ rva	implementation	test	status	limits
 0x2b305f0	c6::initialization::Initializer::UninitializePlayerInstance	tests/initialization.cpp test_player_lifecycle	implemented	External strategy provider owns AI state. Subscriptions and unregistered manager bodies supplied.
 0x2b30a70	c6::initialization::Player::SharedClears	tests/initialization.cpp test_player_parameters	implemented	-
 0x2b30eb0	c6::initialization::Player::InitializeCivilization	tests/initialization.cpp test_player_startup	implemented	Empty in XP2.
-0x2b30ec0	c6::initialization::Player::InitializeListeners	tests/initialization.cpp test_player_startup, test_players	implemented	Host supplies EventManager::InitializeListeners through the game effects binding.
+0x2b30ec0	c6::initialization::Player::InitializeListeners	tests/initialization.cpp test_player_startup, test_players, tests/player_events.cpp lifecycle	implemented	Registers player events before the host listeners step.
 0x2b315e0	c6::initialization::Initializer::GetConfiguration	tests/initialization.cpp test_player_lookup	implemented	Player ID represents the instance.
 0x2b31a80	c6::PlayerTurnManager::UpdateInfluenceMap	tests/turn.cpp test_influence_map, test_player_activation	implemented	Tail call to the external influence-map provider.
 0x2b31af0	c6::initialization::Initializer::GetTeam	tests/initialization.cpp test_player_lookup	implemented	Live configuration by player ID.

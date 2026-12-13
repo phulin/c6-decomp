@@ -1,4 +1,5 @@
 #include "c6/wonders.hpp"
+#include "c6/player_events.hpp"
 
 #include "c6/climate.hpp"
 #include "c6/district_placement.hpp"
@@ -398,6 +399,7 @@ void World::DestroyDistrict(CityRecord& city, DistrictWork* district) {
     if (report_destroy) report_destroy(city, *district); // 0xfdf12323
     if (!shutting_down) {
         if (player_destroy) player_destroy(city, *district);
+        builder.game.grants.game.GetSignals().district_destroyed.Emit(district);
         if (game_destroy) game_destroy(city, *district);
     }
     const auto plot = district->plot;

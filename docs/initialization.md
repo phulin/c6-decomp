@@ -279,8 +279,9 @@ clears the guard first, visits occupied slots in order and clears all
 lists once at the end. Supply external component cleanup in the teardown
 hook. These steps are separate from an in-game defeat.
 
-After assigning a new player, `InitializeListeners` calls the supplied
-event manager through the `listeners` step. `InitializeCivilization`
+After assigning a new player, `InitializeListeners` registers the
+[player event manager](player_events.md) and then calls the host
+`listeners` step. `InitializeCivilization`
 returns immediately at `0x2b30eb0`. Both new-game setup and tribe
 conversion follow that sequence around their existing era and control work.
 

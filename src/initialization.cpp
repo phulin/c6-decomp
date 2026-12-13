@@ -1,4 +1,5 @@
 #include "c6/initialization.hpp"
+#include "c6/player_events.hpp"
 #include "c6/game_components.hpp"
 #include "c6/map_generation.hpp"
 #include "c6/map_instance.hpp"
@@ -558,6 +559,7 @@ void Initializer::SetEra(Id id, Hash era) {
     const Id next = find_index(config.eras, era);
     if (next == player.era) return;
     const Id previous = std::exchange(player.era, next);
+    if (auto* events = player.EditEvents()) events->era_changed.Emit(id, next);
     effects.Run(Step::player_era_signal, id, next);
     if (game_attached) effects.Run(Step::game_era_signal, id, previous);
     for (Id city : player.city_order) effects.Run(Step::city_era_report, id, city);

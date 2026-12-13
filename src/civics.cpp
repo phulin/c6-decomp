@@ -1,4 +1,5 @@
 #include "c6/civics.hpp"
+#include "c6/player_events.hpp"
 #include "c6/research_init.hpp"
 #include "c6/resource_reveal.hpp"
 #include "c6/city_yield.hpp"
@@ -783,7 +784,8 @@ void PlayerCulture::SetCivic(const GameCulture& game, CivicId id, bool value) {
         if (effects->dispatch) effects->dispatch(game_acquired, id);
     }
     if (boost_manager) boost_manager->CivicAcquired(owner, id);
-    if (resources) resources->OnPlayerCivicCulturevated(owner, id);
+    if (game_signals) game_signals->civic_culturevated.Emit(owner, id);
+    else if (resources) resources->OnPlayerCivicCulturevated(owner, id);
 }
 
 // Linux XP2 RVA 0x2a76d90
@@ -1318,13 +1320,20 @@ void PlayerCulture::DoEndTurn() {
 
 // Linux XP2 RVA 0x2a794e0
 void PlayerCulture::OnPlayerCivicCulturevated(const GameCulture& game, CivicId id,
-    PlayerKind source, PlayerKind recipient, std::span<const PlayerCulture> alive_majors) {
+    PlayerKind source, PlayerKind recipient, std::span<const PlayerCulture> alive_majors,
+    const initialization::Initializer* live) {
     if (source != PlayerKind::Major || HasCivic(game, id) || recipient != PlayerKind::Other) {
         return;
     }
-    const auto needed = std::max<std::size_t>(1, (alive_majors.size() + 1) / 2);
-    const auto known = std::ranges::count_if(alive_majors,
-        [&](const PlayerCulture& major) { return major.HasCivic(game, id); });
+    const auto count = live ? live->GetAliveMajors().size() : alive_majors.size();
+    const auto needed = std::max<std::size_t>(1, (count + 1) / 2);
+    const auto known = live
+        ? std::ranges::count_if(live->GetAliveMajors(), [&](Int major) {
+              const auto* state = live->players.at(major).GetCulture();
+              return state && state->HasCivic(game, id);
+          })
+        : std::ranges::count_if(alive_majors,
+              [&](const PlayerCulture& player) { return player.HasCivic(game, id); });
     if (static_cast<std::size_t>(known) >= needed) {
         SetCulturalProgress(game, id, Q8(GetCultureCost(game, id) - 1));
     }

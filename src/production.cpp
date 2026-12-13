@@ -1,4 +1,5 @@
 #include "c6/production.hpp"
+#include "c6/player_events.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/wonders.hpp"
@@ -4532,7 +4533,7 @@ bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
     }
     const auto* wonder = WonderFor(*this, index);
     const auto* production = effects.buildings;
-    const auto* city = production && production->wonders ? &production->wonders->city :
+    auto* city = production && production->wonders ? &production->wonders->city :
         production ? production->city : nullptr;
     const auto* work = completion.work;
     ValidateCompletion(index, completion, wonder);
@@ -4586,6 +4587,8 @@ bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
     }
     const auto location = buildings.GetBuildingLocation(index);
     if (completion.stats) completion.stats->OnBuildingConstructed(index, location, true);
+    if (city && city->districts.world)
+        city->districts.world->grants.game.GetSignals().building_constructed.Emit(city, index, location, true);
     if (work && work->game_constructed) work->game_constructed(index, location, true);
     if (work && work->player_constructed)
         work->player_constructed(index, city ? city->key.id : production ? production->city_id : UINT32_MAX);

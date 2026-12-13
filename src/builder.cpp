@@ -1,4 +1,5 @@
 #include "c6/visibility.hpp"
+#include "c6/player_events.hpp"
 #include "c6/improvement_rules.hpp"
 #include "c6/player_grants.hpp"
 #include "c6/fallout.hpp"
@@ -938,7 +939,9 @@ void World::SetImprovementType(const Plot* p, const Parameters& params) {
         const Id previous = city_plot.improvement_owner;
         SetImprovementOwner(*p, -1);
         write(-1);
-        if (plot.owner != -1 && State(plot.owner).stock)
+        auto& signals = game.grants.game.GetSignals();
+        if (signals.build == this) signals.improvement_destroyed.Emit(p, previous, old, pillaged);
+        else if (plot.owner != -1 && State(plot.owner).stock)
             OnImprovementDestroyed(plot.owner, p, previous, old, pillaged);
         if (destroyed) destroyed(*p, previous, old, pillaged);
         if (!game.grants.game.visibility_disabled && plot_report)
@@ -949,7 +952,9 @@ void World::SetImprovementType(const Plot* p, const Parameters& params) {
     tile.SetDirection(params.direction, true);
     if (area != areas.end()) area->second.ChangeImprovementCount(params.type, 1);
     if (city_plot.improvement_owner != params.owner) SetImprovementOwner(*p, params.owner);
-    if (plot.owner != -1 && State(plot.owner).stock)
+    auto& signals = game.grants.game.GetSignals();
+    if (signals.build == this) signals.improvement_constructed.Emit(p, params);
+    else if (plot.owner != -1 && State(plot.owner).stock)
         OnImprovementConstructed(plot.owner, p, params);
     for (const auto& boost : boosts) OnImprovementConstructed(*p, params.type, boost);
     if (constructed) constructed(*p, params);

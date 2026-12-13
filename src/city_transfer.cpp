@@ -1,5 +1,6 @@
 #include "c6/city_transfer.hpp"
 #include "c6/culture_operations.hpp"
+#include "c6/player_events.hpp"
 #include "c6/city_commands.hpp"
 #include "c6/deal_terms.hpp"
 #include "c6/district_placement.hpp"
@@ -876,6 +877,7 @@ void publish_buildings(World& world, Record& city) {
         const auto* work = def && def->completion ? def->completion->work : nullptr;
         if (production)
             production->OnConstructionComplete(city.queue, i, map.GetPlotIndex(city.identity.location), true);
+        world.cities.grants.game.GetSignals().building_constructed.Emit(&city, i, buildings.GetBuildingLocation(i), false);
         if (work && work->game_constructed) work->game_constructed(i, buildings.GetBuildingLocation(i), false);
         world.Signal(Step::building, city, i);
         const Int plot = buildings.GetBuildingLocation(i);
@@ -1175,6 +1177,7 @@ void Destroy::Start(Record& city, const Request& request, const CityCommandConte
         SetLiberator(*result, owner);
         world.SetOccupied(*result, false);
         diplomacy.ChangeNumCitiesLiberated(recipient(*result), 1);
+        world.cities.grants.game.GetSignals().city_liberated.Emit(owner, result);
         world.Signal(Step::liberated, *result, owner);
         if (world.effects.report) world.effects.report(0x29115d4a, *result, owner);
         break;

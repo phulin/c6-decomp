@@ -1,4 +1,5 @@
 #include "c6/research.hpp"
+#include "c6/player_events.hpp"
 #include "c6/research_init.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/resource_reveal.hpp"
@@ -482,7 +483,8 @@ void PlayerTechs::SetTech(const GameTechs& game, TechId id, bool value,
     }
     if (effects.dispatch) effects.dispatch(game_acquired, id);
     if (effects.boost_manager) effects.boost_manager->TechAcquired(effects.player, id);
-    if (effects.resources) effects.resources->OnPlayerTechResearched(effects.player, id);
+    if (effects.game_signals) effects.game_signals->tech_researched.Emit(effects.player, id);
+    else if (effects.resources) effects.resources->OnPlayerTechResearched(effects.player, id);
 }
 
 // Linux XP2 RVA 0x2b8acd0
@@ -734,13 +736,20 @@ void PlayerTechs::GrantRandomBoostGoodyHut(const GameTechs& game, Int count, Ran
 
 // Linux XP2 RVA 0x2b8da30
 void PlayerTechs::OnPlayerTechResearched(const GameTechs& game, TechId id, PlayerKind source,
-    PlayerKind recipient, std::span<const PlayerTechs> alive_majors) {
+    PlayerKind recipient, std::span<const PlayerTechs> alive_majors,
+    const initialization::Initializer* live) {
     if (source != PlayerKind::Major || HasTech(game, id) || recipient != PlayerKind::Other) {
         return;
     }
-    const auto needed = std::max<std::size_t>(1, (alive_majors.size() + 1) / 2);
-    const auto known = std::ranges::count_if(alive_majors,
-        [&](const PlayerTechs& player) { return player.HasTech(game, id); });
+    const auto count = live ? live->GetAliveMajors().size() : alive_majors.size();
+    const auto needed = std::max<std::size_t>(1, (count + 1) / 2);
+    const auto known = live
+        ? std::ranges::count_if(live->GetAliveMajors(), [&](Int major) {
+              const auto* state = live->players.at(major).GetTechs();
+              return state && state->HasTech(game, id);
+          })
+        : std::ranges::count_if(alive_majors,
+              [&](const PlayerTechs& player) { return player.HasTech(game, id); });
     if (static_cast<std::size_t>(known) >= needed) {
         SetResearchProgress(game, id, Q8(GetResearchCost(game, id) - 1));
     }

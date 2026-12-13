@@ -1,0 +1,77 @@
+rva	implementation	test	status	limits
+0x1fe2220	c6::initialization::Initializer::GetMap	tests/player_events.cpp game_access	implemented	Borrowed map instance.
+0x1fe3900	c6::initialization::Initializer::GetSignals	tests/player_events.cpp game_access	implemented	Gameplay subset used by the player event manager and state locks.
+0x2003820	c6::initialization::Initializer::GetVictoryManager	tests/player_events.cpp game_access, tests/elimination.cpp test_new_game_defeat	implemented	Borrowed victory manager.
+0x20e0670	c6::initialization::Initializer::GetPlayerManager	tests/player_events.cpp game_access	implemented	The game and player manager share the initializer roster.
+0x214f390	c6::initialization::Initializer::EditMap	tests/player_events.cpp game_access	implemented	Borrowed map instance.
+0x2167500	c6::initialization::Initializer::IsUninitializing const	tests/player_events.cpp game_access	implemented	Host supplies the game lifetime flag.
+0x24212c0	c6::initialization::Initializer::EditDynamicProperties	tests/player_events.cpp game_access	implemented	Game property storage without archive tracking.
+0x2421a60	c6::initialization::Initializer::GetDynamicProperties const	tests/player_events.cpp game_access	implemented	Game property storage without archive tracking.
+0x24251c0	c6::initialization::Initializer::GetPlayerManager const	tests/player_events.cpp game_access	implemented	The game and player manager share the initializer roster.
+0x2425200	c6::initialization::Initializer::GetMaxGameTurns const	tests/player_events.cpp game_access	implemented	-
+0x2425350	c6::initialization::Initializer::GetMap const	tests/player_events.cpp game_access	implemented	Borrowed map instance.
+0x242a320	c6::initialization::Initializer::GetVictoryManager const	tests/player_events.cpp game_access, tests/elimination.cpp test_new_game_defeat	implemented	Borrowed victory manager.
+0x2660640	c6::initialization::Initializer::IsInstanced const	tests/player_events.cpp game_access	implemented	Host supplies the game lifetime flag.
+0x2661ae0	c6::initialization::Initializer::GameGetPlayer	tests/player_events.cpp game_access	implemented	-
+0x2661af0	c6::initialization::Initializer::GetLocalPlayer const	tests/player_events.cpp game_access	implemented	-
+0x2661b00	c6::initialization::Initializer::GetLocalObserver const	tests/player_events.cpp game_access	implemented	-
+0x2661b10	c6::initialization::Initializer::ObserverCanSeePlayer const	tests/player_events.cpp game_access	implemented	-
+0x2661b20	c6::initialization::Initializer::EditPlayer	tests/player_events.cpp game_access	implemented	-
+0x2661b30	c6::initialization::Initializer::GameGetPlayer const	tests/player_events.cpp game_access	implemented	-
+0x2661b40	c6::initialization::Initializer::GetNumPlayersAlive const	tests/player_events.cpp game_access	implemented	XP2 sums the IsBarbarian result over alive slots.
+0x2661d30	c6::initialization::Initializer::GetGameEffects	tests/player_events.cpp game_access	implemented	Borrowed modifier system.
+0x2661d40	c6::initialization::Initializer::GetGameEffects const	tests/player_events.cpp game_access	implemented	Borrowed modifier system.
+0x2661e50	c6::initialization::Initializer::IncrementGameStateLock	tests/player_events.cpp locks	implemented	-
+0x2661e90	c6::initialization::Initializer::DecrementGameStateLock	tests/player_events.cpp locks	implemented	-
+0x2667730	c6::initialization::Initializer::EditPlayerManager	tests/player_events.cpp game_access	implemented	The game and player manager share the initializer roster.
+0x26677f0	c6::initialization::Initializer::EditVictoryManager	tests/player_events.cpp game_access, tests/elimination.cpp test_new_game_defeat	implemented	Borrowed victory manager.
+0x26ae080	c6::initialization::GameSignals::GetEraOfPrereqs const	tests/player_events.cpp buildings	implemented	Bound building definitions and prerequisite eras.
+0x2a79490	c6::initialization::CivicEraChanged	tests/player_events.cpp research_and_era	implemented	Bound player state and gameplay RNG.
+0x2a79610	c6::initialization::CivicBuildingConstructed	tests/player_events.cpp buildings	implemented	Bound building definitions and prerequisite eras.
+0x2a796c0	c6::initialization::UnlockBuildingPolicy	tests/player_events.cpp buildings	implemented	Bound policies and culture context.
+0x2b00540	c6::initialization::EventManager::Initialize	tests/player_events.cpp lifecycle	implemented	-
+0x2b00550	c6::initialization::EventManager::Reset	tests/player_events.cpp lifecycle	implemented	-
+0x2b00560	c6::initialization::EventManager::InitializeListeners	tests/player_events.cpp lifecycle	implemented	Ordered subscriptions use typed signals and player IDs for player pointers.
+0x2b015f0	c6::initialization::EventManager::OnGovernmentEnacted	tests/player_events.cpp government_and_city	implemented	Requires bound player influence and rules.
+0x2b01620	c6::initialization::EventManager::OnGovernmentRetracted	tests/player_events.cpp government_and_city	implemented	Requires bound player influence and rules.
+0x2b01650	c6::initialization::EventManager::OnPlayerEraChanged	tests/player_events.cpp research_and_era	implemented	Bound player state and gameplay RNG.
+0x2b016b0	c6::initialization::EventManager::OnPlayerTechResearched	tests/player_events.cpp research_and_era, acquisitions	implemented	Bound player upkeep and resource reveal.
+0x2b016f0	c6::initialization::EventManager::OnPlayerCivicCulturevated	tests/player_events.cpp research_and_era, acquisitions	implemented	Bound player upkeep and resource reveal. Host supplies agenda rows and selection.
+0x2b017e0	c6::initialization::EventManager::OnPlayerDestroyed	tests/player_events.cpp trade_and_diplomacy	implemented	Uses bound envoy orders.
+0x2b01800	c6::initialization::EventManager::OnCityLiberated	tests/player_events.cpp trade_and_diplomacy	implemented	Uses bound envoy orders.
+0x2b01830	c6::initialization::EventManager::OnDistrictConstructed	tests/player_events.cpp district_resources	implemented	Uses bound map, tile state and district definitions. Player district grants supplied.
+0x2b01870	c6::initialization::EventManager::OnDistrictPillaged	tests/player_events.cpp district_resources	implemented	Uses bound map, tile state and district definitions.
+0x2b01890	c6::initialization::EventManager::OnDistrictRepaired	tests/player_events.cpp district_resources	implemented	Uses bound map, tile state and district definitions.
+0x2b018b0	c6::initialization::EventManager::OnDistrictDestroyed	tests/player_events.cpp district_resources	implemented	Uses bound map, tile state and district definitions.
+0x2b018d0	c6::initialization::EventManager::OnBuildingConstructed	tests/player_events.cpp buildings	implemented	Bound definitions, policies and upkeep. Player district grants supplied.
+0x2b01980	c6::initialization::EventManager::OnBuildingDestroyed	tests/player_events.cpp buildings	implemented	Bound definitions and policy context.
+0x2b019e0	c6::initialization::EventManager::OnProjectAdvanced	tests/player_events.cpp lifecycle	implemented	Great People points call supplied by the host.
+0x2b01a10	c6::initialization::EventManager::OnCityBuilt	tests/player_events.cpp government_and_city	implemented	Requires bound governors.
+0x2b01a50	c6::initialization::EventManager::OnPlayerResourcesChanged	tests/player_events.cpp trade_and_diplomacy	implemented	Uses bound envoy orders.
+0x2b01a90	c6::initialization::EventManager::OnImprovementConstructed	tests/player_events.cpp improvements_and_history	implemented	Bound builder or pillage world.
+0x2b01ac0	c6::initialization::EventManager::OnImprovementPillaged	tests/player_events.cpp improvements_and_history	implemented	Bound builder or pillage world.
+0x2b01af0	c6::initialization::EventManager::OnImprovementRepaired	tests/player_events.cpp improvements_and_history	implemented	Bound builder or pillage world.
+0x2b01b20	c6::initialization::EventManager::OnImprovementDestroyed	tests/player_events.cpp improvements_and_history	implemented	Bound builder or pillage world.
+0x2b01b60	c6::initialization::EventManager::OnImprovementDestroyedByUnit	tests/player_events.cpp improvements_and_history	implemented	Requires camp type, unit and bound player statistics.
+0x2b01b90	c6::initialization::EventManager::OnResourceTraded	tests/player_events.cpp trade_and_diplomacy, archived_order	implemented	Uses bound stockpile and resource effects.
+0x2b01bc0	c6::initialization::EventManager::OnTradePostToBeCreated	tests/player_events.cpp trade_and_diplomacy	implemented	Bound player trade and boost world.
+0x2b01bf0	c6::initialization::EventManager::OnTradeRouteStarted	tests/player_events.cpp trade_and_diplomacy	implemented	Uses bound envoy orders.
+0x2b01c50	c6::initialization::EventManager::OnPlayersMet	tests/player_events.cpp trade_and_diplomacy	implemented	Uses bound envoy orders. Trade follows influence when bound.
+0x2b01c90	c6::initialization::EventManager::OnWarDeclared	tests/player_events.cpp trade_and_diplomacy	implemented	Uses bound envoy orders. Host supplies the preceding diplomacy call.
+0x2b01cf0	c6::initialization::EventManager::OnPeaceDeclared	tests/player_events.cpp trade_and_diplomacy	implemented	Uses bound envoy orders.
+0x2b01d20	c6::initialization::EventManager::OnFeatureRemoved	tests/player_events.cpp improvements_and_history	implemented	Bound player statistics and plot state.
+0x2b01d50	c6::initialization::EventManager::OnNationalParkConstructed	tests/player_events.cpp improvements_and_history	implemented	Bound player statistics and plot state.
+0x2b01d90	c6::initialization::EventManager::OnFeaturePlaced	tests/player_events.cpp improvements_and_history	implemented	Bound player statistics and plot state.
+0x2b01de0	c6::initialization::EventManager::OnGreatPersonCreated	tests/player_events.cpp lifecycle	implemented	Great People points call supplied by the host.
+0x2b01e20	c6::initialization::EventManager::Uninitialize	tests/player_events.cpp lifecycle	implemented	Host supplies game availability.
+0x2b34bb0	c6::initialization::Player::EditEvents	tests/player_events.cpp lifecycle	implemented	-
+0x2b6cee0	c6::initialization::ResourceEvents::GetResourceExtractableAt const	tests/player_events.cpp district_resources	implemented	Uses bound map, tile state and district definitions.
+0x2b707b0	c6::initialization::ResourceEvents::OnResourceTraded	tests/player_events.cpp trade_and_diplomacy	implemented	Uses bound stockpile and resource effects.
+0x2b70b40	c6::initialization::ResourceEvents::OnDistrictConstructed	tests/player_events.cpp district_resources	implemented	Uses bound map, tile state and district definitions. Artifact removal requires the harvest world.
+0x2b70c70	c6::initialization::ResourceEvents::OnDistrictRepaired	tests/player_events.cpp district_resources	implemented	Uses bound map, tile state and district definitions.
+0x2b70d40	c6::initialization::ResourceEvents::OnDistrictPillaged	tests/player_events.cpp district_resources	implemented	Uses bound map, tile state and district definitions.
+0x2b70e10	c6::initialization::ResourceEvents::OnDistrictDestroyed	tests/player_events.cpp district_resources	implemented	Uses bound map, tile state and district definitions.
+0x2b70f10	c6::initialization::ResourceEvents::OnBuildingConstructed	tests/player_events.cpp buildings	implemented	Uses bound map and placement definitions.
+0x2b70fe0	c6::initialization::ResourceEvents::OnBuildingDestroyed	tests/player_events.cpp buildings	implemented	Uses bound map and placement definitions.
+0x2b8d9e0	c6::initialization::TechEraChanged	tests/player_events.cpp research_and_era	implemented	Bound player state and gameplay RNG.
+0x2b8db60	c6::initialization::TechBuildingConstructed	tests/player_events.cpp buildings	implemented	Bound building definitions and prerequisite eras.

@@ -1,4 +1,5 @@
 #include "c6/improvement_entry.hpp"
+#include "c6/player_events.hpp"
 #include "c6/appeal.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/district_placement.hpp"
@@ -1142,6 +1143,7 @@ Record* World::Create(Id owner, const Parameters& params, PlotCoord location, bo
         }
         return nullptr;
     }
+    grants.game.GetSignals().city_built.Emit(city, transfer);
     Signal(Step::created, city);
     const Id continent = plots.at(p->index).continent;
     if (player.cities.size() == 1) player.SetHomeContinent(continent);

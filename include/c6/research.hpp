@@ -18,6 +18,8 @@ namespace c6::civics { struct GameCulture; struct PlayerCulture; }
 namespace c6::initialization { struct Player; }
 namespace c6::resource_reveal { struct Resources; }
 
+namespace c6::initialization { struct GameSignals; struct Initializer; }
+
 namespace c6::research {
 
 using TechId = std::int32_t;
@@ -219,6 +221,8 @@ struct ResearchEffects {
     bool game_present = true;
     BoostManager* boost_manager = nullptr;
     resource_reveal::Resources* resources = nullptr;
+    // When attached, the player's event listener delivers the resource callback.
+    initialization::GameSignals* game_signals = nullptr;
 };
 
 struct PlayerTechs {
@@ -309,7 +313,8 @@ struct PlayerTechs {
     void SetNumFreeTechBoostOnNewEra(const GameTechs& game, std::int32_t change,
         bool immediate, std::int32_t player_era, Random& gameplay, const ResearchEffects& = {});
     void OnPlayerTechResearched(const GameTechs& game, TechId id, PlayerKind source,
-        PlayerKind recipient, std::span<const PlayerTechs> alive_majors);
+        PlayerKind recipient, std::span<const PlayerTechs> alive_majors,
+        const initialization::Initializer* live = nullptr);
 
 private:
     initialization::Player* parent_ = nullptr;
