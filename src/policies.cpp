@@ -48,10 +48,11 @@ GovernmentId Rules::GetGovernmentIndex(std::uint32_t value) const {
     return FindIndex(governments, value);
 }
 
-// Linux XP2 RVA 0x2a6f5e0 (partial, fresh player)
 PlayerPolicies::PlayerPolicies(const Rules& rules)
     : government_grants(rules.governments.size()), usage(rules.governments.size()),
-      grants(rules.policies.size()), enacted(grants.size()), active(grants.size()), banned(grants.size()) {
+      by_tier(rules.governments_by_tier.size(), none), grants(rules.policies.size()), purchased(grants.size()),
+      enacted(grants.size()), active(grants.size()), banned(grants.size()) {
+    if (!rules.governments_by_tier.empty()) return;
     for (const auto& government : rules.governments) {
         if (government.tier >= 0 && !Valid(by_tier, government.tier)) {
             by_tier.resize(static_cast<std::size_t>(government.tier) + 1, none);
@@ -425,17 +426,171 @@ void PlayerPolicies::ClearPolicies(SlotType type, const Observer& observe, const
     if (type == none) slots.clear();
 }
 
+namespace detail {
+
+// Linux XP2 RVA 0x2a9aed0
+bool PreviousGovernmentPolicySort::operator()(const Slot& left, const Slot& right) const {
+    if (left.policy == none || right.policy == none) return left.policy > right.policy;
+    const auto prerequisite = [&](PolicyId id) -> const civics::Civic* {
+        const auto& policies = context.rules.policies;
+        if (!Valid(policies, id)) return nullptr;
+        const auto civic = policies[id].civic;
+        const auto& definitions = context.culture.definitions;
+        return Valid(definitions, civic) && definitions[civic].present ? &definitions[civic] : nullptr;
+    };
+    const auto* a = prerequisite(left.policy);
+    const auto* b = prerequisite(right.policy);
+    if (!a || !b) return a && !b;
+    return a->cost > b->cost;
+}
+
+// Linux XP2 RVA 0x2a9af80
+void PreviousGovernmentPolicySort::Med3(Slot& first, Slot& middle, Slot& last) const {
+    if ((*this)(middle, first)) std::swap(first, middle);
+    if ((*this)(last, middle)) std::swap(middle, last);
+    if ((*this)(middle, first)) std::swap(first, middle);
+}
+
+// Linux XP2 RVA 0x2a9ae30
+void PreviousGovernmentPolicySort::Median(Rows rows) const {
+    const auto mid = rows.size() / 2, last = rows.size() - 1;
+    if (last > 40) {
+        const auto step = rows.size() / 8;
+        Med3(rows[0], rows[step], rows[2 * step]);
+        Med3(rows[mid - step], rows[mid], rows[mid + step]);
+        Med3(rows[last - 2 * step], rows[last - step], rows[last]);
+        Med3(rows[step], rows[mid], rows[last - step]);
+    } else {
+        Med3(rows[0], rows[mid], rows[last]);
+    }
+}
+
+// Linux XP2 RVA 0x2a9aa50
+std::pair<std::size_t, std::size_t> PreviousGovernmentPolicySort::Partition(Rows rows) const {
+    Median(rows);
+    const auto& less = *this;
+    auto lo = rows.size() / 2, hi = lo + 1;
+    while (lo && !less(rows[lo - 1], rows[lo]) && !less(rows[lo], rows[lo - 1])) --lo;
+    while (hi < rows.size() && !less(rows[hi], rows[lo]) && !less(rows[lo], rows[hi])) ++hi;
+
+    // Grow the contiguous block of pivot ties [lo, hi) from both sides.
+    auto left = lo, right = hi;
+    for (;;) {
+        while (right < rows.size()) {
+            if (!less(rows[lo], rows[right])) {
+                if (less(rows[right], rows[lo])) break;
+                std::swap(rows[hi++], rows[right]);
+            }
+            ++right;
+        }
+        while (left) {
+            if (!less(rows[left - 1], rows[lo])) {
+                if (less(rows[lo], rows[left - 1])) break;
+                std::swap(rows[--lo], rows[left - 1]);
+            }
+            --left;
+        }
+        if (!left && right == rows.size()) return {lo, hi};
+        if (!left) {
+            if (right != hi) std::swap(rows[lo], rows[hi]);
+            ++hi;
+            std::swap(rows[lo++], rows[right++]);
+        } else if (right == rows.size()) {
+            --lo;
+            if (--left != lo) std::swap(rows[left], rows[lo]);
+            std::swap(rows[lo], rows[--hi]);
+        } else {
+            std::swap(rows[--left], rows[right++]);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a9ad40
+void PreviousGovernmentPolicySort::InsertionSort(Rows rows) const {
+    for (std::size_t i = 1; i < rows.size(); ++i) {
+        auto pos = i;
+        if ((*this)(rows[i], rows[0])) pos = 0;
+        else while (pos && (*this)(rows[i], rows[pos - 1])) --pos;
+        std::rotate(rows.begin() + pos, rows.begin() + i, rows.begin() + i + 1);
+    }
+}
+
+// Linux XP2 RVA 0x2a9b130
+void PreviousGovernmentPolicySort::PushHeap(Rows rows, std::size_t hole, std::size_t top, Slot saved) const {
+    while (hole > top) {
+        const auto parent = (hole - 1) / 2;
+        if (!(*this)(rows[parent], saved)) break;
+        rows[hole] = rows[parent];
+        hole = parent;
+    }
+    rows[hole] = saved;
+}
+
+// Linux XP2 RVA 0x2a9b080
+void PreviousGovernmentPolicySort::AdjustHeap(Rows rows, std::size_t top, Slot saved) const {
+    auto hole = top;
+    while (hole < rows.size() / 2) {
+        auto child = hole * 2 + 1;
+        if (child + 1 < rows.size() && !(*this)(rows[child + 1], rows[child])) ++child;
+        rows[hole] = rows[child];
+        hole = child;
+    }
+    PushHeap(rows, hole, top, saved);
+}
+
+// Linux XP2 RVA 0x2a9b000
+void PreviousGovernmentPolicySort::MakeHeap(Rows rows) const {
+    for (auto i = rows.size() / 2; i; --i) AdjustHeap(rows, i - 1, rows[i - 1]);
+}
+
+// Linux XP2 RVA 0x2a9b290
+void PreviousGovernmentPolicySort::PopHeap(Rows remaining, Slot& out, Slot saved) const {
+    out = remaining.front();
+    AdjustHeap(remaining, 0, saved);
+}
+
+// Linux XP2 RVA 0x2a9b1c0
+void PreviousGovernmentPolicySort::SortHeap(Rows rows) const {
+    while (rows.size() > 1) {
+        auto& out = rows.back();
+        rows = rows.first(rows.size() - 1);
+        PopHeap(rows, out, out);
+    }
+}
+
+// Linux XP2 RVA 0x2a9a940
+void PreviousGovernmentPolicySort::Sort(Rows rows, std::ptrdiff_t budget) const {
+    while (rows.size() > 32 && budget > 0) {
+        const auto [lo, hi] = Partition(rows);
+        budget = budget / 2 + budget / 4;
+        auto left = rows.first(lo), right = rows.subspan(hi);
+        if (left.size() < right.size()) {
+            Sort(left, budget);
+            rows = right;
+        } else {
+            Sort(right, budget);
+            rows = left;
+        }
+    }
+    if (rows.size() > 32) {
+        MakeHeap(rows);
+        SortHeap(rows);
+    } else if (rows.size() > 1) {
+        InsertionSort(rows);
+    }
+}
+
+// Linux XP2 RVA 0x2a81080
+void PreviousGovernmentPolicySort::Sort(Rows rows) const {
+    Sort(rows, std::ssize(rows));
+}
+
+}  // namespace detail
+
 // Linux XP2 RVA 0x2a745e0
 void PlayerPolicies::StorePreviousGovernmentPolicies(const Context& c) {
     if (!slots.empty()) previous = slots;
-    // Linux XP2 RVA 0x2a9aed0 (comparator)
-    std::stable_sort(previous.begin(), previous.end(), [&](Slot a, Slot b) {
-        if (a.policy == none || b.policy == none) return a.policy > b.policy;
-        const auto left = c.rules.policies.at(a.policy).civic;
-        const auto right = c.rules.policies.at(b.policy).civic;
-        if (left == none || right == none) return left != none;
-        return c.culture.definitions.at(left).cost > c.culture.definitions.at(right).cost;
-    });
+    detail::PreviousGovernmentPolicySort{c}.Sort(previous);
 }
 
 // Linux XP2 RVA 0x2a74500
@@ -488,6 +643,225 @@ void PlayerPolicies::BuildSlots(const Context& c, GovernmentId id, const Observe
         if (prior.policy == none || CanPolicyBeSlotted(c, prior.policy, id)) slot.policy = prior.policy;
     }
     if (observe) observe(*this, Signal::SlotsBuilt, none);
+}
+
+namespace {
+
+void RebuildForSlotChange(PlayerPolicies& p, const Context& c, const Observer& observe,
+                          const civics::Observer& report) {
+    p.StorePreviousGovernmentPolicies(c);
+    p.ClearPolicies(none, observe, report);
+    p.BuildSlots(c, p.current, observe);
+    p.SetPolicyChangeMade(false, c.turn);
+    c.player.SetCivicCompletedThisTurn(true, report);
+}
+
+auto FindModifier(PlayerPolicies& p, GovernmentId government, SlotType type) {
+    return std::ranges::find_if(p.modifiers, [&](const SlotModifier& row) {
+        return row.government == government && row.type == type;
+    });
+}
+
+}  // namespace
+
+// Linux XP2 RVA 0x2a751b0
+void PlayerPolicies::SetModifiedPolicySlot(const Context& c, SlotType type, bool add,
+                                            const Observer& observe, const civics::Observer& report) {
+    (add ? additions : removals).push_back(type);
+    RebuildForSlotChange(*this, c, observe, report);
+}
+
+// Linux XP2 RVA 0x2a75290
+void PlayerPolicies::RemoveModifiedPolicySlot(const Context& c, SlotType type, bool add,
+                                               const Observer& observe, const civics::Observer& report) {
+    if (type == none) return;
+    auto& changes = add ? additions : removals;
+    const auto found = std::ranges::find(changes, type);
+    if (found != changes.end()) changes.erase(found);
+    ClearPolicies(type, observe, report);
+    SetCurrentGovernment(c, current, observe, report);
+}
+
+// Linux XP2 RVA 0x2a75370
+void PlayerPolicies::SetReplacedPolicySlot(const Context& c, SlotType from, SlotType to, bool all,
+                                            const Observer& observe, const civics::Observer& report) {
+    replacements.push_back({from, to, all});
+    ClearPolicies(none, observe, report);
+    if (current != none) SetCurrentGovernment(c, current, observe, report);
+}
+
+// Linux XP2 RVA 0x2a753e0
+void PlayerPolicies::RemoveReplacedPolicySlot(const Context& c, SlotType from, SlotType to,
+                                               const Observer& observe, const civics::Observer& report) {
+    if (from == none || to == none) return;
+    ClearPolicies(none, observe, report);
+    std::erase_if(replacements, [&](const SlotReplacement& row) {
+        return row.from == from && row.to == to;
+    });
+    if (current != none) SetCurrentGovernment(c, current, observe, report);
+}
+
+// Linux XP2 RVA 0x2a757f0
+void PlayerPolicies::SetGovernmentTypeSlotModifier(const Context& c, GovernmentId government,
+    SlotType type, bool add, const Observer& observe, const civics::Observer& report) {
+    const auto row = FindModifier(*this, government, type);
+    const auto delta = add ? 1 : -1;
+    if (row == modifiers.end()) modifiers.push_back({government, type, delta});
+    else row->delta = static_cast<std::int32_t>(std::int64_t{row->delta} + delta);
+    if (current == government) RebuildForSlotChange(*this, c, observe, report);
+}
+
+// Linux XP2 RVA 0x2a758f0
+void PlayerPolicies::RemoveGovernmentTypeSlotModifier(const Context& c, GovernmentId government,
+    SlotType type, bool add, const Observer& observe, const civics::Observer& report) {
+    const auto row = FindModifier(*this, government, type);
+    if (row != modifiers.end()) {
+        row->delta = static_cast<std::int32_t>(std::int64_t{row->delta} + (add ? -1 : 1));
+    }
+    if (current == government) RebuildForSlotChange(*this, c, observe, report);
+}
+
+// Linux XP2 RVA 0x234cec0
+bool AdjustGovernmentSlotType::Initialize(const SlotArguments& args) {
+    type = args.type;
+    return true;
+}
+
+// Linux XP2 RVA 0x234cf30
+bool AdjustGovernmentSlotType::Apply(const SlotTarget& t) const {
+    t.policies.SetModifiedPolicySlot(t.context, type, true, t.observe, t.report);
+    return true;
+}
+
+// Linux XP2 RVA 0x234cf50
+bool AdjustGovernmentSlotType::Remove(const SlotTarget& t) const {
+    t.policies.RemoveModifiedPolicySlot(t.context, type, true, t.observe, t.report);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aee10
+bool ReplaceGovernmentSlotType::Initialize(const SlotArguments& args) {
+    change = {args.replaced, args.added, args.replaces_all};
+    return true;
+}
+
+// Linux XP2 RVA 0x23aeef0
+bool ReplaceGovernmentSlotType::Apply(const SlotTarget& t) const {
+    t.policies.SetReplacedPolicySlot(t.context, change.from, change.to, change.all, t.observe, t.report);
+    return true;
+}
+
+// Linux XP2 RVA 0x23aef20
+bool ReplaceGovernmentSlotType::Remove(const SlotTarget& t) const {
+    t.policies.RemoveReplacedPolicySlot(t.context, change.from, change.to, t.observe, t.report);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0a50
+bool AdjustGovernmentSlots::Initialize(const SlotArguments& args) {
+    government = args.government;
+    types = args.types;
+    amounts.clear();
+    for (auto q8 : args.amounts_q8) amounts.push_back(q8 >> 8);
+    return true;
+}
+
+namespace {
+
+template<class Change>
+void ForEachSlotChange(const AdjustGovernmentSlots& effect, Change change) {
+    for (std::size_t i = 0; i < effect.types.size(); ++i) {
+        const auto amount = effect.amounts.at(i);
+        if (amount == std::numeric_limits<std::int32_t>::min()) continue;
+        for (auto count = amount > 0 ? amount : -amount; count > 0; --count) {
+            change(effect.types[i], amount > 0);
+        }
+    }
+}
+
+}  // namespace
+
+// Linux XP2 RVA 0x23d0bf0
+bool AdjustGovernmentSlots::Apply(const SlotTarget& t) const {
+    ForEachSlotChange(*this, [&](SlotType type, bool add) {
+        t.policies.SetGovernmentTypeSlotModifier(t.context, government, type, add, t.observe, t.report);
+    });
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0cb0
+bool AdjustGovernmentSlots::Remove(const SlotTarget& t) const {
+    ForEachSlotChange(*this, [&](SlotType type, bool add) {
+        t.policies.RemoveGovernmentTypeSlotModifier(t.context, government, type, add, t.observe, t.report);
+    });
+    return true;
+}
+
+// Linux XP2 RVA 0x2a75cb0
+PolicyId PlayerPolicies::GetPolicyToUnlock(const Rules& rules, std::int32_t building) const {
+    if (!Valid(rules.buildings, building)) return none;
+    const auto& row = rules.buildings[building];
+    if (!row.unlocks_government_policy.value_or(false)) return none;
+    auto government = Valid(by_tier, row.tier) ? by_tier[row.tier] : none;
+    if (government == none) government = current;
+    if (!Valid(rules.governments, government)) return none;
+    const auto policy = rules.governments[government].policy_to_unlock;
+    return Valid(rules.policies, policy) && !HasPolicy(policy) ? policy : none;
+}
+
+// Linux XP2 RVA 0x2a79760
+void PlayerPolicies::OnPlayerBuildingDestroyed(const Context& c, std::int32_t city_owner,
+    std::int32_t building, const Observer& observe, const civics::Observer& report) {
+    if (city_owner != c.player.owner || !Valid(c.rules.buildings, building)) return;
+    const auto& row = c.rules.buildings[building];
+    if (!row.unlocks_government_policy.value_or(false) || row.tier == none) return;
+    const auto revoke = [&](GovernmentId government) {
+        if (!Valid(c.rules.governments, government)) return;
+        const auto policy = c.rules.governments[government].policy_to_unlock;
+        if (!HasPolicy(policy)) return;
+        if (report) report(civics::Report::policy_locked, policy);
+        LockPolicy(policy);
+        if (!IsPolicyActive(policy)) return;
+        const auto slot = std::ranges::find(slots, policy, &Slot::policy);
+        if (slot == slots.end()) return;
+        ClearPolicySlot(slot - slots.begin(), observe, report);
+        SetPolicyChangeMade(false, c.turn);
+    };
+    if (!c.rules.governments_by_tier.empty()) {
+        for (auto government : c.rules.governments_by_tier.at(row.tier)) revoke(government);
+    } else {
+        for (GovernmentId id = 0; Valid(c.rules.governments, id); ++id) {
+            if (c.rules.governments[id].tier == row.tier) revoke(id);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a7c890
+void PlayerPolicies::SetFavorPerTurnFromPolicy(PolicyId id, std::int32_t amount) {
+    if (id == none) return;
+    for (auto& [policy, value] : policy_favor) {
+        if (policy == id) {
+            value = amount;
+            return;
+        }
+    }
+    policy_favor.emplace_back(id, amount);
+}
+
+// Linux XP2 RVA 0x2a7c930
+std::int32_t PlayerPolicies::GetFavorPerTurnFromPolicy(PolicyId id) const {
+    if (id == none) return 0;
+    for (auto [policy, value] : policy_favor) {
+        if (policy == id) return value;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2a7c9a0
+std::int32_t PlayerPolicies::CalcFavorPerTurnFromCurrentPolicies() const {
+    std::uint32_t total = 0;
+    for (auto slot : slots) total += GetFavorPerTurnFromPolicy(slot.policy);
+    return static_cast<std::int32_t>(total);
 }
 
 // Linux XP2 RVA 0x2a78460

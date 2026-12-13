@@ -113,10 +113,38 @@ void PlayerCulture::ChangeModifiedBoost(Int change) {
     modified_boost = Wrap(Wide{modified_boost} + change);
 }
 
-// Linux XP2 RVA 0x2a6f5e0 (partial, fresh player)
+// Linux XP2 RVA 0x2a7efa0
+GreatWorkObjectTourismModifier::GreatWorkObjectTourismModifier()
+    : type(-1), modifier(0), no_tourism(false) {}
+
 PlayerCulture::PlayerCulture(const GameCulture& game)
     : acquired(game.GetNumCivics()), boost_triggered(acquired.size()), progress_q8(acquired.size()) {
     turns_until_dominant.fill(-1);
+    for (auto type : game.great_work_object_types) great_work_tourism.emplace_back().type = type;
+}
+
+// Linux XP2 RVA 0x2a6f5e0
+void PlayerCulture::Reset(const GameCulture& game, policies::PlayerPolicies& state,
+                          const policies::Rules& rules) {
+    // The native ban vector alone is resized without a preceding clear.
+    auto bans = std::move(state.banned);
+    state = policies::PlayerPolicies(rules);
+    bans.resize(rules.policies.size(), false);
+    state.banned = std::move(bans);
+
+    // These bindings live outside the native culture fields being reset.
+    PlayerCulture fresh(game);
+    fresh.effects = effects;
+    fresh.boost_manager = boost_manager;
+    fresh.owner = owner;
+    fresh.resources = resources;
+    *this = std::move(fresh);
+}
+
+// Linux XP2 RVA 0x2a75230
+void PlayerCulture::SetCivicCompletedThisTurn(bool value, const Observer& report) {
+    completed_this_turn = value;
+    if (report) report(Report::civic_completion_changed, no_civic);
 }
 
 void PlayerCulture::CheckStorage(const GameCulture& game) const {

@@ -6,11 +6,14 @@
 #include <bitset>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <optional>
 #include <span>
+#include <utility>
 #include <vector>
 
 namespace c6::policies {
+struct Rules;
 struct PlayerPolicies;
 struct Context;
 enum class Signal;
@@ -68,6 +71,7 @@ struct GameCulture {
     explicit GameCulture(std::int32_t speed_percent = 100);
 
     std::vector<Civic> definitions;
+    std::vector<std::int32_t> great_work_object_types;
     std::vector<CivicNode> nodes;
     std::vector<CivicId> iteration;
     std::vector<Boost> boosts;
@@ -138,6 +142,8 @@ enum class Report : std::uint32_t {
     completed = 0x87667464,
     completed_notification = 0xb73826b0,
     anarchy_started = 0x862d3681,
+    civic_completion_changed = 0x0a981150,
+    policy_locked = 0x20abbc3b,
     policy_obsoleted = 0xd127ff37,
     policy_changed = 0x44855c91,
     policies_changed = 0xd559f80d,
@@ -234,6 +240,19 @@ struct CultureTurn {
     std::function<void(const policies::PlayerPolicies&, policies::Signal, std::int32_t)> policy_signal{};
 };
 
+struct CultureBombTrigger {
+    std::int32_t building = -1, district = -1, improvement = -1;
+    bool capture_owned = false;
+    bool operator==(const CultureBombTrigger&) const = default;
+};
+
+struct GreatWorkObjectTourismModifier {
+    GreatWorkObjectTourismModifier();
+    std::int32_t type, modifier;
+    bool no_tourism;
+    bool operator==(const GreatWorkObjectTourismModifier&) const = default;
+};
+
 struct PlayerCulture {
     explicit PlayerCulture(const GameCulture& game);
 
@@ -266,12 +285,29 @@ struct PlayerCulture {
     std::array<bool, 64> dominant_over{};
     std::array<std::int32_t, 64> turns_until_dominant{};
     std::vector<TourismLocation> locations;
+    std::int32_t alliance_culture_q8 = 0;
+    std::int32_t auto_themed_building = -1;
+    std::vector<CultureBombTrigger> culture_bomb_triggers;
+    std::vector<std::pair<std::int32_t, std::int32_t>> tourism_into_favor;
+    bool culture_bomb_converts_city = false;
+    std::vector<std::pair<std::int32_t, CivicId>> feature_unlocks;
+    std::int32_t national_park_tourism_modifier_q8 = 0;
+    std::vector<GreatWorkObjectTourismModifier> great_work_tourism;
+    std::vector<std::pair<std::int32_t, std::int32_t>> building_favor;
+    std::int32_t free_civic_boost_wonder_era = 0;
+    std::int32_t other_government_intolerance_multiplier_q8 = 256;
+    std::int32_t other_government_intolerance_modifier = 0;
+    std::int32_t auto_themed_building_slots = std::numeric_limits<std::int32_t>::max();
+    std::int32_t auto_themed_wonder_slots = std::numeric_limits<std::int32_t>::max();
+    std::int32_t all_great_works_tourism_modifier = 0, all_great_works_yield_modifier = 0;
     // Optional binding for the global civic acquisition signal.
     const CivicEffects* effects = nullptr;
     research::BoostManager* boost_manager = nullptr;
     std::int32_t owner = -1;
     resource_reveal::Resources* resources = nullptr;
 
+    void Reset(const GameCulture&, policies::PlayerPolicies&, const policies::Rules&);
+    void SetCivicCompletedThisTurn(bool value, const Observer& report = {});
     bool operator==(const PlayerCulture&) const = default;
     [[nodiscard]] std::int32_t GetStaycationers() const;
     [[nodiscard]] std::int32_t GetLifetimeCulture() const;

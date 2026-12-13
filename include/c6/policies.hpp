@@ -3,8 +3,11 @@
 #include "c6/civics.hpp"
 
 #include <array>
+#include <cstddef>
 #include <functional>
 #include <memory>
+#include <span>
+#include <utility>
 
 namespace c6::policies {
 
@@ -56,6 +59,11 @@ struct UnlockRules {
     bool with_faith = false;
 };
 
+struct PolicyBuilding {
+    std::optional<bool> unlocks_government_policy{};
+    std::int32_t tier = none;
+};
+
 struct Rules {
     std::vector<Policy> policies;
     std::vector<Government> governments;
@@ -65,6 +73,9 @@ struct Rules {
     UnlockRules unlock{};
     bool policy_require_cities = true;
     bool government_allow_empty_policy_slots = false;
+    std::vector<PolicyBuilding> buildings{};
+    // Ordered government references, one row per tier including unused tiers.
+    std::vector<std::vector<GovernmentId>> governments_by_tier{};
 
     [[nodiscard]] bool PolicyRequireCities() const;
     [[nodiscard]] bool GovernmentAllowEmptyPolicySlots() const;
@@ -96,6 +107,26 @@ struct Slot {
 };
 
 namespace detail {
+
+// ASL sort specialized for government history. Tied cards can be restored
+// in different slots depending on their positions after partitioning.
+struct PreviousGovernmentPolicySort {
+    const Context& context;
+    using Rows = std::span<Slot>;
+
+    bool operator()(const Slot& left, const Slot& right) const;
+    void Med3(Slot& first, Slot& middle, Slot& last) const;
+    void Median(Rows rows) const;
+    std::pair<std::size_t, std::size_t> Partition(Rows rows) const;
+    void InsertionSort(Rows rows) const;
+    void PushHeap(Rows rows, std::size_t hole, std::size_t top, Slot saved) const;
+    void AdjustHeap(Rows rows, std::size_t top, Slot saved) const;
+    void MakeHeap(Rows rows) const;
+    void PopHeap(Rows remaining, Slot& out, Slot saved) const;
+    void SortHeap(Rows rows) const;
+    void Sort(Rows rows, std::ptrdiff_t budget) const;
+    void Sort(Rows rows) const;
+};
 
 // Temporary counts in slot definition order. The game keeps six entries inline.
 struct SlotFillInfo {
@@ -155,18 +186,58 @@ struct PlayerPolicies;
 // Read-only, synchronous observer. ID is a policy, government, or none for SlotsBuilt.
 using Observer = std::function<void(const PlayerPolicies&, Signal, std::int32_t)>;
 
+// The effect argument processor supplies resolved indexes and signed Q8 values.
+struct SlotArguments {
+    SlotType type = none, added = none, replaced = none;
+    bool replaces_all = false;
+    GovernmentId government = none;
+    std::vector<SlotType> types{};
+    std::vector<std::int32_t> amounts_q8{};
+};
+
+struct SlotTarget {
+    PlayerPolicies& policies;
+    const Context& context;
+    Observer observe{};
+    civics::Observer report{};
+};
+
+struct AdjustGovernmentSlotType {
+    SlotType type = none;
+    bool Initialize(const SlotArguments&);
+    bool Apply(const SlotTarget&) const;
+    bool Remove(const SlotTarget&) const;
+};
+
+struct ReplaceGovernmentSlotType {
+    SlotReplacement change{none, none, false};
+    bool Initialize(const SlotArguments&);
+    bool Apply(const SlotTarget&) const;
+    bool Remove(const SlotTarget&) const;
+};
+
+struct AdjustGovernmentSlots {
+    GovernmentId government = none;
+    std::vector<SlotType> types;
+    std::vector<std::int32_t> amounts;
+    bool Initialize(const SlotArguments&);
+    bool Apply(const SlotTarget&) const;
+    bool Remove(const SlotTarget&) const;
+};
+
 struct PlayerPolicies {
     explicit PlayerPolicies(const Rules& rules);
 
     GovernmentId current = none;
     GovernmentId pending = none;
-    std::int32_t adopted = none;
+    std::int32_t adopted = 0;
     std::int32_t anarchy_end = none;
     std::int32_t policy_change_turn = none;
     std::vector<bool> government_grants;
     std::vector<std::int32_t> usage;
     std::vector<GovernmentId> by_tier;
-    std::vector<bool> grants, enacted, active, banned;
+    std::vector<bool> grants, purchased, enacted, active, banned;
+    std::vector<std::pair<PolicyId, std::int32_t>> policy_favor;
     std::vector<Slot> slots, previous;
     std::vector<SlotType> additions, removals;
     std::vector<SlotModifier> modifiers;
@@ -212,6 +283,25 @@ struct PlayerPolicies {
     void AddPolicySlot(SlotType type);
     void RemovePolicySlot(SlotType type);
     void BuildSlots(const Context&, GovernmentId id, const Observer& = {});
+
+    void SetModifiedPolicySlot(const Context&, SlotType, bool add, const Observer& = {},
+                               const civics::Observer& report = {});
+    void RemoveModifiedPolicySlot(const Context&, SlotType, bool add, const Observer& = {},
+                                  const civics::Observer& report = {});
+    void SetReplacedPolicySlot(const Context&, SlotType from, SlotType to, bool all,
+                               const Observer& = {}, const civics::Observer& report = {});
+    void RemoveReplacedPolicySlot(const Context&, SlotType from, SlotType to,
+                                  const Observer& = {}, const civics::Observer& report = {});
+    void SetGovernmentTypeSlotModifier(const Context&, GovernmentId, SlotType, bool add,
+                                       const Observer& = {}, const civics::Observer& report = {});
+    void RemoveGovernmentTypeSlotModifier(const Context&, GovernmentId, SlotType, bool add,
+                                          const Observer& = {}, const civics::Observer& report = {});
+    [[nodiscard]] PolicyId GetPolicyToUnlock(const Rules&, std::int32_t building) const;
+    void OnPlayerBuildingDestroyed(const Context&, std::int32_t city_owner, std::int32_t building,
+                                   const Observer& = {}, const civics::Observer& report = {});
+    void SetFavorPerTurnFromPolicy(PolicyId, std::int32_t amount);
+    [[nodiscard]] std::int32_t GetFavorPerTurnFromPolicy(PolicyId) const;
+    [[nodiscard]] std::int32_t CalcFavorPerTurnFromCurrentPolicies() const;
 
     [[nodiscard]] bool CivicUnlocksGovernment(const Rules&, civics::CivicId) const;
     [[nodiscard]] bool HasGovernment(GovernmentId id) const;

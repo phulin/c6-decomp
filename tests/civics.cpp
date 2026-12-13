@@ -36,6 +36,86 @@ GameCulture Example() {
     return game;
 }
 
+void CheckPlayerReset() {
+    auto game = Example();
+    c6::policies::Rules rules;
+    rules.governments.resize(3);
+    rules.policies.resize(4);
+    c6::policies::PlayerPolicies p(rules);
+    PlayerCulture player(game);
+    CivicEffects effects;
+    player.effects = &effects;
+    player.owner = 14;
+    player.completed_civic = 3;
+    int events = 0;
+    for (bool value : {true, true, false}) {
+        player.SetCivicCompletedThisTurn(value, [&](Report type, int id) {
+            Check(type == Report::civic_completion_changed && id == -1
+                && player.completed_this_turn == value && player.completed_civic == 3,
+                "completion write reports even on repeat and leaves ID alone");
+            ++events;
+        });
+    }
+    Check(events == 3, "one event per setter");
+    player.acquired[1] = player.boost_triggered[1] = true;
+    player.queue = {1};
+    player.progress_q8[1] = player.overflow_q8 = player.lifetime_culture_q8 = 7;
+    player.completed_this_turn = player.government_change_considered = true;
+    player.staycationers = player.tourism_on_q8[63] = player.turns_until_dominant[63] = 30;
+    player.tourists_from[0] = player.alliance_culture_q8 = player.modified_boost = 10;
+    player.dominant_over[63] = true;
+    player.locations.push_back({0, 1});
+    player.culture_bomb_triggers.push_back({0});
+    player.feature_unlocks.emplace_back(1, 2);
+    player.building_favor.emplace_back(3, 4);
+    player.tourism_into_favor.emplace_back(5, 6);
+    player.other_government_intolerance_multiplier_q8 = player.auto_themed_building_slots = 7;
+    player.auto_themed_wonder_slots = player.auto_themed_building = 0;
+    p.current = p.pending = p.adopted = p.policy_change_turn = p.anarchy_end = 1;
+    p.government_grants[1] = p.grants[0] = p.enacted[0] = p.active[0] = p.purchased[0] = true;
+    p.banned = {false, true, true, true};
+    p.usage[1] = 3;
+    p.by_tier = {0};
+    p.slots = p.previous = {{0, 1}};
+    p.removals = p.additions = {0};
+    p.replacements = {{1, 2, true}};
+    p.modifiers = {{1, 2, 1}};
+    p.policy_favor = {{1, 3}};
+
+    GreatWorkObjectTourismModifier initial;
+    Check(initial.type == -1 && initial.modifier == 0 && !initial.no_tourism, "great work defaults");
+    game.great_work_object_types = {5, 2, 9};
+    game.definitions.resize(2);
+    rules.governments.resize(2);
+    rules.governments_by_tier = {{1}, {}, {0}};
+    rules.policies.resize(2);
+    player.Reset(game, p, rules);
+    PlayerCulture expected(game);
+    expected.effects = &effects;
+    expected.owner = 14;
+    Check(player == expected && player.progress_q8.size() == 2 && player.turns_until_dominant[63] == -1
+        && player.other_government_intolerance_multiplier_q8 == 256 && player.auto_themed_building == -1
+        && player.auto_themed_wonder_slots == std::numeric_limits<int>::max()
+        && player.auto_themed_building_slots == std::numeric_limits<int>::max(), "full culture reset");
+    Check(player.great_work_tourism.size() == 3 && player.great_work_tourism[0].type == 5
+        && player.great_work_tourism[1].type == 2 && player.great_work_tourism[2].type == 9,
+        "great works use definition order");
+    Check(p.current == -1 && p.pending == -1 && p.adopted == 0 && p.anarchy_end == -1
+        && p.policy_change_turn == -1 && p.government_grants == std::vector<bool>(2)
+        && p.usage == std::vector<int>(2) && p.by_tier == std::vector<int>(3, -1),
+        "reset government and all tiers including unused");
+    const std::vector<bool> clear(2);
+    Check(p.grants == clear && p.purchased == clear && p.enacted == clear && p.active == clear
+        && p.banned == std::vector<bool>{false, true} && p.slots.empty() && p.previous.empty()
+        && p.additions.empty() && p.removals.empty() && p.replacements.empty() && p.modifiers.empty()
+        && p.policy_favor.empty(), "policy flags, history and modifiers");
+    player.great_work_tourism[1].no_tourism = true;
+    rules.policies.resize(4);
+    player.Reset(game, p, rules);
+    Check(player == expected && p.banned == std::vector<bool>{false, true, false, false},
+        "reset rebuilds great works and preserves only the surviving ban prefix");
+}
+
 void CheckGraph() {
     GameCulture game{67};
     game.definitions = {{20, 0}, {40, 1}, {50, 2}, {1, 0}, {70, 3}, {25}};
@@ -954,6 +1034,7 @@ void CheckCapturedCases() {
 
 int main() {
     try {
+        CheckPlayerReset();
         CheckGraph();
         CheckOwnership();
         CheckQueueReports();

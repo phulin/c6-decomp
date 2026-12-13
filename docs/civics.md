@@ -24,6 +24,29 @@ The entries below are module-relative addresses in Steam build 15296837 of `libG
 | Random grants and removal | `0x2a77740`, `0x2a779e0`, `0x2a77cc0`, `0x2a77e50`, `0x28428c0`, `0x2a81180`, `0x2a9b3b0` | Build the pool once. Villages choose earliest eligible chronology using game iteration, then draw from era reference order. Each removal draws once with a 16-bit bound and preserves order. Free civics use currently eligible unowned choices. |
 | Acquisition listener | `0x2a794e0` | A major's completion can set nonmajor, nonbarbarian progress to cost minus one. At least half of alive majors must own the civic, rounded up with minimum one. |
 
+## Player reset
+
+`PlayerCulture::Reset` at `0x2a6f5e0` takes the player's separate
+[policy state](policies.md) and the two definition sets. The culture
+constructor's archive field registrations identify the purchased policy
+flags, the two alliance caches and the other reset fields. The adoption
+turn starts at zero. The anarchy end turn and policy change turn start at
+−1. Government and policy flags clear except for bans. At `0x2a6f850`
+the ban vector is resized without first clearing, retaining the common
+prefix when the definition count changes.
+
+Reset also clears the civic queue, progress and completion state, initializes
+64 tourism records and sets all dominance forecasts to −1. Each supplied
+great work object index receives a zero modifier and a clear no-tourism
+flag in collection order. The intolerance multiplier starts at 256 Q8 ticks
+and both automatic theming slot thresholds start at the maximum signed
+32-bit value. The simulator keeps its owner and external manager bindings.
+The reset and repeat-reset tests derive from disassembly.
+
+The explicit completion setter at `0x2a75230` writes the flag and sends
+event `0x0a981150` every time, preserving the completed civic ID. A policy
+slot addition or current-government modifier adjustment uses this setter.
+
 ## Queue reports and grants
 
 Both queue setters mutate the queue before calling the player observer. A changed selection sends progress event `0xc5613042` with the front ID, then queue event `0xac2769a3` for the player. Clearing the queue reports −1. Replacing the same front to drop a tail sends only the queue event. Identical batches are silent. For different batches, the append path at `0x2a7424b` always jumps to the progress report at `0x2a74330`, even when overlap removal leaves the original queue intact. [Technology research](research.md) checks the front on append.

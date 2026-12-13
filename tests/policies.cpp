@@ -44,7 +44,9 @@ void ArchivedChoices() {
     c6::research::PlayerTechs techs(f.technologies);
     Context c{rules, f.culture, player, f.technologies, techs, 1};
     PlayerPolicies p(rules);
-    p.replacements = {{2, 4, true}};
+    ReplaceGovernmentSlotType founding_fathers;
+    Check(founding_fathers.Initialize({.added = 4, .replaced = 2, .replaces_all = true})
+        && founding_fathers.Apply({p, c}), "Founding Fathers slot replacement");
     Check(p.SetCurrentGovernment(c, 0) && p.slots == std::vector<Slot>{{1}, {0}}, "Chiefdom");
     c.turn = 4;
     for (int civic : {0, 2, 1, 5, 4, 8}) player.SetCivic(f.culture, civic, true);
@@ -265,6 +267,290 @@ void Assignments() {
     Check(!p.IsPolicyActive(-1) && !p.HasPolicyBeenEnacted(4), "bounds");
 }
 
+void HistoryOrdering() {
+    Fixture f;
+    f.rules.policies = {{1, 0}, {1, 1}, {1, 2}, {0}, {1, 3}, {1, 41}};
+    f.culture.definitions[0].cost = -4;
+    f.culture.definitions[1].cost = f.culture.definitions[2].cost = 40;
+    f.culture.definitions[3].present = false;
+    f.culture.nodes[0].cost_q8 = 99 * 256;
+    c6::civics::PlayerCulture player(f.culture);
+    c6::research::PlayerTechs techs(f.technologies);
+    Context c{f.rules, f.culture, player, f.technologies, techs};
+    detail::PreviousGovernmentPolicySort sort{c};
+    Check(sort({1, 1}, {1, 0}) && !sort({1, 0}, {1, 1}), "definition costs ignore node costs");
+    Check(!sort({1, 1}, {0, 2}) && !sort({0, 2}, {1, 1}), "ties ignore slot types");
+    for (int id : {3, 4, 5, 6}) {
+        Check(sort({1, 0}, {0, id}) && !sort({0, id}, {1, 0}) && !sort({1, id}, {0, 3})
+            && !sort({1, 3}, {0, id}) && sort({1, id}, {}) && !sort({}, {1, id}),
+            "missing references group below negative cost but above empty slots");
+    }
+    Check(!sort({}, {}) && sort({}, {1, -2}), "empty slot uses signed policy comparison");
+
+    std::vector<Slot> rows{{0}, {1, 0}, {2, 1}};
+    sort.Med3(rows[0], rows[1], rows[2]);
+    Check(rows == std::vector<Slot>{{2, 1}, {1, 0}, {0}}, "median of three swaps all pairs");
+    rows.insert(rows.begin(), {3});
+    rows.push_back({4, 2});
+    sort.InsertionSort(rows);
+    Check(rows == std::vector<Slot>{{2, 1}, {4, 2}, {1, 0}, {3}, {0}}, "stable insertions");
+    rows = {{0, 0}, {1}, {2, 1}, {3, 0}, {4, 0}, {5, 1}, {6, 0}, {7, 1}, {8, 0}};
+    const auto [lo, hi] = sort.Partition(rows);
+    Check(lo == 3 && hi == 8 && std::ranges::is_sorted(rows, sort)
+        && rows[0].type == 2 && rows[1].type == 5 && rows[2].type == 7,
+        "outward scans join pivot ties and shift the tie block right");
+
+    for (const int count : {41, 42}) {
+        rows.clear();
+        for (int i = 0; i < count; ++i) rows.push_back({i, 0});
+        rows[0].policy = rows.back().policy = none;
+        sort.Median(rows);
+        Check(rows[count / 2].policy == (count == 41 ? none : 0), "nine samples start at 42");
+    }
+    for (const int count : {32, 33}) {
+        PlayerPolicies p(f.rules);
+        for (int i = 0; i < count; ++i) p.slots.push_back({i, 0});
+        p.slots.front().policy = none;
+        p.slots[16].policy = 1;
+        const auto original = p.slots;
+        p.StorePreviousGovernmentPolicies(c);
+        Check(p.slots == original && p.previous.front() == Slot{16, 1}
+            && p.previous.back() == Slot{0} && p.previous[16].type == (count == 32 ? 17 : 32),
+            "history switches from stable insertion to in-place pivot selection at 33");
+        p.slots.clear();
+        std::reverse(p.previous.begin(), p.previous.end());
+        p.StorePreviousGovernmentPolicies(c);
+        Check(p.previous.size() == original.size() && std::ranges::is_sorted(p.previous, sort),
+            "store without current slots re-sorts prior records");
+    }
+    rows.clear();
+    for (int i = 0; i < 513; ++i) rows.push_back({i, (i * 31 % 7) - 1});
+    auto original = rows;
+    sort.Sort(rows);
+    Check(std::ranges::is_sorted(rows, sort) && std::ranges::is_permutation(rows, original),
+        "recursive partitions preserve every slot");
+
+    // With one high-cost card at the pivot and the first slot empty, the
+    // last card moves to the pivot position and takes the last restored slot.
+    f.rules.policies.assign(33, Policy{1, 0});
+    f.rules.policies[16].civic = 1;
+    f.rules.governments[0].slots = {{1, 18}};
+    player.SetCivic(f.culture, 0, true);
+    player.SetCivic(f.culture, 1, true);
+    PlayerPolicies p(f.rules);
+    p.current = 0;
+    p.slots = {{1}};
+    for (int i = 1; i <= 32; ++i) p.slots.push_back({1, i});
+    p.StorePreviousGovernmentPolicies(c);
+    p.ClearPolicies(none);
+    p.BuildSlots(c, 0);
+    Check(p.GetSlotPolicy(0) == 16 && p.GetSlotPolicy(16) == 32 && p.GetSlotPolicy(17) == none
+        && p.IsPolicyActive(32) && !p.IsPolicyActive(17), "partition tie order determines restored cards");
+}
+
+void HistoryHeap() {
+    Fixture f;
+    c6::civics::PlayerCulture player(f.culture);
+    c6::research::PlayerTechs techs(f.technologies);
+    Context c{f.rules, f.culture, player, f.technologies, techs};
+    detail::PreviousGovernmentPolicySort sort{c};
+    std::vector<Slot> rows{{0, 0}, {1, 1}, {2, 2}, {3, 3}};
+    sort.PushHeap(rows, 3, 1, {4});
+    Check(rows == std::vector<Slot>{{0, 0}, {4}, {2, 2}, {1, 1}}, "push stops at subtree root");
+    rows[1] = {1, 1};
+    sort.AdjustHeap(rows, 0, {3, 3});
+    Check(rows[0].type == 2 && rows[2].type == 3, "heap prefers right child on ties");
+    rows = {{0, 0}, {1, 1}, {2, 2}, {3}};
+    sort.MakeHeap(rows);
+    Check(rows == std::vector<Slot>{{3}, {1, 1}, {2, 2}, {0, 0}}, "heap promotes lone child");
+    sort.PopHeap(std::span{rows}.first(3), rows[3], rows[3]);
+    Check(rows == std::vector<Slot>{{2, 2}, {1, 1}, {0, 0}, {3}}, "pop preserves old tail");
+    sort.SortHeap(std::span{rows}.first(3));
+    Check(rows == std::vector<Slot>{{0, 0}, {1, 1}, {2, 2}, {3}}, "heap extraction order");
+    rows.clear();
+    for (int i = 0; i < 33; ++i) rows.push_back({i, 0});
+    auto short_rows = rows;
+    short_rows.pop_back();
+    sort.Sort(short_rows, -1);
+    Check(std::ranges::is_sorted(short_rows, {}, &Slot::type), "budget ignored through 32");
+    sort.Sort(rows, 0);
+    const std::vector<int> order{18, 22, 10, 16, 26, 8, 20, 4, 24, 12, 32, 28, 7, 17, 3, 19, 9,
+        21, 1, 23, 11, 25, 5, 27, 13, 31, 29, 15, 0, 2, 6, 14, 30};
+    Check(std::ranges::equal(rows, order, {}, &Slot::type), "exhausted budget uses heap for 33 ties");
+}
+
+void SlotEffects() {
+    using c6::civics::Report;
+    Fixture f;
+    c6::civics::PlayerCulture player(f.culture);
+    c6::research::PlayerTechs techs(f.technologies);
+    Context c{f.rules, f.culture, player, f.technologies, techs, 7};
+    player.SetCivic(f.culture, 0, true);
+    PlayerPolicies p(f.rules);
+    p.SetCurrentGovernment(c, 0);
+    p.SlotPolicy(c, 0, 0);
+    p.SlotPolicy(c, 2, 1);
+    p.SetPolicyChangeMade(true, c.turn);
+    std::vector<Signal> signals;
+    std::vector<Report> reports;
+    SlotTarget target{p, c, [&](const auto& state, Signal signal, int) {
+        signals.push_back(signal);
+        if (signal == Signal::SlotsBuilt) {
+            Check(state.PolicyChangeMade(7) && !player.completed_this_turn,
+                "addition rebuild precedes change turn reset and completion");
+        }
+    }, [&](Report report, int) {
+        reports.push_back(report);
+        if (report == Report::civic_completion_changed)
+            Check(!p.PolicyChangeMade(7) && player.completed_this_turn, "change before completion event");
+    }};
+    AdjustGovernmentSlotType grant;
+    Check(grant.Initialize({.type = 1}) && grant.Apply(target)
+        && p.slots == std::vector<Slot>{{1, 0}, {0, 2}, {1}} && p.additions == std::vector<int>{1}
+        && signals == std::vector{Signal::PolicyRemoved, Signal::PolicyRemoved, Signal::SlotsBuilt}
+        && reports == std::vector{Report::policy_changed, Report::policy_changed,
+                                  Report::civic_completion_changed}, "slot addition restores both cards");
+    signals.clear();
+    reports.clear();
+    player.completed_this_turn = false;
+    target.observe = [&](const auto&, Signal signal, int) { signals.push_back(signal); };
+    Check(grant.Remove(target) && p.additions.empty() && p.slots == std::vector<Slot>{{1}, {0, 2}}
+        && !player.completed_this_turn && !p.IsPolicyActive(0)
+        && signals == std::vector{Signal::PolicyRemoved, Signal::PolicyRemoved,
+            Signal::GovernmentRemoved, Signal::PolicyRemoved, Signal::SlotsBuilt, Signal::GovernmentAdded},
+        "removal clears all slots of that type before a same-government switch");
+    p.SetModifiedPolicySlot(c, 0, false);
+    Check(p.removals == std::vector<int>{0} && p.slots == std::vector<Slot>{{1}},
+        "negative modifier removes a base slot");
+    p.removals = {0, 1, 0};
+    p.RemoveModifiedPolicySlot(c, 0, false);
+    Check(p.removals == std::vector<int>{1, 0} && p.slots.empty(), "erase first matching removal");
+    p.removals.clear();
+    p.RemoveModifiedPolicySlot(c, 4, false);
+    Check(p.slots.size() == 2, "absent modifier still triggers rebuild");
+    p.RemoveModifiedPolicySlot(c, none, false, [&](const auto&, Signal, int) {
+        Check(false, "invalid removal should be silent");
+    });
+
+    ReplaceGovernmentSlotType replace;
+    p.SlotPolicy(c, 0, 0);
+    p.previous = {{0, 3}};
+    Check(replace.Initialize({.added = 4, .replaced = 1, .replaces_all = true})
+        && replace.Apply(target) && p.slots == std::vector<Slot>{{0, 3}, {4}} && !p.IsPolicyActive(0),
+        "replace clears before storing and reuses older history");
+    p.SetReplacedPolicySlot(c, 1, 4, false);
+    p.SetReplacedPolicySlot(c, 0, 4, true);
+    p.RemoveReplacedPolicySlot(c, none, 4);
+    p.RemoveReplacedPolicySlot(c, 1, none);
+    Check(p.replacements.size() == 3 && p.slots == std::vector<Slot>{{4}, {4}}, "invalid endpoints");
+    Check(replace.Remove(target) && p.replacements.size() == 1 && p.replacements[0].from == 0
+        && p.slots == std::vector<Slot>{{1}, {4}}, "remove all matching pairs regardless of all flag");
+    p.current = none;
+    p.SetReplacedPolicySlot(c, 1, 2, true);
+    Check(p.slots.empty() && p.replacements.size() == 2, "no government still clears slots");
+    p.RemoveReplacedPolicySlot(c, 1, 2);
+    Check(p.replacements.size() == 1 && p.slots.empty(), "removal without government");
+}
+
+void GovernmentModifiers() {
+    Fixture f;
+    c6::civics::PlayerCulture player(f.culture);
+    c6::research::PlayerTechs techs(f.technologies);
+    Context c{f.rules, f.culture, player, f.technologies, techs};
+    PlayerPolicies p(f.rules);
+    p.SetCurrentGovernment(c, 0);
+    p.SetGovernmentTypeSlotModifier(c, 1, 4, false);
+    Check(p.modifiers.size() == 1 && p.modifiers[0].delta == -1 && !player.completed_this_turn,
+        "inactive government records delta only");
+    p.RemoveGovernmentTypeSlotModifier(c, 1, 4, false);
+    Check(p.modifiers[0].delta == 0 && !player.completed_this_turn, "reverse negative keeps zero row");
+    p.RemoveGovernmentTypeSlotModifier(c, 0, 3, true);
+    Check(p.modifiers.size() == 1 && player.completed_this_turn, "absent current modifier rebuilds");
+    p.modifiers[0].delta = std::numeric_limits<int>::max();
+    p.SetGovernmentTypeSlotModifier(c, 1, 4, true);
+    Check(p.modifiers[0].delta == std::numeric_limits<int>::min(), "wrap modifier addition");
+    p.RemoveGovernmentTypeSlotModifier(c, 1, 4, true);
+    Check(p.modifiers[0].delta == std::numeric_limits<int>::max(), "wrap modifier reversal");
+    AdjustGovernmentSlots effect;
+    std::vector<int> sizes;
+    SlotTarget target{p, c, [&](const auto& state, Signal signal, int) {
+        if (signal == Signal::SlotsBuilt) sizes.push_back(state.GetNumPolicySlots());
+    }};
+    Check(effect.Initialize({.government = 0, .types = {4, 0, 2}, .amounts_q8 = {513, -1, 255}})
+        && effect.amounts == std::vector<int>{2, -1, 0}, "Q8 amounts shift to signed whole values");
+    Check(effect.Apply(target) && sizes == std::vector<int>{3, 4, 3}
+        && p.slots == std::vector<Slot>{{1}, {4}, {4}} && p.modifiers.size() == 3
+        && p.modifiers[1].delta == 2 && p.modifiers[2].delta == -1, "one rebuild per signed unit");
+    sizes.clear();
+    Check(effect.Remove(target) && sizes == std::vector<int>{2, 1, 2}
+        && p.modifiers[1].delta == 0 && p.modifiers[2].delta == 0,
+        "remove visits rows in original order");
+    Check(effect.Initialize({}) && effect.types.empty() && effect.amounts.empty()
+        && effect.Apply(target) && effect.Remove(target), "empty reinitialization");
+}
+
+void BuildingLegacy() {
+    using c6::civics::Report;
+    Fixture f;
+    auto& r = f.rules;
+    r.governments[0].policy_to_unlock = 0;
+    r.governments[1].policy_to_unlock = 1;
+    r.governments.push_back({{}, none, 2, 0});
+    r.governments_by_tier = {{none, 2, 1, 1}, {}};
+    r.buildings = {{}, {false, 0}, {true, 0}, {true, 1}, {true, none}};
+    c6::civics::PlayerCulture player(f.culture);
+    player.owner = 2;
+    c6::research::PlayerTechs techs(f.technologies);
+    Context c{r, f.culture, player, f.technologies, techs, 8};
+    PlayerPolicies p(r);
+    Check(p.GetPolicyToUnlock(r, 2) == none, "no government or prior tier");
+    p.SetCurrentGovernment(c, 1);
+    p.SetCurrentGovernment(c, 0);
+    Check(p.GetPolicyToUnlock(r, -1) == none && p.GetPolicyToUnlock(r, 0) == none
+        && p.GetPolicyToUnlock(r, 1) == none && p.GetPolicyToUnlock(r, 2) == 1
+        && p.GetPolicyToUnlock(r, 3) == 0 && p.GetPolicyToUnlock(r, 4) == 0,
+        "tier history preferred, current used with absent history or tier");
+    p.UnlockPolicy(1);
+    p.UnlockPolicy(2);
+    Check(p.GetPolicyToUnlock(r, 2) == none && p.SlotPolicy(c, 1, 0), "explicit grant already owned");
+    p.policy_change_turn = 8;
+    p.OnPlayerBuildingDestroyed(c, 1, 2);
+    for (auto id : {-1, 0, 1, 3, 4}) p.OnPlayerBuildingDestroyed(c, 2, id);
+    Check(p.HasPolicy(1) && p.HasPolicy(2), "foreign, absent, disabled or untiered building");
+    std::vector<std::pair<Report, int>> events;
+    p.OnPlayerBuildingDestroyed(c, 2, 2, {}, [&](Report report, int id) {
+        events.emplace_back(report, id);
+        Check(p.PolicyChangeMade(8) && p.HasPolicy(id) == (report == Report::policy_locked),
+            "lock reported before grant removal, clear reported before change reset");
+    });
+    Check(events == decltype(events){{Report::policy_locked, 2}, {Report::policy_locked, 1},
+            {Report::policy_changed, 1}} && !p.HasPolicy(2) && !p.HasPolicy(1)
+        && !p.IsPolicyActive(1) && p.GetSlotPolicy(0) == none && !p.PolicyChangeMade(8),
+        "destruction revokes all granted policies in tier reference order");
+    p.UnlockPolicy(1);
+    p.SetPolicyActive(1, true);
+    p.policy_change_turn = 8;
+    p.OnPlayerBuildingDestroyed(c, 2, 2);
+    Check(!p.HasPolicy(1) && p.IsPolicyActive(1) && p.PolicyChangeMade(8),
+        "orphan active bit survives destruction");
+}
+
+void PolicyFavor() {
+    Fixture f;
+    PlayerPolicies p(f.rules);
+    p.SetFavorPerTurnFromPolicy(none, 9);
+    p.SetFavorPerTurnFromPolicy(0, 3);
+    p.SetFavorPerTurnFromPolicy(1, 7);
+    p.SetFavorPerTurnFromPolicy(0, -2);
+    Check(p.GetFavorPerTurnFromPolicy(none) == 0 && p.GetFavorPerTurnFromPolicy(2) == 0
+        && p.GetFavorPerTurnFromPolicy(0) == -2 && p.policy_favor.size() == 2
+        && p.CalcFavorPerTurnFromCurrentPolicies() == 0, "favor updates replace in place");
+    p.slots = {{0, 0}, {}, {1, 1}, {2, 0}};
+    Check(p.CalcFavorPerTurnFromCurrentPolicies() == 3, "raw slots count independently of flags");
+    p.SetFavorPerTurnFromPolicy(0, std::numeric_limits<int>::max());
+    Check(p.CalcFavorPerTurnFromCurrentPolicies() == 5, "favor wraps on addition");
+}
+
 void Rebuilding() {
     Fixture f;
     f.culture.definitions[1].cost = 50;
@@ -319,6 +605,12 @@ int main() {
         FillStorage();
         SlotTypes();
         Assignments();
+        HistoryOrdering();
+        HistoryHeap();
+        SlotEffects();
+        GovernmentModifiers();
+        BuildingLegacy();
+        PolicyFavor();
         Rebuilding();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
