@@ -3,6 +3,7 @@
 #include "c6/modifier_arguments.hpp"
 
 namespace c6 { struct DistrictWork; }
+namespace c6::combat { class HealthEffects; }
 namespace c6::governors { struct Instance; }
 namespace c6::trade { struct Route; }
 namespace c6::initialization { struct Initializer; }
@@ -87,6 +88,8 @@ struct AttachmentBindings {
     std::function<std::uint32_t(const Definition&)> promotion_class{};
     std::function<Id(const Definition&)> minor_bonus{};
     std::span<const ArgumentFunction> functions{};
+    // Optional damage callbacks when the owner's unit end-turn service is absent.
+    combat::HealthEffects* health = nullptr;
 
     [[nodiscard]] std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
 };
@@ -182,6 +185,72 @@ public:
     virtual ~UnitEffect();  // virtual slot 0
     // No separate body
     virtual bool Apply(GameEffects::UnitReference) = 0;  // virtual slot 13
+#endif // XP2 scaffold
+};
+
+class AdjustUnitDamage final : public UnitEffect {
+public:
+    explicit AdjustUnitDamage(AttachmentBindings&);
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    static std::string_view GetTypeName();
+    bool Initialize(const Definition&) override;
+    bool Apply(const Unit&) override;
+    bool Remove(const Unit&) override;
+private:
+    Id amount_ = 0;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitDamage
+public:
+    // XP2 declaration 0x2432d90
+    virtual ~AdjustUnitDamage();  // virtual slot 0
+    // XP2 declaration 0x23569b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
+};
+
+class RestoreUnitMovement final : public UnitEffect {
+public:
+    explicit RestoreUnitMovement(AttachmentBindings&);
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    static std::string_view GetTypeName();
+    bool Initialize(const Definition&) override;
+    bool Apply(const Unit&) override;
+    bool Remove(const Unit&) override;
+private:
+    bool movement_only_ = false;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::RestoreUnitMovement
+public:
+    // XP2 declaration 0x2434d50
+    virtual ~RestoreUnitMovement();  // virtual slot 0
+    // XP2 declaration 0x23710a0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
+};
+
+class AdjustUnitIgnoreResourceMaintenance final : public UnitEffect {
+public:
+    explicit AdjustUnitIgnoreResourceMaintenance(AttachmentBindings&);
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    static std::string_view GetTypeName();
+    bool Initialize(const Definition&) override;
+    bool Apply(const Unit&) override;
+    bool Remove(const Unit&) override;
+private:
+    bool ignore_ = false;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance
+public:
+    // XP2 declaration 0x24331a0
+    virtual ~AdjustUnitIgnoreResourceMaintenance();  // virtual slot 0
+    // XP2 declaration 0x2358930
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
 #endif // XP2 scaffold
 };
 

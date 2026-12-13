@@ -1,5 +1,8 @@
 #include "c6/attachment_effects.hpp"
 #include "construction_fixture.hpp"
+#include "unit_owner_fixture.hpp"
+#include "c6/city_transfer.hpp"
+#include "c6/upkeep.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -172,10 +175,114 @@ void players() {
     f.map.processor.players[1].valid = true;
     check(effect.Remove({}) && !effect.Remove({}), "remove first player child");
 }
+
+struct UnitFixture : owner_tests::Fixture {
+    c6::city_transfer::World world{cities};
+    c6::city_transfer::Player player{world, 0};
+    c6::city_transfer::Roster roster{player};
+    init::StartingUnit& unit = *grants.InitUnit(0, owner_tests::warrior, owner_tests::center);
+    init::MinorCivBonuses bonuses;
+    Object target = std::make_shared<ModifierObject>(7);
+    AttachmentBindings bindings{nullptr, grants, bonuses, {}, {},
+        [this](const Object& o) { return o == target ? &unit : nullptr; }};
+    std::shared_ptr<SimpleModifierDefinition> def = std::make_shared<SimpleModifierDefinition>();
+    UnitFixture() {
+        bindings.health = this;
+        trace.clear();
+    }
+    void Send(c6::movement::Event e) override {
+        if (e.type == c6::movement::EventType::unit_restored) trace += "restored ";
+    }
+    void Kill(c6::combat::MeleeUnit& u, bool delay, Id player) override {
+        check(&u == &unit.health && delay && player == -1, "delayed death without attacker");
+        lifetime.Kill(u, delay, player);
+    }
+    Effect create(std::string_view name) {
+        auto factory = bindings.Factory(4, name);
+        check(factory && factory->type == 4 && !factory->validate(def), "unit effect registration");
+        auto effect = factory->create(def, target);
+        check(effect && !effect->apply({}, 4) && !effect->remove({}, 4), "reject nonunit subject");
+        return *effect;
+    }
+};
+
+void unit_damage() {
+    UnitFixture f;
+    AdjustUnitDamage effect(f.bindings);
+    auto& health = f.unit.health;
+    health.damage = 12;
+    check(effect.GetTypeName() == "EFFECT_ADJUST_UNIT_DAMAGE" && effect.Initialize(f.def) &&
+          effect.Apply(f.unit) && health.damage == 12 && f.trace.empty(), "zero damage default");
+    f.def->arguments = {{"Amount", "-14.5"}};
+    check(effect.Initialize(f.def) && effect.Apply(f.unit) && !health.damage &&
+          effect.Remove(f.unit) && health.damage == 15, "floor signed Q8 and reverse delta after clamp");
+    f.def->arguments = {{"Amount", "85.9"}};
+    auto bound = f.create(effect.GetTypeName());
+    check(bound.apply(f.target, 4) && health.damage == 100 && health.delayed_death &&
+          f.trace == "damage damage damage death sight ", "manager requests death after reporting damage");
+    f.unchanged_rng();
+}
+
+void unit_movement() {
+    UnitFixture f;
+    RestoreUnitMovement effect(f.bindings);
+    auto& move = f.moving(f.unit);
+    move.remaining_q8 = 11;
+    move.attacks_remaining = 0;
+    move.bonus_attacks = 1;
+    f.roster.attacks = [&](unsigned id, int value) {
+        check(id == f.unit.id && value == 2, "restore bonus attacks on target");
+        f.trace += "attacks ";
+    };
+    check(effect.GetTypeName() == "EFFECT_RESTORE_UNIT_MOVEMENT" && effect.Initialize(f.def) &&
+          effect.Apply(f.unit) && move.remaining_q8 == 512 && move.attacks_remaining == 2 &&
+          f.trace == "restored attacks ", "restore movement before attacks by default");
+    move.remaining_q8 = 100;
+    move.attacks_remaining = 0;
+    check(!effect.Remove(f.unit) && move.remaining_q8 == 100 && !move.attacks_remaining,
+          "removal does nothing");
+    f.def->arguments = {{"MovementOnly", "true"}};
+    auto bound = f.create(effect.GetTypeName());
+    check(bound.apply(f.target, 4) && !bound.remove(f.target, 4) && move.remaining_q8 == 512 &&
+          !move.attacks_remaining && f.trace == "restored attacks restored ", "movement only");
+    f.unchanged_rng();
+}
+
+void unit_maintenance() {
+    UnitFixture f;
+    AdjustUnitIgnoreResourceMaintenance effect(f.bindings);
+    c6::ResourceClimate climate;
+    c6::UnitActivation activation{0, climate};
+    auto& move = f.moving(f.unit);
+    c6::TurnUnit unit{move, f.unit.health, f.unit.operations};
+    auto& record = activation.units.try_emplace(f.unit.id, unit).first->second;
+    activation.definitions[move.type] = {0, 2};
+    c6::PlayerResources stock{c6::Economic{100}, {c6::ResourceConsumption{true, 0, 0, 100}}};
+    c6::influence::PlayerInfluence influence;
+    auto& state = f.roster.grants;
+    c6::PlayerUpkeep upkeep{f.techs, state.techs, state.treasury, f.culture, state.culture, influence, stock};
+    upkeep.unit_activation = &activation;
+    f.roster.manager.upkeep = &upkeep;
+    check(effect.GetTypeName() == "EFFECT_ADJUST_UNIT_IGNORE_RESOURCE_MAINTENANCE" &&
+          effect.Initialize(f.def) && effect.Apply(f.unit) && !record.GetIgnoreResourceMaintenance() &&
+          effect.Remove(f.unit) && record.GetIgnoreResourceMaintenance(), "default false removes to true");
+    f.def->arguments = {{"Ignore", "1"}};
+    auto bound = f.create(effect.GetTypeName());
+    check(bound.apply(f.target, 4) && f.unit.ignore_resource_maintenance, "ignore flag on roster");
+    activation.DoTurnActivate(f.roster.manager, stock, {});
+    check(activation.GetResourceDemandPerTurn(0) == 0, "exemption reaches upkeep");
+    check(bound.remove(f.target, 4) && !f.unit.ignore_resource_maintenance, "remove writes inverse");
+    activation.DoTurnActivate(f.roster.manager, stock, {});
+    check(activation.GetResourceDemandPerTurn(0) == 2, "demand restored");
+    f.unchanged_rng();
+}
 } // namespace
 
 int main() {
     try {
+        unit_damage();
+        unit_movement();
+        unit_maintenance();
         defaults();
         overrides();
         nested();
@@ -362,5 +469,47 @@ void test_0x2424860() {
 void test_0x2434e30() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2434e30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitDamage
+// XP2 test 0x2432d90
+void test_0x2432d90() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2432d90";
+}
+// XP2 test 0x23569b0
+void test_0x23569b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23569b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::RestoreUnitMovement
+// XP2 test 0x2434d50
+void test_0x2434d50() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2434d50";
+}
+// XP2 test 0x23710a0
+void test_0x23710a0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23710a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance
+// XP2 test 0x24331a0
+void test_0x24331a0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24331a0";
+}
+// XP2 test 0x2358930
+void test_0x2358930() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2358930";
 }
 #endif // XP2 scaffold

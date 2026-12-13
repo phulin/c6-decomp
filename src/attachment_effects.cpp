@@ -1,10 +1,14 @@
 #include "c6/attachment_effects.hpp"
 
+#include "c6/city_transfer.hpp"
 #include "c6/effect_owners.hpp"
 #include "c6/game_effects_objects_alliance.hpp"
 #include "c6/game_effects_objects_trade_route.hpp"
 #include "c6/governor_effects.hpp"
 #include "c6/starting_grants.hpp"
+#include "c6/upkeep.hpp"
+
+#include <stdexcept>
 
 namespace c6::modifiers {
 namespace {
@@ -46,6 +50,29 @@ bool Matches(const initialization::StartingUnit& unit, const AttachmentBindings&
         initialization::MakeHash(def->promotion_class.c_str());
     return hash == expected;
 }
+
+city_transfer::Roster& roster(const AttachmentBindings& data, const UnitEffect::Unit& unit) {
+    auto* owner = data.grants.game.players.at(unit.GetOwner()).roster;
+    if (!owner || &owner->grants.units.at(unit.GetID()) != &unit)
+        throw std::logic_error("unit effect requires the current owner's roster");
+    return *owner;
+}
+
+void change_damage(const AttachmentBindings& data, const UnitEffect::Unit& unit, Id amount) {
+    auto& owner = roster(data, unit);
+    auto* effects = data.health ? data.health : owner.manager.unit_end;
+    if (!effects) throw std::logic_error("unit damage requires health effects");
+    combat::ChangeDamage(owner.grants.units.at(unit.GetID()).health, amount, -1, *effects);
+}
+
+void set_ignore(const AttachmentBindings& data, const UnitEffect::Unit& unit, bool value) {
+    auto& owner = roster(data, unit);
+    auto* upkeep = owner.manager.upkeep;
+    if (upkeep && upkeep->unit_activation)
+        upkeep->unit_activation->units.at(unit.GetID()).SetIgnoreResourceMaintenance(value);
+    owner.grants.units.at(unit.GetID()).ignore_resource_maintenance = value;
+}
+
 } // namespace
 
 // Linux XP2 RVA 0x2327cd0
@@ -91,6 +118,12 @@ std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std
         make = [this] { return std::make_shared<AttachModifierToMinorCivBonusType>(*this); };
     else if (name == AttachModifierToPlayerType::GetTypeName())
         make = [this] { return std::make_shared<AttachModifierToPlayerType>(*this); };
+    else if (name == AdjustUnitDamage::GetTypeName())
+        make = [this] { return std::make_shared<AdjustUnitDamage>(*this); };
+    else if (name == RestoreUnitMovement::GetTypeName())
+        make = [this] { return std::make_shared<RestoreUnitMovement>(*this); };
+    else if (name == AdjustUnitIgnoreResourceMaintenance::GetTypeName())
+        make = [this] { return std::make_shared<AdjustUnitIgnoreResourceMaintenance>(*this); };
     else return {};
     return MakeEffectFactory(type, std::move(make));
 }
@@ -349,6 +382,87 @@ bool AttachModifierToPlayerType::Remove(const Object&) {
         [this](const Modifier& m) { return m->GetDefinition()->GetId() == id_; });
 }
 
+// Linux XP2 RVA 0x24b4c70
+AdjustUnitDamage::AdjustUnitDamage(AttachmentBindings& data) : UnitEffect(data) {}
+
+// Linux XP2 RVA 0x23569a0
+std::string_view AdjustUnitDamage::GetTypeName() {
+    return "EFFECT_ADJUST_UNIT_DAMAGE";
+}
+
+// Linux XP2 RVA 0x23569c0
+bool AdjustUnitDamage::Initialize(const Definition& def) {
+    ArgumentProcessor args{def, context};
+    args.functions = data_.functions;
+    amount_ = args.GetNumericValue("Amount", 0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2356a40
+bool AdjustUnitDamage::Apply(const Unit& unit) {
+    change_damage(data_, unit, amount_);
+    return true;
+}
+
+// Linux XP2 RVA 0x2356a70
+bool AdjustUnitDamage::Remove(const Unit& unit) {
+    change_damage(data_, unit, -amount_);
+    return true;
+}
+
+// Linux XP2 RVA 0x24fa170
+RestoreUnitMovement::RestoreUnitMovement(AttachmentBindings& data) : UnitEffect(data) {}
+
+// Linux XP2 RVA 0x2371090
+std::string_view RestoreUnitMovement::GetTypeName() {
+    return "EFFECT_RESTORE_UNIT_MOVEMENT";
+}
+
+// Linux XP2 RVA 0x23710b0
+bool RestoreUnitMovement::Initialize(const Definition& def) {
+    movement_only_ = ArgumentProcessor(def, context).GetBooleanValue("MovementOnly", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2371110
+bool RestoreUnitMovement::Apply(const Unit& unit) {
+    auto& turn = roster(data_, unit).manager;
+    turn.player.RestoreUnitMovement(unit.GetID(), turn.effects);
+    if (!movement_only_) turn.RestoreAttacksRemaining(unit.GetID());
+    return true;
+}
+
+// Linux XP2 RVA 0x2371160
+bool RestoreUnitMovement::Remove(const Unit&) {
+    return false;
+}
+
+// Linux XP2 RVA 0x24be310
+AdjustUnitIgnoreResourceMaintenance::AdjustUnitIgnoreResourceMaintenance(AttachmentBindings& data) : UnitEffect(data) {}
+
+// Linux XP2 RVA 0x2358920
+std::string_view AdjustUnitIgnoreResourceMaintenance::GetTypeName() {
+    return "EFFECT_ADJUST_UNIT_IGNORE_RESOURCE_MAINTENANCE";
+}
+
+// Linux XP2 RVA 0x23589a0
+bool AdjustUnitIgnoreResourceMaintenance::Initialize(const Definition& def) {
+    ignore_ = ArgumentProcessor(def, context).GetBooleanValue("Ignore", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2358a00
+bool AdjustUnitIgnoreResourceMaintenance::Apply(const Unit& unit) {
+    set_ignore(data_, unit, ignore_);
+    return true;
+}
+
+// Linux XP2 RVA 0x2358a20
+bool AdjustUnitIgnoreResourceMaintenance::Remove(const Unit& unit) {
+    set_ignore(data_, unit, !ignore_);
+    return true;
+}
+
 } // namespace c6::modifiers
 
 #if 0 // XP2 scaffold
@@ -496,5 +610,41 @@ c6::modifiers::UnitEffect::UnitEffect() {
 // XP2 pending 0x2434e30
 c6::modifiers::UnitEffect::~UnitEffect() {
     throw "TODO: reconstruct 0x2434e30";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitDamage
+// XP2 pending 0x2432d90
+c6::modifiers::AdjustUnitDamage::~AdjustUnitDamage() {
+    throw "TODO: reconstruct 0x2432d90";
+}
+// XP2 pending 0x23569b0
+void c6::modifiers::AdjustUnitDamage::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23569b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::RestoreUnitMovement
+// XP2 pending 0x2434d50
+c6::modifiers::RestoreUnitMovement::~RestoreUnitMovement() {
+    throw "TODO: reconstruct 0x2434d50";
+}
+// XP2 pending 0x23710a0
+void c6::modifiers::RestoreUnitMovement::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23710a0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance
+// XP2 pending 0x24331a0
+c6::modifiers::AdjustUnitIgnoreResourceMaintenance::~AdjustUnitIgnoreResourceMaintenance() {
+    throw "TODO: reconstruct 0x24331a0";
+}
+// XP2 pending 0x2358930
+void c6::modifiers::AdjustUnitIgnoreResourceMaintenance::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x2358930";
 }
 #endif // XP2 scaffold

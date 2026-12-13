@@ -43,6 +43,14 @@ rva	implementation	test	status	limits
 0x233b240	c6::modifiers::SimpleModifierDefinition::WithArguments	tests/modifier_arguments.cpp definitions	implemented	-
 0x233b580	c6::modifiers::SimpleModifierDefinition::GetArguments	tests/modifier_arguments.cpp definitions	implemented	-
 0x233b590	c6::modifiers::SimpleModifierDefinition::EditArguments	tests/modifier_arguments.cpp definitions	implemented	-
+0x23569a0	c6::modifiers::AdjustUnitDamage::GetTypeName	tests/attachment_effects.cpp unit_damage	implemented	-
+0x23569c0	c6::modifiers::AdjustUnitDamage::Initialize	tests/attachment_effects.cpp unit_damage	implemented	-
+0x2356a40	c6::modifiers::AdjustUnitDamage::Apply	tests/attachment_effects.cpp unit_damage	implemented	Owner roster and health callbacks required.
+0x2356a70	c6::modifiers::AdjustUnitDamage::Remove	tests/attachment_effects.cpp unit_damage	implemented	Owner roster and health callbacks required.
+0x2358920	c6::modifiers::AdjustUnitIgnoreResourceMaintenance::GetTypeName	tests/attachment_effects.cpp unit_maintenance	implemented	-
+0x23589a0	c6::modifiers::AdjustUnitIgnoreResourceMaintenance::Initialize	tests/attachment_effects.cpp unit_maintenance	implemented	-
+0x2358a00	c6::modifiers::AdjustUnitIgnoreResourceMaintenance::Apply	tests/attachment_effects.cpp unit_maintenance	implemented	Owner roster required. Mirrors the flag into live unit upkeep when bound.
+0x2358a20	c6::modifiers::AdjustUnitIgnoreResourceMaintenance::Remove	tests/attachment_effects.cpp unit_maintenance	implemented	Owner roster required. Mirrors the flag into live unit upkeep when bound.
 0x235e370	c6::modifiers::AttachModifierEffect::GetTypeName	tests/attachment_effects.cpp nested	implemented	-
 0x235e3d0	c6::modifiers::AttachModifierEffect::Initialize	tests/attachment_effects.cpp nested	implemented	-
 0x235e5b0	c6::modifiers::AttachModifierEffect::Apply	tests/attachment_effects.cpp nested	implemented	Host supplies interface and object bindings.
@@ -51,6 +59,10 @@ rva	implementation	test	status	limits
 0x235eb40	c6::modifiers::CityEffect::Apply	tests/tourism_effects.cpp green_energy_effect	implemented	Resolves CityInterface on each call. City and district objects implement it.
 0x235eb80	c6::modifiers::CityEffect::Remove (object)	tests/tourism_effects.cpp green_energy_effect	implemented	Rejects failed interface and city lookups before dispatch.
 0x235ebc0	c6::modifiers::CityEffect::Remove (city)	tests/tourism_effects.cpp green_energy_effect	implemented	Default removal returns false.
+0x2371090	c6::modifiers::RestoreUnitMovement::GetTypeName	tests/attachment_effects.cpp unit_movement	implemented	-
+0x23710b0	c6::modifiers::RestoreUnitMovement::Initialize	tests/attachment_effects.cpp unit_movement	implemented	-
+0x2371110	c6::modifiers::RestoreUnitMovement::Apply	tests/attachment_effects.cpp unit_movement	implemented	Owner roster supplies the movement and attack managers.
+0x2371160	c6::modifiers::RestoreUnitMovement::Remove	tests/attachment_effects.cpp unit_movement	implemented	-
 0x2371be0	c6::modifiers::UnitEffect::Apply	tests/attachment_effects.cpp promotion	implemented	-
 0x2371c20	c6::modifiers::UnitEffect::Remove (object)	tests/attachment_effects.cpp promotion	implemented	-
 0x2371c60	c6::modifiers::UnitEffect::Remove (unit)	tests/attachment_effects.cpp promotion	implemented	-
@@ -75,3 +87,6 @@ rva	implementation	test	status	limits
 0x2419cd0	c6::modifiers::AttachModifierToMinorCivBonusType::Remove lambda	tests/attachment_effects.cpp minors	implemented	Host supplies interface and object bindings.
 0x2419d90	c6::modifiers::AttachModifierToPlayerType::Remove lambda	tests/attachment_effects.cpp players	implemented	Host supplies interface and object bindings.
 0x20dd650	c6::modifiers::ArgumentProcessor::GetDefinitionIndex(Unit)	tests/modifier_arguments.cpp unit_index	implemented	Unit definitions supplied in collection index order.
+0x24b4c70	c6::modifiers::AdjustUnitDamage::AdjustUnitDamage	tests/attachment_effects.cpp unit_damage	implemented	Borrowed simulator bindings replace native dispatch tables.
+0x24be310	c6::modifiers::AdjustUnitIgnoreResourceMaintenance::AdjustUnitIgnoreResourceMaintenance	tests/attachment_effects.cpp unit_maintenance	implemented	Borrowed simulator bindings replace native dispatch tables.
+0x24fa170	c6::modifiers::RestoreUnitMovement::RestoreUnitMovement	tests/attachment_effects.cpp unit_movement	implemented	Borrowed simulator bindings replace native dispatch tables.
