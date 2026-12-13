@@ -1,6 +1,10 @@
 #include "c6/unit_stream.hpp"
 
+#include "c6/city_transfer.hpp"
 #include "c6/message_stream.hpp"
+#include "c6/player_stream.hpp"
+#include "c6/player_bonuses.hpp"
+#include "c6/promotions.hpp"
 #include "unit_owner_fixture.hpp"
 
 #include <iostream>
@@ -454,18 +458,332 @@ void scalar_properties() {
     check(failed, "nonempty key names require the host");
 }
 
-void captured() {
+struct Roster : World {
+    init::GrantPlayer& owner = grants.State(1);
+    std::array<TrainingDefinition, 2> rows{};
+    PlayerUnitProduction production{};
+    UnitTraining training{rows, production, nullptr};
+    init::UnitManager manager{owner, training, pool};
+    TrainingTraits traits{init::major};
+    static constexpr Hash civics[]{0x80000002, 0x30002}, technologies[]{0x70001}, resources[]{0x30001, 0x40001};
+    init::PlayerUnitStream list{codec, manager, traits, civics, technologies, resources};
+    init::Player& parent = game.players[1];
+    init::PlayerStream player_stream{config};
+    player_effects::Bonuses bonuses{parent};
+    std::vector<Id> goodies;
+    init::PlayerRecords records{owner.movement.formations, goodies, bonuses};
+
+    Roster() {
+        manager.wall_attack_by_class.resize(2);
+        manager.extra_build_by_type.resize(2);
+        manager.fuel_demands.resize(2);
+        production.entries.resize(2);
+        rows[0].can_train = rows[1].can_train = false;
+        manager.parent = &parent;
+        parent.game = &game;
+        parent.id = 1;
+        records.unit_stream = &list;
+    }
+};
+
+void slot_operations() {
+    Roster f;
+    auto& p = f.owner;
+    check(!p.UnitCapacity() && !p.FindUnitSlot(0) && p.RemoveUnitSlot(p.End()) == p.End(), "empty roster");
+    auto* high = p.AddUnitSlotAt(0x5000a);
+    auto* low = p.AddUnitSlot();
+    auto* middle = p.AddUnitSlotAt(0x40004);
+    check(p.UnitCapacity() == 16 && p.GetCount() == 3 && low->id == 0x10000 &&
+          p.AddUnitSlotAt(0x30004) == middle && p.FindUnitSlot(0xffef000a) == high &&
+          !p.FindUnitSlot(22) && !p.FindUnitSlot(init::none) && p.GetPeakUnits() == 0 &&
+          f.moving(*middle).movement_owner == &p, "sparse insert, existing slot and stale generation lookup");
+    check(p.RemoveUnitSlot(0x20004)->second.id == high->id && !p.movement.units.contains(0x40004) &&
+          p.RemoveUnitSlot(4) == p.End() && p.RemoveUnitSlot(p.Begin())->second.id == high->id &&
+          p.AddUnitSlot()->id == 0x20000 && p.AddUnitSlot()->id == 0x30004 &&
+          p.RemoveUnitSlot(10) == p.End() && !p.FindUnitSlot(10), "unlink and reuse in free list order");
+    p.unit_slots.serial = 0xffff0000;
+    check(p.AddUnitSlot()->id == 10 && p.UnitCapacity() == 16, "generation wraps without shrinking");
+    f.unchanged_rng();
+}
+
+void promotion_records() {
+    Roster f;
+    std::stringstream data, expected;
+    f.list.WriteSelection(data, {2, -7});
+    f.list.WriteProposed(data, {1, 0xffff0001});
+    f.list.WriteBase(data, {warrior, 0, -4});
+    put(expected, 22, 8003, -7, 22, 8002, 0xffff0001u, 22, 0x10002, 8001, -4);
+    check(data.str() == expected.str(), "promotion versions, hashes and scalar widths");
+    RandomPromotionSelection choice{};
+    ProposedPromotion offered{};
+    init::BasePromotion base{};
+    f.list.ReadSelection(data, choice);
+    f.list.ReadProposed(data, offered);
+    f.list.ReadBase(data, base);
+    check(choice == RandomPromotionSelection{2, -7} && offered == ProposedPromotion{1, 0xffff0001} &&
+          base.type == warrior && !base.promotion && base.count == -4 && data.peek() == EOF,
+          "promotion records decode");
+    std::stringstream missing;
+    put(missing, 1, 8004, 11, 2, 8004, 5, 3, 0x10003, 8005, 7);
+    f.list.ReadSelection(missing, choice);
+    f.list.ReadProposed(missing, offered);
+    f.list.ReadBase(missing, base);
+    check(choice.promotion == -1 && offered.promotion == -1 && base.type == -1 && base.promotion == -1 &&
+          base.count == 7, "unknown promotion and unit definitions");
+    f.unchanged_rng();
+}
+
+void slot_stream() {
+    Roster source, target;
+    auto& u = source.create();
+    u.type = warrior;
+    source.owner.unit_slots.serial = 0x60000;
+    source.moving(u).remaining_q8 = 123;
+    std::stringstream data;
+    source.list.WriteContainer(data);
+    const auto bytes = data.str();
+    std::stringstream header, tail;
+    put(header, 0x10001, 16, 8, 1, 1, 28, 0x60001);
+    put(tail, 0x60000, 7, 0, 7, 0, 2, 3, 4, 5, 6, 7);
+    check(bytes.starts_with(header.str()) && bytes.ends_with(tail.str()), "slot header and free links");
+    target.list.ReadContainer(data);
+    auto* loaded = target.owner.FindByID(1);
+    check(loaded && loaded->id == u.id && target.moving(*loaded).remaining_q8 == 123 && data.peek() == EOF,
+          "read into both live views");
+    std::stringstream saved;
+    target.list.WriteContainer(saved);
+    check(saved.str() == bytes && target.owner.AddUnitSlot()->id == 0x70000 &&
+          target.owner.AddUnitSlot()->id == 0x80002, "allocator restored");
+    bool rejected = false;
+    try { target.list.ReadContainer(saved); } catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected && saved.tellg() == 0, "reject live destination before consuming input");
+    for (std::size_t offset : {0ul, 4ul, 8ul, 16ul, 24ul, 60ul, bytes.size() - 40, bytes.size() - 8}) {
+        auto changed = bytes;
+        changed[offset] ^= 4;
+        std::istringstream bad(changed);
+        Roster f;
+        rejected = false;
+        try { f.list.ReadContainer(bad); } catch (const std::invalid_argument&) { rejected = true; }
+        check(rejected, "bad table, slot, owner, endpoint or duplicate free entry");
+        f.unchanged_rng();
+    }
+    for (bool with_version : {false, true}) {
+        Roster f;
+        std::stringstream old;
+        if (with_version) put(old, 0x10000, 16);
+        put(old, 1, 1);
+        source.codec.Write(old, u, source.moving(u));
+        if (with_version) put(old, 0xa0000);
+        f.list.ReadContainer(old);
+        check(old.peek() == EOF && f.owner.FindByID(1)->id == u.id &&
+              f.owner.AddUnitSlot()->id == (with_version ? 0xb0000u : 0x10000u), "legacy sparse table");
+        f.unchanged_rng();
+    }
+    source.unchanged_rng();
+    target.unchanged_rng();
+}
+
+void player_units() {
+    Roster source, target;
+    city_transfer::World world{target.cities};
+    city_transfer::Player player{world, 1};
+    city_transfer::Roster activation{player};
+    auto& a = source.create();
+    a.type = warrior;
+    a.military_formation = 1;
+    auto& group = *source.owner.movement.formations.CreateAt(0x20000);
+    group.id = 0x20000;
+    group.owner = 1;
+    group.members = {a.id};
+    source.moving(a).formation = group.id;
+    source.moving(a).remaining_q8 = 211;
+    auto& p = source.production;
+    p.entries[1] = {-123, 7, 9, 24, true};
+    p.free_passes = {1, 1};
+    p.unlock_civics = {1, 0, -1, 1};
+    p.unlock_techs = {0, -1, -1, 0};
+    p.banned = PurchaseYield::gold;
+    p.favored = PurchaseYield::faith;
+    p.favored_modifier_q8 = 37;
+    source.pool.selections = {{0, -4}, {2, 3}};
+    source.pool.proposed = {{2, a.id}};
+    source.pool.unlimited = {0, 1};
+    auto& m = source.manager;
+    m.no_settling = m.no_neutral_heal = true;
+    m.wall_attack_by_class = {-1, 6};
+    m.extra_build_by_type = {4, 8};
+    m.fuel_demands = {2, -13};
+    m.embark_passes = {1, 0};
+    m.extra_build = 3;
+    m.extra_spread = -9;
+    m.embarked_modifier = 5;
+    m.upgrade_on_conquest = 2;
+    m.upgrade_cost_q8 = -11;
+    m.wall_attack = -7;
+    m.owner.album_sales_modifier = 67;
+    m.owner.on_district = {{101, {{102, 2}, {103, 4}}}, {104, {}}};
+    m.owner.peak_units = 99;
+    m.owner.base_promotions = {{1, 0, 3}};
+    m.owner.formation_strength[1][1] = 21;
+    m.owner.formation_strength[0][0] = -2;
+    std::stringstream data;
+    using Part = init::PlayerPart;
+    auto write = [](Part part, auto& out, const auto&) {
+        check(part != Part::units, "unit binding must own write");
+        Write(out, part);
+        return true;
+    };
+    auto read = [](Part part, auto& input, auto&) {
+        check(part != Part::units && part == next<Part>(input), "unit binding must own read");
+        return true;
+    };
+    source.player_stream.WritePlayer(data, source.parent, source.records, write);
+    target.player_stream.ReadPlayer(data, target.parent, target.records, read);
+    auto& t = target.owner;
+    const auto& q = target.production;
+    const auto& n = target.manager;
+    const auto& e = q.entries[1];
+    auto* b = t.FindByID(a.id);
+    const auto order = activation.UnitOrder();
+    check(target.parent.GetUnits() == &t && target.parent.GetFormations() == &t.movement.formations &&
+          order.size() == 1 && order.front() == a.id && activation.manager.player.units.at(a.id).remaining_q8 == 211,
+          "loaded roster shared with player, movement and activation");
+    check(data.peek() == EOF && b && b->type == warrior &&
+          t.movement.GetFormation(b->id) && t.movement.GetFormation(b->id)->id == group.id && b->health.formation_adjustment == 21 &&
+          t.GetModifiedArmyCorpsStrength(false, false) == -2 && t.GetPeakUnits() == 99,
+          "nested player restores roster after formations, reapplies formation modifiers");
+    check(e.cost == 24 && e.multiplier_q8 == -123 && e.resource_cost == 9 && e.build_disabled &&
+          e.extra_copies == 7 && q.banned == p.banned && q.favored == p.favored &&
+          q.favored_modifier_q8 == 37 && q.free_passes == p.free_passes && q.unlock_civics == p.unlock_civics &&
+          q.unlock_techs == p.unlock_techs && t.GetBuildUnit(0) == -1 && t.GetBuildUnit(1) == 1,
+          "production, unlocks and rebuilt training table");
+    check(n.no_settling && !n.no_foreign_heal && n.no_neutral_heal && n.embark_passes == m.embark_passes &&
+          t.on_district == m.owner.on_district && n.extra_build == 3 && n.extra_spread == -9 &&
+          n.extra_build_by_type == m.extra_build_by_type && n.embarked_modifier == 5 &&
+          n.upgrade_on_conquest == 2 && n.upgrade_cost_q8 == -11 && n.wall_attack == -7 &&
+          t.album_sales_modifier == 67 && n.fuel_demands == m.fuel_demands &&
+          n.wall_attack_by_class == m.wall_attack_by_class, "manager and owner state");
+    check(target.pool.selections == source.pool.selections && target.pool.proposed == source.pool.proposed &&
+          target.pool.unlimited == source.pool.unlimited && t.HasBasePromotion(1, 0) &&
+          t.base_promotions[0].count == 3, "loaded promotion pools");
+    std::ostringstream saved;
+    target.player_stream.WritePlayer(saved, target.parent, target.records, write);
+    check(saved.str() == data.str(), "nested player byte round trip");
+
+    std::stringstream body;
+    source.list.Write(body);
+    Roster missing;
+    missing.grants.types[1].hash = 0x33333333;
+    bool discarded = false;
+    missing.list.discard = [&](auto& u) {
+        check(u.id == a.id && u.type == -1 && missing.owner.GetBuildUnit(0) == -1 &&
+              missing.owner.FindByID(u.id) == &u, "invalid definitions pruned after training");
+        missing.experience.erase(&u);
+        missing.flags.erase(&u);
+        discarded = true;
+    };
+    missing.list.Read(body);
+    check(discarded && missing.owner.units.empty() && missing.owner.movement.units.empty() &&
+          missing.owner.AddUnitSlot()->id == 0x10001 && missing.owner.GetPeakUnits() == 99,
+          "prune both views without gameplay removal");
+    Roster bad;
+    bad.records.unit_stream = &source.list;
+    bool rejected = false;
+    try { bad.player_stream.WritePlayer(saved, bad.parent, bad.records, write); }
+    catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected, "different formation roster rejected");
+    source.unchanged_rng();
+    target.unchanged_rng();
+    missing.unchanged_rng();
+    bad.unchanged_rng();
+}
+
+void historical_rosters() {
+    for (Id v = 1; v <= 22; ++v) {
+        Roster f;
+        f.grants.types[0].hash = 0x11d57532;
+        f.rows[1].strategic_resource = 0;
+        f.rows[1].resource_cost = 11;
+        f.training.economic = Economic{150};
+        auto& p = f.production;
+        std::stringstream old;
+        put(old, v, 0, 1, 0x10002, 33, 0, 0); // empty unversioned slots and three arrays
+        if (v >= 19) put(old, 1, 7002, 9);
+        else if (v >= 16) put(old, 2, 0, 9);
+        if (v >= 10) put(old, 1, 0x10002, true, true);
+        if (v >= 11) put(old, true, false);
+        if (v >= 7) put(old, 0);
+        else if (v >= 5) put(old, 1, 0x10002, 38);
+        if (v == 3) put(old, 1, 2, 0x10002, 0x10002);
+        if (v >= 4) put(old, 1, 0x10002);
+        if (v >= 22) put(old, 1, 0x10002);
+        put(old, 4);
+        if (v >= 21) put(old, 1, 0x11d57532, 7);
+        put(old, -3);
+        if (v >= 6) put(old, 2);
+        if (v >= 12) put(old, 3);
+        put(old, 0, 0);
+        if (v >= 20) put(old, 1, v, 0x10002, 8001, 2);
+        if (v >= 2) put(old, 1, 0x10002);
+        if (v >= 3) put(old, 0x30002, -1, -1, -1, 0x70001, -1, -1, -1);
+        if (v >= 9) put(old, 6);
+        if (v >= 8) put(old, 5, 4, 3, 2);
+        if (v >= 13) put(old, 5);
+        if (v >= 18) put(old, -8);
+        if (v >= 15) put(old, 1, 5, -9);
+        if (v >= 17) put(old, 88);
+        if (v >= 14) put(old, 1, 0x10002, 23);
+        if (v >= 18) put(old, 1, 0x30001, -5);
+        put(old, 0xbeef);
+        f.list.Read(old);
+        check(next(old) == 0xbeef && p.entries[1].cost == 33 && f.manager.extra_spread == -3 &&
+              p.entries[1].resource_cost == (v >= 14 ? 23 : 16) && f.manager.extra_build_by_type[0] ==
+              (v >= 21 ? 7 : 4) && f.manager.wall_attack_by_class[1] == (v >= 16 ? 9 : 0) &&
+              f.manager.no_foreign_heal == (v >= 11) && p.entries[1].build_disabled == (v >= 10) &&
+              p.free_passes.size() == (v >= 3) && p.unlock_civics[0] == (v >= 4 ? 1 : -1) &&
+              f.manager.embark_passes.size() == (v >= 22) && f.owner.HasBasePromotion(1, 0) == (v >= 20) &&
+              f.manager.fuel_demands[0] == (v >= 18 ? -5 : 0), "historical unit manager conversions");
+        f.unchanged_rng();
+    }
+    Roster f;
+    std::stringstream bad;
+    put(bad, 3, 0, 0, 0, 0, 0x80000000u);
+    bool rejected = false;
+    try { f.list.Read(bad); } catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected && f.production.free_passes.empty(), "negative free pass count rejected");
+    std::stringstream short_body;
+    put(short_body, 22, 0, 0);
+    rejected = false;
+    try { f.list.Read(short_body); } catch (const std::runtime_error&) { rejected = true; }
+    check(rejected, "short player unit array");
+    f.manager.fuel_demands.clear();
+    rejected = false;
+    try { f.list.Write(bad); } catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected, "mismatched resource array");
+    f.unchanged_rng();
+}
+
+void captured(bool roster) {
     auto& in = std::cin;
-    auto owner = next(in);
-    auto id = next<Hash>(in);
-    auto index = next(in);
-    auto hash = next<Hash>(in);
-    auto domain = next(in);
-    auto formation = next<Hash>(in);
-    auto moves = next(in);
-    auto charges = next(in);
-    auto queued = next<Hash>(in);
-    auto movement_property = next<Hash>(in);
+    const auto owner = next(in);
+    struct Expected {
+        Hash id;
+        Id index;
+        Hash hash;
+        Id domain;
+        Hash formation;
+        Id moves, charges;
+        Hash queued, movement_property;
+        std::array<std::pair<Id, Id>, 4> external{};
+    };
+    const auto count = roster ? next<Hash>(in) : 1u;
+    const auto serial = roster ? next<Hash>(in) : 0u;
+    std::map<Hash, Expected, init::SlotOrder> units;
+    for (Hash i = 0; i < count; ++i) {
+        Expected entry{next<Hash>(in), next(in), next<Hash>(in), next(in), next<Hash>(in),
+                       next(in), next(in), next<Hash>(in), next<Hash>(in)};
+        units.emplace(entry.id, entry);
+    }
     auto rows = [&]() {
         std::vector<Hash> result;
         for (auto n = next<Hash>(in); n; --n) result.push_back(next<Hash>(in));
@@ -489,47 +807,77 @@ void captured() {
     Fixture f;
     auto& grants = f.grants;
     grants.operation_definitions = &definitions;
-    grants.types.resize(index + 1);
-    grants.types[index].hash = hash;
-    grants.types[index].domain = domain;
+    std::vector<Hash> civics, technologies, resources;
+    if (roster) {
+        const auto hashes = rows();
+        grants.types.resize(hashes.size());
+        for (std::size_t i = 0; i < hashes.size(); ++i) grants.types[i].hash = hashes[i];
+        types.promotion_classes = rows();
+        civics = rows();
+        technologies = rows();
+        resources = rows();
+    }
     grants.terrain_count = types.terrain.size();
     grants.feature_count = types.features.size();
     grants.person_class_count = types.person_classes.size();
     grants.abilities.resize(types.abilities.size());
     grants.experience = [&](Unit& unit) -> UnitExperience& { return f.xp(unit); };
     auto& player = grants.State(owner);
-    auto& u = *player.CreateAt(id);
-    auto& m = f.moving(u);
-    if (formation != init::none) player.movement.formations.CreateAt(formation)->id = formation;
-    Stream codec{grants, registry, types};
-    codec.experience = [&](const Unit&) -> const UnitExperience& { return f.xp(u); };
-    std::array<std::pair<Id, Id>, 4> external{};
-    for (auto& [start, count] : external) {
-        start = next(in);
-        count = next(in);
+    for (auto& [id, e] : units) {
+        if (roster) check(grants.types.at(e.index).hash == e.hash, "unit definition table order");
+        else {
+            grants.types.resize(e.index + 1);
+            grants.types[e.index].hash = e.hash;
+        }
+        grants.types[e.index].domain = e.domain;
+        if (e.formation != init::none) player.movement.formations.CreateAt(e.formation)->id = e.formation;
+        for (auto& [start, length] : e.external) {
+            start = next(in);
+            length = next(in);
+        }
     }
+    Stream codec{grants, registry, types};
+    codec.experience = [&](const Unit& u) -> const UnitExperience& { return f.xp(*player.FindByID(u.id)); };
     std::istringstream body(std::string(std::istreambuf_iterator<char>{in}, {}));
     std::ostringstream result;
-    codec.read_record = [&](Record record, auto& data, auto&, auto&) {
+    codec.read_record = [&](Record record, auto& data, auto& u, auto&) {
         if (record == Record::properties) return Stream::ReadScalarProperties(data, u);
-        const auto [start, count] = external.at(std::size_t(record));
+        const auto [start, count] = units.at(u.id).external.at(std::size_t(record));
         check(data.tellg() == start, "external reader offset");
         data.ignore(count);
     };
     Id excluded = 0;
-    codec.write_record = [&](Record record, auto&, const auto&, const auto&) {
+    codec.write_record = [&](Record record, auto&, const auto& u, const auto& m) {
         if (record == Record::properties) return Stream::WriteScalarProperties(result, u, m);
-        const auto [start, count] = external.at(std::size_t(record));
+        const auto [start, count] = units.at(u.id).external.at(std::size_t(record));
         check(result.tellp() == start - excluded, "external writer offset");
         excluded += count;
     };
-    codec.Read(body, u, m);
-    check(body.peek() == EOF && m.owner == owner && u.type == index && m.domain == domain &&
-          m.formation.value_or(init::none) == formation && m.remaining_q8 == moves &&
-          u.build_charges == charges && u.operations.queue.size() == queued, "archived unit fields");
-    check(m.movement_plot == (movement_property ? std::optional<Id>{-1} : std::nullopt),
-          "archived movement property");
-    codec.Write(result, u, m);
+    if (roster) {
+        PlayerUnitProduction production;
+        std::vector<TrainingDefinition> definitions(grants.types.size());
+        UnitTraining training{definitions, production, nullptr};
+        init::UnitManager manager{player, training, f.pool};
+        TrainingTraits traits{init::major};
+        init::PlayerUnitStream list{codec, manager, traits, civics, technologies, resources};
+        list.Read(body);
+        check(player.unit_slots.serial == serial, "archived unit generation");
+        list.Write(result);
+    } else {
+        auto& u = *player.CreateAt(units.begin()->first);
+        codec.Read(body, u, f.moving(u));
+        codec.Write(result, u, f.moving(u));
+    }
+    check(body.peek() == EOF && player.GetCount() == count, "archived roster extent");
+    for (const auto& [id, e] : units) {
+        auto& u = player.units.at(id);
+        auto& m = f.moving(u);
+        check(m.owner == owner && u.type == e.index && m.domain == e.domain &&
+              m.formation.value_or(init::none) == e.formation && m.remaining_q8 == e.moves &&
+              u.build_charges == e.charges && u.operations.queue.size() == e.queued, "archived unit fields");
+        check(m.movement_plot == (e.movement_property ? std::optional<Id>{-1} : std::nullopt),
+              "archived movement property");
+    }
     std::cout << result.str();
     f.unchanged_rng();
 }
@@ -537,7 +885,8 @@ void captured() {
 
 int main(int argc, char** argv) {
     try {
-        if (argc == 2 && std::string_view(argv[1]) == "--captured") captured();
+        if (argc == 2 && std::string_view(argv[1]) == "--captured") captured(false);
+        else if (argc == 2 && std::string_view(argv[1]) == "--captured-player") captured(true);
         else {
             check_modifiers();
             progression();
@@ -545,6 +894,11 @@ int main(int argc, char** argv) {
             live_stream();
             old_units();
             scalar_properties();
+            slot_operations();
+            promotion_records();
+            slot_stream();
+            player_units();
+            historical_rosters();
         }
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

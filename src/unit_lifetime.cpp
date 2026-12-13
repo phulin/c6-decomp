@@ -211,12 +211,7 @@ std::optional<std::uint64_t>& StartingUnit::GetAutoArchive() { return archive_id
 
 // Linux XP2 RVA 0x2ba54a0
 StartingUnit* GrantPlayer::CreateAt(movement::Id key) {
-    const auto slot = key & 0xffff;
-    if (auto* previous = FindByID(slot)) return previous;
-    unit_slots.ReserveSlot(units.size(), key);
-    auto& moving = movement.units.try_emplace(key).first->second;
-    moving.movement_owner = this;
-    return &units.emplace(key, StartingUnit{movement.formations.owner, -1, key}).first->second;
+    return AddUnitSlotAt(key);
 }
 
 // Linux XP2 RVA 0x2c283c0

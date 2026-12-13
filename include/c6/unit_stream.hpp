@@ -2,7 +2,12 @@
 
 #include "c6/starting_grants.hpp"
 
-namespace c6 { struct UnitMaintenance; }
+namespace c6 {
+struct UnitMaintenance;
+struct RandomPromotionSelection;
+struct ProposedPromotion;
+struct TrainingTraits;
+}
 
 namespace c6::initialization {
 
@@ -66,6 +71,35 @@ struct UnitStream {
     // and the owner's formations already available. No placement events run.
     std::ostream& Write(std::ostream&, const StartingUnit&, const movement::Unit&) const;
     std::istream& Read(std::istream&, StartingUnit&, movement::Unit&) const;
+
+private:
+    friend struct PlayerUnitStream;
+    // For a container read, allocate the two live entries using the full ID
+    // at the start of the child record, without seeking the stream.
+    void ReadSlot(std::istream&, GrantPlayer&, Hash slot) const;
+    std::istream& read_body(std::istream&, Id version, StartingUnit&, movement::Unit&) const;
+};
+
+struct UnitManager;
+
+struct PlayerUnitStream {
+    const UnitStream& unit;
+    UnitManager& manager;
+    const TrainingTraits& traits;
+    std::span<const Hash> civics{}, technologies{}, resources{};
+    // Release any external views before dropping a unit with no definition.
+    std::function<void(StartingUnit&)> discard{};
+
+    void WriteSelection(std::ostream&, const RandomPromotionSelection&) const;
+    void ReadSelection(std::istream&, RandomPromotionSelection&) const;
+    void WriteProposed(std::ostream&, const ProposedPromotion&) const;
+    void ReadProposed(std::istream&, ProposedPromotion&) const;
+    void WriteBase(std::ostream&, const BasePromotion&) const;
+    void ReadBase(std::istream&, BasePromotion&) const;
+    std::ostream& WriteContainer(std::ostream&) const;
+    std::istream& ReadContainer(std::istream&) const;
+    std::ostream& Write(std::ostream&) const;
+    std::istream& Read(std::istream&) const;
 };
 
 } // namespace c6::initialization

@@ -17,7 +17,7 @@ ACTIONS = (
 )
 
 
-def comparison(row, body):
+def comparison(row, body, roster=None, offset=0):
     # Recover collection order from dense hash arrays. The metadata identifies
     # the runtime unit type and domain independently of this record.
     def word(offset):
@@ -85,6 +85,13 @@ def comparison(row, body):
     meta = [row["owner"], row["id"], row["native_definition_index"], word(8),
             row["native_domain"], row["formation_id"], word(77), word(89), queued, bool(word(cursor)),
             *abilities, *terrain, *features, *classes, *promotions, *operations]
+    if roster is not None:
+        roster["units"].extend(meta[1:10])
+        if "tables" in roster:
+            assert roster["tables"] == meta[10:]
+        else:
+            roster["tables"] = meta[10:]
+        roster["skipped"].extend((offset + a, offset + b) for a, b in skipped)
     expected = bytearray(body)
     for start, stop in skipped:
         meta.extend([start, stop - start])
@@ -93,13 +100,91 @@ def comparison(row, body):
     return struct.pack(f"<{len(meta)}I", *meta) + body, expected, queued
 
 
+def player_comparison(directory, row, units):
+    # Locate the embedded manager by its unique version/table/index-width
+    # triple. Check the live entries against independent manifest cuts.
+    data = (directory / row["file"]).read_bytes()
+    key = struct.pack("<III", 22, 65537, 16)
+    assert data.count(key) == 1
+    body = data[data.index(key):]
+    cursor = 16
+    roster = {"units": [], "skipped": []}
+
+    def word():
+        nonlocal cursor
+        cursor += 4
+        return struct.unpack_from("<I", body, cursor - 4)[0]
+
+    def array(width=4):
+        nonlocal cursor
+        result = []
+        for _ in range(word()):
+            result.append(word())
+            cursor += width
+        return result
+
+    assert word() == len(units)
+    for unit in units:
+        child = (directory / unit["file"]).read_bytes()
+        assert word() == unit["slot"] and child == body[cursor:cursor + len(child)]
+        comparison(unit, child, roster, cursor)
+        cursor += len(child)
+    serial, free = word(), word()
+    cursor += 8 + 4 * free
+    hashes = array()
+    assert array() == array() == hashes
+    classes = array()
+    assert array(1) == hashes
+    cursor += 3
+    assert word() == 0  # no district grants
+    array(0)
+    array(0)
+    word()
+    assert array() == hashes
+    cursor += 12
+    selections = []
+    for _ in range(word()):
+        assert word() == 22
+        selections.append(word())
+        word()
+    assert word() == word() == word() == 0
+    civics = sorted({word() for _ in range(4)} - {0xffffffff})
+    techs = sorted({word() for _ in range(4)} - {0xffffffff})
+    cursor += 44
+    assert array() == hashes
+    resources = array()
+    end = cursor
+    assert word() == 2  # Player.Eras follows
+    tables = roster.get("tables", [0, 0, 0, 0, len(selections), *selections, 0])
+    meta = [row["owner"], len(units), serial, *roster["units"], *tables]
+    for values in (hashes, classes, civics, techs, resources):
+        meta.extend([len(values), *values])
+    expected = bytearray(body[:end])
+    for start, stop in roster["skipped"]:
+        meta.extend([start, stop - start])
+    for start, stop in reversed(roster["skipped"]):
+        del expected[start:stop]
+    return struct.pack(f"<{len(meta)}I", *meta) + body[:end], expected, end
+
+
 def compare(executable):
     total = supported = queues = count = 0
+    players = roster_bytes = roster_compared = 0
     for action in ACTIONS:
         directory = ROOT / "artifacts" / action
         for phase in ("before", "after"):
             rows = (directory / f"{phase}-components.jsonl").read_text().splitlines()
-            for row in map(json.loads, rows):
+            records = list(map(json.loads, rows))
+            for row in records:
+                if row["kind"] == "player":
+                    units = [u for u in records if u["kind"] == "unit" and u["owner"] == row["owner"]]
+                    payload, expected, size = player_comparison(directory, row, units)
+                    result = subprocess.check_output([executable, "--captured-player"], input=payload)
+                    if result != expected:
+                        raise ValueError(f"{directory / row['file']} unit roster differs")
+                    players += 1
+                    roster_bytes += size
+                    roster_compared += len(expected)
                 if row["kind"] != "unit":
                     continue
                 path = directory / row["file"]
@@ -114,6 +199,7 @@ def compare(executable):
                 supported += len(expected)
                 queues += queued
                 count += 1
+    print(f"{players} player unit records, {roster_compared} of {roster_bytes} bytes compared")
     print(f"{count} units, {queues} queued nodes, {supported} of {total} bytes compared")
 
 

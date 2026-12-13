@@ -1,0 +1,17 @@
+rva	implementation	test	status	limits
+0x2ba18e0	c6::initialization::PlayerUnitStream::WriteSelection	tests/unit_stream.cpp promotion_records	implemented	Promotion definition hashes in collection order.
+0x2ba1920	c6::initialization::PlayerUnitStream::ReadSelection	tests/unit_stream.cpp promotion_records	implemented	The child version is consumed without branching.
+0x2ba1960	c6::initialization::PlayerUnitStream::WriteProposed	tests/unit_stream.cpp promotion_records	implemented	Full unsigned unit ID.
+0x2ba19a0	c6::initialization::PlayerUnitStream::ReadProposed	tests/unit_stream.cpp promotion_records	implemented	The child version is consumed without branching.
+0x2ba19e0	c6::initialization::PlayerUnitStream::WriteBase	tests/unit_stream.cpp promotion_records	implemented	Unit and promotion hashes in collection order.
+0x2ba1a30	c6::initialization::PlayerUnitStream::ReadBase	tests/unit_stream.cpp promotion_records	implemented	The child version is consumed without branching.
+0x2ba1a80	c6::initialization::PlayerUnitStream::Write	tests/unit_stream.cpp player_units, captured, historical_rosters	implemented	Version 22. Supply live manager bindings and UnitStream callbacks. District grant maps use sorted keys.
+0x2ba1e60	c6::initialization::PlayerUnitStream::Read	tests/unit_stream.cpp player_units, captured, historical_rosters	implemented	Fresh roster, versions 1 through 22. Synthetic legacy evidence. Supply training traits, unit definitions, external components and release of external views for missing definitions.
+0x2ba8f30	c6::initialization::PlayerUnitStream::WriteContainer	tests/unit_stream.cpp slot_stream, captured	implemented	Slot order, generation and free links. Unit and movement maps must agree.
+0x2ba9220	c6::initialization::PlayerUnitStream::ReadContainer	tests/unit_stream.cpp slot_stream, captured	partial	Only empty destinations. Rejects duplicate or mismatched slots and inconsistent allocator words. No replacement of existing external component bindings.
+0x2ba9780	c6::initialization::GrantPlayer::RemoveUnitSlot(List::iterator)	tests/unit_stream.cpp slot_operations	implemented	Returns the next live iterator. Caller releases external views.
+0x2baa4f0	c6::initialization::GrantPlayer::AddUnitSlot	tests/unit_stream.cpp slot_operations	implemented	Logical eight-entry blocks with implicit unused suffix. A null pointer denotes slot exhaustion.
+0x2baa650	c6::initialization::GrantPlayer::FindUnitSlot	tests/unit_stream.cpp slot_operations	implemented	Low-word lookup except for the all-ones ID.
+0x2baa6b0	c6::initialization::GrantPlayer::AddUnitSlotAt	tests/unit_stream.cpp slot_operations	implemented	Requested low word is unlinked from the free list without advancing the serial.
+0x2baa8e0	c6::initialization::GrantPlayer::RemoveUnitSlot(Hash)	tests/unit_stream.cpp slot_operations	implemented	Unlinks both views and pushes the slot onto the free list. Caller releases external views.
+0x2bab610	c6::initialization::GrantPlayer::UnitCapacity	tests/unit_stream.cpp slot_operations	implemented	Eight-slot blocks derived from live entries and explicit free slots.

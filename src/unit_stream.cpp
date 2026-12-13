@@ -3,7 +3,9 @@
 #include "c6/city_operation_requests.hpp"
 #include "c6/espionage.hpp"
 #include "c6/message_stream.hpp"
+#include "c6/promotions.hpp"
 #include "c6/string_stream.hpp"
+#include "c6/training.hpp"
 #include "c6/unit_activation.hpp"
 #include "c6/unit_lifetime.hpp"
 
@@ -493,13 +495,30 @@ std::ostream& UnitStream::Write(std::ostream& out, const Unit& u, const Moving& 
 
 // Linux XP2 RVA 0x2c231f0
 std::istream& UnitStream::Read(std::istream& in, Unit& u, Moving& m) const {
-    auto& ops = u.operations;
     const auto version = take<Id>(in);
     auto& player = grants.players.at(u.owner);
     if (&player.movement.units.at(u.id) != &m)
         throw std::invalid_argument("unit and movement slots differ");
     grants.ResetUnit(u);
     if (take<Hash>(in) != u.id) throw std::invalid_argument("unit ID differs from roster slot");
+    return read_body(in, version, u, m);
+}
+
+void UnitStream::ReadSlot(std::istream& in, GrantPlayer& owner, Hash slot) const {
+    const auto version = take<Id>(in);
+    const auto id = take<Hash>(in);
+    if ((id & 0xffff) != slot || owner.FindUnitSlot(slot))
+        throw std::invalid_argument("unit ID differs from free slot");
+    auto& u = *owner.AddUnitSlotAt(id);
+    grants.ResetUnit(u);
+    read_body(in, version, u, owner.movement.units.at(id));
+}
+
+// Continuation of both entry paths, after the version and full ID.
+// Linux XP2 RVA 0x2c231f0
+std::istream& UnitStream::read_body(std::istream& in, Id version, Unit& u, Moving& m) const {
+    auto& player = grants.players.at(u.owner);
+    auto& ops = u.operations;
     const auto hashes = unit_hashes(grants);
     u.type = city_operations::Types<ProductionKind::unit>{hashes}.Read(in);
     const auto* def = u.GetDefinition(grants);
@@ -603,6 +622,230 @@ std::istream& UnitStream::Read(std::istream& in, Unit& u, Moving& m) const {
     if (archive_changed) archive_changed(u);
     InitializePostLoad(u, m);
     refresh_views(grants, u, m);
+    return in;
+}
+
+namespace {
+constexpr Id units_version = 22;
+using Entry = PlayerUnitProduction::Entry;
+
+void put_entries(std::ostream& out, Rows rows, const std::vector<Entry>& entries, auto field) {
+    if (rows.size() != entries.size()) throw std::invalid_argument("unit production size mismatch");
+    put(out, Hash(rows.size()));
+    for (Hash i = 0; i < rows.size(); ++i) put(out, rows[i], entries[i].*field);
+}
+
+template<class T>
+void get_entries(std::istream& in, Rows rows, std::vector<Entry>& entries, T Entry::*field) {
+    for (auto count = take<Hash>(in); count; --count) {
+        const auto index = index_of(rows, take<Hash>(in));
+        const auto value = take<T>(in);
+        if (index >= 0) entries[index].*field = value;
+    }
+}
+
+void get_list(std::istream& in, auto& values, auto read) {
+    values.clear();
+    for (auto count = take<Hash>(in); count; --count) read(values.emplace_back());
+}
+
+void check_training(const PlayerUnitStream& stream) {
+    const auto& training = stream.manager.training;
+    if (training.definitions.size() != stream.unit.grants.types.size())
+        throw std::invalid_argument("unit training definitions differ from roster");
+    if (const auto* live = training.creation; live &&
+        (&live->grants != &stream.unit.grants || live->owner != stream.manager.owner.movement.formations.owner))
+        throw std::invalid_argument("unit training bound to another player");
+}
+} // namespace
+
+// Linux XP2 RVA 0x2ba18e0
+void PlayerUnitStream::WriteSelection(std::ostream& out, const RandomPromotionSelection& row) const {
+    put(out, units_version, hash_of(unit.types.promotions, row.promotion), row.count);
+}
+
+// Linux XP2 RVA 0x2ba1920
+void PlayerUnitStream::ReadSelection(std::istream& in, RandomPromotionSelection& row) const {
+    take<Id>(in);
+    row.promotion = index_of(unit.types.promotions, take<Hash>(in));
+    get(in, row.count);
+}
+
+// Linux XP2 RVA 0x2ba1960
+void PlayerUnitStream::WriteProposed(std::ostream& out, const ProposedPromotion& row) const {
+    put(out, units_version, hash_of(unit.types.promotions, row.promotion), row.unit);
+}
+
+// Linux XP2 RVA 0x2ba19a0
+void PlayerUnitStream::ReadProposed(std::istream& in, ProposedPromotion& row) const {
+    take<Id>(in);
+    row.promotion = index_of(unit.types.promotions, take<Hash>(in));
+    get(in, row.unit);
+}
+
+// Linux XP2 RVA 0x2ba19e0
+void PlayerUnitStream::WriteBase(std::ostream& out, const BasePromotion& row) const {
+    put(out, units_version, hash_of(unit_hashes(unit.grants), row.type),
+        hash_of(unit.types.promotions, row.promotion), row.count);
+}
+
+// Linux XP2 RVA 0x2ba1a30
+void PlayerUnitStream::ReadBase(std::istream& in, BasePromotion& row) const {
+    take<Id>(in);
+    row.type = index_of(unit_hashes(unit.grants), take<Hash>(in));
+    row.promotion = index_of(unit.types.promotions, take<Hash>(in));
+    get(in, row.count);
+}
+
+// Linux XP2 RVA 0x2ba1a80
+std::ostream& PlayerUnitStream::Write(std::ostream& out) const {
+    check_training(*this);
+    const auto& owner = manager.owner;
+    const auto& production = manager.training.player;
+    const auto& entries = production.entries;
+    const auto& promotions = manager.promotions;
+    put(out, units_version);
+    WriteContainer(out);
+    const auto hashes = unit_hashes(unit.grants);
+    put_entries(out, hashes, entries, &Entry::cost);
+    put_entries(out, hashes, entries, &Entry::multiplier_q8);
+    put_entries(out, hashes, entries, &Entry::extra_copies);
+    put_array(out, unit.types.promotion_classes, manager.wall_attack_by_class);
+    put_entries(out, hashes, entries, &Entry::build_disabled);
+    put(out, manager.no_settling, manager.no_foreign_heal, manager.no_neutral_heal);
+    put(out, Hash(owner.on_district.size()));
+    for (const auto& [district, grants] : owner.on_district) {
+        put(out, district, Hash(grants.size()));
+        for (auto [type, count] : grants) put(out, type, count);
+    }
+    if (production.free_passes.size() > INT32_MAX) throw std::length_error("too many unit free passes");
+    put(out, Id(production.free_passes.size()));
+    for (Id type : production.free_passes) put(out, hash_of(hashes, type));
+    put(out, Hash(manager.embark_passes.size()));
+    for (Id type : manager.embark_passes) put(out, hash_of(hashes, type));
+    put(out, manager.extra_build);
+    put_array(out, hashes, manager.extra_build_by_type);
+    put(out, manager.extra_spread, manager.embarked_modifier, manager.upgrade_on_conquest);
+    put(out, Hash(promotions.selections.size()));
+    for (const auto& row : promotions.selections) WriteSelection(out, row);
+    put(out, Hash(promotions.proposed.size()));
+    for (const auto& row : promotions.proposed) WriteProposed(out, row);
+    put(out, Hash(owner.base_promotions.size()));
+    for (const auto& row : owner.base_promotions) WriteBase(out, row);
+    put(out, Hash(promotions.unlimited.size()));
+    for (Id type : promotions.unlimited) put(out, hash_of(hashes, type));
+    for (Id civic : production.unlock_civics) put(out, hash_of(civics, civic));
+    for (Id tech : production.unlock_techs) put(out, hash_of(technologies, tech));
+    put(out, owner.peak_units);
+    for (bool land : {true, false}) for (bool corps : {true, false})
+        put(out, owner.GetModifiedArmyCorpsStrength(land, corps));
+    put(out, manager.wall_attack, owner.album_sales_modifier, production.banned, production.favored,
+        production.favored_modifier_q8, manager.upgrade_cost_q8);
+    put_entries(out, hashes, entries, &Entry::resource_cost);
+    put_array(out, resources, manager.fuel_demands);
+    return out;
+}
+
+// Linux XP2 RVA 0x2ba1e60
+std::istream& PlayerUnitStream::Read(std::istream& in) const {
+    check_training(*this);
+    auto& owner = manager.owner;
+    auto& production = manager.training.player;
+    auto& entries = production.entries;
+    auto& promotions = manager.promotions;
+    const auto version = take<Id>(in);
+    if (version < 1 || version > units_version) throw std::invalid_argument("unsupported player units version");
+    ReadContainer(in);
+    const auto hashes = unit_hashes(unit.grants);
+    entries.resize(hashes.size());
+    get_entries(in, hashes, entries, &Entry::cost);
+    get_entries(in, hashes, entries, &Entry::multiplier_q8);
+    get_entries(in, hashes, entries, &Entry::extra_copies);
+    if (version >= 19) get_array(in, unit.types.promotion_classes, manager.wall_attack_by_class);
+    else if (version >= 16) get_list(in, manager.wall_attack_by_class, [&](Id& value) { get(in, value); });
+    if (version >= 10) get_entries(in, hashes, entries, &Entry::build_disabled);
+    else for (auto& entry : entries) entry.build_disabled = false;
+    versioned(in, version, 10, manager.no_settling);
+    versioned(in, version, 11, manager.no_foreign_heal);
+    versioned(in, version, 11, manager.no_neutral_heal);
+    if (version >= 7) {
+        owner.on_district.clear();
+        for (auto n = take<Hash>(in); n; --n) {
+            auto& district = owner.on_district[take<Hash>(in)];
+            for (auto m = take<Hash>(in); m; --m) {
+                const auto type = take<Hash>(in);
+                district[type] = take<Hash>(in);
+            }
+        }
+    } else if (version >= 5) {
+        std::vector<Id> obsolete;
+        get_array(in, hashes, obsolete);
+    }
+    auto read_type = [&](Id& type) { type = index_of(hashes, take<Hash>(in)); };
+    if (version >= 3) {
+        const auto size = take<Id>(in);
+        if (size < 0) throw std::invalid_argument("negative unit free pass count");
+        // Version 3 also carries ReadArray's element count.
+        const auto count = version == 3 ? take<Hash>(in) : Hash(size);
+        production.free_passes.clear();
+        for (Hash i = 0; i < count; ++i) {
+            Id type;
+            read_type(type);
+            if (i < Hash(size)) production.free_passes.push_back(type);
+        }
+        if (count < Hash(size)) throw std::invalid_argument("short legacy unit pass array");
+    }
+    if (version >= 22) get_list(in, manager.embark_passes, read_type);
+    get(in, manager.extra_build);
+    manager.extra_build_by_type.resize(hashes.size());
+    if (version >= 21) get_array(in, hashes, manager.extra_build_by_type);
+    else if (manager.extra_build > 0)
+        owner.ChangeExtraBuildCharges(index_of(hashes, 0x11d57532), manager.extra_build);
+    get(in, manager.extra_spread);
+    versioned(in, version, 6, manager.embarked_modifier);
+    versioned(in, version, 12, manager.upgrade_on_conquest);
+    get_list(in, promotions.selections, [&](auto& row) { ReadSelection(in, row); });
+    get_list(in, promotions.proposed, [&](auto& row) { ReadProposed(in, row); });
+    if (version >= 20) get_list(in, owner.base_promotions, [&](auto& row) { ReadBase(in, row); });
+    if (version >= 2) get_list(in, promotions.unlimited, read_type);
+    // The two old v3 enum arrays are consumed before the v4 defaults overwrite them.
+    if (version == 3) for (int i = 0; i < 8; ++i) take<Id>(in);
+    for (auto& civic : production.unlock_civics) civic = version >= 4 ? index_of(civics, take<Hash>(in)) : -1;
+    for (auto& tech : production.unlock_techs) tech = version >= 4 ? index_of(technologies, take<Hash>(in)) : -1;
+    versioned(in, version, 9, owner.peak_units, owner.GetCount());
+    if (version >= 8) {
+        for (bool land : {true, false}) for (bool corps : {true, false})
+            get(in, owner.formation_strength[land][corps]);
+    }
+    versioned(in, version, 13, manager.wall_attack);
+    versioned(in, version, 18, owner.album_sales_modifier);
+    versioned(in, version, 15, production.banned, PurchaseYield::none);
+    versioned(in, version, 15, production.favored, PurchaseYield::none);
+    versioned(in, version, 15, production.favored_modifier_q8);
+    versioned(in, version, 17, manager.upgrade_cost_q8);
+    if (version >= 14) get_entries(in, hashes, entries, &Entry::resource_cost);
+    else {
+        for (std::size_t i = 0; i < entries.size(); ++i) {
+            const auto& def = manager.training.definitions[i];
+            if (def.strategic_resource != -1 && def.resource_cost)
+                entries[i].resource_cost = AdjustWholeForGameSpeed(manager.training.economic, *def.resource_cost);
+        }
+    }
+    if (version >= 18) get_array(in, resources, manager.fuel_demands);
+    else manager.fuel_demands.assign(resources.size(), 0);
+
+    manager.training.SetCanEverTrain(traits);
+    if (!manager.training.creation) owner.build_units = production.build_units;
+    for (auto it = owner.Begin(); it != owner.End();) {
+        auto& u = it->second;
+        if (u.GetDefinition(unit.grants)) {
+            owner.RefreshFormationStrength(u);
+            ++it;
+        } else {
+            if (discard) discard(u);
+            it = owner.RemoveUnitSlot(it);
+        }
+    }
     return in;
 }
 

@@ -1460,9 +1460,7 @@ void World::Destroy(StartingUnit* unit) {
             unit_lifetime::RemovePromotableUnit(*notice, unit_lifetime::GetComponentID(*unit));
         }
     }
-    player.movement.units.erase(id);
-    player.units.erase(id);
-    player.unit_slots.released.push_back(static_cast<std::uint16_t>(id));
+    player.RemoveUnitSlot(id);
 }
 
 // Split a grouped unit now, but retain its own formation until disposal.

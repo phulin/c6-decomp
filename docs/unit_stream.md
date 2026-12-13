@@ -30,9 +30,46 @@ For properties, `WriteScalarProperties` and `ReadScalarProperties` support
 inline 32-bit integer values with empty key names. The writer assumes an
 attached property manager. Supply a host implementation for named keys,
 nested maps, arrays and other types. The archive registration hook can
-observe the ID change. Host dirty-wrapper history, the enclosing player
-units collection, map membership, and native iteration order after changes
-to promotion class tables remain outside this implementation.
+observe the ID change. Host dirty-wrapper history, map membership and native iteration order after
+changes to promotion class tables remain outside this implementation.
+
+## Player unit manager
+
+Bind `PlayerRecords::unit_stream` to a `PlayerUnitStream` to use the native
+Units component between Treasury and Eras. An absent binding leaves that
+component with the existing `PlayerPart::units` callback. Share the same
+`GrantPlayer`, formations and movement entries with the activation roster.
+Supply the player's `UnitManager`, training traits, individual `UnitStream`
+and civic, technology and resource hashes in collection order.
+
+The reader requires an empty roster. It uses the full ID from the child
+record to create both the unit and its movement entry. It rejects repeated
+slots, mismatched owners or low words, inconsistent free links and truncated
+records. Loading is incremental. If it fails, discard the partially loaded
+state and any external views. XP2 also has paths for loading over an existing
+container. Those paths remain open.
+
+The version 22 writer visits live slots in increasing low-word order. It
+writes the generation counter, free count, head, tail and the linked free
+slots in allocation order. A released slot goes to the front. Reserving a
+specific slot preserves the generation counter. Ordinary allocation advances
+it by 65,536 with unsigned wraparound. The reader restores these links before
+loading the production and promotion arrays. It calls `SetCanEverTrain` after
+fuel demand, then removes units whose definition is missing. Bind `discard`
+to detach external views before that removal. Restoring the live combat view
+also updates its cached formation strength after reading the player's modifiers.
+
+The [manager records](functions/player_unit_stream.tsv) cover 15 implemented
+addresses and the partial container reader. Native evidence comes from the
+pinned XP2 disassembly and the field inventory in
+`c6-re/docs/linux-player-units.md`. Synthetic tests cover Units versions 1
+through 22, the three container formats, slot reuse, missing definitions,
+nested player dispatch, promotion record versions and unchanged RNG counters.
+The reader assumes unique district-grant map keys. The writer uses sorted
+keys. Native hash-map iteration order for nonempty district grants is open.
+The version 3 free-pass adapter rejects an inner count shorter than the
+requested length. The local validation rules are stricter than the native
+reader's assumptions about well-formed records.
 
 ## Evidence and checks
 
@@ -55,8 +92,16 @@ supported regions matched on reserialization. The test binds the scalar
 property adapter and checks the movement property in seven records. It
 checks offsets and excludes the other four external component bodies in
 both directions. Every captured result comes from an existing archive.
-These results establish neither independent rules loading nor full save
-or turn parity.
+The same test locates the unique version 22, container version 65,537 and
+16-bit index-width header in each of 48 archived player bodies. It checks
+the embedded units against the separate unit files and the next Eras
+version at the calculated end. All **310,128 bytes outside the child units**
+matched. Including the same 65 child units above, **527,285 of 621,860 bytes**
+matched. The four external child components account for the 94,575 excluded
+bytes. The captures contain no district grants or proposed and base
+promotions. Civic and technology tables here use the observed unlock hashes.
+These checks establish wire agreement with supplied definition identities.
+Full game loads and live native turns remain untested by this comparison.
 
 ```sh
 cmake --build target/cpp --target check_unit_stream

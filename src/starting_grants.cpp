@@ -294,13 +294,66 @@ const StartingUnit* GrantPlayer::Find(Id type) const {
     return nullptr;
 }
 
+// ComponentSlots omits unused trailing entries of the last eight-slot block.
+// Linux XP2 RVA 0x2bab610
+Hash GrantPlayer::UnitCapacity() const {
+    const auto extent = units.size() + unit_slots.released.size();
+    if (extent > 0x10000) throw std::length_error("too many unit slots");
+    return (Hash(extent) + 7u) & ~7u;
+}
+
 // The native container looks up the low word alone, even for an old ID.
-// Linux XP2 RVA 0x2ba5580
-StartingUnit* GrantPlayer::FindByID(movement::Id id) {
+// Linux XP2 RVA 0x2baa650
+StartingUnit* GrantPlayer::FindUnitSlot(Hash id) {
     if (id == none) return nullptr;
     const auto slot = id & 0xffff;
     const auto it = units.lower_bound(slot);
     return it != units.end() && (it->first & 0xffff) == slot ? &it->second : nullptr;
+}
+
+// Linux XP2 RVA 0x2ba5580
+StartingUnit* GrantPlayer::FindByID(movement::Id id) {
+    return FindUnitSlot(id);
+}
+
+namespace {
+StartingUnit* insert_unit(GrantPlayer& player, Hash id) {
+    auto& moving = player.movement.units.try_emplace(id).first->second;
+    moving.movement_owner = &player;
+    moving.owner = player.movement.formations.owner;
+    return &player.units.emplace(id, StartingUnit{moving.owner, -1, id}).first->second;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2baa4f0
+StartingUnit* GrantPlayer::AddUnitSlot() {
+    if (units.size() >= 0x10000) return nullptr;
+    const auto id = unit_slots.Allocate(units.size());
+    if (FindUnitSlot(id & 0xffff) || movement.units.contains(id))
+        throw std::logic_error("unit slot already in use");
+    return insert_unit(*this, id);
+}
+
+// Linux XP2 RVA 0x2baa6b0
+StartingUnit* GrantPlayer::AddUnitSlotAt(Hash id) {
+    if (auto* previous = FindUnitSlot(id & 0xffff)) return previous;
+    unit_slots.ReserveSlot(units.size(), id);
+    return insert_unit(*this, id);
+}
+
+// Linux XP2 RVA 0x2baa8e0
+GrantPlayer::List::iterator GrantPlayer::RemoveUnitSlot(Hash id) {
+    const auto slot = id & 0xffff;
+    auto it = units.lower_bound(slot);
+    if (it == units.end() || (it->first & 0xffff) != slot) return units.end();
+    movement.units.erase(it->first);
+    unit_slots.released.push_back(static_cast<std::uint16_t>(slot));
+    return units.erase(it);
+}
+
+// Linux XP2 RVA 0x2ba9780
+GrantPlayer::List::iterator GrantPlayer::RemoveUnitSlot(List::iterator it) {
+    return it == units.end() ? it : RemoveUnitSlot(it->first);
 }
 
 // Linux XP2 RVA 0x1fccc80
@@ -1402,16 +1455,14 @@ StartingUnit* StartingGrants::Create(Id owner, Hash hash, Hash city, UnitParamet
         const auto& player = owner == Initializer::scratch_id ? game.scratch_player : game.players.at(owner);
         if (!formations && roster.formations.Find(params.formation))
             throw std::logic_error("joining a formation requires the formation manager");
-        auto id = params.id;
-        if (id == none) id = state.unit_slots.Allocate(state.units.size());
-        else state.unit_slots.ReserveSlot(state.units.size(), id);
-        const Id type = static_cast<Id>(def - types.data());
-        if (state.units.contains(id) || roster.units.contains(id))
+        if (params.id != none && roster.units.contains(params.id))
             throw std::logic_error("unit slot already in use");
-        unit = &state.units.emplace(id, StartingUnit{owner, type, id}).first->second;
+        unit = params.id == none ? state.AddUnitSlot() : state.AddUnitSlotAt(params.id);
+        const auto id = unit->id;
+        unit->type = static_cast<Id>(def - types.data());
         unit->InitializeGreatPerson();
         unit->GetAutoArchive() = unit_lifetime::GetComponentID(*unit).GetBits();
-        auto& moving = roster.units.try_emplace(id).first->second;
+        auto& moving = roster.units.at(id);
         if (InitializeUnit(*unit, params.starts_levied, player.IsScratch())) {
             state.peak_units = std::max(state.peak_units, static_cast<Hash>(state.units.size()));
             if (params.formation != none && formations) {
@@ -1426,9 +1477,7 @@ StartingUnit* StartingGrants::Create(Id owner, Hash hash, Hash city, UnitParamet
                 else unit->citizen_name = name;
             }
         } else {
-            state.units.erase(id);
-            state.unit_slots.released.push_back(static_cast<std::uint16_t>(id));
-            roster.units.erase(id);
+            state.RemoveUnitSlot(id);
             unit = nullptr;
         }
     }

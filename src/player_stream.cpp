@@ -4,6 +4,8 @@
 #include "c6/message_stream.hpp"
 #include "c6/player_bonuses.hpp"
 #include "c6/player_cities_stream.hpp"
+#include "c6/promotions.hpp"
+#include "c6/unit_stream.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -134,33 +136,30 @@ constexpr Hash max_slots = 1u << 16;
 
 void check_slot(std::vector<bool>& used, Hash index) {
     if (index >= used.size() || used[index])
-        throw std::invalid_argument("invalid or duplicate formation slot");
+        throw std::invalid_argument("invalid or duplicate component slot");
     used[index] = true;
 }
-} // namespace
 
-// Linux XP2 RVA 0x2b04f20
-std::ostream& PlayerStream::WriteContainer(std::ostream& out, const Player::Formations& groups) {
+std::ostream& write_slots(std::ostream& out, const ComponentSlots& slots, const auto& entries,
+                          Hash capacity, auto write_entry) {
     // Entries are allocated in blocks of eight. ComponentSlots omits trailing
     // fresh slots and stores the head at the back of the released vector.
-    const auto& slots = groups.slots;
-    const auto extent = groups.size() + slots.released.size();
-    if (extent > max_slots) throw std::length_error("too many formation slots");
-    const auto capacity = (Hash(extent) + 7u) & ~7u;
+    const auto extent = entries.size() + slots.released.size();
+    if (extent > max_slots) throw std::length_error("too many component slots");
     Write(out, container_version);
     Write(out, Hash{16});
     Write(out, capacity);
-    write_count(out, groups.size());
+    write_count(out, entries.size());
     std::vector<bool> used(capacity);
-    for (const auto& [key, group] : groups) {
+    for (const auto& [key, entry] : entries) {
         const auto slot = key & 0xffff;
         check_slot(used, slot);
-        if (slot != (group.id & 0xffff)) throw std::invalid_argument("formation ID differs from slot");
+        if ((entry.id & 0xffff) != slot) throw std::invalid_argument("component ID differs from slot");
         Write(out, slot);
-        WriteFormation(out, group);
+        write_entry(entry);
     }
     Write(out, slots.serial);
-    const Hash available = capacity - groups.size();
+    const Hash available = capacity - entries.size();
     Write(out, available);
     const Hash first = slots.released.empty() ? Hash(extent) : slots.released.back();
     const Hash last = extent < capacity ? capacity - 1 : (available ? slots.released.front() : none);
@@ -177,46 +176,87 @@ std::ostream& PlayerStream::WriteContainer(std::ostream& out, const Player::Form
     return out;
 }
 
-// Load into a fresh roster. Reject inconsistent slot data before publishing it.
-// Linux XP2 RVA 0x2b050a0
-std::istream& PlayerStream::ReadContainer(std::istream& in, Player::Formations& groups) {
+std::istream& read_slots(std::istream& in, ComponentSlots& slots, auto read_entry) {
     const auto tag = read<Hash>(in);
-    if (tag > container_version) throw std::invalid_argument("unknown formation container version");
+    if (tag > container_version) throw std::invalid_argument("unknown component container version");
     if (tag >= max_slots && read<Hash>(in) != 16)
-        throw std::invalid_argument("unsupported formation slot width");
+        throw std::invalid_argument("unsupported component slot width");
     const Hash capacity = tag == container_version ? read<Hash>(in) : max_slots;
     const Hash count = tag < max_slots ? tag : read<Hash>(in);
     if (capacity > max_slots || capacity % 8 != 0 || count > capacity)
-        throw std::invalid_argument("invalid formation capacity");
-    Player::Formations next(groups.owner);
+        throw std::invalid_argument("invalid component capacity");
     std::vector<bool> used(capacity);
     for (Hash i = 0; i < count; ++i) {
         const auto slot = read<Hash>(in);
         check_slot(used, slot);
-        movement::Formation group;
-        ReadFormation(in, group);
-        if ((group.id & 0xffff) != slot) throw std::invalid_argument("formation ID differs from slot");
-        if (tag != container_version) next.slots.ReserveSlot(next.size(), slot);
-        next.try_emplace(group.id, std::move(group));
+        read_entry(slot, tag != container_version);
     }
-    if (tag >= max_slots) Read(in, next.slots.serial);
+    if (tag >= max_slots) Read(in, slots.serial);
     if (tag == container_version) {
         const auto free_count = read<Hash>(in);
         const auto first = read<Hash>(in);
         const auto last = read<Hash>(in);
         if (free_count != capacity - count || (!free_count && (first != none || last != none)))
-            throw std::invalid_argument("invalid formation free list");
+            throw std::invalid_argument("invalid component free list");
+        slots.released.clear();
         for (Hash i = 0; i < free_count; ++i) {
             const auto slot = read<Hash>(in);
             check_slot(used, slot);
             if ((!i && slot != first) || (i + 1 == free_count && slot != last))
-                throw std::invalid_argument("invalid formation free list endpoints");
-            next.slots.released.push_back(static_cast<std::uint16_t>(slot));
+                throw std::invalid_argument("invalid component free list endpoints");
+            slots.released.push_back(static_cast<std::uint16_t>(slot));
         }
-        std::ranges::reverse(next.slots.released);
+        std::ranges::reverse(slots.released);
     }
+    return in;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2b04f20
+std::ostream& PlayerStream::WriteContainer(std::ostream& out, const Player::Formations& groups) {
+    const auto extent = groups.size() + groups.slots.released.size();
+    return write_slots(out, groups.slots, groups, (Hash(extent) + 7u) & ~7u,
+                       [&](const auto& group) { WriteFormation(out, group); });
+}
+
+// Load into a fresh roster. Reject inconsistent slot data before publishing it.
+// Linux XP2 RVA 0x2b050a0
+std::istream& PlayerStream::ReadContainer(std::istream& in, Player::Formations& groups) {
+    Player::Formations next(groups.owner);
+    read_slots(in, next.slots, [&](Hash slot, bool legacy) {
+        movement::Formation group;
+        ReadFormation(in, group);
+        if ((group.id & 0xffff) != slot) throw std::invalid_argument("formation ID differs from slot");
+        if (legacy) next.slots.ReserveSlot(next.size(), slot);
+        next.try_emplace(group.id, std::move(group));
+    });
     groups = std::move(next);
     return in;
+}
+
+// Linux XP2 RVA 0x2ba8f30
+std::ostream& PlayerUnitStream::WriteContainer(std::ostream& out) const {
+    const auto& owner = manager.owner;
+    const auto id = owner.movement.formations.owner;
+    if (&unit.grants.players.at(id) != &owner || owner.units.size() != owner.movement.units.size())
+        throw std::invalid_argument("unit roster binding mismatch");
+    return write_slots(out, owner.unit_slots, owner.units, owner.UnitCapacity(), [&](const auto& u) {
+        if (u.owner != id || !owner.units.contains(u.id))
+            throw std::invalid_argument("unit identity differs from roster");
+        unit.Write(out, u, owner.movement.units.at(u.id));
+    });
+}
+
+// Unit callbacks may retain references, so require an empty destination.
+// Linux XP2 RVA 0x2ba9220
+std::istream& PlayerUnitStream::ReadContainer(std::istream& in) const {
+    auto& owner = manager.owner;
+    if (&unit.grants.players.at(owner.movement.formations.owner) != &owner ||
+        !owner.units.empty() || !owner.movement.units.empty())
+        throw std::invalid_argument("unit load requires a fresh bound roster");
+    owner.unit_slots = {};
+    return read_slots(in, owner.unit_slots, [&](Hash slot, bool) { unit.ReadSlot(in, owner, slot); });
 }
 
 // Linux XP2 RVA 0x2b04d70
@@ -390,7 +430,7 @@ namespace {
 using enum PlayerPart;
 constexpr PlayerPart before_eras[]{
     congress, cities, diplomacy, districts, names, culture, espionage, religion,
-    resources, stats, techs, treasury, units
+    resources, stats, techs, treasury
 };
 constexpr PlayerPart after_eras[]{
     trade, great_people_points, influence, quests, excluded_component,
@@ -410,6 +450,13 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
     if (records.district_stream && (&records.district_stream->manager != player.districts ||
         records.district_stream->manager.owner != &player))
         throw std::invalid_argument("player district manager belongs to another player");
+    if (records.unit_stream) {
+        const auto& manager = records.unit_stream->manager;
+        if (&manager.owner.movement.formations != &records.formations ||
+            (manager.parent && manager.parent != &player) ||
+            (player.GetUnits() && player.GetUnits() != &manager.owner))
+            throw std::invalid_argument("unit manager differs from player");
+    }
     if (&records.bonuses.player != &player || records.formations.owner != player.id ||
         (player.GetFormations() && player.GetFormations() != &records.formations))
         throw std::invalid_argument("player record bindings differ from player");
@@ -432,6 +479,8 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
     WriteGoodies(out, records.player_goodies);
     WriteBonuses(out, records.bonuses);
     for (auto part : before_eras) component(part);
+    if (records.unit_stream) records.unit_stream->Write(out);
+    else component(PlayerPart::units);
     WriteEras(out, player);
     for (auto part : after_eras) component(part);
 
@@ -486,6 +535,8 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
     ReadGoodies(in, records.player_goodies);
     ReadBonuses(in, records.bonuses);
     for (auto part : before_eras) component(part);
+    if (records.unit_stream) records.unit_stream->Read(in);
+    else component(PlayerPart::units);
     ReadEras(in, player);
     for (auto part : after_eras) component(part);
 

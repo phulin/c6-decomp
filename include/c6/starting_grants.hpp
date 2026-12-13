@@ -288,6 +288,13 @@ struct GrantPlayer {
 
     [[nodiscard]] static bool MatchesType(const StartingUnit&, Id type);
     [[nodiscard]] const StartingUnit* Find(Id type) const;
+    // Recycled container operations only. No placement, signals or promotion work.
+    [[nodiscard]] Hash UnitCapacity() const;
+    [[nodiscard]] StartingUnit* FindUnitSlot(Hash id);
+    [[nodiscard]] StartingUnit* AddUnitSlot();
+    [[nodiscard]] StartingUnit* AddUnitSlotAt(Hash id);
+    List::iterator RemoveUnitSlot(Hash id);
+    List::iterator RemoveUnitSlot(List::iterator);
     [[nodiscard]] StartingUnit* FindByID(movement::Id id);
     [[nodiscard]] StartingUnit* CreateAt(movement::Id id);
     [[nodiscard]] Id GetBuildUnit(Id type) const;
