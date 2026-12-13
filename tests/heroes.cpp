@@ -228,9 +228,9 @@ void test_order() {
     p.RebuildHeroDiscoveryOrder();
     check(p.order.empty() && f.gameplay.calls == 18, "disabled rebuild clears before return");
     m.Reset(4);
-    p.hut_chance = p.influence[63] = p.influence_chance[4] = 9;
+    p.hut_chance = p.suzerain_count[63] = p.influence_chance[4] = 9;
     p.Reset();
-    check(m.low_lifespan_threshold == 4 && !p.hut_chance && !p.influence[63] &&
+    check(m.low_lifespan_threshold == 4 && !p.hut_chance && !p.suzerain_count[63] &&
           !p.influence_chance[4] && p.claims.empty() && !p.IsHeroDiscovered(0), "reset counters");
 }
 

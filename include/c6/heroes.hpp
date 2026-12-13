@@ -2,7 +2,6 @@
 
 #include "c6/identity.hpp"
 
-#include <array>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -50,6 +49,9 @@ struct Weight {
 
 struct Claim {
     Int hero, era, turn, last_era;
+    // Linux XP2 RVA 0x269ee50
+    Claim() : hero(-1), era(-1), turn(-1), last_era(-1) {}
+    Claim(Int type, Int first, Int when, Int last) : hero(type), era(first), turn(when), last_era(last) {}
     bool operator==(const Claim&) const = default;
 };
 
@@ -65,8 +67,8 @@ struct Player {
     player_effects::Grants& grants;
     const stats::Stats& stats;
     Int discovery_project = -1, hut_chance = 0;
-    std::array<Int, 64> influence{}, influence_chance{};
     std::vector<bool> discovered{};
+    std::vector<Int> influence_chance{}, suzerain_count{};
     std::vector<Weight> order{};
     std::vector<Claim> claims{};
 

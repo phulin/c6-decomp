@@ -9,6 +9,8 @@
 #include "c6/player_faith_stream.hpp"
 #include "c6/player_stats_stream.hpp"
 #include "c6/player_council_stream.hpp"
+#include "c6/player_grants.hpp"
+#include "c6/player_heroes_stream.hpp"
 #include "c6/promotions.hpp"
 #include "c6/unit_stream.hpp"
 
@@ -523,6 +525,18 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
             (records.unit_stream && &records.unit_stream->manager.owner != s.player))
             throw std::invalid_argument("statistics belong to another player");
     }
+    if (records.heroes_stream) {
+        const auto& stream = *records.heroes_stream;
+        const auto& heroes = stream.player;
+        const auto* grants = player.roster ? &player.roster->player.world.cities.grants :
+                             player.game ? player.game->grants : nullptr;
+        const auto owned = heroes.manager.players.find(player.id);
+        if (heroes.id != player.id || &heroes.grants.player != &player ||
+            owned == heroes.manager.players.end() || &owned->second != &heroes ||
+            (grants && grants->hero_manager && grants->hero_manager != &heroes.manager) ||
+            (player.game && stream.eras.manager.GetParent() != player.game))
+            throw std::invalid_argument("heroes belong to another player or game");
+    }
     if (records.unit_stream) {
         const auto& manager = records.unit_stream->manager;
         if (&manager.owner.movement.formations != &records.formations ||
@@ -563,6 +577,8 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
             records.great_people_points_stream->WritePoints(out);
         else if (part == PlayerPart::stats && records.stats_stream)
             records.stats_stream->WriteStats(out);
+        else if (part == PlayerPart::heroes && records.heroes_stream)
+            records.heroes_stream->WriteHeroes(out);
         else if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
         if (!out) throw std::runtime_error("failed player component write");
     };
@@ -634,6 +650,8 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
             records.great_people_points_stream->ReadPoints(in);
         else if (part == PlayerPart::stats && records.stats_stream)
             records.stats_stream->ReadStats(in);
+        else if (part == PlayerPart::heroes && records.heroes_stream)
+            records.heroes_stream->ReadHeroes(in);
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
         if (!in) throw std::runtime_error("short player component");
     };

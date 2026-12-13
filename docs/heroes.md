@@ -4,8 +4,8 @@ The [function records](functions/heroes.tsv) follow the pinned Linux XP2
 executable. The local research file
 `evidence/linux/tribal-village-boost-resolved.txt` identifies the village
 listener. Static disassembly supplies the branches, call order, constants and
-RNG bounds below. The tests use synthetic rules and game state. No live hero
-game or archived hero save has been compared.
+RNG bounds below. The gameplay tests use synthetic rules and game state.
+The offline comparison below covers saves with no hero class definitions.
 
 ## Bindings
 
@@ -32,6 +32,43 @@ effect. Additional discovery and claim decisions are external through
 `attempt` and `claim_allowed`. Supply any required controller-specific
 checks and RNG there. Influence-token discovery, special unit discovery
 properties and other unbound signals remain outside this pass.
+
+## Player save and load
+
+Set `PlayerRecords::heroes_stream` to a `PlayerHeroesStream` for the
+registered hero player. Supply the same game's history archive for era
+lookups and class hashes in definition order. Leave the pointer empty to
+use the existing player callback. The [stream functions](functions/player_heroes_stream.tsv)
+read directly into live state. They leave the discovery project alone.
+The host still invokes the manager's post-load work separately.
+
+The version 6 writer at `0x269b310` starts with keyed discovery flags and
+the village chance. The constructor at `0x269b610` identifies the next two
+vectors as influence chances and suzerain counts. Reset gives each 64
+entries. The stream preserves each saved length. The reader at `0x269b3a0`
+reads influence chances from version 2, suzerain counts from 4, discovery
+weights from 3 and claims from 5, in that order. Omitted vectors keep
+their prior values. Unknown flag keys consume one byte and leave existing
+flags alone. Unknown scalar class and era references resolve to -1.
+
+Claim rows have their own version. Before version 6 the row reader keeps
+the prior last appearance era. The sequence loader clears old claims and
+constructs each new row with all four fields set to -1. Truncation can
+leave earlier writes in place. Exceptions for short streams, mismatched
+flag storage and incorrect owner bindings are local checks. Archive
+synchronization metadata is outside the gameplay model.
+
+Run the offline check against the supplied checkpoint 203 owner traces.
+
+```sh
+python3 tests/player_heroes_stream.py /home/phulin/c6-re
+```
+
+Both snapshots contain 43 identical inactive player components apiece,
+540 bytes each. The check compares all 46,440 bytes after loading and
+saving, and checks the decoded zero counters. Populated class tables,
+weights, claims, historical versions and unchanged gameplay and map RNG
+have synthetic tests only. No live engine comparison ran.
 
 ## Discovery and world turn
 

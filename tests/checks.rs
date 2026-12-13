@@ -142,6 +142,7 @@ cpp_checks!(city_transfer);
 cpp_checks!(autoplay);
 cpp_checks!(discovery);
 cpp_checks!(heroes);
+cpp_checks!(player_heroes_stream);
 cpp_checks!(fallout);
 cpp_checks!(emergency);
 cpp_checks!(emergency_requirements);

@@ -159,8 +159,8 @@ void Manager::Reset(Int threshold) {
 void Player::Reset() {
     hut_chance = 0;
     discovered.assign(manager.classes.size(), false);
-    influence.fill(0);
-    influence_chance.fill(0);
+    influence_chance.assign(64, 0);
+    suzerain_count.assign(64, 0);
     order.clear();
     claims.clear();
 }
