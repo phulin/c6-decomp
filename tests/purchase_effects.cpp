@@ -1,8 +1,10 @@
 #include "c6/purchase_effects.hpp"
 #include "c6/found_city.hpp"
+#include "construction_fixture.hpp"
 
 #include <array>
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 
 namespace {
@@ -37,6 +39,104 @@ struct Fixture {
         buildings[0].rules.prerequisite_district = buildings[2].rules.prerequisite_district = 1;
     }
 };
+
+bool detached(const CityGold& g) {
+    return !g.record && g.unit_discount.empty() && g.building_discount.empty() &&
+           g.unit_faith.empty() && g.building_faith.empty() && g.district_discount.empty() &&
+           g.terrain_modifiers.empty();
+}
+
+void gold_lifetime() {
+    test::ConstructionFixture f;
+    f.gameplay.Initialize(341);
+    auto g = CityGold::Construct();
+    check(detached(g), "construction supplies a null parent and six empty vectors");
+    bool rejected = false;
+    try { (void)g.GetCity(); }
+    catch (const std::logic_error&) { rejected = true; }
+    check(rejected && detached(g), "uninitialized parent access rejected");
+    auto& live = f.city.EditGold();
+    live.ChangeGoldFromCitizens(7);
+    g.Initialize(f.city, {4, 3, 2, 1});
+    g.ChangeGoldFromCitizens(-3);
+    std::destroy_at(&g);
+    std::construct_at(&g);
+    check(detached(g) && &live == &f.city.GetGold() && &live.GetCity() == &f.city &&
+          live.gold_per_citizen == 7 && f.gameplay.seed == 341 && !f.gameplay.calls,
+          "destroying populated vectors leaves the borrowed city and its own gold intact");
+}
+
+void gold_assignment() {
+    test::ConstructionFixture f;
+    f.gameplay.Initialize(762);
+    auto& source = f.city.EditGold();
+    source.Initialize(f.city, {2, 1, 2, 3});
+    source.unit_discount = {-9, 6};
+    source.building_discount = {12};
+    source.unit_faith = {2, -1};
+    source.building_faith = {1};
+    source.district_discount = {4, 14};
+    source.terrain_modifiers = {2, 1, -3};
+    source.plot_cost_modifier = -10;
+    source.siphoned_gold = 26;
+    source.purchase_districts = true;
+    source.gold_per_citizen = 3;
+
+    found_city::Record other{{1, 23}, f.grants.State(1).religion,
+                             found_city::CityConstruction{&f.cities, &f.yields, {2, 1, 0, 0, 0}}};
+    auto& target = other.EditGold();
+    const Int costs[]{12, 7};
+    target.building_costs = costs;
+    target.yield_q8 = 471;
+    target.park_tourism = 4;
+    check(target.rates == &*other.yields && other.yields->gold == &target &&
+          &(target = source) == &target && &target.GetCity() == &f.city,
+          "assignment returns the receiver and copies the borrowed parent");
+    check(target.unit_discount == source.unit_discount && target.building_discount == source.building_discount &&
+          target.unit_faith == source.unit_faith && target.building_faith == source.building_faith &&
+          target.district_discount == source.district_discount && target.terrain_modifiers == source.terrain_modifiers &&
+          target.plot_cost_modifier == -10 && target.siphoned_gold == 26 && target.purchase_districts &&
+          target.gold_per_citizen == 3, "all six signed vectors and four scalar values copied");
+    source.ChangeUnitCostModifier(0, 12);
+    source.SetBuildingFaithPurchaseEnabled(0, false);
+    const auto& alias = target;
+    check(&(target = alias) == &target && target.unit_discount[0] == -9 && target.building_faith[0] == 1 &&
+          target.rates == &*other.yields && target.building_costs.data() == costs &&
+          target.yield_q8 == 471 && target.park_tourism == 4, "independent storage and receiver-local inputs");
+
+    target.Reset();
+    check(detached(target) && target.rates == &*other.yields && other.yields->gold == &target &&
+          target.building_costs.data() == costs && target.yield_q8 == 471 && target.park_tourism == 4,
+          "archive reset discards the parent and vectors without replacing the receiver's views");
+    target.Initialize(other, {1, 2, 0, 2});
+    check(&target.GetCity() == &other && !target.plot_cost_modifier && !target.siphoned_gold &&
+          !target.purchase_districts && !target.gold_per_citizen && target.building_discount.size() == 2 &&
+          target.district_discount.empty() && f.gameplay.seed == 762 && !f.gameplay.calls,
+          "initialization supplies scalar state and new definition counts after reset");
+}
+
+void gold_founding() {
+    test::ConstructionFixture f;
+    f.gameplay.Initialize(81);
+    auto& g = f.city.EditGold();
+    g.Initialize(f.city, {1, 1, 1, 1});
+    g.ChangeUnitCostModifier(0, -8);
+    g.ChangeBuildingCostModifier(0, 3);
+    g.SetUnitFaithPurchaseEnabled(0, true);
+    g.SetBuildingFaithPurchaseEnabled(0, true);
+    g.ChangeDistrictCostModifier(0, 5);
+    g.terrain_modifiers[0] = -17;
+    g.plot_cost_modifier = 4;
+    g.ChangeSiphonedGold(7);
+    g.purchase_districts = true;
+    g.ChangeGoldFromCitizens(2);
+    g.DoFoundCity();
+    check(&g.GetCity() == &f.city && g.unit_discount[0] == -8 && g.building_discount[0] == 3 &&
+          g.unit_faith[0] == 1 && g.building_faith[0] == 1 && g.district_discount[0] == 5 &&
+          g.terrain_modifiers[0] == -17 && g.plot_cost_modifier == 4 && g.siphoned_gold == 7 &&
+          g.purchase_districts && g.gold_per_citizen == 2 && f.gameplay.seed == 81 && !f.gameplay.calls,
+          "the standalone founding hook returns without touching gold or RNG");
+}
 
 void gold_state() {
     Fixture f;
@@ -161,6 +261,9 @@ void citizen_yield() {
 
 int main() {
     try {
+        gold_lifetime();
+        gold_assignment();
+        gold_founding();
         gold_state();
         faith();
         units();

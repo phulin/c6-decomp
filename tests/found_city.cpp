@@ -1668,10 +1668,11 @@ void test_plot_quotes() {
     check(p.GetPlotPurchaseCost(target) == 130, "40 percent civics outruns technology");
     f.grants.economic = Economic{67};
     check(p.GetPlotPurchaseCost(target) == 85, "speed applied before divisor");
-    p.terrain_modifiers.resize(2);
+    f.founded.EditGold().terrain_modifiers.resize(2);
     p.ChangePlotCostModifier(-21);
     p.ChangePlotCostTerrainModifier(1, 33);
-    check(p.GetPlotCostModifier() == -21 && p.GetPlotCostTerrainModifier(0) == 0 &&
+    check(p.gold == &f.founded.GetGold() && p.gold->plot_cost_modifier == -21 &&
+          p.gold->terrain_modifiers[1] == 33 && p.GetPlotCostModifier() == -21 && p.GetPlotCostTerrainModifier(0) == 0 &&
           p.GetPlotCostTerrainModifier(1) == 33 && p.GetPlotPurchaseCost(target) == 67,
           "city percentage follows rounding, unknown terrain skips modifier");
     f.tile(target).terrain = 1;

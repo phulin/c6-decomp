@@ -96,12 +96,45 @@ Direct Start calls to these handlers skip XP2's resource debits.
 
 ## City modifiers and faith permissions
 
-Bind `CityPurchase::gold` to the record's `CityGold` for live prices,
-plot modifiers and district permission. Standalone quotes can still use
-the local modifier lists. City creation sizes the gold component from
-the starting unit table, the building collection and the loaded district
-and terrain definitions. The city's yield view reads the same per-citizen
-gold amount. Only positive amounts add income.
+A `CityPurchase` built with a live city queue borrows that record's
+`CityGold` for prices, plot modifiers and district permission. Its lifetime
+is bounded by the queue. A standalone queue can use the local modifier
+lists or an explicit `gold` binding. The city's yield view reads the same
+per-citizen gold amount. Only positive amounts add income.
+
+### City lifetime
+
+The pinned XP2 city constructor at `0x2892010` constructs the Gold archive
+field, then initializes it between districts and growth. The Gold constructor
+sets a null parent and creates six empty vectors. `Initialize` binds the city,
+zeros the plot modifier, siphon loss, district permission and gold per citizen,
+then sizes and zeroes the vectors from the unit, building, district and terrain
+catalogs. Destruction releases the vectors in reverse order. The separate
+`Gold::DoFoundCity` returns immediately. The placement sequence at
+`0x28bd1c0` skips this hook.
+
+Assignment copies the parent, unit and building discounts, unit and building
+faith counts, district discounts, terrain modifiers and the four scalar
+fields. Local treasury and yield inputs stay with the receiver. Archive
+reset at `0x28acce0` assigns a temporary and destroys it. This clears the
+parent and all vectors. XP2 leaves the temporary's scalar bytes unwritten,
+so the simulator uses zero until initialization. Generic archive registration,
+dirty tracking and reset dispatch remain external.
+
+Transfer at `0x28ba390` destroys the source and creates the recipient.
+Purchased plots are restored separately. The recipient keeps its freshly
+initialized Gold and any effects applied there. Reusing a freed slot also
+constructs fresh state. Loading the current city stream into an occupied
+slot updates the stored values in place, preserving the parent and queue
+and yield bindings.
+
+These observations come from the pinned ELF and local purchase research.
+Synthetic tests in `purchase_effects`, `city_transfer`, `found_city`,
+`player_cities_stream` and `city_command_requests` exercise the lifecycle,
+rejection, modifier changes before delivery and RNG. No live lifecycle
+comparison was made.
+
+### Applying modifiers
 
 The [purchase effects](../src/purchase_effects.cpp) take decoded arguments,
 including signed Q8 amounts. A specific unit or building uses the owner's

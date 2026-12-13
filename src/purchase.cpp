@@ -205,6 +205,42 @@ Int CityPurchase::CalculatePurchaseCostFromProductionCost(Int cost, Yield yield)
     return yield == Yield::gold ? Add(base, base) : base;
 }
 
+// Local binding for the command and modifier views of the same city.
+CityGold* CityPurchase::QueueGold(CityBuildQueue& queue) noexcept {
+    return queue.parent ? &queue.parent->EditGold() : nullptr;
+}
+
+// XP2 constructs the null parent and six vectors. The simulator also gives
+// scalars safe defaults before Initialize supplies their native values.
+// Linux XP2 RVA 0x2887930
+CityGold CityGold::Construct() noexcept { return {}; }
+
+// The vectors release storage in reverse declaration order. The parent is borrowed.
+// Linux XP2 RVA 0x2887a00
+CityGold::~CityGold() = default;
+
+// Copy the native state only. Treasury and yield inputs belong to the receiver.
+// Linux XP2 RVA 0x28acf60
+CityGold& CityGold::operator=(const CityGold& other) {
+    record = other.record;
+    unit_discount = other.unit_discount;
+    building_discount = other.building_discount;
+    unit_faith = other.unit_faith;
+    building_faith = other.building_faith;
+    district_discount = other.district_discount;
+    terrain_modifiers = other.terrain_modifiers;
+    plot_cost_modifier = other.plot_cost_modifier;
+    siphoned_gold = other.siphoned_gold;
+    purchase_districts = other.purchase_districts;
+    gold_per_citizen = other.gold_per_citizen;
+    return *this;
+}
+
+// Partial. FAutoVariable<Gold>::reset assigns a temporary whose native
+// constructor leaves the scalar tail unwritten. We use zero until Initialize.
+// Linux XP2 RVA 0x28acce0
+void CityGold::Reset() { *this = Construct(); }
+
 // Linux XP2 RVA 0x2887a50
 void CityGold::Initialize(const found_city::Record& city, GoldDefinitions count) {
     record = &city;
@@ -218,6 +254,9 @@ void CityGold::Initialize(const found_city::Record& city, GoldDefinitions count)
     building_faith.assign(count.buildings, 0);
     unit_faith.assign(count.units, 0);
 }
+
+// Linux XP2 RVA 0x2887bb0
+void CityGold::DoFoundCity() {}
 
 // Linux XP2 RVA 0x2889700
 const found_city::Record& CityGold::GetCity() const {

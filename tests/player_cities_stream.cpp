@@ -6,6 +6,7 @@
 #include "c6/player_events.hpp"
 #include "c6/player_bonuses.hpp"
 #include "c6/message_stream.hpp"
+#include "c6/purchase.hpp"
 
 #include <algorithm>
 #include <filesystem>
@@ -358,6 +359,10 @@ void container() {
     low.turn.culture.expended_person_tiles = 4;
     low.turn.culture.plots_from_culture = 7;
     low.city.growth.universal_fresh_water = true;
+    low.EditGold().ChangeBuildingCostModifier(1, 17);
+    low.EditGold().SetUnitFaithPurchaseEnabled(0, true);
+    low.EditGold().ChangeGoldFromCitizens(2);
+    low.EditGold().ChangeSiphonedGold(19);
     auto& tourism = low.loaded->tourism.emplace(c6::tourism::City{low, a.tourism});
     tourism.per_feature = 17;
     low.yields->great_work_source = &tourism;
@@ -404,6 +409,18 @@ void container() {
           live.GetPlotIndexWorkers(12) == 5 && live.GetPlotForcedWorkers(12) == 3 &&
           live.focus[1].favored && live.focus[3].disfavored && live.pending_post_load,
           "occupied slot reload restores workers and focus in place");
+    auto& owner = b.grants.State(0);
+    religion::FaithInputs faith{b.faith};
+    CityPurchase purchase{r.queue, r.GetID(), owner.treasury, owner.religion, faith, b};
+    check(purchase.GetBuildingCostModifier(1) == 17 && purchase.gold->IsUnitFaithPurchaseEnabled(0) &&
+          r.yields->GetGoldFromCitizens() == 6 * 256, "loaded queue and yields read city gold");
+    purchase.SetCanPurchaseDistricts(true);
+    purchase.gold->ChangeBuildingCostModifier(1, -5);
+    purchase.gold->ChangeSiphonedGold(-11);
+    b.load(wire, true);
+    check(&r.GetGold() == purchase.gold && &purchase.gold->GetCity() == &r && purchase.gold->rates == &*r.yields &&
+          purchase.GetBuildingCostModifier(1) == 17 && !purchase.CanPurchaseDistricts() &&
+          purchase.gold->GetSiphonedGold() == 19, "in-place load replaces purchase values and preserves bindings");
     check(&b.roster.cities.at(0x30000) == &r && &b.transfer.state(r) == state &&
           &b.transfer.GreatWorks(r) == works && r.queue.effects.buildings == production &&
           b.save(true) == wire, "occupied city and transfer nodes reused with stable child bindings");

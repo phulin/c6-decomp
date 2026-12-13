@@ -18,6 +18,7 @@
 #include "c6/yield_effects.hpp"
 #include "c6/player_districts.hpp"
 #include "c6/quests.hpp"
+#include "c6/purchase_effects.hpp"
 #include "c6/stats.hpp"
 #include "c6/upkeep.hpp"
 
@@ -653,6 +654,71 @@ void transfer_culture() {
           !current.stored_q8 && current.great_work_yields.size() == 1 && current.GetGreatWorkYieldChange(1, 2) == 4 &&
           current.tourism_modifiers.size() == 1 && current.tourism_modifiers.front().source == 17 &&
           !f.gameplay.calls && !f.map_random.calls, "only founding annexations and recipient modifiers remain");
+}
+
+void transfer_gold() {
+    Fixture f;
+    f.gameplay.Initialize(930);
+    f.map_random.Initialize(381);
+    f.grants.types.resize(1);
+    f.defs.terrains.resize(2);
+    f.defs.districts.resize(1);
+    f.cities.yield_rules = &f.plots;
+    auto& old = f.create();
+    const auto key = old.key;
+    auto& source = old.EditGold();
+    source.ChangeUnitCostModifier(0, 7);
+    source.SetUnitFaithPurchaseEnabled(0, true);
+    source.ChangeBuildingCostModifier(1, -11);
+    source.SetBuildingFaithPurchaseEnabled(1, true);
+    source.ChangeDistrictCostModifier(0, 20);
+    source.terrain_modifiers[1] = 15;
+    source.plot_cost_modifier = 12;
+    source.purchase_districts = true;
+    source.ChangeSiphonedGold(27);
+    source.ChangeGoldFromCitizens(4);
+    bool rejected = false;
+    try { (void)f.world.Transfer(old, 1, init::none); }
+    catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected && f.world.Find(key) == &old && source.IsUnitFaithPurchaseEnabled(0) &&
+          source.purchase_districts && source.GetSiphonedGold() == 27 && !f.gameplay.calls && !f.map_random.calls,
+          "rejected transfer retains the original gold state");
+
+    const auto fresh = [](Record& city) {
+        const auto& gold = city.GetGold();
+        check(&gold.GetCity() == &city && gold.rates == &*city.yields && city.yields->gold == &gold &&
+              gold.unit_discount == std::vector<Int>(1) && gold.unit_faith == std::vector<Int>(1) &&
+              gold.building_discount == std::vector<Int>(2) && gold.building_faith == std::vector<Int>(2) &&
+              gold.district_discount == std::vector<Int>(1) && gold.terrain_modifiers == std::vector<Int>(2) &&
+              !gold.plot_cost_modifier && !gold.purchase_districts && !gold.siphoned_gold && !gold.gold_per_citizen,
+              "fresh city initializes gold from the current catalogs");
+    };
+    f.cities.dispatch = [&](found_city::Step step, Record* city, auto*, Int) {
+        if (step != found_city::Step::initialized) return;
+        fresh(*city);
+        purchase_effects::AdjustAllBuildingsPurchaseCost discount;
+        check(discount.Initialize(23 * 256) && discount.Apply(city->EditGold()), "recipient building discount");
+        city->EditGold().ChangeGoldFromCitizens(3);
+    };
+    auto* result = f.world.Transfer(old, 1, cultural);
+    check(result && !f.world.Find(key) && result->GetOwner() == 1 && result->GetID() == key.id,
+          "same numeric city ID under a new owner");
+    auto& owner = f.grants.State(1);
+    religion::FaithInputs faith{f.faith};
+    CityPurchase purchase{result->queue, result->GetID(), owner.treasury, owner.religion, faith, f};
+    check(purchase.gold == &result->GetGold() && purchase.GetBuildingCostModifier(1) == 23 &&
+          !purchase.GetUnitCostModifier(0) && !purchase.GetDistrictCostModifier(0) &&
+          !purchase.GetPlotCostModifier() && !purchase.GetPlotCostTerrainModifier(1) &&
+          !purchase.CanPurchaseDistricts() && !purchase.gold->IsUnitFaithPurchaseEnabled(0) &&
+          !purchase.gold->IsBuildingFaithPurchaseEnabled(1) && !purchase.gold->GetSiphonedGold() &&
+          result->yields->GetGoldFromCitizens() == result->city.population * 3 * 256,
+          "placement preserves recipient effects without copying source purchase or siphon state");
+    f.cities.dispatch = {};
+    auto& replacement = f.create(0, {20, 9});
+    fresh(replacement);
+    check(replacement.GetID() != key.id && (replacement.GetID() & 0xffff) == (key.id & 0xffff) &&
+          purchase.GetBuildingCostModifier(1) == 23 && f.gameplay.seed == 930 && !f.gameplay.calls &&
+          f.map_random.seed == 381 && !f.map_random.calls, "reused source slot has independent gold and no RNG");
 }
 
 void building_components() {
@@ -2642,6 +2708,7 @@ int main() {
         forecast();
         transfer();
         transfer_culture();
+        transfer_gold();
         building_components();
         citizen_components();
         citizen_transfer();

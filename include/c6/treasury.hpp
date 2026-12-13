@@ -58,12 +58,18 @@ struct CityGold {
     std::span<const BuildingUpkeep> buildings{};
     const climate::Manager* climate = nullptr;
     const DistrictProduction* district_state = nullptr;
-    std::vector<std::int32_t> unit_discount{}, building_discount{}, district_discount{}, terrain_modifiers{};
+    std::vector<std::int32_t> unit_discount{}, building_discount{};
     std::vector<std::int32_t> unit_faith{}, building_faith{};
+    std::vector<std::int32_t> district_discount{}, terrain_modifiers{};
     std::int32_t plot_cost_modifier = 0, gold_per_citizen = 0;
     bool purchase_districts = false;
 
+    [[nodiscard]] static CityGold Construct() noexcept;
+    ~CityGold();
+    CityGold& operator=(const CityGold&);
+    void Reset();
     void Initialize(const found_city::Record&, GoldDefinitions);
+    void DoFoundCity();
     [[nodiscard]] const found_city::Record& GetCity() const;
     void ChangeUnitCostModifier(std::int32_t index, std::int32_t delta);
     void ChangeBuildingCostModifier(std::int32_t index, std::int32_t delta);

@@ -86,10 +86,13 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const C
     if (rules) {
         yields.emplace(CityYields{city, citizens, queue, *rules, plot_state});
         yields->religion = &faith;
+        yields->gold = &gold;
+        gold.rates = &*yields;
     }
     if (world) districts.Initialize(*this, *world);
-    gold.Initialize(*this, {sizes.units, sizes.buildings, rules ? rules->defs.districts.size() : sizes.districts,
-                           rules ? rules->defs.terrains.size() : 0});
+    EditGold().Initialize(*this, {sizes.units, sizes.buildings,
+                                 rules ? rules->defs.districts.size() : sizes.districts,
+                                 rules ? rules->defs.terrains.size() : 0});
     city.growth.Initialize(*this);
     turn_manager.Initialize(*this);
     if (signals) events.Initialize(*this, *signals);

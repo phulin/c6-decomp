@@ -35,7 +35,7 @@ rva	implementation	test	status	limits
 0x289bd90	c6::city_transfer::SetTurnCityFounded	tests/found_city.cpp test_initialize	implemented	Signed assignment. The caller resolves negative initialization parameters.
 0x289be70	c6::city_transfer::Diplomacy::IsNoOccupationPenalties	tests/city_transfer.cpp occupation	implemented	Supplied player flag
 0x28ba120	c6::found_city::World::GetGameAverageCitySize	tests/city_transfer.cpp move_capital	implemented	Alive major city stores, signed population sum.
-0x28ba390	c6::city_transfer::World::Transfer	tests/city_transfer.cpp transfer, transfer_culture, citizen_transfer, captured_rules, captured_buildings, captured_districts, liberation_commands, tests/elimination.cpp test_liberation_command	implemented	Four supported transfer types, bound production, placement, works, pillage and property subscribers
+0x28ba390	c6::city_transfer::World::Transfer	tests/city_transfer.cpp transfer, transfer_culture, citizen_transfer, transfer_gold, captured_rules, captured_buildings, captured_districts, liberation_commands, tests/elimination.cpp test_liberation_command	implemented	Four supported transfer types, bound production, placement, works, pillage and property subscribers
 0x28bbdf0	c6::city_transfer::World::FindandMovetoNewCapital	tests/city_transfer.cpp occupation, palace_works, captured_buildings	implemented	Capital and palace selection with ordered relocation, including unplaced work IDs
 0x28bbff0	c6::city_transfer::World::MoveCapital	tests/city_transfer.cpp move_capital, capital_production	implemented	Matching palace definitions and culture. Foreign governor bindings and event subscribers supplied.
 0x28bc380	c6::city_transfer::World::DestroyCity	tests/city_transfer.cpp removal	implemented	Owner store in transfer world

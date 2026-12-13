@@ -338,6 +338,7 @@ void queued_purchase() {
     units.entries[20].cost = 30;
     UnitTraining training{definitions, units, &f.city.city};
     f.city.city.population = 2;
+    f.city.EditGold().Initialize(f.city, {21, 0, 0, 0});
     f.queue.effects.units = &training;
     f.queue.units_q8.resize(21);
     f.queue.unit_modifiers.resize(21);
@@ -389,6 +390,15 @@ void queued_purchase() {
     f.sent.front().Execute(f.live);
     check(f.order.empty() && treasury.GetGoldBalance() == price - 1 && f.api.CanStart(actor, buy, args, true) &&
         !f.api.CanStart(actor, buy, args), "recheck exact balance at execution");
+    f.city.EditGold().ChangeUnitCostModifier(20, 25);
+    treasury.SetGoldBalance(90 * 256);
+    check(purchase.gold == &f.city.GetGold() && purchase.GetUnitPurchaseCost(PurchaseYield::gold, 20, 0) == 90 &&
+          f.api.CanStart(actor, buy, args), "live city modifier makes the queued Scout affordable");
+    f.city.EditGold().ChangeUnitCostModifier(20, -25);
+    f.sent.front().Execute(f.live);
+    check(f.order.empty() && treasury.GetGoldBalance() == 90 * 256 && occupants.empty(),
+          "delivery rejects an expired discount without spending or creating a unit");
+    f.unchanged_rng();
     treasury.SetGoldBalance(256000);
     f.cache.RequestCommand(actor, buy, {{key::unit, 999}, {key::yield, 2}});
     check(f.sent.size() == 2, "failed parameter lookup still broadcasts");

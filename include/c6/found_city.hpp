@@ -226,7 +226,7 @@ struct Record {
 
     CityDistricts districts{queue.effects.districts, plot_state.districts};
     CityResources resources{key, yields};
-    CityGold gold{};
+    CityGold gold = CityGold::Construct();
     trade::CityTrade trade{key};
     plot_yield::PropertyMap properties{}, attributes{}, attribute_arrays{};
     std::uint64_t archive_id = 0;
@@ -277,6 +277,7 @@ struct Record {
     [[nodiscard]] const CityResources& GetResources() const;
     [[nodiscard]] CityResources& EditResources();
     [[nodiscard]] const CityGold& GetGold() const;
+    [[nodiscard]] CityGold& EditGold();
     [[nodiscard]] const trade::CityTrade& GetTrade() const;
     [[nodiscard]] const CityCulture& GetCulture() const;
     [[nodiscard]] CityCulture& EditCulture();

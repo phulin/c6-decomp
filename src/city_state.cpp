@@ -117,6 +117,9 @@ const CityResources& Record::GetResources() const { return resources; }
 // Linux XP2 RVA 0x200de00
 const CityGold& Record::GetGold() const { return gold; }
 
+// Linux XP2 RVA 0x241fea0
+CityGold& Record::EditGold() { return gold; }
+
 // Linux XP2 RVA 0x20de150
 const CityCulture& Record::GetCulture() const { return turn.culture; }
 
