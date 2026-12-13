@@ -454,29 +454,9 @@ bool World::CanHaveDistrict(const Plot* p, Id district, Id player, Hash city) co
 
 // Linux XP2 RVA 0x2a3b740
 void World::DestroyDistrict(PlotCoord location) {
-    auto& builder = terrain.builder;
-    auto& rules = builder.yields;
-    const auto* p = rules.map.GetPlot(location);
-    if (!p) return;
-    auto& plot = rules.plots.at(p->index);
-    auto* city = find_city(*this, plot.owner, plot.city_id);
-    if (!city || !city->queue.effects.districts) return;
-    auto& work = *city->queue.effects.districts;
-    auto* current = work.EditDistrictAt(location);
-    if (!current) return;
-    for (auto& state : rules.cities) {
-        if (state.key == city->key) std::erase(state.districts, &current->state);
-    }
-    std::erase(city->plot_state.districts, &current->state);
-    if (city->yields) {
-        for (auto& building : city->yields->buildings)
-            if (building.prerequisite == &current->state) building.prerequisite = nullptr;
-    }
-    std::erase(work.districts, current);
-    plot.district = nullptr;
-    builder.game.plots.at(p->index).district = -1;
-    if (unregister_district) unregister_district(city->key.owner, *current);
-    placed.erase(p->index);
+    auto* district = EditDistrictAt(location);
+    if (!district) return;
+    if (auto* city = district->EditCity(*this)) terrain.DestroyDistrict(*city, district);
 }
 
 // Linux XP2 RVA 0x286e2c0
@@ -499,36 +479,19 @@ DistrictWork* Construction::Create(PlotCoord location, Id district, bool complet
     auto& rules = builder.yields;
     const auto* p = rules.map.GetPlot(location);
     if (!p || !valid(world.definitions, district) || !city.queue.effects.districts) return nullptr;
-    // Player::Districts::Create supplies a new instance or fails before city registration.
-    if (world.allocate && !world.allocate(city.key.owner, district, p->index)) return nullptr;
-    const auto [it, inserted] = world.placed.try_emplace(p->index, rules, *p, world.person_unit_hashes.size());
-    if (!inserted) return nullptr;
-    auto& entry = it->second;
-    if (world.register_district) world.register_district(city.key.owner, entry.work);
-    entry.damage.id = entry.work.id;
-    entry.work.SetLocation(rules.map, location.x, location.y);
-    entry.work.SetCity(city);
-    entry.work.SetType(district);
-    auto& combat = *entry.work.GetCombat();
-    combat.hit_points = world.definitions[district].hit_points;
-    combat.has_city = entry.work.GetCity(world) != nullptr;
-    entry.damage.city_center = entry.work.IsCityCenter(world);
-    entry.damage.garrison_max = combat.GetMaxDamage(Defense::garrison, 0);
-    const auto& local = city.GetCombat();
-    const auto defense = world.city_defenses ? world.city_defenses(city) : CityDefenses{};
-    const auto outer_hp = local.GetOuterDefenseHitPoints(defense, city.buildings);
-    entry.damage.outer_max = combat.GetMaxDamage(Defense::outer, outer_hp);
-    combat.Restore(outer_hp, builder.game.grants.State(city.key.owner).max_ranged, local);
-    city.queue.effects.districts->districts.push_back(&entry.work);
-    city.plot_state.districts.push_back(&entry.state);
+    auto& work = *city.queue.effects.districts;
+    auto* instance = work.player.Create(world, PlotCoord::Copy(location), district, city);
+    if (!instance) return nullptr;
+    work.districts.push_back(instance);
+    city.plot_state.districts.push_back(&instance->state);
     for (auto& state : rules.cities) {
-        if (state.key == city.key) state.districts.push_back(&entry.state);
+        if (state.key == city.key) state.districts.push_back(&instance->state);
     }
-    rules.plots.at(p->index).district = &entry.state;
+    rules.plots.at(p->index).district = &instance->state;
     builder.game.plots.at(p->index).district = district;
-    entry.work.SetComplete(complete, notify, &world);
-    if (world.set_complete) world.set_complete(entry.work, complete, notify);
-    return &entry.work;
+    instance->SetComplete(complete, notify, &world);
+    if (world.set_complete) world.set_complete(*instance, complete, notify);
+    return instance;
 }
 
 // Linux XP2 RVA 0x2a3b5b0
@@ -680,6 +643,136 @@ DistrictPlacement Construction::Probe(Id district, Id plot, bool admission) cons
 }
 
 } // namespace district_placement
+
+// Linux XP2 RVA 0x2ae4cb0
+void PlayerDistrictProduction::AddBlock() {
+    if (slot_capacity > 0xffffu) return;
+    const auto end = slot_capacity + 8;
+    for (; slot_capacity < end; ++slot_capacity)
+        free_slots.push_back(static_cast<std::uint16_t>(slot_capacity));
+}
+
+// Linux XP2 RVA 0x2ae4bd0
+void PlayerDistrictProduction::Reserve(std::uint32_t count) {
+    if (count <= slot_capacity) return;
+    const auto delta = count - slot_capacity;
+    const auto blocks = (delta >> 3) + ((delta & 7) != 0);
+    for (std::uint32_t i = 0; i < blocks && slot_capacity <= 0xffffu; ++i) AddBlock();
+}
+
+// Linux XP2 RVA 0x2ae3b30
+void PlayerDistrictProduction::Clear() {
+    districts.clear();
+    free_slots.clear();
+    for (std::uint32_t i = 0; i < slot_capacity; ++i)
+        free_slots.push_back(static_cast<std::uint16_t>(i));
+    district_serial = 0;
+}
+
+namespace {
+auto occupied_slot(PlayerDistrictProduction::List& list, std::uint16_t slot) {
+    auto it = list.lower_bound(slot);
+    return it != list.end() && std::uint16_t(it->first) == slot ? it : list.end();
+}
+} // namespace
+
+// Linux XP2 RVA 0x2ae3db0
+bool PlayerDistrictProduction::Add(DistrictWork& work) {
+    // A loader may have supplied occupied rows directly before the first allocation.
+    do {
+        if (free_slots.empty()) AddBlock();
+        if (free_slots.empty()) return false;
+        if (occupied_slot(districts, free_slots.front()) == districts.end()) break;
+        free_slots.pop_front();
+    } while (true);
+    const auto slot = free_slots.front();
+    free_slots.pop_front();
+    peak_slot = std::max(peak_slot, std::uint32_t{slot});
+    district_serial += 0x10000u;
+    work.id = district_serial | slot;
+    districts.emplace(work.id, &work);
+    return true;
+}
+
+// Linux XP2 RVA 0x2ae3f60
+const DistrictWork* PlayerDistrictProduction::AddAt(std::uint32_t id, DistrictWork& work) {
+    const auto slot = static_cast<std::uint16_t>(id);
+    Reserve(std::uint32_t{slot} + 1);
+    const auto current = occupied_slot(districts, slot);
+    if (current != districts.end()) return current->second;
+    const auto it = std::ranges::find(free_slots, slot);
+    if (it == free_slots.end()) throw std::logic_error("unlinked district slot");
+    free_slots.erase(it);
+    peak_slot = std::max(peak_slot, std::uint32_t{slot});
+    work.id = id;
+    districts.emplace(id, &work);
+    return &work;
+}
+
+// Linux XP2 RVA 0x2ae4190
+bool PlayerDistrictProduction::Remove(std::uint32_t id) {
+    const auto slot = static_cast<std::uint16_t>(id);
+    const auto it = occupied_slot(districts, slot);
+    if (it == districts.end()) return false;
+    districts.erase(it);
+    if (slot < slot_capacity) {
+        std::erase(free_slots, slot); // Directly loaded records can predate the free list.
+        free_slots.push_front(slot);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2ae12a0
+const DistrictWork* PlayerDistrictProduction::CreateAt(std::uint32_t id, DistrictWork& work) {
+    return AddAt(id, work);
+}
+
+// Linux XP2 RVA 0x2ae11c0
+DistrictWork* PlayerDistrictProduction::Create(district_placement::World& world, Id x, Id y,
+                                               Id district, found_city::Record& city) {
+    auto& builder = world.terrain.builder;
+    auto& rules = builder.yields;
+    const auto* p = rules.map.GetPlot(x, y);
+    if (!p || !valid(world.definitions, district)) return nullptr;
+    if (world.allocate && !world.allocate(city.key.owner, district, p->index)) return nullptr;
+    const auto [it, inserted] = world.placed.try_emplace(p->index, rules, *p, world.person_unit_hashes.size());
+    if (!inserted) return nullptr;
+    auto& entry = it->second;
+    if (world.register_district) world.register_district(city.key.owner, entry.work);
+    const bool allocated = entry.work.id == UINT32_MAX ? Add(entry.work)
+        : CreateAt(entry.work.id, entry.work) == &entry.work;
+    if (!allocated) {
+        world.placed.erase(it);
+        return nullptr;
+    }
+    entry.damage.id = entry.work.id;
+    entry.work.SetLocation(rules.map, x, y);
+    entry.work.SetCity(city);
+    entry.work.SetType(district);
+    auto& combat = *entry.work.GetCombat();
+    combat.hit_points = world.definitions[district].hit_points;
+    combat.has_city = entry.work.GetCity(world) != nullptr;
+    entry.damage.city_center = entry.work.IsCityCenter(world);
+    entry.damage.garrison_max = combat.GetMaxDamage(Defense::garrison, 0);
+    const auto& local = city.GetCombat();
+    const auto defense = world.city_defenses ? world.city_defenses(city) : CityDefenses{};
+    const auto outer_hp = local.GetOuterDefenseHitPoints(defense, city.buildings);
+    entry.damage.outer_max = combat.GetMaxDamage(Defense::outer, outer_hp);
+    combat.Restore(outer_hp, builder.game.grants.State(city.key.owner).max_ranged, local);
+    entry.work.archive_id = entry.work.GetComponentID(rules).GetBits();
+    return &entry.work;
+}
+
+// Linux XP2 RVA 0x2ae1280
+DistrictWork* PlayerDistrictProduction::Create(district_placement::World& world, PlotCoord location,
+                                               Id type, found_city::Record& city) {
+    return Create(world, location.x, location.y, type, city);
+}
+
+// Linux XP2 RVA 0x2ae12b0
+void PlayerDistrictProduction::Destroy(const DistrictWork* instance) {
+    if (instance) (void)Remove(instance->GetID());
+}
 
 // Linux XP2 RVA 0x291e6f0
 const found_city::Record* DistrictWork::GetCity(const district_placement::World& world) const {

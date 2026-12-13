@@ -1040,7 +1040,7 @@ void DistrictManager::SetCanEverZone(const DistrictTraits& traits) {
 
 // Linux XP2 RVA 0x2ae0b30
 void DistrictManager::Reset(const DistrictTraits& traits, std::size_t features) {
-    districts.clear();
+    Clear();
     free_buildings = non_specialty_envoys = 0;
     creation_yields.clear();
     creation_units.clear();
@@ -1059,7 +1059,7 @@ void DistrictManager::Reset(const DistrictTraits& traits, std::size_t features) 
 // Linux XP2 RVA 0x2ae0a90
 void DistrictManager::Uninitialize() {
     archive_id = none;
-    districts.clear();
+    Clear();
     costs.clear();
     creation_yields.clear();
     creation_units.clear();

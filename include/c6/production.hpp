@@ -9,6 +9,7 @@
 
 #include <array>
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <map>
 #include <memory>
@@ -775,6 +776,19 @@ struct PlayerDistrictProduction {
     // District placement owns the objects. The player indexes occupied slots.
     using List = std::map<std::uint32_t, const DistrictWork*, initialization::SlotOrder>;
     List districts{};
+    std::deque<std::uint16_t> free_slots{};
+    std::uint32_t slot_capacity = 0, peak_slot = 0, district_serial = 0;
+    void AddBlock();
+    void Reserve(std::uint32_t count);
+    void Clear();
+    [[nodiscard]] bool Add(DistrictWork&);
+    [[nodiscard]] const DistrictWork* AddAt(std::uint32_t id, DistrictWork&);
+    [[nodiscard]] const DistrictWork* CreateAt(std::uint32_t id, DistrictWork&);
+    [[nodiscard]] bool Remove(std::uint32_t id);
+    DistrictWork* Create(district_placement::World&, std::int32_t x, std::int32_t y,
+                         std::int32_t type, found_city::Record&);
+    DistrictWork* Create(district_placement::World&, PlotCoord, std::int32_t type, found_city::Record&);
+    void Destroy(const DistrictWork*);
     const initialization::Player* owner = nullptr;
     std::vector<std::pair<std::int32_t, std::int32_t>> unlock_techs{}, unlock_civics{};
     [[nodiscard]] const initialization::Player& GetPlayer() const;
@@ -831,6 +845,7 @@ struct DistrictWork {
     std::vector<std::int32_t> regional_yields{}, tourism_modifiers{}, person_points_q8{};
     std::int32_t person_multiplier = 0, person_adjuster = 0;
     std::int32_t air_slots_modifier = 0, espionage_defense = 0;
+    std::uint64_t archive_id = UINT64_MAX;
 
     void Initialize(std::size_t yield_count, std::size_t person_classes);
     void SetLocation(const Map&, std::int32_t x, std::int32_t y);

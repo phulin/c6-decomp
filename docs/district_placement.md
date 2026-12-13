@@ -134,13 +134,29 @@ bonuses. Rebind borrowed views after ownership changes.
 The supplied Linux city and district state audit establishes the low-slot
 city lookup and the district component tag. The pinned XP2 disassembly
 at `0x291e020` initializes the instance. Construction gives the district
-stable damage storage, a combat view and its own yield lists. The optional
-`register_district` hook assigns a full player district ID before the
-location, parent city, type and combat restoration. Supply `city_defenses`
-for building and urban defense inputs. Without a roster binding, local
-references use stable map nodes and the district ID stays invalid.
-`unregister_district` runs after detaching the city and map references.
-Transfer bookkeeping and other destruction subscribers remain external.
+stable damage storage, a combat view and its own yield lists. The player
+manager allocates the ID before setting location, parent city and type.
+It restores combat and assigns the archive ID from the live component
+before the city and plot register the district. Supply `city_defenses`
+for building and urban defense inputs.
+
+The [player district functions](functions/district_instance.tsv) allocate
+eight slots per block. A new block appends free slots in ascending order.
+Removing a district puts its low 16 bits at the front of the free list.
+Ordinary creation advances the high half of the ID with unsigned wrap.
+A loader can supply a specific ID via `register_district`. This reserves
+the slot without advancing the generation. Placement owns the stable
+objects and enforces one district per plot. The player manager indexes
+those objects in slot order. It accepts initialized storage for its
+container operations. Clear retains capacity and the peak slot.
+
+Plot removal now calls city destruction. Reports and signals see the
+marked district while it is still registered. The city unlinks the plot
+and its local views, then releases the player slot. The optional
+`unregister_district` observer runs before storage is reclaimed. Supply
+signal subscribers and refresh external references on transfer. Synthetic
+tests cover ordinary placement, requested IDs, stale generations, reuse,
+removal through wonders and the plot setter. No native replay was run.
 
 At `0x2884eae`, direct creation calls the instance setter after adding
 the district to the city and plot. City placement at `0x28bd4db` and queue

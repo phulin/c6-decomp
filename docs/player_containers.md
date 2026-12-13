@@ -8,7 +8,7 @@ The slot occupies the low sixteen bits of each ID. The upper half is the creatio
 
 * Attach a `city_transfer::Roster` to expose the live managers through the [player accessors](../src/player.cpp). City activation reads the ordered map. Founding and removal also maintain the initializer's ID vector for its separate consumers. The city manager's water bonus enters the roster's growth inputs. Home continent and extra starting population enter placement.
 * GrantPlayer owns the units. Counts by type and ID collection include units awaiting deletion. Technology updates skip pending deaths and refresh each surviving member's formation in traversal order, including repeated references. The settlement flag and the unit reset operation now share storage.
-* District placement owns stable instances. The district manager borrows pointers keyed by full ID. Register an instance when allocated and remove it before destroying it. External loaders must keep this table and each city's district references consistent. The lifecycle functions reset the player table. Map, plot and city cleanup must be performed by the corresponding owners.
+* District placement owns stable instances. The district manager borrows pointers keyed by full ID. Player creation and city destruction maintain this index, including recycled IDs. External loaders must keep this table and each city's district references consistent. The lifecycle functions reset the player table. Map, plot and city cleanup must be performed by the corresponding owners.
 
 ## Initialization and production
 

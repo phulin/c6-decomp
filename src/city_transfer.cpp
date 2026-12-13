@@ -439,7 +439,9 @@ void World::DestroyAll(Record& city) {
         work->districts.pop_back();
         if (!district) continue;
         // External allocation without a placement manager.
-        std::erase_if(work->player.districts, [district](const auto& row) { return row.second == district; });
+        auto& roster = work->player;
+        auto row = std::ranges::find(roster.districts, district, &PlayerDistrictProduction::List::value_type::second);
+        if (row != roster.districts.end()) (void)roster.Remove(row->first);
         district->MarkForDelete();
         auto& tile = cities.plots.at(district->plot);
         tile.district = -1;

@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x21a36c0	c6::DistrictWork::GetID	tests/district_instance.cpp district_identity	implemented	Full unsigned ID supplied at registration.
+0x21a36c0	c6::DistrictWork::GetID	tests/district_instance.cpp district_identity	implemented	Full unsigned ID from the player roster or loader.
 0x2420cc0	c6::DistrictWork::ChangeAirSlotsModifier	tests/district_instance.cpp reset	implemented	Signed 32-bit counter.
 0x2420d50	c6::DistrictWork::ChangeExtraEntertainment	tests/district_instance.cpp regional	implemented	Signed 32-bit counter.
 0x2420d80	c6::DistrictWork::ChangeExtraRegionalEntertainment	tests/district_instance.cpp regional	implemented	Signed 32-bit counter.
@@ -41,8 +41,18 @@ rva	implementation	test	status	limits
 0x2920ab0	c6::DistrictWork::SetCity	tests/district_instance.cpp district_identity	implemented	-
 0x2920ae0	c6::DistrictWork::SetCityID	tests/district_instance.cpp district_identity	implemented	-
 0x29d2450	c6::district_placement::World::GreatPersonClassTypeForUnitHash	tests/district_instance.cpp completion	implemented	Resolved unit hashes in class definition order.
+0x2ae11c0	c6::PlayerDistrictProduction::Create(int, int, ...)	tests/district_instance.cpp player_creation	implemented	Valid plot and type. Placement supplies stable storage and combat inputs.
+0x2ae1280	c6::PlayerDistrictProduction::Create(PlotCoord, ...)	tests/district_instance.cpp player_creation	implemented	Forwards raw coordinates.
+0x2ae12a0	c6::PlayerDistrictProduction::CreateAt	tests/district_instance.cpp district_slots	implemented	Loader supplies stable, initialized storage.
+0x2ae12b0	c6::PlayerDistrictProduction::Destroy	tests/district_instance.cpp player_creation	implemented	Placement owns node destruction after the player slot is released.
+0x2ae3b30	c6::PlayerDistrictProduction::Clear	tests/district_instance.cpp district_slots	implemented	Retains slot capacity and peak. Placement owns storage.
+0x2ae3db0	c6::PlayerDistrictProduction::Add	tests/district_instance.cpp district_slots	implemented	Initialized storage supplied. Failure reported by boolean so wrapped IDs remain valid.
 0x2ae3f10	c6::DistrictWork::SetLocation	tests/district_instance.cpp district_identity	implemented	Raw coordinates plus map index for construction.
 0x2ae3f40	c6::DistrictWork::SetType	tests/district_instance.cpp district_identity	implemented	-
+0x2ae3f60	c6::PlayerDistrictProduction::AddAt	tests/district_instance.cpp district_slots	implemented	Supplied instance storage and requested ID. Occupied slot returns existing entry.
+0x2ae4190	c6::PlayerDistrictProduction::Remove	tests/district_instance.cpp district_slots	implemented	Low-word lookup. Placement owns storage.
+0x2ae4bd0	c6::PlayerDistrictProduction::Reserve	tests/district_instance.cpp district_slots	implemented	Up to 65536 slots.
+0x2ae4cb0	c6::PlayerDistrictProduction::AddBlock	tests/district_instance.cpp district_slots	implemented	Logical blocks of eight slots. Host allocation failures are exceptions.
 0x2ba6af0	c6::initialization::GrantPlayer::GetAddOnDistrictFounding	tests/district_instance.cpp completion	implemented	Optional resolved DistrictReplace hash. Exact map takes precedence.
 0x2bea3d0	c6::DistrictWork::GetWithinOneHexEspionageDefenseBonus	tests/district_instance.cpp reset	implemented	-
 0x2c9f260	c6::DistrictWork::GetX	tests/district_instance.cpp district_identity	implemented	-

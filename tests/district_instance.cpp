@@ -56,6 +56,64 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
     void UnitHealed(const combat::MeleeUnit&, int, int) override {}
 };
 
+void district_slots() {
+    PlayerDistrictProduction roster{};
+    plot_yield::DistrictState a{}, b{}, c{}, d{};
+    DistrictWork first{a, 0}, loaded{b, 1}, next{c, 2}, last{d, 3};
+    roster.Clear();
+    check(!roster.Remove(0) && !roster.slot_capacity, "empty container");
+    roster.AddBlock();
+    check(roster.slot_capacity == 8 && roster.free_slots.front() == 0 && roster.free_slots.back() == 7,
+          "eight ascending slots");
+    roster.Reserve(8);
+    check(roster.slot_capacity == 8 && roster.Add(first) && first.GetID() == 0x10000,
+          "reserve current capacity and allocate first generation");
+    roster.Reserve(17);
+    check(roster.slot_capacity == 24 && roster.free_slots.front() == 1 &&
+          roster.free_slots.back() == 23, "reserve rounds up and appends blocks");
+    check(roster.AddAt(0x70017, loaded) == &loaded && roster.free_slots.back() == 22 &&
+          roster.CreateAt(0x90017, next) == &loaded && next.GetID() == UINT32_MAX,
+          "occupied requested slot returns existing record and preserves serial");
+    check(roster.CreateAt(0x60008, last) == &last && roster.Add(next) && next.GetID() == 0x20001 &&
+          roster.GetCount() == 4 && roster.peak_slot == 23, "interior unlink and normal allocation");
+    check(roster.Remove(0x30008) && !roster.Remove(8) && roster.Remove(0) &&
+          roster.Add(first) && first.GetID() == 0x30000 && roster.Add(last) && last.GetID() == 0x40008 &&
+          roster.Begin()->second == &first, "removal ignores serial and reuses released slots newest first");
+    roster.Clear();
+    check(roster.GetCount() == 0 && roster.slot_capacity == 24 && roster.peak_slot == 23 &&
+          roster.Add(first) && first.GetID() == 0x10000, "clear retains blocks and peak, resets generation");
+    roster.district_serial = 0xffff0000u;
+    check(roster.Add(next) && next.GetID() == 1, "generation wraps in the upper half");
+    roster.Reserve(0x10000);
+    roster.AddBlock();
+    check(roster.slot_capacity == 0x10000 && roster.free_slots.back() == 0xffff, "slot ceiling");
+}
+
+void player_creation() {
+    Fixture f;
+    auto& roster = f.player;
+    f.sites.allocate = [](int, int, int) { return false; };
+    check(!roster.Create(f.sites, 6, 6, 1, f.city) && roster.GetCount() == 0 &&
+          f.sites.placed.empty() && !roster.district_serial, "failed allocation has no effects");
+    f.sites.allocate = {};
+    auto* first = roster.Create(f.sites, -10, 6, 1, f.city);
+    check(first && first->GetLocation(f.map) == PlotCoord{-10, 6} && first->GetID() == 0x10000 &&
+          first->GetCityID() == 42 && first->GetType() == 1 && first->combat->id == first->GetID() &&
+          first->archive_id == NotificationTarget{0, 3, 0x10000}.GetBits() && !f.plot.district &&
+          f.districts.districts.empty() && roster.GetList().at(0x10000) == first,
+          "player creation restores combat and archive before city registration");
+    roster.Destroy(nullptr);
+    check(roster.GetCount() == 1, "null destruction");
+    roster.Destroy(first);
+    f.sites.placed.erase(f.p->index);
+    auto* second = roster.Create(f.sites, f.p->location, 1, f.city);
+    check(second && second->GetID() == 0x20000 && roster.GetCount() == 1 &&
+          !roster.GetList().contains(0x10000), "coordinate overload recycles a released slot");
+    f.sites.register_district = [](int, DistrictWork& district) { district.id = 0xabcd0000; };
+    check(!roster.Create(f.sites, f.neighbor(0)->location, 1, f.city) && f.sites.placed.size() == 1 &&
+          roster.Begin()->second == second, "duplicate requested slot leaves original instance intact");
+}
+
 void district_identity() {
     Fixture f;
     bool registered = false, removed = false;
@@ -68,11 +126,11 @@ void district_identity() {
         d.id = 0x81230001;
     };
     f.sites.unregister_district = [&](int owner, DistrictWork& d) {
-        check(owner == 0 && d.GetID() == 0x81230001 && !f.plot.district, "remove after unbinding");
+        check(owner == 0 && d.GetID() == 0x81230001 && !f.plot.district && !f.player.GetCount(), "remove after unbinding");
         removed = true;
     };
     auto& d = f.make();
-    check(registered && d.GetCityID() == 42 && d.GetOwner(f.yields) == 0 &&
+    check(registered && f.player.GetList().at(0x81230001) == &d && d.GetCityID() == 42 && d.GetOwner(f.yields) == 0 &&
           d.GetCity(f.sites) == &f.city && d.EditCity(f.sites) == &f.city &&
           d.GetComponentID(f.yields) == NotificationTarget{0,3,0x81230001}, "registered instance");
     check(d.GetTypeHash(f.types) == campus && d.GetDefinition(f.types) == &f.types[1] &&
@@ -101,6 +159,10 @@ void district_identity() {
     d.SetLocation(f.map, 6, 6);
     f.city.identity.location = f.p->location;
     check(d.IsCityCenter(f.sites), "center requires exact coordinates");
+    f.world.report_destroy = [&](auto&, DistrictWork& current) {
+        check(&current == &d && current.IsMarkedForDelete() && f.player.GetCount() == 1 &&
+              f.plot.district == &d.state, "plot removal reports while district is live");
+    };
     f.sites.DestroyDistrict(f.p->location);
     check(removed && f.city.plot_state.districts.empty() && f.yields.cities.front().districts.empty() &&
           f.districts.districts.empty(), "detach all borrowed district references");
@@ -409,6 +471,8 @@ void building_hooks() {
 } // namespace
 
 int main() try {
+    district_slots();
+    player_creation();
     district_identity();
     reset();
     completion();

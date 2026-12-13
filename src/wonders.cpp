@@ -416,8 +416,17 @@ void World::DestroyDistrict(CityRecord& city, DistrictWork* district) {
         work.districts.erase(it);
     for (auto& state : builder.yields.cities)
         if (state.key == city.key) std::erase(state.districts, &district->state);
-    if (work.sites) work.sites->world.placed.erase(plot);
-    else if (destroy_district) destroy_district(city, plot);
+    std::erase(city.plot_state.districts, &district->state);
+    if (city.yields) {
+        for (auto& building : city.yields->buildings)
+            if (building.prerequisite == &district->state) building.prerequisite = nullptr;
+    }
+    work.player.Destroy(district);
+    if (work.sites) {
+        auto& sites = work.sites->world;
+        if (sites.unregister_district) sites.unregister_district(city.key.owner, *district);
+        sites.placed.erase(plot);
+    } else if (destroy_district) destroy_district(city, plot);
 }
 
 // Linux XP2 RVA 0x2a3c230

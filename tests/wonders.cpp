@@ -482,11 +482,12 @@ void district_removal() {
     w.DestroyDistrict(f.city, nullptr);
     check(w.SetWonderType(f.p, -1, 0) && log == std::vector{1,2,3} && !f.plot.district &&
           f.cities.plots[index].district == -1 && f.yields.cities[0].districts.empty() &&
-          !f.districts.GetDistrictAt(index) && placement.placed.empty(), "release all bound district views");
+          !f.districts.GetDistrictAt(index) && placement.placed.empty() && !f.districts.player.GetCount() &&
+          f.city.plot_state.districts.empty(), "release all bound district views");
     f.zones[1].canal = true;
     f.cities.plots[index].valid_domains = 5;
     auto* canal = construction.Create(f.p->location, 1, true, false);
-    check(w.SetWonderType(f.p, 0, 0) && w.SetWonderType(f.p, -1, 0) &&
+    check(canal && canal->GetID() == 0x20000 && w.SetWonderType(f.p, 0, 0) && w.SetWonderType(f.p, -1, 0) &&
           f.districts.GetDistrictAt(index) == canal && log.size() == 3, "preserve a non-wonder district");
     w.shutting_down = true;
     w.DestroyDistrict(f.city, canal);

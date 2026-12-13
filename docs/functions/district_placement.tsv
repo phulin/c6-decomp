@@ -25,7 +25,7 @@ rva	implementation	test	status	limits
 0x291eb70	c6::DistrictWork::IsSpecialty	tests/district_placement.cpp counts	implemented	Uses production definition population flag.
 0x2a3b570	c6::district_placement::World::SetDistrictType(Id, Id, Id, Id)	tests/district_placement.cpp setter	implemented	Delegates to the plot overload.
 0x2a3b5b0	c6::district_placement::World::SetDistrictType(Plot*, Id, Id)	tests/district_placement.cpp setter, creation, creation_yields	implemented	Bound city and map. Allocation and destruction subscribers supplied. Optional pillage and creation yield handlers.
-0x2a3b740	c6::district_placement::World::DestroyDistrict	tests/district_placement.cpp setter	implemented	Resolved plot and city. Local destroy handles production and yield references only.
+0x2a3b740	c6::district_placement::World::DestroyDistrict	tests/district_placement.cpp setter	implemented	Resolved plot, district and parent city. Calls city destruction with live reporting hooks.
 0x2a3b780	c6::district_placement::World::CanHaveDistrict(Plot*, Id, Id, Permissions, CityRecord*)	tests/district_placement.cpp ownership, modifiers, counts, repair, water, rivers	implemented	Initialized definitions, bound players and cities, supplied river crossings and terrain state.
 0x2a3e2c0	c6::map_turn::RiverManager::GetRiverEdgesAtPlot	tests/district_placement.cpp rivers	implemented	-
 0x2a3e2e0	c6::map_turn::RiverManager::HasDistrictOnFloodplain	tests/district_placement.cpp rivers	implemented	-
