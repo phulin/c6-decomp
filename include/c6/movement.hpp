@@ -280,6 +280,10 @@ struct MovementModifiers {
     Territory territory = Territory::none;
     std::int32_t jump_range = 0;
     bool can_paradrop = false;
+    std::int32_t direct_loyalty_damage = 0;
+
+    void ChangeDirectLoyaltyDamage(std::int32_t delta, std::int32_t maximum = 30);
+    [[nodiscard]] std::int32_t GetDirectLoyaltyDamage() const;
 
     void SetCanParadrop(bool);
     [[nodiscard]] bool CanParadrop() const;

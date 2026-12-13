@@ -42,6 +42,13 @@ struct ReligionData {
     std::vector<Id> beliefs{};
     std::vector<Id> enabled_buildings{};
 
+    Id anyone_condemns_favor = 0;
+    bool condemn_prohibited = false;
+    [[nodiscard]] bool IsAnyoneCondemns() const;
+    [[nodiscard]] Id GetAnyoneCondemnsFavor() const;
+    void ChangeAnyoneCondemnsFavor(Id);
+    [[nodiscard]] bool IsCondemnProhibited() const;
+    void SetCondemnProhibited(bool);
     void SetCustomName(std::string name);
     [[nodiscard]] bool HasBelief(std::uint32_t index_or_hash, const BeliefDefinitions&) const;
     [[nodiscard]] Id GetNumBeliefs() const;
@@ -190,6 +197,9 @@ struct PlayerReligion {
     Id dispersal_faith = 0;
     Id launched_inquisition = 0;
     Id start_inquisition_charges = -1;
+    Id combat_loss = 0;
+    [[nodiscard]] Id GetCombatLoss() const;
+    void ChangeCombatLoss(Id);
     [[nodiscard]] bool HasLaunchedInquisition() const;
     void SetLaunchedInquisition(bool);
     [[nodiscard]] Id GetStartInquisitionCharges() const;
@@ -335,6 +345,7 @@ struct GameReligion {
     [[nodiscard]] std::int32_t GetMinimumFaithNextPantheon() const;
     void UpdateNextReligionForCities() const;
 
+    [[nodiscard]] ReligionData* EditReligion(Id type);
     [[nodiscard]] const ReligionData* GetReligion(Id type) const;
     [[nodiscard]] const ReligionData* GetReligionCreatedByPlayer(Id player) const;
     void MarkNearbyCitiesDirty(PlotCoord location) const;
@@ -349,6 +360,9 @@ struct CityReligion {
     std::int32_t turns = 0;
     std::int32_t pressure_modifier = 0;
     bool ignore_pressure = false;
+    bool ignore_combat = false;
+    [[nodiscard]] bool IsReligionIgnoreCombat() const;
+    void SetReligionIgnoreCombat(bool);
 
     void Initialize(const CityView&);
     void DoConquest(Id previous, Id responsible, const CityView&, const GameReligion&);
