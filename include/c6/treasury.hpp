@@ -8,6 +8,7 @@
 #include <map>
 #include <optional>
 #include <span>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -33,6 +34,14 @@ struct BuildingUpkeep {
     std::int32_t per_tile = 0, per_sea_level = 0;
 };
 
+struct TrainingDefinition;
+struct BuildingDefinition;
+struct TagRepository;
+
+struct GoldDefinitions {
+    std::size_t units, buildings, districts, terrains;
+};
+
 struct CityGold {
     std::int32_t yield_q8 = 0;
     std::int32_t siphoned_gold = 0;  // Outstanding loss, in whole gold.
@@ -47,6 +56,24 @@ struct CityGold {
     std::span<const BuildingUpkeep> buildings{};
     const climate::Manager* climate = nullptr;
     const DistrictProduction* district_state = nullptr;
+    std::vector<std::int32_t> unit_discount{}, building_discount{}, district_discount{}, terrain_modifiers{};
+    std::vector<std::int32_t> unit_faith{}, building_faith{};
+    std::int32_t plot_cost_modifier = 0, gold_per_citizen = 0;
+    bool purchase_districts = false;
+
+    void Initialize(const found_city::Record&, GoldDefinitions);
+    [[nodiscard]] const found_city::Record& GetCity() const;
+    void ChangeUnitCostModifier(std::int32_t index, std::int32_t delta);
+    void ChangeBuildingCostModifier(std::int32_t index, std::int32_t delta);
+    void ChangeDistrictCostModifier(std::int32_t index, std::int32_t delta);
+    void ChangeGoldFromCitizens(std::int32_t delta);
+    void SetUnitFaithPurchaseByTag(const std::string&, bool enable,
+        std::span<const TrainingDefinition>, const TagRepository&, bool heroes_active);
+    void SetBuildingFaithPurchaseEnabled(std::int32_t index, bool enable);
+    void SetBuildingFaithPurchaseByDistrict(std::int32_t district, bool enable,
+        std::span<const BuildingDefinition>);
+    [[nodiscard]] bool IsUnitFaithPurchaseEnabled(std::int32_t index) const;
+    [[nodiscard]] bool IsBuildingFaithPurchaseEnabled(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetBuildingMaintenance(std::int32_t type) const;
     [[nodiscard]] std::int32_t GetSiphonedGold() const noexcept;
     void ChangeSiphonedGold(std::int32_t delta) noexcept;

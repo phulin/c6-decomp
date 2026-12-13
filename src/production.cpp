@@ -2221,6 +2221,77 @@ void CityBuildings::SetBuildingLocation(std::int32_t index, PlotCoord location, 
     if (const auto* plot = map.GetPlot(location)) SetBuildingLocation(index, plot->index, production);
 }
 
+// Linux XP2 RVA 0x28631a0
+void CityBuildings::Reset(std::size_t count, std::span<const UnitBuildingPrerequisite> prerequisites,
+    CityYields* yields, relics::Buildings* slots) {
+    entries.assign(count, {});
+    if (yields) {
+        yields->modifiers.clear();
+        yields->adjustments.clear();
+        yields->city_states.clear();
+        yields->wonder_changes.clear();
+    }
+    if (slots) {
+        slots->works.clear(); // The extra-slot vector survives reset.
+        slots->city.great_works = 0;
+    }
+    if (yields) yields->features.clear();
+    names.clear();
+    for (auto row : prerequisites) {
+        const auto supported = static_cast<std::int16_t>(row.supported);
+        if (supported != -1 && row.building != -1) entries.at(row.building).units_supported = supported;
+    }
+}
+
+// Linux XP2 RVA 0x2863bf0
+void CityBuildings::Initialize(const found_city::Record& city, std::size_t count,
+    std::span<const UnitBuildingPrerequisite> prerequisites, CityYields* yields, relics::Buildings* slots) {
+    parent = &city;
+    Reset(count, prerequisites, yields, slots);
+}
+
+// Linux XP2 RVA 0x28692a0
+const found_city::Record& CityBuildings::GetCity() const {
+    if (!parent) throw std::logic_error("City buildings require a parent city");
+    return *parent;
+}
+
+// Linux XP2 RVA 0x2863e60
+void CityBuildings::DoFoundCity() {}
+
+// Linux XP2 RVA 0x2863ed0
+bool CityBuildings::HasAnyWonders(std::span<const BuildingDefinition> definitions) const {
+    for (std::int32_t i = 0; i < std::ssize(definitions); ++i)
+        if (GetBuildingLocation(i) >= 0 && definitions[i].rules.wonder) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2864760
+std::int32_t CityBuildings::GetNumWonders(std::span<const BuildingDefinition> definitions) const {
+    std::int32_t count = 0;
+    for (std::int32_t i = 0; i < std::ssize(definitions); ++i)
+        if (definitions[i].rules.wonder && HasBuilding(i)) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2864880
+void CityBuildings::CopyBuildings(city_transfer::BuildingEntry&& source, relics::Buildings& slots,
+    CityYields* yields) {
+    entries = std::move(source.buildings.entries);
+    slots.works = std::move(source.works);
+    slots.extra = std::move(source.extra);
+    names = std::move(source.buildings.names);
+    if (yields) {
+        yields->modifiers = std::move(source.modifiers);
+        yields->adjustments = std::move(source.adjustments);
+    }
+}
+
+// Linux XP2 RVA 0x28bcf50
+void CityBuildings::SetEraCreated(std::int32_t index, std::int32_t era) {
+    entries.at(index).era_created = static_cast<std::int16_t>(era);
+}
+
 // Linux XP2 RVA 0x2863e70
 bool CityBuildings::HasBuilding(std::int32_t index) const noexcept {
     return GetBuildingLocation(index) >= 0;

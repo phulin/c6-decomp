@@ -137,6 +137,7 @@ cpp_checks!(unit_lifetime);
 cpp_checks!(dismissal_commands);
 cpp_checks!(unit_owner);
 cpp_checks!(purchase);
+cpp_checks!(purchase_effects);
 cpp_checks!(city_commands);
 cpp_checks!(city_command_requests);
 cpp_checks!(city_range_attack);

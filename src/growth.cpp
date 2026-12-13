@@ -382,6 +382,28 @@ void CityCitizens::SendPlotIndexWorkerChange(std::int32_t index, std::int32_t be
     }
 }
 
+// Linux XP2 RVA 0x286ea40
+void CityCitizens::Initialize(const found_city::Record& city, std::size_t yield_count) {
+    parent = &city;
+    plots.assign(found_city::CityHexspace::GetNumPlots(), {});
+    pending_post_load = false;
+    unassigned = assigned = 0;
+    // XP2 resizes both focus lists without clearing their existing prefix.
+    focus.resize(yield_count);
+    for (std::size_t i = 0; i < focus.size(); ++i) focus[i].index = static_cast<std::int32_t>(i);
+}
+
+// Linux XP2 RVA 0x2870f60
+const found_city::Record& CityCitizens::GetCity() const {
+    if (!parent) throw std::logic_error("City citizens require a parent city");
+    return *parent;
+}
+
+// Linux XP2 RVA 0x289c470
+std::int32_t CityCitizens::GetNumUnassignedCitizens() const noexcept {
+    return unassigned;
+}
+
 // Linux XP2 RVA 0x286f480
 std::int32_t CityCitizens::GetPlotIndexWorkers(std::int32_t index) const noexcept {
     if (index < 0 || static_cast<std::size_t>(index) >= plots.size()) {

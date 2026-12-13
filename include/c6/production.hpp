@@ -259,9 +259,31 @@ struct CityBuilding {
 };
 
 struct BuildingProduction;
+struct BuildingDefinition;
+struct CityYields;
+namespace relics { struct Buildings; }
+namespace city_transfer { struct BuildingEntry; }
+
+struct UnitBuildingPrerequisite {
+    std::int32_t building = -1; // Missing reference.
+    std::int32_t supported = -1;
+};
 
 struct CityBuildings {
     std::vector<CityBuilding> entries;  // One per building definition.
+    std::vector<std::pair<std::int32_t, std::string>> names{};
+    const found_city::Record* parent = nullptr;
+
+    void Reset(std::size_t count, std::span<const UnitBuildingPrerequisite> = {},
+        CityYields* = nullptr, relics::Buildings* = nullptr);
+    void Initialize(const found_city::Record&, std::size_t count,
+        std::span<const UnitBuildingPrerequisite> = {}, CityYields* = nullptr, relics::Buildings* = nullptr);
+    [[nodiscard]] const found_city::Record& GetCity() const;
+    void DoFoundCity();
+    [[nodiscard]] bool HasAnyWonders(std::span<const BuildingDefinition>) const;
+    [[nodiscard]] std::int32_t GetNumWonders(std::span<const BuildingDefinition>) const;
+    void CopyBuildings(city_transfer::BuildingEntry&&, relics::Buildings&, CityYields*);
+    void SetEraCreated(std::int32_t index, std::int32_t era);
 
     [[nodiscard]] std::int32_t GetNumUnitsSupported(std::int32_t index) const;
     void ChangeNumUnitsSupported(std::int32_t index, std::int32_t delta);

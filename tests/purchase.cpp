@@ -1,4 +1,6 @@
 #include "c6/purchase.hpp"
+#include "c6/purchase_effects.hpp"
+#include "c6/found_city.hpp"
 
 #include "c6/city_commands.hpp"
 #include "c6/governors.hpp"
@@ -112,6 +114,29 @@ struct Fixture {
         queue.zoning_plots.assign(2, -1);
     }
 };
+
+void CheckLivePrices() {
+    Fixture f;
+    found_city::Record city{{0, 17}, f.owner};
+    auto& gold = city.gold;
+    gold.Initialize(city, {1, 2, 2, 3});
+    auto& p = f.p;
+    p.gold = &gold;
+    gold.ChangeUnitCostModifier(0, 25);
+    gold.ChangeBuildingCostModifier(0, -10);
+    gold.ChangeDistrictCostModifier(0, 10);
+    Check(p.GetUnitPurchaseCost(Yield::gold, 0, 0) == 120 && p.GetBuildingCostModifier(0) == -10 &&
+          p.GetDistrictCostModifier(0) == 10, "purchase quotes read the bound city gold component");
+    p.SetCanPurchaseDistricts(true);
+    Check(gold.purchase_districts && p.CanPurchaseDistricts(), "live purchase permission");
+    purchase_effects::AdjustPlotPurchaseCost plot;
+    purchase_effects::AdjustPlotPurchaseCostTerrain terrain;
+    Check(plot.Initialize(-257) && plot.Apply(p) && p.GetPlotCostModifier() == -2 &&
+          terrain.Initialize(1, 513) && terrain.Apply(p) && p.GetPlotCostTerrainModifier(1) == 2 &&
+          gold.terrain_modifiers[0] == 0, "plot cost adjustments");
+    Check(plot.Remove(p) && !gold.plot_cost_modifier && terrain.Remove(p) && !gold.terrain_modifiers[1],
+          "remove plot adjustments");
+}
 
 void CheckUnitPrices() {
     Fixture f;
@@ -871,6 +896,7 @@ void CheckRecordedPurchases() {
 
 int main() {
     try {
+        CheckLivePrices();
         CheckUnitPrices();
         CheckCityPrices();
         CheckPlacement();

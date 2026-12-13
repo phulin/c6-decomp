@@ -94,6 +94,34 @@ Direct Start calls to these handlers skip XP2's resource debits.
   apply only positive combined discounts. The minimum discounted value
   of one precedes final rounding, so a quote can reach zero.
 
+## City modifiers and faith permissions
+
+Bind `CityPurchase::gold` to the record's `CityGold` for live prices,
+plot modifiers and district permission. Standalone quotes can still use
+the local modifier lists. City creation sizes the gold component from
+the starting unit table, the building collection and the loaded district
+and terrain definitions. The city's yield view reads the same per-citizen
+gold amount. Only positive amounts add income.
+
+The [purchase effects](../src/purchase_effects.cpp) take decoded arguments,
+including signed Q8 amounts. A specific unit or building uses the owner's
+replacement. Unit lists keep up to 32 entries in each argument array and
+reuse the first amount for missing positions. A missing amount list fails.
+Global unit discounts require a non-null domain even when the effect uses
+an empty domain or `DOMAIN_ALL`. Class 2 requires `IncludeCivilian`.
+
+Tag and building grants use signed reference counts. A positive count
+enables the corresponding query. With Heroes mode active, unit tag grants
+skip heroes on both application and removal. District grants require a
+resolved prerequisite. A specific building grant acts on its supplied
+index. These queries expose permission state to the caller. XP2's
+command admission does not insert an additional general faith-grant check.
+
+The [component records](functions/city_components.tsv) list the direct
+synthetic tests. Evidence for these additions comes from the pinned Linux
+XP2 instructions and their resolved calls. No live comparison was made
+for the new effects.
+
 ## Governor permissions
 
 Bind `governors::Site::purchase` to the city and

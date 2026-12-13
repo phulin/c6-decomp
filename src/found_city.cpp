@@ -25,6 +25,8 @@ Id add(Id a, Id b) {
 Record::Record(WorkerCityID key, const religion::PlayerReligion& player)
     : key(key), identity{city, key.owner, initialization::invalid},
       view{city, player, initialization::invalid} {
+    buildings.parent = this;
+    citizens.parent = this;
     gold.record = this;
     faith.Initialize(view);
     turn.culture.Initialize(*this);
@@ -101,6 +103,7 @@ void World::Signal(Step step, Record* city, StartingUnit* unit, Id plot) {
 WorkerInputs World::Workers(Record& city) const {
     auto inputs = workers(city);
     inputs.city = city.key;
+    if (inputs.yields.empty()) inputs.yields = city.citizens.focus;
     return inputs;
 }
 
@@ -786,6 +789,7 @@ void World::Initialize(Record& city, const Parameters& params) {
         city.yields.reset();
     }
     city.gold.rates = city.yields ? &*city.yields : nullptr;
+    if (city.yields) city.yields->gold = &city.gold;
     city.fallback = {};
     city.per_building_fallback = city.per_unit_fallback = 0;
     if (auto& yields = city.yields) {
@@ -900,11 +904,15 @@ Record* World::Create(Id owner, const Parameters& params) {
     order.insert(next, static_cast<Id>(city.key.id));
     city.identity.original_owner = params.original_owner == -1 ? owner : params.original_owner;
     city.original_capital = params.original_capital;
-    city.buildings.entries.resize(capital_buildings.size());
+    const auto* rules = YieldRules();
+    city.gold.Initialize(city, {grants.types.size(), capital_buildings.size(),
+        rules ? rules->defs.districts.size() : 0, rules ? rules->defs.terrains.size() : 0});
+    city.citizens.Initialize(city, rules && !rules->defs.yields.empty() ? rules->defs.yields.size() : 6);
     city.queue.buildings_q8.resize(capital_buildings.size());
     city.queue.construction_plots.resize(capital_buildings.size(), -1);
     city.queue.units_q8.resize(grants.types.size());
     city.queue.unit_modifiers.resize(grants.types.size());
+    city.buildings.Initialize(city, capital_buildings.size(), unit_building_prerequisites);
     Initialize(city, params);
     return &city;
 }
@@ -1069,15 +1077,14 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     if (!HasDistrict(city)) return false;
 
     PopulationEffects effects{city.citizens, Workers(city)};
-    city.citizens.plots.resize(effects.workers.plots.size());
     effects.religion = [&](City&, Id delta) { city.faith.DoPopulationChange(delta, religions); };
     effects.signal = [&](const City&, Id) { Signal(Step::population, &city); };
     city.city.ChangePopulation(population, &effects);
     if (!loading) {
-        // Growth, Buildings, BuildQueue and TurnManager::DoFoundCity are
-        // empty returns at 0x288a2a0, 0x2863e60, 0x284de90 and 0x28c8f40.
+        // Growth, BuildQueue and TurnManager::DoFoundCity are empty returns.
         DoFoundCity(city);
         city.citizens.DoFoundCity(city.city, Workers(city));
+        city.buildings.DoFoundCity();
     }
     if (grants.entry) grants.entry->UnitActivateImprovement(nullptr, Geometry().GetPlot(center));
     else Signal(Step::activate_improvement, &city, nullptr, center);

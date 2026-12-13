@@ -40,6 +40,11 @@ void refresh_count(Buildings& city) {
 
 } // namespace
 
+// Linux XP2 RVA 0x2002b20
+const std::vector<GreatWorkBuilding>& Buildings::GetGreatWorkBuildings() const {
+    return works;
+}
+
 // Linux XP2 RVA 0x2866ba0
 Int Buildings::GetExtraGreatWorkSlotsAnyType(Int building) const {
     Int count = 0;

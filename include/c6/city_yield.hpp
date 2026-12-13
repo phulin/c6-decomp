@@ -13,6 +13,7 @@
 namespace c6 {
 
 namespace tourism { struct City; }
+struct CityGold;
 
 struct CityYieldEffects {
     std::int32_t extra_per_population_q8 = 0, per_district = 0;
@@ -151,6 +152,7 @@ struct CityYields {
     std::function<Index(const plot_yield::DistrictState&, Index)> district_yield{};
     std::vector<Index> local_resources{}; // CountLocalResourceTypes(type, true).
     Index major_partners = 0, foreign_routes = 0, gold_per_citizen = 0;
+    const CityGold* gold = nullptr;
     // Empty queries mean the city has no applicable routes.
     std::function<Index(WorkerCityID, Index yield)> outgoing_q8{}, incoming_q8{};
     const religion::CityReligion* religion = nullptr;

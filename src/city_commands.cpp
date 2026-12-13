@@ -17,7 +17,8 @@ using Hash = std::uint32_t;
 using found_city::CityHexspace;
 using city_transfer::Destroy;
 
-WorkerYield& YieldAt(std::span<WorkerYield> focus, Int yield) {
+WorkerYield& YieldAt(const CityCommandContext& context, Int yield) {
+    auto focus = context.focus.empty() ? std::span{context.city.citizens.focus} : context.focus;
     if (static_cast<Hash>(yield) >= focus.size()) throw std::out_of_range("missing citizen focus");
     return focus[yield];
 }
@@ -205,6 +206,7 @@ WorkerInputs CityCommandContext::Workers() const {
     auto inputs = world.cities.workers(city);
     inputs.city = city.key;
     if (!focus.empty()) inputs.yields = focus;
+    else if (!city.citizens.focus.empty()) inputs.yields = city.citizens.focus;
     return inputs;
 }
 
@@ -216,24 +218,24 @@ void CityCommandContext::BaseStart(Hash hash) const {
 
 // Linux XP2 RVA 0x286faf0
 bool CityCommandContext::IsYieldFavored(Int index) const {
-    return YieldAt(focus, index).favored;
+    return YieldAt(*this, index).favored;
 }
 
 // Linux XP2 RVA 0x286fb10
 bool CityCommandContext::IsYieldDisfavored(Int index) const {
-    return YieldAt(focus, index).disfavored;
+    return YieldAt(*this, index).disfavored;
 }
 
 // Linux XP2 RVA 0x286fa30
 void CityCommandContext::SetFavoredYield(Int index, bool enabled) const {
-    YieldAt(focus, index).favored = enabled;
+    YieldAt(*this, index).favored = enabled;
     city.citizens.ReallocateCitizens(city.city, Workers());
     if (report_focus) report_focus(0xe808a01e, city.key);
 }
 
 // Linux XP2 RVA 0x286fa90
 void CityCommandContext::SetDisfavoredYield(Int index, bool enabled) const {
-    YieldAt(focus, index).disfavored = enabled;
+    YieldAt(*this, index).disfavored = enabled;
     city.citizens.ReallocateCitizens(city.city, Workers());
     if (report_focus) report_focus(0xe808a01e, city.key);
 }

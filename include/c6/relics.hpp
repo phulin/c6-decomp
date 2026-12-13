@@ -92,6 +92,7 @@ struct Buildings {
     const governors::Governors* governors = nullptr;
     const AutoTheme* auto_theme = nullptr;
 
+    [[nodiscard]] const std::vector<GreatWorkBuilding>& GetGreatWorkBuildings() const;
     [[nodiscard]] Int GetExtraGreatWorkSlotsAnyType(Int building) const;
     [[nodiscard]] Int GetExtraGreatWorkSlots(Int building, Int slot) const;
     void AddGreatWorkSlots(Int building, const Rules&);

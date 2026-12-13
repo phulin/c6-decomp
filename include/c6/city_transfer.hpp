@@ -31,6 +31,17 @@ struct DistrictEntry {
     DistrictEntry(DistrictEntry&&) noexcept;
 };
 
+// The temporary copy has separate, initially empty yield vectors. It outlives
+// the old city and does not retain references to its live slot manager.
+struct BuildingEntry {
+    CityBuildings buildings;
+    std::vector<relics::GreatWorkBuilding> works;
+    std::vector<relics::Extra> extra;
+    std::vector<BuildingAdjustment> modifiers{}, adjustments{};
+
+    BuildingEntry(const Record&, const relics::Buildings&);
+};
+
 struct ImprovementEntry {
     PlotCoord location;
     Int type = -1;

@@ -367,6 +367,13 @@ struct CityCitizens {
     std::vector<PlotWorkers> plots{};  // City index order, center first.
     std::int32_t unassigned = 0;
     std::int32_t assigned = 0;
+    std::vector<WorkerYield> focus{};
+    bool pending_post_load = false;
+    const found_city::Record* parent = nullptr;
+
+    void Initialize(const found_city::Record&, std::size_t yield_count);
+    [[nodiscard]] const found_city::Record& GetCity() const;
+    [[nodiscard]] std::int32_t GetNumUnassignedCitizens() const noexcept;
 
     [[nodiscard]] std::int32_t GetPlotIndexWorkers(std::int32_t index) const noexcept;
     [[nodiscard]] std::int32_t GetPlotForcedWorkers(std::int32_t index) const noexcept;

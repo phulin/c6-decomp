@@ -517,6 +517,107 @@ void transfer() {
           f.religions.ever_alive_cities.size() == 2, "transfer teardown");
 }
 
+void building_components() {
+    Fixture f;
+    f.cities.capital_buildings = {false, true, false, false};
+    f.cities.unit_building_prerequisites = {{-1, 9}, {1, 5}, {2, 0}, {1, -1}, {2, 65535}, {1, 65538}};
+    auto& city = f.create();
+    auto& buildings = city.buildings;
+    check(&buildings.GetCity() == &city && &city.gold.GetCity() == &city &&
+          &city.citizens.GetCity() == &city && city.gold.building_discount.size() == 4 &&
+          buildings.GetNumUnitsSupported(1) == 2 && buildings.GetNumUnitsSupported(2) == 0,
+          "creation uses surviving low words of the last supported prerequisite");
+    CityYields yields{city.city, city.citizens, city.queue, f.plots, city.plot_state};
+    auto& slots = f.world.GreatWorks(city);
+    yields.modifiers = yields.adjustments = yields.city_states = {{0, 1, 3}};
+    yields.wonder_changes = {{1, 3}};
+    yields.features = {{0, 1, 5}};
+    slots.works = {{1, {{2, 3}}}};
+    slots.extra = {{1, 2, 4}};
+    city.identity.great_works = 1;
+    buildings.names = {{1, "Gallery"}};
+    buildings.entries[1] = {7, 2, true, 9};
+    buildings.Reset(3, f.cities.unit_building_prerequisites, &yields, &slots);
+    check(buildings.entries.size() == 3 && !buildings.HasBuilding(1) && !buildings.IsPillaged(1) &&
+          buildings.GetEraCreated(1) == -1 && buildings.GetNumUnitsSupported(0) == -1 &&
+          buildings.GetNumUnitsSupported(1) == 2 && buildings.names.empty(), "building defaults");
+    check(!city.identity.great_works && yields.modifiers.empty() && yields.adjustments.empty() && yields.city_states.empty() &&
+          yields.wonder_changes.empty() && yields.features.empty() && slots.works.empty() &&
+          slots.extra.at(0).count == 4, "reset keeps extra grants only");
+    buildings.Initialize(city, 4);
+    std::array<BuildingDefinition, 4> defs{};
+    defs[1].rules.wonder = defs[2].rules.wonder = defs[3].rules.wonder = true;
+    buildings.entries[0].location = 10;
+    buildings.entries[3].location = -2;
+    check(!buildings.HasAnyWonders(defs) && !buildings.GetNumWonders(defs), "negative location missing");
+    buildings.entries[1] = {0, -1, true, 6};
+    buildings.entries[2].location = 3;
+    buildings.SetEraCreated(1, 65534);
+    buildings.DoFoundCity();
+    check(buildings.HasAnyWonders(defs) && buildings.GetNumWonders(defs) == 2 &&
+          buildings.GetEraCreated(1) == -2 && buildings.IsPillaged(1), "pillaged wonders count, signed era");
+    buildings.names = {{1, "Gallery"}};
+    slots.works = {{1, {{2, 3}}}};
+    check(&slots.GetGreatWorkBuildings() == &slots.works, "work collection is borrowed");
+    yields.modifiers = yields.adjustments = {{0, 1, 3}};
+    BuildingEntry copy(city, slots);
+    slots.works[0].slots[0].work = 7;
+    buildings.names.clear();
+    buildings.entries[1].location = 8;
+    check(copy.works[0].slots[0].work == 3 && copy.modifiers.empty() && copy.adjustments.empty() &&
+          copy.buildings.GetBuildingLocation(1) == 0 && &copy.buildings.GetCity() == &city,
+          "copy constructor separates slots and omits active effects");
+    auto& target = f.create(1, {23, 10});
+    auto& target_slots = f.world.GreatWorks(target);
+    CityYields rates{target.city, target.citizens, target.queue, f.plots, target.plot_state};
+    rates.modifiers = rates.adjustments = rates.city_states = {{1, 1, 8}};
+    rates.features = {{0, 1, 2}};
+    rates.wonder_changes = {{1, 5}};
+    target.buildings.CopyBuildings(std::move(copy), target_slots, &rates);
+    check(&target.buildings.GetCity() == &target && target.buildings.GetBuildingLocation(1) == 0 &&
+          target.buildings.GetEraCreated(1) == -2 && target.buildings.GetNumUnitsSupported(1) == 6 &&
+          target.buildings.IsPillaged(1) && target.buildings.names.at(0).second == "Gallery" &&
+          target_slots.GetGreatWorkInSlot(1, 0) == 3 && target_slots.extra.at(0).count == 4,
+          "transfer owns the snapshot and preserves the destination parent");
+    check(rates.modifiers.empty() && rates.adjustments.empty() && rates.city_states.at(0).amount == 8 &&
+          rates.features.at(0).amount == 2 && rates.wonder_changes.at(0).amount == 5,
+          "copy moves two empty yield lists, other effects survive");
+    BuildingProduction production{defs};
+    target.queue.effects.buildings = &production;
+    f.world.RefreshViews();
+    check(target.identity.wonders == 2 && target.view.has_wonder, "wonder counts feed loyalty and religion");
+    target.queue.effects.buildings = nullptr;
+    BuildingEntry populated(city, slots);
+    populated.modifiers = {{1, 2, 13}};
+    populated.adjustments = {{1, 3, -8}};
+    target.buildings.CopyBuildings(std::move(populated), target_slots, &rates);
+    check(rates.modifiers.at(0).amount == 13 && rates.adjustments.at(0).amount == -8,
+          "copy moves both lists even for populated snapshots");
+}
+
+void citizen_components() {
+    Fixture f;
+    auto& city = f.create();
+    auto& workers = city.citizens;
+    workers.plots = {{3, 2}};
+    workers.focus = {{0, true, false}, {1, false, true}};
+    workers.unassigned = -4;
+    workers.assigned = 2;
+    workers.pending_post_load = true;
+    check(workers.GetNumUnassignedCitizens() == -4, "unassigned value is signed");
+    workers.Initialize(city, 4);
+    check(&workers.GetCity() == &city && workers.plots.size() == 37 && !workers.GetNumUnassignedCitizens()
+          && !workers.assigned && !workers.pending_post_load && !workers.GetPlotIndexWorkers(0)
+          && !workers.GetPlotForcedWorkers(0), "worker state clears independently of the host plot span");
+    check(workers.focus.size() == 4 && workers.focus[0].favored && workers.focus[1].disfavored &&
+          workers.focus[3].index == 3 && !workers.focus[3].favored && !workers.focus[3].disfavored,
+          "focus flags resized without clearing prefix");
+    CityCommandContext context{f.world, city};
+    context.SetFavoredYield(2, true);
+    check(context.IsYieldFavored(2) && context.IsYieldDisfavored(1) && context.Workers().yields[2].favored,
+          "command without external focus uses city storage");
+}
+
 void captured_buildings() {
     Fixture f;
     auto& w = f.world;
@@ -527,6 +628,7 @@ void captured_buildings() {
     const auto location = static_cast<std::int16_t>(f.map.GetPlotIndex(center));
     old.buildings.entries[0] = {location, 3, false};
     old.buildings.entries[3] = {location, 2, false};
+    old.buildings.names = {{4, "Named"}};
     old.buildings.entries[4] = {location, 4, true};
     old.buildings.entries[5] = {location, 4, false};
     relics::Rules rules;
@@ -590,6 +692,8 @@ void captured_buildings() {
     auto* city = w.Transfer(old, 1, cultural);
     check(city && order == "STFBPE" && std::ranges::find(f.steps, Step::city_ai) == f.steps.end(),
           "property capture, original capital notices, and report boundaries");
+    check(&city->buildings.GetCity() == city && city->buildings.names.at(0).second == "Named",
+          "restored building names with recipient binding");
     check(w.GreatWorks(successor).GetGreatWorkInSlot(1, 0) == 0 &&
           w.GreatWorks(receiver).GetGreatWorkInSlot(3, 0) == 1 &&
           w.GreatWorks(*city).GetGreatWorkInSlot(4, 0) == 2 && city->identity.great_works == 1 &&
@@ -2005,6 +2109,8 @@ int main() {
         destroy_by_district();
         loyalty();
         transfer();
+        building_components();
+        citizen_components();
         captured_buildings();
         captured_districts();
         pressure_and_failure();

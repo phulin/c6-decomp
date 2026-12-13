@@ -1,4 +1,5 @@
 #include "c6/city_yield.hpp"
+#include "c6/treasury.hpp"
 #include "c6/tourism.hpp"
 
 #include <algorithm>
@@ -111,15 +112,16 @@ Index CityYields::GetYieldFromPopulation(Index yield) const {
     if (yield == types.science || yield == types.culture) {
         const auto percent = yield == types.science ? 50 : 30;
         total = multiply(q8(city.GetPopulation()), q8(percent)) / 100;
-    } else if (yield == types.gold && citizens.unassigned > 0) {
-        total = multiply(q8(citizens.unassigned), q8(50)) / 100;
+    } else if (yield == types.gold && citizens.GetNumUnassignedCitizens() > 0) {
+        total = multiply(q8(citizens.GetNumUnassignedCitizens()), q8(50)) / 100;
     }
     return add(total, multiply(effects.at(yield).extra_per_population_q8, q8(city.GetPopulation())));
 }
 
 // Linux XP2 RVA 0x2889060
 Index CityYields::GetGoldFromCitizens() const {
-    return gold_per_citizen > 0 ? q8(product(city.GetPopulation(), gold_per_citizen)) : 0;
+    const auto amount = gold ? gold->gold_per_citizen : gold_per_citizen;
+    return amount > 0 ? q8(product(city.GetPopulation(), amount)) : 0;
 }
 
 // Linux XP2 RVA 0x26ac150

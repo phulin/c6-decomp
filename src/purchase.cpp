@@ -204,19 +204,105 @@ Int CityPurchase::CalculatePurchaseCostFromProductionCost(Int cost, Yield yield)
     return yield == Yield::gold ? Add(base, base) : base;
 }
 
+// Linux XP2 RVA 0x2887a50
+void CityGold::Initialize(const found_city::Record& city, GoldDefinitions count) {
+    record = &city;
+    gold_per_citizen = 0;
+    purchase_districts = false;
+    plot_cost_modifier = siphoned_gold = 0;
+    unit_discount.assign(count.units, 0);
+    building_discount.assign(count.buildings, 0);
+    district_discount.assign(count.districts, 0);
+    terrain_modifiers.assign(count.terrains, 0);
+    building_faith.assign(count.buildings, 0);
+    unit_faith.assign(count.units, 0);
+}
+
+// Linux XP2 RVA 0x2889700
+const found_city::Record& CityGold::GetCity() const {
+    if (!record) throw std::logic_error("City gold requires a parent city");
+    return *record;
+}
+
+// Linux XP2 RVA 0x2423020
+void CityGold::ChangeUnitCostModifier(Int index, Int delta) {
+    auto& value = unit_discount.at(index);
+    value = Add(value, delta);
+}
+
+// Linux XP2 RVA 0x241feb0
+void CityGold::ChangeBuildingCostModifier(Int index, Int delta) {
+    auto& value = building_discount.at(index);
+    value = Add(value, delta);
+}
+
+// Linux XP2 RVA 0x242ae40
+void CityGold::ChangeDistrictCostModifier(Int index, Int delta) {
+    auto& value = district_discount.at(index);
+    value = Add(value, delta);
+}
+
+// Linux XP2 RVA 0x2428540
+void CityGold::ChangeGoldFromCitizens(Int delta) {
+    gold_per_citizen = Add(gold_per_citizen, delta);
+}
+
+// Linux XP2 RVA 0x2888100
+void CityGold::SetUnitFaithPurchaseByTag(const std::string& tag, bool enable,
+    std::span<const TrainingDefinition> definitions, const TagRepository& tags, bool heroes_active) {
+    for (std::size_t i = 0; i < definitions.size(); ++i) {
+        const auto& unit = definitions[i];
+        if (heroes_active && unit.hero_class != -1) continue;
+        if (!tags.HasTag(unit.hash, tag)) continue;
+        auto& grants = unit_faith.at(i);
+        grants = Add(grants, enable ? 1 : -1);
+    }
+}
+
+// Linux XP2 RVA 0x28881d0
+void CityGold::SetBuildingFaithPurchaseEnabled(Int index, bool enable) {
+    if (index == -1) return;
+    auto& grants = building_faith.at(index);
+    grants = Add(grants, enable ? 1 : -1);
+}
+
+// Linux XP2 RVA 0x2888220
+void CityGold::SetBuildingFaithPurchaseByDistrict(Int district, bool enable,
+    std::span<const BuildingDefinition> definitions) {
+    for (std::size_t i = 0; i < definitions.size(); ++i) {
+        const auto prerequisite = definitions[i].rules.prerequisite_district;
+        if (prerequisite == -1 || prerequisite != district) continue;
+        auto& grants = building_faith.at(i);
+        grants = Add(grants, enable ? 1 : -1);
+    }
+}
+
+// Linux XP2 RVA 0x2888410
+bool CityGold::IsUnitFaithPurchaseEnabled(Int index) const {
+    return index != -1 && unit_faith.at(index) > 0;
+}
+
+// Linux XP2 RVA 0x2888460
+bool CityGold::IsBuildingFaithPurchaseEnabled(Int index) const {
+    return index != -1 && building_faith.at(index) > 0;
+}
+
 // Linux XP2 RVA 0x2889710
 Int CityPurchase::GetUnitCostModifier(Int index) const {
-    return unit_discount.empty() ? 0 : unit_discount.at(index);
+    const auto& list = gold ? gold->unit_discount : unit_discount;
+    return list.empty() ? 0 : list.at(index);
 }
 
 // Linux XP2 RVA 0x2889740
 Int CityPurchase::GetBuildingCostModifier(Int index) const {
-    return building_discount.empty() ? 0 : building_discount.at(index);
+    const auto& list = gold ? gold->building_discount : building_discount;
+    return list.empty() ? 0 : list.at(index);
 }
 
 // Linux XP2 RVA 0x2889770
 Int CityPurchase::GetDistrictCostModifier(Int index) const {
-    return district_discount.empty() ? 0 : district_discount.at(index);
+    const auto& list = gold ? gold->district_discount : district_discount;
+    return list.empty() ? 0 : list.at(index);
 }
 
 // Linux XP2 RVA 0x2887bc0
@@ -268,23 +354,25 @@ Int CityPurchase::GetDistrictPurchaseCost(Yield yield, Int index) const {
 
 // Linux XP2 RVA 0x2422180
 void CityPurchase::ChangePlotCostModifier(Int delta) noexcept {
-    plot_cost_modifier = Add(plot_cost_modifier, delta);
+    auto& value = gold ? gold->plot_cost_modifier : plot_cost_modifier;
+    value = Add(value, delta);
 }
 
 // Linux XP2 RVA 0x242cad0
 void CityPurchase::ChangePlotCostTerrainModifier(Int terrain, Int delta) {
-    auto& entry = terrain_modifiers.at(terrain);
+    auto& entry = (gold ? gold->terrain_modifiers : terrain_modifiers).at(terrain);
     entry = Add(entry, delta);
 }
 
 // Linux XP2 RVA 0x28897c0
 Int CityPurchase::GetPlotCostModifier() const noexcept {
-    return plot_cost_modifier;
+    return gold ? gold->plot_cost_modifier : plot_cost_modifier;
 }
 
 // Linux XP2 RVA 0x28897d0
 Int CityPurchase::GetPlotCostTerrainModifier(Int terrain) const {
-    return terrain_modifiers.empty() ? 0 : terrain_modifiers.at(terrain);
+    const auto& list = gold ? gold->terrain_modifiers : terrain_modifiers;
+    return list.empty() ? 0 : list.at(terrain);
 }
 
 // Linux XP2 RVA 0x28884b0
@@ -386,12 +474,12 @@ bool Treasury::CanAffordPlot(std::uint32_t id, PlotCoord location, const CityPur
 
 // Linux XP2 RVA 0x2428500
 void CityPurchase::SetCanPurchaseDistricts(bool value) noexcept {
-    purchase_districts = value;
+    (gold ? gold->purchase_districts : purchase_districts) = value;
 }
 
 // Linux XP2 RVA 0x2705c40
 bool CityPurchase::CanPurchaseDistricts() const noexcept {
-    return purchase_districts;
+    return gold ? gold->purchase_districts : purchase_districts;
 }
 
 // A caller with an external governor effects manager can supply its own count.

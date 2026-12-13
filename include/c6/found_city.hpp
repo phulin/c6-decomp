@@ -351,6 +351,7 @@ struct World {
     std::map<Id, Era> eras{}; // StartEra entries keyed by configured era index.
     Id minimum_range = 3, center_district = -1, game_era = 0;
     std::vector<bool> capital_buildings{};
+    std::vector<UnitBuildingPrerequisite> unit_building_prerequisites{};
     BuildingStats* stats = nullptr;
     bool unserializing = false;
     const identity::Context* identities = nullptr;

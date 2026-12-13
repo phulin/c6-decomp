@@ -50,6 +50,7 @@ struct CityPurchase {
     std::vector<std::int32_t> terrain_modifiers{};
     std::function<void(PlotCoord)> plot_report{}; // Event 0x418bc436 / 0x77d19dc2.
     std::function<void(const Map::Plot&)> plot_signal{}; // Game +0x10e0.
+    CityGold* gold = nullptr; // Live city modifiers replace the standalone lists and plot permissions.
 
     void ChangePlotCostModifier(std::int32_t delta) noexcept;
     void ChangePlotCostTerrainModifier(std::int32_t terrain, std::int32_t delta);

@@ -74,6 +74,30 @@ copies the current buildings, slots and extra slot counts. Supply
 [production](production.md) binding's slots or the city's local store.
 Use matching capital flags in the founding and building definitions.
 
+The second snapshot uses the [building copy constructor](functions/city_components.tsv)
+at `0x28638e0`. It copies the location, pillage flag, era, supported unit
+count, Great Work buildings, extra slots and name overrides. Its ordinary
+yield modifier and change lists start empty. The destination keeps its city
+binding and its city-state, feature and wonder adjustments.
+
+The pinned XP2 disassembly extends the seven-field summary in
+`c6-re/evidence/linux/city-capture-annotations.json`. Within the recorded
+`0x9e` bytes of `CopyBuildings`, the call at `0x28648ff` and the tail
+jump at `0x2864919` both resolve to the yield vector move assignment
+at `0x28695f0`. The two moves replace the recipient's ordinary modifier
+and change lists with the snapshot's lists. Direct synthetic tests cover
+both empty and populated lists, name and slot ownership, and replacement
+era propagation.
+
+City creation takes the building count from `capital_buildings` and
+applies `unit_building_prerequisites` in definition order. Reset keeps
+extra-slot grants. It clears the supplied live work and yield lists.
+The citizen component starts with all 37 city indices and resizes the
+focus lists while retaining existing flags. A supplied command focus span
+overrides the city's focus. With building production bound, `RefreshViews`
+updates wonder counts for loyalty and the wonder flag for religion,
+including pillaged wonders. Call it after changing those buildings.
+
 The source's typed property map is saved before destruction. At
 `0x26ac370` the transfer manager looks up only `0x64a77ab9` and overlays
 that entry on the new record if present. The optional `save_properties`

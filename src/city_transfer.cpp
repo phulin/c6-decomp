@@ -16,6 +16,15 @@
 
 namespace c6::city_transfer {
 
+// Linux XP2 RVA 0x28638e0
+BuildingEntry::BuildingEntry(const Record& source, const relics::Buildings& slots) {
+    buildings.Initialize(source, source.buildings.entries.size());
+    buildings.entries = source.buildings.entries;
+    works = slots.GetGreatWorkBuildings();
+    extra = slots.extra;
+    buildings.names = source.buildings.names;
+}
+
 Record* World::Find(WorkerCityID key) const {
     const auto p = cities.players.find(key.owner);
     if (p == cities.players.end()) return nullptr;
@@ -89,6 +98,10 @@ void World::RefreshViews() {
             auto& city = cities.players.at(p.id).cities.at(id);
             if (city.identity.capital) p.capital = &city.identity;
             city.identity.trade_city = &city.trade;
+            if (const auto* production = city.queue.effects.buildings) {
+                city.identity.wonders = city.buildings.GetNumWonders(production->definitions);
+                city.view.has_wonder = city.buildings.HasAnyWonders(production->definitions);
+            }
             identities.push_back(&city.identity);
             alive.push_back(&city.faith);
             if (eras) eras->players.at(p.id).cities.try_emplace(id, city.identity, city.growth);
@@ -835,8 +848,8 @@ void replace_buildings(World& world, Record& city, const std::vector<relics::Gre
                 world.GreatWorks(city).AddGreatWorkSlots(replacement, world.culture->rules);
         }
         buildings.SetBuildingLocation(i, -1, production);
-        if (valid) buildings.entries[replacement].era_created = buildings.entries[i].era_created;
-        buildings.entries[i].era_created = -1;
+        if (valid) buildings.SetEraCreated(replacement, buildings.GetEraCreated(i));
+        buildings.SetEraCreated(i, -1);
         for (const auto& row : saved) {
             if (row.building != i) continue;
             for (const auto& slot : row.slots) {
@@ -934,7 +947,7 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     const bool capital = old.IsCapital();
     const bool original_capital = old.original_capital;
     const Int original_owner = GetOriginalOwner(old);
-    const auto saved_works = GreatWorks(old).works;
+    const auto saved_works = GreatWorks(old).GetGreatWorkBuildings();
     if (!culture) {
         for (const auto& row : saved_works)
             if (std::ranges::any_of(row.slots, [](const auto& slot) { return slot.work != -1; }))
@@ -985,9 +998,7 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     const auto* old_defense = center_defense(old);
     const Int garrison = old_defense ? old_defense->GetDamage(TurnDistrict::garrison) : state(old).garrison_damage;
     const Int outer = old_defense ? old_defense->GetDamage(TurnDistrict::outer) : state(old).outer_damage;
-    auto buildings = old.buildings;
-    auto works = GreatWorks(old).works;
-    auto extra = GreatWorks(old).extra;
+    BuildingEntry buildings(old, GreatWorks(old));
     auto faith = old.GetReligion();
     const auto previous = old.GetCulturalIdentity().accumulated;
     if (dominant_unit(*this, location)) {
@@ -1039,10 +1050,8 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     for (const auto& d : districts) restore_district(*this, *city, d, type);
 
     if (effects.report_block) effects.report_block(*city, 0xe05ec908, true);
-    city->buildings = std::move(buildings);
     auto& slots = GreatWorks(*city);
-    slots.works = std::move(works);
-    slots.extra = std::move(extra);
+    city->buildings.CopyBuildings(std::move(buildings), slots, city->yields ? &*city->yields : nullptr);
     if (culture) city->identity.great_works = slots.GetNumGreatWorks(*culture);
     for (Int id : removed) spy_operations::RemoveGreatWork(slots, id, *culture);
     replace_buildings(*this, *city, saved_works);
