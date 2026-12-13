@@ -20,6 +20,7 @@ congress::EmergencyStore::Key MakeEmergencyReference(Id target, Id type, Id star
 
 // Managers and the owner pool must outlive their bound callbacks and owners.
 void BindGameObjects(EventRules&);
+void BindCongressObjects(EventRules&, congress::Manager&);
 void BindAllianceObjects(Objects&, AllianceEffects&);
 void BindRouteObjects(Objects&, collections::TradeRoster&, trade::Manager&);
 

@@ -60,6 +60,19 @@ void BindGameObjects(EventRules& rules) {
     };
 }
 
+void BindCongressObjects(EventRules& rules, congress::Manager& manager) {
+    auto& objects = rules.objects;
+    auto& system = rules.system;
+    manager.attach_modifier = [&objects, &system](const std::string& name, const char* key,
+                                                 const std::string& value, bool activate) {
+        system.AttachModifier(MakeCongressObject(objects), name,
+                              ModifierArguments{{key ? key : "", value}}, activate);
+    };
+    manager.destroy_congress_object = [&objects, &system] {
+        system.ObjectDestroyed(MakeCongressObject(objects));
+    };
+}
+
 void BindAllianceObjects(Objects& objects, AllianceEffects& effects) {
     effects.make_object = [&objects](const collections::AllianceReference& key) {
         return MakeObject(objects, key);

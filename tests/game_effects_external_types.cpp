@@ -4,9 +4,87 @@
 #include "c6/governor_effects.hpp"
 #include "c6/relations.hpp"
 #include "c6/trade_collections.hpp"
+#include "c6/production_modifiers.hpp"
+#include "c6/purchase.hpp"
 #include "effect_owner_fixture.hpp"
 
+namespace {
+void resolution_prices() {
+    using namespace c6::modifiers;
+    OwnerFixture f;
+    PlayerUnitProduction units;
+    units.entries.resize(1);
+    units.entries[0].cost = 100;
+    TrainingDefinition defs[1]{};
+    UnitTraining training{defs, units, &f.city.city};
+    auto& queue = f.city.queue;
+    queue.effects.units = &training;
+    Treasury treasury{0};
+    religion::FaithInputs inputs{.world = f.faith, .cities = {}};
+    CityPurchase purchase{queue, 0, treasury, f.religion, inputs, f};
+    ModifierSystem system;
+    EventRules rules{f.objects, system};
+    congress::Manager manager;
+    ev::BindCongressObjects(rules, manager);
+    const auto owner = ev::MakeCongressObject(f.objects);
+    auto collection = std::make_shared<CollectionFactory>();
+    collection->type = 1;
+    collection->create = [](const Object& object) {
+        auto result = std::make_shared<Owner>();
+        result->Initialize(object);
+        return result;
+    };
+    auto factory = std::make_shared<EffectFactory>();
+    factory->type = 2;
+    factory->create = [&](const Definition& def, const Object& object) {
+        check(object == owner, "resolution attached to Congress");
+        const auto& args = def->GetArguments();
+        check(args.size() == 2 && args[0].name == "Amount" && args[1].name == "YieldType",
+              "Congress supplies the selected yield alongside the base amount");
+        production_modifiers::AdjustPlayerBuffUnitProductionYield buff;
+        const auto yield = args[1].value == "YIELD_PRODUCTION" ? 1 : 2;
+        check(buff.Initialize({.amount_q8 = std::stoi(args[0].value) * 256, .yield = yield}),
+              "initialize resolution price effect");
+        Effect effect;
+        effect.apply = [&, buff](const Object&, int) { return buff.Apply(units); };
+        effect.remove = [&, buff](const Object&, int) { return buff.Remove(units); };
+        return effect;
+    };
+    system.GetLibrary().factories[3] = std::make_shared<DynamicModifierFactory>(Resolve{}, collection, factory);
+    for (const auto& [name, amount] : {std::pair{"discount", "50"}, {"premium", "-100"}}) {
+        auto def = std::make_shared<SimpleModifierDefinition>();
+        def->id = name;
+        def->type = 3;
+        def->arguments.emplace_back("Amount", amount);
+        system.AddModifierDefinition(def);
+    }
+    const auto kind = congress::TargetKind::yield;
+    manager.target_definitions[kind] = {{71, "YIELD_PRODUCTION"}, {72, "YIELD_GOLD"}};
+    manager.definitions = {{8, 108}};
+    manager.definitions.front().effects = {{1, "discount"}, {2, "premium"}};
+    congress::Resolution r(8, kind);
+    r.winner = 0;
+    r.options[0] = 1;
+    r.target->final_target = 71;
+    manager.ApplyResolution(r);
+    check(system.GetModifiersOwnedBy(owner).size() == 1 && queue.GetUnitProductionCost(0, 0) == 50 &&
+          purchase.GetUnitPurchaseCost(PurchaseYield::gold, 0, 0) == 400, "production discount only");
+    manager.RemoveEffects();
+    check(system.GetModifiersOwnedBy(owner).empty() && queue.GetUnitProductionCost(0, 0) == 100,
+          "session expiry removes the production discount");
+    r.options[0] = 2;
+    r.target->final_target = 72;
+    manager.ApplyResolution(r);
+    check(queue.GetUnitProductionCost(0, 0) == 100 &&
+          purchase.GetUnitPurchaseCost(PurchaseYield::gold, 0, 0) == 800, "gold premium only");
+    manager.RemoveEffects();
+    check(purchase.GetUnitPurchaseCost(PurchaseYield::gold, 0, 0) == 400 &&
+          units.GetFavoredProductionYield() == PurchaseYield::none, "gold premium expires");
+}
+} // namespace
+
 int main() {
+    resolution_prices();
     OwnerFixture f;
     auto& objects = f.objects;
     modifiers::ModifierSystem system;

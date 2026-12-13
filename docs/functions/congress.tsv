@@ -298,7 +298,7 @@ rva	implementation	test	status	limits
 0x2c4ab50	c6::congress::Manager::CalculateCO2Favor	tests/congress.cpp test_rates	implemented	Live climate when bound, otherwise supplied totals.
 0x2c4abd0	c6::congress::Manager::CalculateOriginalCapitalFavor	tests/congress.cpp test_rates	implemented	Supplied city ownership records
 0x2c4ad00	c6::congress::Manager::StoreFavorEnteringCongress	tests/congress.cpp test_player	implemented	-
-0x2c4ad50	c6::congress::Manager::RemoveEffects	tests/congress.cpp test_target_session	implemented	Modifier system callback for Congress object destruction
+0x2c4ad50	c6::congress::Manager::RemoveEffects	tests/congress.cpp test_target_session, tests/game_effects_external_types.cpp resolution_prices	implemented	BindCongressObjects expires modifiers on the shared Congress owner
 0x2c4adb0	c6::congress::Manager::OnPlayerTurnStarted	tests/congress.cpp test_activation, tests/turn.cpp test_bound_congress	implemented	External report and notification delivery
 0x2c4b400	c6::congress::Manager::DiscussionToEmergency(Int, Int)	tests/congress.cpp test_activation	implemented	Resolved emergency index
 0x2c4b460	c6::congress::Manager::OnNewPhaseStarted	tests/congress.cpp test_regular, test_target_session	implemented	Ordered definitions and live emergency state, stock or supplied validation, signals via callbacks
@@ -306,7 +306,7 @@ rva	implementation	test	status	limits
 0x2c4c2c0	c6::congress::Manager::FindDiscussionInjections	tests/congress.cpp test_injections	implemented	Resolved discussion and emergency definitions
 0x2c4c480	c6::congress::Manager::FindResolutionOptions	tests/congress.cpp test_resolution, test_target_session	implemented	Supplied definitions, live per-voter targets
 0x2c4c4d0	c6::congress::Manager::OnPhaseEnded	tests/congress.cpp test_regular, test_target_session	implemented	Supplied modifier and notification subscribers, optional emergency manager
-0x2c4c750	c6::congress::Manager::ApplyResolution	tests/congress.cpp test_winner, test_target_session	implemented	Congress modifier hook receives argument name and target type string
+0x2c4c750	c6::congress::Manager::ApplyResolution	tests/congress.cpp test_winner, test_target_session, tests/game_effects_external_types.cpp resolution_prices	implemented	BindCongressObjects supplies the target argument to the registered modifier factory
 0x2c4c9b0	c6::congress::Manager::RefundVotes	tests/congress.cpp test_winner, tests/elimination.cpp test_diplomatic_victory	implemented	Live Stats, supplied hook or standalone balance
 0x2c4cbd0	c6::congress::Manager::GetDiscussionsToApplyThisTurn	tests/congress.cpp test_sessions	implemented	-
 0x2c4ccc0	c6::congress::Manager::EditDiscussionToEmergency	tests/congress.cpp test_activation	implemented	Resolved emergency index
