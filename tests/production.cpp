@@ -1776,9 +1776,14 @@ void CheckProjectCosts() {
           "project cost uses higher progress and discards fractions before speed adjustment");
     def.model = 8;
     def.parameter = 7;
-    def.cost_group = 10;
+    Check(!f.work.GetProjectCostGroup(0), "missing project property");
+    def.cost_group = "";
+    Check(f.work.GetProjectCostGroup(0) == UINT32_MAX, "present empty group is hashed");
+    def.cost_group = std::string("Alpha\0Beta", 10);
+    const auto group = c6::initialization::MakeHash("Alpha");
+    Check(f.work.GetProjectCostGroup(0) == group, "project group uses NUL-terminated text");
     Check(q.GetProjectProductionCost(0) == 15 && stats.groups.empty(), "absent group preserves base cost");
-    stats.groups[10] = 2;
+    stats.groups[group] = 2;
     Check(q.GetProjectProductionCost(0) == 36 && q.GetProjectProductionMultiplier(0) == 256,
           "cost group increment and base multiplier");
     q.project_multipliers_q8[0] = 301;
@@ -2012,7 +2017,7 @@ void CheckProjectCompletion() {
     def.consumed_buildings = consumed;
     def.visual_building = 0;
     def.create_building = 2;
-    def.cost_group = 77;
+    def.cost_group = "shared";
     work.move_capital_project = 0;
     q.SetConstructionPlot(0, 502);
     f.buildings.entries[1] = {503, 2, true};
@@ -2043,7 +2048,7 @@ void CheckProjectCompletion() {
     Check(!q.CheckIfProjectFinished({}, status) && status.cost == 10, "unfinished project");
     q.projects_q8[0] = 2561;
     Check(q.CheckIfProjectFinished({}, status) && status.progress_q8 == 2561 && !q.projects_q8[0] &&
-          f.stats.groups.at(77) == 1 && f.stats.GetNumProjectsAdvanced(0) == 1 &&
+          f.stats.groups.at(c6::initialization::MakeHash("shared")) == 1 && f.stats.GetNumProjectsAdvanced(0) == 1 &&
           !f.buildings.HasBuilding(0) && f.buildings.HasBuilding(2) &&
           log == std::vector<int>{1, 2, 3, 4, 5, 6, 7}, "project completion order");
     work.report = {};

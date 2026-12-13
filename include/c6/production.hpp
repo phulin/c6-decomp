@@ -760,6 +760,7 @@ struct ZoningDefinition {
     bool present = true;
     std::optional<std::int32_t> hit_points{};
     std::optional<std::uint32_t> replaces_hash{};
+    bool city_center = false;
 };
 
 struct DistrictCreationUnit {
@@ -1009,7 +1010,8 @@ struct ProjectStartCost {
 
 struct ProjectDefinition {
     std::string type{};
-    std::uint32_t hash = 0, cost_group = 0;
+    std::uint32_t hash = 0;
+    std::optional<std::string> cost_group{}; // Project property 0x49a686f6.
     std::int32_t cost = 0, model = -1, parameter = 0;
     std::int32_t visual_building = -1, create_building = -1;
     std::span<const ProjectConversion> conversions{};
@@ -1053,6 +1055,7 @@ enum class ProjectEvent : std::uint32_t {
 struct ProjectProduction {
     std::span<const ProjectDefinition> definitions;
     ProjectStats& stats;
+    [[nodiscard]] std::uint32_t GetProjectCostGroup(std::int32_t index) const;
     ProductionCosts scaling{};
     CityYields* yields = nullptr;
     std::int32_t conversion_bonus_percent = 0;

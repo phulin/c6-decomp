@@ -1,4 +1,5 @@
 #include "c6/eras.hpp"
+#include "c6/game_components.hpp"
 #include "construction_fixture.hpp"
 
 #include <iostream>
@@ -74,6 +75,23 @@ struct Fixture : init::Effects {
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override {}
 };
+
+void TestEmergencyGold() {
+    Fixture f;
+    components::EconomicRules rules;
+    const auto gold = [&](Int rate) { return rules.GetGoldPerPlayerForEmergency(f.world, rate); };
+    f.people.current_era = -1;
+    check(!gold(35), "no world era");
+    f.people.current_era = 8;
+    check(!gold(35), "missing definition");
+    f.people.current_era = 0;
+    check(gold(35) == 35 * 256, "chronology one at index zero");
+    f.people.current_era = 1;
+    check(!gold(35), "chronology zero at index one");
+    f.people.current_era = 2;
+    check(gold(35) == 70 * 256 && gold(-3) == -6 * 256 && gold(INT32_MAX) == -512,
+          "signed whole product converted to Q8 with wrap");
+}
 
 void TestScoreModifiers() {
     Fixture f;
@@ -761,6 +779,7 @@ void TestTransition() {
 
 int main() {
     try {
+        TestEmergencyGold();
         TestScoreModifiers();
         TestScoreSignals();
         TestSpyMission();

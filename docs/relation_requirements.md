@@ -12,6 +12,16 @@ Bind both modifier interfaces and keep the player roster, game turn and relation
 
 The player war query uses the same validity, alive and relation checks as the placement implementation. The host supplies alive status without a placement map. Missing player bindings safely fail checks that assume native player pointers.
 
+## Culture bombs
+
+Bind the same `RelationQueries` to [tile acquisition](builder.md#culture-bombs)
+and `CultureBombed`. At `0x23782c0` the subject is the acquiring player.
+A positive signed tile count against the context player returns `AlwaysMet`.
+Missing interfaces and nonpositive counts give `NotMet`. At `0x23fedf0`
+the event adapter forwards the first and last arguments. The check at
+`0x2378330` refreshes the state only for that ordered pair. The counter
+is already incremented when listeners run.
+
 ## Neighbors and declarations
 
 `WarQueries` uses the same diplomatic relation table as the treaty context. Supply the live player span on the treaties, the living major span for major-only checks, city locations and the active emergency store.

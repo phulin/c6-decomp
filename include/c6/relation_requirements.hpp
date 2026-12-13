@@ -5,6 +5,7 @@
 #include <set>
 #include <span>
 
+namespace c6 { struct PlotCoord; }
 namespace c6::congress { struct Emergency; struct EmergencyStore; }
 namespace c6::deals { struct Instance; }
 namespace c6::diplomacy { struct DiplomaticRelations; struct PlayerDiplomacy; struct WarContext; }
@@ -24,6 +25,7 @@ struct RelationQueries {
     // The HAS_MET_AND_BEEN_TO_WAR blackboard cell belongs to the context player.
     std::set<std::pair<Int, Int>> met_at_war{};
     Pair met{}, peace{};
+    Signal<Int, const PlotCoord&, const PlotCoord&, Int, Int, Int> culture_bombed{};
     Signal<const PlayerView&, const PlayerView&, Int, bool> war{};
     Signal<const PlayerView*> started{};
     Alliance allied{}, ended{}, leveled{};
@@ -46,6 +48,14 @@ protected:
     bool ContextInPair(View, View) const;
     bool SubjectInPair(View, View) const;
     RelationQueries& world_;
+};
+
+class CultureBombed final : public RelationRequirement {
+public:
+    using RelationRequirement::RelationRequirement;
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnCultureBombed(Int owner, Int previous);
 };
 
 class PlayerHasMet final : public RelationRequirement {

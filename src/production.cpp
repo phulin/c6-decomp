@@ -1672,6 +1672,12 @@ bool OuterDefenseRepair::ApplyOuterDefenseHealing(std::int32_t amount_q8) const 
     return finished;
 }
 
+// Linux XP2 RVA 0x26adb20
+std::uint32_t ProjectProduction::GetProjectCostGroup(std::int32_t index) const {
+    const auto& property = definitions[index].cost_group;
+    return property ? initialization::MakeHash(property->c_str()) : 0;
+}
+
 // Linux XP2 RVA 0x2855620
 std::int32_t CityBuildQueue::GetProjectProductionCost(std::int32_t index) const {
     const auto& work = *effects.projects;
@@ -1686,9 +1692,10 @@ std::int32_t CityBuildQueue::GetProjectProductionCost(std::int32_t index) const 
     } else if (def.model == 1) {
         cost = scaling.ComputeCostEscalation(1, cost, def.parameter,
             std::max(scaling.tech_percent, scaling.civic_percent));
-    } else if (def.model == 8 && def.cost_group) {
-        const auto found = work.stats.groups.find(def.cost_group);
-        if (found != work.stats.groups.end() && found->second > 0)
+    } else if (def.model == 8) {
+        const auto group = work.GetProjectCostGroup(index);
+        const auto found = work.stats.groups.find(group);
+        if (group && found != work.stats.groups.end() && found->second > 0)
             cost = scaling.ComputeCostEscalation(8, cost, def.parameter, found->second);
     }
     return AdjustWholeForGameSpeed(scaling.economic, cost);
@@ -1938,8 +1945,8 @@ bool CityBuildQueue::PostCreateProject(std::int32_t index) {
     auto& work = *effects.projects;
     const auto& def = work.definitions[index];
     work.stats.ProjectAdvanced(index);
-    if (def.cost_group) {
-        auto& count = work.stats.groups[def.cost_group];
+    if (const auto group = work.GetProjectCostGroup(index)) {
+        auto& count = work.stats.groups[group];
         count = Add(count, 1);
     }
     const auto visual = def.visual_building;

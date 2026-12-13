@@ -572,7 +572,9 @@ construction progress, completion and post-completion handlers.
   `0x2bd4580` register a nuclear reactor at its stored location, query
   the culture bomb trigger and apply the trigger at the supplied site.
   The trigger returns an optional flag. An engaged false flag still
-  causes a bomb. Bind the fallout manager on the wonder world or through
+  causes a bomb. For both buildings and districts, call
+  [CultureBomb::BindConstruction](builder.md#culture-bombs) to use the
+  owning player's triggers. Bind the fallout manager on the wonder world or through
   the pillage context. Next come Flood Barrier, bridge, canal and
   [wonder effects](wonders.md).
 * For a Flood Barrier, the lowland progress visitor at `0x2bd7250` skips
@@ -860,8 +862,10 @@ the previous front's remaining cost.
   adding progress. A major owner's removal hook at `0x285a1a0` can also
   release reservations after progress clears.
 * Project cost at `0x2855620` uses model 1 for technology or civic progress
-  and model 8 for a positive player cost-group count. Supply the resolved
-  group key from property `0x49a686f6`, zero for none. A granted building's
+  and model 8 for a positive player cost-group count. Supply the optional
+  string property `0x49a686f6` in `ProjectDefinition::cost_group`. At
+  `0x26adb20` a missing property yields zero. A present string goes through
+  `MakeHash`, even when empty. Completion uses the same key. A granted building's
   multiplier affects project progress. Conversions use the smaller of the
   entire cost and unscaled incoming amount, including old carry. They
   skip production. Each signed percent goes through Q8 division, then

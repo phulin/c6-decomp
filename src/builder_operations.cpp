@@ -872,7 +872,7 @@ void BuildImprovementAdjacent::Start(ops::Manager& manager, const ops::Node& nod
             routes->SetRouteType(target, route, -1);
         }
         bool capture_owned;
-        if (world.State(unit.owner).IsCultureBombTrigger(type, &capture_owned))
+        if (world.game.grants.players.at(unit.owner).culture.IsImprovementCultureBombTrigger(type, &capture_owned))
             world.culture_bomb(unit.operations.location, capture_owned);
         manager.Send({ops::EventType::started, hash, type});
         world.ReportBuild(manager, unit);

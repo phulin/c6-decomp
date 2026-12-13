@@ -11,6 +11,13 @@ game initialization and the new-game pass. The research graph bindings
 still take precedence at their configured indices. Without a registry,
 the existing Effects calls supply these passes.
 
+The `ECONOMIC` rule factory can return `components::EconomicRules`.
+The pinned debug type identifies the unsigned last-read version cleared by
+`0x2be2e50`. Post-load leaves it alone. At `0x2be51e0` emergency gold per
+player uses the current era's chronology multiplied by the supplied
+`EMERGENCY_GOLD_PER_MEMBER_PER_ERA` parameter, converted to signed Q8.
+A missing era yields zero. Payment and assignment remain external.
+
 The game and map class names here refer to component ownership. The
 generated plot geometry stays in the initializer's separate map binding.
 Factories can return adapters over existing managers. Use `resolve_map`

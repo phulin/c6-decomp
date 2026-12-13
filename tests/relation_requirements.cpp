@@ -65,6 +65,42 @@ struct WarFixture : Fixture {
     }
 };
 
+void culture_bombed() {
+    Fixture f;
+    auto& signal = f.r.culture_bombed;
+    auto& attacker = f.diplomacy[1];
+    f.diplomacy[0].ChangeNumTilesCultureBombed(1, 1);
+    {
+        CultureBombed rule(f.q, f.r);
+        check(rule.Initialize(f.params) && !rule.IsMet() && !signal.Empty(),
+              "subject must have taken tiles from context");
+        check(rule.OnInitialize(f.params), "replace the acquisition subscription");
+        attacker.ChangeNumTilesCultureBombed(0, 1);
+        signal.Emit(0, {1,2}, {3,4}, 1, 0, 1);
+        signal.Emit(1, {1,2}, {3,4}, 0, 0, 2);
+        check(rule.Test() == AlwaysMet && !rule.IsMet(), "ignore reversed pair and unrelated victim");
+        signal.Emit(1, {1,2}, {3,4}, 3, 2, 0);
+        check(rule.GetState() == AlwaysMet, "signal forwards first and last arguments");
+        attacker.ChangeNumTilesCultureBombed(0, -2);
+        rule.OnCultureBombed(1, 0);
+        check(rule.GetState() == NotMet && rule.Test() == NotMet, "signed counter must be positive");
+        attacker.ChangeNumTilesCultureBombed(0, 2);
+        f.views[0] = nullptr;
+        rule.OnCultureBombed(1, 0);
+        check(!rule.IsMet() && rule.Test() == AlwaysMet, "test needs context ID, event needs live context");
+        f.views[0] = &f.a;
+        f.views[1] = nullptr;
+        check(rule.Test() == NotMet, "missing subject");
+        f.views[1] = &f.b;
+        f.params.context.reset();
+        check(rule.Initialize(f.params) && rule.Test() == NotMet, "missing context interface");
+        f.params.context = f.params.subject;
+        f.params.subject.reset();
+        check(rule.Initialize(f.params) && rule.Test() == NotMet, "missing subject interface");
+    }
+    check(signal.Empty(), "release subscriptions at destruction");
+}
+
 void neighbors() {
     WarFixture f;
     PlayerIsNeighbor near(f.q, f.data);
@@ -391,6 +427,7 @@ void emergency_level() {
 } // namespace
 
 int main() try {
+    culture_bombed();
     neighbors();
     declarations();
     deal_events();

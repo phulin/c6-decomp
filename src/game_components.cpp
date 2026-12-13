@@ -1,5 +1,6 @@
 #include "c6/game_components.hpp"
 #include "c6/starting_grants.hpp"
+#include "c6/eras.hpp"
 
 namespace c6::components {
 namespace {
@@ -17,6 +18,20 @@ Id Install(std::vector<Entry>& entries, const char* name, Factory create) {
     return static_cast<Id>(entries.size() - 1);
 }
 } // namespace
+
+// Linux XP2 RVA 0x2be2e50
+void EconomicRules::Initialize() { last_read_version = 0; }
+
+// Linux XP2 RVA 0x2be2e60
+void EconomicRules::InitializePostLoad() {}
+
+// Linux XP2 RVA 0x2be51e0
+Id EconomicRules::GetGoldPerPlayerForEmergency(const eras::GameEras& eras, Id gold_per_member_per_era) const {
+    const auto era = eras.GetCurrentEra();
+    if (static_cast<Hash>(era) >= eras.people.eras.size()) return 0;
+    const auto whole = static_cast<Hash>(eras.people.eras[era].chronology) * gold_per_member_per_era;
+    return static_cast<Id>(whole << 8);
+}
 
 // Linux XP2 RVA 0x2bec560
 void RuleManager::Register(const char* name, Factory create) {

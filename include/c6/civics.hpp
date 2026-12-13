@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-namespace c6 { struct PlayerDistrictProduction; }
+namespace c6 { struct PlayerDistrictProduction; struct ZoningDefinition; }
 namespace c6::initialization { struct Player; }
 namespace c6::tourism { struct City; struct Player; }
 namespace c6::policies {
@@ -258,6 +258,21 @@ struct CultureBombTrigger {
     bool operator==(const CultureBombTrigger&) const = default;
 };
 
+// Argument processor results. Missing definition references resolve to -1.
+struct AddCultureBombTrigger {
+    CultureBombTrigger trigger{};
+    bool Initialize(const CultureBombTrigger& arguments = {});
+    bool Apply(PlayerCulture&) const;
+    bool Remove(PlayerCulture&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct AllDistrictsCultureBomb {
+    bool Initialize();
+    bool Apply(PlayerCulture&, std::span<const ZoningDefinition>) const;
+    bool Remove(PlayerCulture&, std::span<const ZoningDefinition>) const;
+};
+
 struct GreatWorkObjectTourismModifier {
     GreatWorkObjectTourismModifier();
     std::int32_t type, modifier;
@@ -427,6 +442,7 @@ struct PlayerCulture {
     void RemoveBuildingCultureBombTrigger(std::int32_t type, bool capture_owned);
     void RemoveDistrictCultureBombTrigger(std::int32_t type, bool capture_owned);
     void RemoveImprovementCultureBombTrigger(std::int32_t type, bool capture_owned);
+    [[nodiscard]] bool IsImprovementCultureBombTrigger(std::int32_t type, bool* capture_owned = nullptr) const;
     [[nodiscard]] bool IsBuildingCultureBombTrigger(std::int32_t type, bool* capture_owned = nullptr) const;
     [[nodiscard]] bool IsDistrictCultureBombTrigger(const PlayerDistrictProduction&,
         std::int32_t type, bool* capture_owned = nullptr) const;

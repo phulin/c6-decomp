@@ -9,6 +9,8 @@
 #include <utility>
 #include <vector>
 
+namespace c6::eras { struct GameEras; }
+
 namespace c6::components {
 
 using Id = std::int32_t;
@@ -22,6 +24,13 @@ struct Component {
     virtual void InitializeNewGame() {}
     virtual void InitializePostLoad() {}
     virtual void Uninitialize() {}
+};
+
+struct EconomicRules final : Component {
+    Hash last_read_version = 0;
+    void Initialize() override;
+    void InitializePostLoad() override;
+    [[nodiscard]] Id GetGoldPerPlayerForEmergency(const eras::GameEras&, Id gold_per_member_per_era) const;
 };
 
 using Factory = std::function<std::unique_ptr<Component>()>;

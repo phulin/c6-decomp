@@ -46,6 +46,32 @@ bool RelationRequirement::SubjectInPair(View a, View b) const {
     return Member(ResolvePlayer(GetSubject()), a, b);
 }
 
+// Linux XP2 RVA 0x2378190
+bool CultureBombed::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.culture_bombed.Subscribe(
+        // Linux XP2 RVA 0x23fedf0
+        [this](Int owner, const PlotCoord&, const PlotCoord&, Int, Int, Int previous) {
+            OnCultureBombed(owner, previous);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23782c0
+State CultureBombed::Test() {
+    const auto context = queries_.interface_id(GetContext());
+    const auto* subject = ResolvePlayer(GetSubject());
+    return context && subject && world_.relations.player(subject->player.id).GetNumTilesCultureBombed(*context) > 0
+        ? AlwaysMet : NotMet;
+}
+
+// Linux XP2 RVA 0x2378330
+void CultureBombed::OnCultureBombed(Int owner, Int previous) {
+    const auto* context = ResolvePlayer(GetContext());
+    const auto subject = queries_.interface_id(GetSubject());
+    if (context && subject && *subject == owner && context->player.id == previous) Invalidate();
+}
+
 // Linux XP2 RVA 0x23835a0
 bool PlayerHasMet::OnInitialize(const Parameters&) {
     Disconnect();

@@ -37,7 +37,6 @@ rva	implementation	test	status	limits
 0x2a3dda0	c6::builder::valid_feature::MatchesTechnology	tests/builder.cpp placement_rows	implemented	Prehashed name. Technology hashes supplied in collection order.
 0x2a3ddc0	c6::builder::Parameters::Parameters	tests/builder.cpp placement	implemented	Final flag preserved for subscribers.
 0x2a3e820	c6::builder::Tile::SetDirection	tests/builder.cpp placement	implemented	Direction property represented by optional unsigned mask.
-0x2a78b50	c6::builder::Player::IsCultureBombTrigger	tests/builder.cpp effects	implemented	Resolved improvement references in trigger order.
 0x2b1d000	c6::builder::Player::AddImprovement	tests/builder.cpp placement	implemented	-
 0x2b1d090	c6::builder::Player::RemoveImprovement	tests/builder.cpp placement	implemented	-
 0x2b6cc50	c6::builder::World::GetResourceExtractableAt(Id, Plot*)	tests/builder.cpp resources	implemented	Live plot and resolved district.
@@ -50,8 +49,12 @@ rva	implementation	test	status	limits
 0x2bc9260	c6::builder::World::SetImprovementOwner	tests/builder.cpp placement, revealed_improvements, tests/improvement_entry.cpp live_sight	implemented	Live visibility or supplied subscriber.
 0x2bca4a0	c6::builder::World::IsAdjacentNotOwnedByPlayer	tests/builder.cpp adjacency	implemented	-
 0x2bca5a0	c6::builder::World::GetCountImprovementsAdjacent	tests/builder.cpp adjacency	implemented	-
-0x2be46c0	c6::builder::CultureBomb::DoCultureBombAt	tests/builder.cpp culture_bombs	implemented	Supplied maximum purchase range and notification dispatcher.
-0x2be4ab0	c6::builder::CultureBomb::AcquireCultureBombTile	tests/builder.cpp culture_bombs, tests/builder_operations.cpp captured_improvement	implemented	Uses founding annexation and supplied district, queue, diplomacy and signal callbacks.
+0x2be46c0	c6::builder::CultureBomb::DoCultureBombAt	tests/builder.cpp culture_bombs, construction_bombs	implemented	Supply maximum purchase range and notification dispatcher.
+0x2be4a30	c6::builder::CultureBombRecord::CultureBombRecord()	tests/builder.cpp bomb_records	implemented	Initialize location. Local previous owner sentinel until assigned.
+0x2be4ab0	c6::builder::CultureBomb::AcquireCultureBombTile	tests/builder.cpp culture_bombs, construction_bombs, tests/builder_operations.cpp captured_improvement	implemented	Live ownership, production, conversion and relation signal with bound managers. Optional removal hooks.
+0x2be5400	c6::builder::CultureBombRecord::SamePlayer	tests/builder.cpp bomb_records	implemented	-
+0x2be5410	c6::builder::CultureBombRecord::CultureBombRecord(copy)	tests/builder.cpp bomb_records	implemented	-
+0x2be5540	c6::builder::CultureBombRecord::CultureBombRecord(move)	tests/builder.cpp bomb_records	implemented	-
 0x2c28ae0	c6::builder::ChangeBuildCharges	tests/builder.cpp charges	implemented	-
 0x2d01570	c6::builder::Area::ChangeImprovementCount	tests/builder.cpp placement	implemented	Initialized definition count vector.
 0x2d81920	c6::builder::SetBuildCharges	tests/builder.cpp charges	implemented	-

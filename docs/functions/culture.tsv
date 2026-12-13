@@ -7,6 +7,10 @@ rva	implementation	test	status	limits
 0x20de340	c6::civics::PlayerCulture::IsDominantOver	tests/civics.cpp CheckDominance, CheckActivation	implemented	-
 0x21895d0	c6::research::PlayerTechs::GetTurnsLeft	tests/research.cpp CheckTurnsLeft	implemented	Specific technology using supplied science sources.
 0x21d5ae0	c6::policies::PlayerPolicies::GetGovernmentUsageCount	tests/policies.cpp ArchivedChoices	implemented	-
+0x2343a00	c6::civics::AddCultureBombTrigger::Initialize	tests/civics.cpp CheckCultureBombEffects	implemented	Resolved building, district, improvement and CaptureOwnedTerritory arguments.
+0x2343b30	c6::civics::AddCultureBombTrigger::Apply	tests/civics.cpp CheckCultureBombEffects	implemented	First non-sentinel type wins.
+0x2343ba0	c6::civics::AddCultureBombTrigger::Remove	tests/civics.cpp CheckCultureBombEffects	implemented	-
+0x2343bb0	c6::civics::AddCultureBombTrigger::SupportsRemove	tests/civics.cpp CheckCultureBombEffects	implemented	-
 0x234cec0	c6::policies::AdjustGovernmentSlotType::Initialize	tests/policies.cpp SlotEffects	implemented	Resolved argument processor output supplied.
 0x234cf30	c6::policies::AdjustGovernmentSlotType::Apply	tests/policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
 0x234cf50	c6::policies::AdjustGovernmentSlotType::Remove	tests/policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
@@ -16,6 +20,9 @@ rva	implementation	test	status	limits
 0x23d0a50	c6::policies::AdjustGovernmentSlots::Initialize	tests/policies.cpp GovernmentModifiers	implemented	Resolved argument processor output supplied. Assumes aligned slot types and amounts.
 0x23d0bf0	c6::policies::AdjustGovernmentSlots::Apply	tests/policies.cpp GovernmentModifiers	implemented	Bound culture and policy state supplied. Assumes aligned slot types and amounts.
 0x23d0cb0	c6::policies::AdjustGovernmentSlots::Remove	tests/policies.cpp GovernmentModifiers	implemented	Bound culture and policy state supplied. Assumes aligned slot types and amounts.
+0x23d8ae0	c6::civics::AllDistrictsCultureBomb::Initialize	tests/civics.cpp CheckCultureBombEffects	implemented	No arguments read.
+0x23d8b00	c6::civics::AllDistrictsCultureBomb::Apply	tests/civics.cpp CheckCultureBombEffects	implemented	Supply district definitions with internal and city center flags.
+0x23d8b80	c6::civics::AllDistrictsCultureBomb::Remove	tests/civics.cpp CheckCultureBombEffects	implemented	Reads current definition flags and removes one true trigger per eligible type.
 0x2420870	c6::civics::PlayerCulture::ChangeModifiedBoost	tests/civics.cpp CheckBoosts	implemented	-
 0x2420a90	c6::civics::PlayerCulture::SetCultureBombConvertsCity	tests/civics.cpp CheckCultureBombTriggers	implemented	-
 0x24211f0	c6::civics::PlayerCulture::ChangeFreeCivicBoostWonderEra	tests/civics.cpp CheckCultureModifiers	implemented	Counter only. Wonder completion dispatch remains external.
@@ -163,6 +170,7 @@ rva	implementation	test	status	limits
 0x2a78980	c6::civics::PlayerCulture::RemoveImprovementCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	-
 0x2a78a20	c6::civics::PlayerCulture::IsBuildingCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	-
 0x2a78aa0	c6::civics::PlayerCulture::IsDistrictCultureBombTrigger	tests/civics.cpp CheckCultureBombTriggers	implemented	Uses PlayerDistrictProduction for district replacements.
+0x2a78b50	c6::civics::PlayerCulture::IsImprovementCultureBombTrigger	tests/builder.cpp effects	implemented	Shared ordered trigger list.
 0x2a78be0	c6::civics::PlayerCulture::ComputeTourismOn	tests/civics.cpp CheckTourismYield	implemented	Live or supplied city tourism. Resolved government, diplomatic, economic and religious queries.
 0x2a790d0	c6::civics::PlayerCulture::ChangeTourismOn	tests/civics.cpp CheckTourismYield, CheckTouristFlows, CheckActivation	implemented	-
 0x2a79140	c6::civics::PlayerCulture::RecomputeTourismOn	tests/civics.cpp CheckTouristFlows	implemented	-

@@ -95,22 +95,44 @@ monopoly calculation.
 
 ## Culture bombs
 
-Populate the player's ordered trigger list. Any matching true flag enables
-taking owned plots. Bind `World::culture_bomb` to `CultureBomb::DoCultureBombAt`
-with the maximum purchase range and synchronous effects. The six directions
-are processed immediately. Distance uses the source tile's owning city.
-Notifications follow the scan in order of first successful acquisition per
-previous owner, including the unowned sentinel at the send boundary.
+Builders read the same [ordered triggers](civics.md#prerequisites-and-culture-bomb-triggers)
+as buildings and districts. Call `CultureBomb::BindImprovements` for both
+builder operations and `BindConstruction` on the city's building and district
+production objects. Keep the bomb manager, city and production objects alive
+while the callbacks are installed. The closures read the current city owner
+and the player's current trigger list at completion.
 
-`0x2be4ab0` annexes unowned plots directly. Owned plots can require removal of
-unfinished construction or an improvement. A buildable improvement is restored
-after annexation, including its prior pillage state. Bind the pillage manager
-for damaged improvements. The acquiring player can convert the previous city
-by applying twice the pressure needed for a majority. Supply the conversion
-permissions, queue and district removal callbacks, diplomacy accounting and
-signal handlers. The city manager performs [annexation](found_city.md) and
-worker reallocation. Keep the improvement entry manager bound for synchronized
-plot state during annexation signals.
+At `0x2be46c0` the owning city of the source plot supplies the player
+and the origin for the maximum purchase distance. The six directions
+are processed immediately. The previous owner and center are saved
+before acquisition. The predicate at `0x2be5400` compares only the
+previous owner. Only successful acquisitions add records. After the scan
+the host receives one notification request per previous owner in order of
+first success, including the unowned sentinel. The local record initializes
+this field to −1 until assigned. XP2 only initializes the coordinate.
+
+At `0x2be4ab0` unowned tiles skip diplomacy and conversion. For owned
+tiles, the previous city's queue can lose an unfinished wonder or district.
+The district path calls both city and queue removal by type. Bind the prior
+city's placement manager and building work or supply removal callbacks.
+Completed wonders and districts are protected. A buildable improvement is
+restored after [annexation](found_city.md), including its prior pillage state.
+Bind the pillage manager for damaged improvements and the improvement entry
+manager for synchronized plot state during annexation signals.
+
+An acquiring player with the conversion flag and a founded religion uses
+the religion held by a majority of their cities. The decision precedes
+annexation. The pressure change follows it, using twice the pressure needed
+for a majority. The city religion interface takes responsible player −1 and
+does not expose the native change reason 9. Supply `CultureBomb::relations`
+to count each owned capture and emit the [requirement signal](relation_requirements.md).
+The optional count callback serves callers without this binding.
+
+The pinned Linux disassembly and debug types supply the record fields and
+branch order. The synthetic construction test covers unowned acquisition
+from a building and the loss of a district and wonder to a district trigger.
+It checks the two cities, queue cleanup, the requirement transition, grouped
+notices and the gameplay draw count. No live engine comparison was run.
 
 ## Native decisions
 

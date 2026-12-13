@@ -6,6 +6,8 @@
 #include "c6/monopolies.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/unit_pillage.hpp"
+#include "c6/relation_requirements.hpp"
+#include "c6/relations.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -660,20 +662,45 @@ void Player::RemoveImprovement(Id index) {
     if (index >= 0) std::erase(improved, index);
 }
 
-// Linux XP2 RVA 0x2a78b50
-bool Player::IsCultureBombTrigger(Id type, bool* capture_owned) const {
-    bool found = false;
-    for (auto [improvement, capture] : culture_bombs) {
-        if (improvement != type) continue;
-        if (!capture_owned) return true;
-        if (capture) {
-            *capture_owned = true;
-            return true;
-        }
-        found = true;
-    }
-    if (found) *capture_owned = false;
-    return found;
+// Linux XP2 RVA 0x2be4a30
+CultureBombRecord::CultureBombRecord() : center(PlotCoord::Default()) {}
+
+// Linux XP2 RVA 0x2be5410
+CultureBombRecord::CultureBombRecord(const CultureBombRecord& other)
+    : previous(other.previous), center(PlotCoord::Copy(other.center)) {}
+
+// Linux XP2 RVA 0x2be5540
+CultureBombRecord::CultureBombRecord(CultureBombRecord&& other) noexcept
+    : previous(other.previous), center(PlotCoord::Copy(other.center)) {}
+
+// Linux XP2 RVA 0x2be5400
+bool CultureBombRecord::SamePlayer(const CultureBombRecord& other) const {
+    return previous == other.previous;
+}
+
+void CultureBomb::BindImprovements() {
+    world.culture_bomb = [this](PlotCoord center, bool capture) { DoCultureBombAt(center, capture); };
+}
+
+void CultureBomb::BindConstruction(found_city::Record& city, BuildingProduction& buildings) {
+    buildings.culture_bomb_trigger = [this, &city](Id type) -> std::optional<bool> {
+        const auto& culture = world.game.grants.players.at(city.key.owner).culture;
+        bool capture;
+        if (culture.IsBuildingCultureBombTrigger(type, &capture)) return capture;
+        return std::nullopt;
+    };
+    buildings.culture_bomb = [this](Id index, bool capture) {
+        if (const auto* plot = world.yields.map.GetPlot(index)) DoCultureBombAt(plot->location, capture);
+    };
+}
+
+void CultureBomb::BindConstruction(found_city::Record& city, DistrictProduction& districts) {
+    districts.culture_bomb = [this, &city, &districts](Id type, Id index) {
+        const auto& culture = world.game.grants.players.at(city.key.owner).culture;
+        bool capture;
+        if (!culture.IsDistrictCultureBombTrigger(districts.player, type, &capture)) return;
+        if (const auto* plot = world.yields.map.GetPlot(index)) DoCultureBombAt(plot->location, capture);
+    };
 }
 
 // Linux XP2 RVA 0x2be4ab0
@@ -698,10 +725,11 @@ bool CultureBomb::AcquireCultureBombTile(found_city::Record& city, PlotCoord tar
         return true;
     }
     auto* prior = world.CityAt(*p);
-    const auto& religion = world.game.grants.players.at(owner).religion;
+    const auto& player = world.game.grants.players.at(owner);
+    const auto& religion = player.religion;
     auto& religions = world.game.religions;
     const Id majority = religion.GetReligionInMajorityOfCities(religions);
-    const bool convert = converts_city.contains(owner) && religion.HasCreatedReligion(religions) &&
+    const bool convert = player.culture.DoesCultureBombConvertsCity() && religion.HasCreatedReligion(religions) &&
                          prior && prior->faith.GetMajorityReligion() != majority;
     Id wonder = -1, improvement = -1;
     const Id district = plot.GetDistrictType();
@@ -709,11 +737,22 @@ bool CultureBomb::AcquireCultureBombTile(found_city::Record& city, PlotCoord tar
         if (plot.wonder != -1) {
             if (world.yields.IsWonderComplete(plot) || !prior) return false;
             wonder = plot.wonder;
-            remove_wonder(*prior, wonder);
+            if (remove_wonder) remove_wonder(*prior, wonder);
+            else prior->queue.RemoveBuilding(wonder);
         } else {
             if (district == -1 || plot.IsDistrictComplete() || !prior) return false;
-            remove_district(*prior, district);
-            dequeue_district(*prior, district);
+            if (remove_district) remove_district(*prior, district);
+            else {
+                if (!prior->districts.world) throw std::logic_error("missing culture bomb district roster");
+                prior->districts.RemoveDistrict(district);
+            }
+            if (dequeue_district) dequeue_district(*prior, district);
+            else {
+                city_transfer::CityRules local;
+                auto* transfers = world.game.transfers;
+                auto& rules = transfers ? transfers->city_rules.at(previous) : local;
+                rules.RemoveDistrict(*prior, district);
+            }
         }
         annex();
     } else if (plot.improvement != -1) {
@@ -738,7 +777,10 @@ bool CultureBomb::AcquireCultureBombTile(found_city::Record& city, PlotCoord tar
         const Id pressure = prior->faith.PressureNeededForMajority(majority);
         prior->faith.AddReligiousPressure(majority, add(pressure, pressure), -1, religions);
     }
-    if (change_tiles_bombed) change_tiles_bombed(owner, previous, 1);
+    if (relations) {
+        relations->relations.player(owner).ChangeNumTilesCultureBombed(previous, 1);
+        relations->culture_bombed.Emit(city.key.owner, target, center, wonder, improvement, previous);
+    } else if (change_tiles_bombed) change_tiles_bombed(owner, previous, 1);
     if (acquired) acquired(owner, target, center, wonder, improvement, previous);
     return true;
 }
@@ -750,18 +792,23 @@ void CultureBomb::DoCultureBombAt(PlotCoord center, bool capture_owned) {
     auto* city = source ? world.CityAt(*source) : nullptr;
     if (!city) return;
     const Id owner = city->key.owner;
-    std::vector<Id> recipients;
+    std::vector<CultureBombRecord> recipients;
     for (Id d = 0; d < 6; ++d) {
         const auto* target = map.GetAdjacentPlot(center, d);
         if (!target) continue;
         const Id previous = world.yields.plots.at(target->index).owner;
         if (previous == owner || (!capture_owned && previous != -1) ||
             map.GetPlotDistance(city->identity.location, target->location) > max_buy_range) continue;
-        if (AcquireCultureBombTile(*city, target->location, center) && !contains(recipients, previous))
-            recipients.push_back(previous);
+        CultureBombRecord record;
+        record.center = center;
+        record.previous = previous;
+        const auto found = std::ranges::find_if(recipients,
+            [&](const auto& other) { return record.SamePlayer(other); });
+        if (AcquireCultureBombTile(*city, target->location, center) && found == recipients.end())
+            recipients.push_back(record);
     }
     if (notify) {
-        for (Id previous : recipients) notify(0x67fc6cfc, previous, center, owner);
+        for (const auto& record : recipients) notify(0x67fc6cfc, record.previous, record.center, owner);
     }
 }
 
@@ -1133,7 +1180,7 @@ void BuildImprovement::Start(ops::Manager& manager, const ops::Node& node, ops::
         if (!p) throw std::invalid_argument("Build Improvement requires a placed unit");
         world.SetImprovementType(p, type, owner, -1, false);
         bool capture_owned;
-        if (world.State(owner).IsCultureBombTrigger(type, &capture_owned))
+        if (player.culture.IsImprovementCultureBombTrigger(type, &capture_owned))
             world.culture_bomb(unit.operations.location, capture_owned);
         manager.Send({ops::EventType::started, hash, type});
         world.ReportBuild(manager, unit);

@@ -107,8 +107,9 @@ is included.
   order. All three default to false. A missing flag set changes nothing
   and still returns success. See [combat bindings](war_declaration.md).
 * Counts of culture-bombed tiles have one signed slot per other player.
-  Supply tile changes to `ChangeNumTilesCultureBombed`. Plot ownership
-  and the corresponding event remain separate.
+  [Culture bombs](builder.md#culture-bombs) update the acquiring player's
+  count after annexation and before the capture signal when bound to the
+  same relation table.
 * Flat, trade and common-enemy point changes feed the existing turn
   calculation. The separate bilateral modifier type and amount default
   to -1 and 0 at `0x2981bab`. The setter overwrites both. The player

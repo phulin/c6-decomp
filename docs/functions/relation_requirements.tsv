@@ -1,4 +1,7 @@
 rva	implementation	test	status	limits
+0x2378190	c6::requirements::CultureBombed::OnInitialize	tests/relation_requirements.cpp culture_bombed	implemented	Subscribe to the bound relation signal.
+0x23782c0	c6::requirements::CultureBombed::Test	tests/relation_requirements.cpp culture_bombed	implemented	Live subject diplomacy and context player ID.
+0x2378330	c6::requirements::CultureBombed::OnCultureBombed	tests/relation_requirements.cpp culture_bombed	implemented	Live context and subject interface ID.
 0x237d0d0	c6::requirements::PlayerDealEnacted::GetTypeName	tests/relation_requirements.cpp deal_events	implemented	-
 0x237d0f0	c6::requirements::PlayerDealEnacted::OnInitialize	tests/relation_requirements.cpp deal_events	implemented	Host forwards deal and turn signals.
 0x237d220	c6::requirements::PlayerDealEnacted::Test	tests/relation_requirements.cpp deal_events	implemented	-
@@ -55,6 +58,7 @@ rva	implementation	test	status	limits
 0x23bf020	c6::requirements::PlayerIsAtWar::OnInitialize	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
 0x23bf240	c6::requirements::PlayerIsAtWar::Test	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
 0x23bf270	c6::requirements::PlayerIsAtWar::OnWar	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23fedf0	c6::requirements::CultureBombed::OnInitialize lambda OnCultureBombed	tests/relation_requirements.cpp culture_bombed	implemented	Only the first and last signal arguments are forwarded.
 0x2400430	c6::requirements::PlayerDealEnacted::OnInitialize lambda OnDealEnacted	tests/relation_requirements.cpp deal_events	implemented	-
 0x2403330	c6::requirements::PlayerHasMet::OnInitialize lambda OnPlayersMet	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
 0x2404420	c6::requirements::PlayerIsNeighbor::OnInitialize lambda OnCityChanged	tests/relation_requirements.cpp neighbors	implemented	-

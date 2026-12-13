@@ -43,6 +43,13 @@ struct Fixture {
 };
 
 void rules() {
+    EconomicRules economic;
+    economic.last_read_version = 42;
+    economic.InitializePostLoad();
+    check(economic.last_read_version == 42, "post-load preserves the version");
+    economic.Initialize();
+    check(!economic.last_read_version, "fresh economic rules clear the last read version");
+
     Fixture f;
     RuleManager rules;
     const auto make = [&](const char* name) { return f.resolve(Group::rule,name); };

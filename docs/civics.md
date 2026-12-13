@@ -80,8 +80,16 @@ and capture flag. District lookup at `0x2a78aa0` resolves each row through
 `GetBuildDistrict`, including the player's replacements. With an output
 pointer, a match allowing capture takes precedence over an earlier match
 that disallows it. A miss leaves the output untouched. The conversion
-flag is independent. The builder still takes a separate improvement
-trigger list. Plot capture and city conversion remain external.
+flag is independent. [Builders and construction](builder.md#culture-bombs)
+read these triggers at the time of the action.
+
+The single-trigger effect at `0x2343a00` accepts the argument processor's
+indices for `BuildingType`, `DistrictType` and `ImprovementType`, in that
+order of precedence. `CaptureOwnedTerritory` defaults to true. Applying an
+empty selection succeeds. The effect does not support removal. The
+all-districts effect walks definitions on both apply and remove, skipping
+internal rows and city centers. Supply both flags on each `ZoningDefinition`.
+Each eligible type contributes one trigger allowing capture of owned tiles.
 
 ## Activation and tourism
 

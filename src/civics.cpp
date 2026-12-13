@@ -498,6 +498,51 @@ bool PlayerCulture::IsDistrictCultureBombTrigger(const PlayerDistrictProduction&
         [&](const auto& row) { return districts.GetBuildDistrict(row.district); });
 }
 
+// Linux XP2 RVA 0x2a78b50
+bool PlayerCulture::IsImprovementCultureBombTrigger(Int type, bool* capture_owned) const {
+    return FindTrigger(culture_bomb_triggers, type, capture_owned,
+        [](const auto& row) { return row.improvement; });
+}
+
+// Linux XP2 RVA 0x2343a00
+bool AddCultureBombTrigger::Initialize(const CultureBombTrigger& arguments) {
+    trigger = arguments;
+    return true;
+}
+
+// Linux XP2 RVA 0x2343b30
+bool AddCultureBombTrigger::Apply(PlayerCulture& culture) const {
+    if (trigger.building != -1) culture.AddBuildingCultureBombTrigger(trigger.building, trigger.capture_owned);
+    else if (trigger.district != -1) culture.AddDistrictCultureBombTrigger(trigger.district, trigger.capture_owned);
+    else if (trigger.improvement != -1) culture.AddImprovementCultureBombTrigger(trigger.improvement, trigger.capture_owned);
+    return true;
+}
+
+// Linux XP2 RVA 0x2343ba0
+bool AddCultureBombTrigger::Remove(PlayerCulture&) const { return false; }
+
+// Linux XP2 RVA 0x2343bb0
+bool AddCultureBombTrigger::SupportsRemove() const { return false; }
+
+// Linux XP2 RVA 0x23d8ae0
+bool AllDistrictsCultureBomb::Initialize() { return true; }
+
+// Linux XP2 RVA 0x23d8b00
+bool AllDistrictsCultureBomb::Apply(PlayerCulture& culture, std::span<const ZoningDefinition> rows) const {
+    for (std::size_t i = 0; i < rows.size(); ++i)
+        if (rows[i].present && !rows[i].internal && !rows[i].city_center)
+            culture.AddDistrictCultureBombTrigger(static_cast<Int>(i), true);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d8b80
+bool AllDistrictsCultureBomb::Remove(PlayerCulture& culture, std::span<const ZoningDefinition> rows) const {
+    for (std::size_t i = 0; i < rows.size(); ++i)
+        if (rows[i].present && !rows[i].internal && !rows[i].city_center)
+            culture.RemoveDistrictCultureBombTrigger(static_cast<Int>(i), true);
+    return true;
+}
+
 // Linux XP2 RVA 0x2a73e70
 bool PlayerCulture::HasCivic(const GameCulture& game, CivicId id) const {
     return Valid(acquired, id) && game.HasCivic(id) && acquired[id];

@@ -7,6 +7,9 @@
 #include "c6/monopolies.hpp"
 #include "c6/city_transfer.hpp"
 #include "c6/visibility.hpp"
+#include "c6/relation_requirements.hpp"
+#include "c6/relations.hpp"
+#include "c6/district_placement.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -1060,6 +1063,21 @@ void mine_capture() {
     check(awards.size() == 2 && f.gameplay.calls == 601, "boost uses revealed layer without RNG");
 }
 
+void bomb_records() {
+    CultureBombRecord a;
+    check(a.center == PlotCoord::Default(), "default invalid center");
+    a.center = {13, 9};
+    a.previous = 17;
+    CultureBombRecord b(a);
+    CultureBombRecord c(std::move(a));
+    check(b.center == c.center && c.center == a.center && c.previous == 17 && a.SamePlayer(b),
+          "copy and move retain recipient and position");
+    b.center = {1, 2};
+    check(c.SamePlayer(b), "recipient predicate ignores center");
+    b.previous = -1;
+    check(!c.SamePlayer(b), "unowned recipient is a separate group");
+}
+
 void culture_bombs() {
     Fixture f;
     auto& city = f.cities.players[0].cities.at(capital);
@@ -1093,7 +1111,7 @@ void culture_bombs() {
     f.adjacent(5).district = &district;
     f.adjacent(5).wonder = 3;
     CultureBomb bomb{f.w, 0};
-    bomb.converts_city.insert(0);
+    f.roster().culture.SetCultureBombConvertsCity(true);
     std::vector<Id> acquired, notified;
     Id count = 0;
     bomb.change_tiles_bombed = [&](Id owner, Id previous, Id change) {
@@ -1120,14 +1138,19 @@ void culture_bombs() {
         f.adjacent(5).wonder = -1;
         f.adjacent(5).district = nullptr;
     };
+    bomb.DoCultureBombAt(PlotCoord::Default(), true);
+    bomb.DoCultureBombAt(target(0)->location, true);
+    check(!bomb.AcquireCultureBombTile(city, PlotCoord::Default(), f.p.location) && !f.reallocations,
+          "missing target and cityless center");
     bomb.DoCultureBombAt(f.p.location, true);
     check(notified.empty() && !f.reallocations, "buy distance from city center");
     bomb.max_buy_range = 1;
     bomb.DoCultureBombAt(f.p.location, false);
     check(notified == std::vector<Id>{-1} && acquired.empty() && f.adjacent(0).owner == 0,
           "unowned annexation skips diplomacy but requests notification");
-    f.w.culture_bomb = [&](PlotCoord center, bool capture) { bomb.DoCultureBombAt(center, capture); };
-    f.w.players[0].culture_bombs = {{plantation, true}};
+    bomb.BindImprovements();
+    civics::AddCultureBombTrigger trigger;
+    check(trigger.Initialize({-1,-1,plantation}) && trigger.Apply(f.roster().culture), "builder effect");
     auto m = f.manager();
     ops::StartData data;
     f.handler.Start(m, ops::Node{f.request(plantation)}, data);
@@ -1150,18 +1173,131 @@ void culture_bombs() {
           f.adjacent(4).owner == 0 && f.gameplay.calls == 601, "direct district acquisition");
 }
 
+void construction_bombs() {
+    Fixture f;
+    auto& city = f.cities.players[0].cities.at(capital);
+    city.identity.location = f.p.location;
+    auto& prior = f.cities.players[1].cities.try_emplace(
+        second, WorkerCityID{1, second}, f.grants.State(1).religion).first->second;
+    prior.city.ChangePopulation(1);
+    prior.identity.location = {20, 8};
+    prior.citizens.plots.resize(2);
+    prior.buildings.entries.resize(1);
+    f.yields.players.slots[1] = {1, &f.viewer};
+    f.yields.cities.push_back({prior.key, f.map.GetPlotIndex(prior.identity.location), &prior.buildings});
+    const auto target = [&](Id d) { return f.map.GetAdjacentPlot(f.p.location, d); };
+    for (Id d : {0, 1, 3, 4, 5}) {
+        const auto key = d < 2 ? prior.key : city.key;
+        auto& tile = f.cities.plots[target(d)->index];
+        tile.purchased = key;
+        tile.owner = f.adjacent(d).owner = key.owner;
+        f.adjacent(d).city_id = key.id;
+        f.adjacent(d).terrain = 0;
+    }
+    // The rival has a district under construction and a completed wonder
+    // district with an unfinished building on it.
+    f.defs.districts.push_back({0x62f1b509});
+    std::array<ZoningDefinition,3> rows{};
+    rows[0].city_center = true;
+    rows[2].internal = true;
+    PlayerDistrictProduction attacker{rows, {1,1,1}}, rival{rows, {1,1,1}};
+    DistrictProduction fresh{attacker, f.yields, {}}, old{rival, f.yields, {}};
+    wonders::World terrain{f.w};
+    district_placement::World sites{terrain, rows};
+    district_placement::Construction first{sites, city}, other{sites, prior};
+    first.Bind(fresh);
+    other.Bind(old);
+    for (auto* q : {&prior.queue, &city.queue}) {
+        q->zoning_plots.assign(3, -1);
+        q->districts_q8.assign(3, 0);
+    }
+    check(other.Create(target(0)->location, 1, false, false) &&
+          other.Create(target(1)->location, 2, true, false), "rival construction");
+    f.adjacent(1).wonder = 0;
+    auto& q = prior.queue;
+    q.entries = {{{ProductionKind::district,1}}, {{ProductionKind::building,0}}};
+    q.districts_q8[1] = 7;
+    q.SetZoningPlot(1, target(0)->index);
+    q.buildings_q8 = {29};
+    q.construction_plots.resize(1);
+    q.SetConstructionPlot(0, target(1)->index);
+    BuildingWork work;
+    BuildingCompletion complete{.buildings = prior.buildings, .game_era = 1, .work = &work};
+    BuildingDefinition wonder{.completion = &complete};
+    wonders::Construction wonders{terrain, prior};
+    BuildingProduction previous{{&wonder, 1}};
+    previous.wonders = &wonders;
+    q.effects.buildings = &previous;
+
+    diplomacy::DiplomaticRelations table{2};
+    diplomacy::PlayerDiplomacy state;
+    state.player = 0;
+    table.players[0] = &state;
+    Id turn = 9;
+    requirements::RelationQueries relations{table, turn, {}, {}};
+    f.game.players[0].id = 0;
+    f.game.players[1].id = 1;
+    requirements::PlayerView views[]{{f.game.players[0]}, {f.game.players[1]}};
+    requirements::PlayerSignals signals;
+    requirements::CultureBombed requirement({signals,
+        [](const requirements::Object& object) { return object->instance_id; },
+        [&](Id player) { return &views[player]; }}, relations);
+    check(requirement.Initialize({std::make_shared<requirements::Definition>(),
+          std::make_shared<requirements::ModifierObject>(1), std::make_shared<requirements::ModifierObject>(0)}) &&
+          !requirement.IsMet(), "live requirement starts false");
+    CultureBomb bomb{f.w, 1, nullptr, &relations};
+    std::vector<Id> history;
+    const auto release = relations.culture_bombed.Subscribe(
+        [&](Id owner, PlotCoord tile, PlotCoord center, Id building, Id improvement, Id victim) {
+            const auto n = static_cast<Id>(history.size());
+            check(owner == 0 && victim == 1 && building == n - 1 && improvement == -1 &&
+                  tile == target(n)->location && center == f.p.location &&
+                  state.GetNumTilesCultureBombed(1) == n + 1 && requirement.IsMet() && !f.adjacent(n).district &&
+                  f.cities.plots.at(target(n)->index).purchased == city.key &&
+                  q.GetSize() == static_cast<Hash>(1 - n), "destruction, queue removal, annexation and counter precede signal");
+            history.push_back(building);
+        });
+    std::vector<Id> notified;
+    bomb.notify = [&](Hash, Id recipient, PlotCoord, Id) { notified.push_back(recipient); };
+    BuildingDefinition ordinary;
+    BuildingProduction buildings{{&ordinary, 1}};
+    bomb.BindConstruction(city, buildings);
+    bomb.BindConstruction(city, fresh);
+    auto& culture = f.roster().culture;
+    buildings.OnConstructionComplete(city.queue, 0, f.p.index, false);
+    check(!f.reallocations, "no building trigger");
+    culture.AddBuildingCultureBombTrigger(0, false);
+    buildings.OnConstructionComplete(city.queue, 0, f.p.index, false);
+    check(notified == std::vector<Id>{-1} && history.empty() && f.adjacent(2).owner == 0 &&
+          !state.GetNumTilesCultureBombed(1), "building acquires unowned plot without rival events");
+    civics::AllDistrictsCultureBomb effect;
+    prior.buildings.SetBuildingLocation(0, target(1)->index);
+    check(!bomb.AcquireCultureBombTile(city, target(1)->location, f.p.location) &&
+          f.adjacent(1).owner == 1 && history.empty() && q.GetSize() == 2, "completed wonder is protected");
+    prior.buildings.SetBuildingLocation(0, -1);
+    check(effect.Apply(culture, rows) && city.queue.PostCreateDistrict(1, f.p.index, true),
+          "district completion uses the live trigger list");
+    check(history == std::vector<Id>{-1, 0} && notified == std::vector<Id>{-1, 1} &&
+          !q.Front() && !q.districts_q8[1] && !q.buildings_q8[0] && !rival.GetCount() &&
+          prior.districts.GetList().empty() && f.adjacent(1).wonder == -1 &&
+          city.turn.culture.plots_acquired == 3 && prior.turn.culture.plots_acquired == -2 &&
+          f.gameplay.calls == 601, "two construction sites captured, one grouped notice and no draw");
+    release();
+}
+
 void effects() {
     Fixture f;
     auto m = f.manager();
-    auto& player = f.w.players[0];
+    auto& player = f.roster().culture;
     bool capture = true;
-    player.culture_bombs = {{mine, true}, {plantation, false}};
-    check(!player.IsCultureBombTrigger(farm, &capture) && capture &&
-          player.IsCultureBombTrigger(plantation, nullptr) &&
-          player.IsCultureBombTrigger(plantation, &capture) && !capture, "trigger presence and output");
-    player.culture_bombs.emplace_back(plantation, true);
-    player.culture_bombs.emplace_back(plantation, false);
-    check(player.IsCultureBombTrigger(plantation, &capture) && capture, "any capture trigger wins");
+    player.AddImprovementCultureBombTrigger(mine, true);
+    player.AddImprovementCultureBombTrigger(plantation, false);
+    check(!player.IsImprovementCultureBombTrigger(farm, &capture) && capture &&
+          player.IsImprovementCultureBombTrigger(plantation, nullptr) &&
+          player.IsImprovementCultureBombTrigger(plantation, &capture) && !capture, "trigger presence and output");
+    player.AddImprovementCultureBombTrigger(plantation, true);
+    player.AddImprovementCultureBombTrigger(plantation, false);
+    check(player.IsImprovementCultureBombTrigger(plantation, &capture) && capture, "any capture trigger wins");
     std::vector<Id> trace;
     f.w.constructed = [&](const Plot&, const Parameters&) { trace.push_back(1); };
     f.w.calculate_monopolies = [&] { trace.push_back(2); };
@@ -1198,6 +1334,8 @@ int main() {
         build_reports();
         plantation_capture();
         mine_capture();
+        construction_bombs();
+        bomb_records();
         culture_bombs();
         effects();
     } catch (const std::exception& error) {

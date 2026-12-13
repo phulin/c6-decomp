@@ -885,7 +885,7 @@ void adjacency() {
         order.push_back(5);
     };
     const ops::Event observer{ops::EventType(0xb6b48d9c), 0, home.x, home.y};
-    f.build.players[0].culture_bombs = {{0, true}};
+    f.grants.State(0).culture.AddImprovementCultureBombTrigger(0, true);
     f.build.culture_bomb = [&](PlotCoord p, bool flag) {
         check(p == home && flag && f.events == std::vector<ops::Event>{observer}, "culture bomb uses builder location");
         order.push_back(3);

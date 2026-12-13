@@ -10,6 +10,7 @@ namespace c6::world { struct Fallout; }
 namespace c6::monopolies { struct Manager; }
 namespace c6::unit_pillage { struct World; }
 namespace c6::visibility { struct Instance; }
+namespace c6::requirements { struct RelationQueries; }
 
 namespace c6::builder {
 
@@ -99,8 +100,6 @@ struct Player {
     std::set<Id> allowed{}, open_borders_from{}, trainable{};
     std::map<Hash, std::set<Id>> city_allowed{};
     std::map<Hash, std::set<std::pair<Id, Id>>> city_terrains{}; // Improvement, terrain
-    std::vector<std::pair<Id, bool>> culture_bombs{}; // Improvement, may capture owned plots
-    [[nodiscard]] bool IsCultureBombTrigger(Id type, bool* capture_owned) const;
     bool economic_mode = false;
     PlayerResources* stock = nullptr;
     ResourceEffects effects{};
@@ -235,15 +234,28 @@ private:
 void SetBuildCharges(StartingUnit&, Id value);
 void ChangeBuildCharges(StartingUnit&, Id delta, skip_turn::Effects&);
 
+struct CultureBombRecord {
+    Id previous = -1;
+    PlotCoord center;
+    CultureBombRecord();
+    CultureBombRecord(const CultureBombRecord&);
+    CultureBombRecord(CultureBombRecord&&) noexcept;
+    [[nodiscard]] bool SamePlayer(const CultureBombRecord&) const;
+};
+
 struct CultureBomb {
     World& world;
     Id max_buy_range;
     unit_pillage::World* pillage = nullptr;
-    std::set<Id> converts_city{};
+    requirements::RelationQueries* relations = nullptr;
     std::function<void(found_city::Record&, Id)> remove_wonder{}, remove_district{}, dequeue_district{};
     std::function<void(Id, Id, Id)> change_tiles_bombed{}; // Acquirer, previous owner, delta
     std::function<void(Id, PlotCoord, PlotCoord, Id, Id, Id)> acquired{};
     std::function<void(Hash, Id, PlotCoord, Id)> notify{}; // Type, previous owner, center, acquirer
+    // The manager and city must outlive their construction callbacks.
+    void BindImprovements();
+    void BindConstruction(found_city::Record&, BuildingProduction&);
+    void BindConstruction(found_city::Record&, DistrictProduction&);
     void DoCultureBombAt(PlotCoord center, bool capture_owned);
     bool AcquireCultureBombTile(found_city::Record&, PlotCoord target, PlotCoord center);
 };
