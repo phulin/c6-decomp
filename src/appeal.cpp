@@ -21,6 +21,33 @@ const T* at(const std::vector<T>& rows, Int type) {
 }
 } // namespace
 
+namespace found_city {
+
+// Linux XP2 RVA 0x28c93a0
+const Map::Plot* CityHexspace::EditPlotFromCenterLocation(appeal::Instance& rules, PlotCoord center, Id index) {
+    const auto* plot = GetPlotFromCenterLocation(rules.Yields().map, center, index);
+    return plot ? rules.EditPlot(plot->GetLocation()) : nullptr;
+}
+
+// Linux XP2 RVA 0x28c9370
+const Map::Plot* CityHexspace::EditPlotFromCityIndex(appeal::Instance& rules, const Record& city, Id index) {
+    return EditPlotFromCenterLocation(rules, city.GetLocation(), index);
+}
+
+} // namespace found_city
+
+// Linux XP2 RVA 0x286eb60
+void CityCitizens::InitializePostLoad(appeal::Instance* rules) {
+    if (!pending_post_load) return;
+    pending_post_load = false;
+    if (!rules) throw std::logic_error("missing post-load appeal rules");
+    using found_city::CityHexspace;
+    for (std::uint32_t i = 0; i < CityHexspace::GetNumPlots(); ++i) {
+        if (const auto* plot = CityHexspace::EditPlotFromCityIndex(*rules, GetCity(), i))
+            rules->Update(plot);
+    }
+}
+
 // Linux XP2 RVA 0x2bd3d00
 Int CityGrowth::GetExtraAppeal() const { return extra_appeal; }
 

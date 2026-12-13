@@ -11,6 +11,7 @@
 #include <vector>
 
 namespace c6::eras { struct GameEras; }
+namespace c6::initialization { struct Player; }
 
 namespace c6::components {
 
@@ -80,6 +81,18 @@ struct RuleManager {
     void Uninitialize();
 };
 
+struct CorePlayerComponent : Component {
+    CorePlayerComponent();
+    ~CorePlayerComponent() override;
+    initialization::Player* parent;
+    bool active;
+};
+
+struct PlayerComponent : CorePlayerComponent {
+    PlayerComponent();
+    ~PlayerComponent() override;
+};
+
 struct PlayerComponents {
     PlayerComponents();
     ~PlayerComponents();
@@ -100,10 +113,12 @@ struct PlayerComponents {
 };
 
 struct PlayerManager {
-    std::vector<Entry> entries, ai_entries;
+    PlayerManager();
+    ~PlayerManager();
     std::array<PlayerComponents,65> roster;
+    std::vector<Entry> entries, ai_entries;
     Hash bonuses_index = UINT32_MAX;
-    Id allocated = 0; // Ordinary players only.
+    Hash allocated = 0; // Ordinary players only.
     Id RegisterComponent(const char*, Factory);
     Id RegisterAIComponent(const char*, Factory);
     void CreateComponents();
@@ -116,6 +131,9 @@ struct PlayerSlot {
     [[nodiscard]] bool HasInstance() const noexcept;
     void SetInstance(PlayerManager* owned);
     [[nodiscard]] PlayerManager* GetInstance() const;
+    [[nodiscard]] const PlayerManager* Get() const;
+    [[nodiscard]] PlayerManager* EditInstance();
+    [[nodiscard]] PlayerManager* Edit();
 };
 
 struct Game;

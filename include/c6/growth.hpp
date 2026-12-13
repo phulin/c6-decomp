@@ -45,6 +45,7 @@ namespace initialization { struct Configuration; }
 class PlayerResources;
 class Treasury;
 namespace found_city { struct Plot; struct Record; }
+namespace appeal { struct Instance; }
 namespace plot_yield { struct CityState; struct Plot; struct Resource; struct Rules; }
 namespace religion { struct CityReligion; }
 
@@ -372,6 +373,7 @@ struct CityCitizens {
     const found_city::Record* parent = nullptr;
 
     void Initialize(const found_city::Record&, std::size_t yield_count);
+    void InitializePostLoad(appeal::Instance*);
     [[nodiscard]] const found_city::Record& GetCity() const;
     [[nodiscard]] std::int32_t GetNumUnassignedCitizens() const noexcept;
 

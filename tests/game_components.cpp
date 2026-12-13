@@ -87,6 +87,41 @@ void rules() {
           "all factories before initialization");
 }
 
+void player_lifetime() {
+    CorePlayerComponent core;
+    check(!core.parent && core.active, "standalone core starts active without a parent");
+    c6::initialization::Player owner;
+    owner.id = 7;
+    {
+        PlayerComponent component;
+        check(!component.parent && component.active, "player component uses core defaults");
+        component.parent = &owner;
+        component.active = false;
+    }
+    check(owner.GetID() == 7, "component destruction leaves the borrowed parent alive");
+    PlayerSlot slot;
+    check(!slot.Get() && !slot.EditInstance() && !slot.Edit(), "no manager installed");
+    Log log;
+    auto* manager = new PlayerManager;
+    check(!manager->allocated && manager->entries.empty() && manager->ai_entries.empty() &&
+          !manager->roster.at(64).GetComponentCount(), "empty manager before initialization");
+    slot.SetInstance(manager);
+    check(slot.Get() == manager && slot.EditInstance() == manager && slot.Edit() == manager,
+          "read and edit views share the installed manager");
+    auto bind = [&](const char* name) {
+        auto record = std::make_shared<Recorder>(log, name);
+        return [record] { return std::unique_ptr<Component>{}; };
+    };
+    manager->RegisterComponent("A", bind("A"));
+    manager->RegisterComponent("B", bind("B"));
+    manager->RegisterAIComponent("C", bind("C"));
+    manager->roster[0].AddComponent(std::make_unique<Recorder>(log, "live"));
+    log.clear();
+    slot.SetInstance(nullptr);
+    check(!slot.Get() && log == Log{"-C", "-B", "-A", "-live"},
+          "factory registries release in reverse order before owned player components");
+}
+
 void base() {
     Fixture f;
     Game game(f.parent,f.resolve);
@@ -196,6 +231,7 @@ void expansion() {
 int main() {
     try {
         rules();
+        player_lifetime();
         base();
         expansion();
     } catch (const std::exception& error) {

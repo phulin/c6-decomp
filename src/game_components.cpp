@@ -106,6 +106,18 @@ void RuleManager::Uninitialize() {
     UninitializeRules();
 }
 
+// Linux XP2 RVA 0x2a653a0
+CorePlayerComponent::CorePlayerComponent() : parent(nullptr), active(true) {}
+
+// Linux XP2 RVA 0x2a653c0
+CorePlayerComponent::~CorePlayerComponent() = default;
+
+// Linux XP2 RVA 0x2a65360
+PlayerComponent::PlayerComponent() = default;
+
+// Linux XP2 RVA 0x2a65380
+PlayerComponent::~PlayerComponent() = default;
+
 // Linux XP2 RVA 0x2b1c5e0
 PlayerComponents::PlayerComponents() = default;
 
@@ -169,6 +181,17 @@ PlayerManager* Game::ActiveManager() const {
     return base_player_manager.get();
 }
 
+// Partial. The initializer owns the associated ID tables, membership lists and turn state.
+// Linux XP2 RVA 0x2b51210
+PlayerManager::PlayerManager() = default;
+
+// Partial. PlayerSlot clears its owning pointer on replacement. Gameplay instances live separately.
+// Linux XP2 RVA 0x2b51640
+PlayerManager::~PlayerManager() {
+    while (!ai_entries.empty()) ai_entries.pop_back();
+    while (!entries.empty()) entries.pop_back();
+}
+
 // Linux XP2 RVA 0x2b52ff0
 Id PlayerManager::RegisterComponent(const char* name, Factory create) {
     return Install(entries, name, std::move(create));
@@ -194,6 +217,15 @@ void PlayerSlot::SetInstance(PlayerManager* owned) {
 
 // Linux XP2 RVA 0x2b53260
 PlayerManager* PlayerSlot::GetInstance() const { return current.get(); }
+
+// Linux XP2 RVA 0x2b53270
+const PlayerManager* PlayerSlot::Get() const { return current.get(); }
+
+// Linux XP2 RVA 0x2b53280
+PlayerManager* PlayerSlot::EditInstance() { return current.get(); }
+
+// Linux XP2 RVA 0x2b53290
+PlayerManager* PlayerSlot::Edit() { return current.get(); }
 
 // Linux XP2 RVA 0x290d760
 void Context::RegisterComponents(Hash) {}

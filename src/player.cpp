@@ -12,6 +12,8 @@
 #include "c6/player_districts.hpp"
 #include "c6/promotions.hpp"
 #include "c6/training.hpp"
+#include "c6/message_stream.hpp"
+#include "c6/player_stream.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -180,6 +182,34 @@ const GrantPlayer* Player::GetUnits() const { return roster ? &roster->grants : 
 
 // Linux XP2 RVA 0x1fe4d90
 GrantPlayer* Player::EditUnits() { return roster ? &roster->grants : nullptr; }
+
+// Linux XP2 RVA 0x2b32be0
+void Player::InitializePostLoad() {
+    if (!roster) throw std::logic_error("player post-load requires a live roster");
+    auto& world = roster->player.world;
+    auto& grants = world.cities.grants;
+    const auto& post_load = grants.game.player_lifecycle.post_load;
+    if (post_load) {
+        using enum PlayerPostLoad;
+        for (auto step : {targets, behavior_trees, culture, diplomatic, economic, grand_strategic,
+                          religious, research, control})
+            post_load(step, GetID());
+    }
+    auto& units = *EditUnits();
+    for (auto it = units.Begin(), end = units.End(); it != end; ++it) {
+        auto& unit = it->second;
+        if (unit.health.IsDead() || !unit.GetLocation().IsValid() || !unit.GetSightPlots().empty()) continue;
+        if (!grants.unit_sight) throw std::logic_error("missing post-load unit sight manager");
+        grants.unit_sight->PolulateSight(unit, unit.GetLocation());
+    }
+    auto* cities = EditCities();
+    if (!cities) throw std::logic_error("missing post-load city roster");
+    for (auto it = cities->Begin(), end = cities->End(); it != end; ++it) {
+        auto& city = it->second;
+        city.EditBuildings().InitializePostLoad(world.GreatWorks(city), world.culture);
+        city.EditCitizens().InitializePostLoad(world.cities.appeal);
+    }
+}
 
 // Linux XP2 RVA 0x27ffd10
 const Player::Formations* Player::GetFormations() const {
@@ -432,6 +462,215 @@ Player* Initializer::GetPlayer(Id id) {
 const Player* Initializer::GetPlayer(Id id) const {
     if (!turn_state(id).valid) return nullptr;
     return id == scratch_id ? &scratch_player : &players[id];
+}
+
+// Linux XP2 RVA 0x2423430
+Player* Initializer::ManagerEditPlayer(Id id) { return GetPlayer(id); }
+
+// Linux XP2 RVA 0x2427d30
+Player* Initializer::EditValidPlayer(Id id) {
+    return static_cast<Hash>(id) <= scratch_id && GetPlayerToIndex()[id] != -1
+        ? ManagerEditPlayer(id) : nullptr;
+}
+
+// Linux XP2 RVA 0x2b52d90
+Id Initializer::GetFirstTurnActiveHuman() const {
+    for (const auto id : GetAliveMajors()) {
+        if (IsHuman(id) && turn_state(id).IsTurnActive()) return GetPlayer(id)->GetID();
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2c9aba0
+std::ostream& WritePlayerID(std::ostream& out, Id id) {
+    return message_stream::Write(out, id);
+}
+
+// Linux XP2 RVA 0x2c9abd0
+std::istream& ReadPlayerID(std::istream& in, Id& id) {
+    return message_stream::Read(in, id);
+}
+
+// Linux XP2 RVA 0x20e92e0
+Hash PlayerStream::DifficultyHash(Id index) const {
+    const auto& rows = config.difficulties;
+    if (Hash(index) >= rows.size()) return rows.contains(Hash(index)) ? Hash(index) : none;
+    const auto it = std::ranges::find(rows, index, &std::pair<const Hash, Id>::second);
+    return it == rows.end() ? none : it->first;
+}
+
+// Linux XP2 RVA 0x20e9e80
+Id PlayerStream::DifficultyIndex(Hash hash) const {
+    if (hash < config.difficulties.size()) return static_cast<Id>(hash);
+    auto it = config.difficulties.find(hash);
+    return it == config.difficulties.end() ? -1 : it->second;
+}
+
+// Linux XP2 RVA 0x2d4f570
+std::ostream& PlayerStream::WriteDifficulty(std::ostream& out, Id difficulty) const {
+    return message_stream::Write(out, DifficultyHash(difficulty));
+}
+
+// Linux XP2 RVA 0x2d4f5a0
+std::istream& PlayerStream::ReadDifficulty(std::istream& in, Id& difficulty) const {
+    Hash hash;
+    message_stream::Read(in, hash);
+    difficulty = DifficultyIndex(hash);
+    return in;
+}
+
+// Linux XP2 RVA 0x2c9af80
+std::ostream& PlayerStream::WriteBlocking(std::ostream& out, Id state) {
+    return message_stream::Write(out, state);
+}
+
+// Linux XP2 RVA 0x2c9afb0
+std::istream& PlayerStream::ReadBlocking(std::istream& in, Id& state) {
+    return message_stream::Read(in, state);
+}
+
+// Partial. The caller supplies the remaining stream beginning with formations.
+// Linux XP2 RVA 0x2b4ee00
+std::ostream& PlayerStream::WritePrefix(std::ostream& out, const Player& player) const {
+    using message_stream::Write;
+    if (!player.game) throw std::logic_error("unbound player in archive writer");
+    const auto& turn = player.game->turn_state(player.id);
+    Write(out, Id{47});
+    WritePlayerID(out, player.id);
+    Write(out, player.GetLocation());
+    Write(out, player.score);
+    const auto& m = player.modifiers;
+    Write(out, m.pillage_district);
+    Write(out, m.pillage_improvement);
+    Write(out, m.district_percent);
+    Write(out, m.project_percent);
+    Write(out, m.wonder_percent);
+    for (Id score : m.scenario_scores) Write(out, score);
+    Write(out, m.levy_tokens);
+    Write(out, m.golden_age_routes);
+    Write(out, m.foreign_continent_routes);
+    Write(out, m.ignore_strategic_resource_levied);
+    Write(out, m.healing_from_dispersal);
+    WriteBlocking(out, turn.blocking_state);
+    Write(out, turn.alive);
+    Write(out, player.ever_alive);
+    Write(out, turn.active);
+    Write(out, turn.simultaneous);
+    Write(out, player.circumnavigated);
+    Write(out, player.military_combat_adjacency);
+    WriteDifficulty(out, player.difficulty);
+    districts.WriteIndexToHash(out, player.move_capital_district);
+    projects.WriteIndexToHash(out, player.move_capital_project);
+    return Write(out, m.tiles);
+}
+
+// Partial. Stop at the roster rebuild immediately before the formation reader.
+// Linux XP2 RVA 0x2b4f490
+Id PlayerStream::ReadPrefix(std::istream& in, Player& player) const {
+    using message_stream::Read;
+    if (!player.game) throw std::logic_error("unbound player in archive reader");
+    if (initialize_influence_map) initialize_influence_map(player);
+    Id version, owner;
+    Read(in, version);
+    ReadPlayerID(in, owner);
+    if (owner != player.id) throw std::invalid_argument("player ID differs from manager entry");
+    Read(in, player.location);
+    Read(in, player.score);
+    auto& m = player.modifiers;
+    auto field = [&](Id& value, Id introduced) {
+        if (version >= introduced) Read(in, value);
+        else value = 0;
+    };
+    field(m.pillage_district, 7);
+    field(m.pillage_improvement, 7);
+    if (version <= 43) {
+        m.pillage_district = Id(Hash(m.pillage_district) * 100 - 100);
+        m.pillage_improvement = Id(Hash(m.pillage_improvement) * 100 - 100);
+    }
+    field(m.district_percent, 8);
+    field(m.project_percent, 17);
+    field(m.wonder_percent, 8);
+    for (auto& score : m.scenario_scores) field(score, 12);
+    field(m.levy_tokens, 25);
+    Id unused;
+    if (version >= 26 && version <= 34) Read(in, unused);
+    field(m.golden_age_routes, 27);
+    field(m.foreign_continent_routes, 39);
+    if (version == 34) Read(in, unused);
+    if (version >= 28 && version <= 34) Read(in, unused);
+    field(m.ignore_strategic_resource_levied, 30);
+    field(m.healing_from_dispersal, 45);
+    if (version >= 32 && version <= 34) {
+        Read(in, unused);
+        Read(in, unused);
+    }
+    if (version >= 33 && version <= 34) Read(in, unused);
+    auto& turn = player.game->turn_state(player.id);
+    ReadBlocking(in, turn.blocking_state);
+    Read(in, turn.alive);
+    Read(in, player.ever_alive);
+    Read(in, turn.active);
+    Read(in, turn.simultaneous);
+    if (version >= 21) Read(in, player.circumnavigated);
+    else player.circumnavigated = false;
+    if (version <= 19) {
+        bool obsolete;
+        Read(in, obsolete);
+    }
+    Read(in, player.military_combat_adjacency);
+    if (version >= 4) ReadDifficulty(in, player.difficulty);
+    else player.difficulty = -1;
+    player.move_capital_district = version >= 24 ? districts.Read(in) : -1;
+    player.move_capital_project = version >= 31 ? projects.Read(in) : -1;
+    Read(in, m.tiles);
+    player.game->InitializeLists();
+    return version;
+}
+
+// The component registry owns the count when installed. A standalone
+// initializer keeps the same counter even without a component registry.
+Hash& Initializer::PlayerCount() {
+    auto* manager = components ? components->ActiveManager() : nullptr;
+    return manager ? manager->allocated : standalone_player_count;
+}
+
+const Hash& Initializer::PlayerCount() const {
+    const auto* manager = components ? components->ActiveManager() : nullptr;
+    return manager ? manager->allocated : standalone_player_count;
+}
+
+// Linux XP2 RVA 0x2b51060
+std::ostream& Initializer::WritePlayerManager(std::ostream& out, const PlayerWriter& write) const {
+    message_stream::Write(out, Id{1});
+    message_stream::Write(out, PlayerCount());
+    // The writer walks the first count allocation slots, without compacting holes.
+    for (Hash i = 0; i < PlayerCount(); ++i) {
+        const auto id = allocation.at(i);
+        const auto* player = id == -1 ? nullptr : GetPlayer(id);
+        if (!player) throw std::logic_error("empty player slot in serialized allocation prefix");
+        WritePlayerID(out, player->GetID());
+        write(out, *player);
+    }
+    return out;
+}
+
+// Linux XP2 RVA 0x2b510f0
+std::istream& Initializer::ReadPlayerManager(std::istream& in, const PlayerReader& read) {
+    Id version;
+    Hash count;
+    message_stream::Read(in, version);
+    message_stream::Read(in, count);
+    PlayerCount() = 0;
+    for (Hash i = 0; i < count; ++i) {
+        PlayerParameters params;
+        params.serialization = true;
+        ReadPlayerID(in, params.id);
+        if (static_cast<Hash>(params.id) > scratch_id) throw std::out_of_range("invalid saved player ID");
+        auto* player = ManagerInitializePlayer(params);
+        if (!player) throw std::logic_error("player manager must be initialized before reading");
+        read(in, *player);
+    }
+    return in;
 }
 
 // Linux XP2 RVA 0x263d8b0
@@ -844,15 +1083,14 @@ void Initializer::DeallocateInstance(Id id, Player* instance) {
     const Id index = player_to_index.at(id);
     if (index >= 0) {
         allocation.at(index) = -1;
-        if (auto* manager = components ? components->ActiveManager() : nullptr) {
+        if (auto* manager = components ? components->ActiveManager() : nullptr)
             manager->roster.at(id).Clear();
-            if (id < scratch_id) --manager->allocated;
-        }
     }
     *instance = {};
     turn_state(id) = {};
     player_to_index.at(id) = -1;
     player_to_id.at(id) = -1;
+    if (id < scratch_id) --PlayerCount();
 }
 
 // Linux XP2 RVA 0x2b51ec0

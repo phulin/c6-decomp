@@ -1,6 +1,8 @@
 #include "c6/messages.hpp"
 #include "c6/initialization.hpp"
 #include "c6/player_bonuses.hpp"
+#include "c6/player_stream.hpp"
+#include "c6/message_stream.hpp"
 #include "c6/game_components.hpp"
 #include "c6/modifiers.hpp"
 #include "c6/religion.hpp"
@@ -13,6 +15,7 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <sstream>
 #include <tuple>
 
 namespace {
@@ -890,6 +893,250 @@ void test_player_lists() {
            "views follow clearing without consuming randomness");
 }
 
+void test_player_prefix() {
+    Fixture f;
+    f.slot(9);
+    f.slot(5);
+    f.config.slots[9].team = f.config.slots[5].team = 11;
+    f.config.difficulties = {{0x12345678, 1}, {0xaabbccdd, 0}};
+    constexpr Hash districts[]{0xfffffffeu, 0x5555};
+    constexpr Hash projects[]{0x11223344};
+    PlayerStream codec{f.config, {districts}, {projects}};
+    std::stringstream enums;
+    Id value;
+    expect(codec.DifficultyHash(1) == 0x12345678 && codec.DifficultyHash(0x12345678) == 0x12345678 &&
+           codec.DifficultyHash(2) == none && codec.DifficultyIndex(1) == 1 &&
+           codec.DifficultyIndex(0xaabbccdd) == 0 && codec.DifficultyIndex(none) == -1,
+           "dense indices and valid hashes use the same definitions");
+    codec.WriteDifficulty(enums, 1);
+    codec.WriteBlocking(enums, -4);
+    expect(enums.str() == "\x78\x56\x34\x12\xfc\xff\xff\xff" &&
+           codec.ReadDifficulty(enums, value) && value == 1 &&
+           codec.ReadBlocking(enums, value) && value == -4, "hashed handicap and signed blocking type");
+    auto& game = f.game;
+    game.InitializePlayerManager();
+    auto& nine = *game.ManagerInitializePlayer(9, 1);
+    game.ManagerInitializePlayer(5, 0);
+    game.InitializeAliveState(5, false);
+    nine.location = {-3, 8};
+    nine.score = -19;
+    nine.modifiers = {-11, 2, 3, 4, 5, 6, {7, 8, 9}, 10, 11, 12, 13, 14};
+    nine.move_capital_district = 1;
+    nine.move_capital_project = 0;
+    nine.circumnavigated = true;
+    nine.military_combat_adjacency = true;
+    auto& turn = game.turn_state(9);
+    turn.active = turn.simultaneous = true;
+    turn.blocking_state = -2;
+    std::stringstream stream;
+    game.WritePlayerManager(stream, [&](std::ostream& out, const Player& player) {
+        codec.WritePrefix(out, player);
+        out.put('F'); // Synthetic stand-in for the remainder, starting with formations.
+    });
+    const auto bytes = stream.str();
+    expect(bytes.size() == 8 + 2 * (4 + 98 + 1) && bytes[12] == 47 && bytes[16] == 9 &&
+           bytes[12 + 24] == 3 && bytes[12 + 68] == 14 &&
+           bytes.substr(12 + 76, 6) == std::string(6, '\1') &&
+           bytes.substr(12 + 82, 12) == std::string("\x78\x56\x34\x12\x55\x55\0\0\x44\x33\x22\x11", 12),
+           "current prefix length, modifier order, one-byte flags and three definition hashes");
+    game.UninitializePlayerManager();
+    game.InitializePlayerManager();
+    Ids initialized;
+    codec.initialize_influence_map = [&](Player& player) {
+        expect(stream.peek() == 47 && !game.turn_state(player.id).alive, "before the version read");
+        initialized.push_back(player.id);
+    };
+    f.calls.clear();
+    game.ReadPlayerManager(stream, [&](std::istream& in, Player& player) {
+        expect(codec.ReadPrefix(in, player) == 47 && in.get() == 'F' &&
+               game.GetAliveIDs() == Ids{9} && game.GetWasEverAliveIDs() == initialized &&
+               *game.GetTeamPlayers(11) == initialized, "membership rebuilt before formations");
+    });
+    auto& restored = *game.GetPlayer(9);
+    const auto& m = restored.modifiers;
+    expect(initialized == Ids{9, 5} && game.GetFirstTurnActiveHuman() == 9 &&
+           restored.location == PlotCoord{-3, 8} && restored.score == -19 &&
+           m.tiles == -11 && m.pillage_district == 2 && m.pillage_improvement == 3 &&
+           m.district_percent == 4 && m.project_percent == 5 && m.wonder_percent == 6 &&
+           m.scenario_scores == std::array<Id, 3>{7, 8, 9} && m.levy_tokens == 10 &&
+           m.golden_age_routes == 11 && m.foreign_continent_routes == 12 &&
+           m.ignore_strategic_resource_levied == 13 && m.healing_from_dispersal == 14 &&
+           turn.blocking_state == -2 && turn.simultaneous && restored.circumnavigated &&
+           restored.military_combat_adjacency && restored.difficulty == 1 &&
+           restored.move_capital_district == 1 && restored.move_capital_project == 0 &&
+           game.GetPlayer(5)->move_capital_project == -1 && !f.saw(alive_configuration) &&
+           !f.gameplay.calls, "live player, processor and historical team state from player prefixes");
+}
+
+void test_historical_player_prefix() {
+    Fixture f;
+    f.slot(2);
+    f.game.InitializePlayerManager();
+    auto& player = *f.game.ManagerInitializePlayer(2, 3);
+    PlayerStream codec{f.config};
+    for (Id version : {34, 3}) {
+        std::stringstream in;
+        const auto fields = [&](std::initializer_list<Id> values) {
+            for (Id value : values) message_stream::Write(in, value);
+        };
+        fields({version, 2, 1, 2, 3});
+        if (version == 34) {
+            fields({2, -1, 10, 11, 12, 13, 14, 15, 16, -99, 17, -99, -99, 18, -99, -99, -99});
+        }
+        fields({-7});
+        in.write("\0\0\1\0\1\1", 6); // Fifth flag is obsolete in version three.
+        if (version == 34) fields({-1, -1, -1});
+        fields({51});
+        in.put('!');
+        const auto& m = player.modifiers;
+        expect(codec.ReadPrefix(in, player) == version && in.get() == '!' && m.tiles == 51 &&
+               f.game.turn_state(2).blocking_state == -7 && player.military_combat_adjacency &&
+               !player.ever_alive && f.game.GetWasEverAlive().empty() && player.difficulty == -1,
+               "historical fields preserve alignment and can remove historical membership");
+        if (version == 34)
+            expect(m.pillage_district == 100 && m.pillage_improvement == -200 &&
+                   m.golden_age_routes == 17 && !m.foreign_continent_routes &&
+                   m.ignore_strategic_resource_levied == 18 && !m.healing_from_dispersal &&
+                   player.circumnavigated, "old multipliers and discarded integers");
+        else
+            expect(m.pillage_district == -100 && m.pillage_improvement == -100 &&
+                   !m.golden_age_routes && !player.circumnavigated, "missing fields before conversion");
+    }
+}
+
+void test_player_stream() {
+    std::stringstream ids;
+    Id id = 0;
+    expect(&WritePlayerID(ids, -2) == &ids && ids.str() == "\xfe\xff\xff\xff" &&
+           &ReadPlayerID(ids, id) == &ids && id == -2, "signed player ID uses four bytes");
+
+    Fixture source;
+    auto& from = source.game;
+    from.InitializePlayerManager();
+    for (Id owner : {9, 5, 3}) {
+        source.slot(owner);
+        from.ManagerInitializePlayer(owner, -1);
+    }
+    from.InitializeAliveState(5, false);
+    from.GetScratchPlayer(false);
+    std::stringstream archive;
+    Ids order;
+    const auto write = [&](std::ostream& out, const Player& player) {
+        order.push_back(player.GetID());
+        out.put(from.turn_state(player.GetID()).IsAlive() ? 'A' : 'D');
+    };
+    // One synthetic byte per delegated player body.
+    const char expected[] = "\1\0\0\0\3\0\0\0\11\0\0\0A\5\0\0\0D\3\0\0\0A";
+    expect(&from.WritePlayerManager(archive, write) == &archive &&
+           archive.str() == std::string(expected, sizeof(expected) - 1) && order == Ids{9, 5, 3},
+           "ordinary count includes eliminated players and excludes trailing scratch");
+    archive.put('!');
+    Fixture target;
+    components::Context parent;
+    components::Game components(parent, {});
+    auto& manager = components.CreatePlayerManager();
+    auto& game = target.game;
+    game.components = &components;
+    game.InitializePlayerManager();
+    for (Id owner : order) {
+        target.slot(owner);
+        target.config.slots[owner].team = 11;
+    }
+    Ids started, read;
+    game.player_lifecycle.initialize = [&](PlayerManagerKind kind, const PlayerParameters& params) {
+        expect(params.serialization && params.alive && !params.candidate && !params.observer &&
+               !params.scratch && params.difficulty == -1, "load starts from default parameters");
+        if (kind == PlayerManagerKind::resources) started.push_back(params.id);
+    };
+    auto body = [&](std::istream& in, Player& player) {
+        read.push_back(player.GetID());
+        expect(player.IsInitialized() && player.game == &game && game.EditValidPlayer(player.id) == &player &&
+               game.GetWasEverAlive() == read && started == read && manager.allocated == read.size() &&
+               !target.saw(alive_configuration) && target.calls.back() == Call{player_report, player.id},
+               "instance and manager entries are live before the player body");
+        game.turn_state(player.id).alive = in.get() == 'A';
+        game.InitializeLists(); // Inside the delegated player reader, before formations.
+    };
+    expect(&game.ReadPlayerManager(archive, body) == &archive && archive.get() == '!' &&
+           read == order && game.allocation == order && game.GetAlive() == Ids{9, 3} &&
+           game.processor.alive_order == Ids{9, 3} && *game.GetTeamPlayers(11) == order &&
+           !game.GetPlayer(64) && !target.gameplay.calls, "restored live and historical rosters");
+    from.UninitializePlayer(5);
+    std::stringstream sparse;
+    bool rejected = false;
+    try { from.WritePlayerManager(sparse, write); }
+    catch (const std::logic_error&) { rejected = true; }
+    expect(rejected && sparse.str().size() == 13, "reject a missing allocation after writing the prefix");
+    from.UninitializePlayerManager();
+    from.InitializePlayerManager();
+    from.GetScratchPlayer(false);
+    from.ManagerInitializePlayer(3, 0);
+    from.ManagerInitializePlayer(5, 0);
+    order.clear();
+    std::stringstream scratch_first;
+    from.WritePlayerManager(scratch_first, write);
+    expect(order == Ids{64, 3}, "writer follows the physical prefix even with scratch first");
+}
+
+void test_player_stream_boundaries() {
+    Fixture f;
+    auto& game = f.game;
+    game.InitializePlayerManager();
+    f.slot(7);
+    std::stringstream empty;
+    game.WritePlayerManager(empty, {});
+    expect(empty.str() == std::string("\1\0\0\0\0\0\0\0", 8), "empty manager header");
+    game.ReadPlayerManager(empty, {});
+    expect(game.allocation.empty(), "empty manager has no bodies");
+    std::stringstream repeated(std::string("\7\0\0\0\2\0\0\0\7\0\0\0\7\0\0\0", 16));
+    Ids owners;
+    game.ReadPlayerManager(repeated, [&](std::istream&, Player& p) { owners.push_back(p.id); });
+    expect(game.PlayerCount() == 1 && owners == Ids{7, 7} && game.allocation == Ids{7},
+           "version ignored and a repeated player reuses the same allocation");
+    std::stringstream short_input(std::string("\1\0\0\0\1\0\0\0\5", 9));
+    bool failed = false;
+    try { game.ReadPlayerManager(short_input, {}); }
+    catch (const std::runtime_error&) { failed = true; }
+    expect(failed && !game.PlayerCount() && game.GetPlayer(7) && !game.GetPlayer(5),
+           "reader resets count before first ID without clearing existing storage");
+    std::stringstream bad_id(std::string("\1\0\0\0\1\0\0\0A\0\0\0", 12));
+    failed = false;
+    try { game.ReadPlayerManager(bad_id, {}); }
+    catch (const std::out_of_range&) { failed = true; }
+    expect(failed && game.allocation == Ids{7}, "out-of-range manager ID rejected before allocation");
+    std::stringstream wrong_owner(std::string("/\0\0\0\5\0\0\0", 8));
+    failed = false;
+    try { PlayerStream{f.config}.ReadPrefix(wrong_owner, *game.GetPlayer(7)); }
+    catch (const std::invalid_argument&) { failed = true; }
+    expect(failed && game.GetPlayer(7)->id == 7, "inconsistent inner ID rejected before restoring flags");
+}
+
+void test_loaded_player_views() {
+    Fixture f;
+    auto& game = f.game;
+    game.InitializePlayerManager();
+    expect(!game.EditValidPlayer(-1) && !game.EditValidPlayer(65) && !game.EditValidPlayer(12) &&
+           !game.ManagerEditPlayer(12) && game.GetFirstTurnActiveHuman() == -1, "unallocated players");
+    f.slot(3, 0x7788);
+    f.slot(5, major, 1);
+    f.slot(9);
+    f.slot(2);
+    for (Id id : {3, 5, 9, 2}) {
+        auto* player = game.ManagerInitializePlayer(id, -1);
+        expect(game.ManagerEditPlayer(id) == player && game.EditValidPlayer(id) == player,
+               "both manager views address the same player");
+        game.turn_state(id).active = true;
+    }
+    auto* scratch = game.GetScratchPlayer(false);
+    expect(game.EditValidPlayer(64) == scratch && game.ManagerEditPlayer(64) == scratch &&
+           game.GetFirstTurnActiveHuman() == 9, "first human in alive major order");
+    game.turn_state(9).active = false;
+    expect(game.GetFirstTurnActiveHuman() == 2, "inactive human skipped");
+    game.UninitializePlayer(2);
+    expect(!game.EditValidPlayer(2) && game.GetFirstTurnActiveHuman() == -1,
+           "no remaining active human major");
+}
+
 void test_player_tables() {
     Fixture f;
     auto& g = f.game;
@@ -1679,6 +1926,11 @@ int main() {
         test_player_lookup();
         test_player_lists();
         test_player_tables();
+        test_player_prefix();
+        test_historical_player_prefix();
+        test_player_stream();
+        test_player_stream_boundaries();
+        test_loaded_player_views();
         test_archived_roster();
         test_player_startup();
         test_scratch_player();

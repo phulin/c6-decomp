@@ -1,6 +1,7 @@
 #include "c6/appeal.hpp"
 
 #include "c6/builder_operations.hpp"
+#include "c6/city_transfer.hpp"
 #include "c6/governor_effects.hpp"
 #include "c6/pillage.hpp"
 #include "c6/terrain.hpp"
@@ -45,6 +46,127 @@ struct Fixture : test::ConstructionFixture {
         game.visibility_disabled = false;
     }
 };
+
+void loaded_buildings() {
+    Fixture f;
+    auto& buildings = f.city.EditBuildings();
+    check(&buildings == &f.city.GetBuildings(), "edit the live building component");
+    relics::Buildings slots{f.city.identity, buildings};
+    slots.works = {{2, {{4, -1}}}, {3, {}}};
+    buildings.InitializePostLoad(slots, nullptr);
+    relics::Rules rules;
+    relics::Culture culture{f.gameplay, rules};
+    culture.works.emplace_back(-1, 0, "Removed", 5);
+    culture.works.emplace_back(42, -1, "Valid", 5);
+    slots.works.front().slots.push_back({5, 0});
+    slots.works.push_back({8, {{6, 1}, {7, 0}}});
+    f.city.identity.great_works = 3;
+    buildings.InitializePostLoad(slots, &culture);
+    check(slots.works[0].slots == std::vector<relics::Slot>{{4}, {5}} &&
+          slots.works[1].slots.empty() &&
+          slots.works[2].slots == std::vector<relics::Slot>{{6, 1}, {7}} &&
+          f.city.identity.great_works == 3 && culture.works.size() == 2 && !f.gameplay.calls,
+          "clear only references to missing work types, preserving metadata and counters");
+}
+
+void loaded_citizens() {
+    using Hex = found_city::CityHexspace;
+    Fixture f;
+    auto& citizens = f.city.EditCitizens();
+    check(&citizens == &f.city.GetCitizens(), "edit the live citizen component");
+    int edits = 0;
+    f.rules.track_plot_edit = [&] {
+        check(!citizens.pending_post_load, "clear the pending flag before editing");
+        ++edits;
+    };
+    f.city.identity.location = {0, 0};
+    check(!Hex::EditPlotFromCenterLocation(f.rules, initialization::invalid, 0) &&
+          !Hex::EditPlotFromCityIndex(f.rules, f.city, -1) &&
+          !Hex::EditPlotFromCityIndex(f.rules, f.city, 37) && !edits, "invalid city or offset");
+    for (int i = 0; i < 37; ++i) {
+        const auto* expected = Hex::GetPlotFromCityIndex(f.map, f.city, i);
+        check(Hex::EditPlotFromCityIndex(f.rules, f.city, i) == expected &&
+              Hex::EditPlotFromCenterLocation(f.rules, {0, 0}, i) == expected,
+              "preserve wrapped and clipped city indices");
+    }
+    check(edits == 44, "22 valid plots at the southern edge");
+    f.city.identity.location = {5, 6};
+    citizens.InitializePostLoad(nullptr);
+    edits = 0;
+    citizens.pending_post_load = true;
+    citizens.assigned = 3;
+    f.plot.appeal = 20;
+    citizens.InitializePostLoad(&f.rules);
+    check(edits == 37 * 7 && f.plot.appeal == f.rules.GetAppeal(*f.p) && citizens.assigned == 3,
+          "all 37 plots update appeal with their six neighbors without changing workers");
+    citizens.InitializePostLoad(&f.rules);
+    check(edits == 37 * 7 && !citizens.pending_post_load, "appeal restoration runs once");
+}
+
+void loaded_player() {
+    using Step = initialization::PlayerPostLoad;
+    Fixture f;
+    f.game.InitializePlayerManager();
+    auto& player = *f.game.ManagerInitializePlayer(0, -1);
+    city_transfer::World transfers{f.cities};
+    city_transfer::Player owner{transfers, 0};
+    city_transfer::Roster roster{owner};
+    f.cities.appeal = &f.rules;
+    relics::Rules rules;
+    relics::Culture culture{f.gameplay, rules};
+    culture.works.emplace_back(-1, 0, "Removed", 1);
+    transfers.culture = &culture;
+    auto& first = f.cities.players.at(0).cities.try_emplace(0x20002, WorkerCityID{0, 0x20002},
+        roster.grants.religion).first->second;
+    first.identity.location = {8, 6};
+    auto& first_slots = transfers.GreatWorks(first);
+    auto& next_slots = transfers.GreatWorks(f.city);
+    first_slots.works = next_slots.works = {{2, {{6, 0}}}};
+    first.citizens.pending_post_load = f.city.citizens.pending_post_load = true;
+    unit_sight::Manager sight{f.grants, f.yields, f.sight};
+    f.grants.unit_sight = &sight;
+    auto add = [&](std::uint32_t id) -> initialization::StartingUnit& {
+        auto& unit = roster.grants.units.try_emplace(id, 0, 1, id).first->second;
+        unit.operations.location = {5, 6};
+        unit.sight = 1;
+        return unit;
+    };
+    auto& living = add(1);
+    auto& dead = add(2);
+    dead.health.damage = dead.health.max_damage;
+    auto& missing = add(3);
+    missing.operations.location = initialization::invalid;
+    auto& saved = add(4);
+    saved.vision.plots.emplace_back(42, 9);
+    auto& delayed = add(5);
+    delayed.operations.delayed_death = true;
+    std::vector<Step> steps;
+    f.game.player_lifecycle.post_load = [&](Step step, int id) {
+        check(!id && living.GetSightPlots().empty() && first.citizens.pending_post_load,
+              "external lifecycle callbacks precede both roster walks");
+        steps.push_back(step);
+    };
+    int edits = 0;
+    f.rules.track_plot_edit = [&] {
+        check(living.GetSightPlots().size() == 7 && delayed.GetSightPlots().size() == 7 &&
+              first_slots.works[0].slots[0].work == -1 && !first.citizens.pending_post_load,
+              "unit sight precedes building and citizen callbacks in recycled slot order");
+        if (!edits) check(next_slots.works[0].slots[0].work == 0 && f.city.citizens.pending_post_load,
+                          "complete one city before the next");
+        ++edits;
+    };
+    player.InitializePostLoad();
+    check(steps == std::vector<Step>{Step::targets, Step::behavior_trees, Step::culture, Step::diplomatic,
+              Step::economic, Step::grand_strategic, Step::religious, Step::research, Step::control} &&
+          dead.GetSightPlots().empty() && missing.GetSightPlots().empty() &&
+          saved.GetSightPlots() == std::vector<unit_sight::PlotEntry>{{42, 9}} &&
+          !f.city.citizens.pending_post_load && next_slots.works[0].slots[0].work == -1 &&
+          edits == 2 * 37 * 7 && !f.gameplay.calls, "post-load skips dead, unplaced and cached units");
+    f.game.player_lifecycle.post_load = {};
+    f.grants.unit_sight = nullptr;
+    player.InitializePostLoad();
+    check(edits == 2 * 37 * 7 && !f.gameplay.calls, "restored caches need no further updates");
+}
 
 void growth() {
     City city{1, 0};
@@ -463,6 +585,9 @@ void requirement() {
 
 int main() {
     try {
+        loaded_buildings();
+        loaded_citizens();
+        loaded_player();
         growth();
         adjacent();
         governor();

@@ -31,6 +31,41 @@ both axes and wrapping flags from this map. It initializes existing players,
 then allocates later arrivals after each roster refresh. Generation restores
 the message suppression switch before running the map script.
 
+## Restoring players
+
+[Player stream interface](../include/c6/player_stream.hpp) · [Function records](functions/player_restore.tsv)
+
+Initialize the manager before calling `ReadPlayerManager`. XP2 reads the
+manager version and unsigned count, resets the live count, then reads each
+signed ID and initializes that player with the serialization flag. It calls
+the supplied player reader immediately for each entry. The writer uses the
+ordinary player count and walks that many allocation slots from the front.
+A scratch slot inside that prefix is visited. The simulator throws if a
+hole occurs there. The native writer assumes a populated prefix.
+
+The optional `PlayerStream` reads or writes the portion of a player record
+that precedes formations. The version 47 prefix occupies 98 bytes. Supply
+difficulty, district and project definitions in collection order. On read,
+the ID must match the allocation, and an external callback may initialize
+the player's influence map. The reader restores live flags on the processor
+and player, then rebuilds the alive, historical and team lists at
+`0x2b4f9ca`. The caller must handle the rest of each player record before
+the next ID. The prefix alone cannot load a game.
+
+The XP2 game reader calls `Player::InitializePostLoad` on each historical
+player at `0x2d7b2d3`. Bind a `city_transfer::Roster` for each such player.
+After nine external AI lifecycle calls, the player fills missing sight
+caches on living, placed units. Delayed death alone does not disqualify a
+unit. This pass leaves visibility counts unchanged. For each city, it
+clears slot references to Great Works with a missing type, then consumes
+the pending citizen flag and refreshes appeal in city index order.
+
+The local Linux archive postlude audit identifies the sight call at
+`0x2b32d1d`. The pinned XP2 disassembly and debug types supply the call
+order, field names, version checks and widths. Tests use synthetic streams
+for player versions 3, 34 and 47 and synthetic live city and unit state.
+No engine comparison or complete save round trip was performed.
+
 ## Configuration resolution
 
 The exported context calls at 0x2c7d0ea and 0x2c7d13a invoke

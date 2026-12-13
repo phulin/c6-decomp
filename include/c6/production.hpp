@@ -266,7 +266,7 @@ struct CityBuilding {
 struct BuildingProduction;
 struct BuildingDefinition;
 struct CityYields;
-namespace relics { struct Buildings; }
+namespace relics { struct Buildings; struct Culture; }
 namespace city_transfer { struct BuildingEntry; }
 
 struct UnitBuildingPrerequisite {
@@ -284,6 +284,7 @@ struct CityBuildings {
     void Initialize(const found_city::Record&, std::size_t count,
         std::span<const UnitBuildingPrerequisite> = {}, CityYields* = nullptr, relics::Buildings* = nullptr);
     [[nodiscard]] const found_city::Record& GetCity() const;
+    void InitializePostLoad(relics::Buildings&, const relics::Culture*);
     void DoFoundCity();
     [[nodiscard]] bool HasAnyWonders(std::span<const BuildingDefinition>) const;
     [[nodiscard]] std::int32_t GetNumWonders(std::span<const BuildingDefinition>) const;

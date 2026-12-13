@@ -64,6 +64,12 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, initial
     turn.power.Initialize(*this);
 }
 
+// Linux XP2 RVA 0x241ff00
+CityBuildings& Record::EditBuildings() { return buildings; }
+
+// Linux XP2 RVA 0x2819910
+CityCitizens& Record::EditCitizens() { return citizens; }
+
 // Linux XP2 RVA 0x1fe6e30
 std::uint32_t CityHexspace::ComputePlotsFromRadius(Id radius) {
     if (radius < 0) return 0;

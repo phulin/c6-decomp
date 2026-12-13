@@ -247,11 +247,13 @@ struct Record {
     [[nodiscard]] const CityDistricts& GetDistricts() const;
     [[nodiscard]] const DistrictWork* GetDistrict() const;
     [[nodiscard]] const CityBuildings& GetBuildings() const;
+    CityBuildings& EditBuildings();
     [[nodiscard]] const CityGrowth& GetGrowth() const;
     [[nodiscard]] CityGrowth& EditGrowth();
     [[nodiscard]] CityTurnManager& EditTurnManager();
     [[nodiscard]] bool IsDelayedDeath() const;
     [[nodiscard]] const CityCitizens& GetCitizens() const;
+    CityCitizens& EditCitizens();
     [[nodiscard]] const CityPower& GetPower() const;
     [[nodiscard]] const identity::CulturalIdentity& GetCulturalIdentity() const;
     [[nodiscard]] const religion::CityReligion& GetReligion() const;
@@ -312,6 +314,8 @@ struct CityHexspace {
     [[nodiscard]] static std::uint32_t GetNumPlots();
     [[nodiscard]] static const Map::Plot* GetPlotFromCenterLocation(const Map&, PlotCoord, Id index);
     [[nodiscard]] static const Map::Plot* GetPlotFromCityIndex(const Map&, const Record&, Id index);
+    [[nodiscard]] static const Map::Plot* EditPlotFromCenterLocation(appeal::Instance&, PlotCoord, Id index);
+    [[nodiscard]] static const Map::Plot* EditPlotFromCityIndex(appeal::Instance&, const Record&, Id index);
     [[nodiscard]] static Id GetCityIndexFromPlot(PlotCoord center, PlotCoord target, Id width, Id height,
         bool wrap_x, bool wrap_y);
     [[nodiscard]] static Id GetCityIndexFromPlot(const Map&, const Record&, const Map::Plot&);

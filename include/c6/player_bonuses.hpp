@@ -73,7 +73,7 @@ struct Bonuses {
 
 // Factories run before XP2 assigns the owning player. Bind its existing
 // gameplay state when the player starts, retaining the loaded definition order.
-struct BonusComponent final : components::Component {
+struct BonusComponent final : components::PlayerComponent {
     initialization::Initializer& game;
     std::span<const Hash> definitions;
     std::optional<Bonuses> state{};

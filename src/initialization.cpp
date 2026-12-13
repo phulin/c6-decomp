@@ -405,10 +405,8 @@ bool Initializer::InitializePlayerManager() {
     allocation.clear();
     player_to_index.fill(-1);
     player_to_id.fill(-1);
-    if (auto* manager = components ? components->ActiveManager() : nullptr) {
-        manager->roster = {};
-        manager->allocated = 0;
-    }
+    if (auto* manager = components ? components->ActiveManager() : nullptr) manager->roster = {};
+    PlayerCount() = 0;
     players = {};
     scratch_player = {};
     scratch_turn = {};
@@ -442,9 +440,9 @@ Player* Initializer::AllocateInstance(Id id) {
     player_to_id.at(id) = id;
     auto* instance = GetPlayer(id);
     instance->id = id; // The native constructor stores it before component creation.
+    if (id < scratch_id) ++PlayerCount();
     if (auto* manager = components ? components->ActiveManager() : nullptr) {
         auto& attached = manager->roster.at(id);
-        if (id < scratch_id) ++manager->allocated;
         if (!attached.GetComponentCount()) {
             for (const auto& row : manager->entries) attached.AddComponent(row.create());
         }

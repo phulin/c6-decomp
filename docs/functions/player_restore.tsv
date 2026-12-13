@@ -1,0 +1,32 @@
+rva	implementation	test	status	limits
+0x20e92e0	c6::initialization::PlayerStream::DifficultyHash	tests/initialization.cpp test_player_prefix	implemented	Configuration supplies a dense set of unique difficulty hashes.
+0x20e9e80	c6::initialization::PlayerStream::DifficultyIndex	tests/initialization.cpp test_player_prefix	implemented	Dense indices and difficulty hashes.
+0x241ff00	c6::found_city::Record::EditBuildings	tests/appeal.cpp loaded_buildings	implemented	Live building state without archive dirty tracking.
+0x2423430	c6::initialization::Initializer::ManagerEditPlayer	tests/initialization.cpp test_loaded_player_views	implemented	IDs 0 through 64.
+0x2427d30	c6::initialization::Initializer::EditValidPlayer	tests/initialization.cpp test_loaded_player_views	implemented	Uses the live allocation table.
+0x2819910	c6::found_city::Record::EditCitizens	tests/appeal.cpp loaded_citizens	implemented	Live citizen state without archive dirty tracking.
+0x2863db0	c6::CityBuildings::InitializePostLoad	tests/appeal.cpp loaded_buildings	implemented	Supplied city Great Work slots and game culture. Assumes valid indices for nonempty slots.
+0x286eb60	c6::CityCitizens::InitializePostLoad	tests/appeal.cpp loaded_citizens	implemented	Requires live appeal rules for pending updates.
+0x28c9370	c6::found_city::CityHexspace::EditPlotFromCityIndex	tests/appeal.cpp loaded_citizens	implemented	Borrowed city and map through appeal rules.
+0x28c93a0	c6::found_city::CityHexspace::EditPlotFromCenterLocation	tests/appeal.cpp loaded_citizens	implemented	Uses the existing city offsets and appeal map edit hook.
+0x2a65360	c6::components::PlayerComponent::PlayerComponent	tests/game_components.cpp player_lifetime	implemented	Core initialization with C++ ownership.
+0x2a65380	c6::components::PlayerComponent::~PlayerComponent	tests/game_components.cpp player_lifetime	implemented	Non-deleting destructor.
+0x2a653a0	c6::components::CorePlayerComponent::CorePlayerComponent	tests/game_components.cpp player_lifetime	implemented	Borrowed parent and initial active flag.
+0x2a653c0	c6::components::CorePlayerComponent::~CorePlayerComponent	tests/game_components.cpp player_lifetime	implemented	Empty native body.
+0x2b32be0	c6::initialization::Player::InitializePostLoad	tests/appeal.cpp loaded_player	implemented	Nine external AI callbacks. Requires a bound city and unit roster, sight manager for missing sight, culture for occupied slots and appeal rules for pending updates.
+0x2b4ee00	c6::initialization::PlayerStream::WritePrefix	tests/initialization.cpp test_player_prefix	partial	Version 47 through modified tile count. Remainder starting with formations is external.
+0x2b4f490	c6::initialization::PlayerStream::ReadPrefix	tests/initialization.cpp test_player_prefix, test_historical_player_prefix	partial	Through membership rebuild. External influence map initialization and remaining player body. Mismatched owner rejected locally.
+0x2b51060	c6::initialization::Initializer::WritePlayerManager	tests/initialization.cpp test_player_stream, test_player_stream_boundaries	implemented	Supplied player writer. An empty slot in the saved allocation prefix throws locally.
+0x2b510f0	c6::initialization::Initializer::ReadPlayerManager	tests/initialization.cpp test_player_stream, test_player_stream_boundaries	implemented	Supplied player reader. Requires an initialized manager and IDs 0 through 64.
+0x2b51210	c6::components::PlayerManager::PlayerManager	tests/game_components.cpp player_lifetime	partial	Owns the component registries and count. Allocation tables, player instances, membership and properties live separately.
+0x2b51640	c6::components::PlayerManager::~PlayerManager	tests/game_components.cpp player_lifetime	partial	Per-game slot handles replacement. Releases registries before component storage. Initializer separately owns gameplay instances and lists.
+0x2b52d90	c6::initialization::Initializer::GetFirstTurnActiveHuman	tests/initialization.cpp test_loaded_player_views	implemented	Reads current control and turn flags in alive major order.
+0x2b53270	c6::components::PlayerSlot::Get	tests/game_components.cpp player_lifetime	implemented	Per-game singleton.
+0x2b53280	c6::components::PlayerSlot::EditInstance	tests/game_components.cpp player_lifetime	implemented	Per-game singleton.
+0x2b53290	c6::components::PlayerSlot::Edit	tests/game_components.cpp player_lifetime	implemented	Per-game singleton.
+0x2c9aba0	c6::initialization::WritePlayerID	tests/initialization.cpp test_player_stream	implemented	Signed 32-bit value.
+0x2c9abd0	c6::initialization::ReadPlayerID	tests/initialization.cpp test_player_stream	implemented	Signed 32-bit value.
+0x2c9af80	c6::initialization::PlayerStream::WriteBlocking	tests/initialization.cpp test_player_prefix	implemented	Signed 32-bit value.
+0x2c9afb0	c6::initialization::PlayerStream::ReadBlocking	tests/initialization.cpp test_player_prefix	implemented	Signed 32-bit value.
+0x2d4f570	c6::initialization::PlayerStream::WriteDifficulty	tests/initialization.cpp test_player_prefix	implemented	Uses the configured difficulty hash table.
+0x2d4f5a0	c6::initialization::PlayerStream::ReadDifficulty	tests/initialization.cpp test_player_prefix	implemented	Uses the configured difficulty hash table.

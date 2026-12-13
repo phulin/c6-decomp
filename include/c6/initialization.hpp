@@ -7,6 +7,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <iosfwd>
 #include <map>
 #include <optional>
 #include <set>
@@ -205,12 +206,17 @@ enum class PlayerSignal {
     golden_age_changed, city_founded_new_continent, district_constructed, great_person_created
 };
 
+enum class PlayerPostLoad {
+    targets, behavior_trees, culture, diplomatic, economic, grand_strategic, religious, research, control
+};
+
 struct PlayerLifecycle {
     PlayerDefinitions definitions{};
     std::function<void(PlayerManagerKind, const PlayerParameters&)> initialize{};
     std::function<void(PlayerManagerKind, Id)> uninitialize{};
     std::function<void(PlayerSignal, Id, bool subscribe)> signal{};
     diplomacy::DiplomacyState* diplomacy = nullptr;
+    std::function<void(PlayerPostLoad, Id)> post_load{}; // External AI lifecycle only.
 };
 
 struct StartingValues {
@@ -280,6 +286,7 @@ struct Player : StartingValues {
     std::shared_ptr<EventManager> events{};
     [[nodiscard]] EventManager* EditEvents();
     void InitializeListeners(Effects&);
+    void InitializePostLoad();
     void InitializeCivilization();
     [[nodiscard]] Id GetID() const noexcept;
     [[nodiscard]] Hash GetLevel(const Configuration&) const noexcept;
@@ -466,6 +473,9 @@ struct ResearchComponents {
     std::uint32_t culture_index, techs_index;
 };
 
+std::ostream& WritePlayerID(std::ostream&, Id);
+std::istream& ReadPlayerID(std::istream&, Id&);
+
 struct Initializer {
     [[nodiscard]] static Id GetDistrictProductionRate(const Configuration&);
     Configuration& config;
@@ -612,6 +622,17 @@ struct Initializer {
     void UninitializePlayer(Id id);
     void UninitializePlayerManager();
     bool InitializePlayerManager();
+    // The manager stream contains the allocation prefix and delegates the player bodies.
+    using PlayerWriter = std::function<void(std::ostream&, const Player&)>;
+    using PlayerReader = std::function<void(std::istream&, Player&)>;
+    std::ostream& WritePlayerManager(std::ostream&, const PlayerWriter&) const;
+    std::istream& ReadPlayerManager(std::istream&, const PlayerReader&);
+    Hash standalone_player_count = 0;
+    Hash& PlayerCount();
+    [[nodiscard]] const Hash& PlayerCount() const;
+    [[nodiscard]] Player* ManagerEditPlayer(Id);
+    [[nodiscard]] Player* EditValidPlayer(Id);
+    [[nodiscard]] Id GetFirstTurnActiveHuman() const;
     void InitializeAliveState(Id id, bool alive);
     bool InitializePlayerInstance(Id id, Id difficulty);
     bool InitializePlayerInstance(const PlayerParameters&);

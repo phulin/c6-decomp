@@ -18,6 +18,21 @@
 #include <memory>
 #include <stdexcept>
 
+namespace c6 {
+
+// Linux XP2 RVA 0x2863db0
+void CityBuildings::InitializePostLoad(relics::Buildings& slots, const relics::Culture* culture) {
+    for (auto& building : slots.works) {
+        for (auto& slot : building.slots) {
+            if (slot.work == -1) continue;
+            if (!culture) throw std::logic_error("missing post-load Great Work list");
+            if (culture->works.at(static_cast<std::uint32_t>(slot.work)).type == -1) slot.work = -1;
+        }
+    }
+}
+
+} // namespace c6
+
 namespace c6::city_transfer {
 
 // Linux XP2 RVA 0x28638e0
