@@ -212,6 +212,54 @@ void test_processor() {
     }
 }
 
+void test_player_components() {
+    Fixture f;
+    std::vector<std::string> created;
+    components::XP2Context parent;
+    components::XP2Game game(parent, [&](components::Group, std::string_view name) {
+        return [&, text = std::string(name)] {
+            created.push_back(text);
+            return std::make_unique<components::Component>();
+        };
+    });
+    auto& manager = game.CreatePlayerManager();
+    auto& g = f.game;
+    g.components = &game;
+    g.InitializePlayerManager();
+    auto& roster = manager.roster;
+    auto* first = g.AllocateInstance(3);
+    expect(first && first == g.GetPlayer(3) && manager.allocated == 1 &&
+           created == std::vector<std::string>{"Bonuses","Governors","Congress","AIGovernors"} &&
+           !f.saw(Step::create_player_components), "separate player factory passes");
+    auto& attached = roster[3];
+    expect(attached.GetComponentCount() == 3 && attached.GetAIComponentCount() == 1 &&
+           attached.EditComponentByIndex(2) && attached.EditAIComponentByIndex(0) &&
+           attached.EditComponentByIndex(2) == attached.GetComponentByIndex(2) &&
+           attached.EditAIComponentByIndex(0) == attached.GetAIComponentByIndex(0) &&
+           !attached.GetComponentByIndex(3) && !attached.EditComponentByIndex(UINT32_MAX) &&
+           !attached.GetAIComponentByIndex(UINT32_MAX) && !attached.EditAIComponentByIndex(1),
+           "player component bounds");
+    created.clear();
+    expect(g.AllocateInstance(3) == first && created.empty(), "duplicate allocation returns immediately");
+    roster[64].AddComponent(std::make_unique<components::Component>());
+    g.AllocateInstance(64);
+    expect(manager.allocated == 1 && roster[64].GetComponentCount() == 1 &&
+           created == std::vector<std::string>{"AIGovernors"}, "scratch skips ordinary count");
+    g.DeallocateInstance(3, first);
+    expect(!manager.allocated && !attached.GetComponentCount() && !attached.GetAIComponentCount(),
+           "slot release clears both component arrays");
+    created.clear();
+    roster[2].AddAIComponent(nullptr);
+    g.AllocateInstance(2);
+    expect(manager.allocated == 1 && g.allocation.front() == 2 && roster[2].GetAIComponentCount() == 1 &&
+           !roster[2].GetAIComponentByIndex(0) &&
+           created == std::vector<std::string>{"Bonuses","Governors","Congress"},
+           "reused slot skips existing AI entries even when null");
+    g.UninitializePlayerManager();
+    expect(!manager.allocated && !roster[64].GetAIComponentCount() && !roster[2].GetComponentCount(),
+           "teardown releases scratch and normal storage");
+}
+
 void test_component_startup() {
     struct Listener final : components::Component {
         std::vector<std::string>& events;
@@ -1083,6 +1131,7 @@ int main() {
         test_post_initialize();
         test_processor();
         test_component_startup();
+        test_player_components();
         test_game_setup();
         test_bound_game_components();
         test_roster_queries();

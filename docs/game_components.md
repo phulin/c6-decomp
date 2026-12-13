@@ -47,3 +47,11 @@ registration and map component creation. The [initializer
 fixture](../tests/initialization.cpp) checks startup through these
 registries with synthetic component bodies. No live engine comparison
 was run. C++ ownership replaces platform allocators and singleton storage.
+
+Player allocation reads the registered component factories at `0x2b519d0`.
+An existing player returns immediately. New allocations fill the ordinary
+component array first and the AI component array second. Each pass skips
+an already populated array independently. The scratch player at ID 64
+receives components without increasing the ordinary player count. Removal
+releases both arrays before reuse. The host still supplies the component
+implementations and the later per-player initialization work.

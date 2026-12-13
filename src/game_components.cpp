@@ -65,6 +65,47 @@ void RuleManager::Uninitialize() {
     UninitializeRules();
 }
 
+// Linux XP2 RVA 0x2b1c650
+const Component* PlayerComponents::GetComponentByIndex(Hash index) const {
+    return index < regular.size() ? regular[index].get() : nullptr;
+}
+
+// Linux XP2 RVA 0x2b1c670
+Component* PlayerComponents::EditComponentByIndex(Hash index) {
+    return index < regular.size() ? regular[index].get() : nullptr;
+}
+
+// Linux XP2 RVA 0x2b1c690
+Hash PlayerComponents::GetComponentCount() const { return static_cast<Hash>(regular.size()); }
+
+// Linux XP2 RVA 0x2b1c6a0
+void PlayerComponents::AddComponent(std::unique_ptr<Component> entry) {
+    regular.push_back(std::move(entry));
+}
+
+// Linux XP2 RVA 0x2b1c720
+const Component* PlayerComponents::GetAIComponentByIndex(Hash index) const {
+    return index < ai.size() ? ai[index].get() : nullptr;
+}
+
+// Linux XP2 RVA 0x2b1c740
+Component* PlayerComponents::EditAIComponentByIndex(Hash index) {
+    return index < ai.size() ? ai[index].get() : nullptr;
+}
+
+// Linux XP2 RVA 0x2b1c760
+Hash PlayerComponents::GetAIComponentCount() const { return static_cast<Hash>(ai.size()); }
+
+// Linux XP2 RVA 0x2b1c770
+void PlayerComponents::AddAIComponent(std::unique_ptr<Component> entry) {
+    ai.push_back(std::move(entry));
+}
+
+PlayerManager* Game::ActiveManager() const {
+    if (auto* current = players.GetInstance()) return current;
+    return base_player_manager.get();
+}
+
 // Linux XP2 RVA 0x2b52ff0
 Id PlayerManager::RegisterComponent(const char* name, Factory create) {
     return Install(entries, name, std::move(create));

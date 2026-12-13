@@ -352,6 +352,10 @@ void Initializer::InitializeGameInstance() {
 bool Initializer::InitializePlayerManager() {
     if (manager_initialized) return true;
     allocation.clear();
+    if (auto* manager = components ? components->ActiveManager() : nullptr) {
+        manager->roster = {};
+        manager->allocated = 0;
+    }
     players = {};
     scratch_player = {};
     scratch_turn = {};
@@ -400,7 +404,6 @@ bool Initializer::InitializePlayerInstance(Id id, Id difficulty) {
     return true;
 }
 
-// Partial. The host runs the component factory passes.
 // Linux XP2 RVA 0x2b519d0
 Player* Initializer::AllocateInstance(Id id) {
     if (auto* instance = GetPlayer(id)) return instance;
@@ -409,7 +412,18 @@ Player* Initializer::AllocateInstance(Id id) {
     else *hole = id;
     turn_state(id).valid = true;
     auto* instance = GetPlayer(id);
-    effects.Run(Step::create_player_components, id);
+    if (auto* manager = components ? components->ActiveManager() : nullptr) {
+        auto& attached = manager->roster.at(id);
+        if (id < scratch_id) ++manager->allocated;
+        if (!attached.GetComponentCount()) {
+            for (const auto& row : manager->entries) attached.AddComponent(row.create());
+        }
+        if (!attached.GetAIComponentCount()) {
+            for (const auto& row : manager->ai_entries) attached.AddAIComponent(row.create());
+        }
+    } else {
+        effects.Run(Step::create_player_components, id);
+    }
     return instance;
 }
 

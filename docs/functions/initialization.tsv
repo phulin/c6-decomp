@@ -60,7 +60,7 @@ rva	implementation	test	status	limits
 0x2b51570	c6::initialization::Initializer::ClearLists	tests/initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
 0x2b51770	c6::initialization::Initializer::InitializePlayerManager	tests/initialization.cpp test_slots, test_player_removal	implemented	Player slots use the processor and a separate scratch entry. Save loading remains separate.
 0x2b51830	c6::initialization::Initializer::IsPlayerManagerInitialized	tests/initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
-0x2b519d0	c6::initialization::Initializer::AllocateInstance	tests/initialization.cpp test_slots, test_player_removal	partial	Reuses first free allocation slot. Component factory loops supplied as one host step.
+0x2b519d0	c6::initialization::Initializer::AllocateInstance	tests/initialization.cpp test_slots, test_player_removal, test_player_components	implemented	Live factory tables when bound. Unbound player components use the host callback.
 0x2b51c10	c6::initialization::Initializer::InitializeLists	tests/initialization.cpp test_slots, test_player_removal	implemented	First 64 allocation slots, skipping holes. One ordered ID list per category for both pointer and ID lookups.
 0x2b51f30	c6::initialization::Initializer::EditTeamPlayers	tests/initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
 0x2b527c0	c6::initialization::Initializer::IsBarbarian	tests/initialization.cpp test_roster_queries, test_scratch_player	implemented	Allocated slot and live configuration, including the fallback for ID 64.

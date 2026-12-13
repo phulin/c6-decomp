@@ -14,6 +14,14 @@ rva	implementation	test	status	limits
 0x2a44400	c6::components::Map::RegisterComponent	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2a44520	c6::components::Map::CreateComponents	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2a488e0	c6::components::Map::RegisterComponents	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2b1c650	c6::components::PlayerComponents::GetComponentByIndex	tests/initialization.cpp test_player_components	implemented	-
+0x2b1c670	c6::components::PlayerComponents::EditComponentByIndex	tests/initialization.cpp test_player_components	implemented	-
+0x2b1c690	c6::components::PlayerComponents::GetComponentCount	tests/initialization.cpp test_player_components	implemented	-
+0x2b1c6a0	c6::components::PlayerComponents::AddComponent	tests/initialization.cpp test_player_components	implemented	-
+0x2b1c720	c6::components::PlayerComponents::GetAIComponentByIndex	tests/initialization.cpp test_player_components	implemented	-
+0x2b1c740	c6::components::PlayerComponents::EditAIComponentByIndex	tests/initialization.cpp test_player_components	implemented	-
+0x2b1c760	c6::components::PlayerComponents::GetAIComponentCount	tests/initialization.cpp test_player_components	implemented	-
+0x2b1c770	c6::components::PlayerComponents::AddAIComponent	tests/initialization.cpp test_player_components	implemented	-
 0x2b52ff0	c6::components::PlayerManager::RegisterComponent	tests/game_components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
 0x2b53120	c6::components::PlayerManager::RegisterAIComponent	tests/game_components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
 0x2b53250	c6::components::PlayerManager::CreateComponents	tests/game_components.cpp base	implemented	Per-game slot. Player component factories stay deferred.

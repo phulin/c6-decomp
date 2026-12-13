@@ -1,4 +1,5 @@
 #include "c6/initialization.hpp"
+#include "c6/game_components.hpp"
 
 #include <algorithm>
 
@@ -100,7 +101,13 @@ void Initializer::ReleaseScratchPlayer() {
 void Initializer::DeallocateInstance(Id id, Player* instance) {
     if (id == -1 || !instance) return;
     const auto it = std::ranges::find(allocation, id);
-    if (it != allocation.end()) *it = -1;
+    if (it != allocation.end()) {
+        *it = -1;
+        if (auto* manager = components ? components->ActiveManager() : nullptr) {
+            manager->roster.at(id) = {};
+            if (id < scratch_id) --manager->allocated;
+        }
+    }
     *instance = {};
     turn_state(id) = {};
 }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -45,8 +46,22 @@ struct RuleManager {
     void Uninitialize();
 };
 
+struct PlayerComponents {
+    std::vector<std::unique_ptr<Component>> regular, ai;
+    [[nodiscard]] Hash GetComponentCount() const;
+    [[nodiscard]] Hash GetAIComponentCount() const;
+    [[nodiscard]] const Component* GetComponentByIndex(Hash) const;
+    [[nodiscard]] const Component* GetAIComponentByIndex(Hash) const;
+    [[nodiscard]] Component* EditComponentByIndex(Hash);
+    [[nodiscard]] Component* EditAIComponentByIndex(Hash);
+    void AddComponent(std::unique_ptr<Component>);
+    void AddAIComponent(std::unique_ptr<Component>);
+};
+
 struct PlayerManager {
     std::vector<Entry> entries, ai_entries;
+    std::array<PlayerComponents,65> roster;
+    Id allocated = 0; // Ordinary players only.
     Id RegisterComponent(const char*, Factory);
     Id RegisterAIComponent(const char*, Factory);
     void CreateComponents();
@@ -108,6 +123,7 @@ struct Game {
     Id RegisterComponent(const char*, Factory);
     virtual void RegisterComponents();
     virtual PlayerManager& CreatePlayerManager();
+    [[nodiscard]] PlayerManager* ActiveManager() const;
     virtual std::unique_ptr<Map> CreateMap();
     void CreateComponents();
     [[nodiscard]] Hash GetComponentCount() const;
