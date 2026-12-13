@@ -669,7 +669,8 @@ struct AirFixture : Fixture {
             return &u == &a.move ? a.actor : d.actor;
         };
         combat_world.relations = &contacts;
-        combat_world.air_pillage = &pillage;
+        registry.RegisterAvailable({.pillage = &pillage, .ranged = &combat_world});
+        check(combat_world.air_pillage == &pillage, "use shared pillage world for air orders");
         cities.plots.resize(grid.GetPlotCount());
         stats.score = &score;
         pillage.players[0].stats = &stats;
@@ -679,7 +680,7 @@ struct AirFixture : Fixture {
             if (location == from) return nearby;
             return {};
         };
-        check(AirAttack::Register(registry, combat_world), "register air attack");
+        check(registry.GetHandlerFromHash(AirAttack::GetOperationHash()), "register air attack");
         registry.Bind(a.context);
         check(AirAttack::MakeRequest(registry, to, request), "air request");
     }

@@ -212,7 +212,11 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
     if (worlds.movement) movement_operations::SwapUnits::Register(*this, *worlds.movement);
     movement_operations::Embark::Register(*this);
     movement_operations::Disembark::Register(*this);
-    if (worlds.ranged) ranged_operations::RangeAttack::Register(*this, *worlds.ranged);
+    if (worlds.ranged) {
+        if (worlds.pillage) worlds.ranged->air_pillage = worlds.pillage;
+        ranged_operations::RangeAttack::Register(*this, *worlds.ranged);
+        ranged_operations::AirAttack::Register(*this, *worlds.ranged);
+    }
     if (worlds.coastal_raid) coastal_raid::CoastalRaid::Register(*this, *worlds.coastal_raid);
     if (worlds.deploy) deploy_operations::Deploy::Register(*this, *worlds.deploy);
     if (worlds.teleport) teleport_operations::ReBase::Register(*this, *worlds.teleport);

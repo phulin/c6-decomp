@@ -27,7 +27,7 @@ its queue and retains shared parameter objects across request copies.
    [Harvest Resource and Remove Feature](harvest.md),
    [Clear Contamination](cleanup_orders.md),
    [Pillage and Repair including routes](unit_pillage.md),
-   [Range Attack](ranged_operations.md), [Coastal Raid](coastal_raid.md),
+   [Range Attack](ranged_operations.md), [Air Attack](air_operations.md), [Coastal Raid](coastal_raid.md),
    [Deploy](deploy_operations.md), [Re-Base and teleport](teleport_operations.md),
    [Make Trade Route](trade_operations.md), [parks and concerts](culture_operations.md),
    [spy operations](spy_operations.md) and [Religious Heal](religious_actions.md).
