@@ -18,6 +18,11 @@
 #include <vector>
 
 namespace c6::world { struct Congress; }
+namespace c6::civics { struct PlayerCulture; }
+namespace c6::climate { struct Manager; }
+namespace c6::policies { struct PlayerPolicies; }
+namespace c6::tourism { struct Player; }
+namespace c6::trade { struct Manager; }
 namespace c6::emergency { struct Manager; }
 
 namespace c6::congress {
@@ -74,6 +79,12 @@ struct Player {
     Int this_co2 = 0, last_co2 = 0;
     std::function<void(Int player, Int delta)> notify_points;
     std::function<void(Int player, Int delta, Int reason)> favor_changed;
+
+    // When bound, these components supply the current value at each favor query.
+    const civics::PlayerCulture* culture = nullptr;
+    const tourism::Player* visitor_stats = nullptr;
+    const policies::PlayerPolicies* current_policies = nullptr;
+    Int building_count = 0;
 
     void DoTurn();
     [[nodiscard]] Favor GetDiplomaticFavorPerTurn(const Manager&, bool detailed) const;
@@ -261,6 +272,9 @@ struct Manager {
     std::vector<Int> alive_majors;
     std::vector<Minor> alive_influence;
     Int average_last_co2 = 0;
+    const climate::Manager* climate = nullptr;
+    const trade::Manager* routes = nullptr;
+    Int favor_per_partner = 0;
     Hash segment = 0;
     Int current_turn = 0, chronology = 0, last_regular = -1, last_special = -1;
     std::vector<ResolutionDefinition> definitions;

@@ -357,10 +357,19 @@ void favor() {
     congress::Manager manager;
     auto& delegate = manager.players[0];
     delegate.id = 0;
-    delegate.tourism = culture.GetTourismIntoFavorCalculated(player);
-    delegate.buildings = culture.CalcFavorPerTurnFromCurrentBuildings(player, 4);
+    delegate.tourism = delegate.buildings = -99;
+    delegate.culture = &culture;
+    delegate.visitor_stats = &player;
+    delegate.building_count = 4;
     check(delegate.GetDiplomaticFavorPerTurn(manager, false).value_q8 == 11 * 256
           && !f.gameplay.GetCallCount(), "whole culture contributions enter Congress favor");
+    f.city.buildings.entries[0].pillaged = true;
+    f.city.turn.power.free_q8 = 10 * 256;
+    const auto favor = delegate.GetDiplomaticFavorPerTurn(manager, true);
+    check(favor.value_q8 == 10 * 256 &&
+          favor.steps_q8.at(3) == std::pair{congress::Source::tourism, 5 * 256} &&
+          favor.steps_q8.at(5) == std::pair{congress::Source::buildings, 5 * 256},
+          "current building and tourism values read in source order");
 }
 
 void city_totals() {

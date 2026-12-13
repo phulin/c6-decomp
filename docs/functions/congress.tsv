@@ -8,7 +8,7 @@ rva	implementation	test	status	limits
 0x2907860	c6::congress::Resolution::GetResolutionTypeString	tests/congress.cpp test_targets	implemented	-
 0x2a66690	c6::congress::Player::DoTurn	tests/congress.cpp test_player	implemented	Supplied tracked point value and notification hook
 0x2a667f0	c6::congress::Player::ChangeDiplomaticFavor	tests/congress.cpp test_player	implemented	Reporting via callback
-0x2a668c0	c6::congress::Player::GetDiplomaticFavorPerTurn	tests/congress.cpp test_rates	implemented	Other manager sources supplied, numeric breakdown only
+0x2a668c0	c6::congress::Player::GetDiplomaticFavorPerTurn	tests/congress.cpp test_rates	implemented	Live policies, tourism, buildings, trade and climate when bound. Other sources supplied.
 0x2a66e60	c6::congress::Player::GetResolutionEffectRefundPercent	tests/congress.cpp test_player	implemented	-
 0x2a66ed0	c6::congress::Player::ChangeResolutionEffectRefundPercent	tests/congress.cpp test_player	implemented	-
 0x2be5250	c6::congress::Rules::GetFavorCostOfVotes	tests/congress.cpp test_costs	implemented	Supported Economic speeds
@@ -16,7 +16,7 @@ rva	implementation	test	status	limits
 0x2c4a900	c6::congress::Manager::GetWorldCongressHasDiscussions	tests/congress.cpp test_sessions	implemented	-
 0x2c4a980	c6::congress::Manager::CalculateSuzerainFavor	tests/congress.cpp test_rates	implemented	Supplied influence and minor bonus rows
 0x2c4aa80	c6::congress::Manager::CalculateGrievancesFavor	tests/congress.cpp test_rates	implemented	Supplied grievance balances
-0x2c4ab50	c6::congress::Manager::CalculateCO2Favor	tests/congress.cpp test_rates	implemented	Supplied climate totals
+0x2c4ab50	c6::congress::Manager::CalculateCO2Favor	tests/congress.cpp test_rates	implemented	Live climate when bound, otherwise supplied totals.
 0x2c4abd0	c6::congress::Manager::CalculateOriginalCapitalFavor	tests/congress.cpp test_rates	implemented	Supplied city ownership records
 0x2c4ad00	c6::congress::Manager::StoreFavorEnteringCongress	tests/congress.cpp test_player	implemented	-
 0x2c4ad50	c6::congress::Manager::RemoveEffects	tests/congress.cpp test_target_session	implemented	Modifier system callback for Congress object destruction

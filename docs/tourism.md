@@ -72,8 +72,8 @@ rejects a divisor that converts to zero Q8 before the native integer divide.
 At `0x2a7cb20`, each positive building rate contributes once per unpillaged
 copy, including in cities pending deletion. Supply a dense definition count
 and city views for the same player. The [test](../tests/tourism.cpp)
-passes both whole results to the [Congress](congress.md) player. The host
-refreshes those inputs when gathering favor.
+binds both components to the [Congress](congress.md) player. A second query
+checks that changed tourism and pillage state immediately affect the total.
 
 ## Bindings and evidence
 

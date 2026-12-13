@@ -1,6 +1,10 @@
 #include "c6/congress.hpp"
 
+#include "c6/civics.hpp"
+#include "c6/climate.hpp"
 #include "c6/emergency.hpp"
+#include "c6/policies.hpp"
+#include "c6/trade.hpp"
 #include "c6/turn.hpp"
 
 #include <algorithm>
@@ -90,6 +94,12 @@ Int Manager::CalculateGrievancesFavor(Int id) const {
 
 // Linux XP2 RVA 0x2c4ab50
 Int Manager::CalculateCO2Favor(Int id) const {
+    if (climate) {
+        const Int average = climate->GetLastTurnAverageCO2();
+        const Int current = climate->GetPlayerThisTurnCO2(id);
+        const Int previous = climate->GetPlayerLastTurnCO2(id);
+        return penalty(add(sub(average, current), previous), rules.co2);
+    }
     const auto& p = players.at(id);
     return penalty(add(sub(average_last_co2, p.this_co2), p.last_co2), rules.co2);
 }
@@ -114,9 +124,11 @@ Favor Player::GetDiplomaticFavorPerTurn(const Manager& manager, bool detailed) c
     step(Source::baseline, manager.rules.baseline);
     step(Source::extra, extra_favor);
     step(Source::suzerain, manager.CalculateSuzerainFavor(id));
-    step(Source::tourism, tourism);
-    step(Source::policies, policies);
-    step(Source::buildings, buildings);
+    step(Source::tourism, culture && visitor_stats
+        ? culture->GetTourismIntoFavorCalculated(*visitor_stats) : tourism);
+    step(Source::policies, current_policies ? current_policies->CalcFavorPerTurnFromCurrentPolicies() : policies);
+    step(Source::buildings, culture && visitor_stats
+        ? culture->CalcFavorPerTurnFromCurrentBuildings(*visitor_stats, building_count) : buildings);
     step(Source::co2, manager.CalculateCO2Favor(id));
     step(Source::grievances, manager.CalculateGrievancesFavor(id));
     step(Source::capitals, manager.CalculateOriginalCapitalFavor(id));
@@ -127,7 +139,9 @@ Favor Player::GetDiplomaticFavorPerTurn(const Manager& manager, bool detailed) c
         }
         if (amount > 0) step(Source::government, amount);
     }
-    step(Source::trade, trade);
+    step(Source::trade, manager.routes
+        ? manager.routes->players.at(id).CalcFavorPerTurnFromTradePartners(*manager.routes, manager.favor_per_partner)
+        : trade);
     step(Source::alliances, alliances);
     step(Source::delegation, delegation);
     step(Source::embassy, embassy);

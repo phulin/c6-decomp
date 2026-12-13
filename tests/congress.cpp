@@ -1,4 +1,6 @@
 #include "c6/congress.hpp"
+#include "c6/climate.hpp"
+#include "c6/policies.hpp"
 #include "c6/turn.hpp"
 
 #include <iostream>
@@ -122,6 +124,26 @@ void test_rates() {
     p.government_favor = 5;
     p.government = -1;
     check(p.GetDiplomaticFavorPerTurn(m, true).value_q8 == 23*256, "no government");
+
+    c6::ResourceClimate resources;
+    c6::climate::Manager climate{resources};
+    m.climate = &climate;
+    climate.average_last_co2 = 60;
+    climate.this_co2[0] = 179;
+    climate.last_co2[0] = 100;
+    check(m.CalculateCO2Favor(0) == -2, "live climate overrides supplied values");
+    c6::policies::Rules definitions;
+    c6::policies::PlayerPolicies policies(definitions);
+    p.current_policies = &policies;
+    policies.slots = {{0, 0}, {1, 1}};
+    policies.SetFavorPerTurnFromPolicy(0, 5);
+    policies.SetFavorPerTurnFromPolicy(1, -1);
+    const auto live = p.GetDiplomaticFavorPerTurn(m, true);
+    check(live.value_q8 == 24 * 256 && live.steps_q8.at(4) == std::pair{Source::policies, 4 * 256} &&
+          live.steps_q8.at(6) == std::pair{Source::co2, -2 * 256}, "live policies and climate");
+    policies.slots.clear();
+    climate.last_co2[0] = 120;
+    check(p.GetDiplomaticFavorPerTurn(m, false).value_q8 == 22 * 256, "sources re-evaluated each time");
 }
 
 void test_costs() {

@@ -198,16 +198,20 @@ void partners() {
     c6::congress::Manager congress;
     auto& player = congress.players[0];
     player.id = 0;
-    player.trade = f.p.CalcFavorPerTurnFromTradePartners(g, 3);
+    player.trade = -99;
+    congress.routes = &g;
+    congress.favor_per_partner = 3;
     check(player.GetDiplomaticFavorPerTurn(congress, false).value_q8 == 6 * 256,
           "whole trade favor enters Congress in Q8");
     f.q.major = false;
     g.players[2].alive = false;
-    check(!f.p.CalcFavorPerTurnFromTradePartners(g, 3), "exclude minors and dead majors");
+    check(!f.p.CalcFavorPerTurnFromTradePartners(g, 3) &&
+          !player.GetDiplomaticFavorPerTurn(congress, false).value_q8, "exclude minors and dead majors");
     f.q.major = true;
     g.CancelRoute(home, foreign);
     g.CancelRoute(local, abroad);
-    check(!g.CountOutgoingMajorTradingPartners(0), "inactive edges ignored");
+    check(!g.CountOutgoingMajorTradingPartners(0) && !player.GetDiplomaticFavorPerTurn(congress, true).value_q8,
+          "inactive edges ignored");
 }
 
 void player_rates() {
