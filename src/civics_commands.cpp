@@ -233,11 +233,8 @@ void Cache::SetGovernmentChangeConsidered(bool value) {
 }
 
 void Bind(messages::Manager& manager, const World& world) {
-    std::shared_ptr<Message> message = Message::CreateMessage();
-    manager.Bind(Message::type, {
-        [message](std::istream& in) { wire::SetFromBuffer(in, messages::Codec{}, *message); },
-        [message, &world] { message->Execute(world); }
-    });
+    manager.BindMessage<Message>(Message::type, messages::Codec{},
+        [&world](const auto& message) { message.Execute(world); });
 }
 
 } // namespace c6::civics_commands

@@ -10,8 +10,15 @@ bound gameplay code.
 Give each game its own `messages::Manager`. Assign its address to
 `Initializer::messages` before setup or call `Initialize` directly.
 Initialization releases old receivers and both queues, then registers
-19 type IDs. Bind receivers after initialization. Keep all referenced
-managers, definitions, effects and world objects alive.
+19 typed message instances in XP2 order. Each prototype is temporary.
+A repeated prototype hash skips the factory. A new prototype calls its
+factory and stores the result under the new object's hash. Uninitializing
+releases instances in increasing unsigned hash order.
+
+Bind receivers after initialization. Keep all referenced managers,
+definitions, effects and world objects alive. The deal message requires
+a reference to the game's deal context. It starts with an empty context
+and needs a live one before decoding proposals.
 
 | Binding | Action |
 |---|---|
@@ -47,9 +54,12 @@ drains in arrival order, including packets queued by earlier commands.
 packet, then sets the execution flag around the gameplay call. The
 front entry stays pending throughout execution. The manager removes
 it before sending signal `0x9ea4c222`. Unknown IDs skip decoding.
-Each bound type reuses a message instance. The host can supply other
-receivers with `Bind`. A known ID with no binding raises an error.
-Malformed packets can throw and leave the front entry pending.
+`BindMessage` attaches a codec and execution callback to the registered
+instance. Rebinding preserves the decoded fields, except when changing
+the context of a deal. The host can use `Bind` for a custom receiver.
+A known ID without a binding raises an error before decoding. The front
+entry stays pending for retry. A malformed packet can also throw and
+leave partially decoded fields on the instance.
 
 ## Sending and processing
 
@@ -65,9 +75,20 @@ optional parameter map. Use player -1 to resolve the local player. World
 Builder suppresses all actions. End Turn defaults to subtype `NONE`
 and accepts a raw number or a name. Explicit unready requires approval
 before broadcast. Retirement, pause, updates, player swaps, connection
-changes and snapshot status each send their own packet. Other scalar
-parameters use 32-bit values. Notification-only actions are omitted.
-A send does not imply that execution will accept the action.
+changes and snapshot status each send their own packet. A present array
+in a numeric field converts to zero, even when the absent field has a
+different default. The model accepts 32-bit integers, integer arrays,
+strings and byte arrays. Character data stops at the first NUL or the
+end of the supplied bytes. A send leaves execution legality open.
+
+Five additional actions call `Context::notify` for the local player without
+queuing a packet. Host migration sends an empty map. Host change requires
+an explicit player ID. The mod download report carries the supplied player
+and two counters for formatting. Both Play by Cloud reports supply a signed
+ID and game name, in that order, defaulting to −1 and the empty string.
+Status kind 1 selects Your Turn, 2 selects Game Ready and other values
+still send a notice with no selected text. Player names, localization
+and notification delivery belong to the host.
 
 Use `HasPendingMessages` when testing player decision readiness.
 `Context::Update(false)` invokes only the autoplay update. It does not
@@ -95,6 +116,14 @@ live input revokes that eligibility. Archive I/O, save notifications
 and recording events require host bindings.
 
 ## Evidence
+
+The pinned XP2 registration sequence at `0x2d23910` matches the local
+inventory's constructor edges. The duplicate check and the second hash
+lookup follow `0x2d23d60`. At `0x2c7d4f0` the five notice branches lead
+to local reporting, including the original player check at `0x2c7d70c`.
+The [message checks](../tests/messages.cpp) verify the typed instances,
+duplicate suppression, rebinding, action parameters and local reports
+with synthetic inputs.
 
 The [turn checks](../tests/turn.cpp) queue a pause, a rejected forced
 completion, a resume and another completion. The accepted request clears

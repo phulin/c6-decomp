@@ -965,31 +965,39 @@ Int Codec::ReadType(std::istream& in) {
     return id;
 }
 
+// Adapters preserve the handler's payload type and the caller's table of promotions.
+void Promote::ClassParameters::WritePayload(std::ostream& out, const Codec& codec) const {
+    codec.WritePromote(out, *this);
+}
+
+void Promote::ClassParameters::ReadPayload(std::istream& in, const Codec& codec) {
+    codec.ReadPromote(in, *this);
+}
+
+void Upgrade::Location::WritePayload(std::ostream& out, const Codec& codec) const {
+    codec.WriteLocation(out, target, modifiers);
+}
+
+void Upgrade::Location::ReadPayload(std::istream& in, const Codec& codec) {
+    codec.ReadLocation(in, target, modifiers);
+}
+
 // Linux XP2 RVA 0x2d28530
-void Codec::WriteRequest(std::ostream& out, const Request& order) const {
+std::ostream& Codec::WriteRequest(std::ostream& out, const Request& order) const {
     WriteType(out, order.runtime_id);
     wire::Write(out, order.flags);
-    const auto* params = order.parameters.get();
-    if (!params) return;
-    if (auto* p = dynamic_cast<const Promote::ClassParameters*>(params)) WritePromote(out, *p);
-    else if (auto* p = dynamic_cast<const Upgrade::Location*>(params)) WriteLocation(out, p->target, p->modifiers);
-    else if (auto* p = dynamic_cast<const formation_commands::SingleUnit*>(params))
-        WriteUnit(out, p->target, p->modifiers);
-    else throw std::invalid_argument("unknown unit command parameters");
+    if (order.parameters) order.parameters->WritePayload(out, *this);
+    return out;
 }
 
 // Linux XP2 RVA 0x2d28570
-void Codec::ReadRequest(std::istream& in, Request& order) const {
+std::istream& Codec::ReadRequest(std::istream& in, Request& order) const {
     order.runtime_id = ReadType(in);
     wire::Read(in, order.flags);
     registry.MakeParameters(order);
-    auto* params = order.parameters.get();
-    if (!params) return;
-    if (auto* p = dynamic_cast<Promote::ClassParameters*>(params)) ReadPromote(in, *p);
-    else if (auto* p = dynamic_cast<Upgrade::Location*>(params)) ReadLocation(in, p->target, p->modifiers);
-    else if (auto* p = dynamic_cast<formation_commands::SingleUnit*>(params))
-        ReadUnit(in, p->target, p->modifiers);
-    else throw std::invalid_argument("unknown unit command parameters");
+    // A missing slot leaves an existing payload in place. XP2 still reads it.
+    if (order.parameters) order.parameters->ReadPayload(in, *this);
+    return in;
 }
 
 // Linux XP2 RVA 0x2d28710

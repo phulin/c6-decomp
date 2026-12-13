@@ -143,6 +143,7 @@ struct Message {
     Request request;
     Message();
     Message(Target, const Request&);
+    static std::unique_ptr<Message> CreateMessage();
     // Linux XP2 RVA 0x2d21440
     bool GetUnreadiesTurn() const { return true; }
     void Init(Target, const Request&);

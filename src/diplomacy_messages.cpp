@@ -1473,23 +1473,15 @@ std::unique_ptr<DiplomacySession> DiplomacySession::CreateMessage() {
 // Linux XP2 RVA 0x2d22d60
 bool DiplomacySession::GetUnreadiesTurn() const { return false; }
 
-namespace {
-template<class Message, class Execute>
-void Register(Manager& queue, Execute execute) {
-    auto message = std::make_shared<Message>();
-    queue.Bind(Message::type, {
-        [message](std::istream& in) { wire::SetFromBuffer(in, Codec{}, *message); },
-        [message, execute] { execute(*message); }
-    });
-}
-} // namespace
-
 void BindDiplomacy(Manager& queue, diplomacy::Manager& game, Processor& processor,
                    TurnEffects& effects, bool loopback) {
     effects.diplomacy = &game;
-    Register<DiplomacyStatement>(queue, [&](const auto& message) { message.Execute(game); });
-    Register<DiplomacyAction>(queue, [&](const auto& message) { message.Execute(game, processor, effects); });
-    Register<DiplomacySession>(queue, [&](const auto& message) { message.Execute(game, processor, effects); });
+    queue.BindMessage<DiplomacyStatement>(DiplomacyStatement::type, Codec{},
+        [&](const auto& message) { message.Execute(game); });
+    queue.BindMessage<DiplomacyAction>(DiplomacyAction::type, Codec{},
+        [&](const auto& message) { message.Execute(game, processor, effects); });
+    queue.BindMessage<DiplomacySession>(DiplomacySession::type, Codec{},
+        [&](const auto& message) { message.Execute(game, processor, effects); });
     if (!loopback) return;
     auto broadcast = [&](const auto& message) {
         processor.HandleSendTurnUnready(message.GetUnreadiesTurn(), effects, [&](PlayerTurnUnready unready) {

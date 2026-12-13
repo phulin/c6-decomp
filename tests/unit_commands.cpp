@@ -494,6 +494,51 @@ std::string words(std::initializer_list<Hash> values) {
     return out;
 }
 
+void parameter_dispatch() {
+    struct Payload final : Parameters {
+        Hash value = 0;
+        bool Read(const Values&) override { return true; }
+        void WritePayload(std::ostream& out, const Codec&) const override {
+            message_stream::Write(out, value);
+        }
+        void ReadPayload(std::istream& in, const Codec&) override {
+            message_stream::Read(in, value);
+        }
+    };
+    struct Handler final : Probe {
+        using Probe::Probe;
+        std::shared_ptr<Parameters> MakeParameters() const override { return std::make_shared<Payload>(); }
+    };
+    Manager manager;
+    manager.Register(std::make_unique<Handler>(0x5555));
+    Codec codec{manager};
+    Request order;
+    order.runtime_id = 0;
+    order.flags = -7;
+    order.from_user = true;
+    auto payload = std::make_shared<Payload>();
+    payload->value = 0xaa005566;
+    order.parameters = payload;
+    std::stringstream stream;
+    check(&codec.WriteRequest(stream, order) == &stream &&
+          stream.str() == words({0, 0xfffffff9, 0xaa005566}), "virtual payload write after header");
+    Request decoded;
+    check(&codec.ReadRequest(stream, decoded) == &stream && decoded.runtime_id == 0 && decoded.flags == -7 &&
+          !decoded.from_user && decoded.parameters != payload &&
+          dynamic_cast<Payload&>(*decoded.parameters).value == payload->value, "registry creates typed reader");
+    auto previous = decoded.parameters;
+    decoded.from_user = true;
+    std::istringstream unknown(words({99, 8, 0xeeee, 0x5555}));
+    codec.ReadRequest(unknown, decoded);
+    check(unknown.tellg() == 12 && decoded.parameters == previous && decoded.from_user &&
+          decoded.runtime_id == 99 && decoded.flags == 8 &&
+          dynamic_cast<Payload&>(*previous).value == 0xeeee, "missing handler still reads retained payload");
+    Request empty;
+    std::istringstream absent(words({UINT32_MAX, 5, 123}));
+    codec.ReadRequest(absent, empty);
+    check(absent.tellg() == 8 && !empty.parameters && empty.flags == 5, "empty request skips virtual read");
+}
+
 void streams() {
     Fixture f;
     const Hash battlecry = initialization::MakeHash("PROMOTION_BATTLECRY");
@@ -715,6 +760,7 @@ int main() {
     queue_commands();
     requests();
     promotion_queries();
+    parameter_dispatch();
     streams();
     battlecry();
     stored_promotions();

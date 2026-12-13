@@ -33,6 +33,12 @@ struct SingleUnit final : Parameters, Unit0 {
     SingleUnit();
     static bool Read(const Values&, Hash player_key, Hash id_key, Component&);
     bool Read(const Values&) override;
+    void WritePayload(std::ostream& out, const unit_commands::Codec& codec) const override {
+        codec.WriteUnit(out, target, modifiers);
+    }
+    void ReadPayload(std::istream& in, const unit_commands::Codec& codec) override {
+        codec.ReadUnit(in, target, modifiers);
+    }
 };
 
 [[nodiscard]] Hash GetUnitCount(const movement::Formation&);

@@ -47,11 +47,14 @@ struct Values {
     std::map<Hash, std::vector<std::string_view>> strings{};
 };
 
+struct Codec;
 struct Parameters {
     Int modifiers;
     Parameters();
     virtual ~Parameters() = default;
     virtual bool Read(const Values&) = 0;
+    virtual void WritePayload(std::ostream&, const Codec&) const = 0;
+    virtual void ReadPayload(std::istream&, const Codec&) = 0;
 };
 
 struct Command {
@@ -180,6 +183,8 @@ struct Upgrade : BaseHandler {
         PlotCoord target{-9999, -9999};
         void SetAsLocation(PlotCoord);
         bool Read(const Values&) override;
+        void WritePayload(std::ostream&, const Codec&) const override;
+        void ReadPayload(std::istream&, const Codec&) override;
     };
     Upgrade();
     static std::unique_ptr<Upgrade> Create();
@@ -254,6 +259,8 @@ struct Promote final : BaseHandler {
         Int promotion;
         ClassParameters();
         bool Read(const Values&) override;
+        void WritePayload(std::ostream&, const Codec&) const override;
+        void ReadPayload(std::istream&, const Codec&) override;
     };
     Promote();
     std::shared_ptr<Parameters> MakeParameters() const override;
@@ -320,8 +327,8 @@ struct Codec {
     static void ReadLocation(std::istream&, PlotCoord&, Int& modifiers);
     static void WriteType(std::ostream&, Int);
     static Int ReadType(std::istream&);
-    void WriteRequest(std::ostream&, const Request&) const;
-    void ReadRequest(std::istream&, Request&) const;
+    std::ostream& WriteRequest(std::ostream&, const Request&) const;
+    std::istream& ReadRequest(std::istream&, Request&) const;
     void PutInBufferBody(std::ostream&, const UnitCommand&) const;
     void SetFromBufferBody(std::istream&, UnitCommand&) const;
 };

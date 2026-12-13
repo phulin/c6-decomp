@@ -364,6 +364,9 @@ CityCommandManager World::Manager(const CityCommandContext& ctx) const {
         transfers.paused, &ctx, handlers};
 }
 
+// Linux XP2 RVA 0x2d213d0
+std::unique_ptr<Message> Message::CreateMessage() { return std::make_unique<Message>(); }
+
 // Linux XP2 RVA 0x2d21010
 Message::Message() : target{-1, 0, UINT32_MAX} {}
 

@@ -63,18 +63,24 @@ The in-memory message shares the request payload. The message body
 starts with a component ID, then two 32-bit words for runtime slot and
 flags. The local request byte is omitted. The receiver uses its registered
 handler to allocate the payload. There is no presence marker or length.
+At `0x2d28530` and `0x2d28570` XP2 calls the parameter object's virtual
+writer and reader. Supply `WritePayload` and `ReadPayload` for additional
+parameter types. Both request functions return the original stream.
+If an ID has no slot, `MakeParameters` leaves the previous payload intact.
+The reader then consumes that payload's fields, if present. A registered
+handler that lacks a binding still raises an error.
 
-The version word is 1 for all three supported payloads. Location and
+The version word is 1 for all three built-in payloads. Location and
 unit targets precede modifiers. Promote places modifiers first and writes
 the promotion type hash. The receiver can load the promotion table in a
 different order. Supply the table in runtime index order and the same
-handler slots at both ends. Other parameter subclasses need their own
-stream methods. Transport framing remains external.
+handler slots at both ends. Transport framing remains external.
 
 The byte layouts are checked with synthetic messages against the pinned
-instructions. The Battlecry state comparison routes the promotion through
-a locally encoded and decoded message. The archived case provides the
-gameplay state and RNG checks, without a captured message body.
+instructions. A synthetic handler checks virtual dispatch and the retained
+payload after an unknown slot. The Battlecry state comparison routes the
+promotion through a locally encoded and decoded message. The archived
+case provides gameplay state and RNG checks, without a captured message body.
 
 The pinned `Messages::UnitCommand` name pointer at `0x3c00630` relocates
 to `0x2f85748`. The constructor sets type `0x493830af`. Manager slots

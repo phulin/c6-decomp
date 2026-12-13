@@ -54,9 +54,9 @@ rva	implementation	test	status	limits
 0x2d25040	c6::messages::BaseMessage::GetHash	tests/messages.cpp delivery	implemented	-
 0x2d25ba0	c6::messages::MessageEntry::MessageEntry	tests/messages.cpp records	implemented	Undefined scalar defaults set to sender -1 and extra word zero.
 0x2d26300	c6::messages::MessageEntry::MessageEntry	tests/messages.cpp records	implemented	Undefined scalar defaults set to sender -1 and extra word zero.
-0x2d23910	c6::messages::Manager::Initialize	tests/messages.cpp delivery	partial	All 19 type IDs. Typed instances created on binding. Unbound execution requires supplied receivers.
-0x2d23c80	c6::messages::Manager::Uninitialize	tests/messages.cpp delivery	implemented	-
-0x2d23d60	c6::messages::Manager::RegisterMessage	tests/messages.cpp delivery	partial	All 19 type IDs. Typed instances created on binding. Unbound execution requires supplied receivers.
+0x2d23910	c6::messages::Manager::Initialize	tests/messages.cpp registration, delivery	implemented	All 19 typed factories. Bind gameplay services after setup, including the live deal context.
+0x2d23c80	c6::messages::Manager::Uninitialize	tests/messages.cpp registration, delivery	implemented	-
+0x2d23d60	c6::messages::Manager::RegisterMessage	tests/messages.cpp registration, delivery	implemented	Host can also supply opaque prototypes and a custom binding.
 0x2d243c0	c6::messages::Manager::ReceiveMessage	tests/messages.cpp delivery	implemented	No debug output. Registered types require bindings. Unknown type returns before execution.
 0x2d246a0	c6::messages::Manager::QueueMessage	tests/messages.cpp delivery	implemented	In-memory packet. Record chunk callback represents event delivery.
 0x2d248a0	c6::messages::Manager::ProcessMessages	tests/messages.cpp delivery, tests/turn.cpp test_completion_delivery, tests/unit_operations.cpp archived_skip	implemented	-
@@ -109,10 +109,11 @@ rva	implementation	test	status	limits
 0x2d26b90	c6::messages::PlayerConnectionChange::GetInstanceName	tests/messages.cpp session_messages	implemented	-
 0x2d26bc0	c6::messages::PlayerConnectionChange::CreateMessage	tests/messages.cpp session_messages	implemented	-
 0x2d26c00	c6::messages::PlayerConnectionChange::GetUnreadiesTurn	tests/messages.cpp session_messages	implemented	-
-0x2d57dc0	c6::messages::GetNumberOrHash	tests/turn.cpp test_request_action	implemented	Scalar numbers and strings. Other variant conversions outside the input model.
+0x2d57dc0	c6::messages::GetNumberOrHash	tests/turn.cpp test_request_action, tests/messages.cpp action_requests	implemented	32-bit scalars, strings and arrays. Byte arrays are bounded at their supplied length.
 0x2c7d490	c6::messages::Context::RequestAction(Hash,Id)	tests/turn.cpp test_request_action, captured_turn	implemented	Empty map forwards to parameterized dispatch.
-0x2c7d4f0	c6::messages::Context::RequestAction(Hash,Id,Parameters)	tests/turn.cpp test_request_action, test_unready_message	partial	Ten packet branches. Numeric fields use 32-bit inputs. Notification-only actions omitted.
+0x2c7d4f0	c6::messages::Context::RequestAction(Hash,Id,Parameters)	tests/turn.cpp test_request_action, test_unready_message, tests/messages.cpp action_requests	implemented	Ten packet branches and five local notices. Host supplies notification delivery and localization. Uses the existing 32-bit variant model.
 0x2d26580	c6::messages::PlayerConnectionChange::Execute	tests/turn.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
 0x2d26ac0	c6::messages::PlayerConnectionChange::TriggerAIUpdate	tests/turn.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
 0x2d271c0	c6::messages::PlayerSnapshotStatus::Execute	tests/turn.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
 0x2d277f0	c6::messages::PlayerSwap::Execute	tests/turn.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
+0x2d213d0	c6::city_command_requests::Message::CreateMessage	tests/messages.cpp registration	implemented	-

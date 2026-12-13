@@ -100,7 +100,7 @@ rva	implementation	test	status	limits
 0x2d51d20	c6::unit_commands::Codec::ReadLocation	tests/unit_commands.cpp streams, battlecry	implemented	-
 0x2d28790	c6::unit_commands::Codec::WriteType	tests/unit_commands.cpp streams, battlecry	implemented	-
 0x2d287b0	c6::unit_commands::Codec::ReadType	tests/unit_commands.cpp streams, battlecry	implemented	-
-0x2d28530	c6::unit_commands::Codec::WriteRequest	tests/unit_commands.cpp streams, battlecry	partial	Parameter dispatch covers no payload, location, single unit and promotion.
-0x2d28570	c6::unit_commands::Codec::ReadRequest	tests/unit_commands.cpp streams, battlecry	partial	Parameter dispatch covers no payload, location, single unit and promotion.
+0x2d28530	c6::unit_commands::Codec::WriteRequest	tests/unit_commands.cpp parameter_dispatch, streams, battlecry	implemented	Virtual payload writer. Additional handlers supply their own parameters.
+0x2d28570	c6::unit_commands::Codec::ReadRequest	tests/unit_commands.cpp parameter_dispatch, streams, battlecry	implemented	Virtual payload reader. Additional handlers supply their own parameters.
 0x2d28710	c6::unit_commands::Codec::PutInBufferBody	tests/unit_commands.cpp streams, battlecry	implemented	-
 0x2d28740	c6::unit_commands::Codec::SetFromBufferBody	tests/unit_commands.cpp streams, battlecry	implemented	-

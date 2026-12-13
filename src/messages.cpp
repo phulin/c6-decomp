@@ -382,39 +382,48 @@ MessageEntry::MessageEntry(const MessageEntry&) = default;
 // Linux XP2 RVA 0x2d23910
 void Manager::Initialize() {
     Uninitialize();
-    RegisterMessage({PlayerRetire::type, PlayerRetire::GetInstanceName()});
-    RegisterMessage({PlayerTurnComplete::type, PlayerTurnComplete::GetInstanceName()});
-    RegisterMessage({GameTurnComplete::type, GameTurnComplete::GetInstanceName()});
-    RegisterMessage({PlayerTurnUnready::type, PlayerTurnUnready::GetInstanceName()});
-    RegisterMessage({0x8c0f3f36, skip_turn::UnitOperation::GetInstanceName()});
-    RegisterMessage({0x493830af, unit_commands::UnitCommand::GetInstanceName()});
-    RegisterMessage({0x7ce9adc2, city_operations::Message::GetInstanceName()});
-    RegisterMessage({city_command_requests::Message::type, "CityCommand"});
-    RegisterMessage({player_operations::Message::type, player_operations::Message::GetInstanceName()});
-    RegisterMessage({civics_commands::Message::type, civics_commands::Message::GetInstanceName()});
-    RegisterMessage({DiplomacyStatement::type, DiplomacyStatement::GetInstanceName()});
-    RegisterMessage({DiplomacySession::type, DiplomacySession::GetInstanceName()});
-    RegisterMessage({DiplomacyAction::type, DiplomacyAction::GetInstanceName()});
-    RegisterMessage({deal_messages::DiplomacyDeal::type, deal_messages::DiplomacyDeal::GetInstanceName()});
-    RegisterMessage({PlayerConnectionChange::type, PlayerConnectionChange::GetInstanceName()});
-    RegisterMessage({PlayerSwap::type, PlayerSwap::GetInstanceName()});
-    RegisterMessage({PlayerSnapshotStatus::type, PlayerSnapshotStatus::GetInstanceName()});
-    RegisterMessage({GameUpdate::type, GameUpdate::GetInstanceName()});
-    RegisterMessage({GamePaused::type, GamePaused::GetInstanceName()});
+    RegisterMessage(PlayerRetire{});
+    RegisterMessage(PlayerTurnComplete{});
+    RegisterMessage(GameTurnComplete{});
+    RegisterMessage(PlayerTurnUnready{});
+    RegisterMessage(skip_turn::UnitOperation{});
+    RegisterMessage(unit_commands::UnitCommand{});
+    RegisterMessage(city_operations::Message{});
+    RegisterMessage(city_command_requests::Message{});
+    RegisterMessage(player_operations::Message{});
+    RegisterMessage(civics_commands::Message{});
+    RegisterMessage(DiplomacyStatement{});
+    RegisterMessage(DiplomacySession{});
+    RegisterMessage(DiplomacyAction{});
+    empty_deals = std::make_shared<deals::Context>();
+    RegisterMessage(deal_messages::DiplomacyDeal{*empty_deals}, *empty_deals);
+    RegisterMessage(PlayerConnectionChange{});
+    RegisterMessage(PlayerSwap{});
+    RegisterMessage(PlayerSnapshotStatus{});
+    RegisterMessage(GameUpdate{});
+    RegisterMessage(GamePaused{});
 }
 
 // Linux XP2 RVA 0x2d23c80
 void Manager::Uninitialize() {
-    handlers.clear();
+    while (!handlers.empty()) handlers.erase(handlers.begin());
+    empty_deals.reset();
     executing = false;
     pending.clear();
     recorded.clear();
     recording = playback = header_written = can_play = false;
 }
 
-// Linux XP2 RVA 0x2d23d60
-void Manager::RegisterMessage(const BaseMessage& prototype) {
-    handlers.try_emplace(prototype.GetHash());
+// A deal carries a reference to its rules and players. The game supplies
+// this context after setup, before any packets can be delivered.
+deal_messages::DiplomacyDeal& Manager::DealMessage(deals::Context& context) {
+    using Deal = deal_messages::DiplomacyDeal;
+    auto& slot = handlers.at(Deal::type);
+    if (&GetMessage<Deal>(Deal::type).proposal.context != &context) {
+        slot = {std::shared_ptr<Deal>(Deal::CreateMessage(context)), {}};
+        empty_deals.reset();
+    }
+    return GetMessage<Deal>(Deal::type);
 }
 
 // Linux XP2 RVA 0x2d243c0
@@ -424,7 +433,7 @@ void Manager::ReceiveMessage(Id, std::istream& in) {
     in.seekg(0);
     const auto it = handlers.find(hash);
     if (it == handlers.end()) return;
-    const auto& handler = it->second;
+    const auto& handler = it->second.receiver;
     if (!handler.read || !handler.execute) throw std::logic_error("unbound message receiver");
     handler.read(in);
     executing = true;
@@ -569,20 +578,10 @@ void Manager::OnSaveComplete(bool success) {
 }
 
 void Manager::Bind(Hash type, Receiver receiver) {
-    handlers.at(type) = std::move(receiver);
+    handlers.at(type).receiver = std::move(receiver);
 }
 
 namespace {
-// Each registry slot retains one object across successive deliveries.
-template<class T, class Stream, class Action>
-void bind_message(Manager& manager, Stream codec, Action execute) {
-    auto message = std::make_shared<T>();
-    manager.Bind(message->type, {
-        [message, codec](std::istream& in) { wire::SetFromBuffer(in, codec, *message); },
-        [message, execute] { execute(*message); }
-    });
-}
-
 struct CityCommandReader {
     const CityCommandRegistry& registry;
     void SetFromBufferBody(std::istream& in, city_command_requests::Message& message) const {
@@ -592,42 +591,42 @@ struct CityCommandReader {
 } // namespace
 
 void Manager::BindTurns(Processor& turns, TurnEffects& effects, std::function<bool()> paused) {
-    bind_message<PlayerTurnComplete>(*this, Codec{}, [&turns, &effects, paused](const auto& command) {
+    BindMessage<PlayerTurnComplete>(PlayerTurnComplete::type, Codec{}, [&turns, &effects, paused](const auto& command) {
         command.Execute(turns, paused && paused(), effects);
     });
-    bind_message<PlayerTurnUnready>(*this, Codec{}, [&turns, &effects](const auto& command) {
+    BindMessage<PlayerTurnUnready>(PlayerTurnUnready::type, Codec{}, [&turns, &effects](const auto& command) {
         command.Execute(turns, effects);
     });
-    bind_message<GameTurnComplete>(*this, Codec{}, [&turns, &effects](const auto& command) {
+    BindMessage<GameTurnComplete>(GameTurnComplete::type, Codec{}, [&turns, &effects](const auto& command) {
         command.Execute(turns, effects);
     });
-    bind_message<GameUpdate>(*this, Codec{}, [this, &turns, &effects](const auto& command) {
+    BindMessage<GameUpdate>(GameUpdate::type, Codec{}, [this, &turns, &effects](const auto& command) {
         command.Execute(turns, effects, signal);
     });
 }
 
 void Manager::BindUnitOperations(const unit_operations::Cache& cache, std::function<bool(Id)> valid_owner) {
-    bind_message<skip_turn::UnitOperation>(*this, unit_operations::Codec{cache.registry},
+    BindMessage<skip_turn::UnitOperation>(0x8c0f3f36, unit_operations::Codec{cache.registry},
         [&cache, valid_owner](const auto& command) { command.Execute(valid_owner, cache.find); });
 }
 
 void Manager::BindUnitCommands(const unit_commands::Codec& codec, const unit_commands::Cache& cache) {
-    bind_message<unit_commands::UnitCommand>(*this, codec,
+    BindMessage<unit_commands::UnitCommand>(0x493830af, codec,
         [&cache](const auto& command) { command.Execute(cache); });
 }
 
 void Manager::BindCityOperations(const city_operations::Codec& codec,
                                  const city_operations::Cache& cache) {
-    bind_message<city_operations::Message>(*this, codec,
+    BindMessage<city_operations::Message>(0x7ce9adc2, codec,
         [&cache](const auto& command) { command.Execute(cache); });
 }
 
 void Manager::BindCityCommands(const city_command_requests::World& world) {
-    bind_message<city_command_requests::Message>(*this, CityCommandReader{world.handlers},
+    BindMessage<city_command_requests::Message>(city_command_requests::Message::type, CityCommandReader{world.handlers},
         [&world](const auto& command) { command.Execute(world); });
 }
 void Manager::BindPlayerOperations(std::function<const player_operations::Manager*(Id)> find) {
-    bind_message<player_operations::Message>(*this, Codec{}, [find = std::move(find)](const auto& command) {
+    BindMessage<player_operations::Message>(player_operations::Message::type, Codec{}, [find = std::move(find)](const auto& command) {
         if (Hash(command.owner) >= 64) return;
         if (auto* player = find(command.owner)) command.Execute(*player);
     });
@@ -635,17 +634,17 @@ void Manager::BindPlayerOperations(std::function<const player_operations::Manage
 
 void Manager::BindSession(Session& session) {
     const auto execute = [&session](const auto& command) { command.Execute(session); };
-    bind_message<PlayerConnectionChange>(*this, Codec{}, execute);
-    bind_message<PlayerSwap>(*this, Codec{}, execute);
-    bind_message<PlayerSnapshotStatus>(*this, Codec{}, execute);
+    BindMessage<PlayerConnectionChange>(PlayerConnectionChange::type, Codec{}, execute);
+    BindMessage<PlayerSwap>(PlayerSwap::type, Codec{}, execute);
+    BindMessage<PlayerSnapshotStatus>(PlayerSnapshotStatus::type, Codec{}, execute);
 }
 
 void Manager::BindPause(PauseState& state) {
-    bind_message<GamePaused>(*this, Codec{}, [&state](const auto& command) { command.Execute(state); });
+    BindMessage<GamePaused>(GamePaused::type, Codec{}, [&state](const auto& command) { command.Execute(state); });
 }
 
 void Manager::BindRetirement(victory::VictoryManager& victory) {
-    bind_message<PlayerRetire>(*this, Codec{}, [&victory](const auto& command) { command.Execute(victory); });
+    BindMessage<PlayerRetire>(PlayerRetire::type, Codec{}, [&victory](const auto& command) { command.Execute(victory); });
 }
 
 // Linux XP2 RVA 0x2c7d310
@@ -698,12 +697,22 @@ bool Context::Update(bool skip) {
     return false;
 }
 
+namespace {
+// The host models char arrays as strings or as bytes with an embedded NUL.
+std::string action_text(const player_operations::Value& value) {
+    if (auto* text = std::get_if<std::string>(&value)) return text->c_str();
+    if (auto* bytes = std::get_if<std::vector<std::uint8_t>>(&value))
+        return {bytes->begin(), std::ranges::find(*bytes, 0)};
+    return {};
+}
+} // namespace
+
 // Linux XP2 RVA 0x2d57dc0
 Hash GetNumberOrHash(const player_operations::Value* value) {
     if (!value) return 0;
-    if (auto text = std::get_if<std::string>(value))
-        return text->c_str()[0] ? initialization::MakeHash(text->c_str()) : 0;
-    return std::get<Hash>(*value);
+    if (auto number = std::get_if<Hash>(value)) return *number;
+    const auto text = action_text(*value);
+    return text.empty() ? 0 : initialization::MakeHash(text.c_str());
 }
 
 // Linux XP2 RVA 0x2c7d490
@@ -712,10 +721,13 @@ void Context::RequestAction(Hash type, Id player) { RequestAction(type, player, 
 // Linux XP2 RVA 0x2c7d4f0
 void Context::RequestAction(Hash type, Id player, const player_operations::Parameters& parameters) {
     if (world_builder) return;
+    const Id supplied = player;
     if (player == -1) player = turns.local_player;
     const auto number = [&](Hash key, Hash fallback = 0) {
         const auto entry = parameters.find(key);
-        return entry == parameters.end() ? fallback : std::get<Hash>(entry->second);
+        if (entry == parameters.end()) return fallback;
+        if (auto value = std::get_if<Hash>(&entry->second)) return *value;
+        return Hash{0}; // Array variants convert to zero, even when a default is nonzero.
     };
     switch (type) {
     case action::end_turn: {
@@ -753,8 +765,39 @@ void Context::RequestAction(Hash type, Id player, const player_operations::Param
     case action::end_snapshot:
         BroadcastMessage(PlayerSnapshotStatus{player, false, -1, false});
         break;
+    case action::host_migration:
+        if (notify) notify({0xb6299d35, turns.local_player});
+        break;
+    case action::host_changed:
+        if (supplied != -1 && notify) notify({0x48f3b58c, turns.local_player, supplied});
+        break;
+    case action::mod_status: {
+        const Id downloaded = number(action::downloaded);
+        const Id total = number(action::total);
+        if (notify) notify({0x22b21ce1, turns.local_player, supplied, downloaded, total});
+        break;
+    }
+    case action::cloud_status:
+    case action::cloud_unseen_complete: {
+        const auto entry = parameters.find(action::cloud_name);
+        const auto name = entry == parameters.end() ? std::string{} : action_text(entry->second);
+        const bool status = type == action::cloud_status;
+        action::Notice notice{status ? 0xd3e96b9du : 0xf089a5f9u, turns.local_player};
+        if (status) {
+            switch (number(action::cloud_kind)) {
+            case 1: notice.cloud = action::Notice::Cloud::your_turn; break;
+            case 2: notice.cloud = action::Notice::Cloud::game_ready; break;
+            }
+        } else {
+            notice.player = supplied;
+        }
+        notice.parameters.set({0xb7e81d78, number(action::cloud_id, UINT32_MAX), {}, true});
+        notice.parameters.set({0xca3a1440, name});
+        if (notify) notify(notice);
+        break;
+    }
     default:
-        break; // Unknown actions and presentation-only notifications.
+        break;
     }
 }
 
