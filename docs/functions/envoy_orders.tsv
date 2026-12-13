@@ -1,0 +1,25 @@
+rva	implementation	test	status	limits
+0x28996a0	c6::influence::EnvoyOrders::OnCityToken	tests/envoy_orders.cpp:city_effects	implemented	Game subscriber order, live cities, buyable plots and workers supplied
+0x29e24a0	c6::influence::EnvoyOrders::OnHistoryToken	tests/envoy_orders.cpp:history	implemented	Moment handling and game subscriber order supplied
+0x29eb580	c6::influence::EnvoyPlayer::GetSuzerainChangedCount	tests/envoy_orders.cpp:history	implemented	-
+0x2a743e0	c6::influence::EnvoyOrders::GetCurrentGovernment	tests/envoy_orders.cpp:operation	implemented	Live policies supplied
+0x2b21450	c6::influence::EnvoyOrders::GetTokensReceived	tests/envoy_orders.cpp:counts	implemented	-
+0x2b21490	c6::influence::EnvoyOrders::GetVirtualTokensReceived	tests/envoy_orders.cpp:counts	implemented	-
+0x2b21510	c6::influence::EnvoyOrders::ChangeTokensReceived	tests/envoy_orders.cpp:real_changes	implemented	Safe rejection of all out-of-range slots
+0x2b215d0	c6::influence::EnvoyOrders::CountTokensGivenToAnyPlayer	tests/envoy_orders.cpp:counts	implemented	Live roster supplied
+0x2b22690	c6::influence::EnvoyOrders::BlockInfluenceFrom	tests/envoy_orders.cpp:blocking	implemented	-
+0x2b22710	c6::influence::EnvoyOrders::SetTokensReceived	tests/envoy_orders.cpp:real_changes	implemented	Religion, capital, Congress and game subscribers bound by caller
+0x2b22a20	c6::influence::EnvoyOrders::UnblockInfluenceFrom	tests/envoy_orders.cpp:blocking	implemented	-
+0x2b22aa0	c6::influence::EnvoyOrders::ChangeVirtualTokensReceived	tests/envoy_orders.cpp:virtual_changes	implemented	Safe rejection of all out-of-range slots
+0x2b22ae0	c6::influence::EnvoyOrders::SetVirtualTokensReceived	tests/envoy_orders.cpp:virtual_changes	implemented	Game subscribers supplied
+0x2b22c70	c6::influence::EnvoyOrders::GetMostTokensReceived	tests/envoy_orders.cpp:counts	implemented	Live roster supplied
+0x2b22ce0	c6::influence::EnvoyOrders::GetTotalTokensReceived	tests/envoy_orders.cpp:counts	implemented	Live roster supplied
+0x2b22d50	c6::influence::EnvoyOrders::GetEnemyNonVirtualTokensReceived	tests/envoy_orders.cpp:counts	implemented	Live roster supplied
+0x2b22ea0	c6::influence::EnvoyOrders::IncrementOpenBordersCount	tests/envoy_orders.cpp:borders	implemented	Live diplomacy and turn supplied
+0x2b22fa0	c6::influence::EnvoyOrders::DecrementOpenBordersCount	tests/envoy_orders.cpp:borders	implemented	Live diplomacy and turn supplied
+0x2b24460	c6::influence::EnvoyOrders::UpdateSuzerain	tests/envoy_orders.cpp:selection, takeover and city_effects	implemented	War, peace, notification and optional visibility or levy hooks. Resource definitions supplied.
+0x2b24b50	c6::influence::EnvoyOrders::ChangeTokensReceivedModifier	tests/envoy_orders.cpp:virtual_changes	implemented	Game subscribers supplied
+0x2b24e60	c6::influence::EnvoyOrders::GetMaxTokensReceived	tests/envoy_orders.cpp:counts	implemented	-
+0x2b25b20	c6::influence::EnvoyReligion::GetAwardsEnvoyReligiousPressure	tests/envoy_orders.cpp:real_changes	implemented	Field supplied alongside religion or Congress state
+0x2b25b30	c6::influence::EnvoyPlayer::GetSendInfluenceTokenFavorByBonusType	tests/envoy_orders.cpp:real_changes	implemented	Field supplied alongside religion or Congress state
+0x2c0b710	c6::influence::EnvoyOrders::HasAnyRoute	tests/envoy_orders.cpp:operation	implemented	Trade manager supplied

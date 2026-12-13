@@ -63,6 +63,7 @@ cpp_checks!(district_placement);
 cpp_checks!(stockpile);
 cpp_checks!(power);
 cpp_checks!(influence);
+cpp_checks!(envoy_orders);
 cpp_checks!(skip_turn);
 cpp_checks!(unit_operations);
 cpp_checks!(movement_operations);

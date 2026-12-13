@@ -1,0 +1,39 @@
+# Envoy orders and city-state control
+
+Use `c6::influence::EnvoyOrders` with the existing [sender](influence.md) and [player operations](player_operations.md). See the [function records](functions/envoy_orders.tsv) for 24 XP2 entries and their [direct tests](../tests/envoy_orders.cpp).
+
+## Binding a game
+
+Supply a valid slot map, ordered live IDs, player diplomacy and the current turn. Each `EnvoyPlayer` borrows the player's influence balance and [levy state](dismissal_commands.md). The levy record holds the shared civilization level, suzerain and levy counter. Set `minimum` from `INFLUENCE_TOKENS_MINIMUM_FOR_SUZERAIN`. The test uses three. Bind `EnvoyOrders::Bind` once per acting player manager. This installs the paid send callback and, when needed, a validity check using the slot map. The game and bound components must outlive these callbacks.
+
+The XP2 dispatcher reads key `0x0483191c` at `0x2b58784`, checks the target slot and calls `GiveTokenToPlayer` at `0x2b587bd`. The common operation report and blocking update still run if the player has no envoys, has no contact or is blocked. The trade check at `0x2c0b710` tests both directions, starting with routes from the sender.
+
+Bind policies, trade, religion, the recipient capital and current Congress records where applicable. An absent manager represents no government, route or religion for that query. Supply the sender's favor table in minor bonus index order, and whole pressure by religion type. The recipient's faith, Congress minor, deal and trade views reflect control changes when bound. Other read models, including per-turn tributary lists, remain caller inputs.
+
+## Receipt and consequences
+
+The positive percentage bonus on a displayed total is `(real + virtual) * percent / 100`. It counts as virtual. The historical maximum applies the current bonus to the highest raw real count alone. All operations wrap at 32 bits and signed division truncates toward zero.
+
+The real and virtual setters use `(requested - raw) * (1 + percent / 100)` for the signal delta. At 150 percent, adding two real envoys to an empty account produces a total of five and a signal delta of four. A zero delta skips the write and signals. Real receipts still compare the requested value to the historical maximum after all callbacks. A modifier change recomputes control even when its change to the displayed virtual count rounds to zero.
+
+Each nonzero real change stores the new count and updates control. Even a loss can add one positive religious pressure award to the capital. A positive delta for a minor with a defined bonus changes the sender's favor by the table amount times delta, with reason 1. Virtual grants and modifier changes omit pressure and favor. All three paths send the game signal, sender signal, recipient signal and report `0x65c1d0a2` in order. The game signal carries the prior suzerain and prior levy flag.
+
+### Control changes
+
+A unique high total among live IDs must reach the threshold. A tie clears control. A dead owner loses control, while a live ineligible owner keeps the current value. Invalid prior or prospective controller slots abort the transfer.
+
+1. For a previous controller, request peace with the city-state's enemies except the former controller, major aggressors, Barbarians and Free Cities. Clear each affected war turn after the peace call. Withdraw outgoing sight and decrement open borders, return any active levy, then notify the previous controller.
+2. Store the new ID and increment the change count. Have the city-state follow its new controller's wars using type `0x5064ce64` with all flags clear. Grant sight and increment open borders.
+3. Visit the supplied non-null resource definition indices in order. Skip accumulating resources. End the old import and start the new import, each time reading the city-state's positive owned amount after reservations. The [deals](deals.md) context supplies live stocks and consumption rows.
+
+War and peace execution use synchronous hooks. Bind the visibility manager or a visibility hook on the diplomatic relations effects. Bind the levy manager or a return hook if an active levy can end. Loss notification delivery, logging and other subscribers remain external.
+
+### Game listeners
+
+Use `signals.game` to invoke subscribers in the game's registration order. The city listener at `0x28996a0` checks recipient ownership and runs culture before religion. It refreshes the [city world's](found_city.md) token views for annexation and reads the current suzerain for religious adoption. Supply initialized city religion and the same owner faith record. The history listener at `0x29e24a0` requests moments for the first suzerain, breaking a rival's levy and displacing a wartime opponent. The latter two can occur on a tie. The caller handles moment storage and scoring.
+
+## Evidence and limits
+
+The eligibility notes in `c6-re/docs/linux-first-contact-consumers.md` and `c6-re/docs/declare-war-report-boundary.md` guided the trace. Control flow, field names around `0x2f62070` and signal arguments come from disassembly of the [pinned Linux XP2 library](../HANDOFF.md). The local inventory's `edges.tsv` shows the culture and religion calls at `0x28996eb` and `0x2899715`. The tests use synthetic state. No native engine comparison was run.
+
+The send and control functions make no direct random draw. The city listener test starts gameplay RNG at zero and verifies three singleton border draws ending at `0xa70427df`. Negative changes leave that count unchanged. The same test checks that sight flows from the city-state to its suzerain and that losing control preserves discovery. Other subscribers can affect RNG and state. Signal registration, optional game modes, modifier evaluation, location and text for notifications, and free envoy callbacks from conversions remain external. The change wrappers reject invalid senders outside 0–63, where XP2 explicitly checks only −1 before an unchecked array read.
