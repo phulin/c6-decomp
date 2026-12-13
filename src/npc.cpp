@@ -2,6 +2,11 @@
 #include "c6/tribe_conversion.hpp"
 #include "c6/turn.hpp"
 #include "c6/starting_grants.hpp"
+#include "c6/clan_actions.hpp"
+#include "c6/builder.hpp"
+#include "c6/unit_lifetime.hpp"
+#include "c6/visibility.hpp"
+#include "c6/player_events.hpp"
 
 #include <algorithm>
 #include <array>
@@ -70,6 +75,161 @@ bool valid_site(const NpcPlayer& player, const Map::Plot& plot, Int domain) {
 }
 
 } // namespace
+
+// Linux XP2 RVA 0x282de30
+BarbarianManager::BarbarianManager() = default;
+
+// Linux XP2 RVA 0x282dd00
+const BarbarianManager* BarbarianManager::Get(const components::Game& instance) {
+    return dynamic_cast<const BarbarianManager*>(instance.GetComponentByIndex(instance.barbarian_index));
+}
+
+// Linux XP2 RVA 0x282dd20
+BarbarianManager* BarbarianManager::Edit(components::Game& instance) {
+    return dynamic_cast<BarbarianManager*>(instance.EditComponentByIndex(instance.barbarian_index));
+}
+
+// Linux XP2 RVA 0x282dd40
+void BarbarianManager::RegisterComponent(components::Game& instance, const char* name, components::Factory factory) {
+    instance.barbarian_index = instance.RegisterComponent(name, std::move(factory));
+    instance.barbarian_hash = initialization::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x282ddc0
+std::unique_ptr<BarbarianManager> BarbarianManager::CreateComponent() {
+    return std::make_unique<BarbarianManager>();
+}
+
+// Linux XP2 RVA 0x282e920
+void BarbarianManager::InitializePostLoad() {
+    if (clans_active(*this) && game && game->conversion) game->conversion->InitializePostLoad();
+}
+
+// Linux XP2 RVA 0x263d3e0
+const std::vector<BarbarianTribe>& BarbarianManager::GetTribes() const { return tribes; }
+
+// Linux XP2 RVA 0x263cdd0
+std::vector<BarbarianTribe>& BarbarianManager::EditTribes() { return tribes; }
+
+// Linux XP2 RVA 0x21a36b0
+const Clans* BarbarianManager::GetClansManager() const { return clans; }
+
+// Linux XP2 RVA 0x263d2d0
+Clans* BarbarianManager::EditClansManager() { return clans; }
+
+// Linux XP2 RVA 0x28255d0
+BarbarianTribe::BarbarianTribe() = default;
+
+// Linux XP2 RVA 0x2825220
+void BarbarianTribe::InitializeSignals() {}
+
+// Linux XP2 RVA 0x263e010
+const ClanProperties& BarbarianTribe::GetDynamicProperties() const { return *this; }
+
+// Linux XP2 RVA 0x26a4d50
+ClanProperties& BarbarianTribe::EditDynamicProperties() { return *this; }
+
+// Linux XP2 RVA 0x263e070
+Int BarbarianTribe::GetLocalFoodYield() const { return local_food; }
+
+// Linux XP2 RVA 0x28326e0
+Int BarbarianTribe::GetRaidScore() const { return add(raid_score, turns_in_enemy_territory); }
+
+// Linux XP2 RVA 0x28326f0
+Int BarbarianTribe::GetRampageTarget() const { return rampage_target; }
+
+// Linux XP2 RVA 0x2827580
+void BarbarianTribe::SetRequiredSpawn(const std::vector<std::string>& tags) { needed = tags; }
+
+// Linux XP2 RVA 0x2827830
+bool BarbarianTribe::HasUnit(const BarbarianManager& m, std::string_view tag) const {
+    if (tag.empty()) return false;
+    for (const auto& def : m.player->definitions) {
+        if (!tagged(def, tag) || !def.can_ever_train) continue;
+        if (def.tech != -1 && !m.knowledge->techs.HasTech(m.knowledge->technologies, def.tech)) continue;
+        if (def.civic == -1 || m.knowledge->culture.HasCivic(m.knowledge->civics, def.civic)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x282e950
+Int BarbarianManager::GetTribeType(Int index) const {
+    // XP2 reads the name definition index, even for dead slots.
+    return index >= 0 && index < std::ssize(tribes) ? tribes[index].name : -1;
+}
+
+// Linux XP2 RVA 0x282e990
+void BarbarianManager::ChangeSpawnRate(Int index, Int turns) {
+    if (index >= 0 && index < std::ssize(tribes)) tribes[index].SetWarriorSpawnRate(*this, turns);
+}
+
+// Linux XP2 RVA 0x282e9e0
+void BarbarianManager::SetNeededSpawns(Int index, const std::vector<std::string>& tags) {
+    if (index >= 0 && index < std::ssize(tribes)) tribes[index].SetRequiredSpawn(tags);
+}
+
+// Linux XP2 RVA 0x282eaa0
+Int BarbarianManager::GetRaidScoreForTribe(Int index) const { return tribes.at(index).GetRaidScore(); }
+
+// Linux XP2 RVA 0x282eac0
+void BarbarianManager::IncrementTurnsInTerritory(Int index, bool reset) {
+    auto& turns = tribes.at(index).turns_in_enemy_territory;
+    turns = reset ? 0 : add(turns, 1);
+}
+
+// Linux XP2 RVA 0x282eb60
+void BarbarianManager::GetRampagingTribes(std::vector<Int>& out) const {
+    out.clear();
+    out.reserve(tribes.size());
+    for (const auto& tribe : tribes)
+        if (!tribe.IsAlive() && tribe.GetRampageTarget() != -1) out.push_back(tribe.GetTribeIndex());
+}
+
+// Linux XP2 RVA 0x282ec00
+Int BarbarianManager::GetRampageTarget(Int index) const {
+    return index >= 0 && index < std::ssize(tribes) ? tribes[index].GetRampageTarget() : -1;
+}
+
+// Linux XP2 RVA 0x282ec50
+bool BarbarianManager::IsDefender(Int type) const {
+    return std::ranges::find(defender_types, type) != defender_types.end();
+}
+
+// Linux XP2 RVA 0x201f2c0
+void AIControl::GetMyUnits(UInt controller, std::vector<UInt>& result) const {
+    result.clear();
+    for (const auto* unit : units) {
+        if (unit->controller != controller) continue;
+        if (!unit->record) throw std::logic_error("controller needs a live unit");
+        if (!unit->record->operations.IsDelayedDeath()) result.push_back(unit->record->GetID());
+    }
+}
+
+// Local adapter. The views stay valid through delayed death, like the roster.
+void NpcPlayer::BindUnits(unit_lifetime::Manager& lifetime, std::map<UInt, NpcUnit>& views) {
+    auto& grants = lifetime.world.grants;
+    occupied = [&grants, this](Int plot) {
+        return initialization::GetUnitCount(grants, *world.map.GetPlot(plot)) != 0;
+    };
+    create = [&grants, &views, this](Int type, PlotCoord location) -> NpcUnit* {
+        auto* live = grants.InitUnit(id, type, location);
+        if (!live) return nullptr;
+        auto& view = views[live->GetID()];
+        view = {none, live->GetBarbarianTribeIndex(), live->build_charges, -1, live->GetLocation(), live};
+        units.push_back(&view);
+        return &view;
+    };
+    valid = [&grants](NpcUnit& unit, PlotCoord at, UInt flags, PlotCoord& out, UInt range) {
+        return grants.IsValidLocation(*unit.record, at, flags, &out, range) != 0;
+    };
+    place = [&grants](NpcUnit& unit, PlotCoord at, UInt options, UInt flags) {
+        grants.Set(*unit.record, at, options, flags);
+        unit.location = unit.record->GetLocation();
+    };
+    destroy = [&lifetime](NpcUnit& unit, bool delay, Int killer) {
+        lifetime.Kill(unit.record, delay, killer);
+    };
+}
 
 // Linux XP2 RVA 0x200df60
 UInt AIController::GetID() const noexcept { return id; }
@@ -397,7 +557,7 @@ void FreeCity::SetAlive(NpcPlayer& player, bool value) {
     if (alive) return;
     std::vector<NpcUnit*> remove;
     for (auto* unit : player.units) {
-        if (unit->tribe == index) remove.push_back(unit);
+        if ((unit->record ? unit->record->GetBarbarianTribeIndex() : unit->tribe) == index) remove.push_back(unit);
     }
     for (auto* unit : remove) player.destroy(*unit, true, -1);
     if (retaliation_tree != none) {
@@ -414,8 +574,9 @@ void FreeCitiesManager::DoTurnActivate(Int priority, bool first, Random& gamepla
 
 // Linux XP2 RVA 0x294cdb0
 bool FreeCity::NearbyTarget(const Map& map, FreeCityTarget target) const {
-    return target.high_priority_unit && target.unit &&
-        map.GetPlotDistance(map.GetPlotIndex(target.unit->location), map.GetPlotIndex(location)) < 6;
+    if (!target.high_priority_unit || !target.unit) return false;
+    const auto at = target.unit->record ? target.unit->record->GetLocation() : target.unit->location;
+    return map.GetPlotDistance(at, location) < 6;
 }
 
 // Linux XP2 RVA 0x294c040
@@ -430,18 +591,24 @@ std::vector<NpcUnit*> FreeCity::CreateUnits(NpcPlayer& player, std::string_view 
             (best == -1 || defs[i].combat > defs[best].combat)) best = i;
     }
     if (best == -1) return created;
-    // 0x294cf00 captures domain -1 even for a water unit.
     player.world.map.IterateNeighbors(center.x, center.y, radius, [&](const Map::Plot* plot) {
-        if (static_cast<Int>(created.size()) >= count || !valid_site(player, *plot, -1)) return;
-        auto* unit = player.create(best, plot->location);
-        if (!unit->location.IsValid()) {
-            player.destroy(*unit, true, -1);
-            return;
-        }
-        unit->tribe = index;
-        created.push_back(unit);
+        VisitUnitSite(player, *plot, best, count, created);
     });
     return created;
+}
+
+// Linux XP2 RVA 0x294cf00
+void FreeCity::VisitUnitSite(NpcPlayer& player, const Map::Plot& plot, Int type, Int count,
+                             std::vector<NpcUnit*>& created) {
+    // The caller captures domain -1 even for a water unit.
+    if (std::ssize(created) >= count || !valid_site(player, plot, -1)) return;
+    auto* unit = player.create(type, plot.location);
+    if (!(unit->record ? unit->record->GetLocation() : unit->location).IsValid()) {
+        player.destroy(*unit, true, -1);
+        return;
+    }
+    unit->SetBarbarianTribeIndex(index);
+    created.push_back(unit);
 }
 
 // Linux XP2 RVA 0x294c420
@@ -455,8 +622,9 @@ void FreeCity::OnTurnActivate(FreeCitiesManager& m, Random& gameplay) {
         Int standing = 0;
         bool builder = false;
         for (auto* unit : player.units) {
-            if (unit->tribe != index || unit->controller != none) continue;
-            if (unit->build_charges > 0) builder = true;
+            const Int site = unit->record ? unit->record->GetBarbarianTribeIndex() : unit->tribe;
+            if (site != index || unit->controller != none) continue;
+            if ((unit->record ? unit->record->build_charges : unit->build_charges) > 0) builder = true;
             else ++standing;
         }
         if (standing < 6) {
@@ -578,6 +746,11 @@ void BarbarianManager::Reset() {
         // Pillage is disconnected before city spotting.
         for (int i : {2, 3, 4, 5, 7, 6}) disconnect(handles[i]);
     }
+    if (build) {
+        disconnect(handles[4]);
+        build = nullptr;
+        set_improvement = {};
+    }
     const bool connected = player && player->initialized;
     for (int i : {0, 1, 8}) {
         if (connected) disconnect(handles[i]);
@@ -601,6 +774,88 @@ void BarbarianManager::Uninitialize() {
     archive_id = none;
 }
 
+// Local adapter for unit_sight::Manager::unit_saw_plot.
+void BarbarianManager::UnitSawPlot(const initialization::StartingUnit& unit, const Map::Plot& tile) {
+    if (!player || unit.owner != player->id || unit.GetBarbarianTribeIndex() < 0) return;
+    const auto view = std::ranges::find(player->units, &unit, &NpcUnit::record);
+    if (view == player->units.end()) throw std::logic_error("missing affiliated unit");
+    OnCitySpotted(**view, tile);
+}
+
+// Linux XP2 RVA 0x2827260
+void BarbarianTribe::OnCitySpotted(BarbarianManager& m, const NpcUnit& unit, const plot_yield::CityState* city) {
+    if (!city || scouting_tree != none) return;
+    const auto owner = std::ranges::find(m.alive_majors, city->key.owner, &NpcMajor::id);
+    if (owner == m.alive_majors.end()) return;
+    const auto difficulty = owner->human ? owner->handicap : 3;
+    const auto& row = m.names.at(name);
+    const auto& request = row.scouting_request ? *row.scouting_request : m.types.at(row.type).scouting_request;
+    if (m.scouting_order) scouting_tree = m.scouting_order(request, 3, *this, unit, *city, difficulty);
+    // Both the target and notifications are written even if the request failed.
+    unit.record->SetBarbarianTargetPlayer(city->key.owner);
+    if (m.spotted_signal) m.spotted_signal(name, *city);
+    if (m.spotted_report) m.spotted_report(0xb19dd18b, city->key, *unit.record);
+}
+
+// Linux XP2 RVA 0x2826f00
+void BarbarianTribe::OnBehaviorTreeNotice(BarbarianManager& m, UInt tree) {
+    // The host resolves the original trigger, including a missing tree or city.
+    const auto* city = m.notice_city(tree);
+    if (!city) return;
+    const TribeTarget target{m.player->world.map.GetPlotXY(city->center), city->key.owner,
+                             m.handicap(city->key.owner)};
+    const bool scouting = scouting_tree != none && tree == scouting_tree;
+    const bool raiding = !scouting && raiding_tree != none && tree == raiding_tree;
+    Int threshold = -1;
+    bool available = true;
+    if (scouting) {
+        threshold = m.names.at(name).raid_boldness.value_or(type_of(m, name).raid_boldness);
+        available = raiding_tree == none;
+        std::vector<UInt> ids;
+        m.control->GetMyUnits(tree, ids);
+        for (const auto id : ids) {
+            const auto unit = std::ranges::find_if(m.player->units, [id](const NpcUnit* view) {
+                return view->record && view->record->GetID() == id;
+            });
+            if (unit == m.player->units.end()) throw std::logic_error("missing controlled unit");
+            (*unit)->record->SetBarbarianTargetPlayer(-1);
+        }
+    } else if (raiding) {
+        threshold = type_of(m, name).attack_boldness;
+    }
+    if (GetPlayerBribeTurnsRemaining(target.owner) <= 0 && boldness >= threshold && available) {
+        if (scouting) {
+            if (StartRaidingBehaviorTree(m, target)) return;
+        } else if (!raiding || StartCityAttackBehaviorTree(m, target)) return;
+    }
+    (raiding ? raided : scouted).push_back({city->key.owner, city->key.id});
+}
+
+// Linux XP2 RVA 0x2830c30
+bool BarbarianManager::StartOperationWithCityTarget(Int index, const char* operation, Int owner, UInt city_id) {
+    if (index < 0 || index >= std::ssize(tribes)) return false;
+    const auto* target = player->world.FindCity(owner, city_id);
+    if (!target) return false;
+    const UInt hash = initialization::MakeHash(operation);
+    auto location = [&] { return player->world.map.GetPlotXY(target->center); };
+    auto* op = start(hash, location(), true);
+    if (!op && !forces_analyzed()) {
+        evaluate_operations();
+        wait_for_jobs();
+        op = start(hash, location(), true);
+    }
+    if (!op) return false;
+    op->target = location();
+    op->rally = tribes[index].camp;
+    op->enemy = target->key.owner;
+    if (player->tree_exists(op->tree)) {
+        const auto major = std::ranges::find(alive_majors, op->enemy, &NpcMajor::id);
+        const Int difficulty = major != alive_majors.end() && major->human ? major->handicap : 3;
+        assign(op->tree, tribes[index], {op->target, op->enemy, difficulty});
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x282f740
 void BarbarianManager::OnCitySpotted(const NpcUnit& unit, const Map::Plot& tile) {
     if (!unit.record) throw std::invalid_argument("city spotting requires live unit");
@@ -613,7 +868,9 @@ void BarbarianManager::OnCitySpotted(const NpcUnit& unit, const Map::Plot& tile)
     if (clans_active(*this)) tribe.AddInciteTarget(plot.owner);
     if (unit.GetAIType() != 2 || current_turn < allowed_raid_turn.at(plot.owner)) return;
     if (plot.GetImprovementType() == -1 && plot.GetDistrictType() == -1) return;
-    city_spotted(tribe, unit, world.FindCity(plot.owner, plot.city_id));
+    const auto* target = world.FindCity(plot.owner, plot.city_id);
+    if (city_spotted) city_spotted(tribe, unit, target);
+    else tribe.OnCitySpotted(*this, unit, target);
     const auto difficulty = handicap(plot.owner);
     const auto reduction = multiply(lower_throttle_per_difficulty, difficulty);
     const auto wait = static_cast<Int>(static_cast<UInt>(max_throttle_per_raid) - reduction);
@@ -622,7 +879,9 @@ void BarbarianManager::OnCitySpotted(const NpcUnit& unit, const Map::Plot& tile)
 
 // Linux XP2 RVA 0x282eee0
 void BarbarianManager::OnBehaviorTreeNotice(UInt tree, Int index) {
-    if (index >= 0 && index < std::ssize(tribes)) tree_notice(tribes[index], tree);
+    if (index < 0 || index >= std::ssize(tribes)) return;
+    if (tree_notice) tree_notice(tribes[index], tree);
+    else tribes[index].OnBehaviorTreeNotice(*this, tree);
 }
 
 // Linux XP2 RVA 0x282ee00
@@ -657,7 +916,7 @@ void BarbarianManager::InitializePlayer(NpcPlayer& candidate, const initializati
 // Linux XP2 RVA 0x282f160
 void BarbarianManager::OnGameStarted(std::span<const Int> region_order) {
     InitializeCampEvaluators(region_order);
-    if (clans) clans->game_started();
+    if (clans_active(*this)) EditClansManager()->game_started();
 }
 
 // Linux XP2 RVA 0x282f980
@@ -702,7 +961,7 @@ bool BarbarianManager::CanTribeTrainUnitNow(Int tribe, Int unit) const {
     if (!knowledge && (def.tech != -1 || def.civic != -1))
         throw std::invalid_argument("missing barbarian unit prerequisites");
     if (def.tech != -1 && !knowledge->techs.HasTech(knowledge->technologies, def.tech) &&
-        (!clans || !tribes[tribe].HasClanTech(def.tech))) return false;
+        (!clans_active(*this) || !tribes[tribe].HasClanTech(def.tech))) return false;
     return def.civic == -1 || knowledge->culture.HasCivic(knowledge->civics, def.civic);
 }
 
@@ -714,7 +973,7 @@ Int BarbarianTribe::FindBestAvailableUnit(const BarbarianManager& m, std::string
     for (Int i = 0; i < static_cast<Int>(defs.size()); ++i) {
         if (!tagged(defs[i], tag)) continue;
         bool available = m.CanTribeTrainUnitNow(index, i);
-        if (m.clans) available |= m.clans->can_train(*this, i);
+        if (clans_active(m)) available |= m.GetClansManager()->can_train(*this, i);
         if (available && (best == -1 || defs[i].combat > defs[best].combat)) best = i;
     }
     return best;
@@ -736,22 +995,27 @@ std::vector<NpcUnit*> BarbarianTribe::CreateUnits(BarbarianManager& m, std::stri
         type = FindBestAvailableUnit(m, tag);
         if (type == -1) return created;
     }
-    // 0x2828c30 allocates off-map and validates before placing the unit.
     player.world.map.IterateNeighbors(center.x, center.y, radius, [&](const Map::Plot* plot) {
-        if (static_cast<Int>(created.size()) >= count || !valid_site(player, *plot, defs[type].domain)) return;
-        auto* unit = player.create(type, invalid);
-        if (!unit) return;
-        unit->SetBarbarianTribeIndex(index);
-        PlotCoord destination = invalid;
-        if (!player.valid(*unit, plot->location, 16, destination, 2)) {
-            player.destroy(*unit, true, -1);
-            return;
-        }
-        player.place(*unit, destination, 1, 0);
-        created.push_back(unit);
-        if (player.unit_created) player.unit_created(*unit);
+        VisitUnitSite(player, *plot, type, count, created);
     });
     return created;
+}
+
+// Linux XP2 RVA 0x2828c30
+void BarbarianTribe::VisitUnitSite(NpcPlayer& player, const Map::Plot& plot, Int type, Int count,
+                                   std::vector<NpcUnit*>& created) {
+    if (std::ssize(created) >= count || !valid_site(player, plot, player.definitions.at(type).domain)) return;
+    auto* unit = player.create(type, invalid);
+    if (!unit) return;
+    unit->SetBarbarianTribeIndex(index);
+    PlotCoord destination = invalid;
+    if (!player.valid(*unit, plot.location, 16, destination, 2)) {
+        player.destroy(*unit, true, -1);
+        return;
+    }
+    player.place(*unit, destination, 1, 0);
+    created.push_back(unit);
+    if (player.unit_created) player.unit_created(*unit);
 }
 
 // Linux XP2 RVA 0x2825a00
@@ -806,10 +1070,15 @@ bool BarbarianTribe::CreateSupportUnit(BarbarianManager& m, PlotCoord center, In
 void BarbarianTribe::RecalculateLocalFoodYield(const plot_yield::Rules& world) {
     local_food = 0;
     world.map.IterateNeighbors(camp.x, camp.y, 1, [&](const Map::Plot* plot) {
-        if (plot && world.plots.at(plot->index).owner == -1)
-            local_food = add(local_food, world.GetPlotYield(*plot, world.defs.types.food));
+        VisitFoodPlot(world, plot);
     });
     local_food = std::max(1, local_food);
+}
+
+// Linux XP2 RVA 0x2828f20
+void BarbarianTribe::VisitFoodPlot(const plot_yield::Rules& world, const Map::Plot* plot) {
+    if (plot && world.plots.at(plot->index).owner == -1)
+        local_food = add(local_food, world.GetPlotYield(*plot, world.defs.types.food));
 }
 
 // Linux XP2 RVA 0x2825950
@@ -913,7 +1182,8 @@ bool BarbarianTribe::StartCityAttackBehaviorTree(BarbarianManager& m, const Trib
 void BarbarianTribe::OnTurnActivate(BarbarianManager& m, Random& gameplay) {
     if (!IsAlive() || !camp.IsValid()) return;
     RecalculateLocalFoodYield(m.player->world);
-    if (auto* clans = m.clans) {
+    if (clans_active(m)) {
+        auto* clans = m.EditClansManager();
         if (IsConversionEnabled() && gameplay.Get(100) > clans->increment_chance) {
             // XP2 uses trunc(logf(points)), clamped to one even at zero.
             Int delta = conversion > 0 ? static_cast<Int>(std::log(static_cast<float>(conversion))) : 0;
@@ -975,6 +1245,23 @@ void BarbarianTribe::OnTurnActivate(BarbarianManager& m, Random& gameplay) {
     }
 }
 
+// Linux XP2 RVA 0x2832ce0
+CampLocation::CampLocation() : index(-1) {}
+
+// Linux XP2 RVA 0x2831ce0
+Int CampLocation::GetPlotIndex() const { return index; }
+
+// Linux XP2 RVA 0x2831cf0
+void CampLocation::SetPlotIndex(Int value) { index = value; }
+
+// Linux XP2 RVA 0x283cd90
+CampSite::CampSite() = default;
+
+// Linux XP2 RVA 0x2831ac0
+bool CampSite::LowerScore(const CampSite& a, const CampSite& b) {
+    return a.score_q8 < b.score_q8;
+}
+
 // Linux XP2 RVA 0x283d580
 bool CampSite::operator<(const CampSite& other) const {
     return score_q8 < other.score_q8;
@@ -997,10 +1284,12 @@ void CampRegion::Execute(const BarbarianManager& manager) {
     std::ranges::fill(sites, CampSite{});
     if (id != -1) {
         std::size_t filled = 0;
+        Int scratch = 0;
         for (Int i = 0; i < static_cast<Int>(manager.plots.size()); ++i) {
             if (manager.plots[i].region != id) continue;
             if (filled == sites.size()) break;
-            has_location |= manager.EvaluateCampLocation(i, sites[filled++]);
+            has_location |= manager.EvaluateRegionPlot(*manager.player->world.map.GetPlot(i),
+                                                       sites[filled++], scratch);
         }
     }
     std::stable_sort(sites.begin(), sites.end());
@@ -1011,7 +1300,8 @@ void CampRegion::Execute(const BarbarianManager& manager) {
 Int BarbarianManager::GetPreviousCampDistanceFromPlot(Int plot) const {
     Int distance = 0;
     bool found = false;
-    for (Int previous : previous_camps) {
+    for (const auto& entry : previous_camps) {
+        const Int previous = entry.GetPlotIndex();
         if (previous < 0) continue;
         const Int current = player->world.map.GetPlotDistance(plot, previous);
         if (!found || current < distance) distance = current;
@@ -1020,13 +1310,38 @@ Int BarbarianManager::GetPreviousCampDistanceFromPlot(Int plot) const {
     return distance;
 }
 
+// Linux XP2 RVA 0x28317f0
+bool BarbarianManager::EvaluateRegionPlot(const Map::Plot& plot, CampSite& site, Int&) const {
+    return EvaluateCampLocation(plot.index, site);
+}
+
+// Linux XP2 RVA 0x2831be0
+void BarbarianManager::VisitCampNeighbor(Int center, const Map::Plot& plot, Int human_limit,
+                                          Int& farthest, bool& blocked) const {
+    const auto& world = player->world;
+    const auto& data = world.plots.at(plot.index);
+    const Int d = world.map.GetPlotDistance(world.map.GetPlotXY(center), plot.location);
+    if (data.IsCity(world.defs)) {
+        const auto owner = std::ranges::find(alive_majors, data.owner, &NpcMajor::id);
+        if (owner != alive_majors.end()) {
+            farthest = std::max(farthest, d);
+            blocked |= d < min_city;
+            if (!blocked && human_limit > min_city && owner->human) blocked |= d < human_limit;
+        }
+    }
+    if (d <= min_camp && data.GetImprovementType() == improvement) blocked = true;
+}
+
 // Linux XP2 RVA 0x28312a0
 bool BarbarianManager::EvaluateCampLocation(Int plot, CampSite& result) const {
     const auto& world = player->world;
     const auto& map = world.map;
     result.index = plot;
-    if (world.plots.at(plot).owner != -1 || plots.at(plot).visible || !plots.at(plot).can_have_camp)
-        return false;
+    if (world.plots.at(plot).owner != -1) return false;
+    const auto* sight = build ? build->game.grants.game.visibility : nullptr;
+    if (sight ? sight->IsVisibleToAnyPlayer(plot) : plots.at(plot).visible) return false;
+    if (build ? !build->CanHaveImprovement(*map.GetPlot(plot), improvement, -1, false)
+              : !plots.at(plot).can_have_camp) return false;
     Int lowest = -1;
     for (const auto& major : alive_majors) {
         if (major.human && (lowest == -1 || major.handicap < lowest)) lowest = major.handicap;
@@ -1037,21 +1352,12 @@ bool BarbarianManager::EvaluateCampLocation(Int plot, CampSite& result) const {
     bool blocked = false;
     auto center = map.GetPlotXY(plot);
     map.IterateNeighbors(center.x, center.y, std::max(human_limit, min_camp), [&](const Map::Plot* p) {
-        const auto& data = world.plots.at(p->index);
-        const Int d = map.GetPlotDistance(plot, p->index);
-        if (data.IsCity(world.defs)) {
-            const auto owner = std::ranges::find(alive_majors, data.owner, &NpcMajor::id);
-            if (owner != alive_majors.end()) {
-                farthest = std::max(farthest, d);
-                if (d < min_city || (owner->human && d < human_limit)) blocked = true;
-            }
-        }
-        if (d <= min_camp && data.improvement == improvement) blocked = true;
+        VisitCampNeighbor(plot, *p, human_limit, farthest, blocked);
     });
     if (blocked) return false;
     Int nearest = -1, second = -1;
     for (const auto& tribe : tribes) {
-        const Int d = map.GetPlotDistance(plot, map.GetPlotIndex(tribe.camp));
+        const Int d = map.GetPlotDistance(center, tribe.camp);
         if (nearest < 0 || d < nearest) {
             second = nearest;
             nearest = d;
@@ -1072,13 +1378,27 @@ bool BarbarianManager::IsCoastalPlot(Int plot) const {
     bool sea = false;
     auto center = player->world.map.GetPlotXY(plot);
     player->world.map.IterateRing(center.x, center.y, 1, [&](const Map::Plot* p) {
-        const auto& state = player->world.plots.at(p->index);
-        if (!state.impassable && state.IsWater(player->world.defs)) {
-            ++count;
-            sea |= !plots.at(p->index).lake;
-        }
+        VisitCoast(*p, count, sea);
     });
     return count > 3 && sea;
+}
+
+// Linux XP2 RVA 0x28319e0
+void BarbarianManager::VisitCoast(const Map::Plot& plot, Int& count, bool& sea) const {
+    const auto& state = player->world.plots.at(plot.index);
+    if (!state.IsWater(player->world.defs) || state.impassable) return;
+    count = add(count, 1);
+    sea |= !plots.at(plot.index).lake;
+}
+
+// Linux XP2 RVA 0x28318d0
+void BarbarianManager::VisitResource(const Map::Plot& plot, Int resource, bool& found,
+                                    const Map::Plot*& last) const {
+    const auto& data = player->world.plots.at(plot.index);
+    if (data.resource == resource && data.owner == -1) {
+        found = true;
+        last = &plot;
+    }
 }
 
 // Linux XP2 RVA 0x2830640
@@ -1100,30 +1420,99 @@ Int BarbarianManager::FindTribeOfType(Int type, bool allow_reuse, Random& gamepl
     return allow_reuse && !all.empty() ? choose(all) : -1;
 }
 
+// Local binding for a manager with stable lifetime. The shared builder
+// signals run during construction, before the caller notifies revealed majors.
+void BarbarianManager::BindCamps(builder::World& world) {
+    if (!player || &player->world != &world.yields) throw std::invalid_argument("different camp map");
+    auto& instance = world.game.grants.game;
+    auto& signals = instance.GetSignals();
+    if (signals.build != &world) throw std::invalid_argument("missing improvement signal producer");
+    build = &world;
+    disconnect(handles[4]);
+    handles[4] = signals.improvement_constructed.Subscribe(
+        [this, &instance](const Map::Plot* plot, const builder::Parameters& params) {
+            OnImprovementCreated(plot->index, params.type, instance.gameplay);
+        });
+    set_improvement = [&world](Int index, Int type, Int owner) {
+        world.SetImprovementType(world.yields.map.GetPlot(index), type, owner, -1, false);
+        return false; // The signal was already delivered inside SetImprovementType.
+    };
+}
+
+namespace {
+// Shared prefix of the two explicit creation requests. Placement happens
+// before name resolution and does not contribute to the automatic history.
+bool prepare_camp(BarbarianManager& m, Int index, PlotCoord& at) {
+    if (index < 0) return true;
+    const auto& world = m.player->world;
+    const auto* plot = world.map.GetPlot(index);
+    if (!plot || world.plots.at(index).GetImprovementType() != -1) return false;
+    at = plot->location;
+    m.ignore_improvement = true;
+    m.set_improvement(index, m.improvement, m.player->id);
+    m.ignore_improvement = false;
+    return true;
+}
+
+Int append_tribe(BarbarianManager& m, Int name, PlotCoord location) {
+    const Int id = static_cast<Int>(m.tribes.size());
+    m.tribes.emplace_back().Initialize(m, id, name, location);
+    if (m.tribe_created) m.tribe_created(m.tribes.at(id));
+    return id;
+}
+} // namespace
+
+// Linux XP2 RVA 0x28304b0
+Int BarbarianManager::CreateTribeOfType(Int type, Int plot, Random& gameplay) {
+    PlotCoord at = invalid;
+    if (!prepare_camp(*this, plot, at)) return -1;
+    const Int name = FindTribeOfType(type, true, gameplay);
+    return name == -1 ? -1 : append_tribe(*this, name, at);
+}
+
+// Linux XP2 RVA 0x2830990
+Int BarbarianManager::CreateSpecificTribe(Int name, Int plot) {
+    PlotCoord at = invalid;
+    if (!prepare_camp(*this, plot, at)) return -1;
+    return append_tribe(*this, name, at);
+}
+
+// Linux XP2 RVA 0x2830b00
+bool BarbarianManager::CreateTribeUnits(Int index, std::string_view tag, Int count, Int plot, Int radius) {
+    auto* tribe = EditTribe(index);
+    if (!tribe) return false;
+    const auto& map = player->world.map;
+    const auto* site = map.GetPlot(plot);
+    if (!site && tribe->camp.IsValid()) site = map.GetPlot(tribe->camp);
+    if (!site) return false;
+    const auto created = tribe->CreateUnits(*this, tag, site->location, radius, count);
+    return std::ssize(created) == count;
+}
+
 // Linux XP2 RVA 0x282f190
 void BarbarianManager::OnImprovementCreated(Int plot, Int type, Random& gameplay) {
     if (ignore_improvement || type != improvement) return;
     const auto& world = player->world;
     const auto location = world.map.GetPlotXY(plot);
-    Int selected = clans ? clans->select_type(plot) : -1;
+    const bool active = clans_active(*this);
+    Int selected = active ? GetClansManager()->select_type(plot) : -1;
     if (selected == -1) {
         for (Int i = 0; i < static_cast<Int>(types.size()); ++i) {
             const auto& def = types[i];
             if (def.coastal && !IsCoastalPlot(plot)) continue;
             if (def.resource != -1) {
                 bool found = false;
-                world.map.IterateNeighbors(location.x, location.y, def.resource_range,
-                    [&](const Map::Plot* p) {
-                        const auto& data = world.plots.at(p->index);
-                        if (data.resource == def.resource && data.owner == -1) found = true;
-                    });
-                if (!found) continue;
+                const Map::Plot* last = nullptr;
+                world.map.IterateNeighbors(location, def.resource_range, [&](const Map::Plot* p) {
+                    VisitResource(*p, def.resource, found, last);
+                });
+                if (!found || !last || world.plots.at(last->index).owner != -1) continue;
             }
             selected = i;
             break;
         }
     }
-    Int name = FindTribeOfType(selected, !clans, gameplay);
+    Int name = FindTribeOfType(selected, !active, gameplay);
     if (name == -1) {
         ignore_improvement = true;
         set_improvement(plot, -1, -1);
@@ -1132,10 +1521,10 @@ void BarbarianManager::OnImprovementCreated(Int plot, Int type, Random& gameplay
     }
     ++num_camps;
     ++total_camps_placed;
-    previous_camps.push_back(plot);
-    Int id = static_cast<Int>(tribes.size());
-    tribes.emplace_back().Initialize(*this, id, name, location);
-    if (tribe_created) tribe_created(tribes.at(id));
+    CampLocation history;
+    history.SetPlotIndex(plot);
+    previous_camps.push_back(history);
+    append_tribe(*this, name, location);
 }
 
 // Linux XP2 RVA 0x282fcb0
@@ -1145,11 +1534,13 @@ void BarbarianManager::CreateCamps(Random& gameplay) {
     const auto& map = world.map;
     // The engine submits independent region jobs and waits before reading results.
     for (auto& region : regions) region.Execute(*this);
+    const auto* sight = build ? build->game.grants.game.visibility : nullptr;
     UInt land = 0, hidden = 0;
     for (UInt i = 0; i < map.GetPlotCount(); ++i) {
         if (world.plots.at(i).IsWater(world.defs)) continue;
         ++land;
-        if (!plots.at(i).visible_to_major) ++hidden;
+        if (!(sight ? sight->IsVisibleToPlayerOfCivLevel(i, initialization::major)
+                    : plots.at(i).visible_to_major)) ++hidden;
     }
     Int missing = static_cast<Int>(desired_camps * hidden / std::max(1u, land) - num_camps);
     if (missing <= 0) return;
@@ -1168,7 +1559,7 @@ void BarbarianManager::CreateCamps(Random& gameplay) {
     Int total = 0;
     for (const auto& region : regions) {
         if (region.sites.empty() || region.sites.back().score_q8 != best) continue;
-        auto first = std::lower_bound(region.sites.begin(), region.sites.end(), region.sites.back());
+        auto first = std::lower_bound(region.sites.begin(), region.sites.end(), region.sites.back(), CampSite::LowerScore);
         std::span<const CampSite> ties(first, region.sites.end());
         auto weight = static_cast<Int>(ties.size());
         choices.push_back({ties, weight});
@@ -1186,13 +1577,15 @@ void BarbarianManager::CreateCamps(Random& gameplay) {
         choice.weight = 0;
         auto site = choice.sites[gameplay.Get(choice.sites.size())].index;
         if (attempts >= 2 && std::ranges::any_of(tribes, [&](const BarbarianTribe& tribe) {
-            return map.GetPlotDistance(site, map.GetPlotIndex(tribe.camp)) <= min_camp;
+            return map.GetPlotDistance(map.GetPlotXY(site), tribe.camp) <= min_camp;
         })) continue;
         if (set_improvement(site, improvement, player->id))
             OnImprovementCreated(site, improvement, gameplay);
         auto location = map.GetPlotXY(site);
         for (const auto& major : alive_majors) {
-            if (major.revealed && major.revealed(location) && notify) notify(major.id, location);
+            const bool revealed = sight ? sight->GetVisibility(major.id).IsRevealed(location)
+                                        : major.revealed && major.revealed(location);
+            if (revealed && notify) notify(major.id, location);
         }
     }
 }

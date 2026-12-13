@@ -5,6 +5,18 @@
 #include <algorithm>
 #include <stdexcept>
 
+namespace c6::utilities {
+
+// Linux XP2 RVA 0x28e8a90
+void ShuffleArray(std::uint32_t* values, std::int32_t count, Random& stream) {
+    for (std::int32_t i = 0; i < count; ++i) {
+        const auto offset = stream.Get(static_cast<std::uint16_t>(count - i));
+        if (offset) std::swap(values[i], values[i + offset]);
+    }
+}
+
+} // namespace c6::utilities
+
 namespace c6::initialization {
 namespace {
 
@@ -402,13 +414,8 @@ void LeaderSetup::GetPossibleCityStates(Indices& out) const {
     std::erase_if(out, [&](auto i) { return excluded.contains(i); });
 }
 
-// Linux XP2 RVA 0x28e8a90
 void LeaderSetup::ShuffleArray(Indices& indices, Random& stream) {
-    const auto count = static_cast<Id>(indices.size());
-    for (Id i = 0; i < count; ++i) {
-        const auto offset = stream.Get(static_cast<std::uint16_t>(count - i));
-        if (offset) std::swap(indices[i], indices[i + offset]);
-    }
+    utilities::ShuffleArray(indices.data(), static_cast<Id>(indices.size()), stream);
 }
 
 // Linux XP2 RVA 0x28e7690

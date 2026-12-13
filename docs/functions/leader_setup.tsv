@@ -11,7 +11,7 @@ rva	implementation	test	status	limits
 0x28e7690	c6::initialization::LeaderSetup::GetShuffledAvailableCityStates	tests/leader_setup.cpp test_shuffle	implemented	-
 0x28e7840	c6::initialization::LeaderSetup::FREE_CITIES	tests/leader_setup.cpp test_global_slots	partial	Allocates the hidden player. Omits agenda selection and presentation strings.
 0x28e7a60	c6::initialization::LeaderSetup::GetPossibleCityStates	tests/leader_setup.cpp test_possible_city_states	implemented	Host supplies map-specific rows and resolved targeting and allowance predicates.
-0x28e8a90	c6::initialization::LeaderSetup::ShuffleArray	tests/leader_setup.cpp test_shuffle	implemented	Unsigned indices, count from the supplied vector.
+0x28e8a90	c6::utilities::ShuffleArray	tests/leader_setup.cpp test_shuffle	implemented	Signed count, unsigned elements. Caller supplies a buffer covering the positive count.
 0x28eafc0	c6::initialization::Slot::SetSlotStatus	tests/leader_setup.cpp test_slots	implemented	Caller passes the owning configuration or null for detached slots.
 0x28eb0d0	c6::initialization::Slot::SetCivilizationTypeName	tests/leader_setup.cpp test_names	implemented	ASCII keywords and null-terminated type names.
 0x28eb3b0	c6::initialization::LeaderSetup::SetCivilizationDefaults	tests/leader_setup.cpp test_defaults	partial	Updates playable types and level. Omits display strings, color and agenda defaults. Assumes supplied link order for first match.

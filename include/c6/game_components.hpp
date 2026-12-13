@@ -160,6 +160,7 @@ struct Game {
     Resolve resolve;
     std::function<MapFactory(std::string_view)> resolve_map;
     std::vector<Entry> factories, live;
+    Hash barbarian_index = UINT32_MAX, barbarian_hash = 0;
     Hash unit_manager_index = UINT32_MAX, unit_manager_hash = 0;
     Hash events_index = UINT32_MAX, events_hash = 0;
     Hash techs_index = UINT32_MAX, techs_hash = 0;

@@ -2,6 +2,10 @@
 
 #include "c6/initialization.hpp"
 
+namespace c6::utilities {
+void ShuffleArray(std::uint32_t* values, std::int32_t count, Random&);
+}
+
 namespace c6::initialization {
 
 inline constexpr Hash random_pool1 = 0xaa26c9a0, random_pool2 = 0x332f981a;

@@ -1,5 +1,6 @@
 #include "c6/unit_sight.hpp"
 #include "c6/discovery.hpp"
+#include "c6/npc.hpp"
 #include "c6/espionage.hpp"
 
 #include <algorithm>
@@ -276,6 +277,51 @@ void discovery() {
           "return to known plots without a second award");
 }
 
+void scout_discovery() {
+    Fixture f;
+    auto& unit = *f.units.Create(0, 0x3000);
+    NpcUnit scout{.ai_type=2, .record=&unit};
+    scout.SetBarbarianTribeIndex(0);
+    std::vector<NpcUnitDefinition> definitions;
+    NpcPlayer npc{0, f.tiles, definitions, {&scout}};
+    BarbarianManager m;
+    m.player = &npc;
+    m.names = {{0}};
+    m.types.resize(1);
+    auto& tribe = m.tribes.emplace_back();
+    tribe.index = tribe.name = 0;
+    tribe.camp = {4,4};
+    m.allowed_raid_turn.resize(64);
+    m.max_throttle_per_raid = 6;
+    m.lower_throttle_per_difficulty = 1;
+    m.current_turn = 10;
+    m.handicap = [](Id) { return 2; };
+    auto& state = f.units.State(1);
+    m.alive_majors.push_back({1, state.techs, state.culture, true, 2});
+    auto& tile = f.tiles.plots[61];
+    tile.owner = 1;
+    tile.city_id = 21;
+    tile.improvement = 0;
+    f.defs.improvements = {{9}};
+    f.tiles.cities.push_back({{1,21},62});
+    std::string trace;
+    f.sight.visibility_changed = [&](const auto&, auto...) { trace += 'V'; };
+    f.sight.unit_saw_plot = [&](const Unit& u, const Map::Plot& p) { m.UnitSawPlot(u, p); };
+    m.scouting_order = [&](auto, int priority, const auto& t, const auto& source, const auto& city, int level) {
+        check(priority == 3 && t.camp == PlotCoord{4,4} && source.record == &unit &&
+              city.center == 62 && level == 2, "external scouting request resolves the owning city");
+        trace += 'O';
+        return 24u;
+    };
+    m.spotted_signal = [&](Id, const auto&) { trace += 'S'; };
+    const std::vector<PlotEntry> entries{{61,1}};
+    f.sight.DoUpdateMap(unit, {5,5}, entries, true);
+    f.sight.DoUpdateMap(unit, {5,5}, entries, false);
+    f.sight.DoUpdateMap(unit, {5,5}, entries, true);
+    check(trace == "VOSV" && tribe.scouting_tree == 24 && unit.barbarian_target == 1 &&
+          m.allowed_raid_turn[1] == 14 && !f.gameplay.calls, "visibility before notice and repeat cooldown");
+}
+
 void movement_updates() {
     Fixture f;
     auto& m = f.sight;
@@ -357,6 +403,7 @@ int main() {
         queries();
         apply();
         discovery();
+        scout_discovery();
         movement_updates();
         changes();
     } catch (const std::exception& e) {

@@ -4,6 +4,7 @@
 #include "c6/unit_lifetime.hpp"
 #include "c6/unit_pillage.hpp"
 #include "c6/visibility.hpp"
+#include "c6/player_events.hpp"
 #include "construction_fixture.hpp"
 
 #include <fstream>
@@ -65,7 +66,7 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
         tribe.bribes.resize(64);
         tribe.stats.resize(64);
         manager.num_camps = manager.total_camps_placed = 1;
-        manager.previous_camps = {p->index};
+        manager.previous_camps = {CampLocation{p->index}};
         plot.improvement = cities.plots[p->index].improvement = 0;
         clans.reports = &reports;
         reports.notify = [&](ClanNotice notice) { trace += 'N'; notices.push_back(notice); };
@@ -89,6 +90,82 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
     bool HealOperationAtFront(const Health&) override { return false; }
     void UnitHealed(const Health&, Id, Id) override {}
 };
+
+void live_camps() {
+    Fixture f;
+    auto& m = f.manager;
+    auto& game = f.game;
+    m.clans = nullptr;
+    m.create_initial_units = false;
+    m.types[0].names = {0};
+    m.tribes.clear();
+    m.previous_camps.clear();
+    m.num_camps = m.total_camps_placed = 0;
+    m.desired_camps = 1;
+    m.first_percent = 100;
+    f.plot.owner = -1;
+    f.cities.plots[f.p->index].improvement = f.plot.improvement = -1;
+    f.yields.players.slots[2] = {2, &f.viewer};
+    f.builder.definitions[0].terrains = {{0}};
+    game.GetSignals().build = &f.builder;
+    m.BindCamps(f.builder);
+    m.plots.resize(f.map.GetPlotCount());
+    auto& data = m.plots[f.p->index];
+    data.region = 3;
+    data.area_size = 12;
+    data.visible = data.visible_to_major = true;
+    data.can_have_camp = false;
+    m.InitializeCampEvaluators(std::array{3});
+    f.reveal();
+    f.sight.ChangeVisibilityCount(0, f.p->index, 1, -1, true);
+    f.gameplay.Initialize(1);
+    m.CreateCamps(f.gameplay);
+    check(!f.gameplay.calls && !m.num_camps, "visible site rejected using current visibility");
+    f.sight.ChangeVisibilityCount(0, f.p->index, -1, -1, true);
+    f.tile.national_park = true;
+    m.CreateCamps(f.gameplay);
+    check(!f.gameplay.calls && !m.num_camps, "live builder rejection");
+    f.tile.national_park = false;
+    m.tribe_created = [&](auto& t) {
+        check(f.plot.improvement == 0 && f.cities.plots[f.p->index].improvement_owner == 2 &&
+              t.camp == f.p->location && m.previous_camps[0].GetPlotIndex() == f.p->index &&
+              m.num_camps == 1 && f.gameplay.calls == 3, "builder signal after ownership and placement");
+        f.trace += 'T';
+    };
+    f.builder.constructed = [&](const auto&, const auto&) { f.trace += 'C'; };
+    m.CreateCamps(f.gameplay);
+    check(f.trace == "TC" && m.tribes.size() == 1 && f.gameplay.calls == 3 &&
+          f.gameplay.seed == 662824084u && f.sight.IsVisibleToAnyPlayer(f.p->index),
+          "one shared sequence for region, site and name");
+    std::map<unsigned, NpcUnit> views;
+    f.npc.BindUnits(f.lifetime, views);
+    f.definitions[0].tags = {"spawn"};
+    const auto key = f.p->index;
+    check(m.CreateTribeUnits(0, "spawn", 1, key, 0), "place affiliated unit");
+    const auto* view = f.npc.units.at(0);
+    auto* record = view->record;
+    check(record && record->GetLocation() == f.p->location && record->GetBarbarianTribeIndex() == 0 &&
+          f.lifetime.EditUnit({2,record->id}) == record && f.npc.occupied(key) &&
+          !m.CreateTribeUnits(0, "spawn", 1, key, 0) && f.npc.units.size() == 1,
+          "live roster and occupancy prevent second spawn");
+    FreeCity free;
+    free.index = 7;
+    free.buildable_units = {true};
+    const auto result = free.CreateUnits(f.npc, "spawn", f.neighbor(0)->location, 0, 1);
+    check(result.size() == 1 && result[0]->record->GetBarbarianTribeIndex() == 7 &&
+          result[0]->record->GetLocation() == f.neighbor(0)->location && f.gameplay.calls == 3,
+          "direct Free Cities placement persists affiliation in the unit record");
+    f.grants.plot = [](const auto&, const auto&) {
+        return initialization::PlacementPlot{.terrain=0, .impassable=true};
+    };
+    check(!m.CreateTribeUnits(0, "spawn", 1, f.neighbor(2)->index, 0) &&
+          f.npc.units.back()->record->operations.IsDelayedDeath() &&
+          !f.npc.occupied(f.neighbor(2)->index) && f.gameplay.calls == 3,
+          "failed live placement requests delayed destruction without a draw");
+    f.npc.remove_tree = [](unsigned) {};
+    m.Reset();
+    check(game.GetSignals().improvement_constructed.Empty() && !m.build, "release live signal");
+}
 
 void combat_events() {
     Fixture f;
@@ -193,7 +270,7 @@ void destruction() {
     };
     m.OnImprovementDestroyed(f.lifetime, *f.p, 1, 0, true);
     check(events == std::vector{0,1} && m.num_camps == 1 && scout.ai_type == 2 &&
-          m.total_camps_placed == 1 && m.previous_camps == std::vector{f.p->index}, "all matching slots");
+          m.total_camps_placed == 1 && m.previous_camps == std::vector{CampLocation{f.p->index}}, "all matching slots");
 }
 
 void removal() {
@@ -433,6 +510,7 @@ void archived(const std::string& directory) {
 } // namespace
 
 int main(int argc, char** argv) {
+    live_camps();
     combat_events();
     destruction();
     removal();

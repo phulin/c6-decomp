@@ -337,7 +337,7 @@ void barbarian_signals() {
     m.num_camps = m.total_camps_placed = 3;
     m.desired_camps = 8;
     m.allowed_raid_turn[2] = 15;
-    m.previous_camps.push_back(10);
+    m.previous_camps.emplace_back(10);
     m.regions.push_back({2, {}});
     f.tribe();
     f.player.remove_tree = [&](unsigned) { check(removed.size() == 9, "disconnect before tribes"); };
@@ -460,6 +460,311 @@ void barbarian_events() {
     m.OnCitySpotted(scout, tile);
     check(alerts == 2 && m.allowed_raid_turn[2] == 8 && t.incite_targets == InciteTargets{{2,4}} &&
           !f.rng.calls, "district at threshold and zero-clamped delay");
+}
+
+void component_and_state() {
+    components::Context context;
+    components::XP2Game game{context, [](components::Group, std::string_view) -> components::Factory {
+        return [] { return std::make_unique<components::Component>(); };
+    }};
+    check(!BarbarianManager::Get(game) && !BarbarianManager::Edit(game), "no component yet");
+    game.RegisterComponents();
+    check(game.barbarian_index == 13 && game.barbarian_hash == initialization::MakeHash("BarbarianManager"),
+          "XP2 registration order and name");
+    BarbarianManager::RegisterComponent(game, "BarbarianManager", BarbarianManager::CreateComponent);
+    auto fresh = BarbarianManager::CreateComponent();
+    check(fresh && !fresh->player && fresh->control_priority == 4 && !fresh->desired_camps &&
+          !fresh->total_camps_placed && fresh->improvement == -1, "empty component defaults");
+    game.CreateComponents();
+    auto& manager = *BarbarianManager::Edit(game);
+    check(&manager == BarbarianManager::Get(game) && !manager.GetClansManager(), "live component lookup");
+    Clans clans{};
+    manager.clans = &clans;
+    check(manager.EditClansManager() == &clans && manager.GetClansManager() == &clans, "same clans");
+    Fixture f;
+    f.player.remove_tree = [](unsigned) {};
+    manager.player = &f.player;
+    auto& slots = manager.EditTribes();
+    slots.resize(4);
+    check(&manager.GetTribes() == &slots && !slots.front().camp.IsValid() &&
+          slots.front().scouted.empty() && slots.front().bribes.empty(), "default tribe containers");
+    auto& t = slots[0];
+    t.name = 5;
+    t.index = 8;
+    t.raid_score = 9;
+    t.InitializeSignals();
+    t.EditDynamicProperties().inciter = 2;
+    check(&t.GetDynamicProperties() == &t.EditDynamicProperties() &&
+          t.GetDynamicProperties().inciter == 2 && !t.GetDynamicProperties().last_bribe,
+          "optional properties alias the live slot");
+    check(manager.GetTribeType(-1) == -1 && manager.GetTribeType(0) == 5 && manager.GetTribeType(4) == -1,
+          "indexed query returns name even for dead tribe");
+    manager.IncrementTurnsInTerritory(0, false);
+    check(t.GetRaidScore() == 10 && manager.GetRaidScoreForTribe(0) == 10, "score includes territory");
+    t.raid_score = INT32_MAX;
+    check(t.GetRaidScore() == INT32_MIN, "signed score wraps");
+    manager.IncrementTurnsInTerritory(0, true);
+    check(!t.turns_in_enemy_territory && t.GetRaidScore() == INT32_MAX, "territory reset preserves score");
+    t.SetRampageTarget(4);
+    slots[1].alive = true;
+    slots[1].SetRampageTarget(2);
+    slots[3].index = 2;
+    slots[3].SetRampageTarget(0);
+    std::vector<int> out{9};
+    manager.GetRampagingTribes(out);
+    check(out == std::vector{8,2} && t.GetRampageTarget() == 4 && manager.GetRampageTarget(1) == 2 &&
+          manager.GetRampageTarget(-1) == -1 && manager.GetRampageTarget(4) == -1,
+          "dead rampagers in slot order, direct target query includes living");
+    manager.defender_types = {7,9};
+    check(manager.IsDefender(9) && !manager.IsDefender(2), "defender lookup");
+    game.UninitializeComponents();
+}
+
+void placement_visitors() {
+    Fixture f;
+    auto& m = f.m;
+    auto& t = f.tribe();
+    const auto& plot = *f.map.GetPlot(center);
+    auto& data = f.world.plots[plot.index];
+    m.improvement = 0;
+    m.min_camp = 0;
+    m.plots[plot.index].can_have_camp = true;
+    CampLocation history;
+    check(history.GetPlotIndex() == -1, "negative default");
+    history.SetPlotIndex(plot.index);
+    check(history.GetPlotIndex() == plot.index, "camp index");
+    CampSite site;
+    int scratch = 7;
+    check(site.index == -1 && site.score_q8 == -256 && m.EvaluateRegionPlot(plot, site, scratch) &&
+          site.index == plot.index && !site.score_q8 && scratch == 7, "delegate leaves scratch untouched");
+    check(CampSite::LowerScore(CampSite{}, site) && !CampSite::LowerScore(site, {4,0}),
+          "regional selection compares score alone");
+    bool found = false;
+    const Map::Plot* last = nullptr;
+    data.resource = 3;
+    data.owner = 2;
+    m.VisitResource(plot, 3, found, last);
+    check(!found && !last, "owned resource excluded");
+    data.owner = -1;
+    m.VisitResource(plot, 3, found, last);
+    const auto* next = f.map.GetPlot(plot.index+1);
+    f.world.plots[next->index].resource = 3;
+    m.VisitResource(*next, 3, found, last);
+    check(found && last == next, "last neutral resource retained");
+    data.resource = -1;
+    t.VisitFoodPlot(f.world, nullptr);
+    t.VisitFoodPlot(f.world, &plot);
+    data.owner = 2;
+    t.VisitFoodPlot(f.world, &plot);
+    check(t.GetLocalFoodYield() == 2, "null and owned plots skipped");
+    m.alive_majors.push_back({2,f.t1,f.c1,true,2});
+    plot_yield::DistrictState district{0};
+    data.district = &district;
+    int farthest = 0;
+    bool blocked = false;
+    m.VisitCampNeighbor(plot.index+1, plot, 2, farthest, blocked);
+    check(blocked && farthest == 1, "human city blocks inside special radius");
+    m.VisitCampNeighbor(plot.index+3, plot, 2, farthest, blocked);
+    check(blocked && farthest == 3, "keep measuring after rejection");
+    data.district = nullptr;
+    data.owner = -1;
+    int coast = 0;
+    bool sea = false;
+    data.terrain = 1;
+    data.impassable = true;
+    m.VisitCoast(plot, coast, sea);
+    data.impassable = false;
+    m.plots[plot.index].lake = true;
+    m.VisitCoast(plot, coast, sea);
+    check(!sea && coast == 1, "passable lake counts");
+    m.plots[plot.index].lake = false;
+    m.VisitCoast(plot, coast, sea);
+    check(sea && coast == 2, "open water sets sea flag");
+    std::vector<NpcUnit*> result;
+    t.VisitUnitSite(f.player, plot, 0, 1, result);
+    FreeCity city;
+    city.index = 3;
+    city.VisitUnitSite(f.player, plot, 5, 1, result);
+    check(f.attempts.empty(), "land domain required by Free Cities even for water definition");
+    f.player.unit_created = [&](NpcUnit& unit) {
+        check(result.size() == 1 && result[0] == &unit && unit.tribe == 0 && unit.location == center,
+              "placement and append before signal");
+    };
+    t.VisitUnitSite(f.player, plot, 5, 1, result);
+    t.VisitUnitSite(f.player, *next, 0, 1, result);
+    city.VisitUnitSite(f.player, *next, 0, 2, result);
+    check(result.size() == 2 && result.back()->tribe == 3 && result.back()->location == next->location &&
+          f.attempts == std::vector{5,0} && !f.rng.calls, "limit and direct free placement");
+}
+
+void external_spawns() {
+    Fixture f;
+    auto& m = f.m;
+    m.improvement = 0;
+    m.create_initial_units = false;
+    const auto site = f.map.GetPlotIndex(center);
+    int signals = 0;
+    auto set = m.set_improvement;
+    m.set_improvement = [&](int i, int improvement, int owner) {
+        check(m.ignore_improvement, "guard before builder");
+        set(i, improvement, owner);
+        m.OnImprovementCreated(i, improvement, f.rng);
+        return true;
+    };
+    m.tribe_created = [&](const auto& tribe) {
+        check(!m.ignore_improvement && tribe.alive && tribe.index == signals++, "initialized before signal");
+    };
+    f.rng.Initialize(1);
+    check(m.CreateTribeOfType(0, 999, f.rng) == -1 && !f.rng.calls, "off map");
+    check(m.CreateTribeOfType(-1, site, f.rng) == -1 && !f.rng.calls &&
+          f.world.plots[site].improvement == 0 && !signals, "name failure retains improvement");
+    check(m.CreateSpecificTribe(0, site) == -1 && m.CreateTribeOfType(0, site, f.rng) == -1 &&
+          !f.rng.calls, "existing improvement blocks either request");
+    f.world.plots[site].improvement = -1;
+    check(m.CreateSpecificTribe(0, site) == 0 && !f.rng.calls && m.tribes[0].camp == center &&
+          m.CreateTribeOfType(0, site + 1, f.rng) == 1 && f.rng.calls == 1 &&
+          f.rng.seed == 1103527590 && m.tribes[1].name == 0, "specified name then reuse by type");
+    check(m.CreateSpecificTribe(0, -1) == 2 && !m.tribes[2].camp.IsValid() &&
+          m.tribes[2].GetLocalFoodYield() == 1 && signals == 3 &&
+          !m.num_camps && !m.total_camps_placed && m.previous_camps.empty(), "unplaced explicit tribe");
+    check(!m.CreateTribeUnits(9, "CLASS_MELEE", 1, -1, 0) &&
+          !m.CreateTribeUnits(2, "CLASS_MELEE", 1, -1, 0) && f.created.empty(), "no slot or fallback");
+    check(!m.CreateTribeUnits(0, "CLASS_MELEE", 2, -1, 0) && f.created.size() == 1 &&
+          f.created.front().location == center, "partial request retains unit at fallback");
+    check(m.CreateTribeUnits(2, "CLASS_RANGED", 1, site+1, 0) &&
+          f.created.back().tribe == 2 && f.created.back().location == f.map.GetPlotXY(site+1),
+          "explicit site supersedes missing camp");
+    auto& t = m.tribes[0];
+    t.SetRequiredSpawn({"old"});
+    std::vector<std::string> tags{"CLASS_MELEE", "CLASS_RANGED"};
+    m.SetNeededSpawns(0, tags);
+    m.SetNeededSpawns(-1, {});
+    m.SetNeededSpawns(4, {});
+    tags.clear();
+    m.ChangeSpawnRate(0, 1);
+    m.ChangeSpawnRate(-1, 8);
+    m.ChangeSpawnRate(4, 8);
+    check(t.interval == 1 && t.needed.size() == 2 && t.needed.front() == "CLASS_MELEE", "copy ordered tags");
+    t.OnTurnActivate(m, f.rng);
+    check(t.needed == std::vector<std::string>{"CLASS_RANGED"} && f.rng.calls == 1,
+          "external order advances queue without RNG");
+    f.units[6].tags = {"late"};
+    t.clan_techs = {0};
+    check(!t.HasUnit(m, "") && !t.HasUnit(m, "late") && t.HasUnit(m, "CLASS_RANGED"),
+          "tag eligibility uses player tech");
+    f.owned.acquired[0] = true;
+    check(!t.HasUnit(m, "late"), "also needs civic");
+    f.culture.acquired[0] = true;
+    check(t.HasUnit(m, "late"), "both prerequisites acquired");
+    f.units[6].can_ever_train = false;
+    check(!t.HasUnit(m, "late"), "training gate");
+}
+
+void external_city_orders() {
+    Fixture f;
+    auto& m = f.m;
+    auto& t = f.tribe();
+    m.alive_majors.push_back({1,f.t1,f.c1,true,2});
+    f.world.cities.push_back({{1,19},12});
+    auto* city = &f.world.cities.front();
+    initialization::StartingUnit u{63,0,0x10001}, dying{63,0,0x20001}, other{63,0,8};
+    NpcUnit scout{.controller=41, .record=&u}, second{.controller=41, .record=&dying},
+        unrelated{.controller=12, .record=&other};
+    AIControl control;
+    control.units = f.player.units = {&second, &unrelated, &scout};
+    m.control = &control;
+    dying.operations.delayed_death = true;
+    std::vector<unsigned> ids{5};
+    control.GetMyUnits(41, ids);
+    check(ids == std::vector<unsigned>{u.id}, "full unit IDs exclude delayed death");
+    std::string trace;
+    m.types[0].scouting_request = "type";
+    m.scouting_order = [&](std::string_view request, int priority, const auto& tribe, const auto& unit,
+                           const auto& target, int difficulty) {
+        check(priority == 3 && &tribe == &t && &target == city && unit.record == &u &&
+              difficulty == (request == "name" ? 3 : 2), "scout order inputs");
+        trace += request;
+        return request == "name" ? 41u : none;
+    };
+    m.spotted_signal = [&](int name, const auto& target) {
+        check(u.barbarian_target == 1 && &target == city && !name, "live target before signal");
+        trace += 'S';
+    };
+    m.spotted_report = [&](unsigned hash, WorkerCityID key, const auto& unit) {
+        check(hash == 0xb19dd18b && key == city->key && &unit == &u, "report IDs");
+        trace += 'R';
+    };
+    t.OnCitySpotted(m, scout, nullptr);
+    city->key.owner = 2;
+    t.OnCitySpotted(m, scout, city);
+    check(trace.empty(), "missing and minor city");
+    city->key.owner = 1;
+    t.OnCitySpotted(m, scout, city);
+    check(trace == "typeSR" && t.scouting_tree == none, "unaccepted order still reports");
+    m.names[0].scouting_request = "name";
+    m.alive_majors[0].human = false;
+    t.OnCitySpotted(m, scout, city);
+    t.OnCitySpotted(m, scout, city);
+    check(trace == "typeSRnameSR" && t.scouting_tree == 41, "name override and active scout gate");
+    dying.barbarian_target = other.barbarian_target = 1;
+    m.notice_city = [&](unsigned id) { return id == 99 ? nullptr : city; };
+    m.handicap = [](int owner) { check(owner == 1, "notice target"); return 5; };
+    t.bribes = {0, 1};
+    t.boldness = 3;
+    m.names[0].raid_boldness = 3;
+    m.types[0].raid_boldness = 20;
+    t.OnBehaviorTreeNotice(m, 99);
+    check(t.scouted.empty() && u.barbarian_target == 1, "unresolved notice");
+    m.OnBehaviorTreeNotice(41,0);
+    check(t.scouted.size() == 1 && t.scouted.front().id == 19 && t.scouted.front().owner == 1 &&
+          u.barbarian_target == -1 && other.barbarian_target == 1 && dying.barbarian_target == 1,
+          "bribe defers order and clears only live scouts");
+    t.bribes[1] = 0;
+    TribeOperation op;
+    op.tree = 41;
+    trace.clear();
+    m.start = [&](unsigned, PlotCoord at, bool flag) {
+        check(at == f.map.GetPlotXY(city->center) && flag, "resolved city");
+        trace += 'O';
+        return &op;
+    };
+    m.assign = [&](unsigned id, const auto& tribe, const auto& target) {
+        check(id == 41 && &tribe == &t && target.handicap == 5, "notice uses actual handicap");
+        return 54u;
+    };
+    t.OnBehaviorTreeNotice(m,41);
+    check(t.raiding_tree == 54 && t.scouted.size() == 1 && trace == "O", "threshold equality starts raid");
+    t.OnBehaviorTreeNotice(m,41);
+    t.OnBehaviorTreeNotice(m,54);
+    t.OnBehaviorTreeNotice(m,55);
+    check(t.scouted.size() == 2 && t.raided.size() == 1 && trace == "O",
+          "occupied slot defers, unrelated notice ignored");
+    t.boldness = -2;
+    t.OnBehaviorTreeNotice(m,55);
+    check(t.scouted.size() == 3, "unmatched notice below minus one stores scouted city");
+
+    trace.clear();
+    m.start = [&](unsigned hash, PlotCoord, bool) -> TribeOperation* {
+        check(hash == initialization::MakeHash("order"), "external operation hash");
+        trace += 'O';
+        return trace == "OEWO" ? &op : nullptr;
+    };
+    m.forces_analyzed = [] { return false; };
+    m.evaluate_operations = [&] { trace += 'E'; };
+    m.wait_for_jobs = [&] { trace += 'W'; };
+    m.assign = [&](unsigned id, const auto&, const auto& target) {
+        check(id == 41 && target.handicap == 3, "nonhuman target at default handicap");
+        trace += 'A';
+        return 88u;
+    };
+    check(!m.StartOperationWithCityTarget(-1,"order",1,19) &&
+          !m.StartOperationWithCityTarget(0,"order",1,22) && trace.empty(), "invalid slot and city");
+    check(m.StartOperationWithCityTarget(0,"order",1,19) && trace == "OEWOA" &&
+          op.enemy == 1 && op.rally == center && op.target == f.map.GetPlotXY(12) && t.raiding_tree == 54,
+          "one retry, update operation, leave tribe handles intact");
+    m.forces_analyzed = [] { return true; };
+    check(!m.StartOperationWithCityTarget(0,"order",1,19) && trace == "OEWOAO" && !f.rng.calls,
+          "already analyzed denies retry, no gameplay draws");
 }
 
 void initialization_and_transfer() {
@@ -1059,7 +1364,7 @@ void evaluation() {
     f.world.plots[index(3)].improvement = 0;
     check(!m.EvaluateCampLocation(plot,site), "camp distance equality rejected");
     f.world.plots[index(3)].improvement = -1;
-    m.previous_camps = {-1,index(1),index(2)};
+    m.previous_camps = {CampLocation{}, CampLocation{index(1)}, CampLocation{index(2)}};
     check(m.GetPreviousCampDistanceFromPlot(plot) == 4, "nearest historic camp");
     for (int x : {0,9,10}) m.tribes.emplace_back().camp = {x,4};
     check(m.EvaluateCampLocation(plot,site) && site.score_q8 == (4+3+4+2)*256,
@@ -1107,7 +1412,7 @@ void names() {
     m.clans = nullptr;
     m.OnImprovementCreated(0,0,f.rng);
     check(m.num_camps == 1 && m.total_camps_placed == 1 && m.tribes.back().index == 2 &&
-          m.previous_camps == std::vector{0} && f.created.size() == 2, "camp creates defender and scout");
+          m.previous_camps == std::vector{CampLocation{0}} && f.created.size() == 2, "camp creates defender and scout");
 }
 
 void camps() {
@@ -1147,7 +1452,7 @@ void camps() {
     m.DoTurnActivate(4,true,f.rng);
     // 1/4 picks region 1, then 1/3 picks plot 2. Draw a name. The next
     // region's sole plot is at distance 2 and costs both draws despite rejection.
-    check(m.num_camps == 1 && m.previous_camps == std::vector{2} &&
+    check(m.num_camps == 1 && m.previous_camps == std::vector{CampLocation{2}} &&
           m.tribes[0].boldness == 7 && events == std::vector{1,2} &&
           f.rng.calls == 5 && f.rng.seed == 4182499122u,
           "weighted region, stable site, name draw, no reroll for nearby plot, immediate activation");
@@ -1159,7 +1464,7 @@ void camps() {
     m.InitializeCampEvaluators(std::array{2});
     m.first_percent = 0;
     m.CreateCamps(f.rng);
-    check(f.rng.calls == 8 && m.num_camps == 2 && m.previous_camps.back() == 12, "later single attempt");
+    check(f.rng.calls == 8 && m.num_camps == 2 && m.previous_camps.back().GetPlotIndex() == 12, "later single attempt");
     m.CreateCamps(f.rng);
     check(f.rng.calls == 8, "desired cap");
 }
@@ -1167,6 +1472,10 @@ void camps() {
 } // namespace
 
 int main() try {
+    component_and_state();
+    placement_visitors();
+    external_spawns();
+    external_city_orders();
     free_signals();
     free_events();
     free_reset();

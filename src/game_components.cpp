@@ -1,5 +1,6 @@
 #include "c6/game_components.hpp"
 #include "c6/relations.hpp"
+#include "c6/npc.hpp"
 #include "c6/player_bonuses.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/random_events.hpp"
@@ -283,6 +284,8 @@ void XP2Game::RegisterComponents() {
             research::GameTechs::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "DiplomaticRelations")
             diplomacy::DiplomaticRelations::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "BarbarianManager")
+            BarbarianManager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "UnitManager")
             unit_lifetime::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "RandomEvents")

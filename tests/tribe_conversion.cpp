@@ -248,6 +248,9 @@ void manager_lifecycle() {
     f.conversion.turns_since_claim = 8;
     f.manager.Initialize(game);
     check(count == 13 && f.manager.tribes.size() == 1, "clan initialization preserves tribes");
+    f.manager.tribes[0].conversion = -1;
+    f.manager.InitializePostLoad();
+    check(f.manager.tribes[0].conversion == 0, "post-load refreshes active clans");
     f.conversion.turns_since_claim = 4;
     f.npc.remove_tree = [&](unsigned) {
         check(!count && f.conversion.turns_since_claim == 4, "clan disconnect before tribe reset");
@@ -259,6 +262,21 @@ void manager_lifecycle() {
     f.conversion.turns_since_claim = 7;
     f.manager.Initialize(game);
     check(!count && !f.conversion.turns_since_claim, "inactive capability still resets conversion");
+    auto& restored = f.manager.tribes.emplace_back();
+    restored.conversion = 6;
+    f.manager.InitializePostLoad();
+    check(restored.conversion == 6, "inactive clans skip post-load refresh");
+    f.manager.player = &f.npc;
+    restored.name = restored.index = 0;
+    restored.camp = camp;
+    restored.alive = true;
+    restored.scouts = 1;
+    const auto calls = f.gameplay.calls;
+    f.clans.game_started = [] { throw std::logic_error("inactive clans at game start"); };
+    f.manager.OnGameStarted({});
+    restored.OnTurnActivate(f.manager, f.gameplay);
+    check(restored.conversion == 6 && f.gameplay.calls == calls && restored.turns_since_spawn == 1,
+          "disabled mode skips conversion RNG even with a bound manager");
 }
 
 void percent_and_era() {

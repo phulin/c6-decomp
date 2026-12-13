@@ -342,6 +342,17 @@ void test_possible_city_states() {
 }
 
 void test_shuffle() {
+    Random stream;
+    stream.Initialize(1);
+    utilities::ShuffleArray(nullptr, -1, stream);
+    utilities::ShuffleArray(nullptr, 0, stream);
+    expect(!stream.calls && stream.seed == 1, "nonpositive signed counts skip the stream");
+    Indices large(65536);
+    large.front() = 0xffffffff;
+    utilities::ShuffleArray(large.data(), 65536, stream);
+    expect(large.front() == 0xffffffff && stream.calls == 65536 && stream.seed == 14090241u,
+           "first bound wraps to zero and last bound is one, both consume draws");
+
     Fixture f;
     minors(f.rules);
     Indices out{1, 2, 3};
