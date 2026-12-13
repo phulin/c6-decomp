@@ -3,6 +3,7 @@
 #include "c6/history_construction.hpp"
 #include "c6/history_religion.hpp"
 #include "c6/history_units.hpp"
+#include "c6/history_climate_trade.hpp"
 
 #include "c6/capabilities.hpp"
 #include "c6/building_overrides.hpp"
@@ -168,6 +169,12 @@ void Manager::SubscribeToSignals() {
     events.InitializeTechnologies();
     session.InitializeBids();
     session.InitializeVotes();
+    CityPowerGeneratedFromResource{{*this}}.Initialize();
+    CoastalFloodMitigated{{*this}}.Initialize();
+    RandomEventSeaLevelDispatcher{{*this}}.Initialize();
+    RiverFloodMitigated{{*this}}.Initialize();
+    RouteChangedDispatched{{*this}}.Initialize();
+    TradingPostChangedDispatcher{{*this}}.Initialize();
 }
 
 // Linux XP2 RVA 0x29da450

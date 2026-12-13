@@ -1,4 +1,5 @@
 #include "c6/climate.hpp"
+#include "c6/player_events.hpp"
 
 #include "c6/blocking.hpp"
 #include "c6/builder_operations.hpp"
@@ -825,6 +826,8 @@ void Manager::FloodCoast(Int type, Int event) {
         }
     }
     for (const auto& [id, owner] : protected_cities) {
+        if (const auto* roster = resources.roster; roster && roster->game_attached)
+            roster->signals->coastal_flood_mitigated.Emit({owner, id}, type);
         if (effects.protected_city) effects.protected_city({owner, id}, type);
         if (effects.report_protected) effects.report_protected({owner, id});
     }
@@ -869,6 +872,8 @@ bool Manager::TriggerEvent(const world::PossibleEvent& event) {
     halt_storm_fertility = row->halt_storm_fertility;
     fertility_removal_chance = row->fertility_removal_chance;
     MeltIce(row->type);
+    if (const auto* roster = resources.roster; roster && roster->game_attached)
+        roster->signals->random_event_sea_level.Emit(event.type);
     if (effects.sea_level_signal) effects.sea_level_signal(event.type);
     if (effects.report_event) effects.report_event(*row);
     return true;

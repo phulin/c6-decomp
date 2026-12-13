@@ -8,7 +8,7 @@
 namespace c6::found_city { struct Record; }
 namespace c6::congress { struct Manager; struct Resolution; }
 namespace c6::village { struct Plot; }
-namespace c6::builder { struct World; struct Parameters; }
+namespace c6::builder { struct World; struct Parameters; struct Routes; }
 namespace c6::harvest { struct World; }
 namespace c6::unit_pillage { struct World; }
 namespace c6::governors { struct Instance; }
@@ -37,6 +37,12 @@ struct GameSignals {
     Signal<Id, const City*> city_occupied{}, last_occupied{}, city_ceded{}, city_razed{}, city_returned{};
     Signal<Id> player_connected{}, player_turn_start{};
     Signal<Id, Id> route_ended{};
+    Signal<WorkerCityID, Id> coastal_flood_mitigated;
+    Signal<const City*, Id> city_power_generated_from_resource;
+    Signal<Id, Id, Id> river_flood_mitigated;
+    Signal<Id> random_event_sea_level;
+    Signal<WorkerCityID, Id, bool> trading_post_changed;
+    Signal<PlotCoord, Id, Id> route_changed;
     Signal<DistrictWork*, bool> district_constructed;
     Signal<const DistrictWork*> district_pillaged, district_repaired, district_destroyed;
     Signal<City*, Id, Id, bool> building_constructed, building_destroyed;
@@ -86,6 +92,7 @@ struct GameSignals {
     influence::EnvoyOrders* envoys = nullptr;
     trade::Manager* trade = nullptr;
     builder::World* build = nullptr;
+    const builder::Routes* routes = nullptr;
     unit_pillage::World* pillage = nullptr;
     harvest::World* harvest = nullptr;
     std::span<const ZoningDefinition> districts{};

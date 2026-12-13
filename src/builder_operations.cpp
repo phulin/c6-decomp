@@ -1,4 +1,5 @@
 #include "c6/builder_operations.hpp"
+#include "c6/player_events.hpp"
 #include "c6/fortify.hpp"
 #include "c6/great_people.hpp"
 #include "c6/pillage.hpp"
@@ -363,7 +364,11 @@ void Routes::SetRouteType(const Plot* p, Id type, Id player) {
         route.movement.cost = row.movement_cost;
         RestoreVisualState(*p, true);
     }
-    if (!world_builder_active && route_changed) route_changed(p->location, type, player);
+    if (!world_builder_active) {
+        auto& game = map.build.game.grants.game;
+        if (game.game_attached) game.GetSignals().route_changed.Emit(p->location, type, player);
+        if (route_changed) route_changed(p->location, type, player);
+    }
 }
 
 // Linux XP2 RVA 0x2bce280

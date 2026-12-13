@@ -1612,6 +1612,7 @@ void CityTrade::SetHasConstructedTradingPost(Int owner, bool value, Manager* gam
         if (auto* view = city(*game, GetCity()); view && view != this)
             view->SetHasConstructedTradingPost(owner, value, nullptr);
     }
+    if (game && game->game_signals) game->game_signals->trading_post_changed.Emit(GetCity(), owner, value);
     if (game && game->effects.post_changed) game->effects.post_changed(GetCity(), owner, value);
 }
 

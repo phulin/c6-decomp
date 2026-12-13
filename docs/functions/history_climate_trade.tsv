@@ -1,0 +1,13 @@
+rva	implementation	test	status	limits
+0x29e4de0	c6::history::CityPowerGeneratedFromResource::Initialize	tests/history_climate_trade.cpp power	implemented	Bind ResourceClimate::roster for power and climate signals.
+0x29e4e50	c6::history::CityPowerGeneratedFromResource::OnSignal	tests/history_climate_trade.cpp power	implemented	Checks the loaded resource collection and stores the original resource argument. Uses the receiving city after power recalculation.
+0x29e5410	c6::history::CoastalFloodMitigated::Initialize	tests/history_climate_trade.cpp coastal	implemented	Listens for protected city IDs after coastal tile processing.
+0x29e5480	c6::history::CoastalFloodMitigated::OnSignal	tests/history_climate_trade.cpp coastal	implemented	Resolves a live city from its component ID. One award per owner across lowland types.
+0x29e6b80	c6::history::RandomEventSeaLevelDispatcher::Initialize	tests/history_climate_trade.cpp sea_level	implemented	Receives the sea-level event after ice loss.
+0x29e6bf0	c6::history::RandomEventSeaLevelDispatcher::OnSignal	tests/history_climate_trade.cpp sea_level	implemented	Visits living majors in roster order. Repetition subject to the shared moment rules.
+0x29e6e00	c6::history::RiverFloodMitigated::Initialize	tests/history_climate_trade.cpp river	implemented	River prevention is signaled after the event record is populated.
+0x29e6e70	c6::history::RiverFloodMitigated::OnSignal	tests/history_climate_trade.cpp river	implemented	Ignores the event type and records the first named river per player.
+0x29e6f00	c6::history::RouteChangedDispatched::Initialize	tests/history_climate_trade.cpp railroad	implemented	Bind GameSignals::routes before subscribing. Captures the resolved ROUTE_RAILROAD index.
+0x29e7240	c6::history::TradingPostChangedDispatcher::Initialize	tests/history_climate_trade.cpp trading_post	implemented	Bind trade::Manager::game_signals and GameSignals::trade. The local signal adapter resolves city IDs against the live city manager.
+0x29e72b0	c6::history::TradingPostChangedDispatcher::OnSignal	tests/history_climate_trade.cpp trading_post	implemented	Requires the trade manager's city list for active and inactive posts. Completion across living majors takes priority over an individual opponent.
+0x29eb070	c6::history::RouteChangedDispatched::OnSignal	tests/history_climate_trade.cpp railroad	implemented	Initialize lambda 12. Checks the live rail network for any valid route addition or change and resolves endpoint names in traversal order.

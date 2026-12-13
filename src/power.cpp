@@ -1,4 +1,5 @@
 #include "c6/power.hpp"
+#include "c6/player_events.hpp"
 
 #include "c6/city_yield.hpp"
 #include "c6/governors.hpp"
@@ -127,6 +128,8 @@ void CityPower::ChangeTemporaryPower(Int delta, Int resource, Int fuel, WorkerCi
     if (city != network.cities.end())
         city->power.ChangeGeneratedPower(delta, resource, fuel, target.key, plot);
     RecalculatePower(target.context);
+    if (const auto* roster = network.climate.roster; roster && roster->game_attached)
+        roster->signals->city_power_generated_from_resource.Emit(parent, resource);
     if (network.signal) network.signal(target.key, resource);
 }
 

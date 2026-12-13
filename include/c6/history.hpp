@@ -219,6 +219,12 @@ private:
     friend struct ProjectCompletedMomentDispatcher;
     friend struct DistrictConstructedMomentDispatcher;
     friend struct ImprovementConstructedMomentDispatcher;
+    friend struct CoastalFloodMitigated;
+    friend struct RiverFloodMitigated;
+    friend struct RandomEventSeaLevelDispatcher;
+    friend struct CityPowerGeneratedFromResource;
+    friend struct TradingPostChangedDispatcher;
+    friend struct RouteChangedDispatched;
     void clear_handles();
     std::vector<Moment> moments{};
     Id next_id = 0;

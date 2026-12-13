@@ -1,4 +1,5 @@
 #include "c6/random_events.hpp"
+#include "c6/player_events.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/fallout.hpp"
 #include "c6/production.hpp"
@@ -597,8 +598,11 @@ void Manager::TriggerRiverEvent(const PossibleEvent& event, HistoricalEvent& rec
     if (!site) throw std::invalid_argument("missing river");
     record_site(*this, event, record, site->floodplains.at(0), damage, fertility);
     if (!effects.site_name) record.name = rivers->GetRiverName(event.river);
-    if (protector != -1 && effects.prevention_signal)
-        effects.prevention_signal(protector, event.river, event.type);
+    if (protector != -1) {
+        if (const auto* roster = climate.resources.roster; roster && roster->game_attached)
+            roster->signals->river_flood_mitigated.Emit(protector, event.river, event.type);
+        if (effects.prevention_signal) effects.prevention_signal(protector, event.river, event.type);
+    }
 }
 
 // Linux XP2 RVA 0x2dd5ce0
