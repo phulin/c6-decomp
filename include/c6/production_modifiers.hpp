@@ -28,6 +28,7 @@ struct Arguments {
     Index civic = -1, tech = -1, improvement = -1;
     bool keep_overflow = true, ban_district_buildings = false;
     bool yield_based_on_appeal = false, must_replace_improvement = false;
+    Index unit_promotion_class_index = -1, unit_ability = -1;
 };
 
 struct UnitTarget {
@@ -354,6 +355,40 @@ struct AdjustDistrictPrereq {
     bool Apply(PlayerDistrictProduction& player) const;
     bool Remove(PlayerDistrictProduction& player) const;
     [[nodiscard]] bool SupportsRemove() const;
+};
+
+struct PlayerAdjustEnvoysNonSpecialty {
+    Index amount = 0;
+    bool Initialize(const Arguments&);
+    bool Apply(PlayerDistrictProduction&) const;
+    bool Remove(PlayerDistrictProduction&) const;
+};
+
+struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed {
+    bool Initialize(const Arguments&);
+    bool Apply(PlayerDistrictProduction&) const;
+    bool Remove(PlayerDistrictProduction&) const;
+};
+
+struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept {
+    Index district = -1;
+    bool Initialize(const Arguments&);
+    bool Apply(PlayerDistrictProduction&) const;
+    bool Remove(PlayerDistrictProduction&) const;
+};
+
+struct PlayerAdjustSpecificDistrictGrantEnvoys {
+    Index district = -1, amount = 0;
+    bool Initialize(const Arguments&);
+    bool Apply(PlayerDistrictProduction&) const;
+    bool Remove(PlayerDistrictProduction&) const;
+};
+
+struct PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass {
+    Index district = -1, promotion_class = -1, ability = -1;
+    bool Initialize(const Arguments&);
+    bool Apply(PlayerDistrictProduction&) const;
+    bool Remove(PlayerDistrictProduction&) const;
 };
 
 struct PlayerDistrictCreateUnit {

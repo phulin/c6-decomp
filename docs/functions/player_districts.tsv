@@ -1,0 +1,32 @@
+rva	implementation	test	status	limits
+0x236fdd0	c6::production_modifiers::PlayerAdjustEnvoysNonSpecialty::Initialize	tests/player_districts.cpp grant_modifiers	implemented	Resolved definition indices and signed Q8 Amount where used.
+0x236fe50	c6::production_modifiers::PlayerAdjustEnvoysNonSpecialty::Apply	tests/player_districts.cpp grant_modifiers	implemented	-
+0x236fe70	c6::production_modifiers::PlayerAdjustEnvoysNonSpecialty::Remove	tests/player_districts.cpp grant_modifiers	implemented	-
+0x236ffb0	c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Initialize	tests/player_districts.cpp grant_modifiers	implemented	Resolved definition indices and signed Q8 Amount where used.
+0x236ffd0	c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Apply	tests/player_districts.cpp grant_modifiers	implemented	-
+0x236fff0	c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Remove	tests/player_districts.cpp grant_modifiers	implemented	-
+0x2370030	c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Initialize	tests/player_districts.cpp grant_modifiers	implemented	Resolved definition indices and signed Q8 Amount where used.
+0x23700a0	c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Apply	tests/player_districts.cpp grant_modifiers	implemented	Requires a valid district index.
+0x23700c0	c6::production_modifiers::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Remove	tests/player_districts.cpp grant_modifiers	implemented	Requires a valid district index.
+0x2370240	c6::production_modifiers::PlayerAdjustSpecificDistrictGrantEnvoys::Initialize	tests/player_districts.cpp grant_modifiers	implemented	Resolved definition indices and signed Q8 Amount where used.
+0x2370300	c6::production_modifiers::PlayerAdjustSpecificDistrictGrantEnvoys::Apply	tests/player_districts.cpp grant_modifiers	implemented	Requires a valid district index.
+0x2370320	c6::production_modifiers::PlayerAdjustSpecificDistrictGrantEnvoys::Remove	tests/player_districts.cpp grant_modifiers	implemented	Requires a valid district index.
+0x2370840	c6::production_modifiers::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Initialize	tests/player_districts.cpp grant_modifiers	implemented	Resolved definition indices and signed Q8 Amount where used.
+0x2370930	c6::production_modifiers::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Apply	tests/player_districts.cpp grant_modifiers	implemented	-
+0x2370960	c6::production_modifiers::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Remove	tests/player_districts.cpp grant_modifiers	implemented	-
+0x24243e0	c6::PlayerDistrictProduction::ChangeEnvoysNonSpecialty	tests/player_districts.cpp counters	implemented	-
+0x2424460	c6::PlayerDistrictProduction::AddFreeBuildingWhenSpecialtyDistrictConstructed	tests/player_districts.cpp counters	implemented	-
+0x2424480	c6::PlayerDistrictProduction::RemoveFreeBuildingWhenSpecialtyDistrictConstructed	tests/player_districts.cpp counters	implemented	-
+0x24244b0	c6::PlayerDistrictProduction::ChangeFreeBuildingWhenSpecialtyDistrictConstructedExcept	tests/player_districts.cpp counters	implemented	Requires a valid district index.
+0x2424540	c6::PlayerDistrictProduction::ChangeSpecificDistrictGrantEnvoys	tests/player_districts.cpp counters	implemented	Requires a valid district index.
+0x2ae1eb0	c6::PlayerDistrictProduction::AddDistrictAndBuildingsCreateUnitWithAbilityByClass	tests/player_districts.cpp ability_grants	implemented	-
+0x2ae1f10	c6::PlayerDistrictProduction::RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass	tests/player_districts.cpp ability_grants	implemented	-
+0x2ae1f90	c6::PlayerDistrictProduction::CreateDistrictAndBuildingsCreateUnitWithAbilityByClass	tests/player_districts.cpp ability_grants	implemented	Requires live city training, unit definitions, player stats and ability rules. The unused native unit definition lookup has no modeled side effect.
+0x2ae20b0	c6::PlayerDistrictProduction::GetFreeBuildingWhenSpecialtyDistrictConstructedExcept	tests/player_districts.cpp counters	implemented	-
+0x2ae20e0	c6::PlayerDistrictProduction::GetSpecificDistrictGrantEnvoys	tests/player_districts.cpp counters	implemented	-
+0x2ae2b00	c6::PlayerDistrictProduction::OnBuildingConstructed	tests/player_districts.cpp buildings, wonder_boosts, nested_signals	implemented	Requires resolved building prerequisites and a player replacement table.
+0x2ae2b90	c6::PlayerDistrictProduction::OnDistrictConstructed	tests/player_districts.cpp rejected, envoys, specialty, nested_signals	implemented	Bind placement, ordered building references, city production and player influence. Live roster supplies completed and pillaged replacement counts.
+0x2ae2ff0	c6::PlayerDistrictProduction::AbilityGrant::Matches	tests/player_districts.cpp ability_grants	implemented	-
+0x2ae43e0	c6::PlayerDistrictProduction::EditPlayer	tests/player_districts.cpp counters	implemented	-
+0x2ae4830	c6::PlayerDistrictProduction::GetFreeBuildingWhenSpecialtyDistrictConstructed	tests/player_districts.cpp counters	implemented	-
+0x2ae4840	c6::PlayerDistrictProduction::GetEnvoysNonSpecialty	tests/player_districts.cpp counters	implemented	-

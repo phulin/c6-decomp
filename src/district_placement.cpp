@@ -743,11 +743,14 @@ void Construction::Bind(DistrictProduction& work) {
         player->districts = &work.player;
         work.player.owner = player;
     }
+    work.player.sites = &world;
     world.players[city.key.owner] = &work.player;
     city.queue.effects.districts = &work;
     if (!city.districts.parent) city.districts.Initialize(city, game);
     work.sites = this;
     work.player.no_adjacent_city.resize(world.definitions.size());
+    work.player.free_building_exceptions.resize(world.definitions.size());
+    work.player.district_envoys.resize(world.definitions.size());
     work.player.required_features.resize(rules.defs.features.size());
     // Cost models use the Stats count, which also includes the player's replacement.
     // Keep the shared player callback independent of any one city's lifetime.

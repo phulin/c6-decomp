@@ -13,8 +13,8 @@ rva	implementation	test	status	limits
 0x2c291e0	c6::initialization::StartingGrants::CanHaveAbility	tests/starting_grants.cpp test_initial_abilities, tests/unit_upgrade.cpp abilities	implemented	Resolved tags and definition indices.
 0x2c29320	c6::unit_upgrade::Veteran::GetAbilities	tests/unit_upgrade.cpp abilities	implemented	-
 0x2c293b0	c6::unit_upgrade::Veteran::HasAbility	tests/unit_upgrade.cpp abilities	implemented	Collection indices.
-0x2c29410	c6::unit_upgrade::Manager::ChangeAbilityCount	tests/unit_upgrade.cpp abilities	implemented	Collection indices. Supply ability subscribers.
-0x2c295a0	c6::unit_upgrade::Manager::AddAbilityCount	tests/unit_upgrade.cpp abilities	implemented	-
+0x2c29410	c6::unit_upgrade::Manager::ChangeAbilityCount	tests/unit_upgrade.cpp abilities	implemented	Collection indices. Shared with district grants through ChangeCount. Supply ability subscribers.
+0x2c295a0	c6::unit_upgrade::Manager::AddAbilityCount	tests/unit_upgrade.cpp abilities, tests/player_districts.cpp ability_grants	implemented	District grants use the same AddAbilityCount overload on the training roster.
 0x2c48b80	c6::unit_upgrade::Manager::Initialize	tests/unit_upgrade.cpp lifecycle_and_discounts	implemented	Game binding on the per-player view.
 0x2c48b90	c6::unit_upgrade::Manager::Uninitialize	tests/unit_upgrade.cpp lifecycle_and_discounts	implemented	Game binding on the per-player view.
 0x2c48ba0	c6::unit_upgrade::Manager::Reset	tests/unit_upgrade.cpp lifecycle_and_discounts	implemented	Game binding on the per-player view.

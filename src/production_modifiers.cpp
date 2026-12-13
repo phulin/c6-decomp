@@ -1110,6 +1110,98 @@ bool AdjustDistrictPrereq::SupportsRemove() const {
     return false;
 }
 
+// Linux XP2 RVA 0x236fdd0
+bool PlayerAdjustEnvoysNonSpecialty::Initialize(const Arguments& args) {
+    amount = args.amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x236fe50
+bool PlayerAdjustEnvoysNonSpecialty::Apply(PlayerDistrictProduction& player) const {
+    player.ChangeEnvoysNonSpecialty(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x236fe70
+bool PlayerAdjustEnvoysNonSpecialty::Remove(PlayerDistrictProduction& player) const {
+    player.ChangeEnvoysNonSpecialty(-amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x236ffb0
+bool PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Initialize(const Arguments&) {
+    return true;
+}
+
+// Linux XP2 RVA 0x236ffd0
+bool PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Apply(PlayerDistrictProduction& player) const {
+    player.AddFreeBuildingWhenSpecialtyDistrictConstructed();
+    return true;
+}
+
+// Linux XP2 RVA 0x236fff0
+bool PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Remove(PlayerDistrictProduction& player) const {
+    player.RemoveFreeBuildingWhenSpecialtyDistrictConstructed();
+    return true;
+}
+
+// Linux XP2 RVA 0x2370030
+bool PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Initialize(const Arguments& args) {
+    district = args.district;
+    return true;
+}
+
+// Linux XP2 RVA 0x23700a0
+bool PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Apply(PlayerDistrictProduction& player) const {
+    player.ChangeFreeBuildingWhenSpecialtyDistrictConstructedExcept(district, 1);
+    return true;
+}
+
+// Linux XP2 RVA 0x23700c0
+bool PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Remove(PlayerDistrictProduction& player) const {
+    player.ChangeFreeBuildingWhenSpecialtyDistrictConstructedExcept(district, -1);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370240
+bool PlayerAdjustSpecificDistrictGrantEnvoys::Initialize(const Arguments& args) {
+    district = args.district;
+    amount = args.amount_q8 >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2370300
+bool PlayerAdjustSpecificDistrictGrantEnvoys::Apply(PlayerDistrictProduction& player) const {
+    player.ChangeSpecificDistrictGrantEnvoys(district, amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370320
+bool PlayerAdjustSpecificDistrictGrantEnvoys::Remove(PlayerDistrictProduction& player) const {
+    player.ChangeSpecificDistrictGrantEnvoys(district, -amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370840
+bool PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Initialize(const Arguments& args) {
+    district = args.district;
+    promotion_class = args.unit_promotion_class_index;
+    ability = args.unit_ability;
+    return district != -1 && promotion_class != -1;
+}
+
+// Linux XP2 RVA 0x2370930
+bool PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Apply(PlayerDistrictProduction& player) const {
+    player.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(ability, district, promotion_class);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370960
+bool PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Remove(PlayerDistrictProduction& player) const {
+    player.RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(ability, district, promotion_class);
+    return true;
+}
+
 // Linux XP2 RVA 0x2370a20
 bool PlayerDistrictCreateUnit::Initialize(const Arguments& args) {
     unit = args.unit;

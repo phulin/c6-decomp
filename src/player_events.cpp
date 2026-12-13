@@ -358,7 +358,9 @@ void ResourceEvents::OnResourceTraded(PlayerResources& stock, const ResourceEffe
 // Linux XP2 RVA 0x2b01830
 void EventManager::OnDistrictConstructed(DistrictWork* district, bool constructed) {
     resources().OnDistrictConstructed(district);
-    if (signals().district_grants) signals().district_grants(*owner, district, constructed);
+    if (auto* districts = owner->EditDistricts(); districts && districts->sites)
+        districts->OnDistrictConstructed(district, constructed);
+    else if (signals().district_grants) signals().district_grants(*owner, district, constructed);
 }
 
 // Linux XP2 RVA 0x2b01870
@@ -429,7 +431,9 @@ void EventManager::OnBuildingConstructed(found_city::Record* city, Id type, Id p
     resources().OnBuildingConstructed(city, type, plot, constructed);
     if (auto* active = owner->active_upkeep(); active && city)
         UnlockBuildingPolicy(*active, city->GetOwner(), type);
-    if (signals().building_grants) signals().building_grants(*owner, city, type, plot, constructed);
+    if (auto* districts = owner->EditDistricts(); districts && districts->sites)
+        districts->OnBuildingConstructed(city, type, plot, constructed);
+    else if (signals().building_grants) signals().building_grants(*owner, city, type, plot, constructed);
     if (auto* active = owner->active_upkeep(); active && city)
         TechBuildingConstructed(*active, *game, owner->GetID(), city->GetOwner(), type, constructed);
     if (auto* active = owner->active_upkeep(); active && city)

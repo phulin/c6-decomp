@@ -234,20 +234,26 @@ bool Veteran::HasAbility(Id index) const {
 }
 
 // Linux XP2 RVA 0x2c29410
-bool Manager::ChangeAbilityCount(Unit& unit, Id index, Id delta) {
-    if (static_cast<Hash>(index) >= abilities.size() || !delta) return false;
+static bool ChangeCount(initialization::StartingGrants& grants, Unit& unit, Id index, Id delta,
+                        const std::function<void(Unit&, Id, bool)>& report) {
+    if (static_cast<Hash>(index) >= grants.abilities.size() || !delta) return false;
     auto& counts = unit.veteran.abilities;
-    counts.resize(abilities.size());
+    counts.resize(grants.abilities.size());
     const Id before = counts[index];
     const bool gained = delta > 0 && before == 0;
-    if (gained && !CanHaveAbility(unit, index)) return false;
+    if (gained && !grants.CanHaveAbility(unit, index)) return false;
     const Id after = static_cast<Id>(Wide{before} + delta);
     counts[index] = std::max(0, after);
-    if ((gained || (before > 0 && after <= 0)) && live.grants.game.game_attached) {
-        if (ability_signal) ability_signal(unit, index, gained);
-        if (ability_report) ability_report(unit, index, gained);
+    if ((gained || (before > 0 && after <= 0)) && grants.game.game_attached) {
+        if (grants.ability_signal) grants.ability_signal(unit, index, gained);
+        if (report) report(unit, index, gained);
     }
     return true;
+}
+
+// Linux XP2 RVA 0x2c29410
+bool Manager::ChangeAbilityCount(Unit& unit, Id index, Id delta) {
+    return ChangeCount(live.grants, unit, index, delta, ability_report);
 }
 
 // Linux XP2 RVA 0x2c49680
@@ -261,8 +267,14 @@ bool Manager::RemoveAbilityCount(Unit& unit, Id index) {
 }
 
 // Linux XP2 RVA 0x2c295a0
+bool AddAbilityCount(initialization::StartingGrants& grants, Unit& unit, Id index,
+                     const std::function<void(Unit&, Id, bool)>& report) {
+    return ChangeCount(grants, unit, index, 1, report);
+}
+
+// Linux XP2 RVA 0x2c295a0
 bool Manager::AddAbilityCount(Unit& unit, Id index) {
-    return ChangeAbilityCount(unit, index, 1);
+    return unit_upgrade::AddAbilityCount(live.grants, unit, index, ability_report);
 }
 
 void Manager::Send(Event event, Unit& unit) const {

@@ -205,6 +205,42 @@ For multiple entries, supply the native per-map iteration sequence through
 `grant_order`. The fallback uses ascending unit hashes and may differ
 from XP2. The instance setter itself makes no direct random draw.
 
+## Player construction grants
+
+`Construction::Bind` connects the player district roster to the placement
+world. Keep this world alive while [player events](player_events.md) are
+connected. The game signal runs the player's extraction update first.
+The district listener at `0x2ae2b90` skips a missing site or definition,
+a foreign or internal district, and a clear construction flag.
+
+The first matching class grant selects a unit through the player's stats
+and live training eligibility. An unavailable class ends the search. City
+training uses the exact district type's location, formation zero and unit
+replacement. The grant then adds the optional ability to the created unit.
+A building completion at `0x2ae2b00` can repeat the grant for the player's
+replacement of its prerequisite district. Bind training to the same player
+roster and ability definitions used by the city's regular units.
+
+Only after the unit attempt does XP2 count complete districts of this type
+or its replacement, including pillaged ones. Counts above one stop the
+remaining grants. A specialty district can give one free building. Populate
+`ZoningDefinition::building_references` in native reference order and bind
+the city's building catalog and player eligibility table. Each strictly
+lower definition cost sets a new threshold before eligibility is checked.
+An ineligible minimum leaves the previous selection in place. The queue
+creates the selected building on the district plot at 100 percent with
+replacement and without salvage. Its listeners finish before the specific
+district envoy award. A non-specialty district outside the city center can
+award general envoys first. Each positive award changes player influence
+separately, allowing a subscriber to affect the next award.
+
+The [function records](functions/player_districts.tsv) use the pinned Linux
+XP2 disassembly. The [tests](../tests/player_districts.cpp) use synthetic
+definitions, gameplay state and signals. They check a stable gameplay RNG
+seed and call count for the grants. A separate synthetic wonder event
+checks that two draws for technology and civic boosts follow the unit grant.
+No native comparison was run for these grants.
+
 City yields use the live district's base and adjacency changes, appeal
 rows and regional modifiers. A building copying district yields resolves
 the player's replacement. A potential building's regional amount uses

@@ -17,11 +17,7 @@ struct DistrictTraits {
 };
 
 struct DistrictManager : PlayerDistrictProduction {
-    struct AbilityGrant { Id ability, district, promotion_class; };
     std::uint64_t archive_id = none;
-    Id free_buildings = 0, non_specialty_envoys = 0;
-    std::vector<AbilityGrant> ability_grants{};
-    std::vector<Id> free_building_exceptions{}, district_envoys{};
 
     DistrictManager() = default;
     DistrictManager(const DistrictManager&) = delete;

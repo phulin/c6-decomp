@@ -789,6 +789,8 @@ struct ZoningDefinition {
     std::optional<std::int32_t> hit_points{};
     std::optional<std::uint32_t> replaces_hash{};
     bool city_center = false;
+    // Building collection references, in definition order for the free-building grant.
+    std::span<const std::int32_t> building_references{};
 };
 
 struct DistrictCreationUnit {
@@ -840,9 +842,36 @@ struct PlayerDistrictProduction {
                          std::int32_t type, found_city::Record&);
     DistrictWork* Create(district_placement::World&, PlotCoord, std::int32_t type, found_city::Record&);
     void Destroy(const DistrictWork*);
-    const initialization::Player* owner = nullptr;
+    initialization::Player* owner = nullptr;
     std::vector<std::pair<std::int32_t, std::int32_t>> unlock_techs{}, unlock_civics{};
     [[nodiscard]] const initialization::Player& GetPlayer() const;
+    [[nodiscard]] initialization::Player& EditPlayer();
+
+    struct AbilityGrant {
+        std::int32_t ability, district, promotion_class;
+        [[nodiscard]] bool Matches(std::int32_t type) const;
+    };
+    district_placement::World* sites = nullptr;
+    std::int32_t free_buildings = 0, non_specialty_envoys = 0;
+    std::vector<AbilityGrant> ability_grants{};
+    std::vector<std::int32_t> free_building_exceptions{}, district_envoys{};
+    void OnDistrictConstructed(DistrictWork*, bool constructed);
+    void OnBuildingConstructed(found_city::Record*, std::int32_t type, std::int32_t plot, bool constructed);
+    void AddDistrictAndBuildingsCreateUnitWithAbilityByClass(std::int32_t ability, std::int32_t type,
+                                                           std::int32_t promotion_class);
+    void RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(std::int32_t ability, std::int32_t type,
+                                                              std::int32_t promotion_class);
+    void CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(std::int32_t type, found_city::Record*);
+    void AddFreeBuildingWhenSpecialtyDistrictConstructed();
+    void RemoveFreeBuildingWhenSpecialtyDistrictConstructed();
+    [[nodiscard]] bool GetFreeBuildingWhenSpecialtyDistrictConstructed() const;
+    void ChangeFreeBuildingWhenSpecialtyDistrictConstructedExcept(std::int32_t type, std::int32_t delta);
+    [[nodiscard]] bool GetFreeBuildingWhenSpecialtyDistrictConstructedExcept(std::int32_t type) const;
+    void ChangeEnvoysNonSpecialty(std::int32_t delta);
+    [[nodiscard]] std::int32_t GetEnvoysNonSpecialty() const;
+    void ChangeSpecificDistrictGrantEnvoys(std::int32_t type, std::int32_t delta);
+    [[nodiscard]] std::int32_t GetSpecificDistrictGrantEnvoys(std::int32_t type) const;
+
     [[nodiscard]] const List& GetList() const;
     [[nodiscard]] List::const_iterator Begin() const;
     [[nodiscard]] List::const_iterator End() const;

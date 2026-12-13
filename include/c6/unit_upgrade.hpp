@@ -10,6 +10,10 @@ using initialization::Hash;
 using initialization::Id;
 using Unit = initialization::StartingUnit;
 
+// Shared by unit upgrades and grants that act directly on the city training roster.
+bool AddAbilityCount(initialization::StartingGrants&, Unit&, Id index,
+                     const std::function<void(Unit&, Id, bool)>& report = {});
+
 struct Rules {
     Id base_cost = 10, net_percent = 100, gold_per_yield = 2;
     Id minimum = 15, levy_minimum = 0, divisor = 5;

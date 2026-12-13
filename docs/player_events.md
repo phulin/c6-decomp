@@ -49,8 +49,11 @@ through building production or the completion buildings' parent and the
 city has its district world. The project and person callback hooks are
 fallbacks for unbound components. Avoid forwarding these signals twice.
 
-Supply district and building grants, diplomacy bookkeeping before influence
-on war, civic agenda definitions and agenda selection. Event sources for
+Bind [district placement](district_placement.md#player-construction-grants) to route
+district and building completion to the player's district manager. The
+`district_grants` and `building_grants` callbacks supply the fallback for
+players without a placement binding. Supply diplomacy bookkeeping before
+influence on war, civic agenda definitions and agenda selection. Event sources for
 war and peace, clearing a camp by unit and building destruction can emit
 directly through the typed signals. Unbound components receive no side effects.
 Subscriptions for unrelated game systems still need their own bindings.
