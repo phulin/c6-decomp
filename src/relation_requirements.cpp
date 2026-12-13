@@ -1,0 +1,347 @@
+#include "c6/relation_requirements.hpp"
+
+#include "c6/congress.hpp"
+#include "c6/relations.hpp"
+
+namespace c6::requirements {
+namespace {
+bool Member(const PlayerView* p, const PlayerView& first, const PlayerView& second) {
+    return p && (&p->player == &first.player || &p->player == &second.player);
+}
+}
+
+// Linux XP2 RVA 0x2b31740
+bool RelationQueries::IsAtWarWith(Int player, Int other) const {
+    return relations.valid(other) && alive(other) && relations.IsAtWar(player, other);
+}
+
+// Linux XP2 RVA 0x2aa4cb0
+bool RelationQueries::IsAtWarWithAnyMajorCiv(Int player) const {
+    for (Int other : majors)
+        if (other != player && IsAtWarWith(player, other)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2aab1c0
+std::int32_t RelationQueries::GetNumAlliances(Int player) const {
+    Int count = 0;
+    for (Int other : majors)
+        if (other != player && relations.GetAllianceType(player, other) != -1) ++count;
+    return count;
+}
+
+bool RelationRequirement::BothInPair(View a, View b) const {
+    const auto* context = ResolvePlayer(GetContext());
+    const auto* subject = ResolvePlayer(GetSubject());
+    return Member(context, a, b) && Member(subject, a, b);
+}
+
+bool RelationRequirement::ContextInPair(View a, View b) const {
+    return Member(ResolvePlayer(GetContext()), a, b);
+}
+
+bool RelationRequirement::SubjectInPair(View a, View b) const {
+    return Member(ResolvePlayer(GetSubject()), a, b);
+}
+
+// Linux XP2 RVA 0x23835a0
+bool PlayerHasMet::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.met.Subscribe(
+        // Linux XP2 RVA 0x2403330
+        [this](View a, View b) { OnPlayersMet(a, b); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23836d0
+State PlayerHasMet::Test() {
+    auto* context = ResolvePlayer(GetContext());
+    auto other = queries_.interface_id(GetSubject());
+    const auto& game = world_.relations;
+    return context && other && game.player(context->player.id).HasMet(*other, game)
+        ? AlwaysMet : NotMet;
+}
+
+// Linux XP2 RVA 0x2383750
+void PlayerHasMet::OnPlayersMet(View a, View b) {
+    const auto* context = ResolvePlayer(GetContext());
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (context && subject && ((&context->player == &a.player && &subject->player == &b.player) ||
+                              (&context->player == &b.player && &subject->player == &a.player)))
+        Invalidate();
+}
+
+// Linux XP2 RVA 0x2387a90
+bool PlayerMetXTurnsAgo::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.met.Subscribe(
+        // Linux XP2 RVA 0x2404a60
+        [this](View a, View b) { OnPlayersMet(a, b); });
+    handles_[1] = world_.started.Subscribe(
+        // Linux XP2 RVA 0x2404b40
+        [this](const PlayerView* player) { OnPlayerTurnStarted(player); });
+    return true;
+}
+
+// Linux XP2 RVA 0x2387d00
+State PlayerMetXTurnsAgo::Test() {
+    auto* context = ResolvePlayer(GetContext());
+    auto other = queries_.interface_id(GetSubject());
+    if (!context || !other) return NotMet;
+    const auto& game = world_.relations;
+    const auto& owner = game.player(context->player.id);
+    if (!owner.HasMet(*other, game)) return NotMet;
+    const auto met = static_cast<std::uint32_t>(owner.GetMetTurn(*other, game));
+    return static_cast<Int>(met + turns_) <= world_.turn ? AlwaysMet : NotMet;
+}
+
+// Linux XP2 RVA 0x2387dc0
+void PlayerMetXTurnsAgo::OnPlayersMet(View a, View b) {
+    if (BothInPair(a, b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x2387e40
+void PlayerMetXTurnsAgo::OnPlayerTurnStarted(const PlayerView* p) {
+    auto* a = ResolvePlayer(GetContext());
+    auto* b = ResolvePlayer(GetSubject());
+    const auto& game = world_.relations;
+    if (p && a && b && &p->player == &a->player &&
+        game.player(a->player.id).HasMet(b->player.id, game)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b73b0
+bool PlayerAtWarAndHaveMet::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.war.Subscribe(
+        // Linux XP2 RVA 0x24118b0
+        [this](View a, View b, Int type, bool) { OnWarDeclared(a, b, type); });
+    handles_[1] = world_.peace.Subscribe(
+        // Linux XP2 RVA 0x2411990
+        [this](View a, View b) { OnPeaceDeclared(a, b); });
+    handles_[2] = world_.met.Subscribe(
+        // Linux XP2 RVA 0x2411a70
+        [this](View a, View b) { OnPlayerMet(a, b); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23b7660
+State PlayerAtWarAndHaveMet::Test() {
+    const auto* subject = ResolvePlayer(GetSubject());
+    const auto* context = ResolvePlayer(GetContext());
+    if (!subject || !context) return NotMet;
+    const auto pair = std::pair{context->player.id, subject->player.id};
+    if (world_.met_at_war.contains(pair)) return AlwaysMet;
+    if (!world_.relations.HasMet(pair.first, pair.second)) return NotMet;
+    for (Int id : world_.majors) {
+        if (world_.relations.IsAtWar(pair.second, id)) {
+            world_.met_at_war.insert(pair);
+            return AlwaysMet;
+        }
+    }
+    return NotMet;
+}
+
+// Linux XP2 RVA 0x23b77a0
+void PlayerAtWarAndHaveMet::OnPlayerMet(View a, View b) {
+    if (BothInPair(a, b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b7820
+void PlayerAtWarAndHaveMet::OnWarDeclared(View a, View b, Int) {
+    if (SubjectInPair(a, b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b7870
+void PlayerAtWarAndHaveMet::OnPeaceDeclared(View a, View b) {
+    if (SubjectInPair(a, b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23be670
+bool PlayerIsAtPeace::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.war.Subscribe(
+        // Linux XP2 RVA 0x2414940
+        [this](View a, View b, Int type, bool) { OnWarDeclared(a, b, type); });
+    // Linux XP2 RVA 0x2414a20
+    auto peace = [this](View a, View b) { OnPeaceDeclared(a, b); };
+    handles_[1] = world_.peace.Subscribe(peace);
+    handles_[2] = world_.met.Subscribe(peace);
+    if (minimum_ > 0) {
+        handles_[3] = world_.started.Subscribe(
+            // Linux XP2 RVA 0x2414b00
+            [this](const PlayerView* player) { OnTurnStarted(player); });
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23bea30
+State PlayerIsAtPeace::Test() {
+    const auto* a = ResolvePlayer(GetContext());
+    const auto* b = ResolvePlayer(GetSubject());
+    if (!a || !b || world_.IsAtWarWith(a->player.id, b->player.id)) return NotMet;
+    const auto& game = world_.relations;
+    const auto& owner = game.player(a->player.id);
+    if (!owner.HasMet(b->player.id, game)) return NotMet;
+    if (minimum_ < 0) return Met;
+    const auto turn = static_cast<std::uint32_t>(world_.turn);
+    return static_cast<Int>(turn - owner.GetAtWarChangeTurn(b->player.id, game)) >= minimum_ ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23beb00
+void PlayerIsAtPeace::OnWarDeclared(View a, View b, Int) {
+    if (BothInPair(a, b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23beb80
+void PlayerIsAtPeace::OnPeaceDeclared(View a, View b) {
+    if (BothInPair(a, b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23bec00
+void PlayerIsAtPeace::OnTurnStarted(const PlayerView* player) {
+    const auto* context = ResolvePlayer(GetContext());
+    if (player && context && &player->player == &context->player) Invalidate();
+}
+
+// Linux XP2 RVA 0x23bec60
+bool PlayerIsAtPeaceWithAllMajors::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.war.Subscribe(
+        // Linux XP2 RVA 0x2414be0
+        [this](View a, View b, Int type, bool) { OnWarDeclared(a, b, type); });
+    // Linux XP2 RVA 0x2414cc0
+    auto peace = [this](View a, View b) { OnPeaceDeclared(a, b); };
+    handles_[1] = world_.peace.Subscribe(peace);
+    handles_[2] = world_.met.Subscribe(peace);
+    return true;
+}
+
+// Linux XP2 RVA 0x23beed0
+State PlayerIsAtPeaceWithAllMajors::Test() {
+    const auto* context = ResolvePlayer(GetContext());
+    if (!context) return NotMet;
+    for (Int id : world_.majors)
+        if (id != context->player.id && world_.IsAtWarWith(context->player.id, id)) return NotMet;
+    return Met;
+}
+
+// Linux XP2 RVA 0x23bef60
+void PlayerIsAtPeaceWithAllMajors::OnWarDeclared(View a, View b, Int) {
+    if (ContextInPair(a, b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23befb0
+void PlayerIsAtPeaceWithAllMajors::OnPeaceDeclared(View a, View b) {
+    if (ContextInPair(a, b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23bf020
+bool PlayerIsAtWar::OnInitialize(const Parameters&) {
+    Disconnect();
+    owner_ = queries_.interface_id(GetSubject()).value_or(-1);
+    handles_[0] = world_.war.Subscribe(
+        // Linux XP2 RVA 0x2414da0
+        [this](View a, View b, Int, bool) { OnWar(a, b); });
+    handles_[1] = world_.peace.Subscribe(
+        // Linux XP2 RVA 0x2414e80
+        [this](View a, View b) { OnWar(a, b); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23bf240
+State PlayerIsAtWar::Test() {
+    return world_.relations.valid(owner_) && world_.IsAtWarWithAnyMajorCiv(owner_) ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23bf270
+void PlayerIsAtWar::OnWar(View a, View b) {
+    if (a.player.id == owner_ || b.player.id == owner_) Invalidate();
+}
+
+// Linux XP2 RVA 0x23bbca0
+bool PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.ended.Subscribe(
+        // Linux XP2 RVA 0x2413750
+        [this](View a, View b, Int) { OnAllianceUpdated(a.player.id, b.player.id); });
+    handles_[1] = world_.allied.Subscribe(
+        // Linux XP2 RVA 0x2413850
+        [this](View a, View b, Int) { OnAllianceUpdated(a.player.id, b.player.id); });
+    handles_[2] = world_.leveled.Subscribe(
+        // Linux XP2 RVA 0x2413950
+        [this](View a, View b, Int) { OnAllianceUpdated(a.player.id, b.player.id); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23bbef0
+State PlayerHasActiveAllianceOfAtLeastLevel::Test() {
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (!subject) return NotMet;
+    const auto& game = world_.relations;
+    const auto& owner = game.player(subject->player.id);
+    for (Int id : world_.majors) {
+        if (owner.GetAllianceLevelWithPlayer(id, game) >= level_ && owner.HasAllied(id, game)) return Met;
+    }
+    return NotMet;
+}
+
+// Linux XP2 RVA 0x23bbfb0
+void PlayerHasActiveAllianceOfAtLeastLevel::OnAllianceUpdated(Int a, Int b) {
+    const auto* p = ResolvePlayer(GetSubject());
+    if (p && (p->player.id == a || p->player.id == b)) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b6f00
+bool PlayerAllianceLevelWithPlayer::OnInitialize(const Parameters&) {
+    Disconnect();
+    handles_[0] = world_.leveled.Subscribe(
+        // Linux XP2 RVA 0x24116d0
+        [this](View a, View b, Int level) { OnAllianceLevelIncreased(a.player.id, b.player.id, level); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23b7030
+State PlayerAllianceLevelWithPlayer::Test() {
+    const auto* emergency = world_.emergency ? world_.emergency(GetContext()) : nullptr;
+    const auto* subject = ResolvePlayer(GetSubject());
+    if (!emergency || !subject) return NotMet;
+    const auto& game = world_.relations;
+    const auto& owner = game.player(subject->player.id);
+    for (auto id : emergency->GetData(1))
+        if (owner.GetAllianceLevelWithPlayer(static_cast<Int>(id), game) >= level_) return Met;
+    return NotMet;
+}
+
+// Linux XP2 RVA 0x23b7100
+void PlayerAllianceLevelWithPlayer::OnAllianceLevelIncreased(Int a, Int b, Int) {
+    const auto owner = queries_.interface_id(GetContext());
+    if (queries_.interface_id(GetSubject()) == b && owner == a) Invalidate();
+}
+
+// Linux XP2 RVA 0x23be120
+bool PlayerHasManyAlliances::OnInitialize(const Parameters&) {
+    Disconnect();
+    if (minimum_ < 0) minimum_ = -minimum_;
+    handles_[0] = world_.started.Subscribe(
+        // Linux XP2 RVA 0x2414780
+        [this](const PlayerView* player) { if (player) OnTurnStarted(*player); });
+    return true;
+}
+
+// Linux XP2 RVA 0x23be310
+State PlayerHasManyAlliances::Test() {
+    const auto* a = ResolvePlayer(GetContext());
+    const auto* b = ResolvePlayer(GetSubject());
+    if (!a || !b) return NotMet;
+    const Int owner = world_.GetNumAlliances(a->player.id);
+    if (owner < minimum_) return NotMet;
+    return (world_.GetNumAlliances(b->player.id) < owner) == fewer_ ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23be3b0
+void PlayerHasManyAlliances::OnTurnStarted(View player) {
+    const auto* a = ResolvePlayer(GetContext());
+    if (a && a->player.id == player.player.id) Invalidate();
+}
+
+} // namespace c6::requirements

@@ -1,0 +1,55 @@
+rva	implementation	test	status	limits
+0x23835a0	c6::requirements::PlayerHasMet::OnInitialize	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x23836d0	c6::requirements::PlayerHasMet::Test	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2383750	c6::requirements::PlayerHasMet::OnPlayersMet	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2387a90	c6::requirements::PlayerMetXTurnsAgo::OnInitialize	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2387d00	c6::requirements::PlayerMetXTurnsAgo::Test	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2387dc0	c6::requirements::PlayerMetXTurnsAgo::OnPlayersMet	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2387e40	c6::requirements::PlayerMetXTurnsAgo::OnPlayerTurnStarted	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x23b6f00	c6::requirements::PlayerAllianceLevelWithPlayer::OnInitialize	tests/relation_requirements.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
+0x23b7030	c6::requirements::PlayerAllianceLevelWithPlayer::Test	tests/relation_requirements.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
+0x23b7100	c6::requirements::PlayerAllianceLevelWithPlayer::OnAllianceLevelIncreased	tests/relation_requirements.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
+0x23b73b0	c6::requirements::PlayerAtWarAndHaveMet::OnInitialize	tests/relation_requirements.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x23b7660	c6::requirements::PlayerAtWarAndHaveMet::Test	tests/relation_requirements.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x23b77a0	c6::requirements::PlayerAtWarAndHaveMet::OnPlayerMet	tests/relation_requirements.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x23b7820	c6::requirements::PlayerAtWarAndHaveMet::OnWarDeclared	tests/relation_requirements.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x23b7870	c6::requirements::PlayerAtWarAndHaveMet::OnPeaceDeclared	tests/relation_requirements.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x23bbca0	c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize	tests/relation_requirements.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x23bbef0	c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::Test	tests/relation_requirements.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x23bbfb0	c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnAllianceUpdated	tests/relation_requirements.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x23be120	c6::requirements::PlayerHasManyAlliances::OnInitialize	tests/relation_requirements.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x23be310	c6::requirements::PlayerHasManyAlliances::Test	tests/relation_requirements.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x23be3b0	c6::requirements::PlayerHasManyAlliances::OnTurnStarted	tests/relation_requirements.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x23be670	c6::requirements::PlayerIsAtPeace::OnInitialize	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bea30	c6::requirements::PlayerIsAtPeace::Test	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23beb00	c6::requirements::PlayerIsAtPeace::OnWarDeclared	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23beb80	c6::requirements::PlayerIsAtPeace::OnPeaceDeclared	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bec00	c6::requirements::PlayerIsAtPeace::OnTurnStarted	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bec60	c6::requirements::PlayerIsAtPeaceWithAllMajors::OnInitialize	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23beed0	c6::requirements::PlayerIsAtPeaceWithAllMajors::Test	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bef60	c6::requirements::PlayerIsAtPeaceWithAllMajors::OnWarDeclared	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23befb0	c6::requirements::PlayerIsAtPeaceWithAllMajors::OnPeaceDeclared	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bf020	c6::requirements::PlayerIsAtWar::OnInitialize	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bf240	c6::requirements::PlayerIsAtWar::Test	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bf270	c6::requirements::PlayerIsAtWar::OnWar	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2403330	c6::requirements::PlayerHasMet::OnInitialize lambda OnPlayersMet	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2404a60	c6::requirements::PlayerMetXTurnsAgo::OnInitialize lambda OnPlayersMet	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2404b40	c6::requirements::PlayerMetXTurnsAgo::OnInitialize lambda OnPlayerTurnStarted	tests/relation_requirements.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x24116d0	c6::requirements::PlayerAllianceLevelWithPlayer::OnInitialize lambda OnAllianceLevelIncreased	tests/relation_requirements.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
+0x24118b0	c6::requirements::PlayerAtWarAndHaveMet::OnInitialize lambda OnWarDeclared	tests/relation_requirements.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x2411990	c6::requirements::PlayerAtWarAndHaveMet::OnInitialize lambda OnPeaceDeclared	tests/relation_requirements.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x2411a70	c6::requirements::PlayerAtWarAndHaveMet::OnInitialize lambda OnPlayerMet	tests/relation_requirements.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x2413750	c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize lambda OnAllianceUpdated	tests/relation_requirements.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x2413850	c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize lambda OnAllianceUpdated	tests/relation_requirements.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x2413950	c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize lambda OnAllianceUpdated	tests/relation_requirements.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x2414780	c6::requirements::PlayerHasManyAlliances::OnInitialize lambda OnTurnStarted	tests/relation_requirements.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x2414940	c6::requirements::PlayerIsAtPeace::OnInitialize lambda OnWarDeclared	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2414a20	c6::requirements::PlayerIsAtPeace::OnInitialize lambda OnPeaceDeclared	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2414b00	c6::requirements::PlayerIsAtPeace::OnInitialize lambda OnTurnStarted	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2414be0	c6::requirements::PlayerIsAtPeaceWithAllMajors::OnInitialize lambda OnWarDeclared	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2414cc0	c6::requirements::PlayerIsAtPeaceWithAllMajors::OnInitialize lambda OnPeaceDeclared	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2414da0	c6::requirements::PlayerIsAtWar::OnInitialize lambda OnWar	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2414e80	c6::requirements::PlayerIsAtWar::OnInitialize lambda OnWar	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2aa4cb0	c6::requirements::RelationQueries::IsAtWarWithAnyMajorCiv	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2aab1c0	c6::requirements::RelationQueries::GetNumAlliances	tests/relation_requirements.cpp alliances	implemented	Caller binds alive majors, players, turn and relation table.
+0x2b31740	c6::requirements::RelationQueries::IsAtWarWith	tests/relation_requirements.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
