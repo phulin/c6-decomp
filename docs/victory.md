@@ -131,3 +131,30 @@ The host resolves the same context and subject for each set. Supply team-map
 iteration order to `Fill`. Saved-game serialization and full match shutdown
 remain external. No direct random draw was found in the manager or the
 conditions above. Effects may consume RNG.
+
+## Team score and domination
+
+[TeamWorld](../include/c6/team_victory.hpp) binds the initializer's player
+lists, city records and transfer flags to [two victory requirements](functions/team_victory.tsv).
+The caller supplies the resolved team, game interface availability, scoring
+components, line-item priorities and synchronous signals.
+
+`TeamHasHighestScore` sums integer scores in wrapping Q8 for living majors
+on each team. Player starts and both game turn boundaries refresh the
+result. In a tie, XP2 sorts line items by descending priority. At
+`0x239387a` the transform captures the address of the subject team.
+Its callback at `0x2408c90` uses that same team to select players for
+every tied row while retaining each row's own team ID. This leaves the
+tie intact for stable scoring inputs. The lowest signed team ID wins.
+The regression gives the higher ID a larger raw line item to test this.
+
+`TeamDominationVictory` counts original capitals founded by any major
+that was ever alive. A capital being destroyed counts only during a
+transfer. Each living major with a peak city count of zero adds one to
+the target and prevents victory in the presence of an opponent. A team
+with no living opponents wins immediately. Missing teams and empty
+rosters yield no progress and leave output arguments unchanged.
+
+Direct tests use synthetic scores and live simulator rosters. The pinned
+instructions establish the comparisons and callback order. No archived
+victory trace was used for these checks.
