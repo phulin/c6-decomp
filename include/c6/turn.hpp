@@ -1267,3 +1267,167 @@ public:
 };
 }
 #endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Game::Processor
+namespace GameCore::Game {
+class Processor {
+public:
+    // Implemented via simulator adapters at 0x2a0b240
+    static void Initialize(GameCore::Game::Instance * pkGame);
+    // Implemented via simulator adapters at 0x2a0b2d0
+    static void Uninitialize();
+    // Implemented via simulator adapters at 0x2a0cb70
+    static void Update();
+    // Implemented via simulator adapters at 0x2a0c430
+    static bool IsNewTurn();
+    // Implemented via simulator adapters at 0x2a0c460
+    static void BeginTurn();
+    // Implemented via simulator adapters at 0x2a0c750
+    static void EndTurn();
+    // Implemented via simulator adapters at 0x2a0c9d0
+    static bool IsTurnProcessing();
+    // Implemented via simulator adapters at 0x2a0d4c0
+    static bool NeedsTurnAdvance();
+    // Implemented via simulator adapters at 0x2a0cae0
+    static void DoAutomation();
+    // Implemented via simulator adapters at 0x2a0c9e0
+    static void BeginPhase(int iPreviousPhase);
+    // Implemented via simulator adapters at 0x2a0ca90
+    static void EndPhase();
+    // Implemented via simulator adapters at 0x2a0cac0
+    static int GetPlayerIDForTurnOrder(uint turnOrderIdx);
+    // Implemented via simulator adapters at 0x2a0d4b0
+    static void SetNeedsUpdate(bool bState);
+    // Implemented via simulator adapters at 0x2a0d4a0
+    static bool NeedsUpdate();
+    // Implemented via simulator adapters at 0x2a0d490
+    static void PostInitialize(bool bWasLoad);
+    // Implemented via simulator adapters at 0x2a0b390
+    static void InitializePostLoad();
+    // Implemented via simulator adapters at 0x2a0b120
+    static void Read(Serialization::IStream & stream);
+    // Implemented via simulator adapters at 0x2a0b1c0
+    static void Write(Serialization::OStream & stream);
+protected:
+    // Implemented via simulator adapters at 0x2a0bef0
+    static void ActivatePlayersAtTurnStart();
+    // Implemented via simulator adapters at 0x2a0bf90
+    static bool ActivateNextPlayer();
+    // Implemented via simulator adapters at 0x2a0c0c0
+    static void GetPlayersToProcess(GameCore::Game::PlayerArray & kPlayersToProcess);
+    // Implemented via simulator adapters at 0x2a0c2b0
+    static void GetPlayersToDeactivate(GameCore::Game::PlayerArray & kPlayersToProcess);
+    // Implemented via simulator adapters at 0x2a0beb0
+    static void SetAIProcessed();
+    // Implemented via simulator adapters at 0x2a0b2e0
+    static void SetInitialAIProcessed(GameCore::PlayerTypes ePlayer);
+};
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameCore::Player::Processor
+namespace GameCore::Player {
+class Processor {
+private:
+    struct UnitCounts;
+public:
+    // Implemented via simulator adapters at 0x2b5a7b0
+    static void Initialize(GameCore::Game::Instance * pkGame);
+    // Implemented via simulator adapters at 0x2b5c720
+    static void Update(GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5adc0
+    static void SetTurnActive(GameCore::Player::Instance & kPlayer, bool bState);
+    // Implemented via simulator adapters at 0x2b5b7d0
+    static void SetNeedsTurnActivate(GameCore::Player::Instance & kPlayer, bool bState);
+    // Implemented via simulator adapters at 0x2b5b7f0
+    static void SetPlayerRevived(GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5b8d0
+    static bool RequestTurnUnready(GameCore::PlayerTypes ePlayer, GameCore::Events::TurnRequest::RequestSubTypes eRequestType);
+    // Implemented via simulator adapters at 0x2b5bb00
+    static bool RequestTurnUnready(GameCore::Player::Instance & kPlayer, GameCore::Events::TurnRequest::RequestSubTypes eRequestType);
+    // Implemented via simulator adapters at 0x2b5c0d0
+    static void GetUnitCounts(const GameCore::Player::Instance & kPlayer, GameCore::Player::Processor::UnitCounts & kCounts);
+    // Implemented via simulator adapters at 0x2b5c230
+    static bool HasProcessedAutomation(GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5c250
+    static uint GetUnprocessedAutomationCount(bool ignoreGameTurnComplete);
+    // Implemented via simulator adapters at 0x2b5c300
+    static GameCore::Player::IDList GetUnprocessedAutomationIDList();
+    // Implemented via simulator adapters at 0x2b5c3c0
+    static GameCore::PlayerTypes GetPlayerProcessingAutomation();
+    // Implemented via simulator adapters at 0x2b5c610
+    static uint GetActivePlayerCount();
+    // Implemented via simulator adapters at 0x2b5c620
+    static uint GetActiveAIPlayerCount();
+    // Implemented via simulator adapters at 0x2b5c6a0
+    static uint GetActiveHumanPlayerCount();
+    // Implemented via simulator adapters at 0x2b5bb60
+    static bool IsTurnComplete(const GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5b840
+    static bool SetTurnComplete(GameCore::Player::Instance & kPlayer, bool bState, GameCore::Events::TurnRequest::RequestSubTypes eRequestType);
+    // Implemented via simulator adapters at 0x2b5bb80
+    static bool IsGameTurnComplete(GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5bba0
+    static bool SetGameTurnComplete(GameCore::Player::Instance & kPlayer, bool bState);
+    // Implemented via simulator adapters at 0x2b5bbc0
+    static bool PreviouslyActiveThisTurn(GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5c890
+    static bool AnyNeedTurnActivate();
+    // Implemented via simulator adapters at 0x2b5bbf0
+    static bool NeedsTurnActivate(const GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5bc30
+    static bool NeedsTurnActivateUpdate(const GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5bc70
+    static bool IsTurnActiveAndUpdated(const GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5bcb0
+    static bool NeedsSimultaneousActivate(const GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5bce0
+    static bool NeedsSequentialActivate(const GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5bd10
+    static uint GetPhaseUpdateCount(const GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5bd30
+    static uint GetTurnUpdateCount(const GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5bd50
+    static uint GetAITurnUpdateCount(const GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5be80
+    static void SetSimultaneousTurns(GameCore::PlayerTypes ePlayer, bool bState);
+    // Implemented via simulator adapters at 0x2b5ad20
+    static void DoTurnDeactivate(GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5b1a0
+    static void DoAutomation(GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5c3d0
+    static void DoOverstackedCheck(GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5a8c0
+    static void BeginTurn();
+    // Implemented via simulator adapters at 0x2b5aa00
+    static void EndTurn();
+    // Implemented via simulator adapters at 0x2b5ab10
+    static void BeginPhase();
+    // Implemented via simulator adapters at 0x2b5abe0
+    static void EndPhase();
+    // Implemented via simulator adapters at 0x2b5bd70
+    static void UpdateEndTurnBlockingState(GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5be10
+    static void SetEndTurnBlockingState(GameCore::Player::Instance & kPlayer, GameCore::EndTurnBlockingTypes eEndTurnBlockingType);
+    // Implemented via simulator adapters at 0x2b5be70
+    static bool IsHumanFirstActivated();
+    // Implemented via simulator adapters at 0x2b5caa0
+    static void PlayerTypeChanged(GameCore::PlayerTypes ePlayer);
+    // Implemented via simulator adapters at 0x2b5c8f0
+    static uint32 GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn);
+    // Implemented via simulator adapters at 0x2b5c990
+    static uint32 CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers);
+    // Implemented via simulator adapters at 0x2b5a620
+    static void Read(Serialization::IStream & stream);
+    // Implemented via simulator adapters at 0x2b5a6f0
+    static void Write(Serialization::OStream & stream);
+protected:
+    // Implemented via simulator adapters at 0x2b5ac00
+    static void DoTurnActivate(GameCore::Player::Instance & kPlayer);
+    // Implemented via simulator adapters at 0x2b5acb0
+    static void DoTurn(GameCore::Player::Instance & kPlayer);
+};
+}
+#endif // XP2 scaffold
