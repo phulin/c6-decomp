@@ -60,6 +60,23 @@ const CulturalIdentity* Context::at(PlotCoord location) const {
 // Linux XP2 RVA 0x2713020
 const City& CulturalIdentity::GetCity() const { return city; }
 
+// Linux XP2 RVA 0x2a6b840
+PlayerCulturalIdentity::PlayerCulturalIdentity() = default;
+
+// Linux XP2 RVA 0x2872620
+CulturalIdentity::CulturalIdentity(const City& source, Int id, PlotCoord at, Int original,
+                                   Int previous, Int liberated_by, Int starting_loyalty)
+    : city(source), owner(id), location(at), original_owner(original),
+      owner_before_occupation(previous), liberator(liberated_by) {
+    Initialize(starting_loyalty);
+}
+
+// Linux XP2 RVA 0x287ecf0
+CityIdentityPressure::CityIdentityPressure(const CityIdentityPressure&) = default;
+
+// Linux XP2 RVA 0x287ee60
+CityIdentityPressure::CityIdentityPressure(CityIdentityPressure&&) noexcept = default;
+
 // Linux XP2 RVA 0x2872bb0
 void CulturalIdentity::Initialize(Int starting_loyalty) {
     // The owning record supplies the immutable city reference at construction.
@@ -1002,14 +1019,6 @@ void CulturalIdentity::DoGovernorChanged(const Context& w) {
 c6::identity::CityIdentityPressure::CityIdentityPressure() {
     throw "TODO: reconstruct 0x287ec60";
 }
-// XP2 pending 0x287ecf0
-c6::identity::CityIdentityPressure::CityIdentityPressure(const GameCore::City::CityIdentityPressure &) {
-    throw "TODO: reconstruct 0x287ecf0";
-}
-// XP2 pending 0x287ee60
-c6::identity::CityIdentityPressure::CityIdentityPressure(GameCore::City::CityIdentityPressure &&) {
-    throw "TODO: reconstruct 0x287ee60";
-}
 // XP2 pending 0x287eec0
 GameCore::City::CityIdentityPressure & c6::identity::CityIdentityPressure::operator=(const GameCore::City::CityIdentityPressure &) {
     throw "TODO: reconstruct 0x287eec0";
@@ -1022,10 +1031,6 @@ GameCore::City::CityIdentityPressure & c6::identity::CityIdentityPressure::opera
 
 #if 0 // XP2 scaffold
 // GameCore::City::CulturalIdentity
-// XP2 pending 0x2872620
-c6::identity::CulturalIdentity::CulturalIdentity() {
-    throw "TODO: reconstruct 0x2872620";
-}
 // XP2 pending 0x2872de0
 c6::identity::CulturalIdentity::~CulturalIdentity() {
     throw "TODO: reconstruct 0x2872de0";
@@ -1061,10 +1066,6 @@ AutoVariableString c6::identity::CulturalIdentity::toString() const {
 // XP2 pending 0x2b341e0
 c6::identity::Player::~Player() {
     throw "TODO: reconstruct 0x2b341e0";
-}
-// XP2 pending 0x2a6b840
-c6::identity::Player::Player() {
-    throw "TODO: reconstruct 0x2a6b840";
 }
 // XP2 pending 0x2a6c060
 AutoVariableString c6::identity::Player::toString() const {

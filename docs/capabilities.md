@@ -4,6 +4,12 @@ The [manager](../include/c6/capabilities.hpp) answers two different questions.
 `HasCapability` checks membership in the loaded rules. `GetAllowance` returns
 a 32-bit value for one player, even for capabilities outside those rules.
 
+Each game state uses its parent context's manager. The explicit context
+argument replaces the native global context lookup. With no context,
+`Manager::Get` and `Manager::Edit` have distinct function-local fallbacks.
+Updating the latter leaves read-only queries unchanged. The free function
+`Get` delegates to the read-only accessor.
+
 ## Loading and refresh
 
 Pass the resolved `GameCapabilities` count and the hashes from joining its

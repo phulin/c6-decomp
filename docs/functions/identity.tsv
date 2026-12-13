@@ -17,6 +17,7 @@ rva	implementation	test	status	limits
 0x2713020	c6::identity::CulturalIdentity::GetCity	tests/identity.cpp TestCityLifetime	implemented	The parent is the stable city population and food record
 0x27130a0	c6::identity::CityIdentityPressure::GetIdentityPressureTotal	tests/identity.cpp TestPressure	implemented	-
 0x2713270	c6::identity::CulturalIdentity::GetIdentityPerTurnFromModifiers	tests/identity.cpp TestLocal	implemented	-
+0x2872620	c6::identity::CulturalIdentity::CulturalIdentity	tests/identity.cpp TestConstructors	implemented	Stable city bound at construction. LOYALTY_START supplied. Archive tracking and logs omitted.
 0x2872bb0	c6::identity::CulturalIdentity::Initialize	tests/identity.cpp TestCityLifetime, tests/city_transfer.cpp loyalty	implemented	City bound at construction. LOYALTY_START supplied. Logging and archive tracking omitted
 0x2872ea0	c6::identity::CulturalIdentity::Uninitialize	tests/identity.cpp TestCityLifetime	implemented	Clears only recipient, martial law target and loyalty level
 0x2872f00	c6::identity::CulturalIdentity::DoCityCreated	tests/identity.cpp TestTrends	implemented	-
@@ -83,12 +84,15 @@ rva	implementation	test	status	limits
 0x2879950	c6::identity::Player::GetForeignIdentityPerTurnFromNearbyGreatWorks	tests/identity.cpp TestPlayer	implemented	-
 0x2879e20	c6::identity::Player::GetDomesticIdentityPerTurnFromNearbyWonders	tests/identity.cpp TestPlayer	implemented	-
 0x2879e40	c6::identity::Player::GetForeignIdentityPerTurnFromNearbyWonders	tests/identity.cpp TestPlayer	implemented	-
+0x287ecf0	c6::identity::CityIdentityPressure::CityIdentityPressure(const CityIdentityPressure&)	tests/identity.cpp TestConstructors	implemented	Stable source reference represents the city ID.
+0x287ee60	c6::identity::CityIdentityPressure::CityIdentityPressure(CityIdentityPressure&&)	tests/identity.cpp TestConstructors	implemented	The city ID move copies the source reference.
 0x28e0b80	c6::identity::Player::GetPostPillageLocalLoyalty	tests/identity.cpp TestPlayer	implemented	-
 0x28e0b90	c6::identity::Player::GetPostPillageForeignLoyalty	tests/identity.cpp TestPlayer	implemented	-
 0x28e11d0	c6::identity::Player::GetPostCombatLocalLoyalty	tests/identity.cpp TestPlayer	implemented	Also tested in tests/melee_operations.cpp victory_loyalty
 0x28e11e0	c6::identity::Player::GetPostCombatForeignLoyalty	tests/identity.cpp TestPlayer	implemented	Also tested in tests/melee_operations.cpp victory_loyalty
 0x28e11f0	c6::identity::Player::GetAdditionalGoldenAgePostCombatLoyalty	tests/identity.cpp TestPlayer	implemented	Also tested in tests/melee_operations.cpp victory_loyalty
 0x29077b0	c6::identity::CulturalIdentity::GetTransferPlayer	tests/identity.cpp TestTransfer	implemented	Pending player only
+0x2a6b840	c6::identity::PlayerCulturalIdentity::PlayerCulturalIdentity	tests/identity.cpp TestConstructors	implemented	Detached loyalty fields of the player view. Archive tracking omitted.
 0x2a6be70	c6::identity::Player::Initialize	tests/identity.cpp TestPlayer	implemented	Borrowed initialization player. Archive ID only
 0x2a6bee0	c6::identity::Player::Reset	tests/identity.cpp TestPlayer	implemented	Archive change tracking excluded
 0x2a6c050	c6::identity::Player::Uninitialize	tests/identity.cpp TestPlayer	implemented	Archive change tracking excluded

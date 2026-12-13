@@ -120,6 +120,21 @@ Clans* BarbarianManager::EditClansManager() { return clans; }
 // Linux XP2 RVA 0x28255d0
 BarbarianTribe::BarbarianTribe() = default;
 
+// Linux XP2 RVA 0x2837fb0
+BarbarianTribe::BarbarianTribe(BarbarianTribe&& t)
+    : ClanProperties(std::move(t)), index(t.index), name(t.name), camp(t.camp), alive(t.alive),
+      rampage_target(t.rampage_target), turns_in_enemy_territory(t.turns_in_enemy_territory),
+      boldness(t.boldness), max_scouts(t.max_scouts), scouts(t.scouts),
+      turns_since_scout_death(t.turns_since_scout_death), max_military(t.max_military),
+      military(t.military), scouting_tree(t.scouting_tree), raiding_tree(t.raiding_tree),
+      attack_tree(t.attack_tree), scouted(std::move(t.scouted)), raided(std::move(t.raided)),
+      raid_score(t.raid_score), turns_since_spawn(t.turns_since_spawn),
+      percent_ranged(t.percent_ranged), interval(t.interval), needed(std::move(t.needed)),
+      melee(t.melee), ranged(t.ranged), siege(t.siege), support(t.support),
+      clan_techs(std::move(t.clan_techs)), bribes(std::move(t.bribes)), stats(std::move(t.stats)),
+      incite_targets(t.incite_targets), steal_cooldown(t.steal_cooldown),
+      conversion(t.conversion), local_food(t.local_food) {}
+
 // Linux XP2 RVA 0x2825220
 void BarbarianTribe::InitializeSignals() {}
 
@@ -382,6 +397,25 @@ void AIControl::DoTurnActivate(bool first, Random& gameplay) {
     step(Step::report);
 }
 
+// Linux XP2 RVA 0x294bc80
+FreeCity::FreeCity() = default;
+
+// Linux XP2 RVA 0x2950920
+FreeCity::FreeCity(FreeCity&&) noexcept = default;
+
+// Linux XP2 RVA 0x294de80
+FreeCitiesManager::FreeCitiesManager() = default;
+
+// Linux XP2 RVA 0x294dd50
+const FreeCitiesManager* FreeCitiesManager::Get(const components::Game& game) {
+    return dynamic_cast<const FreeCitiesManager*>(game.GetComponentByIndex(game.free_cities_index));
+}
+
+// Linux XP2 RVA 0x294dd70
+FreeCitiesManager* FreeCitiesManager::Edit(components::Game& game) {
+    return dynamic_cast<FreeCitiesManager*>(game.EditComponentByIndex(game.free_cities_index));
+}
+
 // Linux XP2 RVA 0x294e0b0
 void FreeCitiesManager::Initialize(NpcGame& instance) {
     game = &instance;
@@ -522,6 +556,7 @@ void FreeCitiesManager::OnCityTransferred(const FreeCityTransfer& city, Int new_
 
 // Linux XP2 RVA 0x294bce0
 void FreeCity::Initialize(NpcPlayer& player, const FreeCityTransfer& city, Int id) {
+    parent = &player;
     index = id;
     location = city.location;
     alive = true;
@@ -1798,10 +1833,6 @@ AutoVariableString c6::CampSite::toString() const {
 
 #if 0 // XP2 scaffold
 // GameCore::Barbarian::Instance
-// XP2 pending 0x2837fb0
-c6::BarbarianTribe::BarbarianTribe(GameCore::Barbarian::Instance &&) {
-    throw "TODO: reconstruct 0x2837fb0";
-}
 // XP2 pending 0x2838390
 c6::BarbarianTribe::~BarbarianTribe() {
     throw "TODO: reconstruct 0x2838390";
@@ -1878,14 +1909,6 @@ GameCore::Definition::BarbarianAttackForceReference c6::BarbarianManager::GetAtt
 c6::FreeCity::~FreeCity() {
     throw "TODO: reconstruct 0x29507b0";
 }
-// XP2 pending 0x2950920
-c6::FreeCity::FreeCity(GameCore::FreeCities::Instance &&) {
-    throw "TODO: reconstruct 0x2950920";
-}
-// XP2 pending 0x294bc80
-c6::FreeCity::FreeCity() {
-    throw "TODO: reconstruct 0x294bc80";
-}
 // XP2 pending 0x2cb2690
 int c6::FreeCity::GetIndex() const {
     throw "TODO: reconstruct 0x2cb2690";
@@ -1926,14 +1949,6 @@ c6::FreeCitiesManager::~FreeCitiesManager() {
 c6::FreeCitiesManager::~FreeCitiesManager() {
     throw "TODO: reconstruct 0x294ee70";
 }
-// XP2 pending 0x294dd50
-const GameCore::FreeCities::Manager & c6::FreeCitiesManager::Get() {
-    throw "TODO: reconstruct 0x294dd50";
-}
-// XP2 pending 0x294dd70
-GameCore::FreeCities::Manager & c6::FreeCitiesManager::Edit() {
-    throw "TODO: reconstruct 0x294dd70";
-}
 // XP2 pending 0x294dd90
 void c6::FreeCitiesManager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
     throw "TODO: reconstruct 0x294dd90";
@@ -1941,10 +1956,6 @@ void c6::FreeCitiesManager::RegisterComponent(const char * pszComponentID, GameC
 // XP2 pending 0x294de10
 GameCore::FreeCities::Manager * c6::FreeCitiesManager::CreateComponent() {
     throw "TODO: reconstruct 0x294de10";
-}
-// XP2 pending 0x294de80
-c6::FreeCitiesManager::FreeCitiesManager() {
-    throw "TODO: reconstruct 0x294de80";
 }
 // XP2 pending 0x2cead50
 const GameCore::Player::Instance & c6::FreeCitiesManager::GetPlayer() const {

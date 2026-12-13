@@ -12,6 +12,9 @@ rva	implementation	test	status	limits
 0x2965700	c6::capabilities::Manager::HasCapability(Hash)	tests/capabilities.cpp rules, archived	implemented	-
 0x2965730	c6::capabilities::Manager::GetAllowance(Int, const char*)	tests/capabilities.cpp rules, participants	implemented	Engine utility supplied for missing hashes
 0x2965760	c6::capabilities::Manager::GetAllowance(Int, Hash)	tests/capabilities.cpp rules, participants	implemented	Engine utility supplied for missing hashes
+0x29657c0	c6::capabilities::Manager::Get	tests/capabilities.cpp context_access	implemented	Explicit context pointer or a read-only fallback.
+0x2965850	c6::capabilities::Manager::Edit	tests/capabilities.cpp context_access	implemented	Explicit context pointer or an independent writable fallback.
+0x2965910	c6::capabilities::Get	tests/capabilities.cpp context_access	implemented	Delegates to Manager::Get.
 0x2965ac0	c6::capabilities::Instance::Instance	tests/capabilities.cpp instances	implemented	-
 0x2965ae0	c6::capabilities::PlayerAllowances::PlayerAllowances()	tests/capabilities.cpp allowances	implemented	-
 0x2965af0	c6::capabilities::Instance::GetType	tests/capabilities.cpp instances	implemented	-

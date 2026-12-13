@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/capabilities.hpp"
+
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -406,6 +408,7 @@ public:
 };
 
 struct Context {
+    capabilities::Manager capabilities;
     virtual ~Context() = default;
     virtual void RegisterComponents(Hash);
 };
@@ -454,6 +457,7 @@ struct Game : GameComponents {
     std::function<MapFactory(std::string_view)> resolve_map;
     std::unique_ptr<initialization::GameState> state;
     std::vector<Entry> factories;
+    Hash free_cities_index = UINT32_MAX, stats_index = UINT32_MAX;
     Hash barbarian_index = UINT32_MAX, barbarian_hash = 0;
     Hash unit_manager_index = UINT32_MAX, unit_manager_hash = 0;
     Hash archaeology_index = UINT32_MAX, archaeology_hash = 0;

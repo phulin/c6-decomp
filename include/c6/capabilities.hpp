@@ -6,6 +6,7 @@
 #include <optional>
 #include <vector>
 
+namespace c6::components { struct Context; }
 namespace c6::initialization { struct Configuration; }
 
 namespace c6::capabilities {
@@ -70,6 +71,8 @@ struct InstanceComparator {
 
 class Manager {
 public:
+    static const Manager& Get(const components::Context*);
+    static Manager& Edit(components::Context*);
     explicit Manager(const Rules* rules = nullptr);
     Manager(const Manager&) = delete;
     Manager& operator=(const Manager&) = delete;
@@ -102,22 +105,13 @@ public:
     GameCore::Game::Capabilities::Manager & operator=(const GameCore::Game::Capabilities::Manager &);
     // XP2 declaration 0x290deb0
     ~Manager();
-    // XP2 declaration 0x29657c0  stock game-access
-    static const GameCore::Game::Capabilities::Manager & Get();
     // XP2 declaration 0x29658e0
     static const GameCore::Game::Capabilities::Manager & GetInstance();
-    // XP2 declaration 0x2965850  stock game-access
-    static GameCore::Game::Capabilities::Manager & Edit();
     // XP2 declaration 0x29658f0
     static bool HasInstance();
 #endif // XP2 scaffold
 };
 
-} // namespace c6::capabilities
+const Manager& Get(const components::Context*);
 
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x2965910  stock game-access
-    // DWARF Game_Capabilities.cpp:227
-    const GameCore::Game::Capabilities::Manager & GameCore::Game::Capabilities::Get();
-#endif // XP2 scaffold
+} // namespace c6::capabilities

@@ -85,7 +85,8 @@ void GameState::OnMapInitialized(map::Instance*) {}
 
 GameState::GameState(components::Game& owner, Configuration& config, Random& map_random, Effects& host)
     : game{.config = config, .processor = processor, .gameplay = gameplay, .map_random = map_random,
-           .effects = host, .components = &owner, .signals = {}} {}
+           .effects = host, .capability_manager = &capabilities::Manager::Edit(&owner.EditParent()),
+           .components = &owner, .signals = {}} {}
 
 GameState* OwnedState(Initializer& game) {
     auto* state = components::Game::IsInstanced(game) ? components::Game::Edit(game).state.get() : nullptr;

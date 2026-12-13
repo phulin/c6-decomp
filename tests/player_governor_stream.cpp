@@ -39,7 +39,7 @@ std::string fields(auto... values) {
 
 constexpr Hash governor = 0xf0020103u, title = 0x80101112u;
 struct Fixture {
-    identity::Player player{0};
+    identity::Player player{{}, 0};
     identity::Context world{};
     governors::Rules rules{};
     governors::Governors state{player, world, rules};
@@ -464,7 +464,7 @@ void archived() {
     identity::Context world{};
     Id owner = 0;
     while (std::cin.peek() != EOF) {
-        identity::Player player{owner++};
+        identity::Player player{{}, owner++};
         governors::Governors state{player, world, rules};
         PlayerGovernorStream stream{state};
         stream.ReadGovernors(std::cin);

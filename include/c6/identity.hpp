@@ -45,27 +45,30 @@ struct Governor {
     Int domestic = 0, foreign = 0, domestic_once = 0, foreign_once = 0;
 };
 
-struct Player {
+// The player view supplies roster and map queries around the owned loyalty fields.
+struct PlayerCulturalIdentity {
+    PlayerCulturalIdentity();
+    Int extra_capital_radius = 0, domestic_route_q8 = 0, martial_law_modifier = 0;
+    Int combat_foreign = 0, combat_local = 0, combat_golden = 0;
+    Int pillage_foreign = 0, pillage_local = 0, skip_free_city = 0;
+    Int foreign_work_q8 = 0, domestic_work_q8 = 0;
+    Int foreign_wonder_q8 = 0, domestic_wonder_q8 = 0, loyal_coast = 0;
+    const initialization::Player* parent = nullptr;
+    std::uint64_t archive_id = UINT32_MAX;
+};
+
+struct Player : PlayerCulturalIdentity {
     Int id = -1;
     bool major = true, minor = false, free_cities = false;
-    Int skip_free_city = 0, loyal_coast = 0;
     Int home_continent = -1, cultural_ally = -1;
     std::vector<Int> met{}, teammates{};
     const civics::PlayerCulture* culture = nullptr;
     std::vector<Governor> governors{};
     const CulturalIdentity* capital = nullptr;
-    Int excess_score = 0, extra_capital_radius = 0;
-    Int martial_law_modifier = 0, domestic_route_q8 = 0;
+    Int excess_score = 0;
     Int founded_religion = -1, most_tokens = 0;
-    Int domestic_work_q8 = 0, foreign_work_q8 = 0;
-    Int domestic_wonder_q8 = 0, foreign_wonder_q8 = 0;
     std::optional<float> free_city_factor{};  // Difficulty property 0xdaee0b65.
     Int extra_starting_population_off_continent = 0;
-
-    Int combat_foreign = 0, combat_local = 0, combat_golden = 0;
-    Int pillage_foreign = 0, pillage_local = 0;
-    const initialization::Player* parent = nullptr;
-    std::uint64_t archive_id = UINT32_MAX;
 
     void Initialize(const initialization::Player&);
     void Reset();
@@ -106,8 +109,6 @@ struct Player {
 public:
     // XP2 declaration 0x2b341e0
     ~Player();
-    // XP2 declaration 0x2a6b840  stock constructor
-    Player();
     // XP2 declaration 0x2a6c060
     AutoVariableString toString() const;
     // No separate body
@@ -151,6 +152,11 @@ struct CityIdentityPressure {
     const CulturalIdentity* source;
     Int ownership_q8 = 0, population_q8 = 0, age_q8 = 0, modifiers_q8 = 0;
 
+    CityIdentityPressure(const CulturalIdentity* city) : source(city) {}
+    CityIdentityPressure(const CityIdentityPressure&);
+    CityIdentityPressure(CityIdentityPressure&&) noexcept;
+    CityIdentityPressure& operator=(const CityIdentityPressure&) = default;
+    CityIdentityPressure& operator=(CityIdentityPressure&&) = default;
     [[nodiscard]] Int GetIdentityPressureTotal() const;
 
 #if 0 // XP2 scaffold
@@ -158,10 +164,6 @@ struct CityIdentityPressure {
 public:
     // XP2 declaration 0x287ec60
     CityIdentityPressure();
-    // XP2 declaration 0x287ecf0  stock constructor
-    CityIdentityPressure(const GameCore::City::CityIdentityPressure &);
-    // XP2 declaration 0x287ee60  stock constructor
-    CityIdentityPressure(GameCore::City::CityIdentityPressure &&);
     // XP2 declaration 0x287eec0
     GameCore::City::CityIdentityPressure & operator=(const GameCore::City::CityIdentityPressure &);
     // XP2 declaration 0x287f070
@@ -222,6 +224,8 @@ struct CulturalIdentity {
     // Standalone pressure calculations use citizens_per_work until bound to a city.
     Int* culture_citizens_per_work = nullptr;
 
+    CulturalIdentity(const City&, Int owner, PlotCoord, Int original = -1, Int previous = -1,
+                     Int liberated_by = -1, Int starting_loyalty = 100);
     [[nodiscard]] const City& GetCity() const;
     void Initialize(Int starting_loyalty);
     void Uninitialize();
@@ -298,8 +302,6 @@ struct CulturalIdentity {
 #if 0 // XP2 scaffold
 // GameCore::City::CulturalIdentity
 public:
-    // XP2 declaration 0x2872620  stock constructor
-    CulturalIdentity();
     // XP2 declaration 0x2872de0
     ~CulturalIdentity();
     // No separate body

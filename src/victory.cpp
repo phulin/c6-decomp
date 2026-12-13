@@ -70,47 +70,6 @@ void DetachIf(auto& entries, auto predicate) {
 
 } // namespace
 
-class PlayerDefaultDefeat::Leaf final : public requirements::SimpleRequirement {
-public:
-    Leaf(PlayerDefaultDefeat rule, DefeatEffects& host) : rule_(rule), host_(host) {}
-
-    // Linux XP2 RVA 0x237d770
-    ~Leaf() override {
-        if (city) {
-            city();
-        }
-        if (unit) {
-            unit();
-        }
-    }
-
-    Unsubscribe city;
-    Unsubscribe unit;
-
-    requirements::State Test() override {
-        return static_cast<requirements::State>(rule_.Test(host_.GetRoster(rule_.owner_)));
-    }
-
-    // Linux XP2 RVA 0x237da90
-    void OnCityDestroyed(const DefeatCity* victim) {
-        if (victim && victim->owner == rule_.owner_) {
-            Invalidate();
-        }
-    }
-
-    // Linux XP2 RVA 0x237dac0
-    void OnUnitDestroyed(const DefeatUnit* victim) {
-        if (victim && victim->owner == rule_.owner_ &&
-            (rule_.unit_type_ == none || victim->type == rule_.unit_type_)) {
-            Invalidate();
-        }
-    }
-
-private:
-    PlayerDefaultDefeat rule_;
-    DefeatEffects& host_;
-};
-
 // Linux XP2 RVA 0x2c27600
 std::int32_t DefeatUnit::GetMaxDamage(std::int32_t combat_max_hit_points) const {
     return max_damage.value_or(combat_max_hit_points);
@@ -119,6 +78,30 @@ std::int32_t DefeatUnit::GetMaxDamage(std::int32_t combat_max_hit_points) const 
 // Linux XP2 RVA 0x20a8dc0
 bool DefeatUnit::IsDead(std::int32_t combat_max_hit_points) const {
     return damage >= GetMaxDamage(combat_max_hit_points);
+}
+
+// Linux XP2 RVA 0x2519da0
+PlayerDefaultDefeat::PlayerDefaultDefeat() = default;
+
+// Linux XP2 RVA 0x237d770
+PlayerDefaultDefeat::~PlayerDefaultDefeat() {
+    if (city_) city_();
+    if (unit_) unit_();
+}
+
+requirements::State PlayerDefaultDefeat::Test() {
+    return static_cast<requirements::State>(Test(host_ ? host_->GetRoster(owner_) : nullptr));
+}
+
+// Linux XP2 RVA 0x237da90
+void PlayerDefaultDefeat::OnCityDestroyed(const DefeatCity* victim) {
+    if (victim && victim->owner == owner_) Invalidate();
+}
+
+// Linux XP2 RVA 0x237dac0
+void PlayerDefaultDefeat::OnUnitDestroyed(const DefeatUnit* victim) {
+    if (victim && victim->owner == owner_ &&
+        (unit_type_ == none || victim->type == unit_type_)) Invalidate();
 }
 
 // Linux XP2 RVA 0x237d3e0 (includes 0x2400440)
@@ -174,11 +157,16 @@ std::shared_ptr<RequirementSet> PlayerDefaultDefeat::Bind(
     if (owner_ == none) {
         return {};
     }
-    auto leaf = std::make_shared<Leaf>(*this, host);
+    auto leaf = std::make_shared<PlayerDefaultDefeat>();
+    leaf->host_ = &host;
+    leaf->owner_ = owner_;
+    leaf->ignore_units_ = ignore_units_;
+    leaf->ignore_cities_ = ignore_cities_;
+    leaf->unit_type_ = unit_type_;
     const std::weak_ptr weak = leaf;
     if (!ignore_cities_) {
         // Linux XP2 RVA 0x2400580
-        leaf->city = host.SubscribeCityDestroyed([weak](const DefeatCity* city) {
+        leaf->city_ = host.SubscribeCityDestroyed([weak](const DefeatCity* city) {
             if (auto live = weak.lock()) {
                 live->OnCityDestroyed(city);
             }
@@ -186,7 +174,7 @@ std::shared_ptr<RequirementSet> PlayerDefaultDefeat::Bind(
     }
     if (!ignore_units_) {
         // Linux XP2 RVA 0x2400660
-        leaf->unit = host.SubscribeUnitDestroyed([weak](const DefeatUnit* unit) {
+        leaf->unit_ = host.SubscribeUnitDestroyed([weak](const DefeatUnit* unit) {
             if (auto live = weak.lock()) {
                 live->OnUnitDestroyed(unit);
             }
@@ -202,6 +190,16 @@ std::shared_ptr<RequirementSet> PlayerDefaultDefeat::Bind(
     return set;
 }
 
+// Linux XP2 RVA 0x2a35400
+VictoryManager::DefeatRequirement::DefeatRequirement(DefeatRequirement&& other) noexcept
+    : owner(other.owner), type(other.type), set(std::move(other.set)),
+      unsubscribe(std::exchange(other.unsubscribe, {})) {}
+
+// Linux XP2 RVA 0x2a356d0
+VictoryManager::VictoryRequirement::VictoryRequirement(VictoryRequirement&& other) noexcept
+    : owner(other.owner), type(other.type), requires_multiple_teams(other.requires_multiple_teams),
+      set(std::move(other.set)), unsubscribe(std::exchange(other.unsubscribe, {})) {}
+
 // Linux XP2 RVA 0x2a31aa0
 VictoryManager::VictoryManager(VictoryEffects& effects) : effects_(effects) {}
 
@@ -209,12 +207,14 @@ VictoryManager::VictoryManager(VictoryEffects& effects) : effects_(effects) {}
 VictoryManager::~VictoryManager() {
     // Unlike Uninitialize, vector destruction releases each handle and its
     // shared set together, in reverse order, before the player signal.
-    for (auto* entries : {&victories_, &defeats_}) {
-        while (!entries->empty()) {
-            entries->back().unsubscribe();
-            entries->pop_back();
+    const auto release = [](auto& entries) {
+        while (!entries.empty()) {
+            entries.back().unsubscribe();
+            entries.pop_back();
         }
-    }
+    };
+    release(victories_);
+    release(defeats_);
     saved_.clear();
     enabled_victories_.clear();
     enabled_defeats_.clear();
@@ -289,10 +289,22 @@ void VictoryManager::Bind(Scope scope, Id owner, Id type) {
         });
         break;
     }
-    const bool team = scope == Scope::Team;
-    auto& entries = team ? victories_ : defeats_;
-    entries.push_back({owner, type, std::move(set), std::move(unsubscribe),
-                       team && effects_.victories[type].requires_multiple_teams});
+    const auto bind = [&](auto& entry) {
+        entry.owner = owner;
+        entry.type = type;
+        entry.set = std::move(set);
+        entry.unsubscribe = std::move(unsubscribe);
+    };
+    if (scope == Scope::Team) {
+        VictoryRequirement entry;
+        bind(entry);
+        entry.requires_multiple_teams = effects_.victories[type].requires_multiple_teams;
+        victories_.push_back(std::move(entry));
+    } else {
+        DefeatRequirement entry;
+        bind(entry);
+        defeats_.push_back(std::move(entry));
+    }
 }
 
 // Linux XP2 RVA 0x2a31f00
@@ -316,7 +328,7 @@ bool VictoryManager::InitializePlayer(const Player& player) {
     }
 
     if (player.major && winning_team_ == none &&
-        std::ranges::find(victories_, player.team, &Binding::owner) == victories_.end()) {
+        std::ranges::find(victories_, player.team, &VictoryRequirement::owner) == victories_.end()) {
         for (std::size_t i = 0; i < enabled_victories_.size(); ++i) {
             if (enabled_victories_[i]) {
                 Bind(Scope::Team, player.team, static_cast<Id>(i));
@@ -335,7 +347,7 @@ bool VictoryManager::InitializePlayer(const Player& player) {
 // Linux XP2 RVA 0x2a32320
 void VictoryManager::CullRequirements() {
     // Linux XP2 RVA 0x2a346d0 (defeat) and 0x2a346f0 (victory)
-    const auto cull = [](const Binding& entry) {
+    const auto cull = [](const auto& entry) {
         return entry.set->GetState() == requirements::NeverMet;
     };
     DetachIf(defeats_, cull);
@@ -365,6 +377,7 @@ Id VictoryManager::GetWinningVictoryType() const {
 }
 
 // Linux XP2 RVA 0x2a34690 (defeat) and 0x2a346b0 (victory)
+template<class Binding>
 std::shared_ptr<RequirementSet> VictoryManager::Lookup(
     const std::vector<Binding>& entries, Id owner, Id type) {
     for (const auto& entry : entries) {
@@ -381,7 +394,7 @@ std::shared_ptr<RequirementSet> VictoryManager::GetDefeatRequirements(Id type, I
 }
 
 // Linux XP2 RVA 0x2003830
-const std::vector<VictoryManager::Binding>& VictoryManager::GetVictoryRequirements() const {
+const std::vector<VictoryManager::VictoryRequirement>& VictoryManager::GetVictoryRequirements() const {
     return victories_;
 }
 
@@ -506,11 +519,11 @@ void VictoryManager::HandlePlayerDefeat(Id player, Id defeat) {
         return other->team == team && other->id != player;
     });
     if (!teammate) {
-        DetachIf(victories_, [team](const Binding& entry) { return entry.owner == team; });
+        DetachIf(victories_, [team](const auto& entry) { return entry.owner == team; });
     }
-    std::erase_if(defeats_, [player](const Binding& entry) { return entry.owner == player; });
+    std::erase_if(defeats_, [player](const auto& entry) { return entry.owner == player; });
     if (!MultipleTeams(player)) {
-        DetachIf(victories_, [](const Binding& entry) { return entry.requires_multiple_teams; });
+        DetachIf(victories_, [](const auto& entry) { return entry.requires_multiple_teams; });
     }
 
     effects_.PlayerDefeated(player, defeat);
@@ -645,10 +658,6 @@ GameCore::Game::VictoryManager::DefeatRequirement::DefeatRequirement() {
 GameCore::Game::VictoryManager::DefeatRequirement::~DefeatRequirement() {
     throw "TODO: reconstruct 0x2a34a60";
 }
-// XP2 pending 0x2a35400
-GameCore::Game::VictoryManager::DefeatRequirement::DefeatRequirement(GameCore::Game::VictoryManager::DefeatRequirement &&) {
-    throw "TODO: reconstruct 0x2a35400";
-}
 // XP2 pending 0x2a358d0
 GameCore::Game::VictoryManager::DefeatRequirement & GameCore::Game::VictoryManager::DefeatRequirement::operator=(GameCore::Game::VictoryManager::DefeatRequirement &&) {
     throw "TODO: reconstruct 0x2a358d0";
@@ -665,10 +674,6 @@ GameCore::Game::VictoryManager::VictoryRequirement::VictoryRequirement() {
 GameCore::Game::VictoryManager::VictoryRequirement::~VictoryRequirement() {
     throw "TODO: reconstruct 0x2a34ae0";
 }
-// XP2 pending 0x2a356d0
-GameCore::Game::VictoryManager::VictoryRequirement::VictoryRequirement(GameCore::Game::VictoryManager::VictoryRequirement &&) {
-    throw "TODO: reconstruct 0x2a356d0";
-}
 // XP2 pending 0x2a35940
 GameCore::Game::VictoryManager::VictoryRequirement & GameCore::Game::VictoryManager::VictoryRequirement::operator=(GameCore::Game::VictoryManager::VictoryRequirement &&) {
     throw "TODO: reconstruct 0x2a35940";
@@ -677,10 +682,6 @@ GameCore::Game::VictoryManager::VictoryRequirement & GameCore::Game::VictoryMana
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GameTurnMaxReached
-// XP2 pending 0x25105e0
-c6::victory::GameTurnMaxReached::GameTurnMaxReached() {
-    throw "TODO: reconstruct 0x25105e0";
-}
 // XP2 pending 0x237a9b0
 c6::victory::GameTurnMaxReached::~GameTurnMaxReached() {
     throw "TODO: reconstruct 0x237a9b0";
@@ -721,10 +722,6 @@ void c6::victory::GameVictoryEnabled::GetTypeInfo(GameEffects::TypeInfo & info) 
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerDefaultDefeat
-// XP2 pending 0x2519da0
-c6::victory::PlayerDefaultDefeat::PlayerDefaultDefeat() {
-    throw "TODO: reconstruct 0x2519da0";
-}
 // XP2 pending 0x237d7f0
 c6::victory::PlayerDefaultDefeat::~PlayerDefaultDefeat() {
     throw "TODO: reconstruct 0x237d7f0";
@@ -741,10 +738,6 @@ void c6::victory::PlayerDefaultDefeat::GetTypeInfo(GameEffects::TypeInfo & info)
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamDiplomaticVictory
-// XP2 pending 0x2633ed0
-c6::victory::TeamDiplomaticVictory::TeamDiplomaticVictory() {
-    throw "TODO: reconstruct 0x2633ed0";
-}
 // XP2 pending 0x23f40d0
 c6::victory::TeamDiplomaticVictory::~TeamDiplomaticVictory() {
     throw "TODO: reconstruct 0x23f40d0";

@@ -20,11 +20,6 @@ void test_0x23bdd40() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasScienceVP
-// XP2 test 0x2631c80
-void test_0x2631c80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2631c80";
-}
 // XP2 test 0x23f3600
 void test_0x23f3600() {
     // Arrange a direct call and check return, state, effects and RNG.

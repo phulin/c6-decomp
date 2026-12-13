@@ -59,7 +59,8 @@ public:
 
 class PlayerHasScienceVP final : public VictoryRequirement {
 public:
-    using VictoryRequirement::VictoryRequirement;
+    // Linux XP2 RVA 0x2631c80
+    explicit PlayerHasScienceVP(VictorySignals& events) : VictoryRequirement(events) {}
     [[nodiscard]] static std::string_view GetTypeName();
     bool OnInitialize(const Parameters&) override;
     State Test() override;
@@ -67,13 +68,12 @@ public:
     void OnScienceVPEarned(Int player);
 private:
     Int owner_ = -1;
+    Int minimum_vp_q8_ = 0;
     const stats::Stats* Stats() const;
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasScienceVP
 public:
-    // XP2 declaration 0x2631c80
-    PlayerHasScienceVP();
     // XP2 declaration 0x23f3600
     // XP2 declaration 0x23f3660
     virtual ~PlayerHasScienceVP();  // virtual slot 0

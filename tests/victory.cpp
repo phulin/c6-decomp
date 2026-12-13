@@ -469,6 +469,39 @@ struct RosterHost final : DefeatEffects {
     }
 };
 
+void CheckRequirementConstruction() {
+    Log log;
+    RosterHost events(log);
+    {
+        PlayerDefaultDefeat leaf;
+        Check(!leaf.IsActive() && leaf.GetInstanceId() == -1 && !leaf.GetDefinition() &&
+              leaf.Test() == c6::requirements::NeverMet && !leaf.Bind(events),
+              "default defeat starts without a subject or subscriptions");
+    }
+    Check(log.empty(), "unused leaf has no cleanup effects");
+
+    auto set = std::make_shared<Set>(log, "moved");
+    auto exercise = [&]<class Record>() {
+        Record source;
+        source.owner = 9;
+        source.type = 4;
+        if constexpr (requires { source.requires_multiple_teams; }) source.requires_multiple_teams = true;
+        source.set = set;
+        source.unsubscribe = set->Subscribe([](auto*) {});
+        Record target(std::move(source));
+        Check(target.owner == 9 && target.type == 4 && source.owner == 9 && source.type == 4 &&
+              !source.set && !source.unsubscribe && target.set == set && set.use_count() == 2 &&
+              target.unsubscribe && set->callback, "shared set and handle move without disconnection");
+        if constexpr (requires { target.requires_multiple_teams; })
+            Check(target.requires_multiple_teams && source.requires_multiple_teams, "team condition copied");
+        target.unsubscribe();
+        Check(!set->callback, "moved handle disconnects original subscription");
+    };
+    exercise.operator()<VictoryManager::DefeatRequirement>();
+    exercise.operator()<VictoryManager::VictoryRequirement>();
+    Check(log == Log{"drop moved", "drop moved"}, "one removal per handle");
+}
+
 void CheckDefaultDefeat() {
     Host h;
     RosterHost events(h.log);
@@ -709,6 +742,8 @@ void Tourism() {
 void Science() {
     Fixture f;
     PlayerHasScienceVP leaf(f.events);
+    Check(!leaf.IsActive() && leaf.GetInstanceId() == -1 && !leaf.GetDefinition() &&
+          f.events.science_changed.Empty(), "fresh science leaf does not listen before setup");
     int current, total;
     f.stats.history.science_q8 = 76 * 256 + 127;
     Check(leaf.Initialize(f.params) && !leaf.IsMet() && leaf.GetProgress(current, total) &&
@@ -819,6 +854,7 @@ int main() {
         CheckTeamRequirements();
         CheckGlobalDefeat();
         CheckRoster();
+        CheckRequirementConstruction();
         CheckDefaultDefeat();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
@@ -837,11 +873,6 @@ void test_0x2a34a20() {
 void test_0x2a34a60() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a34a60";
-}
-// XP2 test 0x2a35400
-void test_0x2a35400() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a35400";
 }
 // XP2 test 0x2a358d0
 void test_0x2a358d0() {
@@ -862,11 +893,6 @@ void test_0x2a34ae0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2a34ae0";
 }
-// XP2 test 0x2a356d0
-void test_0x2a356d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a356d0";
-}
 // XP2 test 0x2a35940
 void test_0x2a35940() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -876,11 +902,6 @@ void test_0x2a35940() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GameTurnMaxReached
-// XP2 test 0x25105e0
-void test_0x25105e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x25105e0";
-}
 // XP2 test 0x237a9b0
 void test_0x237a9b0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -929,11 +950,6 @@ void test_0x237aa00() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerDefaultDefeat
-// XP2 test 0x2519da0
-void test_0x2519da0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2519da0";
-}
 // XP2 test 0x237d7f0
 void test_0x237d7f0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -953,11 +969,6 @@ void test_0x237d2e0() {
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamDiplomaticVictory
-// XP2 test 0x2633ed0
-void test_0x2633ed0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2633ed0";
-}
 // XP2 test 0x23f40d0
 void test_0x23f40d0() {
     // Arrange a direct call and check return, state, effects and RNG.

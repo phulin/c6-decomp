@@ -694,7 +694,7 @@ void post_effects() {
     w.ExecutePostPillageEffects(&unit, raid);
     check(f.city().identity.loyalty_q8 == 96 * 256 && unit.health.damage == 0 &&
           f.heals == std::vector<std::pair<Id, Id>>{{20, 15}}, "post-pillage loyalty and clamped heal signal");
-    identity::Player raider{0};
+    identity::Player raider{{}, 0};
     identity::AdjustPlayerPostPillageLoyalty effect_loyalty;
     effect_loyalty.Initialize(-5 * 256, false);
     effect_loyalty.Apply(raider);

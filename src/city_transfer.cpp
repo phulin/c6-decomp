@@ -121,7 +121,7 @@ void World::RefreshViews() {
             const auto* existing = pressure.find(id);
             const auto it = std::ranges::find(pressure.inactive, id, &identity::Player::id);
             identity::Player p = existing ? *existing :
-                it != pressure.inactive.end() ? *it : identity::Player{id};
+                it != pressure.inactive.end() ? *it : identity::Player{{}, id};
             const auto& owner = game.players.at(id);
             if (!existing && it == pressure.inactive.end() && owner.GetID() == id) p.Initialize(owner);
             p.capital = nullptr;
@@ -1016,6 +1016,7 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
         throw std::logic_error("missing transfer recipient");
     game.GetSignals().city_transferred.Emit(&old, target, type);
     Signal(Step::transferring, old, target);
+    auto* free_cities = game.components ? FreeCitiesManager::Edit(*game.components) : this->free_cities;
     if (free_cities && free_cities->player) {
         FreeCityTransfer view{old.key.owner, old.identity.location};
         if (target == free_cities->player->id && target != old.key.owner) {

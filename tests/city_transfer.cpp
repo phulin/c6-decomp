@@ -1969,13 +1969,19 @@ void rebellion() {
         check(&old == &city && f.game.players[0].city_order.size() == 1, "pre-transfer NPC snapshot");
         return FreeCityTransfer{old.key.owner, old.identity.location, 11};
     };
+    components::Context context;
+    components::Game registry(context, {});
+    registry.AddComponent(std::make_unique<FreeCitiesManager>(&f.npc), "FreeCitiesManager");
+    registry.free_cities_index = 0;
+    f.game.components = &registry;
+    const auto* manager = FreeCitiesManager::Get(registry);
     f.source.TransferCityByCulturalIdentity(first, free_id);
     auto& free = f.only(free_id);
     check(f.steps.front() == Step::losing && f.steps[1] == Step::transferring &&
           f.steps.back() == Step::rebelled && !f.world.diplomacy[0].occupying[3],
           "signals and former occupation recheck");
-    check(f.free.cities.size() == 1 && f.free.cities[0].alive &&
-          f.free.cities[0].urban_defenses == 11 && !free.identity.capital &&
+    check(manager && f.free.cities.empty() && manager->cities.size() == 1 && manager->cities[0].alive &&
+          manager->cities[0].parent == &f.npc && manager->cities[0].urban_defenses == 11 && !free.identity.capital &&
           free.identity.accumulated[0].amount_q8 == 129, "NPC creation and pending influence");
     check(f.world.FindCity(free_id, first)->GetJustRebelledFrom() == 0 && f.updates.empty(),
           "inactive AI cannot resolve decision");
@@ -1984,7 +1990,7 @@ void rebellion() {
     f.turns.players[1].human = true;
     f.notices.clear();
     city_transfer::Player{f.world, free_id}.TransferCityByCulturalIdentity(first, 1);
-    check(!f.free.cities[0].alive && f.world.FindCity(1, first)->GetJustRebelledFrom() == free_id &&
+    check(!manager->cities[0].alive && f.world.FindCity(1, first)->GetJustRebelledFrom() == free_id &&
           f.notices == std::vector<Notice>{{free_id, 0xf44f1408, free_id},
               {1, 0x291bf084, 1}, {2, 0x01084acd, 1}}, "human choice and free city retirement");
     check(f.gameplay.calls == 0 && f.map_random.calls == 0, "no implicit RNG");

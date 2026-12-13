@@ -16,6 +16,7 @@ These are instruction-derived observations of `GameCore::Game::VictoryManager`.
 
 | Entry | RVA | Observed behavior |
 | --- | --- | --- |
+| Move defeat and victory requirements | `0x2a35400`, `0x2a356d0` | Copy the owner and type, plus the team constraint for victories. Transfer the shared requirement set and signal handle, leaving the source detached. |
 | Constructor, IsInitialized | `0x2a31aa0`, `0x2a31db0` | Initially uninitialized with both winner fields set to −1. |
 | Destructor | `0x2a31af0` | Release each handle and set together in reverse registration order, victories first. The player subscription goes last. |
 | Initialize, Uninitialize | `0x2a31b30`, `0x2a31dc0` | First initialization hooks the player signal, resets winners and applies configuration over defaults, defeats first. Teardown clears flags and snapshots, then releases defeat and victory bindings. Winner fields survive until initialization. |

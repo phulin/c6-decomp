@@ -14,8 +14,13 @@ struct Fixture {
     c6::Map map{44, 26, true, false};
     c6::City home{3, 0}, away{4, 0};
     CulturalIdentity a{home, 0, {20, 12}, 0}, b{away, 1, {25, 12}, 1};
-    Player players[3]{{.id = 0, .met = {1}}, {.id = 1, .met = {0}},
-                      {.id = 62, .major = false, .free_cities = true}};
+    Player players[3]{{{}, 0}, {{}, 1}, {{}, 62}};
+    Fixture() {
+        players[0].met = {1};
+        players[1].met = {0};
+        players[2].major = false;
+        players[2].free_cities = true;
+    }
     const CulturalIdentity* cities[2]{&a, &b};
     Context w{.map = &map, .alive = players, .cities = cities};
 };

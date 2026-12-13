@@ -797,7 +797,7 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
 };
 
 struct CityMissionFixture : DistrictFixture {
-    identity::Player people[5]{{0}, {1}, {2}, {3}, {4}};
+    identity::Player people[5]{{{}, 0}, {{}, 1}, {{}, 2}, {{}, 3}, {{}, 4}};
     const identity::CulturalIdentity* identities[1]{&city.identity};
     identity::Context context{&map, people, identities};
     governors::Rules rules;

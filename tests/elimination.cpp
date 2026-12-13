@@ -448,6 +448,8 @@ void test_turn_limit() {
     Fixture f;
     auto& begin = f.game.GetSignals().player_turn_start;
     victory::GameTurnMaxReached missing(nullptr, begin);
+    check(!missing.IsActive() && missing.GetInstanceId() == -1 && !missing.GetDefinition() &&
+          begin.Empty(), "turn limit construction leaves begin signal unbound");
     check(missing.Test() == requirements::NotMet, "missing game interface");
     auto limit = std::make_shared<victory::GameTurnMaxReached>(&f.game, begin);
     check(limit->Initialize({std::make_shared<requirements::Definition>()}) &&
@@ -517,6 +519,8 @@ void test_diplomatic_victory() {
     using victory::TeamDiplomaticVictory;
     Id current = 1, total = 2;
     TeamDiplomaticVictory invalid(f.game, -1, begin, points);
+    check(!invalid.IsActive() && invalid.GetInstanceId() == -1 && !invalid.GetDefinition() &&
+          begin.Empty(), "diplomatic victory starts detached");
     check(!invalid.OnInitialize(params) && invalid.Test() == requirements::NeverMet &&
           !invalid.GetProgress(current, total) && current == 1 && total == 2,
           "unresolved team rejects setup and leaves progress alone");

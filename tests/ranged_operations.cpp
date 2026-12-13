@@ -1064,17 +1064,22 @@ void game_statistics() {
     check(stats.GetNumUnitsKilled() == INT32_MIN, "attacker alone and wrap");
 
     Fixture attack;
-    stats.killed = 0;
+    components::Context context;
+    components::Game owner(context, {});
+    owner.AddComponent(std::make_unique<stats::GameStats>(), "GameStats");
+    owner.stats_index = 0;
+    attack.game.components = &owner;
+    auto& live = *stats::GameStats::Get(owner);
     attack.combat_world.game_stats = &stats;
     attack.d.unit.health.damage = 90;
     bool observed = false;
     attack.combat_world.effect = [&](Stage step, const Results&) {
         check(step != Stage::stats, "bound stats replace host step");
-        if (step == Stage::weariness) check(!stats.killed, "weariness precedes statistics");
-        if (step == Stage::game_signal) observed = stats.killed == 1;
+        if (step == Stage::weariness) check(!live.killed, "weariness precedes statistics");
+        if (step == Stage::game_signal) observed = live.killed == 1;
     };
     check(attack.a.manager.Execute(attack.request) == ops::Result::continued && observed &&
-          stats.killed == 1 && attack.gameplay.calls == 602, "ordered live combat statistics");
+          live.killed == 1 && stats.killed == INT32_MIN && attack.gameplay.calls == 602, "ordered live combat statistics");
 }
 
 void archive() {
@@ -1543,7 +1548,7 @@ void attacker_interception_loss() {
     religious_actions::Rules actions{lifetime, f, commands};
     melee_operations::ReligiousCombat religious{actions};
     w.religious = &religious;
-    identity::Player owner{.id = 0};
+    identity::Player owner{{}, 0};
     identity::Context context;
     governors::Rules rules;
     governors::Governors governors{owner, context, rules};

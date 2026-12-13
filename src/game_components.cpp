@@ -1,5 +1,6 @@
 #include "c6/game_components.hpp"
 #include "c6/elimination.hpp"
+#include "c6/game_stats.hpp"
 #include "c6/blocking.hpp"
 #include "c6/congress.hpp"
 #include "c6/governors.hpp"
@@ -468,6 +469,15 @@ void XP2Game::RegisterComponents() {
             research::GameTechs::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "DiplomaticRelations")
             diplomacy::DiplomaticRelations::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "FreeCitiesManager")
+            free_cities_index = RegisterComponent(name, resolve(Group::game, name));
+        else if (std::string_view{name} == "GameStats") {
+            stats_index = RegisterComponent(name, [this, create = resolve(Group::game, name)] {
+                auto component = create();
+                if (auto* stats = dynamic_cast<stats::GameStats*>(component.get())) stats->parent = this;
+                return component;
+            });
+        }
         else if (std::string_view{name} == "BarbarianManager")
             BarbarianManager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "UnitManager")

@@ -181,6 +181,67 @@ void free_signals() {
           "free uninitialize invalidates archive");
 }
 
+void component_constructors() {
+    Fixture f;
+    components::Context context;
+    components::Game owner(context, {});
+    check(!FreeCitiesManager::Get(owner) && !FreeCitiesManager::Edit(owner), "missing free cities");
+    auto fresh = std::make_unique<FreeCitiesManager>();
+    check(!fresh->player && !fresh->game && fresh->control_priority == 4 && fresh->cities.empty() &&
+          std::ranges::none_of(fresh->handles, [](auto& h) { return bool(h); }), "manager defaults");
+    owner.AddComponent(std::move(fresh), "FreeCitiesManager");
+    owner.free_cities_index = 0;
+    auto* manager = FreeCitiesManager::Edit(owner);
+    check(manager && FreeCitiesManager::Get(owner) == manager, "shared game component");
+    manager->player = &f.player;
+    FreeCity city;
+    check(!city.parent && !city.location.IsValid() && city.buildable_units.empty() &&
+          city.buildable_walls.empty(), "fresh free city");
+    city.parent = &f.player;
+    city.location = center;
+    city.index = 3;
+    city.alive = true;
+    city.turns_since_unit = 7;
+    city.retaliation_target = 2;
+    city.retaliation_tree = 32;
+    city.urban_defenses = 77;
+    city.buildable_units = {true, false};
+    city.buildable_walls = {false, true};
+    FreeCity moved(std::move(city));
+    check(city.parent == &f.player && moved.parent == city.parent && moved.alive &&
+          moved.location == center && moved.index == 3 && moved.turns_since_unit == 7 &&
+          moved.retaliation_target == 2 && moved.retaliation_tree == 32 && moved.urban_defenses == 77 &&
+          moved.buildable_units == std::vector<bool>{true, false} &&
+          moved.buildable_walls == std::vector<bool>{false, true}, "free city parent and build masks");
+    manager->cities.push_back(std::move(moved));
+    check(FreeCitiesManager::Get(owner)->GetFreeCityAt(center) == &manager->cities.front(),
+          "registered free city lookup");
+
+    BarbarianTribe tribe;
+    tribe.index = 5;
+    tribe.camp = center;
+    tribe.alive = true;
+    tribe.scouted = {{2, 7}};
+    tribe.raided = {{3, 9}};
+    tribe.needed = {"scout"};
+    tribe.last_raid = 13;
+    tribe.clan_techs = {4};
+    tribe.bribes = {5};
+    tribe.stats.emplace_back().hired = {2};
+    tribe.incite_targets = {{7, 100}};
+    tribe.local_food = 42;
+    const auto* scouted = tribe.scouted.data();
+    BarbarianTribe camp(std::move(tribe));
+    check(camp.index == 5 && camp.camp == center && camp.alive && camp.scouted.data() == scouted &&
+          camp.scouted[0].id == 7 && camp.raided[0].owner == 3 && camp.needed[0] == "scout" &&
+          camp.last_raid == 13 && camp.clan_techs[0] == 4 && camp.bribes[0] == 5 &&
+          camp.stats[0].hired[0] == 2 && camp.incite_targets == InciteTargets{{7, 100}} &&
+          tribe.incite_targets == camp.incite_targets && camp.local_food == 42,
+          "tribe transfers containers but copies the weighted list");
+    camp.incite_targets[0].second = 7;
+    check(tribe.incite_targets[0].second == 100, "weighted targets have independent storage");
+}
+
 void free_events() {
     Fixture f;
     f.player.id = 62;
@@ -816,7 +877,7 @@ void initialization_and_transfer() {
     transfer.can_construct = [](int i) { return i == 1; };
     FreeCity test;
     test.Initialize(f.player,transfer,8);
-    check(test.urban_defenses == 100 && queries == std::vector<int>{0,3,6} &&
+    check(test.parent == &f.player && test.urban_defenses == 100 && queries == std::vector<int>{0,3,6} &&
           test.buildable_units == std::vector<bool>{1,0,0,1,0,0,0} &&
           test.buildable_walls == std::vector<bool>{0,1,0} &&
           f.attempts == std::vector<int>{0,0}, "trait replacement, filters, initial defenders");
@@ -1472,6 +1533,7 @@ void camps() {
 } // namespace
 
 int main() try {
+    component_constructors();
     component_and_state();
     placement_visitors();
     external_spawns();
@@ -1755,11 +1817,6 @@ void test_0x2831f50() {
 
 #if 0 // XP2 scaffold
 // GameCore::Barbarian::Instance
-// XP2 test 0x2837fb0
-void test_0x2837fb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2837fb0";
-}
 // XP2 test 0x2838390
 void test_0x2838390() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1852,16 +1909,6 @@ void test_0x29507b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29507b0";
 }
-// XP2 test 0x2950920
-void test_0x2950920() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2950920";
-}
-// XP2 test 0x294bc80
-void test_0x294bc80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x294bc80";
-}
 // XP2 test 0x2cb2690
 void test_0x2cb2690() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1911,16 +1958,6 @@ void test_0x294ee70() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x294ee70";
 }
-// XP2 test 0x294dd50
-void test_0x294dd50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x294dd50";
-}
-// XP2 test 0x294dd70
-void test_0x294dd70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x294dd70";
-}
 // XP2 test 0x294dd90
 void test_0x294dd90() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -1930,11 +1967,6 @@ void test_0x294dd90() {
 void test_0x294de10() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x294de10";
-}
-// XP2 test 0x294de80
-void test_0x294de80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x294de80";
 }
 // XP2 test 0x2cead50
 void test_0x2cead50() {

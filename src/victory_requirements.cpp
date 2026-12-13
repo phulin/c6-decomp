@@ -218,10 +218,6 @@ void c6::requirements::PlayerHasHighestRankInAnyVictory::GetTypeInfo(GameEffects
 
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::PlayerHasScienceVP
-// XP2 pending 0x2631c80
-c6::requirements::PlayerHasScienceVP::PlayerHasScienceVP() {
-    throw "TODO: reconstruct 0x2631c80";
-}
 // XP2 pending 0x23f3600
 c6::requirements::PlayerHasScienceVP::~PlayerHasScienceVP() {
     throw "TODO: reconstruct 0x23f3600";

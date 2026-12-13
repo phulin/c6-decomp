@@ -10,6 +10,7 @@
 #include "c6/definition/definition_project_yield_conversion.hpp"
 #include "c6/definition/definition_yield.hpp"
 #include "c6/score.hpp"
+#include "c6/game_stats.hpp"
 #include "c6/stats.hpp"
 #include "c6/player_events.hpp"
 #include "c6/city_yield.hpp"
@@ -1383,7 +1384,12 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
     const auto at_limit = [&](bool global, auto limit, const auto& count) {
         if (limit < 0) return false;
         auto total = count ? count(index) : 0;
-        if (!count && global && def.completion->stats) total = def.completion->stats->GetNumBuildings(index);
+        if (!count && global) {
+            const auto* registry = game ? game->grants.game.components : nullptr;
+            const auto* live = registry ? stats::GameStats::Get(*registry) : nullptr;
+            const auto* records = live ? &live->buildings : def.completion->stats;
+            if (records) total = records->GetNumBuildings(index);
+        }
         if (!count && !global && player) total = player->GetNumBuildings(index);
         for (const auto* other : cities) {
             if (other && other != this && (other->GetCurrentProductionBuilding() == index ||
@@ -4998,9 +5004,11 @@ bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
         if (work->report) work->report(BuildingEvent::finished, index, -1, 1);
     }
     const auto location = buildings.GetBuildingLocation(index);
-    if (completion.stats) completion.stats->OnBuildingConstructed(index, location, true);
-    if (city && city->districts.world)
-        city->districts.world->grants.game.GetSignals().building_constructed.Emit(city, index, location, true);
+    auto* game = city && city->districts.world ? &city->districts.world->grants.game : nullptr;
+    const auto* live = game && game->components ? stats::GameStats::Get(*game->components) : nullptr;
+    if (completion.stats && (!live || completion.stats != &live->buildings))
+        completion.stats->OnBuildingConstructed(index, location, true);
+    if (game) game->GetSignals().building_constructed.Emit(city, index, location, true);
     if (work && work->game_constructed) work->game_constructed(index, location, true);
     if (work && work->player_constructed)
         work->player_constructed(index, city ? city->key.id : production ? production->city_id : UINT32_MAX);

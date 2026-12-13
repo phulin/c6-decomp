@@ -416,6 +416,10 @@ struct ClanProperties {
 };
 
 struct BarbarianTribe : ClanProperties {
+    BarbarianTribe(const BarbarianTribe&) = default;
+    BarbarianTribe& operator=(const BarbarianTribe&) = default;
+    BarbarianTribe(BarbarianTribe&&);
+    BarbarianTribe& operator=(BarbarianTribe&&) = default;
     BarbarianTribe();
     std::int32_t index = -1, name = -1;
     PlotCoord camp{-9999, -9999};
@@ -502,8 +506,6 @@ struct BarbarianTribe : ClanProperties {
 #if 0 // XP2 scaffold
 // GameCore::Barbarian::Instance
 public:
-    // XP2 declaration 0x2837fb0  stock constructor
-    BarbarianTribe(GameCore::Barbarian::Instance &&);
     // XP2 declaration 0x2838390
     ~BarbarianTribe();
     // XP2 declaration 0x2827970
@@ -765,6 +767,12 @@ struct FreeCityTransfer {
 };
 
 struct FreeCity {
+    FreeCity();
+    FreeCity(const FreeCity&) = default;
+    FreeCity(FreeCity&&) noexcept;
+    FreeCity& operator=(const FreeCity&) = default;
+    FreeCity& operator=(FreeCity&&) = default;
+    NpcPlayer* parent = nullptr;
     std::int32_t index = -1;
     PlotCoord location{-9999, -9999};
     bool alive = false;
@@ -788,10 +796,6 @@ struct FreeCity {
 public:
     // XP2 declaration 0x29507b0
     ~FreeCity();
-    // XP2 declaration 0x2950920  stock constructor
-    FreeCity(GameCore::FreeCities::Instance &&);
-    // XP2 declaration 0x294bc80  stock constructor
-    FreeCity();
     // XP2 declaration 0x2cb2690
     int GetIndex() const;
     // XP2 declaration 0x2cb2630
@@ -810,7 +814,13 @@ private:
 #endif // XP2 scaffold
 };
 
-struct FreeCitiesManager {
+struct FreeCitiesManager final : components::Component {
+    using components::Component::Initialize;
+    using components::Component::InitializePlayer;
+    FreeCitiesManager();
+    explicit FreeCitiesManager(NpcPlayer* owner) : FreeCitiesManager() { player = owner; }
+    static const FreeCitiesManager* Get(const components::Game&);
+    static FreeCitiesManager* Edit(components::Game&);
     NpcPlayer* player = nullptr;
     std::int32_t control_priority = 4;
     std::vector<FreeCity> cities{};
@@ -824,7 +834,7 @@ struct FreeCitiesManager {
     void InitializeSignals();
     void UninitializeSignals();
     void Reset();
-    void Uninitialize();
+    void Uninitialize() override;
     [[nodiscard]] PlotCoord GetFreeCityLocation(std::int32_t owner, std::int32_t index) const;
     [[nodiscard]] const FreeCity* GetFreeCityAt(PlotCoord) const;
     void RetaliateForCityAt(PlotCoord, std::int32_t target);
@@ -844,16 +854,10 @@ public:
     // XP2 declaration 0x294ede0
     // XP2 declaration 0x294ee70
     virtual ~FreeCitiesManager();  // virtual slot 0
-    // XP2 declaration 0x294dd50  stock game-access
-    static const GameCore::FreeCities::Manager & Get();
-    // XP2 declaration 0x294dd70  stock game-access
-    static GameCore::FreeCities::Manager & Edit();
     // XP2 declaration 0x294dd90
     static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
     // XP2 declaration 0x294de10
     static GameCore::FreeCities::Manager * CreateComponent();
-    // XP2 declaration 0x294de80  stock constructor
-    FreeCitiesManager();
     // XP2 declaration 0x2cead50
     const GameCore::Player::Instance & GetPlayer() const;
     // No separate body

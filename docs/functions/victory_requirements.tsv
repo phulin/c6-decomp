@@ -21,3 +21,9 @@ rva	implementation	test	status	limits
 0x2409670	c6::requirements::TouristsExceedStaycationers::OnInitialize lambda OnPlayerTurnStarted	tests/victory.cpp leaves::Tourism	implemented	-
 0x24146a0	c6::requirements::PlayerHasHighestRankInAnyVictory::OnInitialize lambda OnGameTurnIncremented	tests/victory.cpp leaves::Ranking	implemented	-
 0x241a7c0	c6::requirements::PlayerHasScienceVP::OnInitialize lambda OnScienceVPEarned	tests/victory.cpp leaves::Science	implemented	-
+0x25105e0	c6::victory::GameTurnMaxReached::GameTurnMaxReached	tests/elimination.cpp test_turn_limit	implemented	Supplied game subject and begin signal.
+0x2519da0	c6::victory::PlayerDefaultDefeat::PlayerDefaultDefeat	tests/victory.cpp CheckRequirementConstruction	implemented	Both event handles start empty. Bind supplies the roster.
+0x2631c80	c6::requirements::PlayerHasScienceVP::PlayerHasScienceVP	tests/victory.cpp leaves::Science	implemented	Uses supplied victory signals. The minimum VP field is unused by the stock test.
+0x2633ed0	c6::victory::TeamDiplomaticVictory::TeamDiplomaticVictory	tests/elimination.cpp test_diplomatic_victory	implemented	Supplied team, game, points and begin signal.
+0x2a35400	c6::victory::VictoryManager::DefeatRequirement::DefeatRequirement(DefeatRequirement&&)	tests/victory.cpp CheckRequirementConstruction	implemented	Subscription represented by a disconnect callback.
+0x2a356d0	c6::victory::VictoryManager::VictoryRequirement::VictoryRequirement(VictoryRequirement&&)	tests/victory.cpp CheckRequirementConstruction	implemented	Subscription represented by a disconnect callback.

@@ -17,10 +17,10 @@ rva	implementation	test	status	limits
 0x237a9e0	c6::victory::GameTurnMaxReached::OnGameTurnIncremented	tests/elimination.cpp test_turn_limit	implemented	-
 0x237aa10	c6::victory::GameVictoryEnabled::OnInitialize	tests/victory.cpp CheckVictoryEnabled	implemented	Resolved definition hash. Constant result adapted to SimpleRequirement inversion.
 0x237d3e0	c6::victory::PlayerDefaultDefeat::OnInitialize	tests/victory.cpp CheckRoster, CheckDefaultDefeat	implemented	Resolved arguments and subject ID. PlayerDefaultDefeat::Bind installs the subscriptions.
-0x237d770	c6::victory::PlayerDefaultDefeat::Leaf::~Leaf	tests/victory.cpp CheckDefaultDefeat	implemented	City then unit unsubscription when the leaf is released
+0x237d770	c6::victory::PlayerDefaultDefeat::~PlayerDefaultDefeat	tests/victory.cpp CheckDefaultDefeat	implemented	City then unit unsubscription when the leaf is released
 0x237d810	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	Caller supplies current roster and historical peaks
-0x237da90	c6::victory::PlayerDefaultDefeat::Leaf::OnCityDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
-0x237dac0	c6::victory::PlayerDefaultDefeat::Leaf::OnUnitDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
+0x237da90	c6::victory::PlayerDefaultDefeat::OnCityDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
+0x237dac0	c6::victory::PlayerDefaultDefeat::OnUnitDestroyed	tests/victory.cpp CheckDefaultDefeat	implemented	Evaluates the stock defeat on matching victims
 0x23f3e80	c6::victory::TeamDiplomaticVictory::GetProgress	tests/elimination.cpp test_diplomatic_victory	implemented	Live team lookup and player Stats for living members
 0x23f3f80	c6::victory::TeamDiplomaticVictory::OnInitialize	tests/elimination.cpp test_diplomatic_victory	implemented	Resolved team ID and supplied player begin signal
 0x23f4070	c6::victory::TeamDiplomaticVictory::~TeamDiplomaticVictory	tests/elimination.cpp test_diplomatic_victory	implemented	Unsubscribe on release

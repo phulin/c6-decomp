@@ -7,6 +7,13 @@ cities in ring order and borrows the [growth](growth.md) city's current
 population and food stock. It takes no random stream. The direct tests
 and native addresses are in [identity.tsv](functions/identity.tsv).
 
+The player view carries the fourteen loyalty fields initialized by
+`PlayerCulturalIdentity` alongside separate roster inputs. A city binds its
+population record at construction and calls `Initialize` with the supplied
+starting loyalty, defaulting to 100. Pressure records borrow a stable city
+in place of the native city ID. Copy and move retain that reference and
+the four signed Q8 contributions in both records.
+
 ## Order and arithmetic
 
 * A Free City accumulates each eligible major's pressure from cities, then

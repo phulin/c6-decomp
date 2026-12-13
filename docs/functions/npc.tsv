@@ -106,9 +106,11 @@ rva	implementation	test	status	limits
 0x28326e0	c6::BarbarianTribe::GetRaidScore	tests/npc.cpp component_and_state	implemented	-
 0x28326f0	c6::BarbarianTribe::GetRampageTarget	tests/npc.cpp component_and_state	implemented	-
 0x2832ce0	c6::CampLocation::CampLocation	tests/npc.cpp placement_visitors	implemented	-
+0x2837fb0	c6::BarbarianTribe::BarbarianTribe(BarbarianTribe&&)	tests/npc.cpp component_constructors	implemented	Dynamic properties cover the six modeled clan values. Weighted targets copied.
 0x283c780	c6::CampRegion::Execute	tests/npc.cpp evaluation	implemented	Initialized region and evaluator. Serial execution.
 0x283cd90	c6::CampSite::CampSite	tests/npc.cpp placement_visitors	implemented	Invalid coordinates represented by index -1.
 0x283d580	c6::CampSite::operator<	tests/npc.cpp evaluation	implemented	-
+0x294bc80	c6::FreeCity::FreeCity	tests/npc.cpp component_constructors	implemented	Unit and building masks sized during Initialize. Safe defaults for unspecified scalar fields.
 0x294bce0	c6::FreeCity::Initialize	tests/npc.cpp initialization_and_transfer	implemented	Old owner training, building eligibility and urban defenses supplied.
 0x294c040	c6::FreeCity::CreateUnits	tests/npc.cpp free_units	implemented	Live creation, occupancy and delayed death or equivalent host callbacks.
 0x294c230	c6::FreeCity::Reset	tests/npc.cpp free_reset	implemented	Initialized definition collections and tree removal callback.
@@ -118,6 +120,9 @@ rva	implementation	test	status	limits
 0x294cdb0	c6::FreeCity::NearbyTarget	tests/npc.cpp free_units	implemented	Resolved high-priority type and unit reference.
 0x294cf00	c6::FreeCity::VisitUnitSite	tests/npc.cpp placement_visitors	implemented	Requires successful allocation. Shared unit lifetime or equivalent host callbacks. Also tested by tests/tribe_lifecycle.cpp live_camps.
 0x294da20	c6::FreeCitiesManager::InitializeSignals	tests/npc.cpp free_signals	implemented	Host binds receiver methods in subscription order. Activation bound separately.
+0x294dd50	c6::FreeCitiesManager::Get	tests/npc.cpp component_constructors	implemented	Explicit game registry. Missing or mismatched slot returns null.
+0x294dd70	c6::FreeCitiesManager::Edit	tests/npc.cpp component_constructors	implemented	Explicit game registry. Used by city transfers.
+0x294de80	c6::FreeCitiesManager::FreeCitiesManager	tests/npc.cpp component_constructors	implemented	Archive tracking omitted. Six empty subscriptions.
 0x294e0b0	c6::FreeCitiesManager::Initialize	tests/npc.cpp free_signals	implemented	Borrowed game services.
 0x294e0c0	c6::FreeCitiesManager::Reset	tests/npc.cpp free_signals	implemented	Supplied disconnect handles. City slots retained.
 0x294e100	c6::FreeCitiesManager::UninitializeSignals	tests/npc.cpp free_signals	implemented	Supplied disconnect handles.
@@ -132,4 +137,5 @@ rva	implementation	test	status	limits
 0x294e7f0	c6::FreeCitiesManager::GetFreeCityLocation	tests/npc.cpp free_events	implemented	Initialized owner. Includes inactive city slots.
 0x294e870	c6::FreeCitiesManager::RetaliateForCityAt	tests/npc.cpp free_events	implemented	Host handles the retaliation behavior request.
 0x294e8f0	c6::FreeCitiesManager::GetFreeCityAt	tests/npc.cpp free_events	implemented	-
+0x2950920	c6::FreeCity::FreeCity(FreeCity&&)	tests/npc.cpp component_constructors	implemented	NPC player must outlive its cities.
 0x2a0d560	c6::AIControl::HasOutOfTurnProcessing	tests/npc.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.

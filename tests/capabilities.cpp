@@ -1,4 +1,5 @@
 #include "c6/capabilities.hpp"
+#include "c6/game_components.hpp"
 #include "c6/heroes.hpp"
 #include "c6/starting_grants.hpp"
 
@@ -18,6 +19,20 @@ constexpr Hash heroes = 0x82ef2304, economic = 0x10c40410, gold = 0x798f719c;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
+}
+
+void context_access() {
+    c6::components::XP2Context a, b;
+    auto& live = Manager::Edit(&a);
+    live.Initialize(Rules{{heroes}});
+    check(&Manager::Get(&a) == &live && &Get(&a) == &live && Get(&a).HasCapability(heroes) &&
+          !Get(&b).HasCapability(heroes), "context owns a distinct live manager");
+    auto& writable = Manager::Edit(nullptr);
+    writable.Initialize(Rules{{economic}});
+    check(&Manager::Edit(nullptr) == &writable && writable.HasCapability(economic) &&
+          &Get(nullptr) == &Manager::Get(nullptr) && &Get(nullptr) != &writable &&
+          !Get(nullptr).HasCapability(economic), "separate read and edit fallback statics");
+    writable.Initialize(nullptr);
 }
 
 void allowances() {
@@ -205,6 +220,7 @@ int main(int argc, char** argv) {
             return 0;
         }
         check(argc == 1, "unexpected arguments");
+        context_access();
         allowances();
         instances();
         rules();
@@ -223,20 +239,10 @@ void test_0x290deb0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x290deb0";
 }
-// XP2 test 0x29657c0
-void test_0x29657c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29657c0";
-}
 // XP2 test 0x29658e0
 void test_0x29658e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x29658e0";
-}
-// XP2 test 0x2965850
-void test_0x2965850() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2965850";
 }
 // XP2 test 0x29658f0
 void test_0x29658f0() {
@@ -251,14 +257,5 @@ void test_0x29658f0() {
 void test_0x290df70() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x290df70";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 test 0x2965910
-void test_0x2965910() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2965910";
 }
 #endif // XP2 scaffold

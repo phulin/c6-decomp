@@ -1,4 +1,5 @@
 #include "c6/capabilities.hpp"
+#include "c6/game_components.hpp"
 #include "c6/starting_grants.hpp"
 
 #include <algorithm>
@@ -64,6 +65,25 @@ bool InstanceComparator::operator()(const Instance& row, Hash type) const noexce
 // Linux XP2 RVA 0x29669c0
 bool InstanceComparator::operator()(const Instance& a, const Instance& b) const noexcept {
     return a.GetType() < b.GetType();
+}
+
+// Linux XP2 RVA 0x29657c0
+const Manager& Manager::Get(const components::Context* context) {
+    if (context) return context->capabilities;
+    static const Manager fallback;
+    return fallback;
+}
+
+// Linux XP2 RVA 0x2965850
+Manager& Manager::Edit(components::Context* context) {
+    if (context) return context->capabilities;
+    static Manager fallback;
+    return fallback;
+}
+
+// Linux XP2 RVA 0x2965910
+const Manager& Get(const components::Context* context) {
+    return Manager::Get(context);
 }
 
 // Linux XP2 RVA 0x2965360
@@ -145,17 +165,9 @@ Int Manager::GetAllowance(Int player, Hash type) const {
 c6::capabilities::Manager::~Manager() {
     throw "TODO: reconstruct 0x290deb0";
 }
-// XP2 pending 0x29657c0
-const GameCore::Game::Capabilities::Manager & c6::capabilities::Manager::Get() {
-    throw "TODO: reconstruct 0x29657c0";
-}
 // XP2 pending 0x29658e0
 const GameCore::Game::Capabilities::Manager & c6::capabilities::Manager::GetInstance() {
     throw "TODO: reconstruct 0x29658e0";
-}
-// XP2 pending 0x2965850
-GameCore::Game::Capabilities::Manager & c6::capabilities::Manager::Edit() {
-    throw "TODO: reconstruct 0x2965850";
 }
 // XP2 pending 0x29658f0
 bool c6::capabilities::Manager::HasInstance() {
@@ -168,13 +180,5 @@ bool c6::capabilities::Manager::HasInstance() {
 // XP2 pending 0x290df70
 c6::capabilities::PlayerAllowances::~PlayerAllowances() {
     throw "TODO: reconstruct 0x290df70";
-}
-#endif // XP2 scaffold
-
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 pending 0x2965910
-const GameCore::Game::Capabilities::Manager & GameCore::Game::Capabilities::Get() {
-    throw "TODO: reconstruct 0x2965910";
 }
 #endif // XP2 scaffold

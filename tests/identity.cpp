@@ -19,17 +19,47 @@ struct Fixture {
     CulturalIdentity a{local, 0, {20, 12}, 0};
     CulturalIdentity b{other, 1, {25, 12}, 1};
     CulturalIdentity c{third, 2, {15, 12}, 2};
-    Player players[5]{
-        {.id = 0, .met = {1, 2, 62}},
-        {.id = 1, .met = {0, 2, 62}},
-        {.id = 2, .met = {0, 1, 62}},
-        {.id = 60, .major = false, .minor = true},
-        {.id = 62, .major = false, .free_cities = true},
-    };
+    Player players[5]{{{}, 0}, {{}, 1}, {{}, 2}, {{}, 60}, {{}, 62}};
+    Fixture() {
+        players[0].met = {1, 2, 62};
+        players[1].met = {0, 2, 62};
+        players[2].met = {0, 1, 62};
+        players[3].major = players[4].major = false;
+        players[3].minor = true;
+        players[4].free_cities = true;
+    }
     const CulturalIdentity* cities[3]{&a, &b, nullptr};
     Context w{.map = &map, .alive = players, .cities = cities,
               .loyalty_level = [](Int loyalty) { return loyalty / 256; }};
 };
+
+void TestConstructors() {
+    PlayerCulturalIdentity base;
+    check(!base.parent && base.archive_id == UINT32_MAX && !base.extra_capital_radius &&
+          !base.domestic_route_q8 && !base.martial_law_modifier && !base.combat_foreign &&
+          !base.combat_local && !base.combat_golden && !base.pillage_foreign && !base.pillage_local &&
+          !base.skip_free_city && !base.foreign_work_q8 && !base.domestic_work_q8 &&
+          !base.foreign_wonder_q8 && !base.domestic_wonder_q8 && !base.loyal_coast,
+          "player loyalty fields are detached and zeroed");
+    c6::City city{3, 0};
+    CulturalIdentity local{city, 7, {2, 3}, 1, 4, 6, 63};
+    check(&local.GetCity() == &city && local.GetLoyalty() == 63 * 256 &&
+          local.last_loss_notification == INT32_MIN && local.transfer_player == -1 &&
+          local.martial_law_target == -1 && local.cached_level == -1 &&
+          local.accumulated.empty() && !local.per_turn_q8 && !local.always_loyal,
+          "city constructor initializes the supplied loyalty rule");
+    CityIdentityPressure row(&local);
+    row.ownership_q8 = -12;
+    row.population_q8 = 257;
+    row.age_q8 = -6;
+    row.modifiers_q8 = 5;
+    CityIdentityPressure copy(row);
+    CityIdentityPressure moved(std::move(row));
+    for (auto* item : {&row, &copy, &moved})
+        check(item->source == &local && item->ownership_q8 == -12 && item->population_q8 == 257 &&
+              item->age_q8 == -6 && item->modifiers_q8 == 5 && item->GetIdentityPressureTotal() == 244,
+              "city ID and all pressure fractions survive copy and move");
+}
 
 void TestCityLifetime() {
     Fixture f;
@@ -112,7 +142,9 @@ void TestForecast() {
 void TestPlayer() {
     c6::initialization::Player owner;
     owner.id = 17;
-    Player p{.met = {1, 3}, .excess_score = 9};
+    Player p;
+    p.met = {1, 3};
+    p.excess_score = 9;
     p.ChangeIdentityPerTurnForTradeRouteOrigin(123);
     p.Initialize(owner);
     check(&p.GetPlayer() == &owner && p.id == 17 && p.archive_id == 0x002b0011 &&
@@ -624,6 +656,7 @@ void TestActivation() {
 
 int main() {
     try {
+        TestConstructors();
         TestCityLifetime();
         TestForecast();
         TestPlayer();
@@ -648,16 +681,6 @@ void test_0x287ec60() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x287ec60";
 }
-// XP2 test 0x287ecf0
-void test_0x287ecf0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x287ecf0";
-}
-// XP2 test 0x287ee60
-void test_0x287ee60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x287ee60";
-}
 // XP2 test 0x287eec0
 void test_0x287eec0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -672,11 +695,6 @@ void test_0x287f070() {
 
 #if 0 // XP2 scaffold
 // GameCore::City::CulturalIdentity
-// XP2 test 0x2872620
-void test_0x2872620() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2872620";
-}
 // XP2 test 0x2872de0
 void test_0x2872de0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -720,11 +738,6 @@ void test_0x2877f70() {
 void test_0x2b341e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2b341e0";
-}
-// XP2 test 0x2a6b840
-void test_0x2a6b840() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a6b840";
 }
 // XP2 test 0x2a6c060
 void test_0x2a6c060() {

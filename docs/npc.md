@@ -16,6 +16,14 @@ Both managers return on repeat activation, priority mismatch or absent player. C
 
 The XP2 game component table registers `BarbarianManager` in slot 13. Resolve that factory with `BarbarianManager::CreateComponent` and retrieve its instance with `Get` or `Edit`. Each game owns its table and registration index. The simulator uses ordinary allocations and omits archive change tracking. A tribe starts with empty containers and an invalid camp. The simulation supplies defaults for otherwise uninitialized scalars until `Initialize` runs. The two dynamic property accessors share the six optional fields used by clan operations.
 
+The registered Free Cities manager receives the city-transfer snapshot
+before the city changes hands. District combat queries the same manager
+for the city's urban defenses. Each free city keeps the NPC player link
+and transfers its build masks when the list grows. A tribe move transfers
+its city lists, requests, technology list, bribes and per-player records.
+The native weighted incitement list is copied, so both instances retain
+their own targets. The property map models only the six clan fields above.
+
 Call `Initialize` with a stable `NpcGame` before player initialization. Its `subscribe` callback receives a signal name and the manager whose method to bind. Return the corresponding disconnect operation. Keep receivers and borrowed services alive until teardown. The existing final argument to `InitializePlayer` can override signal registration in isolated tests. When using the native order, route each event once, accounting for existing direct connections such as [city transfers](city_transfer.md) and [clan conversion](tribe_conversion.md).
 
 * Barbarian initialization attaches the manager to game services, links the configured clans manager and resets the conversion threshold and claim timer. Pass the shared `TribeConversion` through `NpcGame::conversion` to use its capability check and speed adjustment. Without that component, a configured `clans` pointer indicates active clans. Active clans register 13 game listeners. The native logging setup has no simulated effect.

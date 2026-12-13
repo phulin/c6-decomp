@@ -15,14 +15,19 @@ The turn method at `0x2a1c010` is empty. Uninitializing invalidates the
 archive ID and removes the construction listener.
 
 The building listener consumes `GameSignals::building_constructed` from
-production. When using this signal, leave the completion's direct
-`BuildingStats` hook unset to avoid counting the same event twice.
+production. The XP2 registry binds the component to its game. Supply the
+two definition counts before base component initialization so the listener
+uses the current game signals. World building limits read this registered
+component unless the caller supplies a count query. A completion whose
+direct hook names the registered table updates it once through the signal.
+The [component test](../tests/game_stats.cpp) checks a repair, construction,
+a second city's admission and listener teardown.
 The host supplies calls to `UnitConstructed` and producers for the
 alliance and free city statistics.
 
-Bind `ranged_operations::World::game_stats` to update kills after
-weariness and before the game signal. This replaces the host statistics
-step. The [combat test](../tests/ranged_operations.cpp) checks that a
+Combat updates the registered kill count after weariness and before
+the game signal. Without a registry, bind `ranged_operations::World::game_stats`
+for the same ordering. The [combat test](../tests/ranged_operations.cpp) checks that a
 delayed death on either main participant counts once, including when
 both participants have the flag. Damage alone and support participants
 do not qualify.

@@ -115,8 +115,12 @@ struct DefeatArguments {
     std::string_view unit_type{};
 };
 
-class PlayerDefaultDefeat {
+class PlayerDefaultDefeat final : public requirements::SimpleRequirement {
 public:
+    PlayerDefaultDefeat();
+    ~PlayerDefaultDefeat() override;
+    using requirements::SimpleRequirement::OnInitialize;
+    requirements::State Test() override;
     // Unit names are in collection-index order. Supply the resolved subject ID.
     bool OnInitialize(Id owner, std::span<const std::string_view> unit_names,
                       DefeatArguments arguments = {});
@@ -127,7 +131,10 @@ public:
         DefeatEffects& host, requirements::Object subject = {}) const;
 
 private:
-    class Leaf;
+    void OnCityDestroyed(const DefeatCity*);
+    void OnUnitDestroyed(const DefeatUnit*);
+    DefeatEffects* host_ = nullptr;
+    Unsubscribe city_, unit_;
     Id owner_ = none;
     bool ignore_units_ = false;
     bool ignore_cities_ = false;
@@ -143,8 +150,6 @@ private:
 // Native 0x98: GameCore::Message::Handle m_OnCityDestroyedEventHandle;
 // Native 0xa8: GameCore::Message::Handle m_OnUnitDestroyedEventHandle;
 public:
-    // XP2 declaration 0x2519da0
-    PlayerDefaultDefeat();
     // XP2 declaration 0x237d7f0
     virtual ~PlayerDefaultDefeat();  // virtual slot 0
     // XP2 declaration 0x237d2d0
@@ -219,15 +224,26 @@ public:
     void HandleGlobalDefeat(Id defeat);
     void RetirePlayer(Id player);
 
-    struct Binding {
-        Id owner;
-        Id type;
+    struct DefeatRequirement {
+        Id owner = none, type = none;
         std::shared_ptr<RequirementSet> set;
         Unsubscribe unsubscribe;
-        bool requires_multiple_teams;
+        DefeatRequirement() = default;
+        DefeatRequirement(DefeatRequirement&&) noexcept;
+        DefeatRequirement& operator=(DefeatRequirement&&) = default;
     };
 
-    [[nodiscard]] const std::vector<Binding>& GetVictoryRequirements() const;
+    struct VictoryRequirement {
+        Id owner = none, type = none;
+        bool requires_multiple_teams = false;
+        std::shared_ptr<RequirementSet> set;
+        Unsubscribe unsubscribe;
+        VictoryRequirement() = default;
+        VictoryRequirement(VictoryRequirement&&) noexcept;
+        VictoryRequirement& operator=(VictoryRequirement&&) = default;
+    };
+
+    [[nodiscard]] const std::vector<VictoryRequirement>& GetVictoryRequirements() const;
 
 private:
     VictoryEffects& effects_;
@@ -238,11 +254,12 @@ private:
     std::vector<bool> enabled_defeats_;
     std::vector<bool> enabled_victories_;
     std::vector<Progress> saved_;
-    std::vector<Binding> defeats_;
-    std::vector<Binding> victories_;
+    std::vector<DefeatRequirement> defeats_;
+    std::vector<VictoryRequirement> victories_;
 
     void Bind(Scope scope, Id owner, Id type);
     bool MultipleTeams(std::optional<Id> defeated) const;
+    template<class Binding>
     static std::shared_ptr<RequirementSet> Lookup(
         const std::vector<Binding>& entries, Id owner, Id type);
 
@@ -262,6 +279,7 @@ public:
 // release the last owner of a condition during synchronous dispatch.
 class GameTurnMaxReached final : public requirements::SimpleRequirement {
 public:
+    // Linux XP2 RVA 0x25105e0
     GameTurnMaxReached(const initialization::Initializer* game, requirements::Signal<Id>& begin)
         : game_(game), begin_(begin) {}
     ~GameTurnMaxReached() override;
@@ -278,8 +296,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::GameTurnMaxReached
 public:
-    // XP2 declaration 0x25105e0
-    GameTurnMaxReached();
     // XP2 declaration 0x237a9b0
     virtual ~GameTurnMaxReached();  // virtual slot 0
     // XP2 declaration 0x237a720
@@ -327,6 +343,7 @@ struct DiplomaticPoints {
 class TeamDiplomaticVictory final : public requirements::SimpleRequirement {
 public:
     // Team is the resolved ITeamInterface result, or none for missing subjects.
+    // Linux XP2 RVA 0x2633ed0
     TeamDiplomaticVictory(const initialization::Initializer& game, Id team,
                           requirements::Signal<Id>& begin, const DiplomaticPoints& points)
         : game_(game), team_(team), begin_(begin), points_(points) {}
@@ -347,8 +364,6 @@ private:
 #if 0 // XP2 scaffold
 // GameEffects::Requirements::TeamDiplomaticVictory
 public:
-    // XP2 declaration 0x2633ed0
-    TeamDiplomaticVictory();
     // XP2 declaration 0x23f40d0
     virtual ~TeamDiplomaticVictory();  // virtual slot 0
     // XP2 declaration 0x23f3e40
@@ -371,8 +386,6 @@ public:
     DefeatRequirement();
     // XP2 declaration 0x2a34a60
     ~DefeatRequirement();
-    // XP2 declaration 0x2a35400  stock constructor
-    DefeatRequirement(GameCore::Game::VictoryManager::DefeatRequirement &&);
     // XP2 declaration 0x2a358d0
     GameCore::Game::VictoryManager::DefeatRequirement & operator=(GameCore::Game::VictoryManager::DefeatRequirement &&);
     GameCore::PlayerTypes PlayerId;  // offset 0x0
@@ -392,8 +405,6 @@ public:
     VictoryRequirement();
     // XP2 declaration 0x2a34ae0
     ~VictoryRequirement();
-    // XP2 declaration 0x2a356d0  stock constructor
-    VictoryRequirement(GameCore::Game::VictoryManager::VictoryRequirement &&);
     // XP2 declaration 0x2a35940
     GameCore::Game::VictoryManager::VictoryRequirement & operator=(GameCore::Game::VictoryManager::VictoryRequirement &&);
     GameCore::TeamTypes TeamId;  // offset 0x0

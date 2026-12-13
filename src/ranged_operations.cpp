@@ -687,8 +687,10 @@ Id World::CalculateDamage(const Results& r, Hash defense, Random* random) const 
     bool prevent_bypass = false, prevent_melee = false;
     if (d.site.owner != -1) {
         if (d.free_cities) {
-            if (d.site.defensible && d.walls && free_cities) {
-                const auto* city = free_cities->GetFreeCityAt(d.walls->city.identity.location);
+            if (d.site.defensible && d.walls) {
+                const auto* game = sight.units.game.components;
+                const auto* manager = game ? FreeCitiesManager::Get(*game) : free_cities;
+                const auto* city = manager ? manager->GetFreeCityAt(d.walls->city.identity.location) : nullptr;
                 if (city) urban = city->GetUrbanDefenses();
             }
         } else if (const auto owner = wall_effects.find(d.site.owner);
@@ -1202,7 +1204,9 @@ void World::ResolveCombat(Results& r) const {
         d->orders.Clear();
         d->orders.SetActivityType(ops::awake);
     }
-    if (game_stats) game_stats->OnCombatOccuredBeforeSignal(r);
+    auto* registry = sight.units.game.components;
+    auto* records = registry ? stats::GameStats::Edit(*registry) : game_stats;
+    if (records) records->OnCombatOccuredBeforeSignal(r);
     else emit(Step::stats, r);
     if (auto* heroes = sight.units.hero_manager; heroes && heroes->IsActive())
         heroes->OnCombatOcurred(r);
