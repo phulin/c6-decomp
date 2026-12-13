@@ -1,12 +1,32 @@
 #pragma once
 
+#include <functional>
+#include <memory>
+
+namespace c6::modifiers {
+struct DatabaseWriter {
+    struct Statement { virtual ~Statement() = default; };
+    using Query = std::unique_ptr<Statement>;
+    using Connection = std::function<Query(const char*, int)>;
+    // Linux XP2 RVA 0x23273c0
+    explicit DatabaseWriter(Connection* connection) : db(connection) {
+        if (!db) return;
+        types = (*db)("INSERT OR IGNORE INTO Types(Type,Kind) VALUES(?,?)", -1);
+        effects = (*db)("INSERT INTO GameEffects(Type, CommonName, Description, Tags, GameCapabilities, "
+                        "ContextInterfaces, SubjectInterfaces, SupportsRemove) VALUES(?,?,?,?,?,?,?,?)", -1);
+        arguments = (*db)("INSERT INTO GameEffectArguments(Type, Name, CommonName, ArgumentType, DefaultValue, "
+                          "Required, MinValue, MaxValue, DatabaseKind, Description) VALUES(?,?,?,?,?,?,?,?,?,?)", -1);
+    }
+    Connection* db;
+    Query types, effects, arguments;
+};
+} // namespace c6::modifiers
+
 #if 0 // XP2 scaffold
 // GameEffects::DatabaseWriter
 namespace GameEffects {
 class DatabaseWriter {
 public:
-    // XP2 declaration 0x23273c0
-    DatabaseWriter(Database::IDatabaseConnection1 * db);
     // XP2 declaration 0x290d8f0
     ~DatabaseWriter();
     // XP2 declaration 0x23274b0

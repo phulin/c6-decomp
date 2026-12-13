@@ -2646,6 +2646,24 @@ void CheckDiagnosticStrings() {
 }
 
 void CheckProductionDiagnostics() {
+    c6::requirements::Results r;
+    Check(!r.meets_requirements && !r.blocked && !r.resumed &&
+          r.prerequisites == std::array<std::int32_t, 3>{-1, -1, -1} &&
+          r.missing_building_type == -1 && r.civic == -1 && r.district == -1 &&
+          r.adjacent_district == -1 && r.population == 0 && r.technology == -1 &&
+          !r.already_built && !r.occupied && !r.pillaged && !r.contaminated &&
+          !r.district_occupied && !r.needs_great_work_building && !r.needs_relic_slot &&
+          !r.needs_pantheon && r.gold_q8 == 0, "building, district and currency defaults");
+    Check(!r.needs_own_tile && !r.needs_different_owner_tile && !r.needs_unowned_tile &&
+          !r.needs_adjacent_owned_tile && !r.needs_visible_luxury && !r.needs_no_military_unit &&
+          !r.needs_military_unit && r.domain == -1 && !r.needs_adjacent_barbarian &&
+          r.formation == -1 && !r.needs_incomplete_space_project && !r.needs_adjacent_mountain &&
+          !r.needs_on_or_adjacent_natural_wonder && r.on_or_adjacent_feature == -1 &&
+          r.city_great_work_object == -1 && !r.needs_incomplete_wonder && !r.shortage &&
+          !r.needs_location && !r.needs_not_played && !r.needs_unit_name &&
+          r.military_unit_range == -1 && !r.needs_nearby_valid_unit && !r.needs_enemy_territory &&
+          !r.needs_city_state_territory && !r.needs_non_hostile_territory &&
+          !r.needs_suzerain_territory && !r.needs_experience_eligible_unit, "placement and unit defaults");
     using D = c6::ProductionDiagnostics;
     D out;
     out.values[D::corps] = true;

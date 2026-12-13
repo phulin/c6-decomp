@@ -1,4 +1,7 @@
 #include "c6/plot_requirements.hpp"
+#include "c6/requirements/game_effects_requirements_plot_improvement_tag_matches.hpp"
+#include "c6/requirements/game_effects_requirements_plot_any_adjacent_resource.hpp"
+#include "c6/requirements/game_effects_requirements_plot_adjacent_terrain_type_matches.hpp"
 #include "c6/parks.hpp"
 
 #include "c6/city_requirements.hpp"
@@ -49,6 +52,88 @@ void PlotLeaf::WatchFeature(Signal<const Plot*, Int>::Callback callback) {
     if (removed_) removed_();
     placed_ = data_.placed.Subscribe(callback);
     removed_ = data_.removed.Subscribe(std::move(callback));
+}
+
+// Linux XP2 RVA 0x23c4c50
+bool PlotAdjacentTerrainTypeMatches::AdjacentPlotRequirement_OnInitialize(const Parameters& p) {
+    m_eTerrainType = Arguments(p).terrain;
+    events_.Clear();
+    events_.handles.push_back(data_.annexed.Subscribe([weak = weak_from_this()](const Plot* plot) {
+        if (auto ptr = weak.lock()) static_cast<PlotAdjacentTerrainTypeMatches&>(*ptr).OnPlotChanged(plot);
+    }));
+    return true;
+}
+
+// Linux XP2 RVA 0x23c4f10
+State PlotAdjacentTerrainTypeMatches::TestAdjacentPlot(const Plot*, const Plot* neighbor) {
+    return Tile(*neighbor).GetTerrainType() == m_eTerrainType ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23c4f30
+void PlotAdjacentTerrainTypeMatches::OnPlotChanged(const Plot* plot) {
+    if (data_.SubjectAt(GetSubject(), plot)) SetState(true);
+}
+
+// Linux XP2 RVA 0x23c5690
+bool PlotAnyAdjacentResource::AdjacentPlotRequirement_OnInitialize(const Parameters&) {
+    events_.Clear();
+    auto weak = weak_from_this();
+    events_.handles.push_back(data_.annexed.Subscribe([weak](const Plot* plot) {
+        if (auto ptr = weak.lock()) static_cast<PlotAnyAdjacentResource&>(*ptr).OnResourceChanged(plot);
+    }));
+    auto changed = [weak](const Plot* plot) {
+        if (auto ptr = weak.lock()) static_cast<PlotAnyAdjacentResource&>(*ptr).OnResourceChangedConst(plot);
+    };
+    events_.handles.push_back(data_.harvested.Subscribe(changed));
+    events_.handles.push_back(data_.owner_visibility.Subscribe(changed));
+    return true;
+}
+
+// Linux XP2 RVA 0x23c5b80
+State PlotAnyAdjacentResource::TestAdjacentPlot(const Plot* center, const Plot* neighbor) {
+    if (!neighbor || GrowthPlots::GetResourceType(Tile(*neighbor)) == -1) return NotMet;
+    const auto id = Tile(*neighbor).GetOwner();
+    if (id == -1) return NotMet;
+    const auto& rules = data_.terrain.world.build.yields;
+    const auto* owner = rules.players.GetValidPlayer(id);
+    // XP2 asks the neighbor's owner about the center tile's resource.
+    return owner && rules.IsResourceVisible(*owner, GrowthPlots::GetResourceType(Tile(*center))) ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x23c5bf0
+void PlotAnyAdjacentResource::OnResourceChanged(const Plot* plot) {
+    if (data_.SubjectAt(GetSubject(), plot)) SetState(true);
+}
+
+// Linux XP2 RVA 0x23c5c40
+void PlotAnyAdjacentResource::OnResourceChangedConst(const Plot* plot) {
+    if (data_.SubjectAt(GetSubject(), plot)) SetState(true);
+}
+
+// Linux XP2 RVA 0x238da00
+bool PlotImprovementTagMatches::PlotRequirement_OnInitialize(const Parameters& p) {
+    m_Tag = Arguments(p).tag;
+    events_.Clear();
+    events_.handles.push_back(data_.constructed.Subscribe(
+        [this](const Plot* plot, Int) { OnImprovementConstructedOrDestroyed(plot); }));
+    events_.handles.push_back(data_.destroyed.Subscribe(
+        [this](const Plot* plot, Int, Int) { OnImprovementConstructedOrDestroyed(plot); }));
+    return true;
+}
+
+// Linux XP2 RVA 0x238dce0
+State PlotImprovementTagMatches::TestPlot(const Plot* plot) {
+    const auto& tile = Tile(*plot);
+    const auto type = Hash(tile.GetImprovementType());
+    const auto& rows = Definitions().improvements;
+    if (type >= rows.size() || tile.IsImprovementPillaged()) return NotMet;
+    return data_.tags && data_.tags->HasTag(rows[type].hash, m_Tag) ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x238dd60
+void PlotImprovementTagMatches::OnImprovementConstructedOrDestroyed(const Plot* plot) {
+    const auto* current = data_.subject.plot(GetSubject());
+    if (current && current->index == plot->index) SetState(true);
 }
 
 // Linux XP2 RVA 0x2373b90
@@ -997,6 +1082,12 @@ bool PlotConditions::Register(modifiers::RequirementSystem& system, std::uint32_
         factory.create = [this] { return std::make_shared<PlotAdjacentToNaturalWonder>(*this); };
     else if (name == PlotAdjacentToRiver::GetTypeName())
         factory.create = [this] { return std::make_shared<PlotAdjacentToRiver>(*this); };
+    else if (name == PlotAdjacentTerrainTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotAdjacentTerrainTypeMatches>(*this); };
+    else if (name == PlotAnyAdjacentResource::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotAnyAdjacentResource>(*this); };
+    else if (name == PlotImprovementTagMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotImprovementTagMatches>(*this); };
     else if (name == PlotFeatureTagMatches::GetTypeName())
         factory.create = [this] { return std::make_shared<PlotFeatureTagMatches>(*this); };
     else if (name == PlotFeatureTypeMatches::GetTypeName())

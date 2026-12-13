@@ -13,20 +13,4 @@ GameEffects::Requirements::PlotAnyAdjacentResource::~PlotAnyAdjacentResource() {
 void GameEffects::Requirements::PlotAnyAdjacentResource::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x23c5680";
 }
-// XP2 pending 0x23c5690
-bool GameEffects::Requirements::PlotAnyAdjacentResource::AdjacentPlotRequirement_OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    throw "TODO: reconstruct 0x23c5690";
-}
-// XP2 pending 0x23c5b80
-GameEffects::RequirementState GameEffects::Requirements::PlotAnyAdjacentResource::TestAdjacentPlot(const GameCore::Map::Plot::Instance * basePlot, const GameCore::Map::Plot::Instance * adjacentPlot) {
-    throw "TODO: reconstruct 0x23c5b80";
-}
-// XP2 pending 0x23c5bf0
-void GameEffects::Requirements::PlotAnyAdjacentResource::OnResourceChanged(GameCore::Map::Plot::Instance * plot) {
-    throw "TODO: reconstruct 0x23c5bf0";
-}
-// XP2 pending 0x23c5c40
-void GameEffects::Requirements::PlotAnyAdjacentResource::OnResourceChangedConst(const GameCore::Map::Plot::Instance * plot) {
-    throw "TODO: reconstruct 0x23c5c40";
-}
 #endif // XP2 scaffold

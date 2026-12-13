@@ -1,11 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::DatabaseWriter
-// XP2 test 0x23273c0
-void test_0x23273c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x23273c0";
-}
 // XP2 test 0x290d8f0
 void test_0x290d8f0() {
     // Arrange a direct call and check return, state, effects and RNG.

@@ -1,11 +1,20 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 namespace GameCore::SharedParameters {
 struct Instance {
     std::uint32_t modifiers = 0;
     Instance() = default;
+    // Linux XP2 RVA 0x2d51fe0
+    virtual std::string toString() const {
+        std::string text;
+        text.reserve(128);
+        text = "uiModifiers: ";
+        text += std::to_string(modifiers);
+        return text;
+    }
     virtual ~Instance() = default;
     // Linux XP2 RVA 0x270c0c0
     Instance(const Instance&) = default;
@@ -27,8 +36,6 @@ struct Instance {
     virtual bool Read(const Data::TypedVariantMap &) = 0;  // virtual slot 4
     // XP2 declaration 0x28199e0
     virtual bool Write(Data::TypedVariantMap & kParameters) const;  // virtual slot 5
-    // XP2 declaration 0x2d51fe0
-    virtual AutoVariableString toString() const;  // virtual slot 6
 #endif // XP2 scaffold
 };
 }

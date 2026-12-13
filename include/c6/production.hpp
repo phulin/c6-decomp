@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/attribute.hpp"
+#include "c6/requirements/requirement_results.hpp"
 #include "c6/estimates.hpp"
 #include "c6/geometry.hpp"
 #include "c6/game_components.hpp"
@@ -965,11 +966,8 @@ struct ConstructionOptions {
     bool use_replacement = false;
 };
 
-struct ConstructionResults {
-    bool blocked = false, missing_building = false, shortage = false, resumed = false;
-    std::int32_t technology = -1, civic = -1, district = -1, adjacent_district = -1;
-    bool already_built = false, occupied = false, pillaged = false, contaminated = false;
-    std::array<std::int32_t, 3> prerequisites{-1, -1, -1};
+struct ConstructionResults : requirements::Results {
+    bool missing_building = false;
 };
 
 namespace plot_yield { struct DistrictState; struct Rules; }
@@ -995,11 +993,7 @@ struct ZoningOptions {
     bool ignore_tech = false, ignore_civic = false, ignore_placement = false;
 };
 
-struct ZoningResults {
-    bool resumed = false, blocked = false;
-    std::int32_t civic = -1, population = 0, technology = -1;
-    bool already_built = false, occupied = false, contaminated = false;
-};
+using ZoningResults = requirements::Results;
 
 struct ZoningDefinition {
     std::string type{};

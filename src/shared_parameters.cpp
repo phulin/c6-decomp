@@ -13,10 +13,6 @@ GameCore::SharedParameters::Instance::~Instance() {
 bool GameCore::SharedParameters::Instance::Write(Data::TypedVariantMap & kParameters) const {
     throw "TODO: reconstruct 0x28199e0";
 }
-// XP2 pending 0x2d51fe0
-AutoVariableString GameCore::SharedParameters::Instance::toString() const {
-    throw "TODO: reconstruct 0x2d51fe0";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold

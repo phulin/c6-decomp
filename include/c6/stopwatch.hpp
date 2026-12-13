@@ -1,5 +1,43 @@
 #pragma once
 
+#include <cstdint>
+#include <functional>
+
+namespace c6 {
+struct Stopwatch {
+    struct Timer {
+        std::function<double()> peek;
+        std::function<void(const Stopwatch&, const char*, double)> log;
+    };
+    Stopwatch(Timer&, const char*, std::uint32_t, const wchar_t*, std::uint32_t, bool, bool);
+    Stopwatch(const Stopwatch&) = delete;
+    Stopwatch& operator=(const Stopwatch&) = delete;
+    ~Stopwatch();
+    void Start();
+    void End();
+    void SetMessage(const char*);
+    void SetData0(std::int32_t);
+    double GetDeltaInSeconds() const;
+    static void SetGlobalDisabled(bool);
+    static void SetGlobalEnabled(bool);
+    static bool GetGlobalDisabled();
+    static bool GetGlobalEnabled();
+
+    Timer& timer;
+    const char* message;
+    std::uint32_t id;
+    const wchar_t* path;
+    double seconds = 0, threshold = -1;
+    std::uint32_t flags;
+    std::int32_t nesting, data0 = 0, data1 = 0;
+    bool started = false, disabled, show_nesting, send_event;
+    double start_time = 0;
+private:
+    static inline bool global_disabled = false;
+    static inline std::int32_t depth = 0;
+};
+} // namespace c6
+
 #if 0 // XP2 scaffold
 // GameCore::Stopwatch
 namespace GameCore {
@@ -8,24 +46,12 @@ private:
     enum  { DEFAULT_ID = 0, };
     using TimerValueType = double;
 public:
-    // XP2 declaration 0x2d520f0  stock constructor
-    Stopwatch(const char * szMessage, const uint nID, const Types::IOPath * szLogFile, uint logFlags, bool bDisable, bool bShowNesting);
     // XP2 declaration 0x2d52180
     Stopwatch(double dtsecondsThreshold, const char * szMessage, const uint nID, const Types::IOPath * szLogFile, uint logFlags, bool bDisable, bool bShowNesting);
     // XP2 declaration 0x2d521d0
     Stopwatch(GameCore::Interfaces::ILogFile1 * pkLogFile, const char * szMessage, const uint nID, bool bDisable, bool bShowNesting);
     // XP2 declaration 0x2d52230
     Stopwatch(double dtsecondsThreshold, GameCore::Interfaces::ILogFile1 * pkLogFile, const char * szMessage, const uint nID, bool bDisable, bool bShowNesting);
-    // XP2 declaration 0x2d52290
-    ~Stopwatch();
-    // XP2 declaration 0x2d52150
-    void Start();
-    // XP2 declaration 0x2d522b0
-    void End();
-    // XP2 declaration 0x2b5cb20
-    void SetMessage(const char * szMessage);
-    // XP2 declaration 0x2d525a0
-    double GetDeltaInSeconds() const;
     // XP2 declaration 0x2a0d780
     void SetDisabled(bool bState);
     // No separate body
@@ -38,22 +64,12 @@ public:
     void SetID(uint);
     // No separate body
     int GetData0() const;
-    // XP2 declaration 0x2b5cb30
-    void SetData0(int iData);
     // No separate body
     int GetData1() const;
     // No separate body
     void SetData1(int);
     // No separate body
     void SendEventOnCompletion(bool);
-    // XP2 declaration 0x2d525b0
-    static void SetGlobalDisabled(bool bState);
-    // XP2 declaration 0x2d525c0
-    static void SetGlobalEnabled(bool bState);
-    // XP2 declaration 0x2d525e0
-    static bool GetGlobalDisabled();
-    // XP2 declaration 0x2d525f0  stock game-access
-    static bool GetGlobalEnabled();
     // XP2 declaration 0x2d52600
     static GameCore::Stopwatch::TimerValueType PeekTimer();
     // XP2 declaration 0x2d52610

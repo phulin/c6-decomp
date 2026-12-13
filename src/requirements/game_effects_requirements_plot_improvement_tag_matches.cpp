@@ -13,16 +13,4 @@ GameEffects::Requirements::PlotImprovementTagMatches::~PlotImprovementTagMatches
 void GameEffects::Requirements::PlotImprovementTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x238d9f0";
 }
-// XP2 pending 0x238da00
-bool GameEffects::Requirements::PlotImprovementTagMatches::PlotRequirement_OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    throw "TODO: reconstruct 0x238da00";
-}
-// XP2 pending 0x238dce0
-GameEffects::RequirementState GameEffects::Requirements::PlotImprovementTagMatches::TestPlot(const GameCore::Map::Plot::Instance * plot) {
-    throw "TODO: reconstruct 0x238dce0";
-}
-// XP2 pending 0x238dd60
-void GameEffects::Requirements::PlotImprovementTagMatches::OnImprovementConstructedOrDestroyed(const GameCore::Map::Plot::Instance * plot, GameCore::ImprovementTypes improvement) {
-    throw "TODO: reconstruct 0x238dd60";
-}
 #endif // XP2 scaffold

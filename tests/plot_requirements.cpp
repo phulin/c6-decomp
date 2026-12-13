@@ -1,5 +1,8 @@
 #include "requirement_fixture.hpp"
 #include "c6/plot_requirements.hpp"
+#include "c6/requirements/game_effects_requirements_plot_improvement_tag_matches.hpp"
+#include "c6/requirements/game_effects_requirements_plot_any_adjacent_resource.hpp"
+#include "c6/requirements/game_effects_requirements_plot_adjacent_terrain_type_matches.hpp"
 #include "c6/found_city_effects.hpp"
 #include "c6/city_requirements.hpp"
 #include "c6/district_placement.hpp"
@@ -55,9 +58,53 @@ struct Fixture : c6::test::ConstructionFixture {
     }
 };
 
+void adjacent_rules() {
+    Fixture f;
+    f.args.terrain = 2;
+    f.args.tag = "WOODS";
+    auto terrain = std::make_shared<PlotAdjacentTerrainTypeMatches>(f.data);
+    auto resource = std::make_shared<PlotAnyAdjacentResource>(f.data);
+    auto tag = std::make_shared<PlotImprovementTagMatches>(f.data);
+    check(terrain->Initialize(f.params) && resource->Initialize(f.params) && tag->Initialize(f.params),
+          "subscribe to plot changes");
+    auto* next = f.neighbor(0);
+    f.other(0).terrain = 2;
+    f.data.annexed.Emit(next);
+    check(!terrain->IsMet() && terrain->TestAdjacentPlot(f.p, next) == Met, "ignore non-subject event");
+    f.data.annexed.Emit(f.p);
+    check(terrain->IsMet(), "refresh terrain");
+    f.plot.resource = 0;
+    f.other(0).resource = 1;
+    f.other(0).owner = -1;
+    check(resource->TestAdjacentPlot(f.p, nullptr) == NotMet && resource->TestAdjacentPlot(f.p, next) == NotMet,
+          "unowned resource excluded");
+    f.other(0).owner = 0;
+    f.defs.resources[0].tech = 2;
+    f.data.annexed.Emit(f.p);
+    check(!resource->IsMet(), "visibility uses center resource");
+    f.defs.resources[0].tech = -1;
+    f.data.harvested.Emit(f.p);
+    check(resource->IsMet(), "neighbor belongs to a player who sees center resource");
+    f.other(0).resource = -1;
+    f.data.owner_visibility.Emit(f.p);
+    check(!resource->IsMet(), "missing neighbor resource");
+    f.defs.improvements = {{200}};
+    f.plot.improvement = 0;
+    f.data.constructed.Emit(f.p, 0);
+    check(tag->IsMet(), "improvement tag");
+    f.plot.pillaged = true;
+    f.data.destroyed.Emit(next, 0, 0);
+    check(tag->IsMet() && tag->TestPlot(f.p) == NotMet, "pillaged and unrelated event");
+    f.data.destroyed.Emit(f.p, 0, 0);
+    check(!tag->IsMet(), "refresh subject on destruction");
+}
+
 void registration() {
     Fixture f;
     c6::modifiers::RequirementSystem s;
+    f.factory<PlotAdjacentTerrainTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_TERRAIN_TYPE_MATCHES");
+    f.factory<PlotAnyAdjacentResource>(s, "REQUIREMENT_PLOT_ANY_ADJACENT_RESOURCE");
+    f.factory<PlotImprovementTagMatches>(s, "REQUIREMENT_PLOT_IMPROVEMENT_TAG_MATCHES");
     f.factory<PlotAdjacentFeatureTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_FEATURE_TYPE_MATCHES");
     f.factory<PlotAdjacentToCoast>(s, "REQUIREMENT_PLOT_ADJACENT_TO_COAST");
     f.factory<PlotAdjacentToLake>(s, "REQUIREMENT_PLOT_ADJACENT_TO_LAKE");
@@ -620,6 +667,7 @@ void test_constructors() {
 
 int main() try {
     test_constructors();
+    adjacent_rules();
     registration();
     physical();
     terrain_types();

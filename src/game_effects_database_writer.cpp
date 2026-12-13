@@ -1,10 +1,6 @@
 
 #if 0 // XP2 scaffold
 // GameEffects::DatabaseWriter
-// XP2 pending 0x23273c0
-GameEffects::DatabaseWriter::DatabaseWriter(Database::IDatabaseConnection1 * db) {
-    throw "TODO: reconstruct 0x23273c0";
-}
 // XP2 pending 0x290d8f0
 GameEffects::DatabaseWriter::~DatabaseWriter() {
     throw "TODO: reconstruct 0x290d8f0";

@@ -1,4 +1,5 @@
 rva	implementation	test	status	limits
+0x1fe2a10	c6::requirements::Results::Results	tests/production.cpp CheckProductionDiagnostics	implemented	Construction and zoning share the XP2 defaults.
 0x2325c30	c6::modifiers::ArgumentFunction::Add	tests/modifier_arguments.cpp	implemented	Registration lifetime supplied by caller.
 0x2325c80	c6::modifiers::ArgumentFunction::Remove	tests/modifier_arguments.cpp	implemented	Registration lifetime supplied by caller.
 0x2325ce0	c6::modifiers::ArgumentFunction::GetFunctions	tests/modifier_arguments.cpp	implemented	Registration lifetime supplied by caller.

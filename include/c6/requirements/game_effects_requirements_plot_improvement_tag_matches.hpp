@@ -10,9 +10,11 @@ public:
     explicit PlotImprovementTagMatches(PlotConditions& data) : PlotLeaf(data) {}
     // Linux XP2 RVA 0x238d9e0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLOT_IMPROVEMENT_TAG_MATCHES"; }
+    bool PlotRequirement_OnInitialize(const Parameters& p) override;
+    State TestPlot(const Plot* plot) override;
+    void OnImprovementConstructedOrDestroyed(const Plot* plot);
 private:
-    Unsubscribe m_ImprovementConstructedEventHandle{};
-    Unsubscribe m_ImprovementDestroyedEventHandle{};
+    PlotSubscriptions events_{};
     std::string m_Tag{};
 };
 
@@ -29,12 +31,6 @@ public:
     // XP2 declaration 0x238d9f0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
-    // XP2 declaration 0x238da00
-    virtual bool PlotRequirement_OnInitialize(const GameEffects::RequirementParameters & parameters);  // virtual slot 24
-    // XP2 declaration 0x238dce0
-    virtual GameEffects::RequirementState TestPlot(const GameCore::Map::Plot::Instance * plot);  // virtual slot 25
-    // XP2 declaration 0x238dd60
-    void OnImprovementConstructedOrDestroyed(const GameCore::Map::Plot::Instance * plot, GameCore::ImprovementTypes improvement);
     GameCore::Message::Handle m_ImprovementConstructedEventHandle;  // offset 0xa0
     GameCore::Message::Handle m_ImprovementDestroyedEventHandle;  // offset 0xb0
     std::__1::string m_Tag;  // offset 0xc0
