@@ -4,8 +4,10 @@
 #include "c6/archaeology.hpp"
 #include "c6/builder.hpp"
 #include "c6/builder_operations.hpp"
+#include "c6/cleanup_orders.hpp"
 #include "c6/coastal_raid.hpp"
 #include "c6/culture_operations.hpp"
+#include "c6/deploy_operations.hpp"
 #include "c6/found_religion.hpp"
 #include "c6/harvest.hpp"
 #include "c6/movement_operations.hpp"
@@ -212,6 +214,7 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
     movement_operations::Disembark::Register(*this);
     if (worlds.ranged) ranged_operations::RangeAttack::Register(*this, *worlds.ranged);
     if (worlds.coastal_raid) coastal_raid::CoastalRaid::Register(*this, *worlds.coastal_raid);
+    if (worlds.deploy) deploy_operations::Deploy::Register(*this, *worlds.deploy);
     if (worlds.teleport) teleport_operations::ReBase::Register(*this, *worlds.teleport);
     if (worlds.cities) found_city::FoundCity::Register(*this, *worlds.cities);
     if (worlds.founding) FoundReligion::Register(*this, *worlds.founding);
@@ -234,6 +237,7 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
     if (worlds.harvest) harvest::HarvestResource::Register(*this, *worlds.harvest);
     if (worlds.planting) builder::PlantForest::Register(*this, *worlds.planting);
     if (worlds.build) builder::RemoveImprovement::Register(*this, *worlds.build);
+    cleanup_orders::Retrain::Register(*this);
     ops::SkipTurn::Register(*this);
     rest_repair::Sleep::Register(*this);
     if (worlds.upgrades) unit_upgrade::Operation::Register(*this, worlds.upgrades);
@@ -258,13 +262,17 @@ void Registry::RegisterAvailable(const Worlds& worlds) {
     }
     if (worlds.spies) {
         spy_operations::xp1::SpyCounterspy::Register(*this, *worlds.spies);
+        spy_operations::xp1::SpyDisruptRocketry::Register(*this, *worlds.spies);
         spy_operations::xp1::SpyGainSources::Register(*this, *worlds.spies);
+        spy_operations::xp1::SpyGreatWorkHeist::Register(*this, *worlds.spies);
         spy_operations::xp1::SpyListeningPost::Register(*this, *worlds.spies);
+        spy_operations::xp1::SpyRecruitPartisans::Register(*this, *worlds.spies);
         spy_operations::xp1::SpySabotageProduction::Register(*this, *worlds.spies);
         spy_operations::xp1::SpySiphonFunds::Register(*this, *worlds.spies);
         spy_operations::xp1::SpyStealTechBoost::Register(*this, *worlds.spies);
         spy_operations::xp1::SpyTravelNewCity::Register(*this, *worlds.spies);
     }
+    if (worlds.cleanup) cleanup_orders::ClearContamination::Register(*this, *worlds.cleanup);
     if (worlds.rest) rest_repair::Alert::Register(*this, *worlds.rest);
     if (worlds.religious) religious_actions::ReligiousHeal::Register(*this, *worlds.religious);
     if (worlds.coastal_raid) coastal_raid::xp2::CoastalRaid::Register(*this, *worlds.coastal_raid);

@@ -4,7 +4,9 @@
 
 namespace c6::apostle_operations { struct Rules; }
 namespace c6::archaeology { struct World; }
+namespace c6::cleanup_orders { struct World; }
 namespace c6::coastal_raid { struct World; }
+namespace c6::deploy_operations { struct World; }
 namespace c6::unit_upgrade { struct Manager; }
 namespace c6::movement_operations { struct World; }
 namespace c6::found_city { struct World; }
@@ -126,6 +128,8 @@ struct Worlds {
     religious_actions::Rules* religious = nullptr;
     archaeology::World* archaeology = nullptr;
     coastal_raid::World* coastal_raid = nullptr;
+    cleanup_orders::World* cleanup = nullptr;
+    const deploy_operations::World* deploy = nullptr;
 };
 
 // Shared portion of Unit::Operations::Manager. The existing per-unit Manager

@@ -50,7 +50,7 @@ struct Game : Fixture {
         fallout.OnMapInitialized();
         cleanup.BindBuilder();
         registry.Initialize();
-        check(ClearContamination::Register(registry, cleanup) && Retrain::Register(registry), "register");
+        registry.RegisterAvailable({.cleanup = &cleanup});
         registry.Bind(context);
         events.clear();
         trace.clear();

@@ -97,8 +97,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
             return bases;
         };
         registry.Initialize();
-        Deploy::Register(registry, state);
-        tp::ReBase::Register(registry, transport);
+        registry.RegisterAvailable({.teleport = &transport, .deploy = &state});
         registry.Bind(ctx);
         moves.validate = [&](auto&, auto, Hash options, auto* alternate, auto, auto) {
             flags.push_back(options);
