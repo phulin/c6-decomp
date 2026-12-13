@@ -22,7 +22,9 @@ Id add(Id a, Id b) {
 
 Record::Record(WorkerCityID key, const religion::PlayerReligion& player)
     : key(key), identity{city, key.owner, initialization::invalid},
-      view{city, player, initialization::invalid} {}
+      view{city, player, initialization::invalid} {
+    faith.Initialize(view);
+}
 
 // Linux XP2 RVA 0x1fe6e30
 std::uint32_t CityHexspace::ComputePlotsFromRadius(Id radius) {
@@ -773,19 +775,78 @@ void World::DoFoundCity(Record& city) {
     }
 }
 
-// Partial. Fresh stores only, with yield modifiers, AI and other resets omitted.
 // Linux XP2 RVA 0x2894390
 void World::Initialize(Record& city, const Parameters& params) {
     city.identity.location = city.view.location = initialization::invalid;
     city.city.population = 0;
-    city.transfer = params.transfer;
+    auto* rules = YieldRules();
+    const auto count = !rules ? 0 : rules->defs.yields.empty() ? 6 : rules->defs.yields.size();
+    if (rules && (!city.yields || &city.yields->rules != rules)) {
+        city.yields.emplace(CityYields{city.city, city.citizens, city.queue, *rules, city.plot_state});
+        city.yields->religion = &city.faith;
+    } else if (!rules) {
+        city.yields.reset();
+    }
+    if (auto& yields = city.yields) {
+        yields->cache.assign(count, std::nullopt);
+        yields->effects.resize(count);
+        for (auto& effect : yields->effects) {
+            effect.modifier_percent = effect.follower_percent = effect.per_title_percent_q8 = 0;
+            effect.change = effect.per_district = effect.extra_per_population_q8 = 0;
+            effect.regional_stacking = effect.from_faith_percent = effect.project_q8 = 0;
+            effect.powered_row_bonus = 0;
+        }
+        yields->happiness_modifiers.clear();
+        yields->project = initialization::none;
+        yields->terrain_yields.clear();
+    }
+    city.per_unit.assign(count, 0);
+    city.per_building.assign(count, 0);
+    city.per_wonder.assign(count, 0);
+    city.per_terrain_class.assign(count, 0);
+    const auto reset_plot_modifiers = [count](plot_yield::CityState& state) {
+        state.center = -1;
+        state.terrain_modifiers.clear();
+        state.valid_terrains.clear();
+        state.class_modifiers.clear();
+        state.dynamic_adjacency.clear();
+        state.per_flood.assign(count, 0);
+        state.per_flood_fallback = 0;
+        state.allowed_improvements.clear();
+    };
+    reset_plot_modifiers(city.plot_state);
+    if (rules) {
+        auto live = std::ranges::find(rules->cities, city.key, &plot_yield::CityState::key);
+        if (live != rules->cities.end()) reset_plot_modifiers(*live);
+    }
+    city.growth.housing.housing_per_district = 0;
+    city.max_unit_level = 2;
+    city.unit_experience_q8 = 0;
+    city.turn.combat.attacks_per_turn = 1;
+    city.great_person_bonus_percent = 0;
+    city.settler_consume_pop = true;
+    city.population_unit_created.assign(grants.types.size(), 0);
+    city.espionage_defense = 0;
+    city.turn.SetProjectProduction(false);
+    city.prevent_bypass = city.prevent_melee = 0;
+    city_transfer::SetLastTransferType(city, params.transfer);
+    city.name.clear();
+    city_transfer::SetOwnerBeforeOccupation(city, city.key.owner);
+    city_transfer::SetLiberator(city, -1);
+    if (transfers) {
+        auto& activation = transfers->state(city).activation;
+        activation.SetJustConqueredFrom(-1);
+        activation.SetJustRebelledFrom(-1);
+    }
+    city.last_barbarian_invasion = -1;
+    city.wonder_envoys = 0;
+    // Without a component provider keep the existing presence flag.
+    const auto component = create_city_build_ai ? create_city_build_ai(city, false)
+        : city.has_city_build_ai ? std::optional{city.city_build_ai_id} : std::nullopt;
+    city.has_city_build_ai = component.has_value();
+    city.city_build_ai_id = component.value_or(initialization::none);
     city.founded = params.founded < 0 ? grants.game.GetCurrentGameTurn() : params.founded;
-    city.buildings.entries.resize(capital_buildings.size());
-    city.queue.buildings_q8.resize(capital_buildings.size());
-    city.queue.construction_plots.resize(capital_buildings.size(), -1);
-    city.queue.units_q8.resize(grants.types.size());
-    city.queue.unit_modifiers.resize(grants.types.size());
-    city.faith.Initialize(city.view);
+    city.last_warmonger_penalty.fill(0);
     Signal(Step::initialized, &city);
 }
 
@@ -835,6 +896,11 @@ Record* World::Create(Id owner, const Parameters& params) {
     order.insert(next, static_cast<Id>(city.key.id));
     city.identity.original_owner = params.original_owner == -1 ? owner : params.original_owner;
     city.original_capital = params.original_capital;
+    city.buildings.entries.resize(capital_buildings.size());
+    city.queue.buildings_q8.resize(capital_buildings.size());
+    city.queue.construction_plots.resize(capital_buildings.size(), -1);
+    city.queue.units_q8.resize(grants.types.size());
+    city.queue.unit_modifiers.resize(grants.types.size());
     Initialize(city, params);
     return &city;
 }
@@ -952,6 +1018,7 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     city.identity.location = city.view.location = {x, y};
     const auto* p = Geometry().GetPlot(x, y);
     const auto center = p->index;
+    city.plot_state.center = center;
     auto* districts = city.queue.effects.districts;
     if (districts && !YieldRules()) BindPlotYields(districts->world);
     auto& tile = plots.at(center);

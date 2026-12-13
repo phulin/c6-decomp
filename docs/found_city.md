@@ -1,7 +1,7 @@
 # Settler founding on Linux XP2
 
 [Function records](functions/found_city.tsv) cover 89 distinct addresses.
-87 have their gameplay control flow implemented and two are partial. The
+88 have their gameplay control flow implemented and one is partial. The
 [tests](../tests/found_city.cpp) call each directly.
 
 ## Using the operation
@@ -90,6 +90,20 @@ expulsion and final placement report. Creation signals precede home
 continent tracking, capital status, palace grants, loyalty and the
 production check. Automatic religion spread applies twice the pressure
 needed for a majority after creation.
+
+At 0x2894390 the initializer resets population, yield lists, terrain effects,
+unit creation modifiers and defenses. The member names in the archive
+constructor at 0x2892010 identify the fields. The yield cache reset at
+0x2891fc0 uses the number of yield definitions. Bind plot rules before
+creation for the optional `Record::yields` view. Supply its plot order and
+districts before querying yields. The transfer manager supplies the recent
+conquest and rebellion fields. The pre-occupation owner starts as the new
+owner, even when the original owner differs. Bind `create_city_build_ai`
+to supply the optional initialized component ID. Without a provider the
+presence flag remains as configured. The founding turn falls back to the
+game turn only for negative inputs, then the 64 penalty entries clear.
+Building and queue sizing and the religion parent binding belong to fresh
+record setup. Reinitialization preserves progress in these components.
 
 City slots are allocated in blocks of eight. Removal returns a slot to
 the head of the free list. Creation advances a wrapping generation counter,
@@ -206,8 +220,7 @@ temporary-subject path drops tracking without reversing the discarded data.
   at 0x23f1840, 0x23f1970 and the three collection initializers establishes
   modifier dispatch. The focused synthetic tests cover capture, visibility
   and reporting order, slot reuse, grants, activation, previews and removal.
-* The two partial functions cover city component initialization and
-  removal from a unit group. City destruction and placement removal have
+* The partial function covers removal from a unit group. City destruction and placement removal have
   the limits documented for city transfer. Supply expulsion execution,
   notification delivery, naming, AI hooks,
   external rules and modifiers. District completion uses a direct state

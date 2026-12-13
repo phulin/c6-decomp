@@ -32,7 +32,7 @@ rva	implementation	test	status	limits
 0x28805e0	c6::found_city::World::AnnexPlot	tests/found_city.cpp test_territory, test_annex_transition, tests/improvement_entry.cpp annex	implemented	Supply expulsion outcomes and subscribers. Bind improvement entry for builder effects.
 0x28826f0	c6::found_city::World::AcquireRingPlot	tests/found_city.cpp test_territory	implemented	-
 0x2882a00	c6::found_city::World::AnnexFailure	tests/found_city.cpp test_annex_transition	implemented	Air notification subscriber supplied.
-0x2894390	c6::found_city::World::Initialize	tests/found_city.cpp test_rules	partial	Fresh records only. Omits AI, cached yields and many component resets.
+0x2894390	c6::found_city::World::Initialize	tests/found_city.cpp test_initialize, test_rules	implemented	Bind plot yield rules and transfer state. Optional city build component creation and initialization supplied.
 0x2894da0	c6::found_city::World::SetAsCapital	tests/found_city.cpp test_placement	implemented	Signal subscriber supplied. Reporting omitted.
 0x2898760	c6::found_city::World::HasDistrict	tests/found_city.cpp test_placement_effects	implemented	District roster at the city location. Fallback uses ordinary center completion.
 0x28bd1c0	c6::found_city::World::Set(Record&, Id, Id, bool)	tests/found_city.cpp test_placement, test_placement_effects, test_opening	implemented	Bind placement, terrain, appeal, visibility and production. Expulsion execution, AI and report delivery supplied.

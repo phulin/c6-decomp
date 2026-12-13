@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/city_turn.hpp"
+#include "c6/city_yield.hpp"
 #include "c6/identity.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/starting_grants.hpp"
@@ -91,6 +92,18 @@ struct Record {
     Id founded = -1;
     Hash transfer = initialization::none;
     std::string name{};
+
+    // Yield queries borrow this stable city state and the world's loaded rules.
+    plot_yield::CityState plot_state{key, -1, &buildings};
+    std::optional<CityYields> yields{};
+    std::vector<Id> per_unit{}, per_building{}, per_wonder{}, per_terrain_class{};
+    std::vector<Id> population_unit_created{};
+    Id max_unit_level = 2, unit_experience_q8 = 0, great_person_bonus_percent = 0;
+    bool settler_consume_pop = true;
+    Id espionage_defense = 0, prevent_bypass = 0, prevent_melee = 0;
+    Id last_barbarian_invasion = -1, wonder_envoys = 0;
+    Hash city_build_ai_id = initialization::none;
+    std::array<Id, 64> last_warmonger_penalty{};
 
     Record(WorkerCityID, const religion::PlayerReligion&);
     Record(const Record&) = delete;
@@ -188,6 +201,9 @@ struct World {
     std::function<PromoteUnit*(Id owner)> find_promotion{};
     // Report location identifies the prior city or district in the map.
     std::function<void(Hash event, initialization::Occupant, PlotCoord)> removal_report{};
+
+    // The host creates and initializes the owner's optional city build component.
+    std::function<std::optional<Hash>(Record&, bool loading)> create_city_build_ai{};
 
     [[nodiscard]] Id GetStartingCapitalPopulation() const;
     [[nodiscard]] Id GetStartingOtherPopulation() const;

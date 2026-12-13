@@ -191,6 +191,95 @@ void test_rules() {
           w.GetNumStartingPlots(captured) == 0, "starting tiles by level");
 }
 
+void test_initialize() {
+    Fixture f;
+    auto& w = f.w;
+    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    defs.yields.resize(7);
+    plot_yield::Rules rules{f.map, defs};
+    w.BindPlotYields(rules);
+    city_transfer::World transfers{w};
+    transfers.RefreshViews();
+    auto& city = *w.Create(0, {2, false, true, 8, 14});
+    auto& activation = transfers.state(city).activation;
+    activation.just_conquered_from = activation.just_rebelled_from = 3;
+    city.name = "Old";
+    city.identity.owner_before_occupation = city.identity.liberator = 1;
+    city.identity.location = city.view.location = center;
+    city.city.population = 8;
+    city.city.growth.food_q8 = 75;
+    city.queue.units_q8[0] = 256;
+    city.last_barbarian_invasion = city.wonder_envoys = 5;
+    city.last_warmonger_penalty.fill(4);
+    city.max_unit_level = city.unit_experience_q8 = 9;
+    city.turn.combat.attacks_per_turn = city.great_person_bonus_percent = 3;
+    city.settler_consume_pop = false;
+    city.population_unit_created = {4};
+    city.espionage_defense = city.prevent_bypass = city.prevent_melee = 1;
+    city.turn.SetProjectProduction(true);
+    city.growth.housing.housing_per_district = 2;
+    auto& state = city.plot_state;
+    state.terrain_modifiers.resize(1);
+    state.valid_terrains.resize(1);
+    state.class_modifiers.resize(1);
+    state.dynamic_adjacency.resize(1);
+    state.per_flood = {3};
+    state.per_flood_fallback = 4;
+    state.allowed_improvements = {7};
+    rules.cities.push_back(state);
+    auto& yields = *city.yields;
+    yields.cache.assign(2, 75);
+    yields.project = 44;
+    yields.terrain_yields.resize(1);
+    yields.happiness_modifiers.resize(1);
+    auto& food = yields.effects.front();
+    food.change = food.modifier_percent = food.follower_percent = food.per_title_percent_q8 = 1;
+    food.extra_per_population_q8 = food.per_district = food.from_faith_percent = 2;
+    food.regional_stacking = food.project_q8 = food.powered_row_bonus = 3;
+    food.great_works = 8;
+    city.per_wonder = city.per_building = city.per_unit = city.per_terrain_class = {1};
+    const std::vector<Id> zeros(7);
+    f.game.SetCurrentGameTurn(20);
+    w.create_city_build_ai = [&](Record& current, bool loading) {
+        check(&current == &city && !loading && current.name.empty() && current.transfer == 99 &&
+              current.identity.owner_before_occupation == 0 && current.identity.liberator == -1 &&
+              activation.just_conquered_from == -1 && activation.just_rebelled_from == -1 &&
+              current.last_barbarian_invasion == -1 && !current.wonder_envoys &&
+              current.founded == 14 && current.last_warmonger_penalty.back() == 4,
+              "component initializer sees reset owners before founding turn and penalties");
+        f.game.SetCurrentGameTurn(21);
+        return std::optional<Hash>{47};
+    };
+    w.Initialize(city, {4, false, false, 99, -2, "Later"});
+    check(city.has_city_build_ai && city.city_build_ai_id == 47 && city.founded == 21 &&
+          city.last_warmonger_penalty == std::array<Id, 64>{} && city.original_capital &&
+          city.identity.original_owner == 2 && !city.identity.location.IsValid() &&
+          !city.view.location.IsValid() && !city.city.population && city.city.growth.food_q8 == 75 &&
+          city.queue.units_q8[0] == 256, "owner, capital and component progress preserved");
+    check(city.max_unit_level == 2 && !city.unit_experience_q8 && city.turn.combat.attacks_per_turn == 1 &&
+          !city.great_person_bonus_percent && city.settler_consume_pop &&
+          city.population_unit_created == std::vector<Id>(22) && !city.espionage_defense &&
+          !city.turn.GetProjectProduction() && !city.prevent_bypass && !city.prevent_melee &&
+          !city.growth.housing.housing_per_district, "modifier and defense defaults");
+    check(yields.cache == std::vector<std::optional<Id>>(7) && yields.project == init::none &&
+          yields.terrain_yields.empty() && yields.happiness_modifiers.empty() &&
+          !food.change && !food.modifier_percent && !food.follower_percent && !food.per_title_percent_q8 &&
+          !food.extra_per_population_q8 && !food.per_district && !food.from_faith_percent &&
+          !food.regional_stacking && !food.project_q8 && !food.powered_row_bonus && food.great_works == 8 &&
+          city.per_wonder == zeros && city.per_building == zeros && city.per_unit == zeros &&
+          city.per_terrain_class == zeros, "cache and yield lists use definition count");
+    for (const auto* view : {&state, &rules.cities.front()}) {
+        check(view->terrain_modifiers.empty() && view->valid_terrains.empty() &&
+              view->class_modifiers.empty() && view->dynamic_adjacency.empty() &&
+              view->per_flood == zeros && !view->per_flood_fallback && view->allowed_improvements.empty(),
+              "reset city terrain, improvement, adjacency and flood lists");
+    }
+    w.create_city_build_ai = [](Record&, bool) { return std::nullopt; };
+    w.Initialize(city, {.founded = 0});
+    check(!city.has_city_build_ai && city.city_build_ai_id == init::none && !city.founded &&
+          f.gameplay.calls == 601, "missing component and explicit turn zero");
+}
+
 void test_city_slots() {
     Fixture f;
     auto& w = f.w;
@@ -1300,6 +1389,7 @@ void test_removal() {
 int main() {
     try {
         test_rules();
+        test_initialize();
         test_city_slots();
         test_location();
         test_preview();
