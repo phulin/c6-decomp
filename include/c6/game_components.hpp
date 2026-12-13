@@ -183,6 +183,7 @@ struct Game {
     Hash events_index = UINT32_MAX, events_hash = 0;
     Hash techs_index = UINT32_MAX, techs_hash = 0;
     Hash relations_index = UINT32_MAX, relations_hash = 0;
+    Hash economic_index = UINT32_MAX, economic_hash = 0;
     RuleManager rules;
     PlayerSlot players;
     std::unique_ptr<PlayerManager> base_player_manager;

@@ -11,14 +11,16 @@ mode here.
 
 ## World bindings
 
-Bind `monopolies::Manager::world` to the [builder](builder.md) and
+Register the [economic component](functions/economic_component.tsv) under
+`GameEconomic` in the XP2 game. The registration keeps its original slot
+and uses archive ID `0x56ffff`. Bind `monopolies::Manager::world` to the [builder](builder.md) and
 `cities` to the [transfer manager](city_transfer.md) for the same founding
 world. After loading definitions, `Initialize` subscribes to eight game
 signals when the economic mode is active and then calls `Reset`. The default
-binding connects construction, research, pillage, repair and both destruction
-events to the live game. Set the game's `signals.build` to the shared builder.
-Supply `subscribe` to route all eight events, including transfer and tile
-resource visibility. Shutdown clears gameplay
+binding connects construction, research, pillage, repair, both destruction
+events, city transfer and tile resource visibility to the live game.
+Set the game's `signals.build` to the shared builder. An optional
+`subscribe` adapter replaces all eight bindings. Shutdown clears gameplay
 storage before releasing the listeners. Reset clears the
 summaries, totals, 64 player rows, industries and corporations.
 Sequence 1 of `InitializeVisualState` and `RestoreVisualState` loads

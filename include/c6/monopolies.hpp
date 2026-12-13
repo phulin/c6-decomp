@@ -2,6 +2,7 @@
 
 #include "c6/attachment_effects.hpp"
 #include "c6/geometry.hpp"
+#include "c6/game_components.hpp"
 
 #include <array>
 #include <map>
@@ -58,7 +59,16 @@ enum class Signal {
     technology_researched, city_transferred, tile_resource_visibility_changed
 };
 
-struct Manager {
+struct Manager final : components::Component {
+    Manager();
+    ~Manager() override;
+    Manager(const Manager&) = delete;
+    Manager& operator=(const Manager&) = delete;
+    std::uint64_t archive_id;
+    static const Manager* Get(const components::Game&);
+    static Manager* Edit(components::Game&);
+    static void RegisterComponent(components::Game&, const char*, components::Factory);
+    static std::unique_ptr<Manager> CreateComponent();
     // The builder and city transfer managers must share the same founding world.
     builder::World* world = nullptr;
     city_transfer::World* cities = nullptr;
@@ -86,10 +96,10 @@ struct Manager {
     std::function<void(Hash event, Int player, const found_city::Record&, Int building, Int work)> report{};
     std::function<void(Hash notice, const found_city::Record&, Int building, Int type)> notify{};
 
-    void Initialize();
+    void Initialize() override;
     void SubscribeToSignals();
     void UnsubscribeFromSignals();
-    void Uninitialize();
+    void Uninitialize() override;
     bool InitializeVisualState(Int sequence);
     bool RestoreVisualState(Int sequence);
     void GetPlayerIndustries(std::vector<Business>&) const;

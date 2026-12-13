@@ -1,4 +1,5 @@
 #include "c6/game_components.hpp"
+#include "c6/monopolies.hpp"
 #include "c6/relations.hpp"
 #include "c6/npc.hpp"
 #include "c6/player_bonuses.hpp"
@@ -322,6 +323,8 @@ void XP2Game::RegisterComponents() {
             unit_lifetime::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "RandomEvents")
             random_events::Component::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "GameEconomic")
+            monopolies::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else RegisterComponent(name, resolve(Group::game, name));
     }
     for (const char* name : {

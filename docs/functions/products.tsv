@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x235eea0	c6::monopolies::CityGrantRandomResourceProduct::Remove	tests/monopolies.cpp TestProducts	implemented	-
 0x235eeb0	c6::monopolies::CityGrantRandomResourceProduct::SupportsRemove	tests/monopolies.cpp TestProducts	implemented	-
 0x26469b0	c6::monopolies::Manager::Initialize	tests/monopolies.cpp TestLifecycle	implemented	Diagnostics log registration excluded.
-0x2646a50	c6::monopolies::Manager::SubscribeToSignals	tests/monopolies.cpp TestLifecycle	implemented	Host supplies signal connections.
+0x2646a50	c6::monopolies::Manager::SubscribeToSignals	tests/monopolies.cpp TestLifecycle	implemented	Eight live game signals or a host subscription adapter.
 0x2646e50	c6::monopolies::Manager::Uninitialize	tests/monopolies.cpp TestLifecycle	implemented	-
 0x2646ed0	c6::monopolies::Manager::UnsubscribeFromSignals	tests/monopolies.cpp TestLifecycle	implemented	-
 0x2648440	c6::monopolies::Manager::OnImprovementDestroyedByUnit	tests/monopolies.cpp TestIndustryChanges	implemented	-

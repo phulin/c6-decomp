@@ -1,4 +1,5 @@
 #include "c6/resource_reveal.hpp"
+#include "c6/player_events.hpp"
 #include "c6/wonders.hpp"
 
 #include <iostream>
@@ -126,6 +127,12 @@ void visibility_updates() {
     const auto memory = [&] { return f.sight.GetRevealedResourceType(0, p->index); };
     const auto update = [&](Id id) { return f.reveal.UpdateRevealedAt(p, id); };
     std::vector<std::pair<Id, Id>> signals;
+    std::vector<std::pair<Id, Id>> live;
+    auto unsubscribe = f.game.GetSignals().tile_resource_visibility_changed.Subscribe(
+        [&](const init::Player* player, Id raw) {
+            check(player == &f.game.players[0], "live player pointer at tile visibility change");
+            live.emplace_back(raw, memory());
+        });
     std::vector<std::pair<Hash, std::optional<Id>>> reports;
     f.reveal.resource_revealed = [&](Id id, Id raw) {
         check(id == 0, "no signal for observer");
@@ -144,8 +151,10 @@ void visibility_updates() {
           "unresearched resource signaled, filtered and unchanged");
     f.grants.State(0).techs.SetTech(f.techs, 1, true);
     check(update(0) && memory() == 0 && signals.back() == std::pair{0, 0} &&
+          live == signals &&
           reports == decltype(reports){{0x195088c7, {}}, {0x9aea8529, 1}},
           "write before signal and local reports in fog");
+    unsubscribe();
     check(adjacent() == 2 && can_build() && f.viewer.GetRevealedResourceType(p->index) == -1,
           "yield and improvement adjacency use the same live resource memory");
     tile.owner = tile.improvement = 0;

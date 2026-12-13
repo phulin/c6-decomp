@@ -1,4 +1,5 @@
 #include "c6/city_transfer.hpp"
+#include "c6/player_events.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/city_command_requests.hpp"
 #include "c6/eras.hpp"
@@ -1179,6 +1180,10 @@ void liberation_commands() {
         const Int target = directive == 0 || directive == 0x648b5609 ? 1 : 2;
         f.turns.players[2].major = false;
         std::string order;
+        auto unsubscribe = f.game.GetSignals().city_transferred.Subscribe([&](const Record* city, Int id) {
+            check(city == &c && city->GetOwner() == 0 && id == target, "transfer signals before ownership changes");
+            order += 'S';
+        });
         w.effects.expel_territory = [&](Int player, Int territory, Int reason, std::optional<PlotCoord> where) {
             check(player == 0 && territory == 1 && reason == 2 && !where, "liberation territory expulsion");
             order += 'T';
@@ -1211,7 +1216,8 @@ void liberation_commands() {
         if (base) Destroy{w}.BaseStart(c, {4, Int(directive)});
         else Destroy{w}.Start(c, {4, Int(directive)});
         auto& result = f.only(target);
-        check(order == (target == 1 ? "XTLR" : "XPLR") && GetOriginalOwner(result) == 1 &&
+        unsubscribe();
+        check(order == (target == 1 ? "SXTLR" : "SXPLR") && GetOriginalOwner(result) == 1 &&
               result.city.population == 7 && !w.state(result).outer_damage &&
               GetLastTransferType(result) == liberation && result.identity.loyalty_q8 == 25600 &&
               !w.Find({0, first}), "numeric and hash liberation paths");

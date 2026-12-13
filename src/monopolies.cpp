@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <ranges>
 #include <utility>
 #include <stdexcept>
 
@@ -90,6 +91,34 @@ PlayerCorporation::PlayerCorporation() = default;
 // Linux XP2 RVA 0x264cbe0
 PlayerCorporation::PlayerCorporation(const PlayerCorporation&) = default;
 
+// Linux XP2 RVA 0x2646460
+const Manager* Manager::Get(const components::Game& game) {
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.economic_index));
+}
+
+// Linux XP2 RVA 0x2646480
+Manager* Manager::Edit(components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.economic_index));
+}
+
+// Linux XP2 RVA 0x26464a0
+void Manager::RegisterComponent(components::Game& game, const char* name, components::Factory factory) {
+    game.economic_index = game.RegisterComponent(name, std::move(factory));
+    game.economic_hash = initialization::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x2646520
+std::unique_ptr<Manager> Manager::CreateComponent() { return std::make_unique<Manager>(); }
+
+// Linux XP2 RVA 0x2646590
+Manager::Manager() : archive_id(NotificationTarget{-1, 0x56, 0}.GetBits()) {}
+
+// Linux XP2 RVA 0x26468d0
+Manager::~Manager() {
+    for (auto& release : subscriptions_ | std::views::reverse)
+        if (release) release();
+}
+
 // Linux XP2 RVA 0x26469b0
 void Manager::Initialize() {
     SubscribeToSignals();
@@ -125,8 +154,14 @@ void Manager::SubscribeToSignals() {
         case Signal::destroyed_by_unit:
             return signals.improvement_destroyed_by_unit.Subscribe(
                 [this](Int type, const auto* unit) { OnImprovementDestroyedByUnit(type, unit); });
-        default: return {};
+        case Signal::city_transferred:
+            return signals.city_transferred.Subscribe(
+                [this](const auto* city, Int player) { OnCityTransferred(city, player); });
+        case Signal::tile_resource_visibility_changed:
+            return signals.tile_resource_visibility_changed.Subscribe(
+                [this](const auto* player, Int resource) { OnResourceVisibilityChanged(player, resource); });
         }
+        return {};
     };
     for (Signal event : {Signal::constructed, Signal::pillaged, Signal::repaired, Signal::destroyed,
                          Signal::destroyed_by_unit, Signal::technology_researched,

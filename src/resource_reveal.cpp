@@ -1,4 +1,5 @@
 #include "c6/resource_reveal.hpp"
+#include "c6/player_events.hpp"
 
 #include "c6/wonders.hpp"
 
@@ -89,7 +90,11 @@ bool Builder::UpdateRevealedAt(const Plot* plot, Id player) {
     const auto& tile = rules.plots.at(plot->index);
     const auto visible = rules.GetVisibleResource(player, tile.resource);
     const bool changed = sight.SetRevealedResourceType(player, plot->index, visible);
-    if (player != 1000 && resource_revealed) resource_revealed(player, tile.resource);
+    if (player != 1000) {
+        const auto resource = tile.resource;
+        game.GetSignals().tile_resource_visibility_changed.Emit(game.GetPlayer(player), resource);
+        if (resource_revealed) resource_revealed(player, resource);
+    }
     if (game.local_observer != player || sight.AreVisibilityUpdateMessagesDisabled() || !changed)
         return false;
 

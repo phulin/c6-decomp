@@ -131,6 +131,56 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     }
 };
 
+void TestComponent() {
+    Fixture f;
+    auto& signals = f.game.GetSignals();
+    {
+        components::Context context;
+        components::XP2Game game{context, [](auto, auto) -> components::Factory {
+            return [] { return std::make_unique<components::Component>(); };
+        }};
+        game.RegisterComponents();
+        check(game.economic_hash == init::MakeHash("GameEconomic") && game.economic_index == 31 &&
+              !Manager::Get(game) && !Manager::Edit(game), "economic registration before creation");
+        Manager::RegisterComponent(game, "GameEconomic", [&] {
+            auto result = Manager::CreateComponent();
+            result->world = &f.world;
+            result->cities = &f.transfers;
+            result->capability = f.manager.capability;
+            result->allowance = f.manager.allowance;
+            return result;
+        });
+        game.CreateComponents();
+        auto* m = Manager::Edit(game);
+        check(m && m == Manager::Get(game) && m->archive_id == 0x56ffff &&
+              game.factories.size() == 34 && m->map_resources.empty(), "economic component identity");
+        game.EditComponentByIndex(game.economic_index)->Initialize();
+        f.deposit(1, 1, 0);
+        signals.tile_resource_visibility_changed.Emit(&f.game.players[1], 0);
+        check(m->GetNumControlledResources(1, 0) == 1, "resource revealed to live component");
+        m->industries = {{0, 0}};
+        f.world.definitions[0].mode = builder::Mode::industry;
+        auto& city = f.cities.players[1].cities.try_emplace(
+            0x10000, WorkerCityID{1, 0x10000}, f.grants.State(1).religion).first->second;
+        city.identity.location = f.map.GetPlotXY(1);
+        signals.city_transferred.Emit(&city, 0);
+        check(f.yields.plots[1].improvement == -1, "transfer prunes duplicate on old owner's land");
+    }
+    check(signals.city_transferred.Empty() && signals.tile_resource_visibility_changed.Empty() &&
+          signals.improvement_constructed.Empty() && signals.tech_researched.Empty(),
+          "destruction releases default subscriptions without explicit uninitialization");
+    std::vector<int> released;
+    {
+        auto m = Manager::CreateComponent();
+        m->capability = f.manager.capability;
+        m->subscribe = [&](Signal event, Manager&) {
+            return [&, event] { released.push_back(static_cast<int>(event)); };
+        };
+        m->SubscribeToSignals();
+    }
+    check(released == std::vector<int>{7, 6, 5, 4, 3, 2, 1, 0}, "reverse handle destruction");
+}
+
 void TestLifecycle() {
     Fixture f;
     auto& m = f.manager;
@@ -724,6 +774,7 @@ void TestReset() {
 
 int main() {
     try {
+        TestComponent();
         TestLifecycle();
         TestRestore();
         TestCorporations();

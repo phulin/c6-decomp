@@ -7,7 +7,7 @@ rva	implementation	test	status	limits
 0x26481c0	c6::monopolies::Manager::OnImprovementPillaged	tests/monopolies.cpp TestImprovements	implemented	Resolved builder mode and current plot owner
 0x2648290	c6::monopolies::Manager::OnImprovementRepaired	tests/monopolies.cpp TestImprovements	implemented	Resolved builder mode and current plot owner
 0x2648360	c6::monopolies::Manager::OnImprovementDestroyed	tests/monopolies.cpp TestImprovements	implemented	Resolved builder mode and current plot owner
-0x2648c00	c6::monopolies::Manager::OnResourceVisibilityChanged	tests/monopolies.cpp TestTurn	implemented	Host delivers change signal
+0x2648c00	c6::monopolies::Manager::OnResourceVisibilityChanged	tests/monopolies.cpp TestTurn	implemented	Live tile resource visibility signal
 0x2648c10	c6::monopolies::Manager::EstablishIndustry	tests/monopolies.cpp TestImprovements	implemented	Map resource present. Diagnostics omitted
 0x26498a0	c6::monopolies::Manager::GetCorporationPlayer	tests/monopolies.cpp TestBusinesses	implemented	Last matching corporation
 0x2649920	c6::monopolies::Manager::GetNumControlledResources	tests/monopolies.cpp TestControl	implemented	Valid player and resource indices

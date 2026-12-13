@@ -1,4 +1,5 @@
 #include "c6/city_transfer.hpp"
+#include "c6/monopolies.hpp"
 #include "c6/culture_operations.hpp"
 #include "c6/player_events.hpp"
 #include "c6/city_commands.hpp"
@@ -64,6 +65,7 @@ ActivationCity* World::FindCity(Int owner, Hash id) {
 
 void World::Signal(Step step, Record& city, Int value) const {
     auto& signals = cities.grants.game.GetSignals();
+    if (step == Step::transferring) signals.city_transferred.Emit(&city, value);
     if (step == Step::occupied) signals.city_occupied.Emit(value, &city);
     if (step == Step::last_occupied) signals.last_occupied.Emit(value, &city);
     if (step == Step::razed) signals.city_razed.Emit(value, &city);
@@ -1141,6 +1143,9 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
         game.operation_worlds->spies->DisplaceSpiesOnCityCapture(city);
     Signal(Step::spies, *city);
     if (city->has_city_build_ai) Signal(Step::city_ai, *city);
+    auto* economy = game.components ? monopolies::Manager::Edit(*game.components) : nullptr;
+    if (!economy && build && build->economy) economy = &build->economy->manager;
+    if (economy) economy->CalculateResourceMonopolies();
     Signal(Step::monopolies, *city);
     if (type == cultural && effects.report) effects.report(0xcf61eb26, *city, from);
     TransferCityProperties(saved, *city);

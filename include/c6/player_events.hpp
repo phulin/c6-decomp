@@ -33,6 +33,8 @@ struct GameSignals {
     Signal<const DistrictWork*> district_pillaged, district_repaired, district_destroyed;
     Signal<City*, Id, Id, bool> building_constructed, building_destroyed;
     Signal<City*, bool> city_built;
+    Signal<const City*, Id> city_transferred;
+    Signal<const Player*, Id> tile_resource_visibility_changed;
     Signal<Id, Id, ResourceOwnership, Id> resources_changed;
     Signal<const Plot*, const builder::Parameters&> improvement_constructed;
     Signal<const Plot*, Id> improvement_pillaged, improvement_repaired;

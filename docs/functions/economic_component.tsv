@@ -1,0 +1,7 @@
+rva	implementation	test	status	limits
+0x2646460	c6::monopolies::Manager::Get	tests/monopolies.cpp TestComponent	implemented	Per-game component index
+0x2646480	c6::monopolies::Manager::Edit	tests/monopolies.cpp TestComponent	implemented	Per-game component index
+0x26464a0	c6::monopolies::Manager::RegisterComponent	tests/monopolies.cpp TestComponent	implemented	Host supplies the game factory
+0x2646520	c6::monopolies::Manager::CreateComponent	tests/monopolies.cpp TestComponent	implemented	Standard allocation
+0x2646590	c6::monopolies::Manager::Manager	tests/monopolies.cpp TestComponent	implemented	State and archive ID. Host supplies synchronization
+0x26468d0	c6::monopolies::Manager::~Manager	tests/monopolies.cpp TestComponent	implemented	Reverse release of signal handles. Standard container destruction
