@@ -4,6 +4,7 @@
 
 #include "c6/message_stream.hpp"
 #include "c6/player_bonuses.hpp"
+#include "c6/player_diplomacy_stream.hpp"
 #include "c6/player_cities_stream.hpp"
 #include "c6/player_economy_stream.hpp"
 #include "c6/player_faith_stream.hpp"
@@ -501,6 +502,9 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
         if (bindings.owner != player.id || &bindings.world.cities.grants.game.players.at(player.id) != &player)
             throw std::invalid_argument("city roster belongs to another player");
     }
+    if (records.diplomacy_stream && (&records.diplomacy_stream->player != player.GetDiplomacy() ||
+        records.diplomacy_stream->player.player != player.id))
+        throw std::invalid_argument("diplomacy belongs to another player");
     if (records.district_stream && (&records.district_stream->manager != player.districts ||
         records.district_stream->manager.owner != &player))
         throw std::invalid_argument("player district manager belongs to another player");
@@ -569,6 +573,8 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
         else if (part == PlayerPart::influence && records.influence_stream)
             records.influence_stream->WriteInfluence(out);
         else if (part == PlayerPart::cities && records.cities) records.cities->Write(out);
+        else if (part == PlayerPart::diplomacy && records.diplomacy_stream)
+            records.diplomacy_stream->WriteDiplomacy(out);
         else if (part == PlayerPart::districts && records.district_stream)
             records.district_stream->WriteDistricts(out);
         else if (part == PlayerPart::names && records.name_manager) out << *records.name_manager;
@@ -643,6 +649,8 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
         else if (part == PlayerPart::influence && records.influence_stream)
             records.influence_stream->ReadInfluence(in, player.id);
         else if (part == PlayerPart::cities && records.cities) records.cities->Read(in);
+        else if (part == PlayerPart::diplomacy && records.diplomacy_stream)
+            records.diplomacy_stream->ReadDiplomacy(in);
         else if (part == PlayerPart::districts && records.district_stream)
             records.district_stream->ReadDistricts(in);
         else if (part == PlayerPart::names && records.name_manager) in >> *records.name_manager;

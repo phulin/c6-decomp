@@ -465,6 +465,7 @@ struct PlayerDiplomacy {
     void SetHasDenounced(Int other, bool enabled, const ProposalEffects&);
 
     std::array<Int, 64> tiles_culture_bombed{};
+    std::array<Int, 64> warmonger_modifiers{}; // Saved separately from the live grievance table.
     Int enemy_weariness = 0, domestic_weariness = 0, overall_weariness = 0;
     Int joint_experience_range = 0, joint_plunder_multiplier = 0;
     Int allied_war_discount = 0, max_warmonger_percent = INT32_MAX;

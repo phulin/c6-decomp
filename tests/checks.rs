@@ -223,6 +223,7 @@ cpp_checks!(deal_terms);
 cpp_checks!(deal_messages);
 cpp_checks!(diplomacy);
 cpp_checks!(diplomacy_state);
+cpp_checks!(player_diplomacy_stream);
 cpp_checks!(diplomacy_blackboard);
 cpp_checks!(diplomacy_effects);
 cpp_checks!(diplomacy_actions);

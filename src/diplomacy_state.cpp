@@ -345,6 +345,7 @@ void PlayerDiplomacy::Reset(const PlayerDiploInitParameters& init) {
     per_embassy.assign(state->yield_count, 0);
     last_deal_turn.fill(0);
     weariness.fill(0);
+    warmonger_modifiers.fill(0);
     enemy_weariness = domestic_weariness = overall_weariness = 0;
     joint_experience_range = joint_plunder_multiplier = allied_war_discount = 0;
     max_warmonger_percent = INT32_MAX;

@@ -22,6 +22,7 @@ enum class PlayerPart {
 struct TreasuryStream;
 struct ResourcesStream;
 struct DistrictStream;
+struct PlayerDiplomacyStream;
 struct PlayerUnitStream;
 struct PlayerTradeStream;
 struct NameManager;
@@ -51,6 +52,7 @@ struct PlayerRecords {
     const InfluenceStream* influence_stream = nullptr;
     const PlayerHeroesStream* heroes_stream = nullptr;
     const PlayerTradeStream* trade_stream = nullptr;
+    const PlayerDiplomacyStream* diplomacy_stream = nullptr;
 };
 
 struct PlayerStream {
