@@ -15,7 +15,7 @@ rva	implementation	test	status	limits
 0x2910e80	c6::diplomacy::Action::CreateResult	tests/diplomacy_messages.cpp TestActionFields	implemented	Supported statement variants
 0x29124f0	c6::diplomacy::Manager::RestoreSession	tests/diplomacy_messages.cpp TestRestore	implemented	Valid players supplied, sender checked twice
 0x29126f0	c6::diplomacy::Manager::RequestSession	tests/diplomacy_messages.cpp TestRequests	implemented	Valid sender, supported statement factories
-0x29128e0	c6::diplomacy::IsValidStatementType	tests/diplomacy_messages.cpp TestStatementFields	partial	Static subset excludes other proposals and declarations of war
+0x29128e0	c6::diplomacy::IsValidStatementType	tests/diplomacy_messages.cpp TestStatementFields	partial	Static subset excludes other proposal classes
 0x2912940	c6::diplomacy::CreateStatement	tests/diplomacy_messages.cpp TestStatementFields	partial	Only null AI information and supported factories
 0x2912ab0	c6::diplomacy::Manager::AddStatement	tests/diplomacy_messages.cpp TestRequests	implemented	-
 0x2912ae0	c6::diplomacy::Manager::AddResponse	tests/diplomacy_messages.cpp TestMeetings	implemented	-
@@ -23,7 +23,7 @@ rva	implementation	test	status	limits
 0x2912b40	c6::diplomacy::Manager::ProcessStatement	tests/diplomacy_messages.cpp TestDelivery	implemented	Outer player IDs unused, factory subset
 0x2912ba0	c6::diplomacy::CreateStatement	tests/diplomacy_messages.cpp TestStatementFields	partial	Only registered subset in IsValidStatementType
 0x2912d20	c6::diplomacy::Manager::ProcessSession	tests/diplomacy_messages.cpp TestRequests	implemented	Close handled before session command dispatch
-0x2912f20	c6::diplomacy::Manager::ProcessAction	tests/diplomacy_messages.cpp TestDelivery	implemented	External action handlers except bound statement results
+0x2912f20	c6::diplomacy::Manager::ProcessAction	tests/diplomacy_messages.cpp TestDelivery	implemented	External action handlers except bound statement results and war actions
 0x2912fa0	c6::diplomacy::CreateAction	tests/diplomacy_messages.cpp TestActionFields	implemented	Native overload ignores AI information
 0x29132a0	c6::diplomacy::Manager::CloseSession	tests/diplomacy_messages.cpp TestRequests	implemented	-
 0x29139a0	c6::diplomacy::CreateAction	tests/diplomacy_messages.cpp TestActionFields	implemented	Static stock action type table

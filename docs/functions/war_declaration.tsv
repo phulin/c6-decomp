@@ -1,0 +1,31 @@
+rva	implementation	test	status	limits
+0x290e8b0	c6::diplomacy::SetWarState::ShowUI	tests/war_declaration.cpp Actions	implemented	Bit zero suppresses session requests
+0x2910680	c6::diplomacy::SetWarState::Process	tests/war_declaration.cpp Actions	implemented	Human peace proposal session opened with external proposal handling. Nonhuman peace responses supplied
+0x29109f0	c6::diplomacy::SetWarState::IsValid	tests/war_declaration.cpp Actions	implemented	Unconditional
+0x2910a00	c6::diplomacy::SetWarState::TestProcess	tests/war_declaration.cpp Actions	implemented	Return value and report keys only, localized text excluded
+0x2910aa0	c6::diplomacy::SetWarState::Create	tests/war_declaration.cpp Actions	implemented	Default signed peace sentinel
+0x2910b10	c6::diplomacy::SetWarState::Create	tests/war_declaration.cpp Actions	implemented	Explicit war and joint flag
+0x2918ea0	c6::diplomacy::DeclareWar::Process	tests/war_declaration.cpp Statements	implemented	External transport and reporting
+0x2919060	c6::diplomacy::DeclareWar::GetActionType	tests/war_declaration.cpp Statements	implemented	Shared war action hash
+0x2919070	c6::diplomacy::DeclareWar::ActionRequiresResponse	tests/war_declaration.cpp Statements	implemented	No response required
+0x2919080	c6::diplomacy::DeclareWar::IsValid	tests/war_declaration.cpp Statements	implemented	Unconditional
+0x2919090	c6::diplomacy::DeclareWar::Create	tests/war_declaration.cpp Statements	implemented	Unset endpoints
+0x2919100	c6::diplomacy::DeclareWar::Create	tests/war_declaration.cpp Statements	implemented	Explicit endpoints
+0x2aa4de0	c6::diplomacy::PlayerDiplomacy::DeclareWarOn	tests/war_declaration.cpp Teams	implemented	Living team order supplied. See also ArchivedSurprise
+0x2aa5010	c6::diplomacy::PlayerDiplomacy::CanDeclareWarOn	tests/war_declaration.cpp Legality	implemented	Gameplay checks with supplied definitions, caches and managers. See also Causes and BoundManagers
+0x2aa5c00	c6::diplomacy::PlayerDiplomacy::IndividualDeclareWarOn	tests/war_declaration.cpp Individual	implemented	Supplied city order, expulsion, signal, notification and report subscribers
+0x2aa61d0	c6::diplomacy::PlayerDiplomacy::SetHasDelegationAt	tests/war_declaration.cpp Individual	implemented	Signal delivery supplied
+0x2aa6270	c6::diplomacy::PlayerDiplomacy::SetHasEmbassyAt	tests/war_declaration.cpp Individual	implemented	Capital plot and visibility binding supplied
+0x2aa6fd0	c6::diplomacy::PlayerDiplomacy::AreTeamsFriendly	tests/war_declaration.cpp Teams	implemented	Valid roster supplied
+0x2aa7200	c6::diplomacy::WarTypeNeedsDenouncement	tests/war_declaration.cpp Legality	implemented	Six exempt types
+0x2aa7240	c6::diplomacy::PlayerDiplomacy::HasBeenDenouncedBy	tests/war_declaration.cpp Legality	implemented	Reverse denouncement
+0x2aa72b0	c6::diplomacy::PlayerDiplomacy::HasDefensivePact	tests/war_declaration.cpp Legality	implemented	Shared relation
+0x2aa72f0	c6::diplomacy::WarPlayer::GetBannedDiploActions	tests/war_declaration.cpp Legality	implemented	Loaded collection indices and ban counts
+0x2aa7340	c6::diplomacy::WarPlayer::GetBannedDiploActionsSpecificCivilizations	tests/war_declaration.cpp Legality	implemented	Resolved civilization collection index
+0x2aa73f0	c6::diplomacy::WarPlayer::HasCityConvertedBy	tests/war_declaration.cpp Causes	implemented	Conversion cache supplied
+0x2aa7440	c6::diplomacy::WarContext::IsOccupyingOriginalFriendCity	tests/war_declaration.cpp Causes	implemented	Occupation cache and living majors supplied
+0x2aa7510	c6::diplomacy::PlayerDiplomacy::IsWarOnAlliedCityState	tests/war_declaration.cpp Causes	implemented	Supplied living minors and suzerain state
+0x2aa75c0	c6::diplomacy::WarPlayer::GetEraLeadOver	tests/war_declaration.cpp Causes	implemented	Resolved chronology indices
+0x2aa7640	c6::diplomacy::WarContext::AreAdjacentEmpires	tests/war_declaration.cpp BoundManagers	implemented	Live city locations and map
+0x2aa77e0	c6::diplomacy::WarContext::HasGoldenAgeWithCommemorationType	tests/war_declaration.cpp BoundManagers	implemented	Live era manager
+0x2ab6db0	c6::diplomacy::WarPlayer::GetBrokenPromiseTurn	tests/war_declaration.cpp Causes	implemented	Supplied blackboard turns

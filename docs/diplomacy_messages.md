@@ -87,7 +87,8 @@ payload, including delegation. The others are friendship, promises, war
 state and statement results. The statement factory covers first meetings,
 greetings, generic responses, warnings, kudos, defeat and denouncement.
 [Offer and demand statements](deal_messages.md) carry nested maps with
-serialized deal bytes. Other proposals and war declarations remain open.
+serialized deal bytes. [War declarations](war_declaration.md) use the base
+statement fields. Other proposals remain open.
 The tests use synthetic inputs and exact expected fields derived from
 the static traces. No engine execution or recorded comparison was made.
 The meeting fixture checks zero gameplay and map draws. Bound turn,

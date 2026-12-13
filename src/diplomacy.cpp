@@ -1,4 +1,5 @@
 #include "c6/diplomacy.hpp"
+#include "c6/war_declaration.hpp"
 
 #include <algorithm>
 #include <iterator>
@@ -236,7 +237,9 @@ void Manager::OnGameTurnEnded(Id) {
 void Session::Validate(const Manager& manager) {
     if (!manager.players.contains(from)) return;
     for (auto it = pending.begin(); it != pending.end();) {
-        if (manager.valid && !manager.valid(*it)) it = pending.erase(it);
+        const bool valid = manager.wars && DeclareWar::Registered(it->type) ? DeclareWar::IsValid()
+                                                                          : !manager.valid || manager.valid(*it);
+        if (!valid) it = pending.erase(it);
         else ++it;
     }
 }

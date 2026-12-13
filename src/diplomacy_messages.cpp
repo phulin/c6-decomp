@@ -3,6 +3,7 @@
 #include "c6/contact.hpp"
 #include "c6/deal_messages.hpp"
 #include "c6/pillage.hpp"
+#include "c6/war_declaration.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -250,7 +251,7 @@ Action Action::CreateResult(const Statement& source) {
 // Partial registry. Other proposal classes remain external.
 // Linux XP2 RVA 0x29128e0
 bool IsValidStatementType(Id type) {
-    if (Meeting(type) || deal_messages::IsDeal(type)) return true;
+    if (Meeting(type) || deal_messages::IsDeal(type) || DeclareWar::Registered(type)) return true;
     switch (type) {
     case response_type: case 0x7f2fc718: case 0x95fde458: case 0x07ad627c:
     case 0xbdc2fdab: case 0xfd477c47: case 0x20592d83: case 0x9ba93cc2:
@@ -263,6 +264,7 @@ bool IsValidStatementType(Id type) {
 // Partial registry, as above.
 // Linux XP2 RVA 0x2912ba0
 std::optional<Statement> CreateStatement(Id type) {
+    if (DeclareWar::Registered(type)) return DeclareWar::Create(type);
     if (!IsValidStatementType(type)) return {};
     return Statement{-1, -1, type, UINT32_MAX};
 }
@@ -549,6 +551,7 @@ void WriteAction(const Action& action, ActionFields& fields) {
 
 // Linux XP2 RVA 0x29139a0
 std::optional<Action> CreateAction(Id type) {
+    if (type == SetWarState::type) return SetWarState::Create(type);
     if (!CodecFor(type)) return {};
     return Action{-1, -1, type};
 }
@@ -597,14 +600,16 @@ bool Manager::ProcessAction(Int from, Int to, const ActionFields& fields) {
 }
 
 void Manager::Dispatch(const Statement& statement, Session* owner) {
-    if (meetings && Meeting(statement.type)) meetings->ProcessMeeting(statement, owner, *this);
+    if (wars && DeclareWar::Registered(statement.type)) DeclareWar::Process(statement, owner, *this, *wars);
+    else if (meetings && Meeting(statement.type)) meetings->ProcessMeeting(statement, owner, *this);
     else if (deal_manager && deal_messages::IsDeal(statement.type))
         deal_messages::Process(statement, owner, *this, *deal_manager);
     else if (process_statement) process_statement(statement, owner);
 }
 
 void Manager::Dispatch(const Action& action) {
-    if (meetings && action.type == statement_result) meetings->ProcessResult(action);
+    if (wars && action.type == SetWarState::type) SetWarState::Process(action, *this, *wars);
+    else if (meetings && action.type == statement_result) meetings->ProcessResult(action);
     else if (process_action) process_action(action);
 }
 

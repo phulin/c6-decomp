@@ -1,0 +1,466 @@
+#include "c6/war_declaration.hpp"
+
+#include "c6/city_transfer.hpp"
+#include "c6/contact.hpp"
+#include "c6/diplomacy_messages.hpp"
+#include "c6/envoy_orders.hpp"
+#include "c6/governors.hpp"
+#include "c6/treaty_terms.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace c6::diplomacy {
+namespace {
+
+struct Declaration {
+    Id war, action, statement, joint_statement;
+};
+
+// Only the ordinary statement column selects a cause in DeclareWar::Process.
+// Joint notices take that function's default surprise-war branch.
+constexpr Declaration declarations[] = {
+    {war::surprise,     0x1b4d9d8f, 0xeabd49ad, 0xeabd49ad},
+    {war::formal,       0x1379da9e, 0x91baad6d, 0x42922e43},
+    {war::holy,         0x254de4ea, 0xc7cc3e5a, 0x64022fc2},
+    {war::reconquest,   0xb79338fa, 0x919f99e7, 0x7086c9f7},
+    {war::liberation,   0x3d16f838, 0x1b1a5925, 0xfa030935},
+    {war::protectorate, 0x49ec28f1, 0x1751f19f, 0x36f85323},
+    {war::colonial,     0x79083542, 0x88f8e160, 0xf74ee9fe},
+    {war::territorial,  0x8ae1da02, 0xe9c1ba7a, 0xf497b34e},
+    {war::golden,       0x15b9a4db, 0x33b505c6, 0xd2ac55d6},
+    {war::emergency,    UINT32_MAX, 0xe23efec9, 0xe23efec9},
+    {war::retribution,  0x01d50f1c, 0x05a47df8, 0x750c7f21},
+    {war::ideological,  0x64219cd1, 0x0701fca9, 0x1a57f59d},
+};
+
+Id diplomatic_action(Id type) {
+    if (type == war::joint) type = war::formal;
+    for (const auto& entry : declarations)
+        if (entry.war == type) return entry.action;
+    return UINT32_MAX;
+}
+
+const WarRule* definition(Id action, const WarContext& world) {
+    if (action == UINT32_MAX) return nullptr;
+    const auto it = world.rules.find(action);
+    return it != world.rules.end() ? &it->second : nullptr;
+}
+
+Int suzerain(const WarContext& world, Int id) {
+    return world.envoys ? world.envoys->GetSuzerain(id) : world.game.players.at(id).suzerain;
+}
+
+void expel_governors(governors::Governors* manager, Int owner, Int target) {
+    if (!manager) return;
+    for (const auto& site : manager->cities) {
+        if (site.identity.owner != target) continue;
+        auto it = std::ranges::find_if(manager->instances, [&](const auto& entry) {
+            return entry.second.assigned == site.key();
+        });
+        if (it != manager->instances.end() && it->second.owner == owner)
+            manager->UnassignGovernor(it->second, false, true);
+    }
+}
+
+} // namespace
+
+deals::Treaties& WarContext::treaties() const {
+    if (!game.treaties) throw std::logic_error("missing treaties for war declaration");
+    return *game.treaties;
+}
+
+void WarContext::Bind(Manager& sessions) {
+    auto& terms = treaties();
+    sessions.wars = this;
+    terms.can_declare = [this](Int from, Int to, Id type, bool skip, bool cause, Int delay) {
+        return treaties().relations.player(from).CanDeclareWarOn(to, type, skip, cause, delay, *this);
+    };
+    terms.send_war_action = [&sessions](Int from, Int to, Id type, bool joint) {
+        sessions.SendAction(SetWarState::Create(from, to, type, joint));
+    };
+    if (envoys) {
+        envoys->deals = &game;
+        envoys->make_peace = [this](Int from, Int to, bool ignore_duration) {
+            treaties().MakePeaceWith(game, from, to, ignore_duration);
+        };
+        envoys->declare_war = [this](Int from, Int to, Id type, bool force, bool skip, bool joint) {
+            treaties().relations.player(from).DeclareWarOn(to, type, force, skip, joint, *this);
+        };
+        terms.can_receive_influence = [this](Int target) {
+            return influence::CanReceiveInfluence(envoys->Target(target, target).player);
+        };
+        terms.unblock_influence = [this](Int target, Int sender) {
+            envoys->UnblockInfluenceFrom(target, sender);
+        };
+    }
+    if (contacts) terms.meet = [this](Int a, Int b) { contacts->Meet(a, b, nullptr, {}); };
+}
+
+// Linux XP2 RVA 0x2919090
+Statement DeclareWar::Create(Id type) {
+    return {-1, -1, type, UINT32_MAX};
+}
+
+// Linux XP2 RVA 0x2919100
+Statement DeclareWar::Create(Id type, Int from, Int to) {
+    auto statement = Create(type);
+    statement.SetFromPlayer(from);
+    statement.SetToPlayer(to);
+    return statement;
+}
+
+bool DeclareWar::Registered(Id type) {
+    return std::ranges::any_of(declarations, [type](const auto& row) {
+        return row.statement == type || row.joint_statement == type;
+    });
+}
+
+// Linux XP2 RVA 0x2919060
+Id DeclareWar::GetActionType() { return SetWarState::type; }
+
+// Linux XP2 RVA 0x2919070
+bool DeclareWar::ActionRequiresResponse() { return false; }
+
+// Linux XP2 RVA 0x2919080
+bool DeclareWar::IsValid() { return true; }
+
+// Linux XP2 RVA 0x2918ea0
+void DeclareWar::Process(const Statement& s, const Session* owner, Manager& sessions, const WarContext& world) {
+    if (s.GetResponseType() == initial) {
+        Id type = war::surprise;
+        for (const auto& row : declarations)
+            if (row.statement == s.type) type = row.war;
+        if (s.GetInitiator() == sessions.local_player)
+            sessions.SendAction(SetWarState::Create(s.from, s.to, type, false), 1);
+        if (sessions.IsAI(s.to)) {
+            sessions.AddStatement(s.session, s.MakeResponse(0, 0xb6fa1284));
+            return;
+        }
+    }
+    ProcessBase(s, owner, sessions, world.report_statement);
+}
+
+// Linux XP2 RVA 0x2910aa0
+Action SetWarState::Create(Id type) { return {-1, -1, type}; }
+
+// Linux XP2 RVA 0x2910b10
+Action SetWarState::Create(Int from, Int to, Id war, bool joint) {
+    Action action{from, to, type};
+    action.parameter = Int(war);
+    action.alternate = joint;
+    return action;
+}
+
+// Linux XP2 RVA 0x29109f0
+bool SetWarState::IsValid() { return true; }
+
+// Linux XP2 RVA 0x290e8b0
+bool SetWarState::ShowUI(const Action& action) { return !(action.flags & 1); }
+
+// Linux XP2 RVA 0x2910a00
+bool SetWarState::TestProcess(const Action& action, std::vector<Id>* report_keys) {
+    if (!report_keys) return false;
+    if (action.parameter != -1) {
+        report_keys->push_back(0x9e3cae9f);
+        report_keys->push_back(0x90d3d457);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2910680
+void SetWarState::Process(const Action& a, Manager& sessions, WarContext& world) {
+    if (a.from == a.to) return;
+    auto& terms = world.treaties();
+    auto& actor = terms.relations.player(a.from);
+    if (a.parameter != -1) {
+        const Id type = Id(a.parameter);
+        if (!actor.CanDeclareWarOn(a.to, type, a.alternate, a.alternate, -1, world)) return;
+        actor.DeclareWarOn(a.to, type, a.alternate, false, a.alternate, world);
+        if (!sessions.players.at(a.to).ai && ShowUI(a)) {
+            Id statement = 0x91baad6d;
+            for (const auto& row : declarations)
+                if (row.war == type) statement = a.alternate ? row.joint_statement : row.statement;
+            sessions.RequestSession(DeclareWar::Create(statement, a.from, a.to));
+        }
+        return;
+    }
+    const bool human = !sessions.players.at(a.to).ai;
+    if (human && ShowUI(a)) {
+        // The MakePeace proposal handler owns the implied peace action.
+        sessions.RequestSession(Statement{a.from, a.to, 0x19a71b70});
+        return;
+    }
+    Int result = 1;
+    if (!human) {
+        if (!world.peace_response) throw std::logic_error("missing external peace response");
+        result = world.peace_response(a, a.from);
+    }
+    if (result == 1 && terms.CanMakePeaceWith(world.game, a.from, a.to, false))
+        terms.MakePeaceWith(world.game, a.from, a.to, false);
+    if (sessions.IsAI(a.from) && world.peace_result) world.peace_result(a, a.to, result);
+}
+
+// Linux XP2 RVA 0x2aa6fd0
+bool PlayerDiplomacy::AreTeamsFriendly(Int other, const WarContext& world) const {
+    const auto& game = world.game;
+    if (!game.Valid(other)) return false;
+    const auto& terms = world.treaties();
+    const auto& r = terms.relations;
+    const auto friendly = [&](Int a, Int b) {
+        return r.HasDeclaredFriendship(a, b) || r.IsAllied(a, b) || r.IsPermanentlyAllied(a, b);
+    };
+    const Int first = game.players.at(player).team, second = game.players.at(other).team;
+    if (first == -1 || second == -1) return friendly(player, other);
+    for (Int a : terms.alive) {
+        if (game.players.at(a).team != first) continue;
+        for (Int b : terms.alive)
+            if (a != b && game.players.at(b).team == second && friendly(a, b)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2aa7200
+bool WarTypeNeedsDenouncement(Id type) {
+    switch (type) {
+    case war::pact: case war::peace: case war::emergency: case war::joint:
+    case war::surprise: case war::suzerain: return false;
+    default: return true;
+    }
+}
+
+// Linux XP2 RVA 0x2aa7240
+bool PlayerDiplomacy::HasBeenDenouncedBy(Int other, const DiplomaticRelations& r) const {
+    return r.player(other).HasDenounced(player);
+}
+
+// Linux XP2 RVA 0x2aa72b0
+bool PlayerDiplomacy::HasDefensivePact(Int other, const DiplomaticRelations& r) const {
+    return r.IsInDefensivePact(player, other);
+}
+
+// Linux XP2 RVA 0x2aa72f0
+bool WarPlayer::GetBannedDiploActions(Id action, const WarContext& world) const {
+    const auto* rule = definition(action, world);
+    return rule && Id(rule->index) < banned.size() && banned[rule->index] > 0;
+}
+
+// Linux XP2 RVA 0x2aa7340
+bool WarPlayer::GetBannedDiploActionsSpecificCivilizations(Id action, Int civilization,
+                                                           const WarContext& world) const {
+    const auto* rule = definition(action, world);
+    return rule && civilization != -1 &&
+           std::ranges::find(banned_for, std::pair{rule->index, civilization}) != banned_for.end();
+}
+
+// Linux XP2 RVA 0x2aa73f0
+bool WarPlayer::HasCityConvertedBy(Int other) const { return converted_by.at(other); }
+
+// Linux XP2 RVA 0x2aa7440
+bool WarContext::IsOccupyingOriginalFriendCity(Int occupier, Int actor) const {
+    const auto& r = treaties().relations;
+    const auto* occupation = r.sources.at(occupier).occupation;
+    for (Int major : r.player(actor).alive_majors) {
+        if (!r.HasDeclaredFriendship(actor, major) && !r.IsAllied(actor, major)) continue;
+        if (occupation && occupation->IsOccupyingOriginalCity(major)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2aa7510
+bool PlayerDiplomacy::IsWarOnAlliedCityState(Int other, const WarContext& world) const {
+    for (Int minor : world.alive_minors)
+        if (suzerain(world, minor) == player && world.game.AtWar(other, minor)) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2aa75c0
+Int WarPlayer::GetEraLeadOver(const WarPlayer& other) const {
+    return Int(Id(chronology) - Id(other.chronology));
+}
+
+// Linux XP2 RVA 0x2aa7640
+bool WarContext::AreAdjacentEmpires(Int actor, Int other) const {
+    const auto& sources = treaties().relations.sources;
+    const auto* first = sources.at(actor).cities;
+    const auto* second = sources.at(other).cities;
+    Int count = 0;
+    if (first && second) {
+        for (const auto& [id, city] : first->cities) {
+            Int near = 0;
+            for (const auto& [other_id, target] : second->cities) {
+                if (!map) throw std::logic_error("missing map for territorial war");
+                const Int a = map->GetPlotIndex(city.identity.location);
+                const Int b = map->GetPlotIndex(target.identity.location);
+                if (map->GetPlotDistance(a, b) <= adjacent_range) ++near;
+            }
+            if (near) ++count;
+        }
+    }
+    return count >= adjacent_cities;
+}
+
+// Linux XP2 RVA 0x2aa77e0
+bool WarContext::HasGoldenAgeWithCommemorationType(Int player, Int choice) const {
+    return eras && eras->HasGoldenAge(player) && eras->HasActiveCommemoration(player, choice);
+}
+
+// Linux XP2 RVA 0x2ab6db0
+Int WarPlayer::GetBrokenPromiseTurn(Int other) const {
+    return broken_promises.at(other);
+}
+
+// Linux XP2 RVA 0x2aa5010
+bool PlayerDiplomacy::CanDeclareWarOn(Int other, Id type, bool skip_denouncement, bool skip_cause,
+                                      Int delay, const WarContext& world, WarFailure* failure) const {
+    const auto& game = world.game;
+    if (!game.Valid(other)) return false;
+    const auto& target = world.players.at(other);
+    if (type == war::suzerain ? target.free_cities : game.Alive(other) && game.AtWar(player, other))
+        return false;
+    const Int team = game.players.at(player).team;
+    const auto& opponent = game.players.at(other);
+    if (player == other || (team != -1 && team == opponent.team)) return false;
+
+    const Id action = diplomatic_action(type);
+    const auto* rule = definition(action, world);
+    if (rule && delay < 0) delay = rule->denouncement_turns;
+    using Reason = WarFailure::Reason;
+    const auto reject = [&](Reason reason, Int turns = 0, Int remaining = 0) {
+        if (failure) *failure = {reason, action, turns, remaining};
+        return false;
+    };
+    if (game.turn < world.earliest_major_turn && opponent.major)
+        return reject(Reason::earliest, world.earliest_major_turn);
+    if (AreTeamsFriendly(other, world)) return reject(Reason::friendly);
+
+    const auto& r = world.treaties().relations;
+    const auto scaled = [&](Int turns) { return r.speed.AdjustForGameSpeed(turns, 0xafc894aa); };
+    const Int default_delay = scaled(world.denounce_delay);
+    const Int cutoff = Int(Id(game.turn) - Id(delay < 0 ? default_delay : delay));
+    if (!skip_denouncement && WarTypeNeedsDenouncement(type) && !HasBeenDenouncedBy(other, r)) {
+        if (!HasDenounced(other)) return reject(Reason::denounce);
+        if (GetDenouncedTurn(other) > cutoff)
+            return reject(Reason::delay, delay, Int(Id(GetDenouncedTurn(other)) - Id(cutoff)));
+    }
+    if (HasDefensivePact(other, r)) return reject(Reason::pact);
+    if (world.minor_action_index < 0 && !opponent.major) return false;
+    const auto& actor = world.players.at(player);
+    if (actor.GetBannedDiploActions(action, world) ||
+        actor.GetBannedDiploActionsSpecificCivilizations(action, target.civilization, world)) return false;
+
+    Int minimum = scaled(world.peace_minimum);
+    if (!skip_cause) {
+        bool allowed = false;
+        switch (type) {
+        case war::peace: case war::surprise: case war::formal: case war::joint:
+        case war::pact: case war::emergency: allowed = true; break;
+        case war::suzerain: {
+            const Int leader = suzerain(world, player);
+            allowed = leader != -1 && game.Alive(other) && game.AtWar(leader, other);
+            minimum = 0;
+            break;
+        }
+        case war::holy: allowed = actor.HasCityConvertedBy(other); break;
+        case war::reconquest: {
+            const auto* occupation = r.sources.at(other).occupation;
+            allowed = occupation && occupation->IsOccupyingOriginalCity(player);
+            break;
+        }
+        case war::liberation: allowed = world.IsOccupyingOriginalFriendCity(other, player); break;
+        case war::protectorate: allowed = IsWarOnAlliedCityState(other, world); break;
+        case war::colonial: allowed = rule && actor.GetEraLeadOver(target) >= rule->lead; break;
+        case war::territorial: allowed = world.AreAdjacentEmpires(player, other); break;
+        case war::golden:
+            allowed = world.golden_commemoration &&
+                      world.HasGoldenAgeWithCommemorationType(player, *world.golden_commemoration);
+            break;
+        case war::retribution: {
+            const Int broken = actor.GetBrokenPromiseTurn(other);
+            allowed = rule && broken >= 0 && Int(Id(game.turn) - Id(broken)) < scaled(rule->duration);
+            break;
+        }
+        case war::ideological:
+            allowed = actor.government != UINT32_MAX && target.government != UINT32_MAX &&
+                      actor.government != target.government && world.tier_three.contains(actor.government) &&
+                      world.tier_three.contains(target.government);
+            break;
+        }
+        if (!allowed) return reject(Reason::cause);
+    }
+    const Int changed = r.GetWarChangedTurn(player, other);
+    if (changed == -1) return true;
+    const Int earliest = Int(Id(changed) + Id(minimum));
+    return earliest <= game.turn || reject(Reason::peace, minimum, Int(Id(earliest) - Id(game.turn)));
+}
+
+// Linux XP2 RVA 0x2aa4de0
+void PlayerDiplomacy::DeclareWarOn(Int other, Id type, bool force, bool skip_denouncement,
+                                   bool joint, WarContext& world) {
+    if (other == -1) return;
+    const auto& players = world.game.players;
+    const Int first = players.at(player).team, second = players.at(other).team;
+    if (!force && !CanDeclareWarOn(other, type, skip_denouncement, false, -1, world)) return;
+    if (first == -1 || second == -1)
+        return IndividualDeclareWarOn(other, type, force, joint, world);
+    auto& terms = world.treaties();
+    for (Int a : terms.alive) {
+        if (players.at(a).team != first) continue;
+        for (Int b : terms.alive)
+            if (a != b && players.at(b).team == second)
+                terms.relations.player(a).IndividualDeclareWarOn(b, type, true, joint, world);
+    }
+}
+
+// Linux XP2 RVA 0x2aa61d0
+void PlayerDiplomacy::SetHasDelegationAt(Int other, bool value, const WarContext& world) {
+    delegation.at(other) = value;
+    if (world.delegation) world.delegation(player, other, value);
+}
+
+// Linux XP2 RVA 0x2aa6270
+void PlayerDiplomacy::SetHasEmbassyAt(Int other, bool value, const WarContext& world) {
+    embassy.at(other) = value;
+    if (value) {
+        auto* sight = world.treaties().relations.effects.sight;
+        const auto plot = world.players.at(other).capital_plot;
+        if (sight && plot) sight->ChangeRadiusVisibilityCount(player, *plot, 1, 0);
+    }
+    if (world.embassy) world.embassy(player, other, value);
+}
+
+// Linux XP2 RVA 0x2aa5c00
+void PlayerDiplomacy::IndividualDeclareWarOn(Int other, Id type, bool force, bool joint, WarContext& world) {
+    if (!force && !CanDeclareWarOn(other, type, false, false, -1, world)) return;
+    auto& terms = world.treaties();
+    auto& r = terms.relations;
+    auto& target = r.player(other);
+    terms.SetAtWar(world.game, player, other, Int(type));
+    SetHasDelegationAt(other, false, world);
+    target.SetHasDelegationAt(player, false, world);
+    SetHasEmbassyAt(other, false, world);
+    target.SetHasEmbassyAt(player, false, world);
+    if (world.contacts) {
+        RecheckVisibilityOn(other, *world.contacts);
+        target.RecheckVisibilityOn(player, *world.contacts);
+    } else if (r.effects.recheck_visibility) {
+        r.effects.recheck_visibility(player, other);
+        r.effects.recheck_visibility(other, player);
+    }
+    expel_governors(world.players.at(player).governors, player, other);
+    expel_governors(world.players.at(other).governors, other, player);
+    if (terms.can_receive_influence && terms.can_receive_influence(other)) {
+        if (world.envoys) world.envoys->BlockInfluenceFrom(other, player);
+        else if (world.block_influence) world.block_influence(other, player);
+    }
+    if (world.declared) world.declared(player, other, type, joint);
+    for (Int recipient : terms.alive) {
+        if (recipient != player && recipient != other &&
+            (!r.HasMet(recipient, player) || !r.HasMet(recipient, other))) continue;
+        const bool majors = world.game.players.at(other).major && world.game.players.at(player).major;
+        if (world.notify) world.notify(majors ? 0x2e66c50c : 0xb3eff359, recipient, player, other);
+    }
+    if (r.effects.report) r.effects.report(0x7dddaff1, player, other, 0);
+}
+
+} // namespace c6::diplomacy

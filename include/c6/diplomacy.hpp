@@ -55,6 +55,8 @@ struct Participant {
 struct Statement;
 struct Session;
 struct MeetingEffects;
+struct WarContext;
+struct WarFailure;
 struct Manager;
 
 struct Action {
@@ -165,6 +167,7 @@ struct Manager {
     std::function<void(Action)> process_action;
     std::function<void(Id, Id, Int)> broadcast_command;
     MeetingEffects* meetings = nullptr;
+    WarContext* wars = nullptr;
     deals::Manager* deal_manager = nullptr;
     std::function<void(Id, const Fields&)> deal_report{};
     NotificationEffects* notification_effects = nullptr;
@@ -333,6 +336,16 @@ struct PlayerDiplomacy {
     void IndividualSetHasAllied(Int other, Int type, DiplomaticRelations&, Int turn);
     void SetHasAllied(Int other, Int type, DiplomaticRelations&, Int turn);
     [[nodiscard]] bool IsAtWarWithHumans(std::span<const Int> alive, const Manager& game) const;
+    [[nodiscard]] bool AreTeamsFriendly(Int other, const WarContext&) const;
+    [[nodiscard]] bool HasBeenDenouncedBy(Int other, const DiplomaticRelations&) const;
+    [[nodiscard]] bool HasDefensivePact(Int other, const DiplomaticRelations&) const;
+    [[nodiscard]] bool IsWarOnAlliedCityState(Int other, const WarContext&) const;
+    [[nodiscard]] bool CanDeclareWarOn(Int other, Id war, bool skip_denouncement, bool skip_cause,
+                                       Int delay, const WarContext&, WarFailure* = nullptr) const;
+    void DeclareWarOn(Int other, Id war, bool force, bool skip_denouncement, bool joint, WarContext&);
+    void IndividualDeclareWarOn(Int other, Id war, bool force, bool joint, WarContext&);
+    void SetHasDelegationAt(Int other, bool value, const WarContext&);
+    void SetHasEmbassyAt(Int other, bool value, const WarContext&);
     [[nodiscard]] bool HasDenounced(Int other) const;
     [[nodiscard]] Int GetDenouncedTurn(Int other) const;
     void ResetDenouncement(Int other);

@@ -43,7 +43,9 @@ abandoned session is destroyed immediately.
   snapshot of open IDs.
 
 The [diplomacy message bindings](diplomacy_messages.md) handle typed
-requests, delivery, first meetings, responses and session commands. The
+requests, delivery, first meetings, responses and session commands.
+[War declarations](war_declaration.md) bind statement and action delivery
+to treaty legality and bilateral relationship changes. The
 caller supplies the remaining concrete statement validity, processing and
 notification callbacks. Omitted validity accepts the statement. Other empty
 callbacks have no effects. The caller supplies other subclass payloads and
