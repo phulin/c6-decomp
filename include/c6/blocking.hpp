@@ -3,10 +3,16 @@
 #include "c6/geometry.hpp"
 
 #include <array>
+#include <bit>
 #include <cstdint>
+#include <functional>
 #include <list>
 #include <optional>
+#include <map>
+#include <memory>
 #include <span>
+#include <vector>
+#include <variant>
 
 namespace c6 {
 
@@ -38,11 +44,16 @@ struct UnitCounts {
 
 void GetUnitCounts(std::span<const UnitDecision> units, bool human, UnitCounts& counts);
 
+struct CityCommandManager;
+namespace city_command_requests { struct Definitions; }
+
 struct CityDecision {
     std::uint32_t id;
     bool delayed_death;
     bool queue_empty;
     std::int32_t just_conquered_from = -1;
+    // Null when the center lookup finds no district.
+    const CityCommandManager* center_commands = nullptr;
 };
 
 struct PolicyDecision {
@@ -65,10 +76,19 @@ struct PlayerDecisions {
     std::int32_t progressing_civic = -1;
     bool more_civics = false;
     bool can_progress_current = false;
+    bool previously_active_this_turn = false;
     const PolicyDecision* policies = nullptr;
 
+    const city_command_requests::Definitions* command_definitions = nullptr;
+    std::int32_t start_turn = 0;
+    bool has_era = false, has_start_era = false;
+    std::span<const bool> starting_government_changes{};
+
+    [[nodiscard]] bool GetStartingGovernmentNotification() const;
+    [[nodiscard]] std::uint32_t GetFirstRangedAttackCityID() const;
     [[nodiscard]] std::uint32_t CityCount() const;
 
+    [[nodiscard]] UnitCounts CommandUnitCounts() const;
     [[nodiscard]] std::int32_t CommandUnitCount() const;
 };
 
@@ -103,21 +123,51 @@ enum class DecisionType : std::uint32_t {
     ChooseTech = 0x592df4c8,
     CommandUnits = 0xfe4d413d,
     ConsiderRazeCity = 0xdac0133b,
+    CityRangeAttack = 0xb9985c59,
+    ConsiderGovernmentChange = 0xb6bfb191,
     FillCivicSlot = 0x6331a2b6,
+};
+
+class NotificationEffects;
+struct NotificationPool;
+struct DiplomacyNotification;
+struct AutoDecision;
+
+// Input after variant conversion. Nested coordinates require a valid pair,
+// while a directly typed PlotCoord is assigned even if invalid.
+struct NotificationParameters {
+    struct Coordinates {
+        std::optional<std::int32_t> x{}, y{};
+    };
+    std::variant<std::monostate, Coordinates, PlotCoord, std::int32_t> location{};
+    std::optional<NotificationTarget> target{};
+    std::optional<bool> auto_activate{}, bypass_severity{};
+    std::optional<std::uint32_t> group{}, severity{};
+    bool check_expiry_on_add = false;
+    std::optional<std::int32_t> expire_delta{};
+    bool expires_this_turn = false, expires_next_turn = false;
+    bool can_user_dismiss = true, allow_duplicates = false;
+    std::optional<std::int32_t> duplicate_key{};
+};
+
+struct NotificationRequest {
+    bool automatic = true;
+    NotificationParameters parameters{};
+    const Map* map = nullptr;
 };
 
 struct Notification {
     std::uint32_t type = 0;
     std::uint32_t severity = 0;
-    PlotCoord location{-1, -1};
-    NotificationTarget target{};
+    PlotCoord location = PlotCoord::Default();
+    NotificationTarget target{-1, 0, UINT32_MAX};
     bool allow_duplicates = false;
     std::optional<std::int32_t> duplicate_key{};
     std::int32_t blocking = 0;
     std::int32_t added_turn = -1;
     std::int32_t expire_delta = 0;
     std::int32_t count = 1;
-    std::int32_t locks = 0;
+    mutable std::int32_t locks = 0;
     bool dismissed = false;
     bool can_user_dismiss = true;
     bool check_expiry_on_add = false;
@@ -127,8 +177,46 @@ struct Notification {
     bool activated = false;
     std::uint32_t id = UINT32_MAX;
 
+    std::int16_t owner = -1, component_type = 0x26;
+    std::uint32_t group = 0xb6fa1284;
+    bool automatic = false;
+    bool base_only = false;
+
+    std::shared_ptr<NotificationPool> pool{};
+    const DiplomacyNotification* diplomacy = nullptr;
+
+    static Notification Create(const std::shared_ptr<NotificationPool>&, const AutoDecision&,
+                               const PlayerDecisions&, bool base, const NotificationRequest& = {});
+    void Release();
+    void OnAdd();
+    void ExpireIfSupersededBy(const Notification& incoming);
+    [[nodiscard]] static Notification Construct(std::uint32_t type);
+    [[nodiscard]] static std::uint32_t GetSeverityTypeFromHash(std::uint32_t hash);
+    void Initialize(std::uint32_t hash, const PlayerDecisions& player, bool is_automatic,
+                    const AutoDecision* definition, const NotificationParameters& parameters = {},
+                    const Map* map = nullptr);
+    // Linux XP2 RVA 0x2722e10
+    [[nodiscard]] NotificationTarget GetID() const { return {owner, component_type, id}; }
+    // Linux XP2 RVA 0x2d2dd00
+    void SetPlayerID(std::int32_t player) { owner = static_cast<std::int16_t>(player); }
+    void SetID(std::int32_t player, std::uint32_t number);
+    // Linux XP2 RVA 0x2d2e410
+    void SetAddedTurn(const PlayerDecisions& player) { added_turn = player.turn; }
+    // Linux XP2 RVA 0x2722dd0
+    [[nodiscard]] bool IsDismissed() const { return dismissed; }
+    void Activate(std::int32_t player, bool flag, NotificationEffects& effects);
+    void Dismiss(std::int32_t player, NotificationEffects& effects);
+
     // Apply the subclass overrides to a fresh, definition-initialized record.
     void InitializeDecision(DecisionType kind, const PlayerDecisions& player);
+    // Linux XP2 RVA 0x2cd05c0
+    [[nodiscard]] std::uint32_t GetSeverity() const { return severity; }
+    // Linux XP2 RVA 0x2d313c0
+    [[nodiscard]] bool HasBeenActivated() const { return activated; }
+    // Linux XP2 RVA 0x2ab70e0
+    [[nodiscard]] bool IsLocked() const { return locks > 0; }
+    std::int32_t GetLock() const;
+    std::int32_t ReleaseLock() const;
     [[nodiscard]] bool IsAutoActivate(bool network) const;
     [[nodiscard]] bool IsExpired(const PlayerDecisions& player) const;
     [[nodiscard]] bool IsValidForPhase(const PlayerDecisions& player) const;
@@ -136,6 +224,18 @@ struct Notification {
     [[nodiscard]] bool IsDuplicate(const Notification& existing) const;
     [[nodiscard]] std::int32_t GetEndTurnBlocking(const PlayerDecisions& player) const;
     bool operator==(const Notification&) const = default;
+};
+
+struct CityRangeAttackNotice {
+    static void Initialize(Notification&);
+    static bool IsExpired(const PlayerDecisions&);
+    static bool IsValidForPhase(const PlayerDecisions&);
+};
+
+struct ConsiderGovernmentChange {
+    static void Initialize(Notification&);
+    static bool IsExpired(const PlayerDecisions&);
+    static bool IsValidForPhase(const PlayerDecisions&);
 };
 
 struct FillCivicSlot {
@@ -153,10 +253,45 @@ public:
     virtual void LocalBlockingChanged(std::int32_t previous, std::int32_t current) = 0;
 };
 
+namespace diplomacy { struct Notice; struct Manager; struct Fields; struct Statement; }
+namespace messages { class Manager; }
+namespace deals { struct Context; }
+
+// Borrow the caller's statement and its existing per-owner notice metadata.
+// Keep these bindings live until the corresponding list occurrence is removed.
+struct DiplomacyNotification {
+    diplomacy::Manager& game;
+    diplomacy::Notice& notice;
+    const diplomacy::Fields& fields;
+    messages::Manager& queue;
+    deals::Context& deals;
+    // Return the war change turn only if the recipient is at war with the sender.
+    std::function<std::optional<std::int32_t>(std::int32_t, std::int32_t)> war_changed_turn;
+    bool paused = false;
+
+    static bool IsStatementTypeInGroup(std::uint32_t type, std::uint32_t group);
+    static bool HasDealItems(const diplomacy::Statement&);
+    [[nodiscard]] std::uint32_t GetStatementType() const;
+    void Initialize(Notification&) const;
+    void OnNotificationAdded(const Notification*) const;
+    void RemoveOlderPendingNotificationsForAction(std::uint32_t action, std::int32_t from,
+                                                  std::int32_t to, NotificationTarget except) const;
+    void ExpireIfSupersededBy(const Notification& self, const Notification& incoming) const;
+    [[nodiscard]] bool IsExpired(const Notification&) const;
+    [[nodiscard]] bool IsNeeded() const;
+};
+
+struct NotificationPool {
+    std::vector<Notification> available;
+};
+
 struct PlayerNotifications {
     std::uint32_t next_id = 0;
     std::list<Notification> records;
-
+    std::int32_t owner = -1;
+    void Initialize(std::int32_t player);
+    void Uninitialize();
+    [[nodiscard]] Notification* Find(std::uint32_t id);
     [[nodiscard]] const Notification* Find(std::uint32_t id) const;
     [[nodiscard]] const Notification* FindType(std::uint32_t type) const;
     [[nodiscard]] const Notification* FindEndTurnBlocking(std::int32_t state,
@@ -165,8 +300,22 @@ struct PlayerNotifications {
     [[nodiscard]] std::int32_t GetEndTurnBlocking(const PlayerDecisions& player) const;
     [[nodiscard]] bool IsRedundant(const Notification& candidate, const PlayerDecisions& player) const;
     [[nodiscard]] Notification* FindAutoActivate(std::int32_t minimum_severity, bool network);
+    // Linux XP2 RVA 0x2d30ec0
+    [[nodiscard]] static Notification* FindAutoActivate(auto&& entries, std::int32_t minimum_severity,
+                                                        bool network) {
+        Notification* first = nullptr;
+        for (auto* record : entries) {
+            if (!record || !record->IsAutoActivate(network)) continue;
+            const auto severity = std::bit_cast<std::int32_t>(record->GetSeverity());
+            if (!record->bypass_severity && severity < minimum_severity) continue;
+            if (record->IsLocked()) return record;
+            if (!first && !record->HasBeenActivated()) first = record;
+        }
+        return first;
+    }
     [[nodiscard]] bool CanUserDismiss(std::uint32_t id) const;
-    void Add(Notification record, const PlayerDecisions& player, NotificationEffects& effects);
+    NotificationTarget Add(Notification record, const PlayerDecisions& player, NotificationEffects& effects);
+    void ExpireAllSupersededBy(const Notification& incoming);
     bool Activate(std::int32_t player, std::uint32_t id, bool activation_flag, NotificationEffects& effects);
     bool Dismiss(std::int32_t player, std::uint32_t id, NotificationEffects& effects);
     void DismissExpired(const PlayerDecisions& player, NotificationEffects& effects);
@@ -174,12 +323,15 @@ struct PlayerNotifications {
     bool operator==(const PlayerNotifications&) const = default;
 };
 
-// Auto-notify definitions in registration order, after definition lookup.
+// Resolved notification definition. Preserve registration order for automatic updates.
 struct AutoDecision {
     DecisionType kind;
     std::uint32_t severity;
     bool auto_activate;
     bool force_offline_activation = false;
+    bool auto_notify = true;
+    bool expires_this_turn = false, expires_next_turn = false;
+    std::uint32_t group = 0xb6fa1284;
 };
 
 struct NotificationUpdate {
@@ -189,10 +341,39 @@ struct NotificationUpdate {
     bool network = false;
     bool play_by_cloud = false;
     std::int32_t local_player = -1;
+    bool game_uninitializing = false;
+    // Optional override of the manager's virtual Create call.
+    std::function<std::optional<Notification>(const AutoDecision&, const PlayerDecisions&)> create{};
 };
 
 struct NotificationManager {
     std::array<PlayerNotifications, 64> players{};
+
+    using Creator = std::function<std::optional<Notification>(
+        const AutoDecision&, const PlayerDecisions&, const NotificationRequest&)>;
+    std::map<DecisionType, Creator> creators;
+    std::shared_ptr<NotificationPool> base_pool;
+    bool initialized = false;
+    bool game_attached = false;
+
+    // Local convenience for existing turn bindings.
+    NotificationManager() { Initialize(); }
+    void Initialize(bool has_game = true);
+    void Uninitialize();
+    // Linux XP2 RVA 0x2d2ef40
+    [[nodiscard]] bool IsInitialized() const { return initialized; }
+    [[nodiscard]] bool AcceptsNotifications(const NotificationUpdate&) const;
+    [[nodiscard]] PlayerNotifications& EditPlayerNotifications(std::int32_t player);
+    [[nodiscard]] const PlayerNotifications& GetPlayerNotifications(std::int32_t player) const;
+    [[nodiscard]] std::optional<Notification> Create(const AutoDecision&, const PlayerDecisions&,
+                                                     const NotificationUpdate&,
+                                                     const NotificationRequest& = {}) const;
+    NotificationTarget Send(std::optional<Notification>, bool has_definition, const PlayerDecisions&,
+                            const NotificationUpdate&, NotificationEffects&);
+    void SendAutoNotify(const PlayerDecisions&, const NotificationUpdate&, NotificationEffects&);
+    void ProcessAutoActivate(std::int32_t player, const NotificationUpdate&, NotificationEffects&);
+    void DismissExpired(const PlayerDecisions&, NotificationEffects&);
+    void Cleanup(std::int32_t player);
 
     [[nodiscard]] const Notification* Find(NotificationTarget target) const;
     bool Activate(NotificationTarget target, NotificationEffects& effects);

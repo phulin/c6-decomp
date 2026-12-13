@@ -1,4 +1,7 @@
 #include "c6/blocking.hpp"
+#include "c6/diplomacy_messages.hpp"
+#include "c6/deal_messages.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/policies.hpp"
 
 #include <array>
@@ -19,12 +22,16 @@ void expect(bool condition, const char* message) {
 
 struct Events final : NotificationEffects {
     std::vector<std::string> trace;
+    std::function<void(const Notification&, bool)> on_activated{};
+    std::function<void(const Notification&)> on_added{};
     const std::int32_t* observed_state = nullptr;
 
     void Added(std::int32_t player, const Notification& record) override {
+        if (on_added) on_added(record);
         trace.push_back("add " + std::to_string(player) + "/" + std::to_string(record.id));
     }
     void Activated(std::int32_t player, const Notification& record, bool activation_flag) override {
+        if (on_activated) on_activated(record, activation_flag);
         expect(record.activated, "activated before event");
         trace.push_back(std::string(activation_flag ? "activate(true) " : "activate(false) ") +
                         std::to_string(player) + "/" + std::to_string(record.id));
@@ -38,6 +45,70 @@ struct Events final : NotificationEffects {
         trace.push_back("change " + std::to_string(previous) + "/" + std::to_string(current));
     }
 };
+
+void test_initialization() {
+    const std::uint32_t hashes[]{0xfbd0c5d4, 0x28f649bb, 0x386ff61e, 0xba9f3062, 0x6e897878};
+    for (std::uint32_t i = 0; i < 5; ++i) {
+        expect(Notification::GetSeverityTypeFromHash(hashes[i]) == i &&
+               Notification::GetSeverityTypeFromHash(i) == i, "severity mapping");
+    }
+    expect(Notification::GetSeverityTypeFromHash(5) == UINT32_MAX, "unknown severity");
+    auto record = Notification::Construct(17);
+    expect(record.type == 17 && record.count == -1 && record.group == 0xb6fa1284 &&
+           record.GetID() == NotificationTarget{-1, 38, UINT32_MAX} &&
+           record.target.type == 0 && !record.location.IsValid(), "fresh construction");
+    record.component_type = 39;
+    record.SetID(2, 7);
+    record.SetPlayerID(3);
+    expect(record.GetID() == NotificationTarget{3, 39, 7}, "preserved component type");
+    record.target = {4, 16, 2};
+    record.locks = 1;
+    record.dismissed = record.activated = true;
+    PlayerDecisions player{.player = -1, .turn = 11, .previously_active_this_turn = true};
+    record.Initialize(18, player, false, nullptr);
+    expect(record.type == 18 && record.count == 1 && record.GetID() == NotificationTarget{3, 39, 7}
+           && record.target == NotificationTarget{-1, 16, UINT32_MAX} && !record.IsDismissed() &&
+           !record.HasBeenActivated() && !record.IsLocked() && !record.automatic, "reused instance");
+    player.player = 1;
+    AutoDecision def{DecisionType::ChooseTech, 2, true};
+    def.expires_this_turn = def.expires_next_turn = true;
+    NotificationParameters p{.location = NotificationParameters::Coordinates{3, {}},
+                             .auto_activate = false, .bypass_severity = true, .group = 9,
+                             .severity = 17, .check_expiry_on_add = true, .expire_delta = -1};
+    record.Initialize(18, player, true, &def, p);
+    expect(record.owner == 1 && record.id == 7 && record.group == 9 && record.severity == 2 &&
+           !record.location.IsValid() && record.automatic && !record.auto_activate && record.bypass_severity &&
+           record.check_expiry_on_add && record.expire_delta == 2, "definition and parameter precedence");
+    p.location = NotificationParameters::Coordinates{3, 6};
+    p.target = NotificationTarget{2, 3, 4};
+    p.severity = hashes[4];
+    p.auto_activate.reset();
+    p.expire_delta = 9;
+    p.expires_this_turn = p.expires_next_turn = true;
+    p.can_user_dismiss = false;
+    p.allow_duplicates = true;
+    p.duplicate_key = 0;
+    record.Initialize(18, player, false, nullptr, p);
+    expect(record.auto_activate && record.severity == 4 && record.expire_delta == 3 &&
+           record.location == PlotCoord{3, 6} && record.target == *p.target && !record.can_user_dismiss &&
+           record.allow_duplicates && record.duplicate_key == 0, "converted parameters and next-turn override");
+    p.location = PlotCoord{-9999, 8};
+    p.expires_this_turn = p.expires_next_turn = false;
+    p.expire_delta = INT32_MAX;
+    record.Initialize(18, player, false, nullptr, p);
+    expect(record.expire_delta == INT32_MIN && record.location.y == 8, "wrapped delta, typed location");
+    p.location = 5;
+    const Map map(4, 4, false, false);
+    record.Initialize(18, player, false, nullptr, p, &map);
+    record.SetAddedTurn(player);
+    expect(record.location == PlotCoord{1, 1} && record.added_turn == 11, "map location and turn");
+    Events events;
+    record.Activate(1, true, events);
+    record.Dismiss(1, events);
+    record.Dismiss(1, events);
+    expect(record.IsDismissed() && events.trace == std::vector<std::string>{
+        "activate(true) 1/7", "dismiss 1/7", "dismiss 1/7"}, "direct instance events are unconditional");
+}
 
 void test_unit_counts() {
     const std::array units{
@@ -62,6 +133,7 @@ void test_unit_counts() {
     expect(counts == UnitCounts{}, "counter wrap");
 
     PlayerDecisions player{.player = 1, .human = true, .units = units};
+    expect(player.CommandUnitCounts() == UnitCounts{9, 6, 3, 3}, "four command counters");
     expect(player.CommandUnitCount() == 3, "movable minus excluded");
     Notification command;
     command.InitializeDecision(DecisionType::CommandUnits, player);
@@ -71,7 +143,7 @@ void test_unit_counts() {
     player.units = player.units.subspan(1);
     expect(command.IsExpired(player) && command.IsValidForPhase(player), "command count changed");
     player.human = false;
-    expect(player.CommandUnitCount() == 0, "NPC command count is empty");
+    expect(player.CommandUnitCounts() == UnitCounts{} && player.CommandUnitCount() == 0, "NPC command count is empty");
     command.InitializeDecision(DecisionType::CommandUnits, player);
     expect(command.IsExpired(player), "zero even when count matches");
     player.human = true;
@@ -102,6 +174,10 @@ void test_decisions() {
         expect(record.IsNeeded(player) && !record.IsExpired(player) && record.IsValidForPhase(player),
                "unselected decisions");
     }
+    auto same = city;
+    expect(same.IsDuplicate(city), "production compares the base fields");
+    same.target.id = 70;
+    expect(!same.IsDuplicate(city), "different production target");
     cities[1].delayed_death = true;
     expect(city.IsExpired(player), "city dying");
     city.target.id = 70;
@@ -212,6 +288,72 @@ void test_fill_civic_slot() {
     expect(record.IsExpired(player), "ordinary rule requires positive openings");
 }
 
+void test_government() {
+    policies::Rules rules;
+    rules.governments = {{{}, 5}};
+    policies::PlayerPolicies state(rules);
+    civics::GameCulture game;
+    civics::PlayerCulture culture(game);
+    research::GameTechs technologies;
+    research::PlayerTechs techs(technologies);
+    policies::Context context{rules, game, culture, technologies, techs};
+    const PolicyDecision decision{state, context};
+    const std::array cities{CityDecision{6, false, false}};
+    const bool changes[]{false, true};
+    PlayerDecisions player{.player = 0, .turn = 2, .human = true, .policies = &decision,
+                           .start_turn = 1, .has_era = true, .starting_government_changes = changes};
+    Notification record;
+    ConsiderGovernmentChange::Initialize(record);
+    expect(record.type == 0xb6bfb191 && record.blocking == 0x57bcfe42 && !record.can_user_dismiss &&
+           record.check_expiry_on_add && !player.GetStartingGovernmentNotification(), "missing start era");
+    player.has_start_era = true;
+    expect(player.GetStartingGovernmentNotification() && ConsiderGovernmentChange::IsExpired(player),
+           "starting government still requires city");
+    player.cities = cities;
+    expect(!record.IsNeeded(player), "must complete a civic even for starting change");
+    culture.completed_this_turn = true;
+    expect(record.IsNeeded(player) && !ConsiderGovernmentChange::IsValidForPhase(player),
+           "early change with no unlock");
+    ++player.turn;
+    expect(!player.GetStartingGovernmentNotification() && !record.IsNeeded(player), "past second turn");
+    culture.completed_civic = 5;
+    player.strategic_commands = true;
+    expect(record.IsNeeded(player) && ConsiderGovernmentChange::IsValidForPhase(player),
+           "unlock in strategic phase");
+    using initialization::MakeHash;
+    const AutoDecision stock[]{{DecisionType::ChooseTech, MakeHash("HIGH"), false},
+                               {DecisionType::CommandUnits, MakeHash("LOW"), false},
+                               {DecisionType::CityRangeAttack, MakeHash("LOW"), false},
+                               {DecisionType::ConsiderGovernmentChange, MakeHash("MID"), false},
+                               {DecisionType::FillCivicSlot, MakeHash("MID"), false},
+                               {DecisionType::ChooseCivic, MakeHash("HIGH"), false}};
+    const UnitDecision units[]{{.can_move = true, .ready_to_move = true}};
+    player.units = units;
+    player.more_civics = player.more_to_research = player.tactical_commands = true;
+    NotificationManager manager;
+    Events events;
+    const NotificationUpdate update{.automatic = stock, .configured_human = true};
+    manager.Update(player, update, events);
+    auto& owner = manager.players[0];
+    expect(owner.records.size() == 4 && owner.Find(0)->type == 0x592df4c8 &&
+           owner.Find(1)->type == 0xfe4d413d && owner.Find(2)->type == 0xb6bfb191 &&
+           owner.Find(3)->type == 0xe1d3d3ac && owner.Find(2)->severity > owner.Find(1)->severity &&
+           manager.GetEndTurnBlocking(player) == owner.Find(0)->blocking, "stock order and high tie");
+    player.more_civics = player.more_to_research = false;
+    manager.Update(player, update, events);
+    expect(manager.GetEndTurnBlocking(player) == record.blocking, "government overtakes unit orders");
+    culture.government_change_considered = true;
+    manager.Update(player, update, events);
+    expect(owner.records.size() == 1 && manager.GetEndTurnBlocking(player) == 0x0169297f,
+           "only unit orders remain");
+    expect(record.IsExpired(player), "considered change");
+    player.turn = INT32_MIN;
+    player.start_turn = INT32_MAX;
+    expect(player.GetStartingGovernmentNotification(), "elapsed turn wraps");
+    player.human = false;
+    expect(!player.GetStartingGovernmentNotification(), "requires human");
+}
+
 void test_queries() {
     NotificationManager manager;
     PlayerDecisions player{.player = 63, .human = true, .more_to_research = true};
@@ -220,6 +362,7 @@ void test_queries() {
     const std::array cities{CityDecision{4, false, true}};
     player.cities = cities;
     Notification tech{.severity = UINT32_MAX};
+    expect(tech.GetSeverity() == UINT32_MAX && Notification{}.GetSeverity() == 0, "raw severity");
     tech.InitializeDecision(DecisionType::ChooseTech, player);
     owner.records = {tech, Notification{.type = 3, .severity = 3, .blocking = 1, .id = 4},
                      Notification{.type = 3, .severity = 3, .blocking = 2, .id = 5},
@@ -255,6 +398,7 @@ void test_records() {
     Events events;
     PlayerDecisions player{.player = 1, .turn = 4};
     Notification candidate{.type = 8, .duplicate_key = 3};
+    owner.Initialize(1);
     owner.next_id = UINT32_MAX;
     owner.Add(candidate, player, events);
     const auto& first = owner.records.front();
@@ -273,7 +417,7 @@ void test_records() {
     candidate.target.owner = -1;
     candidate.location.x = 3;
     expect(!candidate.IsDuplicate(first), "location equality");
-    candidate.location.x = -1;
+    candidate.location = PlotCoord::Default();
     candidate.added_turn = 2;
     owner.Add(candidate, player, events);
     expect(owner.Find(0)->added_turn == 2, "preserved added turn");
@@ -370,16 +514,272 @@ void test_component_ids() {
            "manager activation flag false and dismissal independent of user predicate");
 }
 
+void test_manager() {
+    NotificationManager manager;
+    Events events;
+    const PlayerDecisions player{.player = 5, .turn = 8};
+    const AutoDecision def{DecisionType::ChooseTech, 2, true};
+    NotificationUpdate update{.configured_human = true, .turn_active = true, .play_by_cloud = true,
+                              .local_player = 5};
+    expect(manager.IsInitialized() && manager.AcceptsNotifications(update), "default registration");
+    for (int i = 0; i < 64; ++i)
+        expect(manager.GetPlayerNotifications(i).owner == i &&
+               !manager.EditPlayerNotifications(i).next_id, "initialized owner and counter");
+    auto& owner = manager.EditPlayerNotifications(5);
+    owner.Add(Notification{}, player, events);
+    owner.Initialize(7);
+    expect(!owner.next_id && owner.records.size() == 1, "owner initialization leaves records");
+    expect(owner.Add({}, player, events) == NotificationTarget{7, 38, 0}, "collection owns the ID");
+    owner.Uninitialize();
+    expect(owner.records.empty() && owner.owner == 7 && owner.next_id == 1, "release without resetting ID");
+    manager.Uninitialize();
+    expect(!manager.IsInitialized() && !manager.AcceptsNotifications(update) &&
+           !manager.Create(def, player, update), "uninitialized guards");
+    manager.Initialize(false);
+    expect(owner.owner == 5 && !owner.next_id && !manager.game_attached, "fresh owner array without game");
+    update.game_uninitializing = true;
+    expect(!manager.AcceptsNotifications(update) && !manager.Create(def, player, update), "game teardown");
+    update.game_uninitializing = false;
+    update.configured_human = false;
+    expect(!manager.AcceptsNotifications(update) && manager.Create(def, player, update)->blocking,
+           "creation alone does not require configured human");
+    update.configured_human = true;
+    const NotificationRequest request{.automatic = false, .parameters = {
+        .target = NotificationTarget{5, 2, 6}, .auto_activate = false, .expire_delta = 7}};
+    const auto manual = manager.Create(def, player, update, request);
+    expect(!manual->automatic && !manual->auto_activate && manual->target.id == 6 &&
+           !manual->expire_delta, "manual subclass overrides after parameters");
+    manager.creators[def.kind] = [](const auto&, const auto&, const auto&) -> std::optional<Notification> { return {}; };
+    auto generic = Notification::Create(manager.base_pool, def, player, true, request);
+    expect(generic.expire_delta == 7 && !generic.automatic && !generic.auto_activate,
+           "manual base keeps the supplied deadline");
+    auto fallback = manager.Create(def, player, update);
+    expect(fallback && fallback->base_only && !fallback->blocking && !fallback->IsExpired(player) &&
+           fallback->IsValidForPhase(player), "null subclass goes through base");
+    manager.creators.erase(def.kind);
+    expect(manager.Create(def, player, update)->base_only, "missing registration falls back");
+    events.trace.clear();
+    expect(!manager.Send({}, true, player, update, events).IsValid() &&
+           !manager.Send(std::move(fallback), false, player, update, events).IsValid() &&
+           manager.base_pool->available.size() == 1, "send rejects missing record and missing definition");
+    auto automatic = std::array{def, def, def};
+    automatic[0].auto_notify = false;
+    update.automatic = automatic;
+    int attempts = 0;
+    update.create = [&](const AutoDecision& d, const PlayerDecisions& p) -> std::optional<Notification> {
+        if (++attempts == 1) return {};
+        return manager.Create(d, p, update);
+    };
+    manager.SendAutoNotify(player, update, events);
+    expect(attempts == 2 && owner.next_id == 1 && owner.Find(0)->automatic, "skip unflagged and null");
+    update.create = {};
+    manager.Update(player, update, events);
+    expect(events.trace == std::vector<std::string>{"add 5/0"} && owner.records.size() == 1 &&
+           manager.base_pool->available.size() == 1, "cloud without attached game skips activation");
+    manager.ProcessAutoActivate(5, update, events);
+    expect(owner.Find(0)->activated && events.trace.back() == "activate(false) 5/0", "direct activation");
+    Notification base{.type = 6, .added_turn = 4, .expire_delta = 1};
+    expect(manager.Send(base, true, player, update, events) == NotificationTarget{5, 38, 1} &&
+           !manager.Send(base, true, player, update, events).IsValid(), "manual send and duplicate");
+    owner.records.push_back({.type = static_cast<std::uint32_t>(DecisionType::FillCivicSlot),
+                             .dismissed = true, .id = 88});
+    owner.records.push_back({.added_turn = 8, .expire_delta = 1, .id = 89});
+    events.trace.clear();
+    owner.DismissExpired(player, events);
+    manager.DismissExpired(player, events);
+    expect(events.trace == std::vector<std::string>{"dismiss 5/1"} && owner.records.size() == 4 &&
+           !owner.Find(89)->dismissed, "dismissal skips already dismissed before expiry check");
+    manager.Cleanup(5);
+    expect(owner.records.size() == 2 && !owner.Find(88) && !owner.Find(1), "cleanup dispatch");
+    owner.Find(89)->added_turn = 7;
+    update.game_uninitializing = true;
+    manager.Update(player, update, events);
+    expect(!owner.Find(89) && events.trace.back() == "dismiss 5/89", "teardown still performs upkeep");
+}
+
+void test_pool() {
+    auto pool = std::make_shared<NotificationPool>();
+    const AutoDecision def{DecisionType::CommandUnits, 1, false};
+    const PlayerDecisions player{.player = 1};
+    auto a = Notification::Create(pool, def, player, false);
+    auto b = Notification::Create(pool, def, player, false);
+    a.id = 2;
+    b.id = 3;
+    b.target.type = 16;
+    a.Release();
+    b.Release();
+    expect(pool->available.size() == 2 && !pool->available.back().pool && !a.pool && !b.pool,
+           "pool clears backlinks");
+    auto recycled = Notification::Create(pool, def, player, false);
+    expect(recycled.id == 3 && recycled.target.type == 16 && recycled.count == 0 &&
+           recycled.pool == pool && pool->available.front().id == 2, "last in first out and overrides");
+    PlayerNotifications owner;
+    owner.records.push_back(std::move(recycled));
+    owner.Uninitialize();
+    expect(pool->available.size() == 2 && owner.records.empty(), "uninitialization releases live records");
+}
+
+void test_supersession() {
+    using D = DiplomacyNotification;
+    expect(D::IsStatementTypeInGroup(0x07ad627c, 0x054a5044) &&
+           D::IsStatementTypeInGroup(0x07ad627c, 0x01be2108) &&
+           D::IsStatementTypeInGroup(0x134ca13e, 0x2a94d35d) &&
+           D::IsStatementTypeInGroup(0x9ba93cc2, 0x80f49d23) &&
+           D::IsStatementTypeInGroup(0x7e1dc89c, 0x8aafc584) &&
+           !D::IsStatementTypeInGroup(0x07ad627c, 0), "statement groups");
+    NotificationManager manager;
+    Events events;
+    diplomacy::Manager game;
+    messages::Manager queue;
+    deals::Context deals;
+    auto& owner = manager.players[0];
+    auto& recipient = game.players[0];
+    recipient.notifications = &owner;
+    game.players[1].notifications = &manager.players[1];
+    game.notification_effects = &events;
+    PlayerDecisions player{.player = 0, .turn = 8};
+    std::optional<std::int32_t> war;
+    const auto changed = [&](int, int) { return war; };
+    auto& fields = recipient.notice_statements[0];
+    fields = {{0x9c594aff, 1}, {0x18383f56, 0}, {0xbaef29be, 0x07ad627cu}};
+    auto& first = recipient.notices[0];
+    D old{game, first, fields, queue, deals, changed};
+    auto& incoming = recipient.notice_statements[1];
+    auto& second = recipient.notices[1];
+    D next{game, second, incoming, queue, deals, changed};
+    expect(next.GetStatementType() == UINT32_MAX, "missing statement type");
+    incoming = fields;
+    Notification a{.added_turn = 8, .owner = 0};
+    old.Initialize(a);
+    Notification b{.added_turn = 8, .owner = 0};
+    next.Initialize(b);
+    expect(a.target == NotificationTarget{1, 18, 0} && !a.IsDuplicate(b) && !a.can_user_dismiss &&
+           !a.IsValidForPhase(player) && old.IsNeeded() && !old.IsExpired(a), "session initialization");
+    player.strategic_commands = true;
+    expect(a.IsValidForPhase(player), "session strategic phase");
+    old.ExpireIfSupersededBy(a, b);
+    expect(!first.expired, "protected group survives same turn");
+    b.added_turn = 9;
+    incoming.front().second = 2;
+    a.ExpireIfSupersededBy(b);
+    expect(!first.expired, "different sender retained");
+    incoming.front().second = 1;
+    owner.Add(a, player, events);
+    events.on_added = [&](const Notification& r) {
+        expect(r.id == 1 && owner.Find(1) == &r && !first.expired, "report before supersession");
+    };
+    owner.Add(b, player, events);
+    events.on_added = {};
+    expect(first.expired && !second.expired && !owner.Find(0)->dismissed, "later protected notice wins");
+    manager.DismissExpired(player, events);
+    expect(events.trace.back() == "dismiss 0/0", "deferred dismissal");
+    first.expired = false;
+    incoming.back().second = 0xd69a0de2u;
+    owner.Find(1)->added_turn = 7;
+    owner.ExpireAllSupersededBy(*owner.Find(1));
+    expect(first.expired && !second.expired, "dismissed receiver visited, same object skipped");
+    war = 7;
+    expect(next.IsExpired(*owner.Find(1)), "war invalidates same-turn unprotected statement");
+    war = 8;
+    first.expired = false;
+    expect(!old.IsExpired(a), "protected at war change");
+    war = 9;
+    expect(old.IsExpired(a), "war postdates notice");
+    war.reset();
+    game.players[1].alive = false;
+    expect(!old.IsExpired(a) && next.IsExpired(b), "sender death exception");
+    recipient.alive = false;
+    expect(old.IsExpired(a), "both dead");
+    recipient.alive = game.players[1].alive = recipient.active = true;
+    expect(manager.Activate({0, 38, 1}, events) && second.expired && !owner.Find(1)->activated &&
+           queue.HasPendingMessages(), "session activation restores via queue");
+    owner.Find(1)->auto_activate = true;
+    bool stalled = false;
+    try {
+        manager.ProcessAutoActivate(0, {.configured_human = true, .turn_active = true}, events);
+    } catch (const std::logic_error&) {
+        stalled = true;
+    }
+    expect(stalled, "unsupported non-progressing activation loop is explicit");
+    Notification base;
+    base.OnAdd();
+    base.ExpireIfSupersededBy(b);
+    expect(base == Notification{}, "base hooks have no effects");
+}
+
+void test_deal_notice() {
+    diplomacy::Manager game;
+    messages::Manager queue;
+    deals::Context deals;
+    NotificationManager manager;
+    Events events;
+    game.notification_effects = &events;
+    for (int i : {0, 1}) game.players[i].notifications = &manager.players[i];
+    auto& recipient = game.players[0];
+    auto& fields = recipient.notice_statements[4];
+    auto& info = recipient.notices[4];
+    info = {1, deal_messages::make_deal, 5};
+    DiplomacyNotification binding{game, info, fields, queue, deals, [](int, int) { return std::nullopt; }};
+    diplomacy::Statement statement{1, 0, deal_messages::make_deal};
+    statement.DealToVariants(fields);
+    Notification record{.id = 4, .owner = 0};
+    binding.Initialize(record);
+    expect(!binding.IsNeeded() && !DiplomacyNotification::HasDealItems(statement), "empty offer");
+    deals::Instance offer{deals, 1, 0};
+    deal_messages::SetDeal(statement, offer);
+    statement.DealToVariants(fields);
+    expect(binding.IsNeeded() && DiplomacyNotification::HasDealItems(statement), "serialized offer");
+    bool locked = false;
+    deals.reject = [&](deals::Reason) { locked = record.IsLocked(); };
+    expect(binding.IsExpired(record) && locked && !record.IsLocked(), "invalid offer under temporary lock");
+    manager.players[0].records.push_back(record);
+    manager.players[1].records.push_back({.type = 0xe661da67, .id = 4});
+    game.players[1].notices[4] = {0, deal_messages::make_deal, 5};
+    binding.RemoveOlderPendingNotificationsForAction(0x00eb1858, 1, 0, record.GetID());
+    expect(!manager.players[0].Find(4)->dismissed && manager.players[1].Find(4)->dismissed,
+           "exclusion belongs to only one owner");
+    game.pending_deals = {{1, 0}, {0, 1}};
+    binding.OnNotificationAdded(nullptr);
+    expect(game.pending_deals.size() == 2, "null notification");
+    binding.OnNotificationAdded(&record);
+    expect(game.pending_deals.size() == 1 && game.pending_deals.front().first == 0,
+           "removed directed pending deal");
+    game.pending_deals.push_back({1, 0});
+    statement.type = deal_messages::make_demand;
+    statement.DealToVariants(fields);
+    expect(!binding.IsExpired(record), "demands do not run offer validity");
+    record.OnAdd();
+    expect(game.pending_deals.size() == 1, "session add dispatch");
+}
+
 void test_auto_activate() {
+    Notification lock;
+    expect(!lock.IsLocked() && lock.ReleaseLock() == 0 && lock.GetLock() == 1 &&
+           lock.IsLocked() && lock.GetLock() == 2 && lock.ReleaseLock() == 1, "nested locks");
+    lock.locks = INT32_MAX;
+    expect(lock.GetLock() == INT32_MIN && !lock.IsLocked() && lock.ReleaseLock() == 0,
+           "signed lock rollover and clamp");
     Notification forced{.force_offline_activation = true};
     expect(forced.IsAutoActivate(false) && !forced.IsAutoActivate(true), "offline definition override");
+    expect(!forced.HasBeenActivated(), "definition does not mark activation");
     forced.activated = true;
-    expect(forced.IsAutoActivate(true), "already activated remains eligible");
+    expect(forced.HasBeenActivated() && forced.IsAutoActivate(true), "already activated remains eligible");
+    NotificationManager rescan;
+    Events changed;
+    auto& records = rescan.players[1].records;
+    records = {{.dismissed = true, .auto_activate = true, .id = 6}, {.auto_activate = true, .id = 7}};
+    changed.on_activated = [&](const Notification&, bool) { records.back().GetLock(); };
+    rescan.ProcessAutoActivate(1, {.configured_human = true, .turn_active = true}, changed);
+    expect(records.front().HasBeenActivated() && !records.back().HasBeenActivated() &&
+           records.back().IsLocked(), "dismissed candidate activated and synchronous lock seen on rescan");
     NotificationManager manager;
     Events events;
     auto& owner = manager.players[0];
     owner.records = {Notification{.severity = 3, .auto_activate = true, .id = 1},
                      Notification{.severity = 4, .locks = 1, .activated = true, .id = 2}};
+    Notification* entries[]{nullptr, &owner.records.front(), nullptr, &owner.records.back()};
+    expect(PlayerNotifications::FindAutoActivate(entries, 3, true) == entries[3],
+           "nulls skipped before and after the first candidate");
     expect(owner.FindAutoActivate(3, true) == &owner.records.back(), "activated lock preempts earlier match");
     PlayerDecisions player{.player = 0};
     NotificationUpdate update{.configured_human = true, .turn_active = true, .network = true};
@@ -401,18 +801,94 @@ void test_auto_activate() {
            !owner.FindAutoActivate(0, true), "signed threshold and override");
 }
 
+void captured() {
+    NotificationManager manager;
+    std::int32_t player, threshold;
+    bool network;
+    std::uint32_t next;
+    if (!(std::cin >> player >> next >> network >> threshold)) throw std::runtime_error("missing gates");
+    auto& owner = manager.EditPlayerNotifications(player);
+    owner.next_id = next;
+    std::map<std::string, std::shared_ptr<NotificationPool>> pools;
+    std::uint64_t bits;
+    while (std::cin >> bits) {
+        auto& n = owner.records.emplace_back();
+        n.SetID(static_cast<std::int16_t>(bits), bits >> 32);
+        n.component_type = static_cast<std::int16_t>(bits >> 16);
+        std::string pool;
+        if (!(std::cin >> n.type >> n.severity >> n.blocking >> n.locks >> n.dismissed >>
+              n.auto_activate >> n.activated >> n.force_offline_activation >> n.bypass_severity >> pool))
+            throw std::runtime_error("incomplete capture");
+        if (!pools[pool]) pools[pool] = std::make_shared<NotificationPool>();
+        n.pool = pools.at(pool);
+    }
+    const auto write = [](const Notification& n) {
+        std::cout << n.GetID().GetBits() << ' ' << n.type << ' ' << n.GetSeverity() << ' '
+                  << n.blocking << ' ' << n.locks << ' ' << n.IsDismissed() << ' ' << n.auto_activate
+                  << ' ' << n.HasBeenActivated();
+    };
+    const auto initial = owner;
+    Events events;
+    events.on_activated = [](const Notification& record, bool flag) {
+        std::cout << "activate " << record.GetID().GetBits() << ' ' << flag << '\n';
+    };
+    for (;;) {
+        for (const auto& n : owner.records) {
+            std::cout << "read ";
+            write(n);
+            std::cout << ' ' << n.IsAutoActivate(network) << '\n';
+        }
+        auto* selected = owner.FindAutoActivate(threshold, network);
+        const auto id = selected ? selected->GetID().GetBits() : 0;
+        std::cout << "selected " << id << '\n';
+        if (!selected || selected->IsLocked()) break;
+        selected->Activate(player, false, events);
+    }
+    const auto activated = owner;
+    owner = initial;
+    Events manager_events;
+    manager.ProcessAutoActivate(player, {.configured_human = true, .turn_active = true, .network = network},
+                                manager_events);
+    expect(owner == activated && manager_events.trace == events.trace,
+           "activation manager matches the individual scans");
+    owner.Cleanup();
+    std::cout << "next " << owner.next_id << '\n';
+    for (const auto& n : owner.records) {
+        std::cout << "live ";
+        write(n);
+        std::cout << '\n';
+    }
+    for (const auto& [name, pool] : pools) {
+        for (const auto& n : pool->available) {
+            std::cout << "pool " << name << ' ';
+            write(n);
+            std::cout << ' ' << bool(n.pool) << '\n';
+        }
+    }
+}
+
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
     try {
+        if (argc == 2 && std::string_view(argv[1]) == "--captured") {
+            captured();
+            return 0;
+        }
+        test_initialization();
         test_unit_counts();
         test_decisions();
         test_fill_civic_slot();
+        test_government();
         test_queries();
         test_records();
         test_set_blocker();
         test_refresh();
         test_component_ids();
+        test_manager();
+        test_pool();
+        test_supersession();
+        test_deal_notice();
         test_auto_activate();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

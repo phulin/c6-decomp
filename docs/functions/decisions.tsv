@@ -12,8 +12,12 @@ rva	implementation	test	status	limits
 0x2400670	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	City survival predicate
 0x2400680	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	Typed unit survival predicate
 0x24006c0	c6::victory::PlayerDefaultDefeat::Test	tests/victory.cpp CheckRoster	implemented	Wildcard unit survival predicate
+0x2722dd0	c6::Notification::IsDismissed	tests/blocking.cpp test_initialization	implemented	Dismissal flag.
+0x2722e10	c6::Notification::GetID	tests/blocking.cpp test_initialization	implemented	Component field widths retained.
 0x27a9f20	c6::UnitCounts::UnitCounts	tests/blocking.cpp test_unit_counts	implemented	Zero initialization of all four counters
 0x2907400	c6::victory::Find	tests/victory.cpp CheckSetup	implemented	Victory index or unsigned type hash for dense unique definitions
+0x2913620	c6::DiplomacyNotification::IsStatementTypeInGroup	tests/blocking.cpp test_supersession	implemented	Five groups keyed by statement hash.
+0x291b100	c6::DiplomacyNotification::HasDealItems	tests/blocking.cpp test_deal_notice	implemented	Tests for a nonempty deal field map.
 0x295c6c0	c6::victory::VictoryManager::HandlePlayerDefeat	tests/victory.cpp CheckDefeat	implemented	Index-only defeat lookup folded into the bounds check
 0x295c6e0	c6::victory::Find	tests/victory.cpp CheckSetup	implemented	Defeat index or unsigned type hash for dense unique definitions
 0x295c8e0	c6::victory::VictoryManager::HandleTeamVictory	tests/victory.cpp CheckVictory	implemented	Index-only victory lookup folded into the bounds check
@@ -50,15 +54,20 @@ rva	implementation	test	status	limits
 0x2a34710	c6::victory::VictoryManager::HandlePlayerDefeat	tests/victory.cpp CheckDefeat	implemented	Defeated team's victory removal predicate
 0x2a34720	c6::victory::VictoryManager::HandlePlayerDefeat	tests/victory.cpp CheckDefeat	implemented	Defeated player's requirement removal predicate
 0x2a34730	c6::victory::VictoryManager::HandlePlayerDefeat	tests/victory.cpp CheckDefeat	implemented	Multiple-team requirement removal predicate
-0x2ab70e0	c6::PlayerNotifications::FindAutoActivate	tests/blocking.cpp test_auto_activate	implemented	Positive lock predicate
+0x2a59e30	c6::PlayerDecisions::GetFirstRangedAttackCityID	tests/city_range_attack.cpp range_notification	implemented	Ordered center lookups supplied. Calls the live command manager.
+0x2aa9300	c6::DiplomacyNotification::RemoveOlderPendingNotificationsForAction	tests/blocking.cpp test_deal_notice	implemented	Both directions using the existing dismissal scans.
+0x2ab70e0	c6::Notification::IsLocked	tests/blocking.cpp test_auto_activate	implemented	Positive signed lock count.
+0x2b2bf50	c6::PlayerDecisions::GetStartingGovernmentNotification	tests/blocking.cpp test_government	implemented	Resolved era rows and ordered government change flags supplied.
 0x2b5bd70	c6::NotificationManager::UpdateEndTurnBlockingState	tests/blocking.cpp test_refresh	implemented	Caller passes refresh for an incomplete turn
 0x2b5be10	c6::NotificationManager::SetEndTurnBlockingState	tests/blocking.cpp test_set_blocker	implemented	State change and local event dispatch
 0x2b5c0d0	c6::GetUnitCounts	tests/blocking.cpp test_unit_counts	implemented	Caller supplies stable unit and formation predicates
 0x2c27600	c6::victory::DefeatUnit::GetMaxDamage	tests/victory.cpp CheckRoster	implemented	Caller supplies converted dynamic override and global maximum
+0x2c75900	c6::DiplomacyNotification::OnNotificationAdded	tests/blocking.cpp test_deal_notice	implemented	Null receiver or directed update through the existing deal and notice scans.
+0x2cd05c0	c6::Notification::GetSeverity	tests/blocking.cpp test_queries	implemented	Raw 32-bit field. Consumers choose signed or unsigned comparison.
 0x2d29200	c6::Notification::IsValidForPhase	tests/blocking.cpp test_queries	implemented	Base records always qualify
 0x2d297a0	c6::Notification::InitializeDecision	tests/blocking.cpp test_decisions	implemented	Sets production type on a fresh record
 0x2d297c0	c6::Notification::InitializeDecision	tests/blocking.cpp test_decisions	implemented	Production overrides on a definition-initialized record
-0x2d297f0	c6::Notification::IsDuplicate	tests/blocking.cpp test_records	partial	Production delegates to the tested base comparison. No production duplicate case.
+0x2d297f0	c6::Notification::IsDuplicate	tests/blocking.cpp test_decisions	implemented	Production delegates to the base comparison.
 0x2d29800	c6::Notification::IsExpired	tests/blocking.cpp test_decisions	implemented	Owner's city range and queue state supplied
 0x2d29870	c6::Notification::IsValidForPhase	tests/blocking.cpp test_decisions	implemented	Strategic phase result for production
 0x2d29980	c6::Notification::InitializeDecision	tests/blocking.cpp test_decisions	implemented	Sets civic type on a fresh record
@@ -69,22 +78,41 @@ rva	implementation	test	status	limits
 0x2d2a2f0	c6::Notification::InitializeDecision	tests/blocking.cpp test_decisions	implemented	Technology overrides on a definition-initialized record
 0x2d2a320	c6::Notification::IsExpired	tests/blocking.cpp test_decisions	implemented	Current technology, eligibility and human control supplied
 0x2d2a3a0	c6::Notification::IsValidForPhase	tests/blocking.cpp test_decisions	implemented	Strategic phase result for technologies
+0x2d2a4d0	c6::CityRangeAttackNotice::Initialize	tests/city_range_attack.cpp range_notification	implemented	Overrides on a definition-initialized record.
+0x2d2a500	c6::Notification::IsDuplicate	tests/city_range_attack.cpp range_notification	implemented	Base comparison and count equality.
+0x2d2a540	c6::CityRangeAttackNotice::IsExpired	tests/city_range_attack.cpp range_notification	implemented	Owner and first city with an available attack.
+0x2d2a570	c6::CityRangeAttackNotice::IsValidForPhase	tests/city_range_attack.cpp range_notification	implemented	Strategic permission supplied.
 0x2d2a9c0	c6::Notification::InitializeDecision	tests/blocking.cpp test_unit_counts	implemented	Sets command type on a fresh record
 0x2d2a9e0	c6::Notification::InitializeDecision	tests/blocking.cpp test_unit_counts, test_records	implemented	Unit command overrides on a definition-initialized record
-0x2d2aa20	c6::PlayerDecisions::CommandUnitCount	tests/blocking.cpp test_unit_counts	partial	Counts all four fields internally but returns only movable minus excluded
+0x2d2aa20	c6::PlayerDecisions::CommandUnitCounts	tests/blocking.cpp test_unit_counts	implemented	Returns all four fields.
 0x2d2aa70	c6::Notification::IsDuplicate	tests/blocking.cpp test_records, test_refresh	implemented	Unit command count compared after base fields
 0x2d2aab0	c6::Notification::IsExpired	tests/blocking.cpp test_unit_counts	implemented	Command count change or exhaustion
 0x2d2aae0	c6::Notification::IsValidForPhase	tests/blocking.cpp test_unit_counts	implemented	Tactical phase result for unit commands
+0x2d2b540	c6::ConsiderGovernmentChange::Initialize	tests/blocking.cpp test_government	implemented	Overrides on a definition-initialized record.
+0x2d2b570	c6::ConsiderGovernmentChange::IsExpired	tests/blocking.cpp test_government	implemented	Live culture, policies and start context.
+0x2d2b5f0	c6::ConsiderGovernmentChange::IsValidForPhase	tests/blocking.cpp test_government	implemented	Strategic permission supplied.
+0x2d2b600	c6::Notification::IsNeeded	tests/blocking.cpp test_government	implemented	Delegates to the base predicate.
 0x2d2b730	c6::Notification::InitializeDecision	tests/city_transfer.cpp archived_dispositions	implemented	Consider Raze on a definition-initialized record
 0x2d2b760	c6::Notification::IsExpired	tests/city_transfer.cpp archived_dispositions	implemented	Live owner roster and pending conquest markers supplied
 0x2d2b820	c6::Notification::IsValidForPhase	tests/city_transfer.cpp archived_dispositions	implemented	Tactical phase query for Consider Raze
+0x2d2bb30	c6::DiplomacyNotification::Initialize	tests/blocking.cpp test_supersession	implemented	Session overrides on a definition-initialized record.
+0x2d2bbc0	c6::DiplomacyNotification::IsExpired	tests/blocking.cpp test_supersession, test_deal_notice	implemented	War change query supplied. Deal validation limited to supported proposals.
+0x2d2bda0	c6::DiplomacyNotification::GetStatementType	tests/blocking.cpp test_supersession	implemented	First scalar statement type or unsigned sentinel.
+0x2d2be30	c6::Notification::IsValidForPhase	tests/blocking.cpp test_supersession	implemented	Strategic permission supplied.
+0x2d2be40	c6::DiplomacyNotification::IsNeeded	tests/blocking.cpp test_deal_notice	implemented	Uses existing statement reconstruction.
+0x2d2bf30	c6::Notification::IsDuplicate	tests/blocking.cpp test_supersession	implemented	Session notices never duplicate.
+0x2d2bf40	c6::DiplomacyNotification::ExpireIfSupersededBy	tests/blocking.cpp test_supersession	implemented	Requires bound session fields on both records.
+0x2d2c180	c6::Notification::OnAdd	tests/blocking.cpp test_deal_notice	implemented	Dispatches to the deal manager for bound sessions.
 0x2d2c910	c6::FillCivicSlot::Initialize	tests/blocking.cpp test_fill_civic_slot	implemented	Overrides on a definition-initialized record.
 0x2d2c940	c6::FillCivicSlot::IsExpired	tests/blocking.cpp test_fill_civic_slot	implemented	Live policy state and context supplied.
 0x2d2c9e0	c6::FillCivicSlot::IsValidForPhase	tests/blocking.cpp test_fill_civic_slot	implemented	Strategic permission supplied.
 0x2d2c9f0	c6::Notification::IsNeeded	tests/blocking.cpp test_fill_civic_slot	implemented	Fill Civic Slot jumps to base predicate.
-0x2d2d6a0	c6::Notification::Notification	tests/blocking.cpp test_decisions, test_records	partial	Default fields for gameplay records only. Type assigned separately.
-0x2d2d7e0	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	partial	Copies resolved definition fields for automatic records only. No parameter decoding.
-0x2d2dd80	c6::PlayerNotifications::Activate	tests/blocking.cpp test_records, test_component_ids	implemented	Stores activation before the event callback
+0x2d2d640	c6::Notification::GetSeverityTypeFromHash	tests/blocking.cpp test_initialization	implemented	Five hashes, direct indices and invalid sentinel.
+0x2d2d6a0	c6::Notification::Construct	tests/blocking.cpp test_initialization	implemented	Typed aggregate construction for gameplay fields.
+0x2d2d7e0	c6::Notification::Initialize	tests/blocking.cpp test_initialization	implemented	Typed inputs after variant conversion and definition lookup. Text omitted.
+0x2d2dd00	c6::Notification::SetPlayerID	tests/blocking.cpp test_initialization	implemented	Preserves component type and numeric ID.
+0x2d2dd80	c6::Notification::Activate	tests/blocking.cpp test_initialization	implemented	Base stores the flag before event delivery.
+0x2d2de30	c6::Notification::Release	tests/blocking.cpp test_pool	implemented	Pooled value move or ordinary C++ destruction by the caller.
 0x2d2e1f0	c6::Notification::IsAutoActivate	tests/blocking.cpp test_auto_activate	implemented	Offline definition override supplied
 0x2d2e250	c6::Notification::IsExpired	tests/blocking.cpp test_decisions	implemented	Base deadline
 0x2d2e290	c6::Notification::IsNeeded	tests/blocking.cpp test_decisions	implemented	-
@@ -92,37 +120,49 @@ rva	implementation	test	status	limits
 0x2d2e2c0	c6::PlayerNotifications::CanUserDismiss	tests/blocking.cpp test_component_ids	implemented	Returns the instance flag after ID lookup
 0x2d2e2d0	c6::Notification::IsDuplicate	tests/blocking.cpp test_records	implemented	Caller supplies duplicate parameters as a boolean and optional integer
 0x2d2e3b0	c6::Notification::GetEndTurnBlocking	tests/blocking.cpp test_decisions, test_queries	implemented	-
-0x2d2e3e0	c6::PlayerNotifications::Add	tests/blocking.cpp test_records	partial	Stores numeric ID. Owner implicit in the player list.
-0x2d2e410	c6::PlayerNotifications::Add	tests/blocking.cpp test_records	implemented	Caller supplies current turn
-0x2d2e450	c6::PlayerNotifications::Dismiss	tests/blocking.cpp test_records, test_component_ids	implemented	Stores dismissal before the event callback
-0x2d2ee00	c6::NotificationManager::NotificationManager	tests/blocking.cpp test_queries, test_refresh	partial	Constructs 64 player lists without game registration or lifecycle checks
-0x2d2f000	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	partial	Configured human gate only. Assumes initialized game outside teardown.
+0x2d2e3e0	c6::Notification::SetID	tests/blocking.cpp test_initialization	implemented	Preserves component type.
+0x2d2e410	c6::Notification::SetAddedTurn	tests/blocking.cpp test_initialization	implemented	Current turn supplied.
+0x2d2e450	c6::Notification::Dismiss	tests/blocking.cpp test_initialization	implemented	Base stores the flag before event delivery.
+0x2d2e4b0	c6::Notification::OnAdd	tests/blocking.cpp test_supersession	implemented	Base no-op.
+0x2d2e4c0	c6::Notification::ExpireIfSupersededBy	tests/blocking.cpp test_supersession	implemented	Base no-op.
+0x2d2e4d0	c6::Notification::GetLock	tests/blocking.cpp test_auto_activate	implemented	Signed counter with 32-bit wrap.
+0x2d2e4e0	c6::Notification::ReleaseLock	tests/blocking.cpp test_auto_activate	implemented	Signed decrement clamped at zero.
+0x2d2e5b0	c6::Notification::Create	tests/blocking.cpp test_pool, test_manager	implemented	LIFO reuse before initialization. Automatic and typed manual requests.
+0x2d2ee00	c6::NotificationManager::Initialize	tests/blocking.cpp test_manager	implemented	Game presence, 64 owners and supported registrations. Text aliases excluded.
+0x2d2eef0	c6::NotificationManager::Uninitialize	tests/blocking.cpp test_manager	implemented	Releases owners in order and clears local registrations.
+0x2d2ef40	c6::NotificationManager::IsInitialized	tests/blocking.cpp test_manager	implemented	Presence of initialized storage represented by a flag.
+0x2d2f000	c6::NotificationManager::AcceptsNotifications	tests/blocking.cpp test_manager	implemented	Configuration and teardown supplied.
+0x2d2f120	c6::NotificationManager::Send	tests/blocking.cpp test_manager	implemented	Definition lookup supplied. Rejected detached records are released.
 0x2d2f270	c6::NotificationManager::Activate	tests/blocking.cpp test_component_ids	implemented	-
 0x2d2f2d0	c6::NotificationManager::Dismiss	tests/blocking.cpp test_component_ids	implemented	-
 0x2d2f330	c6::NotificationManager::GetEndTurnBlocking	tests/blocking.cpp test_queries	implemented	Invalid array indices throw locally
-0x2d2f350	c6::NotificationManager::GetEndTurnBlocking	tests/blocking.cpp test_queries	implemented	Const owner lookup by player index
-0x2d2f360	c6::NotificationManager::Update	tests/blocking.cpp test_auto_activate, test_refresh	partial	Assumes a running game. No missing game branch for cloud play.
+0x2d2f350	c6::NotificationManager::GetPlayerNotifications	tests/blocking.cpp test_manager	implemented	Const owner lookup by player index.
+0x2d2f360	c6::NotificationManager::Update	tests/blocking.cpp test_manager, test_refresh	implemented	Cloud activation requires an attached game and local owner.
 0x2d2f3d0	c6::NotificationManager::Find	tests/blocking.cpp test_component_ids	implemented	-
 0x2d2f430	c6::NotificationManager::FindEndTurnBlocking	tests/blocking.cpp test_queries	implemented	-
 0x2d2f450	c6::NotificationManager::HasEndTurnBlocking	tests/blocking.cpp test_queries	implemented	-
 0x2d2f480	c6::NotificationManager::FindType	tests/blocking.cpp test_queries	implemented	-
-0x2d2f4a0	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	implemented	Per-player expiry dispatch
-0x2d2f4b0	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	partial	Prefiltered automatic definitions for supported types. Creation failures omitted.
-0x2d2f5a0	c6::NotificationManager::Update	tests/blocking.cpp test_auto_activate, test_refresh	implemented	Activation loop with resolved acceptance, activity and network mode
-0x2d2f640	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	implemented	Per-player cleanup dispatch
-0x2d2fa90	c6::NotificationManager::Update	tests/blocking.cpp test_refresh	implemented	Mutable owner lookup by player index
-0x2d30840	c6::PlayerNotifications::PlayerNotifications	tests/blocking.cpp test_refresh	partial	Initial counter only. Owner implicit in array position and no reinitialization.
+0x2d2f4a0	c6::NotificationManager::DismissExpired	tests/blocking.cpp test_manager	implemented	Per-player expiry dispatch.
+0x2d2f4b0	c6::NotificationManager::SendAutoNotify	tests/blocking.cpp test_manager, test_government	implemented	Ordered auto flags, virtual creation, duplicate release and add. Text omitted.
+0x2d2f5a0	c6::NotificationManager::ProcessAutoActivate	tests/blocking.cpp test_manager, test_auto_activate	implemented	Synchronous activation and rescan. Non-progressing custom activations throw.
+0x2d2f640	c6::NotificationManager::Cleanup	tests/blocking.cpp test_manager	implemented	Per-player cleanup dispatch.
+0x2d2f700	c6::NotificationManager::Create	tests/blocking.cpp test_manager	implemented	Manual and automatic requests. Missing or null creators fall back to base.
+0x2d2fa90	c6::NotificationManager::EditPlayerNotifications	tests/blocking.cpp test_manager	implemented	Mutable owner lookup by player index.
+0x2d307a0	c6::PlayerNotifications::Uninitialize	tests/blocking.cpp test_pool	implemented	Releases live records and clears the list.
+0x2d30840	c6::PlayerNotifications::Initialize	tests/blocking.cpp test_manager	implemented	Resets owner and counter only.
 0x2d30850	c6::PlayerNotifications::Dismiss	tests/blocking.cpp test_records	implemented	-
 0x2d30920	c6::PlayerNotifications::CanUserDismiss	tests/blocking.cpp test_component_ids	implemented	-
-0x2d30940	c6::PlayerNotifications::Find	tests/blocking.cpp test_component_ids	implemented	Mutable native lookup shares the const search
+0x2d30940	c6::PlayerNotifications::Find	tests/blocking.cpp test_manager	implemented	Mutable ID search.
 0x2d309f0	c6::PlayerNotifications::Activate	tests/blocking.cpp test_records	implemented	-
 0x2d30ad0	c6::PlayerNotifications::IsRedundant	tests/blocking.cpp test_records, test_refresh	implemented	-
-0x2d30b90	c6::PlayerNotifications::Add	tests/blocking.cpp test_records, test_refresh	partial	Omits OnAdd and supersession hooks. Component ID available through callback only.
+0x2d30b90	c6::PlayerNotifications::Add	tests/blocking.cpp test_records, test_supersession, test_manager	implemented	Captures ID after OnAdd, reports then supersedes.
+0x2d30c40	c6::PlayerNotifications::ExpireAllSupersededBy	tests/blocking.cpp test_supersession	implemented	Skips only the identical list occurrence.
 0x2d30cd0	c6::PlayerNotifications::Find	tests/blocking.cpp test_queries, test_records	implemented	Const ID lookup
 0x2d30d80	c6::PlayerNotifications::FindEndTurnBlocking	tests/blocking.cpp test_queries	implemented	-
 0x2d30e20	c6::PlayerNotifications::HasEndTurnBlocking	tests/blocking.cpp test_queries	implemented	-
-0x2d30ec0	c6::PlayerNotifications::FindAutoActivate	tests/blocking.cpp test_auto_activate	partial	Owned records cannot represent null entries. Severity bypass supplied.
+0x2d30ec0	c6::PlayerNotifications::FindAutoActivate	tests/blocking.cpp test_auto_activate	implemented	Handles null entries, effective bypass parameter and lock priority.
 0x2d30fd0	c6::PlayerNotifications::FindType	tests/blocking.cpp test_queries, test_component_ids	implemented	-
 0x2d31060	c6::PlayerNotifications::GetEndTurnBlocking	tests/blocking.cpp test_queries	implemented	Stable phase and expiry inputs
-0x2d31130	c6::PlayerNotifications::DismissExpired	tests/blocking.cpp test_refresh	partial	Tested through refresh only. No already dismissed entry in that pass.
+0x2d31130	c6::PlayerNotifications::DismissExpired	tests/blocking.cpp test_manager	implemented	Already dismissed records bypass expiry.
 0x2d311e0	c6::PlayerNotifications::Cleanup	tests/blocking.cpp test_records, test_refresh	implemented	Erases owned records in list order
+0x2d313c0	c6::Notification::HasBeenActivated	tests/blocking.cpp test_auto_activate	implemented	Activation flag independent of auto-activation eligibility.

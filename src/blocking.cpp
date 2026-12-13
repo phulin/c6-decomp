@@ -1,8 +1,12 @@
 #include "c6/blocking.hpp"
+#include "c6/city_command_requests.hpp"
+#include "c6/deal_messages.hpp"
+#include "c6/diplomacy_messages.hpp"
 #include "c6/policies.hpp"
 
 #include <algorithm>
 #include <bit>
+#include <ranges>
 #include <stdexcept>
 
 namespace c6 {
@@ -29,17 +33,327 @@ void GetUnitCounts(std::span<const UnitDecision> units, bool human, UnitCounts& 
 }
 
 // Linux XP2 RVA 0x2d2aa20
-std::int32_t PlayerDecisions::CommandUnitCount() const {
+UnitCounts PlayerDecisions::CommandUnitCounts() const {
     UnitCounts counts;
     if (player != -1 && human) {
         GetUnitCounts(units, human, counts);
     }
+    return counts;
+}
+
+std::int32_t PlayerDecisions::CommandUnitCount() const {
+    const auto counts = CommandUnitCounts();
     return std::bit_cast<std::int32_t>(counts.movable - counts.excluded);
 }
 
 // Linux XP2 RVA 0x1fcd080
 std::uint32_t PlayerDecisions::CityCount() const {
     return static_cast<std::uint32_t>(cities.size());
+}
+
+// Linux XP2 RVA 0x2d2d6a0
+Notification Notification::Construct(std::uint32_t type) {
+    return Notification{.type = type, .count = -1};
+}
+
+// Linux XP2 RVA 0x2d2e5b0
+Notification Notification::Create(const std::shared_ptr<NotificationPool>& pool,
+                                  const AutoDecision& definition, const PlayerDecisions& player,
+                                  bool base, const NotificationRequest& request) {
+    if (!pool) throw std::invalid_argument("notification creation requires a pool");
+    const auto hash = static_cast<std::uint32_t>(definition.kind);
+    auto record = pool->available.empty() ? Construct(hash) : std::move(pool->available.back());
+    if (!pool->available.empty()) pool->available.pop_back();
+    record.Initialize(hash, player, request.automatic, &definition, request.parameters, request.map);
+    record.base_only = base;
+    if (!base) record.InitializeDecision(definition.kind, player);
+    record.pool = pool;
+    return record;
+}
+
+// Linux XP2 RVA 0x2d2de30
+void Notification::Release() {
+    // The caller destroys or unlinks this occurrence after release.
+    if (pool) {
+        auto destination = std::move(pool);
+        destination->available.push_back(std::move(*this));
+    }
+}
+
+// Linux XP2 RVA 0x2d2d640
+std::uint32_t Notification::GetSeverityTypeFromHash(std::uint32_t hash) {
+    switch (hash) {
+    case 0xfbd0c5d4: return 0;
+    case 0x28f649bb: return 1;
+    case 0x386ff61e: return 2;
+    case 0xba9f3062: return 3;
+    case 0x6e897878: return 4;
+    default: return hash < 5 ? hash : UINT32_MAX;
+    }
+}
+
+// Linux XP2 RVA 0x2d2d7e0
+void Notification::Initialize(std::uint32_t hash, const PlayerDecisions& player, bool is_automatic,
+                              const AutoDecision* definition, const NotificationParameters& parameters,
+                              const Map* map) {
+    const auto previous_id = GetID();
+    const auto previous_target_type = target.type;
+    *this = Notification{.type = hash, .id = previous_id.id, .owner = previous_id.owner,
+                         .component_type = previous_id.type, .automatic = is_automatic};
+    target.type = previous_target_type;
+    if (const auto* pair = std::get_if<NotificationParameters::Coordinates>(&parameters.location)) {
+        const PlotCoord plot{pair->x.value_or(-9999), pair->y.value_or(-9999)};
+        if (plot.IsValid()) location = plot;
+    } else if (const auto* plot = std::get_if<PlotCoord>(&parameters.location)) {
+        location = *plot;
+    } else if (const auto* index = std::get_if<std::int32_t>(&parameters.location)) {
+        if (!map) throw std::invalid_argument("notification plot index requires a map");
+        location = map->GetPlotXY(*index);
+    }
+    if (parameters.target) target = *parameters.target;
+    if (player.player != -1) SetPlayerID(player.player);
+    if (definition) {
+        const auto level = GetSeverityTypeFromHash(definition->severity);
+        if (level != UINT32_MAX) severity = level;
+        group = definition->group;
+        auto_activate = definition->auto_activate;
+        force_offline_activation = definition->force_offline_activation;
+        expire_delta = definition->expires_this_turn ? 1 : definition->expires_next_turn ? 2 : 0;
+    }
+    bypass_severity = parameters.bypass_severity.value_or(false);
+    auto_activate = parameters.auto_activate.value_or(parameters.bypass_severity.value_or(auto_activate));
+    if (parameters.group) group = *parameters.group;
+    if (parameters.severity) {
+        const auto level = GetSeverityTypeFromHash(*parameters.severity);
+        if (level != UINT32_MAX) severity = level;
+    }
+    check_expiry_on_add = parameters.check_expiry_on_add;
+    if (parameters.expire_delta && *parameters.expire_delta > 0) expire_delta = *parameters.expire_delta;
+    if (parameters.expires_this_turn) expire_delta = 1;
+    if (parameters.expires_next_turn) expire_delta = 2;
+    can_user_dismiss = parameters.can_user_dismiss;
+    if (player.player != -1 && expire_delta > 0 && player.previously_active_this_turn)
+        expire_delta = std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(expire_delta) + 1);
+    allow_duplicates = parameters.allow_duplicates;
+    duplicate_key = parameters.duplicate_key;
+}
+
+// Linux XP2 RVA 0x2d2e3e0
+void Notification::SetID(std::int32_t player, std::uint32_t number) {
+    SetPlayerID(player);
+    id = number;
+}
+
+// Linux XP2 RVA 0x2913620
+bool DiplomacyNotification::IsStatementTypeInGroup(std::uint32_t type, std::uint32_t group) {
+    const auto matches = [type](std::initializer_list<std::uint32_t> members) {
+        return std::ranges::find(members, type) != members.end();
+    };
+    switch (group) {
+    case 0x054a5044:
+        return matches({0x88f8e160, 0x919f99e7, 0x91baad6d, 0xc7cc3e5a, 0xd2ac55d6, 0xe23efec9,
+                        0xe9c1ba7a, 0xeabd49ad, 0xf497b34e, 0xf74ee9fe, 0xfa030935, 0x05a47df8,
+                        0x0701fca9, 0x07ad627c, 0x1751f19f, 0x1a57f59d, 0x1b1a5925, 0x33b505c6,
+                        0x36f85323, 0x42922e43, 0x64022fc2, 0x7086c9f7, 0x750c7f21});
+    case 0x01be2108: return matches({0x07ad627c, 0x19a71b70});
+    case 0x2a94d35d:
+        return matches({0x84e9dc8a, 0xc0b4a8bf, 0xcb570780, 0x0f46727f, 0x134ca13e,
+                        0x19a71b70, 0x2b27c6b5, 0x3ab7164c, 0x4e5674c5});
+    case 0x80f49d23:
+        return matches({0x8e012493, 0x95fde458, 0x9ba93cc2, 0xbdc2fdab, 0xfd477c47,
+                        0x20592d83, 0x379ac48b, 0x7e1dc89c});
+    case 0x8aafc584: return matches({0x9ba93cc2, 0xfd477c47, 0x20592d83, 0x3bde59e3, 0x7e1dc89c});
+    default: return false;
+    }
+}
+
+// Linux XP2 RVA 0x2d2bda0
+std::uint32_t DiplomacyNotification::GetStatementType() const {
+    for (const auto& [key, value] : fields) {
+        if (key != 0xbaef29be) continue;
+        if (const auto* hash = std::get_if<std::uint32_t>(&value)) return *hash;
+        if (const auto* id = std::get_if<std::int32_t>(&value)) return static_cast<std::uint32_t>(*id);
+        if (const auto* flag = std::get_if<bool>(&value)) return *flag;
+        throw std::invalid_argument("non-scalar diplomacy statement type");
+    }
+    return UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2d2bb30
+void DiplomacyNotification::Initialize(Notification& record) const {
+    record.type = 0xe661da67;
+    record.can_user_dismiss = record.check_expiry_on_add = false;
+    record.expire_delta = record.blocking = 0;
+    const auto other = diplomacy::NoticeOtherPlayer(fields, record.owner);
+    record.target = {static_cast<std::int16_t>(other), 0x12, 0};
+    record.diplomacy = this;
+    notice.expired = false;
+}
+
+// Linux XP2 RVA 0x2aa9300
+void DiplomacyNotification::RemoveOlderPendingNotificationsForAction(
+    std::uint32_t action, std::int32_t from, std::int32_t to, NotificationTarget except) const {
+    const auto excluded = [except](std::int32_t player) -> std::optional<std::uint32_t> {
+        if (except.owner == player && except.type == 0x26) return except.id;
+        return {};
+    };
+    game.RemoveDirectionalNotification(action, from, to, excluded(from));
+    game.RemoveDirectionalNotification(action, to, from, excluded(to));
+}
+
+// Linux XP2 RVA 0x2c75900
+void DiplomacyNotification::OnNotificationAdded(const Notification* record) const {
+    if (!record) return;
+    const auto statement = diplomacy::CreateNoticeStatement(fields, game.war_types);
+    // Both MakeDeal and its MakeDemand subclass return the same action hash.
+    if (!statement || !deal_messages::IsDeal(statement->type)) return;
+    const auto from = statement->from, to = statement->to;
+    game.RemovePendingDeal(from, to);
+    if (game.players.contains(from)) {
+        RemoveOlderPendingNotificationsForAction(0x00eb1858, from, to, record->GetID());
+        RemoveOlderPendingNotificationsForAction(0x03d12c08, from, to, record->GetID());
+    }
+}
+
+// Linux XP2 RVA 0x2d2c180
+// Linux XP2 RVA 0x2d2e4b0
+void Notification::OnAdd() {
+    if (diplomacy) diplomacy->OnNotificationAdded(this);
+}
+
+// Linux XP2 RVA 0x2d2bf40
+void DiplomacyNotification::ExpireIfSupersededBy(const Notification& self, const Notification& incoming) const {
+    if (incoming.type != 0xe661da67 || !incoming.diplomacy) return;
+    const auto& other = *incoming.diplomacy;
+    const auto statement = other.GetStatementType();
+    if (diplomacy::NoticeSender(other.fields) != diplomacy::NoticeSender(fields)) return;
+    if (IsStatementTypeInGroup(statement, 0x054a5044) &&
+        IsStatementTypeInGroup(GetStatementType(), 0x054a5044) && self.added_turn >= incoming.added_turn)
+        return;
+    notice.expired = true;
+}
+
+// Linux XP2 RVA 0x2d2e4c0
+void Notification::ExpireIfSupersededBy(const Notification& incoming) {
+    if (diplomacy) diplomacy->ExpireIfSupersededBy(*this, incoming);
+}
+
+// Linux XP2 RVA 0x291b100
+bool DiplomacyNotification::HasDealItems(const diplomacy::Statement& statement) {
+    return !statement.terms.empty();
+}
+
+// Linux XP2 RVA 0x2d2be40
+bool DiplomacyNotification::IsNeeded() const {
+    const auto statement = diplomacy::CreateNoticeStatement(fields, game.war_types);
+    return !statement || !deal_messages::IsDeal(statement->type) || HasDealItems(*statement);
+}
+
+// Linux XP2 RVA 0x2d2bbc0
+bool DiplomacyNotification::IsExpired(const Notification& record) const {
+    if (notice.expired) return true;
+    const auto statement = GetStatementType();
+    const auto from = diplomacy::NoticeSender(fields), to = diplomacy::NoticeRecipient(fields);
+    const auto alive = [&](std::int32_t id) {
+        const auto it = game.players.find(id);
+        return it != game.players.end() && it->second.alive;
+    };
+    if (!alive(from) && (!alive(to) || statement != 0x07ad627c)) return true;
+    if (const auto war = war_changed_turn(from, to)) {
+        if (record.added_turn < *war || (record.added_turn == *war &&
+            !IsStatementTypeInGroup(statement, 0x054a5044))) return true;
+    }
+    if (statement != deal_messages::make_deal) return notice.expired;
+    const auto proposal = diplomacy::CreateNoticeStatement(fields, game.war_types);
+    if (!proposal || !HasDealItems(*proposal)) return notice.expired;
+    deals::Instance deal{deals};
+    deal_messages::FromVariants(deal, proposal->terms);
+    record.GetLock();
+    const auto valid = deal.IsValid();
+    record.ReleaseLock();
+    return valid != 1 || notice.expired;
+}
+
+// Linux XP2 RVA 0x2d2dd80
+void Notification::Activate(std::int32_t player, bool flag, NotificationEffects& effects) {
+    if (diplomacy) {
+        if (!diplomacy->IsExpired(*this))
+            diplomacy::ActivateNotice(diplomacy->notice, diplomacy->fields, diplomacy->game,
+                                       diplomacy->queue, diplomacy->paused);
+        return;
+    }
+    activated = true;
+    effects.Activated(player, *this, flag);
+}
+
+// Linux XP2 RVA 0x2d2e450
+void Notification::Dismiss(std::int32_t player, NotificationEffects& effects) {
+    dismissed = true;
+    effects.Dismissed(player, *this);
+}
+
+// Linux XP2 RVA 0x2a59e30
+std::uint32_t PlayerDecisions::GetFirstRangedAttackCityID() const {
+    for (const auto& city : cities) {
+        const auto* manager = city.center_commands;
+        if (!manager) continue;
+        if (!command_definitions) throw std::invalid_argument("missing city command definitions");
+        city_command_requests::Request request;
+        if (manager->handlers.MakeRequest(CityCommand::range_attack, {{}, *command_definitions}, request) &&
+            manager->CanStart(request.Decode(nullptr), false, nullptr)) return city.id;
+    }
+    return UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2d2a4d0
+void CityRangeAttackNotice::Initialize(Notification& record) {
+    record.type = static_cast<std::uint32_t>(DecisionType::CityRangeAttack);
+    record.can_user_dismiss = true;
+    record.check_expiry_on_add = true;
+    record.expire_delta = record.count = record.blocking = 0;
+}
+
+// Linux XP2 RVA 0x2d2a540
+bool CityRangeAttackNotice::IsExpired(const PlayerDecisions& player) {
+    return player.player == -1 || player.GetFirstRangedAttackCityID() == UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2d2a570
+bool CityRangeAttackNotice::IsValidForPhase(const PlayerDecisions& player) {
+    return player.strategic_commands;
+}
+
+// Linux XP2 RVA 0x2b2bf50
+bool PlayerDecisions::GetStartingGovernmentNotification() const {
+    if (!has_era || !has_start_era) return false;
+    const auto elapsed = static_cast<std::uint32_t>(turn) - static_cast<std::uint32_t>(start_turn);
+    return std::bit_cast<std::int32_t>(elapsed) <= 1 && human &&
+           std::ranges::any_of(starting_government_changes, [](bool change) { return change; });
+}
+
+// Linux XP2 RVA 0x2d2b540
+void ConsiderGovernmentChange::Initialize(Notification& record) {
+    record.type = static_cast<std::uint32_t>(DecisionType::ConsiderGovernmentChange);
+    record.can_user_dismiss = false;
+    record.check_expiry_on_add = true;
+    record.expire_delta = 0;
+    record.blocking = 0x57bcfe42;
+}
+
+// Linux XP2 RVA 0x2d2b570
+bool ConsiderGovernmentChange::IsExpired(const PlayerDecisions& player) {
+    const bool starting = player.GetStartingGovernmentNotification();
+    if (!player.CityCount()) return true;
+    if (!player.policies) throw std::invalid_argument("missing government decision state");
+    const auto& [state, context] = *player.policies;
+    if (!context.player.CivicCompletedThisTurn()) return true;
+    const bool unlocked = state.CivicUnlocksGovernment(context.rules, context.player.GetCivicCompletedThisTurn());
+    return !(starting || unlocked) || context.player.GovernmentChangeConsidered();
+}
+
+// Linux XP2 RVA 0x2d2b5f0
+bool ConsiderGovernmentChange::IsValidForPhase(const PlayerDecisions& player) {
+    return player.strategic_commands;
 }
 
 // Linux XP2 RVA 0x2d2c910
@@ -70,9 +384,21 @@ bool FillCivicSlot::IsValidForPhase(const PlayerDecisions& player) {
     return player.strategic_commands;
 }
 
+// Linux XP2 RVA 0x2d297a0
+// Linux XP2 RVA 0x2d297c0
+// Linux XP2 RVA 0x2d29980
+// Linux XP2 RVA 0x2d299a0
+// Linux XP2 RVA 0x2d2a2d0
+// Linux XP2 RVA 0x2d2a2f0
+// Linux XP2 RVA 0x2d2a9c0
+// Linux XP2 RVA 0x2d2a9e0
 // Linux XP2 RVA 0x2d2b730
 void Notification::InitializeDecision(DecisionType kind, const PlayerDecisions& player) {
     switch (kind) {
+    case DecisionType::CityRangeAttack:
+        return CityRangeAttackNotice::Initialize(*this);
+    case DecisionType::ConsiderGovernmentChange:
+        return ConsiderGovernmentChange::Initialize(*this);
     case DecisionType::FillCivicSlot:
         return FillCivicSlot::Initialize(*this);
     case DecisionType::ConsiderRazeCity:
@@ -100,13 +426,37 @@ void Notification::InitializeDecision(DecisionType kind, const PlayerDecisions& 
     expire_delta = 0;
 }
 
-bool Notification::IsAutoActivate(bool network) const {
-    return activated || (!network && force_offline_activation) || auto_activate;
+// Linux XP2 RVA 0x2d2e4d0
+std::int32_t Notification::GetLock() const {
+    locks = std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(locks) + 1);
+    return locks;
 }
 
+// Linux XP2 RVA 0x2d2e4e0
+std::int32_t Notification::ReleaseLock() const {
+    locks = locks > 1 ? locks - 1 : 0;
+    return locks;
+}
+
+// Linux XP2 RVA 0x2d2e1f0
+bool Notification::IsAutoActivate(bool network) const {
+    return HasBeenActivated() || (!network && force_offline_activation) || auto_activate;
+}
+
+// Linux XP2 RVA 0x2d29800
+// Linux XP2 RVA 0x2d299d0
+// Linux XP2 RVA 0x2d2a320
+// Linux XP2 RVA 0x2d2aab0
+// Linux XP2 RVA 0x2d2e250
+// Linux XP2 RVA 0x2d2e2b0
 // Linux XP2 RVA 0x2d2b760
 bool Notification::IsExpired(const PlayerDecisions& player) const {
-    switch (static_cast<DecisionType>(type)) {
+    if (diplomacy) return diplomacy->IsExpired(*this);
+    switch (static_cast<DecisionType>(base_only ? 0 : type)) {
+    case DecisionType::CityRangeAttack:
+        return CityRangeAttackNotice::IsExpired(player);
+    case DecisionType::ConsiderGovernmentChange:
+        return ConsiderGovernmentChange::IsExpired(player);
     case DecisionType::FillCivicSlot:
         return FillCivicSlot::IsExpired(player);
     case DecisionType::ConsiderRazeCity:
@@ -135,9 +485,20 @@ bool Notification::IsExpired(const PlayerDecisions& player) const {
     }
 }
 
+// Linux XP2 RVA 0x2d29200
+// Linux XP2 RVA 0x2d29870
+// Linux XP2 RVA 0x2d29a40
+// Linux XP2 RVA 0x2d2a3a0
+// Linux XP2 RVA 0x2d2aae0
+// Linux XP2 RVA 0x2d2be30
 // Linux XP2 RVA 0x2d2b820
 bool Notification::IsValidForPhase(const PlayerDecisions& player) const {
-    switch (static_cast<DecisionType>(type)) {
+    if (diplomacy) return player.strategic_commands;
+    switch (static_cast<DecisionType>(base_only ? 0 : type)) {
+    case DecisionType::CityRangeAttack:
+        return CityRangeAttackNotice::IsValidForPhase(player);
+    case DecisionType::ConsiderGovernmentChange:
+        return ConsiderGovernmentChange::IsValidForPhase(player);
     case DecisionType::FillCivicSlot:
         return FillCivicSlot::IsValidForPhase(player);
     case DecisionType::ChooseCityProduction:
@@ -153,26 +514,58 @@ bool Notification::IsValidForPhase(const PlayerDecisions& player) const {
 }
 
 // Linux XP2 RVA 0x2d2e290
-// Linux XP2 RVA 0x2d2c9f0 (FillCivicSlot jumps directly to the base predicate)
+// Linux XP2 RVA 0x2d2b600
+// Linux XP2 RVA 0x2d2c9f0
 bool Notification::IsNeeded(const PlayerDecisions& player) const {
+    if (diplomacy) return diplomacy->IsNeeded();
     return !check_expiry_on_add || !IsExpired(player);
 }
 
+// Linux XP2 RVA 0x2d2bf30
+// Linux XP2 RVA 0x2d297f0
+// Linux XP2 RVA 0x2d2aa70
+// Linux XP2 RVA 0x2d2a500
+// Linux XP2 RVA 0x2d2e2d0
 bool Notification::IsDuplicate(const Notification& existing) const {
+    if (diplomacy) return false;
+    const bool compare_count = !base_only &&
+        (type == static_cast<std::uint32_t>(DecisionType::CommandUnits) ||
+         type == static_cast<std::uint32_t>(DecisionType::CityRangeAttack));
     return type == existing.type && location == existing.location && target == existing.target &&
            !allow_duplicates && duplicate_key == existing.duplicate_key &&
-           (type != static_cast<std::uint32_t>(DecisionType::CommandUnits) || count == existing.count);
+           (!compare_count || count == existing.count);
 }
 
+// Linux XP2 RVA 0x2d2e3b0
 std::int32_t Notification::GetEndTurnBlocking(const PlayerDecisions& player) const {
-    return dismissed || IsExpired(player) ? 0 : blocking;
+    return IsDismissed() || IsExpired(player) ? 0 : blocking;
 }
 
+// Linux XP2 RVA 0x2d30840
+void PlayerNotifications::Initialize(std::int32_t player) {
+    owner = player;
+    next_id = 0;
+}
+
+// Linux XP2 RVA 0x2d307a0
+void PlayerNotifications::Uninitialize() {
+    for (auto& record : records) record.Release();
+    records.clear();
+}
+
+// Linux XP2 RVA 0x2d30940
+Notification* PlayerNotifications::Find(std::uint32_t id) {
+    auto it = std::ranges::find(records, id, &Notification::id);
+    return it == records.end() ? nullptr : &*it;
+}
+
+// Linux XP2 RVA 0x2d30cd0
 const Notification* PlayerNotifications::Find(std::uint32_t id) const {
     auto it = std::ranges::find(records, id, &Notification::id);
     return it == records.end() ? nullptr : &*it;
 }
 
+// Linux XP2 RVA 0x2d30fd0
 const Notification* PlayerNotifications::FindType(std::uint32_t type) const {
     auto it = std::ranges::find(records, type, &Notification::type);
     return it == records.end() ? nullptr : &*it;
@@ -199,87 +592,98 @@ std::int32_t PlayerNotifications::GetEndTurnBlocking(const PlayerDecisions& play
     const Notification* best = nullptr;
     for (const auto& record : records) {
         if (record.IsValidForPhase(player) && record.GetEndTurnBlocking(player) != 0 &&
-            (!best || record.severity > best->severity)) {
+            (!best || record.GetSeverity() > best->GetSeverity())) {
             best = &record;
         }
     }
     return best ? best->GetEndTurnBlocking(player) : 0;
 }
 
+// Linux XP2 RVA 0x2d30ad0
 bool PlayerNotifications::IsRedundant(const Notification& candidate, const PlayerDecisions& player) const {
     return !candidate.IsNeeded(player) ||
            std::ranges::any_of(records, [&](const Notification& existing) {
-               return !existing.dismissed && candidate.IsDuplicate(existing);
+               return !existing.IsDismissed() && candidate.IsDuplicate(existing);
            });
 }
 
+// Linux XP2 RVA 0x2d2e2c0
+// Linux XP2 RVA 0x2d30920
 bool PlayerNotifications::CanUserDismiss(std::uint32_t id) const {
     const auto* record = Find(id);
     return record && record->can_user_dismiss;
 }
 
+// Linux XP2 RVA 0x2d30ec0
 Notification* PlayerNotifications::FindAutoActivate(std::int32_t minimum_severity, bool network) {
-    Notification* first = nullptr;
+    return FindAutoActivate(records | std::views::transform([](Notification& n) { return &n; }),
+                            minimum_severity, network);
+}
+
+// Linux XP2 RVA 0x2d30b90
+NotificationTarget PlayerNotifications::Add(Notification record, const PlayerDecisions& player,
+                                             NotificationEffects& effects) {
+    if (record.added_turn == -1) record.SetAddedTurn(player);
+    record.SetID(owner, next_id++);
+    auto& attached = records.emplace_back(std::move(record));
+    attached.OnAdd();
+    const auto component = attached.GetID();
+    effects.Added(component.owner, attached);
+    ExpireAllSupersededBy(attached);
+    return component;
+}
+
+// Linux XP2 RVA 0x2d30c40
+void PlayerNotifications::ExpireAllSupersededBy(const Notification& incoming) {
     for (auto& record : records) {
-        if (!record.IsAutoActivate(network) ||
-            (!record.bypass_severity && std::bit_cast<std::int32_t>(record.severity) < minimum_severity)) {
-            continue;
-        }
-        if (record.locks > 0) {
-            return &record;
-        }
-        if (!first && !record.activated) {
-            first = &record;
-        }
+        if (&record != &incoming) record.ExpireIfSupersededBy(incoming);
     }
-    return first;
 }
 
-void PlayerNotifications::Add(Notification record, const PlayerDecisions& player, NotificationEffects& effects) {
-    if (record.added_turn == -1) {
-        record.added_turn = player.turn;
-    }
-    record.id = next_id++;
-    records.push_back(record);
-    effects.Added(player.player, records.back());
-}
-
+// Linux XP2 RVA 0x2d309f0
 bool PlayerNotifications::Activate(std::int32_t player, std::uint32_t id, bool activation_flag,
                                     NotificationEffects& effects) {
     auto it = std::ranges::find(records, id, &Notification::id);
     if (it == records.end()) {
         return false;
     }
-    if (!it->dismissed) {
-        it->activated = true;
-        effects.Activated(player, *it, activation_flag);
+    if (!it->IsDismissed()) {
+        it->Activate(player, activation_flag, effects);
     }
     return true;
 }
 
+// Linux XP2 RVA 0x2d30850
 bool PlayerNotifications::Dismiss(std::int32_t player, std::uint32_t id, NotificationEffects& effects) {
     auto it = std::ranges::find(records, id, &Notification::id);
     if (it == records.end()) {
         return false;
     }
-    if (!it->dismissed) {
-        it->dismissed = true;
-        effects.Dismissed(player, *it);
+    if (!it->IsDismissed()) {
+        it->Dismiss(player, effects);
     }
     return true;
 }
 
+// Linux XP2 RVA 0x2d31130
 void PlayerNotifications::DismissExpired(const PlayerDecisions& player, NotificationEffects& effects) {
     for (auto& record : records) {
-        if (!record.dismissed && record.IsExpired(player)) {
-            record.dismissed = true;
-            effects.Dismissed(player.player, record);
+        if (!record.IsDismissed() && record.IsExpired(player)) {
+            record.Dismiss(player.player, effects);
         }
     }
 }
 
+// Linux XP2 RVA 0x2d311e0
 void PlayerNotifications::Cleanup() {
-    records.remove_if([](const Notification& record) { return record.dismissed; });
+    for (auto it = records.begin(); it != records.end();) {
+        if (it->IsDismissed()) {
+            it->Release();
+            it = records.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 namespace {
@@ -290,68 +694,164 @@ bool IsNotification(NotificationTarget target) {
 
 } // namespace
 
-const Notification* NotificationManager::Find(NotificationTarget target) const {
-    return IsNotification(target) ? players.at(target.owner).Find(target.id) : nullptr;
+// Linux XP2 RVA 0x2d2ee00
+void NotificationManager::Initialize(bool has_game) {
+    game_attached = has_game;
+    players = {};
+    for (std::size_t i = 0; i < players.size(); ++i) players[i].Initialize(static_cast<std::int32_t>(i));
+    initialized = true;
+    base_pool = std::make_shared<NotificationPool>();
+    creators.clear();
+    // Stock subclass registrations represented by this simulator.
+    for (const auto kind : {DecisionType::ChooseCityProduction, DecisionType::ChooseTech,
+                            DecisionType::ChooseCivic, DecisionType::CommandUnits,
+                            DecisionType::ConsiderRazeCity, DecisionType::FillCivicSlot,
+                            DecisionType::CityRangeAttack, DecisionType::ConsiderGovernmentChange}) {
+        creators.emplace(kind, [pool = std::make_shared<NotificationPool>()](
+                                    const AutoDecision& definition, const PlayerDecisions& player,
+                                    const NotificationRequest& request) {
+            return Notification::Create(pool, definition, player, false, request);
+        });
+    }
 }
 
+// Linux XP2 RVA 0x2d2eef0
+void NotificationManager::Uninitialize() {
+    for (auto& player : players) player.Uninitialize();
+    initialized = false;
+    creators.clear();
+    base_pool.reset();
+}
+
+// Linux XP2 RVA 0x2d2f000
+bool NotificationManager::AcceptsNotifications(const NotificationUpdate& update) const {
+    return IsInitialized() && !update.game_uninitializing && update.configured_human;
+}
+
+// Linux XP2 RVA 0x2d2f350
+const PlayerNotifications& NotificationManager::GetPlayerNotifications(std::int32_t player) const {
+    return players.at(player);
+}
+
+// Linux XP2 RVA 0x2d2fa90
+PlayerNotifications& NotificationManager::EditPlayerNotifications(std::int32_t player) {
+    return players.at(player);
+}
+
+// Linux XP2 RVA 0x2d2f700
+std::optional<Notification> NotificationManager::Create(const AutoDecision& definition,
+                                                       const PlayerDecisions& player,
+                                                       const NotificationUpdate& update,
+                                                       const NotificationRequest& request) const {
+    if (!IsInitialized() || update.game_uninitializing) return {};
+    const auto creator = creators.find(definition.kind);
+    if (creator != creators.end() && creator->second) {
+        if (auto record = creator->second(definition, player, request)) return record;
+    }
+    return Notification::Create(base_pool, definition, player, true, request);
+}
+
+// Linux XP2 RVA 0x2d2f120
+NotificationTarget NotificationManager::Send(std::optional<Notification> record, bool has_definition,
+                                             const PlayerDecisions& player, const NotificationUpdate& update,
+                                             NotificationEffects& effects) {
+    if (!record) return {-1, 0, UINT32_MAX};
+    if (AcceptsNotifications(update) && has_definition) {
+        auto& owner = EditPlayerNotifications(player.player);
+        record->SetPlayerID(player.player);
+        if (!owner.IsRedundant(*record, player)) return owner.Add(std::move(*record), player, effects);
+    }
+    record->Release();
+    return {-1, 0, UINT32_MAX};
+}
+
+// Linux XP2 RVA 0x2d2f3d0
+const Notification* NotificationManager::Find(NotificationTarget target) const {
+    return IsNotification(target) ? GetPlayerNotifications(target.owner).Find(target.id) : nullptr;
+}
+
+// Linux XP2 RVA 0x2d2f270
 bool NotificationManager::Activate(NotificationTarget target, NotificationEffects& effects) {
     return IsNotification(target) &&
-           players.at(target.owner).Activate(target.owner, target.id, false, effects);
+           EditPlayerNotifications(target.owner).Activate(target.owner, target.id, false, effects);
 }
 
+// Linux XP2 RVA 0x2d2f2d0
 bool NotificationManager::Dismiss(NotificationTarget target, NotificationEffects& effects) {
     return IsNotification(target) &&
-           players.at(target.owner).Dismiss(target.owner, target.id, effects);
+           EditPlayerNotifications(target.owner).Dismiss(target.owner, target.id, effects);
 }
 
+// Linux XP2 RVA 0x2d2f480
 const Notification* NotificationManager::FindType(std::uint32_t type, std::int32_t player) const {
-    return player == -1 ? nullptr : players.at(player).FindType(type);
+    return player == -1 ? nullptr : GetPlayerNotifications(player).FindType(type);
 }
 
 // Linux XP2 RVA 0x2d2f430
 const Notification* NotificationManager::FindEndTurnBlocking(std::int32_t state,
                                                              const PlayerDecisions& player) const {
-    return player.player == -1 ? nullptr : players.at(player.player).FindEndTurnBlocking(state, player);
+    return player.player == -1 ? nullptr : GetPlayerNotifications(player.player).FindEndTurnBlocking(state, player);
 }
 
 // Linux XP2 RVA 0x2d2f450
 bool NotificationManager::HasEndTurnBlocking(std::int32_t state, const PlayerDecisions& player) const {
-    return player.player != -1 && players.at(player.player).HasEndTurnBlocking(state, player);
+    return player.player != -1 && GetPlayerNotifications(player.player).HasEndTurnBlocking(state, player);
 }
 
 // Linux XP2 RVA 0x2d2f330
 std::int32_t NotificationManager::GetEndTurnBlocking(const PlayerDecisions& player) const {
-    return players.at(player.player).GetEndTurnBlocking(player);
+    return GetPlayerNotifications(player.player).GetEndTurnBlocking(player);
+}
+
+// Linux XP2 RVA 0x2d2f4b0
+void NotificationManager::SendAutoNotify(const PlayerDecisions& player, const NotificationUpdate& update,
+                                         NotificationEffects& effects) {
+    if (!AcceptsNotifications(update)) return;
+    for (const auto& definition : update.automatic) {
+        if (!definition.auto_notify) continue;
+        auto record = update.create ? update.create(definition, player) : Create(definition, player, update);
+        if (!record) continue;
+        auto& owner = EditPlayerNotifications(player.player);
+        if (owner.IsRedundant(*record, player)) record->Release();
+        else owner.Add(std::move(*record), player, effects);
+    }
+}
+
+// Linux XP2 RVA 0x2d2f5a0
+void NotificationManager::ProcessAutoActivate(std::int32_t player, const NotificationUpdate& update,
+                                              NotificationEffects& effects) {
+    if (!AcceptsNotifications(update) || !update.turn_active) return;
+    auto& owner = EditPlayerNotifications(player);
+    const auto threshold = update.network ? 3 : 0;
+    Notification* previous = nullptr;
+    while (auto* record = owner.FindAutoActivate(threshold, update.network)) {
+        if (record->IsLocked()) break;
+        // A custom activation that leaves the same unlocked record eligible
+        // indefinitely cannot complete the native rescan loop.
+        if (record == previous) throw std::logic_error("notification activation made no progress");
+        record->Activate(player, false, effects);
+        previous = record;
+    }
+}
+
+// Linux XP2 RVA 0x2d2f4a0
+void NotificationManager::DismissExpired(const PlayerDecisions& player, NotificationEffects& effects) {
+    EditPlayerNotifications(player.player).DismissExpired(player, effects);
+}
+
+// Linux XP2 RVA 0x2d2f640
+void NotificationManager::Cleanup(std::int32_t player) {
+    EditPlayerNotifications(player).Cleanup();
 }
 
 // Linux XP2 RVA 0x2d2f360
 void NotificationManager::Update(const PlayerDecisions& player, const NotificationUpdate& update,
                                  NotificationEffects& effects) {
-    auto& owner = players.at(player.player);
-    if (update.configured_human) {
-        for (const auto& definition : update.automatic) {
-            Notification record;
-            record.severity = definition.severity;
-            record.auto_activate = definition.auto_activate;
-            record.force_offline_activation = definition.force_offline_activation;
-            record.InitializeDecision(definition.kind, player);
-            if (!owner.IsRedundant(record, player)) {
-                owner.Add(record, player, effects);
-            }
-        }
-        if ((!update.play_by_cloud || player.player == update.local_player) && update.turn_active) {
-            while (auto* record = owner.FindAutoActivate(update.network ? 3 : 0, update.network)) {
-                if (record->locks > 0) {
-                    break;
-                }
-                // Automatic dispatch calls the instance directly, even if dismissed.
-                record->activated = true;
-                effects.Activated(player.player, *record, false);
-            }
-        }
-    }
-    owner.DismissExpired(player, effects);
-    owner.Cleanup();
+    SendAutoNotify(player, update, effects);
+    if (!update.play_by_cloud || (game_attached && player.player == update.local_player))
+        ProcessAutoActivate(player.player, update, effects);
+    DismissExpired(player, effects);
+    Cleanup(player.player);
 }
 
 // Linux XP2 RVA 0x2b5bd70

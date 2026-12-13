@@ -438,6 +438,31 @@ void weariness() {
     check(a.weariness[63] == 50 && d.weariness[0] == 91, "attacker immunity and loss in foreign lands");
 }
 
+void range_notification() {
+    Fixture f;
+    auto context = f.live.context(f.town);
+    const auto commands = f.live.Manager(context);
+    const CityDecision cities[]{{10, false, false}, {actor.id, false, false, -1, &commands}};
+    PlayerDecisions player{.player = 0, .cities = cities, .command_definitions = &f.cache.definitions};
+    Notification notice;
+    CityRangeAttackNotice::Initialize(notice);
+    check(notice.type == 0xb9985c59 && notice.count == 0 && notice.check_expiry_on_add &&
+          notice.can_user_dismiss && !notice.blocking && !notice.expire_delta, "range overrides");
+    check(player.GetFirstRangedAttackCityID() == actor.id && !CityRangeAttackNotice::IsExpired(player) &&
+          !CityRangeAttackNotice::IsValidForPhase(player), "first ready center, separate phase");
+    auto other = notice;
+    ++other.count;
+    check(notice.IsDuplicate(notice) && !notice.IsDuplicate(other), "range count in duplicate key");
+    player.strategic_commands = true;
+    check(notice.IsValidForPhase(player) && notice.IsNeeded(player), "strategic range eligibility");
+    player.player = -1;
+    check(notice.IsExpired(player), "no player");
+    player.player = 0;
+    f.visible(false);
+    check(player.GetFirstRangedAttackCityID() == UINT32_MAX && !notice.IsNeeded(player), "lost target");
+    f.unchanged();
+}
+
 void archived_strike() {
     Fixture f;
     check(f.api.CanStart(actor, hash, args) && f.source.GetAttackRange() == 2, "archived admission");
@@ -477,6 +502,7 @@ int main() {
         resolution();
         joint_war();
         weariness();
+        range_notification();
         archived_strike();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
