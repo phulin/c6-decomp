@@ -518,8 +518,9 @@ void Manager::Process(const Request& request) const {
             } else {
                 bound(rules.treasury).ChangeGoldBalance(cost_q8);
             }
-            state.completed_this_turn = true;
-            rules.report_civic_completed(player);
+            state.SetCivicCompletedThisTurn(true, [&](civics::Report, Id) {
+                rules.report_civic_completed(player);
+            });
             break;
         }
         case resolution_vote:

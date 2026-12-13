@@ -61,6 +61,12 @@ printf '%s\n' 'setup 11 22 33' 'city 9 1 3839' 'city 6 1 0' 'hotseat 9 6' \
 | `status` | Read turn, phase, active player, human readiness and pending message flag. |
 | `step` | Deliver a pending completion or perform one game update. Stops at a decision. |
 | `research player index` or `civic player index` | Queue a choice for the ready human. In each graph, 0 unlocks 1. |
+| `government player index` | Adopt Chiefdom (0) or Autocracy (1). Civic 1 unlocks Autocracy. |
+| `consider-government player` | Mark the government choice considered. |
+| `policy player index slot` | Place a starter card after civic 0. Slot numbers start at zero. |
+| `clear-policy player slot` | Remove a slotted card. |
+| `unlock-policies player` | Pay the current gold cost to reopen policy changes. |
+| `policies player` | Read [government, influence, slots and switch costs](docs/hotseat_policies.md). |
 | `build player city_id index` | Submit Monument (0) or Granary (2). Granary requires technology 0. |
 | `land player` | Read the number of purchasable plots followed by map index and whole gold price for each. Quotes include unaffordable plots. |
 | `buy-plot player city_id plot_index` | Pay gold and annex a plot listed by `land`. |
@@ -72,7 +78,7 @@ printf '%s\n' 'setup 11 22 33' 'city 9 1 3839' 'city 6 1 0' 'hotseat 9 6' \
 | `force player` | Force human completion, clearing idle production overflow. |
 | `inspect player` | Read city ID, population, food Q8, current building, production Q8, gold Q8 and gameplay draw count, followed by research and civic queues, each prefixed with its length. |
 
-All hotseat commands except `inspect`, `land` and `plots` return the same five fields as
+All hotseat commands except `inspect`, `land`, `policies` and `plots` return the same five fields as
 `status`. A missing phase, player or building is −1. The sample ends on
 turn two with `9 2 1023 0 2304 2560 3 0 1 0`.
 

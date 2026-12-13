@@ -157,11 +157,29 @@ bool Cache::RequestChangeGovernment(Hash value) const {
     return true;
 }
 
+// Linux XP2 RVA 0x27ca7f0
+bool Cache::IsPolicyObsolete(Hash value) const {
+    const auto& target = world.Get(turn.owner);
+    const auto id = target.context.rules.GetPolicyIndex(value);
+    return id != -1 && target.state.IsPolicyObsolete(target.context, id);
+}
+
 // Linux XP2 RVA 0x27cab40
 bool Cache::CanSlotPolicy(Hash value, Id slot) const {
     const auto& target = world.Get(turn.owner);
     const auto id = target.context.rules.GetPolicyIndex(value);
     return id != -1 && target.state.CanSlotPolicy(target.context, id, slot);
+}
+
+// Linux XP2 RVA 0x27cabf0
+Id Cache::GetAnarchyTurns(Id government) const {
+    const auto& target = world.Get(turn.owner);
+    return target.state.GetAnarchyTurns(target.context.rules, government);
+}
+
+// Linux XP2 RVA 0x27cac20
+Id Cache::GetAnarchyEndTurn() const {
+    return world.Get(turn.owner).state.GetAnarchyEndTurn();
 }
 
 // Linux XP2 RVA 0x27cac80

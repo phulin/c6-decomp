@@ -48,5 +48,8 @@ rva	implementation	test	status	limits
 0x2b24400	c6::influence::PlayerInfluence::SetTokensPerThreshold	tests/influence.cpp:Awards	implemented	-
 0x2b25010	c6::influence::PlayerInfluence::GetPlayer	tests/influence.cpp:ConstructionAndNotification	implemented	Parent identity represented by slot ID
 0x2b25800	c6::influence::PlayerInfluence::ChangePointsEarned	tests/influence.cpp:Awards	implemented	-
+0x2b25a40	c6::influence::Government::GetInfluencePointsPerTurn	tests/hotseat_policies.cpp definitions	implemented	Resolved government row.
+0x2b25a50	c6::influence::Government::GetInfluencePointsThreshold	tests/hotseat_policies.cpp definitions	implemented	Resolved government row.
 0x2b25a60	c6::influence::PlayerInfluence::ChangePointsThreshold	tests/influence.cpp:Awards	implemented	-
 0x2b25a90	c6::influence::PlayerInfluence::ChangeTokensPerThreshold	tests/influence.cpp:Awards	implemented	-
+0x2b25ac0	c6::influence::Government::GetInfluenceTokensPerThreshold	tests/hotseat_policies.cpp definitions	implemented	Resolved government row.

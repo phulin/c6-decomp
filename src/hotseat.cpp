@@ -3,11 +3,15 @@
 #include "c6/city_command_requests.hpp"
 #include "c6/city_operation_requests.hpp"
 #include "c6/city_transfer.hpp"
+#include "c6/civics_commands.hpp"
+#include "c6/gameplay_events.hpp"
 #include "c6/messages.hpp"
 #include "c6/player_operation_requests.hpp"
 #include "c6/purchase.hpp"
-#include "c6/upkeep.hpp"
+#include "c6/roster_collections.hpp"
 #include "c6/score.hpp"
+#include "c6/upkeep.hpp"
+#include "c6/yield_effects.hpp"
 
 #include <algorithm>
 #include <array>
@@ -45,7 +49,7 @@ void finish(std::istream& fields) {
 }
 
 // Local scenario boundaries. No map generation, AI jobs, network, units,
-// faith purchases, alliances, trade routes, disasters or event subscribers.
+// faith purchases, alliances, trade routes or disasters.
 struct Services : init::Effects, movement::Reporter, religion::Effects, religion::FaithEffects,
                   world::Effects, TurnEffects, NotificationEffects {
     void Run(init::Step, Id, Id) override {}
@@ -122,7 +126,30 @@ constexpr Id monument = 0, palace = 1, granary = 2;
 constexpr Hash building_hashes[]{0x874bf3a0u, 0x9010, 0xd26a83b4u};
 constexpr AutoDecision decisions[]{{DecisionType::ChooseCityProduction, 3, false},
                                    {DecisionType::ChooseTech, 3, false},
-                                   {DecisionType::ChooseCivic, 3, false}};
+                                   {DecisionType::ChooseCivic, 3, false},
+                                   {DecisionType::ConsiderGovernmentChange, 3, false},
+                                   {DecisionType::FillCivicSlot, 3, false}};
+
+// Resolved starter rows for this two-civic scenario. Both owners use the
+// diplomatic-to-wildcard replacement from the archived government fixture.
+constexpr Id chiefdom = 0, autocracy = 1, god_king = 2, urban_planning = 3;
+constexpr influence::Government influence_rows[]{{1, 100, 1}, {3, 100, 1}};
+
+policies::Rules starter_policies() {
+    policies::Rules rules;
+    rules.allows_any = {false, false, false, false, true};
+    rules.policies = {{.type = 1, .civic = 0, .hash = 1795855951},
+                      {.type = 1, .civic = 0, .hash = 2441458279u},
+                      {.type = 0, .civic = 0, .hash = 2527634200u},
+                      {.type = 0, .civic = 0, .hash = 1036612372}};
+    rules.governments = {{.slots = {{1, 1}, {0, 1}}, .hash = 1855162266},
+                         {.slots = {{1, 1}, {0, 1}, {2, 1}, {4, 1}}, .civic = 1,
+                          .tier = 0, .hash = 1163285806}};
+    // Scale the price to the short graph and the starting Palace income.
+    rules.unlock.speed = policies::UnlockSpeed{25, 5, 5};
+    rules.unlock.escalation = 100;
+    return rules;
+}
 } // namespace
 
 struct GameSession::Hotseat final : Services, orders::Effects {
@@ -135,7 +162,8 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     init::Initializer game;
     research::GameTechs techs;
     civics::GameCulture civics;
-    policies::Rules policies;
+    policies::Rules policies = starter_policies();
+    civics_commands::World policy_world{turns, *this};
     init::StartingGrants grants{game, techs, civics, policies, round.religion, *this, *this};
     religion::GameReligion faith{map, *this};
     found_city::World cities{grants, faith};
@@ -160,6 +188,10 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         PlayerCities completion;
         PlayerBuildingProduction construction;
         orders::Manager operations;
+        orders::Unlock unlock{0, false, &state.treasury, [](Id) {}};
+        policies::Context policy_context;
+        civics_commands::Player policy_commands{policy_context, state.policies};
+        PolicyDecision policy_decision{state.policies, policy_context};
         TurnNotifications pending;
         CityDecision decision{};
         NotificationTarget target{};
@@ -173,8 +205,10 @@ struct GameSession::Hotseat final : Services, orders::Effects {
               upkeep{h.techs, state.techs, state.treasury, h.civics, state.culture, influence, resources},
               completion{h.turns.players[id], {}},
               operations{h.registry, h, id, false, false, completion.owner.human, false},
+              policy_context{h.policies, h.civics, state.culture, h.techs, state.techs, h.turns.turn},
               pending{h.notices, h} {
             h.notifications[id] = &pending;
+            pending.decisions.policies = &policy_decision;
             pending.update.configured_human = completion.owner.human;
             pending.update.automatic = decisions;
             pending.update.create = [this](const AutoDecision& definition, const PlayerDecisions& owner) {
@@ -227,6 +261,12 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         CityTurnInputs inputs(ActivationCity&);
     };
     std::map<Id, Capital> capitals;
+    modifiers::events::Objects objects{cities, terrain, {}};
+    modifiers::collections::Roster subjects;
+    std::array<modifiers::collections::Player, 2> yield_players{};
+    std::array<modifiers::collections::City, 2> yield_cities{};
+    modifiers::ModifierSystem government_modifiers;
+    modifiers::events::GameplayEvents events{objects, government_modifiers};
 
     Hotseat(Game&, Hash first, Hash second);
     std::span<const Id> AliveMajors() const override { return game.lists.majors; }
@@ -242,7 +282,14 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     }
     void external_step(Id, ActivationStep);
     orders::Manager& operations(Id);
+    void submit(Id, orders::Operation, const orders::Parameters&);
     void choose(Id, bool science, Id index);
+    void bind_policy_yields();
+    void bind_government(Id);
+    void policy_effect(Id, policies::Signal, Id);
+    civics_commands::Cache policy_cache(Id);
+    void change_policy(Id, std::string_view command, Hash value, Id slot);
+    void inspect_policies(Id, std::ostream&);
     void build(Id, Hash city, Hash building);
     void city_order(Id, Hash city, Hash command, const commands::Arguments&);
     void show_plots(Id, std::ostream&) const;
@@ -420,6 +467,8 @@ GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second)
             capitals.try_emplace(id, *this, owner, *city, source.cities.at(key), id ? 524 : 502);
         }
     }
+    bind_policy_yields();
+    for (auto id : {0, 1}) bind_government(id);
     game.InitializeLists();
     owners.RefreshViews();
     messages.Initialize();
@@ -430,6 +479,7 @@ GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second)
         return it != capitals.end() && &it->second.city == &record ? &it->second.purchase : nullptr;
     };
     messages.BindCityCommands(command_world);
+    civics_commands::Bind(messages, policy_world);
     messages.BindPlayerOperations([this](Id id) {
         return players.contains(id) ? &operations(id) : nullptr;
     });
@@ -444,6 +494,7 @@ GameSession::Hotseat::Hotseat(Game& source, Hash first, Hash second)
 // Nonhumans stop at their own decision boundary. Only a supplied completion
 // may produce a packet, once on the first policy call of the processor pass.
 void GameSession::Hotseat::external_step(Id id, ActivationStep step) {
+    if (step == ActivationStep::begin_signal) players.at(id).policy_context.turn = turns.turn;
     if (step == ActivationStep::ai_turn && requested == id && !context.HasPendingMessages()) {
         context.QueueMessage(id, messages::Encode(PlayerTurnComplete{id, 0xb6fa1284u}));
         global_ai.work_count = 1;
@@ -473,7 +524,12 @@ void GameSession::Hotseat::refresh_decisions(Id id) {
 }
 
 orders::Manager& GameSession::Hotseat::operations(Id id) {
-    auto& manager = players.at(id).operations;
+    auto& owner = players.at(id);
+    auto& manager = owner.operations;
+    if (manager.unlock) {
+        owner.unlock.cost = owner.state.policies.GetCostToUnlockPolicies(owner.policy_context);
+        owner.unlock.with_faith = policies.unlock.GovernmentUnlockWithFaith();
+    }
     manager.turn_active = turns.players[id].IsTurnActive();
     manager.strategic_commands = turns.IsAllowStrategicCommands(id);
     return manager;
@@ -483,9 +539,13 @@ void GameSession::Hotseat::choose(Id id, bool science, Id index) {
     require(context.PlayerDecisionReady(id));
     auto& player = players.at(id).state;
     require(science ? player.techs.CanResearch(techs, index) : player.culture.CanProgress(civics, index));
-    auto& manager = operations(id);
     const auto type = science ? orders::Operation::research : orders::Operation::progress_civic;
     orders::Parameters params{{science ? orders::key::tech : orders::key::civic, Hash(index)}};
+    submit(id, type, params);
+}
+
+void GameSession::Hotseat::submit(Id id, orders::Operation type, const orders::Parameters& params) {
+    auto& manager = operations(id);
     require(orders::CanStartPlayerOperation(manager, type, params, false));
     CachedTurn current{turns, id, manager.turn_active};
     std::array<const CachedTurn*, 64> cache{};
@@ -493,6 +553,173 @@ void GameSession::Hotseat::choose(Id id, bool science, Id index) {
     orders::RequestPlayerOperation({cache, [this](const auto& m) { context.BroadcastMessage(m); }},
                                    manager, type, params);
     context.ProcessMessages();
+}
+
+void GameSession::Hotseat::bind_government(Id id) {
+    auto& owner = players.at(id);
+    auto& upkeep = owner.upkeep;
+    auto& state = owner.state;
+    owner.operations.unlock = &owner.unlock;
+    policy_world.players[id] = &owner.policy_commands;
+    upkeep.culture_turn.policies = &state.policies;
+    upkeep.culture_turn.context = &owner.policy_context;
+    upkeep.influence.owner = id;
+    upkeep.influence_context.governments = influence_rows;
+    state.culture.game_signals = &game.GetSignals();
+    game.players[id].InitializeListeners(*this);
+    owner.policy_commands.signal = upkeep.culture_turn.policy_signal =
+        [this, id](const auto&, auto event, Id value) { policy_effect(id, event, value); };
+    state.policies.SetReplacedPolicySlot(owner.policy_context, 2, 4, true);
+    state.policies.SetCurrentGovernment(owner.policy_context, chiefdom, owner.policy_commands.signal);
+}
+
+// Supply the small scenario's resolved modifier definitions and subjects.
+// GameplayEvents retains one modifier owner per government or policy.
+void GameSession::Hotseat::bind_policy_yields() {
+    namespace m = modifiers;
+    namespace col = m::collections;
+    using m::events::Source;
+    for (auto& [id, capital] : capitals) {
+        auto& city = capital.city;
+        auto& subject = yield_cities[id];
+        subject = {objects.MakeObject(&city), city.key, city.IsCapital(), city.IsDelayedDeath()};
+        yield_players[id] = {.object = objects.MakeObject(&game.players[id]), .id = id, .cities = {&subject}};
+    }
+    subjects.player_id = [](const m::Object& object) -> std::optional<Id> {
+        if (auto player = std::dynamic_pointer_cast<m::events::PlayerObject>(object)) return player->GetPlayerId();
+        return {};
+    };
+    subjects.player = [this](Id id) { return &yield_players.at(id); };
+
+    // The Palace is present throughout the scenario. Resolve its requirement
+    // at setup. Use the two native city collections and resolved +1 amounts.
+    m::ModifierRegistry library;
+    const auto owned = init::MakeHash("COLLECTION_PLAYER_CITIES");
+    const auto capital = init::MakeHash("COLLECTION_PLAYER_CAPITAL_CITY");
+    const auto one = init::MakeHash("EFFECT_ADJUST_CITY_YIELD_CHANGE");
+    const auto all = init::MakeHash("EFFECT_ADJUST_CITY_ALL_YIELDS_CHANGE");
+    const auto owned_bonus = init::MakeHash("MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_CHANGE");
+    const auto capital_bonus = init::MakeHash("MODIFIER_PLAYER_CAPITAL_CITY_ADJUST_CITY_YIELD_CHANGE");
+    const auto palace_bonus = init::MakeHash("MODIFIER_PLAYER_CITIES_ADJUST_CITY_ALL_YIELDS_CHANGE");
+    library.rows = {{owned, one, owned_bonus}, {capital, one, capital_bonus}, {owned, all, palace_bonus}};
+    library.collections = {
+        std::make_shared<m::CollectionFactory>(subjects.Factory(owned, col::PlayerCities::GetTypeName()).value()),
+        std::make_shared<m::CollectionFactory>(subjects.Factory(capital, col::PlayerCapitalCity::GetTypeName()).value())
+    };
+    const auto city = [this](const m::Object& subject) -> found_city::Record& {
+        const auto key = dynamic_cast<m::events::CityObject&>(*subject).GetCityComponentId();
+        auto& target = capitals.at(key.owner).city;
+        if (key != target.GetComponentID()) throw std::logic_error("unexpected policy subject");
+        return target;
+    };
+    const auto factory = [&](Hash type, auto initialize) {
+        auto f = std::make_shared<m::EffectFactory>();
+        f->type = type;
+        f->create = [city, initialize](const m::Definition& def, const m::Object&) {
+            const auto effect = initialize(*def);
+            m::Effect result;
+            result.apply = [city, effect](const m::Object& target, Id) { return effect.Apply(city(target)); };
+            result.remove = [city, effect](const m::Object& target, Id) { return effect.Remove(city(target)); };
+            return result;
+        };
+        library.effects.push_back(f);
+    };
+    factory(one, [this](const m::SimpleModifierDefinition& def) {
+        yield_effects::AdjustCityYieldChange effect;
+        const auto hash = init::MakeHash(def.GetArguments().at(0).value.c_str());
+        effect.Initialize(std::array{defs.types.NameToYieldType(hash)}, std::array{256});
+        return effect;
+    });
+    factory(all, [](const auto&) {
+        yield_effects::AdjustCityAllYieldsChange effect;
+        effect.Initialize({.amount_q8 = 256});
+        return effect;
+    });
+    government_modifiers.Initialize(library);
+    const auto add = [this](Source source, Id index, const char* name, Hash type, const char* yield = nullptr) {
+        auto& rule = objects.rules[{source, index}];
+        rule.hash = source == Source::policy ? policies.policies[index].hash : policies.governments[index].hash;
+        rule.modifiers.emplace_back(name);
+        auto def = std::make_shared<m::SimpleModifierDefinition>();
+        def->id = name;
+        def->type = type;
+        if (yield) def->EditArguments().emplace_back("YieldType", yield);
+        government_modifiers.AddModifierDefinition(def);
+    };
+    add(Source::policy, god_king, "GOD_KING_GOLD", capital_bonus, "YIELD_GOLD");
+    add(Source::policy, god_king, "GOD_KING_FAITH", capital_bonus, "YIELD_FAITH");
+    add(Source::policy, urban_planning, "URBAN_PLANNING_ALLCITYPRODUCTION", owned_bonus, "YIELD_PRODUCTION");
+    add(Source::government, autocracy, "AUTOCRACY_CAPITAL", palace_bonus);
+    game.game_effects = &government_modifiers;
+}
+
+// SlotsBuilt alone does not enact a restored policy. The archived Autocracy
+// city has +1 production, even with Urban Planning restored to slot 1.
+void GameSession::Hotseat::policy_effect(Id id, policies::Signal event, Id value) {
+    using enum policies::Signal;
+    auto& owner = players.at(id);
+    auto& u = owner.upkeep;
+    const bool anarchy = civics::PlayerCulture::IsInAnarchy(owner.state.policies);
+    u.science.in_anarchy = u.gold.in_anarchy = anarchy;
+    u.culture_turn.yield.in_anarchy = u.faith->inputs.in_anarchy = anarchy;
+    const auto* player = &game.players[id];
+    if (event == PolicyAdded) events.OnPolicyEnacted_AttachGameEffects(player, value);
+    if (event == PolicyRemoved || event == PolicyObsoleted) events.OnPolicyRetracted_DetachGameEffects(player, value);
+    if (event == GovernmentAdded) events.OnGovernmentEnacted_AttachGameEffects(player, value);
+    if (event == GovernmentRemoved) events.OnGovernmentRetracted_DetachGameEffects(player, value);
+}
+
+civics_commands::Cache GameSession::Hotseat::policy_cache(Id id) {
+    require(capitals.contains(id));
+    return {policy_world, {turns, id, turns.players[id].IsTurnActive()},
+            [this](const auto& message) { context.BroadcastMessage(message); }};
+}
+
+void GameSession::Hotseat::change_policy(Id id, std::string_view command, Hash value, Id slot) {
+    require(context.PlayerDecisionReady(id) && turns.IsAllowStrategicCommands(id));
+    auto cache = policy_cache(id);
+    auto& owner = players.at(id);
+    auto& state = owner.state.policies;
+    require(!civics::PlayerCulture::IsInAnarchy(state));
+    if (command == "government") {
+        require(!cache.GovernmentChangeMade() && cache.CanChangeGovernment(value));
+        require(cache.RequestChangeGovernment(value));
+    } else if (command == "consider-government") {
+        require(!cache.GovernmentChangeConsidered() && cache.CanChangeGovernmentAtAll());
+        cache.SetGovernmentChangeConsidered(true);
+        return;
+    } else if (command == "unlock-policies") {
+        const auto cost = cache.GetCostToUnlockPolicies();
+        require(cost > 0 && owner.state.treasury.GetGoldBalance() >= std::int64_t{cost} * 256);
+        submit(id, orders::Operation::unlock_policies, {});
+        return;
+    } else {
+        require(cache.GetCostToUnlockPolicies() == 0);
+        if (command == "clear-policy") {
+            require(state.GetSlotPolicy(slot) != -1 && cache.RequestClearSlot(slot));
+        } else {
+            require(cache.CanSlotPolicy(value, slot) && !cache.IsPolicyObsolete(value));
+            require(cache.RequestEnactPolicy(value, slot));
+        }
+    }
+    context.ProcessMessages();
+}
+
+void GameSession::Hotseat::inspect_policies(Id id, std::ostream& out) {
+    auto cache = policy_cache(id);
+    const auto& owner = players.at(id);
+    const auto& state = owner.state.policies;
+    const auto& u = owner.upkeep;
+    const auto end = cache.GetAnarchyEndTurn();
+    out << state.current << ' ' << (end == -1 ? -1 : state.pending) << ' ' << end
+        << ' ' << cache.GetCostToUnlockPolicies() << ' ' << u.influence.GetPointsEarned()
+        << ' ' << u.influence.GetPointsPerTurn(u.influence_context) << ' ' << state.GetNumPolicySlots();
+    for (const auto& slot : state.slots) out << ' ' << slot.type << ' ' << slot.policy;
+    for (auto government : {chiefdom, autocracy}) {
+        const bool available = end == -1 && !cache.GovernmentChangeMade() && cache.CanChangeGovernment(government);
+        out << ' ' << (available ? cache.GetAnarchyTurns(government) : -1);
+    }
+    out << '\n';
 }
 
 void GameSession::Hotseat::build(Id id, Hash city, Hash building) {
@@ -624,6 +851,16 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
             const auto index = number<Id>(fields);
             finish(fields);
             live.choose(id, command == "research", index);
+        } else if (command == "policies") {
+            finish(fields);
+            live.inspect_policies(id, output);
+            return;
+        } else if (command == "government" || command == "policy" || command == "clear-policy" ||
+                   command == "unlock-policies" || command == "consider-government") {
+            const auto value = command == "government" || command == "policy" ? number<Hash>(fields) : 0;
+            const auto slot = command == "policy" || command == "clear-policy" ? number<Id>(fields) : -1;
+            finish(fields);
+            live.change_policy(id, command, value, slot);
         } else if (command == "build") {
             const auto city = number<Hash>(fields);
             const auto building = number<Hash>(fields);

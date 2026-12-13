@@ -70,7 +70,10 @@ struct Cache {
     bool RequestClearSlot(Id slot) const;
     bool RequestChangeGovernment(Hash) const;
 
+    bool IsPolicyObsolete(Hash) const;
     bool CanSlotPolicy(Hash, Id slot) const;
+    Id GetAnarchyTurns(Id government) const;
+    Id GetAnarchyEndTurn() const;
     bool CanChangeGovernment(Hash) const;
     bool CanChangeGovernmentAtAll() const;
     bool CanProgress(Id civic) const;

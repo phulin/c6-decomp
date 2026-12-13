@@ -15,6 +15,10 @@ struct Government {
     std::int32_t points_per_turn;
     std::int32_t points_threshold;
     std::int32_t tokens_per_threshold;
+
+    [[nodiscard]] std::int32_t GetInfluencePointsPerTurn() const;
+    [[nodiscard]] std::int32_t GetInfluencePointsThreshold() const;
+    [[nodiscard]] std::int32_t GetInfluenceTokensPerThreshold() const;
 };
 
 struct CivilizationLevel {

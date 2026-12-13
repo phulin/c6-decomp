@@ -31,6 +31,15 @@ Int AdjustForGameSpeed(Int value, Int cost_percent) {
 
 }  // namespace
 
+// Linux XP2 RVA 0x2b25a40
+std::int32_t Government::GetInfluencePointsPerTurn() const { return points_per_turn; }
+
+// Linux XP2 RVA 0x2b25a50
+std::int32_t Government::GetInfluencePointsThreshold() const { return points_threshold; }
+
+// Linux XP2 RVA 0x2b25ac0
+std::int32_t Government::GetInfluenceTokensPerThreshold() const { return tokens_per_threshold; }
+
 // Linux XP2 RVA 0x2b1f5f0
 PlayerInfluence::PlayerInfluence() = default;
 
@@ -313,9 +322,9 @@ void PlayerInfluence::ApplyGovernment(const Context& c, Id player, Id government
     if (government != none) {
         if (government < 0 || static_cast<std::size_t>(government) >= c.governments.size()) return;
         const auto& g = c.governments[government];
-        ChangeBasePointsPerTurn(Whole(static_cast<Int>(Wide{sign} * g.points_per_turn)), observe);
-        ChangePointsThreshold(sign * AdjustForGameSpeed(g.points_threshold, c.speed_cost_percent), observe);
-        ChangeTokensPerThreshold(static_cast<Int>(Wide{sign} * g.tokens_per_threshold), observe);
+        ChangeBasePointsPerTurn(Whole(static_cast<Int>(Wide{sign} * g.GetInfluencePointsPerTurn())), observe);
+        ChangePointsThreshold(sign * AdjustForGameSpeed(g.GetInfluencePointsThreshold(), c.speed_cost_percent), observe);
+        ChangeTokensPerThreshold(static_cast<Int>(Wide{sign} * g.GetInfluenceTokensPerThreshold()), observe);
     }
     CheckForTokensEarned(c, observe);
     CheckSendTokenNotification(observe);

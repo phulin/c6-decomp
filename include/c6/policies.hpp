@@ -53,12 +53,18 @@ struct Government {
 
 struct UnlockSpeed {
     std::int32_t maximum = 100, minimum = 20, per_turn_drop = 10;
+
+    [[nodiscard]] std::int32_t GetCivicUnlockMaxCost() const;
+    [[nodiscard]] std::int32_t GetCivicUnlockMinCost() const;
+    [[nodiscard]] std::int32_t GetCivicUnlockPerTurnDrop() const;
 };
 
 struct UnlockRules {
     std::optional<UnlockSpeed> speed{UnlockSpeed{}};
     std::int32_t escalation = 1000, gold_equivalent = 2, purchase_divisor = 5;
     bool with_faith = false;
+
+    [[nodiscard]] bool GovernmentUnlockWithFaith() const;
 };
 
 struct PolicyBuilding {
@@ -313,6 +319,7 @@ struct PlayerPolicies {
     [[nodiscard]] bool CanChangeGovernmentAtAll(const Context&) const;
     [[nodiscard]] bool GovernmentChangeMade(std::int32_t turn) const;
     [[nodiscard]] bool GetGovernmentUsageCount(GovernmentId id) const;
+    [[nodiscard]] std::int32_t GetAnarchyEndTurn() const;
     [[nodiscard]] std::int32_t GetAnarchyTurns(const Rules&, GovernmentId id) const;
     void PlaceInAnarchy(std::int32_t turn, std::int32_t duration);
     // Direct setter. Command eligibility is checked separately.

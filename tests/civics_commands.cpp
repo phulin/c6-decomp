@@ -147,6 +147,22 @@ struct Fixture {
     }
 };
 
+void eligibility() {
+    Fixture f;
+    f.cache.turn.active = false;
+    f.definitions.obsolete = {{0, 1}};
+    check(!f.cache.IsPolicyObsolete(0) && !f.cache.IsPolicyObsolete(discipline) &&
+          !f.cache.IsPolicyObsolete(8) && !f.cache.IsPolicyObsolete(0xffffffff), "unknown or current policy");
+    f.state.UnlockPolicy(1);
+    check(f.cache.IsPolicyObsolete(0) && f.cache.IsPolicyObsolete(discipline) && !f.cache.IsPolicyObsolete(1),
+          "successor grant seen by live query");
+    check(!f.cache.GetAnarchyTurns(1) && f.cache.GetAnarchyEndTurn() == -1 &&
+          f.state.GetAnarchyEndTurn() == -1, "unused government");
+    f.state.PlaceInAnarchy(7, f.cache.GetAnarchyTurns(0));
+    check(f.cache.GetAnarchyTurns(0) == 3 && f.cache.GetAnarchyEndTurn() == 10 &&
+          f.state.GetAnarchyEndTurn() == 10 && f.packets.empty(), "inactive player anarchy queries");
+}
+
 void archived() {
     Fixture f;
     auto& cache = f.cache;
@@ -396,6 +412,7 @@ void reports() {
 int main() {
     try {
         streams();
+        eligibility();
         archived();
         requests();
         batch();

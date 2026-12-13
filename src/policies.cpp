@@ -181,6 +181,18 @@ void PlayerPolicies::SetPolicyChangeMade(bool value, std::int32_t turn) {
 // Linux XP2 RVA 0x2a75f10
 std::int32_t PlayerPolicies::GetEnactPolicyCost(PolicyId) const { return 0; }
 
+// Linux XP2 RVA 0x2a812f0
+std::int32_t UnlockSpeed::GetCivicUnlockMaxCost() const { return maximum; }
+
+// Linux XP2 RVA 0x2a81300
+std::int32_t UnlockSpeed::GetCivicUnlockMinCost() const { return minimum; }
+
+// Linux XP2 RVA 0x2a81310
+std::int32_t UnlockSpeed::GetCivicUnlockPerTurnDrop() const { return per_turn_drop; }
+
+// Linux XP2 RVA 0x2a81320
+bool UnlockRules::GovernmentUnlockWithFaith() const { return with_faith; }
+
 // Linux XP2 RVA 0x2a78520
 std::int32_t PlayerPolicies::GetCostToUnlockPolicies(const Context& c) const {
     if (c.player.CivicCompletedThisTurn() || GetNumPolicySlotsOpen() > 0) return 0;
@@ -192,13 +204,13 @@ std::int32_t PlayerPolicies::GetCostToUnlockPolicies(const Context& c) const {
         const auto scale = [&](std::int32_t base) {
             return ProductionCosts{}.ComputeCostEscalation(1, base, rules.escalation, std::max(tech, civic));
         };
-        const auto maximum = scale(speed->maximum);
-        const auto minimum = scale(speed->minimum);
-        const auto drop = scale(speed->per_turn_drop);
+        const auto maximum = scale(speed->GetCivicUnlockMaxCost());
+        const auto minimum = scale(speed->GetCivicUnlockMinCost());
+        const auto drop = scale(speed->GetCivicUnlockPerTurnDrop());
         const auto elapsed = std::uint32_t(c.turn) - 1u - std::uint32_t(policy_change_turn);
         cost = std::max(minimum, std::int32_t(std::uint32_t(maximum) - elapsed * std::uint32_t(drop)));
     }
-    if (rules.with_faith && rules.gold_equivalent > 0) cost /= rules.gold_equivalent;
+    if (rules.GovernmentUnlockWithFaith() && rules.gold_equivalent > 0) cost /= rules.gold_equivalent;
     if (!rules.purchase_divisor) throw std::invalid_argument("zero purchase divisor");
     return cost - std::int64_t{cost} % rules.purchase_divisor;
 }
@@ -912,6 +924,9 @@ bool PlayerPolicies::GovernmentChangeMade(std::int32_t turn) const { return adop
 
 // Linux XP2 RVA 0x21d5ae0
 bool PlayerPolicies::GetGovernmentUsageCount(GovernmentId id) const { return usage.at(id) != 0; }
+
+// Linux XP2 RVA 0x27cb5a0
+std::int32_t PlayerPolicies::GetAnarchyEndTurn() const { return anarchy_end; }
 
 // Linux XP2 RVA 0x2a748d0
 std::int32_t PlayerPolicies::GetAnarchyTurns(const Rules& rules, GovernmentId id) const {
