@@ -341,6 +341,22 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     return in;
 }
 
+// Linux XP2 RVA 0x2d341d0
+void IndexSerializer::Initialize(plot_yield::Definitions& defs) {
+    version = 1;
+    auto index = [&](Hash type) -> Id {
+        const auto row = std::ranges::find(defs.yields, type, &plot_yield::Yield::hash);
+        return row == defs.yields.end() ? -1 : static_cast<Id>(row - defs.yields.begin());
+    };
+    defs.types.faith = index(plot_yield::faith);
+    defs.types.culture = index(plot_yield::culture);
+    defs.types.food = index(plot_yield::food);
+    defs.types.gold = index(plot_yield::gold);
+    defs.types.production = index(plot_yield::production);
+    defs.types.science = index(plot_yield::science);
+    yield_count = static_cast<Id>(defs.yields.size());
+}
+
 // Linux XP2 RVA 0x2d34270
 void IndexSerializer::InitializePostLoad() { version = 1; }
 

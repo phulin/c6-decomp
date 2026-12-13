@@ -13,7 +13,7 @@ rva	implementation	test	status	limits
 0x28e4d70	c6::initialization::Configuration::IsHotseat	tests/initialization.cpp test_slots	implemented	Reads the configured game mode hash.
 0x28e4fa0	c6::initialization::Configuration::GetFirstAvailablePlayer	tests/initialization.cpp test_config_participants	implemented	Slot order is ID order.
 0x28e5010	c6::initialization::Configuration::GetFirstNotInUsePlayer	tests/initialization.cpp test_config_participants	implemented	Slot order is ID order.
-0x28e5420	c6::initialization::Configuration::UpdatePlayerLists	tests/initialization.cpp test_config_participants	implemented	Both views represented by ordered IDs into the slot array.
+0x28e5420	c6::initialization::Configuration::UpdatePlayerLists	tests/initialization.cpp test_config_participants, test_configuration_load	implemented	Ordered parallel vectors of IDs and pointers into owned slots.
 0x28eb9c0	c6::initialization::Slot::IsMajor	tests/initialization.cpp test_slots	implemented	-
 0x28ec1a0	c6::initialization::Slot::IsParticipant	tests/initialization.cpp test_slots	implemented	-
 0x28ec1c0	c6::initialization::Slot::IsPossibleParticipant	tests/initialization.cpp test_config_participants	implemented	-

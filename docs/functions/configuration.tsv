@@ -4,6 +4,7 @@ rva	implementation	test	status	limits
 0x263d860	c6::initialization::Slot::GetID	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
 0x263d8a0	c6::initialization::Configuration::EditRootValues	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
 0x263da90	c6::initialization::Configuration::GetPlayers	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
+0x2792270	c6::initialization::Configuration::GetParticipants	tests/initialization.cpp test_configuration_load	implemented	Cached pointers into the live slot array. Copying rebinds membership to the destination.
 0x28e4460	c6::initialization::Configuration::Configuration	tests/initialization.cpp test_configuration_root	implemented	Simulator defaults supply Standard calendar, speed and hotseat. Embedded typed values.
 0x28e4540	c6::initialization::Configuration::Initialize	tests/initialization.cpp test_configuration_root	implemented	Fixed player array, separate fallback and MAP_ROOT child bound before player-list refresh.
 0x28e46d0	c6::initialization::Configuration::~Configuration	tests/initialization.cpp test_configuration_root	implemented	RAII for owned configuration. Borrowed variant maps outside the default construction path.
@@ -20,9 +21,12 @@ rva	implementation	test	status	limits
 0x28e4cd0	c6::initialization::Configuration::IsQuickMovement	tests/initialization.cpp test_configuration_options	implemented	Decoded configuration values.
 0x28e4d50	c6::initialization::Configuration::IsSynchronousMultiplayer	tests/initialization.cpp test_configuration_options	implemented	Decoded configuration values.
 0x28e4e30	c6::initialization::Configuration::GetRealism	tests/initialization.cpp test_configuration_options	implemented	Decoded configuration values.
+0x28e5350	c6::initialization::Configuration::operator=(PropertyMap)	tests/initialization.cpp test_configuration_load, benchmark_configuration	implemented	Owned variant tree and decoded game and player fields. Host allocator, key registry and manager lifetime excluded.
 0x28e5390	c6::initialization::Configuration::AllocateMap	tests/initialization.cpp test_configuration_root	implemented	In-place root view over owned typed values.
 0x28e54d0	c6::initialization::Configuration::InitializeGameVariants	tests/initialization.cpp test_configuration_root	implemented	Binds the decoded game values in the root.
 0x28e5630	c6::initialization::GetInstance	tests/initialization.cpp test_configuration_root	implemented	Initializer supplies the active context.
+0x28e5640	c6::initialization::EditInstance	tests/initialization.cpp test_configuration_load	implemented	Initializer supplies the active context.
+0x28e5a10	c6::initialization::operator>> Configuration	tests/initialization.cpp test_configuration_load	implemented	Current XP2 version 1. Read up to 64 slot maps and leave extra records unread. Synthetic stream, supported property types only.
 0x28e8990	c6::initialization::Configuration::GetGameValues	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
 0x28e8a80	c6::initialization::Configuration::GetMapConfiguration	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
 0x28eabf0	c6::initialization::Configuration::EditMapConfiguration	tests/initialization.cpp test_configuration_root	implemented	Decoded configuration values.
@@ -58,5 +62,7 @@ rva	implementation	test	status	limits
 0x28ec170	c6::initialization::Slot::SetStartingPosition	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
 0x28ec2d0	c6::initialization::Slot::SetHidden	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
 0x28ec2f0	c6::initialization::Slot::SetAlive	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
+0x28ec380	c6::initialization::operator>> Slot	tests/initialization.cpp test_configuration_load	implemented	Host property decoder subset. Preserve unmapped keys, decode narrow names and ordinary integer fields.
 0x29fbd30	c6::initialization::Slot::EditValues	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
 0x29fbd40	c6::initialization::Slot::GetValues	tests/initialization.cpp test_slot_values	implemented	Decoded slot values.
+0x29fbd50	c6::initialization::Configuration::EditGameValues	tests/initialization.cpp test_configuration_load	implemented	Borrowed decoded fields on the active game.

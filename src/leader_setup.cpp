@@ -513,8 +513,8 @@ namespace {
 // Both global slots search the cached participants first and allocate from the high end.
 Slot* add_global_player(Configuration& config, const LeaderRules& rules, const char* name) {
     const auto type = MakeHash(name);
-    for (Id id : config.participants) {
-        if (config.GetPlayerConfiguration(id).civilization == type) return nullptr;
+    for (const auto* slot : config.GetParticipants()) {
+        if (slot->GetCivilizationTypeID() == type) return nullptr;
     }
     const auto civ = std::ranges::find(rules.civilizations, name, &LeaderRules::Civilization::name);
     if (civ == rules.civilizations.end()) return nullptr;

@@ -71,6 +71,8 @@ std::istream& operator>>(std::istream&, GameStream&);
 
 struct IndexSerializer {
     Id version = 1;
+    Id yield_count = 0;
+    void Initialize(plot_yield::Definitions&);
     void InitializePostLoad();
     void SaveVersion(std::ostream&) const;
     void LoadVersion(std::istream&);

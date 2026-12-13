@@ -741,6 +741,24 @@ void rules() {
           legacy.tellg() == 24, "legacy sentinel comes after lookup");
 }
 
+void index_initialization() {
+    Fixture f;
+    auto& indices = f.context.indices;
+    indices.SetNoVersion();
+    auto& defs = f.defs;
+    defs.yields = {{plot_yield::gold}, {42}, {plot_yield::food}, {plot_yield::culture},
+                   {plot_yield::faith}, {plot_yield::science}, {plot_yield::production}};
+    indices.Initialize(defs);
+    const auto& types = defs.types;
+    check(indices.GetVersion() == 1 && indices.yield_count == 7 && types.faith == 4 &&
+          types.culture == 3 && types.food == 2 && types.gold == 0 && types.production == 6 &&
+          types.science == 5, "yield indices follow the live definition collection");
+    defs.yields.clear();
+    indices.Initialize(defs);
+    check(indices.yield_count == 0 && types.faith == -1 && types.culture == -1 && types.food == -1 &&
+          types.gold == -1 && types.production == -1 && types.science == -1, "missing yield rows");
+}
+
 void metadata() {
     Fixture f;
     auto& context = f.context;
@@ -1118,6 +1136,7 @@ int main(int argc, char** argv) try {
     lifecycle();
     rules();
     handoff();
+    index_initialization();
     metadata();
     context();
     version_history();

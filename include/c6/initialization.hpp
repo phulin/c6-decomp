@@ -16,6 +16,8 @@
 #include <string_view>
 #include <vector>
 
+namespace GameCore::AI { class Targets; }
+namespace c6::village { struct GoodyHut; }
 namespace c6::components { struct Game; }
 namespace c6::victory { class VictoryManager; }
 namespace c6 { struct CityCommandRegistry; struct CityOperationManager; }
@@ -68,6 +70,7 @@ struct SlotValues {
     std::string description, short_description, display_name, nickname, level_name;
     std::optional<std::string> agenda_name, starting_era_name;
     Hash agenda = 0, color = none;
+    plot_yield::PropertyMap variants{}; // Retain additional keys from the player record.
 };
 
 struct Slot : SlotValues {
@@ -366,10 +369,13 @@ struct Configuration : ConfigurationState {
     ~Configuration();
     Configuration(const Configuration&);
     Configuration& operator=(const Configuration&);
+    Configuration& operator=(const plot_yield::PropertyMap&);
     void Initialize();
     void AllocateMap();
     void InitializeGameVariants();
     [[nodiscard]] ConfigurationRoot& EditRootValues() noexcept;
+    [[nodiscard]] GameValues& EditGameValues() noexcept;
+    [[nodiscard]] const std::vector<const Slot*>& GetParticipants() const noexcept;
     [[nodiscard]] const GameValues& GetGameValues() const noexcept;
     [[nodiscard]] const PlayerSlots& GetPlayers() const noexcept;
     [[nodiscard]] PlayerSlots& EditPlayers() noexcept;
@@ -417,6 +423,8 @@ struct Configuration : ConfigurationState {
 
 private:
     std::optional<ConfigurationRoot> root_;
+    std::vector<const Slot*> participant_slots_;
+    void bind_participants();
 
 #if 0 // XP2 scaffold
 // GameCore::Configuration::Game::Instance
@@ -435,8 +443,6 @@ public:
     GameCore::Configuration::GameModeTypes GetGameMode() const;
     // XP2 declaration 0x2c7e600
     const c6::initialization::Configuration::MapType & GetRootValues() const;
-    // XP2 declaration 0x29fbd50
-    c6::initialization::Configuration::MapType & EditGameValues();
     // XP2 declaration 0x28e4f50
     uint GetAvailablePlayerCount() const;
     // XP2 declaration 0x28e5080
@@ -447,16 +453,12 @@ public:
     uint GetAIPlayerCount() const;
     // XP2 declaration 0x28e51c0
     uint GetObserverCount() const;
-    // XP2 declaration 0x2792270
-    const GameCore::Configuration::Game::PlayerList & GetParticipants() const;
     // XP2 declaration 0x28e5210
     bool IsValidTeam(GameCore::TeamTypes eTeam) const;
     // XP2 declaration 0x28e5270
     uint GetTeamPlayerCount(GameCore::TeamTypes eTeam) const;
     // XP2 declaration 0x28e52f0
     Localization::String GetTeamName(GameCore::TeamTypes eTeam) const;
-    // XP2 declaration 0x28e5350
-    GameCore::Configuration::Game::Instance & operator=(const Data::TypedVariantMap & rhs);
     // XP2 declaration 0x28e4730
     c6::initialization::Configuration::MapType * DisconnectValues();
     // XP2 declaration 0x28e5650
@@ -467,6 +469,9 @@ protected:
 #endif // XP2 scaffold
 };
 
+std::istream& operator>>(std::istream&, Slot&);
+std::istream& operator>>(std::istream&, Configuration&);
+[[nodiscard]] Configuration& EditInstance(Initializer&) noexcept;
 [[nodiscard]] const Configuration& GetInstance(const Initializer&) noexcept;
 
 struct MapParameters {
@@ -630,6 +635,11 @@ struct Player : StartingValues {
     [[nodiscard]] std::shared_ptr<modifiers::ModifierObject> GetModifierObject() const;
     void SetModifierObject(std::shared_ptr<modifiers::ModifierObject>) const;
 
+    GameCore::AI::Targets* external_targets = nullptr; // Borrowed from the external provider.
+    [[nodiscard]] GameCore::AI::Targets* EditTargets();
+    [[nodiscard]] village::GoodyHut* EditGoodyHut();
+    [[nodiscard]] const village::GoodyHut* GetGoodyHut() const;
+    [[nodiscard]] identity::Player* EditCulturalIdentity();
     [[nodiscard]] const identity::Player* GetCulturalIdentity() const;
     [[nodiscard]] ai_cities::CityManager* GetCityManager();
     [[nodiscard]] std::string_view GetCivilizationAdjective(const Configuration&) const;
@@ -733,12 +743,6 @@ public:
     GameCore::Player::NameManager & EditNameManager();
     // XP2 declaration 0x27a30a0
     const GameCore::Player::NameManager & GetNameManager() const;
-    // XP2 declaration 0x263d320  stock game-access
-    GameCore::Player::Goody_Hut & EditGoodyHut();
-    // XP2 declaration 0x2b502f0
-    const GameCore::Player::Goody_Hut & GetGoodyHut() const;
-    // XP2 declaration 0x2428ac0  stock game-access
-    GameCore::Player::CulturalIdentity & EditCulturalIdentity();
     // XP2 declaration 0x2421ef0
     GameCore::Player::WMDs & EditWMDs();
     // XP2 declaration 0x208ea40
@@ -787,8 +791,6 @@ public:
     GameCore::AI::BehaviorTree::Manager & GetBehaviorTreeManager();
     // XP2 declaration 0x1fcca90
     GameCore::AI::Control::Manager & GetAiControlManager();
-    // XP2 declaration 0x2020310
-    GameCore::AI::Targets & EditTargets();
     // XP2 declaration 0x2020230
     GameCore::AI::Planning::Manager & EditUnitPlanning();
     // XP2 declaration 0x1fe58f0

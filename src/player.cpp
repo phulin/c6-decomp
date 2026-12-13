@@ -2,6 +2,7 @@
 #include "c6/builder.hpp"
 #include "c6/appeal.hpp"
 #include "c6/improvement_capture.hpp"
+#include "c6/improvement_entry.hpp"
 #include "c6/diplomacy_state.hpp"
 #include "c6/player_events.hpp"
 #include "c6/game_components.hpp"
@@ -179,7 +180,35 @@ trade::Player* trade_manager(PlayerUpkeep* active) {
     const auto it = players.find(active->trade->player);
     return it == players.end() ? nullptr : &it->second;
 }
+
+village::GoodyHut* village_for(const Player& player) {
+    const auto* grants = grants_for(player);
+    if (!grants || !grants->entry) return nullptr;
+    auto& villages = grants->entry->villages;
+    const auto owner = player.roster ? player.roster->player.owner : player.GetID();
+    return static_cast<Hash>(owner) < villages.size() ? villages[owner] : nullptr;
+}
 } // namespace
+
+// Linux XP2 RVA 0x2020310
+GameCore::AI::Targets* Player::EditTargets() { return external_targets; }
+
+// Linux XP2 RVA 0x263d320
+village::GoodyHut* Player::EditGoodyHut() { return village_for(*this); }
+
+// Linux XP2 RVA 0x2b502f0
+const village::GoodyHut* Player::GetGoodyHut() const { return village_for(*this); }
+
+// Linux XP2 RVA 0x2428ac0
+identity::Player* Player::EditCulturalIdentity() {
+    if (!roster) return nullptr;
+    auto& world = roster->player.world;
+    for (auto* list : {&world.loyalty, &world.inactive}) {
+        auto it = std::ranges::find(*list, roster->player.owner, &identity::Player::id);
+        if (it != list->end()) return &*it;
+    }
+    return nullptr;
+}
 
 // Linux XP2 RVA 0x27e3600
 const identity::Player* Player::GetCulturalIdentity() const {
@@ -824,16 +853,6 @@ influence::EnvoyPlayer* envoys_for(Player& player) {
     return it == orders->players.end() ? nullptr : &it->second;
 }
 
-identity::Player* identity_for(Player& player) {
-    if (!player.roster) return nullptr;
-    auto& world = player.roster->player.world;
-    for (auto* list : {&world.loyalty, &world.inactive}) {
-        auto it = std::ranges::find(*list, player.GetID(), &identity::Player::id);
-        if (it != list->end()) return &*it;
-    }
-    return nullptr;
-}
-
 movement::Formations* formations_for(Player& player) {
     if (auto* formations = player.EditFormations()) return formations;
     if (auto* state = grant_state(player)) return &state->movement.formations;
@@ -1023,7 +1042,7 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
                 view->improvements->Initialize(player);
             break;
         case Kind::cultural_identity:
-            if (auto* identity = identity_for(player)) identity->Initialize(player);
+            if (auto* identity = player.EditCulturalIdentity()) identity->Initialize(player);
             break;
         default: break;
         }
@@ -1115,7 +1134,7 @@ void Initializer::UninitializePlayerInstance(Id id) {
                 view->improvements->Uninitialize();
             break;
         case Kind::cultural_identity:
-            if (auto* identity = identity_for(player)) identity->Uninitialize();
+            if (auto* identity = player.EditCulturalIdentity()) identity->Uninitialize();
             break;
         default: break;
         }
@@ -1215,7 +1234,7 @@ bool Player::Reset() {
     if (auto* governors = attached_component(game->components, id, Kind::governors)) governors->ResetPlayer();
     else if (auto* active = active_upkeep(); active && active->governors) active->governors->Reset();
     else external(Kind::governors);
-    if (auto* identity = identity_for(*this)) identity->Reset();
+    if (auto* identity = EditCulturalIdentity()) identity->Reset();
     else external(Kind::cultural_identity);
 
     clear_permissions(*this);

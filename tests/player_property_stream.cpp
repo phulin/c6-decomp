@@ -226,7 +226,24 @@ void properties() {
     c.ReadProperties(alternate);
     check(map.at(44).flags == 0x21000002 && map.at(44).bytes == std::string("z", 2),
           "prefix low bit controls names and reader restores array flag");
-    for (const auto& payload : {words({11, 0x11000000, 0}), words({2, 0x21ffffff, 0xffffffff}),
+    // A list carries an unkeyed sequence of typed variants. One benchmark
+    // mod list owns its child map and the other uses a borrowed map flag.
+    const auto list = words({1, 4, 11, 0x11000000, 0, 2,
+                             10, 0x04000000, 0, 1, 13, 5, 0, 1, 0,
+                             10, 0x05000000, 0, 1, 14, 5, 0x20000000, 0, 0});
+    std::istringstream items(list);
+    c.ReadProperties(items);
+    const auto& children = *map.at(4).entries;
+    check(children.size() == 2 && children.at(0).AsMap()->at(13).element_size == 1 &&
+          children.at(1).AsMap()->at(14).flags == 0x20000000, "ordered list and empty string forms");
+    std::ostringstream encoded;
+    message_stream::WriteProperties(encoded, map, message_stream::PropertyKeys::hashes);
+    check(encoded.str() == list, "list and map flags survive a round trip");
+    for (std::size_t n = 0; n < list.size(); ++n) {
+        std::istringstream cut(list.substr(0, n));
+        reject<std::runtime_error>([&] { c.ReadProperties(cut); });
+    }
+    for (const auto& payload : {words({11, 0x10000000, 0}), words({2, 0x21ffffff, 0xffffffff}),
                                words({0x20002, 0, 0}), words({4, 0x21000004, 8})}) {
         std::istringstream bad(words({1, 4}) + payload);
         reject([&] { c.ReadProperties(bad); });

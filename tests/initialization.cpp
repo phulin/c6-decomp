@@ -5,6 +5,7 @@
 #include "c6/player_events.hpp"
 #include "c6/player_stream.hpp"
 #include "c6/message_stream.hpp"
+#include "c6/property_stream.hpp"
 #include "c6/game_components.hpp"
 #include "c6/modifiers.hpp"
 #include "c6/religion.hpp"
@@ -14,11 +15,15 @@
 #include "c6/unit_operations.hpp"
 
 #include <algorithm>
+#include <fstream>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
 #include <sstream>
 #include <tuple>
+
+// Only pointer identity is part of the player accessor.
+namespace GameCore::AI { class Targets {}; }
 
 namespace {
 
@@ -197,6 +202,152 @@ void test_configuration_root() {
         expect(!token.expired(), "owned configuration state alive");
     }
     expect(token.expired(), "configuration releases owned state");
+}
+
+void test_configuration_load() {
+    Fixture f;
+    auto& config = EditInstance(f.game);
+    expect(&config == &GetInstance(f.game) && &config.EditGameValues() == &config.GetGameValues(),
+           "live mutable game configuration");
+    config.EditGameValues().max_turns = 91;
+    expect(f.config.GetMaxTurns() == 91, "game variant edit reaches active context");
+    config.slots[3].status = 3;
+    config.fallback.status = 4;
+    config.UpdatePlayerLists();
+    const auto& live = config.GetParticipants();
+    expect(live.size() == 1 && live.front() == &config.slots[3], "participant slot view");
+    config.slots[3].status = 2;
+    Configuration copy = config;
+    expect(live.front()->status == 2 && copy.GetParticipants().at(0) == &copy.slots[3],
+           "cached membership points into each copy even after a status edit");
+    copy = config;
+    expect(copy.GetParticipants().at(0) == &copy.slots[3], "assigned participants rebound");
+
+    using Properties = plot_yield::PropertyMap;
+    Properties root;
+    auto child = [&](const char* key) -> Properties& {
+        auto& value = root[MakeHash(key)];
+        value.type = 10;
+        value.entries = std::make_shared<Properties>();
+        return *value.entries;
+    };
+    auto& game = child("GAME_ROOT");
+    game[MakeHash("GAME_SYNC_RANDOM_SEED")].Set(0xf1234567u);
+    game[MakeHash("GAME_START_YEAR")].Set(-300);
+    game[MakeHash("GAME_QUICK_MOVEMENT")].Set(true);
+    auto& map = child("MAP_ROOT");
+    map[MakeHash("RANDOM_SEED")].Set(123u);
+    child("PLAYER_0")[MakeHash("SLOT_STATUS")].Set(1);
+    child("PLAYER_2")[MakeHash("SLOT_STATUS")].Set(3);
+    root[713].Set(17);
+    expect(&(config = root) == &config && config.GetParticipantsIDs() == Ids{0, 2} &&
+           live.size() == 2 && live[0] == &config.slots[0] && live[1] == &config.slots[2] &&
+           config.slots[0].GetTeam() == -1 && config.fallback.GetSlotStatus() == 4,
+           "typed root assignment initializes views without allocating teams");
+    map[MakeHash("RANDOM_SEED")].Set(456u);
+    expect(config.GetMapConfiguration().GetRandomSeed() == 123 && config.GetMaxTurns() == 0 &&
+           config.GetStoredStartYear() == -300 && config.IsQuickMovement() && !config.IsHotseat() &&
+           config.GetGameSpeedType() == 0 && config.GetCalendarType() == 0 &&
+           config.GetSyncRandomSeed() == 0xf1234567 && config.EditRootValues().values.at(713).AsInt() == 17 &&
+           config.start_eras.size() == 3, "owned nested configuration and retained definition rows");
+
+    using namespace message_stream;
+    std::stringstream bytes;
+    Properties player;
+    player[MakeHash("SLOT_STATUS")].Set(3);
+    player[MakeHash("TEAM")].Set(0);
+    player[MakeHash("CIVILIZATION_LEVEL_TYPE_ID")].Set(major);
+    player[MakeHash("LEADER_NAME")].Set("Ada");
+    player[MakeHash("IS_ALIVE")].Set(true);
+    auto& position = player[MakeHash("STARTING_POSITION")];
+    position.type = 2;
+    position.SetValue(4, 2, std::string("\x07\0\0\0\xfe\xff\xff\xff", 8), 0x21000000);
+    player[948].Set(-8);
+    WriteProperties(bytes, player, PropertyKeys::hashes);
+    auto& slot = config.slots[5];
+    slot.civilization = 99;
+    expect(&(bytes >> slot) == &bytes && bytes.peek() == EOF && slot.GetID() == 5 &&
+           slot.GetLeaderName() == "Ada" && slot.IsMajor() && slot.IsHuman() && slot.alive &&
+           slot.GetStartingPosition() == PlotCoord{7, -2} && !slot.civilization &&
+           slot.variants.at(948).AsInt() == -8 && live.size() == 2,
+           "player map replaces values without changing its index or rebuilding lists");
+
+    auto header = [&](Hash count) {
+        bytes.str("");
+        bytes.clear();
+        Write(bytes, Id{1});
+        WriteProperties(bytes, root, PropertyKeys::empty_names);
+        Write(bytes, count);
+    };
+    header(2);
+    WriteProperties(bytes, {}, PropertyKeys::hashes);
+    WriteProperties(bytes, player, PropertyKeys::empty_names);
+    bytes.put('!');
+    expect(&(bytes >> config) == &bytes && bytes.get() == '!' && config.GetParticipantsIDs() == Ids{1, 2} &&
+           live.at(0) == &config.slots[1] && live.at(1) == &config.slots[2] &&
+           config.slots[0].status == 2 && config.slots[1].GetTeam() == 0 &&
+           config.slots[2].GetTeam() == 1 && config.slots[5].status == 2 &&
+           config.GetMapConfiguration().GetRandomSeed() == 456, "ordered overrides then missing teams");
+    header(0);
+    bytes >> config;
+    expect(config.GetParticipantsIDs() == Ids{0, 2} && config.slots[0].team == 0 &&
+           config.slots[2].team == 1 && bytes.peek() == EOF, "zero count still repairs teams");
+    header(65);
+    for (int i = 0; i < 63; ++i) WriteProperties(bytes, {}, PropertyKeys::hashes);
+    WriteProperties(bytes, player, PropertyKeys::hashes);
+    const auto next = bytes.tellp();
+    WriteProperties(bytes, player, PropertyKeys::hashes);
+    bytes >> config;
+    expect(bytes.tellg() == next && config.GetParticipantsIDs() == Ids{63} &&
+           live.at(0) == &config.slots[63] && config.fallback.status == 4 &&
+           !f.gameplay.calls && !f.map_random.calls, "slot array bounds reads without consuming excess maps");
+}
+
+// The host benchmark stores a versioned root followed by User settings.
+// Only the root map is common with the XP2 module's configuration stream.
+void benchmark_configuration(const char* filename) {
+    std::ifstream save(filename, std::ios::binary);
+    save.seekg(8914);
+    Id version;
+    message_stream::Read(save, version);
+    plot_yield::PropertyMap values;
+    message_stream::ReadProperties(save, values);
+    expect(version == 1 && save.tellg() == 65937 && values.size() == 67, "benchmark root extent");
+    Configuration config;
+    config = values;
+    values.clear();
+    expect(config.GetStoredStartYear() == -4000 && config.GetStartEra() == 2443559767u &&
+           config.GetCalendarType() == 854230935 && config.GetGameSpeedType() == 327976177 &&
+           config.game_mode == 3915931367u && config.GetSyncRandomSeed() == 2045384735 &&
+           config.GetMapConfiguration().GetRandomSeed() == 2045384736, "benchmark game and map");
+    expect(config.slots[0].civilization_name == "CIVILIZATION_PHOENICIA" &&
+           config.slots[0].leader_name == "LEADER_DIDO" && config.GetParticipants().size() == 43,
+           "benchmark active configuration");
+    for (Id id = 0; id < 64; ++id) {
+        const auto& slot = config.GetPlayers()[id];
+        const auto level = id < 17 ? major : id < 41 ? religion::minor_level :
+                           id < 62 ? 0u : id == 62 ? free_cities : barbarian;
+        const Id team = id < 41 ? id : id < 62 ? -1 : id - 21;
+        expect(slot.GetID() == id && slot.GetCivilizationLevelTypeID() == level &&
+               slot.GetTeam() == team && slot.GetSlotStatus() == (id == 0 ? 3 : team < 0 ? 2 : 1),
+               "benchmark player status, level and team");
+    }
+    const auto& game = *config.EditRootValues().values.at(MakeHash("GAME_ROOT")).AsMap();
+    for (auto name : {"ENABLED_MODS", "REQUIRED_MODS"}) {
+        const auto& list = game.at(MakeHash(name));
+        expect(list.type == 11 && list.entries && list.entries->size() == 1, "benchmark mod count");
+        const auto* mod = list.entries->at(0).AsMap();
+        expect(mod && mod->at(MakeHash("MOD_ID")).bytes.c_str() ==
+               std::string_view("4873eb62-8ccc-4574-b784-dda455e74e68"), "benchmark mod id");
+    }
+}
+
+void test_target_binding() {
+    Player player;
+    expect(!player.EditTargets(), "unbound target manager");
+    GameCore::AI::Targets supplied;
+    player.external_targets = &supplied;
+    expect(player.EditTargets() == &supplied, "borrow external target manager");
 }
 
 void test_configuration_options() {
@@ -2917,10 +3068,16 @@ void test_new_game() {
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
     try {
+        if (argc == 2) {
+            benchmark_configuration(argv[1]);
+            return 0;
+        }
         test_start_era_values();
         test_configuration_root();
+        test_configuration_load();
+        test_target_binding();
         test_configuration_options();
         test_slot_values();
         test_slot_names();
@@ -3018,11 +3175,6 @@ void test_0x2c7e600() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2c7e600";
 }
-// XP2 test 0x29fbd50
-void test_0x29fbd50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x29fbd50";
-}
 // XP2 test 0x28e4f50
 void test_0x28e4f50() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -3048,11 +3200,6 @@ void test_0x28e51c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28e51c0";
 }
-// XP2 test 0x2792270
-void test_0x2792270() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2792270";
-}
 // XP2 test 0x28e5210
 void test_0x28e5210() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -3067,11 +3214,6 @@ void test_0x28e5270() {
 void test_0x28e52f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x28e52f0";
-}
-// XP2 test 0x28e5350
-void test_0x28e5350() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28e5350";
 }
 // XP2 test 0x28e4730
 void test_0x28e4730() {
@@ -3340,21 +3482,6 @@ void test_0x27a30a0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x27a30a0";
 }
-// XP2 test 0x263d320
-void test_0x263d320() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x263d320";
-}
-// XP2 test 0x2b502f0
-void test_0x2b502f0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2b502f0";
-}
-// XP2 test 0x2428ac0
-void test_0x2428ac0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2428ac0";
-}
 // XP2 test 0x2421ef0
 void test_0x2421ef0() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -3449,11 +3576,6 @@ void test_0x1fccde0() {
 void test_0x1fcca90() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x1fcca90";
-}
-// XP2 test 0x2020310
-void test_0x2020310() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2020310";
 }
 // XP2 test 0x2020230
 void test_0x2020230() {

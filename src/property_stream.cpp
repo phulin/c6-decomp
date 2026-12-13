@@ -18,6 +18,7 @@ T read(std::istream& in) {
 // The host supplies Data::TypedVariantMap. Support the gameplay subset of its
 // payloads and reject other child containers before following their bytes.
 constexpr Hash owned = 0x01000000, typed_map = 0x05000000, array = 0x20000000, wide = 0x80000000;
+constexpr Hash borrowed_map = 0x04000000, typed_list = 0x11000000;
 constexpr Hash max_buffer = 16 * 1024 * 1024;
 
 bool raw_buffer(const plot_yield::Property& value) {
@@ -40,6 +41,13 @@ std::size_t buffer_size(const plot_yield::Property& value, bool typed) {
     throw std::invalid_argument("unsupported property array");
 }
 
+// Saved configuration strings can have no buffer and still carry a
+// character width or the array bit. Their inline word remains on the wire.
+bool empty_string(const plot_yield::Property& value) {
+    return value.type == 5 && !value.modifiers && value.element_size <= 1 &&
+           (value.flags == array || (!value.flags && value.element_size == 1));
+}
+
 void check_scalar(const plot_yield::Property& value) {
     if (value.modifiers || value.element_size || !value.bytes.empty() || value.entries ||
         (value.flags & ~wide) || value.type == 10)
@@ -53,11 +61,29 @@ void read_properties(std::istream&, Properties&, const PropertyNames&, unsigned)
 // modifier prefix, so untyped buffers have no declared element type.
 void write_value(std::ostream& out, const plot_yield::Property& value, PropertyKeys keys,
                  const PropertyNames& names, unsigned depth, bool typed) {
-    if ((!typed || value.type == 10) && value.entries) {
-        if ((value.flags && value.flags != typed_map) || value.modifiers ||
+    if (typed && value.type == 11 && value.flags == typed_list && value.entries) {
+        if (depth >= 64 || value.modifiers || value.element_size || !value.bytes.empty() ||
+            value.entries->size() > UINT32_MAX)
+            throw std::invalid_argument("invalid property list");
+        Write(out, typed_list);
+        Write(out, 0u);
+        Write(out, Hash(value.entries->size()));
+        Hash index = 0;
+        for (const auto& [key, item] : *value.entries) {
+            if (key != index++) throw std::invalid_argument("sparse property list");
+            Write(out, item.type);
+            Write(out, item.modifiers);
+            write_value(out, item, keys, names, depth + 1, true);
+        }
+    } else if (typed && empty_string(value) && value.bytes.empty() && !value.entries) {
+        Write(out, value.flags);
+        Write(out, value.element_size);
+        Write(out, Hash(value.bits));
+    } else if ((!typed || value.type == 10) && value.entries) {
+        if ((value.flags && value.flags != typed_map && value.flags != borrowed_map) || value.modifiers ||
             value.element_size || !value.bytes.empty())
             throw std::invalid_argument("invalid property map");
-        Write(out, typed_map);
+        Write(out, value.flags == borrowed_map ? borrowed_map : typed_map);
         Write(out, 0u);
         write_properties(out, *value.entries, keys, names, depth + 1);
     } else if (raw_buffer(value)) {
@@ -80,7 +106,21 @@ void read_value(std::istream& in, plot_yield::Property& value, const PropertyNam
                 unsigned depth, bool typed) {
     Read(in, value.flags);
     Read(in, value.element_size);
-    if ((!typed || value.type == 10) && value.flags == typed_map && !value.modifiers && !value.element_size) {
+    if (typed && value.type == 11 && value.flags == typed_list && !value.modifiers && !value.element_size) {
+        if (depth >= 64) throw std::runtime_error("property nesting");
+        value.entries = std::make_shared<Properties>();
+        const auto count = read<Hash>(in);
+        // Lists have no keys. Preserve order by storing dense zero-based indices.
+        for (Hash i = 0; i < count; ++i) {
+            auto& item = (*value.entries)[i];
+            Read(in, item.type);
+            Read(in, item.modifiers);
+            read_value(in, item, names, depth + 1, true);
+        }
+    } else if (typed && empty_string(value)) {
+        value.bits = read<Hash>(in);
+    } else if ((!typed || value.type == 10) && (value.flags == typed_map || value.flags == borrowed_map) &&
+               !value.modifiers && !value.element_size) {
         value.entries = std::make_shared<Properties>();
         read_properties(in, *value.entries, names, depth + 1);
     } else if (raw_buffer(value)) {

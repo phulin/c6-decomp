@@ -1,5 +1,8 @@
 #include "c6/initialization.hpp"
 #include "c6/pillage.hpp"
+#include "c6/message_stream.hpp"
+#include "c6/property_stream.hpp"
+#include "c6/cleanup_orders.hpp"
 #include "c6/player_events.hpp"
 #include "c6/player_stream.hpp"
 #include "c6/game_instance.hpp"
@@ -22,6 +25,7 @@
 #include <codecvt>
 #include <locale>
 #include <stdexcept>
+#include <sstream>
 #include <utility>
 
 namespace c6::initialization {
@@ -250,17 +254,170 @@ Configuration::Configuration() { Initialize(); }
 // Linux XP2 RVA 0x28e46d0
 Configuration::~Configuration() = default;
 
+namespace {
+using Properties = plot_yield::PropertyMap;
+
+Properties copy_properties(const Properties& source, unsigned depth = 0) {
+    if (depth > 64) throw std::invalid_argument("configuration nesting");
+    auto copy = source;
+    for (auto& [key, value] : copy)
+        if (value.entries) value.entries = std::make_shared<Properties>(copy_properties(*value.entries, depth + 1));
+    return copy;
+}
+
+const plot_yield::Property* lookup(const Properties& values, const char* name) {
+    const auto it = values.find(MakeHash(name));
+    return it == values.end() ? nullptr : &it->second;
+}
+
+bool flag(const plot_yield::Property& v) {
+    return bool(cleanup_orders::Property{v.type, v.bits, v.flags});
+}
+
+void decode_slot(Slot& slot, Properties values) {
+    slot.EditValues() = SlotValues{};
+    slot.color = 0;
+    slot.variants = std::move(values);
+    if (slot.variants.empty()) return;
+    const auto field = [&](const char* key) { return lookup(slot.variants, key); };
+    const auto text = [&](const char* key, auto& target) {
+        if (const auto* value = field(key))
+            if (const auto* name = value->AsString()) target = name;
+    };
+    if (auto* v = field("SLOT_STATUS")) slot.status = v->AsInt();
+    if (auto* v = field("TEAM")) slot.team = v->AsInt();
+    if (auto* v = field("HANDICAP_TYPE_ID")) slot.handicap = v->AsUnsigned();
+    if (auto* v = field("CIVILIZATION_TYPE_ID")) slot.civilization = v->AsUnsigned();
+    if (auto* v = field("CIVILIZATION_LEVEL_TYPE_ID")) slot.level = v->AsUnsigned();
+    if (auto* v = field("LEADER_TYPE_ID")) slot.leader = v->AsUnsigned();
+    if (auto* v = field("LEADER_RANDOM_POOL_ID")) slot.leader_pool = v->AsUnsigned();
+    if (auto* v = field("AGENDA_TYPE_ID")) slot.agenda = v->AsUnsigned();
+    if (auto* v = field("PLAYER_COLOR_TYPE")) slot.color = v->AsUnsigned();
+    if (auto* v = field("IS_ALIVE")) slot.alive = flag(*v);
+    if (auto* v = field("IS_HIDDEN")) slot.hidden = flag(*v);
+    if (auto* v = field("HUMAN_REQUIRED")) slot.human_required = flag(*v);
+    if (auto* v = field("STARTING_POSITION"); v && (v->flags & 0x20000000) && v->bytes.size() >= 8) {
+        std::istringstream data(v->bytes);
+        message_stream::Read(data, slot.position.x);
+        message_stream::Read(data, slot.position.y);
+    }
+    text("CIVILIZATION_TYPE_NAME", slot.civilization_name);
+    text("CIVILIZATION_LEVEL_TYPE_NAME", slot.level_name);
+    text("CIVILIZATION_DESCRIPTION", slot.description);
+    text("CIVILIZATION_SHORT_DESCRIPTION", slot.short_description);
+    text("CIVILIZATION_ADJECTIVE", slot.civilization_adjective);
+    text("LEADER_TYPE_NAME", slot.leader_name);
+    text("LEADER_NAME", slot.display_name);
+    text("LEADER_VALUES", slot.leader_values);
+    text("NICK_NAME", slot.nickname);
+    text("AGENDA_TYPE_NAME", slot.agenda_name);
+    text("STARTING_ERA_TYPE_NAME", slot.starting_era_name);
+}
+
+// GAME_ROOT and PLAYER_n become the simulator's decoded views. The map
+// configuration binds its own child during Initialize. The fallback has a
+// separate parent and the definition tables are external to the root.
+void load_root(Configuration& config, Properties root) {
+    GameValues game{};
+    // These getters convert an absent property directly to zero. A fresh
+    // simulator configuration instead supplies a playable setup by default.
+    game.calendar = game.speed = game.game_mode = game.start_era = 0;
+    game.turn_limit = game.handicap = game.network_phase_type = 0;
+    if (const auto* child = lookup(root, "GAME_ROOT")) {
+        const auto* values = child->AsMap();
+        if (!values) throw std::invalid_argument("GAME_ROOT must hold a property map");
+        const auto field = [&](const char* key) { return lookup(*values, key); };
+        if (auto* v = field("GAME_SYNC_RANDOM_SEED")) game.sync_seed = v->AsUnsigned();
+        if (auto* v = field("GAME_START_TURN")) game.resolved_start_turn = v->AsInt();
+        if (auto* v = field("GAME_START_YEAR")) game.start_year = v->AsInt();
+        if (auto* v = field("GAME_TURN_LIMIT")) game.turn_limit = v->AsUnsigned();
+        if (auto* v = field("GAME_MAX_TURNS")) game.max_turns = v->AsInt();
+        if (auto* v = field("GAME_SPEED_TYPE")) game.speed = v->AsUnsigned();
+        if (auto* v = field("CALENDAR_TYPE")) game.calendar = v->AsUnsigned();
+        if (auto* v = field("GAME_START_ERA")) game.start_era = v->AsUnsigned();
+        if (auto* v = field("GAME_QUICK_MOVEMENT")) game.quick_movement = flag(*v);
+        if (auto* v = field("GAME_MODE")) game.game_mode = v->AsUnsigned();
+        if (auto* v = field("GAME_HANDICAP")) game.handicap = v->AsUnsigned();
+        if (auto* v = field("GAME_REALISM")) game.realism = v->AsInt();
+        if (auto* v = field("WORLD_BUILDER")) game.world_builder = flag(*v);
+        if (auto* v = field("TURN_PHASE_TYPE")) game.network_phase_type = v->AsUnsigned();
+        if (auto* v = field("LAST_TURN_PHASE_TYPE")) game.last_turn_phase_type = v->AsUnsigned();
+        if (auto* v = field("NO_DUPLICATE_LEADERS")) game.no_duplicate_leaders = flag(*v);
+        if (auto* v = field("CITY_STATE_COUNT")) game.city_state_count = v->AsInt();
+    }
+    if (auto* map = lookup(root, "MAP_ROOT"); map && !map->AsMap())
+        throw std::invalid_argument("MAP_ROOT must hold a property map");
+    for (auto& slot : config.slots) {
+        const auto name = "PLAYER_" + std::to_string(slot.GetID());
+        auto child = root.extract(MakeHash(name.c_str()));
+        if (child.empty()) decode_slot(slot, {});
+        else {
+            if (!child.mapped().AsMap()) throw std::invalid_argument("invalid player configuration");
+            decode_slot(slot, std::move(*child.mapped().entries));
+        }
+    }
+    config.EditGameValues() = game;
+    config.EditRootValues().values = std::move(root);
+}
+} // namespace
+
+// Linux XP2 RVA 0x28e5350
+Configuration& Configuration::operator=(const plot_yield::PropertyMap& values) {
+    AllocateMap();
+    load_root(*this, copy_properties(values));
+    Initialize();
+    return *this;
+}
+
+// Linux XP2 RVA 0x28ec380
+std::istream& operator>>(std::istream& in, Slot& slot) {
+    Properties values;
+    message_stream::ReadProperties(in, values);
+    decode_slot(slot, std::move(values));
+    return in;
+}
+
+// Linux XP2 RVA 0x28e5a10
+std::istream& operator>>(std::istream& in, Configuration& config) {
+    Id version;
+    message_stream::Read(in, version);
+    config.AllocateMap();
+    Properties values;
+    message_stream::ReadProperties(in, values);
+    load_root(config, std::move(values));
+    config.Initialize();
+    Hash count;
+    message_stream::Read(in, count);
+    for (auto& slot : config.EditPlayers()) {
+        if (!count) break;
+        in >> slot;
+        --count;
+    }
+    config.UpdatePlayerLists();
+    config.UpdateMissingTeams();
+    return in;
+}
+
 // Bind the views to this copy without refreshing the cached participants.
+void Configuration::bind_participants() {
+    participant_slots_.clear();
+    for (Id id : participants) participant_slots_.push_back(&slots.at(id));
+}
+
 Configuration::Configuration(const Configuration& other) : ConfigurationState(other) {
     AllocateMap();
+    root_->values = copy_properties(other.root_->values);
     root_->map.Initialize(root_->values);
-    root_->map.EditValues() = other.GetMapConfiguration().GetValues();
     InitializeGameVariants();
+    bind_participants();
 }
 
 Configuration& Configuration::operator=(const Configuration& other) {
+    if (this == &other) return *this;
     ConfigurationState::operator=(other);
-    root_->map.EditValues() = other.GetMapConfiguration().GetValues();
+    root_->values = copy_properties(other.root_->values);
+    root_->map.Initialize(root_->values);
+    bind_participants();
     return *this;
 }
 
@@ -287,6 +444,14 @@ void Configuration::Initialize() {
 
 // Linux XP2 RVA 0x263d8a0
 ConfigurationRoot& Configuration::EditRootValues() noexcept { return *root_; }
+
+// Linux XP2 RVA 0x29fbd50
+GameValues& Configuration::EditGameValues() noexcept { return *root_->game; }
+
+// Linux XP2 RVA 0x2792270
+const std::vector<const Slot*>& Configuration::GetParticipants() const noexcept {
+    return participant_slots_;
+}
 
 // Linux XP2 RVA 0x28e8990
 const GameValues& Configuration::GetGameValues() const noexcept { return *root_->game; }
@@ -349,6 +514,9 @@ bool Configuration::IsSynchronousMultiplayer() const noexcept {
     return IsHotseat() || IsPlayByCloud();
 }
 
+// Linux XP2 RVA 0x28e5640
+Configuration& EditInstance(Initializer& game) noexcept { return game.config; }
+
 // Linux XP2 RVA 0x28e5630
 const Configuration& GetInstance(const Initializer& game) noexcept { return game.config; }
 
@@ -408,8 +576,11 @@ bool Configuration::IsWorldBuilderEditor() const noexcept {
 // Linux XP2 RVA 0x28e5420
 void Configuration::UpdatePlayerLists() {
     participants.clear();
-    for (Id id = 0; id < static_cast<Id>(slots.size()); ++id) {
-        if (slots[id].IsParticipant()) participants.push_back(id);
+    participant_slots_.clear();
+    for (const auto& slot : slots) {
+        if (!slot.IsParticipant()) continue;
+        participants.push_back(slot.GetID());
+        participant_slots_.push_back(&slot);
     }
 }
 
@@ -1806,10 +1977,6 @@ GameCore::Configuration::GameModeTypes c6::initialization::Configuration::GetGam
 const c6::initialization::Configuration::MapType & c6::initialization::Configuration::GetRootValues() const {
     throw "TODO: reconstruct 0x2c7e600";
 }
-// XP2 pending 0x29fbd50
-c6::initialization::Configuration::MapType & c6::initialization::Configuration::EditGameValues() {
-    throw "TODO: reconstruct 0x29fbd50";
-}
 // XP2 pending 0x28e4f50
 uint c6::initialization::Configuration::GetAvailablePlayerCount() const {
     throw "TODO: reconstruct 0x28e4f50";
@@ -1830,10 +1997,6 @@ uint c6::initialization::Configuration::GetAIPlayerCount() const {
 uint c6::initialization::Configuration::GetObserverCount() const {
     throw "TODO: reconstruct 0x28e51c0";
 }
-// XP2 pending 0x2792270
-const GameCore::Configuration::Game::PlayerList & c6::initialization::Configuration::GetParticipants() const {
-    throw "TODO: reconstruct 0x2792270";
-}
 // XP2 pending 0x28e5210
 bool c6::initialization::Configuration::IsValidTeam(GameCore::TeamTypes eTeam) const {
     throw "TODO: reconstruct 0x28e5210";
@@ -1845,10 +2008,6 @@ uint c6::initialization::Configuration::GetTeamPlayerCount(GameCore::TeamTypes e
 // XP2 pending 0x28e52f0
 Localization::String c6::initialization::Configuration::GetTeamName(GameCore::TeamTypes eTeam) const {
     throw "TODO: reconstruct 0x28e52f0";
-}
-// XP2 pending 0x28e5350
-GameCore::Configuration::Game::Instance & c6::initialization::Configuration::operator=(const Data::TypedVariantMap & rhs) {
-    throw "TODO: reconstruct 0x28e5350";
 }
 // XP2 pending 0x28e4730
 c6::initialization::Configuration::MapType * c6::initialization::Configuration::DisconnectValues() {
@@ -2066,18 +2225,6 @@ GameCore::Player::NameManager & c6::initialization::Player::EditNameManager() {
 const GameCore::Player::NameManager & c6::initialization::Player::GetNameManager() const {
     throw "TODO: reconstruct 0x27a30a0";
 }
-// XP2 pending 0x263d320
-GameCore::Player::Goody_Hut & c6::initialization::Player::EditGoodyHut() {
-    throw "TODO: reconstruct 0x263d320";
-}
-// XP2 pending 0x2b502f0
-const GameCore::Player::Goody_Hut & c6::initialization::Player::GetGoodyHut() const {
-    throw "TODO: reconstruct 0x2b502f0";
-}
-// XP2 pending 0x2428ac0
-GameCore::Player::CulturalIdentity & c6::initialization::Player::EditCulturalIdentity() {
-    throw "TODO: reconstruct 0x2428ac0";
-}
 // XP2 pending 0x2421ef0
 GameCore::Player::WMDs & c6::initialization::Player::EditWMDs() {
     throw "TODO: reconstruct 0x2421ef0";
@@ -2153,10 +2300,6 @@ GameCore::AI::BehaviorTree::Manager & c6::initialization::Player::GetBehaviorTre
 // XP2 pending 0x1fcca90
 GameCore::AI::Control::Manager & c6::initialization::Player::GetAiControlManager() {
     throw "TODO: reconstruct 0x1fcca90";
-}
-// XP2 pending 0x2020310
-GameCore::AI::Targets & c6::initialization::Player::EditTargets() {
-    throw "TODO: reconstruct 0x2020310";
 }
 // XP2 pending 0x2020230
 GameCore::AI::Planning::Manager & c6::initialization::Player::EditUnitPlanning() {

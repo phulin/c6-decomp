@@ -303,7 +303,14 @@ void live_entry() {
     hut.types = {{.weight=1, .improvement=2, .subtypes={{.index=3, .weight=1}}}};
     hut.plots = &f.yields;
     hut.Initialize(0);
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    f.game.grants = &f.grants;
+    check(!player.GetGoodyHut() && !player.EditGoodyHut(), "no village binding");
     f.rules.villages[0] = &hut;
+    check(player.EditGoodyHut() == &hut && player.GetGoodyHut() == &hut &&
+          !f.gameplay.calls, "live village owner without random draws");
     hut.complete_movement = [&](auto& unit) {
         check(&unit == f.unit && f.plot.improvement == 1, "complete while on village");
         events += 'm';

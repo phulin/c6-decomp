@@ -156,6 +156,37 @@ and `linux-player-eras.md`. Tests use synthetic version 47 player streams,
 unsupported headers and synthetic live city and unit state.
 No engine comparison or complete save round trip was performed.
 
+## Configuration input
+
+[Configuration](functions/configuration.tsv) accepts a typed property map by assignment.
+The game and player fields are decoded into the live configuration. The map
+binds directly to the owned `MAP_ROOT` child. The separate fallback slot
+and supplied definition tables survive assignment. Use `EditGameValues`
+and `EditPlayers` to change the decoded fields. Other properties are retained
+as input data in the root and in each slot’s `variants`. They do not track
+subsequent edits to decoded fields. Call `UpdatePlayerLists` after direct slot
+changes to refresh both the IDs and the pointers returned by `GetParticipants`.
+
+The XP2 game configuration reader at `0x28e5a10` consumes the version word,
+root map and unsigned player count. It reads at most 64 player maps in slot
+order, replacing each corresponding root player, then refreshes participants
+and assigns missing teams. Root assignment alone leaves missing teams alone.
+Synthetic tests check zero, short and oversized counts, the next unread byte,
+and the absence of random draws. The property adapter handles the observed
+typed lists, maps, narrow strings, numeric scalars and selected arrays.
+The host key registry and malformed input behavior remain outside this check.
+
+The optional `check_initialization <xp2benchmark.civ6save>` comparison reads
+the host’s versioned root at offsets 8,914 through 65,936. The supplied save
+has SHA-256 `a328d643201cb11ba226eee46c782f85b0df36b2a7a4e1a32372da8abe9cddb8`.
+The test checks the stream extent, game and map settings, enabled and required
+mod IDs, player zero’s civilization and leader, and all 64 slot statuses,
+levels and teams. The original host observations in
+`c6-re/docs/linux-saved-configuration.md` cover the mod IDs and player zero.
+This file continues with User settings, so the comparison covers only the
+shared root and assignment. It does not exercise the module’s trailing player
+records or load the compressed game.
+
 ## Configuration resolution
 
 The exported context calls at 0x2c7d0ea and 0x2c7d13a invoke
