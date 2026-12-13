@@ -21,10 +21,6 @@ void GameCore::Definition::GoodyHutSubType_XP2::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::GoodyHutSubType_XP2::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22d0470";
 }
-// XP2 pending 0x22d09a0
-uint32 GameCore::Definition::GoodyHutSubType_XP2::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22d09a0";
-}
 // XP2 pending 0x231c290
 const char * GameCore::Definition::GoodyHutSubType_XP2::GetTypeName() const {
     throw "TODO: reconstruct 0x231c290";

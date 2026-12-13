@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class RandomEvent_Frequency : public IProperties {
+public:
+    std::uint32_t m_RealismSettingTypeHash{};
+
+    // Linux XP2 RVA 0x29aaba0
+    [[nodiscard]] std::uint32_t GetRealismSettingTypeHash() const { return m_RealismSettingTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomEvent_Frequency
-namespace GameCore::Definition {
-class RandomEvent_Frequency : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2245df0
     RandomEvent_Frequency();
     // XP2 declaration 0x227f680
@@ -38,8 +45,6 @@ public:
     void SetRandomEventType(const char * randomEventType);
     // No separate body
     const char * GetRealismSettingType() const;
-    // XP2 declaration 0x29aaba0  stock definition
-    uint32 GetRealismSettingTypeHash() const;
     // XP2 declaration 0x2209270
     void SetRealismSettingType(const char * realismSettingType);
     // XP2 declaration 0x231dab0
@@ -48,13 +53,12 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_RandomEventTypeHash;  // offset 0x18
-    uint32 m_RealismSettingTypeHash;  // offset 0x1c
     float m_OccurrencesPerGame;  // offset 0x20
     String::Basic m_RandomEventType;  // offset 0x28
     String::Basic m_RealismSettingType;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomEvent_FrequencyCollectionBuilder

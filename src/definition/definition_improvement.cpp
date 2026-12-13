@@ -217,17 +217,9 @@ int32 GameCore::Definition::Improvement::GetDatabaseRowId() const {
 void GameCore::Definition::Improvement::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x223a2e0";
 }
-// XP2 pending 0x1fccd10
-uint32 GameCore::Definition::Improvement::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x1fccd10";
-}
 // XP2 pending 0x22dd8a0
 void GameCore::Definition::Improvement::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22dd8a0";
-}
-// XP2 pending 0x1ffbfc0
-uint32 GameCore::Definition::Improvement::GetTypeHash() const {
-    throw "TODO: reconstruct 0x1ffbfc0";
 }
 // XP2 pending 0x20e2c30
 const char * GameCore::Definition::Improvement::GetTypeName() const {
@@ -309,10 +301,6 @@ bool GameCore::Definition::Improvement::IsCoast() const {
 void GameCore::Definition::Improvement::SetIsCoast(bool coast) {
     throw "TODO: reconstruct 0x223a410";
 }
-// XP2 pending 0x21d5e80
-int32 GameCore::Definition::Improvement::GetDefenseModifier() const {
-    throw "TODO: reconstruct 0x21d5e80";
-}
 // XP2 pending 0x223a430
 void GameCore::Definition::Improvement::SetDefenseModifier(int32 defenseModifier) {
     throw "TODO: reconstruct 0x223a430";
@@ -324,10 +312,6 @@ void GameCore::Definition::Improvement::SetDescription(const char * description)
 // XP2 pending 0x223a440
 void GameCore::Definition::Improvement::SetDispersalGold(int32 dispersalGold) {
     throw "TODO: reconstruct 0x223a440";
-}
-// XP2 pending 0x2a3e060
-uint32 GameCore::Definition::Improvement::GetDomainHash() const {
-    throw "TODO: reconstruct 0x2a3e060";
 }
 // XP2 pending 0x21ff0d0
 void GameCore::Definition::Improvement::SetDomain(const char * domain) {
@@ -357,10 +341,6 @@ void GameCore::Definition::Improvement::SetIsGoodyNotify(bool goodyNotify) {
 void GameCore::Definition::Improvement::SetGoodyRange(const GameCore::Optional<int> & goodyRange) {
     throw "TODO: reconstruct 0x223a4b0";
 }
-// XP2 pending 0x21d5e90
-int32 GameCore::Definition::Improvement::GetGrantFortification() const {
-    throw "TODO: reconstruct 0x21d5e90";
-}
 // XP2 pending 0x223a4c0
 void GameCore::Definition::Improvement::SetGrantFortification(int32 grantFortification) {
     throw "TODO: reconstruct 0x223a4c0";
@@ -381,10 +361,6 @@ void GameCore::Definition::Improvement::SetImprovementOnRemove(const char * impr
 const char * GameCore::Definition::Improvement::GetImprovementType() const {
     throw "TODO: reconstruct 0x20f3fc0";
 }
-// XP2 pending 0x1fe5b50
-uint32 GameCore::Definition::Improvement::GetImprovementTypeHash() const {
-    throw "TODO: reconstruct 0x1fe5b50";
-}
 // XP2 pending 0x21ff1b0
 void GameCore::Definition::Improvement::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x21ff1b0";
@@ -396,10 +372,6 @@ GameCore::Optional<int> GameCore::Definition::Improvement::GetMinimumAppeal() co
 // XP2 pending 0x223a4e0
 void GameCore::Definition::Improvement::SetMinimumAppeal(const GameCore::Optional<int> & minimumAppeal) {
     throw "TODO: reconstruct 0x223a4e0";
-}
-// XP2 pending 0x2bcad80
-int32 GameCore::Definition::Improvement::GetMovementChange() const {
-    throw "TODO: reconstruct 0x2bcad80";
 }
 // XP2 pending 0x223a4f0
 void GameCore::Definition::Improvement::SetMovementChange(int32 movementChange) {
@@ -437,17 +409,9 @@ bool GameCore::Definition::Improvement::IsOnlyOpenBorders() const {
 void GameCore::Definition::Improvement::SetIsOnlyOpenBorders(bool onlyOpenBorders) {
     throw "TODO: reconstruct 0x223a540";
 }
-// XP2 pending 0x20e09a0
-int32 GameCore::Definition::Improvement::GetPlunderAmount() const {
-    throw "TODO: reconstruct 0x20e09a0";
-}
 // XP2 pending 0x223a560
 void GameCore::Definition::Improvement::SetPlunderAmount(int32 plunderAmount) {
     throw "TODO: reconstruct 0x223a560";
-}
-// XP2 pending 0x28e0b50
-uint32 GameCore::Definition::Improvement::GetPlunderTypeHash() const {
-    throw "TODO: reconstruct 0x28e0b50";
 }
 // XP2 pending 0x21ff210
 void GameCore::Definition::Improvement::SetPlunderType(const char * plunderType) {
@@ -468,10 +432,6 @@ const char * GameCore::Definition::Improvement::GetPrereqTech() const {
 // XP2 pending 0x21ff2c0
 void GameCore::Definition::Improvement::SetPrereqTech(const char * prereqTech) {
     throw "TODO: reconstruct 0x21ff2c0";
-}
-// XP2 pending 0x2bf5620
-int32 GameCore::Definition::Improvement::GetReligiousUnitHealRate() const {
-    throw "TODO: reconstruct 0x2bf5620";
 }
 // XP2 pending 0x223a570
 void GameCore::Definition::Improvement::SetReligiousUnitHealRate(int32 religiousUnitHealRate) {
@@ -501,10 +461,6 @@ bool GameCore::Definition::Improvement::IsRequiresAdjacentLuxury() const {
 void GameCore::Definition::Improvement::SetIsRequiresAdjacentLuxury(bool requiresAdjacentLuxury) {
     throw "TODO: reconstruct 0x223a5e0";
 }
-// XP2 pending 0x2a3e010
-int32 GameCore::Definition::Improvement::GetRequiresRiver() const {
-    throw "TODO: reconstruct 0x2a3e010";
-}
 // XP2 pending 0x223a600
 void GameCore::Definition::Improvement::SetRequiresRiver(int32 requiresRiver) {
     throw "TODO: reconstruct 0x223a600";
@@ -529,10 +485,6 @@ void GameCore::Definition::Improvement::SetTilesRequired(int32 tilesRequired) {
 void GameCore::Definition::Improvement::SetTraitType(const char * traitType) {
     throw "TODO: reconstruct 0x21ff330";
 }
-// XP2 pending 0x2a3e470
-int32 GameCore::Definition::Improvement::GetValidAdjacentTerrainAmount() const {
-    throw "TODO: reconstruct 0x2a3e470";
-}
 // XP2 pending 0x223a650
 void GameCore::Definition::Improvement::SetValidAdjacentTerrainAmount(int32 validAdjacentTerrainAmount) {
     throw "TODO: reconstruct 0x223a650";
@@ -553,17 +505,9 @@ bool GameCore::Definition::Improvement::IsWorkable() const {
 void GameCore::Definition::Improvement::SetIsWorkable(bool workable) {
     throw "TODO: reconstruct 0x223a670";
 }
-// XP2 pending 0x2bf6a60
-uint32 GameCore::Definition::Improvement::GetYieldFromAppealHash() const {
-    throw "TODO: reconstruct 0x2bf6a60";
-}
 // XP2 pending 0x21ff3a0
 void GameCore::Definition::Improvement::SetYieldFromAppeal(const char * yieldFromAppeal) {
     throw "TODO: reconstruct 0x21ff3a0";
-}
-// XP2 pending 0x21d5e20
-int32 GameCore::Definition::Improvement::GetYieldFromAppealPercent() const {
-    throw "TODO: reconstruct 0x21d5e20";
 }
 // XP2 pending 0x223a690
 void GameCore::Definition::Improvement::SetYieldFromAppealPercent(int32 yieldFromAppealPercent) {

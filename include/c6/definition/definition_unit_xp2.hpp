@@ -1,10 +1,29 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Unit_XP2 : public IProperties {
+public:
+    std::uint32_t m_UnitTypeHash{};
+    std::uint32_t m_ResourceMaintenanceTypeHash{};
+    std::int32_t m_ResourceCost{};
+    std::int32_t m_ResourceMaintenanceAmount{};
+    std::int32_t m_TourismBomb{};
+
+    // Linux XP2 RVA 0x21d6890
+    [[nodiscard]] std::int32_t GetResourceCost() const { return m_ResourceCost; }
+    // Linux XP2 RVA 0x21c11c0
+    [[nodiscard]] std::int32_t GetResourceMaintenanceAmount() const { return m_ResourceMaintenanceAmount; }
+    // Linux XP2 RVA 0x2bab2d0
+    [[nodiscard]] std::uint32_t GetResourceMaintenanceTypeHash() const { return m_ResourceMaintenanceTypeHash; }
+    // Linux XP2 RVA 0x21d64b0
+    [[nodiscard]] std::int32_t GetTourismBomb() const { return m_TourismBomb; }
+    // Linux XP2 RVA 0x21c15e0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_UnitTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Unit_XP2
-namespace GameCore::Definition {
-class Unit_XP2 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2277420
     Unit_XP2();
     // XP2 declaration 0x2281be0
@@ -26,8 +45,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x2311540
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x21c15e0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231ee40
     const char * GetTypeName() const;
     // XP2 declaration 0x26da270
@@ -50,22 +67,14 @@ public:
     bool IsMajorCivOnly() const;
     // XP2 declaration 0x22774d0
     void SetIsMajorCivOnly(bool majorCivOnly);
-    // XP2 declaration 0x21d6890  stock definition
-    int32 GetResourceCost() const;
     // XP2 declaration 0x22774e0
     void SetResourceCost(int32 resourceCost);
-    // XP2 declaration 0x21c11c0  stock definition
-    int32 GetResourceMaintenanceAmount() const;
     // XP2 declaration 0x22774f0
     void SetResourceMaintenanceAmount(int32 resourceMaintenanceAmount);
     // XP2 declaration 0x2bab2a0  stock definition
     const char * GetResourceMaintenanceType() const;
-    // XP2 declaration 0x2bab2d0  stock definition
-    uint32 GetResourceMaintenanceTypeHash() const;
     // XP2 declaration 0x221e960
     void SetResourceMaintenanceType(const char * resourceMaintenanceType);
-    // XP2 declaration 0x21d64b0  stock definition
-    int32 GetTourismBomb() const;
     // XP2 declaration 0x2277500
     void SetTourismBomb(int32 tourismBomb);
     // XP2 declaration 0x21d64c0  stock definition
@@ -87,11 +96,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_UnitTypeHash;  // offset 0x18
-    uint32 m_ResourceMaintenanceTypeHash;  // offset 0x1c
-    int32 m_ResourceCost;  // offset 0x20
-    int32 m_ResourceMaintenanceAmount;  // offset 0x24
-    int32 m_TourismBomb;  // offset 0x28
     String::Basic m_UnitType;  // offset 0x30
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ResourceMaintenanceType;  // offset 0x38
     bool m_CanCauseDisasters : 1;  // offset 0x48
@@ -101,9 +105,9 @@ private:
     bool m_MajorCivOnly : 1;  // offset 0x48
     bool m_TourismBombPossible : 1;  // offset 0x48
     const GameCore::Definition::Resource * m_ResourceReference;  // offset 0x50
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Unit_XP2CollectionBuilder

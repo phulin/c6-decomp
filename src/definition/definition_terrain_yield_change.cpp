@@ -25,25 +25,13 @@ void GameCore::Definition::Terrain_YieldChange::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Terrain_YieldChange::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x230bca0";
 }
-// XP2 pending 0x2bf69e0
-uint32 GameCore::Definition::Terrain_YieldChange::GetTerrainTypeHash() const {
-    throw "TODO: reconstruct 0x2bf69e0";
-}
 // XP2 pending 0x2219fe0
 void GameCore::Definition::Terrain_YieldChange::SetTerrainType(const char * terrainType) {
     throw "TODO: reconstruct 0x2219fe0";
 }
-// XP2 pending 0x2bf6a10
-int32 GameCore::Definition::Terrain_YieldChange::GetYieldChange() const {
-    throw "TODO: reconstruct 0x2bf6a10";
-}
 // XP2 pending 0x2272850
 void GameCore::Definition::Terrain_YieldChange::SetYieldChange(int32 yieldChange) {
     throw "TODO: reconstruct 0x2272850";
-}
-// XP2 pending 0x2bf69f0
-uint32 GameCore::Definition::Terrain_YieldChange::GetYieldTypeHash() const {
-    throw "TODO: reconstruct 0x2bf69f0";
 }
 // XP2 pending 0x221a020
 void GameCore::Definition::Terrain_YieldChange::SetYieldType(const char * yieldType) {

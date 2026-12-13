@@ -21,25 +21,13 @@ int32 GameCore::Definition::Map::GetDatabaseRowId() const {
 void GameCore::Definition::Map::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x223e690";
 }
-// XP2 pending 0x295bcd0
-uint32 GameCore::Definition::Map::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x295bcd0";
-}
 // XP2 pending 0x22e40f0
 void GameCore::Definition::Map::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e40f0";
 }
-// XP2 pending 0x22e4620
-uint32 GameCore::Definition::Map::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22e4620";
-}
 // XP2 pending 0x231ce00
 const char * GameCore::Definition::Map::GetTypeName() const {
     throw "TODO: reconstruct 0x231ce00";
-}
-// XP2 pending 0x2d199c0
-int32 GameCore::Definition::Map::GetContinents() const {
-    throw "TODO: reconstruct 0x2d199c0";
 }
 // XP2 pending 0x223e6a0
 void GameCore::Definition::Map::SetContinents(int32 continents) {
@@ -65,17 +53,9 @@ void GameCore::Definition::Map::SetFeatureGrainChange(int32 featureGrainChange) 
 void GameCore::Definition::Map::SetFogTilesPerBarbarianCamp(int32 fogTilesPerBarbarianCamp) {
     throw "TODO: reconstruct 0x223e6e0";
 }
-// XP2 pending 0x2974ba0
-int32 GameCore::Definition::Map::GetGridHeight() const {
-    throw "TODO: reconstruct 0x2974ba0";
-}
 // XP2 pending 0x223e6f0
 void GameCore::Definition::Map::SetGridHeight(int32 gridHeight) {
     throw "TODO: reconstruct 0x223e6f0";
-}
-// XP2 pending 0x2974b90
-int32 GameCore::Definition::Map::GetGridWidth() const {
-    throw "TODO: reconstruct 0x2974b90";
 }
 // XP2 pending 0x223e700
 void GameCore::Definition::Map::SetGridWidth(int32 gridWidth) {
@@ -84,10 +64,6 @@ void GameCore::Definition::Map::SetGridWidth(int32 gridWidth) {
 // XP2 pending 0x2907330
 const char * GameCore::Definition::Map::GetMapSizeType() const {
     throw "TODO: reconstruct 0x2907330";
-}
-// XP2 pending 0x2973e20
-uint32 GameCore::Definition::Map::GetMapSizeTypeHash() const {
-    throw "TODO: reconstruct 0x2973e20";
 }
 // XP2 pending 0x2201eb0
 void GameCore::Definition::Map::SetMapSizeType(const char * mapSizeType) {

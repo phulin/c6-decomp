@@ -21,10 +21,6 @@ void GameCore::Definition::Feature_Floodplain::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Feature_Floodplain::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22cb710";
 }
-// XP2 pending 0x22cbc40
-uint32 GameCore::Definition::Feature_Floodplain::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22cbc40";
-}
 // XP2 pending 0x231bf90
 const char * GameCore::Definition::Feature_Floodplain::GetTypeName() const {
     throw "TODO: reconstruct 0x231bf90";

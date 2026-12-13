@@ -21,17 +21,9 @@ int32 GameCore::Definition::Building::GetDatabaseRowId() const {
 void GameCore::Definition::Building::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2224980";
 }
-// XP2 pending 0x1fccc60
-uint32 GameCore::Definition::Building::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x1fccc60";
-}
 // XP2 pending 0x22b09e0
 void GameCore::Definition::Building::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b09e0";
-}
-// XP2 pending 0x1fe5b70
-uint32 GameCore::Definition::Building::GetTypeHash() const {
-    throw "TODO: reconstruct 0x1fe5b70";
 }
 // XP2 pending 0x20e2be0
 const char * GameCore::Definition::Building::GetTypeName() const {
@@ -81,10 +73,6 @@ void GameCore::Definition::Building::SetIsAllowsHolyCity(bool allowsHolyCity) {
 const char * GameCore::Definition::Building::GetBuildingType() const {
     throw "TODO: reconstruct 0x1fe4af0";
 }
-// XP2 pending 0x20a1260
-uint32 GameCore::Definition::Building::GetBuildingTypeHash() const {
-    throw "TODO: reconstruct 0x20a1260";
-}
 // XP2 pending 0x21ec840
 void GameCore::Definition::Building::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21ec840";
@@ -121,17 +109,9 @@ GameCore::Optional<bool> GameCore::Definition::Building::IsCoast() const {
 void GameCore::Definition::Building::SetIsCoast(const GameCore::Optional<bool> & coast) {
     throw "TODO: reconstruct 0x2224a20";
 }
-// XP2 pending 0x2003800
-int32 GameCore::Definition::Building::GetCost() const {
-    throw "TODO: reconstruct 0x2003800";
-}
 // XP2 pending 0x2224a50
 void GameCore::Definition::Building::SetCost(int32 cost) {
     throw "TODO: reconstruct 0x2224a50";
-}
-// XP2 pending 0x1fe4c50
-int32 GameCore::Definition::Building::GetDefenseModifier() const {
-    throw "TODO: reconstruct 0x1fe4c50";
 }
 // XP2 pending 0x2224a60
 void GameCore::Definition::Building::SetDefenseModifier(int32 defenseModifier) {
@@ -149,10 +129,6 @@ bool GameCore::Definition::Building::IsEnabledByReligion() const {
 void GameCore::Definition::Building::SetIsEnabledByReligion(bool enabledByReligion) {
     throw "TODO: reconstruct 0x2224a70";
 }
-// XP2 pending 0x21d5370
-int32 GameCore::Definition::Building::GetEntertainment() const {
-    throw "TODO: reconstruct 0x21d5370";
-}
 // XP2 pending 0x2224a90
 void GameCore::Definition::Building::SetEntertainment(int32 entertainment) {
     throw "TODO: reconstruct 0x2224a90";
@@ -165,17 +141,9 @@ const char * GameCore::Definition::Building::GetGovernmentTierRequirement() cons
 void GameCore::Definition::Building::SetGovernmentTierRequirement(const char * governmentTierRequirement) {
     throw "TODO: reconstruct 0x21ec960";
 }
-// XP2 pending 0x2c439f0
-int32 GameCore::Definition::Building::GetGrantFortification() const {
-    throw "TODO: reconstruct 0x2c439f0";
-}
 // XP2 pending 0x2224aa0
 void GameCore::Definition::Building::SetGrantFortification(int32 grantFortification) {
     throw "TODO: reconstruct 0x2224aa0";
-}
-// XP2 pending 0x21d5460
-int32 GameCore::Definition::Building::GetHousing() const {
-    throw "TODO: reconstruct 0x21d5460";
 }
 // XP2 pending 0x2224ab0
 void GameCore::Definition::Building::SetHousing(int32 housing) {
@@ -197,25 +165,13 @@ bool GameCore::Definition::Building::IsIsWonder() const {
 void GameCore::Definition::Building::SetIsIsWonder(bool isWonder) {
     throw "TODO: reconstruct 0x2224ae0";
 }
-// XP2 pending 0x21d5360
-int32 GameCore::Definition::Building::GetMaintenance() const {
-    throw "TODO: reconstruct 0x21d5360";
-}
 // XP2 pending 0x2224b00
 void GameCore::Definition::Building::SetMaintenance(int32 maintenance) {
     throw "TODO: reconstruct 0x2224b00";
 }
-// XP2 pending 0x1fe2ad0
-int32 GameCore::Definition::Building::GetMaxPlayerInstances() const {
-    throw "TODO: reconstruct 0x1fe2ad0";
-}
 // XP2 pending 0x2224b10
 void GameCore::Definition::Building::SetMaxPlayerInstances(int32 maxPlayerInstances) {
     throw "TODO: reconstruct 0x2224b10";
-}
-// XP2 pending 0x1fe2ac0
-int32 GameCore::Definition::Building::GetMaxWorldInstances() const {
-    throw "TODO: reconstruct 0x1fe2ac0";
 }
 // XP2 pending 0x2224b20
 void GameCore::Definition::Building::SetMaxWorldInstances(int32 maxWorldInstances) {
@@ -277,10 +233,6 @@ GameCore::Optional<int> GameCore::Definition::Building::GetOuterDefenseHitPoints
 void GameCore::Definition::Building::SetOuterDefenseHitPoints(const GameCore::Optional<int> & outerDefenseHitPoints) {
     throw "TODO: reconstruct 0x2224bb0";
 }
-// XP2 pending 0x1fe51b0
-int32 GameCore::Definition::Building::GetOuterDefenseStrength() const {
-    throw "TODO: reconstruct 0x1fe51b0";
-}
 // XP2 pending 0x2224bc0
 void GameCore::Definition::Building::SetOuterDefenseStrength(int32 outerDefenseStrength) {
     throw "TODO: reconstruct 0x2224bc0";
@@ -324,10 +276,6 @@ void GameCore::Definition::Building::SetQuote(const char * quote) {
 // XP2 pending 0x21ecc50
 void GameCore::Definition::Building::SetQuoteAudio(const char * quoteAudio) {
     throw "TODO: reconstruct 0x21ecc50";
-}
-// XP2 pending 0x21d5380
-int32 GameCore::Definition::Building::GetRegionalRange() const {
-    throw "TODO: reconstruct 0x21d5380";
 }
 // XP2 pending 0x2224bd0
 void GameCore::Definition::Building::SetRegionalRange(int32 regionalRange) {

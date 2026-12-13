@@ -25,25 +25,13 @@ void GameCore::Definition::Building_YieldPerEra::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Building_YieldPerEra::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b3a20";
 }
-// XP2 pending 0x289c3a0
-uint32 GameCore::Definition::Building_YieldPerEra::GetBuildingTypeHash() const {
-    throw "TODO: reconstruct 0x289c3a0";
-}
 // XP2 pending 0x21eea60
 void GameCore::Definition::Building_YieldPerEra::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21eea60";
 }
-// XP2 pending 0x289c3c0
-int32 GameCore::Definition::Building_YieldPerEra::GetYieldChange() const {
-    throw "TODO: reconstruct 0x289c3c0";
-}
 // XP2 pending 0x22283a0
 void GameCore::Definition::Building_YieldPerEra::SetYieldChange(int32 yieldChange) {
     throw "TODO: reconstruct 0x22283a0";
-}
-// XP2 pending 0x289c3b0
-uint32 GameCore::Definition::Building_YieldPerEra::GetYieldTypeHash() const {
-    throw "TODO: reconstruct 0x289c3b0";
 }
 // XP2 pending 0x21eeaa0
 void GameCore::Definition::Building_YieldPerEra::SetYieldType(const char * yieldType) {

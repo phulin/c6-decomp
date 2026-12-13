@@ -21,17 +21,9 @@ int32 GameCore::Definition::Civilization::GetDatabaseRowId() const {
 void GameCore::Definition::Civilization::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2229a80";
 }
-// XP2 pending 0x25e6f70
-uint32 GameCore::Definition::Civilization::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x25e6f70";
-}
 // XP2 pending 0x22b7500
 void GameCore::Definition::Civilization::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b7500";
-}
-// XP2 pending 0x1fce710
-uint32 GameCore::Definition::Civilization::GetTypeHash() const {
-    throw "TODO: reconstruct 0x1fce710";
 }
 // XP2 pending 0x231b360
 const char * GameCore::Definition::Civilization::GetTypeName() const {
@@ -48,10 +40,6 @@ void GameCore::Definition::Civilization::SetAdjective(const char * adjective) {
 // XP2 pending 0x1fce2b0
 const char * GameCore::Definition::Civilization::GetCivilizationType() const {
     throw "TODO: reconstruct 0x1fce2b0";
-}
-// XP2 pending 0x263d690
-uint32 GameCore::Definition::Civilization::GetCivilizationTypeHash() const {
-    throw "TODO: reconstruct 0x263d690";
 }
 // XP2 pending 0x21ef950
 void GameCore::Definition::Civilization::SetCivilizationType(const char * civilizationType) {
@@ -76,10 +64,6 @@ const char * GameCore::Definition::Civilization::GetName() const {
 // XP2 pending 0x21efa50
 void GameCore::Definition::Civilization::SetName(const char * name) {
     throw "TODO: reconstruct 0x21efa50";
-}
-// XP2 pending 0x2a02110
-int32 GameCore::Definition::Civilization::GetRandomCityNameDepth() const {
-    throw "TODO: reconstruct 0x2a02110";
 }
 // XP2 pending 0x2229a90
 void GameCore::Definition::Civilization::SetRandomCityNameDepth(int32 randomCityNameDepth) {

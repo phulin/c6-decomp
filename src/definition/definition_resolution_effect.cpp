@@ -41,10 +41,6 @@ void GameCore::Definition::ResolutionEffect::SetResolutionEffectId(int32 resolut
 void GameCore::Definition::ResolutionEffect::SetResolutionType(const char * resolutionType) {
     throw "TODO: reconstruct 0x2215040";
 }
-// XP2 pending 0x242c490
-int32 GameCore::Definition::ResolutionEffect::GetWhichEffect() const {
-    throw "TODO: reconstruct 0x242c490";
-}
 // XP2 pending 0x226b4f0
 void GameCore::Definition::ResolutionEffect::SetWhichEffect(int32 whichEffect) {
     throw "TODO: reconstruct 0x226b4f0";

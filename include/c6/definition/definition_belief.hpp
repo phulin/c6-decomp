@@ -1,10 +1,23 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Belief : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_BeliefClassTypeHash{};
+    std::uint32_t m_BeliefTypeHash{};
+
+    // Linux XP2 RVA 0x29d4180
+    [[nodiscard]] std::uint32_t GetBeliefClassTypeHash() const { return m_BeliefClassTypeHash; }
+    // Linux XP2 RVA 0x20e9e70
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x20e90f0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_BeliefTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Belief
-namespace GameCore::Definition {
-class Belief : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2222f20
     Belief();
     // XP2 declaration 0x2278bc0
@@ -22,18 +35,12 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2222fb0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x20e9e70  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22ae880
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20e90f0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231aea0  stock catalog-id
     const char * GetTypeName() const;
     // No separate body
     const char * GetBeliefClassType() const;
-    // XP2 declaration 0x29d4180  stock definition
-    uint32 GetBeliefClassTypeHash() const;
     // XP2 declaration 0x21eafe0
     void SetBeliefClassType(const char * beliefClassType);
     // XP2 declaration 0x2179690  stock definition
@@ -58,17 +65,14 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_BeliefClassTypeHash;  // offset 0x18
-    uint32 m_BeliefTypeHash;  // offset 0x1c
     String::Basic m_BeliefClassType;  // offset 0x20
     String::Basic m_BeliefType;  // offset 0x28
     String::Basic m_Description;  // offset 0x30
     String::Basic m_Name;  // offset 0x38
     const GameCore::Definition::BeliefClass * m_BeliefClassTypeReference;  // offset 0x40
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::BeliefBeliefClassTypeReferencePropertyBuilder

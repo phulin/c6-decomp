@@ -29,10 +29,6 @@ uint32 GameCore::Definition::Moment::GetCollectionIndex() const {
 void GameCore::Definition::Moment::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e6490";
 }
-// XP2 pending 0x22e69c0
-uint32 GameCore::Definition::Moment::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22e69c0";
-}
 // XP2 pending 0x231cf70
 const char * GameCore::Definition::Moment::GetTypeName() const {
     throw "TODO: reconstruct 0x231cf70";

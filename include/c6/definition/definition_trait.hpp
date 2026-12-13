@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Trait : public IProperties {
+public:
+    std::uint32_t m_TraitTypeHash{};
+
+    // Linux XP2 RVA 0x263d670
+    [[nodiscard]] std::uint32_t GetTraitTypeHash() const { return m_TraitTypeHash; }
+    // Linux XP2 RVA 0x230cd20
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TraitTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Trait
-namespace GameCore::Definition {
-class Trait : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2272960
     Trait();
     // XP2 declaration 0x2280ee0
@@ -26,8 +35,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x230c7f0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x230cd20  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231ea90
     const char * GetTypeName() const;
     // No separate body
@@ -44,8 +51,6 @@ public:
     void SetName(const char * name);
     // XP2 declaration 0x263d5c0
     const char * GetTraitType() const;
-    // XP2 declaration 0x263d670  stock definition
-    uint32 GetTraitTypeHash() const;
     // XP2 declaration 0x221a200
     void SetTraitType(const char * traitType);
     // XP2 declaration 0x2915680
@@ -57,15 +62,14 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_TraitTypeHash;  // offset 0x18
     String::Basic m_TraitType;  // offset 0x20
     bool m_InternalOnly : 1;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x30
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Name;  // offset 0x40
     GameCore::Definition::TraitModifierReferenceCollection m_ModifierCollection;  // offset 0x50
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::TraitCollectionBuilder

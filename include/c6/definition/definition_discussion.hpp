@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Discussion : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DiscussionTypeHash{};
+    std::uint32_t m_EmergencyTypeHash{};
+
+    // Linux XP2 RVA 0x2038e00
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2c4f9d0
+    [[nodiscard]] std::uint32_t GetDiscussionTypeHash() const { return m_DiscussionTypeHash; }
+    // Linux XP2 RVA 0x27ba8c0
+    [[nodiscard]] std::uint32_t GetEmergencyTypeHash() const { return m_EmergencyTypeHash; }
+    // Linux XP2 RVA 0x20511f0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DiscussionTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Discussion
-namespace GameCore::Definition {
-class Discussion : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222e170
     Discussion();
     // XP2 declaration 0x227abc0
@@ -22,12 +37,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x222e230
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2038e00  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22c2350
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20511f0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231ba20
     const char * GetTypeName() const;
     // XP2 declaration 0x27ba8d0
@@ -36,14 +47,10 @@ public:
     void SetDescription(const char * description);
     // XP2 declaration 0x2c4feb0
     const char * GetDiscussionType() const;
-    // XP2 declaration 0x2c4f9d0  stock definition
-    uint32 GetDiscussionTypeHash() const;
     // XP2 declaration 0x21f45d0
     void SetDiscussionType(const char * discussionType);
     // XP2 declaration 0x2c4f9a0  stock definition
     const char * GetEmergencyType() const;
-    // XP2 declaration 0x27ba8c0  stock definition
-    uint32 GetEmergencyTypeHash() const;
     // XP2 declaration 0x21f4610
     void SetEmergencyType(const char * emergencyType);
     // XP2 declaration 0x27ba8b0
@@ -68,10 +75,7 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_DiscussionTypeHash;  // offset 0x18
     uint32 m_ProposalTypeHash;  // offset 0x1c
-    uint32 m_EmergencyTypeHash;  // offset 0x20
     String::Basic m_Description;  // offset 0x28
     String::Basic m_DiscussionType;  // offset 0x30
     String::Basic m_Name;  // offset 0x38
@@ -79,9 +83,9 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_EmergencyType;  // offset 0x48
     GameCore::Definition::CongressAiChangeReferenceCollection m_AiChangeCollectionReference;  // offset 0x58
     const GameCore::Definition::EmergencyAlliance * m_EmergencyReference;  // offset 0x70
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DiscussionAiChangeCollectionReferencePropertyBuilder

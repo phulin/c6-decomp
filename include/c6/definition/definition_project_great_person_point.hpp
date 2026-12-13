@@ -1,10 +1,23 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Project_GreatPersonPoint : public IProperties {
+public:
+    std::uint32_t m_PointProgressionModelHash{};
+    std::int32_t m_PointProgressionParam1{};
+    std::int32_t m_Points{};
+
+    // Linux XP2 RVA 0x2b148a0
+    [[nodiscard]] std::uint32_t GetPointProgressionModelHash() const { return m_PointProgressionModelHash; }
+    // Linux XP2 RVA 0x21d60d0
+    [[nodiscard]] std::int32_t GetPointProgressionParam1() const { return m_PointProgressionParam1; }
+    // Linux XP2 RVA 0x21d60c0
+    [[nodiscard]] std::int32_t GetPoints() const { return m_Points; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_GreatPersonPoint
-namespace GameCore::Definition {
-class Project_GreatPersonPoint : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2243250
     Project_GreatPersonPoint();
     // XP2 declaration 0x227ecf0
@@ -32,16 +45,10 @@ public:
     void SetGreatPersonClassType(const char * greatPersonClassType);
     // No separate body
     const char * GetPointProgressionModel() const;
-    // XP2 declaration 0x2b148a0  stock definition
-    uint32 GetPointProgressionModelHash() const;
     // XP2 declaration 0x22069c0
     void SetPointProgressionModel(const char * pointProgressionModel);
-    // XP2 declaration 0x21d60d0  stock definition
-    int32 GetPointProgressionParam1() const;
     // XP2 declaration 0x22432e0
     void SetPointProgressionParam1(int32 pointProgressionParam1);
-    // XP2 declaration 0x21d60c0  stock definition
-    int32 GetPoints() const;
     // XP2 declaration 0x22432f0
     void SetPoints(int32 points);
     // No separate body
@@ -61,17 +68,14 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_PointProgressionModelHash;  // offset 0x18
-    int32 m_PointProgressionParam1;  // offset 0x1c
-    int32 m_Points;  // offset 0x20
     String::Basic m_GreatPersonClassType;  // offset 0x28
     String::Basic m_PointProgressionModel;  // offset 0x30
     String::Basic m_ProjectType;  // offset 0x38
     const GameCore::Definition::GreatPersonClass * m_GreatPersonClassReference;  // offset 0x40
     const GameCore::Definition::Project * m_ProjectReference;  // offset 0x48
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_GreatPersonPointCollectionBuilder

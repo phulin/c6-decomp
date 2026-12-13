@@ -21,10 +21,6 @@ int32 GameCore::Definition::BarbarianTribeName::GetDatabaseRowId() const {
 void GameCore::Definition::BarbarianTribeName::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2222660";
 }
-// XP2 pending 0x282a3b0
-uint32 GameCore::Definition::BarbarianTribeName::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x282a3b0";
-}
 // XP2 pending 0x22add50
 void GameCore::Definition::BarbarianTribeName::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22add50";

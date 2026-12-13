@@ -29,10 +29,6 @@ uint32 GameCore::Definition::Improvement_YieldsOutsideTerritory::GetTypeHash() c
 const char * GameCore::Definition::Improvement_YieldsOutsideTerritory::GetTypeName() const {
     throw "TODO: reconstruct 0x231cc50";
 }
-// XP2 pending 0x289c440
-uint32 GameCore::Definition::Improvement_YieldsOutsideTerritory::GetImprovementTypeHash() const {
-    throw "TODO: reconstruct 0x289c440";
-}
 // XP2 pending 0x2201190
 void GameCore::Definition::Improvement_YieldsOutsideTerritory::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x2201190";

@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Agenda : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_AgendaTypeHash{};
+
+    // Linux XP2 RVA 0x21040b0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2115210
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_AgendaTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Agenda
-namespace GameCore::Definition {
-class Agenda : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2220790
     Agenda();
     // XP2 declaration 0x2278180
@@ -22,12 +32,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2220850
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x21040b0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22a6e30
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2115210
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231a9c0
     const char * GetTypeName() const;
     // XP2 declaration 0x1fce7f0  stock definition
@@ -68,8 +74,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_AgendaTypeHash;  // offset 0x18
     String::Basic m_AgendaType;  // offset 0x20
     String::Basic m_Description;  // offset 0x28
     String::Basic m_Name;  // offset 0x30
@@ -78,9 +82,9 @@ private:
     GameCore::Definition::RandomAgendaReferenceCollection m_RandomAgendaCollection;  // offset 0x60
     GameCore::Definition::AgendaReferenceCollection m_SecondExclusions;  // offset 0x78
     GameCore::Definition::TraitReferenceCollection m_TraitCollection;  // offset 0x90
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::AgendaCollectionBuilder

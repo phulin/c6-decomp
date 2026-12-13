@@ -21,33 +21,17 @@ int32 GameCore::Definition::GovernmentTier::GetDatabaseRowId() const {
 void GameCore::Definition::GovernmentTier::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2236420";
 }
-// XP2 pending 0x2a80930
-uint32 GameCore::Definition::GovernmentTier::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2a80930";
-}
 // XP2 pending 0x22d3840
 void GameCore::Definition::GovernmentTier::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22d3840";
-}
-// XP2 pending 0x22d3d70
-uint32 GameCore::Definition::GovernmentTier::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22d3d70";
 }
 // XP2 pending 0x231c490
 const char * GameCore::Definition::GovernmentTier::GetTypeName() const {
     throw "TODO: reconstruct 0x231c490";
 }
-// XP2 pending 0x285fc50
-int32 GameCore::Definition::GovernmentTier::GetSorting() const {
-    throw "TODO: reconstruct 0x285fc50";
-}
 // XP2 pending 0x2236430
 void GameCore::Definition::GovernmentTier::SetSorting(int32 sorting) {
     throw "TODO: reconstruct 0x2236430";
-}
-// XP2 pending 0x2849d00
-uint32 GameCore::Definition::GovernmentTier::GetTierTypeHash() const {
-    throw "TODO: reconstruct 0x2849d00";
 }
 // XP2 pending 0x21fb070
 void GameCore::Definition::GovernmentTier::SetTierType(const char * tierType) {

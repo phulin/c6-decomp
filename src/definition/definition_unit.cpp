@@ -289,17 +289,9 @@ int32 GameCore::Definition::Unit::GetDatabaseRowId() const {
 void GameCore::Definition::Unit::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22736f0";
 }
-// XP2 pending 0x1fcccb0
-uint32 GameCore::Definition::Unit::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x1fcccb0";
-}
 // XP2 pending 0x230f6e0
 void GameCore::Definition::Unit::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x230f6e0";
-}
-// XP2 pending 0x1fe52c0
-uint32 GameCore::Definition::Unit::GetTypeHash() const {
-    throw "TODO: reconstruct 0x1fe52c0";
 }
 // XP2 pending 0x20e2c00
 const char * GameCore::Definition::Unit::GetTypeName() const {
@@ -308,10 +300,6 @@ const char * GameCore::Definition::Unit::GetTypeName() const {
 // XP2 pending 0x221af40
 void GameCore::Definition::Unit::SetAdvisorType(const char * advisorType) {
     throw "TODO: reconstruct 0x221af40";
-}
-// XP2 pending 0x2c2c580
-int32 GameCore::Definition::Unit::GetAirSlots() const {
-    throw "TODO: reconstruct 0x2c2c580";
 }
 // XP2 pending 0x2273700
 void GameCore::Definition::Unit::SetAirSlots(int32 airSlots) {
@@ -325,10 +313,6 @@ bool GameCore::Definition::Unit::IsAllowBarbarians() const {
 void GameCore::Definition::Unit::SetIsAllowBarbarians(bool allowBarbarians) {
     throw "TODO: reconstruct 0x2273710";
 }
-// XP2 pending 0x21c1010
-int32 GameCore::Definition::Unit::GetAntiAirCombat() const {
-    throw "TODO: reconstruct 0x21c1010";
-}
 // XP2 pending 0x2273730
 void GameCore::Definition::Unit::SetAntiAirCombat(int32 antiAirCombat) {
     throw "TODO: reconstruct 0x2273730";
@@ -337,17 +321,9 @@ void GameCore::Definition::Unit::SetAntiAirCombat(int32 antiAirCombat) {
 void GameCore::Definition::Unit::SetBaseMoves(int32 baseMoves) {
     throw "TODO: reconstruct 0x2273740";
 }
-// XP2 pending 0x2c2c110
-int32 GameCore::Definition::Unit::GetBaseSightRange() const {
-    throw "TODO: reconstruct 0x2c2c110";
-}
 // XP2 pending 0x2273750
 void GameCore::Definition::Unit::SetBaseSightRange(int32 baseSightRange) {
     throw "TODO: reconstruct 0x2273750";
-}
-// XP2 pending 0x1fe4c30
-int32 GameCore::Definition::Unit::GetBombard() const {
-    throw "TODO: reconstruct 0x1fe4c30";
 }
 // XP2 pending 0x2273760
 void GameCore::Definition::Unit::SetBombard(int32 bombard) {
@@ -397,33 +373,17 @@ bool GameCore::Definition::Unit::IsCanTrain() const {
 void GameCore::Definition::Unit::SetIsCanTrain(bool canTrain) {
     throw "TODO: reconstruct 0x2273800";
 }
-// XP2 pending 0x1fe4c20
-int32 GameCore::Definition::Unit::GetCombat() const {
-    throw "TODO: reconstruct 0x1fe4c20";
-}
 // XP2 pending 0x2273820
 void GameCore::Definition::Unit::SetCombat(int32 combat) {
     throw "TODO: reconstruct 0x2273820";
-}
-// XP2 pending 0x20037d0
-int32 GameCore::Definition::Unit::GetCost() const {
-    throw "TODO: reconstruct 0x20037d0";
 }
 // XP2 pending 0x2273830
 void GameCore::Definition::Unit::SetCost(int32 cost) {
     throw "TODO: reconstruct 0x2273830";
 }
-// XP2 pending 0x2baaa30
-uint32 GameCore::Definition::Unit::GetCostProgressionModelHash() const {
-    throw "TODO: reconstruct 0x2baaa30";
-}
 // XP2 pending 0x221afb0
 void GameCore::Definition::Unit::SetCostProgressionModel(const char * costProgressionModel) {
     throw "TODO: reconstruct 0x221afb0";
-}
-// XP2 pending 0x2baaa40
-int32 GameCore::Definition::Unit::GetCostProgressionParam1() const {
-    throw "TODO: reconstruct 0x2baaa40";
 }
 // XP2 pending 0x2273840
 void GameCore::Definition::Unit::SetCostProgressionParam1(int32 costProgressionParam1) {
@@ -433,10 +393,6 @@ void GameCore::Definition::Unit::SetCostProgressionParam1(int32 costProgressionP
 void GameCore::Definition::Unit::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x221aff0";
 }
-// XP2 pending 0x2c2c120
-int32 GameCore::Definition::Unit::GetDisasterCharges() const {
-    throw "TODO: reconstruct 0x2c2c120";
-}
 // XP2 pending 0x2273850
 void GameCore::Definition::Unit::SetDisasterCharges(int32 disasterCharges) {
     throw "TODO: reconstruct 0x2273850";
@@ -444,10 +400,6 @@ void GameCore::Definition::Unit::SetDisasterCharges(int32 disasterCharges) {
 // XP2 pending 0x1fcd140
 const char * GameCore::Definition::Unit::GetDomain() const {
     throw "TODO: reconstruct 0x1fcd140";
-}
-// XP2 pending 0x1fe5870
-uint32 GameCore::Definition::Unit::GetDomainHash() const {
-    throw "TODO: reconstruct 0x1fe5870";
 }
 // XP2 pending 0x221b060
 void GameCore::Definition::Unit::SetDomain(const char * domain) {
@@ -476,10 +428,6 @@ void GameCore::Definition::Unit::SetFlavor(const char * flavor) {
 // XP2 pending 0x241ff50
 const char * GameCore::Definition::Unit::GetFormationClass() const {
     throw "TODO: reconstruct 0x241ff50";
-}
-// XP2 pending 0x2429d80
-uint32 GameCore::Definition::Unit::GetFormationClassHash() const {
-    throw "TODO: reconstruct 0x2429d80";
 }
 // XP2 pending 0x221b110
 void GameCore::Definition::Unit::SetFormationClass(const char * formationClass) {
@@ -517,10 +465,6 @@ void GameCore::Definition::Unit::SetInitialLevel(int32 initialLevel) {
 void GameCore::Definition::Unit::SetLeaderType(const char * leaderType) {
     throw "TODO: reconstruct 0x221b150";
 }
-// XP2 pending 0x20a8e30
-int32 GameCore::Definition::Unit::GetMaintenance() const {
-    throw "TODO: reconstruct 0x20a8e30";
-}
 // XP2 pending 0x2273970
 void GameCore::Definition::Unit::SetMaintenance(int32 maintenance) {
     throw "TODO: reconstruct 0x2273970";
@@ -553,10 +497,6 @@ const char * GameCore::Definition::Unit::GetName() const {
 void GameCore::Definition::Unit::SetName(const char * name) {
     throw "TODO: reconstruct 0x221b2a0";
 }
-// XP2 pending 0x2baa480
-int32 GameCore::Definition::Unit::GetNumRandomChoices() const {
-    throw "TODO: reconstruct 0x2baa480";
-}
 // XP2 pending 0x22739c0
 void GameCore::Definition::Unit::SetNumRandomChoices(int32 numRandomChoices) {
     throw "TODO: reconstruct 0x22739c0";
@@ -568,10 +508,6 @@ void GameCore::Definition::Unit::SetObsoleteCivic(const char * obsoleteCivic) {
 // XP2 pending 0x221b330
 void GameCore::Definition::Unit::SetObsoleteTech(const char * obsoleteTech) {
     throw "TODO: reconstruct 0x221b330";
-}
-// XP2 pending 0x203b6f0
-int32 GameCore::Definition::Unit::GetParkCharges() const {
-    throw "TODO: reconstruct 0x203b6f0";
 }
 // XP2 pending 0x22739d0
 void GameCore::Definition::Unit::SetParkCharges(int32 parkCharges) {
@@ -613,10 +549,6 @@ const char * GameCore::Definition::Unit::GetPrereqTech() const {
 void GameCore::Definition::Unit::SetPrereqTech(const char * prereqTech) {
     throw "TODO: reconstruct 0x221b480";
 }
-// XP2 pending 0x242d1e0
-uint32 GameCore::Definition::Unit::GetPromotionClassHash() const {
-    throw "TODO: reconstruct 0x242d1e0";
-}
 // XP2 pending 0x221b4f0
 void GameCore::Definition::Unit::SetPromotionClass(const char * promotionClass) {
     throw "TODO: reconstruct 0x221b4f0";
@@ -633,41 +565,21 @@ uint32 GameCore::Definition::Unit::GetPurchaseYieldHash() const {
 void GameCore::Definition::Unit::SetPurchaseYield(const char * purchaseYield) {
     throw "TODO: reconstruct 0x221b5e0";
 }
-// XP2 pending 0x21c1000
-int32 GameCore::Definition::Unit::GetRange() const {
-    throw "TODO: reconstruct 0x21c1000";
-}
 // XP2 pending 0x2273a00
 void GameCore::Definition::Unit::SetRange(int32 range) {
     throw "TODO: reconstruct 0x2273a00";
-}
-// XP2 pending 0x1fe56b0
-int32 GameCore::Definition::Unit::GetRangedCombat() const {
-    throw "TODO: reconstruct 0x1fe56b0";
 }
 // XP2 pending 0x2273a10
 void GameCore::Definition::Unit::SetRangedCombat(int32 rangedCombat) {
     throw "TODO: reconstruct 0x2273a10";
 }
-// XP2 pending 0x21d6420
-int32 GameCore::Definition::Unit::GetReligionEvictPercent() const {
-    throw "TODO: reconstruct 0x21d6420";
-}
 // XP2 pending 0x2273a20
 void GameCore::Definition::Unit::SetReligionEvictPercent(int32 religionEvictPercent) {
     throw "TODO: reconstruct 0x2273a20";
 }
-// XP2 pending 0x21d63f0
-int32 GameCore::Definition::Unit::GetReligiousHealCharges() const {
-    throw "TODO: reconstruct 0x21d63f0";
-}
 // XP2 pending 0x2273a30
 void GameCore::Definition::Unit::SetReligiousHealCharges(int32 religiousHealCharges) {
     throw "TODO: reconstruct 0x2273a30";
-}
-// XP2 pending 0x2179f40
-int32 GameCore::Definition::Unit::GetReligiousStrength() const {
-    throw "TODO: reconstruct 0x2179f40";
 }
 // XP2 pending 0x2273a40
 void GameCore::Definition::Unit::SetReligiousStrength(int32 religiousStrength) {
@@ -680,10 +592,6 @@ bool GameCore::Definition::Unit::IsRequiresInquisition() const {
 // XP2 pending 0x2273a50
 void GameCore::Definition::Unit::SetIsRequiresInquisition(bool requiresInquisition) {
     throw "TODO: reconstruct 0x2273a50";
-}
-// XP2 pending 0x21d63e0
-int32 GameCore::Definition::Unit::GetSpreadCharges() const {
-    throw "TODO: reconstruct 0x21d63e0";
 }
 // XP2 pending 0x2273a70
 void GameCore::Definition::Unit::SetSpreadCharges(int32 spreadCharges) {
@@ -736,10 +644,6 @@ void GameCore::Definition::Unit::SetTraitType(const char * traitType) {
 // XP2 pending 0x1fe4b00
 const char * GameCore::Definition::Unit::GetUnitType() const {
     throw "TODO: reconstruct 0x1fe4b00";
-}
-// XP2 pending 0x1fe5a70
-uint32 GameCore::Definition::Unit::GetUnitTypeHash() const {
-    throw "TODO: reconstruct 0x1fe5a70";
 }
 // XP2 pending 0x221b740
 void GameCore::Definition::Unit::SetUnitType(const char * unitType) {

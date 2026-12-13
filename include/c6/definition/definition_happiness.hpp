@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Happiness : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_HappinessTypeHash{};
+
+    // Linux XP2 RVA 0x2473d90
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22dbf40
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_HappinessTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Happiness
-namespace GameCore::Definition {
-class Happiness : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22397c0
     Happiness();
     // XP2 declaration 0x227d0f0
@@ -22,12 +32,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2239840
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2473d90  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22dba10
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22dbf40  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231c970
     const char * GetTypeName() const;
     // XP2 declaration 0x2be58b0  stock definition
@@ -64,8 +70,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_HappinessTypeHash;  // offset 0x18
     int32 m_RebellionPoints;  // offset 0x1c
     GameCore::Optional<int> m_MaximumAmenityScore;  // offset 0x20
     GameCore::Optional<int> m_MinimumAmenityScore;  // offset 0x28
@@ -73,9 +77,9 @@ private:
     GameCore::Optional<float> m_NonFoodYieldModifier;  // offset 0x38
     String::Basic m_HappinessType;  // offset 0x40
     String::Basic m_Name;  // offset 0x48
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::HappinessCollectionBuilder

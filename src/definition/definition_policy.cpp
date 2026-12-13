@@ -21,17 +21,9 @@ int32 GameCore::Definition::Policy::GetDatabaseRowId() const {
 void GameCore::Definition::Policy::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2241750";
 }
-// XP2 pending 0x20364d0
-uint32 GameCore::Definition::Policy::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x20364d0";
-}
 // XP2 pending 0x22ef820
 void GameCore::Definition::Policy::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22ef820";
-}
-// XP2 pending 0x2036890
-uint32 GameCore::Definition::Policy::GetTypeHash() const {
-    throw "TODO: reconstruct 0x2036890";
 }
 // XP2 pending 0x231d480
 const char * GameCore::Definition::Policy::GetTypeName() const {
@@ -68,10 +60,6 @@ void GameCore::Definition::Policy::SetName(const char * name) {
 // XP2 pending 0x203b140
 const char * GameCore::Definition::Policy::GetPolicyType() const {
     throw "TODO: reconstruct 0x203b140";
-}
-// XP2 pending 0x21d5fb0
-uint32 GameCore::Definition::Policy::GetPolicyTypeHash() const {
-    throw "TODO: reconstruct 0x21d5fb0";
 }
 // XP2 pending 0x22053c0
 void GameCore::Definition::Policy::SetPolicyType(const char * policyType) {

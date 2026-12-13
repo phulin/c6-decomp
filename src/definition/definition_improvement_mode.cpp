@@ -21,10 +21,6 @@ void GameCore::Definition::Improvement_MODE::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Improvement_MODE::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22de9b0";
 }
-// XP2 pending 0x22deee0
-uint32 GameCore::Definition::Improvement_MODE::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22deee0";
-}
 // XP2 pending 0x231cae0
 const char * GameCore::Definition::Improvement_MODE::GetTypeName() const {
     throw "TODO: reconstruct 0x231cae0";

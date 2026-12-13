@@ -21,25 +21,13 @@ int32 GameCore::Definition::GreatPersonIndividual::GetDatabaseRowId() const {
 void GameCore::Definition::GreatPersonIndividual::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2237eb0";
 }
-// XP2 pending 0x20591d0
-uint32 GameCore::Definition::GreatPersonIndividual::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x20591d0";
-}
 // XP2 pending 0x22d8020
 void GameCore::Definition::GreatPersonIndividual::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22d8020";
 }
-// XP2 pending 0x22d8540
-uint32 GameCore::Definition::GreatPersonIndividual::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22d8540";
-}
 // XP2 pending 0x231c730
 const char * GameCore::Definition::GreatPersonIndividual::GetTypeName() const {
     throw "TODO: reconstruct 0x231c730";
-}
-// XP2 pending 0x29d3d80
-int32 GameCore::Definition::GreatPersonIndividual::GetActionCharges() const {
-    throw "TODO: reconstruct 0x29d3d80";
 }
 // XP2 pending 0x2237ec0
 void GameCore::Definition::GreatPersonIndividual::SetActionCharges(int32 actionCharges) {
@@ -165,10 +153,6 @@ void GameCore::Definition::GreatPersonIndividual::SetActionRequiresLandMilitaryU
 const char * GameCore::Definition::GreatPersonIndividual::GetActionRequiresMilitaryUnitDomain() const {
     throw "TODO: reconstruct 0x242fa20";
 }
-// XP2 pending 0x242fa50
-uint32 GameCore::Definition::GreatPersonIndividual::GetActionRequiresMilitaryUnitDomainHash() const {
-    throw "TODO: reconstruct 0x242fa50";
-}
 // XP2 pending 0x21fc7d0
 void GameCore::Definition::GreatPersonIndividual::SetActionRequiresMilitaryUnitDomain(const char * actionRequiresMilitaryUnitDomain) {
     throw "TODO: reconstruct 0x21fc7d0";
@@ -265,10 +249,6 @@ void GameCore::Definition::GreatPersonIndividual::SetIsActionRequiresUnitCanGain
 const char * GameCore::Definition::GreatPersonIndividual::GetActionRequiresUnitMilitaryFormation() const {
     throw "TODO: reconstruct 0x29d3f30";
 }
-// XP2 pending 0x29d3f60
-uint32 GameCore::Definition::GreatPersonIndividual::GetActionRequiresUnitMilitaryFormationHash() const {
-    throw "TODO: reconstruct 0x29d3f60";
-}
 // XP2 pending 0x21fca30
 void GameCore::Definition::GreatPersonIndividual::SetActionRequiresUnitMilitaryFormation(const char * actionRequiresUnitMilitaryFormation) {
     throw "TODO: reconstruct 0x21fca30";
@@ -332,10 +312,6 @@ void GameCore::Definition::GreatPersonIndividual::SetGreatPersonClassType(const 
 // XP2 pending 0x242fa00
 const char * GameCore::Definition::GreatPersonIndividual::GetGreatPersonIndividualType() const {
     throw "TODO: reconstruct 0x242fa00";
-}
-// XP2 pending 0x297abc0
-uint32 GameCore::Definition::GreatPersonIndividual::GetGreatPersonIndividualTypeHash() const {
-    throw "TODO: reconstruct 0x297abc0";
 }
 // XP2 pending 0x21fcc30
 void GameCore::Definition::GreatPersonIndividual::SetGreatPersonIndividualType(const char * greatPersonIndividualType) {

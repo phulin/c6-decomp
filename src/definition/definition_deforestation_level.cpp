@@ -17,10 +17,6 @@ GameCore::Definition::DeforestationLevel::~DeforestationLevel() {
 void GameCore::Definition::DeforestationLevel::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x222b7b0";
 }
-// XP2 pending 0x295e420
-uint32 GameCore::Definition::DeforestationLevel::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x295e420";
-}
 // XP2 pending 0x22bcb50
 void GameCore::Definition::DeforestationLevel::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22bcb50";
@@ -33,10 +29,6 @@ uint32 GameCore::Definition::DeforestationLevel::GetTypeHash() const {
 const char * GameCore::Definition::DeforestationLevel::GetTypeName() const {
     throw "TODO: reconstruct 0x231b750";
 }
-// XP2 pending 0x2974510
-int32 GameCore::Definition::DeforestationLevel::GetDeforestationPointsPerTurn() const {
-    throw "TODO: reconstruct 0x2974510";
-}
 // XP2 pending 0x222b7c0
 void GameCore::Definition::DeforestationLevel::SetDeforestationPointsPerTurn(int32 deforestationPointsPerTurn) {
     throw "TODO: reconstruct 0x222b7c0";
@@ -48,10 +40,6 @@ void GameCore::Definition::DeforestationLevel::SetDeforestationType(const char *
 // XP2 pending 0x21f2120
 void GameCore::Definition::DeforestationLevel::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x21f2120";
-}
-// XP2 pending 0x2974500
-int32 GameCore::Definition::DeforestationLevel::GetMaxDeforestationPercent() const {
-    throw "TODO: reconstruct 0x2974500";
 }
 // XP2 pending 0x222b7d0
 void GameCore::Definition::DeforestationLevel::SetMaxDeforestationPercent(int32 maxDeforestationPercent) {

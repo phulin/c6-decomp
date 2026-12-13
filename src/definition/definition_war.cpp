@@ -25,10 +25,6 @@ uint32 GameCore::Definition::War::GetCollectionIndex() const {
 void GameCore::Definition::War::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2319130";
 }
-// XP2 pending 0x2319660
-uint32 GameCore::Definition::War::GetTypeHash() const {
-    throw "TODO: reconstruct 0x2319660";
-}
 // XP2 pending 0x231f410
 const char * GameCore::Definition::War::GetTypeName() const {
     throw "TODO: reconstruct 0x231f410";
@@ -40,10 +36,6 @@ void GameCore::Definition::War::SetDescription(const char * description) {
 // XP2 pending 0x221f610
 void GameCore::Definition::War::SetName(const char * name) {
     throw "TODO: reconstruct 0x221f610";
-}
-// XP2 pending 0x2c6db10
-uint32 GameCore::Definition::War::GetWarTypeHash() const {
-    throw "TODO: reconstruct 0x2c6db10";
 }
 // XP2 pending 0x221f670
 void GameCore::Definition::War::SetWarType(const char * warType) {

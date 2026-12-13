@@ -29,10 +29,6 @@ const char * GameCore::Definition::District_BuildChargeProduction::GetDistrictTy
 void GameCore::Definition::District_BuildChargeProduction::SetDistrictType(const char * districtType) {
     throw "TODO: reconstruct 0x21f5570";
 }
-// XP2 pending 0x2d93740
-int32 GameCore::Definition::District_BuildChargeProduction::GetPercentProductionPerCharge() const {
-    throw "TODO: reconstruct 0x2d93740";
-}
 // XP2 pending 0x2230400
 void GameCore::Definition::District_BuildChargeProduction::SetPercentProductionPerCharge(int32 percentProductionPerCharge) {
     throw "TODO: reconstruct 0x2230400";

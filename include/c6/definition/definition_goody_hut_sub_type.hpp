@@ -1,10 +1,31 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GoodyHutSubType : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_SubTypeGoodyHutHash{};
+    std::int32_t m_Heal{};
+    std::int32_t m_Turn{};
+    std::int32_t m_Weight{};
+
+    // Linux XP2 RVA 0x2b07c90
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2b07bb0
+    [[nodiscard]] std::int32_t GetHeal() const { return m_Heal; }
+    // Linux XP2 RVA 0x2b07c50
+    [[nodiscard]] std::uint32_t GetSubTypeGoodyHutHash() const { return m_SubTypeGoodyHutHash; }
+    // Linux XP2 RVA 0x2b07b70
+    [[nodiscard]] std::int32_t GetTurn() const { return m_Turn; }
+    // Linux XP2 RVA 0x22d0170
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_SubTypeGoodyHutHash; }
+    // Linux XP2 RVA 0x2b07a70
+    [[nodiscard]] std::int32_t GetWeight() const { return m_Weight; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GoodyHutSubType
-namespace GameCore::Definition {
-class GoodyHutSubType : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2235a70
     GoodyHutSubType();
     // XP2 declaration 0x227c3b0
@@ -22,12 +43,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2235b00
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2b07c90  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22cfc40
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22d0170
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231c230
     const char * GetTypeName() const;
     // XP2 declaration 0x2b07dd0
@@ -42,8 +59,6 @@ public:
     const char * GetGoodyHut() const;
     // XP2 declaration 0x21fa2c0
     void SetGoodyHut(const char * goodyHut);
-    // XP2 declaration 0x2b07bb0  stock definition
-    int32 GetHeal() const;
     // XP2 declaration 0x2235b20
     void SetHeal(int32 heal);
     // XP2 declaration 0x2b07b80  stock definition
@@ -64,35 +79,24 @@ public:
     void SetIsRequiresUnit(bool requiresUnit);
     // XP2 declaration 0x242f9a0  stock definition
     const char * GetSubTypeGoodyHut() const;
-    // XP2 declaration 0x2b07c50  stock definition
-    uint32 GetSubTypeGoodyHutHash() const;
     // XP2 declaration 0x21fa300
     void SetSubTypeGoodyHut(const char * subTypeGoodyHut);
     // XP2 declaration 0x2b07bd0  stock definition
     bool IsTrader() const;
     // XP2 declaration 0x2235b60
     void SetIsTrader(bool trader);
-    // XP2 declaration 0x2b07b70  stock definition
-    int32 GetTurn() const;
     // XP2 declaration 0x2235b70
     void SetTurn(int32 turn);
     // XP2 declaration 0x2b07b90  stock definition
     bool IsUpgradeUnit() const;
     // XP2 declaration 0x2235b80
     void SetIsUpgradeUnit(bool upgradeUnit);
-    // XP2 declaration 0x2b07a70  stock definition
-    int32 GetWeight() const;
     // XP2 declaration 0x2235b90
     void SetWeight(int32 weight);
     // XP2 declaration 0x231c200
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_SubTypeGoodyHutHash;  // offset 0x18
-    int32 m_Heal;  // offset 0x1c
-    int32 m_Turn;  // offset 0x20
-    int32 m_Weight;  // offset 0x24
     String::Basic m_GoodyHut;  // offset 0x28
     String::Basic m_ModifierID;  // offset 0x30
     String::Basic m_SubTypeGoodyHut;  // offset 0x38
@@ -103,9 +107,9 @@ private:
     bool m_RequiresUnit : 1;  // offset 0x50
     bool m_Trader : 1;  // offset 0x50
     bool m_UpgradeUnit : 1;  // offset 0x50
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GoodyHutSubTypeCollectionBuilder

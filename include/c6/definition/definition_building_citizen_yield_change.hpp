@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Building_CitizenYieldChange : public IProperties {
+public:
+    std::uint32_t m_YieldTypeHash{};
+    std::int32_t m_YieldChange{};
+
+    // Linux XP2 RVA 0x2bf69a0
+    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
+    // Linux XP2 RVA 0x2bf6990
+    [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Building_CitizenYieldChange
-namespace GameCore::Definition {
-class Building_CitizenYieldChange : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2226f30
     Building_CitizenYieldChange();
     // XP2 declaration 0x22794f0
@@ -32,14 +42,10 @@ public:
     uint32 GetBuildingTypeHash() const;
     // XP2 declaration 0x21edb80
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x2bf69a0  stock definition
-    int32 GetYieldChange() const;
     // XP2 declaration 0x2226fa0
     void SetYieldChange(int32 yieldChange);
     // No separate body
     const char * GetYieldType() const;
-    // XP2 declaration 0x2bf6990  stock definition
-    uint32 GetYieldTypeHash() const;
     // XP2 declaration 0x21edbc0
     void SetYieldType(const char * yieldType);
     // No separate body
@@ -52,14 +58,12 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_BuildingTypeHash;  // offset 0x18
-    uint32 m_YieldTypeHash;  // offset 0x1c
-    int32 m_YieldChange;  // offset 0x20
     String::Basic m_BuildingType;  // offset 0x28
     String::Basic m_YieldType;  // offset 0x30
     const GameCore::Definition::Yield * m_YieldReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Building_CitizenYieldChangeCollectionBuilder

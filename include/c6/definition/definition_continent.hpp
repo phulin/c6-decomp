@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Continent : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_ContinentTypeHash{};
+
+    // Linux XP2 RVA 0x295bd10
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22bacc0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ContinentTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Continent
-namespace GameCore::Definition {
-class Continent : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222b430
     Continent();
     // XP2 declaration 0x227a3d0
@@ -22,12 +32,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x222b490
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x295bd10  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22ba790
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22bacc0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231b5a0
     const char * GetTypeName() const;
     // XP2 declaration 0x2907580  stock definition
@@ -44,13 +50,11 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_ContinentTypeHash;  // offset 0x18
     String::Basic m_ContinentType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::ContinentCollectionBuilder

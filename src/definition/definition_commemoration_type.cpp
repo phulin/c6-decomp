@@ -21,17 +21,9 @@ int32 GameCore::Definition::CommemorationType::GetDatabaseRowId() const {
 void GameCore::Definition::CommemorationType::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x222aaa0";
 }
-// XP2 pending 0x2112850
-uint32 GameCore::Definition::CommemorationType::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2112850";
-}
 // XP2 pending 0x22b9970
 void GameCore::Definition::CommemorationType::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b9970";
-}
-// XP2 pending 0x22b9e90
-uint32 GameCore::Definition::CommemorationType::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22b9e90";
 }
 // XP2 pending 0x231b500
 const char * GameCore::Definition::CommemorationType::GetTypeName() const {

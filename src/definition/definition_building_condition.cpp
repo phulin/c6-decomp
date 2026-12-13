@@ -33,10 +33,6 @@ uint32 GameCore::Definition::BuildingCondition::GetTypeHash() const {
 const char * GameCore::Definition::BuildingCondition::GetTypeName() const {
     throw "TODO: reconstruct 0x231b150";
 }
-// XP2 pending 0x2a5d240
-uint32 GameCore::Definition::BuildingCondition::GetBuildingTypeHash() const {
-    throw "TODO: reconstruct 0x2a5d240";
-}
 // XP2 pending 0x21ed6f0
 void GameCore::Definition::BuildingCondition::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21ed6f0";

@@ -1,10 +1,32 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class EmergencyScoreSource : public IProperties {
+public:
+    std::uint32_t m_EmergencyTypeHash{};
+    std::uint32_t m_FromBuildingHash{};
+    std::uint32_t m_FromDistrictHash{};
+    std::uint32_t m_FromGreatPersonHash{};
+    std::uint32_t m_FromProjectHash{};
+    std::int32_t m_ScoreAmount{};
+
+    // Linux XP2 RVA 0x21d6100
+    [[nodiscard]] std::uint32_t GetEmergencyTypeHash() const { return m_EmergencyTypeHash; }
+    // Linux XP2 RVA 0x29393d0
+    [[nodiscard]] std::uint32_t GetFromBuildingHash() const { return m_FromBuildingHash; }
+    // Linux XP2 RVA 0x2939410
+    [[nodiscard]] std::uint32_t GetFromDistrictHash() const { return m_FromDistrictHash; }
+    // Linux XP2 RVA 0x29393c0
+    [[nodiscard]] std::uint32_t GetFromGreatPersonHash() const { return m_FromGreatPersonHash; }
+    // Linux XP2 RVA 0x2939310
+    [[nodiscard]] std::uint32_t GetFromProjectHash() const { return m_FromProjectHash; }
+    // Linux XP2 RVA 0x2939320
+    [[nodiscard]] std::int32_t GetScoreAmount() const { return m_ScoreAmount; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::EmergencyScoreSource
-namespace GameCore::Definition {
-class EmergencyScoreSource : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2231cf0
     EmergencyScoreSource();
     // XP2 declaration 0x227b670
@@ -40,8 +62,6 @@ public:
     void SetDescription(const char * description);
     // No separate body
     const char * GetEmergencyType() const;
-    // XP2 declaration 0x21d6100  stock definition
-    uint32 GetEmergencyTypeHash() const;
     // XP2 declaration 0x21f6f00
     void SetEmergencyType(const char * emergencyType);
     // XP2 declaration 0x2938a40  stock definition
@@ -54,8 +74,6 @@ public:
     void SetIsFromBadCO2Footprint(bool fromBadCO2Footprint);
     // XP2 declaration 0x29389d0  stock definition
     const char * GetFromBuilding() const;
-    // XP2 declaration 0x29393d0  stock definition
-    uint32 GetFromBuildingHash() const;
     // XP2 declaration 0x21f6f40
     void SetFromBuilding(const char * fromBuilding);
     // XP2 declaration 0x2938950  stock definition
@@ -64,8 +82,6 @@ public:
     void SetIsFromCO2Footprint(bool fromCO2Footprint);
     // XP2 declaration 0x2938a00  stock definition
     const char * GetFromDistrict() const;
-    // XP2 declaration 0x2939410  stock definition
-    uint32 GetFromDistrictHash() const;
     // XP2 declaration 0x21f6fc0
     void SetFromDistrict(const char * fromDistrict);
     // XP2 declaration 0x2938940  stock definition
@@ -78,14 +94,10 @@ public:
     void SetIsFromGold(bool fromGold);
     // XP2 declaration 0x2938960  stock definition
     const char * GetFromGreatPerson() const;
-    // XP2 declaration 0x29393c0  stock definition
-    uint32 GetFromGreatPersonHash() const;
     // XP2 declaration 0x21f7040
     void SetFromGreatPerson(const char * fromGreatPerson);
     // XP2 declaration 0x29388c0  stock definition
     const char * GetFromProject() const;
-    // XP2 declaration 0x2939310  stock definition
-    uint32 GetFromProjectHash() const;
     // XP2 declaration 0x21f70c0
     void SetFromProject(const char * fromProject);
     // XP2 declaration 0x2938a60  stock definition
@@ -112,8 +124,6 @@ public:
     bool IsReligiousUnitsInEnemyTerritory() const;
     // XP2 declaration 0x2231f60
     void SetIsReligiousUnitsInEnemyTerritory(bool religiousUnitsInEnemyTerritory);
-    // XP2 declaration 0x2939320  stock definition
-    int32 GetScoreAmount() const;
     // XP2 declaration 0x2231f80
     void SetScoreAmount(int32 scoreAmount);
     // No separate body
@@ -131,13 +141,7 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_EmergencyTypeHash;  // offset 0x18
-    uint32 m_FromBuildingHash;  // offset 0x1c
-    uint32 m_FromDistrictHash;  // offset 0x20
-    uint32 m_FromGreatPersonHash;  // offset 0x24
-    uint32 m_FromProjectHash;  // offset 0x28
     uint32 m_ScoreSourceTypeHash;  // offset 0x2c
-    int32 m_ScoreAmount;  // offset 0x30
     String::Basic m_EmergencyType;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x40
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_FromBuilding;  // offset 0x50
@@ -158,9 +162,9 @@ private:
     bool m_ReligiousInEnemyTerritory : 1;  // offset 0xa1
     bool m_ReligiousUnitsInEnemyTerritory : 1;  // offset 0xa1
     bool m_SpreadReligion : 1;  // offset 0xa1
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::EmergencyScoreSourceCollectionBuilder

@@ -21,17 +21,9 @@ void GameCore::Definition::BarbarianTribe_ExtraUnit::SetDatabaseRowId(int32 rowI
 void GameCore::Definition::BarbarianTribe_ExtraUnit::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22ac900";
 }
-// XP2 pending 0x28298e0
-int32 GameCore::Definition::BarbarianTribe_ExtraUnit::GetNumber() const {
-    throw "TODO: reconstruct 0x28298e0";
-}
 // XP2 pending 0x2222980
 void GameCore::Definition::BarbarianTribe_ExtraUnit::SetNumber(int32 number) {
     throw "TODO: reconstruct 0x2222980";
-}
-// XP2 pending 0x28298b0
-uint32 GameCore::Definition::BarbarianTribe_ExtraUnit::GetTribeTypeHash() const {
-    throw "TODO: reconstruct 0x28298b0";
 }
 // XP2 pending 0x21ea630
 void GameCore::Definition::BarbarianTribe_ExtraUnit::SetTribeType(const char * tribeType) {

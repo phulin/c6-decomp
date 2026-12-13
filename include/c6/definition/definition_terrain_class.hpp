@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class TerrainClass : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_TerrainClassTypeHash{};
+
+    // Linux XP2 RVA 0x295bb20
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x24272a0
+    [[nodiscard]] std::uint32_t GetTerrainClassTypeHash() const { return m_TerrainClassTypeHash; }
+    // Linux XP2 RVA 0x230c4f0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TerrainClassTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::TerrainClass
-namespace GameCore::Definition {
-class TerrainClass : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2272630
     TerrainClass();
     // XP2 declaration 0x2280e20
@@ -22,12 +34,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x22726a0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x295bb20  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x230bfc0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x230c4f0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231ea30  stock catalog-id
     const char * GetTypeName() const;
     // XP2 declaration 0x295bc90
@@ -38,8 +46,6 @@ public:
     void SetName(const char * name);
     // No separate body
     const char * GetTerrainClassType() const;
-    // XP2 declaration 0x24272a0  stock definition
-    uint32 GetTerrainClassTypeHash() const;
     // XP2 declaration 0x2219ed0
     void SetTerrainClassType(const char * terrainClassType);
     // No separate body
@@ -50,15 +56,13 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_NameHash;  // offset 0x18
-    uint32 m_TerrainClassTypeHash;  // offset 0x1c
     String::Basic m_Name;  // offset 0x20
     String::Basic m_TerrainClassType;  // offset 0x28
     GameCore::Definition::TerrainReferenceCollection m_Terrains;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::TerrainClassCollectionBuilder

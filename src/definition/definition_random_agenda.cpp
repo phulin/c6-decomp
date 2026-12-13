@@ -21,10 +21,6 @@ int32 GameCore::Definition::RandomAgenda::GetDatabaseRowId() const {
 void GameCore::Definition::RandomAgenda::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2244390";
 }
-// XP2 pending 0x29fbce0
-uint32 GameCore::Definition::RandomAgenda::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x29fbce0";
-}
 // XP2 pending 0x22f6170
 void GameCore::Definition::RandomAgenda::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f6170";
@@ -37,17 +33,9 @@ uint32 GameCore::Definition::RandomAgenda::GetTypeHash() const {
 const char * GameCore::Definition::RandomAgenda::GetTypeName() const {
     throw "TODO: reconstruct 0x231d8b0";
 }
-// XP2 pending 0x29fbbe0
-uint32 GameCore::Definition::RandomAgenda::GetAgendaTypeHash() const {
-    throw "TODO: reconstruct 0x29fbbe0";
-}
 // XP2 pending 0x2207d80
 void GameCore::Definition::RandomAgenda::SetAgendaType(const char * agendaType) {
     throw "TODO: reconstruct 0x2207d80";
-}
-// XP2 pending 0x29fbb60
-int32 GameCore::Definition::RandomAgenda::GetGameLimit() const {
-    throw "TODO: reconstruct 0x29fbb60";
 }
 // XP2 pending 0x22443a0
 void GameCore::Definition::RandomAgenda::SetGameLimit(int32 gameLimit) {

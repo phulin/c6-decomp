@@ -21,17 +21,9 @@ int32 GameCore::Definition::RandomEvent::GetDatabaseRowId() const {
 void GameCore::Definition::RandomEvent::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2245290";
 }
-// XP2 pending 0x2602650
-uint32 GameCore::Definition::RandomEvent::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2602650";
-}
 // XP2 pending 0x22f8830
 void GameCore::Definition::RandomEvent::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f8830";
-}
-// XP2 pending 0x22f8d60
-uint32 GameCore::Definition::RandomEvent::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22f8d60";
 }
 // XP2 pending 0x231da10
 const char * GameCore::Definition::RandomEvent::GetTypeName() const {
@@ -45,17 +37,9 @@ bool GameCore::Definition::RandomEvent::IsAvoidTerritory() const {
 void GameCore::Definition::RandomEvent::SetIsAvoidTerritory(bool avoidTerritory) {
     throw "TODO: reconstruct 0x22452a0";
 }
-// XP2 pending 0x29746e0
-int32 GameCore::Definition::RandomEvent::GetChanceIncreasePerDegree() const {
-    throw "TODO: reconstruct 0x29746e0";
-}
 // XP2 pending 0x22452c0
 void GameCore::Definition::RandomEvent::SetChanceIncreasePerDegree(int32 chanceIncreasePerDegree) {
     throw "TODO: reconstruct 0x22452c0";
-}
-// XP2 pending 0x2974410
-int32 GameCore::Definition::RandomEvent::GetClimateChangePoints() const {
-    throw "TODO: reconstruct 0x2974410";
 }
 // XP2 pending 0x22452d0
 void GameCore::Definition::RandomEvent::SetClimateChangePoints(int32 climateChangePoints) {
@@ -65,17 +49,9 @@ void GameCore::Definition::RandomEvent::SetClimateChangePoints(int32 climateChan
 void GameCore::Definition::RandomEvent::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x2208520";
 }
-// XP2 pending 0x2973d40
-int32 GameCore::Definition::RandomEvent::GetDuration() const {
-    throw "TODO: reconstruct 0x2973d40";
-}
 // XP2 pending 0x22452e0
 void GameCore::Definition::RandomEvent::SetDuration(int32 duration) {
     throw "TODO: reconstruct 0x22452e0";
-}
-// XP2 pending 0x2752700
-uint32 GameCore::Definition::RandomEvent::GetEffectOperatorTypeHash() const {
-    throw "TODO: reconstruct 0x2752700";
 }
 // XP2 pending 0x2208540
 void GameCore::Definition::RandomEvent::SetEffectOperatorType(const char * effectOperatorType) {
@@ -84,10 +60,6 @@ void GameCore::Definition::RandomEvent::SetEffectOperatorType(const char * effec
 // XP2 pending 0x22085c0
 void GameCore::Definition::RandomEvent::SetEffectString(const char * effectString) {
     throw "TODO: reconstruct 0x22085c0";
-}
-// XP2 pending 0x29745c0
-int32 GameCore::Definition::RandomEvent::GetFertilityRemovalChance() const {
-    throw "TODO: reconstruct 0x29745c0";
 }
 // XP2 pending 0x22452f0
 void GameCore::Definition::RandomEvent::SetFertilityRemovalChance(int32 fertilityRemovalChance) {
@@ -117,17 +89,9 @@ bool GameCore::Definition::RandomEvent::IsHaltsStormFertility() const {
 void GameCore::Definition::RandomEvent::SetIsHaltsStormFertility(bool haltsStormFertility) {
     throw "TODO: reconstruct 0x2245340";
 }
-// XP2 pending 0x2973fd0
-int32 GameCore::Definition::RandomEvent::GetHexes() const {
-    throw "TODO: reconstruct 0x2973fd0";
-}
 // XP2 pending 0x2245360
 void GameCore::Definition::RandomEvent::SetHexes(int32 hexes) {
     throw "TODO: reconstruct 0x2245360";
-}
-// XP2 pending 0x2974440
-int32 GameCore::Definition::RandomEvent::GetIceLoss() const {
-    throw "TODO: reconstruct 0x2974440";
 }
 // XP2 pending 0x2245370
 void GameCore::Definition::RandomEvent::SetIceLoss(int32 iceLoss) {
@@ -149,25 +113,13 @@ const char * GameCore::Definition::RandomEvent::GetLongDescription() const {
 void GameCore::Definition::RandomEvent::SetLongDescription(const char * longDescription) {
     throw "TODO: reconstruct 0x2208700";
 }
-// XP2 pending 0x2752710
-int32 GameCore::Definition::RandomEvent::GetMinTurnAtRisk() const {
-    throw "TODO: reconstruct 0x2752710";
-}
 // XP2 pending 0x2245380
 void GameCore::Definition::RandomEvent::SetMinTurnAtRisk(int32 minTurnAtRisk) {
     throw "TODO: reconstruct 0x2245380";
 }
-// XP2 pending 0x2dea200
-int32 GameCore::Definition::RandomEvent::GetMitigatedYieldReduction() const {
-    throw "TODO: reconstruct 0x2dea200";
-}
 // XP2 pending 0x2245390
 void GameCore::Definition::RandomEvent::SetMitigatedYieldReduction(int32 mitigatedYieldReduction) {
     throw "TODO: reconstruct 0x2245390";
-}
-// XP2 pending 0x2974790
-int32 GameCore::Definition::RandomEvent::GetMovement() const {
-    throw "TODO: reconstruct 0x2974790";
 }
 // XP2 pending 0x22453a0
 void GameCore::Definition::RandomEvent::SetMovement(int32 movement) {
@@ -189,25 +141,13 @@ void GameCore::Definition::RandomEvent::SetNaturalWonder(const char * naturalWon
 const char * GameCore::Definition::RandomEvent::GetRandomEventType() const {
     throw "TODO: reconstruct 0x2907850";
 }
-// XP2 pending 0x2974660
-uint32 GameCore::Definition::RandomEvent::GetRandomEventTypeHash() const {
-    throw "TODO: reconstruct 0x2974660";
-}
 // XP2 pending 0x2208800
 void GameCore::Definition::RandomEvent::SetRandomEventType(const char * randomEventType) {
     throw "TODO: reconstruct 0x2208800";
 }
-// XP2 pending 0x2752720
-int32 GameCore::Definition::RandomEvent::GetSeverity() const {
-    throw "TODO: reconstruct 0x2752720";
-}
 // XP2 pending 0x22453b0
 void GameCore::Definition::RandomEvent::SetSeverity(int32 severity) {
     throw "TODO: reconstruct 0x22453b0";
-}
-// XP2 pending 0x2974940
-int32 GameCore::Definition::RandomEvent::GetSpacing() const {
-    throw "TODO: reconstruct 0x2974940";
 }
 // XP2 pending 0x22453c0
 void GameCore::Definition::RandomEvent::SetSpacing(int32 spacing) {

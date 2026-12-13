@@ -1,10 +1,28 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GreatWork : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GreatWorkObjectTypeHash{};
+    std::uint32_t m_GreatWorkTypeHash{};
+    std::int32_t m_Tourism{};
+
+    // Linux XP2 RVA 0x264cd10
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x264cd00
+    [[nodiscard]] std::uint32_t GetGreatWorkObjectTypeHash() const { return m_GreatWorkObjectTypeHash; }
+    // Linux XP2 RVA 0x297aa30
+    [[nodiscard]] std::uint32_t GetGreatWorkTypeHash() const { return m_GreatWorkTypeHash; }
+    // Linux XP2 RVA 0x2059310
+    [[nodiscard]] std::int32_t GetTourism() const { return m_Tourism; }
+    // Linux XP2 RVA 0x22d8d70
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GreatWorkTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GreatWork
-namespace GameCore::Definition {
-class GreatWork : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2238860
     GreatWork();
     // XP2 declaration 0x227cdb0
@@ -22,12 +40,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x22389a0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x264cd10  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22d8840
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22d8d70  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231c770
     const char * GetTypeName() const;
     // No separate body
@@ -44,14 +58,10 @@ public:
     void SetGreatPersonIndividualType(const char * greatPersonIndividualType);
     // XP2 declaration 0x2869ba0  stock definition
     const char * GetGreatWorkObjectType() const;
-    // XP2 declaration 0x264cd00  stock definition
-    uint32 GetGreatWorkObjectTypeHash() const;
     // XP2 declaration 0x21fd560
     void SetGreatWorkObjectType(const char * greatWorkObjectType);
     // XP2 declaration 0x242fb70
     const char * GetGreatWorkType() const;
-    // XP2 declaration 0x297aa30  stock definition
-    uint32 GetGreatWorkTypeHash() const;
     // XP2 declaration 0x21fd5a0
     void SetGreatWorkType(const char * greatWorkType);
     // No separate body
@@ -66,8 +76,6 @@ public:
     const char * GetQuote() const;
     // XP2 declaration 0x21fd660
     void SetQuote(const char * quote);
-    // XP2 declaration 0x2059310  stock definition
-    int32 GetTourism() const;
     // XP2 declaration 0x22389b0
     void SetTourism(int32 tourism);
     // XP2 declaration 0x26d7520
@@ -94,10 +102,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_GreatWorkObjectTypeHash;  // offset 0x18
-    uint32 m_GreatWorkTypeHash;  // offset 0x1c
-    int32 m_Tourism;  // offset 0x20
     String::Basic m_GreatWorkObjectType;  // offset 0x28
     String::Basic m_GreatWorkType;  // offset 0x30
     String::Basic m_Name;  // offset 0x38
@@ -111,9 +115,9 @@ private:
     const GameCore::Definition::GreatPersonIndividual * m_GreatPersonReference;  // offset 0xb0
     const GameCore::Definition::GreatWorkObjectType * m_GreatWorkObjectReference;  // offset 0xb8
     GameCore::Definition::GreatWork_YieldChangeReferenceCollection m_YieldChanges;  // offset 0xc0
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GreatWorkBuildingCollectionPropertyBuilder

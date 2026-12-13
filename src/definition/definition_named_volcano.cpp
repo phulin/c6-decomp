@@ -21,17 +21,9 @@ int32 GameCore::Definition::NamedVolcano::GetDatabaseRowId() const {
 void GameCore::Definition::NamedVolcano::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2240d00";
 }
-// XP2 pending 0x2907600
-uint32 GameCore::Definition::NamedVolcano::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2907600";
-}
 // XP2 pending 0x22ed170
 void GameCore::Definition::NamedVolcano::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22ed170";
-}
-// XP2 pending 0x22ed6a0
-uint32 GameCore::Definition::NamedVolcano::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22ed6a0";
 }
 // XP2 pending 0x231d300
 const char * GameCore::Definition::NamedVolcano::GetTypeName() const {

@@ -21,17 +21,9 @@ int32 GameCore::Definition::NamedMountain::GetDatabaseRowId() const {
 void GameCore::Definition::NamedMountain::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2240080";
 }
-// XP2 pending 0x295db10
-uint32 GameCore::Definition::NamedMountain::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x295db10";
-}
 // XP2 pending 0x22ea4b0
 void GameCore::Definition::NamedMountain::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22ea4b0";
-}
-// XP2 pending 0x22ea9e0
-uint32 GameCore::Definition::NamedMountain::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22ea9e0";
 }
 // XP2 pending 0x231d1c0
 const char * GameCore::Definition::NamedMountain::GetTypeName() const {

@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Civilization : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CivilizationTypeHash{};
+    std::int32_t m_RandomCityNameDepth{};
+
+    // Linux XP2 RVA 0x263d690
+    [[nodiscard]] std::uint32_t GetCivilizationTypeHash() const { return m_CivilizationTypeHash; }
+    // Linux XP2 RVA 0x25e6f70
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2a02110
+    [[nodiscard]] std::int32_t GetRandomCityNameDepth() const { return m_RandomCityNameDepth; }
+    // Linux XP2 RVA 0x1fce710
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CivilizationTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Civilization
-namespace GameCore::Definition {
-class Civilization : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2229950
     Civilization();
     // XP2 declaration 0x2279d90
@@ -22,12 +37,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2229a80
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x25e6f70  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22b7500
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x1fce710  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231b360  stock catalog-id
     const char * GetTypeName() const;
     // XP2 declaration 0x28e8a60  stock definition
@@ -36,8 +47,6 @@ public:
     void SetAdjective(const char * adjective);
     // XP2 declaration 0x1fce2b0  stock definition
     const char * GetCivilizationType() const;
-    // XP2 declaration 0x263d690  stock definition
-    uint32 GetCivilizationTypeHash() const;
     // XP2 declaration 0x21ef950
     void SetCivilizationType(const char * civilizationType);
     // XP2 declaration 0x28e8a20
@@ -52,8 +61,6 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x21efa50
     void SetName(const char * name);
-    // XP2 declaration 0x2a02110  stock definition
-    int32 GetRandomCityNameDepth() const;
     // XP2 declaration 0x2229a90
     void SetRandomCityNameDepth(int32 randomCityNameDepth);
     // XP2 declaration 0x28e8a50  stock definition
@@ -96,9 +103,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_CivilizationTypeHash;  // offset 0x18
-    int32 m_RandomCityNameDepth;  // offset 0x1c
     String::Basic m_Adjective;  // offset 0x20
     String::Basic m_CivilizationType;  // offset 0x28
     String::Basic m_StartingCivilizationLevelType;  // offset 0x30
@@ -113,9 +117,9 @@ private:
     GameCore::Definition::StartBiasRiverReferenceCollection m_StartBiasRiverCollection;  // offset 0xd8
     GameCore::Definition::StartBiasTerrainReferenceCollection m_StartBiasTerrainCollection;  // offset 0xf0
     GameCore::Definition::TraitReferenceCollection m_TraitCollection;  // offset 0x108
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::CivilizationCitizenNameCollectionPropertyBuilder

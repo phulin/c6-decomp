@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Policy_XP1 : public IProperties {
+public:
+    std::uint32_t m_PolicyTypeHash{};
+
+    // Linux XP2 RVA 0x203ec10
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_PolicyTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Policy_XP1
-namespace GameCore::Definition {
-class Policy_XP1 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2241c90
     Policy_XP1();
     // XP2 declaration 0x227e9e0
@@ -26,8 +33,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22f0330
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x203ec10  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231d4f0
     const char * GetTypeName() const;
     // XP2 declaration 0x2a80eb0  stock definition
@@ -65,7 +70,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_PolicyTypeHash;  // offset 0x18
     String::Basic m_PolicyType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_MaximumGameEra;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_MinimumGameEra;  // offset 0x38
@@ -73,9 +77,9 @@ private:
     bool m_RequiresGoldenAge : 1;  // offset 0x48
     const GameCore::Definition::Era * m_MaximumGameEraReference;  // offset 0x50
     const GameCore::Definition::Era * m_MinimumGameEraReference;  // offset 0x58
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Policy_XP1CollectionBuilder

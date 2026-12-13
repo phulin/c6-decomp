@@ -21,17 +21,9 @@ int32 GameCore::Definition::DiplomaticAction::GetDatabaseRowId() const {
 void GameCore::Definition::DiplomaticAction::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x222b9d0";
 }
-// XP2 pending 0x2017fb0
-uint32 GameCore::Definition::DiplomaticAction::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2017fb0";
-}
 // XP2 pending 0x22bdb90
 void GameCore::Definition::DiplomaticAction::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22bdb90";
-}
-// XP2 pending 0x2018070
-uint32 GameCore::Definition::DiplomaticAction::GetTypeHash() const {
-    throw "TODO: reconstruct 0x2018070";
 }
 // XP2 pending 0x231b7f0
 const char * GameCore::Definition::DiplomaticAction::GetTypeName() const {
@@ -45,10 +37,6 @@ bool GameCore::Definition::DiplomaticAction::IsAgreement() const {
 void GameCore::Definition::DiplomaticAction::SetIsAgreement(bool agreement) {
     throw "TODO: reconstruct 0x222b9e0";
 }
-// XP2 pending 0x2ab7460
-int32 GameCore::Definition::DiplomaticAction::GetCaptureWarmongerPercent() const {
-    throw "TODO: reconstruct 0x2ab7460";
-}
 // XP2 pending 0x222ba00
 void GameCore::Definition::DiplomaticAction::SetCaptureWarmongerPercent(int32 captureWarmongerPercent) {
     throw "TODO: reconstruct 0x222ba00";
@@ -57,17 +45,9 @@ void GameCore::Definition::DiplomaticAction::SetCaptureWarmongerPercent(int32 ca
 void GameCore::Definition::DiplomaticAction::SetCivilopediaKey(const char * civilopediaKey) {
     throw "TODO: reconstruct 0x21f23a0";
 }
-// XP2 pending 0x206f950
-int32 GameCore::Definition::DiplomaticAction::GetCost() const {
-    throw "TODO: reconstruct 0x206f950";
-}
 // XP2 pending 0x222ba10
 void GameCore::Definition::DiplomaticAction::SetCost(int32 cost) {
     throw "TODO: reconstruct 0x222ba10";
-}
-// XP2 pending 0x2ab6d60
-int32 GameCore::Definition::DiplomaticAction::GetDenouncementTurnsRequired() const {
-    throw "TODO: reconstruct 0x2ab6d60";
 }
 // XP2 pending 0x222ba20
 void GameCore::Definition::DiplomaticAction::SetDenouncementTurnsRequired(int32 denouncementTurnsRequired) {
@@ -81,17 +61,9 @@ void GameCore::Definition::DiplomaticAction::SetDescription(const char * descrip
 const char * GameCore::Definition::DiplomaticAction::GetDiplomaticActionType() const {
     throw "TODO: reconstruct 0x206f030";
 }
-// XP2 pending 0x208c4f0
-uint32 GameCore::Definition::DiplomaticAction::GetDiplomaticActionTypeHash() const {
-    throw "TODO: reconstruct 0x208c4f0";
-}
 // XP2 pending 0x21f2460
 void GameCore::Definition::DiplomaticAction::SetDiplomaticActionType(const char * diplomaticActionType) {
     throw "TODO: reconstruct 0x21f2460";
-}
-// XP2 pending 0x2ab6dd0
-int32 GameCore::Definition::DiplomaticAction::GetDuration() const {
-    throw "TODO: reconstruct 0x2ab6dd0";
 }
 // XP2 pending 0x222ba30
 void GameCore::Definition::DiplomaticAction::SetDuration(int32 duration) {
@@ -185,10 +157,6 @@ bool GameCore::Definition::DiplomaticAction::IsNoCurrentResearchAgreement() cons
 void GameCore::Definition::DiplomaticAction::SetIsNoCurrentResearchAgreement(bool noCurrentResearchAgreement) {
     throw "TODO: reconstruct 0x222bb00";
 }
-// XP2 pending 0x2ab7450
-int32 GameCore::Definition::DiplomaticAction::GetRazeWarmongerPercent() const {
-    throw "TODO: reconstruct 0x2ab7450";
-}
 // XP2 pending 0x222bb20
 void GameCore::Definition::DiplomaticAction::SetRazeWarmongerPercent(int32 razeWarmongerPercent) {
     throw "TODO: reconstruct 0x222bb20";
@@ -228,10 +196,6 @@ void GameCore::Definition::DiplomaticAction::SetIsRequiresConvertedCity(bool req
 // XP2 pending 0x222bbd0
 void GameCore::Definition::DiplomaticAction::SetIsRequiresEspionageIntrusion(bool requiresEspionageIntrusion) {
     throw "TODO: reconstruct 0x222bbd0";
-}
-// XP2 pending 0x2ab6d90
-int32 GameCore::Definition::DiplomaticAction::GetRequiresLeadXEras() const {
-    throw "TODO: reconstruct 0x2ab6d90";
 }
 // XP2 pending 0x222bbf0
 void GameCore::Definition::DiplomaticAction::SetRequiresLeadXEras(int32 requiresLeadXEras) {
@@ -288,10 +252,6 @@ void GameCore::Definition::DiplomaticAction::SetTargetPrereqTech(const char * ta
 // XP2 pending 0x21f2710
 void GameCore::Definition::DiplomaticAction::SetUIGroup(const char * uIGroup) {
     throw "TODO: reconstruct 0x21f2710";
-}
-// XP2 pending 0x2ab7410
-int32 GameCore::Definition::DiplomaticAction::GetWarmongerPercent() const {
-    throw "TODO: reconstruct 0x2ab7410";
 }
 // XP2 pending 0x222bc80
 void GameCore::Definition::DiplomaticAction::SetWarmongerPercent(int32 warmongerPercent) {

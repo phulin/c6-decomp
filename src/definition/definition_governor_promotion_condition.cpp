@@ -37,10 +37,6 @@ const char * GameCore::Definition::GovernorPromotionCondition::GetTypeName() con
 void GameCore::Definition::GovernorPromotionCondition::SetEarliestGameEra(const char * earliestGameEra) {
     throw "TODO: reconstruct 0x21fbb20";
 }
-// XP2 pending 0x2b0d940
-uint32 GameCore::Definition::GovernorPromotionCondition::GetGovernorPromotionTypeHash() const {
-    throw "TODO: reconstruct 0x2b0d940";
-}
 // XP2 pending 0x21fbb80
 void GameCore::Definition::GovernorPromotionCondition::SetGovernorPromotionType(const char * governorPromotionType) {
     throw "TODO: reconstruct 0x21fbb80";

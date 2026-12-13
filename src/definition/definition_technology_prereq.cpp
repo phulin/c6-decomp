@@ -17,10 +17,6 @@ GameCore::Definition::TechnologyPrereq::~TechnologyPrereq() {
 int32 GameCore::Definition::TechnologyPrereq::GetDatabaseRowId() const {
     throw "TODO: reconstruct 0x2322440";
 }
-// XP2 pending 0x2271b00
-void GameCore::Definition::TechnologyPrereq::SetDatabaseRowId(int32 rowId) {
-    throw "TODO: reconstruct 0x2271b00";
-}
 // XP2 pending 0x230ae90
 void GameCore::Definition::TechnologyPrereq::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x230ae90";

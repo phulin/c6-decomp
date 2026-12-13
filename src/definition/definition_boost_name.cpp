@@ -37,10 +37,6 @@ const char * GameCore::Definition::BoostName::GetTypeName() const {
 void GameCore::Definition::BoostName::SetBoostType(const char * boostType) {
     throw "TODO: reconstruct 0x21ec570";
 }
-// XP2 pending 0x1fccba0
-int32 GameCore::Definition::BoostName::GetBoostValue() const {
-    throw "TODO: reconstruct 0x1fccba0";
-}
 // XP2 pending 0x2224630
 void GameCore::Definition::BoostName::SetBoostValue(int32 boostValue) {
     throw "TODO: reconstruct 0x2224630";

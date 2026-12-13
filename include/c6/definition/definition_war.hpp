@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class War : public IProperties {
+public:
+    std::uint32_t m_WarTypeHash{};
+
+    // Linux XP2 RVA 0x2319660
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_WarTypeHash; }
+    // Linux XP2 RVA 0x2c6db10
+    [[nodiscard]] std::uint32_t GetWarTypeHash() const { return m_WarTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::War
-namespace GameCore::Definition {
-class War : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22779e0
     War();
     // XP2 declaration 0x2281df0
@@ -26,8 +35,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x2319130
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2319660  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231f410
     const char * GetTypeName() const;
     // No separate body
@@ -40,8 +47,6 @@ public:
     void SetName(const char * name);
     // No separate body
     const char * GetWarType() const;
-    // XP2 declaration 0x2c6db10
-    uint32 GetWarTypeHash() const;
     // XP2 declaration 0x221f670
     void SetWarType(const char * warType);
     // XP2 declaration 0x231f3e0
@@ -49,13 +54,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_WarTypeHash;  // offset 0x18
     String::Basic m_WarType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Name;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::WarCollectionBuilder

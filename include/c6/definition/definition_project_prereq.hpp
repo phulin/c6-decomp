@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class ProjectPrereq : public IProperties {
+public:
+    std::int32_t m_MinimumPlayerInstances{};
+
+    // Linux XP2 RVA 0x285fd60
+    [[nodiscard]] std::int32_t GetMinimumPlayerInstances() const { return m_MinimumPlayerInstances; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::ProjectPrereq
-namespace GameCore::Definition {
-class ProjectPrereq : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2242d60
     ProjectPrereq();
     // XP2 declaration 0x227ec50
@@ -26,8 +33,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22f3db0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x285fd60  stock definition
-    int32 GetMinimumPlayerInstances() const;
     // XP2 declaration 0x2242dd0
     void SetMinimumPlayerInstances(int32 minimumPlayerInstances);
     // No separate body
@@ -51,14 +56,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_MinimumPlayerInstances;  // offset 0x18
     String::Basic m_PrereqProjectType;  // offset 0x20
     String::Basic m_ProjectType;  // offset 0x28
     const GameCore::Definition::Project * m_PrereqProjectReference;  // offset 0x30
     const GameCore::Definition::Project * m_ProjectReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::ProjectPrereqCollectionBuilder

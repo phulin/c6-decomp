@@ -21,17 +21,9 @@ int32 GameCore::Definition::Yield::GetDatabaseRowId() const {
 void GameCore::Definition::Yield::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2277b20";
 }
-// XP2 pending 0x1fe51e0
-uint32 GameCore::Definition::Yield::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x1fe51e0";
-}
 // XP2 pending 0x231a190
 void GameCore::Definition::Yield::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x231a190";
-}
-// XP2 pending 0x1ff73b0
-uint32 GameCore::Definition::Yield::GetTypeHash() const {
-    throw "TODO: reconstruct 0x1ff73b0";
 }
 // XP2 pending 0x20e2bf0
 const char * GameCore::Definition::Yield::GetTypeName() const {
@@ -68,10 +60,6 @@ void GameCore::Definition::Yield::SetOccupiedCityChange(float occupiedCityChange
 // XP2 pending 0x1fe47c0
 const char * GameCore::Definition::Yield::GetYieldType() const {
     throw "TODO: reconstruct 0x1fe47c0";
-}
-// XP2 pending 0x24295a0
-uint32 GameCore::Definition::Yield::GetYieldTypeHash() const {
-    throw "TODO: reconstruct 0x24295a0";
 }
 // XP2 pending 0x221f810
 void GameCore::Definition::Yield::SetYieldType(const char * yieldType) {

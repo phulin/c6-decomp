@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Building_YieldChangeBonusWithPower : public IProperties {
+public:
+    std::uint32_t m_BuildingTypeHash{};
+    std::int32_t m_YieldChange{};
+
+    // Linux XP2 RVA 0x289c310
+    [[nodiscard]] std::uint32_t GetBuildingTypeHash() const { return m_BuildingTypeHash; }
+    // Linux XP2 RVA 0x289c330
+    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Building_YieldChangeBonusWithPower
-namespace GameCore::Definition {
-class Building_YieldChangeBonusWithPower : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2227e20
     Building_YieldChangeBonusWithPower();
     // XP2 declaration 0x2279770
@@ -28,12 +38,8 @@ public:
     void SetCollectionIndex(uint32 index);
     // No separate body
     const char * GetBuildingType() const;
-    // XP2 declaration 0x289c310  stock definition
-    uint32 GetBuildingTypeHash() const;
     // XP2 declaration 0x21ee7a0
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x289c330  stock definition
-    int32 GetYieldChange() const;
     // XP2 declaration 0x2227e90
     void SetYieldChange(int32 yieldChange);
     // No separate body
@@ -49,14 +55,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_BuildingTypeHash;  // offset 0x18
-    int32 m_YieldChange;  // offset 0x1c
     String::Basic m_BuildingType;  // offset 0x20
     String::Basic m_YieldType;  // offset 0x28
     const GameCore::Definition::Yield * m_YieldReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Building_YieldChangeBonusWithPowerCollectionBuilder

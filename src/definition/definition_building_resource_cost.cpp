@@ -29,10 +29,6 @@ void GameCore::Definition::Building_ResourceCost::SetCollectionIndex(uint32 inde
 void GameCore::Definition::Building_ResourceCost::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21ee100";
 }
-// XP2 pending 0x2b74b40
-int32 GameCore::Definition::Building_ResourceCost::GetPerTurnMaintenanceCost() const {
-    throw "TODO: reconstruct 0x2b74b40";
-}
 // XP2 pending 0x2227600
 void GameCore::Definition::Building_ResourceCost::SetPerTurnMaintenanceCost(int32 perTurnMaintenanceCost) {
     throw "TODO: reconstruct 0x2227600";
@@ -40,10 +36,6 @@ void GameCore::Definition::Building_ResourceCost::SetPerTurnMaintenanceCost(int3
 // XP2 pending 0x21ee120
 void GameCore::Definition::Building_ResourceCost::SetResourceType(const char * resourceType) {
     throw "TODO: reconstruct 0x21ee120";
-}
-// XP2 pending 0x2705cf0
-int32 GameCore::Definition::Building_ResourceCost::GetStartProductionCost() const {
-    throw "TODO: reconstruct 0x2705cf0";
 }
 // XP2 pending 0x2227610
 void GameCore::Definition::Building_ResourceCost::SetStartProductionCost(int32 startProductionCost) {

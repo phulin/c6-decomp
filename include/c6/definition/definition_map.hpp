@@ -1,10 +1,31 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Map : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_MapSizeTypeHash{};
+    std::int32_t m_Continents{};
+    std::int32_t m_GridHeight{};
+    std::int32_t m_GridWidth{};
+
+    // Linux XP2 RVA 0x295bcd0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2d199c0
+    [[nodiscard]] std::int32_t GetContinents() const { return m_Continents; }
+    // Linux XP2 RVA 0x2974ba0
+    [[nodiscard]] std::int32_t GetGridHeight() const { return m_GridHeight; }
+    // Linux XP2 RVA 0x2974b90
+    [[nodiscard]] std::int32_t GetGridWidth() const { return m_GridWidth; }
+    // Linux XP2 RVA 0x2973e20
+    [[nodiscard]] std::uint32_t GetMapSizeTypeHash() const { return m_MapSizeTypeHash; }
+    // Linux XP2 RVA 0x22e4620
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MapSizeTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Map
-namespace GameCore::Definition {
-class Map : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223e600
     Map();
     // XP2 declaration 0x227dda0
@@ -22,16 +43,10 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x223e690
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x295bcd0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22e40f0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22e4620  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231ce00
     const char * GetTypeName() const;
-    // XP2 declaration 0x2d199c0  stock definition
-    int32 GetContinents() const;
     // XP2 declaration 0x223e6a0
     void SetContinents(int32 continents);
     // No separate body
@@ -54,18 +69,12 @@ public:
     int32 GetFogTilesPerBarbarianCamp() const;
     // XP2 declaration 0x223e6e0
     void SetFogTilesPerBarbarianCamp(int32 fogTilesPerBarbarianCamp);
-    // XP2 declaration 0x2974ba0  stock definition
-    int32 GetGridHeight() const;
     // XP2 declaration 0x223e6f0
     void SetGridHeight(int32 gridHeight);
-    // XP2 declaration 0x2974b90  stock definition
-    int32 GetGridWidth() const;
     // XP2 declaration 0x223e700
     void SetGridWidth(int32 gridWidth);
     // XP2 declaration 0x2907330
     const char * GetMapSizeType() const;
-    // XP2 declaration 0x2973e20  stock definition
-    uint32 GetMapSizeTypeHash() const;
     // XP2 declaration 0x2201eb0
     void SetMapSizeType(const char * mapSizeType);
     // XP2 declaration 0x295bce0
@@ -116,15 +125,10 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_MapSizeTypeHash;  // offset 0x18
-    int32 m_Continents;  // offset 0x1c
     int32 m_DefaultPlayers;  // offset 0x20
     int32 m_EstimatedNumCities;  // offset 0x24
     int32 m_FeatureGrainChange;  // offset 0x28
     int32 m_FogTilesPerBarbarianCamp;  // offset 0x2c
-    int32 m_GridHeight;  // offset 0x30
-    int32 m_GridWidth;  // offset 0x34
     int32 m_NumCitiesPolicyCostMod;  // offset 0x38
     int32 m_NumCitiesTechCostMod;  // offset 0x3c
     int32 m_NumCitiesUnhealthPercent;  // offset 0x40
@@ -138,9 +142,9 @@ private:
     String::Basic m_Name;  // offset 0x68
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x70
     GameCore::Definition::Map_GreatPersonClassReferenceCollection m_GreatPersonClassesReference;  // offset 0x80
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::MapCollectionBuilder

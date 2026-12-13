@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class CivilizationLevel : public IProperties {
+public:
+    std::uint32_t m_CivilizationLevelTypeHash{};
+    std::int32_t m_StartingTilesForCity{};
+
+    // Linux XP2 RVA 0x2882d10
+    [[nodiscard]] std::int32_t GetStartingTilesForCity() const { return m_StartingTilesForCity; }
+    // Linux XP2 RVA 0x1fe8360
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CivilizationLevelTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::CivilizationLevel
-namespace GameCore::Definition {
-class CivilizationLevel : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222a540
     CivilizationLevel();
     // XP2 declaration 0x227a070
@@ -26,8 +36,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22b8320
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x1fe8360  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231b400
     const char * GetTypeName() const;
     // XP2 declaration 0x2882d40  stock definition
@@ -72,8 +80,6 @@ public:
     bool IsIgnoresUnitStrategicResourceRequirements() const;
     // XP2 declaration 0x222a690
     void SetIsIgnoresUnitStrategicResourceRequirements(bool ignoresUnitStrategicResourceRequirements);
-    // XP2 declaration 0x2882d10  stock definition
-    int32 GetStartingTilesForCity() const;
     // XP2 declaration 0x222a6b0
     void SetStartingTilesForCity(int32 startingTilesForCity);
     // XP2 declaration 0x2096e30
@@ -85,8 +91,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_CivilizationLevelTypeHash;  // offset 0x18
-    int32 m_StartingTilesForCity;  // offset 0x1c
     String::Basic m_CivilizationLevelType;  // offset 0x20
     bool m_CanAnnexTilesWithCulture : 1;  // offset 0x28
     bool m_CanAnnexTilesWithGold : 1;  // offset 0x28
@@ -98,9 +102,9 @@ private:
     bool m_CanReceiveInfluence : 1;  // offset 0x28
     bool m_IgnoresUnitStrategicResourceRequirements : 1;  // offset 0x29
     GameCore::Definition::DiplomaticStartStateReferenceCollection m_DiplomaticStartCollection;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::CivilizationLevelCollectionBuilder

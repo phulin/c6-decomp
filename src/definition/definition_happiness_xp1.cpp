@@ -21,10 +21,6 @@ void GameCore::Definition::Happiness_XP1::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Happiness_XP1::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22dc240";
 }
-// XP2 pending 0x22dc770
-uint32 GameCore::Definition::Happiness_XP1::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22dc770";
-}
 // XP2 pending 0x231c9d0
 const char * GameCore::Definition::Happiness_XP1::GetTypeName() const {
     throw "TODO: reconstruct 0x231c9d0";
@@ -32,10 +28,6 @@ const char * GameCore::Definition::Happiness_XP1::GetTypeName() const {
 // XP2 pending 0x21fe680
 void GameCore::Definition::Happiness_XP1::SetHappinessType(const char * happinessType) {
     throw "TODO: reconstruct 0x21fe680";
-}
-// XP2 pending 0x2be5940
-int32 GameCore::Definition::Happiness_XP1::GetIdentityPerTurnChange() const {
-    throw "TODO: reconstruct 0x2be5940";
 }
 // XP2 pending 0x2239910
 void GameCore::Definition::Happiness_XP1::SetIdentityPerTurnChange(int32 identityPerTurnChange) {

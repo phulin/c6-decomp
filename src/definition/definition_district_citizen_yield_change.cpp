@@ -29,17 +29,9 @@ void GameCore::Definition::District_CitizenYieldChange::SetCollectionIndex(uint3
 void GameCore::Definition::District_CitizenYieldChange::SetDistrictType(const char * districtType) {
     throw "TODO: reconstruct 0x21f57d0";
 }
-// XP2 pending 0x2bf6950
-int32 GameCore::Definition::District_CitizenYieldChange::GetYieldChange() const {
-    throw "TODO: reconstruct 0x2bf6950";
-}
 // XP2 pending 0x2230700
 void GameCore::Definition::District_CitizenYieldChange::SetYieldChange(int32 yieldChange) {
     throw "TODO: reconstruct 0x2230700";
-}
-// XP2 pending 0x2bf6940
-uint32 GameCore::Definition::District_CitizenYieldChange::GetYieldTypeHash() const {
-    throw "TODO: reconstruct 0x2bf6940";
 }
 // XP2 pending 0x21f57f0
 void GameCore::Definition::District_CitizenYieldChange::SetYieldType(const char * yieldType) {

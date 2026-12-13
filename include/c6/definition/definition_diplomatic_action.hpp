@@ -1,10 +1,43 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class DiplomaticAction : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DiplomaticActionTypeHash{};
+    std::int32_t m_CaptureWarmongerPercent{};
+    std::int32_t m_Cost{};
+    std::int32_t m_DenouncementTurnsRequired{};
+    std::int32_t m_Duration{};
+    std::int32_t m_RazeWarmongerPercent{};
+    std::int32_t m_RequiresLeadXEras{};
+    std::int32_t m_WarmongerPercent{};
+
+    // Linux XP2 RVA 0x2ab7460
+    [[nodiscard]] std::int32_t GetCaptureWarmongerPercent() const { return m_CaptureWarmongerPercent; }
+    // Linux XP2 RVA 0x2017fb0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x206f950
+    [[nodiscard]] std::int32_t GetCost() const { return m_Cost; }
+    // Linux XP2 RVA 0x2ab6d60
+    [[nodiscard]] std::int32_t GetDenouncementTurnsRequired() const { return m_DenouncementTurnsRequired; }
+    // Linux XP2 RVA 0x208c4f0
+    [[nodiscard]] std::uint32_t GetDiplomaticActionTypeHash() const { return m_DiplomaticActionTypeHash; }
+    // Linux XP2 RVA 0x2ab6dd0
+    [[nodiscard]] std::int32_t GetDuration() const { return m_Duration; }
+    // Linux XP2 RVA 0x2ab7450
+    [[nodiscard]] std::int32_t GetRazeWarmongerPercent() const { return m_RazeWarmongerPercent; }
+    // Linux XP2 RVA 0x2ab6d90
+    [[nodiscard]] std::int32_t GetRequiresLeadXEras() const { return m_RequiresLeadXEras; }
+    // Linux XP2 RVA 0x2018070
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DiplomaticActionTypeHash; }
+    // Linux XP2 RVA 0x2ab7410
+    [[nodiscard]] std::int32_t GetWarmongerPercent() const { return m_WarmongerPercent; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::DiplomaticAction
-namespace GameCore::Definition {
-class DiplomaticAction : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222b850
     DiplomaticAction();
     // XP2 declaration 0x227a640
@@ -22,32 +55,22 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x222b9d0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2017fb0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22bdb90
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2018070  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231b7f0  stock catalog-id
     const char * GetTypeName() const;
     // XP2 declaration 0x2c6daa0
     bool IsAgreement() const;
     // XP2 declaration 0x222b9e0
     void SetIsAgreement(bool agreement);
-    // XP2 declaration 0x2ab7460  stock definition
-    int32 GetCaptureWarmongerPercent() const;
     // XP2 declaration 0x222ba00
     void SetCaptureWarmongerPercent(int32 captureWarmongerPercent);
     // No separate body
     const char * GetCivilopediaKey() const;
     // XP2 declaration 0x21f23a0
     void SetCivilopediaKey(const char * civilopediaKey);
-    // XP2 declaration 0x206f950  stock definition
-    int32 GetCost() const;
     // XP2 declaration 0x222ba10
     void SetCost(int32 cost);
-    // XP2 declaration 0x2ab6d60  stock definition
-    int32 GetDenouncementTurnsRequired() const;
     // XP2 declaration 0x222ba20
     void SetDenouncementTurnsRequired(int32 denouncementTurnsRequired);
     // No separate body
@@ -56,12 +79,8 @@ public:
     void SetDescription(const char * description);
     // XP2 declaration 0x206f030
     const char * GetDiplomaticActionType() const;
-    // XP2 declaration 0x208c4f0  stock definition
-    uint32 GetDiplomaticActionTypeHash() const;
     // XP2 declaration 0x21f2460
     void SetDiplomaticActionType(const char * diplomaticActionType);
-    // XP2 declaration 0x2ab6dd0  stock definition
-    int32 GetDuration() const;
     // XP2 declaration 0x222ba30
     void SetDuration(int32 duration);
     // XP2 declaration 0x2ab6ee0  stock definition
@@ -108,8 +127,6 @@ public:
     bool IsNoCurrentResearchAgreement() const;
     // XP2 declaration 0x222bb00
     void SetIsNoCurrentResearchAgreement(bool noCurrentResearchAgreement);
-    // XP2 declaration 0x2ab7450  stock definition
-    int32 GetRazeWarmongerPercent() const;
     // XP2 declaration 0x222bb20
     void SetRazeWarmongerPercent(int32 razeWarmongerPercent);
     // XP2 declaration 0x2ab7090  stock definition
@@ -136,8 +153,6 @@ public:
     bool IsRequiresEspionageIntrusion() const;
     // XP2 declaration 0x222bbd0
     void SetIsRequiresEspionageIntrusion(bool requiresEspionageIntrusion);
-    // XP2 declaration 0x2ab6d90  stock definition
-    int32 GetRequiresLeadXEras() const;
     // XP2 declaration 0x222bbf0
     void SetRequiresLeadXEras(int32 requiresLeadXEras);
     // XP2 declaration 0x2ab7060  stock definition
@@ -168,8 +183,6 @@ public:
     const char * GetUIGroup() const;
     // XP2 declaration 0x21f2710
     void SetUIGroup(const char * uIGroup);
-    // XP2 declaration 0x2ab7410  stock definition
-    int32 GetWarmongerPercent() const;
     // XP2 declaration 0x222bc80
     void SetWarmongerPercent(int32 warmongerPercent);
     // No separate body
@@ -200,15 +213,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_DiplomaticActionTypeHash;  // offset 0x18
-    int32 m_CaptureWarmongerPercent;  // offset 0x1c
-    int32 m_Cost;  // offset 0x20
-    int32 m_DenouncementTurnsRequired;  // offset 0x24
-    int32 m_Duration;  // offset 0x28
-    int32 m_RazeWarmongerPercent;  // offset 0x2c
-    int32 m_RequiresLeadXEras;  // offset 0x30
-    int32 m_WarmongerPercent;  // offset 0x34
     String::Basic m_DiplomaticActionType;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_CivilopediaKey;  // offset 0x40
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x50
@@ -243,9 +247,9 @@ private:
     const GameCore::Definition::Civic * m_TargetPrereqCivicReference;  // offset 0xf0
     const GameCore::Definition::Technology * m_TargetPrereqTechReference;  // offset 0xf8
     GameCore::Definition::DiplomaticStateReferenceCollection m_ValidStates;  // offset 0x100
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DiplomaticActionCollectionBuilder

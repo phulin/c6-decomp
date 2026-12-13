@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Yield : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_YieldTypeHash{};
+
+    // Linux XP2 RVA 0x1fe51e0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x1ff73b0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_YieldTypeHash; }
+    // Linux XP2 RVA 0x24295a0
+    [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Yield
-namespace GameCore::Definition {
-class Yield : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2277a70
     Yield();
     // XP2 declaration 0x2281e60
@@ -22,12 +34,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2277b20
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x1fe51e0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x231a190
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x1ff73b0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x20e2bf0  stock catalog-id
     const char * GetTypeName() const;
     // XP2 declaration 0x206f3a0
@@ -48,8 +56,6 @@ public:
     void SetOccupiedCityChange(float occupiedCityChange);
     // XP2 declaration 0x1fe47c0
     const char * GetYieldType() const;
-    // XP2 declaration 0x24295a0  stock definition
-    uint32 GetYieldTypeHash() const;
     // XP2 declaration 0x221f810
     void SetYieldType(const char * yieldType);
     // No separate body
@@ -72,8 +78,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_YieldTypeHash;  // offset 0x18
     float m_DefaultValue;  // offset 0x1c
     float m_OccupiedCityChange;  // offset 0x20
     String::Basic m_IconString;  // offset 0x28
@@ -83,9 +87,9 @@ private:
     GameCore::Definition::Improvement_BonusYieldChangeReferenceCollection m_ImprovementChange_Refs;  // offset 0x58
     GameCore::Definition::Resource_YieldChangeReferenceCollection m_ResourceChange_Refs;  // offset 0x70
     GameCore::Definition::Terrain_YieldChangeReferenceCollection m_TerrainChange_Refs;  // offset 0x88
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::YieldCollectionBuilder

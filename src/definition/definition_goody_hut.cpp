@@ -21,17 +21,9 @@ int32 GameCore::Definition::GoodyHut::GetDatabaseRowId() const {
 void GameCore::Definition::GoodyHut::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2235810";
 }
-// XP2 pending 0x2b07e30
-uint32 GameCore::Definition::GoodyHut::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2b07e30";
-}
 // XP2 pending 0x22cf410
 void GameCore::Definition::GoodyHut::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22cf410";
-}
-// XP2 pending 0x22cf940
-uint32 GameCore::Definition::GoodyHut::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22cf940";
 }
 // XP2 pending 0x231c1d0
 const char * GameCore::Definition::GoodyHut::GetTypeName() const {
@@ -52,10 +44,6 @@ bool GameCore::Definition::GoodyHut::IsShowMoment() const {
 // XP2 pending 0x2235820
 void GameCore::Definition::GoodyHut::SetIsShowMoment(bool showMoment) {
     throw "TODO: reconstruct 0x2235820";
-}
-// XP2 pending 0x2b07a20
-int32 GameCore::Definition::GoodyHut::GetWeight() const {
-    throw "TODO: reconstruct 0x2b07a20";
 }
 // XP2 pending 0x2235830
 void GameCore::Definition::GoodyHut::SetWeight(int32 weight) {

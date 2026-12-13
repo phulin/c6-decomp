@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Improvement_MODE : public IProperties {
+public:
+    std::uint32_t m_ImprovementTypeHash{};
+
+    // Linux XP2 RVA 0x22deee0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ImprovementTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_MODE
-namespace GameCore::Definition {
-class Improvement_MODE : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223c050
     Improvement_MODE();
     // XP2 declaration 0x227d720
@@ -26,8 +33,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22de9b0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22deee0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231cae0
     const char * GetTypeName() const;
     // XP2 declaration 0x264cab0
@@ -49,13 +54,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_ImprovementTypeHash;  // offset 0x18
     String::Basic m_ImprovementType;  // offset 0x20
     bool m_Corporation : 1;  // offset 0x28
     bool m_Industry : 1;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_MODECollectionBuilder

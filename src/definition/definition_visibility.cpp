@@ -21,10 +21,6 @@ int32 GameCore::Definition::Visibility::GetDatabaseRowId() const {
 void GameCore::Definition::Visibility::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22777b0";
 }
-// XP2 pending 0x29fba50
-uint32 GameCore::Definition::Visibility::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x29fba50";
-}
 // XP2 pending 0x23178b0
 void GameCore::Definition::Visibility::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x23178b0";

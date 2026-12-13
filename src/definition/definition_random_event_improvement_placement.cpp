@@ -21,17 +21,9 @@ void GameCore::Definition::RandomEvent_ImprovementPlacement::SetDatabaseRowId(in
 void GameCore::Definition::RandomEvent_ImprovementPlacement::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f9c40";
 }
-// XP2 pending 0x2974e50
-uint32 GameCore::Definition::RandomEvent_ImprovementPlacement::GetImprovementTypeHash() const {
-    throw "TODO: reconstruct 0x2974e50";
-}
 // XP2 pending 0x2209390
 void GameCore::Definition::RandomEvent_ImprovementPlacement::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x2209390";
-}
-// XP2 pending 0x2974e40
-uint32 GameCore::Definition::RandomEvent_ImprovementPlacement::GetRandomEventTypeHash() const {
-    throw "TODO: reconstruct 0x2974e40";
 }
 // XP2 pending 0x22093d0
 void GameCore::Definition::RandomEvent_ImprovementPlacement::SetRandomEventType(const char * randomEventType) {

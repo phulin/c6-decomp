@@ -25,10 +25,6 @@ void GameCore::Definition::Adjacent_AppealYieldChange::SetDatabaseRowId(int32 ro
 void GameCore::Definition::Adjacent_AppealYieldChange::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22a6b10";
 }
-// XP2 pending 0x2bf6b30
-uint32 GameCore::Definition::Adjacent_AppealYieldChange::GetBuildingTypeHash() const {
-    throw "TODO: reconstruct 0x2bf6b30";
-}
 // XP2 pending 0x21e7d50
 void GameCore::Definition::Adjacent_AppealYieldChange::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21e7d50";
@@ -41,17 +37,9 @@ void GameCore::Definition::Adjacent_AppealYieldChange::SetDescription(const char
 void GameCore::Definition::Adjacent_AppealYieldChange::SetDistrictType(const char * districtType) {
     throw "TODO: reconstruct 0x21e7db0";
 }
-// XP2 pending 0x2bf6b50
-int32 GameCore::Definition::Adjacent_AppealYieldChange::GetMaximumValue() const {
-    throw "TODO: reconstruct 0x2bf6b50";
-}
 // XP2 pending 0x2220650
 void GameCore::Definition::Adjacent_AppealYieldChange::SetMaximumValue(int32 maximumValue) {
     throw "TODO: reconstruct 0x2220650";
-}
-// XP2 pending 0x2bf6b40
-int32 GameCore::Definition::Adjacent_AppealYieldChange::GetMinimumValue() const {
-    throw "TODO: reconstruct 0x2bf6b40";
 }
 // XP2 pending 0x2220660
 void GameCore::Definition::Adjacent_AppealYieldChange::SetMinimumValue(int32 minimumValue) {
@@ -64,10 +52,6 @@ bool GameCore::Definition::Adjacent_AppealYieldChange::IsUnimproved() const {
 // XP2 pending 0x2220670
 void GameCore::Definition::Adjacent_AppealYieldChange::SetIsUnimproved(bool unimproved) {
     throw "TODO: reconstruct 0x2220670";
-}
-// XP2 pending 0x2bf6b60
-int32 GameCore::Definition::Adjacent_AppealYieldChange::GetYieldChange() const {
-    throw "TODO: reconstruct 0x2bf6b60";
 }
 // XP2 pending 0x2220680
 void GameCore::Definition::Adjacent_AppealYieldChange::SetYieldChange(int32 yieldChange) {

@@ -17,33 +17,17 @@ GameCore::Definition::Unit_RockbandResult_XP2::~Unit_RockbandResult_XP2() {
 void GameCore::Definition::Unit_RockbandResult_XP2::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22773a0";
 }
-// XP2 pending 0x295e1e0
-uint32 GameCore::Definition::Unit_RockbandResult_XP2::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x295e1e0";
-}
 // XP2 pending 0x2310d10
 void GameCore::Definition::Unit_RockbandResult_XP2::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2310d10";
-}
-// XP2 pending 0x2311240
-uint32 GameCore::Definition::Unit_RockbandResult_XP2::GetTypeHash() const {
-    throw "TODO: reconstruct 0x2311240";
 }
 // XP2 pending 0x231ede0
 const char * GameCore::Definition::Unit_RockbandResult_XP2::GetTypeName() const {
     throw "TODO: reconstruct 0x231ede0";
 }
-// XP2 pending 0x2bf3c70
-int32 GameCore::Definition::Unit_RockbandResult_XP2::GetAlbumSales() const {
-    throw "TODO: reconstruct 0x2bf3c70";
-}
 // XP2 pending 0x22773b0
 void GameCore::Definition::Unit_RockbandResult_XP2::SetAlbumSales(int32 albumSales) {
     throw "TODO: reconstruct 0x22773b0";
-}
-// XP2 pending 0x2bf3d70
-int32 GameCore::Definition::Unit_RockbandResult_XP2::GetBaseProbability() const {
-    throw "TODO: reconstruct 0x2bf3d70";
 }
 // XP2 pending 0x22773c0
 void GameCore::Definition::Unit_RockbandResult_XP2::SetBaseProbability(int32 baseProbability) {
@@ -92,10 +76,6 @@ void GameCore::Definition::Unit_RockbandResult_XP2::SetPerformanceStars(int32 pe
 // XP2 pending 0x221e770
 void GameCore::Definition::Unit_RockbandResult_XP2::SetResultType(const char * resultType) {
     throw "TODO: reconstruct 0x221e770";
-}
-// XP2 pending 0x2dca8e0
-int32 GameCore::Definition::Unit_RockbandResult_XP2::GetTourismBomb() const {
-    throw "TODO: reconstruct 0x2dca8e0";
 }
 // XP2 pending 0x2277410
 void GameCore::Definition::Unit_RockbandResult_XP2::SetTourismBomb(int32 tourismBomb) {

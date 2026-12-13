@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GovernmentBonusName : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GovernmentBonusTypeHash{};
+
+    // Linux XP2 RVA 0x295c9c0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22d2d30
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GovernmentBonusTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GovernmentBonusName
-namespace GameCore::Definition {
-class GovernmentBonusName : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2236300
     GovernmentBonusName();
     // XP2 declaration 0x227c5b0
@@ -22,12 +32,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2236340
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x295c9c0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22d2800
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22d2d30  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231c400
     const char * GetTypeName() const;
     // No separate body
@@ -40,12 +46,10 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_GovernmentBonusTypeHash;  // offset 0x18
     String::Basic m_GovernmentBonusType;  // offset 0x20
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GovernmentBonusNameCollectionBuilder

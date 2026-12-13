@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Leader : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_LeaderTypeHash{};
+
+    // Linux XP2 RVA 0x2104030
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2426500
+    [[nodiscard]] std::uint32_t GetLeaderTypeHash() const { return m_LeaderTypeHash; }
+    // Linux XP2 RVA 0x22e2790
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_LeaderTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Leader
-namespace GameCore::Definition {
-class Leader : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223d960
     Leader();
     // XP2 declaration 0x227db30
@@ -22,12 +34,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x223da40
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2104030  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22e2270
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22e2790  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231ccc0  stock catalog-id
     const char * GetTypeName() const;
     // No separate body
@@ -40,8 +48,6 @@ public:
     void SetIsIsBarbarianLeader(bool isBarbarianLeader);
     // XP2 declaration 0x1fcc310  stock definition
     const char * GetLeaderType() const;
-    // XP2 declaration 0x2426500  stock definition
-    uint32 GetLeaderTypeHash() const;
     // XP2 declaration 0x22013b0
     void SetLeaderType(const char * leaderType);
     // XP2 declaration 0x2792a40
@@ -88,8 +94,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_LeaderTypeHash;  // offset 0x18
     int32 m_SameSexPercentage;  // offset 0x1c
     int32 m_SceneLayers;  // offset 0x20
     String::Basic m_LeaderType;  // offset 0x28
@@ -103,9 +107,9 @@ private:
     GameCore::Definition::AgendaPreferredLeaderReferenceCollection m_PreferredAgendaCollection;  // offset 0x88
     GameCore::Definition::ReligionReferenceCollection m_ReligionCollection;  // offset 0xa0
     GameCore::Definition::TraitReferenceCollection m_TraitCollection;  // offset 0xb8
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::LeaderCivilizationCollectionPropertyBuilder

@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class RandomAgenda_XP2 : public IProperties {
+public:
+    std::uint32_t m_AgendaTypeHash{};
+
+    // Linux XP2 RVA 0x22f6ed0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_AgendaTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomAgenda_XP2
-namespace GameCore::Definition {
-class RandomAgenda_XP2 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2244e40
     RandomAgenda_XP2();
     // XP2 declaration 0x227f310
@@ -26,8 +33,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22f69a0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22f6ed0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231d8f0
     const char * GetTypeName() const;
     // No separate body
@@ -57,15 +62,14 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_AgendaTypeHash;  // offset 0x18
     String::Basic m_AgendaTag;  // offset 0x20
     String::Basic m_AgendaType;  // offset 0x28
     bool m_RequiresReligion : 1;  // offset 0x30
     const GameCore::Definition::Agenda * m_AgendaReference;  // offset 0x38
     GameCore::Definition::RandomAgendaReferenceCollection m_RandomAgendaCollection;  // offset 0x40
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomAgenda_XP2AgendaReferencePropertyBuilder

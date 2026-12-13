@@ -13,17 +13,9 @@ GameCore::Definition::Technology_XP2::~Technology_XP2() {
 GameCore::Definition::Technology_XP2::~Technology_XP2() {
     throw "TODO: reconstruct 0x2280cb0";
 }
-// XP2 pending 0x2271eb0
-void GameCore::Definition::Technology_XP2::SetDatabaseRowId(int32 rowId) {
-    throw "TODO: reconstruct 0x2271eb0";
-}
 // XP2 pending 0x230a680
 void GameCore::Definition::Technology_XP2::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x230a680";
-}
-// XP2 pending 0x230abb0
-uint32 GameCore::Definition::Technology_XP2::GetTypeHash() const {
-    throw "TODO: reconstruct 0x230abb0";
 }
 // XP2 pending 0x231e8f0
 const char * GameCore::Definition::Technology_XP2::GetTypeName() const {

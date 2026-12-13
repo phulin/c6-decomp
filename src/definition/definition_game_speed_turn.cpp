@@ -29,17 +29,9 @@ void GameCore::Definition::GameSpeed_Turn::SetCollectionIndex(uint32 index) {
 void GameCore::Definition::GameSpeed_Turn::SetGameSpeedType(const char * gameSpeedType) {
     throw "TODO: reconstruct 0x21f9fd0";
 }
-// XP2 pending 0x2965230
-int32 GameCore::Definition::GameSpeed_Turn::GetMonthIncrement() const {
-    throw "TODO: reconstruct 0x2965230";
-}
 // XP2 pending 0x2235680
 void GameCore::Definition::GameSpeed_Turn::SetMonthIncrement(int32 monthIncrement) {
     throw "TODO: reconstruct 0x2235680";
-}
-// XP2 pending 0x26679a0
-int32 GameCore::Definition::GameSpeed_Turn::GetTurnsPerIncrement() const {
-    throw "TODO: reconstruct 0x26679a0";
 }
 // XP2 pending 0x2235690
 void GameCore::Definition::GameSpeed_Turn::SetTurnsPerIncrement(int32 turnsPerIncrement) {

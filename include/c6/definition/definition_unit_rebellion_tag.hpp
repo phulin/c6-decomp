@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Unit_RebellionTag : public IProperties {
+public:
+    std::int32_t m_NumCreated{};
+    std::int32_t m_RebellionLevel{};
+
+    // Linux XP2 RVA 0x2879360
+    [[nodiscard]] std::int32_t GetNumCreated() const { return m_NumCreated; }
+    // Linux XP2 RVA 0x2879350
+    [[nodiscard]] std::int32_t GetRebellionLevel() const { return m_RebellionLevel; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Unit_RebellionTag
-namespace GameCore::Definition {
-class Unit_RebellionTag : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2277290
     Unit_RebellionTag();
     // XP2 declaration 0x2281b30
@@ -30,12 +40,8 @@ public:
     const char * GetForbiddenTag() const;
     // XP2 declaration 0x221e590
     void SetForbiddenTag(const char * forbiddenTag);
-    // XP2 declaration 0x2879360  stock definition
-    int32 GetNumCreated() const;
     // XP2 declaration 0x2277300
     void SetNumCreated(int32 numCreated);
-    // XP2 declaration 0x2879350  stock definition
-    int32 GetRebellionLevel() const;
     // XP2 declaration 0x2277310
     void SetRebellionLevel(int32 rebellionLevel);
     // XP2 declaration 0x2879370  stock definition
@@ -47,13 +53,11 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_NumCreated;  // offset 0x18
-    int32 m_RebellionLevel;  // offset 0x1c
     String::Basic m_Tag;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ForbiddenTag;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Unit_RebellionTagCollectionBuilder

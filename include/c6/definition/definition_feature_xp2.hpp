@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Feature_XP2 : public IProperties {
+public:
+    std::uint32_t m_FeatureTypeHash{};
+
+    // Linux XP2 RVA 0x21d6c60
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_FeatureTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Feature_XP2
-namespace GameCore::Definition {
-class Feature_XP2 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2234e30
     Feature_XP2();
     // XP2 declaration 0x227bff0
@@ -26,8 +33,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22cca70
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x21d6c60  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231c060
     const char * GetTypeName() const;
     // XP2 declaration 0x2dd94b0  stock definition
@@ -61,16 +66,15 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_FeatureTypeHash;  // offset 0x18
     String::Basic m_FeatureType;  // offset 0x20
     bool m_Eruptable : 1;  // offset 0x28
     bool m_ValidDistrictPlacement : 1;  // offset 0x28
     bool m_ValidForReplacement : 1;  // offset 0x28
     bool m_ValidWonderPlacement : 1;  // offset 0x28
     bool m_Volcano : 1;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Feature_XP2CollectionBuilder

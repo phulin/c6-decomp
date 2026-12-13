@@ -37,10 +37,6 @@ void GameCore::Definition::RandomEvent_Frequency::SetOccurrencesPerGame(float oc
 void GameCore::Definition::RandomEvent_Frequency::SetRandomEventType(const char * randomEventType) {
     throw "TODO: reconstruct 0x2209230";
 }
-// XP2 pending 0x29aaba0
-uint32 GameCore::Definition::RandomEvent_Frequency::GetRealismSettingTypeHash() const {
-    throw "TODO: reconstruct 0x29aaba0";
-}
 // XP2 pending 0x2209270
 void GameCore::Definition::RandomEvent_Frequency::SetRealismSettingType(const char * realismSettingType) {
     throw "TODO: reconstruct 0x2209270";

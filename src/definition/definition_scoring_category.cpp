@@ -21,10 +21,6 @@ int32 GameCore::Definition::ScoringCategory::GetDatabaseRowId() const {
 void GameCore::Definition::ScoringCategory::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x226dd10";
 }
-// XP2 pending 0x2b7c570
-uint32 GameCore::Definition::ScoringCategory::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2b7c570";
-}
 // XP2 pending 0x2302bf0
 void GameCore::Definition::ScoringCategory::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2302bf0";

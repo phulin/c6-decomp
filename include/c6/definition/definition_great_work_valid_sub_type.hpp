@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GreatWork_ValidSubType : public IProperties {
+public:
+    std::uint32_t m_GreatWorkObjectTypeHash{};
+    std::uint32_t m_GreatWorkSlotTypeHash{};
+
+    // Linux XP2 RVA 0x297abe0
+    [[nodiscard]] std::uint32_t GetGreatWorkObjectTypeHash() const { return m_GreatWorkObjectTypeHash; }
+    // Linux XP2 RVA 0x297abd0
+    [[nodiscard]] std::uint32_t GetGreatWorkSlotTypeHash() const { return m_GreatWorkSlotTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GreatWork_ValidSubType
-namespace GameCore::Definition {
-class GreatWork_ValidSubType : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22393d0
     GreatWork_ValidSubType();
     // XP2 declaration 0x227d040
@@ -28,14 +38,10 @@ public:
     void SetCollectionIndex(uint32 index);
     // No separate body
     const char * GetGreatWorkObjectType() const;
-    // XP2 declaration 0x297abe0  stock definition
-    uint32 GetGreatWorkObjectTypeHash() const;
     // XP2 declaration 0x21fe120
     void SetGreatWorkObjectType(const char * greatWorkObjectType);
     // No separate body
     const char * GetGreatWorkSlotType() const;
-    // XP2 declaration 0x297abd0  stock definition
-    uint32 GetGreatWorkSlotTypeHash() const;
     // XP2 declaration 0x21fe160
     void SetGreatWorkSlotType(const char * greatWorkSlotType);
     // XP2 declaration 0x205ae10
@@ -51,15 +57,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_GreatWorkObjectTypeHash;  // offset 0x18
-    uint32 m_GreatWorkSlotTypeHash;  // offset 0x1c
     String::Basic m_GreatWorkObjectType;  // offset 0x20
     String::Basic m_GreatWorkSlotType;  // offset 0x28
     const GameCore::Definition::GreatWorkObjectType * m_ObjectReference;  // offset 0x30
     const GameCore::Definition::GreatWorkSlotType * m_SlotReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GreatWork_ValidSubTypeCollectionBuilder

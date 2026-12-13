@@ -17,10 +17,6 @@ GameCore::Definition::CivicRandomCost::~CivicRandomCost() {
 int32 GameCore::Definition::CivicRandomCost::GetDatabaseRowId() const {
     throw "TODO: reconstruct 0x22896a0";
 }
-// XP2 pending 0x22297c0
-void GameCore::Definition::CivicRandomCost::SetDatabaseRowId(int32 rowId) {
-    throw "TODO: reconstruct 0x22297c0";
-}
 // XP2 pending 0x22b71e0
 void GameCore::Definition::CivicRandomCost::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b71e0";
@@ -28,14 +24,6 @@ void GameCore::Definition::CivicRandomCost::SetCollectionIndex(uint32 index) {
 // XP2 pending 0x21ef720
 void GameCore::Definition::CivicRandomCost::SetCivicType(const char * civicType) {
     throw "TODO: reconstruct 0x21ef720";
-}
-// XP2 pending 0x297ace0
-int32 GameCore::Definition::CivicRandomCost::GetCost() const {
-    throw "TODO: reconstruct 0x297ace0";
-}
-// XP2 pending 0x22297d0
-void GameCore::Definition::CivicRandomCost::SetCost(int32 cost) {
-    throw "TODO: reconstruct 0x22297d0";
 }
 // XP2 pending 0x297acc0
 const GameCore::Definition::Civic * GameCore::Definition::CivicRandomCost::GetCivicReference() const {

@@ -21,17 +21,9 @@ int32 GameCore::Definition::BuildingReplace::GetDatabaseRowId() const {
 void GameCore::Definition::BuildingReplace::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2226ca0";
 }
-// XP2 pending 0x2a5be20
-uint32 GameCore::Definition::BuildingReplace::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2a5be20";
-}
 // XP2 pending 0x22b4850
 void GameCore::Definition::BuildingReplace::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b4850";
-}
-// XP2 pending 0x2939400
-uint32 GameCore::Definition::BuildingReplace::GetCivUniqueBuildingTypeHash() const {
-    throw "TODO: reconstruct 0x2939400";
 }
 // XP2 pending 0x21ed920
 void GameCore::Definition::BuildingReplace::SetCivUniqueBuildingType(const char * civUniqueBuildingType) {

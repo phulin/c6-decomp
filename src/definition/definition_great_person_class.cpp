@@ -21,17 +21,9 @@ int32 GameCore::Definition::GreatPersonClass::GetDatabaseRowId() const {
 void GameCore::Definition::GreatPersonClass::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22377b0";
 }
-// XP2 pending 0x20a1080
-uint32 GameCore::Definition::GreatPersonClass::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x20a1080";
-}
 // XP2 pending 0x22d7810
 void GameCore::Definition::GreatPersonClass::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22d7810";
-}
-// XP2 pending 0x20e2d20
-uint32 GameCore::Definition::GreatPersonClass::GetTypeHash() const {
-    throw "TODO: reconstruct 0x20e2d20";
 }
 // XP2 pending 0x20e2c60
 const char * GameCore::Definition::GreatPersonClass::GetTypeName() const {
@@ -65,10 +57,6 @@ void GameCore::Definition::GreatPersonClass::SetIsGenerateDuplicateIndividuals(b
 const char * GameCore::Definition::GreatPersonClass::GetGreatPersonClassType() const {
     throw "TODO: reconstruct 0x26d76d0";
 }
-// XP2 pending 0x29393b0
-uint32 GameCore::Definition::GreatPersonClass::GetGreatPersonClassTypeHash() const {
-    throw "TODO: reconstruct 0x29393b0";
-}
 // XP2 pending 0x21fc240
 void GameCore::Definition::GreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
     throw "TODO: reconstruct 0x21fc240";
@@ -100,10 +88,6 @@ void GameCore::Definition::GreatPersonClass::SetName(const char * name) {
 // XP2 pending 0x21fc2c0
 void GameCore::Definition::GreatPersonClass::SetPseudoYieldType(const char * pseudoYieldType) {
     throw "TODO: reconstruct 0x21fc2c0";
-}
-// XP2 pending 0x2429d60
-uint32 GameCore::Definition::GreatPersonClass::GetUnitTypeHash() const {
-    throw "TODO: reconstruct 0x2429d60";
 }
 // XP2 pending 0x21fc320
 void GameCore::Definition::GreatPersonClass::SetUnitType(const char * unitType) {

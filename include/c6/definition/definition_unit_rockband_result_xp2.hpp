@@ -1,10 +1,29 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Unit_RockbandResult_XP2 : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_ResultTypeHash{};
+    std::int32_t m_AlbumSales{};
+    std::int32_t m_BaseProbability{};
+    std::int32_t m_TourismBomb{};
+
+    // Linux XP2 RVA 0x2bf3c70
+    [[nodiscard]] std::int32_t GetAlbumSales() const { return m_AlbumSales; }
+    // Linux XP2 RVA 0x2bf3d70
+    [[nodiscard]] std::int32_t GetBaseProbability() const { return m_BaseProbability; }
+    // Linux XP2 RVA 0x295e1e0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2dca8e0
+    [[nodiscard]] std::int32_t GetTourismBomb() const { return m_TourismBomb; }
+    // Linux XP2 RVA 0x2311240
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ResultTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Unit_RockbandResult_XP2
-namespace GameCore::Definition {
-class Unit_RockbandResult_XP2 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2277320
     Unit_RockbandResult_XP2();
     // XP2 declaration 0x2281b80
@@ -22,20 +41,12 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x22773a0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x295e1e0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x2310d10
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2311240  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231ede0
     const char * GetTypeName() const;
-    // XP2 declaration 0x2bf3c70  stock definition
-    int32 GetAlbumSales() const;
     // XP2 declaration 0x22773b0
     void SetAlbumSales(int32 albumSales);
-    // XP2 declaration 0x2bf3d70  stock definition
-    int32 GetBaseProbability() const;
     // XP2 declaration 0x22773c0
     void SetBaseProbability(int32 baseProbability);
     // No separate body
@@ -68,29 +79,22 @@ public:
     uint32 GetResultTypeHash() const;
     // XP2 declaration 0x221e770
     void SetResultType(const char * resultType);
-    // XP2 declaration 0x2dca8e0  stock definition
-    int32 GetTourismBomb() const;
     // XP2 declaration 0x2277410
     void SetTourismBomb(int32 tourismBomb);
     // XP2 declaration 0x231edb0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_ResultTypeHash;  // offset 0x18
-    int32 m_AlbumSales;  // offset 0x1c
-    int32 m_BaseProbability;  // offset 0x20
     int32 m_PerformanceStars;  // offset 0x24
-    int32 m_TourismBomb;  // offset 0x28
     String::Basic m_Description;  // offset 0x30
     String::Basic m_Name;  // offset 0x38
     String::Basic m_ResultType;  // offset 0x40
     bool m_Dies : 1;  // offset 0x48
     bool m_ExtraPromotion : 1;  // offset 0x48
     bool m_GainsLevel : 1;  // offset 0x48
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Unit_RockbandResult_XP2CollectionBuilder

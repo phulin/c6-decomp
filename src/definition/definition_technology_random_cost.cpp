@@ -17,21 +17,9 @@ GameCore::Definition::TechnologyRandomCost::~TechnologyRandomCost() {
 int32 GameCore::Definition::TechnologyRandomCost::GetDatabaseRowId() const {
     throw "TODO: reconstruct 0x23227f0";
 }
-// XP2 pending 0x2271d50
-void GameCore::Definition::TechnologyRandomCost::SetDatabaseRowId(int32 rowId) {
-    throw "TODO: reconstruct 0x2271d50";
-}
 // XP2 pending 0x230b190
 void GameCore::Definition::TechnologyRandomCost::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x230b190";
-}
-// XP2 pending 0x2a2e570
-int32 GameCore::Definition::TechnologyRandomCost::GetCost() const {
-    throw "TODO: reconstruct 0x2a2e570";
-}
-// XP2 pending 0x2271d60
-void GameCore::Definition::TechnologyRandomCost::SetCost(int32 cost) {
-    throw "TODO: reconstruct 0x2271d60";
 }
 // XP2 pending 0x22199e0
 void GameCore::Definition::TechnologyRandomCost::SetTechnologyType(const char * technologyType) {

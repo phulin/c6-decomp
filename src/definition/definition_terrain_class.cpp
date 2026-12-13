@@ -21,17 +21,9 @@ int32 GameCore::Definition::TerrainClass::GetDatabaseRowId() const {
 void GameCore::Definition::TerrainClass::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22726a0";
 }
-// XP2 pending 0x295bb20
-uint32 GameCore::Definition::TerrainClass::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x295bb20";
-}
 // XP2 pending 0x230bfc0
 void GameCore::Definition::TerrainClass::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x230bfc0";
-}
-// XP2 pending 0x230c4f0
-uint32 GameCore::Definition::TerrainClass::GetTypeHash() const {
-    throw "TODO: reconstruct 0x230c4f0";
 }
 // XP2 pending 0x231ea30
 const char * GameCore::Definition::TerrainClass::GetTypeName() const {
@@ -44,10 +36,6 @@ const char * GameCore::Definition::TerrainClass::GetName() const {
 // XP2 pending 0x2219e90
 void GameCore::Definition::TerrainClass::SetName(const char * name) {
     throw "TODO: reconstruct 0x2219e90";
-}
-// XP2 pending 0x24272a0
-uint32 GameCore::Definition::TerrainClass::GetTerrainClassTypeHash() const {
-    throw "TODO: reconstruct 0x24272a0";
 }
 // XP2 pending 0x2219ed0
 void GameCore::Definition::TerrainClass::SetTerrainClassType(const char * terrainClassType) {

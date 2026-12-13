@@ -29,10 +29,6 @@ void GameCore::Definition::RandomEvent_Terrain::SetCollectionIndex(uint32 index)
 void GameCore::Definition::RandomEvent_Terrain::SetRandomEventType(const char * randomEventType) {
     throw "TODO: reconstruct 0x2209b40";
 }
-// XP2 pending 0x2974990
-uint32 GameCore::Definition::RandomEvent_Terrain::GetTerrainTypeHash() const {
-    throw "TODO: reconstruct 0x2974990";
-}
 // XP2 pending 0x2209b80
 void GameCore::Definition::RandomEvent_Terrain::SetTerrainType(const char * terrainType) {
     throw "TODO: reconstruct 0x2209b80";

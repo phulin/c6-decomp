@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GameSpeed_Turn : public IProperties {
+public:
+    std::int32_t m_MonthIncrement{};
+    std::int32_t m_TurnsPerIncrement{};
+
+    // Linux XP2 RVA 0x2965230
+    [[nodiscard]] std::int32_t GetMonthIncrement() const { return m_MonthIncrement; }
+    // Linux XP2 RVA 0x26679a0
+    [[nodiscard]] std::int32_t GetTurnsPerIncrement() const { return m_TurnsPerIncrement; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GameSpeed_Turn
-namespace GameCore::Definition {
-class GameSpeed_Turn : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2235630
     GameSpeed_Turn();
     // XP2 declaration 0x227c2c0
@@ -30,12 +40,8 @@ public:
     const char * GetGameSpeedType() const;
     // XP2 declaration 0x21f9fd0
     void SetGameSpeedType(const char * gameSpeedType);
-    // XP2 declaration 0x2965230  stock definition
-    int32 GetMonthIncrement() const;
     // XP2 declaration 0x2235680
     void SetMonthIncrement(int32 monthIncrement);
-    // XP2 declaration 0x26679a0  stock definition
-    int32 GetTurnsPerIncrement() const;
     // XP2 declaration 0x2235690
     void SetTurnsPerIncrement(int32 turnsPerIncrement);
     // No separate body
@@ -47,13 +53,11 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_MonthIncrement;  // offset 0x18
-    int32 m_TurnsPerIncrement;  // offset 0x1c
     String::Basic m_GameSpeedType;  // offset 0x20
     const GameCore::Definition::GameSpeed * m_GameSpeedReference;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GameSpeed_TurnCollectionBuilder

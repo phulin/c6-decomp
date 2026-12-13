@@ -25,10 +25,6 @@ void GameCore::Definition::Trait::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Trait::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x230c7f0";
 }
-// XP2 pending 0x230cd20
-uint32 GameCore::Definition::Trait::GetTypeHash() const {
-    throw "TODO: reconstruct 0x230cd20";
-}
 // XP2 pending 0x231ea90
 const char * GameCore::Definition::Trait::GetTypeName() const {
     throw "TODO: reconstruct 0x231ea90";
@@ -52,10 +48,6 @@ void GameCore::Definition::Trait::SetName(const char * name) {
 // XP2 pending 0x263d5c0
 const char * GameCore::Definition::Trait::GetTraitType() const {
     throw "TODO: reconstruct 0x263d5c0";
-}
-// XP2 pending 0x263d670
-uint32 GameCore::Definition::Trait::GetTraitTypeHash() const {
-    throw "TODO: reconstruct 0x263d670";
 }
 // XP2 pending 0x221a200
 void GameCore::Definition::Trait::SetTraitType(const char * traitType) {

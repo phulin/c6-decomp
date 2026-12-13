@@ -33,10 +33,6 @@ float GameCore::Definition::BonusMinorStartingUnit::GetDifficultyDelta() const {
 void GameCore::Definition::BonusMinorStartingUnit::SetDifficultyDelta(float difficultyDelta) {
     throw "TODO: reconstruct 0x22231f0";
 }
-// XP2 pending 0x2b2c440
-uint32 GameCore::Definition::BonusMinorStartingUnit::GetDistrictHash() const {
-    throw "TODO: reconstruct 0x2b2c440";
-}
 // XP2 pending 0x21eb310
 void GameCore::Definition::BonusMinorStartingUnit::SetDistrict(const char * district) {
     throw "TODO: reconstruct 0x21eb310";
@@ -56,10 +52,6 @@ bool GameCore::Definition::BonusMinorStartingUnit::IsOnDistrictCreated() const {
 // XP2 pending 0x2223200
 void GameCore::Definition::BonusMinorStartingUnit::SetIsOnDistrictCreated(bool onDistrictCreated) {
     throw "TODO: reconstruct 0x2223200";
-}
-// XP2 pending 0x2b2c400
-int32 GameCore::Definition::BonusMinorStartingUnit::GetQuantity() const {
-    throw "TODO: reconstruct 0x2b2c400";
 }
 // XP2 pending 0x2223210
 void GameCore::Definition::BonusMinorStartingUnit::SetQuantity(int32 quantity) {

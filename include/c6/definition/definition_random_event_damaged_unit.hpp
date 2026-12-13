@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class RandomEvent_DamagedUnit : public IProperties {
+public:
+    std::uint32_t m_RandomEventTypeHash{};
+    std::uint32_t m_UnitTypeHash{};
+
+    // Linux XP2 RVA 0x2a13960
+    [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
+    // Linux XP2 RVA 0x2a13950
+    [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomEvent_DamagedUnit
-namespace GameCore::Definition {
-class RandomEvent_DamagedUnit : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2245d10
     RandomEvent_DamagedUnit();
     // XP2 declaration 0x227f5e0
@@ -28,14 +38,10 @@ public:
     void SetCollectionIndex(uint32 index);
     // No separate body
     const char * GetRandomEventType() const;
-    // XP2 declaration 0x2a13960  stock definition
-    uint32 GetRandomEventTypeHash() const;
     // XP2 declaration 0x2208fb0
     void SetRandomEventType(const char * randomEventType);
     // No separate body
     const char * GetUnitType() const;
-    // XP2 declaration 0x2a13950  stock definition
-    uint32 GetUnitTypeHash() const;
     // XP2 declaration 0x2208ff0
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x231da50
@@ -43,13 +49,11 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_RandomEventTypeHash;  // offset 0x18
-    uint32 m_UnitTypeHash;  // offset 0x1c
     String::Basic m_RandomEventType;  // offset 0x20
     String::Basic m_UnitType;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomEvent_DamagedUnitCollectionBuilder

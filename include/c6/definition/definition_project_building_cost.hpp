@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Project_BuildingCost : public IProperties {
+public:
+    std::uint32_t m_ProjectTypeHash{};
+
+    // Linux XP2 RVA 0x285fd90
+    [[nodiscard]] std::uint32_t GetProjectTypeHash() const { return m_ProjectTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_BuildingCost
-namespace GameCore::Definition {
-class Project_BuildingCost : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2242fe0
     Project_BuildingCost();
     // XP2 declaration 0x227eca0
@@ -34,8 +41,6 @@ public:
     void SetConsumedBuildingType(const char * consumedBuildingType);
     // No separate body
     const char * GetProjectType() const;
-    // XP2 declaration 0x285fd90  stock definition
-    uint32 GetProjectTypeHash() const;
     // XP2 declaration 0x2206880
     void SetProjectType(const char * projectType);
     // XP2 declaration 0x21d6200  stock definition
@@ -52,14 +57,13 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_ConsumedBuildingTypeHash;  // offset 0x18
-    uint32 m_ProjectTypeHash;  // offset 0x1c
     String::Basic m_ConsumedBuildingType;  // offset 0x20
     String::Basic m_ProjectType;  // offset 0x28
     const GameCore::Definition::Building * m_ConsumedBuildingReference;  // offset 0x30
     const GameCore::Definition::Project * m_ProjectReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_BuildingCostCollectionBuilder

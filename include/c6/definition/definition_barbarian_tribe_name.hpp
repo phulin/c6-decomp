@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class BarbarianTribeName : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x282a3b0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::BarbarianTribeName
-namespace GameCore::Definition {
-class BarbarianTribeName : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2222570
     BarbarianTribeName();
     // XP2 declaration 0x2278930
@@ -22,8 +29,6 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2222660
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x282a3b0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22add50
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x22ae280
@@ -84,7 +89,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_TribeNameTypeHash;  // offset 0x18
     GameCore::Optional<int> m_NumMilitary;  // offset 0x1c
     GameCore::Optional<int> m_NumScouts;  // offset 0x24
@@ -98,9 +102,9 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ScoutingBehaviorTree;  // offset 0x70
     GameCore::Definition::BarbarianAttackForceReferenceCollection m_AttackCollection;  // offset 0x80
     const GameCore::Definition::BarbarianTribe * m_TribeTypeReference;  // offset 0x98
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::BarbarianTribeNameAttackCollectionPropertyBuilder

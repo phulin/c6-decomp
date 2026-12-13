@@ -29,10 +29,6 @@ void GameCore::Definition::GreatWork_YieldChange::SetCollectionIndex(uint32 inde
 void GameCore::Definition::GreatWork_YieldChange::SetGreatWorkType(const char * greatWorkType) {
     throw "TODO: reconstruct 0x21fe280";
 }
-// XP2 pending 0x20592f0
-int32 GameCore::Definition::GreatWork_YieldChange::GetYieldChange() const {
-    throw "TODO: reconstruct 0x20592f0";
-}
 // XP2 pending 0x22396b0
 void GameCore::Definition::GreatWork_YieldChange::SetYieldChange(int32 yieldChange) {
     throw "TODO: reconstruct 0x22396b0";

@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Improvement_ValidAdjacentResource : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x2a3e430
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_ValidAdjacentResource
-namespace GameCore::Definition {
-class Improvement_ValidAdjacentResource : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223c470
     Improvement_ValidAdjacentResource();
     // XP2 declaration 0x227d7d0
@@ -22,8 +29,6 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x223c4d0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2a3e430  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22df9f0
     void SetCollectionIndex(uint32 index);
     // No separate body
@@ -46,14 +51,13 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_ImprovementType;  // offset 0x18
     String::Basic m_ResourceType;  // offset 0x20
     const GameCore::Definition::Improvement * m_ImprovementReference;  // offset 0x28
     const GameCore::Definition::Resource * m_ResourceReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_ValidAdjacentResourceCollectionBuilder

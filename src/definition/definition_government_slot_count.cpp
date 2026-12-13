@@ -33,10 +33,6 @@ void GameCore::Definition::Government_SlotCount::SetGovernmentSlotType(const cha
 void GameCore::Definition::Government_SlotCount::SetGovernmentType(const char * governmentType) {
     throw "TODO: reconstruct 0x21fb1a0";
 }
-// XP2 pending 0x21d5ba0
-int32 GameCore::Definition::Government_SlotCount::GetNumSlots() const {
-    throw "TODO: reconstruct 0x21d5ba0";
-}
 // XP2 pending 0x22365e0
 void GameCore::Definition::Government_SlotCount::SetNumSlots(int32 numSlots) {
     throw "TODO: reconstruct 0x22365e0";

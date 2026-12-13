@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class CivicPrereq : public IProperties {
+public:
+    std::int32_t m_DatabaseRowId{};
+
+    // Linux XP2 RVA 0x2229570
+    void SetDatabaseRowId(std::int32_t value) { m_DatabaseRowId = value; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::CivicPrereq
-namespace GameCore::Definition {
-class CivicPrereq : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2229510
     CivicPrereq();
     // XP2 declaration 0x2279c30
@@ -20,8 +27,6 @@ public:
     GameCore::Definition::CivicPrereq & operator=(GameCore::Definition::CivicPrereq &&);
     // XP2 declaration 0x2288f60
     int32 GetDatabaseRowId() const;
-    // XP2 declaration 0x2229570
-    void SetDatabaseRowId(int32 rowId);
     // No separate body
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22b6ee0
@@ -45,15 +50,14 @@ public:
     // XP2 declaration 0x231b310
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 private:
-    int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_Civic;  // offset 0x18
     String::Basic m_PrereqCivic;  // offset 0x20
     const GameCore::Definition::Civic * m_CivicReference;  // offset 0x28
     const GameCore::Definition::Civic * m_PrereqCivicReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::CivicPrereqCivicReferencePropertyBuilder

@@ -25,10 +25,6 @@ void GameCore::Definition::Building_TourismBomb_XP2::SetDatabaseRowId(int32 rowI
 void GameCore::Definition::Building_TourismBomb_XP2::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b20f0";
 }
-// XP2 pending 0x22b2620
-uint32 GameCore::Definition::Building_TourismBomb_XP2::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22b2620";
-}
 // XP2 pending 0x231b070
 const char * GameCore::Definition::Building_TourismBomb_XP2::GetTypeName() const {
     throw "TODO: reconstruct 0x231b070";
@@ -36,10 +32,6 @@ const char * GameCore::Definition::Building_TourismBomb_XP2::GetTypeName() const
 // XP2 pending 0x21ee260
 void GameCore::Definition::Building_TourismBomb_XP2::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21ee260";
-}
-// XP2 pending 0x2bf3c50
-int32 GameCore::Definition::Building_TourismBomb_XP2::GetTourismBombValue() const {
-    throw "TODO: reconstruct 0x2bf3c50";
 }
 // XP2 pending 0x2227870
 void GameCore::Definition::Building_TourismBomb_XP2::SetTourismBombValue(int32 tourismBombValue) {

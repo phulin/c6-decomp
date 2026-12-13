@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GameSpeed_Scaling : public IProperties {
+public:
+    std::uint32_t m_ScalingTypeHash{};
+    std::int32_t m_DefaultCostMultiplier{};
+
+    // Linux XP2 RVA 0x2be5a20
+    [[nodiscard]] std::int32_t GetDefaultCostMultiplier() const { return m_DefaultCostMultiplier; }
+    // Linux XP2 RVA 0x2be59c0
+    [[nodiscard]] std::uint32_t GetScalingTypeHash() const { return m_ScalingTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GameSpeed_Scaling
-namespace GameCore::Definition {
-class GameSpeed_Scaling : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2235450
     GameSpeed_Scaling();
     // XP2 declaration 0x227c230
@@ -30,8 +40,6 @@ public:
     uint32 GetTypeHash() const;
     // XP2 declaration 0x231c180
     const char * GetTypeName() const;
-    // XP2 declaration 0x2be5a20  stock definition
-    int32 GetDefaultCostMultiplier() const;
     // XP2 declaration 0x22354f0
     void SetDefaultCostMultiplier(int32 defaultCostMultiplier);
     // No separate body
@@ -46,8 +54,6 @@ public:
     void SetGameSpeedType(const char * gameSpeedType);
     // No separate body
     const char * GetScalingType() const;
-    // XP2 declaration 0x2be59c0  stock definition
-    uint32 GetScalingTypeHash() const;
     // XP2 declaration 0x21f9e80
     void SetScalingType(const char * scalingType);
     // XP2 declaration 0x2be59d0  stock definition
@@ -60,15 +66,13 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_GameSpeedScalingTypeHash;  // offset 0x18
-    uint32 m_ScalingTypeHash;  // offset 0x1c
-    int32 m_DefaultCostMultiplier;  // offset 0x20
     String::Basic m_GameSpeedScalingType;  // offset 0x28
     String::Basic m_GameSpeedType;  // offset 0x30
     String::Basic m_ScalingType;  // offset 0x38
     GameCore::Definition::GameSpeed_DurationReferenceCollection m_GameSpeedDurationCollection;  // offset 0x40
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GameSpeed_ScalingCollectionBuilder

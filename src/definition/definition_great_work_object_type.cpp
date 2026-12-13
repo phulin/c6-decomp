@@ -21,17 +21,9 @@ int32 GameCore::Definition::GreatWorkObjectType::GetDatabaseRowId() const {
 void GameCore::Definition::GreatWorkObjectType::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2239030";
 }
-// XP2 pending 0x203b950
-uint32 GameCore::Definition::GreatWorkObjectType::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x203b950";
-}
 // XP2 pending 0x22da9d0
 void GameCore::Definition::GreatWorkObjectType::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22da9d0";
-}
-// XP2 pending 0x203be90
-uint32 GameCore::Definition::GreatWorkObjectType::GetTypeHash() const {
-    throw "TODO: reconstruct 0x203be90";
 }
 // XP2 pending 0x20e2c40
 const char * GameCore::Definition::GreatWorkObjectType::GetTypeName() const {
@@ -40,10 +32,6 @@ const char * GameCore::Definition::GreatWorkObjectType::GetTypeName() const {
 // XP2 pending 0x2c603d0
 const char * GameCore::Definition::GreatWorkObjectType::GetGreatWorkObjectType() const {
     throw "TODO: reconstruct 0x2c603d0";
-}
-// XP2 pending 0x2c60410
-uint32 GameCore::Definition::GreatWorkObjectType::GetGreatWorkObjectTypeHash() const {
-    throw "TODO: reconstruct 0x2c60410";
 }
 // XP2 pending 0x21fda60
 void GameCore::Definition::GreatWorkObjectType::SetGreatWorkObjectType(const char * greatWorkObjectType) {

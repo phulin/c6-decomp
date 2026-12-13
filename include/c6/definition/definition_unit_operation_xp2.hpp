@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class UnitOperation_XP2 : public IProperties {
+public:
+    std::uint32_t m_OperationTypeHash{};
+
+    // Linux XP2 RVA 0x2c2c240
+    [[nodiscard]] std::uint32_t GetOperationTypeHash() const { return m_OperationTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitOperation_XP2
-namespace GameCore::Definition {
-class UnitOperation_XP2 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2276150
     UnitOperation_XP2();
     // XP2 declaration 0x2281790
@@ -40,8 +47,6 @@ public:
     void SetIsIsDisabled(bool isDisabled);
     // No separate body
     const char * GetOperationType() const;
-    // XP2 declaration 0x2c2c240  stock definition
-    uint32 GetOperationTypeHash() const;
     // XP2 declaration 0x221d820
     void SetOperationType(const char * operationType);
     // XP2 declaration 0x231f060
@@ -49,13 +54,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_OperationTypeHash;  // offset 0x18
     int32 m_CO2Production;  // offset 0x1c
     String::Basic m_OperationType;  // offset 0x20
     bool m_IsDisabled : 1;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitOperation_XP2CollectionBuilder

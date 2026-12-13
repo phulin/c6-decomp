@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GreatWork_YieldChange : public IProperties {
+public:
+    std::int32_t m_YieldChange{};
+
+    // Linux XP2 RVA 0x20592f0
+    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GreatWork_YieldChange
-namespace GameCore::Definition {
-class GreatWork_YieldChange : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2239640
     GreatWork_YieldChange();
     // XP2 declaration 0x227d090
@@ -30,8 +37,6 @@ public:
     const char * GetGreatWorkType() const;
     // XP2 declaration 0x21fe280
     void SetGreatWorkType(const char * greatWorkType);
-    // XP2 declaration 0x20592f0  stock definition
-    int32 GetYieldChange() const;
     // XP2 declaration 0x22396b0
     void SetYieldChange(int32 yieldChange);
     // No separate body
@@ -47,13 +52,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_YieldChange;  // offset 0x18
     String::Basic m_GreatWorkType;  // offset 0x20
     String::Basic m_YieldType;  // offset 0x28
     const GameCore::Definition::Yield * m_YieldReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GreatWork_YieldChangeCollectionBuilder

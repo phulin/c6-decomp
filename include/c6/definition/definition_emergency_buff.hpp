@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class EmergencyBuff : public IProperties {
+public:
+    std::uint32_t m_ModifierIDHash{};
+
+    // Linux XP2 RVA 0x2939130
+    [[nodiscard]] std::uint32_t GetModifierIDHash() const { return m_ModifierIDHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::EmergencyBuff
-namespace GameCore::Definition {
-class EmergencyBuff : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2231980
     EmergencyBuff();
     // XP2 declaration 0x227b530
@@ -38,8 +45,6 @@ public:
     void SetEmergencyType(const char * emergencyType);
     // XP2 declaration 0x2939100  stock definition
     const char * GetModifierID() const;
-    // XP2 declaration 0x2939130  stock definition
-    uint32 GetModifierIDHash() const;
     // XP2 declaration 0x21f6650
     void SetModifierID(const char * modifierID);
     // No separate body
@@ -52,14 +57,13 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_EmergencyTypeHash;  // offset 0x18
-    uint32 m_ModifierIDHash;  // offset 0x1c
     String::Basic m_EmergencyType;  // offset 0x20
     String::Basic m_ModifierID;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x30
     const GameCore::Definition::EmergencyAlliance * m_EmergencyRef;  // offset 0x40
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::EmergencyBuffCollectionBuilder

@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Improvement_ValidTerrain : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x2a3e170
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_ValidTerrain
-namespace GameCore::Definition {
-class Improvement_ValidTerrain : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223d100
     Improvement_ValidTerrain();
     // XP2 declaration 0x227d970
@@ -22,8 +29,6 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x223d190
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2a3e170  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22e08f0
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x2a3e190  stock definition
@@ -62,7 +67,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_ImprovementType;  // offset 0x18
     String::Basic m_TerrainType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqCivic;  // offset 0x28
@@ -71,9 +75,9 @@ private:
     const GameCore::Definition::Civic * m_PrereqCivicReference;  // offset 0x50
     const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x58
     const GameCore::Definition::Terrain * m_TerrainReference;  // offset 0x60
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_ValidTerrainCollectionBuilder

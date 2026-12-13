@@ -33,10 +33,6 @@ void GameCore::Definition::Building_GreatPersonPoint::SetBuildingType(const char
 void GameCore::Definition::Building_GreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
     throw "TODO: reconstruct 0x21edd10";
 }
-// XP2 pending 0x21d52b0
-int32 GameCore::Definition::Building_GreatPersonPoint::GetPointsPerTurn() const {
-    throw "TODO: reconstruct 0x21d52b0";
-}
 // XP2 pending 0x2227120
 void GameCore::Definition::Building_GreatPersonPoint::SetPointsPerTurn(int32 pointsPerTurn) {
     throw "TODO: reconstruct 0x2227120";

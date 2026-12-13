@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class District_XP2 : public IProperties {
+public:
+    std::uint32_t m_DistrictTypeHash{};
+    std::int32_t m_AttackRange{};
+
+    // Linux XP2 RVA 0x2921af0
+    [[nodiscard]] std::int32_t GetAttackRange() const { return m_AttackRange; }
+    // Linux XP2 RVA 0x288c610
+    [[nodiscard]] std::uint32_t GetDistrictTypeHash() const { return m_DistrictTypeHash; }
+    // Linux XP2 RVA 0x21d6dd0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DistrictTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::District_XP2
-namespace GameCore::Definition {
-class District_XP2 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2230e30
     District_XP2();
     // XP2 declaration 0x227b2d0
@@ -26,12 +38,8 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22c4570
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x21d6dd0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231bb30
     const char * GetTypeName() const;
-    // XP2 declaration 0x2921af0  stock definition
-    int32 GetAttackRange() const;
     // XP2 declaration 0x2230e80
     void SetAttackRange(int32 attackRange);
     // XP2 declaration 0x21d5a40  stock definition
@@ -40,8 +48,6 @@ public:
     void SetIsCanal(bool canal);
     // No separate body
     const char * GetDistrictType() const;
-    // XP2 declaration 0x288c610  stock definition
-    uint32 GetDistrictTypeHash() const;
     // XP2 declaration 0x21f5be0
     void SetDistrictType(const char * districtType);
     // XP2 declaration 0x285fe60  stock definition
@@ -61,16 +67,14 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_DistrictTypeHash;  // offset 0x18
-    int32 m_AttackRange;  // offset 0x1c
     String::Basic m_DistrictType;  // offset 0x20
     bool m_Canal : 1;  // offset 0x28
     bool m_OnePerRiver : 1;  // offset 0x28
     bool m_PreventsDrought : 1;  // offset 0x28
     bool m_PreventsFloods : 1;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::District_XP2CollectionBuilder

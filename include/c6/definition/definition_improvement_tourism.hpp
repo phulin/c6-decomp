@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Improvement_Tourism : public IProperties {
+public:
+    std::uint32_t m_ImprovementTypeHash{};
+    std::uint32_t m_TourismSourceHash{};
+
+    // Linux XP2 RVA 0x21d5e60
+    [[nodiscard]] std::uint32_t GetTourismSourceHash() const { return m_TourismSourceHash; }
+    // Linux XP2 RVA 0x22df710
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ImprovementTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_Tourism
-namespace GameCore::Definition {
-class Improvement_Tourism : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223c0c0
     Improvement_Tourism();
     // XP2 declaration 0x227d770
@@ -26,8 +36,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22df1e0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22df710  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231cb20
     const char * GetTypeName() const;
     // No separate body
@@ -50,8 +58,6 @@ public:
     void SetScalingFactor(int32 scalingFactor);
     // No separate body
     const char * GetTourismSource() const;
-    // XP2 declaration 0x21d5e60  stock definition
-    uint32 GetTourismSourceHash() const;
     // XP2 declaration 0x2200370
     void SetTourismSource(const char * tourismSource);
     // XP2 declaration 0x21d6290
@@ -71,8 +77,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_ImprovementTypeHash;  // offset 0x18
-    uint32 m_TourismSourceHash;  // offset 0x1c
     int32 m_ScalingFactor;  // offset 0x20
     String::Basic m_ImprovementType;  // offset 0x28
     String::Basic m_TourismSource;  // offset 0x30
@@ -81,9 +85,9 @@ private:
     const GameCore::Definition::Improvement * m_ImprovementReference;  // offset 0x58
     const GameCore::Definition::Civic * m_PrereqCivicReference;  // offset 0x60
     const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x68
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_TourismCollectionBuilder

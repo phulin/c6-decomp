@@ -1,10 +1,23 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Notification : public IProperties {
+public:
+    std::uint32_t m_NotificationTypeHash{};
+    std::uint32_t m_GroupTypeHash{};
+    std::uint32_t m_SeverityTypeHash{};
+
+    // Linux XP2 RVA 0x2d2e7d0
+    [[nodiscard]] std::uint32_t GetGroupTypeHash() const { return m_GroupTypeHash; }
+    // Linux XP2 RVA 0x2d2e790
+    [[nodiscard]] std::uint32_t GetSeverityTypeHash() const { return m_SeverityTypeHash; }
+    // Linux XP2 RVA 0x22eea00
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NotificationTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Notification
-namespace GameCore::Definition {
-class Notification : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2241040
     Notification();
     // XP2 declaration 0x227e740
@@ -26,8 +39,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22ee4d0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22eea00  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231d3d0
     const char * GetTypeName() const;
     // XP2 declaration 0x2d2e7e0  stock definition
@@ -48,8 +59,6 @@ public:
     void SetIsExpiresEndOfTurn(bool expiresEndOfTurn);
     // XP2 declaration 0x2d2e7a0  stock definition
     const char * GetGroupType() const;
-    // XP2 declaration 0x2d2e7d0  stock definition
-    uint32 GetGroupTypeHash() const;
     // XP2 declaration 0x22048d0
     void SetGroupType(const char * groupType);
     // XP2 declaration 0x2cd0340
@@ -68,8 +77,6 @@ public:
     void SetNotificationType(const char * notificationType);
     // XP2 declaration 0x2d2e760  stock definition
     const char * GetSeverityType() const;
-    // XP2 declaration 0x2d2e790  stock definition
-    uint32 GetSeverityTypeHash() const;
     // XP2 declaration 0x2204a50
     void SetSeverityType(const char * severityType);
     // XP2 declaration 0x2d2e8b0  stock definition
@@ -95,9 +102,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_NotificationTypeHash;  // offset 0x18
-    uint32 m_GroupTypeHash;  // offset 0x1c
-    uint32 m_SeverityTypeHash;  // offset 0x20
     uint32 m_SubTypeHash;  // offset 0x24
     String::Basic m_NotificationType;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_GroupType;  // offset 0x30
@@ -112,9 +116,9 @@ private:
     bool m_ExpiresEndOfTurn : 1;  // offset 0x90
     bool m_ShowIconSinglePlayer : 1;  // offset 0x90
     bool m_VisibleInUI : 1;  // offset 0x90
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::NotificationCollectionBuilder

@@ -1,10 +1,25 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GreatPersonClass : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GreatPersonClassTypeHash{};
+    std::uint32_t m_UnitTypeHash{};
+
+    // Linux XP2 RVA 0x20a1080
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x29393b0
+    [[nodiscard]] std::uint32_t GetGreatPersonClassTypeHash() const { return m_GreatPersonClassTypeHash; }
+    // Linux XP2 RVA 0x20e2d20
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GreatPersonClassTypeHash; }
+    // Linux XP2 RVA 0x2429d60
+    [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GreatPersonClass
-namespace GameCore::Definition {
-class GreatPersonClass : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22376a0
     GreatPersonClass();
     // XP2 declaration 0x227cb90
@@ -22,12 +37,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x22377b0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x20a1080  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22d7810
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20e2d20  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x20e2c60  stock catalog-id
     const char * GetTypeName() const;
     // No separate body
@@ -48,8 +59,6 @@ public:
     void SetIsGenerateDuplicateIndividuals(bool generateDuplicateIndividuals);
     // XP2 declaration 0x26d76d0  stock definition
     const char * GetGreatPersonClassType() const;
-    // XP2 declaration 0x29393b0  stock definition
-    uint32 GetGreatPersonClassTypeHash() const;
     // XP2 declaration 0x21fc240
     void SetGreatPersonClassType(const char * greatPersonClassType);
     // XP2 declaration 0x2c970d0
@@ -70,8 +79,6 @@ public:
     void SetPseudoYieldType(const char * pseudoYieldType);
     // No separate body
     const char * GetUnitType() const;
-    // XP2 declaration 0x2429d60  stock definition
-    uint32 GetUnitTypeHash() const;
     // XP2 declaration 0x21fc320
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x29d4110  stock definition
@@ -94,9 +101,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_GreatPersonClassTypeHash;  // offset 0x18
-    uint32 m_UnitTypeHash;  // offset 0x1c
     GameCore::Optional<int> m_MaxPlayerInstances;  // offset 0x20
     String::Basic m_ActionIcon;  // offset 0x28
     String::Basic m_DistrictType;  // offset 0x30
@@ -111,9 +115,9 @@ private:
     GameCore::Definition::ExcludedGreatPersonClassReferenceCollection m_ExclusionReference;  // offset 0x78
     const GameCore::Definition::PseudoYield * m_PseudoYieldReference;  // offset 0x90
     const GameCore::Definition::Unit * m_UnitReference;  // offset 0x98
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GreatPersonClassCollectionBuilder

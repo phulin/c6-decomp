@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class ResourceIndustry : public IProperties {
+public:
+    std::uint32_t m_ResourceTypeHash{};
+
+    // Linux XP2 RVA 0x2300770
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ResourceTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::ResourceIndustry
-namespace GameCore::Definition {
-class ResourceIndustry : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x226c420
     ResourceIndustry();
     // XP2 declaration 0x227fd20
@@ -26,8 +33,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x2300240
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2300770  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231e070
     const char * GetTypeName() const;
     // No separate body
@@ -49,13 +54,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_ResourceTypeHash;  // offset 0x18
     String::Basic m_ResourceType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ResourceEffect;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ResourceEffectTExt;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::ResourceIndustryCollectionBuilder

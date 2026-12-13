@@ -33,10 +33,6 @@ uint32 GameCore::Definition::GameSpeed_Scaling::GetTypeHash() const {
 const char * GameCore::Definition::GameSpeed_Scaling::GetTypeName() const {
     throw "TODO: reconstruct 0x231c180";
 }
-// XP2 pending 0x2be5a20
-int32 GameCore::Definition::GameSpeed_Scaling::GetDefaultCostMultiplier() const {
-    throw "TODO: reconstruct 0x2be5a20";
-}
 // XP2 pending 0x22354f0
 void GameCore::Definition::GameSpeed_Scaling::SetDefaultCostMultiplier(int32 defaultCostMultiplier) {
     throw "TODO: reconstruct 0x22354f0";
@@ -48,10 +44,6 @@ void GameCore::Definition::GameSpeed_Scaling::SetGameSpeedScalingType(const char
 // XP2 pending 0x21f9e60
 void GameCore::Definition::GameSpeed_Scaling::SetGameSpeedType(const char * gameSpeedType) {
     throw "TODO: reconstruct 0x21f9e60";
-}
-// XP2 pending 0x2be59c0
-uint32 GameCore::Definition::GameSpeed_Scaling::GetScalingTypeHash() const {
-    throw "TODO: reconstruct 0x2be59c0";
 }
 // XP2 pending 0x21f9e80
 void GameCore::Definition::GameSpeed_Scaling::SetScalingType(const char * scalingType) {

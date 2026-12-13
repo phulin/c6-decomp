@@ -21,10 +21,6 @@ void GameCore::Definition::Era_XP1::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Era_XP1::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c8ca0";
 }
-// XP2 pending 0x22c91d0
-uint32 GameCore::Definition::Era_XP1::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22c91d0";
-}
 // XP2 pending 0x231be20
 const char * GameCore::Definition::Era_XP1::GetTypeName() const {
     throw "TODO: reconstruct 0x231be20";
@@ -48,10 +44,6 @@ GameCore::Optional<int> GameCore::Definition::Era_XP1::GetGameEraMinimumTurns() 
 // XP2 pending 0x2232ef0
 void GameCore::Definition::Era_XP1::SetGameEraMinimumTurns(const GameCore::Optional<int> & gameEraMinimumTurns) {
     throw "TODO: reconstruct 0x2232ef0";
-}
-// XP2 pending 0x2b25ae0
-int32 GameCore::Definition::Era_XP1::GetLiberatedEnvoys() const {
-    throw "TODO: reconstruct 0x2b25ae0";
 }
 // XP2 pending 0x2232f00
 void GameCore::Definition::Era_XP1::SetLiberatedEnvoys(int32 liberatedEnvoys) {

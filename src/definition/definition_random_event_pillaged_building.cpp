@@ -21,17 +21,9 @@ void GameCore::Definition::RandomEvent_PillagedBuilding::SetDatabaseRowId(int32 
 void GameCore::Definition::RandomEvent_PillagedBuilding::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22fa240";
 }
-// XP2 pending 0x2a13910
-uint32 GameCore::Definition::RandomEvent_PillagedBuilding::GetBuildingTypeHash() const {
-    throw "TODO: reconstruct 0x2a13910";
-}
 // XP2 pending 0x22097c0
 void GameCore::Definition::RandomEvent_PillagedBuilding::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x22097c0";
-}
-// XP2 pending 0x2a13920
-uint32 GameCore::Definition::RandomEvent_PillagedBuilding::GetRandomEventTypeHash() const {
-    throw "TODO: reconstruct 0x2a13920";
 }
 // XP2 pending 0x2209800
 void GameCore::Definition::RandomEvent_PillagedBuilding::SetRandomEventType(const char * randomEventType) {

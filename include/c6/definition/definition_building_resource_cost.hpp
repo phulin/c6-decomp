@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Building_ResourceCost : public IProperties {
+public:
+    std::int32_t m_PerTurnMaintenanceCost{};
+    std::int32_t m_StartProductionCost{};
+
+    // Linux XP2 RVA 0x2b74b40
+    [[nodiscard]] std::int32_t GetPerTurnMaintenanceCost() const { return m_PerTurnMaintenanceCost; }
+    // Linux XP2 RVA 0x2705cf0
+    [[nodiscard]] std::int32_t GetStartProductionCost() const { return m_StartProductionCost; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Building_ResourceCost
-namespace GameCore::Definition {
-class Building_ResourceCost : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2227590
     Building_ResourceCost();
     // XP2 declaration 0x2279630
@@ -30,16 +40,12 @@ public:
     const char * GetBuildingType() const;
     // XP2 declaration 0x21ee100
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x2b74b40  stock definition
-    int32 GetPerTurnMaintenanceCost() const;
     // XP2 declaration 0x2227600
     void SetPerTurnMaintenanceCost(int32 perTurnMaintenanceCost);
     // No separate body
     const char * GetResourceType() const;
     // XP2 declaration 0x21ee120
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x2705cf0  stock definition
-    int32 GetStartProductionCost() const;
     // XP2 declaration 0x2227610
     void SetStartProductionCost(int32 startProductionCost);
     // XP2 declaration 0x2705cd0  stock definition
@@ -55,15 +61,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_PerTurnMaintenanceCost;  // offset 0x18
-    int32 m_StartProductionCost;  // offset 0x1c
     String::Basic m_BuildingType;  // offset 0x20
     String::Basic m_ResourceType;  // offset 0x28
     const GameCore::Definition::Building * m_BuildingReference;  // offset 0x30
     const GameCore::Definition::Resource * m_ResourceReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Building_ResourceCostBuildingReferencePropertyBuilder

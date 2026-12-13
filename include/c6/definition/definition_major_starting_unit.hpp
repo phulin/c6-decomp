@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class MajorStartingUnit : public IProperties {
+public:
+    std::uint32_t m_DistrictHash{};
+    std::int32_t m_Quantity{};
+
+    // Linux XP2 RVA 0x2b2c370
+    [[nodiscard]] std::uint32_t GetDistrictHash() const { return m_DistrictHash; }
+    // Linux XP2 RVA 0x2b2c330
+    [[nodiscard]] std::int32_t GetQuantity() const { return m_Quantity; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::MajorStartingUnit
-namespace GameCore::Definition {
-class MajorStartingUnit : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223e210
     MajorStartingUnit();
     // XP2 declaration 0x227dd30
@@ -36,8 +46,6 @@ public:
     void SetDifficultyDelta(float difficultyDelta);
     // No separate body
     const char * GetDistrict() const;
-    // XP2 declaration 0x2b2c370  stock definition
-    uint32 GetDistrictHash() const;
     // XP2 declaration 0x2201b90
     void SetDistrict(const char * district);
     // No separate body
@@ -56,8 +64,6 @@ public:
     bool IsOnDistrictCreated() const;
     // XP2 declaration 0x223e2e0
     void SetIsOnDistrictCreated(bool onDistrictCreated);
-    // XP2 declaration 0x2b2c330  stock definition
-    int32 GetQuantity() const;
     // XP2 declaration 0x223e2f0
     void SetQuantity(int32 quantity);
     // No separate body
@@ -81,8 +87,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_DistrictHash;  // offset 0x18
-    int32 m_Quantity;  // offset 0x1c
     float m_DifficultyDelta;  // offset 0x20
     String::Basic m_District;  // offset 0x28
     String::Basic m_Era;  // offset 0x30
@@ -94,9 +98,9 @@ private:
     const GameCore::Definition::Difficulty * m_DifficultyReference;  // offset 0x58
     const GameCore::Definition::Era * m_EraReference;  // offset 0x60
     const GameCore::Definition::Unit * m_UnitReference;  // offset 0x68
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::MajorStartingUnitCollectionBuilder

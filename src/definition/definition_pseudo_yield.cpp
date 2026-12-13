@@ -21,17 +21,9 @@ int32 GameCore::Definition::PseudoYield::GetDatabaseRowId() const {
 void GameCore::Definition::PseudoYield::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22441f0";
 }
-// XP2 pending 0x1fe4ca0
-uint32 GameCore::Definition::PseudoYield::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x1fe4ca0";
-}
 // XP2 pending 0x22f5130
 void GameCore::Definition::PseudoYield::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f5130";
-}
-// XP2 pending 0x1ff8340
-uint32 GameCore::Definition::PseudoYield::GetTypeHash() const {
-    throw "TODO: reconstruct 0x1ff8340";
 }
 // XP2 pending 0x231d810
 const char * GameCore::Definition::PseudoYield::GetTypeName() const {

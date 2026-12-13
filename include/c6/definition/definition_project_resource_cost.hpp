@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Project_ResourceCost : public IProperties {
+public:
+    std::int32_t m_StartProductionCost{};
+
+    // Linux XP2 RVA 0x285f6b0
+    [[nodiscard]] std::int32_t GetStartProductionCost() const { return m_StartProductionCost; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_ResourceCost
-namespace GameCore::Definition {
-class Project_ResourceCost : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2243590
     Project_ResourceCost();
     // XP2 declaration 0x227edb0
@@ -34,8 +41,6 @@ public:
     const char * GetResourceType() const;
     // XP2 declaration 0x2206de0
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x285f6b0  stock definition
-    int32 GetStartProductionCost() const;
     // XP2 declaration 0x2243600
     void SetStartProductionCost(int32 startProductionCost);
     // XP2 declaration 0x285f690  stock definition
@@ -51,14 +56,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_StartProductionCost;  // offset 0x18
     String::Basic m_ProjectType;  // offset 0x20
     String::Basic m_ResourceType;  // offset 0x28
     const GameCore::Definition::Project * m_ProjectReference;  // offset 0x30
     const GameCore::Definition::Resource * m_ResourceReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_ResourceCostCollectionBuilder

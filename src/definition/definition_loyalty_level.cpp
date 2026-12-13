@@ -17,10 +17,6 @@ GameCore::Definition::LoyaltyLevel::~LoyaltyLevel() {
 void GameCore::Definition::LoyaltyLevel::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x223e1b0";
 }
-// XP2 pending 0x2878f60
-uint32 GameCore::Definition::LoyaltyLevel::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2878f60";
-}
 // XP2 pending 0x22e35c0
 void GameCore::Definition::LoyaltyLevel::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e35c0";
@@ -53,17 +49,9 @@ void GameCore::Definition::LoyaltyLevel::SetIdentityChange(float identityChange)
 void GameCore::Definition::LoyaltyLevel::SetLoyaltyLevelType(const char * loyaltyLevelType) {
     throw "TODO: reconstruct 0x22019b0";
 }
-// XP2 pending 0x2878f40
-int32 GameCore::Definition::LoyaltyLevel::GetLoyaltyMax() const {
-    throw "TODO: reconstruct 0x2878f40";
-}
 // XP2 pending 0x223e1e0
 void GameCore::Definition::LoyaltyLevel::SetLoyaltyMax(int32 loyaltyMax) {
     throw "TODO: reconstruct 0x223e1e0";
-}
-// XP2 pending 0x2878f50
-int32 GameCore::Definition::LoyaltyLevel::GetLoyaltyMin() const {
-    throw "TODO: reconstruct 0x2878f50";
 }
 // XP2 pending 0x223e1f0
 void GameCore::Definition::LoyaltyLevel::SetLoyaltyMin(int32 loyaltyMin) {

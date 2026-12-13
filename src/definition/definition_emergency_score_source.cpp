@@ -49,10 +49,6 @@ const char * GameCore::Definition::EmergencyScoreSource::GetDescription() const 
 void GameCore::Definition::EmergencyScoreSource::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x21f6ea0";
 }
-// XP2 pending 0x21d6100
-uint32 GameCore::Definition::EmergencyScoreSource::GetEmergencyTypeHash() const {
-    throw "TODO: reconstruct 0x21d6100";
-}
 // XP2 pending 0x21f6f00
 void GameCore::Definition::EmergencyScoreSource::SetEmergencyType(const char * emergencyType) {
     throw "TODO: reconstruct 0x21f6f00";
@@ -77,10 +73,6 @@ void GameCore::Definition::EmergencyScoreSource::SetIsFromBadCO2Footprint(bool f
 const char * GameCore::Definition::EmergencyScoreSource::GetFromBuilding() const {
     throw "TODO: reconstruct 0x29389d0";
 }
-// XP2 pending 0x29393d0
-uint32 GameCore::Definition::EmergencyScoreSource::GetFromBuildingHash() const {
-    throw "TODO: reconstruct 0x29393d0";
-}
 // XP2 pending 0x21f6f40
 void GameCore::Definition::EmergencyScoreSource::SetFromBuilding(const char * fromBuilding) {
     throw "TODO: reconstruct 0x21f6f40";
@@ -96,10 +88,6 @@ void GameCore::Definition::EmergencyScoreSource::SetIsFromCO2Footprint(bool from
 // XP2 pending 0x2938a00
 const char * GameCore::Definition::EmergencyScoreSource::GetFromDistrict() const {
     throw "TODO: reconstruct 0x2938a00";
-}
-// XP2 pending 0x2939410
-uint32 GameCore::Definition::EmergencyScoreSource::GetFromDistrictHash() const {
-    throw "TODO: reconstruct 0x2939410";
 }
 // XP2 pending 0x21f6fc0
 void GameCore::Definition::EmergencyScoreSource::SetFromDistrict(const char * fromDistrict) {
@@ -125,10 +113,6 @@ void GameCore::Definition::EmergencyScoreSource::SetIsFromGold(bool fromGold) {
 const char * GameCore::Definition::EmergencyScoreSource::GetFromGreatPerson() const {
     throw "TODO: reconstruct 0x2938960";
 }
-// XP2 pending 0x29393c0
-uint32 GameCore::Definition::EmergencyScoreSource::GetFromGreatPersonHash() const {
-    throw "TODO: reconstruct 0x29393c0";
-}
 // XP2 pending 0x21f7040
 void GameCore::Definition::EmergencyScoreSource::SetFromGreatPerson(const char * fromGreatPerson) {
     throw "TODO: reconstruct 0x21f7040";
@@ -136,10 +120,6 @@ void GameCore::Definition::EmergencyScoreSource::SetFromGreatPerson(const char *
 // XP2 pending 0x29388c0
 const char * GameCore::Definition::EmergencyScoreSource::GetFromProject() const {
     throw "TODO: reconstruct 0x29388c0";
-}
-// XP2 pending 0x2939310
-uint32 GameCore::Definition::EmergencyScoreSource::GetFromProjectHash() const {
-    throw "TODO: reconstruct 0x2939310";
 }
 // XP2 pending 0x21f70c0
 void GameCore::Definition::EmergencyScoreSource::SetFromProject(const char * fromProject) {
@@ -192,10 +172,6 @@ bool GameCore::Definition::EmergencyScoreSource::IsReligiousUnitsInEnemyTerritor
 // XP2 pending 0x2231f60
 void GameCore::Definition::EmergencyScoreSource::SetIsReligiousUnitsInEnemyTerritory(bool religiousUnitsInEnemyTerritory) {
     throw "TODO: reconstruct 0x2231f60";
-}
-// XP2 pending 0x2939320
-int32 GameCore::Definition::EmergencyScoreSource::GetScoreAmount() const {
-    throw "TODO: reconstruct 0x2939320";
 }
 // XP2 pending 0x2231f80
 void GameCore::Definition::EmergencyScoreSource::SetScoreAmount(int32 scoreAmount) {

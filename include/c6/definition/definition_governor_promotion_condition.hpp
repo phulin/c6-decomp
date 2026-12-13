@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GovernorPromotionCondition : public IProperties {
+public:
+    std::uint32_t m_GovernorPromotionTypeHash{};
+
+    // Linux XP2 RVA 0x2b0d940
+    [[nodiscard]] std::uint32_t GetGovernorPromotionTypeHash() const { return m_GovernorPromotionTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GovernorPromotionCondition
-namespace GameCore::Definition {
-class GovernorPromotionCondition : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2237000
     GovernorPromotionCondition();
     // XP2 declaration 0x227c9a0
@@ -36,8 +43,6 @@ public:
     void SetEarliestGameEra(const char * earliestGameEra);
     // No separate body
     const char * GetGovernorPromotionType() const;
-    // XP2 declaration 0x2b0d940  stock definition
-    uint32 GetGovernorPromotionTypeHash() const;
     // XP2 declaration 0x21fbb80
     void SetGovernorPromotionType(const char * governorPromotionType);
     // No separate body
@@ -53,14 +58,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_GovernorPromotionTypeHash;  // offset 0x18
     String::Basic m_GovernorPromotionType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_EarliestGameEra;  // offset 0x28
     bool m_HiddenWithoutPrereqs : 1;  // offset 0x38
     const GameCore::Definition::Era * m_EarliestGameEraReference;  // offset 0x40
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GovernorPromotionConditionCollectionBuilder

@@ -21,17 +21,9 @@ int32 GameCore::Definition::NamedOcean::GetDatabaseRowId() const {
 void GameCore::Definition::NamedOcean::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22403a0";
 }
-// XP2 pending 0x2df2e30
-uint32 GameCore::Definition::NamedOcean::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2df2e30";
-}
 // XP2 pending 0x22eafe0
 void GameCore::Definition::NamedOcean::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22eafe0";
-}
-// XP2 pending 0x22eb510
-uint32 GameCore::Definition::NamedOcean::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22eb510";
 }
 // XP2 pending 0x231d210
 const char * GameCore::Definition::NamedOcean::GetTypeName() const {

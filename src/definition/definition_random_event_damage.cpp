@@ -21,10 +21,6 @@ int32 GameCore::Definition::RandomEvent_Damage::GetDatabaseRowId() const {
 void GameCore::Definition::RandomEvent_Damage::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2245b80";
 }
-// XP2 pending 0x2974aa0
-uint32 GameCore::Definition::RandomEvent_Damage::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2974aa0";
-}
 // XP2 pending 0x22f9040
 void GameCore::Definition::RandomEvent_Damage::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f9040";
@@ -37,33 +33,17 @@ GameCore::Optional<int> GameCore::Definition::RandomEvent_Damage::GetCoastalLowl
 void GameCore::Definition::RandomEvent_Damage::SetCoastalLowlandPercentage(const GameCore::Optional<int> & coastalLowlandPercentage) {
     throw "TODO: reconstruct 0x2245b90";
 }
-// XP2 pending 0x2a133e0
-uint32 GameCore::Definition::RandomEvent_Damage::GetDamageTypeHash() const {
-    throw "TODO: reconstruct 0x2a133e0";
-}
 // XP2 pending 0x2208ca0
 void GameCore::Definition::RandomEvent_Damage::SetDamageType(const char * damageType) {
     throw "TODO: reconstruct 0x2208ca0";
-}
-// XP2 pending 0x2dd94d0
-int32 GameCore::Definition::RandomEvent_Damage::GetExtraRangePercentage() const {
-    throw "TODO: reconstruct 0x2dd94d0";
 }
 // XP2 pending 0x2245ba0
 void GameCore::Definition::RandomEvent_Damage::SetExtraRangePercentage(int32 extraRangePercentage) {
     throw "TODO: reconstruct 0x2245ba0";
 }
-// XP2 pending 0x2a134a0
-int32 GameCore::Definition::RandomEvent_Damage::GetFalloutDuration() const {
-    throw "TODO: reconstruct 0x2a134a0";
-}
 // XP2 pending 0x2245bb0
 void GameCore::Definition::RandomEvent_Damage::SetFalloutDuration(int32 falloutDuration) {
     throw "TODO: reconstruct 0x2245bb0";
-}
-// XP2 pending 0x2a13430
-int32 GameCore::Definition::RandomEvent_Damage::GetMaxHP() const {
-    throw "TODO: reconstruct 0x2a13430";
 }
 // XP2 pending 0x2245bc0
 void GameCore::Definition::RandomEvent_Damage::SetMaxHP(int32 maxHP) {
@@ -77,10 +57,6 @@ GameCore::Optional<int> GameCore::Definition::RandomEvent_Damage::GetMaxTurn() c
 void GameCore::Definition::RandomEvent_Damage::SetMaxTurn(const GameCore::Optional<int> & maxTurn) {
     throw "TODO: reconstruct 0x2245bd0";
 }
-// XP2 pending 0x2a13420
-int32 GameCore::Definition::RandomEvent_Damage::GetMinHP() const {
-    throw "TODO: reconstruct 0x2a13420";
-}
 // XP2 pending 0x2245be0
 void GameCore::Definition::RandomEvent_Damage::SetMinHP(int32 minHP) {
     throw "TODO: reconstruct 0x2245be0";
@@ -93,17 +69,9 @@ GameCore::Optional<int> GameCore::Definition::RandomEvent_Damage::GetMinTurn() c
 void GameCore::Definition::RandomEvent_Damage::SetMinTurn(const GameCore::Optional<int> & minTurn) {
     throw "TODO: reconstruct 0x2245bf0";
 }
-// XP2 pending 0x2974a70
-int32 GameCore::Definition::RandomEvent_Damage::GetPercentage() const {
-    throw "TODO: reconstruct 0x2974a70";
-}
 // XP2 pending 0x2245c00
 void GameCore::Definition::RandomEvent_Damage::SetPercentage(int32 percentage) {
     throw "TODO: reconstruct 0x2245c00";
-}
-// XP2 pending 0x2a13410
-uint32 GameCore::Definition::RandomEvent_Damage::GetRandomEventTypeHash() const {
-    throw "TODO: reconstruct 0x2a13410";
 }
 // XP2 pending 0x2208ce0
 void GameCore::Definition::RandomEvent_Damage::SetRandomEventType(const char * randomEventType) {

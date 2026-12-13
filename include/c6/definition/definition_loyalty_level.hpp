@@ -1,10 +1,23 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class LoyaltyLevel : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::int32_t m_LoyaltyMax{};
+    std::int32_t m_LoyaltyMin{};
+
+    // Linux XP2 RVA 0x2878f60
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2878f40
+    [[nodiscard]] std::int32_t GetLoyaltyMax() const { return m_LoyaltyMax; }
+    // Linux XP2 RVA 0x2878f50
+    [[nodiscard]] std::int32_t GetLoyaltyMin() const { return m_LoyaltyMin; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::LoyaltyLevel
-namespace GameCore::Definition {
-class LoyaltyLevel : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223e130
     LoyaltyLevel();
     // XP2 declaration 0x227dcd0
@@ -22,8 +35,6 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x223e1b0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2878f60  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22e35c0
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x22e3af0
@@ -48,12 +59,8 @@ public:
     uint32 GetLoyaltyLevelTypeHash() const;
     // XP2 declaration 0x22019b0
     void SetLoyaltyLevelType(const char * loyaltyLevelType);
-    // XP2 declaration 0x2878f40  stock definition
-    int32 GetLoyaltyMax() const;
     // XP2 declaration 0x223e1e0
     void SetLoyaltyMax(int32 loyaltyMax);
-    // XP2 declaration 0x2878f50  stock definition
-    int32 GetLoyaltyMin() const;
     // XP2 declaration 0x223e1f0
     void SetLoyaltyMin(int32 loyaltyMin);
     // XP2 declaration 0x289c240
@@ -68,19 +75,16 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_LoyaltyLevelTypeHash;  // offset 0x18
-    int32 m_LoyaltyMax;  // offset 0x1c
-    int32 m_LoyaltyMin;  // offset 0x20
     float m_GrowthChange;  // offset 0x24
     float m_IdentityChange;  // offset 0x28
     float m_YieldChange;  // offset 0x2c
     String::Basic m_LoyaltyLevelType;  // offset 0x30
     String::Basic m_Name;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_Description;  // offset 0x40
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::LoyaltyLevelCollectionBuilder

@@ -25,10 +25,6 @@ void GameCore::Definition::Project_XP2::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Project_XP2::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f32b0";
 }
-// XP2 pending 0x1fe84f0
-uint32 GameCore::Definition::Project_XP2::GetTypeHash() const {
-    throw "TODO: reconstruct 0x1fe84f0";
-}
 // XP2 pending 0x231d6b0
 const char * GameCore::Definition::Project_XP2::GetTypeName() const {
     throw "TODO: reconstruct 0x231d6b0";
@@ -61,10 +57,6 @@ void GameCore::Definition::Project_XP2::SetMaxSimultaneousInstances(const GameCo
 void GameCore::Definition::Project_XP2::SetProjectType(const char * projectType) {
     throw "TODO: reconstruct 0x22070a0";
 }
-// XP2 pending 0x28c5370
-int32 GameCore::Definition::Project_XP2::GetReligiousPressureModifier() const {
-    throw "TODO: reconstruct 0x28c5370";
-}
 // XP2 pending 0x2243960
 void GameCore::Definition::Project_XP2::SetReligiousPressureModifier(int32 religiousPressureModifier) {
     throw "TODO: reconstruct 0x2243960";
@@ -72,10 +64,6 @@ void GameCore::Definition::Project_XP2::SetReligiousPressureModifier(int32 relig
 // XP2 pending 0x22070e0
 void GameCore::Definition::Project_XP2::SetRequiredBuilding(const char * requiredBuilding) {
     throw "TODO: reconstruct 0x22070e0";
-}
-// XP2 pending 0x28c0370
-int32 GameCore::Definition::Project_XP2::GetRequiredPowerWhileActive() const {
-    throw "TODO: reconstruct 0x28c0370";
 }
 // XP2 pending 0x2243970
 void GameCore::Definition::Project_XP2::SetRequiredPowerWhileActive(int32 requiredPowerWhileActive) {

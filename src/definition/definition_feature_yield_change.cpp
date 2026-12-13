@@ -25,25 +25,13 @@ void GameCore::Definition::Feature_YieldChange::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Feature_YieldChange::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22cd270";
 }
-// XP2 pending 0x2bf6a40
-uint32 GameCore::Definition::Feature_YieldChange::GetFeatureTypeHash() const {
-    throw "TODO: reconstruct 0x2bf6a40";
-}
 // XP2 pending 0x21f9800
 void GameCore::Definition::Feature_YieldChange::SetFeatureType(const char * featureType) {
     throw "TODO: reconstruct 0x21f9800";
 }
-// XP2 pending 0x21d6750
-int32 GameCore::Definition::Feature_YieldChange::GetYieldChange() const {
-    throw "TODO: reconstruct 0x21d6750";
-}
 // XP2 pending 0x2234f40
 void GameCore::Definition::Feature_YieldChange::SetYieldChange(int32 yieldChange) {
     throw "TODO: reconstruct 0x2234f40";
-}
-// XP2 pending 0x2bf6a50
-uint32 GameCore::Definition::Feature_YieldChange::GetYieldTypeHash() const {
-    throw "TODO: reconstruct 0x2bf6a50";
 }
 // XP2 pending 0x21f9840
 void GameCore::Definition::Feature_YieldChange::SetYieldType(const char * yieldType) {

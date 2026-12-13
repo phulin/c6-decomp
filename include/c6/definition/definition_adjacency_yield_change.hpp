@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Adjacency_YieldChange : public IProperties {
+public:
+    std::int32_t m_TilesRequired{};
+    std::int32_t m_YieldChange{};
+
+    // Linux XP2 RVA 0x2a41410
+    [[nodiscard]] std::int32_t GetTilesRequired() const { return m_TilesRequired; }
+    // Linux XP2 RVA 0x2a41310
+    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Adjacency_YieldChange
-namespace GameCore::Definition {
-class Adjacency_YieldChange : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x221f9f0
     Adjacency_YieldChange();
     // XP2 declaration 0x2278030
@@ -98,12 +108,8 @@ public:
     bool IsSelf() const;
     // XP2 declaration 0x221fc70
     void SetIsSelf(bool self);
-    // XP2 declaration 0x2a41410  stock definition
-    int32 GetTilesRequired() const;
     // XP2 declaration 0x221fc90
     void SetTilesRequired(int32 tilesRequired);
-    // XP2 declaration 0x2a41310  stock definition
-    int32 GetYieldChange() const;
     // XP2 declaration 0x221fca0
     void SetYieldChange(int32 yieldChange);
     // No separate body
@@ -151,8 +157,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_TilesRequired;  // offset 0x18
-    int32 m_YieldChange;  // offset 0x1c
     String::Basic m_AdjacentResourceClass;  // offset 0x20
     String::Basic m_Description;  // offset 0x28
     String::Basic m_ID;  // offset 0x30
@@ -181,9 +185,9 @@ private:
     const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0xf8
     const GameCore::Definition::Terrain * m_TerrainReference;  // offset 0x100
     const GameCore::Definition::Yield * m_YieldTypeReference;  // offset 0x108
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Adjacency_YieldChangeCollectionBuilder

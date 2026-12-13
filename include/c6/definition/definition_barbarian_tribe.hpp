@@ -1,10 +1,35 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class BarbarianTribe : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_TribeTypeHash{};
+    std::int32_t m_CityAttackBoldness{};
+    std::int32_t m_PercentRangedUnits{};
+    std::int32_t m_RaidingBoldness{};
+    std::int32_t m_ResourceRange{};
+    std::int32_t m_TurnsToWarriorSpawn{};
+
+    // Linux XP2 RVA 0x2829580
+    [[nodiscard]] std::int32_t GetCityAttackBoldness() const { return m_CityAttackBoldness; }
+    // Linux XP2 RVA 0x263cf60
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2829450
+    [[nodiscard]] std::int32_t GetPercentRangedUnits() const { return m_PercentRangedUnits; }
+    // Linux XP2 RVA 0x2829600
+    [[nodiscard]] std::int32_t GetRaidingBoldness() const { return m_RaidingBoldness; }
+    // Linux XP2 RVA 0x2832cd0
+    [[nodiscard]] std::int32_t GetResourceRange() const { return m_ResourceRange; }
+    // Linux XP2 RVA 0x28298c0
+    [[nodiscard]] std::uint32_t GetTribeTypeHash() const { return m_TribeTypeHash; }
+    // Linux XP2 RVA 0x28299c0
+    [[nodiscard]] std::int32_t GetTurnsToWarriorSpawn() const { return m_TurnsToWarriorSpawn; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::BarbarianTribe
-namespace GameCore::Definition {
-class BarbarianTribe : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2221f40
     BarbarianTribe();
     // XP2 declaration 0x2278790
@@ -22,16 +47,12 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2222100
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x263cf60  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22ac0f0
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x22ac620
     uint32 GetTypeHash() const;
     // XP2 declaration 0x231ad30
     const char * GetTypeName() const;
-    // XP2 declaration 0x2829580  stock definition
-    int32 GetCityAttackBoldness() const;
     // XP2 declaration 0x2222110
     void SetCityAttackBoldness(int32 cityAttackBoldness);
     // XP2 declaration 0x2829940
@@ -54,16 +75,12 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x21e99f0
     void SetName(const char * name);
-    // XP2 declaration 0x2829450  stock definition
-    int32 GetPercentRangedUnits() const;
     // XP2 declaration 0x2222140
     void SetPercentRangedUnits(int32 percentRangedUnits);
     // XP2 declaration 0x2829920
     const char * GetRaidingBehaviorTree() const;
     // XP2 declaration 0x21e9a50
     void SetRaidingBehaviorTree(const char * raidingBehaviorTree);
-    // XP2 declaration 0x2829600  stock definition
-    int32 GetRaidingBoldness() const;
     // XP2 declaration 0x2222150
     void SetRaidingBoldness(int32 raidingBoldness);
     // XP2 declaration 0x263d440  stock definition
@@ -74,8 +91,6 @@ public:
     const char * GetRequiredResource() const;
     // XP2 declaration 0x21e9a90
     void SetRequiredResource(const char * requiredResource);
-    // XP2 declaration 0x2832cd0  stock definition
-    int32 GetResourceRange() const;
     // XP2 declaration 0x2222160
     void SetResourceRange(int32 resourceRange);
     // XP2 declaration 0x2829790
@@ -96,12 +111,8 @@ public:
     void SetSupportTag(const char * supportTag);
     // No separate body
     const char * GetTribeType() const;
-    // XP2 declaration 0x28298c0  stock definition
-    uint32 GetTribeTypeHash() const;
     // XP2 declaration 0x21e9bd0
     void SetTribeType(const char * tribeType);
-    // XP2 declaration 0x28299c0  stock definition
-    int32 GetTurnsToWarriorSpawn() const;
     // XP2 declaration 0x2222170
     void SetTurnsToWarriorSpawn(int32 turnsToWarriorSpawn);
     // XP2 declaration 0x28299b0
@@ -120,13 +131,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_TribeTypeHash;  // offset 0x18
-    int32 m_CityAttackBoldness;  // offset 0x1c
-    int32 m_PercentRangedUnits;  // offset 0x20
-    int32 m_RaidingBoldness;  // offset 0x24
-    int32 m_ResourceRange;  // offset 0x28
-    int32 m_TurnsToWarriorSpawn;  // offset 0x2c
     String::Basic m_CityAttackOperation;  // offset 0x30
     String::Basic m_DefenderTag;  // offset 0x38
     String::Basic m_MeleeTag;  // offset 0x40
@@ -143,9 +147,9 @@ private:
     GameCore::Definition::BarbarianAttackForceReferenceCollection m_AttackCollection;  // offset 0xb0
     const GameCore::Definition::Resource * m_RequiredResourceReference;  // offset 0xc8
     GameCore::Definition::BarbarianTribeNameReferenceCollection m_TribeNames;  // offset 0xd0
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::BarbarianTribeAttackCollectionPropertyBuilder

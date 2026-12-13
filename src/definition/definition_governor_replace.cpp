@@ -21,10 +21,6 @@ int32 GameCore::Definition::GovernorReplace::GetDatabaseRowId() const {
 void GameCore::Definition::GovernorReplace::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2237430";
 }
-// XP2 pending 0x2b0d5c0
-uint32 GameCore::Definition::GovernorReplace::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2b0d5c0";
-}
 // XP2 pending 0x22d74f0
 void GameCore::Definition::GovernorReplace::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22d74f0";

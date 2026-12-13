@@ -21,17 +21,9 @@ int32 GameCore::Definition::NamedRiver::GetDatabaseRowId() const {
 void GameCore::Definition::NamedRiver::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22406c0";
 }
-// XP2 pending 0x295dd30
-uint32 GameCore::Definition::NamedRiver::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x295dd30";
-}
 // XP2 pending 0x22ebb10
 void GameCore::Definition::NamedRiver::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22ebb10";
-}
-// XP2 pending 0x22ec040
-uint32 GameCore::Definition::NamedRiver::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22ec040";
 }
 // XP2 pending 0x231d260
 const char * GameCore::Definition::NamedRiver::GetTypeName() const {

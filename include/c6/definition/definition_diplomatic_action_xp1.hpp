@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class DiplomaticAction_XP1 : public IProperties {
+public:
+    std::uint32_t m_DiplomaticActionTypeHash{};
+
+    // Linux XP2 RVA 0x208edf0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DiplomaticActionTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::DiplomaticAction_XP1
-namespace GameCore::Definition {
-class DiplomaticAction_XP1 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222c2c0
     DiplomaticAction_XP1();
     // XP2 declaration 0x227a720
@@ -26,8 +33,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22be3a0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x208edf0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231b830
     const char * GetTypeName() const;
     // XP2 declaration 0x2ab7000  stock definition
@@ -69,7 +74,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_DiplomaticActionTypeHash;  // offset 0x18
     String::Basic m_DiplomaticActionType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_AllianceType;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_RequiresGoldenAgeCommemorationType;  // offset 0x38
@@ -78,9 +82,9 @@ private:
     bool m_RequiresDifferentLateGovernment : 1;  // offset 0x48
     const GameCore::Definition::Alliance * m_AllianceReference;  // offset 0x50
     const GameCore::Definition::CommemorationType * m_RequiresGoldenAgeCommemorationTypeReference;  // offset 0x58
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DiplomaticAction_XP1AllianceReferencePropertyBuilder

@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class CommemorationType : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CommemorationTypeHash{};
+
+    // Linux XP2 RVA 0x2112850
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22b9e90
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CommemorationTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::CommemorationType
-namespace GameCore::Definition {
-class CommemorationType : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222a990
     CommemorationType();
     // XP2 declaration 0x227a220
@@ -22,12 +32,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x222aaa0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2112850  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22b9970
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22b9e90  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231b500
     const char * GetTypeName() const;
     // No separate body
@@ -80,8 +86,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_CommemorationTypeHash;  // offset 0x18
     String::Basic m_CommemorationType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_MaximumGameEra;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_MinimumGameEra;  // offset 0x38
@@ -93,9 +97,9 @@ private:
     GameCore::Definition::ComplimentModifiersReferenceCollection m_ComplimentCollection;  // offset 0xa0
     const GameCore::Definition::Era * m_MaximumGameEraReference;  // offset 0xb8
     const GameCore::Definition::Era * m_MinimumGameEraReference;  // offset 0xc0
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::CommemorationTypeCollectionBuilder

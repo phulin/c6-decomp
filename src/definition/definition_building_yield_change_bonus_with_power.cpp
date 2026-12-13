@@ -25,17 +25,9 @@ void GameCore::Definition::Building_YieldChangeBonusWithPower::SetDatabaseRowId(
 void GameCore::Definition::Building_YieldChangeBonusWithPower::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b3420";
 }
-// XP2 pending 0x289c310
-uint32 GameCore::Definition::Building_YieldChangeBonusWithPower::GetBuildingTypeHash() const {
-    throw "TODO: reconstruct 0x289c310";
-}
 // XP2 pending 0x21ee7a0
 void GameCore::Definition::Building_YieldChangeBonusWithPower::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21ee7a0";
-}
-// XP2 pending 0x289c330
-int32 GameCore::Definition::Building_YieldChangeBonusWithPower::GetYieldChange() const {
-    throw "TODO: reconstruct 0x289c330";
 }
 // XP2 pending 0x2227e90
 void GameCore::Definition::Building_YieldChangeBonusWithPower::SetYieldChange(int32 yieldChange) {

@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Defeat : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DefeatTypeHash{};
+
+    // Linux XP2 RVA 0x295c750
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22bc020
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DefeatTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Defeat
-namespace GameCore::Definition {
-class Defeat : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222b5c0
     Defeat();
     // XP2 declaration 0x227a4d0
@@ -22,12 +32,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x222b660
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x295c750  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22bbaf0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22bc020
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231b690  stock catalog-id
     const char * GetTypeName() const;
     // No separate body
@@ -64,8 +70,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_DefeatTypeHash;  // offset 0x18
     String::Basic m_Blurb;  // offset 0x20
     String::Basic m_DefeatType;  // offset 0x28
     String::Basic m_Name;  // offset 0x30
@@ -73,9 +77,9 @@ private:
     bool m_EnabledByDefault : 1;  // offset 0x40
     bool m_Global : 1;  // offset 0x40
     GameCore::Optional<bool> m_OneMoreTurn;  // offset 0x41
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DefeatCollectionBuilder

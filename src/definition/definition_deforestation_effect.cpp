@@ -33,10 +33,6 @@ uint32 GameCore::Definition::DeforestationEffect::GetTypeHash() const {
 const char * GameCore::Definition::DeforestationEffect::GetTypeName() const {
     throw "TODO: reconstruct 0x231b6f0";
 }
-// XP2 pending 0x29743e0
-int32 GameCore::Definition::DeforestationEffect::GetCO2PercentModifier() const {
-    throw "TODO: reconstruct 0x29743e0";
-}
 // XP2 pending 0x222b710
 void GameCore::Definition::DeforestationEffect::SetCO2PercentModifier(int32 cO2PercentModifier) {
     throw "TODO: reconstruct 0x222b710";

@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Improvement_YieldChange : public IProperties {
+public:
+    std::int32_t m_YieldChange{};
+
+    // Linux XP2 RVA 0x21d5da0
+    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_YieldChange
-namespace GameCore::Definition {
-class Improvement_YieldChange : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223d630
     Improvement_YieldChange();
     // XP2 declaration 0x227da20
@@ -30,8 +37,6 @@ public:
     const char * GetImprovementType() const;
     // XP2 declaration 0x2201050
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x21d5da0  stock definition
-    int32 GetYieldChange() const;
     // XP2 declaration 0x223d6a0
     void SetYieldChange(int32 yieldChange);
     // No separate body
@@ -51,14 +56,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_YieldChange;  // offset 0x18
     String::Basic m_ImprovementType;  // offset 0x20
     String::Basic m_YieldType;  // offset 0x28
     const GameCore::Definition::Improvement * m_ImprovementReference;  // offset 0x30
     const GameCore::Definition::Yield * m_YieldReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_YieldChangeCollectionBuilder

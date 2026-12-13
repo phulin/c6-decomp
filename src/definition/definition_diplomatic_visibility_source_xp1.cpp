@@ -25,10 +25,6 @@ void GameCore::Definition::DiplomaticVisibilitySource_XP1::SetDatabaseRowId(int3
 void GameCore::Definition::DiplomaticVisibilitySource_XP1::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c1b30";
 }
-// XP2 pending 0x21b7320
-uint32 GameCore::Definition::DiplomaticVisibilitySource_XP1::GetTypeHash() const {
-    throw "TODO: reconstruct 0x21b7320";
-}
 // XP2 pending 0x231b9e0
 const char * GameCore::Definition::DiplomaticVisibilitySource_XP1::GetTypeName() const {
     throw "TODO: reconstruct 0x231b9e0";

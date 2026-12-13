@@ -1,10 +1,52 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Building : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_BuildingTypeHash{};
+    std::int32_t m_Cost{};
+    std::int32_t m_DefenseModifier{};
+    std::int32_t m_Entertainment{};
+    std::int32_t m_GrantFortification{};
+    std::int32_t m_Housing{};
+    std::int32_t m_Maintenance{};
+    std::int32_t m_MaxPlayerInstances{};
+    std::int32_t m_MaxWorldInstances{};
+    std::int32_t m_OuterDefenseStrength{};
+    std::int32_t m_RegionalRange{};
+
+    // Linux XP2 RVA 0x20a1260
+    [[nodiscard]] std::uint32_t GetBuildingTypeHash() const { return m_BuildingTypeHash; }
+    // Linux XP2 RVA 0x1fccc60
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2003800
+    [[nodiscard]] std::int32_t GetCost() const { return m_Cost; }
+    // Linux XP2 RVA 0x1fe4c50
+    [[nodiscard]] std::int32_t GetDefenseModifier() const { return m_DefenseModifier; }
+    // Linux XP2 RVA 0x21d5370
+    [[nodiscard]] std::int32_t GetEntertainment() const { return m_Entertainment; }
+    // Linux XP2 RVA 0x2c439f0
+    [[nodiscard]] std::int32_t GetGrantFortification() const { return m_GrantFortification; }
+    // Linux XP2 RVA 0x21d5460
+    [[nodiscard]] std::int32_t GetHousing() const { return m_Housing; }
+    // Linux XP2 RVA 0x21d5360
+    [[nodiscard]] std::int32_t GetMaintenance() const { return m_Maintenance; }
+    // Linux XP2 RVA 0x1fe2ad0
+    [[nodiscard]] std::int32_t GetMaxPlayerInstances() const { return m_MaxPlayerInstances; }
+    // Linux XP2 RVA 0x1fe2ac0
+    [[nodiscard]] std::int32_t GetMaxWorldInstances() const { return m_MaxWorldInstances; }
+    // Linux XP2 RVA 0x1fe51b0
+    [[nodiscard]] std::int32_t GetOuterDefenseStrength() const { return m_OuterDefenseStrength; }
+    // Linux XP2 RVA 0x21d5380
+    [[nodiscard]] std::int32_t GetRegionalRange() const { return m_RegionalRange; }
+    // Linux XP2 RVA 0x1fe5b70
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_BuildingTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Building
-namespace GameCore::Definition {
-class Building : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2224640
     Building();
     // XP2 declaration 0x2278f70
@@ -22,12 +64,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2224980
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x1fccc60  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22b09e0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x1fe5b70  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x20e2be0  stock catalog-id
     const char * GetTypeName() const;
     // XP2 declaration 0x2a3e3b0  stock definition
@@ -62,8 +100,6 @@ public:
     void SetIsAllowsHolyCity(bool allowsHolyCity);
     // XP2 declaration 0x1fe4af0  stock definition
     const char * GetBuildingType() const;
-    // XP2 declaration 0x20a1260  stock definition
-    uint32 GetBuildingTypeHash() const;
     // XP2 declaration 0x21ec840
     void SetBuildingType(const char * buildingType);
     // XP2 declaration 0x285fb70  stock definition
@@ -82,12 +118,8 @@ public:
     GameCore::Optional<bool> IsCoast() const;
     // XP2 declaration 0x2224a20
     void SetIsCoast(const GameCore::Optional<bool> & coast);
-    // XP2 declaration 0x2003800  stock definition
-    int32 GetCost() const;
     // XP2 declaration 0x2224a50
     void SetCost(int32 cost);
-    // XP2 declaration 0x1fe4c50  stock definition
-    int32 GetDefenseModifier() const;
     // XP2 declaration 0x2224a60
     void SetDefenseModifier(int32 defenseModifier);
     // No separate body
@@ -98,20 +130,14 @@ public:
     bool IsEnabledByReligion() const;
     // XP2 declaration 0x2224a70
     void SetIsEnabledByReligion(bool enabledByReligion);
-    // XP2 declaration 0x21d5370  stock definition
-    int32 GetEntertainment() const;
     // XP2 declaration 0x2224a90
     void SetEntertainment(int32 entertainment);
     // XP2 declaration 0x285fc20  stock definition
     const char * GetGovernmentTierRequirement() const;
     // XP2 declaration 0x21ec960
     void SetGovernmentTierRequirement(const char * governmentTierRequirement);
-    // XP2 declaration 0x2c439f0  stock definition
-    int32 GetGrantFortification() const;
     // XP2 declaration 0x2224aa0
     void SetGrantFortification(int32 grantFortification);
-    // XP2 declaration 0x21d5460  stock definition
-    int32 GetHousing() const;
     // XP2 declaration 0x2224ab0
     void SetHousing(int32 housing);
     // XP2 declaration 0x285fb60  stock definition
@@ -122,16 +148,10 @@ public:
     bool IsIsWonder() const;
     // XP2 declaration 0x2224ae0
     void SetIsIsWonder(bool isWonder);
-    // XP2 declaration 0x21d5360  stock definition
-    int32 GetMaintenance() const;
     // XP2 declaration 0x2224b00
     void SetMaintenance(int32 maintenance);
-    // XP2 declaration 0x1fe2ad0  stock definition
-    int32 GetMaxPlayerInstances() const;
     // XP2 declaration 0x2224b10
     void SetMaxPlayerInstances(int32 maxPlayerInstances);
-    // XP2 declaration 0x1fe2ac0  stock definition
-    int32 GetMaxWorldInstances() const;
     // XP2 declaration 0x2224b20
     void SetMaxWorldInstances(int32 maxWorldInstances);
     // XP2 declaration 0x2a3e380  stock definition
@@ -162,8 +182,6 @@ public:
     GameCore::Optional<int> GetOuterDefenseHitPoints() const;
     // XP2 declaration 0x2224bb0
     void SetOuterDefenseHitPoints(const GameCore::Optional<int> & outerDefenseHitPoints);
-    // XP2 declaration 0x1fe51b0  stock definition
-    int32 GetOuterDefenseStrength() const;
     // XP2 declaration 0x2224bc0
     void SetOuterDefenseStrength(int32 outerDefenseStrength);
     // XP2 declaration 0x2423c50  stock definition
@@ -192,8 +210,6 @@ public:
     const char * GetQuoteAudio() const;
     // XP2 declaration 0x21ecc50
     void SetQuoteAudio(const char * quoteAudio);
-    // XP2 declaration 0x21d5380  stock definition
-    int32 GetRegionalRange() const;
     // XP2 declaration 0x2224bd0
     void SetRegionalRange(int32 regionalRange);
     // XP2 declaration 0x285fba0  stock definition
@@ -324,20 +340,8 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_BuildingTypeHash;  // offset 0x18
     uint32 m_AdjacentDistrictHash;  // offset 0x1c
     uint32 m_PurchaseYieldHash;  // offset 0x20
-    int32 m_Cost;  // offset 0x24
-    int32 m_DefenseModifier;  // offset 0x28
-    int32 m_Entertainment;  // offset 0x2c
-    int32 m_GrantFortification;  // offset 0x30
-    int32 m_Housing;  // offset 0x34
-    int32 m_Maintenance;  // offset 0x38
-    int32 m_MaxPlayerInstances;  // offset 0x3c
-    int32 m_MaxWorldInstances;  // offset 0x40
-    int32 m_OuterDefenseStrength;  // offset 0x44
-    int32 m_RegionalRange;  // offset 0x48
     GameCore::Optional<int> m_CitizenSlots;  // offset 0x4c
     GameCore::Optional<int> m_OuterDefenseHitPoints;  // offset 0x54
     String::Basic m_BuildingType;  // offset 0x60
@@ -399,9 +403,9 @@ private:
     GameCore::Definition::Building_YieldChangeReferenceCollection m_YieldChanges;  // offset 0x2e0
     GameCore::Definition::Building_YieldDistrictCopyReferenceCollection m_YieldDistrictCopyReference;  // offset 0x2f8
     GameCore::Definition::Building_YieldPerEraReferenceCollection m_YieldsPerEra;  // offset 0x310
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::BuildingAdjacentDistrictReferencePropertyBuilder

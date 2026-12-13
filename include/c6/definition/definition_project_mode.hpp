@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Project_MODE : public IProperties {
+public:
+    std::uint32_t m_ProjectTypeHash{};
+    std::uint32_t m_ResourceTypeHash{};
+
+    // Linux XP2 RVA 0x285fe30
+    [[nodiscard]] std::uint32_t GetResourceTypeHash() const { return m_ResourceTypeHash; }
+    // Linux XP2 RVA 0x22f2490
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ProjectTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_MODE
-namespace GameCore::Definition {
-class Project_MODE : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2243500
     Project_MODE();
     // XP2 declaration 0x227ed50
@@ -26,8 +36,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22f1f60
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22f2490  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231d600
     const char * GetTypeName() const;
     // No separate body
@@ -44,8 +52,6 @@ public:
     void SetProjectType(const char * projectType);
     // No separate body
     const char * GetResourceType() const;
-    // XP2 declaration 0x285fe30  stock definition
-    uint32 GetResourceTypeHash() const;
     // XP2 declaration 0x2206c20
     void SetResourceType(const char * resourceType);
     // XP2 declaration 0x231d5d0
@@ -53,15 +59,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_ProjectTypeHash;  // offset 0x18
     uint32 m_PrereqImprovementHash;  // offset 0x1c
-    uint32 m_ResourceTypeHash;  // offset 0x20
     String::Basic m_ProjectType;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqImprovement;  // offset 0x30
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_ResourceType;  // offset 0x40
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_MODECollectionBuilder

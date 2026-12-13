@@ -21,10 +21,6 @@ void GameCore::Definition::Era_XP2::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Era_XP2::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c94d0";
 }
-// XP2 pending 0x22c9a00
-uint32 GameCore::Definition::Era_XP2::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22c9a00";
-}
 // XP2 pending 0x231be80
 const char * GameCore::Definition::Era_XP2::GetTypeName() const {
     throw "TODO: reconstruct 0x231be80";
@@ -40,10 +36,6 @@ void GameCore::Definition::Era_XP2::SetEraScoreThresholdShift(const GameCore::Op
 // XP2 pending 0x21f8110
 void GameCore::Definition::Era_XP2::SetEraType(const char * eraType) {
     throw "TODO: reconstruct 0x21f8110";
-}
-// XP2 pending 0x29889e0
-int32 GameCore::Definition::Era_XP2::GetGrievanceDecayRate() const {
-    throw "TODO: reconstruct 0x29889e0";
 }
 // XP2 pending 0x2232f80
 void GameCore::Definition::Era_XP2::SetGrievanceDecayRate(int32 grievanceDecayRate) {

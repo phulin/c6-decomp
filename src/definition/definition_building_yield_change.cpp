@@ -29,10 +29,6 @@ void GameCore::Definition::Building_YieldChange::SetCollectionIndex(uint32 index
 void GameCore::Definition::Building_YieldChange::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21ee650";
 }
-// XP2 pending 0x20dd9c0
-int32 GameCore::Definition::Building_YieldChange::GetYieldChange() const {
-    throw "TODO: reconstruct 0x20dd9c0";
-}
 // XP2 pending 0x2227d10
 void GameCore::Definition::Building_YieldChange::SetYieldChange(int32 yieldChange) {
     throw "TODO: reconstruct 0x2227d10";

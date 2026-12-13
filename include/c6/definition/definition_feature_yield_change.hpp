@@ -1,10 +1,23 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Feature_YieldChange : public IProperties {
+public:
+    std::uint32_t m_FeatureTypeHash{};
+    std::uint32_t m_YieldTypeHash{};
+    std::int32_t m_YieldChange{};
+
+    // Linux XP2 RVA 0x2bf6a40
+    [[nodiscard]] std::uint32_t GetFeatureTypeHash() const { return m_FeatureTypeHash; }
+    // Linux XP2 RVA 0x21d6750
+    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
+    // Linux XP2 RVA 0x2bf6a50
+    [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Feature_YieldChange
-namespace GameCore::Definition {
-class Feature_YieldChange : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2234ed0
     Feature_YieldChange();
     // XP2 declaration 0x227c040
@@ -28,18 +41,12 @@ public:
     void SetCollectionIndex(uint32 index);
     // No separate body
     const char * GetFeatureType() const;
-    // XP2 declaration 0x2bf6a40  stock definition
-    uint32 GetFeatureTypeHash() const;
     // XP2 declaration 0x21f9800
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x21d6750  stock definition
-    int32 GetYieldChange() const;
     // XP2 declaration 0x2234f40
     void SetYieldChange(int32 yieldChange);
     // No separate body
     const char * GetYieldType() const;
-    // XP2 declaration 0x2bf6a50  stock definition
-    uint32 GetYieldTypeHash() const;
     // XP2 declaration 0x21f9840
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x21d6760
@@ -51,15 +58,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_FeatureTypeHash;  // offset 0x18
-    uint32 m_YieldTypeHash;  // offset 0x1c
-    int32 m_YieldChange;  // offset 0x20
     String::Basic m_FeatureType;  // offset 0x28
     String::Basic m_YieldType;  // offset 0x30
     const GameCore::Definition::Yield * m_YieldReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Feature_YieldChangeCollectionBuilder

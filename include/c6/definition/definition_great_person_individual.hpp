@@ -1,10 +1,31 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GreatPersonIndividual : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GreatPersonIndividualTypeHash{};
+    std::uint32_t m_ActionRequiresMilitaryUnitDomainHash{};
+    std::uint32_t m_ActionRequiresUnitMilitaryFormationHash{};
+    std::int32_t m_ActionCharges{};
+
+    // Linux XP2 RVA 0x29d3d80
+    [[nodiscard]] std::int32_t GetActionCharges() const { return m_ActionCharges; }
+    // Linux XP2 RVA 0x242fa50
+    [[nodiscard]] std::uint32_t GetActionRequiresMilitaryUnitDomainHash() const { return m_ActionRequiresMilitaryUnitDomainHash; }
+    // Linux XP2 RVA 0x29d3f60
+    [[nodiscard]] std::uint32_t GetActionRequiresUnitMilitaryFormationHash() const { return m_ActionRequiresUnitMilitaryFormationHash; }
+    // Linux XP2 RVA 0x20591d0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x297abc0
+    [[nodiscard]] std::uint32_t GetGreatPersonIndividualTypeHash() const { return m_GreatPersonIndividualTypeHash; }
+    // Linux XP2 RVA 0x22d8540
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GreatPersonIndividualTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GreatPersonIndividual
-namespace GameCore::Definition {
-class GreatPersonIndividual : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2237c20
     GreatPersonIndividual();
     // XP2 declaration 0x227cc60
@@ -22,16 +43,10 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2237eb0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x20591d0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22d8020
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22d8540  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231c730
     const char * GetTypeName() const;
-    // XP2 declaration 0x29d3d80  stock definition
-    int32 GetActionCharges() const;
     // XP2 declaration 0x2237ec0
     void SetActionCharges(int32 actionCharges);
     // XP2 declaration 0x29d4080  stock definition
@@ -104,8 +119,6 @@ public:
     void SetActionRequiresLandMilitaryUnitWithinXTiles(const GameCore::Optional<int> & actionRequiresLandMilitaryUnitWithinXTiles);
     // XP2 declaration 0x242fa20  stock definition
     const char * GetActionRequiresMilitaryUnitDomain() const;
-    // XP2 declaration 0x242fa50  stock definition
-    uint32 GetActionRequiresMilitaryUnitDomainHash() const;
     // XP2 declaration 0x21fc7d0
     void SetActionRequiresMilitaryUnitDomain(const char * actionRequiresMilitaryUnitDomain);
     // XP2 declaration 0x29d4020  stock definition
@@ -158,8 +171,6 @@ public:
     void SetIsActionRequiresUnitCanGainExperience(bool actionRequiresUnitCanGainExperience);
     // XP2 declaration 0x29d3f30  stock definition
     const char * GetActionRequiresUnitMilitaryFormation() const;
-    // XP2 declaration 0x29d3f60  stock definition
-    uint32 GetActionRequiresUnitMilitaryFormationHash() const;
     // XP2 declaration 0x21fca30
     void SetActionRequiresUnitMilitaryFormation(const char * actionRequiresUnitMilitaryFormation);
     // XP2 declaration 0x29d3d90  stock definition
@@ -202,8 +213,6 @@ public:
     void SetGreatPersonClassType(const char * greatPersonClassType);
     // XP2 declaration 0x242fa00  stock definition
     const char * GetGreatPersonIndividualType() const;
-    // XP2 declaration 0x297abc0  stock definition
-    uint32 GetGreatPersonIndividualTypeHash() const;
     // XP2 declaration 0x21fcc30
     void SetGreatPersonIndividualType(const char * greatPersonIndividualType);
     // XP2 declaration 0x295c6a0
@@ -242,20 +251,15 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_GenderHash;  // offset 0x18
-    uint32 m_GreatPersonIndividualTypeHash;  // offset 0x1c
     uint32 m_ActionEffectTextOverrideHash;  // offset 0x20
     uint32 m_ActionNameTextOverrideHash;  // offset 0x24
     uint32 m_ActionRequiresCityGreatWorkObjectTypeHash;  // offset 0x28
     uint32 m_ActionRequiresCompletedDistrictTypeHash;  // offset 0x2c
-    uint32 m_ActionRequiresMilitaryUnitDomainHash;  // offset 0x30
     uint32 m_ActionRequiresMissingBuildingTypeHash;  // offset 0x34
     uint32 m_ActionRequiresOnOrAdjacentFeatureTypeHash;  // offset 0x38
-    uint32 m_ActionRequiresUnitMilitaryFormationHash;  // offset 0x3c
     uint32 m_BirthEffectTextOverrideHash;  // offset 0x40
     uint32 m_BirthNameTextOverrideHash;  // offset 0x44
-    int32 m_ActionCharges;  // offset 0x48
     GameCore::Optional<int> m_ActionRequiresEnemyMilitaryUnitWithinXTiles;  // offset 0x4c
     GameCore::Optional<int> m_ActionRequiresGoldCost;  // offset 0x54
     GameCore::Optional<int> m_ActionRequiresLandMilitaryUnitWithinXTiles;  // offset 0x5c
@@ -301,9 +305,9 @@ private:
     const GameCore::Definition::Era * m_EraReference;  // offset 0x180
     const GameCore::Definition::GreatPersonClass * m_GreatPersonClassReference;  // offset 0x188
     GameCore::Definition::GreatWorkReferenceCollection m_GreatWorkCollection;  // offset 0x190
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GreatPersonIndividualActionRequiresCityGreatWorkObjectTypeReferencePropertyBuilder

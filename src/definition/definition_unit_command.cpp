@@ -29,10 +29,6 @@ uint32 GameCore::Definition::UnitCommand::GetCollectionIndex() const {
 void GameCore::Definition::UnitCommand::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x23136a0";
 }
-// XP2 pending 0x2313bd0
-uint32 GameCore::Definition::UnitCommand::GetTypeHash() const {
-    throw "TODO: reconstruct 0x2313bd0";
-}
 // XP2 pending 0x231efe0
 const char * GameCore::Definition::UnitCommand::GetTypeName() const {
     throw "TODO: reconstruct 0x231efe0";
@@ -84,10 +80,6 @@ void GameCore::Definition::UnitCommand::SetIcon(const char * icon) {
 // XP2 pending 0x221caf0
 void GameCore::Definition::UnitCommand::SetInterfaceMode(const char * interfaceMode) {
     throw "TODO: reconstruct 0x221caf0";
-}
-// XP2 pending 0x2d92740
-int32 GameCore::Definition::UnitCommand::GetMaxEra() const {
-    throw "TODO: reconstruct 0x2d92740";
 }
 // XP2 pending 0x22759b0
 void GameCore::Definition::UnitCommand::SetMaxEra(int32 maxEra) {

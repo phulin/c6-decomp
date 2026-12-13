@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GovernorReplace : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x2b0d5c0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GovernorReplace
-namespace GameCore::Definition {
-class GovernorReplace : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22373d0
     GovernorReplace();
     // XP2 declaration 0x227cae0
@@ -22,8 +29,6 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2237430
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2b0d5c0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22d74f0
     void SetCollectionIndex(uint32 index);
     // No separate body
@@ -46,14 +51,13 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_ReplacesGovernorType;  // offset 0x18
     String::Basic m_UniqueGovernorType;  // offset 0x20
     const GameCore::Definition::Governor * m_BaseGovernorReference;  // offset 0x28
     const GameCore::Definition::Governor * m_ReplacementGovernorReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GovernorReplaceBaseGovernorReferencePropertyBuilder

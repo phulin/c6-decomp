@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class RandomAgendaInEra : public IProperties {
+public:
+    std::int32_t m_NumAgendas{};
+
+    // Linux XP2 RVA 0x29fba20
+    [[nodiscard]] std::int32_t GetNumAgendas() const { return m_NumAgendas; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomAgendaInEra
-namespace GameCore::Definition {
-class RandomAgendaInEra : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2244a80
     RandomAgendaInEra();
     // XP2 declaration 0x227f2b0
@@ -36,8 +43,6 @@ public:
     uint32 GetEraTypeHash() const;
     // XP2 declaration 0x2208230
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x29fba20  stock definition
-    int32 GetNumAgendas() const;
     // XP2 declaration 0x2244b00
     void SetNumAgendas(int32 numAgendas);
     // No separate body
@@ -62,15 +67,14 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_EraTypeHash;  // offset 0x18
-    int32 m_NumAgendas;  // offset 0x1c
     String::Basic m_EraType;  // offset 0x20
     String::Basic m_VisibilityType;  // offset 0x28
     GameCore::Definition::AgendaTagReferenceCollection m_AgendaTagCollection;  // offset 0x30
     const GameCore::Definition::Era * m_EraReference;  // offset 0x48
     const GameCore::Definition::Visibility * m_VisibilityReference;  // offset 0x50
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomAgendaInEraAgendaTagCollectionPropertyBuilder

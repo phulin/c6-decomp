@@ -1,0 +1,6 @@
+rva	implementation	test	status	limits
+0x26411d0	GameCore::Definition::IProperties::IProperties	tests/definition/definition_i_properties.cpp main	implemented	Supplied property map and standard allocation.
+0x26411f0	GameCore::Definition::IProperties::~IProperties	tests/definition/definition_i_properties.cpp main	implemented	Supplied property map and standard allocation.
+0x2641210	GameCore::Definition::IProperties::operator delete	tests/definition/definition_i_properties.cpp main	implemented	Supplied property map and standard allocation.
+0x2641230	GameCore::Definition::IProperties::GetProperty	tests/definition/definition_i_properties.cpp main	implemented	Supplied property map and standard allocation.
+0x2641250	GameCore::Definition::IProperties::FindProperty	tests/definition/definition_i_properties.cpp main	implemented	Supplied property map and standard allocation.

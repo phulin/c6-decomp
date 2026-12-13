@@ -21,17 +21,9 @@ int32 GameCore::Definition::Religion::GetDatabaseRowId() const {
 void GameCore::Definition::Religion::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22463a0";
 }
-// XP2 pending 0x217a490
-uint32 GameCore::Definition::Religion::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x217a490";
-}
 // XP2 pending 0x22fb990
 void GameCore::Definition::Religion::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22fb990";
-}
-// XP2 pending 0x217a740
-uint32 GameCore::Definition::Religion::GetTypeHash() const {
-    throw "TODO: reconstruct 0x217a740";
 }
 // XP2 pending 0x231dcc0
 const char * GameCore::Definition::Religion::GetTypeName() const {
@@ -60,10 +52,6 @@ void GameCore::Definition::Religion::SetIsPantheon(bool pantheon) {
 // XP2 pending 0x29074a0
 const char * GameCore::Definition::Religion::GetReligionType() const {
     throw "TODO: reconstruct 0x29074a0";
-}
-// XP2 pending 0x2907750
-uint32 GameCore::Definition::Religion::GetReligionTypeHash() const {
-    throw "TODO: reconstruct 0x2907750";
 }
 // XP2 pending 0x220a0d0
 void GameCore::Definition::Religion::SetReligionType(const char * religionType) {

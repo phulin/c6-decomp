@@ -29,25 +29,13 @@ void GameCore::Definition::Project_GreatPersonPoint::SetCollectionIndex(uint32 i
 void GameCore::Definition::Project_GreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
     throw "TODO: reconstruct 0x22069a0";
 }
-// XP2 pending 0x2b148a0
-uint32 GameCore::Definition::Project_GreatPersonPoint::GetPointProgressionModelHash() const {
-    throw "TODO: reconstruct 0x2b148a0";
-}
 // XP2 pending 0x22069c0
 void GameCore::Definition::Project_GreatPersonPoint::SetPointProgressionModel(const char * pointProgressionModel) {
     throw "TODO: reconstruct 0x22069c0";
 }
-// XP2 pending 0x21d60d0
-int32 GameCore::Definition::Project_GreatPersonPoint::GetPointProgressionParam1() const {
-    throw "TODO: reconstruct 0x21d60d0";
-}
 // XP2 pending 0x22432e0
 void GameCore::Definition::Project_GreatPersonPoint::SetPointProgressionParam1(int32 pointProgressionParam1) {
     throw "TODO: reconstruct 0x22432e0";
-}
-// XP2 pending 0x21d60c0
-int32 GameCore::Definition::Project_GreatPersonPoint::GetPoints() const {
-    throw "TODO: reconstruct 0x21d60c0";
 }
 // XP2 pending 0x22432f0
 void GameCore::Definition::Project_GreatPersonPoint::SetPoints(int32 points) {

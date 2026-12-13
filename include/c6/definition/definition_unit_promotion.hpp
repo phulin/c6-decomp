@@ -1,10 +1,23 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class UnitPromotion : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_UnitPromotionTypeHash{};
+    std::uint32_t m_PromotionClassHash{};
+
+    // Linux XP2 RVA 0x20b44c0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2bab250
+    [[nodiscard]] std::uint32_t GetPromotionClassHash() const { return m_PromotionClassHash; }
+    // Linux XP2 RVA 0x2315440
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_UnitPromotionTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitPromotion
-namespace GameCore::Definition {
-class UnitPromotion : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22761c0
     UnitPromotion();
     // XP2 declaration 0x22817f0
@@ -22,12 +35,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2276280
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x20b44c0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x2314f10
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2315440  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231f0f0  stock catalog-id
     const char * GetTypeName() const;
     // No separate body
@@ -48,8 +57,6 @@ public:
     void SetName(const char * name);
     // XP2 declaration 0x2baa490  stock definition
     const char * GetPromotionClass() const;
-    // XP2 declaration 0x2bab250  stock definition
-    uint32 GetPromotionClassHash() const;
     // XP2 declaration 0x221d980
     void SetPromotionClass(const char * promotionClass);
     // No separate body
@@ -74,9 +81,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_UnitPromotionTypeHash;  // offset 0x18
-    uint32 m_PromotionClassHash;  // offset 0x1c
     int32 m_Column;  // offset 0x20
     int32 m_Level;  // offset 0x24
     String::Basic m_UnitPromotionType;  // offset 0x28
@@ -86,9 +90,9 @@ private:
     String::Basic m_Name;  // offset 0x58
     GameCore::Definition::UnitPromotionPrereqReferenceCollection m_PrereqUnitPromotionCollection;  // offset 0x60
     const GameCore::Definition::UnitPromotionClass * m_PromotionClassReference;  // offset 0x78
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitPromotionCollectionBuilder

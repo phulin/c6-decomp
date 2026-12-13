@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class RandomEvent_Feature : public IProperties {
+public:
+    std::uint32_t m_FeatureTypeHash{};
+    std::uint32_t m_RandomEventTypeHash{};
+
+    // Linux XP2 RVA 0x29749e0
+    [[nodiscard]] std::uint32_t GetFeatureTypeHash() const { return m_FeatureTypeHash; }
+    // Linux XP2 RVA 0x29749d0
+    [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomEvent_Feature
-namespace GameCore::Definition {
-class RandomEvent_Feature : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2245d80
     RandomEvent_Feature();
     // XP2 declaration 0x227f630
@@ -28,14 +38,10 @@ public:
     void SetCollectionIndex(uint32 index);
     // No separate body
     const char * GetFeatureType() const;
-    // XP2 declaration 0x29749e0  stock definition
-    uint32 GetFeatureTypeHash() const;
     // XP2 declaration 0x22090f0
     void SetFeatureType(const char * featureType);
     // No separate body
     const char * GetRandomEventType() const;
-    // XP2 declaration 0x29749d0  stock definition
-    uint32 GetRandomEventTypeHash() const;
     // XP2 declaration 0x2209130
     void SetRandomEventType(const char * randomEventType);
     // XP2 declaration 0x231da80
@@ -43,13 +49,11 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_FeatureTypeHash;  // offset 0x18
-    uint32 m_RandomEventTypeHash;  // offset 0x1c
     String::Basic m_FeatureType;  // offset 0x20
     String::Basic m_RandomEventType;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomEvent_FeatureCollectionBuilder

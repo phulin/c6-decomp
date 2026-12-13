@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class PseudoYield : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_PseudoYieldTypeHash{};
+
+    // Linux XP2 RVA 0x1fe4ca0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x1ff8340
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_PseudoYieldTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::PseudoYield
-namespace GameCore::Definition {
-class PseudoYield : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22441b0
     PseudoYield();
     // XP2 declaration 0x227f000
@@ -22,12 +32,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x22441f0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x1fe4ca0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22f5130
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x1ff8340
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231d810
     const char * GetTypeName() const;
     // XP2 declaration 0x206f390
@@ -44,13 +50,11 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_PseudoYieldTypeHash;  // offset 0x18
     float m_DefaultValue;  // offset 0x1c
     String::Basic m_PseudoYieldType;  // offset 0x20
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::PseudoYieldCollectionBuilder

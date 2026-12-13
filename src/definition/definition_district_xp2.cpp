@@ -21,17 +21,9 @@ void GameCore::Definition::District_XP2::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::District_XP2::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c4570";
 }
-// XP2 pending 0x21d6dd0
-uint32 GameCore::Definition::District_XP2::GetTypeHash() const {
-    throw "TODO: reconstruct 0x21d6dd0";
-}
 // XP2 pending 0x231bb30
 const char * GameCore::Definition::District_XP2::GetTypeName() const {
     throw "TODO: reconstruct 0x231bb30";
-}
-// XP2 pending 0x2921af0
-int32 GameCore::Definition::District_XP2::GetAttackRange() const {
-    throw "TODO: reconstruct 0x2921af0";
 }
 // XP2 pending 0x2230e80
 void GameCore::Definition::District_XP2::SetAttackRange(int32 attackRange) {
@@ -44,10 +36,6 @@ bool GameCore::Definition::District_XP2::IsCanal() const {
 // XP2 pending 0x2230e90
 void GameCore::Definition::District_XP2::SetIsCanal(bool canal) {
     throw "TODO: reconstruct 0x2230e90";
-}
-// XP2 pending 0x288c610
-uint32 GameCore::Definition::District_XP2::GetDistrictTypeHash() const {
-    throw "TODO: reconstruct 0x288c610";
 }
 // XP2 pending 0x21f5be0
 void GameCore::Definition::District_XP2::SetDistrictType(const char * districtType) {

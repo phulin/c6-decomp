@@ -29,10 +29,6 @@ const char * GameCore::Definition::Building_BuildChargeProduction::GetBuildingTy
 void GameCore::Definition::Building_BuildChargeProduction::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21eda60";
 }
-// XP2 pending 0x2d7ef40
-int32 GameCore::Definition::Building_BuildChargeProduction::GetPercentProductionPerCharge() const {
-    throw "TODO: reconstruct 0x2d7ef40";
-}
 // XP2 pending 0x2226f20
 void GameCore::Definition::Building_BuildChargeProduction::SetPercentProductionPerCharge(int32 percentProductionPerCharge) {
     throw "TODO: reconstruct 0x2226f20";

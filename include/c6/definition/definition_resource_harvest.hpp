@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Resource_Harvest : public IProperties {
+public:
+    std::uint32_t m_YieldTypeHash{};
+    std::int32_t m_Amount{};
+
+    // Linux XP2 RVA 0x21d6800
+    [[nodiscard]] std::int32_t GetAmount() const { return m_Amount; }
+    // Linux XP2 RVA 0x2bcd370
+    [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Resource_Harvest
-namespace GameCore::Definition {
-class Resource_Harvest : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x226c960
     Resource_Harvest();
     // XP2 declaration 0x227fe40
@@ -26,8 +36,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22fe7f0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x21d6800  stock definition
-    int32 GetAmount() const;
     // XP2 declaration 0x226c9f0
     void SetAmount(int32 amount);
     // No separate body
@@ -40,8 +48,6 @@ public:
     void SetResourceType(const char * resourceType);
     // No separate body
     const char * GetYieldType() const;
-    // XP2 declaration 0x2bcd370  stock definition
-    uint32 GetYieldTypeHash() const;
     // XP2 declaration 0x2215e40
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x26d1530  stock definition
@@ -57,16 +63,14 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_YieldTypeHash;  // offset 0x18
-    int32 m_Amount;  // offset 0x1c
     String::Basic m_ResourceType;  // offset 0x20
     String::Basic m_YieldType;  // offset 0x28
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqTech;  // offset 0x30
     const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x40
     const GameCore::Definition::Yield * m_YieldReference;  // offset 0x48
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Resource_HarvestCollectionBuilder

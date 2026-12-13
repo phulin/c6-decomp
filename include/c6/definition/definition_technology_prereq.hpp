@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class TechnologyPrereq : public IProperties {
+public:
+    std::int32_t m_DatabaseRowId{};
+
+    // Linux XP2 RVA 0x2271b00
+    void SetDatabaseRowId(std::int32_t value) { m_DatabaseRowId = value; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::TechnologyPrereq
-namespace GameCore::Definition {
-class TechnologyPrereq : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2271aa0
     TechnologyPrereq();
     // XP2 declaration 0x2280be0
@@ -20,8 +27,6 @@ public:
     GameCore::Definition::TechnologyPrereq & operator=(GameCore::Definition::TechnologyPrereq &&);
     // XP2 declaration 0x2322440
     int32 GetDatabaseRowId() const;
-    // XP2 declaration 0x2271b00
-    void SetDatabaseRowId(int32 rowId);
     // No separate body
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x230ae90
@@ -45,15 +50,14 @@ public:
     // XP2 declaration 0x231e920
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 private:
-    int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_PrereqTech;  // offset 0x18
     String::Basic m_Technology;  // offset 0x20
     const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x28
     const GameCore::Definition::Technology * m_TechnologyReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::TechnologyPrereqPrereqTechReferencePropertyBuilder

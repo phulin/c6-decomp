@@ -33,10 +33,6 @@ void GameCore::Definition::AgendaPreferredLeader::SetAgendaType(const char * age
 void GameCore::Definition::AgendaPreferredLeader::SetLeaderType(const char * leaderType) {
     throw "TODO: reconstruct 0x21e8200";
 }
-// XP2 pending 0x29fbcb0
-int32 GameCore::Definition::AgendaPreferredLeader::GetPercentageChance() const {
-    throw "TODO: reconstruct 0x29fbcb0";
-}
 // XP2 pending 0x2220d90
 void GameCore::Definition::AgendaPreferredLeader::SetPercentageChance(int32 percentageChance) {
     throw "TODO: reconstruct 0x2220d90";

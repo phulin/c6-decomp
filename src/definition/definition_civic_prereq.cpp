@@ -17,10 +17,6 @@ GameCore::Definition::CivicPrereq::~CivicPrereq() {
 int32 GameCore::Definition::CivicPrereq::GetDatabaseRowId() const {
     throw "TODO: reconstruct 0x2288f60";
 }
-// XP2 pending 0x2229570
-void GameCore::Definition::CivicPrereq::SetDatabaseRowId(int32 rowId) {
-    throw "TODO: reconstruct 0x2229570";
-}
 // XP2 pending 0x22b6ee0
 void GameCore::Definition::CivicPrereq::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b6ee0";

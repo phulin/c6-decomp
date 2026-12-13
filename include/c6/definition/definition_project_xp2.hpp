@@ -1,10 +1,23 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Project_XP2 : public IProperties {
+public:
+    std::uint32_t m_ProjectTypeHash{};
+    std::int32_t m_ReligiousPressureModifier{};
+    std::int32_t m_RequiredPowerWhileActive{};
+
+    // Linux XP2 RVA 0x28c5370
+    [[nodiscard]] std::int32_t GetReligiousPressureModifier() const { return m_ReligiousPressureModifier; }
+    // Linux XP2 RVA 0x28c0370
+    [[nodiscard]] std::int32_t GetRequiredPowerWhileActive() const { return m_RequiredPowerWhileActive; }
+    // Linux XP2 RVA 0x1fe84f0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ProjectTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_XP2
-namespace GameCore::Definition {
-class Project_XP2 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2243880
     Project_XP2();
     // XP2 declaration 0x227ee60
@@ -26,8 +39,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22f32b0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x1fe84f0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231d6b0
     const char * GetTypeName() const;
     // XP2 declaration 0x21d6190
@@ -50,8 +61,6 @@ public:
     uint32 GetProjectTypeHash() const;
     // XP2 declaration 0x22070a0
     void SetProjectType(const char * projectType);
-    // XP2 declaration 0x28c5370  stock definition
-    int32 GetReligiousPressureModifier() const;
     // XP2 declaration 0x2243960
     void SetReligiousPressureModifier(int32 religiousPressureModifier);
     // No separate body
@@ -60,8 +69,6 @@ public:
     uint32 GetRequiredBuildingHash() const;
     // XP2 declaration 0x22070e0
     void SetRequiredBuilding(const char * requiredBuilding);
-    // XP2 declaration 0x28c0370  stock definition
-    int32 GetRequiredPowerWhileActive() const;
     // XP2 declaration 0x2243970
     void SetRequiredPowerWhileActive(int32 requiredPowerWhileActive);
     // XP2 declaration 0x1fe2860  stock definition
@@ -89,11 +96,8 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_ProjectTypeHash;  // offset 0x18
     uint32 m_CreateBuildingHash;  // offset 0x1c
     uint32 m_RequiredBuildingHash;  // offset 0x20
-    int32 m_ReligiousPressureModifier;  // offset 0x24
-    int32 m_RequiredPowerWhileActive;  // offset 0x28
     GameCore::Optional<int> m_MaxSimultaneousInstances;  // offset 0x2c
     String::Basic m_ProjectType;  // offset 0x38
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_CreateBuilding;  // offset 0x40
@@ -104,9 +108,9 @@ private:
     const GameCore::Definition::Building * m_CreateBuildingReference;  // offset 0x80
     GameCore::Definition::EmergencyScoreSourceReferenceCollection m_EmergencyScoreCollectionReference;  // offset 0x88
     const GameCore::Definition::Building * m_RequiredBuildingReference;  // offset 0xa0
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_XP2BuildingCostCollectionReferencePropertyBuilder

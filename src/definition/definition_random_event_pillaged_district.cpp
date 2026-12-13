@@ -21,17 +21,9 @@ void GameCore::Definition::RandomEvent_PillagedDistrict::SetDatabaseRowId(int32 
 void GameCore::Definition::RandomEvent_PillagedDistrict::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22fa540";
 }
-// XP2 pending 0x2a138e0
-uint32 GameCore::Definition::RandomEvent_PillagedDistrict::GetDistrictTypeHash() const {
-    throw "TODO: reconstruct 0x2a138e0";
-}
 // XP2 pending 0x2209900
 void GameCore::Definition::RandomEvent_PillagedDistrict::SetDistrictType(const char * districtType) {
     throw "TODO: reconstruct 0x2209900";
-}
-// XP2 pending 0x2a138d0
-uint32 GameCore::Definition::RandomEvent_PillagedDistrict::GetRandomEventTypeHash() const {
-    throw "TODO: reconstruct 0x2a138d0";
 }
 // XP2 pending 0x2209940
 void GameCore::Definition::RandomEvent_PillagedDistrict::SetRandomEventType(const char * randomEventType) {

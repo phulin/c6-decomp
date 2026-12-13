@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class ResolutionEffect : public IProperties {
+public:
+    std::int32_t m_WhichEffect{};
+
+    // Linux XP2 RVA 0x242c490
+    [[nodiscard]] std::int32_t GetWhichEffect() const { return m_WhichEffect; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::ResolutionEffect
-namespace GameCore::Definition {
-class ResolutionEffect : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x226b470
     ResolutionEffect();
     // XP2 declaration 0x227fad0
@@ -38,8 +45,6 @@ public:
     const char * GetResolutionType() const;
     // XP2 declaration 0x2215040
     void SetResolutionType(const char * resolutionType);
-    // XP2 declaration 0x242c490  stock definition
-    int32 GetWhichEffect() const;
     // XP2 declaration 0x226b4f0
     void SetWhichEffect(int32 whichEffect);
     // XP2 declaration 0x231dd50
@@ -48,12 +53,11 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     int32 m_ResolutionEffectId;  // offset 0x18
-    int32 m_WhichEffect;  // offset 0x1c
     String::Basic m_ModifierId;  // offset 0x20
     String::Basic m_ResolutionType;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::ResolutionEffectCollectionBuilder

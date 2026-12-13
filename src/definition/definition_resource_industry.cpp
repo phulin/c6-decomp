@@ -21,10 +21,6 @@ void GameCore::Definition::ResourceIndustry::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::ResourceIndustry::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2300240";
 }
-// XP2 pending 0x2300770
-uint32 GameCore::Definition::ResourceIndustry::GetTypeHash() const {
-    throw "TODO: reconstruct 0x2300770";
-}
 // XP2 pending 0x231e070
 const char * GameCore::Definition::ResourceIndustry::GetTypeName() const {
     throw "TODO: reconstruct 0x231e070";

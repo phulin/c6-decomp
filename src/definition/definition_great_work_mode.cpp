@@ -21,10 +21,6 @@ void GameCore::Definition::GreatWork_MODE::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::GreatWork_MODE::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22d98a0";
 }
-// XP2 pending 0x22d9dd0
-uint32 GameCore::Definition::GreatWork_MODE::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22d9dd0";
-}
 // XP2 pending 0x231c830
 const char * GameCore::Definition::GreatWork_MODE::GetTypeName() const {
     throw "TODO: reconstruct 0x231c830";
@@ -32,10 +28,6 @@ const char * GameCore::Definition::GreatWork_MODE::GetTypeName() const {
 // XP2 pending 0x21fdf80
 void GameCore::Definition::GreatWork_MODE::SetGreatWorkType(const char * greatWorkType) {
     throw "TODO: reconstruct 0x21fdf80";
-}
-// XP2 pending 0x297aa40
-uint32 GameCore::Definition::GreatWork_MODE::GetRequiredGovernorHash() const {
-    throw "TODO: reconstruct 0x297aa40";
 }
 // XP2 pending 0x21fdfc0
 void GameCore::Definition::GreatWork_MODE::SetRequiredGovernor(const char * requiredGovernor) {

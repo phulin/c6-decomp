@@ -37,10 +37,6 @@ const char * GameCore::Definition::RandomAgendaInEra::GetTypeName() const {
 void GameCore::Definition::RandomAgendaInEra::SetEraType(const char * eraType) {
     throw "TODO: reconstruct 0x2208230";
 }
-// XP2 pending 0x29fba20
-int32 GameCore::Definition::RandomAgendaInEra::GetNumAgendas() const {
-    throw "TODO: reconstruct 0x29fba20";
-}
 // XP2 pending 0x2244b00
 void GameCore::Definition::RandomAgendaInEra::SetNumAgendas(int32 numAgendas) {
     throw "TODO: reconstruct 0x2244b00";

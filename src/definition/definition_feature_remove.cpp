@@ -29,10 +29,6 @@ void GameCore::Definition::Feature_Remove::SetCollectionIndex(uint32 index) {
 void GameCore::Definition::Feature_Remove::SetFeatureType(const char * featureType) {
     throw "TODO: reconstruct 0x21f9430";
 }
-// XP2 pending 0x21d67c0
-int32 GameCore::Definition::Feature_Remove::GetYield() const {
-    throw "TODO: reconstruct 0x21d67c0";
-}
 // XP2 pending 0x2234bb0
 void GameCore::Definition::Feature_Remove::SetYield(int32 yield) {
     throw "TODO: reconstruct 0x2234bb0";

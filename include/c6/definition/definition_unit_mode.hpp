@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Unit_MODE : public IProperties {
+public:
+    std::uint32_t m_UnitTypeHash{};
+    std::int32_t m_ActionCharges{};
+
+    // Linux XP2 RVA 0x21d64a0
+    [[nodiscard]] std::int32_t GetActionCharges() const { return m_ActionCharges; }
+    // Linux XP2 RVA 0x21d7440
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_UnitTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Unit_MODE
-namespace GameCore::Definition {
-class Unit_MODE : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2277230
     Unit_MODE();
     // XP2 declaration 0x2281ae0
@@ -26,12 +36,8 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x23101f0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x21d7440  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231ed50
     const char * GetTypeName() const;
-    // XP2 declaration 0x21d64a0  stock definition
-    int32 GetActionCharges() const;
     // XP2 declaration 0x2277280
     void SetActionCharges(int32 actionCharges);
     // No separate body
@@ -45,12 +51,10 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_UnitTypeHash;  // offset 0x18
-    int32 m_ActionCharges;  // offset 0x1c
     String::Basic m_UnitType;  // offset 0x20
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Unit_MODECollectionBuilder

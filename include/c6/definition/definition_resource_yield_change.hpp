@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Resource_YieldChange : public IProperties {
+public:
+    std::int32_t m_YieldChange{};
+
+    // Linux XP2 RVA 0x21d6850
+    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Resource_YieldChange
-namespace GameCore::Definition {
-class Resource_YieldChange : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x226cf90
     Resource_YieldChange();
     // XP2 declaration 0x227ff80
@@ -30,8 +37,6 @@ public:
     const char * GetResourceType() const;
     // XP2 declaration 0x2216720
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x21d6850  stock definition
-    int32 GetYieldChange() const;
     // XP2 declaration 0x226d000
     void SetYieldChange(int32 yieldChange);
     // No separate body
@@ -47,13 +52,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_YieldChange;  // offset 0x18
     String::Basic m_ResourceType;  // offset 0x20
     String::Basic m_YieldType;  // offset 0x28
     const GameCore::Definition::Yield * m_YieldReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Resource_YieldChangeCollectionBuilder

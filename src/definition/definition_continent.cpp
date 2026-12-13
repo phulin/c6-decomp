@@ -17,17 +17,9 @@ GameCore::Definition::Continent::~Continent() {
 void GameCore::Definition::Continent::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x222b490";
 }
-// XP2 pending 0x295bd10
-uint32 GameCore::Definition::Continent::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x295bd10";
-}
 // XP2 pending 0x22ba790
 void GameCore::Definition::Continent::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22ba790";
-}
-// XP2 pending 0x22bacc0
-uint32 GameCore::Definition::Continent::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22bacc0";
 }
 // XP2 pending 0x231b5a0
 const char * GameCore::Definition::Continent::GetTypeName() const {

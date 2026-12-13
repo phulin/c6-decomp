@@ -21,17 +21,9 @@ int32 GameCore::Definition::UnitPromotion::GetDatabaseRowId() const {
 void GameCore::Definition::UnitPromotion::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2276280";
 }
-// XP2 pending 0x20b44c0
-uint32 GameCore::Definition::UnitPromotion::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x20b44c0";
-}
 // XP2 pending 0x2314f10
 void GameCore::Definition::UnitPromotion::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2314f10";
-}
-// XP2 pending 0x2315440
-uint32 GameCore::Definition::UnitPromotion::GetTypeHash() const {
-    throw "TODO: reconstruct 0x2315440";
 }
 // XP2 pending 0x231f0f0
 const char * GameCore::Definition::UnitPromotion::GetTypeName() const {
@@ -64,10 +56,6 @@ void GameCore::Definition::UnitPromotion::SetName(const char * name) {
 // XP2 pending 0x2baa490
 const char * GameCore::Definition::UnitPromotion::GetPromotionClass() const {
     throw "TODO: reconstruct 0x2baa490";
-}
-// XP2 pending 0x2bab250
-uint32 GameCore::Definition::UnitPromotion::GetPromotionClassHash() const {
-    throw "TODO: reconstruct 0x2bab250";
 }
 // XP2 pending 0x221d980
 void GameCore::Definition::UnitPromotion::SetPromotionClass(const char * promotionClass) {

@@ -26,20 +26,10 @@ void test_0x22f9340() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22f9340";
 }
-// XP2 test 0x2a13960
-void test_0x2a13960() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a13960";
-}
 // XP2 test 0x2208fb0
 void test_0x2208fb0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2208fb0";
-}
-// XP2 test 0x2a13950
-void test_0x2a13950() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a13950";
 }
 // XP2 test 0x2208ff0
 void test_0x2208ff0() {

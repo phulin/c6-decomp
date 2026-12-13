@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class BarbarianTribe_ExtraUnit : public IProperties {
+public:
+    std::uint32_t m_TribeTypeHash{};
+    std::int32_t m_Number{};
+
+    // Linux XP2 RVA 0x28298e0
+    [[nodiscard]] std::int32_t GetNumber() const { return m_Number; }
+    // Linux XP2 RVA 0x28298b0
+    [[nodiscard]] std::uint32_t GetTribeTypeHash() const { return m_TribeTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::BarbarianTribe_ExtraUnit
-namespace GameCore::Definition {
-class BarbarianTribe_ExtraUnit : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2222910
     BarbarianTribe_ExtraUnit();
     // XP2 declaration 0x22789c0
@@ -26,14 +36,10 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22ac900
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x28298e0  stock definition
-    int32 GetNumber() const;
     // XP2 declaration 0x2222980
     void SetNumber(int32 number);
     // No separate body
     const char * GetTribeType() const;
-    // XP2 declaration 0x28298b0  stock definition
-    uint32 GetTribeTypeHash() const;
     // XP2 declaration 0x21ea630
     void SetTribeType(const char * tribeType);
     // XP2 declaration 0x28298d0  stock definition
@@ -47,14 +53,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_TribeTypeHash;  // offset 0x18
     uint32 m_UnitTypeHash;  // offset 0x1c
-    int32 m_Number;  // offset 0x20
     String::Basic m_TribeType;  // offset 0x28
     String::Basic m_UnitType;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::BarbarianTribe_ExtraUnitCollectionBuilder

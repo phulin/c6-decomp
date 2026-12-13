@@ -25,10 +25,6 @@ void GameCore::Definition::ProjectPrereq::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::ProjectPrereq::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f3db0";
 }
-// XP2 pending 0x285fd60
-int32 GameCore::Definition::ProjectPrereq::GetMinimumPlayerInstances() const {
-    throw "TODO: reconstruct 0x285fd60";
-}
 // XP2 pending 0x2242dd0
 void GameCore::Definition::ProjectPrereq::SetMinimumPlayerInstances(int32 minimumPlayerInstances) {
     throw "TODO: reconstruct 0x2242dd0";

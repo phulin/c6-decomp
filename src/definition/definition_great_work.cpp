@@ -21,17 +21,9 @@ int32 GameCore::Definition::GreatWork::GetDatabaseRowId() const {
 void GameCore::Definition::GreatWork::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22389a0";
 }
-// XP2 pending 0x264cd10
-uint32 GameCore::Definition::GreatWork::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x264cd10";
-}
 // XP2 pending 0x22d8840
 void GameCore::Definition::GreatWork::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22d8840";
-}
-// XP2 pending 0x22d8d70
-uint32 GameCore::Definition::GreatWork::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22d8d70";
 }
 // XP2 pending 0x231c770
 const char * GameCore::Definition::GreatWork::GetTypeName() const {
@@ -57,10 +49,6 @@ void GameCore::Definition::GreatWork::SetGreatPersonIndividualType(const char * 
 const char * GameCore::Definition::GreatWork::GetGreatWorkObjectType() const {
     throw "TODO: reconstruct 0x2869ba0";
 }
-// XP2 pending 0x264cd00
-uint32 GameCore::Definition::GreatWork::GetGreatWorkObjectTypeHash() const {
-    throw "TODO: reconstruct 0x264cd00";
-}
 // XP2 pending 0x21fd560
 void GameCore::Definition::GreatWork::SetGreatWorkObjectType(const char * greatWorkObjectType) {
     throw "TODO: reconstruct 0x21fd560";
@@ -68,10 +56,6 @@ void GameCore::Definition::GreatWork::SetGreatWorkObjectType(const char * greatW
 // XP2 pending 0x242fb70
 const char * GameCore::Definition::GreatWork::GetGreatWorkType() const {
     throw "TODO: reconstruct 0x242fb70";
-}
-// XP2 pending 0x297aa30
-uint32 GameCore::Definition::GreatWork::GetGreatWorkTypeHash() const {
-    throw "TODO: reconstruct 0x297aa30";
 }
 // XP2 pending 0x21fd5a0
 void GameCore::Definition::GreatWork::SetGreatWorkType(const char * greatWorkType) {
@@ -92,10 +76,6 @@ void GameCore::Definition::GreatWork::SetName(const char * name) {
 // XP2 pending 0x21fd660
 void GameCore::Definition::GreatWork::SetQuote(const char * quote) {
     throw "TODO: reconstruct 0x21fd660";
-}
-// XP2 pending 0x2059310
-int32 GameCore::Definition::GreatWork::GetTourism() const {
-    throw "TODO: reconstruct 0x2059310";
 }
 // XP2 pending 0x22389b0
 void GameCore::Definition::GreatWork::SetTourism(int32 tourism) {

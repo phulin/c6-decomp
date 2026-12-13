@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class AppealHousingChange : public IProperties {
+public:
+    std::int32_t m_AppealChange{};
+    std::int32_t m_MinimumValue{};
+
+    // Linux XP2 RVA 0x288c710
+    [[nodiscard]] std::int32_t GetAppealChange() const { return m_AppealChange; }
+    // Linux XP2 RVA 0x288c700
+    [[nodiscard]] std::int32_t GetMinimumValue() const { return m_MinimumValue; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::AppealHousingChange
-namespace GameCore::Definition {
-class AppealHousingChange : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2221b30
     AppealHousingChange();
     // XP2 declaration 0x22786a0
@@ -26,8 +36,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22ab5a0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x288c710  stock definition
-    int32 GetAppealChange() const;
     // XP2 declaration 0x2221ba0
     void SetAppealChange(int32 appealChange);
     // No separate body
@@ -38,8 +46,6 @@ public:
     const char * GetDistrictType() const;
     // XP2 declaration 0x21e92f0
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x288c700  stock definition
-    int32 GetMinimumValue() const;
     // XP2 declaration 0x2221bb0
     void SetMinimumValue(int32 minimumValue);
     // XP2 declaration 0x231acb0
@@ -47,13 +53,11 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_AppealChange;  // offset 0x18
-    int32 m_MinimumValue;  // offset 0x1c
     String::Basic m_Description;  // offset 0x20
     String::Basic m_DistrictType;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::AppealHousingChangeCollectionBuilder

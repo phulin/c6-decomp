@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Happiness_XP1 : public IProperties {
+public:
+    std::uint32_t m_HappinessTypeHash{};
+    std::int32_t m_IdentityPerTurnChange{};
+
+    // Linux XP2 RVA 0x2be5940
+    [[nodiscard]] std::int32_t GetIdentityPerTurnChange() const { return m_IdentityPerTurnChange; }
+    // Linux XP2 RVA 0x22dc770
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_HappinessTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Happiness_XP1
-namespace GameCore::Definition {
-class Happiness_XP1 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22398c0
     Happiness_XP1();
     // XP2 declaration 0x227d150
@@ -26,8 +36,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22dc240
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22dc770  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231c9d0
     const char * GetTypeName() const;
     // No separate body
@@ -36,8 +44,6 @@ public:
     uint32 GetHappinessTypeHash() const;
     // XP2 declaration 0x21fe680
     void SetHappinessType(const char * happinessType);
-    // XP2 declaration 0x2be5940  stock definition
-    int32 GetIdentityPerTurnChange() const;
     // XP2 declaration 0x2239910
     void SetIdentityPerTurnChange(int32 identityPerTurnChange);
     // XP2 declaration 0x231c9a0
@@ -45,12 +51,10 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_HappinessTypeHash;  // offset 0x18
-    int32 m_IdentityPerTurnChange;  // offset 0x1c
     String::Basic m_HappinessType;  // offset 0x20
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Happiness_XP1CollectionBuilder

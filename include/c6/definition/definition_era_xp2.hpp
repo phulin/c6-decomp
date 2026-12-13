@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Era_XP2 : public IProperties {
+public:
+    std::uint32_t m_EraTypeHash{};
+    std::int32_t m_GrievanceDecayRate{};
+
+    // Linux XP2 RVA 0x29889e0
+    [[nodiscard]] std::int32_t GetGrievanceDecayRate() const { return m_GrievanceDecayRate; }
+    // Linux XP2 RVA 0x22c9a00
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EraTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Era_XP2
-namespace GameCore::Definition {
-class Era_XP2 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2232f10
     Era_XP2();
     // XP2 declaration 0x227bab0
@@ -26,8 +36,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22c94d0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22c9a00  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231be80
     const char * GetTypeName() const;
     // XP2 declaration 0x299e430  stock definition
@@ -40,8 +48,6 @@ public:
     uint32 GetEraTypeHash() const;
     // XP2 declaration 0x21f8110
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x29889e0  stock definition
-    int32 GetGrievanceDecayRate() const;
     // XP2 declaration 0x2232f80
     void SetGrievanceDecayRate(int32 grievanceDecayRate);
     // No separate body
@@ -57,15 +63,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_EraTypeHash;  // offset 0x18
-    int32 m_GrievanceDecayRate;  // offset 0x1c
     int32 m_TensionDecayRate;  // offset 0x20
     GameCore::Optional<int> m_EraScoreThresholdShift;  // offset 0x24
     GameCore::Optional<int> m_TradeRouteMinimumEndTurnChange;  // offset 0x2c
     String::Basic m_EraType;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Era_XP2CollectionBuilder

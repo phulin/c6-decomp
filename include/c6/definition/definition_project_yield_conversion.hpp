@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Project_YieldConversion : public IProperties {
+public:
+    std::int32_t m_PercentOfProductionRate{};
+
+    // Linux XP2 RVA 0x285f790
+    [[nodiscard]] std::int32_t GetPercentOfProductionRate() const { return m_PercentOfProductionRate; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_YieldConversion
-namespace GameCore::Definition {
-class Project_YieldConversion : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2243df0
     Project_YieldConversion();
     // XP2 declaration 0x227ef00
@@ -26,8 +33,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22f3ab0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x285f790  stock definition
-    int32 GetPercentOfProductionRate() const;
     // XP2 declaration 0x2243e60
     void SetPercentOfProductionRate(int32 percentOfProductionRate);
     // No separate body
@@ -51,14 +56,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_PercentOfProductionRate;  // offset 0x18
     String::Basic m_ProjectType;  // offset 0x20
     String::Basic m_YieldType;  // offset 0x28
     const GameCore::Definition::Project * m_ProjectReference;  // offset 0x30
     const GameCore::Definition::Yield * m_YieldReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_YieldConversionCollectionBuilder

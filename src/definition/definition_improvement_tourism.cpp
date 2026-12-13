@@ -25,10 +25,6 @@ void GameCore::Definition::Improvement_Tourism::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Improvement_Tourism::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22df1e0";
 }
-// XP2 pending 0x22df710
-uint32 GameCore::Definition::Improvement_Tourism::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22df710";
-}
 // XP2 pending 0x231cb20
 const char * GameCore::Definition::Improvement_Tourism::GetTypeName() const {
     throw "TODO: reconstruct 0x231cb20";
@@ -52,10 +48,6 @@ int32 GameCore::Definition::Improvement_Tourism::GetScalingFactor() const {
 // XP2 pending 0x223c160
 void GameCore::Definition::Improvement_Tourism::SetScalingFactor(int32 scalingFactor) {
     throw "TODO: reconstruct 0x223c160";
-}
-// XP2 pending 0x21d5e60
-uint32 GameCore::Definition::Improvement_Tourism::GetTourismSourceHash() const {
-    throw "TODO: reconstruct 0x21d5e60";
 }
 // XP2 pending 0x2200370
 void GameCore::Definition::Improvement_Tourism::SetTourismSource(const char * tourismSource) {

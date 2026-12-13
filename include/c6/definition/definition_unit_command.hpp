@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class UnitCommand : public IProperties {
+public:
+    std::uint32_t m_CommandTypeHash{};
+    std::int32_t m_MaxEra{};
+
+    // Linux XP2 RVA 0x2d92740
+    [[nodiscard]] std::int32_t GetMaxEra() const { return m_MaxEra; }
+    // Linux XP2 RVA 0x2313bd0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CommandTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitCommand
-namespace GameCore::Definition {
-class UnitCommand : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22757f0
     UnitCommand();
     // XP2 declaration 0x2281620
@@ -26,8 +36,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x23136a0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2313bd0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231efe0
     const char * GetTypeName() const;
     // No separate body
@@ -68,8 +76,6 @@ public:
     const char * GetInterfaceMode() const;
     // XP2 declaration 0x221caf0
     void SetInterfaceMode(const char * interfaceMode);
-    // XP2 declaration 0x2d92740  stock definition
-    int32 GetMaxEra() const;
     // XP2 declaration 0x22759b0
     void SetMaxEra(int32 maxEra);
     // No separate body
@@ -101,8 +107,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_CommandTypeHash;  // offset 0x18
-    int32 m_MaxEra;  // offset 0x1c
     String::Basic m_CommandType;  // offset 0x20
     String::Basic m_Description;  // offset 0x28
     String::Basic m_Icon;  // offset 0x30
@@ -118,9 +122,9 @@ private:
     bool m_VisibleInUI : 1;  // offset 0xb8
     const GameCore::Definition::Civic * m_PrereqCivicReference;  // offset 0xc0
     const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0xc8
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitCommandCollectionBuilder

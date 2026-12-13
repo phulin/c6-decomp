@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Improvement_YieldsOutsideTerritory : public IProperties {
+public:
+    std::uint32_t m_ImprovementTypeHash{};
+
+    // Linux XP2 RVA 0x289c440
+    [[nodiscard]] std::uint32_t GetImprovementTypeHash() const { return m_ImprovementTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_YieldsOutsideTerritory
-namespace GameCore::Definition {
-class Improvement_YieldsOutsideTerritory : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223d8b0
     Improvement_YieldsOutsideTerritory();
     // XP2 declaration 0x227da70
@@ -32,8 +39,6 @@ public:
     const char * GetTypeName() const;
     // No separate body
     const char * GetImprovementType() const;
-    // XP2 declaration 0x289c440  stock definition
-    uint32 GetImprovementTypeHash() const;
     // XP2 declaration 0x2201190
     void SetImprovementType(const char * improvementType);
     // XP2 declaration 0x231cc20
@@ -41,11 +46,10 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_ImprovementTypeHash;  // offset 0x18
     String::Basic m_ImprovementType;  // offset 0x20
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_YieldsOutsideTerritoryCollectionBuilder

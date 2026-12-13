@@ -17,25 +17,13 @@ GameCore::Definition::RealismSetting::~RealismSetting() {
 void GameCore::Definition::RealismSetting::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22462d0";
 }
-// XP2 pending 0x295df90
-uint32 GameCore::Definition::RealismSetting::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x295df90";
-}
 // XP2 pending 0x22fb160
 void GameCore::Definition::RealismSetting::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22fb160";
 }
-// XP2 pending 0x22fb690
-uint32 GameCore::Definition::RealismSetting::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22fb690";
-}
 // XP2 pending 0x231dc60
 const char * GameCore::Definition::RealismSetting::GetTypeName() const {
     throw "TODO: reconstruct 0x231dc60";
-}
-// XP2 pending 0x2973da0
-int32 GameCore::Definition::RealismSetting::GetClimateChangePoints() const {
-    throw "TODO: reconstruct 0x2973da0";
 }
 // XP2 pending 0x22462e0
 void GameCore::Definition::RealismSetting::SetClimateChangePoints(int32 climateChangePoints) {
@@ -56,10 +44,6 @@ const char * GameCore::Definition::RealismSetting::GetName() const {
 // XP2 pending 0x2209ef0
 void GameCore::Definition::RealismSetting::SetName(const char * name) {
     throw "TODO: reconstruct 0x2209ef0";
-}
-// XP2 pending 0x2a13740
-int32 GameCore::Definition::RealismSetting::GetPercentVolcanoesActive() const {
-    throw "TODO: reconstruct 0x2a13740";
 }
 // XP2 pending 0x2246300
 void GameCore::Definition::RealismSetting::SetPercentVolcanoesActive(int32 percentVolcanoesActive) {

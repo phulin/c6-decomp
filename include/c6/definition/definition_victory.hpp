@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Victory : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_VictoryTypeHash{};
+
+    // Linux XP2 RVA 0x206df20
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x23175b0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_VictoryTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Victory
-namespace GameCore::Definition {
-class Victory : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2277620
     Victory();
     // XP2 declaration 0x2281c30
@@ -22,12 +32,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2277700
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x206df20  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x2317080
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x23175b0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231f290  stock catalog-id
     const char * GetTypeName() const;
     // No separate body
@@ -76,8 +82,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_VictoryTypeHash;  // offset 0x18
     int32 m_CriticalPercentage;  // offset 0x1c
     String::Basic m_Blurb;  // offset 0x20
     String::Basic m_Name;  // offset 0x28
@@ -88,9 +92,9 @@ private:
     bool m_EnabledByDefault : 1;  // offset 0x60
     bool m_RequiresMultipleTeams : 1;  // offset 0x60
     GameCore::Optional<bool> m_OneMoreTurn;  // offset 0x61
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::VictoryCollectionBuilder

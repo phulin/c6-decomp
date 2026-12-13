@@ -21,25 +21,13 @@ int32 GameCore::Definition::Era::GetDatabaseRowId() const {
 void GameCore::Definition::Era::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2232220";
 }
-// XP2 pending 0x2059240
-uint32 GameCore::Definition::Era::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2059240";
-}
 // XP2 pending 0x22c8490
 void GameCore::Definition::Era::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c8490";
 }
-// XP2 pending 0x21df1a0
-uint32 GameCore::Definition::Era::GetTypeHash() const {
-    throw "TODO: reconstruct 0x21df1a0";
-}
 // XP2 pending 0x20e2c20
 const char * GameCore::Definition::Era::GetTypeName() const {
     throw "TODO: reconstruct 0x20e2c20";
-}
-// XP2 pending 0x20368d0
-int32 GameCore::Definition::Era::GetChronologyIndex() const {
-    throw "TODO: reconstruct 0x20368d0";
 }
 // XP2 pending 0x2232230
 void GameCore::Definition::Era::SetChronologyIndex(int32 chronologyIndex) {
@@ -48,10 +36,6 @@ void GameCore::Definition::Era::SetChronologyIndex(int32 chronologyIndex) {
 // XP2 pending 0x21f7a10
 void GameCore::Definition::Era::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x21f7a10";
-}
-// XP2 pending 0x2c2c4c0
-int32 GameCore::Definition::Era::GetEmbarkedUnitStrength() const {
-    throw "TODO: reconstruct 0x2c2c4c0";
 }
 // XP2 pending 0x2232240
 void GameCore::Definition::Era::SetEmbarkedUnitStrength(int32 embarkedUnitStrength) {
@@ -77,17 +61,9 @@ void GameCore::Definition::Era::SetEraTechBackgroundTextureOffsetX(int32 eraTech
 const char * GameCore::Definition::Era::GetEraType() const {
     throw "TODO: reconstruct 0x21e3c50";
 }
-// XP2 pending 0x24226e0
-uint32 GameCore::Definition::Era::GetEraTypeHash() const {
-    throw "TODO: reconstruct 0x24226e0";
-}
 // XP2 pending 0x21f7b30
 void GameCore::Definition::Era::SetEraType(const char * eraType) {
     throw "TODO: reconstruct 0x21f7b30";
-}
-// XP2 pending 0x29d4280
-int32 GameCore::Definition::Era::GetGreatPersonBaseCost() const {
-    throw "TODO: reconstruct 0x29d4280";
 }
 // XP2 pending 0x2232270
 void GameCore::Definition::Era::SetGreatPersonBaseCost(int32 greatPersonBaseCost) {
@@ -112,10 +88,6 @@ const char * GameCore::Definition::Era::GetWarmongerLevelDescription() const {
 // XP2 pending 0x21f7b90
 void GameCore::Definition::Era::SetWarmongerLevelDescription(const char * warmongerLevelDescription) {
     throw "TODO: reconstruct 0x21f7b90";
-}
-// XP2 pending 0x28e1270
-int32 GameCore::Definition::Era::GetWarmongerPoints() const {
-    throw "TODO: reconstruct 0x28e1270";
 }
 // XP2 pending 0x2232290
 void GameCore::Definition::Era::SetWarmongerPoints(int32 warmongerPoints) {

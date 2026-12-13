@@ -25,10 +25,6 @@ void GameCore::Definition::UnitRetreat_XP1::SetCollectionIndex(uint32 index) {
 const char * GameCore::Definition::UnitRetreat_XP1::GetBuildingType() const {
     throw "TODO: reconstruct 0x28e1360";
 }
-// XP2 pending 0x28e13b0
-uint32 GameCore::Definition::UnitRetreat_XP1::GetBuildingTypeHash() const {
-    throw "TODO: reconstruct 0x28e13b0";
-}
 // XP2 pending 0x221df90
 void GameCore::Definition::UnitRetreat_XP1::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x221df90";
@@ -37,10 +33,6 @@ void GameCore::Definition::UnitRetreat_XP1::SetBuildingType(const char * buildin
 const char * GameCore::Definition::UnitRetreat_XP1::GetImprovementType() const {
     throw "TODO: reconstruct 0x28e13c0";
 }
-// XP2 pending 0x28e1410
-uint32 GameCore::Definition::UnitRetreat_XP1::GetImprovementTypeHash() const {
-    throw "TODO: reconstruct 0x28e1410";
-}
 // XP2 pending 0x221e010
 void GameCore::Definition::UnitRetreat_XP1::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x221e010";
@@ -48,10 +40,6 @@ void GameCore::Definition::UnitRetreat_XP1::SetImprovementType(const char * impr
 // XP2 pending 0x221e090
 void GameCore::Definition::UnitRetreat_XP1::SetUnitRetreatType(const char * unitRetreatType) {
     throw "TODO: reconstruct 0x221e090";
-}
-// XP2 pending 0x28e05a0
-uint32 GameCore::Definition::UnitRetreat_XP1::GetUnitTypeHash() const {
-    throw "TODO: reconstruct 0x28e05a0";
 }
 // XP2 pending 0x221e0d0
 void GameCore::Definition::UnitRetreat_XP1::SetUnitType(const char * unitType) {

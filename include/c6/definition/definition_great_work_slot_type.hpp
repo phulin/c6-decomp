@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GreatWorkSlotType : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GreatWorkSlotTypeHash{};
+
+    // Linux XP2 RVA 0x205ae00
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22db710
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GreatWorkSlotTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GreatWorkSlotType
-namespace GameCore::Definition {
-class GreatWorkSlotType : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2239280
     GreatWorkSlotType();
     // XP2 declaration 0x227cf40
@@ -22,12 +32,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x22392c0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x205ae00  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22db1e0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22db710  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231c910
     const char * GetTypeName() const;
     // No separate body
@@ -40,12 +46,10 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_GreatWorkSlotTypeHash;  // offset 0x18
     String::Basic m_GreatWorkSlotType;  // offset 0x20
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GreatWorkSlotTypeCollectionBuilder

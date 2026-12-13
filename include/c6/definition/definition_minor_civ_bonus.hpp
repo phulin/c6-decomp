@@ -1,10 +1,22 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class MinorCivBonus : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_MinorCivBonusTypeHash{};
+
+    // Linux XP2 RVA 0x20e9ef0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2c607a0
+    [[nodiscard]] std::uint32_t GetMinorCivBonusTypeHash() const { return m_MinorCivBonusTypeHash; }
+    // Linux XP2 RVA 0x20e95c0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MinorCivBonusTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::MinorCivBonus
-namespace GameCore::Definition {
-class MinorCivBonus : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223ecc0
     MinorCivBonus();
     // XP2 declaration 0x227df30
@@ -22,18 +34,12 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x223ed20
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x20e9ef0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22e5c80
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x20e95c0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231cf30  stock catalog-id
     const char * GetTypeName() const;
     // XP2 declaration 0x2c606f0
     const char * GetMinorCivBonusType() const;
-    // XP2 declaration 0x2c607a0
-    uint32 GetMinorCivBonusTypeHash() const;
     // XP2 declaration 0x2202740
     void SetMinorCivBonusType(const char * minorCivBonusType);
     // XP2 declaration 0x295e370
@@ -44,13 +50,11 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_MinorCivBonusTypeHash;  // offset 0x18
     String::Basic m_MinorCivBonusType;  // offset 0x20
     String::Basic m_Name;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::MinorCivBonusCollectionBuilder

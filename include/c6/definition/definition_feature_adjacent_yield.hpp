@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Feature_AdjacentYield : public IProperties {
+public:
+    std::int32_t m_YieldChange{};
+
+    // Linux XP2 RVA 0x2bf6ad0
+    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Feature_AdjacentYield
-namespace GameCore::Definition {
-class Feature_AdjacentYield : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2234970
     Feature_AdjacentYield();
     // XP2 declaration 0x227beb0
@@ -30,8 +37,6 @@ public:
     const char * GetFeatureType() const;
     // XP2 declaration 0x21f9220
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x2bf6ad0  stock definition
-    int32 GetYieldChange() const;
     // XP2 declaration 0x22349e0
     void SetYieldChange(int32 yieldChange);
     // No separate body
@@ -47,13 +52,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_YieldChange;  // offset 0x18
     String::Basic m_FeatureType;  // offset 0x20
     String::Basic m_YieldType;  // offset 0x28
     const GameCore::Definition::Yield * m_YieldReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Feature_AdjacentYieldCollectionBuilder

@@ -21,17 +21,9 @@ int32 GameCore::Definition::Leader::GetDatabaseRowId() const {
 void GameCore::Definition::Leader::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x223da40";
 }
-// XP2 pending 0x2104030
-uint32 GameCore::Definition::Leader::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2104030";
-}
 // XP2 pending 0x22e2270
 void GameCore::Definition::Leader::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e2270";
-}
-// XP2 pending 0x22e2790
-uint32 GameCore::Definition::Leader::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22e2790";
 }
 // XP2 pending 0x231ccc0
 const char * GameCore::Definition::Leader::GetTypeName() const {
@@ -52,10 +44,6 @@ void GameCore::Definition::Leader::SetIsIsBarbarianLeader(bool isBarbarianLeader
 // XP2 pending 0x1fcc310
 const char * GameCore::Definition::Leader::GetLeaderType() const {
     throw "TODO: reconstruct 0x1fcc310";
-}
-// XP2 pending 0x2426500
-uint32 GameCore::Definition::Leader::GetLeaderTypeHash() const {
-    throw "TODO: reconstruct 0x2426500";
 }
 // XP2 pending 0x22013b0
 void GameCore::Definition::Leader::SetLeaderType(const char * leaderType) {

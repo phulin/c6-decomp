@@ -29,10 +29,6 @@ uint32 GameCore::Definition::CivilizationLevel::GetCollectionIndex() const {
 void GameCore::Definition::CivilizationLevel::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22b8320";
 }
-// XP2 pending 0x1fe8360
-uint32 GameCore::Definition::CivilizationLevel::GetTypeHash() const {
-    throw "TODO: reconstruct 0x1fe8360";
-}
 // XP2 pending 0x231b400
 const char * GameCore::Definition::CivilizationLevel::GetTypeName() const {
     throw "TODO: reconstruct 0x231b400";
@@ -116,10 +112,6 @@ bool GameCore::Definition::CivilizationLevel::IsIgnoresUnitStrategicResourceRequ
 // XP2 pending 0x222a690
 void GameCore::Definition::CivilizationLevel::SetIsIgnoresUnitStrategicResourceRequirements(bool ignoresUnitStrategicResourceRequirements) {
     throw "TODO: reconstruct 0x222a690";
-}
-// XP2 pending 0x2882d10
-int32 GameCore::Definition::CivilizationLevel::GetStartingTilesForCity() const {
-    throw "TODO: reconstruct 0x2882d10";
 }
 // XP2 pending 0x222a6b0
 void GameCore::Definition::CivilizationLevel::SetStartingTilesForCity(int32 startingTilesForCity) {

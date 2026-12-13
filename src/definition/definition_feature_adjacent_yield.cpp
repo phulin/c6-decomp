@@ -29,10 +29,6 @@ void GameCore::Definition::Feature_AdjacentYield::SetCollectionIndex(uint32 inde
 void GameCore::Definition::Feature_AdjacentYield::SetFeatureType(const char * featureType) {
     throw "TODO: reconstruct 0x21f9220";
 }
-// XP2 pending 0x2bf6ad0
-int32 GameCore::Definition::Feature_AdjacentYield::GetYieldChange() const {
-    throw "TODO: reconstruct 0x2bf6ad0";
-}
 // XP2 pending 0x22349e0
 void GameCore::Definition::Feature_AdjacentYield::SetYieldChange(int32 yieldChange) {
     throw "TODO: reconstruct 0x22349e0";

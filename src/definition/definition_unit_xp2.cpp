@@ -25,10 +25,6 @@ void GameCore::Definition::Unit_XP2::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Unit_XP2::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2311540";
 }
-// XP2 pending 0x21c15e0
-uint32 GameCore::Definition::Unit_XP2::GetTypeHash() const {
-    throw "TODO: reconstruct 0x21c15e0";
-}
 // XP2 pending 0x231ee40
 const char * GameCore::Definition::Unit_XP2::GetTypeName() const {
     throw "TODO: reconstruct 0x231ee40";
@@ -69,17 +65,9 @@ bool GameCore::Definition::Unit_XP2::IsMajorCivOnly() const {
 void GameCore::Definition::Unit_XP2::SetIsMajorCivOnly(bool majorCivOnly) {
     throw "TODO: reconstruct 0x22774d0";
 }
-// XP2 pending 0x21d6890
-int32 GameCore::Definition::Unit_XP2::GetResourceCost() const {
-    throw "TODO: reconstruct 0x21d6890";
-}
 // XP2 pending 0x22774e0
 void GameCore::Definition::Unit_XP2::SetResourceCost(int32 resourceCost) {
     throw "TODO: reconstruct 0x22774e0";
-}
-// XP2 pending 0x21c11c0
-int32 GameCore::Definition::Unit_XP2::GetResourceMaintenanceAmount() const {
-    throw "TODO: reconstruct 0x21c11c0";
 }
 // XP2 pending 0x22774f0
 void GameCore::Definition::Unit_XP2::SetResourceMaintenanceAmount(int32 resourceMaintenanceAmount) {
@@ -89,17 +77,9 @@ void GameCore::Definition::Unit_XP2::SetResourceMaintenanceAmount(int32 resource
 const char * GameCore::Definition::Unit_XP2::GetResourceMaintenanceType() const {
     throw "TODO: reconstruct 0x2bab2a0";
 }
-// XP2 pending 0x2bab2d0
-uint32 GameCore::Definition::Unit_XP2::GetResourceMaintenanceTypeHash() const {
-    throw "TODO: reconstruct 0x2bab2d0";
-}
 // XP2 pending 0x221e960
 void GameCore::Definition::Unit_XP2::SetResourceMaintenanceType(const char * resourceMaintenanceType) {
     throw "TODO: reconstruct 0x221e960";
-}
-// XP2 pending 0x21d64b0
-int32 GameCore::Definition::Unit_XP2::GetTourismBomb() const {
-    throw "TODO: reconstruct 0x21d64b0";
 }
 // XP2 pending 0x2277500
 void GameCore::Definition::Unit_XP2::SetTourismBomb(int32 tourismBomb) {

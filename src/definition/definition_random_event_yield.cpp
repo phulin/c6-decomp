@@ -25,25 +25,13 @@ void GameCore::Definition::RandomEvent_Yield::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::RandomEvent_Yield::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22fae40";
 }
-// XP2 pending 0x2974b20
-int32 GameCore::Definition::RandomEvent_Yield::GetAmount() const {
-    throw "TODO: reconstruct 0x2974b20";
-}
 // XP2 pending 0x2246230
 void GameCore::Definition::RandomEvent_Yield::SetAmount(int32 amount) {
     throw "TODO: reconstruct 0x2246230";
 }
-// XP2 pending 0x2974e00
-uint32 GameCore::Definition::RandomEvent_Yield::GetFeatureTypeHash() const {
-    throw "TODO: reconstruct 0x2974e00";
-}
 // XP2 pending 0x2209c80
 void GameCore::Definition::RandomEvent_Yield::SetFeatureType(const char * featureType) {
     throw "TODO: reconstruct 0x2209c80";
-}
-// XP2 pending 0x2974b00
-int32 GameCore::Definition::RandomEvent_Yield::GetPercentage() const {
-    throw "TODO: reconstruct 0x2974b00";
 }
 // XP2 pending 0x2246240
 void GameCore::Definition::RandomEvent_Yield::SetPercentage(int32 percentage) {
@@ -68,10 +56,6 @@ GameCore::Optional<int> GameCore::Definition::RandomEvent_Yield::GetTurn() const
 // XP2 pending 0x2246260
 void GameCore::Definition::RandomEvent_Yield::SetTurn(const GameCore::Optional<int> & turn) {
     throw "TODO: reconstruct 0x2246260";
-}
-// XP2 pending 0x2974b10
-uint32 GameCore::Definition::RandomEvent_Yield::GetYieldTypeHash() const {
-    throw "TODO: reconstruct 0x2974b10";
 }
 // XP2 pending 0x2209d00
 void GameCore::Definition::RandomEvent_Yield::SetYieldType(const char * yieldType) {

@@ -137,17 +137,9 @@ bool GameCore::Definition::Adjacency_YieldChange::IsSelf() const {
 void GameCore::Definition::Adjacency_YieldChange::SetIsSelf(bool self) {
     throw "TODO: reconstruct 0x221fc70";
 }
-// XP2 pending 0x2a41410
-int32 GameCore::Definition::Adjacency_YieldChange::GetTilesRequired() const {
-    throw "TODO: reconstruct 0x2a41410";
-}
 // XP2 pending 0x221fc90
 void GameCore::Definition::Adjacency_YieldChange::SetTilesRequired(int32 tilesRequired) {
     throw "TODO: reconstruct 0x221fc90";
-}
-// XP2 pending 0x2a41310
-int32 GameCore::Definition::Adjacency_YieldChange::GetYieldChange() const {
-    throw "TODO: reconstruct 0x2a41310";
 }
 // XP2 pending 0x221fca0
 void GameCore::Definition::Adjacency_YieldChange::SetYieldChange(int32 yieldChange) {

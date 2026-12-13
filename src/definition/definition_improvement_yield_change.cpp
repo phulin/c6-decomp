@@ -29,10 +29,6 @@ void GameCore::Definition::Improvement_YieldChange::SetCollectionIndex(uint32 in
 void GameCore::Definition::Improvement_YieldChange::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x2201050";
 }
-// XP2 pending 0x21d5da0
-int32 GameCore::Definition::Improvement_YieldChange::GetYieldChange() const {
-    throw "TODO: reconstruct 0x21d5da0";
-}
 // XP2 pending 0x223d6a0
 void GameCore::Definition::Improvement_YieldChange::SetYieldChange(int32 yieldChange) {
     throw "TODO: reconstruct 0x223d6a0";

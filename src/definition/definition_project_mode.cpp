@@ -21,10 +21,6 @@ void GameCore::Definition::Project_MODE::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Project_MODE::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f1f60";
 }
-// XP2 pending 0x22f2490
-uint32 GameCore::Definition::Project_MODE::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22f2490";
-}
 // XP2 pending 0x231d600
 const char * GameCore::Definition::Project_MODE::GetTypeName() const {
     throw "TODO: reconstruct 0x231d600";
@@ -36,10 +32,6 @@ void GameCore::Definition::Project_MODE::SetPrereqImprovement(const char * prere
 // XP2 pending 0x2206be0
 void GameCore::Definition::Project_MODE::SetProjectType(const char * projectType) {
     throw "TODO: reconstruct 0x2206be0";
-}
-// XP2 pending 0x285fe30
-uint32 GameCore::Definition::Project_MODE::GetResourceTypeHash() const {
-    throw "TODO: reconstruct 0x285fe30";
 }
 // XP2 pending 0x2206c20
 void GameCore::Definition::Project_MODE::SetResourceType(const char * resourceType) {

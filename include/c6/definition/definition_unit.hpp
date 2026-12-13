@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::UnitAiInfoCollectionPropertyBuilder
 namespace GameCore::Definition {
@@ -288,11 +290,84 @@ public:
 }
 #endif // XP2 scaffold
 
+namespace GameCore::Definition {
+class Unit : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CostProgressionModelHash{};
+    std::uint32_t m_DomainHash{};
+    std::uint32_t m_FormationClassHash{};
+    std::uint32_t m_UnitTypeHash{};
+    std::uint32_t m_PromotionClassHash{};
+    std::int32_t m_AirSlots{};
+    std::int32_t m_AntiAirCombat{};
+    std::int32_t m_BaseSightRange{};
+    std::int32_t m_Bombard{};
+    std::int32_t m_Combat{};
+    std::int32_t m_Cost{};
+    std::int32_t m_CostProgressionParam1{};
+    std::int32_t m_DisasterCharges{};
+    std::int32_t m_Maintenance{};
+    std::int32_t m_NumRandomChoices{};
+    std::int32_t m_ParkCharges{};
+    std::int32_t m_Range{};
+    std::int32_t m_RangedCombat{};
+    std::int32_t m_ReligionEvictPercent{};
+    std::int32_t m_ReligiousHealCharges{};
+    std::int32_t m_ReligiousStrength{};
+    std::int32_t m_SpreadCharges{};
+
+    // Linux XP2 RVA 0x2c2c580
+    [[nodiscard]] std::int32_t GetAirSlots() const { return m_AirSlots; }
+    // Linux XP2 RVA 0x21c1010
+    [[nodiscard]] std::int32_t GetAntiAirCombat() const { return m_AntiAirCombat; }
+    // Linux XP2 RVA 0x2c2c110
+    [[nodiscard]] std::int32_t GetBaseSightRange() const { return m_BaseSightRange; }
+    // Linux XP2 RVA 0x1fe4c30
+    [[nodiscard]] std::int32_t GetBombard() const { return m_Bombard; }
+    // Linux XP2 RVA 0x1fcccb0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x1fe4c20
+    [[nodiscard]] std::int32_t GetCombat() const { return m_Combat; }
+    // Linux XP2 RVA 0x20037d0
+    [[nodiscard]] std::int32_t GetCost() const { return m_Cost; }
+    // Linux XP2 RVA 0x2baaa30
+    [[nodiscard]] std::uint32_t GetCostProgressionModelHash() const { return m_CostProgressionModelHash; }
+    // Linux XP2 RVA 0x2baaa40
+    [[nodiscard]] std::int32_t GetCostProgressionParam1() const { return m_CostProgressionParam1; }
+    // Linux XP2 RVA 0x2c2c120
+    [[nodiscard]] std::int32_t GetDisasterCharges() const { return m_DisasterCharges; }
+    // Linux XP2 RVA 0x1fe5870
+    [[nodiscard]] std::uint32_t GetDomainHash() const { return m_DomainHash; }
+    // Linux XP2 RVA 0x2429d80
+    [[nodiscard]] std::uint32_t GetFormationClassHash() const { return m_FormationClassHash; }
+    // Linux XP2 RVA 0x20a8e30
+    [[nodiscard]] std::int32_t GetMaintenance() const { return m_Maintenance; }
+    // Linux XP2 RVA 0x2baa480
+    [[nodiscard]] std::int32_t GetNumRandomChoices() const { return m_NumRandomChoices; }
+    // Linux XP2 RVA 0x203b6f0
+    [[nodiscard]] std::int32_t GetParkCharges() const { return m_ParkCharges; }
+    // Linux XP2 RVA 0x242d1e0
+    [[nodiscard]] std::uint32_t GetPromotionClassHash() const { return m_PromotionClassHash; }
+    // Linux XP2 RVA 0x21c1000
+    [[nodiscard]] std::int32_t GetRange() const { return m_Range; }
+    // Linux XP2 RVA 0x1fe56b0
+    [[nodiscard]] std::int32_t GetRangedCombat() const { return m_RangedCombat; }
+    // Linux XP2 RVA 0x21d6420
+    [[nodiscard]] std::int32_t GetReligionEvictPercent() const { return m_ReligionEvictPercent; }
+    // Linux XP2 RVA 0x21d63f0
+    [[nodiscard]] std::int32_t GetReligiousHealCharges() const { return m_ReligiousHealCharges; }
+    // Linux XP2 RVA 0x2179f40
+    [[nodiscard]] std::int32_t GetReligiousStrength() const { return m_ReligiousStrength; }
+    // Linux XP2 RVA 0x21d63e0
+    [[nodiscard]] std::int32_t GetSpreadCharges() const { return m_SpreadCharges; }
+    // Linux XP2 RVA 0x1fe52c0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_UnitTypeHash; }
+    // Linux XP2 RVA 0x1fe5a70
+    [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Unit
-namespace GameCore::Definition {
-class Unit : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2273330
     Unit();
     // XP2 declaration 0x22811d0
@@ -310,38 +385,26 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x22736f0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x1fcccb0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x230f6e0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x1fe52c0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x20e2c00  stock catalog-id
     const char * GetTypeName() const;
     // No separate body
     const char * GetAdvisorType() const;
     // XP2 declaration 0x221af40
     void SetAdvisorType(const char * advisorType);
-    // XP2 declaration 0x2c2c580  stock definition
-    int32 GetAirSlots() const;
     // XP2 declaration 0x2273700
     void SetAirSlots(int32 airSlots);
     // XP2 declaration 0x2bab600  stock definition
     bool IsAllowBarbarians() const;
     // XP2 declaration 0x2273710
     void SetIsAllowBarbarians(bool allowBarbarians);
-    // XP2 declaration 0x21c1010  stock definition
-    int32 GetAntiAirCombat() const;
     // XP2 declaration 0x2273730
     void SetAntiAirCombat(int32 antiAirCombat);
     // XP2 declaration 0x2273740
     void SetBaseMoves(int32 baseMoves);
-    // XP2 declaration 0x2c2c110  stock definition
-    int32 GetBaseSightRange() const;
     // XP2 declaration 0x2273750
     void SetBaseSightRange(int32 baseSightRange);
-    // XP2 declaration 0x1fe4c30  stock definition
-    int32 GetBombard() const;
     // XP2 declaration 0x2273760
     void SetBombard(int32 bombard);
     // XP2 declaration 0x2273770
@@ -366,36 +429,24 @@ public:
     bool IsCanTrain() const;
     // XP2 declaration 0x2273800
     void SetIsCanTrain(bool canTrain);
-    // XP2 declaration 0x1fe4c20  stock definition
-    int32 GetCombat() const;
     // XP2 declaration 0x2273820
     void SetCombat(int32 combat);
-    // XP2 declaration 0x20037d0  stock definition
-    int32 GetCost() const;
     // XP2 declaration 0x2273830
     void SetCost(int32 cost);
     // No separate body
     const char * GetCostProgressionModel() const;
-    // XP2 declaration 0x2baaa30  stock definition
-    uint32 GetCostProgressionModelHash() const;
     // XP2 declaration 0x221afb0
     void SetCostProgressionModel(const char * costProgressionModel);
-    // XP2 declaration 0x2baaa40  stock definition
-    int32 GetCostProgressionParam1() const;
     // XP2 declaration 0x2273840
     void SetCostProgressionParam1(int32 costProgressionParam1);
     // No separate body
     const char * GetDescription() const;
     // XP2 declaration 0x221aff0
     void SetDescription(const char * description);
-    // XP2 declaration 0x2c2c120  stock definition
-    int32 GetDisasterCharges() const;
     // XP2 declaration 0x2273850
     void SetDisasterCharges(int32 disasterCharges);
     // XP2 declaration 0x1fcd140  stock definition
     const char * GetDomain() const;
-    // XP2 declaration 0x1fe5870  stock definition
-    uint32 GetDomainHash() const;
     // XP2 declaration 0x221b060
     void SetDomain(const char * domain);
     // XP2 declaration 0x285fa40  stock definition
@@ -412,8 +463,6 @@ public:
     void SetFlavor(const char * flavor);
     // XP2 declaration 0x241ff50  stock definition
     const char * GetFormationClass() const;
-    // XP2 declaration 0x2429d80  stock definition
-    uint32 GetFormationClassHash() const;
     // XP2 declaration 0x221b110
     void SetFormationClass(const char * formationClass);
     // XP2 declaration 0x1fe5270  stock definition
@@ -436,8 +485,6 @@ public:
     const char * GetLeaderType() const;
     // XP2 declaration 0x221b150
     void SetLeaderType(const char * leaderType);
-    // XP2 declaration 0x20a8e30  stock definition
-    int32 GetMaintenance() const;
     // XP2 declaration 0x2273970
     void SetMaintenance(int32 maintenance);
     // XP2 declaration 0x2273980
@@ -458,8 +505,6 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x221b2a0
     void SetName(const char * name);
-    // XP2 declaration 0x2baa480  stock definition
-    int32 GetNumRandomChoices() const;
     // XP2 declaration 0x22739c0
     void SetNumRandomChoices(int32 numRandomChoices);
     // No separate body
@@ -470,8 +515,6 @@ public:
     const char * GetObsoleteTech() const;
     // XP2 declaration 0x221b330
     void SetObsoleteTech(const char * obsoleteTech);
-    // XP2 declaration 0x203b6f0  stock definition
-    int32 GetParkCharges() const;
     // XP2 declaration 0x22739d0
     void SetParkCharges(int32 parkCharges);
     // XP2 declaration 0x281db00  stock definition
@@ -494,8 +537,6 @@ public:
     const char * GetPrereqTech() const;
     // XP2 declaration 0x221b480
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x242d1e0  stock definition
-    uint32 GetPromotionClassHash() const;
     // XP2 declaration 0x221b4f0
     void SetPromotionClass(const char * promotionClass);
     // No separate body
@@ -508,32 +549,20 @@ public:
     uint32 GetPurchaseYieldHash() const;
     // XP2 declaration 0x221b5e0
     void SetPurchaseYield(const char * purchaseYield);
-    // XP2 declaration 0x21c1000  stock definition
-    int32 GetRange() const;
     // XP2 declaration 0x2273a00
     void SetRange(int32 range);
-    // XP2 declaration 0x1fe56b0  stock definition
-    int32 GetRangedCombat() const;
     // XP2 declaration 0x2273a10
     void SetRangedCombat(int32 rangedCombat);
-    // XP2 declaration 0x21d6420  stock definition
-    int32 GetReligionEvictPercent() const;
     // XP2 declaration 0x2273a20
     void SetReligionEvictPercent(int32 religionEvictPercent);
-    // XP2 declaration 0x21d63f0  stock definition
-    int32 GetReligiousHealCharges() const;
     // XP2 declaration 0x2273a30
     void SetReligiousHealCharges(int32 religiousHealCharges);
-    // XP2 declaration 0x2179f40  stock definition
-    int32 GetReligiousStrength() const;
     // XP2 declaration 0x2273a40
     void SetReligiousStrength(int32 religiousStrength);
     // XP2 declaration 0x21d6400  stock definition
     bool IsRequiresInquisition() const;
     // XP2 declaration 0x2273a50
     void SetIsRequiresInquisition(bool requiresInquisition);
-    // XP2 declaration 0x21d63e0  stock definition
-    int32 GetSpreadCharges() const;
     // XP2 declaration 0x2273a70
     void SetSpreadCharges(int32 spreadCharges);
     // XP2 declaration 0x2273a80
@@ -560,8 +589,6 @@ public:
     void SetTraitType(const char * traitType);
     // XP2 declaration 0x1fe4b00  stock definition
     const char * GetUnitType() const;
-    // XP2 declaration 0x1fe5a70  stock definition
-    uint32 GetUnitTypeHash() const;
     // XP2 declaration 0x221b740
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x21a3b60  stock definition
@@ -664,33 +691,10 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_CostProgressionModelHash;  // offset 0x18
-    uint32 m_DomainHash;  // offset 0x1c
-    uint32 m_FormationClassHash;  // offset 0x20
-    uint32 m_UnitTypeHash;  // offset 0x24
-    uint32 m_PromotionClassHash;  // offset 0x28
     uint32 m_PurchaseYieldHash;  // offset 0x2c
-    int32 m_AirSlots;  // offset 0x30
-    int32 m_AntiAirCombat;  // offset 0x34
     int32 m_BaseMoves;  // offset 0x38
-    int32 m_BaseSightRange;  // offset 0x3c
-    int32 m_Bombard;  // offset 0x40
     int32 m_BuildCharges;  // offset 0x44
-    int32 m_Combat;  // offset 0x48
-    int32 m_Cost;  // offset 0x4c
-    int32 m_CostProgressionParam1;  // offset 0x50
-    int32 m_DisasterCharges;  // offset 0x54
     int32 m_InitialLevel;  // offset 0x58
-    int32 m_Maintenance;  // offset 0x5c
-    int32 m_NumRandomChoices;  // offset 0x60
-    int32 m_ParkCharges;  // offset 0x64
-    int32 m_Range;  // offset 0x68
-    int32 m_RangedCombat;  // offset 0x6c
-    int32 m_ReligionEvictPercent;  // offset 0x70
-    int32 m_ReligiousHealCharges;  // offset 0x74
-    int32 m_ReligiousStrength;  // offset 0x78
-    int32 m_SpreadCharges;  // offset 0x7c
     GameCore::Optional<int> m_PopulationCost;  // offset 0x80
     GameCore::Optional<int> m_PrereqPopulation;  // offset 0x88
     String::Basic m_CostProgressionModel;  // offset 0x90
@@ -759,6 +763,6 @@ private:
     const GameCore::Definition::Trait * m_TraitReference;  // offset 0x2d0
     GameCore::Definition::UnitUpgradeReferenceCollection m_UpgradeUnitCollection;  // offset 0x2d8
     const GameCore::Definition::Yield * m_YieldReference;  // offset 0x2f0
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold

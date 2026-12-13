@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class StartEra_XP2 : public IProperties {
+public:
+    std::uint32_t m_EraTypeHash{};
+    std::int32_t m_DiploVP{};
+
+    // Linux XP2 RVA 0x2b2c3b0
+    [[nodiscard]] std::int32_t GetDiploVP() const { return m_DiploVP; }
+    // Linux XP2 RVA 0x2307350
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EraTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::StartEra_XP2
-namespace GameCore::Definition {
-class StartEra_XP2 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x226f080
     StartEra_XP2();
     // XP2 declaration 0x22805e0
@@ -26,12 +36,8 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x2306e20
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2307350  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231e5d0
     const char * GetTypeName() const;
-    // XP2 declaration 0x2b2c3b0  stock definition
-    int32 GetDiploVP() const;
     // XP2 declaration 0x226f0d0
     void SetDiploVP(int32 diploVP);
     // No separate body
@@ -45,12 +51,10 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_EraTypeHash;  // offset 0x18
-    int32 m_DiploVP;  // offset 0x1c
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_EraType;  // offset 0x20
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::StartEra_XP2CollectionBuilder

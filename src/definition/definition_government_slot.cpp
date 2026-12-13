@@ -21,17 +21,9 @@ int32 GameCore::Definition::GovernmentSlot::GetDatabaseRowId() const {
 void GameCore::Definition::GovernmentSlot::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x22363b0";
 }
-// XP2 pending 0x2036810
-uint32 GameCore::Definition::GovernmentSlot::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2036810";
-}
 // XP2 pending 0x22d3030
 void GameCore::Definition::GovernmentSlot::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22d3030";
-}
-// XP2 pending 0x203c3e0
-uint32 GameCore::Definition::GovernmentSlot::GetTypeHash() const {
-    throw "TODO: reconstruct 0x203c3e0";
 }
 // XP2 pending 0x20e2de0
 const char * GameCore::Definition::GovernmentSlot::GetTypeName() const {

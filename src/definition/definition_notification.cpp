@@ -21,10 +21,6 @@ void GameCore::Definition::Notification::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Notification::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22ee4d0";
 }
-// XP2 pending 0x22eea00
-uint32 GameCore::Definition::Notification::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22eea00";
-}
 // XP2 pending 0x231d3d0
 const char * GameCore::Definition::Notification::GetTypeName() const {
     throw "TODO: reconstruct 0x231d3d0";
@@ -65,10 +61,6 @@ void GameCore::Definition::Notification::SetIsExpiresEndOfTurn(bool expiresEndOf
 const char * GameCore::Definition::Notification::GetGroupType() const {
     throw "TODO: reconstruct 0x2d2e7a0";
 }
-// XP2 pending 0x2d2e7d0
-uint32 GameCore::Definition::Notification::GetGroupTypeHash() const {
-    throw "TODO: reconstruct 0x2d2e7d0";
-}
 // XP2 pending 0x22048d0
 void GameCore::Definition::Notification::SetGroupType(const char * groupType) {
     throw "TODO: reconstruct 0x22048d0";
@@ -96,10 +88,6 @@ void GameCore::Definition::Notification::SetNotificationType(const char * notifi
 // XP2 pending 0x2d2e760
 const char * GameCore::Definition::Notification::GetSeverityType() const {
     throw "TODO: reconstruct 0x2d2e760";
-}
-// XP2 pending 0x2d2e790
-uint32 GameCore::Definition::Notification::GetSeverityTypeHash() const {
-    throw "TODO: reconstruct 0x2d2e790";
 }
 // XP2 pending 0x2204a50
 void GameCore::Definition::Notification::SetSeverityType(const char * severityType) {

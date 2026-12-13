@@ -25,10 +25,6 @@ void GameCore::Definition::Resource_Harvest::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Resource_Harvest::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22fe7f0";
 }
-// XP2 pending 0x21d6800
-int32 GameCore::Definition::Resource_Harvest::GetAmount() const {
-    throw "TODO: reconstruct 0x21d6800";
-}
 // XP2 pending 0x226c9f0
 void GameCore::Definition::Resource_Harvest::SetAmount(int32 amount) {
     throw "TODO: reconstruct 0x226c9f0";
@@ -40,10 +36,6 @@ void GameCore::Definition::Resource_Harvest::SetPrereqTech(const char * prereqTe
 // XP2 pending 0x2215e20
 void GameCore::Definition::Resource_Harvest::SetResourceType(const char * resourceType) {
     throw "TODO: reconstruct 0x2215e20";
-}
-// XP2 pending 0x2bcd370
-uint32 GameCore::Definition::Resource_Harvest::GetYieldTypeHash() const {
-    throw "TODO: reconstruct 0x2bcd370";
 }
 // XP2 pending 0x2215e40
 void GameCore::Definition::Resource_Harvest::SetYieldType(const char * yieldType) {

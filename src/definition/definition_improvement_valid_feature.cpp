@@ -21,10 +21,6 @@ int32 GameCore::Definition::Improvement_ValidFeature::GetDatabaseRowId() const {
 void GameCore::Definition::Improvement_ValidFeature::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x223cb70";
 }
-// XP2 pending 0x2a3e4f0
-uint32 GameCore::Definition::Improvement_ValidFeature::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2a3e4f0";
-}
 // XP2 pending 0x22e02f0
 void GameCore::Definition::Improvement_ValidFeature::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e02f0";

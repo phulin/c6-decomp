@@ -21,10 +21,6 @@ int32 GameCore::Definition::Improvement_ValidAdjacentResource::GetDatabaseRowId(
 void GameCore::Definition::Improvement_ValidAdjacentResource::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x223c4d0";
 }
-// XP2 pending 0x2a3e430
-uint32 GameCore::Definition::Improvement_ValidAdjacentResource::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2a3e430";
-}
 // XP2 pending 0x22df9f0
 void GameCore::Definition::Improvement_ValidAdjacentResource::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22df9f0";

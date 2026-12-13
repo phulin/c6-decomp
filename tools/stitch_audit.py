@@ -147,7 +147,7 @@ def check_owners(root, evidence, owners, shared, found, problems):
             if name not in targets:
                 continue
             target = targets[name]
-            if target == name:
+            if target == name and target not in ends:
                 if not re.search(r"^(?:class|struct|union) ", match[0], re.M):
                     problems.append(f"{name}: missing native type in {mod}")
             elif target not in ends or ends[target] < match.end() or active[match.end():ends[target]].strip():

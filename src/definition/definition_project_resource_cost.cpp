@@ -33,10 +33,6 @@ void GameCore::Definition::Project_ResourceCost::SetProjectType(const char * pro
 void GameCore::Definition::Project_ResourceCost::SetResourceType(const char * resourceType) {
     throw "TODO: reconstruct 0x2206de0";
 }
-// XP2 pending 0x285f6b0
-int32 GameCore::Definition::Project_ResourceCost::GetStartProductionCost() const {
-    throw "TODO: reconstruct 0x285f6b0";
-}
 // XP2 pending 0x2243600
 void GameCore::Definition::Project_ResourceCost::SetStartProductionCost(int32 startProductionCost) {
     throw "TODO: reconstruct 0x2243600";

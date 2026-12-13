@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Unit_BuildingPrereq : public IProperties {
+public:
+    std::int32_t m_NumSupported{};
+
+    // Linux XP2 RVA 0x2869270
+    [[nodiscard]] std::int32_t GetNumSupported() const { return m_NumSupported; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Unit_BuildingPrereq
-namespace GameCore::Definition {
-class Unit_BuildingPrereq : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2276fb0
     Unit_BuildingPrereq();
     // XP2 declaration 0x2281a90
@@ -26,8 +33,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x230fed0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2869270  stock definition
-    int32 GetNumSupported() const;
     // XP2 declaration 0x2277020
     void SetNumSupported(int32 numSupported);
     // No separate body
@@ -51,14 +56,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_NumSupported;  // offset 0x18
     String::Basic m_PrereqBuilding;  // offset 0x20
     String::Basic m_Unit;  // offset 0x28
     const GameCore::Definition::Building * m_PrereqBuildingReference;  // offset 0x30
     const GameCore::Definition::Unit * m_UnitReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Unit_BuildingPrereqCollectionBuilder

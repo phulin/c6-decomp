@@ -21,25 +21,13 @@ int32 GameCore::Definition::EmergencyAlliance::GetDatabaseRowId() const {
 void GameCore::Definition::EmergencyAlliance::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2231000";
 }
-// XP2 pending 0x2038de0
-uint32 GameCore::Definition::EmergencyAlliance::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2038de0";
-}
 // XP2 pending 0x22c55c0
 void GameCore::Definition::EmergencyAlliance::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c55c0";
 }
-// XP2 pending 0x2159930
-uint32 GameCore::Definition::EmergencyAlliance::GetTypeHash() const {
-    throw "TODO: reconstruct 0x2159930";
-}
 // XP2 pending 0x231bbb0
 const char * GameCore::Definition::EmergencyAlliance::GetTypeName() const {
     throw "TODO: reconstruct 0x231bbb0";
-}
-// XP2 pending 0x272ebc0
-int32 GameCore::Definition::EmergencyAlliance::GetDuration() const {
-    throw "TODO: reconstruct 0x272ebc0";
 }
 // XP2 pending 0x2231010
 void GameCore::Definition::EmergencyAlliance::SetDuration(int32 duration) {
@@ -53,10 +41,6 @@ void GameCore::Definition::EmergencyAlliance::SetEmergencyText(const char * emer
 const char * GameCore::Definition::EmergencyAlliance::GetEmergencyType() const {
     throw "TODO: reconstruct 0x2938bf0";
 }
-// XP2 pending 0x203bb60
-uint32 GameCore::Definition::EmergencyAlliance::GetEmergencyTypeHash() const {
-    throw "TODO: reconstruct 0x203bb60";
-}
 // XP2 pending 0x21f5d90
 void GameCore::Definition::EmergencyAlliance::SetEmergencyType(const char * emergencyType) {
     throw "TODO: reconstruct 0x21f5d90";
@@ -64,10 +48,6 @@ void GameCore::Definition::EmergencyAlliance::SetEmergencyType(const char * emer
 // XP2 pending 0x21f5dd0
 void GameCore::Definition::EmergencyAlliance::SetGoalText(const char * goalText) {
     throw "TODO: reconstruct 0x21f5dd0";
-}
-// XP2 pending 0x21d6950
-uint32 GameCore::Definition::EmergencyAlliance::GetGoalTriggerHash() const {
-    throw "TODO: reconstruct 0x21d6950";
 }
 // XP2 pending 0x21f5e10
 void GameCore::Definition::EmergencyAlliance::SetGoalTrigger(const char * goalTrigger) {
@@ -84,10 +64,6 @@ bool GameCore::Definition::EmergencyAlliance::IsKillFriendship() const {
 // XP2 pending 0x2231040
 void GameCore::Definition::EmergencyAlliance::SetIsKillFriendship(bool killFriendship) {
     throw "TODO: reconstruct 0x2231040";
-}
-// XP2 pending 0x2938c00
-int32 GameCore::Definition::EmergencyAlliance::GetLockoutTime() const {
-    throw "TODO: reconstruct 0x2938c00";
 }
 // XP2 pending 0x2231060
 void GameCore::Definition::EmergencyAlliance::SetLockoutTime(int32 lockoutTime) {
@@ -140,10 +116,6 @@ const char * GameCore::Definition::EmergencyAlliance::GetTargetRequirementSet() 
 // XP2 pending 0x21f5ed0
 void GameCore::Definition::EmergencyAlliance::SetTargetRequirementSet(const char * targetRequirementSet) {
     throw "TODO: reconstruct 0x21f5ed0";
-}
-// XP2 pending 0x21d6960
-uint32 GameCore::Definition::EmergencyAlliance::GetTriggerHash() const {
-    throw "TODO: reconstruct 0x21d6960";
 }
 // XP2 pending 0x21f5f30
 void GameCore::Definition::EmergencyAlliance::SetTrigger(const char * trigger) {

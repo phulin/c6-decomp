@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class RandomEvent_PillagedDistrict : public IProperties {
+public:
+    std::uint32_t m_DistrictTypeHash{};
+    std::uint32_t m_RandomEventTypeHash{};
+
+    // Linux XP2 RVA 0x2a138e0
+    [[nodiscard]] std::uint32_t GetDistrictTypeHash() const { return m_DistrictTypeHash; }
+    // Linux XP2 RVA 0x2a138d0
+    [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomEvent_PillagedDistrict
-namespace GameCore::Definition {
-class RandomEvent_PillagedDistrict : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2246040
     RandomEvent_PillagedDistrict();
     // XP2 declaration 0x227f7d0
@@ -28,14 +38,10 @@ public:
     void SetCollectionIndex(uint32 index);
     // No separate body
     const char * GetDistrictType() const;
-    // XP2 declaration 0x2a138e0  stock definition
-    uint32 GetDistrictTypeHash() const;
     // XP2 declaration 0x2209900
     void SetDistrictType(const char * districtType);
     // No separate body
     const char * GetRandomEventType() const;
-    // XP2 declaration 0x2a138d0  stock definition
-    uint32 GetRandomEventTypeHash() const;
     // XP2 declaration 0x2209940
     void SetRandomEventType(const char * randomEventType);
     // XP2 declaration 0x231db70
@@ -43,13 +49,11 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_DistrictTypeHash;  // offset 0x18
-    uint32 m_RandomEventTypeHash;  // offset 0x1c
     String::Basic m_DistrictType;  // offset 0x20
     String::Basic m_RandomEventType;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomEvent_PillagedDistrictCollectionBuilder

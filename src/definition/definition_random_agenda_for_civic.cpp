@@ -37,10 +37,6 @@ const char * GameCore::Definition::RandomAgendaForCivic::GetTypeName() const {
 void GameCore::Definition::RandomAgendaForCivic::SetCivicType(const char * civicType) {
     throw "TODO: reconstruct 0x22080b0";
 }
-// XP2 pending 0x2b02770
-int32 GameCore::Definition::RandomAgendaForCivic::GetNumAgendas() const {
-    throw "TODO: reconstruct 0x2b02770";
-}
 // XP2 pending 0x2244740
 void GameCore::Definition::RandomAgendaForCivic::SetNumAgendas(int32 numAgendas) {
     throw "TODO: reconstruct 0x2244740";

@@ -17,10 +17,6 @@ GameCore::Definition::RandomEvent_Notification::~RandomEvent_Notification() {
 void GameCore::Definition::RandomEvent_Notification::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2245f90";
 }
-// XP2 pending 0x2974d00
-uint32 GameCore::Definition::RandomEvent_Notification::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2974d00";
-}
 // XP2 pending 0x22f9f40
 void GameCore::Definition::RandomEvent_Notification::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f9f40";
@@ -49,17 +45,9 @@ GameCore::Optional<int> GameCore::Definition::RandomEvent_Notification::GetMinTu
 void GameCore::Definition::RandomEvent_Notification::SetMinTurn(const GameCore::Optional<int> & minTurn) {
     throw "TODO: reconstruct 0x2245fc0";
 }
-// XP2 pending 0x2974fb0
-uint32 GameCore::Definition::RandomEvent_Notification::GetNotificationTypeHash() const {
-    throw "TODO: reconstruct 0x2974fb0";
-}
 // XP2 pending 0x22094d0
 void GameCore::Definition::RandomEvent_Notification::SetNotificationType(const char * notificationType) {
     throw "TODO: reconstruct 0x22094d0";
-}
-// XP2 pending 0x2974c80
-uint32 GameCore::Definition::RandomEvent_Notification::GetRandomEventTypeHash() const {
-    throw "TODO: reconstruct 0x2974c80";
 }
 // XP2 pending 0x2209510
 void GameCore::Definition::RandomEvent_Notification::SetRandomEventType(const char * randomEventType) {

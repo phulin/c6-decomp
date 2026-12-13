@@ -25,17 +25,9 @@ void GameCore::Definition::DistrictReplace::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::DistrictReplace::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c4d90";
 }
-// XP2 pending 0x22c52c0
-uint32 GameCore::Definition::DistrictReplace::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22c52c0";
-}
 // XP2 pending 0x231bb70
 const char * GameCore::Definition::DistrictReplace::GetTypeName() const {
     throw "TODO: reconstruct 0x231bb70";
-}
-// XP2 pending 0x2939440
-uint32 GameCore::Definition::DistrictReplace::GetCivUniqueDistrictTypeHash() const {
-    throw "TODO: reconstruct 0x2939440";
 }
 // XP2 pending 0x21f5320
 void GameCore::Definition::DistrictReplace::SetCivUniqueDistrictType(const char * civUniqueDistrictType) {

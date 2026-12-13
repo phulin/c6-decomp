@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class RandomEvent_ImprovementPlacement : public IProperties {
+public:
+    std::uint32_t m_ImprovementTypeHash{};
+    std::uint32_t m_RandomEventTypeHash{};
+
+    // Linux XP2 RVA 0x2974e50
+    [[nodiscard]] std::uint32_t GetImprovementTypeHash() const { return m_ImprovementTypeHash; }
+    // Linux XP2 RVA 0x2974e40
+    [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomEvent_ImprovementPlacement
-namespace GameCore::Definition {
-class RandomEvent_ImprovementPlacement : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2245e70
     RandomEvent_ImprovementPlacement();
     // XP2 declaration 0x227f6d0
@@ -28,14 +38,10 @@ public:
     void SetCollectionIndex(uint32 index);
     // No separate body
     const char * GetImprovementType() const;
-    // XP2 declaration 0x2974e50  stock definition
-    uint32 GetImprovementTypeHash() const;
     // XP2 declaration 0x2209390
     void SetImprovementType(const char * improvementType);
     // No separate body
     const char * GetRandomEventType() const;
-    // XP2 declaration 0x2974e40  stock definition
-    uint32 GetRandomEventTypeHash() const;
     // XP2 declaration 0x22093d0
     void SetRandomEventType(const char * randomEventType);
     // XP2 declaration 0x231dae0
@@ -43,13 +49,11 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_ImprovementTypeHash;  // offset 0x18
-    uint32 m_RandomEventTypeHash;  // offset 0x1c
     String::Basic m_ImprovementType;  // offset 0x20
     String::Basic m_RandomEventType;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomEvent_ImprovementPlacementCollectionBuilder

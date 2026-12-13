@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Improvement_ValidFeature : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x2a3e4f0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_ValidFeature
-namespace GameCore::Definition {
-class Improvement_ValidFeature : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223cae0
     Improvement_ValidFeature();
     // XP2 declaration 0x227d8c0
@@ -22,8 +29,6 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x223cb70
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2a3e4f0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22e02f0
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x2a3e500  stock definition
@@ -58,7 +63,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
     String::Basic m_FeatureType;  // offset 0x18
     String::Basic m_ImprovementType;  // offset 0x20
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_PrereqCivic;  // offset 0x28
@@ -66,9 +70,9 @@ private:
     const GameCore::Definition::Feature * m_FeatureReference;  // offset 0x48
     const GameCore::Definition::Civic * m_PrereqCivicReference;  // offset 0x50
     const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x58
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_ValidFeatureCollectionBuilder

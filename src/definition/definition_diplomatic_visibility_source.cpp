@@ -21,17 +21,9 @@ int32 GameCore::Definition::DiplomaticVisibilitySource::GetDatabaseRowId() const
 void GameCore::Definition::DiplomaticVisibilitySource::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x222dc90";
 }
-// XP2 pending 0x21b6fa0
-uint32 GameCore::Definition::DiplomaticVisibilitySource::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x21b6fa0";
-}
 // XP2 pending 0x22c1310
 void GameCore::Definition::DiplomaticVisibilitySource::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c1310";
-}
-// XP2 pending 0x21b6f80
-uint32 GameCore::Definition::DiplomaticVisibilitySource::GetTypeHash() const {
-    throw "TODO: reconstruct 0x21b6f80";
 }
 // XP2 pending 0x231b9a0
 const char * GameCore::Definition::DiplomaticVisibilitySource::GetTypeName() const {
@@ -80,10 +72,6 @@ void GameCore::Definition::DiplomaticVisibilitySource::SetGossipString(const cha
 // XP2 pending 0x21f4020
 void GameCore::Definition::DiplomaticVisibilitySource::SetGreatPersonIndividualType(const char * greatPersonIndividualType) {
     throw "TODO: reconstruct 0x21f4020";
-}
-// XP2 pending 0x2ab76b0
-int32 GameCore::Definition::DiplomaticVisibilitySource::GetLevelRequired() const {
-    throw "TODO: reconstruct 0x2ab76b0";
 }
 // XP2 pending 0x222dcd0
 void GameCore::Definition::DiplomaticVisibilitySource::SetLevelRequired(int32 levelRequired) {

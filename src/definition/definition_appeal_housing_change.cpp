@@ -25,10 +25,6 @@ void GameCore::Definition::AppealHousingChange::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::AppealHousingChange::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22ab5a0";
 }
-// XP2 pending 0x288c710
-int32 GameCore::Definition::AppealHousingChange::GetAppealChange() const {
-    throw "TODO: reconstruct 0x288c710";
-}
 // XP2 pending 0x2221ba0
 void GameCore::Definition::AppealHousingChange::SetAppealChange(int32 appealChange) {
     throw "TODO: reconstruct 0x2221ba0";
@@ -40,10 +36,6 @@ void GameCore::Definition::AppealHousingChange::SetDescription(const char * desc
 // XP2 pending 0x21e92f0
 void GameCore::Definition::AppealHousingChange::SetDistrictType(const char * districtType) {
     throw "TODO: reconstruct 0x21e92f0";
-}
-// XP2 pending 0x288c700
-int32 GameCore::Definition::AppealHousingChange::GetMinimumValue() const {
-    throw "TODO: reconstruct 0x288c700";
 }
 // XP2 pending 0x2221bb0
 void GameCore::Definition::AppealHousingChange::SetMinimumValue(int32 minimumValue) {

@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class District_CitizenGreatPersonPoint : public IProperties {
+public:
+    std::int32_t m_PointsPerTurn{};
+
+    // Linux XP2 RVA 0x2b14670
+    [[nodiscard]] std::int32_t GetPointsPerTurn() const { return m_PointsPerTurn; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::District_CitizenGreatPersonPoint
-namespace GameCore::Definition {
-class District_CitizenGreatPersonPoint : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2230410
     District_CitizenGreatPersonPoint();
     // XP2 declaration 0x227b190
@@ -34,8 +41,6 @@ public:
     const char * GetGreatPersonClassType() const;
     // XP2 declaration 0x21f56b0
     void SetGreatPersonClassType(const char * greatPersonClassType);
-    // XP2 declaration 0x2b14670  stock definition
-    int32 GetPointsPerTurn() const;
     // XP2 declaration 0x2230480
     void SetPointsPerTurn(int32 pointsPerTurn);
     // XP2 declaration 0x2b14650  stock definition
@@ -51,14 +56,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_PointsPerTurn;  // offset 0x18
     String::Basic m_DistrictType;  // offset 0x20
     String::Basic m_GreatPersonClassType;  // offset 0x28
     const GameCore::Definition::District * m_DistrictReference;  // offset 0x30
     const GameCore::Definition::GreatPersonClass * m_GreatPersonClassReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::District_CitizenGreatPersonPointCollectionBuilder

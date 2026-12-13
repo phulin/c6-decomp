@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class District_BuildChargeProduction : public IProperties {
+public:
+    std::int32_t m_PercentProductionPerCharge{};
+
+    // Linux XP2 RVA 0x2d93740
+    [[nodiscard]] std::int32_t GetPercentProductionPerCharge() const { return m_PercentProductionPerCharge; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::District_BuildChargeProduction
-namespace GameCore::Definition {
-class District_BuildChargeProduction : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2230390
     District_BuildChargeProduction();
     // XP2 declaration 0x227b140
@@ -30,8 +37,6 @@ public:
     const char * GetDistrictType() const;
     // XP2 declaration 0x21f5570
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x2d93740  stock definition
-    int32 GetPercentProductionPerCharge() const;
     // XP2 declaration 0x2230400
     void SetPercentProductionPerCharge(int32 percentProductionPerCharge);
     // XP2 declaration 0x2d93730  stock definition
@@ -43,12 +48,11 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_PercentProductionPerCharge;  // offset 0x18
     String::Basic m_DistrictType;  // offset 0x20
     String::Basic m_UnitType;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::District_BuildChargeProductionCollectionBuilder

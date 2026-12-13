@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class BuildingCondition : public IProperties {
+public:
+    std::uint32_t m_BuildingTypeHash{};
+
+    // Linux XP2 RVA 0x2a5d240
+    [[nodiscard]] std::uint32_t GetBuildingTypeHash() const { return m_BuildingTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::BuildingCondition
-namespace GameCore::Definition {
-class BuildingCondition : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2226870
     BuildingCondition();
     // XP2 declaration 0x22793b0
@@ -32,8 +39,6 @@ public:
     const char * GetTypeName() const;
     // No separate body
     const char * GetBuildingType() const;
-    // XP2 declaration 0x2a5d240  stock definition
-    uint32 GetBuildingTypeHash() const;
     // XP2 declaration 0x21ed6f0
     void SetBuildingType(const char * buildingType);
     // XP2 declaration 0x2a5d250  stock definition
@@ -49,13 +54,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_BuildingTypeHash;  // offset 0x18
     String::Basic m_BuildingType;  // offset 0x20
     bool m_UnlocksFromEffect : 1;  // offset 0x28
     const GameCore::Definition::Building * m_BuildingReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::BuildingConditionBuildingReferencePropertyBuilder

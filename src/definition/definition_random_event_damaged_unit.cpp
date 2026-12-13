@@ -21,17 +21,9 @@ void GameCore::Definition::RandomEvent_DamagedUnit::SetDatabaseRowId(int32 rowId
 void GameCore::Definition::RandomEvent_DamagedUnit::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f9340";
 }
-// XP2 pending 0x2a13960
-uint32 GameCore::Definition::RandomEvent_DamagedUnit::GetRandomEventTypeHash() const {
-    throw "TODO: reconstruct 0x2a13960";
-}
 // XP2 pending 0x2208fb0
 void GameCore::Definition::RandomEvent_DamagedUnit::SetRandomEventType(const char * randomEventType) {
     throw "TODO: reconstruct 0x2208fb0";
-}
-// XP2 pending 0x2a13950
-uint32 GameCore::Definition::RandomEvent_DamagedUnit::GetUnitTypeHash() const {
-    throw "TODO: reconstruct 0x2a13950";
 }
 // XP2 pending 0x2208ff0
 void GameCore::Definition::RandomEvent_DamagedUnit::SetUnitType(const char * unitType) {

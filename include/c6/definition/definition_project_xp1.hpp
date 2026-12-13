@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Project_XP1 : public IProperties {
+public:
+    std::uint32_t m_ProjectTypeHash{};
+
+    // Linux XP2 RVA 0x21d72d0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ProjectTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_XP1
-namespace GameCore::Definition {
-class Project_XP1 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2243810
     Project_XP1();
     // XP2 declaration 0x227ee00
@@ -26,8 +33,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22f2a90
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x21d72d0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231d670
     const char * GetTypeName() const;
     // XP2 declaration 0x21d6180  stock definition
@@ -49,13 +54,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_ProjectTypeHash;  // offset 0x18
     float m_IdentityPerCitizenChange;  // offset 0x1c
     String::Basic m_ProjectType;  // offset 0x20
     bool m_UnlocksFromEffect : 1;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Project_XP1CollectionBuilder

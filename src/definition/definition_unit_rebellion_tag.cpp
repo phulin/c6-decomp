@@ -29,17 +29,9 @@ const char * GameCore::Definition::Unit_RebellionTag::GetForbiddenTag() const {
 void GameCore::Definition::Unit_RebellionTag::SetForbiddenTag(const char * forbiddenTag) {
     throw "TODO: reconstruct 0x221e590";
 }
-// XP2 pending 0x2879360
-int32 GameCore::Definition::Unit_RebellionTag::GetNumCreated() const {
-    throw "TODO: reconstruct 0x2879360";
-}
 // XP2 pending 0x2277300
 void GameCore::Definition::Unit_RebellionTag::SetNumCreated(int32 numCreated) {
     throw "TODO: reconstruct 0x2277300";
-}
-// XP2 pending 0x2879350
-int32 GameCore::Definition::Unit_RebellionTag::GetRebellionLevel() const {
-    throw "TODO: reconstruct 0x2879350";
 }
 // XP2 pending 0x2277310
 void GameCore::Definition::Unit_RebellionTag::SetRebellionLevel(int32 rebellionLevel) {

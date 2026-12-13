@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Improvement_BonusYieldChange : public IProperties {
+public:
+    std::int32_t m_BonusYieldChange{};
+
+    // Linux XP2 RVA 0x2a41510
+    [[nodiscard]] std::int32_t GetBonusYieldChange() const { return m_BonusYieldChange; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_BonusYieldChange
-namespace GameCore::Definition {
-class Improvement_BonusYieldChange : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223b920
     Improvement_BonusYieldChange();
     // XP2 declaration 0x227d670
@@ -26,8 +33,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22de390
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2a41510  stock definition
-    int32 GetBonusYieldChange() const;
     // XP2 declaration 0x223b9c0
     void SetBonusYieldChange(int32 bonusYieldChange);
     // No separate body
@@ -71,7 +76,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_BonusYieldChange;  // offset 0x18
     int32 m_Id;  // offset 0x1c
     String::Basic m_ImprovementType;  // offset 0x20
     String::Basic m_YieldType;  // offset 0x28
@@ -81,9 +85,9 @@ private:
     const GameCore::Definition::Civic * m_PrereqCivicReference;  // offset 0x58
     const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x60
     const GameCore::Definition::Yield * m_YieldReference;  // offset 0x68
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement_BonusYieldChangeCollectionBuilder

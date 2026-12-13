@@ -33,10 +33,6 @@ uint32 GameCore::Definition::Resource_Condition::GetTypeHash() const {
 const char * GameCore::Definition::Resource_Condition::GetTypeName() const {
     throw "TODO: reconstruct 0x231de00";
 }
-// XP2 pending 0x2b74840
-uint32 GameCore::Definition::Resource_Condition::GetResourceTypeHash() const {
-    throw "TODO: reconstruct 0x2b74840";
-}
 // XP2 pending 0x2215980
 void GameCore::Definition::Resource_Condition::SetResourceType(const char * resourceType) {
     throw "TODO: reconstruct 0x2215980";

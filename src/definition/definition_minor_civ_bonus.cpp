@@ -17,17 +17,9 @@ GameCore::Definition::MinorCivBonus::~MinorCivBonus() {
 void GameCore::Definition::MinorCivBonus::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x223ed20";
 }
-// XP2 pending 0x20e9ef0
-uint32 GameCore::Definition::MinorCivBonus::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x20e9ef0";
-}
 // XP2 pending 0x22e5c80
 void GameCore::Definition::MinorCivBonus::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e5c80";
-}
-// XP2 pending 0x20e95c0
-uint32 GameCore::Definition::MinorCivBonus::GetTypeHash() const {
-    throw "TODO: reconstruct 0x20e95c0";
 }
 // XP2 pending 0x231cf30
 const char * GameCore::Definition::MinorCivBonus::GetTypeName() const {
@@ -36,10 +28,6 @@ const char * GameCore::Definition::MinorCivBonus::GetTypeName() const {
 // XP2 pending 0x2c606f0
 const char * GameCore::Definition::MinorCivBonus::GetMinorCivBonusType() const {
     throw "TODO: reconstruct 0x2c606f0";
-}
-// XP2 pending 0x2c607a0
-uint32 GameCore::Definition::MinorCivBonus::GetMinorCivBonusTypeHash() const {
-    throw "TODO: reconstruct 0x2c607a0";
 }
 // XP2 pending 0x2202740
 void GameCore::Definition::MinorCivBonus::SetMinorCivBonusType(const char * minorCivBonusType) {

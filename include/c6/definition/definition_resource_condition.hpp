@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Resource_Condition : public IProperties {
+public:
+    std::uint32_t m_ResourceTypeHash{};
+
+    // Linux XP2 RVA 0x2b74840
+    [[nodiscard]] std::uint32_t GetResourceTypeHash() const { return m_ResourceTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Resource_Condition
-namespace GameCore::Definition {
-class Resource_Condition : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x226c4b0
     Resource_Condition();
     // XP2 declaration 0x227fd80
@@ -32,8 +39,6 @@ public:
     const char * GetTypeName() const;
     // No separate body
     const char * GetResourceType() const;
-    // XP2 declaration 0x2b74840  stock definition
-    uint32 GetResourceTypeHash() const;
     // XP2 declaration 0x2215980
     void SetResourceType(const char * resourceType);
     // XP2 declaration 0x2b74850  stock definition
@@ -49,13 +54,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_ResourceTypeHash;  // offset 0x18
     String::Basic m_ResourceType;  // offset 0x20
     bool m_UnlocksFromEffect : 1;  // offset 0x28
     const GameCore::Definition::Resource * m_ResourceReference;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Resource_ConditionCollectionBuilder

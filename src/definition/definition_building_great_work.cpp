@@ -29,33 +29,17 @@ void GameCore::Definition::Building_GreatWork::SetCollectionIndex(uint32 index) 
 void GameCore::Definition::Building_GreatWork::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21ede30";
 }
-// XP2 pending 0x2058ff0
-uint32 GameCore::Definition::Building_GreatWork::GetGreatWorkSlotTypeHash() const {
-    throw "TODO: reconstruct 0x2058ff0";
-}
 // XP2 pending 0x21ede50
 void GameCore::Definition::Building_GreatWork::SetGreatWorkSlotType(const char * greatWorkSlotType) {
     throw "TODO: reconstruct 0x21ede50";
-}
-// XP2 pending 0x2059030
-int32 GameCore::Definition::Building_GreatWork::GetNonUniquePersonTourism() const {
-    throw "TODO: reconstruct 0x2059030";
 }
 // XP2 pending 0x22273d0
 void GameCore::Definition::Building_GreatWork::SetNonUniquePersonTourism(int32 nonUniquePersonTourism) {
     throw "TODO: reconstruct 0x22273d0";
 }
-// XP2 pending 0x2059020
-int32 GameCore::Definition::Building_GreatWork::GetNonUniquePersonYield() const {
-    throw "TODO: reconstruct 0x2059020";
-}
 // XP2 pending 0x22273e0
 void GameCore::Definition::Building_GreatWork::SetNonUniquePersonYield(int32 nonUniquePersonYield) {
     throw "TODO: reconstruct 0x22273e0";
-}
-// XP2 pending 0x2058fe0
-int32 GameCore::Definition::Building_GreatWork::GetNumSlots() const {
-    throw "TODO: reconstruct 0x2058fe0";
 }
 // XP2 pending 0x22273f0
 void GameCore::Definition::Building_GreatWork::SetNumSlots(int32 numSlots) {
@@ -81,10 +65,6 @@ bool GameCore::Definition::Building_GreatWork::IsThemingSameObjectType() const {
 void GameCore::Definition::Building_GreatWork::SetIsThemingSameObjectType(bool themingSameObjectType) {
     throw "TODO: reconstruct 0x2227410";
 }
-// XP2 pending 0x2059050
-int32 GameCore::Definition::Building_GreatWork::GetThemingTourismMultiplier() const {
-    throw "TODO: reconstruct 0x2059050";
-}
 // XP2 pending 0x2227420
 void GameCore::Definition::Building_GreatWork::SetThemingTourismMultiplier(int32 themingTourismMultiplier) {
     throw "TODO: reconstruct 0x2227420";
@@ -104,10 +84,6 @@ bool GameCore::Definition::Building_GreatWork::IsThemingUniquePerson() const {
 // XP2 pending 0x2227440
 void GameCore::Definition::Building_GreatWork::SetIsThemingUniquePerson(bool themingUniquePerson) {
     throw "TODO: reconstruct 0x2227440";
-}
-// XP2 pending 0x2059040
-int32 GameCore::Definition::Building_GreatWork::GetThemingYieldMultiplier() const {
-    throw "TODO: reconstruct 0x2059040";
 }
 // XP2 pending 0x2227450
 void GameCore::Definition::Building_GreatWork::SetThemingYieldMultiplier(int32 themingYieldMultiplier) {

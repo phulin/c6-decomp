@@ -21,17 +21,9 @@ int32 GameCore::Definition::NamedLake::GetDatabaseRowId() const {
 void GameCore::Definition::NamedLake::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x223fd60";
 }
-// XP2 pending 0x2df2cf0
-uint32 GameCore::Definition::NamedLake::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2df2cf0";
-}
 // XP2 pending 0x22e9980
 void GameCore::Definition::NamedLake::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e9980";
-}
-// XP2 pending 0x22e9eb0
-uint32 GameCore::Definition::NamedLake::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22e9eb0";
 }
 // XP2 pending 0x231d170
 const char * GameCore::Definition::NamedLake::GetTypeName() const {

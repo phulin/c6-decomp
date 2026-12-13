@@ -33,10 +33,6 @@ void GameCore::Definition::District_CitizenGreatPersonPoint::SetDistrictType(con
 void GameCore::Definition::District_CitizenGreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
     throw "TODO: reconstruct 0x21f56b0";
 }
-// XP2 pending 0x2b14670
-int32 GameCore::Definition::District_CitizenGreatPersonPoint::GetPointsPerTurn() const {
-    throw "TODO: reconstruct 0x2b14670";
-}
 // XP2 pending 0x2230480
 void GameCore::Definition::District_CitizenGreatPersonPoint::SetPointsPerTurn(int32 pointsPerTurn) {
     throw "TODO: reconstruct 0x2230480";

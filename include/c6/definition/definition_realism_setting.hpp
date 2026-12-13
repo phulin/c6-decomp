@@ -1,10 +1,26 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class RealismSetting : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_RealismSettingTypeHash{};
+    std::int32_t m_ClimateChangePoints{};
+    std::int32_t m_PercentVolcanoesActive{};
+
+    // Linux XP2 RVA 0x2973da0
+    [[nodiscard]] std::int32_t GetClimateChangePoints() const { return m_ClimateChangePoints; }
+    // Linux XP2 RVA 0x295df90
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2a13740
+    [[nodiscard]] std::int32_t GetPercentVolcanoesActive() const { return m_PercentVolcanoesActive; }
+    // Linux XP2 RVA 0x22fb690
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_RealismSettingTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::RealismSetting
-namespace GameCore::Definition {
-class RealismSetting : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2246270
     RealismSetting();
     // XP2 declaration 0x227f920
@@ -22,16 +38,10 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x22462d0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x295df90  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22fb160
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22fb690  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231dc60
     const char * GetTypeName() const;
-    // XP2 declaration 0x2973da0  stock definition
-    int32 GetClimateChangePoints() const;
     // XP2 declaration 0x22462e0
     void SetClimateChangePoints(int32 climateChangePoints);
     // XP2 declaration 0x2dd94c0  stock definition
@@ -42,8 +52,6 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x2209ef0
     void SetName(const char * name);
-    // XP2 declaration 0x2a13740  stock definition
-    int32 GetPercentVolcanoesActive() const;
     // XP2 declaration 0x2246300
     void SetPercentVolcanoesActive(int32 percentVolcanoesActive);
     // No separate body
@@ -56,16 +64,12 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_RealismSettingTypeHash;  // offset 0x18
-    int32 m_ClimateChangePoints;  // offset 0x1c
-    int32 m_PercentVolcanoesActive;  // offset 0x20
     String::Basic m_Name;  // offset 0x28
     String::Basic m_RealismSettingType;  // offset 0x30
     bool m_ExtraRange : 1;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::RealismSettingCollectionBuilder

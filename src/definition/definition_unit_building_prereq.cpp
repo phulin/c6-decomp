@@ -25,10 +25,6 @@ void GameCore::Definition::Unit_BuildingPrereq::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::Unit_BuildingPrereq::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x230fed0";
 }
-// XP2 pending 0x2869270
-int32 GameCore::Definition::Unit_BuildingPrereq::GetNumSupported() const {
-    throw "TODO: reconstruct 0x2869270";
-}
 // XP2 pending 0x2277020
 void GameCore::Definition::Unit_BuildingPrereq::SetNumSupported(int32 numSupported) {
     throw "TODO: reconstruct 0x2277020";

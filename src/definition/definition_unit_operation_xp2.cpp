@@ -45,10 +45,6 @@ bool GameCore::Definition::UnitOperation_XP2::IsIsDisabled() const {
 void GameCore::Definition::UnitOperation_XP2::SetIsIsDisabled(bool isDisabled) {
     throw "TODO: reconstruct 0x22761b0";
 }
-// XP2 pending 0x2c2c240
-uint32 GameCore::Definition::UnitOperation_XP2::GetOperationTypeHash() const {
-    throw "TODO: reconstruct 0x2c2c240";
-}
 // XP2 pending 0x221d820
 void GameCore::Definition::UnitOperation_XP2::SetOperationType(const char * operationType) {
     throw "TODO: reconstruct 0x221d820";

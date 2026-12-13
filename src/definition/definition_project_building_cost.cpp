@@ -29,10 +29,6 @@ void GameCore::Definition::Project_BuildingCost::SetCollectionIndex(uint32 index
 void GameCore::Definition::Project_BuildingCost::SetConsumedBuildingType(const char * consumedBuildingType) {
     throw "TODO: reconstruct 0x2206840";
 }
-// XP2 pending 0x285fd90
-uint32 GameCore::Definition::Project_BuildingCost::GetProjectTypeHash() const {
-    throw "TODO: reconstruct 0x285fd90";
-}
 // XP2 pending 0x2206880
 void GameCore::Definition::Project_BuildingCost::SetProjectType(const char * projectType) {
     throw "TODO: reconstruct 0x2206880";

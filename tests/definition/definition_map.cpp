@@ -26,30 +26,15 @@ void test_0x223e690() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x223e690";
 }
-// XP2 test 0x295bcd0
-void test_0x295bcd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x295bcd0";
-}
 // XP2 test 0x22e40f0
 void test_0x22e40f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22e40f0";
 }
-// XP2 test 0x22e4620
-void test_0x22e4620() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22e4620";
-}
 // XP2 test 0x231ce00
 void test_0x231ce00() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x231ce00";
-}
-// XP2 test 0x2d199c0
-void test_0x2d199c0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2d199c0";
 }
 // XP2 test 0x223e6a0
 void test_0x223e6a0() {
@@ -81,20 +66,10 @@ void test_0x223e6e0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x223e6e0";
 }
-// XP2 test 0x2974ba0
-void test_0x2974ba0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2974ba0";
-}
 // XP2 test 0x223e6f0
 void test_0x223e6f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x223e6f0";
-}
-// XP2 test 0x2974b90
-void test_0x2974b90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2974b90";
 }
 // XP2 test 0x223e700
 void test_0x223e700() {
@@ -105,11 +80,6 @@ void test_0x223e700() {
 void test_0x2907330() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2907330";
-}
-// XP2 test 0x2973e20
-void test_0x2973e20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2973e20";
 }
 // XP2 test 0x2201eb0
 void test_0x2201eb0() {

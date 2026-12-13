@@ -1,10 +1,23 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class PrevailingWind : public IProperties {
+public:
+    std::int32_t m_MaximumLatitude{};
+    std::int32_t m_MinimumLatitude{};
+    std::int32_t m_Weight{};
+
+    // Linux XP2 RVA 0x2974820
+    [[nodiscard]] std::int32_t GetMaximumLatitude() const { return m_MaximumLatitude; }
+    // Linux XP2 RVA 0x2974810
+    [[nodiscard]] std::int32_t GetMinimumLatitude() const { return m_MinimumLatitude; }
+    // Linux XP2 RVA 0x2974830
+    [[nodiscard]] std::int32_t GetWeight() const { return m_Weight; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::PrevailingWind
-namespace GameCore::Definition {
-class PrevailingWind : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2241f40
     PrevailingWind();
     // XP2 declaration 0x227ea40
@@ -30,16 +43,10 @@ public:
     const char * GetDirectionType() const;
     // XP2 declaration 0x2205c70
     void SetDirectionType(const char * directionType);
-    // XP2 declaration 0x2974820  stock definition
-    int32 GetMaximumLatitude() const;
     // XP2 declaration 0x2241f90
     void SetMaximumLatitude(int32 maximumLatitude);
-    // XP2 declaration 0x2974810  stock definition
-    int32 GetMinimumLatitude() const;
     // XP2 declaration 0x2241fa0
     void SetMinimumLatitude(int32 minimumLatitude);
-    // XP2 declaration 0x2974830  stock definition
-    int32 GetWeight() const;
     // XP2 declaration 0x2241fb0
     void SetWeight(int32 weight);
     // XP2 declaration 0x231d550
@@ -47,13 +54,10 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_MaximumLatitude;  // offset 0x18
-    int32 m_MinimumLatitude;  // offset 0x1c
-    int32 m_Weight;  // offset 0x20
     String::Basic m_DirectionType;  // offset 0x28
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::PrevailingWindCollectionBuilder

@@ -17,17 +17,9 @@ GameCore::Definition::GovernmentBonusName::~GovernmentBonusName() {
 void GameCore::Definition::GovernmentBonusName::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2236340";
 }
-// XP2 pending 0x295c9c0
-uint32 GameCore::Definition::GovernmentBonusName::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x295c9c0";
-}
 // XP2 pending 0x22d2800
 void GameCore::Definition::GovernmentBonusName::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22d2800";
-}
-// XP2 pending 0x22d2d30
-uint32 GameCore::Definition::GovernmentBonusName::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22d2d30";
 }
 // XP2 pending 0x231c400
 const char * GameCore::Definition::GovernmentBonusName::GetTypeName() const {

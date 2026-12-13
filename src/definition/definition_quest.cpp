@@ -17,17 +17,9 @@ GameCore::Definition::Quest::~Quest() {
 void GameCore::Definition::Quest::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2244330";
 }
-// XP2 pending 0x295ce10
-uint32 GameCore::Definition::Quest::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x295ce10";
-}
 // XP2 pending 0x22f5940
 void GameCore::Definition::Quest::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f5940";
-}
-// XP2 pending 0x22f5e70
-uint32 GameCore::Definition::Quest::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22f5e70";
 }
 // XP2 pending 0x231d870
 const char * GameCore::Definition::Quest::GetTypeName() const {

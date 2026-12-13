@@ -1,10 +1,34 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Era : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_EraTypeHash{};
+    std::int32_t m_ChronologyIndex{};
+    std::int32_t m_EmbarkedUnitStrength{};
+    std::int32_t m_GreatPersonBaseCost{};
+    std::int32_t m_WarmongerPoints{};
+
+    // Linux XP2 RVA 0x20368d0
+    [[nodiscard]] std::int32_t GetChronologyIndex() const { return m_ChronologyIndex; }
+    // Linux XP2 RVA 0x2059240
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2c2c4c0
+    [[nodiscard]] std::int32_t GetEmbarkedUnitStrength() const { return m_EmbarkedUnitStrength; }
+    // Linux XP2 RVA 0x24226e0
+    [[nodiscard]] std::uint32_t GetEraTypeHash() const { return m_EraTypeHash; }
+    // Linux XP2 RVA 0x29d4280
+    [[nodiscard]] std::int32_t GetGreatPersonBaseCost() const { return m_GreatPersonBaseCost; }
+    // Linux XP2 RVA 0x21df1a0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EraTypeHash; }
+    // Linux XP2 RVA 0x28e1270
+    [[nodiscard]] std::int32_t GetWarmongerPoints() const { return m_WarmongerPoints; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Era
-namespace GameCore::Definition {
-class Era : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22320c0
     Era();
     // XP2 declaration 0x227b7f0
@@ -22,24 +46,16 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2232220
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2059240  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22c8490
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x21df1a0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x20e2c20  stock catalog-id
     const char * GetTypeName() const;
-    // XP2 declaration 0x20368d0  stock definition
-    int32 GetChronologyIndex() const;
     // XP2 declaration 0x2232230
     void SetChronologyIndex(int32 chronologyIndex);
     // No separate body
     const char * GetDescription() const;
     // XP2 declaration 0x21f7a10
     void SetDescription(const char * description);
-    // XP2 declaration 0x2c2c4c0  stock definition
-    int32 GetEmbarkedUnitStrength() const;
     // XP2 declaration 0x2232240
     void SetEmbarkedUnitStrength(int32 embarkedUnitStrength);
     // No separate body
@@ -60,12 +76,8 @@ public:
     void SetEraTechBackgroundTextureOffsetX(int32 eraTechBackgroundTextureOffsetX);
     // XP2 declaration 0x21e3c50
     const char * GetEraType() const;
-    // XP2 declaration 0x24226e0  stock definition
-    uint32 GetEraTypeHash() const;
     // XP2 declaration 0x21f7b30
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x29d4280  stock definition
-    int32 GetGreatPersonBaseCost() const;
     // XP2 declaration 0x2232270
     void SetGreatPersonBaseCost(int32 greatPersonBaseCost);
     // XP2 declaration 0x278e9d0
@@ -80,8 +92,6 @@ public:
     const char * GetWarmongerLevelDescription() const;
     // XP2 declaration 0x21f7b90
     void SetWarmongerLevelDescription(const char * warmongerLevelDescription);
-    // XP2 declaration 0x28e1270  stock definition
-    int32 GetWarmongerPoints() const;
     // XP2 declaration 0x2232290
     void SetWarmongerPoints(int32 warmongerPoints);
     // XP2 declaration 0x2b2c3c0  stock definition
@@ -128,14 +138,8 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_EraTypeHash;  // offset 0x18
-    int32 m_ChronologyIndex;  // offset 0x1c
-    int32 m_EmbarkedUnitStrength;  // offset 0x20
     int32 m_EraCivicBackgroundTextureOffsetX;  // offset 0x24
     int32 m_EraTechBackgroundTextureOffsetX;  // offset 0x28
-    int32 m_GreatPersonBaseCost;  // offset 0x2c
-    int32 m_WarmongerPoints;  // offset 0x30
     GameCore::Optional<int> m_TechTreeLayoutMethod;  // offset 0x34
     String::Basic m_EraType;  // offset 0x40
     String::Basic m_Name;  // offset 0x48
@@ -153,9 +157,9 @@ private:
     GameCore::Definition::StartingGovernmentReferenceCollection m_StartingGovernmentCollection;  // offset 0x138
     GameCore::Definition::StartingBoostedTechnologyReferenceCollection m_StartingTechnologyBoostedCollection;  // offset 0x150
     GameCore::Definition::TechnologyReferenceCollection m_TechCollectionReference;  // offset 0x168
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::EraBonusMinorStartingUnitCollectionPropertyBuilder

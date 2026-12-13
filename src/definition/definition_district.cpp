@@ -265,17 +265,9 @@ int32 GameCore::Definition::District::GetDatabaseRowId() const {
 void GameCore::Definition::District::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x222e6c0";
 }
-// XP2 pending 0x1fcccf0
-uint32 GameCore::Definition::District::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x1fcccf0";
-}
 // XP2 pending 0x22c2b60
 void GameCore::Definition::District::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c2b60";
-}
-// XP2 pending 0x1fe5b80
-uint32 GameCore::Definition::District::GetTypeHash() const {
-    throw "TODO: reconstruct 0x1fe5b80";
 }
 // XP2 pending 0x20e2c10
 const char * GameCore::Definition::District::GetTypeName() const {
@@ -292,10 +284,6 @@ void GameCore::Definition::District::SetIsAdjacentToLand(bool adjacentToLand) {
 // XP2 pending 0x21f4860
 void GameCore::Definition::District::SetAdvisorType(const char * advisorType) {
     throw "TODO: reconstruct 0x21f4860";
-}
-// XP2 pending 0x2849be0
-int32 GameCore::Definition::District::GetAirSlots() const {
-    throw "TODO: reconstruct 0x2849be0";
 }
 // XP2 pending 0x222e6f0
 void GameCore::Definition::District::SetAirSlots(int32 airSlots) {
@@ -365,10 +353,6 @@ bool GameCore::Definition::District::IsCityCenter() const {
 void GameCore::Definition::District::SetIsCityCenter(bool cityCenter) {
     throw "TODO: reconstruct 0x222e7e0";
 }
-// XP2 pending 0x2921a80
-int32 GameCore::Definition::District::GetCityStrengthModifier() const {
-    throw "TODO: reconstruct 0x2921a80";
-}
 // XP2 pending 0x222e800
 void GameCore::Definition::District::SetCityStrengthModifier(int32 cityStrengthModifier) {
     throw "TODO: reconstruct 0x222e800";
@@ -381,25 +365,13 @@ bool GameCore::Definition::District::IsCoast() const {
 void GameCore::Definition::District::SetIsCoast(bool coast) {
     throw "TODO: reconstruct 0x222e810";
 }
-// XP2 pending 0x2003810
-int32 GameCore::Definition::District::GetCost() const {
-    throw "TODO: reconstruct 0x2003810";
-}
 // XP2 pending 0x222e830
 void GameCore::Definition::District::SetCost(int32 cost) {
     throw "TODO: reconstruct 0x222e830";
 }
-// XP2 pending 0x2ae42f0
-uint32 GameCore::Definition::District::GetCostProgressionModelHash() const {
-    throw "TODO: reconstruct 0x2ae42f0";
-}
 // XP2 pending 0x21f48d0
 void GameCore::Definition::District::SetCostProgressionModel(const char * costProgressionModel) {
     throw "TODO: reconstruct 0x21f48d0";
-}
-// XP2 pending 0x2ae4300
-int32 GameCore::Definition::District::GetCostProgressionParam1() const {
-    throw "TODO: reconstruct 0x2ae4300";
 }
 // XP2 pending 0x222e840
 void GameCore::Definition::District::SetCostProgressionParam1(int32 costProgressionParam1) {
@@ -413,17 +385,9 @@ void GameCore::Definition::District::SetDescription(const char * description) {
 const char * GameCore::Definition::District::GetDistrictType() const {
     throw "TODO: reconstruct 0x200dcb0";
 }
-// XP2 pending 0x21d56f0
-uint32 GameCore::Definition::District::GetDistrictTypeHash() const {
-    throw "TODO: reconstruct 0x21d56f0";
-}
 // XP2 pending 0x21f4980
 void GameCore::Definition::District::SetDistrictType(const char * districtType) {
     throw "TODO: reconstruct 0x21f4980";
-}
-// XP2 pending 0x284bfa0
-int32 GameCore::Definition::District::GetEntertainment() const {
-    throw "TODO: reconstruct 0x284bfa0";
 }
 // XP2 pending 0x222e850
 void GameCore::Definition::District::SetEntertainment(int32 entertainment) {
@@ -445,10 +409,6 @@ GameCore::Optional<int> GameCore::Definition::District::GetHitPoints() const {
 void GameCore::Definition::District::SetHitPoints(const GameCore::Optional<int> & hitPoints) {
     throw "TODO: reconstruct 0x222e880";
 }
-// XP2 pending 0x21d5970
-int32 GameCore::Definition::District::GetHousing() const {
-    throw "TODO: reconstruct 0x21d5970";
-}
 // XP2 pending 0x222e890
 void GameCore::Definition::District::SetHousing(int32 housing) {
     throw "TODO: reconstruct 0x222e890";
@@ -460,10 +420,6 @@ bool GameCore::Definition::District::IsInternalOnly() const {
 // XP2 pending 0x222e8a0
 void GameCore::Definition::District::SetIsInternalOnly(bool internalOnly) {
     throw "TODO: reconstruct 0x222e8a0";
-}
-// XP2 pending 0x21d5910
-int32 GameCore::Definition::District::GetMaintenance() const {
-    throw "TODO: reconstruct 0x21d5910";
 }
 // XP2 pending 0x222e8c0
 void GameCore::Definition::District::SetMaintenance(int32 maintenance) {
@@ -480,10 +436,6 @@ void GameCore::Definition::District::SetMaxPerPlayer(float maxPerPlayer) {
 // XP2 pending 0x21d58f0
 const char * GameCore::Definition::District::GetMilitaryDomain() const {
     throw "TODO: reconstruct 0x21d58f0";
-}
-// XP2 pending 0x200dd20
-uint32 GameCore::Definition::District::GetMilitaryDomainHash() const {
-    throw "TODO: reconstruct 0x200dd20";
 }
 // XP2 pending 0x21f49c0
 void GameCore::Definition::District::SetMilitaryDomain(const char * militaryDomain) {
@@ -513,17 +465,9 @@ bool GameCore::Definition::District::IsOnePerCity() const {
 void GameCore::Definition::District::SetIsOnePerCity(bool onePerCity) {
     throw "TODO: reconstruct 0x222e900";
 }
-// XP2 pending 0x20e08d0
-int32 GameCore::Definition::District::GetPlunderAmount() const {
-    throw "TODO: reconstruct 0x20e08d0";
-}
 // XP2 pending 0x222e920
 void GameCore::Definition::District::SetPlunderAmount(int32 plunderAmount) {
     throw "TODO: reconstruct 0x222e920";
-}
-// XP2 pending 0x28e0b40
-uint32 GameCore::Definition::District::GetPlunderTypeHash() const {
-    throw "TODO: reconstruct 0x28e0b40";
 }
 // XP2 pending 0x21f4a20
 void GameCore::Definition::District::SetPlunderType(const char * plunderType) {

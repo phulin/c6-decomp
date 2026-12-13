@@ -1,10 +1,38 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class RandomEvent_Damage : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DamageTypeHash{};
+    std::uint32_t m_RandomEventTypeHash{};
+    std::int32_t m_ExtraRangePercentage{};
+    std::int32_t m_FalloutDuration{};
+    std::int32_t m_MaxHP{};
+    std::int32_t m_MinHP{};
+    std::int32_t m_Percentage{};
+
+    // Linux XP2 RVA 0x2974aa0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2a133e0
+    [[nodiscard]] std::uint32_t GetDamageTypeHash() const { return m_DamageTypeHash; }
+    // Linux XP2 RVA 0x2dd94d0
+    [[nodiscard]] std::int32_t GetExtraRangePercentage() const { return m_ExtraRangePercentage; }
+    // Linux XP2 RVA 0x2a134a0
+    [[nodiscard]] std::int32_t GetFalloutDuration() const { return m_FalloutDuration; }
+    // Linux XP2 RVA 0x2a13430
+    [[nodiscard]] std::int32_t GetMaxHP() const { return m_MaxHP; }
+    // Linux XP2 RVA 0x2a13420
+    [[nodiscard]] std::int32_t GetMinHP() const { return m_MinHP; }
+    // Linux XP2 RVA 0x2974a70
+    [[nodiscard]] std::int32_t GetPercentage() const { return m_Percentage; }
+    // Linux XP2 RVA 0x2a13410
+    [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomEvent_Damage
-namespace GameCore::Definition {
-class RandomEvent_Damage : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2245b00
     RandomEvent_Damage();
     // XP2 declaration 0x227f590
@@ -22,8 +50,6 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2245b80
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2974aa0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22f9040
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x2974a80  stock definition
@@ -32,42 +58,28 @@ public:
     void SetCoastalLowlandPercentage(const GameCore::Optional<int> & coastalLowlandPercentage);
     // No separate body
     const char * GetDamageType() const;
-    // XP2 declaration 0x2a133e0  stock definition
-    uint32 GetDamageTypeHash() const;
     // XP2 declaration 0x2208ca0
     void SetDamageType(const char * damageType);
-    // XP2 declaration 0x2dd94d0  stock definition
-    int32 GetExtraRangePercentage() const;
     // XP2 declaration 0x2245ba0
     void SetExtraRangePercentage(int32 extraRangePercentage);
-    // XP2 declaration 0x2a134a0  stock definition
-    int32 GetFalloutDuration() const;
     // XP2 declaration 0x2245bb0
     void SetFalloutDuration(int32 falloutDuration);
-    // XP2 declaration 0x2a13430  stock definition
-    int32 GetMaxHP() const;
     // XP2 declaration 0x2245bc0
     void SetMaxHP(int32 maxHP);
     // XP2 declaration 0x2974a50  stock definition
     GameCore::Optional<int> GetMaxTurn() const;
     // XP2 declaration 0x2245bd0
     void SetMaxTurn(const GameCore::Optional<int> & maxTurn);
-    // XP2 declaration 0x2a13420  stock definition
-    int32 GetMinHP() const;
     // XP2 declaration 0x2245be0
     void SetMinHP(int32 minHP);
     // XP2 declaration 0x2974a30  stock definition
     GameCore::Optional<int> GetMinTurn() const;
     // XP2 declaration 0x2245bf0
     void SetMinTurn(const GameCore::Optional<int> & minTurn);
-    // XP2 declaration 0x2974a70  stock definition
-    int32 GetPercentage() const;
     // XP2 declaration 0x2245c00
     void SetPercentage(int32 percentage);
     // No separate body
     const char * GetRandomEventType() const;
-    // XP2 declaration 0x2a13410  stock definition
-    uint32 GetRandomEventTypeHash() const;
     // XP2 declaration 0x2208ce0
     void SetRandomEventType(const char * randomEventType);
     // XP2 declaration 0x2a13490  stock definition
@@ -78,23 +90,15 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_DamageTypeHash;  // offset 0x18
-    uint32 m_RandomEventTypeHash;  // offset 0x1c
-    int32 m_ExtraRangePercentage;  // offset 0x20
-    int32 m_FalloutDuration;  // offset 0x24
-    int32 m_MaxHP;  // offset 0x28
-    int32 m_MinHP;  // offset 0x2c
-    int32 m_Percentage;  // offset 0x30
     GameCore::Optional<int> m_CoastalLowlandPercentage;  // offset 0x34
     GameCore::Optional<int> m_MaxTurn;  // offset 0x3c
     GameCore::Optional<int> m_MinTurn;  // offset 0x44
     String::Basic m_DamageType;  // offset 0x50
     String::Basic m_RandomEventType;  // offset 0x58
     const GameCore::Definition::RandomEvent * m_RandomEventReference;  // offset 0x60
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomEvent_DamageCollectionBuilder

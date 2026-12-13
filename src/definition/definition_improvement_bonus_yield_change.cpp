@@ -25,10 +25,6 @@ void GameCore::Definition::Improvement_BonusYieldChange::SetDatabaseRowId(int32 
 void GameCore::Definition::Improvement_BonusYieldChange::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22de390";
 }
-// XP2 pending 0x2a41510
-int32 GameCore::Definition::Improvement_BonusYieldChange::GetBonusYieldChange() const {
-    throw "TODO: reconstruct 0x2a41510";
-}
 // XP2 pending 0x223b9c0
 void GameCore::Definition::Improvement_BonusYieldChange::SetBonusYieldChange(int32 bonusYieldChange) {
     throw "TODO: reconstruct 0x223b9c0";

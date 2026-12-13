@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Era_XP1 : public IProperties {
+public:
+    std::uint32_t m_EraTypeHash{};
+    std::int32_t m_LiberatedEnvoys{};
+
+    // Linux XP2 RVA 0x2b25ae0
+    [[nodiscard]] std::int32_t GetLiberatedEnvoys() const { return m_LiberatedEnvoys; }
+    // Linux XP2 RVA 0x22c91d0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EraTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Era_XP1
-namespace GameCore::Definition {
-class Era_XP1 : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2232e80
     Era_XP1();
     // XP2 declaration 0x227ba60
@@ -26,8 +36,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22c8ca0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22c91d0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231be20
     const char * GetTypeName() const;
     // No separate body
@@ -44,8 +52,6 @@ public:
     GameCore::Optional<int> GetGameEraMinimumTurns() const;
     // XP2 declaration 0x2232ef0
     void SetGameEraMinimumTurns(const GameCore::Optional<int> & gameEraMinimumTurns);
-    // XP2 declaration 0x2b25ae0  stock definition
-    int32 GetLiberatedEnvoys() const;
     // XP2 declaration 0x2232f00
     void SetLiberatedEnvoys(int32 liberatedEnvoys);
     // XP2 declaration 0x231bdf0
@@ -53,14 +59,12 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_EraTypeHash;  // offset 0x18
-    int32 m_LiberatedEnvoys;  // offset 0x1c
     GameCore::Optional<int> m_GameEraMaximumTurns;  // offset 0x20
     GameCore::Optional<int> m_GameEraMinimumTurns;  // offset 0x28
     String::Basic m_EraType;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Era_XP1CollectionBuilder

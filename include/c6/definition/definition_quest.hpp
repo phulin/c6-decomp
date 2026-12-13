@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Quest : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_QuestTypeHash{};
+
+    // Linux XP2 RVA 0x295ce10
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22f5e70
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_QuestTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Quest
-namespace GameCore::Definition {
-class Quest : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2244210
     Quest();
     // XP2 declaration 0x227f050
@@ -22,12 +32,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2244330
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x295ce10  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22f5940
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22f5e70  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231d870
     const char * GetTypeName() const;
     // XP2 declaration 0x2c95770
@@ -68,8 +74,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_QuestTypeHash;  // offset 0x18
     String::Basic m_Description;  // offset 0x20
     String::Basic m_IconString;  // offset 0x28
     String::Basic m_Name;  // offset 0x30
@@ -78,9 +82,9 @@ private:
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InstanceDescription;  // offset 0x48
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InstanceName;  // offset 0x58
     GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> > m_InstanceReward;  // offset 0x68
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::QuestCollectionBuilder

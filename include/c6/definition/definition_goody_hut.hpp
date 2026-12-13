@@ -1,10 +1,23 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GoodyHut : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_GoodyHutTypeHash{};
+    std::int32_t m_Weight{};
+
+    // Linux XP2 RVA 0x2b07e30
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22cf940
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GoodyHutTypeHash; }
+    // Linux XP2 RVA 0x2b07a20
+    [[nodiscard]] std::int32_t GetWeight() const { return m_Weight; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GoodyHut
-namespace GameCore::Definition {
-class GoodyHut : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22357a0
     GoodyHut();
     // XP2 declaration 0x227c320
@@ -22,12 +35,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2235810
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2b07e30
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22cf410
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22cf940
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231c1d0
     const char * GetTypeName() const;
     // No separate body
@@ -44,8 +53,6 @@ public:
     bool IsShowMoment() const;
     // XP2 declaration 0x2235820
     void SetIsShowMoment(bool showMoment);
-    // XP2 declaration 0x2b07a20  stock definition
-    int32 GetWeight() const;
     // XP2 declaration 0x2235830
     void SetWeight(int32 weight);
     // XP2 declaration 0x2b07a10  stock definition
@@ -60,17 +67,14 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_GoodyHutTypeHash;  // offset 0x18
-    int32 m_Weight;  // offset 0x1c
     String::Basic m_GoodyHutType;  // offset 0x20
     String::Basic m_ImprovementType;  // offset 0x28
     bool m_ShowMoment : 1;  // offset 0x30
     const GameCore::Definition::Improvement * m_ImprovementReference;  // offset 0x38
     GameCore::Definition::GoodyHutSubTypeReferenceCollection m_SubTypeGoodyHutCollection;  // offset 0x40
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GoodyHutCollectionBuilder

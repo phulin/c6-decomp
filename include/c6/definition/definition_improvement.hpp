@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::ImprovementAdjacencyYieldChangesPropertyBuilder
 namespace GameCore::Definition {
@@ -210,11 +212,54 @@ public:
 }
 #endif // XP2 scaffold
 
+namespace GameCore::Definition {
+class Improvement : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DomainHash{};
+    std::uint32_t m_ImprovementTypeHash{};
+    std::uint32_t m_PlunderTypeHash{};
+    std::uint32_t m_YieldFromAppealHash{};
+    std::int32_t m_DefenseModifier{};
+    std::int32_t m_GrantFortification{};
+    std::int32_t m_MovementChange{};
+    std::int32_t m_PlunderAmount{};
+    std::int32_t m_ReligiousUnitHealRate{};
+    std::int32_t m_RequiresRiver{};
+    std::int32_t m_ValidAdjacentTerrainAmount{};
+    std::int32_t m_YieldFromAppealPercent{};
+
+    // Linux XP2 RVA 0x1fccd10
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x21d5e80
+    [[nodiscard]] std::int32_t GetDefenseModifier() const { return m_DefenseModifier; }
+    // Linux XP2 RVA 0x2a3e060
+    [[nodiscard]] std::uint32_t GetDomainHash() const { return m_DomainHash; }
+    // Linux XP2 RVA 0x21d5e90
+    [[nodiscard]] std::int32_t GetGrantFortification() const { return m_GrantFortification; }
+    // Linux XP2 RVA 0x1fe5b50
+    [[nodiscard]] std::uint32_t GetImprovementTypeHash() const { return m_ImprovementTypeHash; }
+    // Linux XP2 RVA 0x2bcad80
+    [[nodiscard]] std::int32_t GetMovementChange() const { return m_MovementChange; }
+    // Linux XP2 RVA 0x20e09a0
+    [[nodiscard]] std::int32_t GetPlunderAmount() const { return m_PlunderAmount; }
+    // Linux XP2 RVA 0x28e0b50
+    [[nodiscard]] std::uint32_t GetPlunderTypeHash() const { return m_PlunderTypeHash; }
+    // Linux XP2 RVA 0x2bf5620
+    [[nodiscard]] std::int32_t GetReligiousUnitHealRate() const { return m_ReligiousUnitHealRate; }
+    // Linux XP2 RVA 0x2a3e010
+    [[nodiscard]] std::int32_t GetRequiresRiver() const { return m_RequiresRiver; }
+    // Linux XP2 RVA 0x1ffbfc0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ImprovementTypeHash; }
+    // Linux XP2 RVA 0x2a3e470
+    [[nodiscard]] std::int32_t GetValidAdjacentTerrainAmount() const { return m_ValidAdjacentTerrainAmount; }
+    // Linux XP2 RVA 0x2bf6a60
+    [[nodiscard]] std::uint32_t GetYieldFromAppealHash() const { return m_YieldFromAppealHash; }
+    // Linux XP2 RVA 0x21d5e20
+    [[nodiscard]] std::int32_t GetYieldFromAppealPercent() const { return m_YieldFromAppealPercent; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Improvement
-namespace GameCore::Definition {
-class Improvement : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223a0a0
     Improvement();
     // XP2 declaration 0x227d350
@@ -232,12 +277,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x223a2e0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x1fccd10  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22dd8a0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x1ffbfc0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x20e2c30  stock catalog-id
     const char * GetTypeName() const;
     // XP2 declaration 0x2a3e1e0  stock definition
@@ -278,8 +319,6 @@ public:
     bool IsCoast() const;
     // XP2 declaration 0x223a410
     void SetIsCoast(bool coast);
-    // XP2 declaration 0x21d5e80  stock definition
-    int32 GetDefenseModifier() const;
     // XP2 declaration 0x223a430
     void SetDefenseModifier(int32 defenseModifier);
     // No separate body
@@ -290,8 +329,6 @@ public:
     void SetDispersalGold(int32 dispersalGold);
     // No separate body
     const char * GetDomain() const;
-    // XP2 declaration 0x2a3e060  stock definition
-    uint32 GetDomainHash() const;
     // XP2 declaration 0x21ff0d0
     void SetDomain(const char * domain);
     // XP2 declaration 0x2a3e0c0  stock definition
@@ -308,8 +345,6 @@ public:
     GameCore::Optional<int> GetGoodyRange() const;
     // XP2 declaration 0x223a4b0
     void SetGoodyRange(const GameCore::Optional<int> & goodyRange);
-    // XP2 declaration 0x21d5e90  stock definition
-    int32 GetGrantFortification() const;
     // XP2 declaration 0x223a4c0
     void SetGrantFortification(int32 grantFortification);
     // XP2 declaration 0x223a4d0
@@ -324,16 +359,12 @@ public:
     void SetImprovementOnRemove(const char * improvementOnRemove);
     // XP2 declaration 0x20f3fc0  stock definition
     const char * GetImprovementType() const;
-    // XP2 declaration 0x1fe5b50  stock definition
-    uint32 GetImprovementTypeHash() const;
     // XP2 declaration 0x21ff1b0
     void SetImprovementType(const char * improvementType);
     // XP2 declaration 0x2a3e020  stock definition
     GameCore::Optional<int> GetMinimumAppeal() const;
     // XP2 declaration 0x223a4e0
     void SetMinimumAppeal(const GameCore::Optional<int> & minimumAppeal);
-    // XP2 declaration 0x2bcad80  stock definition
-    int32 GetMovementChange() const;
     // XP2 declaration 0x223a4f0
     void SetMovementChange(int32 movementChange);
     // XP2 declaration 0x242fe60
@@ -352,14 +383,10 @@ public:
     bool IsOnlyOpenBorders() const;
     // XP2 declaration 0x223a540
     void SetIsOnlyOpenBorders(bool onlyOpenBorders);
-    // XP2 declaration 0x20e09a0  stock definition
-    int32 GetPlunderAmount() const;
     // XP2 declaration 0x223a560
     void SetPlunderAmount(int32 plunderAmount);
     // No separate body
     const char * GetPlunderType() const;
-    // XP2 declaration 0x28e0b50  stock definition
-    uint32 GetPlunderTypeHash() const;
     // XP2 declaration 0x21ff210
     void SetPlunderType(const char * plunderType);
     // XP2 declaration 0x2a81220
@@ -370,8 +397,6 @@ public:
     const char * GetPrereqTech() const;
     // XP2 declaration 0x21ff2c0
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x2bf5620  stock definition
-    int32 GetReligiousUnitHealRate() const;
     // XP2 declaration 0x223a570
     void SetReligiousUnitHealRate(int32 religiousUnitHealRate);
     // XP2 declaration 0x223a580
@@ -386,8 +411,6 @@ public:
     bool IsRequiresAdjacentLuxury() const;
     // XP2 declaration 0x223a5e0
     void SetIsRequiresAdjacentLuxury(bool requiresAdjacentLuxury);
-    // XP2 declaration 0x2a3e010  stock definition
-    int32 GetRequiresRiver() const;
     // XP2 declaration 0x223a600
     void SetRequiresRiver(int32 requiresRiver);
     // XP2 declaration 0x2a3dfc0  stock definition
@@ -404,8 +427,6 @@ public:
     const char * GetTraitType() const;
     // XP2 declaration 0x21ff330
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x2a3e470  stock definition
-    int32 GetValidAdjacentTerrainAmount() const;
     // XP2 declaration 0x223a650
     void SetValidAdjacentTerrainAmount(int32 validAdjacentTerrainAmount);
     // XP2 declaration 0x281fc20
@@ -418,12 +439,8 @@ public:
     void SetIsWorkable(bool workable);
     // No separate body
     const char * GetYieldFromAppeal() const;
-    // XP2 declaration 0x2bf6a60  stock definition
-    uint32 GetYieldFromAppealHash() const;
     // XP2 declaration 0x21ff3a0
     void SetYieldFromAppeal(const char * yieldFromAppeal);
-    // XP2 declaration 0x21d5e20  stock definition
-    int32 GetYieldFromAppealPercent() const;
     // XP2 declaration 0x223a690
     void SetYieldFromAppealPercent(int32 yieldFromAppealPercent);
     // XP2 declaration 0x21d5dc0  stock definition
@@ -490,26 +507,13 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_DomainHash;  // offset 0x18
-    uint32 m_ImprovementTypeHash;  // offset 0x1c
-    uint32 m_PlunderTypeHash;  // offset 0x20
     uint32 m_ImprovementOnRemoveHash;  // offset 0x24
-    uint32 m_YieldFromAppealHash;  // offset 0x28
     int32 m_AirSlots;  // offset 0x2c
     int32 m_Appeal;  // offset 0x30
-    int32 m_DefenseModifier;  // offset 0x34
     int32 m_DispersalGold;  // offset 0x38
-    int32 m_GrantFortification;  // offset 0x3c
     int32 m_Housing;  // offset 0x40
-    int32 m_MovementChange;  // offset 0x44
-    int32 m_PlunderAmount;  // offset 0x48
-    int32 m_ReligiousUnitHealRate;  // offset 0x4c
-    int32 m_RequiresRiver;  // offset 0x50
     int32 m_TilesRequired;  // offset 0x54
-    int32 m_ValidAdjacentTerrainAmount;  // offset 0x58
     int32 m_WeaponSlots;  // offset 0x5c
-    int32 m_YieldFromAppealPercent;  // offset 0x60
     GameCore::Optional<int> m_GoodyRange;  // offset 0x64
     GameCore::Optional<int> m_MinimumAppeal;  // offset 0x6c
     GameCore::Optional<int> m_TilesPerGoody;  // offset 0x74
@@ -560,6 +564,6 @@ private:
     GameCore::Definition::TerrainReferenceCollection m_ValidTerrains;  // offset 0x200
     GameCore::Definition::Improvement_YieldChangeReferenceCollection m_YieldChanges;  // offset 0x218
     const GameCore::Definition::Yield * m_YieldFromAppealReference;  // offset 0x230
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold

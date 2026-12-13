@@ -1,10 +1,23 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class RandomAgenda : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_AgendaTypeHash{};
+    std::int32_t m_GameLimit{};
+
+    // Linux XP2 RVA 0x29fbbe0
+    [[nodiscard]] std::uint32_t GetAgendaTypeHash() const { return m_AgendaTypeHash; }
+    // Linux XP2 RVA 0x29fbce0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x29fbb60
+    [[nodiscard]] std::int32_t GetGameLimit() const { return m_GameLimit; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomAgenda
-namespace GameCore::Definition {
-class RandomAgenda : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2244340
     RandomAgenda();
     // XP2 declaration 0x227f0f0
@@ -22,8 +35,6 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2244390
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x29fbce0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22f6170
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x22f66a0
@@ -32,12 +43,8 @@ public:
     const char * GetTypeName() const;
     // No separate body
     const char * GetAgendaType() const;
-    // XP2 declaration 0x29fbbe0  stock definition
-    uint32 GetAgendaTypeHash() const;
     // XP2 declaration 0x2207d80
     void SetAgendaType(const char * agendaType);
-    // XP2 declaration 0x29fbb60  stock definition
-    int32 GetGameLimit() const;
     // XP2 declaration 0x22443a0
     void SetGameLimit(int32 gameLimit);
     // XP2 declaration 0x29fbc80  stock definition
@@ -52,15 +59,12 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_AgendaTypeHash;  // offset 0x18
-    int32 m_GameLimit;  // offset 0x1c
     String::Basic m_AgendaType;  // offset 0x20
     const GameCore::Definition::Agenda * m_AgendaReference;  // offset 0x28
     GameCore::Definition::LeaderReferenceCollection m_LeaderCollection;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::RandomAgendaAgendaReferencePropertyBuilder

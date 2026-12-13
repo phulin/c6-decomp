@@ -1,10 +1,26 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Adjacent_AppealYieldChange : public IProperties {
+public:
+    std::uint32_t m_BuildingTypeHash{};
+    std::int32_t m_MaximumValue{};
+    std::int32_t m_MinimumValue{};
+    std::int32_t m_YieldChange{};
+
+    // Linux XP2 RVA 0x2bf6b30
+    [[nodiscard]] std::uint32_t GetBuildingTypeHash() const { return m_BuildingTypeHash; }
+    // Linux XP2 RVA 0x2bf6b50
+    [[nodiscard]] std::int32_t GetMaximumValue() const { return m_MaximumValue; }
+    // Linux XP2 RVA 0x2bf6b40
+    [[nodiscard]] std::int32_t GetMinimumValue() const { return m_MinimumValue; }
+    // Linux XP2 RVA 0x2bf6b60
+    [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Adjacent_AppealYieldChange
-namespace GameCore::Definition {
-class Adjacent_AppealYieldChange : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22205b0
     Adjacent_AppealYieldChange();
     // XP2 declaration 0x22780f0
@@ -28,8 +44,6 @@ public:
     void SetCollectionIndex(uint32 index);
     // No separate body
     const char * GetBuildingType() const;
-    // XP2 declaration 0x2bf6b30  stock definition
-    uint32 GetBuildingTypeHash() const;
     // XP2 declaration 0x21e7d50
     void SetBuildingType(const char * buildingType);
     // No separate body
@@ -40,20 +54,14 @@ public:
     const char * GetDistrictType() const;
     // XP2 declaration 0x21e7db0
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x2bf6b50  stock definition
-    int32 GetMaximumValue() const;
     // XP2 declaration 0x2220650
     void SetMaximumValue(int32 maximumValue);
-    // XP2 declaration 0x2bf6b40  stock definition
-    int32 GetMinimumValue() const;
     // XP2 declaration 0x2220660
     void SetMinimumValue(int32 minimumValue);
     // XP2 declaration 0x2bf6b20  stock definition
     bool IsUnimproved() const;
     // XP2 declaration 0x2220670
     void SetIsUnimproved(bool unimproved);
-    // XP2 declaration 0x2bf6b60  stock definition
-    int32 GetYieldChange() const;
     // XP2 declaration 0x2220680
     void SetYieldChange(int32 yieldChange);
     // No separate body
@@ -69,19 +77,15 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_BuildingTypeHash;  // offset 0x18
-    int32 m_MaximumValue;  // offset 0x1c
-    int32 m_MinimumValue;  // offset 0x20
-    int32 m_YieldChange;  // offset 0x24
     String::Basic m_BuildingType;  // offset 0x28
     String::Basic m_Description;  // offset 0x30
     String::Basic m_DistrictType;  // offset 0x38
     String::Basic m_YieldType;  // offset 0x40
     bool m_Unimproved : 1;  // offset 0x48
     const GameCore::Definition::Yield * m_YieldReference;  // offset 0x50
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Adjacent_AppealYieldChangeCollectionBuilder

@@ -29,10 +29,6 @@ void GameCore::Definition::Resource_YieldChange::SetCollectionIndex(uint32 index
 void GameCore::Definition::Resource_YieldChange::SetResourceType(const char * resourceType) {
     throw "TODO: reconstruct 0x2216720";
 }
-// XP2 pending 0x21d6850
-int32 GameCore::Definition::Resource_YieldChange::GetYieldChange() const {
-    throw "TODO: reconstruct 0x21d6850";
-}
 // XP2 pending 0x226d000
 void GameCore::Definition::Resource_YieldChange::SetYieldChange(int32 yieldChange) {
     throw "TODO: reconstruct 0x226d000";

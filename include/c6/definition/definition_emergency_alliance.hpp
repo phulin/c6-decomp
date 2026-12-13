@@ -1,10 +1,34 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class EmergencyAlliance : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_EmergencyTypeHash{};
+    std::uint32_t m_GoalTriggerHash{};
+    std::uint32_t m_TriggerHash{};
+    std::int32_t m_Duration{};
+    std::int32_t m_LockoutTime{};
+
+    // Linux XP2 RVA 0x2038de0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x272ebc0
+    [[nodiscard]] std::int32_t GetDuration() const { return m_Duration; }
+    // Linux XP2 RVA 0x203bb60
+    [[nodiscard]] std::uint32_t GetEmergencyTypeHash() const { return m_EmergencyTypeHash; }
+    // Linux XP2 RVA 0x21d6950
+    [[nodiscard]] std::uint32_t GetGoalTriggerHash() const { return m_GoalTriggerHash; }
+    // Linux XP2 RVA 0x2938c00
+    [[nodiscard]] std::int32_t GetLockoutTime() const { return m_LockoutTime; }
+    // Linux XP2 RVA 0x21d6960
+    [[nodiscard]] std::uint32_t GetTriggerHash() const { return m_TriggerHash; }
+    // Linux XP2 RVA 0x2159930
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EmergencyTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::EmergencyAlliance
-namespace GameCore::Definition {
-class EmergencyAlliance : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2230ed0
     EmergencyAlliance();
     // XP2 declaration 0x227b340
@@ -22,16 +46,10 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x2231000
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x2038de0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22c55c0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2159930  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231bbb0  stock catalog-id
     const char * GetTypeName() const;
-    // XP2 declaration 0x272ebc0  stock definition
-    int32 GetDuration() const;
     // XP2 declaration 0x2231010
     void SetDuration(int32 duration);
     // No separate body
@@ -42,8 +60,6 @@ public:
     void SetEmergencyText(const char * emergencyText);
     // XP2 declaration 0x2938bf0  stock definition
     const char * GetEmergencyType() const;
-    // XP2 declaration 0x203bb60  stock definition
-    uint32 GetEmergencyTypeHash() const;
     // XP2 declaration 0x21f5d90
     void SetEmergencyType(const char * emergencyType);
     // No separate body
@@ -54,8 +70,6 @@ public:
     void SetGoalText(const char * goalText);
     // No separate body
     const char * GetGoalTrigger() const;
-    // XP2 declaration 0x21d6950  stock definition
-    uint32 GetGoalTriggerHash() const;
     // XP2 declaration 0x21f5e10
     void SetGoalTrigger(const char * goalTrigger);
     // No separate body
@@ -66,8 +80,6 @@ public:
     bool IsKillFriendship() const;
     // XP2 declaration 0x2231040
     void SetIsKillFriendship(bool killFriendship);
-    // XP2 declaration 0x2938c00  stock definition
-    int32 GetLockoutTime() const;
     // XP2 declaration 0x2231060
     void SetLockoutTime(int32 lockoutTime);
     // XP2 declaration 0x2938eb0  stock definition
@@ -96,8 +108,6 @@ public:
     void SetTargetRequirementSet(const char * targetRequirementSet);
     // No separate body
     const char * GetTrigger() const;
-    // XP2 declaration 0x21d6960  stock definition
-    uint32 GetTriggerHash() const;
     // XP2 declaration 0x21f5f30
     void SetTrigger(const char * trigger);
     // XP2 declaration 0x206dd40  stock definition
@@ -124,14 +134,8 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_EmergencyTextHash;  // offset 0x18
-    uint32 m_EmergencyTypeHash;  // offset 0x1c
     uint32 m_GoalTextHash;  // offset 0x20
-    uint32 m_GoalTriggerHash;  // offset 0x24
-    uint32 m_TriggerHash;  // offset 0x28
-    int32 m_Duration;  // offset 0x2c
-    int32 m_LockoutTime;  // offset 0x30
     String::Basic m_EmergencyText;  // offset 0x38
     String::Basic m_EmergencyType;  // offset 0x40
     String::Basic m_GoalText;  // offset 0x48
@@ -150,9 +154,9 @@ private:
     const GameCore::Definition::EmergencyText * m_EmergencyTextBlock;  // offset 0xa8
     const GameCore::Definition::EmergencyGoalText * m_GoalTextBlock;  // offset 0xb0
     GameCore::Definition::EmergencyRewardReferenceCollection m_Rewards;  // offset 0xb8
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::EmergencyAllianceCollectionBuilder

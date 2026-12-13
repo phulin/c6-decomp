@@ -29,17 +29,9 @@ void GameCore::Definition::GameSpeed_Duration::SetCollectionIndex(uint32 index) 
 void GameCore::Definition::GameSpeed_Duration::SetGameSpeedScalingType(const char * gameSpeedScalingType) {
     throw "TODO: reconstruct 0x21f9d20";
 }
-// XP2 pending 0x2be5a00
-int32 GameCore::Definition::GameSpeed_Duration::GetNumberOfTurnsOnStandard() const {
-    throw "TODO: reconstruct 0x2be5a00";
-}
 // XP2 pending 0x2235430
 void GameCore::Definition::GameSpeed_Duration::SetNumberOfTurnsOnStandard(int32 numberOfTurnsOnStandard) {
     throw "TODO: reconstruct 0x2235430";
-}
-// XP2 pending 0x2be5a10
-int32 GameCore::Definition::GameSpeed_Duration::GetNumberOfTurnsScaled() const {
-    throw "TODO: reconstruct 0x2be5a10";
 }
 // XP2 pending 0x2235440
 void GameCore::Definition::GameSpeed_Duration::SetNumberOfTurnsScaled(int32 numberOfTurnsScaled) {

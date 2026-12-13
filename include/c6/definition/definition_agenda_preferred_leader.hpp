@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class AgendaPreferredLeader : public IProperties {
+public:
+    std::int32_t m_PercentageChance{};
+
+    // Linux XP2 RVA 0x29fbcb0
+    [[nodiscard]] std::int32_t GetPercentageChance() const { return m_PercentageChance; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::AgendaPreferredLeader
-namespace GameCore::Definition {
-class AgendaPreferredLeader : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2220d20
     AgendaPreferredLeader();
     // XP2 declaration 0x22782a0
@@ -34,8 +41,6 @@ public:
     const char * GetLeaderType() const;
     // XP2 declaration 0x21e8200
     void SetLeaderType(const char * leaderType);
-    // XP2 declaration 0x29fbcb0  stock definition
-    int32 GetPercentageChance() const;
     // XP2 declaration 0x2220d90
     void SetPercentageChance(int32 percentageChance);
     // No separate body
@@ -51,14 +56,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_PercentageChance;  // offset 0x18
     String::Basic m_AgendaType;  // offset 0x20
     String::Basic m_LeaderType;  // offset 0x28
     const GameCore::Definition::Leader * m_LeaderReference;  // offset 0x30
     const GameCore::Definition::RandomAgenda * m_RandomAgendaReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::AgendaPreferredLeaderCollectionBuilder

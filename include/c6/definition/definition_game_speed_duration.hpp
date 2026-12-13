@@ -1,10 +1,20 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class GameSpeed_Duration : public IProperties {
+public:
+    std::int32_t m_NumberOfTurnsOnStandard{};
+    std::int32_t m_NumberOfTurnsScaled{};
+
+    // Linux XP2 RVA 0x2be5a00
+    [[nodiscard]] std::int32_t GetNumberOfTurnsOnStandard() const { return m_NumberOfTurnsOnStandard; }
+    // Linux XP2 RVA 0x2be5a10
+    [[nodiscard]] std::int32_t GetNumberOfTurnsScaled() const { return m_NumberOfTurnsScaled; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::GameSpeed_Duration
-namespace GameCore::Definition {
-class GameSpeed_Duration : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22353e0
     GameSpeed_Duration();
     // XP2 declaration 0x227c1d0
@@ -30,12 +40,8 @@ public:
     const char * GetGameSpeedScalingType() const;
     // XP2 declaration 0x21f9d20
     void SetGameSpeedScalingType(const char * gameSpeedScalingType);
-    // XP2 declaration 0x2be5a00  stock definition
-    int32 GetNumberOfTurnsOnStandard() const;
     // XP2 declaration 0x2235430
     void SetNumberOfTurnsOnStandard(int32 numberOfTurnsOnStandard);
-    // XP2 declaration 0x2be5a10  stock definition
-    int32 GetNumberOfTurnsScaled() const;
     // XP2 declaration 0x2235440
     void SetNumberOfTurnsScaled(int32 numberOfTurnsScaled);
     // XP2 declaration 0x231c140
@@ -43,12 +49,10 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    int32 m_NumberOfTurnsOnStandard;  // offset 0x18
-    int32 m_NumberOfTurnsScaled;  // offset 0x1c
     String::Basic m_GameSpeedScalingType;  // offset 0x20
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::GameSpeed_DurationCollectionBuilder

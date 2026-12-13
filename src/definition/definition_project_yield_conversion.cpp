@@ -25,10 +25,6 @@ void GameCore::Definition::Project_YieldConversion::SetDatabaseRowId(int32 rowId
 void GameCore::Definition::Project_YieldConversion::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22f3ab0";
 }
-// XP2 pending 0x285f790
-int32 GameCore::Definition::Project_YieldConversion::GetPercentOfProductionRate() const {
-    throw "TODO: reconstruct 0x285f790";
-}
 // XP2 pending 0x2243e60
 void GameCore::Definition::Project_YieldConversion::SetPercentOfProductionRate(int32 percentOfProductionRate) {
     throw "TODO: reconstruct 0x2243e60";

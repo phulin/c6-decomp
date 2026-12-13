@@ -21,17 +21,9 @@ void GameCore::Definition::StartEra_XP2::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::StartEra_XP2::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x2306e20";
 }
-// XP2 pending 0x2307350
-uint32 GameCore::Definition::StartEra_XP2::GetTypeHash() const {
-    throw "TODO: reconstruct 0x2307350";
-}
 // XP2 pending 0x231e5d0
 const char * GameCore::Definition::StartEra_XP2::GetTypeName() const {
     throw "TODO: reconstruct 0x231e5d0";
-}
-// XP2 pending 0x2b2c3b0
-int32 GameCore::Definition::StartEra_XP2::GetDiploVP() const {
-    throw "TODO: reconstruct 0x2b2c3b0";
 }
 // XP2 pending 0x226f0d0
 void GameCore::Definition::StartEra_XP2::SetDiploVP(int32 diploVP) {

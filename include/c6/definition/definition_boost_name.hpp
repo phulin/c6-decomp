@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class BoostName : public IProperties {
+public:
+    std::int32_t m_BoostValue{};
+
+    // Linux XP2 RVA 0x1fccba0
+    [[nodiscard]] std::int32_t GetBoostValue() const { return m_BoostValue; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::BoostName
-namespace GameCore::Definition {
-class BoostName : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x22245e0
     BoostName();
     // XP2 declaration 0x2278e40
@@ -36,8 +43,6 @@ public:
     uint32 GetBoostTypeHash() const;
     // XP2 declaration 0x21ec570
     void SetBoostType(const char * boostType);
-    // XP2 declaration 0x1fccba0  stock definition
-    int32 GetBoostValue() const;
     // XP2 declaration 0x2224630
     void SetBoostValue(int32 boostValue);
     // XP2 declaration 0x231af60
@@ -46,11 +51,10 @@ private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_BoostTypeHash;  // offset 0x18
-    int32 m_BoostValue;  // offset 0x1c
     String::Basic m_BoostType;  // offset 0x20
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::BoostNameCollectionBuilder

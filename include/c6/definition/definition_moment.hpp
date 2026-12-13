@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Moment : public IProperties {
+public:
+    std::uint32_t m_MomentTypeHash{};
+
+    // Linux XP2 RVA 0x22e69c0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MomentTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Moment
-namespace GameCore::Definition {
-class Moment : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x223ed30
     Moment();
     // XP2 declaration 0x227df80
@@ -26,8 +33,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22e6490
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22e69c0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231cf70
     const char * GetTypeName() const;
     // No separate body
@@ -109,7 +114,6 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_MomentTypeHash;  // offset 0x18
     int32 m_InterestLevel;  // offset 0x1c
     GameCore::Optional<int> m_EraScore;  // offset 0x20
     GameCore::Optional<int> m_RepeatTurnCooldown;  // offset 0x28
@@ -128,9 +132,9 @@ private:
     const GameCore::Definition::Era * m_MaximumGameEraReference;  // offset 0xd0
     const GameCore::Definition::Era * m_MinimumGameEraReference;  // offset 0xd8
     const GameCore::Definition::Era * m_ObsoleteEraReference;  // offset 0xe0
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::MomentCollectionBuilder

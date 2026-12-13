@@ -21,10 +21,6 @@ void GameCore::Definition::DealItem::SetDatabaseRowId(int32 rowId) {
 void GameCore::Definition::DealItem::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22bb2c0";
 }
-// XP2 pending 0x22bb7f0
-uint32 GameCore::Definition::DealItem::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22bb7f0";
-}
 // XP2 pending 0x231b630
 const char * GameCore::Definition::DealItem::GetTypeName() const {
     throw "TODO: reconstruct 0x231b630";

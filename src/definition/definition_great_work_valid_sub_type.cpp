@@ -25,17 +25,9 @@ void GameCore::Definition::GreatWork_ValidSubType::SetDatabaseRowId(int32 rowId)
 void GameCore::Definition::GreatWork_ValidSubType::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22da0b0";
 }
-// XP2 pending 0x297abe0
-uint32 GameCore::Definition::GreatWork_ValidSubType::GetGreatWorkObjectTypeHash() const {
-    throw "TODO: reconstruct 0x297abe0";
-}
 // XP2 pending 0x21fe120
 void GameCore::Definition::GreatWork_ValidSubType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
     throw "TODO: reconstruct 0x21fe120";
-}
-// XP2 pending 0x297abd0
-uint32 GameCore::Definition::GreatWork_ValidSubType::GetGreatWorkSlotTypeHash() const {
-    throw "TODO: reconstruct 0x297abd0";
 }
 // XP2 pending 0x21fe160
 void GameCore::Definition::GreatWork_ValidSubType::SetGreatWorkSlotType(const char * greatWorkSlotType) {

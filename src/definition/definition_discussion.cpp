@@ -21,17 +21,9 @@ int32 GameCore::Definition::Discussion::GetDatabaseRowId() const {
 void GameCore::Definition::Discussion::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x222e230";
 }
-// XP2 pending 0x2038e00
-uint32 GameCore::Definition::Discussion::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2038e00";
-}
 // XP2 pending 0x22c2350
 void GameCore::Definition::Discussion::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22c2350";
-}
-// XP2 pending 0x20511f0
-uint32 GameCore::Definition::Discussion::GetTypeHash() const {
-    throw "TODO: reconstruct 0x20511f0";
 }
 // XP2 pending 0x231ba20
 const char * GameCore::Definition::Discussion::GetTypeName() const {
@@ -49,10 +41,6 @@ void GameCore::Definition::Discussion::SetDescription(const char * description) 
 const char * GameCore::Definition::Discussion::GetDiscussionType() const {
     throw "TODO: reconstruct 0x2c4feb0";
 }
-// XP2 pending 0x2c4f9d0
-uint32 GameCore::Definition::Discussion::GetDiscussionTypeHash() const {
-    throw "TODO: reconstruct 0x2c4f9d0";
-}
 // XP2 pending 0x21f45d0
 void GameCore::Definition::Discussion::SetDiscussionType(const char * discussionType) {
     throw "TODO: reconstruct 0x21f45d0";
@@ -60,10 +48,6 @@ void GameCore::Definition::Discussion::SetDiscussionType(const char * discussion
 // XP2 pending 0x2c4f9a0
 const char * GameCore::Definition::Discussion::GetEmergencyType() const {
     throw "TODO: reconstruct 0x2c4f9a0";
-}
-// XP2 pending 0x27ba8c0
-uint32 GameCore::Definition::Discussion::GetEmergencyTypeHash() const {
-    throw "TODO: reconstruct 0x27ba8c0";
 }
 // XP2 pending 0x21f4610
 void GameCore::Definition::Discussion::SetEmergencyType(const char * emergencyType) {

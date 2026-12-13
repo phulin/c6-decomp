@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class DealItem : public IProperties {
+public:
+    std::uint32_t m_DealItemTypeHash{};
+
+    // Linux XP2 RVA 0x22bb7f0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DealItemTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::DealItem
-namespace GameCore::Definition {
-class DealItem : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222b520
     DealItem();
     // XP2 declaration 0x227a470
@@ -26,8 +33,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22bb2c0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22bb7f0
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231b630
     const char * GetTypeName() const;
     // XP2 declaration 0x2c70eb0
@@ -53,14 +58,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_DealItemTypeHash;  // offset 0x18
     String::Basic m_DealItemType;  // offset 0x20
     String::Basic m_Description;  // offset 0x28
     String::Basic m_Name;  // offset 0x30
     bool m_AllowDurationTrade : 1;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DealItemCollectionBuilder

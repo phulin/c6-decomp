@@ -1,10 +1,23 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class DeforestationLevel : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::int32_t m_DeforestationPointsPerTurn{};
+    std::int32_t m_MaxDeforestationPercent{};
+
+    // Linux XP2 RVA 0x295e420
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2974510
+    [[nodiscard]] std::int32_t GetDeforestationPointsPerTurn() const { return m_DeforestationPointsPerTurn; }
+    // Linux XP2 RVA 0x2974500
+    [[nodiscard]] std::int32_t GetMaxDeforestationPercent() const { return m_MaxDeforestationPercent; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::DeforestationLevel
-namespace GameCore::Definition {
-class DeforestationLevel : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222b730
     DeforestationLevel();
     // XP2 declaration 0x227a580
@@ -22,16 +35,12 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x222b7b0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x295e420  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22bcb50
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x22bd080
     uint32 GetTypeHash() const;
     // XP2 declaration 0x231b750
     const char * GetTypeName() const;
-    // XP2 declaration 0x2974510  stock definition
-    int32 GetDeforestationPointsPerTurn() const;
     // XP2 declaration 0x222b7c0
     void SetDeforestationPointsPerTurn(int32 deforestationPointsPerTurn);
     // No separate body
@@ -44,8 +53,6 @@ public:
     const char * GetDescription() const;
     // XP2 declaration 0x21f2120
     void SetDescription(const char * description);
-    // XP2 declaration 0x2974500  stock definition
-    int32 GetMaxDeforestationPercent() const;
     // XP2 declaration 0x222b7d0
     void SetMaxDeforestationPercent(int32 maxDeforestationPercent);
     // XP2 declaration 0x295e590
@@ -56,16 +63,13 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_DeforestationTypeHash;  // offset 0x18
-    int32 m_DeforestationPointsPerTurn;  // offset 0x1c
-    int32 m_MaxDeforestationPercent;  // offset 0x20
     String::Basic m_DeforestationType;  // offset 0x28
     String::Basic m_Description;  // offset 0x30
     String::Basic m_Name;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DeforestationLevelCollectionBuilder

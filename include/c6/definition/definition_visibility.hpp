@@ -1,10 +1,17 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class Visibility : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x29fba50
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::Visibility
-namespace GameCore::Definition {
-class Visibility : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x2277750
     Visibility();
     // XP2 declaration 0x2281cb0
@@ -22,8 +29,6 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x22777b0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x29fba50  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x23178b0
     void SetCollectionIndex(uint32 index);
     // XP2 declaration 0x2317de0
@@ -48,14 +53,13 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
     uint32 m_VisibilityTypeHash;  // offset 0x18
     String::Basic m_Name;  // offset 0x20
     String::Basic m_VisibilityType;  // offset 0x28
     bool m_RevealAgendas : 1;  // offset 0x30
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::VisibilityCollectionBuilder

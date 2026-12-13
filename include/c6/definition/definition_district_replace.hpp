@@ -1,10 +1,19 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class DistrictReplace : public IProperties {
+public:
+    std::uint32_t m_CivUniqueDistrictTypeHash{};
+
+    // Linux XP2 RVA 0x2939440
+    [[nodiscard]] std::uint32_t GetCivUniqueDistrictTypeHash() const { return m_CivUniqueDistrictTypeHash; }
+    // Linux XP2 RVA 0x22c52c0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CivUniqueDistrictTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::DistrictReplace
-namespace GameCore::Definition {
-class DistrictReplace : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222ffb0
     DistrictReplace();
     // XP2 declaration 0x227b0a0
@@ -26,14 +35,10 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22c4d90
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x22c52c0  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231bb70
     const char * GetTypeName() const;
     // No separate body
     const char * GetCivUniqueDistrictType() const;
-    // XP2 declaration 0x2939440  stock definition
-    uint32 GetCivUniqueDistrictTypeHash() const;
     // XP2 declaration 0x21f5320
     void SetCivUniqueDistrictType(const char * civUniqueDistrictType);
     // XP2 declaration 0x2baaff0  stock definition
@@ -53,14 +58,13 @@ public:
 private:
     int32 m_DatabaseRowId;  // offset 0x10
     uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_CivUniqueDistrictTypeHash;  // offset 0x18
     String::Basic m_CivUniqueDistrictType;  // offset 0x20
     String::Basic m_ReplacesDistrictType;  // offset 0x28
     const GameCore::Definition::District * m_BaseDistrictReference;  // offset 0x30
     const GameCore::Definition::District * m_ReplacementDistrictReference;  // offset 0x38
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DistrictReplaceBaseDistrictReferencePropertyBuilder

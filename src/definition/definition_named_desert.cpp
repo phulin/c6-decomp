@@ -21,17 +21,9 @@ int32 GameCore::Definition::NamedDesert::GetDatabaseRowId() const {
 void GameCore::Definition::NamedDesert::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x223fa40";
 }
-// XP2 pending 0x295d8f0
-uint32 GameCore::Definition::NamedDesert::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x295d8f0";
-}
 // XP2 pending 0x22e8e50
 void GameCore::Definition::NamedDesert::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22e8e50";
-}
-// XP2 pending 0x22e9380
-uint32 GameCore::Definition::NamedDesert::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22e9380";
 }
 // XP2 pending 0x231d120
 const char * GameCore::Definition::NamedDesert::GetTypeName() const {

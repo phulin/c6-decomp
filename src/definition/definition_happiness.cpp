@@ -17,17 +17,9 @@ GameCore::Definition::Happiness::~Happiness() {
 void GameCore::Definition::Happiness::SetDatabaseRowId(int32 rowId) {
     throw "TODO: reconstruct 0x2239840";
 }
-// XP2 pending 0x2473d90
-uint32 GameCore::Definition::Happiness::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x2473d90";
-}
 // XP2 pending 0x22dba10
 void GameCore::Definition::Happiness::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22dba10";
-}
-// XP2 pending 0x22dbf40
-uint32 GameCore::Definition::Happiness::GetTypeHash() const {
-    throw "TODO: reconstruct 0x22dbf40";
 }
 // XP2 pending 0x231c970
 const char * GameCore::Definition::Happiness::GetTypeName() const {

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::DistrictAdjacencyAppealYieldChangesPropertyBuilder
 namespace GameCore::Definition {
@@ -262,11 +264,54 @@ public:
 }
 #endif // XP2 scaffold
 
+namespace GameCore::Definition {
+class District : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CostProgressionModelHash{};
+    std::uint32_t m_DistrictTypeHash{};
+    std::uint32_t m_MilitaryDomainHash{};
+    std::uint32_t m_PlunderTypeHash{};
+    std::int32_t m_AirSlots{};
+    std::int32_t m_CityStrengthModifier{};
+    std::int32_t m_Cost{};
+    std::int32_t m_CostProgressionParam1{};
+    std::int32_t m_Entertainment{};
+    std::int32_t m_Housing{};
+    std::int32_t m_Maintenance{};
+    std::int32_t m_PlunderAmount{};
+
+    // Linux XP2 RVA 0x2849be0
+    [[nodiscard]] std::int32_t GetAirSlots() const { return m_AirSlots; }
+    // Linux XP2 RVA 0x2921a80
+    [[nodiscard]] std::int32_t GetCityStrengthModifier() const { return m_CityStrengthModifier; }
+    // Linux XP2 RVA 0x1fcccf0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2003810
+    [[nodiscard]] std::int32_t GetCost() const { return m_Cost; }
+    // Linux XP2 RVA 0x2ae42f0
+    [[nodiscard]] std::uint32_t GetCostProgressionModelHash() const { return m_CostProgressionModelHash; }
+    // Linux XP2 RVA 0x2ae4300
+    [[nodiscard]] std::int32_t GetCostProgressionParam1() const { return m_CostProgressionParam1; }
+    // Linux XP2 RVA 0x21d56f0
+    [[nodiscard]] std::uint32_t GetDistrictTypeHash() const { return m_DistrictTypeHash; }
+    // Linux XP2 RVA 0x284bfa0
+    [[nodiscard]] std::int32_t GetEntertainment() const { return m_Entertainment; }
+    // Linux XP2 RVA 0x21d5970
+    [[nodiscard]] std::int32_t GetHousing() const { return m_Housing; }
+    // Linux XP2 RVA 0x21d5910
+    [[nodiscard]] std::int32_t GetMaintenance() const { return m_Maintenance; }
+    // Linux XP2 RVA 0x200dd20
+    [[nodiscard]] std::uint32_t GetMilitaryDomainHash() const { return m_MilitaryDomainHash; }
+    // Linux XP2 RVA 0x20e08d0
+    [[nodiscard]] std::int32_t GetPlunderAmount() const { return m_PlunderAmount; }
+    // Linux XP2 RVA 0x28e0b40
+    [[nodiscard]] std::uint32_t GetPlunderTypeHash() const { return m_PlunderTypeHash; }
+    // Linux XP2 RVA 0x1fe5b80
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DistrictTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::District
-namespace GameCore::Definition {
-class District : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222e470
     District();
     // XP2 declaration 0x227ad20
@@ -284,12 +329,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x222e6c0
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x1fcccf0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22c2b60
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x1fe5b80  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x20e2c10  stock catalog-id
     const char * GetTypeName() const;
     // XP2 declaration 0x2a3e280  stock definition
@@ -300,8 +341,6 @@ public:
     const char * GetAdvisorType() const;
     // XP2 declaration 0x21f4860
     void SetAdvisorType(const char * advisorType);
-    // XP2 declaration 0x2849be0  stock definition
-    int32 GetAirSlots() const;
     // XP2 declaration 0x222e6f0
     void SetAirSlots(int32 airSlots);
     // XP2 declaration 0x2883220  stock definition
@@ -338,26 +377,18 @@ public:
     bool IsCityCenter() const;
     // XP2 declaration 0x222e7e0
     void SetIsCityCenter(bool cityCenter);
-    // XP2 declaration 0x2921a80  stock definition
-    int32 GetCityStrengthModifier() const;
     // XP2 declaration 0x222e800
     void SetCityStrengthModifier(int32 cityStrengthModifier);
     // XP2 declaration 0x21d5710  stock definition
     bool IsCoast() const;
     // XP2 declaration 0x222e810
     void SetIsCoast(bool coast);
-    // XP2 declaration 0x2003810  stock definition
-    int32 GetCost() const;
     // XP2 declaration 0x222e830
     void SetCost(int32 cost);
     // No separate body
     const char * GetCostProgressionModel() const;
-    // XP2 declaration 0x2ae42f0  stock definition
-    uint32 GetCostProgressionModelHash() const;
     // XP2 declaration 0x21f48d0
     void SetCostProgressionModel(const char * costProgressionModel);
-    // XP2 declaration 0x2ae4300  stock definition
-    int32 GetCostProgressionParam1() const;
     // XP2 declaration 0x222e840
     void SetCostProgressionParam1(int32 costProgressionParam1);
     // No separate body
@@ -366,12 +397,8 @@ public:
     void SetDescription(const char * description);
     // XP2 declaration 0x200dcb0  stock definition
     const char * GetDistrictType() const;
-    // XP2 declaration 0x21d56f0  stock definition
-    uint32 GetDistrictTypeHash() const;
     // XP2 declaration 0x21f4980
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x284bfa0  stock definition
-    int32 GetEntertainment() const;
     // XP2 declaration 0x222e850
     void SetEntertainment(int32 entertainment);
     // XP2 declaration 0x2beefb0  stock definition
@@ -382,16 +409,12 @@ public:
     GameCore::Optional<int> GetHitPoints() const;
     // XP2 declaration 0x222e880
     void SetHitPoints(const GameCore::Optional<int> & hitPoints);
-    // XP2 declaration 0x21d5970  stock definition
-    int32 GetHousing() const;
     // XP2 declaration 0x222e890
     void SetHousing(int32 housing);
     // XP2 declaration 0x1fe2500  stock definition
     bool IsInternalOnly() const;
     // XP2 declaration 0x222e8a0
     void SetIsInternalOnly(bool internalOnly);
-    // XP2 declaration 0x21d5910  stock definition
-    int32 GetMaintenance() const;
     // XP2 declaration 0x222e8c0
     void SetMaintenance(int32 maintenance);
     // XP2 declaration 0x285fd10  stock definition
@@ -400,8 +423,6 @@ public:
     void SetMaxPerPlayer(float maxPerPlayer);
     // XP2 declaration 0x21d58f0  stock definition
     const char * GetMilitaryDomain() const;
-    // XP2 declaration 0x200dd20  stock definition
-    uint32 GetMilitaryDomainHash() const;
     // XP2 declaration 0x21f49c0
     void SetMilitaryDomain(const char * militaryDomain);
     // XP2 declaration 0x284bfb0
@@ -416,14 +437,10 @@ public:
     bool IsOnePerCity() const;
     // XP2 declaration 0x222e900
     void SetIsOnePerCity(bool onePerCity);
-    // XP2 declaration 0x20e08d0  stock definition
-    int32 GetPlunderAmount() const;
     // XP2 declaration 0x222e920
     void SetPlunderAmount(int32 plunderAmount);
     // No separate body
     const char * GetPlunderType() const;
-    // XP2 declaration 0x28e0b40  stock definition
-    uint32 GetPlunderTypeHash() const;
     // XP2 declaration 0x21f4a20
     void SetPlunderType(const char * plunderType);
     // XP2 declaration 0x2a81250
@@ -536,20 +553,7 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_CostProgressionModelHash;  // offset 0x18
-    uint32 m_DistrictTypeHash;  // offset 0x1c
-    uint32 m_MilitaryDomainHash;  // offset 0x20
-    uint32 m_PlunderTypeHash;  // offset 0x24
-    int32 m_AirSlots;  // offset 0x28
     int32 m_Appeal;  // offset 0x2c
-    int32 m_CityStrengthModifier;  // offset 0x30
-    int32 m_Cost;  // offset 0x34
-    int32 m_CostProgressionParam1;  // offset 0x38
-    int32 m_Entertainment;  // offset 0x3c
-    int32 m_Housing;  // offset 0x40
-    int32 m_Maintenance;  // offset 0x44
-    int32 m_PlunderAmount;  // offset 0x48
     int32 m_TravelTime;  // offset 0x4c
     GameCore::Optional<int> m_CitizenSlots;  // offset 0x50
     GameCore::Optional<int> m_HitPoints;  // offset 0x58
@@ -600,6 +604,6 @@ private:
     GameCore::Definition::District_TradeRouteYieldReferenceCollection m_TradeRouteYieldChanges;  // offset 0x248
     const GameCore::Definition::Trait * m_TraitReference;  // offset 0x260
     GameCore::Definition::TerrainReferenceCollection m_ValidTerrains;  // offset 0x268
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold

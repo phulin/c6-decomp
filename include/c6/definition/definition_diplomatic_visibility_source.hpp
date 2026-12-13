@@ -1,10 +1,23 @@
 #pragma once
 
+#include "c6/definition/definition_i_properties.hpp"
+
+namespace GameCore::Definition {
+class DiplomaticVisibilitySource : public IProperties {
+public:
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_VisibilitySourceTypeHash{};
+    std::int32_t m_LevelRequired{};
+
+    // Linux XP2 RVA 0x21b6fa0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2ab76b0
+    [[nodiscard]] std::int32_t GetLevelRequired() const { return m_LevelRequired; }
+    // Linux XP2 RVA 0x21b6f80
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_VisibilitySourceTypeHash; }
+
 #if 0 // XP2 scaffold
 // GameCore::Definition::DiplomaticVisibilitySource
-namespace GameCore::Definition {
-class DiplomaticVisibilitySource : public GameCore::Definition::IProperties {
-public:
     // XP2 declaration 0x222db90
     DiplomaticVisibilitySource();
     // XP2 declaration 0x227aae0
@@ -22,12 +35,8 @@ public:
     int32 GetDatabaseRowId() const;
     // XP2 declaration 0x222dc90
     void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x21b6fa0  stock catalog-id
-    uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22c1310
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x21b6f80  stock catalog-id
-    uint32 GetTypeHash() const;
     // XP2 declaration 0x231b9a0  stock catalog-id
     const char * GetTypeName() const;
     // No separate body
@@ -58,8 +67,6 @@ public:
     const char * GetGreatPersonIndividualType() const;
     // XP2 declaration 0x21f4020
     void SetGreatPersonIndividualType(const char * greatPersonIndividualType);
-    // XP2 declaration 0x2ab76b0  stock definition
-    int32 GetLevelRequired() const;
     // XP2 declaration 0x222dcd0
     void SetLevelRequired(int32 levelRequired);
     // No separate body
@@ -100,9 +107,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 private:
     int32 m_DatabaseRowId;  // offset 0x10
-    uint32 m_CollectionIndex;  // offset 0x14
-    uint32 m_VisibilitySourceTypeHash;  // offset 0x18
-    int32 m_LevelRequired;  // offset 0x1c
     String::Basic m_ActionDescription;  // offset 0x20
     String::Basic m_Description;  // offset 0x28
     String::Basic m_GossipString;  // offset 0x30
@@ -118,9 +122,9 @@ private:
     const GameCore::Definition::GreatPersonIndividual * m_GreatPersonIndividualReference;  // offset 0x78
     const GameCore::Definition::Technology * m_PrereqTechReference;  // offset 0x80
     const GameCore::Definition::Trait * m_TraitReference;  // offset 0x88
+#endif // XP2 scaffold
 };
 }
-#endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::DiplomaticVisibilitySourceCollectionBuilder
