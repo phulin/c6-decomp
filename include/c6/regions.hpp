@@ -6,6 +6,8 @@
 #include <memory>
 #include <span>
 
+namespace c6::terrain { struct Builder; }
+
 namespace c6::regions {
 
 using Id = std::uint32_t;
@@ -137,6 +139,8 @@ struct Area {
 
 struct Builder : movement::PathCallbacks {
     explicit Builder(const wonders::World&);
+    // Install synchronous hooks and copy the current area sizes to terrain.
+    void Bind(terrain::Builder&);
     Builder(const Builder&) = delete;
     Builder& operator=(const Builder&) = delete;
 

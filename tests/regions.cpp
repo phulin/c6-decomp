@@ -1,4 +1,5 @@
 #include "c6/regions.hpp"
+#include "c6/terrain.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -371,6 +372,42 @@ void continents() {
           builder.continent(9) != builder.continent(17), "fallback starts with zero allocations");
 }
 
+void terrain_binding() {
+    Fixture f(9, 5);
+    visibility::Manager sight{f.game};
+    harvest::World harvest{f.build, sight};
+    terrain::Builder terrain{harvest, f.land};
+    auto& b = f.b;
+    for (Int i = 0; i < 9; ++i) {
+        f.build.tiles[i].area = 10;
+        f.yields.plots[i].terrain = 1;
+    }
+    b.areas = {{10, 9, true}, {33, 36, false}};
+    b.Initialize();
+    b.Bind(terrain);
+    terrain.land_plots = 36;
+    check(terrain.areas.GetCountOfSize(1, false) == 2 &&
+          terrain.areas.GetCountOfSize(1, true) == 1, "terrain receives ordered area sizes");
+    terrain.AnalyzeChokepoints();
+    check(b.container.GetCount() == 1 && b.container.Get(0)->plots == 36 &&
+          !b.owners[0] && b.owners[9], "terrain delegates region analysis");
+    const std::array<Int, 1> types{54};
+    terrain.StampContinents(1, types);
+    for (Int i = 9; i < 45; ++i) {
+        check(f.yields.plots[i].continent == 54 && f.cities.plots[i].continent == 54,
+              "region splitter writes both plot views");
+    }
+    auto* continent = terrain.GetContinentInUse(54);
+    check(b.continent(0) == -1 && continent && continent->boundaries.west == 0 &&
+          continent->boundaries.east == 8 && continent->boundaries.south == 1 &&
+          continent->boundaries.north == 4, "land-only continent bounds");
+    Fixture another(9, 5);
+    try {
+        another.b.Bind(terrain);
+        check(false, "unrelated terrain state");
+    } catch (const std::invalid_argument&) {}
+}
+
 void archive() {
     std::cin.exceptions(std::ios::failbit | std::ios::badbit);
     Fixture f(106, 66);
@@ -424,6 +461,7 @@ int main(int argc, char** argv) try {
     marks();
     split();
     continents();
+    terrain_binding();
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
     return 1;

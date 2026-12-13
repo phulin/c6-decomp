@@ -1,4 +1,5 @@
 #include "c6/regions.hpp"
+#include "c6/terrain.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -272,6 +273,22 @@ bool Analysis::intersects(PlotCoord a, PlotCoord b, PlotCoord c, PlotCoord d) {
 // Linux XP2 RVA 0x2d04550
 Builder::Builder(const wonders::World& land)
     : land(land), map(land.builder.yields.map), container(map), owners(map.GetPlotCount()) {}
+
+void Builder::Bind(terrain::Builder& terrain) {
+    if (&terrain.land.builder != &land.builder || &terrain.world.build != &land.builder)
+        throw std::invalid_argument("region and terrain builders require the same map state");
+
+    terrain.areas.entries.clear();
+    for (const auto& area : areas)
+        terrain.areas.entries.push_back({area.plots, area.water});
+    set_continent_type = [&terrain](const Map::Plot& plot, Int type) {
+        terrain.SetContinentType(plot, type);
+    };
+    terrain.recalculate_regions = [this] { Recalculate(); };
+    terrain.build_continents = [this](Int count, Int minimum, std::span<Int> types) {
+        BuildContinents(count, minimum, types);
+    };
+}
 
 // Linux XP2 RVA 0x2d04580
 void Builder::Initialize() {
