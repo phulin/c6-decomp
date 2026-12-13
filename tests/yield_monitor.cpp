@@ -63,6 +63,33 @@ struct Fixture {
     }
 };
 
+void snapshots() {
+    using Row = Instance::TradeYields;
+    Row empty;
+    check(empty.origin == c6::trade::no_city && empty.destination == c6::trade::no_city &&
+          empty.origin_yields.empty() && empty.destination_yields.empty(), "empty trade snapshot");
+    const Key original{home, foreign};
+    Key copy(original), moved(std::move(copy)), assigned;
+    assigned = moved;
+    Key target;
+    target = std::move(assigned);
+    check(!(target != original) && target.origin == home && target.destination == foreign,
+          "copy and move preserve directed endpoints");
+    Row source{original, {257, -13}, {0, 512, 3}};
+    Row saved(source);
+    source.origin_yields[0] = 4;
+    source.destination_yields.clear();
+    Row relocated(std::move(saved));
+    check(!(relocated != original) && relocated.origin_yields == c6::trade::Amounts{257, -13} &&
+          relocated.destination_yields == c6::trade::Amounts{0, 512, 3}, "independent Q8 snapshots");
+    empty = relocated;
+    relocated.origin_yields.clear();
+    relocated.destination_yields.front() = 17;
+    source = std::move(empty);
+    check(!(source != original) && source.origin_yields == c6::trade::Amounts{257, -13} &&
+          source.destination_yields == c6::trade::Amounts{0, 512, 3}, "replace both lists on assignment");
+}
+
 void setup() {
     Fixture f;
     auto& m = f.monitor;
@@ -204,6 +231,7 @@ void events() {
 
 int main() {
     try {
+        snapshots();
         setup();
         plots();
         keys();
@@ -232,63 +260,8 @@ void test_0x2c66bd0() {
 
 #if 0 // XP2 scaffold
 // GameCore::YieldMonitor::Instance::TradeYields
-// XP2 test 0x2c66d80
-void test_0x2c66d80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c66d80";
-}
-// XP2 test 0x2c67030
-void test_0x2c67030() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c67030";
-}
-// XP2 test 0x2c67770
-void test_0x2c67770() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c67770";
-}
-// XP2 test 0x2c67980
-void test_0x2c67980() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c67980";
-}
-// XP2 test 0x2c67a00
-void test_0x2c67a00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c67a00";
-}
-// XP2 test 0x2c67a80
-void test_0x2c67a80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c67a80";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::YieldMonitor::Instance::TradeYieldsKey
-// XP2 test 0x2c679d0
-void test_0x2c679d0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c679d0";
-}
-// XP2 test 0x2c67a50
-void test_0x2c67a50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c67a50";
-}
-// XP2 test 0x2c67ac0
-void test_0x2c67ac0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c67ac0";
-}
-// XP2 test 0x2c67af0
-void test_0x2c67af0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c67af0";
-}
-// XP2 test 0x2c671b0
-void test_0x2c671b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2c671b0";
-}
 #endif // XP2 scaffold

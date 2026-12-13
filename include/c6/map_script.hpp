@@ -2,6 +2,7 @@
 
 #include "c6/map_instance.hpp"
 
+#include <functional>
 #include <initializer_list>
 #include <variant>
 
@@ -49,7 +50,7 @@ struct ScriptMap {
     [[nodiscard]] Id GetAdjacentFeatureCount(const Plot*, Id feature) const;
 
     // No boolean is pushed for an unresolved row. XP2 still reports one result.
-    [[nodiscard]] std::optional<bool> CanHaveResource(const Plot&, Hash key) const;
+    [[nodiscard]] Id CanHaveResource(const Plot&, Hash key, const std::function<void(bool)>& push_boolean) const;
     void SetResourceType(const Plot&, Hash key, std::optional<Id> quantity = {});
     void SetResourceCount(const Plot&, Id quantity);
     void ChangeResourceCount(const Plot&, Id delta);

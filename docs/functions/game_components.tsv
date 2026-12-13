@@ -16,7 +16,7 @@ rva	implementation	test	status	limits
 0x2667740	c6::initialization::MapInitializedSignal::Subscribe	tests/map_instance.cpp map_signal	implemented	The stable address of each list entry serves as its link ID.
 0x2667810	c6::components::Game::GetComponentCount	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x268e9d0	c6::initialization::MapInitializedSignal::Unsubscribe	tests/map_instance.cpp map_signal	implemented	Valid or empty handles. Unknown link IDs are rejected locally.
-0x26a8de0	c6::components::GameComponents::GetComponentByName	tests/game_components.cpp game_container	partial	First matching name. Uses exact byte comparison for the imported host string comparator.
+0x26a8de0	c6::components::GameComponents::GetComponentByName	tests/game_components.cpp game_container	implemented	Pinned Civ6 executable 0x3c775e8 calls Platform::strcmp at 0x3c437a9, which jumps to libc strcmp.
 0x290d760	c6::components::Context::RegisterComponents	tests/game_components.cpp base	implemented	-
 0x29f5300	c6::components::GameComponents::GameComponents	tests/game_components.cpp game_container	implemented	Empty live array.
 0x29f5310	c6::components::GameComponents::~GameComponents	tests/game_components.cpp game_container	implemented	Releases owned components in reverse order.

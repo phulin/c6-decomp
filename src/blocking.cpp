@@ -1077,7 +1077,7 @@ void NotificationManager::UnregisterXP2Notifications() {
     clear(DecisionType::ConsiderDisloyalCity, notification_pools::ConsiderDisloyalCity::Unregister);
     clear(DecisionType::AcknowledgeEmergency, notification_pools::AcknowledgeEmergency::Unregister);
     clear(static_cast<DecisionType>(0xb5dc4ce3u), notification_pools::EmergencyHappenings::Unregister);
-    clear(DecisionType::CommemorationAvailable, [](NotificationPool& pool) { pool.Clear(); });
+    clear(DecisionType::CommemorationAvailable, quests::CommemorationAvailable::Unregister);
     clear(static_cast<DecisionType>(0xb620cc6au), notification_pools::DedicationQuest::Unregister);
     clear(DecisionType::ForeignCityBecameFreeCity, notification_pools::ForeignCityBecameFreeCity::Unregister);
     clear(DecisionType::ConsiderCongress, notification_pools::ConsiderCongress::Unregister);

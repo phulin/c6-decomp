@@ -2,6 +2,8 @@
 
 #include "c6/trade.hpp"
 
+#include <utility>
+
 namespace c6 {
 class Processor;
 namespace plot_yield { struct Rules; }
@@ -27,12 +29,36 @@ struct Binding {
 struct Instance {
     struct TradeYieldsKey {
         CityID origin, destination;
+        // Linux XP2 RVA 0x2c671b0
+        TradeYieldsKey() : origin(trade::no_city), destination(trade::no_city) {}
+        // Linux XP2 RVA 0x2c679d0
+        TradeYieldsKey(const TradeYieldsKey&) = default;
+        // Linux XP2 RVA 0x2c67a50
+        TradeYieldsKey(TradeYieldsKey&&) noexcept = default;
+        // Linux XP2 RVA 0x2c67af0
+        TradeYieldsKey& operator=(const TradeYieldsKey&) = default;
+        // Linux XP2 RVA 0x2c67ac0
+        TradeYieldsKey& operator=(TradeYieldsKey&&) noexcept = default;
         TradeYieldsKey(CityID from, CityID to);
         bool operator<(const TradeYieldsKey&) const;
         bool operator!=(const TradeYieldsKey&) const;
     };
     struct TradeYields : TradeYieldsKey {
         trade::Amounts origin_yields{}, destination_yields{};
+        // Linux XP2 RVA 0x2c66d80
+        TradeYields() = default;
+        // Linux XP2 RVA 0x2c67980
+        TradeYields(const TradeYields&) = default;
+        // Linux XP2 RVA 0x2c67a00
+        TradeYields(TradeYields&&) noexcept = default;
+        // Linux XP2 RVA 0x2c67770
+        TradeYields& operator=(const TradeYields&) = default;
+        // Linux XP2 RVA 0x2c67a80
+        TradeYields& operator=(TradeYields&&) noexcept = default;
+        // Linux XP2 RVA 0x2c67030
+        ~TradeYields() = default;
+        TradeYields(TradeYieldsKey key, trade::Amounts from = {}, trade::Amounts to = {})
+            : TradeYieldsKey(key), origin_yields(std::move(from)), destination_yields(std::move(to)) {}
     };
 
     const plot_yield::Rules& terrain;
@@ -91,18 +117,6 @@ private:
 namespace GameCore::YieldMonitor {
 struct Instance::TradeYields : public GameCore::YieldMonitor::Instance::TradeYieldsKey {
 public:
-    // XP2 declaration 0x2c66d80
-    TradeYields();
-    // XP2 declaration 0x2c67030
-    ~TradeYields();
-    // XP2 declaration 0x2c67770
-    GameCore::YieldMonitor::Instance::TradeYields & operator=(const GameCore::YieldMonitor::Instance::TradeYields &);
-    // XP2 declaration 0x2c67980
-    TradeYields(const GameCore::YieldMonitor::Instance::TradeYields &);
-    // XP2 declaration 0x2c67a00
-    TradeYields(GameCore::YieldMonitor::Instance::TradeYields &&);
-    // XP2 declaration 0x2c67a80
-    GameCore::YieldMonitor::Instance::TradeYields & operator=(GameCore::YieldMonitor::Instance::TradeYields &&);
     GameCore::YieldIndexList<GameCore::FixedPoint> m_axOriginYields;  // offset 0x10
     GameCore::YieldIndexList<GameCore::FixedPoint> m_axDestinationYields;  // offset 0x30
 };
@@ -114,16 +128,6 @@ public:
 namespace GameCore::YieldMonitor {
 struct Instance::TradeYieldsKey {
 public:
-    // XP2 declaration 0x2c679d0
-    TradeYieldsKey(const GameCore::YieldMonitor::Instance::TradeYieldsKey &);
-    // XP2 declaration 0x2c67a50
-    TradeYieldsKey(GameCore::YieldMonitor::Instance::TradeYieldsKey &&);
-    // XP2 declaration 0x2c67ac0
-    GameCore::YieldMonitor::Instance::TradeYieldsKey & operator=(GameCore::YieldMonitor::Instance::TradeYieldsKey &&);
-    // XP2 declaration 0x2c67af0
-    GameCore::YieldMonitor::Instance::TradeYieldsKey & operator=(const GameCore::YieldMonitor::Instance::TradeYieldsKey &);
-    // XP2 declaration 0x2c671b0
-    TradeYieldsKey();
     GameCore::Player::CityID m_Origin;  // offset 0x0
     GameCore::Player::CityID m_Destination;  // offset 0x8
     // No separate body

@@ -182,52 +182,8 @@ GameCore::YieldMonitor::Instance::~Instance() {
 
 #if 0 // XP2 scaffold
 // GameCore::YieldMonitor::Instance::TradeYields
-// XP2 pending 0x2c66d80
-GameCore::YieldMonitor::Instance::TradeYields::TradeYields() {
-    throw "TODO: reconstruct 0x2c66d80";
-}
-// XP2 pending 0x2c67030
-GameCore::YieldMonitor::Instance::TradeYields::~TradeYields() {
-    throw "TODO: reconstruct 0x2c67030";
-}
-// XP2 pending 0x2c67770
-GameCore::YieldMonitor::Instance::TradeYields & GameCore::YieldMonitor::Instance::TradeYields::operator=(const GameCore::YieldMonitor::Instance::TradeYields &) {
-    throw "TODO: reconstruct 0x2c67770";
-}
-// XP2 pending 0x2c67980
-GameCore::YieldMonitor::Instance::TradeYields::TradeYields(const GameCore::YieldMonitor::Instance::TradeYields &) {
-    throw "TODO: reconstruct 0x2c67980";
-}
-// XP2 pending 0x2c67a00
-GameCore::YieldMonitor::Instance::TradeYields::TradeYields(GameCore::YieldMonitor::Instance::TradeYields &&) {
-    throw "TODO: reconstruct 0x2c67a00";
-}
-// XP2 pending 0x2c67a80
-GameCore::YieldMonitor::Instance::TradeYields & GameCore::YieldMonitor::Instance::TradeYields::operator=(GameCore::YieldMonitor::Instance::TradeYields &&) {
-    throw "TODO: reconstruct 0x2c67a80";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameCore::YieldMonitor::Instance::TradeYieldsKey
-// XP2 pending 0x2c679d0
-GameCore::YieldMonitor::Instance::TradeYieldsKey::TradeYieldsKey(const GameCore::YieldMonitor::Instance::TradeYieldsKey &) {
-    throw "TODO: reconstruct 0x2c679d0";
-}
-// XP2 pending 0x2c67a50
-GameCore::YieldMonitor::Instance::TradeYieldsKey::TradeYieldsKey(GameCore::YieldMonitor::Instance::TradeYieldsKey &&) {
-    throw "TODO: reconstruct 0x2c67a50";
-}
-// XP2 pending 0x2c67ac0
-GameCore::YieldMonitor::Instance::TradeYieldsKey & GameCore::YieldMonitor::Instance::TradeYieldsKey::operator=(GameCore::YieldMonitor::Instance::TradeYieldsKey &&) {
-    throw "TODO: reconstruct 0x2c67ac0";
-}
-// XP2 pending 0x2c67af0
-GameCore::YieldMonitor::Instance::TradeYieldsKey & GameCore::YieldMonitor::Instance::TradeYieldsKey::operator=(const GameCore::YieldMonitor::Instance::TradeYieldsKey &) {
-    throw "TODO: reconstruct 0x2c67af0";
-}
-// XP2 pending 0x2c671b0
-GameCore::YieldMonitor::Instance::TradeYieldsKey::TradeYieldsKey() {
-    throw "TODO: reconstruct 0x2c671b0";
-}
 #endif // XP2 scaffold

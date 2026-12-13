@@ -1,4 +1,5 @@
 #include "c6/game_components.hpp"
+#include <cstring>
 #include "c6/elimination.hpp"
 #include "c6/game_stats.hpp"
 #include "c6/combat_strength.hpp"
@@ -405,7 +406,7 @@ void GameComponents::AddComponent(std::unique_ptr<Component> instance, const cha
 const Component* GameComponents::GetComponentByName(const char* name) const {
     if (name)
         for (const auto& entry : live)
-            if (entry.name == name) return entry.instance.get();
+            if (std::strcmp(entry.name.c_str(), name) == 0) return entry.instance.get();
     return nullptr;
 }
 

@@ -1,8 +1,11 @@
 #include "c6/plot_requirements.hpp"
+#include "c6/requirements/game_effects_requirements_plot_near_capital.hpp"
 #include "c6/requirements/game_effects_requirements_plot_improvement_tag_matches.hpp"
 #include "c6/requirements/game_effects_requirements_plot_any_adjacent_resource.hpp"
 #include "c6/requirements/game_effects_requirements_plot_adjacent_terrain_type_matches.hpp"
 #include "c6/parks.hpp"
+#include "c6/elimination.hpp"
+#include "c6/modifier_arguments.hpp"
 
 #include "c6/city_requirements.hpp"
 #include "c6/district_placement.hpp"
@@ -52,6 +55,40 @@ void PlotLeaf::WatchFeature(Signal<const Plot*, Int>::Callback callback) {
     if (removed_) removed_();
     placed_ = data_.placed.Subscribe(callback);
     removed_ = data_.removed.Subscribe(std::move(callback));
+}
+
+// Linux XP2 RVA 0x238e9b0
+bool PlotNearCapital::PlotRequirement_OnInitialize(const Parameters& p) {
+    modifiers::ArgumentProcessor args(p.definition->GetArguments(), {});
+    m_iMinDistance = std::max(0, args.GetNumericValue("MinDistance", 0) >> 8);
+    m_iMaxDistance = std::min(999, args.GetNumericValue("MaxDistance", 999 * 256) >> 8);
+    events_.Clear();
+    if (!data_.player || data_.player(GetSubject()) == -1 || !data_.city_signals) return false;
+    events_.handles.push_back(data_.city_signals->capital_changed.Subscribe(
+        // Linux XP2 RVA 0x2407030
+        [this](const CityView& city) { OnCapitalCityChanged(city.identity.owner); }));
+    return true;
+}
+
+// Linux XP2 RVA 0x238eb90
+State PlotNearCapital::TestPlot(const Plot* plot) {
+    if (!plot || !data_.player) return NotMet;
+    const auto owner = data_.player(GetSubject());
+    const auto& build = data_.terrain.world.build;
+    const auto& players = build.game.grants.game.players;
+    if (Hash(owner) >= players.size()) return NotMet;
+    const auto* capital = elimination::World::GetCapitalCity(players[owner], build.game, owner);
+    if (!capital) return NotMet;
+    const auto& map = build.yields.map;
+    const auto* origin = capital->GetPlot(map);
+    if (!origin) return NotMet;
+    const auto distance = map.GetPlotDistance(origin->index, plot->index);
+    return distance >= m_iMinDistance && distance <= m_iMaxDistance ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x238ec40
+void PlotNearCapital::OnCapitalCityChanged(Int owner) {
+    if (data_.player && data_.player(GetSubject()) == owner) Invalidate();
 }
 
 // Linux XP2 RVA 0x23c4c50
@@ -1088,6 +1125,8 @@ bool PlotConditions::Register(modifiers::RequirementSystem& system, std::uint32_
         factory.create = [this] { return std::make_shared<PlotAnyAdjacentResource>(*this); };
     else if (name == PlotImprovementTagMatches::GetTypeName())
         factory.create = [this] { return std::make_shared<PlotImprovementTagMatches>(*this); };
+    else if (name == PlotNearCapital::GetTypeName())
+        factory.create = [this] { return std::make_shared<PlotNearCapital>(*this); };
     else if (name == PlotFeatureTagMatches::GetTypeName())
         factory.create = [this] { return std::make_shared<PlotFeatureTagMatches>(*this); };
     else if (name == PlotFeatureTypeMatches::GetTypeName())

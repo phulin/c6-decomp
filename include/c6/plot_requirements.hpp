@@ -14,6 +14,7 @@ namespace c6::unit_upgrade { struct Territory; }
 
 namespace c6::requirements {
 
+struct CitySignals;
 struct DistrictRules;
 struct RelationQueries;
 
@@ -62,6 +63,7 @@ struct PlotConditions {
     const unit_upgrade::Territory* territory = nullptr;
     RelationQueries* relations = nullptr;
     Signal<const Unit&, PlotCoord, PlotCoord> unit_moved{};
+    CitySignals* city_signals = nullptr;
 
     bool HasPlot(const Object&) const;
     PlotCoord Location(const Object&) const;

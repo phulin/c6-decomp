@@ -1,5 +1,6 @@
 #include "requirement_fixture.hpp"
 #include "c6/plot_requirements.hpp"
+#include "c6/requirements/game_effects_requirements_plot_near_capital.hpp"
 #include "c6/requirements/game_effects_requirements_plot_improvement_tag_matches.hpp"
 #include "c6/requirements/game_effects_requirements_plot_any_adjacent_resource.hpp"
 #include "c6/requirements/game_effects_requirements_plot_adjacent_terrain_type_matches.hpp"
@@ -57,6 +58,43 @@ struct Fixture : c6::test::ConstructionFixture {
         check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "create typed requirement");
     }
 };
+
+void capital_distance() {
+    Fixture f;
+    CitySignals signals;
+    f.data.city_signals = &signals;
+    auto def = std::make_shared<Definition>();
+    def->arguments = {{"MinDistance", "1.75"}, {"MaxDistance", "1"}};
+    f.params.definition = def;
+    PlotNearCapital missing(f.data);
+    check(!missing.Initialize(f.params), "capital check needs player interface");
+    f.data.player = [&](const Object& o) { return o == f.params.subject ? 0 : -1; };
+    f.game.players[0].city_order = {42};
+    f.city.identity.owner = 0;
+    f.city.identity.capital = false;
+    {
+        c6::modifiers::RequirementSystem system;
+        f.factory<PlotNearCapital>(system, "REQUIREMENT_PLOT_NEAR_CAPITAL");
+        PlotNearCapital leaf(f.data);
+        check(leaf.Initialize(f.params) && !leaf.IsMet() && leaf.TestPlot(nullptr) == NotMet,
+              "no capital or plot");
+        f.city.identity.capital = true;
+        auto foreign = f.city.identity;
+        foreign.owner = 1;
+        signals.capital_changed.Emit(CityView{1, foreign});
+        check(!leaf.IsMet() && leaf.TestPlot(f.p) == Met, "ignore foreign change and include both endpoints");
+        signals.capital_changed.Emit(CityView{42, f.city.identity});
+        check(leaf.IsMet() && leaf.TestPlot(f.city.GetPlot(f.map)) == NotMet, "minimum excludes center");
+        f.city.identity.location = {2, 6};
+        signals.capital_changed.Emit(CityView{42, f.city.identity});
+        check(!leaf.IsMet(), "capital moved beyond maximum");
+        def->arguments.clear();
+        check(leaf.Initialize(f.params) && leaf.IsMet(), "default full distance range");
+        def->arguments = {{"MinDistance", "3"}, {"MaxDistance", "-1"}};
+        check(leaf.Initialize(f.params) && !leaf.IsMet(), "do not swap inverted bounds");
+    }
+    check(signals.capital_changed.Empty(), "disconnect capital subscription");
+}
 
 void adjacent_rules() {
     Fixture f;
@@ -667,6 +705,7 @@ void test_constructors() {
 
 int main() try {
     test_constructors();
+    capital_distance();
     adjacent_rules();
     registration();
     physical();

@@ -2,6 +2,9 @@ rva	implementation	test	status	limits
 0x238da00	c6::requirements::PlotImprovementTagMatches::PlotRequirement_OnInitialize	tests/plot_requirements.cpp adjacent_rules	implemented	Caller supplies live plot bindings, signals and resolved arguments.
 0x238dce0	c6::requirements::PlotImprovementTagMatches::TestPlot	tests/plot_requirements.cpp adjacent_rules	implemented	Caller supplies live plot bindings, signals and resolved arguments.
 0x238dd60	c6::requirements::PlotImprovementTagMatches::OnImprovementConstructedOrDestroyed	tests/plot_requirements.cpp adjacent_rules	implemented	Caller supplies live plot bindings, signals and resolved arguments.
+0x238e9b0	c6::requirements::PlotNearCapital::PlotRequirement_OnInitialize	tests/plot_requirements.cpp capital_distance	implemented	Host binds the player interface and capital signal. Definition arguments use numeric Q8.
+0x238eb90	c6::requirements::PlotNearCapital::TestPlot	tests/plot_requirements.cpp capital_distance	implemented	Host binds the player interface and capital signal. Definition arguments use numeric Q8.
+0x238ec40	c6::requirements::PlotNearCapital::OnCapitalCityChanged	tests/plot_requirements.cpp capital_distance	implemented	Host binds the player interface and capital signal. Definition arguments use numeric Q8.
 0x23c4c50	c6::requirements::PlotAdjacentTerrainTypeMatches::AdjacentPlotRequirement_OnInitialize	tests/plot_requirements.cpp adjacent_rules	implemented	Caller supplies live plot bindings, signals and resolved arguments.
 0x23c4f10	c6::requirements::PlotAdjacentTerrainTypeMatches::TestAdjacentPlot	tests/plot_requirements.cpp adjacent_rules	implemented	Caller supplies live plot bindings, signals and resolved arguments.
 0x23c4f30	c6::requirements::PlotAdjacentTerrainTypeMatches::OnPlotChanged	tests/plot_requirements.cpp adjacent_rules	implemented	Caller supplies live plot bindings, signals and resolved arguments.
@@ -9,3 +12,4 @@ rva	implementation	test	status	limits
 0x23c5b80	c6::requirements::PlotAnyAdjacentResource::TestAdjacentPlot	tests/plot_requirements.cpp adjacent_rules	implemented	Caller supplies live plot bindings, signals and resolved arguments.
 0x23c5bf0	c6::requirements::PlotAnyAdjacentResource::OnResourceChanged	tests/plot_requirements.cpp adjacent_rules	implemented	Caller supplies live plot bindings, signals and resolved arguments.
 0x23c5c40	c6::requirements::PlotAnyAdjacentResource::OnResourceChangedConst	tests/plot_requirements.cpp adjacent_rules	implemented	Caller supplies live plot bindings, signals and resolved arguments.
+0x2407030	c6::requirements::PlotNearCapital::PlotRequirement_OnInitialize lambda	tests/plot_requirements.cpp capital_distance	implemented	Host binds the player interface and capital signal. Definition arguments use numeric Q8.

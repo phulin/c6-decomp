@@ -338,17 +338,18 @@ Id ScriptMap::GetAdjacentFeatureCount(const Plot* p, Id feature) const {
 }
 
 // Linux XP2 RVA 0x2ccadf0
-std::optional<bool> ScriptMap::CanHaveResource(const Plot& p, Hash key) const {
+Id ScriptMap::CanHaveResource(const Plot& p, Hash key, const std::function<void(bool)>& push_boolean) const {
     const auto& rows = world.build.yields.defs.resources;
     Id type = Id(key);
     if (key >= rows.size()) {
         // DefinitionCollection::Find accepts a hash even below the IsHash threshold.
         auto it = std::ranges::find(rows, key, &plot_yield::Resource::hash);
-        if (it == rows.end()) return std::nullopt;
+        if (it == rows.end()) return 1; // The existing Lua stack top becomes the result.
         type = Id(it - rows.begin());
     }
-    return world.GetResourceBuilder().reveal.CanHaveResource(
-        &p, type, false, world.GetTerrainBuilder().land);
+    push_boolean(world.GetResourceBuilder().reveal.CanHaveResource(
+        &p, type, false, world.GetTerrainBuilder().land));
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ccac30

@@ -960,7 +960,7 @@ bool AdjustPlayerAlwaysAllowCommemorationQuestCount::Remove(eras::GameEras& worl
 
 // Linux XP2 RVA 0x2d2acf0
 void CommemorationAvailable::Unregister(NotificationPool& pool) {
-    pool.available.clear();
+    pool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2ac40

@@ -122,6 +122,7 @@ struct World final : victory::VictoryEffects, victory::DefeatEffects {
     [[nodiscard]] bool IsAlive(Id player) const;
     [[nodiscard]] bool WasEverAlive(Id player) const;
     [[nodiscard]] const Record* GetCapitalCity(Id owner) const;
+    static const Record* GetCapitalCity(const initialization::Player&, const found_city::World&, Id owner);
     void SetAlive(Id player, bool alive);
     void OnPlayerDefeated(Id listener, Id player, Id defeat);
     void PlayerDefeated(Id listener, Id player, Id defeat);

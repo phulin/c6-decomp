@@ -10,10 +10,12 @@ public:
     explicit PlotNearCapital(PlotConditions& data) : PlotLeaf(data) {}
     // Linux XP2 RVA 0x238e880
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLOT_NEAR_CAPITAL"; }
+    bool PlotRequirement_OnInitialize(const Parameters&) override;
+    State TestPlot(const Plot*) override;
+    void OnCapitalCityChanged(Int owner);
 private:
     std::int32_t m_iMinDistance{};
     std::int32_t m_iMaxDistance{};
-    Unsubscribe m_PlayerCapitalChanged{};
 };
 
 } // namespace c6::requirements
@@ -29,12 +31,6 @@ public:
     // XP2 declaration 0x238e890
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
-    // XP2 declaration 0x238e9b0
-    virtual bool PlotRequirement_OnInitialize(const GameEffects::RequirementParameters & parameters);  // virtual slot 24
-    // XP2 declaration 0x238eb90
-    virtual GameEffects::RequirementState TestPlot(const GameCore::Map::Plot::Instance * plot);  // virtual slot 25
-    // XP2 declaration 0x238ec40
-    void OnCapitalCityChanged(const GameCore::City::Instance * city);
     int m_iMinDistance;  // offset 0xa0
     int m_iMaxDistance;  // offset 0xa4
     GameCore::Message::Handle m_PlayerCapitalChanged;  // offset 0xa8

@@ -209,6 +209,9 @@ void game_container() {
               !components.GetComponentByName("absent") && !components.GetComponentByName(full.c_str()) &&
               components.GetComponentByName(prefix.c_str()) == live[3].instance.get() &&
               live[3].hash == MakeHash(full.c_str()), "nulls, exact name and untruncated hash");
+        components.live[1].name = std::string("A\0suffix", 8);
+        check(components.GetComponentByName("A") == live[1].instance.get(),
+              "native component name stops at the first NUL");
         log.clear();
     }
     check(log == Log{"-shadowed", "-long", "-second", "-first", "-anonymous"},

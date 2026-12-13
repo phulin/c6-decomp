@@ -23,7 +23,7 @@ rva	implementation	test	status	limits
 0x2ccaca0	c6::initialization::ScriptMap::SetResourceCount	tests/map_instance.cpp script_resources	implemented	Converted integer. Negative values clamp to zero.
 0x2ccad10	c6::initialization::ScriptMap::GetAdjacentResourceCount	tests/map_instance.cpp script_resources	implemented	Sums quantities in direction order.
 0x2ccada0	c6::initialization::ScriptMap::ChangeResourceCount	tests/map_instance.cpp script_resources	implemented	Converted integer delta.
-0x2ccadf0	c6::initialization::ScriptMap::CanHaveResource	tests/map_instance.cpp script_resources	partial	Missing definition gives nullopt. XP2 returns one result without pushing a value. Residual Lua stack is external.
+0x2ccadf0	c6::initialization::ScriptMap::CanHaveResource	tests/map_instance.cpp script_resources	implemented	Caller converts Lua arguments and supplies the boolean push. Missing definitions leave the stack untouched and report one result.
 0x2ccd900	c6::initialization::ScriptMap::SetTerrainType	tests/map_instance.cpp script_terrain	implemented	Host converts integers. Invalid type argument throws after successful plot parsing.
 0x2ccd960	c6::initialization::ScriptMap::SetFeatureType	tests/map_instance.cpp script_features	implemented	Scoped plot and converted type. Direction is -1.
 0x2ccd9c0	c6::initialization::ScriptMap::SetMultiPlotFeatureType	tests/map_instance.cpp script_features	implemented	Host supplies table values in traversal order and valid plot indices.

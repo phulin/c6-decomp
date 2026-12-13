@@ -13,16 +13,4 @@ GameEffects::Requirements::PlotNearCapital::~PlotNearCapital() {
 void GameEffects::Requirements::PlotNearCapital::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x238e890";
 }
-// XP2 pending 0x238e9b0
-bool GameEffects::Requirements::PlotNearCapital::PlotRequirement_OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    throw "TODO: reconstruct 0x238e9b0";
-}
-// XP2 pending 0x238eb90
-GameEffects::RequirementState GameEffects::Requirements::PlotNearCapital::TestPlot(const GameCore::Map::Plot::Instance * plot) {
-    throw "TODO: reconstruct 0x238eb90";
-}
-// XP2 pending 0x238ec40
-void GameEffects::Requirements::PlotNearCapital::OnCapitalCityChanged(const GameCore::City::Instance * city) {
-    throw "TODO: reconstruct 0x238ec40";
-}
 #endif // XP2 scaffold

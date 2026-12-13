@@ -102,10 +102,14 @@ bool World::WasEverAlive(Id id) const {
     return player && player->WasEverAlive();
 }
 
-// Linux XP2 RVA 0x2a59930
 const Record* World::GetCapitalCity(Id owner) const {
-    for (Id id : game.players.at(owner).city_order) {
-        const auto& city = transfers.cities.players.at(owner).cities.at(id);
+    return GetCapitalCity(game.players.at(owner), transfers.cities, owner);
+}
+
+// Linux XP2 RVA 0x2a59930
+const Record* World::GetCapitalCity(const initialization::Player& player, const found_city::World& cities, Id owner) {
+    for (Id id : player.city_order) {
+        const auto& city = cities.players.at(owner).cities.at(id);
         if (city.identity.capital) return &city;
     }
     return nullptr;

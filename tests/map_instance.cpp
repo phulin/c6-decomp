@@ -973,6 +973,13 @@ void script_features() {
           !f.gameplay.calls && !f.map_rng.calls, "adjacent feature uses raw index and skips empty");
 }
 
+bool resource_allowed(const init::ScriptMap& script, const Map::Plot& plot, Hash key) {
+    std::vector<bool> pushed;
+    const auto results = script.CanHaveResource(plot, key, [&](bool allowed) { pushed.push_back(allowed); });
+    check(results == 1 && pushed.size() == 1, "valid resource pushes a single boolean");
+    return pushed.front();
+}
+
 void script_resources() {
     Fixture f;
     f.defs.resources[0].hash = 73;
@@ -983,15 +990,18 @@ void script_resources() {
     script.RecalculateAreas();
     const auto& p = *f.map.GetPlot(6);
     const auto& tile = f.build.tiles.at(6);
-    check(!script.CanHaveResource(p, 99).has_value() && script.CanHaveResource(p, 73) == true &&
-          script.CanHaveResource(p, 0xabcd) == true, "missing row, small hash and type hash");
+    std::vector<std::variant<Id, bool>> stack{Id{99}, Id{71}};
+    const auto results = script.CanHaveResource(p, 99, [&](bool allowed) { stack.emplace_back(allowed); });
+    check(results == 1 && stack.size() == 2 && std::get<Id>(stack.back()) == 71,
+          "missing resource returns one existing stack value without pushing");
+    check(resource_allowed(script, p, 73) && resource_allowed(script, p, 0xabcd), "small hash and type hash");
     bool failed = false;
     try { script.SetResourceType(p, 1); }
     catch (const std::invalid_argument&) { failed = true; }
     check(failed && !f.world.GetResourceCount(1) && f.yields.plots[6].resource == -1,
           "missing quantity rejected before writing");
     script.SetResourceType(p, 0xabcd, -2);
-    check(script.CanHaveResource(p, 0) == false && tile.resource_count == 65534 &&
+    check(!resource_allowed(script, p, 0) && tile.resource_count == 65534 &&
           f.world.GetResourceCount(1) == 1 && f.world.areas.Get(tile.area)->GetResourceCount(1) == 1,
           "type setter narrows negative count and publishes one deposit");
     script.SetResourceCount(p, -1);
@@ -1061,13 +1071,13 @@ struct GeneratedGame : Fixture {
         script.SetResourceType(tile, 1, 2);
         script.SetStartingPlot(1, tile);
         check(game.starts.positions.empty(), "unknown slot cannot claim a start");
-        check(script.CanHaveResource(*map.GetPlot(6), 1) == true, "available before setting start");
+        check(resource_allowed(script, *map.GetPlot(6), 1), "available before setting start");
         script.SetStartingPlot(0, tile);
         script.SetStartingPlot(0, *map.GetPlot(6));
         if (supply_both) script.SetStartingPlot(2, *map.GetPlot(11));
         check(script.GetStartingPlot(0) == map.GetPlot(6) &&
               !game.starts.starting_plots.contains(8) && config.slots[0].position == PlotCoord{0, 1} &&
-              script.CanHaveResource(*map.GetPlot(6), 1) == false, "start relocation reaches configuration");
+              !resource_allowed(script, *map.GetPlot(6), 1), "start relocation reaches configuration");
         return true;
     }
 };

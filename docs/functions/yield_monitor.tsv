@@ -12,6 +12,17 @@ rva	implementation	test	status	limits
 0x2c66740	c6::yield_monitor::Instance::OnTradeRouteAdded	tests/yield_monitor.cpp routes	implemented	Live trade manager scalar Q8 queries for both endpoints.
 0x2c668b0	c6::yield_monitor::Instance::CheckForTradeYieldChanges	tests/yield_monitor.cpp routes, unmatched	implemented	Includes visitor at 0x2c66a30. Only the lower bound end is checked. Report hook supplied externally.
 0x2c66940	c6::yield_monitor::EditInstance	tests/yield_monitor.cpp setup	implemented	One mutable instance per simulation context.
+0x2c66d80	c6::yield_monitor::Instance::TradeYields::TradeYields	tests/yield_monitor.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
+0x2c67030	c6::yield_monitor::Instance::TradeYields::~TradeYields	tests/yield_monitor.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
 0x2c67050	c6::yield_monitor::Instance::TradeYieldsKey::TradeYieldsKey	tests/yield_monitor.cpp keys	implemented	Directed city IDs.
 0x2c67090	c6::yield_monitor::Instance::TradeYieldsKey::operator!=	tests/yield_monitor.cpp keys	implemented	City component type implicit.
+0x2c671b0	c6::yield_monitor::Instance::TradeYieldsKey::TradeYieldsKey	tests/yield_monitor.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
 0x2c67660	c6::yield_monitor::Instance::TradeYieldsKey::operator<	tests/yield_monitor.cpp keys	implemented	Packed unsigned component IDs.
+0x2c67770	c6::yield_monitor::Instance::TradeYields::operator=	tests/yield_monitor.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
+0x2c67980	c6::yield_monitor::Instance::TradeYields::TradeYields	tests/yield_monitor.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
+0x2c679d0	c6::yield_monitor::Instance::TradeYieldsKey::TradeYieldsKey	tests/yield_monitor.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
+0x2c67a00	c6::yield_monitor::Instance::TradeYields::TradeYields	tests/yield_monitor.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
+0x2c67a50	c6::yield_monitor::Instance::TradeYieldsKey::TradeYieldsKey	tests/yield_monitor.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
+0x2c67a80	c6::yield_monitor::Instance::TradeYields::operator=	tests/yield_monitor.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
+0x2c67ac0	c6::yield_monitor::Instance::TradeYieldsKey::operator=	tests/yield_monitor.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
+0x2c67af0	c6::yield_monitor::Instance::TradeYieldsKey::operator=	tests/yield_monitor.cpp snapshots	implemented	City component type implicit. Q8 yield lists use owned vectors.
