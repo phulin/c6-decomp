@@ -38,8 +38,14 @@ The [roster reload rules](initialization.md#reloading-a-populated-roster)
 also apply to cities. Newly allocated rosters stage city and transfer
 nodes until the free chain is valid. Reused cities retain their addresses,
 owned production bindings and transfer nodes through generation changes.
-The loader rejects an externally bound production view that it would
-otherwise replace. Errors during reuse can leave earlier changes visible.
+An existing external building production view retains its definition
+table and callbacks. Its Great Work storage, when present, is the same
+destination used by the writer and the tourism view. Otherwise the city
+transfer state supplies the slots. An external district production view
+keeps its callbacks and receives the saved extra count, center and resolved
+district list. Supply compatible city, player and map bindings and keep
+them alive until teardown. A foreign binding is rejected. Errors during
+reuse can leave earlier changes visible.
 
 New nodes use the [city constructor](city_state.md#startup-callbacks-and-removal)
 before reading the body. Restoring an occupied slot keeps its subscriptions

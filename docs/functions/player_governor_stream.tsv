@@ -18,7 +18,7 @@ rva	implementation	test	status	limits
 0x2b092e0	c6::initialization::PlayerGovernorStream::ReadGovernors	tests/player_governor_stream.cpp manager_versions, player_body, archived	implemented	Versions 1 through 6. Requires stable identity and city bindings. Archive dirty tracking excluded.
 0x2b0cd30	c6::initialization::PlayerGovernorStream::WriteContainer	tests/player_governor_stream.cpp slots	implemented	Ascending active slots and ordered free chain. Valid 16-bit slots required.
 0x2b0cef0	c6::initialization::PlayerGovernorStream::SkipTypes	tests/player_governor_stream.cpp definitions	implemented	Version 1 governor arrays.
-0x2b0cf40	c6::initialization::PlayerGovernorStream::ReadContainer	tests/player_governor_stream.cpp slots	partial	Count-only, 65536 and 65537 formats. Reject invalid headers, duplicates and chains overlapping retained objects.
+0x2b0cf40	c6::initialization::PlayerGovernorStream::ReadContainer	tests/player_governor_stream.cpp slots, archived	implemented	Reuses occupied governor slots, restores allocation order and refreshes borrowed identity views. Rejects malformed links, mismatched slots and unsafe live/free overlap.
 0x2b0d3b0	c6::governors::Governors::ClearInstances	tests/player_governor_stream.cpp slots	implemented	Repopulate free slots in index order while retaining capacity.
 0x2b0de20	c6::governors::Governors::DestroyInstances	tests/player_governor_stream.cpp slots	implemented	Release logical capacity after clearing.
 0x2b0de80	c6::governors::Governors::Reserve	tests/player_governor_stream.cpp slots	implemented	Eight-slot blocks. Reject capacity above the 16-bit limit.

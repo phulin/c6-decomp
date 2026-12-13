@@ -3,7 +3,11 @@
 #include "c6/message_stream.hpp"
 #include "c6/property_stream.hpp"
 
+#include "recycled_stream.hpp"
+
 #include <algorithm>
+#include <memory>
+#include <set>
 #include <stdexcept>
 
 namespace c6::initialization {
@@ -123,26 +127,50 @@ Out& DistrictStream::WriteInstance(Out& out, const district_placement::Placed& s
     return Write(out, d.IsPillaged());
 }
 
-// The location is needed to construct the stable DistrictYields plot reference.
+namespace {
+void set_position(DistrictWork& d, const plot_yield::Rules& rules, DistrictStream::Position pos) {
+    d.id = d.combat->id = pos.id;
+    d.SetLocation(rules.map, pos.location.x, pos.location.y);
+    d.archive_id = d.GetComponentID(rules).GetBits();
+    auto* y = d.yields;
+    if (y->plot.index == pos.plot) return;
+    // DistrictYields borrows a plot by reference. Rebind that reference at
+    // the same address, preserving all arrays and the unsaved appeal list.
+    DistrictYields moved{rules, d.state, *rules.map.GetPlot(pos.plot),
+                         std::move(y->changes), std::move(y->base_changes),
+                         std::move(y->adjacency_percent), std::move(y->appeal), std::move(y->mirrors)};
+    std::destroy_at(y);
+    std::construct_at(y, std::move(moved));
+}
+} // namespace
+
 // Linux XP2 RVA 0x291cf60
-DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWork* occupied) const {
+DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWork* occupied,
+                                           Position* pending) const {
     const auto version = take(in);
     const auto id = take<Hash>(in);
     const auto location = take<PlotCoord>(in);
     const auto& rules = world.terrain.builder.yields;
     const auto* plot = rules.map.GetPlot(location);
     if (!plot) throw std::invalid_argument("missing district plot");
-    if (occupied && (occupied->plot != plot->index || (occupied->id & 0xffff) != (id & 0xffff)))
-        throw std::invalid_argument("occupied district slot changed plot or slot");
-    auto [it, inserted] = storage.try_emplace(plot->index, rules, *plot, person_classes.size());
+    if (occupied && ((occupied->id & 0xffff) != (id & 0xffff) ||
+                     (!pending && occupied->plot != plot->index)))
+        throw std::invalid_argument("district outside occupied slot");
+    auto it = storage.find(occupied ? occupied->plot : plot->index);
+    if (occupied) {
+        if (it == storage.end() || &it->second.work != occupied)
+            throw std::invalid_argument("mismatched district placement storage");
+    } else {
+        if (it != storage.end()) throw std::invalid_argument("duplicate district plot");
+        it = storage.try_emplace(plot->index, rules, *plot, person_classes.size()).first;
+    }
     auto& site = it->second;
-    if ((!inserted && &site.work != occupied) || (inserted && occupied))
-        throw std::invalid_argument("mismatched district placement storage");
     auto& d = site.work;
     if (site.yields.changes.values.size() != yields.size())
         throw std::invalid_argument("district yield catalog size mismatch");
-    d.id = site.damage.id = id;
-    d.SetLocation(rules.map, location.x, location.y);
+    const Position pos{id, location, plot->index};
+    if (pending) *pending = pos;
+    else set_position(d, rules, pos);
     Read(in, d.city_id);
     d.SetType(districts.Read(in));
     Read(in, site.damage.garrison_damage);
@@ -169,7 +197,6 @@ DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWor
     if (version >= 15) Read(in, d.espionage_defense);
     if (version >= 7) Read(in, site.damage.besieged);
     if (version >= 13) d.SetPillaged(take<bool>(in));
-    d.archive_id = d.GetComponentID(rules).GetBits();
     return d;
 }
 
@@ -216,6 +243,17 @@ void DistrictStream::DestroyContainer(PlayerDistrictProduction& roster) {
 namespace {
 void link_roster(district_placement::World&, DistrictManager&, DistrictManager&, DistrictStream::Storage&);
 
+void unlink_plot(district_placement::World& world, const DistrictWork& work) {
+    auto& builder = world.terrain.builder;
+    auto& plot = builder.yields.plots.at(work.plot);
+    if (plot.district == &work.state) plot.district = nullptr;
+    auto& tile = builder.game.plots.at(work.plot);
+    if (tile.district_id == work.id) {
+        tile.SetDistrict(none);
+        tile.district = -1;
+    }
+}
+
 // The placement map is shared between players. Only this manager's indexed
 // nodes die with its blocks. Drop local borrowed views without gameplay removal.
 void release_placements(district_placement::World& world, DistrictManager& manager) {
@@ -232,27 +270,22 @@ void release_placements(district_placement::World& world, DistrictManager& manag
     for (auto& view : rules.cities)
         if (view.key.owner == owner) view.districts.clear();
     for (const auto& [id, work] : manager.districts) {
-        auto& plot = rules.plots.at(work->plot);
-        if (plot.district == &work->state) plot.district = nullptr;
-        auto& tile = builder.game.plots.at(work->plot);
-        if (tile.district_id == id) {
-            tile.SetDistrict(none);
-            tile.district = -1;
-        }
+        unlink_plot(world, *work);
         if (world.unregister_district) world.unregister_district(owner, *work);
     }
 }
 } // namespace
 
-// Partial. A reused DistrictYields borrows its plot for life. Moving an
-// occupied slot between plots would require a different binding model.
 // Linux XP2 RVA 0x2ae3240
 In& DistrictStream::ReadContainer(In& in, PlayerDistrictProduction& roster, Storage& storage) const {
     const bool live = &roster == &manager;
     if (live != (&storage == &world.placed))
         throw std::invalid_argument("district manager and placement storage differ");
     for (const auto& [id, work] : roster.districts) {
-        if (!work || work->id != id || !storage.contains(work->plot) || &storage.at(work->plot).work != work)
+        if (!work || work->id != id || !storage.contains(work->plot) || &storage.at(work->plot).work != work ||
+            work->yields != &storage.at(work->plot).yields || work->combat != &storage.at(work->plot).damage ||
+            &work->yields->rules != &world.terrain.builder.yields ||
+            (live && std::size_t(work->plot) >= world.terrain.builder.game.plots.size()))
             throw std::invalid_argument("district outside placement storage");
     }
     const auto tag = take<Hash>(in);
@@ -270,6 +303,13 @@ In& DistrictStream::ReadContainer(In& in, PlayerDistrictProduction& roster, Stor
     const auto count = tag < slot_count ? tag : take<Hash>(in);
     if (count > capacity || (tag == container_version && count < roster.districts.size()))
         throw std::invalid_argument("invalid district count");
+    // The native instances belong to slots. The local placement map also
+    // indexes them by plot. Defer that index until every destination is known
+    // so two live slots can exchange plots in either stream order.
+    Storage additions;
+    std::vector<DistrictWork*> fresh;
+    std::vector<std::pair<DistrictWork*, Position>> retained;
+    std::set<Id> destinations, previous;
     std::vector<bool> used(capacity);
     for (Hash i = 0; i < count; ++i) {
         const auto slot = take<Hash>(in);
@@ -277,38 +317,51 @@ In& DistrictStream::ReadContainer(In& in, PlayerDistrictProduction& roster, Stor
         auto current = roster.districts.lower_bound(slot);
         auto* existing = current != roster.districts.end() && (current->first & 0xffff) == slot
             ? current->second : nullptr;
-        if (existing && roster.AddAt(slot, *existing) != existing)
-            throw std::invalid_argument("district slot binding mismatch");
-        auto& work = ReadInstance(in, storage, existing);
-        if ((work.id & 0xffff) != slot)
-            throw std::invalid_argument("district ID differs from slot");
-        if (!existing) {
-            if (roster.AddAt(work.id, work) != &work)
-                throw std::invalid_argument("occupied district slot");
-        } else if (current->first != work.id) {
-            auto node = roster.districts.extract(current);
-            node.key() = work.id;
+        Position pos{};
+        if (existing) {
+            if (roster.AddAt(slot, *existing) != existing)
+                throw std::invalid_argument("district slot binding mismatch");
+            ReadInstance(in, storage, existing, &pos);
+            retained.emplace_back(existing, pos);
+            previous.insert(existing->plot);
+        } else {
+            auto& work = ReadInstance(in, additions);
+            pos = {work.id, *work.location, work.plot};
+            fresh.push_back(&work);
+        }
+        if ((pos.id & 0xffff) != slot || !destinations.insert(pos.plot).second)
+            throw std::invalid_argument("inconsistent district slot or duplicate plot");
+        if (live && world.terrain.builder.yields.plots.at(pos.plot).owner != manager.GetPlayer().GetID())
+            throw std::invalid_argument("district plot belongs to another owner");
+    }
+    for (Id plot : destinations)
+        if (storage.contains(plot) && !previous.contains(plot))
+            throw std::invalid_argument("district plot already occupied");
+    if (tag >= slot_count) roster.district_serial = recycled_stream::generation(in);
+    std::vector<std::uint16_t> links;
+    if (tag == container_version)
+        links = recycled_stream::links(in, used, count, roster.districts.size() + additions.size());
+
+    auto& builder = world.terrain.builder;
+    for (const auto& [work, pos] : retained) {
+        if (work->plot != pos.plot) {
+            if (live) unlink_plot(world, *work);
+            auto node = storage.extract(work->plot);
+            node.key() = pos.plot;
+            additions.insert(std::move(node));
+        }
+        if (work->id != pos.id) {
+            auto node = roster.districts.extract(work->id);
+            node.key() = pos.id;
             roster.districts.insert(std::move(node));
         }
+        set_position(*work, builder.yields, pos);
     }
-    if (tag >= slot_count) Read(in, roster.district_serial);
-    if (tag == container_version) {
-        const auto available = take<Hash>(in);
-        const auto first = take<Hash>(in);
-        const auto last = take<Hash>(in);
-        if (roster.districts.size() != count || available != capacity - count ||
-            (!available && (first != none || last != none)))
-            throw std::invalid_argument("invalid district free list");
-        std::deque<std::uint16_t> links;
-        for (Hash i = 0; i < available; ++i) {
-            const auto slot = take<Hash>(in);
-            check_slot(used, slot);
-            if ((!i && slot != first) || (i + 1 == available && slot != last))
-                throw std::invalid_argument("invalid district free list endpoints");
-            links.push_back(static_cast<std::uint16_t>(slot));
-        }
-        roster.free_slots.swap(links);
-    }
+    storage.merge(additions);
+    for (auto* work : fresh)
+        if (roster.AddAt(work->id, *work) != work)
+            throw std::invalid_argument("occupied district slot");
+    if (tag == container_version) roster.free_slots.assign(links.begin(), links.end());
     if (live) link_roster(world, manager, manager, storage);
     return in;
 }

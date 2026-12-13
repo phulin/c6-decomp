@@ -47,9 +47,12 @@ The [roster reload rules](initialization.md#reloading-a-populated-roster)
 apply to both live views. The reader selects the unit by slot, reads the
 child version and calls `ResetUnit` before reading the full ID. A generation
 change rekeys the unit and movement entries without moving either object.
-Experience should be bound by address. Supply any host updates for
-ID-indexed components. Existing operations retain the queue reader's append
-behavior. Loading is incremental. On failure discard the partially loaded
+Experience can be bound by address. Bind `PlayerUnitStream::rekey` for
+host components indexed by full ID. When the child ID changes, the callback
+receives the rekeyed unit and its previous ID after reset and before reading
+the unit type and component bodies. On fresh slots the previous ID is the
+slot selector. Repeated reads of an unchanged key skip this callback.
+Existing operations retain the queue reader's append behavior. Loading is incremental. On failure discard the partially loaded
 state and any external views.
 
 On a capacity change, bind `discard` to release borrowed external views

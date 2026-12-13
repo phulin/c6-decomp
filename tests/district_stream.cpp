@@ -338,6 +338,58 @@ void districts() {
     check(!dest.plot.district->pillaged && !dest.production.districts.at(1)->combat->pillaged, "live district repair");
 }
 
+void move_districts() {
+    Fixture source, target;
+    source.fill();
+    target.fill();
+    auto& storage = target.sites.placed;
+    auto& roster = target.manager;
+    auto* first = target.sites.EditDistrict(0, 0);
+    auto* center = target.sites.EditDistrict(0, 1);
+    auto* rates = first->yields;
+    const auto origin = target.p->index, home = center->plot;
+    const auto* next = target.map.GetPlot(7, 6);
+    target.yields.plots.at(next->index).owner = 0;
+    target.city.districts.ids = {first->id, center->id};
+    std::ostringstream original, child;
+    source.stream.WriteContainer(original);
+    source.stream.WriteInstance(child, source.sites.placed.at(origin));
+    const auto wire = [&](Id a, Id b) {
+        auto bytes = original.str();
+        std::ostringstream one, two;
+        Write(one, target.map.GetPlot(a)->location);
+        Write(two, target.map.GetPlot(b)->location);
+        bytes.replace(28, 8, one.str());
+        bytes.replace(32 + child.str().size(), 8, two.str());
+        return bytes;
+    };
+    auto damaged = wire(home, origin);
+    damaged.back() = 1;
+    for (auto bytes : {wire(home, home), wire(0, home), damaged}) {
+        std::istringstream bad(bytes);
+        reject([&] { target.stream.ReadContainer(bad, roster, storage); });
+        check(&storage.at(origin).work == first && &storage.at(home).work == center &&
+              first->plot == origin && &rates->plot == target.p, "invalid relocation left stable plot keys");
+    }
+    std::istringstream exchange(wire(home, origin));
+    target.stream.ReadContainer(exchange, roster, storage);
+    check(&storage.at(home).work == first && &storage.at(origin).work == center &&
+          target.sites.EditDistrictAt(target.p->location) == center && first->yields == rates &&
+          &rates->plot == target.map.GetPlot(home) && rates->appeal.size() == 1 && first->marked_for_delete &&
+          target.plot.district == &center->state && target.cities.plots.at(origin).district_id == center->id &&
+          target.production.districts.front() == first && target.city.plot_state.districts.back() == &center->state,
+          "exchanging occupied plots preserves slot identity, yield state and live references");
+    std::istringstream relocate(wire(next->index, home));
+    target.stream.ReadContainer(relocate, roster, storage);
+    std::ostringstream repeated;
+    target.stream.WriteContainer(repeated);
+    check(repeated.str() == wire(next->index, home) && &rates->plot == next &&
+          !storage.contains(origin) && !target.plot.district &&
+          target.cities.plots.at(origin).district_id == init::none && target.cities.plots.at(origin).district == -1 &&
+          target.yields.plots.at(next->index).district == &first->state &&
+          !target.gameplay.calls && !target.map_rng.calls, "relocation unlinks old tile and rewrites exactly");
+}
+
 void reload_districts() {
     Fixture src, dest;
     src.fill();
@@ -375,7 +427,7 @@ void reload_districts() {
     put(moved, 1, 0, 15, 0x60000, 7, 6);
     reject([&] { dest.stream.ReadContainer(moved, m, storage); });
     check(dest.sites.EditDistrict(0, 0) == existing && storage.size() == 3,
-          "unsafe overlap and changed plot reject without removing placement");
+          "unsafe overlap and truncated move reject without removing placement");
 
     std::vector<Hash> released;
     dest.sites.unregister_district = [&](Id owner, auto& work) {
@@ -523,6 +575,7 @@ int main(int argc, char** argv) try {
     manager_versions();
     districts();
     reload_districts();
+    move_districts();
     player_body();
     if (argc == 2) archived(argv[1]);
 } catch (const std::exception& e) {

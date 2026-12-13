@@ -296,10 +296,30 @@ void slots() {
     check(out.str() == container_bytes(), "reproduce slot chain");
     std::istringstream again(out.str());
     g = s.EditGovernorByID(0x30003);
+    g->turns[{9, 28}] = 17;
+    g->attached = {2};
+    auto changed = out.str();
+    changed.replace(24, 4, fields(0x70003));
+    std::istringstream rekey(changed);
+    c.ReadContainer(rekey);
+    check(g == s.GetGovernorByID(0x70003) && !s.GetGovernorByID(0x30003) &&
+          g->turns.at({9, 28}) == 17 && g->attached.size() == 1 &&
+          s.player.governors.size() == 1 && s.player.governors.front().domestic == -2,
+          "reused governor retains unsaved bindings and refreshes the identity view");
     c.ReadContainer(again);
     check(g == s.EditGovernorByID(0x30003) && s.Add()->id == 0x40006, "retained address and next recycled ID");
     std::istringstream overlap(out.str());
     reject<std::invalid_argument>([&] { c.ReadContainer(overlap); });
+    std::istringstream empty(fields(65537, 16, 0, 0, 0x80000, 0, -1, -1) + "!");
+    c.ReadContainer(empty);
+    check(empty.get() == '!' && !s.capacity && s.instances.empty() && s.player.governors.empty() &&
+          s.generation == 0x80000, "empty container clears borrowed governor views");
+    for (auto offset : {24ul, changed.size() - 44, changed.size() - 36, changed.size() - 32}) {
+        auto bytes = changed;
+        bytes[offset] ^= 1;
+        std::istringstream bad(bytes);
+        reject<std::invalid_argument>([&] { c.ReadContainer(bad); });
+    }
     s.DestroyInstances();
     std::istringstream old(fields(1, 3) + instance_bytes(1) + "!");
     c.ReadContainer(old);

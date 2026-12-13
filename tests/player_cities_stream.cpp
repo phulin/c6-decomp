@@ -561,6 +561,50 @@ void loaded_subscriptions() {
     source.no_draws();
 }
 
+void external_production() {
+    Fixture source, target;
+    auto& city = target.add(0x20001);
+    auto& saved = source.add(0x60001);
+    source.transfer.GreatWorks(saved).works.push_back({1, {{5, 8}}});
+    DistrictProduction zones{source.zoning, source.plots, {}};
+    zones.extra_districts = 7;
+    saved.queue.effects.districts = &zones;
+    auto wire = source.save(true);
+    BuildingProduction production{target.rows};
+    relics::Buildings works{city.identity, city.buildings};
+    DistrictProduction districts{target.zoning, target.plots, {}};
+    districts.can_zone = [](Id, Id) { return false; };
+    production.city = &city;
+    production.game = &target.cities;
+    production.player = &target.production;
+    production.great_works = &works;
+    production.banned = [](Id index) { return index == 1; };
+    auto& effects = city.queue.effects;
+    effects.buildings = &production;
+    effects.districts = &zones;
+    rejects([&] { target.load(wire, true); });
+    effects.districts = &districts;
+    production.great_works = &source.transfer.GreatWorks(saved);
+    rejects([&] { target.load(wire, true); });
+    production.great_works = &works;
+    production.city = &saved;
+    rejects([&] { target.load(wire, true); });
+    production.city = &city;
+    target.load(wire, true);
+    target.load(wire, true);
+    check(&target.roster.cities.at(0x60001) == &city && effects.buildings == &production &&
+          effects.districts == &districts && effects.buildings->banned(1) && !districts.can_zone(0, 0) &&
+          districts.center == city.plot_state.center && districts.extra_districts == 7 &&
+          &target.transfer.GreatWorks(city) == &works && works.works.size() == 1 &&
+          city.loaded->tourism->buildings == &works && target.save(true) == wire,
+          "external building, district and Great Work bindings survive rekey and reuse");
+    Fixture empty;
+    target.load(empty.save(true), true);
+    source.load(empty.save(true), true);
+    target.no_draws();
+    source.no_draws();
+}
+
 void reload_cities() {
     Fixture source, target;
     auto& original = target.add(0x20001);
@@ -939,6 +983,7 @@ int main(int argc, char** argv) {
     release_city();
     loaded_subscriptions();
     reload_cities();
+    external_production();
     versions();
     malformed();
     player_body();

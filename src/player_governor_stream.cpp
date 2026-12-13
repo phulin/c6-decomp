@@ -3,6 +3,8 @@
 #include "c6/message_stream.hpp"
 #include "c6/string_stream.hpp"
 
+#include "recycled_stream.hpp"
+
 #include <algorithm>
 #include <stdexcept>
 
@@ -277,7 +279,6 @@ std::ostream& PlayerGovernorStream::WriteContainer(std::ostream& out) const {
     return out;
 }
 
-// Partial. Reject inconsistent free chains instead of overwriting retained live entries.
 // Linux XP2 RVA 0x2b0cf40
 std::istream& PlayerGovernorStream::ReadContainer(std::istream& in) const {
     const Hash tag = take<Hash>(in);
@@ -295,26 +296,17 @@ std::istream& PlayerGovernorStream::ReadContainer(std::istream& in) const {
     for (Hash i = 0; i < active; ++i) {
         const Hash slot = take<Hash>(in);
         visit_slot(used, slot);
-        ReadInstance(in, *state.AddAt(slot));
+        auto& governor = *state.AddAt(slot);
+        ReadInstance(in, governor);
+        if ((governor.id & 0xffff) != slot)
+            throw std::invalid_argument("governor ID differs from slot");
     }
-    if (tag >= max_slots) Read(in, state.generation);
+    if (tag >= max_slots) state.generation = recycled_stream::generation(in);
     if (tag == container_version) {
-        const Hash n = take<Hash>(in);
-        const Hash first = take<Hash>(in);
-        const Hash last = take<Hash>(in);
-        if (state.instances.size() != active || n != capacity - active ||
-            (!n && (first != UINT32_MAX || last != UINT32_MAX)))
-            throw std::invalid_argument("invalid governor free list");
-        std::deque<Hash> free;
-        for (Hash i = 0; i < n; ++i) {
-            const Hash slot = take<Hash>(in);
-            visit_slot(used, slot);
-            if ((!i && slot != first) || (i + 1 == n && slot != last))
-                throw std::invalid_argument("invalid governor free list endpoints");
-            free.push_back(slot);
-        }
-        state.free_slots.swap(free);
+        const auto links = recycled_stream::links(in, used, active, state.instances.size());
+        state.free_slots.assign(links.begin(), links.end());
     }
+    state.sync();
     return in;
 }
 
@@ -346,7 +338,6 @@ std::istream& PlayerGovernorStream::ReadGovernors(std::istream& in) const {
     if (version >= 5) ReadType(in, state.target);
     else state.target = -1;
     state.favor = version >= 5 ? take<Id>(in) : 0;
-    state.sync(); // Rebuild borrowed simulation views without replaying appointment effects.
     return in;
 }
 

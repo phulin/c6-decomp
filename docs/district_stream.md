@@ -44,12 +44,16 @@ are not gameplay creations. Supply any additional external registrations
 after loading.
 
 A reused slot preserves omitted fields such as appeal changes and the
-deletion flag. The loader accepts a changed generation on the same plot.
-It rejects a moved occupied slot because the local yield record borrows
-a fixed plot. It also rejects duplicate plots, inconsistent slots, wrong
-map ownership and invalid free lists. Failed populated loads can leave
-partial changes. Tests exercise replacement, stable pointers, retained
-fields, another player's placement, unsafe overlap and a moved record.
+deletion flag. The container accepts generation and location changes.
+It collects destinations before rekeying placement nodes so two occupied
+slots can exchange plots. It rebinds each moved yield record at the same
+address, clears the old tile links and rebuilds city and plot views. The
+standalone instance reader expects a matching placement unless the caller
+supplies the pending position used by the container. The container rejects
+duplicate destinations, conflicts with another manager, inconsistent slots,
+wrong map ownership and invalid free lists. Failed populated loads can
+leave partial changes. Synthetic tests cover moves, swaps, stable borrowed
+pointers, retained fields, another player's placement and unsafe overlap.
 
 ## Verification
 

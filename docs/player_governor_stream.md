@@ -28,9 +28,10 @@ bytes including the version. Route, great work and wonder values use Q8.
 
 The [function records](functions/player_governor_stream.tsv) identify the
 Linux XP2 entry points and direct tests. Native archive tracking is outside
-the simulation. The container reader is partial because it rejects invalid
-headers and conflicting free lists. Short reads can leave earlier edits in
-place. The tests cover version gates, ordered edits, rejected bindings,
+the simulation. The container uses the shared [roster checks](initialization.md#reloading-a-populated-roster).
+The saved governor ID must select the stated slot. Reading the container
+directly also refreshes the borrowed loyalty and city views, including on
+an empty replacement. Short reads can leave earlier edits in place. The tests cover version gates, ordered edits, rejected bindings,
 recycled allocation, city loyalty and the next governor turn with synthetic
 rules. Event callbacks would draw from the gameplay RNG if invoked on load.
 

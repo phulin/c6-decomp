@@ -685,7 +685,7 @@ void slot_stream() {
     try { target.list.ReadContainer(saved); } catch (const std::invalid_argument&) { rejected = true; }
     check(rejected && target.owner.GetCount() == 3 && target.owner.FindByID(1) == loaded,
           "reject free list overlapping existing units");
-    for (std::size_t offset : {0ul, 4ul, 8ul, 16ul, 24ul, 60ul, bytes.size() - 40, bytes.size() - 8}) {
+    for (std::size_t offset : {0ul, 4ul, 8ul, 16ul, 24ul, 60ul, bytes.size() - 44, bytes.size() - 40, bytes.size() - 8}) {
         auto changed = bytes;
         changed[offset] ^= 4;
         std::istringstream bad(changed);
@@ -790,6 +790,16 @@ void reload_units() {
     auto* xp = &target.xp(*old);
     xp->points = 72;
     std::vector<Hash> discarded, resets;
+    std::map<Hash, Unit*> external{{old->id, old}};
+    target.list.rekey = [&](auto& entry, Hash previous) {
+        auto node = external.extract(previous);
+        check(!node.empty() && node.mapped() == &entry && entry.id == u.id &&
+              owner.units.contains(entry.id) && !owner.movement.units.contains(previous) &&
+              &target.moving(entry) == movement && entry.health.id == entry.id &&
+              resets.back() == previous, "rekey callback sees both new keys after reset");
+        node.key() = entry.id;
+        external.insert(std::move(node));
+    };
     target.list.discard = [&](auto& entry) {
         check(owner.FindByID(entry.id) == &entry && owner.movement.units.contains(entry.id),
               "release while old unit and movement slot remain bound");
@@ -812,7 +822,9 @@ void reload_units() {
     wire.seekg(0);
     target.list.ReadContainer(wire);
     check(owner.FindByID(1) == old && old->operations.queue.size() == 2 &&
-          resets == std::vector<Hash>{0x30001, u.id}, "current unit reload appends orders");
+          resets == std::vector<Hash>{0x30001, u.id} && external.size() == 1 && external.at(u.id) == old,
+          "unchanged keys skip host reindexing and current unit reload appends orders");
+    target.list.rekey = {};
     check(owner.AddUnitSlotAt(0x40003), "populate second slot before roster replacement");
     target.list.Reserve(10);
     target.list.Reserve(3);

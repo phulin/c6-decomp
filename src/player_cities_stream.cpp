@@ -5,6 +5,8 @@
 #include "c6/resource_effects.hpp"
 #include "c6/teleport_operations.hpp"
 
+#include "recycled_stream.hpp"
+
 #include <algorithm>
 #include <stdexcept>
 
@@ -227,10 +229,18 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
         throw std::logic_error("city load requires the live map and plot yield rules");
     if (!record.loaded) record.loaded = std::make_shared<found_city::LoadedCity>();
     auto& saved = *record.loaded;
-    const auto& effects = record.queue.effects;
-    if ((effects.buildings && effects.buildings != &saved.production) ||
-        (effects.districts && (!saved.districts || effects.districts != &*saved.districts)))
-        throw std::invalid_argument("city load would detach external production bindings");
+    auto& effects = record.queue.effects;
+    const auto* external = effects.buildings == &saved.production ? nullptr : effects.buildings;
+    if (external && ((external->player && external->player != b.rules.buildings) ||
+                     (external->city && external->city != &record) ||
+                     (external->game && external->game != &b.world)))
+        throw std::invalid_argument("building production belongs to another city or player");
+    if (effects.districts && (&effects.districts->player != b.player.districts ||
+                              &effects.districts->world != plots))
+        throw std::invalid_argument("district production belongs to another player or map");
+    auto* slots = external ? external->great_works : nullptr;
+    if (slots && (&slots->city != &record.identity || &slots->buildings != &record.buildings))
+        throw std::invalid_argument("Great Work slots belong to another city");
     if (!record.yields) record.yields.emplace(CityYields{record.city, record.citizens, record.queue,
                                                        *plots, record.plot_state});
     auto& rates = *record.yields;
@@ -239,31 +249,34 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
     rates.religion = &record.faith;
     record.gold.rates = &rates;
     found_city::BindResourcePlots(record, b.world.plots);
-    if (!transfer.works) transfer.works.emplace(relics::Buildings{record.identity, record.buildings});
-    auto& works = *transfer.works;
-    auto& production = saved.production;
-    saved.completions.clear();
-    saved.definitions.assign(b.overrides.definitions.begin(), b.overrides.definitions.end());
-    saved.completions.reserve(saved.definitions.size());
-    for (auto& row : saved.definitions) {
-        auto& completion = saved.completions.emplace_back(record.buildings, b.world.game_era,
-                                                         b.world.stats, row.rules.cost);
-        completion.work = &saved.work;
-        row.completion = &completion;
+    if (!slots && !transfer.works)
+        transfer.works.emplace(relics::Buildings{record.identity, record.buildings});
+    auto& works = slots ? *slots : *transfer.works;
+    if (!external) {
+        auto& production = saved.production;
+        saved.completions.clear();
+        saved.definitions.assign(b.overrides.definitions.begin(), b.overrides.definitions.end());
+        saved.completions.reserve(saved.definitions.size());
+        for (auto& row : saved.definitions) {
+            auto& completion = saved.completions.emplace_back(record.buildings, b.world.game_era,
+                                                             b.world.stats, row.rules.cost);
+            completion.work = &saved.work;
+            row.completion = &completion;
+        }
+        production.definitions = saved.definitions;
+        production.slot_rules = b.overrides.world.culture ? &b.overrides.world.culture->rules : nullptr;
+        production.player = b.rules.buildings;
+        production.city = &record;
+        production.game = &b.world;
+        production.great_works = &works;
+        production.major = record.view.owner.is_major;
+        record.queue.effects.buildings = &production;
     }
-    production.definitions = saved.definitions;
-    production.slot_rules = b.overrides.world.culture ? &b.overrides.world.culture->rules : nullptr;
-    production.player = b.rules.buildings;
-    production.city = &record;
-    production.game = &b.world;
-    production.great_works = &works;
-    production.major = record.view.owner.is_major;
-    record.queue.effects.buildings = &production;
-    if (!saved.districts) saved.districts.emplace(DistrictProduction{*b.player.districts, *plots, {}});
-    auto& districts = *saved.districts;
-    if (&districts.player != b.player.districts)
-        throw std::invalid_argument("city district manager differs from player");
-    record.queue.effects.districts = &districts;
+    if (!effects.districts) {
+        if (!saved.districts) saved.districts.emplace(DistrictProduction{*b.player.districts, *plots, {}});
+        effects.districts = &*saved.districts;
+    }
+    auto& districts = *effects.districts;
     // Fresh slots bound these in the constructor. A standalone slot can be
     // adopted by a live roster during a load. Bind it once without reordering
     // existing listeners when a matching slot is read again.
@@ -273,12 +286,12 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
     if (!record.subscriptions[0] && !record.subscriptions[1]) record.SubscribeToSignals(&signals);
     CityStream::State state{record, transfer, works};
     if (stream.tourism) {
-        if (!saved.tourism || &saved.tourism->rules != stream.tourism)
+        if (!saved.tourism || &saved.tourism->rules != stream.tourism || saved.tourism->buildings != &works)
             saved.tourism.emplace(tourism::City{record, *stream.tourism, &works});
     }
     rates.great_work_source = stream.tourism ? &*saved.tourism : nullptr;
     stream.city.Read(in, state);
-    production.city_id = record.key.id;
+    if (!external) saved.production.city_id = record.key.id;
     saved.work.center = districts.center = record.plot_state.center;
     districts.districts.clear();
     record.plot_state.districts.clear();
@@ -313,8 +326,6 @@ void release_city_views(const Bindings& b) {
 }
 } // namespace
 
-// Partial. New rosters stage their nodes until the free chain is valid.
-// On reuse XP2 edits live records and keeps slots absent from older formats.
 // Linux XP2 RVA 0x2a5baa0
 std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
     const Bindings b(overrides);
@@ -380,24 +391,10 @@ std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
                 if (view.key == WorkerCityID{overrides.owner, previous}) view.key = r.key;
         }
     }
-    if (version >= max_slots) {
-        const auto serial = take<Hash>(in);
-        if (serial & 0xffff) throw std::invalid_argument("invalid city generation");
-        next.serial = serial >> 16;
-    }
+    if (version >= max_slots) next.serial = recycled_stream::generation(in) >> 16;
     if (version == container_version) {
-        const Hash free = take<Hash>(in), first = take<Hash>(in), last = take<Hash>(in);
-        if (next.Size() != count || free != next.FreeSize() || (!free && (first != none || last != none)))
-            throw std::invalid_argument("invalid city free list");
-        std::deque<std::uint16_t> links;
-        for (Hash i = 0; i < free; ++i) {
-            const auto slot = take<Hash>(in);
-            check_slot(used, slot);
-            if ((!i && slot != first) || (i + 1 == free && slot != last))
-                throw std::invalid_argument("invalid city free list endpoints");
-            links.push_front(std::uint16_t(slot));
-        }
-        next.free_slots.swap(links);
+        const auto links = recycled_stream::links(in, used, count, next.Size());
+        next.free_slots.assign(links.rbegin(), links.rend());
     }
     if (!reuse) {
         roster.cities.swap(next.cities);

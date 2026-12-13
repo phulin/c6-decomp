@@ -1524,8 +1524,8 @@ void test_player_prefix() {
     Ids initialized;
     std::streampos prefix_start;
     codec.initialize_influence_map = [&](Player& player) {
-        expect(stream.tellg() - prefix_start == 8 && !game.turn_state(player.id).alive,
-               "validated header precedes player restoration");
+        expect(stream.tellg() == prefix_start && !game.turn_state(player.id).alive,
+               "influence map initialized before reading the player header");
         initialized.push_back(player.id);
     };
     f.calls.clear();
@@ -1565,16 +1565,17 @@ void test_rejected_player_prefix() {
     bool initialized = false;
     codec.initialize_influence_map = [&](Player&) { initialized = true; };
     for (Id version : {3, 34, 46, 47, 48}) {
+        initialized = false;
         std::stringstream in;
         message_stream::Write(in, version);
         message_stream::Write(in, version == 47 ? 1 : 2);
         bool rejected = false;
         try { codec.ReadPrefix(in, player); }
         catch (const std::invalid_argument&) { rejected = true; }
-        expect(rejected && in.tellg() == (version == 47 ? 8 : 4) && !initialized &&
+        expect(rejected && in.tellg() == (version == 47 ? 8 : 4) && initialized &&
                player.score == 12 && player.modifiers.pillage_district == -6 &&
                player.ever_alive && f.game.GetWasEverAlive().empty(),
-               "unsupported version or mismatched owner stops before hooks, fields and lists");
+               "invalid header stops after influence initialization and before fields and lists");
     }
     expect(f.gameplay.seed == 71 && !f.gameplay.calls && f.map_random.seed == 82 && !f.map_random.calls,
            "rejected player prefixes draw no RNG");
@@ -1712,6 +1713,36 @@ void test_formation_reload() {
     PlayerStream::ReadFormations(replacement, groups);
     expect(groups.Capacity() == 8 && groups.size() == 1 && !groups.Find(2) &&
            groups.Find(1)->id == 0x60001 && groups.owner == 4, "changed capacity replaces roster");
+    saved.Destroy();
+    for (Hash slot = 0; slot < 8; ++slot) {
+        auto& g = *saved.AddAt(slot);
+        g.id = 0x70000 | slot;
+        g.owner = saved.owner;
+    }
+    saved.slots.serial = 0xffff0000;
+    std::stringstream full;
+    PlayerStream::WriteContainer(full, saved);
+    full.put('!');
+    auto* retained = groups.Find(1);
+    PlayerStream::ReadContainer(full, groups);
+    expect(full.get() == '!' && groups.size() == 8 && groups.Find(1) == retained &&
+           groups.slots.released.empty() && groups.slots.serial == 0xffff0000,
+           "full retained block has sentinel endpoints and no next links");
+    for (std::size_t offset : {17u, 9u, 5u}) {
+        auto bad = full.str();
+        bad[bad.size() - offset] ^= 1;
+        std::istringstream input(bad);
+        rejected = false;
+        try { PlayerStream::ReadContainer(input, groups); }
+        catch (const std::invalid_argument&) { rejected = true; }
+        expect(rejected && groups.Find(1) == retained && groups.slots.released.empty(),
+               "reject invalid generation or non-sentinel head and tail on a full block");
+    }
+    saved.Destroy();
+    std::stringstream empty;
+    PlayerStream::WriteContainer(empty, saved);
+    PlayerStream::ReadContainer(empty, groups);
+    expect(!groups.Capacity() && groups.empty() && !groups.slots.serial, "empty container releases all blocks");
     expect(f.gameplay.seed == 71 && !f.gameplay.calls && f.map_random.seed == 82 && !f.map_random.calls,
            "formation reload draws no RNG");
 }
@@ -1846,9 +1877,11 @@ void test_player_body() {
         if (historical) expected.insert(expected.end(), participant.begin(), participant.end());
         expected.push_back(Part::properties);
         std::vector<Part> calls;
+        std::size_t agenda_offset = 0;
         auto write = [&](Part part, std::ostream& out, const Player& player) {
             calls.push_back(part);
             message_stream::Write(out, part);
+            if (part == Part::behavior_trees) agenda_offset = std::size_t(out.tellp());
             if (part == Part::properties) message_stream::Write(out, player.properties.at(123).AsInt());
             return true;
         };
@@ -1900,7 +1933,15 @@ void test_player_body() {
             }
             return true;
         };
+        bool influence = false;
+        codec.initialize_influence_map = [&](Player& owner) {
+            expect(&owner == &p && archive.tellg() == 0 && calls.empty() && !influence,
+                   "influence map setup is the first call even for nonparticipants");
+            influence = true;
+        };
         codec.ReadPlayer(archive, p, records, consume);
+        expect(influence, "missing influence map setup");
+        codec.initialize_influence_map = {};
         expect(calls == expected && archive.get() == '!' && f.calls.back() == Call{listeners, 5} &&
                !f.gameplay.calls && groups.at(0x30002).members.at(0) == 0x60007 &&
                goodies == Ids{8, 9} && bonuses.flat[1].amount == -11 && p.score == -8 &&
@@ -1922,6 +1963,28 @@ void test_player_body() {
         codec.WritePlayer(rewritten, p, records, write);
         expect(rewritten.str() == bytes, "entire player record rewrites identically");
 
+        p.agendas = {0, 1, 1, 0};
+        initialized.clear();
+        std::istringstream reused(bytes);
+        codec.ReadPlayer(reused, p, records, consume);
+        expect(reused.peek() == EOF && p.agendas == (historical ? Ids{1, 1, 0} : Ids{0, 1, 1, 0}) &&
+               initialized == (historical ? Ids{1, 0} : Ids{}),
+               "agenda resize retains sentinel slots and skips never-alive records");
+
+        if (historical) {
+            for (Id invalid : {-1, INT32_MAX}) {
+                std::ostringstream count;
+                message_stream::Write(count, invalid);
+                std::istringstream corrupt(bytes.substr(0, agenda_offset) + count.str());
+                f.calls.clear();
+                initialized.clear();
+                bool failed = false;
+                try { codec.ReadPlayer(corrupt, p, records, consume); }
+                catch (const std::invalid_argument&) { failed = true; }
+                expect(failed && initialized.empty() && !f.saw(listeners) && p.agendas == Ids{1, 1, 0},
+                       "invalid agenda count stops before resize, agenda setup and listeners");
+            }
+        }
         AgendaRules agenda_rules;
         f.game.agenda_rules = &agenda_rules;
         agenda_rules.ai_instanced = agenda_rules.ai_initialized = true;

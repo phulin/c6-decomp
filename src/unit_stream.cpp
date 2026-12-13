@@ -490,7 +490,8 @@ std::istream& UnitStream::Read(std::istream& in, Unit& u, Moving& m) const {
     return read_body(in, version, u, m);
 }
 
-void UnitStream::ReadSlot(std::istream& in, GrantPlayer& owner, Hash slot) const {
+void UnitStream::ReadSlot(std::istream& in, GrantPlayer& owner, Hash slot,
+                          const std::function<void(StartingUnit&, Hash)>& rekey) const {
     auto& u = *owner.AddUnitSlotAt(slot);
     const auto version = take<Id>(in);
     grants.ResetUnit(u);
@@ -499,12 +500,14 @@ void UnitStream::ReadSlot(std::istream& in, GrantPlayer& owner, Hash slot) const
     if (u.id != id) {
         // Changing the generation updates both local keys without relocating
         // the unit, its movement state or any borrowed experience references.
-        auto record = owner.units.extract(u.id);
+        const Hash previous = u.id;
+        auto record = owner.units.extract(previous);
         auto moving = owner.movement.units.extract(record.key());
         record.key() = moving.key() = id;
         owner.units.insert(std::move(record));
         owner.movement.units.insert(std::move(moving));
         u.id = u.health.id = u.trade.key.id = u.archaeology.unit = id;
+        if (rekey) rekey(u, previous);
     }
     read_body(in, version, u, owner.movement.units.at(id));
 }

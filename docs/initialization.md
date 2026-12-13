@@ -49,10 +49,11 @@ government bonuses. Supply the definition hashes in collection order.
 `WritePrefix` and `ReadPrefix` remain available for the initial fields alone.
 The prefix occupies 98 bytes. Both readers reject a version other than 47
 at the first word and require the owner ID to match the manager entry.
-XP2 initializes the influence map at `0x2b4f4ae`, before reading the header.
-The simulator delays that hook until both checks pass so a rejected header
-leaves player state alone. It then restores player and processor flags and
-rebuilds the alive, historical and team lists at `0x2b4f9ca`.
+After checking the supplied bindings, the reader calls the influence map
+hook before reading the header, matching `0x2b4f4ae`. A rejected header
+can therefore leave that service initialized. A valid prefix restores
+player and processor flags and rebuilds the alive, historical and team
+lists at `0x2b4f9ca` before the formation reader runs.
 
 The formation reader restores slot order, generation counter, free list,
 cached path and archive identity. Bind movement services to the restored
@@ -63,8 +64,8 @@ earlier state changes in place.
 ### Reloading a populated roster
 
 The pinned Linux XP2 readers for formations (`0x2b050a0`), cities
-(`0x2a5baa0`), districts (`0x2ae3240`) and units (`0x2ba9220`) use
-the same branch order. Version 65537 compares the saved capacity with
+(`0x2a5baa0`), districts (`0x2ae3240`), governors (`0x2b0cf40`) and
+units (`0x2ba9220`) use the same branch order. Version 65537 compares the saved capacity with
 the current allocation before reading the count. A difference calls
 `Destroy` then `Reserve`. This releases live objects in increasing slot
 order and allocates eight-slot blocks, even when the saved count is zero.
@@ -79,9 +80,13 @@ The serial and free chain follow the bodies. The native free-chain loop writes
 the next index into each previous entry and terminates the last entry
 with the all-ones sentinel. It never removes omitted live entries.
 Consequently a current-format save that marks a retained live slot free
-would overwrite its live linkage. All four local readers reject that case
-and remain partial. They also reject unsupported tags, widths, inconsistent
-IDs and malformed links. A rejected load can already have edited objects.
+would overwrite its live linkage. In the formation listing the link
+written by `AddAt` at `0x2b056a0` occupies offset 8 of the same entry.
+The five local readers reject this unsafe combination. They validate the
+generation's low word, slot partition and chain endpoints before installing
+links. A full block uses all-ones head and tail and carries no links.
+A rejected load can already have edited objects. The checks on malformed
+records are local safeguards. They do not model native memory corruption.
 
 Formation `Reset` delegates to `Clear` at `0x2b05290`, which keeps the
 blocks and rebuilds an ascending free list. `Destroy` at `0x2b059f0`
@@ -107,7 +112,10 @@ substream and returns true. Missing handlers and false returns throw. The
 caller owns the unbound component codecs and external AI data. Influence-map
 initialization and agenda setup have separate hooks. Without a stream override,
 the reader calls `InitializeAgenda` on each nonempty entry before reading its
-visibility. Loading an agenda skips the insertion report and signal.
+visibility. A sentinel leaves the corresponding entry of the resized list
+intact. Loading an agenda skips the insertion report and signal. The local
+reader bounds the eager agenda allocation to 16 MiB and expects the four
+XP2 resource usage entries in the emissions vector.
 The participant section runs for every player who was ever alive, including
 defeated players. It contains discovery arrays, external AI records, agendas,
 permissions and modifiers. The property map, hut replacements, avoided events

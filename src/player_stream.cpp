@@ -27,6 +27,8 @@
 #include "c6/promotions.hpp"
 #include "c6/unit_stream.hpp"
 
+#include "recycled_stream.hpp"
+
 #include <algorithm>
 #include <stdexcept>
 
@@ -216,21 +218,8 @@ std::istream& read_slots(std::istream& in, ComponentSlots& slots, const auto& en
         check_slot(used, slot);
         read_entry(slot);
     }
-    Read(in, slots.serial);
-    const auto free_count = read<Hash>(in);
-    const auto first = read<Hash>(in);
-    const auto last = read<Hash>(in);
-    if (entries.size() != count || free_count != capacity - count ||
-        (!free_count && (first != none || last != none)))
-        throw std::invalid_argument("invalid component free list");
-    std::vector<std::uint16_t> free;
-    for (Hash i = 0; i < free_count; ++i) {
-        const auto slot = read<Hash>(in);
-        check_slot(used, slot);
-        if ((!i && slot != first) || (i + 1 == free_count && slot != last))
-            throw std::invalid_argument("invalid component free list endpoints");
-        free.push_back(static_cast<std::uint16_t>(slot));
-    }
+    slots.serial = recycled_stream::generation(in);
+    const auto free = recycled_stream::links(in, used, count, entries.size());
     slots.released.assign(free.rbegin(), free.rend());
     return in;
 }
@@ -243,7 +232,6 @@ std::ostream& PlayerStream::WriteContainer(std::ostream& out, const Player::Form
                        [&](const auto& group) { WriteFormation(out, group); });
 }
 
-// Partial. Reject saved free chains that would overlap retained objects.
 // Linux XP2 RVA 0x2b050a0
 std::istream& PlayerStream::ReadContainer(std::istream& in, Player::Formations& groups) {
     return read_slots(in, groups.slots, groups, groups.Capacity(), [&](Hash capacity) {
@@ -284,7 +272,6 @@ void PlayerUnitStream::Reserve(Hash count) const {
     if (count > owner.UnitCapacity()) owner.unit_slots.Extend(owner.units.size(), (count + 7u) & ~7u);
 }
 
-// Partial. Host bindings are responsible for external indices and subscriptions.
 // Linux XP2 RVA 0x2ba9220
 std::istream& PlayerUnitStream::ReadContainer(std::istream& in) const {
     auto& owner = manager.owner;
@@ -297,7 +284,7 @@ std::istream& PlayerUnitStream::ReadContainer(std::istream& in) const {
     return read_slots(in, owner.unit_slots, owner.units, owner.UnitCapacity(), [&](Hash capacity) {
         DestroyContainer();
         Reserve(capacity);
-    }, [&](Hash slot) { unit.ReadSlot(in, owner, slot); });
+    }, [&](Hash slot) { unit.ReadSlot(in, owner, slot, rekey); });
 }
 
 // Linux XP2 RVA 0x2b04d70
@@ -473,13 +460,13 @@ policies::PlayerPolicies* research_bindings(const Player& player, const PlayerRe
     auto* active = player.active_upkeep();
     auto* grants = player.roster ? &player.roster->player.world.cities.grants
                                  : player.game ? player.game->grants : nullptr;
-    if (records.tech_rules && (!player.GetTechs() ||
+    if (records.tech_rules && ((!active && !grants) || !player.GetTechs() ||
         (active ? &active->tech_rules : &grants->techs) != records.tech_rules))
         throw std::invalid_argument("missing or mismatched player technology state");
     auto* catalog = records.culture_catalog;
     if (!catalog) return nullptr;
     auto* culture = player.GetCulture();
-    if (!culture || (active ? &active->civic_rules : &grants->civics) != &catalog->game)
+    if ((!active && !grants) || !culture || (active ? &active->civic_rules : &grants->civics) != &catalog->game)
         throw std::invalid_argument("missing or mismatched player culture state");
     if (active && active->culture_turn.policies) {
         const auto& turn = active->culture_turn;
@@ -706,7 +693,6 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
     return out;
 }
 
-// Partial. The host owns AI state, agenda setup and unbound component readers.
 // Linux XP2 RVA 0x2b4f490
 std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerRecords records,
                                       const Reader& consume) const {
@@ -771,7 +757,10 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
         read_array(in, continents, player.found_continents);
         for (auto part : participant_parts) component(part);
         const auto count = read<Id>(in);
-        if (count < 0) throw std::invalid_argument("negative agenda count");
+        // XP2 resizes before reading even the first hash. Bound this eager
+        // allocation to 16 MiB on malformed streams, as for property buffers.
+        if (count < 0 || count > 4 * 1024 * 1024)
+            throw std::invalid_argument("invalid agenda count");
         player.agendas.resize(count, -1);
         for (Id i = 0; i < count; ++i) {
             const auto key = read<Hash>(in);

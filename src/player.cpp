@@ -636,18 +636,16 @@ std::ostream& PlayerStream::WritePrefix(std::ostream& out, const Player& player)
     return Write(out, m.tiles);
 }
 
-// Prefix of ReadPlayer. Validate the local version and owner before invoking
-// the influence-map hook, which XP2 calls before reading the header.
 // Linux XP2 RVA 0x2b4f490
 Id PlayerStream::ReadPrefix(std::istream& in, Player& player) const {
     using message_stream::Read;
     if (!player.game) throw std::logic_error("unbound player in archive reader");
+    if (initialize_influence_map) initialize_influence_map(player);
     Id version, owner;
     Read(in, version);
     if (version != 47) throw std::invalid_argument("unsupported player version");
     ReadPlayerID(in, owner);
     if (owner != player.id) throw std::invalid_argument("player ID differs from manager entry");
-    if (initialize_influence_map) initialize_influence_map(player);
     Read(in, player.location);
     Read(in, player.score);
     auto& m = player.modifiers;

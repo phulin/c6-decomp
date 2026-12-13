@@ -75,7 +75,8 @@ struct UnitStream {
 private:
     friend struct PlayerUnitStream;
     // Reset the selected slot, then rekey both live entries from the child ID.
-    void ReadSlot(std::istream&, GrantPlayer&, Hash slot) const;
+    void ReadSlot(std::istream&, GrantPlayer&, Hash slot,
+                  const std::function<void(StartingUnit&, Hash)>& rekey) const;
     std::istream& read_body(std::istream&, Id version, StartingUnit&, movement::Unit&) const;
 };
 
@@ -89,6 +90,9 @@ struct PlayerUnitStream {
     // Release external views before replacing the allocation or dropping a
     // unit with no definition. Occupied slots reused in place keep their views.
     std::function<void(StartingUnit&)> discard{};
+    // Move host indices from the old ID after both local keys have changed
+    // and before the first component reader looks up the new ID.
+    std::function<void(StartingUnit&, Hash old_id)> rekey{};
 
     void WriteSelection(std::ostream&, const RandomPromotionSelection&) const;
     void ReadSelection(std::istream&, RandomPromotionSelection&) const;
