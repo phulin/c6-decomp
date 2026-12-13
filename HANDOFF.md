@@ -57,6 +57,9 @@ The production build is C++ only. CMake builds a static library and a line-orien
 | [AI cities](docs/ai_cities.md) | Turn listeners, citizen priorities, production choices and purchases. The caller supplies the decisions. |
 | [Congress](docs/congress.md) | Favor, voting, refunds, emergencies and phase signals. All 16 resolution target kinds support validation, voting and modifier arguments. Stock validation is opt-in. The scheduler test uses synthetic rules. |
 | [diplomacy](docs/diplomacy.md) | Pending sessions, actions and deals, weariness, war flags and denouncement expiry. The scheduler validates pending sessions before NPC deactivation and closes them at turn end. |
+| [continental requirements](docs/continent_requirements.md) | City locations, shared continents, emergency plots and war history. |
+| [resource requirements](docs/resource_requirements.md) | Visibility, ownership, improved local resources and desired luxuries use stock and plot state. |
+| [city-state requirements](docs/envoy_requirements.md) | Received tokens, shared suzerainty, inherited leader types and observed wars. |
 | [diplomatic requirements](docs/relation_requirements.md) | Contact duration, war history, peace, active alliance levels and emergency targets use the relation table and live player events. |
 | [deals](docs/deals.md) | Seven deal types, active assignment, cancellation, expiry and streams. City summaries, spy placement and Great Work lists require host inputs. |
 | [luxury](docs/luxury.md) | Resource access, era happiness and amenity assignments across owned cities. Selected assignments and amenity totals match the Cotton and Plantation fixtures. Event reporting remains external. |
