@@ -447,6 +447,7 @@ void GameReligion::FoundPantheon(PlayerReligion& player, std::uint32_t index_or_
         if (city->parent->owner.id == id) handlers.CityPantheonChanged(*city, none, belief);
     }
     handlers.ReportPantheon(id, belief);
+    pantheon_founded.Emit(id, belief);
     handlers.PantheonFounded(id, belief);
     UpdatePlayerCities(id);
 }

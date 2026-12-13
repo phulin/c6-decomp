@@ -5,6 +5,7 @@
 #include "c6/stockpile.hpp"
 
 namespace c6::found_city { struct Record; }
+namespace c6::village { struct Plot; }
 namespace c6::builder { struct World; struct Parameters; }
 namespace c6::harvest { struct World; }
 namespace c6::unit_pillage { struct World; }
@@ -56,6 +57,9 @@ struct GameSignals {
     Signal<great_people::GreatPeoplePoints*, Id, Id, Id> great_person_points;
     Signal<const governors::Instance*> governor_appointed;
     Signal<Id, Id, PlotCoord> find_wonder;
+    Signal<Id, Id> find_new_continent{};
+    Signal<Id, PlotCoord> world_circumnavigated{};
+    Signal<const village::Plot*, Id> plot_trigger_goody_hut{};
     Signal<Id, Id, Id, Id, bool> gave_influence_token;
     Signal<const StartingUnit*, Id> unit_trigger_goody_hut;
     Signal<const Player*, const Player*> diplomatic_visibility_changed;

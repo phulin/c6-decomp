@@ -378,6 +378,7 @@ void GoodyHut::ApplyGoodyHut(Unit* unit, const Plot* plot, Int improvement) {
         if (const auto* city = required(plots).FindCity(plot->owner, plot->city_id)) {
             const Subject target{city->key.owner, nullptr, city->key.id, plots->map.GetPlotXY(city->center)};
             OnPlotGoodyHutTriggered_AttachGameEffects(plot, row);
+            grants.game.GetSignals().plot_trigger_goody_hut.Emit(plot, row->index);
             if (plot_triggered) plot_triggered(*plot, *row);
             if (report) report({target, row->type_hash, row->subtype_hash});
         }

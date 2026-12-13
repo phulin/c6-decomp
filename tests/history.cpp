@@ -4,6 +4,12 @@
 #include "c6/capabilities.hpp"
 #include "c6/contact.hpp"
 #include "c6/player_events.hpp"
+#include "c6/city_transfer.hpp"
+#include "c6/stats.hpp"
+#include "c6/dismissal_commands.hpp"
+#include "c6/envoy_orders.hpp"
+#include "c6/great_grants.hpp"
+#include "c6/village.hpp"
 #include "c6/relation_requirements.hpp"
 #include "c6/teleport_operations.hpp"
 #include "construction_fixture.hpp"
@@ -252,6 +258,235 @@ void rejection() {
     rule.repeat_turn_cooldown = 0;
     h.HandleMoment(retry);
     check(retry.id == 3, "zero cooldown allows same turn");
+    f.verify_rng();
+}
+
+void person_moment() {
+    Fixture f;
+    f.define({0x3434e197});
+    great_people::GreatGrants grants{f.grants, f.ages, f.defs};
+    f.people.classes.resize(1);
+    f.people.eras = {{0, 1}};
+    f.people.individuals = {{0, 0}};
+    f.people.grants = &grants;
+    auto& unit = f.grants.State(0).units.try_emplace(7, 0, 3, 7u).first->second;
+    unit.operations.location = {3, 5};
+    unit.great_person_individual = 0;
+    f.history.Initialize(f.keys);
+    f.signals.great_person_created.Emit(&unit, 9, f.defs.types.faith, 50);
+    check(f.list.size() == 1 && f.list[0].type == 0x3434e197 && f.list[0].actor == 0 &&
+          f.list[0].location == unit.GetLocation() && f.list[0].GetExtraData(0xe6d72764) == 0,
+          "patronage signal records the live Great Person");
+    f.history.UnsubscribeFromSignals();
+    f.signals.great_person_created.Emit(&unit, 9, f.defs.types.faith, 50);
+    check(f.list.size() == 1 && f.signals.war_declared.Empty() && f.signals.find_wonder.Empty() &&
+          f.religions.pantheon_founded.Empty() && f.signals.gave_influence_token.Empty(),
+          "history release disconnects the gameplay subscribers");
+    f.verify_rng();
+}
+
+void exploration() {
+    Fixture f;
+    auto& h = f.history;
+    f.define({0xc05e7b33, 0xbc50184b, 0xb0ded3d6, 0x17cd04dd, 0x2ada545a});
+    auto& actor = f.game.players[0];
+    actor.found_continents = {true, false, false};
+    auto& other = f.game.players[1];
+    other.found_continents = {false, false, true};
+    other.revealed_features = {false, true};
+    f.game.lists.ever_majors = {0, 1};
+    f.processor.players[1].alive = false;
+    const PlotCoord where{4, 5};
+    auto continents = h.SubscribeFindNewContinent();
+    auto wonders = h.SubscribeFindWonder();
+    auto voyages = h.SubscribeWorldCircumnavigated();
+    h.OnFindNewContinent(0, 0);
+    actor.SetHasFoundContinent(1, true);
+    h.OnFindNewContinent(0, 2);
+    check(f.list.empty(), "home and previously found continents excluded");
+    f.signals.find_new_continent.Emit(0, 1);
+    check(f.list.size() == 1 && f.list[0].type == 0xc05e7b33 &&
+          f.list[0].GetExtraData(0xc345363f) == 1, "new continent discovery");
+    h.OnFindWonder(0, 0, where);
+    f.signals.find_wonder.Emit(0, 1, where);
+    check(f.list.size() == 3 && f.list[1].type == 0xbc50184b && f.list[2].type == 0xb0ded3d6 &&
+          f.list[2].GetExtraData(0x536178f1) == 1 && f.list[2].location == PlotCoord::Default(),
+          "an eliminated major still counts for a natural wonder");
+    actor.SetHasCircumnavigatedWorld(true);
+    h.OnWorldCircumnavigated(0, where);
+    other.SetHasCircumnavigatedWorld(true);
+    f.signals.world_circumnavigated.Emit(0, where);
+    check(f.list.size() == 5 && f.list[3].type == 0x17cd04dd && f.list[4].type == 0x2ada545a &&
+          f.list[4].location == where, "circumnavigation keeps the location and excludes the actor");
+    continents();
+    wonders();
+    voyages();
+    check(f.signals.find_new_continent.Empty() && f.signals.find_wonder.Empty() &&
+          f.signals.world_circumnavigated.Empty(), "exploration signals released");
+    f.verify_rng();
+}
+
+void founding_and_diplomacy() {
+    Fixture f;
+    auto& h = f.history;
+    f.define({0x870dcb50, 0xc8ed86d6, 0xfbadad05, 0x37de0b86, 0x1cf1771b, 0xa3f70005});
+    auto pantheons = h.SubscribePantheonFounded();
+    auto wars = h.SubscribeWarDeclared();
+    auto envoys = h.SubscribePlayerGaveInfluenceToken();
+    f.game.lists.alive = {0, 1, 4};
+    f.faith.players[0].pantheon = 8;
+    h.OnPantheonFounded(-1, 3);
+    h.OnPantheonFounded(0, 8);
+    f.faith.players[4].pantheon = 2;
+    f.religions.pantheon_founded.Emit(1, 5);
+    check(f.list.size() == 2 && f.list[0].type == 0x870dcb50 && f.list[1].type == 0xc8ed86d6 &&
+          f.list[1].actor == 1 && f.list[1].GetExtraData(0xfff6ad73) == 5, "first and later pantheons");
+    for (Hash type : {0x1d3fe969u, 0x4396d725u, 0xfb189687u, UINT32_MAX,
+                      0x01f4de45u, 0x5064ce64u, 0x73b8c966u})
+        h.OnWarDeclared(0, 1, type, false);
+    h.OnWarDeclared(4, 1, 55, false);
+    h.OnWarDeclared(1, 4, 55, true);
+    f.signals.war_declared.Emit(0, 1, 0x80000000, true);
+    check(f.list.size() == 3 && f.list[2].type == 0xfbadad05 &&
+          f.list[2].GetExtraData(other_player) == 1 && f.list[2].GetExtraData(0xe902fdb8) == INT32_MIN,
+          "war filters and signed type payload");
+    influence::EnvoyOrders orders{f.relations};
+    orders.BindGame(f.game);
+    influence::PlayerInfluence pools[5];
+    dismissal_commands::Player levies[5];
+    orders.alive = {0, 1, 4};
+    for (Id id : orders.alive)
+        orders.players.try_emplace(id, pools[id], levies[id], id == 4 ? influence::Kind::minor : influence::Kind::major);
+    levies[4].suzerain = 0;
+    orders.players.at(4).suzerain_changes = 1;
+    f.signals.gave_influence_token.Emit(0, 4, 3, -1, false);
+    check(f.list.size() == 4 && f.list[3].type == 0x37de0b86 && f.list[3].GetExtraData(city_state) == 4,
+          "first suzerain reaches live history");
+    f.relations.war_types[f.relations.index(0, 1)] = 1;
+    orders.players.at(4).suzerain_changes = 2;
+    f.signals.gave_influence_token.Emit(0, 4, 1, 1, true);
+    check(f.list.size() == 6 && f.list[4].type == 0x1cf1771b && f.list[5].type == 0xa3f70005 &&
+          f.list[5].GetExtraData(other_player) == 1, "lost levy precedes wartime award");
+    pantheons();
+    wars();
+    envoys();
+    f.verify_rng();
+}
+
+void villages() {
+    Fixture f;
+    auto& h = f.history;
+    f.define({0x9c51164c});
+    auto& unit = f.grants.State(1).units.try_emplace(7, 1, 3, 7u).first->second;
+    unit.operations.location = {5, 5};
+    f.game.players[1].era = 3;
+    const village::Plot plot{{8, 9}, 2};
+    h.hidden_hut_subtypes.insert(4);
+    auto units = h.SubscribeUnitTriggerGoodyHut();
+    auto plots = h.SubscribePlotTriggerGoodyHut();
+    h.OnUnitTriggerGoodyHut(nullptr, 5);
+    h.OnPlotTriggerGoodyHut(nullptr, 5);
+    h.OnUnitTriggerGoodyHut(&unit, 4);
+    h.OnPlotTriggerGoodyHut(&plot, 4);
+    check(f.list.empty(), "missing targets and explicitly suppressed village awards");
+    f.signals.unit_trigger_goody_hut.Emit(&unit, 5);
+    f.signals.plot_trigger_goody_hut.Emit(&plot, -1);
+    check(f.list.size() == 2 && f.list[0].actor == 1 && f.list[0].location == unit.GetLocation() &&
+          f.list[0].GetExtraData(player_era) == 1 && f.list[1].actor == 2 &&
+          f.list[1].location == plot.location && f.list[1].GetExtraData(player_era) == 2,
+          "village payloads store player IDs even with missing subtype definitions");
+    units();
+    plots();
+    f.verify_rng();
+}
+
+void advances() {
+    Fixture f;
+    f.define({0xfb62d79e, 0x3abaa94e, 0x7447ad7c, 0xd715f5a7});
+    f.game.lists.ever_alive = {0, 1};
+    city_transfer::World transfers{f.cities};
+    city_transfer::Player a{transfers, 0}, b{transfers, 1};
+    city_transfer::Roster ra{a}, rb{b};
+    congress::Player ca, cb;
+    stats::Stats sa{ra.grants.treasury, ca, {}, {}, {}}, sb{rb.grants.treasury, cb, {}, {}, {}};
+    sa.Initialize(ra.grants, false);
+    sb.Initialize(rb.grants, false);
+    ra.grants.statistics = &sa;
+    rb.grants.statistics = &sb;
+    f.techs.definitions = {{10, 2}, {10, 2}, {10, 1}};
+    f.techs.nodes = {{0}, {1}, {2}};
+    f.techs.eras = {{1, {}}, {0, {2}}, {2, {0, 1}}};
+    f.culture.definitions = {{10, 2}, {10, 2}, {10, 1}};
+    f.culture.nodes = {{0}, {1}, {2}};
+    f.culture.eras = {{1, {}}, {0, {2}}, {2, {0, 1}}};
+    ra.grants.techs.acquired = {true, false, true};
+    rb.grants.culture.acquired = {false, true, true};
+    EraDispatchers e{{f.history}};
+    check(e.InitializeCivics() && e.InitializeTechnologies(), "register advances");
+    e.OnTechCompleted(-1, 0);
+    e.OnTechCompleted(0, -1);
+    e.OnTechCompleted(0, 2);
+    e.OnCivicCompleted(1, 2);
+    e.OnCivicCompleted(1, 3);
+    e.OnCivicCompleted(0, 1);
+    check(f.list.empty(), "missing owner, unknown advance, starting era or no acquisition");
+    f.signals.tech_researched.Emit(0, 0);
+    f.signals.civic_culturevated.Emit(1, 1);
+    check(f.list.size() == 2 && f.list[0].type == 0xfb62d79e && f.list[0].actor == 0 &&
+          f.list[0].GetExtraData(player_era) == 1003 && f.list[0].GetExtraData(0xf2750f18) == 0 &&
+          f.list[1].type == 0x7447ad7c && f.list[1].GetExtraData(0x76a31604) == 1 &&
+          f.list[1].actor == 1, "first technology and civic worldwide, using era hash");
+    rb.grants.techs.acquired = {false, true, false};
+    ra.grants.culture.acquired = {true, false, false};
+    e.OnTechCompleted(1, 1);
+    e.OnCivicCompleted(0, 0);
+    ra.grants.techs.acquired[1] = true;
+    rb.grants.culture.acquired[0] = true;
+    e.OnTechCompleted(0, 1);
+    e.OnCivicCompleted(1, 0);
+    check(f.list.size() == 4 && f.list[2].type == 0x3abaa94e && f.list[3].type == 0xd715f5a7,
+          "personal firsts only, checked against every player ever alive");
+    f.verify_rng();
+}
+
+void ages_and_governments() {
+    Fixture f;
+    f.define({0x2dd14aa9, 0xad90e893, 0xd63056d1, 0x4c7db4e5});
+    f.game.lists.majors = {1, 0, 3, 2};
+    f.ages.golden[1] = f.ages.golden[0] = f.ages.dark[3] = true;
+    f.ages.choices[1].remaining = 2;
+    EraDispatchers e{{f.history}};
+    check(e.InitializeEraChanges(), "register era changes");
+    e.OnGameEraChanged(-1, 1);
+    check(f.list.empty(), "starting era skipped");
+    f.signals.game_era_changed.Emit(1, 2);
+    check(f.list.size() == 4 && f.list[0].type == 0x2dd14aa9 && f.list[0].actor == 1 &&
+          f.list[1].type == 0xad90e893 && f.list[2].type == 0xd63056d1 &&
+          f.list[3].type == 0x4c7db4e5 && f.list[3].GetExtraData(player_era) == 2,
+          "heroic, golden, dark and normal in living major order");
+    const std::array tiers{init::MakeHash("Tier2"), init::MakeHash("Tier3"), init::MakeHash("Tier4"),
+                           init::MakeHash("Tier1"), init::MakeHash("Other")};
+    f.history.government_tier_hashes = tiers;
+    f.policies.governments.resize(5);
+    for (Id i = 0; i < 5; ++i) f.policies.governments[i].tier = i;
+    check(e.InitializeGovernment(), "register government enactments");
+    e.OnGovernmentEnacted(-1, 1);
+    e.OnGovernmentEnacted(1, -1);
+    e.OnGovernmentEnacted(1, 4);
+    check(f.list.size() == 4, "unknown tier, owner or government");
+    constexpr Hash first[]{0xa683f43c, 0x08eb65ad, 0xf5129dd8, 0x8f4b40ce};
+    constexpr Hash later[]{0x583a7c25, 0xfe4d7791, 0x3bea491f, 0x69d266b8};
+    for (Id i = 0; i < 4; ++i) {
+        f.define({first[i], later[i]});
+        const auto n = f.list.size();
+        f.signals.government_enacted.Emit(0, i);
+        e.OnGovernmentEnacted(0, i);
+        e.OnGovernmentEnacted(1, i);
+        f.signals.government_enacted.Emit(1, i);
+        check(f.list.size() == n + 2 && f.list[n].type == first[i] && f.list[n].actor == 0 &&
+              f.list[n + 1].type == later[i] && f.list[n + 1].actor == 1 &&
+              f.list[n + 1].GetExtraData(0xad622ff5) == i, "one award per owner and government tier");
+    }
     f.verify_rng();
 }
 
@@ -511,6 +746,12 @@ int main() {
         moments();
         recording();
         rejection();
+        person_moment();
+        exploration();
+        villages();
+        founding_and_diplomacy();
+        advances();
+        ages_and_governments();
         contacts();
         camps();
         levies();

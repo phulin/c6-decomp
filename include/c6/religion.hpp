@@ -3,6 +3,7 @@
 #include "c6/game_components.hpp"
 #include "c6/geometry.hpp"
 #include "c6/growth.hpp"
+#include "c6/requirements.hpp"
 
 #include <cstdint>
 #include <functional>
@@ -20,7 +21,6 @@ struct WorshipModifier {
 namespace c6::initialization { struct Player; struct StartingUnit; }
 namespace c6::ranged_operations { struct PlayerWalls; }
 namespace c6::religious_actions { struct Rules; }
-namespace c6::requirements { template<class... Args> class Signal; }
 namespace c6::world { struct Religion; }
 
 namespace c6::religion {
@@ -407,6 +407,7 @@ struct GameReligion {
 
     // Binds the pantheon selector owned by the world turn manager.
     world::Religion* world = nullptr;
+    requirements::Signal<Id, Id> pantheon_founded{};
     void Initialize(world::Religion&);
     void Reset();
     void Uninitialize();

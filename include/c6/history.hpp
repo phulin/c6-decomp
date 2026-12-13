@@ -4,7 +4,12 @@
 #include "c6/requirements.hpp"
 #include "c6/variant_keys.hpp"
 
+#include <array>
+#include <set>
+#include <span>
+
 namespace c6 { struct NotificationTarget; }
+namespace c6::village { struct Plot; }
 namespace c6::eras { struct GameEras; }
 namespace c6::initialization { struct StartingUnit; }
 namespace c6::requirements { struct RelationQueries; }
@@ -70,6 +75,18 @@ struct BuildingConstructedMomentDispatcher : Dispatcher {
     void OnBuildingConstructed(const found_city::Record*, Id building, Id plot, bool constructed) const;
 };
 
+struct EraDispatchers : Dispatcher {
+    std::array<Hash, 4> tiers{};
+    bool InitializeCivics();
+    bool InitializeTechnologies();
+    bool InitializeEraChanges();
+    bool InitializeGovernment();
+    void OnCivicCompleted(Id owner, Id civic) const;
+    void OnTechCompleted(Id owner, Id tech) const;
+    void OnGameEraChanged(Id old, Id era) const;
+    void OnGovernmentEnacted(Id owner, Id government) const;
+};
+
 // All views refer to the same game. Keep the manager and these worlds stable
 // for the lifetime of the signal subscriptions.
 struct Manager {
@@ -78,6 +95,7 @@ struct Manager {
     const requirements::RelationQueries& diplomacy;
     std::map<Hash, Definition> definitions{};
     bool world_builder_generating = false;
+    std::span<const Hash> government_tier_hashes{}; // In tier collection order.
     std::array<BuildingTraits, 64> traits{};
     std::function<bool(std::span<const BuildingDefinition>, Id, Id)> same_or_replacement{};
     std::function<const found_city::Record*(Id)> capital{};
@@ -98,6 +116,23 @@ struct Manager {
     [[nodiscard]] Id GetEraScore(Hash type, Id player) const;
     void HandleMoment(Moment&);
 
+    // Resolved subtype indices with ShowMoment disabled on their parent hut.
+    std::set<Id> hidden_hut_subtypes{};
+    requirements::Unsubscribe SubscribeFindNewContinent();
+    void OnFindNewContinent(Id player, Id continent);
+    requirements::Unsubscribe SubscribeFindWonder();
+    void OnFindWonder(Id player, Id feature, PlotCoord);
+    requirements::Unsubscribe SubscribePantheonFounded();
+    void OnPantheonFounded(Id player, Id belief);
+    requirements::Unsubscribe SubscribePlayerGaveInfluenceToken();
+    requirements::Unsubscribe SubscribeUnitTriggerGoodyHut();
+    void OnUnitTriggerGoodyHut(const initialization::StartingUnit* unit, Id subtype);
+    requirements::Unsubscribe SubscribePlotTriggerGoodyHut();
+    void OnPlotTriggerGoodyHut(const village::Plot* plot, Id subtype);
+    requirements::Unsubscribe SubscribeWarDeclared();
+    void OnWarDeclared(Id owner, Id target, Hash type, bool);
+    requirements::Unsubscribe SubscribeWorldCircumnavigated();
+    void OnWorldCircumnavigated(Id player, PlotCoord location);
     requirements::Unsubscribe SubscribePlayersMet();
     requirements::Unsubscribe SubscribeImprovementDestroyedByUnit();
     requirements::Unsubscribe SubscribePlayerLevyMilitary();
@@ -108,6 +143,7 @@ struct Manager {
     void OnPlayerLevyMilitary(Id owner, Id target);
 
 private:
+    friend struct EraDispatchers;
     friend struct BuildingConstructedMomentDispatcher;
     void clear_handles();
     std::vector<Moment> moments{};

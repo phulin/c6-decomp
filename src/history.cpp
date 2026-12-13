@@ -3,6 +3,12 @@
 #include "c6/capabilities.hpp"
 #include "c6/building_overrides.hpp"
 #include "c6/player_events.hpp"
+#include "c6/stats.hpp"
+#include "c6/policies.hpp"
+#include "c6/dismissal_commands.hpp"
+#include "c6/envoy_orders.hpp"
+#include "c6/great_grants.hpp"
+#include "c6/village.hpp"
 #include "c6/relation_requirements.hpp"
 #include "c6/relations.hpp"
 #include "c6/teleport_operations.hpp"
@@ -95,16 +101,37 @@ void Manager::Initialize(VariantKeys& keys) {
     SubscribeToSignals();
 }
 
-// Partial. Three of the twelve direct subscribers and the building dispatcher.
+// The separate dispatcher registry is partially reconstructed.
 // Linux XP2 RVA 0x29da220
 void Manager::SubscribeToSignals() {
     auto& game = eras.game;
     if (!game.game_attached || !game.capability_manager ||
         !game.capability_manager->HasCapability(subscription_capability)) return;
+    if (const auto* grants = eras.people.grants) {
+        const OnGreatPersonCreated created{*grants, [this](Hash type, Id owner, PlotCoord where, Hash key, Id value) {
+            Moment moment(type, owner, where);
+            moment.SetExtraData(key, value);
+            HandleMoment(moment);
+        }};
+        listeners.push_back(created.SubscribeToSignal());
+    }
+    listeners.push_back(SubscribeFindNewContinent());
+    listeners.push_back(SubscribeFindWonder());
     listeners.push_back(SubscribeImprovementDestroyedByUnit());
+    listeners.push_back(SubscribePantheonFounded());
+    listeners.push_back(SubscribePlayerGaveInfluenceToken());
     listeners.push_back(SubscribePlayerLevyMilitary());
     listeners.push_back(SubscribePlayersMet());
+    listeners.push_back(SubscribePlotTriggerGoodyHut());
+    listeners.push_back(SubscribeUnitTriggerGoodyHut());
+    listeners.push_back(SubscribeWarDeclared());
+    listeners.push_back(SubscribeWorldCircumnavigated());
     BuildingConstructedMomentDispatcher{{*this}}.Initialize();
+    EraDispatchers events{{*this}};
+    events.InitializeCivics();
+    events.InitializeEraChanges();
+    events.InitializeGovernment();
+    events.InitializeTechnologies();
 }
 
 // Linux XP2 RVA 0x29da450
@@ -242,6 +269,289 @@ bool Dispatcher::HasMomentWithActionPlot(Hash type, PlotCoord plot, Id player) c
         if (entry.GetType() == type && (player == -1 || entry.GetActingPlayerID() == player)
             && entry.GetActionPlot().IsValid() && entry.GetActionPlot() == plot) return true;
     return false;
+}
+
+// Linux XP2 RVA 0x29e1b90
+requirements::Unsubscribe Manager::SubscribeFindNewContinent() {
+    return eras.game.GetSignals().find_new_continent.Subscribe(
+        [this](Id player, Id continent) { OnFindNewContinent(player, continent); });
+}
+
+// Linux XP2 RVA 0x29e1c00
+void Manager::OnFindNewContinent(Id player, Id continent) {
+    const auto& game = eras.game;
+    if (Hash(player) >= game.players.size()) return;
+    const auto* actor = game.GetPlayer(player);
+    if (!actor || !actor->HasFoundAnyNewContinent() || !game.game_attached) return;
+    for (auto id : game.GetWasEverAliveMajors()) {
+        const auto* other = game.GetPlayer(id);
+        if (other && id != player && other->HasFoundContinent(continent)) return;
+    }
+    Moment moment(0xc05e7b33, player, PlotCoord::Default());
+    moment.SetExtraData(0xc345363f, continent);
+    HandleMoment(moment);
+}
+
+// Linux XP2 RVA 0x29e1d50
+requirements::Unsubscribe Manager::SubscribeFindWonder() {
+    return eras.game.GetSignals().find_wonder.Subscribe(
+        [this](Id player, Id feature, PlotCoord where) { OnFindWonder(player, feature, where); });
+}
+
+// Linux XP2 RVA 0x29e1dc0
+void Manager::OnFindWonder(Id player, Id feature, PlotCoord) {
+    const auto& game = eras.game;
+    if (!game.game_attached) return;
+    Hash type = 0xbc50184b;
+    for (auto id : game.GetWasEverAliveMajors()) {
+        const auto* other = game.GetPlayer(id);
+        if (other && id != player && other->GetRevealedFeature(feature)) {
+            type = 0xb0ded3d6;
+            break;
+        }
+    }
+    Moment moment(type, player, PlotCoord::Default());
+    moment.SetExtraData(0x536178f1, feature);
+    HandleMoment(moment);
+}
+
+// Linux XP2 RVA 0x29e2260
+requirements::Unsubscribe Manager::SubscribePantheonFounded() {
+    return cities.terrain.builder.game.religions.pantheon_founded.Subscribe(
+        [this](Id player, Id belief) { OnPantheonFounded(player, belief); });
+}
+
+// Linux XP2 RVA 0x29e22d0
+void Manager::OnPantheonFounded(Id player, Id belief) {
+    const auto& game = eras.game;
+    if (!game.game_attached || player == -1) return;
+    const auto& faith = cities.terrain.builder.game.grants.faith;
+    Hash type = 0x870dcb50;
+    for (auto id : game.GetAlive()) {
+        if (id != player && game.GetPlayer(id) && faith.players.at(id).HasCreatedPantheon()) {
+            type = 0xc8ed86d6;
+            break;
+        }
+    }
+    Moment moment(type, player, PlotCoord::Default());
+    moment.SetExtraData(0xfff6ad73, belief);
+    HandleMoment(moment);
+}
+
+// Linux XP2 RVA 0x29e2430
+requirements::Unsubscribe Manager::SubscribePlayerGaveInfluenceToken() {
+    return eras.game.GetSignals().gave_influence_token.Subscribe(
+        [this](Id owner, Id target, Id, Id previous, bool levy) {
+            const auto* orders = eras.game.GetSignals().envoys;
+            if (!orders || !eras.game.game_attached) return;
+            orders->OnHistoryToken(owner, target, previous, levy, [this](influence::EnvoyMoment data) {
+                Moment moment(data.type, data.actor, PlotCoord::Default());
+                moment.SetExtraData(city_state, data.city_state);
+                if (data.previous != -1) moment.SetExtraData(other_player, data.previous);
+                HandleMoment(moment);
+            });
+        });
+}
+
+// Linux XP2 RVA 0x29e2d60
+requirements::Unsubscribe Manager::SubscribeUnitTriggerGoodyHut() {
+    return eras.game.GetSignals().unit_trigger_goody_hut.Subscribe(
+        [this](const initialization::StartingUnit* unit, Id subtype) { OnUnitTriggerGoodyHut(unit, subtype); });
+}
+
+// Linux XP2 RVA 0x29e2dd0
+void Manager::OnUnitTriggerGoodyHut(const initialization::StartingUnit* unit, Id subtype) {
+    if (!eras.game.game_attached || !unit || hidden_hut_subtypes.contains(subtype)) return;
+    const Id player = unit->GetOwner();
+    Moment moment(0x9c51164c, player, unit->GetLocation());
+    // Both village handlers write the actor ID to the field normally used for era.
+    moment.SetExtraData(player_era, player);
+    HandleMoment(moment);
+}
+
+// Linux XP2 RVA 0x29e2f20
+requirements::Unsubscribe Manager::SubscribePlotTriggerGoodyHut() {
+    return eras.game.GetSignals().plot_trigger_goody_hut.Subscribe(
+        [this](const village::Plot* plot, Id subtype) { OnPlotTriggerGoodyHut(plot, subtype); });
+}
+
+// Linux XP2 RVA 0x29e2f90
+void Manager::OnPlotTriggerGoodyHut(const village::Plot* plot, Id subtype) {
+    if (!eras.game.game_attached || !plot || hidden_hut_subtypes.contains(subtype)) return;
+    Moment moment(0x9c51164c, plot->owner, plot->location);
+    moment.SetExtraData(player_era, plot->owner);
+    HandleMoment(moment);
+}
+
+// Linux XP2 RVA 0x29e30e0
+requirements::Unsubscribe Manager::SubscribeWarDeclared() {
+    return eras.game.GetSignals().war_declared.Subscribe(
+        [this](Id owner, Id target, Hash type, bool joint) { OnWarDeclared(owner, target, type, joint); });
+}
+
+// Linux XP2 RVA 0x29e3150
+void Manager::OnWarDeclared(Id owner, Id target, Hash type, bool) {
+    const auto& game = eras.game;
+    if (!game.game_attached || !game.IsMajor(owner) || !game.IsMajor(target)) return;
+    switch (type) {
+        case 0xfb189687: case UINT32_MAX: case 0x01f4de45:
+        case 0x1d3fe969: case 0x4396d725: case 0x5064ce64: case 0x73b8c966:
+            return;
+    }
+    Moment moment(0xfbadad05, owner, PlotCoord::Default());
+    moment.SetExtraData(other_player, target);
+    moment.SetExtraData(0xe902fdb8, Id(type));
+    HandleMoment(moment);
+}
+
+// Linux XP2 RVA 0x29e32f0
+requirements::Unsubscribe Manager::SubscribeWorldCircumnavigated() {
+    return eras.game.GetSignals().world_circumnavigated.Subscribe(
+        [this](Id owner, PlotCoord location) { OnWorldCircumnavigated(owner, location); });
+}
+
+// Linux XP2 RVA 0x29e3360
+void Manager::OnWorldCircumnavigated(Id player, PlotCoord location) {
+    const auto& game = eras.game;
+    if (!game.game_attached) return;
+    Hash type = 0x17cd04dd;
+    for (auto id : game.GetWasEverAliveMajors()) {
+        const auto* other = game.GetPlayer(id);
+        if (other && id != player && other->HasCircumnavigatedWorld()) {
+            type = 0x2ada545a;
+            break;
+        }
+    }
+    Moment moment(type, player, location);
+    HandleMoment(moment);
+}
+
+// Linux XP2 RVA 0x29e51c0
+bool EraDispatchers::InitializeCivics() {
+    auto& game = manager.eras.game;
+    if (game.game_attached)
+        manager.dispatcher_listeners.push_back(game.GetSignals().civic_culturevated.Subscribe(
+            [self = *this](Id player, Id civic) { self.OnCivicCompleted(player, civic); }));
+    return true;
+}
+
+// Linux XP2 RVA 0x29e6ff0
+bool EraDispatchers::InitializeTechnologies() {
+    auto& game = manager.eras.game;
+    if (game.game_attached)
+        manager.dispatcher_listeners.push_back(game.GetSignals().tech_researched.Subscribe(
+            [self = *this](Id player, Id tech) { self.OnTechCompleted(player, tech); }));
+    return true;
+}
+
+namespace {
+template<class Count>
+void first_in_era(const Dispatcher& dispatcher, Id owner, Id index, Id era, Hash world_first,
+                  Hash personal_first, Hash key, Count count) {
+    auto& ages = dispatcher.manager.eras;
+    auto& game = ages.game;
+    const auto& config = game.config;
+    if (!ages.configuration_present || Hash(era) >= config.eras.size()) return;
+    const Hash type = config.eras[era].type;
+    if (config.start_era == type || later_era(config, config.start_era, type) == config.start_era) return;
+
+    bool first = true, personal = false;
+    for (Id id : game.GetWasEverAlive()) {
+        const auto* player = game.GetPlayer(id);
+        if (!player) continue;
+        const auto* stats = player->GetStats();
+        if (!stats) throw std::logic_error("research moment requires player statistics");
+        const Id total = count(*stats, era);
+        if (id == owner) personal = total == 1;
+        else if (total > 0) first = false;
+    }
+    if (!personal) return;
+    Moment moment(first ? world_first : personal_first, owner, PlotCoord::Default());
+    moment.SetExtraData(player_era, Id(type));
+    moment.SetExtraData(key, index);
+    dispatcher.HandleMoment(moment);
+}
+} // namespace
+
+// Linux XP2 RVA 0x29e5230
+void EraDispatchers::OnCivicCompleted(Id owner, Id civic) const {
+    const auto& ages = manager.eras;
+    if (Hash(owner) >= ages.game.players.size() || !ages.game.GetPlayer(owner) ||
+        Hash(civic) >= ages.civics.definitions.size() || !ages.civics.definitions[civic].present) return;
+    first_in_era(*this, owner, civic, ages.civics.definitions[civic].era, 0x7447ad7c, 0xd715f5a7, 0x76a31604,
+        [&](const stats::Stats& s, Id era) { return s.GetNumCivicsCulturevatedPerEra(ages.civics, era); });
+}
+
+// Linux XP2 RVA 0x29e7060
+void EraDispatchers::OnTechCompleted(Id owner, Id tech) const {
+    const auto& ages = manager.eras;
+    if (Hash(owner) >= ages.game.players.size() || !ages.game.GetPlayer(owner) ||
+        Hash(tech) >= ages.technologies.definitions.size() || !ages.technologies.definitions[tech].present) return;
+    first_in_era(*this, owner, tech, ages.technologies.definitions[tech].era, 0xfb62d79e, 0x3abaa94e, 0xf2750f18,
+        [&](const stats::Stats& s, Id era) { return s.GetNumTechnologiesResearchedPerEra(ages.technologies, era); });
+}
+
+// Linux XP2 RVA 0x29e5dd0
+bool EraDispatchers::InitializeEraChanges() {
+    auto& game = manager.eras.game;
+    if (game.game_attached)
+        manager.dispatcher_listeners.push_back(game.GetSignals().game_era_changed.Subscribe(
+            [self = *this](Id old, Id era) { self.OnGameEraChanged(old, era); }));
+    return true;
+}
+
+// Linux XP2 RVA 0x29e5e40
+void EraDispatchers::OnGameEraChanged(Id, Id era) const {
+    const auto& ages = manager.eras;
+    const auto& game = ages.game;
+    if (!game.game_attached || !ages.configuration_present) return;
+    const auto& rows = game.config.eras;
+    const auto start = game.config.start_era;
+    const auto it = std::ranges::find(rows, start, &initialization::Era::type);
+    const Id index = start < rows.size() ? Id(start) : it == rows.end() ? -1 : Id(it - rows.begin());
+    if (index == era) return;
+    for (Id owner : game.GetAliveMajorIDs()) {
+        const Hash type = ages.HasHeroicGoldenAge(owner) ? 0x2dd14aa9 :
+                          ages.HasGoldenAge(owner) ? 0xad90e893 :
+                          ages.HasDarkAge(owner) ? 0xd63056d1 : 0x4c7db4e5;
+        Moment moment(type, owner, PlotCoord::Default());
+        moment.SetExtraData(player_era, era);
+        HandleMoment(moment);
+    }
+}
+
+// Linux XP2 RVA 0x29e5f90
+bool EraDispatchers::InitializeGovernment() {
+    tiers = {initialization::MakeHash("Tier1"), initialization::MakeHash("Tier2"),
+             initialization::MakeHash("Tier3"), initialization::MakeHash("Tier4")};
+    auto& game = manager.eras.game;
+    if (game.game_attached)
+        manager.dispatcher_listeners.push_back(game.GetSignals().government_enacted.Subscribe(
+            [self = *this](Id player, Id government) { self.OnGovernmentEnacted(player, government); }));
+    return true;
+}
+
+// Linux XP2 RVA 0x29ea130
+void EraDispatchers::OnGovernmentEnacted(Id owner, Id government) const {
+    const auto& game = manager.eras.game;
+    const auto& policies = manager.cities.terrain.builder.game.grants.policies;
+    const auto index = policies.GetGovernmentIndex(Hash(government));
+    if (Hash(owner) >= game.players.size() || !game.GetPlayer(owner) || Hash(index) >= policies.governments.size()) return;
+    const auto tier = policies.governments[index].tier;
+    if (Hash(tier) >= manager.government_tier_hashes.size()) return;
+    const auto it = std::ranges::find(tiers, manager.government_tier_hashes[tier]);
+    if (it == tiers.end()) return;
+    constexpr Hash first[]{0x8f4b40ce, 0xa683f43c, 0x08eb65ad, 0xf5129dd8};
+    constexpr Hash later[]{0x69d266b8, 0x583a7c25, 0xfe4d7791, 0x3bea491f};
+    const auto position = it - tiers.begin();
+    Hash type = first[position];
+    if (HasMoment(type, -1)) {
+        if (HasMoment(type, owner) || HasMoment(later[position], owner)) return;
+        type = later[position];
+    }
+    Moment moment(type, owner, PlotCoord::Default());
+    moment.SetExtraData(0xad622ff5, government);
+    HandleMoment(moment);
 }
 
 // Linux XP2 RVA 0x29e2990

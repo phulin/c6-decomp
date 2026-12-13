@@ -337,6 +337,7 @@ void Manager::ViewPlotContents(Id id, Id index, Id origin, bool first, State sta
             player.SetHasFoundContinent(continent, true);
             if (auto* heroes = rules.units.hero_manager; heroes && heroes->IsActive())
                 heroes->OnFindNewContinent(id, continent);
+            game_.GetSignals().find_new_continent.Emit(id, continent);
             if (rules.found_continent) rules.found_continent(id, continent);
             if (scout && rules.unit_continent) rules.unit_continent(*scout, tile.GetContinentType());
             if (rules.notify) rules.notify(id, 0x342afde6, plot->location);
@@ -374,6 +375,7 @@ void Manager::ViewPlotContents(Id id, Id index, Id origin, bool first, State sta
         if (y == game_.map->GetGridHeight()) return;
     }
     player.SetHasCircumnavigatedWorld(true);
+    game_.GetSignals().world_circumnavigated.Emit(id, plot->location);
     if (rules.circumnavigated) rules.circumnavigated(id, plot->location);
 }
 

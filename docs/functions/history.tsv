@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x299e4c0	c6::history::Moment::GetTurn	tests/history.cpp moments	implemented	-
 0x29da1d0	c6::history::Manager::Initialize	tests/history.cpp recording	implemented	Parent bound at construction. Uses supplied variant keys and partial subscriber registration.
-0x29da220	c6::history::Manager::SubscribeToSignals	tests/history.cpp rejection	partial	Three of twelve direct subscriptions and the building dispatcher. Other listeners remain external.
+0x29da220	c6::history::Manager::SubscribeToSignals	tests/history.cpp rejection, person_moment, advances, ages_and_governments	partial	All twelve direct subscriptions with bound managers. Building, technology, civic, era and government dispatchers connected. Further registry entries outstanding.
 0x29da450	c6::history::Manager::Uninitialize	tests/history.cpp recording	implemented	-
 0x29da470	c6::history::Manager::UnsubscribeFromSignals	tests/history.cpp rejection	implemented	Dispatchers represented by their registered unsubscribe handles.
 0x29da520	c6::history::Manager::GetMomentList	tests/history.cpp recording	implemented	-
@@ -35,3 +35,26 @@ rva	implementation	test	status	limits
 0x29e84f0	c6::history::Manager::VisitCampNeighbor	tests/history.cpp camps	implemented	First qualifying city in native neighborhood order.
 0x29e8620	c6::history::Manager::VisitLevyNeighbor	tests/history.cpp levies	implemented	Last qualifying enemy major in native neighborhood order.
 0x29e87d0	c6::history::BuildingConstructedMomentDispatcher::OnBuildingConstructed	tests/history.cpp buildings	implemented	Bound trait collections and building definitions. Uses live city districts.
+0x29e1b90	c6::history::Manager::SubscribeFindNewContinent	tests/history.cpp exploration	implemented	Live player feature and continent arrays
+0x29e1c00	c6::history::Manager::OnFindNewContinent	tests/history.cpp exploration	implemented	Live player feature and continent arrays
+0x29e1d50	c6::history::Manager::SubscribeFindWonder	tests/history.cpp exploration	implemented	Live player feature and continent arrays
+0x29e1dc0	c6::history::Manager::OnFindWonder	tests/history.cpp exploration	implemented	Live player feature and continent arrays
+0x29e2260	c6::history::Manager::SubscribePantheonFounded	tests/history.cpp founding_and_diplomacy	implemented	Live game and optional envoy orders
+0x29e22d0	c6::history::Manager::OnPantheonFounded	tests/history.cpp founding_and_diplomacy	implemented	Live game and optional envoy orders
+0x29e2430	c6::history::Manager::SubscribePlayerGaveInfluenceToken	tests/history.cpp founding_and_diplomacy	implemented	Live game and optional envoy orders
+0x29e2d60	c6::history::Manager::SubscribeUnitTriggerGoodyHut	tests/history.cpp villages	implemented	Resolved suppressed subtype indices
+0x29e2dd0	c6::history::Manager::OnUnitTriggerGoodyHut	tests/history.cpp villages	implemented	Resolved suppressed subtype indices
+0x29e2f20	c6::history::Manager::SubscribePlotTriggerGoodyHut	tests/history.cpp villages	implemented	Resolved suppressed subtype indices
+0x29e2f90	c6::history::Manager::OnPlotTriggerGoodyHut	tests/history.cpp villages	implemented	Resolved suppressed subtype indices
+0x29e30e0	c6::history::Manager::SubscribeWarDeclared	tests/history.cpp founding_and_diplomacy	implemented	Live game and optional envoy orders
+0x29e3150	c6::history::Manager::OnWarDeclared	tests/history.cpp founding_and_diplomacy	implemented	Live game and optional envoy orders
+0x29e32f0	c6::history::Manager::SubscribeWorldCircumnavigated	tests/history.cpp exploration	implemented	Live player feature and continent arrays
+0x29e3360	c6::history::Manager::OnWorldCircumnavigated	tests/history.cpp exploration	implemented	Live player feature and continent arrays
+0x29e51c0	c6::history::EraDispatchers::InitializeCivics	tests/history.cpp advances	implemented	Live acquisitions and attached statistics per player.
+0x29e6ff0	c6::history::EraDispatchers::InitializeTechnologies	tests/history.cpp advances	implemented	Live acquisitions and attached statistics per player.
+0x29e5230	c6::history::EraDispatchers::OnCivicCompleted	tests/history.cpp advances	implemented	Live acquisitions and attached statistics per player.
+0x29e7060	c6::history::EraDispatchers::OnTechCompleted	tests/history.cpp advances	implemented	Live acquisitions and attached statistics per player.
+0x29e5dd0	c6::history::EraDispatchers::InitializeEraChanges	tests/history.cpp ages_and_governments	implemented	Live age flags and living major roster.
+0x29e5e40	c6::history::EraDispatchers::OnGameEraChanged	tests/history.cpp ages_and_governments	implemented	Live age flags and living major roster.
+0x29e5f90	c6::history::EraDispatchers::InitializeGovernment	tests/history.cpp ages_and_governments	implemented	Supplied tier hashes in collection order.
+0x29ea130	c6::history::EraDispatchers::OnGovernmentEnacted	tests/history.cpp ages_and_governments	implemented	Supplied tier hashes in collection order.
