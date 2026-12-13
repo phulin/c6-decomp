@@ -36,6 +36,85 @@ GameTechs Example() {
     return game;
 }
 
+void CheckTechnologyDefinition() {
+    Technology tech{25};
+    Check(!tech.GetEmbarkUnitType() && !tech.GetBoostCollectionReference()
+        && tech.GetEraReference() == -1 && tech.GetPrereqTechCollection().empty(), "unset technology references");
+    tech.SetDatabaseRowId(-131);
+    tech.SetCollectionIndex(0xf1234567u);
+    tech.SetCost(-307);
+    Check(tech.GetDatabaseRowId() == -131 && tech.GetCost() == -307, "independent signed row and cost");
+    tech.SetTechnologyType("TECH_A");
+    tech.SetEraType("ERA_A");
+    tech.SetEraReference(0);
+    Check(tech.GetCollectionIndex() == 0xf1234567u && tech.GetTypeName() == tech.GetTechnologyType()
+        && tech.era_type == "ERA_A" && tech.GetEraType() == tech.era_type.c_str() && tech.GetEraReference() == 0,
+        "unsigned technology index, shared type storage and first era");
+    tech.SetEraType(nullptr);
+    Check(!*tech.GetEraType() && tech.GetEraReference() == 0, "clearing an era name retains its reference");
+    tech.SetEraReference(-1);
+    Check(tech.GetEraReference() == -1, "clear era reference");
+    tech.embark_unit_type = "";
+    Check(tech.GetEmbarkUnitType() && !*tech.GetEmbarkUnitType(), "empty embark unit is present");
+    tech.embark_unit_type = "UNIT_A";
+    Check(tech.GetEmbarkUnitType() == tech.embark_unit_type->c_str(), "borrowed embark unit name");
+    for (int flags = 0; flags < 16; ++flags) {
+        tech.barbarian_free = flags & 1;
+        tech.critical = flags & 2;
+        tech.embark_all = flags & 4;
+        tech.SetIsRepeatable(flags & 8);
+        Check(tech.IsBarbarianFree() == tech.barbarian_free && tech.IsCritical() == tech.critical
+            && tech.IsEmbarkAll() == tech.embark_all && tech.IsRepeatable() == bool(flags & 8),
+            "independent technology flags");
+    }
+    const auto& boosts = tech.GetBoostCollectionReference();
+    const auto& prereqs = tech.GetPrereqTechCollection();
+    tech.boost_refs.emplace();
+    Check(boosts && boosts->empty(), "explicit empty boost collection");
+    tech.boost_refs->assign({4, -1, 2});
+    tech.prerequisites = {3, 1, 3};
+    Check(&boosts == &tech.boost_refs && &prereqs == &tech.prerequisites
+        && *boosts == std::vector<std::int32_t>{4, -1, 2} && prereqs == std::vector<TechId>{3, 1, 3},
+        "borrowed collections retain null references, duplicates and order");
+}
+
+void CheckBoostDefinition() {
+    Boost row{no_tech, -150};
+    Check(!row.GetCivicType() && !row.GetRequirementSetId() && !row.IsRequiresResource(),
+        "absent boost strings and resource flag");
+    row.civic_name = "";
+    row.requirement_set_id = "";
+    Check(row.GetCivicType() && !*row.GetCivicType() && row.GetRequirementSetId() && !*row.GetRequirementSetId(),
+        "valid empty strings are distinct from absent values");
+    row.civic_name = "CIVIC_A";
+    row.requirement_set_id = "SET_A";
+    row.requires_resource = true;
+    row.num_items = std::numeric_limits<std::int32_t>::min();
+    Check(row.GetCivicType() == row.civic_name->c_str() && row.GetRequirementSetId() == row.requirement_set_id->c_str()
+        && row.IsRequiresResource() && row.GetBoost() == -150 && row.GetNumItems() == row.num_items,
+        "boost borrows strings and preserves signed values");
+    auto references = [&] {
+        return std::array{row.GetBoostingCivicReference(), row.GetBoostingTechReference(), row.GetBoostReference(),
+            row.GetBuildingReference(), row.GetCivicReference(), row.GetDistrictReference(),
+            row.GetGovernmentTierReference(), row.GetImprovementReference(), row.GetResourceReference(),
+            row.GetTechnologyReference(), row.GetUnit1Reference()};
+    };
+    Check(references() == std::array{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}, "null boost references");
+    row.boosting_civic = 0;
+    row.boosting_tech = 1;
+    row.boost_name = 2;
+    row.boost_kind = 33;
+    row.building = 3;
+    row.civic = 4;
+    row.district = 5;
+    row.government_tier = 6;
+    row.improvement = 7;
+    row.resource = 8;
+    row.technology = 9;
+    row.unit1 = 10;
+    Check(references() == std::array{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, "independent boost references");
+}
+
 void CheckGraphAndCosts() {
     GameTechs game{67};
     game.definitions = {{25, 1}, {50, 0}, {40, 2}, {1, 1}, {80, 3}, {90}};
@@ -698,6 +777,8 @@ void CheckCatchUp() {
 
 int main() {
     try {
+        CheckTechnologyDefinition();
+        CheckBoostDefinition();
         CheckGraphAndCosts();
         CheckObjectPrerequisites();
         CheckCanTriggerBoost();
@@ -755,11 +836,6 @@ void test_0x22afba0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22afba0";
 }
-// XP2 test 0x2849bd0
-void test_0x2849bd0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2849bd0";
-}
 // XP2 test 0x2223770
 void test_0x2223770() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -789,11 +865,6 @@ void test_0x21eb620() {
 void test_0x21eb680() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21eb680";
-}
-// XP2 test 0x2a81140
-void test_0x2a81140() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2a81140";
 }
 // XP2 test 0x21eb6e0
 void test_0x21eb6e0() {
@@ -825,30 +896,15 @@ void test_0x21eb880() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21eb880";
 }
-// XP2 test 0x1fcd100
-void test_0x1fcd100() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fcd100";
-}
 // XP2 test 0x2223790
 void test_0x2223790() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2223790";
 }
-// XP2 test 0x28499a0
-void test_0x28499a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x28499a0";
-}
 // XP2 test 0x21eb8f0
 void test_0x21eb8f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21eb8f0";
-}
-// XP2 test 0x1fcd180
-void test_0x1fcd180() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fcd180";
 }
 // XP2 test 0x22237a0
 void test_0x22237a0() {
@@ -890,110 +946,55 @@ void test_0x21ebaf0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x21ebaf0";
 }
-// XP2 test 0x2849c50
-void test_0x2849c50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2849c50";
-}
 // XP2 test 0x2284280
 void test_0x2284280() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2284280";
-}
-// XP2 test 0x1fccd20
-void test_0x1fccd20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fccd20";
 }
 // XP2 test 0x22842b0
 void test_0x22842b0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22842b0";
 }
-// XP2 test 0x1fccb90
-void test_0x1fccb90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fccb90";
-}
 // XP2 test 0x2284340
 void test_0x2284340() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2284340";
-}
-// XP2 test 0x1fccc50
-void test_0x1fccc50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fccc50";
 }
 // XP2 test 0x2284370
 void test_0x2284370() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2284370";
 }
-// XP2 test 0x1fccdc0
-void test_0x1fccdc0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fccdc0";
-}
 // XP2 test 0x22843a0
 void test_0x22843a0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22843a0";
-}
-// XP2 test 0x1fccce0
-void test_0x1fccce0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fccce0";
 }
 // XP2 test 0x22843d0
 void test_0x22843d0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22843d0";
 }
-// XP2 test 0x2849ca0
-void test_0x2849ca0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2849ca0";
-}
 // XP2 test 0x2284460
 void test_0x2284460() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2284460";
-}
-// XP2 test 0x1fccd00
-void test_0x1fccd00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fccd00";
 }
 // XP2 test 0x2284490
 void test_0x2284490() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2284490";
 }
-// XP2 test 0x1fcd1b0
-void test_0x1fcd1b0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fcd1b0";
-}
 // XP2 test 0x22844c0
 void test_0x22844c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22844c0";
 }
-// XP2 test 0x1fccd40
-void test_0x1fccd40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fccd40";
-}
 // XP2 test 0x22844f0
 void test_0x22844f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22844f0";
-}
-// XP2 test 0x1fccca0
-void test_0x1fccca0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fccca0";
 }
 // XP2 test 0x2284520
 void test_0x2284520() {
@@ -1103,55 +1104,15 @@ void test_0x2280b60() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2280b60";
 }
-// XP2 test 0x210ce20
-void test_0x210ce20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x210ce20";
-}
-// XP2 test 0x2270b20
-void test_0x2270b20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2270b20";
-}
-// XP2 test 0x1fccd30
-void test_0x1fccd30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fccd30";
-}
-// XP2 test 0x2309e70
-void test_0x2309e70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2309e70";
-}
-// XP2 test 0x231e890
-void test_0x231e890() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x231e890";
-}
 // XP2 test 0x22194c0
 void test_0x22194c0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x22194c0";
 }
-// XP2 test 0x2832d30
-void test_0x2832d30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2832d30";
-}
 // XP2 test 0x2270b30
 void test_0x2270b30() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2270b30";
-}
-// XP2 test 0x2270b40
-void test_0x2270b40() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2270b40";
-}
-// XP2 test 0x263d620
-void test_0x263d620() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x263d620";
 }
 // XP2 test 0x2270b50
 void test_0x2270b50() {
@@ -1163,35 +1124,15 @@ void test_0x2219520() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2219520";
 }
-// XP2 test 0x21d6240
-void test_0x21d6240() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21d6240";
-}
 // XP2 test 0x2270b60
 void test_0x2270b60() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2270b60";
 }
-// XP2 test 0x2baaa60
-void test_0x2baaa60() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2baaa60";
-}
 // XP2 test 0x2219580
 void test_0x2219580() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2219580";
-}
-// XP2 test 0x21e3a00
-void test_0x21e3a00() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x21e3a00";
-}
-// XP2 test 0x22195e0
-void test_0x22195e0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x22195e0";
 }
 // XP2 test 0x21e39f0
 void test_0x21e39f0() {
@@ -1203,25 +1144,10 @@ void test_0x2219600() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2219600";
 }
-// XP2 test 0x2189420
-void test_0x2189420() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2189420";
-}
-// XP2 test 0x2270b70
-void test_0x2270b70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2270b70";
-}
 // XP2 test 0x2270b80
 void test_0x2270b80() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2270b80";
-}
-// XP2 test 0x1fcca50
-void test_0x1fcca50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x1fcca50";
 }
 // XP2 test 0x2321ef0
 void test_0x2321ef0() {
@@ -1257,16 +1183,6 @@ void test_0x21d6230() {
 void test_0x2321f80() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2321f80";
-}
-// XP2 test 0x20de450
-void test_0x20de450() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20de450";
-}
-// XP2 test 0x2321fb0
-void test_0x2321fb0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2321fb0";
 }
 // XP2 test 0x21d62d0
 void test_0x21d62d0() {
@@ -1307,11 +1223,6 @@ void test_0x21d6300() {
 void test_0x2322390() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2322390";
-}
-// XP2 test 0x252ad20
-void test_0x252ad20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x252ad20";
 }
 // XP2 test 0x2322680
 void test_0x2322680() {

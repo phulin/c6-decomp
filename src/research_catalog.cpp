@@ -32,9 +32,11 @@ namespace catalog {
 Entry<Technology> BuildTechnology(const rules::Query& row) {
     Entry<Technology> entry;
     entry.row_id = row.Integer(0);
-    entry.definition.cost = row.Integer(1);
+    entry.definition.SetDatabaseRowId(entry.row_id);
+    entry.definition.SetCost(row.Integer(1));
     entry.era = row.Text(2);
-    entry.definition.repeatable = row.Boolean(3);
+    entry.definition.SetEraType(entry.era.c_str());
+    entry.definition.SetIsRepeatable(row.Boolean(3));
     entry.definition.SetTechnologyType(row.Text(4).c_str());
     return entry;
 }
@@ -43,10 +45,12 @@ Entry<Technology> BuildTechnology(const rules::Query& row) {
 Entry<civics::Civic> BuildCivic(const rules::Query& row) {
     Entry<civics::Civic> entry;
     entry.row_id = row.Integer(0);
+    entry.definition.SetDatabaseRowId(entry.row_id);
     entry.definition.SetCivicType(row.Text(1).c_str());
-    entry.definition.cost = row.Integer(2);
+    entry.definition.SetCost(row.Integer(2));
     entry.era = row.Text(3);
-    entry.definition.repeatable = row.Boolean(4);
+    entry.definition.SetEraType(entry.era.c_str());
+    entry.definition.SetIsRepeatable(row.Boolean(4));
     return entry;
 }
 
@@ -138,8 +142,9 @@ void load(const rules::Catalog& db, const Index& eras, std::vector<Definition>& 
         if (definition.type_name.empty() || !by_name.emplace(definition.type_name, id).second ||
             !hashes.insert(definition.hash).second)
             throw std::runtime_error("invalid or ambiguous research type " + definition.type_name);
-        definition.era = resolve(eras, entry.era);
-        (groups[definition.era].*members).push_back(id);
+        definition.SetCollectionIndex(static_cast<std::uint32_t>(id));
+        definition.SetEraReference(resolve(eras, entry.era));
+        (groups[definition.GetEraReference()].*members).push_back(id);
         rows.push_back(std::move(definition));
     }
     if (rows.empty()) throw std::runtime_error("empty research definition table");

@@ -84,10 +84,118 @@ std::uint32_t Technology::GetTypeHash() const { return hash; }
 // Linux XP2 RVA 0x1fcec00
 const char* Technology::GetTechnologyType() const { return type_name.c_str(); }
 
+// Linux XP2 RVA 0x210ce20
+std::int32_t Technology::GetDatabaseRowId() const { return database_row_id; }
+
+// Linux XP2 RVA 0x2270b20
+void Technology::SetDatabaseRowId(std::int32_t value) { database_row_id = value; }
+
+// Linux XP2 RVA 0x1fccd30
+std::uint32_t Technology::GetCollectionIndex() const { return collection_index; }
+
+// Linux XP2 RVA 0x2309e70
+void Technology::SetCollectionIndex(std::uint32_t value) { collection_index = value; }
+
+// Linux XP2 RVA 0x231e890
+const char* Technology::GetTypeName() const { return type_name.c_str(); }
+
+// Linux XP2 RVA 0x2832d30
+bool Technology::IsBarbarianFree() const { return barbarian_free; }
+
+// Linux XP2 RVA 0x2270b40
+void Technology::SetCost(std::int32_t value) { cost = value; }
+
+// Linux XP2 RVA 0x263d620
+bool Technology::IsCritical() const { return critical; }
+
+// Linux XP2 RVA 0x21d6240
+bool Technology::IsEmbarkAll() const { return embark_all; }
+
+// Linux XP2 RVA 0x2baaa60
+const char* Technology::GetEmbarkUnitType() const {
+    return embark_unit_type ? embark_unit_type->c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x21e3a00
+const char* Technology::GetEraType() const { return era_type.c_str(); }
+
+// Linux XP2 RVA 0x22195e0
+void Technology::SetEraType(const char* value) { era_type = value ? value : ""; }
+
+// Linux XP2 RVA 0x2189420
+bool Technology::IsRepeatable() const { return repeatable; }
+
+// Linux XP2 RVA 0x2270b70
+void Technology::SetIsRepeatable(bool value) { repeatable = value; }
+
+// Linux XP2 RVA 0x1fcca50
+const std::optional<std::vector<std::int32_t>>& Technology::GetBoostCollectionReference() const {
+    return boost_refs;
+}
+
+// Linux XP2 RVA 0x20de450
+std::int32_t Technology::GetEraReference() const { return era; }
+
+// Linux XP2 RVA 0x2321fb0
+void Technology::SetEraReference(std::int32_t value) { era = value; }
+
+// Linux XP2 RVA 0x252ad20
+const std::vector<TechId>& Technology::GetPrereqTechCollection() const { return prerequisites; }
+
 // Linux XP2 RVA 0x2b8e830
 const char* Boost::GetTechnologyType() const {
     return technology_name ? technology_name->c_str() : nullptr;
 }
+
+// Linux XP2 RVA 0x2849bd0
+std::int32_t Boost::GetBoost() const { return percent; }
+
+// Linux XP2 RVA 0x2a81140
+const char* Boost::GetCivicType() const { return civic_name ? civic_name->c_str() : nullptr; }
+
+// Linux XP2 RVA 0x1fcd100
+std::int32_t Boost::GetNumItems() const { return num_items; }
+
+// Linux XP2 RVA 0x28499a0
+const char* Boost::GetRequirementSetId() const {
+    return requirement_set_id ? requirement_set_id->c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x1fcd180
+bool Boost::IsRequiresResource() const { return requires_resource; }
+
+// Linux XP2 RVA 0x2849c50
+std::int32_t Boost::GetBoostingCivicReference() const { return boosting_civic; }
+
+// Linux XP2 RVA 0x1fccd20
+TechId Boost::GetBoostingTechReference() const { return boosting_tech; }
+
+// Linux XP2 RVA 0x1fccb90
+std::int32_t Boost::GetBoostReference() const { return boost_name; }
+
+// Linux XP2 RVA 0x1fccc50
+std::int32_t Boost::GetBuildingReference() const { return building; }
+
+// Linux XP2 RVA 0x1fccdc0
+std::int32_t Boost::GetCivicReference() const { return civic; }
+
+// Linux XP2 RVA 0x1fccce0
+std::int32_t Boost::GetDistrictReference() const { return district; }
+
+// Linux XP2 RVA 0x2849ca0
+std::int32_t Boost::GetGovernmentTierReference() const { return government_tier; }
+
+// Linux XP2 RVA 0x1fccd00
+std::int32_t Boost::GetImprovementReference() const { return improvement; }
+
+// Linux XP2 RVA 0x1fcd1b0
+std::int32_t Boost::GetResourceReference() const { return resource; }
+
+// Linux XP2 RVA 0x1fccd40
+TechId Boost::GetTechnologyReference() const { return technology; }
+
+// Linux XP2 RVA 0x1fccca0
+std::int32_t Boost::GetUnit1Reference() const { return unit1; }
 
 // XP2's auxiliary index is hash sorted. The resolved definitions have unique hashes.
 // Linux XP2 RVA 0x20164b0
@@ -135,7 +243,7 @@ Int GameTechs::GetTechCost(TechId id, bool base_cost) const {
     const auto whole = node->GetCost() >> 8;
     auto cost = Q8(whole == -1 ? definition->GetCost() : whole);
     if (!base_cost) {
-        const auto era = definition->era;
+        const auto era = definition->GetEraReference();
         if (era != current_era && InRange(eras, era)
             && InRange(eras, current_era)) {
             const auto change = great_people::GetMaxEra(eras, era, current_era) == era
@@ -150,19 +258,21 @@ Int GameTechs::GetTechCost(TechId id, bool base_cost) const {
 // Linux XP2 RVA 0x2842870
 bool GameTechs::HasBoost(TechId id) const {
     if (!InRange(definitions, id) || !definitions[id].present) return false;
-    const auto& refs = definitions[id].boost_refs;
-    if (!refs) return std::ranges::find(boosts, id, &Boost::technology) != boosts.end();
+    const auto& refs = definitions[id].GetBoostCollectionReference();
+    if (!refs) return std::ranges::find(boosts, id, &Boost::GetTechnologyReference) != boosts.end();
     return std::ranges::any_of(*refs, [&](Int row) { return InRange(boosts, row); });
 }
 
 // Linux XP2 RVA 0x2842cd0
 Int GameTechs::GetBoostValue(const Boost& boost) const {
-    Int cost = boost.technology == no_tech ? 0 : GetTechCost(boost.technology);
-    if (boost.civic != civics::no_civic) {
+    const auto technology = boost.GetTechnologyReference();
+    const auto civic = boost.GetCivicReference();
+    Int cost = technology == no_tech ? 0 : GetTechCost(technology);
+    if (civic != civics::no_civic) {
         if (!culture) throw std::invalid_argument("mixed boost requires the civic graph");
-        cost = culture->GetCivicCost(boost.civic);
+        cost = culture->GetCivicCost(civic);
     }
-    return ScaleByPercentage(Q8(cost), Q8(boost.percent)) >> 8;
+    return ScaleByPercentage(Q8(cost), Q8(boost.GetBoost())) >> 8;
 }
 
 // Linux XP2 RVA 0x2b8e860
@@ -254,9 +364,10 @@ bool PlayerTechs::HasTechForDistrict(const GameTechs& game, Int id) const {
 const Boost* GameTechs::FindBoost(TechId id) const {
     if (!InRange(definitions, id) || !definitions[id].present) return nullptr;
     for (const auto& row : boosts) {
-        if (!InRange(definitions, row.technology) || !definitions[row.technology].present) continue;
+        const auto technology = row.GetTechnologyReference();
+        if (!InRange(definitions, technology) || !definitions[technology].present) continue;
         const auto* name = row.GetTechnologyType();
-        if (name ? std::strcmp(name, definitions[id].GetTechnologyType()) == 0 : row.technology == id)
+        if (name ? std::strcmp(name, definitions[id].GetTechnologyType()) == 0 : technology == id)
             return &row;
     }
     return nullptr;
@@ -268,8 +379,8 @@ bool PlayerTechs::CanTriggerBoost(const GameTechs& game, TechId id, const civics
     if (!game.HasTech(id)) return false;
     const auto* row = game.FindBoost(id);
     if (!row) return false;
-    const civics::Boost criteria{row->civic, row->percent, row->requirements,
-        row->boosting_tech, row->boost_kind, row->num_items};
+    const civics::Boost criteria{row->GetCivicReference(), row->GetBoost(), row->requirements,
+        row->GetBoostingTechReference(), row->boost_kind, row->GetNumItems()};
     return culture.CanTriggerThisBoost(civics, criteria, game, *this, districts);
 }
 
@@ -328,7 +439,7 @@ Int PlayerTechs::GetPercentCompleteAllTechs(const GameTechs& game) const {
 // Linux XP2 RVA 0x2b8dc20
 bool PlayerTechs::IsRemainingTech(const GameTechs& game, TechId id) const {
     const auto* row = game.FindTechnology(id);
-    return row && (row->repeatable || !HasTech(game, id));
+    return row && (row->IsRepeatable() || !HasTech(game, id));
 }
 
 // Linux XP2 RVA 0x2b8b010
@@ -353,7 +464,7 @@ bool PlayerTechs::IsTechRevealed(const GameTechs& game, TechId id) const {
 bool PlayerTechs::CanResearch(const GameTechs& game, TechId id) const {
     if (!InRange(game.definitions, id) || !game.definitions[id].present
         || !game.HasTech(id) || !IsTechRevealed(game, id)
-        || (HasTech(game, id) && !game.definitions[id].repeatable)) {
+        || (HasTech(game, id) && !game.definitions[id].IsRepeatable())) {
         return false;
     }
     return std::ranges::all_of(game.GetTechPrerequisites(id),
@@ -388,7 +499,7 @@ void detail::Remove(std::vector<TechId>& queue, std::span<const TechId> other) {
 void PlayerTechs::SetResearchingTech(const GameTechs& game, TechId id, InsertMode mode,
     const Observer& report) {
     if (!InRange(game.definitions, id) || !game.definitions[id].present || !game.HasTech(id)) return;
-    const bool available = !HasTech(game, id) || game.definitions[id].repeatable;
+    const bool available = !HasTech(game, id) || game.definitions[id].IsRepeatable();
     const bool current = IsResearchingTech(id);
     switch (mode) {
     case InsertMode::Replace:
@@ -468,7 +579,7 @@ void PlayerTechs::SetTech(const GameTechs& game, TechId id, bool value,
     const bool was_acquired = acquired[id];
     acquired[id] = value;
     if (!value) return;
-    if (was_acquired && game.definitions[id].repeatable) {
+    if (was_acquired && game.definitions[id].IsRepeatable()) {
         repeated = Wrap(Wide{repeated} + 1);
     }
     using enum ResearchStep;
@@ -523,7 +634,7 @@ bool PlayerTechs::ChangeResearchProgress(const GameTechs& game, TechId id, Int d
                                          const ResearchEffects& effects) {
     CheckStorage(game);
     if (!InRange(game.definitions, id) || !game.HasTech(id)
-        || (HasTech(game, id) && !game.definitions[id].repeatable)) {
+        || (HasTech(game, id) && !game.definitions[id].IsRepeatable())) {
         overflow_q8 = Wrap(Wide{overflow_q8} + delta_q8);
         if (effects.report) effects.report(Report::science_changed, no_tech);
         return false;
@@ -722,11 +833,12 @@ void PlayerTechs::GrantRandomBoostGoodyHut(const GameTechs& game, Int count, Ran
         if (!InRange(game.definitions, id) || !game.definitions[id].present
             || HasTech(game, id) || HasBoostBeenTriggered(game, id)) continue;
         const auto& definition = game.definitions[id];
-        const auto era = definition.era;
+        const auto era = definition.GetEraReference();
+        const auto& refs = definition.GetBoostCollectionReference();
         // The first pass counts even null references. The pool requires a live one.
         if (InRange(game.eras, era)
             && (earliest == -1 || game.eras[era].chronology < game.eras[earliest].chronology)
-            && (definition.boost_refs ? !definition.boost_refs->empty() : game.HasBoost(id))) {
+            && (refs ? !refs->empty() : game.HasBoost(id))) {
             earliest = era;
         }
     }
@@ -786,10 +898,6 @@ void c6::research::Boost::SetDatabaseRowId(int32 rowId) {
 void c6::research::Boost::SetCollectionIndex(uint32 index) {
     throw "TODO: reconstruct 0x22afba0";
 }
-// XP2 pending 0x2849bd0
-int32 c6::research::Boost::GetBoost() const {
-    throw "TODO: reconstruct 0x2849bd0";
-}
 // XP2 pending 0x2223770
 void c6::research::Boost::SetBoost(int32 boost) {
     throw "TODO: reconstruct 0x2223770";
@@ -813,10 +921,6 @@ void c6::research::Boost::SetBoostingTechType(const char * boostingTechType) {
 // XP2 pending 0x21eb680
 void c6::research::Boost::SetBuildingType(const char * buildingType) {
     throw "TODO: reconstruct 0x21eb680";
-}
-// XP2 pending 0x2a81140
-const char * c6::research::Boost::GetCivicType() const {
-    throw "TODO: reconstruct 0x2a81140";
 }
 // XP2 pending 0x21eb6e0
 void c6::research::Boost::SetCivicType(const char * civicType) {
@@ -842,25 +946,13 @@ void c6::research::Boost::SetGovernmentTierType(const char * governmentTierType)
 void c6::research::Boost::SetImprovementType(const char * improvementType) {
     throw "TODO: reconstruct 0x21eb880";
 }
-// XP2 pending 0x1fcd100
-int32 c6::research::Boost::GetNumItems() const {
-    throw "TODO: reconstruct 0x1fcd100";
-}
 // XP2 pending 0x2223790
 void c6::research::Boost::SetNumItems(int32 numItems) {
     throw "TODO: reconstruct 0x2223790";
 }
-// XP2 pending 0x28499a0
-const char * c6::research::Boost::GetRequirementSetId() const {
-    throw "TODO: reconstruct 0x28499a0";
-}
 // XP2 pending 0x21eb8f0
 void c6::research::Boost::SetRequirementSetId(const char * requirementSetId) {
     throw "TODO: reconstruct 0x21eb8f0";
-}
-// XP2 pending 0x1fcd180
-bool c6::research::Boost::IsRequiresResource() const {
-    throw "TODO: reconstruct 0x1fcd180";
 }
 // XP2 pending 0x22237a0
 void c6::research::Boost::SetIsRequiresResource(bool requiresResource) {
@@ -894,89 +986,45 @@ void c6::research::Boost::SetUnit1Type(const char * unit1Type) {
 void c6::research::Boost::SetUnit2Type(const char * unit2Type) {
     throw "TODO: reconstruct 0x21ebaf0";
 }
-// XP2 pending 0x2849c50
-const GameCore::Definition::Civic * c6::research::Boost::GetBoostingCivicReference() const {
-    throw "TODO: reconstruct 0x2849c50";
-}
 // XP2 pending 0x2284280
 void c6::research::Boost::SetBoostingCivicReference(const GameCore::Definition::Civic * boostingCivicReference) {
     throw "TODO: reconstruct 0x2284280";
-}
-// XP2 pending 0x1fccd20
-const GameCore::Definition::Technology * c6::research::Boost::GetBoostingTechReference() const {
-    throw "TODO: reconstruct 0x1fccd20";
 }
 // XP2 pending 0x22842b0
 void c6::research::Boost::SetBoostingTechReference(const GameCore::Definition::Technology * boostingTechReference) {
     throw "TODO: reconstruct 0x22842b0";
 }
-// XP2 pending 0x1fccb90
-const GameCore::Definition::BoostName * c6::research::Boost::GetBoostReference() const {
-    throw "TODO: reconstruct 0x1fccb90";
-}
 // XP2 pending 0x2284340
 void c6::research::Boost::SetBoostReference(const GameCore::Definition::BoostName * boostReference) {
     throw "TODO: reconstruct 0x2284340";
-}
-// XP2 pending 0x1fccc50
-const GameCore::Definition::Building * c6::research::Boost::GetBuildingReference() const {
-    throw "TODO: reconstruct 0x1fccc50";
 }
 // XP2 pending 0x2284370
 void c6::research::Boost::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
     throw "TODO: reconstruct 0x2284370";
 }
-// XP2 pending 0x1fccdc0
-const GameCore::Definition::Civic * c6::research::Boost::GetCivicReference() const {
-    throw "TODO: reconstruct 0x1fccdc0";
-}
 // XP2 pending 0x22843a0
 void c6::research::Boost::SetCivicReference(const GameCore::Definition::Civic * civicReference) {
     throw "TODO: reconstruct 0x22843a0";
-}
-// XP2 pending 0x1fccce0
-const GameCore::Definition::District * c6::research::Boost::GetDistrictReference() const {
-    throw "TODO: reconstruct 0x1fccce0";
 }
 // XP2 pending 0x22843d0
 void c6::research::Boost::SetDistrictReference(const GameCore::Definition::District * districtReference) {
     throw "TODO: reconstruct 0x22843d0";
 }
-// XP2 pending 0x2849ca0
-const GameCore::Definition::GovernmentTier * c6::research::Boost::GetGovernmentTierReference() const {
-    throw "TODO: reconstruct 0x2849ca0";
-}
 // XP2 pending 0x2284460
 void c6::research::Boost::SetGovernmentTierReference(const GameCore::Definition::GovernmentTier * governmentTierReference) {
     throw "TODO: reconstruct 0x2284460";
-}
-// XP2 pending 0x1fccd00
-const GameCore::Definition::Improvement * c6::research::Boost::GetImprovementReference() const {
-    throw "TODO: reconstruct 0x1fccd00";
 }
 // XP2 pending 0x2284490
 void c6::research::Boost::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
     throw "TODO: reconstruct 0x2284490";
 }
-// XP2 pending 0x1fcd1b0
-const GameCore::Definition::Resource * c6::research::Boost::GetResourceReference() const {
-    throw "TODO: reconstruct 0x1fcd1b0";
-}
 // XP2 pending 0x22844c0
 void c6::research::Boost::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
     throw "TODO: reconstruct 0x22844c0";
 }
-// XP2 pending 0x1fccd40
-const GameCore::Definition::Technology * c6::research::Boost::GetTechnologyReference() const {
-    throw "TODO: reconstruct 0x1fccd40";
-}
 // XP2 pending 0x22844f0
 void c6::research::Boost::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) {
     throw "TODO: reconstruct 0x22844f0";
-}
-// XP2 pending 0x1fccca0
-const GameCore::Definition::Unit * c6::research::Boost::GetUnit1Reference() const {
-    throw "TODO: reconstruct 0x1fccca0";
 }
 // XP2 pending 0x2284520
 void c6::research::Boost::SetUnit1Reference(const GameCore::Definition::Unit * unit1Reference) {
@@ -1066,45 +1114,13 @@ c6::research::Technology::~Technology() {
 c6::research::Technology::~Technology() {
     throw "TODO: reconstruct 0x2280b60";
 }
-// XP2 pending 0x210ce20
-int32 c6::research::Technology::GetDatabaseRowId() const {
-    throw "TODO: reconstruct 0x210ce20";
-}
-// XP2 pending 0x2270b20
-void c6::research::Technology::SetDatabaseRowId(int32 rowId) {
-    throw "TODO: reconstruct 0x2270b20";
-}
-// XP2 pending 0x1fccd30
-uint32 c6::research::Technology::GetCollectionIndex() const {
-    throw "TODO: reconstruct 0x1fccd30";
-}
-// XP2 pending 0x2309e70
-void c6::research::Technology::SetCollectionIndex(uint32 index) {
-    throw "TODO: reconstruct 0x2309e70";
-}
-// XP2 pending 0x231e890
-const char * c6::research::Technology::GetTypeName() const {
-    throw "TODO: reconstruct 0x231e890";
-}
 // XP2 pending 0x22194c0
 void c6::research::Technology::SetAdvisorType(const char * advisorType) {
     throw "TODO: reconstruct 0x22194c0";
 }
-// XP2 pending 0x2832d30
-bool c6::research::Technology::IsBarbarianFree() const {
-    throw "TODO: reconstruct 0x2832d30";
-}
 // XP2 pending 0x2270b30
 void c6::research::Technology::SetIsBarbarianFree(bool barbarianFree) {
     throw "TODO: reconstruct 0x2270b30";
-}
-// XP2 pending 0x2270b40
-void c6::research::Technology::SetCost(int32 cost) {
-    throw "TODO: reconstruct 0x2270b40";
-}
-// XP2 pending 0x263d620
-bool c6::research::Technology::IsCritical() const {
-    throw "TODO: reconstruct 0x263d620";
 }
 // XP2 pending 0x2270b50
 void c6::research::Technology::SetIsCritical(bool critical) {
@@ -1114,29 +1130,13 @@ void c6::research::Technology::SetIsCritical(bool critical) {
 void c6::research::Technology::SetDescription(const char * description) {
     throw "TODO: reconstruct 0x2219520";
 }
-// XP2 pending 0x21d6240
-bool c6::research::Technology::IsEmbarkAll() const {
-    throw "TODO: reconstruct 0x21d6240";
-}
 // XP2 pending 0x2270b60
 void c6::research::Technology::SetIsEmbarkAll(bool embarkAll) {
     throw "TODO: reconstruct 0x2270b60";
 }
-// XP2 pending 0x2baaa60
-const char * c6::research::Technology::GetEmbarkUnitType() const {
-    throw "TODO: reconstruct 0x2baaa60";
-}
 // XP2 pending 0x2219580
 void c6::research::Technology::SetEmbarkUnitType(const char * embarkUnitType) {
     throw "TODO: reconstruct 0x2219580";
-}
-// XP2 pending 0x21e3a00
-const char * c6::research::Technology::GetEraType() const {
-    throw "TODO: reconstruct 0x21e3a00";
-}
-// XP2 pending 0x22195e0
-void c6::research::Technology::SetEraType(const char * eraType) {
-    throw "TODO: reconstruct 0x22195e0";
 }
 // XP2 pending 0x21e39f0
 const char * c6::research::Technology::GetName() const {
@@ -1146,21 +1146,9 @@ const char * c6::research::Technology::GetName() const {
 void c6::research::Technology::SetName(const char * name) {
     throw "TODO: reconstruct 0x2219600";
 }
-// XP2 pending 0x2189420
-bool c6::research::Technology::IsRepeatable() const {
-    throw "TODO: reconstruct 0x2189420";
-}
-// XP2 pending 0x2270b70
-void c6::research::Technology::SetIsRepeatable(bool repeatable) {
-    throw "TODO: reconstruct 0x2270b70";
-}
 // XP2 pending 0x2270b80
 void c6::research::Technology::SetUITreeRow(const GameCore::Optional<int> & uITreeRow) {
     throw "TODO: reconstruct 0x2270b80";
-}
-// XP2 pending 0x1fcca50
-const GameCore::Definition::BoostReferenceCollection & c6::research::Technology::GetBoostCollectionReference() const {
-    throw "TODO: reconstruct 0x1fcca50";
 }
 // XP2 pending 0x2321ef0
 void c6::research::Technology::SetBoostCollectionReference(GameCore::Definition::BoostReferenceCollection && boostCollectionReference) {
@@ -1189,14 +1177,6 @@ const GameCore::Definition::Unit * c6::research::Technology::GetEmbarkUnitRefere
 // XP2 pending 0x2321f80
 void c6::research::Technology::SetEmbarkUnitReference(const GameCore::Definition::Unit * embarkUnitReference) {
     throw "TODO: reconstruct 0x2321f80";
-}
-// XP2 pending 0x20de450
-const GameCore::Definition::Era * c6::research::Technology::GetEraReference() const {
-    throw "TODO: reconstruct 0x20de450";
-}
-// XP2 pending 0x2321fb0
-void c6::research::Technology::SetEraReference(const GameCore::Definition::Era * eraReference) {
-    throw "TODO: reconstruct 0x2321fb0";
 }
 // XP2 pending 0x21d62d0
 const GameCore::Definition::ImprovementReferenceCollection & c6::research::Technology::GetImprovementCollection() const {
@@ -1229,10 +1209,6 @@ const GameCore::Definition::PolicyReferenceCollection & c6::research::Technology
 // XP2 pending 0x2322390
 void c6::research::Technology::SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection) {
     throw "TODO: reconstruct 0x2322390";
-}
-// XP2 pending 0x252ad20
-const GameCore::Definition::TechnologyPrereqReferenceCollection & c6::research::Technology::GetPrereqTechCollection() const {
-    throw "TODO: reconstruct 0x252ad20";
 }
 // XP2 pending 0x2322680
 void c6::research::Technology::SetPrereqTechCollection(GameCore::Definition::TechnologyPrereqReferenceCollection && prereqTechCollection) {

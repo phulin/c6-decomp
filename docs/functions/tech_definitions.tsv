@@ -1,0 +1,35 @@
+rva	implementation	test	status	limits
+0x1fcca50	c6::research::Technology::GetBoostCollectionReference	tests/research.cpp CheckTechnologyDefinition	implemented	Ordered boost indices. An absent collection requests inference by the caller.
+0x1fccb90	c6::research::Boost::GetBoostReference	tests/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccc50	c6::research::Boost::GetBuildingReference	tests/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccca0	c6::research::Boost::GetUnit1Reference	tests/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccce0	c6::research::Boost::GetDistrictReference	tests/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccd00	c6::research::Boost::GetImprovementReference	tests/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccd20	c6::research::Boost::GetBoostingTechReference	tests/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccd30	c6::research::Technology::GetCollectionIndex	tests/research.cpp CheckTechnologyDefinition	implemented	-
+0x1fccd40	c6::research::Boost::GetTechnologyReference	tests/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fccdc0	c6::research::Boost::GetCivicReference	tests/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x1fcd100	c6::research::Boost::GetNumItems	tests/research.cpp CheckBoostDefinition	implemented	-
+0x1fcd180	c6::research::Boost::IsRequiresResource	tests/research.cpp CheckBoostDefinition	implemented	-
+0x1fcd1b0	c6::research::Boost::GetResourceReference	tests/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x20de450	c6::research::Technology::GetEraReference	tests/research.cpp CheckTechnologyDefinition	implemented	Resolved collection index with -1 for null.
+0x210ce20	c6::research::Technology::GetDatabaseRowId	tests/research.cpp CheckTechnologyDefinition	implemented	-
+0x2189420	c6::research::Technology::IsRepeatable	tests/research.cpp CheckTechnologyDefinition	implemented	-
+0x21d6240	c6::research::Technology::IsEmbarkAll	tests/research.cpp CheckTechnologyDefinition	implemented	-
+0x21e3a00	c6::research::Technology::GetEraType	tests/research.cpp CheckTechnologyDefinition	implemented	-
+0x22195e0	c6::research::Technology::SetEraType	tests/research.cpp CheckTechnologyDefinition	implemented	-
+0x2270b20	c6::research::Technology::SetDatabaseRowId	tests/research.cpp CheckTechnologyDefinition	implemented	-
+0x2270b40	c6::research::Technology::SetCost	tests/research.cpp CheckTechnologyDefinition	implemented	-
+0x2270b70	c6::research::Technology::SetIsRepeatable	tests/research.cpp CheckTechnologyDefinition	implemented	-
+0x2309e70	c6::research::Technology::SetCollectionIndex	tests/research.cpp CheckTechnologyDefinition	implemented	-
+0x231e890	c6::research::Technology::GetTypeName	tests/research.cpp CheckTechnologyDefinition	implemented	-
+0x2321fb0	c6::research::Technology::SetEraReference	tests/research.cpp CheckTechnologyDefinition	implemented	Resolved collection index with -1 for null.
+0x252ad20	c6::research::Technology::GetPrereqTechCollection	tests/research.cpp CheckTechnologyDefinition	implemented	Prerequisite rows projected to ordered technology indices.
+0x263d620	c6::research::Technology::IsCritical	tests/research.cpp CheckTechnologyDefinition	implemented	-
+0x2832d30	c6::research::Technology::IsBarbarianFree	tests/research.cpp CheckTechnologyDefinition	implemented	-
+0x28499a0	c6::research::Boost::GetRequirementSetId	tests/research.cpp CheckBoostDefinition	implemented	-
+0x2849bd0	c6::research::Boost::GetBoost	tests/research.cpp CheckBoostDefinition	implemented	-
+0x2849c50	c6::research::Boost::GetBoostingCivicReference	tests/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x2849ca0	c6::research::Boost::GetGovernmentTierReference	tests/research.cpp CheckBoostDefinition	implemented	Resolved collection index with -1 for null.
+0x2a81140	c6::research::Boost::GetCivicType	tests/research.cpp CheckBoostDefinition	implemented	-
+0x2baaa60	c6::research::Technology::GetEmbarkUnitType	tests/research.cpp CheckTechnologyDefinition	implemented	-

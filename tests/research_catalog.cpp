@@ -57,9 +57,9 @@ void builders(const Fixture& file) {
     auto a = catalog::BuildTechnology(t);
     auto b = catalog::BuildCivic(c);
     expect(a.row_id == 41 && a.definition.GetCost() == -12 && a.era == "ERA_B" &&
-           a.definition.repeatable && a.definition.hash == 468224264u, "technology row");
-    expect(b.row_id == 42 && b.definition.cost == 11 && b.era == "ERA_A" &&
-           !b.definition.repeatable && b.definition.hash == 3108334499u, "civic row");
+           a.definition.IsRepeatable() && a.definition.hash == 468224264u, "technology row");
+    expect(b.row_id == 42 && b.definition.GetCost() == 11 && b.era == "ERA_A" &&
+           !b.definition.IsRepeatable() && b.definition.hash == 3108334499u, "civic row");
 
     rules::Query tx(db, "SELECT 0, 1, 0, 'TECH_B'");
     rules::Query cx(db, "SELECT 13, 'CIVIC_B', 0, 1");
@@ -133,6 +133,15 @@ void load(const Fixture& file) {
     expect(culture.definitions.size() == 2 && culture.FindCivic(3108334499u) == &culture.definitions[1] &&
            culture.definitions[1].prerequisites == IDs{0} && culture.definitions[1].random_prereqs &&
            culture.definitions[1].random_costs == IDs{65,70}, "ordered civic references");
+
+    const auto& technology = techs.definitions[2];
+    const auto& civic = culture.definitions[1];
+    expect(technology.GetDatabaseRowId() == 50 && technology.GetCollectionIndex() == 2 &&
+           technology.GetEraType() == std::string{"ERA_B"} && technology.GetEraReference() == 1 &&
+           technology.IsRepeatable() && technology.GetCost() == 100, "loaded technology identity and era");
+    expect(civic.GetDatabaseRowId() == 2 && civic.GetCollectionIndex() == 1 &&
+           civic.GetEraType() == std::string{"ERA_B"} && civic.GetEraReference() == 1 &&
+           civic.IsRepeatable() && civic.GetCost() == 120, "loaded civic identity and era");
 
     techs.current_era = culture.current_era = 0;
     culture.InitializeNewGame(random);

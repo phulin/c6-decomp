@@ -40,11 +40,35 @@ struct Technology {
     std::optional<std::vector<std::int32_t>> boost_refs{};
     std::uint32_t hash = 0;
     std::string type_name{};
+    std::int32_t database_row_id = -1;
+    std::uint32_t collection_index = 0;
+    bool barbarian_free = false, critical = false, embark_all = false;
+    std::optional<std::string> embark_unit_type{};
+    std::string era_type{};
+
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const;
+    void SetDatabaseRowId(std::int32_t value);
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const;
+    void SetCollectionIndex(std::uint32_t value);
+    [[nodiscard]] const char* GetTypeName() const;
+    [[nodiscard]] bool IsBarbarianFree() const;
+    [[nodiscard]] std::int32_t GetCost() const;
+    void SetCost(std::int32_t value);
+    [[nodiscard]] bool IsCritical() const;
+    [[nodiscard]] bool IsEmbarkAll() const;
+    [[nodiscard]] const char* GetEmbarkUnitType() const;
+    [[nodiscard]] const char* GetEraType() const;
+    void SetEraType(const char* value);
+    [[nodiscard]] bool IsRepeatable() const;
+    void SetIsRepeatable(bool value);
+    [[nodiscard]] const std::optional<std::vector<std::int32_t>>& GetBoostCollectionReference() const;
+    [[nodiscard]] std::int32_t GetEraReference() const;
+    void SetEraReference(std::int32_t value);
+    [[nodiscard]] const std::vector<TechId>& GetPrereqTechCollection() const;
     void SetTechnologyType(const char* name);
     [[nodiscard]] const char* GetTechnologyType() const;
     [[nodiscard]] std::uint32_t GetTypeHash() const;
     [[nodiscard]] std::uint32_t GetTechnologyTypeHash() const;
-    [[nodiscard]] std::int32_t GetCost() const;
 
 #if 0 // XP2 scaffold
 // GameCore::Definition::Technology
@@ -62,60 +86,30 @@ public:
     GameCore::Definition::Technology & operator=(const GameCore::Definition::Technology &);
     // No separate body
     GameCore::Definition::Technology & operator=(GameCore::Definition::Technology &&);
-    // XP2 declaration 0x210ce20
-    int32 GetDatabaseRowId() const;
-    // XP2 declaration 0x2270b20
-    void SetDatabaseRowId(int32 rowId);
-    // XP2 declaration 0x1fccd30  stock catalog-id
-    uint32 GetCollectionIndex() const;
-    // XP2 declaration 0x2309e70
-    void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x231e890  stock catalog-id
-    const char * GetTypeName() const;
     // No separate body
     const char * GetAdvisorType() const;
     // XP2 declaration 0x22194c0
     void SetAdvisorType(const char * advisorType);
-    // XP2 declaration 0x2832d30  stock definition
-    bool IsBarbarianFree() const;
     // XP2 declaration 0x2270b30
     void SetIsBarbarianFree(bool barbarianFree);
-    // XP2 declaration 0x2270b40
-    void SetCost(int32 cost);
-    // XP2 declaration 0x263d620  stock definition
-    bool IsCritical() const;
     // XP2 declaration 0x2270b50
     void SetIsCritical(bool critical);
     // No separate body
     const char * GetDescription() const;
     // XP2 declaration 0x2219520
     void SetDescription(const char * description);
-    // XP2 declaration 0x21d6240  stock definition
-    bool IsEmbarkAll() const;
     // XP2 declaration 0x2270b60
     void SetIsEmbarkAll(bool embarkAll);
-    // XP2 declaration 0x2baaa60  stock definition
-    const char * GetEmbarkUnitType() const;
     // XP2 declaration 0x2219580
     void SetEmbarkUnitType(const char * embarkUnitType);
-    // XP2 declaration 0x21e3a00  stock definition
-    const char * GetEraType() const;
-    // XP2 declaration 0x22195e0
-    void SetEraType(const char * eraType);
     // XP2 declaration 0x21e39f0
     const char * GetName() const;
     // XP2 declaration 0x2219600
     void SetName(const char * name);
-    // XP2 declaration 0x2189420  stock definition
-    bool IsRepeatable() const;
-    // XP2 declaration 0x2270b70
-    void SetIsRepeatable(bool repeatable);
     // No separate body
     GameCore::Optional<int> GetUITreeRow() const;
     // XP2 declaration 0x2270b80
     void SetUITreeRow(const GameCore::Optional<int> & uITreeRow);
-    // XP2 declaration 0x1fcca50  stock definition
-    const GameCore::Definition::BoostReferenceCollection & GetBoostCollectionReference() const;
     // XP2 declaration 0x2321ef0
     void SetBoostCollectionReference(GameCore::Definition::BoostReferenceCollection && boostCollectionReference);
     // XP2 declaration 0x21d62a0
@@ -130,10 +124,6 @@ public:
     const GameCore::Definition::Unit * GetEmbarkUnitReference() const;
     // XP2 declaration 0x2321f80
     void SetEmbarkUnitReference(const GameCore::Definition::Unit * embarkUnitReference);
-    // XP2 declaration 0x20de450  stock definition
-    const GameCore::Definition::Era * GetEraReference() const;
-    // XP2 declaration 0x2321fb0
-    void SetEraReference(const GameCore::Definition::Era * eraReference);
     // XP2 declaration 0x21d62d0
     const GameCore::Definition::ImprovementReferenceCollection & GetImprovementCollection() const;
     // XP2 declaration 0x2322240
@@ -154,8 +144,6 @@ public:
     const GameCore::Definition::PolicyReferenceCollection & GetPolicyCollection() const;
     // XP2 declaration 0x2322390
     void SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection);
-    // XP2 declaration 0x252ad20  stock definition
-    const GameCore::Definition::TechnologyPrereqReferenceCollection & GetPrereqTechCollection() const;
     // XP2 declaration 0x2322680
     void SetPrereqTechCollection(GameCore::Definition::TechnologyPrereqReferenceCollection && prereqTechCollection);
     // XP2 declaration 0x21d62c0
@@ -223,6 +211,29 @@ struct Boost {
     std::int32_t boost_kind = -1, num_items = 0;
     // A supplied name preserves the original string comparison on a resolved row.
     std::optional<std::string> technology_name{};
+    std::optional<std::string> civic_name{}, requirement_set_id{};
+    bool requires_resource = false;
+    // Definition references use collection indices with -1 for null.
+    // The BoostName row is distinct from its resolved BoostValue (boost_kind).
+    std::int32_t boosting_civic = -1, boost_name = -1, building = -1, district = -1;
+    std::int32_t government_tier = -1, improvement = -1, resource = -1, unit1 = -1;
+
+    [[nodiscard]] std::int32_t GetBoost() const;
+    [[nodiscard]] const char* GetCivicType() const;
+    [[nodiscard]] std::int32_t GetNumItems() const;
+    [[nodiscard]] const char* GetRequirementSetId() const;
+    [[nodiscard]] bool IsRequiresResource() const;
+    [[nodiscard]] std::int32_t GetBoostingCivicReference() const;
+    [[nodiscard]] TechId GetBoostingTechReference() const;
+    [[nodiscard]] std::int32_t GetBoostReference() const;
+    [[nodiscard]] std::int32_t GetBuildingReference() const;
+    [[nodiscard]] std::int32_t GetCivicReference() const;
+    [[nodiscard]] std::int32_t GetDistrictReference() const;
+    [[nodiscard]] std::int32_t GetGovernmentTierReference() const;
+    [[nodiscard]] std::int32_t GetImprovementReference() const;
+    [[nodiscard]] std::int32_t GetResourceReference() const;
+    [[nodiscard]] TechId GetTechnologyReference() const;
+    [[nodiscard]] std::int32_t GetUnit1Reference() const;
     [[nodiscard]] const char* GetTechnologyType() const;
 
 #if 0 // XP2 scaffold
@@ -249,8 +260,6 @@ public:
     uint32 GetCollectionIndex() const;
     // XP2 declaration 0x22afba0
     void SetCollectionIndex(uint32 index);
-    // XP2 declaration 0x2849bd0  stock definition
-    int32 GetBoost() const;
     // XP2 declaration 0x2223770
     void SetBoost(int32 boost);
     // No separate body
@@ -273,8 +282,6 @@ public:
     const char * GetBuildingType() const;
     // XP2 declaration 0x21eb680
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x2a81140  stock definition
-    const char * GetCivicType() const;
     // XP2 declaration 0x21eb6e0
     void SetCivicType(const char * civicType);
     // No separate body
@@ -293,16 +300,10 @@ public:
     const char * GetImprovementType() const;
     // XP2 declaration 0x21eb880
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x1fcd100  stock definition
-    int32 GetNumItems() const;
     // XP2 declaration 0x2223790
     void SetNumItems(int32 numItems);
-    // XP2 declaration 0x28499a0  stock definition
-    const char * GetRequirementSetId() const;
     // XP2 declaration 0x21eb8f0
     void SetRequirementSetId(const char * requirementSetId);
-    // XP2 declaration 0x1fcd180  stock definition
-    bool IsRequiresResource() const;
     // XP2 declaration 0x22237a0
     void SetIsRequiresResource(bool requiresResource);
     // No separate body
@@ -331,48 +332,26 @@ public:
     const char * GetUnit2Type() const;
     // XP2 declaration 0x21ebaf0
     void SetUnit2Type(const char * unit2Type);
-    // XP2 declaration 0x2849c50  stock definition
-    const GameCore::Definition::Civic * GetBoostingCivicReference() const;
     // XP2 declaration 0x2284280
     void SetBoostingCivicReference(const GameCore::Definition::Civic * boostingCivicReference);
-    // XP2 declaration 0x1fccd20  stock definition
-    const GameCore::Definition::Technology * GetBoostingTechReference() const;
     // XP2 declaration 0x22842b0
     void SetBoostingTechReference(const GameCore::Definition::Technology * boostingTechReference);
-    // XP2 declaration 0x1fccb90  stock definition
-    const GameCore::Definition::BoostName * GetBoostReference() const;
     // XP2 declaration 0x2284340
     void SetBoostReference(const GameCore::Definition::BoostName * boostReference);
-    // XP2 declaration 0x1fccc50  stock definition
-    const GameCore::Definition::Building * GetBuildingReference() const;
     // XP2 declaration 0x2284370
     void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
-    // XP2 declaration 0x1fccdc0  stock definition
-    const GameCore::Definition::Civic * GetCivicReference() const;
     // XP2 declaration 0x22843a0
     void SetCivicReference(const GameCore::Definition::Civic * civicReference);
-    // XP2 declaration 0x1fccce0  stock definition
-    const GameCore::Definition::District * GetDistrictReference() const;
     // XP2 declaration 0x22843d0
     void SetDistrictReference(const GameCore::Definition::District * districtReference);
-    // XP2 declaration 0x2849ca0  stock definition
-    const GameCore::Definition::GovernmentTier * GetGovernmentTierReference() const;
     // XP2 declaration 0x2284460
     void SetGovernmentTierReference(const GameCore::Definition::GovernmentTier * governmentTierReference);
-    // XP2 declaration 0x1fccd00  stock definition
-    const GameCore::Definition::Improvement * GetImprovementReference() const;
     // XP2 declaration 0x2284490
     void SetImprovementReference(const GameCore::Definition::Improvement * improvementReference);
-    // XP2 declaration 0x1fcd1b0  stock definition
-    const GameCore::Definition::Resource * GetResourceReference() const;
     // XP2 declaration 0x22844c0
     void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
-    // XP2 declaration 0x1fccd40  stock definition
-    const GameCore::Definition::Technology * GetTechnologyReference() const;
     // XP2 declaration 0x22844f0
     void SetTechnologyReference(const GameCore::Definition::Technology * technologyReference);
-    // XP2 declaration 0x1fccca0  stock definition
-    const GameCore::Definition::Unit * GetUnit1Reference() const;
     // XP2 declaration 0x2284520
     void SetUnit1Reference(const GameCore::Definition::Unit * unit1Reference);
     // XP2 declaration 0x1fcccc0
