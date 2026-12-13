@@ -16,6 +16,7 @@ rva	implementation	test	status	limits
 0x2004f10	c6::Map::IsWrapX	tests/geometry.cpp lookup	implemented	-
 0x2004f20	c6::Map::GetGridWidth	tests/geometry.cpp lookup	implemented	-
 0x2036a60	c6::Map::GetPlotCount	tests/geometry.cpp lookup	implemented	-
+0x206f400	c6::combat::Strength::RoundedModifier	tests/combat.cpp check_round	implemented	-
 0x20a8dc0	c6::combat::MeleeUnit::IsDead	tests/combat.cpp check_apply_damage	implemented	-
 0x20a8e50	c6::Map::GetPlotIndex(PlotCoord)	tests/geometry.cpp lookup	implemented	-
 0x20f31b0	c6::Map::Plot::GetX	tests/geometry.cpp plot_access	implemented	-
@@ -35,6 +36,10 @@ rva	implementation	test	status	limits
 0x2167b50	c6::Map::WrapCoordDifference	tests/geometry.cpp deltas	implemented	-
 0x21a38c0	c6::Map::GetPlotDistance(int32_t, int32_t)	tests/geometry.cpp direction	implemented	-
 0x21a3ee0	c6::Map::GetPlotXY	tests/geometry.cpp lookup	implemented	-
+0x23508b0	c6::combat::StrengthProposal::AdjustPlayerStrengthModifier	tests/combat.cpp check_proposal	implemented	-
+0x2357770	c6::combat::AdjustUnitFlankingBonusModifier::Initialize	tests/combat.cpp check_flanking_promotion	implemented	Resolved Percent argument.
+0x23577f0	c6::combat::AdjustUnitFlankingBonusModifier::Apply	tests/combat.cpp check_flanking_promotion	implemented	-
+0x2357810	c6::combat::AdjustUnitFlankingBonusModifier::Remove	tests/combat.cpp check_flanking_promotion	implemented	-
 0x2358080	c6::combat::AdjustUnitHeal::Initialize	tests/healing.cpp instant_and_action	implemented	Resolved arguments
 0x2358100	c6::combat::AdjustUnitHeal::Apply	tests/healing.cpp instant_and_action	implemented	-
 0x2358140	c6::combat::AdjustUnitHeal::Remove	tests/healing.cpp instant_and_action	implemented	-
@@ -48,6 +53,9 @@ rva	implementation	test	status	limits
 0x235a150	c6::combat::AdjustUnitPostCombatHeal::Initialize	tests/melee_operations.cpp aftermath	implemented	Resolved arguments
 0x235a1d0	c6::combat::AdjustUnitPostCombatHeal::Apply	tests/melee_operations.cpp aftermath	implemented	-
 0x235a1f0	c6::combat::AdjustUnitPostCombatHeal::Remove	tests/melee_operations.cpp aftermath	implemented	-
+0x235b870	c6::combat::AdjustUnitSupportBonusModifier::Initialize	tests/combat.cpp check_support_promotion	implemented	Resolved Percent argument.
+0x235b8f0	c6::combat::AdjustUnitSupportBonusModifier::Apply	tests/combat.cpp check_support_promotion	implemented	-
+0x235b910	c6::combat::AdjustUnitSupportBonusModifier::Remove	tests/combat.cpp check_support_promotion	implemented	-
 0x236b9c0	c6::combat::GrantHealAfterAction::Apply	tests/healing.cpp instant_and_action	implemented	-
 0x236b9e0	c6::combat::GrantHealAfterAction::Remove	tests/healing.cpp instant_and_action	implemented	-
 0x236ba00	c6::combat::GrantHealAfterAction::SupportsRemove	tests/healing.cpp instant_and_action	implemented	-
@@ -63,16 +71,27 @@ rva	implementation	test	status	limits
 0x23a4690	c6::combat::AdjustDisableHealing::Apply	tests/healing.cpp prohibitions	implemented	-
 0x23a46d0	c6::combat::AdjustDisableHealing::Remove	tests/healing.cpp prohibitions	implemented	-
 0x23a4720	c6::combat::AdjustDisableHealing::SupportsRemove	tests/healing.cpp prohibitions	implemented	-
+0x23ca480	c6::combat::CombatProposals::ProposeCombat	tests/combat.cpp check_proposal_lifetime	implemented	Bind proposal event subscribers.
+0x23ca5d0	c6::combat::CombatProposals::ForgetCombat	tests/combat.cpp check_proposal_lifetime	implemented	Bind modifier object destruction. Unique live IDs.
+0x23ca8a0	c6::combat::CombatProposals::GetCombatInfo	tests/combat.cpp check_proposal_lifetime	implemented	Unit proposals.
+0x23ca920	c6::combat::StrengthProposal::StrengthProposal	tests/combat.cpp check_proposal, check_proposal_effects	implemented	Unit versus unit overload.
+0x23cab00	c6::combat::StrengthProposal::GetPostCombatYields	tests/combat.cpp check_proposal_effects	implemented	-
+0x23cab20	c6::combat::StrengthProposal::AddPostCombatYield	tests/combat.cpp check_proposal_effects	implemented	-
 0x23d0300	c6::governors::AdjustExtraHealGovernor::Initialize	tests/healing.cpp city_healing	implemented	Resolved arguments
 0x23d0380	c6::governors::AdjustExtraHealGovernor::Apply	tests/healing.cpp city_healing	implemented	-
 0x23d03a0	c6::governors::AdjustExtraHealGovernor::Remove	tests/healing.cpp city_healing	implemented	-
+0x24228e0	c6::combat::MeleeUnit::ChangeFlankingBonusModifier	tests/combat.cpp check_flanking_promotion	implemented	-
 0x2422dd0	c6::combat::ChangePostCombatHeal	tests/melee_operations.cpp aftermath	implemented	-
+0x2423150	c6::combat::MeleeUnit::ChangeSupportBonusModifier	tests/combat.cpp check_support_promotion	implemented	-
 0x2423e70	c6::combat::SetHealAfterAction	tests/healing.cpp instant_and_action	implemented	-
 0x2424340	c6::Hexspace::Direction::TurnAround	tests/geometry.cpp turns	implemented	-
 0x2426a30	c6::Map::GetAdjacentPlotLocation	tests/geometry.cpp direction	implemented	Directions -1 through 5
 0x24286a0	c6::religion::CityReligion::ChangeExtraReligiousHeal	tests/healing.cpp city_healing	implemented	-
 0x24287a0	c6::combat::PlayerHealing::SetNoForeignHeal	tests/healing.cpp prohibitions	implemented	-
 0x24287c0	c6::combat::PlayerHealing::SetNoNeutralHeal	tests/healing.cpp prohibitions	implemented	-
+0x2428f00	c6::combat::StrengthProposal::SetCaptureCombatUnits	tests/combat.cpp check_proposal_effects	implemented	-
+0x2428f10	c6::combat::StrengthProposal::SetCaptureUnitType	tests/combat.cpp check_proposal_effects	implemented	-
+0x242ab40	c6::combat::PostCombatYield::PostCombatYield	tests/combat.cpp check_proposal_effects	implemented	-
 0x242b700	c6::governors::Instance::ChangeExtraHeal	tests/healing.cpp city_healing	implemented	-
 0x243bb00	c6::Map::CoordRange	tests/geometry.cpp conversion	implemented	Throws on native signed division faults
 0x2662080	c6::Random::SetSynchronous	tests/random.cpp construction_and_counters	implemented	-
@@ -85,7 +104,9 @@ rva	implementation	test	status	limits
 0x2799070	c6::Map::IsPlot(uint32_t)	tests/geometry.cpp lookup	implemented	-
 0x27993b0	c6::Map::IsPlot(PlotCoord)	tests/geometry.cpp lookup	implemented	-
 0x285f8a0	c6::Map::GetDirectionToPlot(PlotCoord, PlotCoord)	tests/geometry.cpp direction	implemented	-
-0x28cf960	c6::combat::GenerateMeleeDamage	tests/combat.cpp check_melee_damage	partial	Non-air melee damage fields only. No proposals, capture or experience.
+0x28cf960	c6::combat::GenerateMeleeDamage	tests/combat.cpp check_melee_damage, check_melee_proposals	implemented	Unit exchange. Supply proposal events, experience and defender count. Capture preview text excluded.
+0x28e0600	c6::combat::StrengthProposal::CanCaptureCombatUnits	tests/combat.cpp check_proposal_effects	implemented	-
+0x28e0990	c6::combat::StrengthProposal::GetCaptureUnitType	tests/combat.cpp check_proposal_effects	implemented	-
 0x28e12c0	c6::Hexspace::Direction::TurnRight	tests/geometry.cpp turns	implemented	-
 0x28e12e0	c6::Hexspace::Direction::TurnLeft	tests/geometry.cpp turns	implemented	-
 0x2964670	c6::GetTurnYearForGame	tests/calendar.cpp test_calendar_schedule, test_calendar_range, test_live_calendar	implemented	Signed month quotient. Standard CLI rejects out-of-range months.
@@ -115,17 +136,22 @@ rva	implementation	test	status	limits
 0x2bcc770	c6::combat::CanAccessResourceForUnitHealing	tests/combat.cpp check_healing_gates	implemented	Resolved civilization exemption and resource amounts
 0x2bd8980	c6::CalculateDamage	tests/combat.cpp check_formula, check_defenses, check_random	implemented	Stock extra damage bound. Rejects a wrapped zero divisor.
 0x2bd8b80	c6::combat::CalculateUnitVsUnitDamage	tests/combat.cpp check_unit_damage	implemented	Stock damage parameters and supplied RNG or average mode
-0x2bd99d0	c6::combat::GetDefenseStrengthModifier	tests/combat.cpp check_wounds, check_melee_bonuses	partial	Non-air melee only. Additional effects and proposals supplied in aggregate.
+0x2bd99d0	c6::combat::GetDefenseStrengthModifier	tests/combat.cpp check_defense_types, check_melee_bonuses, check_wounds	implemented	Unit participants and stock parameters. Bind remaining player, religious and city queries. Preview text excluded.
 0x2bda490	c6::combat::GetStrengthReductionForDamage	tests/combat.cpp check_wounds	implemented	Stock wounded multiplier
 0x2bda540	c6::combat::GetBonusesVsOpponent	tests/combat.cpp check_melee_bonuses	implemented	Resolved barbarian status
-0x2bdb060	c6::combat::GetTerrainBonus	tests/combat.cpp check_melee_bonuses	partial	Physical melee only. Religious terrain and other combat types omitted.
+0x2bda640	c6::combat::GetAirSupportBonus	tests/combat.cpp check_air_support, check_live_support	implemented	Stock multiplier and HP. Intercept activity and resolved combat state.
+0x2bda970	c6::combat::GetAntiAirSupportBonus	tests/combat.cpp check_anti_air_support, check_live_support	implemented	Stock multiplier and HP. Resolved anti-air combat.
+0x2bdac80	c6::combat::GetAntiAirDefenseBonus	tests/combat.cpp check_anti_air_city	implemented	Supply target owning city and current city combat modifier.
+0x2bdb060	c6::combat::GetTerrainBonus	tests/combat.cpp check_melee_bonuses, check_terrain	implemented	Resolved plot, improvement, buildings, river and religious terrain queries. Stock river bonus.
 0x2bdb580	c6::combat::GetFortificationBonus	tests/combat.cpp check_melee_bonuses	implemented	Stock bonus per turn
-0x2bdb8d0	c6::combat::GetSupportBonus	tests/combat.cpp check_melee_bonuses	partial	Melee only. Caller supplies adjacent units across all layers.
+0x2bdb8d0	c6::combat::GetSupportBonus	tests/combat.cpp check_live_support, check_melee_bonuses	implemented	Live player rosters and layers or resolved adjacent units. Stock bonus.
+0x2bdc010	c6::combat::GetAdjacentLevyBonus	tests/combat.cpp check_levy, check_live_support	implemented	Live layers or resolved units with levy state.
+0x2bdc310	c6::combat::GetNumberAlliesCombatBonus	tests/combat.cpp check_allies	implemented	Resolved owner alliance count.
 0x2bdc460	c6::combat::GetUnusedMovementCombatBonus	tests/combat.cpp check_melee_bonuses	implemented	-
-0x2bdda90	c6::combat::GetFlankingBonus	tests/combat.cpp check_melee_bonuses	partial	Non-air melee only. Caller supplies adjacent units across all layers.
+0x2bdda90	c6::combat::GetFlankingBonus	tests/combat.cpp check_live_support, check_melee_bonuses	implemented	Live player rosters and layers or resolved adjacent units. Stock bonus.
 0x2bde0b0	c6::combat::GetMiscellaneousAttackBonus	tests/combat.cpp check_melee_bonuses	implemented	Resolved owned luxury count
-0x2bde220	c6::combat::GetAmphibiousAttackPenalty	tests/combat.cpp check_melee_bonuses	partial	Assumes non-air melee and a known target plot
-0x2bde530	c6::combat::GetAttackStrengthModifier	tests/combat.cpp check_wounds, check_melee_bonuses	partial	Non-air melee only. Additional effects and proposals supplied in aggregate.
+0x2bde220	c6::combat::GetAmphibiousAttackPenalty	tests/combat.cpp check_melee_bonuses, check_landing	implemented	Resolved defender plot and coastal land query. Stock penalty.
+0x2bde530	c6::combat::GetAttackStrengthModifier	tests/combat.cpp check_attack_types, check_wounds, check_melee_bonuses	implemented	Unit participants and stock parameters. Bind remaining player, religious and city queries. Preview text excluded.
 0x2be20e0	c6::DamageParameters::DamageParameters	tests/combat.cpp check_damage_parameters	implemented	-
 0x2bf4c10	c6::combat::HealUnit	tests/healing.cpp city_healing, prohibitions, tests/combat.cpp check_healing_gates, check_healing_rates	implemented	Stock rates. Caller binds the plot, city and governor stores and supplies territory, resource queries and event subscribers.
 0x2bf55a0	c6::combat::PlayerHealing::IsNoForeignHeal	tests/healing.cpp prohibitions	implemented	-

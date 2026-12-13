@@ -3,11 +3,14 @@
 #include "c6/geometry.hpp"
 
 #include <cstdint>
+#include <functional>
 #include <iosfwd>
 #include <optional>
 #include <vector>
 
 namespace c6 {
+
+namespace initialization { struct UnitContainer; struct GrantPlayer; }
 
 class Random;
 
@@ -106,7 +109,7 @@ struct HealthReligionModifiers {
 // Supply the converted dynamic property if present.
 std::int32_t GetMaxDamage(std::optional<std::int32_t> override_value);
 
-// Resolved unit and owner inputs for non-air melee combat.
+// Resolved unit and owner inputs for unit combat.
 struct MeleeUnit {
     std::int32_t owner = 0;
     std::uint32_t id = 0;
@@ -148,6 +151,14 @@ struct MeleeUnit {
     std::int32_t religious_strength = 0;
     HealingModifiers healing{};
     HealthReligionModifiers religious_healing{};
+
+    // When absent, infer sea or land from the healing domain flag.
+    std::optional<std::int32_t> domain{};
+    [[nodiscard]] std::int32_t combat_domain() const { return domain.value_or(naval_domain ? 0 : 2); }
+
+    std::int32_t per_adjacent_levy = 0, per_ally = 0, alliances = 0;
+    void ChangeFlankingBonusModifier(std::int32_t delta);
+    void ChangeSupportBonusModifier(std::int32_t delta);
 
     [[nodiscard]] const HealingModifiers& GetHealthModifiers() const;
     [[nodiscard]] const HealthReligionModifiers& GetHealthReligionModifiers() const;
@@ -220,12 +231,36 @@ struct HealingContext : PlayerHealing {
 bool CanAccessResourceForUnitHealing(const HealingResource& resource);
 void HealUnit(MeleeUnit* unit, const HealingContext& context, HealthEffects& effects);
 
+enum class CombatType : std::uint32_t {
+    none = UINT32_MAX, melee = 0x2ca3edd1, ranged = 0x2ec4ce4d,
+    air = 0x46a0d8c5, bombard = 0x4fc9163d, religious = 0x5e2f7468
+};
+
 struct AdjacentUnit {
     std::int32_t owner;
     std::uint32_t id;
     bool combat;
     bool air;
     bool embarked;
+    bool intercepting = false;
+    std::int32_t damage = 0, anti_air = 0;
+    bool levied = false;
+};
+
+// The target of an interception can differ from the defending unit's plot.
+struct CombatMap {
+    const Map& map;
+    const initialization::UnitContainer& occupants;
+    std::function<initialization::GrantPlayer*(std::int32_t)> player;
+    PlotCoord attacker, defender, target;
+};
+
+struct CombatProposals;
+
+// Callees whose player or map state is managed outside the strength rules.
+enum class Bonus {
+    territory, religious_flanking, religious_support, holy_cities, neighbor,
+    military_policies, diplomatic, espionage, city, friendly_city, player_religion
 };
 
 struct MeleeContext {
@@ -237,10 +272,24 @@ struct MeleeContext {
     std::vector<std::int32_t> building_defenses;
     std::vector<AdjacentUnit> adjacent_to_defender;
 
-    // Already evaluated bonuses outside the implemented rules, including proposals.
+    // Additional signed Q8 effects for callers without individual bindings.
     std::int32_t other_attack_q8 = 0;
     std::int32_t other_defense_q8 = 0;
     bool pass_results_to_modifiers = true;
+    const CombatMap* world = nullptr;
+    CombatType type = CombatType::melee;
+    bool has_target_plot = true, has_attacker_plot = true, has_defender_plot = true;
+    std::int32_t religious_terrain = 0; // GetReligiousTerrainBonus in whole points.
+    std::vector<AdjacentUnit> adjacent_to_attacker{};
+    std::optional<std::int32_t> target_city_owner{};
+    std::int32_t city_anti_air = 0;
+    // Returns signed Q8. The boolean distinguishes attack from defense.
+    std::function<std::int32_t(Bonus, const MeleeUnit&, const MeleeUnit&, CombatType, bool)> bonus{};
+    CombatProposals* proposals = nullptr;
+    std::uint32_t proposal_id = 0; // Already proposed for the two modifier entry points.
+    // Melee result callbacks in native order. XP arguments are attacking and kill.
+    std::function<std::int32_t(bool, bool)> experience{};
+    std::function<std::uint32_t()> defender_count{};
 };
 
 // Bonus and penalty helpers return raw signed Q8.
@@ -249,6 +298,11 @@ std::int32_t GetFortificationBonus(const MeleeUnit& defender);
 std::int32_t GetTerrainBonus(const MeleeUnit& attacker, const MeleeContext& context);
 std::int32_t GetFlankingBonus(const MeleeUnit& attacker, const MeleeContext& context);
 std::int32_t GetSupportBonus(const MeleeUnit& defender, const MeleeContext& context);
+std::int32_t GetAirSupportBonus(const MeleeUnit& defender, const MeleeContext& context);
+std::int32_t GetAntiAirSupportBonus(const MeleeUnit& defender, const MeleeContext& context);
+std::int32_t GetAntiAirDefenseBonus(const MeleeUnit& defender, const MeleeContext& context);
+std::int32_t GetAdjacentLevyBonus(const MeleeUnit& unit, const MeleeContext& context, bool attacking);
+std::int32_t GetNumberAlliesCombatBonus(const MeleeUnit& unit);
 std::int32_t GetMiscellaneousAttackBonus(const MeleeUnit& attacker);
 std::int32_t GetAmphibiousAttackPenalty(const MeleeUnit& attacker, const MeleeContext& context);
 std::int32_t GetUnusedMovementCombatBonus(const MeleeUnit& unit);
@@ -266,9 +320,12 @@ struct MemberDamage {
 struct MeleeDamage {
     MemberDamage attacker;
     MemberDamage defender;
+    std::int32_t attacker_max = 0, defender_max = 0;
+    std::int32_t attacker_xp = 0, defender_xp = 0;
+    bool advances = false, retaliates = false;
 };
 
-// Damage fields only. Does not validate the attack or apply its results.
+// Calculates the exchange. Does not validate the attack or apply its results.
 MeleeDamage GenerateMeleeDamage(const MeleeUnit& attacker, const MeleeUnit& defender,
                                 const MeleeContext& context, Random* random = nullptr);
 

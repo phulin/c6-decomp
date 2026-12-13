@@ -1,4 +1,6 @@
 #include "c6/combat.hpp"
+#include "c6/combat_strength.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/random.hpp"
 
 #include <cstdint>
@@ -159,6 +161,439 @@ void check_melee_bonuses()
     unit.delayed_death = true;
     check(GetAttackStrengthModifier(unit, {}, context) == 0 && GetAttackStrengthModifier({}, unit, context) == 0,
           "delayed death on either side cancels attack modifier");
+}
+
+void check_landing()
+{
+    using namespace c6::combat;
+    MeleeUnit unit{};
+    unit.embarked = true;
+    MeleeContext context{};
+    context.coastal_land = true;
+    unit.domain = 1;
+    check(GetAmphibiousAttackPenalty(unit, context) == 0, "air units ignore landing penalty");
+    unit.domain = 2;
+    context.has_defender_plot = false;
+    check(GetAmphibiousAttackPenalty(unit, context) == 0, "missing defender plot");
+    context.has_defender_plot = true;
+    context.type = CombatType::ranged;
+    check(GetAmphibiousAttackPenalty(unit, context) == 0, "landing penalty is melee only");
+    context.type = CombatType::melee;
+    unit.can_fight_embarked = true;
+    check(GetAmphibiousAttackPenalty(unit, context) == 0, "fights while embarked");
+}
+
+void check_terrain()
+{
+    using namespace c6::combat;
+    MeleeContext context{};
+    context.plot_defense = -3;
+    context.improvement_defense = 4;
+    context.river_crossing = true;
+    context.religious_terrain = -6;
+    context.type = CombatType::religious;
+    check(GetTerrainBonus({}, context) == -1536, "signed religious terrain replaces physical bonuses");
+    context.has_target_plot = false;
+    check(GetTerrainBonus({}, context) == 0, "missing target before religious terrain");
+    context.type = static_cast<CombatType>(0x61c414a2); // COMBAT_ICBM
+    context.has_target_plot = true;
+    check(GetTerrainBonus({}, context) == 256, "ICBM uses physical terrain without the river");
+    context.has_target_plot = false;
+    context.type = CombatType::bombard;
+    check(GetTerrainBonus({}, context) == 0, "missing target before physical terrain");
+    context.has_target_plot = true;
+    check(GetTerrainBonus({}, context) == 256, "no river in bombard combat");
+    context.type = CombatType::melee;
+    context.has_attacker_plot = false;
+    check(GetTerrainBonus({}, context) == 256, "no crossing from absent plot");
+}
+
+void check_live_support()
+{
+    using namespace c6::combat;
+    c6::Map map{4, 3, true, false};
+    c6::initialization::UnitContainer occupants;
+    c6::research::GameTechs techs;
+    c6::civics::GameCulture culture;
+    c6::policies::Rules policies;
+    c6::initialization::GrantPlayer owner{c6::Treasury{1}, c6::religion::PlayerReligion{1},
+        c6::research::PlayerTechs{techs}, c6::civics::PlayerCulture{culture},
+        c6::policies::PlayerPolicies{policies}};
+    const c6::PlotCoord center{0, 0}, across_seam{3, 0};
+    CombatMap world{map, occupants, [&](int id) { return id == 1 ? &owner : nullptr; },
+                    {1, 0}, center, {2, 2}};
+    MeleeContext context{};
+    context.world = &world;
+    MeleeUnit unit{.owner = 1, .id = 4, .combat_adjacency = true};
+    for (auto id : {4u, 5u, 6u, 7u}) {
+        owner.units.emplace(id, c6::initialization::StartingUnit{1, 0, id});
+        auto& mover = owner.movement.units[id];
+        mover.ranged_combat = 13;
+        mover.domain = id == 6 ? 1 : 2;
+        mover.embarked = id == 7;
+        occupants.AddUnit({1, id}, across_seam, 8, map);
+    }
+    // Repeated slot through a stale serial on a separate layer still counts.
+    occupants.AddUnit({1, 0x10005}, across_seam, 11, map);
+    occupants.AddUnit({1, 8}, across_seam, 11, map);
+    occupants.AddUnit({-1, 5}, across_seam, 11, map);
+    occupants.AddUnit({1, UINT32_MAX}, across_seam, 11, map);
+    occupants.AddUnit({9, 5}, across_seam, 11, map);
+    check(GetSupportBonus(unit, context) == 8 * 256, "all layers, stale serial, air and embarked");
+    owner.units.at(6).health.anti_air_combat = 4;
+    owner.units.at(6).health.damage = 50;
+    owner.movement.units.at(6).activity = c6::skip_turn::intercept;
+    check(!GetAirSupportBonus(unit, context), "interception uses the target neighborhood");
+    occupants.AddUnit({1, 6}, {2, 1}, 9, map);
+    check(GetAirSupportBonus(unit, context) == 640 && GetAntiAirSupportBonus(unit, context) == 640,
+          "separate target, live activity and roster health");
+    owner.units.at(5).levied = true;
+    unit.per_adjacent_levy = 1;
+    check(GetAdjacentLevyBonus(unit, context, false) == 512 &&
+          GetAdjacentLevyBonus(unit, context, true) == 0, "live levy around defender only");
+    context.type = CombatType::bombard;
+    check(GetSupportBonus(unit, context) == 0, "no physical support outside melee");
+    check(GetFlankingBonus(unit, context) == 0, "no flanking outside melee");
+    context.type = CombatType::melee;
+    check(GetFlankingBonus(unit, context) == 4 * 256, "flankers exclude air and embarked");
+    owner.movement.units.at(5).ranged_combat = 0;
+    check(GetFlankingBonus(unit, context) == 0, "live combat eligibility");
+    owner.movement.units.at(5).combat = 10;
+    unit.domain = 1;
+    check(GetFlankingBonus(unit, context) == 0, "no air attacker flanking");
+    unit.domain = 2;
+    context.has_defender_plot = false;
+    check(GetFlankingBonus(unit, context) == 0, "missing target excludes flanking");
+}
+
+void check_flanking_promotion()
+{
+    using namespace c6::combat;
+    MeleeUnit unit{};
+    unit.ChangeFlankingBonusModifier(i32_min);
+    unit.ChangeFlankingBonusModifier(-1);
+    check(unit.flanking_percent == i32_max, "Flanking percentage wraps");
+    unit.flanking_percent = 0;
+    AdjustUnitFlankingBonusModifier effect;
+    check(effect.Initialize(-257) && effect.amount == -2, "Flanking signed Percent");
+    check(effect.Apply(unit) && unit.flanking_percent == -2, "Flanking promotion applies");
+    check(effect.Remove(unit) && unit.flanking_percent == -2, "Flanking nonzero removal adds zero");
+    check(effect.Initialize({}) && effect.Remove(unit) && unit.flanking_percent == -1,
+          "Flanking absent amount defaults to zero, removal adds one");
+}
+
+void check_support_promotion()
+{
+    using namespace c6::combat;
+    MeleeUnit unit{};
+    unit.ChangeSupportBonusModifier(i32_min);
+    unit.ChangeSupportBonusModifier(-1);
+    check(unit.support_percent == i32_max, "Support percentage wraps");
+    unit.support_percent = 0;
+    AdjustUnitSupportBonusModifier effect;
+    check(effect.Initialize(-257) && effect.amount == -2, "Support signed Percent");
+    check(effect.Apply(unit) && unit.support_percent == -2, "Support promotion applies");
+    check(effect.Remove(unit) && unit.support_percent == -2, "Support nonzero removal adds zero");
+    check(effect.Initialize({}) && effect.Remove(unit) && unit.support_percent == -1,
+          "Support absent amount defaults to zero, removal adds one");
+}
+
+void check_proposal()
+{
+    using namespace c6::combat;
+    MeleeUnit attacker{.owner = 3}, defender{.owner = 5};
+    c6::Map::Plot plot{4, {1, 1}};
+    StrengthProposal p{attacker, defender, &plot, CombatType::air};
+    check(p.attacker == &attacker && p.defender == &defender && p.plot == &plot &&
+          p.type == CombatType::air && !p.attacking_district_owner && !p.attack && !p.defense,
+          "proposal starts with participants and zero adjustments");
+    p.AdjustPlayerStrengthModifier(3, i32_max);
+    p.AdjustPlayerStrengthModifier(3, 1);
+    p.AdjustPlayerStrengthModifier(5, 3);
+    p.AdjustPlayerStrengthModifier(4, -4);
+    check(p.attack == i32_min && p.defense == -1, "all non-attacking players adjust defense");
+}
+
+void check_proposal_lifetime()
+{
+    using namespace c6::combat;
+    MeleeUnit unit{};
+    StrengthProposal input{unit, unit, nullptr, CombatType::melee};
+    CombatProposals proposals;
+    std::string events;
+    proposals.proposed = [&](auto id, StrengthProposal& p) {
+        check(proposals.GetCombatInfo(id) == &p, "insert before dispatch");
+        events += 'P';
+        if (id == 1) {
+            check(proposals.ProposeCombat(input) == 2, "nested proposal");
+            p.AdjustPlayerStrengthModifier(0, 7);
+        }
+    };
+    proposals.destroyed = [&](auto id, StrengthProposal& p) {
+        check(!proposals.GetCombatInfo(id) && p.attack == (id == 1 ? 7 : 0),
+              "unlinked but alive during destruction");
+        events += 'D';
+    };
+    check(proposals.ProposeCombat(input) == 1 && proposals.GetCombatInfo(1)->attack == 7 &&
+          !input.attack, "proposal owns a copy");
+    proposals.ForgetCombat(1);
+    proposals.ForgetCombat(1);
+    check(events == "PPD" && proposals.GetCombatInfo(2), "missing id is a no-op");
+    proposals.ForgetCombat(2);
+    check(events == "PPDD" && !proposals.GetCombatInfo(2), "remaining object removed");
+}
+
+void check_air_support()
+{
+    using namespace c6::combat;
+    MeleeUnit defender{.owner = 2, .id = 3};
+    MeleeContext context{};
+    context.adjacent_to_defender = {
+        {2, 3, true, true, false, true}, {4, 6, true, true, false, true},
+        {2, 7, false, true, false, true}, {2, 8, true, true, false, false},
+        {2, 9, true, false, false, true}, {2, 10, true, true, false, true, 10},
+        {2, 11, true, true, false, true, 50},
+    };
+    check(GetAirSupportBonus(defender, context) == (231 + 128) * 5, "other owned interceptors by health");
+    context.has_target_plot = false;
+    check(GetAirSupportBonus(defender, context) == 0, "missing air target");
+}
+
+void check_anti_air_support()
+{
+    using namespace c6::combat;
+    MeleeUnit defender{.owner = 2, .id = 3};
+    MeleeContext context{};
+    context.adjacent_to_defender = {
+        {2, 3, true, false, false, false, 0, 5}, {1, 3, false, false, false, false, 0, 5},
+        {2, 4, true, true, false, true, 0, -4}, {2, 5, false, false, true, false, 25, 1},
+        {2, 6, true, false, false, false, 110, 2},
+    };
+    check(GetAntiAirSupportBonus(defender, context) == (192 - 25) * 5,
+          "anti-air checks strength only, no health clamp");
+    context.has_target_plot = false;
+    check(GetAntiAirSupportBonus(defender, context) == 0, "missing anti-air target");
+}
+
+void check_anti_air_city()
+{
+    using namespace c6::combat;
+    MeleeUnit defender{.owner = 2};
+    MeleeContext context{};
+    context.target_city_owner = 2;
+    context.city_anti_air = -4;
+    check(GetAntiAirDefenseBonus(defender, context) == 0, "requires positive anti-air");
+    defender.anti_air_combat = 1;
+    check(GetAntiAirDefenseBonus(defender, context) == -1024, "signed city modifier");
+    context.target_city_owner = 1;
+    check(GetAntiAirDefenseBonus(defender, context) == 0, "foreign city");
+    context.target_city_owner.reset();
+    check(GetAntiAirDefenseBonus(defender, context) == 0, "no owning city");
+}
+
+void check_levy()
+{
+    using namespace c6::combat;
+    MeleeUnit unit{.owner = 2, .id = 3};
+    unit.per_adjacent_levy = -2;
+    MeleeContext context{};
+    context.adjacent_to_attacker = {
+        {.owner = 2, .id = 3, .combat = true, .air = false, .embarked = false, .levied = true},
+        {.owner = 2, .id = 4, .combat = false, .air = false, .embarked = false, .levied = true},
+        {.owner = 2, .id = 5, .combat = true, .air = false, .embarked = false, .levied = false},
+        {.owner = 1, .id = 6, .combat = true, .air = false, .embarked = false, .levied = true},
+        {.owner = 2, .id = 7, .combat = true, .air = true, .embarked = true, .levied = true},
+    };
+    check(GetAdjacentLevyBonus(unit, context, true) == -512 &&
+          GetAdjacentLevyBonus(unit, context, false) == 0, "levies counted around own plot");
+}
+
+void check_allies()
+{
+    using namespace c6::combat;
+    MeleeUnit unit{.owner = -1};
+    unit.alliances = 2;
+    unit.per_ally = -4;
+    check(GetNumberAlliesCombatBonus(unit) == 0, "no player");
+    unit.owner = 2;
+    check(GetNumberAlliesCombatBonus(unit) == -2048, "signed alliance bonus");
+    unit.alliances = -1;
+    check(GetNumberAlliesCombatBonus(unit) == 0, "nonpositive alliance count");
+}
+
+void check_attack_types()
+{
+    using namespace c6::combat;
+    MeleeUnit a{.owner = 1}, d{.owner = 2};
+    MeleeContext context{};
+    context.type = CombatType::bombard;
+    check(!GetAttackStrengthModifier(&a, nullptr, context) &&
+          !GetAttackStrengthModifier(nullptr, &d, context) &&
+          GetAttackStrengthModifier(&a, &d, context) == -17 * 256, "nullable attack lookup");
+    check(GetAttackStrengthModifier(a, d, context) == -17 * 256, "bombard against land");
+    d.naval_domain = true;
+    check(GetAttackStrengthModifier(a, d, context) == 0, "bombard against sea");
+    context.type = CombatType::ranged;
+    check(GetAttackStrengthModifier(a, d, context) == -17 * 256, "land ranged against sea");
+    a.domain = 3;
+    check(GetAttackStrengthModifier(a, d, context) == 0, "non-land ranged against sea");
+    context.type = CombatType::religious;
+    a.embarked = context.coastal_land = true;
+    a.alliances = 2;
+    a.per_ally = 1;
+    CombatProposals proposals;
+    context.proposals = &proposals;
+    StrengthProposal p{a, d, nullptr, context.type};
+    p.attack = -3;
+    p.defense = 7;
+    context.proposal_id = proposals.ProposeCombat(p);
+    std::vector<Bonus> calls;
+    context.bonus = [&](Bonus kind, const auto& unit, const auto& opponent, CombatType type, bool attacking) {
+        check(&unit == &a && &opponent == &d && type == CombatType::religious && attacking,
+              "attack bonus arguments");
+        calls.push_back(kind);
+        return 1;
+    };
+    check(GetAttackStrengthModifier(a, d, context) == -246, "fractional effects and attack proposal");
+    check(calls == std::vector{Bonus::territory, Bonus::religious_flanking, Bonus::holy_cities,
+          Bonus::neighbor, Bonus::military_policies, Bonus::diplomatic, Bonus::espionage,
+          Bonus::city, Bonus::friendly_city, Bonus::player_religion}, "attack callee order");
+    proposals.ForgetCombat(context.proposal_id);
+    check(GetAttackStrengthModifier(a, d, context) == 522, "forgotten proposal contributes zero");
+    calls.clear();
+    d.delayed_death = true;
+    check(!GetAttackStrengthModifier(a, d, context) && calls.empty(), "reject before bonus calls");
+}
+
+void check_defense_types()
+{
+    using namespace c6::combat;
+    MeleeUnit a{.owner = 1, .barbarian = true}, d{.owner = 2, .id = 3};
+    d.versus_barbarian = 2;
+    d.fortify_turns = 1;
+    d.anti_air_combat = 4;
+    d.domain = a.domain = 1;
+    MeleeContext context{};
+    context.type = CombatType::air;
+    context.target_city_owner = 2;
+    context.city_anti_air = 6;
+    context.plot_defense = 8;
+    context.adjacent_to_defender = {{2, 1, true, true, false, true, 25, 0},
+                                    {2, 2, false, false, false, false, 50, 7}};
+    CombatProposals proposals;
+    context.proposals = &proposals;
+    StrengthProposal p{a, d, nullptr, context.type};
+    p.attack = -4;
+    p.defense = 1;
+    context.proposal_id = proposals.ProposeCombat(p);
+    std::vector<Bonus> calls;
+    context.bonus = [&](Bonus kind, const auto& unit, const auto& opponent, CombatType, bool attacking) {
+        check(&unit == &d && &opponent == &a && !attacking, "defense bonus arguments");
+        calls.push_back(kind);
+        return -1;
+    };
+    check(GetDefenseStrengthModifier(d, a, context) == 3 * 256 + 960 && calls.empty(),
+          "air support precedes anti-air, keeps opponent and proposal");
+    d.domain = 2;
+    check(GetDefenseStrengthModifier(d, a, context) == 9 * 256 + 640 && calls.empty(),
+          "anti-air support and owning city replace ordinary defense");
+    d.anti_air_combat = 0;
+    check(GetDefenseStrengthModifier(d, a, context) == 14 * 256 - 9, "ordinary defender against air");
+    calls.clear();
+    context.type = CombatType::religious;
+    context.religious_terrain = 5;
+    check(GetDefenseStrengthModifier(d, a, context) == 11 * 256 - 10, "religious defense and support");
+    check(calls == std::vector{Bonus::territory, Bonus::religious_support, Bonus::holy_cities,
+          Bonus::neighbor, Bonus::military_policies, Bonus::diplomatic, Bonus::espionage,
+          Bonus::city, Bonus::friendly_city, Bonus::player_religion}, "defense callee order");
+    calls.clear();
+    d.embarked = true;
+    check(!GetDefenseStrengthModifier(d, a, context) && calls.empty(), "embarked before proposal");
+    context.pass_results_to_modifiers = false;
+    d.formation_class = FormationClass::support;
+    check(!GetDefenseStrengthModifier(d, a, context) && calls.empty(), "support gate before proposal");
+}
+
+void check_melee_proposals()
+{
+    using namespace c6::combat;
+    MeleeUnit a{.owner = 0, .combat = 20}, d{.owner = 1, .combat = 20};
+    d.max_damage = 160;
+    d.damage = 90;
+    c6::Random random;
+    random.Initialize(123456);
+    CombatProposals proposals;
+    c6::Map map{4, 3, false, false};
+    c6::initialization::UnitContainer occupants;
+    CombatMap world{map, occupants, {}, {0, 0}, {1, 0}, {1, 0}};
+    MeleeContext context{};
+    context.world = &world;
+    context.type = CombatType::ranged;
+    context.proposals = &proposals;
+    context.other_attack_q8 = 128;
+    std::string events;
+    proposals.proposed = [&](auto, StrengthProposal& p) {
+        check(!random.calls && p.type == CombatType::melee && p.plot == map.GetPlot(1, 0),
+              "melee proposal before rolls at combat location");
+        p.AdjustPlayerStrengthModifier(0, 3);
+        p.AdjustPlayerStrengthModifier(1, 2);
+        events += 'P';
+    };
+    proposals.destroyed = [&](auto, StrengthProposal&) {
+        check(random.calls == 2, "forget follows both damage rolls");
+        events += 'F';
+    };
+    context.experience = [&](bool attacking, bool kill) {
+        check(!proposals.GetCombatInfo(1) && kill == (d.formation_class != FormationClass::civilian),
+              "both awards use defender damage against global cap");
+        events += attacking ? 'A' : 'D';
+        return attacking ? 5 : 3;
+    };
+    context.defender_count = [&] { events += 'C'; return 2; };
+    auto result = GenerateMeleeDamage(a, d, context, &random);
+    check(events == "PFDAC" && result.attacker.strength.modifier_q8 == 4 * 256 &&
+          result.defender.strength.modifier_q8 == -7 * 256 && result.defender.final_damage_to < 160,
+          "proposal read by both sides, rounded storage, ordered callbacks");
+    check(!result.advances && result.retaliates && result.attacker_max == 100 &&
+          result.defender_max == 160 && result.attacker_xp == 5 && result.defender_xp == 3,
+          "melee result fields");
+    d.formation_class = FormationClass::civilian;
+    events.clear();
+    context.defender_count = [&] { events += 'C'; return 1; };
+    result = GenerateMeleeDamage(a, d, context, &random);
+    check(events == "DAC" && random.calls == 2 && result.advances && result.retaliates &&
+          !result.defender.final_damage_to, "civilian skips proposals and rolls, keeps result tail");
+}
+
+void check_proposal_effects()
+{
+    using namespace c6::combat;
+    MeleeUnit attacker{.owner = 1}, defender{.owner = 2};
+    StrengthProposal p{attacker, defender, nullptr, CombatType::melee};
+    check(!p.CanCaptureCombatUnits() && p.GetCaptureUnitType() == -1 &&
+          p.GetPostCombatYields(1).empty() && p.GetPostCombatYields(2).empty(), "empty capture and yields");
+    p.SetCaptureUnitType(5);
+    p.SetCaptureCombatUnits(true);
+    check(p.CanCaptureCombatUnits() && p.GetCaptureUnitType() == 5, "independent capture fields");
+    const PostCombatYield row{3, -4, 5, 6};
+    check(row.yield == 3 && row.percent_defeated_strength == -4 && row.earlier_era_only == 5 &&
+          row.religious == 6, "post-combat row retains integer fields");
+    p.AddPostCombatYield(1, 5, -3, true, false);
+    p.AddPostCombatYield(1, 5, 6, false, true);
+    p.AddPostCombatYield(-1, 8, 1, true, true);
+    const auto& attack = p.GetPostCombatYields(1);
+    const auto& defense = p.GetPostCombatYields(2);
+    check(attack.size() == 2 && attack[0].percent_defeated_strength == -3 && attack[0].earlier_era_only &&
+          attack[1].religious && defense.size() == 1 && defense[0].yield == 8,
+          "append in order and route all non-attacking players to defense");
+}
+
+void check_round()
+{
+    using namespace c6::combat;
+    check(Strength{0, 128}.RoundedModifier() == 1 && Strength{0, -128}.RoundedModifier() == 0 &&
+          Strength{0, -129}.RoundedModifier() == -1 && Strength{0, i32_max}.RoundedModifier() == 8388608,
+          "Q8 ties round upward after the arithmetic shift");
 }
 
 void check_unit_damage()
@@ -614,6 +1049,23 @@ int main()
         check_base_strength();
         check_wounds();
         check_melee_bonuses();
+        check_landing();
+        check_terrain();
+        check_live_support();
+        check_flanking_promotion();
+        check_support_promotion();
+        check_proposal();
+        check_proposal_lifetime();
+        check_air_support();
+        check_anti_air_support();
+        check_anti_air_city();
+        check_levy();
+        check_allies();
+        check_attack_types();
+        check_defense_types();
+        check_melee_proposals();
+        check_proposal_effects();
+        check_round();
         check_unit_damage();
         check_melee_damage();
         check_apply_damage();

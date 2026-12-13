@@ -1,4 +1,7 @@
 #include "c6/combat.hpp"
+#include "c6/combat_strength.hpp"
+#include "c6/fortify.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/random.hpp"
 
 #include <algorithm>
@@ -160,21 +163,47 @@ std::int32_t health_and_fuel(const MeleeUnit& unit)
     return modifier;
 }
 
+enum class Center { attacker, defender, target };
+
+template<class Visit>
+void visit_neighbors(const MeleeContext& context, Center center, Visit visit)
+{
+    if (!context.world) {
+        const auto& units = center == Center::attacker ? context.adjacent_to_attacker
+                                                        : context.adjacent_to_defender;
+        for (const auto& unit : units) visit(unit);
+        return;
+    }
+    const auto& world = *context.world;
+    const auto origin = center == Center::attacker ? world.attacker
+        : center == Center::target ? world.target : world.defender;
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto* plot = world.map.GetAdjacentPlot(origin, direction);
+        if (!plot) continue;
+        for (int layer = 0; layer < world.occupants.GetLayerCount(); ++layer) {
+            for (const auto key : world.occupants.GetUnitsByIndex(plot->location, layer)) {
+                const NotificationTarget id{static_cast<std::int16_t>(key.owner), 0, key.id};
+                if (!id.IsValid()) continue;
+                auto* player = world.player(id.owner);
+                const auto* unit = player ? player->FindByID(id.id) : nullptr;
+                if (!unit) continue;
+                const auto& mover = player->movement.units.at(unit->id);
+                visit(AdjacentUnit{unit->owner, unit->id, fortify::IsCombat(mover), mover.GetDomain() == 1,
+                                   mover.IsEmbarked(), mover.activity == skip_turn::intercept,
+                                   unit->health.damage, unit->health.anti_air_combat, unit->levied});
+            }
+        }
+    }
+}
+
 std::int32_t adjacency_bonus(const MeleeUnit& unit, const MeleeContext& context, bool flanking)
 {
-    if (!unit.combat_adjacency) {
-        return 0;
-    }
     std::int32_t count = 0;
-    for (const auto& neighbor : context.adjacent_to_defender) {
-        if (neighbor.owner != unit.owner || neighbor.id == unit.id || !neighbor.combat) {
-            continue;
-        }
-        if (flanking && (neighbor.air || neighbor.embarked)) {
-            continue;
-        }
+    visit_neighbors(context, Center::defender, [&](const AdjacentUnit& neighbor) {
+        if (neighbor.owner != unit.owner || neighbor.id == unit.id || !neighbor.combat) return;
+        if (flanking && (neighbor.air || neighbor.embarked)) return;
         count = add(count, 1);
-    }
+    });
     if (count <= 0) {
         return 0;
     }
@@ -186,9 +215,68 @@ std::int32_t adjacency_bonus(const MeleeUnit& unit, const MeleeContext& context,
 
 } // namespace
 
+// Linux XP2 RVA 0x206f400
 std::int32_t Strength::RoundedModifier() const
 {
     return (modifier_q8 >> 8) + ((modifier_q8 >> 7) & 1);
+}
+
+// Linux XP2 RVA 0x23ca920
+StrengthProposal::StrengthProposal(const MeleeUnit& a, const MeleeUnit& d,
+                                   const Map::Plot* target, CombatType combat)
+    : ProposedCombat{&a, std::nullopt, &d}, plot(target), type(combat)
+{
+}
+
+// Linux XP2 RVA 0x23cab00
+const std::vector<PostCombatYield>& StrengthProposal::GetPostCombatYields(std::int32_t player) const
+{
+    return PlayerIsAttacking(player) ? attack_yields : defense_yields;
+}
+
+// Linux XP2 RVA 0x23cab20
+void StrengthProposal::AddPostCombatYield(std::int32_t player, std::int32_t yield, std::int32_t percent,
+                                          bool earlier_era_only, bool religious)
+{
+    auto& list = PlayerIsAttacking(player) ? attack_yields : defense_yields;
+    list.emplace_back(yield, percent, earlier_era_only, religious);
+}
+
+// Linux XP2 RVA 0x23508b0
+void StrengthProposal::AdjustPlayerStrengthModifier(std::int32_t player, std::int32_t amount)
+{
+    auto& value = PlayerIsAttacking(player) ? attack : defense;
+    value = add(value, amount);
+}
+
+// Linux XP2 RVA 0x23ca480
+CombatProposals::Id CombatProposals::ProposeCombat(const StrengthProposal& combat)
+{
+    const Id id = ++serial_;
+    auto object = std::make_shared<StrengthProposal>(combat);
+    active_.emplace_back(id, object);
+    if (proposed) proposed(id, *object);
+    return id;
+}
+
+// Linux XP2 RVA 0x23ca8a0
+const StrengthProposal* CombatProposals::GetCombatInfo(Id id) const
+{
+    for (const auto& [key, info] : active_) {
+        if (key == id) return info.get();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23ca5d0
+void CombatProposals::ForgetCombat(Id id)
+{
+    const auto it = std::find_if(active_.begin(), active_.end(),
+                                 [id](const auto& entry) { return entry.first == id; });
+    if (it == active_.end()) return;
+    auto object = std::move(it->second);
+    active_.erase(it);
+    if (destroyed) destroyed(id, *object);
 }
 
 // Linux XP2 RVA 0x2bd8b80
@@ -271,11 +359,13 @@ bool DoDelayedDeath(MeleeUnit& unit, DeathEffects& effects)
     return true;
 }
 
+// Linux XP2 RVA 0x2c287a0
 std::int32_t MeleeUnit::GetEraStrengthModifier() const
 {
     return era ? multiply(strength_per_era, era->chronology_index) : 0;
 }
 
+// Linux XP2 RVA 0x2c285d0
 std::int32_t MeleeUnit::GetCombat(bool ignore_embarkation) const
 {
     auto base = combat;
@@ -295,18 +385,117 @@ std::int32_t MeleeUnit::GetCombat(bool ignore_embarkation) const
     return strength > 0 ? add(low_i32(strength), GetEraStrengthModifier()) : low_i32(strength);
 }
 
+// Linux XP2 RVA 0x2bda540
 std::int32_t GetBonusesVsOpponent(const MeleeUnit& unit, bool opponent_is_barbarian)
 {
     return opponent_is_barbarian ? q8(unit.versus_barbarian) : 0;
 }
 
+namespace {
+
+std::int32_t air_support(const MeleeUnit& defender, const MeleeContext& context, bool anti_air)
+{
+    if (!context.has_target_plot) return 0;
+    std::int32_t total = 0;
+    visit_neighbors(context, Center::target, [&](const AdjacentUnit& unit) {
+        if (anti_air ? unit.anti_air <= 0 : !(unit.combat && unit.air && unit.intercepting)) return;
+        if (unit.owner != defender.owner || unit.id == defender.id) return;
+        const auto damage = multiply(unit.damage, 100) / max_hit_points;
+        const auto remaining = subtract(q8(1), float_q8(static_cast<float>(damage) * 0.01f));
+        total = add(total, q8_multiply(remaining, q8(5)));
+    });
+    return total;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x2bda640
+std::int32_t GetAirSupportBonus(const MeleeUnit& defender, const MeleeContext& context)
+{
+    return air_support(defender, context, false);
+}
+
+// Linux XP2 RVA 0x2bda970
+std::int32_t GetAntiAirSupportBonus(const MeleeUnit& defender, const MeleeContext& context)
+{
+    return air_support(defender, context, true);
+}
+
+// Linux XP2 RVA 0x2bdac80
+std::int32_t GetAntiAirDefenseBonus(const MeleeUnit& defender, const MeleeContext& context)
+{
+    if (!context.has_target_plot || defender.anti_air_combat <= 0
+        || context.target_city_owner != defender.owner) return 0;
+    return q8(context.city_anti_air);
+}
+
+// Linux XP2 RVA 0x2bdb580
 std::int32_t GetFortificationBonus(const MeleeUnit& defender)
 {
     return defender.fortify_turns > 0 ? q8(multiply(defender.fortify_turns, 3)) : 0;
 }
 
+// Linux XP2 RVA 0x24228e0
+void MeleeUnit::ChangeFlankingBonusModifier(std::int32_t delta)
+{
+    flanking_percent = add(flanking_percent, delta);
+}
+
+// Linux XP2 RVA 0x2357770
+bool AdjustUnitFlankingBonusModifier::Initialize(std::optional<std::int32_t> percent_q8)
+{
+    amount = percent_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23577f0
+bool AdjustUnitFlankingBonusModifier::Apply(MeleeUnit& unit) const
+{
+    unit.ChangeFlankingBonusModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2357810
+bool AdjustUnitFlankingBonusModifier::Remove(MeleeUnit& unit) const
+{
+    // XP2 uses sete after comparing the stored amount with zero.
+    unit.ChangeFlankingBonusModifier(amount == 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x2423150
+void MeleeUnit::ChangeSupportBonusModifier(std::int32_t delta)
+{
+    support_percent = add(support_percent, delta);
+}
+
+// Linux XP2 RVA 0x235b870
+bool AdjustUnitSupportBonusModifier::Initialize(std::optional<std::int32_t> percent_q8)
+{
+    amount = percent_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x235b8f0
+bool AdjustUnitSupportBonusModifier::Apply(MeleeUnit& unit) const
+{
+    unit.ChangeSupportBonusModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x235b910
+bool AdjustUnitSupportBonusModifier::Remove(MeleeUnit& unit) const
+{
+    // XP2 uses sete after comparing the stored amount with zero.
+    unit.ChangeSupportBonusModifier(amount == 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x2bdb060
 std::int32_t GetTerrainBonus(const MeleeUnit& attacker, const MeleeContext& context)
 {
+    if (!context.has_target_plot) return 0;
+    if (context.type == CombatType::religious) return q8(context.religious_terrain);
     auto bonus = context.plot_defense;
     if (context.improvement_defense) {
         if (!context.improvement_pillaged && *context.improvement_defense > 0) {
@@ -319,52 +508,133 @@ std::int32_t GetTerrainBonus(const MeleeUnit& attacker, const MeleeContext& cont
             }
         }
     }
-    if (context.river_crossing && !attacker.ignore_rivers) {
+    if (context.has_attacker_plot && context.type == CombatType::melee
+        && context.river_crossing && !attacker.ignore_rivers) {
         bonus = add(bonus, 5);
     }
     return q8(bonus);
 }
 
+// Linux XP2 RVA 0x2bdda90
 std::int32_t GetFlankingBonus(const MeleeUnit& attacker, const MeleeContext& context)
 {
+    if (context.type != CombatType::melee || !attacker.combat_adjacency
+        || attacker.combat_domain() == 1 || !context.has_defender_plot) return 0;
     return adjacency_bonus(attacker, context, true);
 }
 
+// Linux XP2 RVA 0x2bdb8d0
 std::int32_t GetSupportBonus(const MeleeUnit& defender, const MeleeContext& context)
 {
+    if (context.type != CombatType::melee || !defender.combat_adjacency) return 0;
     return adjacency_bonus(defender, context, false);
 }
 
+// Linux XP2 RVA 0x2bde0b0
 std::int32_t GetMiscellaneousAttackBonus(const MeleeUnit& attacker)
 {
     return attacker.attack_per_luxury > 0 ? q8(multiply(attacker.owned_luxuries, attacker.attack_per_luxury)) : 0;
 }
 
+// Linux XP2 RVA 0x2bde220
 std::int32_t GetAmphibiousAttackPenalty(const MeleeUnit& attacker, const MeleeContext& context)
 {
-    return attacker.embarked && !attacker.can_fight_embarked && !attacker.ignore_shores && context.coastal_land
+    return attacker.combat_domain() != 1 && attacker.embarked && !attacker.can_fight_embarked
+        && context.type == CombatType::melee && !attacker.ignore_shores
+        && context.has_defender_plot && context.coastal_land
         ? q8(-10) : 0;
 }
 
+// Linux XP2 RVA 0x2bdc010
+std::int32_t GetAdjacentLevyBonus(const MeleeUnit& unit, const MeleeContext& context, bool attacking)
+{
+    std::int32_t count = 0;
+    visit_neighbors(context, attacking ? Center::attacker : Center::defender, [&](const AdjacentUnit& other) {
+        if (other.combat && other.owner == unit.owner && other.id != unit.id && other.levied)
+            count = add(count, 1);
+    });
+    return count > 0 ? q8(multiply(count, unit.per_adjacent_levy)) : 0;
+}
+
+// Linux XP2 RVA 0x2bdc310
+std::int32_t GetNumberAlliesCombatBonus(const MeleeUnit& unit)
+{
+    return unit.owner != -1 && unit.alliances > 0 ? q8(multiply(unit.alliances, unit.per_ally)) : 0;
+}
+
+// Linux XP2 RVA 0x2bdc460
 std::int32_t GetUnusedMovementCombatBonus(const MeleeUnit& unit)
 {
     return unit.per_unused_move > 0 ? q8_multiply(unit.remaining_moves_q8, q8(unit.per_unused_move)) : 0;
 }
 
+namespace {
+
+struct StrengthQueries {
+    const MeleeContext& context;
+    const MeleeUnit& unit;
+    const MeleeUnit& opponent;
+    bool attacking;
+
+    std::int32_t bonus(Bonus kind) const
+    {
+        return context.bonus ? context.bonus(kind, unit, opponent, context.type, attacking) : 0;
+    }
+
+    std::int32_t common_bonuses(std::int32_t total) const
+    {
+        for (const auto kind : {Bonus::holy_cities, Bonus::neighbor, Bonus::military_policies,
+                                Bonus::diplomatic, Bonus::espionage, Bonus::city}) {
+            total = add(total, bonus(kind));
+        }
+        total = add(total, GetAdjacentLevyBonus(unit, context, attacking));
+        total = add(total, GetNumberAlliesCombatBonus(unit));
+        total = add(total, GetUnusedMovementCombatBonus(unit));
+        total = add(total, bonus(Bonus::friendly_city));
+        return add(total, bonus(Bonus::player_religion));
+    }
+
+    std::int32_t proposed_strength() const
+    {
+        const auto* info = context.proposals ? context.proposals->GetCombatInfo(context.proposal_id) : nullptr;
+        return info ? q8(attacking ? info->attack : info->defense) : 0;
+    }
+};
+
+} // namespace
+
+// Linux XP2 RVA 0x2bde530
+std::int32_t GetAttackStrengthModifier(const MeleeUnit* attacker, const MeleeUnit* defender,
+                                       const MeleeContext& context)
+{
+    return attacker && defender ? GetAttackStrengthModifier(*attacker, *defender, context) : 0;
+}
+
+// Linux XP2 RVA 0x2bde530
 std::int32_t GetAttackStrengthModifier(const MeleeUnit& attacker, const MeleeUnit& defender,
                                        const MeleeContext& context)
 {
     if (attacker.delayed_death || defender.delayed_death) {
         return 0;
     }
-    const auto penalties = add(health_and_fuel(attacker), GetAmphibiousAttackPenalty(attacker, context));
+    const StrengthQueries query{context, attacker, defender, true};
+    auto penalties = add(health_and_fuel(attacker), GetAmphibiousAttackPenalty(attacker, context));
     auto bonuses = GetBonusesVsOpponent(attacker, defender.barbarian);
-    bonuses = add(bonuses, GetFlankingBonus(attacker, context));
+    bonuses = add(bonuses, query.bonus(Bonus::territory));
+    bonuses = add(bonuses, context.type == CombatType::religious
+        ? query.bonus(Bonus::religious_flanking) : GetFlankingBonus(attacker, context));
     bonuses = add(bonuses, GetMiscellaneousAttackBonus(attacker));
-    bonuses = add(bonuses, GetUnusedMovementCombatBonus(attacker));
+    bonuses = query.common_bonuses(bonuses);
+    if ((context.type == CombatType::bombard && defender.combat_domain() == 2)
+        || (context.type == CombatType::ranged && attacker.combat_domain() == 2
+            && defender.combat_domain() == 0)) {
+        penalties = subtract(penalties, q8(17));
+    }
+    bonuses = add(bonuses, query.proposed_strength());
     return add(add(bonuses, context.other_attack_q8), penalties);
 }
 
+// Linux XP2 RVA 0x2bd99d0
 std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, const MeleeUnit& attacker,
                                         const MeleeContext& context)
 {
@@ -376,15 +646,26 @@ std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, const MeleeUn
     if (defender.embarked && !defender.can_fight_embarked && context.pass_results_to_modifiers) {
         return penalties;
     }
+    const StrengthQueries query{context, defender, attacker, false};
     auto bonuses = GetBonusesVsOpponent(defender, attacker.barbarian);
-    bonuses = add(bonuses, GetTerrainBonus(attacker, context));
-    bonuses = add(bonuses, GetFortificationBonus(defender));
-    bonuses = add(bonuses, GetSupportBonus(defender, context));
-    bonuses = add(bonuses, GetUnusedMovementCombatBonus(defender));
+    if (defender.combat_domain() == 1) {
+        bonuses = add(bonuses, GetAirSupportBonus(defender, context));
+    } else if (defender.anti_air_combat > 0 && attacker.combat_domain() == 1) {
+        bonuses = add(bonuses, GetAntiAirSupportBonus(defender, context));
+        bonuses = add(bonuses, GetAntiAirDefenseBonus(defender, context));
+    } else {
+        bonuses = add(bonuses, query.bonus(Bonus::territory));
+        bonuses = add(bonuses, GetTerrainBonus(attacker, context));
+        bonuses = add(bonuses, GetFortificationBonus(defender));
+        bonuses = add(bonuses, context.type == CombatType::religious
+            ? query.bonus(Bonus::religious_support) : GetSupportBonus(defender, context));
+        bonuses = query.common_bonuses(bonuses);
+    }
+    bonuses = add(bonuses, query.proposed_strength());
     return add(add(bonuses, context.other_defense_q8), penalties);
 }
 
-// Partial, damage fields shared with the full unit operation.
+// Capture chance is queried only to format preview text, outside the simulation.
 // Linux XP2 RVA 0x28cf960
 MeleeDamage GenerateMeleeDamage(const MeleeUnit& attacker, const MeleeUnit& defender,
                                 const MeleeContext& context, Random* random)
@@ -392,31 +673,51 @@ MeleeDamage GenerateMeleeDamage(const MeleeUnit& attacker, const MeleeUnit& defe
     MeleeDamage result{};
     auto& a = result.attacker;
     auto& d = result.defender;
-    a.strength.base_q8 = q8(attacker.GetCombat(attacker.embarked && context.coastal_land));
+    const bool landing = context.has_target_plot && context.coastal_land && attacker.embarked;
+    a.strength.base_q8 = q8(attacker.GetCombat(landing));
     d.strength.base_q8 = q8(defender.GetCombat());
-    if (defender.formation_class == FormationClass::civilian) {
-        return result;
+    if (defender.formation_class != FormationClass::civilian) {
+        auto modifiers = context;
+        modifiers.type = CombatType::melee;
+        if (auto* proposals = modifiers.proposals) {
+            const auto* plot = context.has_target_plot && context.world
+                ? context.world->map.GetPlot(context.world->target) : nullptr;
+            modifiers.proposal_id = proposals->ProposeCombat({attacker, defender, plot, modifiers.type});
+        }
+        a.strength.modifier_q8 = GetAttackStrengthModifier(attacker, defender, modifiers);
+        d.strength.modifier_q8 = GetDefenseStrengthModifier(defender, attacker, modifiers);
+        d.damage_to = CalculateUnitVsUnitDamage(d.strength, a.strength, random);
+        if (!defender.embarked || defender.can_fight_embarked) {
+            a.damage_to = CalculateUnitVsUnitDamage(a.strength, d.strength, random);
+        }
+        if (defender.formation_class == FormationClass::support) {
+            d.damage_to = max_hit_points;
+        }
+        d.final_damage_to = add(defender.damage, d.damage_to);
+        a.final_damage_to = add(attacker.damage, a.damage_to);
+        if (d.final_damage_to >= defender.max_damage && a.final_damage_to >= attacker.max_damage) {
+            // Preserve one HP on the side with less excess damage. Ties favor the attacker.
+            const bool save_defender = subtract(a.final_damage_to, attacker.max_damage)
+                > subtract(d.final_damage_to, defender.max_damage);
+            auto& survivor = save_defender ? d : a;
+            const auto& unit = save_defender ? defender : attacker;
+            survivor.final_damage_to = subtract(unit.max_damage, 1);
+            survivor.damage_to = subtract(survivor.final_damage_to, unit.damage);
+        }
+        if (modifiers.proposals) modifiers.proposals->ForgetCombat(modifiers.proposal_id);
     }
-    a.strength.modifier_q8 = GetAttackStrengthModifier(attacker, defender, context);
-    d.strength.modifier_q8 = GetDefenseStrengthModifier(defender, attacker, context);
-    d.damage_to = CalculateUnitVsUnitDamage(d.strength, a.strength, random);
-    if (!defender.embarked || defender.can_fight_embarked) {
-        a.damage_to = CalculateUnitVsUnitDamage(a.strength, d.strength, random);
+    // Only the stored results are rounded. Both damage rolls used full precision.
+    a.strength.modifier_q8 = q8(a.strength.RoundedModifier());
+    d.strength.modifier_q8 = q8(d.strength.RoundedModifier());
+    result.attacker_max = attacker.max_damage;
+    result.defender_max = defender.max_damage;
+    if (context.experience) {
+        const bool kill = d.final_damage_to >= max_hit_points;
+        result.defender_xp = context.experience(false, kill);
+        result.attacker_xp = context.experience(true, kill);
     }
-    if (defender.formation_class == FormationClass::support) {
-        d.damage_to = max_hit_points;
-    }
-    d.final_damage_to = add(defender.damage, d.damage_to);
-    a.final_damage_to = add(attacker.damage, a.damage_to);
-    if (d.final_damage_to >= defender.max_damage && a.final_damage_to >= attacker.max_damage) {
-        // Preserve one HP on the side with less excess damage. Ties favor the attacker.
-        const bool save_defender = subtract(a.final_damage_to, attacker.max_damage)
-            > subtract(d.final_damage_to, defender.max_damage);
-        auto& survivor = save_defender ? d : a;
-        const auto& unit = save_defender ? defender : attacker;
-        survivor.final_damage_to = subtract(unit.max_damage, 1);
-        survivor.damage_to = subtract(survivor.final_damage_to, unit.damage);
-    }
+    result.advances = !context.defender_count || context.defender_count() < 2;
+    result.retaliates = true;
     return result;
 }
 

@@ -3,39 +3,68 @@
 For queued attacks see [Move To melee](melee_operations.md). The operation
 integrates unit damage, retaliation, XP, movement and delayed death.
 
-The standalone entry point is `c6::combat::GenerateMeleeDamage`. It returns both
-members' base strength and modifier in signed Q8, damage taken in this exchange,
-and cumulative damage. The input units remain unchanged. A null random pointer
-selects average damage. A supplied stream advances in damage-call order.
+The standalone entry point is `c6::combat::GenerateMeleeDamage`. It calculates
+the exchange without applying damage to the input units. A null random pointer
+selects average damage. A supplied stream advances in damage-call order. The
+result includes cumulative damage, maximum HP, XP, advance and retaliation
+flags. The returned strength fields use Q8. Modifiers are rounded to whole
+points after both rolls.
 
 ## Scope and dependencies
 
-This covers the damage portion of non-air melee combat with a known attacker,
-defender and target plot, using the stock global parameters. Each `MeleeUnit`
-supplies the unit definition's combat value, relevant owner stats and effects,
-and current unit state. Supply the trained maximum only when enabled by the
-definition. The formation adjustment is the owner's resolved adjustment for
-this formation and domain. The era is absent for an unknown player era.
-`max_damage` is the resolved unit value including any dynamic override.
+For direct attack and defense queries set `MeleeContext::type` and each
+`MeleeUnit::domain` using the loaded domain index. The default type is melee.
+An unspecified domain falls back to sea for a naval unit and land otherwise.
+Supply the unit's combat value, owner stats, eligible trained maximum, formation
+adjustment for this domain and rank, and current era if known. `max_damage`
+includes any dynamic override. The wounded and support formulas still use
+the global 100 HP denominator.
 
-`MeleeContext` supplies the target plot defense query, improvements or building
-values, river crossing toward the attacker, coastal status, and the resolved
-units on adjacent plots across all layers. Include each valid, found unit
-occurrence, including the attacker. The helpers filter owner and component ID.
-The location used to test coastal land for base strength is assumed to be the
-defender's plot. Set `pass_results_to_modifiers` to false for the native path
-passing null results to both modifier functions. This choice is independent
-of the damage RNG mode.
+Supply plot presence, physical defense, improvement or building defenses,
+river crossing toward the attacker, and coastal status. The base strength and
+landing queries share one coastal value for the usual attack on the defender's
+plot. Religious terrain takes the whole point result of
+`ReligiousCombat::GetReligiousTerrainBonus`. For air defense supply the
+target's owning city player and city anti-air modifier if a city resolves.
+Set `pass_results_to_modifiers` to false for the native path passing null
+results to both strength functions, independently of the RNG mode.
 
-The caller supplies the remaining additive Q8 contributions in
-`other_attack_q8` and `other_defense_q8`. These include territory, religion,
-government, neighbors, diplomacy, espionage, cities, levies, alliances and
-the relevant proposed combat strength adjustment. Zero means no contribution.
-The implementation does not generate or discard proposals, resolve the map or
-look up those effects. Attack legality, experience, capture, death, movement,
-damage application and notifications are outside this calculation. Civilian
-and support branches describe damage fields only. No other combat type is
-inferred from melee.
+Bind `MeleeContext::world` to a `CombatMap` with the map, unit container,
+player rosters and source, defender and target locations. Adjacency queries
+visit each direction and layer in order. They resolve valid component IDs
+with the player's low-word slot lookup. Supply current mover combat values,
+activity and domain, plus the roster's damage, anti-air value and levy flag.
+Without this binding, provide the resolved occurrences in
+`adjacent_to_attacker` and `adjacent_to_defender`. The latter also supplies
+the target neighborhood for air support in this mode.
+
+Use `MeleeContext::bonus` for the remaining territory, religion, government,
+neighbor, diplomacy, espionage and city queries. The rules call these in native
+order on the applicable branch. Existing operation callers can still supply
+additive Q8 totals in `other_attack_q8` and `other_defense_q8`. Include each
+contribution once. The separate ranged and religious operation wrappers
+already resolve some of these effects and combat type penalties themselves.
+
+## Proposals and promotions
+
+`combat_strength.hpp` declares the proposal manager and the two unit
+percentage effects. Bound proposal subscribers can inspect the same
+`ProposedCombat` participant view used by the healing requirement leaves.
+The manager owns a copy, publishes it after insertion and unlinks it before
+calling the object destruction handler. Keep unit and plot references alive
+until destruction. Supply the active ID for direct modifier queries.
+
+`GenerateMeleeDamage` creates its own melee proposal when a manager is
+bound, skips it for civilians and forgets it after overkill resolution.
+The manager stores capture permissions and post-combat yield lists for
+effect subscribers. This calculation does not perform captures or grant
+yields. The capture chance branch at `0x28cfd59` only formats preview text.
+The XP callback runs for the defender then the attacker. Both receive the
+same kill flag from cumulative defender damage against 100. Bind the
+defender count to determine advancement. An unbound callback gives zero
+XP or assumes fewer than two defenders. The queued operation has its own
+XP and defender count bindings. Attack legality, resolution, death,
+movement and notification dispatch remain separate.
 
 ## Instruction evidence
 
@@ -54,6 +83,11 @@ and domain 1 as air. Stock values below come from
 | `0x2bda540`, `0x2bdb580`, `0x2bdc460`, `0x2bde0b0`, `0x2bde220` | Signed barbarian bonus, three per positive fortify turn, Q8 unused movement bonus, owned luxury attack bonus and eligible amphibious landing penalty of 10. |
 | `0x2bdb060` | Physical terrain path starts with the plot virtual query at `0x2bdb12f`. An improvement precludes buildings even if pillaged. Positive intact improvement defense or positive building defenses add to the plot value. An unignored melee river crossing adds five. |
 | `0x2bdda90`, `0x2bdb8d0` | Flanking and support require combat adjacency. Both count other owned combat units near the defender. Only flanking excludes air and embarked units. Each contributes two before multiplying the subtotal by a Q8 modifier divided by 100 and adding that product. |
+| `0x2bdea84`, `0x2bdeb2d` | Bombard against land and land ranged against sea subtract the same stock 17. Religious combat selects its own flanking, terrain and support queries. |
+| `0x2bda640`, `0x2bda970`, `0x2bdac80` | Air defenders receive support from other owned combat aircraft on Intercept. A non-air unit with positive anti-air facing an air attacker uses other owned positive anti-air units and its own city's bonus. Each supporting unit adds five times its remaining health fraction in Q8. Both paths skip the ordinary terrain, fortification and player bonuses. |
+| `0x2bdc010`, `0x2bdc310` | Count other owned levied combat units around the participant and multiply by its modifier. Positive owner alliance count adds a separate signed product. |
+| `0x2357770`–`0x2357810`, `0x235b870`–`0x235b910` | Flanking and support promotions convert Percent with an arithmetic shift. Apply adds it. Both removal paths use the zero comparison to add one for zero, otherwise zero. |
+| `0x23ca480`, `0x23ca5d0`, `0x23ca8a0`, `0x23508b0` | Increment the proposal ID before dispatch. A player matching the attacker changes the attack subtotal. All others change defense. The strength queries read these signed whole point fields even without preview results. |
 | `0x2be20e0` | Default damage parameters start with zero strengths, HP and damage fields, no defense type, and Q8 one for power scaling. The average and bypass flags start clear. Setting the first suppresses the draw even with a live stream. |
 | `0x2bd8b80`, `0x2bd8980` | CalculateUnitVsUnitDamage checks defender base first. Nonpositive base returns 65 without drawing. Otherwise each Q8 base and modifier sum feeds CalculateDamage, with no outer defenses, 100 HP, minimum one, scaling 0.04 converted to raw 10, base 24, dampener five and global extra bound 12. The inner zero-strength checks follow the draw. |
 | `0x28cf960` | GenerateMeleeUnitVsUnitCombatResults bypasses both calls for civilian defenders. Damage to defender at `0x28cfc6d` precedes retaliation at `0x28cfcf9`. Embarked defenders unable to fight skip retaliation. Support receives 100 after the calls. If both would die, the lower overkill survives with one HP, with ties favoring the attacker. The comparison uses unit maxima from `0x2c27600`. The result stores rounded modifiers at `0x28cff78` onward, after using fractional values for damage. |
@@ -68,6 +102,7 @@ The two results are 6 and 100 with matching intermediate and final sync seeds
 and call counts. The recorded inputs already contain the four Q8 operands.
 The tests for calculating these operands, gating retaliation, allocating
 overkill and composing melee damage are instruction-derived synthetic cases.
+So are the live roster, promotion, proposal lifetime and air support tests.
 There was no live engine run or full melee result comparison. The separate
 `tests/damage.py` archive replay checks the existing inner damage routine.
 
