@@ -2,7 +2,7 @@ rva	implementation	test	status	limits
 0x2660620	c6::components::Game::Get	tests/game_stream.cpp instance_lifetime	implemented	The initializer supplies the current game.
 0x2660630	c6::components::Game::Edit	tests/game_stream.cpp instance_lifetime	implemented	Requires an attached game.
 0x2660660	c6::components::Game::IsInstanced	tests/game_stream.cpp instance_lifetime	implemented	Tests the context's game pointer, independent of startup completion.
-0x2662470	c6::initialization::GameSignals::GameSignals	tests/player_events.cpp lifecycle	partial	Empty independent signal lists for modeled events. The native constructor creates 276 channels, including events without simulator producers.
+0x2662470	c6::initialization::GameSignals::GameSignals	tests/player_events.cpp lifecycle	implemented	All 276 DWARF channels in order. Existing producers retain local payload adapters. Constructing a channel supplies no producer or subscriber.
 0x2667830	c6::components::Game::EditAnalysisManager	tests/game_stream.cpp instance_lifetime	implemented	Returns the owned service. The host supplies its implementation.
 0x26950f0	c6::components::Entry::Entry	tests/game_components.cpp registry_copies	implemented	Identifier, name and callable copied by value.
 0x2976d70	c6::components::Component::DoTurn	tests/game_components.cpp registry_copies	implemented	Empty virtual default.

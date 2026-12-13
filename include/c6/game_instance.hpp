@@ -1,10 +1,12 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "c6/game_components.hpp"
 #include "c6/initialization.hpp"
 #include "c6/map_signal.hpp"
 #include "c6/messages.hpp"
 #include "c6/modifiers.hpp"
+#include "c6/variant_keys.hpp"
 
 namespace c6::initialization {
 
@@ -31,6 +33,18 @@ struct WorldEffects final : world::Effects {
     bool HasDiscussions() const override;
 };
 
+// Data::VariantMap stores scalars and arrays under separate unsigned keys.
+// As in the ordinary attribute stream, type declarations belong to the manager.
+struct KeyedParameters {
+    VariantKeys& manager;
+    plot_yield::PropertyMap scalars{}, arrays{};
+    bool empty() const { return scalars.empty() && arrays.empty(); }
+    void clear() {
+        scalars.clear();
+        arrays.clear();
+    }
+};
+
 // The ordinary simulator bindings borrow their receiver. Keep those references
 // stable for the lifetime of a game, including during GameStream::Reset.
 struct GameState {
@@ -40,10 +54,13 @@ struct GameState {
 
     Processor processor;
     Random gameplay;
-    bool gameplay_changed = false;
-    std::uint64_t archive_id = 0;
+    VariantKeys default_variants;
+    KeyedParameters keyed_parameters{default_variants};
     messages::PauseState pause;
     Initializer game;
+    AutoArchive archive;
+    std::uint64_t& archive_id = archive.id;
+    bool& gameplay_changed;
     std::unique_ptr<modifiers::ModifierSystem> effects;
     MessageHandle map_initialized;
 

@@ -922,6 +922,30 @@ struct ResearchComponents {
 std::ostream& WritePlayerID(std::ostream&, Id);
 std::istream& ReadPlayerID(std::istream&, Id&);
 
+// The manager and its initializer view use the same stable slots. Standalone
+// initializers also have storage before a component registry is attached.
+struct PlayerStorage {
+    using Table = std::array<Id, 65>;
+    Initializer* view = nullptr;
+    bool initialized = false;
+    std::array<Player, 64> players{};
+    Player scratch{};
+    std::vector<Id> allocation;
+    Lists lists;
+    Table to_index{}, to_id{};
+    plot_yield::PropertyMap defaults;
+};
+
+// A registry may outlive an external initializer. Revoke the view before
+// releasing its storage and keep the addresses of the bound slots stable.
+struct PlayerStorageView {
+    std::shared_ptr<PlayerStorage> storage = std::make_shared<PlayerStorage>();
+    explicit PlayerStorageView(Initializer* owner) { storage->view = owner; }
+    PlayerStorageView(const PlayerStorageView&) = delete;
+    PlayerStorageView& operator=(const PlayerStorageView&) = delete;
+    ~PlayerStorageView() { storage->view = nullptr; }
+};
+
 struct Initializer {
     [[nodiscard]] static Id GetDistrictProductionRate(const Configuration&);
     Configuration& config;
@@ -939,12 +963,13 @@ struct Initializer {
     std::uint32_t game_state_locks = 0;
     Id max_turns = 0;
     Id& autoplay_resume_as = processor.autoplay.resume_as;
-    bool manager_initialized = false;
+    PlayerStorageView player_view{this};
+    bool& manager_initialized = player_view.storage->initialized;
     Id& local_observer = processor.local_observer;
-    std::array<Player, 64> players{};
+    std::array<Player, 64>& players = player_view.storage->players;
     // Lists traverse the first 64 allocation slots. Deallocation leaves a -1 hole.
-    std::vector<Id> allocation{};
-    Lists lists{};
+    std::vector<Id>& allocation = player_view.storage->allocation;
+    Lists& lists = player_view.storage->lists;
     visibility::Manager* visibility = nullptr;
     victory::VictoryManager* victory = nullptr;
     capabilities::Manager* capability_manager = nullptr;
@@ -1030,10 +1055,11 @@ struct Initializer {
     // ID 64 participates in manager lookup but has no turn in the processor.
     static constexpr Id scratch_id = 64;
     using PlayerTable = std::array<Id, scratch_id + 1>;
-    PlayerTable player_to_index{}, player_to_id{};
+    PlayerTable& player_to_index = player_view.storage->to_index;
+    PlayerTable& player_to_id = player_view.storage->to_id;
     [[nodiscard]] const Id* GetPlayerToIndex() const noexcept;
     [[nodiscard]] const Id* GetPlayerToID() const noexcept;
-    Player scratch_player{};
+    Player& scratch_player = player_view.storage->scratch;
     PlayerTurn scratch_turn{};
     [[nodiscard]] PlayerTurn& turn_state(Id id);
     [[nodiscard]] const PlayerTurn& turn_state(Id id) const;

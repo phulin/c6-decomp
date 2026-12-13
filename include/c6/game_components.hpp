@@ -13,8 +13,8 @@
 #include <vector>
 
 namespace c6::eras { struct GameEras; }
-namespace c6 { class Random; struct Map; }
-namespace c6::initialization { struct Initializer; struct Player; struct Configuration; struct Effects; struct GameState; }
+namespace c6 { struct ArchiveSync; class Random; struct Map; }
+namespace c6::initialization { struct Initializer; struct PlayerStorage; struct Player; struct Configuration; struct Effects; struct GameState; }
 
 namespace c6::components {
 
@@ -327,9 +327,13 @@ public:
 #endif // XP2 scaffold
 };
 
+struct PlayerSlot;
 struct PlayerManager {
     PlayerManager();
     ~PlayerManager();
+    PlayerSlot* slot = nullptr;
+    std::shared_ptr<initialization::PlayerStorage> storage;
+    void Bind(initialization::Initializer&);
     std::array<PlayerComponents,65> roster;
     std::vector<PlayerComponentEntry> entries;
     std::vector<AIPlayerComponentEntry> ai_entries;
@@ -343,7 +347,14 @@ struct PlayerManager {
 // The original singleton belongs to one game here. Installing a different
 // manager releases the old one. Passing the current pointer leaves it alive.
 struct PlayerSlot {
-    std::unique_ptr<PlayerManager> current;
+    ~PlayerSlot();
+    PlayerSlot() = default;
+    PlayerSlot(const PlayerSlot&) = delete;
+    PlayerSlot& operator=(const PlayerSlot&) = delete;
+private:
+    friend struct PlayerManager;
+    PlayerManager* current = nullptr;
+public:
     [[nodiscard]] bool HasInstance() const noexcept;
     void SetInstance(PlayerManager* owned);
     [[nodiscard]] PlayerManager* GetInstance() const;
@@ -410,6 +421,7 @@ public:
 
 struct Context {
     capabilities::Manager capabilities;
+    ArchiveSync* sync = nullptr;
     virtual ~Context() = default;
     virtual void RegisterComponents(Hash);
 };

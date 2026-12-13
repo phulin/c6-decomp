@@ -1,10 +1,13 @@
 #include "c6/game_components.hpp"
+#include "c6/game_instance.hpp"
 #include "c6/map_signal.hpp"
 #include "c6/starting_grants.hpp"
+#include "construction_fixture.hpp"
 
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+#include <type_traits>
 
 namespace {
 using namespace c6::components;
@@ -218,6 +221,162 @@ void game_container() {
           "container releases owned components in reverse");
 }
 
+struct SyncTrace : c6::ArchiveSync {
+    Log trace;
+    std::size_t reject = 0;
+    struct Rejected {};
+
+    void Attach(c6::AutoArchive& archive) override {
+        check(archive.owner && archive.variables.empty(), "empty game archive at registration");
+        trace.emplace_back(archive.name);
+    }
+    void Register(c6::AutoArchive& archive, const c6::AutoArchive::Variable& field) override {
+        if (archive.variables.size() == reject) throw Rejected{};
+        check(field.value && !field.dirty, "archive field bound before edits");
+        trace.emplace_back(field.name);
+    }
+    void SetID(c6::AutoArchive& archive) override {
+        check(archive.id == 0x4ffff && archive.variables.size() == 6 &&
+              archive.variables[2].dirty, "archive identity follows RNG edit");
+        trace.emplace_back("ID");
+        if (reject == 7) throw Rejected{};
+    }
+    void Release(c6::AutoArchive&, const c6::AutoArchive::Variable& field) noexcept override {
+        trace.push_back("-" + std::string(field.name));
+    }
+    void Detach(c6::AutoArchive& archive) noexcept override {
+        trace.emplace_back(archive.variables.empty() ? "detach" : "still registered");
+    }
+};
+
+void archive_lifetime() {
+    c6::test::ConstructionFixture host;
+    SyncTrace sync;
+    Context parent;
+    parent.sync = &sync;
+    host.map_rng.Initialize(143);
+    const Log names{"m_iCurrentTurn", "m_iMaxTurns", "m_kSyncRandom", "m_kKeyedParameters",
+                    "m_kProperties", "m_gamePaused"};
+    {
+        Game owner(parent, {}, host.config, host.map_rng, host);
+        auto& state = *owner.state;
+        const auto& fields = state.archive.variables;
+        check(state.archive.owner == &owner && state.archive.name == "Game::Instance" &&
+              fields[0].value == &state.processor.turn && fields[1].value == &state.game.max_turns &&
+              fields[2].value == &state.gameplay && fields[3].value == &state.keyed_parameters &&
+              fields[4].value == &state.game.properties && fields[5].value == &state.pause.paused &&
+              state.processor.turn == 1 && state.game.max_turns == 0 && state.keyed_parameters.empty() &&
+              state.game.properties.empty() && !state.pause.paused && state.gameplay.sync &&
+              !state.gameplay.calls, "ordered archive binds live game fields without a draw");
+        state.gameplay_changed = false;
+        check(!fields[2].dirty, "gameplay dirty bit belongs to the registered field");
+        c6::initialization::EditGameplay(state.game);
+        check(fields[2].dirty && !fields[3].dirty && !state.gameplay.calls, "editing marks only RNG");
+        auto payload = [&](std::string label) {
+            return std::shared_ptr<c6::plot_yield::PropertyMap>(new c6::plot_yield::PropertyMap,
+                [&, label](auto* map) { delete map; sync.trace.push_back(label); });
+        };
+        state.keyed_parameters.scalars[7].Set(123);
+        state.keyed_parameters.arrays[7].entries = payload("keyed");
+        check(&state.keyed_parameters.manager == &state.default_variants &&
+              state.keyed_parameters.scalars[7].bits == 123 && state.keyed_parameters.arrays[7].entries,
+              "ordinary scalar and array values can share the same key");
+        state.game.properties[1].entries = payload("typed");
+        owner.AddComponent(std::make_unique<Recorder>(sync.trace, "component"), "live");
+    }
+    check(sync.trace == Log{"Game::Instance", "m_iCurrentTurn", "m_iMaxTurns", "m_kSyncRandom",
+          "m_kKeyedParameters", "m_kProperties", "m_gamePaused", "ID", "+component",
+          "-m_gamePaused", "-m_kProperties", "typed", "-m_kKeyedParameters", "keyed",
+          "-m_kSyncRandom", "-m_iMaxTurns", "-m_iCurrentTurn", "detach", "-component"},
+          "release each registration before its payload and detach before base components");
+    for (std::size_t fail = 1; fail <= 7; ++fail) {
+        sync.trace.clear();
+        sync.reject = fail;
+        try {
+            Game owner(parent, {}, host.config, host.map_rng, host);
+            throw std::runtime_error("constructor ignored registration rejection");
+        } catch (SyncTrace::Rejected) {}
+        Log expected{"Game::Instance"};
+        for (std::size_t i = 0; i < fail - 1; ++i) expected.push_back(names[i]);
+        if (fail == 7) expected.push_back("ID");
+        for (std::size_t i = fail - 1; i; --i) expected.push_back("-" + names[i - 1]);
+        expected.push_back("detach");
+        check(sync.trace == expected, "failed construction unwinds only completed registrations");
+    }
+    check(host.map_rng.seed == 143 && !host.map_rng.calls, "map RNG remains external");
+}
+
+void manager_storage() {
+    c6::test::ConstructionFixture host;
+    Context parent;
+    Log log;
+    Game owner(parent, {}, host.config, host.map_rng, host);
+    auto& game = owner.state->game;
+    auto* manager = new PlayerManager;
+    const auto& data = *manager->storage;
+    check(!data.initialized && data.allocation.empty() && data.defaults.empty() &&
+          data.lists.alive.empty() && data.lists.ever_alive.empty() && data.lists.majors.empty() &&
+          data.lists.ever_majors.empty() && data.lists.minors.empty() && data.lists.ever_minors.empty() &&
+          data.lists.barbarians.empty() && data.lists.free.empty() && data.lists.teams.empty(),
+          "player manager starts with empty allocation, membership and default properties");
+    manager->storage->defaults[9].Set(13);
+    owner.players.SetInstance(manager);
+    game.InitializePlayerManager();
+    check(manager->storage->defaults.at(9).bits == 13 &&
+          &manager->storage->players == &game.players && &manager->storage->scratch == &game.scratch_player &&
+          &manager->storage->lists == &game.lists && &manager->storage->allocation == &game.allocation &&
+          manager->storage->to_index.data() == game.GetPlayerToIndex() &&
+          manager->storage->to_id.data() == game.GetPlayerToID(), "initializer views manager storage");
+    for (Id id : {5, 6, 64, 2}) {
+        game.AllocateInstance(id);
+        manager->roster[id].AddComponent(std::make_unique<Recorder>(log, std::to_string(id)));
+    }
+    game.DeallocateInstance(6, game.GetPlayer(6));
+    game.lists.alive = game.processor.alive_order = {5, 2};
+    game.lists.teams[1] = {2};
+    game.player_lifecycle.destroy = [&](auto kind, auto& player) {
+        if (kind == c6::initialization::PlayerManagerKind::trade)
+            log.push_back(game.lists.alive.empty() && game.lists.teams.empty() &&
+                          game.GetPlayerToIndex()[player.id] == -1
+                          ? "destroy " + std::to_string(player.id) : "stale membership");
+    };
+    manager->storage->defaults[5].entries = std::shared_ptr<c6::plot_yield::PropertyMap>(
+        new c6::plot_yield::PropertyMap, [&](auto* map) {
+            delete map;
+            log.push_back(owner.players.HasInstance() ? "installed" : "defaults");
+        });
+    manager->RegisterComponent("A", [hold = std::make_shared<Recorder>(log, "factory")] {
+        return std::unique_ptr<Component>{};
+    });
+    log.clear();
+    delete manager;
+    check(!owner.players.HasInstance() && log == Log{"defaults", "-factory", "destroy 2", "-2",
+          "destroy 64", "-64", "destroy 5", "-5"}, "detach, properties, factories, reverse player slots");
+    check(!game.manager_initialized && game.allocation.empty() && game.processor.alive_order.empty() &&
+          !game.GetPlayer(5) && !game.GetPlayer(64) && !game.GetPlayer(2) && !game.gameplay.calls,
+          "manager destruction leaves no players in the live view and consumes no RNG");
+
+    owner.players.SetInstance(new PlayerManager);
+    auto* replacement = owner.players.GetInstance();
+    { PlayerManager other; }
+    check(owner.players.GetInstance() == replacement, "uninstalled manager preserves the current instance");
+
+    using c6::initialization::Initializer;
+    static_assert(!std::is_copy_constructible_v<Initializer> && !std::is_move_constructible_v<Initializer>);
+    Game registry(parent, {});
+    auto& external = registry.CreatePlayerManager();
+    std::weak_ptr<c6::initialization::EventManager> events;
+    {
+        Initializer temporary{host.config, host.processor, host.gameplay, host.map_rng, host};
+        temporary.components = &registry;
+        temporary.InitializePlayerManager();
+        events = temporary.AllocateInstance(4)->events;
+    }
+    check(!external.storage->view && !events.expired(), "registry owns players after the view expires");
+    registry.base_player_manager.reset();
+    check(events.expired(), "detached teardown releases players without entering an expired view");
+}
+
 void player_lifetime() {
     CorePlayerComponent core;
     check(!core.parent && core.active, "standalone core starts active without a parent");
@@ -382,6 +541,8 @@ int main() {
         rules();
         message_handles();
         game_container();
+        archive_lifetime();
+        manager_storage();
         player_lifetime();
         base();
         expansion();

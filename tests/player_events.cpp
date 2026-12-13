@@ -157,6 +157,26 @@ void lifecycle() {
     GameSignals fresh;
     check(!fresh.map_initialized.count && fresh.game_started.Empty() && fresh.unit_created.Empty() &&
           fresh.tech_researched.Empty() && fresh.great_work_removed.Empty(), "empty game channels");
+    check(fresh.anarchy_begins.Empty() && fresh.barbarian_tribe_hired.Empty() &&
+          fresh.deal_item_reneged.Empty() && fresh.check_new_faith_purchases.Empty() &&
+          fresh.world_congress_ready_for_stage3.Empty() && fresh.player_hit_by_random_event.Empty() &&
+          fresh.open_borders_ended.Empty() && fresh.plot_acquired_from_culture_bomb.Empty() &&
+          fresh.potential_trade_routes_cleared.Empty() && fresh.unit_created_in_city.Empty() &&
+          fresh.governor_removed_from_city.Empty() && fresh.player_discovered_hero.Empty() &&
+          fresh.resource_monopoly_lost.Empty(), "unbound XP2 channels start empty");
+    std::vector<Id> phases;
+    auto stop_phase = fresh.turn_phase_started.Subscribe([&](Hash phase, Hash turn) {
+        phases.push_back(static_cast<Id>(phase + turn));
+    });
+    fresh.turn_phase_started.Emit(3, 41);
+    stop_phase();
+    fresh.turn_phase_started.Emit(1, 2);
+    bool pending = false;
+    fresh.initialize_visual_state.Subscribe([](Id, bool& value) { value = true; });
+    fresh.initialize_visual_state.Emit(1, pending);
+    check(phases == std::vector<Id>{44} && pending && fresh.restore_visual_state.Empty() &&
+          fresh.turn_phase_ended.Empty() && fresh.player_disconnected.Empty(),
+          "new channels retain payload references and independent subscriptions");
     auto remove = fresh.game_started.Subscribe([] {});
     check(!fresh.game_started.Empty() && fresh.turn_started.Empty() && make_signals()->game_started.Empty(),
           "subscriptions belong to one channel and one game");

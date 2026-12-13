@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x264c090	c6::components::Game::EditComponentByIndex	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2660670	c6::components::Game::Game (owned state)	tests/game_stream.cpp instance_lifetime	partial	Tracks the gameplay random variable and archive ID. Host archive registration and ordinary variant map are external.
-0x2660a70	c6::components::Game::~Game	tests/game_stream.cpp instance_destruction, instance_lifetime	partial	Releases simulator services, registration tables and live components. External archive and ordinary variant map teardown omitted.
+0x2660670	c6::components::Game::Game (owned state)	tests/game_components.cpp archive_lifetime	implemented	Six ordered registrations, tracked synchronous RNG, archive ID and failed registration unwind. Context supplies optional sync callbacks.
+0x2660a70	c6::components::Game::~Game	tests/game_components.cpp archive_lifetime	implemented	Service and component order also tested in tests/game_stream.cpp instance_destruction. Releases registrations and variant maps before base components.
 0x2660c10	c6::components::Game::CreateComponents	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2660e50	c6::components::Game::RegisterComponents	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2660e70	c6::components::Game::EditParent	tests/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.

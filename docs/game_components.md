@@ -34,8 +34,21 @@ lock counts are zero. The game archive key is `0x4ffff` from player −1, type
 identifies the wrapper edit. The simulator tracks this one changed variable
 on game access. [World turns](turn.md#game-owned-world-turns) also track
 draws by managers that borrow the stream. Other raw references still bypass tracking.
-Host archive registration, keyed parameters and their cleanup remain
-external, so the constructor and destructor are partial.
+
+The game registers the current turn, maximum turns, gameplay RNG, keyed
+parameters, dynamic properties and pause flag with its own archive in that
+order. Bind `Context::sync` before construction to observe the archive and
+its live variables. The binding is borrowed. A failed registration unwinds
+only completed entries. On destruction each field leaves the archive before
+its payload is released. The host still supplies network synchronization.
+
+The pinned host's `Data::VariantMap` constructor at `0x3968610` creates two
+maps keyed by unsigned integers and binds the default variant manager.
+`GameState::keyed_parameters` stores ordinary scalars and arrays separately
+using the payloads from the attribute stream. Its default key declarations
+are scoped to this game. These maps have independent lifetimes from the
+typed dynamic properties. The registration names come from the XP2 strings
+at `0x2ef3688` through `0x2ef36e1`.
 
 The game subscribes to map initialization through its signals. The game's
 own listener immediately returns. Both map initialization passes dispatch
@@ -119,6 +132,18 @@ registration and map component creation. The [initializer
 fixture](../tests/initialization.cpp) checks startup through these
 registries with synthetic component bodies. No live engine comparison
 was run. C++ ownership replaces platform allocators and singleton storage.
+
+The player manager's storage holds the allocation order, ID tables, player
+slots, membership lists, teams and default properties. The initializer
+borrows those slots through a stable view. Standalone initializers have their
+own storage that a registry can adopt at initialization. Membership uses
+the existing ordered ID lists to resolve players. The processor holds the
+active local player and observer. Destruction first clears the per-game
+slot if it still points to this manager. Default properties, AI and ordinary
+factories, ID tables and membership precede the players. Players release
+in reverse allocation order, skipping holes and including scratch. When
+an external initializer has already expired, destruction releases the
+remaining storage without invoking its callbacks.
 
 Player allocation reads the registered component factories at `0x2b519d0`.
 An existing player returns immediately. New allocations fill the ordinary

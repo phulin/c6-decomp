@@ -972,6 +972,7 @@ void Initializer::InitializeGameInstance() {
 
 // Linux XP2 RVA 0x2b51770
 bool Initializer::InitializePlayerManager() {
+    if (auto* manager = components ? components->ActiveManager() : nullptr) manager->Bind(*this);
     if (manager_initialized) return true;
     allocation.clear();
     player_to_index.fill(-1);

@@ -274,16 +274,48 @@ PlayerManager* Game::ActiveManager() const {
     return base_player_manager.get();
 }
 
-// Partial. The initializer owns the associated ID tables, membership lists and turn state.
 // Linux XP2 RVA 0x2b51210
-PlayerManager::PlayerManager() = default;
+PlayerManager::PlayerManager() : storage(std::make_shared<initialization::PlayerStorage>()) {
+    storage->lists = {};
+}
 
-// Partial. PlayerSlot clears its owning pointer on replacement. Gameplay instances live separately.
+void PlayerManager::Bind(initialization::Initializer& game) {
+    if (storage == game.player_view.storage) return;
+    // An external registry can collect defaults before its first initialization.
+    game.player_view.storage->defaults = std::move(storage->defaults);
+    storage = game.player_view.storage;
+}
+
 // Linux XP2 RVA 0x2b51640
 PlayerManager::~PlayerManager() {
+    if (slot && slot->current == this) slot->current = nullptr;
+    storage->defaults.clear();
     while (!ai_entries.empty()) ai_entries.pop_back();
     while (!entries.empty()) entries.pop_back();
+    storage->to_id.fill(-1);
+    storage->to_index.fill(-1);
+    storage->lists = {};
+    auto* owner = storage->view;
+    if (owner) owner->processor.alive_order.clear();
+    // The owning vector is in allocation order, with holes from prior removals.
+    for (auto it = storage->allocation.rbegin(); it != storage->allocation.rend(); ++it) {
+        const Id id = *it;
+        if (id == -1) continue;
+        auto& player = id == initialization::Initializer::scratch_id ? storage->scratch : storage->players.at(id);
+        if (owner && player.game == owner) {
+            auto& game = *player.game;
+            player.Destroy();
+            game.turn_state(id) = {};
+        } else {
+            player = {};
+        }
+        roster.at(id).Clear();
+    }
+    storage->allocation.clear();
+    storage->initialized = false;
 }
+
+PlayerSlot::~PlayerSlot() { SetInstance(nullptr); }
 
 // Linux XP2 RVA 0x2b52ff0
 Id PlayerManager::RegisterComponent(const char* name, Factory create) {
@@ -303,22 +335,23 @@ bool PlayerSlot::HasInstance() const noexcept { return current != nullptr; }
 
 // Linux XP2 RVA 0x2b532b0
 void PlayerSlot::SetInstance(PlayerManager* owned) {
-    if (current.get() == owned) return;
-    current.reset();
-    current.reset(owned);
+    if (current == owned) return;
+    delete current;
+    current = owned;
+    if (current) current->slot = this;
 }
 
 // Linux XP2 RVA 0x2b53260
-PlayerManager* PlayerSlot::GetInstance() const { return current.get(); }
+PlayerManager* PlayerSlot::GetInstance() const { return current; }
 
 // Linux XP2 RVA 0x2b53270
-const PlayerManager* PlayerSlot::Get() const { return current.get(); }
+const PlayerManager* PlayerSlot::Get() const { return current; }
 
 // Linux XP2 RVA 0x2b53280
-PlayerManager* PlayerSlot::EditInstance() { return current.get(); }
+PlayerManager* PlayerSlot::EditInstance() { return current; }
 
 // Linux XP2 RVA 0x2b53290
-PlayerManager* PlayerSlot::Edit() { return current.get(); }
+PlayerManager* PlayerSlot::Edit() { return current; }
 
 // Linux XP2 RVA 0x290d760
 void Context::RegisterComponents(Hash) {}
@@ -558,6 +591,7 @@ void XP2Game::RegisterComponents() {
 // Linux XP2 RVA 0x26615a0
 PlayerManager& Game::CreatePlayerManager() {
     base_player_manager = std::make_unique<PlayerManager>();
+    if (state) base_player_manager->Bind(state->game);
     return *base_player_manager;
 }
 
@@ -565,6 +599,7 @@ PlayerManager& Game::CreatePlayerManager() {
 PlayerManager& XP2Game::CreatePlayerManager() {
     players.SetInstance(new PlayerManager);
     auto& manager = *players.GetInstance();
+    if (state) manager.Bind(state->game);
     player_effects::BonusComponent::Register(manager, "Bonuses", resolve(Group::player, "Bonuses"));
     governors::Governors::Register(manager, "Governors", resolve(Group::player, "Governors"));
     congress::Player::Register(manager, "Congress", resolve(Group::player, "Congress"));

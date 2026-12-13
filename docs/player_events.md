@@ -6,6 +6,14 @@ changes and project advances on the player. Registering again replaces the
 previous subscriptions. The manager releases each subscription at teardown
 when the game exists. Destruction also disconnects any surviving callbacks.
 
+The pinned `GameCore::Game::Signals` debug type has 276 members. The
+constructor at `0x2662470` constructs them in declaration order with empty
+callbacks. [GameSignals](../include/c6/player_events.hpp) gives each an
+independent subscription list, including channels without producers.
+Existing event adapters retain their local payloads. Project completion
+and the manager-specific effect callbacks remain separate simulator hooks.
+The constructor adds no decisions or event producers.
+
 ## Component bindings
 
 Use `Initializer::GetSignals()` for the shared signals. Pass player IDs for

@@ -83,10 +83,27 @@ void MapInitializedSignal::Dispatch(map::Instance* map) {
 // Linux XP2 RVA 0x26614d0
 void GameState::OnMapInitialized(map::Instance*) {}
 
+namespace {
+bool& RegisterGameFields(GameState& state) {
+    auto& archive = state.archive;
+    archive.variables.reserve(6);
+    archive.Register("m_iCurrentTurn", &state.processor.turn);
+    archive.Register("m_iMaxTurns", &state.game.max_turns);
+    archive.Register("m_kSyncRandom", &state.gameplay);
+    archive.Register("m_kKeyedParameters", &state.keyed_parameters);
+    archive.Register("m_kProperties", &state.game.properties);
+    archive.Register("m_gamePaused", &state.pause.paused);
+    // This is the complete registration set for the lifetime of the game.
+    return archive.variables[2].dirty;
+}
+} // namespace
+
 GameState::GameState(components::Game& owner, Configuration& config, Random& map_random, Effects& host)
     : game{.config = config, .processor = processor, .gameplay = gameplay, .map_random = map_random,
            .effects = host, .capability_manager = &capabilities::Manager::Edit(&owner.EditParent()),
-           .components = &owner, .signals = {}} {}
+           .components = &owner, .signals = {}},
+      archive(&owner, "Game::Instance", owner.EditParent().sync),
+      gameplay_changed(RegisterGameFields(*this)) {}
 
 GameState* OwnedState(Initializer& game) {
     auto* state = components::Game::IsInstanced(game) ? components::Game::Edit(game).state.get() : nullptr;
@@ -104,7 +121,6 @@ namespace c6::components {
 
 Game::Game(Context& context, Resolve resolver) : parent(context), resolve(std::move(resolver)) {}
 
-// Partial. The external archive and keyed-parameter service remain host bindings.
 // Linux XP2 RVA 0x2660670
 Game::Game(Context& context, Resolve resolver, initialization::Configuration& config,
            Random& map_random, initialization::Effects& host)
@@ -112,7 +128,7 @@ Game::Game(Context& context, Resolve resolver, initialization::Configuration& co
       state(std::make_unique<initialization::GameState>(*this, config, map_random, host)) {
     state->processor.auto_player_game = true;
     initialization::EditGameplay(state->game).SetSynchronous(true);
-    state->archive_id = NotificationTarget{-1, 4, 0}.GetBits();
+    state->archive.SetID(NotificationTarget{-1, 4, 0}.GetBits());
 }
 
 // Linux XP2 RVA 0x2d76b70
@@ -120,7 +136,6 @@ XP2Game::XP2Game(Context& context, Resolve resolver, initialization::Configurati
                  Random& map_random, initialization::Effects& host)
     : Game(context, std::move(resolver), config, map_random, host) {}
 
-// Partial. The host retains external archive and keyed-parameter subscriptions.
 // Linux XP2 RVA 0x2660a70
 Game::~Game() {
     analysis.reset();
@@ -138,7 +153,15 @@ Game::~Game() {
         state->effects.reset();
     }
     while (!factories.empty()) factories.pop_back();
-    // Archive fields follow the factories. The base then releases live components.
+    if (state) {
+        auto& archive = state->archive;
+        archive.ReleaseLast(); // pause
+        archive.ReleaseLast(); // properties
+        state->game.properties.clear();
+        archive.ReleaseLast(); // keyed parameters
+        state->keyed_parameters.clear();
+        archive.Close();
+    }
 }
 
 } // namespace c6::components
