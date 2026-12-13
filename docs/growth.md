@@ -21,6 +21,21 @@ fraction. The starting era rate is a whole percentage. Housing and amenities are
 whole points. Existing `AddGrowth` and CLI commands take an already adjusted Q8
 delta and remain independent of these inputs.
 
+Bind `GrowthInputs::start_era_rates` or `CityTurnInputs::start_era_rates` to
+read the configured starting era at each modifier query. `GrowthRates` borrows
+the initialization configuration and a signed rate column aligned with its
+`start_eras`. The lookup at `0x2b2be90` resolves the configured era as an
+Era index or hash, then uses that **index** to find a StartEra. The second
+lookup at `0x28e5c10` accepts an in-range index before looking for a matching
+type hash. No matching StartEra gives one percent. A present zero rate stays
+zero. Supplying a row without its rate is an input error. Without this binding
+the resolved `start_era_growth_percent` applies.
+
+`CityGrowth::ChangeOtherGrowthModifier` at `0x2420100` adds a signed Q8
+fraction to the city's persistent adjustment. Overall growth includes that
+field plus any supplied `city_modifier_q8`. Supply only adjustments that the
+city has yet to accumulate.
+
 ## Evidence and calculation
 
 The addresses below are RVAs in Linux `libGameCore_XP2.so`, Steam build
@@ -49,7 +64,11 @@ and three-quarter loyalty becomes 73 and then 54. Combining the two factors
 before rounding would give 55. Division at `0x1fe55e0` truncates toward zero,
 so −15 percent contributes −38 Q8. Float conversion at `0x1fceb70` floors
 the whole part and truncates the nonnegative fraction. Integer extraction
-at `0x1fccdb0` uses an arithmetic shift.
+at `0x1fccdb0` uses an arithmetic shift. Food subtraction at `0x1fe4aa0`,
+addition at `0x1fe5330` and fixed-point products retain the low 32 bits
+before the next comparison. A wrapped negative additive modifier clamps
+to zero. A wrapped negative **food change** can cause starvation. The speed
+adjustment saturates separately at `0x2b9c990`.
 
 ## Food sources
 
@@ -86,8 +105,9 @@ tracking and locked caches are omitted.
 
 Pass `&effects` as the fourth argument of `DoCityGrowth` or `AddGrowth` to bind
 a `PopulationEffects` record for one step. The caller owns its `CityCitizens`
-component and all referenced plot and yield data. The CLI and calls without
-effects still update just population and food. Snapshots exclude worker state.
+component and all referenced plot and yield data. Without effects, population
+changes skip subscriber calls. The CLI only updates population and food.
+Snapshots exclude workers, growth modifiers and notification clocks.
 
 `AddGrowth` at `0x288a900` subtracts the old threshold before calling
 `City::ChangePopulation(+1)`. Subscribers see the carryover before any cap.
@@ -102,8 +122,39 @@ at positive population still runs the sequence. First store population, then
 change the citizen count, invoke religion and dispatch the signal with the
 delta. Finally report event `0x10419f1f` with the city ID and **current**
 population, read after the signal. The handlers are supplied by the caller.
-The simulator validates speed, food and the growth population limit up front.
+The simulator checks the supported game speed before writing food.
 Exceptions from external handlers propagate with preceding writes intact.
+
+### Growth notifications
+
+After `AddGrowth`, `DoCityGrowth` reads the current turn and checks the
+following conditions in order. The first two are mutually exclusive.
+
+| Notification hash | Condition |
+|---|---|
+| `0xba4af0fb` | The adjusted food change is negative, even at population one. |
+| `0x9b27fd19` | The adjusted change is zero and the city does not favor food. This includes a positive surplus reduced to zero and a zero change that still consumed an existing threshold. |
+| `0x9efbc217` | Housing now permits less than full growth. |
+| `0xffad0d16` | Available amenities now fall below population demand. |
+
+The constructor at `0x288a180` initializes four last-sent turns to the
+signed 32-bit minimum. Each check requires the current turn to reach
+the corresponding last turn plus ten, with signed 32-bit wrapping.
+The city updates that clock before dispatch, even without a subscriber.
+
+Supply the turn number, city ID with owner and a delivery callback through
+`GrowthTurn`, the fifth parameter of `DoCityGrowth`, or through
+`CityTurnInputs::growth_turn`. The default is turn zero with no delivery.
+The bound worker food row supplies focus when present. Otherwise
+`GrowthTurn::food_favored` applies. Housing and amenities use the resulting
+population. City activation refreshes each supply separately so the second
+query can observe a change made by the first callback. Direct callers can
+bind the same queries or reuse the initial supply values.
+
+The archived evidence in `c6-re/evidence/linux/native-arena-city-player-profile/`
+includes `city_growth.asm`, `city_food.asm`, `city_growthmod.asm` and
+`city_entertainment.asm`. Direct disassembly of the pinned library also
+establishes the initial clocks, start-era fallback and fixed-point arithmetic.
 
 ### Worker queries and effects
 
@@ -163,6 +214,7 @@ c6::GrowthInputs inputs{1792, c6::CityGrowth::GetHousing(sources),
 | Amenities | `0x288ab70`, `0x271a260–0x271a310`, `0x288bf80` | Add luxury, entertainment, religion and stored contributions, including a separate entertainment adjustment. Subtract city war weariness and player Treasury bankruptcy amenities. Negative results survive. Capability `0xc7762424` gates both supply and demand. Pass `Economic{100, false}` to disable both on Standard speed. |
 | Luxuries | `0x288b850`, `0x288c450` | Start with the player's assignment. Optionally count adjacent luxury plots, then add a positive local bonus once per luxury type with positive local count. |
 | Entertainment | `0x288b9e0` | Skip types with neither positive base nor positive power bonus. Local buildings must be present and intact. For each regional type take the best intact copy within adjusted range, starting at zero. Include the source city's power bonus when fully powered and the source district's regional extra. Add nonnegative base plus signed extra per eligible district type, then active project amenities. |
+| Project | `0x2854d00`, `0x288c780` | Read the live queue front. A project contributes only when its definition exists and AmenitiesWhileActive has a value. Zero and negative values are valid. |
 | Religion | `0x288beb0` | When threshold and bonus are positive, add the bonus to the stored amount once per religion meeting the follower threshold. |
 
 The queries narrow signed sums to 32 bits at return and before signed division,
@@ -174,6 +226,13 @@ observations include `c6-re/evidence/linux/granary-turn-source.asm`,
 directory. Direct inspection of the XP2 binary supplied the remaining branches.
 
 ### Live contributions
+
+Supply `AmenitySources::projects` in project index order. City activation
+binds its own build queue. Direct queries use `AmenitySources::queue`.
+Regional rows refer to the building plot's distance from the receiving city.
+An absent or pillaged copy contributes nothing. With no district on the
+source plot, both regional extras are zero and source power still applies.
+Supply a zero power bonus for a missing XP2 building row.
 
 Pass the same `GrowthPlots` through `housing.area` and `amenities.area` to
 query improvements and luxuries on the map. This view borrows the founding
@@ -274,15 +333,17 @@ subsequent deficit takes food below zero.
   treasury penalty, religion changes and weariness rows through a growth
   step. `CheckGrowthPlots` exercises a wrapping map with mixed working cities,
   visibility and pillage. Both checks use instruction-derived expectations.
-- Non-neutral modifiers, rounding boundaries, forecasts and errors have
-  instruction-derived unit tests. No live engine run was made for this change.
-  The implementation defaults to enabled amenities and supports population
-  between 1 and 1000. It checks for out-of-range food and growth calculations
-  before committing city changes. These failures are simulator limits.
+- `CheckGrowthRates`, `CheckGrowthNotifications`, `CheckEntertainment` and
+  `test_growth_activation` use instruction-derived expectations. No live
+  engine run was made for these cases. Consumption, demand and growth
+  thresholds accept signed 32-bit inputs. Demand wraps before dividing and
+  clamps to zero. Thresholds use host `powf` with the XP2 Q8 conversion.
+  The five supported speeds remain 50, 67, 100, 150 and 300 percent. The CLI
+  requires positive population and nonnegative initial food, and rejects
+  overflowing food additions. The native arithmetic wraps.
 - Callers still supply initialized map layers, water flags, district counts,
-  regional copies with distances, power, project effects and stored adjustments.
+  regional copies with distances, power, project definitions and stored adjustments.
   The map queries assume dense resource indices and unique type hashes. Missing
   adjacent resource definitions and missing housing rows for intact improvements
   raise input errors. Loyalty changes and effect lifetimes remain external. Religion changes, signal subscribers and event
-  delivery require callbacks. The notification checks after `0x288a326`
-  remain outside `DoCityGrowth`.
+  delivery require callbacks. The host handles growth notification delivery.

@@ -11,6 +11,7 @@ rva	implementation	test	status	limits
 0x241ffe0	c6::AmenitySources::ChangeAmenitiesFromGreatPeople	tests/growth.cpp CheckContributionChanges	implemented	-
 0x2420000	c6::AmenitySources::ChangeAmenitiesFromReligion	tests/growth.cpp CheckContributionChanges	implemented	-
 0x24200a0	c6::AmenitySources::ChangeAmenitiesFromEntertainmentModified	tests/growth.cpp CheckContributionChanges	implemented	-
+0x2420100	c6::CityGrowth::ChangeOtherGrowthModifier	tests/growth.cpp CheckGrowthRates	implemented	-
 0x2420230	c6::HousingSources::ChangeHousingFromGreatPeopleModifier	tests/growth.cpp CheckContributionChanges	implemented	-
 0x2420250	c6::HousingSources::ChangeHousingFromGreatWorksModifier	tests/growth.cpp CheckContributionChanges	implemented	-
 0x2420cf0	c6::AmenitySources::ChangeAmenitiesFromDistricts	tests/growth.cpp CheckContributionChanges	implemented	-
@@ -50,9 +51,16 @@ rva	implementation	test	status	limits
 0x288c670	c6::HousingSources::GetNoFreshWaterHousing	tests/growth.cpp CheckHousingSources	implemented	-
 0x288c720	c6::AmenitySources::GetAddAmenityPerAdjacentLuxury	tests/growth.cpp CheckAmenitySources	implemented	-
 0x288c730	c6::AmenitySources::GetExtraAmenityModifier	tests/growth.cpp CheckAmenitySources	implemented	-
+0x288c740	c6::GrowthBuilding::GetEntertainmentBonusWithPower	tests/growth.cpp CheckEntertainment	implemented	Joined Building_XP2 column.
+0x288c750	c6::RegionalBuilding::GetExtraRegionalRange	tests/growth.cpp CheckEntertainment	implemented	Source district column.
+0x288c760	c6::RegionalBuilding::GetExtraRegionalEntertainment	tests/growth.cpp CheckEntertainment	implemented	Source district column.
+0x288c770	c6::DistrictEntertainment::GetExtraEntertainment	tests/growth.cpp CheckEntertainment	implemented	-
+0x288c780	c6::ProjectAmenities::GetAmenitiesWhileActive	tests/growth.cpp CheckEntertainment	implemented	-
 0x288c7a0	c6::AmenitySources::GetAmenitiesFromReligionAmenitiesFollowers	tests/growth.cpp CheckAmenitySources	implemented	-
 0x288c7b0	c6::AmenitySources::GetAmenitiesFromReligionMinimumFollowers	tests/growth.cpp CheckAmenitySources	implemented	-
 0x28c68f0	c6::GrowthPlots::CountLocalResourceTypes	tests/growth.cpp CheckGrowthPlots	implemented	Supplied plot layers and visibility rules. Only the working city ID is compared.
+0x28e5c10	c6::GrowthRates::FindStartEra	tests/growth.cpp CheckGrowthRates	implemented	Direct index then unique type hash. Returns the growth column of the matching row.
 0x2a092b0	c6::AmenitySources::ChangeAmenitiesFromNationalParks	tests/growth.cpp CheckContributionChanges	implemented	-
 0x2a41d20	c6::GrowthPlots::GetWorkingCity	tests/growth.cpp CheckGrowthPlots	implemented	Coordinate overload. Supply matching founding plots and city roster.
 0x2aaebc0	c6::CityWarWeariness::GetCityWarWeariness	tests/growth.cpp CheckLiveAmenities	implemented	Owner city weariness rows supplied by diplomacy.
+0x2b2be90	c6::GrowthRates::GetGrowthRate	tests/growth.cpp CheckGrowthRates	implemented	Initialized Era and StartEra collections with aligned rate column. Missing definition returns 1.

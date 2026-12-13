@@ -236,16 +236,16 @@ rva	implementation	test	status	limits
 0x2886000	c6::DistrictProduction::IsContaminated	tests/production.cpp CheckProjectEligibility	implemented	Resolved fallout turns or contamination flag.
 0x2886040	c6::DistrictProduction::IsOccupiedByEnemy	tests/training.cpp CheckTrainingSites	implemented	Type overload. Movement occupation supplied.
 0x28860b0	c6::DistrictProduction::IsOccupiedByEnemy	tests/training.cpp CheckTrainingSites	implemented	District overload. Movement occupation supplied.
-0x288a2b0	c6::CityGrowth::DoCityGrowth	tests/growth.cpp CheckCityGrowth	partial	Applies adjusted food. Omits subsequent city notification checks.
-0x288a790	c6::CityGrowth::GetFoodSurplus	tests/growth.cpp CheckFoodSurplus	partial	Resolved food yield. Rejects signed Q8 overflow.
-0x288a810	c6::CityGrowth::GetOverallGrowthModifier	tests/growth.cpp CheckGrowthModifiers	partial	Uses resolved city inputs and rejects Q8 overflow.
-0x288a900	c6::CityGrowth::AddGrowth	tests/growth.cpp CheckPopulationChanges, CheckPopulationEffects	implemented	Population 1–1000. Signed Q8 addition checked before writes. Optional population services.
-0x288ab20	c6::CityGrowth::GetHousingGrowthModifier	tests/growth.cpp CheckGrowthModifiers	implemented	Resolved housing and population 1–1000.
+0x288a2b0	c6::CityGrowth::DoCityGrowth	tests/growth.cpp CheckCityGrowth, CheckGrowthNotifications	implemented	Caller supplies turn, city identity and notification subscriber. Optional live housing and amenities queries.
+0x288a790	c6::CityGrowth::GetFoodSurplus	tests/growth.cpp CheckFoodSurplus	implemented	Resolved food yield or live yield via city activation. Signed Q8 subtraction wraps.
+0x288a810	c6::CityGrowth::GetOverallGrowthModifier	tests/growth.cpp CheckGrowthModifiers, CheckGrowthRates	implemented	Resolved supplies and loyalty. Stored and external city modifiers.
+0x288a900	c6::CityGrowth::AddGrowth	tests/growth.cpp CheckPopulationChanges, CheckPopulationEffects, CheckGrowthRollback	implemented	Signed Q8 arithmetic wraps. Optional population services.
+0x288ab20	c6::CityGrowth::GetHousingGrowthModifier	tests/growth.cpp CheckGrowthModifiers	implemented	Resolved housing.
 0x288ab70	c6::CityGrowth::GetAmenities	tests/growth.cpp CheckAmenitySources, CheckLiveAmenities	implemented	Stored effects and optional owner bindings. Supply city weariness rows.
-0x288ac90	c6::CityGrowth::GetTurnsUntilGrowth	tests/growth.cpp CheckGrowthForecasts	implemented	Current resolved modifiers and supported speed and population.
-0x288ada0	c6::CityGrowth::GetTurnsUntilStarvation	tests/growth.cpp CheckGrowthForecasts	implemented	Resolved food yield and population 1–1000.
+0x288ac90	c6::CityGrowth::GetTurnsUntilGrowth	tests/growth.cpp CheckGrowthForecasts	implemented	Current modifiers and supported speeds.
+0x288ada0	c6::CityGrowth::GetTurnsUntilStarvation	tests/growth.cpp CheckGrowthForecasts	implemented	Resolved food yield.
 0x288ae70	c6::CityGrowth::GetHappinessGrowthModifier	tests/growth.cpp CheckAmenities	implemented	Resolved amenities and stock happiness bands.
-0x288aeb0	c6::CityGrowth::GetOtherGrowthModifier	tests/growth.cpp CheckGrowthModifiers	partial	Starting era rate supplied. Rejects Q8 overflow.
+0x288aeb0	c6::CityGrowth::GetOtherGrowthModifier	tests/growth.cpp CheckGrowthModifiers, CheckGrowthRates	implemented	Starting era lookup or supplied rate and city adjustment.
 0x288af10	c6::CityGrowth::GetLoyaltyGrowthModifier	tests/growth.cpp CheckGrowthModifiers	implemented	Stock loyalty levels and supplied Q8 loyalty.
 0x288af70	c6::CityGrowth::GetHousing	tests/growth.cpp CheckHousingSources	implemented	Caller supplies stored housing components.
 0x288aff0	c6::CityGrowth::GetHappiness	tests/growth.cpp CheckAmenities	implemented	Resolved amenities and stock happiness bands.
@@ -256,7 +256,7 @@ rva	implementation	test	status	limits
 0x288b6c0	c6::CityGrowth::HasAqueduct	tests/growth.cpp CheckHousingSources	implemented	Six resolved adjacent district records.
 0x288b7a0	c6::CityGrowth::AdjustHousingForAppeal	tests/growth.cpp CheckHousingSources	implemented	Caller supplies appeal and ordered changes.
 0x288b850	c6::CityGrowth::GetAmenitiesFromLuxuries	tests/growth.cpp CheckAmenitySources, CheckGrowthPlots, CheckLiveAmenities	implemented	Live player assignments, ring traversal and local count or resolved inputs. Dense definition indices.
-0x288b9e0	c6::CityGrowth::GetAmenitiesFromEntertainment	tests/growth.cpp CheckAmenitySources	partial	Regional copies and district states supplied. Active project validity and bonus resolved externally.
+0x288b9e0	c6::CityGrowth::GetAmenitiesFromEntertainment	tests/growth.cpp CheckAmenitySources, CheckEntertainment	implemented	Live project queue with supplied definitions. Regional copies, distances, source power and district state supplied.
 0x288beb0	c6::CityGrowth::GetAmenitiesFromReligion	tests/growth.cpp CheckAmenitySources, CheckLiveAmenities	implemented	Supply religion types in definition order with live CityReligion or resolved follower counts.
 0x2894cf0	c6::City::ChangePopulation	tests/growth.cpp CheckPopulationEffects	implemented	Supply citizen component, religion, signal and report handlers. Without effects only population changes.
 0x28ba200	c6::BuildingStats::GetNumBuildings	tests/production.cpp CheckPlayerBuildings	implemented	World manager forwards to construction statistics.
@@ -328,10 +328,10 @@ rva	implementation	test	status	limits
 0x2ba69d0	c6::PlayerUnitProduction::GetCorpsArmyUnlockTech	tests/production.cpp CheckFormationRules	implemented	-
 0x2ba6a10	c6::PlayerUnitProduction::SetCorpsArmyUnlockTech	tests/production.cpp CheckFormationRules	implemented	No archive tracking.
 0x2be2ea0	c6::ProductionCosts::ComputeCostEscalation	tests/production.cpp CheckProductionCosts	implemented	Resolved game escalation, chronology and tech and civic percentages. Host exp for models 2–4.
-0x2be31c0	c6::Economic::GetAmenitiesNeeded	tests/growth.cpp CheckAmenities	implemented	Stock demand rules and population 1–1000.
-0x2be3230	c6::Economic::GetGrowthThreshold	tests/growth.cpp CheckThresholds	implemented	Stock growth parameters, five speeds and population 1–1000.
+0x2be31c0	c6::Economic::GetAmenitiesNeeded	tests/growth.cpp CheckAmenities	implemented	Stock demand parameters and explicit capability.
+0x2be3230	c6::Economic::GetGrowthThreshold	tests/growth.cpp CheckThresholds	implemented	Stock growth parameters, host powf and five speeds.
 0x2be3300	c6::Economic::AdjustForGameSpeed	tests/growth.cpp CheckGameSpeedAdjustment	implemented	Supports speed percentages 50, 67, 100, 150 and 300.
-0x2be3380	c6::Economic::GetFoodConsumption	tests/growth.cpp CheckFoodConsumption	implemented	Stock consumption and population 1–1000.
+0x2be3380	c6::Economic::GetFoodConsumption	tests/growth.cpp CheckFoodConsumption	implemented	Stock consumption per citizen.
 0x2be33a0	c6::Economic::GetHousingSurplusReduction	tests/growth.cpp CheckHousingSurplusReduction	implemented	Stock housing thresholds.
 0x2be3420	c6::Economic::GetHappinessFromSurplusAmenities	tests/growth.cpp CheckAmenities	implemented	Stock happiness bands.
 0x2be3500	c6::Economic::GetHappinessGrowthModifier	tests/growth.cpp CheckAmenities	implemented	Stock growth modifiers.

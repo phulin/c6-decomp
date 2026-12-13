@@ -1,8 +1,10 @@
 #include "c6/growth.hpp"
 
 #include "c6/found_city.hpp"
+#include "c6/initialization.hpp"
 #include "c6/luxury.hpp"
 #include "c6/plot_yield.hpp"
+#include "c6/production.hpp"
 #include "c6/treasury.hpp"
 
 #include <array>
@@ -48,12 +50,16 @@ void CheckThresholds() {
         ++population;
     }
 
+    Check(standard.GetGrowthThreshold(1601) == 76815, "large population, exact nonlinear term");
+    Check(standard.GetGrowthThreshold(65537) == 524303, "Q8 nonlinear term wraps before scaling");
+    Check(standard.GetGrowthThreshold(INT32_MAX) == -1, "out-of-range float converts to zero Q8");
     Check(online.GetGrowthThreshold(3) == 16, "Online threshold");
     Check(quick.GetGrowthThreshold(3) == 22, "Quick threshold");
     Check(epic.GetGrowthThreshold(3) == 50, "Epic threshold");
     Check(marathon.GetGrowthThreshold(3) == 101, "Marathon retains fractional food during scaling");
-    CheckThrows<std::invalid_argument>([] { (void)standard.GetGrowthThreshold(0); },
-        "threshold validates population");
+    Check(standard.GetGrowthThreshold(0) == 7 && standard.GetGrowthThreshold(-1) == -1 &&
+          standard.GetGrowthThreshold(INT32_MIN) == 7,
+          "nonpositive inputs retain the wrapped linear term and a zero nonlinear term");
 }
 
 void CheckGameSpeedAdjustment() {
@@ -70,8 +76,9 @@ void CheckGameSpeedAdjustment() {
 
 void CheckFoodConsumption() {
     Check(standard.GetFoodConsumption(7) == 14, "food consumption is two per citizen");
-    CheckThrows<std::invalid_argument>([] { (void)standard.GetFoodConsumption(1001); },
-        "consumption validates population");
+    Check(standard.GetFoodConsumption(1001) == 2002 && standard.GetFoodConsumption(0) == 0 &&
+          standard.GetFoodConsumption(-1) == -2 && standard.GetFoodConsumption(INT32_MAX) == -2,
+          "stock consumption retains signed low word");
 }
 
 void CheckFood() {
@@ -86,9 +93,11 @@ void CheckFoodSurplus() {
     Check(c6::CityGrowth::GetFoodSurplus(city, 14 * food_unit + 1, standard) == 1,
         "positive food surplus preserves fractions");
     constexpr auto minimum_yield = std::numeric_limits<std::int32_t>::min();
-    CheckThrows<std::overflow_error>([&] {
-        (void)c6::CityGrowth::GetFoodSurplus(city, minimum_yield, standard);
-    }, "overflow calculating surplus");
+    Check(c6::CityGrowth::GetFoodSurplus(city, minimum_yield, standard) == INT32_MAX - 3583,
+          "food subtraction wraps below the signed minimum");
+    Check(c6::CityGrowth::GetFoodSurplus({1 << 23, 0}, 7, standard) == 7 &&
+          c6::CityGrowth::GetFoodSurplus({INT32_MAX, 0}, 1, standard) == 513,
+          "consumption shifts to Q8 before subtraction");
 }
 
 void CheckPlotWorkers() {
@@ -429,12 +438,12 @@ void CheckPopulationEffects() {
     effects.religion = {};
     city.ChangePopulation(0, &effects);
     Check(calls == std::vector<int>({1, 5}), "report reflects a subscriber write");
-    city = {1000, 1};
+    city = {1, 1};
     calls.clear();
     CheckThrows<std::invalid_argument>([&] {
-        c6::CityGrowth::AddGrowth(city, standard.GetGrowthThreshold(1000) * food_unit, standard, &effects);
-    }, "population validation precedes effects");
-    Check(calls.empty() && city.GetPopulation() == 1000 && city.growth.GetFood() == 1,
+        c6::CityGrowth::AddGrowth(city, 15 * food_unit, c6::Economic{75}, &effects);
+    }, "speed validation precedes effects");
+    Check(calls.empty() && city.GetPopulation() == 1 && city.growth.GetFood() == 1,
         "rejected growth leaves subscribers untouched");
 
     city = {1, 0};
@@ -632,6 +641,49 @@ void CheckHousingSources() {
     Check(CityGrowth::GetHousing(sources) == 0, "housing wraps to signed 32 bits before clamp");
 }
 
+void CheckEntertainment() {
+    using namespace c6;
+    RegionalBuilding copies[] = {
+        {1, 0, 8, true, false, false},  // Absent.
+        {7, 1, 7, true, false, true, false}, // No source district to extend the range.
+        {6, 0, 9, true, false, true, false},
+        {4, 0, INT32_MAX}, // Wrapped negative value.
+        {1, INT32_MAX, 15}, // Wrapped negative range.
+    };
+    GrowthBuilding buildings[] = {
+        {.entertainment = 1, .power_bonus = 2, .regional_range = 6, .regional_copies = copies},
+        {.entertainment = -2, .present = true, .power_bonus = 1},
+    };
+    const DistrictEntertainment districts[] = {{-5, -1, true, false}};
+    Check(buildings[0].GetEntertainmentBonusWithPower() == 2 &&
+          copies[1].GetExtraRegionalRange() == 1 && copies[1].GetExtraRegionalEntertainment() == 7 &&
+          districts[0].GetExtraEntertainment() == -1, "regional and local entertainment getters");
+    GrowthSources sources{buildings};
+    sources.amenities.district_entertainment = districts;
+    const auto total = [&] { return CityGrowth::GetAmenitiesFromEntertainment(sources); };
+    Check(total() == 0, "source power applies even without a district, local negative base survives");
+    copies[2].pillaged = true;
+    sources.amenities.fully_powered = true;
+    Check(total() == -2, "regional maximum starts at zero and district extra stays signed");
+
+    CityBuildQueue queue;
+    const ProjectAmenities projects[] = {{}, {0}, {5}};
+    Check(!projects[0].GetAmenitiesWhileActive() && projects[1].GetAmenitiesWhileActive() == 0 &&
+          projects[2].GetAmenitiesWhileActive() == 5, "project value preserves optional presence");
+    sources.amenities.queue = &queue;
+    sources.amenities.projects = projects;
+    Check(total() == -2, "empty queue");
+    queue.entries.push_back({{ProductionKind::unit, 2}});
+    queue.entries.push_back({{ProductionKind::project, 2}});
+    Check(total() == -2, "only the active project contributes");
+    queue.entries.erase(queue.entries.begin());
+    Check(total() == 3, "newly exposed front project contributes immediately");
+    for (int index : {-1, 7, 0, 1}) {
+        queue.entries.front().item.index = index;
+        Check(total() == -2, "missing, invalid, unset or zero project bonus");
+    }
+}
+
 void CheckAmenitySources() {
     using c6::CityGrowth;
     c6::GrowthSources sources;
@@ -675,7 +727,11 @@ void CheckAmenitySources() {
     };
     amenities.fully_powered = true;
     amenities.district_entertainment = districts;
-    amenities.active_project = -2;
+    c6::CityBuildQueue queue;
+    queue.entries.push_back({{c6::ProductionKind::project, 0}});
+    const c6::ProjectAmenities projects[] = {{-2}};
+    amenities.queue = &queue;
+    amenities.projects = projects;
     Check(CityGrowth::GetAmenitiesFromEntertainment(sources) == 12,
         "powered local building, district base and extra, signed active project");
     amenities.entertainment_adjustment = 1;
@@ -910,8 +966,10 @@ void CheckAmenities() {
     Check(standard.GetAmenitiesNeeded(1) == 1, "first citizen needs an amenity");
     Check(standard.GetAmenitiesNeeded(2) == 1, "second citizen shares an amenity");
     Check(standard.GetAmenitiesNeeded(3) == 2, "odd population rounds up");
-    CheckThrows<std::invalid_argument>([] { (void)standard.GetAmenitiesNeeded(0); },
-        "amenity demand validates population");
+    Check(standard.GetAmenitiesNeeded(0) == 0 && standard.GetAmenitiesNeeded(-12) == 0 &&
+          standard.GetAmenitiesNeeded(1001) == 501 && standard.GetAmenitiesNeeded(INT32_MAX - 1) == 1073741823 &&
+          standard.GetAmenitiesNeeded(INT32_MAX) == 0 && c6::Economic{100, false}.GetAmenitiesNeeded(1001) == 0,
+          "amenity demand wraps before division and clamps at zero");
 
     struct Band {
         std::int32_t first, last;
@@ -941,6 +999,47 @@ void CheckAmenities() {
         "net amenities can be negative");
     Check(c6::CityGrowth::GetHappinessGrowthModifier(city, 6, standard) == 2560,
         "surplus of three amenities is Happy");
+}
+
+void CheckGrowthRates() {
+    using c6::CityGrowth;
+    c6::initialization::Configuration config;
+    constexpr std::uint32_t ancient = 0x18008, modern = 0x4000;
+    config.eras = {{ancient, 0}, {modern, 5}, {0x10000, 6}};
+    config.start_eras = {{modern, 1500}, {ancient, -4000}};
+    const int values[] = {0, -10};
+    c6::GrowthRates rates{config, values};
+    Check(rates.FindStartEra(0) == values && rates.FindStartEra(ancient) == values + 1 &&
+          !rates.FindStartEra(2), "start era index, hash and absent row");
+    config.start_era = 0;
+    Check(rates.GetGrowthRate() == 0, "zero growth rate is valid");
+    config.start_era = modern;
+    Check(rates.GetGrowthRate() == -10, "resolved era position takes precedence over the start era hash");
+    c6::GrowthInputs inputs{0, 3, 1, 25600, 2, 75, &rates};
+    Check(CityGrowth::GetOtherGrowthModifier(inputs) == -24, "live negative rate overrides supplied percent");
+    config.start_era = 2;
+    Check(rates.GetGrowthRate() == 1 && CityGrowth::GetOtherGrowthModifier(inputs) == 4,
+          "absent start era defaults to one percent");
+    config.start_era = 0x9876;
+    Check(rates.GetGrowthRate() == 1, "unresolved configured era");
+    config.start_era = 1;
+    CheckThrows<std::invalid_argument>([&] { (void)c6::GrowthRates{config, {}}.GetGrowthRate(); },
+        "present row requires its growth column");
+
+    c6::City city{1, 0};
+    city.growth.ChangeOtherGrowthModifier(-10);
+    Check(city.growth.other_growth_q8 == -10 &&
+          CityGrowth::GetOverallGrowthModifier(city, inputs, standard) == 222,
+          "stored and external city adjustments compose with live era growth");
+    city.growth.ChangeOtherGrowthModifier(INT32_MIN);
+    Check(city.growth.other_growth_q8 == INT32_MAX - 9, "stored growth adjustment wraps");
+    inputs = {0, 3, 1, 25600, INT32_MAX, 1};
+    Check(CityGrowth::GetOtherGrowthModifier(inputs) == INT32_MIN + 1, "era and adjustment wrap");
+    inputs.start_era_growth_percent = 0;
+    Check(CityGrowth::GetOverallGrowthModifier({1, 0}, inputs, standard) == 0,
+          "negative wrapped additive modifier clamps before housing");
+    inputs = {0, 3, 1, 25600, 0, 838860800};
+    Check(CityGrowth::GetOtherGrowthModifier(inputs) == INT32_MIN, "whole float rate shifts to signed Q8");
 }
 
 void CheckGrowthModifiers() {
@@ -1075,10 +1174,9 @@ void CheckCityGrowth() {
         "deficit skips modifiers and applies the full fractional loss on starvation");
 
     inputs.food_yield_q8 = 5 * food_unit;
-    CheckThrows<std::overflow_error>([&] { CityGrowth::DoCityGrowth(city, inputs, standard); },
-        "positive surplus evaluates the overflowing modifier");
+    CityGrowth::DoCityGrowth(city, inputs, standard);
     Check(city.population == 2 && city.growth.GetFood() == 5887,
-        "failed modifier calculation preserves city state");
+        "wrapped growth modifier clamps to zero");
     inputs = {5 * food_unit, 4, 1, 0};
     CityGrowth::DoCityGrowth(city, inputs, standard);
     Check(city.population == 2 && city.growth.GetFood() == 5887,
@@ -1093,6 +1191,112 @@ void CheckCityGrowth() {
     CityGrowth::DoCityGrowth(city, inputs, standard);
     Check(city.population == 4 && city.growth.GetFood() == 43 * food_unit,
         "housing and amenities have no effect on a food deficit");
+}
+
+void CheckGrowthNotifications() {
+    using namespace c6;
+    using Notice = GrowthNotification;
+    using Notices = std::vector<Notice>;
+    City city{1, 0};
+    GrowthInputs inputs{511, 2, 0};
+    Notices notices;
+    GrowthTurn turn{.turn = 3, .city = {4, 99}};
+    auto& growth = city.growth;
+    Check(growth.last_starving == INT32_MIN && growth.last_food_focus == INT32_MIN &&
+          growth.last_housing == INT32_MIN && growth.last_low_amenities == INT32_MIN,
+          "new notification clocks start at the signed minimum");
+    turn.notify = [&](WorkerCityID id, Notice type) {
+        Check(id == turn.city, "notification targets the owner and full city ID");
+        const auto last = type == Notice::starving ? growth.last_starving :
+            type == Notice::food_focus ? growth.last_food_focus :
+            type == Notice::housing ? growth.last_housing : growth.last_low_amenities;
+        Check(last == turn.turn, "notification time is written before dispatch");
+        notices.push_back(type);
+    };
+    const auto run = [&](int now) {
+        notices.clear();
+        turn.turn = now;
+        CityGrowth::DoCityGrowth(city, inputs, standard, nullptr, turn);
+    };
+    run(3);
+    Check(notices == Notices{Notice::starving, Notice::housing, Notice::low_amenities} &&
+          growth.GetFood() == 0, "negative change at minimum population still warns in order");
+    inputs.food_yield_q8 = 512;
+    run(4);
+    Check(notices == Notices{Notice::food_focus}, "starvation and food focus have independent clocks");
+    run(12);
+    Check(notices.empty(), "cooldown suppresses all three checks");
+    run(13);
+    Check(notices == Notices{Notice::housing, Notice::low_amenities}, "ten turns is inclusive");
+    turn.food_favored = true;
+    run(14);
+    Check(notices.empty() && growth.last_food_focus == 4, "favored food suppresses the focus request");
+    turn.food_favored = false;
+    inputs = {513, 3, 1, 0};
+    run(15);
+    Check(notices == Notices{Notice::food_focus}, "positive surplus reduced to zero asks for food focus");
+    inputs = {511, 3, 1};
+    run(16);
+    Check(notices == Notices{Notice::starving}, "recovery does not reset the starvation clock");
+
+    WorkerYield food[] = {{1}, {7, true}};
+    CityCitizens citizens;
+    PopulationEffects effects{citizens, {.yields = food, .food_index = 7}};
+    notices.clear();
+    turn.turn = 25;
+    CityGrowth::DoCityGrowth(city, {512, 3, 1}, standard, &effects, turn);
+    Check(notices.empty(), "worker focus uses food type, independent of definition order");
+    food[1].favored = false;
+    CityGrowth::DoCityGrowth(city, {512, 3, -3}, Economic{100, false}, &effects, turn);
+    Check(notices == Notices{Notice::food_focus}, "live focus changed and amenities disabled");
+
+    city = {2, 24 * food_unit};
+    inputs = {4 * food_unit, 4, 1};
+    run(29);
+    Check(city.population == 3 && notices == Notices{Notice::food_focus, Notice::housing, Notice::low_amenities},
+          "zero change still asks for food focus when stored food triggers growth");
+    city = {2, 24 * food_unit - 1};
+    inputs = {4 * food_unit + 1, 4, 1};
+    run(30);
+    Check(city.population == 3 && notices == Notices{Notice::housing, Notice::low_amenities},
+          "post-growth housing and demand see the new population");
+    turn.turn = 40;
+    int stage = 0;
+    turn.notify = [&](WorkerCityID, Notice type) {
+        if (type == Notice::starving) {
+            Check(stage == 0 && city.population == 2 && growth.GetFood() == 24 * food_unit - 1,
+                  "starvation refill precedes the first notification");
+            stage = 1;
+        } else if (type == Notice::housing) {
+            Check(stage == 2, "housing callback follows housing query");
+            stage = 3;
+        } else {
+            Check(stage == 4 && type == Notice::low_amenities, "amenities follow housing callback");
+            stage = 5;
+        }
+    };
+    turn.housing = [&] { Check(stage == 1, "housing query order"); stage = 2; return 3; };
+    turn.amenities = [&] { Check(stage == 3, "amenity query order"); stage = 4; return 0; };
+    CityGrowth::DoCityGrowth(city, {6 * food_unit - 1, 9, 9}, standard, nullptr, turn);
+    Check(stage == 5, "post-growth queries override the initial supplies");
+
+    city = {1, 0};
+    turn = {.turn = 50};
+    turn.notify = [](WorkerCityID, Notice) { throw std::runtime_error("delivery failed"); };
+    CheckThrows<std::runtime_error>([&] {
+        CityGrowth::DoCityGrowth(city, {512, 1, 0}, standard, nullptr, turn);
+    }, "delivery exception propagates");
+    Check(growth.last_food_focus == 50 && growth.last_housing == INT32_MIN &&
+          growth.last_low_amenities == INT32_MIN, "interrupted dispatch preserves earlier writes");
+    growth.last_starving = INT32_MAX - 1;
+    turn = {.turn = 51};
+    CityGrowth::DoCityGrowth(city, {513, 3, 1, 25600, INT32_MAX - 256}, standard, nullptr, turn);
+    Check(growth.last_starving == INT32_MAX - 1, "positive change skips starvation");
+    city = {1, 0};
+    growth.last_starving = INT32_MAX - 1;
+    CityGrowth::DoCityGrowth(city, {1024, 3, 1, 25600, INT32_MAX - 256}, standard, nullptr, turn);
+    Check(growth.last_starving == 51 && growth.GetFood() == 0,
+          "wrapped Q8 product is negative and wrapped cooldown expiry is due");
 }
 
 void CheckPopulationChanges() {
@@ -1132,16 +1336,16 @@ void CheckGrowthRollback() {
         "unsupported game speed");
     Check(city.population == 2 && city.growth.GetFood() == 1, "invalid speed preserves the city");
 
-    constexpr auto maximum_delta = std::numeric_limits<std::int32_t>::max();
-    CheckThrows<std::overflow_error>([&] { c6::CityGrowth::AddGrowth(city, maximum_delta, standard); },
-        "overflow adding food");
-    Check(city.population == 2 && city.growth.GetFood() == 1, "overflow preserves the city");
-
+    c6::CityGrowth::AddGrowth(city, INT32_MAX, standard);
+    Check(city.population == 1 && city.growth.GetFood() == 0,
+          "wrapped negative store starves and the wrapped refill clamps at zero");
     city = c6::City{1000, 1};
     const auto threshold_q8 = standard.GetGrowthThreshold(city.population) * food_unit;
-    CheckThrows<std::invalid_argument>([&] { c6::CityGrowth::AddGrowth(city, threshold_q8, standard); },
-        "growth beyond the supported population");
-    Check(city.population == 1000 && city.growth.GetFood() == 1, "population limit preserves the city");
+    c6::CityGrowth::AddGrowth(city, threshold_q8, standard);
+    Check(city.population == 1001 && city.growth.GetFood() == 1, "growth beyond 1000 citizens");
+    city = {0, 7 * food_unit};
+    c6::CityGrowth::AddGrowth(city, 0, standard);
+    Check(city.population == 1 && city.growth.GetFood() == 0, "zero population threshold");
 }
 
 void CheckCityCopies() {
@@ -1162,6 +1366,9 @@ void CheckCommand() {
     std::ostringstream output;
     c6::growth_command(input, output);
     Check(output.str() == "2 767\n", "growth command result");
+    std::istringstream overflow("1 2147483647 100 1");
+    CheckThrows<std::overflow_error>([&] { c6::growth_command(overflow, output); },
+        "standalone driver rejects overflowing stored food");
 
     for (const auto* text : {
         "0 0 100 1", "2 -1 100 1", "2 0 75 1", "1 0 100", "1 0 100 1 trailing",
@@ -1195,15 +1402,18 @@ int main() {
         CheckFoodYield();
         CheckContributionChanges();
         CheckHousingSources();
+        CheckEntertainment();
         CheckAmenitySources();
         CheckGrowthPlots();
         CheckLiveAmenities();
         CheckArchivedGrowthSources();
         CheckHousingSurplusReduction();
         CheckAmenities();
+        CheckGrowthRates();
         CheckGrowthModifiers();
         CheckGrowthForecasts();
         CheckCityGrowth();
+        CheckGrowthNotifications();
         CheckPopulationChanges();
         CheckGrowthRollback();
         CheckCityCopies();

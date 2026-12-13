@@ -30,7 +30,7 @@ rva	implementation	test	status	limits
 0x28bfc80	c6::RequiredPowerSource::Matches	tests/city_turn.cpp test_power_sources	implemented	-
 0x28c0140	c6::CityPower::GetModifiedFreePower	tests/city_turn.cpp test_power_sources	implemented	-
 0x28c0430	c6::RequiredPowerSource::RequiredPowerSource	tests/city_turn.cpp test_power_sources	implemented	-
-0x28c8f50	c6::CityTurnManager::DoTurnActivate	tests/city_turn.cpp test_granary, test_activation_guards	implemented	Existing production and growth subsets, aligned building catalog, optional live yields, identity and population bindings. Host applies transfers.
+0x28c8f50	c6::CityTurnManager::DoTurnActivate	tests/city_turn.cpp test_granary, test_activation_guards, test_growth_activation	implemented	Existing production and growth subsets, aligned building catalog, optional live yields, identity and population bindings. Host applies transfers.
 0x28c9010	c6::CityTurnState::SetProjectProduction	tests/city_turn.cpp test_granary	implemented	-
 0x291cb60	c6::DistrictCombat::Restore	tests/city_turn.cpp test_defenses	implemented	Resolved city lookup, player statistic and outer defense
 0x291cc00	c6::CityCombat::GetAttacksPerTurn	tests/city_turn.cpp test_defenses	implemented	-

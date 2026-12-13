@@ -439,6 +439,7 @@ GrowthSources CurrentSources(const CityTurnState& state, const CityTurnInputs& i
     }
     sources.buildings = rows;
     sources.food.current_era = completion.game_era;
+    sources.amenities.queue = &state.queue;
     sources.amenities.fully_powered = state.power.IsFullyPowered({buildings, state.queue, inputs.power});
     return sources;
 }
@@ -484,6 +485,7 @@ GrowthInputs CityTurnState::ResolveGrowth(const CityTurnInputs& inputs) const {
     growth.loyalty_q8 = Loyalty(inputs);
     growth.city_modifier_q8 = inputs.city_modifier_q8;
     growth.start_era_growth_percent = inputs.start_era_growth_percent;
+    growth.start_era_rates = inputs.start_era_rates;
     return growth;
 }
 
@@ -533,8 +535,17 @@ void CityTurnManager::DoTurnActivate(const CityTurnInputs& inputs) const {
     } else {
         state->queue.DoTurnActivate(inputs.production, inputs.yield_q8, inputs.base_q8, &completion);
     }
+    auto growth_turn = inputs.growth_turn;
+    if (!growth_turn.housing) growth_turn.housing = [&] {
+        std::vector<GrowthBuilding> rows;
+        return CityGrowth::GetHousing(CurrentSources(*state, inputs, rows));
+    };
+    if (!growth_turn.amenities) growth_turn.amenities = [&] {
+        std::vector<GrowthBuilding> rows;
+        return CityGrowth::GetAmenities(CurrentSources(*state, inputs, rows), completion.economic);
+    };
     CityGrowth::DoCityGrowth(state->city, state->ResolveGrowth(inputs), completion.economic,
-                             inputs.population);
+                             inputs.population, growth_turn);
     state->culture.DoBorderExpansion(inputs.border, completion.economic);
     if (const auto& identity = inputs.identity) {
         auto& local = identity->local;

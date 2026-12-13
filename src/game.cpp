@@ -65,7 +65,9 @@ std::pair<std::uint32_t, City> read_city(std::istream& input) {
         read_number<std::int32_t>(input, "population"),
         read_number<std::int32_t>(input, "food_q8"),
     };
-    (void)standard.GetGrowthThreshold(city.population);
+    if (city.population < 1) {
+        throw std::invalid_argument("population must be positive");
+    }
     if (city.growth.GetFood() < 0) {
         throw std::invalid_argument("stored food must be nonnegative");
     }
@@ -145,11 +147,10 @@ City apply_growth(std::istream& input, Game& game) {
         throw std::invalid_argument("unknown city ID");
     }
     auto next = entry->second;
-    try {
-        CityGrowth::AddGrowth(next, delta, standard);
-    } catch (const std::overflow_error& error) {
-        throw std::invalid_argument(error.what());
+    if (std::int64_t{next.growth.GetFood()} + delta > INT32_MAX) {
+        throw std::invalid_argument("food exceeds the signed 32-bit Q8 range");
     }
+    CityGrowth::AddGrowth(next, delta, standard);
     entry->second = next;
     return next;
 }

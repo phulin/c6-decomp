@@ -1,8 +1,10 @@
 #include "c6/growth.hpp"
 
 #include "c6/found_city.hpp"
+#include "c6/initialization.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/power.hpp"
+#include "c6/production.hpp"
 #include "c6/stockpile.hpp"
 #include "c6/treasury.hpp"
 
@@ -23,7 +25,6 @@ namespace {
 
 constexpr std::uint32_t luxury_class = 0xa9f06a65u;
 constexpr std::int32_t q8_scale = 256;
-constexpr std::int32_t maximum_population = 1000;
 constexpr auto minimum_int = std::numeric_limits<std::int32_t>::min();
 constexpr auto maximum_int = std::numeric_limits<std::int32_t>::max();
 
@@ -43,19 +44,6 @@ constexpr HappinessBand happiness_bands[] = {
     {Happiness::Ecstatic, maximum_int, 20},
 };
 
-void ValidatePopulation(std::int32_t population) {
-    if (population < 1 || population > maximum_population) {
-        throw std::invalid_argument("population must be between 1 and 1000");
-    }
-}
-
-std::int32_t CheckedQ8(std::int64_t value_q8, const char* quantity = "food") {
-    if (value_q8 < minimum_int || value_q8 > maximum_int) {
-        throw std::overflow_error(std::string(quantity) + " exceeds the signed 32-bit Q8 range");
-    }
-    return static_cast<std::int32_t>(value_q8);
-}
-
 std::int32_t AddPoints(std::int32_t points, std::int32_t delta) noexcept {
     return static_cast<std::int32_t>(std::int64_t{points} + delta);
 }
@@ -65,8 +53,17 @@ std::int32_t WholeToQ8(std::int32_t value) noexcept {
     return static_cast<std::int32_t>(std::int64_t{value} * q8_scale);
 }
 
-std::int32_t MultiplyQ8(std::int32_t left, std::int32_t right) {
-    return CheckedQ8((static_cast<std::int64_t>(left) * right) >> 8);
+std::int32_t FloatToQ8(float value) noexcept {
+    const auto whole = std::floor(value);
+    // The low byte holds the truncated fraction. An out-of-range x86
+    // conversion supplies INT_MIN, whose shifted bits vanish.
+    if (!(whole >= -0x1p31f && whole < 0x1p31f)) return 0;
+    const auto fraction = static_cast<std::int32_t>((value - whole) * q8_scale);
+    return WholeToQ8(static_cast<std::int32_t>(whole)) | (fraction & 255);
+}
+
+std::int32_t MultiplyQ8(std::int32_t left, std::int32_t right) noexcept {
+    return static_cast<std::int32_t>((static_cast<std::int64_t>(left) * right) >> 8);
 }
 
 std::int32_t FoodChange(const City& city, const GrowthInputs& inputs, const Economic& economic) {
@@ -111,13 +108,10 @@ std::int32_t ReadInteger(std::istream& input) {
 
 // Linux XP2 RVA 0x2be3230
 std::int32_t Economic::GetGrowthThreshold(std::int32_t population) const {
-    ValidatePopulation(population);
-    const auto previous_population = population - 1;
+    const auto previous_population = AddPoints(population, -1);
+    const auto linear = static_cast<std::int32_t>(15 + 8LL * previous_population);
     const float nonlinear = std::pow(static_cast<float>(previous_population), 1.5f);
-    const float whole = std::floor(nonlinear);
-    const auto nonlinear_q8 = static_cast<std::int32_t>(whole) * q8_scale
-        + static_cast<std::int32_t>((nonlinear - whole) * q8_scale);
-    const auto threshold_q8 = (15 + 8 * previous_population) * q8_scale + nonlinear_q8;
+    const auto threshold_q8 = AddPoints(WholeToQ8(linear), FloatToQ8(nonlinear));
     return AdjustForGameSpeed(threshold_q8) >> 8;
 }
 
@@ -141,8 +135,7 @@ std::int32_t Economic::AdjustForGameSpeed(std::int32_t value_q8) const {
 
 // Linux XP2 RVA 0x2be3380
 std::int32_t Economic::GetFoodConsumption(std::int32_t population) const {
-    ValidatePopulation(population);
-    return 2 * population;
+    return static_cast<std::int32_t>(2LL * population);
 }
 
 // Linux XP2 RVA 0x2be33a0
@@ -161,8 +154,8 @@ std::int32_t Economic::GetHousingSurplusReduction(std::int64_t housing_surplus) 
 
 // Linux XP2 RVA 0x2be31c0
 std::int32_t Economic::GetAmenitiesNeeded(std::int32_t population) const {
-    ValidatePopulation(population);
-    return AmenitiesEnabled() ? (population + 1) / 2 : 0;
+    if (!AmenitiesEnabled()) return 0;
+    return std::max(0, AddPoints(population, 1) / 2);
 }
 
 // Linux XP2 RVA 0x2be3420
@@ -659,8 +652,8 @@ GrowthInputs CityGrowth::ResolveInputs(
 // Linux XP2 RVA 0x288a790
 std::int32_t CityGrowth::GetFoodSurplus(
     const City& city, std::int32_t yield_q8, const Economic& economic) {
-    const auto consumption_q8 = economic.GetFoodConsumption(city.population) * q8_scale;
-    return CheckedQ8(static_cast<std::int64_t>(yield_q8) - consumption_q8);
+    const auto consumption_q8 = WholeToQ8(economic.GetFoodConsumption(city.GetPopulation()));
+    return static_cast<std::int32_t>(std::int64_t{yield_q8} - consumption_q8);
 }
 
 // Linux XP2 RVA 0x271a210
@@ -1063,45 +1056,71 @@ std::int32_t CityGrowth::GetAmenitiesFromLuxuries(const AmenitySources& sources)
     return total;
 }
 
+// Linux XP2 RVA 0x288c740
+std::int32_t GrowthBuilding::GetEntertainmentBonusWithPower() const noexcept {
+    return power_bonus;
+}
+
+// Linux XP2 RVA 0x288c750
+std::int32_t RegionalBuilding::GetExtraRegionalRange() const noexcept {
+    return extra_range;
+}
+
+// Linux XP2 RVA 0x288c760
+std::int32_t RegionalBuilding::GetExtraRegionalEntertainment() const noexcept {
+    return extra_entertainment;
+}
+
+// Linux XP2 RVA 0x288c770
+std::int32_t DistrictEntertainment::GetExtraEntertainment() const noexcept {
+    return extra;
+}
+
+// Linux XP2 RVA 0x288c780
+std::optional<std::int32_t> ProjectAmenities::GetAmenitiesWhileActive() const noexcept {
+    return while_active;
+}
+
 // Linux XP2 RVA 0x288b9e0
 std::int32_t CityGrowth::GetAmenitiesFromEntertainment(const GrowthSources& sources) noexcept {
     const auto& amenities = sources.amenities;
-    std::int64_t total = 0;
+    std::int32_t total = 0;
     for (const auto& building : sources.buildings) {
-        if (building.entertainment <= 0 && building.power_bonus <= 0) {
-            continue;
-        }
+        const auto bonus = building.GetEntertainmentBonusWithPower();
+        if (building.entertainment <= 0 && bonus <= 0) continue;
         if (building.regional_range <= 0) {
             if (building.present && !building.pillaged) {
-                total += building.entertainment;
-                if (amenities.fully_powered) {
-                    total += building.power_bonus;
-                }
+                total = AddPoints(total, building.entertainment);
+                if (amenities.fully_powered) total = AddPoints(total, bonus);
             }
             continue;
         }
 
         std::int32_t best = 0;
         for (const auto& copy : building.regional_copies) {
-            const auto range = std::int64_t{building.regional_range} + copy.extra_range;
-            if (copy.pillaged || copy.distance > static_cast<std::int32_t>(range)) {
-                continue;
-            }
-            auto value = std::int64_t{building.entertainment} + copy.extra_entertainment;
-            if (copy.fully_powered) {
-                value += building.power_bonus;
-            }
-            best = std::max(best, static_cast<std::int32_t>(value));
+            if (!copy.present || copy.pillaged) continue;
+            const auto extra = copy.has_district ? copy.GetExtraRegionalRange() : 0;
+            if (copy.distance > AddPoints(building.regional_range, extra)) continue;
+            auto value = AddPoints(building.entertainment, copy.fully_powered ? bonus : 0);
+            if (copy.has_district) value = AddPoints(value, copy.GetExtraRegionalEntertainment());
+            best = std::max(best, value);
         }
-        total += best;
+        total = AddPoints(total, best);
     }
     for (const auto& district : amenities.district_entertainment) {
         if (district.present && !district.all_pillaged) {
-            total += district.extra;
-            total += std::max(0, district.entertainment);
+            total = AddPoints(total, district.GetExtraEntertainment());
+            total = AddPoints(total, std::max(0, district.entertainment));
         }
     }
-    return static_cast<std::int32_t>(total + amenities.active_project);
+    if (amenities.queue) {
+        const auto project = amenities.queue->GetCurrentProduction(ProductionKind::project);
+        if (project != -1 && static_cast<std::size_t>(project) < amenities.projects.size()) {
+            const auto value = amenities.projects[project].GetAmenitiesWhileActive();
+            if (value) total = AddPoints(total, *value);
+        }
+    }
+    return total;
 }
 
 // Linux XP2 RVA 0x288beb0
@@ -1188,8 +1207,8 @@ std::int32_t CityGrowth::GetHappinessGrowthModifier(
 // Linux XP2 RVA 0x288ab20
 std::int32_t CityGrowth::GetHousingGrowthModifier(
     const City& city, std::int32_t housing, const Economic& economic) {
-    ValidatePopulation(city.population);
-    return economic.GetHousingSurplusReduction(std::max(housing, 0) - city.population);
+    const auto surplus = std::int64_t{std::max(housing, 0)} - city.GetPopulation();
+    return economic.GetHousingSurplusReduction(static_cast<std::int32_t>(surplus));
 }
 
 // Linux XP2 RVA 0x2874ab0
@@ -1212,22 +1231,42 @@ std::int32_t CityGrowth::GetLoyaltyGrowthModifier(std::int32_t loyalty_q8) noexc
     return level == -1 ? q8_scale : factors[level];
 }
 
+// Linux XP2 RVA 0x28e5c10
+const std::int32_t* GrowthRates::FindStartEra(std::uint32_t key) const {
+    const auto& rows = configuration.start_eras;
+    std::size_t index = key;
+    if (index >= rows.size()) {
+        const auto match = std::ranges::find(rows, key, &initialization::StartEra::type);
+        if (match == rows.end()) return nullptr;
+        index = static_cast<std::size_t>(match - rows.begin());
+    }
+    if (index >= rates.size()) throw std::invalid_argument("missing start era growth rate");
+    return &rates[index];
+}
+
+// Linux XP2 RVA 0x2b2be90
+std::int32_t GrowthRates::GetGrowthRate() const {
+    const auto era = BuildingCosts{configuration, {}}.EraIndex(configuration.start_era);
+    const auto* rate = FindStartEra(static_cast<std::uint32_t>(era));
+    return rate ? *rate : 1;
+}
+
+// Linux XP2 RVA 0x2420100
+void CityGrowth::ChangeOtherGrowthModifier(std::int32_t delta_q8) noexcept {
+    other_growth_q8 = AddPoints(other_growth_q8, delta_q8);
+}
+
 // Linux XP2 RVA 0x288b040
 std::int32_t CityGrowth::GetOccupationGrowthModifier(float multiplier) noexcept {
-    const auto whole = std::floor(multiplier);
-    // The float assignment keeps the low byte of the truncated fraction.
-    // An out-of-range x86 conversion supplies INT_MIN, whose shifted bits vanish.
-    if (!(whole >= -0x1p31f && whole < 0x1p31f)) return 0;
-    const auto fraction = static_cast<std::int32_t>((multiplier - whole) * q8_scale);
-    return WholeToQ8(static_cast<std::int32_t>(whole)) | (fraction & 255);
+    return FloatToQ8(multiplier);
 }
 
 // Linux XP2 RVA 0x288aeb0
-std::int32_t CityGrowth::GetOtherGrowthModifier(const GrowthInputs& inputs) {
-    const auto era_rate = static_cast<float>(inputs.start_era_growth_percent) * 0.01f;
-    const auto era_q8 = CheckedQ8(
-        static_cast<std::int64_t>(std::floor(era_rate * q8_scale)), "starting era growth");
-    return CheckedQ8(static_cast<std::int64_t>(inputs.city_modifier_q8) + era_q8, "other growth");
+std::int32_t CityGrowth::GetOtherGrowthModifier(const GrowthInputs& inputs, std::int32_t stored_q8) {
+    const auto percent = inputs.start_era_rates ? inputs.start_era_rates->GetGrowthRate()
+                                                : inputs.start_era_growth_percent;
+    const auto era_q8 = FloatToQ8(static_cast<float>(percent) * 0.01f);
+    return AddPoints(AddPoints(stored_q8, inputs.city_modifier_q8), era_q8);
 }
 
 // Linux XP2 RVA 0x288a810
@@ -1235,8 +1274,7 @@ std::int32_t CityGrowth::GetOverallGrowthModifier(
     const City& city, const GrowthInputs& inputs, const Economic& economic) {
     const auto happiness_percent_q8 = GetHappinessGrowthModifier(city, inputs.amenities, economic);
     const auto base = q8_scale + happiness_percent_q8 / 100;
-    const auto additive = CheckedQ8(
-        static_cast<std::int64_t>(base) + GetOtherGrowthModifier(inputs), "growth modifier");
+    const auto additive = AddPoints(base, GetOtherGrowthModifier(inputs, city.growth.other_growth_q8));
     if (additive < 0) {
         return 0;
     }
@@ -1252,7 +1290,7 @@ std::int32_t CityGrowth::GetTurnsUntilGrowth(
         return -1;
     }
     const auto threshold_q8 = economic.GetGrowthThreshold(city.population) * q8_scale;
-    const auto remaining = CheckedQ8(static_cast<std::int64_t>(threshold_q8) - city.growth.GetFood());
+    const auto remaining = static_cast<std::int32_t>(std::int64_t{threshold_q8} - city.growth.GetFood());
     return Turns(remaining, change);
 }
 
@@ -1268,11 +1306,38 @@ std::int32_t CityGrowth::GetTurnsUntilStarvation(
     return food_q8 == 0 ? 1 : Turns(food_q8, deficit);
 }
 
-// Partial. The subsequent notification checks remain external.
 // Linux XP2 RVA 0x288a2b0
 void CityGrowth::DoCityGrowth(City& city, const GrowthInputs& inputs, const Economic& economic,
-    const PopulationEffects* effects) {
-    AddGrowth(city, FoodChange(city, inputs, economic), economic, effects);
+    const PopulationEffects* effects, const GrowthTurn& turn) {
+    const auto change = FoodChange(city, inputs, economic);
+    AddGrowth(city, change, economic, effects);
+
+    const auto now = turn.turn;
+    const auto send = [&](std::int32_t& last, GrowthNotification type) {
+        if (now < AddPoints(last, 10)) return;
+        last = now;
+        if (turn.notify) turn.notify(turn.city, type);
+    };
+    auto& growth = city.growth;
+    if (change < 0) {
+        send(growth.last_starving, GrowthNotification::starving);
+    } else if (change == 0) {
+        bool favored = turn.food_favored;
+        if (effects) {
+            const auto& workers = effects->workers;
+            const auto food = std::ranges::find(workers.yields, workers.food_index, &WorkerYield::index);
+            if (food != workers.yields.end()) favored = food->favored;
+        }
+        if (!favored) send(growth.last_food_focus, GrowthNotification::food_focus);
+    }
+    const auto housing = turn.housing ? turn.housing() : inputs.housing;
+    if (GetHousingGrowthModifier(city, housing, economic) < q8_scale)
+        send(growth.last_housing, GrowthNotification::housing);
+
+    const auto amenities = turn.amenities ? turn.amenities() : inputs.amenities;
+    const auto available = economic.AmenitiesEnabled() ? amenities : 0;
+    if (available < economic.GetAmenitiesNeeded(city.GetPopulation()))
+        send(growth.last_low_amenities, GrowthNotification::low_amenities);
 }
 
 // Linux XP2 RVA 0x288a900
@@ -1280,28 +1345,19 @@ void CityGrowth::AddGrowth(City& city, std::int32_t delta_q8, const Economic& ec
     const PopulationEffects* effects) {
     const auto old_threshold_q8 = economic.GetGrowthThreshold(city.GetPopulation()) * q8_scale;
     auto& food = city.growth.food_q8;
-    if (food < 0) {
-        throw std::invalid_argument("stored food must be nonnegative");
-    }
-    // Check the simulator's limits before the first externally visible change.
-    const auto total = CheckedQ8(std::int64_t{food} + delta_q8);
-    if (total >= old_threshold_q8) {
-        ValidatePopulation(city.GetPopulation() + 1);
-    }
-
-    food = total;
+    food = AddPoints(food, delta_q8);
     if (food >= old_threshold_q8) {
-        food -= old_threshold_q8;
+        food = static_cast<std::int32_t>(std::int64_t{food} - old_threshold_q8);
         city.ChangePopulation(1, effects);
         const auto limit = economic.GetGrowthThreshold(city.GetPopulation()) * q8_scale;
         if (food > limit) {
-            food = limit - q8_scale;
+            food = AddPoints(limit, -q8_scale);
         }
     } else if (food < 0) {
         if (city.GetPopulation() >= 2) {
             city.ChangePopulation(-1, effects);
             const auto limit = economic.GetGrowthThreshold(city.GetPopulation()) * q8_scale;
-            food = std::max<std::int32_t>(0, limit + delta_q8);
+            food = std::max(0, AddPoints(limit, delta_q8));
         } else {
             food = 0;
         }
@@ -1323,6 +1379,10 @@ void growth_command(std::istream& input, std::ostream& output) {
         throw std::invalid_argument("unexpected input after growth arguments");
     }
 
+    if (city.population < 1) throw std::invalid_argument("population must be positive");
+    if (city.growth.GetFood() < 0) throw std::invalid_argument("stored food must be nonnegative");
+    if (std::int64_t{city.growth.GetFood()} + delta_q8 > maximum_int)
+        throw std::overflow_error("food exceeds the signed 32-bit Q8 range");
     const Economic economic{speed_percent};
     CityGrowth::AddGrowth(city, delta_q8, economic);
     output << city.population << ' ' << city.growth.GetFood() << '\n';

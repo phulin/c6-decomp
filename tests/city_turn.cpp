@@ -4,6 +4,7 @@
 #include "c6/messages.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/identity.hpp"
+#include "c6/initialization.hpp"
 #include "c6/governor_effects.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/score.hpp"
@@ -802,6 +803,45 @@ void test_granary() {
           bonuses.system.GetAllModifiers().empty(), "removal reverses both Librarian bonuses");
 }
 
+void test_growth_activation() {
+    Map map(8, 6, false, false);
+    Random rng;
+    BorderExpansion border{map, rng};
+    City city{1, 0};
+    CityCitizens citizens;
+    CityBuildQueue queue;
+    CityBuildings buildings;
+    BuildingCompletion completion{buildings, 0};
+    CityTurnState state{city, queue, citizens};
+    CityTurnManager manager{&state};
+    initialization::Configuration config;
+    config.eras = {{0x3000, 0}};
+    config.start_eras = {{0x3000, -4000}};
+    config.start_era = 0x3000;
+    const int rates[] = {50};
+    GrowthRates growth_rates{config, rates};
+    const ProjectAmenities projects[] = {{3}};
+    CityTurnInputs inputs{completion, border, [] {}, [] {}};
+    inputs.growth.amenities.projects = projects;
+    queue.entries.push_back({{ProductionKind::project, 0}});
+    check(state.ResolveGrowth(inputs).amenities == 3, "active queue supplies project amenities");
+    queue.entries.clear();
+    inputs.start_era_rates = &growth_rates;
+    inputs.growth.food.other_base_q8 = 3 * 256;
+    inputs.growth.amenities.civics = 1;
+    inputs.growth_turn = {.turn = 31, .city = {2, 19}};
+    std::vector<GrowthNotification> notices;
+    inputs.growth_turn.notify = [&](WorkerCityID id, GrowthNotification type) {
+        check(id == WorkerCityID{2, 19}, "city growth notification routed by activation");
+        notices.push_back(type);
+        if (type == GrowthNotification::housing) inputs.growth.amenities.civics = 0;
+    };
+    manager.DoTurnActivate(inputs);
+    check(city.growth.GetFood() == 192 && city.growth.last_low_amenities == 31 &&
+          notices == std::vector{GrowthNotification::housing, GrowthNotification::low_amenities} &&
+          !rng.calls, "activation applies era rate, then refreshes amenities after a housing event");
+}
+
 void test_activation_guards() {
     Map map(8, 6, false, false);
     Random rng;
@@ -894,6 +934,7 @@ int main() {
         test_power_sources();
         test_power_activation();
         test_granary();
+        test_growth_activation();
         test_activation_guards();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

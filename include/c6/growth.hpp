@@ -40,11 +40,21 @@ private:
 };
 
 struct City;
+struct CityBuildQueue;
+namespace initialization { struct Configuration; }
 class PlayerResources;
 class Treasury;
 namespace found_city { struct Plot; struct Record; }
 namespace plot_yield { struct CityState; struct Plot; struct Resource; struct Rules; }
 namespace religion { struct CityReligion; }
+
+struct GrowthRates {
+    const initialization::Configuration& configuration;
+    std::span<const std::int32_t> rates; // GrowthRate in StartEras collection order.
+
+    [[nodiscard]] const std::int32_t* FindStartEra(std::uint32_t key) const;
+    [[nodiscard]] std::int32_t GetGrowthRate() const;
+};
 
 // Borrowed query data. One row per building definition with local ownership
 // and, for regional entertainment, all copies in the owner's cities.
@@ -54,6 +64,10 @@ struct RegionalBuilding {
     std::int32_t extra_entertainment = 0;
     bool fully_powered = false;
     bool pillaged = false;
+    bool present = true;
+    bool has_district = true;
+    [[nodiscard]] std::int32_t GetExtraRegionalRange() const noexcept;
+    [[nodiscard]] std::int32_t GetExtraRegionalEntertainment() const noexcept;
 };
 
 // Whole-food rows and effects for a single local building type.
@@ -77,6 +91,7 @@ struct GrowthBuilding {
     std::int32_t regional_range = 0;
     std::span<const RegionalBuilding> regional_copies{};
     BuildingFood food{};
+    [[nodiscard]] std::int32_t GetEntertainmentBonusWithPower() const noexcept;
 };
 
 struct WorkerCityID {
@@ -182,6 +197,12 @@ struct DistrictEntertainment {
     std::int32_t extra;
     bool present;  // HasDistrict(type, true, false)
     bool all_pillaged;
+    [[nodiscard]] std::int32_t GetExtraEntertainment() const noexcept;
+};
+
+struct ProjectAmenities {
+    std::optional<std::int32_t> while_active{};
+    [[nodiscard]] std::optional<std::int32_t> GetAmenitiesWhileActive() const noexcept;
 };
 
 // Owner's diplomacy rows. The same city can appear more than once.
@@ -202,7 +223,8 @@ struct AmenitySources {
     std::span<const std::int32_t> local_luxury_counts{};  // Per luxury type.
     bool fully_powered = false;
     std::span<const DistrictEntertainment> district_entertainment{};  // Per type.
-    std::int32_t active_project = 0;
+    const CityBuildQueue* queue = nullptr;
+    std::span<const ProjectAmenities> projects{}; // By project index.
     std::int32_t entertainment_adjustment = 0;
     std::int32_t civics = 0;
     std::int32_t great_people = 0;
@@ -396,6 +418,21 @@ struct GrowthInputs {
     std::int32_t loyalty_q8 = 100 * 256;
     std::int32_t city_modifier_q8 = 0;  // Additive fraction from active effects.
     std::int32_t start_era_growth_percent = 0;
+    const GrowthRates* start_era_rates = nullptr; // Overrides the resolved rate.
+};
+
+enum class GrowthNotification : std::uint32_t {
+    starving = 0xba4af0fb, food_focus = 0x9b27fd19,
+    housing = 0x9efbc217, low_amenities = 0xffad0d16
+};
+
+// Post-population queries can observe effects of earlier notifications.
+struct GrowthTurn {
+    std::int32_t turn = 0;
+    WorkerCityID city{};
+    bool food_favored = false; // Fallback when the worker binding lacks a food row.
+    std::function<void(WorkerCityID, GrowthNotification)> notify{};
+    std::function<std::int32_t()> housing{}, amenities{};
 };
 
 struct CityGrowth {
@@ -403,6 +440,11 @@ struct CityGrowth {
     std::int32_t extra_appeal = 0;
     struct FeatureAppeal { std::int32_t feature, amount; };
     std::vector<FeatureAppeal> feature_appeal{};
+    std::int32_t other_growth_q8 = 0;
+    std::int32_t last_starving = INT32_MIN, last_food_focus = INT32_MIN;
+    std::int32_t last_housing = INT32_MIN, last_low_amenities = INT32_MIN;
+
+    void ChangeOtherGrowthModifier(std::int32_t delta_q8) noexcept;
 
     [[nodiscard]] std::int32_t GetExtraAppeal() const;
     void ChangeExtraAppeal(std::int32_t delta);
@@ -445,7 +487,8 @@ struct CityGrowth {
     [[nodiscard]] static std::int32_t GetLoyaltyLevel(std::int32_t loyalty_q8) noexcept;
     [[nodiscard]] static std::int32_t GetLoyaltyGrowthModifier(std::int32_t loyalty_q8) noexcept;
     [[nodiscard]] static std::int32_t GetOccupationGrowthModifier(float multiplier = 0.0f) noexcept;
-    [[nodiscard]] static std::int32_t GetOtherGrowthModifier(const GrowthInputs& inputs);
+    [[nodiscard]] static std::int32_t GetOtherGrowthModifier(
+        const GrowthInputs& inputs, std::int32_t stored_q8 = 0);
     [[nodiscard]] static std::int32_t GetOverallGrowthModifier(
         const City& city, const GrowthInputs& inputs, const Economic& economic);
     // Forecasts return -1 if the current food change cannot cause the event.
@@ -455,7 +498,7 @@ struct CityGrowth {
         const City& city, std::int32_t yield_q8, const Economic& economic);
     // Omit effects for the isolated food/population calculation used by the CLI.
     static void DoCityGrowth(City& city, const GrowthInputs& inputs, const Economic& economic,
-        const PopulationEffects* effects = nullptr);
+        const PopulationEffects* effects = nullptr, const GrowthTurn& turn = {});
     static void AddGrowth(City& city, std::int32_t delta_q8, const Economic& economic,
         const PopulationEffects* effects = nullptr);
 };

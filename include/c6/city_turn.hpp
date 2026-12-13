@@ -257,6 +257,8 @@ struct CityTurnInputs {
     // Use this city's live production and food instead of resolved values.
     CityYields* yields = nullptr;
     std::optional<CityIdentity> identity{};
+    const GrowthRates* start_era_rates = nullptr;
+    GrowthTurn growth_turn{};
 };
 
 struct CityTurnState {
