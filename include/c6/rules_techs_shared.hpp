@@ -1,12 +1,9 @@
 #pragma once
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Techs::Shared::Instance
-namespace GameCore::Rules::Techs::Shared {
-class Instance {
-public:
-    // XP2 declaration 0x26ae900
+namespace c6::rules::techs {
+namespace shared {
+struct Instance {
     Instance();
 };
+} // namespace shared
 }
-#endif // XP2 scaffold

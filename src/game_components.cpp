@@ -14,9 +14,35 @@
 #include "c6/eras.hpp"
 #include "c6/history.hpp"
 #include "c6/unit_lifetime.hpp"
+#include "c6/rules_buildings.hpp"
+#include "c6/rules_civics.hpp"
+#include "c6/rules_civilizations.hpp"
+#include "c6/rules_era.hpp"
+#include "c6/rules_governments.hpp"
+#include "c6/rules_religions.hpp"
+#include "c6/rules_techs.hpp"
 
 namespace c6::components {
 namespace {
+template<class T>
+struct RuleService final : Component {
+    std::unique_ptr<T> rule = std::make_unique<T>();
+    void Initialize() override { rule->Initialize(); }
+    void InitializePostLoad() override { rule->InitializePostLoad(); }
+    void Uninitialize() override { if (rule) rule->Uninitialize(rule); }
+};
+
+Factory builtin_rule(std::string_view name) {
+    if (name == "BUILDINGS") return [] { return std::make_unique<RuleService<rules::buildings::Instance>>(); };
+    if (name == "CIVICS") return [] { return std::make_unique<RuleService<rules::civics::Instance>>(); };
+    if (name == "CIVILIZATIONS") return [] { return std::make_unique<RuleService<rules::civilizations::Instance>>(); };
+    if (name == "ERA") return [] { return std::make_unique<RuleService<rules::era::Instance>>(); };
+    if (name == "GOVERNMENTS") return [] { return std::make_unique<RuleService<rules::governments::Instance>>(); };
+    if (name == "RELIGIONS") return [] { return std::make_unique<RuleService<rules::religions::Instance>>(); };
+    if (name == "TECHS") return [] { return std::make_unique<RuleService<rules::techs::Instance>>(); };
+    return {};
+}
+
 Id Install(std::vector<Entry>& entries, const char* name, Factory create) {
     if (!name) return -1;
     const auto hash = initialization::MakeHash(name);
@@ -69,6 +95,7 @@ Id EconomicRules::GetGoldPerPlayerForEmergency(const eras::GameEras& eras, Id go
 
 // Linux XP2 RVA 0x2bec560
 void RuleManager::Register(const char* name, Factory create) {
+    if (name && !create) create = builtin_rule(name);
     Install(entries, name, std::move(create));
 }
 

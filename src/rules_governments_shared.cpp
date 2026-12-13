@@ -1,8 +1,8 @@
+#include "c6/rules_governments_shared.hpp"
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Governments::Shared::Instance
-// XP2 pending 0x26ae670
-GameCore::Rules::Governments::Shared::Instance::Instance() {
-    throw "TODO: reconstruct 0x26ae670";
+namespace c6::rules::governments {
+
+// Linux XP2 RVA 0x26ae670
+shared::Instance::Instance() = default;
+
 }
-#endif // XP2 scaffold

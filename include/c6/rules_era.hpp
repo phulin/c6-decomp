@@ -1,54 +1,46 @@
 #pragma once
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Era::Instance
-namespace GameCore::Rules::Era {
-class Instance : public GameCore::Rules::Era::Shared::Instance, public GameCore::Rules::IInstance {
-public:
-    // XP2 declaration 0x2be61c0
-    virtual ~Instance();  // virtual slot 0
-    // XP2 declaration 0x2be6120
-    Instance();
-    // XP2 declaration 0x2be60f0
-    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
-    // XP2 declaration 0x2be6110
-    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
-    // XP2 declaration 0x2be61e0
-    virtual uint GetID() const;  // virtual slot 4
-    // XP2 declaration 0x2be6170  stock other-body
-    virtual void Initialize();  // virtual slot 5
-    // XP2 declaration 0x2be6180
-    virtual void InitializePostLoad();  // virtual slot 6
-    // XP2 declaration 0x2be6190
-    virtual void Uninitialize();  // virtual slot 7
-    // XP2 declaration 0x2be6150
-    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
-    // XP2 declaration 0x2be6160
-    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
-protected:
-    uint m_uiLastReadVersion;  // offset 0x8
-};
-}
-#endif // XP2 scaffold
+#include <cstdint>
+#include <iosfwd>
+#include <memory>
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Era::Shared::Instance
-namespace GameCore::Rules::Era::Shared {
-class Instance {
-public:
-    // XP2 declaration 0x26adc10
-    Instance();
-    // XP2 declaration 0x26adfb0  stock game-access
-    GameCore::EraTypes GetEraOfPrereqs(GameCore::DistrictTypes district);
-    // XP2 declaration 0x26ae150
-    GameCore::EraTypes GetEraOfPrereqs(GameCore::PolicyTypes policy);
-};
-}
-#endif // XP2 scaffold
+#include "c6/definition/collections.hpp"
 
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-    // XP2 declaration 0x2be60e0  stock game-access
-    // DWARF Rules_Era.cpp:30
-    GameCore::Rules::Era::Instance & GameCore::Rules::Era::Get();
-#endif // XP2 scaffold
+namespace GameCore::Definition {
+class Era;
+class District;
+class Policy;
+}
+
+namespace c6::rules::era {
+
+namespace shared {
+struct Instance {
+    Instance();
+    using Eras = GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>;
+    static std::int32_t GetEraOfPrereqs(
+        const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>&,
+        const Eras&, std::uint32_t index);
+    static std::int32_t GetEraOfPrereqs(
+        const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy>&,
+        const Eras&, std::uint32_t index);
+};
+} // namespace shared
+
+struct Instance final : shared::Instance {
+    Instance();
+    ~Instance();
+    std::uint32_t last_read_version;
+    [[nodiscard]] bool IsKindOf(std::uint32_t) const;
+    [[nodiscard]] bool IsFinalKindOf(std::uint32_t) const;
+    [[nodiscard]] std::uint32_t GetID() const;
+    void Initialize();
+    void InitializePostLoad();
+    void Uninitialize(std::unique_ptr<Instance>&);
+    void Read(std::istream&);
+    void Write(std::ostream&);
+};
+
+[[nodiscard]] Instance* Get(const std::unique_ptr<Instance>&);
+
+} // namespace c6::rules::era

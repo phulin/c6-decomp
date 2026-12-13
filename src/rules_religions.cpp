@@ -1,44 +1,36 @@
+#include "c6/rules_religions.hpp"
+#include "c6/message_stream.hpp"
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Religions::Instance
-// XP2 pending 0x2bf2290
-GameCore::Rules::Religions::Instance::~Instance() {
-    throw "TODO: reconstruct 0x2bf2290";
-}
-// XP2 pending 0x2bf21f0
-GameCore::Rules::Religions::Instance::Instance() {
-    throw "TODO: reconstruct 0x2bf21f0";
-}
-// XP2 pending 0x2bf21c0
-bool GameCore::Rules::Religions::Instance::IsKindOf(uint uiType) const {
-    throw "TODO: reconstruct 0x2bf21c0";
-}
-// XP2 pending 0x2bf21e0
-bool GameCore::Rules::Religions::Instance::IsFinalKindOf(uint uiType) const {
-    throw "TODO: reconstruct 0x2bf21e0";
-}
-// XP2 pending 0x2bf22b0
-uint GameCore::Rules::Religions::Instance::GetID() const {
-    throw "TODO: reconstruct 0x2bf22b0";
-}
-// XP2 pending 0x2bf2240
-void GameCore::Rules::Religions::Instance::Initialize() {
-    throw "TODO: reconstruct 0x2bf2240";
-}
-// XP2 pending 0x2bf2250
-void GameCore::Rules::Religions::Instance::InitializePostLoad() {
-    throw "TODO: reconstruct 0x2bf2250";
-}
-// XP2 pending 0x2bf2260
-void GameCore::Rules::Religions::Instance::Uninitialize() {
-    throw "TODO: reconstruct 0x2bf2260";
-}
-// XP2 pending 0x2bf2220
-void GameCore::Rules::Religions::Instance::Read(Serialization::IStream & stream) {
-    throw "TODO: reconstruct 0x2bf2220";
-}
-// XP2 pending 0x2bf2230
-void GameCore::Rules::Religions::Instance::Write(Serialization::OStream & stream) {
-    throw "TODO: reconstruct 0x2bf2230";
-}
-#endif // XP2 scaffold
+namespace c6::rules::religions {
+
+// Linux XP2 RVA 0x2bf21f0
+Instance::Instance() : last_read_version(0) {}
+
+// Linux XP2 RVA 0x2bf2290
+Instance::~Instance() = default;
+
+// Linux XP2 RVA 0x2bf21c0
+bool Instance::IsKindOf(std::uint32_t type) const { return type == 0 || type == GetID(); }
+
+// Linux XP2 RVA 0x2bf21e0
+bool Instance::IsFinalKindOf(std::uint32_t type) const { return type == GetID(); }
+
+// Linux XP2 RVA 0x2bf22b0
+std::uint32_t Instance::GetID() const { return 0x64423157; }
+
+// Linux XP2 RVA 0x2bf2240
+void Instance::Initialize() { last_read_version = 0; }
+
+// Linux XP2 RVA 0x2bf2250
+void Instance::InitializePostLoad() {}
+
+// Linux XP2 RVA 0x2bf2260
+void Instance::Uninitialize(std::unique_ptr<Instance>& owner) { owner.reset(); }
+
+// Linux XP2 RVA 0x2bf2220
+void Instance::Read(std::istream& input) { message_stream::Read(input, last_read_version); }
+
+// Linux XP2 RVA 0x2bf2230
+void Instance::Write(std::ostream&) {}
+
+} // namespace c6::rules::religions

@@ -237,6 +237,19 @@ find_library(C6_SQLITE3 NAMES sqlite3 libsqlite3.so.0 REQUIRED)
 target_link_libraries(c6 PRIVATE ${C6_SQLITE3})
 target_sources(c6 PRIVATE src/definition/definition_i_properties.cpp)
 target_sources(c6 PRIVATE src/turn_stream.cpp)
+target_sources(c6 PRIVATE
+    src/rules_buildings.cpp
+    src/rules_civics_shared.cpp
+    src/rules_civics.cpp
+    src/rules_civilizations_shared.cpp
+    src/rules_civilizations.cpp
+    src/rules_era.cpp
+    src/rules_governments_shared.cpp
+    src/rules_governments.cpp
+    src/rules_religions_shared.cpp
+    src/rules_religions.cpp
+    src/rules_techs_shared.cpp
+    src/rules_techs.cpp)
 target_sources(c6 PRIVATE src/hotseat.cpp src/hotseat_units.cpp)
 target_sources(c6 PRIVATE src/game_instance.cpp src/world_turn.cpp)
 target_sources(c6 PRIVATE src/history_queries.cpp)
@@ -270,6 +283,8 @@ if(C6_CHECKS)
     target_link_libraries(check_definition_scalars PRIVATE c6)
     add_executable(check_definition_properties tests/definition/definition_i_properties.cpp)
     target_link_libraries(check_definition_properties PRIVATE c6)
+    add_executable(check_rule_services tests/rule_services.cpp)
+    target_link_libraries(check_rule_services PRIVATE c6)
     add_executable(check_rules tests/rules.cpp)
     target_link_libraries(check_rules PRIVATE c6)
 endif()

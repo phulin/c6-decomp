@@ -1,8 +1,8 @@
+#include "c6/rules_civilizations_shared.hpp"
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Civilizations::Shared::Instance
-// XP2 pending 0x26ac6f0
-GameCore::Rules::Civilizations::Shared::Instance::Instance() {
-    throw "TODO: reconstruct 0x26ac6f0";
+namespace c6::rules::civilizations {
+
+// Linux XP2 RVA 0x26ac6f0
+shared::Instance::Instance() = default;
+
 }
-#endif // XP2 scaffold

@@ -1,8 +1,8 @@
+#include "c6/rules_religions_shared.hpp"
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Religions::Shared::Instance
-// XP2 pending 0x26ae8f0
-GameCore::Rules::Religions::Shared::Instance::Instance() {
-    throw "TODO: reconstruct 0x26ae8f0";
+namespace c6::rules::religions {
+
+// Linux XP2 RVA 0x26ae8f0
+shared::Instance::Instance() = default;
+
 }
-#endif // XP2 scaffold

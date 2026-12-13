@@ -1,60 +1,42 @@
+#include "c6/rules_buildings.hpp"
+#include "c6/message_stream.hpp"
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Buildings::Instance
-// XP2 pending 0x2bd4020
-GameCore::Rules::Buildings::Instance::~Instance() {
-    throw "TODO: reconstruct 0x2bd4020";
-}
-// XP2 pending 0x2bd3f80
-GameCore::Rules::Buildings::Instance::Instance() {
-    throw "TODO: reconstruct 0x2bd3f80";
-}
-// XP2 pending 0x2bd3f50
-bool GameCore::Rules::Buildings::Instance::IsKindOf(uint uiType) const {
-    throw "TODO: reconstruct 0x2bd3f50";
-}
-// XP2 pending 0x2bd3f70
-bool GameCore::Rules::Buildings::Instance::IsFinalKindOf(uint uiType) const {
-    throw "TODO: reconstruct 0x2bd3f70";
-}
-// XP2 pending 0x2bd4040
-uint GameCore::Rules::Buildings::Instance::GetID() const {
-    throw "TODO: reconstruct 0x2bd4040";
-}
-// XP2 pending 0x2bd3fd0
-void GameCore::Rules::Buildings::Instance::Initialize() {
-    throw "TODO: reconstruct 0x2bd3fd0";
-}
-// XP2 pending 0x2bd3fe0
-void GameCore::Rules::Buildings::Instance::InitializePostLoad() {
-    throw "TODO: reconstruct 0x2bd3fe0";
-}
-// XP2 pending 0x2bd3ff0
-void GameCore::Rules::Buildings::Instance::Uninitialize() {
-    throw "TODO: reconstruct 0x2bd3ff0";
-}
-// XP2 pending 0x2bd3fb0
-void GameCore::Rules::Buildings::Instance::Read(Serialization::IStream & stream) {
-    throw "TODO: reconstruct 0x2bd3fb0";
-}
-// XP2 pending 0x2bd3fc0
-void GameCore::Rules::Buildings::Instance::Write(Serialization::OStream & stream) {
-    throw "TODO: reconstruct 0x2bd3fc0";
-}
-#endif // XP2 scaffold
+namespace c6::rules::buildings {
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Buildings::Shared::Instance
-// XP2 pending 0x26ac030
-GameCore::Rules::Buildings::Shared::Instance::Instance() {
-    throw "TODO: reconstruct 0x26ac030";
-}
-#endif // XP2 scaffold
+// Linux XP2 RVA 0x26ac030
+shared::Instance::Instance() = default;
 
-#if 0 // XP2 scaffold
-// Free functions and template instantiations
-// XP2 pending 0x2bd3f40
-GameCore::Rules::Buildings::Instance & GameCore::Rules::Buildings::Get() {
-    throw "TODO: reconstruct 0x2bd3f40";
-}
-#endif // XP2 scaffold
+// Linux XP2 RVA 0x2bd3f40
+Instance* Get(const std::unique_ptr<Instance>& owner) { return owner.get(); }
+
+// Linux XP2 RVA 0x2bd3f80
+Instance::Instance() : last_read_version(0) {}
+
+// Linux XP2 RVA 0x2bd4020
+Instance::~Instance() = default;
+
+// Linux XP2 RVA 0x2bd3f50
+bool Instance::IsKindOf(std::uint32_t type) const { return type == 0 || type == 0x216c57b7; }
+
+// Linux XP2 RVA 0x2bd3f70
+bool Instance::IsFinalKindOf(std::uint32_t type) const { return type == 0x216c57b7; }
+
+// Linux XP2 RVA 0x2bd4040
+std::uint32_t Instance::GetID() const { return 0x216c57b7; }
+
+// Linux XP2 RVA 0x2bd3fd0
+void Instance::Initialize() { last_read_version = 0; }
+
+// Linux XP2 RVA 0x2bd3fe0
+void Instance::InitializePostLoad() {}
+
+// Linux XP2 RVA 0x2bd3ff0
+void Instance::Uninitialize(std::unique_ptr<Instance>& owner) { owner.reset(); }
+
+// Linux XP2 RVA 0x2bd3fb0
+void Instance::Read(std::istream& input) { message_stream::Read(input, last_read_version); }
+
+// Linux XP2 RVA 0x2bd3fc0
+void Instance::Write(std::ostream&) {}
+
+} // namespace c6::rules::buildings

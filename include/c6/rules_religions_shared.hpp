@@ -1,12 +1,9 @@
 #pragma once
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Religions::Shared::Instance
-namespace GameCore::Rules::Religions::Shared {
-class Instance {
-public:
-    // XP2 declaration 0x26ae8f0
+namespace c6::rules::religions {
+namespace shared {
+struct Instance {
     Instance();
 };
+} // namespace shared
 }
-#endif // XP2 scaffold

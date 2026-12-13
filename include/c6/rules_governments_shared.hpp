@@ -1,12 +1,9 @@
 #pragma once
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Governments::Shared::Instance
-namespace GameCore::Rules::Governments::Shared {
-class Instance {
-public:
-    // XP2 declaration 0x26ae670
+namespace c6::rules::governments {
+namespace shared {
+struct Instance {
     Instance();
 };
+} // namespace shared
 }
-#endif // XP2 scaffold

@@ -1,32 +1,25 @@
 #pragma once
 
-#if 0 // XP2 scaffold
-// GameCore::Rules::Civilizations::Instance
-namespace GameCore::Rules::Civilizations {
-class Instance : public GameCore::Rules::Civilizations::Shared::Instance, public GameCore::Rules::IInstance {
-public:
-    // XP2 declaration 0x2bd87f0
-    virtual ~Instance();  // virtual slot 0
-    // XP2 declaration 0x2bd8750
+#include <cstdint>
+#include <iosfwd>
+#include <memory>
+
+#include "c6/rules_civilizations_shared.hpp"
+
+namespace c6::rules::civilizations {
+
+struct Instance final : shared::Instance {
     Instance();
-    // XP2 declaration 0x2bd8720
-    virtual bool IsKindOf(uint uiType) const;  // virtual slot 2
-    // XP2 declaration 0x2bd8740
-    virtual bool IsFinalKindOf(uint uiType) const;  // virtual slot 3
-    // XP2 declaration 0x2bd8810
-    virtual uint GetID() const;  // virtual slot 4
-    // XP2 declaration 0x2bd87a0  stock other-body
-    virtual void Initialize();  // virtual slot 5
-    // XP2 declaration 0x2bd87b0
-    virtual void InitializePostLoad();  // virtual slot 6
-    // XP2 declaration 0x2bd87c0
-    virtual void Uninitialize();  // virtual slot 7
-    // XP2 declaration 0x2bd8780
-    virtual void Read(Serialization::IStream & stream);  // virtual slot 8
-    // XP2 declaration 0x2bd8790
-    virtual void Write(Serialization::OStream & stream);  // virtual slot 9
-protected:
-    uint m_uiLastReadVersion;  // offset 0x8
+    ~Instance();
+    std::uint32_t last_read_version;
+    [[nodiscard]] bool IsKindOf(std::uint32_t) const;
+    [[nodiscard]] bool IsFinalKindOf(std::uint32_t) const;
+    [[nodiscard]] std::uint32_t GetID() const;
+    void Initialize();
+    void InitializePostLoad();
+    void Uninitialize(std::unique_ptr<Instance>&);
+    void Read(std::istream&);
+    void Write(std::ostream&);
 };
-}
-#endif // XP2 scaffold
+
+} // namespace c6::rules::civilizations
