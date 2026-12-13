@@ -2,6 +2,7 @@
 
 #include "c6/blocking.hpp"
 #include "c6/deals.hpp"
+#include "c6/diplomacy_blackboard.hpp"
 
 #include <array>
 #include <cstdint>
@@ -23,8 +24,6 @@ namespace c6::contact { struct Manager; struct VisibilitySource; }
 
 namespace c6::diplomacy {
 
-using Int = std::int32_t;
-using Id = std::uint32_t;
 inline constexpr Int incoming = 0, outgoing = 1, either = 2;
 
 [[nodiscard]] Id MakeID(Int first, Int second);
@@ -437,9 +436,9 @@ struct PlayerDiplomacy {
     std::array<std::array<bool, 9>, 64> available_casus_belli{};
     void UpdateAvailableCasusBelli(const WarContext&);
 
-    std::array<Int, 64> no_promises{}, no_pledges{};
-    void ChangeNoPromisesOn(Int other, Int amount);
-    void ChangeNoPledgesOn(Int other, Int amount);
+    DiplomacyBlackboard blackboard{};
+    [[nodiscard]] const DiplomacyBlackboard& GetBlackboard() const;
+    DiplomacyBlackboard& EditBlackboard();
     void RecordLastPromiseData(Int other, Id type, Int turn);
     void AddPromiseData(Int other, Id type, Int turn, bool refused, const ProposalEffects&);
     void SetHasDenounced(Int other, bool enabled, const ProposalEffects&);

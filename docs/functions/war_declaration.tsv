@@ -48,4 +48,4 @@ rva	implementation	test	status	limits
 0x2aac690	c6::diplomacy::PlayerDiplomacy::ComputeDOWWarmongerPoints	tests/war_declaration.cpp WarmongerPoints	implemented	Loaded diplomatic action percentages, including joint war
 0x2aad2d0	c6::diplomacy::PlayerDiplomacy::GetJointWarPlunderPartners	tests/war_declaration.cpp CombatBindings	implemented	Uses the bound combat manager and ordered living majors
 0x2aae920	c6::diplomacy::PlayerDiplomacy::AdjustAnyWarmongerByFriendship	tests/war_declaration.cpp WarmongerPoints	implemented	Supplied reduction parameters and valid opponent
-0x2ab6db0	c6::diplomacy::WarPlayer::GetBrokenPromiseTurn	tests/war_declaration.cpp Causes	implemented	Loaded or updated blackboard turns
+0x2ab6db0	c6::diplomacy::DiplomacyBlackboard::GetBrokenPromiseTurn	tests/war_declaration.cpp Causes	implemented	Loaded or updated blackboard turns

@@ -539,9 +539,9 @@ void Causes() {
     target.government = 12;
     check(!can(war::ideological), "identical governments");
     w.rules[0x01d50f1c] = {0, -1, 0, 5};
-    check(actor.GetBrokenPromiseTurn(1) == -1, "unset promise");
-    actor.broken_promises[1] = 16;
-    check(actor.GetBrokenPromiseTurn(1) == 16 && can(war::retribution), "broken promise in window");
+    check(g.p[0].blackboard.GetBrokenPromiseTurn(1) == -1, "unset promise");
+    g.p[0].blackboard.broken_promises[1] = 16;
+    check(g.p[0].blackboard.GetBrokenPromiseTurn(1) == 16 && can(war::retribution), "broken promise in window");
     ++g.context.turn;
     check(!can(war::retribution), "duration exclusive");
     g.context.players.at(2).suzerain = 0;

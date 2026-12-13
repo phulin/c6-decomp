@@ -49,16 +49,6 @@ struct WarPlayer {
     Id government = UINT32_MAX;
     std::vector<Int> banned{};
     std::vector<std::pair<Int, Int>> banned_for{}; // Action and civilization collection indices.
-    std::array<Int, 64> broken_promises = [] {
-        std::array<Int, 64> turns;
-        turns.fill(-1);
-        return turns;
-    }();
-    std::array<Int, 64> broken_promise_count{}, broken_pledge_count{}, kept_promises{}, kept_pledges{};
-    void ChangeBrokenPromisesOn(Int other, Int delta, Int turn);
-    void ChangeBrokenPledgesOn(Int other, Int delta);
-    void ChangeKeptPromisesOn(Int other, Int delta);
-    void ChangeKeptPledgesOn(Int other, Int delta);
     void ChangeBannedDiploActions(Int action, Int delta);
     void AddBannedDiploActionsSpecificCivilizations(Int action, Int civilization);
     void RemoveBannedDiploActionsSpecificCivilizations(Int action, Int civilization);
@@ -67,7 +57,6 @@ struct WarPlayer {
     std::optional<Int> capital_plot{};
 
     [[nodiscard]] bool HasCityConvertedBy(Int other) const;
-    [[nodiscard]] Int GetBrokenPromiseTurn(Int other) const;
     [[nodiscard]] bool GetBannedDiploActions(Id action, const WarContext&) const;
     [[nodiscard]] bool GetBannedDiploActionsSpecificCivilizations(Id action, Int civilization,
                                                                   const WarContext&) const;

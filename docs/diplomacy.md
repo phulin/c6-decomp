@@ -95,8 +95,8 @@ and enactment stamps. Active copies retain destructor effects.
 ## Player activation
 
 Use one `PlayerDiplomacy` per owner with the shared manager, ordered living
-majors and current relationship state. At `0x2aa2c70` the blackboard update
-precedes weariness decay and city distribution. Decay only
+majors and current relationship state. At `0x2aa2c70` the [owned blackboard](diplomacy_blackboard.md) updates
+before the optional observer, weariness decay and city distribution. Decay only
 affects met majors with positive weariness. Supply the denounce time limit
 after game speed adjustment with key `0xafc894aa`. A nonnegative stamp must
 be strictly older than the cutoff. The stamp resets before the signal.
@@ -127,7 +127,8 @@ rosters and verify the resulting growth inputs after player upkeep.
 
 [Diplomatic action rules](diplomacy_actions.md) can bind the Casus Belli
 update, promise processing and ordinary action checks. The caller supplies
-blackboard updates, signal consumers, favor and promise costs. No direct RNG draw was identified in these functions.
+signal consumers, favor and promise costs. Blackboard initialization can draw
+64 first impressions. The upkeep calls have no direct RNG draw.
 External processing, especially AI responses, can consume randomness.
 
 ## Scheduler integration

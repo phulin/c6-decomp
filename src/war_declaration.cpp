@@ -548,11 +548,6 @@ bool WarContext::HasGoldenAgeWithCommemorationType(Int player, Int choice) const
     return eras && eras->HasGoldenAge(player) && eras->HasActiveCommemoration(player, choice);
 }
 
-// Linux XP2 RVA 0x2ab6db0
-Int WarPlayer::GetBrokenPromiseTurn(Int other) const {
-    return broken_promises.at(other);
-}
-
 // Linux XP2 RVA 0x2aa5010
 bool PlayerDiplomacy::CanDeclareWarOn(Int other, Id type, bool skip_denouncement, bool skip_cause,
                                       Int delay, const WarContext& world, WarFailure* failure) const {
@@ -619,7 +614,7 @@ bool PlayerDiplomacy::CanDeclareWarOn(Int other, Id type, bool skip_denouncement
                       world.HasGoldenAgeWithCommemorationType(player, *world.golden_commemoration);
             break;
         case war::retribution: {
-            const Int broken = actor.GetBrokenPromiseTurn(other);
+            const Int broken = GetBlackboard().GetBrokenPromiseTurn(other);
             allowed = rule && broken >= 0 && Int(Id(game.turn) - Id(broken)) < scaled(rule->duration);
             break;
         }

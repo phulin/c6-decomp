@@ -16,10 +16,10 @@ rva	implementation	test	status	limits
 0x2aaf9b0	c6::diplomacy::GetPromiseCompletionTurns	tests/diplomacy_actions.cpp Incursions	implemented	Five known types last 30 turns, remaining types seven
 0x2aae730	c6::diplomacy::PlayerDiplomacy::BreakPromise	tests/diplomacy_actions.cpp Incursions	implemented	Ordered XP2 rows and percentage supplied. Applies grievances before first stamp
 0x2aac130	c6::diplomacy::PlayerDiplomacy::UpdatePromise	tests/diplomacy_actions.cpp Incursions	implemented	Caller supplies the incursion event and current turn
-0x2adc180	c6::diplomacy::WarPlayer::ChangeBrokenPromisesOn	tests/diplomacy_actions.cpp PromiseEvents	implemented	Signed counter and turn used by retribution
-0x2ab89d0	c6::diplomacy::WarPlayer::ChangeBrokenPledgesOn	tests/diplomacy_actions.cpp PromiseEvents	implemented	Signed pledge counter
-0x2423930	c6::diplomacy::WarPlayer::ChangeKeptPromisesOn	tests/diplomacy_actions.cpp PromiseEvents	implemented	Signed promise counter
-0x24293d0	c6::diplomacy::WarPlayer::ChangeKeptPledgesOn	tests/diplomacy_actions.cpp PromiseEvents	implemented	Signed pledge counter
+0x2adc180	c6::diplomacy::DiplomacyBlackboard::ChangeBrokenPromisesOn	tests/diplomacy_actions.cpp PromiseEvents	implemented	Signed counter and turn used by retribution
+0x2ab89d0	c6::diplomacy::DiplomacyBlackboard::ChangeBrokenPledgesOn	tests/diplomacy_actions.cpp PromiseEvents	implemented	Signed pledge counter
+0x2423930	c6::diplomacy::DiplomacyBlackboard::ChangeKeptPromisesOn	tests/diplomacy_actions.cpp PromiseEvents	implemented	Signed promise counter
+0x24293d0	c6::diplomacy::DiplomacyBlackboard::ChangeKeptPledgesOn	tests/diplomacy_actions.cpp PromiseEvents	implemented	Signed pledge counter
 0x2aafd10	c6::diplomacy::PlayerDiplomacy::OnPromiseBroken	tests/diplomacy_actions.cpp PromiseEvents	implemented	External notification, signal and log sinks. Pledge omits signal and log
 0x2ab03b0	c6::diplomacy::PlayerDiplomacy::OnPromiseBehaviorRepeated	tests/diplomacy_actions.cpp PromiseEvents	implemented	External notification, signal and log sinks. No counter change
 0x2ab0800	c6::diplomacy::PlayerDiplomacy::OnPromiseKept	tests/diplomacy_actions.cpp PromiseEvents	implemented	Counters follow notification callbacks. Separate pledge path

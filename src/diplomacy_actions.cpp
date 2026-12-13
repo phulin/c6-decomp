@@ -157,31 +157,6 @@ void PlayerDiplomacy::UpdatePromise(Int other, Id type, const ProposalEffects& e
         BreakPromise(other, type, effects);
 }
 
-// Linux XP2 RVA 0x2adc180
-void WarPlayer::ChangeBrokenPromisesOn(Int other, Int delta, Int turn) {
-    auto& count = broken_promise_count.at(other);
-    count = Int(Id(count) + Id(delta));
-    broken_promises.at(other) = turn;
-}
-
-// Linux XP2 RVA 0x2ab89d0
-void WarPlayer::ChangeBrokenPledgesOn(Int other, Int delta) {
-    auto& count = broken_pledge_count.at(other);
-    count = Int(Id(count) + Id(delta));
-}
-
-// Linux XP2 RVA 0x2423930
-void WarPlayer::ChangeKeptPromisesOn(Int other, Int delta) {
-    auto& count = kept_promises.at(other);
-    count = Int(Id(count) + Id(delta));
-}
-
-// Linux XP2 RVA 0x24293d0
-void WarPlayer::ChangeKeptPledgesOn(Int other, Int delta) {
-    auto& count = kept_pledges.at(other);
-    count = Int(Id(count) + Id(delta));
-}
-
 namespace {
 void NotifyPair(const WarContext& world, Int owner, Int other, Id type, Id first, Id second) {
     if (!world.promise_notice) return;
@@ -192,7 +167,7 @@ void NotifyPair(const WarContext& world, Int owner, Int other, Id type, Id first
 
 // Linux XP2 RVA 0x2aafd10
 void PlayerDiplomacy::OnPromiseBroken(Int other, Id type, Int turn, WarContext& world) {
-    auto& counts = world.players.at(player);
+    auto& counts = EditBlackboard();
     if (type == pledge) {
         counts.ChangeBrokenPledgesOn(other, 1);
         NotifyPair(world, player, other, type, 0xea548bec, 0x1c2e5926);
@@ -213,7 +188,7 @@ void PlayerDiplomacy::OnPromiseBehaviorRepeated(Int other, Id type, const WarCon
 
 // Linux XP2 RVA 0x2ab0800
 void PlayerDiplomacy::OnPromiseKept(Int other, Id type, WarContext& world) {
-    auto& counts = world.players.at(player);
+    auto& counts = EditBlackboard();
     if (type == pledge) {
         NotifyPair(world, player, other, type, 0x56f0fe85, 0xaeef8a78);
         counts.ChangeKeptPledgesOn(other, 1);

@@ -1572,18 +1572,6 @@ bool SetDenounced::IsValid(const Action& a, const ProposalEffects& effects) {
     return effects.valid_action(a.from, 0xa9b9dcbf, a.to);
 }
 
-// Linux XP2 RVA 0x2423980
-void PlayerDiplomacy::ChangeNoPromisesOn(Int other, Int amount) {
-    auto& count = no_promises.at(other);
-    count = Int(Id(count) + Id(amount));
-}
-
-// Linux XP2 RVA 0x2429420
-void PlayerDiplomacy::ChangeNoPledgesOn(Int other, Int amount) {
-    auto& count = no_pledges.at(other);
-    count = Int(Id(count) + Id(amount));
-}
-
 // Linux XP2 RVA 0x2aaef30
 void PlayerDiplomacy::RecordLastPromiseData(Int other, Id kind, Int turn) {
     last_promises[other][kind].turn = turn;
@@ -1623,9 +1611,9 @@ void SetPromise::Process(const Action& a, const Manager& game, const ProposalEff
     if (a.from == a.to || kind == UINT32_MAX) return;
     auto& sender = effects.world.treaties().relations.player(a.from);
     if (a.enabled) {
-        if (kind == 0x9c55a0d8) sender.ChangeNoPledgesOn(a.to, 1);
+        if (kind == 0x9c55a0d8) sender.EditBlackboard().ChangeNoPledgesOn(a.to, 1);
         else {
-            sender.ChangeNoPromisesOn(a.to, 1);
+            sender.EditBlackboard().ChangeNoPromisesOn(a.to, 1);
             if (effects.log_promise) effects.log_promise(a.from, a.to, kind, true);
         }
     } else if (game.IsAI(a.from)) {
@@ -1681,7 +1669,7 @@ void Warning::Process(const Statement& s, const Session* owner, Manager& game, c
         declaration.SetInitiator(s.from);
         game.AddStatement(s.session, declaration);
     } else {
-        effects.world.treaties().relations.player(s.to).ChangeNoPromisesOn(s.from, 1);
+        effects.world.treaties().relations.player(s.to).EditBlackboard().ChangeNoPromisesOn(s.from, 1);
         game.SendActionFrom(s.from, action(s.to, s.from, true), 1);
         reply(negative);
     }

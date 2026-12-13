@@ -2254,7 +2254,7 @@ void test_managed_upkeep() {
           "first scheduler yield ran player upkeep");
     f.state.Update(f);
     f.state.Update(f);
-    check(!relations.IsPromiseMade(1, 123) && wars.players[0].kept_promises[1] == 1 &&
+    check(!relations.IsPromiseMade(1, 123) && relations.blackboard.kept_promises[1] == 1 &&
           relations.GetIncursionsSince(1, 123, -35) == 0, "first activation processes promises");
     relations.promises[1][123].turn = 10;
     host.manager.DoTurnActivate(false);

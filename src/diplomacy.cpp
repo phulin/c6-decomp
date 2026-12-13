@@ -867,6 +867,7 @@ void PlayerDiplomacy::SendWarningTo(Int other, Id reason, bool alternate) {
 
 // Linux XP2 RVA 0x2aa2c70
 void PlayerDiplomacy::DoTurn(Int turn) {
+    EditBlackboard().Update();
     if (update_blackboard) update_blackboard();
     DoWarWearinessDecay();
     if (apply_weariness) apply_weariness();

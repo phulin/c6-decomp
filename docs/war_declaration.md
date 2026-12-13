@@ -13,7 +13,8 @@ treaty living order, relation player pointers, living majors and minors.
 Keep these views consistent with the [diplomacy manager](diplomacy.md).
 Fill the war rules by diplomatic action hash. Load action and civilization
 indices, bans, denouncement requirements, durations, era chronology, tier
-three government hashes, conversion flags and broken promise turns.
+three government hashes and conversion flags. Broken promise turns come
+from the acting player’s [blackboard](diplomacy_blackboard.md).
 Supply the minor war action index when the rules support it.
 
 Call `WarContext::Bind(sessions)` after setting the optional contact and

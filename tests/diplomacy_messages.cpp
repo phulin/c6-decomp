@@ -846,10 +846,10 @@ void TestPromises() {
     auto& m = f.game;
     auto& p = f.effects;
     auto& sender = f.players[1];
-    sender.ChangeNoPromisesOn(0, INT32_MIN);
-    sender.ChangeNoPromisesOn(0, INT32_MIN);
-    sender.ChangeNoPledgesOn(0, -1);
-    Check(sender.no_promises[0] == 0 && sender.no_pledges[0] == -1, "signed counter changes wrap");
+    sender.blackboard.ChangeNoPromisesOn(0, INT32_MIN);
+    sender.blackboard.ChangeNoPromisesOn(0, INT32_MIN);
+    sender.blackboard.ChangeNoPledgesOn(0, -1);
+    Check(sender.blackboard.no_promises[0] == 0 && sender.blackboard.no_pledges[0] == -1, "signed counter changes wrap");
     sender.RecordLastPromiseData(0, pledge, -3);
     sender.AddPromiseData(0, 123, 11, false, p);
     sender.promises[0][123].reported = true;
@@ -879,11 +879,11 @@ void TestPromises() {
     action.enabled = true;
     action.duration = 18;
     SetPromise::Process(action, m, p);
-    Check(trace == "mafr" && sender.no_promises[0] == 1 && f.congress[1].favor == 28 &&
+    Check(trace == "mafr" && sender.blackboard.no_promises[0] == 1 && f.congress[1].favor == 28 &&
           f.relations.GetGrievanceScore(1, 0) == 12 && sender.promises[0][promise_kind].turn == 18 &&
           f.relations.grievance_log.back().turn == 19, "refusal refunds and applies current-turn grievances");
     SetPromise::Process(SetPromise::Create(1, 0, pledge, 21, true), m, p);
-    Check(sender.no_pledges[0] == 0 && trace == "mafr" && f.congress[1].favor == 33,
+    Check(sender.blackboard.no_pledges[0] == 0 && trace == "mafr" && f.congress[1].favor == 33,
           "pledge has separate counter and no refusal log");
     SetPromise::Process(SetPromise::Create(1, 1, promise_kind, 1, true), m, p);
     SetPromise::Process(SetPromise::Create(1, 0, UINT32_MAX, 1, true), m, p);
@@ -936,7 +936,7 @@ void TestWarnings() {
         std::string order;
         m.broadcast_action = [&](const Action& a, Id flags) {
             Check(a.from == 1 && a.to == 0 && a.enabled == (choice != positive) && flags == 3 &&
-                  f.players[1].no_promises[0] == Int(choice == negative), "reversed transport authority");
+                  f.players[1].blackboard.no_promises[0] == Int(choice == negative), "reversed transport authority");
             order += s.pending.empty() ? 'a' : 'r';
             m.Dispatch(a);
         };
@@ -949,7 +949,7 @@ void TestWarnings() {
         if (choice == positive) Check(order == "r" && s.pending.front().subtype == positive &&
                                       f.congress[0].favor == 28, "positive acknowledgment first");
         if (choice == negative) Check(order == "a" && s.pending.front().subtype == negative &&
-                                      f.players[1].no_promises[0] == 2, "both refusal increments");
+                                      f.players[1].blackboard.no_promises[0] == 2, "both refusal increments");
         if (choice == decline_close) Check(order == "ac" && s.pending.empty(), "action before close");
     }
     PromiseGame f;

@@ -171,7 +171,7 @@ void PromiseEvents() {
     Fixture f;
     auto& owner = f.p[0];
     auto& w = f.world;
-    auto& counts = w.players[0];
+    auto& counts = owner.EditBlackboard();
     counts.ChangeBrokenPromisesOn(2, -1, 9);
     counts.ChangeBrokenPledgesOn(2, -2);
     counts.ChangeKeptPromisesOn(2, INT32_MAX);

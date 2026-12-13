@@ -169,8 +169,8 @@ rva	implementation	test	status	limits
 0x290e610	c6::diplomacy::ProposalEffects::ValidRenewal	tests/diplomacy_messages.cpp TestProposalValidity	implemented	Supplied alliance action references and validity callback
 0x2aacdc0	c6::diplomacy::PlayerDiplomacy::SetHasDeclaredFriendship	tests/diplomacy_messages.cpp TestProposalActions	implemented	Live relationship and supplied report
 0x2aab140	c6::diplomacy::PlayerDiplomacy::RenewAlliance	tests/diplomacy_messages.cpp TestProposalActions	implemented	Live relationship and current turn
-0x2423980	c6::diplomacy::PlayerDiplomacy::ChangeNoPromisesOn	tests/diplomacy_messages.cpp TestPromises	implemented	Signed count with wrapping addition.
-0x2429420	c6::diplomacy::PlayerDiplomacy::ChangeNoPledgesOn	tests/diplomacy_messages.cpp TestPromises	implemented	Independent pledge count with wrapping addition.
+0x2423980	c6::diplomacy::DiplomacyBlackboard::ChangeNoPromisesOn	tests/diplomacy_messages.cpp TestPromises	implemented	Signed count with wrapping addition.
+0x2429420	c6::diplomacy::DiplomacyBlackboard::ChangeNoPledgesOn	tests/diplomacy_messages.cpp TestPromises	implemented	Independent pledge count with wrapping addition.
 0x290e390	c6::diplomacy::MessageRegistry::RegisterActionKeys	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.
 0x290e440	c6::diplomacy::MessageRegistry::GetVariantManager	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Default manager represented by the shared ordered list of variant key declarations.
 0x290e880	c6::diplomacy::MessageRegistry::RegisterRenewal	tests/diplomacy_messages.cpp TestMessageRegistry	implemented	Stock factory and key registrations. Shared variant keys retain declaration order.

@@ -1,0 +1,62 @@
+rva	implementation	test	status	limits
+0x2365e90	c6::diplomacy::DiplomacyBaseEffect::DiplomacyBaseEffect	tests/diplomacy_effects.cpp Base	implemented	Initial numeric state and default dead-player behavior
+0x2365ee0	c6::diplomacy::DiplomacyBaseEffect::Initialize	tests/diplomacy_effects.cpp Base	implemented	Resolved Q8 arguments and player interface, adjustment signs use wrapping products
+0x2366280	c6::diplomacy::DiplomacyBaseEffect::DiplomacyBaseEffect_Initialize	tests/diplomacy_effects.cpp Base	implemented	Base hook accepts all arguments
+0x2366290	c6::diplomacy::DiplomacyBaseEffect::BeforeUpdate	tests/diplomacy_effects.cpp Base	implemented	Capture the instance id for reads
+0x23662a0	c6::diplomacy::DiplomacyBaseEffect::AfterUpdate	tests/diplomacy_effects.cpp Base	implemented	No state change
+0x2423570	c6::diplomacy::DiplomacyBaseEffect::GetOwner	tests/diplomacy_effects.cpp Base	implemented	Stable owner component supplied at initialization
+0x23667f0	c6::diplomacy::DiplomacyBaseEffect::GetGameEffects	tests/diplomacy_effects.cpp Base	implemented	Supplied modifier system
+0x24236f0	c6::diplomacy::DiplomacyBaseEffect::SetMaxValue	tests/diplomacy_effects.cpp Base	implemented	Whole-point maximum
+0x24239d0	c6::diplomacy::DiplomacyBaseEffect::GetMaxValue	tests/diplomacy_effects.cpp Base	implemented	Read whole-point maximum
+0x2423700	c6::diplomacy::DiplomacyBaseEffect::SetInitialValue	tests/diplomacy_effects.cpp Base	implemented	Whole-point start
+0x2423710	c6::diplomacy::DiplomacyBaseEffect::SetIncrementValue	tests/diplomacy_effects.cpp Base	implemented	Whole-point step
+0x2423720	c6::diplomacy::DiplomacyBaseEffect::SetIncrementTurns	tests/diplomacy_effects.cpp Base	implemented	Signed interval
+0x235f5b0	c6::diplomacy::DiplomacyBaseEffect::SetModifierValue	tests/diplomacy_effects.cpp Base	implemented	Set one-shot value override
+0x235f7d0	c6::diplomacy::DiplomacyBaseEffect::GetCurrentValue	tests/diplomacy_effects.cpp Base	implemented	Read by captured id with unrestricted visibility, floor Q8
+0x2366500	c6::diplomacy::DiplomacyBaseEffect::AccumulateExtraValue	tests/diplomacy_effects.cpp Base	implemented	Add old value, update increment and reduction signs
+0x23662b0	c6::diplomacy::DiplomacyBaseEffect::Apply	tests/diplomacy_effects.cpp Base	implemented	Object overload, host resolves player interface, dead skip returns true
+0x2366320	c6::diplomacy::DiplomacyBaseEffect::Remove	tests/diplomacy_effects.cpp Base	implemented	Object overload, same dead gate before virtual remove
+0x2366390	c6::diplomacy::DiplomacyBaseEffect::Apply	tests/diplomacy_effects.cpp Base	implemented	Player overload, accumulated override and virtual remove, diagnostic label supplied
+0x2366540	c6::diplomacy::DiplomacyBaseEffect::Remove	tests/diplomacy_effects.cpp Base	implemented	Player overload deactivates the passed id
+0x2366700	c6::diplomacy::DiplomacyBaseEffect::GetMetaDataValue	tests/diplomacy_effects.cpp Metadata	implemented	Numeric DiplomaticValue metadata, score visibility and whole-point conversion
+0x23667e0	c6::diplomacy::DiplomacyBaseEffect::GetMetaDataValue	tests/diplomacy_effects.cpp Metadata	implemented	String metadata unsupported, output untouched
+0x2367cd0	c6::diplomacy::DiplomacySimpleEffect::DiplomacySimpleEffect	tests/diplomacy_effects.cpp Simple	implemented	Initial keys empty, throttle 20
+0x2367d90	c6::diplomacy::DiplomacySimpleEffect::DiplomacyBaseEffect_Initialize	tests/diplomacy_effects.cpp Simple	implemented	Resolved arguments and definition id hash, nested initializer return discarded
+0x2368030	c6::diplomacy::DiplomacySimpleEffect::DiplomacySimpleEffect_Initialize	tests/diplomacy_effects.cpp Simple	implemented	Default nested hook succeeds
+0x2368040	c6::diplomacy::DiplomacySimpleEffect::AttachModifier	tests/diplomacy_effects.cpp Simple	implemented	No attachment state
+0x2368050	c6::diplomacy::DiplomacySimpleEffect::DetachModifier	tests/diplomacy_effects.cpp Simple	implemented	No detachment state
+0x24237f0	c6::diplomacy::DiplomacySimpleEffect::GetMessageThrottleTurns	tests/diplomacy_effects.cpp Simple	implemented	Whole-turn throttle
+0x2368060	c6::diplomacy::DiplomacySimpleEffect::CanSendStatement	tests/diplomacy_effects.cpp Simple	implemented	Participant status, live contact, signed elapsed turns and strict threshold
+0x235f5c0	c6::diplomacy::DiplomacySimpleEffect::Apply	tests/diplomacy_effects.cpp Simple	implemented	Owner messaging, direct request, throttle stamp and generation gates. Also tested in WarningAndBinding
+0x235fda0	c6::diplomacy::DiplomacySimpleEffect::Remove	tests/diplomacy_effects.cpp Simple	implemented	Forward to player removal
+0x2368150	c6::diplomacy::DiplomacySimpleEffect::SupportsRemove	tests/diplomacy_effects.cpp Simple	implemented	Returns false independently of explicit removal
+0x24dc550	c6::diplomacy::DiplomacyBrokenPromise::DiplomacyBrokenPromise	tests/diplomacy_effects.cpp Events	implemented	Construct simple effect before resolving arguments
+0x2366820	c6::diplomacy::DiplomacyBrokenPromise::DiplomacySimpleEffect_Initialize	tests/diplomacy_effects.cpp Events	implemented	Resolved signed Q8 argument, default -6
+0x23668b0	c6::diplomacy::DiplomacyBrokenPromise::Apply	tests/diplomacy_effects.cpp Events	implemented	Consume positive BrokenPromise count before message dispatch and deactivate afterward
+0x2366970	c6::diplomacy::DiplomacyBrokenPromise::Remove	tests/diplomacy_effects.cpp Events	implemented	Forward explicit removal to simple effect
+0x2366980	c6::diplomacy::DiplomacyBrokenPromise::SupportsRemove	tests/diplomacy_effects.cpp Events	implemented	Always false
+0x24de230	c6::diplomacy::DiplomacyKeptPromise::DiplomacyKeptPromise	tests/diplomacy_effects.cpp Events	implemented	Construct simple effect before resolving arguments
+0x2367370	c6::diplomacy::DiplomacyKeptPromise::DiplomacySimpleEffect_Initialize	tests/diplomacy_effects.cpp Events	implemented	Resolved signed Q8 argument, default 4
+0x2367400	c6::diplomacy::DiplomacyKeptPromise::Apply	tests/diplomacy_effects.cpp Events	implemented	Consume positive KeptPromise count before message dispatch and deactivate afterward
+0x23674c0	c6::diplomacy::DiplomacyKeptPromise::Remove	tests/diplomacy_effects.cpp Events	implemented	Explicit removal is inert
+0x23674d0	c6::diplomacy::DiplomacyKeptPromise::SupportsRemove	tests/diplomacy_effects.cpp Events	implemented	Always false
+0x24de7f0	c6::diplomacy::DiplomacyNoPromise::DiplomacyNoPromise	tests/diplomacy_effects.cpp Events	implemented	Construct simple effect before resolving arguments
+0x2367550	c6::diplomacy::DiplomacyNoPromise::DiplomacySimpleEffect_Initialize	tests/diplomacy_effects.cpp Events	implemented	Resolved signed Q8 argument, default -3
+0x23675e0	c6::diplomacy::DiplomacyNoPromise::Apply	tests/diplomacy_effects.cpp Events	implemented	Consume positive NoPromise count before message dispatch and deactivate afterward
+0x23676a0	c6::diplomacy::DiplomacyNoPromise::Remove	tests/diplomacy_effects.cpp Events	implemented	Explicit removal is inert
+0x23676b0	c6::diplomacy::DiplomacyNoPromise::SupportsRemove	tests/diplomacy_effects.cpp Events	implemented	Always false
+0x259cc50	c6::diplomacy::DiplomacyBrokenPledge::DiplomacyBrokenPledge	tests/diplomacy_effects.cpp Events	implemented	Construct simple effect before resolving arguments
+0x23ac790	c6::diplomacy::DiplomacyBrokenPledge::DiplomacySimpleEffect_Initialize	tests/diplomacy_effects.cpp Events	implemented	Resolved signed Q8 argument, default -6
+0x23ac820	c6::diplomacy::DiplomacyBrokenPledge::Apply	tests/diplomacy_effects.cpp Events	implemented	Consume positive BrokenPledge count before message dispatch and deactivate afterward
+0x23ac8e0	c6::diplomacy::DiplomacyBrokenPledge::Remove	tests/diplomacy_effects.cpp Events	implemented	Forward explicit removal to simple effect
+0x23ac8f0	c6::diplomacy::DiplomacyBrokenPledge::SupportsRemove	tests/diplomacy_effects.cpp Events	implemented	Always false
+0x259d210	c6::diplomacy::DiplomacyKeptPledge::DiplomacyKeptPledge	tests/diplomacy_effects.cpp Events	implemented	Construct simple effect before resolving arguments
+0x23ac970	c6::diplomacy::DiplomacyKeptPledge::DiplomacySimpleEffect_Initialize	tests/diplomacy_effects.cpp Events	implemented	Resolved signed Q8 argument, default 4
+0x23aca00	c6::diplomacy::DiplomacyKeptPledge::Apply	tests/diplomacy_effects.cpp Events	implemented	Consume positive KeptPledge count before message dispatch and deactivate afterward
+0x23acac0	c6::diplomacy::DiplomacyKeptPledge::Remove	tests/diplomacy_effects.cpp Events	implemented	Explicit removal is inert
+0x23acad0	c6::diplomacy::DiplomacyKeptPledge::SupportsRemove	tests/diplomacy_effects.cpp Events	implemented	Always false
+0x259d7d0	c6::diplomacy::DiplomacyNoPledge::DiplomacyNoPledge	tests/diplomacy_effects.cpp Events	implemented	Construct simple effect before resolving arguments
+0x23acb50	c6::diplomacy::DiplomacyNoPledge::DiplomacySimpleEffect_Initialize	tests/diplomacy_effects.cpp Events	implemented	Resolved signed Q8 argument, default -3
+0x23acbe0	c6::diplomacy::DiplomacyNoPledge::Apply	tests/diplomacy_effects.cpp Events	implemented	Consume positive NoPledge count before message dispatch and deactivate afterward
+0x23acca0	c6::diplomacy::DiplomacyNoPledge::Remove	tests/diplomacy_effects.cpp Events	implemented	Explicit removal is inert
+0x23accb0	c6::diplomacy::DiplomacyNoPledge::SupportsRemove	tests/diplomacy_effects.cpp Events	implemented	Always false
