@@ -98,6 +98,7 @@ struct FeatureAdjustment {
 };
 
 struct TerrainYield {
+    [[nodiscard]] bool Matches(const TerrainYield& row) const;
     std::int32_t terrain, yield, amount_q8;
 };
 
@@ -181,6 +182,7 @@ struct CityYields {
     [[nodiscard]] BuildingAdjustment* FindUpdateChangeCityStates(Index type, Index yield);
     void ChangeYieldChangeCityStates(Index type, Index yield, Index delta);
     void RemoveYieldChangeCityStates(Index type, Index yield);
+    void ChangeYieldChangeFromFeature(Index feature, Index yield, Index delta);
     void ChangeWonderYieldChange(Index yield, Index delta);
     [[nodiscard]] const BuildingAdjustment* FindYieldModifier(Index type, Index yield) const;
     [[nodiscard]] const BuildingAdjustment* FindYieldChange(Index type, Index yield) const;
@@ -203,6 +205,8 @@ struct CityYields {
     [[nodiscard]] Index GetYieldFromForeignRoutesPassingThrough(Index yield) const;
     [[nodiscard]] Index GetCalculatedResourceYieldByCount(Index yield) const;
     [[nodiscard]] Index GetCalculatedYieldByNumberOfResources(Index yield) const;
+    void AddYieldPerTerrainType(Index terrain, Index yield, Index amount_q8);
+    void RemoveYieldPerTerrainType(Index terrain, Index yield, Index amount_q8);
     [[nodiscard]] Index CalculateYieldPerTerrainType(Index yield) const;
     [[nodiscard]] Index GetYieldOffsetFromFaith(Index yield) const;
     void ChangeBuildingProductionBonus(Index delta);

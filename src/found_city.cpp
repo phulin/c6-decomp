@@ -447,11 +447,21 @@ void PlotYieldObject::ChangePlotYield(Id type, Id amount) {
     else it->amount = add(it->amount, amount);
 }
 
+// Linux XP2 RVA 0x23fcaa0
+Id AdjustPlotYield::WholeAmount(Id amount_q8) {
+    return amount_q8 >> 8;
+}
+
+// Linux XP2 RVA 0x23fcab0
+Id AdjustPlotYield::YieldIndex(Hash index) {
+    return static_cast<Id>(index);
+}
+
 // Linux XP2 RVA 0x2352f80
 bool AdjustPlotYield::Initialize(std::span<const Id> amounts_q8, std::span<const Id> types) {
     // Inputs are the two resolved argument processor ranges, each with capacity 32.
-    for (Id value : amounts_q8) amounts.push_back(value >> 8);
-    yields.insert(yields.end(), types.begin(), types.end());
+    for (Id value : amounts_q8) amounts.push_back(WholeAmount(value));
+    for (Id index : types) yields.push_back(YieldIndex(index));
     return !yields.empty() && (amounts.size() == 1 || amounts.size() == yields.size());
 }
 
@@ -794,7 +804,7 @@ void World::Initialize(Record& city, const Parameters& params) {
     city.gold.rates = city.yields ? &*city.yields : nullptr;
     if (city.yields) city.yields->gold = &city.gold;
     city.fallback = {};
-    city.per_building_fallback = city.per_unit_fallback = 0;
+    city.per_building_fallback = city.per_unit_fallback = city.per_terrain_class_fallback = 0;
     if (auto& yields = city.yields) {
         yields->cache.assign(count, std::nullopt);
         yields->effects.resize(count);

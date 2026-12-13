@@ -8,6 +8,7 @@
 #include "c6/espionage.hpp"
 #include "c6/improvement_capture.hpp"
 #include "c6/player_yields.hpp"
+#include "c6/yield_effects.hpp"
 #include "c6/player_districts.hpp"
 #include "c6/quests.hpp"
 #include "c6/stats.hpp"
@@ -2056,6 +2057,16 @@ void player_yields() {
     check(p.GetYieldRate(types.culture, defs) == 641 && p.GetYieldRate(plot_yield::gold, defs) == -191 &&
           p.GetYieldRate(plot_yield::science, defs) == 1025 && p.GetYieldRate(types.faith, defs) == 1057,
           "current rates reach all four dispatch paths");
+    yield_effects::AdjustPlayerYieldChange bonus;
+    reports.clear();
+    check(bonus.Initialize({types.science, -257}) && bonus.amount == -2 &&
+          bonus.Apply(p, types) && p.GetYieldRate(types.science, defs) == 513 &&
+          bonus.Remove(p, types) && p.GetYieldRate(types.science, defs) == 1025,
+          "player yield effect floors Q8 before changing the current science rate");
+    check(bonus.Initialize({types.food, 256}) && bonus.Apply(p, types) && bonus.Remove(p, types) &&
+          bonus.Initialize({}) && bonus.Apply(p, types) && bonus.Remove(p, types) &&
+          reports == std::vector<Int>{types.science, types.science},
+          "unsupported and missing player yields succeed without reports");
     active.science.in_anarchy = true;
     check(!p.GetYieldRate(types.science, defs) && f.gameplay.calls == 0, "live queries without RNG");
 }

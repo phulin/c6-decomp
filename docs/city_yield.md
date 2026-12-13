@@ -106,6 +106,60 @@ the archived [Granary rules database](growth.md). The sources are
 These tests exercise arithmetic and state changes. They do not load a rules
 database at runtime or compare results against a running engine.
 
+## Applying yield effects
+
+The [effect records](functions/yield_effects.tsv) cover 24 sets of
+`Initialize`, `Apply` and `Remove` plus ten supporting functions.
+[These effects](../include/c6/yield_effects.hpp) take the argument processor's
+resolved definition indices and signed Q8 amounts. Call them on the stable
+city record, placed district or player that owns the affected component.
+The caller supplies effect dispatch, argument parsing and initialized rules.
+For example, with a founded city and a bound yield view, this adds half a
+point of production per citizen.
+
+```cpp
+c6::yield_effects::AdjustCityYieldPerPopulation bonus;
+const auto production = city.yields.value().rules.defs.types.production;
+bonus.Initialize({production, 128});
+bonus.Apply(city);
+const auto rate = city.yields->GetYield(production);
+bonus.Remove(city);
+```
+
+* At `0x2348dd0`, the two processor ranges each hold at most 32 entries.
+  Reinitialization clears both lists. The city applies paired entries in
+  order, reporting each change even for zero deltas. Missing amounts skip
+  that yield. The [plot effect](functions/found_city.tsv) instead retains
+  its lists and can use one amount for multiple yields. Its two transform
+  functions are at `0x23fcaa0` and `0x23fcab0`.
+* Pass a building production binding for the owner's replacement lookup.
+  The isolated view accepts a replacement map with identity for missing
+  keys. Both `0x23a2150` and `0x23a21c0` replace the effect's own building
+  index before dispatch. The city-state branch adds after percentages.
+  District-wide modifiers scan production definitions even for unowned
+  buildings. For that scan and all-yield changes, definition positions
+  supply dense collection indices unless the caller supplies indices in
+  iteration order. Both loops skip index −1.
+* The feature change at `0x2865a00` appends nonnegative amounts with valid
+  references. Its negative branch builds a temporary prefix, then destroys
+  that vector at `0x2865ad2` without assigning it back. Removing a positive
+  effect therefore leaves the stored change intact. Terrain rows follow a
+  different rule at `0x2898d70`. The predicate at `0x2899590` removes every
+  exact terrain, yield and raw Q8 match.
+* Per-population effects convert Q8 through a single-precision float.
+  The terrain class effect at `0x23cf8f0` changes the city counter initialized
+  at `0x2894522`. No reader was identified in the city calculation. The
+  separate improvement effect already feeds plot yields. The appeal effect
+  targets the owning entry of `rules.cities` for dynamic adjacency. Its
+  localized description is omitted.
+
+The evidence is offline inspection of the same pinned Linux module,
+including symbols absent from the active-rule worklist, after consulting
+the city and plot yield research above. The [effect tests](../tests/yield_effects.cpp)
+and [player upkeep test](../tests/city_transfer.cpp) use synthetic state.
+They check mutations, removal, live yield queries and reports. They do
+not establish live-engine parity. These paths contain no gameplay RNG calls.
+
 ## Inputs and evidence limits
 
 The view expects resolved definition indices. Initialize the yield definitions

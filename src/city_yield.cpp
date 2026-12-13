@@ -251,6 +251,13 @@ Index CityYields::GetYieldChange(Index type, Index yield) const {
     return row ? add(amount, row->amount) : amount;
 }
 
+// Linux XP2 RVA 0x2865a00
+void CityYields::ChangeYieldChangeFromFeature(Index feature, Index yield, Index delta) {
+    // Negative deltas copy a prefix to a temporary that is destroyed without
+    // replacing the stored vector. Zero follows the append path.
+    if (delta >= 0 && feature != -1 && yield != -1) features.push_back({feature, yield, delta});
+}
+
 // Linux XP2 RVA 0x2865b00
 Index CityYields::GetYieldChangeFromFeature(Index feature, Index yield) const {
     Index total = 0;
@@ -593,6 +600,22 @@ Index CityYields::GetCalculatedYieldByNumberOfResources(Index yield) const {
     Index count = 0;
     for_local_resources(*this, [&](Index n) { if (n > 0) ++count; });
     return product(count, bonus);
+}
+
+// Linux XP2 RVA 0x2898d10
+void CityYields::AddYieldPerTerrainType(Index terrain, Index yield, Index amount_q8) {
+    terrain_yields.push_back({terrain, yield, amount_q8});
+}
+
+// Linux XP2 RVA 0x2899590
+bool TerrainYield::Matches(const TerrainYield& row) const {
+    return terrain == row.terrain && amount_q8 == row.amount_q8 && yield == row.yield;
+}
+
+// Linux XP2 RVA 0x2898d70
+void CityYields::RemoveYieldPerTerrainType(Index terrain, Index yield, Index amount_q8) {
+    const TerrainYield match{terrain, yield, amount_q8};
+    std::erase_if(terrain_yields, [&](const auto& row) { return match.Matches(row); });
 }
 
 // Linux XP2 RVA 0x28963f0

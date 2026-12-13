@@ -72,6 +72,7 @@ cpp_checks!(plot_effects);
 cpp_checks!(appeal);
 cpp_checks!(resource_reveal);
 cpp_checks!(city_yield);
+cpp_checks!(yield_effects);
 cpp_checks!(pillage);
 cpp_checks!(district_adjacency);
 cpp_checks!(district_placement);

@@ -239,6 +239,19 @@ Id Record::GetDistrictProductionBonus() const { return yields.value().district.b
 // Linux XP2 RVA 0x289c260
 Id Record::GetUnitProductionBonus() const { return yields.value().unit.bonus; }
 
+// Linux XP2 RVA 0x24207d0
+void Record::ChangeYieldModifierFromFaithCity(Id yield, Id delta) {
+    auto& amount = effect(*this, yield).from_faith_percent;
+    amount = add(amount, delta);
+}
+
+// Linux XP2 RVA 0x242b590
+void Record::ChangeYieldPerTerrainClassCities(Id yield, Id delta) {
+    auto& amount = static_cast<Hash>(yield) < per_terrain_class.size()
+        ? per_terrain_class[yield] : per_terrain_class_fallback;
+    amount = add(amount, delta);
+}
+
 // Linux XP2 RVA 0x2420810
 void Record::ChangeYieldPerDistrict(Id yield, Id delta) {
     auto& amount = effect(*this, yield).per_district;

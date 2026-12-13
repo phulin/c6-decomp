@@ -144,6 +144,8 @@ struct CityResources {
     void Initialize(Record&, std::span<const Plot> plots);
     [[nodiscard]] const Record& GetCity() const;
     [[nodiscard]] Id CountLocalResources(Hash resource_class) const;
+    void ChangeResourceYieldByCount(Id yield, Id delta);
+    void ChangeYieldByNumberOfResources(Id yield, Id delta);
     [[nodiscard]] Id GetResourceYieldByCount(Id yield) const;
     [[nodiscard]] Id GetYieldByNumberOfResources(Id yield) const;
     [[nodiscard]] Id GetHarvestBonusModifier() const;
@@ -202,7 +204,7 @@ struct Record {
     std::array<std::function<void()>, 3> subscriptions{};
     std::function<void(Hash, NotificationTarget, Id)> yield_report{};
     CityYieldEffects fallback{};
-    Id per_unit_fallback = 0, per_building_fallback = 0;
+    Id per_unit_fallback = 0, per_building_fallback = 0, per_terrain_class_fallback = 0;
 
     Record(WorkerCityID, const religion::PlayerReligion&);
     Record(const Record&) = delete;
@@ -261,6 +263,8 @@ struct Record {
     [[nodiscard]] Id GetBuildingProductionBonus() const;
     [[nodiscard]] Id GetDistrictProductionBonus() const;
     [[nodiscard]] Id GetUnitProductionBonus() const;
+    void ChangeYieldModifierFromFaithCity(Id yield, Id delta);
+    void ChangeYieldPerTerrainClassCities(Id yield, Id delta);
     void ChangeYieldPerDistrict(Id yield, Id delta);
     void ChangeYieldPerBuildingComplete(Id yield, Id delta);
     [[nodiscard]] Id GetYieldPerUnitComplete(Id yield) const;

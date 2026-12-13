@@ -27,6 +27,8 @@ struct PlotYieldObject final : modifiers::ModifierObject {
 };
 
 struct AdjustPlotYield {
+    static Id WholeAmount(Id amount_q8);
+    static Id YieldIndex(Hash index);
     std::vector<Id> amounts{}, yields{};
     bool Initialize(std::span<const Id> amounts_q8, std::span<const Id> types);
     bool Apply(const modifiers::Object&, Id modifier) const;

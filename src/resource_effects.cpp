@@ -85,6 +85,16 @@ Id CityResources::CountLocalResources(Hash resource_class) const {
     return count;
 }
 
+// Linux XP2 RVA 0x24222f0
+void CityResources::ChangeResourceYieldByCount(Id yield, Id delta) {
+    by_count[yield] = add(by_count[yield], delta);
+}
+
+// Linux XP2 RVA 0x2423340
+void CityResources::ChangeYieldByNumberOfResources(Id yield, Id delta) {
+    by_type[yield] = add(by_type[yield], delta);
+}
+
 // Linux XP2 RVA 0x28c6fb0
 Id CityResources::GetResourceYieldByCount(Id yield) const { return by_count[yield]; }
 
