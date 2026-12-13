@@ -2098,6 +2098,10 @@ void CityBuildings::RemoveBuilding(std::int32_t index, const std::function<void(
     const auto* production = queue ? queue->effects.buildings : nullptr;
     const auto* def = production && Valid(production->definitions, index) ? &production->definitions[index] : nullptr;
     const auto* work = def && def->completion ? def->completion->work : nullptr;
+    auto* city = queue ? queue->parent : nullptr;
+    if (!city && production) city = production->wonders ? &production->wonders->city : production->city;
+    if (city && &city->buildings == this && city->districts.world)
+        city->districts.world->grants.game.GetSignals().building_destroyed.Emit(city, index, plot, true);
     if (work && work->removing) work->removing(index, plot, true);
     if (remove) remove(index);
     if (production && production->great_works) production->great_works->RemoveGreatWorkSlots(index);

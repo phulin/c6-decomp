@@ -1,5 +1,6 @@
 #include "construction_fixture.hpp"
 #include "c6/wonders.hpp"
+#include "c6/player_events.hpp"
 #include "c6/improvement_capture.hpp"
 #include "c6/fallout.hpp"
 #include "c6/climate.hpp"
@@ -640,6 +641,13 @@ void building_removal() {
     f.row.nuclear_reactor = true;
     f.row.blocks_coastal_flooding = true;
     std::vector<int> log;
+    f.city.districts.world = &f.cities;
+    auto disconnect = f.game.GetSignals().building_destroyed.Subscribe(
+        [&](found_city::Record* city, int i, int plot, bool complete) {
+            check(city == &f.city && i == 0 && plot == site && complete &&
+                  buildings.HasBuilding(0) && works.works.size() == 3, "destroyed signal sees intact city");
+            log.push_back(0);
+        });
     f.work.removing = [&](int i, int plot, bool complete) {
         check(i == 0 && plot == site && complete && works.works.size() == 3 &&
               fallout.HasNuclearReactor(site) && buildings.IsPillaged(0), "signal precedes slot and reactor removal");
@@ -666,7 +674,8 @@ void building_removal() {
         log.push_back(4);
     };
     for (int i : {-1, 1, 0, 0}) buildings.RemoveBuilding(i, {}, &f.queue);
-    check(log == std::vector{1,2,site,submerged,3,4} && fallout.HasNuclearReactor(foreign) &&
+    disconnect();
+    check(log == std::vector{0,1,2,site,submerged,3,4} && fallout.HasNuclearReactor(foreign) &&
           climate.GetCoastalLowLand(foreign)->protected_from_flooding && buildings.GetNumUnitsSupported(0) == 4,
           "rejected and duplicate calls preserve unrelated state");
     log.clear();

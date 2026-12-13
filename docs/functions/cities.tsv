@@ -223,7 +223,7 @@ rva	implementation	test	status	limits
 0x28606f0	c6::DistrictWork::SetCost	tests/production.cpp CheckProductionCosts	implemented	-
 0x2861e60	c6::BuildingTerrain::GetCoastalLowlandType	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
 0x2861e80	c6::BuildingTerrain::IsSubmerged	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
-0x28642c0	c6::CityBuildings::RemoveBuilding	tests/wonders.cpp building_removal, tests/production.cpp CheckProjectCompletion	implemented	Bind the city queue for removal signals, Great Works, reactors, coastal protection, wonder district and reports.
+0x28642c0	c6::CityBuildings::RemoveBuilding	tests/wonders.cpp building_removal, tests/production.cpp CheckProjectCompletion	implemented	Bind the city queue for the game building-destroyed signal, Great Works, reactors, coastal protection, wonder district and reports.
 0x2868500	c6::CityGold::GetBuildingMaintenance	tests/treasury.cpp CheckLiveMaintenance	implemented	Bind the city record and climate for coastal costs.
 0x286ebc0	c6::CityCitizens::DoFoundCity	tests/growth.cpp CheckWorkerReset	implemented	Center presence and assignment queries supplied.
 0x286ecc0	c6::CityCitizens::ReallocateCitizens	tests/growth.cpp CheckWorkerReset	implemented	Compares saved ordinary workers to new combined counts. Reports supplied.
