@@ -1,6 +1,7 @@
 #ifndef C6_GEOMETRY_HPP
 #define C6_GEOMETRY_HPP
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <iosfwd>
@@ -12,12 +13,62 @@ struct PlotCoord {
     std::int32_t x;
     std::int32_t y;
 
+    // Named constructors retain aggregate initialization for existing callers.
+    // Linux XP2 RVA 0x1fcce90
+    [[nodiscard]] static constexpr PlotCoord Default() { return {-9999, -9999}; }
+
+    // Linux XP2 RVA 0x1fe6b30
+    [[nodiscard]] static constexpr PlotCoord FromXY(std::int32_t x, std::int32_t y) {
+        return {x, y};
+    }
+
+    // Linux XP2 RVA 0x1fe4d10
+    [[nodiscard]] static constexpr PlotCoord Copy(const PlotCoord& source) {
+        return {source.x, source.y};
+    }
+
+    // Linux XP2 RVA 0x2d084f0
+    [[nodiscard]] static constexpr PlotCoord FromInt2(const std::array<std::int32_t, 2>& pair) {
+        return {pair[0], pair[1]};
+    }
+
+    void SetInvalid();
+    void set(std::int32_t new_x, std::int32_t new_y);
     [[nodiscard]] bool IsValid() const;
 
+    // Linux XP2 RVA 0x1fe29c0
     bool operator==(const PlotCoord&) const = default;
+
+    // Linux XP2 RVA 0x2127f00
+    constexpr bool operator!=(const PlotCoord& rhs) const { return !(*this == rhs); }
+
+    PlotCoord& operator+=(const PlotCoord& rhs);
+    [[nodiscard]] PlotCoord operator-(PlotCoord rhs) const;
 };
 
 struct Hexspace {
+    struct Direction {
+        using Offsets = std::array<std::int32_t, 6>;
+        [[nodiscard]] static const Offsets& X();
+        [[nodiscard]] static const Offsets& Y();
+        [[nodiscard]] static std::int32_t X(std::int32_t direction);
+        [[nodiscard]] static std::int32_t Y(std::int32_t direction);
+        [[nodiscard]] static std::int32_t TurnAround(std::int32_t direction);
+        [[nodiscard]] static std::int32_t TurnRight(std::int32_t direction);
+        [[nodiscard]] static std::int32_t TurnLeft(std::int32_t direction);
+    };
+
+    [[nodiscard]] static std::int32_t PlotXToX(std::int32_t x, std::int32_t y);
+    [[nodiscard]] static std::int32_t PlotXToX(const PlotCoord& plot);
+    [[nodiscard]] static std::int32_t XToPlotX(std::int32_t q, std::int32_t r);
+    [[nodiscard]] static std::int32_t XToPlotX(const PlotCoord& axial);
+
+    // Both center and emitted coordinates are axial. No map filtering here.
+    using Visitor = std::function<void(PlotCoord)>;
+    static void EnumerateNeighborhood(PlotCoord center, std::uint32_t radius, const Visitor& visit);
+    static void EnumerateRing(PlotCoord center, std::uint32_t radius, const Visitor& visit);
+    static void EnumerateRingClockwise(PlotCoord center, std::uint32_t radius, const Visitor& visit);
+
     [[nodiscard]] static std::int32_t Distance(std::int32_t dq, std::int32_t dr);
 };
 
@@ -26,6 +77,11 @@ struct Map {
     struct Plot {
         std::int32_t index;
         PlotCoord location;
+
+        [[nodiscard]] std::int32_t GetX() const;
+        [[nodiscard]] std::int32_t GetY() const;
+        [[nodiscard]] PlotCoord GetLocation() const;
+        [[nodiscard]] std::int32_t GetIndex(const Map& map) const;
     };
     using Visitor = std::function<void(const Plot*)>;
 
@@ -69,11 +125,28 @@ struct Map {
         std::int32_t x1, std::int32_t y1, std::int32_t x2, std::int32_t y2) const;
     [[nodiscard]] std::int32_t GetPlotDistance(std::int32_t first, std::int32_t second) const;
 
+    [[nodiscard]] std::int32_t GetPlotDistance(
+        std::int32_t x1, std::int32_t y1, std::int32_t x2, std::int32_t y2) const;
+    [[nodiscard]] std::int32_t GetPlotDistance(const PlotCoord& first, const PlotCoord& second) const;
+
+    // Each native closure receives one axial coordinate from its enumerator.
+    void VisitNeighbor(PlotCoord axial, const Visitor& visit) const;
+    void VisitRing(PlotCoord axial, const Visitor& visit) const;
+    void VisitRingClockwise(PlotCoord axial, const Visitor& visit) const;
+
+    // With UINT32_MAX the neighborhood radius counter rolls over and repeats.
     void IterateNeighbors(std::int32_t x, std::int32_t y, std::uint32_t radius, Visitor visit) const;
+    void IterateNeighbors(const PlotCoord& center, std::uint32_t radius, Visitor visit) const;
+    void IterateNeighbors(const Plot* center, std::uint32_t radius, Visitor visit) const;
     void IterateRing(std::int32_t x, std::int32_t y, std::uint32_t radius, Visitor visit) const;
+    void IterateRing(const PlotCoord& center, std::uint32_t radius, Visitor visit) const;
+    void IterateRing(const Plot* center, std::uint32_t radius, Visitor visit) const;
     void IterateRingClockwise(
         std::int32_t x, std::int32_t y, std::uint32_t radius, Visitor visit) const;
+    void IterateRingClockwise(const PlotCoord& center, std::uint32_t radius, Visitor visit) const;
+    void IterateRingClockwise(const Plot* center, std::uint32_t radius, Visitor visit) const;
 
+    [[nodiscard]] static std::int32_t CoordRange(std::int32_t value, std::int32_t size, bool wrap);
     [[nodiscard]] static std::int32_t WrapCoordDifference(
         std::int32_t delta, std::uint32_t size, bool wrap);
     [[nodiscard]] static PlotCoord GetPlotDelta(

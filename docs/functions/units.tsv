@@ -1,8 +1,8 @@
 rva	implementation	test	status	limits
-0x1fcce90	c6::fortify::ProcessingData::last_valid_location	tests/fortify.cpp Progress	partial	Explicit invalid location on ProcessingData only. No direct default coordinate assertion.
+0x1fcce90	c6::PlotCoord::Default	tests/geometry.cpp coordinates	implemented	Named constructor preserves local aggregate initialization
 0x1fe48a0	c6::CityBuildQueue::Front()	tests/turn.cpp test_completion_delivery	implemented	Mutable queue front or null.
 0x1fe5090	c6::CityBuildQueue::Front() const	tests/turn.cpp test_completion_delivery	implemented	Const queue front or null.
-0x1fe5510	c6::skip_turn::PathCache::ClearPathCache	tests/skip_turn.cpp Replacement	partial	Invalid coordinate assignment inlined in cache clearing.
+0x1fe5510	c6::PlotCoord::SetInvalid	tests/geometry.cpp coordinates	implemented	-
 0x2004610	c6::skip_turn::Operations::IsDelayedDeath	tests/skip_turn.cpp StateChanges	implemented	-
 0x2021030	c6::PlayerTurn::IsTurnActive	tests/turn.cpp test_unready_message	implemented	-
 0x20dee90	c6::fortify::IsCombat	tests/fortify.cpp Eligibility	implemented	Caller supplies melee, ranged and bombard strength.

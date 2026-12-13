@@ -8,6 +8,12 @@ The starting points in the supplied c6-re workspace were `docs/linux-geometry.md
 
 | Map operation | RVAs |
 |---|---|
+| PlotCoord construction (default, xy, copy, integer vector), SetInvalid | 0x1fcce90, 0x1fe6b30, 0x1fe4d10, 0x2d084f0, 0x1fe5510 |
+| Coordinate equality, inequality, assignment of components, addition in place, subtraction | 0x1fe29c0, 0x2127f00, 0x2c482f0, 0x2d027b0, 0x2d03240 |
+| Plot getters (x, y, location, index) | 0x20f31b0, 0x20f31c0, 0x1fe2230, 0x2bc8d90 |
+| PlotXToX(xy, coordinate), XToPlotX(xy, coordinate) | 0x1fe6c30, 0x2166b00, 0x1fe6c70, 0x2cfc410 |
+| Direction x and y (indexed, whole tables) | 0x1fe6c50, 0x1fe6c60, 0x2c482d0, 0x2c482e0 |
+| TurnAround, TurnRight, TurnLeft | 0x2424340, 0x28e12c0, 0x28e12e0 |
 | GetPlotCount, IsPlot(index, xy, coordinate) | 0x2036a60, 0x2799070, 0x2143670, 0x27993b0 |
 | GetPlotIndex(xy, coordinate), GetPlotXY | 0x21436b0, 0x20a8e50, 0x21a3ee0 |
 | GetPlot(index, xy, coordinate) | 0x2a49730, 0x2a48a30, 0x2a48ba0 |
@@ -15,8 +21,21 @@ The starting points in the supplied c6-re workspace were `docs/linux-geometry.md
 | GetPlotIndexFromDelta, GetPlotIndexFromDeltaWithRangeCheck | 0x2143600, 0x2143560 |
 | GetAdjacentPlot(xy, coordinate), GetAdjacentPlotLocation, GetAdjacentPlotIndex | 0x1fe6bb0, 0x1fe2450, 0x2426a30, 0x2d61480 |
 | WrapCoordDifference, GetPlotDelta | 0x2167b50, 0x2166e70 |
-| GetDirectionToPlot(xy pairs, coordinates, indices), GetPlotDistance(indices) | 0x26b0ee0, 0x285f8a0, 0x2d613f0, 0x21a38c0 |
+| GetDirectionToPlot(xy pairs, coordinates, indices) | 0x26b0ee0, 0x285f8a0, 0x2d613f0 |
+| Instance GetPlotDistance(xy pairs, coordinates, indices) | 0x2004e60, 0x2003680, 0x21a38c0 |
 | IterateNeighbors, IterateRing, IterateRingClockwise (integer centers) | 0x2a447f0, 0x2a44ad0, 0x2a44d80 |
+| IterateNeighbors, IterateRing, IterateRingClockwise (coordinate centers) | 0x2a449e0, 0x2a44c90, 0x2a44f40 |
+| IterateNeighbors, IterateRing, IterateRingClockwise (plot pointers) | 0x2a44a50, 0x2a44d00, 0x2a44fb0 |
+
+## Coordinates and plot storage
+
+The native constructors pass two signed components to the base constructor at 0x1fcda00. The C++ named constructors keep `PlotCoord` an aggregate. Use `PlotCoord::Default()` to obtain the native sentinel pair (-9999, -9999). Existing local `PlotCoord{}` expressions still give (0, 0). `FromXY`, `Copy` and `FromInt2` preserve every component bit, including invalid locations. `FromInt2` takes a two-element array. `SetInvalid` overwrites both components.
+
+Native plots hold two signed 16-bit coordinates. The dense model keeps its full-width `location` field for existing consumers. Plot getters narrow each component and sign-extend it to 32 bits. `Plot::GetIndex` accepts the current map explicitly and recomputes the raw index from those components.
+
+Conversion subtracts half the row, rounded down, for axial x and adds the same offset for plot x. One 32-bit overflow matters. The smallest signed row produces a positive offset of 1073741823. The instance distance overloads use the second axial coordinate minus the first and test the two neighboring horizontal copies only when wrap X is enabled. Neither height nor vertical wrapping affects the result.
+
+The x, y, right-turn and left-turn tables begin at 0x3c00480, 0x3c004a0, 0x3c004c0 and 0x3c004e0. Rotation accepts six directions and returns -1 outside this range. Turning around adds three modulo six.
 
 ## Different checks at map edges
 
@@ -31,6 +50,14 @@ The enumerators at 0x2a44850, 0x2a44b30 and 0x2a44de0 use step tables at 0x2f560
 
 Each ring emits the corner followed by the intermediate points for that step. A zero-radius ring emits the center. Neighbors starts with the center and emits every ordinary ring through the requested radius. Failed lookups are skipped and duplicate visits survive wrapping. The traversal itself consumes no RNG. A supplied visitor can have effects, nest another traversal or throw.
 
-## Limits
+Coordinate and plot-pointer overloads read both components before copying the supplied visitor into the integer overload. Each integer entry passes its own visitor by reference to the closure. An empty visitor throws only when lookup succeeds. A plot-pointer center must be nonnull.
 
-The new queries have direct unit tests and static evidence only. Earlier live checks of stateless distance and adjacency do not verify them. The constructor is local setup for an initialized map with positive dimensions and a plot count fitting signed 32 bits. Reset, serialization, plot mutations and replacement of the map during traversal are outside this model. Direction inputs are limited to -1 through 5. Traversal targets gameplay radii and excludes the native unsigned neighborhood counter rollover at UINT32_MAX.
+The neighborhood loop compares the incremented unsigned radius against the inclusive bound. At UINT32_MAX it wraps to zero, emits six coincident corners and resumes at radius one. A normally returning visitor cannot finish that traversal. Tests interrupt the initial visits by exception. The rollover itself follows static inspection of 0x2a449af through 0x2a449c4.
+
+## Checks and limits
+
+The C++ CLI matched 64,785 archived native rows from the b5302ef verification run. They cover 289 validity, 24,736 stateless distance and 39,760 adjacency queries. The instance coordinate and xy methods also matched the 17,040 stateless distance results for 44×26 and 84×54 cylinders. This reuse of stateless outputs does not check the native instance receiver.
+
+A separate comparison with the C++ code at af845e2 matched lookup, delta, direction, distance, adjacency and ordered traversal results over 23,636 center cases. It used all four wrap combinations on 1×1, 2×3, 7×6, 44×26 and 84×54 maps, with every cell and 36 additional coordinate pairs per configuration, including the sentinel and both integer extremes. Traversal radii were 0 through 3. This was a local regression check. The new helper and visitor tests rely on static evidence. No original engine was run for this change.
+
+Map construction is local setup for positive dimensions and a plot count fitting signed 32 bits. Reset, serialization, plot mutations and replacement of the map during traversal are outside this model. Adjacency supports -1 through 5. Direct direction table reads require 0 through 5. The C++ implementation throws for invalid table indices and signed division faults in CoordRange.

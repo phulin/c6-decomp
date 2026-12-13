@@ -1,35 +1,43 @@
 rva	implementation	test	status	limits
+0x1fe2230	c6::Map::Plot::GetLocation	tests/geometry.cpp plot_access	implemented	-
 0x1fe2340	c6::PlotCoord::IsValid	tests/geometry.cpp validity	implemented	-
 0x1fe2450	c6::Map::GetAdjacentPlot(PlotCoord, int32_t)	tests/geometry.cpp direction	implemented	Directions -1 through 5
-0x1fe29c0	c6::PlotCoord::operator==	tests/geometry.cpp adjacency	partial	Only equal pairs asserted
-0x1fe6b30	c6::PlotCoord	tests/geometry.cpp lookup	partial	Aggregate initialization of x and y without a separate constructor test
+0x1fe29c0	c6::PlotCoord::operator==	tests/geometry.cpp coordinates	implemented	-
+0x1fe4d10	c6::PlotCoord::Copy	tests/geometry.cpp coordinates	implemented	-
+0x1fe6b30	c6::PlotCoord::FromXY	tests/geometry.cpp coordinates	implemented	-
 0x1fe6bb0	c6::Map::GetAdjacentPlot(int32_t, int32_t, int32_t)	tests/geometry.cpp direction	implemented	Directions -1 through 5
-0x1fe6c30	c6::translate	tests/geometry.cpp deltas	partial	Plot to axial conversion folded into callers without an isolated test
-0x1fe6c50	c6::step	tests/geometry.cpp adjacency	partial	Axial x offset read from the direction table, tested through adjacency
-0x1fe6c60	c6::step	tests/geometry.cpp adjacency	partial	Axial y offset read from the direction table, tested through adjacency
-0x1fe6c70	c6::translate	tests/geometry.cpp deltas	partial	Axial to plot conversion folded into callers without an isolated test
-0x2004e60	c6::Map::GetPlotDistance	tests/geometry.cpp direction	partial	Instance xy distance folded into the index overload without a separate test
+0x1fe6c30	c6::Hexspace::PlotXToX(int32_t, int32_t)	tests/geometry.cpp conversion	implemented	-
+0x1fe6c50	c6::Hexspace::Direction::X(int32_t)	tests/geometry.cpp turns	implemented	Directions 0 through 5
+0x1fe6c60	c6::Hexspace::Direction::Y(int32_t)	tests/geometry.cpp turns	implemented	Directions 0 through 5
+0x1fe6c70	c6::Hexspace::XToPlotX(int32_t, int32_t)	tests/geometry.cpp conversion	implemented	-
+0x2003680	c6::Map::GetPlotDistance(const PlotCoord&, const PlotCoord&)	tests/geometry.cpp distance	implemented	-
+0x2004e60	c6::Map::GetPlotDistance(int32_t, int32_t, int32_t, int32_t)	tests/geometry.cpp distance	implemented	-
 0x2004ef0	c6::Hexspace::Distance	tests/geometry.cpp distance	implemented	-
 0x2004f10	c6::Map::IsWrapX	tests/geometry.cpp lookup	implemented	-
 0x2004f20	c6::Map::GetGridWidth	tests/geometry.cpp lookup	implemented	-
 0x2036a60	c6::Map::GetPlotCount	tests/geometry.cpp lookup	implemented	-
 0x20a8dc0	c6::combat::MeleeUnit::IsDead	tests/combat.cpp check_apply_damage	implemented	-
 0x20a8e50	c6::Map::GetPlotIndex(PlotCoord)	tests/geometry.cpp lookup	implemented	-
+0x20f31b0	c6::Map::Plot::GetX	tests/geometry.cpp plot_access	implemented	-
+0x20f31c0	c6::Map::Plot::GetY	tests/geometry.cpp plot_access	implemented	-
 0x2103f20	c6::Map::GetPlotFromDeltaWithRangeCheck	tests/geometry.cpp deltas	implemented	-
 0x2103f80	c6::Map::GetPlotAtHex	tests/geometry.cpp deltas	implemented	-
 0x2104a50	c6::Map::GetPlotFromDelta	tests/geometry.cpp deltas	implemented	-
+0x2127f00	c6::PlotCoord::operator!=	tests/geometry.cpp coordinates	implemented	-
 0x2143560	c6::Map::GetPlotIndexFromDeltaWithRangeCheck	tests/geometry.cpp deltas	implemented	-
 0x2143600	c6::Map::GetPlotIndexFromDelta	tests/geometry.cpp deltas	implemented	-
 0x2143670	c6::Map::IsPlot(int32_t, int32_t)	tests/geometry.cpp lookup	implemented	-
 0x21436b0	c6::Map::GetPlotIndex(int32_t, int32_t)	tests/geometry.cpp lookup	implemented	-
 0x21436d0	c6::Map::GetGridHeight	tests/geometry.cpp lookup	implemented	-
+0x2166b00	c6::Hexspace::PlotXToX(const PlotCoord&)	tests/geometry.cpp conversion	implemented	-
 0x2166e60	c6::Map::IsWrapY	tests/geometry.cpp lookup	implemented	-
 0x2166e70	c6::Map::GetPlotDelta	tests/geometry.cpp deltas	implemented	-
 0x2167b50	c6::Map::WrapCoordDifference	tests/geometry.cpp deltas	implemented	-
 0x21a38c0	c6::Map::GetPlotDistance(int32_t, int32_t)	tests/geometry.cpp direction	implemented	-
 0x21a3ee0	c6::Map::GetPlotXY	tests/geometry.cpp lookup	implemented	-
+0x2424340	c6::Hexspace::Direction::TurnAround	tests/geometry.cpp turns	implemented	-
 0x2426a30	c6::Map::GetAdjacentPlotLocation	tests/geometry.cpp direction	implemented	Directions -1 through 5
-0x243bb00	c6::range_coordinate	tests/geometry.cpp lookup, adjacency	partial	Tested through plot lookup and adjacency
+0x243bb00	c6::Map::CoordRange	tests/geometry.cpp conversion	implemented	Throws on native signed division faults
 0x2662080	c6::Random::SetSynchronous	tests/random.cpp construction_and_counters	implemented	-
 0x2692810	c6::Random::operator=	tests/random.cpp construction_and_counters	implemented	-
 0x26af2c0	c6::combat::ChangeDamage	tests/combat.cpp check_apply_damage	implemented	Kill request handled by HealthEffects
@@ -39,22 +47,31 @@ rva	implementation	test	status	limits
 0x27993b0	c6::Map::IsPlot(PlotCoord)	tests/geometry.cpp lookup	implemented	-
 0x285f8a0	c6::Map::GetDirectionToPlot(PlotCoord, PlotCoord)	tests/geometry.cpp direction	implemented	-
 0x28cf960	c6::combat::GenerateMeleeDamage	tests/combat.cpp check_melee_damage	partial	Non-air melee damage fields only. No proposals, capture or experience.
+0x28e12c0	c6::Hexspace::Direction::TurnRight	tests/geometry.cpp turns	implemented	-
+0x28e12e0	c6::Hexspace::Direction::TurnLeft	tests/geometry.cpp turns	implemented	-
 0x2964670	c6::GetTurnYearForGame	tests/calendar.cpp test_calendar_schedule, test_calendar_range	partial	Standard calendar and speed, Ancient start. Rejects arithmetic outside signed 32-bit range.
 0x2964bf0	c6::GetTurnMonthForGame	tests/calendar.cpp test_calendar_schedule, test_calendar_range	partial	Standard calendar and speed, Ancient start. Rejects arithmetic outside signed 32-bit range.
 0x2964df0	c6::GetTurnFromDate	tests/calendar.cpp test_calendar_schedule, test_calendar_range	partial	Standard calendar and speed, Ancient start. Rejects arithmetic outside signed 32-bit range.
-0x2a447f0	c6::Map::IterateNeighbors	tests/geometry.cpp traversal	partial	Excludes neighborhood counter rollover at UINT32_MAX
-0x2a44850	c6::Map::IterateNeighbors	tests/geometry.cpp traversal	partial	Neighborhood loop folded into the wrapper. Excludes UINT32_MAX rollover.
-0x2a44ad0	c6::Map::IterateRing	tests/geometry.cpp traversal	implemented	-
-0x2a44b30	c6::visit_ring	tests/geometry.cpp traversal	partial	Regular ring enumeration tested through the public traversal
-0x2a44d80	c6::Map::IterateRingClockwise	tests/geometry.cpp traversal	implemented	-
-0x2a44de0	c6::visit_ring	tests/geometry.cpp traversal	partial	Clockwise ring enumeration tested through the public traversal
-0x2a459e0	c6::visit_ring	tests/geometry.cpp traversal	partial	Neighborhood visitor tested through the public traversal
-0x2a45a40	c6::visit_ring	tests/geometry.cpp traversal	partial	Regular ring visitor tested through the public traversal
-0x2a45aa0	c6::visit_ring	tests/geometry.cpp traversal	partial	Clockwise ring visitor tested through the public traversal
+0x2a447f0	c6::Map::IterateNeighbors(int32_t, int32_t, uint32_t, Visitor)	tests/geometry.cpp traversal, traversal_overloads	implemented	Native UINT32_MAX counter repeats indefinitely. Tests interrupt its initial visits.
+0x2a44850	c6::Hexspace::EnumerateNeighborhood	tests/geometry.cpp enumeration	implemented	Native UINT32_MAX counter repeats indefinitely. Tests interrupt its initial visits.
+0x2a449e0	c6::Map::IterateNeighbors(const PlotCoord&, uint32_t, Visitor)	tests/geometry.cpp traversal_overloads	implemented	-
+0x2a44a50	c6::Map::IterateNeighbors(const Plot*, uint32_t, Visitor)	tests/geometry.cpp traversal_overloads	implemented	Requires a nonnull plot
+0x2a44ad0	c6::Map::IterateRing(int32_t, int32_t, uint32_t, Visitor)	tests/geometry.cpp traversal	implemented	-
+0x2a44b30	c6::Hexspace::EnumerateRing	tests/geometry.cpp enumeration	implemented	-
+0x2a44c90	c6::Map::IterateRing(const PlotCoord&, uint32_t, Visitor)	tests/geometry.cpp traversal_overloads	implemented	-
+0x2a44d00	c6::Map::IterateRing(const Plot*, uint32_t, Visitor)	tests/geometry.cpp traversal_overloads	implemented	Requires a nonnull plot
+0x2a44d80	c6::Map::IterateRingClockwise(int32_t, int32_t, uint32_t, Visitor)	tests/geometry.cpp traversal	implemented	-
+0x2a44de0	c6::Hexspace::EnumerateRingClockwise	tests/geometry.cpp enumeration	implemented	-
+0x2a44f40	c6::Map::IterateRingClockwise(const PlotCoord&, uint32_t, Visitor)	tests/geometry.cpp traversal_overloads	implemented	-
+0x2a44fb0	c6::Map::IterateRingClockwise(const Plot*, uint32_t, Visitor)	tests/geometry.cpp traversal_overloads	implemented	Requires a nonnull plot
+0x2a459e0	c6::Map::VisitNeighbor	tests/geometry.cpp closures	implemented	-
+0x2a45a40	c6::Map::VisitRing	tests/geometry.cpp closures	implemented	-
+0x2a45aa0	c6::Map::VisitRingClockwise	tests/geometry.cpp closures	implemented	-
 0x2a48a30	c6::Map::GetPlot(int32_t, int32_t)	tests/geometry.cpp lookup	implemented	-
 0x2a48ba0	c6::Map::GetPlot(PlotCoord)	tests/geometry.cpp lookup	implemented	-
 0x2a49730	c6::Map::GetPlot(int32_t)	tests/geometry.cpp lookup	implemented	-
 0x2bbc630	c6::Map::GetAdjacentPlotCoord(int32_t, int32_t, int32_t, int32_t, int32_t, bool, bool)	tests/geometry.cpp adjacency	implemented	Positive dimensions and directions -1 through 5
+0x2bc8d90	c6::Map::Plot::GetIndex	tests/geometry.cpp plot_access	implemented	Caller supplies the current map
 0x2bcc770	c6::combat::CanAccessResourceForUnitHealing	tests/combat.cpp check_healing_gates	implemented	Resolved civilization exemption and resource amounts
 0x2bd8980	c6::CalculateDamage	tests/combat.cpp check_formula, check_defenses, check_random	implemented	Stock extra damage bound. Rejects a wrapped zero divisor.
 0x2bd8b80	c6::combat::CalculateUnitVsUnitDamage	tests/combat.cpp check_unit_damage	implemented	Stock damage parameters and supplied RNG or average mode
@@ -88,7 +105,14 @@ rva	implementation	test	status	limits
 0x2c2c350	c6::combat::change_healing	tests/combat.cpp check_healing_modifiers	partial	Shared religious healing update for enemy territory, tested through the unit
 0x2c48160	c6::Map::GetAdjacentPlotCoord(PlotCoord, int32_t, int32_t, int32_t, bool, bool)	tests/geometry.cpp adjacency	implemented	Positive dimensions and directions -1 through 5
 0x2c48240	c6::Map::GetPlotDistance(PlotCoord, PlotCoord, int32_t, int32_t, bool, bool)	tests/geometry.cpp distance	implemented	-
+0x2c482d0	c6::Hexspace::Direction::X()	tests/geometry.cpp turns	implemented	-
+0x2c482e0	c6::Hexspace::Direction::Y()	tests/geometry.cpp turns	implemented	-
+0x2c482f0	c6::PlotCoord::set	tests/geometry.cpp coordinates	implemented	-
 0x2c48300	c6::Map::GetPlotDistance(int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, bool, bool)	tests/geometry.cpp distance	implemented	-
+0x2cfc410	c6::Hexspace::XToPlotX(const PlotCoord&)	tests/geometry.cpp conversion	implemented	-
+0x2d027b0	c6::PlotCoord::operator+=	tests/geometry.cpp coordinates	implemented	-
+0x2d03240	c6::PlotCoord::operator-	tests/geometry.cpp coordinates	implemented	-
+0x2d084f0	c6::PlotCoord::FromInt2	tests/geometry.cpp coordinates	implemented	Integer vector supplied as a pair of signed 32-bit components
 0x2d48a20	c6::Random::Write	tests/random.cpp serialization	implemented	Successful 18-byte writes
 0x2d48ab0	c6::Random::Read	tests/random.cpp serialization	partial	Rejects legacy vectors and truncated records before changing state
 0x2d48c10	c6::Random::Random()	tests/random.cpp construction_and_counters	implemented	-

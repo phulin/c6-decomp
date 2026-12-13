@@ -7,6 +7,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 namespace {
@@ -26,6 +27,84 @@ void check(bool passed, std::string_view description) {
     }
 }
 
+void coordinates() {
+    static_assert(std::is_aggregate_v<PlotCoord>);
+    check(PlotCoord{} == PlotCoord{0, 0} && PlotCoord::Default() == invalid,
+          "Local aggregate initialization and native default construction are distinct");
+    auto point = PlotCoord::FromXY(smallest, largest);
+    check(point.x == smallest && point.y == largest, "The xy constructor keeps both 32-bit values");
+    const auto copy = PlotCoord::Copy(point);
+    check(copy == point && !(copy != point), "Coordinate equality accepts the same components");
+    point.SetInvalid();
+    check(point == invalid && copy == PlotCoord{smallest, largest},
+          "Invalidation replaces both components without affecting a copy");
+    point.set(-9999, 12);
+    check(!(point == invalid) && point != invalid && point != PlotCoord{0, 12} &&
+              !(point == PlotCoord{0, 12}), "Either component can distinguish two coordinates");
+    std::array pair{largest, smallest};
+    point = PlotCoord::FromInt2(pair);
+    pair = {0, 0};
+    check(point == PlotCoord{largest, smallest}, "The integer pair is copied in input order");
+    check(&(point += {1, -1}) == &point && point == copy, "Addition wraps independently in place");
+    check(point - PlotCoord{1, -1} == PlotCoord{largest, smallest} && point == copy,
+          "Subtraction wraps both components and leaves its receiver intact");
+    point += point;
+    check(point == PlotCoord{0, -2}, "Self addition preserves both original components");
+}
+
+void conversion() {
+    struct Case { int x, y, q; };
+    for (auto [x, y, q] : {
+             Case{7, 0, 7}, Case{7, 3, 6}, Case{7, -2, 8}, Case{7, -3, 9},
+             Case{smallest, 2, largest}, Case{largest, -1, smallest},
+             Case{0, smallest, -1073741823}, Case{-2, largest, -1073741825}}) {
+        const PlotCoord plot{x, y}, axial{q, y};
+        check(Hexspace::PlotXToX(x, y) == q && Hexspace::PlotXToX(plot) == q,
+              "Both forward conversions apply the signed row adjustment");
+        check(Hexspace::XToPlotX(q, y) == x && Hexspace::XToPlotX(axial) == x,
+              "Both inverse conversions restore x with 32-bit wrapping");
+    }
+    check(Map::CoordRange(-12, 6, true) == 6 && Map::CoordRange(-13, 6, true) == 5 &&
+              Map::CoordRange(12, 6, true) == 0 && Map::CoordRange(5, 6, true) == 5 &&
+              Map::CoordRange(smallest, 6, true) == 4 && Map::CoordRange(-2, 0, false) == -2,
+          "CoordRange treats negative and positive exact multiples differently");
+    check(Map::CoordRange(-1, smallest, true) == largest && Map::CoordRange(8, -3, true) == 2,
+          "Signed division and wrapping addition also handle negative divisors");
+    for (auto pair : {PlotCoord{1, 0}, PlotCoord{smallest, -1}}) {
+        try {
+            (void)Map::CoordRange(pair.x, pair.y, true);
+            check(false, "A division fault must be rejected");
+        } catch (const std::invalid_argument&) {
+        }
+    }
+}
+
+void turns() {
+    using Direction = Hexspace::Direction;
+    constexpr std::array x{0, 1, 1, 0, -1, -1}, y{1, 0, -1, -1, 0, 1};
+    check(Direction::X() == x && Direction::Y() == y, "Direction table order and signs");
+    for (int d = 0; d < 6; ++d) {
+        check(Direction::X(d) == x[d] && Direction::Y(d) == y[d],
+              "Direct lookup returns each pair of axial offsets");
+        check(Direction::TurnRight(d) == (d + 1) % 6 && Direction::TurnLeft(d) == (d + 5) % 6 &&
+                  Direction::TurnAround(d) == (d + 3) % 6, "All six directions rotate with wrap");
+    }
+    for (int d : {smallest, -1, 6, largest}) {
+        check(Direction::TurnRight(d) == -1 && Direction::TurnLeft(d) == -1 &&
+                  Direction::TurnAround(d) == -1, "Turning an invalid direction returns no direction");
+        try {
+            (void)Direction::X(d);
+            check(false, "Reject invalid x table reads");
+        } catch (const std::invalid_argument&) {
+        }
+        try {
+            (void)Direction::Y(d);
+            check(false, "Reject invalid y table reads");
+        } catch (const std::invalid_argument&) {
+        }
+    }
+}
+
 void validity() {
     check(PlotCoord{-9998, -9998}.IsValid(), "Coordinates above the sentinel are valid");
     check(!PlotCoord{0, -9999}.IsValid(), "The sentinel is invalid on the y axis");
@@ -34,6 +113,15 @@ void validity() {
 }
 
 void distance() {
+    const Map cylinder(6, 4, true, false), vertical(6, 4, false, true);
+    check(cylinder.GetPlotDistance(0, 1, 5, 1) == 1 && cylinder.GetPlotDistance({5, 1}, {0, 1}) == 1 &&
+              cylinder.GetPlotDistance({0, 0}, {14, 0}) == 8,
+          "Both instance overloads try exactly one horizontal seam in either direction");
+    check(vertical.GetPlotDistance(0, 0, 0, 3) == 3 && vertical.GetPlotDistance({0, 0}, {5, 0}) == 5,
+          "Vertical wrap does not shorten distance");
+    check(vertical.GetPlotDistance(smallest, 1, 0, 0) == smallest + 1 &&
+              vertical.GetPlotDistance({0, 0}, {smallest, 1}) == 1,
+          "Both instance overloads preserve subtraction order at the signed limit");
     check(Hexspace::Distance(-3, -4) == 7, "Same-sign axial deltas add");
     check(Hexspace::Distance(3, -4) == 4, "Opposite-sign axial deltas take the maximum");
     check(Hexspace::Distance(largest, 1) == smallest, "Same-sign distance wraps on overflow");
@@ -80,6 +168,18 @@ void adjacency() {
           "A negative exact multiple of the width is out of range");
     check(Map::GetAdjacentPlotCoord(0, -26, -1, 44, 26, true, true) == invalid,
           "A negative exact multiple of the height is out of range");
+}
+
+void plot_access() {
+    const Map map(7, 4, true, false);
+    const auto* plot = map.GetPlot(19);
+    check(plot->GetX() == 5 && plot->GetY() == 2 && plot->GetLocation() == PlotCoord{5, 2} &&
+              plot->GetIndex(map) == 19, "Stored plot coordinates resolve on the supplied map");
+    const Map::Plot synthetic{4, {65535, 32768}};
+    check(synthetic.GetX() == -1 && synthetic.GetY() == -32768 &&
+              synthetic.GetLocation() == PlotCoord{-1, -32768} &&
+              synthetic.GetIndex(map) == -229377,
+          "Plot getters sign-extend 16-bit components and recompute the raw index");
 }
 
 void lookup() {
@@ -162,6 +262,133 @@ void direction() {
           "Signed row comparison handles subtraction overflow");
 }
 
+void enumeration() {
+    std::vector<PlotCoord> seen;
+    const auto collect = [&](PlotCoord axial) { seen.push_back(axial); };
+    Hexspace::EnumerateNeighborhood({-2, 1}, 0, collect);
+    Hexspace::EnumerateRing({-2, 1}, 0, collect);
+    Hexspace::EnumerateRingClockwise({-2, 1}, 0, collect);
+    check(seen == std::vector<PlotCoord>(3, {-2, 1}), "At zero all three emit the axial center once");
+
+    seen.clear();
+    Hexspace::EnumerateRing({0, 0}, 2, collect);
+    const std::vector<PlotCoord> ring{{0, 2}, {-1, 2}, {-2, 0}, {-1, -1}, {2, -2}, {2, -1},
+                                      {0, -2}, {1, -2}, {2, 0}, {1, 1}, {-2, 2}, {-2, 1}};
+    check(seen == ring, "Regular enumeration includes every axial corner and intermediate point");
+    seen.clear();
+    Hexspace::EnumerateRingClockwise({0, 0}, 2, collect);
+    check(seen == std::vector<PlotCoord>{{0, 2}, {-1, 2}, {-2, 2}, {-2, 1}, {-2, 0}, {-1, -1},
+                                         {0, -2}, {1, -2}, {2, -2}, {2, -1}, {2, 0}, {1, 1}},
+          "Clockwise side steps preserve negative axial coordinates");
+    seen.clear();
+    Hexspace::EnumerateNeighborhood({0, 0}, 2, collect);
+    std::vector<PlotCoord> neighborhood{{0, 0}, {0, 1}, {-1, 0}, {1, -1}, {0, -1}, {1, 0}, {-1, 1}};
+    neighborhood.insert(neighborhood.end(), ring.begin(), ring.end());
+    check(seen == neighborhood, "Neighborhood emits the center then both ordinary rings");
+
+    struct Stop {};
+    constexpr auto maximum = std::numeric_limits<std::uint32_t>::max();
+    for (auto enumerate : {Hexspace::EnumerateRing, Hexspace::EnumerateRingClockwise}) {
+        seen.clear();
+        try {
+            enumerate({smallest, smallest}, maximum, [&](PlotCoord point) {
+                collect(point);
+                if (seen.size() == 2) throw Stop{};
+            });
+            check(false, "A maximum ring must begin with a corner and a step");
+        } catch (Stop) {
+            check(seen == std::vector<PlotCoord>{{smallest, largest}, {largest, largest}},
+                  "A large radius and side step wrap in 32 bits before visitation");
+        }
+    }
+    seen.clear();
+    try {
+        Hexspace::EnumerateNeighborhood({0, 0}, maximum, [&](PlotCoord point) {
+            collect(point);
+            if (seen.size() == neighborhood.size()) throw Stop{};
+        });
+        check(false, "Maximum radius must not truncate the neighborhood");
+    } catch (Stop) {
+        check(seen == neighborhood, "Maximum neighborhood begins in ordinary order");
+    }
+}
+
+void closures() {
+    const Map map(6, 4, true, false);
+    for (auto closure : {&Map::VisitNeighbor, &Map::VisitRing, &Map::VisitRingClockwise}) {
+        std::vector<int> seen;
+        const Map::Visitor visit = [&](const Map::Plot* plot) { seen.push_back(plot->index); };
+        (map.*closure)({-2, 3}, visit);
+        (map.*closure)({2, 4}, visit);
+        (map.*closure)({-10000, 2}, visit);
+        (map.*closure)({0, 2}, visit);
+        check(seen == std::vector{23, 13}, "Each closure converts axial x then filters null plots");
+        (map.*closure)({0, -1}, {});
+        try {
+            (map.*closure)({0, 0}, {});
+            check(false, "An empty visitor must throw on a real plot");
+        } catch (const std::bad_function_call&) {
+        }
+    }
+}
+
+void traversal_overloads() {
+    const Map map(7, 7, false, false);
+    const auto* center = map.GetPlot(17);
+    std::vector<int> seen;
+    const auto collect = [&](const Map::Plot* plot) { seen.push_back(plot->index); };
+    for (bool pointer : {false, true}) {
+        seen.clear();
+        if (pointer) map.IterateNeighbors(center, 1, collect);
+        else map.IterateNeighbors(center->location, 1, collect);
+        check(seen == std::vector{17, 24, 16, 10, 9, 18, 23},
+              "Both neighbor overloads include their center");
+        seen.clear();
+        if (pointer) map.IterateRing(center, 1, collect);
+        else map.IterateRing(center->location, 1, collect);
+        check(seen == std::vector{24, 16, 10, 9, 18, 23},
+              "Both regular ring overloads preserve corner order");
+        seen.clear();
+        if (pointer) map.IterateRingClockwise(center, 1, collect);
+        else map.IterateRingClockwise(center->location, 1, collect);
+        check(seen == std::vector{24, 23, 16, 9, 10, 18},
+              "Both clockwise overloads preserve corner order");
+    }
+
+    struct CountCopies {
+        int& copies;
+        int& live;
+        CountCopies(int& copies, int& live) : copies(copies), live(live) { ++live; }
+        CountCopies(const CountCopies& other) : copies(other.copies), live(other.live) {
+            ++copies;
+            ++live;
+        }
+        ~CountCopies() { --live; }
+        void operator()(const Map::Plot*) const { throw std::runtime_error("stop"); }
+    };
+    int copies = 0, live = 0;
+    const Map::Visitor visit = CountCopies{copies, live};
+    copies = 0;
+    try {
+        map.IterateRing(center->location, 1, visit);
+        check(false, "Visitor exceptions must propagate");
+    } catch (const std::runtime_error&) {
+        check(copies == 2 && live == 1, "The wrapper and xy entry each own a copy during the call");
+    }
+
+    seen.clear();
+    try {
+        map.IterateNeighbors(3, 2, std::numeric_limits<std::uint32_t>::max(),
+                             [&](const Map::Plot* plot) {
+            collect(plot);
+            if (seen.size() == 3) throw std::runtime_error("stop");
+        });
+        check(false, "Maximum radius must still visit the first ring");
+    } catch (const std::runtime_error&) {
+        check(seen == std::vector{17, 24, 16}, "Maximum radius starts with center and ordinary ring");
+    }
+}
+
 void traversal() {
     const Map map(7, 7, false, false);
     std::vector<int> seen;
@@ -228,12 +455,19 @@ void command() {
 }  // namespace
 
 int main() {
+    coordinates();
+    conversion();
+    turns();
     validity();
+    plot_access();
     distance();
     adjacency();
     lookup();
     deltas();
     direction();
+    enumeration();
+    closures();
+    traversal_overloads();
     traversal();
     command();
 }

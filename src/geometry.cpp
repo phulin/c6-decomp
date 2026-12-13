@@ -16,7 +16,7 @@ namespace {
 using std::int32_t;
 using std::uint32_t;
 
-constexpr PlotCoord invalid_plot{-9999, -9999};
+constexpr auto invalid_plot = PlotCoord::Default();
 
 int32_t add(int32_t left, int32_t right) {
     return std::bit_cast<int32_t>(static_cast<uint32_t>(left) + static_cast<uint32_t>(right));
@@ -38,46 +38,26 @@ int32_t row_offset(int32_t y) {
     return y / 2 - (y % 2 < 0);
 }
 
-int32_t range_coordinate(int32_t value, int32_t size, bool wrap) {
-    if (!wrap) {
-        return value;
-    }
-    const auto remainder = value % size;
-    // A negative exact multiple maps to size and is rejected by the bounds check.
-    return value < 0 ? remainder + size : remainder;
+int32_t wrapped_distance(int32_t distance, int32_t dq, int32_t dr, int32_t width) {
+    return std::min({distance, Hexspace::Distance(subtract(dq, width), dr),
+                     Hexspace::Distance(add(dq, width), dr)});
 }
 
 PlotCoord translate(PlotCoord origin, int32_t dq, int32_t dr) {
-    const auto q = add(subtract(origin.x, row_offset(origin.y)), dq);
+    const auto q = add(Hexspace::PlotXToX(origin), dq);
     const auto r = add(origin.y, dr);
-    return {add(q, row_offset(r)), r};
+    return {Hexspace::XToPlotX(q, r), r};
 }
-
-constexpr std::array offsets{
-    PlotCoord{0, 1}, PlotCoord{1, 0}, PlotCoord{1, -1},
-    PlotCoord{0, -1}, PlotCoord{-1, 0}, PlotCoord{-1, 1},
-};
 
 PlotCoord step(PlotCoord origin, int32_t direction) {
-    if (direction < -1 || direction >= static_cast<int32_t>(offsets.size())) {
-        throw std::invalid_argument("Geometry direction must be -1 or in [0, 5]");
-    }
     if (direction == -1) {
-        return origin;
+        return PlotCoord::Copy(origin);
     }
-    const auto delta = offsets[direction];
-    return translate(origin, delta.x, delta.y);
+    return translate(origin, Hexspace::Direction::X(direction), Hexspace::Direction::Y(direction));
 }
 
-void visit_ring(const Map& map, PlotCoord center, uint32_t radius, bool clockwise,
-                const Map::Visitor& visit) {
-    if (radius == 0) {
-        if (const auto* plot = map.GetPlot(center)) {
-            visit(plot);
-        }
-        return;
-    }
-
+void enumerate_sides(PlotCoord center, uint32_t radius, bool clockwise,
+                     const Hexspace::Visitor& visit) {
     // Host translation tables expressed as indices into the axial direction table.
     constexpr std::array regular_order{0, 4, 2, 3, 1, 5};
     constexpr std::array clockwise_order{0, 5, 4, 3, 2, 1};
@@ -85,18 +65,26 @@ void visit_ring(const Map& map, PlotCoord center, uint32_t radius, bool clockwis
     constexpr std::array clockwise_steps{2, 3, 4, 5, 0, 1};
     const auto& order = clockwise ? clockwise_order : regular_order;
     const auto& steps = clockwise ? clockwise_steps : regular_steps;
+    const auto& x = Hexspace::Direction::X();
+    const auto& y = Hexspace::Direction::Y();
     for (std::size_t i = 0; i < order.size(); ++i) {
-        const auto corner = offsets[order[i]];
-        const auto along = offsets[order[steps[i]]];
-        auto dq = std::bit_cast<int32_t>(radius * static_cast<uint32_t>(corner.x));
-        auto dr = std::bit_cast<int32_t>(radius * static_cast<uint32_t>(corner.y));
-        for (uint32_t j = 0; j < radius; ++j) {
-            if (const auto* plot = map.GetPlot(translate(center, dq, dr))) {
-                visit(plot);
-            }
-            dq = add(dq, along.x);
-            dr = add(dr, along.y);
+        const auto corner = order[i];
+        const auto along = order[steps[i]];
+        const auto dq = std::bit_cast<int32_t>(radius * static_cast<uint32_t>(x[corner]));
+        const auto dr = std::bit_cast<int32_t>(radius * static_cast<uint32_t>(y[corner]));
+        PlotCoord point{add(center.x, dq), add(center.y, dr)};
+        visit(point);
+        for (uint32_t j = 1; j < radius; ++j) {
+            point += {x[along], y[along]};
+            visit(point);
         }
+    }
+}
+
+void visit_axial(const Map& map, PlotCoord axial, const Map::Visitor& visit) {
+    const auto coord = PlotCoord::FromXY(Hexspace::XToPlotX(axial.x, axial.y), axial.y);
+    if (const auto* plot = map.GetPlot(coord)) {
+        visit(plot);
     }
 }
 
@@ -138,10 +126,100 @@ void require_end(std::istream& input) {
 
 }  // namespace
 
+// Linux XP2 RVA 0x1fe5510
+void PlotCoord::SetInvalid() {
+    *this = invalid_plot;
+}
+
+// Linux XP2 RVA 0x2c482f0
+void PlotCoord::set(int32_t new_x, int32_t new_y) {
+    x = new_x;
+    y = new_y;
+}
+
+// Linux XP2 RVA 0x2d027b0
+PlotCoord& PlotCoord::operator+=(const PlotCoord& rhs) {
+    x = add(x, rhs.x);
+    y = add(y, rhs.y);
+    return *this;
+}
+
+// Linux XP2 RVA 0x2d03240
+PlotCoord PlotCoord::operator-(PlotCoord rhs) const {
+    return {subtract(x, rhs.x), subtract(y, rhs.y)};
+}
+
+// Linux XP2 RVA 0x1fe2340
 bool PlotCoord::IsValid() const {
     return x > invalid_plot.x && y > invalid_plot.y;
 }
 
+// Linux XP2 RVA 0x1fe6c30
+int32_t Hexspace::PlotXToX(int32_t x, int32_t y) {
+    return subtract(x, row_offset(y));
+}
+
+// Linux XP2 RVA 0x2166b00
+int32_t Hexspace::PlotXToX(const PlotCoord& plot) {
+    return subtract(plot.x, row_offset(plot.y));
+}
+
+// Linux XP2 RVA 0x1fe6c70
+int32_t Hexspace::XToPlotX(int32_t q, int32_t r) {
+    return add(q, row_offset(r));
+}
+
+// Linux XP2 RVA 0x2cfc410
+int32_t Hexspace::XToPlotX(const PlotCoord& axial) {
+    return add(axial.x, row_offset(axial.y));
+}
+
+// Linux XP2 RVA 0x2c482d0
+const Hexspace::Direction::Offsets& Hexspace::Direction::X() {
+    static constexpr Offsets offsets{0, 1, 1, 0, -1, -1};
+    return offsets;
+}
+
+// Linux XP2 RVA 0x2c482e0
+const Hexspace::Direction::Offsets& Hexspace::Direction::Y() {
+    static constexpr Offsets offsets{1, 0, -1, -1, 0, 1};
+    return offsets;
+}
+
+// Linux XP2 RVA 0x1fe6c50
+int32_t Hexspace::Direction::X(int32_t direction) {
+    if (static_cast<uint32_t>(direction) >= X().size()) {
+        throw std::invalid_argument("Hex direction must be in [0, 5]");
+    }
+    return X()[direction];
+}
+
+// Linux XP2 RVA 0x1fe6c60
+int32_t Hexspace::Direction::Y(int32_t direction) {
+    if (static_cast<uint32_t>(direction) >= Y().size()) {
+        throw std::invalid_argument("Hex direction must be in [0, 5]");
+    }
+    return Y()[direction];
+}
+
+// Linux XP2 RVA 0x2424340
+int32_t Hexspace::Direction::TurnAround(int32_t direction) {
+    return static_cast<uint32_t>(direction) < 6 ? (direction + 3) % 6 : -1;
+}
+
+// Linux XP2 RVA 0x28e12c0
+int32_t Hexspace::Direction::TurnRight(int32_t direction) {
+    constexpr std::array right{1, 2, 3, 4, 5, 0};
+    return static_cast<uint32_t>(direction) < right.size() ? right[direction] : -1;
+}
+
+// Linux XP2 RVA 0x28e12e0
+int32_t Hexspace::Direction::TurnLeft(int32_t direction) {
+    constexpr std::array left{5, 0, 1, 2, 3, 4};
+    return static_cast<uint32_t>(direction) < left.size() ? left[direction] : -1;
+}
+
+// Linux XP2 RVA 0x2004ef0
 int32_t Hexspace::Distance(int32_t dq, int32_t dr) {
     const auto abs_q = absolute(dq);
     const auto abs_r = absolute(dr);
@@ -151,27 +229,39 @@ int32_t Hexspace::Distance(int32_t dq, int32_t dr) {
     return add(abs_q, abs_r);
 }
 
+// Linux XP2 RVA 0x2c48300
 int32_t Map::GetPlotDistance(
     int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t width,
     int32_t /*height*/, bool wrap_x, bool /*wrap_y*/) {
-    const auto q1 = subtract(x1, row_offset(y1));
-    const auto q2 = subtract(x2, row_offset(y2));
+    const auto q1 = Hexspace::PlotXToX(x1, y1);
+    const auto q2 = Hexspace::PlotXToX(x2, y2);
     const auto dq = subtract(q2, q1);
     const auto dr = subtract(y2, y1);
     const auto distance = Hexspace::Distance(dq, dr);
-    if (!wrap_x) {
-        return distance;
-    }
-    return std::min({distance, Hexspace::Distance(subtract(dq, width), dr),
-                     Hexspace::Distance(add(dq, width), dr)});
+    return wrap_x ? wrapped_distance(distance, dq, dr, width) : distance;
 }
 
+// Linux XP2 RVA 0x2c48240
 int32_t Map::GetPlotDistance(
     PlotCoord first, PlotCoord second, int32_t width, int32_t height,
     bool wrap_x, bool wrap_y) {
     return GetPlotDistance(first.x, first.y, second.x, second.y, width, height, wrap_x, wrap_y);
 }
 
+// Linux XP2 RVA 0x243bb00
+int32_t Map::CoordRange(int32_t value, int32_t size, bool wrap) {
+    if (!wrap || (value >= 0 && value < size)) {
+        return value;
+    }
+    if (size == 0 || (size == -1 && value == std::numeric_limits<int32_t>::min())) {
+        throw std::invalid_argument("Coordinate range would fault on signed division");
+    }
+    // Negative exact multiples range to size, outside a positive map dimension.
+    const auto remainder = value % size;
+    return value < 0 ? add(remainder, size) : remainder;
+}
+
+// Linux XP2 RVA 0x2bbc630
 PlotCoord Map::GetAdjacentPlotCoord(
     int32_t x, int32_t y, int32_t direction, int32_t width, int32_t height,
     bool wrap_x, bool wrap_y) {
@@ -179,18 +269,39 @@ PlotCoord Map::GetAdjacentPlotCoord(
         throw std::invalid_argument("Geometry dimensions must be positive");
     }
     const auto next = step({x, y}, direction);
-    const auto ranged_x = range_coordinate(next.x, width, wrap_x);
-    const auto ranged_y = range_coordinate(next.y, height, wrap_y);
+    const auto ranged_x = CoordRange(next.x, width, wrap_x);
+    const auto ranged_y = CoordRange(next.y, height, wrap_y);
     if (ranged_x < 0 || ranged_y < 0 || ranged_x >= width || ranged_y >= height) {
         return invalid_plot;
     }
     return {ranged_x, ranged_y};
 }
 
+// Linux XP2 RVA 0x2c48160
 PlotCoord Map::GetAdjacentPlotCoord(
     PlotCoord origin, int32_t direction, int32_t width, int32_t height,
     bool wrap_x, bool wrap_y) {
     return GetAdjacentPlotCoord(origin.x, origin.y, direction, width, height, wrap_x, wrap_y);
+}
+
+// Linux XP2 RVA 0x20f31b0
+int32_t Map::Plot::GetX() const {
+    return static_cast<std::int16_t>(location.x);
+}
+
+// Linux XP2 RVA 0x20f31c0
+int32_t Map::Plot::GetY() const {
+    return static_cast<std::int16_t>(location.y);
+}
+
+// Linux XP2 RVA 0x1fe2230
+PlotCoord Map::Plot::GetLocation() const {
+    return PlotCoord::FromXY(GetX(), GetY());
+}
+
+// Linux XP2 RVA 0x2bc8d90
+int32_t Map::Plot::GetIndex(const Map& map) const {
+    return map.GetPlotIndex(GetX(), GetY());
 }
 
 Map::Map(int32_t width, int32_t height, bool wrap_x, bool wrap_y)
@@ -230,91 +341,110 @@ uint32_t Map::GetPlotCount() const {
     return static_cast<uint32_t>(plots_.size());
 }
 
+// Linux XP2 RVA 0x2799070
 bool Map::IsPlot(uint32_t index) const {
     return index < GetPlotCount();
 }
 
+// Linux XP2 RVA 0x2143670
 bool Map::IsPlot(int32_t x, int32_t y) const {
     return x >= 0 && x < width_ && y >= 0 && y < height_;
 }
 
+// Linux XP2 RVA 0x27993b0
 bool Map::IsPlot(PlotCoord coord) const {
     return IsPlot(coord.x, coord.y);
 }
 
+// Linux XP2 RVA 0x21436b0
 int32_t Map::GetPlotIndex(int32_t x, int32_t y) const {
     return std::bit_cast<int32_t>(static_cast<uint32_t>(y) * static_cast<uint32_t>(width_) +
                                   static_cast<uint32_t>(x));
 }
 
+// Linux XP2 RVA 0x20a8e50
 int32_t Map::GetPlotIndex(PlotCoord coord) const {
     return GetPlotIndex(coord.x, coord.y);
 }
 
+// Linux XP2 RVA 0x21a3ee0
 PlotCoord Map::GetPlotXY(int32_t index) const {
     return {index % width_, index / width_};
 }
 
+// Linux XP2 RVA 0x2a49730
 const Map::Plot* Map::GetPlot(int32_t index) const {
     return IsPlot(static_cast<uint32_t>(index)) ? &plots_[index] : nullptr;
 }
 
+// Linux XP2 RVA 0x2a48a30
 const Map::Plot* Map::GetPlot(int32_t x, int32_t y) const {
     if (x == invalid_plot.x || y == invalid_plot.y) {
         return nullptr;
     }
-    x = range_coordinate(x, width_, wrap_x_);
-    y = range_coordinate(y, height_, wrap_y_);
+    x = CoordRange(x, width_, wrap_x_);
+    y = CoordRange(y, height_, wrap_y_);
     return IsPlot(x, y) ? &plots_[GetPlotIndex(x, y)] : nullptr;
 }
 
+// Linux XP2 RVA 0x2a48ba0
 const Map::Plot* Map::GetPlot(PlotCoord coord) const {
     return GetPlot(coord.x, coord.y);
 }
 
+// Linux XP2 RVA 0x2103f80
 const Map::Plot* Map::GetPlotAtHex(int32_t q, int32_t r) const {
-    return GetPlot(add(q, row_offset(r)), r);
+    return GetPlot(Hexspace::XToPlotX(q, r), r);
 }
 
+// Linux XP2 RVA 0x2104a50
 const Map::Plot* Map::GetPlotFromDelta(PlotCoord origin, int32_t dq, int32_t dr) const {
     return GetPlot(translate(origin, dq, dr));
 }
 
+// Linux XP2 RVA 0x2103f20
 const Map::Plot* Map::GetPlotFromDeltaWithRangeCheck(
     PlotCoord origin, int32_t dq, int32_t dr, int32_t range) const {
     return Hexspace::Distance(dq, dr) > range ? nullptr : GetPlotFromDelta(origin, dq, dr);
 }
 
+// Linux XP2 RVA 0x2143600
 int32_t Map::GetPlotIndexFromDelta(PlotCoord origin, int32_t dq, int32_t dr) const {
     const auto coord = translate(origin, dq, dr);
     return IsPlot(coord) ? GetPlotIndex(coord) : -1;
 }
 
+// Linux XP2 RVA 0x2143560
 int32_t Map::GetPlotIndexFromDeltaWithRangeCheck(
     PlotCoord origin, int32_t dq, int32_t dr, int32_t range) const {
     return Hexspace::Distance(dq, dr) > range ? -1 : GetPlotIndexFromDelta(origin, dq, dr);
 }
 
+// Linux XP2 RVA 0x1fe6bb0
 const Map::Plot* Map::GetAdjacentPlot(int32_t x, int32_t y, int32_t direction) const {
     return GetPlot(step({x, y}, direction));
 }
 
+// Linux XP2 RVA 0x1fe2450
 const Map::Plot* Map::GetAdjacentPlot(PlotCoord origin, int32_t direction) const {
     return GetAdjacentPlot(origin.x, origin.y, direction);
 }
 
+// Linux XP2 RVA 0x2426a30
 PlotCoord Map::GetAdjacentPlotLocation(PlotCoord origin, int32_t direction) const {
     if (direction == -1) {
-        return origin;
+        return PlotCoord::Copy(origin);
     }
     const auto next = step(origin, direction);
-    return {range_coordinate(next.x, width_, wrap_x_), range_coordinate(next.y, height_, wrap_y_)};
+    return {CoordRange(next.x, width_, wrap_x_), CoordRange(next.y, height_, wrap_y_)};
 }
 
+// Linux XP2 RVA 0x2d61480
 int32_t Map::GetAdjacentPlotIndex(int32_t index, int32_t direction) const {
     return direction == -1 ? index : GetPlotIndex(GetAdjacentPlotLocation(GetPlotXY(index), direction));
 }
 
+// Linux XP2 RVA 0x2167b50
 int32_t Map::WrapCoordDifference(int32_t delta, uint32_t size, bool wrap) {
     const auto half = static_cast<int32_t>(size / 2);
     if (wrap && delta > half) {
@@ -326,17 +456,19 @@ int32_t Map::WrapCoordDifference(int32_t delta, uint32_t size, bool wrap) {
     return delta;
 }
 
+// Linux XP2 RVA 0x2166e70
 PlotCoord Map::GetPlotDelta(
     PlotCoord first, PlotCoord second, int32_t width, int32_t /*height*/, bool wrap_x, bool /*wrap_y*/) {
     const auto dx = WrapCoordDifference(subtract(second.x, first.x), width, wrap_x);
-    const auto q1 = subtract(first.x, row_offset(first.y));
-    const auto q2 = subtract(add(first.x, dx), row_offset(second.y));
+    const auto q1 = Hexspace::PlotXToX(first);
+    const auto q2 = Hexspace::PlotXToX(add(first.x, dx), second.y);
     return {WrapCoordDifference(subtract(q1, q2), width, wrap_x), subtract(first.y, second.y)};
 }
 
+// Linux XP2 RVA 0x26b0ee0
 int32_t Map::GetDirectionToPlot(int32_t x1, int32_t y1, int32_t x2, int32_t y2) const {
-    const auto q1 = subtract(x1, row_offset(y1));
-    const auto q2 = subtract(x2, row_offset(y2));
+    const auto q1 = Hexspace::PlotXToX(x1, y1);
+    const auto q2 = Hexspace::PlotXToX(x2, y2);
     const auto dq = WrapCoordDifference(subtract(q2, q1), width_, wrap_x_);
     if (y2 > y1) {
         return dq < 0 ? 5 : 0;
@@ -347,31 +479,135 @@ int32_t Map::GetDirectionToPlot(int32_t x1, int32_t y1, int32_t x2, int32_t y2) 
     return dq > 0 ? 1 : (dq < 0 ? 4 : -1);
 }
 
+// Linux XP2 RVA 0x285f8a0
 int32_t Map::GetDirectionToPlot(PlotCoord first, PlotCoord second) const {
     return GetDirectionToPlot(first.x, first.y, second.x, second.y);
 }
 
+// Linux XP2 RVA 0x2d613f0
 int32_t Map::GetDirectionToPlot(int32_t first, int32_t second) const {
     return GetDirectionToPlot(GetPlotXY(first), GetPlotXY(second));
 }
 
-int32_t Map::GetPlotDistance(int32_t first, int32_t second) const {
-    return GetPlotDistance(GetPlotXY(first), GetPlotXY(second), width_, height_, wrap_x_, wrap_y_);
+// Linux XP2 RVA 0x2004e60
+int32_t Map::GetPlotDistance(int32_t x1, int32_t y1, int32_t x2, int32_t y2) const {
+    const auto q1 = Hexspace::PlotXToX(x1, y1);
+    const auto q2 = Hexspace::PlotXToX(x2, y2);
+    const auto dq = subtract(q2, q1);
+    const auto dr = subtract(y2, y1);
+    const auto distance = Hexspace::Distance(dq, dr);
+    return IsWrapX() ? wrapped_distance(distance, dq, dr, GetGridWidth()) : distance;
 }
 
-void Map::IterateNeighbors(int32_t x, int32_t y, uint32_t radius, Visitor visit) const {
-    visit_ring(*this, {x, y}, 0, false, visit);
-    for (uint32_t r = 0; r < radius; ++r) {
-        visit_ring(*this, {x, y}, r + 1, false, visit);
+// Linux XP2 RVA 0x2003680
+int32_t Map::GetPlotDistance(const PlotCoord& first, const PlotCoord& second) const {
+    return GetPlotDistance(first.x, first.y, second.x, second.y);
+}
+
+// Linux XP2 RVA 0x21a38c0
+int32_t Map::GetPlotDistance(int32_t first, int32_t second) const {
+    const auto a = GetPlotXY(first);
+    const auto b = GetPlotXY(second);
+    return GetPlotDistance(a.x, a.y, b.x, b.y);
+}
+
+// Linux XP2 RVA 0x2a44850
+void Hexspace::EnumerateNeighborhood(PlotCoord center, uint32_t radius, const Visitor& visit) {
+    visit(center);
+    // Native unsigned comparison repeats after rollover at UINT32_MAX.
+    for (uint32_t r = 1; r <= radius; ++r) {
+        enumerate_sides(center, r, false, visit);
     }
 }
 
-void Map::IterateRing(int32_t x, int32_t y, uint32_t radius, Visitor visit) const {
-    visit_ring(*this, {x, y}, radius, false, visit);
+// Linux XP2 RVA 0x2a44b30
+void Hexspace::EnumerateRing(PlotCoord center, uint32_t radius, const Visitor& visit) {
+    if (radius == 0) {
+        visit(center);
+        return;
+    }
+    enumerate_sides(center, radius, false, visit);
 }
 
+// Linux XP2 RVA 0x2a44de0
+void Hexspace::EnumerateRingClockwise(PlotCoord center, uint32_t radius, const Visitor& visit) {
+    if (radius == 0) {
+        visit(center);
+        return;
+    }
+    enumerate_sides(center, radius, true, visit);
+}
+
+// Linux XP2 RVA 0x2a459e0
+void Map::VisitNeighbor(PlotCoord axial, const Visitor& visit) const {
+    visit_axial(*this, axial, visit);
+}
+
+// Linux XP2 RVA 0x2a447f0
+void Map::IterateNeighbors(int32_t x, int32_t y, uint32_t radius, Visitor visit) const {
+    Hexspace::EnumerateNeighborhood({Hexspace::PlotXToX(x, y), y}, radius,
+        [this, &visit](PlotCoord point) { VisitNeighbor(point, visit); });
+}
+
+// Linux XP2 RVA 0x2a449e0
+void Map::IterateNeighbors(const PlotCoord& center, uint32_t radius, Visitor visit) const {
+    const auto [x, y] = center;
+    IterateNeighbors(x, y, radius, visit);
+}
+
+// Linux XP2 RVA 0x2a44a50
+void Map::IterateNeighbors(const Plot* center, uint32_t radius, Visitor visit) const {
+    const auto x = center->GetX();
+    const auto y = center->GetY();
+    IterateNeighbors(x, y, radius, visit);
+}
+
+// Linux XP2 RVA 0x2a45a40
+void Map::VisitRing(PlotCoord axial, const Visitor& visit) const {
+    visit_axial(*this, axial, visit);
+}
+
+// Linux XP2 RVA 0x2a44ad0
+void Map::IterateRing(int32_t x, int32_t y, uint32_t radius, Visitor visit) const {
+    Hexspace::EnumerateRing({Hexspace::PlotXToX(x, y), y}, radius,
+        [this, &visit](PlotCoord point) { VisitRing(point, visit); });
+}
+
+// Linux XP2 RVA 0x2a44c90
+void Map::IterateRing(const PlotCoord& center, uint32_t radius, Visitor visit) const {
+    const auto [x, y] = center;
+    IterateRing(x, y, radius, visit);
+}
+
+// Linux XP2 RVA 0x2a44d00
+void Map::IterateRing(const Plot* center, uint32_t radius, Visitor visit) const {
+    const auto x = center->GetX();
+    const auto y = center->GetY();
+    IterateRing(x, y, radius, visit);
+}
+
+// Linux XP2 RVA 0x2a45aa0
+void Map::VisitRingClockwise(PlotCoord axial, const Visitor& visit) const {
+    visit_axial(*this, axial, visit);
+}
+
+// Linux XP2 RVA 0x2a44d80
 void Map::IterateRingClockwise(int32_t x, int32_t y, uint32_t radius, Visitor visit) const {
-    visit_ring(*this, {x, y}, radius, true, visit);
+    Hexspace::EnumerateRingClockwise({Hexspace::PlotXToX(x, y), y}, radius,
+        [this, &visit](PlotCoord point) { VisitRingClockwise(point, visit); });
+}
+
+// Linux XP2 RVA 0x2a44f40
+void Map::IterateRingClockwise(const PlotCoord& center, uint32_t radius, Visitor visit) const {
+    const auto [x, y] = center;
+    IterateRingClockwise(x, y, radius, visit);
+}
+
+// Linux XP2 RVA 0x2a44fb0
+void Map::IterateRingClockwise(const Plot* center, uint32_t radius, Visitor visit) const {
+    const auto x = center->GetX();
+    const auto y = center->GetY();
+    IterateRingClockwise(x, y, radius, visit);
 }
 
 void geometry_command(std::istream& input, std::ostream& output) {
