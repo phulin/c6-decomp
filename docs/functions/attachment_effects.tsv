@@ -1,0 +1,73 @@
+rva	implementation	test	status	limits
+0x1fceb70	c6::modifiers::LexicalConversion::ToQ8	tests/modifier_arguments.cpp lexical	implemented	-
+0x2325d50	c6::modifiers::ArgumentDefinition::ArgumentDefinition	tests/modifier_arguments.cpp definitions	implemented	-
+0x2325d80	c6::modifiers::ArgumentDefinition::ArgumentDefinition	tests/modifier_arguments.cpp definitions	implemented	-
+0x2325dd0	c6::modifiers::ArgumentDefinition::ArgumentDefinition	tests/modifier_arguments.cpp definitions	implemented	-
+0x2325e60	c6::modifiers::ArgumentDefinition::operator==	tests/modifier_arguments.cpp definitions	implemented	-
+0x2326130	c6::modifiers::ArgumentProcessor::ArgumentProcessor	tests/modifier_arguments.cpp scalars	implemented	-
+0x2326160	c6::modifiers::ArgumentProcessor::ArgumentProcessor	tests/modifier_arguments.cpp arrays	implemented	-
+0x23262a0	c6::modifiers::ArgumentProcessor::GetArgumentDependencies	tests/modifier_arguments.cpp scalars	implemented	Host supplies registered argument functions.
+0x2326350	c6::modifiers::ArgumentProcessor::FindArgument	tests/modifier_arguments.cpp scalars	implemented	-
+0x23263c0	c6::modifiers::ArgumentProcessor::TryGetValue (bool)	tests/modifier_arguments.cpp scalars	implemented	-
+0x23263f0	c6::modifiers::ArgumentProcessor::Parse (bool)	tests/modifier_arguments.cpp lexical	implemented	-
+0x2326460	c6::modifiers::ArgumentProcessor::TryGetValue (Q8)	tests/modifier_arguments.cpp scalars	implemented	-
+0x23264e0	c6::modifiers::ArgumentProcessor::Parse (Q8)	tests/modifier_arguments.cpp lexical	implemented	-
+0x2326530	c6::modifiers::ArgumentProcessor::ProcessNumeric	tests/modifier_arguments.cpp scalars	implemented	Host supplies registered argument functions.
+0x2326620	c6::modifiers::ArgumentProcessor::TryGetValue (string)	tests/modifier_arguments.cpp scalars	implemented	-
+0x2326650	c6::modifiers::ArgumentProcessor::GetBooleanValue	tests/modifier_arguments.cpp scalars	implemented	-
+0x2326690	c6::modifiers::ArgumentProcessor::GetNumericValue	tests/modifier_arguments.cpp scalars	implemented	-
+0x2326720	c6::modifiers::ArgumentProcessor::GetStringValue (string)	tests/modifier_arguments.cpp scalars	implemented	-
+0x2326760	c6::modifiers::ArgumentProcessor::GetStringValue (char pointer)	tests/modifier_arguments.cpp scalars	implemented	-
+0x23267d0	c6::modifiers::ArgumentProcessor::GetBooleanValues	tests/modifier_arguments.cpp arrays	implemented	Bounded to native array capacity.
+0x23268a0	c6::modifiers::ArgumentProcessor::Tokenize	tests/modifier_arguments.cpp arrays	implemented	-
+0x2326b90	c6::modifiers::ArgumentProcessor::GetNumericValues	tests/modifier_arguments.cpp arrays	implemented	Bounded to native array capacity.
+0x2326cd0	c6::modifiers::ArgumentProcessor::GetStringValues	tests/modifier_arguments.cpp arrays	implemented	Bounded to native array capacity.
+0x2326da0	c6::modifiers::LexicalConversion::GetLexicalType	tests/modifier_arguments.cpp lexical	implemented	-
+0x2326e80	c6::modifiers::LexicalConversion::Convert	tests/modifier_arguments.cpp lexical	implemented	-
+0x2326ea0	c6::modifiers::ArgumentProcessor::Trim	tests/modifier_arguments.cpp arrays	implemented	-
+0x2327cd0	c6::modifiers::BaseEffect::Initialize	tests/attachment_effects.cpp defaults	implemented	-
+0x2327ce0	c6::modifiers::BaseEffect::AttachModifier	tests/attachment_effects.cpp defaults	implemented	-
+0x2327cf0	c6::modifiers::BaseEffect::DetachModifier	tests/attachment_effects.cpp defaults	implemented	-
+0x2327d00	c6::modifiers::BaseEffect::BeforeUpdate	tests/attachment_effects.cpp defaults	implemented	-
+0x2327d10	c6::modifiers::BaseEffect::AfterUpdate	tests/attachment_effects.cpp defaults	implemented	-
+0x2327d20	c6::modifiers::BaseEffect::Remove	tests/attachment_effects.cpp defaults	implemented	-
+0x2327d30	c6::modifiers::BaseEffect::SupportsRemove	tests/attachment_effects.cpp defaults	implemented	-
+0x2327d70	c6::modifiers::DoNothing::GetTypeName	tests/attachment_effects.cpp defaults	implemented	-
+0x2327d90	c6::modifiers::DoNothing::Initialize	tests/attachment_effects.cpp defaults	implemented	-
+0x2327da0	c6::modifiers::DoNothing::Apply	tests/attachment_effects.cpp defaults	implemented	-
+0x2327db0	c6::modifiers::DoNothing::SupportsRemove	tests/attachment_effects.cpp defaults	implemented	-
+0x232f720	c6::modifiers::ModifierSystem::AttachModifier (name, arguments)	tests/attachment_effects.cpp overrides	implemented	-
+0x232f810	c6::modifiers::ModifierSystem::AttachModifier (definition, arguments)	tests/attachment_effects.cpp overrides	implemented	-
+0x233b150	c6::modifiers::ModifierFlags::ModifierFlags	tests/modifier_arguments.cpp definitions	implemented	-
+0x233b160	c6::modifiers::SimpleModifierDefinition::Create	tests/modifier_arguments.cpp definitions	implemented	-
+0x233b240	c6::modifiers::SimpleModifierDefinition::WithArguments	tests/modifier_arguments.cpp definitions	implemented	-
+0x233b580	c6::modifiers::SimpleModifierDefinition::GetArguments	tests/modifier_arguments.cpp definitions	implemented	-
+0x233b590	c6::modifiers::SimpleModifierDefinition::EditArguments	tests/modifier_arguments.cpp definitions	implemented	-
+0x235e370	c6::modifiers::AttachModifierEffect::GetTypeName	tests/attachment_effects.cpp nested	implemented	-
+0x235e3d0	c6::modifiers::AttachModifierEffect::Initialize	tests/attachment_effects.cpp nested	implemented	-
+0x235e5b0	c6::modifiers::AttachModifierEffect::Apply	tests/attachment_effects.cpp nested	implemented	Host supplies interface and object bindings.
+0x235e650	c6::modifiers::AttachModifierEffect::Remove	tests/attachment_effects.cpp nested	implemented	Host supplies interface and object bindings.
+0x235e710	c6::modifiers::AttachModifierEffect::SupportsRemove	tests/attachment_effects.cpp nested	implemented	-
+0x2371be0	c6::modifiers::UnitEffect::Apply	tests/attachment_effects.cpp promotion	implemented	-
+0x2371c20	c6::modifiers::UnitEffect::Remove (object)	tests/attachment_effects.cpp promotion	implemented	-
+0x2371c60	c6::modifiers::UnitEffect::Remove (unit)	tests/attachment_effects.cpp promotion	implemented	-
+0x23d8c00	c6::modifiers::AttachModifierIfPromotionClassMatches::GetTypeName	tests/attachment_effects.cpp promotion	implemented	-
+0x23d8c90	c6::modifiers::AttachModifierIfPromotionClassMatches::Initialize	tests/attachment_effects.cpp promotion	implemented	-
+0x23d8dc0	c6::modifiers::AttachModifierIfPromotionClassMatches::Apply	tests/attachment_effects.cpp promotion	implemented	Host supplies interface and object bindings.
+0x23d8e90	c6::modifiers::AttachModifierIfPromotionClassMatches::Remove	tests/attachment_effects.cpp promotion	implemented	Host supplies interface and object bindings.
+0x23d8fd0	c6::modifiers::AttachModifierToMinorCivBonusType::GetTypeName	tests/attachment_effects.cpp minors	implemented	-
+0x23d9060	c6::modifiers::AttachModifierToMinorCivBonusType::Initialize	tests/attachment_effects.cpp minors	implemented	-
+0x23d9190	c6::modifiers::AttachModifierToMinorCivBonusType::Apply	tests/attachment_effects.cpp minors	implemented	Host supplies interface and object bindings.
+0x23d92a0	c6::modifiers::AttachModifierToMinorCivBonusType::Remove	tests/attachment_effects.cpp minors	implemented	Host supplies interface and object bindings.
+0x23d9440	c6::modifiers::AttachModifierToPlayerType::GetTypeName	tests/attachment_effects.cpp players	implemented	-
+0x23d94d0	c6::modifiers::AttachModifierToPlayerType::Initialize	tests/attachment_effects.cpp players	implemented	-
+0x23d9620	c6::modifiers::AttachModifierToPlayerType::Apply	tests/attachment_effects.cpp players	implemented	Host supplies interface and object bindings.
+0x23d96d0	c6::modifiers::AttachModifierToPlayerType::Remove	tests/attachment_effects.cpp players	implemented	Host supplies interface and object bindings.
+0x23f90a0	c6::modifiers::ArgumentProcessor::GetArgumentDependencies lambda	tests/modifier_arguments.cpp scalars	implemented	Host supplies registered argument functions.
+0x23f9110	c6::modifiers::ArgumentProcessor::ProcessNumeric lambda	tests/modifier_arguments.cpp scalars	implemented	Host supplies registered argument functions.
+0x23f9d40	c6::modifiers::SimpleModifierDefinition::WithArguments lambda	tests/modifier_arguments.cpp definitions	implemented	-
+0x23fcba0	c6::modifiers::AttachModifierEffect::Initialize lambda	tests/attachment_effects.cpp nested	implemented	-
+0x23fcc00	c6::modifiers::AttachModifierEffect::Remove lambda	tests/attachment_effects.cpp nested	implemented	Host supplies interface and object bindings.
+0x2419c10	c6::modifiers::AttachModifierIfPromotionClassMatches::Remove lambda	tests/attachment_effects.cpp promotion	implemented	Host supplies interface and object bindings.
+0x2419cd0	c6::modifiers::AttachModifierToMinorCivBonusType::Remove lambda	tests/attachment_effects.cpp minors	implemented	Host supplies interface and object bindings.
+0x2419d90	c6::modifiers::AttachModifierToPlayerType::Remove lambda	tests/attachment_effects.cpp players	implemented	Host supplies interface and object bindings.

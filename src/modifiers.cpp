@@ -11,7 +11,7 @@ bool SimpleModifierDefinition::IsRunOnce() const { return run_once; }
 // Linux XP2 RVA 0x233b540
 bool SimpleModifierDefinition::IsNewOnly() const { return new_only; }
 // Linux XP2 RVA 0x233b550
-bool SimpleModifierDefinition::IsRepeatable() const { return repeatable; }
+bool SimpleModifierDefinition::IsRepeatable() const { return permanent && repeatable; }
 // Linux XP2 RVA 0x233b560
 std::uint16_t SimpleModifierDefinition::GetOwnerStackLimit() const { return owner_limit; }
 // Linux XP2 RVA 0x233b570

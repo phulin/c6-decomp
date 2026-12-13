@@ -234,6 +234,9 @@ void policies() {
     auto d = definition();
     d->run_once = true;
     d->repeatable = true;
+    check(!d->IsRepeatable(), "repeat flag requires permanent");
+    d->permanent = true;
+    check(d->IsRepeatable(), "joint flags");
     DynamicModifier r(f.owner,d,f.effect);
     r.SetInstanceId(9);
     r.Activate();
@@ -245,7 +248,7 @@ void policies() {
     r.RemoveTrackedSubject(f.owner);
     check(r.GetSubjects() == Objects{f.owner}, "repeatable has no per-entry applied latch");
     r.Deactivate();
-    check(f.log == std::vector<Id>{1,1,-1,-10}, "drain remaining subjects");
+    check(f.log == std::vector<Id>{1,1,-10}, "permanent subjects survive deactivation");
     r.Disable();
     r.Activate();
     r.ApplyEffect(f.owner);

@@ -1,8 +1,63 @@
 #include "c6/modifiers.hpp"
 
 #include <bit>
+#include <unordered_set>
 
 namespace c6::modifiers {
+
+// Linux XP2 RVA 0x2325d50
+ArgumentDefinition::ArgumentDefinition() = default;
+
+// Linux XP2 RVA 0x2325d80
+ArgumentDefinition::ArgumentDefinition(std::string key, std::string text)
+    : name(std::move(key)), value(std::move(text)) {}
+
+// Linux XP2 RVA 0x2325dd0
+ArgumentDefinition::ArgumentDefinition(std::string key, std::string text, std::string kind,
+                                       std::string first, std::string second)
+    : name(std::move(key)), value(std::move(text)), type(std::move(kind)), extra(std::move(first)),
+      second_extra(std::move(second)) {}
+
+// Linux XP2 RVA 0x2325e60
+bool ArgumentDefinition::operator==(const ArgumentDefinition&) const = default;
+
+// Linux XP2 RVA 0x233b150
+ModifierFlags::ModifierFlags() : permanent(false), run_once(false), new_only(false), repeatable(false) {}
+
+// Linux XP2 RVA 0x233b160
+SimpleModifierDefinition SimpleModifierDefinition::Create(std::string name, std::uint32_t kind,
+        const ModifierFlags& flags, ModifierArguments args, std::string owner, std::string subject,
+        std::uint16_t owner_count, std::uint16_t subject_count) {
+    return {std::move(name), flags.permanent, flags.run_once, flags.new_only, flags.repeatable,
+            owner_count, subject_count, std::move(owner), std::move(subject), kind, std::move(args)};
+}
+
+// Linux XP2 RVA 0x233b240
+SimpleModifierDefinition SimpleModifierDefinition::WithArguments(const SimpleModifierDefinition& base,
+                                                                 ModifierArguments overrides) {
+    // The override constructor initializes the flags anew and copies only the first three.
+    ModifierFlags flags;
+    flags.new_only = base.IsNewOnly();
+    flags.permanent = base.IsPermanent();
+    flags.run_once = base.IsRunOnce();
+    auto result = Create(base.GetId(), base.GetTypeId(), flags, base.GetArguments(),
+                         base.GetOwnerRequirementSetId(), base.GetSubjectRequirementSetId(),
+                         base.GetOwnerStackLimit(), base.GetSubjectStackLimit());
+    std::unordered_set<std::string_view> names;
+    for (const auto& argument : overrides) names.insert(argument.name);
+    std::erase_if(result.arguments,
+        // Linux XP2 RVA 0x23f9d40
+        [&names](const ArgumentDefinition& arg) { return names.contains(arg.name); });
+    result.arguments.insert(result.arguments.end(), std::make_move_iterator(overrides.begin()),
+                            std::make_move_iterator(overrides.end()));
+    return result;
+}
+
+// Linux XP2 RVA 0x233b580
+const ModifierArguments& SimpleModifierDefinition::GetArguments() const { return arguments; }
+
+// Linux XP2 RVA 0x233b590
+ModifierArguments& SimpleModifierDefinition::EditArguments() { return arguments; }
 
 // Linux XP2 RVA 0x233b510
 std::uint32_t SimpleModifierDefinition::GetTypeId() const { return type; }
@@ -121,6 +176,25 @@ AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const D
     instances_.emplace(modifier->GetInstanceId(), modifier);
     if (activate) modifier->Activate();
     return AttachModifierResult(0, modifier);
+}
+
+// Linux XP2 RVA 0x232f720
+AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const std::string& name,
+                                                     ModifierArguments arguments, bool activate) {
+    if (!owner || name.empty()) return AttachModifierResult(2);
+    auto definition = GetModifierDefinition(name);
+    if (!definition) return AttachModifierResult(1);
+    return AttachModifier(owner, definition, std::move(arguments), activate);
+}
+
+// Linux XP2 RVA 0x232f810
+AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const Definition& definition,
+                                                     ModifierArguments arguments, bool activate) {
+    if (!definition) return AttachModifierResult(3);
+    if (arguments.empty()) return AttachModifier(owner, definition, activate);
+    auto copy = std::make_shared<SimpleModifierDefinition>(
+        SimpleModifierDefinition::WithArguments(*definition, std::move(arguments)));
+    return AttachModifier(owner, copy, activate);
 }
 
 // Linux XP2 RVA 0x232f920

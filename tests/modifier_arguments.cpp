@@ -1,0 +1,144 @@
+#include "c6/modifier_arguments.hpp"
+
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+using namespace c6::modifiers;
+
+void check(bool ok, const char* why) {
+    if (!ok) throw std::runtime_error(why);
+}
+
+void definitions() {
+    ArgumentDefinition blank;
+    check(blank == ArgumentDefinition{"", ""} && blank.type.empty() && blank.second_extra.empty(),
+          "empty argument");
+    const ArgumentDefinition row{"N", "V", "T", "E", "S"};
+    check(row.name == "N" && row.value == "V" && row.type == "T" && row.extra == "E" &&
+          row.second_extra == "S", "argument construction");
+    for (auto member : {&ArgumentDefinition::name, &ArgumentDefinition::value, &ArgumentDefinition::type,
+                        &ArgumentDefinition::extra, &ArgumentDefinition::second_extra}) {
+        auto copy = row;
+        (copy.*member) += "2";
+        check(!(row == copy), "all five fields compared");
+    }
+    ModifierFlags flags;
+    check(!flags.permanent && !flags.repeatable && !flags.run_once && !flags.new_only, "clear flags");
+    flags.permanent = flags.repeatable = flags.run_once = flags.new_only = true;
+    auto d = SimpleModifierDefinition::Create("A", 17, flags, {row, {"N", "2"}, {"n", "3"}},
+                                               "owner", "subject", 4, 5);
+    d.EditArguments().emplace_back("Z", "7");
+    auto override = SimpleModifierDefinition::WithArguments(d, {{"N", "X"}, {"N", "Y"}, {"A", "B"}});
+    check(d.GetArguments().size() == 4 && d.GetArguments()[0] == row && d.IsRepeatable(), "base preserved");
+    check(override.GetId() == "A" && override.GetTypeId() == 17 && override.IsRunOnce() &&
+          override.IsPermanent() && override.IsNewOnly() && !override.IsRepeatable() &&
+          override.GetOwnerStackLimit() == 4 && override.GetSubjectStackLimit() == 5 &&
+          override.GetOwnerRequirementSetId() == "owner" && override.GetSubjectRequirementSetId() == "subject",
+          "clone resets fourth flag");
+    check(override.GetArguments() == ModifierArguments{{"n", "3"}, {"Z", "7"}, {"N", "X"},
+          {"N", "Y"}, {"A", "B"}}, "replace exact keys, retain order and duplicates");
+}
+
+void lexical() {
+    using L = LexicalConversion;
+    check(L::GetLexicalType("") == L::Null && L::GetLexicalType("nUlLname") == L::Null &&
+          L::GetLexicalType("-") == L::Integer && L::GetLexicalType("-23") == L::Integer &&
+          L::GetLexicalType("-.15") == L::Decimal && L::GetLexicalType(".5") == L::Decimal,
+          "numeric classification");
+    for (const auto* text : {"1.", "+2", " 1", "1e4", "2-1", "0.1.2", "none"})
+        check(L::GetLexicalType(text) == L::Text, "non-numeric");
+    float value = 0;
+    check(L::Convert("-.5", value) && value == -0.5f && L::ToQ8(value) == -128 &&
+          L::ToQ8(-1.0001f) == -257 && L::ToQ8(1.0001f) == 256, "floor with unsigned low byte");
+    Id q8 = 8;
+    check(!ArgumentProcessor::Parse("3.", q8) && q8 == 8 &&
+          ArgumentProcessor::Parse("-0.1", q8) && q8 == -26, "Q8 parsing");
+    bool flag = true;
+    for (const auto* text : {"0.5", "F", "foo"})
+        check(ArgumentProcessor::Parse(text, flag) && !flag, "false first byte");
+    for (const auto* text : {"17", "T", "two"})
+        check(ArgumentProcessor::Parse(text, flag) && flag, "true first byte");
+    check(!ArgumentProcessor::Parse("", flag) && !ArgumentProcessor::Parse("yes", flag) && flag,
+          "invalid boolean leaves output");
+}
+
+void scalars() {
+    const auto owner = std::make_shared<ModifierObject>(81);
+    ModifierArguments args{{"Amount", "1.25", "Scale", "A", "B"}, {"Amount", "4"},
+                           {"Text", "Test"}, {"Bad", "not numeric"}, {"Unknown", "-1", "Missing", "", ""}};
+    ArgumentProcessor p(args, owner);
+    int calls = 0;
+    ArgumentFunction functions[]{{"Scale", true,
+        [&](Id input, auto& a, auto& b, Id& out, const Object& context) {
+            check(input == 320 && out == 0 && a == "A" && b == "B" && context == owner, "function context");
+            ++calls;
+            out = 900;
+            return calls == 1;
+        }}, {"Scale", false, {}}};
+    p.functions = functions;
+    check(p.FindArgument("Amount") == &args.front() && !p.FindArgument("amount"), "first exact match");
+    bool dependent = true;
+    check(!p.GetArgumentDependencies("none", dependent) && dependent &&
+          p.GetArgumentDependencies("Text", dependent) && !dependent &&
+          p.GetArgumentDependencies("Amount", dependent) && dependent &&
+          p.GetArgumentDependencies("Unknown", dependent) && !dependent, "dependency lookup");
+    Id number = -2;
+    check(!p.TryGetValue("Bad", number) && number == -2 && p.TryGetValue("Amount", number) && number == 900 &&
+          p.GetNumericValue("Amount", -3) == 320 && p.GetNumericValue("Bad", -3) == -3 && calls == 2,
+          "first registered function, fallback after failed evaluation");
+    check(p.ProcessNumeric("unknown", -42, "", "") == -42 && p.GetNumericValue("Unknown", 0) == -256,
+          "unknown type preserves parsed input");
+    bool flag = false;
+    std::string text = "untouched";
+    check(p.TryGetValue("Text", flag) && flag && p.GetBooleanValue("Bad", true) &&
+          !p.GetBooleanValue("Unknown", false), "boolean fallbacks");
+    check(!p.TryGetValue("missing", text) && text == "untouched" && p.TryGetValue("Text", text) &&
+          text == "Test" && p.GetStringValue("missing", nullptr).empty() &&
+          p.GetStringValue("Amount", std::string{"X"}) == "1.25" &&
+          p.GetStringValue("missing", text) == text && p.GetStringValue("Bad", "") == "not numeric",
+          "string overloads");
+}
+
+void arrays() {
+    std::string text = " \ta b \r\n";
+    ArgumentProcessor::Trim(text);
+    check(text == "a b", "trim ends");
+    std::vector<std::string> tokens{"start"};
+    ArgumentProcessor::Tokenize(", ,1,, 2,\t,", tokens);
+    check(tokens == std::vector<std::string>{"start", "", "1", "2", ""}, "trim after skipping commas");
+    auto def = std::make_shared<SimpleModifierDefinition>();
+    def->arguments = {{"List", ",1,foo,,.5, T ,  ,0", "double", "", ""}, {"Long", std::string(20, ',')}};
+    for (int i = 0; i < 34; ++i) def->arguments.back().value += std::to_string(i) + ",";
+    ArgumentFunction fn{"double", false, [](Id n, auto&, auto&, Id& result, const Object&) {
+        result = n * 2;
+        return true;
+    }};
+    ArgumentProcessor p(def, {});
+    p.functions = {&fn, 1};
+    std::array<bool, 32> flags{};
+    std::array<Id, 32> numbers{};
+    std::array<std::string, 32> words{};
+    check(p.GetBooleanValues("List", flags) == flags.data() + 4 && flags[0] && !flags[1] &&
+          flags[2] && !flags[3], "compact parsed flags");
+    check(p.GetNumericValues("List", numbers) == numbers.data() + 3 && numbers[0] == 512 &&
+          numbers[1] == 256 && numbers[2] == 0, "process each numeric token");
+    check(p.GetStringValues("List", words) == words.data() + 6 && words[1] == "foo" &&
+          words[4].empty() && words[5] == "0", "preserve all tokens");
+    check(p.GetStringValues("Long", words) == words.end() && words.back() == "31" &&
+          p.GetNumericValues("absent", numbers) == numbers.begin() && numbers[0] == 512,
+          "respect array bounds and return end of written segment");
+}
+} // namespace
+
+int main() {
+    try {
+        definitions();
+        lexical();
+        scalars();
+        arrays();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}

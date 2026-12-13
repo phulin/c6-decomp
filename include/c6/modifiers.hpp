@@ -12,6 +12,21 @@ using Id = std::int32_t;
 using Set = std::shared_ptr<requirements::SimpleRequirementSet>;
 using Unsubscribe = requirements::Unsubscribe;
 
+struct ArgumentDefinition {
+    std::string name, value, type, extra, second_extra;
+    ArgumentDefinition();
+    ArgumentDefinition(std::string name, std::string value);
+    ArgumentDefinition(std::string name, std::string value, std::string type,
+                       std::string extra, std::string second_extra);
+    bool operator==(const ArgumentDefinition&) const;
+};
+using ModifierArguments = std::vector<ArgumentDefinition>;
+
+struct ModifierFlags {
+    bool permanent, run_once, new_only, repeatable;
+    ModifierFlags();
+};
+
 struct SimpleModifierDefinition {
     std::string id;
     bool permanent = false, run_once = false, new_only = false, repeatable = false;
@@ -19,6 +34,14 @@ struct SimpleModifierDefinition {
     std::string owner_set, subject_set;
     std::uint32_t type = 0;
 
+    ModifierArguments arguments{};
+
+    static SimpleModifierDefinition Create(std::string id, std::uint32_t type, const ModifierFlags&,
+        ModifierArguments, std::string owner_set, std::string subject_set,
+        std::uint16_t owner_limit, std::uint16_t subject_limit);
+    static SimpleModifierDefinition WithArguments(const SimpleModifierDefinition&, ModifierArguments);
+    const ModifierArguments& GetArguments() const;
+    ModifierArguments& EditArguments();
     const std::string& GetId() const;
     std::uint32_t GetTypeId() const;
     bool IsPermanent() const;
@@ -244,6 +267,10 @@ public:
     void ClearAllModifierDefinitions();
     AttachModifierResult AttachModifier(const Object& owner, const std::string& name, bool activate);
     AttachModifierResult AttachModifier(const Object& owner, const Definition& definition, bool activate);
+    AttachModifierResult AttachModifier(const Object& owner, const std::string& name,
+                                        ModifierArguments arguments, bool activate);
+    AttachModifierResult AttachModifier(const Object& owner, const Definition& definition,
+                                        ModifierArguments arguments, bool activate);
     Modifier GetModifier(Id id) const;
     Modifiers GetAllModifiers() const;
     Modifiers GetModifiersOwnedBy(const Object& object) const;

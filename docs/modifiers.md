@@ -96,7 +96,33 @@ clears owned modifiers before broadcasting the event to remaining listeners.
 
 Evidence comes from the pinned XP2 factory at `0x2327e00`, attachment calls
 above, dispatch through `0x2330750` and removal and query paths at
-`0x2330fd0` through `0x233158b`. The original library setup, definition
-argument overrides, archive loading and precise release order within an
+`0x2330fd0` through `0x233158b`. The original library setup,
+archive loading and precise release order within an
 entire detached map remain separate. Effect state and the requirement
 resolver must live as long as any modifier using them.
+
+## Nested modifiers and arguments
+
+The generic attachment effect forwards every argument except the exact key
+`ModifierId`. The player, promotion class and city-state variants attach
+the named definition without overrides. Removal clears the first matching
+modifier owned by each subject. The city-state loop visits all matching
+ever-alive minors, including eliminated players, and continues after failure.
+
+For nonempty overrides, the constructor at `0x233b240` removes every base
+argument with a matching name and appends the overrides in order, including
+duplicates. Lookup takes the first match. The copy resets the repeatable bit.
+The getter at `0x233b550` requires both the permanent and repeatable bits.
+
+The argument processor uses the first byte for booleans and recognizes a
+case-insensitive `NULL` prefix. A lone minus passes the lexical check and
+throws during float conversion. Fixed-point conversion uses the floor and
+the fractional byte, including for negative values. Numeric functions receive
+a zero-initialized result and fall back to the input on failure. List readers
+stop at 32 successful conversions to avoid writing past the destination.
+
+The earlier Linux city production comparison in
+`c6-re/tools/linux/city_production_compare.rs` identifies the argument name
+and value columns. The [address records](functions/attachment_effects.tsv)
+link the pinned Linux XP2 paths to synthetic tests. The host supplies stable
+object wrappers, numeric function registrations and promotion class resolution.
