@@ -86,7 +86,10 @@ Int Manager::GetTraderUnitType() const { return trader_type.value_or(-1); }
 
 // Linux XP2 RVA 0x2c084a0
 bool Manager::IsWaterRouteAllowed(Int owner) const {
-    return players.at(owner).embarkable_units.contains(GetTraderUnitType());
+    const auto& player = players.at(owner);
+    const auto type = GetTraderUnitType();
+    if (player.embark_rules) return player.embark_rules->CanEmbark(owner, type);
+    return player.embarkable_units.contains(type);
 }
 
 // Linux XP2 RVA 0x2c08510

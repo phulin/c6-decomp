@@ -1,4 +1,5 @@
 #include "c6/modifier_arguments.hpp"
+#include "c6/movement.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -63,6 +64,17 @@ void definitions() {
           "clone resets fourth flag");
     check(override.GetArguments() == ModifierArguments{{"n", "3"}, {"Z", "7"}, {"N", "X"},
           {"N", "Y"}, {"A", "B"}}, "replace exact keys, retain order and duplicates");
+}
+
+void unit_index() {
+    const std::map<Id, c6::movement::UnitDefinition> units{{3, {"UNIT_TRADER"}}, {9, {"UNIT_TRADER"}}};
+    ModifierArguments values{{"UnitType", "unit_trader"}};
+    ArgumentProcessor args(values, {});
+    check(args.GetDefinitionIndex("Missing", units, 12) == 12 &&
+          args.GetDefinitionIndex("UnitType", units, -1) == -1, "missing and case-sensitive unit type");
+    values.front().value = "UNIT_TRADER";
+    check(args.GetDefinitionIndex("UnitType", units, -1) == 3 &&
+          args.GetDefinitionIndex("UnitType", {}, 5) == 5, "first matching collection index or caller fallback");
 }
 
 void lexical() {
@@ -160,6 +172,7 @@ int main() {
     try {
         registered_functions();
         definitions();
+        unit_index();
         lexical();
         scalars();
         arrays();
@@ -220,11 +233,6 @@ void test_0x242d740() {
 void test_0x20dd540() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x20dd540";
-}
-// XP2 test 0x20dd650
-void test_0x20dd650() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20dd650";
 }
 // XP2 test 0x20dd760
 void test_0x20dd760() {

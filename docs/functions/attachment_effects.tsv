@@ -74,3 +74,4 @@ rva	implementation	test	status	limits
 0x2419c10	c6::modifiers::AttachModifierIfPromotionClassMatches::Remove lambda	tests/attachment_effects.cpp promotion	implemented	Host supplies interface and object bindings.
 0x2419cd0	c6::modifiers::AttachModifierToMinorCivBonusType::Remove lambda	tests/attachment_effects.cpp minors	implemented	Host supplies interface and object bindings.
 0x2419d90	c6::modifiers::AttachModifierToPlayerType::Remove lambda	tests/attachment_effects.cpp players	implemented	Host supplies interface and object bindings.
+0x20dd650	c6::modifiers::ArgumentProcessor::GetDefinitionIndex(Unit)	tests/modifier_arguments.cpp unit_index	implemented	Unit definitions supplied in collection index order.

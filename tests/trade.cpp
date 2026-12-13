@@ -1,4 +1,6 @@
 #include "c6/trade.hpp"
+#include "c6/trade_effects.hpp"
+#include "c6/modifier_arguments.hpp"
 #include "c6/city_yield.hpp"
 #include "c6/congress.hpp"
 #include "c6/research_init.hpp"
@@ -742,9 +744,27 @@ void post_boosts() {
         check(source == 8 && p.granted_tech[1] && !p.granted_civic[1], "civic after tech flag");
         order += 'C';
     };
+    c6::trade_effects::AdjustFreeTechBoostFirstTradingPostEachCiv tech_bonus;
+    c6::trade_effects::AdjustFreeCivicBoostFirstTradingPostEachCiv civic_bonus;
+    c6::modifiers::ModifierArguments values;
+    c6::modifiers::ArgumentProcessor args(values, {});
+    check(tech_bonus.Initialize(args) && civic_bonus.Initialize(args) && tech_bonus.Apply(p) &&
+          civic_bonus.Apply(p) && !p.GetFreeTechBoostFirstTradingPostEachCiv() &&
+          !p.GetFreeCivicBoostFirstTradingPostEachCiv(), "absent Amount defaults to zero");
     p.ChangeFreeTechBoostFirstTradingPostEachCiv(1);
     p.ChangeFreeCivicBoostFirstTradingPostEachCiv(2);
-    p.ChangeFreeCivicBoostFirstTradingPostEachCiv(-1);
+    values.emplace_back("Amount", "-1.25");
+    check(tech_bonus.Initialize(args) && tech_bonus.Apply(p) && p.GetFreeTechBoostFirstTradingPostEachCiv() == -1 &&
+          p.GetFreeCivicBoostFirstTradingPostEachCiv() == 2 && tech_bonus.SupportsRemove() && tech_bonus.Remove(p),
+          "negative tech amount rounds down and leaves civic count intact");
+    check(civic_bonus.Initialize(args) && civic_bonus.Apply(p) && !p.GetFreeCivicBoostFirstTradingPostEachCiv() &&
+          p.GetFreeTechBoostFirstTradingPostEachCiv() == 1 && civic_bonus.SupportsRemove() && civic_bonus.Remove(p),
+          "negative civic amount rounds down and leaves tech count intact");
+    p.ChangeFreeTechBoostFirstTradingPostEachCiv(-1);
+    p.ChangeFreeCivicBoostFirstTradingPostEachCiv(-2);
+    values.front().value = "1.5";
+    check(tech_bonus.Initialize(args) && civic_bonus.Initialize(args) && tech_bonus.Apply(p) &&
+          civic_bonus.Apply(p) && civic_bonus.Apply(p) && civic_bonus.Remove(p), "stacked first-post grants");
     check(p.GetFreeTechBoostFirstTradingPostEachCiv() == 1 &&
           p.GetFreeCivicBoostFirstTradingPostEachCiv() == 1, "independent boost counts");
     CityTrade invalid{{64, 4}};
@@ -770,12 +790,12 @@ void post_boosts() {
           "another city of the same player cannot grant again");
     g.players[63].Initialize(63, true, {});
     CityTrade another{{63, 3}};
-    p.ChangeFreeTechBoostFirstTradingPostEachCiv(-1);
+    check(tech_bonus.Remove(p) && p.granted_tech[1], "removing a bonus preserves grant history");
     culture.iteration.clear();
     p.OnTradePostToBeCreated(g, &another, 0);
     check(!p.granted_tech[63] && p.granted_civic[63] && random.calls == 2,
           "an empty candidate pool still consumes its flag");
-    p.ChangeFreeTechBoostFirstTradingPostEachCiv(1);
+    check(tech_bonus.Apply(p), "restore tech bonus");
     techs.iteration.clear();
     p.OnTradePostToBeCreated(g, &another, 0);
     check(p.granted_tech[63] && random.calls == 2, "tech eligibility can be enabled separately");

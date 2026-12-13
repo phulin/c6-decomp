@@ -3,6 +3,8 @@
 #include "c6/found_city.hpp"
 #include "c6/rebase.hpp"
 #include "c6/starting_grants.hpp"
+#include "c6/modifier_arguments.hpp"
+#include "c6/movement.hpp"
 
 #include <algorithm>
 
@@ -84,6 +86,25 @@ Id Player::GetRandomEventModifiedDamageOpposingPlayer(Id event, const EventIndex
 } // namespace c6::initialization
 
 namespace c6::player_effects {
+
+// Linux XP2 RVA 0x234e500
+bool AdjustPlayerEmbarkUnitPass::Initialize(const modifiers::ArgumentProcessor& args,
+                                             const movement::Placement& rules) {
+    unit = args.GetDefinitionIndex("UnitType", rules.definitions, -1);
+    return true;
+}
+
+// Linux XP2 RVA 0x234e570
+bool AdjustPlayerEmbarkUnitPass::Apply(movement::PlacementPlayer& player) const {
+    player.AddEmbarkUnitPass(unit);
+    return true;
+}
+
+// Linux XP2 RVA 0x234e590
+bool AdjustPlayerEmbarkUnitPass::Remove(movement::PlacementPlayer& player) const {
+    player.RemoveEmbarkUnitPass(unit);
+    return true;
+}
 
 // Linux XP2 RVA 0x1fccdb0
 Id AsInt(Id amount_q8) { return amount_q8 >> 8; }
@@ -406,5 +427,25 @@ const char * c6::player_effects::GrantAirSlots::GetTypeName() {
 // XP2 pending 0x23699f0
 void c6::player_effects::GrantAirSlots::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x23699f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEmbarkUnitPass
+// XP2 pending 0x2432020
+c6::player_effects::AdjustPlayerEmbarkUnitPass::~AdjustPlayerEmbarkUnitPass() {
+    throw "TODO: reconstruct 0x2432020";
+}
+// XP2 pending 0x2494180
+c6::player_effects::AdjustPlayerEmbarkUnitPass::AdjustPlayerEmbarkUnitPass() {
+    throw "TODO: reconstruct 0x2494180";
+}
+// XP2 pending 0x234e4e0
+const char * c6::player_effects::AdjustPlayerEmbarkUnitPass::GetTypeName() {
+    throw "TODO: reconstruct 0x234e4e0";
+}
+// XP2 pending 0x234e4f0
+void c6::player_effects::AdjustPlayerEmbarkUnitPass::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234e4f0";
 }
 #endif // XP2 scaffold

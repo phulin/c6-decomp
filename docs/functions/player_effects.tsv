@@ -27,3 +27,6 @@ rva	implementation	test	status	limits
 0x2b325b0	c6::initialization::Player::ChangeRandomEventModifiedDamageOpposingPlayer	tests/player_effects.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
 0x2b32600	c6::initialization::Player::GetRandomEventModifiedDamageOpposingPlayer	tests/player_effects.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
 0x2b32e50	c6::initialization::Player::ChangeCO2GenerationReduction	tests/player_effects.cpp carbon	implemented	-
+0x234e500	c6::player_effects::AdjustPlayerEmbarkUnitPass::Initialize	tests/player_effects.cpp embark_pass	implemented	Caller supplies the argument processor.
+0x234e570	c6::player_effects::AdjustPlayerEmbarkUnitPass::Apply	tests/player_effects.cpp embark_pass	implemented	-
+0x234e590	c6::player_effects::AdjustPlayerEmbarkUnitPass::Remove	tests/player_effects.cpp embark_pass	implemented	-

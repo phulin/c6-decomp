@@ -417,7 +417,8 @@ struct Player {
     bool human = false;
     Int extra_range = 0, extra_land = 0, extra_water = 0;
     Int forbid_domestic_land = 0, forbid_international_land = 0;
-    std::set<Int> embarkable_units{};
+    const movement::Placement* embark_rules = nullptr;
+    std::set<Int> embarkable_units{}; // Resolved eligibility when movement rules are unbound.
     std::function<void()> range_changed{};
 
     Int owner = -1;

@@ -2,6 +2,7 @@
 
 #include "c6/trade.hpp"
 
+namespace c6::modifiers { class ArgumentProcessor; }
 namespace c6::builder { struct Routes; }
 namespace c6::found_city { struct Record; }
 namespace c6::trade_effects {
@@ -20,6 +21,90 @@ struct Arguments {
     Int improvement = -1, terrain = -1;
     Int radius_q8 = 0, route = -1;
     bool international_majors = false, international_minors = false;
+};
+
+struct AdjustForbidLandRoute {
+    bool domestic = false;
+    bool Initialize(const modifiers::ArgumentProcessor&);
+    bool Apply(Player&) const;
+    bool Remove(Player&) const;
+    bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustForbidLandRoute
+public:
+    // XP2 declaration 0x2431ca0
+    virtual ~AdjustForbidLandRoute();  // virtual slot 0
+    // XP2 declaration 0x248aa60
+    AdjustForbidLandRoute();
+    // XP2 declaration 0x234c500
+    static const char * GetTypeName();
+    // XP2 declaration 0x234c510
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
+};
+
+struct AdjustTradeRouteWaterRange {
+    Int amount = 0;
+    bool Initialize(const modifiers::ArgumentProcessor&);
+    bool Apply(Player&) const;
+    bool Remove() const;
+    bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTradeRouteWaterRange
+public:
+    // XP2 declaration 0x2432ab0
+    virtual ~AdjustTradeRouteWaterRange();  // virtual slot 0
+    // XP2 declaration 0x24adf80
+    AdjustTradeRouteWaterRange();
+    // XP2 declaration 0x23549a0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23549b0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
+};
+
+struct AdjustFreeCivicBoostFirstTradingPostEachCiv {
+    Int amount = 0;
+    bool Initialize(const modifiers::ArgumentProcessor&);
+    bool Apply(Player&) const;
+    bool Remove(Player&) const;
+    bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustFreeCivicBoostFirstTradingPostEachCiv
+public:
+    // XP2 declaration 0x2431cc0
+    virtual ~AdjustFreeCivicBoostFirstTradingPostEachCiv();  // virtual slot 0
+    // XP2 declaration 0x248afc0
+    AdjustFreeCivicBoostFirstTradingPostEachCiv();
+    // XP2 declaration 0x234c5f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234c600
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
+};
+
+struct AdjustFreeTechBoostFirstTradingPostEachCiv {
+    Int amount = 0;
+    bool Initialize(const modifiers::ArgumentProcessor&);
+    bool Apply(Player&) const;
+    bool Remove(Player&) const;
+    bool SupportsRemove() const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustFreeTechBoostFirstTradingPostEachCiv
+public:
+    // XP2 declaration 0x2431d00
+    virtual ~AdjustFreeTechBoostFirstTradingPostEachCiv();  // virtual slot 0
+    // XP2 declaration 0x248ba80
+    AdjustFreeTechBoostFirstTradingPostEachCiv();
+    // XP2 declaration 0x234c7d0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234c7e0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
 };
 
 struct AdjustTradeRouteCapacity {

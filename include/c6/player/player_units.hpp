@@ -58,10 +58,6 @@ public:
     void RemoveFreePass(GameCore::UnitTypes eUnit);
     // No separate body
     void ChangeResourceDemandPerTurn(GameCore::ResourceTypes, int);
-    // XP2 declaration 0x2ba5e90
-    void AddEmbarkUnitPass(GameCore::UnitTypes eUnit);
-    // XP2 declaration 0x2ba5ec0
-    void RemoveEmbarkUnitPass(GameCore::UnitTypes eUnit);
     // XP2 declaration 0x2ba5fa0
     void SetBannedProductionYield(GameCore::YieldTypes eNewYield);
     // XP2 declaration 0x21d5f00

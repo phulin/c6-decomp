@@ -377,6 +377,18 @@ bool PlacementPlayer::HasEmbarkUnitPass(int32_t type) const {
     return std::find(embark_passes.begin(), embark_passes.end(), type) != embark_passes.end();
 }
 
+// Linux XP2 RVA 0x2ba5e90
+void PlacementPlayer::AddEmbarkUnitPass(int32_t type) {
+    if (type != -1) embark_passes.push_back(type);
+}
+
+// Linux XP2 RVA 0x2ba5ec0
+void PlacementPlayer::RemoveEmbarkUnitPass(int32_t type) {
+    if (type == -1) return;
+    auto match = std::find(embark_passes.begin(), embark_passes.end(), type);
+    if (match != embark_passes.end()) embark_passes.erase(match);
+}
+
 // Linux XP2 RVA 0x2ba5c70
 bool Placement::CanEmbark(int32_t player, int32_t type) const {
     const auto& state = players.at(player);

@@ -107,3 +107,19 @@ rva	implementation	test	status	limits
 0x23d5c10	c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Initialize	tests/trade_effects.cpp plot_bonuses	implemented	Resolved effect arguments.
 0x23d5d60	c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Apply	tests/trade_effects.cpp plot_bonuses	implemented	-
 0x23d5e00	c6::trade_effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Remove	tests/trade_effects.cpp plot_bonuses	implemented	-
+0x234c520	c6::trade_effects::AdjustForbidLandRoute::Initialize	tests/trade_effects.cpp route_limits	implemented	Caller supplies the argument processor.
+0x234c580	c6::trade_effects::AdjustForbidLandRoute::Apply	tests/trade_effects.cpp route_limits	implemented	-
+0x234c5b0	c6::trade_effects::AdjustForbidLandRoute::Remove	tests/trade_effects.cpp route_limits	implemented	-
+0x234c5e0	c6::trade_effects::AdjustForbidLandRoute::SupportsRemove	tests/trade_effects.cpp route_limits	implemented	-
+0x23549c0	c6::trade_effects::AdjustTradeRouteWaterRange::Initialize	tests/trade_effects.cpp route_limits	implemented	Caller supplies the argument processor.
+0x2354a40	c6::trade_effects::AdjustTradeRouteWaterRange::Apply	tests/trade_effects.cpp route_limits	implemented	-
+0x2354a60	c6::trade_effects::AdjustTradeRouteWaterRange::Remove	tests/trade_effects.cpp route_limits	implemented	-
+0x2354a70	c6::trade_effects::AdjustTradeRouteWaterRange::SupportsRemove	tests/trade_effects.cpp route_limits	implemented	-
+0x234c610	c6::trade_effects::AdjustFreeCivicBoostFirstTradingPostEachCiv::Initialize	tests/trade.cpp post_boosts	implemented	Caller supplies the argument processor.
+0x234c690	c6::trade_effects::AdjustFreeCivicBoostFirstTradingPostEachCiv::Apply	tests/trade.cpp post_boosts	implemented	-
+0x234c6b0	c6::trade_effects::AdjustFreeCivicBoostFirstTradingPostEachCiv::Remove	tests/trade.cpp post_boosts	implemented	-
+0x234c6d0	c6::trade_effects::AdjustFreeCivicBoostFirstTradingPostEachCiv::SupportsRemove	tests/trade.cpp post_boosts	implemented	-
+0x234c7f0	c6::trade_effects::AdjustFreeTechBoostFirstTradingPostEachCiv::Initialize	tests/trade.cpp post_boosts	implemented	Caller supplies the argument processor.
+0x234c870	c6::trade_effects::AdjustFreeTechBoostFirstTradingPostEachCiv::Apply	tests/trade.cpp post_boosts	implemented	-
+0x234c890	c6::trade_effects::AdjustFreeTechBoostFirstTradingPostEachCiv::Remove	tests/trade.cpp post_boosts	implemented	-
+0x234c8b0	c6::trade_effects::AdjustFreeTechBoostFirstTradingPostEachCiv::SupportsRemove	tests/trade.cpp post_boosts	implemented	-

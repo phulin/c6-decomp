@@ -1,9 +1,11 @@
 #include "c6/player_effects.hpp"
+#include "c6/modifier_arguments.hpp"
 #include "c6/plot_yield.hpp"
 #include "c6/fallout.hpp"
 #include "c6/found_city.hpp"
 #include "c6/rebase.hpp"
 #include "c6/starting_grants.hpp"
+#include "c6/trade.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -13,6 +15,35 @@ using namespace c6::player_effects;
 
 void check(bool condition, const char* why) {
     if (!condition) throw std::runtime_error(why);
+}
+
+void embark_pass() {
+    c6::Map map{8, 1, false, false};
+    c6::movement::Player owner, other;
+    c6::movement::Placement rules{map, owner.formations[1], owner.units, 0, 3};
+    rules.definitions[32] = {"UNIT_TRADER"};
+    auto& units = rules.players[0];
+    units.player = &owner;
+    rules.players[1].player = &other;
+    c6::trade::Manager game{map};
+    game.trader_type = 32;
+    game.players[0].embark_rules = &rules;
+    game.players[1].embark_rules = &rules;
+    c6::modifiers::ModifierArguments values{{"UnitType", "UNKNOWN"}};
+    c6::modifiers::ArgumentProcessor args(values, {});
+    AdjustPlayerEmbarkUnitPass effect;
+    check(effect.Initialize(args, rules) && effect.unit == -1 && effect.Apply(units) && effect.Remove(units) &&
+          units.embark_passes.empty() && !game.IsWaterRouteAllowed(0), "unknown unit is a successful no-op");
+    values.front().value = "UNIT_TRADER";
+    check(effect.Initialize(args, rules) && effect.unit == 32 && effect.Apply(units) && effect.Apply(units) &&
+          game.IsWaterRouteAllowed(0) && !game.IsWaterRouteAllowed(1), "trader pass is owner-specific");
+    owner.civilization_level = 0xd959ec24;
+    check(!game.IsWaterRouteAllowed(0), "live embarkation veto precedes the trader pass");
+    owner.civilization_level = 0;
+    check(effect.Remove(units) && game.IsWaterRouteAllowed(0) && effect.Remove(units) &&
+          !game.IsWaterRouteAllowed(0), "water route loses eligibility after the last pass");
+    values.clear();
+    check(effect.Initialize(args, rules) && effect.unit == -1, "absent UnitType resets previous index");
 }
 
 void validity() {
@@ -172,6 +203,7 @@ void carbon() {
 } // namespace
 
 int main() try {
+    embark_pass();
     validity();
     air_slots();
     recommission();
@@ -374,5 +406,29 @@ void test_0x23699e0() {
 void test_0x23699f0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23699f0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEmbarkUnitPass
+// XP2 test 0x2432020
+void test_0x2432020() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2432020";
+}
+// XP2 test 0x2494180
+void test_0x2494180() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2494180";
+}
+// XP2 test 0x234e4e0
+void test_0x234e4e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x234e4e0";
+}
+// XP2 test 0x234e4f0
+void test_0x234e4f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x234e4f0";
 }
 #endif // XP2 scaffold

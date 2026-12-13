@@ -41,14 +41,6 @@ void GameCore::Player::Units::ChangeFreePass(GameCore::UnitTypes eBuildUnit) {
 void GameCore::Player::Units::RemoveFreePass(GameCore::UnitTypes eUnit) {
     throw "TODO: reconstruct 0x2ba5890";
 }
-// XP2 pending 0x2ba5e90
-void GameCore::Player::Units::AddEmbarkUnitPass(GameCore::UnitTypes eUnit) {
-    throw "TODO: reconstruct 0x2ba5e90";
-}
-// XP2 pending 0x2ba5ec0
-void GameCore::Player::Units::RemoveEmbarkUnitPass(GameCore::UnitTypes eUnit) {
-    throw "TODO: reconstruct 0x2ba5ec0";
-}
 // XP2 pending 0x2ba5fa0
 void GameCore::Player::Units::SetBannedProductionYield(GameCore::YieldTypes eNewYield) {
     throw "TODO: reconstruct 0x2ba5fa0";

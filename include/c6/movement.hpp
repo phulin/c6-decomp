@@ -1032,6 +1032,8 @@ struct PlacementPlayer {
     [[nodiscard]] bool enforces() const;
     [[nodiscard]] bool IsBlockedEntry(std::int32_t type) const;
     [[nodiscard]] bool HasEmbarkUnitPass(std::int32_t type) const;
+    void AddEmbarkUnitPass(std::int32_t type);
+    void RemoveEmbarkUnitPass(std::int32_t type);
 };
 
 using Occupants = std::span<const Unit* const>;

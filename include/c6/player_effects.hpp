@@ -4,6 +4,8 @@
 
 namespace c6 { struct DistrictWork; struct RebaseMember; }
 namespace c6::found_city { struct Record; }
+namespace c6::modifiers { class ArgumentProcessor; }
+namespace c6::movement { struct Placement; struct PlacementPlayer; }
 namespace c6::world { struct Fallout; }
 
 namespace c6::player_effects {
@@ -22,6 +24,26 @@ struct Arguments {
 
 [[nodiscard]] Id NameToResourceUsageType(Hash hash);
 [[nodiscard]] Id AsInt(Id amount_q8);
+
+struct AdjustPlayerEmbarkUnitPass {
+    Id unit = -1;
+    bool Initialize(const modifiers::ArgumentProcessor&, const movement::Placement&);
+    bool Apply(movement::PlacementPlayer&) const;
+    bool Remove(movement::PlacementPlayer&) const;
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustPlayerEmbarkUnitPass
+public:
+    // XP2 declaration 0x2432020
+    virtual ~AdjustPlayerEmbarkUnitPass();  // virtual slot 0
+    // XP2 declaration 0x2494180
+    AdjustPlayerEmbarkUnitPass();
+    // XP2 declaration 0x234e4e0
+    static const char * GetTypeName();
+    // XP2 declaration 0x234e4f0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+#endif // XP2 scaffold
+};
 
 struct AdjustDistrictAirSlots {
     Id amount = 0;

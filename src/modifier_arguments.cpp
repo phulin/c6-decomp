@@ -1,4 +1,5 @@
 #include "c6/modifier_arguments.hpp"
+#include "c6/movement.hpp"
 
 #include <cctype>
 #include <cmath>
@@ -61,6 +62,16 @@ ArgumentProcessor::ArgumentProcessor(const ModifierArguments& arguments, const O
 // Linux XP2 RVA 0x2326160
 ArgumentProcessor::ArgumentProcessor(const Definition& definition, const Object& owner)
     : arguments_(definition->GetArguments()), owner_(owner) {}
+
+// Linux XP2 RVA 0x20dd650
+Id ArgumentProcessor::GetDefinitionIndex(std::string_view key,
+                                         const std::map<Id, movement::UnitDefinition>& units, Id fallback) const {
+    std::string type;
+    if (!TryGetValue(key, type)) return fallback;
+    for (const auto& [index, unit] : units)
+        if (type == unit.type.c_str()) return index;
+    return fallback;
+}
 
 // Linux XP2 RVA 0x2326350
 const ArgumentDefinition* ArgumentProcessor::FindArgument(std::string_view name) const {
@@ -266,10 +277,6 @@ uint64_t c6::modifiers::ArgumentProcessor::GetDefinitionHash<GameCore::Definitio
 // XP2 pending 0x20dd540
 uint32_t c6::modifiers::ArgumentProcessor::GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> & definitions, uint32_t default_value) const {
     throw "TODO: reconstruct 0x20dd540";
-}
-// XP2 pending 0x20dd650
-uint32_t c6::modifiers::ArgumentProcessor::GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> & definitions, uint32_t default_value) const {
-    throw "TODO: reconstruct 0x20dd650";
 }
 // XP2 pending 0x20dd760
 uint32_t c6::modifiers::ArgumentProcessor::GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> & definitions, uint32_t default_value) const {

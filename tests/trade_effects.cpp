@@ -1,4 +1,5 @@
 #include "c6/trade_effects.hpp"
+#include "c6/modifier_arguments.hpp"
 
 #include <iostream>
 #include <limits>
@@ -29,6 +30,37 @@ void verify(Effect effect, Target& target, Int Row::*field, Int expected, bool r
     check(effect.Remove(target) == result && value == 13 + expected &&
           effect.Remove(target) == result && value == 13, "remove signed delta");
     value = 0;
+}
+
+void route_limits() {
+    c6::Map map{8, 1, false, false};
+    Manager game{map};
+    game.plots[0].owner = 0;
+    game.plots[1].owner = 1;
+    auto& player = game.players[0];
+    c6::modifiers::ModifierArguments values;
+    c6::modifiers::ArgumentProcessor args(values, {});
+    AdjustForbidLandRoute international, domestic;
+    check(international.Initialize(args) && international.SupportsRemove() && international.Apply(player) &&
+          game.IsLandRouteAllowed(0, {0, 0}) && !game.IsLandRouteAllowed(0, {1, 0}),
+          "missing Domestic restricts only foreign destinations");
+    values.emplace_back("Domestic", "true");
+    check(domestic.Initialize(args) && domestic.Apply(player) && domestic.Apply(player) &&
+          domestic.Remove(player) && international.Remove(player) &&
+          !game.IsLandRouteAllowed(0, {0, 0}) && game.IsLandRouteAllowed(0, {1, 0}) &&
+          domestic.Remove(player) && game.IsLandRouteAllowed(0, {0, 0}), "independent land restriction stacks");
+
+    game.water_refuel = 6;
+    std::vector<Int> reports;
+    player.range_changed = [&] { reports.push_back(game.GetWaterTileRange(0)); };
+    AdjustTradeRouteWaterRange water;
+    check(water.Initialize(args) && water.Apply(player) && reports.empty(), "missing Amount has no signal");
+    values.emplace_back("Amount", "49.75");
+    check(water.Initialize(args) && water.Apply(player) && !water.SupportsRemove() && !water.Remove() &&
+          game.GetWaterTileRange(0) == 55 && reports == std::vector<Int>{55}, "water range change persists");
+    values.back().value = "-1.25";
+    check(water.Initialize(args) && water.Apply(player) && reports == std::vector<Int>{55, 53},
+          "signed water range rounds down before signaling");
 }
 
 void restrictions() {
@@ -283,6 +315,7 @@ void live_yields() {
 
 int main() {
     try {
+        route_limits();
         restrictions();
         route_state();
         city_bonuses();
@@ -1283,5 +1316,101 @@ void test_0x23dd900() {
 void test_0x23dd910() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23dd910";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustForbidLandRoute
+// XP2 test 0x2431ca0
+void test_0x2431ca0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2431ca0";
+}
+// XP2 test 0x248aa60
+void test_0x248aa60() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x248aa60";
+}
+// XP2 test 0x234c500
+void test_0x234c500() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x234c500";
+}
+// XP2 test 0x234c510
+void test_0x234c510() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x234c510";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTradeRouteWaterRange
+// XP2 test 0x2432ab0
+void test_0x2432ab0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2432ab0";
+}
+// XP2 test 0x24adf80
+void test_0x24adf80() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x24adf80";
+}
+// XP2 test 0x23549a0
+void test_0x23549a0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23549a0";
+}
+// XP2 test 0x23549b0
+void test_0x23549b0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x23549b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustFreeCivicBoostFirstTradingPostEachCiv
+// XP2 test 0x2431cc0
+void test_0x2431cc0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2431cc0";
+}
+// XP2 test 0x248afc0
+void test_0x248afc0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x248afc0";
+}
+// XP2 test 0x234c5f0
+void test_0x234c5f0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x234c5f0";
+}
+// XP2 test 0x234c600
+void test_0x234c600() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x234c600";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustFreeTechBoostFirstTradingPostEachCiv
+// XP2 test 0x2431d00
+void test_0x2431d00() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x2431d00";
+}
+// XP2 test 0x248ba80
+void test_0x248ba80() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x248ba80";
+}
+// XP2 test 0x234c7d0
+void test_0x234c7d0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x234c7d0";
+}
+// XP2 test 0x234c7e0
+void test_0x234c7e0() {
+    // Arrange a direct call and check return, state, effects and RNG.
+    throw "TODO: verify 0x234c7e0";
 }
 #endif // XP2 scaffold

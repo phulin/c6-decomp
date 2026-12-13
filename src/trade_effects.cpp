@@ -2,6 +2,7 @@
 #include "c6/player_effects.hpp"
 #include "c6/builder_operations.hpp"
 #include "c6/unit_pillage.hpp"
+#include "c6/modifier_arguments.hpp"
 
 #include <algorithm>
 
@@ -17,6 +18,99 @@ Int negative(Int amount) {
     return static_cast<Int>(0u - static_cast<std::uint32_t>(amount));
 }
 } // namespace
+
+// Linux XP2 RVA 0x234c520
+bool AdjustForbidLandRoute::Initialize(const modifiers::ArgumentProcessor& args) {
+    domestic = args.GetBooleanValue("Domestic", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x234c580
+bool AdjustForbidLandRoute::Apply(Player& player) const {
+    if (domestic) player.AddForbidLandRouteDomestic();
+    else player.AddForbidLandRouteInternational();
+    return true;
+}
+
+// Linux XP2 RVA 0x234c5b0
+bool AdjustForbidLandRoute::Remove(Player& player) const {
+    if (domestic) player.RemoveForbidLandRouteDomestic();
+    else player.RemoveForbidLandRouteInternational();
+    return true;
+}
+
+// Linux XP2 RVA 0x234c5e0
+bool AdjustForbidLandRoute::SupportsRemove() const {
+    return true;
+}
+
+// Linux XP2 RVA 0x23549c0
+bool AdjustTradeRouteWaterRange::Initialize(const modifiers::ArgumentProcessor& args) {
+    amount = AsInt(args.GetNumericValue("Amount", 0));
+    return true;
+}
+
+// Linux XP2 RVA 0x2354a40
+bool AdjustTradeRouteWaterRange::Apply(Player& player) const {
+    player.ChangeExtraWaterRangeRefuel(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2354a60
+bool AdjustTradeRouteWaterRange::Remove() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x2354a70
+bool AdjustTradeRouteWaterRange::SupportsRemove() const {
+    return false;
+}
+
+// Linux XP2 RVA 0x234c610
+bool AdjustFreeCivicBoostFirstTradingPostEachCiv::Initialize(const modifiers::ArgumentProcessor& args) {
+    amount = AsInt(args.GetNumericValue("Amount", 0));
+    return true;
+}
+
+// Linux XP2 RVA 0x234c690
+bool AdjustFreeCivicBoostFirstTradingPostEachCiv::Apply(Player& player) const {
+    player.ChangeFreeCivicBoostFirstTradingPostEachCiv(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234c6b0
+bool AdjustFreeCivicBoostFirstTradingPostEachCiv::Remove(Player& player) const {
+    player.ChangeFreeCivicBoostFirstTradingPostEachCiv(negative(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234c6d0
+bool AdjustFreeCivicBoostFirstTradingPostEachCiv::SupportsRemove() const {
+    return true;
+}
+
+// Linux XP2 RVA 0x234c7f0
+bool AdjustFreeTechBoostFirstTradingPostEachCiv::Initialize(const modifiers::ArgumentProcessor& args) {
+    amount = AsInt(args.GetNumericValue("Amount", 0));
+    return true;
+}
+
+// Linux XP2 RVA 0x234c870
+bool AdjustFreeTechBoostFirstTradingPostEachCiv::Apply(Player& player) const {
+    player.ChangeFreeTechBoostFirstTradingPostEachCiv(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x234c890
+bool AdjustFreeTechBoostFirstTradingPostEachCiv::Remove(Player& player) const {
+    player.ChangeFreeTechBoostFirstTradingPostEachCiv(negative(amount));
+    return true;
+}
+
+// Linux XP2 RVA 0x234c8b0
+bool AdjustFreeTechBoostFirstTradingPostEachCiv::SupportsRemove() const {
+    return true;
+}
 
 // Linux XP2 RVA 0x23547f0
 bool AdjustTradeRouteCapacity::Initialize(const Arguments& args) {
@@ -1673,5 +1767,85 @@ const char * c6::trade_effects::TradeRouteDisable::GetTypeName() {
 // XP2 pending 0x23dd910
 void c6::trade_effects::TradeRouteDisable::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x23dd910";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustForbidLandRoute
+// XP2 pending 0x2431ca0
+c6::trade_effects::AdjustForbidLandRoute::~AdjustForbidLandRoute() {
+    throw "TODO: reconstruct 0x2431ca0";
+}
+// XP2 pending 0x248aa60
+c6::trade_effects::AdjustForbidLandRoute::AdjustForbidLandRoute() {
+    throw "TODO: reconstruct 0x248aa60";
+}
+// XP2 pending 0x234c500
+const char * c6::trade_effects::AdjustForbidLandRoute::GetTypeName() {
+    throw "TODO: reconstruct 0x234c500";
+}
+// XP2 pending 0x234c510
+void c6::trade_effects::AdjustForbidLandRoute::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234c510";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustTradeRouteWaterRange
+// XP2 pending 0x2432ab0
+c6::trade_effects::AdjustTradeRouteWaterRange::~AdjustTradeRouteWaterRange() {
+    throw "TODO: reconstruct 0x2432ab0";
+}
+// XP2 pending 0x24adf80
+c6::trade_effects::AdjustTradeRouteWaterRange::AdjustTradeRouteWaterRange() {
+    throw "TODO: reconstruct 0x24adf80";
+}
+// XP2 pending 0x23549a0
+const char * c6::trade_effects::AdjustTradeRouteWaterRange::GetTypeName() {
+    throw "TODO: reconstruct 0x23549a0";
+}
+// XP2 pending 0x23549b0
+void c6::trade_effects::AdjustTradeRouteWaterRange::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x23549b0";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustFreeCivicBoostFirstTradingPostEachCiv
+// XP2 pending 0x2431cc0
+c6::trade_effects::AdjustFreeCivicBoostFirstTradingPostEachCiv::~AdjustFreeCivicBoostFirstTradingPostEachCiv() {
+    throw "TODO: reconstruct 0x2431cc0";
+}
+// XP2 pending 0x248afc0
+c6::trade_effects::AdjustFreeCivicBoostFirstTradingPostEachCiv::AdjustFreeCivicBoostFirstTradingPostEachCiv() {
+    throw "TODO: reconstruct 0x248afc0";
+}
+// XP2 pending 0x234c5f0
+const char * c6::trade_effects::AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeName() {
+    throw "TODO: reconstruct 0x234c5f0";
+}
+// XP2 pending 0x234c600
+void c6::trade_effects::AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234c600";
+}
+#endif // XP2 scaffold
+
+#if 0 // XP2 scaffold
+// GameEffects::Effects::AdjustFreeTechBoostFirstTradingPostEachCiv
+// XP2 pending 0x2431d00
+c6::trade_effects::AdjustFreeTechBoostFirstTradingPostEachCiv::~AdjustFreeTechBoostFirstTradingPostEachCiv() {
+    throw "TODO: reconstruct 0x2431d00";
+}
+// XP2 pending 0x248ba80
+c6::trade_effects::AdjustFreeTechBoostFirstTradingPostEachCiv::AdjustFreeTechBoostFirstTradingPostEachCiv() {
+    throw "TODO: reconstruct 0x248ba80";
+}
+// XP2 pending 0x234c7d0
+const char * c6::trade_effects::AdjustFreeTechBoostFirstTradingPostEachCiv::GetTypeName() {
+    throw "TODO: reconstruct 0x234c7d0";
+}
+// XP2 pending 0x234c7e0
+void c6::trade_effects::AdjustFreeTechBoostFirstTradingPostEachCiv::GetTypeInfo(GameEffects::TypeInfo & info) {
+    throw "TODO: reconstruct 0x234c7e0";
 }
 #endif // XP2 scaffold

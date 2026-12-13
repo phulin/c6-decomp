@@ -362,3 +362,5 @@ rva	implementation	test	status	limits
 0x2be16c0	c6::movement::Placement::HasEnemyUnit	tests/movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
 0x2be1410	c6::movement::Placement::HasRivalUnit	tests/movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
 0x2c43690	c6::movement::Placement::HasVisibleEnemyUnit	tests/movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
+0x2ba5e90	c6::movement::PlacementPlayer::AddEmbarkUnitPass	tests/movement.cpp CheckEmbarkGrants	implemented	Ordered values only. No archive dirty tracking.
+0x2ba5ec0	c6::movement::PlacementPlayer::RemoveEmbarkUnitPass	tests/movement.cpp CheckEmbarkGrants	implemented	Ordered values only. No archive dirty tracking.

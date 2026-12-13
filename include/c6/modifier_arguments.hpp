@@ -2,8 +2,10 @@
 
 #include "c6/modifiers.hpp"
 
+#include <map>
 #include <span>
 
+namespace c6::movement { struct UnitDefinition; }
 namespace c6::modifiers {
 
 struct LexicalConversion {
@@ -40,6 +42,7 @@ public:
     bool TryGetValue(std::string_view, bool&) const;
     bool TryGetValue(std::string_view, Id&) const;
     bool TryGetValue(std::string_view, std::string&) const;
+    Id GetDefinitionIndex(std::string_view, const std::map<Id, movement::UnitDefinition>&, Id fallback) const;
     bool GetBooleanValue(std::string_view, bool fallback) const;
     Id GetNumericValue(std::string_view, Id fallback_q8) const;
     std::string GetStringValue(std::string_view, const std::string& fallback) const;
@@ -82,8 +85,6 @@ public:
     uint64_t GetDefinitionHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance> & definitions, uint64_t default_value) const;
     // XP2 declaration 0x20dd540
     uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> & definitions, uint32_t default_value) const;
-    // XP2 declaration 0x20dd650
-    uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> & definitions, uint32_t default_value) const;
     // XP2 declaration 0x20dd760
     uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> & definitions, uint32_t default_value) const;
     // XP2 declaration 0x20dda00

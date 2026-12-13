@@ -83,7 +83,11 @@ The offline check uses the first save in each checkpoint 203 owner trace and bot
 
 ## Path search and cache
 
-Supply the route range, land and water refuel values, trader collection index and eligible embarkation types. The three range change functions send the same player signal after a nonzero change. Set the destination plot owner to select domestic or international land restrictions. A positive restriction count changes the initial and land refuel ranges to three. Entering land-only plots then caps remaining movement at one before the step and any district refill.
+Supply the route range, land and water refuel values and trader collection index. Bind `Player::embark_rules` to the live movement placement rules to query trader embarkation for that owner. Without this binding, supply the eligible embarkation types. The unit pass effect resolves `UnitType` from the placement definitions. Duplicate passes stack and removal preserves the order of the remaining passes.
+
+The land restriction effect defaults to international destinations unless `Domestic` is true. The water range effect rounds `Amount` down to an integer, adds it to the refuel range and rejects removal. Both first-post bonus effects use the same rounding and reverse their own changes without clearing grant history. The caller supplies the argument processor and dispatches these effects. Tests use synthetic definitions and direct calls.
+
+The three range change functions send the same player signal after a nonzero change. Set the destination plot owner to select domestic or international land restrictions. A positive restriction count changes the initial and land refuel ranges to three. Entering land-only plots then caps remaining movement at one before the step and any district refill.
 
 Initialize each plot's domain mask when district data controls its domains. Sea uses bit 0 and land uses bit 2. Otherwise the search uses the plot's water and multiple-domain flags. Also supply movement cost, danger, mountains, impassability, road type, ordered portal exits and the owning city and trade embark flag for each relevant district. A missing plot record inside the map models plain, unowned land with zero extra cost. A portal with no exits still allows entry onto a mountain. A positive danger value blocks a plot only if **both** coordinates differ from the destination's. Major players require revealed plots. The war table is a snapshot of 64 player slots for the search.
 
