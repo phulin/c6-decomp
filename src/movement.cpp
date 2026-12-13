@@ -783,14 +783,14 @@ bool Placement::ShoreAllowed(const Plot& from, const Plot& to, uint32_t options)
 
 // Linux XP2 RVA 0x2bedd70
 bool Placement::CanEmbarkTo(PlotCoord from, PlotCoord to, bool allow_embarked) const {
-    return (!formation.IsEmbarked() || allow_embarked) && plot(to).water && formation.can_embark
+    return (!formation.IsEmbarked() || allow_embarked) && plot(to).water && formation.CanEmbark()
         && IsAdjacentToShallowWater(from) && ShoreAllowed(plot(from), plot(to), 1);
 }
 
 // Linux XP2 RVA 0x2bedeb0
 bool Placement::CanDisembarkTo(PlotCoord from, PlotCoord to, bool allow_unembarked,
                                 bool allow_naval) const {
-    return formation.can_embark && (formation.IsEmbarked() || allow_unembarked) && plot(from).water
+    return formation.CanEmbark() && (formation.IsEmbarked() || allow_unembarked) && plot(from).water
         && IsAdjacentToLand(from) && ShoreAllowed(plot(from), plot(to), allow_naval ? 129 : 1);
 }
 
@@ -1505,8 +1505,10 @@ PathDelegates formation_delegates() {
     return d;
 }
 
+}  // namespace
+
 // Adapt the existing trade, map and region callback objects to individual slots.
-PathDelegates bind_callbacks(PathCallbacks& c) {
+PathDelegates BindCallbacks(PathCallbacks& c) {
     PathDelegates d;
     d.is_path_dest = [&c](PlotCoord p, const void*, TwoLayer&) { return c.PathDest(p); };
     d.dest_valid = [&c](PlotCoord p, const void*, TwoLayer&) { return c.PathDestValid(p); };
@@ -1531,8 +1533,6 @@ PathDelegates bind_callbacks(PathCallbacks& c) {
     return d;
 }
 
-}  // namespace
-
 // Linux XP2 RVA 0x2a501b0
 InitializationParameters::InitializationParameters() = default;
 
@@ -1550,7 +1550,7 @@ TwoLayer::TwoLayer(Grid grid, Execution host, PathCallbacks* callbacks) : TwoLay
     InitializationParameters parameters;
     parameters.grid = grid;
     if (callbacks) {
-        parameters.delegates = bind_callbacks(*callbacks);
+        parameters.delegates = BindCallbacks(*callbacks);
         InitializeInstance(parameters);
     } else {
         parameters.delegates = formation_delegates();

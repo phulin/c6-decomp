@@ -1,6 +1,29 @@
 # Trade routes in Linux XP2
 
-[Function records](functions/trade.tsv) cover 84 distinct native addresses. The [path search](functions/trade_paths.tsv) and [requirements](functions/trade_requirements.tsv) add 55 and 15 addresses respectively. The [player trade records](functions/player_trade.tsv) cover 96 more addresses, including six graph and manager routines. The [city trade records](functions/city_trade.tsv) add 39 addresses and the [yield effects](functions/trade_effects.tsv) add 108. The [graph, manager and batch yield records](functions/trade_graph.tsv) add 71 addresses. The focused checks exercise all 468 implementations. The [shared search](movement.md) supports formation and trade delegates. Other delegate configurations remain open.
+[Function records](functions/trade.tsv) cover 84 distinct native addresses. The [path search](functions/trade_paths.tsv) and [requirements](functions/trade_requirements.tsv) add 55 and 15 addresses respectively. The [player trade records](functions/player_trade.tsv) cover 96 more addresses, including six graph and manager routines. The [city trade records](functions/city_trade.tsv) add 39 addresses and the [yield effects](functions/trade_effects.tsv) add 108. The [graph, manager and batch yield records](functions/trade_graph.tsv) add 71 addresses. The focused checks exercise all 468 implementations. The [formation and trade records](functions/formation_trade_state.tsv) add 31 trade functions and the unit trade accessor. The [shared search](movement.md) supports formation and trade delegates. Other delegate configurations remain open.
+
+## Live trader components
+
+Bind `trade::Player::roster` to the corresponding grant player. Route
+operations and activation then read the trade state owned by each live
+unit. Activation visits units in recycled slot order. Leave the roster
+pointer null to supply a standalone unit list.
+Creation sets the parent key. Definition lookup updates the trader flag
+and type hash during both creation and post-load. Placement maintains the
+plot index. A trade reset clears both city IDs and the five domain immunity
+counters while keeping the parent. The [operation checks](../tests/trade_operations.cpp)
+exercise the recorded trip through embedded components.
+
+The graph keeps city, unit and plot tags distinct, including when the payload
+words match. City routes still require city endpoints. Plot ownership converts
+the stored coordinates with the current map's `GetPlotAtHex`. Edge assignment
+copies path, route, cursor, endpoints and history while retaining the
+target archive identity.
+Initialization attaches component type 13 and preserves existing history.
+These checks use the pinned Linux XP2 disassembly alongside the route
+and path context in `trade-route-initiation-source.json`,
+`trade-route-lifecycle-source.json` and `trade-pathfinder-callback-source.json`
+under `c6-re/evidence/linux`. New direct cases use synthetic inputs.
 
 ## Turn and operation boundaries
 

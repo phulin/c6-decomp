@@ -130,6 +130,7 @@ struct Game {
     Resolve resolve;
     std::function<MapFactory(std::string_view)> resolve_map;
     std::vector<Entry> factories, live;
+    Hash unit_manager_index = UINT32_MAX, unit_manager_hash = 0;
     Hash techs_index = UINT32_MAX, techs_hash = 0;
     Hash relations_index = UINT32_MAX, relations_hash = 0;
     RuleManager rules;

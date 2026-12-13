@@ -497,7 +497,7 @@ void archived_command() {
     const auto& mover = f.player.movement.units.at(new_id);
     const auto& formation = f.player.movement.formations.at(new_id);
     check(f.grants.types[next->type].hash == 0x74833954 && mover.formation == new_id &&
-          mover.activity == ops::awake && f.player.formation_locations.at(new_id) == center &&
+          mover.activity == ops::awake && f.player.movement.formations.at(new_id).GetLocation() == center &&
           formation.remaining_q8 == 0 && formation.domain == 2 &&
           formation.members == std::vector<Hash>{new_id}, "Swordsman formation");
     // Additional state assertions from the call sequence.

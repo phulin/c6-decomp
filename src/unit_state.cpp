@@ -30,6 +30,9 @@ const UnitType* StartingUnit::GetDefinition(const StartingGrants& grants) const 
 void StartingUnit::InitializeDefinition(const StartingGrants& grants, Hash key) {
     const auto* row = grants.FindUnitDefinition(key);
     type = row ? static_cast<Id>(row - grants.types.data()) : -1;
+    trade.definition = row != nullptr;
+    trade.trader = row && row->IsMakeTradeRoute();
+    trade.type_hash = row ? row->hash : none;
 }
 
 // Linux XP2 RVA 0x2c1c850

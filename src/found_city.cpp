@@ -1330,6 +1330,7 @@ void World::Remove(StartingUnit& unit) {
     if (grants.unit_sight) grants.unit_sight->UpdateMap(unit, location, false);
     else Signal(Step::remove_sight, nullptr, &unit, index);
     unit.operations.SetLocation(initialization::invalid);
+    unit.trade.plot = -1;
     if (!removal_report) return;
     removal_report(0xd8adfd71, key, location);
     const auto* previous = Geometry().GetPlot(location);
@@ -1379,10 +1380,8 @@ void World::RemoveUnit(Id owner, movement::Id formation, movement::Id unit) {
 void World::DestroyFormation(Id owner, std::optional<movement::Id> formation) {
     if (!formation) return;
     auto& player = grants.players.at(owner);
-    if (player.movement.formations.erase(*formation)) {
-        player.formation_slots.released.push_back(static_cast<std::uint16_t>(*formation));
-    }
-    player.formation_locations.erase(*formation);
+    auto& groups = player.movement.formations;
+    if (groups.erase(*formation)) groups.slots.released.push_back(static_cast<std::uint16_t>(*formation));
 }
 
 // The caller supplies the destruction boundary and promotion lookup.
@@ -1390,7 +1389,7 @@ void World::DestroyFormation(Id owner, std::optional<movement::Id> formation) {
 void World::Destroy(StartingUnit* unit) {
     if (!unit) return;
     if (!unit->operations.IsDelayedDeath()) {
-        unit->health.delayed_death = unit->operations.delayed_death = true;
+        unit->trade.delayed_death = unit->health.delayed_death = unit->operations.delayed_death = true;
         Signal(Step::delayed_death, nullptr, unit);
     }
     const auto id = unit->id;
@@ -1416,7 +1415,7 @@ void World::Destroy(StartingUnit* unit) {
 // Linux XP2 RVA 0x2ba54b0
 void World::DelayedDestroy(StartingUnit* unit) {
     if (!unit || unit->operations.IsDelayedDeath()) return;
-    unit->health.delayed_death = unit->operations.delayed_death = true;
+    unit->trade.delayed_death = unit->health.delayed_death = unit->operations.delayed_death = true;
     Signal(Step::delayed_death, nullptr, unit);
     auto& roster = grants.players.at(unit->owner).movement;
     auto& moving = roster.units.at(unit->id);

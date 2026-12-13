@@ -71,6 +71,54 @@ void offer_post(Manager& game, CityTrade& target, Int owner) {
 
 } // namespace
 
+// Linux XP2 RVA 0x2c485a0
+Unit::Unit() { Reset(); }
+
+// The local projection also carries the parent unit's plot and movement flags.
+// Linux XP2 RVA 0x2c3e060
+Unit& Unit::operator=(Unit&&) = default;
+
+// Linux XP2 RVA 0x2c485f0
+void Unit::Reset() {
+    origin = no_city;
+    destination = no_city;
+    plunder_immunity.fill(0);
+}
+
+// Linux XP2 RVA 0x2c48630
+void Unit::Initialize(UnitID parent) {
+    key = parent;
+    Reset();
+}
+
+// Linux XP2 RVA 0x2809ce0
+CityID Unit::GetLastOriginTradeCity() const { return origin; }
+
+Unit* Player::FindUnit(UnitID key) {
+    if (roster) {
+        auto* member = roster->FindByID(key.id);
+        if (!member || member->owner != key.owner) return nullptr;
+        return &member->trade;
+    }
+    const auto it = std::ranges::find(units, key, &Unit::key);
+    return it == units.end() ? nullptr : &*it;
+}
+
+void Player::ForEachUnit(const std::function<void(Unit&)>& visit) {
+    if (roster) {
+        for (auto& [id, unit] : roster->units) visit(unit.trade);
+    } else {
+        for (auto& unit : units) visit(unit);
+    }
+}
+
+bool Player::AnyUnit(const std::function<bool(const Unit&)>& predicate) const {
+    if (!roster) return std::ranges::any_of(units, predicate);
+    for (const auto& [id, unit] : roster->units)
+        if (predicate(unit.GetTrade())) return true;
+    return false;
+}
+
 // Linux XP2 RVA 0x2c487d0
 bool Unit::IsImmuneToPlunder(Int domain) const {
     return plunder_immunity.at(domain) > 0;
@@ -654,7 +702,7 @@ CityID Unit::GetLastDestinationTradeCity() const { return destination; }
 
 // Linux XP2 RVA 0x2c48670
 bool Unit::IsOnActiveRoute(const Manager* game) const {
-    return game && origin != no_city && destination != no_city &&
+    return key != UnitID{} && game && origin != no_city && destination != no_city &&
         game->HasOutgoingRoute(origin, destination, key);
 }
 
@@ -759,15 +807,139 @@ void Edge::AddNewPathFromCacheResult(const Map& map, const std::vector<PlotCoord
 
 // Linux XP2 RVA 0x2bf9210
 Int Edge::AdvancePathToNextPlot() {
-    if (id == -1 || !active || path.empty() || cursor < 0) return -1;
+    if (!IsValid() || !active || path.empty() || cursor < 0) return -1;
     if (static_cast<unsigned>(cursor) == path.size() - 1) forward = false;
     if (cursor == 0) forward = true;
     cursor = add(cursor, forward ? 1 : -1);
     return path.at(cursor);
 }
 
+// Linux XP2 RVA 0x2bf8520
+Vertex::Vertex() = default;
+
+// Linux XP2 RVA 0x2bf85e0
+Vertex::Vertex(Kind type) : kind(type) {}
+
 // Linux XP2 RVA 0x2bf85f0
-Vertex::Vertex(CityID key) : city(key) {}
+Vertex::Vertex(CityID key) : kind(Kind::city), city(key) {}
+
+// Linux XP2 RVA 0x2bf8620
+Vertex::Vertex(UnitID key) : kind(Kind::unit), city{key.owner, key.id} {}
+
+// Linux XP2 RVA 0x2bf8650
+Vertex::Vertex(PlotCoord p) : kind(Kind::plot), city{p.x, static_cast<std::uint32_t>(p.y)} {}
+
+// Linux XP2 RVA 0x2bf8670
+Vertex::Vertex(Kind type, Int first, Int second)
+    : kind(type), city{first, static_cast<std::uint32_t>(second)} {}
+
+// Linux XP2 RVA 0x2bf8530
+bool Vertex::IsValid() const { return kind != Kind::invalid; }
+
+// Linux XP2 RVA 0x2bfe340
+bool Vertex::operator==(const Vertex& other) const {
+    return kind == other.kind && city == other.city;
+}
+
+// The second word is sign extended before OR. The hash routine at 0x20ea2f0
+// consumes all eight bytes in little-endian order using a 32-bit accumulator.
+// Linux XP2 RVA 0x2bf8540
+std::uint32_t Vertex::GetHash() const {
+    auto packed = (static_cast<std::uint64_t>(kind) << 48) |
+        (static_cast<std::uint64_t>(city.owner) << 32) |
+        static_cast<std::uint64_t>(static_cast<Int>(city.id));
+    std::uint32_t hash = 0x811c9dc5;
+    for (unsigned i = 0; i < 8; ++i) {
+        hash = (hash ^ static_cast<std::uint8_t>(packed)) * 0x1000193u;
+        packed >>= 8;
+    }
+    return hash;
+}
+
+// Linux XP2 RVA 0x2bf8680
+Int Vertex::GetPlayer(const Manager* game) const {
+    if (kind == Kind::city || kind == Kind::unit) return city.owner;
+    if (kind == Kind::plot && game) {
+        const auto hex = AsPlotCoord();
+        if (const auto* plot = game->map.GetPlotAtHex(hex.x, hex.y))
+            return game->Tile(plot->location)->owner;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2bf86d0
+CityID Vertex::AsCityID() const {
+    return {static_cast<std::int16_t>(city.owner), city.id};
+}
+
+// Linux XP2 RVA 0x2bf86f0
+UnitID Vertex::AsUnitID() const {
+    return {static_cast<std::int16_t>(city.owner), city.id};
+}
+
+// Linux XP2 RVA 0x2bf8710
+PlotCoord Vertex::AsPlotCoord() const { return {city.owner, static_cast<Int>(city.id)}; }
+
+// Linux XP2 RVA 0x2bf8730
+bool Vertex::HasActiveTradingPost(Int player, const Manager& game) const {
+    if (kind != Kind::city) return false;
+    const auto* record = trade::city(game, AsCityID());
+    return record && record->HasActiveTradingPost(player, game);
+}
+
+// Linux XP2 RVA 0x2bf8780
+Edge::Edge() = default;
+
+// Linux XP2 RVA 0x2bf8cc0
+Edge::Edge(const Edge& other) { *this = other; }
+
+// Linux XP2 RVA 0x2bf9100
+Edge& Edge::operator=(const Edge& other) { return Assign(other); }
+
+// Copy the logical fields written and read by XP2. The target keeps its
+// archive binding, which is not among the transferred fields.
+// Linux XP2 RVA 0x2bf9110
+Edge& Edge::Assign(const Edge& other) {
+    id = other.id;
+    route = other.route;
+    active = other.active;
+    starts = other.starts;
+    ends = other.ends;
+    path = other.path;
+    cursor = other.cursor;
+    forward = other.forward;
+    origin = other.origin;
+    destination = other.destination;
+    return *this;
+}
+
+// Linux XP2 RVA 0x2bf9570
+std::optional<std::uint64_t>& Edge::GetAutoArchive() { return archive_id; }
+
+// Linux XP2 RVA 0x2bf84e0
+void Edge::AttachAutoArchive() {
+    archive_id = NotificationTarget{-1, 13, static_cast<std::uint32_t>(id)}.GetBits();
+}
+
+// Linux XP2 RVA 0x2bf92f0
+void Edge::Initialize(Int number, const Vertex& from, const Vertex& to) {
+    id = number;
+    origin = from;
+    destination = to;
+    AttachAutoArchive();
+}
+
+// Linux XP2 RVA 0x2bfcc80
+Int Edge::GetID() const { return id; }
+
+// Linux XP2 RVA 0x2bf91c0
+bool Edge::IsValid() const { return id != -1 && origin.IsValid() && destination.IsValid(); }
+
+// Linux XP2 RVA 0x2bf9460
+void Edge::AddNewPath(const Path& value) {
+    path.clear();
+    path = value;
+}
 
 // Linux XP2 RVA 0x2bf9740
 Graph::Graph() = default;
@@ -825,7 +997,8 @@ bool Graph::Validate() const {
         const auto& edge = edges[i];
         const auto found = by_id.find(edge.id);
         if (found == by_id.end() || found->second != i) return false;
-        const Vertex from(edge.origin), to(edge.destination);
+        const auto& from = edge.origin;
+        const auto& to = edge.destination;
         if (position(outgoing, from, to) != i || position(incoming, to, from) != i) return false;
     }
     auto count = [](const Adjacency& index) {
@@ -857,9 +1030,10 @@ Edge* Graph::EditEdge(CityID from, CityID to) {
 Edge* Graph::AddEdge(Vertex from, Vertex to) {
     if (GetEdge(from, to)) return nullptr;
     const auto i = edges.size();
-    auto& edge = edges.emplace_back(Edge{next_id, from.city, to.city});
+    auto& edge = edges.emplace_back();
+    edge.Initialize(next_id, from, to);
     next_id = add(next_id, 1);
-    by_id[edge.id] = i;
+    by_id[edge.GetID()] = i;
     outgoing[from][to] = i;
     incoming[to][from] = i;
     return &edge;
@@ -876,15 +1050,15 @@ bool Graph::RemoveEdgeByID(Int id) {
     if (found == by_id.end()) return false;
     const auto i = found->second;
     const auto& edge = edges.at(i);
-    outgoing[Vertex(edge.origin)].erase(Vertex(edge.destination));
-    incoming[Vertex(edge.destination)].erase(Vertex(edge.origin));
+    outgoing[edge.origin].erase(edge.destination);
+    incoming[edge.destination].erase(edge.origin);
     by_id.erase(found);
     edges.erase(edges.begin() + i);
     for (auto j = i; j < edges.size(); ++j) {
         const auto& shifted = edges[j];
         by_id[shifted.id] = j;
-        outgoing[Vertex(shifted.origin)][Vertex(shifted.destination)] = j;
-        incoming[Vertex(shifted.destination)][Vertex(shifted.origin)] = j;
+        outgoing[shifted.origin][shifted.destination] = j;
+        incoming[shifted.destination][shifted.origin] = j;
     }
     return true;
 }
@@ -893,7 +1067,7 @@ bool Graph::RemoveEdgeByID(Int id) {
 void Graph::AddPath(CityID from, CityID to, const Path& path) {
     auto* edge = EditEdge(Vertex(from), Vertex(to));
     if (!edge) edge = AddEdge(Vertex(from), Vertex(to));
-    if (edge) edge->path = path;
+    if (edge) edge->AddNewPath(path);
 }
 
 // Linux XP2 RVA 0x2bfb680
@@ -1008,8 +1182,8 @@ bool Graph::RemoveRouteByCityPair(CityID from, CityID to, Route& removed) {
 namespace {
 void copy_removed(Edge& edge, Route& removed) {
     removed = edge.route;
-    removed.origin = edge.origin;
-    removed.destination = edge.destination;
+    removed.origin = edge.origin.AsCityID();
+    removed.destination = edge.destination.AsCityID();
     edge.RemoveCurrentRoute();
 }
 } // namespace
@@ -1027,21 +1201,21 @@ void Graph::RemoveRouteByUnit(UnitID unit, Route& removed) {
 // Linux XP2 RVA 0x2bf9f00
 void Graph::RemoveRoutesByCity(CityID key, std::vector<Route>& removed) {
     for (auto& edge : edges)
-        if (edge.active && (edge.origin == key || edge.destination == key))
+        if (edge.active && (edge.origin == Vertex(key) || edge.destination == Vertex(key)))
             copy_removed(edge, removed.emplace_back());
 }
 
 // Linux XP2 RVA 0x2bfa0c0
 void Graph::RemoveRoutesByPlayer(Int player, std::vector<Route>& removed) {
     for (auto& edge : edges)
-        if (edge.active && (edge.origin.owner == player || edge.destination.owner == player))
+        if (edge.active && (edge.origin.GetPlayer() == player || edge.destination.GetPlayer() == player))
             copy_removed(edge, removed.emplace_back());
 }
 
 // Linux XP2 RVA 0x2bf9c20
 void Graph::RemoveRoutesByPlayerPair(Int from, Int to, std::vector<Route>& removed) {
     for (auto& edge : edges) {
-        if (edge.origin.owner != from || edge.destination.owner != to || !edge.active) continue;
+        if (edge.origin.GetPlayer() != from || edge.destination.GetPlayer() != to || !edge.active) continue;
         copy_removed(edge, removed.emplace_back());
     }
 }
@@ -1525,13 +1699,13 @@ void Manager::OnCityDestroyed(const CityTrade* destroyed) {
         }
     }
     if (!map.IsPlot(target)) return;
-    for (auto& unit : players.at(destroyed->key.owner).units) {
+    players.at(destroyed->key.owner).ForEachUnit([&](Unit& unit) {
         if (unit.plot != destroyed->plot || !unit.definition || !unit.trader || unit.IsOnActiveRoute(this))
-            continue;
+            return;
         place(*this, unit, target, 0);
         if (effects.reset_operations) effects.reset_operations(unit.key);
         unit.can_move = false;
-    }
+    });
 }
 
 // Linux XP2 RVA 0x2c0c600
@@ -1553,10 +1727,10 @@ void Manager::OnWarDeclared(const Player* first, const Player* second, Int, bool
 
 // Linux XP2 RVA 0x2b95c50
 void Manager::DoTurnActivate(Int owner) {
-    for (const auto& unit : players.at(owner).units) {
+    players.at(owner).ForEachUnit([&](const Unit& unit) {
         if (!unit.delayed_death && unit.definition && unit.trader && !unit.IsOnActiveRoute(this))
             UpdatePathsForIdleTrader(unit);
-    }
+    });
 }
 
 // Linux XP2 RVA 0x2c07d30
@@ -1789,7 +1963,7 @@ void Manager::PlunderTrader(UnitID actor, Unit& trader, Int recipient) {
     Int amount = 0;
     if (trader.IsOnActiveRoute(this)) {
         const Int plot = trader.plot;
-        const auto from = trader.origin, to = trader.destination;
+        const auto from = trader.GetLastOriginTradeCity(), to = trader.GetLastDestinationTradeCity();
         if (!HasOutgoingRoute(from, to)) return;
         Route removed;
         graph.RemoveRouteByCityPair(from, to, removed);
@@ -1860,10 +2034,10 @@ void Manager::CleanupRemovedRoute(const Route& route, bool relocate, Int reason)
     if (path) UpdateCitiesAlongPath(*path, from.owner, -1);
     if (game_signals) game_signals->resource_traded.Emit(route.GetResourceTypeAttached(), to, from);
     if (effects.resource) effects.resource(route.GetResourceTypeAttached(), to, from);
-    auto it = std::ranges::find_if(player.units, [&](const Unit& u) { return u.key.id == route.GetTraderUnit().id; });
-    if (it != player.units.end() && relocate && map.IsPlot(it->plot) && !it->dead && !it->delayed_death) {
+    auto* trader = player.FindUnit({from.owner, route.GetTraderUnit().id});
+    if (trader && relocate && map.IsPlot(trader->plot) && !trader->dead && !trader->delayed_death) {
         const auto* origin = city(*this, from);
-        RelocateTrader(&*it, origin && !origin->delayed_death ? origin->plot : -1);
+        RelocateTrader(trader, origin && !origin->delayed_death ? origin->plot : -1);
     }
     if (game_signals) game_signals->route_ended.Emit(from.owner, to.owner);
     if (effects.ended) effects.ended(route, reason == 0);

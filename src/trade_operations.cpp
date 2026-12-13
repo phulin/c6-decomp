@@ -32,9 +32,8 @@ trade::CityID city_at(const trade::Manager& game, PlotCoord location) {
 }
 
 trade::Unit& component(World& world, trade::UnitID key) {
-    auto& units = world.trade.players.at(key.owner).units;
-    const auto found = std::ranges::find(units, key, &trade::Unit::key);
-    if (found == units.end()) throw std::logic_error("missing live unit trade component");
+    auto* found = world.trade.players.at(key.owner).FindUnit(key);
+    if (!found) throw std::logic_error("missing live unit trade component");
     return *found;
 }
 

@@ -38,7 +38,10 @@ struct TradePathCacheData {
 };
 
 struct MovementPathFinder final : movement::PathCallbacks {
-    explicit MovementPathFinder(movement::Grid grid) : search(grid, {}, this) {}
+    MovementPathFinder();
+    explicit MovementPathFinder(movement::Grid grid);
+    void Initialize(const movement::InitializationParameters&);
+    void Uninitialize();
     movement::TwoLayer search;
     const Manager* game = nullptr;
     Int owner = -1;

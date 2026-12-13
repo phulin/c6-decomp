@@ -314,12 +314,12 @@ void FormCorps::Start(Actor& actor, const Command& cmd) {
 
 // Linux XP2 RVA 0x20214f0
 Hash GetUnitCount(const movement::Formation& group) {
-    return static_cast<Hash>(group.members.size());
+    return static_cast<Hash>(group.GetUnits().size());
 }
 
 // Linux XP2 RVA 0x2424880
 Hash GetUnitID(const movement::Formation& group, Hash index) {
-    return index < GetUnitCount(group) ? group.members[index] : UINT32_MAX;
+    return index < GetUnitCount(group) ? group.GetUnits()[index] : UINT32_MAX;
 }
 
 // Linux XP2 RVA 0x2c28340
@@ -350,7 +350,7 @@ bool State::CanAddUnit(Int owner, Hash group, const Unit* candidate) const {
     if (!candidate) return false;
     const auto& grants = lifetime.world.grants;
     const auto& player = grants.players.at(owner);
-    const auto& members = player.movement.formations.at(group).members;
+    const auto& members = player.movement.formations.at(group).GetUnits();
     if (members.empty()) return true;
     const auto& first = player.units.at(members.front());
     const auto& source = grants.players.at(candidate->owner);
@@ -495,3 +495,132 @@ void ExitFormation::Start(Actor& actor, const Command& cmd) {
 }
 
 } // namespace c6::formation_commands
+
+namespace c6::movement {
+
+// Linux XP2 RVA 0x293b6f0
+Formation::Formation() = default;
+
+// Linux XP2 RVA 0x293c040
+void Formation::Initialize(std::int32_t player) {
+    location.SetInvalid();
+    members.clear();
+    embarked = false;
+    can_embark = false;
+    can_attack = false;
+    has_moved = false;
+    moved_into_zoc = false;
+    evaluating = false;
+    owner = player;
+    remaining_q8 = 0;
+}
+
+// Linux XP2 RVA 0x2a54680
+Id Formation::GetID() const { return id; }
+
+// Linux XP2 RVA 0x26b0cb0
+std::int32_t Formation::GetOwner() const { return owner; }
+
+// Linux XP2 RVA 0x293de70
+NotificationTarget Formation::GetComponentID() const {
+    return {static_cast<std::int16_t>(owner), 44, id};
+}
+
+// Only the logical component identity is retained.
+// Linux XP2 RVA 0x26b0d30
+std::optional<std::uint64_t>& Formation::GetAutoArchive() { return archive_id; }
+
+// Linux XP2 RVA 0x293da40
+void Formation::PostAutoArchiveCreate(initialization::StartingGrants& grants) {
+    archive_id = GetComponentID().GetBits();
+    auto& player = grants.players.at(GetOwner());
+    for (const auto member : members) {
+        if (const auto* unit = player.FindByID(member))
+            formation_commands::SetFormation(player.movement.units.at(unit->id), id);
+    }
+}
+
+// Linux XP2 RVA 0x28e1300
+const PlotCoord& Formation::GetLocation() const { return location; }
+
+// Linux XP2 RVA 0x2021500
+const std::vector<Id>& Formation::GetUnits() const { return members; }
+
+// Linux XP2 RVA 0x293d650
+std::int32_t Formation::GetBarbarianTribeIndex(initialization::StartingGrants& grants) const {
+    for (const auto member : members) {
+        const auto* unit = grants.players.at(owner).FindByID(member);
+        if (!unit) throw std::logic_error("missing formation member");
+        if (unit->IsBarbarian(grants.game)) return unit->GetBarbarianTribeIndex();
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2beefa0
+bool Formation::CanEmbark() const { return can_embark; }
+
+// Linux XP2 RVA 0x293ce00
+bool Formation::IncludesUnitOfClass(initialization::StartingGrants& grants, std::int32_t type) const {
+    for (const auto member : members) {
+        const auto* unit = grants.players.at(owner).FindByID(member);
+        if (!unit) throw std::logic_error("missing formation member");
+        if (harvest::GetFormationClass(grants, *unit) == type) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x293ce70
+bool Formation::IncludesRangedCombatUnits() const { return includes_ranged; }
+
+// Linux XP2 RVA 0x293ce80
+bool Formation::IncludesReligiousCombatUnits(initialization::StartingGrants& grants) const {
+    auto& player = grants.players.at(owner);
+    for (const auto member : members) {
+        auto* unit = player.FindByID(member);
+        if (unit && unit->GetReligion().GetReligiousStrength(player.movement.units.at(unit->id)) > 0)
+            return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2b04dd0
+Formations::Formations(std::int32_t player) : owner(player) {}
+
+// Linux XP2 RVA 0x2b04e00
+void Formations::Initialize(std::int32_t player) { owner = player; }
+
+// Linux XP2 RVA 0x2b04df0
+void Formations::Reset() {
+    clear();
+    slots = {};
+}
+
+// Linux XP2 RVA 0x2b04e10
+void Formations::Uninitialize() { Reset(); }
+
+// Linux XP2 RVA 0x2b04ed0
+Formation* Formations::CreateAt(Id key) {
+    // AddAt returns the occupied slot unchanged. A new instance receives its
+    // identity from the subsequent archive load, not from the slot selector.
+    const auto slot = key & 0xffff;
+    auto existing = lower_bound(slot);
+    if (existing != end() && (existing->first & 0xffff) == slot) return &existing->second;
+    slots.ReserveSlot(size(), key);
+    return &try_emplace(key).first->second;
+}
+
+// Linux XP2 RVA 0x2b04f10
+const Formation* Formations::Find(Id key) const {
+    if (key == UINT32_MAX) return nullptr;
+    const auto slot = key & 0xffff;
+    const auto it = lower_bound(slot);
+    return it != end() && (it->first & 0xffff) == slot ? &it->second : nullptr;
+}
+
+// Linux XP2 RVA 0x2ba1850
+Formations::List::iterator Formations::Begin() { return begin(); }
+
+// Linux XP2 RVA 0x2ba1840
+Formations::List::iterator Formations::End() { return end(); }
+
+} // namespace c6::movement

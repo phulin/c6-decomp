@@ -19,7 +19,7 @@ rva	implementation	test	status	limits
 0x2a4e7f0	c6::initialization::UnitContainer::AddUnit	tests/starting_grants.cpp test_layers	implemented	-
 0x2a4e820	c6::initialization::UnitContainer::RemoveUnit	tests/starting_grants.cpp test_layers	implemented	-
 0x2a76c10	c6::initialization::StartingGrants::SetAllCivicsByPreviousEra	tests/starting_grants.cpp test_previous	implemented	Subscribers supplied.
-0x2b04e20	c6::initialization::StartingGrants::CreateFormation	tests/starting_grants.cpp test_formation_attachment, test_unit_creation	implemented	New formations use the roster and location maps. Bind formation_commands::State for reattachment and its subscribers.
+0x2b04e20	c6::initialization::StartingGrants::CreateFormation	tests/starting_grants.cpp test_formation_attachment, test_unit_creation	implemented	The movement roster owns formations and their locations. Bind formation_commands::State for reattachment and its subscribers.
 0x2b2b000	c6::initialization::StartingGrants::InitializeStartingState	tests/starting_grants.cpp test_tracked_grants, test_upgrade, test_minor, test_boosts_and_balances, test_recorded_start	implemented	Live stats binding for tracked diplomatic victory points, otherwise the grants observer receives the delta. Era rows and initial positions supplied.
 0x2b2bae0	c6::initialization::StartingGrants::BoostCivics	tests/starting_grants.cpp test_boosts_and_balances	implemented	Uses the existing civic boost callee, which omits source reports.
 0x2b2bb90	c6::initialization::StartingGrants::BoostTechs	tests/starting_grants.cpp test_boosts_and_balances	implemented	Technology boost effects bound per player.

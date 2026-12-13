@@ -1,4 +1,7 @@
 #include "c6/unit_lifetime.hpp"
+#include "c6/routes.hpp"
+#include "c6/terrain.hpp"
+#include "c6/visibility.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -46,7 +49,8 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         cities.plots.resize(map.GetPlotCount());
         cities.dispatch = [&](Step step, auto*, StartingUnit* unit, Id) {
             if (step == Step::delayed_death) {
-                check(unit->operations.IsDelayedDeath() && unit->health.delayed_death, "flags before signal");
+                check(unit->operations.IsDelayedDeath() && unit->health.delayed_death &&
+                      unit->GetTrade().delayed_death, "flags before signal");
                 deaths.push_back(unit->id);
             }
         };
@@ -95,6 +99,273 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     }
 };
 
+void test_component() {
+    Fixture f;
+    components::Context context;
+    components::XP2Game xp2(context, [](auto, auto) { return components::Factory{}; });
+    xp2.RegisterComponents();
+    check(xp2.unit_manager_index == 0 && xp2.unit_manager_hash == init::MakeHash("UnitManager") &&
+          xp2.factories.at(xp2.unit_manager_index).hash == xp2.unit_manager_hash,
+          "XP2 registration records the unit factory");
+    components::Game game(context, {});
+    check(!Manager::Get(game) && !Manager::Edit(game) && !f.manager.game, "no registered manager");
+    game.RegisterComponent("Other", {});
+    Manager::RegisterComponent(game, "UnitManager", [&] { return Manager::CreateComponent(f.cities); });
+    check(game.unit_manager_index == 1 && game.unit_manager_hash == init::MakeHash("UnitManager") &&
+          !Manager::Get(game), "register captures hash and actual component index");
+    auto created = Manager::CreateComponent(f.cities);
+    check(created && !created->game && &created->world == &f.cities, "factory binds world");
+    game.live.push_back({0, "Other", {}, {}});
+    game.live.push_back({game.unit_manager_hash, "UnitManager", {}, game.factories[1].create()});
+    auto* manager = Manager::Edit(game);
+    check(manager && Manager::Get(game) == manager, "both lookups resolve the same object");
+    manager->Initialize(&game);
+    manager->Uninitialize();
+    check(manager->game == &game, "uninitialization leaves the parent attached");
+    manager->Reset();
+    check(manager->game == &game, "reset uses the saved parent");
+    f.game.components = &game;
+    created->Initialize();
+    check(created->game == &game, "factory adapter binds active game");
+
+    auto& unit = f.add(0);
+    auto& roster = f.grants.players.at(0).movement;
+    auto& moving = roster.units.at(first);
+    auto& group = roster.formations.at(first);
+    f.events.clear();
+    manager->ChangeMovesRemaining(unit, -1);
+    check(moving.remaining_q8 == 256 && group.remaining_q8 == 256 && f.events.size() == 2,
+          "whole movement change reaches unit and formation");
+    manager->ChangeMovesRemaining(unit, 1 << 24);
+    check(moving.remaining_q8 == 256 && f.events.size() == 2, "Q8 conversion wraps before dispatch");
+    moving.needs_attention = true;
+    manager->FinishMoves(unit);
+    check(!moving.remaining_q8 && !moving.needs_attention && !group.remaining_q8 && f.events.size() == 5 &&
+          f.events[3].type == movement::EventType::unit_exhausted && !f.gameplay.calls,
+          "finish dispatch reports exhaustion before group synchronization");
+    manager->FinishMoves(unit);
+    check(f.events.size() == 5, "finishing an exhausted unit is silent");
+}
+
+void test_formations() {
+    Fixture f;
+    f.processor.players[0].valid = true;
+    f.grants.types[0].formation_class = 0x9ad485f8;
+    f.grants.types[1].formation_class = 0xc2510aa7;
+    f.grants.types[1].trader = true;
+    auto& one = f.add(0);
+    auto& two = f.add(0, {6, 6}, 1);
+    auto& player = f.grants.players.at(0);
+    auto& groups = player.movement.formations;
+    auto& group = groups.at(first);
+    check(group.GetOwner() == 0 && group.GetID() == first && group.GetLocation() == center &&
+          group.GetComponentID() == Component{0, 44, first} &&
+          group.GetAutoArchive() == group.GetComponentID().GetBits() &&
+          &group.GetUnits() == &group.members && group.GetUnits() == std::vector{first},
+          "creation attaches the archive ID after adding the member");
+    check(&two.GetTrade() == &two.trade && two.GetTrade().key == trade::UnitID{0, second} &&
+          two.GetTrade().trader && !one.GetTrade().trader &&
+          two.GetTrade().plot == f.map.GetPlotIndex({6, 6}), "unit owns its trade component");
+    group.members.push_back(second);
+    auto& mover = player.movement.units.at(second);
+    mover.can_embark = true;
+    mover.ranged_combat = 10;
+    check(!group.CanEmbark() && !group.IncludesRangedCombatUnits(), "cached flags before refresh");
+    player.movement.UpdateAttributes(first, f);
+    check(group.CanEmbark() && group.IncludesRangedCombatUnits() &&
+          group.IncludesUnitOfClass(f.grants, 2) && !group.IncludesUnitOfClass(f.grants, 4),
+          "class scan and cached ranged and embark flags");
+    one.barbarian_tribe = 3;
+    two.barbarian_tribe = 7;
+    check(group.GetBarbarianTribeIndex(f.grants) == -1, "ordinary member's tribe ignored");
+    f.config.slots[0].level = init::barbarian;
+    check(group.GetBarbarianTribeIndex(f.grants) == 3, "first barbarian wins");
+    one.barbarian_tribe = -1;
+    check(group.GetBarbarianTribeIndex(f.grants) == -1, "negative first tribe still terminates search");
+    group.members.insert(group.members.begin(), third);
+    mover.religious_strength = -1;
+    check(!group.IncludesReligiousCombatUnits(f.grants), "missing and nonpositive members skipped");
+    mover.religious_strength = 1;
+    check(group.IncludesReligiousCombatUnits(f.grants), "live positive religious strength");
+
+    movement::Formations list(3);
+    check(list.owner == 3 && list.Begin() == list.End(), "new empty collection");
+    auto* high = list.CreateAt(0x10006);
+    check(high && high->GetID() == UINT32_MAX && high->GetOwner() == 0 && high->GetDomain() == 0 &&
+          high->GetUnits().empty() && !high->GetLocation().IsValid() && !high->GetAutoArchive(),
+          "sparse slot constructs defaults before archive data");
+    high->id = 0x10006;
+    high->domain = 2;
+    high->members = {1, 2};
+    high->includes_ranged = high->ignores_zoc = high->can_capture = true;
+    high->has_moved = high->moved_into_zoc = high->evaluating = true;
+    high->can_embark = high->embarked = high->can_attack = true;
+    high->remaining_q8 = 128;
+    high->location = center;
+    high->Initialize(3);
+    check(high->GetOwner() == 3 && high->GetID() == 0x10006 && high->GetUnits().empty() &&
+          !high->GetLocation().IsValid() && !high->remaining_q8 && !high->HasMoved() &&
+          !high->HasMovedIntoZOC() && !high->evaluating && !high->CanAttack() &&
+          !high->CanEmbark() && !high->IsEmbarked() && high->IncludesRangedCombatUnits() &&
+          high->IgnoresZOC() && high->CanCapture() && high->GetDomain() == 2,
+          "initialize clears only the six flags written by XP2");
+    list.Initialize(5);
+    auto* low = list.CreateAt(0x30000);
+    check(list.owner == 5 && list.size() == 2 && &list.Begin()->second == low &&
+          &std::prev(list.End())->second == high && list.Find(6) == high &&
+          list.CreateAt(0xabcd0006) == high && !list.Find(4) && !list.Find(UINT32_MAX),
+          "rebinding retains entries, low-word lookup and slot traversal");
+    check(list.slots.Allocate(list.size()) == 0x10001, "sparse gaps kept ahead of fresh slots");
+    list.Reset();
+    check(list.owner == 5 && list.empty() && !list.slots.serial && list.slots.released.empty(),
+          "reset clears slots while retaining parent");
+    list.CreateAt(1);
+    list.Uninitialize();
+    check(list.owner == 5 && list.Begin() == list.End(), "uninitialize delegates to reset");
+}
+
+void test_archive_links() {
+    Fixture f;
+    auto& manager = f.manager;
+    auto& roster = f.grants.State(0);
+    auto* unit = roster.CreateAt(second);
+    check(unit && roster.CreateAt(1) == unit && !unit->GetAutoArchive() && !roster.peak_units,
+          "unit slot reserved without normal grants");
+    auto& moving = roster.movement.units.at(second);
+    moving.formation = first;
+    unit->PostAutoArchiveCreate(f.grants);
+    check(unit->GetAutoArchive() == Component{0, 1, second}.GetBits() && !moving.formation,
+          "missing group invalidates imported link");
+    auto* group = manager.CreateFormation({0, 44, first}, [](movement::Formation& loaded) {
+        loaded.id = first;
+        loaded.owner = 0;
+        loaded.location = center;
+        loaded.members = {third, second};
+        loaded.remaining_q8 = 317;
+    });
+    check(group && moving.formation == first && group->remaining_q8 == 317 &&
+          group->GetAutoArchive() == Component{0, 44, first}.GetBits(),
+          "group restoration skips missing member without recomputing movement");
+    moving.formation.reset();
+    group->PostAutoArchiveCreate(f.grants);
+    check(moving.formation == first, "group repair reaches an existing member");
+    auto* added = manager.CreateUnit({0, 1, third}, [](StartingUnit& restored, movement::Unit& state) {
+        restored.type = 1;
+        state.formation = 0x550000;
+        state.remaining_q8 = 258;
+    });
+    check(added && added->GetAutoArchive() == Component{0, 1, third}.GetBits() &&
+          roster.movement.units.at(third).formation == first && !roster.peak_units && f.events.empty(),
+          "unit restoration repairs a stale generation without normal initialization");
+    check(!manager.DestroyUnit(Component{0, 1, 77}) && manager.DestroyUnit(Component{0, 1, third}) &&
+          !roster.FindByID(third) && group->GetUnits() == std::vector{second},
+          "archive destruction uses the immediate kill path");
+    moving.formation.reset();
+    check(manager.DestroyFormation({0, 44, 0}) && !manager.DestroyFormation({0, 44, first}) &&
+          roster.movement.formations.empty() && !f.gameplay.calls, "group destruction by slot");
+}
+
+void test_path_projection() {
+    Fixture f;
+    auto& unit = f.add(0);
+    auto& moving = f.grants.players.at(0).movement.units.at(first);
+    const Component key = GetComponentID(unit);
+    const auto dest = f.map.GetPlotIndex({12, 6});
+    const auto from = f.map.GetPlotIndex(center);
+    visibility::Instance sight;
+    sight.Initialize(nullptr, 0, 16, 14, true, false);
+    std::vector<terrain::Edges> edges(f.map.GetPlotCount());
+    edges.at(from).river_count = 1;
+    edges.at(from).river_crossings = 1 << f.map.GetDirectionToPlot(center, {8, 6});
+    routes::Area mountains{true};
+    routes::Manager portals(f.map, {[&](const auto&) { return &mountains; }});
+    portals.Initialize(f.map, [](auto) {});
+    portals.AddPortalAtPlot({8, 6}, {9, 6});
+    portals.AddPortalAtPlot({12, 6}, {11, 6});
+    std::vector<Id> crossings{4};
+    std::vector<MovementNode> nodes(1);
+    check(nodes[0].exit_source == -1 && nodes[0].entry_source == -1 &&
+          nodes[0].result.GetLocation() == PlotCoord{-1, -1}, "empty movement node");
+    nodes[0].Copy({123, 9, 3, 2, 5});
+    check(nodes[0].result.GetLocation() == PlotCoord{2, 5} && nodes[0].result.data1_q8 == 123 &&
+          nodes[0].result.data2 == 9 && nodes[0].result.flags == 3, "copy preserves result metadata");
+    Hash observed = 0;
+    Id result = -1;
+    PathInputs inputs{sight, edges, portals, [&](skip_turn::PathCache* output, PlotCoord p, Hash flags) {
+        check(p == PlotCoord{12, 6}, "destination forwarded");
+        observed = flags;
+        if (result != 2) output->path = {{0, 2, 1, 12, 6}, {8, 1, 0, 8, 6}, {250, 1, 0, 7, 6}};
+        return result;
+    }};
+    check(!f.manager.GetMoveToPath(key, UINT32_MAX, nodes, crossings, inputs) && crossings.empty() &&
+          nodes.size() == 1 && !observed, "invalid plot clears only obstacles");
+    check(!f.manager.GetMoveToPath({0, 1, second}, dest, nodes, crossings, inputs) && nodes.empty() &&
+          !observed, "missing unit clears nodes without testing movement");
+    moving.can_attack = true;
+    moving.attacks_remaining = 1;
+    check(!f.manager.GetMoveToPath(key, dest, nodes, crossings, inputs) && nodes.empty() &&
+          observed == 0x4010, "negative search result rejected with attack enabled");
+    moving.attacks_remaining = 0;
+    result = 2;
+    check(f.manager.GetMoveToPath(key, dest, nodes, crossings, inputs) && nodes.empty() &&
+          observed == 0x4000, "positive search may have no nodes");
+    result = 1;
+    check(f.manager.GetMoveToPath(key, dest, nodes, crossings, inputs) && nodes.size() == 3 &&
+          crossings.empty() && nodes[1].exit_source == -1, "unrevealed obstacles suppressed");
+    sight.SetGroupRevealed(visibility::combined, from + 1, true);
+    check(f.manager.GetMoveToPath(key, dest, nodes, crossings, inputs) && crossings == std::vector{from} &&
+          nodes[1].exit_source == from + 2 && nodes[0].entry_source == dest - 1 &&
+          nodes[2].entry_source == -1 && nodes[0].result.flags == 1 && !f.gameplay.calls,
+          "revealed far bank and nonadjacent portal sources follow reverse path storage");
+
+    struct Preview : skip_turn::Effects {
+        std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
+        void Send(Id, Hash, skip_turn::Event) override { throw std::logic_error("unexpected order event"); }
+        void ProcessPending() override {}
+        void UpdateEndTurnBlockingState(Id) override {}
+    } preview;
+    auto& player = f.grants.players.at(0).movement;
+    skip_turn::FormationState state{player.formations.at(*moving.formation), center, {}};
+    skip_turn::PathCache active;
+    active.path = {{3, 4, 0, 1, 2}};
+    skip_turn::Context context{};
+    context.unit_id = unit.id;
+    context.player_human = true;
+    context.plot_unit_limit = 1;
+    context.map = &f.map;
+    context.visible_to_owner = [](const auto&) { return true; };
+    skip_turn::MoveServices services{player, f};
+    services.validate = [](const auto&, auto, auto, auto*, auto, auto) { return 1; };
+    movement::TwoLayer finder{{16, 14, true, false}, {false, true}};
+    services.finder = &finder;
+    auto& query = finder.path.queries;
+    query.is_automated = [](auto) { return false; };
+    query.visible = query.revealed = [](auto) { return true; };
+    query.mountain = query.impassable = query.water = query.canyon = [](auto) { return false; };
+    query.placement = [](auto, auto) { return 1; };
+    query.friendly_count = [](auto p) { return unsigned(p == center); };
+    query.occupants = [](auto) { return movement::PathOccupants{-1, {}, false, false}; };
+    query.feature = [](auto) { return std::nullopt; };
+    query.plot_owner = [](auto) { return -1; };
+    query.edge = [](auto a, auto b) {
+        movement::Step step{{1, 2, 2, 2}, {16, 14, true, false}, {}, {}, {}, false, false, false, {}};
+        step.from.location = a;
+        step.to.location = b;
+        step.to.terrain_cost = 1;
+        return step;
+    };
+    query.renewal_zoc = query.slowed_by_zoc = [](auto, auto) { return false; };
+    query.portal_exits = [](auto) { return std::span<const PlotCoord>{}; };
+    skip_turn::Manager actor{moving, unit.operations, &active, context, preview, &state, &services};
+    const skip_turn::MoveExecution move(actor);
+    inputs.test_move = [&](auto* output, auto p, auto flags) { return move.TestMoveTo(output, p, flags); };
+    check(f.manager.GetMoveToPath(key, from + 1, nodes, crossings, inputs) && nodes.size() == 2 &&
+          nodes[0].result.GetLocation() == PlotCoord{8, 6} && nodes[1].result.GetLocation() == center &&
+          crossings == std::vector{from} && active.path.size() == 1 && active.path[0].data2 == 4 &&
+          moving.remaining_q8 == 512 && state.location == center && !f.gameplay.calls,
+          "live movement search leaves the operation path and formation unchanged");
+}
+
 void test_create_at_plot() {
     Fixture f;
     auto& player = f.grants.State(0);
@@ -111,11 +382,11 @@ void test_create_at_plot() {
     };
     check(!f.manager.Create(0, 0, center.x, center.y, 42) && player.units.empty() &&
           player.movement.units.empty() && player.movement.formations.empty() &&
-          player.formation_locations.empty() && player.peak_units == 1 && f.grants.occupants.layers.empty() &&
+          player.peak_units == 1 && f.grants.occupants.layers.empty() &&
           f.deaths == std::vector<Hash>{first}, "failed placement destroys the freshly allocated unit");
     const auto* unit = f.manager.Create(0, 0, 8, 6);
     check(unit && unit->id == 0x20000 && unit->operations.location == PlotCoord{8, 6} &&
-          player.formation_locations.at(0x20000) == PlotCoord{8, 6} &&
+          player.movement.formations.at(0x20000).GetLocation() == PlotCoord{8, 6} &&
           f.grants.occupants.GetUnitCount(8, 6, 0) == 1 && f.deaths.size() == 1 &&
           origins == std::vector<Id>{42, -1} && !f.gameplay.calls,
           "success recycles both slots with new serials and preserves the city argument");
@@ -212,7 +483,7 @@ void test_lifetime() {
     check(u.health.IsDead() && u.health.delayed_death && u.operations.IsDelayedDeath() &&
           u.operations.location == init::invalid && f.grants.occupants.GetUnits(center, 0).empty() &&
           f.grants.layer_zero_counts.at(f.map.GetPlotIndex(center)) == 0 &&
-          p.movement.formations.contains(first) && p.formation_locations.at(first) == center &&
+          p.movement.formations.contains(first) && p.movement.formations.at(first).GetLocation() == center &&
           p.units.size() == 2 && f.damage_events == 2, "lethal manager damage detaches only");
     const Component parent{0, 2, third};
     m.pairings.AddChild(parent, GetComponentID(u));
@@ -220,7 +491,7 @@ void test_lifetime() {
           f.deaths == std::vector{first}, "repeat delayed kill still removes pairing");
     u.health.damage = 0;
     check(m.DoDelayedDeath(u) && !p.FindByID(first) && !p.movement.units.contains(first) &&
-          !p.movement.formations.contains(first) && !p.formation_locations.contains(first) &&
+          !p.movement.formations.contains(first) &&
           p.FindByID(second) == &survivor && p.peak_units == 2 && f.deaths.size() == 1,
           "final cleanup tests only delayed flag");
     auto& replacement = f.add(0);
@@ -230,7 +501,7 @@ void test_lifetime() {
           "reuse increments serial, slot lookup ignores high word, iteration uses slot order");
     check(m.Kill(&replacement, false, 7) && m.DestroyUnit(&survivor, false) &&
           p.units.empty() && p.movement.units.empty() && p.movement.formations.empty() &&
-          p.formation_locations.empty() && f.deaths == std::vector<Hash>{first, 0x30000, second},
+          f.deaths == std::vector<Hash>{first, 0x30000, second},
           "immediate removal of live units");
     check(f.add(0).id == 0x40001 && f.add(0).id == 0x50000 && f.add(0).id == 0x60002 &&
           f.gameplay.seed == 34 && !f.gameplay.calls, "last freed first, then unused slots, no draws");
@@ -375,6 +646,10 @@ void test_siege() {
 
 int main() {
     try {
+        test_component();
+        test_formations();
+        test_archive_links();
+        test_path_projection();
         test_create_at_plot();
         test_pairings();
         test_promotions();

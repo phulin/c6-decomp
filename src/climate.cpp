@@ -574,13 +574,12 @@ void displace(const MapEffects& effects, initialization::StartingGrants& grants,
     } else if (type.IsMakeTradeRoute()) {
         if (!effects.trade) throw std::logic_error("submerged trader requires live trade manager");
         auto& trade = *effects.trade;
-        auto& traders = trade.players.at(unit.owner).units;
-        const auto trader = std::ranges::find(traders, trade::UnitID{unit.owner, unit.id}, &trade::Unit::key);
-        if (trader == traders.end()) throw std::logic_error("missing trader component");
+        auto* trader = trade.players.at(unit.owner).FindUnit({unit.owner, unit.id});
+        if (!trader) throw std::logic_error("missing trader component");
         if (trader->IsOnActiveRoute(&trade))
             trade.CancelRoute(trader->origin, trader->destination);
         else
-            trade.RelocateTrader(&*trader, -1);
+            trade.RelocateTrader(trader, -1);
     } else {
         auto& actor = effects.operations(unit);
         skip_turn::MoveExecution move(actor);

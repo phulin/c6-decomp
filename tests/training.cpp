@@ -179,7 +179,7 @@ void CheckScout() {
         const auto& moving = p.movement.units.at(unit.id);
         const auto& group = p.movement.formations.at(196610);
         Check(unit.type == scout && unit.operations.location == center && moving.formation == 196610 &&
-              p.formation_locations.at(196610) == center && group.members.size() == 1 &&
+              p.movement.formations.at(196610).GetLocation() == center && group.members.size() == 1 &&
               group.members.front() == 196610 && moving.remaining_q8 == (buy ? 0 : 768) &&
               group.remaining_q8 == moving.remaining_q8 && group.domain == 2, "archived Scout fields");
         Check(f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u && !f.map_random.calls &&

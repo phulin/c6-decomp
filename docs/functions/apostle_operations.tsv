@@ -1,18 +1,18 @@
 rva	implementation	test	status	limits
-0x213cce0	c6::apostle_operations::Definition::IsEvangelizeBelief	tests/apostle_operations.cpp modifiers	implemented	-
-0x2273880	c6::apostle_operations::Definition::SetIsEvangelizeBelief	tests/apostle_operations.cpp modifiers	implemented	-
-0x2273950	c6::apostle_operations::Definition::SetIsLaunchInquisition	tests/apostle_operations.cpp modifiers	implemented	-
-0x23568d0	c6::apostle_operations::AdjustUnitConvertsBarbarians::Initialize	tests/apostle_operations.cpp modifiers	implemented	Resolved optional effect argument
-0x2356940	c6::apostle_operations::AdjustUnitConvertsBarbarians::Apply	tests/apostle_operations.cpp modifiers	implemented	-
-0x2356970	c6::apostle_operations::AdjustUnitConvertsBarbarians::Remove	tests/apostle_operations.cpp modifiers	implemented	-
-0x23a5520	c6::apostle_operations::AdjustInquisitionStartCharges::Initialize	tests/apostle_operations.cpp modifiers	implemented	Resolved optional effect argument
-0x23a55b0	c6::apostle_operations::AdjustInquisitionStartCharges::Apply	tests/apostle_operations.cpp modifiers	implemented	-
-0x23a55d0	c6::apostle_operations::AdjustInquisitionStartCharges::Remove	tests/apostle_operations.cpp modifiers	implemented	-
-0x23a55f0	c6::apostle_operations::AdjustInquisitionStartCharges::SupportsRemove	tests/apostle_operations.cpp modifiers	implemented	-
-0x24289b0	c6::religion::PlayerReligion::SetStartInquisitionCharges	tests/apostle_operations.cpp modifiers	implemented	-
-0x26d76c0	c6::apostle_operations::Definition::IsLaunchInquisition	tests/apostle_operations.cpp modifiers	implemented	-
-0x2b61290	c6::religion::PlayerReligion::HasLaunchedInquisition	tests/apostle_operations.cpp modifiers	implemented	-
-0x2b612a0	c6::religion::PlayerReligion::SetLaunchedInquisition	tests/apostle_operations.cpp modifiers	implemented	-
+0x213cce0	c6::apostle_operations::Definition::IsEvangelizeBelief	tests/apostle_operations.cpp apostle_modifiers	implemented	-
+0x2273880	c6::apostle_operations::Definition::SetIsEvangelizeBelief	tests/apostle_operations.cpp apostle_modifiers	implemented	-
+0x2273950	c6::apostle_operations::Definition::SetIsLaunchInquisition	tests/apostle_operations.cpp apostle_modifiers	implemented	-
+0x23568d0	c6::apostle_operations::AdjustUnitConvertsBarbarians::Initialize	tests/apostle_operations.cpp apostle_modifiers	implemented	Resolved optional effect argument
+0x2356940	c6::apostle_operations::AdjustUnitConvertsBarbarians::Apply	tests/apostle_operations.cpp apostle_modifiers	implemented	-
+0x2356970	c6::apostle_operations::AdjustUnitConvertsBarbarians::Remove	tests/apostle_operations.cpp apostle_modifiers	implemented	-
+0x23a5520	c6::apostle_operations::AdjustInquisitionStartCharges::Initialize	tests/apostle_operations.cpp apostle_modifiers	implemented	Resolved optional effect argument
+0x23a55b0	c6::apostle_operations::AdjustInquisitionStartCharges::Apply	tests/apostle_operations.cpp apostle_modifiers	implemented	-
+0x23a55d0	c6::apostle_operations::AdjustInquisitionStartCharges::Remove	tests/apostle_operations.cpp apostle_modifiers	implemented	-
+0x23a55f0	c6::apostle_operations::AdjustInquisitionStartCharges::SupportsRemove	tests/apostle_operations.cpp apostle_modifiers	implemented	-
+0x24289b0	c6::religion::PlayerReligion::SetStartInquisitionCharges	tests/apostle_operations.cpp apostle_modifiers	implemented	-
+0x26d76c0	c6::apostle_operations::Definition::IsLaunchInquisition	tests/apostle_operations.cpp apostle_modifiers	implemented	-
+0x2b61290	c6::religion::PlayerReligion::HasLaunchedInquisition	tests/apostle_operations.cpp apostle_modifiers	implemented	-
+0x2b612a0	c6::religion::PlayerReligion::SetLaunchedInquisition	tests/apostle_operations.cpp apostle_modifiers	implemented	-
 0x2d9b280	c6::apostle_operations::ConvertBarbarians::Register	tests/apostle_operations.cpp registration	implemented	-
 0x2d9b2b0	c6::apostle_operations::ConvertBarbarians::Create	tests/apostle_operations.cpp registration	implemented	-
 0x2d9b2f0	c6::apostle_operations::ConvertBarbarians::GetOperationType	tests/apostle_operations.cpp registration	implemented	-
@@ -34,4 +34,4 @@ rva	implementation	test	status	limits
 0x2da0070	c6::apostle_operations::LaunchInquisition::CanStart	tests/apostle_operations.cpp admission	implemented	Supplied unit definition flags, untranslated failure reasons
 0x2da0200	c6::apostle_operations::LaunchInquisition::Start	tests/apostle_operations.cpp inquisition, requests	implemented	Supplied visibility and subscribers
 0x2da03e0	c6::apostle_operations::LaunchInquisition::GetOperationHash	tests/apostle_operations.cpp registration	implemented	-
-0x2da03f0	c6::religion::PlayerReligion::GetStartInquisitionCharges	tests/apostle_operations.cpp modifiers	implemented	-
+0x2da03f0	c6::religion::PlayerReligion::GetStartInquisitionCharges	tests/apostle_operations.cpp apostle_modifiers	implemented	-

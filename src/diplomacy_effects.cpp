@@ -808,10 +808,10 @@ bool DiplomacyTradeRelations::Apply(Int other, Int id) {
 // Linux XP2 RVA 0x23ad280
 bool DiplomacyTradeRelations::HasTraderWaitingToRenew(Int first, Int second) const {
     const auto* game = context->relations.trade;
-    for (const auto& unit : game->players.at(first).units)
-        if (unit.type_hash == 0xe2be9ece /* UNIT_TRADER */ && !unit.IsOnActiveRoute(game) &&
-            unit.GetLastDestinationTradeCity().owner == second) return true;
-    return false;
+    return game->players.at(first).AnyUnit([&](const trade::Unit& unit) {
+        return unit.type_hash == 0xe2be9ece /* UNIT_TRADER */ && !unit.IsOnActiveRoute(game) &&
+            unit.GetLastDestinationTradeCity().owner == second;
+    });
 }
 
 // Linux XP2 RVA 0x23ad380

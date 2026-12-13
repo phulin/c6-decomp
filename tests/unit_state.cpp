@@ -41,9 +41,12 @@ void unit_identity() {
     loaded.InitializeDefinition(grants, 99);
     check(loaded.GetType() == -1 && !loaded.GetDefinition(grants), "unknown key clears previous link");
     loaded.type = static_cast<Id>(0xf1324321u);
+    grants.types[1].trader = true;
+    loaded.trade.IncrementPlunderImmunity(2);
     loaded.InitializePostLoad(grants);
-    check(loaded.GetType() == 1 && loaded.GetDefinition(grants) == &grants.types[1],
-          "post-load uses the unsigned key");
+    check(loaded.GetType() == 1 && loaded.GetDefinition(grants) == &grants.types[1] &&
+          loaded.GetTrade().type_hash == 0xf1324321 && loaded.GetTrade().trader &&
+          loaded.GetTrade().IsImmuneToPlunder(2), "post-load resolves the trader without resetting it");
     f.unchanged_rng();
 }
 

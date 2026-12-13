@@ -13,7 +13,7 @@ rva	implementation	test	status	limits
 0x2b96bb0	c6::trade::Manager::GetYieldBonusForProgressDifference	tests/trade.cpp modifiers	implemented	Completed tech and civic counts exclude repeats.
 0x2be3b70	c6::trade::Manager::CalculateTradeRouteOriginYield	tests/trade.cpp preview	implemented	Player trade factors in Q8 and resolved component inputs.
 0x2be4120	c6::trade::Manager::CalculateTradeRouteDestinationYield	tests/trade.cpp preview	implemented	Player trade factors in Q8 and resolved component inputs.
-0x2bf9210	c6::trade::Edge::AdvancePathToNextPlot	tests/trade.cpp graph	implemented	Initialized city vertices. Nonempty routes require at least two nodes and an in-range cursor.
+0x2bf9210	c6::trade::Edge::AdvancePathToNextPlot	tests/trade.cpp graph	implemented	Valid ID and both endpoint tags required. Nonempty routes require at least two nodes and an in-range cursor.
 0x2bf9350	c6::trade::Edge::AddNewRoute	tests/trade.cpp graph	implemented	-
 0x2bf9400	c6::trade::Edge::RemoveCurrentRoute	tests/trade.cpp graph	implemented	-
 0x2bf94a0	c6::trade::Edge::AddNewPathFromCacheResult	tests/trade.cpp graph	implemented	Destination-first nodes from the trade search or a cache override.
@@ -32,9 +32,9 @@ rva	implementation	test	status	limits
 0x2bfb9a0	c6::trade::Graph::GetRoute(Vertex, Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only.
 0x2bfbb70	c6::trade::Graph::AddPath	tests/trade.cpp graph	implemented	City vertices only.
 0x2bfbc50	c6::trade::Graph::GetPath	tests/trade.cpp graph, activation	implemented	City vertices only.
-0x2bfc240	c6::trade::Graph::GetEdge(Vertex, Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfc340	c6::trade::Graph::EditEdge(Vertex, Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfc440	c6::trade::Graph::AddEdge(Vertex, Vertex)	tests/trade.cpp graph_indexes	implemented	City vertices only. Three indexes refer to edge positions in a deque.
+0x2bfc240	c6::trade::Graph::GetEdge(Vertex, Vertex)	tests/trade.cpp graph_indexes, vertices	implemented	Tagged endpoint lookup.
+0x2bfc340	c6::trade::Graph::EditEdge(Vertex, Vertex)	tests/trade.cpp graph_indexes	implemented	Tagged endpoint lookup.
+0x2bfc440	c6::trade::Graph::AddEdge(Vertex, Vertex)	tests/trade.cpp graph_indexes, vertices	implemented	Three indexes refer to edge positions in a deque.
 0x2c05140	c6::trade::Features::CalculateTransportationEfficiencyScore	tests/trade.cpp path_yields	implemented	-
 0x2c05a00	c6::trade::Manager::StartRoute	tests/trade.cpp activation, eligibility, expiration, movement, recorded_trip, path_yields, preview, city_yields	implemented	Supplied signal subscribers. Optional path overrides. Excludes logging and presentation. Local return flag.
 0x2c06120	c6::trade::Manager::CanStartRouteWithResource	tests/trade.cpp eligibility	implemented	-
@@ -79,7 +79,7 @@ rva	implementation	test	status	limits
 0x2c119a0	c6::trade::Route::GetDestinationYieldAmount	tests/trade.cpp city_yields	implemented	-
 0x2c11cb0	c6::trade::Route::GetOriginYieldBonus	tests/trade.cpp graph	implemented	-
 0x2c11d00	c6::trade::Route::GetDestinationYieldBonus	tests/trade.cpp graph	implemented	-
-0x2c48670	c6::trade::Unit::IsOnActiveRoute	tests/trade.cpp activation, expiration, movement, recorded_trip	implemented	Unit component is attached. Null manager models absent game.
+0x2c48670	c6::trade::Unit::IsOnActiveRoute	tests/trade.cpp trader_state, activation, expiration, movement, recorded_trip	implemented	Default unit key represents an unattached component. Null manager models absent game.
 0x2c48750	c6::trade::Unit::SetActiveRoute	tests/trade.cpp activation	implemented	Report subscriber supplied.
 0x2da0ae0	c6::trade::MakeTradeRoute::Update	tests/trade.cpp movement, recorded_trip and tests/trade_operations.cpp continuation, recorded_trip	implemented	Queue adapter supplies locations and live formation movement.
 0x2da0c30	c6::trade::MakeTradeRoute::CheckComplete	tests/trade.cpp movement, recorded_trip and tests/trade_operations.cpp continuation, recorded_trip	implemented	Queue adapter supplies locations, push turn and completion storage.

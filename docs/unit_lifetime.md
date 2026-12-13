@@ -5,6 +5,11 @@ addresses. The combat function at 0x26af300 also runs against the
 [starting roster](starting_grants.md). The player
 destruction functions remain in [founding](functions/found_city.tsv).
 
+The [formation and trade records](functions/formation_trade_state.tsv)
+cover 46 additional unit, formation and movement addresses and 31 trade
+addresses. The formation checks use the same grants and movement stores
+as creation, placement, group orders and destruction.
+
 ## Binding the manager
 
 Construct one `unit_lifetime::Manager` per game with the same
@@ -13,9 +18,9 @@ geometry, indexed plots, layer occupants, roster and formation locations.
 The grant player table supplies the valid players for unit lookup. Each
 starting unit owns its operations and combat health. Creation sets the
 health owner, ID and melee strength. Other combat modifiers still need
-resolved inputs. The two delayed-death fields represent the same XP2
-flag. Player destruction updates both before signaling. Keep them in sync
-when importing state.
+resolved inputs. The health, operations and trade views expose the same XP2
+delayed-death flag. Player destruction updates all three before signaling.
+Keep them in sync when importing state.
 
 * Forward `HealthEffects::Kill` to `manager.Kill(health, delay, player)`.
   Pass the live roster's health record. For explicit requests use the
@@ -87,14 +92,41 @@ and 0x2b053a0 increments an independent high word before combining it with
 the selected slot. Unit iteration uses slot order. The underlying lookup
 at 0x2baa650 excludes 0xffffffff, then uses only the low word. A stale ID
 can resolve to a replacement. Use the grant creation and destruction paths
-to maintain free lists. Loading sparse containers, requested IDs, allocator
-failure and full capacity are outside this representation.
+to maintain free lists. Explicit slot reservation also records gaps in a
+sparse roster. Allocator failure and full capacity remain outside the tests.
+
+## Restoring component links
+
+The movement roster owns each formation's ID, owner, location, member IDs
+and evaluation flag. An operation view refers to this same location and
+flag. The logical archive IDs use component type 44 for a formation and
+type 1 for a unit. Supply decoded fields matching the archive identity
+to the manager's load callback. The slot is occupied before the callback
+runs. A loaded formation reattaches existing members and skips missing
+ones. A loaded unit looks up its formation by slot and clears a missing
+link. Neither load path recomputes movement. Binary serialization and
+synchronization remain external.
+
+## Movement queries
+
+Bind `PathInputs::test_move` to the actor's const
+`MoveExecution::TestMoveTo` and supply attack eligibility or use the
+resolved movement flag. The caller provides owner visibility, terrain
+edges by plot index and the route manager. `GetMoveToPath` keeps the
+destination first in the output but processes river crossings and portal
+sources from the starting plot forward. An invalid destination clears
+the crossings and preserves the previous nodes. A missing actor clears
+both outputs. Tests cover injected search results and a live two-layer search
+using the grant roster. They check the river and portal annotations and
+preservation of the operation cache.
 
 ## Evidence and limits
 
 Disassembly and debug information come from the pinned Linux XP2 library
-with SHA-256 prefix a0b6611f45ed28fa. The local inventory identifies the
-direct call edges and the siege visitor at 0x2be1ff0. The [founding
+with SHA-256 prefix a0b6611f45ed28fa. The formation checks also use the
+initialization and turn context in `formation-live-initialization.json`
+and `formation-upkeep.json` under `c6-re/evidence/linux`. The local inventory
+identifies the direct call edges and the siege visitor at 0x2be1ff0. The [founding
 test](../tests/found_city.cpp) checks the owner 0 roster against the
 before and after component lists in
 `c6-re/artifacts/linux-second-city/native-1/action`. Settlers 65536 and

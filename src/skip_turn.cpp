@@ -309,6 +309,20 @@ void PathCache::CopyPath(const movement::PathNode* last) {
     }
 }
 
+// Linux XP2 RVA 0x293da30
+const std::vector<PathNode>& PathCache::GetPathNodeArray() const { return path; }
+
+// Linux XP2 RVA 0x293da00
+const PathNode* PathCache::GetPathLastNode() const {
+    return path.empty() ? nullptr : &path.front();
+}
+
+// Linux XP2 RVA 0x293d970
+const Map::Plot* PathCache::GetPathLastPlot(const Map& map) const {
+    if (path.empty()) return nullptr;
+    return map.GetPlot(path.front().x, path.front().y);
+}
+
 // Linux XP2 RVA 0x293d9c0
 const PathNode* PathCache::GetPathFirstNode() const {
     if (path.empty()) {
@@ -531,9 +545,8 @@ bool MoveExecution::UpdatePathCache(PlotCoord dest, std::uint32_t flags) {
     const auto retry = [&](PlotCoord first) {
         return GeneratePath(first, flags) || (dest != first && GeneratePath(dest, flags));
     };
-    const auto& last = cache.path.front();
-    if (last.GetFlag(1)) {
-        const auto* plot = context.map->GetPlot(last.x, last.y);
+    if (cache.GetPathLastNode()->GetFlag(1)) {
+        const auto* plot = cache.GetPathLastPlot(*context.map);
         if (plot && context.visible_to_owner(*plot)) {
             return retry(plot->location);
         }

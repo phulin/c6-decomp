@@ -46,6 +46,107 @@ struct Fixture {
     }
 };
 
+void trader_state() {
+    Unit unit;
+    check(unit.key == UnitID{} && unit.GetLastOriginTradeCity() == no_city &&
+          unit.GetLastDestinationTradeCity() == no_city && unit.plunder_immunity == std::array<Int, 5>{},
+          "unbound trade state");
+    Fixture f;
+    f.game.graph.AddPath(home, foreign, {0, 4});
+    f.game.graph.AddRoute(home, foreign, {});
+    unit.origin = home;
+    unit.destination = foreign;
+    check(f.game.HasOutgoingRoute(home, foreign, UnitID{}) && !unit.IsOnActiveRoute(&f.game),
+          "a matching invalid ID cannot activate an unbound trade component");
+    unit.Initialize(trader);
+    unit.plot = 42;
+    unit.SetActiveRoute(home, foreign, {});
+    unit.IncrementPlunderImmunity(4);
+    check(unit.GetLastOriginTradeCity() == home && unit.IsImmuneToPlunder(4), "fifth domain");
+    Unit copy;
+    check(&(copy = std::move(unit)) == &copy && copy.key == trader && copy.GetLastOriginTradeCity() == home &&
+          copy.GetLastDestinationTradeCity() == foreign && copy.IsImmuneToPlunder(4) &&
+          unit.GetLastOriginTradeCity() == home && unit.IsImmuneToPlunder(4), "move preserves source values");
+    copy.Reset();
+    check(copy.GetLastOriginTradeCity() == no_city && copy.GetLastDestinationTradeCity() == no_city &&
+          copy.key == trader && copy.plot == 42 && !copy.IsImmuneToPlunder(4), "reset retains parent");
+    unit.Initialize({3, 1});
+    check(unit.key == UnitID{3, 1} && !unit.IsImmuneToPlunder(4) &&
+          unit.GetLastOriginTradeCity() == no_city && unit.GetLastDestinationTradeCity() == no_city,
+          "initialize rebinds before reset");
+}
+
+void vertices() {
+    Fixture f;
+    auto& game = f.game;
+    const Vertex missing, empty(Vertex::Kind::city), a(home), b(UnitID{0, 7}), tile(PlotCoord{3, 5});
+    check(!missing.IsValid() && missing.GetPlayer() == -1 && empty.IsValid() && empty.AsCityID() == no_city,
+          "validity checks only the tag");
+    check(a == Vertex(home) && a != b && a != Vertex(foreign) && a != Vertex(local) &&
+          a.GetPlayer() == 0 && b.GetPlayer() == 0 && b.AsUnitID() == UnitID{0, 7} &&
+          a.AsUnitID() == b.AsUnitID() && b.AsCityID() == home, "tagged equality and raw conversions");
+    check(tile.AsPlotCoord() == PlotCoord{3, 5} && tile == Vertex(Vertex::Kind::plot, 3, 5) &&
+          Vertex(Vertex::Kind::unit, 0x10002, -2).AsCityID() == CityID{2, UINT32_MAX - 1},
+          "coordinate and component word widths");
+    check(a.GetHash() == 0x83bd5402 && b.GetHash() == 0xa9bfce6b && tile.GetHash() == 0x6d7a5e21 &&
+          Vertex(UnitID{5, 0x80000001}).GetHash() == 0x2ad47c60 &&
+          Vertex(UnitID{9, 0x80000001}).GetHash() == 0x2ad47c60,
+          "FNV byte order and sign extension consume high bits of both other fields");
+    check(tile.GetPlayer(&game) == -1 && Vertex(PlotCoord{3, -1}).GetPlayer(&game) == -1,
+          "missing owner and off-map plot");
+    game.plots[f.map.GetPlotIndex({3, 5})].owner = 2;
+    game.plots[f.map.GetPlotIndex({5, 5})].owner = 1;
+    check(tile.GetPlayer(&game) == 1 && Vertex(PlotCoord{1, 5}).GetPlayer(&game) == 2,
+          "plot ownership converts the stored axial coordinate to the target row");
+    game.cities.front().posts[1] = true;
+    check(a.HasActiveTradingPost(1, game) && !b.HasActiveTradingPost(1, game) &&
+          !empty.HasActiveTradingPost(1, game), "only present city vertices have posts");
+    f.p.war.insert(1);
+    check(!a.HasActiveTradingPost(1, game), "war disables the post");
+
+    auto& graph = game.graph;
+    auto* mixed = graph.AddEdge(b, tile);
+    check(mixed && graph.GetEdge(b, tile) == mixed && !graph.GetEdge(a, tile) && graph.Validate() &&
+          graph.RemoveEdgeByID(mixed->GetID()) && graph.Validate(), "both indexes retain vertex tags");
+}
+
+void edge_state() {
+    Edge edge;
+    const Vertex from(home), to(foreign);
+    check(edge.GetID() == -1 && !edge.IsValid() && !edge.origin.IsValid() && !edge.destination.IsValid() &&
+          !edge.active && !edge.cursor && !edge.forward && !edge.starts && !edge.ends &&
+          edge.path.empty() && !edge.GetAutoArchive(), "fresh edge");
+    edge.Initialize(-1, from, to);
+    check(!edge.IsValid(), "invalid edge ID");
+    edge.Initialize(7, Vertex{}, to);
+    check(!edge.IsValid(), "missing origin");
+    edge.Initialize(7, from, Vertex{});
+    edge.AddNewPath({3, 5});
+    edge.AddNewRoute({});
+    check(!edge.IsValid() && edge.AdvancePathToNextPlot() == -1 && !edge.cursor,
+          "invalid endpoint stops a live edge");
+    edge.Initialize(7, from, to);
+    check(edge.IsValid() && edge.GetID() == 7 && edge.GetAutoArchive() == 0x7000dffffULL &&
+          edge.active && edge.starts == 1 && edge.AdvancePathToNextPlot() == 5,
+          "initialization replaces only ID, endpoints and archive identity");
+    edge.route.origin_bonus = {17};
+    edge.AddNewPath({10, 11, 12});
+    Edge copy(edge);
+    edge.AddNewPath(edge.path);
+    edge.route.origin_bonus[0] = 55;
+    check(edge.path.empty() && copy.path == Path{10, 11, 12} && copy.cursor == 1 && copy.forward &&
+          copy.starts == 1 && copy.active && copy.route.origin_bonus == Amounts{17} &&
+          copy.origin == from && copy.destination == to && !copy.GetAutoArchive(),
+          "path clear precedes copy even on alias and edge copy owns its vectors");
+    edge.Initialize(8, to, from);
+    check(&edge.Assign(copy) == &edge && edge.GetID() == 7 && edge.path == copy.path &&
+          edge.GetAutoArchive() == 0x8000dffffULL, "assignment retains archive binding");
+    edge.AttachAutoArchive();
+    copy.RemoveCurrentRoute();
+    check(&(edge = copy) == &edge && !edge.active && edge.ends == 1 &&
+          edge.GetAutoArchive() == 0x7000dffffULL, "reattach and copy inactive history");
+}
+
 void player_state() {
     Player unbound;
     check(unbound.GetPlayer() == -1 && unbound.archive_id == UINT32_MAX &&
@@ -1673,6 +1774,9 @@ void city_yields() {
 
 int main() {
     try {
+        trader_state();
+        vertices();
+        edge_state();
         player_state();
         city_routes();
         city_rates();

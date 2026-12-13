@@ -1,8 +1,11 @@
 #pragma once
 
 #include "c6/found_city.hpp"
+#include "c6/game_components.hpp"
 #include "c6/unit_activation.hpp"
 
+namespace c6::routes { class Manager; }
+namespace c6::terrain { struct Edges; }
 namespace c6::unit_lifetime {
 
 using initialization::Id;
@@ -40,9 +43,25 @@ struct District {
     bool siege_protection = false;
 };
 
+struct MovementNode {
+    skip_turn::PathNode result;
+    std::int16_t exit_source = -1, entry_source = -1;
+    MovementNode();
+    void Copy(const skip_turn::PathNode&);
+};
+
+struct PathInputs {
+    const visibility::Instance& sight;
+    std::span<const terrain::Edges> edges;
+    const routes::Manager& routes;
+    // Bind the actor's const MoveExecution::TestMoveTo overload.
+    std::function<Id(skip_turn::PathCache*, PlotCoord, std::uint32_t)> test_move;
+    std::function<bool(const StartingUnit&)> can_attack{};
+};
+
 // One per game. Bind the same player, placement and formation stores used
 // by founding. Immediate destruction invalidates the unit and its components.
-struct Manager : combat::DeathEffects {
+struct Manager : combat::DeathEffects, components::Component {
     found_city::World& world;
     Pairings pairings{};
     // City-center plot index -> resolved valid district component.
@@ -53,7 +72,25 @@ struct Manager : combat::DeathEffects {
     std::function<bool(Id owner, Id other)> at_war{};
     std::function<void(WorkerCityID, bool)> report_siege{};
 
-    explicit Manager(found_city::World& world) : world(world) {}
+    explicit Manager(found_city::World&);
+    static const Manager* Get(const components::Game&);
+    static Manager* Edit(components::Game&);
+    static void RegisterComponent(components::Game&, const char*, components::Factory);
+    static std::unique_ptr<Manager> CreateComponent(found_city::World&);
+    components::Game* game = nullptr;
+    void Initialize(components::Game*);
+    void Initialize() override { Initialize(world.grants.game.components); }
+    void Uninitialize() override;
+    void Reset();
+    void ChangeMovesRemaining(const StartingUnit&, Id whole_moves);
+    void FinishMoves(const StartingUnit&);
+    // Header IDs and decoded member values stand in for the binary archive.
+    StartingUnit* CreateUnit(NotificationTarget, const std::function<void(StartingUnit&, movement::Unit&)>& load);
+    bool DestroyUnit(NotificationTarget);
+    movement::Formation* CreateFormation(NotificationTarget, const std::function<void(movement::Formation&)>& load);
+    bool DestroyFormation(NotificationTarget);
+    bool GetMoveToPath(NotificationTarget, std::uint32_t destination, std::vector<MovementNode>& nodes,
+                       std::vector<Id>& crossings, const PathInputs&) const;
 
     [[nodiscard]] StartingUnit* Create(Id owner, initialization::Hash type, Id x, Id y,
                                        initialization::Hash city = initialization::none);

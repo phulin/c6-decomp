@@ -85,7 +85,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
         grants.CreateFormation(unit());
         moving().activity = ops::awake;
         unit().operations.location = p.location;
-        state.formation_locations.at(*moving().formation) = p.location;
+        state.movement.formations.at(*moving().formation).location = p.location;
         context.handlers = {{pillage_id, &pillage}, {repair_id, &repair}, {cut_id, &cut}, {mend_id, &mend}};
         context.map = &map;
         context.visible_to_any_human = [](PlotCoord) { return false; };
@@ -452,7 +452,7 @@ void resources() {
     check(order == "pnarbap", "anonymous actor and disabled visibility messages");
 }
 
-void routes() {
+void route_pillage() {
     Fixture f;
     auto m = f.manager();
     auto& road = f.w.routes[f.p.index];
@@ -727,7 +727,7 @@ int main() {
         pillage_checks();
         repair_checks();
         resources();
-        routes();
+        route_pillage();
         structures();
         plunder();
         post_effects();

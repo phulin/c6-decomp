@@ -73,7 +73,7 @@ req::State AllianceCityHasRouteBetweenAllies::Test() {
     if (!city) return result;
     const Int ally = city->key.owner == pair->first ? pair->second : pair->first;
     for (const auto& edge : queries_.game.graph.edges) {
-        if (edge.active && edge.origin == city->key) CheckDestination(edge.route, ally, result);
+        if (edge.active && edge.origin == Vertex(city->key)) CheckDestination(edge.route, ally, result);
     }
     return result;
 }

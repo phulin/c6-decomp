@@ -94,7 +94,7 @@ void registration() {
           ConvertBarbarians::GetOperationType(f.context) == -1, "missing handler IDs");
 }
 
-void modifiers() {
+void apostle_modifiers() {
     Scenario f;
     auto& p = f.player;
     check(!p.HasLaunchedInquisition() && p.GetStartInquisitionCharges() == -1, "inquisition defaults");
@@ -321,7 +321,7 @@ void requests() {
 
 int main() {
     registration();
-    modifiers();
+    apostle_modifiers();
     admission();
     evangelism();
     inquisition();

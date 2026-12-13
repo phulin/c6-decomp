@@ -58,6 +58,9 @@ struct PathCache {
     void ClearPathCache();
     void CopyPath(const movement::PathNode* last);
     [[nodiscard]] const PathNode* GetPathFirstNode() const;
+    [[nodiscard]] const std::vector<PathNode>& GetPathNodeArray() const;
+    [[nodiscard]] const PathNode* GetPathLastNode() const;
+    [[nodiscard]] const Map::Plot* GetPathLastPlot(const Map&) const;
     [[nodiscard]] const Map::Plot* GetPathFirstPlot(const Map&) const;
     [[nodiscard]] const PathNode* GetTurnDest(std::int32_t turn) const;
 };
@@ -148,9 +151,13 @@ struct Operations {
 // Formation state shared by all its members. Missing units resolve to null.
 struct FormationState {
     movement::Formation& formation;
-    PlotCoord location;
+    PlotCoord& location;
     std::function<Manager*(movement::Id)> find;
-    bool evaluating = false;
+    bool& evaluating = formation.evaluating;
+
+    FormationState(movement::Formation& group, PlotCoord position,
+                   std::function<Manager*(movement::Id)> lookup)
+        : formation(group), location(group.location), find(std::move(lookup)) { location = position; }
 
     void SetEvaluatingOperation(bool);
     [[nodiscard]] bool IsEvaluatingOperation() const;

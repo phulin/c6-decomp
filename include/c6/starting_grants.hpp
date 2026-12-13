@@ -9,6 +9,7 @@
 #include "c6/research_init.hpp"
 #include "c6/slot_order.hpp"
 #include "c6/treasury.hpp"
+#include "c6/trade_unit.hpp"
 #include "c6/unit_sight.hpp"
 
 #include <deque>
@@ -102,6 +103,11 @@ struct StartingUnit {
     religious_units::UnitReligion religion{};
     Id great_person_individual = -1, great_person_class = -1, great_person_charges = 0;
 
+    std::optional<std::uint64_t> archive_id{};
+    [[nodiscard]] std::optional<std::uint64_t>& GetAutoArchive();
+    void PostAutoArchiveCreate(StartingGrants&);
+    trade::Unit trade{{owner, id}};
+    [[nodiscard]] const trade::Unit& GetTrade() const;
     Id barbarian_tribe = -1;
     unit_sight::State vision{};
     // Optional unit properties 0xa61b2d8c and 0x22d3a66a for individual levies.
@@ -172,15 +178,6 @@ struct WeightedChoice {
     Id index, weight;
 };
 
-// Local representation of the unit and formation free lists. Fresh slots
-// follow the last occupied slot once all released entries have been reused.
-struct ComponentSlots {
-    Hash serial = 0;
-    std::vector<std::uint16_t> released{};
-    movement::Id Allocate(std::size_t count);
-    void ReserveSlot(std::size_t count, Hash id);
-};
-
 struct GrantPlayer {
     Treasury treasury;
     religion::PlayerReligion religion;
@@ -190,10 +187,9 @@ struct GrantPlayer {
     research::ResearchEffects research_effects{};
     policies::Observer policy_observer{};
     movement::Player movement{};
-    ComponentSlots unit_slots{}, formation_slots{};
+    ComponentSlots unit_slots{};
     using List = std::map<movement::Id, StartingUnit, SlotOrder>;
     List units{};
-    std::map<movement::Id, PlotCoord> formation_locations{};
     std::vector<Id> build_units{};
     std::vector<BasePromotion> base_promotions{};
     std::vector<CitizenName> names{};
@@ -241,6 +237,7 @@ struct GrantPlayer {
     [[nodiscard]] static bool MatchesType(const StartingUnit&, Id type);
     [[nodiscard]] const StartingUnit* Find(Id type) const;
     [[nodiscard]] StartingUnit* FindByID(movement::Id id);
+    [[nodiscard]] StartingUnit* CreateAt(movement::Id id);
     [[nodiscard]] Id GetBuildUnit(Id type) const;
     void ChangeAddOnDistrictFounding(Hash district, Hash unit, Id delta);
     [[nodiscard]] const std::map<Hash, Hash>* GetAddOnDistrictFounding(Hash district, Hash* matched,

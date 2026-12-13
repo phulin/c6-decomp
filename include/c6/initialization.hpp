@@ -293,7 +293,7 @@ struct Player : StartingValues {
     [[nodiscard]] found_city::Player* EditCities();
     [[nodiscard]] const GrantPlayer* GetUnits() const;
     [[nodiscard]] GrantPlayer* EditUnits();
-    using Formations = std::map<movement::Id, movement::Formation>;
+    using Formations = movement::Formations;
     [[nodiscard]] const Formations* GetFormations() const;
     [[nodiscard]] Formations* EditFormations();
     [[nodiscard]] const PlayerDistrictProduction* GetDistricts() const;

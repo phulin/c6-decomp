@@ -499,7 +499,7 @@ void test_opening() {
     check(manager.operations.IsDelayedDeath() && manager.operations.location == init::invalid &&
           manager.operations.timer == 1 && manager.unit.activity == ops::operation &&
           manager.unit.remaining_q8 == 512 && manager.unit.formation == first &&
-          f.roster().formation_locations.at(first) == center && f.roster().units.size() == 2,
+          f.roster().movement.formations.at(first).GetLocation() == center && f.roster().units.size() == 2,
           "delayed death retains formation, moves and roster");
     check(f.gameplay.seed == 3017048674u && f.gameplay.calls == 601 && f.gameplay.resets == 0 &&
           !f.gameplay.locks && f.gameplay.sync == 1, "archived gameplay RNG");
@@ -593,7 +593,6 @@ void test_second() {
           f.gameplay.sync == before.sync, "no gameplay draws in the supplied cleanup boundary");
     check(f.roster().units.size() == 1 && f.roster().units.contains(next) &&
           f.roster().movement.units.size() == 1 && f.roster().movement.formations.size() == 1 &&
-          f.roster().formation_locations.size() == 1 &&
           f.roster().movement.units.at(next).formation == next, "post-cleanup warrior roster");
 }
 
@@ -1555,8 +1554,7 @@ void test_removal() {
     check(!f.roster().movement.units.at(first).formation, "detach");
     w.DestroyFormation(0, {});
     w.DestroyFormation(0, first);
-    check(!f.roster().formation_locations.contains(first) &&
-          !f.roster().movement.formations.contains(first), "erase empty formation");
+    check(!f.roster().movement.formations.contains(first), "erase empty formation");
     Fixture group;
     auto& movement = group.roster().movement;
     movement.formations.at(first).members.push_back(next);

@@ -82,7 +82,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         unit().operations.location = site;
         state().home_city = capital;
         state().home_building = 0;
-        player.formation_locations.at(*moving().formation) = site;
+        player.movement.formations.at(*moving().formation).location = site;
         grants.occupants.AddUnit({0, actor}, site, 0, map);
         grants.layer_zero_counts[p.index] = 1;
         cities.plots.resize(map.GetPlotCount());

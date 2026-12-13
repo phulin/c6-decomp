@@ -71,7 +71,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         source.revealed = other_player.revealed = {path.front(), path.back(), geometry.GetPlotIndex(abroad)};
         source.met = {1};
         other_player.met = {0};
-        source.units.push_back({{0, id}, path.front()});
+        source.roster = &player;
         routes.effects.has_new_path = [](auto, auto) { return true; };
         routes.effects.find_path = [&](auto, auto) { return path; };
         congress.players[0].id = 0;
@@ -98,7 +98,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         auto& trader = resident.units.emplace(key, init::StartingUnit{owner, 0, key}).first->second;
         resident.movement.units[key].base_moves = 1;
         grants.Set(trader, from, false);
-        routes.players[owner].units.push_back({{owner, key}, path.front()});
+        routes.players[owner].roster = &resident;
         return trader;
     }
     void Send(int owner, Hash unit_id, ops::Event event) override {
@@ -226,7 +226,7 @@ void admission() {
     check(f.actor.CanStart(f.unit.operations.queue.front()) && !f.actor.CanStart(request, {}, true) &&
           !handler.CanBeInterrupted() && !f.actor.CanCurrentOperationBeInterrupted(0), "node identity and lock");
     f.unit.operations.queue.clear();
-    auto& trader = f.source.units.front();
+    auto& trader = f.unit.trade;
     std::vector<Hash> plots{999};
     check(!f.routes.FindPotentialRouteDestinations(trader, &plots) &&
           plots == std::vector<Hash>{Hash(f.path.back()), Hash(f.geometry.GetPlotIndex(abroad))},
@@ -246,7 +246,7 @@ void admission() {
           "mode two uses early exit only for the caller");
     f.source.capacity = 0;
     check(!f.actor.CanStart(query) && f.actor.CanStart(query, {}, true) && !f.actor.CanStart(request) &&
-          !f.source.units.front().IsOnActiveRoute(&f.routes) && f.gameplay.GetCallCount() == 0, "capacity veto");
+          !f.unit.GetTrade().IsOnActiveRoute(&f.routes) && f.gameplay.GetCallCount() == 0, "capacity veto");
 }
 
 void starts() {
@@ -324,7 +324,10 @@ void recorded_trip() {
     check(f.routes.HasExistingPath(home, local) && *f.routes.GetExistingPath(home, local) == f.path,
           "idle refresh computes the archived outbound path");
     auto request = f.request();
-    check(f.actor.CanStart(request), "archived setup admission");
+    check(f.actor.CanStart(request) && &f.unit.GetTrade() == f.source.FindUnit({0, id}) &&
+          !f.source.FindUnit({1, id}) && f.source.units.empty() &&
+          f.source.AnyUnit([&](const auto& unit) { return &unit == &f.unit.GetTrade(); }),
+          "archived admission with embedded trade component");
     constexpr Int positions[] = {1,1,2,3,4,3,2,1,0,1,2,3,4,3,2,1,0,1,2,3,4,3,2,1,0};
     for (int turn = 1; turn <= 25; ++turn) {
         f.routes.turn = f.context.turn = turn;
@@ -336,7 +339,7 @@ void recorded_trip() {
         const auto plot = f.path[positions[turn - 1]];
         const auto pos = f.geometry.GetPlotXY(plot);
         check(f.unit.operations.location == pos && f.group.location == pos &&
-              f.source.units.front().plot == plot && f.unit.operations.HasPendingOperations() == (turn != 25),
+              f.unit.GetTrade().plot == plot && f.unit.operations.HasPendingOperations() == (turn != 25),
               "archived trader location and pending operation");
         check(f.grants.occupants.IsUnitAt({0, id}, pos.x, pos.y, 1) && !f.mover.CanMove() &&
               !f.group.formation.CanMove(), "placement and movement synchronization");
@@ -360,8 +363,7 @@ void plunder_admission() {
     f.grants.State(1);
     f.grants.occupants.AddUnit({1, 123}, from, 1, f.geometry);
     check(can(true) && !can() && out.strings.empty(), "preview accepts unresolved foreign ID");
-    f.target(1, 11);
-    auto& trader = f.other_player.units.front();
+    auto& trader = f.target(1, 11).trade;
     trader.IncrementPlunderImmunity(2);
     trader.IncrementPlunderImmunity(2);
     trader.DecrementPlunderImmunity(2);
@@ -404,8 +406,7 @@ void plunder_admission() {
 void plunder_gold() {
     Fixture f;
     auto& game = f.routes;
-    f.target(1, 51);
-    auto& victim = f.other_player.units.front();
+    auto& victim = f.target(1, 51).trade;
     check(game.StartRoute(victim, foreign, home, -1), "active plunder fixture");
     game.base_duration = 15;
     game.economic = Economic{150};
@@ -451,8 +452,8 @@ void plunder_execution() {
     auto& immune = f.target(2, 20);
     auto& last = f.target(2, 21);
     f.source.war.insert(2);
-    f.other_player.units[0].IncrementPlunderImmunity(2);
-    f.routes.players[2].units[0].IncrementPlunderImmunity(2);
+    first.trade.IncrementPlunderImmunity(2);
+    immune.trade.IncrementPlunderImmunity(2);
     f.other_player.ChangeAnyonePlunderFavor(-1);
     check(!f.other_player.IsAnyonePlunder() && f.other_player.GetAnyonePlunderFavor() == -1,
           "universal plunder requires positive favor");
@@ -483,7 +484,7 @@ void plunder_execution() {
     xp2.soldier();
     auto& embargoed = xp2.target(1, 12);
     xp2.other_player.ChangeAnyonePlunderFavor(2);
-    xp2.other_player.units.front().IncrementPlunderImmunity(2);
+    embargoed.trade.IncrementPlunderImmunity(2);
     xp2.commands.Execute(xp2.command_actor, request);
     check(embargoed.health.delayed_death && xp2.congress.players[0].favor == 2 &&
           xp2.player.treasury.GetGoldBalance() == 50 * 256, "XP2 override alone allows execution");

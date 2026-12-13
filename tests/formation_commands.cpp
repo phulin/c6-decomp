@@ -210,7 +210,7 @@ void membership() {
     auto& peers = f.roster.formations.at(group);
     check(GetUnitCount(peers) == 2 && peers.members == std::vector<Hash>{soldier.unit.id, id} &&
           peers.remaining_q8 == 17 && !f.roster.formations.contains(one) &&
-          !f.player.formation_locations.contains(one) && moving.formation == group,
+          moving.formation == group,
           "attachment, destruction and movement");
     check(GetUnitID(peers, 0) == soldier.unit.id && GetUnitID(peers, 1) == id &&
           GetUnitID(peers, 2) == UINT32_MAX && GetUnitID(peers, UINT32_MAX) == UINT32_MAX &&
@@ -286,7 +286,7 @@ void escorts() {
     exit_handler.Start(b, r);
     const auto new_group = *b.operations.unit.formation;
     check(new_group != group && f.roster.formations.at(new_group).members == std::vector<Hash>{b.unit.id}
-          && f.player.formation_locations.at(new_group) == f.p->location &&
+          && f.player.movement.formations.at(new_group).GetLocation() == f.p->location &&
           f.roster.formations.at(group).members == std::vector<Hash>{a.unit.id, c.unit.id} &&
           f.grants.layer_zero_counts[f.p->index] == 3 && f.events.back().second.subtype == exit_formation,
           "split, re-place and notify");

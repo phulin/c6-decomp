@@ -42,6 +42,9 @@ std::optional<Id> quantity(const UnitGrant& row, Hash handicap) {
 
 } // namespace
 
+// Linux XP2 RVA 0x21ac9e0
+const trade::Unit& StartingUnit::GetTrade() const { return trade; }
+
 // Local slot selection shared by units and formations. The maps own the objects.
 movement::Id ComponentSlots::Allocate(std::size_t count) {
     if (count > 0xffff) throw std::length_error("component slots exhausted");
@@ -96,6 +99,7 @@ GrantPlayer& StartingGrants::State(Id owner) {
     if (parent) state.techs.Initialize(techs, *parent);
     else state.techs.Reset(techs);
     state.movement.civilization_level = slot.level;
+    state.movement.formations.Initialize(owner);
     state.research_effects.player = owner;
     state.research_effects.team = slot.team;
     state.research_effects.boost_manager = boost_manager;
@@ -869,7 +873,8 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
     }
     operations.SetLocation(destination);
     if (actor && actor->formation) actor->formation->location = destination;
-    if (roster && moving.formation) roster->formation_locations[*moving.formation] = destination;
+    if (unit) unit->trade.plot = dest ? dest->index : -1;
+    if (roster && moving.formation) roster->movement.formations.at(*moving.formation).location = destination;
     if (!destination.IsValid()) return status;
     if (turn) {
         turn->location = destination;
@@ -1197,6 +1202,7 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
         unit.stored_promotions = 0;
         unit.citizen_name = -1;
     }
+    unit.trade.Reset();
     if (component) component(UnitComponent::reset, unit);
     if (!definition) {
         unit_sight::SightModifiers::SetSightRange(unit, 3);
@@ -1254,17 +1260,21 @@ void StartingGrants::CreateFormation(StartingUnit& unit) {
     if (member.formation && !formations)
         throw std::logic_error("reattaching a unit requires the formation manager");
     if (roster.formations.size() >= 0x10000) return;
-    const auto id = state.formation_slots.Allocate(roster.formations.size());
-    if (!roster.formations.try_emplace(id).second) throw std::logic_error("formation slot already in use");
-    state.formation_locations[id] = invalid;
+    const auto id = roster.formations.slots.Allocate(roster.formations.size());
+    auto [entry, inserted] = roster.formations.try_emplace(id);
+    if (!inserted) throw std::logic_error("formation slot already in use");
+    auto& group = entry->second;
+    group.Initialize(roster.formations.owner);
+    group.id = id;
     if (formations) {
         formations->AddUnit(unit.owner, id, unit.id);
     } else {
         // A newly allocated empty formation always accepts its first live unit.
-        roster.formations.at(id).members.push_back(unit.id);
+        group.members.push_back(unit.id);
         member.formation = id;
         roster.UpdateAttributes(id, reports);
     }
+    group.GetAutoArchive() = group.GetComponentID().GetBits();
 }
 
 // Linux XP2 RVA 0x2ba4f30
@@ -1276,13 +1286,7 @@ StartingUnit* StartingGrants::Create(Id owner, Hash hash, Hash city, UnitParamet
     StartingUnit* unit = nullptr;
     if (state.units.size() < 0x10000 && !state.FindByID(params.id)) {
         const auto& player = owner == Initializer::scratch_id ? game.scratch_player : game.players.at(owner);
-        const auto find_formation = [&] {
-            // RecycledIDContainer::Find resolves only the low word.
-            return std::ranges::find_if(roster.formations, [&](const auto& row) {
-                return ((row.first ^ params.formation) & 0xffff) == 0;
-            });
-        };
-        if (params.formation != none && !formations && find_formation() != roster.formations.end())
+        if (!formations && roster.formations.Find(params.formation))
             throw std::logic_error("joining a formation requires the formation manager");
         auto id = params.id;
         if (id == none) id = state.unit_slots.Allocate(state.units.size());
@@ -1291,12 +1295,13 @@ StartingUnit* StartingGrants::Create(Id owner, Hash hash, Hash city, UnitParamet
         if (state.units.contains(id) || roster.units.contains(id))
             throw std::logic_error("unit slot already in use");
         unit = &state.units.emplace(id, StartingUnit{owner, type, id}).first->second;
+        unit->GetAutoArchive() = unit_lifetime::GetComponentID(*unit).GetBits();
         auto& moving = roster.units.try_emplace(id).first->second;
         if (InitializeUnit(*unit, params.starts_levied, player.IsScratch())) {
             state.peak_units = std::max(state.peak_units, static_cast<Hash>(state.units.size()));
             if (params.formation != none && formations) {
-                const auto match = find_formation();
-                if (match != roster.formations.end()) formations->AddUnit(owner, match->first, id);
+                if (const auto* match = roster.formations.Find(params.formation))
+                    formations->AddUnit(owner, match->GetID(), id);
             }
             if (!moving.formation) CreateFormation(*unit);
             if (moving.formation) roster.RestoreMovement(*moving.formation, reports);

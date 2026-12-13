@@ -934,15 +934,19 @@ void ResultNodes() {
     Check(result.GetFlag(6) && !result.GetFlag(2) && result.flags == 5, "mask union and any-bit test");
     auto& cache = w.cache;
     cache.CopyPath(&c);
+    Check(&cache.GetPathNodeArray() == &cache.path && cache.GetPathLastNode() == &cache.path.front() &&
+          cache.GetPathLastPlot(w.map) == w.map.GetPlot(3, 4), "reverse chain destination");
     Check(cache.path.size() == 3 && cache.path.front().data2 == 2 &&
           cache.GetTurnDest(1) == &cache.path[1] && cache.GetTurnDest(2) == &cache.path[0] &&
           !cache.GetTurnDest(3) && cache.GetPathFirstNode() == &cache.path[1] &&
           cache.GetPathFirstPlot(w.map) == w.map.GetPlot(2, 4), "reverse chain and turn boundaries");
     cache.CopyPath(&a);
-    Check(cache.GetPathFirstNode() == &cache.path[0] && !cache.GetPathFirstPlot(w.map),
+    Check(cache.GetPathFirstNode() == &cache.path[0] && !cache.GetPathFirstPlot(w.map) &&
+          cache.GetPathLastNode() == &cache.path[0] && !cache.GetPathLastPlot(w.map),
           "single node outside map");
     cache.CopyPath(nullptr);
-    Check(!cache.GetPathFirstNode() && !cache.GetPathFirstPlot(w.map) && !cache.GetTurnDest(1),
+    Check(!cache.GetPathFirstNode() && !cache.GetPathFirstPlot(w.map) && !cache.GetTurnDest(1) &&
+          !cache.GetPathLastNode() && !cache.GetPathLastPlot(w.map) && cache.GetPathNodeArray().empty(),
           "null search clears path");
     w.group.formation.members = {100, w.ctx.unit_id, 101, w.ctx.unit_id};
     std::vector<Manager*> units{nullptr};

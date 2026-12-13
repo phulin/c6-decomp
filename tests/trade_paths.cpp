@@ -49,6 +49,27 @@ struct Fixture {
     }
 };
 
+void finder_lifecycle() {
+    MovementPathFinder finder;
+    check(finder.owner == -1 && !finder.game && !finder.search.GetLastNode() &&
+          !finder.depth && !finder.search.GetInfo(), "unbound trade finder");
+    c6::movement::InitializationParameters init;
+    init.grid = {3, 2, true, false};
+    init.data = &finder;
+    init.delegates.is_path_dest = [&](PlotCoord p, const void* data, auto&) {
+        return data == &finder && p == PlotCoord{2, 1};
+    };
+    finder.Initialize(init);
+    auto& search = finder.search;
+    check(search.GetWidth() == 3 && search.GetHeight() == 2 && search.IsWrapX() &&
+          !search.IsWrapY() && search.IsPathDest({2, 1}) && !search.IsPathDest({0, 1}) &&
+          !search.heuristic && search.normal({2, 1}).location() == PlotCoord{2, 1},
+          "single-layer initialization forwards grid, delegate and context");
+    search.last_node = &search.normal({2, 1});
+    finder.Uninitialize();
+    check(!search.GetLastNode(), "released single-layer state");
+}
+
 void ranges() {
     Fixture f;
     auto& g = f.game;
@@ -323,7 +344,7 @@ void jobs() {
     m.SetMaxPathFinders(3);
     g.graph.UpdatePaths(g, home, 1);
     check(g.HasExistingPath(home, far) && !g.HasExistingPath(home, last) &&
-          g.graph.next_id == 3 && g.graph.edges[1].destination == far, "batch uses requested owner and city order");
+          g.graph.next_id == 3 && g.graph.edges[1].destination.AsCityID() == far, "batch uses requested owner and city order");
     g.effects.test_path = [](CityID, CityID) -> std::optional<Nodes> {
         throw std::runtime_error("path unavailable");
     };
@@ -360,6 +381,7 @@ void jobs() {
 
 int main() {
     try {
+        finder_lifecycle();
         ranges();
         domains();
         legality_and_cost();

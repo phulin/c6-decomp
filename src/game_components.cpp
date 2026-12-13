@@ -2,6 +2,7 @@
 #include "c6/relations.hpp"
 #include "c6/starting_grants.hpp"
 #include "c6/eras.hpp"
+#include "c6/unit_lifetime.hpp"
 
 namespace c6::components {
 namespace {
@@ -240,6 +241,8 @@ void XP2Game::RegisterComponents() {
             research::GameTechs::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "DiplomaticRelations")
             diplomacy::DiplomaticRelations::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "UnitManager")
+            unit_lifetime::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else RegisterComponent(name, resolve(Group::game, name));
     }
     for (const char* name : {

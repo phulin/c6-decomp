@@ -1,10 +1,64 @@
 #include "c6/unit_lifetime.hpp"
+#include "c6/formation_commands.hpp"
+#include "c6/routes.hpp"
+#include "c6/terrain.hpp"
+#include "c6/visibility.hpp"
 #include "c6/teleport_operations.hpp"
 
 #include <algorithm>
 #include <tuple>
 
 namespace c6::unit_lifetime {
+
+// Linux XP2 RVA 0x26aece0
+const Manager* Manager::Get(const components::Game& game) {
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.unit_manager_index));
+}
+
+// Linux XP2 RVA 0x26aed00
+Manager* Manager::Edit(components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.unit_manager_index));
+}
+
+// Linux XP2 RVA 0x26aed20
+void Manager::RegisterComponent(components::Game& game, const char* name, components::Factory factory) {
+    game.unit_manager_index = game.RegisterComponent(name, std::move(factory));
+    game.unit_manager_hash = initialization::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x26aeda0
+std::unique_ptr<Manager> Manager::CreateComponent(found_city::World& world) {
+    return std::make_unique<Manager>(world);
+}
+
+// Linux XP2 RVA 0x26aee10
+Manager::Manager(found_city::World& state) : world(state) {}
+
+// Linux XP2 RVA 0x26aee60
+void Manager::Initialize(components::Game* parent) { game = parent; }
+
+// Linux XP2 RVA 0x26aee70
+void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x26aee80
+void Manager::Reset() {
+    auto* parent = game;
+    Uninitialize();
+    Initialize(parent);
+}
+
+// Linux XP2 RVA 0x26af880
+void Manager::ChangeMovesRemaining(const StartingUnit& unit, Id whole_moves) {
+    auto& grants = world.grants;
+    const auto delta = static_cast<Id>(static_cast<std::uint32_t>(whole_moves) << 8);
+    grants.players.at(unit.owner).movement.ChangeUnitMovesRemaining(unit.id, delta, grants.reports);
+}
+
+// Linux XP2 RVA 0x26af8b0
+void Manager::FinishMoves(const StartingUnit& unit) {
+    auto& grants = world.grants;
+    grants.players.at(unit.owner).movement.FinishUnitMoves(unit.id, grants.reports);
+}
 
 // Linux XP2 RVA 0x20e82e0
 Component GetComponentID(const StartingUnit& unit) {
@@ -167,7 +221,7 @@ bool Manager::DestroyUnit(StartingUnit* unit, bool delay) {
             auto& roster = player.movement;
             const auto group = roster.units.at(other->id).formation;
             if (!group || !roster.formations.at(*group).HasMovedIntoZOC()) continue;
-            const auto location = player.formation_locations.at(*group);
+            const auto location = roster.formations.at(*group).GetLocation();
             const bool moved = map.GetPlot(location) && in_zoc(other->owner, *group, location);
             roster.SetHasMovedIntoZOC(*group, moved, grants.reports);
         }
@@ -206,6 +260,129 @@ void Manager::Kill(combat::MeleeUnit& health, bool delay, Id player) {
 // Linux XP2 RVA 0x26af300
 bool Manager::DoDelayedDeath(StartingUnit& unit) {
     return combat::DoDelayedDeath(unit.health, *this);
+}
+
+} // namespace c6::unit_lifetime
+
+namespace c6::initialization {
+
+// Linux XP2 RVA 0x26b0d10
+std::optional<std::uint64_t>& StartingUnit::GetAutoArchive() { return archive_id; }
+
+// Linux XP2 RVA 0x2ba54a0
+StartingUnit* GrantPlayer::CreateAt(movement::Id key) {
+    const auto slot = key & 0xffff;
+    if (auto* previous = FindByID(slot)) return previous;
+    unit_slots.ReserveSlot(units.size(), key);
+    auto& moving = movement.units.try_emplace(key).first->second;
+    moving.movement_owner = this;
+    return &units.emplace(key, StartingUnit{movement.formations.owner, -1, key}).first->second;
+}
+
+// Linux XP2 RVA 0x2c283c0
+void StartingUnit::PostAutoArchiveCreate(StartingGrants& grants) {
+    archive_id = unit_lifetime::GetComponentID(*this).GetBits();
+    auto& player = grants.players.at(owner).movement;
+    auto& moving = player.units.at(id);
+    if (const auto* group = player.formations.Find(moving.formation.value_or(none)))
+        formation_commands::SetFormation(moving, group->GetID());
+    else
+        moving.formation.reset();
+}
+
+} // namespace c6::initialization
+
+namespace c6::unit_lifetime {
+
+// Linux XP2 RVA 0x26afd90
+StartingUnit* Manager::CreateUnit(NotificationTarget header,
+        const std::function<void(StartingUnit&, movement::Unit&)>& load) {
+    auto& player = world.grants.players.at(header.GetPlayer());
+    auto* unit = player.CreateAt(header.GetID());
+    if (!unit) return nullptr;
+    load(*unit, player.movement.units.at(unit->id));
+    unit->PostAutoArchiveCreate(world.grants);
+    return unit;
+}
+
+// Linux XP2 RVA 0x26afe20
+bool Manager::DestroyUnit(NotificationTarget header) {
+    auto* unit = EditUnit({header.GetPlayer(), header.GetID()});
+    if (!unit) return false;
+    Kill(unit, false, -1);
+    return true;
+}
+
+// Linux XP2 RVA 0x26afe80
+movement::Formation* Manager::CreateFormation(NotificationTarget header,
+        const std::function<void(movement::Formation&)>& load) {
+    auto& groups = world.grants.players.at(header.GetPlayer()).movement.formations;
+    auto* group = groups.CreateAt(header.GetID());
+    if (!group) return nullptr;
+    load(*group);
+    group->PostAutoArchiveCreate(world.grants);
+    return group;
+}
+
+// Linux XP2 RVA 0x26aff10
+bool Manager::DestroyFormation(NotificationTarget header) {
+    auto& groups = world.grants.players.at(header.GetPlayer()).movement.formations;
+    const auto* group = groups.Find(header.GetID());
+    if (!group) return false;
+    world.DestroyFormation(header.GetPlayer(), group->GetID());
+    return true;
+}
+
+// Linux XP2 RVA 0x26b1660
+MovementNode::MovementNode() : result{0, 0, 0, -1, -1} {}
+
+// Linux XP2 RVA 0x26aec20
+void MovementNode::Copy(const skip_turn::PathNode& node) { result = node; }
+
+// Linux XP2 RVA 0x26aff80
+bool Manager::GetMoveToPath(NotificationTarget key, std::uint32_t destination, std::vector<MovementNode>& nodes,
+                            std::vector<Id>& crossings, const PathInputs& inputs) const {
+    crossings.clear();
+    const auto& map = *world.grants.game.map;
+    if (destination >= static_cast<std::uint32_t>(map.GetPlotCount())) return false;
+    nodes.clear();
+    const auto* unit = EditUnit({key.GetOwner(), key.GetID()});
+    const auto* plot = map.GetPlot(static_cast<Id>(destination));
+    if (!unit || !plot) return false;
+    const auto& moving = world.grants.players.at(unit->owner).movement.units.at(unit->id);
+    const bool attack = inputs.can_attack ? inputs.can_attack(*unit) : moving.can_attack;
+    const auto flags = attack && moving.GetAttacksRemaining() > 0 ? 0x4010u : 0x4000u;
+    skip_turn::PathCache cache;
+    if (inputs.test_move(&cache, plot->location, flags) <= 0) return false;
+
+    const movement::Grid grid{map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY()};
+    const auto& path = cache.GetPathNodeArray();
+    nodes.resize(path.size());
+    std::int16_t entry = -1;
+    for (std::size_t i = path.size(); i > 0; --i) {
+        auto& node = nodes[i - 1];
+        node.Copy(path[i - 1]);
+        node.entry_source = entry;
+        entry = -1;
+        const auto from = node.result.GetLocation();
+        const auto source = map.GetPlotIndex(from);
+        const bool revealed = inputs.sight.IsRevealed(source);
+        const auto& edge = inputs.edges[source];
+        if (i == 1) continue;
+        const auto to = path[i - 2].GetLocation();
+        if (edge.river_count > 0 && edge.IsRiverCrossing(map.GetDirectionToPlot(from, to)) &&
+            (inputs.sight.IsRevealed(source) || (map.IsPlot(to) && inputs.sight.IsRevealed(to))))
+            crossings.push_back(source);
+        if (!revealed || from == to || grid.IsAdjacentPlotCoord(from, to)) continue;
+        const auto* first = inputs.routes.GetPortalAtPlot(from);
+        const auto* second = inputs.routes.GetPortalAtPlot(to);
+        if (!first || !second) continue;
+        if (const auto* area = inputs.routes.GetSharedArea(from, to)) {
+            node.exit_source = static_cast<std::int16_t>(inputs.routes.GetSourcePlotInArea(area, first->GetSourcePlots()));
+            entry = static_cast<std::int16_t>(inputs.routes.GetSourcePlotInArea(area, second->GetSourcePlots()));
+        }
+    }
+    return true;
 }
 
 } // namespace c6::unit_lifetime

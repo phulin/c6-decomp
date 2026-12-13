@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <vector>
 
 namespace c6::initialization {
 
@@ -11,6 +13,15 @@ struct SlotOrder {
         if ((a & 0xffff) != (b & 0xffff)) return (a & 0xffff) < (b & 0xffff);
         return a < b;
     }
+};
+
+// Local representation of the unit and formation free lists. Fresh slots
+// follow the last occupied slot once all released entries have been reused.
+struct ComponentSlots {
+    std::uint32_t serial = 0;
+    std::vector<std::uint16_t> released{};
+    std::uint32_t Allocate(std::size_t count);
+    void ReserveSlot(std::size_t count, std::uint32_t id);
 };
 
 } // namespace c6::initialization

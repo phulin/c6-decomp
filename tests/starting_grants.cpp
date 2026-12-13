@@ -143,7 +143,7 @@ void test_recorded_start() {
                    "eligibility and fuel queries see the granted unit");
             expect(movement.units.at(id).formation == id && formation.members.size() == 1 &&
                 formation.members[0] == id && formation.remaining_q8 == 512 && formation.domain == 2 &&
-                state.formation_locations.at(id) == units.at(id).operations.location,
+                state.movement.formations.at(id).GetLocation() == units.at(id).operations.location,
                 "archived formation IDs and moves");
         }
         expect(state.treasury.GetGoldBalance() == 2560 && state.max_melee == 20 &&
@@ -692,9 +692,13 @@ void test_creation_parameters() {
     missing.operations.timer = 2;
     missing.health.damage = 20;
     missing.promotions.insert(7);
+    missing.trade.IncrementPlunderImmunity(4);
+    missing.trade.SetActiveRoute({0, 1}, {1, 2}, {});
     expect(g.InitializeUnit(missing) && missing.sight == 3 && missing.military_formation == -1 &&
            moving.remaining_q8 == 512 && !missing.health.damage && !missing.operations.timer &&
            missing.promotions.empty() && moving.ignore_feature.size() == 3 &&
+           !missing.GetTrade().IsImmuneToPlunder(4) && !missing.GetTrade().definition &&
+           !missing.GetTrade().trader && missing.GetTrade().GetLastOriginTradeCity() == trade::no_city &&
            !moving.invalid_terrain[0] && !moving.invalid_terrain[16], "definition-less initialization fallback");
 }
 
@@ -715,14 +719,14 @@ void test_formation_attachment() {
     auto& b = *g.Create(0, 1, none, {.formation = 0xff000000});
     expect(roster.units.at(b.id).formation == first &&
            roster.formations.at(first).members == std::vector<Hash>{a.id, b.id} &&
-           roster.formations.at(first).remaining_q8 == 512 && !player.formation_locations.at(first).IsValid(),
+           roster.formations.at(first).remaining_q8 == 512 && !player.movement.formations.at(first).GetLocation().IsValid(),
            "creation joins existing group by low word, restoring movement");
     g.CreateFormation(b);
     expect(roster.formations.at(first).members == std::vector<Hash>{a.id} &&
            roster.formations.at(first).remaining_q8 == 768 && roster.units.at(b.id).formation == second,
            "formation creation splits an existing member and refreshes survivors");
     g.CreateFormation(b);
-    expect(!roster.formations.contains(second) && !player.formation_locations.contains(second) &&
+    expect(!roster.formations.contains(second) &&
            roster.units.at(b.id).formation == 0x30002, "empty old group released after allocation");
     g.types[1].spy = true;
     auto* rejected = g.Create(0, 1, none, {.formation = first});
@@ -872,7 +876,7 @@ void test_placement() {
     expect(!g.IsValidLocation(*unit, west, 0, nullptr, 0), "cannot embark");
     moving.can_embark = true;
     expect(g.Set(*unit, west, true) == 1 && unit->operations.fortify_turns == 3 &&
-        moving.embarked && g.State(0).formation_locations[first] == west, "placement effects");
+        moving.embarked && g.State(0).movement.formations.at(first).GetLocation() == west, "placement effects");
     expect(f.gameplay.calls == 0 && f.map_random.calls == 0, "search and ties use no RNG");
 }
 
@@ -887,9 +891,9 @@ void test_scalar_placement() {
     f.tiles[f.map.GetPlotIndex(east)].impassable = true;
     f.events.clear();
     expect(!grants.Set(unit, east.x, east.y, 1, 0) && unit.operations.location == center &&
-           state.formation_locations.at(first) == center && f.events.empty(), "rejection leaves placement intact");
+           state.movement.formations.at(first).GetLocation() == center && f.events.empty(), "rejection leaves placement intact");
     expect(grants.Set(unit, east.x, east.y, 1, 0x10) == 2 && unit.operations.location == west &&
-           state.formation_locations.at(first) == west && grants.occupants.GetUnitCount(center) == 0 &&
+           state.movement.formations.at(first).GetLocation() == west && grants.occupants.GetUnitCount(center) == 0 &&
            grants.occupants.GetUnitCount(west) == 1, "validation selects and returns an alternate");
     expect(grants.Set(unit, east.x, east.y, 0x80000000u, 0x20) == 1 &&
            unit.operations.location == east, "without option one, validation flags are ignored");
@@ -963,7 +967,7 @@ void test_placement_effects() {
         f.events.emplace_back(step, 0, first);
     };
     expect(g.Set(unit, invalid, 0) == 1 && orders.location == invalid &&
-           player.formation_locations.at(first) == invalid && f.events.size() == 1 &&
+           player.movement.formations.at(first).GetLocation() == invalid && f.events.size() == 1 &&
            g.layer_zero_counts.at(f.map.GetPlotIndex(center)) == 0, "off-map set skips all arrival effects");
     f.game.map = nullptr;
     g.dispatch = [&](GrantStep step, Id, StartingUnit*, Id previous) {
@@ -972,7 +976,7 @@ void test_placement_effects() {
         f.events.emplace_back(step, 0, first);
     };
     expect(g.Set(unit, center, 0) == 1 && f.events.size() == 2 && !g.occupants.GetUnitCount(center) &&
-           player.formation_locations.at(first) == invalid && !f.gameplay.calls && !f.map_random.calls,
+           player.movement.formations.at(first).GetLocation() == invalid && !f.gameplay.calls && !f.map_random.calls,
            "mapless placement updates only the unit");
 }
 

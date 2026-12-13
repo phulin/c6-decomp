@@ -1,0 +1,78 @@
+rva	implementation	test	status	limits
+0x2021500	c6::movement::Formation::GetUnits()	tests/unit_lifetime.cpp test_formations	implemented	-
+0x21ac9e0	c6::initialization::StartingUnit::GetTrade	tests/unit_lifetime.cpp test_formations, tests/trade_operations.cpp recorded_trip	implemented	-
+0x26aeba0	c6::trade::MovementPathFinder::MovementPathFinder	tests/trade_paths.cpp finder_lifecycle	implemented	Logical default search and owner state.
+0x26aec00	c6::trade::MovementPathFinder::Initialize	tests/trade_paths.cpp finder_lifecycle	implemented	-
+0x26aec10	c6::trade::MovementPathFinder::Uninitialize	tests/trade_paths.cpp finder_lifecycle	implemented	-
+0x26aec20	c6::unit_lifetime::MovementNode::Copy	tests/unit_lifetime.cpp test_path_projection	implemented	-
+0x26aece0	c6::unit_lifetime::Manager::Get	tests/unit_lifetime.cpp test_component	implemented	-
+0x26aed00	c6::unit_lifetime::Manager::Edit	tests/unit_lifetime.cpp test_component	implemented	-
+0x26aed20	c6::unit_lifetime::Manager::RegisterComponent	tests/unit_lifetime.cpp test_component	implemented	Per-game factory index and name hash.
+0x26aeda0	c6::unit_lifetime::Manager::CreateComponent	tests/unit_lifetime.cpp test_component	implemented	Host binds the founding world.
+0x26aee10	c6::unit_lifetime::Manager::Manager	tests/unit_lifetime.cpp test_component	implemented	Host binds the founding world.
+0x26aee60	c6::unit_lifetime::Manager::Initialize	tests/unit_lifetime.cpp test_component	implemented	-
+0x26aee70	c6::unit_lifetime::Manager::Uninitialize	tests/unit_lifetime.cpp test_component	implemented	-
+0x26aee80	c6::unit_lifetime::Manager::Reset	tests/unit_lifetime.cpp test_component	implemented	-
+0x26af880	c6::unit_lifetime::Manager::ChangeMovesRemaining	tests/unit_lifetime.cpp test_component	implemented	Whole moves converted to wrapping Q8.
+0x26af8b0	c6::unit_lifetime::Manager::FinishMoves	tests/unit_lifetime.cpp test_component	implemented	-
+0x26afd90	c6::unit_lifetime::Manager::CreateUnit	tests/unit_lifetime.cpp test_archive_links	implemented	Host supplies decoded fields with matching identity. Returns the live unit owning the archive.
+0x26afe20	c6::unit_lifetime::Manager::DestroyUnit(NotificationTarget)	tests/unit_lifetime.cpp test_archive_links	implemented	Decoded component identity and immediate kill path.
+0x26afe80	c6::unit_lifetime::Manager::CreateFormation	tests/unit_lifetime.cpp test_archive_links	implemented	Host supplies decoded fields with matching identity. Returns the live formation owning the archive.
+0x26aff10	c6::unit_lifetime::Manager::DestroyFormation	tests/unit_lifetime.cpp test_archive_links	implemented	Decoded component identity and live player formation storage.
+0x26aff80	c6::unit_lifetime::Manager::GetMoveToPath	tests/unit_lifetime.cpp test_path_projection	implemented	Supplied TestMoveTo and attack eligibility. Requires indexed map edges, owner visibility and portal state.
+0x26b0cb0	c6::movement::Formation::GetOwner	tests/unit_lifetime.cpp test_formations	implemented	-
+0x26b0d10	c6::initialization::StartingUnit::GetAutoArchive	tests/unit_lifetime.cpp test_archive_links	implemented	Logical archive identity only.
+0x26b0d30	c6::movement::Formation::GetAutoArchive	tests/unit_lifetime.cpp test_formations	implemented	Logical archive identity only.
+0x26b1660	c6::unit_lifetime::MovementNode::MovementNode	tests/unit_lifetime.cpp test_path_projection	implemented	-
+0x2809ce0	c6::trade::Unit::GetLastOriginTradeCity	tests/trade.cpp trader_state	implemented	-
+0x28e1300	c6::movement::Formation::GetLocation	tests/unit_lifetime.cpp test_formations	implemented	-
+0x293b6f0	c6::movement::Formation::Formation	tests/unit_lifetime.cpp test_formations	implemented	Logical fields only.
+0x293c040	c6::movement::Formation::Initialize	tests/unit_lifetime.cpp test_formations	implemented	-
+0x293ce00	c6::movement::Formation::IncludesUnitOfClass	tests/unit_lifetime.cpp test_formations	implemented	Requires live members.
+0x293ce70	c6::movement::Formation::IncludesRangedCombatUnits	tests/unit_lifetime.cpp test_formations	implemented	-
+0x293ce80	c6::movement::Formation::IncludesReligiousCombatUnits	tests/unit_lifetime.cpp test_formations	implemented	-
+0x293d650	c6::movement::Formation::GetBarbarianTribeIndex	tests/unit_lifetime.cpp test_formations	implemented	Requires live members.
+0x293d970	c6::skip_turn::PathCache::GetPathLastPlot	tests/skip_turn.cpp ResultNodes	implemented	-
+0x293da00	c6::skip_turn::PathCache::GetPathLastNode	tests/skip_turn.cpp ResultNodes	implemented	-
+0x293da30	c6::skip_turn::PathCache::GetPathNodeArray	tests/skip_turn.cpp ResultNodes	implemented	-
+0x293da40	c6::movement::Formation::PostAutoArchiveCreate	tests/unit_lifetime.cpp test_archive_links	implemented	Reattaches logical identity and member links. Synchronization and presentation excluded.
+0x293de70	c6::movement::Formation::GetComponentID	tests/unit_lifetime.cpp test_formations	implemented	-
+0x2a54680	c6::movement::Formation::GetID	tests/unit_lifetime.cpp test_formations	implemented	-
+0x2b04dd0	c6::movement::Formations::Formations	tests/unit_lifetime.cpp test_formations	implemented	-
+0x2b04df0	c6::movement::Formations::Reset	tests/unit_lifetime.cpp test_formations	implemented	-
+0x2b04e00	c6::movement::Formations::Initialize	tests/unit_lifetime.cpp test_formations	implemented	-
+0x2b04e10	c6::movement::Formations::Uninitialize	tests/unit_lifetime.cpp test_formations	implemented	-
+0x2b04ed0	c6::movement::Formations::CreateAt	tests/unit_lifetime.cpp test_formations	implemented	Low-word slot reservation. Host supplies decoded formation fields.
+0x2b04f10	c6::movement::Formations::Find	tests/unit_lifetime.cpp test_formations	implemented	Unique live slots, lookup ignores the serial.
+0x2ba1840	c6::movement::Formations::End	tests/unit_lifetime.cpp test_formations	implemented	-
+0x2ba1850	c6::movement::Formations::Begin	tests/unit_lifetime.cpp test_formations	implemented	-
+0x2ba54a0	c6::initialization::GrantPlayer::CreateAt	tests/unit_lifetime.cpp test_archive_links	implemented	Slot reservation in the grant roster. Host supplies decoded unit fields.
+0x2beefa0	c6::movement::Formation::CanEmbark	tests/unit_lifetime.cpp test_formations	implemented	-
+0x2bf84e0	c6::trade::Edge::AttachAutoArchive	tests/trade.cpp edge_state	implemented	Logical archive identity only.
+0x2bf8520	c6::trade::Vertex::Vertex()	tests/trade.cpp vertices	implemented	Invalid tag. Default payload uses sentinel words where XP2 leaves them unspecified.
+0x2bf8530	c6::trade::Vertex::IsValid	tests/trade.cpp vertices	implemented	-
+0x2bf8540	c6::trade::Vertex::GetHash	tests/trade.cpp vertices	implemented	-
+0x2bf85e0	c6::trade::Vertex::Vertex(Kind)	tests/trade.cpp vertices	implemented	-
+0x2bf8620	c6::trade::Vertex::Vertex(UnitID)	tests/trade.cpp vertices	implemented	-
+0x2bf8650	c6::trade::Vertex::Vertex(PlotCoord)	tests/trade.cpp vertices	implemented	-
+0x2bf8670	c6::trade::Vertex::Vertex(Kind, Int, Int)	tests/trade.cpp vertices	implemented	-
+0x2bf8680	c6::trade::Vertex::GetPlayer	tests/trade.cpp vertices	implemented	Supply a manager for the axial map lookup.
+0x2bf86d0	c6::trade::Vertex::AsCityID	tests/trade.cpp vertices	implemented	-
+0x2bf86f0	c6::trade::Vertex::AsUnitID	tests/trade.cpp vertices	implemented	-
+0x2bf8710	c6::trade::Vertex::AsPlotCoord	tests/trade.cpp vertices	implemented	-
+0x2bf8730	c6::trade::Vertex::HasActiveTradingPost	tests/trade.cpp vertices	implemented	-
+0x2bf8780	c6::trade::Edge::Edge()	tests/trade.cpp edge_state	implemented	Logical fields only.
+0x2bf8cc0	c6::trade::Edge::Edge(const Edge&)	tests/trade.cpp edge_state	implemented	Logical fields only. Fresh copy has no archive binding.
+0x2bf9100	c6::trade::Edge::operator=	tests/trade.cpp edge_state	implemented	Delegates to logical field assignment.
+0x2bf9110	c6::trade::Edge::Assign	tests/trade.cpp edge_state	implemented	Copies gameplay fields directly. Target retains archive binding.
+0x2bf91c0	c6::trade::Edge::IsValid	tests/trade.cpp edge_state	implemented	-
+0x2bf92f0	c6::trade::Edge::Initialize	tests/trade.cpp edge_state	implemented	-
+0x2bf9460	c6::trade::Edge::AddNewPath	tests/trade.cpp edge_state	implemented	-
+0x2bf9570	c6::trade::Edge::GetAutoArchive	tests/trade.cpp edge_state	implemented	Logical archive identity only.
+0x2bfcc80	c6::trade::Edge::GetID	tests/trade.cpp edge_state	implemented	-
+0x2bfe340	c6::trade::Vertex::operator==	tests/trade.cpp vertices	implemented	-
+0x2c283c0	c6::initialization::StartingUnit::PostAutoArchiveCreate	tests/unit_lifetime.cpp test_archive_links	implemented	Reattaches logical identity and formation link. Synchronization and presentation excluded.
+0x2c3e060	c6::trade::Unit::operator=(Unit&&)	tests/trade.cpp trader_state	implemented	The unit projection also transfers plot and parent movement flags.
+0x2c485a0	c6::trade::Unit::Unit	tests/trade.cpp trader_state	implemented	-
+0x2c485f0	c6::trade::Unit::Reset	tests/trade.cpp trader_state	implemented	-
+0x2c48630	c6::trade::Unit::Initialize	tests/trade.cpp trader_state	implemented	Parent represented by owner and unit ID.

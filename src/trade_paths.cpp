@@ -26,6 +26,25 @@ struct Release {
 
 } // namespace
 
+// Linux XP2 RVA 0x26aeba0
+MovementPathFinder::MovementPathFinder() = default;
+
+// The pool supplies the grid and installs the trade delegates.
+MovementPathFinder::MovementPathFinder(movement::Grid grid) : MovementPathFinder() {
+    movement::InitializationParameters parameters;
+    parameters.grid = grid;
+    parameters.delegates = movement::BindCallbacks(*this);
+    Initialize(parameters);
+}
+
+// Linux XP2 RVA 0x26aec00
+void MovementPathFinder::Initialize(const movement::InitializationParameters& parameters) {
+    search.InitializeInstance(parameters);
+}
+
+// Linux XP2 RVA 0x26aec10
+void MovementPathFinder::Uninitialize() { search.UninitializeInstance(); }
+
 // Linux XP2 RVA 0x2b95e80
 Int Player::GetRouteRange(Int base) const { return add(base, extra_range); }
 
@@ -374,7 +393,7 @@ void PathfinderCachingJob::Initialize(Work& entries, Claims& status) {
 void PathfinderCachingJob::Execute(MovementPathFinder* finder, WorkEntry& entry) {
     if (!finder) return;
     if (entry.edge && game.effects.test_path) {
-        auto nodes = game.effects.test_path(entry.edge->origin, entry.edge->destination);
+        auto nodes = game.effects.test_path(entry.edge->origin.AsCityID(), entry.edge->destination.AsCityID());
         if (!nodes) return;
         result = std::move(*nodes);
     } else if (!game.movement.TestPath(finder, game, entry.owner, entry.from, entry.to, 0, &result)) {

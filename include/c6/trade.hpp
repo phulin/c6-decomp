@@ -3,6 +3,7 @@
 #include "c6/geometry.hpp"
 #include "c6/growth.hpp"
 #include "c6/trade_paths.hpp"
+#include "c6/trade_unit.hpp"
 #include "c6/requirements.hpp"
 
 #include <array>
@@ -25,36 +26,8 @@ namespace religion { struct ReligionStats; struct CityReligion; }
 
 namespace c6::trade {
 
-using CityID = WorkerCityID;
 using Path = std::vector<Int>;
 using Amounts = std::vector<Int>; // Raw signed Q8 by yield index.
-constexpr CityID no_city{-1, 0xffffffffu};
-
-struct UnitID {
-    Int owner = -1;
-    std::uint32_t id = 0xffffffffu;
-    bool operator==(const UnitID&) const = default;
-};
-
-struct Manager;
-
-struct Unit {
-    UnitID key;
-    Int plot = -1;
-    CityID origin = no_city, destination = no_city;
-    bool delayed_death = false, dead = false, definition = true, trader = true;
-    bool formation = true, can_move = true;
-
-    std::array<Int, 4> plunder_immunity{};
-
-    std::uint32_t type_hash = 0xffffffffu;
-    [[nodiscard]] CityID GetLastDestinationTradeCity() const;
-    bool IsImmuneToPlunder(Int domain) const;
-    void IncrementPlunderImmunity(Int domain);
-    void DecrementPlunderImmunity(Int domain);
-    bool IsOnActiveRoute(const Manager* game) const;
-    void SetActiveRoute(CityID from, CityID to, const std::function<void(UnitID)>& report);
-};
 
 struct Route {
     Int id = -1, turn = -1;
@@ -81,31 +54,60 @@ struct Route {
     Int GetDestinationYieldAmount(Manager& game, Int yield) const;
 };
 
-// The graph stores a path independently of the active route. Only city vertices
-// are used here. Reverse directions have separate edges and separate paths.
+// Vertex payloads are two 32-bit words. Only the tag determines their meaning.
+struct Vertex {
+    enum class Kind : std::uint16_t { city, unit, plot, invalid = UINT16_MAX };
+    Kind kind = Kind::invalid;
+    CityID city = no_city;
+
+    Vertex();
+    explicit Vertex(Kind type);
+    explicit Vertex(CityID key);
+    explicit Vertex(UnitID key);
+    explicit Vertex(PlotCoord location);
+    Vertex(Kind type, Int first, Int second);
+    [[nodiscard]] bool IsValid() const;
+    [[nodiscard]] std::uint32_t GetHash() const;
+    [[nodiscard]] Int GetPlayer(const Manager* game = nullptr) const;
+    [[nodiscard]] CityID AsCityID() const;
+    [[nodiscard]] UnitID AsUnitID() const;
+    [[nodiscard]] PlotCoord AsPlotCoord() const;
+    [[nodiscard]] bool HasActiveTradingPost(Int owner, const Manager&) const;
+    bool operator==(const Vertex&) const;
+    bool operator<(Vertex other) const {
+        if (kind != other.kind) return kind < other.kind;
+        return city.owner == other.city.owner ? city.id < other.city.id : city.owner < other.city.owner;
+    }
+};
+
+// Reverse directions have separate edges and separate cached paths.
 struct Edge {
     Int id = -1;
-    CityID origin = no_city, destination = no_city;
+    Vertex origin{}, destination{};
     Route route{};
     bool active = false;
     Int starts = 0, ends = 0;
     Path path{};
-    Int cursor = -1;
+    Int cursor = 0;
     bool forward = false;
+    std::optional<std::uint64_t> archive_id{};
 
+    Edge();
+    Edge(const Edge&);
+    Edge(Edge&&) = default;
+    Edge& operator=(Edge&&) = default;
+    Edge& operator=(const Edge&);
+    Edge& Assign(const Edge&);
+    void Initialize(Int number, const Vertex& from, const Vertex& to);
+    void AttachAutoArchive();
+    [[nodiscard]] std::optional<std::uint64_t>& GetAutoArchive();
+    [[nodiscard]] Int GetID() const;
+    [[nodiscard]] bool IsValid() const;
+    void AddNewPath(const Path&);
     void AddNewRoute(const Route& value);
     void RemoveCurrentRoute();
     void AddNewPathFromCacheResult(const Map& map, const std::vector<PlotCoord>& nodes);
     Int AdvancePathToNextPlot();
-};
-
-// The only vertex kind in the live route graph is a city.
-struct Vertex {
-    CityID city;
-    explicit Vertex(CityID key);
-    bool operator<(Vertex other) const {
-        return city.owner == other.city.owner ? city.id < other.city.id : city.owner < other.city.owner;
-    }
 };
 
 struct Graph {
@@ -306,6 +308,11 @@ struct Player {
     std::set<Int> met{}, war{}, allied{}, dominant{}, revealed{};
     std::map<Int, PlayerRates> rates{};
     std::vector<Unit> units{};
+    // Bind the grant roster when units are owned by the gameplay world.
+    initialization::GrantPlayer* roster = nullptr;
+    Unit* FindUnit(UnitID);
+    void ForEachUnit(const std::function<void(Unit&)>&);
+    bool AnyUnit(const std::function<bool(const Unit&)>&) const;
     bool barbarian = false, scratch = false, observer = false;
     Int pressure_origin_modifier = 0, pressure_destination_modifier = 0;
     Int anyone_trade_to_favor = 0, anyone_plunder_favor = 0;

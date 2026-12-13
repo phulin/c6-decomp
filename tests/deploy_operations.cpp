@@ -113,7 +113,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         moves.in_zoc = [](auto) { return false; };
         moves.ordinary.report_move = [&](auto& manager, auto) {
             const auto to = manager.operations.location;
-            check(player.formation_locations.at(*unit.formation) == to && plane.layer == unit.layer &&
+            check(player.movement.formations.at(*unit.formation).GetLocation() == to && plane.layer == unit.layer &&
                   group.location == to && live.location == to && live.plot->index == map.GetPlotIndex(to)
                   && grants.occupants.IsUnitAt({0,plane.id}, to.x, to.y, 1), "placement before report");
             trace.push_back("move");

@@ -111,7 +111,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         hooks.report_move = [&](auto& op, PlotCoord from) {
             const auto to = op.operations.location;
             check(from == p->location && op.formation->location == to &&
-                  player.formation_locations.at(*op.unit.formation) == to &&
+                  player.movement.formations.at(*op.unit.formation).GetLocation() == to &&
                   grants.occupants.IsUnitAt({0, op.context.unit_id}, to.x, to.y, op.unit.layer),
                   "layer and formation updated before movement report");
             order.push_back(3);

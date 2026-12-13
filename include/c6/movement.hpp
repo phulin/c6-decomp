@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/geometry.hpp"
+#include "c6/slot_order.hpp"
 
 #include <array>
 #include <cstdint>
@@ -16,7 +17,8 @@
 
 namespace c6::diplomacy { struct PlayerDiplomacy; }
 namespace c6::visibility { struct Instance; }
-namespace c6::initialization { struct GrantPlayer; }
+namespace c6 { struct NotificationTarget; }
+namespace c6::initialization { struct GrantPlayer; struct StartingGrants; }
 
 namespace c6::movement {
 
@@ -489,11 +491,13 @@ using UnitPlacement = std::function<std::int32_t(const Unit&, const PlotCoord&, 
     PlotCoord*, std::int32_t, PlacementFilter)>;
 
 struct Formation {
+    Formation();
+    explicit Formation(std::vector<Id> initial) : members(std::move(initial)) {}
     std::vector<Id> members;
     std::int32_t remaining_q8 = 0;
     bool has_moved = false;
     bool moved_into_zoc = false;
-    std::int32_t domain = -1;
+    std::int32_t domain = 0;
     bool embarked = false;
     bool can_embark = false;
     bool can_attack = false;
@@ -501,6 +505,25 @@ struct Formation {
     bool includes_ranged = false;
     bool can_capture = false;
 
+    bool evaluating = false;
+    Id id = UINT32_MAX;
+    std::int32_t owner = 0;
+    PlotCoord location = PlotCoord::Default();
+    std::optional<std::uint64_t> archive_id{};
+
+    void Initialize(std::int32_t player);
+    [[nodiscard]] Id GetID() const;
+    [[nodiscard]] std::int32_t GetOwner() const;
+    [[nodiscard]] NotificationTarget GetComponentID() const;
+    [[nodiscard]] std::optional<std::uint64_t>& GetAutoArchive();
+    void PostAutoArchiveCreate(initialization::StartingGrants&);
+    [[nodiscard]] const PlotCoord& GetLocation() const;
+    [[nodiscard]] const std::vector<Id>& GetUnits() const;
+    [[nodiscard]] std::int32_t GetBarbarianTribeIndex(initialization::StartingGrants&) const;
+    [[nodiscard]] bool CanEmbark() const;
+    [[nodiscard]] bool IncludesUnitOfClass(initialization::StartingGrants&, std::int32_t) const;
+    [[nodiscard]] bool IncludesRangedCombatUnits() const;
+    [[nodiscard]] bool IncludesReligiousCombatUnits(initialization::StartingGrants&) const;
     [[nodiscard]] std::uint32_t GetUnits(const Units&, std::vector<const Unit*>& out) const;
     [[nodiscard]] std::int32_t GetReligionType(const Units&) const;
     [[nodiscard]] std::int32_t GetDomain() const;
@@ -578,6 +601,8 @@ struct PathDelegates {
     Initializer initialize;
     std::function<void(TwoLayer&)> uninitialize;
 };
+
+PathDelegates BindCallbacks(PathCallbacks&);
 
 struct InitializationParameters {
     Grid grid{};
@@ -767,11 +792,39 @@ struct Reporter {
     virtual void Send(Event event) = 0;
 };
 
+// Component IDs retain their generation for reports. Iteration follows the
+// recycled slot number, while Find ignores the generation.
+class Formations : private std::map<Id, Formation, initialization::SlotOrder> {
+    using List = std::map<Id, Formation, initialization::SlotOrder>;
+public:
+    Formations(std::int32_t player = -1);
+    void Initialize(std::int32_t player);
+    void Reset();
+    void Uninitialize();
+    Formation* CreateAt(Id id);
+    [[nodiscard]] const Formation* Find(Id id) const;
+    [[nodiscard]] List::iterator Begin();
+    [[nodiscard]] List::iterator End();
+    using List::at;
+    using List::operator[];
+    using List::begin;
+    using List::end;
+    using List::contains;
+    using List::find;
+    using List::try_emplace;
+    using List::erase;
+    using List::size;
+    using List::empty;
+
+    std::int32_t owner;
+    initialization::ComponentSlots slots{};
+};
+
 // One owner's live units and formations, addressed by resolved component IDs.
 struct Player {
     std::uint32_t civilization_level = 0;
     Units units;
-    std::map<Id, Formation> formations;
+    Formations formations;
 
     [[nodiscard]] const Formation* GetFormation(Id unit) const;
     [[nodiscard]] std::int32_t GetFormationMovesRemaining(Id unit) const;

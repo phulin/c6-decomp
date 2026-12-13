@@ -383,7 +383,7 @@ void placement() {
     auto& aircraft = f.add(1);
     f.moves.ordinary.report_move = [&](auto& actor, PlotCoord) {
         check(&actor == &aircraft && actor.formation->location == away &&
-              f.player.formation_locations.at(*actor.unit.formation) == away &&
+              f.player.movement.formations.at(*actor.unit.formation).GetLocation() == away &&
               f.units.at(actor.context.unit_id).plot->index == f.remote,
               "air teleport updates both formations and the turn view before reporting");
         f.order.push_back(2);
@@ -443,7 +443,7 @@ void ocean_start() {
     check(a.operations.location == away && peer.operations.location == away &&
           child.operations.location == away && a.unit.remaining_q8 == before &&
           f.air.units.front().unit.location == away && f.air.units.front().unit.plot->index == f.remote &&
-          f.player.formation_locations.at(*child.unit.formation) == away &&
+          f.player.movement.formations.at(*child.unit.formation).GetLocation() == away &&
           f.grants.layer_zero_counts.at(f.remote) == 2 && f.grants.layer_zero_counts.at(f.p->index) == 0,
           "live unit positions, stack counts and moves");
     check(f.order == std::vector<Hash>{sea_hash, 7, 2, 3, 4, 5, 2, 3, 4, 5, 2, 3, 4, 5} &&
@@ -537,7 +537,7 @@ void city_start() {
     check(*a.unit.formation != prior && other.unit.formation == prior &&
           other.formation->formation.members == std::vector<Hash>{other.context.unit_id} &&
           a.formation->formation.members == std::vector<Hash>{a.context.unit_id} &&
-          f.player.formation_locations.at(*a.unit.formation) == away, "live formation split");
+          f.player.movement.formations.at(*a.unit.formation).GetLocation() == away, "live formation split");
     check(a.operations.location == away && other.operations.location == home &&
           other.unit.remaining_q8 == 512 && !a.unit.remaining_q8 && !data.action && !data.remove,
           "only the actor teleports and spends movement");
