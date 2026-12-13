@@ -2,12 +2,16 @@
 
 ## Current implementation estimate
 
-At `210b8478` the project records 19,908 implemented addresses and 40 partials.
-The stock walk reaches 38,450 addresses, including 14,704 with records and
-14 partials. The role screen selects 426 undocumented addresses, including
-279 closures. After folding closures there are **147 distinct pending
-functions** on the stock path and **294** in the union with both
-sensitivity scenarios. These totals exclude partials.
+At `93da4088` the project records 20,419 implemented addresses and 30 partials.
+The stock walk reaches 38,450 addresses, including 14,876 with records and
+9 partials. All 279 remaining stock candidates are closures with recorded
+owners. After folding closures, **zero selected functions lack a record**
+in either the stock or broader walk.
+
+The nine stock partials cover five air combat paths, the game signal
+constructor, city construction and the player manager constructor and
+destructor. See the [function records](functions/README.md) for the
+limits of each implementation.
 
 Run `python3 tools/graph_scope.py` to refresh the counts in
 `target/graph/scope.json` under `implementation`. In `implementation.tsv`,
@@ -18,12 +22,19 @@ The [additional address table](scaffold_outside.tsv) supplies known
 parents. Other closures fold only when the entire enclosing signature
 matches one address. A match alone does not verify callback behavior.
 
+The pending count only covers functions selected by the role screen. It
+cannot establish gameplay parity. The fixture matches 870 registered
+classes and leaves out some ordinary civilization DLC. For example, the
+supplied XML exposed Maya capital distance and Bermuda Triangle teleportation
+outside both estimates. The role screen also omits tuner initialization and
+espionage confirmation text while following their outgoing calls.
+
 The walk keeps edges through `std` and `eastl` functions, but excludes their
 implementations from the pending count.
 
 These are planning estimates for external player choices and supplied
 catalog inputs. The walk filters 33,439 entries and leaves 106,553
-unvisited. The [unvisited breakdown](unvisited.md) identifies 134 larger
+unvisited. The [unvisited breakdown](unvisited.md) identifies 115 larger
 behavior or access functions outside both estimates with at least one
 non-excluded caller. Neither group is proof of irrelevance. Library templates
 can share an implementation, while a single indirect call can hide
@@ -109,7 +120,7 @@ walk, whereas `extra_slots` shows additions only.
   static virtual candidate. Tail calls can expose deeper descendants.
   Sampling covers only two workloads.
 
-## Reachability and uncertainty
+## Reachability and uncertainty at `db5fd18`
 
 Use the [inventory](../tools/inventory.py) roots except snapshots, script
 bindings and selected slots on 870 configured rule classes. Apply
@@ -158,7 +169,7 @@ counts and alternative scenarios.
   including 65 more logic reviews. These stress tests overlap and give no
   completeness guarantee.
 
-## Selected gaps
+## Selected gaps at `db5fd18`
 
 Start with **28** likely behavior gaps. Eighteen boost checks and a themed
 building count accompany 22 absent live listener bodies. For example,
