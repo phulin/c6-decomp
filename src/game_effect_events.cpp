@@ -429,16 +429,16 @@ void GameEventHandler::OnPlotAnnexed_ReapplyGameEffects(EventRules& rules, const
     auto& objects = rules.objects;
     const auto type = objects.plots.plots.at(plot.index).GetImprovementType();
     if (type == -1) return;
-    events::ImprovementReference old{objects.world, &plot, type};
-    old.city.Set(old_city.owner, old_city.id);
-    rules.system.ObjectDestroyed(objects.pool.Share(std::make_shared<events::ImprovementObject>(old)));
+    const events::ImprovementReference old{objects.world,
+        {static_cast<std::int16_t>(old_city.owner), 2, old_city.id}, &plot, type};
+    rules.system.ObjectDestroyed(objects.pool.Share(std::make_shared<events::ImprovementObject>(objects, old)));
     if (std::uint32_t(type) >= objects.plots.defs.improvements.size()) return;
     const auto row = objects.rules.find({events::Source::improvement, type});
     if (row == objects.rules.end()) return;
     const auto definitions = Definitions(rules.system, row->second.modifiers);
     if (definitions.empty()) return;
     const events::ImprovementReference current{objects.world, &plot, type};
-    Attach(rules.system, objects.pool.Share(std::make_shared<events::ImprovementObject>(current)), definitions);
+    Attach(rules.system, objects.pool.Share(std::make_shared<events::ImprovementObject>(objects, current)), definitions);
 }
 
 void GameEventHandler::BindActivation(EventRules& rules, const great_people::GreatActivation& activation) {

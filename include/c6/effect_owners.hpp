@@ -26,6 +26,7 @@ struct ImprovementReference {
     ImprovementReference();
     ImprovementReference(const found_city::World&, const Map::Plot*, Id type);
     ImprovementReference(const found_city::World&, const Map::Plot*, Id type, Id owner);
+    ImprovementReference(const found_city::World&, Component key, const Map::Plot*, Id type);
     bool operator==(const ImprovementReference&) const;
 
 #if 0 // XP2 scaffold
@@ -33,8 +34,6 @@ struct ImprovementReference {
 public:
     // XP2 declaration 0x242fe30
     ImprovementReference(const GameEffects::ImprovementReference &);
-    // XP2 declaration 0x23ddf40  stock constructor
-    ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes eImprovement);
     // XP2 declaration 0x23de010
     ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x242ea20
@@ -45,14 +44,56 @@ public:
 };
 
 struct Objects;
+using Game = initialization::Initializer;
+using ReligionReference = std::pair<Id, Id>;
+using BeliefReference = std::pair<Id, ReligionReference>;
 
-struct PlayerObject final : ModifierObject {
+struct ObjectInterface {
+protected:
+    virtual ~ObjectInterface() = default;
+};
+
+struct GameInterface : ObjectInterface {
+    virtual Game* EditGame() = 0;
+    virtual const Game* GetGame() const = 0;
+};
+
+struct TeamInterface : ObjectInterface {
+    virtual Id GetTeam() const = 0;
+    virtual const std::vector<Id>* GetTeamPlayers() const = 0;
+};
+
+struct PlayerInterface : ObjectInterface {
+    virtual Player* EditPlayer() = 0;
+    virtual const Player* GetPlayer() const = 0;
+    virtual Id GetPlayerId() const = 0;
+};
+
+struct PlotInterface : ObjectInterface {
+    virtual const Map::Plot* GetPlot() const = 0;
+    virtual Id GetPlotIndex() const = 0;
+    virtual PlotCoord GetPlotLocation() const = 0;
+};
+
+struct DistrictInterface : ObjectInterface {
+    virtual District* EditDistrict() = 0;
+    virtual const District* GetDistrict() const = 0;
+};
+
+struct PlayerObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface {
     PlayerObject(Objects&, const Player*, Id subtype, Hash hash);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
     Object GetPrimaryObject() override;
-    const Player* GetPlayer() const;
-    Id GetPlayerId() const;
+    const Player* GetPlayer() const override;
+    Id GetPlayerId() const override;
+    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
+    Game* EditGame() override;
+    const Game* GetGame() const override;
+    Id GetTeam() const override;
+    const std::vector<Id>* GetTeamPlayers() const override;
+    Player* EditPlayer() override;
+
     Objects& objects;
     Id player, subtype;
     Hash hash;
@@ -62,8 +103,6 @@ struct PlayerObject final : ModifierObject {
 public:
     // XP2 declaration 0x23ed590
     virtual ~PlayerObject();  // virtual slot 0
-    // XP2 declaration 0x23ed690  stock effect-adapter
-    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);  // virtual slot 3
     // XP2 declaration 0x23ed8c0
     virtual std::__1::string ToString() const;  // virtual slot 9
     // XP2 declaration 0x23eda10
@@ -78,27 +117,28 @@ public:
     GameEffects::PlayerSubType GetPlayerSubType() const;
     // XP2 declaration 0x23eda30
     int32_t GetPlayerSubValue() const;
-    // XP2 declaration 0x23edb30  stock effect-adapter
-    virtual GameCore::Game::Instance * EditGame();  // virtual slot 26
-    // XP2 declaration 0x23edb50  stock effect-adapter
-    virtual const GameCore::Game::Instance * GetGame() const;  // virtual slot 27
-    // XP2 declaration 0x23edac0  stock effect-adapter
-    virtual const GameCore::TeamTypes GetTeam() const;  // virtual slot 28
-    // XP2 declaration 0x23edaf0  stock effect-adapter
-    virtual const GameCore::Player::List * GetTeamPlayers() const;  // virtual slot 29
-    // XP2 declaration 0x23eda40  stock effect-adapter
-    virtual GameCore::Player::Instance * EditPlayer();  // virtual slot 30
 #endif // XP2 scaffold
 };
 
-struct UnitObject final : ModifierObject {
+struct UnitObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface, PlotInterface {
     UnitObject(Objects&, const Unit*, Id subtype, Hash hash);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
     Object GetPrimaryObject() override;
     const Unit* GetUnit() const;
     Component GetUnitComponentId() const;
-    Id GetPlayerId() const;
+    Id GetPlayerId() const override;
+    Game* EditGame() override;
+    const Game* GetGame() const override;
+    Id GetTeam() const override;
+    const std::vector<Id>* GetTeamPlayers() const override;
+    Player* EditPlayer() override;
+    const Player* GetPlayer() const override;
+    const Map::Plot* GetPlot() const override;
+    Id GetPlotIndex() const override;
+    PlotCoord GetPlotLocation() const override;
+    Unit* EditUnit();
+
     Objects& objects;
     Component key;
     Id subtype;
@@ -125,45 +165,40 @@ public:
     GameEffects::UnitSubType GetUnitSubType() const;
     // XP2 declaration 0x23f12d0
     int32_t GetUnitSubValue() const;
-    // XP2 declaration 0x23f1530  stock effect-adapter
-    virtual GameCore::Game::Instance * EditGame();  // virtual slot 26
-    // XP2 declaration 0x23f1550  stock effect-adapter
-    virtual const GameCore::Game::Instance * GetGame() const;  // virtual slot 27
-    // XP2 declaration 0x23f14c0  stock effect-adapter
-    virtual const GameCore::TeamTypes GetTeam() const;  // virtual slot 28
-    // XP2 declaration 0x23f14f0  stock effect-adapter
-    virtual const GameCore::Player::List * GetTeamPlayers() const;  // virtual slot 29
-    // XP2 declaration 0x23f1350  stock effect-adapter
-    virtual GameCore::Player::Instance * EditPlayer();  // virtual slot 30
-    // XP2 declaration 0x23f1390  stock effect-adapter
-    virtual const GameCore::Player::Instance * GetPlayer() const;  // virtual slot 31
-    // XP2 declaration 0x23f13f0  stock effect-adapter
-    virtual const GameEffects::PlotReference GetPlot() const;  // virtual slot 33
-    // XP2 declaration 0x23f1420  stock effect-adapter
-    virtual const GameEffects::PlotIndex GetPlotIndex() const;  // virtual slot 34
-    // XP2 declaration 0x23f1450  stock effect-adapter
-    virtual const GameCore::PlotCoord GetPlotLocation() const;  // virtual slot 35
     // XP2 declaration 0x23f14a0
     virtual bool IsFixedLocation() const;  // virtual slot 36
-    // XP2 declaration 0x23f12e0  stock effect-adapter
-    virtual GameCore::Unit::Instance * EditUnit();  // virtual slot 37
 #endif // XP2 scaffold
 };
 
 // Query the live record on each dispatch. The object stores only its component ID.
-struct CityInterface {
+struct CityInterface : ObjectInterface {
+    virtual Component GetCityComponentId() const = 0;
+    virtual City* EditCity() = 0;
     virtual City* GetCity() const = 0;
 protected:
     ~CityInterface() = default;
 };
 
-struct CityObject final : ModifierObject, CityInterface {
+struct CityObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface,
+        PlotInterface, CityInterface {
     CityObject(Objects&, const City*, Id subtype, Hash hash);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
     Object GetPrimaryObject() override;
     City* GetCity() const override;
-    Component GetCityComponentId() const;
+    Component GetCityComponentId() const override;
+    City* EditCity() override;
+    Game* EditGame() override;
+    const Game* GetGame() const override;
+    Id GetTeam() const override;
+    const std::vector<Id>* GetTeamPlayers() const override;
+    Player* EditPlayer() override;
+    const Player* GetPlayer() const override;
+    Id GetPlayerId() const override;
+    const Map::Plot* GetPlot() const override;
+    Id GetPlotIndex() const override;
+    PlotCoord GetPlotLocation() const override;
+
     Objects& objects;
     Component key;
     Id subtype;
@@ -190,41 +225,34 @@ public:
     GameEffects::CitySubType GetCitySubType() const;
     // XP2 declaration 0x23e9480
     int32_t GetCitySubValue() const;
-    // XP2 declaration 0x23e9490  stock effect-adapter
-    virtual GameCore::City::Instance * EditCity();  // virtual slot 26
-    // XP2 declaration 0x23e9720  stock effect-adapter
-    virtual GameCore::Game::Instance * EditGame();  // virtual slot 29
-    // XP2 declaration 0x23e9740  stock effect-adapter
-    virtual const GameCore::Game::Instance * GetGame() const;  // virtual slot 30
-    // XP2 declaration 0x23e96b0  stock effect-adapter
-    virtual const GameCore::TeamTypes GetTeam() const;  // virtual slot 31
-    // XP2 declaration 0x23e96e0  stock effect-adapter
-    virtual const GameCore::Player::List * GetTeamPlayers() const;  // virtual slot 32
-    // XP2 declaration 0x23e9570  stock effect-adapter
-    virtual GameCore::Player::Instance * EditPlayer();  // virtual slot 33
-    // XP2 declaration 0x23e94e0  stock effect-adapter
-    virtual const GameCore::Player::Instance * GetPlayer() const;  // virtual slot 34
-    // XP2 declaration 0x23e95c0  stock effect-adapter
-    virtual const GameCore::PlayerTypes GetPlayerId() const;  // virtual slot 35
-    // XP2 declaration 0x23e95e0  stock effect-adapter
-    virtual const GameEffects::PlotReference GetPlot() const;  // virtual slot 36
-    // XP2 declaration 0x23e9610  stock effect-adapter
-    virtual const GameEffects::PlotIndex GetPlotIndex() const;  // virtual slot 37
-    // XP2 declaration 0x23e9640  stock effect-adapter
-    virtual const GameCore::PlotCoord GetPlotLocation() const;  // virtual slot 38
     // XP2 declaration 0x23e9690
     virtual bool IsFixedLocation() const;  // virtual slot 39
 #endif // XP2 scaffold
 };
 
-struct DistrictObject final : ModifierObject, CityInterface {
+struct DistrictObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface,
+        PlotInterface, DistrictInterface, CityInterface {
     DistrictObject(Objects&, const District*, Id subtype, Hash hash);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
     Object GetPrimaryObject() override;
-    const District* GetDistrict() const;
+    const District* GetDistrict() const override;
     City* GetCity() const override;
-    Component GetCityComponentId() const;
+    Component GetCityComponentId() const override;
+    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
+    District* EditDistrict() override;
+    City* EditCity() override;
+    Game* EditGame() override;
+    const Game* GetGame() const override;
+    Id GetTeam() const override;
+    const std::vector<Id>* GetTeamPlayers() const override;
+    Player* EditPlayer() override;
+    const Player* GetPlayer() const override;
+    Id GetPlayerId() const override;
+    const Map::Plot* GetPlot() const override;
+    Id GetPlotIndex() const override;
+    PlotCoord GetPlotLocation() const override;
+
     Objects& objects;
     Component key;
     Id subtype;
@@ -235,8 +263,6 @@ struct DistrictObject final : ModifierObject, CityInterface {
 public:
     // XP2 declaration 0x23e9f80
     virtual ~DistrictObject();  // virtual slot 0
-    // XP2 declaration 0x23ea0d0  stock effect-adapter
-    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);  // virtual slot 3
     // XP2 declaration 0x23ea250
     virtual std::__1::string ToString() const;  // virtual slot 9
     // XP2 declaration 0x23ea5b0
@@ -251,49 +277,28 @@ public:
     GameEffects::DistrictSubType GetDistrictSubType() const;
     // XP2 declaration 0x23ea5d0
     int32_t GetDistrictSubValue() const;
-    // XP2 declaration 0x23ea5e0  stock effect-adapter
-    virtual GameCore::District::Instance * EditDistrict();  // virtual slot 26
     // XP2 declaration 0x23ea680
     virtual GameCore::Player::ComponentID GetDistrictComponentId() const;  // virtual slot 28
-    // XP2 declaration 0x23ea6c0  stock effect-adapter
-    virtual GameCore::City::Instance * EditCity();  // virtual slot 29
-    // XP2 declaration 0x23ea940  stock effect-adapter
-    virtual GameCore::Game::Instance * EditGame();  // virtual slot 32
-    // XP2 declaration 0x23ea960  stock effect-adapter
-    virtual const GameCore::Game::Instance * GetGame() const;  // virtual slot 33
-    // XP2 declaration 0x23ea8d0  stock effect-adapter
-    virtual const GameCore::TeamTypes GetTeam() const;  // virtual slot 34
-    // XP2 declaration 0x23ea900  stock effect-adapter
-    virtual const GameCore::Player::List * GetTeamPlayers() const;  // virtual slot 35
-    // XP2 declaration 0x23ea790  stock effect-adapter
-    virtual GameCore::Player::Instance * EditPlayer();  // virtual slot 36
-    // XP2 declaration 0x23ea630  stock effect-adapter
-    virtual const GameCore::Player::Instance * GetPlayer() const;  // virtual slot 37
-    // XP2 declaration 0x23ea7e0  stock effect-adapter
-    virtual const GameCore::PlayerTypes GetPlayerId() const;  // virtual slot 38
-    // XP2 declaration 0x23ea800  stock effect-adapter
-    virtual const GameEffects::PlotReference GetPlot() const;  // virtual slot 39
-    // XP2 declaration 0x23ea830  stock effect-adapter
-    virtual const GameEffects::PlotIndex GetPlotIndex() const;  // virtual slot 40
-    // XP2 declaration 0x23ea860  stock effect-adapter
-    virtual const GameCore::PlotCoord GetPlotLocation() const;  // virtual slot 41
     // XP2 declaration 0x23ea8b0
     virtual bool IsFixedLocation() const;  // virtual slot 42
 #endif // XP2 scaffold
 };
 
-struct BeliefObject final : ModifierObject {
-    BeliefObject(Id belief, Id player, Id religion)
-        : ModifierObject(0), belief(belief), player(player), religion(religion) {}
+struct BeliefObject final : ModifierObject, GameInterface {
+    BeliefObject(Objects& objects, BeliefReference value);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
+    BeliefReference GetBelief() const;
+    ReligionReference GetReligion() const;
+    Game* EditGame() override;
+    const Game* GetGame() const override;
+
     Id belief, player, religion;
+    Objects& objects;
 
 #if 0 // XP2 scaffold
 // GameEffects::Objects::Belief
 public:
-    // XP2 declaration 0x23e8620  stock constructor
-    BeliefObject(const GameEffects::BeliefReference & belief);
     // XP2 declaration 0x23e86b0
     virtual ~BeliefObject();  // virtual slot 0
     // XP2 declaration 0x23e87b0
@@ -308,29 +313,34 @@ public:
     virtual std::__1::string GetName() const;  // virtual slot 7
     // XP2 declaration 0x23e8a40
     virtual bool operator<(const GameEffects::IModifierObject & rhs) const;  // virtual slot 23
-    // XP2 declaration 0x23e8b80  stock effect-adapter
-    virtual const GameEffects::BeliefReference GetBelief() const;  // virtual slot 26
-    // XP2 declaration 0x23e8ba0  stock effect-adapter
-    virtual const GameEffects::ReligionReference GetReligion() const;  // virtual slot 27
-    // XP2 declaration 0x23e8bc0  stock effect-adapter
-    virtual GameCore::Game::Instance * EditGame();  // virtual slot 28
-    // XP2 declaration 0x23e8be0  stock effect-adapter
-    virtual const GameCore::Game::Instance * GetGame() const;  // virtual slot 29
 #endif // XP2 scaffold
 };
 
-struct ImprovementObject final : ModifierObject {
-    explicit ImprovementObject(ImprovementReference reference) : ModifierObject(0), reference(reference) {}
+struct ImprovementObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface,
+        PlotInterface, CityInterface {
+    ImprovementObject(Objects& objects, const ImprovementReference& reference);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
-    Component GetCityComponentId() const;
+    Component GetCityComponentId() const override;
+    City* EditCity() override;
+    City* GetCity() const override;
+    Game* EditGame() override;
+    const Game* GetGame() const override;
+    Player* EditPlayer() override;
+    const Player* GetPlayer() const override;
+    Id GetPlayerId() const override;
+    Id GetTeam() const override;
+    const std::vector<Id>* GetTeamPlayers() const override;
+    const Map::Plot* GetPlot() const override;
+    Id GetPlotIndex() const override;
+    PlotCoord GetPlotLocation() const override;
+
     ImprovementReference reference;
+    Objects& objects;
 
 #if 0 // XP2 scaffold
 // GameEffects::Objects::Improvement
 public:
-    // XP2 declaration 0x23ec890  stock constructor
-    ImprovementObject(const GameEffects::ImprovementReference & Improvement);
     // XP2 declaration 0x23ec980
     virtual ~ImprovementObject();  // virtual slot 0
     // XP2 declaration 0x23eca80
@@ -347,48 +357,30 @@ public:
     virtual bool operator<(const GameEffects::IModifierObject & rhs) const;  // virtual slot 23
     // XP2 declaration 0x23ecf00
     virtual GameCore::ImprovementTypes GetImprovement() const;  // virtual slot 26
-    // XP2 declaration 0x23ecf20  stock effect-adapter
-    virtual GameCore::City::Instance * EditCity();  // virtual slot 27
-    // XP2 declaration 0x23ecc10  stock effect-adapter
-    virtual const GameCore::City::Instance * GetCity() const;  // virtual slot 28
-    // XP2 declaration 0x23ed1b0  stock effect-adapter
-    virtual GameCore::Game::Instance * EditGame();  // virtual slot 30
-    // XP2 declaration 0x23ed1d0  stock effect-adapter
-    virtual const GameCore::Game::Instance * GetGame() const;  // virtual slot 31
-    // XP2 declaration 0x23ed0d0  stock effect-adapter
-    virtual GameCore::Player::Instance * EditPlayer();  // virtual slot 32
-    // XP2 declaration 0x23ecf90  stock effect-adapter
-    virtual const GameCore::Player::Instance * GetPlayer() const;  // virtual slot 33
-    // XP2 declaration 0x23ed100  stock effect-adapter
-    virtual const GameCore::PlayerTypes GetPlayerId() const;  // virtual slot 34
-    // XP2 declaration 0x23ed140  stock effect-adapter
-    virtual const GameCore::TeamTypes GetTeam() const;  // virtual slot 35
-    // XP2 declaration 0x23ed170  stock effect-adapter
-    virtual const GameCore::Player::List * GetTeamPlayers() const;  // virtual slot 36
-    // XP2 declaration 0x23ed000  stock effect-adapter
-    virtual const GameEffects::PlotReference GetPlot() const;  // virtual slot 37
-    // XP2 declaration 0x23ed040  stock effect-adapter
-    virtual const GameEffects::PlotIndex GetPlotIndex() const;  // virtual slot 38
-    // XP2 declaration 0x23ed060  stock effect-adapter
-    virtual const GameCore::PlotCoord GetPlotLocation() const;  // virtual slot 39
     // XP2 declaration 0x23ed0b0
     virtual bool IsFixedLocation() const;  // virtual slot 40
 #endif // XP2 scaffold
 };
 
-struct TeamObject final : ModifierObject {
-    explicit TeamObject(Id team) : ModifierObject(0), team(team) {}
+struct TeamObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface {
+    TeamObject(Objects& objects, Id team);
     ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
     bool IsTemporary() const;
-    Id GetTeam() const;
+    Id GetTeam() const override;
+    Game* EditGame() override;
+    const Game* GetGame() const override;
+    Player* EditPlayer() override;
+    const Player* GetPlayer() const override;
+    Id GetPlayerId() const override;
+    const std::vector<Id>* GetTeamPlayers() const override;
+
     Id team;
+    Objects& objects;
 
 #if 0 // XP2 scaffold
 // GameEffects::Objects::Team
 public:
-    // XP2 declaration 0x23ef780  stock constructor
-    TeamObject(const GameCore::TeamTypes eTeam);
     // XP2 declaration 0x23ef800
     virtual ~TeamObject();  // virtual slot 0
     // XP2 declaration 0x23ef910
@@ -401,25 +393,14 @@ public:
     virtual std::__1::string GetName() const;  // virtual slot 7
     // XP2 declaration 0x23efa00
     virtual bool operator<(const GameEffects::IModifierObject & rhs) const;  // virtual slot 23
-    // XP2 declaration 0x23efd60  stock effect-adapter
-    virtual GameCore::Game::Instance * EditGame();  // virtual slot 26
-    // XP2 declaration 0x23efd80  stock effect-adapter
-    virtual const GameCore::Game::Instance * GetGame() const;  // virtual slot 27
-    // XP2 declaration 0x23efc50  stock effect-adapter
-    virtual GameCore::Player::Instance * EditPlayer();  // virtual slot 28
-    // XP2 declaration 0x23efc90  stock effect-adapter
-    virtual const GameCore::Player::Instance * GetPlayer() const;  // virtual slot 29
-    // XP2 declaration 0x23efcd0  stock effect-adapter
-    virtual const GameCore::PlayerTypes GetPlayerId() const;  // virtual slot 30
-    // XP2 declaration 0x23efdc0  stock effect-adapter
-    virtual const GameCore::Player::List * GetTeamPlayers() const;  // virtual slot 32
 #endif // XP2 scaffold
 };
 
 struct Objects {
     found_city::World& world;
     const plot_yield::Rules& plots;
-    std::function<const District*(Component)> district;
+    std::function<District*(Component)> district;
+    std::function<void(const ModifierObject&, ObjectTypeId)> unsupported_interface{};
     ObjectPool pool{};
     std::map<std::pair<Source, Id>, Rule> rules{};
 

@@ -207,7 +207,7 @@ void annexation() {
     check(f.objects.pool.GetNextInstanceId() == 1, "bare plot ignored");
     f.tile.improvement = 0;
     f.objects.rules[{ev::Source::improvement, 0}] = {42, {"C", "A"}};
-    auto old = f.objects.pool.Share(std::make_shared<ev::ImprovementObject>(
+    auto old = f.objects.pool.Share(std::make_shared<ev::ImprovementObject>(f.objects,
         ev::ImprovementReference{f.cities, &f.p, 0}));
     old->GetOnDestroyed().Subscribe([&](const Object&) { f.trace += '-'; });
     f.cities.plots.at(f.p.index).purchased = WorkerCityID{1, 25};
@@ -216,7 +216,7 @@ void annexation() {
     f.defs.improvements.push_back({42});
     e.BindAnnexation(rules, f.signals);
     f.signals.plot_annexed.Emit(1, nullptr, &f.p, f.key);
-    const auto current = f.objects.pool.Share(std::make_shared<ev::ImprovementObject>(
+    const auto current = f.objects.pool.Share(std::make_shared<ev::ImprovementObject>(f.objects,
         ev::ImprovementReference{f.cities, &f.p, 0}));
     check(f.trace == "--AC" && f.count(current) == 2 && !f.count(old), "old city then live improvement");
     f.objects.rules.clear();
@@ -245,6 +245,8 @@ void activation() {
     auto& units = f.grants.occupants;
     units.AddUnit({0, unit.id}, f.p.location, 0, f.map);
     f.grants.State(0).movement.units[unit.id].combat = 0;
+    f.game.players[1].id = 1;
+    f.processor.players[1].valid = true;
     for (std::uint32_t id : {43, 44, 45, 46}) {
         auto& owner = f.grants.State(1);
         owner.units.try_emplace(id, 1, 1, id);

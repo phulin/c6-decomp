@@ -7,6 +7,11 @@ namespace {
 ObjectTypeId guid(std::uint64_t low, std::uint64_t high) {
     return std::bit_cast<ObjectTypeId>(std::array{low, high});
 }
+
+const Player* valid_player(const Game& game, Id id) {
+    if (static_cast<Hash>(id) > Game::scratch_id || game.GetPlayerToIndex()[id] == -1) return nullptr;
+    return game.GetPlayer(id);
+}
 } // namespace
 
 // Linux XP2 RVA 0x23ddeb0
@@ -202,7 +207,7 @@ bool TeamObject::Equal(const ModifierObject& other) const {
 
 // Linux XP2 RVA 0x23eda70
 const Player* PlayerObject::GetPlayer() const {
-    return player < 0 || player > initialization::Initializer::scratch_id ? nullptr : objects.world.grants.game.GetPlayer(player);
+    return valid_player(*GetGame(), player);
 }
 
 // Linux XP2 RVA 0x23edaa0
@@ -210,6 +215,7 @@ Id PlayerObject::GetPlayerId() const { return player; }
 
 // Linux XP2 RVA 0x23f0d20
 const Unit* UnitObject::GetUnit() const {
+    if (!key.IsValid() || !GetPlayer()) return nullptr;
     auto& players = objects.world.grants.players;
     const auto it = players.find(key.owner);
     return it == players.end() ? nullptr : it->second.FindByID(key.id);
@@ -220,14 +226,14 @@ Id UnitObject::GetPlayerId() const { return key.GetOwner(); }
 
 // Linux XP2 RVA 0x23e8f00
 City* CityObject::GetCity() const {
-    if (key.owner < 0 || !objects.world.grants.game.GetPlayer(key.owner)) return nullptr;
+    if (!GetPlayer()) return nullptr;
     return objects.FindCity(key);
 }
 
 // Linux XP2 RVA 0x23e9fe0
 const District* DistrictObject::GetDistrict() const {
-    if (key.owner < 0 || !objects.world.grants.game.GetPlayer(key.owner)) return nullptr;
-    return objects.district(key);
+    if (!GetPlayer()) return nullptr;
+    return objects.district ? objects.district(key) : nullptr;
 }
 
 // Linux XP2 RVA 0x23ea6f0
@@ -259,7 +265,7 @@ Id TeamObject::GetTeam() const { return team; }
 
 // Linux XP2 RVA 0x23dde80
 Object Objects::MakeObject(Id belief, Id player, Id religion) {
-    return pool.Share(std::make_shared<BeliefObject>(belief, player, religion));
+    return pool.Share(std::make_shared<BeliefObject>(*this, BeliefReference{belief, {player, religion}}));
 }
 
 // Linux XP2 RVA 0x23ddba0
@@ -304,6 +310,319 @@ Object Objects::MakeAbility(const Unit* value, Id type) {
     return it == rules.end() ? Object{} : MakeObject(value, 1, it->second.hash);
 }
 
+// Linux XP2 RVA 0x23ddf40
+ImprovementReference::ImprovementReference(const found_city::World& game, Component key, const Map::Plot* location, Id type)
+    : city(key), plot(location ? location->index : -1), type(type),
+      owner(location ? game.plots.at(plot).GetImprovementOwner() : key.GetOwner()) {}
+
+// Linux XP2 RVA 0x23ed690
+ObjectInterface* PlayerObject::QueryInterface(const ObjectTypeId& type, bool report) {
+    if (type == guid(0x44aef4223bca4c49ULL, 0x3afdce3e7b85108aULL)) return static_cast<PlayerInterface*>(this);
+    if (type == guid(0x4f447dba211ebd46ULL, 0x69d500c7e42cd883ULL)) return static_cast<TeamInterface*>(this);
+    if (type == guid(0x4ded5cf88c5f89f4ULL, 0x4b512f1cbcdcc4a5ULL)) return static_cast<GameInterface*>(this);
+    if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23edb30
+Game* PlayerObject::EditGame() { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23edb50
+const Game* PlayerObject::GetGame() const { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23edac0
+Id PlayerObject::GetTeam() const {
+    const auto* value = GetPlayer();
+    return value ? GetGame()->GetTeam(value->GetID()) : -1;
+}
+
+// Linux XP2 RVA 0x23edaf0
+const std::vector<Id>* PlayerObject::GetTeamPlayers() const {
+    const auto id = GetTeam();
+    return id == -1 ? nullptr : GetGame()->GetTeamPlayers(id);
+}
+
+// Linux XP2 RVA 0x23eda40
+Player* PlayerObject::EditPlayer() { return EditGame()->EditValidPlayer(GetPlayerId()); }
+
+// Linux XP2 RVA 0x23e9490
+City* CityObject::EditCity() { return GetPlayer() ? objects.FindCity(key) : nullptr; }
+
+// Linux XP2 RVA 0x23e9720
+Game* CityObject::EditGame() { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23e9740
+const Game* CityObject::GetGame() const { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23e96b0
+Id CityObject::GetTeam() const {
+    const auto* value = GetPlayer();
+    return value ? GetGame()->GetTeam(value->GetID()) : -1;
+}
+
+// Linux XP2 RVA 0x23e96e0
+const std::vector<Id>* CityObject::GetTeamPlayers() const {
+    const auto id = GetTeam();
+    return id == -1 ? nullptr : GetGame()->GetTeamPlayers(id);
+}
+
+// Linux XP2 RVA 0x23e9570
+Player* CityObject::EditPlayer() { return EditGame()->EditValidPlayer(GetPlayerId()); }
+
+// Linux XP2 RVA 0x23e94e0
+const Player* CityObject::GetPlayer() const { return valid_player(*GetGame(), GetPlayerId()); }
+
+// Linux XP2 RVA 0x23e95c0
+Id CityObject::GetPlayerId() const { return key.GetOwner(); }
+
+// Linux XP2 RVA 0x23e95e0
+const Map::Plot* CityObject::GetPlot() const {
+    const auto* value = GetCity();
+    return value ? value->GetPlot(objects.plots.map) : nullptr;
+}
+
+// Linux XP2 RVA 0x23e9610
+Id CityObject::GetPlotIndex() const {
+    const auto* p = GetPlot();
+    return p ? p->GetIndex(objects.plots.map) : -1;
+}
+
+// Linux XP2 RVA 0x23e9640
+PlotCoord CityObject::GetPlotLocation() const {
+    const auto* p = GetPlot();
+    return p ? p->GetLocation() : PlotCoord::Default();
+}
+
+// Linux XP2 RVA 0x23ea0d0
+ObjectInterface* DistrictObject::QueryInterface(const ObjectTypeId& type, bool report) {
+    if (type == guid(0x42451e7fde7bb784ULL, 0x64cbf0027251d595ULL)) return static_cast<CityInterface*>(this);
+    if (type == guid(0x461ea2693572089eULL, 0x4b04cdf63e801bbdULL)) return static_cast<DistrictInterface*>(this);
+    if (type == guid(0x44aef4223bca4c49ULL, 0x3afdce3e7b85108aULL)) return static_cast<PlayerInterface*>(this);
+    if (type == guid(0x43af121db653a88bULL, 0x849fd3a2ad2e1789ULL)) return static_cast<PlotInterface*>(this);
+    if (type == guid(0x4f447dba211ebd46ULL, 0x69d500c7e42cd883ULL)) return static_cast<TeamInterface*>(this);
+    if (type == guid(0x4ded5cf88c5f89f4ULL, 0x4b512f1cbcdcc4a5ULL)) return static_cast<GameInterface*>(this);
+    if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23ea5e0
+District* DistrictObject::EditDistrict() {
+    return GetPlayer() && objects.district ? objects.district(key) : nullptr;
+}
+
+// Linux XP2 RVA 0x23ea6c0
+City* DistrictObject::EditCity() {
+    const auto* row = EditDistrict();
+    return row ? objects.FindCity({key.owner, 2, row->GetCityID()}) : nullptr;
+}
+
+// Linux XP2 RVA 0x23ea940
+Game* DistrictObject::EditGame() { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23ea960
+const Game* DistrictObject::GetGame() const { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23ea8d0
+Id DistrictObject::GetTeam() const {
+    const auto* value = GetPlayer();
+    return value ? GetGame()->GetTeam(value->GetID()) : -1;
+}
+
+// Linux XP2 RVA 0x23ea900
+const std::vector<Id>* DistrictObject::GetTeamPlayers() const {
+    const auto id = GetTeam();
+    return id == -1 ? nullptr : GetGame()->GetTeamPlayers(id);
+}
+
+// Linux XP2 RVA 0x23ea790
+Player* DistrictObject::EditPlayer() { return EditGame()->EditValidPlayer(GetPlayerId()); }
+
+// Linux XP2 RVA 0x23ea630
+const Player* DistrictObject::GetPlayer() const { return valid_player(*GetGame(), GetPlayerId()); }
+
+// Linux XP2 RVA 0x23ea7e0
+Id DistrictObject::GetPlayerId() const { return key.GetOwner(); }
+
+// Linux XP2 RVA 0x23ea800
+const Map::Plot* DistrictObject::GetPlot() const {
+    const auto* value = GetDistrict();
+    return value ? value->GetPlot(objects.plots.map) : nullptr;
+}
+
+// Linux XP2 RVA 0x23ea830
+Id DistrictObject::GetPlotIndex() const {
+    const auto* p = GetPlot();
+    return p ? p->GetIndex(objects.plots.map) : -1;
+}
+
+// Linux XP2 RVA 0x23ea860
+PlotCoord DistrictObject::GetPlotLocation() const {
+    const auto* p = GetPlot();
+    return p ? p->GetLocation() : PlotCoord::Default();
+}
+
+// Linux XP2 RVA 0x23f1530
+Game* UnitObject::EditGame() { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23f1550
+const Game* UnitObject::GetGame() const { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23f14c0
+Id UnitObject::GetTeam() const {
+    const auto* value = GetPlayer();
+    return value ? GetGame()->GetTeam(value->GetID()) : -1;
+}
+
+// Linux XP2 RVA 0x23f14f0
+const std::vector<Id>* UnitObject::GetTeamPlayers() const {
+    const auto id = GetTeam();
+    return id == -1 ? nullptr : GetGame()->GetTeamPlayers(id);
+}
+
+// Linux XP2 RVA 0x23f1350
+Player* UnitObject::EditPlayer() { return EditGame()->EditValidPlayer(GetPlayerId()); }
+
+// Linux XP2 RVA 0x23f1390
+const Player* UnitObject::GetPlayer() const { return valid_player(*GetGame(), GetPlayerId()); }
+
+// Linux XP2 RVA 0x23f13f0
+const Map::Plot* UnitObject::GetPlot() const {
+    const auto* value = GetUnit();
+    return value ? value->GetPlot(objects.plots.map) : nullptr;
+}
+
+// Linux XP2 RVA 0x23f1420
+Id UnitObject::GetPlotIndex() const {
+    const auto* p = GetPlot();
+    return p ? p->GetIndex(objects.plots.map) : -1;
+}
+
+// Linux XP2 RVA 0x23f1450
+PlotCoord UnitObject::GetPlotLocation() const {
+    const auto* p = GetPlot();
+    return p ? p->GetLocation() : PlotCoord::Default();
+}
+
+// Linux XP2 RVA 0x23f12e0
+Unit* UnitObject::EditUnit() {
+    if (!key.IsValid() || !EditPlayer()) return nullptr;
+    auto& players = objects.world.grants.players;
+    const auto it = players.find(key.owner);
+    return it == players.end() ? nullptr : it->second.FindByID(key.id);
+}
+
+// Linux XP2 RVA 0x23e8620
+BeliefObject::BeliefObject(Objects& objects, BeliefReference value)
+    : ModifierObject(0), belief(value.first), player(value.second.first), religion(value.second.second),
+      objects(objects) {}
+
+// Linux XP2 RVA 0x23e8b80
+BeliefReference BeliefObject::GetBelief() const { return {belief, {player, religion}}; }
+
+// Linux XP2 RVA 0x23e8ba0
+ReligionReference BeliefObject::GetReligion() const { return {player, religion}; }
+
+// Linux XP2 RVA 0x23e8bc0
+Game* BeliefObject::EditGame() { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23e8be0
+const Game* BeliefObject::GetGame() const { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23ec890
+ImprovementObject::ImprovementObject(Objects& objects, const ImprovementReference& reference)
+    : ModifierObject(0), reference(reference), objects(objects) {}
+
+// Linux XP2 RVA 0x23ecf20
+City* ImprovementObject::EditCity() {
+    auto key = GetCityComponentId();
+    const auto* value = GetPlayer();
+    if (!value) return nullptr;
+    key.SetOwner(value->GetID());
+    return objects.FindCity(key);
+}
+
+// Linux XP2 RVA 0x23ecc10
+City* ImprovementObject::GetCity() const {
+    auto key = GetCityComponentId();
+    const auto* value = GetPlayer();
+    if (!value) return nullptr;
+    key.SetOwner(value->GetID());
+    return objects.FindCity(key);
+}
+
+// Linux XP2 RVA 0x23ed1b0
+Game* ImprovementObject::EditGame() { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23ed1d0
+const Game* ImprovementObject::GetGame() const { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23ed0d0
+Player* ImprovementObject::EditPlayer() { return EditGame()->EditValidPlayer(GetPlayerId()); }
+
+// Linux XP2 RVA 0x23ecf90
+const Player* ImprovementObject::GetPlayer() const { return valid_player(*GetGame(), GetPlayerId()); }
+
+// Linux XP2 RVA 0x23ed100
+Id ImprovementObject::GetPlayerId() const { return reference.owner; }
+
+// Linux XP2 RVA 0x23ed140
+Id ImprovementObject::GetTeam() const {
+    const auto* value = GetPlayer();
+    return value ? GetGame()->GetTeam(value->GetID()) : -1;
+}
+
+// Linux XP2 RVA 0x23ed170
+const std::vector<Id>* ImprovementObject::GetTeamPlayers() const {
+    const auto id = GetTeam();
+    return id == -1 ? nullptr : GetGame()->GetTeamPlayers(id);
+}
+
+// Linux XP2 RVA 0x23ed000
+const Map::Plot* ImprovementObject::GetPlot() const {
+    return reference.plot == -1 ? nullptr : objects.plots.map.GetPlot(reference.plot);
+}
+
+// Linux XP2 RVA 0x23ed040
+Id ImprovementObject::GetPlotIndex() const { return reference.plot; }
+
+// Linux XP2 RVA 0x23ed060
+PlotCoord ImprovementObject::GetPlotLocation() const {
+    const auto* p = GetPlot();
+    return p ? p->GetLocation() : PlotCoord::Default();
+}
+
+// Linux XP2 RVA 0x23ef780
+TeamObject::TeamObject(Objects& objects, Id team)
+    : ModifierObject(0), team(team), objects(objects) {}
+
+// Linux XP2 RVA 0x23efd60
+Game* TeamObject::EditGame() { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23efd80
+const Game* TeamObject::GetGame() const { return &objects.world.grants.game; }
+
+// Linux XP2 RVA 0x23efc50
+Player* TeamObject::EditPlayer() { return EditGame()->EditValidPlayer(GetPlayerId()); }
+
+// Linux XP2 RVA 0x23efc90
+const Player* TeamObject::GetPlayer() const { return valid_player(*GetGame(), GetPlayerId()); }
+
+// Linux XP2 RVA 0x23efcd0
+Id TeamObject::GetPlayerId() const {
+    const auto& game = *GetGame();
+    // The simulator stores IDs in the historical roster, including inactive players.
+    for (const auto id : game.GetWasEverAlive()) {
+        if (game.GetTeam(id) == team) return id;
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x23efdc0
+const std::vector<Id>* TeamObject::GetTeamPlayers() const {
+    const auto id = GetTeam();
+    return id == -1 ? nullptr : GetGame()->GetTeamPlayers(id);
+}
+
 } // namespace c6::modifiers::events
 
 #if 0 // XP2 scaffold
@@ -311,10 +630,6 @@ Object Objects::MakeAbility(const Unit* value, Id type) {
 // XP2 pending 0x242fe30
 c6::modifiers::events::ImprovementReference::ImprovementReference(const GameEffects::ImprovementReference &) {
     throw "TODO: reconstruct 0x242fe30";
-}
-// XP2 pending 0x23ddf40
-c6::modifiers::events::ImprovementReference::ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes eImprovement) {
-    throw "TODO: reconstruct 0x23ddf40";
 }
 // XP2 pending 0x23de010
 c6::modifiers::events::ImprovementReference::ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer) {
@@ -332,10 +647,6 @@ bool c6::modifiers::events::ImprovementReference::operator<(const GameEffects::I
 
 #if 0 // XP2 scaffold
 // GameEffects::Objects::Belief
-// XP2 pending 0x23e8620
-c6::modifiers::events::BeliefObject::BeliefObject(const GameEffects::BeliefReference & belief) {
-    throw "TODO: reconstruct 0x23e8620";
-}
 // XP2 pending 0x23e86b0
 c6::modifiers::events::BeliefObject::~BeliefObject() {
     throw "TODO: reconstruct 0x23e86b0";
@@ -363,22 +674,6 @@ std::__1::string c6::modifiers::events::BeliefObject::GetName() const {
 // XP2 pending 0x23e8a40
 bool c6::modifiers::events::BeliefObject::operator<(const GameEffects::IModifierObject & rhs) const {
     throw "TODO: reconstruct 0x23e8a40";
-}
-// XP2 pending 0x23e8b80
-const GameEffects::BeliefReference c6::modifiers::events::BeliefObject::GetBelief() const {
-    throw "TODO: reconstruct 0x23e8b80";
-}
-// XP2 pending 0x23e8ba0
-const GameEffects::ReligionReference c6::modifiers::events::BeliefObject::GetReligion() const {
-    throw "TODO: reconstruct 0x23e8ba0";
-}
-// XP2 pending 0x23e8bc0
-GameCore::Game::Instance * c6::modifiers::events::BeliefObject::EditGame() {
-    throw "TODO: reconstruct 0x23e8bc0";
-}
-// XP2 pending 0x23e8be0
-const GameCore::Game::Instance * c6::modifiers::events::BeliefObject::GetGame() const {
-    throw "TODO: reconstruct 0x23e8be0";
 }
 #endif // XP2 scaffold
 
@@ -420,50 +715,6 @@ GameEffects::CitySubType c6::modifiers::events::CityObject::GetCitySubType() con
 int32_t c6::modifiers::events::CityObject::GetCitySubValue() const {
     throw "TODO: reconstruct 0x23e9480";
 }
-// XP2 pending 0x23e9490
-GameCore::City::Instance * c6::modifiers::events::CityObject::EditCity() {
-    throw "TODO: reconstruct 0x23e9490";
-}
-// XP2 pending 0x23e9720
-GameCore::Game::Instance * c6::modifiers::events::CityObject::EditGame() {
-    throw "TODO: reconstruct 0x23e9720";
-}
-// XP2 pending 0x23e9740
-const GameCore::Game::Instance * c6::modifiers::events::CityObject::GetGame() const {
-    throw "TODO: reconstruct 0x23e9740";
-}
-// XP2 pending 0x23e96b0
-const GameCore::TeamTypes c6::modifiers::events::CityObject::GetTeam() const {
-    throw "TODO: reconstruct 0x23e96b0";
-}
-// XP2 pending 0x23e96e0
-const GameCore::Player::List * c6::modifiers::events::CityObject::GetTeamPlayers() const {
-    throw "TODO: reconstruct 0x23e96e0";
-}
-// XP2 pending 0x23e9570
-GameCore::Player::Instance * c6::modifiers::events::CityObject::EditPlayer() {
-    throw "TODO: reconstruct 0x23e9570";
-}
-// XP2 pending 0x23e94e0
-const GameCore::Player::Instance * c6::modifiers::events::CityObject::GetPlayer() const {
-    throw "TODO: reconstruct 0x23e94e0";
-}
-// XP2 pending 0x23e95c0
-const GameCore::PlayerTypes c6::modifiers::events::CityObject::GetPlayerId() const {
-    throw "TODO: reconstruct 0x23e95c0";
-}
-// XP2 pending 0x23e95e0
-const GameEffects::PlotReference c6::modifiers::events::CityObject::GetPlot() const {
-    throw "TODO: reconstruct 0x23e95e0";
-}
-// XP2 pending 0x23e9610
-const GameEffects::PlotIndex c6::modifiers::events::CityObject::GetPlotIndex() const {
-    throw "TODO: reconstruct 0x23e9610";
-}
-// XP2 pending 0x23e9640
-const GameCore::PlotCoord c6::modifiers::events::CityObject::GetPlotLocation() const {
-    throw "TODO: reconstruct 0x23e9640";
-}
 // XP2 pending 0x23e9690
 bool c6::modifiers::events::CityObject::IsFixedLocation() const {
     throw "TODO: reconstruct 0x23e9690";
@@ -475,10 +726,6 @@ bool c6::modifiers::events::CityObject::IsFixedLocation() const {
 // XP2 pending 0x23e9f80
 c6::modifiers::events::DistrictObject::~DistrictObject() {
     throw "TODO: reconstruct 0x23e9f80";
-}
-// XP2 pending 0x23ea0d0
-GameEffects::IModifierObjectInterface * c6::modifiers::events::DistrictObject::QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert) {
-    throw "TODO: reconstruct 0x23ea0d0";
 }
 // XP2 pending 0x23ea250
 std::__1::string c6::modifiers::events::DistrictObject::ToString() const {
@@ -508,57 +755,9 @@ GameEffects::DistrictSubType c6::modifiers::events::DistrictObject::GetDistrictS
 int32_t c6::modifiers::events::DistrictObject::GetDistrictSubValue() const {
     throw "TODO: reconstruct 0x23ea5d0";
 }
-// XP2 pending 0x23ea5e0
-GameCore::District::Instance * c6::modifiers::events::DistrictObject::EditDistrict() {
-    throw "TODO: reconstruct 0x23ea5e0";
-}
 // XP2 pending 0x23ea680
 GameCore::Player::ComponentID c6::modifiers::events::DistrictObject::GetDistrictComponentId() const {
     throw "TODO: reconstruct 0x23ea680";
-}
-// XP2 pending 0x23ea6c0
-GameCore::City::Instance * c6::modifiers::events::DistrictObject::EditCity() {
-    throw "TODO: reconstruct 0x23ea6c0";
-}
-// XP2 pending 0x23ea940
-GameCore::Game::Instance * c6::modifiers::events::DistrictObject::EditGame() {
-    throw "TODO: reconstruct 0x23ea940";
-}
-// XP2 pending 0x23ea960
-const GameCore::Game::Instance * c6::modifiers::events::DistrictObject::GetGame() const {
-    throw "TODO: reconstruct 0x23ea960";
-}
-// XP2 pending 0x23ea8d0
-const GameCore::TeamTypes c6::modifiers::events::DistrictObject::GetTeam() const {
-    throw "TODO: reconstruct 0x23ea8d0";
-}
-// XP2 pending 0x23ea900
-const GameCore::Player::List * c6::modifiers::events::DistrictObject::GetTeamPlayers() const {
-    throw "TODO: reconstruct 0x23ea900";
-}
-// XP2 pending 0x23ea790
-GameCore::Player::Instance * c6::modifiers::events::DistrictObject::EditPlayer() {
-    throw "TODO: reconstruct 0x23ea790";
-}
-// XP2 pending 0x23ea630
-const GameCore::Player::Instance * c6::modifiers::events::DistrictObject::GetPlayer() const {
-    throw "TODO: reconstruct 0x23ea630";
-}
-// XP2 pending 0x23ea7e0
-const GameCore::PlayerTypes c6::modifiers::events::DistrictObject::GetPlayerId() const {
-    throw "TODO: reconstruct 0x23ea7e0";
-}
-// XP2 pending 0x23ea800
-const GameEffects::PlotReference c6::modifiers::events::DistrictObject::GetPlot() const {
-    throw "TODO: reconstruct 0x23ea800";
-}
-// XP2 pending 0x23ea830
-const GameEffects::PlotIndex c6::modifiers::events::DistrictObject::GetPlotIndex() const {
-    throw "TODO: reconstruct 0x23ea830";
-}
-// XP2 pending 0x23ea860
-const GameCore::PlotCoord c6::modifiers::events::DistrictObject::GetPlotLocation() const {
-    throw "TODO: reconstruct 0x23ea860";
 }
 // XP2 pending 0x23ea8b0
 bool c6::modifiers::events::DistrictObject::IsFixedLocation() const {
@@ -568,10 +767,6 @@ bool c6::modifiers::events::DistrictObject::IsFixedLocation() const {
 
 #if 0 // XP2 scaffold
 // GameEffects::Objects::Improvement
-// XP2 pending 0x23ec890
-c6::modifiers::events::ImprovementObject::ImprovementObject(const GameEffects::ImprovementReference & Improvement) {
-    throw "TODO: reconstruct 0x23ec890";
-}
 // XP2 pending 0x23ec980
 c6::modifiers::events::ImprovementObject::~ImprovementObject() {
     throw "TODO: reconstruct 0x23ec980";
@@ -604,54 +799,6 @@ bool c6::modifiers::events::ImprovementObject::operator<(const GameEffects::IMod
 GameCore::ImprovementTypes c6::modifiers::events::ImprovementObject::GetImprovement() const {
     throw "TODO: reconstruct 0x23ecf00";
 }
-// XP2 pending 0x23ecf20
-GameCore::City::Instance * c6::modifiers::events::ImprovementObject::EditCity() {
-    throw "TODO: reconstruct 0x23ecf20";
-}
-// XP2 pending 0x23ecc10
-const GameCore::City::Instance * c6::modifiers::events::ImprovementObject::GetCity() const {
-    throw "TODO: reconstruct 0x23ecc10";
-}
-// XP2 pending 0x23ed1b0
-GameCore::Game::Instance * c6::modifiers::events::ImprovementObject::EditGame() {
-    throw "TODO: reconstruct 0x23ed1b0";
-}
-// XP2 pending 0x23ed1d0
-const GameCore::Game::Instance * c6::modifiers::events::ImprovementObject::GetGame() const {
-    throw "TODO: reconstruct 0x23ed1d0";
-}
-// XP2 pending 0x23ed0d0
-GameCore::Player::Instance * c6::modifiers::events::ImprovementObject::EditPlayer() {
-    throw "TODO: reconstruct 0x23ed0d0";
-}
-// XP2 pending 0x23ecf90
-const GameCore::Player::Instance * c6::modifiers::events::ImprovementObject::GetPlayer() const {
-    throw "TODO: reconstruct 0x23ecf90";
-}
-// XP2 pending 0x23ed100
-const GameCore::PlayerTypes c6::modifiers::events::ImprovementObject::GetPlayerId() const {
-    throw "TODO: reconstruct 0x23ed100";
-}
-// XP2 pending 0x23ed140
-const GameCore::TeamTypes c6::modifiers::events::ImprovementObject::GetTeam() const {
-    throw "TODO: reconstruct 0x23ed140";
-}
-// XP2 pending 0x23ed170
-const GameCore::Player::List * c6::modifiers::events::ImprovementObject::GetTeamPlayers() const {
-    throw "TODO: reconstruct 0x23ed170";
-}
-// XP2 pending 0x23ed000
-const GameEffects::PlotReference c6::modifiers::events::ImprovementObject::GetPlot() const {
-    throw "TODO: reconstruct 0x23ed000";
-}
-// XP2 pending 0x23ed040
-const GameEffects::PlotIndex c6::modifiers::events::ImprovementObject::GetPlotIndex() const {
-    throw "TODO: reconstruct 0x23ed040";
-}
-// XP2 pending 0x23ed060
-const GameCore::PlotCoord c6::modifiers::events::ImprovementObject::GetPlotLocation() const {
-    throw "TODO: reconstruct 0x23ed060";
-}
 // XP2 pending 0x23ed0b0
 bool c6::modifiers::events::ImprovementObject::IsFixedLocation() const {
     throw "TODO: reconstruct 0x23ed0b0";
@@ -663,10 +810,6 @@ bool c6::modifiers::events::ImprovementObject::IsFixedLocation() const {
 // XP2 pending 0x23ed590
 c6::modifiers::events::PlayerObject::~PlayerObject() {
     throw "TODO: reconstruct 0x23ed590";
-}
-// XP2 pending 0x23ed690
-GameEffects::IModifierObjectInterface * c6::modifiers::events::PlayerObject::QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert) {
-    throw "TODO: reconstruct 0x23ed690";
 }
 // XP2 pending 0x23ed8c0
 std::__1::string c6::modifiers::events::PlayerObject::ToString() const {
@@ -696,34 +839,10 @@ GameEffects::PlayerSubType c6::modifiers::events::PlayerObject::GetPlayerSubType
 int32_t c6::modifiers::events::PlayerObject::GetPlayerSubValue() const {
     throw "TODO: reconstruct 0x23eda30";
 }
-// XP2 pending 0x23edb30
-GameCore::Game::Instance * c6::modifiers::events::PlayerObject::EditGame() {
-    throw "TODO: reconstruct 0x23edb30";
-}
-// XP2 pending 0x23edb50
-const GameCore::Game::Instance * c6::modifiers::events::PlayerObject::GetGame() const {
-    throw "TODO: reconstruct 0x23edb50";
-}
-// XP2 pending 0x23edac0
-const GameCore::TeamTypes c6::modifiers::events::PlayerObject::GetTeam() const {
-    throw "TODO: reconstruct 0x23edac0";
-}
-// XP2 pending 0x23edaf0
-const GameCore::Player::List * c6::modifiers::events::PlayerObject::GetTeamPlayers() const {
-    throw "TODO: reconstruct 0x23edaf0";
-}
-// XP2 pending 0x23eda40
-GameCore::Player::Instance * c6::modifiers::events::PlayerObject::EditPlayer() {
-    throw "TODO: reconstruct 0x23eda40";
-}
 #endif // XP2 scaffold
 
 #if 0 // XP2 scaffold
 // GameEffects::Objects::Team
-// XP2 pending 0x23ef780
-c6::modifiers::events::TeamObject::TeamObject(const GameCore::TeamTypes eTeam) {
-    throw "TODO: reconstruct 0x23ef780";
-}
 // XP2 pending 0x23ef800
 c6::modifiers::events::TeamObject::~TeamObject() {
     throw "TODO: reconstruct 0x23ef800";
@@ -747,30 +866,6 @@ std::__1::string c6::modifiers::events::TeamObject::GetName() const {
 // XP2 pending 0x23efa00
 bool c6::modifiers::events::TeamObject::operator<(const GameEffects::IModifierObject & rhs) const {
     throw "TODO: reconstruct 0x23efa00";
-}
-// XP2 pending 0x23efd60
-GameCore::Game::Instance * c6::modifiers::events::TeamObject::EditGame() {
-    throw "TODO: reconstruct 0x23efd60";
-}
-// XP2 pending 0x23efd80
-const GameCore::Game::Instance * c6::modifiers::events::TeamObject::GetGame() const {
-    throw "TODO: reconstruct 0x23efd80";
-}
-// XP2 pending 0x23efc50
-GameCore::Player::Instance * c6::modifiers::events::TeamObject::EditPlayer() {
-    throw "TODO: reconstruct 0x23efc50";
-}
-// XP2 pending 0x23efc90
-const GameCore::Player::Instance * c6::modifiers::events::TeamObject::GetPlayer() const {
-    throw "TODO: reconstruct 0x23efc90";
-}
-// XP2 pending 0x23efcd0
-const GameCore::PlayerTypes c6::modifiers::events::TeamObject::GetPlayerId() const {
-    throw "TODO: reconstruct 0x23efcd0";
-}
-// XP2 pending 0x23efdc0
-const GameCore::Player::List * c6::modifiers::events::TeamObject::GetTeamPlayers() const {
-    throw "TODO: reconstruct 0x23efdc0";
 }
 #endif // XP2 scaffold
 
@@ -812,48 +907,8 @@ GameEffects::UnitSubType c6::modifiers::events::UnitObject::GetUnitSubType() con
 int32_t c6::modifiers::events::UnitObject::GetUnitSubValue() const {
     throw "TODO: reconstruct 0x23f12d0";
 }
-// XP2 pending 0x23f1530
-GameCore::Game::Instance * c6::modifiers::events::UnitObject::EditGame() {
-    throw "TODO: reconstruct 0x23f1530";
-}
-// XP2 pending 0x23f1550
-const GameCore::Game::Instance * c6::modifiers::events::UnitObject::GetGame() const {
-    throw "TODO: reconstruct 0x23f1550";
-}
-// XP2 pending 0x23f14c0
-const GameCore::TeamTypes c6::modifiers::events::UnitObject::GetTeam() const {
-    throw "TODO: reconstruct 0x23f14c0";
-}
-// XP2 pending 0x23f14f0
-const GameCore::Player::List * c6::modifiers::events::UnitObject::GetTeamPlayers() const {
-    throw "TODO: reconstruct 0x23f14f0";
-}
-// XP2 pending 0x23f1350
-GameCore::Player::Instance * c6::modifiers::events::UnitObject::EditPlayer() {
-    throw "TODO: reconstruct 0x23f1350";
-}
-// XP2 pending 0x23f1390
-const GameCore::Player::Instance * c6::modifiers::events::UnitObject::GetPlayer() const {
-    throw "TODO: reconstruct 0x23f1390";
-}
-// XP2 pending 0x23f13f0
-const GameEffects::PlotReference c6::modifiers::events::UnitObject::GetPlot() const {
-    throw "TODO: reconstruct 0x23f13f0";
-}
-// XP2 pending 0x23f1420
-const GameEffects::PlotIndex c6::modifiers::events::UnitObject::GetPlotIndex() const {
-    throw "TODO: reconstruct 0x23f1420";
-}
-// XP2 pending 0x23f1450
-const GameCore::PlotCoord c6::modifiers::events::UnitObject::GetPlotLocation() const {
-    throw "TODO: reconstruct 0x23f1450";
-}
 // XP2 pending 0x23f14a0
 bool c6::modifiers::events::UnitObject::IsFixedLocation() const {
     throw "TODO: reconstruct 0x23f14a0";
-}
-// XP2 pending 0x23f12e0
-GameCore::Unit::Instance * c6::modifiers::events::UnitObject::EditUnit() {
-    throw "TODO: reconstruct 0x23f12e0";
 }
 #endif // XP2 scaffold

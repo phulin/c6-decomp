@@ -41,7 +41,7 @@ void DestroyMatching(GameplayEvents& events, Match match) {
 }
 
 Object Improvement(Objects& objects, const ImprovementReference& ref) {
-    return objects.pool.Share(std::make_shared<ImprovementObject>(ref));
+    return objects.pool.Share(std::make_shared<ImprovementObject>(objects, ref));
 }
 
 } // namespace
