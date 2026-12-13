@@ -3,6 +3,7 @@
 #include "c6/attribute.hpp"
 #include "c6/estimates.hpp"
 #include "c6/geometry.hpp"
+#include "c6/game_components.hpp"
 #include "c6/growth.hpp"
 #include "c6/slot_order.hpp"
 #include "c6/stockpile.hpp"
@@ -313,18 +314,27 @@ public:
 
 // Bound to one city's owner. The return from Add and Start exposes the
 // downstream queue result for tests, including failed front checks.
-struct CityOperationManager {
-    const Processor& turns;
-    std::int32_t owner;
+struct CityOperationManager : components::Component {
+    const Processor* turns = nullptr;
+    std::int32_t owner = -1;
     bool paused = false;
     const CityBuildOperation build{this};
 
     CityOperationManager(const Processor&, std::int32_t owner, bool paused = false);
+    CityOperationManager();
     CityOperationManager(const CityOperationManager&) = delete;
-    void Initialize();
-    void Uninitialize();
+    [[nodiscard]] const Processor& Turns() const;
+    static const CityOperationManager* Get(const components::Game&);
+    static CityOperationManager* Edit(components::Game&);
+    static void RegisterComponent(components::Game&, const char*, components::Factory);
+    static std::unique_ptr<CityOperationManager> CreateComponent();
+    void Initialize() override;
+    void Uninitialize() override;
+    virtual void Reset();
+    virtual void RegisterOperations();
+    virtual void UnregisterOperations();
     void Register(CityOperationHandler);
-    void RegisterParameters();
+    virtual void RegisterParameters();
     [[nodiscard]] std::optional<std::uint32_t> FindVariant(const BuildFields&, std::uint32_t key) const;
     [[nodiscard]] CityOperationHandler* GetHandler(std::int32_t);
     [[nodiscard]] const CityOperationHandler* GetHandler(std::int32_t) const;
@@ -347,25 +357,9 @@ private:
 #if 0 // XP2 scaffold
 // GameCore::City::Operations::Manager
 public:
-    // XP2 declaration 0x2823400  stock constructor
-    CityOperationManager();
-    // XP2 declaration 0x2822b30  stock game-access
-    static const GameCore::City::Operations::Manager & Get();
-    // XP2 declaration 0x2822b50  stock game-access
-    static GameCore::City::Operations::Manager & Edit();
-    // XP2 declaration 0x2822b70
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2822bf0
-    static GameCore::City::Operations::Manager * CreateComponent();
     // XP2 declaration 0x2822c80
     // XP2 declaration 0x2822cb0
     virtual ~CityOperationManager();  // virtual slot 0
-    // XP2 declaration 0x2822d80
-    virtual void Reset();  // virtual slot 4
-    // XP2 declaration 0x2822d90
-    virtual void RegisterOperations();  // virtual slot 21
-    // XP2 declaration 0x2822da0  stock other-body
-    virtual void UnregisterOperations();  // virtual slot 22
 #endif // XP2 scaffold
 };
 

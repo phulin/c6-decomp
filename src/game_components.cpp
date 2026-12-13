@@ -446,6 +446,8 @@ void XP2Game::RegisterComponents() {
             unit_lifetime::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "GreatPeople")
             GreatPeopleComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+        else if (std::string_view{name} == "CityOperations")
+            CityOperationManager::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "CityCommands")
             CityCommandRegistry::RegisterComponent(*this, name, resolve(Group::game, name));
         else if (std::string_view{name} == "FalloutManager")

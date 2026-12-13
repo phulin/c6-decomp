@@ -2260,6 +2260,26 @@ void CheckRecordedProduction() {
 }
 
 void CheckOperationRegistry() {
+    using Manager = c6::CityOperationManager;
+    c6::components::Context parent;
+    c6::components::Game game(parent, {});
+    Check(!Manager::Get(game) && !Manager::Edit(game), "operation registry initially absent");
+    Manager::RegisterComponent(game, "CityOperations", Manager::CreateComponent);
+    game.AddComponent(game.factories.front().create(), "CityOperations");
+    auto* service = Manager::Edit(game);
+    Check(service && Manager::Get(game) == service && game.city_operations_index == 0 &&
+          game.city_operations_hash == c6::initialization::MakeHash("CityOperations"), "operation component identity");
+    Check(!service->GetHandler(0), "operation component constructed empty");
+    service->Initialize();
+    service->RegisterOperations();
+    Check(!service->GetHandler(0), "base registration empty");
+    c6::CityBuildOperation::RegisterXP2(*service);
+    service->Reset();
+    service->UnregisterOperations();
+    Check(service->GetHandler(0) && service->GetHandler(0)->xp2, "no-op hooks retain registry");
+    service->Uninitialize();
+    Check(!service->GetHandler(0), "component uninitialize clears registrations");
+
     constexpr auto hash = c6::CityBuildOperation::hash;
     c6::Processor turns;
     c6::CityOperationManager manager{turns, 0};
@@ -3609,31 +3629,6 @@ void test_0x28218d0() {
 
 #if 0 // XP2 scaffold
 // GameCore::City::Operations::Manager
-// XP2 test 0x2823400
-void test_0x2823400() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2823400";
-}
-// XP2 test 0x2822b30
-void test_0x2822b30() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2822b30";
-}
-// XP2 test 0x2822b50
-void test_0x2822b50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2822b50";
-}
-// XP2 test 0x2822b70
-void test_0x2822b70() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2822b70";
-}
-// XP2 test 0x2822bf0
-void test_0x2822bf0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2822bf0";
-}
 // XP2 test 0x2822c80
 void test_0x2822c80() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -3643,21 +3638,6 @@ void test_0x2822c80() {
 void test_0x2822cb0() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2822cb0";
-}
-// XP2 test 0x2822d80
-void test_0x2822d80() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2822d80";
-}
-// XP2 test 0x2822d90
-void test_0x2822d90() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2822d90";
-}
-// XP2 test 0x2822da0
-void test_0x2822da0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x2822da0";
 }
 #endif // XP2 scaffold
 

@@ -1,4 +1,5 @@
 #include "c6/utilities.hpp"
+#include "c6/starting_grants.hpp"
 #include "c6/production.hpp"
 #include "c6/project_definitions.hpp"
 #include "c6/civics.hpp"
@@ -3791,22 +3792,61 @@ void CityBuildOperation::RegisterXP2(CityOperationManager& manager) {
 // Local binding. XP2 InitializeComponents registers both handlers in order
 // after the manager has initialized (0x2d77dae, 0x2d77db3).
 CityOperationManager::CityOperationManager(const Processor& turns, std::int32_t owner, bool paused)
-    : turns(turns), owner(owner), paused(paused) {
+    : turns(&turns), owner(owner), paused(paused) {
     Initialize();
     CityBuildOperation::RegisterBase(*this);
     CityBuildOperation::RegisterXP2(*this);
 }
 
-// RegisterOperations and UnregisterOperations are empty in this build.
+const Processor& CityOperationManager::Turns() const {
+    if (!turns) throw std::logic_error("unbound city operation manager");
+    return *turns;
+}
+
+// Linux XP2 RVA 0x2823400
+CityOperationManager::CityOperationManager() = default;
+
+// Linux XP2 RVA 0x2822b30
+const CityOperationManager* CityOperationManager::Get(const components::Game& game) {
+    return dynamic_cast<const CityOperationManager*>(game.GetComponentByIndex(game.city_operations_index));
+}
+
+// Linux XP2 RVA 0x2822b50
+CityOperationManager* CityOperationManager::Edit(components::Game& game) {
+    return dynamic_cast<CityOperationManager*>(game.EditComponentByIndex(game.city_operations_index));
+}
+
+// Linux XP2 RVA 0x2822b70
+void CityOperationManager::RegisterComponent(components::Game& game, const char* name, components::Factory factory) {
+    game.city_operations_index = game.RegisterComponent(name, std::move(factory));
+    game.city_operations_hash = initialization::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x2822bf0
+std::unique_ptr<CityOperationManager> CityOperationManager::CreateComponent() {
+    return std::make_unique<CityOperationManager>();
+}
+
+// Linux XP2 RVA 0x2822d80
+void CityOperationManager::Reset() {}
+
+// Linux XP2 RVA 0x2822d90
+void CityOperationManager::RegisterOperations() {}
+
+// Linux XP2 RVA 0x2822da0
+void CityOperationManager::UnregisterOperations() {}
+
 // Linux XP2 RVA 0x2822cd0
 void CityOperationManager::Initialize() {
     Uninitialize();
     handlers_.reserve(1);
     RegisterParameters();
+    RegisterOperations();
 }
 
 // Linux XP2 RVA 0x2822d10
 void CityOperationManager::Uninitialize() {
+    UnregisterOperations();
     handlers_.clear();
     types_.clear();
 }
@@ -4154,9 +4194,10 @@ bool CityBuildOperation::Start(CityBuildQueue& queue, const BuildRequest& reques
 // Linux XP2 RVA 0x2822f60
 bool CityOperationManager::CanStart(const CityBuildQueue& queue, const BuildRequest& request,
     bool preview, ProductionDiagnostics* diagnostics) const {
-    const auto& player = turns.players.at(owner);
+    if (!turns || owner < 0) return false;
+    const auto& player = turns->players.at(owner);
     if (!preview) {
-        if (player.IsTurnActive() && !turns.IsAllowStrategicCommands(owner)) return false;
+        if (player.IsTurnActive() && !turns->IsAllowStrategicCommands(owner)) return false;
         if (player.human && paused) return false;
     }
     const auto* handler = GetHandler(request.operation);
@@ -5443,26 +5484,6 @@ AutoVariableString c6::BuildParameters::toString() const {
 
 #if 0 // XP2 scaffold
 // GameCore::City::Operations::Manager
-// XP2 pending 0x2823400
-c6::CityOperationManager::CityOperationManager() {
-    throw "TODO: reconstruct 0x2823400";
-}
-// XP2 pending 0x2822b30
-const GameCore::City::Operations::Manager & c6::CityOperationManager::Get() {
-    throw "TODO: reconstruct 0x2822b30";
-}
-// XP2 pending 0x2822b50
-GameCore::City::Operations::Manager & c6::CityOperationManager::Edit() {
-    throw "TODO: reconstruct 0x2822b50";
-}
-// XP2 pending 0x2822b70
-void c6::CityOperationManager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
-    throw "TODO: reconstruct 0x2822b70";
-}
-// XP2 pending 0x2822bf0
-GameCore::City::Operations::Manager * c6::CityOperationManager::CreateComponent() {
-    throw "TODO: reconstruct 0x2822bf0";
-}
 // XP2 pending 0x2822c80
 c6::CityOperationManager::~CityOperationManager() {
     throw "TODO: reconstruct 0x2822c80";
@@ -5470,18 +5491,6 @@ c6::CityOperationManager::~CityOperationManager() {
 // XP2 pending 0x2822cb0
 c6::CityOperationManager::~CityOperationManager() {
     throw "TODO: reconstruct 0x2822cb0";
-}
-// XP2 pending 0x2822d80
-void c6::CityOperationManager::Reset() {
-    throw "TODO: reconstruct 0x2822d80";
-}
-// XP2 pending 0x2822d90
-void c6::CityOperationManager::RegisterOperations() {
-    throw "TODO: reconstruct 0x2822d90";
-}
-// XP2 pending 0x2822da0
-void c6::CityOperationManager::UnregisterOperations() {
-    throw "TODO: reconstruct 0x2822da0";
 }
 #endif // XP2 scaffold
 

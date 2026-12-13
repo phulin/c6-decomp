@@ -14,7 +14,7 @@ Int sub(Int a, Int b) {
 }
 
 const PlayerTurn& owner(const CityManager& manager) {
-    return manager.operations.turns.players.at(manager.roster.player.owner);
+    return manager.operations.Turns().players.at(manager.roster.player.owner);
 }
 
 void run(Step step, CityBuild& build) {
@@ -207,7 +207,7 @@ bool CityBuild::ReceiveContract(const Handle& contract) {
     contracts.push_back(contract);
     if (contract->value_q8 > default_value_q8 &&
         static_cast<Int>(static_cast<Id>(city_transfer::GetTurnCityFounded(city())) + 1) >=
-            manager.operations.turns.turn) city().queue.Clear();
+            manager.operations.Turns().turn) city().queue.Clear();
     return true;
 }
 
@@ -246,7 +246,7 @@ void CityBuild::CheckGrowth() {
     CityCommandContext context{manager.roster.player.world, record, focus};
     if (favor == context.IsYieldFavored(food)) return;
     context.report_focus = manager.report;
-    CityCommandManager commands{manager.operations.turns, purchase, context.world.paused, &context};
+    CityCommandManager commands{manager.operations.Turns(), purchase, context.world.paused, &context};
     CityCommand request;
     SetFocus::MakeRequest(commands.handlers, food, favor, request);
     commands.Start(request);
@@ -756,7 +756,7 @@ bool EconomicAI::TryPurchaseUnit(CityManager& manager, const Record* limit, Int 
         const Int twice = static_cast<Int>(static_cast<Id>(cost) * 2);
         if (!(combined > cost && (military > cost / 2 || general > twice)) &&
             !(threat && balance_q8 >= cost)) continue;
-        CityCommandManager commands{manager.operations.turns, purchase, manager.roster.player.world.paused};
+        CityCommandManager commands{manager.operations.Turns(), purchase, manager.roster.player.world.paused};
         PurchaseRequest request;
         if (!commands.MakeUnit(unit, formation, purchase->center, PurchaseYield::gold, request) ||
             !commands.CanStart(request)) continue;

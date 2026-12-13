@@ -272,7 +272,7 @@ struct Cache {
     CityOperationManager& manager;
     const Map& map;
     const CityBuildQueue& definitions;
-    CachedTurn player{manager.turns, manager.owner};
+    CachedTurn player{manager.Turns(), manager.owner};
     std::function<CityBuildQueue*(Hash)> find{};
     std::function<void(const Message&)> broadcast{};
     std::function<void(Id)> update_blocking{};

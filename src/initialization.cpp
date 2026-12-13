@@ -695,9 +695,11 @@ void Initializer::InitializeComponents() {
     auto* city_registry = city_commands;
     if (!city_registry && components) city_registry = CityCommandRegistry::Edit(*components);
     if (city_registry) city_registry->RegisterXP2();
-    if (city_operations) {
-        CityBuildOperation::RegisterBase(*city_operations);
-        CityBuildOperation::RegisterXP2(*city_operations);
+    auto* city_ops = city_operations;
+    if (!city_ops && components) city_ops = CityOperationManager::Edit(*components);
+    if (city_ops) {
+        CityBuildOperation::RegisterBase(*city_ops);
+        CityBuildOperation::RegisterXP2(*city_ops);
     }
     if (operations) {
         if (operation_worlds) operations->RegisterXP2(*operation_worlds);

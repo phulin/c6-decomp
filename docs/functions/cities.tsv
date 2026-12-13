@@ -81,8 +81,15 @@ rva	implementation	test	status	limits
 0x2822570	c6::CityBuildOperation::MakeProject	tests/production.cpp CheckBuildRequests, CheckProjectAdmission	implemented	Standalone operation assumes ID zero.
 0x28228c0	c6::CityBuildOperation::MakeParameters	tests/production.cpp CheckOperationFields	implemented	Shared ownership.
 0x28229b0	c6::BuildParameters::BuildParameters	tests/production.cpp CheckOperationFields	implemented	Invalid type, formation and plot, modifiers zero.
+0x2822b30	c6::CityOperationManager::Get	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2822b50	c6::CityOperationManager::Edit	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2822b70	c6::CityOperationManager::RegisterComponent	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2822bf0	c6::CityOperationManager::CreateComponent	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
 0x2822cd0	c6::CityOperationManager::Initialize	tests/production.cpp CheckOperationRegistry	implemented	Initializes local parameter aliases. Game component registration follows separately.
 0x2822d10	c6::CityOperationManager::Uninitialize	tests/production.cpp CheckOperationRegistry	implemented	Value-owned handlers. Keeps aliases.
+0x2822d80	c6::CityOperationManager::Reset	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2822d90	c6::CityOperationManager::RegisterOperations	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2822da0	c6::CityOperationManager::UnregisterOperations	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
 0x2822db0	c6::CityOperationManager::GetHandler	tests/production.cpp CheckOperationRegistry	implemented	Mutable. Invalid IDs return null locally.
 0x2822dc0	c6::CityOperationManager::GetHandler	tests/production.cpp CheckOperationRegistry	implemented	Const. Invalid IDs return null locally.
 0x2822dd0	c6::CityOperationManager::GetHandlerFromHash	tests/production.cpp CheckOperationRegistry	implemented	Mutable.
@@ -96,6 +103,7 @@ rva	implementation	test	status	limits
 0x28230f0	c6::CityOperationManager::MakeParameters	tests/production.cpp CheckOperationFields	implemented	Explicit type and nullable request.
 0x2823110	c6::CityOperationManager::Register	tests/production.cpp CheckOperationRegistry	implemented	Append or replace a matching hash at the existing ID.
 0x2823200	c6::CityOperationManager::RegisterParameters	tests/production.cpp CheckOperationFields	implemented	Aliases local to this manager.
+0x2823400	c6::CityOperationManager::CityOperationManager	tests/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
 0x2824300	c6::CityBuildOperation::RegisterXP2	tests/production.cpp CheckOperationRegistry	implemented	Value-owned stock handler.
 0x28243c0	c6::CityBuildOperation::Start	tests/production.cpp CheckBuildDispatch, CheckConstruction, CheckZoningAdmission, CheckProjectAdmission	implemented	Decoded parameters. Calls category checks. Exposes insertion result for testing.
 0x28244f0	c6::CityBuildOperation::CanStart	tests/production.cpp CheckBuildDispatch, CheckRecordedGranary, CheckZoningAdmission, CheckProjectAdmission, CheckCanProduce	implemented	Live production yield ban, diagnostics and preview. Calls category checks.
@@ -238,10 +246,11 @@ rva	implementation	test	status	limits
 0x286fb70	c6::SimpleScoring::operator+	tests/growth.cpp CheckWorkerScores	implemented	-
 0x286fbb0	c6::SimpleScoring::operator>	tests/growth.cpp CheckWorkerScores	implemented	-
 0x286fbd0	c6::SimpleScoring::Initialize	tests/growth.cpp CheckWorkerScores	implemented	Supplied yield definitions, plot values and preferences.
-0x286ff00	c6::OtherOwningCity::operator()	tests/growth.cpp CheckWorkerAssignment	implemented	Caller supplies owning city ID to the appeal filter.
 0x286fd10	c6::SelectWorkerCandidates	tests/growth.cpp CheckWorkerScores	implemented	Tail call from the city assignment specialization to 0x286ff40.
+0x286ff00	c6::OtherOwningCity::operator()	tests/growth.cpp CheckWorkerAssignment	implemented	Caller supplies owning city ID to the appeal filter.
 0x286ff40	c6::SelectWorkers	tests/growth.cpp CheckWorkerScores	implemented	Unit-weight solver for city worker scores. Omits redundant columns above item count.
 0x2870430	c6::SimpleScoring::Beats	tests/growth.cpp CheckWorkerScores	implemented	-
+0x28710a0	c6::SimpleScoring::SimpleScoring	tests/growth.cpp CheckWorkerScores	implemented	Null plot represented by index -1. All three signed score components start at zero.
 0x2871d60	c6::OuterDefenseRepair::GetHighestOuterDefenseDamage	tests/production.cpp CheckProjectRepair	implemented	Resolved live district list and TurnDistrict damage storage.
 0x2871e30	c6::OuterDefenseRepair::GetLastTurnAnyDistrictDamaged	tests/production.cpp CheckProjectRepair	implemented	Completed districts in city order.
 0x2871ef0	c6::OuterDefenseRepair::ApplyOuterDefenseHealing	tests/production.cpp CheckProjectRepair	implemented	Resolved live district list and TurnDistrict damage storage.
@@ -373,4 +382,3 @@ rva	implementation	test	status	limits
 0x2d4c7f0	c6::ProductionDiagnostics::AddString	tests/production.cpp CheckDiagnosticStrings, CheckCanProduce, CheckProductionDiagnostics	implemented	Creates and appends message vectors, skipping wrong types. UTF-8 conversion supplied, keys and numeric arguments retained.
 0x2d57b70	c6::CityOperationManager::FindVariant	tests/production.cpp CheckOperationFields	implemented	Decoded integer map, local alias table in registration order.
 0x2dee1e0	c6::BuildingTerrain::EnumerateCityCoastalLowlands	tests/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
-0x28710a0	c6::SimpleScoring::SimpleScoring	tests/growth.cpp CheckWorkerScores	implemented	Null plot represented by index -1. All three signed score components start at zero.
