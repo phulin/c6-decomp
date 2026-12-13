@@ -1,4 +1,9 @@
 #include "c6/effect_owners.hpp"
+#include "c6/builder.hpp"
+#include "c6/modifier_arguments.hpp"
+#include "c6/player_events.hpp"
+#include "c6/requirement_system.hpp"
+#include "c6/requirements/game_effects_requirements_player_has_improvement.hpp"
 #include "c6/game_effects_interfaces_objects.hpp"
 
 #include <bit>
@@ -126,6 +131,12 @@ Id UnitObject::GetUnitSubValue() const { return std::bit_cast<Id>(hash); }
 
 // Linux XP2 RVA 0x23f14a0
 bool UnitObject::IsFixedLocation() const { return false; }
+
+// Linux XP2 RVA 0x242ea20
+ImprovementReference ImprovementReference::Create(const found_city::World& game, const Map::Plot* plot,
+                                                  const builder::Parameters& parameters) {
+    return ImprovementReference(game, plot, parameters.type);
+}
 
 // Linux XP2 RVA 0x23ddeb0
 ImprovementReference::ImprovementReference() = default;
@@ -738,6 +749,72 @@ const std::vector<Id>* TeamObject::GetTeamPlayers() const {
 
 } // namespace c6::modifiers::events
 
+namespace c6::requirements {
+using modifiers::events::ImprovementReference;
+
+void ImprovementConditions::Register(modifiers::RequirementSystem& system, std::uint32_t type) {
+    system.leaf_types[type].create = [this] {
+        auto leaf = std::make_shared<PlayerHasImprovement>();
+        leaf->Bind(*this);
+        return leaf;
+    };
+}
+
+void PlayerHasImprovement::Disconnect() {
+    for (auto* handle : {&m_ImprovementConstructedEventHandle, &m_ImprovementDestroyedEventHandle,
+                         &m_ImprovementPillagedEventHandle, &m_ImprovementRepairedEventHandle})
+        if (auto stop = std::exchange(*handle, {})) stop();
+}
+
+// Linux XP2 RVA 0x2383420
+PlayerHasImprovement::~PlayerHasImprovement() { Disconnect(); }
+
+// Linux XP2 RVA 0x23831a0
+bool PlayerHasImprovement::OnInitialize(const Parameters& params) {
+    if (!data_) throw std::logic_error("unbound improvement requirement");
+    modifiers::ArgumentProcessor args(params, data_->resolve);
+    m_eImprovementType = args.GetImprovementIndex("ImprovementType", data_->types, -1);
+    auto& signals = data_->build.game.grants.game.GetSignals();
+    Disconnect();
+    m_ImprovementConstructedEventHandle = signals.improvement_constructed.Subscribe(
+        // Linux XP2 RVA 0x2402fd0
+        [this](const Map::Plot* plot, const builder::Parameters& built) {
+            OnImprovementConstructedOrDestroyed(ImprovementReference::Create(
+                data_->build.game, plot, builder::Parameters(built.type)));
+        });
+    m_ImprovementDestroyedEventHandle = signals.improvement_destroyed.Subscribe(
+        // Linux XP2 RVA 0x24030f0
+        [this](const Map::Plot* plot, std::int32_t previous_owner, std::int32_t, bool) {
+            // XP2 passes the previous player in edx as the type, ignoring ecx.
+            OnImprovementConstructedOrDestroyed(ImprovementReference::Create(
+                data_->build.game, plot, builder::Parameters(previous_owner)));
+        });
+    // Linux XP2 RVA 0x2403210
+    auto changed = [this](const Map::Plot* plot, std::int32_t type) {
+        OnImprovementConstructedOrDestroyed(ImprovementReference::Create(
+            data_->build.game, plot, builder::Parameters(type)));
+    };
+    m_ImprovementPillagedEventHandle = signals.improvement_pillaged.Subscribe(changed);
+    m_ImprovementRepairedEventHandle = signals.improvement_repaired.Subscribe(changed);
+    return true;
+}
+
+// Linux XP2 RVA 0x2383510
+State PlayerHasImprovement::Test() {
+    const auto context = data_->resolve(GetContext());
+    const auto* interface = dynamic_cast<const modifiers::events::PlayerInterface*>(context.get());
+    const auto* player = interface ? interface->GetPlayer() : nullptr;
+    return player && data_->build.GetNumImprovementsOfType(player->GetID(), m_eImprovementType) > 0
+        ? Met : NotMet;
+}
+
+// Linux XP2 RVA 0x2383560
+void PlayerHasImprovement::OnImprovementConstructedOrDestroyed(const ImprovementReference& improvement) {
+    if (improvement.type == m_eImprovementType) SetState(true);
+}
+
+} // namespace c6::requirements
+
 #if 0 // XP2 scaffold
 // GameEffects::ImprovementReference
 // XP2 pending 0x242fe30
@@ -747,10 +824,6 @@ c6::modifiers::events::ImprovementReference::ImprovementReference(const GameEffe
 // XP2 pending 0x23de010
 c6::modifiers::events::ImprovementReference::ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer) {
     throw "TODO: reconstruct 0x23de010";
-}
-// XP2 pending 0x242ea20
-GameEffects::ImprovementReference c6::modifiers::events::ImprovementReference::Create(GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementInitializationParameters & kParams) {
-    throw "TODO: reconstruct 0x242ea20";
 }
 // XP2 pending 0x23de0a0
 bool c6::modifiers::events::ImprovementReference::operator<(const GameEffects::ImprovementReference & other) const {

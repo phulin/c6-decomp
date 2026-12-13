@@ -640,6 +640,9 @@ void World::OnImprovementConstructed(const Plot& p, Id type, const Boost& boost)
     }
 }
 
+// Linux XP2 RVA 0x2525e80
+Parameters::Parameters(Id type) : type(type), owner(-1), direction(-1), flag(false) {}
+
 // Linux XP2 RVA 0x2a3ddc0
 Parameters::Parameters(Id type, Id owner, Id direction, bool flag)
     : type(type), owner(owner), direction(direction), flag(flag) {}
@@ -1367,10 +1370,6 @@ void c6::builder::Improvement::ResolveProperties(Database::IDatabaseQuery1 * pQu
 // XP2 pending 0x28bcf70
 c6::builder::Parameters::Parameters() {
     throw "TODO: reconstruct 0x28bcf70";
-}
-// XP2 pending 0x2525e80
-c6::builder::Parameters::Parameters(GameCore::ImprovementTypes eType) {
-    throw "TODO: reconstruct 0x2525e80";
 }
 #endif // XP2 scaffold
 

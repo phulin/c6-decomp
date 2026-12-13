@@ -5,6 +5,8 @@
 #include "c6/game_effect_events.hpp"
 #include "c6/unit_lifetime.hpp"
 
+namespace c6::builder { struct Parameters; }
+
 namespace c6::modifiers::events {
 
 using Player = initialization::Player;
@@ -26,6 +28,7 @@ struct ImprovementReference {
     Component city{-1, 2, UINT32_MAX};
     Id plot = -1, type = -1, owner = -1;
     ImprovementReference();
+    static ImprovementReference Create(const found_city::World&, const Map::Plot*, const builder::Parameters&);
     ImprovementReference(const found_city::World&, const Map::Plot*, Id type);
     ImprovementReference(const found_city::World&, const Map::Plot*, Id type, Id owner);
     ImprovementReference(const found_city::World&, Component key, const Map::Plot*, Id type);
@@ -38,8 +41,6 @@ public:
     ImprovementReference(const GameEffects::ImprovementReference &);
     // XP2 declaration 0x23de010
     ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x242ea20
-    static GameEffects::ImprovementReference Create(GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementInitializationParameters & kParams);
     // XP2 declaration 0x23de0a0
     bool operator<(const GameEffects::ImprovementReference & other) const;
 #endif // XP2 scaffold

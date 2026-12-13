@@ -1,5 +1,6 @@
 #include "terrain_fixture.hpp"
 #include "c6/archaeology.hpp"
+#include "c6/production_commands.hpp"
 #include "c6/world_effects.hpp"
 
 namespace {
@@ -76,6 +77,29 @@ void players() {
           f.climate.GetPlayerCarbonSequestered(0) == -2, "missing amount zero");
 }
 
+void district_charges() {
+    WorldFixture f;
+    production_commands::World commands{f.build};
+    f.bindings.production = &commands;
+    auto& player = f.game.players[0];
+    auto& owner = commands.players[0];
+    owner.district_percent = 5;
+    AdjustPlayerUnitDistrictPercent effect(f.bindings);
+    check(effect.GetTypeName() == "EFFECT_ADJUST_PLAYER_UNIT_DISTRICT_PERCENT" &&
+          effect.Initialize(definition({{"Amount", "-1.25"}})) && effect.Apply(player) &&
+          owner.GetUnitModifiedDistrictPercent() == 3 && effect.Remove(player) &&
+          owner.GetUnitModifiedDistrictPercent() == 5, "signed district rate");
+    check(effect.Initialize(definition()) && effect.Apply(player) && effect.Remove(player) &&
+          owner.district_percent == 5, "missing amount resets to zero");
+    auto factory = f.bindings.Factory(31, effect.GetTypeName());
+    check(factory && factory->type == 31, "district effect registered");
+    auto bonus = factory->create(definition({{"Amount", "20"}}), f.world);
+    check(bonus && !bonus->apply(f.origin, 1) && bonus->apply(f.player, 1) &&
+          bonus->apply(f.player, 2) && owner.district_percent == 45 &&
+          bonus->remove(f.player, 1) && owner.district_percent == 25 &&
+          !owner.project_percent && !owner.wonder_percent && !f.gameplay.calls, "stacked build charges");
+}
+
 void cliffs() {
     WorldFixture f;
     check(GetAdjacentPlotAtDistance({0, 6}, 4, 2, 32, 16, true, false) == PlotCoord{30, 6}, "wrap west");
@@ -111,6 +135,7 @@ void cliffs() {
 int main() {
     mechanics();
     players();
+    district_charges();
     cliffs();
 }
 

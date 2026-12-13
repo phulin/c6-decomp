@@ -1,6 +1,9 @@
 #include "c6/diplomacy_state.hpp"
 
 #include "c6/city_transfer.hpp"
+#include "c6/climate.hpp"
+#include "c6/terrain.hpp"
+#include "c6/world_effects.hpp"
 #include "c6/congress.hpp"
 #include "c6/player_events.hpp"
 #include "c6/stats.hpp"
@@ -278,6 +281,51 @@ void contacts() {
           "destroyed player cleanup");
 }
 
+void diplomatic_quarter() {
+    Fixture f;
+    visibility::Manager sight{f.game};
+    harvest::World harvest{f.builder, sight};
+    terrain::Builder terrain{harvest, f.world};
+    ResourceClimate fuel;
+    climate::Manager climate{fuel, &f.yields};
+    auto subject = std::make_shared<modifiers::ModifierObject>(4);
+    auto& player = f.game.players[0];
+    modifiers::WorldBindings bindings{terrain, climate, {},
+        [&](const modifiers::Object& object) { return object == subject ? &player : nullptr; }, {}};
+    const std::string yields[]{"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_SCIENCE"};
+    bindings.yield_types = yields;
+    auto def = std::make_shared<modifiers::SimpleModifierDefinition>();
+    def->arguments = {{"YieldType", "YIELD_SCIENCE"}, {"Amount", "2.75"}};
+    modifiers::PlayerAdjustYieldFromDelegations delegation(bindings);
+    modifiers::PlayerAdjustYieldFromEmbassies embassy(bindings);
+    auto& p = f.owner;
+    f.players[1].delegation[0] = f.players[2].delegation[0] = f.players[1].embassy[0] = true;
+    p.ChangeYieldPerDelegation(7, 3);
+    check(delegation.GetTypeName() == "EFFECT_PLAYER_ADJUST_YIELD_FROM_DELEGATIONS" &&
+          delegation.Initialize(def) && delegation.Apply(player) && p.CalculateYieldPerDelegation(3) == 4 &&
+          delegation.Remove(player) && p.GetYieldPerDelegation(3) == -2 &&
+          !p.CalculateYieldPerDelegation(3), "delegation effect replaces previous rate");
+    def->arguments.back().value = "-1.25";
+    check(embassy.GetTypeName() == "EFFECT_PLAYER_ADJUST_YIELD_FROM_EMBASSIES" &&
+          embassy.Initialize(def) && embassy.Apply(player) && p.GetYieldPerEmbassy(3) == -2 &&
+          embassy.Remove(player) && p.CalculateYieldPerEmbassy(3) == 2 && p.GetYieldPerDelegation(3) == -2,
+          "embassy removal writes negated signed amount");
+    def->arguments.front().value = "yield_science";
+    check(embassy.Initialize(def) && embassy.Apply(player) && embassy.Remove(player) &&
+          delegation.Initialize(def) && delegation.Apply(player) && delegation.Remove(player) &&
+          p.GetYieldPerEmbassy(3) == 2 && p.GetYieldPerDelegation(3) == -2, "unknown yield ignored");
+    def->arguments = {{"YieldType", "YIELD_SCIENCE"}};
+    for (auto name : {delegation.GetTypeName(), embassy.GetTypeName()}) {
+        auto factory = bindings.Factory(5, name);
+        check(factory && factory->type == 5, "yield factory registration");
+        auto effect = factory->create(def, subject);
+        check(effect && !effect->apply({}, 2) && effect->apply(subject, 2) && effect->remove(subject, 2),
+              "yield effect dispatch");
+    }
+    check(!p.GetYieldPerDelegation(3) && !p.GetYieldPerEmbassy(3) && !f.gameplay.calls,
+          "missing amount clears both rates without RNG");
+}
+
 void yields_and_effects() {
     Fixture f;
     auto& p = f.owner;
@@ -548,6 +596,7 @@ int main() try {
     conflict_events();
     player_reset();
     contacts();
+    diplomatic_quarter();
     yields_and_effects();
     city_events();
     declarations();

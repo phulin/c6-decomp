@@ -101,6 +101,14 @@ void lexical() {
 }
 
 void scalars() {
+    const std::string names[]{"abc", "ABC", "ABC"};
+    ModifierArguments lookup{{"Name", "ABC"}, {"Other", "Abc"}};
+    ArgumentProcessor indices(lookup, {});
+    check(indices.GetYieldIndex("Name", names, -1) == 1 && indices.GetYieldIndex("Other", names, 9) == 9 &&
+          indices.GetYieldIndex("Missing", names, 7) == 7, "yield exact match and fallback");
+    check(indices.GetImprovementIndex("Name", names, -1) == 1 &&
+          indices.GetImprovementIndex("Other", names, 3) == 3 &&
+          indices.GetImprovementIndex("Missing", names, 5) == 5, "improvement exact match and fallback");
     const auto owner = std::make_shared<ModifierObject>(81);
     ModifierArguments args{{"Amount", "1.25", "Scale", "A", "B"}, {"Amount", "4"},
                            {"Text", "Test"}, {"Bad", "not numeric"}, {"Unknown", "-1", "Missing", "", ""}};
@@ -229,11 +237,6 @@ void test_0x242d740() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x242d740";
 }
-// XP2 test 0x20dd540
-void test_0x20dd540() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20dd540";
-}
 // XP2 test 0x20dd760
 void test_0x20dd760() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -243,11 +246,6 @@ void test_0x20dd760() {
 void test_0x20dda00() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x20dda00";
-}
-// XP2 test 0x20ddf50
-void test_0x20ddf50() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20ddf50";
 }
 // XP2 test 0x20de040
 void test_0x20de040() {

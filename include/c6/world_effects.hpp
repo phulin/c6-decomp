@@ -5,6 +5,7 @@
 
 namespace c6::archaeology { struct World; }
 namespace c6::climate { struct Manager; }
+namespace c6::production_commands { struct World; }
 namespace c6::terrain { struct Builder; }
 
 namespace c6::modifiers {
@@ -16,6 +17,8 @@ struct WorldBindings {
     std::function<const initialization::Player*(const Object&)> player;
     std::function<const Map::Plot*(const Object&)> plot;
     std::span<const ArgumentFunction> functions{};
+    production_commands::World* production = nullptr;
+    std::span<const std::string> yield_types{};
 
     std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
 };
@@ -104,6 +107,42 @@ public:
     // No separate body
     virtual bool Apply(GameEffects::PlayerReference) = 0;  // virtual slot 13
 #endif // XP2 scaffold
+};
+
+struct AdjustPlayerUnitDistrictPercent final : PlayerEffect {
+    using PlayerEffect::PlayerEffect;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static std::string_view GetTypeName();
+    bool Initialize(const Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
+private:
+    Id amount_ = 0;
+};
+
+struct PlayerAdjustYieldFromDelegations final : PlayerEffect {
+    using PlayerEffect::PlayerEffect;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static std::string_view GetTypeName();
+    bool Initialize(const Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
+private:
+    Id yield_ = -1, amount_ = 0;
+};
+
+struct PlayerAdjustYieldFromEmbassies final : PlayerEffect {
+    using PlayerEffect::PlayerEffect;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static std::string_view GetTypeName();
+    bool Initialize(const Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
+private:
+    Id yield_ = -1, amount_ = 0;
 };
 
 struct ExploreEntireMap final : PlayerEffect {

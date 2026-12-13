@@ -1,4 +1,7 @@
 #include "effect_owner_fixture.hpp"
+#include "c6/player_events.hpp"
+#include "c6/requirement_system.hpp"
+#include "c6/requirements/game_effects_requirements_player_has_improvement.hpp"
 
 #include <bit>
 
@@ -63,14 +66,81 @@ void component_owners() {
           district.GetCityComponentId().IsInvalid(), "removed components");
 }
 
+void player_improvement() {
+    using namespace c6::requirements;
+    OwnerFixture f;
+    auto context = f.objects.MakeObject(&f.game.players[0]);
+    auto subject = std::make_shared<modifiers::ModifierObject>(81);
+    const std::string types[]{"IMPROVEMENT_FARM", "IMPROVEMENT_MAHAVIHARA"};
+    ImprovementConditions data{f.build, types, [&](const Object& object) {
+        return object == context ? context : nullptr;
+    }};
+    modifiers::RequirementSystem system;
+    auto def = std::make_shared<Definition>();
+    def->id = "REQUIRES_PLAYER_HAS_MAHAVIHARA";
+    def->type = init::MakeHash(PlayerHasImprovement::GetTypeName().data());
+    def->arguments.emplace_back("ImprovementType", "IMPROVEMENT_MAHAVIHARA");
+    data.Register(system, def->type);
+    system.AddRequirementDefinition(def);
+    auto& signals = f.game.GetSignals();
+    signals.build = &f.build;
+    f.cities.plots[f.p.index].improvement_owner = -1;
+    auto leaf = std::dynamic_pointer_cast<PlayerHasImprovement>(system.GetRequirement(context, subject, def->id));
+    check(leaf && leaf->Test() == NotMet && leaf->OnInitialize({def, context, subject}),
+          "registered requirement starts without a Mahavihara and tolerates rebinding");
+    int changes = 0;
+    leaf->GetOnStateChanged().Subscribe([&](const auto* source, State old, State current) {
+        check(source == leaf.get() && old != current, "state change notification");
+        ++changes;
+    });
+    f.build.SetImprovementType(&f.p, builder::Parameters(1));
+    check(leaf->GetState() == Met && changes == 1, "builder dispatches construction");
+    f.tile.pillaged = true;
+    signals.improvement_pillaged.Emit(&f.p, 0);
+    check(leaf->GetState() == Met && leaf->Test() == NotMet && changes == 1, "unrelated type ignored");
+    signals.improvement_pillaged.Emit(&f.p, 1);
+    check(leaf->GetState() == NotMet && changes == 2, "pillaged Mahavihara excluded");
+    f.tile.pillaged = false;
+    signals.improvement_repaired.Emit(&f.p, 1);
+    check(leaf->GetState() == Met && changes == 3, "repair reevaluates");
+    f.processor.players[0].valid = false;
+    check(leaf->Test() == NotMet, "context no longer resolves to a player");
+    f.processor.players[0].valid = true;
+    f.tile.owner = 2;
+    check(leaf->Test() == NotMet, "foreign Mahavihara excluded");
+    f.tile.owner = 0;
+    f.build.SetImprovementType(&f.p, builder::Parameters(-1));
+    check(leaf->GetState() == Met && leaf->Test() == NotMet, "destruction ignores old type");
+    signals.improvement_destroyed.Emit(&f.p, 1, 0, true);
+    check(leaf->GetState() == NotMet && changes == 4, "destruction compares previous owner as type");
+    f.tile.improvement = 1;
+    leaf->OnImprovementConstructedOrDestroyed(ev::ImprovementReference(f.cities, &f.p, 1, 9));
+    check(leaf->GetState() == Met && changes == 5, "type matches regardless of improvement owner");
+    def->arguments.clear();
+    check(leaf->OnInitialize({def, context, subject}) && leaf->Test() == NotMet,
+          "missing type resolves to the no-improvement index");
+    f.tile.improvement = -1;
+    check(leaf->Test() == Met, "no-improvement index matches an unimproved owned plot");
+    leaf.reset();
+    check(signals.improvement_constructed.Empty() && signals.improvement_destroyed.Empty() &&
+          signals.improvement_pillaged.Empty() && signals.improvement_repaired.Empty() && !f.gameplay.calls,
+          "all listeners disconnected without RNG");
+}
+
 void other_owners() {
     OwnerFixture f;
     auto& o = f.objects;
+    const builder::Parameters type_only(4);
+    check(type_only.type == 4 && type_only.owner == -1 && type_only.direction == -1 && !type_only.flag,
+          "type-only improvement parameters");
     ev::ImprovementReference empty;
     ev::ImprovementReference live(f.cities, &f.p, 4), previous(f.cities, &f.p, 4, 9);
     check(empty.plot == -1 && empty.owner == -1 && empty.type == -1 && empty.city.IsInvalid() &&
           live.city == f.city.GetComponentID() && live.plot == f.p.index && live.owner == 3 &&
           previous.owner == 9 && !(live == previous), "improvement snapshot and explicit owner");
+    check(ev::ImprovementReference::Create(f.cities, &f.p, {4, 9, 1, true}) == live &&
+          ev::ImprovementReference::Create(f.cities, nullptr, type_only).owner == -1,
+          "creation reads live ownership and only takes type from parameters");
     ev::ImprovementObject a(o, live), b(o, live), c(o, previous);
     check(a.GetCityComponentId() == live.city && a.Equal(b) && !a.Equal(c) && a.GetTypeId().bytes[0] == 0x3a, "improvement identity");
     auto belief = o.MakeObject(4, 3, 2);
@@ -292,6 +362,7 @@ void interface_queries() {
 int main() {
     player_owners();
     component_owners();
+    player_improvement();
     other_owners();
     live_owners();
     interface_queries();
@@ -308,11 +379,6 @@ void test_0x242fe30() {
 void test_0x23de010() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x23de010";
-}
-// XP2 test 0x242ea20
-void test_0x242ea20() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x242ea20";
 }
 // XP2 test 0x23de0a0
 void test_0x23de0a0() {

@@ -33,6 +33,9 @@ public:
                       const std::function<Object(const requirements::Object&)>& resolve);
     std::span<const ArgumentFunction> functions{};
 
+    // Definition names in native collection index order.
+    Id GetYieldIndex(std::string_view, std::span<const std::string>, Id fallback) const;
+    Id GetImprovementIndex(std::string_view, std::span<const std::string>, Id fallback) const;
     const ArgumentDefinition* FindArgument(std::string_view) const;
     bool GetArgumentDependencies(std::string_view, bool&) const;
     static bool Parse(const std::string&, bool&);
@@ -83,14 +86,10 @@ public:
     uint64_t GetDefinitionHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitPromotionClass> & definitions, uint64_t default_value) const;
     // XP2 declaration 0x242d740
     uint64_t GetDefinitionHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance> & definitions, uint64_t default_value) const;
-    // XP2 declaration 0x20dd540
-    uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> & definitions, uint32_t default_value) const;
     // XP2 declaration 0x20dd760
     uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> & definitions, uint32_t default_value) const;
     // XP2 declaration 0x20dda00
     uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era> & definitions, uint32_t default_value) const;
-    // XP2 declaration 0x20ddf50
-    uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement> & definitions, uint32_t default_value) const;
     // XP2 declaration 0x20de040
     uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkObjectType> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWorkObjectType> & definitions, uint32_t default_value) const;
     // XP2 declaration 0x20de200

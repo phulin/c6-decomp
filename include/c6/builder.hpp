@@ -130,6 +130,7 @@ public:
 struct Parameters {
     Id type, owner, direction;
     bool flag;
+    explicit Parameters(Id type);
     Parameters(Id type, Id owner, Id direction, bool flag);
 
 #if 0 // XP2 scaffold
@@ -137,8 +138,6 @@ struct Parameters {
 public:
     // XP2 declaration 0x28bcf70
     Parameters();
-    // XP2 declaration 0x2525e80
-    Parameters(GameCore::ImprovementTypes eType);
     // No separate body
     Parameters(GameCore::ImprovementTypes, GameCore::PlayerTypes);
     // No separate body

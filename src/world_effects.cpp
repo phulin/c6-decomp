@@ -2,13 +2,23 @@
 
 #include "c6/archaeology.hpp"
 #include "c6/climate.hpp"
+#include "c6/diplomacy.hpp"
+#include "c6/production_commands.hpp"
 #include "c6/terrain.hpp"
+
+#include <stdexcept>
 
 namespace c6::modifiers {
 
 std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::string_view name) {
     if (name == TriggerGameMechanic::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<TriggerGameMechanic>(*this); });
+    if (name == AdjustPlayerUnitDistrictPercent::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<AdjustPlayerUnitDistrictPercent>(*this); });
+    if (name == PlayerAdjustYieldFromDelegations::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<PlayerAdjustYieldFromDelegations>(*this); });
+    if (name == PlayerAdjustYieldFromEmbassies::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<PlayerAdjustYieldFromEmbassies>(*this); });
     if (name == ExploreEntireMap::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<ExploreEntireMap>(*this); });
     if (name == AddSequesteredCarbon::GetTypeName())
@@ -70,6 +80,88 @@ bool PlayerEffect::Remove(const Object& object) {
 
 // Linux XP2 RVA 0x2370e40
 bool PlayerEffect::Remove(const Player&) { return false; }
+
+// Linux XP2 RVA 0x2351da0
+std::string_view AdjustPlayerUnitDistrictPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_UNIT_DISTRICT_PERCENT"; }
+
+// Linux XP2 RVA 0x2351dc0
+bool AdjustPlayerUnitDistrictPercent::Initialize(const Definition& def) {
+    ArgumentProcessor args(def, context);
+    args.functions = data_.functions;
+    amount_ = args.GetNumericValue("Amount", 0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2351e40
+bool AdjustPlayerUnitDistrictPercent::Apply(const Player& player) {
+    if (!data_.production) throw std::logic_error("unbound production commands");
+    data_.production->players[player.GetID()].EditUnitModifiedDistrictPercent(amount_);
+    return true;
+}
+
+// Linux XP2 RVA 0x2351e60
+bool AdjustPlayerUnitDistrictPercent::Remove(const Player& player) {
+    if (!data_.production) throw std::logic_error("unbound production commands");
+    data_.production->players[player.GetID()].EditUnitModifiedDistrictPercent(-amount_);
+    return true;
+}
+
+namespace {
+diplomacy::PlayerDiplomacy& diplomacy_for(WorldBindings& bindings, const initialization::Player& player) {
+    auto& game = bindings.terrain.world.build.game.grants.game;
+    auto* diplomacy = game.players.at(player.GetID()).EditDiplomacy();
+    if (!diplomacy) throw std::logic_error("unbound diplomacy");
+    return *diplomacy;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2370340
+std::string_view PlayerAdjustYieldFromDelegations::GetTypeName() { return "EFFECT_PLAYER_ADJUST_YIELD_FROM_DELEGATIONS"; }
+
+// Linux XP2 RVA 0x2370360
+bool PlayerAdjustYieldFromDelegations::Initialize(const Definition& def) {
+    ArgumentProcessor args(def, context);
+    args.functions = data_.functions;
+    yield_ = args.GetYieldIndex("YieldType", data_.yield_types, -1);
+    amount_ = args.GetNumericValue("Amount", 0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2370420
+bool PlayerAdjustYieldFromDelegations::Apply(const Player& player) {
+    diplomacy_for(data_, player).ChangeYieldPerDelegation(amount_, yield_);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370440
+bool PlayerAdjustYieldFromDelegations::Remove(const Player& player) {
+    diplomacy_for(data_, player).ChangeYieldPerDelegation(-amount_, yield_);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370460
+std::string_view PlayerAdjustYieldFromEmbassies::GetTypeName() { return "EFFECT_PLAYER_ADJUST_YIELD_FROM_EMBASSIES"; }
+
+// Linux XP2 RVA 0x2370480
+bool PlayerAdjustYieldFromEmbassies::Initialize(const Definition& def) {
+    ArgumentProcessor args(def, context);
+    args.functions = data_.functions;
+    yield_ = args.GetYieldIndex("YieldType", data_.yield_types, -1);
+    amount_ = args.GetNumericValue("Amount", 0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x2370540
+bool PlayerAdjustYieldFromEmbassies::Apply(const Player& player) {
+    diplomacy_for(data_, player).ChangeYieldPerEmbassy(amount_, yield_);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370560
+bool PlayerAdjustYieldFromEmbassies::Remove(const Player& player) {
+    diplomacy_for(data_, player).ChangeYieldPerEmbassy(-amount_, yield_);
+    return true;
+}
 
 // Linux XP2 RVA 0x2369810
 std::string_view ExploreEntireMap::GetTypeName() { return "EFFECT_EXPLORE_ENTIRE_MAP"; }
