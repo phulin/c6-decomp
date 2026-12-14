@@ -540,10 +540,10 @@ void grant_routes() {
     auto& roster = f.cities.players[0].cities;
     auto& source = roster.try_emplace(7, WorkerCityID{0,7}, f.roster().religion).first->second;
     auto& capital = roster.try_emplace(9, WorkerCityID{0,9}, f.roster().religion).first->second;
-    source.trade.plot = f.source.index;
-    capital.trade.plot = f.target.index;
+    source.EditTrade().plot = f.source.index;
+    capital.EditTrade().plot = f.target.index;
     f.game.players[0].city_order = {7, 9};
-    game.cities = {source.trade, capital.trade};
+    game.Bind(f.cities);
     GameEffects::Effects::GrantCityRoadToCapital road;
     game.players[0].Initialize(0, true, {});
     game.base_range = 8;
@@ -560,12 +560,12 @@ void grant_routes() {
     GameEffects::Effects::GrantCityTradingPost post;
     Id changes = 0;
     game.effects.post_changed = [&](auto key, Id player, bool value) {
-        check(key == source.key && !player && value && source.trade.posts[0] &&
-              game.cities[0].HasActiveTradingPost(0, game), "post before report");
+        check(key == source.key && !player && value && source.EditTrade().m_vbConstructedTradingPosts[0] &&
+              game.FindCityTrade(source.key)->HasActiveTradingPost(0, game), "post before report");
         ++changes;
     };
     check(!post.Apply(source, &game) && !post.Apply(source, &game) && !post.Remove() &&
-          !post.SupportsRemove() && source.trade.posts[0] && !source.trade.posts[1] &&
+          !post.SupportsRemove() && source.EditTrade().m_vbConstructedTradingPosts[0] && !source.EditTrade().m_vbConstructedTradingPosts[1] &&
           changes == 1 && f.gameplay.GetCallCount() == 5, "post grant is permanent and idempotent");
 }
 

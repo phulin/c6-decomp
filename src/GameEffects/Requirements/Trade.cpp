@@ -65,9 +65,8 @@ void AllianceCityHasRouteBetweenAllies::OnRouteChanged(Simulation::Trade::CityID
 
 // Linux XP2 RVA 0x240f140
 void AllianceCityHasRouteBetweenAllies::CheckDestination(const GameCore::Trade::Route& route, Simulation::Trade::Int ally, GameEffects::RequirementState& state) const {
-    const auto& cities = queries_.game.cities;
-    const auto it = std::ranges::find(cities, route.destination, &GameCore::City::Trade::key);
-    if (it != cities.end() && it->key.owner == ally) state = GameEffects::RequirementState::Met;
+    const auto* city = queries_.game.FindCityTrade(route.destination);
+    if (city && city->key.owner == ally) state = GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x23afbd0

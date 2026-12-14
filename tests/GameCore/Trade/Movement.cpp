@@ -30,7 +30,7 @@ struct Fixture {
         p.capacity = 2;
         p.units.push_back({{0, 17}, 0});
         for (auto& city : game.cities) {
-            city.posts = std::vector<bool>(2);
+            city.m_vbConstructedTradingPosts.resize(2);
             auto& tile = game.plots[city.plot];
             tile.owner = city.key.owner;
             tile.trade_embark = true;
@@ -145,7 +145,7 @@ void domains() {
     check(cache.remaining_q8 == 512 && !cache.refueled, "identical node pair reuses prior calculation");
     finder.CalculateMovementPoints(&c, &d);
     check(cache.remaining_q8 == -256 && !cache.refueled, "empty intermediate city has no refill");
-    f.game.cities[1].posts[0] = true;
+    f.game.cities[1].m_vbConstructedTradingPosts[0] = true;
     f.game.plots[3].water = true;
     finder.PathInitialize();
     finder.CalculateMovementPoints(&c, &d);
@@ -263,9 +263,9 @@ void pool_and_search() {
     first->ReleaseLock();
     check(!m.TestPath(g, 0, start, {7, 0}, 0, &result) && result.empty() && !first->depth,
           "failed search copies last node and releases finder");
-    g.cities[1].posts[0] = true;
+    g.cities[1].m_vbConstructedTradingPosts[0] = true;
     check(!m.TestPath(g, 0, start, {7, 0}, 0, nullptr), "post gives four more tiles");
-    g.cities[2].posts[0] = true;
+    g.cities[2].m_vbConstructedTradingPosts[0] = true;
     check(m.TestPath(g, 0, start, {7, 0}, 0, nullptr), "chained posts reach destination");
     f.p.war.insert(1);
     check(!m.TestPath(g, 0, start, {7, 0}, 0, nullptr), "enemy blocks destination after cache reset");

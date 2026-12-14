@@ -36,7 +36,7 @@ struct Fixture {
         for (int id : {0, 1}) routes.players[id].Initialize(id, true, {6, 0, 0});
         routes.cities = {{home, 0}, {foreign, 1}, {other, 2}};
         routes.players[0].rates[1].flat = 257;
-        routes.cities[1].rates[2].receive_foreign = 33;
+        routes.cities[1].m_axFlatYieldBonusFromOthers[2].raw = 33;
         monitor.report_plot = [this](Hash h, Simulation::PlotCoord location) {
             reports.push_back(h);
             locations.push_back(location);
@@ -153,7 +153,7 @@ void routes() {
     m.InitializeTradeYields();
     check(rows.size() == 2 && rows[0].destination == foreign && rows[1].destination == other &&
           rows[0].origin_yields[1] == 258, "trade initialization clears stale rows and sorts");
-    f.routes.cities[1].rates[2].receive_foreign = 34;
+    f.routes.cities[1].m_axFlatYieldBonusFromOthers[2].raw = 34;
     m.CheckForTradeYieldChanges();
     check(f.reports == std::vector<Hash>{route} && rows[0].destination_yields[2] == 34 &&
           !(f.endpoints.front() != Key{home, foreign}), "destination-only one-bit change");

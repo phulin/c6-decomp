@@ -338,7 +338,7 @@ void test_city_archive() {
               sync.registered[85] == "m_xExtraIdentityPerTurnPerCitizen" &&
               fields.front().name == "m_id" && fields[6].name == "m_bDelayedDeath" &&
               fields[7].name == "m_eOwnerBeforeOccupation" && fields[48].value == &city.gold &&
-              fields[58].value == &city.queue && fields.back().value == &city.turn.power &&
+              fields[57].value == &city.GetTrade() && fields[58].value == &city.queue && fields.back().value == &city.turn.power &&
               city.archive.getHeader().m_priority == 2 && city.archive.debug_full_payload_delta_union,
               "ordered base and concrete fields, header priority and debug delta union");
         for (std::size_t i = 0; i < fields.size(); ++i)
@@ -372,8 +372,10 @@ void test_city_archive() {
               "failed registration releases only completed fields and uses no RNG");
     };
     reject("m_kGrowth", 49, 3);
-    reject("m_eTransferTo", 80, 5);
-    reject("m_kPower", 86, 7);
+    reject("m_kTrade", 57, 4);
+    reject("m_kBuildQueue", 58, 5);
+    reject("m_eTransferTo", 80, 7);
+    reject("m_kPower", 86, 9);
 }
 
 void test_city_construction() {
@@ -410,7 +412,7 @@ void test_city_construction() {
         check(city.districts.parent == &city && city.districts.world == &f.w &&
               city.gold.record == &city && city.city.growth.parent == &city &&
               city.turn_manager.state == &city.turn && city.events.parent == &city &&
-              city.turn.combat.parent == &city && city.trade.key == city.key &&
+              city.turn.combat.parent == &city && &city.GetTrade().GetCity() == &city &&
               city.citizens.parent == &city && city.turn.culture.parent == &city &&
               city.resources.parent == &city && city.queue.parent == &city &&
               city.buildings.parent == &city && city.faith.parent == &city.view &&
@@ -418,7 +420,7 @@ void test_city_construction() {
               city.turn.power.parent == &city, "component parents share the new record");
         check(city.gold.unit_discount.size() == 3 && city.gold.district_discount.size() == 2 &&
               city.gold.terrain_modifiers.size() == 3 && city.gold.building_discount.size() == 2 &&
-              city.trade.rates.size() == 7 && city.citizens.focus.size() == 7 &&
+              city.GetTrade().m_axYieldPerMajorTradePartner.size() == 7 && city.citizens.focus.size() == 7 &&
               city.citizens.plots.size() == 37 && city.resources.by_count.values.size() == 7 &&
               city.resources.specific_modifiers.size() == 4 && city.queue.units_q8.size() == 3 &&
               city.queue.production_yield == PurchaseYield(4) && city.queue.projects_q8.size() == 1 &&

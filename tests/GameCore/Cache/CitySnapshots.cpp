@@ -138,13 +138,17 @@ void live_instance(Simulation::Test::ConstructionFixture& f) {
 
 void live_trade(Simulation::Test::ConstructionFixture& f) {
     GameCore::Trade::Manager trade{f.map};
-    auto& source = f.city.trade;
+    auto& source = f.city.EditTrade();
     const auto home = f.city.key;
     const Simulation::WorkerCityID away{1, 7};
-    trade.cities = {{home, 0}, {away, 4}};
+    trade.Bind(f.cities);
+    auto& roster = f.cities.players[1].cities;
+    auto& target = roster.try_emplace(away.id, away, f.grants.State(1).religion).first->second;
+    source.plot = 0;
+    target.EditTrade().plot = 4;
     for (int id : {0, 1}) trade.players[id].Initialize(id, true, {trade.yield_count, 10, 9});
     trade.players[0].rates[1].flat = 40;
-    trade.cities[0].rates[1].receive_foreign = 20;
+    source.ChangeFlatYieldBonusFromOthers(GameCore::YieldTypes{1}, GameCore::FixedPoint::FromRaw(20));
     auto add = [&](auto from, auto to, int id) {
         GameCore::Trade::Route route;
         route.Initialize(id, 1, {from.owner, 262147}, from, to, trade.yield_count);
@@ -155,7 +159,7 @@ void live_trade(Simulation::Test::ConstructionFixture& f) {
     add(home, away, 31);
     add(away, home, 11);
     f.game.lists.ever_alive = {0, 1};
-    source.posts[0] = source.posts[1] = true;
+    source.m_vbConstructedTradingPosts[0] = source.m_vbConstructedTradingPosts[1] = true;
     trade.players[0].war.insert(1);
     City::Trade cached(nullptr);
     cached.Initialize(&source, false, trade, f.game);
@@ -180,6 +184,7 @@ void live_trade(Simulation::Test::ConstructionFixture& f) {
           "synchronized trade refill");
     trade.yield_count = 0;
     City::Trade::Fill(&trade.graph.EditEdge(0)->route, outgoing[0], trade);
+    roster.erase(away.id);
     check(outgoing[0].m_axOriginYields.empty() && outgoing[0].m_axDestinationYields.empty(), "truncate both yield vectors");
 }
 

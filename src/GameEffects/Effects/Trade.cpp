@@ -193,7 +193,7 @@ bool GrantCityRoadToCapital::Apply(const GameCore::City::Instance& city, GameCor
     for (const auto id : game.players.at(owner).city_order) {
         const auto& candidate = world.players.at(owner).cities.at(id);
         if (!candidate.IsCapital()) continue;
-        routes.PlaceRouteForPlayer(trade, &city.trade, &candidate.trade, city.GetOwner());
+        routes.PlaceRouteForPlayer(trade, &city.GetTrade(), &candidate.GetTrade(), city.GetOwner());
         break;
     }
     return false;
@@ -207,7 +207,7 @@ bool GrantCityRoadToCapital::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2369d80
 bool GrantCityTradingPost::Apply(GameCore::City::Instance& city, GameCore::Trade::Manager* game) const {
-    city.trade.SetHasConstructedTradingPost(city.GetOwner(), true, game);
+    city.EditTrade().SetHasConstructedTradingPost(city.GetOwner(), true, game);
     return false;
 }
 
@@ -261,13 +261,13 @@ bool AdjustCityTradeRouteYieldForDomestic::Initialize(const Simulation::TradeEff
 
 // Linux XP2 RVA 0x2348110
 bool AdjustCityTradeRouteYieldForDomestic::Apply(GameCore::City::Trade& target) const {
-    target.ChangeFlatYieldBonusForDomestic(yield, Simulation::TradeEffects::whole(amount));
+    target.ChangeFlatYieldBonusForDomestic(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::whole(amount)));
     return true;
 }
 
 // Linux XP2 RVA 0x2348160
 bool AdjustCityTradeRouteYieldForDomestic::Remove(GameCore::City::Trade& target) const {
-    target.ChangeFlatYieldBonusForDomestic(yield, Simulation::TradeEffects::whole(-amount));
+    target.ChangeFlatYieldBonusForDomestic(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::whole(-amount)));
     return true;
 }
 
@@ -280,13 +280,13 @@ bool AdjustCityTradeRouteYieldForInternational::Initialize(const Simulation::Tra
 
 // Linux XP2 RVA 0x2348290
 bool AdjustCityTradeRouteYieldForInternational::Apply(GameCore::City::Trade& target) const {
-    target.ChangeFlatYieldBonusForInternational(yield, Simulation::TradeEffects::whole(amount));
+    target.ChangeFlatYieldBonusForInternational(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::whole(amount)));
     return true;
 }
 
 // Linux XP2 RVA 0x23482e0
 bool AdjustCityTradeRouteYieldForInternational::Remove(GameCore::City::Trade& target) const {
-    target.ChangeFlatYieldBonusForInternational(yield, Simulation::TradeEffects::whole(-amount));
+    target.ChangeFlatYieldBonusForInternational(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::whole(-amount)));
     return true;
 }
 
@@ -299,13 +299,13 @@ bool AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Init
 
 // Linux XP2 RVA 0x2348410
 bool AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Apply(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerDestinationLuxuryResourceForInternational(yield, amount_q8);
+    target.ChangeYieldPerDestinationLuxuryResourceForInternational(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(amount_q8));
     return true;
 }
 
 // Linux XP2 RVA 0x2348460
 bool AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Remove(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerDestinationLuxuryResourceForInternational(yield, Simulation::TradeEffects::negative(amount_q8));
+    target.ChangeYieldPerDestinationLuxuryResourceForInternational(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::negative(amount_q8)));
     return true;
 }
 
@@ -318,13 +318,13 @@ bool AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::Initia
 
 // Linux XP2 RVA 0x2348590
 bool AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::Apply(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerDestinationStrategicResourceForDomestic(yield, Simulation::TradeEffects::whole(amount));
+    target.ChangeYieldPerDestinationStrategicResourceForDomestic(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::whole(amount)));
     return true;
 }
 
 // Linux XP2 RVA 0x23485e0
 bool AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::Remove(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerDestinationStrategicResourceForDomestic(yield, Simulation::TradeEffects::whole(-amount));
+    target.ChangeYieldPerDestinationStrategicResourceForDomestic(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::whole(-amount)));
     return true;
 }
 
@@ -337,13 +337,13 @@ bool AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::I
 
 // Linux XP2 RVA 0x2348710
 bool AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::Apply(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerDestinationStrategicResourceForInternational(yield, Simulation::TradeEffects::whole(amount));
+    target.ChangeYieldPerDestinationStrategicResourceForInternational(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::whole(amount)));
     return true;
 }
 
 // Linux XP2 RVA 0x2348760
 bool AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::Remove(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerDestinationStrategicResourceForInternational(yield, Simulation::TradeEffects::whole(-amount));
+    target.ChangeYieldPerDestinationStrategicResourceForInternational(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::whole(-amount)));
     return true;
 }
 
@@ -356,13 +356,13 @@ bool AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Initialize(const
 
 // Linux XP2 RVA 0x2348890
 bool AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Apply(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerLocalBonusResourceForDomestic(yield, Simulation::TradeEffects::whole(amount));
+    target.ChangeYieldPerLocalBonusResourceForDomestic(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::whole(amount)));
     return true;
 }
 
 // Linux XP2 RVA 0x23488e0
 bool AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Remove(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerLocalBonusResourceForDomestic(yield, Simulation::TradeEffects::whole(-amount));
+    target.ChangeYieldPerLocalBonusResourceForDomestic(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::whole(-amount)));
     return true;
 }
 
@@ -375,13 +375,13 @@ bool AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Initialize(
 
 // Linux XP2 RVA 0x2348a10
 bool AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Apply(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerLocalBonusResourceForInternational(yield, amount_q8);
+    target.ChangeYieldPerLocalBonusResourceForInternational(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(amount_q8));
     return true;
 }
 
 // Linux XP2 RVA 0x2348a60
 bool AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Remove(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerLocalBonusResourceForInternational(yield, Simulation::TradeEffects::negative(amount_q8));
+    target.ChangeYieldPerLocalBonusResourceForInternational(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::negative(amount_q8)));
     return true;
 }
 
@@ -394,13 +394,13 @@ bool AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Initialize
 
 // Linux XP2 RVA 0x2348b90
 bool AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Apply(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerLocalLuxuryResourceForInternational(yield, amount_q8);
+    target.ChangeYieldPerLocalLuxuryResourceForInternational(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(amount_q8));
     return true;
 }
 
 // Linux XP2 RVA 0x2348be0
 bool AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Remove(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerLocalLuxuryResourceForInternational(yield, Simulation::TradeEffects::negative(amount_q8));
+    target.ChangeYieldPerLocalLuxuryResourceForInternational(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::negative(amount_q8)));
     return true;
 }
 
@@ -413,13 +413,13 @@ bool AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Initial
 
 // Linux XP2 RVA 0x2348d10
 bool AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Apply(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerLocalStrategicResourceForInternational(yield, amount_q8);
+    target.ChangeYieldPerLocalStrategicResourceForInternational(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(amount_q8));
     return true;
 }
 
 // Linux XP2 RVA 0x2348d60
 bool AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Remove(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerLocalStrategicResourceForInternational(yield, Simulation::TradeEffects::negative(amount_q8));
+    target.ChangeYieldPerLocalStrategicResourceForInternational(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::negative(amount_q8)));
     return true;
 }
 
@@ -432,13 +432,13 @@ bool AdjustCityYieldFromForeignTradeRoutesPassingThrough::Initialize(const Simul
 
 // Linux XP2 RVA 0x2349130
 bool AdjustCityYieldFromForeignTradeRoutesPassingThrough::Apply(GameCore::City::Trade& target) const {
-    target.ChangeYieldFromForeignRoutesPassingThrough(yield, Simulation::TradeEffects::whole(amount));
+    target.ChangeYieldFromForeignRoutesPassingThrough(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::whole(amount)));
     return true;
 }
 
 // Linux XP2 RVA 0x2349180
 bool AdjustCityYieldFromForeignTradeRoutesPassingThrough::Remove(GameCore::City::Trade& target) const {
-    target.ChangeYieldFromForeignRoutesPassingThrough(yield, Simulation::TradeEffects::whole(-amount));
+    target.ChangeYieldFromForeignRoutesPassingThrough(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::whole(-amount)));
     return true;
 }
 
@@ -451,13 +451,13 @@ bool AdjustCityYieldPerMajorTradePartner::Initialize(const Simulation::TradeEffe
 
 // Linux XP2 RVA 0x2349790
 bool AdjustCityYieldPerMajorTradePartner::Apply(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerMajorTradePartner(yield, amount_q8);
+    target.ChangeYieldPerMajorTradePartner(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(amount_q8));
     return true;
 }
 
 // Linux XP2 RVA 0x23497e0
 bool AdjustCityYieldPerMajorTradePartner::Remove(GameCore::City::Trade& target) const {
-    target.ChangeYieldPerMajorTradePartner(yield, Simulation::TradeEffects::negative(amount_q8));
+    target.ChangeYieldPerMajorTradePartner(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::negative(amount_q8)));
     return true;
 }
 
@@ -470,13 +470,13 @@ bool AdjustTradeRouteYieldFromOthers::Initialize(const Simulation::TradeEffects:
 
 // Linux XP2 RVA 0x2355040
 bool AdjustTradeRouteYieldFromOthers::Apply(GameCore::City::Trade& target) const {
-    target.ChangeFlatYieldBonusFromOthers(yield, amount_q8);
+    target.ChangeFlatYieldBonusFromOthers(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(amount_q8));
     return false;
 }
 
 // Linux XP2 RVA 0x2355090
 bool AdjustTradeRouteYieldFromOthers::Remove(GameCore::City::Trade& target) const {
-    target.ChangeFlatYieldBonusFromOthers(yield, Simulation::TradeEffects::negative(amount_q8));
+    target.ChangeFlatYieldBonusFromOthers(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::negative(amount_q8)));
     return false;
 }
 
@@ -490,15 +490,15 @@ bool AdjustTradeRouteYieldToOthers::Initialize(const Simulation::TradeEffects::A
 
 // Linux XP2 RVA 0x23a8e50
 bool AdjustTradeRouteYieldToOthers::Apply(GameCore::City::Trade& target) const {
-    if (domestic) target.ChangeFlatYieldBonusToOthersForDomestic(yield, amount_q8);
-    else target.ChangeFlatYieldBonusToOthers(yield, amount_q8);
+    if (domestic) target.ChangeFlatYieldBonusToOthersForDomestic(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(amount_q8));
+    else target.ChangeFlatYieldBonusToOthers(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(amount_q8));
     return false;
 }
 
 // Linux XP2 RVA 0x23a8ec0
 bool AdjustTradeRouteYieldToOthers::Remove(GameCore::City::Trade& target) const {
-    if (domestic) target.ChangeFlatYieldBonusToOthersForDomestic(yield, Simulation::TradeEffects::negative(amount_q8));
-    else target.ChangeFlatYieldBonusToOthers(yield, Simulation::TradeEffects::negative(amount_q8));
+    if (domestic) target.ChangeFlatYieldBonusToOthersForDomestic(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::negative(amount_q8)));
+    else target.ChangeFlatYieldBonusToOthers(GameCore::YieldTypes{yield}, GameCore::FixedPoint::FromRaw(Simulation::TradeEffects::negative(amount_q8)));
     return false;
 }
 

@@ -54,7 +54,7 @@ void tradeQueries() {
     manager.gold = 2;
     manager.base_range = 8;
     manager.cities = {{home, 0}, {foreign, 4}};
-    for (auto& city : manager.cities) city.posts.resize(2);
+    for (auto& city : manager.cities) city.m_vbConstructedTradingPosts.resize(2);
     for (int id : {0, 1}) {
         auto& p = manager.players[id];
         p.Initialize(id, true, {3, 0, 0});
@@ -70,7 +70,7 @@ void tradeQueries() {
     auto& player = manager.players.at(0);
     player.rates[1].flat = 40;
     player.rates[2].path_tile = -47;
-    manager.cities[1].rates[1].receive_foreign = -20;
+    manager.cities[1].m_axFlatYieldBonusFromOthers[1].raw = -20;
 
     std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
     auto* L = vm.get();

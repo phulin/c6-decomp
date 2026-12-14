@@ -16,6 +16,8 @@
 #include <stdexcept>
 #include <string>
 
+namespace Simulation::Test { void city_rates(); }
+
 namespace {
 using namespace Simulation::Trade;
 using Simulation::PlotCoord;
@@ -48,7 +50,7 @@ struct Fixture {
         p.units = {{trader, 0}};
         q.units = {{{1, 262147}, 4}};
         game.cities = {{home, 0}, {local, 2}, {foreign, 4}, {abroad, 6}};
-        for (auto& c : game.cities) c.posts = std::vector<bool>(2);
+        for (auto& c : game.cities) c.m_vbConstructedTradingPosts.resize(2);
     }
 };
 
@@ -151,7 +153,7 @@ void vertices() {
     game.plots[f.map.GetPlotIndex({5, 5})].owner = 1;
     check(tile.GetPlayer(&game) == 1 && GameCore::Trade::Vertex(PlotCoord{1, 5}).GetPlayer(&game) == 2,
           "plot ownership converts the stored axial coordinate to the target row");
-    game.cities.front().posts[1] = true;
+    game.cities.front().m_vbConstructedTradingPosts[1] = true;
     check(a.HasActiveTradingPost(1, game) && !b.HasActiveTradingPost(1, game) &&
           !empty.HasActiveTradingPost(1, game), "only present city vertices have posts");
     f.p.war.insert(1);
@@ -290,65 +292,6 @@ void city_routes() {
     g.IterateIncomingRoutes(home, visit);
     c.IterateIncomingRoutes(&g, visit);
     check(order == std::vector<Int>{7, 3, 7, 3, 7, 3}, "incoming city adjacency order");
-}
-
-void city_rates() {
-    GameCore::City::Trade c;
-    check(c.GetCity() == no_city && c.posts == std::vector<bool>(64) &&
-          c.rates.empty() && !c.GetNumForeignRoutesPassingThrough(), "empty city trade component");
-    c.ChangeFlatYieldBonusForDomestic(0, 83);
-    c.posts[63] = true;
-    c.ChangeNumForeignRoutesPassingThrough(3);
-    c.Initialize(home, 3);
-    check(c.GetCity() == home && c.posts[63] && c.GetNumForeignRoutesPassingThrough() == 3 &&
-          c.rates.size() == 3 && !c.GetFlatYieldBonusForDomestic(0), "initialization keeps post state");
-
-    auto verify = [&](auto get, auto change, Int CityRates::*field) {
-        check(!(c.*get)(-1) && !(c.*get)(3) && !(c.*get)(2), "city rate bounds and zero fill");
-        (c.*change)(-1, 4);
-        (c.*change)(3, 5);
-        (c.*change)(2, std::numeric_limits<Int>::max());
-        (c.*change)(2, 2);
-        check((c.*get)(2) == std::numeric_limits<Int>::min() + 1 && c.rates[2].*field == (c.*get)(2) &&
-              !(c.*get)(1) && !(c.*get)(3) && c.rates.size() == 3, "independent wrapping city rate");
-    };
-    verify(&GameCore::City::Trade::GetFlatYieldBonusToOthersForDomestic,
-           &GameCore::City::Trade::ChangeFlatYieldBonusToOthersForDomestic, &CityRates::give_domestic);
-    verify(&GameCore::City::Trade::GetFlatYieldBonusToOthers,
-           &GameCore::City::Trade::ChangeFlatYieldBonusToOthers, &CityRates::give_foreign);
-    verify(&GameCore::City::Trade::GetFlatYieldBonusFromOthers,
-           &GameCore::City::Trade::ChangeFlatYieldBonusFromOthers, &CityRates::receive_foreign);
-    verify(&GameCore::City::Trade::GetFlatYieldBonusForDomestic,
-           &GameCore::City::Trade::ChangeFlatYieldBonusForDomestic, &CityRates::domestic);
-    verify(&GameCore::City::Trade::GetFlatYieldBonusForInternational,
-           &GameCore::City::Trade::ChangeFlatYieldBonusForInternational, &CityRates::international);
-    verify(&GameCore::City::Trade::GetYieldPerLocalBonusResourceForDomestic,
-           &GameCore::City::Trade::ChangeYieldPerLocalBonusResourceForDomestic, &CityRates::domestic_bonus);
-    verify(&GameCore::City::Trade::GetYieldPerLocalBonusResourceForInternational,
-           &GameCore::City::Trade::ChangeYieldPerLocalBonusResourceForInternational, &CityRates::foreign_bonus);
-    verify(&GameCore::City::Trade::GetYieldPerDestinationLuxuryResourceForInternational,
-           &GameCore::City::Trade::ChangeYieldPerDestinationLuxuryResourceForInternational, &CityRates::foreign_destination_luxury);
-    verify(&GameCore::City::Trade::GetYieldPerLocalLuxuryResourceForInternational,
-           &GameCore::City::Trade::ChangeYieldPerLocalLuxuryResourceForInternational, &CityRates::foreign_luxury);
-    verify(&GameCore::City::Trade::GetYieldPerDestinationStrategicResourceForDomestic,
-           &GameCore::City::Trade::ChangeYieldPerDestinationStrategicResourceForDomestic, &CityRates::domestic_destination_strategic);
-    verify(&GameCore::City::Trade::GetYieldPerDestinationStrategicResourceForInternational,
-           &GameCore::City::Trade::ChangeYieldPerDestinationStrategicResourceForInternational, &CityRates::foreign_destination_strategic);
-    verify(&GameCore::City::Trade::GetYieldPerLocalStrategicResourceForInternational,
-           &GameCore::City::Trade::ChangeYieldPerLocalStrategicResourceForInternational, &CityRates::foreign_strategic);
-    verify(&GameCore::City::Trade::GetYieldPerMajorTradePartner,
-           &GameCore::City::Trade::ChangeYieldPerMajorTradePartner, &CityRates::per_major_partner);
-    c.ChangeYieldFromForeignRoutesPassingThrough(-1, 3);
-    c.ChangeYieldFromForeignRoutesPassingThrough(3, 9);
-    c.ChangeYieldFromForeignRoutesPassingThrough(1, 17);
-    c.ChangeYieldFromForeignRoutesPassingThrough(1, -20);
-    c.InitializeLists(2);
-    c.Initialize(local, 4);
-    check(c.GetCity() == local && c.rates.size() == 4 && c.rates[1].per_foreign_route == -3 &&
-          !c.rates[3].per_foreign_route && !c.GetYieldPerMajorTradePartner(2) &&
-          !c.GetFlatYieldBonusToOthers(2) && c.posts[63], "resize keeps common prefix and zeroes tail");
-    c.InitializeLists(0);
-    check(c.rates.empty() && !c.GetFlatYieldBonusForDomestic(0), "zero yield definitions");
 }
 
 void restrictions() {
@@ -786,7 +729,7 @@ void post_boosts() {
     f.q.city_state = false;
     p.ChangeImmediateTradingPost(1);
     check(g.StartRoute(p.units.front(), home, foreign, -1), "start with immediate post");
-    check(order == "TC" && p.granted_tech[1] && p.granted_civic[1] && g.cities[2].posts[0] &&
+    check(order == "TC" && p.granted_tech[1] && p.granted_civic[1] && g.cities[2].m_vbConstructedTradingPosts[0] &&
           random.calls == 2 && random.seed == 2524885223u &&
           technology.progress_q8[0] == 25 * 256 && civics.progress_q8[0] == 15 * 256,
           "post grants through research and civics with shared gameplay RNG");
@@ -1154,7 +1097,7 @@ void destruction() {
     check(!ended && u.IsOnActiveRoute(&g), "teardown, missing objects and excluded units ignored");
     events.unit_destroyed.Emit(&u);
     g.OnUnitDestroyed(&u);
-    check(ended == 1 && !u.IsOnActiveRoute(&g) && u.plot == 1 && g.cities[2].foreign_routes == 0,
+    check(ended == 1 && !u.IsOnActiveRoute(&g) && u.plot == 1 && g.cities[2].m_iNumForeignRoutesPassingThrough == 0,
           "destroyed unit cleaned once without relocation");
     link(g, home, local, 10);
     link(g, foreign, home, 11);
@@ -1237,7 +1180,7 @@ void recorded_interruption() {
     check(u.IsOnActiveRoute(&game), "rejected declaration leaves route active");
     players[0].DeclareWarOn(1, dip::War::surprise, false, true, false, world);
     check(game.map.GetPlotXY(u.plot) == PlotCoord{18, 11} && !u.IsOnActiveRoute(&game) &&
-          game.graph.HasPath(home, foreign) && game.cities[1].foreign_routes == 0,
+          game.graph.HasPath(home, foreign) && game.cities[1].m_iNumForeignRoutesPassingThrough == 0,
           "archived post-war position, retained path and passing count cleanup");
     check(random.seed == 846759088 && random.calls == 603 && random.resets == 0 && random.sync == 1,
           "unchanged gameplay RNG in both archived stages");
@@ -1312,8 +1255,8 @@ void batch_yields() {
           g.CalculateDestinationYieldsFromAttachingResource(home, local, -1) == zero &&
           g.CalculateDestinationYieldsFromPath(home, foreign) == zero &&
           g.CalculateOriginYieldsFromPath(home, no_city) == zero, "zero vectors sized by definitions");
-    g.cities[1].posts[0] = true;
-    g.cities[2].posts[0] = true;
+    g.cities[1].m_vbConstructedTradingPosts[0] = true;
+    g.cities[2].m_vbConstructedTradingPosts[0] = true;
     f.p.rates[gold].foreign_post = 7;
     f.p.rates[gold].own_post = 3;
     f.p.rates[production].path_tile = -47;
@@ -1542,21 +1485,21 @@ void expiration() {
     g.effects.active_route = [&](UnitID) { check(!u.IsOnActiveRoute(&g), "before insert"); order += 'U'; };
     g.effects.resource = [&](Int resource, CityID from, CityID to) {
         check(resource == -1 && (from == home ? to == foreign : to == home), "resource reversal");
-        check(u.IsOnActiveRoute(&g) == (from == home) && b.foreign_routes == 0, "resource timing");
+        check(u.IsOnActiveRoute(&g) == (from == home) && b.m_iNumForeignRoutesPassingThrough == 0, "resource timing");
         order += from == home ? 'S' : 'E';
     };
-    g.effects.started = [&](const GameCore::Trade::Route&) { check(b.foreign_routes == 1, "start after count"); order += 'A'; };
+    g.effects.started = [&](const GameCore::Trade::Route&) { check(b.m_iNumForeignRoutesPassingThrough == 1, "start after count"); order += 'A'; };
     g.effects.creating_post = [&](CityID id, Int owner) {
-        check(owner == 0 && !u.IsOnActiveRoute(&g) && b.foreign_routes == 1, "posts before path decrement");
+        check(owner == 0 && !u.IsOnActiveRoute(&g) && b.m_iNumForeignRoutesPassingThrough == 1, "posts before path decrement");
         order += id == home ? 'H' : 'D';
     };
     g.effects.post_changed = [&](CityID id, Int owner, bool value) {
-        check(value && (id == home ? a : b).posts[owner], "post visible during signal");
+        check(value && (id == home ? a : b).m_vbConstructedTradingPosts[owner], "post visible during signal");
         order += 'P';
     };
     g.effects.notify_post = [&](CityID, Int) { order += 'N'; };
     g.effects.ended = [&](const GameCore::Trade::Route&, bool success) {
-        check(u.plot == 0 && !b.foreign_routes, "end follows relocation");
+        check(u.plot == 0 && !b.m_iNumForeignRoutesPassingThrough, "end follows relocation");
         order += success ? 'Y' : 'X';
     };
     g.plots[3].road = 2;
@@ -1574,7 +1517,7 @@ void expiration() {
     b.SetHasConstructedTradingPost(0, true, &g);
     b.SetHasConstructedTradingPost(-1, false, &g);
     b.SetHasConstructedTradingPost(1, true, nullptr);
-    check(order == "USAHPNDPNEMYR" && b.posts[1], "no duplicate signal");
+    check(order == "USAHPNDPNEMYR" && b.m_vbConstructedTradingPosts[1], "no duplicate signal");
     order.clear();
     g.StartRoute(u, home, foreign, -1);
     g.ExpireRoute(home, foreign);
@@ -1588,9 +1531,9 @@ void expiration() {
     g.CleanupRemovedRoute(bad, true, 0);
     check(order == "USAEXR", "invalid cleanup refused");
     g.UpdateCitiesAlongPath({0, 2, 4, 4, -1, 7}, 0, 8);
-    check(a.foreign_routes == 0 && b.foreign_routes == 2, "clamp per plot, preserve repeats");
+    check(a.m_iNumForeignRoutesPassingThrough == 0 && b.m_iNumForeignRoutesPassingThrough == 2, "clamp per plot, preserve repeats");
     b.ChangeNumForeignRoutesPassingThrough(-9);
-    check(b.foreign_routes == 0, "foreign count lower bound");
+    check(b.m_iNumForeignRoutesPassingThrough == 0, "foreign count lower bound");
     GameCore::Trade::CityRouteInfo cancelled;
     cancelled.origin = home;
     cancelled.destination = foreign;
@@ -1680,7 +1623,7 @@ void recorded_trip() {
         check(op.CheckComplete(g, u, complete) == 0 && complete == (g.turn == 25) &&
               u.plot == path[positions[g.turn - 1]], "archived position and pending operation");
     }
-    check(g.cities[0].posts[0] && g.cities[1].posts[0] && !u.IsOnActiveRoute(&g), "domestic completion");
+    check(g.cities[0].m_vbConstructedTradingPosts[0] && g.cities[1].m_vbConstructedTradingPosts[0] && !u.IsOnActiveRoute(&g), "domestic completion");
 }
 
 void path_yields() {
@@ -1699,7 +1642,7 @@ void path_yields() {
           !g.CalculateOriginYieldFromAttachingResource(home, local, production, 5) &&
           !g.CalculateDestinationYieldFromAttachingResource(home, foreign, gold, 2) &&
           !g.CalculateDestinationYieldFromPath(home, foreign, gold), "native zero components");
-    for (auto& c : g.cities) c.posts[0] = true;
+    for (auto& c : g.cities) c.m_vbConstructedTradingPosts[0] = true;
     g.plots[1].water = true;
     g.plots[1].multiple_domains = true;
     g.plots[2].multiple_domains = true;
@@ -1758,10 +1701,10 @@ void modifiers() {
     r.domestic = 2;
     r.domestic_specialty = 3;
     r.domestic_overseas = 4;
-    a.rates[gold].domestic = 5;
-    b.rates[gold].give_domestic = 6;
-    a.rates[gold].domestic_bonus = -7;
-    a.rates[gold].domestic_destination_strategic = 8;
+    a.m_axFlatYieldBonusForDomestic[gold].raw = 5;
+    b.m_axFlatYieldBonusToOthersForDomestic[gold].raw = 6;
+    a.m_axYieldPerLocalBonusResourceForDomestic[gold].raw = -7;
+    a.m_axYieldPerDestinationStrategicResourceForDomestic[gold].raw = 8;
     r.per_follower = 9;
     r.origin_improvement[9] = 10;
     r.origin_domestic_terrain[8] = 11;
@@ -1793,16 +1736,15 @@ void modifiers() {
     f.q.technologies = 6;
     check(!g.GetYieldBonusForProgressDifference(0, 4, 1), "exclude minor progress");
     f.q.rates[gold].give_foreign = 5;
-    c.rates[gold].give_foreign = 100;
+    c.m_axFlatYieldBonusToOthers[gold].raw = 100;
     r.international_overseas = 6;
     r.cultural = 7;
-    auto& source = a.rates[gold];
-    source.international = 8;
-    source.foreign_bonus = 9;
-    source.foreign_destination_luxury = 10;
-    source.foreign_destination_strategic = 11;
-    source.foreign_luxury = 12;
-    source.foreign_strategic = 13;
+    a.m_axFlatYieldBonusForInternational[gold].raw = 8;
+    a.m_axYieldPerLocalBonusResourceForInternational[gold].raw = 9;
+    a.m_axYieldPerDestinationLuxuryResourceForInternational[gold].raw = 10;
+    a.m_axYieldPerDestinationStrategicResourceForInternational[gold].raw = 11;
+    a.m_axYieldPerLocalLuxuryResourceForInternational[gold].raw = 12;
+    a.m_axYieldPerLocalStrategicResourceForInternational[gold].raw = 13;
     r.city_state_district = 14;
     r.city_state = 15;
     r.ally_origin = 16;
@@ -1815,7 +1757,7 @@ void modifiers() {
     f.p.congress_percent[3] = 25;
     check(g.CalculateOriginYieldFromModifiers(home, foreign, gold, -1, false) == total + 125,
           "positive congress percent");
-    c.rates[gold].receive_foreign = 23;
+    c.m_axFlatYieldBonusFromOthers[gold].raw = 23;
     r.ally_destination = 24;
     r.suzerain_destination = 25;
     f.q.rates[gold].destination_improvement[9] = 26;
@@ -1868,7 +1810,7 @@ void preview() {
     };
     f.p.immediate_post = true;
     g.StartRoute(f.p.units.front(), home, foreign, -1);
-    check(finalized && g.temporary.empty() && g.cities[2].posts[0] && !g.cities[0].posts[0],
+    check(finalized && g.temporary.empty() && g.cities[2].m_vbConstructedTradingPosts[0] && !g.cities[0].m_vbConstructedTradingPosts[0],
           "preview finalized and immediate destination post");
     check(g.CalculateTradeRouteOriginYield(home, local, production, -1, false) == 258 &&
           g.CalculateTradeRouteDestinationYield(home, local, production, -1, false) == 385,
@@ -1886,7 +1828,7 @@ void city_yields() {
     g.graph.EditEdge(1)->route.AdjustOriginYieldAmount(production, 11);
     g.graph.EditEdge(2)->route.AdjustOriginYieldAmount(production, 19);
     f.p.rates[production].flat = 40;
-    g.cities[0].rates[production].receive_foreign = 20;
+    g.cities[0].m_axFlatYieldBonusFromOthers[production].raw = 20;
     check(g.graph.EditEdge(0)->route.GetOriginYieldAmount(g, production) == 71 &&
           g.graph.EditEdge(1)->route.GetDestinationYieldAmount(g, production) == 31, "live route query");
     check(g.graph.CountOutgoingRoutesYield(g, home, production) == 130 &&
@@ -1905,8 +1847,8 @@ void city_yields() {
     GameCore::City::BuildQueue queue;
     py::CityState state{home, 0, &buildings};
     Simulation::CityYields yields{city, citizens, queue, rules, state};
-    g.cities[0].ChangeYieldPerMajorTradePartner(production, 5);
-    g.cities[0].ChangeYieldFromForeignRoutesPassingThrough(production, 7);
+    g.cities[0].ChangeYieldPerMajorTradePartner(GameCore::YieldTypes{production}, GameCore::FixedPoint::FromRaw(5));
+    g.cities[0].ChangeYieldFromForeignRoutesPassingThrough(GameCore::YieldTypes{production}, GameCore::FixedPoint::FromRaw(7));
     g.Bind(yields);
     check(yields.GetYieldFromOutgoingTradeRoutes(production) == 130 &&
           yields.GetYieldFromIncomingTradeRoutes(production) == 31 &&
@@ -1914,17 +1856,15 @@ void city_yields() {
     g.ExpireRoute(home, foreign);
     check(yields.GetYieldFromOutgoingTradeRoutes(production) == 59, "manager binding reads live edges");
     g.CancelRoute(foreign, home);
-    g.Bind(yields);
     check(yields.CalculateYield(production).Value() == 64, "refresh counts after cancellation");
-    g.cities[0].ChangeYieldPerMajorTradePartner(production, -5);
-    g.cities[0].ChangeYieldFromForeignRoutesPassingThrough(production, -7);
-    g.cities[0].ChangeFlatYieldBonusForInternational(production, 12);
+    g.cities[0].ChangeYieldPerMajorTradePartner(GameCore::YieldTypes{production}, GameCore::FixedPoint::FromRaw(-5));
+    g.cities[0].ChangeYieldFromForeignRoutesPassingThrough(GameCore::YieldTypes{production}, GameCore::FixedPoint::FromRaw(-7));
+    g.cities[0].ChangeFlatYieldBonusForInternational(GameCore::YieldTypes{production}, GameCore::FixedPoint::FromRaw(12));
     check(yields.GetYieldFromOutgoingTradeRoutes(production) == 71 &&
-          yields.GetYieldFromMajorTradePartners(production) == 5, "live city bonus and copied partner rate");
-    g.Bind(yields);
+          yields.GetYieldFromMajorTradePartners(production) == 0, "live city and partner rates");
     check(yields.CalculateYield(production).Value() == 71 &&
-          !yields.effects[production].per_foreign_route_q8 && !yields.effects[production].per_major_partner_q8,
-          "refresh both copied city rates after removal");
+          !yields.GetYieldFromForeignRoutesPassingThrough(production) && !yields.GetYieldFromMajorTradePartners(production),
+          "both city rates removed");
 }
 } // namespace
 
@@ -1936,7 +1876,7 @@ int main() {
         edge_state();
         player_state();
         city_routes();
-        city_rates();
+        Simulation::Test::city_rates();
         restrictions();
         partners();
         player_rates();
@@ -1967,11 +1907,6 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x20e0370 Trade::Trade
-// XP2 test 0x28b3840 Trade::operator=
-// XP2 test 0x28c7c20 Trade::~Trade
-// XP2 test 0x28c8850 Trade::toString
 
 // XP2 test 0x2b33cd0 Trade::~Trade
 

@@ -577,16 +577,17 @@ Index CityYields::GetYieldFromIncomingTradeRoutes(Index yield) const {
     return trade_manager ? trade_manager->CalculateYieldFromIncomingRoutes(state.key, yield) : 0;
 }
 
-// Linux XP2 RVA 0x28c8770
 Index CityYields::GetYieldFromForeignRoutesPassingThrough(Index yield) const {
-    if (static_cast<Hash>(yield) >= effects.size()) return 0;
-    return multiply(effects[yield].per_foreign_route_q8, q8(foreign_routes));
+    const auto* component = trade_manager ? trade_manager->FindCityTrade(state.key) : trade;
+    return component ? component->GetYieldFromForeignRoutesPassingThrough(GameCore::YieldTypes{yield}).raw : 0;
 }
 
 // Linux XP2 RVA 0x2896330
 Index CityYields::GetYieldFromMajorTradePartners(Index yield) const {
-    const auto extra = effects.at(yield).per_major_partner_q8;
-    return extra > 0 ? multiply(extra, q8(major_partners)) : 0;
+    if (!trade_manager) return 0;
+    const auto* component = trade_manager->FindCityTrade(state.key);
+    const auto extra = component ? component->GetYieldPerMajorTradePartner(GameCore::YieldTypes{yield}).raw : 0;
+    return extra > 0 ? multiply(extra, q8(trade_manager->CountOutgoingMajorTradingPartners(state.key))) : 0;
 }
 
 namespace {

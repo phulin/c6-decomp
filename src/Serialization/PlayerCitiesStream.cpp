@@ -329,10 +329,10 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
             record.plot_state.districts.push_back(&work->state);
         }
     }
-    record.trade.religion = &record.faith;
+    record.EditTrade().religion = &record.faith;
     if (Hash(districts.center) < b.world.plots.size())
-        record.trade.continent = record.identity.continent = b.world.plots[districts.center].continent;
-    record.identity.trade_city = &record.trade;
+        record.EditTrade().continent = record.identity.continent = b.world.plots[districts.center].continent;
+    record.identity.trade_city = &record.GetTrade();
 }
 
 // These views point into city storage. Release only entries belonging to this

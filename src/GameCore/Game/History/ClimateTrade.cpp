@@ -126,7 +126,8 @@ void TradingPostChangedDispatcher::OnSignal(
     if (!constructed || city.GetOwner() == player || city.IsCityState(game)) return;
     const auto* trade = game.GetSignals().trade;
     if (!trade) return;
-    for (const auto& other : trade->cities) {
+    for (const auto* entry : trade->CityTrades()) {
+        const auto& other = *entry;
         if (other.key.owner != city.GetOwner() || other.key == city.key) continue;
         if (other.HasActiveTradingPost(player, *trade) || other.HasInactiveTradingPost(player, *trade)) return;
     }

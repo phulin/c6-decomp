@@ -191,7 +191,7 @@ void World::RefreshViews() {
         for (Int id : game.players.at(p.id).city_order) {
             auto& city = cities.players.at(p.id).cities.at(id);
             if (city.identity.capital) p.capital = &city.identity;
-            city.identity.trade_city = &city.trade;
+            city.identity.trade_city = &city.GetTrade();
             if (const auto* production = city.queue.effects.buildings) {
                 city.identity.wonders = city.buildings.GetNumWonders(production->definitions);
                 city.view.has_wonder = city.buildings.HasAnyWonders(production->definitions);
@@ -679,7 +679,7 @@ GameCore::Player::ComponentID district_id(const World& world, const GameCore::Ci
 void World::Remove(GameCore::City::Instance& city) {
     const auto location = city.identity.location;
     city.identity.location = city.view.location = Initialization::invalid;
-    city.trade.plot = -1;
+    city.EditTrade().plot = -1;
     const auto* map = cities.grants.game.map;
     if (!map) return;
     const auto* center = map->GetPlot(location);

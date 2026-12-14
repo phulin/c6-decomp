@@ -65,8 +65,12 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
         routes.era_change = 0;
         for (auto point : {from, mid, PlotCoord{17,9}, PlotCoord{17,8}, to})
             path.push_back(geometry.GetPlotIndex(point));
-        routes.cities = {{home, path.front()}, {local, path.back()}, {foreign, geometry.GetPlotIndex(abroad)}};
-        for (auto& c : routes.cities) c.posts = std::vector<bool>(3);
+        for (const auto& [key, location] : {std::pair{home, from}, std::pair{local, to}, std::pair{foreign, abroad}}) {
+            auto& roster = cities.players[key.owner].cities;
+            auto& record = roster.try_emplace(key.id, key, grants.State(key.owner).religion).first->second;
+            record.identity.location = location;
+            record.EditTrade().plot = geometry.GetPlotIndex(location);
+        }
         source.capacity = other_player.capacity = 1;
         for (unsigned i = 0; i < geometry.GetPlotCount(); ++i) {
             source.revealed.insert(i);
@@ -307,7 +311,7 @@ void continuation() {
     f.restore();
     check(!handler.Deactivate(f.actor, node) && !f.routes.HasOutgoingRoute(home, local) &&
           !f.mover.CanMove() && f.unit.operations.location == from && f.group.location == from &&
-          !f.routes.cities.front().posts[0], "cancellation at a non-city");
+          !f.routes.FindCityTrade(home)->m_vbConstructedTradingPosts[0], "cancellation at a non-city");
     f.restore();
     GameCore::Unit::Trade replacement{{0, 42}, f.path.front()};
     check(f.routes.StartRoute(replacement, home, local, -1), "new trader");
@@ -342,7 +346,7 @@ void recorded_trip() {
         check(f.grants.occupants.IsUnitAt({0, 1, id}, pos.x, pos.y, 1) && !f.mover.CanMove() &&
               !f.group.formation.CanMove(), "placement and movement synchronization");
     }
-    check(f.mover.activity == ops::awake && f.routes.cities[1].posts[0] &&
+    check(f.mover.activity == ops::awake && f.routes.FindCityTrade(local)->m_vbConstructedTradingPosts[0] &&
           !f.routes.HasOutgoingRoute(home, local) && f.gameplay.GetCallCount() == 0, "expiry and no gameplay draws");
 }
 
@@ -412,14 +416,14 @@ void plunder_gold() {
     game.gold_equivalent_other_yields = 2;
     f.other_player.rates[2].flat = 3 * 256 + 32;
     f.other_player.rates[1].flat = 256;
-    game.cities.front().rates[2].receive_foreign = 256;
+    game.EditCityTrade(home)->ChangeFlatYieldBonusFromOthers(GameCore::YieldTypes{2}, GameCore::FixedPoint::FromRaw(256));
     game.graph.EditRoute(foreign, home)->AdjustOriginYieldAmount(2, 5000);
     game.effects.preview = [&](auto&) {
         check(!game.HasOutgoingRoute(foreign, home), "remove before calculating yields");
         f.order.push_back(1);
     };
     game.effects.ended = [&](const auto&, bool completed) {
-        check(!completed && game.cities.front().foreign_routes == 0, "plunder cleanup");
+        check(!completed && game.FindCityTrade(home)->GetNumForeignRoutesPassingThrough() == 0, "plunder cleanup");
         f.order.push_back(2);
     };
     game.effects.notify_plunder = [&](auto target, int plot, const auto& removed) {

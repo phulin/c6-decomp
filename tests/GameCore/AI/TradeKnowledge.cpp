@@ -150,8 +150,7 @@ void CheckTradeOrders(ConstructionFixture& world, GameCore::Trade::Manager& rout
     const auto activate = [&] { owner.GetSignals().turn_activate.Emit(3, true); };
     const auto& city = world.city.GetCityBuildAI().GetTrade();
     const auto from = world.city.key;
-    const auto local = routes.cities[1].key;
-    const auto foreign = routes.cities[2].key;
+    const WorkerCityID local{0, 43}, foreign{1, 43};
     const auto* handler = dynamic_cast<const MakeTradeRoute*>(registry.GetHandler(1));
     const auto requested = [&] {
         const auto* node = unit.operations.GetAt(0);
@@ -246,7 +245,7 @@ void CheckTradeOrders(ConstructionFixture& world, GameCore::Trade::Manager& rout
         if (city.currentRoutes() || !completed) throw std::runtime_error("trade expiry callback order");
     };
     routes.ExpireRoute(from, foreign);
-    if (city.currentRoutes() || !routes.cities[2].posts[0]) throw std::runtime_error("trade expiry");
+    if (city.currentRoutes() || !world.cities.players.at(1).cities.at(43).GetTrade().HasActiveTradingPost(0, routes)) throw std::runtime_error("trade expiry");
 
     // A post removes the new-partner bonus. Reject the higher domestic score on the next pass.
     events.order.clear();
@@ -318,7 +317,8 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     rules.base_range = 6;
     for (int id : {0, 1}) rules.players[id].Initialize(id, true, {3, 2, 1});
     for (unsigned index = 0; index < world.map.GetPlotCount(); ++index) rules.players[0].revealed.insert(index);
-    rules.cities.push_back({world.city.key, world.map.GetPlotIndex(world.city.GetLocation())});
+    rules.Bind(world.cities);
+    world.city.EditTrade().plot = world.map.GetPlotIndex(world.city.GetLocation());
     upkeep.trade.emplace(rules, 0);
     auto* saved = std::exchange(player.roster->manager.upkeep, &upkeep);
     GameCore::AI::GrandStrategic strategy;
@@ -344,7 +344,7 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
         city.identity.location = location;
         const auto index = world.map.GetPlotIndex(location);
         sight.SetGroupRevealed(Visibility::combined, index, true);
-        rules.cities.push_back({key, index});
+        city.EditTrade().plot = index;
         auto& known = knowledge.m_knownCities.emplace_back();
         known.m_location = location;
         known.m_expectedYield = {0, 0, 0};
@@ -355,10 +355,10 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     const auto foreign = observe(1, 43, {5, 7});
     const auto hidden = observe(1, 44, {6, 7});
     sight.SetGroupRevealed(Visibility::combined, world.map.GetPlotIndex({6, 7}), false);
-    rules.cities[1].districts[1] = 1;
-    rules.cities[1].hexspace = {{{0, 43}, -1, 1}};
-    rules.cities[2].districts[2] = 1;
-    rules.cities[3].districts[2] = 10;
+    rules.EditCityTrade({0, 43})->districts[1] = 1;
+    rules.EditCityTrade({0, 43})->hexspace = {{{0, 43}, -1, 1}};
+    rules.EditCityTrade({1, 43})->districts[2] = 1;
+    rules.EditCityTrade({1, 44})->districts[2] = 10;
     rules.district_rows = {{1, 0, 0, 3, 0}, {1, 1, 0, 1, 0}, {2, 2, 0, 0, 4}};
     rules.players[0].ChangeDestinationYieldPerImprovementAtDestination(2, 1, 256);
     rules.players[0].ChangeYieldPerPathTile(2, 999);
@@ -377,7 +377,7 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     trade.DoTurnActivate(game);
     TradeKnowledgeTest::Summary(trade, {384, 384, 0}, {0, 0, 256}, 1, 2);
     const auto firstValue = ValueManager::GetBestTradeRouteValue(&player);
-    rules.cities[2].districts[2] = 2;
+    rules.EditCityTrade({1, 43})->districts[2] = 2;
     trade.IncrementTurn(game);
     TradeKnowledgeTest::Summary(trade, {0, 0, 2048}, {}, 2, -1);
     if (firstValue.raw != 1024 || ValueManager::GetBestTradeRouteValue(&player).raw != 2048)

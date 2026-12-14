@@ -17,6 +17,7 @@ namespace GameCore::Player { struct Improvements; }
 namespace GameCore::City {
 
 struct Gold;
+struct Trade;
 
 struct Resources;
 
@@ -28,7 +29,6 @@ namespace Simulation {
 
 struct CityYieldEffects {
     std::int32_t extra_per_population_q8 = 0, per_district = 0;
-    std::int32_t per_major_partner_q8 = 0, per_foreign_route_q8 = 0;
     std::int32_t great_works = 0, per_resource_count = 0, per_resource_type = 0;
     std::int32_t change = 0, project_q8 = 0, from_faith_percent = 0;
     std::int32_t follower_percent = 0, per_title_percent_q8 = 0;
@@ -167,7 +167,8 @@ struct CityYields {
     Index district_count = 0; // GetNumDistricts(true, true, false, true, true)
     std::function<Index(const PlotYield::DistrictState&, Index)> district_yield{};
     std::vector<Index> local_resources{}; // CountLocalResourceTypes(type, true).
-    Index major_partners = 0, foreign_routes = 0, gold_per_citizen = 0;
+    Index gold_per_citizen = 0;
+    const GameCore::City::Trade* trade = nullptr;
     const GameCore::City::Gold* gold = nullptr;
     // Empty queries mean the city has no applicable routes.
     GameCore::Trade::Manager* trade_manager = nullptr;

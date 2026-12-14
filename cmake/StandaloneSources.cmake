@@ -21,6 +21,7 @@ set_source_files_properties(
     src/GameCore/City/Growth.cpp
     src/GameCore/City/Instance.cpp
     src/GameCore/City/Power.cpp
+    src/GameCore/City/Trade.cpp
     src/GameCore/City/Training.cpp
     src/GameCore/City/Transfer.cpp
     src/GameCore/City/Turn.cpp

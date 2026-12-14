@@ -76,7 +76,7 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects {
         fuel.roster = &game;
         signals.routes = &routes;
         signals.trade = &trade;
-        trade.game_signals = &signals;
+        trade.Bind(cities);
         trade.gameplay = &gameplay;
         bind(city, "West");
     }
@@ -88,7 +88,7 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects {
         tile.owner = record.GetOwner();
         tile.city_id = record.GetID();
         tile.district = &center;
-        trade.cities.emplace_back(record.key, index);
+        record.EditTrade().plot = index;
     }
     GameCore::City::Instance& add(Id owner, Hash id, PlotCoord location, const char* name) {
         auto& record = cities.players[owner].cities.try_emplace(id, WorkerCityID{owner, id},
@@ -262,30 +262,29 @@ void trading_post() {
     dispatcher.OnSignal(north, 0, false);
     dispatcher.OnSignal(f.city, 0, true);
     dispatcher.OnSignal(minor, 0, true);
-    port.trade.SetHasConstructedTradingPost(0, true, nullptr);
-    f.trade.cities[2].posts[0] = true;
+    port.EditTrade().SetHasConstructedTradingPost(0, true, nullptr);
     dispatcher.OnSignal(north, 0, true);
     f.trade.players[1].war.insert(0);
     dispatcher.OnSignal(north, 0, true);
     check(f.list.empty(), "reject removal, domestic, minor, and other active or inactive posts");
 
-    port.trade.SetHasConstructedTradingPost(0, false, &f.trade);
-    north.trade.SetHasConstructedTradingPost(0, true, &f.trade);
+    port.EditTrade().SetHasConstructedTradingPost(0, false, &f.trade);
+    north.EditTrade().SetHasConstructedTradingPost(0, true, &f.trade);
     check(f.list.size() == 1, "live post signal");
     dispatcher.OnSignal(north, 0, true);
     check(f.list.size() == 1 && f.list[0].type == 0x8c22ce24 && f.list[0].actor == 0 &&
           f.list[0].location == north.GetLocation() && f.list[0].city_name == "North" &&
-          f.list[0].GetExtraData(other_player) == 1 && f.trade.cities[1].HasInactiveTradingPost(0, f.trade),
+          f.list[0].GetExtraData(other_player) == 1 && north.GetTrade().HasInactiveTradingPost(0, f.trade),
           "first post is stored before dispatch, one ordinary award per opponent");
-    south.trade.SetHasConstructedTradingPost(0, true, &f.trade);
+    south.EditTrade().SetHasConstructedTradingPost(0, true, &f.trade);
     check(f.list.size() == 2, "live final post signal");
     dispatcher.OnSignal(south, 0, true);
     check(f.list.size() == 2 && f.list[1].type == 0x1859a943 && f.list[1].actor == 0 &&
           f.list[1].location == south.GetLocation() && f.list[1].extra.empty(),
           "inactive posts count toward world first, last opponent gives only completion");
 
-    f.city.trade.SetHasConstructedTradingPost(1, true, &f.trade);
-    south.trade.SetHasConstructedTradingPost(1, true, &f.trade);
+    f.city.EditTrade().SetHasConstructedTradingPost(1, true, &f.trade);
+    south.EditTrade().SetHasConstructedTradingPost(1, true, &f.trade);
     dispatcher.OnSignal(south, 1, true);
     check(f.list.size() == 4 && f.list[2].type == 0x8c22ce24 && f.list[2].GetExtraData(other_player) == 0 &&
           f.list[3].type == 0x53fd2135 && f.list[3].actor == 1 && f.list[3].city_name == "South" &&

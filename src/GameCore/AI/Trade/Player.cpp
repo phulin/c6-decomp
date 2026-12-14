@@ -131,8 +131,8 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
         if (!unit || unit->operations.IsDelayedDeath()) continue;
         const auto* plot = routes->map.GetPlot(unit->GetLocation());
         if (!plot) continue;
-        const auto at = std::ranges::find(routes->cities, plot->index, &GameCore::City::Trade::plot);
-        if (at == routes->cities.end()) continue;
+        const auto* at = routes->CityTradeAt(plot->index);
+        if (!at) continue;
         auto& cities = m_player->roster->player.world;
         const auto* origin = cities.Find(at->key);
         if (!origin || unit->GetTrade().IsOnActiveRoute(routes)) continue;

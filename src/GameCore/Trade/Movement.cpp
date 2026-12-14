@@ -16,8 +16,7 @@ Int whole(Int value) {
 }
 
 const GameCore::City::Trade* city_at(const GameCore::Trade::Manager& game, PlotCoord p) {
-    const auto it = std::ranges::find(game.cities, game.map.GetPlotIndex(p), &GameCore::City::Trade::plot);
-    return it != game.cities.end() ? &*it : nullptr;
+    return game.CityTradeAt(game.map.GetPlotIndex(p));
 }
 
 struct Release {
@@ -232,8 +231,7 @@ void MovementPathFinder::CalculateMovementPoints(const Simulation::Trade::Node* 
         }
         // Refueling uses the district we leave, including non-center districts.
         if (from && from->trade_embark && from->district_city != Simulation::Trade::no_city) {
-            const auto it = std::ranges::find(game->cities, from->district_city, &GameCore::City::Trade::key);
-            if (it != game->cities.end()) {
+            if (const auto* it = game->FindCityTrade(from->district_city)) {
                 const auto center = game->map.GetPlotXY(it->plot);
                 if (it->HasActiveTradingPost(cache.owner, *game) || center == search.path.origin) {
                     if (Movement::IsOnlyLandPlot(to)) refuel = cache.land_refuel;
@@ -464,15 +462,16 @@ void Graph::WaitForJobs(Simulation::Trade::JobSet& jobs) {
 // Linux XP2 RVA 0x2bfb180
 void Graph::UpdatePaths(Manager& game, Simulation::Trade::CityID from, Simulation::Trade::Int owner) {
     if (owner == -1) return;
-    const auto origin = std::ranges::find(game.cities, from, &GameCore::City::Trade::key);
-    if (origin == game.cities.end()) return;
+    const auto* origin = game.FindCityTrade(from);
+    if (!origin) return;
     auto& movement = game.PathFinders();
     const auto maximum = movement.GetMaxPathFinders();
     PathfinderCachingJob::Work work;
     PathfinderCachingJob::Claims claims;
     PathfinderCachingJob caller{game};
     caller.Initialize(work, claims);
-    for (const auto& target : game.cities) {
+    for (const auto* entryCity : game.CityTrades()) {
+        const auto& target = *entryCity;
         const auto player = game.players.find(target.key.owner);
         if (player == game.players.end() || !player->second.alive || target.key == from) continue;
         auto* edge = EditEdge(from, target.key);
@@ -533,9 +532,9 @@ bool Manager::HasExistingPath(Simulation::Trade::CityID from, Simulation::Trade:
 
 // Linux XP2 RVA 0x2c0c150
 bool Manager::HasNewPath(Simulation::Trade::CityID from, Simulation::Trade::CityID to) const {
-    const auto origin = std::ranges::find(cities, from, &GameCore::City::Trade::key);
-    const auto destination = std::ranges::find(cities, to, &GameCore::City::Trade::key);
-    if (origin == cities.end() || destination == cities.end()) return false;
+    const auto* origin = FindCityTrade(from);
+    const auto* destination = FindCityTrade(to);
+    if (!origin || !destination) return false;
     return PathFinders().TestPath(*this, from.owner, map.GetPlotXY(origin->plot),
                                   map.GetPlotXY(destination->plot), 0, nullptr);
 }
@@ -543,9 +542,9 @@ bool Manager::HasNewPath(Simulation::Trade::CityID from, Simulation::Trade::City
 // Linux XP2 RVA 0x2c06210
 bool Manager::FindNewPath(Simulation::Trade::CityID from, Simulation::Trade::CityID to, Simulation::Trade::Path& path) const {
     path.clear();
-    const auto origin = std::ranges::find(cities, from, &GameCore::City::Trade::key);
-    const auto destination = std::ranges::find(cities, to, &GameCore::City::Trade::key);
-    if (origin == cities.end() || destination == cities.end()) return false;
+    const auto* origin = FindCityTrade(from);
+    const auto* destination = FindCityTrade(to);
+    if (!origin || !destination) return false;
     if (const auto* reverse = graph.GetPathToCity(to, from)) {
         path.assign(reverse->rbegin(), reverse->rend());
         return true;

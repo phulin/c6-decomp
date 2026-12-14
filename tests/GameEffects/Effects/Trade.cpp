@@ -20,8 +20,11 @@ void check(bool ok, const char* message) {
 
 // A negative fraction distinguishes arithmetic shift from truncation and raw Q8.
 template<class Effect, class Target, class Row>
-void verify(Effect effect, Target& target, Int Row::*field, Int expected, bool result, Arguments args = {}) {
-    auto& value = target.rates[gold].*field;
+void verify(Effect effect, Target& target, Row field, Int expected, bool result, Arguments args = {}) {
+    auto& value = [&]() -> Int& {
+        if constexpr (std::is_same_v<Target, GameCore::City::Trade>) return (target.*field)[gold].raw;
+        else return target.rates[gold].*field;
+    }();
     value = 13;
     check(effect.Initialize({}) && effect.yield == -1 && effect.Apply(target) == result && value == 13,
           "default yield sentinel");
@@ -159,31 +162,31 @@ void route_state() {
 
 void city_bonuses() {
     GameCore::City::Trade c{home};
-    verify(GameEffects::Effects::AdjustCityTradeRouteYieldForDomestic{}, c, &CityRates::domestic, -512, true);
-    verify(GameEffects::Effects::AdjustCityTradeRouteYieldForInternational{}, c, &CityRates::international, -512, true);
+    verify(GameEffects::Effects::AdjustCityTradeRouteYieldForDomestic{}, c, &GameCore::City::Trade::m_axFlatYieldBonusForDomestic, -512, true);
+    verify(GameEffects::Effects::AdjustCityTradeRouteYieldForInternational{}, c, &GameCore::City::Trade::m_axFlatYieldBonusForInternational, -512, true);
     verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational{},
-           c, &CityRates::foreign_destination_luxury, -257, true);
+           c, &GameCore::City::Trade::m_axYieldPerDestinationLuxuryResourceForInternational, -257, true);
     verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic{},
-           c, &CityRates::domestic_destination_strategic, -512, true);
+           c, &GameCore::City::Trade::m_axYieldPerDestinationStrategicResourceForDomestic, -512, true);
     verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational{},
-           c, &CityRates::foreign_destination_strategic, -512, true);
-    verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic{}, c, &CityRates::domestic_bonus, -512, true);
+           c, &GameCore::City::Trade::m_axYieldPerDestinationStrategicResourceForInternational, -512, true);
+    verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic{}, c, &GameCore::City::Trade::m_axYieldPerLocalBonusResourceForDomestic, -512, true);
     verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational{},
-           c, &CityRates::foreign_bonus, -257, true);
+           c, &GameCore::City::Trade::m_axYieldPerLocalBonusResourceForInternational, -257, true);
     verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational{},
-           c, &CityRates::foreign_luxury, -257, true);
+           c, &GameCore::City::Trade::m_axYieldPerLocalLuxuryResourceForInternational, -257, true);
     verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational{},
-           c, &CityRates::foreign_strategic, -257, true);
-    verify(GameEffects::Effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough{}, c, &CityRates::per_foreign_route, -512, true);
-    verify(GameEffects::Effects::AdjustCityYieldPerMajorTradePartner{}, c, &CityRates::per_major_partner, -257, true);
-    verify(GameEffects::Effects::AdjustTradeRouteYieldFromOthers{}, c, &CityRates::receive_foreign, -257, false);
-    verify(GameEffects::Effects::AdjustTradeRouteYieldToOthers{}, c, &CityRates::give_domestic, -257, false, {.domestic = true});
-    verify(GameEffects::Effects::AdjustTradeRouteYieldToOthers{}, c, &CityRates::give_foreign, -257, false);
+           c, &GameCore::City::Trade::m_axYieldPerLocalStrategicResourceForInternational, -257, true);
+    verify(GameEffects::Effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough{}, c, &GameCore::City::Trade::m_axYieldFromForeignRoutesPassingThrough, -512, true);
+    verify(GameEffects::Effects::AdjustCityYieldPerMajorTradePartner{}, c, &GameCore::City::Trade::m_axYieldPerMajorTradePartner, -257, true);
+    verify(GameEffects::Effects::AdjustTradeRouteYieldFromOthers{}, c, &GameCore::City::Trade::m_axFlatYieldBonusFromOthers, -257, false);
+    verify(GameEffects::Effects::AdjustTradeRouteYieldToOthers{}, c, &GameCore::City::Trade::m_axFlatYieldBonusToOthersForDomestic, -257, false, {.domestic = true});
+    verify(GameEffects::Effects::AdjustTradeRouteYieldToOthers{}, c, &GameCore::City::Trade::m_axFlatYieldBonusToOthers, -257, false);
 
     GameEffects::Effects::AdjustTradeRouteYieldFromOthers receive;
     constexpr Int low = std::numeric_limits<Int>::min();
-    check(receive.Initialize({gold, low}) && !receive.Apply(c) && c.GetFlatYieldBonusFromOthers(gold) == low &&
-          !receive.Remove(c) && !c.GetFlatYieldBonusFromOthers(gold), "Q8 minimum negation wraps");
+    check(receive.Initialize({gold, low}) && !receive.Apply(c) && c.GetFlatYieldBonusFromOthers(GameCore::YieldTypes{gold}).raw == low &&
+          !receive.Remove(c) && !c.GetFlatYieldBonusFromOthers(GameCore::YieldTypes{gold}).raw, "Q8 minimum negation wraps");
 }
 
 void player_bonuses() {

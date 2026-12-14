@@ -17,7 +17,7 @@ rva	implementation	test	status	limits
 0x2896100	Simulation::CityYields::CalculateYieldFromDistricts	tests/GameCore/City/Yields.cpp CheckBase	implemented	Placed district yields and production count when bound, otherwise supplied.
 0x2896290	Simulation::CityYields::GetYieldFromOutgoingTradeRoutes	tests/GameCore/City/Yields.cpp CheckBase	implemented	Trade manager calculation supplied.
 0x28962e0	Simulation::CityYields::GetYieldFromIncomingTradeRoutes	tests/GameCore/City/Yields.cpp CheckBase	implemented	Trade manager calculation supplied.
-0x2896330	Simulation::CityYields::GetYieldFromMajorTradePartners	tests/GameCore/City/Yields.cpp CheckBase	implemented	Supplied count of outgoing major partners.
+0x2896330	Simulation::CityYields::GetYieldFromMajorTradePartners	tests/GameCore/City/Yields.cpp CheckBase	implemented	Live manager count and city component rate on each uncached calculation.
 0x28963f0	Simulation::CityYields::CalculateYieldPerTerrainType	tests/GameCore/City/Yields.cpp CheckTiles	implemented	Supplied working city IDs by plot.
 0x28965a0	Simulation::CityYields::AddProductionSpecificYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Reads city bonuses and live queue multipliers per production kind.
 0x28968f0	Simulation::CityYields::CalculateProductionSpecificYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	-
@@ -31,7 +31,7 @@ rva	implementation	test	status	limits
 0x2897e70	Simulation::CityYields::GetCityHappinessYieldModifier	tests/GameCore/City/Yields.cpp CheckModifiers	implemented	-
 0x28c6bc0	Simulation::CityYields::GetCalculatedResourceYieldByCount	tests/GameCore/City/Yields.cpp CheckBase	implemented	Live improved deposit counts or supplied counts for an isolated city.
 0x28c6c70	Simulation::CityYields::GetCalculatedYieldByNumberOfResources	tests/GameCore/City/Yields.cpp CheckBase	implemented	Live improved deposit counts or supplied counts for an isolated city.
-0x28c8770	Simulation::CityYields::GetYieldFromForeignRoutesPassingThrough	tests/GameCore/City/Yields.cpp CheckBase	implemented	Supplied passing route count.
+0x28c8770	GameCore::City::Trade::GetYieldFromForeignRoutesPassingThrough	tests/GameCore/City/Yields.cpp CheckBase, tests/Serialization/CityStream.cpp trade_and_combat	implemented	Signed Q8 multiplication of live component rate and count.
 0x291eba0	Simulation::DistrictYields::GetYield	tests/GameCore/City/Yields.cpp CheckDistricts	implemented	-
 0x291ebd0	Simulation::DistrictYields::GetBaseYield	tests/GameCore/City/Yields.cpp CheckDistricts	implemented	Each matching mirror reads the live map.
 0x291ed00	Simulation::DistrictYields::GetAdjacencyYield	tests/GameCore/City/Yields.cpp CheckDistricts	implemented	Uses GameCore::Map::Improvement::Yields and resolved district plot.

@@ -52,12 +52,12 @@ bool AllianceTradeRoutes::GetItems(Simulation::Modifiers::Objects& out) {
     if (!a || !a->alive || !b || !b->alive) return true;
     out.reserve(game.CountOutgoingRoutes(a->id) + game.CountOutgoingRoutes(b->id) + game.CountTempRoutes());
     for (const auto* city : a->cities) {
-        GameCore::City::Trade{city->key}.IterateOutgoingRoutes(&game,
+        if (const auto* component = game.FindCityTrade(city->key)) component->IterateOutgoingRoutes(&game,
             // Linux XP2 RVA 0x240ba80
             [&](const GameCore::Trade::Route& route) { out.push_back(routes_.MakeObject(route)); });
     }
     for (const auto* city : b->cities) {
-        GameCore::City::Trade{city->key}.IterateOutgoingRoutes(&game,
+        if (const auto* component = game.FindCityTrade(city->key)) component->IterateOutgoingRoutes(&game,
             // Linux XP2 RVA 0x240bbb0
             [&](const GameCore::Trade::Route& route) { out.push_back(routes_.MakeObject(route)); });
     }
@@ -135,7 +135,7 @@ bool EmergencyTradeRoutes::GetItems(Simulation::Modifiers::Objects& out) {
     out.reserve(count + game.CountTempRoutes());
     if (target) {
         for (const auto* city : target->cities) {
-            GameCore::City::Trade{city->key}.IterateOutgoingRoutes(&game,
+            if (const auto* component = game.FindCityTrade(city->key)) component->IterateOutgoingRoutes(&game,
                 // Linux XP2 RVA 0x240d0d0
                 [&](const GameCore::Trade::Route& route) { out.push_back(routes_.MakeObject(route)); });
         }
@@ -144,7 +144,7 @@ bool EmergencyTradeRoutes::GetItems(Simulation::Modifiers::Objects& out) {
         const auto* player = routes_.groups.roster.player(id);
         if (!player) continue;
         for (const auto* city : player->cities) {
-            GameCore::City::Trade{city->key}.IterateOutgoingRoutes(&game,
+            if (const auto* component = game.FindCityTrade(city->key)) component->IterateOutgoingRoutes(&game,
                 // Linux XP2 RVA 0x240d200
                 [&](const GameCore::Trade::Route& route) { out.push_back(routes_.MakeObject(route)); });
         }

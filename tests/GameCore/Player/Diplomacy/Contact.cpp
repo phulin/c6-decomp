@@ -322,7 +322,7 @@ void source_activity() {
     GameCore::Trade::Manager routes{f.map};
     routes.players[1].war.insert(0);
     routes.cities = {{{0, 1}}, {{1, 2}}};
-    routes.cities[1].posts = {true};
+    routes.cities[1].m_vbConstructedTradingPosts[0] = true;
     f.relations.trade = &routes;
     check(!Contact::HasTradingPostInOpponentCity(routes, 0, 1, true) &&
           Contact::HasTradingPostInOpponentCity(routes, 0, 1, false), "inactive trading post");

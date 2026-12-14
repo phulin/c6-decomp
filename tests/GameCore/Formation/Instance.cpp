@@ -1931,8 +1931,12 @@ void plunderTraderMoves(sqlite3* db, Fixture& f, Actor& a, PlotCoord destination
     foreign.capacity = 2;
     for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) foreign.revealed.insert(i);
     const Trade::CityID from{1, 3}, to{1, 4}, other{1, 5};
-    routes.cities = {{from, f.map.GetPlotIndex(destination)}, {to, f.neighbor(1)->index}, {other, f.neighbor(2)->index}};
-    for (auto& city : routes.cities) city.posts.resize(2);
+    for (const auto& [key, plot] : {std::pair{from, f.map.GetPlotIndex(destination)}, std::pair{to, f.neighbor(1)->index}, std::pair{other, f.neighbor(2)->index}}) {
+        auto& roster = f.cities.players[key.owner].cities;
+        auto& record = roster.try_emplace(key.id, key, f.grants.State(key.owner).religion).first->second;
+        record.identity.location = f.map.GetPlotXY(plot);
+        record.EditTrade().plot = plot;
+    }
     f.grants.types[2].layer = 1;
     f.grants.types[2].trader = true;
     f.grants.unit_sight = nullptr;
@@ -3085,8 +3089,12 @@ void TacticalScenario::tacticalRaids() {
     foreign.capacity = 1;
     for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) foreign.revealed.insert(i);
     const Trade::CityID from{1, 3}, to{1, 4};
-    routes.cities = {{from, f.map.GetPlotIndex(destination)}, {to, f.neighbor(1)->index}};
-    for (auto& city : routes.cities) city.posts.resize(2);
+    for (const auto& [key, plot] : {std::pair{from, f.map.GetPlotIndex(destination)}, std::pair{to, f.neighbor(1)->index}}) {
+        auto& roster = f.cities.players[key.owner].cities;
+        auto& record = roster.try_emplace(key.id, key, f.grants.State(key.owner).religion).first->second;
+        record.identity.location = f.map.GetPlotXY(plot);
+        record.EditTrade().plot = plot;
+    }
     f.grants.types[2].layer = 1;
     f.grants.types[2].trader = true;
     auto& trader = *f.grants.InitUnit(1, 2, destination);

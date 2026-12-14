@@ -36,7 +36,7 @@ void BindResourcePlots(GameCore::City::Instance& record, std::span<const GameCor
         rates->resources = &resources;
         if (!plots.empty()) resources.area.emplace(record, rules, plots);
     }
-    record.trade.resources = resources.area ? &resources : nullptr;
+    record.EditTrade().resources = resources.area ? &resources : nullptr;
     record.growth.amenities.area = resources.area ? &*resources.area : nullptr;
 }
 

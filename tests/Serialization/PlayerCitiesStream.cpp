@@ -199,7 +199,7 @@ void archive_city() {
     codec.Write(out, city.citizens);
     codec.WriteBuildings(out, state);
     codec.WriteResources(out, city);
-    codec.Write(out, city.trade);
+    codec.Write(out, city.GetTrade());
     codec.production.Write(out, city.queue);
     put(0x84563211u, 23, 2, 42, true, 1, yields[2], 22, 0, 1, -2, 1, yields[2], 39);
     put(7, true, 1, 2);
@@ -494,7 +494,7 @@ void resource_parent() {
     stale.at(8) = 7;
     std::istringstream missing(stale);
     f.city.ReadResources(missing, dest);
-    check(!dest.resources.parent && !dest.resources.area && !dest.trade.resources &&
+    check(!dest.resources.parent && !dest.resources.area && !dest.GetTrade().resources &&
           !dest.growth.amenities.area && dest.resources.harvest_bonus == 17 && missing.peek() == EOF,
           "unoccupied parent leaves the component detached");
 }

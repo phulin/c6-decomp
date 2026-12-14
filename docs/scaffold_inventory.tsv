@@ -2619,7 +2619,7 @@ rva	module	origin
 0x20e0300	GameCore/AI/AdjustPlayerYieldPerGreatPersonEffect	method
 0x20e0320	GameCore/AI/AdjustPlayerYieldPerTributaryEffect	method
 0x20e0340	GameCore/AI/AdjustCityTradeYieldPerDestLuxuryInternational	method
-0x20e0370	GameCore/Player/Trade	method
+0x20e0370	GameCore/City/Trade	method
 0x20e0610	GameCore/AI/AdjustCityTradeYieldPerDestStrategicInternational	method
 0x20e0630	GameCore/AI/AdjustDistrictProductionEffect	method
 0x20e0650	GameCore/AI/AdjustDuplicateFirstInfluenceTokenEffect	method
@@ -52861,7 +52861,7 @@ rva	module	origin
 0x28b0180	GameCore/City/BuildQueue	method
 0x28b2d10	GameCore/City/Founding	method
 0x28b2d70	GameCore/IndexList	method
-0x28b3840	GameCore/Player/Trade	method
+0x28b3840	GameCore/City/Trade	method
 0x28b68f0	GameCore/City/Turn	method
 0x28b6f50	GameCore/City/Turn	method
 0x28b7070	GameCore/City/Turn	method
@@ -52928,8 +52928,8 @@ rva	module	origin
 0x28c6740	GameCore/City/Founding	method
 0x28c6a40	GameCore/City/Founding	method
 0x28c6d10	GameCore/City/Founding	method
-0x28c7c20	GameCore/Player/Trade	method
-0x28c8850	GameCore/Player/Trade	method
+0x28c7c20	GameCore/City/Trade	method
+0x28c8850	GameCore/City/Trade	method
 0x28c8b60	GameCore/Map/Signal	method
 0x28c8e90	GameCore/Message/SignalBase/CollectorInvocation	method
 0x28c8f10	GameCore/City/Turn	method

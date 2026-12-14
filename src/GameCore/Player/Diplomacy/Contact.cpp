@@ -162,7 +162,8 @@ const GameCore::Map::IInstance& geometry(const Manager& manager) {
 
 // Linux XP2 RVA 0x2b970b0
 bool HasTradingPostInOpponentCity(const GameCore::Trade::Manager& trade, Int player, Int other, bool active_only) {
-    for (const auto& city : trade.cities) {
+    for (const auto* entry : trade.CityTrades()) {
+        const auto& city = *entry;
         if (city.key.owner != other) continue;
         if (city.HasActiveTradingPost(player, trade) ||
             (!active_only && city.HasInactiveTradingPost(player, trade))) return true;

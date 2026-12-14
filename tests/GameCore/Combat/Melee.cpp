@@ -1689,7 +1689,7 @@ void victory_loyalty() {
     f.game.players[0].id = 0;
     auto& city = f.create();
     check(&f.transfers.pressure.player(0).GetPlayer() == &f.game.players[0] &&
-          city.identity.trade_city == &city.trade, "transfer views bind player and city trade");
+          city.identity.trade_city == &city.GetTrade(), "transfer views bind player and city trade");
     GameEffects::Effects::AdjustPlayerPostCombatLoyalty local, foreign;
     local.Initialize(5 * 256, true, 2 * 256);
     foreign.Initialize(-3 * 256, false);

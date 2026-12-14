@@ -124,7 +124,7 @@ Gold& Instance::EditGold() { MarkEdited(&gold); return gold; }
 const Culture& Instance::GetCulture() const { return turn.culture; }
 
 // Linux XP2 RVA 0x20e0360
-const Trade& Instance::GetTrade() const { return trade; }
+const Trade& Instance::GetTrade() const { return m_kTrade.m_value; }
 
 // Linux XP2 RVA 0x21d52f0
 const Combat& Instance::GetCombat() const { return turn.combat; }
@@ -152,7 +152,7 @@ void Instance::SetComponentID(Simulation::FoundCity::Id owner, Simulation::Found
     archive.SetID(GetComponentID().GetBits());
     // Local views hold the owner or key that native children read from their parent.
     identity.owner = owner;
-    plot_state.key = trade.key = key;
+    plot_state.key = m_kTrade.m_value.key = key;
 }
 
 // Linux XP2 RVA 0x1fe29b0
@@ -217,7 +217,7 @@ Simulation::PlotYield::PropertyMap& Instance::EditDynamicProperties() { MarkEdit
 // Linux XP2 RVA 0x288ce40
 void Instance::Initialize(const Simulation::FoundCity::Parameters&) {
     identity.location = view.location = Simulation::Initialization::invalid;
-    trade.plot = -1;
+    EditTrade().plot = -1;
     properties.clear();
     attributes.clear();
     attribute_arrays.clear();

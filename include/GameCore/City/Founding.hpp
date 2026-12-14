@@ -257,6 +257,13 @@ struct CityArchive : FAutoArchive {
     CityArchive(GameCore::City::Instance&, ArchiveSync*);
     ~CityArchive();
     void ReleasePowerAndIdentity() noexcept;
+
+    // Later logical fields must unwind before the preceding typed auto variable.
+    struct Tail {
+        CityArchive& archive;
+        std::size_t first = archive.variables.size();
+        ~Tail();
+    };
 };
 
 }
@@ -294,7 +301,6 @@ struct Instance : Simulation::FoundCity::CInstance {
     Simulation::FoundCity::CityDistricts districts{queue.effects.districts, plot_state.districts};
     Resources resources{key, yields};
     Gold gold = Gold::Construct();
-    Trade trade{key};
     Simulation::FoundCity::Hash controller_id = Simulation::Initialization::none;
     mutable std::shared_ptr<GameEffects::Objects::ModifierObject> modifier{};
     std::array<std::function<void()>, 3> subscriptions{};
@@ -307,6 +313,11 @@ struct Instance : Simulation::FoundCity::CInstance {
     // failed construction. The transfer manager owns the three transfer fields.
     Simulation::FoundCity::CityArchive archive;
     std::uint64_t& archive_id = archive.getHeader().m_id;
+    FAutoVariable<Trade, Instance> m_kTrade;
+    Simulation::FoundCity::CityArchive::Tail archive_tail{archive};
+private:
+    FAutoArchive& RegisterThroughResources(Simulation::WorkerCityID, const Simulation::FoundCity::CityConstruction&);
+public:
     void MarkEdited(const void* field);
     bool ResetArchiveVariable(std::string_view name, Simulation::GoldResetScalars = {});
 

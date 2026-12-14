@@ -47,7 +47,7 @@ void test_components() {
     check(&city.GetCulturalIdentity() == &city.identity && &city.GetReligion() == &city.faith &&
           city.GetReligion().parent == &city.view && !city.IsCapital(), "identity and religion parents");
     check(&city.GetGold() == &city.gold && city.GetGold().record == &city &&
-          &city.GetTrade() == &city.trade && city.GetTrade().key == city.key, "local gold and trade");
+          &city.GetTrade().GetCity() == &city && city.GetTrade().key == city.key, "local gold and trade");
     check(&districts == &city.districts && !districts.production && !city.GetDistrict() &&
           &resources == &city.resources && &resources.city == &city.key,
           "unbound district roster and parent resource key");

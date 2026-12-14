@@ -49,7 +49,7 @@ void city_state() {
     auto& c = f.city;
     auto& r = c.EditResources();
     check(&r == &c.GetResources() && &r.GetCity() == &c && c.yields->resources == &r &&
-          c.trade.resources == &r && c.growth.amenities.area == &*r.area, "live component bindings");
+          c.GetTrade().resources == &r && c.growth.amenities.area == &*r.area, "live component bindings");
     r.by_count[0] = 3;
     r.by_count[-1] = 8;
     r.by_type[0] = -7;
@@ -101,7 +101,7 @@ void local_counts() {
     check(r.CountLocalResources(bonus) == 2 && r.CountLocalResources(strategic) == 2 &&
           r.CountLocalResources(luxury) == 2 && r.CountLocalResources(py::artifact_class) == 1 &&
           !r.CountLocalResources(99), "visible deposits include pillaged tiles and same ID across owners");
-    const Trade::ModifierCounts counts{f.city.trade, f.city.trade};
+    const Trade::ModifierCounts counts{f.city.GetTrade(), f.city.GetTrade()};
     check(counts.DestinationStrategic() == 2 && counts.DestinationLuxury() == 2 &&
           counts.OriginBonus() == 2 && counts.OriginLuxury() == 2 && counts.OriginStrategic() == 2,
           "resource classes reach route bonuses");

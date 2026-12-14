@@ -97,7 +97,7 @@ Simulation::DistrictWork* Instance::EditDistrict() {
 Religion& Instance::EditReligion() { MarkEdited(&faith); return faith; }
 
 // Linux XP2 RVA 0x2420510
-Trade& Instance::EditTrade() { MarkEdited(&trade); return trade; }
+Trade& Instance::EditTrade() { return m_kTrade.edit(); }
 
 // Linux XP2 RVA 0x2428490
 CulturalIdentity& Instance::EditCulturalIdentity() { return identity; }
@@ -145,6 +145,11 @@ void CityArchive::ReleasePowerAndIdentity() noexcept {
     identity.Close();
 }
 
+CityArchive::Tail::~Tail() {
+    archive.ReleasePowerAndIdentity();
+    while (archive.variables.size() > first) archive.ReleaseLast();
+}
+
 CityArchive::~CityArchive() { ReleasePowerAndIdentity(); }
 
 }
@@ -163,20 +168,12 @@ bool Instance::ResetArchiveVariable(std::string_view name, Simulation::GoldReset
     return true;
 }
 
-// Borrow the slot key for local child views until SetComponentID publishes
-// the archive ID. The registration sequence includes both base classes.
-// Linux XP2 RVA 0x2892010
-Instance::Instance(Simulation::WorkerCityID key, const GameCore::Player::Religion& player, const Simulation::FoundCity::CityConstruction& context)
-    : view{city, player, Simulation::Initialization::invalid}, has_city_build_ai(false),
-      founded(0), transfer(0), max_unit_level(0), settler_consume_pop(false),
-      archive(*this, context.world ? context.world->city_sync : nullptr) {
+FAutoArchive& Instance::RegisterThroughResources(Simulation::WorkerCityID key,
+                                              const Simulation::FoundCity::CityConstruction& context) {
     this->key = plot_state.key = key;
     identity.owner = key.owner;
     turn.combat.attacks_per_turn = 0;
-    auto* world = context.world;
     auto* rules = context.rules;
-    auto* signals = world ? &world->grants.game.GetSignals() : nullptr;
-    const auto sizes = context.production;
     if (rules) {
         yields.emplace(Simulation::CityYields{city, citizens, queue, *rules, plot_state});
         yields->project = 0;
@@ -245,7 +242,22 @@ Instance::Instance(Simulation::WorkerCityID key, const GameCore::Player::Religio
     citizens.Construct(context.yield_count);
     archive.Register("m_kBuildings", &buildings);
     archive.Register("m_kResources", &resources);
-    archive.Register("m_kTrade", &trade);
+    return archive;
+}
+
+// Borrow the slot key for local child views until SetComponentID publishes
+// the archive ID. The registration sequence includes both base classes.
+// Linux XP2 RVA 0x2892010
+Instance::Instance(Simulation::WorkerCityID key, const GameCore::Player::Religion& player, const Simulation::FoundCity::CityConstruction& context)
+    : view{city, player, Simulation::Initialization::invalid}, has_city_build_ai(false),
+      founded(0), transfer(0), max_unit_level(0), settler_consume_pop(false),
+      archive(*this, context.world ? context.world->city_sync : nullptr),
+      m_kTrade("m_kTrade", RegisterThroughResources(key, context)) {
+    auto* world = context.world;
+    auto* rules = context.rules;
+    auto* signals = world ? &world->grants.game.GetSignals() : nullptr;
+    const auto sizes = context.production;
+    if (yields) yields->trade = &GetTrade();
     archive.Register("m_kBuildQueue", &queue);
     archive.Register("m_aiController", &controller_id);
     archive.Register("m_iTurnCityFounded", &founded);
@@ -272,7 +284,7 @@ Instance::Instance(Simulation::WorkerCityID key, const GameCore::Player::Religio
     turn_manager.Initialize(*this);
     if (signals) events.Initialize(*this, *signals);
     EditCombat().Initialize(*this);
-    EditTrade().Initialize(key, Simulation::FoundCity::Id(context.yield_count));
+    EditTrade().Initialize(this, Simulation::FoundCity::Id(context.yield_count));
     EditCitizens().Initialize(this, context.yield_count);
     EditCulture().Initialize(*this);
     identity.culture_citizens_per_work = &turn.culture.citizens_per_work;
@@ -1478,7 +1490,7 @@ void Placement::DoFoundCity(Instance& city) {
 // Linux XP2 RVA 0x2894390
 void Placement::Initialize(Instance& city, const Simulation::FoundCity::Parameters& params) {
     city.identity.location = city.view.location = Simulation::Initialization::invalid;
-    city.trade.plot = -1;
+    city.EditTrade().plot = -1;
     city.city.population = 0;
     auto* rules = YieldRules();
     const auto count = !rules ? 0 : rules->defs.yields.empty() ? 6 : rules->defs.yields.size();
@@ -1773,7 +1785,7 @@ bool Placement::Set(Instance& city, Simulation::FoundCity::Id x, Simulation::Fou
     city.identity.location = city.view.location = {x, y};
     const auto* p = city.GetPlot(Geometry());
     const auto center = p->index;
-    city.trade.plot = city.plot_state.center = center;
+    city.EditTrade().plot = city.plot_state.center = center;
     auto* districts = city.EditDistricts().production;
     if (districts && !YieldRules()) BindPlotYields(districts->world);
     auto& tile = plots.at(center);
@@ -1794,7 +1806,7 @@ bool Placement::Set(Instance& city, Simulation::FoundCity::Id x, Simulation::Fou
         city.ChangeHousingFromStartingEraModifier(GetStartingOtherHousing());
         city.ChangeAmenitiesFromStartingEra(GetStartingOtherAmenities());
     }
-    city.trade.continent = city.identity.continent = tile.continent;
+    city.EditTrade().continent = city.identity.continent = tile.continent;
     if (tile.continent != -1 && player.home_continent != -1 &&
         tile.continent != player.home_continent) {
         population = Simulation::FoundCity::add(population, player.GetExtraStartingPopulationOffHomeContinent());

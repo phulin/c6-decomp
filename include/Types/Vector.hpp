@@ -108,8 +108,18 @@ public:
         m_kBlock.pBlock = this->inline_data();
         m_kBlock.nElements = LINEAR_ALLOCATOR::inline_capacity;
     }
-    Vector(const Vector&) requires fixed_inline = delete;
-    Vector& operator=(const Vector&) requires fixed_inline = delete;
+    Vector(const Vector& other) requires (fixed_inline && std::is_same_v<T, bool>) : Vector() {
+        *this = other;
+    }
+    Vector& operator=(const Vector& other) requires (fixed_inline && std::is_same_v<T, bool>) {
+        if (this != &other) {
+            resize(other.size());
+            std::copy_n(other.data(), size(), data());
+        }
+        return *this;
+    }
+    Vector(const Vector&) requires (fixed_inline && !std::is_same_v<T, bool>) = delete;
+    Vector& operator=(const Vector&) requires (fixed_inline && !std::is_same_v<T, bool>) = delete;
     ~Vector() requires fixed_inline { clear(); }
     void resize(std::size_t count) requires fixed_inline {
         if (count > capacity()) throw std::length_error("inline player capacity");

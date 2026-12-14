@@ -36,12 +36,12 @@ rva	implementation	test	status	limits
 0x2bfc340	GameCore::Trade::Graph::EditEdge(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	Tagged endpoint lookup.
 0x2bfc440	GameCore::Trade::Graph::AddEdge(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes, vertices	implemented	The ID and both directed indexes refer to stable list nodes.
 0x2c05140	GameCore::Trade::PathTransportationFeatures::CalculateTransportationEfficiencyScore	tests/GameCore/Player/Trade.cpp path_yields	implemented	-
-0x2c05a00	GameCore::Trade::Manager::StartRoute	tests/GameCore/Player/Trade.cpp activation, eligibility, expiration, movement, recorded_trip, path_yields, preview, city_yields	implemented	Supplied signal subscribers. Optional path overrides. Excludes logging and presentation. Local return flag.
+0x2c05a00	GameCore::Trade::Manager::StartRoute	tests/GameCore/Player/Trade.cpp activation, eligibility, expiration, movement, recorded_trip, path_yields, preview, city_yields, tests/GameCore/City/Transfer.cpp tradeLifecycle	implemented	Supplied signal subscribers. Optional path overrides. Excludes logging and presentation. Local return flag.
 0x2c06120	GameCore::Trade::Manager::CanStartRouteWithResource	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
 0x2c064a0	GameCore::Trade::Manager::EditTempRoute	tests/GameCore/Player/Trade.cpp preview	implemented	-
 0x2c06540	GameCore::Trade::Manager::DestroyTempRoute	tests/GameCore/Player/Trade.cpp preview	implemented	-
-0x2c065d0	GameCore::Trade::Manager::UpdateCitiesAlongPath	tests/GameCore/Player/Trade.cpp expiration	implemented	-
-0x2c06870	GameCore::Trade::Manager::ExpireRoute	tests/GameCore/Player/Trade.cpp expiration, city_yields	implemented	Post and cleanup subscribers supplied.
+0x2c065d0	GameCore::Trade::Manager::UpdateCitiesAlongPath	tests/GameCore/Player/Trade.cpp expiration, tests/GameCore/City/Transfer.cpp tradeLifecycle	implemented	-
+0x2c06870	GameCore::Trade::Manager::ExpireRoute	tests/GameCore/Player/Trade.cpp expiration, city_yields, tests/GameCore/City/Transfer.cpp tradeLifecycle	implemented	Post and cleanup subscribers supplied.
 0x2c06c10	GameCore::Trade::Manager::HasOutgoingRoute(CityID, CityID)	tests/GameCore/Player/Trade.cpp eligibility, preview	implemented	-
 0x2c06c60	GameCore::Trade::Manager::CleanupRemovedRoute	tests/GameCore/Player/Trade.cpp expiration	implemented	Emit both city IDs and reason == 0 after relocation and before road connectivity. Excludes logging and presentation.
 0x2c070d0	GameCore::Trade::Manager::CancelRoute	tests/GameCore/Player/Trade.cpp expiration, city_yields	implemented	-

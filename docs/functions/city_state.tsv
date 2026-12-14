@@ -16,7 +16,7 @@ rva	implementation	test	status	limits
 0x200de00	GameCore::City::Instance::GetGold	tests/GameCore/City/Instance.cpp test_components	implemented	Treasury rates require initialized yield rules.
 0x20216e0	GameCore::City::Instance::SetAiController	tests/GameCore/City/Instance.cpp identifiers	implemented	Stores the external controller ID only.
 0x20de150	GameCore::City::Instance::GetCulture	tests/GameCore/City/Instance.cpp test_components	implemented	-
-0x20e0360	GameCore::City::Instance::GetTrade	tests/GameCore/City/Instance.cpp test_components	implemented	Local city trade component. Global trade manager synchronization supplied.
+0x20e0360	GameCore::City::Instance::GetTrade	tests/GameCore/City/Instance.cpp test_components	implemented	Returns the city-owned m_kTrade auto variable value.
 0x21d52f0	GameCore::City::Instance::GetCombat	tests/GameCore/City/Instance.cpp test_components	implemented	-
 0x24202c0	GameCore::City::Instance::ChangeBuildingProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
 0x24202f0	GameCore::City::Instance::ChangeDistrictProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.

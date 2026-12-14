@@ -6,6 +6,7 @@
 
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/City/Growth.hpp"
+#include "GameCore/City/Trade.hpp"
 #include "GameCore/Trade/Movement.hpp"
 #include "GameCore/Unit/Trade.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
@@ -27,7 +28,7 @@ struct CityYields;
 namespace GameCore { class Random; }
 namespace Simulation::Research { struct BoostWorld; }
 namespace GameCore::Game { struct Signals; }
-namespace GameCore::City { struct Resources; }
+namespace GameCore::City { struct Resources; struct Placement; }
 namespace Simulation::Religion { struct ReligionStats; }
 namespace GameCore::City { struct Religion; }
 
@@ -276,95 +277,7 @@ struct Plot {
     std::optional<Nodes> portal{};
 };
 
-struct LocalPlot {
-    CityID owner = no_city;
-    Int terrain = -1, improvement = -1;
-};
-
-struct CityRates {
-    Int domestic = 0, international = 0;
-    Int give_domestic = 0, give_foreign = 0, receive_foreign = 0;
-    Int domestic_bonus = 0, domestic_destination_strategic = 0;
-    Int foreign_bonus = 0, foreign_luxury = 0, foreign_strategic = 0;
-    Int foreign_destination_luxury = 0, foreign_destination_strategic = 0;
-    Int per_foreign_route = 0, per_major_partner = 0;
-};
-
 }
-
-namespace GameCore::City {
-
-struct Trade {
-    Simulation::Trade::CityID key;
-    Simulation::Trade::Int plot = -1;
-    bool delayed_death = false;
-    Simulation::Trade::Int continent = -1, foreign_routes = 0;
-    std::vector<bool> posts{};
-    std::map<Simulation::Trade::Int, Simulation::Trade::Int> districts{}; // GetNumDistrictsOfType(type, true, false)
-    Simulation::Trade::Int specialties = 0, bonus = 0, strategic = 0, luxury = 0;
-    std::map<Simulation::Trade::Int, Simulation::Trade::Int> followers{};
-    std::vector<Simulation::Trade::LocalPlot> hexspace{};
-    std::vector<Simulation::Trade::CityRates> rates{}; // One row per yield, all amounts in signed Q8.
-
-    const Religion* religion = nullptr;
-    const Resources* resources = nullptr;
-
-    Trade();
-    Trade(Simulation::Trade::CityID parent, Simulation::Trade::Int plot = -1, Simulation::Trade::Int yields = 6);
-    void InitializeLists(Simulation::Trade::Int yields);
-    void Initialize(Simulation::Trade::CityID parent, Simulation::Trade::Int yields);
-    Simulation::Trade::CityID GetCity() const;
-    Simulation::Trade::Int CountOutgoingRoutes(const GameCore::Trade::Manager* game) const;
-    Simulation::Trade::Int CountIncomingRoutes(const GameCore::Trade::Manager* game) const;
-    void IterateIncomingRoutes(const GameCore::Trade::Manager* game, const std::function<void(const GameCore::Trade::Route&)>& visit) const;
-    Simulation::Trade::Int GetFlatYieldBonusToOthersForDomestic(Simulation::Trade::Int yield) const;
-    void ChangeFlatYieldBonusToOthersForDomestic(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-    Simulation::Trade::Int GetFlatYieldBonusToOthers(Simulation::Trade::Int yield) const;
-    void ChangeFlatYieldBonusToOthers(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-    Simulation::Trade::Int GetFlatYieldBonusFromOthers(Simulation::Trade::Int yield) const;
-    void ChangeFlatYieldBonusFromOthers(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-    Simulation::Trade::Int GetFlatYieldBonusForDomestic(Simulation::Trade::Int yield) const;
-    void ChangeFlatYieldBonusForDomestic(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-    Simulation::Trade::Int GetFlatYieldBonusForInternational(Simulation::Trade::Int yield) const;
-    void ChangeFlatYieldBonusForInternational(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-    Simulation::Trade::Int GetYieldPerLocalBonusResourceForDomestic(Simulation::Trade::Int yield) const;
-    void ChangeYieldPerLocalBonusResourceForDomestic(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-    Simulation::Trade::Int GetYieldPerLocalBonusResourceForInternational(Simulation::Trade::Int yield) const;
-    void ChangeYieldPerLocalBonusResourceForInternational(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-    Simulation::Trade::Int GetYieldPerDestinationLuxuryResourceForInternational(Simulation::Trade::Int yield) const;
-    void ChangeYieldPerDestinationLuxuryResourceForInternational(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-    Simulation::Trade::Int GetYieldPerLocalLuxuryResourceForInternational(Simulation::Trade::Int yield) const;
-    void ChangeYieldPerLocalLuxuryResourceForInternational(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-    Simulation::Trade::Int GetYieldPerDestinationStrategicResourceForDomestic(Simulation::Trade::Int yield) const;
-    void ChangeYieldPerDestinationStrategicResourceForDomestic(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-    Simulation::Trade::Int GetYieldPerDestinationStrategicResourceForInternational(Simulation::Trade::Int yield) const;
-    void ChangeYieldPerDestinationStrategicResourceForInternational(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-    Simulation::Trade::Int GetYieldPerLocalStrategicResourceForInternational(Simulation::Trade::Int yield) const;
-    void ChangeYieldPerLocalStrategicResourceForInternational(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-    Simulation::Trade::Int GetYieldPerMajorTradePartner(Simulation::Trade::Int yield) const;
-    void ChangeYieldPerMajorTradePartner(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-    Simulation::Trade::Int GetNumForeignRoutesPassingThrough() const;
-    void ChangeYieldFromForeignRoutesPassingThrough(Simulation::Trade::Int yield, Simulation::Trade::Int delta);
-
-    void IterateOutgoingRoutes(const GameCore::Trade::Manager* game, const std::function<void(const GameCore::Trade::Route&)>& visit) const;
-    bool HasActiveTradingPost(Simulation::Trade::Int owner, const GameCore::Trade::Manager& game) const;
-    bool HasInactiveTradingPost(Simulation::Trade::Int owner, const GameCore::Trade::Manager& game) const;
-    void SetHasConstructedTradingPost(Simulation::Trade::Int owner, bool value, GameCore::Trade::Manager* game);
-    void ChangeNumForeignRoutesPassingThrough(Simulation::Trade::Int delta);
-
-public:
-    // XP2 declaration 0x20e0370
-    static void Construct(const GameCore::City::Trade &);
-    // XP2 declaration 0x28b3840
-    GameCore::City::Trade & Assign(const GameCore::City::Trade &);
-    // XP2 declaration 0x28c7c20
-    void Destruct();
-    // XP2 declaration 0x28c8850
-    // DWARF: AutoVariableString toString() const;
-    AutoVariableString toString() const;
-};
-
-} // namespace GameCore::City
 
 namespace Simulation::Trade {
 
@@ -609,7 +522,15 @@ struct Manager {
     bool place_roads = false;
     Simulation::Trade::Efficiency efficiency{};
     std::map<Simulation::Trade::Int, GameCore::Player::Trade> players{};
-    std::vector<GameCore::City::Trade> cities{}; // Alive player and city list order for cache work.
+    // A bound game resolves components through the city roster, including after transfers.
+    // Standalone graph scenarios supply their own endpoints.
+    std::vector<GameCore::City::Trade> cities{};
+    GameCore::City::Placement* city_roster = nullptr;
+    void Bind(GameCore::City::Placement&);
+    const GameCore::City::Trade* FindCityTrade(Simulation::Trade::CityID) const;
+    const GameCore::City::Trade* CityTradeAt(int plot) const;
+    std::vector<const GameCore::City::Trade*> CityTrades() const;
+    GameCore::City::Trade* EditCityTrade(Simulation::Trade::CityID);
     std::map<Simulation::Trade::Int, Simulation::Trade::Plot> plots{};
     std::vector<Simulation::Trade::DistrictRow> district_rows{};
     Graph graph{};
@@ -693,7 +614,7 @@ struct Manager {
     void CleanupRemovedRoute(const CityRouteInfo& info, bool relocate, Simulation::Trade::Int reason);
     void RelocateTrader(GameCore::Unit::Trade* unit, Simulation::Trade::Int preferred);
     Simulation::Trade::Int GetEarliestEndTurnForRoute(Simulation::Trade::Int start) const;
-    GameCore::City::Trade* GetNearestPlayerCity(Simulation::Trade::Int owner, Simulation::Trade::Int plot, Simulation::Trade::Int radius);
+    const GameCore::City::Trade* GetNearestPlayerCity(Simulation::Trade::Int owner, Simulation::Trade::Int plot, Simulation::Trade::Int radius);
     void MoveTo(GameCore::Unit::Trade& unit, Simulation::Trade::Int destination, const std::function<void()>& finish_formation = {});
 
     bool HasActiveRoute(const GameCore::Map::IInstance::Plot& plot) const;

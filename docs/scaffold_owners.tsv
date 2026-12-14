@@ -154,7 +154,7 @@ GameCore::City::Power	GameCore/City/Turn	GameCore::City::Power	City_Power.h:111	
 GameCore::City::Religion	GameCore/Player/Religion	GameCore::City::Religion	City_Religion.h:78	GameCore/Player/Religion GameCore/Unit/Operations/ReligiousActions GameCore/Unit/HealthModifiers
 GameCore::City::Resources	GameCore/City/Founding	GameCore::City::Resources	City_Resources.h:27	GameEffects/Effects/Resources GameCore/Player/Resources GameCore/City/Growth GameCore/City/Yields GameCore/City/Transfer
 GameCore::City::TemporaryPowerSource	GameCore/City/Turn	GameCore::City::TemporaryPowerSource	City_Power.h:48	GameCore/City/Power
-GameCore::City::Trade	GameCore/Player/Trade	GameCore::City::Trade	City_Trade.h:31	GameCore/Player/Trade GameCore/City/Yields
+GameCore::City::Trade	GameCore/City/Trade	GameCore::City::Trade	City_Trade.h:31	GameCore/City/Trade
 GameCore::Combat::Manager	GameCore/Combat/Ranged	GameCore::Combat::Manager	Combat_Manager.h:45	GameCore/Combat/Ranged GameCore/Combat/Melee GameCore/City/Commands/RangeAttack GameCore/Combat/AirAttack GameCore/Unit/Movement GameCore/Unit/Operations/Pillage GameCore/Unit/Operations/CoastalRaid GameCore/Combat/Manager GameCore/Unit/Operations/Deploy
 GameCore::Combat::Results	GameCore/Combat/Results	GameCore::Combat::Results	Combat_Results.h:264	GameCore/Combat/Results GameCore/Combat/Melee GameCore/City/Commands/RangeAttack
 GameCore::Configuration::Game::Instance	GameCore/Game/Initialization	GameCore::Configuration::Game::Instance	Configuration_Game.h:70	GameCore/Game/Initialization GameCore/Configuration/Game/Resolver Serialization/TurnStream GameCore/Player/Instance

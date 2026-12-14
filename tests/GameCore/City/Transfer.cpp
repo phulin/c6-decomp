@@ -929,6 +929,50 @@ void forecast() {
           predict() == 25600 && !f.gameplay.calls, "new owner and hypothetical founder are distinct");
 }
 
+void tradeLifecycle() {
+    Fixture f;
+    auto& origin = f.create(0, center, true);
+    auto& target = f.create(1, {23, 10});
+    const auto from = origin.key, to = target.key;
+    const auto start = origin.GetTrade().plot, end = target.GetTrade().plot;
+    GameCore::Trade::Manager routes{f.map};
+    routes.Bind(f.cities);
+    for (int id : {0, 1, 2}) routes.players[id].Initialize(id, true, {routes.yield_count, 10, 9});
+    auto& player = routes.players[0];
+    player.met.insert(1);
+    player.capacity = 1;
+    player.revealed = {start, end};
+    player.units.emplace_back(Trade::UnitID{0, 262147}, start);
+    routes.graph.AddPath(from, to, {start, end});
+    auto& field = target.archive.variables.at(57);
+    field.dirty = false;
+    check(field.name == "m_kTrade" && field.value == &target.GetTrade() &&
+          routes.FindCityTrade(to) == &target.GetTrade() && routes.CityTradeAt(end) == &target.GetTrade(),
+          "route endpoint is the live archive field");
+    check(routes.StartRoute(player.units.front(), from, to, -1) && field.dirty &&
+          target.GetTrade().GetNumForeignRoutesPassingThrough() == 1 &&
+          origin.GetTrade().CountOutgoingRoutes(&routes) == 1 && target.GetTrade().CountIncomingRoutes(&routes) == 1,
+          "route creation edits the recipient archive");
+    field.dirty = false;
+    routes.ExpireRoute(from, to);
+    check(field.dirty && !target.GetTrade().GetNumForeignRoutesPassingThrough() &&
+          origin.GetTrade().HasActiveTradingPost(0, routes) && target.GetTrade().HasActiveTradingPost(0, routes),
+          "expiration creates both posts and removes the passing route");
+    target.EditTrade().ChangeFlatYieldBonusForDomestic(GameCore::YieldTypes{0}, GameCore::FixedPoint::FromRaw(511));
+    check(routes.StartRoute(player.units.front(), from, to, -1), "restart before transfer");
+    bool cancelled = false;
+    routes.effects.ended = [&](const GameCore::Trade::Route&, bool completed) {
+        cancelled = !completed && routes.FindCityTrade(to) == &target.GetTrade() &&
+                    !target.GetTrade().GetNumForeignRoutesPassingThrough();
+    };
+    auto* recipient = f.world.Transfer(target, 2, cultural);
+    check(recipient && cancelled && !routes.HasOutgoingRoute(from, to) && !routes.FindCityTrade(to) &&
+          routes.CityTradeAt(end) == &recipient->GetTrade() && &recipient->GetTrade().GetCity() == recipient &&
+          !recipient->GetTrade().m_vbConstructedTradingPosts[0] &&
+          !recipient->GetTrade().GetFlatYieldBonusForDomestic(GameCore::YieldTypes{0}).raw && !recipient->GetTrade().GetNumForeignRoutesPassingThrough(),
+          "transfer cancels before erasure and creates a fresh city component");
+}
+
 void transferCityBuild() {
     Fixture f;
     Player recipient{f.world, 1};
@@ -3142,6 +3186,7 @@ int main() {
         destroy_by_district();
         loyalty();
         forecast();
+        tradeLifecycle();
         transferCityBuild();
         transfer();
         transfer_culture();

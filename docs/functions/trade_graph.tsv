@@ -70,7 +70,7 @@ rva	implementation	test	status	limits
 0x2c0bf50	GameCore::Trade::Manager::DestroyEdge	tests/GameCore/Player/Trade.cpp graph_archives	implemented	Explicit manager replaces global game lookup.
 0x2c0bf70	GameCore::Trade::Manager::EdgeVertexesChanged	tests/GameCore/Player/Trade.cpp graph_archives	implemented	Archive owner supplies the live graph in place of global game lookup.
 0x2c0c1d0	GameCore::Trade::Manager::OnUnitDestroyed	tests/GameCore/Player/Trade.cpp destruction	implemented	Live unit and owner flags. Host supplies destroy event.
-0x2c0c2d0	GameCore::Trade::Manager::OnCityDestroyed	tests/GameCore/Player/Trade.cpp destruction	implemented	City and unit roster order, placement and operation callbacks. Horizontal wrapping map.
+0x2c0c2d0	GameCore::Trade::Manager::OnCityDestroyed	tests/GameCore/Player/Trade.cpp destruction, tests/GameCore/City/Transfer.cpp tradeLifecycle	implemented	Bound placement receives the game destruction signal before erasure, including during transfer. Standalone graph scenarios supply destruction events. Placement and operation callbacks supplied.
 0x2c0c600	GameCore::Trade::Manager::OnPlayerDestroyed	tests/GameCore/Player/Trade.cpp destruction	implemented	Host supplies destroy event before dropping player roster.
 0x2c0c690	GameCore::Trade::Manager::OnWarDeclared	tests/GameCore/Player/Trade.cpp lifecycle, recorded_interruption	implemented	Storage order within each direction. External event relay. Archived position and RNG fields only.
 0x2c0c8d0	GameCore::Trade::Manager::GetTempRoute	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	-

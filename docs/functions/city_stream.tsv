@@ -66,6 +66,6 @@ rva	implementation	test	status	limits
 0x28c6190	Simulation::CityStream::WriteResources	tests/Serialization/CityStream.cpp economy	implemented	Writes the parent component ID before local modifiers.
 0x28c6270	Simulation::CityStream::ReadResources	tests/Serialization/CityStream.cpp economy, tests/Serialization/PlayerCitiesStream.cpp resource_parent	implemented	Resolves the staged city or its bound roster by owner and low 16-bit slot. Unresolved parents stay null. Tested on XP2 version 10.
 0x28c71e0	Simulation::CityStream::Write(GameCore::City::Trade)	tests/Serialization/CityStream.cpp trade_and_combat	implemented	Posts, foreign routes and fourteen yield arrays.
-0x28c73f0	Simulation::CityStream::Read(GameCore::City::Trade)	tests/Serialization/CityStream.cpp trade_and_combat	implemented	Resizes live rates first and restores arrays in version order.
+0x28c73f0	Simulation::CityStream::Read(GameCore::City::Trade)	tests/Serialization/CityStream.cpp trade_and_combat	implemented	Resizes the fourteen EASTL vectors and restores hash-indexed Q8 arrays in stream order without replacing the parent. Inline post list supports up to 64 player slots.
 0x2d4e3c0	Simulation::MessageStream::WriteText	tests/Serialization/CityStream.cpp building_names	implemented	Current format with six tags and one name per named argument. Bounded recursion. No rendering.
 0x2d4e6e0	Simulation::MessageStream::ReadText	tests/Serialization/CityStream.cpp building_names	implemented	Current writer form only. Retains tag zero and raw numeric payloads without evaluating the arguments.

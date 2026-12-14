@@ -25,8 +25,8 @@ Int index(const GameCore::Map::IInstance& map, PlotCoord location) {
 Trade::CityID city_at(const GameCore::Trade::Manager& game, PlotCoord location) {
     const auto plot = index(game.map, location);
     if (plot == -1) return Trade::no_city;
-    const auto city = std::ranges::find(game.cities, plot, &GameCore::City::Trade::plot);
-    return city == game.cities.end() ? Trade::no_city : city->key;
+    const auto* city = game.CityTradeAt(plot);
+    return city ? city->key : Trade::no_city;
 }
 
 GameCore::Unit::Trade& component(World& world, Trade::UnitID key) {
@@ -155,7 +155,7 @@ bool plunder(World& world, Actor& actor, bool xp2) {
 } // namespace
 
 bool World::Register(Registry& registry, GameCore::XP2::Unit::Commands::Manager& commands) {
-    if (!trade.game_signals) trade.game_signals = &units.grants.game.GetSignals();
+    trade.Bind(units);
     if (!trade.effects.placement) {
         trade.effects.placement = [this](GameCore::Unit::Trade& trader, Int destination, Int) {
             auto& grants = units.grants;

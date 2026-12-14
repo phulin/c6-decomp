@@ -484,20 +484,37 @@ void buildings_test() {
 
 void trade_and_combat() {
     Fixture a, b;
-    auto& t = a.r.trade;
-    t.posts[21] = true;
-    t.foreign_routes = 3;
-    t.rates[3].per_foreign_route = 10;
-    t.rates[1].per_major_partner = -100;
-    t.rates[2].domestic_bonus = 41;
+    auto& t = a.r.EditTrade();
+    t.m_vbConstructedTradingPosts[21] = true;
+    t.m_iNumForeignRoutesPassingThrough = 3;
+    t.m_axYieldFromForeignRoutesPassingThrough[3].raw = 10;
+    t.m_axYieldPerMajorTradePartner[1].raw = -100;
+    t.m_axYieldPerLocalBonusResourceForDomestic[2].raw = 41;
     auto bytes = save(t);
+    GameCore::City::Trade assigned;
+    {
+        const GameCore::City::Trade snapshot(t);
+        assigned.InitializeLists(2);
+        assigned = snapshot;
+        check(&snapshot.GetCity() == &a.r && &assigned.GetCity() == &a.r &&
+              snapshot.m_vbConstructedTradingPosts.data() != t.m_vbConstructedTradingPosts.data() &&
+              assigned.m_vbConstructedTradingPosts.data() != snapshot.m_vbConstructedTradingPosts.data() &&
+              assigned.m_axYieldPerMajorTradePartner.data() != snapshot.m_axYieldPerMajorTradePartner.data(),
+              "trade copies keep the parent and own their post and yield storage");
+        t.ChangeYieldPerMajorTradePartner(GameCore::YieldTypes{1}, GameCore::FixedPoint::FromRaw(200));
+        t.SetHasConstructedTradingPost(21, false, nullptr);
+        check(save(snapshot) == bytes && save(t) != bytes, "copy survives source mutation");
+    }
+    check(save(assigned) == bytes && assigned.GetYieldFromForeignRoutesPassingThrough(GameCore::YieldTypes{3}).raw == 30,
+          "assignment survives snapshot destruction");
     check(bytes.size() == 76 + 14 * 52 && bytes[29] == 1, "post vector and fourteen trade arrays");
-    load(bytes, b.r.trade);
-    check(b.r.trade.posts[21] && b.r.trade.rates[2].domestic_bonus == 41 &&
-          b.r.trade.rates[3].per_foreign_route == 10 && b.r.trade.rates[1].per_major_partner == -100,
+    load(bytes, b.r.EditTrade());
+    check(&b.r.GetTrade().GetCity() == &b.r && save(b.r.GetTrade()) == bytes &&
+          b.r.GetTrade().m_vbConstructedTradingPosts[21] && b.r.GetTrade().m_axYieldPerLocalBonusResourceForDomestic[2].raw == 41 &&
+          b.r.GetTrade().m_axYieldFromForeignRoutesPassingThrough[3].raw == 10 && b.r.GetTrade().m_axYieldPerMajorTradePartner[1].raw == -100,
           "trade yield rates");
-    load(words({1}), b.r.trade);
-    check(!b.r.trade.rates[1].per_major_partner && !b.r.trade.foreign_routes, "v1 rate defaults");
+    load(words({1}), b.r.EditTrade());
+    check(!b.r.GetTrade().m_axYieldPerMajorTradePartner[1].raw && !b.r.GetTrade().m_iNumForeignRoutesPassingThrough, "v1 rate defaults");
     auto& c = a.r.turn.combat;
     c.outer_strength = 3;
     c.hit_points_modifier = -4;
@@ -635,7 +652,7 @@ void instance() {
     b.r.queue.effects.new_front[1] = [&] { two.Get(5); return true; };
     r.plot_state.allowed_improvements = {0};
     r.population_unit_created = {-1};
-    r.trade.rates[3].per_major_partner = 48;
+    r.EditTrade().m_axYieldPerMajorTradePartner[3].raw = 48;
     r.yields->effects[4].powered_row_bonus = 7;
     a.transfer.activation.just_conquered_from = 5;
     a.transfer.activation.just_rebelled_from = 3;
@@ -660,12 +677,12 @@ void instance() {
     load(bytes, b.state);
     check(dst.archive_id == dst.GetComponentID().GetBits() && !dst.yields->cache[0] &&
           dst.key == dst.plot_state.key && dst.view.location == dst.identity.location &&
-          dst.trade.plot == 502 && dst.trade.key == dst.key && dst.queue.parent == &dst &&
+          dst.GetTrade().plot == 502 && dst.GetTrade().key == dst.key && dst.queue.parent == &dst &&
           dst.turn_manager.state == &dst.turn && &dst.turn.queue == &dst.queue &&
           dst.identity.capital && dst.original_capital && dst.name == "Delta" &&
           dst.population_unit_created[0] == -1 && dst.plot_state.allowed_improvements[0] == 0 &&
           b.transfer.activation.just_conquered_from == 5 && b.transfer.activation.just_rebelled_from == 3 &&
-          dst.yields->effects[3].per_major_partner_q8 == 48 && dst.yields->effects[4].powered_row_bonus == 7,
+          dst.yields->trade == &dst.GetTrade() && dst.GetTrade().GetYieldPerMajorTradePartner(GameCore::YieldTypes{3}).raw == 48 && dst.yields->effects[4].powered_row_bonus == 7,
           "live owner, view and manager bindings");
     same(bytes, save(b.state));
     check(one.seed == 412 && two.seed == 412 && !one.calls && !two.calls &&
@@ -822,7 +839,7 @@ void versions() {
     codec.production.Write(children, r.queue);
     codec.WriteBuildings(children, source.state);
     codec.Write(children, r.turn.combat);
-    codec.Write(children, r.trade);
+    codec.Write(children, r.GetTrade());
     for (Hash v = 1; v <= 51; ++v) {
         auto data = words({v, 65536, 18, 11, 0, 4});
         auto word = [&](Hash first, Hash value = 0) { if (v >= first) data += words({value}); };

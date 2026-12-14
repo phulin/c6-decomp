@@ -243,8 +243,10 @@ void CheckBase() {
     Check(y.CalculateYieldFromDistricts(production).Value() == 9 * 256, "extra times district count");
     row.per_district = -1;
     Check(y.CalculateYieldFromDistricts(production).Value() == 3 * 256, "no negative per district");
-    row.per_foreign_route_q8 = 11;
-    y.foreign_routes = 3;
+    GameCore::City::Trade trade{f.state.key};
+    trade.ChangeYieldFromForeignRoutesPassingThrough(GameCore::YieldTypes{production}, GameCore::FixedPoint::FromRaw(11));
+    trade.ChangeNumForeignRoutesPassingThrough(3);
+    y.trade = &trade;
     Check(y.GetYieldFromOutgoingTradeRoutes(production) == 0
         && y.GetYieldFromIncomingTradeRoutes(production) == 0
         && y.GetYieldFromForeignRoutesPassingThrough(production) == 33
@@ -265,15 +267,14 @@ void CheckBase() {
           routes.StartRoute(routes.players[1].units.front(), other, f.state.key, -1), "two active routes");
     routes.graph.EditEdge(0)->route.AdjustOriginYieldAmount(production, 77);
     routes.graph.EditEdge(1)->route.AdjustOriginYieldAmount(production, -8);
-    routes.cities[0].foreign_routes = 3;
-    routes.cities[0].ChangeYieldFromForeignRoutesPassingThrough(production, 11);
+    routes.cities[0].m_iNumForeignRoutesPassingThrough = 3;
+    routes.cities[0].ChangeYieldFromForeignRoutesPassingThrough(GameCore::YieldTypes{production}, GameCore::FixedPoint::FromRaw(11));
     routes.Bind(y);
     Check(y.GetYieldFromOutgoingTradeRoutes(production) == 77 &&
           y.GetYieldFromIncomingTradeRoutes(production) == -8, "outgoing and incoming amounts");
-    y.major_partners = 2;
-    row.per_major_partner_q8 = -1;
+    routes.cities[0].ChangeYieldPerMajorTradePartner(GameCore::YieldTypes{production}, GameCore::FixedPoint::FromRaw(-1));
     Check(y.GetYieldFromMajorTradePartners(production) == 0, "nonpositive partner bonus");
-    row.per_major_partner_q8 = 100;
+    routes.cities[0].ChangeYieldPerMajorTradePartner(GameCore::YieldTypes{production}, GameCore::FixedPoint::FromRaw(201));
     Check(y.GetYieldFromMajorTradePartners(production) == 200, "fractional partner bonus");
     y.local_resources = {0, -1, 1, 3};
     row.per_resource_count = 2;

@@ -543,7 +543,7 @@ In& CityStream::ReadResources(In& in, Record& record) const {
             r.area.emplace(*parent, record.yields->rules, plots);
         else
             r.area.reset();
-        record.trade.resources = r.area ? &r : nullptr;
+        record.EditTrade().resources = r.area ? &r : nullptr;
         record.growth.amenities.area = r.area ? &*r.area : nullptr;
     }
     if (r.area) r.area->improvements = rules;
@@ -780,22 +780,34 @@ In& CityStream::Read(In& in, GameCore::City::Combat& c) const {
 }
 
 namespace {
-using Rates = Trade::CityRates;
-constexpr struct { Id first; Id Rates::*field; } trade_rates[]{
-    {10, &Rates::give_domestic}, {4, &Rates::give_foreign}, {4, &Rates::receive_foreign},
-    {5, &Rates::domestic_bonus}, {5, &Rates::foreign_bonus}, {6, &Rates::foreign_destination_luxury},
-    {7, &Rates::domestic_destination_strategic}, {7, &Rates::foreign_destination_strategic},
-    {8, &Rates::domestic}, {8, &Rates::international}, {9, &Rates::per_foreign_route},
-    {11, &Rates::foreign_luxury}, {11, &Rates::foreign_strategic}, {12, &Rates::per_major_partner}
+using CityTrade = GameCore::City::Trade;
+constexpr struct {
+    Id first;
+    eastl::vector<GameCore::FixedPoint> CityTrade::*field;
+} trade_rates[]{
+    {10, &CityTrade::m_axFlatYieldBonusToOthersForDomestic},
+    {4, &CityTrade::m_axFlatYieldBonusToOthers},
+    {4, &CityTrade::m_axFlatYieldBonusFromOthers},
+    {5, &CityTrade::m_axYieldPerLocalBonusResourceForDomestic},
+    {5, &CityTrade::m_axYieldPerLocalBonusResourceForInternational},
+    {6, &CityTrade::m_axYieldPerDestinationLuxuryResourceForInternational},
+    {7, &CityTrade::m_axYieldPerDestinationStrategicResourceForDomestic},
+    {7, &CityTrade::m_axYieldPerDestinationStrategicResourceForInternational},
+    {8, &CityTrade::m_axFlatYieldBonusForDomestic},
+    {8, &CityTrade::m_axFlatYieldBonusForInternational},
+    {9, &CityTrade::m_axYieldFromForeignRoutesPassingThrough},
+    {11, &CityTrade::m_axYieldPerLocalLuxuryResourceForInternational},
+    {11, &CityTrade::m_axYieldPerLocalStrategicResourceForInternational},
+    {12, &CityTrade::m_axYieldPerMajorTradePartner},
 };
 } // namespace
 
 // Linux XP2 RVA 0x28c71e0
 Out& CityStream::Write(Out& out, const GameCore::City::Trade& t) const {
     put(out, 12);
-    write_list(out, t.posts, [&](bool post) { put(out, post); });
-    put(out, t.foreign_routes);
-    for (const auto& rate : trade_rates) write_array(out, yields, t.rates, rate.field);
+    write_list(out, t.m_vbConstructedTradingPosts, [&](bool post) { put(out, post); });
+    put(out, t.m_iNumForeignRoutesPassingThrough);
+    for (const auto& rate : trade_rates) write_array(out, yields, t.*rate.field, &GameCore::FixedPoint::raw);
     return out;
 }
 
@@ -803,11 +815,14 @@ Out& CityStream::Write(Out& out, const GameCore::City::Trade& t) const {
 In& CityStream::Read(In& in, GameCore::City::Trade& t) const {
     t.InitializeLists(Id(yields.size()));
     Version v(in);
-    if (v.number >= 2) read_list(in, t.posts, [&] { return take<bool>(in); });
-    v.since(3, t.foreign_routes);
+    if (v.number >= 2) {
+        t.m_vbConstructedTradingPosts.resize(take<Hash>(in));
+        for (auto& post : t.m_vbConstructedTradingPosts) post = take<bool>(in);
+    }
+    v.since(3, t.m_iNumForeignRoutesPassingThrough);
     for (const auto& [first, field] : trade_rates) {
-        if (v.number >= first) read_array(in, yields, t.rates, field);
-        else for (auto& row : t.rates) row.*field = 0;
+        if (v.number >= first) read_array(in, yields, t.*field, &GameCore::FixedPoint::raw);
+        else for (auto& value : t.*field) value = 0;
     }
     return in;
 }
@@ -1011,7 +1026,7 @@ Out& CityStream::Write(Out& out, const State& state) const {
     production.Write(out, r.queue);
     WriteBuildings(out, state);
     Write(out, r.turn.combat);
-    Write(out, r.trade);
+    Write(out, r.GetTrade());
     Write(out, c);
     Write(out, r.turn.power);
     if (write_map) write_map(out, MapKind::properties, r);
@@ -1046,9 +1061,9 @@ void CityStream::LoadArchive(In& in, State& state) const {
     header.m_priority = priority;
     c.location = r.view.location = location;
     c.owner = a.owner = owner;
-    p.key = r.trade.key = r.key;
+    p.key = r.EditTrade().key = r.key;
     const auto* center = location.IsValid() ? production.map.GetPlot(location) : nullptr;
-    p.center = r.trade.plot = center ? center->index : -1;
+    p.center = r.EditTrade().plot = center ? center->index : -1;
     get(in, c.original_owner);
     if (read_map) {
         read_map(in, MapKind::attributes, r);
@@ -1060,7 +1075,6 @@ void CityStream::LoadArchive(In& in, State& state) const {
     get(in, r.queue.effects.delayed_death, c.owner_before_occupation, c.liberator, r.city_build_ai_id,
         r.city.population, c.capital, r.original_capital, state.transfer.transferring, r.transfer,
         a.just_conquered_from, a.just_rebelled_from, r.last_barbarian_invasion, c.occupied);
-    r.trade.delayed_death = r.IsDelayedDeath();
     y.capital = c.capital;
     r.growth.amenities.city_id = id;
     for (auto& penalty : r.last_warmonger_penalty) get(in, penalty);
@@ -1098,12 +1112,8 @@ void CityStream::LoadArchive(In& in, State& state) const {
     LoadCitizens(in, r.citizens);
     ReadBuildings(in, state);
     ReadResources(in, r);
-    Read(in, r.trade);
-    y.foreign_routes = r.trade.foreign_routes;
-    for (std::size_t i = 0; i < y.effects.size(); ++i) {
-        y.effects[i].per_foreign_route_q8 = r.trade.rates[i].per_foreign_route;
-        y.effects[i].per_major_partner_q8 = r.trade.rates[i].per_major_partner;
-    }
+    Read(in, r.EditTrade());
+    y.trade = &r.GetTrade();
     production.Read(in, r.queue);
     get(in, r.controller_id, r.founded, r.turn.combat.attacks_per_turn, r.great_person_bonus_percent,
         r.settler_consume_pop);
@@ -1128,10 +1138,10 @@ In& CityStream::Read(In& in, State& state) const {
     // The native children use their parent directly. Keep the local copied
     // keys current, deferring the archive ID and yield cache until the tail.
     c.owner = a.owner = r.key.owner;
-    p.key = r.trade.key = r.key;
+    p.key = r.EditTrade().key = r.key;
     r.view.location = c.location;
     const auto* center = c.location.IsValid() ? production.map.GetPlot(c.location) : nullptr;
-    p.center = r.trade.plot = center ? center->index : -1;
+    p.center = r.EditTrade().plot = center ? center->index : -1;
     v.since(5, c.owner_before_occupation, r.key.owner);
     v.since(31, c.liberator, -1);
     get(in, r.city_build_ai_id, r.city.population, c.capital);
@@ -1155,7 +1165,6 @@ In& CityStream::Read(In& in, State& state) const {
     v.since(7, y.district.bonus);
     v.since(14, r.wonder_envoys);
     get(in, r.queue.effects.delayed_death);
-    r.trade.delayed_death = r.IsDelayedDeath();
     if (v.number >= 12) get(in, state.transfer.transferring);
     if (v.number >= 37 && v.number <= 44) {
         std::vector<Id> discarded;
@@ -1221,12 +1230,8 @@ In& CityStream::Read(In& in, State& state) const {
     production.Read(in, r.queue);
     ReadBuildings(in, state);
     Read(in, r.turn.combat);
-    Read(in, r.trade);
-    y.foreign_routes = r.trade.foreign_routes;
-    for (std::size_t i = 0; i < y.effects.size(); ++i) {
-        y.effects[i].per_foreign_route_q8 = r.trade.rates[i].per_foreign_route;
-        y.effects[i].per_major_partner_q8 = r.trade.rates[i].per_major_partner;
-    }
+    Read(in, r.EditTrade());
+    y.trade = &r.GetTrade();
     if (v.number >= 17) Read(in, c);
     a.transfer_player = c.transfer_player;
     y.loyalty_q8 = c.loyalty_q8;
