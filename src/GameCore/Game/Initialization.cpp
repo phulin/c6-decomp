@@ -3264,13 +3264,9 @@ const GameCore::AI::InfluenceMap& Instance::GetInfluenceMap() const {
     return *influence_map;
 }
 
-// XP2 pending 0x2421ef0
+// Linux XP2 RVA 0x2421ef0
 GameCore::Player::WMDs & Instance::EditWMDs() {
-    /* XP2 assembly
-    0x2421ef0: mov    rax,QWORD PTR [rdi+0x760]
-    0x2421ef7: ret
-    */
-    ::xp2::unimplemented(0x2421ef0);
+    return *m_pkWMDs;
 }
 
 // XP2 pending 0x24245b0

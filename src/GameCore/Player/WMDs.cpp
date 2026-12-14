@@ -1,4 +1,5 @@
 #include "GameCore/Player/WMDs.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/WMD.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -36,43 +37,12 @@ WMDs::WMDs(GameCore::Player::Instance * pkParent)
 // Linux XP2 RVA 0x2bc6140
 WMDs::~WMDs() = default;
 
-// XP2 pending 0x2bc6170
+// Linux XP2 RVA 0x2bc6170
 void WMDs::Initialize(GameCore::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x2bc6170: push   r14
-    0x2bc6172: push   rbx
-    0x2bc6173: push   rax
-    0x2bc6174: mov    rbx,rsi
-    0x2bc6177: mov    r14,rdi
-    0x2bc617a: mov    QWORD PTR [r14+0x98],rbx
-    0x2bc6181: mov    rdi,rbx
-    0x2bc6184: call   1f76070 <GameCore::Player::Instance::IsParticipant() const@plt>
-    0x2bc6189: test   al,al
-    0x2bc618b: je     2bc61b9
-    0x2bc618d: mov    rdi,rbx
-    0x2bc6190: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2bc6195: mov    rbx,rsp
-    0x2bc6198: xor    edx,edx
-    0x2bc619a: mov    ecx,0x29
-    0x2bc619f: mov    rdi,rbx
-    0x2bc61a2: mov    esi,eax
-    0x2bc61a4: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x2bc61a9: mov    rdi,rbx
-    0x2bc61ac: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x2bc61b1: mov    rdi,r14
-    0x2bc61b4: mov    rsi,rax
-    0x2bc61b7: jmp    2bc61c1
-    0x2bc61b9: mov    esi,0xffffffff
-    0x2bc61be: mov    rdi,r14
-    0x2bc61c1: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x2bc61c6: mov    rdi,r14
-    0x2bc61c9: call   1f256b0 <GameCore::Player::WMDs::Reset()@plt>
-    0x2bc61ce: add    rsp,0x8
-    0x2bc61d2: pop    rbx
-    0x2bc61d3: pop    r14
-    0x2bc61d5: ret
-    */
-    xp2::unimplemented(0x2bc6170);
+    m_pkParent = pkPlayer;
+    m_syncArchive.SetID(pkPlayer->IsParticipant() ?
+        ComponentID{static_cast<std::int16_t>(pkPlayer->GetID()), 0x29, 0}.GetBits() : UINT32_MAX);
+    Reset();
 }
 
 // Linux XP2 RVA 0x2bc61e0
@@ -82,13 +52,9 @@ void WMDs::Reset() {
     m_uiWMDArraySize.edit() = m_aiWMDs.m_value.size();
 }
 
-// XP2 pending 0x2bc6260
+// Linux XP2 RVA 0x2bc6260
 void WMDs::Uninitialize() {
-    /* XP2 assembly
-    0x2bc6260: mov    esi,0xffffffff
-    0x2bc6265: jmp    1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x2bc6260);
+    m_syncArchive.SetID(UINT32_MAX);
 }
 
 // XP2 pending 0x2bc6270

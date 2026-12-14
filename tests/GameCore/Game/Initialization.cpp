@@ -836,6 +836,7 @@ void test_player_lifetime() {
     };
     auto* p = game.AllocateInstance(2);
     events = p->events;
+    expect(p->m_pkWMDs && &p->EditWMDs() == &p->GetWMDs(), "owned inventory is visible at publication");
     expect(created == order && p->EditEvents() && p->EditEvents()->owner == p &&
            turn.turn_updates == 9 && turn.needs_activation && turn.valid,
            "event manager exists at publication and processor state survives");
@@ -848,7 +849,7 @@ void test_player_lifetime() {
     game.DeallocateInstance(2, nullptr);
     expect(released.empty() && !events.expired() && !handle.expired(), "rejected deallocation");
     game.DeallocateInstance(2, p);
-    expect(released == order && events.expired() && game.GetSignals().players_met.Empty() &&
+    expect(released == order && !p->m_pkWMDs && events.expired() && game.GetSignals().players_met.Empty() &&
            !game.GetPlayer(2) && !game.PlayerCount(), "raw disposal releases owned listeners");
     created.clear();
     expect(game.AllocateInstance(2) == p && created == order && p->EditEvents()->owner == p &&
@@ -3255,7 +3256,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x22805c0 StartEra::~StartEra
 
 // XP2 test 0x208ea90 Instance::GetEconomicAI
-// XP2 test 0x2421ef0 Instance::EditWMDs
 // XP2 test 0x24245b0 Instance::EditHeroes
 // XP2 test 0x265a690 Instance::GetHeroes
 // XP2 test 0x27a30a0 Instance::GetNameManager

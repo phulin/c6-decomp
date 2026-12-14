@@ -31,6 +31,8 @@
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/City/Training.hpp"
 #include "Serialization/MessageStream.hpp"
+#include "Serialization/GameStream.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "Serialization/PlayerStream.hpp"
 #include "Serialization/PlayerPropertyStream.hpp"
 
@@ -856,7 +858,7 @@ constexpr Kind manager_order[] = {
     Kind::trade, Kind::units, Kind::cities, Kind::names, Kind::diplomacy, Kind::districts,
     Kind::culture, Kind::espionage, Kind::resources, Kind::scoring, Kind::stats, Kind::techs,
     Kind::religion, Kind::formations, Kind::goody_hut, Kind::eras, Kind::great_people_points,
-    Kind::influence, Kind::quests, Kind::improvements, Kind::heroes, Kind::cultural_identity,
+    Kind::influence, Kind::quests, Kind::wmds, Kind::improvements, Kind::heroes, Kind::cultural_identity,
     Kind::treasury, Kind::turns, Kind::events
 };
 constexpr Kind startup_order[] = {
@@ -997,7 +999,10 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
     turn.blocking_state = 0;
     for (Simulation::Initialization::Kind kind : Simulation::Initialization::manager_order) {
         if (kind == Simulation::Initialization::Kind::events) events = std::make_shared<Simulation::Initialization::EventManager>(this);
-        else {
+        else if (kind == Simulation::Initialization::Kind::wmds) {
+            owned_wmds = std::make_unique<WMDs>(this);
+            m_pkWMDs = owned_wmds.get();
+        } else {
             if (game->player_lifecycle.construct) game->player_lifecycle.construct(kind, *this);
             if (kind == Simulation::Initialization::Kind::units)
                 if (auto* units = Simulation::Initialization::units_for(*this)) units->Construct();
@@ -1019,6 +1024,9 @@ void Instance::Destroy() {
         if (kind == Simulation::Initialization::Kind::events) {
             if (events.use_count() > 1) events->Uninitialize(true);
             events.reset();
+        } else if (kind == Simulation::Initialization::Kind::wmds) {
+            owned_wmds.reset();
+            m_pkWMDs = nullptr;
         } else {
             if (kind == Simulation::Initialization::Kind::units) {
                 if (auto* units = Simulation::Initialization::units_for(*this)) units->Destroy();
@@ -1127,6 +1135,12 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
             if (auto* manager = grants ? grants->hero_manager : nullptr; manager && manager->players.contains(id))
                 manager->players.at(id).Initialize(player);
             break;
+        case Kind::wmds: {
+            const auto* context = GameCore::Context::Globals::GetContext();
+            if (player.m_pkWMDs && context && &context->stream.game == this && context->GetDefinitions())
+                player.EditWMDs().Initialize(&player);
+            break;
+        }
         case Kind::quests:
             if (auto* quests = player.EditQuests(); quests && quests->parent)
                 quests->Initialize(*quests->parent, player.IsParticipant());
@@ -1228,6 +1242,9 @@ void Initializer::UninitializePlayerInstance(Id id) {
         case Kind::heroes:
             if (auto* manager = grants ? grants->hero_manager : nullptr; manager && manager->players.contains(id))
                 manager->players.at(id).Uninitialize();
+            break;
+        case Kind::wmds:
+            if (player.m_pkWMDs) player.EditWMDs().Uninitialize();
             break;
         case Kind::quests:
             if (auto* quests = player.EditQuests()) quests->Uninitialize();

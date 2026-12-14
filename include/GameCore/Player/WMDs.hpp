@@ -17,10 +17,8 @@ public:
     int GetWMDListSize() const;
     WMDs(GameCore::Player::Instance * pkParent);
     ~WMDs();
-    // XP2 declaration 0x2bc6170
     void Initialize(GameCore::Player::Instance * pkPlayer);
     void Reset();
-    // XP2 declaration 0x2bc6260
     void Uninitialize();
     // XP2 declaration 0x2bc6270
     void ChangeWeaponCount(GameCore::WMDTypes eWMD, int iDelta);

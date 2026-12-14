@@ -34,12 +34,13 @@ void checkProposePeaceEvaluator() {
     GameCore::AI::Diplomatic ai;
     GameCore::AI::Military military;
     GameCore::AI::Targets targets;
-    GameCore::Player::WMDs inventory(&owner);
+    owner.Construct(game, 0);
+    owner.ever_alive = true;
+    auto& inventory = owner.EditWMDs();
     auto row = std::make_unique<GameCore::Definition::WMD>();
     row->SetCollectionIndex(0);
     const_cast<GameCore::Definition::WMDCollection&>(GameCore::Definitions::GetWMDDefinitions()).push_back(std::move(row));
-    inventory.Reset();
-    owner.m_pkWMDs = &inventory;
+    inventory.Initialize(&owner);
     check(&owner.GetWMDs() == &inventory && inventory.GetWeaponCount(GameCore::WMDTypes{0}) == 0 &&
           inventory.GetWeaponCount(GameCore::WMDTypes{-1}) == -1 && inventory.GetAllWMDCounts() == 0,
           "peace inventory starts at zero and rejects an invalid index");
@@ -155,5 +156,10 @@ void checkProposePeaceEvaluator() {
     check(sent == 1 && players[0].GetLastTurnOfferedDeal(1) == 9 &&
           game.gameplay.GetSeed() == seed && game.gameplay.GetCallCount() == calls,
           "direct minor peace leaves the deal timestamp and RNG unchanged");
+    inventory.Uninitialize();
+    owner.ever_alive = false;
+    inventory.Initialize(&owner);
+    check(inventory.GetWeaponCount(GameCore::WMDTypes{0}) == 0, "nonparticipant inventory reset");
+    inventory.Uninitialize();
     GameCore::Context::Globals::ms_pkParameters = previous;
 }

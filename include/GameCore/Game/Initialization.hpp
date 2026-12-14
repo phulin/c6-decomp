@@ -5,6 +5,7 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Configuration/Map/Instance.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
+#include "GameCore/Player/WMDs.hpp"
 #include <memory>
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -655,7 +656,8 @@ struct Instance : Simulation::Initialization::StartingValues {
     GameCore::AI::InfluenceMap* influence_map = nullptr;
     GameCore::AI::Diplomatic* m_pkDiplomaticAi = nullptr; // 0x668, borrowed from the roster world
     GameCore::AI::Homeland* m_pkHomelandAI = nullptr; // 0x680
-    GameCore::Player::WMDs* m_pkWMDs = nullptr; // 0x760, borrowed from the player component host
+    std::unique_ptr<WMDs> owned_wmds{};
+    WMDs* m_pkWMDs = nullptr; // 0x760
     GameCore::AI::Military* military_ai = nullptr;
     GameCore::AI::Tactical* m_pkTacticalAI = nullptr;
     GameCore::AI::GrandStrategic* grand_strategic_ai = nullptr;
@@ -798,7 +800,6 @@ public:
     const GameCore::AI::Economic & GetEconomicAI() const;
     const GameCore::AI::BehaviorTree::Manager & GetBehaviorTreeManager() const;
     const GameCore::AI::InfluenceMap & GetInfluenceMap() const;
-    // XP2 declaration 0x2421ef0
     GameCore::Player::WMDs & EditWMDs();
     // XP2 declaration 0x24245b0
     GameCore::Player::Heroes & EditHeroes();
