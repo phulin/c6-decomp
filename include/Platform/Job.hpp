@@ -29,6 +29,9 @@ public:
 
 private:
     friend struct JobLifetimeTest;
+    friend struct JobDispatchTest;
+    friend class JobTask;
+    friend class JobManager;
 
     // XP2 only forward declares Job in DWARF. The host binds these three
     // members at 0x3c3f6d9 and clears both links in JobTask::execute.

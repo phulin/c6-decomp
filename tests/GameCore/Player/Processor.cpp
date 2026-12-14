@@ -3209,7 +3209,14 @@ void test_queued_readiness() {
     Messages::BindDiplomacy(f.manager, sessions, s, f);
     const auto response = GameCore::Diplomacy::Action::SetDelegation::CreateAction(0, 62, true);
     sessions.actions.push_back(response);
+    struct Search : Platform::Job {
+        bool completed{};
+        void Execute(std::uint32_t) override { completed = true; }
+    } search;
+    f.global_ai.SubmitJob(search, "NPC search");
+    f.global_ai.RunJobs();
     s.Update(f);
+    check(!f.global_ai.AreJobsRunning() && search.completed, "NPC update waits before diplomacy yield");
     check(s.ActivePlayer() == 62 && f.global_ai.IsProcessingAi() && !s.IsAiProcessing(f) &&
           !context.RequestEndTurnIfReady(0) && !context.HasPendingMessages(),
           "NPC yields to diplomacy without admitting an inactive human completion");

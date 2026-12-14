@@ -1,4 +1,7 @@
+#include <exception>
 #include <utility>
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -6158,26 +6161,17 @@ void GlobalAi::Uninitialize() {
 
 // Linux XP2 RVA 0x20faa30
 void GlobalAi::WaitForJobs() {
-    /* XP2 assembly
-    0x20faa30: push   rbx
-    0x20faa31: mov    rbx,rdi
-    0x20faa34: lea    rdi,[rbx+0x428]
-    0x20faa3b: xor    esi,esi
-    0x20faa3d: xor    edx,edx
-    0x20faa3f: call   1e69ea0 <Platform::JobSet::Wait(char const*, unsigned int)@plt>
-    0x20faa44: mov    BYTE PTR [rbx+0x2e74],0x0
-    0x20faa4b: cmp    BYTE PTR [rbx+0x2e75],0x0
-    0x20faa52: je     20faa62
-    0x20faa54: call   1f310a0 <GameCore::Context::Globals::GetEngineUtility()@plt>
-    0x20faa59: mov    rcx,QWORD PTR [rax]
-    0x20faa5c: mov    rdi,rax
-    0x20faa5f: call   QWORD PTR [rcx+0x40]
-    0x20faa62: mov    BYTE PTR [rbx+0x2e75],0x0
-    0x20faa69: pop    rbx
-    0x20faa6a: ret
-    */
-    // The sequential host has completed the entire spawned list.
-    jobs_running = false;
+    std::exception_ptr failure;
+    try {
+        m_aiJobs.Wait(nullptr, 0);
+    } catch (...) {
+        failure = std::current_exception();
+    }
+    m_bJobsRunning = false;
+    if (m_bJobsReleasedGameCoreLock)
+        Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    m_bJobsReleasedGameCoreLock = false;
+    if (failure) std::rethrow_exception(failure);
 }
 
 // XP2 pending 0x20faa70
@@ -6557,65 +6551,31 @@ GameCore::FixedPoint GlobalAi::GetAverageYieldError(GameCore::YieldTypes yield) 
 
 // Linux XP2 RVA 0x20fb020
 void GlobalAi::SubmitJob(Platform::Job & job, const char * jobName) {
-    /* XP2 assembly
-    0x20fb020: push   r15
-    0x20fb022: push   r14
-    0x20fb024: push   rbx
-    0x20fb025: sub    rsp,0x10
-    0x20fb029: mov    rax,rdx
-    0x20fb02c: mov    r14,rsi
-    0x20fb02f: mov    rbx,QWORD PTR [rdi+0x438]
-    0x20fb036: lea    r15,[rdi+0x428]
-    0x20fb03d: mov    rdi,rsp
-    0x20fb040: mov    edx,0x1f
-    0x20fb045: mov    rsi,rax
-    0x20fb048: call   1f84830 <Platform::JobID::JobID(char const*, unsigned int)@plt>
-    0x20fb04d: mov    rcx,QWORD PTR [rsp]
-    0x20fb051: mov    r8,QWORD PTR [rsp+0x8]
-    0x20fb056: mov    rdi,rbx
-    0x20fb059: mov    rsi,r14
-    0x20fb05c: mov    rdx,r15
-    0x20fb05f: call   1ec0f30 <Platform::JobManager::PushJobOntoList(unsigned long, Platform::Job*, Platform::JobSet*, Platform::JobID)@plt>
-    0x20fb064: add    rsp,0x10
-    0x20fb068: pop    rbx
-    0x20fb069: pop    r14
-    0x20fb06b: pop    r15
-    0x20fb06d: ret
-    */
-    submissions.push_back({&job, Platform::JobID(jobName, 31)});
+    Platform::JobManager::PushJobOntoList(m_aiJobList, &job, &m_aiJobs, Platform::JobID(jobName, 31));
 }
 
 // Linux XP2 RVA 0x20fb070
 void GlobalAi::RunJobs() {
-    /* XP2 assembly
-    0x20fb070: push   rbx
-    0x20fb071: mov    rbx,rdi
-    0x20fb074: cmp    BYTE PTR [rbx+0x2e74],0x0
-    0x20fb07b: jne    20fb0aa
-    0x20fb07d: call   1f310a0 <GameCore::Context::Globals::GetEngineUtility()@plt>
-    0x20fb082: mov    rcx,QWORD PTR [rax]
-    0x20fb085: mov    rdi,rax
-    0x20fb088: call   QWORD PTR [rcx+0x30]
-    0x20fb08b: mov    BYTE PTR [rbx+0x2e75],al
-    0x20fb091: test   al,al
-    0x20fb093: je     20fb0a3
-    0x20fb095: call   1f310a0 <GameCore::Context::Globals::GetEngineUtility()@plt>
-    0x20fb09a: mov    rcx,QWORD PTR [rax]
-    0x20fb09d: mov    rdi,rax
-    0x20fb0a0: call   QWORD PTR [rcx+0x38]
-    0x20fb0a3: mov    BYTE PTR [rbx+0x2e74],0x1
-    0x20fb0aa: mov    rdi,QWORD PTR [rbx+0x438]
-    0x20fb0b1: pop    rbx
-    0x20fb0b2: jmp    1e23470 <Platform::JobManager::SpawnList(unsigned long)@plt>
-    */
-    jobs_running = true;
-    auto batch = std::exchange(submissions, {});
-    for (auto& entry : batch) entry.job->Execute(0);
+    if (!m_bJobsRunning) {
+        auto* engine = Context::Globals::GetEngineUtility();
+        m_bJobsReleasedGameCoreLock = engine && engine->HasGameCoreLock();
+        if (m_bJobsReleasedGameCoreLock)
+            Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        m_bJobsRunning = true;
+    }
+    try {
+        Platform::JobManager::SpawnList(m_aiJobList);
+    } catch (...) {
+        // A host launch failure must not let a caller unwind its borrowed jobs
+        // while an earlier worker still uses them.
+        WaitForJobs();
+        throw;
+    }
 }
 
 // Linux XP2 RVA 0x20fb0c0
 bool GlobalAi::AreJobsRunning() const {
-    return jobs_running;
+    return m_bJobsRunning;
 }
 
 // XP2 pending 0x20fb0d0

@@ -43,7 +43,26 @@
 #include "GameCore/Barbarian/Manager.hpp"
 #include "ConstructionFixture.hpp"
 
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/Functions.hpp"
+
+#include <future>
 #include <source_location>
+#include <thread>
+
+namespace Platform {
+
+struct JobDispatchTest {
+    static bool queued(const Job& job, JobSet& set, const char* name) {
+        return job.task && job.jobSet == &set && job.id.m_szName == name &&
+               job.id.m_nChannel == 31 && !job.id.m_nHash;
+    }
+    static bool detached(const Job& job) {
+        return !job.task && !job.jobSet && job.id.m_nChannel == 31;
+    }
+};
+
+} // namespace Platform
 
 namespace {
 using namespace GameCore::AI::BehaviorTree;
@@ -634,6 +653,102 @@ void Recruitment(World& w, bool assigned) {
     m.player = nullptr;
 }
 
+void JobDispatch() {
+    using Platform::JobDispatchTest;
+    static_assert(sizeof(Platform::JobSet) == 0x10);
+    GameCore::AI::GlobalAi ai;
+    struct Engine : GameCore::Interfaces::IEngineUtility1, private GameCore::Context::Globals {
+        IEngineUtility1* previous = ms_pkEngineUtility;
+        GameCore::AI::GlobalAi& ai;
+        bool held = true;
+        std::string calls;
+        explicit Engine(GameCore::AI::GlobalAi& ai) : ai(ai) { ms_pkEngineUtility = this; }
+        ~Engine() { ms_pkEngineUtility = previous; }
+        bool HasGameCoreLock() override {
+            check(!ai.AreJobsRunning());
+            calls += '?';
+            return held;
+        }
+        void ReleaseGameCoreLock() override {
+            check(held && !ai.AreJobsRunning() && ai.m_bJobsReleasedGameCoreLock);
+            held = false;
+            calls += '-';
+        }
+        void GetGameCoreLock() override {
+            check(!held && !ai.AreJobsRunning() && ai.m_bJobsReleasedGameCoreLock);
+            held = true;
+            calls += '+';
+        }
+        void SendCacheEvent(unsigned, GameCore::Events::CacheEventStreamID) override { check(false); }
+        void BeginEventBlock(unsigned) override { check(false); }
+        void EndEventBlock(unsigned) override { check(false); }
+    } engine(ai);
+    struct Job : Platform::Job {
+        std::function<void()> body;
+        unsigned runs{};
+        void Execute(std::uint32_t) override {
+            bool detached = JobDispatchTest::detached(*this);
+            ++runs;
+            body();
+            check(detached);
+        }
+    } first, second;
+    const char name[] = "Search";
+    const auto caller = std::this_thread::get_id();
+    std::promise<void> started, release;
+    auto gate = release.get_future();
+    first.body = [&] {
+        started.set_value();
+        gate.get();
+        check(std::this_thread::get_id() != caller && ai.AreJobsRunning() && !engine.held);
+    };
+    second.body = [&] {
+        release.set_value();
+        check(ai.AreJobsRunning() && !engine.held);
+    };
+    ai.SubmitJob(first, name);
+    ai.WaitForJobs(); // An unspawned list stays queued.
+    check(!ai.AreJobsRunning() && !first.runs && JobDispatchTest::queued(first, ai.m_aiJobs, name));
+    ai.RunJobs();
+    started.get_future().get();
+    ai.SubmitJob(second, nullptr);
+    ai.RunJobs();
+    ai.RunJobs();
+    ai.WaitForJobs();
+    check(first.runs == 1 && second.runs == 1 && engine.calls == "?-+" &&
+          !ai.AreJobsRunning() && !ai.m_bJobsReleasedGameCoreLock);
+    ai.WaitForJobs();
+    check(engine.calls == "?-+");
+
+    engine.held = false;
+    ai.RunJobs();
+    check(ai.AreJobsRunning());
+    ai.WaitForJobs();
+    check(!engine.held && engine.calls == "?-+?" && !ai.AreJobsRunning());
+
+    engine.held = true;
+    first.body = [] { throw std::logic_error("worker"); };
+    second.body = [] {};
+    ai.SubmitJob(first, name);
+    ai.SubmitJob(second, name);
+    ai.RunJobs();
+    try {
+        ai.WaitForJobs();
+        check(false);
+    } catch (const std::logic_error& e) {
+        check(std::string_view(e.what()) == "worker");
+    }
+    check(first.runs == 2 && second.runs == 2 && !ai.AreJobsRunning() && engine.held);
+
+    engine.held = false;
+    {
+        GameCore::AI::GlobalAi other;
+        other.SubmitJob(second, name);
+        other.RunJobs();
+    }
+    check(second.runs == 3 && JobDispatchTest::detached(second));
+}
+
 void FindTargets(World& w, BehaviorTree& tree, GameCore::Unit::Instance& near,
                  GameCore::Unit::Instance& far, Simulation::UnitTraining& training) {
     using GameCore::PlotCoord;
@@ -661,7 +776,7 @@ void FindTargets(World& w, BehaviorTree& tree, GameCore::Unit::Instance& near,
     w.trees.EditBlackboard().GetList<bool>(BOOL_DATA)->at(d.NearestOwnedCity.Index()) = true;
 
     auto heldUnits = std::exchange(w.control.units, {});
-    check(update() == BT_FAILURE && !ai.AreJobsRunning() && ai.submissions.empty());
+    check(update() == BT_FAILURE && !ai.AreJobsRunning());
     w.control.units = std::move(heldUnits);
     auto& roster = w.grants.State(0);
     auto& cities = w.cities.players.at(0).cities;
@@ -679,10 +794,9 @@ void FindTargets(World& w, BehaviorTree& tree, GameCore::Unit::Instance& near,
           !job.GetNeedsGreatWorkBuilding());
     job.Initialize(w.player, near.GetID(), DistrictTypes{-1});
     ai.SubmitJob(job, "Nearest City Search");
-    check(!ai.AreJobsRunning() && ai.submissions.size() == 1 && ai.submissions[0].job == &job &&
-          ai.submissions[0].id.m_nChannel == 31 && !job.GetPlot().IsValid());
+    check(!ai.AreJobsRunning() && !job.GetPlot().IsValid());
     ai.RunJobs();
-    check(ai.AreJobsRunning() && ai.submissions.empty());
+    check(ai.AreJobsRunning());
     ai.WaitForJobs();
     auto copy = job;
     NearestCityJob moved(std::move(copy));
@@ -911,6 +1025,7 @@ void Turns(World& w) {
 } // namespace
 
 int main() {
+    JobDispatch();
     auto world = std::make_unique<World>();
     Creation(*std::make_unique<World>());
     AvailableUnits(*std::make_unique<World>());

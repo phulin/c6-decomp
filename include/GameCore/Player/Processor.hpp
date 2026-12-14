@@ -3,7 +3,7 @@
 #include "XP2/Types.hpp"
 #include "FixedPointT.hpp"
 #include "Types/Vector.hpp"
-#include "Platform/Job.hpp"
+#include "Platform/JobSet.hpp"
 
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Combat/Manager.hpp"
@@ -595,10 +595,11 @@ namespace GameCore::AI {
 enum class ValueHorizon : int { SHORT, STANDARD, LONG, UNITS, NUM_HORIZONS };
 
 struct GlobalAi {
-    // The sequential host borrows jobs until RunJobs dispatches the list.
-    struct Submission { Platform::Job* job; Platform::JobID id; };
-    std::vector<Submission> submissions;
-    bool jobs_running{};
+    Simulation::AiJobList job_list;
+    Platform::JobSet m_aiJobs;
+    Platform::JobListHandle m_aiJobList = job_list.handle;
+    bool m_bJobsRunning{};
+    bool m_bJobsReleasedGameCoreLock{};
     std::int32_t work_count = 0;
     // Values after speed adjustment at 0x20f6c40. An empty list means
     // the host has not supplied initialization state for valuation yet.
@@ -837,7 +838,7 @@ public:
     virtual bool HasPendingDeal(std::int32_t, std::int32_t) { return false; }
     virtual bool HasOpenControlSession(std::int32_t) { return false; }
     virtual bool HasOpenSession(std::int32_t, std::int32_t) { return false; }
-    virtual void WaitForJobs() {}
+    virtual void WaitForJobs() { global_ai.WaitForJobs(); }
     virtual bool IsAtWarWithHumans(std::int32_t) { return false; }
     virtual void TurnModeNotification(std::int32_t, std::uint32_t) {}
     virtual std::uint32_t PhaseCityCount(std::int32_t id) {
