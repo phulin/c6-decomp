@@ -1,7 +1,5 @@
 #include "GameCore/AI/UnitProduction.hpp"
 
-// XP2 test 0x20dfff0 UnitProduction::begin
-// XP2 test 0x20e0000 UnitProduction::end
 // XP2 test 0x2134550 UnitProduction::operator=
 // XP2 test 0x21bf500 UnitProduction::GetBestUnitWith
 // XP2 test 0x21bf5b0 UnitProduction::GetBestUnitWith

@@ -627,7 +627,6 @@ public:
     static GameCore::FixedPoint InfluenceValue(int numTokens, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::Player::Instance & recipient, const ModList * mods);
     static GameCore::UnitTypes GetBuilderType();
     static GameCore::FixedPoint GetBestTradeRouteValue(const GameCore::Player::Instance * player);
-    // XP2 declaration 0x21d3790
     static GameCore::FixedPoint LevyValue(const GameCore::Player::Instance & player, GameCore::PlayerTypes minorCiv, GameCore::FixedPoint discountRate, int startTurn, int endTurn);
 };
 

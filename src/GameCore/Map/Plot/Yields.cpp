@@ -1,4 +1,6 @@
 #include "ASL/StdLib/Sort.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Game/Components.hpp"
 #include "GameCore/AI/Targets.hpp"
@@ -16693,109 +16695,26 @@ GameCore::FixedPoint ValueManager::GetBestTradeRouteValue(const GameCore::Player
     return player->GetTargets().GetKnowledgeBase().GetTradeKnowledge().GetBestTradeCity().m_xTotalValue;
 }
 
-// XP2 pending 0x21d3790
+// Linux XP2 RVA 0x21d3790
 GameCore::FixedPoint ValueManager::LevyValue(const GameCore::Player::Instance & player, GameCore::PlayerTypes minorCiv, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
-    /* XP2 assembly
-    0x21d3790: push   rbp
-    0x21d3791: push   r15
-    0x21d3793: push   r14
-    0x21d3795: push   r13
-    0x21d3797: push   r12
-    0x21d3799: push   rbx
-    0x21d379a: sub    rsp,0x58
-    0x21d379e: mov    DWORD PTR [rsp+0x14],r9d
-    0x21d37a3: mov    DWORD PTR [rsp+0x10],r8d
-    0x21d37a8: mov    QWORD PTR [rsp+0x40],rcx
-    0x21d37ad: mov    r14d,edx
-    0x21d37b0: mov    rbp,rdi
-    0x21d37b3: mov    QWORD PTR [rsp+0x38],rsi
-    0x21d37b8: mov    rdi,rsi
-    0x21d37bb: call   1e05e60 <GameCore::Player::Instance::GetInfluence() const@plt>
-    0x21d37c0: mov    rdi,rax
-    0x21d37c3: mov    esi,r14d
-    0x21d37c6: call   1eaa4d0 <GameCore::Player::Influence::CanLevyMilitary(GameCore::PlayerTypes) const@plt>
-    0x21d37cb: mov    ebx,eax
-    0x21d37cd: xor    esi,esi
-    0x21d37cf: mov    QWORD PTR [rsp+0x18],rbp
-    0x21d37d4: mov    rdi,rbp
-    0x21d37d7: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d37dc: test   bl,bl
-    0x21d37de: je     21d38e7
-    0x21d37e4: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21d37e9: mov    rdi,rax
-    0x21d37ec: mov    esi,r14d
-    0x21d37ef: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x21d37f4: mov    rbx,rax
-    0x21d37f7: mov    rdi,rbx
-    0x21d37fa: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x21d37ff: mov    rdi,rax
-    0x21d3802: call   1f14b80 <GameCore::Player::Cities::GetCapitalCity() const@plt>
-    0x21d3807: mov    QWORD PTR [rsp+0x30],rax
-    0x21d380c: test   rax,rax
-    0x21d380f: je     21d38e7
-    0x21d3815: mov    rdi,rbx
-    0x21d3818: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x21d381d: mov    rbx,rax
-    0x21d3820: mov    rdi,rbx
-    0x21d3823: call   1f61d00 <GameCore::Player::Units::begin() const@plt>
-    0x21d3828: mov    QWORD PTR [rsp+0x28],rax
-    0x21d382d: mov    rdi,rbx
-    0x21d3830: call   1edecd0 <GameCore::Player::Units::end() const@plt>
-    0x21d3835: mov    QWORD PTR [rsp+0x20],rax
-    0x21d383a: lea    rdi,[rsp+0x28]
-    0x21d383f: lea    rsi,[rsp+0x20]
-    0x21d3844: call   1f5b630 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21d3849: test   al,al
-    0x21d384b: je     21d38e7
-    0x21d3851: lea    r15,[rsp+0x28]
-    0x21d3856: lea    r13,[rsp+0x20]
-    0x21d385b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x21d3860: mov    rdi,r15
-    0x21d3863: call   1ee3800 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x21d3868: mov    r12,rax
-    0x21d386b: mov    rdi,r12
-    0x21d386e: mov    esi,r14d
-    0x21d3871: call   1f3c280 <GameCore::Unit::Instance::CanBeLevied(GameCore::PlayerTypes) const@plt>
-    0x21d3876: test   al,al
-    0x21d3878: je     21d38cc
-    0x21d387a: mov    rdi,r12
-    0x21d387d: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x21d3882: mov    ebx,eax
-    0x21d3884: lea    rbp,[rsp+0x48]
-    0x21d3889: mov    rdi,rbp
-    0x21d388c: mov    rsi,QWORD PTR [rsp+0x40]
-    0x21d3891: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21d3896: mov    rax,QWORD PTR [rsp+0x30]
-    0x21d389b: mov    QWORD PTR [rsp],rax
-    0x21d389f: lea    r12,[rsp+0x50]
-    0x21d38a4: mov    rdi,r12
-    0x21d38a7: mov    esi,ebx
-    0x21d38a9: mov    rdx,rbp
-    0x21d38ac: mov    ecx,DWORD PTR [rsp+0x10]
-    0x21d38b0: mov    r8d,DWORD PTR [rsp+0x14]
-    0x21d38b5: mov    r9,QWORD PTR [rsp+0x38]
-    0x21d38ba: call   1e8edf0 <GameCore::AI::ValueManager::Value(GameCore::UnitTypes, FixedPointT<8u>, int, int, GameCore::Player::Instance const&, GameCore::City::Instance const&)@plt>
-    0x21d38bf: mov    rdi,QWORD PTR [rsp+0x18]
-    0x21d38c4: mov    rsi,r12
-    0x21d38c7: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21d38cc: mov    rdi,r15
-    0x21d38cf: call   1f4f740 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x21d38d4: mov    rdi,r15
-    0x21d38d7: mov    rsi,r13
-    0x21d38da: call   1f5b630 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21d38df: test   al,al
-    0x21d38e1: jne    21d3860
-    0x21d38e7: mov    rax,QWORD PTR [rsp+0x18]
-    0x21d38ec: add    rsp,0x58
-    0x21d38f0: pop    rbx
-    0x21d38f1: pop    r12
-    0x21d38f3: pop    r13
-    0x21d38f5: pop    r14
-    0x21d38f7: pop    r15
-    0x21d38f9: pop    rbp
-    0x21d38fa: ret
-    */
-    ::xp2::unimplemented(0x21d3790);
+    const auto* upkeep = player.active_upkeep();
+    if (!upkeep || !upkeep->levies) throw std::logic_error("missing military levy state");
+    if (!upkeep->levies->CanLevyMilitary(player.GetID(), int(minorCiv))) return {};
+
+    const auto& minor = *player.game->GetPlayer(int(minorCiv));
+    const auto& cities = minor.GetCities()->GetList();
+    const auto capital = std::find_if(cities.begin(), cities.end(), [](const auto& entry) {
+        return entry.second.IsCapital();
+    });
+    if (capital == cities.end()) return {};
+
+    FixedPoint total{};
+    for (const auto& [id, unit] : minor.GetUnits()->units) {
+        if (!Simulation::DismissalCommands::CanBeLevied(*player.game->grants, unit, int(minorCiv))) continue;
+        const auto value = Value(UnitTypes(unit.type), discountRate, startTurn, endTurn, player, capital->second);
+        total.raw = int(unsigned(total.raw) + unsigned(value.raw));
+    }
+    return total;
 }
 
 } // namespace GameCore::AI

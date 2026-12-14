@@ -3647,51 +3647,11 @@ bool GrandStrategic::AddPrimaryRegion(GameCore::IDType regionId) {
     return true;
 }
 
-// XP2 pending 0x21235f0
+// Linux XP2 RVA 0x21235f0
 bool GrandStrategic::IsDoneOffTurn() const {
-    /* XP2 assembly
-    0x21235f0: push   rbp
-    0x21235f1: push   r15
-    0x21235f3: push   r14
-    0x21235f5: push   rbx
-    0x21235f6: push   rax
-    0x21235f7: mov    r14,rdi
-    0x21235fa: lea    r15,[r14+0xf8]
-    0x2123601: mov    rdi,r15
-    0x2123604: call   1e6a800 <Types::Vector<GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2123609: mov    rbx,rax
-    0x212360c: mov    rdi,r15
-    0x212360f: call   1ebd9e0 <Types::Vector<GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2123614: mov    r15,rax
-    0x2123617: cmp    rbx,r15
-    0x212361a: je     212363c
-    0x212361c: mov    bpl,0x1
-    0x212361f: nop
-    0x2123620: mov    rdi,rbx
-    0x2123623: call   1f86220 <GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>::IsReady() const@plt>
-    0x2123628: and    bpl,al
-    0x212362b: add    rbx,0x160
-    0x2123632: cmp    r15,rbx
-    0x2123635: jne    2123620
-    0x2123637: test   bpl,bpl
-    0x212363a: je     2123655
-    0x212363c: add    r14,0x190
-    0x2123643: mov    rdi,r14
-    0x2123646: add    rsp,0x8
-    0x212364a: pop    rbx
-    0x212364b: pop    r14
-    0x212364d: pop    r15
-    0x212364f: pop    rbp
-    0x2123650: jmp    1e12130 <GameCore::AI::UnitProduction::IsReady() const@plt>
-    0x2123655: xor    eax,eax
-    0x2123657: add    rsp,0x8
-    0x212365b: pop    rbx
-    0x212365c: pop    r14
-    0x212365e: pop    r15
-    0x2123660: pop    rbp
-    0x2123661: ret
-    */
-    xp2::unimplemented(0x21235f0);
+    bool ready = true;
+    for (const auto& region : m_settleCities.m_value) ready &= region.IsReady();
+    return ready && m_unitProduction.IsReady();
 }
 
 // XP2 pending 0x2123670

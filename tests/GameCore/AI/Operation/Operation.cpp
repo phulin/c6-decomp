@@ -512,6 +512,12 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     check(!army.Units(2, found) && found.size() == 4 && found[0].RegionId == UINT32_MAX);
     check(army.UnitsIn(0, 4, region.GetID(), found) == 4 && army.UnitsIn(0, 99, UINT32_MAX, found) == 3);
     check(!army.UnitsIn(2, 4, 0, found) && found.size() == 3);
+    GameCore::AI::CivKnowledge::ArmyInfo regional;
+    check(knowledge.GetFullArmyIn(Enemy{1}, nullptr, &region, regional, 0) && regional.size() == 1 &&
+          regional[0].UnitType == Type{0} && regional[0].Num == 1 && regional[0].Location == west);
+    check(!knowledge.GetFullArmyIn(Enemy{1}, nullptr, nullptr, regional, 20) && !regional.size());
+    check(knowledge.GetFullArmyIn(Enemy{1}, nullptr, nullptr, regional, 21) && regional.size() == 4 &&
+          regional[0].UnitType == Type{0} && regional[3].UnitType == Type{1});
     check(&knowledge.GetArmyKnowledge(Enemy{1}) == &army && &(copy = army) == &copy);
     army.IncrementTurn();
     check(army[0] == 1 && !army[1] && army.GetUnit(0, 0) == 0x10002 && !army.Units(1, found) && !found.size());

@@ -1,6 +1,5 @@
 #include "GameCore/AI/CultureAi.hpp"
 
-// XP2 test 0x1fe50e0 CultureAi::HasAnalyzedPolicyTree
 // XP2 test 0x20292f0 CultureAi::InitArchive
 // XP2 test 0x20293b0 CultureAi::InitializeLists
 // XP2 test 0x202ce70 CultureAi::Initialize

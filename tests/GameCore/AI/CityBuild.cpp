@@ -116,6 +116,17 @@ void check(bool value, const char* message) {
 
 namespace GameCore::AI {
 
+struct MilitaryOffTurnTest {
+    static auto Run(Military& military, ShouldContinueFunction poll) {
+        return military.UpdateOffTurn(std::move(poll));
+    }
+    static const auto& Defenses(Military& military) {
+        military.AnalyzeDefenses();
+        return military.m_civDefense;
+    }
+    static int Needed(const MilitaryDefense& row) { return row.m_desiredNumUnits; }
+};
+
 struct TargetsTest {
     static void SetOrigin(Targets& targets, PlotCoord location) {
         targets.m_operationStartPoints = {location};
@@ -1733,6 +1744,10 @@ void unitValues() {
     f.control.BeginTurn();
     check(!production.IsReady() && production.GetUnitEfficiency(type).raw == 257,
           "begin turn invalidates readiness without discarding the old rows");
+    military.bind(owner);
+    check(!city.strategy.IsDoneOffTurn() &&
+          MilitaryOffTurnTest::Run(military, {}) == OffTurnProcessingStatus::NOT_PROCESSED,
+          "military waits for unit production before polling");
     check(f.control.DispatchOffTurn() && checks == 1 && !ai.doneOffTurn() && production.IsReady(),
           "bound minor refresh runs before the off-turn stop");
     const auto& rows = production.m_offenseUnits;
@@ -1742,6 +1757,52 @@ void unitValues() {
           rows.front().EfficiencyAgainstAllEnemies.raw == 256 && production.GetUnitEfficiency(type).raw == 256,
           "no observed combat produces neutral efficiency for every slot");
     check(f.control.DispatchOffTurn() && checks == 1, "ready strategy skips the continuation poll");
+    check(city.strategy.IsDoneOffTurn() && production.begin() == rows.data() && production.end() == rows.data() + 1 &&
+          !culture.HasAnalyzedPolicyTree() && MilitaryOffTurnTest::Run(military, {}) == OffTurnProcessingStatus::NOT_PROCESSED &&
+          !military.HasAnalyzedForces(), "ready unit estimates alone do not release city-state military jobs");
+    {
+        JobSubmission submission(global.m_aiJobList);
+        culture.SubmitPolicyAnalysis(global);
+        check(!culture.HasAnalyzedPolicyTree(), "policy submission is not completion");
+        global.RunJobs();
+        global.WaitForJobs();
+        check(culture.HasAnalyzedPolicyTree(), "empty policy batch publishes readiness after execution");
+        PolicyAnalyzer job;
+        job.Execute(0);
+        check(job.IsUpdated(), "unbound policy batch also completes");
+        job.ResetTurn();
+        check(!job.IsUpdated(), "next turn clears the analyzer result");
+    }
+    {
+        Simulation::Wonders::World land{city.builder};
+        Simulation::Harvest::World harvest{city.builder, city.visibility};
+        GameCore::Map::Terrain::Builder terrain{harvest, land};
+        GameCore::Map::Instance map{f.map, terrain};
+        definitions.catalog.game.map_instance = &map;
+        f.record.districts.world = &f.cities;
+        f.record.districts.parent = &f.record;
+        f.record.identity.capital = true;
+        f.record.city.population = 4;
+        const auto& defenses = MilitaryOffTurnTest::Defenses(military);
+        check(defenses.empty(), "four population capital needs no defenders");
+        f.record.city.population = 5;
+        MilitaryOffTurnTest::Defenses(military);
+        using Type = MilitaryDefense::DefenseType;
+        check(defenses.size() == 1 && defenses.front().IsType(Type::CITY) &&
+              defenses.front().GetId() == first && MilitaryOffTurnTest::Needed(defenses.front()) == 1,
+              "capital above four creates a city defense");
+        f.record.city.population = 1;
+        f.record.identity.capital = false;
+        MilitaryOffTurnTest::Defenses(military);
+        check(defenses.size() == 1 && MilitaryOffTurnTest::Needed(defenses.front()) == 1,
+              "non-capital updates existing defense in place");
+        MilitaryDefense choke;
+        choke.Initialize(&owner, first);
+        MilitaryDefense moved(std::move(choke));
+        check(moved.IsType(Type::CHOKE) && moved.GetId() == first && choke.IsType(Type::INVALID) &&
+              choke.GetId() == UINT32_MAX && !MilitaryOffTurnTest::Needed(choke), "move preserves the defense subject");
+        definitions.catalog.game.map_instance = nullptr;
+    }
     evaluator.Execute(0);
     cache.Update(&ai, false);
     check(ai.GetBestUnit(best, true, true) == 0 && best == 384 * 19 && scores.size() == 1 &&

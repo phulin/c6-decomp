@@ -46,14 +46,12 @@ public:
 class Military {
     friend struct GameCore::Barbarian::Manager;
     friend struct MilitaryTest;
+    friend struct MilitaryOffTurnTest;
 public:
     bool CanConstructUnits() const;
-    // XP2 declaration 0x1fe4a80
     bool IsOnWarFooting() const;
     bool HasAnalyzedForces() const;
-    // XP2 declaration 0x206df40
     int GetRegionalStrengthOf(GameCore::PlayerTypes player) const;
-    // XP2 declaration 0x208e930
     bool IsPreparingForWarWith(GameCore::PlayerTypes player) const;
     // DWARF: const RecycledIDContainer<GameCore::AI::Operation::Operation, 8, 16> & GetAllOperations() const;
     const ActiveOperations& GetAllOperations() const;
@@ -113,11 +111,8 @@ public:
     // XP2 declaration 0x2149d00
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
 private:
-    // XP2 declaration 0x214a100
     GameCore::AI::OffTurnProcessingStatus UpdateOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
-    // XP2 declaration 0x214a360
     void AnalyzeForces();
-    // XP2 declaration 0x214b9a0
     void AnalyzeDefenses();
     // XP2 declaration 0x214bcd0
     void AnalyzeExplorers();
@@ -149,7 +144,6 @@ public:
     // DWARF: static bool DestroyOperation(FAutoArchiveHeader & destroyArchive);
     static bool DestroyOperation(::FAutoArchiveHeader & destroyArchive);
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
-    // XP2 declaration 0x21d6320
     GameCore::TechTypes GetDesiredTech() const;
     // DWARF: const Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetLevyCosts() const;
     const std::vector<FixedPointT<8>> & GetLevyCosts() const;

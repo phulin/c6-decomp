@@ -13,6 +13,16 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameEffects/Requirements/Player.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Unit/Commands/Dismissal.hpp"
 #include <algorithm>
 
 namespace GameCore::AI {
@@ -88,44 +98,22 @@ bool Military::CanConstructUnits() const {
     return m_allowUnitConstruction;
 }
 
-// XP2 pending 0x1fe4a80
+// Linux XP2 RVA 0x1fe4a80
 bool Military::IsOnWarFooting() const {
-    /* XP2 assembly
-    0x1fe4a80: mov    al,BYTE PTR [rdi+0x278]
-    0x1fe4a86: ret
-    */
-    xp2::unimplemented(0x1fe4a80);
+    return m_onWarFooting;
 }
 
 // Linux XP2 RVA 0x206da10
 bool Military::HasAnalyzedForces() const { return m_doneOffTurn; }
 
-// XP2 pending 0x206df40
+// Linux XP2 RVA 0x206df40
 int Military::GetRegionalStrengthOf(GameCore::PlayerTypes player) const {
-    /* XP2 assembly
-    0x206df40: push   rax
-    0x206df41: add    rdi,0x2b8
-    0x206df48: movsxd rsi,esi
-    0x206df4b: call   1f65a60 <Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >::operator[](unsigned long) const@plt>
-    0x206df50: mov    eax,DWORD PTR [rax]
-    0x206df52: pop    rcx
-    0x206df53: ret
-    */
-    xp2::unimplemented(0x206df40);
+    return m_regionalMilitaryStrength[static_cast<unsigned>(player)];
 }
 
-// XP2 pending 0x208e930
+// Linux XP2 RVA 0x208e930
 bool Military::IsPreparingForWarWith(GameCore::PlayerTypes player) const {
-    /* XP2 assembly
-    0x208e930: push   rax
-    0x208e931: add    rdi,0x590
-    0x208e938: movsxd rsi,esi
-    0x208e93b: call   1fb1c30 <Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 1u, 0u> >::operator[](unsigned long) const@plt>
-    0x208e940: mov    al,BYTE PTR [rax]
-    0x208e942: pop    rcx
-    0x208e943: ret
-    */
-    xp2::unimplemented(0x208e930);
+    return m_prepareForWarWith[static_cast<unsigned>(player)];
 }
 
 // Linux XP2 RVA 0x208e970
@@ -2429,165 +2417,39 @@ void Military::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
     xp2::unimplemented(0x2149d00);
 }
 
-// XP2 pending 0x214a100
+// Linux XP2 RVA 0x214a100
 GameCore::AI::OffTurnProcessingStatus Military::UpdateOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
-    /* XP2 assembly
-    0x214a100: push   rbp
-    0x214a101: push   r15
-    0x214a103: push   r14
-    0x214a105: push   r13
-    0x214a107: push   r12
-    0x214a109: push   rbx
-    0x214a10a: sub    rsp,0x48
-    0x214a10e: mov    r14,rsi
-    0x214a111: xor    ebp,ebp
-    0x214a113: mov    QWORD PTR [rsp],rdi
-    0x214a117: cmp    BYTE PTR [rdi+0x128],0x0
-    0x214a11e: jne    214a34b
-    0x214a124: mov    rax,QWORD PTR [rsp]
-    0x214a128: mov    rdi,QWORD PTR [rax+0x98]
-    0x214a12f: call   1f267a0 <GameCore::Player::Instance::GetGrandStrategicAI()@plt>
-    0x214a134: mov    rdi,rax
-    0x214a137: call   1f64340 <GameCore::AI::GrandStrategic::IsDoneOffTurn() const@plt>
-    0x214a13c: test   al,al
-    0x214a13e: je     214a34b
-    0x214a144: mov    rax,QWORD PTR [rsp]
-    0x214a148: mov    rdi,QWORD PTR [rax+0x98]
-    0x214a14f: call   1f0a220 <GameCore::Player::Instance::GetCultureAI()@plt>
-    0x214a154: mov    rdi,rax
-    0x214a157: call   1e22ff0 <GameCore::AI::CultureAi::HasAnalyzedPolicyTree() const@plt>
-    0x214a15c: test   al,al
-    0x214a15e: jne    214a178
-    0x214a160: mov    rax,QWORD PTR [rsp]
-    0x214a164: mov    rdi,QWORD PTR [rax+0x98]
-    0x214a16b: call   1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x214a170: test   al,al
-    0x214a172: je     214a34b
-    0x214a178: mov    QWORD PTR [rsp+0x10],r14
-    0x214a17d: mov    rax,QWORD PTR [rsp]
-    0x214a181: mov    rdi,QWORD PTR [rax+0x98]
-    0x214a188: call   1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x214a18d: test   al,al
-    0x214a18f: jne    214a1a5
-    0x214a191: mov    rbx,QWORD PTR [rsp]
-    0x214a195: mov    rdi,rbx
-    0x214a198: call   1f9edb0 <GameCore::AI::Military::AnalyzeForces()@plt>
-    0x214a19d: mov    rdi,rbx
-    0x214a1a0: call   1e31e10 <GameCore::AI::Military::AnalyzeDefenses()@plt>
-    0x214a1a5: mov    rbx,QWORD PTR [rsp]
-    0x214a1a9: mov    rdi,rbx
-    0x214a1ac: call   1eaafe0 <GameCore::AI::Military::EvaluateNewOps()@plt>
-    0x214a1b1: lea    rdi,[rbx+0x528]
-    0x214a1b8: mov    QWORD PTR [rsp+0x28],rdi
-    0x214a1bd: call   1f5a200 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Military>::edit()@plt>
-    0x214a1c2: mov    rbp,rax
-    0x214a1c5: lea    r14,[rsp+0x8]
-    0x214a1ca: xor    esi,esi
-    0x214a1cc: mov    rdi,r14
-    0x214a1cf: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x214a1d4: mov    esi,0x40
-    0x214a1d9: mov    rdi,rbp
-    0x214a1dc: mov    rdx,r14
-    0x214a1df: call   1f32130 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, FixedPointT<8u> const&)@plt>
-    0x214a1e4: mov    rdi,QWORD PTR [rbx+0x98]
-    0x214a1eb: call   1f267a0 <GameCore::Player::Instance::GetGrandStrategicAI()@plt>
-    0x214a1f0: lea    rdi,[rsp+0x8]
-    0x214a1f5: mov    rsi,rax
-    0x214a1f8: call   1f8b0a0 <GameCore::AI::GrandStrategic::GetPlayerDiscount() const@plt>
-    0x214a1fd: call   1ebcf10 <GameCore::Rules::Economic::Get()@plt>
-    0x214a202: mov    rbp,rax
-    0x214a205: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x214a20a: mov    rdi,rax
-    0x214a20d: call   1ea8f60 <GameCore::Game::GlobalParameters::LEVY_MILITARY_TURN_DURATION() const@plt>
-    0x214a212: mov    rdi,rbp
-    0x214a215: mov    esi,eax
-    0x214a217: call   1dff6e0 <GameCore::Rules::Economic::Instance::AdjustForGameSpeed(int)@plt>
-    0x214a21c: mov    r13d,eax
-    0x214a21f: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x214a224: mov    rdi,rax
-    0x214a227: call   1ed2ea0 <GameCore::Player::Manager::GetAliveMinorIDs() const@plt>
-    0x214a22c: mov    r14,rax
-    0x214a22f: mov    rdi,r14
-    0x214a232: call   1e93750 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x214a237: mov    rbp,rax
-    0x214a23a: mov    rdi,r14
-    0x214a23d: call   1e53530 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x214a242: cmp    rbp,rax
-    0x214a245: je     214a334
-    0x214a24b: mov    rcx,QWORD PTR [rsp]
-    0x214a24f: lea    rcx,[rcx+0x500]
-    0x214a256: mov    QWORD PTR [rsp+0x20],rcx
-    0x214a25b: mov    QWORD PTR [rsp+0x18],rax
-    0x214a260: mov    rbx,QWORD PTR [rsp]
-    0x214a264: mov    rdi,QWORD PTR [rbx+0x98]
-    0x214a26b: call   1e05e60 <GameCore::Player::Instance::GetInfluence() const@plt>
-    0x214a270: mov    esi,DWORD PTR [rbp+0x0]
-    0x214a273: mov    rdi,rax
-    0x214a276: call   1f83f80 <GameCore::Player::Influence::GetLevyMilitaryCost(GameCore::PlayerTypes) const@plt>
-    0x214a27b: lea    r14,[rsp+0x38]
-    0x214a280: mov    rdi,r14
-    0x214a283: mov    esi,eax
-    0x214a285: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x214a28a: mov    rcx,QWORD PTR [rbx+0x98]
-    0x214a291: mov    edx,0x2
-    0x214a296: lea    r15,[rsp+0x40]
-    0x214a29b: mov    rdi,r15
-    0x214a29e: mov    rsi,r14
-    0x214a2a1: call   1e09920 <GameCore::AI::ValueManager::NormalizeYields(FixedPointT<8u>, GameCore::YieldTypes, GameCore::Player::Instance const*)@plt>
-    0x214a2a6: mov    rdi,QWORD PTR [rsp+0x20]
-    0x214a2ab: call   1f5a200 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Military>::edit()@plt>
-    0x214a2b0: movsxd rsi,DWORD PTR [rbp+0x0]
-    0x214a2b4: mov    rdi,rax
-    0x214a2b7: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x214a2bc: mov    rdi,rax
-    0x214a2bf: mov    rsi,r15
-    0x214a2c2: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x214a2c7: mov    r14,QWORD PTR [rbx+0x98]
-    0x214a2ce: mov    ebx,r13d
-    0x214a2d1: mov    r13d,DWORD PTR [rbp+0x0]
-    0x214a2d5: lea    r12,[rsp+0x30]
-    0x214a2da: mov    rdi,r12
-    0x214a2dd: lea    rsi,[rsp+0x8]
-    0x214a2e2: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x214a2e7: xor    r8d,r8d
-    0x214a2ea: mov    rdi,r15
-    0x214a2ed: mov    rsi,r14
-    0x214a2f0: mov    edx,r13d
-    0x214a2f3: mov    r13d,ebx
-    0x214a2f6: mov    rcx,r12
-    0x214a2f9: mov    r9d,r13d
-    0x214a2fc: call   1ef7780 <GameCore::AI::ValueManager::LevyValue(GameCore::Player::Instance const&, GameCore::PlayerTypes, FixedPointT<8u>, int, int)@plt>
-    0x214a301: mov    rdi,QWORD PTR [rsp+0x28]
-    0x214a306: call   1f5a200 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Military>::edit()@plt>
-    0x214a30b: movsxd rsi,DWORD PTR [rbp+0x0]
-    0x214a30f: mov    rdi,rax
-    0x214a312: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x214a317: mov    rdi,rax
-    0x214a31a: mov    rsi,r15
-    0x214a31d: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x214a322: mov    rax,QWORD PTR [rsp+0x18]
-    0x214a327: add    rbp,0x4
-    0x214a32b: cmp    rax,rbp
-    0x214a32e: jne    214a260
-    0x214a334: mov    rax,QWORD PTR [rsp]
-    0x214a338: mov    BYTE PTR [rax+0x128],0x1
-    0x214a33f: mov    rdi,QWORD PTR [rsp+0x10]
-    0x214a344: call   1ec3120 <std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>::operator()() const@plt>
-    0x214a349: mov    ebp,eax
-    0x214a34b: mov    eax,ebp
-    0x214a34d: add    rsp,0x48
-    0x214a351: pop    rbx
-    0x214a352: pop    r12
-    0x214a354: pop    r13
-    0x214a356: pop    r14
-    0x214a358: pop    r15
-    0x214a35a: pop    rbp
-    0x214a35b: ret
-    */
-    xp2::unimplemented(0x214a100);
+    if (m_doneOffTurn || !m_player->GetGrandStrategicAI().IsDoneOffTurn())
+        return OffTurnProcessingStatus::NOT_PROCESSED;
+    const auto& game = *m_player->game;
+    const int owner = m_player->GetID();
+    if (!m_player->GetCultureAI().HasAnalyzedPolicyTree() && !game.IsBarbarian(owner))
+        return OffTurnProcessingStatus::NOT_PROCESSED;
+
+    if (!game.IsBarbarian(owner)) {
+        AnalyzeForces();
+        AnalyzeDefenses();
+    }
+    EvaluateNewOps();
+
+    m_syncArchive.variables[20].dirty = true;
+    m_levyMilitaryValue.assign(64, FixedPoint{0});
+    const auto discount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+    const int duration = game.grants->AdjustForGameSpeed(Context::Globals::GetParameters()->LEVY_MILITARY_TURN_DURATION());
+    for (int minor : game.GetAliveMinorIDs()) {
+        const auto* upkeep = m_player->active_upkeep();
+        if (!upkeep || !upkeep->levies) throw std::logic_error("missing military levy state");
+        const int cost = upkeep->levies->GetLevyMilitaryCost(owner, minor);
+        const auto normalized = ValueManager::NormalizeYields(FixedPoint{cost}, YieldTypes{2}, m_player);
+        m_syncArchive.variables[19].dirty = true;
+        m_levyMilitaryCost.at(minor) = normalized;
+        m_levyMilitaryValue.at(minor) = ValueManager::LevyValue(*m_player, PlayerTypes(minor), discount, 0, duration);
+    }
+    m_doneOffTurn = true;
+    return shouldContinue();
 }
 
-// XP2 pending 0x214a360
+// Linux XP2 RVA 0x214a360
 void Military::AnalyzeForces() {
     /* XP2 assembly
     0x214a360: push   rbp
@@ -3941,218 +3803,150 @@ void Military::AnalyzeForces() {
     0x214b98e: mov    rdi,rbx
     0x214b991: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x214a360);
+    const auto* map = Context::Globals::GetMap();
+    const auto& strategy = m_player->GetGrandStrategicAI();
+    const auto& primary = strategy.GetPrimaryRegions();
+    const auto& game = *m_player->game;
+    const int owner = m_player->GetID();
+    if (game.IsMajor(owner)) throw std::logic_error("major military analysis is external");
+
+    const auto& yields = Definitions::GetPseudoYieldDefinitions();
+    auto preference = [&](const char* name) -> FixedPoint& {
+        m_syncArchive.variables[12].dirty = true;
+        return m_pseudoYieldPreferences.at(yields.FindIndex(name));
+    };
+    preference("PSEUDOYIELD_UNIT_EXPLORER") = m_desiredNumExplorers - 1 - m_currentExplorers;
+    preference("PSEUDOYIELD_UNIT_NAVAL_COMBAT") = m_desiredNumNavalExplorers - 1 - m_currentNavalExplorers;
+
+    const auto& knowledge = m_player->GetTargets().GetKnowledgeBase();
+    m_syncArchive.variables[6].dirty = m_syncArchive.variables[4].dirty = m_syncArchive.variables[5].dirty = true;
+    m_regionalOtherStrength = m_regionalCombatStrength = m_regionalEnemyStrength = 0;
+    const auto& definitions = Definitions::GetUnitDefinitions();
+    m_syncArchive.variables[24].dirty = true;
+    m_mostDesiredTech = TechTypes{-1};
+    const auto& production = strategy.GetUnitProduction();
+    const auto& stats = *m_player->GetStats();
+    const int melee = stats.GetMaxMeleeStrengthTrained();
+    const int ranged = stats.GetMaxRangedStrengthTrained(Context::Globals::GetParameters()->COMBAT_MINIMUM_CITY_STRIKE_STRENGTH());
+    const int reference = std::max({1, melee, ranged});
+    const auto& cities = m_player->GetCities()->GetList();
+    const auto strength = [&](unsigned type) {
+        const auto& unit = *definitions.At(type);
+        const int value = std::max(unit.GetCombat(), unit.GetRangedCombat());
+        return int(unsigned(value) + 20u) > reference ? value : 0;
+    };
+
+    const auto* state = game.player_lifecycle.diplomacy;
+    const auto* relations = state ? &state->contacts.relations :
+        game.components ? Game::DiplomaticRelations::Get(*game.components) : nullptr;
+    FixedPoint floor{-0.5f};
+    CivKnowledge::ArmyInfo army;
+    for (int id : game.GetAlive()) {
+        if (!game.turn_state(id).IsAlive()) continue;
+        m_syncArchive.variables[9].dirty = true;
+        auto& regional = m_regionalMilitaryStrength.at(id);
+        regional = 0;
+        for (auto region : primary) {
+            knowledge.GetFullArmyIn(PlayerTypes(id), nullptr, map->GetRegions().Get(int(region)), army, 2);
+            for (const auto& row : army)
+                regional = int(unsigned(regional) + row.Num * unsigned(strength(unsigned(row.UnitType))));
+        }
+        if (!relations) throw std::logic_error("missing military diplomacy");
+        if (relations->IsAtWar(owner, id) || m_playerRivals.at(id)) {
+            if (!game.IsBarbarian(id)) floor.raw += FixedPoint{0.5f}.raw;
+            m_regionalEnemyStrength = std::max(m_regionalEnemyStrength, regional);
+        } else if (id == owner) {
+            m_regionalCombatStrength = regional;
+            for (const auto& [slot, city] : cities) {
+                const int type = city.GetBuildQueue().GetCurrentProduction(Simulation::ProductionKind::unit);
+                if (type != -1)
+                    m_regionalCombatStrength = int(unsigned(m_regionalCombatStrength) + unsigned(strength(type)));
+            }
+        } else {
+            if (IsPreparingForWarWith(PlayerTypes(id))) floor.raw += FixedPoint{0.25f}.raw;
+            m_regionalOtherStrength = std::max(m_regionalOtherStrength, regional);
+        }
+    }
+
+    bool threatened = false;
+    for (const auto& [slot, city] : cities) threatened |= city.GetCityBuildAI().IsUnderThreat();
+    m_syncArchive.variables[7].dirty = true;
+    m_onWarFooting = false;
+    m_syncArchive.variables[14].dirty = true;
+    m_genericUnitPreference = 0;
+    auto& combat = preference("PSEUDOYIELD_UNIT_COMBAT");
+    combat = 0;
+    const int own = m_regionalCombatStrength;
+    const int enemy = m_regionalEnemyStrength;
+    const int other = m_regionalOtherStrength;
+    const int deficit = int(unsigned(cities.size()) * unsigned(reference) - unsigned(own));
+    if (enemy > own) {
+        combat = float(int(unsigned(enemy) - unsigned(own))) * 0.05f;
+    } else if (deficit > 0) {
+        combat = deficit / reference;
+    } else if (int(unsigned(own) - 20u) > enemy) {
+        if (int(unsigned(own) + 60u) < other)
+            combat = std::min(float(int(unsigned(other) - unsigned(own) - 60u)) * 0.025f, 2.0f);
+        else
+            combat = std::min(float(int(unsigned(enemy) - unsigned(std::max(own, int(unsigned(other) - 60u))))) * 0.025f, 3.0f);
+    }
+    combat.raw = combat.raw < -floor.raw ? 0 : std::max(combat.raw, floor.raw);
+    if (!threatened && !IsOnWarFooting()) combat.raw = std::min(combat.raw, FixedPoint{2}.raw);
+
+    unsigned defenders = 0;
+    for (const auto& [slot, city] : cities) defenders += city.GetCityBuildAI().DefendersNeeded();
+    const auto armyValue = ValueManager::NormalizePseudoYields(
+        FixedPoint{1}, yields.FindIndex("PSEUDOYIELD_STANDING_ARMY_VALUE"), m_player, -1);
+    const auto bonus = (std::int64_t(armyValue.raw) * FixedPoint{int(defenders)}.raw) >> 8;
+    combat.raw = int(unsigned(combat.raw) + unsigned(bonus));
+    const auto* diplomacy = m_player->GetDiplomacy();
+    const int wars = diplomacy && relations ? diplomacy->NumMajorCivWars(*relations) : 0;
+    preference("PSEUDOYIELD_NUCLEAR_WEAPON") = float(wars) * 0.5f;
+
+    m_mostDesiredTech = TechTypes{-1};
+    FixedPoint best{};
+    for (const auto& row : production) {
+        if (row.CanBuild || row.EfficiencyAgainstAllEnemies.raw <= best.raw || row.IsNaval) continue;
+        const auto* tech = definitions.At(unsigned(row.UnitType))->GetPrereqTechReference();
+        if (!tech || !m_player->GetTechs()->CanResearch(game.grants->techs, tech->GetCollectionIndex())) continue;
+        m_mostDesiredTech = TechTypes(tech->GetCollectionIndex());
+        best = row.EfficiencyAgainstAllEnemies;
+    }
 }
 
-// XP2 pending 0x214b9a0
+// Linux XP2 RVA 0x214b9a0
 void Military::AnalyzeDefenses() {
-    /* XP2 assembly
-    0x214b9a0: push   rbp
-    0x214b9a1: push   r15
-    0x214b9a3: push   r14
-    0x214b9a5: push   r13
-    0x214b9a7: push   r12
-    0x214b9a9: push   rbx
-    0x214b9aa: sub    rsp,0x48
-    0x214b9ae: mov    rbx,rdi
-    0x214b9b1: mov    rdi,QWORD PTR [rbx+0x98]
-    0x214b9b8: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x214b9bd: mov    rdi,rax
-    0x214b9c0: call   1f08c80 <GameCore::Player::Cities::Begin() const@plt>
-    0x214b9c5: mov    QWORD PTR [rsp+0x18],rax
-    0x214b9ca: mov    QWORD PTR [rsp+0x8],rbx
-    0x214b9cf: mov    rdi,QWORD PTR [rbx+0x98]
-    0x214b9d6: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x214b9db: mov    rdi,rax
-    0x214b9de: call   1e216b0 <GameCore::Player::Cities::End() const@plt>
-    0x214b9e3: mov    QWORD PTR [rsp+0x10],rax
-    0x214b9e8: lea    rdi,[rsp+0x18]
-    0x214b9ed: lea    rsi,[rsp+0x10]
-    0x214b9f2: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x214b9f7: test   al,al
-    0x214b9f9: je     214bb4c
-    0x214b9ff: mov    rax,QWORD PTR [rsp+0x8]
-    0x214ba04: lea    rbp,[rax+0x550]
-    0x214ba0b: lea    r14,[rsp+0x18]
-    0x214ba10: lea    r15,[rsp+0x10]
-    0x214ba15: mov    QWORD PTR [rsp+0x20],rbp
-    0x214ba1a: nop    WORD PTR [rax+rax*1+0x0]
-    0x214ba20: mov    rdi,r14
-    0x214ba23: call   1e402a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator->() const@plt>
-    0x214ba28: mov    rdi,rax
-    0x214ba2b: call   1ef4ec0 <GameCore::City::Instance::IsCapital() const@plt>
-    0x214ba30: mov    cl,0x1
-    0x214ba32: test   al,al
-    0x214ba34: je     214ba4c
-    0x214ba36: mov    rdi,r14
-    0x214ba39: call   1e402a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator->() const@plt>
-    0x214ba3e: mov    rdi,rax
-    0x214ba41: call   1fb9540 <GameCore::City::Instance::GetPopulation() const@plt>
-    0x214ba46: cmp    eax,0x4
-    0x214ba49: setg   cl
-    0x214ba4c: movzx  ebx,cl
-    0x214ba4f: mov    rdi,r14
-    0x214ba52: call   1e402a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator->() const@plt>
-    0x214ba57: mov    rdi,rax
-    0x214ba5a: call   1ed2630 <GameCore::City::Instance::GetDistricts() const@plt>
-    0x214ba5f: xor    esi,esi
-    0x214ba61: xor    edx,edx
-    0x214ba63: xor    ecx,ecx
-    0x214ba65: xor    r8d,r8d
-    0x214ba68: xor    r9d,r9d
-    0x214ba6b: mov    rdi,rax
-    0x214ba6e: call   1fb89f0 <GameCore::City::Districts::GetNumDistricts(bool, bool, bool, bool, bool) const@plt>
-    0x214ba73: lea    r13d,[rbx+0x1]
-    0x214ba77: cmp    eax,0x3
-    0x214ba7a: cmovle r13d,ebx
-    0x214ba7e: test   r13d,r13d
-    0x214ba81: je     214bb13
-    0x214ba87: mov    r12,r14
-    0x214ba8a: mov    rdi,r14
-    0x214ba8d: call   1e402a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator->() const@plt>
-    0x214ba92: mov    rdi,rax
-    0x214ba95: call   1e9f7e0 <GameCore::City::IInstance::GetID() const@plt>
-    0x214ba9a: mov    r14d,eax
-    0x214ba9d: mov    rdi,rbp
-    0x214baa0: call   1f0bf30 <Types::Vector<GameCore::AI::MilitaryDefense, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x214baa5: mov    rbx,rax
-    0x214baa8: mov    rdi,rbp
-    0x214baab: call   1e0f060 <Types::Vector<GameCore::AI::MilitaryDefense, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x214bab0: mov    rbp,rax
-    0x214bab3: mov    DWORD PTR [rsp+0x10],r14d
-    0x214bab8: mov    r14,r12
-    0x214babb: cmp    rbx,rbp
-    0x214babe: je     214bad8
-    0x214bac0: mov    rdi,r15
-    0x214bac3: mov    rsi,rbx
-    0x214bac6: call   214d430 <GameCore::AI::Military::AnalyzeDefenses()::$_1::operator()(GameCore::AI::MilitaryDefense const&) const>
-    0x214bacb: test   al,al
-    0x214bacd: jne    214bad8
-    0x214bacf: add    rbx,0x58
-    0x214bad3: cmp    rbp,rbx
-    0x214bad6: jne    214bac0
-    0x214bad8: mov    rbp,QWORD PTR [rsp+0x20]
-    0x214badd: mov    rdi,rbp
-    0x214bae0: call   1e0f060 <Types::Vector<GameCore::AI::MilitaryDefense, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x214bae5: cmp    rbx,rax
-    0x214bae8: jne    214bb08
-    0x214baea: mov    rdi,rbp
-    0x214baed: call   1fb3aa0 <Types::Vector<GameCore::AI::MilitaryDefense, Types::LinearAlloc::Default<1u, 0u> >::emplace_back()@plt>
-    0x214baf2: mov    rbx,rax
-    0x214baf5: mov    rdi,r14
-    0x214baf8: call   1e8c370 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x214bafd: mov    rdi,rbx
-    0x214bb00: mov    rsi,rax
-    0x214bb03: call   1e81490 <GameCore::AI::MilitaryDefense::Initialize(GameCore::City::Instance const*)@plt>
-    0x214bb08: mov    rdi,rbx
-    0x214bb0b: mov    esi,r13d
-    0x214bb0e: call   1ea7400 <GameCore::AI::MilitaryDefense::SetNeededDefenders(int)@plt>
-    0x214bb13: mov    rdi,r14
-    0x214bb16: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x214bb1b: mov    rax,QWORD PTR [rsp+0x8]
-    0x214bb20: mov    rdi,QWORD PTR [rax+0x98]
-    0x214bb27: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x214bb2c: mov    rdi,rax
-    0x214bb2f: call   1e216b0 <GameCore::Player::Cities::End() const@plt>
-    0x214bb34: mov    QWORD PTR [rsp+0x10],rax
-    0x214bb39: mov    rdi,r14
-    0x214bb3c: mov    rsi,r15
-    0x214bb3f: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x214bb44: test   al,al
-    0x214bb46: jne    214ba20
-    0x214bb4c: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x214bb51: mov    rcx,QWORD PTR [rax]
-    0x214bb54: mov    rdi,rax
-    0x214bb57: call   QWORD PTR [rcx+0x110]
-    0x214bb5d: mov    QWORD PTR [rsp+0x38],rax
-    0x214bb62: mov    rax,QWORD PTR [rsp+0x8]
-    0x214bb67: mov    rdi,QWORD PTR [rax+0x98]
-    0x214bb6e: call   1f267a0 <GameCore::Player::Instance::GetGrandStrategicAI()@plt>
-    0x214bb73: mov    rdi,rax
-    0x214bb76: call   1f80380 <GameCore::AI::GrandStrategic::GetPrimaryRegions() const@plt>
-    0x214bb7b: mov    rbp,rax
-    0x214bb7e: mov    rdi,rbp
-    0x214bb81: call   1e683b0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x214bb86: mov    rbx,rax
-    0x214bb89: mov    rdi,rbp
-    0x214bb8c: call   1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x214bb91: mov    QWORD PTR [rsp+0x30],rax
-    0x214bb96: cmp    rbx,rax
-    0x214bb99: je     214bcb9
-    0x214bb9f: mov    rax,QWORD PTR [rsp+0x8]
-    0x214bba4: lea    rax,[rax+0x550]
-    0x214bbab: mov    QWORD PTR [rsp+0x28],rax
-    0x214bbb0: lea    rbp,[rsp+0x18]
-    0x214bbb5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x214bbc0: mov    QWORD PTR [rsp+0x40],rbx
-    0x214bbc5: mov    esi,DWORD PTR [rbx]
-    0x214bbc7: mov    rdi,QWORD PTR [rsp+0x38]
-    0x214bbcc: call   1f8a410 <GameCore::Map::Region::Container::Get(int) const@plt>
-    0x214bbd1: mov    r15,rax
-    0x214bbd4: test   r15,r15
-    0x214bbd7: mov    rbx,QWORD PTR [rsp+0x28]
-    0x214bbdc: je     214bca5
-    0x214bbe2: mov    rdi,r15
-    0x214bbe5: call   1f67030 <GameCore::Map::Region::Instance::begin() const@plt>
-    0x214bbea: mov    r14,rax
-    0x214bbed: mov    rdi,r15
-    0x214bbf0: call   1fa2af0 <GameCore::Map::Region::Instance::end() const@plt>
-    0x214bbf5: mov    QWORD PTR [rsp+0x20],rax
-    0x214bbfa: cmp    r14,rax
-    0x214bbfd: je     214bca5
-    0x214bc03: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x214bc10: mov    r12d,DWORD PTR [r14]
-    0x214bc13: mov    rdi,rbx
-    0x214bc16: call   1f0bf30 <Types::Vector<GameCore::AI::MilitaryDefense, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x214bc1b: mov    r13,rax
-    0x214bc1e: mov    rdi,rbx
-    0x214bc21: call   1e0f060 <Types::Vector<GameCore::AI::MilitaryDefense, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x214bc26: mov    r15,rax
-    0x214bc29: mov    DWORD PTR [rsp+0x18],r12d
-    0x214bc2e: cmp    r13,r15
-    0x214bc31: je     214bc58
-    0x214bc33: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x214bc40: mov    rdi,rbp
-    0x214bc43: mov    rsi,r13
-    0x214bc46: call   214d470 <GameCore::AI::Military::AnalyzeDefenses()::$_2::operator()(GameCore::AI::MilitaryDefense const&) const>
-    0x214bc4b: test   al,al
-    0x214bc4d: jne    214bc58
-    0x214bc4f: add    r13,0x58
-    0x214bc53: cmp    r15,r13
-    0x214bc56: jne    214bc40
-    0x214bc58: mov    rdi,rbx
-    0x214bc5b: call   1e0f060 <Types::Vector<GameCore::AI::MilitaryDefense, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x214bc60: cmp    r13,rax
-    0x214bc63: jne    214bc96
-    0x214bc65: mov    rdi,rbx
-    0x214bc68: call   1fb3aa0 <Types::Vector<GameCore::AI::MilitaryDefense, Types::LinearAlloc::Default<1u, 0u> >::emplace_back()@plt>
-    0x214bc6d: mov    rbx,rax
-    0x214bc70: mov    rax,QWORD PTR [rsp+0x8]
-    0x214bc75: mov    rsi,QWORD PTR [rax+0x98]
-    0x214bc7c: mov    rdi,rbx
-    0x214bc7f: mov    edx,r12d
-    0x214bc82: call   1e060f0 <GameCore::AI::MilitaryDefense::Initialize(GameCore::Player::Instance const*, unsigned int)@plt>
-    0x214bc87: xor    esi,esi
-    0x214bc89: mov    rdi,rbx
-    0x214bc8c: mov    rbx,QWORD PTR [rsp+0x28]
-    0x214bc91: call   1ea7400 <GameCore::AI::MilitaryDefense::SetNeededDefenders(int)@plt>
-    0x214bc96: add    r14,0x4
-    0x214bc9a: cmp    r14,QWORD PTR [rsp+0x20]
-    0x214bc9f: jne    214bc10
-    0x214bca5: mov    rbx,QWORD PTR [rsp+0x40]
-    0x214bcaa: add    rbx,0x4
-    0x214bcae: cmp    rbx,QWORD PTR [rsp+0x30]
-    0x214bcb3: jne    214bbc0
-    0x214bcb9: add    rsp,0x48
-    0x214bcbd: pop    rbx
-    0x214bcbe: pop    r12
-    0x214bcc0: pop    r13
-    0x214bcc2: pop    r14
-    0x214bcc4: pop    r15
-    0x214bcc6: pop    rbp
-    0x214bcc7: ret
-    */
-    xp2::unimplemented(0x214b9a0);
+    using Type = MilitaryDefense::DefenseType;
+    const auto find = [&](Type type, IDType id) {
+        return std::find_if(m_civDefense.begin(), m_civDefense.end(), [&](const MilitaryDefense& row) {
+            return row.IsType(type) && row.GetId() == id;
+        });
+    };
+    for (const auto& [slot, city] : m_player->GetCities()->GetList()) {
+        int needed = !city.IsCapital() || city.city.GetPopulation() > 4;
+        const auto* districts = city.GetDistricts().production;
+        if (!districts) throw std::logic_error("missing city defense districts");
+        if (districts->GetNumDistricts(false, false, false, false, false) > 3) ++needed;
+        if (!needed) continue;
+        auto it = find(Type::CITY, city.GetID());
+        if (it == m_civDefense.end()) {
+            m_civDefense.emplace_back().Initialize(&city);
+            it = std::prev(m_civDefense.end());
+        }
+        it->SetNeededDefenders(needed);
+    }
+
+    const auto& regions = Context::Globals::GetMap()->GetRegions();
+    for (auto id : m_player->GetGrandStrategicAI().GetPrimaryRegions()) {
+        const auto* region = regions.Get(int(id));
+        if (!region) continue;
+        for (auto link : *region) {
+            if (find(Type::CHOKE, link) != m_civDefense.end()) continue;
+            auto& row = m_civDefense.emplace_back();
+            row.Initialize(m_player, link);
+            row.SetNeededDefenders(0);
+        }
+    }
 }
 
 // XP2 pending 0x214bcd0
@@ -5675,13 +5469,9 @@ void Military::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
         Operation::Operation::ModifyDefinitionList(list, m_allowedOperations);
 }
 
-// XP2 pending 0x21d6320
+// Linux XP2 RVA 0x21d6320
 GameCore::TechTypes Military::GetDesiredTech() const {
-    /* XP2 assembly
-    0x21d6320: mov    eax,DWORD PTR [rdi+0x680]
-    0x21d6326: ret
-    */
-    xp2::unimplemented(0x21d6320);
+    return m_mostDesiredTech;
 }
 
 // Linux XP2 RVA 0x2702c10

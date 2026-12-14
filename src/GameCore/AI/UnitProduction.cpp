@@ -38,22 +38,14 @@ std::vector<UnitAITypes> resolveTags(const std::vector<unsigned>& hashes) {
 }
 } // namespace
 
-// XP2 pending 0x20dfff0
+// Linux XP2 RVA 0x20dfff0
 UnitProduction::const_iterator UnitProduction::begin() const {
-    /* XP2 assembly
-    0x20dfff0: add    rdi,0x10
-    0x20dfff4: jmp    1f8e780 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    */
-    xp2::unimplemented(0x20dfff0);
+    return m_offenseUnits.data();
 }
 
-// XP2 pending 0x20e0000
+// Linux XP2 RVA 0x20e0000
 UnitProduction::const_iterator UnitProduction::end() const {
-    /* XP2 assembly
-    0x20e0000: add    rdi,0x10
-    0x20e0004: jmp    1eab030 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    */
-    xp2::unimplemented(0x20e0000);
+    return m_offenseUnits.data() + m_offenseUnits.size();
 }
 
 // XP2 pending 0x2134550

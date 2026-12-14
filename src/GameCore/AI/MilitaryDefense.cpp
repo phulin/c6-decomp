@@ -1,194 +1,51 @@
 #include "GameCore/AI/MilitaryDefense.hpp"
+#include "GameCore/City/Founding.hpp"
+#include <utility>
 
 namespace GameCore::AI {
 
-// XP2 pending 0x2146480
+// Linux XP2 RVA 0x2146480
 MilitaryDefense::MilitaryDefense() {
-    /* XP2 assembly
-    0x2146480: push   r14
-    0x2146482: push   rbx
-    0x2146483: push   rax
-    0x2146484: mov    rbx,rdi
-    0x2146487: call   1f4b010 <Platform::Job::Job()@plt>
-    0x214648c: mov    rax,QWORD PTR [rip+0x19d64b5]        # 3b1c948 <vtable for GameCore::AI::MilitaryDefense+0xfee68>
-    0x2146493: add    rax,0x10
-    0x2146497: mov    QWORD PTR [rbx],rax
-    0x214649a: mov    QWORD PTR [rbx+0x28],0x0
-    0x21464a2: movaps xmm0,XMMWORD PTR [rip+0xce4d57]        # 2e2b200 <typeinfo name for GameCore::AI::InfluenceMap::UpdateInfluenceMap()::$_2+0x40>
-    0x21464a9: movups XMMWORD PTR [rbx+0x30],xmm0
-    0x21464ad: lea    rdi,[rbx+0x40]
-    0x21464b1: call   1e96e60 <Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21464b6: add    rsp,0x8
-    0x21464ba: pop    rbx
-    0x21464bb: pop    r14
-    0x21464bd: ret
-    0x21464be: mov    r14,rax
-    0x21464c1: mov    rdi,rbx
-    0x21464c4: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x21464c9: mov    rdi,r14
-    0x21464cc: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2146480);
+    m_player = nullptr;
+    m_type = DefenseType::INVALID;
+    m_subject = UINT32_MAX;
+    m_desiredNumUnits = m_currentNumUnits = 0;
 }
 
-// XP2 pending 0x21464e0
-MilitaryDefense::MilitaryDefense(GameCore::AI::MilitaryDefense && other) {
-    /* XP2 assembly
-    0x21464e0: push   r15
-    0x21464e2: push   r14
-    0x21464e4: push   rbx
-    0x21464e5: mov    r14,rsi
-    0x21464e8: mov    rbx,rdi
-    0x21464eb: call   1f4b010 <Platform::Job::Job()@plt>
-    0x21464f0: mov    rax,QWORD PTR [rip+0x19d6451]        # 3b1c948 <vtable for GameCore::AI::MilitaryDefense+0xfee68>
-    0x21464f7: add    rax,0x10
-    0x21464fb: mov    QWORD PTR [rbx],rax
-    0x21464fe: mov    QWORD PTR [rbx+0x28],0x0
-    0x2146506: movabs rax,0xffffffff00000000
-    0x2146510: mov    QWORD PTR [rbx+0x30],rax
-    0x2146514: mov    DWORD PTR [rbx+0x38],0x0
-    0x214651b: lea    r15,[rbx+0x40]
-    0x214651f: mov    rdi,r15
-    0x2146522: call   1e96e60 <Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2146527: mov    rdi,rbx
-    0x214652a: mov    rsi,r14
-    0x214652d: call   1e4ceb0 <GameCore::AI::MilitaryDefense::operator=(GameCore::AI::MilitaryDefense&&)@plt>
-    0x2146532: pop    rbx
-    0x2146533: pop    r14
-    0x2146535: pop    r15
-    0x2146537: ret
-    0x2146538: mov    r14,rax
-    0x214653b: mov    rdi,r15
-    0x214653e: call   1f35940 <Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2146543: jmp    2146548
-    0x2146545: mov    r14,rax
-    0x2146548: mov    rdi,rbx
-    0x214654b: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x2146550: mov    rdi,r14
-    0x2146553: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21464e0);
+// Linux XP2 RVA 0x21464e0
+MilitaryDefense::MilitaryDefense(GameCore::AI::MilitaryDefense && other) : MilitaryDefense() {
+    *this = std::move(other);
 }
 
-// XP2 pending 0x2146560
+// Linux XP2 RVA 0x2146560
 GameCore::AI::MilitaryDefense & MilitaryDefense::operator=(GameCore::AI::MilitaryDefense && other) {
-    /* XP2 assembly
-    0x2146560: push   r15
-    0x2146562: push   r14
-    0x2146564: push   rbx
-    0x2146565: sub    rsp,0x20
-    0x2146569: mov    rbx,rsi
-    0x214656c: mov    r14,rdi
-    0x214656f: mov    rax,QWORD PTR [r14+0x28]
-    0x2146573: mov    rcx,QWORD PTR [rbx+0x28]
-    0x2146577: mov    QWORD PTR [r14+0x28],rcx
-    0x214657b: mov    QWORD PTR [rbx+0x28],rax
-    0x214657f: mov    eax,DWORD PTR [r14+0x30]
-    0x2146583: mov    ecx,DWORD PTR [rbx+0x30]
-    0x2146586: mov    DWORD PTR [r14+0x30],ecx
-    0x214658a: mov    DWORD PTR [rbx+0x30],eax
-    0x214658d: mov    eax,DWORD PTR [r14+0x34]
-    0x2146591: mov    ecx,DWORD PTR [rbx+0x34]
-    0x2146594: mov    DWORD PTR [r14+0x34],ecx
-    0x2146598: mov    DWORD PTR [rbx+0x34],eax
-    0x214659b: mov    eax,DWORD PTR [r14+0x38]
-    0x214659f: mov    ecx,DWORD PTR [rbx+0x38]
-    0x21465a2: mov    DWORD PTR [r14+0x38],ecx
-    0x21465a6: mov    DWORD PTR [rbx+0x38],eax
-    0x21465a9: mov    eax,DWORD PTR [r14+0x3c]
-    0x21465ad: mov    ecx,DWORD PTR [rbx+0x3c]
-    0x21465b0: mov    DWORD PTR [r14+0x3c],ecx
-    0x21465b4: mov    DWORD PTR [rbx+0x3c],eax
-    0x21465b7: lea    r15,[r14+0x40]
-    0x21465bb: add    rbx,0x40
-    0x21465bf: lea    rdi,[rsp+0x8]
-    0x21465c4: mov    rsi,r15
-    0x21465c7: call   1f07d20 <Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x21465cc: mov    rdi,r15
-    0x21465cf: mov    rsi,rbx
-    0x21465d2: call   1f58070 <Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x21465d7: lea    rsi,[rsp+0x8]
-    0x21465dc: mov    rdi,rbx
-    0x21465df: call   1f58070 <Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x21465e4: lea    rdi,[rsp+0x8]
-    0x21465e9: call   1f35940 <Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21465ee: mov    rax,r14
-    0x21465f1: add    rsp,0x20
-    0x21465f5: pop    rbx
-    0x21465f6: pop    r14
-    0x21465f8: pop    r15
-    0x21465fa: ret
-    0x21465fb: mov    rbx,rax
-    0x21465fe: lea    rdi,[rsp+0x8]
-    0x2146603: call   1f35940 <Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2146608: mov    rdi,rbx
-    0x214660b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2146560);
+    std::swap(m_player, other.m_player);
+    std::swap(m_type, other.m_type);
+    std::swap(m_subject, other.m_subject);
+    std::swap(m_desiredNumUnits, other.m_desiredNumUnits);
+    std::swap(m_currentNumUnits, other.m_currentNumUnits);
+    m_assignments.swap(other.m_assignments);
+    return *this;
 }
 
-// XP2 pending 0x2146610
-// XP2 pending 0x2146640
-MilitaryDefense::~MilitaryDefense() {
-    /* XP2 assembly
-    0x2146610: push   rbx
-    0x2146611: mov    rbx,rdi
-    0x2146614: mov    rax,QWORD PTR [rip+0x19d632d]        # 3b1c948 <vtable for GameCore::AI::MilitaryDefense+0xfee68>
-    0x214661b: add    rax,0x10
-    0x214661f: mov    QWORD PTR [rbx],rax
-    0x2146622: lea    rdi,[rbx+0x40]
-    0x2146626: call   1f35940 <Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x214662b: mov    rdi,rbx
-    0x214662e: pop    rbx
-    0x214662f: jmp    1e147b0 <Platform::Job::~Job()@plt>
-    */
-    /* XP2 assembly
-    0x2146640: push   rbx
-    0x2146641: mov    rbx,rdi
-    0x2146644: call   1fb2490 <GameCore::AI::MilitaryDefense::~MilitaryDefense()@plt>
-    0x2146649: mov    rdi,rbx
-    0x214664c: pop    rbx
-    0x214664d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2146610);
-}
+// Linux XP2 RVA 0x2146610
+// Linux XP2 RVA 0x2146640
+MilitaryDefense::~MilitaryDefense() = default;
 
-// XP2 pending 0x2146660
+// Linux XP2 RVA 0x2146660
 void MilitaryDefense::Initialize(const GameCore::City::Instance * city) {
-    /* XP2 assembly
-    0x2146660: push   r14
-    0x2146662: push   rbx
-    0x2146663: push   rax
-    0x2146664: mov    r14,rsi
-    0x2146667: mov    rbx,rdi
-    0x214666a: mov    rdi,r14
-    0x214666d: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x2146672: mov    edi,eax
-    0x2146674: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2146679: mov    QWORD PTR [rbx+0x28],rax
-    0x214667d: mov    rdi,r14
-    0x2146680: call   1e9f7e0 <GameCore::City::IInstance::GetID() const@plt>
-    0x2146685: mov    DWORD PTR [rbx+0x34],eax
-    0x2146688: mov    DWORD PTR [rbx+0x30],0x1
-    0x214668f: mov    DWORD PTR [rbx+0x38],0x1
-    0x2146696: add    rsp,0x8
-    0x214669a: pop    rbx
-    0x214669b: pop    r14
-    0x214669d: ret
-    */
-    xp2::unimplemented(0x2146660);
+    m_player = city->GetDistricts().GetPlayer();
+    m_subject = city->GetID();
+    m_type = DefenseType::CITY;
+    m_desiredNumUnits = 1;
 }
 
-// XP2 pending 0x21466a0
+// Linux XP2 RVA 0x21466a0
 void MilitaryDefense::Initialize(const GameCore::Player::Instance * player, GameCore::IDType chokepointRegion) {
-    /* XP2 assembly
-    0x21466a0: mov    QWORD PTR [rdi+0x28],rsi
-    0x21466a4: mov    DWORD PTR [rdi+0x34],edx
-    0x21466a7: mov    DWORD PTR [rdi+0x30],0x2
-    0x21466ae: mov    DWORD PTR [rdi+0x38],0x1
-    0x21466b5: ret
-    */
-    xp2::unimplemented(0x21466a0);
+    m_player = player;
+    m_subject = chokepointRegion;
+    m_type = DefenseType::CHOKE;
+    m_desiredNumUnits = 1;
 }
 
 // XP2 pending 0x21466c0
@@ -365,23 +222,14 @@ void MilitaryDefense::Execute(const unsigned int threadId) {
 // Linux XP2 RVA 0x214f290
 void MilitaryDefense::SetNeededDefenders(int num) { this->m_desiredNumUnits = num; }
 
-// XP2 pending 0x2159a50
+// Linux XP2 RVA 0x2159a50
 bool MilitaryDefense::IsType(GameCore::AI::MilitaryDefense::DefenseType defType) const {
-    /* XP2 assembly
-    0x2159a50: cmp    DWORD PTR [rdi+0x30],esi
-    0x2159a53: sete   al
-    0x2159a56: ret
-    */
-    xp2::unimplemented(0x2159a50);
+    return m_type == defType;
 }
 
-// XP2 pending 0x2159a60
+// Linux XP2 RVA 0x2159a60
 GameCore::IDType MilitaryDefense::GetId() const {
-    /* XP2 assembly
-    0x2159a60: mov    eax,DWORD PTR [rdi+0x34]
-    0x2159a63: ret
-    */
-    xp2::unimplemented(0x2159a60);
+    return m_subject;
 }
 
 // XP2 pending 0x214fd80

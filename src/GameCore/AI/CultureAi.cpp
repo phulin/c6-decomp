@@ -1,27 +1,21 @@
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 
 namespace GameCore::AI {
 
-// XP2 pending 0x1fe50e0
+void CultureAi::SubmitPolicyAnalysis(GlobalAi& ai) {
+    m_threadedPolicyAnalyzer.Initialize(m_policyAnalyzers.m_value);
+    // CultureAi::DoOffTurn, policy stage at 0x2030d21.
+    m_doneOffTurn.m_value = true;
+    ai.SubmitJob(m_threadedPolicyAnalyzer, "Policy Tree Analysis");
+}
+
+// Linux XP2 RVA 0x1fe50e0
 bool CultureAi::HasAnalyzedPolicyTree() const {
-    /* XP2 assembly
-    0x1fe50e0: push   rbx
-    0x1fe50e1: mov    rbx,rdi
-    0x1fe50e4: lea    rdi,[rbx+0x438]
-    0x1fe50eb: call   1e62230 <GameCore::AI::PolicyAnalyzer::IsUpdated() const@plt>
-    0x1fe50f0: test   al,al
-    0x1fe50f2: je     1fe5100
-    0x1fe50f4: cmp    BYTE PTR [rbx+0x160],0x0
-    0x1fe50fb: setne  al
-    0x1fe50fe: jmp    1fe5102
-    0x1fe5100: xor    eax,eax
-    0x1fe5102: pop    rbx
-    0x1fe5103: ret
-    */
-    xp2::unimplemented(0x1fe50e0);
+    return m_threadedPolicyAnalyzer.IsUpdated() && m_doneOffTurn.m_value;
 }
 
 // XP2 pending 0x20292f0

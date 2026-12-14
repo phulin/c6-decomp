@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Commands/Dismissal.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
 
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
@@ -315,6 +316,18 @@ void costs() {
     auto& treasury = f.grants.State(0).treasury;
     treasury.SetGoldBalance(26 * 256);
     check(!f.state.CanLevyMilitary(0, 1), "equal balance rejected");
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
+    auto& grants = f.grants.State(0);
+    PlayerUpkeep upkeep{f.techs, grants.techs, treasury, f.culture, grants.culture, influence, resources};
+    upkeep.levies = &f.state;
+    auto& owner = f.game.players[0];
+    f.game.turn_state(0).valid = true;
+    owner.id = 0;
+    owner.upkeep = &upkeep;
+    check(!GameCore::AI::ValueManager::LevyValue(owner, GameCore::PlayerTypes{1}, {}, 0, 3).raw,
+          "equal treasury stops levy valuation before the capital lookup");
+    owner.upkeep = nullptr;
     f.game.GetSignals().player_levy_military.Subscribe([](Id, Id) {
         check(false, "rejected levy signaled");
     });

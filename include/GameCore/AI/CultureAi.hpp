@@ -26,8 +26,9 @@ namespace GameCore::AI {
 class CultureAi {
     friend struct CultureLifetimeTest;
 public:
-    // XP2 declaration 0x1fe50e0
     bool HasAnalyzedPolicyTree() const;
+    // Policy stage for hosts that have already completed the civic and tech analyses.
+    void SubmitPolicyAnalysis(GlobalAi& ai);
 private:
     // XP2 declaration 0x20292f0
     void InitArchive();

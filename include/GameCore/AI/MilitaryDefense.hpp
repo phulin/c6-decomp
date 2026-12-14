@@ -1,35 +1,27 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "Platform/Job.hpp"
 #include <vector>
 
 namespace GameCore::AI {
 
-// Native base: public Platform::Job
-class MilitaryDefense {
+class MilitaryDefense : public Platform::Job {
+    friend struct MilitaryOffTurnTest;
 public:
     enum class DefenseType : int { INVALID = 0, CITY = 1, CHOKE = 2, NUM_TYPES = 3 };
     class Assignment;
-    // XP2 declaration 0x2146480
     MilitaryDefense();
-    // XP2 declaration 0x21464e0
     MilitaryDefense(GameCore::AI::MilitaryDefense && other);
-    // XP2 declaration 0x2146560
     GameCore::AI::MilitaryDefense & operator=(GameCore::AI::MilitaryDefense && other);
-    // XP2 declaration 0x2146610
-    // XP2 declaration 0x2146640
-    virtual ~MilitaryDefense();
-    // XP2 declaration 0x2146660
+    ~MilitaryDefense() override;
     void Initialize(const GameCore::City::Instance * city);
-    // XP2 declaration 0x21466a0
     void Initialize(const GameCore::Player::Instance * player, GameCore::IDType chokepointRegion);
     // XP2 declaration 0x21466c0
-    virtual void Execute(const unsigned int threadId);
+    void Execute(const unsigned int threadId) override;
     void SetNeededDefenders(int num);
-    // XP2 declaration 0x2159a50
     // DWARF: bool IsType(GameCore::AI::MilitaryDefense::DefenseType defType) const;
     bool IsType(GameCore::AI::MilitaryDefense::DefenseType defType) const;
-    // XP2 declaration 0x2159a60
     GameCore::IDType GetId() const;
 private:
     const GameCore::Player::Instance * m_player;  // 0x28

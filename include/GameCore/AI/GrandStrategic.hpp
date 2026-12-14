@@ -116,7 +116,6 @@ private:
     friend struct CityManager;
     bool AddPrimaryRegion(GameCore::IDType regionId);
 public:
-    // XP2 declaration 0x21235f0
     bool IsDoneOffTurn() const;
     // XP2 declaration 0x2123670
     int GetBestSettleLocationInArea(GameCore::PlotCoord & location, GameCore::IDType area) const;

@@ -1244,7 +1244,6 @@ int main() {
 // XP2 test 0x21d3220 ValueManager::WarCost
 // XP2 test 0x21d3430 ValueManager::WarmongerCost
 // XP2 test 0x21d35e0 ValueManager::InfluenceValue
-// XP2 test 0x21d3790 ValueManager::LevyValue
 
 // XP2 test 0x27f82e0 Instance::Update
 // XP2 test 0x27f8300 Instance::SetCachedProperties

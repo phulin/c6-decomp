@@ -10,10 +10,8 @@ class UnitProduction {
 public:
     using const_iterator = const UnitEfficiencyInfo*;
 
-    // XP2 declaration 0x20dfff0
     // DWARF: GameCore::AI::UnitProduction::const_iterator begin() const;
     const_iterator begin() const;
-    // XP2 declaration 0x20e0000
     // DWARF: GameCore::AI::UnitProduction::const_iterator end() const;
     const_iterator end() const;
     // XP2 declaration 0x2134550
