@@ -49,10 +49,8 @@ struct Fixture {
     col::District d{object(8), a.key}, e{object(9), b.key}, pending{object(10), a.key, false};
     col::District marked{object(11), b.key, true, true}, distant{object(12), outside.key};
     col::Unit u{object(13), 1}, v{object(14), 2}, lost{object(15), 1, true}, third{object(16), 3};
-    Object pair = std::make_shared<AllianceSubject>(17, AllianceReference{2, 1, 5});
-    Object emergency = std::make_shared<EmergencySubject>(18, Store::Key{2, 4, 10});
-    AllianceReference members{2, 1, 5};
-    Store::Key key{2, 4, 10};
+    std::shared_ptr<AllianceSubject> pair = std::make_shared<AllianceSubject>(17, AllianceReference{2, 1, 5});
+    std::shared_ptr<EmergencySubject> emergency = std::make_shared<EmergencySubject>(18, Store::Key{2, 4, 10});
     std::vector<AllianceReference> references;
 
     Fixture() {
@@ -159,7 +157,7 @@ void alliances() {
     districts.OnDistrictBuiltOrDestroyed(f.d);
     players.OnPlayerRemovedFromOrAddedToGame(f.p);
     check(c.changes == 3 && d.changes == 5 && p.changes == 5, "direct refresh handlers");
-    f.members.first = 8;
+    f.pair->alliance.first = 8;
     items(units, {});
     items(players, {f.p.object});
     items(cities, {f.a.object});
@@ -235,7 +233,7 @@ void emergencies() {
     units.OnUnitCreated(f.u);
     units.OnUnitDestroyed(f.u);
     check(u.ids == std::vector<Id>{15,-15,14,-14,13,-13}, "unit notifications");
-    f.key = {2, 4, 11};
+    f.emergency->key = {2, 4, 11};
     items(players, {});
     items(units, {});
     check(!cities.ObjectRelevant(&f.b), "start turn identifies the exact emergency");
@@ -251,7 +249,7 @@ void player_alliances() {
     Objects out;
     check(!alliances.Initialize(f.pair) && !alliances.GetItems(out) &&
           alliances.Initialize(f.p.object), "player interface required");
-    check(col::MakeAllianceReference(f.q, f.p, 5) == f.members, "preserve participant order");
+    check(col::MakeAllianceReference(f.q, f.p, 5) == f.pair->alliance, "preserve participant order");
     c6::diplomacy::PlayerDiplomacy first, second;
     first.player = 1;
     second.player = 2;

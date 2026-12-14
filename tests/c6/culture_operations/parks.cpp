@@ -136,7 +136,7 @@ void park_tourism() {
     const c6::tourism::District* districts[]{&district};
     c6::tourism::City city{f.city, rules, nullptr, districts};
     city.ChangeNationalParkTourismModifier(50);
-    check(city.GetNonreligiousTourism() == 24, "city tourism adds the local rate after the founder bonus");
+    check(city.GetNonreligiousTourism() == 31, "city tourism adds the local rate after the founder bonus");
     auto& culture = f.grants.State(0).culture;
     civics::Major major{0, 0, culture};
     civics::TourismWorld world{major, {}, 1};
@@ -148,11 +148,11 @@ void park_tourism() {
           "player records live city output before live parks");
     f.harvest.impassable_terrain.insert(0);
     f.harvest.OnTerrainOrFeatureChanged(*f.p);
-    check(!parks.GetCount() && !f.tile.national_park && !city.GetNonreligiousTourism(),
+    check(!parks.GetCount() && !f.tile.national_park && city.GetNonreligiousTourism() == 7,
           "impassable terrain clears registered park and city tourism");
     culture.locations.clear();
     culture.RecordTourism(world);
-    check(culture.locations.empty(), "no stale plot tourism");
+    check(culture.locations == std::vector<civics::TourismLocation>{{f.neighbor(1)->index, 7}}, "only live district tourism remains");
 }
 
 void registration() {

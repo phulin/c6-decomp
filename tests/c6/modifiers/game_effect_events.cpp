@@ -371,11 +371,14 @@ void registration() {
         players[i].player = i;
         relations.players[i] = &players[i];
     }
-    auto primary = f.objects.pool.Share(std::make_shared<Token>(11));
+    auto game = ev::MakeGameObject(f.objects, 0, 0);
+    auto commemoration = f.objects.MakeObject(&player, 5, 42);
     auto alliance = ev::MakeObject(f.objects, collections::AllianceReference{0, 1, 4});
     AllianceEffects effects{f.system, relations, f.objects, {{4, 1, "A"}}};
     const quests::CommemorationDefinition rows[]{{42, {"G"}}};
-    quests::CommemorationEffects commemorations{f.system, rows, [&](Id, Id, Id) { return primary; }};
+    quests::CommemorationEffects commemorations{f.system, rows, [&](Id id, Id subtype, Id hash) {
+        return f.objects.MakeObject(f.game.EditValidPlayer(id), subtype, hash);
+    }};
     auto subscriptions = [&](bool active) {
         auto check_all = [active](const auto&... signals) {
             check(((signals.Empty() != active) && ...), "effect subscription lifetime");
@@ -432,7 +435,8 @@ void registration() {
         check(f.count(alliance) == 1, "live relation start");
         relations.SetIsAllied(0, 1, -1, 2);
         s.commemoration_begun.Emit(42, 0);
-        check(!f.count(alliance) && f.count(primary) == 2, "live relation end and commemoration");
+        check(!f.count(alliance) && f.count(game) == 1 && f.count(commemoration) == 1,
+              "live relation end and commemoration");
         s.commemoration_ended.Emit(42, 0);
         village::GoodyHut hut{f.grants};
         village::SubType row{1, 2};
@@ -442,7 +446,8 @@ void registration() {
             return true;
         });
         s.unit_hut_effect.Emit(hut, &f.unit, &row);
-        check(!f.count(primary) && f.trace == "MDCEFADEAGH", "commemoration teardown and goody hut callback");
+        check(!f.count(commemoration) && f.count(game) == 1 && f.trace == "MDCEFADEAGH",
+              "commemoration teardown and goody hut callback");
     }
     subscriptions(false);
     s.game_started.Emit();

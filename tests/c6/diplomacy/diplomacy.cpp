@@ -1,4 +1,5 @@
 #include "c6/diplomacy/diplomacy.hpp"
+#include "c6/diplomacy/actions.hpp"
 #include "c6/deals/deals.hpp"
 #include "c6/diplomacy/treaty_terms.hpp"
 #include "c6/diplomacy/war_declaration.hpp"
@@ -558,6 +559,11 @@ void TestTurn() {
     };
     DiplomaticRelations relations{4};
     relations.players[0] = &p;
+    PlayerDiplomacy peers[3];
+    for (Int id = 1; id < 4; ++id) {
+        peers[id - 1].player = id;
+        relations.players[id] = &peers[id - 1];
+    }
     relations.SetHasMet(0, 2, 1);
     relations.SetHasMet(0, 1, 1);
     c6::Treasury money{0};
@@ -570,15 +576,19 @@ void TestTurn() {
     for (Int player : treaty_alive)
         game.players.emplace(player, c6::deals::Player{money, income, stock});
     c6::diplomacy::WarContext wars{game};
+    ProposalEffects proposals{wars};
+    DiplomaticActions actions{m, proposals};
+    actions.Bind();
+    const auto validate = wars.action_valid;
     Int action_calls = 0;
-    wars.action_valid = [&](Int owner, Int, Int target, bool, bool, bool, Fields*, bool) {
+    wars.action_valid = [&](Int owner, Int action, Int target, bool first, bool skip_denouncement,
+                            bool skip_state, Fields* reasons, bool notifications) {
         if (action_calls == 0) Check(trace == "BW21K", "casus-belli query follows message retries");
         if (action_calls == 18) Check(trace == "BW21KBW3S", "next casus-belli scan still runs last");
         Check(owner == 0 && (target == 1 || target == 2), "casus-belli query uses met majors");
         ++action_calls;
-        return false;
+        return validate(owner, action, target, first, skip_denouncement, skip_state, reasons, notifications);
     };
-    m.wars = &wars;
     p.DoTurn(8);
     Check(trace == "BW21K" && action_calls == 18 && p.GetDenouncedTurn(3) == 3 && p.HasDenounced(0) &&
           p.messages == std::vector<Message>{{false, 1, 11, true}} &&

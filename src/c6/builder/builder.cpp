@@ -1,4 +1,5 @@
 #include "c6/builder/builder.hpp"
+#include "c6/cleanup_orders/cleanup_orders.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
 #include "c6/visibility/visibility.hpp"
 #include "c6/initialization/player_events.hpp"

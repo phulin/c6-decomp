@@ -1,5 +1,6 @@
 #include "c6/builder/builder.hpp"
 #include "c6/city_yield.hpp"
+#include "c6/trade/trade.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -248,6 +249,27 @@ void CheckBase() {
         && y.GetYieldFromIncomingTradeRoutes(production) == 0
         && y.GetYieldFromForeignRoutesPassingThrough(production) == 33
         && y.GetYieldFromForeignRoutesPassingThrough(-1) == 0, "no route manager and passing count");
+    trade::Manager routes{f.map};
+    const WorkerCityID other{1, 8};
+    routes.cities = {{f.state.key, 502}, {other, 501}};
+    for (int id : {0, 1}) {
+        auto& player = routes.players[id];
+        player.Initialize(id, true, {routes.yield_count, 10, 9});
+        player.met.insert(1 - id);
+        player.capacity = 1;
+        player.units = {{{id, 1}, routes.cities[id].plot}};
+        player.revealed = {501, 502};
+    }
+    routes.base_range = 8;
+    Check(routes.StartRoute(routes.players[0].units.front(), f.state.key, other, -1) &&
+          routes.StartRoute(routes.players[1].units.front(), other, f.state.key, -1), "two active routes");
+    routes.graph.edges[0].route.AdjustOriginYieldAmount(production, 77);
+    routes.graph.edges[1].route.AdjustOriginYieldAmount(production, -8);
+    routes.cities[0].foreign_routes = 3;
+    routes.cities[0].ChangeYieldFromForeignRoutesPassingThrough(production, 11);
+    routes.Bind(y);
+    Check(y.GetYieldFromOutgoingTradeRoutes(production) == 77 &&
+          y.GetYieldFromIncomingTradeRoutes(production) == -8, "outgoing and incoming amounts");
     y.major_partners = 2;
     row.per_major_partner_q8 = -1;
     Check(y.GetYieldFromMajorTradePartners(production) == 0, "nonpositive partner bonus");
@@ -267,7 +289,8 @@ void CheckBase() {
     y.project = 123;
     Check(y.CalculateYield(production, 0u).base.Value() == 28 * 256 + 309,
         "ordered whole and fractional base sources");
-    Check(order == std::vector<int>({1, 2}), "outgoing before incoming");
+    routes.graph.edges[0].route.AdjustOriginYieldAmount(production, 1);
+    Check(y.CalculateYield(production, 0u).base.Value() == 28 * 256 + 310, "live outgoing yield change");
     y.effects[faith].project_q8 = -1;
     Check(y.CalculateYield(faith).Value() == 0, "negative project yields ignored");
     y.ClearProjectYields();

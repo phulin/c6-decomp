@@ -1213,6 +1213,8 @@ void batch_yields() {
     f.p.rates[gold].own_post = 3;
     f.p.rates[production].path_tile = -47;
     g.plots[1].water = true;
+    g.plots[1].multiple_domains = true;
+    f.p.revealed = {0, 1, 2, 3, 4};
     g.efficiency = {0, 0, 0, 2, 256};
     check(g.CalculateOriginYieldsFromPath(home, foreign) == Amounts{0, -512, 316},
           "one cold search shared across path yields");
@@ -1615,6 +1617,7 @@ void path_yields() {
     g.foreign_post_gold = 1;
     check(g.CalculateOriginYieldFromPath(home, foreign, gold) == 3 + 7 + 256 + 256 + 768,
           "post gold, five tiles plus half tile and capped efficiency");
+    g.graph.AddPathToCity(home, foreign, {0, 1, 2, 3, 4});
     g.plots[1].multiple_domains = false;
     g.plots[2].road = -1;
     rates.path_tile = 46;

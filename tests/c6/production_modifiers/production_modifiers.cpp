@@ -943,8 +943,8 @@ void CheckDistrictEffects() {
         "appeal award requires the selected improvement, removal returns false");
 
     city_transfer::World world{live.cities};
-    city_transfer::Player owner{world, 0};
-    city_transfer::Roster roster{owner};
+    city_transfer::Player city_owner{world, 0};
+    city_transfer::Roster roster{city_owner};
     live.grants.types.resize(2);
     live.grants.types[0].hash = 0x100;
     live.grants.types[1].hash = 0x200;

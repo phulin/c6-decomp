@@ -244,8 +244,7 @@ bool FoundReligion::CanStart(const ops::Manager& manager, const ops::Operation&,
     const auto& grants = rules.world.grants;
     if (Hash(unit.type) >= grants.types.size() || Hash(unit.type) >= rules.can_found.size() ||
         !rules.can_found[unit.type]) return false;
-    const auto count = manager.moves && manager.moves->formation_friendly_count
-        ? manager.moves->formation_friendly_count(manager) : manager.context.friendly_count;
+    const auto count = manager.FormationFriendlyCount();
     if (count > manager.context.plot_unit_limit) return false;
     if (visible_only) return true;
 

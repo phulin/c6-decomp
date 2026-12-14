@@ -22,6 +22,8 @@
 #include "c6/diplomacy/diplomacy.hpp"
 #include "c6/diplomacy/messages.hpp"
 #include "c6/diplomacy/war_declaration.hpp"
+#include "c6/diplomacy/actions.hpp"
+#include "c6/diplomacy/treaty_terms.hpp"
 #include "c6/gossip/gossip.hpp"
 #include "c6/congress/congress.hpp"
 #include "c6/capabilities/capabilities.hpp"
@@ -2344,10 +2346,9 @@ void test_era_quest_trade() {
     routes.cities = {{from,0}, {to,2}};
     routes.players[0].capacity = 1;
     routes.players[0].met.insert(1);
-    routes.players[0].revealed = {0,2};
+    routes.players[0].revealed = {0,1,2};
     routes.players[1].met.insert(0);
-    routes.effects.has_new_path = [](auto,auto) { return true; };
-    routes.effects.find_path = [](auto,auto) { return trade::Path{0,1,2}; };
+    routes.base_range = 8;
     routes.effects.started = [&](const trade::Route& r) {
         missions.OnTradeRouteStarted(r.origin.owner, r.destination.owner);
     };
@@ -2506,8 +2507,18 @@ void test_managed_upkeep() {
     relations.player = 0;
     relations.manager = &sessions;
     relations.alive_majors = {0, 1};
+    diplomacy::PlayerDiplomacy opponent;
+    opponent.player = 1;
+    diplomacy::DiplomaticRelations table{2};
+    table.players[0] = &relations;
+    table.players[1] = &opponent;
+    deals::Treaties treaties{table, {}, {}, relations.alive_majors};
+    context.treaties = &treaties;
     diplomacy::WarContext wars{context};
-    sessions.wars = &wars;
+    diplomacy::ProposalEffects proposals{wars};
+    diplomacy::DiplomaticActions actions{sessions, proposals};
+    actions.Bind();
+    treaties.SetAtWar(context, 0, 1, int(diplomacy::war::formal));
     relations.promises[1][123].turn = 10;
     relations.AddIncursionData(1, 123, -34);
     wars.promise_kept = [&](int owner, int other, unsigned type) {
@@ -2516,7 +2527,6 @@ void test_managed_upkeep() {
     };
     relations.denounced_turn[1] = 6;
     relations.denounce_limit = 10;
-    relations.at_war[1] = relations.met[1] = true;
     relations.decay_war = 2;
     relations.weariness[1] = 7;
     upkeep.diplomacy = &relations;

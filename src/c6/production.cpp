@@ -20,7 +20,7 @@
 #include "c6/district_placement.hpp"
 #include "c6/harvest/harvest.hpp"
 #include "c6/turn.hpp"
-#include "c6/quests/upkeep.hpp"
+#include "district_research.hpp"
 #include "c6/training.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "c6/espionage.hpp"
@@ -88,26 +88,6 @@ namespace {
 bool Reject(ProductionDiagnostics* diagnostics, const char* key, std::vector<std::int32_t> arguments = {}) {
     if (diagnostics) diagnostics->AddString(ProductionDiagnostics::failure, {key, std::move(arguments)});
     return false;
-}
-
-const research::GameTechs* DistrictTechRules(const initialization::Player& player) {
-    if (const auto* upkeep = player.active_upkeep()) return &upkeep->tech_rules;
-    if (player.roster) return &player.roster->player.world.cities.grants.techs;
-    if (player.game) {
-        if (player.game->grants) return &player.game->grants->techs;
-        if (player.game->graphs) return &player.game->graphs->techs;
-    }
-    return nullptr;
-}
-
-const civics::GameCulture* DistrictCivicRules(const initialization::Player& player) {
-    if (const auto* upkeep = player.active_upkeep()) return &upkeep->civic_rules;
-    if (player.roster) return &player.roster->player.world.cities.grants.civics;
-    if (player.game) {
-        if (player.game->grants) return &player.game->grants->civics;
-        if (player.game->graphs) return &player.game->graphs->culture;
-    }
-    return nullptr;
 }
 
 constexpr std::int32_t one = 256;

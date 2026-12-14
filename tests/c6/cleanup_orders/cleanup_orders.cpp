@@ -216,6 +216,7 @@ void work() {
           "work requires a valid player on a blocking tile");
     rules.properties[0][0xb88c66f5] = {1, 1};
     check(rules.IsAllowedToWorkFallout(0, f.index), "missing improvement leaves result true");
+    f.defs.improvements.resize(1);
     tile.improvement = 0;
     check(rules.IsAllowedToWorkFallout(0, f.index), "improved plot leaves result true");
     rules.properties[0][0x231d1d4e] = {1, 1};

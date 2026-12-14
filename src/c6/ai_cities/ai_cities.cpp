@@ -695,7 +695,8 @@ void CityBuild::CheckForDistrict(Random& gameplay) {
     if (district == -1) return;
     Trigger trigger{ProductionItem{Kind::district, district}};
     const auto& catalog = *city().queue.effects.districts;
-    missing(trigger, catalog.player);
+    (void)catalog.player.HaveTechToZone(district, &trigger.technology);
+    (void)catalog.player.HaveCivicToZone(district, &trigger.civic);
     trigger.plot = catalog.world.map.GetPlot(location);
     trigger_tree(*this, district_event, 2, trigger);
 }

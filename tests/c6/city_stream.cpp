@@ -50,7 +50,7 @@ struct Fixture {
         defs.yields = {{0x24f057ec}, {0xbb19ce0a}, {0xb761634a},
                        {0x3a81f8ab}, {0xeb3f55e8}, {0x7f0f8e76}};
         defs.terrains = {{0x81234567}};
-        defs.terrain_changes = {{0x81234567, {0, 2}}};
+        defs.terrain_changes = {{0x81234567, {plot_yield::food, 2}}};
         for (auto& plot : rules.plots) plot.terrain = 0;
         transfer.activation.owner = 0;
         r.yields.emplace(CityYields{r.city, r.citizens, r.queue, rules, r.plot_state});
@@ -580,6 +580,8 @@ void activate(Fixture& city, Id granary, bool first, Random& rng) {
     for (int i : {0, 1, 3}) plots[i] = {.location = {i, 0}, .owner = 0};
     PopulationEffects pop{r.citizens, {.city = r.key, .plots = plots, .yields = r.citizens.focus}};
     pop.workers.yield_rules = &city.rules;
+    plot_yield::Player worker_player;
+    city.rules.players.slots[r.key.owner] = {r.key.owner, &worker_player};
     pop.workers.food_surplus_q8 = [&] {
         return CityGrowth::GetFoodSurplus(r.city, r.turn.ResolveGrowth(inputs).food_yield_q8, completion.economic);
     };

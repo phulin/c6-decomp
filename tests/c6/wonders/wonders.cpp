@@ -324,16 +324,16 @@ void permissions() {
           "chop and harvest bans");
     w.chop_rules.clear();
     w.prevent_harvest.clear();
-    f.tile.fallout = true;
     world::Fallout fallout{f.map};
     visibility::Instance local_visibility;
     cleanup_orders::World cleanup{f.builder, fallout, local_visibility};
-    f.builder.cleanup = &cleanup;
-    fallout.AddFallout(f.p->index, 1);
+    fallout.OnMapInitialized();
+    cleanup.BindBuilder();
+    check(fallout.AddFallout(f.p->index, 1), "contaminate plot");
     check(!f.builder.CanWorkFallout(-1, f.p->index) && f.builder.CanWorkFallout(0, f.p->index) &&
           w.CanPlayerRemoveFeature(f.p, 0) && w.CanPlayerHarvestResource(f.p, 0, false, true),
           "valid-player fallout permission");
-    f.tile.fallout = false;
+    fallout.RemoveFallout(f.p->index);
     f.plot.owner = -1;
     f.plot.city_id = UINT32_MAX;
     check(!w.CanCityRemoveFeature(f.p, f.city, false) && !w.CanCityAutoHarvestResource(f.p, f.city, false) &&

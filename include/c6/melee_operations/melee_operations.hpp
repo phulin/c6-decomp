@@ -36,7 +36,7 @@ struct ReligiousCombat {
 
     [[nodiscard]] Id GetReligiousTerrainBonus(const movement::Placement&, const Map::Plot*,
                                               std::span<const Id> layers) const;
-    [[nodiscard]] Id GetTerritoryBonus(const Unit&, const Map::Plot*, ranged_operations::Type) const;
+    [[nodiscard]] Id GetTerritoryBonus(const Actor&, const Map::Plot*, ranged_operations::Type) const;
     [[nodiscard]] Id GetPlayerReligionSpecificReligionCombatBonus(const Unit&, ranged_operations::Type) const;
     void spread(const Actor& victor, const Actor& loser, PlotCoord) const;
 };

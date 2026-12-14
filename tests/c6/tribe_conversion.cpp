@@ -59,6 +59,7 @@ struct Fixture : owner_tests::Fixture {
     ClanReports reports{game, relations};
     plot_yield::Definitions defs{{0,1,2,3,4,5}};
     plot_yield::Rules yields{map, defs};
+    plot_yield::Player worker_player;
     builder::World builder{cities, yields};
     movement::Relations movement_relations{5, {0, 0, 0, 0, 0}};
     improvement_entry::Rules entry{builder, movement_relations, *this};
@@ -100,6 +101,7 @@ struct Fixture : owner_tests::Fixture {
         defs.yields = {{plot_yield::food}};
         defs.terrain_changes = {{100, {plot_yield::food, 1}}};
         cities.yield_rules = &yields;
+        yields.players.slots[minor] = {minor, &worker_player};
         defs.improvements = {{200}};
         for (auto& plot : yields.plots) plot.terrain = 0;
         builder.definitions.resize(1);

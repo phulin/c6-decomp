@@ -163,7 +163,13 @@ void purchase_production() {
           gold.GetGoldBalance() == 22 * 256, "whole remaining cost and zero base");
     check(purchase.Apply(f.city) && gold.GetGoldBalance() == 22 * 256, "empty queue still succeeds");
     queue.entries = {{{ProductionKind::unit, 0}}};
-    f.units.entries[0].cost = 10;
+    TrainingDefinition unit;
+    PlayerUnitProduction costs;
+    costs.entries.resize(1);
+    costs.entries[0].cost = 10;
+    UnitTraining training{std::span{&unit, 1}, costs, &f.city.city};
+    queue.effects.units = &training;
+    queue.unit_modifiers.resize(1);
     queue.units_q8 = {5 * 256};
     queue.overflow_q8 = 3;
     gold.SetGoldBalance(0);

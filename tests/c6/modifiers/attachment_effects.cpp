@@ -1,4 +1,5 @@
 #include "c6/modifiers/attachment_effects.hpp"
+#include "c6/modifiers/events/effect_owners.hpp"
 #include "construction_fixture.hpp"
 #include "unit_owner_fixture.hpp"
 #include "c6/city_transfer/city_transfer.hpp"

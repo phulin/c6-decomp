@@ -88,10 +88,11 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         record.growth.food.other_base_q8 = 768;
         defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
         rules.players.slots[0] = {0, &plot_player};
-        defs.terrains = {{111}, {112}};
-        defs.terrain_changes = {{111, {py::production, 4}}, {112, {py::food, 2}}};
+        defs.terrains = {{111}, {112}, {113}};
+        defs.terrain_changes = {{111, {py::production, 2}}, {112, {py::food, 2}}, {113, {py::production, 4}}};
         for (auto& plot : rules.plots) plot.terrain = 0;
         rules.plots.at(map.GetPlotIndex(workers[1].location)).terrain = 1;
+        rules.plots.at(map.GetPlotIndex(workers[2].location)).terrain = 2;
         rates.buildings.resize(3);
         rates.effects[0].change = 4;
         rates.effects[1].change = 4;
@@ -119,6 +120,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         queue.projects_q8.resize(2);
         stats.counts.resize(2);
         queue.effects.projects = &projects;
+        zone_player.owner = &game.players[0];
         queue.effects.districts = &zoning;
         manager.buildings.resize(3);
         manager.units.resize(5);

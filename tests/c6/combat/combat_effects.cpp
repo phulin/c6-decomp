@@ -306,10 +306,10 @@ void rewards() {
 void dispatch() {
     Fixture f;
     col::Roster players;
-    players.player_id = [&](const Object& owner) -> std::optional<Id> {
-        if (owner == f.owner) return 0;
-        return {};
-    };
+    events::Objects owners{f.cities, f.yields, {}};
+    f.processor.players[0].valid = true;
+    f.owner = owners.MakeObject(&f.player);
+    check(f.owner->GetPrimaryObject() == f.owner, "live combat player owner");
     c6::congress::EmergencyStore store;
     c6::diplomacy::DiplomaticRelations diplomacy{2};
     col::DiplomaticRoster groups{players, store, diplomacy};

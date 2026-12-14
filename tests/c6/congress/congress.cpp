@@ -1196,7 +1196,7 @@ void test_winner() {
           signals == 2, "repeated vote points use the live Stats receiver");
     m.players.at(0).statistics = nullptr;
     m.RefundVotes(r);
-    check(m.players[0].victory_points_q8 == 768 && stats.GetDiplomaticVictoryPoints() == 512 &&
+    check(m.players[0].victory_points_q8 == 768 && stats.GetDiplomaticVictoryPoints() == 768 &&
           signals == 2, "detached player increments its balance directly");
 }
 

@@ -58,9 +58,11 @@ struct WorkerYieldRules {
     c6::Map map{16, 12, true, false};
     py::Definitions defs{{0, 1, 2, 3, 4, 5}};
     py::Rules rules{map, defs};
+    py::Player player;
     std::map<py::Index, py::Hash> terrain_by_plot{};
 
     WorkerYieldRules() {
+        rules.players.slots[0] = {0, &player};
         defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science},
                        {py::culture}, {py::faith}};
     }
@@ -75,7 +77,7 @@ struct WorkerYieldRules {
             found = terrain_by_plot.emplace(plot->index, type).first;
             rules.plots.at(plot->index).terrain = static_cast<py::Index>(defs.terrains.size() - 1);
         }
-        defs.terrain_changes.push_back({found->second, {yield, amount}});
+        defs.terrain_changes.push_back({found->second, {defs.yields.at(yield).hash, amount}});
     }
 
     void Clear(c6::PlotCoord location) {

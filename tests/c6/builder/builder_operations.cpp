@@ -534,22 +534,18 @@ void grant_routes() {
     f.game.players[0].city_order = {7, 9};
     game.cities = {source.trade, capital.trade};
     trade_effects::GrantCityRoadToCapital road;
-    Id requests = 0;
-    game.effects.find_path = [&](auto a, auto b) {
-        check(a == source.key && b == capital.key, "road goes toward the owner's capital");
-        ++requests;
-        return trade::Path{f.source.index, f.target.index};
-    };
-    check(!road.Apply(source, game, roads) && !requests, "missing capital");
+    game.players[0].Initialize(0, true, {});
+    game.base_range = 8;
+    game.players[0].revealed = {f.source.index, f.target.index};
+    check(!road.Apply(source, game, roads) && game.graph.edges.empty(), "missing capital");
     capital.identity.capital = true;
     f.game.map = nullptr;
-    check(!road.Apply(source, game, roads) && !requests, "missing map");
+    check(!road.Apply(source, game, roads) && game.graph.edges.empty(), "missing map");
     f.game.map = &f.map;
-    check(!road.Apply(source, game, roads) && requests == 1 &&
+    check(!road.Apply(source, game, roads) && game.HasExistingPath(source.key, capital.key) &&
           !road.Remove() && !road.SupportsRemove() && f.pillage.routes.at(f.source.index).type == 0 &&
           f.pillage.routes.at(f.target.index).type == 0, "capital road persists");
 
-    game.players[0].Initialize(0, true, {});
     trade_effects::GrantCityTradingPost post;
     Id changes = 0;
     game.effects.post_changed = [&](auto key, Id player, bool value) {
@@ -609,12 +605,10 @@ void route_placement() {
     trade.cities = {{{0, 123}, f.source.index}, {{1, 456}, f.target.index}};
     auto* a = &trade.cities[0];
     auto* b = &trade.cities[1];
-    Id queries = 0;
-    trade.effects.find_path = [&](trade::CityID from, trade::CityID to) {
-        check(from == a->key && to == b->key, "ordered endpoints");
-        if (++queries == 1) return trade::Path{};
-        return trade::Path{a->plot, b->plot};
-    };
+    trade.players[0].Initialize(0, true, {});
+    trade.players[1].Initialize(1, true, {});
+    trade.players[0].met.insert(1);
+    trade.base_range = 8;
     std::vector<PlotCoord> changed;
     r.route_changed = [&](PlotCoord p, Id type, Id player) {
         check(trade.HasExistingPath(a->key, b->key) && player == 0 && type == 0, "cache before build");
@@ -628,14 +622,18 @@ void route_placement() {
     r.PlaceRouteForPlayer(trade, a, b, 0);
     f.game.game_attached = true;
     r.PlaceRouteForPlayer(trade, a, b, 0);
-    check(queries == 1 && changed.empty() && trade.graph.edges.empty(), "invalid or failed requests");
+    check(changed.empty() && trade.graph.edges.empty(), "invalid requests and unrevealed destination");
+    trade.players[0].revealed = {a->plot, b->plot};
     r.PlaceRouteForPlayer(trade, a, b, 0);
-    check(changed == std::vector{home, next} && queries == 2, "cold route placement");
+    check(changed == std::vector{home, next} &&
+          *trade.GetExistingPath(a->key, b->key) == trade::Path{a->plot, b->plot}, "cold route placement");
+    trade.players[0].revealed.clear();
+    check(!trade.HasNewPath(a->key, b->key), "cold search no longer succeeds");
     auto& roads = f.pillage.routes;
     roads[a->plot].movement.pillaged = true;
     roads[b->plot].type = -1;
     r.PlaceRouteForPlayer(trade, a, b, 0);
-    check(changed == std::vector{home, next, next} && queries == 2 && roads[a->plot].IsRoutePillaged(),
+    check(changed == std::vector{home, next, next} && roads[a->plot].IsRoutePillaged(),
           "warm path reused and same type remains pillaged");
     f.game.visibility_disabled = true;
     f.yields.plots[0].terrain = 1;

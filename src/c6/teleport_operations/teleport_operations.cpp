@@ -83,7 +83,10 @@ PlotCoord destination(const ops::Operation& order) {
 }
 
 bool available(const World& world, const ops::Manager& actor, PlotCoord dest, Hash flags) {
-    if (actor.moves->validate(actor.unit, dest, flags, nullptr, INT32_MAX, {}) != 1) return false;
+    const auto status = actor.moves->placement_rules
+        ? actor.moves->placement_rules->IsValidLocation(actor.unit, dest, flags)
+        : actor.moves->validate(actor.unit, dest, flags, nullptr, INT32_MAX, {});
+    if (status != 1) return false;
     const auto& rules = world.placement(actor);
     const auto occupants = rules.occupants(dest, actor.unit.layer);
     return rules.GetFriendlyUnitsOfTypeCount(actor.unit, occupants, false) < actor.context.plot_unit_limit;

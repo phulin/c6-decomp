@@ -165,8 +165,10 @@ void BarbarianTribe::ExpelTribeUnitsFromPlayerTerritory(TribeLifecycle& lifecycl
         skip_turn::MoveExecution movement(actor);
         PlotCoord destination = invalid;
         const auto& formation = actor.formation->formation;
+        const auto& validator = actor.moves->placement_rules
+            ? actor.moves->placement_rules->Validator() : actor.moves->validate;
         const auto status = formation.IsValidLocation(roster.movement.units, unit.operations.location,
-            0x20, &destination, INT32_MAX, BribedTerritory{owner}, actor.moves->validate);
+            0x20, &destination, INT32_MAX, BribedTerritory{owner}, validator);
         if (status != 2) continue;
         movement.SetFormation(destination, 1, 0);
         actor.Clear();

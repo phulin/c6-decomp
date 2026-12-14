@@ -128,16 +128,27 @@ bool RangeAttack::UpdatesEndTurnBlockingState() {
 
 namespace city_range_attack {
 
+namespace {
+const Unit* roster_unit(const DistrictStrength& strength, const movement::Unit& mover) {
+    const auto player = strength.units.players.find(mover.owner);
+    if (player == strength.units.players.end()) return nullptr;
+    const auto& roster = player->second;
+    for (const auto& [id, movement] : roster.movement.units) {
+        if (&movement != &mover) continue;
+        const auto unit = roster.units.find(id);
+        return unit == roster.units.end() ? nullptr : &unit->second;
+    }
+    return nullptr;
+}
+} // namespace
+
 // Linux XP2 RVA 0x2920550
 const Unit* District::GetGarrisonedUnit() const {
     if (!complete || internal_only) return nullptr;
     if (!strength) return garrison;
     const auto* best = strength->placement.GetBestDefender(location, -1, -1, nullptr, 0);
     if (!best || !fortify::IsCombat(*best)) return nullptr;
-    const auto player = strength->units.players.find(best->owner);
-    if (player == strength->units.players.end()) return nullptr;
-    const auto unit = player->second.units.find(best->id);
-    return unit == player->second.units.end() ? nullptr : &unit->second;
+    return roster_unit(*strength, *best);
 }
 
 // Linux XP2 RVA 0x29204f0
@@ -163,12 +174,7 @@ Int District::GetBaseDefenseStrengthModifiers(bool ignore_garrison) const {
     // This lookup always runs and excludes air. It has no completion or internal-only test.
     const auto* best = strength->placement.GetBestDefender(location, -1, -1, nullptr, 0x10);
     if (best && !ignore_garrison) {
-        const auto player = strength->units.players.find(best->owner);
-        const Unit* unit = nullptr;
-        if (player != strength->units.players.end()) {
-            const auto found = player->second.units.find(best->id);
-            if (found != player->second.units.end()) unit = &found->second;
-        }
+        const auto* unit = roster_unit(*strength, *best);
         if (!unit) throw std::logic_error("district defender missing from unit roster");
         const auto& health = unit->health;
         const auto wound = combat::GetStrengthReductionForDamage(Multiply(health.damage, 100) / 100,

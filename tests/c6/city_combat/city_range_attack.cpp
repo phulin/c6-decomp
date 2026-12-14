@@ -282,6 +282,10 @@ void district_strength() {
     DistrictStrength strength{f.grants, f.placement, walls, bonuses};
     site.strength = &strength;
     check(site.GetGarrisonedUnit() == &unit && site.HasGarrisonedUnit(), "live district garrison");
+    auto detached = moves;
+    occupants.front() = &detached;
+    check(!site.GetGarrisonedUnit(), "an unregistered movement record cannot resolve by owner alone");
+    occupants.front() = &moves;
     site.complete = false;
     check(!site.GetGarrisonedUnit() && !site.HasGarrisonedUnit(), "unfinished district");
     site.complete = site.internal_only = true;

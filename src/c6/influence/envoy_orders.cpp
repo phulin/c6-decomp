@@ -808,7 +808,7 @@ bool AlliancePlayersShareSuzerain::Initialize(modifiers::Object source) {
 // Linux XP2 RVA 0x23aac70
 bool AlliancePlayersShareSuzerain::Apply(EnvoyOrders& orders,
         const modifiers::collections::DiplomaticRoster& groups) const {
-    if (const auto pair = groups.alliance(owner))
+    if (const auto pair = groups.AllianceFor(owner))
         orders.relations.SetSharesSuzerain(pair->first, pair->second, true, orders.turn);
     return true;
 }
@@ -816,7 +816,7 @@ bool AlliancePlayersShareSuzerain::Apply(EnvoyOrders& orders,
 // Linux XP2 RVA 0x23aacc0
 bool AlliancePlayersShareSuzerain::Remove(EnvoyOrders& orders,
         const modifiers::collections::DiplomaticRoster& groups) const {
-    if (const auto pair = groups.alliance(owner))
+    if (const auto pair = groups.AllianceFor(owner))
         orders.relations.SetSharesSuzerain(pair->first, pair->second, false, orders.turn);
     return true;
 }

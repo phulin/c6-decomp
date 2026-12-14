@@ -652,10 +652,10 @@ void TestActivation() {
     w.notify = [&](const auto&, auto type) { order.push_back(type); };
     const std::vector<std::uint32_t> warning{1, 0x89de2474, 0x0242e68c, 0x8d5c2ec4};
     a.DoTurnActivate(w);
-    check(order == warning && a.cached_level == 30 && a.turns == 6, "fall begins in order");
+    check(order == warning && a.GetLoyalty() == 30 * 256 && a.cached_level == 1 && a.turns == 6, "fall begins in order");
     order.clear();
     a.DoTurnActivate(w);
-    check(order == warning && a.cached_level == 25, "quarter crossed");
+    check(order == warning && a.GetLoyalty() == 25 * 256 && a.cached_level == 0, "quarter crossed");
     order.clear();
     a.DoTurnActivate(w);
     check(order.size() == 3 && order.back() == 0x0242e68c, "already below quarter");

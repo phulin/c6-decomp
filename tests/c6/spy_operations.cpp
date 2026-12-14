@@ -1,3 +1,4 @@
+#include "c6/modifiers/events/objects/emergency.hpp"
 #include "c6/spy_operations.hpp"
 
 #include "c6/contact/contact.hpp"
@@ -1793,11 +1794,11 @@ void emergency_spy() {
     col::Roster data;
     congress::EmergencyStore store;
     col::DiplomaticRoster groups{data, store, f.relations};
-    auto source = std::make_shared<modifiers::ModifierObject>(21);
-    groups.emergency = [&](const modifiers::Object& obj) -> std::optional<congress::EmergencyStore::Key> {
-        if (obj == source) return congress::EmergencyStore::Key{1, 4, 12};
-        return {};
+    struct Subject final : modifiers::ModifierObject, modifiers::events::EmergencyInterface {
+        Subject() : ModifierObject{21} {}
+        congress::EmergencyStore::Key GetEmergency() const override { return {1, 4, 12}; }
     };
+    auto source = std::make_shared<Subject>();
     KillEmergencyTargetSpyInCity effect;
     check(!effect.SupportsRemove(), "emergency capture is irreversible");
     check(effect.Initialize({}) && !effect.Apply(f.missions, groups, f.city) &&

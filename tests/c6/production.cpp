@@ -2530,6 +2530,8 @@ void CheckCanProduce() {
     Check(!q.CanProduce(manager, 120, false, -1, &out) &&
           messages.back() == c6::ProductionDiagnostic{"LOC_BUILDING_CONSTRUCT_REQUIRES_DISTRICT", {2}},
           "building admission receives the map");
+    c6::initialization::Player district_owner{};
+    districts.player.owner = &district_owner;
     districts.types[0].technology = 4;
     districts.types[0].civic = 7;
     Check(!q.CanProduce(manager, 123, true, 503, &out) && messages.size() == 4 &&

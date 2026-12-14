@@ -96,12 +96,13 @@ Id ReligiousCombat::GetReligiousTerrainBonus(const movement::Placement& rules, c
 }
 
 // Linux XP2 RVA 0x2bdadd0
-Id ReligiousCombat::GetTerritoryBonus(const Unit& unit, const Map::Plot* plot, ranged_operations::Type type) const {
+Id ReligiousCombat::GetTerritoryBonus(const Actor& actor, const Map::Plot* plot, ranged_operations::Type type) const {
+    const auto& unit = actor.orders.unit;
     if (!plot) return 0;
     const auto& world = actions.lifetime.world;
     Hash bonus = 0;
     if (type != ranged_operations::Type::air && world.plots.at(plot->index).owner == unit.owner)
-        bonus = Hash(unit.health.GetFriendlyTerritoryCombatMod());
+        bonus = Hash(actor.maintenance.unit.health.GetFriendlyTerritoryCombatMod());
     if (type == ranged_operations::Type::religious) {
         const auto* city = owning_city(world, *plot);
         if (city && unit.religion == city->faith.GetMajorityReligion())
@@ -437,8 +438,10 @@ bool World::TestAttackInto(const Actor& a, PlotCoord target) const {
     if (a.GetAttacksRemaining() <= 0 || !a.CanAttack()) return false;
     const auto& m = a.orders;
     if (!m.formation || !m.moves) return false;
+    const auto& validator = m.moves->placement_rules
+        ? m.moves->placement_rules->Validator() : m.moves->validate;
     if (m.formation->formation.IsValidLocation(m.moves->player.units, target, 1, nullptr, INT32_MAX,
-                                               {}, m.moves->validate) != 1) return false;
+                                               {}, validator) != 1) return false;
     const auto& rules = placement(a);
     const auto& unit = m.unit;
     if (unit.religious_strength > 0) {
@@ -516,7 +519,7 @@ bool World::GenerateReligiousUnitVsUnitCombatResults(Results& r, Random* random,
         context.other_defense_q8 = extra.other_defense_q8;
     }
     if (!attacking.delayed_death && !defending.delayed_death) {
-        Hash bonus = religious->GetTerritoryBonus(attacker, occupied, r.type);
+        Hash bonus = religious->GetTerritoryBonus(*r.attacker, occupied, r.type);
         bonus += melee_operations::GetReligiousFlankingBonus(rules, *r.attacker, occupied);
         bonus += religious->GetPlayerReligionSpecificReligionCombatBonus(attacker, r.type);
         context.other_attack_q8 = Id(Hash(context.other_attack_q8) + bonus);
@@ -524,7 +527,7 @@ bool World::GenerateReligiousUnitVsUnitCombatResults(Results& r, Random* random,
     a.strength.modifier_q8 = combat::GetAttackStrengthModifier(attacking, defending, context);
     if (!(defending.formation_class == combat::FormationClass::support && !defending.GetCombat() &&
           !defending.anti_air_combat) && !(defending.embarked && !defending.can_fight_embarked && !execution)) {
-        Hash bonus = religious->GetTerritoryBonus(defender, occupied, r.type);
+        Hash bonus = religious->GetTerritoryBonus(*r.defender, occupied, r.type);
         context.plot_defense = religious->GetReligiousTerrainBonus(rules, target, ids);
         bonus += melee_operations::GetReligiousSupportBonus(rules, *r.defender);
         bonus += religious->GetPlayerReligionSpecificReligionCombatBonus(defender, r.type);
@@ -1051,8 +1054,10 @@ bool World::AttackInto(Actor& a, PlotCoord target, bool* teleported) const {
             emit(Step::death_notice, r);
             AwardPostCombatEffects(r);
         }
+        const auto& validator = m.moves->placement_rules
+            ? m.moves->placement_rules->Validator() : m.moves->validate;
         (void)m.formation->formation.IsValidLocation(m.moves->player.units, target, 1, nullptr,
-                                                     INT32_MAX, {}, m.moves->validate);
+                                                     INT32_MAX, {}, validator);
         if (!rules.HasVisibleEnemyUnit(&m.formation->formation, rules.occupants(target, m.unit.layer)))
             ops::MoveExecution(m).MoveTo(target, 0);
         return true;

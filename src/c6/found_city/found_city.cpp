@@ -392,8 +392,8 @@ WorkerInputs World::Workers(Record& city) const {
     auto inputs = workers(city);
     inputs.city = city.key;
     if (inputs.yields.empty()) inputs.yields = city.citizens.focus;
-    inputs.appeal = appeal;
-    inputs.yield_rules = YieldRules();
+    if (appeal) inputs.appeal = appeal;
+    if (const auto* rules = YieldRules()) inputs.yield_rules = rules;
     return inputs;
 }
 

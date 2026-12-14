@@ -233,12 +233,12 @@ void eligibility() {
     check(!w.CanPlayerHarvestResource(p, 0, true, false) && !w.CanPlayerRemoveFeature(p, 0, false),
           "national park");
     tile.national_park = false;
-    tile.fallout = true;
     world::Fallout fallout{f.map};
     visibility::Instance local_visibility;
     cleanup_orders::World cleanup{f.build, fallout, local_visibility};
-    f.build.cleanup = &cleanup;
-    fallout.AddFallout(p->index, 1);
+    fallout.OnMapInitialized();
+    cleanup.BindBuilder();
+    check(fallout.AddFallout(p->index, 1), "contaminate plot");
     check(!f.build.CanWorkFallout(-1, p->index) && f.build.CanWorkFallout(0, p->index) &&
           w.CanPlayerRemoveFeature(p, 0, true) && w.CanUnitHarvestResource(p, &unit, true),
           "live fallout permission follows the player");

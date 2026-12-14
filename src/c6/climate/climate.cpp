@@ -699,8 +699,10 @@ void displace(const MapEffects& effects, initialization::StartingGrants& grants,
         skip_turn::MoveExecution move(actor);
         PlotCoord target = initialization::invalid;
         const auto& formation = actor.formation->formation;
+        const auto& validator = actor.moves->placement_rules
+            ? actor.moves->placement_rules->Validator() : actor.moves->validate;
         if (formation.IsValidLocation(actor.moves->player.units, unit.operations.location,
-                                      0x10, &target, INT32_MAX, {}, actor.moves->validate) == 2)
+                                      0x10, &target, INT32_MAX, {}, validator) == 2)
             move.SetFormation(target, 1, 0);
     }
 }

@@ -1051,12 +1051,14 @@ void legality() {
     check(!w.TestAttackInto(a, to), "exhausted attacks");
     f.a.move.attacks_remaining = 1;
     auto validate = f.moves.validate;
+    f.moves.placement_rules = nullptr;
     f.moves.validate = [](const auto&, auto, Hash flags, auto* out, Id range, auto filter) {
         check(flags == 1 && !out && range == INT32_MAX && !filter, "attack validation arguments");
         return 2;
     };
     check(!w.TestAttackInto(a, to), "alternate placement rejected");
     f.moves.validate = validate;
+    f.moves.BindPlacement(f.placement);
     f.d.move.domain = 1;
     check(!w.TestAttackInto(a, to), "air target excluded");
     f.terrain[f.grid.GetPlotIndex(to)].district = movement::PlacementDistrict{enemy, 0, true};
@@ -1167,10 +1169,10 @@ void religious_bonuses() {
     owned.owner = 0;
     f.city.faith.ChangeReligiousCombatBonus(-3);
     f.a.unit.health.ChangeFriendlyTerritoryCombatMod(4);
-    check(rules.GetTerritoryBonus(f.d.move, plot, Type::religious) == -3 * 256 &&
-          rules.GetTerritoryBonus(f.a.move, plot, Type::religious) == 4 * 256 &&
-          !rules.GetTerritoryBonus(f.a.move, plot, Type::air) &&
-          !rules.GetTerritoryBonus(f.d.move, nullptr, Type::religious), "ownership and majority independent");
+    check(rules.GetTerritoryBonus(f.d.actor, plot, Type::religious) == -3 * 256 &&
+          rules.GetTerritoryBonus(f.a.actor, plot, Type::religious) == 4 * 256 &&
+          !rules.GetTerritoryBonus(f.a.actor, plot, Type::air) &&
+          !rules.GetTerritoryBonus(f.d.actor, nullptr, Type::religious), "ownership and majority independent");
     check(!rules.GetReligiousTerrainBonus(placement, plot, {}) &&
           !rules.GetReligiousTerrainBonus(placement, nullptr, layers) &&
           rules.GetReligiousTerrainBonus(placement, plot, layers) == 15, "holy city replaces five with fifteen");

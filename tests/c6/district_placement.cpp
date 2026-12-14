@@ -240,6 +240,7 @@ void front_results() {
     queue.effects.delayed_death = false;
     check(!queue.CanZoneFront(0, plot, &out) && out.blocked, "internal district result");
     out = {};
+    f.player.owner = &f.game.players[0];
     f.types[1].technology = 10;
     f.types[1].civic = 11;
     f.types[1].requires_population = true;

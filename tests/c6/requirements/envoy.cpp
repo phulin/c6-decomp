@@ -1,3 +1,4 @@
+#include "c6/modifiers/events/objects/alliance.hpp"
 #include "c6/requirements/requirements_player_is_suzerain_of_x.hpp"
 #include "requirement_fixture.hpp"
 #include "c6/requirements/envoy.hpp"
@@ -107,13 +108,15 @@ void suzerain() {
     col::Roster roster;
     congress::EmergencyStore events;
     col::DiplomaticRoster groups{roster, events, f.game};
-    auto source = std::make_shared<modifiers::ModifierObject>(42);
-    int calls = 0;
-    groups.alliance = [&](const modifiers::Object& object) -> std::optional<col::AllianceReference> {
-        ++calls;
-        if (object == source) return col::AllianceReference{1, 0, 2};
-        return {};
+    struct Subject final : modifiers::ModifierObject, modifiers::events::AllianceInterface {
+        Subject() : ModifierObject{42} {}
+        mutable int calls = 0;
+        col::AllianceReference GetAlliance() const override {
+            ++calls;
+            return {1, 0, 2};
+        }
     };
+    auto source = std::make_shared<Subject>();
     influence::AlliancePlayersShareSuzerain sharing;
     f.orders.turn = f.turn;
     check(sharing.Initialize({}) && sharing.Apply(f.orders, groups) && sharing.Remove(f.orders, groups) &&
@@ -126,7 +129,7 @@ void suzerain() {
     f.r.allied.Emit(f.b, f.c, 0);
     check(current.IsMet(), "shared suzerain");
     f.orders.turn = ++f.turn;
-    check(sharing.Remove(f.orders, groups) && calls == 4 && !f.game.SharesSuzerain(0, 1) &&
+    check(sharing.Remove(f.orders, groups) && source->calls == 2 && !f.game.SharesSuzerain(0, 1) &&
           f.game.GetSharesSuzerainTurn(1, 0) == f.turn, "removal queries owner again and uses current turn");
     f.r.ended.Emit(f.a, f.b, 0);
     check(!current.IsMet(), "sharing ended");

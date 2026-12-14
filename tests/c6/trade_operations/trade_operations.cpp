@@ -68,12 +68,14 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         routes.cities = {{home, path.front()}, {local, path.back()}, {foreign, geometry.GetPlotIndex(abroad)}};
         for (auto& c : routes.cities) c.posts = std::vector<bool>(3);
         source.capacity = other_player.capacity = 1;
-        source.revealed = other_player.revealed = {path.front(), path.back(), geometry.GetPlotIndex(abroad)};
+        for (unsigned i = 0; i < geometry.GetPlotCount(); ++i) {
+            source.revealed.insert(i);
+            other_player.revealed.insert(i);
+        }
+        routes.base_range = 8;
         source.met = {1};
         other_player.met = {0};
         source.roster = &player;
-        routes.effects.has_new_path = [](auto, auto) { return true; };
-        routes.effects.find_path = [&](auto, auto) { return path; };
         congress.players[0].id = 0;
         registry.Initialize();
         registry.RegisterAvailable({.trade = &state});
@@ -316,10 +318,6 @@ void continuation() {
 
 void recorded_trip() {
     Fixture f;
-    f.routes.effects.has_new_path = {};
-    f.routes.effects.find_path = {};
-    f.routes.base_range = 8;
-    for (unsigned i = 0; i < f.geometry.GetPlotCount(); ++i) f.source.revealed.insert(i);
     f.routes.DoTurnActivate(0);
     check(f.routes.HasExistingPath(home, local) && *f.routes.GetExistingPath(home, local) == f.path,
           "idle refresh computes the archived outbound path");

@@ -1030,7 +1030,7 @@ void TestProposalValidity() {
           !p.ValidOpenBorders(OpenBorders::CreateAction(-1, 0, false)) &&
           !p.ValidRenewal(RenewAlliance::CreateAction(2, 0, false)) &&
           !p.ValidFriend(DeclareFriend::CreateAction(0, 0, false, false)), "invalid endpoints even on removal");
-    f.context.at_war = [](Int, Int) { return true; };
+    f.relations.war_types.at(f.relations.index(1, 0)) = 0;
     Check(!p.ValidDelegation(d) && !p.ValidOpenBorders(b), "war invalidates access");
     Check(f.game.RequestSession(Delegation::Create(1, 0)), "add pending delegation");
     f.game.ValidatePending(1);

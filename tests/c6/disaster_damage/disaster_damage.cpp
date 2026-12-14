@@ -496,7 +496,8 @@ void civilians() {
     d.retreat_on_capture.insert(8);
     Id owner = 71;
     check(!d.KillCivilian(10, 42, owner) && owner == 71, "unresolved civilian event");
-    f.initialize_player(5).random_event_no_unit_damage = {0, 1};
+    auto& immune = f.initialize_player(5);
+    immune.random_event_no_unit_damage = {0, 1};
     List trace;
     f.cities.dispatch = [&](found_city::Step step, Record*, StartingUnit* victim, Id) {
         if (step == found_city::Step::delayed_death) trace.push_back(-victim->owner);
@@ -505,6 +506,7 @@ void civilians() {
           trace == List{-3, -6}, "collect first, kill in map order, credit last owner");
     check(a.health.delayed_death && e.health.delayed_death && !c.health.delayed_death &&
           !b.health.delayed_death && f.grants.layer_zero_counts[10] == 3, "retreat and immunity");
+    immune.random_event_no_unit_damage[1] = 0;
     f.dispatch(0xb1e8a5d9, 10);
     check(f.counts.at(5).units == 1 && !f.rng.calls, "civilian slot");
 }

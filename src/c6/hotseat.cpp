@@ -642,10 +642,6 @@ void GameSession::Hotseat::bind_policy_yields() {
         subject = {objects.MakeObject(&city), city.key, city.IsCapital(), city.IsDelayedDeath()};
         yield_players[id] = {.object = objects.MakeObject(&game.players[id]), .id = id, .cities = {&subject}};
     }
-    subjects.player_id = [](const m::Object& object) -> std::optional<Id> {
-        if (auto player = std::dynamic_pointer_cast<m::events::PlayerObject>(object)) return player->GetPlayerId();
-        return {};
-    };
     subjects.player = [this](Id id) { return &yield_players.at(id); };
 
     // The Palace is present throughout the scenario. Resolve its requirement

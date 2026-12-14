@@ -11,6 +11,7 @@
 #include "c6/policies/policies.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/random.hpp"
+#include "c6/recycled_id_container.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -194,13 +195,14 @@ void visit_neighbors(const MeleeContext& context, Center center, Visit visit)
                 if (!id.IsValid()) continue;
                 const auto player = world.grants.players.find(id.owner);
                 if (player == world.grants.players.end()) continue;
-                const auto unit = player->second.units.find(id.id);
-                if (unit == player->second.units.end()) continue;
-                const auto& mover = player->second.movement.units.at(unit->second.id);
-                visit(AdjacentUnit{unit->second.owner, unit->second.id, fortify::IsCombat(mover),
+                const auto* unit = RecycledIDContainer<const initialization::StartingUnit>::Find(
+                    player->second.units, id.id);
+                if (!unit) continue;
+                const auto& mover = player->second.movement.units.at(unit->id);
+                visit(AdjacentUnit{unit->owner, unit->id, fortify::IsCombat(mover),
                                    mover.GetDomain() == 1, mover.IsEmbarked(),
-                                   mover.activity == skip_turn::intercept, unit->second.health.damage,
-                                   unit->second.health.anti_air_combat, unit->second.levied});
+                                   mover.activity == skip_turn::intercept, unit->health.damage,
+                                   unit->health.anti_air_combat, unit->levied});
             }
         }
     }

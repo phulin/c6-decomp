@@ -16,6 +16,7 @@
 #include "c6/quests/quests.hpp"
 #include "c6/stats/stats.hpp"
 #include "c6/quests/upkeep.hpp"
+#include "../district_research.hpp"
 #include "c6/plot_yield/player_yields.hpp"
 #include "c6/player_districts.hpp"
 #include "c6/initialization/promotions.hpp"
@@ -157,26 +158,6 @@ GrantPlayer* grant_state(const Player& player) {
     if (!grants) return nullptr;
     auto it = grants->players.find(player.GetID());
     return it == grants->players.end() ? nullptr : &it->second;
-}
-
-const research::GameTechs* player_tech_rules(const Player& player) {
-    if (const auto* active = player.active_upkeep()) return &active->tech_rules;
-    if (player.roster) return &player.roster->player.world.cities.grants.techs;
-    if (player.game) {
-        if (player.game->grants) return &player.game->grants->techs;
-        if (player.game->graphs) return &player.game->graphs->techs;
-    }
-    return nullptr;
-}
-
-const civics::GameCulture* player_civic_rules(const Player& player) {
-    if (const auto* active = player.active_upkeep()) return &active->civic_rules;
-    if (player.roster) return &player.roster->player.world.cities.grants.civics;
-    if (player.game) {
-        if (player.game->grants) return &player.game->grants->civics;
-        if (player.game->graphs) return &player.game->graphs->culture;
-    }
-    return nullptr;
 }
 
 UnitManager* units_for(Player& player) {
@@ -1590,7 +1571,7 @@ bool PlayerDistrictProduction::HasDistrictUnlockModifiedCivic(std::int32_t distr
         if (type != district) continue;
         const auto& player = GetPlayer();
         const auto* culture = player.GetCulture();
-        const auto* rules = player_civic_rules(player);
+        const auto* rules = DistrictCivicRules(player);
         if (culture && rules && culture->HasCivic(*rules, civic)) return true;
     }
     return false;
@@ -1602,7 +1583,7 @@ bool PlayerDistrictProduction::HasDistrictUnlockModifiedTech(std::int32_t distri
         if (type != district) continue;
         const auto& player = GetPlayer();
         const auto* techs = player.GetTechs();
-        const auto* rules = player_tech_rules(player);
+        const auto* rules = DistrictTechRules(player);
         if (techs && rules && techs->HasTech(*rules, tech)) return true;
     }
     return false;

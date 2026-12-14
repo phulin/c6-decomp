@@ -46,6 +46,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     World w{grants, religions};
     plot_yield::Definitions worker_defs{{0, 1, 2, 3, 4, 5}};
     plot_yield::Rules worker_rules{map, worker_defs};
+    plot_yield::Player worker_player;
     std::map<Hash, Id> results{};
     FoundCity handler{w, &results};
     ops::Context context{0, first, 0, -1, 0, 17, 8, true, true, true, false,
@@ -75,7 +76,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         worker_defs.terrain_changes = {{100, {plot_yield::food, 1}},
             {101, {plot_yield::food, 4}}, {102, {plot_yield::food, 8}}};
         for (auto& plot : worker_rules.plots) plot.terrain = 0;
-        w.yield_rules = &worker_rules;
+        worker_rules.players.slots[0] = {0, &worker_player};
         grants.types.resize(22);
         grants.types[0].hash = 0xd0649d28;
         grants.types[0].formation_class = 1;
@@ -109,14 +110,13 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
                     list.push_back(WorkerPlot{p->location});
                     list.back().working_city_matches = tile(p->location).working == city.key;
                 });
-            auto* rules = w.YieldRules();
-            for (std::size_t i = 0; rules && i < list.size(); ++i) {
-                if (const auto* plot = rules->map.GetPlot(list[i].location))
-                    rules->plots.at(plot->index).terrain = i == 3 ? 1 : 0;
+            for (std::size_t i = 0; i < list.size(); ++i) {
+                if (const auto* plot = map.GetPlot(list[i].location))
+                    worker_rules.plots.at(plot->index).terrain = i == 3 ? 1 : 0;
             }
             WorkerInputs inputs{city.key, list, yields};
             inputs.food_surplus_q8 = [] { return 0; };
-            inputs.yield_rules = rules;
+            inputs.yield_rules = &worker_rules;
             return inputs;
         };
         w.dispatch = [&](Step step, Record* city, StartingUnit* unit, Id index) {
@@ -1075,7 +1075,9 @@ void test_live_buyable() {
     plot_yield::Rules rules{f.map, defs};
     world.buyable = {};
     world.BindPlotYields(rules);
+    rules.players.slots[0] = {0, &f.worker_player};
     auto& city = *world.Create(0, {}, center, false);
+    rules.players.slots[0] = {};
     const auto choices = [&] { return world.buyable(city); };
     const std::vector<Id> ring{500, 545, 589, 457, 590, 413, 591, 414, 548, 415, 460, 504};
     // Without a player resource binding any attempted visibility query would fail.
@@ -1454,9 +1456,8 @@ void test_placement_effects() {
     World::RecomputeAllCosts(player);
     check(player.costs == std::vector<Id>{20, 40}, "costs in full definition order");
     zones[1].cost = 60;
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    defs.districts = {{plot_yield::city_center}};
-    plot_yield::Rules rules{f.map, defs};
+    f.worker_defs.districts = {{plot_yield::city_center}};
+    auto& rules = f.worker_rules;
     DistrictProduction districts{player, rules, {}};
     city.queue.effects.districts = &districts;
     plot_yield::DistrictState state{0};
@@ -2039,11 +2040,7 @@ void test_recorded_plot_purchase() {
         auto& plots = f.plots.at(first);
         plots.push_back(WorkerPlot{target, true, tile.working == record.key});
         inputs.plots = plots;
-        if (auto* rules = f.w.YieldRules()) {
-            const auto* actual = rules->map.GetPlot(target);
-            if (actual) rules->plots.at(actual->index).terrain = 2;
-            inputs.yield_rules = rules;
-        }
+        f.worker_rules.plots.at(f.map.GetPlotIndex(target)).terrain = 2;
         return inputs;
     };
     f.w.dispatch = [&](Step step, Record* record, StartingUnit*, Id index) {

@@ -2771,7 +2771,7 @@ bool KillEmergencyTargetSpyInCity::Initialize(modifiers::Object source) {
 // Linux XP2 RVA 0x23aeac0
 bool KillEmergencyTargetSpyInCity::Apply(World& world, modifiers::collections::DiplomaticRoster& groups,
                                          const found_city::Record& city) const {
-    const auto key = groups.emergency(owner);
+    const auto key = groups.EmergencyFor(owner);
     if (!key) return false;
     auto* event = groups.emergencies.EditEmergency(*key);
     if (!event) return true;
@@ -3250,6 +3250,8 @@ const unit_operations::SingleLocation* SpyCounterspy::GetParameters(const ops::P
 
 namespace {
 bool valid_placement(const World& world, const ops::Manager& actor, PlotCoord target) {
+    if (actor.moves && actor.moves->placement_rules)
+        return actor.moves->placement_rules->IsValidLocation(actor.unit, target, 1) == 1;
     if (actor.moves && actor.moves->validate)
         return actor.moves->validate(actor.unit, target, 1, nullptr, INT32_MAX, {}) == 1;
     return world.placement.placement(actor).IsValidLocation(actor.unit, target, 1) == 1;

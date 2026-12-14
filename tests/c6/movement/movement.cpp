@@ -1,4 +1,5 @@
 #include "c6/movement/movement.hpp"
+#include "c6/map/instance.hpp"
 #include "c6/routes/routes.hpp"
 #include "c6/visibility/visibility.hpp"
 
@@ -1774,6 +1775,7 @@ void CheckPathExpansion() {
     root.cache.revealed = true;
     c6::Map map(5, 5, false, false);
     c6::routes::Area area;
+    area.mountains = true;
     c6::routes::Layers layers{[&](const c6::Map::Plot&) { return &area; }, {}, {}};
     c6::routes::Manager portals(map, layers);
     portals.Initialize(map, [](std::string_view) {});

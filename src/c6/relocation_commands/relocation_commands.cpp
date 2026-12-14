@@ -105,6 +105,8 @@ bool has_formation(const Actor& actor) {
 
 bool valid(const Actor& actor, PlotCoord where, Hash flags) {
     const auto& op = actor.operations;
+    if (const auto* rules = op.moves->placement_rules)
+        return rules->IsValidLocation(op.unit, where, flags) == 1;
     return op.moves->validate(op.unit, where, flags, nullptr, INT32_MAX, {}) == 1;
 }
 

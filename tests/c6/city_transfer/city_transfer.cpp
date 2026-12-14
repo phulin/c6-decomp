@@ -827,6 +827,7 @@ void citizen_transfer() {
     Fixture f;
     f.gameplay.Initialize(314);
     f.cities.yield_rules = &f.plots;
+    f.defs.types = {0, 1, 2, 3, 4, 5};
     f.defs.yields = {{plot_yield::food}, {plot_yield::production}, {plot_yield::gold},
                      {plot_yield::science}, {plot_yield::culture}, {plot_yield::faith}};
     f.defs.terrains = {{100}, {101}};
