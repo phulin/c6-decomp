@@ -7,6 +7,8 @@
 #include "Serialization/GameStream.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Definition/Victory.hpp"
 #include "GameCore/Definition/Alliance.hpp"
@@ -7924,72 +7926,16 @@ int Diplomatic::GetThreatRanking(GameCore::PlayerTypes opponent) const {
     });
 }
 
-// XP2 pending 0x20634c0
+// Linux XP2 RVA 0x20634c0
 GameCore::FixedPoint Diplomatic::GetTradeDiscountValue(GameCore::PlayerTypes opponent) const {
-    /* XP2 assembly
-    0x20634c0: push   rbp
-    0x20634c1: push   r15
-    0x20634c3: push   r14
-    0x20634c5: push   r13
-    0x20634c7: push   r12
-    0x20634c9: push   rbx
-    0x20634ca: sub    rsp,0x38
-    0x20634ce: mov    ebp,edx
-    0x20634d0: mov    rbx,rsi
-    0x20634d3: mov    r15,rdi
-    0x20634d6: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x20634dd: call   1f267a0 <GameCore::Player::Instance::GetGrandStrategicAI()@plt>
-    0x20634e2: lea    r14,[rsp+0x30]
-    0x20634e7: mov    rdi,r14
-    0x20634ea: mov    rsi,rax
-    0x20634ed: call   1f8b0a0 <GameCore::AI::GrandStrategic::GetPlayerDiscount() const@plt>
-    0x20634f2: lea    r12,[rsp+0x20]
-    0x20634f7: mov    esi,0x3
-    0x20634fc: mov    rdi,r12
-    0x20634ff: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2063504: lea    r13,[rsp+0x10]
-    0x2063509: mov    rdi,r13
-    0x206350c: mov    rsi,rbx
-    0x206350f: mov    edx,ebp
-    0x2063511: call   1f2ab10 <GameCore::AI::Diplomatic::GetTrustValue(GameCore::PlayerTypes) const@plt>
-    0x2063516: lea    rbx,[rsp+0x8]
-    0x206351b: movss  xmm0,DWORD PTR [rip+0xda03a5]        # 2e038c8 <typeinfo name for GameCore::AI::CultureAi_GreatWorks::Execute(unsigned int)::$_5+0x38>
-    0x2063523: mov    rdi,rbx
-    0x2063526: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x206352b: lea    rbp,[rsp+0x18]
-    0x2063530: mov    rdi,rbp
-    0x2063533: mov    rsi,r13
-    0x2063536: mov    rdx,rbx
-    0x2063539: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x206353e: lea    rbx,[rsp+0x28]
-    0x2063543: mov    rdi,rbx
-    0x2063546: mov    rsi,r12
-    0x2063549: mov    rdx,rbp
-    0x206354c: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x2063551: mov    rbp,rsp
-    0x2063554: mov    esi,0x1
-    0x2063559: mov    rdi,rbp
-    0x206355c: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2063561: mov    rdi,rbx
-    0x2063564: mov    rsi,rbp
-    0x2063567: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x206356c: test   al,al
-    0x206356e: cmovne rbx,rbp
-    0x2063572: mov    rdi,r15
-    0x2063575: mov    rsi,r14
-    0x2063578: mov    rdx,rbx
-    0x206357b: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x2063580: mov    rax,r15
-    0x2063583: add    rsp,0x38
-    0x2063587: pop    rbx
-    0x2063588: pop    r12
-    0x206358a: pop    r13
-    0x206358c: pop    r14
-    0x206358e: pop    r15
-    0x2063590: pop    rbp
-    0x2063591: ret
-    */
-    ::xp2::unimplemented(0x20634c0);
+    auto discount = m_pPlayer->grand_strategic_ai ? m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount()
+                                                 : GlobalAi::Get().GetDefaultAiDiscount();
+    auto trust = GetTrustValue(opponent);
+    trust *= FixedPoint{0.05f};
+    FixedPoint scale{3};
+    scale -= trust;
+    discount *= std::max(scale, FixedPoint{1});
+    return discount;
 }
 
 // XP2 pending 0x20635a0
@@ -8755,89 +8701,23 @@ GameCore::FixedPoint Diplomatic::EvaluateDeal(const GameCore::Diplomacy::Deal::I
     ::xp2::unimplemented(0x2063f10);
 }
 
-// XP2 pending 0x20641a0
+// Linux XP2 RVA 0x20641a0
 GameCore::FixedPoint Diplomatic::EvaluateDealItem(GameCore::Diplomacy::Deal::Item::Instance & item, bool isEmergency) const {
-    /* XP2 assembly
-    0x20641a0: push   rbp
-    0x20641a1: push   r15
-    0x20641a3: push   r14
-    0x20641a5: push   rbx
-    0x20641a6: sub    rsp,0x28
-    0x20641aa: mov    ebp,ecx
-    0x20641ac: mov    rbx,rdx
-    0x20641af: mov    r15,rsi
-    0x20641b2: mov    r14,rdi
-    0x20641b5: mov    rax,QWORD PTR [rbx]
-    0x20641b8: mov    rdi,rbx
-    0x20641bb: call   QWORD PTR [rax+0x58]
-    0x20641be: mov    rdi,rax
-    0x20641c1: call   1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x20641c6: mov    DWORD PTR [rsp+0xc],eax
-    0x20641ca: mov    DWORD PTR [rsp+0x8],0xffffffff
-    0x20641d2: mov    rax,QWORD PTR [rbx]
-    0x20641d5: mov    rdi,rbx
-    0x20641d8: call   QWORD PTR [rax+0x108]
-    0x20641de: mov    rcx,QWORD PTR [rax]
-    0x20641e1: mov    esi,0xc9f3bfe3
-    0x20641e6: mov    rdi,rax
-    0x20641e9: call   QWORD PTR [rcx+0x68]
-    0x20641ec: test   rax,rax
-    0x20641ef: je     2064205
-    0x20641f1: mov    rdi,rax
-    0x20641f4: call   1e600b0 <Data::TypedVariant::GetValue() const@plt>
-    0x20641f9: mov    rdi,rax
-    0x20641fc: call   1ef1020 <Data::ArrayVariant::operator unsigned int() const@plt>
-    0x2064201: mov    DWORD PTR [rsp+0x8],eax
-    0x2064205: movzx  r9d,bpl
-    0x2064209: lea    rcx,[rsp+0xc]
-    0x206420e: lea    r8,[rsp+0x8]
-    0x2064213: mov    rdi,r14
-    0x2064216: mov    rsi,r15
-    0x2064219: mov    rdx,rbx
-    0x206421c: call   1e7b530 <GameCore::AI::Diplomatic::EvaluateDealItemConst(GameCore::Diplomacy::Deal::Item::Instance const&, int&, unsigned int&, bool) const@plt>
-    0x2064221: mov    rax,QWORD PTR [rbx]
-    0x2064224: mov    rdi,rbx
-    0x2064227: call   QWORD PTR [rax+0x10]
-    0x206422a: cmp    eax,0x8bbf84cc
-    0x206422f: jne    2064283
-    0x2064231: mov    rax,QWORD PTR [rbx]
-    0x2064234: mov    rbp,QWORD PTR [rax+0x60]
-    0x2064238: mov    esi,DWORD PTR [rsp+0xc]
-    0x206423c: lea    r15,[rsp+0x10]
-    0x2064241: mov    rdi,r15
-    0x2064244: call   1f7a610 <Data::TypedVariant::TypedVariant(int)@plt>
-    0x2064249: mov    rdi,rbx
-    0x206424c: mov    rsi,r15
-    0x206424f: call   rbp
-    0x2064251: lea    rdi,[rsp+0x10]
-    0x2064256: call   1fb90c8 <Data::TypedVariant::~TypedVariant()@plt>
-    0x206425b: cmp    DWORD PTR [rsp+0x8],0xffffffff
-    0x2064260: je     2064283
-    0x2064262: mov    rax,QWORD PTR [rbx]
-    0x2064265: mov    rdi,rbx
-    0x2064268: call   QWORD PTR [rax+0x108]
-    0x206426e: mov    rcx,QWORD PTR [rax]
-    0x2064271: mov    edx,DWORD PTR [rsp+0x8]
-    0x2064275: mov    esi,0xc9f3bfe3
-    0x206427a: mov    rdi,rax
-    0x206427d: call   QWORD PTR [rcx+0x98]
-    0x2064283: mov    rax,r14
-    0x2064286: add    rsp,0x28
-    0x206428a: pop    rbx
-    0x206428b: pop    r14
-    0x206428d: pop    r15
-    0x206428f: pop    rbp
-    0x2064290: ret
-    0x2064291: mov    rbx,rax
-    0x2064294: lea    rdi,[rsp+0x10]
-    0x2064299: call   1fb90c8 <Data::TypedVariant::~TypedVariant()@plt>
-    0x206429e: mov    rdi,rbx
-    0x20642a1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x20641a0);
+    using Diplomacy::Deal::Item::Agreements;
+    int value = item.GetValueType().AsInt();
+    unsigned second = ~0u;
+    const auto& parameters = item.EditParameters();
+    if (auto it = parameters.find(Agreements::war_type_key); it != parameters.end())
+        second = it->second.AsUnsigned();
+    const auto score = EvaluateDealItemConst(item, value, second, isEmergency);
+    if (item.GetType() == Agreements::type) {
+        item.SetValueType({2, unsigned(value)});
+        if (second != ~0u) item.EditParameters()[Agreements::war_type_key] = {3, second};
+    }
+    return score;
 }
 
-// XP2 pending 0x20642b0
+// Linux XP2 RVA 0x20642b0
 GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(const GameCore::Diplomacy::Deal::Item::Instance & item, int & dealValueItem, unsigned int & dealSecondParam, bool isEmergency) const {
     /* XP2 assembly
     0x20642b0: push   rbp
@@ -9684,7 +9564,31 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(const GameCore::Diplomacy
     0x2064fa5: mov    rdi,rbx
     0x2064fa8: jmp    2064f0b
     */
-    ::xp2::unimplemented(0x20642b0);
+    namespace Item = Diplomacy::Deal::Item;
+    const int owner = m_pPlayer->GetID();
+    const PlayerTypes opponent{item.GetOtherPlayer(owner)};
+    [[maybe_unused]] const auto tradeDiscount = GetTradeDiscountValue(opponent);
+    [[maybe_unused]] const auto discount = m_pPlayer->grand_strategic_ai
+        ? m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount() : GlobalAi::Get().GetDefaultAiDiscount();
+    switch (item.GetType()) {
+    case Item::Favor::type: {
+        if (item.GetFromPlayer() == owner)
+            throw std::logic_error("outgoing diplomatic favor valuation unavailable");
+        const PseudoYieldTypes favor{ValueManager::PseudoYieldIndex("PSEUDOYIELD_DIPLOMATIC_FAVOR")};
+        auto value = ValueManager::NormalizePseudoYields(FixedPoint{item.GetAmount()}, favor, m_pPlayer, PlayerTypes{-1});
+        value *= FixedPoint{5};
+        return value;
+    }
+    case Item::Gold::type:
+    case Item::Cities::type:
+    case Item::Agreements::type:
+    case Item::Captive::type:
+    case Item::GreatWork::type:
+    case Item::Resources::type:
+        throw std::logic_error("deal item valuation outside initial contact");
+    default:
+        return FixedPoint{0};
+    }
 }
 
 // XP2 pending 0x2064fb0

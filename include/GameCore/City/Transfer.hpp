@@ -287,7 +287,6 @@ public:
     // XP2 declaration 0x2063350
     GameCore::PlayerTypes GetGreatestThreat() const;
     int GetThreatRanking(GameCore::PlayerTypes opponent) const;
-    // XP2 declaration 0x20634c0
     GameCore::FixedPoint GetTradeDiscountValue(GameCore::PlayerTypes opponent) const;
     // XP2 declaration 0x20635a0
     GameCore::AI::DiplomaticThreat GetOpponentThreatRatingOfMe(GameCore::PlayerTypes opponent) const;
@@ -314,9 +313,7 @@ public:
     // XP2 declaration 0x2063f10
     // DWARF: GameCore::FixedPoint EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int, eastl::allocator> * invalidDealItems) const;
     GameCore::FixedPoint EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int> * invalidDealItems) const;
-    // XP2 declaration 0x20641a0
     GameCore::FixedPoint EvaluateDealItem(GameCore::Diplomacy::Deal::Item::Instance & item, bool isEmergency) const;
-    // XP2 declaration 0x20642b0
     GameCore::FixedPoint EvaluateDealItemConst(const GameCore::Diplomacy::Deal::Item::Instance & item, int & dealValueItem, unsigned int & dealSecondParam, bool isEmergency) const;
     // XP2 declaration 0x2064fb0
     GameCore::AI::TradeItemDesirability EvaluateDealItemDesirability(const GameCore::Diplomacy::Deal::Item::Instance & item) const;

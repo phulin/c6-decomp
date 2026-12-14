@@ -2,6 +2,13 @@
 #include "DefinitionContext.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Player/WMDs.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Terms.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/Player/Elimination.hpp"
+#include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/AI/DeclareWarEvaluator.hpp"
 #include "GameCore/AI/GrantInfluenceEvaluator.hpp"
 #include "GameCore/AI/JointWarEvaluator.hpp"
@@ -657,6 +664,13 @@ void stockContact() {
     auto* previous = GameCore::Context::Globals::GetContext();
     Test::DefinitionContext context(f.game);
     context.context.m_pkDefinitions = std::make_unique<def::Repository>();
+    GameCore::Game::GlobalParameters parameters;
+    const auto* previousParameters = std::exchange(GameCore::Context::Globals::ms_pkParameters, &parameters);
+    auto weight = std::make_unique<def::PseudoYield>();
+    weight->SetPseudoYieldType("PSEUDOYIELD_DIPLOMATIC_FAVOR");
+    weight->SetDefaultValue(0.7f);
+    weight->SetCollectionIndex(0);
+    const_cast<def::PseudoYieldCollection&>(rows::GetPseudoYieldDefinitions()).push_back(std::move(weight));
     auto& actions = const_cast<def::DiplomaticActionCollection&>(rows::GetDiplomaticActionDefinitions());
     auto& extensions = const_cast<def::DiplomaticAction_XP1Collection&>(rows::GetDiplomaticAction_XP1Definitions());
     auto& alliances = const_cast<def::AllianceCollection&>(rows::GetAllianceDefinitions());
@@ -748,11 +762,27 @@ void stockContact() {
     GameCore::AI::GlobalAi global;
     Test::BehaviorTreeGame active(&global);
     GameCore::Game::DiplomaticRelations relations{3};
+    relations.level_two = 320;
+    relations.level_three = 960;
     GameCore::Diplomacy::Manager sessions;
     Contact::Manager contacts{f.game, relations, sessions, 0};
     Diplomacy::WarContext wars{context.deal_context};
     Diplomacy::ProposalEffects proposals{wars};
     Diplomacy::DiplomacyState diplomacy{contacts, proposals};
+    Deals::Treaties treaties{relations};
+    treaties.actions = &wars;
+    Deals::CityTrade trade{f.world};
+    auto& deals = context.deal_context;
+    deals.treaties = &treaties;
+    deals.city_trade = &trade;
+    deals.definitions = &f.defs;
+    TreasuryInputs gold[3];
+    GameCore::Player::Resources resources{Economic{100}, {}};
+    GameCore::Player::Congress congress[3];
+    Elimination::Captivity prison[3];
+    Relics::Rules works;
+    Relics::Culture culture{f.gameplay, works, 3};
+    std::array<std::unique_ptr<Relics::Player>, 3> authors;
     std::array<GameCore::Player::Diplomacy, 3> players;
     f.game.player_lifecycle.diplomacy = &diplomacy;
     f.game.lists.alive = f.game.lists.ever_alive = {0, 1, 2};
@@ -762,6 +792,19 @@ void stockContact() {
     f.turns.players[0].major = false;
     for (int id : f.game.lists.alive) {
         auto& player = f.game.players[id];
+        if (!id) {
+            player.Construct(f.game, id);
+            player.EditWMDs().Initialize(&player);
+            f.turns.players[id].alive = true;
+        }
+        auto& grants = f.grants.State(id);
+        auto& party = deals.players.emplace(id, Deals::Player{grants.treasury, gold[id], resources}).first->second;
+        party.major = id != 0;
+        party.congress = &congress[id];
+        congress[id].favor = id == 1 ? 3 : 0;
+        party.captivity = &prison[id];
+        authors[id] = std::make_unique<Relics::Player>(grants.religion, f.map, culture, std::span<Relics::Buildings>{});
+        party.culture = authors[id].get();
         player.game = &f.game;
         player.id = id;
         player.ever_alive = true;
@@ -773,15 +816,23 @@ void stockContact() {
         players[id].m_pPlayer = &player;
         relations.players[id] = &players[id];
     }
+    context.deals.Initialize();
     global.Initialize();
+    global.InitializeAnalyzers();
+    global.m_defaultAiDiscount = FixedPoint::FromRaw(6);
     {
         auto& owner = f.game.players[0];
         auto targets = std::make_unique<GameCore::AI::Targets>();
         owner.external_targets = targets.get();
         Roster roster{f.source};
         owner.InitializeAiSystems();
-        GameCore::Player::Congress congress;
-        GameCore::Player::Stats stats{roster.grants.treasury, congress};
+        GameCore::AI::Military military;
+        owner.military_ai = &military;
+        auto& knowledge = targets->EditKnowledgeBase();
+        knowledge.m_warKnowledge.resize(64);
+        for (int id : {1, 2})
+            knowledge.EditWarKnowledge(PlayerTypes{id}).Initialize(PlayerTypes{id}, GameCore::WarTypes{0}, FixedPoint{0});
+        GameCore::Player::Stats stats{roster.grants.treasury, congress[0]};
         roster.grants.statistics = &stats;
         stats.history.military = 47;
         auto& ai = owner.GetDiplomaticAI();
@@ -809,6 +860,9 @@ void stockContact() {
                 const auto value = registry.Desirability(action, owner, other, &ai);
                 check(DiplomaticContactTest::cached(handler, i, cost, value), stock[i].name);
             }
+            check(DiplomaticContactTest::cached(handler, unsigned(index.DIPLOACTION_PROPOSE_TRADE),
+                                                0, FixedPoint::FromRaw(congress[id].favor * 179 * 5)),
+                  "trade cache uses the incoming congress balance and stock diplomatic favor weight");
             check(DiplomaticContactTest::cached(handler, unsigned(index.DIPLOACTION_DECLARE_FORMAL_WAR),
                                                0, FixedPoint{-9999 + strength}) &&
                   DiplomaticContactTest::cached(handler, unsigned(index.DIPLOACTION_DECLARE_SURPRISE_WAR), 0, 5) &&
@@ -817,6 +871,16 @@ void stockContact() {
         };
         check(!handlers.IsReady() && !handlers[1].IsInitialized() && !handlers[2].IsInitialized(),
               "no contacts before meeting");
+        GameCore::Diplomacy::Deal::Item::Favor favor{deals};
+        favor.SetPlayers(1, 0);
+        favor.SetAmount(3);
+        int value = -1;
+        unsigned second = ~0u;
+        check(ai.GetTradeDiscountValue(PlayerTypes{1}).raw == 18 &&
+              ai.EvaluateDealItemConst(favor, value, second, false).raw == 2685 &&
+              ai.EvaluateDealItem(favor, false).raw == 2685 &&
+              value == -1 && second == ~0u && favor.GetParameters().empty(),
+              "incoming favor preserves deal parameters and multiplies normalized Q8 by five");
         contacts.Meet(1, 0, nullptr, {});
         verify(1, 47);
         check(!handlers.IsReady() && !handlers[2].IsInitialized(), "one contact leaves score recalculation open");
@@ -835,10 +899,19 @@ void stockContact() {
               "turn reset reopens score calculation and preserves contacts");
         check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == draws,
               "contact evaluation and activation preserve gameplay RNG");
+        ai.Uninitialize();
+        owner.military_ai = nullptr;
+        owner.EditWMDs().Uninitialize();
         roster.grants.statistics = nullptr;
         owner.external_targets = nullptr;
     }
     global.Uninitialize();
+    context.deals.Uninitialize();
+    deals.players.clear();
+    deals.treaties = nullptr;
+    deals.city_trade = nullptr;
+    deals.definitions = nullptr;
+    GameCore::Context::Globals::ms_pkParameters = previousParameters;
     f.game.player_lifecycle.diplomacy = nullptr;
     GameCore::Context::Globals::ms_pkCurrentContext = previous;
 }
@@ -3722,7 +3795,6 @@ int main() {
 // XP2 test 0x20632e0 Diplomatic::GetPartnerActionClosed
 // XP2 test 0x2063310 Diplomatic::ChangePartnerActionClosed
 // XP2 test 0x2063350 Diplomatic::GetGreatestThreat
-// XP2 test 0x20634c0 Diplomatic::GetTradeDiscountValue
 // XP2 test 0x20635a0 Diplomatic::GetOpponentThreatRatingOfMe
 // XP2 test 0x2063660 Diplomatic::GetOpponentTrustRatingOfMe
 // XP2 test 0x20637c0 Diplomatic::ClearExcludedItem
@@ -3733,8 +3805,6 @@ int main() {
 // XP2 test 0x2063d50 Diplomatic::ConvertDealActionToDiplomaticAction
 // XP2 test 0x2063e00 Diplomatic::GetBestAction
 // XP2 test 0x2063f10 Diplomatic::EvaluateDeal
-// XP2 test 0x20641a0 Diplomatic::EvaluateDealItem
-// XP2 test 0x20642b0 Diplomatic::EvaluateDealItemConst
 // XP2 test 0x2064fb0 Diplomatic::EvaluateDealItemDesirability
 // XP2 test 0x2065630 Diplomatic::GetGoldToBalance
 // XP2 test 0x2065eb0 Diplomatic::CanBuildDeal
