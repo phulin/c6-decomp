@@ -71,9 +71,11 @@ the live disabled-operation table to each context. Cause Disaster draws
 once from eligible events before applying the event and spending a charge.
 Sacrifice Unit signals each eligible victim before delayed destruction.
 
-The factory supplies unbound worlds and five calls without local gameplay
+With a spy world, the final registration binds [Spy Zombify](spy_operations.md#spy-zombify) when its mode definition is present.
+
+The factory supplies unbound worlds and four calls without local gameplay
 implementations. These include the earlier Remove Feature and Pillage
-handlers, WMD Strike, Execute Script and Spy Zombify. A null factory result during XP2 startup installs a handler
+handlers, WMD Strike and Execute Script. A null factory result during XP2 startup installs a handler
 that retains the ID, rejects requests and throws on parameter creation.
 Supply the real handler before replaying streams that require it.
 

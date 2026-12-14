@@ -235,6 +235,20 @@ rva	implementation	test	status	limits
 0x2db6360	c6::spy_operations::SpyTravelNewCity::GetOperationHash	tests/c6/spy_operations.cpp assignment_registration	implemented	-
 0x2db6390	c6::spy_operations::SpyTravelNewCity::EditParameters	tests/c6/spy_operations.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
 0x2db63a0	c6::spy_operations::SpyTravelNewCity::GetParameters	tests/c6/spy_operations.cpp assignment_registration	implemented	SingleLocation parameters. Wrong dynamic types return null.
+0x2db63b0	GameCore::Unit::Operations::SpyZombify::Register	tests/c6/spy_operations.cpp zombify_handler	implemented	Registry requires loaded operation definition.
+0x2db63e0	GameCore::Unit::Operations::SpyZombify::Create	tests/c6/spy_operations.cpp zombify_handler	implemented	Simulator allocation and owning registry.
+0x2db6450	GameCore::Unit::Operations::SpyZombify::GetOperationType	tests/c6/spy_operations.cpp zombify_handler	implemented	-
+0x2db6480	GameCore::Unit::Operations::SpyZombify::SpyZombify	tests/c6/spy_operations.cpp zombify_handler	implemented	Borrows live spy world.
+0x2db64b0	GameCore::Unit::Operations::SpyZombify::CanStart	tests/c6/spy_operations.cpp zombify_handler	implemented	Optional target output uses the resolved district plot. Missing output district fails closed.
+0x2db66c0	GameCore::Unit::Operations::SpyZombify::Start	tests/c6/spy_operations.cpp zombify_handler	implemented	Shared placement, visibility and start report.
+0x2db6800	GameCore::Unit::Operations::SpyZombify::Update	tests/c6/spy_operations.cpp zombify_handler	implemented	-
+0x2db6820	GameCore::Unit::Operations::SpyZombify::CheckComplete	tests/c6/spy_operations.cpp zombify_handler	implemented	-
+0x2db6830	GameCore::Unit::Operations::SpyZombify::TurnStartCheck	tests/c6/spy_operations.cpp zombify_spawn	implemented	Alliance abort falls through to deadline check. Missing city waits.
+0x2db6910	GameCore::Unit::Operations::SpyZombify::GetTimeToComplete	tests/c6/spy_operations.cpp zombify_handler	implemented	Shared espionage timing.
+0x2db6aa0	GameCore::Unit::Operations::SpyZombify::ResolveOperation	tests/c6/spy_operations.cpp zombify_outcomes	implemented	Six-way table 0x2f987d0. Uses live player espionage and notification requests. Localized text excluded.
+0x2db7340	GameCore::Unit::Operations::SpyZombify::SpawnSomeZombies	tests/c6/spy_operations.cpp zombify_spawn	implemented	Unit mode definition, operation property 0x1e75d8ad, living barbarian roster and placement rules required.
+0x2db7620	GameCore::Unit::Operations::SpyZombify::Deactivate	tests/c6/spy_operations.cpp zombify_handler	implemented	Escape retains mission data.
+0x2db76b0	GameCore::Unit::Operations::SpyZombify::~SpyZombify	tests/c6/spy_operations.cpp zombify_handler	implemented	C++ virtual teardown and ordinary allocator.
 0x2dba570	c6::spy_operations::xp1::SpyCounterspy::Register	tests/c6/spy_operations.cpp assignment_registration	implemented	-
 0x2dba5a0	c6::spy_operations::xp1::SpyCounterspy::Create	tests/c6/spy_operations.cpp assignment_registration	implemented	-
 0x2dba610	c6::spy_operations::xp1::SpyCounterspy::GetOperationType	tests/c6/spy_operations.cpp assignment_registration	implemented	-

@@ -8,44 +8,34 @@
 namespace GameCore::Unit::Operations {
 
 class SpyZombify : public GameCore::Unit::Operations::SpyBaseHandler {
+    using World = c6::spy_operations::World;
+    using Registry = c6::unit_operations::Registry;
 public:
-    // XP2 declaration 0x2db63b0
-    static void Register();
-    // XP2 declaration 0x2db63e0
-    static GameCore::Unit::Operations::SpyZombify * Create();
-    // XP2 declaration 0x2db6450
-    static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2db6480
-    static void Construct();
-    // XP2 declaration 0x2db64b0
-    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
-    // XP2 declaration 0x2db66c0
-    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
-    // XP2 declaration 0x2db6800
-    virtual bool Update(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::ProcessingData & kCallerData);
-    // XP2 declaration 0x2db6820
-    virtual bool CheckComplete(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::ProcessingData & kCallerData);
-    // XP2 declaration 0x2db6830
-    virtual bool TurnStartCheck(GameCore::Unit::Instance * pkUnit);
-    // XP2 declaration 0x2db6910
-    virtual int GetTimeToComplete(GameCore::Unit::Instance * pkUnit) const;
+    explicit SpyZombify(World&);
+    static bool Register(Registry&, World&);
+    static std::unique_ptr<SpyZombify> Create(World&);
+    static int GetOperationType(const Registry&);
+    using SpyBaseHandler::CanStart;
+    bool CanStart(const c6::skip_turn::Manager&, const c6::skip_turn::Operation&,
+                  std::optional<c6::PlotCoord>, bool) const override;
+    void Start(c6::skip_turn::Manager&, const c6::skip_turn::Node&, c6::skip_turn::StartData&) const override;
+    bool Update(c6::skip_turn::Manager&, const c6::skip_turn::Node&, c6::skip_turn::ProcessingData&) const override;
+    bool CheckComplete(c6::skip_turn::Manager&, const c6::skip_turn::Node&, c6::skip_turn::ProcessingData&) const override;
+    bool TurnStartCheck(c6::skip_turn::Manager*) const override;
+    int GetTimeToComplete(const c6::skip_turn::Manager&) const override;
     // XP2 declaration 0x2db6940
     // DWARF: virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
-    virtual Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
+    Localization::String GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const;
     // XP2 declaration 0x2db6a00
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
+    Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
 protected:
-    // XP2 declaration 0x2db6aa0
-    virtual void ResolveOperation(GameCore::Unit::Instance * pkUnit);
-    // XP2 declaration 0x2db7340
-    virtual void SpawnSomeZombies(GameCore::Unit::Instance * pkUnit);
+    virtual void ResolveOperation(c6::skip_turn::Manager&) const;
+    virtual void SpawnSomeZombies(c6::skip_turn::Manager*) const;
 public:
-    // XP2 declaration 0x2db7620
-    virtual bool Deactivate(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode);
+    bool Deactivate(c6::skip_turn::Manager&, const c6::skip_turn::Node&) const override;
     static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
-    // XP2 declaration 0x2db76b0
-    virtual ~SpyZombify();
+    ~SpyZombify() override;
 };
 
 } // namespace GameCore::Unit::Operations

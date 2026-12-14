@@ -101,6 +101,18 @@ This order excludes allied and minor targets. The target owner's governor manage
 
 The registry archive covers metadata. The effects, ordered notifications, escape state, gameplay RNG and history rely on pinned XP2 disassembly and direct C++ tests. The caller supplies event subscribers, notification delivery and escape decisions. No running-engine comparison was made for these missions.
 
+## Spy Zombify
+
+The Zombies mode row in `DLC/portugal/data/portugal_units_mode.xml` supplies eight turns, the city center target, probability columns 15, 1, 3, 1 and the spawn chance property 50. Registration at `0x2d77f11` uses the spy world and loaded definition. When no separate spy turns or mission row is supplied, the timing, probability and target lookups read the operation definition directly. The 16-byte DWARF class derives from SpyBaseHandler. The simulator borrows the world through that base.
+
+A deployed spy can target a foreign non-allied city, including a minor. Busy state, duplicates and fallout do not block this handler. Only the optional results path reads the actual district plot. Start uses the district mission sequence. Turn start waits for an owning city. An alliance abort at `0x2db68be` falls through to the deadline check, so a reset deadline can resolve immediately.
+
+The six entries at `0x2f987d0` use the shared spy outcomes. A capture on a minor city becomes a death. Both successes spawn first, grant experience and request notifications by unit and then location. The undetected spy returns to the center before gaining experience, wakes and resets. The detected spy enters escape after notification. There is no generic success signal. Mission history retains the original plot and extra value −1.
+
+The handler reads `SPY_OPERATION_CHANCE_TO_SPAWN_ZOMBIE` from the definition property map. A nonpositive value, missing `UNIT_MODE_ZOMBIE` or empty living barbarian roster skips spawning. The handler snapshots all worked city plots in CityHexspace order, including the center when worked. Each plot draws once with bound 100 and spawns for a strictly lower roll. The first living barbarian initializes the unit at that plot. Formation validation uses 0x10 and INT32_MAX. Only result 2 moves it again with options 1 and validation 0. If both placement attempts fail, the created unit remains in its roster off-map.
+
+The `zombify_*` checks use synthetic game state and the mode values above. They exercise all six outcomes, the minor exception, alliance fallthrough, history, notifications, placement and final gameplay RNG seeds. No live mode trace was compared.
+
 ## District missions
 
 Register `xp1::SpyDisruptRocketry`, `xp1::SpyGreatWorkHeist`, `xp1::SpyRecruitPartisans`, `xp1::SpySabotageProduction`, `xp1::SpySiphonFunds` and `xp1::SpyStealTechBoost` before binding the operation contexts. Populate `Types::missions` with the resolved district index and probability columns for each operation hash. Provide the maximum spy level, source bonus, both player espionage records and live unit records for each spy. The `DistrictFixture` in the [tests](../tests/c6/spy_operations.cpp) illustrates a complete setup with synthetic rules.
@@ -147,7 +159,7 @@ Supply `World::rebellion_tags` in definition order, the target owner’s externa
 
 `ComputeNeededDieRoll` at `0x2be9530` adjusts the operation's base roll for levels, mission bonuses, sources, global modifiers, spies on home territory, a counterspy, nearby intact completed districts and city defense. Bind the [live defense modifiers](#modifiers-and-player-events). The first deployed defender with Counterspy at the front of its queue qualifies within one hex, or farther away with whole-city coverage in the same city. Supply that operation's registry entry and queue, with `World::manager` resolving the defender when rewarded. The [Counterspy](#counterspy) handler can populate that queue from a coordinate order.
 
-For a probability query, `GetResultProbability` maps an operation index through the handler registry. Gain Sources and Listening Post return Q8 one only for result 5. The ten offensive operations and Zombify divide the requested result weight by 216 in single precision and truncate to Q8. Other handlers return Q8 one for any result. No draw occurs. The table dispatch at `0x2be6620` accepts Zombify even though its handler remains external.
+For a probability query, `GetResultProbability` maps an operation index through the handler registry. Gain Sources and Listening Post return Q8 one only for result 5. The ten offensive operations and Zombify divide the requested result weight by 216 in single precision and truncate to Q8. Other handlers return Q8 one for any result. No draw occurs. The table dispatch at `0x2be6620` accepts Zombify.
 
 XP2 builds six weights from the 216 possible totals of three six-sided dice. For a required roll of 12, the weights are 4, 16, 36, 25, 54 and 81. One gameplay RNG call selects a weighted result in ascending order. Additional draws can occur during promotion selection or inside subscribers. The tests exercise all six outcomes and check exact seeds and call counts. The branch assignments follow the pinned XP2 jump tables at `0x2f97b30`, `0x2f97e30`, `0x2f981e0`, `0x2f983a0`, `0x2f98550` and `0x2f99940`.
 

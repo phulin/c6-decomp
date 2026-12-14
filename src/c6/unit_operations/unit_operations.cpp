@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Operations/SpyZombify.hpp"
 #include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
 #include "GameCore/Unit/Operations/XP3/SacrificeUnit.hpp"
 #include "c6/initialization/make_hash.hpp"
@@ -351,7 +352,7 @@ void RegistrationPass::run() const {
     bind<spy_operations::xp2::SpyBreachDam>(worlds.spies);
     bind<GameCore::Unit::Operations::XP3::CauseDisaster>(worlds.disasters);
     bind<GameCore::Unit::Operations::XP3::SacrificeUnit>(worlds.disasters);
-    external(0x8c676517); // SpyZombify
+    bind<GameCore::Unit::Operations::SpyZombify>(worlds.spies);
 }
 
 } // namespace

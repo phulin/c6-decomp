@@ -58,15 +58,15 @@ mode	apocalypse	0x2dab7d0	GameCore::Unit::Operations::XP3::SacrificeUnit::CanSta
 mode	apocalypse	0x2dabb40	GameCore::Unit::Operations::XP3::SacrificeUnit::IsValidTile	grancolombia_maya_unitoperations_mode.xml SOOTHSAYER_SACRIFICE registered at 0x2d77f0c. C++ external.
 mode	apocalypse	0x2dabc80	GameCore::Unit::Operations::XP3::SacrificeUnit::Start	grancolombia_maya_unitoperations_mode.xml SOOTHSAYER_SACRIFICE registered at 0x2d77f0c, slot 0x48. C++ external.
 mode	apocalypse	0x2dac010	GameCore::Unit::Operations::XP3::SacrificeUnit::MakeParameters	grancolombia_maya_unitoperations_mode.xml SOOTHSAYER_SACRIFICE registered at 0x2d77f0c, slot 0x80. C++ external.
-mode	zombies	0x2db64b0	GameCore::Unit::Operations::SpyZombify::CanStart	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x18. C++ external.
-mode	zombies	0x2db66c0	GameCore::Unit::Operations::SpyZombify::Start	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x48. C++ external.
-mode	zombies	0x2db6800	GameCore::Unit::Operations::SpyZombify::Update	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x28. C++ external.
-mode	zombies	0x2db6820	GameCore::Unit::Operations::SpyZombify::CheckComplete	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x30. C++ external.
-mode	zombies	0x2db6830	GameCore::Unit::Operations::SpyZombify::TurnStartCheck	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x38. C++ external.
-mode	zombies	0x2db6910	GameCore::Unit::Operations::SpyZombify::GetTimeToComplete	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x98. C++ external.
-mode	zombies	0x2db6aa0	GameCore::Unit::Operations::SpyZombify::ResolveOperation	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0xc8. C++ external.
-mode	zombies	0x2db7340	GameCore::Unit::Operations::SpyZombify::SpawnSomeZombies	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0xd0. C++ external. Calls GetRandNum 0x1fe5240.
-mode	zombies	0x2db7620	GameCore::Unit::Operations::SpyZombify::Deactivate	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x68. C++ external.
+mode	zombies	0x2db64b0	GameCore::Unit::Operations::SpyZombify::CanStart	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x18.
+mode	zombies	0x2db66c0	GameCore::Unit::Operations::SpyZombify::Start	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x48.
+mode	zombies	0x2db6800	GameCore::Unit::Operations::SpyZombify::Update	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x28.
+mode	zombies	0x2db6820	GameCore::Unit::Operations::SpyZombify::CheckComplete	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x30.
+mode	zombies	0x2db6830	GameCore::Unit::Operations::SpyZombify::TurnStartCheck	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x38.
+mode	zombies	0x2db6910	GameCore::Unit::Operations::SpyZombify::GetTimeToComplete	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x98.
+mode	zombies	0x2db6aa0	GameCore::Unit::Operations::SpyZombify::ResolveOperation	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0xc8.
+mode	zombies	0x2db7340	GameCore::Unit::Operations::SpyZombify::SpawnSomeZombies	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0xd0. Calls GetRandNum 0x1fe5240.
+mode	zombies	0x2db7620	GameCore::Unit::Operations::SpyZombify::Deactivate	portugal_units_mode.xml SPY_ZOMBIFY city center, 8 turns registered at 0x2d77f11, slot 0x68.
 scenario	scenario_australia	0x2843100	GameCore::Boost::Manager::CheckGoldProfit	External in src/research_init.cpp case 14 via 0x28491c0 gold_changed. australiascenario_civics.xml CROWN_COLONY 15, FEDERATION 30. No pinned stock definitions. Verify XP2 scenario selection.
 scenario	scenario_australia	0x2844120	GameCore::Boost::Manager::CheckTurnNumber	External in src/research_init.cpp case 57 via 0x28492b0 player_activation. australiascenario_civics.xml GREAT_WAR 45, WORLD_WAR_II 53. No pinned stock definitions. Verify XP2 scenario selection.
 scenario	scenario_australia	0x2844180	GameCore::Boost::Manager::CheckResourceRevealed	External in src/research_init.cpp case 58 via 0x28493a0 player_activation. australiascenario_civics.xml GOLD_RUSH one gold, SHEEP_REARING three sheep. No pinned stock definitions. Verify XP2 scenario selection.

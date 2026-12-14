@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Operations/SpyZombify.hpp"
+#include "GameCore/Definition/district.hpp"
 #include "c6/modifiers/events/objects/emergency.hpp"
 #include "c6/spy_operations.hpp"
 
@@ -798,6 +800,184 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
     bool CanRaze(Hash, Id) const override { return false; }
     void ReportDamage(Hash, Hash, Id, Id) override {}
 };
+
+using GameCore::Unit::Operations::SpyZombify;
+constexpr Hash zombify = 0x8c676517;
+
+struct ZombieFixture : DistrictFixture {
+    struct Properties : GameCore::Definition::IProperties {
+        void chance(Id value) {
+            if (!m_pkProperties) m_pkProperties = std::make_unique<GameCore::Definition::PropertyMap>(nullptr);
+            m_pkProperties->SetVariant(init::MakeHash("SPY_OPERATION_CHANCE_TO_SPAWN_ZOMBIE"), value);
+        }
+    };
+    GameCore::Definition::District target_district;
+    std::shared_ptr<Properties> props = std::make_shared<Properties>();
+    struct Handler : SpyZombify {
+        using SpyZombify::SpyZombify;
+        using SpyZombify::SpawnSomeZombies;
+        using SpyZombify::ResolveOperation;
+    } handler{missions};
+
+    ZombieFixture() {
+        check(!registry.GetHandlerFromHash(zombify), "absent without mode definition");
+        registry.Uninitialize();
+        props->chance(50);
+        target_district.SetCollectionIndex(0);
+        unit_operations::Definition row{zombify, true};
+        row.SetTargetDistrictReference(&target_district);
+        row.SetBaseProbability(15);
+        row.SetLevelProbChange(1);
+        row.SetEnemyProbChange(3);
+        row.SetEnemyLevelProbChange(1);
+        row.SetTurns(8);
+        row.definition_properties = props;
+        definitions = unit_operations::Definitions({{ops::skip_hash}, {counter}, row});
+        types.turns.clear();
+        registry.Initialize();
+        registry.RegisterAvailable({.spies = &missions});
+        registry.Bind(ctx);
+        city.citizens.Initialize(city, 6);
+        grants.types[1] = {.hash = init::MakeHash("UNIT_MODE_ZOMBIE"), .base_moves = 2, .combat = 20};
+        grants.plot = [](const auto&, const Map::Plot&) { return init::PlacementPlot{.terrain = 0, .revealed = true}; };
+        game.lists.barbarians = {2, 3};
+    }
+};
+
+void zombify_handler() {
+    ZombieFixture f;
+    auto& handler = f.handler;
+    Registry registry{f.definitions};
+    check(SpyZombify::Create(f.missions)->GetHash() == zombify && SpyZombify::Register(registry, f.missions) &&
+          SpyZombify::GetOperationType(registry) == 2 && dynamic_cast<SpyZombify*>(f.registry.GetHandler(2)),
+          "Zombify registered through spy world");
+    const auto request = f.order(zombify);
+    const ops::Node node{request};
+    auto can = [&] { return handler.CanStart(f.actor, request, here, true); };
+    check(!handler.CanStart(nullptr, request, here, false) && !handler.CanStart(f.actor, request, away, false) &&
+          !handler.CanStart(f.actor, request, invalid, false) && can(), "foreign city and valid spy");
+    f.mover.type = 1;
+    check(!can(), "non-spy");
+    f.mover.type = 0;
+    f.relations.SetIsAllied(0, 1, 0, 10);
+    check(!can(), "allied city");
+    f.relations.SetIsAllied(0, 1, -1, -1);
+    f.state.SetOperation(zombify);
+    f.fallout = 3;
+    f.config.slots[0].level = contact::minor;
+    std::vector<Hash> targets;
+    f.missions.target_plots = &targets;
+    check(can() && targets == std::vector<Hash>{Hash(f.p->index)}, "busy, fallout and minor allowed");
+    ops::StartData start;
+    check(handler.GetTimeToComplete(f.actor) == 8 && !handler.TurnStartCheck(nullptr), "Zombify duration");
+    handler.Start(f.actor, node, start);
+    check(start.action && !start.remove && f.events.back() == ops::Event{ops::EventType::started, zombify} &&
+          f.state.end_turn == 18 && f.operations.espionage_operation == 2 && !f.mover.CanMove(), "Zombify start");
+    ops::ProcessingData data{.done = true, .action = true};
+    check(!handler.Update(f.actor, node, data) && !data.done && data.action, "Zombify update");
+    data.done = true;
+    check(handler.CheckComplete(f.actor, node, data) && !data.done && !handler.TurnStartCheck(&f.actor),
+          "Zombify remains pending");
+    f.state.SetIsEscaping(true);
+    check(!handler.Deactivate(f.actor, node) && f.state.escaping && f.state.end_turn == 18, "escape survives");
+    f.state.SetIsEscaping(false);
+    f.plot.city_id = -1;
+    f.ctx.turn = 20;
+    check(!handler.TurnStartCheck(&f.actor) && f.state.end_turn == 18, "missing city waits");
+    handler.ResolveOperation(f.actor);
+    check(f.operations.espionage_operation == -1 && !f.state.end_turn && f.spies.history.empty() &&
+          !f.gameplay.GetCallCount(), "missing city resolution clears without roll");
+}
+
+void zombify_outcomes() {
+    constexpr Hash seeds[] = {0, 1, 5, 2, 3, 8979};
+    for (Id i = 0; i < 7; ++i) {
+        ZombieFixture f;
+        const bool minor = i == 6;
+        const auto result = minor ? 0 : i;
+        if (minor) f.config.slots[0].level = contact::minor;
+        f.gameplay.Initialize(seeds[minor ? 1 : i]);
+        f.city.citizens.plots[0].ordinary = 1;
+        f.city.citizens.plots[3].forced = 2;
+        f.city.citizens.plots[7].ordinary = 1;
+        std::vector<init::GrantStep> creation;
+        f.grants.dispatch = [&](init::GrantStep step, Id owner, init::StartingUnit* unit, Id) {
+            if (step != init::GrantStep::game_unit && step != init::GrantStep::player_unit) return;
+            check(owner == 2 && unit && unit->type == 1 && f.notices.empty(), "created before success notice");
+            creation.push_back(step);
+            // The second creation must use the snapshot even after assignment changes.
+            f.city.citizens.plots[3].forced = f.city.citizens.plots[7].ordinary = 0;
+        };
+        check(f.actor.Execute(f.order(zombify)) == ops::Result::continued, "Zombify queued");
+        f.ctx.turn = 17;
+        f.start.TurnStartCheck(unit_id);
+        check(f.operations.queue.size() == 1 && !f.gameplay.GetCallCount(), "before deadline");
+        f.ctx.turn = 18;
+        f.start.TurnStartCheck(unit_id);
+        check(f.operations.queue.empty() && !f.state.end_turn && f.spies.history.size() == 1 &&
+              f.spies.history.front().plot == f.p->index && f.spies.history.front().result == result &&
+              f.spies.history.front().extra == -1 && f.signals.empty(), "Zombify mission outcome");
+        const bool escapes = result == 2 || result == 4;
+        check(f.state.escaping == escapes && (f.operations.espionage_operation == 2) == escapes &&
+              f.reports.empty() == escapes && f.gameplay.GetCallCount() == (result < 4 ? 1 : 4),
+              "Zombify escape and draw count");
+        if (result < 4) {
+            check(!f.grants.players.contains(2) && f.operations.IsDelayedDeath() == (result < 2) &&
+                  f.prisoners.spies.size() == (result == 1), "failure and minor capture conversion");
+            continue;
+        }
+        check(f.notices.front().type == 0xeeb7c6d5 && f.notices.front().target == target &&
+              f.enemy_notices.front().type == 0xff110dd1 && f.enemy_notices.front().location == here &&
+              f.live.can_promote, "success notification targets and level");
+        check(creation == std::vector{init::GrantStep::game_unit, init::GrantStep::player_unit,
+                                      init::GrantStep::game_unit, init::GrantStep::player_unit},
+              "unit manager creation signals in order");
+        const auto& roster = f.grants.players.at(2);
+        check(roster.units.size() == 2 && !f.grants.players.contains(3), "first barbarian and two spawns");
+        // After the result draw, rolls are 10/15/62 or 50/37/39. Equality fails.
+        auto it = roster.units.begin();
+        for (int index : {result == 4 ? 0 : 3, result == 4 ? 3 : 7}) {
+            const auto* plot = found_city::CityHexspace::GetPlotFromCityIndex(f.map, f.city, index);
+            check(it->second.type == 1 && it->second.operations.location == plot->location,
+                  "one roll per worked city index, including center");
+            ++it;
+        }
+        check(f.gameplay.GetSeed() == (result == 4 ? 2692258143u : 1681907055u), "spawn RNG seed");
+    }
+}
+
+void zombify_spawn() {
+    ZombieFixture f;
+    f.city.citizens.plots[0].ordinary = 1;
+    f.handler.SpawnSomeZombies(nullptr);
+    f.props->chance(-1);
+    f.handler.SpawnSomeZombies(&f.actor);
+    f.props->chance(100);
+    f.game.lists.barbarians.clear();
+    f.handler.SpawnSomeZombies(&f.actor);
+    check(!f.gameplay.GetCallCount(), "invalid actor, chance and missing barbarian skip draw");
+    f.game.lists.barbarians = {2};
+    f.grants.plot = [](const auto&, const Map::Plot& p) {
+        return init::PlacementPlot{.terrain = 0, .impassable = p.location == here, .revealed = p.location == away};
+    };
+    f.handler.SpawnSomeZombies(&f.actor);
+    check(f.gameplay.GetCallCount() == 1 && f.grants.players.at(2).units.begin()->second.operations.location == away,
+          "invalid worked tile relocates to alternate");
+    f.grants.plot = [](const auto&, const Map::Plot&) {
+        return init::PlacementPlot{.terrain = 0, .impassable = true};
+    };
+    f.handler.SpawnSomeZombies(&f.actor);
+    check(f.gameplay.GetCallCount() == 2 && f.grants.players.at(2).units.size() == 2 &&
+          !f.grants.players.at(2).units.rbegin()->second.operations.location.IsValid(),
+          "no valid placement leaves newly created unit in roster off-map");
+    f.relations.SetIsAllied(1, 0, 0, 10);
+    f.state.SetOperation(zombify);
+    f.state.SetOperationEndTurn(18);
+    f.gameplay.Initialize(2);
+    check(f.handler.TurnStartCheck(&f.actor) && f.notices.front().type == PlayerEspionage::mission_aborted &&
+          f.spies.history.size() == 1 && f.spies.history.front().result == 3 && f.gameplay.GetCallCount() == 1,
+          "alliance abort resets deadline and falls through to resolution");
+}
 
 struct CityMissionFixture : DistrictFixture {
     identity::Player people[5]{{{}, 0}, {{}, 1}, {{}, 2}, {{}, 3}, {{}, 4}};
@@ -3043,6 +3223,9 @@ int main() {
         scandal_effects();
         unrest_effects();
         neutralization_effects();
+        zombify_handler();
+        zombify_outcomes();
+        zombify_spawn();
         city_outcomes();
         unit_modifiers();
         escape_rolls();

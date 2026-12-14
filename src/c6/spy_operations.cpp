@@ -1,3 +1,5 @@
+#include "GameCore/Definition/district.hpp"
+#include "GameCore/Unit/Operations/SpyZombify.hpp"
 #include "GameCore/Utilities/queue.hpp"
 #include "GameEffects/type_info.hpp"
 #include "c6/spy_operations.hpp"
@@ -109,7 +111,10 @@ Id Types::GetIndex(Hash value) const {
 
 // Linux XP2 RVA 0x20b3e00
 Id Types::GetTurns(Hash index) const {
-    return turns.at(index);
+    if (index < turns.size()) return turns[index];
+    const auto* row = definitions.At(index);
+    if (!row) throw std::out_of_range("invalid spy operation index");
+    return row->turns;
 }
 
 // Linux XP2 RVA 0x2c15f80
@@ -1127,8 +1132,12 @@ Id World::GetPromotionGlobalDefenseBonus(Id player) const { return home_bonus(*t
 Id World::ComputeNeededDieRoll(Hash operation, const ops::Manager& actor,
         const UnitEspionage* counter, PlotCoord where) const {
     const auto* origin = tile(*this, actor.operations.location);
-    if (!origin || !types.definitions.Find(operation)) return 0;
-    const auto& def = types.missions.at(operation);
+    const auto* row = types.definitions.Find(operation);
+    if (!origin || !row) return 0;
+    const auto mission = types.missions.find(operation);
+    const auto def = mission != types.missions.end() ? mission->second :
+        DistrictMission{-1, row->GetBaseProbability(), row->GetLevelProbChange(),
+                        row->GetEnemyProbChange(), row->GetEnemyLevelProbChange()};
     const auto player = actor.context.owner;
     const auto& spy = units.at(player).at(actor.context.unit_id);
     Hash bonus = (Hash(spy.spy.experience.GetLevel()) - 1) * def.level_change;
@@ -1373,8 +1382,11 @@ const plot_yield::Plot* foreign_city(const World& world, const ops::Manager& act
 Id target_type(const SpyBaseHandler& handler) {
     const auto& types = handler.world.types;
     const auto mission = types.missions.find(handler.GetHash());
-    return mission != types.missions.end() && types.definitions.Find(handler.GetHash())
-        ? mission->second.district : -1;
+    const auto* row = types.definitions.Find(handler.GetHash());
+    if (!row) return -1;
+    if (mission != types.missions.end()) return mission->second.district;
+    const auto* district = row->GetTargetDistrictReference();
+    return district ? Id(district->GetCollectionIndex()) : -1;
 }
 
 bool list_target(const SpyBaseHandler& handler, const ops::Manager& actor,
@@ -1462,7 +1474,8 @@ void resolve(const SpyBaseHandler& handler, ops::Manager& actor, Id extra, Succe
     const auto index = plots(world).map.GetPlotIndex(where);
     if (before_roll) before_roll(*city);
     auto result = world.GetEspionageResult(operation, actor, counter);
-    if (operation == xp1::SpyFabricateScandal::GetOperationHash() && result == 1) {
+    if (result == 1 && (operation == xp1::SpyFabricateScandal::GetOperationHash() ||
+                        operation == Hash(GameCore::Unit::Operations::SpyZombify::GetOperationHash()))) {
         const auto* plot = tile(world, actor.operations.location);
         if (plot && teleport_operations::IsCity(*plot, plots(world).defs) && world.IsMinor(plot->owner))
             result = 0;
@@ -5892,3 +5905,107 @@ void KillEmergencyTargetSpyInCity::Construct() {
 }
 
 } // namespace c6::spy_operations
+
+namespace GameCore::Unit::Operations {
+using namespace c6::spy_operations;
+
+// Linux XP2 RVA 0x2db64b0
+bool SpyZombify::CanStart(const ops::Manager& actor, const ops::Operation&,
+                          std::optional<c6::PlotCoord> target, bool) const {
+    const auto* plot = foreign_city(world, actor, target, false);
+    if (!plot) return false;
+    const auto* city = owning_city(world, plot);
+    const auto type = target_type(*this);
+    if (type == -1) return false;
+    if (!world.target_plots) return true;
+    return city && list_target(*this, actor, district_manager(*city).GetDistrict(type, true), false);
+}
+
+// Linux XP2 RVA 0x2db66c0
+void SpyZombify::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
+    begin_district_mission(*this, actor, data);
+}
+
+// Linux XP2 RVA 0x2db6800
+bool SpyZombify::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
+    finish_moves(actor);
+    data.done = false;
+    return false;
+}
+
+// Linux XP2 RVA 0x2db6820
+bool SpyZombify::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+    data.done = false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2db6830
+bool SpyZombify::TurnStartCheck(ops::Manager* actor) const {
+    if (!actor) return false;
+    const auto* city = current_city(world, *actor);
+    if (!city) return false;
+    // XP2 falls through and checks the deadline after AbortMission resets it.
+    if (allied(world, actor->context.owner, city->key.owner)) world.AbortMission(GetHash(), *actor);
+    if (world.unit(*actor).GetOperationEndTurn() > actor->context.turn) return false;
+    ResolveOperation(*actor);
+    return true;
+}
+
+// Linux XP2 RVA 0x2db6910
+int SpyZombify::GetTimeToComplete(const ops::Manager& actor) const {
+    return world.GetTimeToComplete(GetHash(), actor);
+}
+
+// Linux XP2 RVA 0x2db6aa0
+void SpyZombify::ResolveOperation(ops::Manager& actor) const {
+    resolve(*this, actor, -1, [&](const c6::found_city::Record& city, bool detected) {
+        SpawnSomeZombies(&actor);
+        if (detected) world.LevelUpSpy(actor);
+        else return_with_loot(world, actor);
+        notify(world, actor, 0xeeb7c6d5, false);
+        notify_at(world, city.key.owner, 0xff110dd1, actor.operations.location);
+        if (detected) escape(world, actor);
+        return -1;
+    });
+}
+
+// Linux XP2 RVA 0x2db7340
+void SpyZombify::SpawnSomeZombies(ops::Manager* actor) const {
+    if (!actor) return;
+    const auto* city = current_city(world, *actor);
+    if (!city) return;
+    const auto* row = world.types.definitions.Find(GetHash());
+    if (!row || !row->definition_properties) return;
+    const auto chance = row->definition_properties->GetProperty(0x1e75d8ad).AsInt();
+    if (chance <= 0) return;
+    auto& state = grants(world);
+    const auto type = state.FindIndex("UNIT_MODE_ZOMBIE");
+    if (type == -1) return;
+    const auto& barbarians = state.game.GetAliveBarbarians();
+    if (barbarians.empty()) return;
+    const auto owner = barbarians.front();
+    using c6::found_city::CityHexspace;
+    const auto& map = plots(world).map;
+    std::vector<c6::PlotCoord> worked;
+    const auto count = CityHexspace::GetNumPlots();
+    for (Hash i = 0; i < count; ++i) {
+        const auto* plot = CityHexspace::GetPlotFromCityIndex(map, *city, i);
+        if (plot && city->citizens.IsPlotWorked(map, plot)) worked.push_back(plot->location);
+    }
+    for (const auto location : worked) {
+        if (state.game.GetRandNum(100) >= chance) continue;
+        auto* unit = state.InitUnit(owner, type, location);
+        if (!unit) continue;
+        auto destination = c6::PlotCoord::Default();
+        if (state.IsValidLocation(*unit, location, 0x10, &destination, INT32_MAX) == 2)
+            state.Set(*unit, destination, 1, 0);
+    }
+}
+
+// Linux XP2 RVA 0x2db7620
+bool SpyZombify::Deactivate(ops::Manager& actor, const ops::Node& node) const {
+    deactivate_mission(world, actor);
+    return BaseHandler::Deactivate(actor, node);
+}
+
+} // namespace GameCore::Unit::Operations
