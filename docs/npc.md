@@ -343,6 +343,15 @@ No live or archived comparison was made for this decision.
 
 ### First-turn city-state settlement
 
+The [regional jobs](functions/settlement_scores.tsv) run on the live map.
+Priority four initializes the cache for a minor with no previous entries.
+Control waits for the jobs before Homeland runs. The
+[settlementRegions check](../tests/GameCore/AI/CityBuild.cpp) uses Geneva's
+leader inheritance to select First Turn Settler. It checks zero site
+values with stock minor preferences and uses explicit test weights to
+exercise positive scores. The registered priority loop has no live units
+in this check. The archived opening records omit regional site scores.
+
 With First Turn Settler enabled, a cityless minor receives an extra Homeland
 pass at priority three. [The computed check](../tests/GameCore/Formation/Instance.cpp)
 calls Homeland with synthetic movement and cached settlement inputs.
