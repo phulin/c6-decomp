@@ -1,193 +1,254 @@
 #include "GameCore/Exports/Definitions.hpp"
+#include "GameCore/Exports/functions.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "Database/sqlite.hpp"
+#include "definition_context.hpp"
+#include "GameCore/Definition/Gossip.hpp"
+#include "GameCore/Definition/TurnTimer.hpp"
+#include "GameCore/Definition/WMD.hpp"
+#include "GameCore/Definition/agenda.hpp"
+#include "GameCore/Definition/belief.hpp"
+#include "GameCore/Definition/building.hpp"
+#include "GameCore/Definition/civilization.hpp"
+#include "GameCore/Definition/continent.hpp"
+#include "GameCore/Definition/deal_item.hpp"
+#include "GameCore/Definition/difficulty.hpp"
+#include "GameCore/Definition/district.hpp"
+#include "GameCore/Definition/era.hpp"
+#include "GameCore/Definition/goody_hut.hpp"
+#include "GameCore/Definition/great_person_individual.hpp"
+#include "GameCore/Definition/improvement.hpp"
+#include "GameCore/Definition/leader.hpp"
+#include "GameCore/Definition/map.hpp"
+#include "GameCore/Definition/moment.hpp"
+#include "GameCore/Definition/notification.hpp"
+#include "GameCore/Definition/policy.hpp"
+#include "GameCore/Definition/random_event.hpp"
+#include "GameCore/Definition/religion.hpp"
+#include "GameCore/Definition/terrain_class.hpp"
+#include "GameCore/Definition/unit.hpp"
+#include "GameCore/Definition/unit_ability.hpp"
+#include "GameCore/Definition/unit_promotion.hpp"
+#include "GameCore/Definition/victory.hpp"
+#include "GameCore/Definition/yield.hpp"
+#include "c6/builder/builder_operations.hpp"
+#include "c6/civics/civics.hpp"
+#include "c6/growth.hpp"
+#include "c6/influence/influence.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
+#include "c6/policies/policies.hpp"
+#include "c6/research/research.hpp"
+
+#include <concepts>
+#include <stdexcept>
 
 // XP2 test 0x2c7ea40 Definitions::operator delete
 // XP2 test 0x2c7ea50 Definitions::operator new
-// XP2 test 0x2c7ea60 Definitions::Definitions
 // XP2 test 0x2c7eaa0 Definitions::QueryInterface
 // XP2 test 0x2c7eb20 Definitions::Destroy
-// XP2 test 0x2c7eb40 Definitions::GetTypeHash
-// XP2 test 0x2c7eb70 Definitions::GetTypeIndex
-// XP2 test 0x2c7eba0 Definitions::GetTypeName
-// XP2 test 0x2c7ebd0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7ec00 Definitions::GetTypeCount_Units
-// XP2 test 0x2c7ec20 Definitions::GetTypeHash
-// XP2 test 0x2c7ec50 Definitions::GetTypeIndex
-// XP2 test 0x2c7ec80 Definitions::GetTypeName
-// XP2 test 0x2c7ecb0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7ece0 Definitions::GetTypeCount_Buildings
-// XP2 test 0x2c7ed00 Definitions::GetTypeHash
-// XP2 test 0x2c7ed30 Definitions::GetTypeIndex
-// XP2 test 0x2c7ed60 Definitions::GetTypeName
-// XP2 test 0x2c7ed90 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7edc0 Definitions::GetTypeCount_Civilizations
-// XP2 test 0x2c7ede0 Definitions::GetTypeHash
-// XP2 test 0x2c7ee10 Definitions::GetTypeIndex
-// XP2 test 0x2c7ee40 Definitions::GetTypeName
-// XP2 test 0x2c7ee70 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7eea0 Definitions::GetTypeCount_Leaders
-// XP2 test 0x2c7eec0 Definitions::GetTypeHash
-// XP2 test 0x2c7eef0 Definitions::GetTypeIndex
-// XP2 test 0x2c7ef20 Definitions::GetTypeName
-// XP2 test 0x2c7ef50 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7ef80 Definitions::GetTypeCount_Improvements
-// XP2 test 0x2c7efa0 Definitions::GetTypeHash
-// XP2 test 0x2c7efd0 Definitions::GetTypeIndex
-// XP2 test 0x2c7f000 Definitions::GetTypeName
-// XP2 test 0x2c7f030 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7f060 Definitions::GetTypeCount_Features
-// XP2 test 0x2c7f080 Definitions::GetTypeHash
-// XP2 test 0x2c7f0b0 Definitions::GetTypeIndex
-// XP2 test 0x2c7f0e0 Definitions::GetTypeName
-// XP2 test 0x2c7f110 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7f140 Definitions::GetTypeCount_Resources
-// XP2 test 0x2c7f160 Definitions::GetTypeHash
-// XP2 test 0x2c7f190 Definitions::GetTypeIndex
-// XP2 test 0x2c7f1c0 Definitions::GetTypeName
-// XP2 test 0x2c7f1f0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7f220 Definitions::GetTypeCount_Yields
-// XP2 test 0x2c7f240 Definitions::GetTypeHash
-// XP2 test 0x2c7f270 Definitions::GetTypeIndex
-// XP2 test 0x2c7f2a0 Definitions::GetTypeName
-// XP2 test 0x2c7f2d0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7f300 Definitions::GetTypeCount_Policies
-// XP2 test 0x2c7f320 Definitions::GetTypeHash
-// XP2 test 0x2c7f350 Definitions::GetTypeIndex
-// XP2 test 0x2c7f380 Definitions::GetTypeName
-// XP2 test 0x2c7f3b0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7f3e0 Definitions::GetTypeCount_Districts
-// XP2 test 0x2c7f400 Definitions::GetTypeHash
-// XP2 test 0x2c7f430 Definitions::GetTypeIndex
-// XP2 test 0x2c7f460 Definitions::GetTypeName
-// XP2 test 0x2c7f490 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7f4c0 Definitions::GetTypeCount_Terrain
-// XP2 test 0x2c7f4e0 Definitions::GetTypeHash
-// XP2 test 0x2c7f510 Definitions::GetTypeIndex
-// XP2 test 0x2c7f540 Definitions::GetTypeName
-// XP2 test 0x2c7f570 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7f5a0 Definitions::GetTypeCount_TerrainClass
-// XP2 test 0x2c7f5c0 Definitions::GetTypeHash
-// XP2 test 0x2c7f5f0 Definitions::GetTypeIndex
-// XP2 test 0x2c7f620 Definitions::GetTypeName
-// XP2 test 0x2c7f650 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7f680 Definitions::GetTypeCount_Eras
-// XP2 test 0x2c7f6a0 Definitions::GetTypeHash
-// XP2 test 0x2c7f6d0 Definitions::GetTypeIndex
-// XP2 test 0x2c7f700 Definitions::GetTypeName
-// XP2 test 0x2c7f730 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7f760 Definitions::GetTypeCount_GoodyHuts
-// XP2 test 0x2c7f780 Definitions::GetTypeHash
-// XP2 test 0x2c7f7b0 Definitions::GetTypeIndex
-// XP2 test 0x2c7f7e0 Definitions::GetTypeName
-// XP2 test 0x2c7f810 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7f840 Definitions::GetTypeCount_GameSpeeds
-// XP2 test 0x2c7f860 Definitions::GetTypeHash
-// XP2 test 0x2c7f890 Definitions::GetTypeIndex
-// XP2 test 0x2c7f8c0 Definitions::GetTypeName
-// XP2 test 0x2c7f8f0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7f920 Definitions::GetTypeCount_MapSizes
-// XP2 test 0x2c7f940 Definitions::GetTypeHash
-// XP2 test 0x2c7f970 Definitions::GetTypeIndex
-// XP2 test 0x2c7f9a0 Definitions::GetTypeName
-// XP2 test 0x2c7f9d0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7fa00 Definitions::GetTypeCount_Routes
-// XP2 test 0x2c7fa20 Definitions::GetTypeHash
-// XP2 test 0x2c7fa50 Definitions::GetTypeIndex
-// XP2 test 0x2c7fa80 Definitions::GetTypeName
-// XP2 test 0x2c7fab0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7fae0 Definitions::GetTypeCount_Notifications
-// XP2 test 0x2c7fb00 Definitions::GetTypeHash
-// XP2 test 0x2c7fb30 Definitions::GetTypeIndex
-// XP2 test 0x2c7fb60 Definitions::GetTypeName
-// XP2 test 0x2c7fb90 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7fbc0 Definitions::GetTypeCount_UnitPromotions
-// XP2 test 0x2c7fbe0 Definitions::GetTypeHash
-// XP2 test 0x2c7fc10 Definitions::GetTypeIndex
-// XP2 test 0x2c7fc40 Definitions::GetTypeName
-// XP2 test 0x2c7fc70 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7fca0 Definitions::GetTypeCount_Handicaps
-// XP2 test 0x2c7fcc0 Definitions::GetTypeHash
-// XP2 test 0x2c7fcf0 Definitions::GetTypeIndex
-// XP2 test 0x2c7fd20 Definitions::GetTypeName
-// XP2 test 0x2c7fd50 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7fd80 Definitions::GetTypeCount_Victories
-// XP2 test 0x2c7fda0 Definitions::GetTypeHash
-// XP2 test 0x2c7fdd0 Definitions::GetTypeIndex
-// XP2 test 0x2c7fe00 Definitions::GetTypeName
-// XP2 test 0x2c7fe30 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7fe60 Definitions::GetTypeCount_Agendas
-// XP2 test 0x2c7fe80 Definitions::GetTypeHash
-// XP2 test 0x2c7feb0 Definitions::GetTypeIndex
-// XP2 test 0x2c7fee0 Definitions::GetTypeName
-// XP2 test 0x2c7ff10 Definitions::GetTypeDisplayName
-// XP2 test 0x2c7ff40 Definitions::GetTypeCount_DealItems
-// XP2 test 0x2c7ff60 Definitions::GetTypeHash
-// XP2 test 0x2c7ff90 Definitions::GetTypeIndex
-// XP2 test 0x2c7ffc0 Definitions::GetTypeName
-// XP2 test 0x2c7fff0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c80020 Definitions::GetTypeCount_Gossips
-// XP2 test 0x2c80040 Definitions::GetTypeHash
-// XP2 test 0x2c80070 Definitions::GetTypeIndex
-// XP2 test 0x2c800a0 Definitions::GetTypeName
-// XP2 test 0x2c800d0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c80100 Definitions::GetTypeCount_Moments
-// XP2 test 0x2c80120 Definitions::GetTypeHash
-// XP2 test 0x2c80150 Definitions::GetTypeIndex
-// XP2 test 0x2c80180 Definitions::GetTypeName
-// XP2 test 0x2c801b0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c801e0 Definitions::GetTypeCount_WMDs
-// XP2 test 0x2c80200 Definitions::GetTypeHash
-// XP2 test 0x2c80230 Definitions::GetTypeIndex
-// XP2 test 0x2c80260 Definitions::GetTypeName
-// XP2 test 0x2c80290 Definitions::GetTypeDisplayName
-// XP2 test 0x2c802c0 Definitions::GetTypeCount_Continents
-// XP2 test 0x2c802e0 Definitions::GetTypeHash
-// XP2 test 0x2c80310 Definitions::GetTypeIndex
-// XP2 test 0x2c80340 Definitions::GetTypeName
-// XP2 test 0x2c80370 Definitions::GetTypeDisplayName
-// XP2 test 0x2c803a0 Definitions::GetTypeCount_Governments
-// XP2 test 0x2c803c0 Definitions::GetTypeHash
-// XP2 test 0x2c803f0 Definitions::GetTypeIndex
-// XP2 test 0x2c80420 Definitions::GetTypeName
-// XP2 test 0x2c80450 Definitions::GetTypeDisplayName
-// XP2 test 0x2c80480 Definitions::GetTypeCount_Civics
-// XP2 test 0x2c804a0 Definitions::GetTypeHash
-// XP2 test 0x2c804d0 Definitions::GetTypeIndex
-// XP2 test 0x2c80500 Definitions::GetTypeName
-// XP2 test 0x2c80530 Definitions::GetTypeDisplayName
-// XP2 test 0x2c80560 Definitions::GetTypeCount_Techs
-// XP2 test 0x2c80580 Definitions::GetTypeHash
-// XP2 test 0x2c805b0 Definitions::GetTypeIndex
-// XP2 test 0x2c805e0 Definitions::GetTypeName
-// XP2 test 0x2c80610 Definitions::GetTypeDisplayName
-// XP2 test 0x2c80640 Definitions::GetTypeCount_Religions
-// XP2 test 0x2c80660 Definitions::GetTypeHash
-// XP2 test 0x2c80690 Definitions::GetTypeIndex
-// XP2 test 0x2c806c0 Definitions::GetTypeName
-// XP2 test 0x2c806f0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c80720 Definitions::GetTypeCount_Beliefs
-// XP2 test 0x2c80740 Definitions::GetTypeHash
-// XP2 test 0x2c80770 Definitions::GetTypeIndex
-// XP2 test 0x2c807a0 Definitions::GetTypeName
-// XP2 test 0x2c807d0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c80800 Definitions::GetTypeCount_Projects
-// XP2 test 0x2c80820 Definitions::GetTypeHash
-// XP2 test 0x2c80850 Definitions::GetTypeIndex
-// XP2 test 0x2c80880 Definitions::GetTypeName
-// XP2 test 0x2c808b0 Definitions::GetTypeDisplayName
-// XP2 test 0x2c808e0 Definitions::GetTypeCount_GreatPersonIndividuals
-// XP2 test 0x2c80900 Definitions::GetTypeHash
-// XP2 test 0x2c80930 Definitions::GetTypeIndex
-// XP2 test 0x2c80960 Definitions::GetTypeName
-// XP2 test 0x2c80990 Definitions::GetTypeDisplayName
-// XP2 test 0x2c809c0 Definitions::GetTypeCount_TurnTimers
-// XP2 test 0x2c809e0 Definitions::GetTypeHash
-// XP2 test 0x2c80a10 Definitions::GetTypeIndex
-// XP2 test 0x2c80a40 Definitions::GetTypeName
-// XP2 test 0x2c80a70 Definitions::GetTypeDisplayName
-// XP2 test 0x2c80aa0 Definitions::GetTypeCount_RandomEvents
-// XP2 test 0x2c80ac0 Definitions::GetTypeHash
-// XP2 test 0x2c80b00 Definitions::GetTypeIndex
-// XP2 test 0x2c80b40 Definitions::GetTypeName
-// XP2 test 0x2c80b80 Definitions::GetTypeDisplayName
-// XP2 test 0x2c80bc0 Definitions::GetTypeCount_UnitAbilityTypes
-// XP2 test 0x2c80bf0 Definitions::GetDefinition
+
+extern "C" {
+int sqlite3_open_v2(const char*, sqlite3**, int, const char*);
+int sqlite3_close(sqlite3*);
+}
+
+namespace {
+using namespace GameCore;
+
+void check(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+void construction(Exports::Definitions& api) {
+    static_assert(sizeof(api) == 16);
+    Interfaces::IDefinitions1& first = api;
+    Interfaces::IDefinitions2& second = api;
+    check(static_cast<void*>(&first) == &api &&
+          reinterpret_cast<char*>(&second) - reinterpret_cast<char*>(&api) == 8, "interface offsets");
+    check(!first.GetDefinition(FeatureTypes(0)) && !second.GetDefinition(FeatureTypes(-1)),
+          "both feature interface slots return null");
+}
+
+enum class Mode { unbound, synthetic, stock };
+
+template<class Enum, class Interface, class Row, class Display>
+void catalog(Interface& api, unsigned int (Interface::*count)(),
+             const Definition::DefinitionCollectionWithTypeIndex<Row>& (*get)(),
+             Display display, Mode mode) {
+    const auto zero = Enum(0);
+    if (mode == Mode::unbound) {
+        check((api.*count)() == 0 && api.GetTypeHash(zero) == UINT32_MAX &&
+              api.GetTypeIndex(zero) == UINT32_MAX && !api.GetTypeName(zero) &&
+              !api.GetTypeDisplayName(zero), "no repository");
+        return;
+    }
+    const auto& rows = get();
+    if (mode == Mode::synthetic) {
+        check((api.*count)() == 0 && api.GetTypeHash(zero) == UINT32_MAX &&
+              api.GetTypeIndex(zero) == UINT32_MAX && !*api.GetTypeName(zero) &&
+              !*api.GetTypeDisplayName(zero), "empty catalog");
+        // The fixture owns a mutable repository. Populate through its read-only getter.
+        const_cast<Definition::DefinitionCollectionWithTypeIndex<Row>&>(rows).push_back(std::make_unique<Row>());
+    }
+    check((api.*count)() == rows.GetCount(), "visible row count");
+    for (unsigned int i = 0; i < rows.size(); ++i) {
+        const auto* row = rows.At(i);
+        const auto key = Enum(i);
+        const auto hash = row->GetTypeHash();
+        check(api.GetTypeHash(key) == hash && api.GetTypeIndex(key) == i &&
+              api.GetTypeName(key) == row->GetTypeName() && api.GetTypeDisplayName(key) == display(*row),
+              "access through the interface");
+        check(Exports::GetTypeHashT(rows, key) == hash && Exports::GetTypeIndexT(rows, key) == i &&
+              Exports::GetTypeNameT(rows, key) == row->GetTypeName(), "typed helpers");
+        if constexpr (std::same_as<Row, Definition::Continent> || std::same_as<Row, Definition::Moment> ||
+                      std::same_as<Row, Definition::Gossip>)
+            check(Exports::GetTypeDisplayDescriptionT(rows, key) == display(*row), "description");
+        else if constexpr (requires { row->GetName(); })
+            check(Exports::GetTypeDisplayNameT(rows, key) == display(*row), "display name");
+        if (mode == Mode::stock) {
+            const auto id = Enum(hash);
+            check(api.GetTypeHash(id) == hash && api.GetTypeIndex(id) == i &&
+                  api.GetTypeName(id) == row->GetTypeName() && api.GetTypeDisplayName(id) == display(*row),
+                  "stock hash round trip");
+        }
+    }
+}
+
+void catalogs(Exports::Definitions& api, Mode mode) {
+    using First = Interfaces::IDefinitions1;
+    using Second = Interfaces::IDefinitions2;
+    First& first = api;
+    Second& second = api;
+    auto name = [](const auto& row) { return row.GetName(); };
+    auto type = [](const auto& row) { return row.GetTypeName(); };
+    auto description = [](const auto& row) { return row.GetDescription(); };
+    catalog<UnitTypes>(first, &First::GetTypeCount_Units,
+        Definitions::GetUnitDefinitions, name, mode);
+    catalog<BuildingTypes>(first, &First::GetTypeCount_Buildings,
+        Definitions::GetBuildingDefinitions, name, mode);
+    catalog<CivilizationTypes>(first, &First::GetTypeCount_Civilizations,
+        Definitions::GetCivilizationDefinitions, name, mode);
+    catalog<LeaderTypes>(first, &First::GetTypeCount_Leaders,
+        Definitions::GetLeaderDefinitions, name, mode);
+    catalog<ImprovementTypes>(first, &First::GetTypeCount_Improvements,
+        Definitions::GetImprovementDefinitions, name, mode);
+    catalog<FeatureTypes>(first, &First::GetTypeCount_Features,
+        Definitions::GetFeatureDefinitions, name, mode);
+    catalog<ResourceTypes>(first, &First::GetTypeCount_Resources,
+        Definitions::GetResourceDefinitions, name, mode);
+    catalog<YieldTypes>(first, &First::GetTypeCount_Yields,
+        Definitions::GetYieldDefinitions, name, mode);
+    catalog<PolicyTypes>(first, &First::GetTypeCount_Policies,
+        Definitions::GetPolicyDefinitions, name, mode);
+    catalog<DistrictTypes>(first, &First::GetTypeCount_Districts,
+        Definitions::GetDistrictDefinitions, name, mode);
+    catalog<TerrainTypes>(first, &First::GetTypeCount_Terrain,
+        Definitions::GetTerrainDefinitions, name, mode);
+    catalog<TerrainClassTypes>(first, &First::GetTypeCount_TerrainClass,
+        Definitions::GetTerrainClassDefinitions, name, mode);
+    catalog<EraTypes>(first, &First::GetTypeCount_Eras,
+        Definitions::GetEraDefinitions, name, mode);
+    catalog<GoodyHutTypes>(first, &First::GetTypeCount_GoodyHuts,
+        Definitions::GetGoodyHutDefinitions, type, mode);
+    catalog<GameSpeedTypes>(first, &First::GetTypeCount_GameSpeeds,
+        Definitions::GetGameSpeedDefinitions, name, mode);
+    catalog<MapSizeTypes>(first, &First::GetTypeCount_MapSizes,
+        Definitions::GetMapDefinitions, name, mode);
+    catalog<RouteTypes>(first, &First::GetTypeCount_Routes,
+        Definitions::GetRouteDefinitions, name, mode);
+    catalog<Notifications::Types>(first, &First::GetTypeCount_Notifications,
+        Definitions::GetNotificationDefinitions, type, mode);
+    catalog<UnitPromotionTypes>(first, &First::GetTypeCount_UnitPromotions,
+        Definitions::GetUnitPromotionDefinitions, name, mode);
+    catalog<HandicapTypes>(first, &First::GetTypeCount_Handicaps,
+        Definitions::GetDifficultyDefinitions, name, mode);
+    catalog<VictoryTypes>(first, &First::GetTypeCount_Victories,
+        Definitions::GetVictoryDefinitions, name, mode);
+    catalog<AgendaTypes>(first, &First::GetTypeCount_Agendas,
+        Definitions::GetAgendaDefinitions, name, mode);
+    catalog<Diplomacy::Deal::Item::Types>(first, &First::GetTypeCount_DealItems,
+        Definitions::GetDealItemDefinitions, name, mode);
+    catalog<GossipTypes>(first, &First::GetTypeCount_Gossips,
+        Definitions::GetGossipDefinitions, description, mode);
+    catalog<MomentTypes>(first, &First::GetTypeCount_Moments,
+        Definitions::GetMomentDefinitions, description, mode);
+    catalog<WMDTypes>(first, &First::GetTypeCount_WMDs,
+        Definitions::GetWMDDefinitions, name, mode);
+    catalog<ContinentTypes>(first, &First::GetTypeCount_Continents,
+        Definitions::GetContinentDefinitions, description, mode);
+    catalog<GovernmentTypes>(first, &First::GetTypeCount_Governments,
+        Definitions::GetGovernmentDefinitions, name, mode);
+    catalog<CivicTypes>(first, &First::GetTypeCount_Civics,
+        Definitions::GetCivicDefinitions, name, mode);
+    catalog<TechTypes>(first, &First::GetTypeCount_Techs,
+        Definitions::GetTechnologyDefinitions, name, mode);
+    catalog<ReligionTypes>(first, &First::GetTypeCount_Religions,
+        Definitions::GetReligionDefinitions, name, mode);
+    catalog<BeliefTypes>(first, &First::GetTypeCount_Beliefs,
+        Definitions::GetBeliefDefinitions, name, mode);
+    catalog<ProjectTypes>(first, &First::GetTypeCount_Projects,
+        Definitions::GetProjectDefinitions, name, mode);
+    catalog<GreatPersonIndividualTypes>(first, &First::GetTypeCount_GreatPersonIndividuals,
+        Definitions::GetGreatPersonIndividualDefinitions, name, mode);
+    catalog<TurnTimerTypes>(first, &First::GetTypeCount_TurnTimers,
+        Definitions::GetTurnTimerDefinitions, name, mode);
+    catalog<RandomEventTypes>(first, &First::GetTypeCount_RandomEvents,
+        Definitions::GetRandomEventDefinitions, name, mode);
+    catalog<UnitAbilityTypes>(second, &Second::GetTypeCount_UnitAbilityTypes,
+        Definitions::GetUnitAbilityDefinitions, name, mode);
+}
+
+void duplicate_hashes(Interfaces::IDefinitions1& api) {
+    auto& rows = const_cast<Definition::UnitCollection&>(Definitions::GetUnitDefinitions());
+    rows.clear();
+    rows.m_Definitions.emplace_back(nullptr);
+    auto add = [&](unsigned hash, const char* key) {
+        auto row = std::make_unique<Definition::Unit>();
+        row->m_CollectionIndex = 77;
+        row->m_UnitTypeHash = hash;
+        row->m_UnitType = key;
+        row->m_Name = key;
+        rows.push_back(std::move(row));
+    };
+    add(2048, "FIRST");
+    add(2048, "LAST");
+    add(2047, "SMALL");
+    add(UINT32_MAX, "INVALID");
+    check(api.GetTypeIndex(UnitTypes(2048)) == 1 &&
+          api.GetTypeName(UnitTypes(2048)) == rows.At(2)->GetTypeName() &&
+          api.GetTypeDisplayName(UnitTypes(2048)) == rows.At(2)->GetName(), "primary scan vs secondary view");
+    check(api.GetTypeHash(UnitTypes(2047)) == UINT32_MAX &&
+          api.GetTypeIndex(UnitTypes(2047)) == UINT32_MAX && !*api.GetTypeName(UnitTypes(2047)),
+          "small keys cannot fall through to hashes");
+    check(api.GetTypeHash(UnitTypes(2049)) == 2049 && api.GetTypeIndex(UnitTypes(2049)) == UINT32_MAX &&
+          !*api.GetTypeDisplayName(UnitTypes(2049)), "missing hash");
+    check(api.GetTypeIndex(UnitTypes(-1)) == 4, "all ones is a hash");
+    rows.m_Definitions.resize(2049);
+    check(api.GetTypeIndex(UnitTypes(2048)) == 2048 && api.GetTypeHash(UnitTypes(2048)) == UINT32_MAX &&
+          !*api.GetTypeName(UnitTypes(2048)), "null primary slot suppresses fallback");
+}
+} // namespace
+
+int main(int argc, char** argv) {
+    c6::test::DefinitionContext fixture;
+    Exports::Definitions api;
+    construction(api);
+    catalogs(api, Mode::unbound);
+    auto& repo = fixture.context.m_pkDefinitions;
+    repo = std::make_unique<Definition::Repository>();
+    catalogs(api, Mode::synthetic);
+    duplicate_hashes(api);
+    repo.reset();
+    catalogs(api, Mode::unbound);
+    if (argc == 2) {
+        sqlite3* raw = nullptr;
+        constexpr int read_only = 1;
+        check(sqlite3_open_v2(argv[1], &raw, read_only, nullptr) == 0, "open stock database");
+        std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+        Database::SQLiteConnection connection(db.get());
+        repo = std::make_unique<Definition::Repository>();
+        repo->Initialize(&connection);
+        check(api.GetTypeCount_Units() > 0, "stock units");
+        catalogs(api, Mode::stock);
+    }
+}

@@ -28,15 +28,7 @@ void ICvUnknown::operator delete(void * p) {
     xp2::unimplemented(0x293b2f0);
 }
 
-// XP2 pending 0x293b360
-ICvUnknown::ICvUnknown() {
-    /* XP2 assembly
-    0x293b360: mov    rax,QWORD PTR [rip+0x11e4b61]        # 3b1fec8 <vtable for GameCore::Interfaces::ICvUnknown+0x58df0>
-    0x293b367: add    rax,0x10
-    0x293b36b: mov    QWORD PTR [rdi],rax
-    0x293b36e: ret
-    */
-    xp2::unimplemented(0x293b360);
-}
+// Linux XP2 RVA 0x293b360
+ICvUnknown::ICvUnknown() = default;
 
 } // namespace GameCore::Interfaces
