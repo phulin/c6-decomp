@@ -222,7 +222,8 @@ struct MovementOrders {
     UnitOperations::Definitions rows{{{0x7fa205d1}, {ops::move_to_hash}, {Fortify::fortify_hash}, {ops::skip_hash},
                                       {GameCore::Unit::Operations::Pillage::GetOperationHash()},
                                       {TradeOperations::make_route, true},
-                                      {GameCore::Unit::Operations::CoastalRaid::GetOperationHash()}}};
+                                      {GameCore::Unit::Operations::CoastalRaid::GetOperationHash()},
+                                      {GameCore::Unit::Operations::FoundCity::GetOperationHash()}}};
     UnitOperations::Registry registry{rows};
 
     MovementOrders(Fixture& f, Actor& a, GameCore::Rules::Players::Shared::Instance& rules,
@@ -260,11 +261,189 @@ struct MovementOrders {
         a.operations.moves = &movement;
         start.actors.emplace(a.unit.GetID(), UnitStartActor{turn, a.operations});
         registry.Initialize();
-        registry.RegisterAvailable({.rest = &rest, .pillage = pillage, .movement = &world, .coastal_raid = raid});
+        registry.RegisterAvailable({.cities = &f.cities, .rest = &rest, .pillage = pillage,
+                                    .movement = &world, .coastal_raid = raid});
         if (trade) check(trade->Register(registry, f.commands), "registered tactical plunder command");
         registry.Bind(context);
     }
 };
+
+void firstTurnSettler() {
+    namespace AI = GameCore::AI;
+    using Priority = AI::Control::ControlPriority;
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    f.processor.players[0].valid = true;
+    f.config.slots[0].status = 1;
+    f.config.slots[0].level = Religion::minor_level;
+    auto& cities = f.cities.players.at(0).cities;
+    f.yields.cities.clear();
+    f.plot.owner = f.plot.city_id = -1;
+    f.cities.center_district = 0;
+    f.cities.founders.insert(0);
+    f.cities.starting_tiles[Religion::minor_level] = 6;
+    f.defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
+                     {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
+    for (auto& plot : f.yields.plots) plot.terrain = 0;
+    std::vector<WorkerPlot> workers;
+    std::array<WorkerYield, 1> yields{{{0}}};
+    f.cities.workers = [&](GameCore::City::Instance& city) {
+        workers.clear();
+        const auto at = city.GetLocation();
+        f.map.IterateNeighbors(at.x, at.y, 1, [&](const auto* plot) {
+            workers.push_back(WorkerPlot{plot->location});
+            workers.back().working_city_matches = f.cities.plots.at(plot->index).working == city.key;
+        });
+        WorkerInputs inputs{city.key, workers, yields};
+        inputs.yield_rules = &f.yields;
+        inputs.food_surplus_q8 = [] { return 0; };
+        return inputs;
+    };
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Control::Manager control;
+    player.ai_control = &control;
+    AI::Targets targets;
+    player.external_targets = &targets;
+    AI::GrandStrategic strategy;
+    strategy.bind(player);
+    AI::InfluenceMap influence;
+    influence.bindMap(f.map).resize(f.map.GetPlotCount());
+    player.influence_map = &influence;
+    f.grants.types[0].combat = 0;
+    f.grants.types[0].formation_class = GameCore::Utilities::MakeHash("FORMATION_CLASS_CIVILIAN");
+    auto a = f.add(0);
+    auto& unit = a.unit;
+    unit.ai_type = 3;
+    const auto id = unit.GetID();
+    const auto origin = unit.GetLocation();
+    const auto destination = f.neighbor(0)->location;
+    auto& group = a.operations.formation->formation;
+    GameCore::Rules::Players::Shared::Instance rules{f.map, group, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    rules.visible = [](auto, auto) { return true; };
+    MovementOrders orders{f, a, rules, influence};
+    control.trackUpgrade(unit);
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    AI::Planning::Instance planner;
+    planner.bindPlacement(unit, f.grants, rules, plots);
+    planner.Initialize(&unit, targets, 2);
+    unit.SetAiPlanner(&planner);
+    auto& moves = const_cast<GameCore::Definition::AllowedMoveCollection&>(
+        GameCore::Definitions::GetAllowedMoveDefinitions());
+    auto row = std::make_unique<GameCore::Definition::AllowedMove>();
+    row->SetAllowedMoveType("First Turn Settler");
+    row->SetCollectionIndex(0);
+    moves.push_back(std::move(row));
+    auto& units = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
+    auto definition = std::make_unique<GameCore::Definition::Unit>();
+    definition->SetCollectionIndex(0);
+    definition->SetUnitType("UNIT_SETTLER");
+    definition->SetIsFoundCity(false);
+    auto* type = definition.get();
+    units.push_back(std::move(definition));
+    AI::InitializeIndices();
+    AI::Homeland homeland;
+    homeland.bindTurn(player, 27, std::array{0});
+    const auto run = [&] { return homeland.DoTurn(Priority{3}); };
+    const auto inserted = [&] {
+        std::vector<int> result;
+        for (const auto& [key, event] : f.events)
+            if (key == id && event.type == ops::EventType::inserted) result.push_back(*event.first);
+        return result;
+    };
+    homeland.DoTurnActivate(Priority{0}, true);
+    check(run() && unit.GetAiController() == UINT32_MAX, "a city removes the extra priority");
+    check(homeland.DoTurn(Priority{0}) && inserted().empty(), "established player skips another unit role");
+    control.findUnit(id)->SetAIType(0);
+    f.grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{.revealed = true}; };
+    unit.operations.timer = 1;
+    check(homeland.DoTurn(Priority{0}) && !unit.HasProcessedTurn() && unit.operations.queue.size() == 1 &&
+          unit.operations.queue.front().flags == 0x1000 &&
+          unit.operations.queue.front().parameters->target == f.city.GetLocation() && !f.gameplay.calls,
+          "established player sends a role-zero unit toward its city without completing the assignment");
+    a.operations.Clear();
+    homeland.DoTurnEnd(Priority{0});
+    f.events.clear();
+    control.findUnit(id)->SetAIType(3);
+    auto previous = cities.extract(42);
+    homeland.DoTurnActivate(Priority{0}, false);
+    check(run() && unit.GetAiController() == UINT32_MAX, "repeat activation cannot enable the settler pass");
+    homeland.DoTurnActivate(Priority{0}, true);
+    check(run() && unit.GetAiController() == 27 && !unit.HasProcessedTurn() && inserted().empty(),
+          "priority three recruits a minor with no cities but skips a non-founder");
+    type->SetIsFoundCity(true);
+    f.player.SetSettlingDisabled(true);
+    check(run() && inserted() == std::vector<int>{7} && cities.empty() && unit.HasProcessedTurn() &&
+          homeland.remainingUnits().empty() && unit.operations.queue.empty() && !f.gameplay.calls,
+          "operation legality can reject a valid plot and still consume the assignment");
+    homeland.DoTurnEnd(Priority{3});
+    check(unit.GetAiController() == UINT32_MAX && control.findUnit(id)->controller == UINT32_MAX,
+          "live founder released at deactivation");
+    roster.manager.SetProcessedTurn(id, false);
+    f.player.SetSettlingDisabled(false);
+    f.cities.plots.at(f.p->index).owner = 1;
+    f.events.clear();
+    check(run() && !unit.HasProcessedTurn() && inserted().empty() && !f.gameplay.calls,
+          "no valid site and empty planner retain the founder without rolling");
+    planner.AddReachablePosition(destination, origin, 1, Q8{1}, false);
+    // The stock Kumasi trace has bound 350. Exercise that bound with seven
+    // two-turn candidates on this synthetic map, in planner insertion order.
+    std::vector<PlotCoord> ring;
+    f.map.IterateRing(origin, 3, [&](const auto* cell) {
+        if (ring.size() == 7) return;
+        ring.push_back(cell->location);
+        planner.AddReachablePosition(cell->location, destination, 2, Q8{1}, false);
+    });
+    check(planner.size() == 8, "the planner retains one near and seven distant sites");
+    const auto distant = ring.at(4);
+    unit.operations.timer = 1;
+    check(run() && unit.HasProcessedTurn() && homeland.remainingUnits().empty() &&
+          inserted() == std::vector<int>{1} && unit.operations.queue.size() == 1 &&
+          unit.operations.queue.front().parameters->target == distant &&
+          f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u,
+          "first legal two-turn site replaces earlier near choices and consumes one gameplay draw");
+    std::weak_ptr<ops::Parameters> held = unit.operations.queue.front().parameters;
+    homeland.DoTurnEnd(Priority{3});
+    check(!held.expired() && unit.GetAiController() == UINT32_MAX, "movement survives controller release");
+    a.operations.Clear();
+    unit.operations.timer = 0;
+    roster.manager.SetProcessedTurn(id, false);
+    f.events.clear();
+    f.cities.plots.at(f.p->index).owner = -1;
+    auto& cache = AI::GrandStrategicTest::evaluators(strategy);
+    cache.resize(1);
+    cache[0].sites = {AI::GrandStrategicTest::site(distant, 1024),
+                      AI::GrandStrategicTest::site(destination, 1)};
+    check(held.expired() && run() && inserted() == std::vector<int>{1, 7} && cities.size() == 1,
+          "positive fractional score selects a reachable site before submitting Found City");
+    const auto& city = cities.begin()->second;
+    check(city.GetLocation() == destination && city.identity.capital && city.city.population == 1 &&
+          city.center_complete && city.turn.culture.plots_acquired == 6 && player.capital == destination &&
+          f.cities.plots.at(f.neighbor(0)->index).working == city.key &&
+          unit.operations.IsDelayedDeath() && !unit.GetLocation().IsValid() && unit.HasProcessedTurn() &&
+          group.location == destination && !f.grants.occupants.GetUnitCount(destination, 0) &&
+          homeland.remainingUnits().empty() && f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u,
+          "movement and founding update the live capital, territory and roster without another draw");
+    homeland.DoTurnEnd(Priority{3});
+    check(unit.GetAiController() == 27 && control.findUnit(id)->controller == 27,
+          "delayed death excludes the consumed founder from normal live release");
+    unit.SetAiPlanner(nullptr);
+    units.clear();
+    moves.clear();
+}
 
 void influenceGeneration() {
     namespace AI = GameCore::AI;
@@ -4243,6 +4422,7 @@ int main() {
         GameCore::Game::Instance active;
         active.global_ai = &definitions.global_ai;
         auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &active);
+        firstTurnSettler();
         homelandMoves();
         planningTurns();
         explorerMoves(definitions);

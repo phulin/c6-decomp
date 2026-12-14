@@ -51,7 +51,6 @@ private:
     void PlotUnescortedCivilianAttackMoves();
     void PlotExplorerMoves(bool hasBeenReleased);
     void PlotEndTurnMoves();
-    // XP2 declaration 0x2136150
     void PlotFirstTurnSettlerMoves();
     // XP2 declaration 0x2136af0
     void PlotGreatPersonMoves();
