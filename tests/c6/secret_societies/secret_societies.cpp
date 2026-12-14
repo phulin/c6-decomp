@@ -342,6 +342,7 @@ void eras_and_choices() {
     great_people::GreatPeople people;
     score::Eras scores;
     eras::GameEras world{f.game, people, f.techs, f.culture, scores};
+    people.eras = {{10, 0}, {30, 0}, {20, 0}};
     people.current_era = 0;
     auto& t = f.titles[0];
     t.game_eras = &world;
@@ -352,6 +353,11 @@ void eras_and_choices() {
     m.DiscoverSociety(0, 2, origin);
     t.ChangeGovernorPoints(1);
     check(!t.CanEarnPromotion(0, 1) && !t.CanAppointGovernor(1), "era and membership restrictions");
+    people.current_era = 1;
+    check(t.CanEarnPromotion(0, 1), "era chronology can be later despite a lower index");
+    people.eras[1].chronology = 20;
+    check(!t.CanEarnPromotion(0, 1), "equal chronology favors the distinct minimum era");
+    people.current_era = 0;
     governors::Instance g(f.rules);
     g.SetOwner(1);
     g.SetType(0);

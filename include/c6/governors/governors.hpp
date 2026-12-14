@@ -648,6 +648,7 @@ struct Governors {
     [[nodiscard]] bool CanAppointGovernor(Int type) const;
     bool AppointGovernor(Int type);
     [[nodiscard]] bool CanPromoteGovernor(Int type) const;
+    [[nodiscard]] bool CanEverEarnPromotion(Int type, Int promotion) const;
     [[nodiscard]] bool CanEarnPromotion(Int type, Int promotion) const;
     [[nodiscard]] bool CanEarnPromotion(const Instance*, Int promotion) const;
     bool PromoteGovernor(Int type, Int promotion);
@@ -658,6 +659,7 @@ struct Governors {
     void AssignGovernor(Instance*, Site*);
     void UnassignGovernor(Instance&, bool silent, bool removed);
     void RemoveGovernorFromCity(const Site&);
+    [[nodiscard]] bool IsGovernorEstablished(Instance* governor);
     [[nodiscard]] bool HaveIdleGovernors() const;
     [[nodiscard]] Int GetBaseTurnsUntilEstablished() const;
     [[nodiscard]] Int GetTurnsToEstablish(Hash) const;
@@ -690,10 +692,6 @@ public:
     void Destruct();
     // XP2 declaration 0x2b0ae20
     void HandleLogging(String::Basic sEventType, GameCore::Governor::Instance * pkGovernor, GameCore::City::Instance * pkCity);
-    // XP2 declaration 0x2b0b100
-    const bool CanEverEarnPromotion(GameCore::GovernorTypes eGovernor, GameCore::GovernorPromotionTypes ePromotion) const;
-    // XP2 declaration 0x2b0c910
-    bool IsGovernorEstablished(GameCore::Governor::Instance * pkGovernor);
     // XP2 declaration 0x2b0ccb0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

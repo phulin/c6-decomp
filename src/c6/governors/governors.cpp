@@ -655,19 +655,31 @@ bool Governors::CanEarnPromotion(Int type, Int promotion) const {
     return type != -1 && promotion != -1 && CanEarnPromotion(GetGovernor(type), promotion);
 }
 
+// Linux XP2 RVA 0x2b0b100
+bool Governors::CanEverEarnPromotion(Int type, Int promotion) const {
+    if (type == -1 || static_cast<Hash>(promotion) >= rules.promotions.size()) return false;
+    // Rules stores the governor-promotion relation on the governor side.
+    for (const auto& governor : rules.governors)
+        if (governor.GetCollectionIndex() == static_cast<Hash>(type) &&
+            contains(governor.GetPromotionCollection(), promotion)) return true;
+    return false;
+}
+
 // Linux XP2 RVA 0x2b0b180
 bool Governors::CanEarnPromotion(const Instance* g, Int promotion) const {
     if (!g || promotion == -1 || GetGovernorPointsSpent() >= GetGovernorPoints() ||
         static_cast<Hash>(promotion) >= rules.promotions.size() || g->HasPromotion(promotion))
         return false;
-    if (!contains(rules.governors.at(g->type).GetPromotionCollection(), promotion)) return false;
+    const auto* governor = rules.At(static_cast<Hash>(g->GetType()));
+    if (!governor || !contains(governor->GetPromotionCollection(), promotion)) return false;
     const auto& def = rules.promotions[promotion];
     // The accumulator starts false, including for an empty prerequisite list.
     bool allowed = std::ranges::any_of(def.prerequisites, [&](Int p) { return g->HasPromotion(p); });
     for (Int earliest : def.earliest_eras) {
         const Int current = game_eras ? game_eras->GetCurrentEra() : era;
         if (earliest == current) continue;
-        const Int later = max_era ? max_era(earliest, current) : std::max(earliest, current);
+        const Int later = game_eras ? great_people::GetMaxEra(game_eras->people.eras, earliest, current)
+            : max_era ? max_era(earliest, current) : std::max(earliest, current);
         if (later == earliest) allowed = false;
     }
     return allowed;
@@ -804,6 +816,11 @@ void Governors::UnassignGovernor(Instance& g, bool silent, bool removed) {
 void Governors::RemoveGovernorFromCity(const Site& site) {
     for (auto& [slot, g] : instances)
         if (g.assigned == site.key()) UnassignGovernor(g, false, true);
+}
+
+// Linux XP2 RVA 0x2b0c910
+bool Governors::IsGovernorEstablished(Instance* governor) {
+    return governor && governor->IsEstablished();
 }
 
 // Linux XP2 RVA 0x2b0c920
@@ -2101,66 +2118,6 @@ void Governors::HandleLogging(String::Basic sEventType, GameCore::Governor::Inst
     0x2b0af31: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2b0ae20);
-}
-
-// XP2 pending 0x2b0b100
-const bool Governors::CanEverEarnPromotion(GameCore::GovernorTypes eGovernor, GameCore::GovernorPromotionTypes ePromotion) const {
-    /* XP2 assembly
-    0x2b0b100: push   rbp
-    0x2b0b101: push   r14
-    0x2b0b103: push   rbx
-    0x2b0b104: mov    ebx,edx
-    0x2b0b106: mov    r14d,esi
-    0x2b0b109: xor    eax,eax
-    0x2b0b10b: cmp    r14d,0xffffffff
-    0x2b0b10f: je     2b0b16c
-    0x2b0b111: cmp    ebx,0xffffffff
-    0x2b0b114: je     2b0b16c
-    0x2b0b116: call   1e47910 <GameCore::Definitions::GetGovernorPromotionDefinitions()@plt>
-    0x2b0b11b: mov    rdi,rax
-    0x2b0b11e: mov    esi,ebx
-    0x2b0b120: call   1f1e470 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>::At(unsigned int) const@plt>
-    0x2b0b125: mov    rdi,rax
-    0x2b0b128: call   1f499b0 <GameCore::Definition::GovernorPromotion::GetGovernorCollection() const@plt>
-    0x2b0b12d: mov    rbp,rax
-    0x2b0b130: mov    rdi,rbp
-    0x2b0b133: call   1ed9aa0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Governor>::begin() const@plt>
-    0x2b0b138: mov    rbx,rax
-    0x2b0b13b: mov    rdi,rbp
-    0x2b0b13e: call   1f641e0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Governor>::end() const@plt>
-    0x2b0b143: mov    rbp,rax
-    0x2b0b146: cmp    rbx,rbp
-    0x2b0b149: je     2b0b166
-    0x2b0b14b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2b0b150: mov    rdi,QWORD PTR [rbx]
-    0x2b0b153: call   1f3e4f0 <GameCore::Definition::Governor::GetCollectionIndex() const@plt>
-    0x2b0b158: cmp    eax,r14d
-    0x2b0b15b: je     2b0b16a
-    0x2b0b15d: add    rbx,0x8
-    0x2b0b161: cmp    rbp,rbx
-    0x2b0b164: jne    2b0b150
-    0x2b0b166: xor    eax,eax
-    0x2b0b168: jmp    2b0b16c
-    0x2b0b16a: mov    al,0x1
-    0x2b0b16c: pop    rbx
-    0x2b0b16d: pop    r14
-    0x2b0b16f: pop    rbp
-    0x2b0b170: ret
-    */
-    ::xp2::unimplemented(0x2b0b100);
-}
-
-// XP2 pending 0x2b0c910
-bool Governors::IsGovernorEstablished(GameCore::Governor::Instance * pkGovernor) {
-    /* XP2 assembly
-    0x2b0c910: test   rsi,rsi
-    0x2b0c913: je     2b0c91d
-    0x2b0c915: mov    rdi,rsi
-    0x2b0c918: jmp    1e0e080 <GameCore::Governor::Instance::IsEstablished() const@plt>
-    0x2b0c91d: xor    eax,eax
-    0x2b0c91f: ret
-    */
-    ::xp2::unimplemented(0x2b0c910);
 }
 
 // XP2 pending 0x2b0ccb0

@@ -126,7 +126,8 @@ rva	implementation	test	status	limits
 0x2b0af40	c6::governors::Governors::SetTitleConsidered	tests/c6/governors/governors.cpp TestTitles	implemented	Blocking subscriber supplied
 0x2b0af80	c6::governors::Governors::CanPromoteGovernor	tests/c6/governors/governors.cpp TestTitles	implemented	-
 0x2b0b020	c6::governors::Governors::CanEarnPromotion	tests/c6/governors/governors.cpp TestTitles	implemented	-
-0x2b0b180	c6::governors::Governors::CanEarnPromotion	tests/c6/governors/governors.cpp TestTitles	implemented	Resolved promotion references and optional era ordering query
+0x2b0b100	c6::governors::Governors::CanEverEarnPromotion	tests/c6/governors/governors.cpp TestTitles	implemented	Resolved governor-promotion links stored on governor definitions. Invalid promotion ordinals rejected defensively.
+0x2b0b180	c6::governors::Governors::CanEarnPromotion	tests/c6/governors/governors.cpp TestTitles, tests/c6/secret_societies/secret_societies.cpp eras_and_choices	implemented	Resolved promotion references and conditions. Live GameEras chronology or supplied standalone era ordering.
 0x2b0b3b0	c6::governors::Governors::CanAssignGovernor	tests/c6/governors/governors.cpp TestCapture, TestAssignmentReasons	implemented	Optional rejection output forwarded for the first matching instance
 0x2b0b4a0	c6::governors::Governors::CanAssignGovernor	tests/c6/governors/governors.cpp TestAssignmentReasons, TestEnvoys	implemented	Returns localization keys for the three optional rejection strings. Live or supplied visibility and relations.
 0x2b0b810	c6::governors::Governors::AssignGovernor	tests/c6/governors/governors.cpp TestCapture	implemented	-
@@ -140,6 +141,7 @@ rva	implementation	test	status	limits
 0x2b0c5e0	c6::governors::Governors::NeutralizeGovernor	tests/c6/governors/governors.cpp TestTurns	implemented	-
 0x2b0c6e0	c6::governors::Governors::ChangeGovernorPoints	tests/c6/governors/governors.cpp TestTitles	implemented	-
 0x2b0c790	c6::governors::Governors::HandleGovernorTitleMessaging	tests/c6/governors/governors.cpp TestTitles	implemented	Notification dispatch and blocking subscribers supplied
+0x2b0c910	c6::governors::Governors::IsGovernorEstablished	tests/c6/governors/governors.cpp TestTurns	implemented	Null guard then instance flag
 0x2b0c920	c6::governors::Governors::HaveIdleGovernors	tests/c6/governors/governors.cpp TestCapture	implemented	All owned and eligible minor cities must be supplied
 0x2b0cbd0	c6::governors::Governors::GetBaseTurnsUntilEstablished	tests/c6/governors/governors.cpp TestAssignmentReasons	implemented	-
 0x2b0cbe0	c6::governors::Governors::ChangeNeutralizedIndefinitely	tests/c6/governors/governors.cpp TestTurns	implemented	-

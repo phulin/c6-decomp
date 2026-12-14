@@ -253,6 +253,15 @@ void TestManager() {
 void TestTitles() {
     Fixture f;
     auto& m = f.m;
+    check(m.CanEverEarnPromotion(1, 6) && m.CanEverEarnPromotion(1, 7) &&
+          !m.CanEverEarnPromotion(-1, 7) && !m.CanEverEarnPromotion(1, -1) &&
+          !m.CanEverEarnPromotion(0, 7) && !m.CanEverEarnPromotion(1, 47) &&
+          !m.CanEverEarnPromotion(1001, 7) && !m.CanEarnPromotion(1, 7),
+          "permanent eligibility uses definition indices before appointment or title grants");
+    f.r.governors[0].promotions.push_back(7);
+    check(m.CanEverEarnPromotion(0, 7) && m.CanEverEarnPromotion(1, 7),
+          "a promotion can reference more than one governor");
+    f.r.governors[0].promotions.pop_back();
     m.SetTitleConsidered(true);
     m.player.major = false;
     m.ChangeGovernorPoints(4);
@@ -300,7 +309,7 @@ void TestTitles() {
     f.r.promotions[7].prerequisites = {8, 6};
     f.r.promotions[7].earliest_eras = {1, 2};
     m.era = 1;
-    check(!m.CanEarnPromotion(1, 7), "earliest era");
+    check(m.CanEverEarnPromotion(1, 7) && !m.CanEarnPromotion(1, 7), "earliest era");
     m.era = 2;
     check(m.CanEarnPromotion(g, 7) && m.PromoteGovernor(1, 7) && !m.PromoteGovernor(1, 7) &&
         !m.PromoteGovernor(-1, 7) && !m.PromoteGovernor(1, -1) && favor == 9 &&
@@ -550,10 +559,11 @@ void TestAssignmentReasons() {
           g.GetDefinition(f.r)->GetGovernorTypeHash() == 1001, "governor type and hash");
     check(f.r.FindGovernor(1) == &f.r.governors[1] && f.r.FindGovernor(1001) == &f.r.governors[1] &&
           !f.r.FindGovernor(45), "ordinal first, then hash lookup");
-    Instance by_hash;
+    Instance by_hash(f.r);
     by_hash.type = 1001;
     check(!by_hash.GetDefinition(f.r) && m.CanAssignGovernor(&by_hash,&f.sites[0]),
           "assignment finds hash even when ordinal lookup fails");
+    check(!m.CanEarnPromotion(&by_hash, 7), "promotion requires an ordinal even when assignment accepts a hash");
     const GovernorCannotAssign block{1001, true};
     check(block.GetGovernorTypeHash() == 1001 && block.IsCannotAssign(), "restriction row");
     f.r.assignment_rules = {std::nullopt, GovernorCannotAssign{1000,true}, block,
@@ -685,11 +695,11 @@ void TestTurns() {
     check(m.GetTurnsToEstablish(1) == -1, "wrap before division");
     f.r.base_turns = 1;
     m.AssignGovernor(0, home);
-    check(g.established, "zero threshold immediate");
+    check(!m.IsGovernorEstablished(nullptr) && m.IsGovernorEstablished(&g), "zero threshold immediate");
     f.order.clear();
     g.SetEstablished(m, true);
     g.SetEstablished(m, false);
-    check(!g.established, "clear establishment");
+    check(!m.IsGovernorEstablished(&g) && g.GetAssignedCityID() == home, "assigned but no longer established");
     f.expect({}, "no emit on repeat and clear");
     f.r.governors[0].transition_strength = 100;
     g.turns[second] = 1;
@@ -924,8 +934,6 @@ int main() {
 // XP2 test 0x2b09880 Governors::~Governors
 // XP2 test 0x2b09900 Governors::~Governors
 // XP2 test 0x2b0ae20 Governors::HandleLogging
-// XP2 test 0x2b0b100 Governors::CanEverEarnPromotion
-// XP2 test 0x2b0c910 Governors::IsGovernorEstablished
 // XP2 test 0x2b0ccb0 Governors::toString
 
 // XP2 test 0x2437550 AdjustCanFaithPurchaseDistricts::~AdjustCanFaithPurchaseDistricts
