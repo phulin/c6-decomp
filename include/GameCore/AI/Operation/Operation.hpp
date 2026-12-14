@@ -81,8 +81,6 @@ public:
     void ClearBackupTarget();
     // XP2 declaration 0x2163cf0
     void LogStatus() const;
-    // XP2 declaration 0x2163db0
-    // DWARF: bool ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & possibleUnits, bool ongoingRecruitment, int range);
     bool ChooseForRecruiting(std::vector<GameCore::Unit::Instance *> & possibleUnits, bool ongoingRecruitment, int range);
     bool AssignToTeam(GameCore::Unit::Instance * unit, unsigned int teamNumber);
     void RemoveUnit(GameCore::Unit::Instance * unit);

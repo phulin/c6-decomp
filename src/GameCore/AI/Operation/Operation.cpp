@@ -22,6 +22,7 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "RecycledIDContainer.hpp"
+#include "String/Basic.hpp"
 #include <algorithm>
 
 namespace GameCore::AI::Operation {
@@ -1605,179 +1606,30 @@ void Operation::LogStatus() const {
     xp2::unimplemented(0x2163cf0);
 }
 
-// XP2 pending 0x2163db0
-bool Operation::ChooseForRecruiting(std::vector<GameCore::Unit::Instance *> & possibleUnits, bool ongoingRecruitment, int range) {
-    /* XP2 assembly
-    0x2163db0: push   rbp
-    0x2163db1: push   r15
-    0x2163db3: push   r14
-    0x2163db5: push   r13
-    0x2163db7: push   r12
-    0x2163db9: push   rbx
-    0x2163dba: sub    rsp,0x78
-    0x2163dbe: mov    r12d,ecx
-    0x2163dc1: mov    r13d,edx
-    0x2163dc4: mov    rbp,rsi
-    0x2163dc7: mov    r14,rdi
-    0x2163dca: cmp    DWORD PTR [r14+0x180],0xffffffff
-    0x2163dd2: je     2163dea
-    0x2163dd4: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2163dd9: mov    esi,DWORD PTR [r14+0x180]
-    0x2163de0: mov    rdi,rax
-    0x2163de3: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2163de8: jmp    2163dec
-    0x2163dea: xor    eax,eax
-    0x2163dec: mov    QWORD PTR [rsp+0x20],rax
-    0x2163df1: lea    rdi,[rsp+0x60]
-    0x2163df6: mov    rsi,rbp
-    0x2163df9: call   1f14910 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2163dfe: lea    rdi,[rsp+0x48]
-    0x2163e03: call   1e5a050 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2163e08: mov    rdi,rbp
-    0x2163e0b: call   1eaaaf0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2163e10: mov    esi,eax
-    0x2163e12: lea    rdi,[rsp+0x48]
-    0x2163e17: call   1ef7080 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::reserve(unsigned long)@plt>
-    0x2163e1c: mov    rdi,rbp
-    0x2163e1f: call   1ed5b60 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2163e24: mov    rbx,rax
-    0x2163e27: mov    rdi,rbp
-    0x2163e2a: call   1fa7de0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2163e2f: mov    rdi,rbx
-    0x2163e32: mov    rsi,rax
-    0x2163e35: call   2164040 <void ASL::StdLib::Sort::sort<GameCore::Unit::Instance**, GameCore::AI::Operation::Operation::ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >&, bool, int)::$_15>(GameCore::Unit::Instance**, GameCore::Unit::Instance**, GameCore::AI::Operation::Operation::ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >&, bool, int)::$_15)>
-    0x2163e3a: lea    rdi,[r14+0x148]
-    0x2163e41: call   1e647f0 <FAutoVariable<Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Operation::Operation>::edit()@plt>
-    0x2163e46: mov    rbx,rax
-    0x2163e49: mov    QWORD PTR [rsp+0x10],rbp
-    0x2163e4e: mov    rdi,rbx
-    0x2163e51: call   1e49480 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2163e56: mov    r15,rax
-    0x2163e59: mov    rdi,rbx
-    0x2163e5c: call   1e952e0 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2163e61: mov    QWORD PTR [rsp+0x38],rax
-    0x2163e66: cmp    r15,rax
-    0x2163e69: je     2163fc5
-    0x2163e6f: lea    rax,[r14+0xb0]
-    0x2163e76: mov    QWORD PTR [rsp+0x40],rax
-    0x2163e7b: lea    rax,[rsp+0x8]
-    0x2163e80: movzx  ecx,r13b
-    0x2163e84: mov    DWORD PTR [rsp+0x1c],ecx
-    0x2163e88: lea    rbp,[rsp+0x60]
-    0x2163e8d: mov    DWORD PTR [rsp+0x18],r12d
-    0x2163e92: mov    QWORD PTR [rsp+0x28],r14
-    0x2163e97: mov    esi,DWORD PTR [r14+0x240]
-    0x2163e9e: mov    rdi,rax
-    0x2163ea1: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2163ea6: mov    rax,QWORD PTR [rsp+0x40]
-    0x2163eab: mov    QWORD PTR [rsp],rax
-    0x2163eaf: mov    rdi,r15
-    0x2163eb2: mov    rsi,rbp
-    0x2163eb5: lea    rdx,[rsp+0x8]
-    0x2163eba: mov    rcx,QWORD PTR [rsp+0x20]
-    0x2163ebf: mov    r8d,DWORD PTR [rsp+0x1c]
-    0x2163ec4: mov    r9d,r12d
-    0x2163ec7: call   1e40760 <GameCore::AI::Operation::OperationTeam::ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >&, FixedPointT<8u>, GameCore::Player::Instance const*, bool, int, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2163ecc: mov    rdi,rbp
-    0x2163ecf: call   1ed5b60 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2163ed4: mov    rbx,rax
-    0x2163ed7: mov    rdi,rbp
-    0x2163eda: call   1fa7de0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2163edf: mov    rdi,rbx
-    0x2163ee2: mov    rsi,rax
-    0x2163ee5: call   2164050 <void ASL::StdLib::Sort::sort<GameCore::Unit::Instance**, GameCore::AI::Operation::Operation::ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >&, bool, int)::$_16>(GameCore::Unit::Instance**, GameCore::Unit::Instance**, GameCore::AI::Operation::Operation::ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >&, bool, int)::$_16)>
-    0x2163eea: mov    rdi,rbp
-    0x2163eed: call   1ed5b60 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2163ef2: mov    r13,rax
-    0x2163ef5: mov    rdi,rbp
-    0x2163ef8: call   1fa7de0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2163efd: mov    r12,rax
-    0x2163f00: cmp    r13,r12
-    0x2163f03: lea    rbx,[rsp+0x48]
-    0x2163f08: je     2163f24
-    0x2163f0a: nop    WORD PTR [rax+rax*1+0x0]
-    0x2163f10: mov    rdi,rbx
-    0x2163f13: mov    rsi,r13
-    0x2163f16: call   1e244b0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::Unit::Instance* const&)@plt>
-    0x2163f1b: add    r13,0x8
-    0x2163f1f: cmp    r12,r13
-    0x2163f22: jne    2163f10
-    0x2163f24: mov    r13,rbp
-    0x2163f27: mov    r14,QWORD PTR [rsp+0x10]
-    0x2163f2c: mov    rdi,r14
-    0x2163f2f: call   1ed5b60 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2163f34: mov    QWORD PTR [rsp+0x30],rax
-    0x2163f39: mov    rdi,r14
-    0x2163f3c: call   1fa7de0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2163f41: mov    rbp,rax
-    0x2163f44: mov    rdi,r13
-    0x2163f47: call   1ed5b60 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2163f4c: mov    rbx,rax
-    0x2163f4f: mov    rdi,r13
-    0x2163f52: call   1fa7de0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2163f57: mov    r12,rax
-    0x2163f5a: mov    rdi,r14
-    0x2163f5d: call   1ed5b60 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2163f62: mov    rdi,QWORD PTR [rsp+0x30]
-    0x2163f67: mov    rsi,rbp
-    0x2163f6a: mov    rdx,rbx
-    0x2163f6d: mov    rcx,r12
-    0x2163f70: mov    r8,rax
-    0x2163f73: call   2165720 <GameCore::Unit::Instance** std::__1::__set_difference<GameCore::AI::Operation::Operation::ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >&, bool, int)::$_17&, GameCore::Unit::Instance**, GameCore::Unit::Instance**, GameCore::Unit::Instance**>(GameCore::Unit::Instance**, GameCore::Unit::Instance**, GameCore::Unit::Instance**, GameCore::Unit::Instance**, GameCore::Unit::Instance**, GameCore::AI::Operation::Operation::ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >&, bool, int)::$_17&)>
-    0x2163f78: mov    rbx,rax
-    0x2163f7b: mov    r12d,DWORD PTR [rsp+0x18]
-    0x2163f80: mov    r14,QWORD PTR [rsp+0x28]
-    0x2163f85: mov    rbp,QWORD PTR [rsp+0x10]
-    0x2163f8a: mov    rdi,rbp
-    0x2163f8d: call   1fa7de0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2163f92: mov    rdi,rbp
-    0x2163f95: mov    rsi,rbx
-    0x2163f98: mov    rdx,rax
-    0x2163f9b: call   1ed1ff0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::erase(GameCore::Unit::Instance**, GameCore::Unit::Instance**)@plt>
-    0x2163fa0: mov    rdi,r13
-    0x2163fa3: mov    rsi,rbp
-    0x2163fa6: mov    rbp,r13
-    0x2163fa9: call   1fb5450 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2163fae: add    r15,0x118
-    0x2163fb5: cmp    r15,QWORD PTR [rsp+0x38]
-    0x2163fba: lea    rax,[rsp+0x8]
-    0x2163fbf: jne    2163e97
-    0x2163fc5: lea    rsi,[rsp+0x48]
-    0x2163fca: mov    rbx,QWORD PTR [rsp+0x10]
-    0x2163fcf: mov    rdi,rbx
-    0x2163fd2: call   1fb5450 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2163fd7: mov    rdi,rbx
-    0x2163fda: call   1eaaaf0 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2163fdf: test   eax,eax
-    0x2163fe1: setne  bl
-    0x2163fe4: lea    rdi,[rsp+0x48]
-    0x2163fe9: call   1f35550 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2163fee: lea    rdi,[rsp+0x60]
-    0x2163ff3: call   1f35550 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2163ff8: mov    eax,ebx
-    0x2163ffa: add    rsp,0x78
-    0x2163ffe: pop    rbx
-    0x2163fff: pop    r12
-    0x2164001: pop    r13
-    0x2164003: pop    r14
-    0x2164005: pop    r15
-    0x2164007: pop    rbp
-    0x2164008: ret
-    0x2164009: jmp    2164016
-    0x216400b: jmp    2164016
-    0x216400d: mov    rbx,rax
-    0x2164010: jmp    2164023
-    0x2164012: jmp    2164016
-    0x2164014: jmp    2164016
-    0x2164016: mov    rbx,rax
-    0x2164019: lea    rdi,[rsp+0x48]
-    0x216401e: call   1f35550 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2164023: lea    rdi,[rsp+0x60]
-    0x2164028: call   1f35550 <Types::Vector<GameCore::Unit::Instance*, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x216402d: mov    rdi,rbx
-    0x2164030: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2163db0);
+// Linux XP2 RVA 0x2163db0
+bool Operation::ChooseForRecruiting(std::vector<Unit::Instance*>& possibleUnits, bool ongoingRecruitment, int range) {
+    const auto* enemy = int(m_target.Enemy) == -1 ? nullptr : m_player->game->GetPlayer(int(m_target.Enemy));
+    // Only the first team sees the original offer order. Later teams get the sorted remainder.
+    auto candidates = possibleUnits;
+    std::vector<Unit::Instance*> selected, remaining;
+    selected.reserve(possibleUnits.size());
+    remaining.reserve(possibleUnits.size());
+    auto byId = [](const auto* a, const auto* b) { return a->GetID() < b->GetID(); };
+    std::sort(possibleUnits.begin(), possibleUnits.end(), byId);
+    m_syncArchive.variables[2].dirty = true;
+    const String::Basic name(m_opDefinition.OpName.c_str());
+    for (auto& team : m_teams) {
+        team.ChooseForRecruiting(candidates, FixedPoint{m_targetStrength}, enemy, ongoingRecruitment, range, name);
+        std::sort(candidates.begin(), candidates.end(), byId);
+        selected.insert(selected.end(), candidates.begin(), candidates.end());
+        remaining.clear();
+        std::set_difference(possibleUnits.begin(), possibleUnits.end(), candidates.begin(), candidates.end(),
+                            std::back_inserter(remaining), byId);
+        possibleUnits.swap(remaining);
+        candidates = possibleUnits;
+    }
+    possibleUnits = selected;
+    return !possibleUnits.empty();
 }
 
 // Linux XP2 RVA 0x2164060

@@ -33,16 +33,15 @@ public:
     bool IsReady(const GameCore::Player::Instance * player, bool isEmergency) const;
     bool IsFullStrengfth(const GameCore::Player::Instance * player, bool isEmergency) const;
     int UpdateUnits(unsigned controllingTree, FixedPointT<8> enemyStrength, const GameCore::Player::Instance * enemy, bool lockTeams, bool clearNewUnits);
-    // XP2 declaration 0x215ef50
-    // DWARF: bool ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & possibleUnits, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool ongoingRecruitment, int range, const String::Basic & opName);
-    bool ChooseForRecruiting(std::vector<GameCore::Unit::Instance *> & possibleUnits, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool ongoingRecruitment, int range, const String::Basic & opName);
+    bool ChooseForRecruiting(std::vector<GameCore::Unit::Instance*>& possibleUnits, GameCore::FixedPoint enemyStrength,
+                             const GameCore::Player::Instance* enemy, bool ongoingRecruitment, int range,
+                             const String::Basic& opName);
 private:
-    // XP2 declaration 0x215f340
-    // DWARF: bool RecruitToMinimums(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & recruitFrom, Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & desiredUnits, const String::Basic & opName);
-    bool RecruitToMinimums(std::vector<GameCore::Unit::Instance *> & recruitFrom, std::vector<GameCore::Unit::Instance *> & desiredUnits, const String::Basic & opName);
-    // XP2 declaration 0x215fa40
-    // DWARF: bool RecruitToStrength(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & recruitFrom, Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & desiredUnits, int enemyStrength, GameCore::FixedPoint advantageNeeded, const String::Basic & opName);
-    bool RecruitToStrength(std::vector<GameCore::Unit::Instance *> & recruitFrom, std::vector<GameCore::Unit::Instance *> & desiredUnits, int enemyStrength, GameCore::FixedPoint advantageNeeded, const String::Basic & opName);
+    bool RecruitToMinimums(std::vector<GameCore::Unit::Instance*>& recruitFrom,
+                           std::vector<GameCore::Unit::Instance*>& desiredUnits, const String::Basic& opName);
+    bool RecruitToStrength(std::vector<GameCore::Unit::Instance*>& recruitFrom,
+                           std::vector<GameCore::Unit::Instance*>& desiredUnits, int enemyStrength,
+                           GameCore::FixedPoint advantageNeeded, const String::Basic& opName);
 public:
     void AssignToTeam(GameCore::Unit::Instance * unit);
     bool HasUnit(const GameCore::Unit::Instance * unit) const;

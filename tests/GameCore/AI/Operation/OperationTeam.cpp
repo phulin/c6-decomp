@@ -2,12 +2,12 @@
 #include "GameCore/Game/Instance.hpp"
 
 // XP2 test 0x215cd50 OperationTeam::toString
-// XP2 test 0x215ef50 OperationTeam::ChooseForRecruiting
-// XP2 test 0x215f340 OperationTeam::RecruitToMinimums
-// XP2 test 0x215fa40 OperationTeam::RecruitToStrength
 // XP2 test 0x2160330 OperationTeam::LogStatus
 
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
+#include "GameCore/AI/BehaviorTree/OpRecruitEvaluator.hpp"
+#include "GameCore/Unit/Promotions.hpp"
+#include "String/Basic.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/OperationChangeTarget.hpp"
 #include "GameCore/AI/BehaviorTree/OperationIsReadyNode.hpp"
@@ -227,6 +227,169 @@ void Selection(UnitProduction& production, const Definitions& defs) {
     check(production.GetBestUnitWith({defs.ranged}, {}, PlayerTypes{0}) == UnitTypes{2});
     check(production.GetBestUnitWith({defs.ranged}, {}, noEnemy) == UnitTypes{1});
     check(rows[0].UnitType == UnitTypes{0} && rows[2].UnitType == UnitTypes{2});
+}
+
+void Recruitment(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player,
+                 const Definitions& defs) {
+    using Pool = std::vector<GameCore::Unit::Instance*>;
+    using GameCore::AI::BehaviorTree::OpRecruitEvaluator;
+    const auto seed = world.gameplay.GetSeed();
+    const auto calls = world.gameplay.GetCallCount();
+    auto& roster = *player.EditUnits();
+    Simulation::TrainingDefinition rows[3]{};
+    Simulation::PlayerUnitProduction costs{};
+    Simulation::UnitTraining training{rows, costs, nullptr};
+    Simulation::PlayerPromotions promotions{world.gameplay, 1, {}, {}};
+    Simulation::Initialization::UnitManager manager{roster, training, promotions};
+    roster.unit_manager = &manager;
+    auto add = [&](unsigned id, int type, int x) {
+        auto& unit = roster.units.try_emplace(id, 0, type, id).first->second;
+        unit.operations.location = {x, 4};
+        unit.health.combat = 10;
+        unit.SetAiController(UINT32_MAX);
+        roster.movement.units[id].owner = 0;
+        return &unit;
+    };
+    auto* low = add(71, 0, 4);
+    auto* high = add(73, 0, 6);
+    auto* middle = add(72, 0, 4);
+    auto* distant = add(74, 0, 10);
+    auto* ranged = add(75, 1, 5);
+    auto* siege = add(76, 2, 8);
+    auto* secondSiege = add(77, 2, 9);
+    auto* dying = add(78, 0, 5);
+    dying->operations.delayed_death = true;
+
+    GameCore::AI::Operation::Operation op;
+    op.m_player = &player;
+    op.m_opDefinition.OpName = "Free Cities Raid";
+    auto& teams = op.m_opDefinition.Teams;
+    auto requirement = [](unsigned tag, int minimum, int maximum = -1) {
+        TeamRequirement row;
+        row.UnitTagHash = int(tag);
+        row.MinUnits = minimum;
+        row.MaxUnits = maximum;
+        return row;
+    };
+    auto reset = [&] {
+        op.InitializeTeamDefs();
+        op.SetTargetAndRallyPoints({10, 4}, {5, 4});
+        op.GetAutoArchive().variables[2].dirty = false;
+    };
+    Pool pool{high, low};
+    OpRecruitEvaluator initial(op, false, 1);
+    check(!initial.ChooseUnitsFrom(pool) && pool.empty() && op.GetAutoArchive().variables[2].dirty);
+    OperationTeam unbound;
+    pool = {low};
+    check(!unbound.ChooseForRecruiting(pool, {}, nullptr, false, 0, "") && pool == Pool{low});
+    TeamDefinition def;
+    unbound.Initialize(nullptr, def);
+    check(!unbound.ChooseForRecruiting(pool, {}, nullptr, false, 0, "") && pool.empty());
+
+    // The first tied pick follows the original offer. The next team sees ID order.
+    teams.resize(2);
+    for (auto& team : teams) team.Requirements = {requirement(defs.melee, 1)};
+    reset();
+    pool = {distant, high, middle, low};
+    check(initial.ChooseUnitsFrom(pool) && pool == Pool{high, low});
+    check(op.m_teams[0].GetNewUnits() == GameCore::IdList{73} && op.m_teams[1].GetNewUnits() == GameCore::IdList{71});
+    check(op.GetAutoArchive().variables[2].dirty && high->GetAiController() == UINT32_MAX);
+    teams.resize(1);
+    teams[0].Requirements[0].MinUnits = 2;
+    reset();
+    pool = {high, low, distant};
+    check(initial.ChooseUnitsFrom(pool) && pool == Pool{low, high});
+    check(op.m_teams[0].m_teamMembers == GameCore::IdList{73, 71});
+    check(op.m_teams[0].m_perRequirement == std::vector{2} && op.m_teams[0].MeetsMinimumRequirements());
+
+    // A short minimum still commits picks. Only ongoing recruitment continues to strength.
+    teams[0].Requirements.push_back(requirement(defs.ranged, 0));
+    op.m_targetStrength = 40;
+    reset();
+    pool = {low, ranged};
+    check(initial.ChooseUnitsFrom(pool) && pool == Pool{low} && !op.m_teams[0].MeetsMinimumRequirements());
+    OpRecruitEvaluator ongoing(op, true, 1);
+    pool = {high, distant, secondSiege};
+    check(ongoing.ChooseUnitsFrom(pool) && pool == Pool{distant, secondSiege});
+    check(op.m_teams[0].GetNewUnits() == GameCore::IdList{71, 74, 77});
+    reset();
+    pool = {ranged};
+    check(op.ChooseForRecruiting(pool, true, -1) && pool == Pool{ranged} && !op.m_teams[0].MeetsMinimumRequirements());
+
+    // Missing roles with a 100% minimum, matching caps, and obsolete units veto candidates.
+    teams[0].Requirements = {requirement(defs.ranged, 1), requirement(defs.priority, 0, 0)};
+    op.m_targetStrength = 0;
+    rows[1].obsolete_tech = 8;
+    int techChecks = 0;
+    training.has_tech = [&](int tech) { ++techChecks; return tech == 8; };
+    reset();
+    pool = {siege, ranged};
+    check(!op.ChooseForRecruiting(pool, false, 0) && pool.empty() && techChecks == 1);
+    rows[1].obsolete_tech = -1;
+    teams[0].Requirements[1].MaxUnits = -1;
+    teams[0].Requirements[1].MaxPercentage = .5f;
+    reset();
+    pool = {siege};
+    check(!op.ChooseForRecruiting(pool, false, 0) && pool.empty());
+    teams[0].Requirements[1].MaxPercentage = 1;
+    teams[0].Requirements[1].MinPercentage = 1;
+    reset();
+    pool = {ranged, siege};
+    check(op.ChooseForRecruiting(pool, false, 0) && pool == Pool{siege});
+    teams[0].Requirements[1].MinUnits = 1;
+    reset();
+    pool = {siege};
+    check(op.ChooseForRecruiting(pool, false, 0) && pool == Pool{siege, siege});
+    check(op.m_teams[0].size() == 1 && op.m_teams[0].m_perRequirement == std::vector{1, 1});
+
+    // Strength uses the last hero, then the previous hero, before the nearer ranged unit.
+    teams[0].Requirements = {requirement(defs.ranged, 0), requirement(defs.melee, 0)};
+    world.grants.types[2].hash = 0xabba;
+    world.grants.hero_types = {0xabba};
+    op.m_targetStrength = 21;
+    reset();
+    pool = {siege, ranged, secondSiege, dying};
+    check(op.ChooseForRecruiting(pool, false, 0) && pool == Pool{ranged, siege, secondSiege});
+    check(op.m_teams[0].m_teamMembers == GameCore::IdList{77, 76, 75});
+    world.grants.hero_types.clear();
+    // A damaged ranged member contributes all 30 to recruitment. Readiness deducts damage.
+    ranged->health.damage = 30;
+    op.m_targetStrength = 20;
+    teams[0].StrengthAdvantage = .546875f;
+    teams[0].OngoingStrengthAdvantage = .55078125f;
+    reset();
+    pool = {low, ranged, dying};
+    check(op.ChooseForRecruiting(pool, false, 0) && pool == Pool{ranged});
+    check(!op.m_teams[0].IsReady(&player, false));
+    pool = {high, low};
+    check(op.ChooseForRecruiting(pool, true, 0) && pool == Pool{high});
+    check(op.m_teams[0].m_teamMembers == GameCore::IdList{75, 73});
+
+    // The actual control manager assigns the first pass before requesting additional offers.
+    teams[0].StrengthAdvantage = -40;
+    teams[0].OngoingStrengthAdvantage = 0;
+    teams[0].Requirements = {requirement(defs.melee, 2, 6)};
+    op.m_targetStrength = 0;
+    reset();
+    Control::Manager control;
+    Simulation::NpcUnit first{.record = high}, offered{.controller = 17, .record = low}, dead{.record = dying};
+    low->SetAiController(17);
+    control.units = {&dead, &first, &offered};
+    player.ai_control = &control;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    int requests = 0;
+    auto handle = player.GetSignals().request_units.Subscribe([&](auto priority, int value, bool locks, unsigned id) {
+        ++requests;
+        check(int(priority) == 3 && value == 45 && locks && id == 9);
+        check(first.controller == 9 && high->GetAiController() == 9 && op.m_teams[0].size() == 1);
+        return GameCore::IdList{71};
+    });
+    control.RecruitUnits(player, world.grants, Control::ControlPriority{3}, 9, &initial, 45, true);
+    check(requests == 1 && offered.controller == 9 && low->GetAiController() == 9 && dead.controller == UINT32_MAX);
+    check(op.m_teams[0].GetNewUnits() == GameCore::IdList{73, 71} && op.m_teams[0].MeetsMinimumRequirements());
+    check(world.gameplay.GetSeed() == seed && world.gameplay.GetCallCount() == calls);
+    player.ai_control = nullptr;
+    roster.unit_manager = nullptr;
 }
 
 void FormationMatching(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player,
@@ -1145,5 +1308,6 @@ int main() {
     Tick(world, player, defs);
     OperationNodes(world, player);
     FormationMatching(world, player, defs);
+    Recruitment(world, player, defs);
     production.Uninitialize();
 }
