@@ -33,6 +33,14 @@
 #include "c6/initialization/player_events.hpp"
 #include "c6/npc.hpp"
 #include "construction_fixture.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/BehaviorTree/Factory.hpp"
+#include "GameCore/Definition/BehaviorTree.hpp"
+#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definition/target_type.hpp"
+#include "c6/rules/rules_catalog.hpp"
+#include "c6/stats/stats.hpp"
 #include <source_location>
 
 namespace {
@@ -174,6 +182,227 @@ void Assignment(c6::initialization::Player& player, Unit& unit) {
     check(tree.m_markForDestroy);
     player.ai_control->units.clear();
 }
+using Player = c6::initialization::Player;
+using Enemy = GameCore::PlayerTypes;
+using Coord = c6::PlotCoord;
+
+void Startup(c6::test::ConstructionFixture& world, Player& player, GameCore::AI::Targets& targets) {
+    GameCore::Definition::TargetTypeCollection types;
+    for (const char* name : {"TARGET_ENEMY_COMBAT_DISTRICT", "TARGET_SCRIPT_SUPPLIED", "TARGET_NAVAL_SUPERIORITY"}) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.GetCount());
+        types.push_back(std::move(row));
+    }
+    targets.targetTypes = &types;
+    Operation op;
+    OperationDef def;
+    def.OpName = "Attack";
+    def.TargetType = GameCore::AI::AiTargetType{0};
+    def.MustBeAtWar = true;
+    def.MustHaveMinUnits = 5;
+    op.SetControlId(11);
+    check(op.GetAutoArchive().GetID() == 0xb0038ffffULL);
+    op.m_blockedTurns = 6;
+    auto& slot = world.config.slots[0];
+    slot.status = 3;
+    const Coord first{4, 4}, rally{8, 6};
+    check(!op.Initialize(&player, 7, def, Enemy{1}, first, rally));
+    check(!op.GetOwner() && op.GetControlId() == 11 && op.m_blockedTurns == 6);
+    slot.status = 1;
+    auto& district = world.cities.plots.at(world.map.GetPlotIndex(first));
+    district.SetPlayer(1);
+    district.SetDistrict(123);
+    check(op.Initialize(&player, 0x12340007, def, Enemy{1}, first, rally));
+    check(op.GetOwner() == &player && op.GetControlId() == 0x12340007 && op.m_blockedTurns == 0);
+    check(op.GetAutoArchive().GetID() == 0x1234000700380000ULL);
+    check(op.GetTargetPoint() == first && op.GetTargetType() == def.TargetType && op.GetEnemyPlayer() == Enemy{1});
+    check(op.m_target.TargetId == district.GetDistrict() && op.m_target.TargetId.id == 123);
+    check(!op.m_target.Rally.IsValid() && op.m_rallyPoint == rally && op.GetTreeManagerId() == UINT32_MAX);
+    check(!op.GetCombatStrength() && !op.GetTargetStrength() && !op.m_currentCombatStrength);
+    check(op.GetOpDef().MustHaveMinUnits == 5 && op.GetOpDef().MustBeAtWar);
+    def.Teams.emplace_back().Requirements.emplace_back();
+    TeamDefinition other(def.Teams[0]);
+    other.MinUnits = 4;
+    def.Teams.push_back(std::move(other));
+    op.m_opDefinition = def;
+    op.InitializeTeamDefs();
+    def.Teams.clear();
+    check(op.m_teams.size() == 2 && op.m_teams[1].m_teamDef == &op.GetOpDef().Teams[1]);
+    check(op.m_teams[1].m_teamDef->MinUnits == 4 && op.m_teams[1].m_teamDef->Requirements.size() == 1);
+    op.SetTargetAndRallyPoints({7, 6}, rally);
+    op.SetEnemyPlayer(Enemy{4});
+    for (const auto& team : op.m_teams)
+        check(team.m_player == &player && team.m_opPositions[0] == rally && team.m_opPositions[1] == Coord{7, 6});
+    op.m_forceTargetSwitch = true;
+    op.SwitchToBackupTarget();
+    check(op.m_forceTargetSwitch && op.GetTargetPoint() == Coord{7, 6});
+    op.m_backupTarget.Location = first;
+    op.m_backupTarget.Enemy = Enemy{2};
+    op.m_backupTarget.Rally = {3, 1};
+    op.m_backupTarget.TargetType = GameCore::AI::AiTargetType{1};
+    op.UpdateEnemyInfo();
+    check(!op.m_forceTargetSwitch && op.GetEnemyPlayer() == Enemy{4} && op.GetTargetPoint() == first);
+    check(op.m_rallyPoint == rally && op.m_teams[1].m_opPositions[0] == Coord{3, 1});
+    OperationEvaluator evaluator(&player);
+    op.m_blockedTurns = 4;
+    op.SetBackupTarget(evaluator);
+    check(!op.m_blockedTurns && op.IsTargetValid(true));
+    op.m_target.TargetType = GameCore::AI::AiTargetType{-1};
+    op.SetBackupTarget(evaluator);
+    check(op.m_blockedTurns == 1 && op.m_backupTarget.Location == first);
+    targets.targetTypes = nullptr;
+}
+
+void Knowledge(c6::test::ConstructionFixture& world, Player& player, GameCore::AI::Targets& targets) {
+    auto& game = world.game;
+    GameCore::Game::GlobalParameters rules;
+    auto& knowledge = targets.EditKnowledgeBase();
+    check(&knowledge == &player.GetTargets().GetKnowledgeBase());
+    knowledge.game = &game;
+    knowledge.parameters = &rules;
+    world.grants.types = {{.combat = 15, .ranged = 20}, {.combat = 11}};
+    game.lists.alive = {0, 2, 1};
+    c6::movement::Relations relations{3, {0, -1, 0}};
+    targets.relations = &relations;
+    game.turn_state(1).valid = true;
+    world.config.slots[1].level = c6::initialization::major;
+    c6::city_transfer::World transfers{world.cities};
+    c6::city_transfer::Player enemy{transfers, 1};
+    c6::city_transfer::Roster roster{enemy};
+    c6::congress::Player voter;
+    auto stats = c6::stats::Stats::Construct(roster.grants, voter);
+    roster.grants.statistics = &stats;
+    roster.grants.max_melee = 39;
+    auto observe = [&](int owner, int type, int age, Coord at) -> GameCore::AI::UnitInfo& {
+        auto& army = knowledge.m_playerArmies[owner].m_armySize;
+        army.resize(2);
+        auto& unit = army[type].emplace_back();
+        unit.UnitId = unsigned(army[type].size());
+        unit.KnownDamage = 0;
+        unit.MilitaryFormation = GameCore::MilitaryFormationTypes{0};
+        unit.TurnsSinceObservation = age;
+        unit.Location = at;
+        unit.AreaId = unit.RegionId = 0;
+        return unit;
+    };
+    const Coord target{0, 4};
+    observe(1, 0, 3, target);
+    observe(1, 0, 2, {13, 4});
+    observe(1, 0, 1, {12, 4});
+    observe(2, 1, 0, target);
+    observe(2, 0, 0, target);
+    knowledge.m_knownCities.reserve(3);
+    for (int i = 0; i < 3; ++i) {
+        auto& city = knowledge.m_knownCities.emplace_back();
+        city.m_id = GameCore::Player::CityID{Enemy{1}, unsigned(i + 5)};
+        city.m_location = {i == 2 ? 4 : 3, 4};
+        auto& district = city.m_cityDefenses.emplace_back();
+        district.GarrisonDefense = 22;
+        district.OuterDefense = i == 1 ? 14 : 0;
+        district.AttackStrength = 5;
+        district.Location = city.m_location;
+    }
+    const auto& city = knowledge.GetKnownCity(0u);
+    check(knowledge.GetKnownCity(city.GetId()) == &city && !knowledge.GetKnownCity({Enemy{2}, 5}));
+    check(city.GetDefense(false) == 12 && city.GetDefense(true) == 22);
+    check(knowledge.GetKnownCity(1u).GetDefense(true) == 24);
+    std::vector<GameCore::AI::CivKnowledge::ArmyUnitInfo> info;
+    check(knowledge.GetArmyAt(Enemy{1}, target, 3, info, 20, 2, true) == 30);
+    check(info.size() == 1 && info.front().Num == 1 && !info.front().Location.IsValid());
+    check(knowledge.GetArmyAt(Enemy{1}, target, 3, info, 21, UINT32_MAX, false) == 0 && info.empty());
+    Operation op;
+    OperationDef def;
+    check(op.Initialize(&player, 77, def, Enemy{1}, target, target));
+    check(op.GetTargetStrength() == 39 + 12 + 14 && op.m_knownEnemyDistricts.size() == 2);
+    check(op.m_knownEnemies.size() == 1 && op.m_knownEnemies.front().Num == 1);
+    world.config.slots[1].level = c6::initialization::barbarian;
+    op.UpdateEnemyInfo();
+    check(op.GetTargetStrength() == 20 + 12 + 14);
+    op.SetEnemyPlayer(Enemy{-1});
+    op.UpdateEnemyInfo();
+    check(op.GetTargetStrength() == 31 + 20 + 12 + 14 + 39);
+    check(op.m_knownEnemies.size() == 2 && int(op.m_knownEnemies[0].UnitType) == 0 &&
+          op.m_knownEnemies[0].Num == 2 && op.m_knownEnemies[1].Num == 1);
+    auto& unit = knowledge.m_playerArmies[1].m_armySize[0][1];
+    unit.KnownDamage = 51;
+    unit.MilitaryFormation = GameCore::MilitaryFormationTypes{1};
+    roster.grants.formation_strength[1][1] = 3;
+    check(knowledge.GetArmyAt(Enemy{1}, target, 3, info, 0, 2, false) ==
+          23 + rules.COMBAT_CORPS_STRENGTH_MODIFIER() - int(51 * rules.COMBAT_WOUNDED_DAMAGE_MULTIPLIER() * 0.01f));
+    game.config.participants = {1, 2};
+    knowledge.Uninitialize();
+    check(!knowledge.NumKnownCities() && knowledge.m_playerArmies[1].m_armySize.empty());
+    game.lists.alive.clear();
+    op.UpdateEnemyInfo();
+    check(!op.GetTargetStrength() && op.m_knownEnemies.empty() && op.m_knownEnemyDistricts.empty());
+    knowledge.parameters = nullptr;
+    targets.relations = nullptr;
+}
+
+void CityOrder(c6::test::ConstructionFixture& world, Player& player) {
+    GameCore::Definition::BehaviorTreeCollection rows;
+    auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
+    row->SetTreeName("Assault");
+    row->SetCollectionIndex(0);
+    rows.push_back(std::move(row));
+    using namespace GameCore::AI::BehaviorTree;
+    Factory factory;
+    auto& prototype = factory.configure(rows)[0];
+    prototype.Initialize(1, factory.prototypeManager(), true);
+    prototype.m_definitions[0] = {NODE_SHAPE::NS_LEAF, NODE_TYPE::NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
+    prototype.m_decisionStates[0].Jump = 1;
+    auto& trees = player.GetBehaviorTreeManager();
+    trees.factory = &factory;
+    OperationDef def;
+    def.NameHash = int(c6::initialization::MakeHash("Order"));
+    def.BehaviorTreeName = "Assault";
+    def.Priority = GameCore::AI::Control::ControlPriority{2};
+    GameCore::AI::Military military;
+    player.military_ai = &military;
+    military.bind(player);
+    military.addEvaluator(def);
+    std::vector<c6::NpcUnitDefinition> definitions;
+    c6::NpcPlayer npc{0, world.yields, definitions};
+    c6::BarbarianManager manager;
+    manager.player = &npc;
+    manager.build = &world.builder;
+    manager.tribes.resize(2);
+    auto& tribe = manager.tribes[1];
+    tribe.camp = {3, 4};
+    auto& city = world.cities.players[1].cities.try_emplace(19, c6::WorkerCityID{1, 19},
+        world.grants.State(1).religion).first->second;
+    city.identity.location = {8, 5};
+    world.config.slots[1].status = 3;
+    world.game.players[1].difficulty = 6;
+    check(!manager.StartOperationWithCityTarget(-1, "Order", 1, 19));
+    check(!manager.StartOperationWithCityTarget(1, "Order", 1, 20));
+    check(military.GetAllOperations().size() == 0);
+    check(manager.StartOperationWithCityTarget(1, "Order", 1, 19));
+    auto* op = military.GetOperation(0x10000);
+    check(op && op->GetEnemyPlayer() == Enemy{1} && op->GetTargetPoint() == city.GetLocation());
+    check(op->m_rallyPoint == tribe.camp && !op->m_target.Rally.IsValid());
+    auto* tree = trees.FindById(op->GetTreeManagerId());
+    check(tree && tree->GetOperation() == op && tree->m_isTemporary && tree->m_ownerName == "Tribe 1");
+    check(tree->GetTrigger().City == &city && tree->GetTrigger().Count == 1 && int(tree->GetTrigger().Handicap) == 6);
+    check(tree->GetRequestPriority() == def.Priority && player.GetAiControlManager().Find(op->GetTreeControlId()));
+    check(tribe.raiding_tree == UINT32_MAX && tribe.attack_tree == UINT32_MAX);
+    military.EndOperation(op->GetControlId());
+    check(tree->m_markForDestroy);
+    world.config.slots[1].status = 1;
+    check(manager.StartOperationWithCityTarget(1, "Order", 1, 19));
+    op = military.GetOperation(0x20000);
+    check(op && int(trees.FindById(op->GetTreeManagerId())->GetTrigger().Handicap) == 3);
+    military.EndOperation(op->GetControlId());
+    def.BehaviorTreeName = "Missing";
+    check(manager.StartOperationWithCityTarget(1, "Order", 1, 19));
+    op = military.GetOperation(0x30000);
+    check(op && op->GetTreeManagerId() == UINT32_MAX && op->GetEnemyPlayer() == Enemy{1});
+    military.Uninitialize();
+    check(!world.gameplay.GetCallCount());
+    trees.factory = nullptr;
+    player.military_ai = nullptr;
+}
 } // namespace
 
 int main() {
@@ -195,4 +424,12 @@ int main() {
     auto& unit = roster.grants.units.try_emplace(0x10003, 0, 1, 0x10003).first->second;
     Teams(player, unit);
     Assignment(player, unit);
+    world.game.grants = &world.grants;
+    world.config.slots[0].level = c6::initialization::barbarian;
+    GameCore::AI::Targets targets;
+    player.external_targets = &targets;
+    Startup(world, player, targets);
+    Knowledge(world, player, targets);
+    CityOrder(world, player);
+    player.external_targets = nullptr;
 }

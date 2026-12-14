@@ -8,6 +8,7 @@
 #include "c6/weighted/utilities_weighted_vector.hpp"
 #include "c6/npc.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Military.hpp"
 #include "c6/plot_yield/plot_views.hpp"
 #include "c6/tribe_conversion.hpp"
 #include "c6/turn.hpp"
@@ -863,7 +864,7 @@ void BarbarianManager::UnitSawPlot(const initialization::StartingUnit& unit, con
     OnCitySpotted(**view, tile);
 }
 
-static initialization::Player* scoutingPlayer(const BarbarianManager& m) {
+static initialization::Player* barbarianPlayer(const BarbarianManager& m) {
     if (!m.build || !m.player) return nullptr;
     auto& game = m.build->game.grants.game;
     auto& actor = game.players.at(m.player->id);
@@ -880,7 +881,7 @@ void BarbarianTribe::OnCitySpotted(BarbarianManager& m, const NpcUnit& unit, con
     const auto difficulty = owner->human ? owner->handicap : 3;
     const auto& row = m.names.at(name);
     const auto& request = row.scouting_request ? *row.scouting_request : m.types.at(row.type).scouting_request;
-    if (auto* player = scoutingPlayer(m)) {
+    if (auto* player = barbarianPlayer(m)) {
         GameCore::AI::GameModifierAnalysis trigger;
         trigger.Unit = unit.record;
         trigger.City = &m.build->game.players.at(city->key.owner).cities.at(city->key.id);
@@ -906,7 +907,7 @@ void BarbarianTribe::OnCitySpotted(BarbarianManager& m, const NpcUnit& unit, con
 // Linux XP2 RVA 0x2826f00
 void BarbarianTribe::OnBehaviorTreeNotice(BarbarianManager& m, UInt tree) {
     const plot_yield::CityState* city = nullptr;
-    if (auto* player = scoutingPlayer(m); player && tree == scouting_tree) {
+    if (auto* player = barbarianPlayer(m); player && tree == scouting_tree) {
         const auto* source = player->GetBehaviorTreeManager().FindById(tree);
         if (!source || !source->GetTrigger().City) return;
         const auto key = source->GetTrigger().City->key;
@@ -947,24 +948,35 @@ void BarbarianTribe::OnBehaviorTreeNotice(BarbarianManager& m, UInt tree) {
 // Linux XP2 RVA 0x2830c30
 bool BarbarianManager::StartOperationWithCityTarget(Int index, const char* operation, Int owner, UInt city_id) {
     if (index < 0 || index >= std::ssize(tribes)) return false;
-    const auto* target = player->world.FindCity(owner, city_id);
-    if (!target) return false;
+    auto* actor = barbarianPlayer(*this);
+    if (!actor || !actor->military_ai) return false;
+    const auto cities = build->game.players.find(owner);
+    if (cities == build->game.players.end()) return false;
+    const auto found = cities->second.cities.find(city_id);
+    if (found == cities->second.cities.end()) return false;
+    const auto& city = found->second;
+    auto& military = actor->GetMilitaryAI();
     const UInt hash = initialization::MakeHash(operation);
-    auto location = [&] { return player->world.map.GetPlotXY(target->center); };
-    auto* op = start(hash, location(), true);
-    if (!op && !forces_analyzed()) {
-        evaluate_operations();
-        wait_for_jobs();
-        op = start(hash, location(), true);
+    auto* op = military.StartMilitaryOperation(hash, city.GetLocation(), true);
+    if (!op && !military.HasAnalyzedForces()) {
+        military.EvaluateNewOps();
+        if (!global_ai) throw std::logic_error("missing global AI job manager");
+        global_ai->WaitForJobs();
+        op = military.StartMilitaryOperation(hash, city.GetLocation(), true);
     }
     if (!op) return false;
-    op->target = location();
-    op->rally = tribes[index].camp;
-    op->enemy = target->key.owner;
-    if (player->tree_exists(op->tree)) {
-        const auto major = std::ranges::find(alive_majors, op->enemy, &NpcMajor::id);
-        const Int difficulty = major != alive_majors.end() && major->human ? major->handicap : 3;
-        assign(op->tree, tribes[index], {op->target, op->enemy, difficulty});
+    const auto camp = tribes[index].camp;
+    op->SetTargetAndRallyPoints(city.GetLocation(), camp);
+    op->SetEnemyPlayer(GameCore::PlayerTypes(city.GetOwner()));
+    if (auto* tree = actor->GetBehaviorTreeManager().FindById(op->GetTreeManagerId())) {
+        const auto* enemy = actor->game->GetPlayer(city.GetOwner());
+        GameCore::AI::GameModifierAnalysis trigger;
+        trigger.City = &city;
+        trigger.Count = index;
+        trigger.Handicap = GameCore::HandicapTypes{
+            actor->game->GetConfiguration(city.GetOwner()).IsHuman() ? enemy->difficulty : 3};
+        tree->AssignTrigger(trigger);
+        tree->ChangeOwnerName("Tribe " + std::to_string(index));
     }
     return true;
 }
@@ -1349,7 +1361,7 @@ void BarbarianTribe::OnTurnActivate(BarbarianManager& m, Random& gameplay) {
             turns_since_scout_death = 0;
         }
     }
-    if (auto* player = scoutingPlayer(m)) {
+    if (auto* player = barbarianPlayer(m)) {
         if (!player->GetBehaviorTreeManager().FindById(scouting_tree)) scouting_tree = none;
     } else refresh_tree(*m.player, scouting_tree);
     refresh_tree(*m.player, raiding_tree);

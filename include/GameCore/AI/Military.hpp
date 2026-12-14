@@ -34,6 +34,7 @@ public:
 };
 
 class Military {
+    friend struct c6::BarbarianManager;
 public:
     bool CanConstructUnits() const;
     // XP2 declaration 0x1fe4a80

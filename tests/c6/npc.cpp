@@ -816,28 +816,9 @@ void external_city_orders() {
     t.OnBehaviorTreeNotice(m,55);
     check(t.scouted.size() == 3, "unmatched notice below minus one stores scouted city");
 
-    trace.clear();
-    m.start = [&](unsigned hash, PlotCoord, bool) -> TribeOperation* {
-        check(hash == initialization::MakeHash("order"), "external operation hash");
-        trace += 'O';
-        return trace == "OEWO" ? &op : nullptr;
-    };
-    m.forces_analyzed = [] { return false; };
-    m.evaluate_operations = [&] { trace += 'E'; };
-    m.wait_for_jobs = [&] { trace += 'W'; };
-    m.assign = [&](unsigned id, const auto&, const auto& target) {
-        check(id == 41 && target.handicap == 3, "nonhuman target at default handicap");
-        trace += 'A';
-        return 88u;
-    };
     check(!m.StartOperationWithCityTarget(-1,"order",1,19) &&
-          !m.StartOperationWithCityTarget(0,"order",1,22) && trace.empty(), "invalid slot and city");
-    check(m.StartOperationWithCityTarget(0,"order",1,19) && trace == "OEWOA" &&
-          op.enemy == 1 && op.rally == center && op.target == f.map.GetPlotXY(12) && t.raiding_tree == 54,
-          "one retry, update operation, leave tribe handles intact");
-    m.forces_analyzed = [] { return true; };
-    check(!m.StartOperationWithCityTarget(0,"order",1,19) && trace == "OEWOAO" && !f.rng.calls,
-          "already analyzed denies retry, no gameplay draws");
+          !m.StartOperationWithCityTarget(0,"order",1,22) && !f.rng.calls,
+          "invalid or unbound city order does not draw gameplay RNG");
 }
 
 void initialization_and_transfer() {

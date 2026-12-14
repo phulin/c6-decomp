@@ -104,7 +104,7 @@ rva	implementation	test	status	limits
 0x2830640	c6::BarbarianManager::FindTribeOfType	tests/c6/npc.cpp names	implemented	Valid tribe types. Absent type yields no name.
 0x2830990	c6::BarbarianManager::CreateSpecificTribe	tests/c6/npc.cpp external_spawns	implemented	Requires a valid tribe name. Builder supplied.
 0x2830b00	c6::BarbarianManager::CreateTribeUnits	tests/c6/npc.cpp external_spawns	implemented	External spawn tag, valid radius and bound unit placement. Also tested by tests/c6/tribe_lifecycle.cpp live_camps.
-0x2830c30	c6::BarbarianManager::StartOperationWithCityTarget	tests/c6/npc.cpp external_city_orders	implemented	External order, analysis status, job barrier and trigger binding. Omits diagnostic controller name.
+0x2830c30	c6::BarbarianManager::StartOperationWithCityTarget	tests/GameCore/AI/Operation/Operation.cpp CityOrder	implemented	Live barbarian, military, operation, city and trigger. Failed unanalyzed orders reach pending EvaluateNewOps and WaitForJobs before the retry.
 0x2831180	c6::BarbarianManager::IsCoastalPlot	tests/c6/npc.cpp evaluation	implemented	Resolved area, coast and lake queries.
 0x28312a0	c6::BarbarianManager::EvaluateCampLocation	tests/c6/npc.cpp evaluation	implemented	Shared visibility and builder or resolved inputs. Supply major city owners in alive_majors.
 0x2831640	c6::BarbarianManager::GetPreviousCampDistanceFromPlot	tests/c6/npc.cpp evaluation	implemented	Valid map indices and negative sentinels.

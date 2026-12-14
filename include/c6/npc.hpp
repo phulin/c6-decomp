@@ -549,8 +549,7 @@ struct BarbarianManager : components::Component {
                           std::int32_t plot, std::int32_t radius);
     bool StartOperationWithCityTarget(std::int32_t index, const char* operation,
                                       std::int32_t owner, std::uint32_t city_id);
-    std::function<bool()> forces_analyzed{};
-    std::function<void()> evaluate_operations{}, wait_for_jobs{};
+    GlobalAi* global_ai = nullptr;
     builder::World* build = nullptr;
     void BindCamps(builder::World&);
     void UnitSawPlot(const initialization::StartingUnit&, const Map::Plot&);
