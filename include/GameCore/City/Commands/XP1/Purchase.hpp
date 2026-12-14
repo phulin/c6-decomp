@@ -1,36 +1,22 @@
 #pragma once
 
-#include "xp2/types.hpp"
 #include "GameCore/City/Commands/Purchase.hpp"
 
 namespace GameCore::City::Commands::XP1 {
 
 class Purchase : public GameCore::City::Commands::Purchase {
 public:
-    class ClassParameters;
-    // XP2 declaration 0x2820660
-    static void Register();
-    // XP2 declaration 0x2820690
-    static GameCore::City::Commands::XP1::Purchase * Create();
-    // XP2 declaration 0x2820700
+    static std::unique_ptr<Purchase> Create();
     Purchase();
-    // XP2 declaration 0x2821300
-    static bool MakeRequest(GameCore::DistrictTypes eDistrictType, GameCore::City::Commands::Request * pkRequest);
-    // XP2 declaration 0x28213b0
-    static bool MakeRequest(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation, GameCore::City::Commands::Request * pkRequest);
-    // XP2 declaration 0x2821540
-    virtual ~Purchase();
-};
+    ~Purchase() override;
+    bool CanStart(const c6::CityCommandManager&, const c6::CityCommand&, bool, c6::CityCommandResults*) const override;
+    bool Start(const c6::CityCommandManager&, const c6::CityCommand&) const override;
 
-class Purchase::ClassParameters : public GameCore::City::Commands::Purchase::ClassParameters {
-public:
-    // XP2 declaration 0x28209d0
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x28214b0
-    ClassParameters();
-    // XP2 declaration 0x2821560
-    virtual ~ClassParameters();
+    using ClassParameters = c6::city_command_requests::Purchase;
+    static void Register(Manager&);
+    std::shared_ptr<Payload> NewParameters() const override;
+    static bool MakeRequest(const Manager&, Id district, c6::city_command_requests::Request&);
+    static bool MakeRequest(const Manager&, Id district, const c6::PlotCoord&, c6::city_command_requests::Request&);
 };
 
 } // namespace GameCore::City::Commands::XP1

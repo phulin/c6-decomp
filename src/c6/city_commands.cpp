@@ -1,4 +1,5 @@
 #include "c6/city_commands.hpp"
+#include "GameCore/City/Commands/XP2/Purchase.hpp"
 #include "c6/initialization/starting_grants.hpp"
 
 #include "c6/builder/builder.hpp"
@@ -31,31 +32,26 @@ Destroy::Request Decision(const CityCommand& command) {
 
 } // namespace
 
-// Linux XP2 RVA 0x2819290
-void CityCommandRegistry::Handler::Register(Id id) {
-    type = id;
-}
-
-// Linux XP2 RVA 0x2819460
-Int CityCommandRegistry::Handler::GetType() const {
-    return type;
-}
-
-// Linux XP2 RVA 0x2705d30
-Hash CityCommandRegistry::Handler::GetHash() const {
-    return hash;
-}
-
 // Linux XP2 RVA 0x281b3e0
-void CityCommandRegistry::Register(Handler handler) {
-    const auto found = std::ranges::find(handlers, handler.GetHash(), &Handler::GetHash);
-    handler.Register(static_cast<Id>(found - handlers.begin()));
-    if (found != handlers.end()) {
-        *found = std::move(handler);
+void CityCommandRegistry::Register(std::unique_ptr<Base> handler) {
+    for (auto& current : handlers) {
+        if (current->GetHash() != handler->GetHash()) continue;
+        const auto id = static_cast<Id>(&current - handlers.data());
+        current.reset();
+        current = std::move(handler);
+        current->Register(id);
         return;
     }
+    const auto id = static_cast<Id>(handlers.size());
+    handler->Register(id);
     handlers.push_back(std::move(handler));
-    ids[handlers.back().GetHash()] = handlers.back().GetType();
+    ids[handlers.back()->GetHash()] = id;
+}
+
+// Linux XP2 RVA 0x281aef0
+// Linux XP2 RVA 0x281af50
+CityCommandRegistry::~CityCommandRegistry() {
+    Uninitialize();
 }
 
 // Linux XP2 RVA 0x281b4d0
@@ -99,12 +95,12 @@ void CityCommandRegistry::Reset() {}
 void CityCommandRegistry::RegisterCommands() {}
 
 // Linux XP2 RVA 0x281b030
-CityCommandRegistry::Handler* CityCommandRegistry::GetHandler(Id type) {
-    return static_cast<Hash>(type) < handlers.size() ? &handlers[type] : nullptr;
+CityCommandRegistry::Base* CityCommandRegistry::GetHandler(Id type) {
+    return static_cast<Hash>(type) < handlers.size() ? handlers[type].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x281b070
-CityCommandRegistry::Handler* CityCommandRegistry::GetHandlerFromHash(Hash hash) {
+CityCommandRegistry::Base* CityCommandRegistry::GetHandlerFromHash(Hash hash) {
     const auto id = GetHandlerIDFromHash(hash);
     return id == -1 ? nullptr : GetHandler(id);
 }
@@ -154,18 +150,18 @@ Int CityCommandRegistry::GetHandlerIDFromHash(Hash hash) const {
 // Linux XP2 RVA 0x281b130
 Hash CityCommandRegistry::GetHash(Id type) const {
     const auto key = static_cast<Hash>(type);
-    if (key < handlers.size()) return handlers[key].GetHash();
+    if (key < handlers.size()) return handlers[key]->GetHash();
     return ids.contains(key) ? key : 0xffffffffu;
 }
 
 // Guard malformed indices in addition to the native -1 sentinel.
 // Linux XP2 RVA 0x281b050
-const CityCommandRegistry::Handler* CityCommandRegistry::GetHandler(Id type) const {
-    return static_cast<Hash>(type) < handlers.size() ? &handlers[type] : nullptr;
+const CityCommandRegistry::Base* CityCommandRegistry::GetHandler(Id type) const {
+    return static_cast<Hash>(type) < handlers.size() ? handlers[type].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x281b0a0
-const CityCommandRegistry::Handler* CityCommandRegistry::GetHandlerFromHash(Hash hash) const {
+const CityCommandRegistry::Base* CityCommandRegistry::GetHandlerFromHash(Hash hash) const {
     const auto id = GetHandlerIDFromHash(hash);
     return id == -1 ? nullptr : GetHandler(id);
 }
@@ -200,19 +196,7 @@ void CityCommandRegistry::RegisterSwapTileOwner() {
 
 // Linux XP2 RVA 0x2704f30
 void CityCommandRegistry::RegisterPurchase() {
-    Register({CityCommand::purchase,
-        [](const auto& manager, const auto& request, bool preview, CityCommandResults* results) {
-            const auto* item = std::get_if<PurchaseRequest>(&request.parameters);
-            return manager.purchase && item && manager.purchase->CanStart(*item, preview,
-                results ? &results->plots : nullptr, results ? &results->production : nullptr);
-        },
-        [](const auto& manager, const auto& request) {
-            const auto* item = std::get_if<PurchaseRequest>(&request.parameters);
-            return manager.purchase && item && manager.purchase->Start(*item, manager.context);
-        },
-        [](const auto& manager) {
-            return manager.purchase && manager.purchase->UpdatesEndTurnBlockingState();
-        }, city_command_requests::Purchase::MakeParameters});
+    Register(GameCore::City::Commands::XP2::Purchase::Create());
 }
 
 // Linux XP2 RVA 0x281ff00
@@ -265,17 +249,17 @@ bool CityCommandManager::CanStart(const CityCommand& request, bool preview, City
     if (!preview && (!player.IsTurnActive() || !turns.IsAllowStrategicCommands(owner) ||
         (player.human && paused))) return false;
     const auto* handler = handlers.GetHandler(request.type);
-    return handler && handler->can_start && handler->can_start(*this, request, preview, results);
+    return handler && handler->CanStart(*this, request, preview, results);
 }
 
 // Linux XP2 RVA 0x281b1b0
 bool CityCommandManager::Start(const CityCommand& request) const {
     const auto* handler = handlers.GetHandler(request.type);
-    if (!handler || !handler->start) return false;
+    if (!handler || !handler->Supported()) return false;
     // Rejecting a rebel city may retire the record before the blocker call.
     const auto key = context ? context->city.key : WorkerCityID{-1, 0};
-    const bool result = handler->start(*this, request);
-    if (handler->updates_blocking && handler->updates_blocking(*this) && context) {
+    const bool result = handler->Start(*this, request);
+    if (handler->UpdatesBlocking(*this) && context) {
         const auto& update = context->world.effects.update_blocking;
         if (update) {
             const auto* live = context->world.Find(key);
@@ -613,52 +597,6 @@ ManageCitizen::ClassParameters::~ClassParameters() {
     0x281accd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x281acc0);
-}
-
-} // namespace c6
-
-namespace c6 {
-
-// XP2 pending 0x281aef0
-// XP2 pending 0x281af50
-void CityCommandRegistry::Destruct() {
-    /* XP2 assembly
-    0x281aef0: push   r14
-    0x281aef2: push   rbx
-    0x281aef3: push   rax
-    0x281aef4: mov    rbx,rdi
-    0x281aef7: mov    rax,QWORD PTR [rip+0x12f92f2]        # 3b141f0 <vtable for GameCore::City::Commands::Manager+0x5a730>
-    0x281aefe: add    rax,0x10
-    0x281af02: mov    QWORD PTR [rbx],rax
-    0x281af05: call   1ea7700 <GameCore::City::Commands::Manager::Uninitialize()@plt>
-    0x281af0a: lea    rdi,[rbx+0x38]
-    0x281af0e: call   1f7e4f0 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::CityCommandTypes>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::CityCommandTypes> >, true, true>::~rbtree()@plt>
-    0x281af13: lea    rdi,[rbx+0x18]
-    0x281af17: call   1f09ee0 <eastl::vector<GameCore::City::Commands::BaseHandler*, eastl::allocator>::~vector()@plt>
-    0x281af1c: mov    rdi,rbx
-    0x281af1f: add    rsp,0x8
-    0x281af23: pop    rbx
-    0x281af24: pop    r14
-    0x281af26: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    0x281af2b: mov    r14,rax
-    0x281af2e: lea    rdi,[rbx+0x38]
-    0x281af32: call   1f7e4f0 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::CityCommandTypes>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::CityCommandTypes> >, true, true>::~rbtree()@plt>
-    0x281af37: lea    rdi,[rbx+0x18]
-    0x281af3b: call   1f09ee0 <eastl::vector<GameCore::City::Commands::BaseHandler*, eastl::allocator>::~vector()@plt>
-    0x281af40: mov    rdi,rbx
-    0x281af43: call   1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    0x281af48: mov    rdi,r14
-    0x281af4b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x281af50: push   rbx
-    0x281af51: mov    rbx,rdi
-    0x281af54: call   1f2e250 <GameCore::City::Commands::Manager::~Manager()@plt>
-    0x281af59: mov    rdi,rbx
-    0x281af5c: pop    rbx
-    0x281af5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x281aef0);
 }
 
 } // namespace c6

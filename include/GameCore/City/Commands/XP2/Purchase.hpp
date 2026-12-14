@@ -1,18 +1,16 @@
 #pragma once
 
-#include "xp2/types.hpp"
 #include "GameCore/City/Commands/XP1/Purchase.hpp"
 
 namespace GameCore::City::Commands::XP2 {
 
 class Purchase : public GameCore::City::Commands::XP1::Purchase {
 public:
-    // XP2 declaration 0x2704f60
-    static GameCore::City::Commands::XP2::Purchase * Create();
-    // XP2 declaration 0x2704fd0
+    static std::unique_ptr<Purchase> Create();
     Purchase();
-    // XP2 declaration 0x2705d10
-    virtual ~Purchase();
+    ~Purchase() override;
+    bool CanStart(const c6::CityCommandManager&, const c6::CityCommand&, bool, c6::CityCommandResults*) const override;
+    bool Start(const c6::CityCommandManager&, const c6::CityCommand&) const override;
 };
 
 } // namespace GameCore::City::Commands::XP2

@@ -1,14 +1,19 @@
 rva	implementation	test	status	limits
 0x2704f30	c6::CityCommandRegistry::RegisterPurchase	tests/c6/city_commands.cpp registration	implemented	-
-0x2705d30	c6::CityCommandRegistry::Handler::GetHash	tests/c6/city_commands.cpp registration	implemented	-
-0x2819290	c6::CityCommandRegistry::Handler::Register	tests/c6/city_commands.cpp registration	implemented	-
+0x2704f60	GameCore::City::Commands::XP2::Purchase::Create	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
+0x2704fd0	GameCore::City::Commands::XP2::Purchase::Purchase	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
+0x2705d00	GameCore::City::Commands::BaseHandler::~BaseHandler	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Non-deleting base teardown. Abstract deleting trap retained separately.
+0x2705d10	GameCore::City::Commands::XP2::Purchase::~Purchase	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Host RAII. Deleting entry uses the compiler-generated delete path.
+0x2705d30	GameCore::City::Commands::BaseHandler::GetHash	tests/c6/city_commands.cpp registration	implemented	-
+0x2819290	GameCore::City::Commands::BaseHandler::Register	tests/c6/city_commands.cpp registration	implemented	-
 0x28192a0	c6::CityCommandContext::BaseStart	tests/c6/city_commands.cpp focus	implemented	Live local owner, supplied district IDs and report subscriber.
-0x2819460	c6::CityCommandRegistry::Handler::GetType	tests/c6/city_commands.cpp registration	implemented	-
+0x2819460	GameCore::City::Commands::BaseHandler::GetType	tests/c6/city_commands.cpp registration	implemented	-
 0x2819480	c6::CityCommandRegistry::RegisterSetFocus	tests/c6/city_commands.cpp registration	implemented	-
 0x28196c0	c6::SetFocus::CanStart	tests/c6/city_commands.cpp focus	implemented	-
 0x28196d0	c6::SetFocus::Start	tests/c6/city_commands.cpp focus	implemented	Decoded mode and supplied yield flags.
 0x2819760	c6::SetFocus::SetParameters	tests/c6/city_commands.cpp focus	implemented	-
 0x2819790	c6::SetFocus::MakeRequest	tests/c6/city_commands.cpp focus	implemented	-
+0x28198c0	GameCore::City::Commands::BaseHandler::BaseHandler	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Host virtual base construction. Type is initialized to -1 until registration.
 0x2819a10	c6::SetFocus::UpdatesEndTurnBlockingState	tests/c6/city_commands.cpp focus	implemented	-
 0x2819a20	c6::SetFocus::EditParameters	tests/c6/city_commands.cpp registration	implemented	-
 0x2819a30	c6::SetFocus::GetParameters	tests/c6/city_commands.cpp registration	implemented	-
@@ -24,6 +29,8 @@ rva	implementation	test	status	limits
 0x281adc0	c6::CityCommandRegistry::Edit	tests/c6/city_commands.cpp registration	implemented	-
 0x281ade0	c6::CityCommandRegistry::RegisterComponent	tests/c6/city_commands.cpp registration	implemented	-
 0x281ae60	c6::CityCommandRegistry::CreateComponent	tests/c6/city_commands.cpp registration	implemented	-
+0x281aef0	c6::CityCommandRegistry::~CityCommandRegistry	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Uninitialize precedes map and vector teardown.
+0x281af50	c6::CityCommandRegistry::~CityCommandRegistry	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Uninitialize precedes map and vector teardown.
 0x281af70	c6::CityCommandRegistry::Initialize	tests/c6/city_commands.cpp registration	implemented	-
 0x281afa0	c6::CityCommandRegistry::Uninitialize	tests/c6/city_commands.cpp registration	implemented	-
 0x281afb0	c6::CityCommandRegistry::Reset	tests/c6/city_commands.cpp registration	implemented	-
@@ -39,6 +46,10 @@ rva	implementation	test	status	limits
 0x281b230	c6::CityCommandManager::CanStart	tests/c6/city_commands.cpp registration, recorded_citizen, swaps, tests/c6/purchase.cpp CheckDispatch, tests/c6/city_transfer/city_transfer.cpp rebellion	implemented	Supplied pause flag and decoded parameters. Unsupported slots reject.
 0x281b3e0	c6::CityCommandRegistry::Register	tests/c6/city_commands.cpp registration	implemented	-
 0x281b4d0	c6::CityCommandRegistry::CityCommandRegistry	tests/c6/city_commands.cpp registration	implemented	-
+0x281c900	GameCore::City::Commands::Purchase::Register	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Explicit registry. XP2 initialization registers only the XP2 purchase variant.
+0x281c930	GameCore::City::Commands::Purchase::Create	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
+0x281c970	GameCore::City::Commands::Purchase::Purchase	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
+0x281dc80	GameCore::City::Commands::Purchase::~Purchase	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Host RAII. Deleting entry uses the compiler-generated delete path.
 0x281eaa0	c6::CityCommandRegistry::RegisterSwapTileOwner	tests/c6/city_commands.cpp registration	implemented	-
 0x281ec80	c6::SwapTileOwner::CanStart	tests/c6/city_commands.cpp swaps	implemented	Supplied map. Preview leaves results untouched.
 0x281edf0	c6::SwapTileOwner::Start	tests/c6/city_commands.cpp swaps	implemented	Uses existing partial AnnexPlot via SwapPlotFromCity.
@@ -48,6 +59,10 @@ rva	implementation	test	status	limits
 0x281f100	c6::SwapTileOwner::EditParameters	tests/c6/city_commands.cpp registration	implemented	-
 0x281f110	c6::SwapTileOwner::GetParameters	tests/c6/city_commands.cpp registration	implemented	-
 0x281ff00	c6::CityCommandRegistry::RegisterDestroy	tests/c6/city_commands.cpp registration	implemented	-
+0x2820660	GameCore::City::Commands::XP1::Purchase::Register	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Explicit registry. XP2 initialization registers only the XP2 purchase variant.
+0x2820690	GameCore::City::Commands::XP1::Purchase::Create	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
+0x2820700	GameCore::City::Commands::XP1::Purchase::Purchase	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
+0x2821540	GameCore::City::Commands::XP1::Purchase::~Purchase	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Host RAII. Deleting entry uses the compiler-generated delete path.
 0x286f3e0	c6::CityCitizens::IsPlotWorked	tests/c6/city_commands.cpp coordinate_workers, recorded_citizen	implemented	Strictly positive worker total at the coordinate.
 0x286f3f0	c6::CityCitizens::GetPlotWorkers	tests/c6/city_commands.cpp coordinate_workers	implemented	Coordinates use the parent city and supplied map.
 0x286f440	c6::CityCitizens::IsPlotWorked	tests/c6/city_commands.cpp plot_workers	implemented	Strictly positive worker total on a resolved plot.

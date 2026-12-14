@@ -595,8 +595,6 @@ int main() {
 // XP2 test 0x281a930 ClassParameters::toString
 // XP2 test 0x281acc0 ClassParameters::~ClassParameters
 
-// XP2 test 0x281aef0 Manager::~Manager
-// XP2 test 0x281af50 Manager::~Manager
 
 // XP2 test 0x28194b0 SetFocus::Create
 // XP2 test 0x28194f0 SetFocus::SetFocus

@@ -951,14 +951,14 @@ namespace c6 {
 
 // Linux XP2 RVA 0x281d600
 void CityPurchase::SetBuildingParameters(std::int32_t index, city_command_requests::Parameters* parameters) {
-    auto* out = EditParameters(parameters);
+    auto* out = static_cast<city_command_requests::PurchaseBase*>(parameters);
     out->index = index;
     out->kind = 1;
 }
 
 // Linux XP2 RVA 0x281d660
 void CityPurchase::SetUnitParameters(std::int32_t index, std::int32_t formation, city_command_requests::Parameters* parameters) {
-    auto* out = EditParameters(parameters);
+    auto* out = static_cast<city_command_requests::PurchaseBase*>(parameters);
     out->kind = 0;
     out->index = index;
     out->formation = formation;

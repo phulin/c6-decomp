@@ -261,15 +261,33 @@ bool Destroy::Read(std::istream& input) {
 }
 
 // Linux XP2 RVA 0x281dbc0
-Purchase::Purchase() : location{-9999, -9999}, kind(0), index(-1), formation(-1), yield(PurchaseYield::none) {}
+PurchaseBase::PurchaseBase() : location{-9999, -9999}, kind(0), index(-1), formation(-1), yield(PurchaseYield::none) {}
+
+// Linux XP2 RVA 0x281dc60
+PurchaseBase::~PurchaseBase() = default;
+
+// Linux XP2 RVA 0x28214b0
+Purchase::Purchase() = default;
+
+// Linux XP2 RVA 0x2821560
+Purchase::~Purchase() = default;
 
 // Linux XP2 RVA 0x2821220
 std::shared_ptr<Parameters> Purchase::MakeParameters() {
-    return std::make_shared<Purchase>();
+    return std::shared_ptr<Parameters>(new Purchase);
 }
 
 // Linux XP2 RVA 0x2820860
 bool Purchase::Read(const Inputs& in) {
+    return ReadFields(in, true);
+}
+
+// Linux XP2 RVA 0x281cab0
+bool PurchaseBase::Read(const Inputs& in) {
+    return ReadFields(in, false);
+}
+
+bool PurchaseBase::ReadFields(const Inputs& in, bool districts) {
     const auto& a = in.args;
     const auto& defs = in.definitions;
     if (auto it = a.find(key::building); it != a.end()) {
@@ -284,7 +302,7 @@ bool Purchase::Read(const Inputs& in) {
         index = Id(unit - defs.grants.types.data());
     } else if (a.contains(key::plot)) {
         kind = 4;
-    } else if (auto it = a.find(key::district); it != a.end()) {
+    } else if (auto it = a.find(key::district); districts && it != a.end()) {
         kind = 2;
         const auto found = defs.FindDistrict(it->second);
         if (found == -1) return false;
@@ -297,9 +315,18 @@ bool Purchase::Read(const Inputs& in) {
 
 // Linux XP2 RVA 0x2820720
 bool Purchase::Write(std::ostream& output) const {
+    return WriteFields(output, true);
+}
+
+// Linux XP2 RVA 0x281c990
+bool PurchaseBase::Write(std::ostream& output) const {
+    return WriteFields(output, false);
+}
+
+bool PurchaseBase::WriteFields(std::ostream& output, bool districts) const {
     WriteHeader(output, modifiers);
     stream::Write(output, kind);
-    if (kind == 0 || kind == 1 || kind == 2) stream::Write(output, index);
+    if (kind == 0 || kind == 1 || (districts && kind == 2)) stream::Write(output, index);
     if (kind == 0) stream::Write(output, formation);
     stream::Write(output, yield);
     stream::Write(output, location);
@@ -308,16 +335,25 @@ bool Purchase::Write(std::ostream& output) const {
 
 // Linux XP2 RVA 0x28207c0
 bool Purchase::Read(std::istream& input) {
+    return ReadFields(input, true);
+}
+
+// Linux XP2 RVA 0x281ca20
+bool PurchaseBase::Read(std::istream& input) {
+    return ReadFields(input, false);
+}
+
+bool PurchaseBase::ReadFields(std::istream& input, bool districts) {
     ReadHeader(input, modifiers);
     stream::Read(input, kind);
-    if (kind == 0 || kind == 1 || kind == 2) stream::Read(input, index);
+    if (kind == 0 || kind == 1 || (districts && kind == 2)) stream::Read(input, index);
     if (kind == 0) stream::Read(input, formation);
     stream::Read(input, yield);
     stream::Read(input, location);
     return true;
 }
 
-CityCommand::Payload Purchase::Decode(const Map* map) const {
+CityCommand::Payload PurchaseBase::Decode(const Map* map) const {
     PurchaseRequest out;
     out.yield = yield;
     if (kind == 4) out.SetPlot(location);
@@ -364,10 +400,15 @@ std::shared_ptr<requests::Parameters> CityCommandRegistry::Handler::MakeParamete
     return {};
 }
 
+} // namespace c6
+
+namespace GameCore::City::Commands {
+namespace requests = c6::city_command_requests;
+
 // Linux XP2 RVA 0x2819380
-bool CityCommandRegistry::Handler::MakeRequest(const requests::Inputs& in, requests::Request& out) const {
+bool BaseHandler::MakeRequest(const requests::Inputs& in, requests::Request& out) const {
     out.type = GetType();
-    out.parameters = make_parameters();
+    out.parameters = NewParameters();
     if (auto it = in.args.find(requests::key::flags); it != in.args.end()) out.flags = Id(it->second);
     if (out.parameters) {
         if (auto it = in.args.find(requests::key::modifiers); it != in.args.end())
@@ -378,13 +419,17 @@ bool CityCommandRegistry::Handler::MakeRequest(const requests::Inputs& in, reque
     return true;
 }
 
+} // namespace GameCore::City::Commands
+
+namespace c6 {
+
 // Linux XP2 RVA 0x281b310
 bool CityCommandRegistry::MakeRequest(Hash hash, const requests::Inputs& in, requests::Request& out) const {
     out.type = GetHandlerIDFromHash(hash);
     if (out.type == -1) return false;
     const auto* handler = GetHandler(out.type);
     // Slots with neither handler are placeholders for unsupported commands.
-    return handler && (handler->can_start || handler->start) && handler->MakeRequest(in, out);
+    return handler && handler->Supported() && handler->MakeRequest(in, out);
 }
 
 // Linux XP2 RVA 0x281b360
@@ -392,9 +437,9 @@ bool CityCommandRegistry::MakeParameters(Id type, requests::Request& out) const 
     if (type == -1) return false;
     // Lookup uses the existing request type before overwriting it.
     const auto* handler = GetHandler(out.type);
-    if (!handler || (!handler->can_start && !handler->start)) return false;
+    if (!handler || !handler->Supported()) return false;
     out.type = type;
-    out.parameters = handler->make_parameters();
+    out.parameters = handler->NewParameters();
     return true;
 }
 
@@ -511,19 +556,6 @@ bool CityCommands::CanStart(Target target, Hash hash, const Arguments& args,
 // Linux XP2 RVA 0x2c7b470
 void CityCommands::Request(Target target, Hash hash, const Arguments& args) const {
     Broadcast(cache, target, hash, args);
-}
-
-} // namespace c6::city_command_requests
-
-namespace c6::city_command_requests {
-
-// XP2 pending 0x1fe4bf0
-void Command::Destruct() {
-    /* XP2 assembly
-    0x1fe4bf0: add    rdi,0x8
-    0x1fe4bf4: jmp    1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
-    */
-    ::xp2::unimplemented(0x1fe4bf0);
 }
 
 } // namespace c6::city_command_requests
@@ -734,6 +766,164 @@ const char * Message::GetInstanceName() {
     0x2d2135a: ret
     */
     ::xp2::unimplemented(0x2d21350);
+}
+
+} // namespace c6::city_command_requests
+
+namespace c6::city_command_requests {
+
+// XP2 pending 0x281cbd0
+std::string PurchaseBase::toString() const {
+    /* XP2 assembly
+    0x281cbd0: push   rbp
+    0x281cbd1: push   r15
+    0x281cbd3: push   r14
+    0x281cbd5: push   rbx
+    0x281cbd6: push   rax
+    0x281cbd7: mov    rbx,rsi
+    0x281cbda: mov    r14,rdi
+    0x281cbdd: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x281cbe2: mov    esi,0x80
+    0x281cbe7: mov    rdi,r14
+    0x281cbea: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x281cbef: mov    ecx,DWORD PTR [rbx+0x14]
+    0x281cbf2: test   ecx,ecx
+    0x281cbf4: je     281cc3e
+    0x281cbf6: cmp    ecx,0x1
+    0x281cbf9: jne    281cc84
+    0x281cbff: mov    r15d,DWORD PTR [rbx+0x8]
+    0x281cc03: mov    edi,DWORD PTR [rbx+0x18]
+    0x281cc06: call   1f57cb0 <GameCore::Types::GetName(GameCore::BuildingTypes)@plt>
+    0x281cc0b: mov    rcx,rax
+    0x281cc0e: mov    r8d,DWORD PTR [rbx+0x18]
+    0x281cc12: mov    r9d,DWORD PTR [rbx+0x20]
+    0x281cc16: mov    ebp,DWORD PTR [rbx+0xc]
+    0x281cc19: mov    ebx,DWORD PTR [rbx+0x10]
+    0x281cc1c: lea    rsi,[rip+0x6fb3ed]        # 2f18010 <typeinfo name for std::__1::default_delete<GameCore::City::Commands::NameCity::ClassParameters>+0xc0>
+    0x281cc23: mov    eax,0x0
+    0x281cc28: mov    rdi,r14
+    0x281cc2b: mov    edx,r15d
+    0x281cc2e: push   rbx
+    0x281cc2f: push   rbp
+    0x281cc30: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x281cc35: add    rsp,0x10
+    0x281cc39: jmp    281ccdc
+    0x281cc3e: mov    r15d,DWORD PTR [rbx+0x8]
+    0x281cc42: mov    edi,DWORD PTR [rbx+0x18]
+    0x281cc45: call   1e96810 <GameCore::Types::GetName(GameCore::UnitTypes)@plt>
+    0x281cc4a: mov    rcx,rax
+    0x281cc4d: mov    r8d,DWORD PTR [rbx+0x18]
+    0x281cc51: mov    r9d,DWORD PTR [rbx+0x1c]
+    0x281cc55: mov    r10d,DWORD PTR [rbx+0x20]
+    0x281cc59: mov    ebp,DWORD PTR [rbx+0xc]
+    0x281cc5c: mov    ebx,DWORD PTR [rbx+0x10]
+    0x281cc5f: sub    rsp,0x8
+    0x281cc63: lea    rsi,[rip+0x6fb409]        # 2f18073 <typeinfo name for std::__1::default_delete<GameCore::City::Commands::NameCity::ClassParameters>+0x123>
+    0x281cc6a: mov    eax,0x0
+    0x281cc6f: mov    rdi,r14
+    0x281cc72: mov    edx,r15d
+    0x281cc75: push   rbx
+    0x281cc76: push   rbp
+    0x281cc77: push   r10
+    0x281cc79: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x281cc7e: add    rsp,0x20
+    0x281cc82: jmp    281ccdc
+    0x281cc84: mov    edx,DWORD PTR [rbx+0x8]
+    0x281cc87: cmp    ecx,0x4
+    0x281cc8a: jne    281ccaa
+    0x281cc8c: mov    ecx,DWORD PTR [rbx+0x20]
+    0x281cc8f: mov    r8d,DWORD PTR [rbx+0xc]
+    0x281cc93: mov    r9d,DWORD PTR [rbx+0x10]
+    0x281cc97: lea    rsi,[rip+0x6fb44c]        # 2f180ea <typeinfo name for std::__1::default_delete<GameCore::City::Commands::NameCity::ClassParameters>+0x19a>
+    0x281cc9e: xor    eax,eax
+    0x281cca0: mov    rdi,r14
+    0x281cca3: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x281cca8: jmp    281ccdc
+    0x281ccaa: mov    r8d,DWORD PTR [rbx+0x18]
+    0x281ccae: mov    r9d,DWORD PTR [rbx+0x1c]
+    0x281ccb2: mov    r10d,DWORD PTR [rbx+0x20]
+    0x281ccb6: mov    ebp,DWORD PTR [rbx+0xc]
+    0x281ccb9: mov    ebx,DWORD PTR [rbx+0x10]
+    0x281ccbc: sub    rsp,0x8
+    0x281ccc0: lea    rsi,[rip+0x6fb46d]        # 2f18134 <typeinfo name for std::__1::default_delete<GameCore::City::Commands::NameCity::ClassParameters>+0x1e4>
+    0x281ccc7: mov    eax,0x0
+    0x281cccc: mov    rdi,r14
+    0x281cccf: push   rbx
+    0x281ccd0: push   rbp
+    0x281ccd1: push   r10
+    0x281ccd3: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x281ccd8: add    rsp,0x20
+    0x281ccdc: mov    rax,r14
+    0x281ccdf: add    rsp,0x8
+    0x281cce3: pop    rbx
+    0x281cce4: pop    r14
+    0x281cce6: pop    r15
+    0x281cce8: pop    rbp
+    0x281cce9: ret
+    0x281ccea: mov    rbx,rax
+    0x281cced: mov    rdi,r14
+    0x281ccf0: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x281ccf5: mov    rdi,rbx
+    0x281ccf8: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    xp2::unimplemented(0x281cbd0);
+}
+
+} // namespace c6::city_command_requests
+
+namespace c6::city_command_requests {
+
+// XP2 pending 0x28209d0
+std::string Purchase::toString() const {
+    /* XP2 assembly
+    0x28209d0: push   rbp
+    0x28209d1: push   r15
+    0x28209d3: push   r14
+    0x28209d5: push   rbx
+    0x28209d6: push   rax
+    0x28209d7: mov    rbx,rsi
+    0x28209da: mov    r14,rdi
+    0x28209dd: cmp    DWORD PTR [rbx+0x14],0x2
+    0x28209e1: jne    2820a34
+    0x28209e3: mov    rdi,r14
+    0x28209e6: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x28209eb: mov    esi,0x80
+    0x28209f0: mov    rdi,r14
+    0x28209f3: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x28209f8: mov    r15d,DWORD PTR [rbx+0x8]
+    0x28209fc: mov    edi,DWORD PTR [rbx+0x18]
+    0x28209ff: call   1ec4cb0 <GameCore::Types::GetName(GameCore::DistrictTypes)@plt>
+    0x2820a04: mov    rcx,rax
+    0x2820a07: mov    r8d,DWORD PTR [rbx+0x18]
+    0x2820a0b: mov    r9d,DWORD PTR [rbx+0x20]
+    0x2820a0f: mov    ebp,DWORD PTR [rbx+0xc]
+    0x2820a12: mov    ebx,DWORD PTR [rbx+0x10]
+    0x2820a15: lea    rsi,[rip+0x6f821f]        # 2f18c3b <typeinfo name for GameCore::City::Commands::XP1::Purchase::ClassParameters+0x9b>
+    0x2820a1c: mov    eax,0x0
+    0x2820a21: mov    rdi,r14
+    0x2820a24: mov    edx,r15d
+    0x2820a27: push   rbx
+    0x2820a28: push   rbp
+    0x2820a29: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2820a2e: add    rsp,0x10
+    0x2820a32: jmp    2820a3f
+    0x2820a34: mov    rdi,r14
+    0x2820a37: mov    rsi,rbx
+    0x2820a3a: call   1fa2ba0 <GameCore::City::Commands::Purchase::ClassParameters::toString() const@plt>
+    0x2820a3f: mov    rax,r14
+    0x2820a42: add    rsp,0x8
+    0x2820a46: pop    rbx
+    0x2820a47: pop    r14
+    0x2820a49: pop    r15
+    0x2820a4b: pop    rbp
+    0x2820a4c: ret
+    0x2820a4d: mov    rbx,rax
+    0x2820a50: mov    rdi,r14
+    0x2820a53: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2820a58: mov    rdi,rbx
+    0x2820a5b: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    xp2::unimplemented(0x28209d0);
 }
 
 } // namespace c6::city_command_requests

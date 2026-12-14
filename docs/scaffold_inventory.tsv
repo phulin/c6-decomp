@@ -52397,7 +52397,7 @@ rva	module	origin
 0x281c990	GameCore/City/Commands/Purchase	method
 0x281ca20	GameCore/City/Commands/Purchase	method
 0x281cab0	GameCore/City/Commands/Purchase	method
-0x281cbd0	GameCore/City/Commands/Purchase	method
+0x281cbd0	c6/city_command_requests/city_command_requests	method
 0x281d580	GameCore/City/Commands/Purchase	method
 0x281d710	GameCore/City/Commands/Purchase	method
 0x281d880	GameCore/City/Commands/Purchase	method
@@ -52446,7 +52446,7 @@ rva	module	origin
 0x2820660	GameCore/City/Commands/XP1/Purchase	method
 0x2820690	GameCore/City/Commands/XP1/Purchase	method
 0x2820700	GameCore/City/Commands/XP1/Purchase	method
-0x28209d0	GameCore/City/Commands/XP1/Purchase	method
+0x28209d0	c6/city_command_requests/city_command_requests	method
 0x2821300	GameCore/City/Commands/XP1/Purchase	method
 0x28213b0	GameCore/City/Commands/XP1/Purchase	method
 0x28214b0	GameCore/City/Commands/XP1/Purchase	method

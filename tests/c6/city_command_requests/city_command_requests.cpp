@@ -1,3 +1,4 @@
+#include "GameCore/City/Commands/XP2/Purchase.hpp"
 #include "c6/messages/messages.hpp"
 #include "c6/city_command_requests/city_command_requests.hpp"
 #include "c6/initialization/starting_grants.hpp"
@@ -187,6 +188,75 @@ void purchases() {
             p.yield == PurchaseYield::faith && p.location == PlotCoord{6, 5}, "failed lookup stops early");
     }
     check(p.Read({{}, d}) && p.kind == 2 && p.index == 23 && p.location == invalid, "missing item key");
+}
+
+namespace commands = GameCore::City::Commands;
+
+void purchase_handlers() {
+    Fixture f;
+    CityCommandRegistry registry;
+    registry.RegisterSetFocus();
+    Request request;
+    request.flags = 29;
+    request.type = 17;
+    request.from_user = true;
+    request.parameters = req::SetFocus::MakeParameters();
+    std::weak_ptr<req::Parameters> old = request.parameters;
+    using Base = commands::Purchase;
+    using District = commands::XP1::Purchase;
+    check(!Base::MakeRequest(registry, 0, request) && !Base::MakeRequest(registry, 1, 2, request) &&
+        !District::MakeRequest(registry, 2, request) && !District::MakeRequest(registry, 2, {6, 5}, request) &&
+        request.type == 17 && old.lock() == request.parameters, "lookup failure leaves request intact");
+    Base::Register(registry);
+    const auto* base = dynamic_cast<const Base*>(registry.GetHandler(1));
+    check(base && base->GetHash() == CityCommand::purchase && Base::MakeRequest(registry, 8, request) &&
+        old.expired() && request.type == 1 && request.flags == 29 && request.from_user,
+        "base purchase replaces parameters only after registry lookup");
+    auto* p = base->EditParameters(request.parameters.get());
+    check(p == base->GetParameters(request.parameters.get()) && p && p->kind == 1 && p->index == 8 &&
+        p->location == invalid && p->formation == -1 && p->yield == PurchaseYield::none &&
+        !base->GetParameters(nullptr) && !base->EditParameters(nullptr) && !dynamic_cast<req::Purchase*>(p),
+        "base parameter identity and building defaults");
+    const auto& defs = f.cache.definitions;
+    check(!p->Read({{{key::unit, 999}, {key::yield, 2}}, defs}) && p->kind == 0 && p->index == 8 &&
+        p->yield == PurchaseYield::none, "unknown unit stops base reader before optional fields");
+    Arguments args{{key::building, 101}, {key::unit, scout}, {key::plot, 1}, {key::district, 301},
+        {key::x, 6}, {key::y, 5}, {key::yield, 5}, {key::formation, 2}};
+    for (auto kind : {1, 0, 4}) {
+        check(p->Read({args, defs}) && p->kind == kind && p->location == PlotCoord{6, 5},
+            "base purchase priority");
+        p->modifiers = 9;
+        std::stringstream wire;
+        req::PurchaseBase copy;
+        check(p->Write(wire) && wire.str().size() == (kind == 1 ? 28 : kind == 0 ? 32 : 24) &&
+            copy.Read(wire) && copy.kind == kind && copy.index == (kind == 1 ? 1 : kind == 0 ? 0 : -1) &&
+            copy.formation == (kind == 0 ? 2 : -1) && copy.modifiers == 9 &&
+            copy.yield == PurchaseYield::faith && copy.location == p->location, "base purchase stream");
+        args.erase(kind == 1 ? key::building : kind == 0 ? key::unit : key::plot);
+    }
+    check(p->Read({args, defs}) && p->kind == 4, "base reader ignores district field");
+    old = request.parameters;
+    District::Register(registry);
+    check(!old.expired() && District::MakeRequest(registry, 3, request) && old.expired() && request.type == 1,
+        "replacing the handler retains outstanding parameter owners");
+    auto& district = dynamic_cast<req::Purchase&>(*request.parameters);
+    check(district.kind == 2 && district.index == 3 && district.location == invalid &&
+        district.yield == PurchaseYield::none, "district defaults");
+    registry.RegisterPurchase();
+    check(dynamic_cast<const commands::XP2::Purchase*>(registry.GetHandler(1)) && !registry.GetHandler(2) &&
+        District::MakeRequest(registry, 7, {6, 5}, request), "XP2 inherits district construction");
+    auto located = std::get<PurchaseRequest>(request.Decode(&f.map).parameters);
+    check(located.parameters->item == ProductionItem{ProductionKind::district, 7} &&
+        located.parameters->plot == -1 && dynamic_cast<req::Purchase&>(*request.parameters).location == invalid,
+        "district overload ignores its coordinate and invokes the same setter");
+    check(Base::MakeRequest(registry, 20, 2, request) && request.type == 1 &&
+        request.flags == 29 && request.from_user, "unit construction through replacement");
+    auto& unit = dynamic_cast<req::Purchase&>(*request.parameters);
+    check(unit.kind == 0 && unit.index == 20 && unit.formation == 2 &&
+        unit.yield == PurchaseYield::none && unit.location == invalid, "unit defaults");
+    registry.Uninitialize();
+    check(unit.index == 20 && request.parameters.use_count() == 1, "request outlives handler");
+    f.unchanged_rng();
 }
 
 void construction() {
@@ -400,6 +470,17 @@ void queued_purchase() {
     check(purchase.GetUnitPurchaseCost(PurchaseYield::gold, 20, 0) == 120 &&
         !f.api.CanStart(actor, buy, args) && f.order.empty(), "Scout zero-gold rejection");
     treasury.SetGoldBalance(256000);
+    Request typed;
+    check(commands::Purchase::MakeRequest(handlers, 20, 0, typed), "typed Scout request");
+    auto& params = dynamic_cast<req::Purchase&>(*typed.parameters);
+    params.yield = PurchaseYield::gold;
+    CityCommandManager manager{f.processor, &purchase};
+    const auto decoded = typed.Decode(&f.map);
+    check(manager.CanStart(decoded), "typed Scout resolves XP2 placement and cost");
+    treasury.SetGoldBalance(price - 1);
+    check(!manager.CanStart(decoded) && manager.CanStart(decoded, true) && f.order.empty(),
+        "typed Scout checks the live balance only outside preview");
+    treasury.SetGoldBalance(256000);
     check(f.cache.CanStartCommand(actor, buy, args) && f.api.CanStart(actor, buy, args), "affordable at request");
     f.api.Request(actor, buy, args);
     check(f.sent.size() == 1 && f.order.empty() && treasury.GetGoldBalance() == 256000,
@@ -490,6 +571,7 @@ int main() {
         component_streams();
         parameters();
         purchases();
+        purchase_handlers();
         construction();
         archived_keep();
         citizen_commands();
@@ -501,7 +583,6 @@ int main() {
     }
 }
 
-// XP2 test 0x1fe4bf0 Command::~Command
 
 // XP2 test 0x2c7b250 CityCommands::operator delete
 // XP2 test 0x2c7b260 CityCommands::operator new
@@ -516,3 +597,7 @@ int main() {
 // XP2 test 0x2d213b0 CityCommand::~CityCommand
 // XP2 test 0x2d21290 CityCommand::DebugPrintBody
 // XP2 test 0x2d21350 CityCommand::GetInstanceName
+
+// XP2 test 0x281cbd0 ClassParameters::toString
+
+// XP2 test 0x28209d0 ClassParameters::toString

@@ -1,3 +1,5 @@
+#include "GameCore/City/Operations/XP2/Build.hpp"
+#include "GameCore/SharedParameters/shared_parameters.hpp"
 #include "GameCore/Cache/CityBuildQueue/EventStream/Entry.hpp"
 #include "GameCore/Definitions/functions.hpp"
 #include "GameCore/Definition/unit.hpp"
@@ -2620,6 +2622,37 @@ void CheckRecordedProduction() {
 
 void CheckOperationRegistry() {
     using Manager = c6::CityOperationManager;
+    using Base = GameCore::City::Operations::Build;
+    using Expansion = GameCore::City::Operations::XP2::Build;
+    auto base = Base::Create();
+    auto expansion = Expansion::Create();
+    GameCore::SharedParameters::Instance shared;
+    Check(base->GetHash() == c6::CityBuildOperation::hash && expansion->GetHash() == base->GetHash() &&
+          base->EditParameters(&shared) == &shared && base->GetParameters(&shared) == &shared &&
+          !expansion->GetParameters(nullptr) && !expansion->EditParameters(nullptr), "Build factory and parameter views");
+    c6::BuildParameters original;
+    original.item = {c6::ProductionKind::unit, 22};
+    original.SetBuildingType(4);
+    original.SetDistrictType(5);
+    original.SetProjectType(6);
+    original.SetMilitaryFormationType(2);
+    original.SetModifiers(0x80000005);
+    original.raw_location = c6::PlotCoord{8, 9};
+    c6::BuildParameters copied(original), moved(std::move(copied)), assigned, moved_again;
+    assigned = original;
+    moved_again = std::move(assigned);
+    Check(original == moved && original == moved_again && copied == original && assigned == original,
+          "Build copies all slots, coordinates and modifiers, including on move");
+    std::weak_ptr<c6::BuildParameters> observer;
+    {
+        c6::BuildRequest request;
+        request.parameters = c6::CityBuildOperation::MakeParameters();
+        observer = request.parameters;
+        c6::BuildRequest copy = request;
+        request.parameters.reset();
+        Check(observer.use_count() == 1, "request copy retains operation parameters");
+    }
+    Check(observer.expired(), "last request destroys operation parameters");
     c6::components::Context parent;
     c6::components::Game game(parent, {});
     Check(!Manager::Get(game) && !Manager::Edit(game), "operation registry initially absent");
@@ -2635,7 +2668,7 @@ void CheckOperationRegistry() {
     c6::CityBuildOperation::RegisterXP2(*service);
     service->Reset();
     service->UnregisterOperations();
-    Check(service->GetHandler(0) && service->GetHandler(0)->xp2, "no-op hooks retain registry");
+    Check(dynamic_cast<Expansion*>(service->GetHandler(0)), "no-op hooks retain registry");
     service->Uninitialize();
     Check(!service->GetHandler(0), "component uninitialize clears registrations");
 
@@ -2643,7 +2676,7 @@ void CheckOperationRegistry() {
     c6::Processor turns;
     c6::CityOperationManager manager{turns, 0};
     const auto& view = manager;
-    Check(manager.build.GetOperationType() == 0 && manager.GetHandler(0)->xp2 &&
+    Check(manager.build.GetOperationType() == 0 && dynamic_cast<Expansion*>(manager.GetHandler(0)) &&
           !manager.GetHandler(1), "stock registration replaces base at zero");
     manager.Uninitialize();
     Check(!manager.GetHandlerFromHash(hash) && !view.GetHandlerFromHash(hash) &&
@@ -2652,10 +2685,10 @@ void CheckOperationRegistry() {
     c6::CityOperationHandler other{0x90000000};
     other.Register(55);
     Check(other.GetHash() == 0x90000000 && other.GetType() == 55, "handler type stored separately from hash");
-    manager.Register(other);
+    manager.Register(std::make_unique<c6::CityOperationHandler>(other));
     c6::CityBuildOperation::RegisterBase(manager);
     Check(manager.GetHandler(0)->GetType() == 0 && manager.GetHandlerFromHash(hash) == view.GetHandler(1) &&
-          !view.GetHandler(1)->xp2 && !view.GetHandler(-1) && view.GetHandlerIDFromHash(hash) == 1 &&
+          !dynamic_cast<const Expansion*>(view.GetHandler(1)) && !view.GetHandler(-1) && view.GetHandlerIDFromHash(hash) == 1 &&
           view.GetHash(1) == hash && view.GetHash(hash) == hash &&
           view.GetHash(static_cast<int>(0x90000000)) == 0x90000000 && view.GetHash(12) == UINT32_MAX,
           "index lookup precedes fallback to registered hash");
@@ -2670,7 +2703,7 @@ void CheckOperationRegistry() {
     Check(manager.build.StartBase(f.queue, request) && f.queue.GetSize() == 1 &&
           manager.Add(f.queue, request, request.mode) && f.queue.GetSize() == 2, "base insertion dispatch");
     c6::CityBuildOperation::RegisterXP2(manager);
-    Check(view.GetHandlerFromHash(hash)->xp2 && manager.build.GetOperationType() == 1 &&
+    Check(dynamic_cast<const Expansion*>(view.GetHandlerFromHash(hash)) && manager.build.GetOperationType() == 1 &&
           !manager.GetHandler(2) && !manager.Add(f.queue, request, request.mode) && f.queue.GetSize() == 2,
           "old request resolves through replacement");
     request.operation = 0;
@@ -3722,25 +3755,10 @@ int main() {
 // XP2 test 0x28b0180 Districts::operator=
 
 // XP2 test 0x28215f0 BaseHandler::Start
-// XP2 test 0x2821690 BaseHandler::~BaseHandler
 // XP2 test 0x28216a0 BaseHandler::~BaseHandler
-// XP2 test 0x28216d0 BaseHandler::EditParameters
-// XP2 test 0x28216e0 BaseHandler::GetParameters
-// XP2 test 0x2822940 BaseHandler::BaseHandler
 
-// XP2 test 0x28219d0 Build::Create
-// XP2 test 0x2821a10 Build::Build
-// XP2 test 0x2822a90 Build::~Build
-// XP2 test 0x270c060 ClassParameters::ClassParameters
-// XP2 test 0x270c0e0 ClassParameters::ClassParameters
-// XP2 test 0x2822a70 ClassParameters::~ClassParameters
-// XP2 test 0x2861a80 ClassParameters::operator=
-// XP2 test 0x2861b50 ClassParameters::operator=
 
-// XP2 test 0x2822c80 Manager::~Manager
-// XP2 test 0x2822cb0 Manager::~Manager
 
-// XP2 test 0x1fe4b60 Operation::~Operation
 // XP2 test 0x2824260 Operation::toString
 
 // XP2 test 0x20a11b0 Districts::begin

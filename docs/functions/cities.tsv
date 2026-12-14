@@ -6,6 +6,7 @@ rva	implementation	test	status	limits
 0x1fe4b10	c6::ProjectDefinitions::At	tests/c6/history/construction.cpp project_definitions	implemented	Borrowed project span in collection order. An absent row represents a null slot.
 0x1fe4b40	c6::CityBuildOperation::GetParameters	tests/c6/production.cpp CheckOperationFields	implemented	Borrowed view of the shared Build block.
 0x1fe4b50	c6::BuildQueueNode::GetUnitType	tests/c6/production.cpp CheckOperationFields	implemented	Reads the corresponding slot even when inactive.
+0x1fe4b60	c6::BuildOperation::~BuildOperation	tests/c6/production.cpp CheckOperationRegistry	implemented	Releases one shared parameter reference.
 0x1fe4bc0	c6::City::GetPopulation	tests/c6/growth.cpp CheckPopulationEffects	implemented	-
 0x1fe57b0	c6::CityBuildOperation::EditParameters	tests/c6/production.cpp CheckOperationFields	implemented	Mutable view of the shared Build block.
 0x1ffc3f0	c6::ProjectDefinitions::Find	tests/c6/history/construction.cpp project_definitions	implemented	Unsigned index first, otherwise first equal type hash. Local index construction uses collection order to break ties.
@@ -60,15 +61,22 @@ rva	implementation	test	status	limits
 0x2705c90	c6::UnitTraining::GetPopulationUnitCreated	tests/c6/purchase.cpp CheckUnits	implemented	Live city record or supplied modifier table. Missing rows default to zero.
 0x270bb70	c6::BuildQueueNode::GetBuildingType	tests/c6/production.cpp CheckBuildingProgress	implemented	Reads the corresponding slot even when inactive.
 0x270bb80	c6::BuildQueueNode::GetDistrictType	tests/c6/production.cpp CheckDistrictProgress	implemented	Reads the corresponding slot even when inactive.
+0x270c060	c6::BuildParameters::BuildParameters	tests/c6/production.cpp CheckOperationRegistry	implemented	Move retains all source fields, including the raw coordinate and inactive type slots.
+0x270c0e0	c6::BuildParameters::BuildParameters	tests/c6/production.cpp CheckOperationRegistry	implemented	Copy includes modifiers, all type slots, formation and raw coordinate.
 0x271a2d0	c6::Treasury::GetBankruptcyAmenities	tests/c6/treasury.cpp CheckPenalties	implemented	-
 0x271a320	c6::CityGrowth::GetFood	tests/c6/growth.cpp CheckFood	implemented	-
 0x2775510	c6::BuildQueueNode::GetMilitaryFormationType	tests/c6/production.cpp CheckOperationFields	implemented	Resolved formation.
 0x2775520	c6::BuildQueueNode::GetLocation	tests/c6/production.cpp CheckOperationFields	implemented	Resolved map plot index.
 0x28215e0	c6::CityOperationHandler::Register	tests/c6/production.cpp CheckOperationRegistry	implemented	Runtime ID.
 0x2821650	c6::CityOperationHandler::MakeRequest	tests/c6/production.cpp CheckOperationFields	implemented	Base flags use the low 32 bits.
+0x2821690	c6::CityOperationHandler::~CityOperationHandler	tests/c6/production.cpp CheckOperationRegistry	implemented	Non-deleting base teardown. Abstract deleting trap retained separately.
 0x28216b0	c6::CityOperationHandler::GetType	tests/c6/production.cpp CheckOperationRegistry	implemented	Runtime ID.
 0x28216c0	c6::CityOperationHandler::GetHash	tests/c6/production.cpp CheckOperationRegistry	implemented	Unsigned hash.
-0x28219a0	c6::CityBuildOperation::RegisterBase	tests/c6/production.cpp CheckOperationRegistry	implemented	Value-owned stock handler.
+0x28216d0	c6::CityOperationHandler::EditParameters	tests/c6/production.cpp CheckOperationRegistry	implemented	Borrowed parameter view. Null remains null.
+0x28216e0	c6::CityOperationHandler::GetParameters	tests/c6/production.cpp CheckOperationRegistry	implemented	Borrowed parameter view. Null remains null.
+0x28219a0	c6::CityBuildOperation::RegisterBase	tests/c6/production.cpp CheckOperationRegistry	implemented	Factory transfers ownership to the registry.
+0x28219d0	GameCore::City::Operations::Build::Create	tests/c6/production.cpp CheckOperationRegistry	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
+0x2821a10	GameCore::City::Operations::Build::Build	tests/c6/production.cpp CheckOperationRegistry	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
 0x2821a30	c6::CityBuildOperation::StartBase	tests/c6/production.cpp CheckOperationRegistry	implemented	Calls category checks. Exposes insertion result for testing.
 0x2821b60	c6::CityBuildOperation::CanStartBase	tests/c6/production.cpp CheckOperationRegistry	implemented	Formation zero. Calls category checks.
 0x2821c80	c6::CityBuildOperation::GetOperationType	tests/c6/production.cpp CheckOperationRegistry	implemented	Live registry when bound. Standalone constructors assume ID zero.
@@ -80,13 +88,18 @@ rva	implementation	test	status	limits
 0x28224a0	c6::CityBuildOperation::MakeDistrict	tests/c6/production.cpp CheckBuildRequests, CheckRecordedCampus	implemented	Explicit plot resolved by caller.
 0x2822570	c6::CityBuildOperation::MakeProject	tests/c6/production.cpp CheckBuildRequests, CheckProjectAdmission	implemented	Standalone operation assumes ID zero.
 0x28228c0	c6::CityBuildOperation::MakeParameters	tests/c6/production.cpp CheckOperationFields	implemented	Shared ownership.
+0x2822940	c6::CityOperationHandler::CityOperationHandler	tests/c6/production.cpp CheckOperationRegistry	implemented	Host virtual base construction. Hash assigned by the concrete factory product, type assigned at registration.
 0x28229b0	c6::BuildParameters::BuildParameters	tests/c6/production.cpp CheckOperationFields	implemented	Invalid type, formation and plot, modifiers zero.
+0x2822a70	c6::BuildParameters::~BuildParameters	tests/c6/production.cpp CheckOperationRegistry	implemented	The host shared pointer destroys the concrete BuildParameters object. The simulator stores modifiers and location in BuildQueueNode.
+0x2822a90	GameCore::City::Operations::Build::~Build	tests/c6/production.cpp CheckOperationRegistry	implemented	Host RAII. Deleting entry uses the compiler-generated delete path.
 0x2822b30	c6::CityOperationManager::Get	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
 0x2822b50	c6::CityOperationManager::Edit	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
 0x2822b70	c6::CityOperationManager::RegisterComponent	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
 0x2822bf0	c6::CityOperationManager::CreateComponent	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
+0x2822c80	c6::CityOperationManager::~CityOperationManager	tests/c6/production.cpp CheckOperationRegistry	implemented	Automatic map and vector teardown. Local unique ownership also frees live handlers if Uninitialize was skipped.
+0x2822cb0	c6::CityOperationManager::~CityOperationManager	tests/c6/production.cpp CheckOperationRegistry	implemented	Automatic map and vector teardown. Local unique ownership also frees live handlers if Uninitialize was skipped.
 0x2822cd0	c6::CityOperationManager::Initialize	tests/c6/production.cpp CheckOperationRegistry	implemented	Initializes local parameter aliases. Game component registration follows separately.
-0x2822d10	c6::CityOperationManager::Uninitialize	tests/c6/production.cpp CheckOperationRegistry	implemented	Value-owned handlers. Keeps aliases.
+0x2822d10	c6::CityOperationManager::Uninitialize	tests/c6/production.cpp CheckOperationRegistry	implemented	Deletes registered handlers and keeps aliases.
 0x2822d80	c6::CityOperationManager::Reset	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
 0x2822d90	c6::CityOperationManager::RegisterOperations	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
 0x2822da0	c6::CityOperationManager::UnregisterOperations	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
@@ -104,9 +117,12 @@ rva	implementation	test	status	limits
 0x2823110	c6::CityOperationManager::Register	tests/c6/production.cpp CheckOperationRegistry	implemented	Append or replace a matching hash at the existing ID.
 0x2823200	c6::CityOperationManager::RegisterParameters	tests/c6/production.cpp CheckOperationFields	implemented	Aliases local to this manager.
 0x2823400	c6::CityOperationManager::CityOperationManager	tests/c6/production.cpp CheckOperationRegistry	implemented	Game-scoped component. Commands require a bound processor and owner.
-0x2824300	c6::CityBuildOperation::RegisterXP2	tests/c6/production.cpp CheckOperationRegistry	implemented	Value-owned stock handler.
+0x2824300	c6::CityBuildOperation::RegisterXP2	tests/c6/production.cpp CheckOperationRegistry	implemented	Factory transfers ownership to the registry.
+0x2824330	GameCore::City::Operations::XP2::Build::Create	tests/c6/production.cpp CheckOperationRegistry	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
+0x28243a0	GameCore::City::Operations::XP2::Build::Build	tests/c6/production.cpp CheckOperationRegistry	implemented	Host allocator. Registry owns each handler and replaces matching hashes in place.
 0x28243c0	c6::CityBuildOperation::Start	tests/c6/production.cpp CheckBuildDispatch, CheckConstruction, CheckZoningAdmission, CheckProjectAdmission	implemented	Decoded parameters. Calls category checks. Exposes insertion result for testing.
 0x28244f0	c6::CityBuildOperation::CanStart	tests/c6/production.cpp CheckBuildDispatch, CheckRecordedGranary, CheckZoningAdmission, CheckProjectAdmission, CheckCanProduce	implemented	Live production yield ban, diagnostics and preview. Calls category checks.
+0x2824720	GameCore::City::Operations::XP2::Build::~Build	tests/c6/production.cpp CheckOperationRegistry	implemented	Host RAII. Deleting entry uses the compiler-generated delete path.
 0x284cc90	c6::CityBuildQueue::Reset	tests/c6/production_modifiers/production_modifiers.cpp CheckQueueLifecycle	implemented	Supplied catalog sizes. Three native unit arrays share one per-unit row.
 0x284d620	c6::found_city::ReleaseBuildQueue	tests/c6/production_modifiers/production_modifiers.cpp CheckQueueRelease	implemented	Gameplay destructor body at explicit city erasure. Uses current vector sizes and ordinary C++ member teardown.
 0x284d820	c6::CityBuildQueue::RemoveAllIncompleteBuildings	tests/c6/production_modifiers/production_modifiers.cpp CheckQueueCallbacks	implemented	Walks the building catalog, using progress size when no catalog is bound.
@@ -229,6 +245,8 @@ rva	implementation	test	status	limits
 0x285fb80	c6::BuildingTerrain::IsFlooded	tests/c6/wonders/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
 0x28606e0	c6::BuildQueueNode::GetOrderType	tests/c6/production_modifiers/production_modifiers.cpp CheckOrderCopy	implemented	Signed 32-bit production subtype.
 0x28606f0	c6::DistrictWork::SetCost	tests/c6/production.cpp CheckProductionCosts	implemented	-
+0x2861a80	c6::BuildParameters::operator=	tests/c6/production.cpp CheckOperationRegistry	implemented	BuildQueueNode carries all type slots, modifiers and coordinates. Move retains source scalars.
+0x2861b50	c6::BuildParameters::operator=	tests/c6/production.cpp CheckOperationRegistry	implemented	BuildQueueNode carries all type slots, modifiers and coordinates. Move retains source scalars.
 0x2861e60	c6::BuildingTerrain::GetCoastalLowlandType	tests/c6/wonders/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
 0x2861e80	c6::BuildingTerrain::IsSubmerged	tests/c6/wonders/wonders.cpp coastal_sites	implemented	Uses the live climate lowland list and map.
 0x28642c0	c6::CityBuildings::RemoveBuilding	tests/c6/wonders/wonders.cpp building_removal, tests/c6/production.cpp CheckProjectCompletion	implemented	Live city dispatches building destruction. Bind the queue for Great Works, reactors, coastal protection, wonder district and reports.

@@ -1,56 +1,28 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "GameCore/City/Commands/BaseHandler.hpp"
-#include "GameCore/SharedParameters/shared_parameters.hpp"
-#include "GameCore/SharedParameters/Location0.hpp"
+#include "c6/city_command_requests/city_command_requests.hpp"
 
 namespace GameCore::City::Commands {
 
-class Purchase : public GameCore::City::Commands::BaseHandler {
+class Purchase : public BaseHandler {
 public:
-    class ClassParameters;
-    // XP2 declaration 0x281c900
-    static void Register();
-    // XP2 declaration 0x281c930
-    static GameCore::City::Commands::Purchase * Create();
-    // XP2 declaration 0x281c970
+    static std::unique_ptr<Purchase> Create();
     Purchase();
-    // XP2 declaration 0x281d580
-    virtual GameCore::SharedParameters::InstanceRef MakeParameters() const;
-    // XP2 declaration 0x281d710
-    static bool MakeRequest(GameCore::BuildingTypes eBuildingType, GameCore::City::Commands::Request * pkRequest);
-    // XP2 declaration 0x281d880
-    static bool MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, GameCore::City::Commands::Request * pkRequest);
-    // XP2 declaration 0x281dc80
-    virtual ~Purchase();
-    // XP2 declaration 0x281dca0
-    // DWARF: virtual GameCore::City::Commands::Purchase::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual xp2::Type<"GameCore::City::Commands::Purchase::ClassParameters"> * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    // XP2 declaration 0x281dcb0
-    // DWARF: virtual const GameCore::City::Commands::Purchase::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual const xp2::Type<"GameCore::City::Commands::Purchase::ClassParameters"> * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-};
+    ~Purchase() override;
+    bool CanStart(const c6::CityCommandManager&, const c6::CityCommand&, bool, c6::CityCommandResults*) const override;
+    bool Start(const c6::CityCommandManager&, const c6::CityCommand&) const override;
 
-class Purchase::ClassParameters : public GameCore::SharedParameters::Location0, public GameCore::SharedParameters::Instance {
-public:
-    // XP2 declaration 0x281c990
-    virtual bool Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x281ca20
-    virtual bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x281cab0
-    // DWARF: virtual bool Read(const Data::TypedVariantMap & kParameters);
-    virtual bool Read(const ::Data::TypedVariantMap & kParameters);
-    // XP2 declaration 0x281cbd0
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x281dc60
-    virtual ~ClassParameters();
-private:
-    unsigned int eDirective;  // 0x14
-    // GameCore::City::Commands::Purchase::ClassParameters::union  /* anonymous */;
-    GameCore::MilitaryFormationTypes eMilitaryFormationType;  // 0x1c
-    GameCore::YieldTypes eYieldType;  // 0x20
+    using ClassParameters = c6::city_command_requests::PurchaseBase;
+    static void Register(Manager&);
+    std::shared_ptr<Payload> NewParameters() const override;
+    bool Supported() const override { return true; }
+    bool UpdatesBlocking(const c6::CityCommandManager&) const override;
+    ClassParameters* EditParameters(Payload*) const;
+    const ClassParameters* GetParameters(const Payload*) const;
+    static bool MakeRequest(const Manager&, Id building, c6::city_command_requests::Request&);
+    static bool MakeRequest(const Manager&, Id unit, Id formation, c6::city_command_requests::Request&);
+protected:
+    static Payload* Prepare(const Manager&, c6::city_command_requests::Request&);
 };
 
 } // namespace GameCore::City::Commands

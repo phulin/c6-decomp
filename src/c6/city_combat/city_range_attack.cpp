@@ -55,7 +55,7 @@ bool RangeAttack::MakeRequest(const CityCommandRegistry& registry, PlotCoord plo
     const auto* handler = registry.GetHandlerFromHash(CityCommand::range_attack);
     if (!handler) return false;
     request.type = handler->GetType();
-    request.parameters = handler->make_parameters();
+    request.parameters = handler->NewParameters();
     request.flags = 0;
     auto* parameters = dynamic_cast<city_command_requests::RangeAttack*>(request.parameters.get());
     if (!parameters) return false;

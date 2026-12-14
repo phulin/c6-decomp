@@ -3735,7 +3735,7 @@ class Purchase;
 
 namespace GameCore::City::Operations {
 using BaseHandler = c6::CityOperationHandler;
-using Build = c6::CityBuildOperation;
+class Build;
 using Manager = c6::CityOperationManager;
 using Operation = c6::BuildOperation;
 struct Request;

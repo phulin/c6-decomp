@@ -1,6 +1,7 @@
 #include "GameCore/Utilities/utilities.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/production.hpp"
+#include "GameCore/City/Operations/XP2/Build.hpp"
 #include "c6/initialization/initialization.hpp"
 #include "c6/project_definitions.hpp"
 #include "c6/civics/civics.hpp"
@@ -4016,7 +4017,7 @@ std::int32_t BuildQueueNode::GetLocation() const noexcept {
 
 // Linux XP2 RVA 0x28228c0
 std::shared_ptr<BuildParameters> CityBuildOperation::MakeParameters() {
-    return std::make_shared<BuildParameters>();
+    return std::shared_ptr<BuildParameters>(new BuildParameters);
 }
 
 // Linux XP2 RVA 0x28215e0
@@ -4036,12 +4037,12 @@ std::uint32_t CityOperationHandler::GetHash() const {
 
 // Linux XP2 RVA 0x28219a0
 void CityBuildOperation::RegisterBase(CityOperationManager& manager) {
-    manager.Register({hash, false});
+    manager.Register(GameCore::City::Operations::Build::Create());
 }
 
 // Linux XP2 RVA 0x2824300
 void CityBuildOperation::RegisterXP2(CityOperationManager& manager) {
-    manager.Register({hash, true});
+    manager.Register(GameCore::City::Operations::XP2::Build::Create());
 }
 
 // Local binding. XP2 InitializeComponents registers both handlers in order
@@ -4107,28 +4108,29 @@ void CityOperationManager::Uninitialize() {
 }
 
 // Linux XP2 RVA 0x2823110
-void CityOperationManager::Register(CityOperationHandler handler) {
+void CityOperationManager::Register(std::unique_ptr<CityOperationHandler> handler) {
     for (auto& current : handlers_) {
-        if (current.GetHash() != handler.GetHash()) continue;
+        if (current->GetHash() != handler->GetHash()) continue;
         const auto id = static_cast<std::int32_t>(&current - handlers_.data());
-        current = handler;
-        current.Register(id);
+        current.reset();
+        current = std::move(handler);
+        current->Register(id);
         return;
     }
     const auto id = static_cast<std::int32_t>(handlers_.size());
-    handler.Register(id);
-    handlers_.push_back(handler);
-    types_[handler.GetHash()] = id;
+    handler->Register(id);
+    handlers_.push_back(std::move(handler));
+    types_[handlers_.back()->GetHash()] = id;
 }
 
 // Linux XP2 RVA 0x2822db0
 CityOperationHandler* CityOperationManager::GetHandler(std::int32_t id) {
-    return Valid(handlers_, id) ? &handlers_[id] : nullptr;
+    return Valid(handlers_, id) ? handlers_[id].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2822dc0
 const CityOperationHandler* CityOperationManager::GetHandler(std::int32_t id) const {
-    return Valid(handlers_, id) ? &handlers_[id] : nullptr;
+    return Valid(handlers_, id) ? handlers_[id].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2822dd0
@@ -4455,10 +4457,8 @@ bool CityOperationManager::CanStart(const CityBuildQueue& queue, const BuildRequ
         if (player.IsTurnActive() && !turns->IsAllowStrategicCommands(owner)) return false;
         if (player.human && paused) return false;
     }
-    const auto* handler = GetHandler(request.operation);
-    if (!handler || handler->GetHash() != CityBuildOperation::hash) return false;
-    return handler->xp2 ? build.CanStart(queue, request, preview, diagnostics)
-                        : build.CanStartBase(queue, request, preview, diagnostics);
+    const auto* handler = dynamic_cast<const GameCore::City::Operations::Build*>(GetHandler(request.operation));
+    return handler && handler->CanStart(build, queue, request, preview, diagnostics);
 }
 
 // The separate mode argument is unused. Look the handler up again after
@@ -4466,9 +4466,8 @@ bool CityOperationManager::CanStart(const CityBuildQueue& queue, const BuildRequ
 // Linux XP2 RVA 0x2822f10
 bool CityOperationManager::Add(CityBuildQueue& queue, const BuildRequest& request, BuildInsertMode) {
     if (!CanStart(queue, request)) return false;
-    const auto* handler = GetHandler(request.operation);
-    if (!handler || handler->GetHash() != CityBuildOperation::hash) return false;
-    return handler->xp2 ? build.Start(queue, request) : build.StartBase(queue, request);
+    const auto* handler = dynamic_cast<const GameCore::City::Operations::Build*>(GetHandler(request.operation));
+    return handler && handler->Start(build, queue, request);
 }
 
 // Linux XP2 RVA 0x2955370
@@ -6777,274 +6776,36 @@ void CityOperationHandler::Start(GameCore::City::Instance * pkCity, const GameCo
     ::xp2::unimplemented(0x28215f0);
 }
 
-// XP2 pending 0x2821690
+// Linux XP2 RVA 0x2822940
+CityOperationHandler::CityOperationHandler() = default;
+
+// Linux XP2 RVA 0x2821690
+CityOperationHandler::~CityOperationHandler() = default;
+
 // XP2 pending 0x28216a0
-void CityOperationHandler::Destruct() {
-    /* XP2 assembly
-    0x2821690: ret
-    */
+void CityOperationHandler::DeleteAbstract() {
     /* XP2 assembly
     0x28216a0: ud2
     */
-    ::xp2::unimplemented(0x2821690);
+    ::xp2::unimplemented(0x28216a0);
 }
 
-// XP2 pending 0x28216d0
-GameCore::SharedParameters::Instance * CityOperationHandler::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    /* XP2 assembly
-    0x28216d0: mov    rax,rsi
-    0x28216d3: ret
-    */
-    ::xp2::unimplemented(0x28216d0);
+// Linux XP2 RVA 0x28216d0
+GameCore::SharedParameters::Instance* CityOperationHandler::EditParameters(GameCore::SharedParameters::Instance* p) const {
+    return p;
 }
 
-// XP2 pending 0x28216e0
-const GameCore::SharedParameters::Instance * CityOperationHandler::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    /* XP2 assembly
-    0x28216e0: mov    rax,rsi
-    0x28216e3: ret
-    */
-    ::xp2::unimplemented(0x28216e0);
+// Linux XP2 RVA 0x28216e0
+const GameCore::SharedParameters::Instance* CityOperationHandler::GetParameters(const GameCore::SharedParameters::Instance* p) const {
+    return p;
 }
 
-// XP2 pending 0x2822940
-void CityOperationHandler::Construct() {
-    /* XP2 assembly
-    0x2822940: mov    rax,QWORD PTR [rip+0x12f0241]        # 3b12b88 <vtable for GameCore::City::Operations::BaseHandler+0x58620>
-    0x2822947: add    rax,0x10
-    0x282294b: mov    QWORD PTR [rdi],rax
-    0x282294e: ret
-    */
-    ::xp2::unimplemented(0x2822940);
-}
-
-} // namespace c6
-
-namespace c6 {
-
-// XP2 pending 0x28219d0
-GameCore::City::Operations::Build * CityBuildOperation::Create() {
-    /* XP2 assembly
-    0x28219d0: push   rbx
-    0x28219d1: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x28219d6: lea    rdx,[rip+0x6f7549]        # 2f18f26 <typeinfo name for GameCore::City::Operations::Build+0xa6>
-    0x28219dd: mov    edi,0x10
-    0x28219e2: mov    ecx,0x67
-    0x28219e7: mov    r8d,0x33
-    0x28219ed: xor    r9d,r9d
-    0x28219f0: mov    esi,eax
-    0x28219f2: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x28219f7: mov    rbx,rax
-    0x28219fa: mov    rdi,rbx
-    0x28219fd: call   1f7c3b0 <GameCore::City::Operations::Build::Build()@plt>
-    0x2821a02: mov    rax,rbx
-    0x2821a05: pop    rbx
-    0x2821a06: ret
-    */
-    ::xp2::unimplemented(0x28219d0);
-}
-
-// XP2 pending 0x2821a10
-void CityBuildOperation::Construct() {
-    /* XP2 assembly
-    0x2821a10: push   rbx
-    0x2821a11: mov    rbx,rdi
-    0x2821a14: call   1edf050 <GameCore::City::Operations::BaseHandler::BaseHandler()@plt>
-    0x2821a19: mov    rax,QWORD PTR [rip+0x12ee088]        # 3b0faa8 <vtable for GameCore::City::Operations::Build+0x554b8>
-    0x2821a20: add    rax,0x10
-    0x2821a24: mov    QWORD PTR [rbx],rax
-    0x2821a27: mov    DWORD PTR [rbx+0xc],0x2c0f4a46
-    0x2821a2e: pop    rbx
-    0x2821a2f: ret
-    */
-    ::xp2::unimplemented(0x2821a10);
-}
-
-// XP2 pending 0x2822a90
-void CityBuildOperation::Destruct() {
-    /* XP2 assembly
-    0x2822a90: push   rbx
-    0x2822a91: mov    rbx,rdi
-    0x2822a94: call   1e00830 <GameCore::City::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2822a99: mov    rdi,rbx
-    0x2822a9c: pop    rbx
-    0x2822a9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2822a90);
-}
-
-// XP2 pending 0x270c060
-void BuildParameters::Construct(BuildParameters &&) {
-    /* XP2 assembly
-    0x270c060: push   r14
-    0x270c062: push   rbx
-    0x270c063: push   rax
-    0x270c064: mov    rbx,rsi
-    0x270c067: mov    r14,rdi
-    0x270c06a: call   1f08950 <GameCore::SharedParameters::Instance::Instance(GameCore::SharedParameters::Instance const&)@plt>
-    0x270c06f: mov    rax,QWORD PTR [rip+0x13f9e6a]        # 3b05ee0 <vtable for GameCore::City::Operations::Build::ClassParameters+0x4b878>
-    0x270c076: add    rax,0x10
-    0x270c07a: mov    QWORD PTR [r14],rax
-    0x270c07d: mov    rax,QWORD PTR [rbx+0x1c]
-    0x270c081: mov    QWORD PTR [r14+0x1c],rax
-    0x270c085: movups xmm0,XMMWORD PTR [rbx+0xc]
-    0x270c089: movups XMMWORD PTR [r14+0xc],xmm0
-    0x270c08e: lea    rdi,[r14+0x24]
-    0x270c092: add    rbx,0x24
-    0x270c096: mov    rsi,rbx
-    0x270c099: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x270c09e: add    rsp,0x8
-    0x270c0a2: pop    rbx
-    0x270c0a3: pop    r14
-    0x270c0a5: ret
-    0x270c0a6: mov    rbx,rax
-    0x270c0a9: mov    rdi,r14
-    0x270c0ac: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
-    0x270c0b1: mov    rdi,rbx
-    0x270c0b4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x270c060);
-}
-
-// XP2 pending 0x270c0e0
-void BuildParameters::Construct(const BuildParameters &) {
-    /* XP2 assembly
-    0x270c0e0: push   r14
-    0x270c0e2: push   rbx
-    0x270c0e3: push   rax
-    0x270c0e4: mov    rbx,rsi
-    0x270c0e7: mov    r14,rdi
-    0x270c0ea: call   1f08950 <GameCore::SharedParameters::Instance::Instance(GameCore::SharedParameters::Instance const&)@plt>
-    0x270c0ef: mov    rax,QWORD PTR [rip+0x13f9dea]        # 3b05ee0 <vtable for GameCore::City::Operations::Build::ClassParameters+0x4b878>
-    0x270c0f6: add    rax,0x10
-    0x270c0fa: mov    QWORD PTR [r14],rax
-    0x270c0fd: mov    rax,QWORD PTR [rbx+0x1c]
-    0x270c101: mov    QWORD PTR [r14+0x1c],rax
-    0x270c105: movups xmm0,XMMWORD PTR [rbx+0xc]
-    0x270c109: movups XMMWORD PTR [r14+0xc],xmm0
-    0x270c10e: lea    rdi,[r14+0x24]
-    0x270c112: add    rbx,0x24
-    0x270c116: mov    rsi,rbx
-    0x270c119: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x270c11e: add    rsp,0x8
-    0x270c122: pop    rbx
-    0x270c123: pop    r14
-    0x270c125: ret
-    0x270c126: mov    rbx,rax
-    0x270c129: mov    rdi,r14
-    0x270c12c: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
-    0x270c131: mov    rdi,rbx
-    0x270c134: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x270c0e0);
-}
+// Linux XP2 RVA 0x2822c80
+// Linux XP2 RVA 0x2822cb0
+CityOperationManager::~CityOperationManager() = default;
 
 // Linux XP2 RVA 0x28218c0
 bool BuildParameters::Write(::Data::TypedVariantMap&) const { return false; }
-
-// XP2 pending 0x2822a70
-void BuildParameters::Destruct() {
-    /* XP2 assembly
-    0x2822a70: push   rbx
-    0x2822a71: mov    rbx,rdi
-    0x2822a74: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
-    0x2822a79: mov    rdi,rbx
-    0x2822a7c: pop    rbx
-    0x2822a7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2822a70);
-}
-
-// XP2 pending 0x2861a80
-BuildParameters & BuildParameters::Assign(BuildParameters &&) {
-    /* XP2 assembly
-    0x2861a80: push   r14
-    0x2861a82: push   rbx
-    0x2861a83: push   rax
-    0x2861a84: mov    r14,rsi
-    0x2861a87: mov    rbx,rdi
-    0x2861a8a: call   1ea80c0 <GameCore::SharedParameters::Instance::operator=(GameCore::SharedParameters::Instance const&)@plt>
-    0x2861a8f: mov    rax,QWORD PTR [r14+0x1c]
-    0x2861a93: mov    QWORD PTR [rbx+0x1c],rax
-    0x2861a97: movups xmm0,XMMWORD PTR [r14+0xc]
-    0x2861a9c: movups XMMWORD PTR [rbx+0xc],xmm0
-    0x2861aa0: mov    rax,QWORD PTR [r14+0x24]
-    0x2861aa4: mov    QWORD PTR [rbx+0x24],rax
-    0x2861aa8: mov    rax,rbx
-    0x2861aab: add    rsp,0x8
-    0x2861aaf: pop    rbx
-    0x2861ab0: pop    r14
-    0x2861ab2: ret
-    */
-    ::xp2::unimplemented(0x2861a80);
-}
-
-// XP2 pending 0x2861b50
-BuildParameters & BuildParameters::Assign(const BuildParameters &) {
-    /* XP2 assembly
-    0x2861b50: push   r14
-    0x2861b52: push   rbx
-    0x2861b53: push   rax
-    0x2861b54: mov    r14,rsi
-    0x2861b57: mov    rbx,rdi
-    0x2861b5a: call   1ea80c0 <GameCore::SharedParameters::Instance::operator=(GameCore::SharedParameters::Instance const&)@plt>
-    0x2861b5f: movups xmm0,XMMWORD PTR [r14+0xc]
-    0x2861b64: movups xmm1,XMMWORD PTR [r14+0x1c]
-    0x2861b69: movups XMMWORD PTR [rbx+0xc],xmm0
-    0x2861b6d: movups XMMWORD PTR [rbx+0x1c],xmm1
-    0x2861b71: mov    rax,rbx
-    0x2861b74: add    rsp,0x8
-    0x2861b78: pop    rbx
-    0x2861b79: pop    r14
-    0x2861b7b: ret
-    */
-    ::xp2::unimplemented(0x2861b50);
-}
-
-} // namespace c6
-
-namespace c6 {
-
-// XP2 pending 0x2822c80
-// XP2 pending 0x2822cb0
-void CityOperationManager::Destruct() {
-    /* XP2 assembly
-    0x2822c80: push   rbx
-    0x2822c81: mov    rbx,rdi
-    0x2822c84: mov    rax,QWORD PTR [rip+0x12fabb5]        # 3b1d840 <vtable for GameCore::City::Operations::Manager+0x63100>
-    0x2822c8b: add    rax,0x10
-    0x2822c8f: mov    QWORD PTR [rbx],rax
-    0x2822c92: lea    rdi,[rbx+0x38]
-    0x2822c96: call   1e81cd0 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::CityOperationTypes>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::CityOperationTypes> >, true, true>::~rbtree()@plt>
-    0x2822c9b: lea    rdi,[rbx+0x18]
-    0x2822c9f: call   1f831e0 <eastl::vector<GameCore::City::Operations::BaseHandler*, eastl::allocator>::~vector()@plt>
-    0x2822ca4: mov    rdi,rbx
-    0x2822ca7: pop    rbx
-    0x2822ca8: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x2822cb0: push   rbx
-    0x2822cb1: mov    rbx,rdi
-    0x2822cb4: call   1e3aa00 <GameCore::City::Operations::Manager::~Manager()@plt>
-    0x2822cb9: mov    rdi,rbx
-    0x2822cbc: pop    rbx
-    0x2822cbd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2822c80);
-}
-
-} // namespace c6
-
-namespace c6 {
-
-// XP2 pending 0x1fe4b60
-void BuildOperation::Destruct() {
-    /* XP2 assembly
-    0x1fe4b60: add    rdi,0x8
-    0x1fe4b64: jmp    1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
-    */
-    ::xp2::unimplemented(0x1fe4b60);
-}
 
 // XP2 pending 0x2824260
 AutoVariableString BuildOperation::toString() const {

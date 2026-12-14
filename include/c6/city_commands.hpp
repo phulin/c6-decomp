@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/City/Commands/BaseHandler.hpp"
 
 #include "c6/components/game_components.hpp"
 #include "c6/production.hpp"
@@ -71,19 +72,29 @@ struct CityCommandResults {
 struct CityCommandRegistry : components::Component {
     using Hash = CityCommand::Hash;
     using Id = std::int32_t;
-    struct Handler {
-        Hash hash;
+    using Base = GameCore::City::Commands::BaseHandler;
+    struct Handler : Base {
         std::function<bool(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*)> can_start{};
         std::function<bool(const CityCommandManager&, const CityCommand&)> start{};
         std::function<bool(const CityCommandManager&)> updates_blocking{};
         static std::shared_ptr<city_command_requests::Parameters> MakeParameters();
         std::shared_ptr<city_command_requests::Parameters> (*make_parameters)() = MakeParameters;
-        Id type = -1;
-        bool MakeRequest(const city_command_requests::Inputs&, city_command_requests::Request&) const;
-        void Register(Id);
-        [[nodiscard]] Id GetType() const;
-        [[nodiscard]] Hash GetHash() const;
-
+        Handler(Hash key, decltype(can_start) check = {}, decltype(start) run = {},
+                decltype(updates_blocking) update = {}, decltype(make_parameters) factory = MakeParameters)
+            : can_start(std::move(check)), start(std::move(run)), updates_blocking(std::move(update)),
+              make_parameters(factory) { hash = key; }
+        bool Supported() const override { return can_start || start; }
+        std::shared_ptr<Payload> NewParameters() const override { return make_parameters(); }
+        bool CanStart(const CityCommandManager& city, const CityCommand& request, bool preview,
+                      CityCommandResults* results) const override {
+            return can_start && can_start(city, request, preview, results);
+        }
+        bool Start(const CityCommandManager& city, const CityCommand& request) const override {
+            return start && start(city, request);
+        }
+        bool UpdatesBlocking(const CityCommandManager& city) const override {
+            return updates_blocking && updates_blocking(city);
+        }
     };
 
     CityCommandRegistry();
@@ -95,14 +106,15 @@ struct CityCommandRegistry : components::Component {
     void Uninitialize() override;
     virtual void Reset();
     virtual void RegisterCommands();
-    [[nodiscard]] Handler* GetHandler(Id);
-    [[nodiscard]] Handler* GetHandlerFromHash(Hash);
-    void Register(Handler);
+    [[nodiscard]] Base* GetHandler(Id);
+    [[nodiscard]] Base* GetHandlerFromHash(Hash);
+    void Register(Handler handler) { Register(std::make_unique<Handler>(std::move(handler))); }
+    void Register(std::unique_ptr<Base>);
     void UnregisterCommands();
     [[nodiscard]] Id GetHandlerIDFromHash(Hash) const;
     [[nodiscard]] Hash GetHash(Id) const;
-    [[nodiscard]] const Handler* GetHandler(Id) const;
-    [[nodiscard]] const Handler* GetHandlerFromHash(Hash) const;
+    [[nodiscard]] const Base* GetHandler(Id) const;
+    [[nodiscard]] const Base* GetHandlerFromHash(Hash) const;
     bool MakeRequest(Hash, const city_command_requests::Inputs&, city_command_requests::Request&) const;
     bool MakeParameters(Id, city_command_requests::Request&) const;
     void RegisterXP2();
@@ -115,13 +127,12 @@ struct CityCommandRegistry : components::Component {
     [[nodiscard]] static const CityCommandRegistry& XP2();
 
 private:
-    std::vector<Handler> handlers{};
+    std::vector<std::unique_ptr<Base>> handlers{};
     std::map<Hash, Id> ids{};
 
 public:
-    // XP2 declaration 0x281aef0
-    // XP2 declaration 0x281af50
-    void Destruct();
+    ~CityCommandRegistry() override;
+    CityCommandRegistry(CityCommandRegistry&&) = default;
 };
 
 // Bind the live city, its owner's transfer state, and the same mutable focus

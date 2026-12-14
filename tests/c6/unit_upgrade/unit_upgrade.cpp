@@ -1,3 +1,4 @@
+#include "GameCore/City/Operations/XP2/Build.hpp"
 #include "c6/unit_upgrade/unit_upgrade.hpp"
 #include "c6/improvement_capture.hpp"
 #include "c6/unit_commands/unit_commands.hpp"
@@ -523,7 +524,8 @@ void archived_command() {
         const auto* build = city_operations.GetHandler(0);
         check(key == cmd::upgrade && xp2 && city_commands.GetHandlerIDFromHash(CityCommand::purchase) == 0 &&
               city_commands.GetHash(7) == 0xd79111d4 && !city_commands.GetHandler(8) &&
-              build && build->xp2 && build->hash == CityBuildOperation::hash && !city_operations.GetHandler(1) &&
+              dynamic_cast<const GameCore::City::Operations::XP2::Build*>(build) &&
+              build->hash == CityBuildOperation::hash && !city_operations.GetHandler(1) &&
               dynamic_cast<ops::SkipTurn*>(registry.GetHandler(0)) &&
               dynamic_cast<ops::MoveTo*>(registry.GetHandler(1)), "registries populated before XP2 upgrade");
         checked = true;

@@ -114,17 +114,33 @@ struct Destroy final : Parameters {
 };
 
 // XP2 inherits XP1's purchase parameters. Keep the coordinates until dispatch.
-struct Purchase final : Parameters {
+struct PurchaseBase : Parameters {
     PlotCoord location;
     Id kind, index, formation;
     PurchaseYield yield;
-    Purchase();
-    static std::shared_ptr<Parameters> MakeParameters();
+    PurchaseBase();
+    ~PurchaseBase() override;
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
     bool Read(std::istream&) override;
     CityCommand::Payload Decode(const Map*) const override;
+    // XP2 declaration 0x281cbd0
+    std::string toString() const override;
+protected:
+    bool ReadFields(const Inputs&, bool districts);
+    bool WriteFields(std::ostream&, bool districts) const;
+    bool ReadFields(std::istream&, bool districts);
+};
 
+struct Purchase final : PurchaseBase {
+    Purchase();
+    ~Purchase() override;
+    // XP2 declaration 0x28209d0
+    std::string toString() const override;
+    static std::shared_ptr<Parameters> MakeParameters();
+    bool Read(const Inputs&) override;
+    bool Write(std::ostream&) const override;
+    bool Read(std::istream&) override;
 };
 
 struct Command {
@@ -137,9 +153,8 @@ struct Command {
     Command& operator=(const Command&) = default;
     [[nodiscard]] CityCommand Decode(const Map*) const;
 
-public:
-    // XP2 declaration 0x1fe4bf0
-    void Destruct();
+    // Linux XP2 RVA 0x1fe4bf0
+    ~Command() = default;
 };
 
 struct Request : Command {

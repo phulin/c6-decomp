@@ -4,6 +4,7 @@ rva	implementation	test	status	limits
 0x1fe2b00	c6::city_command_requests::Definitions::DistrictAt	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.
 0x1fe4ad0	c6::city_command_requests::Definitions::BuildingAt	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.
 0x1fe4be0	c6::city_command_requests::Request::Request	tests/c6/city_command_requests/city_command_requests.cpp construction	implemented	-
+0x1fe4bf0	c6::city_command_requests::Command::~Command	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Releases one shared parameter reference.
 0x1fe6f80	c6::city_command_requests::Command::Command	tests/c6/city_command_requests/city_command_requests.cpp construction	implemented	-
 0x1fe8270	c6::city_command_requests::Definitions::DistrictSize	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.
 0x1fe8280	c6::city_command_requests::Definitions::BuildingSize	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.
@@ -11,7 +12,7 @@ rva	implementation	test	status	limits
 0x1ffbc00	c6::city_command_requests::Definitions::FindDistrict	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	Ordered type hashes. Returns collection index or -1.
 0x271c6c0	c6::city_command_requests::Cache::CanStartCommand	tests/c6/city_command_requests/city_command_requests.cpp citizen_commands, queued_purchase, routing	implemented	District lookup and live handler bindings supplied.
 0x271c820	c6::city_command_requests::Cache::RequestCommand	tests/c6/city_command_requests/city_command_requests.cpp citizen_commands, queued_purchase, routing	implemented	Cached active bit and broadcast supplied.
-0x2819380	c6::CityCommandRegistry::Handler::MakeRequest	tests/c6/city_command_requests/city_command_requests.cpp construction	implemented	-
+0x2819380	GameCore::City::Commands::BaseHandler::MakeRequest	tests/c6/city_command_requests/city_command_requests.cpp construction	implemented	-
 0x2819450	c6::CityCommandRegistry::Handler::MakeParameters	tests/c6/city_command_requests/city_command_requests.cpp construction	implemented	-
 0x2819510	c6::city_command_requests::SetFocus::Write	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x2819570	c6::city_command_requests::SetFocus::Read(istream)	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
@@ -30,7 +31,16 @@ rva	implementation	test	status	limits
 0x281ac10	c6::city_command_requests::ManageCitizen::ManageCitizen	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x281b310	c6::CityCommandRegistry::MakeRequest	tests/c6/city_command_requests/city_command_requests.cpp construction	implemented	Unsupported slots have no handler.
 0x281b360	c6::CityCommandRegistry::MakeParameters	tests/c6/city_command_requests/city_command_requests.cpp construction	implemented	Unsupported slots have no handler.
-0x281dbc0	c6::city_command_requests::Purchase::Purchase	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	Base purchase field defaults shared by XP1.
+0x281c990	c6::city_command_requests::PurchaseBase::Write	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Base purchase fields only. Uses supplied definition collections and the simulator stream representation.
+0x281ca20	c6::city_command_requests::PurchaseBase::Read	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Base purchase fields only. Uses supplied definition collections and the simulator stream representation.
+0x281cab0	c6::city_command_requests::PurchaseBase::Read	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Base purchase fields only. Uses supplied definition collections and the simulator stream representation.
+0x281d580	GameCore::City::Commands::Purchase::NewParameters	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Fresh base parameter block with independent shared ownership.
+0x281d710	GameCore::City::Commands::Purchase::MakeRequest	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Explicit registry, ID then shared replacement then setter. No direct calls in the pinned graph. GameCore::BuildingTypes
+0x281d880	GameCore::City::Commands::Purchase::MakeRequest	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Explicit registry, ID then shared replacement then setter. No direct calls in the pinned graph. GameCore::UnitTypes, GameCore::MilitaryFormationTypes
+0x281dbc0	c6::city_command_requests::PurchaseBase::PurchaseBase	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	Base purchase field defaults shared by XP1.
+0x281dc60	c6::city_command_requests::PurchaseBase::~PurchaseBase	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Base shared parameter destruction via the host virtual destructor.
+0x281dca0	GameCore::City::Commands::Purchase::EditParameters	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Borrowed parameter view. Null remains null.
+0x281dcb0	GameCore::City::Commands::Purchase::GetParameters	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Borrowed parameter view. Null remains null.
 0x281eb30	c6::city_command_requests::SwapTileOwner::Write	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x281eb80	c6::city_command_requests::SwapTileOwner::Read(istream)	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x281ebd0	c6::city_command_requests::SwapTileOwner::Read(Inputs)	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
@@ -40,6 +50,10 @@ rva	implementation	test	status	limits
 0x28207c0	c6::city_command_requests::Purchase::Read(istream)	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	-
 0x2820860	c6::city_command_requests::Purchase::Read(Inputs)	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	XP1 parameters with supplied definitions. XP2 inherits this reader.
 0x2821220	c6::city_command_requests::Purchase::MakeParameters	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	-
+0x2821300	GameCore::City::Commands::XP1::Purchase::MakeRequest	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Explicit registry, ID then shared replacement then setter. No direct calls in the pinned graph. GameCore::DistrictTypes
+0x28213b0	GameCore::City::Commands::XP1::Purchase::MakeRequest	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Ignores the coordinate. As at 0x2821300, slot 0x80 receives district and parameters alone. No direct callers in the pinned graph.
+0x28214b0	c6::city_command_requests::Purchase::Purchase	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	XP1 inherits the base field defaults.
+0x2821560	c6::city_command_requests::Purchase::~Purchase	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	XP1 shared parameter destruction chains to the base.
 0x28e1390	c6::city_command_requests::Definitions::FindBuildingIndex	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	FindBuilding already returns the collection index or -1.
 0x29070e0	c6::city_command_requests::Definitions::FindDistrictByName	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.
 0x2907100	c6::city_command_requests::Definitions::FindBuildingByName	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	Ordered type hashes represent definition rows.

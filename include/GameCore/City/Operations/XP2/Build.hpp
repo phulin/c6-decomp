@@ -1,18 +1,30 @@
 #pragma once
 
-#include "xp2/types.hpp"
 #include "c6/production.hpp"
 
-namespace GameCore::City::Operations::XP2 {
+namespace GameCore::City::Operations {
 
-class Build : public GameCore::City::Operations::Build {
+// CityBuildOperation binds the native static request helpers to one game.
+class Build : public BaseHandler {
 public:
-    // XP2 declaration 0x2824330
-    static GameCore::City::Operations::XP2::Build * Create();
-    // XP2 declaration 0x28243a0
+    static std::unique_ptr<Build> Create();
     Build();
-    // XP2 declaration 0x2824720
-    virtual ~Build();
+    ~Build() override;
+    virtual bool CanStart(const c6::CityBuildOperation&, const c6::CityBuildQueue&, const c6::BuildRequest&,
+                          bool, c6::ProductionDiagnostics*) const;
+    virtual bool Start(const c6::CityBuildOperation&, c6::CityBuildQueue&, const c6::BuildRequest&) const;
 };
 
-} // namespace GameCore::City::Operations::XP2
+namespace XP2 {
+class Build : public GameCore::City::Operations::Build {
+public:
+    static std::unique_ptr<Build> Create();
+    Build();
+    ~Build() override;
+    bool CanStart(const c6::CityBuildOperation&, const c6::CityBuildQueue&, const c6::BuildRequest&,
+                  bool, c6::ProductionDiagnostics*) const override;
+    bool Start(const c6::CityBuildOperation&, c6::CityBuildQueue&, const c6::BuildRequest&) const override;
+};
+} // namespace XP2
+
+} // namespace GameCore::City::Operations

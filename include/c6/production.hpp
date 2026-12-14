@@ -147,20 +147,18 @@ struct BuildParameters : BuildQueueNode {
     // Linux XP2 RVA 0x28229b0
     BuildParameters() = default;
 
-
-    public:
-        // XP2 declaration 0x270c060
-        static void Construct(BuildParameters &&);
-        // XP2 declaration 0x270c0e0
-        static void Construct(const BuildParameters &);
-        bool Write(::Data::TypedVariantMap&) const;
-        // XP2 declaration 0x2822a70
-        void Destruct();
-        // XP2 declaration 0x2861a80
-        BuildParameters & Assign(BuildParameters &&);
-        // XP2 declaration 0x2861b50
-        BuildParameters & Assign(const BuildParameters &);
-    };
+    // Linux XP2 RVA 0x270c060
+    BuildParameters(BuildParameters&&) noexcept = default;
+    // Linux XP2 RVA 0x270c0e0
+    BuildParameters(const BuildParameters&) = default;
+    // Linux XP2 RVA 0x2861a80
+    BuildParameters& operator=(BuildParameters&&) noexcept = default;
+    // Linux XP2 RVA 0x2861b50
+    BuildParameters& operator=(const BuildParameters&) = default;
+    // Linux XP2 RVA 0x2822a70
+    ~BuildParameters() = default;
+    bool Write(::Data::TypedVariantMap&) const;
+};
 
 struct BuildOperation {
     std::int32_t operation = -1;
@@ -175,8 +173,8 @@ struct BuildOperation {
     BuildOperation& operator=(BuildOperation&&) noexcept = default;
 
 public:
-    // XP2 declaration 0x1fe4b60
-    void Destruct();
+    // Linux XP2 RVA 0x1fe4b60
+    ~BuildOperation() = default;
     // XP2 declaration 0x2824260
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
@@ -202,9 +200,12 @@ struct PillageEffects;
 class Processor;
 
 struct CityOperationHandler {
-    std::uint32_t hash;
-    bool xp2 = false;
     std::int32_t type = -1;
+    std::uint32_t hash;
+
+    CityOperationHandler();
+    explicit CityOperationHandler(std::uint32_t key) : CityOperationHandler() { hash = key; }
+    virtual ~CityOperationHandler();
 
     void Register(std::int32_t);
     [[nodiscard]] std::int32_t GetType() const;
@@ -214,15 +215,10 @@ struct CityOperationHandler {
 public:
     // XP2 declaration 0x28215f0
     void Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request & kRequest);
-    // XP2 declaration 0x2821690
     // XP2 declaration 0x28216a0
-    void Destruct();
-    // XP2 declaration 0x28216d0
+    void DeleteAbstract();
     GameCore::SharedParameters::Instance * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    // XP2 declaration 0x28216e0
     const GameCore::SharedParameters::Instance * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-    // XP2 declaration 0x2822940
-    static void Construct();
 };
 
 // A standalone binding represents the standard initialized XP2 registry.
@@ -250,14 +246,6 @@ struct CityBuildOperation {
         ProductionDiagnostics* = nullptr) const;
     bool Start(CityBuildQueue&, const BuildRequest&) const;
     bool StartBase(CityBuildQueue&, const BuildRequest&) const;
-
-public:
-    // XP2 declaration 0x28219d0
-    static GameCore::City::Operations::Build * Create();
-    // XP2 declaration 0x2821a10
-    static void Construct();
-    // XP2 declaration 0x2822a90
-    void Destruct();
 };
 
 // Bound to one city's owner. The return from Add and Start exposes the
@@ -281,7 +269,7 @@ struct CityOperationManager : components::Component {
     virtual void Reset();
     virtual void RegisterOperations();
     virtual void UnregisterOperations();
-    void Register(CityOperationHandler);
+    void Register(std::unique_ptr<CityOperationHandler>);
     virtual void RegisterParameters();
     [[nodiscard]] std::optional<std::uint32_t> FindVariant(const BuildFields&, std::uint32_t key) const;
     [[nodiscard]] CityOperationHandler* GetHandler(std::int32_t);
@@ -298,14 +286,12 @@ struct CityOperationManager : components::Component {
     bool Add(CityBuildQueue&, const BuildRequest&, BuildInsertMode mode);
 
 private:
-    std::vector<CityOperationHandler> handlers_;
+    std::vector<std::unique_ptr<CityOperationHandler>> handlers_;
     std::map<std::uint32_t, std::int32_t> types_;
     std::map<std::uint32_t, std::vector<std::uint32_t>> aliases_;
 
 public:
-    // XP2 declaration 0x2822c80
-    // XP2 declaration 0x2822cb0
-    void Destruct();
+    ~CityOperationManager() override;
 };
 
 // Resolved for one item at the time of the query or update. Use identity
