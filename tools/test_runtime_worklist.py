@@ -4,7 +4,8 @@ from unittest.mock import patch
 from tempfile import TemporaryDirectory
 
 from effect_coverage import xml_rules
-from runtime_worklist import behavior, enclosing, exclusion, expand, homes, split_method, tier, TIERS
+from runtime_worklist import (behavior, cache_constructors, enclosing, exclusion, expand, homes,
+                              split_method, tier, TIERS)
 
 
 class RuntimeWorklist(unittest.TestCase):
@@ -151,6 +152,49 @@ class RuntimeWorklist(unittest.TestCase):
         self.assertIsNone(check("0x2d2f690"))  # Manager can auto-activate notifications.
         self.assertIsNone(check("0x2cd0490", "non-ui"))
         self.assertIsNone(check("0x2cd0490", policy=[dict(path="r 0x2cd0490")]))
+
+    def test_cache_constructors_require_exclusive_consumers(self):
+        ctor, helper, consumer = "0x2758650", "0x2758280", "0x2757be0"
+        scope = {
+            ctor: dict(symbol="GameCore::GameGreatPeople::Reflection::TimelineEntry1::TimelineEntry1(X const&)",
+                       reach="outside"),
+            helper: dict(symbol="eastl::vector<X>::push_back(X const&)", reach="outside"),
+            consumer: dict(symbol="GameCore::Cache::Game::GreatPeople::Fill()", group="excluded",
+                           reason="output", reach="outside"),
+        }
+        callers = {ctor: {helper}, helper: {consumer}}
+        inputs = {}
+        with patch("runtime_worklist.read", lambda name: inputs.get(name, [])):
+            self.assertEqual(cache_constructors(scope, callers), {ctor})
+            for parents in (set(), {consumer, "gameplay"}, {consumer, ctor}):
+                self.assertFalse(cache_constructors(scope, {ctor: {helper}, helper: parents}))
+            for table in ("references", "pointers", "callbacks", "members", "slots", "virtual"):
+                for target in scope:
+                    inputs[table] = [dict(target=target)]
+                    self.assertFalse(cache_constructors(scope, callers))
+                inputs.clear()
+            self.assertFalse(cache_constructors(scope, callers, {helper}))
+            scope[helper]["symbol"] = "Registry::Register(eastl::vector<X> const&)"
+            self.assertFalse(cache_constructors(scope, callers))
+            scope[helper]["symbol"] = "eastl::vector<X>::push_back(X const&)"
+            scope[helper]["reach"] = "stock"
+            self.assertFalse(cache_constructors(scope, callers))
+
+    def test_cache_filter_retains_accounting_and_stronger_evidence(self):
+        a, b = "0x272f070", "other"
+        name = "GameCore::Emergency::Reflection::DynamicData1::DynamicData1()"
+        scope = {a: dict(symbol=name), b: dict(symbol=name)}
+        inputs = {"unvisited": [dict(rva=x, role="constructor", category="lifecycle-service", callers="")
+                                for x in scope]}
+        with patch("runtime_worklist.read", lambda name, *args: inputs.get(name, [])), \
+             patch("runtime_worklist.table") as audit:
+            work = {}
+            expand(work, scope, set(), {a})
+            self.assertEqual(set(work), {b})
+            self.assertEqual(audit.call_args.args[-1][0][:3], (a, a, "cache-reflection"))
+            inputs["sampling"] = [dict(rva=a, candidate="1", finding="observed")]
+            expand(work, scope, set(), {a})
+            self.assertEqual(work[a][0], "sample")
 
     def test_template_names(self):
         self.assertEqual(split_method("unsigned long A::B::Get<T::Container<T::Item> >(int) const"),

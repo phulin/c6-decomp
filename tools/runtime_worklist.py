@@ -128,6 +128,22 @@ LUA_PRESENTATION = {
     "0x2985c20", "0x2a409a0", "0x2cd0320", "0x2cd0490", "0x2cd04f0",
     "0x2cd0650", "0x2d2e500", "0x2d2e550", "0x2d312b0",
 }
+# Only these constructor variants have been reviewed. Follow the EASTL
+# helpers back to their cache consumers before removing an unvisited lead.
+REFLECTION_CTORS = {
+    "0x272a820", "0x272ab30", "0x272abb0", "0x272b380", "0x272b690", "0x272b710",
+    "0x272ede0", "0x272f070", "0x272f0e0", "0x2747940", "0x2747bd0",
+    "0x27581e0", "0x2758650", "0x2758820", "0x275e980", "0x275eed0", "0x275f580",
+    "0x2764c20", "0x2764cb0", "0x27650c0", "0x27677d0", "0x2767c80",
+}
+CACHE_CONSUMERS = {
+    "0x272a740", "0x272b310", "0x272ed90",  # EmergencyInfoCache constructors
+    "0x27471a0",  # DiplomaticRelations
+    "0x2757be0", "0x2757f90", "0x2758110", "0x2758120",  # GreatPeople
+    "0x275dd80", "0x275dea0", "0x275e1e0", "0x2761000",  # History and MomentEntry
+    "0x2764220", "0x2764320",  # NationalParks
+    "0x2766d10", "0x2766e80", "0x2766e90",  # Religion
+}
 NPC = ("direct", "virtual", "callback", "stack")
 LUA = ("current", "selected", "non-ui", "registered", "all")
 ORDER = ("stock", "class-stock-path", "sample", "npc-direct", "npc-virtual", "npc-callback", "npc-stack",
@@ -195,7 +211,25 @@ def exclusion(a, policy, paths, script, draws, review):
     return reason
 
 
-def expand(work, scope, done):
+def cache_constructors(scope, callers, hits=()):
+    """Require every direct path to end at a reviewed cache output consumer."""
+    blocked = {r["target"] for name in ("references", "pointers", "callbacks", "members", "slots", "virtual")
+               for r in read(name)}
+    blocked.update(hits)
+    outputs = {a for a in (CACHE_CONSUMERS & scope.keys()) - blocked
+               if scope[a]["group"] == "excluded" and scope[a]["reason"] == "output"
+               and scope[a]["reach"] == "outside" and scope[a]["symbol"].startswith("GameCore::Cache::")}
+    # A missing caller, cycle or unknown caller cannot establish exclusive use.
+    pending = {a for a, parents in callers.items() if parents and a not in blocked
+               and scope[a]["reach"] == "outside"
+               and (a in REFLECTION_CTORS or "eastl::" in scope[a]["symbol"].partition("(")[0])}
+    while batch := {a for a in pending if callers[a] <= outputs}:
+        pending -= batch
+        outputs.update(batch)
+    return REFLECTION_CTORS & outputs
+
+
+def expand(work, scope, done, cache_only=()):
     npc = defaultdict(list)
     lua = defaultdict(list)
     for r in read("npc_policy"):
@@ -234,6 +268,9 @@ def expand(work, scope, done):
         review = [r for r in unvisited if r["category"] not in ("archive", "bindings-output")
                   and sample.get(r["rva"], {}).get("skip") != "1"]
         skip = exclusion(a, policy, paths, script, draws, review)
+        if (a in cache_only and raw == {a} and review and review[0]["role"] == "constructor"
+                and review[0]["category"] == "lifecycle-service" and not (policy or paths or script or draws)):
+            skip = "cache-reflection"
         if a not in done and a not in work and not skip:
             owner, method = split_method(scope[a]["symbol"])
             batch = owner.partition("<")[0].rpartition("::")[2]
@@ -331,8 +368,11 @@ def main():
     # Follow only named gameplay mutations. In particular, do not recursively
     # expand into shared container, registry, message or host implementations.
     links = defaultdict(set)
+    callers = {a: set() for a, row in scope.items() if "::Reflection::" in row["symbol"]}
     for r in read("direct"):
         parent, child = r["source"], r["target"]
+        if child in callers:
+            callers[child].add(parent)
         if parent not in work or not child or child in done:
             continue
         t = scope[child]
@@ -363,7 +403,7 @@ def main():
         work[a] = (r["tier"], r["area"], owner, method, "trigger", "", r["trigger"], "runtime_triggers.tsv")
 
     original = set(work)
-    details = expand(work, scope, done)
+    details = expand(work, scope, done, cache_constructors(scope, callers, hits))
     paths = homes(work, partials)
     rows = []
     for a, (group, batch, owner, method, evidence, token, key, path) in work.items():

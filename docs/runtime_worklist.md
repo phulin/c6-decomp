@@ -112,6 +112,35 @@ manager's `RestoreVisualState` at `0x2d2f690`. For the local Play By Cloud
 player its tail jump at `0x2d2f6e9` resolves through slot `+0x118` to
 [`ProcessAutoActivate`](functions/decisions.tsv) at `0x2d2f5a0`.
 
+## Reflection constructors used by the output cache
+
+The `cache-reflection` disposition in `runtime_accounting.tsv` retains 22
+unvisited constructor leads. The pinned graph shows these uses of the
+reflected values. The underlying game objects and registration code remain
+eligible for review.
+
+| Reflected values | Variants | Cache evidence |
+| --- | --- | --- |
+| Emergency Constants1, DynamicData1 and Status1 | default, copy, move | EmergencyInfoCache constructors at `0x272ed90`, `0x272b310` and `0x272a740` feed cache values, including Fill at `0x272cce0` and Lua queries at `0x2782560` and `0x27841a0` |
+| DiplomaticRelations Constants1 | copy, move | Fill at `0x27471a0` |
+| GameGreatPeople TimelineEntry1 | default, copy, move | Fill at `0x2757be0`, Update and timeline getters |
+| GameHistoryManager Moment1 | default, copy, move | Fill at `0x275dd80`, Update, values assignment and event stream MomentEntry at `0x2761000` |
+| GameNationalParks ParkData1 | default, copy, move | Fill at `0x2764220` and Update |
+| GameReligion ReligionEntry1 | copy, move | Fill at `0x2766d10`, Update and GetReligions |
+
+To reproduce the check, start with `REFLECTION_CTORS` in
+[runtime_worklist.py](../tools/runtime_worklist.py). In `target/graph/direct.tsv`
+follow each target back to **all** sources, including tail calls. Stop at the
+17 reviewed `CACHE_CONSUMERS` marked excluded output in `scope.tsv`. This
+visits 60 EASTL helpers along the way. For example, the TimelineEntry1 copy
+at `0x2758650` has five callers, including push_back at `0x2758280` from
+Fill. Check all 99 addresses against the target columns of `references.tsv`,
+`pointers.tsv`, `callbacks.tsv`, `members.tsv`, `slots.tsv` and `virtual.tsv`.
+None appears there. The generator repeats these checks and keeps a lead
+when a caller is unknown, a dispatch probe hits, or an independent NPC,
+Lua, sampling or expansion path exists. This static screen cannot resolve
+unidentified indirect calls.
+
 ## Regenerate
 
 Refresh the graph and runtime evidence inputs first. With the matching local
