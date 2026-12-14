@@ -166,55 +166,14 @@ void DumpCallStack(xp2::Type<"lua_State"> * L) {
     xp2::unimplemented(0x2ce78a0);
 }
 
-// XP2 pending 0x2ce78b0
-bool CallHook(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args, bool & value) {
-    /* XP2 assembly
-    0x2ce78b0: push   rbp
-    0x2ce78b1: push   r15
-    0x2ce78b3: push   r14
-    0x2ce78b5: push   r13
-    0x2ce78b7: push   r12
-    0x2ce78b9: push   rbx
-    0x2ce78ba: push   rax
-    0x2ce78bb: mov    r14,rcx
-    0x2ce78be: mov    r15,rdx
-    0x2ce78c1: mov    r12,rsi
-    0x2ce78c4: mov    r13,rdi
-    0x2ce78c7: call   1f310a0 <GameCore::Context::Globals::GetEngineUtility()@plt>
-    0x2ce78cc: mov    rcx,QWORD PTR [rax]
-    0x2ce78cf: mov    rdi,rax
-    0x2ce78d2: call   QWORD PTR [rcx+0x30]
-    0x2ce78d5: mov    ebx,eax
-    0x2ce78d7: test   bl,bl
-    0x2ce78d9: je     2ce78e9
-    0x2ce78db: call   1f310a0 <GameCore::Context::Globals::GetEngineUtility()@plt>
-    0x2ce78e0: mov    rcx,QWORD PTR [rax]
-    0x2ce78e3: mov    rdi,rax
-    0x2ce78e6: call   QWORD PTR [rcx+0x38]
-    0x2ce78e9: mov    rax,QWORD PTR [r13+0x0]
-    0x2ce78ed: mov    rdi,r13
-    0x2ce78f0: mov    rsi,r12
-    0x2ce78f3: mov    rdx,r15
-    0x2ce78f6: mov    rcx,r14
-    0x2ce78f9: call   QWORD PTR [rax+0x60]
-    0x2ce78fc: mov    ebp,eax
-    0x2ce78fe: test   bl,bl
-    0x2ce7900: je     2ce7910
-    0x2ce7902: call   1f310a0 <GameCore::Context::Globals::GetEngineUtility()@plt>
-    0x2ce7907: mov    rcx,QWORD PTR [rax]
-    0x2ce790a: mov    rdi,rax
-    0x2ce790d: call   QWORD PTR [rcx+0x40]
-    0x2ce7910: mov    eax,ebp
-    0x2ce7912: add    rsp,0x8
-    0x2ce7916: pop    rbx
-    0x2ce7917: pop    r12
-    0x2ce7919: pop    r13
-    0x2ce791b: pop    r14
-    0x2ce791d: pop    r15
-    0x2ce791f: pop    rbp
-    0x2ce7920: ret
-    */
-    xp2::unimplemented(0x2ce78b0);
+// Linux XP2 RVA 0x2ce78b0
+bool CallHook(Host& host, Interfaces::IScriptSystem1& scripts, const char* name,
+              Interfaces::IScriptSystemArgs1* args, bool& value) {
+    const bool held = host.GetEngineUtility().HasGameCoreLock();
+    if (held) host.GetEngineUtility().ReleaseGameCoreLock();
+    const bool called = scripts.CallHook(name, args, value);
+    if (held) host.GetEngineUtility().GetGameCoreLock();
+    return called;
 }
 
 // XP2 pending 0x2ce7930

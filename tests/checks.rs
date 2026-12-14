@@ -65,6 +65,7 @@ cpp_checks!(found_religion);
 cpp_checks!(player_operations);
 cpp_checks!(player_operation_requests);
 cpp_checks!(unit_commands);
+cpp_checks!(execute_script);
 cpp_checks!(fortify);
 cpp_checks!(unit_activation);
 cpp_checks!(unit_upgrade);

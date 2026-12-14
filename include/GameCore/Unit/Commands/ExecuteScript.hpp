@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "GameCore/Interfaces/script_system.hpp"
 #include "GameCore/SharedParameters/shared_parameters.hpp"
 #include "c6/unit_commands/unit_commands.hpp"
 
@@ -16,41 +16,40 @@ public:
     static void Register();
     // XP2 declaration 0x2d80690
     static GameCore::Unit::Commands::ExecuteScript * Create();
-    // XP2 declaration 0x2d80810
-    static void Construct();
-    // XP2 declaration 0x2d80830
-    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::Unit::Commands::ResultsType * pkResults);
-    // XP2 declaration 0x2d80850
-    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kCommand);
+    explicit ExecuteScript(Lua::Host&);
+    bool CanStart(const c6::unit_commands::Actor*, const Command&, bool, c6::unit_commands::Values*);
+    void Start(c6::unit_commands::Actor*, const Command&);
+    bool CanStart(const c6::unit_commands::Actor& actor, const Command& cmd, bool preview,
+                  c6::unit_commands::Values* out) override {
+        return CanStart(&actor, cmd, preview, out);
+    }
+    void Start(c6::unit_commands::Actor& actor, const Command& cmd) override { Start(&actor, cmd); }
     // XP2 declaration 0x2d809c0
     static bool MakeRequests(const GameCore::Player::UnitID & unitId, GameCore::Unit::Commands::Request * request);
     // XP2 declaration 0x2d80a00
     static bool MakeRequests(const GameCore::PlayerTypes playerId, GameCore::IDType unitId, GameCore::Unit::Commands::Request * request);
-    // XP2 declaration 0x2d80a40
-    virtual std::shared_ptr<c6::unit_commands::Parameters> MakeParameters() const;
+    std::shared_ptr<c6::unit_commands::Parameters> MakeParameters() const override;
     // XP2 declaration 0x2d80ae0
     static GameCore::UnitCommandTypes GetCommandType();
-    // XP2 declaration 0x2d80c20
-    virtual ~ExecuteScript();
+    ~ExecuteScript() override;
+private:
+    Lua::Host& host;
 };
 
-class ExecuteScript::ClassParameters : public GameCore::SharedParameters::Instance {
+class ExecuteScript::ClassParameters : public c6::unit_commands::Parameters {
 public:
     // XP2 declaration 0x2d806d0
     virtual bool Write(Serialization::OStream & saveTo) const;
     // XP2 declaration 0x2d80720
     virtual bool Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x2d80780
-    // DWARF: virtual bool Read(const Data::TypedVariantMap & kInParameters);
-    virtual bool Read(const xp2::Type<"Data::TypedVariantMap"> & kInParameters);
-    // XP2 declaration 0x2d80b00
+    bool Read(const Lua::Parameters&);
+    bool Read(const c6::unit_commands::Values&) override;
+    void WritePayload(std::ostream&, const c6::unit_commands::Codec&) const override;
+    void ReadPayload(std::istream&, const c6::unit_commands::Codec&) override;
     ClassParameters();
-    // XP2 declaration 0x2d80bd0
-    // XP2 declaration 0x2d80c00
-    virtual ~ClassParameters();
-private:
-    String::BasicU8 sFunctionName;  // 0x10
-    xp2::Type<"Data::TypedVariantMap"> kParameters;  // 0x18
+    ~ClassParameters() override;
+    std::string sFunctionName;
+    Lua::Parameters kParameters;
 };
 
 } // namespace GameCore::Unit::Commands

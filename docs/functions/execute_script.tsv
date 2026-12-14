@@ -1,0 +1,33 @@
+rva	implementation	test	status	limits
+0x2b560a0	GameCore::Player::Operations::ExecuteScript::ExecuteScript	tests/GameCore/Unit/Operations/ExecuteScript.cpp player	implemented	C++ lifetime and allocator. Host services are borrowed.
+0x2b560c0	GameCore::Player::Operations::ExecuteScript::TryScriptCallback	tests/GameCore/Unit/Operations/ExecuteScript.cpp player	implemented	Host supplies synchronous Lua execution and argument ownership. Uses decoded player parameter types.
+0x2b561d0	GameCore::Player::Operations::ExecuteScript::CanStart	tests/GameCore/Unit/Operations/ExecuteScript.cpp player	implemented	-
+0x2b561e0	GameCore::Player::Operations::ExecuteScript::Start	tests/GameCore/Unit/Operations/ExecuteScript.cpp player	implemented	Host supplies synchronous Lua execution and argument ownership. Uses decoded player parameter types.
+0x2b561f0	GameCore::Player::Operations::ExecuteScript::MakeRequest	tests/GameCore/Unit/Operations/ExecuteScript.cpp player	implemented	Decoded insertion-ordered typed map.
+0x2b562d0	GameCore::Player::Operations::ExecuteScript::~ExecuteScript	tests/GameCore/Unit/Operations/ExecuteScript.cpp player	implemented	C++ lifetime and allocator. Host services are borrowed.
+0x2ce78b0	GameCore::Lua::Utility::CallHook	tests/GameCore/Unit/Operations/ExecuteScript.cpp utility	implemented	Caller binds the host. EngineUtility is queried at each lock call. Lua execution remains external.
+0x2d80780	GameCore::Unit::Commands::ExecuteScript::ClassParameters::Read	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	Uses decoded typed map. Stream codecs remain pending.
+0x2d80810	GameCore::Unit::Commands::ExecuteScript::ExecuteScript	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	C++ lifetime and allocator. Host services are borrowed.
+0x2d80830	GameCore::Unit::Commands::ExecuteScript::CanStart	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	Actor supplies the resolved formation pointer.
+0x2d80850	GameCore::Unit::Commands::ExecuteScript::Start	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	Host supplies synchronous Lua execution. Effects receives the component report.
+0x2d80a40	GameCore::Unit::Commands::ExecuteScript::MakeParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	Uses the command shared parameter base and C++ allocator.
+0x2d80b00	GameCore::Unit::Commands::ExecuteScript::ClassParameters::ClassParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	Uses command parameter base and owned C++ strings and containers.
+0x2d80bd0	GameCore::Unit::Commands::ExecuteScript::ClassParameters::~ClassParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	Uses C++ destruction through shared command parameter base.
+0x2d80c00	GameCore::Unit::Commands::ExecuteScript::ClassParameters::~ClassParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	Uses C++ destruction through shared command parameter base.
+0x2d80c20	GameCore::Unit::Commands::ExecuteScript::~ExecuteScript	tests/GameCore/Unit/Operations/ExecuteScript.cpp command	implemented	C++ lifetime and allocator. Host services are borrowed.
+0x2d9d1f0	GameCore::Unit::Operations::ExecuteScript::ClassParameters::Read	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Decoded typed input. Stream codecs remain pending.
+0x2d9d210	GameCore::Unit::Operations::ExecuteScript::ExecuteScript	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	C++ lifetime and allocator. Host services are borrowed.
+0x2d9d240	GameCore::Unit::Operations::ExecuteScript::CanStart	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Actor supplies resolved formation and human status.
+0x2d9d280	GameCore::Unit::Operations::ExecuteScript::Start	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Requires a decoded 32-bit TurnDuration when present. State lives on the registered handler.
+0x2d9d360	GameCore::Unit::Operations::ExecuteScript::TryScriptCallback	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Direct host hook and observer-filtered location event via operation Effects.
+0x2d9d4f0	GameCore::Unit::Operations::ExecuteScript::Update	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Host supplies synchronous hook dispatch.
+0x2d9d530	GameCore::Unit::Operations::ExecuteScript::CheckComplete	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Host supplies synchronous hook dispatch.
+0x2d9d580	GameCore::Unit::Operations::ExecuteScript::TurnStartCheck	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Handler owns both counters.
+0x2d9d590	GameCore::Unit::Operations::ExecuteScript::MakeParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Uses the operation shared parameter base and C++ allocator.
+0x2d9d630	GameCore::Unit::Operations::ExecuteScript::GetOperationHash	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	-
+0x2d9d640	GameCore::Unit::Operations::ExecuteScript::ClassParameters::ClassParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Uses operation parameter base and C++ containers.
+0x2d9d6f0	GameCore::Unit::Operations::ExecuteScript::ClassParameters::~ClassParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	C++ destruction through the operation shared parameter base.
+0x2d9d720	GameCore::Unit::Operations::ExecuteScript::ClassParameters::~ClassParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	C++ destruction through the operation shared parameter base.
+0x2d9d740	GameCore::Unit::Operations::ExecuteScript::~ExecuteScript	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	C++ lifetime and allocator. Host services are borrowed.
+0x2d9d760	GameCore::Unit::Operations::ExecuteScript::EditParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Uses the operation shared parameter base.
+0x2d9d770	GameCore::Unit::Operations::ExecuteScript::GetParameters	tests/GameCore/Unit/Operations/ExecuteScript.cpp operation	implemented	Uses the operation shared parameter base.

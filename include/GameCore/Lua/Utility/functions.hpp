@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "GameCore/Interfaces/script_system.hpp"
 
 namespace GameCore::Lua::Utility {
 
@@ -10,8 +10,7 @@ int GetProperty(xp2::Type<"lua_State"> * L, int idx, const GameCore::Lua::Utilit
 GameCore::Lua::Utility::PropertyResult SetProperty(xp2::Type<"lua_State"> * L, int idx, GameCore::Lua::Utility::PropertyMap & kPropertiesMap, unsigned int * puiKey);
 // XP2 declaration 0x2ce78a0
 void DumpCallStack(xp2::Type<"lua_State"> * L);
-// XP2 declaration 0x2ce78b0
-bool CallHook(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args, bool & value);
+bool CallHook(Host&, Interfaces::IScriptSystem1&, const char*, Interfaces::IScriptSystemArgs1*, bool&);
 // XP2 declaration 0x2ce7930
 bool CallProcessor(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args, xp2::Type<"Data::TypedVariantMap"> & value);
 // XP2 declaration 0x2ce79b0

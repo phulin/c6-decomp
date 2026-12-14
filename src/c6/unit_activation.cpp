@@ -1,4 +1,5 @@
 #include "c6/unit_activation.hpp"
+#include "GameCore/Unit/Operations/ExecuteScript.hpp"
 
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/espionage.hpp"
@@ -414,6 +415,10 @@ void UnitStart::TurnStartCheck(movement::Id id) {
     if (context.registry) {
         const auto* handler = context.registry->GetHandler(runtime);
         if (!handler) throw std::invalid_argument("unregistered front operation");
+        if (const auto* script = dynamic_cast<const GameCore::Unit::Operations::ExecuteScript*>(handler)) {
+            script->TurnStartCheck(&manager);
+            return;
+        }
         if (const auto* spy = dynamic_cast<const spy_operations::SpyBaseHandler*>(handler)) {
             if (roster) {
                 auto current = context;
@@ -432,6 +437,10 @@ void UnitStart::TurnStartCheck(movement::Id id) {
         const auto it = context.handlers.find(runtime);
         if (it == context.handlers.end() || !it->second)
             throw std::invalid_argument("unregistered front operation");
+        if (const auto* script = dynamic_cast<const GameCore::Unit::Operations::ExecuteScript*>(it->second)) {
+            script->TurnStartCheck(&manager);
+            return;
+        }
         hash = it->second->hash;
     }
 

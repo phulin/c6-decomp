@@ -3,7 +3,6 @@
 // XP2 test 0x2c9b170 GetProperty
 // XP2 test 0x2c9b200 SetProperty
 // XP2 test 0x2ce78a0 DumpCallStack
-// XP2 test 0x2ce78b0 CallHook
 // XP2 test 0x2ce7930 CallProcessor
 // XP2 test 0x2ce79b0 CallTestAll
 // XP2 test 0x2ce7a30 CallTestAny

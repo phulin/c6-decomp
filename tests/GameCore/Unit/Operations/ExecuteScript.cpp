@@ -3,21 +3,308 @@
 // XP2 test 0x2d9d0c0 ExecuteScript::Register
 // XP2 test 0x2d9d0f0 ExecuteScript::Create
 // XP2 test 0x2d9d130 ExecuteScript::GetOperationType
-// XP2 test 0x2d9d210 ExecuteScript::ExecuteScript
-// XP2 test 0x2d9d240 ExecuteScript::CanStart
-// XP2 test 0x2d9d280 ExecuteScript::Start
-// XP2 test 0x2d9d360 ExecuteScript::TryScriptCallback
-// XP2 test 0x2d9d4f0 ExecuteScript::Update
-// XP2 test 0x2d9d530 ExecuteScript::CheckComplete
-// XP2 test 0x2d9d580 ExecuteScript::TurnStartCheck
-// XP2 test 0x2d9d590 ExecuteScript::MakeParameters
-// XP2 test 0x2d9d630 ExecuteScript::GetOperationHash
-// XP2 test 0x2d9d740 ExecuteScript::~ExecuteScript
-// XP2 test 0x2d9d760 ExecuteScript::EditParameters
-// XP2 test 0x2d9d770 ExecuteScript::GetParameters
 // XP2 test 0x2d9d160 ClassParameters::Write
 // XP2 test 0x2d9d1b0 ClassParameters::Read
-// XP2 test 0x2d9d1f0 ClassParameters::Read
-// XP2 test 0x2d9d640 ClassParameters::ClassParameters
-// XP2 test 0x2d9d6f0 ClassParameters::~ClassParameters
-// XP2 test 0x2d9d720 ClassParameters::~ClassParameters
+
+#include "GameCore/Lua/Utility/functions.hpp"
+#include "GameCore/Player/Operations/ExecuteScript.hpp"
+#include "GameCore/Unit/Commands/ExecuteScript.hpp"
+#include "c6/fortify/fortify.hpp"
+#include "c6/unit_activation.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
+#include "construction_fixture.hpp"
+
+#include <stdexcept>
+
+namespace {
+namespace ops = c6::skip_turn;
+namespace cmd = c6::unit_commands;
+namespace po = c6::player_operations;
+namespace lua = GameCore::Lua;
+namespace api = GameCore::Interfaces;
+using c6::initialization::MakeHash;
+
+void check(bool condition, const char* message) {
+    if (!condition) throw std::runtime_error(message);
+}
+
+struct PlayerScript : GameCore::Player::Operations::ExecuteScript {
+    using ExecuteScript::ExecuteScript;
+    using ExecuteScript::TryScriptCallback;
+};
+
+struct OperationScript : GameCore::Unit::Operations::ExecuteScript {
+    using ExecuteScript::ExecuteScript;
+    using ExecuteScript::TryScriptCallback;
+};
+
+struct Host : lua::Host, api::IEngineUtility1, api::IScriptSystem1, api::IScriptSystemArgs1 {
+    int queries = 0;
+    api::IScriptSystem1& GetScriptSystem() override { return *this; }
+    api::IEngineUtility1& GetEngineUtility() override { ++queries; return *this; }
+    bool held = true, live = false, called = true, returned = false;
+    std::vector<int> numbers;
+    const po::Parameters* player_map = nullptr;
+    const lua::Parameters* unit_map = nullptr;
+    std::vector<std::string> calls;
+    std::string trace;
+    std::function<void()> during;
+
+    api::IScriptSystemArgs1* CreateArgs() override {
+        check(!live, "previous arguments still live");
+        live = true;
+        trace += 'C';
+        numbers.clear();
+        unit_map = nullptr;
+        player_map = nullptr;
+        return this;
+    }
+    void DestroyArgs(api::IScriptSystemArgs1* args) override {
+        check(live && args == this, "destroy the same arguments once");
+        trace += 'D';
+        live = false;
+    }
+    void Push(int number) override { numbers.push_back(number); trace += 'I'; }
+    void Push(const po::Parameters& map) override { player_map = &map; trace += 'P'; }
+    void Push(const lua::Parameters& map) override { unit_map = &map; trace += 'U'; }
+    bool HasGameCoreLock() override { trace += '?'; return held; }
+    void ReleaseGameCoreLock() override { check(held, "release"); trace += '-'; held = false; }
+    void GetGameCoreLock() override { check(!held, "reacquire"); trace += '+'; held = true; }
+    bool CallHook(const char* name, api::IScriptSystemArgs1* args, bool& value) override {
+        check(live && args == this && !value, "hook arguments and initial value");
+        trace += 'H';
+        calls.emplace_back(name);
+        if (during) during();
+        value = returned;
+        return called;
+    }
+};
+
+void utility() {
+    Host host;
+    bool value = false;
+    host.called = false;
+    host.returned = true;
+    check(!lua::Utility::CallHook(host, host, "ScenarioCommand_Study", host.CreateArgs(), value)
+          && value && host.held && host.queries == 3 && host.trace == "C?-H+", "restore lock even when dispatch fails");
+    host.DestroyArgs(&host);
+    value = false;
+    host.held = false;
+    host.called = true;
+    check(lua::Utility::CallHook(host, host, "ScenarioCommand_Study", host.CreateArgs(), value)
+          && value && !host.held && host.queries == 4 && host.trace.ends_with("DC?H"), "no ownership change without lock");
+    host.DestroyArgs(&host);
+}
+
+void player() {
+    Host host;
+    PlayerScript script(host);
+    po::Request request;
+    po::Parameters input{{0x7ab4c6ad, std::string{}, "OnStart"}, {77, po::Array{1, 2}}};
+    check(script.CanStart(true, &input) && script.CanStart(false, nullptr) &&
+          !script.MakeRequest(5, input, nullptr), "player preview and null request");
+    check(!script.TryScriptCallback("OnStart"), "absent player hook");
+    script.parameters = input;
+    check(!script.TryScriptCallback("OnStart") && host.trace.empty(), "empty name skips allocation");
+    input[0x7ab4c6ad] = std::string("OnPlayerCommandSetObjectState");
+    request.mode = 19;
+    check(script.MakeRequest(5, input, &request) && request.type == po::Operation::execute_script &&
+          request.mode == 19 && request.parameters == input, "copy player request and preserve mode");
+    input.clear();
+    script.Initialize(5, request);
+    request.parameters.clear();
+    check(script.TryScriptCallback("OnStart") && host.trace == "CIP?-H+D" &&
+          host.numbers == std::vector{5} && host.player_map == &script.parameters &&
+          std::get<po::Array>(host.player_map->at(77)) == po::Array{1, 2},
+          "player success overrides false hook result and preserves typed data");
+    host.called = false;
+    check(!script.TryScriptCallback("OnStart"), "failed player dispatch");
+    host.returned = true;
+    check(script.TryScriptCallback("OnStart"), "failed dispatch preserves hook output");
+    script.Start();
+    check(host.calls.size() == 4 && host.calls.back() == "OnPlayerCommandSetObjectState" &&
+          !host.live, "player start key");
+}
+
+struct Fixture : Host, ops::Effects {
+    c6::initialization::StartingUnit record{3, 2, 0xfffffffe};
+    c6::movement::Unit mover{};
+    c6::movement::Formation formation{};
+    ops::FormationState group{formation, {2, 3}, {}};
+    ops::Context context{record.owner, record.id, 1, -1, 10, 5, 6, true, true, true,
+                         false, false, true, true, 1, 1};
+    ops::PathCache cache;
+    ops::Manager manager{mover, record.operations, &cache, context, *this, &group};
+    cmd::Actor actor{manager, record};
+    std::vector<ops::Event> events;
+    Fixture() {
+        record.operations.location = {2, 3};
+        mover.remaining_q8 = 256;
+        mover.activity = ops::awake;
+        mover.formation = 2;
+    }
+    void Send(int owner, c6::movement::Id id, ops::Event event) override {
+        check(owner == record.owner && id == record.id, "event component");
+        trace += 'E';
+        events.push_back(event);
+    }
+    std::optional<bool> CanStartOperation(int, int, int) override { return {}; }
+    void ProcessPending() override {}
+    void UpdateEndTurnBlockingState(int) override {}
+};
+
+void command() {
+    using Script = GameCore::Unit::Commands::ExecuteScript;
+    Fixture f;
+    Script script(f);
+    cmd::Request request;
+    check(!script.CanStart(nullptr, request, true, nullptr), "null command actor");
+    script.Start(nullptr, request);
+    f.manager.formation = nullptr;
+    check(!script.CanStart(f.actor, request, false, nullptr), "command needs formation");
+    f.manager.formation = &f.group;
+    f.mover.activity = ops::sleep;
+    f.mover.remaining_q8 = 0;
+    check(script.CanStart(f.actor, request, true, nullptr), "command ignores activity and moves");
+    request.parameters = script.MakeParameters();
+    auto& p = dynamic_cast<Script::ClassParameters&>(*request.parameters);
+    script.Start(f.actor, request);
+    check(!p.modifiers && f.trace.empty(), "empty command name");
+    lua::Parameters typed;
+    typed.values[0x7ab4c6ad] = std::string("ScenarioCommand_Study");
+    typed.values[0xd98081f5] = std::string("ScenarioCommand_Minister");
+    typed.values[0x4e0f1ae7] = std::string("UNIT_SCOUT");
+    check(p.Read(typed), "read command");
+    typed.values.clear();
+    script.Start(f.actor, request);
+    check(f.calls.back() == "ScenarioCommand_Minister" && f.trace == "CIIU?-H+ED" &&
+          f.numbers == std::vector{3, -2} && f.unit_map == &p.kParameters &&
+          f.events == std::vector<ops::Event>{{cmd::command_started, 0x4d75cf01, 0,
+                                               static_cast<int>(MakeHash("UNIT_SCOUT"))}},
+          "PARAM_NAME takes precedence, report after relock before release");
+    cmd::Values input;
+    std::string name = "ScenarioCommand_Study";
+    input.strings[0xd98081f5] = {""};
+    input.strings[0x7ab4c6ad] = {name};
+    input.scalars[0x4e0f1ae7] = -9;
+    input.arrays[10] = {1, -1};
+    check(script.MakeRequest(input, request), "command request adapter");
+    name.clear();
+    f.returned = true;
+    script.Start(f.actor, request);
+    check(f.calls.back() == "ScenarioCommand_Study" && f.events.back().first == 1 &&
+          f.events.back().second == -9 &&
+          std::get<po::Array>(f.unit_map->values.at(10)).back() == UINT32_MAX,
+          "fallback owns name and retains signed argument bits");
+    f.called = false;
+    script.Start(f.actor, request);
+    check(f.events.size() == 2 && !f.live, "failed dispatch suppresses command report");
+    f.called = true;
+    input.scalars.clear();
+    input.strings[0x7ab4c6ad] = {"ScenarioCommand_Study"};
+    script.MakeRequest(input, request);
+    script.Start(f.actor, request);
+    check(f.events.back().second == 0, "missing number defaults to zero");
+}
+
+void operation() {
+    Fixture f;
+    c6::test::ConstructionFixture world;
+    world.game.local_observer = 3;
+    c6::unit_operations::Definitions definitions({{0xa590ba46}});
+    c6::unit_operations::Registry registry(definitions);
+    auto handler = std::make_unique<OperationScript>(f, world.game);
+    auto& script = *handler;
+    check(script.GetOperationHash() == 0xa590ba46 && registry.Register(std::move(handler)),
+          "register one handler with its native hash");
+    f.context.registry = &registry;
+    ops::Node node;
+    node.runtime_id = 0;
+    check(!script.CanStart(nullptr, node, {}, false), "null operation actor");
+    f.manager.formation = nullptr;
+    check(!script.CanStart(f.manager, node, {}, true), "operation requires formation");
+    f.manager.formation = &f.group;
+    f.mover.activity = ops::sleep;
+    check(!script.CanStart(f.manager, node, {}, true), "human must be awake");
+    f.context.unit_human = false;
+    check(script.CanStart(f.manager, node, {}, false), "AI bypasses activity");
+    f.mover.remaining_q8 = 0;
+    check(!script.CanStart(f.manager, node, {}, true), "AI still needs movement");
+    f.mover.remaining_q8 = 256;
+    f.context.unit_human = true;
+    f.mover.activity = ops::awake;
+    check(script.CanStart(f.manager, node, {}, false), "awake human");
+    node.parameters = script.MakeParameters();
+    auto* p = script.EditParameters(node.parameters.get());
+    check(!p->modifiers && script.GetParameters(p) == p && !script.EditParameters(nullptr) &&
+          !script.GetParameters(nullptr), "operation parameter views");
+    check(!script.TryScriptCallback(f.manager, node, "OnStart"), "missing operation key");
+    lua::Parameters input;
+    input.values[0x7ab4c6ad] = std::string{};
+    check(p->Read(input) && !script.TryScriptCallback(f.manager, node, "OnStart") &&
+          f.trace.empty(), "empty operation hook");
+    input.values[0x7ab4c6ad] = std::string("start");
+    input.values[0x9fa25682] = std::string("update");
+    input.values[0xfabe78af] = std::string("complete");
+    input.values[0x4834943e] = 2u;
+    check(p->Read(input), "read typed operation");
+    input.values.clear();
+    f.during = [&] { f.record.operations.location = {4, 5}; };
+    check(!script.TryScriptCallback(f.manager, node, "OnStart") && f.trace == "CIIUHED" &&
+          f.unit_map == &p->kParameters && f.numbers == std::vector{3, -2} &&
+          f.events.front().location == c6::PlotCoord{4,5} &&
+          static_cast<unsigned>(f.events.front().type) == 0xb6b48d9c,
+          "direct hook preserves false and reports current location before releasing arguments");
+    f.returned = true;
+    f.called = false;
+    check(script.TryScriptCallback(f.manager, node, "OnStart") && f.events.size() == 1,
+          "dispatch status gates reporting separately from return value");
+    f.called = true;
+    world.game.local_observer = 1;
+    ops::StartData start;
+    start.remove = true;
+    script.Start(f.manager, node, start);
+    check(start.remove && f.calls.back() == "start" && f.events.size() == 1,
+          "hidden owner suppresses report");
+    ops::ProcessingData data;
+    data.action = true;
+    check(!script.Update(f.manager, node, data) && f.calls.back() == "update" && data.action,
+          "update returns base result");
+    data.done = true;
+    check(!script.CheckComplete(f.manager, node, data) && !data.done && data.segment_done &&
+          !script.TurnStartCheck(nullptr), "first segment and tick");
+    check(!script.CheckComplete(f.manager, node, data) && !data.done, "one tick short");
+    f.record.operations.queue.push_back(node);
+    c6::TurnUnit turn{f.mover, f.record.health, f.record.operations};
+    c6::UnitStart pass;
+    pass.actors.emplace(f.record.id, c6::UnitStartActor{turn, f.manager});
+    pass.TurnStartCheck(f.record.id);
+    check(f.record.operations.queue.size() == 1, "registered handler tick retains front");
+    f.mover.activity = ops::operation;
+    world.game.local_observer = 1000;
+    f.during = [&] { check(data.done && f.mover.activity == ops::operation, "done before hook"); };
+    check(!script.CheckComplete(f.manager, node, data) && data.done && data.segment_done &&
+          f.mover.activity == ops::awake && f.calls.back() == "complete" &&
+          f.trace.ends_with("CIIUHEDE") && f.events.back().type == ops::EventType::activity,
+          "completion preserves segment flag, reports and releases before waking");
+    f.during = {};
+    const auto count = f.calls.size();
+    for (auto duration : {0u, UINT32_MAX, 1u}) {
+        c6::unit_operations::Arguments args;
+        if (duration != 1) args.emplace(0x4834943e, duration);
+        check(p->Read(args), "scalar operation input");
+        script.Start(f.manager, node, start);
+        script.TurnStartCheck(&f.manager);
+        data = {};
+        check(!script.CheckComplete(f.manager, node, data) && !data.done &&
+              data.segment_done && f.calls.size() == count, "zero, negative or absent duration");
+    }
+}
+} // namespace
+
+int main() {
+    utility();
+    player();
+    command();
+    operation();
+}
