@@ -3,6 +3,7 @@
 #include "Platform/Job.hpp"
 #include "XP2/Types.hpp"
 
+#include <cstddef>
 #include <memory>
 
 namespace Simulation {
@@ -38,6 +39,22 @@ private:
 } // namespace Platform
 
 namespace Simulation {
+
+struct JobList;
+
+// Scope one submitting caller's additions through RunJobs. Destruction
+// cancels any still-queued additions before their borrowed jobs go away.
+class JobSubmission {
+public:
+    explicit JobSubmission(Platform::JobListHandle) noexcept;
+    JobSubmission(const JobSubmission&) = delete;
+    JobSubmission& operator=(const JobSubmission&) = delete;
+    ~JobSubmission();
+
+private:
+    JobList& list;
+    std::size_t previous;
+};
 
 // GlobalAi::Initialize and Uninitialize are still pending. Own their host
 // list for the lifetime of each standalone AI instance.

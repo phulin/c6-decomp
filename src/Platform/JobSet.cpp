@@ -39,6 +39,15 @@ struct JobList {
     std::vector<std::unique_ptr<Platform::JobTask>> tasks;
 };
 
+JobSubmission::JobSubmission(Platform::JobListHandle handle) noexcept
+    : list(*reinterpret_cast<JobList*>(handle)), previous(list.tasks.size()) {}
+
+JobSubmission::~JobSubmission() {
+    // SpawnList takes the entire list even on a partial launch failure.
+    // Only shrink a list that still contains our unspawned tasks.
+    while (list.tasks.size() > previous) list.tasks.pop_back();
+}
+
 struct JobArena {
     std::vector<std::future<void>> workers;
 };

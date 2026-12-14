@@ -58,6 +58,7 @@
 #include "GameCore/Interfaces/Functions.hpp"
 
 #include <future>
+#include <new>
 #include <source_location>
 #include <thread>
 
@@ -718,6 +719,19 @@ void JobDispatch() {
         check(ai.AreJobsRunning() && !engine.held);
     };
     ai.SubmitJob(first, name);
+    // A later submission can fail before it appends a task. Unwind both
+    // borrowed jobs, preserving the earlier caller's queued work.
+    Job third;
+    try {
+        Simulation::JobSubmission submission(ai.m_aiJobList);
+        ai.SubmitJob(second, name);
+        ai.SubmitJob(third, name);
+        check(JobDispatchTest::queued(second, ai.m_aiJobs, name) &&
+              JobDispatchTest::queued(third, ai.m_aiJobs, name));
+        throw std::bad_alloc{};
+    } catch (const std::bad_alloc&) {
+        check(JobDispatchTest::detached(second) && JobDispatchTest::detached(third));
+    }
     ai.WaitForJobs(); // An unspawned list stays queued.
     check(!ai.AreJobsRunning() && !first.runs && JobDispatchTest::queued(first, ai.m_aiJobs, name));
     ai.RunJobs();
@@ -741,8 +755,11 @@ void JobDispatch() {
     first.body = [] { throw std::logic_error("worker"); };
     second.body = [] {};
     ai.SubmitJob(first, name);
-    ai.SubmitJob(second, name);
-    ai.RunJobs();
+    {
+        Simulation::JobSubmission submission(ai.m_aiJobList);
+        ai.SubmitJob(second, name);
+        ai.RunJobs();
+    }
     try {
         ai.WaitForJobs();
         check(false);

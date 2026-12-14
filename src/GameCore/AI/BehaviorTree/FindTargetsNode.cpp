@@ -14,6 +14,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "Platform/JobSet.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -37,12 +38,15 @@ ACTION_STATE FindTargetsNode::Update(NodeData& data, ACTION_STATE, bool, const P
     auto& ai = manager.game->GetGlobalAi();
     std::vector<NearestCityJob> jobs;
     jobs.reserve(ids.size());
-    for (auto id : ids) {
-        auto& job = jobs.emplace_back();
-        job.Initialize(owner, id, DistrictTypes{-1});
-        ai.SubmitJob(job, "Nearest City Search");
+    {
+        Simulation::JobSubmission submission(ai.m_aiJobList);
+        for (auto id : ids) {
+            auto& job = jobs.emplace_back();
+            job.Initialize(owner, id, DistrictTypes{-1});
+            ai.SubmitJob(job, "Nearest City Search");
+        }
+        ai.RunJobs();
     }
-    ai.RunJobs();
     ai.WaitForJobs();
 
     FixedPointT<8> bestValue(0);
