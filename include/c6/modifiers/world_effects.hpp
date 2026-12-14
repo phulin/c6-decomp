@@ -7,6 +7,8 @@
 
 namespace c6 { struct GrowthBuilding; }
 namespace c6::religion { struct FoundingEffects; }
+namespace c6::spy_operations { struct CityMissionRules; }
+namespace c6::trade { struct Manager; }
 namespace c6::world { struct Effects; }
 namespace c6::archaeology { struct World; }
 namespace c6::climate { struct Manager; }
@@ -30,6 +32,11 @@ struct WorldBindings {
     std::span<const GameCore::Definition::HeroClass* const> hero_classes{};
 
     religion::FoundingEffects* founding_effects = nullptr;
+
+    std::span<const GameCore::Definition::Governor* const> governors{};
+    std::span<const GameCore::Definition::Policy* const> policies{};
+    const spy_operations::CityMissionRules* spy_rules = nullptr;
+    trade::Manager* trade = nullptr;
 
     initialization::Player* EditSubject(const initialization::Player&) const;
     std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);

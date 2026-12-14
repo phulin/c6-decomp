@@ -9,18 +9,15 @@ class AdjustPlayerScienceVP : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23d4b50
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23d4be0
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23d4c20
-    virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x2437fc0
-    virtual ~AdjustPlayerScienceVP();
-    // XP2 declaration 0x2603bb0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
+    ~AdjustPlayerScienceVP() override;
+    explicit AdjustPlayerScienceVP(c6::modifiers::WorldBindings&);
 private:
-    GameCore::FixedPoint m_xAmount;  // 0x8
+    std::int32_t amount_q8 = 0;
 };
 
 } // namespace GameEffects::Effects

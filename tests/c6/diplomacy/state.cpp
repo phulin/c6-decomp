@@ -1,3 +1,6 @@
+#include "GameEffects/Effects/DiplomacyConvertCity.hpp"
+#include "GameEffects/Effects/DiplomacyCulturalId.hpp"
+#include "GameEffects/Effects/DiplomacyTension.hpp"
 #include "c6/diplomacy/state.hpp"
 
 #include "c6/city_transfer/city_transfer.hpp"
@@ -76,6 +79,71 @@ struct Fixture : test::ConstructionFixture, skip_turn::Effects {
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Int) override {}
 };
+
+void city_scores() {
+    Fixture f;
+    f.sessions.players[0].ai = true;
+    f.sessions.players[1].alive = true;
+    f.relations.SetHasMet(0, 1, 1);
+    using modifiers::Object;
+    Object owner = std::make_shared<modifiers::ModifierObject>(5);
+    Object subject = std::make_shared<modifiers::ModifierObject>(8);
+    DiplomacyEffectContext context{f.relations, [&](const Object& object) {
+        return object == owner ? &f.owner : object == subject ? &f.players[1] : nullptr;
+    }};
+    modifiers::SimpleModifierDefinition definition;
+    definition.id = "AGENDA_SPIRIT_OF_TUCAPEL";
+    GameEffects::Effects::DiplomacyCulturalId culture;
+    check(culture.Initialize(context, owner, definition, {}) && !culture.SupportsRemove(), "city defaults");
+    auto score = culture.Bind();
+    score.before_update(10);
+    auto& board = f.owner.EditBlackboard();
+    f.state.stats[0] = nullptr;
+    f.observations.history.annexed = 6;
+    f.observations.history.revolted = 2;
+    check(!score.apply({}, 10) && score.apply(subject, 10) && culture.GetCurrentValue(1) == 9,
+          "subject annexations less revolts capped at three");
+    f.observations.history.revolted = 7;
+    check(score.apply(subject, 10) && !board.trackers[1][10].IsActive(), "zero net gain deactivates");
+    DiplomacyArguments args;
+    args.city_gain_lower_bound = -2 * 256;
+    args.score_per_city = 2 * 256 + 99;
+    check(culture.Initialize(context, owner, definition, args) && score.apply(subject, 10) &&
+          culture.GetCurrentValue(1) == -2 && score.remove(subject, 10) && !board.trackers[1][10].IsActive(),
+          "signed net loss and explicit removal");
+
+    GameEffects::Effects::DiplomacyTension tension;
+    f.relations.ChangeTensionScore(1, 0, 4, 15);
+    args.reduction_turns = 2 * 256;
+    check(tension.Initialize(context, owner, definition, args) && !tension.SupportsRemove(), "tension");
+    auto pulse = tension.Bind();
+    pulse.before_update(11);
+    check(pulse.apply(subject, 11) && tension.GetCurrentValue(1) == 4 && !board.trackers[1][11].IsActive() &&
+          pulse.remove(subject, 11), "tension applies symmetric score then immediately deactivates");
+
+    GameEffects::Effects::DiplomacyConvertCity conversion;
+    trade::Manager trade(f.map);
+    f.relations.trade = &trade;
+    const trade::CityID a{0, 1}, b{1, 2};
+    trade.cities.push_back({a});
+    trade.cities.push_back({b});
+    check(conversion.Initialize(context, owner, definition, {}) && !conversion.SupportsRemove(), "conversion");
+    auto penalty = conversion.Bind();
+    penalty.before_update(12);
+    check(penalty.apply(subject, 12) && !conversion.GetCurrentValue(1), "no route has zero penalty");
+    trade::Route route;
+    route.Initialize(1, 1, {1, 1}, b, a, 1);
+    trade.graph.AddPath(b, a, {0, 1});
+    trade.graph.AddRoute(b, a, route);
+    check(penalty.apply(subject, 12) && conversion.GetCurrentValue(1) == 2 &&
+          penalty.remove(subject, 12) && board.trackers[1][12].IsActive(), "inbound route and inert removal");
+    args.conversion_penalty = -257;
+    route.Initialize(2, 1, {0, 2}, a, b, 1);
+    trade.graph.AddPath(a, b, {1, 0});
+    trade.graph.AddRoute(a, b, route);
+    check(conversion.Initialize(context, owner, definition, args) && penalty.apply(subject, 12) &&
+          conversion.GetCurrentValue(1) == -2 && !f.gameplay.calls, "signed penalty once across both directions");
+}
 
 void lifecycle() {
     Fixture f;
@@ -594,6 +662,7 @@ void expulsion() {
 } // namespace
 
 int main() try {
+    city_scores();
     lifecycle();
     conflict_events();
     player_reset();

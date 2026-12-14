@@ -1,3 +1,11 @@
+#include "GameEffects/Effects/AdjustAnyonePlunderFavor.hpp"
+#include "GameEffects/Effects/AdjustAnyoneTradeToFavor.hpp"
+#include "GameEffects/Effects/AdjustDisablePatronage.hpp"
+#include "GameEffects/Effects/AdjustGovernorUseFavor.hpp"
+#include "GameEffects/Effects/AdjustPlayerBanPolicy.hpp"
+#include "GameEffects/Effects/AdjustPlayerNoOccupationPenalties.hpp"
+#include "GameEffects/Effects/AdjustPlayerScienceVP.hpp"
+#include "GameEffects/Effects/TradeRouteCancel.hpp"
 #include "GameEffects/Effects/AddBelief.hpp"
 #include "GameEffects/Effects/AdjustGameRealismSetting.hpp"
 #include "GameEffects/Effects/ActivateVolcanoes.hpp"
@@ -60,6 +68,22 @@ initialization::Player* WorldBindings::EditSubject(const initialization::Player&
 }
 
 std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::string_view name) {
+    if (name == GameEffects::Effects::AdjustAnyonePlunderFavor::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustAnyonePlunderFavor>(*this); });
+    if (name == GameEffects::Effects::AdjustAnyoneTradeToFavor::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustAnyoneTradeToFavor>(*this); });
+    if (name == GameEffects::Effects::AdjustDisablePatronage::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustDisablePatronage>(*this); });
+    if (name == GameEffects::Effects::AdjustGovernorUseFavor::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustGovernorUseFavor>(*this); });
+    if (name == GameEffects::Effects::AdjustPlayerBanPolicy::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerBanPolicy>(*this); });
+    if (name == GameEffects::Effects::AdjustPlayerNoOccupationPenalties::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerNoOccupationPenalties>(*this); });
+    if (name == GameEffects::Effects::AdjustPlayerScienceVP::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerScienceVP>(*this); });
+    if (name == GameEffects::Effects::TradeRouteCancel::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::TradeRouteCancel>(*this); });
     if (name == GameEffects::Effects::AddBelief::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AddBelief>(*this); });
     if (name == GameEffects::Effects::ActivateVolcanoes::GetTypeName())

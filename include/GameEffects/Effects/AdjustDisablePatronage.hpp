@@ -9,17 +9,14 @@ class AdjustDisablePatronage : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23a4830
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23a48d0
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23a48f0
-    virtual bool Remove(GameEffects::PlayerReference object);
-    virtual bool SupportsRemove() const;
-    // XP2 declaration 0x2435da0
-    virtual ~AdjustDisablePatronage();
-    // XP2 declaration 0x25813d0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
+    bool SupportsRemove() const override;
+    ~AdjustDisablePatronage() override;
+    explicit AdjustDisablePatronage(c6::modifiers::WorldBindings&);
 private:
     bool m_bDisable;  // 0x8
     GameCore::YieldTypes m_Yield;  // 0xc

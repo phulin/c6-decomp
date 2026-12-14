@@ -9,17 +9,14 @@ class AdjustPlayerBanPolicy : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23d2a40
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23d2ab0
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23d2ad0
-    virtual bool Remove(GameEffects::PlayerReference object);
-    virtual bool SupportsRemove() const;
-    // XP2 declaration 0x2437ca0
-    virtual ~AdjustPlayerBanPolicy();
-    // XP2 declaration 0x25fb990
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
+    bool SupportsRemove() const override;
+    ~AdjustPlayerBanPolicy() override;
+    explicit AdjustPlayerBanPolicy(c6::modifiers::WorldBindings&);
 private:
     GameCore::PolicyTypes m_ePolicy;  // 0x8
 };

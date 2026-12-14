@@ -285,8 +285,9 @@ void TestTitles() {
     m.society = 5;
     check(!m.CanEverAppointGovernor(1), "different society");
     m.society = 4;
-    m.target = 1;
-    m.favor = 3;
+    m.SetTargetGovernor(1);
+    m.ChangeDiplomaticFavor(5);
+    m.ChangeDiplomaticFavor(-2);
     Int favor = 0;
     m.events.change_favor = [&](Int n, bool flag) { check(flag, "favor flag"); favor += n; };
     check(m.AppointGovernor(1) && favor == 6 && m.HasGovernor(1) && !m.AppointGovernor(1),
@@ -918,8 +919,6 @@ int main() {
 
 // XP2 test 0x2a37710 Instance::toString
 
-// XP2 test 0x242bd00 Governors::SetTargetGovernor
-// XP2 test 0x242bd30 Governors::ChangeDiplomaticFavor
 // XP2 test 0x2b09560 Governors::Create
 // XP2 test 0x2b095d0 Governors::Governors
 // XP2 test 0x2b09880 Governors::~Governors

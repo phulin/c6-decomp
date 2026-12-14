@@ -9,16 +9,13 @@ class AdjustAnyoneTradeToFavor : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23cdc10
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23cdca0
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23cdcc0
-    virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x2437470
-    virtual ~AdjustAnyoneTradeToFavor();
-    // XP2 declaration 0x25e5ef0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
+    ~AdjustAnyoneTradeToFavor() override;
+    explicit AdjustAnyoneTradeToFavor(c6::modifiers::WorldBindings&);
 private:
     int m_iAmount;  // 0x8
 };

@@ -1,6 +1,30 @@
 #include "GameEffects/Effects/AdjustPlayerBanPolicy.hpp"
 
+#include "c6/initialization/initialization.hpp"
+#include "GameCore/Definition/policy.hpp"
+#include "c6/quests/upkeep.hpp"
+#include "c6/city_transfer/city_transfer.hpp"
+
 namespace GameEffects::Effects {
+
+namespace {
+bool set_ban(c6::initialization::Player* player, int policy, bool banned) {
+    if (!player) return false;
+    if (auto* upkeep = player->active_upkeep(); upkeep && upkeep->culture_turn.policies) {
+        auto& turn = upkeep->culture_turn;
+        turn.policies->SetPolicyBanned(policy, banned, turn.policy_signal);
+        return true;
+    }
+    auto* state = player->roster ? &player->roster->grants : nullptr;
+    if (!state && player->game && player->game->grants) {
+        auto& players = player->game->grants->players;
+        if (auto it = players.find(player->GetID()); it != players.end()) state = &it->second;
+    }
+    if (!state || &state->culture != player->EditCulture()) return false;
+    state->policies.SetPolicyBanned(policy, banned, state->policy_observer);
+    return true;
+}
+} // namespace
 
 // Linux XP2 RVA 0x23d2a20
 const char* AdjustPlayerBanPolicy::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BAN_POLICY"; }
@@ -8,74 +32,22 @@ const char* AdjustPlayerBanPolicy::GetTypeName() { return "EFFECT_ADJUST_PLAYER_
 // Linux XP2 RVA 0x23d2a30
 void AdjustPlayerBanPolicy::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x23d2a40
-bool AdjustPlayerBanPolicy::Initialize(const GameEffects::EffectParameters & parameters) {
-    /* XP2 assembly
-    0x23d2a40: push   rbx
-    0x23d2a41: sub    rsp,0x30
-    0x23d2a45: mov    rbx,rdi
-    0x23d2a48: lea    rdi,[rsp+0x10]
-    0x23d2a4d: call   1eb32b0 <GameEffects::ArgumentProcessor::ArgumentProcessor(GameEffects::EffectParameters const&)@plt>
-    0x23d2a52: lea    rsi,[rip+0xa4434e]        # 2e16da7 <typeinfo name for GameCore::AI::UnitTypeRequirement::UnitTypeData+0x337>
-    0x23d2a59: mov    rdi,rsp
-    0x23d2a5c: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x23d2a61: call   1e958b0 <GameCore::Definitions::GetPolicyDefinitions()@plt>
-    0x23d2a66: mov    rsi,QWORD PTR [rsp]
-    0x23d2a6a: mov    rdx,QWORD PTR [rsp+0x8]
-    0x23d2a6f: lea    rdi,[rsp+0x10]
-    0x23d2a74: mov    r8d,0xffffffff
-    0x23d2a7a: mov    rcx,rax
-    0x23d2a7d: call   1eba490 <unsigned int GameEffects::ArgumentProcessor::GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy> >(eastl::basic_string_view<char>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy> const&, unsigned int) const@plt>
-    0x23d2a82: mov    DWORD PTR [rbx+0x8],eax
-    0x23d2a85: lea    rdi,[rsp+0x10]
-    0x23d2a8a: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x23d2a8f: mov    al,0x1
-    0x23d2a91: add    rsp,0x30
-    0x23d2a95: pop    rbx
-    0x23d2a96: ret
-    0x23d2a97: mov    rbx,rax
-    0x23d2a9a: lea    rdi,[rsp+0x10]
-    0x23d2a9f: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x23d2aa4: mov    rdi,rbx
-    0x23d2aa7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x23d2a40);
+// Linux XP2 RVA 0x23d2a40
+bool AdjustPlayerBanPolicy::Initialize(const c6::modifiers::Definition& definition) {
+    c6::modifiers::ArgumentProcessor args(definition, context);
+    args.functions = data_.functions;
+    m_ePolicy = GameCore::PolicyTypes(args.GetDefinitionIndex("PolicyType", data_.policies, UINT32_MAX));
+    return true;
 }
 
-// XP2 pending 0x23d2ab0
-bool AdjustPlayerBanPolicy::Apply(GameEffects::PlayerReference object) {
-    /* XP2 assembly
-    0x23d2ab0: push   rbx
-    0x23d2ab1: mov    rbx,rdi
-    0x23d2ab4: mov    rdi,rsi
-    0x23d2ab7: call   1ebd660 <GameCore::Player::Instance::EditCulture()@plt>
-    0x23d2abc: mov    esi,DWORD PTR [rbx+0x8]
-    0x23d2abf: mov    edx,0x1
-    0x23d2ac4: mov    rdi,rax
-    0x23d2ac7: call   1e7d2a0 <GameCore::Player::Culture::SetPolicyBanned(GameCore::PolicyTypes, bool)@plt>
-    0x23d2acc: mov    al,0x1
-    0x23d2ace: pop    rbx
-    0x23d2acf: ret
-    */
-    xp2::unimplemented(0x23d2ab0);
+// Linux XP2 RVA 0x23d2ab0
+bool AdjustPlayerBanPolicy::Apply(const Player& subject) {
+    return set_ban(data_.EditSubject(subject), int(m_ePolicy), true);
 }
 
-// XP2 pending 0x23d2ad0
-bool AdjustPlayerBanPolicy::Remove(GameEffects::PlayerReference object) {
-    /* XP2 assembly
-    0x23d2ad0: push   rbx
-    0x23d2ad1: mov    rbx,rdi
-    0x23d2ad4: mov    rdi,rsi
-    0x23d2ad7: call   1ebd660 <GameCore::Player::Instance::EditCulture()@plt>
-    0x23d2adc: mov    esi,DWORD PTR [rbx+0x8]
-    0x23d2adf: xor    edx,edx
-    0x23d2ae1: mov    rdi,rax
-    0x23d2ae4: call   1e7d2a0 <GameCore::Player::Culture::SetPolicyBanned(GameCore::PolicyTypes, bool)@plt>
-    0x23d2ae9: mov    al,0x1
-    0x23d2aeb: pop    rbx
-    0x23d2aec: ret
-    */
-    xp2::unimplemented(0x23d2ad0);
+// Linux XP2 RVA 0x23d2ad0
+bool AdjustPlayerBanPolicy::Remove(const Player& subject) {
+    return set_ban(data_.EditSubject(subject), int(m_ePolicy), false);
 }
 
 // Linux XP2 RVA 0x23d2af0
@@ -83,32 +55,11 @@ bool AdjustPlayerBanPolicy::SupportsRemove() const {
     return true;
 }
 
-// XP2 pending 0x2437ca0
-AdjustPlayerBanPolicy::~AdjustPlayerBanPolicy() {
-    /* XP2 assembly
-    0x2437ca0: push   rbx
-    0x2437ca1: mov    rbx,rdi
-    0x2437ca4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437ca9: mov    rdi,rbx
-    0x2437cac: pop    rbx
-    0x2437cad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2437ca0);
-}
+// Linux XP2 RVA 0x2437ca0
+AdjustPlayerBanPolicy::~AdjustPlayerBanPolicy() = default;
 
-// XP2 pending 0x25fb990
-void AdjustPlayerBanPolicy::Construct() {
-    /* XP2 assembly
-    0x25fb990: push   rbx
-    0x25fb991: mov    rbx,rdi
-    0x25fb994: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25fb999: mov    rax,QWORD PTR [rip+0x151b7e8]        # 3b17188 <vtable for GameEffects::Effects::AdjustPlayerBanPolicy+0xbc740>
-    0x25fb9a0: add    rax,0x10
-    0x25fb9a4: mov    QWORD PTR [rbx],rax
-    0x25fb9a7: pop    rbx
-    0x25fb9a8: ret
-    */
-    xp2::unimplemented(0x25fb990);
-}
+// Linux XP2 RVA 0x25fb990
+AdjustPlayerBanPolicy::AdjustPlayerBanPolicy(c6::modifiers::WorldBindings& bindings)
+    : PlayerEffect(bindings) {}
 
 } // namespace GameEffects::Effects

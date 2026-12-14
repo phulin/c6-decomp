@@ -9,16 +9,13 @@ class AdjustPlayerNoOccupationPenalties : public GameEffects::Effects::PlayerEff
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x234f520
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x234f590
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x234f5b0
-    virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x2432210
-    virtual ~AdjustPlayerNoOccupationPenalties();
-    // XP2 declaration 0x2498da0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
+    ~AdjustPlayerNoOccupationPenalties() override;
+    explicit AdjustPlayerNoOccupationPenalties(c6::modifiers::WorldBindings&);
 private:
     bool m_bNoPenalties;  // 0x8
 };

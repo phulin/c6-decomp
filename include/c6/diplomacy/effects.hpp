@@ -47,6 +47,8 @@ struct DiplomacyArguments {
     std::string effect_type = "NONE";
     Int max_effect_magnitude = 10 * 256, amount_per_incident = 5 * 256, turns_to_fade = 30 * 256;
     Int random_range = 3 * 256, difficulty_offset = 0;
+    Int conversion_penalty = 2 * 256;
+    Int city_gain_upper_bound = 3 * 256, city_gain_lower_bound = 0, score_per_city = 3 * 256;
     Int trade_bonus = 2 * 256, no_trade_penalty = 0;
     bool bonus_per_route = false, only_inbound_trade = false;
     std::optional<Int> lower_limit{};

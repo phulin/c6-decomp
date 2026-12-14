@@ -679,10 +679,8 @@ struct Governors {
     void OnGovernorRemovedFromCity(Instance& g, Site& city) { OnGovernorRemovedFromCity(&g, &city); }
 
 public:
-    // XP2 declaration 0x242bd00
-    void SetTargetGovernor(GameCore::GovernorTypes eGovernor);
-    // XP2 declaration 0x242bd30
-    void ChangeDiplomaticFavor(int iDelta);
+    void SetTargetGovernor(Int type);
+    void ChangeDiplomaticFavor(Int delta);
     // XP2 declaration 0x2b09560
     static GameCore::Player::Governors * Create();
     // XP2 declaration 0x2b095d0

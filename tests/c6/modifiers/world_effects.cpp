@@ -1,3 +1,8 @@
+#include "GameCore/Definition/policy.hpp"
+#include "c6/modifiers/events/objects/trade_route.hpp"
+#include "c6/great_people/great_grants.hpp"
+#include "c6/governors/governors.hpp"
+#include "c6/spy_operations.hpp"
 #include "GameEffects/Effects/AddBelief.hpp"
 #include "unit_owner_fixture.hpp"
 #include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
@@ -364,6 +369,129 @@ void district_charges() {
           !owner.project_percent && !owner.wonder_percent && !f.gameplay.calls, "stacked build charges");
 }
 
+Effect create_effect(WorldFixture& f, std::string_view name, ModifierArguments args = {}) {
+    auto factory = f.bindings.Factory(77, name);
+    check(factory.has_value(), "governance factory");
+    auto effect = factory->create(definition(std::move(args)), f.world);
+    check(effect && !effect->apply(f.invalid, 3) && !effect->remove(f.invalid, 3), "require typed subject");
+    return *effect;
+}
+
+void governance_effects() {
+    WorldFixture f;
+    f.policies.policies.resize(2);
+    city_transfer::World world{f.cities};
+    city_transfer::Player player{world, 0};
+    city_transfer::Roster roster{player};
+    auto& owner = roster.grants;
+    influence::PlayerInfluence influence;
+    PlayerResources resources{Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, resources};
+    roster.manager.upkeep = &upkeep;
+
+    auto occupation = create_effect(f, "EFFECT_ADJUST_PLAYER_NO_OCCUPATION_PENALTIES");
+    auto inverse = create_effect(f, "EFFECT_ADJUST_PLAYER_NO_OCCUPATION_PENALTIES", {{"NoPenalties", "false"}});
+    const auto& diplomacy = world.diplomacy[0];
+    check(occupation.apply(f.player, 1) && diplomacy.IsNoOccupationPenalties() &&
+          inverse.apply(f.player, 2) && !diplomacy.IsNoOccupationPenalties() &&
+          inverse.remove(f.player, 2) && diplomacy.IsNoOccupationPenalties() &&
+          occupation.remove(f.player, 1) && !diplomacy.IsNoOccupationPenalties(),
+          "occupation removal writes inverse to transfer diplomacy");
+
+    GameCore::Definition::Policy card;
+    card.SetPolicyType("POLICY_DISCIPLINE");
+    card.SetCollectionIndex(1);
+    const GameCore::Definition::Policy* cards[]{&card};
+    f.bindings.policies = cards;
+    auto ban = create_effect(f, "EFFECT_ADJUST_PLAYER_BAN_POLICY", {{"PolicyType", "POLICY_DISCIPLINE"}});
+    auto unknown = create_effect(f, "EFFECT_ADJUST_PLAYER_BAN_POLICY");
+    policies::PlayerPolicies current(f.policies);
+    upkeep.culture_turn.policies = &current;
+    current.slots = {{0, 1}};
+    current.SetPolicyActive(1, true);
+    current.SetPolicyChangeMade(true, 25);
+    int removals = 0;
+    upkeep.culture_turn.policy_signal = [&](const auto& state, auto signal, int id) {
+        check(signal == policies::Signal::PolicyRemoved && id == 1 && state.IsPolicyBanned(1) &&
+              state.GetSlotPolicy(0) == -1, "signal after active policy cleared");
+        ++removals;
+    };
+    check(unknown.apply(f.player, 1) && current.IsPolicyActive(1) && ban.apply(f.player, 1) &&
+          !current.IsPolicyActive(1) && !current.PolicyChangeMade(25) && current.IsPolicyBanned(1) &&
+          !owner.policies.IsPolicyBanned(1) && ban.remove(f.player, 1) && !current.IsPolicyBanned(1) &&
+          current.GetSlotPolicy(0) == -1 && removals == 1, "unban leaves slot empty");
+    upkeep.culture_turn.policies = nullptr;
+    check(ban.apply(f.player, 1) && owner.policies.IsPolicyBanned(1) && ban.remove(f.player, 1),
+          "fallback to current roster culture");
+
+    great_people::GreatPeople people;
+    score::Eras scores;
+    eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
+    great_people::GreatGrants grants{f.grants, eras, f.defs};
+    people.grants = &grants;
+    great_people::GreatPeoplePoints points{people, nullptr};
+    upkeep.great_people.emplace(points, f.defs.types);
+    const std::string yields[]{"", "", "YIELD_GOLD", "", "", "YIELD_FAITH"};
+    f.bindings.yield_types = yields;
+    auto gold = create_effect(f, "EFFECT_ADJUST_DISABLE_PATRONAGE", {{"YieldType", "YIELD_GOLD"}, {"Disable", "true"}});
+    auto faith = create_effect(f, "EFFECT_ADJUST_DISABLE_PATRONAGE", {{"YieldType", "YIELD_FAITH"}});
+    check(gold.apply(f.player, 1) && faith.apply(f.player, 2) && points.IsNoPatronageWith(2) &&
+          !points.IsNoPatronageWith(5) && gold.remove(f.player, 1) && faith.remove(f.player, 2) &&
+          !points.IsNoPatronageWith(2) && points.IsNoPatronageWith(5), "independent inverse patronage flags");
+
+    congress::Player congress{};
+    congress.id = 0;
+    stats::Stats stats{owner.treasury, congress, {}, {}, {}};
+    auto science = create_effect(f, "EFFECT_ADJUST_PLAYER_SCIENCE_VICTORY_POINTS", {{"Amount", "1.75"}});
+    check(!science.apply(f.player, 1), "unbound statistics");
+    upkeep.stats = &stats;
+    std::vector<int> totals;
+    stats.science_changed = [&](int id) {
+        check(id == 0, "science event owner");
+        totals.push_back(stats.GetScienceVictoryPoints());
+    };
+    auto zero = create_effect(f, "EFFECT_ADJUST_PLAYER_SCIENCE_VICTORY_POINTS");
+    check(zero.apply(f.player, 1) && science.apply(f.player, 1) && science.remove(f.player, 1) &&
+          totals == std::vector<int>{448, 0}, "immediate fractional points and reports after each change");
+
+    governors::Rules rules;
+    rules.governors.resize(2);
+    auto& row = rules.governors[1];
+    row.SetGovernorType("GOVERNOR_THE_BUILDER");
+    row.SetCollectionIndex(1);
+    const governors::Definition* rows[]{&row};
+    f.bindings.governors = rows;
+    identity::Player view;
+    view.id = 0;
+    governors::Governors governors{view, world.pressure, rules};
+    upkeep.governors = &governors;
+    spy_operations::CityMissionRules spy_rules{.base_turns = 6};
+    f.bindings.spy_rules = &spy_rules;
+    std::vector<int> reports;
+    governors.events.report = [&](unsigned hash, int id, int value, int reason, auto) {
+        if (hash != 0x68e7d3da) return;
+        check(id == 0 && reason == 4, "favor reason");
+        reports.push_back(value);
+    };
+    auto favor = create_effect(f, "EFFECT_ADJUST_PLAYER_GOVERNOR_FAVOR",
+                               {{"GovernorType", "GOVERNOR_THE_BUILDER"}, {"FavorAmount", "3.75"}});
+    auto missing = create_effect(f, "EFFECT_ADJUST_PLAYER_GOVERNOR_FAVOR");
+    check(favor.apply(f.player, 1) && missing.apply(f.player, 2) && missing.remove(f.player, 2) &&
+          governors.GetTargetGovernor() == 1 && governors.GetDiplomaticFavor() == 3 &&
+          favor.remove(f.player, 1) && governors.GetTargetGovernor() == -1 && !governors.GetDiplomaticFavor(),
+          "target and promotion reward without appointment");
+    auto disable = create_effect(f, "EFFECT_ADJUST_PLAYER_GOVERNOR_FAVOR",
+                                 {{"GovernorType", "GOVERNOR_THE_BUILDER"}, {"Neutralize", "true"}, {"FavorAmount", "2"}});
+    check(disable.apply(f.player, 2) && governors.instances.empty() && governors.GetTargetGovernor() == 1,
+          "no governor created for neutralization");
+    auto& instance = governors.instances[0];
+    instance.type = 1;
+    check(disable.apply(f.player, 2) && instance.neutralized == 6 && !governors.GetDiplomaticFavor() &&
+          disable.remove(f.player, 2) && instance.neutralized == 6 && governors.GetTargetGovernor() == -1 &&
+          governors.GetDiplomaticFavor() == -2 && reports == std::vector<int>{3, -3, -2} && !f.gameplay.calls,
+          "neutralization persists but removal still subtracts favor");
+}
+
 void trade_traits() {
     WorldFixture f;
     auto& owner = f.grants.State(0);
@@ -382,7 +510,32 @@ void trade_traits() {
     auto ortoo = post->create(definition({{"ImmediateTradingPost", "1"}}), f.world);
     check(satrapies && cree && ortoo && !satrapies->apply(f.player, 1) &&
           !cree->remove(f.player, 1) && manager.players.empty(), "missing trade state never inserted");
+    auto plunder = create_effect(f, "EFFECT_ADJUST_PLAYER_ANYONE_PLUNDER_FAVOR");
+    auto incoming = create_effect(f, "EFFECT_ADJUST_PLAYER_ANYONE_TRADE_TO_FAVOR", {{"Amount", "-1.25"}});
+    check(!incoming.apply(f.player, 1) && manager.players.empty(), "unbound trade never inserted");
     auto& trade = manager.players[0];
+    check(plunder.apply(f.player, 1) && plunder.apply(f.player, 2) && trade.GetAnyonePlunderFavor() == 2 &&
+          incoming.apply(f.player, 1) && trade.GetAnyoneTradeToFavor() == -2 &&
+          !plunder.remove(f.player, 1) && trade.GetAnyonePlunderFavor() == 1 &&
+          !incoming.remove(f.player, 1) && !trade.GetAnyoneTradeToFavor(), "trade removals mutate and return false");
+
+    auto cancel = create_effect(f, "EFFECT_TRADE_ROUTE_CANCEL");
+    const trade::CityID from{0, 1}, to{1, 2};
+    trade::Route entry;
+    entry.Initialize(1, 1, {0, 1}, from, to, 1);
+    manager.graph.AddPath(from, to, {0, 1});
+    manager.graph.AddRoute(from, to, entry);
+    auto link = std::make_shared<ev::TradeRouteObject>(f.objects, manager, from, to);
+    check(!cancel.apply(link, 1) && manager.HasOutgoingRoute(from, to), "requires world manager");
+    f.bindings.trade = &manager;
+    int ended = 0;
+    manager.effects.ended = [&](const auto& removed, bool completed) {
+        check(!completed && removed.GetOriginCity() == from && !manager.HasOutgoingRoute(from, to),
+              "cancellation reports after graph removal");
+        ++ended;
+    };
+    check(cancel.remove(link, 1) && manager.HasOutgoingRoute(from, to) && cancel.apply(link, 1) &&
+          !cancel.apply(link, 1) && !cancel.remove(link, 1) && ended == 1, "removed route no longer resolves");
     trade.ChangeImprovedRouteLevel(4);
     check(!satrapies->apply(f.world, 1) && satrapies->apply(f.player, 1) &&
           trade.GetImprovedRouteLevel() == 5 && satrapies->remove(f.player, 1) &&
@@ -579,6 +732,7 @@ int main() {
     players();
     free_passes();
     district_charges();
+    governance_effects();
     trade_traits();
     conversion();
     wonder_envoys();

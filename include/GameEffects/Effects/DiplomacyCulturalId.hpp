@@ -9,24 +9,21 @@ class DiplomacyCulturalId : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23abc90
-    virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);
-    // XP2 declaration 0x23abd10
-    virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
-    virtual bool SupportsRemove() const;
+    using DiplomacySimpleEffect::Apply;
+    using DiplomacySimpleEffect::Remove;
+    bool Apply(int other, int id) override;
+    bool Remove(int other, int id) override;
+    bool SupportsRemove() const override;
     // XP2 declaration 0x23abd30
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
 private:
-    // XP2 declaration 0x23abd80
-    virtual bool DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters);
+    bool DiplomacySimpleEffect_Initialize(const c6::diplomacy::DiplomacyArguments&) override;
 public:
-    // XP2 declaration 0x2436a70
-    virtual ~DiplomacyCulturalId();
+    ~DiplomacyCulturalId() override;
 protected:
     // XP2 declaration 0x2436a90
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 public:
-    // XP2 declaration 0x259baf0
     DiplomacyCulturalId();
 private:
     int m_netCityGainUpperBound;  // 0x78

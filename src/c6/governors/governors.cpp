@@ -1765,34 +1765,11 @@ AutoVariableString Instance::toString() const {
 
 namespace c6::governors {
 
-// XP2 pending 0x242bd00
-void Governors::SetTargetGovernor(GameCore::GovernorTypes eGovernor) {
-    /* XP2 assembly
-    0x242bd00: push   rax
-    0x242bd01: mov    DWORD PTR [rsp+0x4],esi
-    0x242bd05: add    rdi,0x150
-    0x242bd0c: lea    rsi,[rsp+0x4]
-    0x242bd11: call   1e86560 <void CopyAssignment<GameCore::GovernorTypes, FAutoVariable<GameCore::GovernorTypes, GameCore::Player::Governors> >(FAutoVariable<GameCore::GovernorTypes, GameCore::Player::Governors>&, GameCore::GovernorTypes const&)@plt>
-    0x242bd16: pop    rax
-    0x242bd17: ret
-    */
-    ::xp2::unimplemented(0x242bd00);
-}
+// Linux XP2 RVA 0x242bd00
+void Governors::SetTargetGovernor(Int type) { target = type; }
 
-// XP2 pending 0x242bd30
-void Governors::ChangeDiplomaticFavor(int iDelta) {
-    /* XP2 assembly
-    0x242bd30: push   rax
-    0x242bd31: add    esi,DWORD PTR [rdi+0x178]
-    0x242bd37: add    rdi,0x168
-    0x242bd3e: mov    DWORD PTR [rsp+0x4],esi
-    0x242bd42: lea    rsi,[rsp+0x4]
-    0x242bd47: call   1e97fd0 <FAutoVariable<int, GameCore::Player::Governors>::operator=(int&&)@plt>
-    0x242bd4c: pop    rax
-    0x242bd4d: ret
-    */
-    ::xp2::unimplemented(0x242bd30);
-}
+// Linux XP2 RVA 0x242bd30
+void Governors::ChangeDiplomaticFavor(Int delta) { favor = add(favor, delta); }
 
 // XP2 pending 0x2b09560
 GameCore::Player::Governors * Governors::Create() {

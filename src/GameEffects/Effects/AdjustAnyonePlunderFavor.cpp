@@ -1,5 +1,9 @@
 #include "GameEffects/Effects/AdjustAnyonePlunderFavor.hpp"
 
+#include "c6/initialization/initialization.hpp"
+#include "c6/fixed_point.hpp"
+#include "c6/trade/trade.hpp"
+
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23cdb00
@@ -8,106 +12,37 @@ const char* AdjustAnyonePlunderFavor::GetTypeName() { return "EFFECT_ADJUST_PLAY
 // Linux XP2 RVA 0x23cdb10
 void AdjustAnyonePlunderFavor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x23cdb20
-bool AdjustAnyonePlunderFavor::Initialize(const GameEffects::EffectParameters & parameters) {
-    /* XP2 assembly
-    0x23cdb20: push   rbx
-    0x23cdb21: sub    rsp,0x40
-    0x23cdb25: mov    rbx,rdi
-    0x23cdb28: lea    rdi,[rsp+0x20]
-    0x23cdb2d: call   1eb32b0 <GameEffects::ArgumentProcessor::ArgumentProcessor(GameEffects::EffectParameters const&)@plt>
-    0x23cdb32: lea    rsi,[rip+0xacb07d]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x23cdb39: lea    rdi,[rsp+0x10]
-    0x23cdb3e: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x23cdb43: mov    rdi,rsp
-    0x23cdb46: mov    esi,0x1
-    0x23cdb4b: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x23cdb50: mov    rdx,QWORD PTR [rsp+0x10]
-    0x23cdb55: mov    rcx,QWORD PTR [rsp+0x18]
-    0x23cdb5a: lea    rdi,[rsp+0x8]
-    0x23cdb5f: lea    rsi,[rsp+0x20]
-    0x23cdb64: mov    r8,rsp
-    0x23cdb67: call   1ebcf80 <GameEffects::ArgumentProcessor::GetNumericValue(eastl::basic_string_view<char>, FixedPointT<8u> const&) const@plt>
-    0x23cdb6c: lea    rdi,[rsp+0x8]
-    0x23cdb71: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x23cdb76: mov    DWORD PTR [rbx+0x8],eax
-    0x23cdb79: lea    rdi,[rsp+0x20]
-    0x23cdb7e: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x23cdb83: mov    al,0x1
-    0x23cdb85: add    rsp,0x40
-    0x23cdb89: pop    rbx
-    0x23cdb8a: ret
-    0x23cdb8b: jmp    23cdb8d
-    0x23cdb8d: mov    rbx,rax
-    0x23cdb90: lea    rdi,[rsp+0x20]
-    0x23cdb95: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x23cdb9a: mov    rdi,rbx
-    0x23cdb9d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x23cdb20);
+// Linux XP2 RVA 0x23cdb20
+bool AdjustAnyonePlunderFavor::Initialize(const c6::modifiers::Definition& definition) {
+    c6::modifiers::ArgumentProcessor args(definition, context);
+    args.functions = data_.functions;
+    m_iAmount = c6::FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 256));
+    return true;
 }
 
-// XP2 pending 0x23cdbb0
-bool AdjustAnyonePlunderFavor::Apply(GameEffects::PlayerReference object) {
-    /* XP2 assembly
-    0x23cdbb0: push   rbx
-    0x23cdbb1: mov    rbx,rdi
-    0x23cdbb4: mov    rdi,rsi
-    0x23cdbb7: call   1e6dc60 <GameCore::Player::Instance::EditTrade()@plt>
-    0x23cdbbc: mov    esi,DWORD PTR [rbx+0x8]
-    0x23cdbbf: mov    rdi,rax
-    0x23cdbc2: call   1e2f020 <GameCore::Player::Trade::ChangeAnyonePlunderFavor(int)@plt>
-    0x23cdbc7: mov    al,0x1
-    0x23cdbc9: pop    rbx
-    0x23cdbca: ret
-    */
-    xp2::unimplemented(0x23cdbb0);
+// Linux XP2 RVA 0x23cdbb0
+bool AdjustAnyonePlunderFavor::Apply(const Player& subject) {
+    auto* player = data_.EditSubject(subject);
+    auto* trade = player ? player->EditTrade() : nullptr;
+    if (!trade) return false;
+    trade->ChangeAnyonePlunderFavor(m_iAmount);
+    return true;
 }
 
-// XP2 pending 0x23cdbd0
-bool AdjustAnyonePlunderFavor::Remove(GameEffects::PlayerReference object) {
-    /* XP2 assembly
-    0x23cdbd0: push   rbx
-    0x23cdbd1: mov    rbx,rdi
-    0x23cdbd4: mov    rdi,rsi
-    0x23cdbd7: call   1e6dc60 <GameCore::Player::Instance::EditTrade()@plt>
-    0x23cdbdc: xor    esi,esi
-    0x23cdbde: sub    esi,DWORD PTR [rbx+0x8]
-    0x23cdbe1: mov    rdi,rax
-    0x23cdbe4: call   1e2f020 <GameCore::Player::Trade::ChangeAnyonePlunderFavor(int)@plt>
-    0x23cdbe9: xor    eax,eax
-    0x23cdbeb: pop    rbx
-    0x23cdbec: ret
-    */
-    xp2::unimplemented(0x23cdbd0);
+// Linux XP2 RVA 0x23cdbd0
+bool AdjustAnyonePlunderFavor::Remove(const Player& subject) {
+    auto* player = data_.EditSubject(subject);
+    auto* trade = player ? player->EditTrade() : nullptr;
+    if (!trade) return false;
+    trade->ChangeAnyonePlunderFavor(int(0u - m_iAmount));
+    return false;
 }
 
-// XP2 pending 0x2437450
-AdjustAnyonePlunderFavor::~AdjustAnyonePlunderFavor() {
-    /* XP2 assembly
-    0x2437450: push   rbx
-    0x2437451: mov    rbx,rdi
-    0x2437454: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437459: mov    rdi,rbx
-    0x243745c: pop    rbx
-    0x243745d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2437450);
-}
+// Linux XP2 RVA 0x2437450
+AdjustAnyonePlunderFavor::~AdjustAnyonePlunderFavor() = default;
 
-// XP2 pending 0x25e5990
-void AdjustAnyonePlunderFavor::Construct() {
-    /* XP2 assembly
-    0x25e5990: push   rbx
-    0x25e5991: mov    rbx,rdi
-    0x25e5994: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25e5999: mov    rax,QWORD PTR [rip+0x1524938]        # 3b0a2d8 <vtable for GameEffects::Effects::AdjustAnyonePlunderFavor+0xb2110>
-    0x25e59a0: add    rax,0x10
-    0x25e59a4: mov    QWORD PTR [rbx],rax
-    0x25e59a7: pop    rbx
-    0x25e59a8: ret
-    */
-    xp2::unimplemented(0x25e5990);
-}
+// Linux XP2 RVA 0x25e5990
+AdjustAnyonePlunderFavor::AdjustAnyonePlunderFavor(c6::modifiers::WorldBindings& bindings)
+    : PlayerEffect(bindings) {}
 
 } // namespace GameEffects::Effects

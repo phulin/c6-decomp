@@ -1,0 +1,57 @@
+rva	implementation	test	status	limits
+0x234f520	GameEffects::Effects::AdjustPlayerNoOccupationPenalties::Initialize	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	NoPenalties defaults true.
+0x234f590	GameEffects::Effects::AdjustPlayerNoOccupationPenalties::Apply	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Requires the active roster and uses the same transfer diplomacy as IsOccupied.
+0x234f5b0	GameEffects::Effects::AdjustPlayerNoOccupationPenalties::Remove	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Writes the inverse flag to current owner diplomacy.
+0x2366a00	GameEffects::Effects::DiplomacyConvertCity::DiplomacySimpleEffect_Initialize	tests/c6/diplomacy/state.cpp city_scores	implemented	Resolved ConversionPenalty defaults to two whole points.
+0x2366a90	GameEffects::Effects::DiplomacyConvertCity::Apply	tests/c6/diplomacy/state.cpp city_scores	implemented	One penalty if either direction has an active route. Otherwise applies zero through the simple effect. Requires relations trade manager.
+0x2366b40	GameEffects::Effects::DiplomacyConvertCity::Remove	tests/c6/diplomacy/state.cpp city_scores	implemented	Always true without deactivating the tracker.
+0x23a4830	GameEffects::Effects::AdjustDisablePatronage::Initialize	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Disable defaults false and YieldType to -1. Supply yield names in definition order.
+0x23a48d0	GameEffects::Effects::AdjustDisablePatronage::Apply	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Uses current great people points with bound grant definitions for gold and faith.
+0x23a48f0	GameEffects::Effects::AdjustDisablePatronage::Remove	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Sets the opposite flag without restoring prior state.
+0x23abc90	GameEffects::Effects::DiplomacyCulturalId::Apply	tests/c6/diplomacy/state.cpp city_scores	implemented	Uses subject statistics bound by diplomacy. Signed annexed less revolted, upper then lower bound, wrapping multiply. Deactivates at zero.
+0x23abd10	GameEffects::Effects::DiplomacyCulturalId::Remove	tests/c6/diplomacy/state.cpp city_scores	implemented	Delegates to simple removal then returns true.
+0x23abd80	GameEffects::Effects::DiplomacyCulturalId::DiplomacySimpleEffect_Initialize	tests/c6/diplomacy/state.cpp city_scores	implemented	Resolved CityGainUpperBound, CityGainLowerBound and ScorePerCity default to 3, 0 and 3.
+0x23af630	GameEffects::Effects::TradeRouteCancel::Initialize	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	No arguments read.
+0x23af640	GameEffects::Effects::TradeRouteCancel::Apply	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Snapshots endpoints before cancelling via supplied trade manager. Simulator rejects mismatched route ownership.
+0x23af6a0	GameEffects::Effects::TradeRouteCancel::Remove	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	No-op for a live subject. An expired route fails interface dispatch.
+0x23cdb20	GameEffects::Effects::AdjustAnyonePlunderFavor::Initialize	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Amount defaults to one and uses signed Q8 AsInt.
+0x23cdbb0	GameEffects::Effects::AdjustAnyonePlunderFavor::Apply	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Changes active player trade plunder favor.
+0x23cdbd0	GameEffects::Effects::AdjustAnyonePlunderFavor::Remove	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Native-width inverse, then false.
+0x23cdc10	GameEffects::Effects::AdjustAnyoneTradeToFavor::Initialize	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Amount defaults to one and uses signed Q8 AsInt.
+0x23cdca0	GameEffects::Effects::AdjustAnyoneTradeToFavor::Apply	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Changes active player incoming trade favor.
+0x23cdcc0	GameEffects::Effects::AdjustAnyoneTradeToFavor::Remove	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Native-width inverse, then false.
+0x23d1070	GameEffects::Effects::AdjustGovernorUseFavor::Initialize	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Supplied GovernorType rows, Neutralize false and signed whole FavorAmount default zero.
+0x23d1160	GameEffects::Effects::AdjustGovernorUseFavor::Apply	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Uses active upkeep governors and existing report sink. Requires supplied spy mission rules for an appointed neutralization target. No governor is created.
+0x23d1220	GameEffects::Effects::AdjustGovernorUseFavor::Remove	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Clears target and subtracts favor even for neutralization. Reports reason 4 and leaves neutralization intact.
+0x23d2a40	GameEffects::Effects::AdjustPlayerBanPolicy::Initialize	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	PolicyType uses the supplied Policy rows and collection index or -1.
+0x23d2ab0	GameEffects::Effects::AdjustPlayerBanPolicy::Apply	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Prefers active turn policies and observer. Falls back to grant policies for matching culture. Active cards are cleared.
+0x23d2ad0	GameEffects::Effects::AdjustPlayerBanPolicy::Remove	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Clears ban without restoring a slot.
+0x23d4b50	GameEffects::Effects::AdjustPlayerScienceVP::Initialize	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Amount defaults to zero and retains raw Q8.
+0x23d4be0	GameEffects::Effects::AdjustPlayerScienceVP::Apply	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Current statistics component emits its own science signal.
+0x23d4c20	GameEffects::Effects::AdjustPlayerScienceVP::Remove	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Native-width Q8 inverse through the same statistics path.
+0x23dc370	GameEffects::Effects::DiplomacyTension::Apply	tests/c6/diplomacy/state.cpp city_scores	implemented	Applies symmetric tension then immediately removes. Configured fade can retain the value.
+0x23dc3f0	GameEffects::Effects::DiplomacyTension::Remove	tests/c6/diplomacy/state.cpp city_scores	implemented	Delegates to simple removal then returns true.
+0x242bd00	c6::governors::Governors::SetTargetGovernor	tests/c6/governors/governors.cpp TestTitles	implemented	Writes target for promotion and appointment favor. No archive tracking.
+0x242bd30	c6::governors::Governors::ChangeDiplomaticFavor	tests/c6/governors/governors.cpp TestTitles	implemented	Wrapping addition to the promotion reward. Congress balance changes on qualifying actions.
+0x2432210	GameEffects::Effects::AdjustPlayerNoOccupationPenalties::~AdjustPlayerNoOccupationPenalties	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Deleting destructor through ordinary C++ lifetime.
+0x24340a0	GameEffects::Effects::DiplomacyConvertCity::~DiplomacyConvertCity	tests/c6/diplomacy/state.cpp city_scores	implemented	Deleting destructor through ordinary C++ lifetime.
+0x2435da0	GameEffects::Effects::AdjustDisablePatronage::~AdjustDisablePatronage	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Deleting destructor through ordinary C++ lifetime.
+0x2436a70	GameEffects::Effects::DiplomacyCulturalId::~DiplomacyCulturalId	tests/c6/diplomacy/state.cpp city_scores	implemented	Deleting destructor through ordinary C++ lifetime.
+0x2436ef0	GameEffects::Effects::TradeRouteCancel::~TradeRouteCancel	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Deleting destructor through ordinary C++ lifetime.
+0x2437450	GameEffects::Effects::AdjustAnyonePlunderFavor::~AdjustAnyonePlunderFavor	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Deleting destructor through ordinary C++ lifetime.
+0x2437470	GameEffects::Effects::AdjustAnyoneTradeToFavor::~AdjustAnyoneTradeToFavor	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Deleting destructor through ordinary C++ lifetime.
+0x2437a20	GameEffects::Effects::AdjustGovernorUseFavor::~AdjustGovernorUseFavor	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Deleting destructor through ordinary C++ lifetime.
+0x2437ca0	GameEffects::Effects::AdjustPlayerBanPolicy::~AdjustPlayerBanPolicy	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Deleting destructor through ordinary C++ lifetime.
+0x2437fc0	GameEffects::Effects::AdjustPlayerScienceVP::~AdjustPlayerScienceVP	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Deleting destructor through ordinary C++ lifetime.
+0x2438a80	GameEffects::Effects::DiplomacyTension::~DiplomacyTension	tests/c6/diplomacy/state.cpp city_scores	implemented	Deleting destructor through ordinary C++ lifetime.
+0x2498da0	GameEffects::Effects::AdjustPlayerNoOccupationPenalties::AdjustPlayerNoOccupationPenalties	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
+0x24dcb10	GameEffects::Effects::DiplomacyConvertCity::DiplomacyConvertCity	tests/c6/diplomacy/state.cpp city_scores	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
+0x25813d0	GameEffects::Effects::AdjustDisablePatronage::AdjustDisablePatronage	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
+0x259baf0	GameEffects::Effects::DiplomacyCulturalId::DiplomacyCulturalId	tests/c6/diplomacy/state.cpp city_scores	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
+0x25a3b00	GameEffects::Effects::TradeRouteCancel::TradeRouteCancel	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
+0x25e5990	GameEffects::Effects::AdjustAnyonePlunderFavor::AdjustAnyonePlunderFavor	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
+0x25e5ef0	GameEffects::Effects::AdjustAnyoneTradeToFavor::AdjustAnyoneTradeToFavor	tests/c6/modifiers/world_effects.cpp trade_traits	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
+0x25f4db0	GameEffects::Effects::AdjustGovernorUseFavor::AdjustGovernorUseFavor	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
+0x25fb990	GameEffects::Effects::AdjustPlayerBanPolicy::AdjustPlayerBanPolicy	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
+0x2603bb0	GameEffects::Effects::AdjustPlayerScienceVP::AdjustPlayerScienceVP	tests/c6/modifiers/world_effects.cpp governance_effects	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
+0x261c9e0	GameEffects::Effects::DiplomacyTension::DiplomacyTension	tests/c6/diplomacy/state.cpp city_scores	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
