@@ -40,7 +40,10 @@ void CityBuild::InitializePlotAnalyzers() {
     reservations = std::vector<CityPlotReservationInfo>(count);
     district_values.assign(count * Definitions::GetDistrictDefinitions().GetCount(), invalid);
     building_values.assign(count * Definitions::GetBuildingDefinitions().GetCount(), invalid);
-    improvement_values.assign(count * Definitions::GetImprovementDefinitions().GetCount(), invalid);
+    m_numImprovements.m_value = Definitions::GetImprovementDefinitions().GetCount();
+    improvement_values.assign(count * m_numImprovements.m_value, invalid);
+    m_unimprovedResources.m_value.clear();
+    m_unimprovedResources.m_value.resize(Definitions::GetResourceDefinitions().GetCount());
     unit_values.assign(Definitions::GetUnitDefinitions().GetCount(), invalid);
     project_values.assign(Definitions::GetProjectDefinitions().GetCount(), invalid);
     int data = 0;

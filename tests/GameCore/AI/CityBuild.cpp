@@ -524,6 +524,9 @@ void plotEvaluations() {
     append(GetBuildingDefinitions(), [](auto& row) { row.SetIsIsWonder(true); });
     append(GetBuildingDefinitions(), [](auto&) {});
     f.defs.districts = {{py::city_center}, {301}};
+    append(GetResourceDefinitions(), [](auto&) {});
+    append(GetFeatureDefinitions(), [](auto&) {});
+    f.defs.features.resize(1);
     f.defs.resources = {{400, 500, "strategic"}};
     f.defs.conditions.push_back(py::Condition{400, true});
     f.plot_player.unlocked = {false};
@@ -619,6 +622,35 @@ void plotEvaluations() {
           !info.CanBuildImprovement && ai.ImprovementValue(0, site) == invalid_value &&
           ai.plots[1].owned && ai.plots[1].resource == 0, "sticky reveal, live workers and resource unlock");
 
+    const GameCore::ResourceTypes resource{0};
+    ai.AnalyzeCityPlots();
+    check(ai.NumUnimprovedResources(resource) == 1 && !ai.GetBestPlotToBuy().IsValid(),
+          "owned visible resource without an improvement counts once");
+    tile.improvement = 0;
+    evaluator.Execute(0);
+    ai.AnalyzeCityPlots();
+    check(!ai.NumUnimprovedResources(resource), "pillaged improvement still removes the resource from the count");
+    tile.improvement = -1;
+    tile.owner = -1;
+    tile.feature = 0;
+    evaluator.Execute(0);
+    const auto* second = Hex::GetPlotFromCityIndex(f.map, f.record, 2);
+    auto& other = f.rules.plots.at(second->index);
+    other.resource = 0;
+    view.SetGroupRevealed(Visibility::combined, second->index, true);
+    ai.evaluators.at(2).Execute(0);
+    f.turns.players[0].human = true;
+    ai.DoTurnActivate(ai.priority, true, f.gameplay);
+    f.turns.players[0].human = false;
+    check(ai.GetBestPlotToBuy() == second->location && !ai.NumUnimprovedResources(resource),
+          "a featureless purchasable resource replaces a featured one even without a positive bid");
+    tile.feature = -1;
+    evaluator.Execute(0);
+    ai.AnalyzeCityPlots();
+    check(ai.GetBestPlotToBuy() == site->location, "the first eligible resource wins equal nonpositive bids");
+    tile.owner = 0;
+    other.resource = -1;
+    ai.evaluators.at(2).Execute(0);
     tile.city_id = first + 1;
     info.ImprovementPresentValue[0].raw = 800;
     info.BuildingAdjacencyBonuses[0].raw = 900;
@@ -629,6 +661,9 @@ void plotEvaluations() {
           ai.plots[1].buildings_q8[0] == invalid_value && origin.DistrictPresentValue[1].raw == invalid_value &&
           !f.gameplay.calls, "different city of same owner invalidates only the local rows without RNG");
 
+    ai.AnalyzeCityPlots();
+    check(!ai.GetBestPlotToBuy().IsValid() && ai.NumUnimprovedResources(resource) == 1,
+          "purchase location clears and the resource count uses player ownership across cities");
     repairProjectValues(f, city_center, catalog.global_ai);
     f.record.identity.location = {12, 0};
     ai.InitializePlotAnalyzers();
@@ -2030,6 +2065,52 @@ void registration() {
           "destruction unsubscribes current handles and stale slots are inert");
 }
 
+void foodCurve() {
+    Fixture f;
+    auto& ai = f.ai();
+    auto& sources = f.record.growth;
+    sources.amenities.civics = 1;
+    sources.housing.coastal_land = true;
+    f.rates.effects[0].change = 9;
+    int turn = 81, population = 82;
+    FixedPointT<8> loss{83};
+    check(!ai.GetNextFoodBoundary(-1, turn, population, loss) && turn == 81 && population == 82 && loss.raw == 83,
+          "empty curve preserves every output");
+
+    f.turns.players[0].human = true;
+    ai.DoTurnActivate(ai.priority, true, f.gameplay);
+    check(ai.GetNextFoodBoundary(-1, turn, population, loss) && turn == 3 && population == 2 && loss.raw == 896,
+          "first activation projects the first population increase using the city growth ceiling");
+    check(ai.GetNextFoodBoundary(turn, turn, population, loss) && turn == 9 && population == 3 && loss.raw == 960,
+          "later increases truncate the interval and deduct two food per new citizen");
+    check(!ai.GetNextFoodBoundary(turn, turn, population, loss) && turn == 9 && population == 3 && loss.raw == 960,
+          "unchanged housing penalty adds no boundary and failed lookup preserves outputs");
+
+    ai.m_foodProjectionHorizon = 9;
+    ai.CalculateFoodCurve();
+    check(ai.GetNextFoodBoundary(0, turn, population, loss) && turn == 3 &&
+          !ai.GetNextFoodBoundary(3, turn, population, loss), "projection horizon excludes an exact boundary");
+    ai.yields = nullptr;
+    sources.housing.coastal_land = false;
+    sources.food.other_base_q8 = 3 * 256 + 1;
+    ai.DoTurnActivate(ai.priority, false, f.gameplay);
+    check(ai.GetNextFoodBoundary(-1, turn, population, loss) && turn == 3, "reactivation keeps the prior projection");
+    ai.CalculateFoodCurve();
+    check(ai.GetNextFoodBoundary(-1, turn, population, loss) && turn == 0 && population == 1 && loss.raw == 128 &&
+          !ai.GetNextFoodBoundary(0, turn, population, loss), "current housing penalty truncates fractional Q8 loss");
+
+    sources.housing.coastal_land = true;
+    sources.food.other_base_q8 = 2 * 256 - 1;
+    ai.CalculateFoodCurve();
+    check(ai.GetNextFoodBoundary(-2, turn, population, loss) && turn == -1 && population == 2 && loss.raw == -1 &&
+          !ai.GetNextFoodBoundary(-1, turn, population, loss), "negative forecast publishes before the nonpositive rate stops projection");
+    sources.housing.fresh_water = true;
+    ai.CalculateFoodCurve();
+    check(!ai.GetNextFoodBoundary(-2, turn, population, loss) && !f.gameplay.calls &&
+          f.record.city.GetPopulation() == 1 && f.record.GetGrowth().GetFood() == 0,
+          "empty recomputation clears boundaries without growing the city or drawing RNG");
+}
+
 void activation() {
     Fixture f;
     auto& m = f.manager;
@@ -2052,8 +2133,7 @@ void activation() {
     f.turns.players[0].human = true;
     a.DoTurnActivate(2, true, f.gameplay);
     check(a.power_surplus_q8 == -257 && a.trees[0] == none && a.trees[3] == 13 &&
-          f.steps == std::vector{Step::district_values, Step::terrain, Step::city_plots, Step::food_curve,
-                                  Step::defenders, Step::best_units} && !f.queue.Front(), "human analysis prefix");
+          f.steps == std::vector{Step::district_values, Step::terrain, Step::defenders, Step::best_units} && !f.queue.Front(), "human analysis prefix");
     f.turns.players[0].human = false;
     f.steps.clear();
     f.config.slots[0].level = init::free_cities;
@@ -2175,6 +2255,7 @@ int main() {
     purchases();
     threats();
     sites();
+    foodCurve();
     activation();
     GameCore::AI::StrategicLifetimeTest::run();
     std::cout << "AI city checks passed\n";
@@ -2200,18 +2281,14 @@ int main() {
 // XP2 test 0x1fdb870 CityBuild::CalculateDefendersNeeded
 // XP2 test 0x1fdd340 CityBuild::CalculateIsUnderThreat
 // XP2 test 0x1fdda00 CityBuild::CalculateDistrictValues
-// XP2 test 0x1fddef0 CityBuild::AnalyzeCityPlots
-// XP2 test 0x1fde140 CityBuild::CalculateFoodCurve
 // XP2 test 0x1fde5f0 CityBuild::GetBestLocationFor
 // XP2 test 0x1fdead0 CityBuild::OddsOfBuilding
 // XP2 test 0x1fdebb0 CityBuild::OddsOfBuilding
 // XP2 test 0x1fded00 CityBuild::CachedPresentValueOf
-// XP2 test 0x1fded80 CityBuild::NumUnimprovedResources
 // XP2 test 0x1fdeda0 CityBuild::HasFeature
 // XP2 test 0x1fdee30 CityBuild::CanBuildUnit
 // XP2 test 0x1fdf060 CityBuild::EstimateTurnsToBuild
 // XP2 test 0x1fdf0f0 CityBuild::EstimateTurnsToBuild
-// XP2 test 0x1fdf190 CityBuild::GetNextFoodBoundary
 // XP2 test 0x1fdf2d0 CityBuild::GetBestImprovementFor
 // XP2 test 0x1fdf520 CityBuild::IsReserved
 // XP2 test 0x1fdf600 CityBuild::TryReservePlot
@@ -2225,7 +2302,6 @@ int main() {
 // XP2 test 0x1fe23b0 CityBuild::GetCityPlanner
 // XP2 test 0x200dc70 CityBuild::GetCity
 // XP2 test 0x200dce0 CityBuild::GetCity
-// XP2 test 0x20a8e40 CityBuild::GetBestPlotToBuy
 // XP2 test 0x20ddce0 CityBuild::GetCityPseudoYield
 // XP2 test 0x20ddd60 CityBuild::GetCityYield
 // XP2 test 0x214f1e0 CityBuild::DefendersNeeded

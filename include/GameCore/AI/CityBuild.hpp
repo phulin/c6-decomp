@@ -269,7 +269,7 @@ struct Trigger {
 // Supplied callees operate on the same city, score arrays and event trees.
 // No callback may remove a city during an active manager traversal.
 enum class Step {
-    district_values, terrain, city_plots, food_curve, defenders, best_units
+    district_values, terrain, defenders, best_units
 };
 
 }
@@ -289,7 +289,14 @@ struct CityBuild {
     std::string production_event{}, district_event{}, threat_event{};
     std::string improvement_event{}, wonder_event{};
     PlotCoord m_bestPlotToClear = PlotCoord::Default();
+    PlotCoord m_bestPlotToBuy = PlotCoord::Default();
     Simulation::AICities::Int best_improvement = -1;
+    int m_foodProjectionHorizon = 100;  // 0x1fd60df
+    FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0>>, CityBuild> m_foodLossTurns{};  // 0x290
+    FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0>>, CityBuild> m_foodLossAmounts{};  // 0x2b8
+    FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0>>, CityBuild> m_foodLossPopulations{};  // 0x2e0
+    FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0>>, CityBuild> m_unimprovedResources{};  // 0x380
+    FAutoVariable<unsigned int, CityBuild> m_numImprovements{};  // 0x480
     std::vector<Simulation::AICities::PlotEvaluation> plots{};
     // Evaluators borrow contiguous rows for the lifetime of a city job.
     std::vector<CityPlotEvaluation> evaluators{};
@@ -388,9 +395,7 @@ public:
     GameCore::AI::Control::ControlPriority CalculateIsUnderThreat();
     // XP2 declaration 0x1fdda00
     void CalculateDistrictValues();
-    // XP2 declaration 0x1fddef0
     void AnalyzeCityPlots();
-    // XP2 declaration 0x1fde140
     void CalculateFoodCurve();
     // XP2 declaration 0x1fde5f0
     const GameCore::Map::Plot::Instance * GetBestLocationFor(GameCore::BuildingTypes building, GameCore::PlotCoord * districtLocation, GameCore::FixedPoint * currentValue) const;
@@ -401,7 +406,6 @@ public:
     GameCore::FixedPoint OddsOfBuilding(GameCore::UnitTypes unit, int numTurns) const;
     // XP2 declaration 0x1fded00
     GameCore::FixedPoint CachedPresentValueOf(GameCore::UnitTypes unit) const;
-    // XP2 declaration 0x1fded80
     int NumUnimprovedResources(GameCore::ResourceTypes resource) const;
     // XP2 declaration 0x1fdeda0
     bool HasFeature(GameCore::FeatureTypes feature, bool mayHaveDistrict, bool mayHaveImprovement) const;
@@ -412,8 +416,7 @@ public:
     int EstimateTurnsToBuild(GameCore::UnitTypes unit, bool includeCurrentBuild) const;
     // XP2 declaration 0x1fdf0f0
     int EstimateTurnsToBuild(GameCore::BuildingTypes building, bool includeCurrentBuild) const;
-    // XP2 declaration 0x1fdf190
-    bool GetNextFoodBoundary(int startTurn, int & nextBoundary, int & population, GameCore::FixedPoint & foodLoss) const;
+    bool GetNextFoodBoundary(int startTurn, int & nextBoundary, int & population, FixedPointT<8> & foodLoss) const;
     // XP2 declaration 0x1fdf2d0
     GameCore::ImprovementTypes GetBestImprovementFor(const GameCore::PlotCoord & plot, const GameCore::Unit::Instance * builder, bool canBuildNow) const;
     // XP2 declaration 0x1fdf520
@@ -446,7 +449,6 @@ public:
     GameCore::City::Instance * GetCity();
     // XP2 declaration 0x200dce0
     const GameCore::City::Instance * GetCity() const;
-    // XP2 declaration 0x20a8e40
     const GameCore::PlotCoord & GetBestPlotToBuy() const;
     // XP2 declaration 0x20ddce0
     GameCore::FixedPoint GetCityPseudoYield(GameCore::PseudoYieldTypes yield) const;

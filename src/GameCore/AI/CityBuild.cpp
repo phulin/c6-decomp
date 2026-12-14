@@ -513,8 +513,8 @@ void CityBuild::DoTurnActivate(Simulation::AICities::Int at_priority, bool first
         threat = manager.calculate_threat(*this);
         if (!evaluators.empty()) AnalyzeTerrain();
         Simulation::AICities::run(Simulation::AICities::Step::terrain, *this);
-        Simulation::AICities::run(Simulation::AICities::Step::city_plots, *this);
-        Simulation::AICities::run(Simulation::AICities::Step::food_curve, *this);
+        AnalyzeCityPlots();
+        CalculateFoodCurve();
         Simulation::AICities::run(Simulation::AICities::Step::defenders, *this);
         Simulation::AICities::run(Simulation::AICities::Step::best_units, *this);
     }
@@ -5639,394 +5639,86 @@ void CityBuild::CalculateDistrictValues() {
     ::xp2::unimplemented(0x1fdda00);
 }
 
-// XP2 pending 0x1fddef0
+// Linux XP2 RVA 0x1fddef0
 void CityBuild::AnalyzeCityPlots() {
-    /* XP2 assembly
-    0x1fddef0: push   rbp
-    0x1fddef1: push   r15
-    0x1fddef3: push   r14
-    0x1fddef5: push   r13
-    0x1fddef7: push   r12
-    0x1fddef9: push   rbx
-    0x1fddefa: sub    rsp,0x28
-    0x1fddefe: mov    rbp,rdi
-    0x1fddf01: lea    r14,[rbp+0x230]
-    0x1fddf08: mov    rdi,r14
-    0x1fddf0b: call   1f51050 <FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fddf10: mov    rdi,rax
-    0x1fddf13: call   1e3dd70 <GameCore::PlotCoord::SetInvalid()@plt>
-    0x1fddf18: lea    rbx,[rbp+0x380]
-    0x1fddf1f: mov    rdi,rbx
-    0x1fddf22: call   1faecc0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fddf27: mov    rdi,rax
-    0x1fddf2a: call   1ee5b30 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x1fddf2f: mov    r15,rax
-    0x1fddf32: mov    QWORD PTR [rsp+0x18],rbx
-    0x1fddf37: mov    rdi,rbx
-    0x1fddf3a: call   1faecc0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fddf3f: mov    rdi,rax
-    0x1fddf42: call   1f0e410 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x1fddf47: sub    rax,r15
-    0x1fddf4a: test   rax,rax
-    0x1fddf4d: jle    1fddf5c
-    0x1fddf4f: xor    esi,esi
-    0x1fddf51: mov    rdi,r15
-    0x1fddf54: mov    rdx,rax
-    0x1fddf57: call   1f59c70 <memset@plt>
-    0x1fddf5c: mov    rdi,rsp
-    0x1fddf5f: xor    esi,esi
-    0x1fddf61: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fddf66: call   1f67cc0 <GameCore::City::CityHexspace::GetNumPlots()@plt>
-    0x1fddf6b: mov    QWORD PTR [rsp+0x8],rbp
-    0x1fddf70: lea    rbp,[rbp+0x4d0]
-    0x1fddf77: mov    rdi,rbp
-    0x1fddf7a: call   1efd3c0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x1fddf7f: mov    r12,rax
-    0x1fddf82: mov    rdi,rbp
-    0x1fddf85: call   1f8db20 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x1fddf8a: mov    QWORD PTR [rsp+0x20],rax
-    0x1fddf8f: cmp    r12,rax
-    0x1fddf92: je     1fde128
-    0x1fddf98: mov    QWORD PTR [rsp+0x10],r14
-    0x1fddf9d: xor    ebp,ebp
-    0x1fddf9f: mov    rbx,QWORD PTR [rsp+0x8]
-    0x1fddfa4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fddfb0: mov    rdi,r12
-    0x1fddfb3: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fddfb8: mov    r14,rax
-    0x1fddfbb: cmp    BYTE PTR [r14+0x5a],0x0
-    0x1fddfc0: je     1fddfd3
-    0x1fddfc2: cmp    DWORD PTR [r14],0xffffffff
-    0x1fddfc6: je     1fddfd3
-    0x1fddfc8: cmp    BYTE PTR [r14+0x50],0x0
-    0x1fddfcd: je     1fde05d
-    0x1fddfd3: cmp    BYTE PTR [r14+0x57],0x0
-    0x1fddfd8: je     1fde103
-    0x1fddfde: cmp    DWORD PTR [r14],0xffffffff
-    0x1fddfe2: je     1fde103
-    0x1fddfe8: mov    rax,rbp
-    0x1fddfeb: test   rax,rax
-    0x1fddfee: je     1fde100
-    0x1fddff4: cmp    DWORD PTR [rax],0xffffffff
-    0x1fddff7: je     1fde085
-    0x1fddffd: cmp    DWORD PTR [rax+0x4],0xffffffff
-    0x1fde001: je     1fde00a
-    0x1fde003: cmp    DWORD PTR [r14+0x4],0xffffffff
-    0x1fde008: je     1fde085
-    0x1fde00a: cmp    DWORD PTR [rbx+0x490],0x0
-    0x1fde011: je     1fde103
-    0x1fde017: xor    r13d,r13d
-    0x1fde01a: xor    r15d,r15d
-    0x1fde01d: nop    DWORD PTR [rax]
-    0x1fde020: mov    rdi,QWORD PTR [r14+0x30]
-    0x1fde024: add    rdi,r13
-    0x1fde027: mov    rsi,rsp
-    0x1fde02a: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x1fde02f: test   al,al
-    0x1fde031: je     1fde045
-    0x1fde033: mov    rsi,QWORD PTR [r14+0x30]
-    0x1fde037: add    rsi,r13
-    0x1fde03a: mov    rdi,rsp
-    0x1fde03d: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fde042: mov    rbp,r14
-    0x1fde045: add    r15,0x1
-    0x1fde049: mov    eax,DWORD PTR [rbx+0x490]
-    0x1fde04f: add    r13,0x4
-    0x1fde053: cmp    r15,rax
-    0x1fde056: jb     1fde020
-    0x1fde058: jmp    1fde103
-    0x1fde05d: mov    rdi,QWORD PTR [rsp+0x18]
-    0x1fde062: call   1faecc0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fde067: movsxd rsi,DWORD PTR [r14]
-    0x1fde06a: mov    rdi,rax
-    0x1fde06d: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x1fde072: add    DWORD PTR [rax],0x1
-    0x1fde075: cmp    BYTE PTR [r14+0x57],0x0
-    0x1fde07a: jne    1fddfde
-    0x1fde080: jmp    1fde103
-    0x1fde085: mov    rsi,QWORD PTR [r14+0x30]
-    0x1fde089: mov    rdi,rsp
-    0x1fde08c: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fde091: cmp    DWORD PTR [rbx+0x490],0x2
-    0x1fde098: jb     1fde100
-    0x1fde09a: mov    ebp,0x4
-    0x1fde09f: mov    ebx,0x1
-    0x1fde0a4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fde0b0: mov    rdi,QWORD PTR [r14+0x30]
-    0x1fde0b4: add    rdi,rbp
-    0x1fde0b7: mov    rsi,rsp
-    0x1fde0ba: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x1fde0bf: test   al,al
-    0x1fde0c1: je     1fde0d2
-    0x1fde0c3: mov    rsi,QWORD PTR [r14+0x30]
-    0x1fde0c7: add    rsi,rbp
-    0x1fde0ca: mov    rdi,rsp
-    0x1fde0cd: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fde0d2: add    rbx,0x1
-    0x1fde0d6: mov    rax,QWORD PTR [rsp+0x8]
-    0x1fde0db: mov    eax,DWORD PTR [rax+0x490]
-    0x1fde0e1: add    rbp,0x4
-    0x1fde0e5: cmp    rbx,rax
-    0x1fde0e8: jb     1fde0b0
-    0x1fde0ea: mov    rbp,r14
-    0x1fde0ed: mov    rbx,QWORD PTR [rsp+0x8]
-    0x1fde0f2: jmp    1fde103
-    0x1fde0f4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fde100: mov    rbp,r14
-    0x1fde103: add    r12,0x78
-    0x1fde107: cmp    r12,QWORD PTR [rsp+0x20]
-    0x1fde10c: jne    1fddfb0
-    0x1fde112: test   rbp,rbp
-    0x1fde115: mov    rdi,QWORD PTR [rsp+0x10]
-    0x1fde11a: je     1fde128
-    0x1fde11c: add    rbp,0x8
-    0x1fde120: mov    rsi,rbp
-    0x1fde123: call   1e80bf0 <void CopyAssignment<GameCore::PlotCoord, FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild> >(FAutoVariable<GameCore::PlotCoord, GameCore::AI::CityBuild>&, GameCore::PlotCoord const&)@plt>
-    0x1fde128: add    rsp,0x28
-    0x1fde12c: pop    rbx
-    0x1fde12d: pop    r12
-    0x1fde12f: pop    r13
-    0x1fde131: pop    r14
-    0x1fde133: pop    r15
-    0x1fde135: pop    rbp
-    0x1fde136: ret
-    */
-    ::xp2::unimplemented(0x1fddef0);
+    m_bestPlotToBuy.SetInvalid();
+    auto& counts = m_unimprovedResources.m_value;
+    std::fill(counts.begin(), counts.end(), 0);
+    FixedPointT<8> bestValue{};
+    (void)Simulation::FoundCity::CityHexspace::GetNumPlots();
+    const CityPlotInfo* best = nullptr;
+    for (const auto& evaluator : evaluators) {
+        const auto& info = evaluator.GetEvaluation();
+        if (info.Resource == ResourceTypes{-1}) continue;
+        if (info.Owned && !info.HasImprovement) {
+            const auto index = static_cast<unsigned>(info.Resource);
+            if (index < counts.size()) ++counts[index];
+        }
+        if (!info.CanPurchase) continue;
+        // The first resource wins provisionally, leaving the comparison value at zero.
+        if (!best) {
+            best = &info;
+            continue;
+        }
+        if (best->Feature != FeatureTypes{-1} && info.Feature == FeatureTypes{-1}) {
+            best = &info;
+            if (m_numImprovements.m_value) bestValue = info.ImprovementPresentValue[0];
+        }
+        for (unsigned i = 0; i < m_numImprovements.m_value; ++i) {
+            if (info.ImprovementPresentValue[i].raw > bestValue.raw) {
+                bestValue = info.ImprovementPresentValue[i];
+                best = &info;
+            }
+        }
+    }
+    if (best) m_bestPlotToBuy = best->Location;
 }
 
-// XP2 pending 0x1fde140
+// Linux XP2 RVA 0x1fde140
 void CityBuild::CalculateFoodCurve() {
-    /* XP2 assembly
-    0x1fde140: push   rbp
-    0x1fde141: push   r15
-    0x1fde143: push   r14
-    0x1fde145: push   r13
-    0x1fde147: push   r12
-    0x1fde149: push   rbx
-    0x1fde14a: sub    rsp,0x78
-    0x1fde14e: mov    rbp,rdi
-    0x1fde151: lea    rdi,[rbp+0x290]
-    0x1fde158: mov    QWORD PTR [rsp+0x48],rdi
-    0x1fde15d: call   1faecc0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fde162: mov    rdi,rax
-    0x1fde165: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x1fde16a: lea    rdi,[rbp+0x2b8]
-    0x1fde171: mov    QWORD PTR [rsp+0x40],rdi
-    0x1fde176: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fde17b: mov    rdi,rax
-    0x1fde17e: call   1f5e730 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x1fde183: lea    rdi,[rbp+0x2e0]
-    0x1fde18a: mov    QWORD PTR [rsp+0x38],rdi
-    0x1fde18f: call   1faecc0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fde194: mov    rdi,rax
-    0x1fde197: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x1fde19c: mov    rdi,QWORD PTR [rbp+0x98]
-    0x1fde1a3: call   1e792a0 <GameCore::City::Instance::GetGrowth() const@plt>
-    0x1fde1a8: mov    r14,rax
-    0x1fde1ab: lea    rdi,[rsp+0x18]
-    0x1fde1b0: mov    rsi,r14
-    0x1fde1b3: call   1fb97c8 <GameCore::City::Growth::GetFoodSurplus() const@plt>
-    0x1fde1b8: lea    r15,[rsp+0x8]
-    0x1fde1bd: mov    rdi,r15
-    0x1fde1c0: mov    rsi,r14
-    0x1fde1c3: call   1ee3b90 <GameCore::City::Growth::GetHousingGrowthModifier() const@plt>
-    0x1fde1c8: lea    rbx,[rsp+0x10]
-    0x1fde1cd: mov    esi,0x1
-    0x1fde1d2: mov    rdi,rbx
-    0x1fde1d5: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fde1da: mov    rdi,r15
-    0x1fde1dd: mov    rsi,rbx
-    0x1fde1e0: call   1f2e9f0 <FixedPointT<8u>::operator!=(FixedPointT<8u> const&) const@plt>
-    0x1fde1e5: test   al,al
-    0x1fde1e7: je     1fde290
-    0x1fde1ed: mov    rdi,QWORD PTR [rsp+0x48]
-    0x1fde1f2: call   1faecc0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fde1f7: mov    rdi,rax
-    0x1fde1fa: call   1eb08c0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::emplace_back()@plt>
-    0x1fde1ff: mov    DWORD PTR [rax],0x0
-    0x1fde205: lea    r15,[rsp+0x70]
-    0x1fde20a: lea    rsi,[rsp+0x18]
-    0x1fde20f: mov    rdi,r15
-    0x1fde212: call   1e27920 <FixedPointT<8u>::operator-() const@plt>
-    0x1fde217: lea    r12,[rsp+0x20]
-    0x1fde21c: mov    esi,0x1
-    0x1fde221: mov    rdi,r12
-    0x1fde224: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fde229: lea    rbx,[rsp+0x28]
-    0x1fde22e: lea    rsi,[rsp+0x8]
-    0x1fde233: mov    rdi,rbx
-    0x1fde236: mov    rdx,r12
-    0x1fde239: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x1fde23e: lea    r12,[rsp+0x10]
-    0x1fde243: mov    rdi,r12
-    0x1fde246: mov    rsi,r15
-    0x1fde249: mov    rdx,rbx
-    0x1fde24c: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x1fde251: mov    rdi,QWORD PTR [rsp+0x40]
-    0x1fde256: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fde25b: mov    rdi,rax
-    0x1fde25e: call   1f92bf0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::emplace_back()@plt>
-    0x1fde263: mov    rdi,rax
-    0x1fde266: mov    rsi,r12
-    0x1fde269: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fde26e: mov    rdi,QWORD PTR [rbp+0x98]
-    0x1fde275: call   1fb9540 <GameCore::City::Instance::GetPopulation() const@plt>
-    0x1fde27a: mov    ebx,eax
-    0x1fde27c: mov    rdi,QWORD PTR [rsp+0x38]
-    0x1fde281: call   1faecc0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fde286: mov    rdi,rax
-    0x1fde289: call   1eb08c0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::emplace_back()@plt>
-    0x1fde28e: mov    DWORD PTR [rax],ebx
-    0x1fde290: mov    rdi,r14
-    0x1fde293: call   1fb9318 <GameCore::City::Growth::GetTurnsUntilGrowth() const@plt>
-    0x1fde298: mov    ebx,eax
-    0x1fde29a: mov    rdi,r14
-    0x1fde29d: call   1fb9310 <GameCore::City::Growth::GetHousing() const@plt>
-    0x1fde2a2: mov    r12d,eax
-    0x1fde2a5: mov    rdi,QWORD PTR [rbp+0x98]
-    0x1fde2ac: call   1fb9540 <GameCore::City::Instance::GetPopulation() const@plt>
-    0x1fde2b1: mov    QWORD PTR [rsp+0x50],rbp
-    0x1fde2b6: mov    DWORD PTR [rsp+0x1c],ebx
-    0x1fde2ba: cmp    ebx,DWORD PTR [rbp+0x288]
-    0x1fde2c0: mov    ebx,eax
-    0x1fde2c2: jge    1fde4cb
-    0x1fde2c8: add    r12d,0xffffffff
-    0x1fde2cc: sub    r12d,ebx
-    0x1fde2cf: add    ebx,0x1
-    0x1fde2d2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fde2e0: call   1ebcf10 <GameCore::Rules::Economic::Get()@plt>
-    0x1fde2e5: lea    r14,[rsp+0x10]
-    0x1fde2ea: lea    r13,[rsp+0x68]
-    0x1fde2ef: mov    rdi,r13
-    0x1fde2f2: mov    rsi,rax
-    0x1fde2f5: mov    edx,r12d
-    0x1fde2f8: call   1f28790 <GameCore::Rules::Economic::Instance::GetHousingSurplusReduction(int)@plt>
-    0x1fde2fd: mov    rdi,r13
-    0x1fde300: lea    rsi,[rsp+0x8]
-    0x1fde305: call   1f2e9f0 <FixedPointT<8u>::operator!=(FixedPointT<8u> const&) const@plt>
-    0x1fde30a: test   al,al
-    0x1fde30c: je     1fde3cf
-    0x1fde312: call   1ebcf10 <GameCore::Rules::Economic::Get()@plt>
-    0x1fde317: lea    rdi,[rsp+0x10]
-    0x1fde31c: mov    rsi,rax
-    0x1fde31f: mov    edx,r12d
-    0x1fde322: call   1f28790 <GameCore::Rules::Economic::Instance::GetHousingSurplusReduction(int)@plt>
-    0x1fde327: lea    r13,[rsp+0x8]
-    0x1fde32c: mov    rdi,r13
-    0x1fde32f: mov    rsi,r14
-    0x1fde332: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fde337: mov    rdi,QWORD PTR [rsp+0x48]
-    0x1fde33c: call   1faecc0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fde341: mov    rdi,rax
-    0x1fde344: call   1eb08c0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::emplace_back()@plt>
-    0x1fde349: mov    ecx,DWORD PTR [rsp+0x1c]
-    0x1fde34d: mov    DWORD PTR [rax],ecx
-    0x1fde34f: lea    r13,[rsp+0x30]
-    0x1fde354: mov    rdi,r13
-    0x1fde357: lea    rsi,[rsp+0x18]
-    0x1fde35c: call   1e27920 <FixedPointT<8u>::operator-() const@plt>
-    0x1fde361: mov    esi,0x1
-    0x1fde366: lea    r15,[rsp+0x20]
-    0x1fde36b: mov    rdi,r15
-    0x1fde36e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fde373: mov    r13d,ebx
-    0x1fde376: lea    rbx,[rsp+0x28]
-    0x1fde37b: mov    rdi,rbx
-    0x1fde37e: lea    rsi,[rsp+0x8]
-    0x1fde383: mov    rdx,r15
-    0x1fde386: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x1fde38b: mov    rdi,r14
-    0x1fde38e: lea    rsi,[rsp+0x30]
-    0x1fde393: mov    rdx,rbx
-    0x1fde396: mov    ebx,r13d
-    0x1fde399: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x1fde39e: mov    rdi,QWORD PTR [rsp+0x40]
-    0x1fde3a3: call   1f05750 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fde3a8: mov    rdi,rax
-    0x1fde3ab: call   1f92bf0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::emplace_back()@plt>
-    0x1fde3b0: mov    rdi,rax
-    0x1fde3b3: mov    rsi,r14
-    0x1fde3b6: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fde3bb: mov    rdi,QWORD PTR [rsp+0x38]
-    0x1fde3c0: call   1faecc0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fde3c5: mov    rdi,rax
-    0x1fde3c8: call   1eb08c0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::emplace_back()@plt>
-    0x1fde3cd: mov    DWORD PTR [rax],ebx
-    0x1fde3cf: call   1ebcf10 <GameCore::Rules::Economic::Get()@plt>
-    0x1fde3d4: mov    rdi,rax
-    0x1fde3d7: mov    esi,ebx
-    0x1fde3d9: call   1e7c5f0 <GameCore::Rules::Economic::Instance::GetGrowthThreshold(int)@plt>
-    0x1fde3de: lea    rdi,[rsp+0x10]
-    0x1fde3e3: mov    esi,eax
-    0x1fde3e5: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fde3ea: lea    r14,[rsp+0x60]
-    0x1fde3ef: mov    rdi,r14
-    0x1fde3f2: lea    rsi,[rsp+0x8]
-    0x1fde3f7: mov    r13d,ebx
-    0x1fde3fa: lea    r15,[rsp+0x18]
-    0x1fde3ff: mov    rdx,r15
-    0x1fde402: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x1fde407: xor    esi,esi
-    0x1fde409: lea    rbp,[rsp+0x28]
-    0x1fde40e: mov    rdi,rbp
-    0x1fde411: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fde416: mov    rdi,r14
-    0x1fde419: mov    rsi,rbp
-    0x1fde41c: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x1fde421: test   al,al
-    0x1fde423: je     1fde4cb
-    0x1fde429: lea    rbx,[rsp+0x20]
-    0x1fde42e: mov    rdi,rbx
-    0x1fde431: lea    rsi,[rsp+0x8]
-    0x1fde436: mov    rdx,r15
-    0x1fde439: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x1fde43e: mov    rdi,rbp
-    0x1fde441: lea    rsi,[rsp+0x10]
-    0x1fde446: mov    rdx,rbx
-    0x1fde449: call   1dff260 <FixedPointT<8u>::operator/(FixedPointT<8u> const&) const@plt>
-    0x1fde44e: mov    rdi,rbp
-    0x1fde451: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x1fde456: mov    r14d,r12d
-    0x1fde459: mov    r12,rbp
-    0x1fde45c: mov    ebp,DWORD PTR [rsp+0x1c]
-    0x1fde460: add    ebp,eax
-    0x1fde462: mov    esi,0x2
-    0x1fde467: mov    rdi,rbx
-    0x1fde46a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fde46f: mov    rdi,r12
-    0x1fde472: mov    rsi,r15
-    0x1fde475: mov    rdx,rbx
-    0x1fde478: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x1fde47d: xor    esi,esi
-    0x1fde47f: lea    rbx,[rsp+0x58]
-    0x1fde484: mov    rdi,rbx
-    0x1fde487: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fde48c: mov    rdi,r12
-    0x1fde48f: mov    rsi,rbx
-    0x1fde492: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x1fde497: test   al,al
-    0x1fde499: mov    rsi,r12
-    0x1fde49c: mov    r12d,r14d
-    0x1fde49f: cmovne rsi,rbx
-    0x1fde4a3: mov    rdi,r15
-    0x1fde4a6: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fde4ab: add    r12d,0xffffffff
-    0x1fde4af: add    r13d,0x1
-    0x1fde4b3: mov    rax,QWORD PTR [rsp+0x50]
-    0x1fde4b8: mov    DWORD PTR [rsp+0x1c],ebp
-    0x1fde4bc: cmp    ebp,DWORD PTR [rax+0x288]
-    0x1fde4c2: mov    ebx,r13d
-    0x1fde4c5: jl     1fde2e0
-    0x1fde4cb: add    rsp,0x78
-    0x1fde4cf: pop    rbx
-    0x1fde4d0: pop    r12
-    0x1fde4d2: pop    r13
-    0x1fde4d4: pop    r14
-    0x1fde4d6: pop    r15
-    0x1fde4d8: pop    rbp
-    0x1fde4d9: ret
-    */
-    ::xp2::unimplemented(0x1fde140);
+    m_foodLossTurns.m_value.clear();
+    m_foodLossAmounts.m_value.clear();
+    m_foodLossPopulations.m_value.clear();
+
+    const auto& record = city();
+    const auto& growth = record.GetGrowth();
+    const auto& economic = manager.roster.player.world.cities.grants.economic;
+    const auto* rates = yields;
+    if (!rates && record.yields) rates = &*record.yields;
+    const int foodYield = rates ? rates->GetYield(rates->rules.defs.types.food)
+                                : record.city.GetFoodYield(growth.sources, record.GetCitizens());
+    FixedPointT<8> surplus{growth.GetFoodSurplus(record.city, foodYield, economic)};
+    const int housing = growth.GetHousing(growth.sources);
+    FixedPointT<8> modifier{growth.GetHousingGrowthModifier(record.city, housing, economic)};
+    const auto append = [&](int turn, int population) {
+        m_foodLossTurns.m_value.emplace_back(turn);
+        const auto negativeSurplus = Simulation::AICities::sub(0, surplus.raw);
+        const auto loss = std::int64_t{negativeSurplus} * (modifier.raw - 256);
+        m_foodLossAmounts.m_value.emplace_back(FixedPointT<8>{static_cast<int>(loss >> 8)});
+        m_foodLossPopulations.m_value.emplace_back(population);
+    };
+    if (modifier.raw != 256) append(0, record.city.GetPopulation());
+
+    const Simulation::GrowthInputs inputs{foodYield, housing, growth.GetAmenities(growth.sources, economic),
+                                          record.GetCulturalIdentity().GetLoyalty()};
+    int turn = growth.GetTurnsUntilGrowth(record.city, inputs, economic);
+    int population = record.city.GetPopulation();
+    while (turn < m_foodProjectionHorizon) {
+        ++population;
+        const int next = economic.GetHousingSurplusReduction(housing - population);
+        if (next != modifier.raw) {
+            modifier.raw = next;
+            append(turn, population);
+        }
+        FixedPointT<8> threshold;
+        threshold = economic.GetGrowthThreshold(population);
+        const auto rate = static_cast<int>((std::int64_t{modifier.raw} * surplus.raw) >> 8);
+        if (rate <= 0) break;
+        // Only the first interval uses the city's rounded-up forecast.
+        const FixedPointT<8> interval{static_cast<int>(std::int64_t{threshold.raw} * 256 / rate)};
+        turn = static_cast<int>(static_cast<unsigned>(turn) + interval.AsInt());
+        surplus.raw = std::max(0, surplus.raw - 2 * 256);
+    }
 }
 
 // XP2 pending 0x1fde5f0
@@ -6445,18 +6137,9 @@ GameCore::FixedPoint CityBuild::CachedPresentValueOf(GameCore::UnitTypes unit) c
     ::xp2::unimplemented(0x1fded00);
 }
 
-// XP2 pending 0x1fded80
+// Linux XP2 RVA 0x1fded80
 int CityBuild::NumUnimprovedResources(GameCore::ResourceTypes resource) const {
-    /* XP2 assembly
-    0x1fded80: push   rax
-    0x1fded81: add    rdi,0x390
-    0x1fded88: movsxd rsi,esi
-    0x1fded8b: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x1fded90: mov    eax,DWORD PTR [rax]
-    0x1fded92: pop    rcx
-    0x1fded93: ret
-    */
-    ::xp2::unimplemented(0x1fded80);
+    return m_unimprovedResources.m_value[static_cast<unsigned>(resource)];
 }
 
 // XP2 pending 0x1fdeda0
@@ -6646,66 +6329,17 @@ int CityBuild::EstimateTurnsToBuild(GameCore::BuildingTypes building, bool inclu
     ::xp2::unimplemented(0x1fdf0f0);
 }
 
-// XP2 pending 0x1fdf190
-bool CityBuild::GetNextFoodBoundary(int startTurn, int & nextBoundary, int & population, GameCore::FixedPoint & foodLoss) const {
-    /* XP2 assembly
-    0x1fdf190: push   rbp
-    0x1fdf191: push   r15
-    0x1fdf193: push   r14
-    0x1fdf195: push   r13
-    0x1fdf197: push   r12
-    0x1fdf199: push   rbx
-    0x1fdf19a: sub    rsp,0x18
-    0x1fdf19e: mov    QWORD PTR [rsp+0x8],r8
-    0x1fdf1a3: mov    rbx,rcx
-    0x1fdf1a6: mov    QWORD PTR [rsp+0x10],rdx
-    0x1fdf1ab: mov    ebp,esi
-    0x1fdf1ad: mov    r15,rdi
-    0x1fdf1b0: lea    rdi,[r15+0x2c8]
-    0x1fdf1b7: call   1e8d860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x1fdf1bc: mov    r12,rax
-    0x1fdf1bf: lea    rdi,[r15+0x2f0]
-    0x1fdf1c6: call   1e8cec0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x1fdf1cb: mov    r13,rax
-    0x1fdf1ce: add    r15,0x2a0
-    0x1fdf1d5: mov    rdi,r15
-    0x1fdf1d8: call   1e8cec0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x1fdf1dd: mov    r14,rax
-    0x1fdf1e0: mov    rdi,r15
-    0x1fdf1e3: call   1f69b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x1fdf1e8: cmp    r14,rax
-    0x1fdf1eb: je     1fdf20f
-    0x1fdf1ed: mov    r15,rbx
-    0x1fdf1f0: sub    rax,r14
-    0x1fdf1f3: xor    ebx,ebx
-    0x1fdf1f5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fdf200: cmp    DWORD PTR [r14+rbx*1],ebp
-    0x1fdf204: jg     1fdf213
-    0x1fdf206: add    rbx,0x4
-    0x1fdf20a: cmp    rax,rbx
-    0x1fdf20d: jne    1fdf200
-    0x1fdf20f: xor    eax,eax
-    0x1fdf211: jmp    1fdf238
-    0x1fdf213: add    r12,rbx
-    0x1fdf216: mov    rdi,QWORD PTR [rsp+0x8]
-    0x1fdf21b: mov    rsi,r12
-    0x1fdf21e: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fdf223: mov    eax,DWORD PTR [r14+rbx*1]
-    0x1fdf227: mov    rcx,QWORD PTR [rsp+0x10]
-    0x1fdf22c: mov    DWORD PTR [rcx],eax
-    0x1fdf22e: mov    eax,DWORD PTR [r13+rbx*1+0x0]
-    0x1fdf233: mov    DWORD PTR [r15],eax
-    0x1fdf236: mov    al,0x1
-    0x1fdf238: add    rsp,0x18
-    0x1fdf23c: pop    rbx
-    0x1fdf23d: pop    r12
-    0x1fdf23f: pop    r13
-    0x1fdf241: pop    r14
-    0x1fdf243: pop    r15
-    0x1fdf245: pop    rbp
-    0x1fdf246: ret
-    */
-    ::xp2::unimplemented(0x1fdf190);
+// Linux XP2 RVA 0x1fdf190
+bool CityBuild::GetNextFoodBoundary(int startTurn, int & nextBoundary, int & population, FixedPointT<8> & foodLoss) const {
+    const auto& turns = m_foodLossTurns.m_value;
+    for (unsigned i = 0; i < turns.size(); ++i) {
+        if (turns[i] <= startTurn) continue;
+        foodLoss = m_foodLossAmounts.m_value[i];
+        nextBoundary = turns[i];
+        population = m_foodLossPopulations.m_value[i];
+        return true;
+    }
+    return false;
 }
 
 // XP2 pending 0x1fdf2d0
@@ -8117,13 +7751,9 @@ const GameCore::City::Instance * CityBuild::GetCity() const {
     ::xp2::unimplemented(0x200dce0);
 }
 
-// XP2 pending 0x20a8e40
+// Linux XP2 RVA 0x20a8e40
 const GameCore::PlotCoord & CityBuild::GetBestPlotToBuy() const {
-    /* XP2 assembly
-    0x20a8e40: lea    rax,[rdi+0x240]
-    0x20a8e47: ret
-    */
-    ::xp2::unimplemented(0x20a8e40);
+    return m_bestPlotToBuy;
 }
 
 // XP2 pending 0x20ddce0
