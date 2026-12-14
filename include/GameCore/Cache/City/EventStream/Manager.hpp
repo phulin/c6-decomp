@@ -34,6 +34,7 @@ extern KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 21504> ms
 // Linux XP2 RVA 0x2717850 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
+    // DWARF: static void Initialize();
     static void Initialize(const Owners& owners);
 protected:
     static void RegisterEvents();
@@ -42,9 +43,9 @@ public:
 protected:
     static void UnregisterEvents();
 public:
-    virtual const char * GetName() const;
-    virtual void GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const;
-    static unsigned int Add(GameCore::Cache::City::EventStream::Command eCommand, const GameCore::City::Instance * pkCity, bool bChildObjects);
+    const char* GetName() const override;
+    void GetStatus(System::EventStream::EntryStatusList& list) const override;
+    static unsigned Add(Command command, const GameCore::City::Instance* city, bool childObjects);
     static void Process(unsigned int uiID);
     static void Destroy(unsigned int uiID);
     static void Clear();

@@ -182,17 +182,16 @@ void Cities::Update(const GameCore::Player::Cities * pkPlayerCities, bool bUpdat
 void Cities::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry, bool bUpdateChildObjects, GameCore::Cache::Map::Instance& map) {
     using City::EventStream::Command;
     const auto& common = kEventEntry.m_kCommon;
-    if (common.m_eCommand == Command::INVALID) return;
-    const unsigned id = common.m_kValues.m_kConstants.m_id;
+    const auto& constants = common.m_kValues.m_kConstants;
     switch (common.m_eCommand) {
     case Command::CREATE:
-        m_kCities.AddAt(id)->Update(kEventEntry, bUpdateChildObjects);
+        m_kCities.AddAt(constants.m_id)->Update(kEventEntry, bUpdateChildObjects);
         break;
     case Command::UPDATE:
-        if (auto* city = m_kCities.Find(id)) city->Update(kEventEntry, bUpdateChildObjects);
+        if (auto* city = m_kCities.Find(constants.m_id)) city->Update(kEventEntry, bUpdateChildObjects);
         break;
     case Command::DESTROY:
-        m_kCities.Remove(id);
+        m_kCities.Remove(constants.m_id);
         break;
     default:
         return;

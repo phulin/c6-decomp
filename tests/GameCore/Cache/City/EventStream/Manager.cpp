@@ -34,6 +34,10 @@ struct Services : GameCore::Context::Globals {
     using Globals::ms_pkEngineUtility;
 };
 
+struct Registration : Manager {
+    using Manager::UnregisterEvents;
+};
+
 struct Engine final : GameCore::Interfaces::IEngineUtility1 {
     std::vector<GameCore::Events::CacheEventData> sent;
     std::vector<unsigned> blocks;
@@ -81,6 +85,7 @@ void city_events() {
     Engine engine;
     Services::ms_pkEngineUtility = &engine;
     Manager::Initialize({f.world, map, players, alive, owner, power, border, transfers, trade, 3});
+    Registration::UnregisterEvents();
     auto& cities = player.EditCities();
     check(Manager::Add(Command::CREATE, nullptr, false) == UINT32_MAX, "null city sentinel");
     char name[] = "First";
@@ -203,19 +208,31 @@ void city_events() {
 
     engine.sent.clear();
     reporting::AddIDs(live.GetComponentID(), live.GetComponentID(), data);
-    Dispatcher::Send(0x5d706996, &data);
-    Dispatcher::Send(0x9648f000, &data);
     data.SetVariant(0xd6fcf3e4, 2);
     data.SetVariant(0xa1fbc372, 2);
-    Dispatcher::Send(0x7dddaff1, &data);
-    Dispatcher::Send(0xe05ec908, &data);
-    Dispatcher::Send(0xe869c8ff, &data);
-    check(engine.sent.size() == 8 && engine.sent[1].hType == 0x5d706996 && engine.sent[3].hType == 0x9648f000 &&
-          engine.sent[5].hType == 0x7dddaff1 && engine.sent[6].hType == 0xe05ec908 &&
-          engine.sent[7].hType == 0xe869c8ff, "paired and player-wide updates retain duplicates");
-    for (const auto& sent : engine.sent) Dispatcher::Receive(sent);
-    check(!ms_aEventInstances.size() && city->GetPopulation() == 19, "playback releases every key");
-    engine.sent.clear();
+    data.SetVariant(0xd6ee6f87, 2);
+    reporting::AddLocation(live.identity.location, data);
+    f.defs.districts = {{py::city_center}};
+    py::DistrictState center{0};
+    auto& tile = f.yields.plots[f.map.GetPlotIndex(live.identity.location)];
+    tile.district = &center;
+    tile.owner = 2;
+    tile.city_id = cityID;
+    for (unsigned event : events) {
+        // Create also publishes four other streams, which are still pending.
+        if (event == 0xfa5b1159 || event == 0x53f22816) continue;
+        const bool paired = event == 0x5d706996 || event == 0x14deda5a || event == 0x7dddaff1 ||
+                            event == 0x41d2c9c0 || event == 0x1a71e9f0 || event == 0x9648f000;
+        Dispatcher::Send(event, &data);
+        check(engine.sent.size() == (paired ? 2u : 1u), "one publication per matching target");
+        for (const auto& sent : engine.sent) {
+            check(sent.hType == event && ms_aEventInstances.is_element_valid(sent.kStreamID.uiID),
+                  "original hash and a distinct snapshot per target");
+            Dispatcher::Receive(sent);
+        }
+        engine.sent.clear();
+        check(!ms_aEventInstances.size() && city->GetPopulation() == 19, "playback releases every key");
+    }
     reporting::BeginBlock(0xe05ec908);
     Dispatcher::Send(0xe66012a7, &data);
     Dispatcher::Send(0x44855c91, &data);
@@ -225,6 +242,10 @@ void city_events() {
     Dispatcher::Send(0x53f22816, &data);
     check(engine.sent.size() == 1 && engine.sent[0].kStreamID.uiID != UINT32_MAX, "live destroy publication");
     Dispatcher::Receive(engine.sent[0]);
+    const auto recreate = Manager::Add(Command::CREATE, &live, true);
+    Dispatcher::Receive({0xfa5b1159, 0, {cityType, recreate}});
+    check(cities.Find(cityID) && cities.Find(cityID)->GetPopulation() == 19, "live create snapshot");
+    Manager::Process(Manager::Add(Command::DESTROY, &live, false));
     live.queue.effects.districts = nullptr;
 
     Manager::Process(enqueue(Command::UPDATE, 9));
