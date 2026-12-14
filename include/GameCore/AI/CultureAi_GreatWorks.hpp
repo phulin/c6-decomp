@@ -18,7 +18,6 @@ public:
     ~CultureAi_GreatWorks() override;
     // XP2 declaration 0x2046d00
     GameCore::AI::CultureAi_GreatWorks & operator=(GameCore::AI::CultureAi_GreatWorks &&);
-    // XP2 declaration 0x2051800
     void ResetTurn();
     // XP2 declaration 0x2053f40
     // DWARF: AutoVariableString toString() const;

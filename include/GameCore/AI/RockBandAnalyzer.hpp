@@ -16,7 +16,6 @@ public:
     void Initialize(std::vector<GameCore::AI::RockBandAnalysis> & analyzers, GameCore::PlayerTypes owner);
     // XP2 declaration 0x202b6d0
     void Execute(const uint32_t nThreadID) override;
-    // XP2 declaration 0x20362a0
     void ResetTurn();
     ~RockBandAnalyzer() override;
 private:

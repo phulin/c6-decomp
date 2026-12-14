@@ -1,5 +1,7 @@
 #include "GameCore/AI/Control/CivicResearchContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/Player/Culture.hpp"
 
 namespace GameCore::AI::Control {
 
@@ -8,169 +10,40 @@ CivicResearchContract::CivicResearchContract()
     : m_goalCivic("m_goalCivic", archive, CivicTypes{-1}),
       m_nextCivic("m_nextCivic", archive, CivicTypes{-1}) {}
 
-// XP2 pending 0x200cac0
+// Linux XP2 RVA 0x200cac0
 GameCore::AI::Control::Handle CivicResearchContract::Initialize(GameCore::CivicTypes goalCivic, int priority, int presentValue, GameCore::PlayerTypes owner) {
-    /* XP2 assembly
-    0x200cac0: push   rbp
-    0x200cac1: push   r15
-    0x200cac3: push   r14
-    0x200cac5: push   r13
-    0x200cac7: push   r12
-    0x200cac9: push   rbx
-    0x200caca: sub    rsp,0x18
-    0x200cace: mov    r14d,r9d
-    0x200cad1: mov    r12d,r8d
-    0x200cad4: mov    r15d,ecx
-    0x200cad7: mov    rbp,rsi
-    0x200cada: mov    r13,rdi
-    0x200cadd: mov    DWORD PTR [rsp+0xc],edx
-    0x200cae1: cmp    edx,0xffffffff
-    0x200cae4: jne    200caf0
-    0x200cae6: xor    esi,esi
-    0x200cae8: mov    rdi,rbp
-    0x200caeb: call   1e97af0 <GameCore::AI::Control::Contract::SetStatus(GameCore::AI::Control::Contract::ContractProgress)@plt>
-    0x200caf0: lea    rdi,[rbp+0x170]
-    0x200caf7: lea    rsi,[rsp+0xc]
-    0x200cafc: call   1e05150 <void CopyAssignment<GameCore::CivicTypes, FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract> >(FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract>&, GameCore::CivicTypes const&)@plt>
-    0x200cb01: lea    rbx,[rsp+0x10]
-    0x200cb06: mov    rdi,rbx
-    0x200cb09: mov    esi,r12d
-    0x200cb0c: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x200cb11: mov    rdi,rbp
-    0x200cb14: mov    rsi,rbx
-    0x200cb17: call   1e7d5b0 <GameCore::AI::Control::Contract::SetPresentValue(FixedPointT<8u>)@plt>
-    0x200cb1c: mov    ecx,0xffffffff
-    0x200cb21: mov    rdi,r13
-    0x200cb24: mov    rsi,rbp
-    0x200cb27: mov    edx,r14d
-    0x200cb2a: mov    r8d,r15d
-    0x200cb2d: call   1f262b0 <GameCore::AI::Control::Contract::InitializeBase(GameCore::PlayerTypes, unsigned int, int)@plt>
-    0x200cb32: mov    rax,r13
-    0x200cb35: add    rsp,0x18
-    0x200cb39: pop    rbx
-    0x200cb3a: pop    r12
-    0x200cb3c: pop    r13
-    0x200cb3e: pop    r14
-    0x200cb40: pop    r15
-    0x200cb42: pop    rbp
-    0x200cb43: ret
-    */
-    xp2::unimplemented(0x200cac0);
+    if (goalCivic == CivicTypes{-1}) SetStatus(Simulation::AICities::Progress::invalid);
+    m_goalCivic.edit() = goalCivic;
+    SetPresentValue(FixedPoint{presentValue});
+    return InitializeBase(owner, UINT32_MAX, priority);
 }
 
-// XP2 pending 0x200cb50
+// Linux XP2 RVA 0x200cb50
 bool CivicResearchContract::Execute(GameCore::AI::CultureAi & controller) {
-    /* XP2 assembly
-    0x200cb50: push   rbp
-    0x200cb51: push   r14
-    0x200cb53: push   rbx
-    0x200cb54: sub    rsp,0x10
-    0x200cb58: mov    rbx,rsi
-    0x200cb5b: mov    rax,rdi
-    0x200cb5e: mov    ebp,DWORD PTR [rax+0x180]
-    0x200cb64: lea    r14,[rsp+0x8]
-    0x200cb69: mov    rdi,r14
-    0x200cb6c: mov    rsi,rax
-    0x200cb6f: call   1e0f540 <GameCore::AI::Control::Contract::GetPresentValue() const@plt>
-    0x200cb74: mov    rdi,rbx
-    0x200cb77: mov    esi,ebp
-    0x200cb79: mov    rdx,r14
-    0x200cb7c: call   1f20540 <GameCore::AI::CultureAi::IncreasePriority(GameCore::CivicTypes, FixedPointT<8u>)@plt>
-    0x200cb81: mov    al,0x1
-    0x200cb83: add    rsp,0x10
-    0x200cb87: pop    rbx
-    0x200cb88: pop    r14
-    0x200cb8a: pop    rbp
-    0x200cb8b: ret
-    */
-    xp2::unimplemented(0x200cb50);
+    controller.IncreasePriority(m_goalCivic.m_value, GetPresentValue());
+    return true;
 }
 
-// XP2 pending 0x200cb90
+// Linux XP2 RVA 0x200cb90
 bool CivicResearchContract::Update(const GameCore::AI::CultureAi & controller) {
-    /* XP2 assembly
-    0x200cb90: push   rbp
-    0x200cb91: push   r14
-    0x200cb93: push   rbx
-    0x200cb94: sub    rsp,0x10
-    0x200cb98: mov    rbx,rdi
-    0x200cb9b: mov    rdi,rsi
-    0x200cb9e: call   1ee9060 <GameCore::AI::CultureAi::GetCulture() const@plt>
-    0x200cba3: mov    rbp,rax
-    0x200cba6: lea    rdi,[rbx+0x170]
-    0x200cbad: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x200cbb5: lea    rsi,[rsp+0xc]
-    0x200cbba: call   1f7ae30 <FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract>::operator==(GameCore::CivicTypes const&) const@plt>
-    0x200cbbf: test   al,al
-    0x200cbc1: je     200cbc7
-    0x200cbc3: xor    ebp,ebp
-    0x200cbc5: jmp    200cc20
-    0x200cbc7: mov    esi,DWORD PTR [rbx+0x180]
-    0x200cbcd: mov    rdi,rbp
-    0x200cbd0: call   1fb9018 <GameCore::Player::Culture::HasCivic(GameCore::CivicTypes) const@plt>
-    0x200cbd5: test   al,al
-    0x200cbd7: je     200cbeb
-    0x200cbd9: mov    esi,0x7
-    0x200cbde: mov    rdi,rbx
-    0x200cbe1: call   1e97af0 <GameCore::AI::Control::Contract::SetStatus(GameCore::AI::Control::Contract::ContractProgress)@plt>
-    0x200cbe6: mov    bpl,0x1
-    0x200cbe9: jmp    200cc20
-    0x200cbeb: lea    r14,[rbx+0x180]
-    0x200cbf2: mov    esi,DWORD PTR [r14]
-    0x200cbf5: mov    rdi,rbp
-    0x200cbf8: call   1fad5a0 <GameCore::Player::Culture::IsProgressingCivic(GameCore::CivicTypes) const@plt>
-    0x200cbfd: mov    bpl,0x1
-    0x200cc00: test   al,al
-    0x200cc02: je     200cc20
-    0x200cc04: lea    rdi,[rbx+0x188]
-    0x200cc0b: mov    rsi,r14
-    0x200cc0e: call   1e05150 <void CopyAssignment<GameCore::CivicTypes, FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract> >(FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract>&, GameCore::CivicTypes const&)@plt>
-    0x200cc13: mov    esi,0x5
-    0x200cc18: mov    rdi,rbx
-    0x200cc1b: call   1e97af0 <GameCore::AI::Control::Contract::SetStatus(GameCore::AI::Control::Contract::ContractProgress)@plt>
-    0x200cc20: mov    eax,ebp
-    0x200cc22: add    rsp,0x10
-    0x200cc26: pop    rbx
-    0x200cc27: pop    r14
-    0x200cc29: pop    rbp
-    0x200cc2a: ret
-    */
-    xp2::unimplemented(0x200cb90);
+    using Simulation::AICities::Progress;
+    const auto& culture = controller.GetCulture();
+    const auto goal = m_goalCivic.m_value;
+    if (goal == CivicTypes{-1}) return false;
+    if (culture.HasCivic(controller.civicRules(), static_cast<int>(goal))) {
+        SetStatus(Progress::completed);
+    } else if (culture.IsProgressingCivic(static_cast<int>(goal))) {
+        m_nextCivic.edit() = goal;
+        SetStatus(Progress::active);
+    }
+    return true;
 }
 
-// XP2 pending 0x200cc30
+// Linux XP2 RVA 0x200cc30
 bool CivicResearchContract::Validate(const GameCore::AI::CultureAi & controller) const {
-    /* XP2 assembly
-    0x200cc30: push   r14
-    0x200cc32: push   rbx
-    0x200cc33: push   rax
-    0x200cc34: mov    r14,rsi
-    0x200cc37: mov    rbx,rdi
-    0x200cc3a: lea    rdi,[rbx+0x170]
-    0x200cc41: mov    DWORD PTR [rsp+0x4],0xffffffff
-    0x200cc49: lea    rsi,[rsp+0x4]
-    0x200cc4e: call   1fb8340 <FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract>::operator!=(GameCore::CivicTypes const&) const@plt>
-    0x200cc53: test   al,al
-    0x200cc55: je     200cc71
-    0x200cc57: mov    rdi,r14
-    0x200cc5a: call   1ee9060 <GameCore::AI::CultureAi::GetCulture() const@plt>
-    0x200cc5f: mov    esi,DWORD PTR [rbx+0x180]
-    0x200cc65: mov    rdi,rax
-    0x200cc68: call   1fb9018 <GameCore::Player::Culture::HasCivic(GameCore::CivicTypes) const@plt>
-    0x200cc6d: test   al,al
-    0x200cc6f: je     200cc75
-    0x200cc71: xor    eax,eax
-    0x200cc73: jmp    200cc83
-    0x200cc75: mov    rdi,rbx
-    0x200cc78: call   1fae220 <GameCore::AI::Control::Contract::GetProgress() const@plt>
-    0x200cc7d: cmp    eax,0x7
-    0x200cc80: setne  al
-    0x200cc83: add    rsp,0x8
-    0x200cc87: pop    rbx
-    0x200cc88: pop    r14
-    0x200cc8a: ret
-    */
-    xp2::unimplemented(0x200cc30);
+    const auto goal = m_goalCivic.m_value;
+    return goal != CivicTypes{-1} && !controller.GetCulture().HasCivic(controller.civicRules(), static_cast<int>(goal))
+        && GetProgress() != Simulation::AICities::Progress::completed;
 }
 
 // XP2 pending 0x200cc90

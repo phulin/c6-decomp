@@ -12,7 +12,6 @@
 #include <stdexcept>
 
 namespace GameCore::AI {
-namespace {
 const Game::Culture& civicRules(const Player::Instance& player) {
     const auto* game = player.game;
     const auto* rules = game && game->components ? Game::Culture::Get(*game->components) : nullptr;
@@ -23,7 +22,6 @@ const Game::Culture& civicRules(const Player::Instance& player) {
     }
     return *rules;
 }
-} // namespace
 
 // Linux XP2 RVA 0x20282c0
 void CivicAnalysis::Initialize(GameCore::CivicTypes civic, const GameCore::Player::Instance * player) {

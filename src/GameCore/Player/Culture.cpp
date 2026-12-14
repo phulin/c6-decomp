@@ -15,6 +15,7 @@
 #include "Types/VectorErase.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Techs/Costs.hpp"
@@ -1056,6 +1057,7 @@ void Culture::SetCivic(const GameCore::Game::Culture& game, Simulation::Civics::
     const auto emit = [&](Simulation::Civics::CivicStep step) {
         if (effects && effects->dispatch) effects->dispatch(step, id);
     };
+    if (parent && parent->player_signals) EditPlayer().GetSignals().civic_completed.Emit(id);
     emit(player_acquired);
     emit(ai_gain_civic);
     if (parent) Simulation::Initialization::RecomputeUnitCosts(EditPlayer());

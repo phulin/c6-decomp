@@ -1,4 +1,15 @@
 #include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Research.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Message/Functions.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
+#include "GameCore/Utilities/Queue.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include <algorithm>
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Policy.hpp"
@@ -10,6 +21,10 @@
 #include "GameCore/Quests/Upkeep.hpp"
 
 namespace GameCore::AI {
+
+const Game::Culture& CultureAi::civicRules() const {
+    return AI::civicRules(*m_player);
+}
 
 void CultureAi::SubmitPolicyAnalysis(GlobalAi& ai) {
     m_threadedPolicyAnalyzer.Initialize(m_policyAnalyzers.m_value);
@@ -1055,7 +1070,58 @@ void CultureAi::InitializeLists() {
     0x202a3a1: mov    rdi,rbx
     0x202a3a4: call   1f76d40 <_Unwind_Resume@plt>
     */
+    auto* player = m_player.edit();
+    const auto& slot = player->game->config.GetPlayerConfiguration(player->GetID());
+    const bool barbarian = slot.level == Simulation::Initialization::barbarian;
+    if (player->culture_ai == this && (slot.IsMinor() || barbarian || player->IsFreeCities(player->game->config))) {
+        if (auto* control = player->ai_control) {
+            control->owner = player;
+            control->players = player->game->player_view.storage;
+        }
+        if (!player->player_signals) player->player_signals = std::make_unique<Player::Signals>();
+        auto& signals = player->GetSignals();
+        m_turnActivatedSignal = signals.turn_activate.SubscribeHandle([this](int priority, bool first) {
+            DoTurnActivate(Control::ControlPriority{priority}, first);
+        });
+        // Reset at 0x2032cc0, true result from the wrapper at 0x2032c7a.
+        m_startTurnSignal = signals.start_new_turn.Subscribe([this](Control::ControlPriority) {
+            m_threadedCivicAnalyzer.ResetTurn();
+            m_threadedPolicyAnalyzer.ResetTurn();
+            m_threadedResolutionAnalyzer.ResetTurn();
+            m_threadedRockbandAnalyzer.ResetTurn();
+            m_greatWorkManager.m_value.ResetTurn();
+            m_doneOffTurn.m_value = false;
+            return true;
+        });
+        m_civicCompletedSignal = signals.civic_completed.SubscribeHandle([this](int civic) {
+            // 0x2032e00 calls PurchaseAndSlotPolicies first. It returns for
+            // humans and non-majors before any policy decisions.
+            QueueNextCivic(CivicTypes{civic});
+        });
+        m_receivedContractSignal = signals.received_new_contract.Subscribe(Message::Slot(this, &CultureAi::ReceiveContract));
+        if (barbarian) {
+            // 0x2032f30 acknowledges the first pass without submitting jobs.
+            m_offTurnSignal = signals.off_turn_processing.Subscribe([this](ShouldContinueFunction shouldContinue) {
+                if (m_doneOffTurn.m_value) return OffTurnProcessingStatus::NOT_PROCESSED;
+                m_doneOffTurn.m_value = true;
+                return shouldContinue();
+            });
+        } else {
+            m_offTurnSignal = signals.off_turn_processing.Subscribe(Message::Slot(this, &CultureAi::DoOffTurn));
+        }
+    }
+    m_boostManager.m_value.Initialize(player, 3);
     const auto& civics = Definitions::GetCivicDefinitions();
+    m_favoredCivics.m_value.assign(civics.GetCount(), false);
+    if (GlobalAi::HasAiPersonality(player)) {
+        const auto leader = GlobalAi::GetLeaderType(player);
+        if (leader != LeaderTypes{-1}) {
+            const auto* name = Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader))->GetLeaderType();
+            auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetCivicsHandler();
+            handler.ExecuteLeaderQuery(m_favoredCivics.m_value, name,
+                CivilizationTypes{player->GetCivilizationType(player->game->config)}, HandicapTypes{player->difficulty});
+        }
+    }
     auto& rows = m_civicAnalyzers.m_value;
     rows.assign(civics.GetCount(), CivicAnalysis{});
     const auto& governments = Definitions::GetGovernmentDefinitions();
@@ -1078,6 +1144,7 @@ void CultureAi::InitializeLists() {
     for (const auto& civic : civics)
         Simulation::AICities::AppendTreeModifiers(m_civicModifiers, civicQuery, civic->GetCivicType());
     m_threadedCivicAnalyzer.Initialize(rows);
+    m_threadedPolicyAnalyzer.Initialize(m_policyAnalyzers.m_value);
 }
 
 // Linux XP2 RVA 0x202b230
@@ -1975,6 +2042,10 @@ void CultureAi::Uninitialize() {
     m_pseudoYieldPreferences.m_value.clear();
     m_bestSlotPolicyValues.m_value.clear();
     m_nationalParkSpots.m_value.clear();
+    m_favoredCivics.m_value.clear();
+    m_civicModifiers.clear();
+    m_policyModifiers.clear();
+    m_governmentModifiers.clear();
     m_civicAnalyzers.m_value.clear();
     m_policyAnalyzers.m_value.clear();
     m_resolutionAnalyzers.m_value.clear();
@@ -1988,6 +2059,7 @@ void CultureAi::Uninitialize() {
 // Linux XP2 RVA 0x202ce70
 void CultureAi::Initialize(GameCore::Player::Instance * player) {
     m_player = player;
+    m_doneOffTurn.m_value = false;
     m_managedContracts.m_value.clear();
     m_nationalParkSpots.m_value.clear();
     m_numNaturalists.m_value = 0;
@@ -1998,32 +2070,14 @@ void CultureAi::Initialize(GameCore::Player::Instance * player) {
     InitializeLists();
 }
 
-// XP2 pending 0x202cf40
+// Linux XP2 RVA 0x202cf40
 GameCore::Player::Culture & CultureAi::GetCulture() {
-    /* XP2 assembly
-    0x202cf40: push   rax
-    0x202cf41: add    rdi,0x98
-    0x202cf48: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x202cf4d: mov    rdi,rax
-    0x202cf50: call   1ebd660 <GameCore::Player::Instance::EditCulture()@plt>
-    0x202cf55: pop    rcx
-    0x202cf56: ret
-    */
-    xp2::unimplemented(0x202cf40);
+    return *m_player->EditCulture();
 }
 
-// XP2 pending 0x202cf60
+// Linux XP2 RVA 0x202cf60
 const GameCore::Player::Culture & CultureAi::GetCulture() const {
-    /* XP2 assembly
-    0x202cf60: push   rax
-    0x202cf61: add    rdi,0x98
-    0x202cf68: call   1f00a90 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->() const@plt>
-    0x202cf6d: mov    rdi,rax
-    0x202cf70: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x202cf75: pop    rcx
-    0x202cf76: ret
-    */
-    xp2::unimplemented(0x202cf60);
+    return *m_player->GetCulture();
 }
 
 // Linux XP2 RVA 0x202cf80
@@ -2041,57 +2095,10 @@ int CultureAi::EstimatedTimeToResearch(GameCore::CivicTypes civic) const {
     return static_cast<int>(static_cast<unsigned>(turns) + delay);
 }
 
-// XP2 pending 0x202d070
+// Linux XP2 RVA 0x202d070
 void CultureAi::IncreasePriority(GameCore::CivicTypes civic, GameCore::FixedPoint amount) {
-    /* XP2 assembly
-    0x202d070: push   r15
-    0x202d072: push   r14
-    0x202d074: push   r13
-    0x202d076: push   r12
-    0x202d078: push   rbx
-    0x202d079: sub    rsp,0x20
-    0x202d07d: mov    r14,rdx
-    0x202d080: mov    rbx,rdi
-    0x202d083: lea    rdi,[rbx+0x4f8]
-    0x202d08a: movsxd r15,esi
-    0x202d08d: mov    rsi,r15
-    0x202d090: call   1eaeab0 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x202d095: lea    r12,[rsp+0x18]
-    0x202d09a: mov    rdi,r12
-    0x202d09d: mov    rsi,rax
-    0x202d0a0: call   1eafeb0 <GameCore::AI::CivicAnalysis::Value() const@plt>
-    0x202d0a5: lea    r13,[rsp+0x10]
-    0x202d0aa: xor    esi,esi
-    0x202d0ac: mov    rdi,r13
-    0x202d0af: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x202d0b4: mov    rdi,r12
-    0x202d0b7: mov    rsi,r13
-    0x202d0ba: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x202d0bf: test   al,al
-    0x202d0c1: je     202d0fb
-    0x202d0c3: add    rbx,0x4e8
-    0x202d0ca: mov    rdi,rbx
-    0x202d0cd: call   1f60150 <FAutoVariable<Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x202d0d2: mov    rdi,rax
-    0x202d0d5: mov    rsi,r15
-    0x202d0d8: call   1e561d0 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x202d0dd: mov    rbx,rax
-    0x202d0e0: lea    r15,[rsp+0x8]
-    0x202d0e5: mov    rdi,r15
-    0x202d0e8: mov    rsi,r14
-    0x202d0eb: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x202d0f0: mov    rdi,rbx
-    0x202d0f3: mov    rsi,r15
-    0x202d0f6: call   1efb910 <GameCore::AI::CivicAnalysis::Increase(FixedPointT<8u>)@plt>
-    0x202d0fb: add    rsp,0x20
-    0x202d0ff: pop    rbx
-    0x202d100: pop    r12
-    0x202d102: pop    r13
-    0x202d104: pop    r14
-    0x202d106: pop    r15
-    0x202d108: ret
-    */
-    xp2::unimplemented(0x202d070);
+    auto& row = m_civicAnalyzers.m_value[static_cast<unsigned>(civic)];
+    if (row.Value().raw >= 0) row.Increase(amount);
 }
 
 // XP2 pending 0x202d110
@@ -4044,7 +4051,7 @@ void CultureAi::GetBestCivicsToResearch(unsigned int numCivics, GameCore::FixedP
     xp2::unimplemented(0x202ecb0);
 }
 
-// XP2 pending 0x202ef80
+// Linux XP2 RVA 0x202ef80
 void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     /* XP2 assembly
     0x202ef80: push   rbp
@@ -5085,7 +5092,47 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
     0x2030073: mov    rdi,rbx
     0x2030076: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x202ef80);
+    if (priority != m_priority.m_value || !firstActivation) return;
+    auto& rows = m_civicAnalyzers.m_value;
+    for (auto& row : rows) {
+        const unsigned index = static_cast<unsigned>(row.GoalCivic());
+        row.CalculateFullValue(rows, index < m_favoredCivics.m_value.size() && m_favoredCivics.m_value[index]);
+    }
+    // Government and policy slot valuation remain pending. The stock NPC
+    // path has no policy purchase (0x2030107) or queued Great Work orders.
+    m_greatWorkManager.m_value.DoTurnActivate();
+    using Simulation::AICities::Progress;
+    auto& contracts = m_managedContracts.m_value;
+    for (auto& handle : contracts) {
+        if (handle.get() && (handle->GetProgress() == Progress::active || handle->GetProgress() == Progress::accepted)
+            && handle->Validate(*this)) {
+            handle->Update(*this);
+            handle->Execute(*this);
+        } else {
+            if (handle.get()) handle->Update(*this);
+            handle.Release();
+        }
+    }
+    auto* tail = std::remove(contracts.begin(), contracts.end(), nullptr);
+    while (contracts.end() != tail) contracts.erase(contracts.end() - 1);
+    m_mustChangePolicies.m_value = false;
+
+    // Congress, national parks and archaeology remain outside this path.
+    if (m_player->GetCulture()->GetProgressingCivic() == -1) QueueNextCivic(CivicTypes{-1});
+
+    // XP2 sorts the analysis array itself (0x20339d0) and restores the
+    // goal index order after boost processing (0x2034810).
+    if (rows.size() > 1) std::stable_sort(rows.begin(), rows.end(), [](const auto& a, const auto& b) {
+        return b.SoloValue() < a.SoloValue();
+    });
+    ::Types::Vector<CivicTypes, ::Types::LinearAlloc::Default<1, 0>> desired;
+    desired.reserve(rows.size());
+    for (const auto& row : rows)
+        if (row.TurnsNeeded() >= 0 && !row.HasBoost()) desired.push_back(row.GoalCivic());
+    m_boostManager.m_value.ManageBoosts(desired, "Seek Civic Boost");
+    if (rows.size() > 1) std::stable_sort(rows.begin(), rows.end(), [](const auto& a, const auto& b) {
+        return a.GoalCivic() < b.GoalCivic();
+    });
 }
 
 // XP2 pending 0x20300c0
@@ -5549,40 +5596,14 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
     xp2::unimplemented(0x20300c0);
 }
 
-// XP2 pending 0x20307c0
+// Linux XP2 RVA 0x20307c0
 bool CultureAi::ReceiveContract(GameCore::AI::Control::Handle & contract) {
-    /* XP2 assembly
-    0x20307c0: push   r14
-    0x20307c2: push   rbx
-    0x20307c3: push   rax
-    0x20307c4: mov    r14,rsi
-    0x20307c7: mov    rbx,rdi
-    0x20307ca: mov    rdi,r14
-    0x20307cd: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x20307d2: mov    rcx,QWORD PTR [rax]
-    0x20307d5: mov    rdi,rax
-    0x20307d8: mov    rsi,rbx
-    0x20307db: call   QWORD PTR [rcx+0x80]
-    0x20307e1: test   al,al
-    0x20307e3: je     2030803
-    0x20307e5: add    rbx,0x220
-    0x20307ec: mov    rdi,rbx
-    0x20307ef: call   1f5f3a0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x20307f4: mov    rdi,rax
-    0x20307f7: mov    rsi,r14
-    0x20307fa: call   1e06740 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::Control::Handle const&)@plt>
-    0x20307ff: mov    al,0x1
-    0x2030801: jmp    2030805
-    0x2030803: xor    eax,eax
-    0x2030805: add    rsp,0x8
-    0x2030809: pop    rbx
-    0x203080a: pop    r14
-    0x203080c: ret
-    */
-    xp2::unimplemented(0x20307c0);
+    if (!contract || !contract->Validate(*this)) return false;
+    m_managedContracts.m_value.push_back(contract);
+    return true;
 }
 
-// XP2 pending 0x2030810
+// Linux XP2 RVA 0x2030810
 GameCore::AI::OffTurnProcessingStatus CultureAi::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
     /* XP2 assembly
     0x2030810: push   rbp
@@ -5943,7 +5964,21 @@ GameCore::AI::OffTurnProcessingStatus CultureAi::DoOffTurn(GameCore::AI::ShouldC
     0x2030dc8: pop    rbp
     0x2030dc9: ret
     */
-    xp2::unimplemented(0x2030810);
+    if (m_doneOffTurn.m_value && HasAnalyzedCivicTree() && HasAnalyzedPolicyTree())
+        return OffTurnProcessingStatus::NOT_PROCESSED;
+    if (!m_player->grand_strategic_ai || !m_player->GetGrandStrategicAI().GetUnitProduction().IsReady())
+        return OffTurnProcessingStatus::NOT_PROCESSED;
+
+    auto& ai = Context::Globals::GetGame()->GetGlobalAi();
+    Simulation::JobSubmission submission(ai.m_aiJobList);
+    if (!HasAnalyzedCivicTree()) {
+        ai.SubmitJob(m_threadedCivicAnalyzer, "Civic Tree Analysis");
+        // Great work, rock band and resolution analyses remain pending.
+    } else if (m_player->research_ai && m_player->GetResearchAI().HasAnalyzedTechTree()) {
+        SubmitPolicyAnalysis(ai);
+    }
+    ai.RunJobs();
+    return shouldContinue();
 }
 
 // XP2 pending 0x2030df0
@@ -6442,208 +6477,45 @@ void CultureAi::LogPolicyScores() {
     xp2::unimplemented(0x2031270);
 }
 
-// XP2 pending 0x2031500
+// Linux XP2 RVA 0x2031500
 void CultureAi::QueueNextCivic(GameCore::CivicTypes completedCivic) {
-    /* XP2 assembly
-    0x2031500: push   rbp
-    0x2031501: push   r15
-    0x2031503: push   r14
-    0x2031505: push   r13
-    0x2031507: push   r12
-    0x2031509: push   rbx
-    0x203150a: sub    rsp,0xa8
-    0x2031511: mov    ebp,esi
-    0x2031513: mov    r13,rdi
-    0x2031516: lea    rbx,[r13+0x98]
-    0x203151d: mov    rdi,rbx
-    0x2031520: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2031525: mov    rdi,rax
-    0x2031528: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x203152d: test   al,al
-    0x203152f: jne    203179b
-    0x2031535: mov    rdi,rbx
-    0x2031538: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x203153d: mov    rdi,rax
-    0x2031540: call   1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x2031545: test   al,al
-    0x2031547: jne    203179b
-    0x203154d: mov    QWORD PTR [rsp+0x10],rbx
-    0x2031552: mov    rdi,rbx
-    0x2031555: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x203155a: mov    rdi,rax
-    0x203155d: call   1ebd660 <GameCore::Player::Instance::EditCulture()@plt>
-    0x2031562: mov    QWORD PTR [rsp+0x8],rax
-    0x2031567: add    r13,0x4f8
-    0x203156e: mov    rdi,r13
-    0x2031571: call   1e31740 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2031576: mov    rbx,rax
-    0x2031579: mov    rdi,r13
-    0x203157c: call   1e6ae60 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2031581: mov    r14,rax
-    0x2031584: mov    DWORD PTR [rsp+0x18],ebp
-    0x2031588: cmp    rbx,r14
-    0x203158b: mov    DWORD PTR [rsp+0x4],ebp
-    0x203158f: je     20315d6
-    0x2031591: mov    r15,rbx
-    0x2031594: add    r15,0x50
-    0x2031598: cmp    r15,r14
-    0x203159b: je     20315d6
-    0x203159d: lea    r12,[rsp+0x18]
-    0x20315a2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x20315b0: mov    rdi,r12
-    0x20315b3: mov    rsi,rbx
-    0x20315b6: mov    rdx,r15
-    0x20315b9: call   2031880 <GameCore::AI::CultureAi::QueueNextCivic(GameCore::CivicTypes)::$_1::operator()(GameCore::AI::CivicAnalysis const&, GameCore::AI::CivicAnalysis const&) const>
-    0x20315be: mov    rbp,r15
-    0x20315c1: test   al,al
-    0x20315c3: jne    20315c8
-    0x20315c5: mov    rbp,rbx
-    0x20315c8: add    r15,0x50
-    0x20315cc: mov    rbx,rbp
-    0x20315cf: cmp    r14,r15
-    0x20315d2: jne    20315b0
-    0x20315d4: jmp    20315d9
-    0x20315d6: mov    rbp,rbx
-    0x20315d9: mov    rdi,r13
-    0x20315dc: call   1e6ae60 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x20315e1: cmp    rbp,rax
-    0x20315e4: mov    rbx,QWORD PTR [rsp+0x8]
-    0x20315e9: je     203162a
-    0x20315eb: mov    rdi,rbp
-    0x20315ee: call   1e27060 <GameCore::AI::CivicAnalysis::NextCivicNeeded() const@plt>
-    0x20315f3: mov    rdi,rbx
-    0x20315f6: mov    esi,eax
-    0x20315f8: call   1e04830 <GameCore::Player::Culture::CanProgress(GameCore::CivicTypes) const@plt>
-    0x20315fd: test   al,al
-    0x20315ff: je     203162a
-    0x2031601: mov    rdi,rbx
-    0x2031604: call   1f99020 <GameCore::Player::Culture::EditCivicQueue()@plt>
-    0x2031609: mov    rbx,rax
-    0x203160c: mov    rdi,rbp
-    0x203160f: call   1e27060 <GameCore::AI::CivicAnalysis::NextCivicNeeded() const@plt>
-    0x2031614: mov    DWORD PTR [rsp+0x18],eax
-    0x2031618: lea    rsi,[rsp+0x18]
-    0x203161d: mov    rdi,rbx
-    0x2031620: call   1e734d0 <GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::PushBack(GameCore::CivicTypes const&)@plt>
-    0x2031625: jmp    203179b
-    0x203162a: call   1f22c90 <GameCore::Definitions::GetCivicDefinitions()@plt>
-    0x203162f: mov    rdi,rax
-    0x2031632: call   1f1c6d0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>::GetCount() const@plt>
-    0x2031637: mov    r14d,eax
-    0x203163a: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x203163f: mov    rdx,QWORD PTR [rip+0x1aeb002]        # 3b1c648 <GameCore::Game::Instance::GetRandNum(unsigned short, char const*)+0x1b37408>
-    0x2031646: lea    rdi,[rsp+0x90]
-    0x203164e: xor    ecx,ecx
-    0x2031650: mov    rsi,rax
-    0x2031653: call   1f03f80 <fastdelegate::FastDelegate2<unsigned short, char const*, unsigned short> fastdelegate::MakeDelegate<GameCore::Game::Instance, GameCore::Game::Instance, unsigned short, char const*, unsigned short>(GameCore::Game::Instance*, unsigned short (GameCore::Game::Instance::*)(unsigned short, char const*))@plt>
-    0x2031658: lea    rbp,[rsp+0x18]
-    0x203165d: mov    rdi,rbp
-    0x2031660: call   1f19a00 <GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 10>::WeightedVector()@plt>
-    0x2031665: mov    rdi,rbp
-    0x2031668: mov    esi,r14d
-    0x203166b: call   1e62300 <GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 10>::reserve(unsigned int)@plt>
-    0x2031670: test   r14d,r14d
-    0x2031673: jle    20316b8
-    0x2031675: xor    ebp,ebp
-    0x2031677: lea    r15,[rsp+0x18]
-    0x203167c: mov    r13,rsp
-    0x203167f: nop
-    0x2031680: mov    DWORD PTR [rsp],ebp
-    0x2031683: mov    rdi,rbx
-    0x2031686: mov    esi,ebp
-    0x2031688: call   1fb9018 <GameCore::Player::Culture::HasCivic(GameCore::CivicTypes) const@plt>
-    0x203168d: test   al,al
-    0x203168f: jne    20316b0
-    0x2031691: mov    esi,DWORD PTR [rsp]
-    0x2031694: mov    rdi,rbx
-    0x2031697: call   1e04830 <GameCore::Player::Culture::CanProgress(GameCore::CivicTypes) const@plt>
-    0x203169c: test   al,al
-    0x203169e: je     20316b0
-    0x20316a0: mov    edx,0x1
-    0x20316a5: mov    rdi,r15
-    0x20316a8: mov    rsi,r13
-    0x20316ab: call   1eb9260 <GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 10>::push_back(GameCore::CivicTypes const&, int)@plt>
-    0x20316b0: add    ebp,0x1
-    0x20316b3: cmp    ebp,r14d
-    0x20316b6: jl     2031680
-    0x20316b8: lea    rdi,[rsp+0x18]
-    0x20316bd: call   1ebac20 <GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 10>::size() const@plt>
-    0x20316c2: test   eax,eax
-    0x20316c4: jle    2031791
-    0x20316ca: lea    rdx,[rip+0xdd052f]        # 2e01c00 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x3d0>
-    0x20316d1: lea    rdi,[rsp+0x18]
-    0x20316d6: lea    rsi,[rsp+0x90]
-    0x20316de: call   1ed30c0 <GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 10>::ChooseAtRandom(fastdelegate::FastDelegate2<unsigned short, char const*, unsigned short>*, char const*)@plt>
-    0x20316e3: mov    DWORD PTR [rsp],eax
-    0x20316e6: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x20316eb: mov    rcx,QWORD PTR [rax]
-    0x20316ee: mov    esi,0xbbf4c665
-    0x20316f3: mov    rdi,rax
-    0x20316f6: call   QWORD PTR [rcx+0x48]
-    0x20316f9: mov    rbx,rax
-    0x20316fc: test   rbx,rbx
-    0x20316ff: je     203177c
-    0x2031701: mov    rax,QWORD PTR [rbx]
-    0x2031704: mov    rdi,rbx
-    0x2031707: call   QWORD PTR [rax+0x38]
-    0x203170a: cmp    DWORD PTR [rsp+0x4],0xffffffff
-    0x203170f: setne  cl
-    0x2031712: and    cl,al
-    0x2031714: cmp    cl,0x1
-    0x2031717: jne    203177c
-    0x2031719: call   1f22c90 <GameCore::Definitions::GetCivicDefinitions()@plt>
-    0x203171e: mov    rbp,rax
-    0x2031721: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2031726: mov    rdi,rax
-    0x2031729: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x203172e: mov    r14d,eax
-    0x2031731: mov    rax,QWORD PTR [rbx]
-    0x2031734: mov    r15,QWORD PTR [rax+0x10]
-    0x2031738: mov    rdi,QWORD PTR [rsp+0x10]
-    0x203173d: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2031742: mov    rdi,rax
-    0x2031745: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x203174a: mov    r12d,eax
-    0x203174d: mov    rdi,rbp
-    0x2031750: mov    esi,DWORD PTR [rsp+0x4]
-    0x2031754: call   1ec2e70 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>::At(unsigned int) const@plt>
-    0x2031759: mov    rdi,rax
-    0x203175c: call   1e2ccc0 <GameCore::Definition::Civic::GetCivicType() const@plt>
-    0x2031761: mov    rbp,rax
-    0x2031764: lea    rsi,[rip+0xdd04a9]        # 2e01c14 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::Manager, GameCore::AI::BehaviorTree::Manager, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::BehaviorTree::Manager&, void (GameCore::AI::BehaviorTree::Manager::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x3e4>
-    0x203176b: xor    eax,eax
-    0x203176d: mov    rdi,rbx
-    0x2031770: mov    edx,r14d
-    0x2031773: mov    ecx,r12d
-    0x2031776: mov    r8,rbp
-    0x2031779: call   r15
-    0x203177c: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2031781: call   1f99020 <GameCore::Player::Culture::EditCivicQueue()@plt>
-    0x2031786: mov    rsi,rsp
-    0x2031789: mov    rdi,rax
-    0x203178c: call   1e734d0 <GameCore::Utilities::Queue<GameCore::CivicTypes, 4>::PushBack(GameCore::CivicTypes const&)@plt>
-    0x2031791: lea    rdi,[rsp+0x18]
-    0x2031796: call   1f67110 <GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 10>::~WeightedVector()@plt>
-    0x203179b: add    rsp,0xa8
-    0x20317a2: pop    rbx
-    0x20317a3: pop    r12
-    0x20317a5: pop    r13
-    0x20317a7: pop    r14
-    0x20317a9: pop    r15
-    0x20317ab: pop    rbp
-    0x20317ac: ret
-    0x20317ad: jmp    20317b7
-    0x20317af: jmp    20317b7
-    0x20317b1: jmp    20317b7
-    0x20317b3: jmp    20317b7
-    0x20317b5: jmp    20317b7
-    0x20317b7: mov    rbx,rax
-    0x20317ba: lea    rdi,[rsp+0x18]
-    0x20317bf: call   1f67110 <GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 10>::~WeightedVector()@plt>
-    0x20317c4: mov    rdi,rbx
-    0x20317c7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2031500);
+    const auto& slot = m_player->game->config.GetPlayerConfiguration(m_player->GetID());
+    if (slot.IsHuman() || slot.level == Simulation::Initialization::barbarian) return;
+    if (!slot.IsMinor() && !m_player->IsFreeCities(m_player->game->config)) return;
+    auto& culture = *m_player->EditCulture();
+    const auto& rules = civicRules();
+    // Comparator at 0x2031880. Compare the low signed word of the product,
+    // even when both durations are negative or multiplication overflows.
+    const auto replace = [completedCivic](const CivicAnalysis& a, const CivicAnalysis& b) {
+        if (a.IsOwned() != b.IsOwned()) return a.IsOwned();
+        if (a.NextCivicNeeded() != b.NextCivicNeeded()) {
+            if (a.NextCivicNeeded() == completedCivic) return true;
+            if (b.NextCivicNeeded() == completedCivic) return false;
+        }
+        if (static_cast<int>(static_cast<unsigned>(a.TurnsNeeded()) * b.TurnsNeeded()) > 0)
+            return a.Value() < b.Value();
+        return a.TurnsNeeded() < b.TurnsNeeded();
+    };
+    const CivicAnalysis* best = nullptr;
+    for (const auto& row : m_civicAnalyzers.m_value)
+        if (!best || replace(*best, row)) best = &row;
+    if (best && culture.CanProgress(rules, static_cast<int>(best->NextCivicNeeded()))) {
+        Utilities::Queue<int>::PushBack(culture.EditCivicQueue(), static_cast<int>(best->NextCivicNeeded()));
+        return;
+    }
+    Utilities::WeightedVector<CivicTypes, 10> choices;
+    const unsigned count = Definitions::GetCivicDefinitions().GetCount();
+    choices.reserve(count);
+    for (unsigned i = 0; i < count; ++i) {
+        const int index = static_cast<int>(i);
+        if (!culture.HasCivic(rules, index) && culture.CanProgress(rules, index))
+            choices.push_back(CivicTypes{index}, 1);
+    }
+    if (choices.size() <= 0) return;
+    const auto choice = choices.ChooseAtRandom([this](std::uint16_t bound, const char*) {
+        return m_player->game->GetRandNum(bound);
+    }, "Random Civic Choice");
+    Utilities::Queue<int>::PushBack(culture.EditCivicQueue(), static_cast<int>(choice));
 }
 
 // Linux XP2 RVA 0x2036750
@@ -6721,13 +6593,9 @@ bool CultureAi::IsDiscussionDisfavored(GameCore::DiscussionTypes res) const {
     xp2::unimplemented(0x2038e30);
 }
 
-// XP2 pending 0x203b850
+// Linux XP2 RVA 0x203b850
 bool CultureAi::HasAnalyzedCivicTree() const {
-    /* XP2 assembly
-    0x203b850: add    rdi,0x400
-    0x203b857: jmp    1f50d90 <GameCore::AI::CivicAnalyzer::IsUpdated() const@plt>
-    */
-    xp2::unimplemented(0x203b850);
+    return m_threadedCivicAnalyzer.IsUpdated();
 }
 
 // XP2 pending 0x210e430

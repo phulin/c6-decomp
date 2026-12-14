@@ -26,6 +26,8 @@ namespace GameCore::AI {
 class CultureAi {
     friend struct ImprovementTimingTest;
     friend struct CultureLifetimeTest;
+    friend class Control::CivicResearchContract;
+    const Game::Culture& civicRules() const;
 public:
     bool HasAnalyzedPolicyTree() const;
     // Policy stage for hosts that have already completed the civic and tech analyses.
@@ -40,9 +42,8 @@ public:
     ~CultureAi();
     void Uninitialize();
     void Initialize(GameCore::Player::Instance * player);
-    // XP2 declaration 0x202cf40
+    bool boundTo(const Player::Instance& player) const { return m_player.get() == &player; }
     GameCore::Player::Culture & GetCulture();
-    // XP2 declaration 0x202cf60
     const GameCore::Player::Culture & GetCulture() const;
     void BindAnalysis(Player::Instance& player, CivicAnalysis::Rows&& rows) {
         m_player = &player;
@@ -52,7 +53,6 @@ public:
         return static_cast<unsigned>(civic) < m_civicAnalyzers.m_value.size();
     }
     int EstimatedTimeToResearch(GameCore::CivicTypes civic) const;
-    // XP2 declaration 0x202d070
     void IncreasePriority(GameCore::CivicTypes civic, GameCore::FixedPoint amount);
     // XP2 declaration 0x202d110
     GameCore::FixedPoint GetValueOfPolicy(GameCore::PolicyTypes policy) const;
@@ -69,14 +69,11 @@ public:
     // XP2 declaration 0x202ecb0
     // DWARF: void GetBestCivicsToResearch(uint numCivics, GameCore::FixedPoint minScore, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & civics, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & scores) const;
     void GetBestCivicsToResearch(unsigned int numCivics, GameCore::FixedPoint minScore, std::vector<unsigned int> & civics, std::vector<int> & scores) const;
-    // XP2 declaration 0x202ef80
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
 private:
     // XP2 declaration 0x20300c0
     void PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic);
-    // XP2 declaration 0x20307c0
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
-    // XP2 declaration 0x2030810
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
     // XP2 declaration 0x2030df0
     void OnEmergencyStarts(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergency, int startingTurn);
@@ -90,7 +87,6 @@ public:
 private:
     // XP2 declaration 0x2031270
     void LogPolicyScores();
-    // XP2 declaration 0x2031500
     void QueueNextCivic(GameCore::CivicTypes completedCivic);
 public:
     const TreeModifierLists & GetPolicyAnalyzers() const;
@@ -104,7 +100,6 @@ public:
     bool IsDiscussionFavored(GameCore::DiscussionTypes res) const;
     // XP2 declaration 0x2038e30
     bool IsDiscussionDisfavored(GameCore::DiscussionTypes res) const;
-    // XP2 declaration 0x203b850
     bool HasAnalyzedCivicTree() const;
     // XP2 declaration 0x210e430
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredResolutions();
@@ -137,11 +132,11 @@ private:
     GameCore::Message::Handle m_emergencyEnded;  // 0x140
     ::FAutoVariable<bool, GameCore::AI::CultureAi> m_doneOffTurn;  // 0x150
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CultureAi> m_priority;  // 0x168
-    FAutoVariable<eastl::vector<bool>, GameCore::AI::CultureAi> m_favoredCivics;  // 0x180
+    FAutoVariable<::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_favoredCivics;  // 0x180
     FAutoVariable<eastl::vector<bool>, GameCore::AI::CultureAi> m_favoredPolicies;  // 0x1a8
     FAutoVariable<std::vector<int>, GameCore::AI::CultureAi> m_favoredResolutions;  // 0x1d0
     FAutoVariable<std::vector<int>, GameCore::AI::CultureAi> m_favoredDiscussions;  // 0x1f8
-    FAutoVariable<std::vector<GameCore::AI::Control::Handle>, GameCore::AI::CultureAi> m_managedContracts;  // 0x220
+    FAutoVariable<::Types::Vector<Control::Handle, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_managedContracts;  // 0x220
     FAutoVariable<BoostManager, CultureAi> m_boostManager;  // 0x248
     FAutoVariable<std::vector<FixedPointT<8>>, GameCore::AI::CultureAi> m_congressPseudoYieldPreferences;  // 0x298
     FAutoVariable<std::vector<FixedPointT<8>>, GameCore::AI::CultureAi> m_pseudoYieldPreferences;  // 0x2c0

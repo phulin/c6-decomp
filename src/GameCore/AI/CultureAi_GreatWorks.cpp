@@ -72,14 +72,10 @@ GameCore::AI::CultureAi_GreatWorks & CultureAi_GreatWorks::operator=(GameCore::A
     xp2::unimplemented(0x2046d00);
 }
 
-// XP2 pending 0x2051800
+// Linux XP2 RVA 0x2051800
 void CultureAi_GreatWorks::ResetTurn() {
-    /* XP2 assembly
-    0x2051800: mov    BYTE PTR [rdi+0x30],0x0
-    0x2051804: add    rdi,0x68
-    0x2051808: jmp    1fad790 <Types::Vector<GameCore::Player::Operations::Request, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    */
-    xp2::unimplemented(0x2051800);
+    m_doneOffTurn = false;
+    m_requests.clear();
 }
 
 // XP2 pending 0x2053f40

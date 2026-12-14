@@ -47,13 +47,9 @@ void ResolutionAnalyzer::Execute(const uint32_t nThreadID) {
     xp2::unimplemented(0x202b640);
 }
 
-// XP2 pending 0x2036290
+// Linux XP2 RVA 0x2036290
 void ResolutionAnalyzer::ResetTurn() {
-    /* XP2 assembly
-    0x2036290: mov    BYTE PTR [rdi+0x30],0x0
-    0x2036294: ret
-    */
-    xp2::unimplemented(0x2036290);
+    m_isUpdated = false;
 }
 
 // Linux XP2 RVA 0x203bc60

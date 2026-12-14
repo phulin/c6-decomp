@@ -16,7 +16,6 @@ public:
     void Initialize(std::vector<GameCore::AI::ResolutionAnalysis> & analyzers);
     // XP2 declaration 0x202b640
     void Execute(const uint32_t nThreadID) override;
-    // XP2 declaration 0x2036290
     void ResetTurn();
     ~ResolutionAnalyzer() override;
 private:

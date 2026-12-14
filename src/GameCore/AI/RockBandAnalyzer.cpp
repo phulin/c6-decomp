@@ -383,13 +383,9 @@ void RockBandAnalyzer::Execute(const uint32_t nThreadID) {
     xp2::unimplemented(0x202b6d0);
 }
 
-// XP2 pending 0x20362a0
+// Linux XP2 RVA 0x20362a0
 void RockBandAnalyzer::ResetTurn() {
-    /* XP2 assembly
-    0x20362a0: mov    BYTE PTR [rdi+0x34],0x0
-    0x20362a4: ret
-    */
-    xp2::unimplemented(0x20362a0);
+    m_isUpdated = false;
 }
 
 // Linux XP2 RVA 0x203bc80

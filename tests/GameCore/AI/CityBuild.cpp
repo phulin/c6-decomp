@@ -1276,6 +1276,173 @@ struct UnitDefinitions {
     }
 };
 
+void cultureTurns() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::CivicTypes;
+    UnitDefinitions definitions;
+    auto& global = definitions.catalog.global_ai;
+    global.m_defaultAiDiscount = 0;
+    global.m_eState = InitializationState::INITIALIZED;
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
+    definitions.addWeight("PSEUDOYIELD_CIVIC", 3);
+    definitions.addWeight("PSEUDOYIELD_UNIT_COMBAT", 1);
+    auto& warrior = definitions.append(GetUnitDefinitions());
+    warrior.SetUnitType("UNIT_WARRIOR");
+    warrior.SetIsCanTrain(true);
+    warrior.SetCombat(20);
+    Fixture f;
+    MinorCityCenter city(f);
+    for (int cost : {4, 6, 2, 5}) {
+        auto& row = definitions.append(GetCivicDefinitions());
+        row.SetCost(cost);
+        row.SetEraReference(1);
+        f.culture.definitions.push_back(row);
+        f.culture.nodes.push_back({int(row.GetCollectionIndex())});
+    }
+    f.culture.nodes[3].prerequisites = {1};
+    auto& player = f.game.players[0];
+    player.game = &f.game;
+    player.game_era = 2;
+    player.ever_alive = false;
+    f.turns.players[0].valid = true;
+    f.game.player_to_index[0] = 0;
+    auto& units = f.roster.grants;
+    GameCore::Player::Techs techs{f.techs};
+    GameCore::Player::Culture civics{f.culture};
+    civics.Initialize(player, f.culture, units.policies, f.policies);
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, techs, units.treasury, f.culture, civics, influence, stock};
+    f.roster.manager.upkeep = &upkeep;
+    Control::Manager scheduler;
+    scheduler.player = 0;
+    scheduler.initialized = true;
+    player.ai_control = &scheduler;
+    f.roster.manager.ai_control = &scheduler;
+    Targets targets;
+    targets.EditKnowledgeBase().game = &f.game;
+    player.external_targets = &targets;
+    PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    init::UnitManager manager{units, f.training, promotions};
+    units.unit_manager = &manager;
+    f.unit_defs[0].hash = warrior.GetUnitTypeHash();
+    f.costs.build_units = {0};
+    f.training.major = false;
+    auto& production = city.strategy.GetUnitProduction();
+    production.Initialize(&player);
+
+    CultureAi culture;
+    player.culture_ai = &culture;
+    culture.Initialize(&player);
+    auto& signals = player.GetSignals();
+    scheduler.BeginTurn();
+    scheduler.DoTurn(false, f.gameplay);
+    check(!scheduler.HasOutOfTurnProcessing() && !culture.HasAnalyzedCivicTree(),
+          "civic job waits for unit production");
+    production.CalculateBestUnits();
+    check(production.IsReady(), "live unit production unlocks civic analysis");
+    GameCore::AI::Research science;
+    player.research_ai = &science;
+    science.Initialize(&player);
+    scheduler.DoTurn(false, f.gameplay);
+    check(scheduler.HasOutOfTurnProcessing() && culture.HasAnalyzedCivicTree() &&
+          !science.HasAnalyzedTechTree() && !culture.HasAnalyzedPolicyTree() && !global.AreJobsRunning(),
+          "inactive pass stops after the civic job and joins it");
+    scheduler.DoTurnActivate(false, f.gameplay);
+    check(science.HasAnalyzedTechTree() && culture.HasAnalyzedPolicyTree() &&
+          civics.queue.empty() && !f.gameplay.calls, "active retries join technology before the policy stage");
+    science.Uninitialize();
+    player.research_ai = nullptr;
+    culture.DoTurnActivate(Control::ControlPriority{3}, true);
+    check(civics.queue.empty() && &culture.GetCulture() == &civics && !f.gameplay.calls,
+          "priority three cannot issue a civic order");
+
+    culture.IncreasePriority(CivicTypes{0}, FixedPointT<8>{-100});
+    const auto negative = culture.CivicValue(CivicTypes{0});
+    culture.IncreasePriority(CivicTypes{0}, FixedPointT<8>{200});
+    check(negative.raw < 0 && culture.CivicValue(CivicTypes{0}) == negative, "negative scores reject increases");
+    auto raw = global.GetControlFactory().CreateContract(Control::ContractType::ResearchCivic);
+    auto* request = raw.As<Control::CivicResearchContract>();
+    request->instance = &player;
+    check(!request->Validate(culture) && !request->Update(culture), "invalid civic contract");
+    auto handle = request->Initialize(CivicTypes{2}, 3, 2000, GameCore::PlayerTypes{0});
+    scheduler.SubmitContract(handle);
+    check(handle->GetProgress() == Progress::accepted, "culture accepts an unowned goal");
+    std::vector<int> order;
+    auto observer = signals.turn_activate.SubscribeHandle([&](int priority, bool firstActivation) {
+        if (firstActivation) order.push_back(civics.GetProgressingCivic());
+        if (priority == 2) check(culture.CivicValue(CivicTypes{2}) == FixedPointT<8>{2077},
+                                 "full score precedes contract priority and boost sorting restores indices");
+    });
+    scheduler.DoTurnActivate(true, f.gameplay);
+    observer.Unsubscribe();
+    check(order == std::vector<int>{-1, -1, 2, 2, 2} && civics.queue == std::vector<int>{2} &&
+          request->Update(culture) && handle->GetProgress() == Progress::active && !f.gameplay.calls,
+          "priority two queues the accepted goal without a fallback draw");
+    units.unit_manager = nullptr;
+    std::vector<int> beforePop;
+    auto completion = signals.civic_completed.SubscribeHandle([&](int id) {
+        check(id == 2 && civics.HasCivic(f.culture, id), "acquisition visible before queue cleanup");
+        beforePop = civics.queue;
+    });
+    check(civics.SetCulturalProgress(f.culture, 2, 2 * 256) && beforePop == std::vector<int>{2, 1} &&
+          civics.queue == std::vector<int>{1} && !request->Validate(culture) && !f.gameplay.calls,
+          "completed goal loses to the prerequisite of the best remaining civic");
+    completion.Unsubscribe();
+    scheduler.DoTurnActivate(true, f.gameplay);
+    check(handle->GetProgress() == Progress::completed && civics.queue == std::vector<int>{1} &&
+          !f.gameplay.calls, "invalidated contract updates before release and the active civic stays queued");
+    culture.Uninitialize();
+    production.Reset();
+    civics.queue.clear();
+    auto& slot = f.config.slots[0];
+    slot.level = init::barbarian;
+    player.InitializeAiSystems();
+    player.InitializeAiSystems();
+    scheduler.BeginTurn();
+    scheduler.DoTurn(false, f.gameplay);
+    check(scheduler.HasOutOfTurnProcessing() && !culture.HasAnalyzedCivicTree() &&
+          signals.off_turn_processing.GetSubscriptionCount() == 1, "barbarian acknowledges exactly one listener");
+    scheduler.DoTurn(false, f.gameplay);
+    check(!scheduler.HasOutOfTurnProcessing(), "barbarian second poll is idle");
+    scheduler.DoTurnActivate(true, f.gameplay);
+    civics.SetCivic(f.culture, 0, true);
+    check(civics.queue.empty() && !f.gameplay.calls, "barbarian activation and free grant skip civic orders");
+    culture.Uninitialize();
+
+    slot.level = init::free_cities;
+    player.InitializeAiSystems();
+    scheduler.BeginTurn();
+    scheduler.DoTurnActivate(true, f.gameplay);
+    check(civics.queue == std::vector<int>{1} && f.gameplay.calls == 1 && f.gameplay.seed == 12345,
+          "Free Cities draw even for one legal fallback");
+    civics.queue.clear();
+    civics.SetCivic(f.culture, 0, false);
+    slot.status = 3;
+    scheduler.DoTurnActivate(true, f.gameplay);
+    check(civics.queue.empty() && f.gameplay.calls == 1, "human handoff suppresses selection");
+    slot.status = 1;
+    scheduler.DoTurnActivate(true, f.gameplay);
+    check(civics.queue == std::vector<int>{1} && f.gameplay.calls == 2 &&
+          f.gameplay.seed == 3554416254u && !f.map_random.calls, "second draw selects the later legal definition");
+    civics.queue.clear();
+    civics.acquired.assign(4, true);
+    scheduler.DoTurnActivate(true, f.gameplay);
+    check(civics.queue.empty() && f.gameplay.calls == 2, "no legal fallback consumes no draw");
+    culture.Uninitialize();
+    slot.level = init::major;
+    player.InitializeAiSystems();
+    check(!culture.boundTo(player) && signals.civic_completed.Empty() &&
+          !signals.off_turn_processing.GetSubscriptionCount(), "major orders remain external after teardown");
+    player.culture_ai = nullptr;
+    player.ai_control = nullptr;
+    player.external_targets = nullptr;
+    f.roster.manager.ai_control = &f.control;
+    f.roster.manager.upkeep = nullptr;
+}
+
 void treeJobs() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -6034,6 +6201,7 @@ int main() {
     traderValues();
     unitValues();
     treeJobs();
+    cultureTurns();
     harvestValues();
     luxuryValues();
     buildingValues();

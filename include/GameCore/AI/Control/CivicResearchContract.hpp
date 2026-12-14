@@ -9,13 +9,9 @@ namespace GameCore::AI::Control {
 class CivicResearchContract : public GameCore::AI::Control::Contract {
 public:
     CivicResearchContract();
-    // XP2 declaration 0x200cac0
     GameCore::AI::Control::Handle Initialize(GameCore::CivicTypes goalCivic, int priority, int presentValue, GameCore::PlayerTypes owner);
-    // XP2 declaration 0x200cb50
     bool Execute(GameCore::AI::CultureAi & controller) override;
-    // XP2 declaration 0x200cb90
     bool Update(const GameCore::AI::CultureAi & controller) override;
-    // XP2 declaration 0x200cc30
     bool Validate(const GameCore::AI::CultureAi & controller) const override;
 protected:
     // XP2 declaration 0x200cc90

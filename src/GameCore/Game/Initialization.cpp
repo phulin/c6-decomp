@@ -3,6 +3,7 @@
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Research.hpp"
+#include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Tactical.hpp"
@@ -1268,7 +1269,7 @@ void Initializer::InitializePlayer(Id id) {
     effects.Run(Step::player_ai, id);
     auto& player = players[id];
     if (player.military_ai || player.m_pkDiplomaticAi || player.m_pkHomelandAI || player.m_pkTacticalAI ||
-        player.research_ai || player.GetCityManager())
+        player.culture_ai || player.research_ai || player.GetCityManager())
         player.InitializeAiSystems();
     players[id].InitializeCivilization();
     if (config.world_builder) return;
@@ -3389,6 +3390,11 @@ void Instance::InitializeAiSystems() {
             if (!control.IsInitialized()) control.Initialize(this);
             if (unit_planning) EditUnitPlanning().Initialize(this);
         }
+    }
+    if (culture_ai && game && !culture_ai->boundTo(*this)) {
+        const auto& slot = game->config.GetPlayerConfiguration(GetID());
+        if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian || IsFreeCities(game->config))
+            GetCultureAI().Initialize(this);
     }
     if (m_pkDiplomaticAi && game) {
         const auto& slot = game->config.GetPlayerConfiguration(GetID());

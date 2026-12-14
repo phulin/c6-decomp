@@ -6,6 +6,7 @@
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Research.hpp"
+#include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
@@ -974,6 +975,7 @@ namespace GameCore::Player {
 // allocation. Only those borrowed views survive placement in a fresh slot.
 // Linux XP2 RVA 0x2b2c900
 void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulation::Initialization::Id slot) {
+    if (culture_ai && culture_ai->boundTo(*this)) culture_ai->Uninitialize();
     if (GetCityManager()) GetEconomicAI().Uninitialize();
     if (m_pkHomelandAI && m_pkHomelandAI->IsInitialized()) GetHomelandAI().Uninitialize();
     if (research_ai) research_ai->Uninitialize();
@@ -1006,6 +1008,7 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
 // The native modifier reference check only logs diagnostics.
 // Linux XP2 RVA 0x2b2e9f0
 void Instance::Destroy() {
+    if (culture_ai && culture_ai->boundTo(*this)) culture_ai->Uninitialize();
     if (GetCityManager()) GetEconomicAI().Uninitialize();
     if (m_pkHomelandAI && m_pkHomelandAI->IsInitialized()) GetHomelandAI().Uninitialize();
     if (research_ai) research_ai->Uninitialize();
@@ -1240,6 +1243,7 @@ void Initializer::UninitializePlayerInstance(Id id) {
     };
     if (!player_lifecycle.uninitialize) effects.Run(Step::uninitialize_player, id);
     // Disconnect AI listeners before clearing the unit roster and player signals.
+    if (player.culture_ai && player.culture_ai->boundTo(player)) player.GetCultureAI().Uninitialize();
     if (player.m_pkDiplomaticAi) player.GetDiplomaticAI().Uninitialize();
     if (player.GetCityManager()) player.GetEconomicAI().Uninitialize();
     if (player.m_pkHomelandAI && player.m_pkHomelandAI->IsInitialized()) player.GetHomelandAI().Uninitialize();

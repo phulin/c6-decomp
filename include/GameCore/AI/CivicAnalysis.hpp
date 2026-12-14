@@ -6,6 +6,8 @@
 
 namespace GameCore::AI {
 
+const Game::Culture& civicRules(const Player::Instance& player);
+
 class CivicAnalysis {
     friend struct ImprovementTimingTest;
 public:
