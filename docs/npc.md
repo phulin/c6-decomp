@@ -230,8 +230,10 @@ zero RNG draws with supplied evaluations and rules.
 
 Run `python3 -B tools/city_requests.py` to check XP2 callers, virtual slots
 and emitted cleanup. Partial entries retain verified inline assembly. The local registry
-uses dense indices for the three selectors, four decorators, raid-score,
-recruitment and unit search decisions, notification, spawn, upgrade and city request leaves.
+uses dense indices for three selectors and four decorators. Decisions cover
+raid score, recruitment, unit search, target search and operation readiness.
+Leaves cover notification, spawning, upgrades, city requests and operation
+target changes.
 Other payloads and the SQL factory, leader triggers, event subscriptions,
 military operation teardown, archive desync handling and native controller
 ID recycling remain open. The simulator must supply a live player,
