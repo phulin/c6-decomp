@@ -145,7 +145,7 @@ void purchase_production() {
     f.world.definitions[0] = {};
     f.plot.wonder = 0;
     f.queue.effects.buildings = &production;
-    f.queue.valid_wonder_features.resize(3);
+    f.queue.valid_wonder_features = std::vector<bool>(3);
     f.queue.wonder_feature_multipliers_q8.resize(3, 256);
     f.bindings.completion = [&](const auto& city) {
         return city.GetBuildQueue().GetCurrentProductionBuilding() == 0 ? &completion : nullptr;
