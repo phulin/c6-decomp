@@ -1226,11 +1226,9 @@ int main() {
 // XP2 test 0x21c5840 ValueManager::Value
 // XP2 test 0x21c6b00 ValueManager::HousingModifierValue
 // XP2 test 0x21c7040 ValueManager::CultureBombValue
-// XP2 test 0x21c71b0 ValueManager::AdjacenciesWithChanges
 // XP2 test 0x21c7290 ValueManager::NetValue
 // XP2 test 0x21c77d0 ValueManager::HarvestFeatureValue
 // XP2 test 0x21c7c50 ValueManager::HarvestResourceValue
-// XP2 test 0x21c7f90 ValueManager::Value
 // XP2 test 0x21c9530 ValueManager::Value
 // XP2 test 0x21ca190 ValueManager::Value
 // XP2 test 0x21ca260 ValueManager::Value
@@ -1241,8 +1239,6 @@ int main() {
 // XP2 test 0x21cf6a0 ValueManager::Value
 // XP2 test 0x21cfab0 ValueManager::Value
 // XP2 test 0x21d0010 ValueManager::Value
-// XP2 test 0x21d0270 ValueManager::NetValue
-// XP2 test 0x21d0a00 ValueManager::GetCheapestBuilderForImprovement
 // XP2 test 0x21d0b10 ValueManager::Value
 // XP2 test 0x21d0d00 ValueManager::Value
 // XP2 test 0x21d0ec0 ValueManager::Value

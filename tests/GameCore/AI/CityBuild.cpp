@@ -2,6 +2,12 @@
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
 #include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
+#include "GameCore/Definition/Improvement_YieldChange.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -346,6 +352,95 @@ void repairProjectValues(Fixture& f, DistrictWork& centerDistrict, GameCore::AI:
     f.rates.locked = false;
 }
 
+void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map::Improvement::Builder& builder,
+                       GameCore::Map::Player::Visibility::Manager& visibility, const GameCore::Map::IInstance::Plot& site) {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    GameCore::Game::Instance active;
+    struct RestoreGame {
+        GameCore::Game::Instance* saved = GameCore::Context::Globals::GetGame();
+        ~RestoreGame() { GameCore::Context::Globals::ms_pkCurrentGame = saved; }
+    } restore;
+    GameCore::Context::Globals::ms_pkCurrentGame = &active;
+    active.global_ai = &global;
+    global.m_defaultAiDiscount = 0;
+    global.m_valueHorizons = {5, 21, 50};
+    GlobalAi::ImprovementModifiers modifiers;
+    modifiers.emplace_back();
+    modifiers.emplace_back();
+    global.m_improvementModifiers = &modifiers;
+    GrandStrategic strategy;
+    auto& owner = f.game.players[0];
+    owner.grand_strategic_ai = &strategy;
+    PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    init::UnitManager manager{f.roster.grants, f.training, promotions};
+    f.roster.grants.unit_manager = &manager;
+    Wonders::World land{builder};
+    Harvest::World harvest{builder, visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    f.cities.terrain_builder = &terrain;
+    const GameCore::Map::Plot::Instance plot{terrain, site};
+    auto& tile = f.rules.plots.at(site.index);
+    auto& ai = f.ai();
+    auto& evaluator = ai.evaluators.at(1);
+    const auto type = GameCore::ImprovementTypes{0};
+    auto best = GameCore::ImprovementTypes{-1};
+    bool clear = true;
+    f.costs.entries[0].cost = 31;
+    f.costs.entries[1].cost = 32;
+    f.roster.grants.extra_build_by_type = {1};
+    check(&global.GetImprovementModifierAnalyzers() == &modifiers &&
+          ValueManager::GetCheapestBuilderForImprovement(type, owner) == GameCore::UnitTypes{0} &&
+          f.roster.grants.GetExtraBuildCharges(GameCore::UnitTypes{0}) == 1 &&
+          !f.roster.grants.GetExtraBuildCharges(GameCore::UnitTypes{1}) &&
+          !f.roster.grants.GetExtraBuildCharges(GameCore::UnitTypes{-1}), "cheapest builder and type-specific charges");
+    AiMapChanges changes;
+    check(ValueManager::Value(type, {}, 21, 21, &plot, f.record, changes).raw == invalid_value &&
+          !changes.size(), "exclusive improvement horizon does not append a simulated change");
+    // One production plus half a pseudo-yield per turn. At time zero the
+    // income-stream function returns one period, so only twenty remain.
+    check(ValueManager::Value(type, {}, 0, 21, &plot, f.record, changes).raw == 30 * 256 &&
+          changes.size() == 1 && changes[0].Location == site.location && changes[0].PlotIndex == site.index &&
+          changes[0].AddedImprovement == type && changes[0].AddedDistrict == GameCore::DistrictTypes{-1} &&
+          changes[0].AddedWonder == GameCore::BuildingTypes{-1}, "gross yield and hypothetical map change");
+    auto& blank = changes.emplace_back();
+    check(!blank.Location.IsValid() && blank.PlotIndex == -1 && blank.AddedImprovement == GameCore::ImprovementTypes{-1} &&
+          changes[0].AddedImprovement == type &&
+          !ValueManager::AdjacenciesWithChanges(site.location, changes, {}, 0, 21, owner, f.record).raw,
+          "map change defaults, move on growth and empty ring");
+    check(ValueManager::NetValue(type, {}, 0, 21, &plot, f.record).raw == 23 * 256,
+          "integer builder charge cost deducted from income");
+    evaluator.Execute(0);
+    check(ai.ImprovementValue(0, &site) == 23 * 256 && ai.ImprovementValue(0, nullptr) == 23 * 256 &&
+          evaluator.BestNetPresentValue(0, best, clear).raw == 23 * 256 && best == type && !clear &&
+          tile.improvement == -1, "clear owned tile publishes a positive bid without installing the improvement");
+    tile.improvement = 0;
+    tile.pillaged = true;
+    evaluator.Execute(0);
+    check(evaluator.BestNetPresentValue(0, best, clear).raw == 30 * 256 && best == type && clear,
+          "repair gets full income without charge cost and rechecks strict placement");
+    tile.pillaged = false;
+    evaluator.Execute(0);
+    check(evaluator.BestNetPresentValue(0, best, clear).raw == 0 && best == type,
+          "intact matching improvement is a computed zero");
+    tile.improvement = -1;
+    f.costs.entries[1].cost = 18;
+    check(ValueManager::GetCheapestBuilderForImprovement(type, owner) == GameCore::UnitTypes{1},
+          "live unit production cost changes the selected builder");
+    global.m_valueHorizons[1] = 3;
+    evaluator.Execute(0);
+    check(ai.ImprovementValue(0, &site) == -3 * 256 &&
+          evaluator.BestNetPresentValue(0, best, clear).raw == invalid_value && !clear,
+          "short STANDARD horizon retains a negative bid but excludes it from selection");
+    global.m_improvementModifiers = nullptr;
+    evaluator.Execute(0);
+    check(ai.ImprovementValue(0, &site) == invalid_value && !f.gameplay.calls,
+          "missing analyzers invalidate a formerly computed bid without RNG");
+    f.roster.grants.unit_manager = nullptr;
+    owner.grand_strategic_ai = nullptr;
+    f.cities.terrain_builder = nullptr;
+}
+
 void plotEvaluations() {
     using namespace GameCore::Definitions;
     using Hex = FoundCity::CityHexspace;
@@ -387,7 +482,26 @@ void plotEvaluations() {
     });
     append(GetDistrictDefinitions(), [](auto& row) { row.SetIsInternalOnly(true); });
     append(GetDistrictDefinitions(), [](auto&) {});
-    append(GetImprovementDefinitions(), [](auto&) {});
+    append(GetYieldDefinitions(), [](auto& row) { row.SetDefaultValue(1.0f); });
+    append(GetYieldDefinitions(), [](auto& row) { row.SetDefaultValue(1.0f); });
+    append(GetPseudoYieldDefinitions(), [](auto& row) {
+        row.SetPseudoYieldType("PSEUDOYIELD_IMPROVEMENT");
+        row.SetDefaultValue(0.5f);
+    });
+    GameCore::Definition::Unit builders[2];
+    GameCore::Definition::Improvement_ValidBuildUnit valid[2];
+    for (int i = 0; i < 2; ++i) {
+        builders[i].SetCollectionIndex(i);
+        valid[i].SetUnitReference(&builders[i]);
+        valid[i].SetIsConsumesCharge(true);
+    }
+    GameCore::Definition::Improvement_YieldChange production;
+    production.SetYieldReference(GetYieldDefinitions().At(1));
+    production.SetYieldChange(1);
+    append(GetImprovementDefinitions(), [&](auto& row) {
+        row.m_YieldChanges.push_back(&production);
+        for (const auto& unit : valid) row.m_ValidBuildUnits.push_back(&unit);
+    });
     append(GetImprovementDefinitions(), [](auto&) {});
     append(GetProjectDefinitions(), [](auto& row) {
         row.SetIsOuterDefenseRepair(true);
@@ -474,6 +588,7 @@ void plotEvaluations() {
     info.ImprovementPresentValue[1].raw = -1;
     check(evaluator.BestNetPresentValue(0, best, clear).raw == 510 &&
           best == GameCore::ImprovementTypes{0} && !clear, "live owner can place without clearing");
+    improvementValues(f, catalog.global_ai, builder, visibility, *site);
     view.SetGroupRevealed(Visibility::combined, site->index, false);
     f.plot_player.unlocked[0] = true;
     tile.owner = 0;

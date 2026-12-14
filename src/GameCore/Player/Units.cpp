@@ -38,35 +38,6 @@ RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator Units::end(
     xp2::unimplemented(0x2036bc0);
 }
 
-// XP2 pending 0x21d5f00
-int Units::GetExtraBuildCharges(GameCore::UnitTypes eUnit) const {
-    /* XP2 assembly
-    0x21d5f00: push   rbp
-    0x21d5f01: push   rbx
-    0x21d5f02: push   rax
-    0x21d5f03: mov    ebp,esi
-    0x21d5f05: mov    rbx,rdi
-    0x21d5f08: add    rbx,0x330
-    0x21d5f0f: mov    rdi,rbx
-    0x21d5f12: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21d5f17: mov    ecx,eax
-    0x21d5f19: xor    eax,eax
-    0x21d5f1b: test   ebp,ebp
-    0x21d5f1d: js     21d5f30
-    0x21d5f1f: cmp    ecx,ebp
-    0x21d5f21: jle    21d5f30
-    0x21d5f23: movsxd rsi,ebp
-    0x21d5f26: mov    rdi,rbx
-    0x21d5f29: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x21d5f2e: mov    eax,DWORD PTR [rax]
-    0x21d5f30: add    rsp,0x8
-    0x21d5f34: pop    rbx
-    0x21d5f35: pop    rbp
-    0x21d5f36: ret
-    */
-    xp2::unimplemented(0x21d5f00);
-}
-
 // XP2 pending 0x2ba52c0
 GameCore::Unit::Instance * Units::Create(const GameCore::Unit::InitializationParameters & kParameters, const GameCore::Unit::Placement::Parameters & kPlacement) {
     /* XP2 assembly

@@ -20,7 +20,11 @@ template<class, class> class vector;
 template<class, class> class list;
 }
 
-namespace Types { struct guid_t; }
+namespace Types {
+struct guid_t;
+template<class T, class LINEAR_ALLOCATOR> class Vector;
+namespace LinearAlloc { template<unsigned int, unsigned int> struct Default; }
+}
 namespace Localization { class String; }
 
 namespace Data {
@@ -695,7 +699,7 @@ enum class OffTurnProcessingStatus : int;
 enum class TradeItemDesirability : int;
 enum class ValueHorizon : int;
 struct ActionList {};
-struct AiMapChanges;
+using AiMapChanges = ::Types::Vector<AiMapChange, ::Types::LinearAlloc::Default<1, 0>>;
 struct AiTargetList {};
 struct AvailableUnitsVector;
 struct BoostFunction;

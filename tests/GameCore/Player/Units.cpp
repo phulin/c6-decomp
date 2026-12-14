@@ -4,6 +4,5 @@
 // XP2 test 0x1fe4db0 Units::end
 // XP2 test 0x2036bb0 Units::begin
 // XP2 test 0x2036bc0 Units::end
-// XP2 test 0x21d5f00 Units::GetExtraBuildCharges
 // XP2 test 0x2ba52c0 Units::Create
 // XP2 test 0x2ba84f0 Units::toString

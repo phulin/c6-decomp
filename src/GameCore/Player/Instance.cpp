@@ -1797,6 +1797,12 @@ void GrantPlayer::ChangeUpgradeCostModifier(Id percent) {
 // Linux XP2 RVA 0x2c496a0
 Id GrantPlayer::GetUpgradeCostModifier() const { return upgrade_cost_q8; }
 
+// Linux XP2 RVA 0x21d5f00
+int GrantPlayer::GetExtraBuildCharges(GameCore::UnitTypes type) const {
+    const int index = static_cast<int>(type);
+    return index >= 0 && std::size_t(index) < extra_build_by_type.size() ? extra_build_by_type[index] : 0;
+}
+
 // Linux XP2 RVA 0x2422550
 void GrantPlayer::ChangeExtraBuildCharges(Id type, Id delta) {
     if (type < 0 || std::size_t(type) >= extra_build_by_type.size()) return;

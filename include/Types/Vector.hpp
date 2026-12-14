@@ -225,7 +225,12 @@ public:
         Vector next;
         next.m_kBlock.pBlock = std::allocator<T>{}.allocate(count);
         next.m_kBlock.nElements = static_cast<unsigned>(count);
-        if (m_nCurrSize) std::uninitialized_copy_n(data(), m_nCurrSize, next.data());
+        if (m_nCurrSize) {
+            if constexpr (std::is_copy_constructible_v<T>)
+                std::uninitialized_copy_n(data(), m_nCurrSize, next.data());
+            else
+                std::uninitialized_move_n(data(), m_nCurrSize, next.data());
+        }
         next.m_nCurrSize = m_nCurrSize;
         *this = std::move(next);
     }

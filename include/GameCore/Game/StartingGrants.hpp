@@ -360,6 +360,7 @@ struct GrantPlayer {
     [[nodiscard]] Id GetRockBandAlbumSalesModifier() const;
     void ChangeUpgradeCostModifier(Id percent);
     [[nodiscard]] Id GetUpgradeCostModifier() const;
+    [[nodiscard]] int GetExtraBuildCharges(GameCore::UnitTypes type) const;
     void ChangeExtraBuildCharges(Id type, Id delta);
     void ChangeEnableWallAttackWholeGamePromotionClass(Id promotion_class, Id delta);
 

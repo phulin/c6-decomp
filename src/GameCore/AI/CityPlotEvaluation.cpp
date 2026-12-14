@@ -16,6 +16,7 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
@@ -2128,7 +2129,28 @@ void CityPlotEvaluation::Execute(const uint32_t) {
                 continue;
             }
             info.CanBuildImprovement = true;
-            // Prerequisite estimates and ValueManager::NetValue remain pending.
+            const auto* active = Context::Globals::GetGame();
+            const auto& owner = game.players.at(player);
+            auto* terrain = game.map_instance ? &game.map_instance->terrain : world->terrain_builder;
+            if (!terrain || &terrain->world.build != builder || !owner.grand_strategic_ai ||
+                !active || !active->global_ai || active->global_ai->m_valueHorizons.size() < 2) continue;
+            // Owned prerequisites have zero lead time. Do not guess future
+            // unlock dates when the corresponding tree analysis is unavailable.
+            const auto& grants = world->grants;
+            const auto& resolved = builder->definitions.at(type);
+            const int tech = row->GetPrereqTechReference()
+                ? static_cast<int>(row->GetPrereqTechReference()->GetCollectionIndex()) : resolved.tech;
+            const int civic = row->GetPrereqCivicReference()
+                ? static_cast<int>(row->GetPrereqCivicReference()->GetCollectionIndex()) : resolved.civic;
+            if (tech != -1 && (!owner.GetTechs() || !grants.techs.GetTechNode(tech) ||
+                !owner.GetTechs()->HasTech(grants.techs, tech))) continue;
+            if (civic != -1 && (!owner.GetCulture() || !grants.civics.GetCivicNode(civic) ||
+                !owner.GetCulture()->HasCivic(grants.civics, civic))) continue;
+            const Map::Plot::Instance plot{*terrain, *site};
+            const auto discount = owner.GetGrandStrategicAI().GetPlayerDiscount();
+            const int horizon = active->global_ai->GetHorizon(ValueHorizon::STANDARD);
+            info.ImprovementPresentValue[type] = ValueManager::NetValue(ImprovementTypes{type}, discount,
+                                                                       0, horizon, &plot, *city);
         }
     }
 

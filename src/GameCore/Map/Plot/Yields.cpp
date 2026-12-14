@@ -1,4 +1,10 @@
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
+#include "GameCore/Definition/Improvement_YieldChange.hpp"
+#include "GameCore/Definition/Improvement_Adjacency.hpp"
+#include "GameCore/Definition/Adjacency_YieldChange.hpp"
+#include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Definition/Project_XP1.hpp"
 #include "GameCore/Definition/Project_XP2.hpp"
@@ -5456,8 +5462,8 @@ GameCore::FixedPoint ValueManager::CultureBombValue(GameCore::FixedPoint discoun
     ::xp2::unimplemented(0x21c7040);
 }
 
-// XP2 pending 0x21c71b0
-GameCore::FixedPoint ValueManager::AdjacenciesWithChanges(const GameCore::PlotCoord & location, GameCore::AI::AiMapChanges & changes, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city) {
+// Linux XP2 RVA 0x21c71b0
+FixedPointT<8> ValueManager::AdjacenciesWithChanges(const GameCore::PlotCoord & location, GameCore::AI::AiMapChanges & changes, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city) {
     /* XP2 assembly
     0x21c71b0: push   rbp
     0x21c71b1: push   r15
@@ -5520,7 +5526,33 @@ GameCore::FixedPoint ValueManager::AdjacenciesWithChanges(const GameCore::PlotCo
     0x21c727d: mov    rdi,rbx
     0x21c7280: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x21c71b0);
+    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
+    if (!player.roster) return invalid;
+    const auto& world = player.roster->player.world.cities;
+    auto* terrain = world.terrain_builder;
+    if (!terrain && world.grants.game.map_instance) terrain = &world.grants.game.map_instance->terrain;
+    if (!terrain) return invalid;
+    const auto& map = terrain->world.build.yields.map;
+    FixedPointT<8> total{};
+    map.IterateRing(map.GetPlot(location), 1, [&](const Map::IInstance::Plot* site) {
+        if (total.raw == invalid.raw) return;
+        const Map::Plot::Instance neighbor{*terrain, *site};
+        const auto& tile = neighbor.tile();
+        if (tile.GetWonderType() != -1) {
+            total = invalid; // Neighboring building valuation is still pending.
+            return;
+        }
+        const ImprovementTypes type{tile.GetImprovementType()};
+        if (type == ImprovementTypes{-1}) return;
+        // The dummy change suppresses recursive ring evaluation on the baseline.
+        AiMapChanges baseline;
+        baseline.emplace_back();
+        const auto after = Value(type, discountRate, startTurn, endTurn, &neighbor, city, changes);
+        const auto before = Value(type, discountRate, startTurn, endTurn, &neighbor, city, baseline);
+        if (after.raw == invalid.raw || before.raw == invalid.raw) total = invalid;
+        else total.raw = add(total.raw, add(after.raw, multiply(before.raw, -1)));
+    });
+    return total;
 }
 
 // XP2 pending 0x21c7290
@@ -6394,8 +6426,8 @@ GameCore::FixedPoint ValueManager::HarvestResourceValue(GameCore::ResourceTypes 
     ::xp2::unimplemented(0x21c7c50);
 }
 
-// XP2 pending 0x21c7f90
-GameCore::FixedPoint ValueManager::Value(GameCore::ImprovementTypes improvement, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes) {
+// Linux XP2 RVA 0x21c7f90
+FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes) {
     /* XP2 assembly
     0x21c7f90: push   rbp
     0x21c7f91: push   r15
@@ -7077,7 +7109,69 @@ GameCore::FixedPoint ValueManager::Value(GameCore::ImprovementTypes improvement,
     0x21c8a7d: mov    rdi,rbx
     0x21c8a80: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x21c7f90);
+    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
+    if (!plot || startTurn >= endTurn) return invalid;
+    const auto& builder = plot->terrain.world.build;
+    const auto& rules = builder.yields;
+    const auto& defs = rules.defs;
+    const auto index = static_cast<unsigned>(improvement);
+    const auto* row = Definitions::GetImprovementDefinitions().At(index);
+    const auto* game = Context::Globals::GetGame();
+    if (!row || !game || !game->global_ai || !game->global_ai->m_improvementModifiers) return invalid;
+    const auto& lists = game->global_ai->GetImprovementModifierAnalyzers();
+    if (index >= lists.size() || lists[index].size()) return invalid;
+    if (rules.climate.GetActiveDroughtTypeAtPlot(plot->plot.index) != -1 || plot->tile().floodplain_river ||
+        plot->terrain.volcano_by_plot.contains(plot->plot.index)) return invalid;
+    const auto& player = builder.game.grants.game.players.at(city.GetOwner());
+    const auto* culture = player.GetCulture();
+    if (!player.grand_strategic_ai || !culture || culture->IsImprovementCultureBombTrigger(index) ||
+        row->m_Housing > 0 || row->GetTourismCollection().GetCount() || row->GetYieldFromAppealReference() ||
+        row->GetDefenseModifier() || row->GetGrantFortification() || row->FindProperty(0x7d27db83)) return invalid;
+
+    const auto pseudo = defs.PseudoYieldIndex("PSEUDOYIELD_IMPROVEMENT");
+    if (pseudo == -1) return invalid;
+    auto income = defs.NormalizePseudoYields({q8(1)}, pseudo, &player, -1);
+    for (const auto* change : row->GetYieldChanges()) {
+        if (!change || !change->GetYieldReference()) return invalid;
+        const auto type = static_cast<YieldTypes>(change->GetYieldReference()->GetCollectionIndex());
+        if (!Definitions::GetYieldDefinitions().At(static_cast<unsigned>(type))) return invalid;
+        income.raw = add(income.raw, NormalizeYields({q8(change->GetYieldChange())}, type, &player).raw);
+    }
+    if (row->GetAdjacencyYieldChanges().GetCount()) {
+        std::vector<Simulation::PlotYield::MapChange> planned;
+        for (const auto& change : changes)
+            planned.push_back({change.PlotIndex, static_cast<int>(change.AddedDistrict)});
+        for (const auto* link : row->GetAdjacencyYieldChanges()) {
+            const auto* ref = link ? link->GetYieldChangeReference() : nullptr;
+            if (!ref || !ref->GetYieldTypeReference()) return invalid;
+            const auto found = std::ranges::find(defs.adjacency, ref->GetID(), &Simulation::PlotYield::Adjacency::id);
+            if (found == defs.adjacency.end()) return invalid;
+            const int yield = ref->GetYieldTypeReference()->GetCollectionIndex();
+            if (!Definitions::GetYieldDefinitions().At(yield)) return invalid;
+            const auto amount = rules.GetPlayerYieldFrom(city.GetOwner(), &*found, yield, &plot->plot, planned, nullptr);
+            income.raw = add(income.raw, NormalizeYields({q8(amount)}, YieldTypes{yield}, &player).raw);
+        }
+    }
+    for (const auto* unit : row->GetValidBuildUnits()) {
+        if (!unit) return invalid;
+        if (!unit->IsConsumesCharge()) {
+            income.raw = multiply_q8(income.raw, q8(3));
+            break;
+        }
+    }
+    const auto end = DiscountIncomeStream(income, discountRate, endTurn);
+    const auto start = DiscountIncomeStream(income, discountRate, startTurn);
+    FixedPointT<8> value{add(end.raw, multiply(start.raw, -1))};
+    if (!changes.size()) {
+        auto& change = changes.emplace_back();
+        change.Location = plot->plot.GetLocation();
+        change.PlotIndex = plot->plot.index;
+        change.AddedImprovement = improvement;
+        const auto adjacent = AdjacenciesWithChanges(change.Location, changes, discountRate, startTurn, endTurn, player, city);
+        if (adjacent.raw == invalid.raw) return invalid;
+        value.raw = add(value.raw, adjacent.raw);
+    }
+    return value;
 }
 
 // Linux XP2 RVA 0x21c8a90
@@ -14389,8 +14483,8 @@ GameCore::FixedPoint ValueManager::Value(GameCore::GovernorPromotionTypes govPro
     ::xp2::unimplemented(0x21d0010);
 }
 
-// XP2 pending 0x21d0270
-GameCore::FixedPoint ValueManager::NetValue(GameCore::ImprovementTypes improvement, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
+// Linux XP2 RVA 0x21d0270
+FixedPointT<8> ValueManager::NetValue(GameCore::ImprovementTypes improvement, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
     /* XP2 assembly
     0x21d0270: push   rbp
     0x21d0271: push   r15
@@ -14853,95 +14947,71 @@ GameCore::FixedPoint ValueManager::NetValue(GameCore::ImprovementTypes improveme
     0x21d09ef: mov    rdi,rbx
     0x21d09f2: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x21d0270);
+    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
+    if (!plot || startTurn >= endTurn) return invalid;
+    const auto& builder = plot->terrain.world.build;
+    const auto& rules = builder.yields;
+    if (rules.climate.GetActiveDroughtTypeAtPlot(plot->plot.index) != -1) return invalid;
+    const auto& player = builder.game.grants.game.players.at(city.GetOwner());
+    const auto unit = GetCheapestBuilderForImprovement(improvement, player);
+    if (unit == UnitTypes{-1}) return invalid;
+    const auto& units = *player.GetUnits();
+    const int extra = units.GetExtraBuildCharges(unit);
+    const auto& tile = plot->tile();
+    const int resource = rules.GetVisibleResource(city.GetOwner(), tile.resource);
+    const ImprovementTypes current{tile.GetImprovementType()};
+    const bool repair = current == improvement;
+    if (repair && !tile.IsImprovementPillaged()) return {};
+    // Ordinary improvements on clear ground. Harvest and extraction can
+    // change both the start turn and the number of resources acquired.
+    if (resource != -1 || (!repair && tile.feature != -1)) return invalid;
+    auto gross = [&](ImprovementTypes type) {
+        AiMapChanges changes;
+        auto value = Value(type, discountRate, startTurn, endTurn, plot, city, changes);
+        if (value.raw != invalid.raw)
+            value.raw = add(value.raw, rules.defs.GainResourceValue(player, resource, 1, discountRate, startTurn, endTurn).raw);
+        return value;
+    };
+    if (repair) return gross(improvement);
+    FixedPointT<8> net{};
+    if (current != ImprovementTypes{-1} && !tile.IsImprovementPillaged()) {
+        const auto lost = gross(current);
+        if (lost.raw == invalid.raw) return invalid;
+        net.raw = multiply(lost.raw, -1);
+    }
+    const auto& production = units.unit_manager->training.player;
+    const int yield = rules.defs.types.production;
+    if (static_cast<unsigned>(unit) >= production.entries.size() ||
+        !Definitions::GetYieldDefinitions().At(yield)) return invalid;
+    const int cost = production.GetCost(static_cast<int>(unit)) / std::max(1, add(extra, 3));
+    const auto normalized = NormalizeYields({q8(cost)}, YieldTypes{yield}, nullptr);
+    net.raw = add(net.raw, multiply(DiscountFixedAmount(normalized, discountRate, startTurn).raw, -1));
+    const auto gained = gross(improvement);
+    if (gained.raw == invalid.raw) return invalid;
+    return {add(net.raw, gained.raw)};
 }
 
-// XP2 pending 0x21d0a00
-GameCore::UnitTypes ValueManager::GetCheapestBuilderForImprovement(GameCore::ImprovementTypes improvement, const GameCore::Player::Instance & player) {
-    /* XP2 assembly
-    0x21d0a00: push   rbp
-    0x21d0a01: push   r15
-    0x21d0a03: push   r14
-    0x21d0a05: push   r13
-    0x21d0a07: push   r12
-    0x21d0a09: push   rbx
-    0x21d0a0a: push   rax
-    0x21d0a0b: mov    r14,rsi
-    0x21d0a0e: mov    ebx,edi
-    0x21d0a10: call   1ef55e0 <GameCore::Definitions::GetImprovementDefinitions()@plt>
-    0x21d0a15: mov    rdi,rax
-    0x21d0a18: mov    esi,ebx
-    0x21d0a1a: call   1ea5480 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>::At(unsigned int) const@plt>
-    0x21d0a1f: mov    r12d,0xffffffff
-    0x21d0a25: test   rax,rax
-    0x21d0a28: je     21d0af9
-    0x21d0a2e: mov    rdi,rax
-    0x21d0a31: call   1e05010 <GameCore::Definition::Improvement::GetValidBuildUnits() const@plt>
-    0x21d0a36: mov    rbp,rax
-    0x21d0a39: mov    rdi,rbp
-    0x21d0a3c: call   1e1d6e0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidBuildUnit>::begin() const@plt>
-    0x21d0a41: mov    rbx,rax
-    0x21d0a44: mov    rdi,rbp
-    0x21d0a47: call   1f69780 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidBuildUnit>::end() const@plt>
-    0x21d0a4c: mov    r15,rax
-    0x21d0a4f: cmp    rbx,r15
-    0x21d0a52: je     21d0af9
-    0x21d0a58: mov    r12d,0xffffffff
-    0x21d0a5e: xor    r13d,r13d
-    0x21d0a61: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21d0a70: mov    rdi,QWORD PTR [rbx]
-    0x21d0a73: test   rdi,rdi
-    0x21d0a76: je     21d0aec
-    0x21d0a78: call   1f89870 <GameCore::Definition::Improvement_ValidBuildUnit::GetUnitReference() const@plt>
-    0x21d0a7d: mov    rdi,rax
-    0x21d0a80: call   1f94000 <GameCore::Definition::Unit::GetCollectionIndex() const@plt>
-    0x21d0a85: mov    ebp,eax
-    0x21d0a87: mov    rdi,r14
-    0x21d0a8a: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x21d0a8f: mov    rdi,rax
-    0x21d0a92: mov    esi,ebp
-    0x21d0a94: call   1f9e690 <GameCore::Player::Units::CanEverTrain(GameCore::UnitTypes) const@plt>
-    0x21d0a99: test   al,al
-    0x21d0a9b: jne    21d0ab3
-    0x21d0a9d: mov    rdi,r14
-    0x21d0aa0: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x21d0aa5: mov    rdi,rax
-    0x21d0aa8: mov    esi,ebp
-    0x21d0aaa: call   1e04780 <GameCore::Player::Units::GetNumUnitsOfType(GameCore::UnitTypes) const@plt>
-    0x21d0aaf: test   eax,eax
-    0x21d0ab1: jle    21d0aec
-    0x21d0ab3: mov    rdi,QWORD PTR [rbx]
-    0x21d0ab6: call   1ee4b80 <GameCore::Definition::Improvement_ValidBuildUnit::IsConsumesCharge() const@plt>
-    0x21d0abb: mov    ecx,eax
-    0x21d0abd: xor    eax,eax
-    0x21d0abf: test   cl,cl
-    0x21d0ac1: je     21d0ad5
-    0x21d0ac3: mov    rdi,r14
-    0x21d0ac6: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x21d0acb: mov    rdi,rax
-    0x21d0ace: mov    esi,ebp
-    0x21d0ad0: call   1e30680 <GameCore::Player::Units::GetCost(GameCore::UnitTypes) const@plt>
-    0x21d0ad5: cmp    r12d,0xffffffff
-    0x21d0ad9: sete   cl
-    0x21d0adc: cmp    eax,r13d
-    0x21d0adf: setl   dl
-    0x21d0ae2: or     dl,cl
-    0x21d0ae4: cmovne r12d,ebp
-    0x21d0ae8: cmovne r13d,eax
-    0x21d0aec: add    rbx,0x8
-    0x21d0af0: cmp    r15,rbx
-    0x21d0af3: jne    21d0a70
-    0x21d0af9: mov    eax,r12d
-    0x21d0afc: add    rsp,0x8
-    0x21d0b00: pop    rbx
-    0x21d0b01: pop    r12
-    0x21d0b03: pop    r13
-    0x21d0b05: pop    r14
-    0x21d0b07: pop    r15
-    0x21d0b09: pop    rbp
-    0x21d0b0a: ret
-    */
-    ::xp2::unimplemented(0x21d0a00);
+// Linux XP2 RVA 0x21d0a00
+UnitTypes ValueManager::GetCheapestBuilderForImprovement(ImprovementTypes improvement, const Player::Instance& player) {
+    const auto* row = Definitions::GetImprovementDefinitions().At(static_cast<unsigned>(improvement));
+    const auto* units = player.GetUnits();
+    UnitTypes best{-1};
+    if (!row || !units || !units->unit_manager) return best;
+    const auto& training = units->unit_manager->training;
+    int bestCost = 0;
+    for (const auto* entry : row->GetValidBuildUnits()) {
+        if (!entry) continue;
+        if (!entry->GetUnitReference()) return UnitTypes{-1};
+        const int index = entry->GetUnitReference()->GetCollectionIndex();
+        if (!training.CanEverTrain(index) && units->GetNumUnitsOfType(index) <= 0) continue;
+        if (entry->IsConsumesCharge() && std::size_t(index) >= training.player.entries.size()) return UnitTypes{-1};
+        const int cost = entry->IsConsumesCharge() ? training.player.GetCost(index) : 0;
+        if (best == UnitTypes{-1} || cost < bestCost) {
+            best = UnitTypes{index};
+            bestCost = cost;
+        }
+    }
+    return best;
 }
 
 // XP2 pending 0x21d0b10
