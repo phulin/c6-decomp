@@ -1,4 +1,7 @@
 #include "BehaviorTreeGame.hpp"
+#include "AssaultRules.hpp"
+#include "GameCore/AI/BehaviorTree/IsCityThreatenedNode.hpp"
+#include "GameCore/Definition/TargetType.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Definition/AiBuildSpecialization.hpp"
@@ -4464,6 +4467,82 @@ void foodCurve() {
           "empty recomputation clears boundaries without growing the city or drawing RNG");
 }
 
+void assaultThreat(Fixture& f) {
+    namespace bt = GameCore::AI::BehaviorTree;
+    using enum bt::ACTION_STATE;
+    Test::AssaultRules rules;
+    Test::BehaviorTreeGame active(&GameCore::Context::Globals::GetGame()->GetGlobalAi());
+    auto& factory = bt::Factory::Edit();
+    factory.Initialize();
+    bt::BehaviorTree::InitializeUpdateFunctions();
+
+    GameCore::Definition::TargetTypeCollection types;
+    for (const char* name : {"TARGET_ENEMY_COMBAT_DISTRICT", "TARGET_MY_CITY"}) {
+        auto type = std::make_unique<GameCore::Definition::TargetType>();
+        type->SetTargetType(name);
+        type->SetCollectionIndex(types.size());
+        types.push_back(std::move(type));
+    }
+    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
+    f.game.GetSignals().build = &builder;
+    GameCore::AI::Targets targets;
+    targets.targetTypes = &types;
+    GameCore::AI::Control::Manager control;
+    GameCore::AI::Military military;
+    GameCore::Player::Instance attacker;
+    attacker.id = 2;
+    attacker.game = &f.game;
+    f.config.slots[attacker.id].level = init::free_cities;
+    attacker.external_targets = &targets;
+    attacker.ai_control = &control;
+    attacker.military_ai = &military;
+    attacker.player_signals = std::make_unique<GameCore::Player::Signals>();
+    bt::Manager manager;
+    manager.Initialize(&attacker);
+    bt::BehaviorTree tree;
+    factory.CopyBehaviorTree(tree, "Free Cities Assault", "raid", manager);
+    check(tree.m_numNodes == 16, "SQL assault prototype copied");
+    auto& node = tree.m_definitions[4];
+    check(node.NodeType == bt::NODE_TYPE::NT_CITY_THREATENED && node.NodeShape == bt::NODE_SHAPE::NS_DECISION &&
+          !node.NumSharedData && std::holds_alternative<std::monostate>(node.Data.value), "stateless threat decision");
+    node.Data.SyncNodeData(node.NodeType, tree.EditBlackboard());
+    auto decide = [&] { return bt::IsCityThreatenedNode::Update(node.Data, BT_DEFERRED, true, attacker, tree); };
+    check(decide() == BT_FAILURE, "no assigned operation");
+    auto& operation = military.install(0x10001, attacker);
+    tree.AssignOperation(&operation);
+    operation.m_target.TargetType = GameCore::AI::AiTargetType{1};
+    check(!operation.IsFinished() && decide() == BT_SUCCESS, "unfinished operation with invalid coordinates");
+    operation.m_target.TargetType = GameCore::AI::AiTargetType{0};
+    operation.SetTargetAndRallyPoints(center, {8, 8});
+    check(operation.IsFinished() && decide() == BT_SUCCESS, "forgotten enemy city ends the operation");
+    targets.EditKnowledgeBase().m_knownCities.emplace_back().m_location = center;
+    auto& tile = f.rules.plots.at(f.local.center);
+    tile.owner = f.record.GetOwner();
+    tile.city_id = first + 1;
+    check(!operation.IsFinished() && decide() == BT_FAILURE, "known location with missing owning city");
+    tile.city_id = first;
+
+    auto branch = [&] {
+        tree.Reset(tree.m_requestPriority, true);
+        unsigned i = 2;
+        do {
+            tree.m_actionStates[i] = tree.UpdateNode(i, attacker, tree.m_definitions[i], tree.m_decisionStates[i]);
+            i = tree.Next(i);
+        } while (i < 5);
+        return i;
+    };
+    check(branch() == 5 && tree.m_actionStates[4] == BT_SUCCESS && tree.m_actionStates[3] == BT_FAILURE,
+          "stored threat survives stale observations and selects attack units");
+    f.manager.DoTurnActivate(2, true, f.gameplay);
+    check(!f.ai().IsUnderThreat() && branch() == 6 && tree.m_actionStates[4] == BT_FAILURE &&
+          tree.m_actionStates[3] == BT_SUCCESS && tree.m_actionStates[5] == BT_READY,
+          "new target-city analysis clears the threat and skips attack units");
+    tree.Uninitialize();
+    check(tree.m_definitions.empty() && !attacker.GetSignals().request_units.GetSubscriptionCount(),
+          "copied assault tree releases its data and subscription");
+    f.game.GetSignals().build = nullptr;
+}
+
 void cityDefense() {
     using namespace GameCore::Definition;
     using Priority = GameCore::AI::Control::ControlPriority;
@@ -4579,6 +4658,7 @@ void cityDefense() {
     f.manager.DoTurnActivate(2, false, f.gameplay);
     check(a.GetCityThreat() == 7 && a.underAttack(), "reactivation preserves city analysis");
     check(a.CalculateIsUnderThreat() == Priority{-1} && !a.underAttack(), "expired third sighting clears attack");
+    assaultThreat(f);
 
     auto recruit = [&](unsigned id, int power, int ai) -> GameCore::Unit::Instance& {
         auto& unit = f.roster.grants.units.try_emplace(id, 0, 0, id).first->second;

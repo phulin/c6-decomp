@@ -4,6 +4,7 @@
 #include "GameCore/AI/BehaviorTree/OperationPillageCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackUnits.hpp"
 #include "GameCore/AI/BehaviorTree/OperationIsReadyNode.hpp"
+#include "GameCore/AI/BehaviorTree/IsCityThreatenedNode.hpp"
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/RecruitUnitsNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
@@ -2094,6 +2095,7 @@ void BehaviorTree::InitializeUpdateFunctions() {
     functions.fill({});
     for (auto& entry : functions) entry.next = DefaultNextIndexFunction;
     const auto slot = [](NODE_TYPE type) -> Functions& { return functions[static_cast<unsigned>(type)]; };
+    slot(NT_CITY_THREATENED).decision = IsCityThreatenedNode::Update;
     slot(NT_DECODE_TRIGGER).decision = DecodeTriggerNode::Update;
     slot(NT_CONCURRENT).selector = ConcurrentNode::Update;
     slot(NT_PRIORITY).selector = PriorityNode::Update;

@@ -168,7 +168,6 @@ public:
     // XP2 declaration 0x26ec780
     // DWARF: AutoVariableString ToStringNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node) const;
     AutoVariableString ToStringNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node) const;
-    // XP2 declaration 0x26ec930
     void SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore::AI::BehaviorTree::Blackboard & blackboard);
     void UninitializeData(GameCore::AI::BehaviorTree::NODE_TYPE node);
 

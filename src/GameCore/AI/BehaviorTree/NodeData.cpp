@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
+#include <stdexcept>
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -2479,7 +2480,7 @@ AutoVariableString NodeData::ToStringNodeData(GameCore::AI::BehaviorTree::NODE_T
     xp2::unimplemented(0x26ec780);
 }
 
-// XP2 pending 0x26ec930
+// Linux XP2 RVA 0x26ec930
 void NodeData::SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore::AI::BehaviorTree::Blackboard & blackboard) {
     /* XP2 assembly
     0x26ec930: push   r14
@@ -3199,7 +3200,8 @@ void NodeData::SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore
     0x26ed427: je     26ec954
     0x26ed42d: jmp    26ec971
     */
-    xp2::unimplemented(0x26ec930);
+    if (node == NODE_TYPE::NT_CITY_THREATENED) return;
+    throw std::logic_error("unsupported behavior tree node synchronization");
 }
 
 // Linux XP2 RVA 0x26ed440
@@ -3765,6 +3767,7 @@ void NodeData::UninitializeData(NODE_TYPE node) {
     */
     using enum NODE_TYPE;
     switch (node) {
+    case NT_CITY_THREATENED: return;
     case NT_DECODE_TRIGGER: {
         auto& data = get<DecodeTriggerData>();
         data.OutputUnits.Release();
