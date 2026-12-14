@@ -17,7 +17,7 @@ enum class NODE_TYPE : int {
     NT_INVALID_NODE = -1, NT_CONCURRENT, NT_PRIORITY, NT_SEQUENCE, NT_DIFFICULTY_DECORATOR,
     NT_NOT, NT_INTERVAL_DECORATOR, NT_TURNLIMIT_DECORATOR, NT_UPGRADE_UNITS, NT_NOTIFY_OWNER, NT_BARBARIAN_RAID,
     NT_BARBARIAN_RECRUIT, NT_BARBARIAN_SPAWN, NT_BUILD_FROM_CITY, NT_FINDUNIT,
-    NT_OPERATION_IS_READY, NT_OPERATION_CHANGE_TARGET, NT_FIND_TARGETS, NT_MAKE_FORMATION, Count
+    NT_OPERATION_IS_READY, NT_OPERATION_CHANGE_TARGET, NT_FIND_TARGETS, NT_MAKE_FORMATION, NT_MOVEUNIT, Count
 };
 
 struct DecisionState {
@@ -28,6 +28,13 @@ struct ConcurrentNodeData {
     SharedData<const bool> ExitOnSuccess;
     int CurrentFailures{};
     unsigned LastChildIndex{};
+};
+struct MoveUnitData {
+    SharedData<const PriorityList<unsigned>> UnitList;
+    SharedData<const PlotCoord> Location;
+    SharedData<const bool> Release, AllowDanger;
+    SharedData<const int> Range;
+    unsigned ChosenUnit{UINT32_MAX};
 };
 struct MakeFormationData {
     SharedData<const bool> DestroyFormation;
@@ -119,7 +126,7 @@ public:
     std::variant<std::monostate, ConcurrentNodeData, SequenceNodeData, InDifficultyData,
                  TurnLimitData, IntervalData, UpgradeUnitsData, NotifyOwnerData, BarbarianRaidingScoreData,
                  BarbarianRecruitData, BarbarianSpawnRateData, BuildFromCityData,
-                 FindUnitsData, OperationChangeTargetData, FindTargetsData, MakeFormationData> value;
+                 FindUnitsData, OperationChangeTargetData, FindTargetsData, MakeFormationData, MoveUnitData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 

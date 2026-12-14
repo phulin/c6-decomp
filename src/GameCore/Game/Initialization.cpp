@@ -3259,13 +3259,9 @@ const GameCore::AI::BehaviorTree::Manager & Instance::GetBehaviorTreeManager() c
     return *behavior_trees;
 }
 
-// XP2 pending 0x21269d0
-const GameCore::AI::InfluenceMap & Instance::GetInfluenceMap() const {
-    /* XP2 assembly
-    0x21269d0: mov    rax,QWORD PTR [rdi+0x6c0]
-    0x21269d7: ret
-    */
-    ::xp2::unimplemented(0x21269d0);
+// Linux XP2 RVA 0x21269d0
+const GameCore::AI::InfluenceMap& Instance::GetInfluenceMap() const {
+    return *influence_map;
 }
 
 // XP2 pending 0x2421ef0

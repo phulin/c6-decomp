@@ -265,8 +265,8 @@ struct Instance {
     } archive{};
 
 public:
-    // XP2 declaration 0x1fe4f00
-    GameCore::IDType GetAiController() const;
+    unsigned GetAiController() const;
+    void SetAiController(unsigned value);
     const GameCore::AI::Planning::Instance * GetAiPlanner() const;
     // XP2 declaration 0x265ae30
     const GameCore::Unit::Hero & GetHero() const;

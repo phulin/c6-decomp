@@ -319,7 +319,6 @@ Simulation::SpyUnit* Espionage::AddReturningSpy(const OffMapSpy& saved) {
 
 namespace Simulation {
 
-// Linux XP2 RVA 0x1fe5c10
 void SpyUnit::SetAiController(UInt value) {
     controller = value;
 }

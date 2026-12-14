@@ -1,5 +1,4 @@
 rva	implementation	test	status	limits
-0x1fe5c10	Simulation::SpyUnit::SetAiController	tests/GameCore/Player/Espionage.cpp transfer	implemented	-
 0x21d63a0	GameCore::Player::Espionage::GetNumSpiesOffMap	tests/GameCore/Player/Espionage.cpp transfer	implemented	-
 0x2704950	GameCore::Player::Espionage::GetNthOffMapSpy	tests/GameCore/Player/Espionage.cpp transfer	implemented	Valid indices.
 0x2af0700	GameCore::Player::Espionage::Create	tests/GameCore/Player/Espionage.cpp constructors	implemented	Named constructor with explicit player captivity store. Empty subscriptions represent unbound handles. Sync infrastructure omitted.

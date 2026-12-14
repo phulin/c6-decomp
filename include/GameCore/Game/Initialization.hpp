@@ -651,6 +651,7 @@ struct Instance : Simulation::Initialization::StartingValues {
     std::unique_ptr<GameCore::Player::Signals> player_signals{};
     GameCore::AI::Control::Manager* ai_control = nullptr;
     GameCore::AI::BehaviorTree::Manager* behavior_trees = nullptr;
+    GameCore::AI::InfluenceMap* influence_map = nullptr;
     GameCore::AI::Military* military_ai = nullptr;
     GameCore::AI::GrandStrategic* grand_strategic_ai = nullptr;
     GameCore::AI::CultureAi* culture_ai = nullptr;
@@ -798,7 +799,6 @@ public:
     // XP2 declaration 0x208ea90
     const GameCore::AI::Economic & GetEconomicAI() const;
     const GameCore::AI::BehaviorTree::Manager & GetBehaviorTreeManager() const;
-    // XP2 declaration 0x21269d0
     const GameCore::AI::InfluenceMap & GetInfluenceMap() const;
     // XP2 declaration 0x2421ef0
     GameCore::Player::WMDs & EditWMDs();

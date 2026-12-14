@@ -11,12 +11,14 @@ namespace GameCore::AI {
 
 class InfluenceMap {
 public:
+    // Supply the game map and access the player's live signed influence cells.
+    std::vector<short>& bindMap(const Map::IInstance& map) {
+        map_ = &map;
+        return m_influence.m_value;
+    }
     using LocationVector = ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0>>;
-    // XP2 declaration 0x2140eb0
     InfluenceMap();
-    // XP2 declaration 0x2140fe0
     ~InfluenceMap();
-    // XP2 declaration 0x2141060
     void Uninitialize();
     // XP2 declaration 0x21410c0
     void Initialize(GameCore::Player::Instance * player);
@@ -36,9 +38,7 @@ private:
 public:
     // XP2 declaration 0x2141d50
     unsigned int NumCells() const;
-    // XP2 declaration 0x2141d60
     int GetInfluence(int index) const;
-    // XP2 declaration 0x2141db0
     int GetInfluence(const GameCore::PlotCoord & plot) const;
     // XP2 declaration 0x2141de0
     int GetReligiousInfluence(int index) const;
@@ -54,10 +54,11 @@ public:
 private:
     static const int CITY_INFLUENCE_VALUE = 5;
     ::FAutoArchiveClassContainer<GameCore::AI::InfluenceMap> m_syncArchive{*this, "AI::InfluenceMap"};  // 0x0
-    GameCore::Player::Instance * m_player;  // 0x98
+    GameCore::Player::Instance * m_player{};  // 0x98
     GameCore::Message::Handle m_unitDiedHandle;  // 0xa0
     FAutoVariable<std::vector<short>, GameCore::AI::InfluenceMap> m_influence;  // 0xb0
     FAutoVariable<std::vector<short>, GameCore::AI::InfluenceMap> m_religiousInfluence;  // 0xd8
+    const Map::IInstance* map_{};
 };
 
 } // namespace GameCore::AI

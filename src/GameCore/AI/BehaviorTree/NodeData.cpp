@@ -3829,6 +3829,15 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         get<BarbarianRaidingScoreData>().NeededScore.Release();
         get<BarbarianRaidingScoreData>().SignalAtStart.Release();
         break;
+    case NT_MOVEUNIT: {
+        auto& data = get<MoveUnitData>();
+        data.UnitList.Release();
+        data.Location.Release();
+        data.Release.Release();
+        data.AllowDanger.Release();
+        data.Range.Release();
+        break;
+    }
     case NT_MAKE_FORMATION: {
         auto& data = get<MakeFormationData>();
         data.DestroyFormation.Release();

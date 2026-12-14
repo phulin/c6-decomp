@@ -3244,7 +3244,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x2020570 Instance::GetTacticalAI
 // XP2 test 0x208ea40 Instance::GetWMDs
 // XP2 test 0x208ea90 Instance::GetEconomicAI
-// XP2 test 0x21269d0 Instance::GetInfluenceMap
 // XP2 test 0x2421ef0 Instance::EditWMDs
 // XP2 test 0x24245b0 Instance::EditHeroes
 // XP2 test 0x265a690 Instance::GetHeroes

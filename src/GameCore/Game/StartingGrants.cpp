@@ -2170,13 +2170,14 @@ AutoVariableString UnitContainer::toString() const {
 
 namespace GameCore::Unit {
 
-// XP2 pending 0x1fe4f00
-GameCore::IDType Instance::GetAiController() const {
-    /* XP2 assembly
-    0x1fe4f00: mov    eax,DWORD PTR [rdi+0x308]
-    0x1fe4f06: ret
-    */
-    ::xp2::unimplemented(0x1fe4f00);
+// Linux XP2 RVA 0x1fe4f00
+unsigned Instance::GetAiController() const {
+    return controller;
+}
+
+// Linux XP2 RVA 0x1fe5c10
+void Instance::SetAiController(unsigned value) {
+    controller = value;
 }
 
 // Linux XP2 RVA 0x213ca00

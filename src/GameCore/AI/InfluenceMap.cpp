@@ -1,144 +1,26 @@
 #include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/Map/IInstance.hpp"
 
 namespace GameCore::AI {
 
-// XP2 pending 0x2140eb0
+// Linux XP2 RVA 0x2140eb0
 InfluenceMap::InfluenceMap() {
-    /* XP2 assembly
-    0x2140eb0: push   r15
-    0x2140eb2: push   r14
-    0x2140eb4: push   r12
-    0x2140eb6: push   rbx
-    0x2140eb7: sub    rsp,0x28
-    0x2140ebb: mov    rbx,rdi
-    0x2140ebe: lea    rsi,[rip+0xce9e6c]        # 2e2ad31 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Homeland, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Homeland*, void (GameCore::AI::Homeland::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x81>
-    0x2140ec5: lea    rdi,[rsp+0x8]
-    0x2140eca: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2140ecf: call   1e06a60 <AutoVariable::GetSyncManager()@plt>
-    0x2140ed4: lea    rdx,[rsp+0x8]
-    0x2140ed9: mov    rdi,rbx
-    0x2140edc: mov    rsi,rbx
-    0x2140edf: mov    rcx,rax
-    0x2140ee2: call   1f28990 <FAutoArchiveClassContainer<GameCore::AI::InfluenceMap>::FAutoArchiveClassContainer(GameCore::AI::InfluenceMap&, AutoVariableString const&, FGameSyncInterface*)@plt>
-    0x2140ee7: lea    rdi,[rsp+0x8]
-    0x2140eec: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2140ef1: mov    QWORD PTR [rbx+0x98],0x0
-    0x2140efc: lea    r14,[rbx+0xa0]
-    0x2140f03: mov    rdi,r14
-    0x2140f06: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2140f0b: lea    rsi,[rip+0xce9e30]        # 2e2ad42 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Homeland, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Homeland*, void (GameCore::AI::Homeland::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x92>
-    0x2140f12: lea    rdi,[rsp+0x8]
-    0x2140f17: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2140f1c: lea    r12,[rbx+0xb0]
-    0x2140f23: lea    rsi,[rsp+0x8]
-    0x2140f28: mov    rdi,r12
-    0x2140f2b: mov    rdx,rbx
-    0x2140f2e: call   1e8f220 <FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::InfluenceMap>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x2140f33: lea    rdi,[rsp+0x8]
-    0x2140f38: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2140f3d: lea    rsi,[rip+0xce9e0a]        # 2e2ad4e <typeinfo name for GameCore::Message::Slot<GameCore::AI::Homeland, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Homeland*, void (GameCore::AI::Homeland::*)(GameCore::AI::Control::ControlPriority))::{lambda(GameCore::AI::Control::ControlPriority)#1}+0x9e>
-    0x2140f44: lea    rdi,[rsp+0x8]
-    0x2140f49: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2140f4e: lea    rdi,[rbx+0xd8]
-    0x2140f55: lea    rsi,[rsp+0x8]
-    0x2140f5a: mov    rdx,rbx
-    0x2140f5d: call   1e8f220 <FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::InfluenceMap>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x2140f62: lea    rdi,[rsp+0x8]
-    0x2140f67: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2140f6c: add    rsp,0x28
-    0x2140f70: pop    rbx
-    0x2140f71: pop    r12
-    0x2140f73: pop    r14
-    0x2140f75: pop    r15
-    0x2140f77: ret
-    0x2140f78: mov    r15,rax
-    0x2140f7b: lea    rdi,[rsp+0x8]
-    0x2140f80: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2140f85: jmp    2140f8a
-    0x2140f87: mov    r15,rax
-    0x2140f8a: mov    rdi,r12
-    0x2140f8d: call   1f70010 <FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::InfluenceMap>::~FAutoVariable()@plt>
-    0x2140f92: jmp    2140fa6
-    0x2140f94: mov    r15,rax
-    0x2140f97: lea    rdi,[rsp+0x8]
-    0x2140f9c: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2140fa1: jmp    2140fa6
-    0x2140fa3: mov    r15,rax
-    0x2140fa6: mov    rdi,r14
-    0x2140fa9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2140fae: jmp    2140fb3
-    0x2140fb0: mov    r15,rax
-    0x2140fb3: mov    rdi,rbx
-    0x2140fb6: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2140fbb: mov    rdi,r15
-    0x2140fbe: call   1f76d40 <_Unwind_Resume@plt>
-    0x2140fc3: mov    r15,rax
-    0x2140fc6: lea    rdi,[rsp+0x8]
-    0x2140fcb: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2140fd0: mov    rdi,r15
-    0x2140fd3: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2140eb0);
+    m_influence.m_owner = m_religiousInfluence.m_owner = &m_syncArchive;
+    m_syncArchive.Register("m_influence", &m_influence);
+    m_syncArchive.Register("m_religiousInfluence", &m_religiousInfluence);
 }
 
-// XP2 pending 0x2140fe0
+// Linux XP2 RVA 0x2140fe0
 InfluenceMap::~InfluenceMap() {
-    /* XP2 assembly
-    0x2140fe0: push   r14
-    0x2140fe2: push   rbx
-    0x2140fe3: push   rax
-    0x2140fe4: mov    rbx,rdi
-    0x2140fe7: call   1f714a0 <GameCore::AI::InfluenceMap::Uninitialize()@plt>
-    0x2140fec: lea    rdi,[rbx+0xd8]
-    0x2140ff3: call   1f70010 <FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::InfluenceMap>::~FAutoVariable()@plt>
-    0x2140ff8: lea    rdi,[rbx+0xb0]
-    0x2140fff: call   1f70010 <FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::InfluenceMap>::~FAutoVariable()@plt>
-    0x2141004: lea    rdi,[rbx+0xa0]
-    0x214100b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2141010: mov    rdi,rbx
-    0x2141013: add    rsp,0x8
-    0x2141017: pop    rbx
-    0x2141018: pop    r14
-    0x214101a: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x214101f: mov    r14,rax
-    0x2141022: lea    rdi,[rbx+0xd8]
-    0x2141029: call   1f70010 <FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::InfluenceMap>::~FAutoVariable()@plt>
-    0x214102e: lea    rdi,[rbx+0xb0]
-    0x2141035: call   1f70010 <FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::InfluenceMap>::~FAutoVariable()@plt>
-    0x214103a: lea    rdi,[rbx+0xa0]
-    0x2141041: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2141046: mov    rdi,rbx
-    0x2141049: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x214104e: mov    rdi,r14
-    0x2141051: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2140fe0);
+    Uninitialize();
 }
 
-// XP2 pending 0x2141060
+// Linux XP2 RVA 0x2141060
 void InfluenceMap::Uninitialize() {
-    /* XP2 assembly
-    0x2141060: push   rbx
-    0x2141061: mov    rbx,rdi
-    0x2141064: mov    esi,0xffffffff
-    0x2141069: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x214106e: lea    rdi,[rbx+0xb0]
-    0x2141075: call   1f1a710 <FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::InfluenceMap>::edit()@plt>
-    0x214107a: mov    rdi,rax
-    0x214107d: call   1e71bd0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x2141082: cmp    QWORD PTR [rbx+0x98],0x0
-    0x214108a: je     21410ac
-    0x214108c: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2141091: mov    rdi,rax
-    0x2141094: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x2141099: lea    rdi,[rax+0x1470]
-    0x21410a0: lea    rsi,[rbx+0xa0]
-    0x21410a7: call   1e459e0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x21410ac: mov    QWORD PTR [rbx+0x98],0x0
-    0x21410b7: pop    rbx
-    0x21410b8: ret
-    */
-    xp2::unimplemented(0x2141060);
+    m_syncArchive.SetID(UINT32_MAX);
+    m_influence.m_value.clear();
+    if (m_player) m_unitDiedHandle.Unsubscribe();
+    m_player = nullptr;
 }
 
 // XP2 pending 0x21410c0
@@ -954,59 +836,15 @@ unsigned int InfluenceMap::NumCells() const {
     xp2::unimplemented(0x2141d50);
 }
 
-// XP2 pending 0x2141d60
+// Linux XP2 RVA 0x2141d60
 int InfluenceMap::GetInfluence(int index) const {
-    /* XP2 assembly
-    0x2141d60: push   rbp
-    0x2141d61: push   r14
-    0x2141d63: push   rbx
-    0x2141d64: mov    ebp,esi
-    0x2141d66: mov    rbx,rdi
-    0x2141d69: add    rbx,0xc0
-    0x2141d70: mov    rdi,rbx
-    0x2141d73: call   1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2141d78: xor    r14d,r14d
-    0x2141d7b: test   ebp,ebp
-    0x2141d7d: js     2141d9e
-    0x2141d7f: test   eax,eax
-    0x2141d81: je     2141d9e
-    0x2141d83: mov    rdi,rbx
-    0x2141d86: call   1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2141d8b: cmp    eax,ebp
-    0x2141d8d: jbe    2141d9e
-    0x2141d8f: movsxd rsi,ebp
-    0x2141d92: mov    rdi,rbx
-    0x2141d95: call   1f37ef0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2141d9a: movsx  r14d,WORD PTR [rax]
-    0x2141d9e: mov    eax,r14d
-    0x2141da1: pop    rbx
-    0x2141da2: pop    r14
-    0x2141da4: pop    rbp
-    0x2141da5: ret
-    */
-    xp2::unimplemented(0x2141d60);
+    const auto& cells = m_influence.m_value;
+    return index >= 0 && static_cast<unsigned>(index) < cells.size() ? cells[index] : 0;
 }
 
-// XP2 pending 0x2141db0
-int InfluenceMap::GetInfluence(const GameCore::PlotCoord & plot) const {
-    /* XP2 assembly
-    0x2141db0: push   r14
-    0x2141db2: push   rbx
-    0x2141db3: push   rax
-    0x2141db4: mov    rbx,rsi
-    0x2141db7: mov    r14,rdi
-    0x2141dba: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x2141dbf: mov    rdi,rax
-    0x2141dc2: mov    rsi,rbx
-    0x2141dc5: call   1ebe460 <GameCore::Map::IInstance::GetPlotIndex(GameCore::PlotCoord const&) const@plt>
-    0x2141dca: mov    rdi,r14
-    0x2141dcd: mov    esi,eax
-    0x2141dcf: add    rsp,0x8
-    0x2141dd3: pop    rbx
-    0x2141dd4: pop    r14
-    0x2141dd6: jmp    1e13e10 <GameCore::AI::InfluenceMap::GetInfluence(int) const@plt>
-    */
-    xp2::unimplemented(0x2141db0);
+// Linux XP2 RVA 0x2141db0
+int InfluenceMap::GetInfluence(const PlotCoord& plot) const {
+    return GetInfluence(map_->GetPlotIndex(plot));
 }
 
 // XP2 pending 0x2141de0
