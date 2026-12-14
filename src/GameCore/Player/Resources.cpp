@@ -9,6 +9,7 @@
 
 #include "GameCore/City/Power.hpp"
 #include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Unit/RockBand.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -607,7 +608,10 @@ void Resources::IncrementAccumulatedResources(std::span<const Simulation::Resour
 void Resources::DoTurnActivate(std::span<const Simulation::ResourceCity> cities, const Simulation::ResourceEffects& effects) {
     IncrementAccumulatedResources(cities, effects);
     RefreshLuxuries(effects);
-    if (effects.compute_park_amenities) effects.compute_park_amenities();
+    auto* game = player_ ? GetPlayer().game : nullptr;
+    auto* parks = game && game->components ? Game::NationalParks::Edit(*game->components) : nullptr;
+    if (parks) parks->ComputeParkAmenitiesForPlayer(GetPlayer().GetID());
+    else if (effects.compute_park_amenities) effects.compute_park_amenities();
 }
 
 // Linux XP2 RVA 0x2b6eee0

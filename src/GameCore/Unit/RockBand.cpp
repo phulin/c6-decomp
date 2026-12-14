@@ -446,7 +446,9 @@ void NationalParks::RecordTourismFromParks(Simulation::CultureOperations::Id pla
 
 // Linux XP2 RVA 0x2a06b10
 void NationalParks::ComputeParkAmenitiesForPlayer(Simulation::CultureOperations::Id player) {
-    for (auto& [id, city] : world.game.players.at(player).cities) {
+    const auto roster = world.game.players.find(player);
+    if (roster == world.game.players.end()) return;
+    for (auto& [id, city] : roster->second.cities) {
         auto& amenities = city.EditGrowth().sources.amenities;
         const auto previous = city.GetGrowth().sources.amenities.GetAmenitiesFromNationalParks();
         amenities.ChangeAmenitiesFromNationalParks(int(0u - unsigned(previous)));

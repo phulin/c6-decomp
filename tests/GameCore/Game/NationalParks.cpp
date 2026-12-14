@@ -1,6 +1,7 @@
 #include "GameCore/Game/NationalParks.hpp"
 
 #include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -192,8 +193,19 @@ void park_tourism() {
     };
     const int original = amenities(f.city);
     const int nearby = amenities(other);
+    auto& player = f.game.players[0];
+    player.game = &f.game;
+    player.id = 0;
+    GameCore::Player::Resources resources{Economic{100}, {}};
+    PlotYield::Player viewer;
+    resources.Initialize(player, viewer);
+    ResourceEffects effects;
+    int beforeUpdate = -1;
+    effects.allocate_luxuries = [&] { beforeUpdate = amenities(f.city); };
+    effects.compute_park_amenities = [] { throw std::runtime_error("bound parks use the game manager"); };
     parks.DesignatePark(0, f.p->location);
-    parks.ComputeParkAmenitiesForPlayer(0);
+    resources.DoTurnActivate({}, effects);
+    check(beforeUpdate == original, "allocate luxuries before awarding park amenities");
     check(amenities(f.city) == original + 2 && amenities(other) == nearby + 1 &&
           !foreign.growth.amenities.national_parks, "park changes the owning and nearby cities' total amenities");
     parks.ChangeTourismNationalParksModifier(0, 100);
@@ -216,7 +228,8 @@ void park_tourism() {
           "player records live city output before live parks");
     f.harvest.impassable_terrain.insert(0);
     f.harvest.OnTerrainOrFeatureChanged(*f.p);
-    parks.ComputeParkAmenitiesForPlayer(0);
+    resources.DoTurnActivate({}, effects);
+    check(beforeUpdate == original + 2, "luxury allocation still sees the previous park bonus after removal");
     check(amenities(f.city) == original && amenities(other) == nearby && !f.gameplay.calls,
           "recomputation removes both park bonuses without a gameplay draw");
     check(!parks.GetCount() && !f.tile.national_park && city.GetNonreligiousTourism() == 7,

@@ -14,7 +14,7 @@ rva	implementation	test	status	limits
 0x2b6dae0	GameCore::Player::Resources::ChangeImportResourceExtracted	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
 0x2b6db30	GameCore::Player::Resources::ChangeFreeResourcesExtracted	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
 0x2b6db80	GameCore::Player::Resources::GetFreeResourcesExtracted	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
-0x2b6e2d0	GameCore::Player::Resources::DoTurnActivate	tests/GameCore/Player/Resources.cpp:Extraction	implemented	Caller supplies a luxury roster or allocator and a park amenities callback.
+0x2b6e2d0	GameCore::Player::Resources::DoTurnActivate	tests/GameCore/Player/Resources.cpp:Extraction, tests/GameCore/Game/NationalParks.cpp park_tourism	implemented	GNU 0x2b6e2e4..0x2b6e308 resolves NationalParks after luxury allocation and passes the resource owner ID. Initialized stock uses its game registry. Isolated accounts retain the callback fallback.
 0x2b6e310	GameCore::Player::Resources::IncrementAccumulatedResources	tests/GameCore/Player/Resources.cpp:TerrainAndDiversity	implemented	Caller supplies purchased plots, visible resources, improvement compatibility, district and owning-city views.
 0x2b6ea90	GameCore::Player::Resources::AllocateLuxuries	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	Caller supplies growth sources, chronology and event recipient. Demand uses Economic::GetAmenitiesNeeded.
 0x2b6eee0	GameCore::Player::Resources::PayResourceMaintenanceCosts	tests/GameCore/Player/Resources.cpp:Maintenance	implemented	Ordered building rows and climate callback supplied by caller.

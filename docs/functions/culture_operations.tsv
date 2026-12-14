@@ -45,7 +45,7 @@ rva	implementation	test	status	limits
 0x2a06880	GameCore::Game::NationalParks::GetParkTourismForCity	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	-
 0x2a06990	GameCore::Game::NationalParks::GetTourismFromPark	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	-
 0x2a06a30	GameCore::Game::NationalParks::RecordTourismFromParks	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	Bind TourismWorld::parks or supply the culture callback.
-0x2a06b10	GameCore::Game::NationalParks::ComputeParkAmenitiesForPlayer	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	Caller schedules amenities recomputation. EditGrowth clears prior park contributions by signed delta before adding bonuses to current owners.
+0x2a06b10	GameCore::Game::NationalParks::ComputeParkAmenitiesForPlayer	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	Resources::DoTurnActivate schedules recomputation after luxuries. A missing placement roster represents no cities. EditGrowth clears prior park contributions by signed delta before adding bonuses to current owners.
 0x2a06cc0	GameCore::Game::NationalParks::ApplyNationalParkAmenityToNearbyCities	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	Initialized city records in recycled slot order. Shares ranking with 0x2a07260 and applies +1 through EditGrowth as each city resolves.
 0x2a06e60	GameCore::Game::NationalParks::RestoreVisibility	tests/GameCore/Unit/RockBand.cpp park_reports	implemented	Reports observer state through the supplied sink.
 0x2a07090	GameCore::Game::NationalParks::GetTourismFromParkAt	tests/GameCore/Unit/RockBand.cpp park_effects	implemented	Valid base plot and appeal inputs. Rebuilds diamond, applies city percent then current owner Q8 factor before truncation.
