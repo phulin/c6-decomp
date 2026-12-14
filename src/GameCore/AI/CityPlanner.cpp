@@ -8,33 +8,10 @@ GameCore::AI::BuildingPreference CityPlanner::GetDistrictPreference(GameCore::Di
     return BuildingPreference{(value > 0) - (value < 0)};
 }
 
-// XP2 pending 0x1fe5030
+// Linux XP2 RVA 0x1fe5030
 GameCore::AI::BuildingPreference CityPlanner::GetWonderPreference(GameCore::BuildingTypes wonder) const {
-    /* XP2 assembly
-    0x1fe5030: push   r14
-    0x1fe5032: push   rbx
-    0x1fe5033: push   rax
-    0x1fe5034: mov    rbx,rdi
-    0x1fe5037: add    rbx,0x28
-    0x1fe503b: movsxd r14,esi
-    0x1fe503e: mov    rdi,rbx
-    0x1fe5041: mov    rsi,r14
-    0x1fe5044: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x1fe5049: mov    rcx,rax
-    0x1fe504c: mov    eax,0x1
-    0x1fe5051: cmp    DWORD PTR [rcx],0x0
-    0x1fe5054: jg     1fe5066
-    0x1fe5056: mov    rdi,rbx
-    0x1fe5059: mov    rsi,r14
-    0x1fe505c: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x1fe5061: mov    eax,DWORD PTR [rax]
-    0x1fe5063: sar    eax,0x1f
-    0x1fe5066: add    rsp,0x8
-    0x1fe506a: pop    rbx
-    0x1fe506b: pop    r14
-    0x1fe506d: ret
-    */
-    xp2::unimplemented(0x1fe5030);
+    const int value = m_wonderPreferences[static_cast<unsigned>(wonder)];
+    return BuildingPreference{(value > 0) - (value < 0)};
 }
 
 // Linux XP2 RVA 0x21127e0
@@ -42,13 +19,9 @@ GameCore::AI::BuildingPreference CityPlanner::GetWonderPreference(GameCore::Buil
     return m_districtPreferences;
 }
 
-// XP2 pending 0x21135a0
+// Linux XP2 RVA 0x21135a0
 CityPlanner::CityEvaluation & CityPlanner::GetSettlePreferences() {
-    /* XP2 assembly
-    0x21135a0: lea    rax,[rdi+0x10]
-    0x21135a4: ret
-    */
-    xp2::unimplemented(0x21135a0);
+    return m_settlePreferences;
 }
 
 // XP2 pending 0x211ea90
@@ -347,133 +320,21 @@ void CityPlanner::DoTurnActivate(int turnLimit, int settlementDecrement) {
     xp2::unimplemented(0x211f030);
 }
 
-// XP2 pending 0x211f060
-void CityPlanner::InitializeCityPriorities(const std::vector<FixedPointT<8>> & yieldAdvantages, std::vector<FixedPointT<8>> & yieldPreferences) const {
-    /* XP2 assembly
-    0x211f060: push   rbp
-    0x211f061: push   r15
-    0x211f063: push   r14
-    0x211f065: push   r13
-    0x211f067: push   r12
-    0x211f069: push   rbx
-    0x211f06a: sub    rsp,0x28
-    0x211f06e: mov    QWORD PTR [rsp],rdx
-    0x211f072: mov    r15,rsi
-    0x211f075: lea    rbx,[rsp+0x10]
-    0x211f07a: mov    rdi,rbx
-    0x211f07d: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x211f082: mov    rdi,r15
-    0x211f085: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x211f08a: mov    esi,eax
-    0x211f08c: mov    rdi,rbx
-    0x211f08f: call   1e5d400 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::reserve(unsigned long)@plt>
-    0x211f094: mov    rdi,r15
-    0x211f097: call   1e8d860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x211f09c: mov    rbx,rax
-    0x211f09f: mov    rdi,r15
-    0x211f0a2: call   1e5c480 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x211f0a7: mov    r12,rax
-    0x211f0aa: cmp    rbx,r12
-    0x211f0ad: jne    211f0c9
-    0x211f0af: jmp    211f11e
-    0x211f0b1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x211f0c0: add    rbx,0x4
-    0x211f0c4: cmp    rbx,r12
-    0x211f0c7: je     211f11e
-    0x211f0c9: lea    rdi,[rsp+0x10]
-    0x211f0ce: call   1eb08c0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::emplace_back()@plt>
-    0x211f0d3: mov    rbp,rax
-    0x211f0d6: mov    DWORD PTR [rbp+0x0],0x0
-    0x211f0dd: mov    rdi,r15
-    0x211f0e0: call   1e8d860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x211f0e5: mov    r14,rax
-    0x211f0e8: mov    rdi,r15
-    0x211f0eb: call   1e5c480 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x211f0f0: mov    r13,rax
-    0x211f0f3: cmp    r14,r13
-    0x211f0f6: je     211f0c0
-    0x211f0f8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x211f100: mov    rdi,r14
-    0x211f103: mov    rsi,rbx
-    0x211f106: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x211f10b: test   al,al
-    0x211f10d: je     211f113
-    0x211f10f: add    DWORD PTR [rbp+0x0],0x1
-    0x211f113: add    r14,0x4
-    0x211f117: cmp    r13,r14
-    0x211f11a: jne    211f100
-    0x211f11c: jmp    211f0c0
-    0x211f11e: mov    rdi,r15
-    0x211f121: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x211f126: mov    ebx,eax
-    0x211f128: lea    rdi,[rsp+0x8]
-    0x211f12d: xor    esi,esi
-    0x211f12f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x211f134: lea    rdx,[rsp+0x8]
-    0x211f139: mov    rdi,QWORD PTR [rsp]
-    0x211f13d: mov    esi,ebx
-    0x211f13f: call   1f32130 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, FixedPointT<8u> const&)@plt>
-    0x211f144: mov    rdi,r15
-    0x211f147: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x211f14c: test   eax,eax
-    0x211f14e: je     211f1df
-    0x211f154: xor    ebx,ebx
-    0x211f156: lea    r12,[rsp+0x10]
-    0x211f15b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x211f160: mov    rdi,r12
-    0x211f163: mov    rsi,rbx
-    0x211f166: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x211f16b: cmp    DWORD PTR [rax],0x0
-    0x211f16e: je     211f1b0
-    0x211f170: mov    rdi,r12
-    0x211f173: mov    rsi,rbx
-    0x211f176: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x211f17b: mov    ebp,DWORD PTR [rax]
-    0x211f17d: mov    rdi,r12
-    0x211f180: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x211f185: add    eax,0xffffffff
-    0x211f188: cmp    ebp,eax
-    0x211f18a: jne    211f1cc
-    0x211f18c: mov    rdi,QWORD PTR [rsp]
-    0x211f190: mov    rsi,rbx
-    0x211f193: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x211f198: mov    rdi,rax
-    0x211f19b: movss  xmm0,DWORD PTR [rip+0xcebc29]        # 2e0adcc <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x2c>
-    0x211f1a3: call   1f49130 <FixedPointT<8u>::operator=(float)@plt>
-    0x211f1a8: jmp    211f1cc
-    0x211f1aa: nop    WORD PTR [rax+rax*1+0x0]
-    0x211f1b0: mov    rdi,QWORD PTR [rsp]
-    0x211f1b4: mov    rsi,rbx
-    0x211f1b7: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x211f1bc: mov    rdi,rax
-    0x211f1bf: movss  xmm0,DWORD PTR [rip+0xcebc09]        # 2e0add0 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x30>
-    0x211f1c7: call   1f49130 <FixedPointT<8u>::operator=(float)@plt>
-    0x211f1cc: add    rbx,0x1
-    0x211f1d0: mov    rdi,r15
-    0x211f1d3: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x211f1d8: mov    eax,eax
-    0x211f1da: cmp    rbx,rax
-    0x211f1dd: jb     211f160
-    0x211f1df: lea    rdi,[rsp+0x10]
-    0x211f1e4: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x211f1e9: add    rsp,0x28
-    0x211f1ed: pop    rbx
-    0x211f1ee: pop    r12
-    0x211f1f0: pop    r13
-    0x211f1f2: pop    r14
-    0x211f1f4: pop    r15
-    0x211f1f6: pop    rbp
-    0x211f1f7: ret
-    0x211f1f8: jmp    211f1fe
-    0x211f1fa: jmp    211f1fe
-    0x211f1fc: jmp    211f1fe
-    0x211f1fe: mov    rbx,rax
-    0x211f201: lea    rdi,[rsp+0x10]
-    0x211f206: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x211f20b: mov    rdi,rbx
-    0x211f20e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x211f060);
+// Linux XP2 RVA 0x211f060
+void CityPlanner::InitializeCityPriorities(const YieldPreferences & yieldAdvantages, YieldPreferences & yieldPreferences) const {
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> ranks;
+    ranks.reserve(yieldAdvantages.size());
+    for (const auto& advantage : yieldAdvantages) {
+        int& rank = ranks.emplace_back(0);
+        for (const auto& other : yieldAdvantages)
+            if (other.GetRaw() > advantage.GetRaw()) ++rank;
+    }
+    yieldPreferences.resize(ranks.size());
+    for (unsigned i = 0; i < ranks.size(); ++i) {
+        yieldPreferences[i] = 0;
+        if (!ranks[i]) yieldPreferences[i] = 0.1f;
+        else if (static_cast<unsigned>(ranks[i]) == ranks.size() - 1) yieldPreferences[i] = -0.1f;
+    }
 }
 
 // XP2 pending 0x211f220

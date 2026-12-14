@@ -248,7 +248,7 @@ struct Unit {
 };
 
 struct Building {
-    Int defense = 0, outer_defense = 0, wonder_preference = 0;
+    Int defense = 0, outer_defense = 0;
     bool must_purchase = false, purchase_with_faith = false;
 };
 

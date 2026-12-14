@@ -192,7 +192,7 @@ void evaluateProjects(CityPlotInfo& info, const City::Instance& city, const City
 }
 
 void evaluateBuildings(CityPlotInfo& info, const City::Instance& city, const City::Placement& world,
-                       const Simulation::CityYields& yields) {
+                       const Simulation::CityYields& yields, bool evaluateWonders) {
     const auto& queue = city.queue;
     const auto* work = queue.effects.buildings;
     const auto* game = Context::Globals::GetGame();
@@ -221,7 +221,8 @@ void evaluateBuildings(CityPlotInfo& info, const City::Instance& city, const Cit
     };
     for (const auto& row : Definitions::GetBuildingDefinitions()) {
         const int type = row->GetCollectionIndex();
-        if (row->IsRequiresPlacement() || row->IsIsWonder() || !work->player->CanEverConstruct(type) ||
+        if (row->IsIsWonder() && !evaluateWonders) continue;
+        if (row->IsRequiresPlacement() || !work->player->CanEverConstruct(type) ||
             !available(*row) || !Simulation::AICities::HasBuildingInputs(city, *row)) continue;
         const auto& def = work->definitions[type];
         // XP2 reads FullFailure (+1). Shortage and occupation can leave a
@@ -2289,7 +2290,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
     if ((center || !district) && tile.GetWonderType() == -1 && !tile.IsCanyon() && city->GetLocation() == m_plot) {
         const auto* rates = build ? build->yields : nullptr;
         if (!rates && city->yields) rates = &*city->yields;
-        if (rates) evaluateBuildings(info, *city, *world, *rates);
+        if (rates) evaluateBuildings(info, *city, *world, *rates, m_evaluateWonders);
     }
     // Placed buildings and wonders use the separate LONG horizon branch.
     Publish();

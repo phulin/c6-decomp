@@ -1,12 +1,9 @@
 #include "GameCore/AI/CityPlanner.hpp"
 
-// XP2 test 0x1fe5030 CityPlanner::GetWonderPreference
-// XP2 test 0x21135a0 CityPlanner::GetSettlePreferences
 // XP2 test 0x211ea90 CityPlanner::Initialize
 // XP2 test 0x211ecc0 CityPlanner::toString
 // XP2 test 0x211ef30 CityPlanner::AddPlayerAgenda
 // XP2 test 0x211f030 CityPlanner::DoTurnActivate
-// XP2 test 0x211f060 CityPlanner::InitializeCityPriorities
 // XP2 test 0x211f220 CityPlanner::EvaluateSettleLocation
 // XP2 test 0x211f6e0 CityPlanner::ScorePlot
 // XP2 test 0x211fab0 CityPlanner::DesiresTradeUnit

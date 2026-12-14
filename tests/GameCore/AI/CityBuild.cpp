@@ -678,6 +678,46 @@ void buildingValues() {
     int best = 0;
     check(ai.GetBestBuilding(best, true, false) == 0 && best == score && ai.BuildingValue(0, nullptr) == score &&
           !evaluator.GetEvaluation().CanPlaceBuilding, "five production per turn yields a selectable center building");
+    auto& planner = strategy.GetCityPlanner();
+    auto& preferences = planner.wonderPreferences();
+    preferences.push_back(INT32_MAX);
+    ai.buildings_q8.clear();
+    check(planner.GetWonderPreference(type) == BuildingPreference{1} &&
+          ai.GetBestBuilding(best, true, false) == 0 && best == score * 2 &&
+          ai.BuildingValue(0, nullptr) == score, "ordinary building uses the live center row and positive planner sign");
+    preferences[0] = INT32_MIN;
+    check(planner.GetWonderPreference(type) == BuildingPreference{-1} &&
+          ai.GetBestBuilding(best, true, false) == 0 && best == score / 2,
+          "changing the bound planner affects the next selection without reevaluation");
+    preferences[0] = 0;
+    granary.SetOuterDefenseStrength(2);
+    check(planner.GetWonderPreference(type) == BuildingPreference{0} &&
+          ai.GetBestBuilding(best, true, true) == 0 && best == score, "neutral preference and live defensive definition");
+    granary.SetOuterDefenseStrength(0);
+    granary.SetIsMustPurchase(true);
+    check(ai.GetBestBuilding(best, true, false) == -1 && ai.GetBestBuilding(best, false, false) == 0 &&
+          best == score, "live purchase restriction only rejects immediate production");
+    GameCore::Definition::Yield faith;
+    faith.SetCollectionIndex(f.defs.types.faith);
+    granary.SetPurchaseYieldReference(&faith);
+    check(ai.GetBestBuilding(best, false, false) == 0 && best == 5 * score,
+          "live purchase yield index selects the affordable faith bonus");
+    granary.SetPurchaseYieldReference(nullptr);
+    granary.SetIsMustPurchase(false);
+    granary.SetIsIsWonder(true);
+    def.rules.wonder = true;
+    evaluator.Execute(0);
+    ai.plots.front().buildings_q8[0] = score;
+    ai.plots.front().owned = ai.plots.front().can_place_building = true;
+    ai.wonder_event = "wonder";
+    preferences[0] = 1;
+    ai.CheckForWonder();
+    check(evaluator.GetEvaluation().BuildingAdjacencyBonuses[0].GetRaw() == invalid_value &&
+          ai.GetBestBuilding(best, true, false) == -1 && ai.trees[4] == none,
+          "city-state wonder rejection clears the live bid despite a favorable planner and stale published plot");
+    granary.SetIsIsWonder(false);
+    def.rules.wonder = false;
+    preferences[0] = 0;
     f.queue.entries.push_back({unit});
     evaluator.Execute(0);
     check(ai.BuildingValue(0, nullptr) == invalid_value, "ten-turn production switch reaches the exclusive horizon");
@@ -731,7 +771,7 @@ void buildingValues() {
     changes.emplace_back().PlotIndex = f.local.center;
     check(ValueManager::Value(type, {}, 2, 12, owner, f.record, noPlot, changes).GetRaw() == ai.BuildingValue(0, nullptr) &&
           changes.size() == 1 && changes[0].PlotIndex == f.local.center, "valuation preserves earlier map changes");
-    f.manager.buildings[0].wonder_preference = -1;
+    preferences[0] = -1;
     granary.SetEntertainment(1);
     evaluator.Execute(0);
     check(ai.GetBestBuilding(best, true, false) == -1 && best == invalid_value,
@@ -1250,14 +1290,24 @@ void scoring() {
     check(a.GetBestProject(score) == 1, "front excluded");
     f.queue.entries.clear();
     a.buildings_q8 = {500, 250, 175};
-    f.manager.buildings[1].wonder_preference = 1;
+    GameCore::AI::CityPlanner planner;
+    a.m_cityPlanner = &planner;
+    auto& preferences = planner.wonderPreferences();
+    preferences.resize(3);
+    preferences[1] = 7;
     f.manager.buildings[2].outer_defense = 1;
     check(a.GetBestBuilding(score, true, false) == 0 && score == 500, "equal doubled preference retains earlier building");
-    f.manager.buildings[0].wonder_preference = -1;
+    preferences[0] = -4;
     check(a.GetBestBuilding(score, true, false) == 1 && score == 500 &&
           a.GetBestBuilding(score, true, true) == 2 && score == 175, "defense and preference");
     f.manager.buildings[2].must_purchase = f.manager.buildings[2].purchase_with_faith = true;
     check(a.GetBestBuilding(score, false, false) == 2 && score == 875, "affordable faith building bonus");
+    preferences[2] = 9;
+    check(a.GetBestBuilding(score, false, false) == 2 && score == 1750,
+          "positive preference doubles the affordable faith bonus");
+    preferences[2] = -2;
+    check(a.GetBestBuilding(score, false, false) == 1 && score == 500,
+          "negative preference bypasses the affordable faith bonus");
     f.queue.entries.push_back({{Kind::building, 1}});
     check(a.GetBestBuilding(score, true, false) == 0 && score == 250, "queued and purchase-only excluded");
     f.queue.entries.clear();
@@ -2636,7 +2686,10 @@ void sites() {
           triggers.back().improvement == 0, "improvement trigger");
     a.wonder_event = "wonder";
     f.building_defs[1].rules.wonder = f.building_defs[2].rules.wonder = true;
-    m.buildings[2].wonder_preference = 1;
+    GameCore::AI::CityPlanner planner;
+    a.m_cityPlanner = &planner;
+    planner.wonderPreferences().resize(3);
+    planner.wonderPreferences()[2] = 6;
     f.building_defs[2].technology = 6;
     m.anyone_building = [](Int kind, bool check) {
         if (kind != 1 || !check) throw std::runtime_error("preferred wonder queried rivals");
@@ -2991,7 +3044,26 @@ struct StrategicLifetimeTest {
                 m_nCurrSize = 1;
             }
         };
-        planner.m_settlePreferences = OneSite{};
+        CityPlanner::YieldPreferences advantages, preferences;
+        for (int raw : {2, 2, 1, -1}) advantages.push_back(FixedPointT<8>::FromRaw(raw));
+        planner.InitializeCityPriorities(advantages, preferences);
+        check(preferences.size() == 4 && preferences[0].GetRaw() == 25 && preferences[1].GetRaw() == 25 &&
+              preferences[2].GetRaw() == 0 && preferences[3].GetRaw() == -26,
+              "all maximum yields receive the positive offset and the unique minimum receives the negative offset");
+        advantages[2] = advantages[3];
+        planner.InitializeCityPriorities(advantages, advantages);
+        check(advantages[2].GetRaw() == 0 && advantages[3].GetRaw() == 0 && advantages[0].GetRaw() == 25,
+              "ranks are computed before mutating output and a tied minimum has no penalty");
+        advantages.resize(1);
+        planner.InitializeCityPriorities(advantages, preferences);
+        check(preferences.size() == 1 && preferences[0].GetRaw() == 25, "a sole yield takes the maximum branch");
+        advantages.clear();
+        planner.InitializeCityPriorities(advantages, preferences);
+        check(!preferences.size(), "empty advantages clear previous preferences");
+
+        planner.GetSettlePreferences() = OneSite{};
+        check(&planner.GetSettlePreferences() == &planner.m_settlePreferences && planner.GetSettlePreferences().size() == 1,
+              "settlement preferences borrow the planner's vector");
         auto* storage = planner.m_settlePreferences.data();
         planner.m_wonderPreferences.push_back(4);
         planner.m_districtPreferences.push_back(-3);

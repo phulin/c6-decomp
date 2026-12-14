@@ -7,6 +7,7 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -596,34 +597,56 @@ bool CityBuild::DoTurn(Simulation::AICities::Int at_priority) {
 // Linux XP2 RVA 0x1fde5b0
 void CityBuild::DoTurnDeactivate(Simulation::AICities::Int) {}
 
+namespace {
+
+// XP2 initializes one entry per building. Unbound host fixtures have no bias.
+BuildingPreference buildingPreference(const CityPlanner* planner, int type) {
+    return planner && planner->hasWonderPreference(type) ?
+        planner->GetWonderPreference(BuildingTypes{type}) : BuildingPreference{0};
+}
+
+} // namespace
+
 // Linux XP2 RVA 0x1fd9e00
 Simulation::AICities::Int CityBuild::GetBestBuilding(Simulation::AICities::Int& value, bool production, bool defense) const {
-    if (buildings_q8.empty()) return -1;
+    const auto* center = evaluators.empty() ? nullptr : evaluators.front().GetEvaluation().BuildingAdjacencyBonuses;
+    if (evaluators.empty() ? buildings_q8.empty() : !center) return -1;
     const auto& record = city();
+    const auto count = center ? building_values.size() / evaluators.size() :
+        std::min(manager.buildings.size(), buildings_q8.size());
     Simulation::AICities::Int best = -1;
     value = Simulation::AICities::invalid_value;
-    for (Simulation::AICities::Int i = 0; static_cast<Simulation::AICities::Id>(i) < manager.buildings.size(); ++i) {
-        // A missing forecast has no score to adjust with planner preferences.
-        if (static_cast<Simulation::AICities::Id>(i) >= buildings_q8.size() ||
-            buildings_q8[i] == Simulation::AICities::invalid_value) continue;
+    for (unsigned index = 0; index < count; ++index) {
+        const auto* row = center ? Definitions::GetBuildingDefinitions().At(index) : nullptr;
+        const int i = row ? static_cast<int>(row->GetCollectionIndex()) : static_cast<int>(index);
+        if (center && (!row || static_cast<unsigned>(i) >= count)) continue;
+        // Unresolved host forecasts cannot be scaled into selectable scores.
+        int score = center ? center[i].GetRaw() : buildings_q8[i];
+        if (score == Simulation::AICities::invalid_value) continue;
         if (record.queue.NumEntries({Simulation::AICities::Kind::building, i}) > 0) continue;
-        const auto& row = manager.buildings[i];
-        if (defense && row.defense <= 0 && row.outer_defense <= 0) continue;
+        if (defense && (row ? row->GetDefenseModifier() <= 0 && row->GetOuterDefenseStrength() <= 0 :
+                              manager.buildings[i].defense <= 0 && manager.buildings[i].outer_defense <= 0)) continue;
         Simulation::ConstructionResults result;
-        bool allowed = record.queue.CanConstruct(i, result);
-        if (production && (!allowed || row.must_purchase)) continue;
-        Simulation::AICities::Int score = buildings_q8.at(i);
-        if (row.wonder_preference == -1) {
+        const bool allowed = record.queue.CanConstruct(i, result);
+        const bool mustPurchase = row ? row->IsMustPurchase() : manager.buildings[i].must_purchase;
+        if (production && (!allowed || mustPurchase)) continue;
+        if (buildingPreference(m_cityPlanner, i) == BuildingPreference{-1}) {
             score >>= 1;
         } else {
-            if (row.must_purchase && row.purchase_with_faith) {
+            const auto* rates = yields ? yields : (record.yields ? &*record.yields : nullptr);
+            const auto* purchaseYield = row && mustPurchase ? row->GetPurchaseYieldReference() : nullptr;
+            const bool faith = row ? purchaseYield && rates &&
+                static_cast<int>(purchaseYield->GetCollectionIndex()) == rates->rules.defs.types.faith :
+                manager.buildings[i].purchase_with_faith;
+            if (mustPurchase && faith) {
                 auto& grants = manager.roster.player.world.cities.grants;
                 const Simulation::Religion::FaithCity local{id};
                 const Simulation::Religion::FaithInputs in{.world = grants.faith, .cities = {&local, 1}};
                 if (manager.roster.grants.religion.CanAffordBuilding(id, i, in, grants.faith_effects))
-                    score = static_cast<Simulation::AICities::Int>(static_cast<Simulation::AICities::Id>(score) * 5);
+                    score = static_cast<int>(static_cast<unsigned>(score) * 5);
             }
-            if (row.wonder_preference == 1) score = static_cast<Simulation::AICities::Int>(static_cast<Simulation::AICities::Id>(score) * 2);
+            if (buildingPreference(m_cityPlanner, i) == BuildingPreference{1})
+                score = static_cast<int>(static_cast<unsigned>(score) * 2);
         }
         if (!result.missing_building && result.district == -1 && score > value) {
             value = score;
@@ -948,21 +971,42 @@ void CityBuild::CheckForWonder() {
     if (trees.at(4) != Simulation::AICities::none || wonder_event.empty()) return;
     Simulation::AICities::Int best = -1, value = 0;
     Simulation::PlotCoord location = Simulation::Initialization::invalid;
-    const auto& catalog = *city().queue.effects.buildings;
-    for (Simulation::AICities::Int i = 0; static_cast<Simulation::AICities::Id>(i) < manager.buildings.size(); ++i) {
-        if (!catalog.definitions[i].rules.wonder) continue;
+    const auto* catalog = city().queue.effects.buildings;
+    if (!catalog) return;
+    const auto& player = manager.roster.player.world.cities.grants.game.players.at(city().GetOwner());
+    const auto count = evaluators.empty() ? manager.buildings.size() : building_values.size() / evaluators.size();
+    for (unsigned index = 0; index < count && index < catalog->definitions.size(); ++index) {
+        const int i = static_cast<int>(index);
+        if (!evaluators.empty()) {
+            const auto* row = Definitions::GetBuildingDefinitions().At(index);
+            if (!row || !row->IsIsWonder()) continue;
+        } else if (!catalog->definitions[i].rules.wonder) continue;
         Simulation::AICities::Int score = Simulation::AICities::invalid_value;
         Simulation::PlotCoord candidate = Simulation::Initialization::invalid;
-        for (const auto& plot : plots) {
-            if (plot.buildings_q8.empty() || plot.buildings_q8.at(i) <= score || !plot.owned ||
-                !plot.can_place_building || IsValidReservation(plot.reservation)) continue;
-            candidate = plot.location;
-            score = plot.buildings_q8[i];
+        if (!evaluators.empty()) {
+            for (const auto& evaluator : evaluators) {
+                const auto& info = evaluator.GetEvaluation();
+                if (!info.BuildingAdjacencyBonuses || info.BuildingAdjacencyBonuses[i].GetRaw() <= score ||
+                    !info.Owned || !info.CanPlaceBuilding) continue;
+                const auto& reservation = *info.Reservation;
+                if (IsValidReservation({reservation.Controller, reservation.Value.GetRaw(), reservation.Tag})) continue;
+                candidate = info.Location;
+                score = info.BuildingAdjacencyBonuses[i].GetRaw();
+            }
+        } else {
+            for (const auto& plot : plots) {
+                if (index >= plot.buildings_q8.size() || plot.buildings_q8[i] <= score || !plot.owned ||
+                    !plot.can_place_building || IsValidReservation(plot.reservation)) continue;
+                candidate = plot.location;
+                score = plot.buildings_q8[i];
+            }
         }
         if (score < value) continue;
-        const auto preference = manager.buildings[i].wonder_preference;
-        if (preference != 1 && (preference == -1 || score <= value || manager.anyone_building(i, true)))
-            continue;
+        if (buildingPreference(m_cityPlanner, i) != BuildingPreference{1}) {
+            if (buildingPreference(m_cityPlanner, i) == BuildingPreference{-1} || score <= value) continue;
+            if (player.external_targets ? player.GetTargets().GetKnowledgeBase().IsAnyoneBuilding(BuildingTypes{i}, true) :
+                !manager.anyone_building || manager.anyone_building(i, true)) continue;
+        }
         location = candidate;
         best = i;
         value = score;
@@ -971,7 +1015,7 @@ void CityBuild::CheckForWonder() {
     Simulation::AICities::Trigger trigger{Simulation::ProductionItem{Simulation::AICities::Kind::building, best}};
     trigger.plot = manager.roster.player.world.cities.grants.game.map->GetPlot(location);
     trigger.wonder_value = value >> 8;
-    Simulation::AICities::missing(trigger, catalog);
+    Simulation::AICities::missing(trigger, *catalog);
     Simulation::AICities::trigger_tree(*this, wonder_event, 4, trigger);
 }
 

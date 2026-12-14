@@ -6,7 +6,6 @@
 #include "GameCore/AI/CitySiteEvaluation.hpp"
 #include "Types/Vector.hpp"
 #include "FixedPointT.hpp"
-#include <vector>
 
 namespace GameCore::AI {
 
@@ -15,11 +14,9 @@ public:
     using CityEvaluation = ::Types::Vector<CitySiteEvaluation, ::Types::LinearAlloc::Default<1, 0>>;
 
     GameCore::AI::BuildingPreference GetDistrictPreference(GameCore::DistrictTypes district) const;
-    // XP2 declaration 0x1fe5030
     GameCore::AI::BuildingPreference GetWonderPreference(GameCore::BuildingTypes wonder) const;
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditDistrictPreferences();
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & EditDistrictPreferences();
-    // XP2 declaration 0x21135a0
     // DWARF: GameCore::AI::CityPlanner::CityEvaluation & GetSettlePreferences();
     CityEvaluation & GetSettlePreferences();
     // XP2 declaration 0x211ea90
@@ -27,6 +24,9 @@ public:
     // XP2 declaration 0x211ecc0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
+    // Host supplies the leader query result in building collection order.
+    auto& wonderPreferences() { return m_wonderPreferences; }
+    bool hasWonderPreference(unsigned type) const { return type < m_wonderPreferences.size(); }
     bool hasDistrictPreference(unsigned type) const { return type < m_districtPreferences.size(); }
     CityPlanner();
     ~CityPlanner();
@@ -35,9 +35,8 @@ public:
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x211f030
     void DoTurnActivate(int turnLimit, int settlementDecrement);
-    // XP2 declaration 0x211f060
-    // DWARF: void InitializeCityPriorities(const Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & yieldAdvantages, Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & yieldPreferences) const;
-    void InitializeCityPriorities(const std::vector<FixedPointT<8>> & yieldAdvantages, std::vector<FixedPointT<8>> & yieldPreferences) const;
+    using YieldPreferences = ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>;
+    void InitializeCityPriorities(const YieldPreferences & yieldAdvantages, YieldPreferences & yieldPreferences) const;
     // XP2 declaration 0x211f220
     bool EvaluateSettleLocation(const GameCore::Map::Plot::Instance * plot, GameCore::AI::CitySettleSiteEvaluation & evaluation, GameCore::AI::PlotEvaluation & scratchpad) const;
     // XP2 declaration 0x211f6e0
