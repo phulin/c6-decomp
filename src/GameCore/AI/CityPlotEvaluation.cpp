@@ -220,14 +220,8 @@ void evaluateBuildings(CityPlotInfo& info, const City::Instance& city, const Cit
     for (const auto& row : Definitions::GetBuildingDefinitions()) {
         const int type = row->GetCollectionIndex();
         if (row->IsRequiresPlacement() || row->IsIsWonder() || !work->player->CanEverConstruct(type) ||
-            !available(*row)) continue;
+            !available(*row) || !Simulation::AICities::HasBuildingInputs(city, *row)) continue;
         const auto& def = work->definitions[type];
-        if (def.requires_placement || def.rules.wonder || !def.completion || !def.completion->work ||
-            &def.completion->buildings != &city.buildings || def.rules.type_hash != row->GetBuildingTypeHash()) continue;
-        const auto& construction = *def.completion->work;
-        if (!construction.resources && std::ranges::any_of(construction.costs, [type](const auto& cost) {
-                return cost.building == type && cost.resource >= 0;
-            })) continue;
         // XP2 reads FullFailure (+1). Shortage and occupation can leave a
         // forecast even though GetBestBuilding will reject an immediate order.
         Simulation::ConstructionResults requirements;

@@ -27,6 +27,9 @@ using Id = std::uint32_t;
 inline constexpr Id none = 0xffffffff;
 inline constexpr Int invalid_value = -9999 * 256; // ValueManager::INVALID_PV
 
+// Host bindings needed before asking the queue for construction requirements.
+bool HasBuildingInputs(const GameCore::City::Instance& city, const GameCore::Definition::Building& row);
+
 }
 
 namespace GameCore::AI {

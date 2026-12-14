@@ -581,6 +581,10 @@ void buildingValues() {
     auto& stock = resources.Stock()[0];
     const BuildingStartCost costs[]{{0, 0, 3}};
     f.work.costs = costs;
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == invalid_value && ai.GetBestBuilding(best, true, false) == -1 &&
+          ValueManager::NetValue(type, {}, 2, 12, owner, f.record, noPlot).GetRaw() == invalid_value,
+          "missing resource binding clears the previous forecast before construction checks");
     f.work.resources = &resources;
     stock.amounts[0] = 4;
     stock.reserved = 2;
@@ -612,8 +616,14 @@ void buildingValues() {
     evaluator.Execute(0);
     check(ai.BuildingValue(0, nullptr) == 10 * (480 + 256 + 256 - 128),
           "combined city and building percentages precede extra yields, player era and normalized maintenance");
+    changes.emplace_back().PlotIndex = f.local.center;
+    check(ValueManager::Value(type, {}, 2, 12, owner, f.record, noPlot, changes).GetRaw() == ai.BuildingValue(0, nullptr) &&
+          changes.size() == 1 && changes[0].PlotIndex == f.local.center, "valuation preserves earlier map changes");
+    f.manager.buildings[0].wonder_preference = -1;
     granary.SetEntertainment(1);
     evaluator.Execute(0);
+    check(ai.GetBestBuilding(best, true, false) == -1 && best == invalid_value,
+          "halving an unresolved score must not create a selectable building");
     check(ai.BuildingValue(0, nullptr) == invalid_value && !f.gameplay.calls && f.queue.IsEmpty(),
           "unresolved amenity clears the bid without gameplay RNG or construction");
 }

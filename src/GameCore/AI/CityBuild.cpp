@@ -30,6 +30,20 @@
 #include <utility>
 
 namespace Simulation::AICities {
+
+bool HasBuildingInputs(const GameCore::City::Instance& city, const GameCore::Definition::Building& row) {
+    const auto* production = city.queue.effects.buildings;
+    const auto index = row.GetCollectionIndex();
+    if (!production || index >= production->definitions.size()) return false;
+    const auto& def = production->definitions[index];
+    if (def.requires_placement || def.rules.wonder || !def.completion || !def.completion->work ||
+        &def.completion->buildings != &city.buildings || def.rules.type_hash != row.GetBuildingTypeHash()) return false;
+    const auto& work = *def.completion->work;
+    return work.resources || std::ranges::none_of(work.costs, [index](const auto& cost) {
+        return cost.building == static_cast<Int>(index) && cost.resource >= 0;
+    });
+}
+
 namespace {
 
 using Kind = ProductionKind;
@@ -567,6 +581,9 @@ Simulation::AICities::Int CityBuild::GetBestBuilding(Simulation::AICities::Int& 
     Simulation::AICities::Int best = -1;
     value = Simulation::AICities::invalid_value;
     for (Simulation::AICities::Int i = 0; static_cast<Simulation::AICities::Id>(i) < manager.buildings.size(); ++i) {
+        // A missing forecast has no score to adjust with planner preferences.
+        if (static_cast<Simulation::AICities::Id>(i) >= buildings_q8.size() ||
+            buildings_q8[i] == Simulation::AICities::invalid_value) continue;
         if (record.queue.NumEntries({Simulation::AICities::Kind::building, i}) > 0) continue;
         const auto& row = manager.buildings[i];
         if (defense && row.defense <= 0 && row.outer_defense <= 0) continue;

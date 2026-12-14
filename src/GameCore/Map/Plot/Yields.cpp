@@ -3141,7 +3141,7 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
     if (!rates && city.yields) rates = &*city.yields;
     if (!row || !active || !active->global_ai || !active->global_ai->m_buildingModifiers ||
         !rates || index >= rates->buildings.size() || !player.grand_strategic_ai ||
-        !player.GetCulture() || !city.queue.effects.buildings) return invalid;
+        !player.GetCulture() || !Simulation::AICities::HasBuildingInputs(city, *row)) return invalid;
     const auto& lists = active->global_ai->GetBuildingModifierAnalyzers();
     if (index >= lists.size() || lists[index].size()) return invalid;
     const auto* extra = Definitions::GetBuilding_XP2Definitions().Find(row->GetBuildingTypeHash());
