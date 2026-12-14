@@ -29,6 +29,9 @@ struct Owners {
     const c6::deals::Treaties* treaties = nullptr;
 };
 
+const Owners& GetOwners();
+const GameCore::City::Instance* liveCity(const GameCore::Player::ComponentID& id);
+
 extern KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 21504> ms_aEventInstances;
 
 // Linux XP2 RVA 0x2717850 (implicit default constructor)

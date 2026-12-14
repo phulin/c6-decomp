@@ -5,6 +5,8 @@
 
 namespace GameCore::Cache::CityBuildQueue::EventStream {
 
+extern KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 14336> ms_aEventInstances;
+
 // Linux XP2 RVA 0x270c580 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
@@ -23,7 +25,6 @@ public:
     virtual const char * GetName() const;
     // XP2 declaration 0x270c2e0
     virtual void GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const;
-    // XP2 declaration 0x270c380
     static unsigned int Add(const GameCore::City::Instance * pkCity, bool bChildObjects);
     // XP2 declaration 0x270c3f0
     static void Process(unsigned int uiID);
@@ -38,7 +39,6 @@ protected:
     // XP2 declaration 0x270c480
     static void OnCityBuildQueueCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:
-    // XP2 declaration 0x270c4a0
     static void PublishUpdate(unsigned int hEvent, const GameCore::Player::ComponentID & kID);
 };
 

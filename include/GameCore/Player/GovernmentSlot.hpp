@@ -11,6 +11,7 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 private:
+    friend class GameCore::Cache::Player::Culture;
     GameCore::GovernmentSlotTypes m_eSlotType;  // 0x0
     GameCore::PolicyTypes m_ePolicyType;  // 0x4
 };

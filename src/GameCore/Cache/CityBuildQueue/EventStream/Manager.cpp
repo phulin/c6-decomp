@@ -1,6 +1,14 @@
+#include "GameCore/Cache/CityBuildQueue/EventStream/Entry.hpp"
+#include "GameCore/Cache/City/EventStream/Manager.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/functions.hpp"
+#include "c6/found_city/found_city.hpp"
 #include "GameCore/Cache/CityBuildQueue/EventStream/Manager.hpp"
 
 namespace GameCore::Cache::CityBuildQueue::EventStream {
+
+KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 14336> ms_aEventInstances;
 
 // XP2 pending 0x270c160
 void Manager::Initialize() {
@@ -168,43 +176,14 @@ void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & 
     xp2::unimplemented(0x270c2e0);
 }
 
-// XP2 pending 0x270c380
+// Linux XP2 RVA 0x270c380
 unsigned int Manager::Add(const GameCore::City::Instance * pkCity, bool bChildObjects) {
-    /* XP2 assembly
-    0x270c380: push   rbp
-    0x270c381: push   r15
-    0x270c383: push   r14
-    0x270c385: push   rbx
-    0x270c386: push   rax
-    0x270c387: mov    rbx,rdi
-    0x270c38a: lea    r14,[rip+0x14f56ff]        # 3c01a90 <GameCore::Cache::CityBuildQueue::EventStream::ms_aEventInstances>
-    0x270c391: mov    rdi,r14
-    0x270c394: call   1f4f420 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::CityBuildQueue::EventStream::Entry>, 14336>::Alloc()@plt>
-    0x270c399: mov    r15d,eax
-    0x270c39c: mov    rdi,r14
-    0x270c39f: mov    esi,r15d
-    0x270c3a2: call   1e76e60 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::CityBuildQueue::EventStream::Entry>, 14336>::operator[](unsigned int)@plt>
-    0x270c3a7: mov    rbp,rax
-    0x270c3aa: mov    rdi,rbx
-    0x270c3ad: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x270c3b2: mov    DWORD PTR [rbp+0x0],eax
-    0x270c3b5: mov    rdi,rbx
-    0x270c3b8: call   1e9f7e0 <GameCore::City::IInstance::GetID() const@plt>
-    0x270c3bd: mov    DWORD PTR [rbp+0x4],eax
-    0x270c3c0: mov    rdi,rbx
-    0x270c3c3: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x270c3c8: lea    rsi,[rbp+0x8]
-    0x270c3cc: mov    rdi,rax
-    0x270c3cf: call   1fa90b0 <GameCore::Cache::City::BuildQueue::Fill(GameCore::City::BuildQueue const*, GameCore::Cache::City::BuildQueue::Values&)@plt>
-    0x270c3d4: mov    eax,r15d
-    0x270c3d7: add    rsp,0x8
-    0x270c3db: pop    rbx
-    0x270c3dc: pop    r14
-    0x270c3de: pop    r15
-    0x270c3e0: pop    rbp
-    0x270c3e1: ret
-    */
-    xp2::unimplemented(0x270c380);
+    const auto id = ms_aEventInstances.Alloc();
+    auto& entry = ms_aEventInstances[id].data;
+    entry.m_ePlayer = PlayerTypes{pkCity->GetOwner()};
+    entry.m_id = pkCity->GetID();
+    City::BuildQueue::Fill(&pkCity->GetBuildQueue(), entry.m_kValues);
+    return id;
 }
 
 // XP2 pending 0x270c3f0
@@ -285,43 +264,12 @@ void Manager::OnCityBuildQueueCacheUpdate(const GameCore::Events::CacheEventData
     xp2::unimplemented(0x270c480);
 }
 
-// XP2 pending 0x270c4a0
+// Linux XP2 RVA 0x270c4a0
 void Manager::PublishUpdate(unsigned int hEvent, const GameCore::Player::ComponentID & kID) {
-    /* XP2 assembly
-    0x270c4a0: push   rbp
-    0x270c4a1: push   r15
-    0x270c4a3: push   r14
-    0x270c4a5: push   rbx
-    0x270c4a6: push   rax
-    0x270c4a7: mov    r14d,edi
-    0x270c4aa: mov    rdi,rsi
-    0x270c4ad: call   1f11e70 <GameCore::City::CManager::GetCity(GameCore::Player::ComponentID const&)@plt>
-    0x270c4b2: test   rax,rax
-    0x270c4b5: je     270c4f1
-    0x270c4b7: xor    esi,esi
-    0x270c4b9: mov    rdi,rax
-    0x270c4bc: call   1ea8fd0 <GameCore::Cache::CityBuildQueue::EventStream::Manager::Add(GameCore::City::Instance const*, bool)@plt>
-    0x270c4c1: mov    ebp,eax
-    0x270c4c3: call   1f310a0 <GameCore::Context::Globals::GetEngineUtility()@plt>
-    0x270c4c8: mov    rbx,rax
-    0x270c4cb: mov    rax,QWORD PTR [rbx]
-    0x270c4ce: mov    r15,QWORD PTR [rax+0xb8]
-    0x270c4d5: mov    rdi,rsp
-    0x270c4d8: mov    esi,0x5253e6ee
-    0x270c4dd: mov    edx,ebp
-    0x270c4df: call   1f5e640 <GameCore::Events::CacheEventStreamID::CacheEventStreamID(unsigned int, unsigned int)@plt>
-    0x270c4e4: mov    rdx,QWORD PTR [rsp]
-    0x270c4e8: mov    rdi,rbx
-    0x270c4eb: mov    esi,r14d
-    0x270c4ee: call   r15
-    0x270c4f1: add    rsp,0x8
-    0x270c4f5: pop    rbx
-    0x270c4f6: pop    r14
-    0x270c4f8: pop    r15
-    0x270c4fa: pop    rbp
-    0x270c4fb: ret
-    */
-    xp2::unimplemented(0x270c4a0);
+    const auto* city = City::EventStream::liveCity(kID);
+    if (!city) return;
+    const auto id = Add(city, false);
+    GameCore::Context::Globals::GetEngineUtility()->SendCacheEvent(hEvent, {0x5253e6ee, id});
 }
 
 } // namespace GameCore::Cache::CityBuildQueue::EventStream

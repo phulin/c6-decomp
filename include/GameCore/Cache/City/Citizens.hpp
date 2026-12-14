@@ -8,6 +8,7 @@ namespace GameCore::Cache::City {
 // Implicit special members.
 // Linux XP2 RVA 0x271b270
 class Citizens {
+    friend class GameCore::Cache::CityCitizens::EventStream::Manager;
 public:
     using BoolArray = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
     using IntArray = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;

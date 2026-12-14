@@ -5,6 +5,8 @@
 
 namespace GameCore::Cache::PlayerCulture::EventStream {
 
+extern KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 5888> ms_aEventInstances;
+
 // Linux XP2 RVA 0x27cc7d0 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
@@ -23,7 +25,6 @@ public:
     virtual const char * GetName() const;
     // XP2 declaration 0x27cc400
     virtual void GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const;
-    // XP2 declaration 0x27cc4a0
     static unsigned int Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects);
     // XP2 declaration 0x27cc530
     static void Process(unsigned int uiID);
@@ -56,7 +57,6 @@ protected:
     // DWARF: static void OnCultureChangedByCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
     static void OnCultureChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
 public:
-    // XP2 declaration 0x27cc6e0
     static void PublishUpdate(unsigned int hEvent, GameCore::PlayerTypes ePlayer);
 };
 

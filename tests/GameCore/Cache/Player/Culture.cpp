@@ -3,9 +3,6 @@
 // XP2 test 0x27ca0d0 Culture::Initialize
 // XP2 test 0x27ca0e0 Culture::Update
 // XP2 test 0x27ca150 Culture::Check
-// XP2 test 0x27ca1f0 Culture::Fill
-// XP2 test 0x27ca3f0 Culture::GetTurnsLeftForCivics
-// XP2 test 0x27ca4d0 Culture::Fill
 // XP2 test 0x27ca5a0 Culture::GetCultureYieldToolTip
 // XP2 test 0x27ca600 Culture::GetTouristsFrom
 // XP2 test 0x27ca630 Culture::GetTouristsFromTooltip

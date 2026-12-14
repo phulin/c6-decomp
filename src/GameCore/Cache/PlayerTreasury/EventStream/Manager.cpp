@@ -1,33 +1,29 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "c6/city_operation_requests.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
+#include "GameCore/Reporting/Event/functions.hpp"
+#include "GameCore/Cache/PlayerTreasury/EventStream/Entry.hpp"
+#include "GameCore/Cache/Player/Treasury.hpp"
+#include "GameCore/Cache/City/EventStream/Manager.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/functions.hpp"
+#include "c6/map/instance.hpp"
+#include "c6/quests/upkeep.hpp"
 #include "GameCore/Cache/PlayerTreasury/EventStream/Manager.hpp"
 
 namespace GameCore::Cache::PlayerTreasury::EventStream {
 
-// XP2 pending 0x27f10e0
+KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 3840> ms_aEventInstances;
+
+// Linux XP2 RVA 0x27f10e0
 void Manager::Initialize() {
-    /* XP2 assembly
-    0x27f10e0: push   rbx
-    0x27f10e1: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27f10e6: lea    rdx,[rip+0x724647]        # 2f15734 <typeinfo name for GameCore::Cache::PlayerTrade::EventStream::Manager+0x34>
-    0x27f10ed: mov    edi,0x8
-    0x27f10f2: mov    ecx,0x20
-    0x27f10f7: mov    r8d,0x33
-    0x27f10fd: xor    r9d,r9d
-    0x27f1100: mov    esi,eax
-    0x27f1102: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x27f1107: mov    rbx,rax
-    0x27f110a: mov    rdi,rbx
-    0x27f110d: call   1f22330 <GameCore::Cache::PlayerTreasury::EventStream::Manager::Manager()@plt>
-    0x27f1112: mov    rdi,rbx
-    0x27f1115: call   1f1ca70 <GameCore::Cache::Dispatcher::Register(GameCore::Cache::System::EventStream::IComponentManager*)@plt>
-    0x27f111a: lea    rdi,[rip+0x72466f]        # 2f15790 <typeinfo name for GameCore::Cache::PlayerTrade::EventStream::Manager+0x90>
-    0x27f1121: call   1eed6b0 <GameCore::Cache::Dispatcher::RegisterEntryType(char const*)@plt>
-    0x27f1126: pop    rbx
-    0x27f1127: jmp    1e9f340 <GameCore::Cache::PlayerTreasury::EventStream::Manager::RegisterEvents()@plt>
-    */
-    xp2::unimplemented(0x27f10e0);
+    Dispatcher::Register(new Manager);
+    Dispatcher::RegisterEntryType("PLAYER_TREASURY");
+    RegisterEvents();
 }
 
-// XP2 pending 0x27f1130
+// Linux XP2 RVA 0x27f1130
 void Manager::RegisterEvents() {
     /* XP2 assembly
     0x27f1130: push   r15
@@ -348,7 +344,7 @@ void Manager::RegisterEvents() {
     0x27f16a4: pop    r15
     0x27f16a6: ret
     */
-    xp2::unimplemented(0x27f1130);
+    Dispatcher::Register(0xfa5b1159, OnTreasuryChangedByCity, OnPlayerTreasuryCacheUpdate);
 }
 
 // XP2 pending 0x27f16b0
@@ -424,7 +420,7 @@ void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & 
     xp2::unimplemented(0x27f16e0);
 }
 
-// XP2 pending 0x27f1780
+// Linux XP2 RVA 0x27f1780
 unsigned int Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects) {
     /* XP2 assembly
     0x27f1780: push   rbp
@@ -486,55 +482,44 @@ unsigned int Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChi
     0x27f1847: mov    rdi,rbx
     0x27f184a: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x27f1780);
+    const auto id = ms_aEventInstances.Alloc();
+    auto& entry = ms_aEventInstances[id].data;
+    const auto* source = pkPlayer->GetTreasury();
+    entry.m_ePlayer = PlayerTypes{pkPlayer->GetID()};
+    c6::TreasuryInputs inputs;
+    std::vector<c6::CityGold> cities;
+    if (const auto* upkeep = pkPlayer->active_upkeep()) {
+        inputs = upkeep->gold;
+    } else {
+        const auto& world = City::EventStream::GetOwners().live.build.game;
+        const auto owner = pkPlayer->GetID();
+        const auto& grants = world.grants.players.at(owner);
+        inputs.in_anarchy = c6::civics::PlayerCulture::IsInAnarchy(grants.policies);
+        inputs.stats = grants.statistics;
+        if (auto found = world.players.find(owner); found != world.players.end())
+            for (const auto& [key, city] : found->second.cities) cities.push_back(city.GetGold());
+        inputs.cities = cities;
+    }
+    const auto gold = source->CalculateGoldYield(inputs);
+    entry.m_GoldYield = ::GameAttribute(true, {gold.base.Value()}, {gold.modifier.Value()});
+    const auto maintenance = source->CalculateTotalMaintenance(inputs);
+    entry.m_TotalMaintenance = ::GameAttribute(true, {maintenance.base.Value()}, {maintenance.modifier.Value()});
+    Player::Treasury::Fill(source, &entry.m_kVariants, inputs);
+    return id;
 }
 
-// XP2 pending 0x27f1850
+// Linux XP2 RVA 0x27f1850
 void Manager::Process(unsigned int uiID) {
-    /* XP2 assembly
-    0x27f1850: push   r14
-    0x27f1852: push   rbx
-    0x27f1853: push   rax
-    0x27f1854: mov    ebx,edi
-    0x27f1856: lea    rdi,[rip+0x1411e03]        # 3c03660 <GameCore::Cache::PlayerTreasury::EventStream::ms_aEventInstances>
-    0x27f185d: mov    esi,ebx
-    0x27f185f: call   1f7b650 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTreasury::EventStream::Entry>, 3840>::is_element_valid(unsigned int) const@plt>
-    0x27f1864: test   al,al
-    0x27f1866: je     27f18a7
-    0x27f1868: lea    rdi,[rip+0x1411df1]        # 3c03660 <GameCore::Cache::PlayerTreasury::EventStream::ms_aEventInstances>
-    0x27f186f: mov    esi,ebx
-    0x27f1871: call   1f6e940 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTreasury::EventStream::Entry>, 3840>::operator[](unsigned int)@plt>
-    0x27f1876: mov    r14,rax
-    0x27f1879: mov    edi,DWORD PTR [r14]
-    0x27f187c: call   1f0f740 <GameCore::Cache::Context::EditPlayer(GameCore::PlayerTypes)@plt>
-    0x27f1881: mov    rdi,rax
-    0x27f1884: call   1fa5f30 <GameCore::Cache::Player::Instance::EditTreasury()@plt>
-    0x27f1889: mov    edx,0x1
-    0x27f188e: mov    rdi,rax
-    0x27f1891: mov    rsi,r14
-    0x27f1894: call   1eb8db0 <GameCore::Cache::Player::Treasury::Update(GameCore::Cache::PlayerTreasury::EventStream::Entry const&, bool)@plt>
-    0x27f1899: mov    edi,ebx
-    0x27f189b: add    rsp,0x8
-    0x27f189f: pop    rbx
-    0x27f18a0: pop    r14
-    0x27f18a2: jmp    1e2bc60 <GameCore::Cache::PlayerTreasury::EventStream::Manager::Destroy(unsigned int)@plt>
-    0x27f18a7: add    rsp,0x8
-    0x27f18ab: pop    rbx
-    0x27f18ac: pop    r14
-    0x27f18ae: ret
-    */
-    xp2::unimplemented(0x27f1850);
+    if (!ms_aEventInstances.is_element_valid(uiID)) return;
+    const auto& entry = ms_aEventInstances[uiID].data;
+    auto* player = City::EventStream::GetOwners().players[static_cast<int>(entry.m_ePlayer)];
+    player->EditTreasury().Update(entry, true);
+    Destroy(uiID);
 }
 
-// XP2 pending 0x27f18b0
+// Linux XP2 RVA 0x27f18b0
 void Manager::Destroy(unsigned int uiID) {
-    /* XP2 assembly
-    0x27f18b0: mov    eax,edi
-    0x27f18b2: lea    rdi,[rip+0x1411da7]        # 3c03660 <GameCore::Cache::PlayerTreasury::EventStream::ms_aEventInstances>
-    0x27f18b9: mov    esi,eax
-    0x27f18bb: jmp    1e9c230 <void GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTreasury::EventStream::Entry>, 3840> >(GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTreasury::EventStream::Entry>, 3840>&, unsigned int)@plt>
-    */
-    xp2::unimplemented(0x27f18b0);
+    EventStreamPolicy::FreeNode(ms_aEventInstances, uiID);
 }
 
 // XP2 pending 0x27f18c0
@@ -576,16 +561,9 @@ void Manager::OnTreasuryChanged(unsigned int hEvent, const GameCore::Events::Eve
     xp2::unimplemented(0x27f18d0);
 }
 
-// XP2 pending 0x27f1910
+// Linux XP2 RVA 0x27f1910
 void Manager::OnPlayerTreasuryCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
-    /* XP2 assembly
-    0x27f1910: cmp    DWORD PTR [rdi+0x8],0xcdf04e2f
-    0x27f1917: jne    27f1921
-    0x27f1919: mov    edi,DWORD PTR [rdi+0xc]
-    0x27f191c: jmp    1f41790 <GameCore::Cache::PlayerTreasury::EventStream::Manager::Process(unsigned int)@plt>
-    0x27f1921: ret
-    */
-    xp2::unimplemented(0x27f1910);
+    if (kEvent.kStreamID.hType == 0xcdf04e2f) Process(kEvent.kStreamID.uiID);
 }
 
 // XP2 pending 0x27f1930
@@ -629,41 +607,10 @@ void Manager::OnTreasuryChangedByWMD(unsigned int hEvent, const GameCore::Events
     xp2::unimplemented(0x27f1970);
 }
 
-// XP2 pending 0x27f1980
+// Linux XP2 RVA 0x27f1980
 void Manager::OnTreasuryChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    /* XP2 assembly
-    0x27f1980: push   rbp
-    0x27f1981: push   rbx
-    0x27f1982: push   rax
-    0x27f1983: mov    rbx,rsi
-    0x27f1986: mov    ebp,edi
-    0x27f1988: mov    edi,0xe05ec908
-    0x27f198d: call   1f02940 <GameCore::Reporting::Event::IsInBlock(unsigned int)@plt>
-    0x27f1992: test   al,al
-    0x27f1994: jne    27f19cb
-    0x27f1996: mov    edi,0xd559f80d
-    0x27f199b: call   1f02940 <GameCore::Reporting::Event::IsInBlock(unsigned int)@plt>
-    0x27f19a0: test   al,al
-    0x27f19a2: jne    27f19cb
-    0x27f19a4: add    rbx,0x18
-    0x27f19a8: mov    rdi,rbx
-    0x27f19ab: call   1ec25c0 <GameCore::Player::ComponentID::IsValid() const@plt>
-    0x27f19b0: test   al,al
-    0x27f19b2: je     27f19cb
-    0x27f19b4: mov    rdi,rbx
-    0x27f19b7: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x27f19bc: mov    edi,ebp
-    0x27f19be: mov    esi,eax
-    0x27f19c0: add    rsp,0x8
-    0x27f19c4: pop    rbx
-    0x27f19c5: pop    rbp
-    0x27f19c6: jmp    1f91bd0 <GameCore::Cache::PlayerTreasury::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
-    0x27f19cb: add    rsp,0x8
-    0x27f19cf: pop    rbx
-    0x27f19d0: pop    rbp
-    0x27f19d1: ret
-    */
-    xp2::unimplemented(0x27f1980);
+    if (Reporting::Event::IsInBlock(0xe05ec908) || Reporting::Event::IsInBlock(0xd559f80d)) return;
+    if (pkEventData->kCity1.IsValid()) PublishUpdate(hEvent, PlayerTypes{pkEventData->kCity1.GetPlayer()});
 }
 
 // XP2 pending 0x27f19e0
@@ -697,41 +644,12 @@ void Manager::OnGoodyHutReward(unsigned int hEvent, const GameCore::Events::Even
     xp2::unimplemented(0x27f19e0);
 }
 
-// XP2 pending 0x27f1a20
+// Linux XP2 RVA 0x27f1a20
 void Manager::PublishUpdate(unsigned int hEvent, GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x27f1a20: push   rbp
-    0x27f1a21: push   r15
-    0x27f1a23: push   r14
-    0x27f1a25: push   rbx
-    0x27f1a26: push   rax
-    0x27f1a27: mov    r14d,edi
-    0x27f1a2a: mov    edi,esi
-    0x27f1a2c: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x27f1a31: xor    esi,esi
-    0x27f1a33: mov    rdi,rax
-    0x27f1a36: call   1ec79a0 <GameCore::Cache::PlayerTreasury::EventStream::Manager::Add(GameCore::Player::Instance const*, bool)@plt>
-    0x27f1a3b: mov    ebp,eax
-    0x27f1a3d: call   1f310a0 <GameCore::Context::Globals::GetEngineUtility()@plt>
-    0x27f1a42: mov    rbx,rax
-    0x27f1a45: mov    rax,QWORD PTR [rbx]
-    0x27f1a48: mov    r15,QWORD PTR [rax+0xb8]
-    0x27f1a4f: mov    rdi,rsp
-    0x27f1a52: mov    esi,0xcdf04e2f
-    0x27f1a57: mov    edx,ebp
-    0x27f1a59: call   1f5e640 <GameCore::Events::CacheEventStreamID::CacheEventStreamID(unsigned int, unsigned int)@plt>
-    0x27f1a5e: mov    rdx,QWORD PTR [rsp]
-    0x27f1a62: mov    rdi,rbx
-    0x27f1a65: mov    esi,r14d
-    0x27f1a68: call   r15
-    0x27f1a6b: add    rsp,0x8
-    0x27f1a6f: pop    rbx
-    0x27f1a70: pop    r14
-    0x27f1a72: pop    r15
-    0x27f1a74: pop    rbp
-    0x27f1a75: ret
-    */
-    xp2::unimplemented(0x27f1a20);
+    const auto& live = City::EventStream::GetOwners().live;
+    const auto owner = static_cast<int>(ePlayer);
+    const auto id = Add(&live.game.players.at(owner), false);
+    GameCore::Context::Globals::GetEngineUtility()->SendCacheEvent(hEvent, {0xcdf04e2f, id});
 }
 
 } // namespace GameCore::Cache::PlayerTreasury::EventStream

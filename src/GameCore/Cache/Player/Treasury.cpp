@@ -1,3 +1,8 @@
+#include "c6/treasury.hpp"
+#include "c6/quests/upkeep.hpp"
+#include "c6/score/score.hpp"
+#include "c6/map/instance.hpp"
+#include "GameCore/Cache/City/EventStream/Manager.hpp"
 #include "GameCore/Cache/Player/Treasury.hpp"
 #include "GameCore/Cache/PlayerTreasury/EventStream/Entry.hpp"
 
@@ -134,8 +139,8 @@ void Treasury::Update(const GameCore::Player::Treasury * pkTreasury, bool bUpdat
 // Linux XP2 RVA 0x27f0e00
 void Treasury::Uninitialize() {}
 
-// XP2 pending 0x27f0e10
-void Treasury::Fill(const GameCore::Player::Treasury * pkTreasury, GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer) {
+// Linux XP2 RVA 0x27f0e10
+void Treasury::Fill(const GameCore::Player::Treasury * pkTreasury, GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer, const c6::TreasuryInputs& inputs) {
     /* XP2 assembly
     0x27f0e10: push   r15
     0x27f0e12: push   r14
@@ -171,7 +176,25 @@ void Treasury::Fill(const GameCore::Player::Treasury * pkTreasury, GameCore::Pla
     0x27f0e7d: pop    r15
     0x27f0e7f: ret
     */
-    xp2::unimplemented(0x27f0e10);
+    pkBuffer->m_xGoldBalance.SetRaw(pkTreasury->GetGoldBalance());
+    const auto& game = City::EventStream::GetOwners().live.game;
+    const auto* upkeep = game.players.at(pkTreasury->GetPlayer()).active_upkeep();
+    const auto* scoring = upkeep ? upkeep->scoring : nullptr;
+    pkBuffer->m_iBuildingMaintenance = 0;
+    pkBuffer->m_iDistrictMaintenance = 0;
+    if (!inputs.cities.empty()) {
+        const auto& city = inputs.cities.front();
+        if (inputs.stats)
+            pkBuffer->m_iBuildingMaintenance = pkTreasury->GetBuildingMaintenance(city.buildings, *inputs.stats, inputs.cities);
+        if (scoring) {
+            std::vector<int> costs;
+            for (const auto& district : city.districts) costs.push_back(district.cost);
+            pkBuffer->m_iDistrictMaintenance = pkTreasury->GetDistrictMaintenance(costs, scoring->player);
+        }
+    }
+    pkBuffer->m_iUnitMaintenance = pkTreasury->GetUnitMaintenance(inputs.units, inputs.stats);
+    pkBuffer->m_iUnitMaintenanceDiscountPerUnit = pkTreasury->GetMaintDiscountPerUnit();
+    pkBuffer->m_iWMDMaintenance = pkTreasury->GetWMDMaintenance(inputs.wmds);
 }
 
 // Linux XP2 RVA 0x27f0e80

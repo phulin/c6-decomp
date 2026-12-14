@@ -47,14 +47,11 @@ public:
     // XP2 declaration 0x27ca150
     // DWARF: static void Check(const GameCore::Player::Culture * pkCulture, const GameCore::Cache::Player::Culture::Values & kValues);
     static void Check(const GameCore::Player::Culture * pkCulture, const Values & kValues);
-    // XP2 declaration 0x27ca1f0
     // DWARF: static void Fill(const GameCore::Player::Culture * pkCulture, GameCore::Cache::Player::Culture::Values & kValues);
     static void Fill(const GameCore::Player::Culture * pkCulture, Values & kValues);
-    // XP2 declaration 0x27ca3f0
     // DWARF: static void GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::__1::vector<int, std::__1::allocator<int> > & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield);
-    static void GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::vector<int> & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield);
+    static void GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::vector<int> & rTurnsLeftForCivic, c6::FixedPointT<8> xCultureYield);
     void Update(const GameCore::Cache::PlayerCulture::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x27ca4d0
     static void Fill(const GameCore::Player::Culture * pkCulture, GameCore::PlayerCulture::Reflection::Variants1 * pkBuffer);
     c6::FixedPointT<8> GetCultureYield() const;
     // XP2 declaration 0x27ca5a0

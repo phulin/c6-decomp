@@ -1,3 +1,12 @@
+#include "GameCore/Cache/Player/Treasury.hpp"
+#include "GameCore/Cache/CityBuildQueue/EventStream/Manager.hpp"
+#include "GameCore/Cache/CityBuildQueue/EventStream/Entry.hpp"
+#include "GameCore/Cache/CityCitizens/EventStream/Manager.hpp"
+#include "GameCore/Cache/CityCitizens/EventStream/Entry.hpp"
+#include "GameCore/Cache/PlayerCulture/EventStream/Manager.hpp"
+#include "GameCore/Cache/PlayerCulture/EventStream/Entry.hpp"
+#include "GameCore/Cache/PlayerTreasury/EventStream/Manager.hpp"
+#include "GameCore/Cache/PlayerTreasury/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/Manager.hpp"
@@ -219,7 +228,7 @@ void city_events() {
     tile.owner = 2;
     tile.city_id = cityID;
     for (unsigned event : events) {
-        // Create also publishes four other streams, which are still pending.
+        // Placement and destruction have separate checks.
         if (event == 0xfa5b1159 || event == 0x53f22816) continue;
         const bool paired = event == 0x5d706996 || event == 0x14deda5a || event == 0x7dddaff1 ||
                             event == 0x41d2c9c0 || event == 0x1a71e9f0 || event == 0x9648f000;
@@ -254,6 +263,97 @@ void city_events() {
     enqueue(Command::CREATE, 4);
     Manager::Clear();
     check(!ms_aEventInstances.capacity() && !enqueue(Command::UPDATE, 2), "clear resets storage and keys");
+    Manager::Clear();
+    // Exercise World::Create with empty streams and a registered player roster.
+    f.cities.players.at(2).cities.clear();
+    tile.district = nullptr;
+    tile.city_id = UINT32_MAX;
+    f.game.players[2].id = 2;
+    f.game.visibility = nullptr;
+    f.culture.definitions.push_back({20});
+    f.culture.nodes.push_back({0});
+    c6::city_transfer::Player foundingPlayer{transfers, 2};
+    c6::city_transfer::Roster roster{foundingPlayer};
+    roster.grants.culture.lifetime_culture_q8 = 751;
+    roster.grants.culture.queue = {0};
+    roster.grants.culture.progress_q8.at(0) = 514;
+    roster.grants.treasury.ChangeGoldBalance(1301);
+    roster.grants.policies.slots.push_back({0, -1});
+    const PlotCoord site{3, 1};
+    const int centerIndex = f.map.GetPlotIndex(site);
+    f.defs.districts = {{plot_yield::city_center}};
+    f.cities.center_district = 0;
+    const ZoningDefinition zones[] = {{}};
+    production.definitions = zones;
+    production.costs.resize(1);
+    f.cities.workers = [](found_city::Record&) {
+        WorkerInputs inputs;
+        inputs.food_surplus_q8 = [] { return 0; };
+        return inputs;
+    };
+    plot_yield::DistrictState state{0};
+    DistrictWork district{state, centerIndex};
+    districts.set_district_type = [&](int type, int plot) {
+        check(type == 0 && plot == centerIndex, "placement district");
+        districts.districts.push_back(&district);
+        return true;
+    };
+    f.cities.create_city_build_ai = [](auto&, bool) { return std::nullopt; };
+    f.cities.dispatch = [&](found_city::Step step, found_city::Record* record, auto*, int) {
+        if (step != found_city::Step::initialized) return;
+        record->queue.effects.districts = &districts;
+        record->identity.always_loyal = 1;
+        identities[0] = &record->identity;
+    };
+    namespace queue = GameCore::Cache::CityBuildQueue::EventStream;
+    namespace citizens = GameCore::Cache::CityCitizens::EventStream;
+    namespace culture = GameCore::Cache::PlayerCulture::EventStream;
+    namespace treasury = GameCore::Cache::PlayerTreasury::EventStream;
+    treasury::Manager::Initialize();
+    engine.sent.clear();
+    queue::Manager::PublishUpdate(1, {});
+    citizens::Manager::PublishUpdate(2, {});
+    culture::Manager::PublishUpdate(3, PlayerTypes{-1});
+    check(engine.sent.empty(), "missing component rejection");
+    const auto* founded = f.cities.Create(2, {}, site, false);
+    check(founded && !founded->HasCityBuildAI() && founded->city.population == 1, "non-AI placement");
+    constexpr unsigned expected[][2] = {
+        {0xfa5b1159, cityType}, {0x2842ce14, 0x5253e6ee}, {0xe808a01e, 0x878f03af},
+        {0xe5999d60, 0x3afc843a}, {0x20f2116e, 0xcdf04e2f}, {0xfa5b1159, 0xcdf04e2f}
+    };
+    check(engine.sent.size() == std::size(expected), "create and treasury listener");
+    for (unsigned i = 0; i < std::size(expected); ++i)
+        check(engine.sent[i].hType == expected[i][0] && engine.sent[i].kStreamID.hType == expected[i][1],
+              "native create publish order");
+    const auto& build = queue::ms_aEventInstances[engine.sent[1].kStreamID.uiID].data;
+    const auto& workers = citizens::ms_aEventInstances[engine.sent[2].kStreamID.uiID].data;
+    const auto& civic = culture::ms_aEventInstances[engine.sent[3].kStreamID.uiID].data;
+    const auto& money = treasury::ms_aEventInstances[engine.sent[4].kStreamID.uiID].data;
+    check(build.m_ePlayer == owner && build.m_id == founded->GetID() && workers.m_ePlayer == owner &&
+          workers.m_id == founded->GetID() && workers.m_kValues.m_abFavoredYields.size() == 6 &&
+          build.m_kValues.m_iCurrentProductionPercentComplete == 100, "queue and citizen snapshots");
+    check(civic.m_ePlayer == owner && civic.m_kValues.m_Variants.m_xLifetimeCulture.GetRaw() == 751 &&
+          civic.m_kValues.m_axCulturalProgress.data()[0].GetRaw() == 514 && civic.m_TurnsLeftForCivic.size() == 1 &&
+          civic.m_kValues.m_aActivePolicies.size() == 1 && money.m_ePlayer == owner &&
+          money.m_kVariants.m_xGoldBalance.GetRaw() == 1301 &&
+          engine.sent[4].kStreamID.uiID != engine.sent[5].kStreamID.uiID, "player records");
+    Dispatcher::Receive(engine.sent[0]);
+    check(cities.Find(founded->GetID())->GetPopulation() == 0, "snapshot before starting population");
+    roster.grants.treasury.ChangeGoldBalance(256);
+    Dispatcher::Receive(engine.sent[5]);
+    Dispatcher::Receive(engine.sent[5]);
+    check(player.GetTreasury().GetGoldBalance().GetRaw() == 1301 && treasury::ms_aEventInstances.size() == 1,
+          "independent treasury record replayed once");
+    reporting::BeginBlock(0xe05ec908);
+    reporting::Send(0xfa5b1159, founded->GetComponentID(), site);
+    reporting::EndBlock(0xe05ec908);
+    check(engine.sent.size() == 11 && engine.sent.back().hType == 0x20f2116e,
+          "transfer suppresses the independent listener only");
+    Manager::Clear();
+    queue::ms_aEventInstances.clear();
+    citizens::ms_aEventInstances.clear();
+    culture::ms_aEventInstances.clear();
+    treasury::ms_aEventInstances.clear();
     Manager::Uninitialize();
     Services::ms_pkEngineUtility = nullptr;
     check(!ms_aEventInstances.capacity() && !f.gameplay.calls && !f.map_rng.calls, "teardown without RNG");

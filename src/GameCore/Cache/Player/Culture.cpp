@@ -1,3 +1,6 @@
+#include "GameCore/Cache/City/EventStream/Manager.hpp"
+#include "c6/map/instance.hpp"
+#include "c6/quests/upkeep.hpp"
 #include "GameCore/Cache/PlayerCulture/EventStream/Entry.hpp"
 #include "GameCore/Cache/Player/Culture.hpp"
 
@@ -155,7 +158,20 @@ void Culture::Check(const GameCore::Player::Culture * pkCulture, const Culture::
     ::xp2::unimplemented(0x27ca150);
 }
 
-// XP2 pending 0x27ca1f0
+static c6::civics::CultureInputs cultureInputs(const GameCore::Player::Culture& culture,
+                                               std::vector<const c6::CityYields*>& cities) {
+    if (const auto* upkeep = culture.GetPlayer().active_upkeep()) return upkeep->culture_turn.yield;
+    const auto& world = City::EventStream::GetOwners().live.build.game;
+    c6::civics::CultureInputs inputs;
+    inputs.in_anarchy = culture.IsInAnarchy(world.grants.players.at(culture.owner).policies);
+    if (auto it = world.players.find(culture.owner); it != world.players.end())
+        for (const auto& [id, city] : it->second.cities)
+            if (city.yields) cities.push_back(&*city.yields);
+    inputs.cities = cities;
+    return inputs;
+}
+
+// Linux XP2 RVA 0x27ca1f0
 void Culture::Fill(const GameCore::Player::Culture * pkCulture, Culture::Values & kValues) {
     /* XP2 assembly
     0x27ca1f0: push   rbp
@@ -292,57 +308,51 @@ void Culture::Fill(const GameCore::Player::Culture * pkCulture, Culture::Values 
     0x27ca3e3: mov    rdi,rbx
     0x27ca3e6: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x27ca1f0);
+    Fill(pkCulture, &kValues.m_Variants);
+    auto& grants = City::EventStream::GetOwners().live.build.game.grants;
+    const auto& state = grants.players.at(pkCulture->owner);
+    const auto* upkeep = pkCulture->GetPlayer().active_upkeep();
+    const auto& rules = upkeep ? upkeep->civic_rules : grants.civics;
+    const auto& queue = pkCulture->GetCivicQueue();
+    kValues.m_kCivicsQueue.resize(queue.size());
+    for (std::size_t i = 0; i < queue.size(); ++i) kValues.m_kCivicsQueue[i] = CivicTypes{queue[i]};
+    const auto count = pkCulture->acquired.size();
+    kValues.m_abHasCivic.resize(count);
+    kValues.m_abCivicRevealed.resize(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        kValues.m_abHasCivic.data()[i] = pkCulture->acquired[i];
+        kValues.m_abCivicRevealed.data()[i] = pkCulture->IsCivicRevealed(rules, i);
+    }
+    const auto boosts = pkCulture->boost_triggered.size();
+    kValues.m_abBoostTriggered.resize(boosts);
+    kValues.m_abCanTriggerBoost.resize(boosts);
+    for (std::size_t i = 0; i < boosts; ++i) {
+        kValues.m_abBoostTriggered.data()[i] = pkCulture->boost_triggered[i];
+        kValues.m_abCanTriggerBoost.data()[i] = pkCulture->CanTriggerBoost(
+            rules, i, upkeep ? upkeep->tech_rules : grants.techs, upkeep ? upkeep->techs : state.techs, 0);
+    }
+    std::vector<const c6::CityYields*> cities;
+    const auto yield = pkCulture->CalculateCultureYield(cultureInputs(*pkCulture, cities));
+    kValues.m_CultureYield = ::GameAttribute(true, {yield.base.Value()}, {yield.modifier.Value()});
+    kValues.m_axCulturalProgress.clear();
+    for (int value : pkCulture->progress_q8) kValues.m_axCulturalProgress.push_back({value});
+    const auto& slots = (upkeep && upkeep->culture_turn.policies ? *upkeep->culture_turn.policies : state.policies).slots;
+    kValues.m_aActivePolicies.resize(slots.size());
+    for (std::size_t i = 0; i < slots.size(); ++i) {
+        auto& copy = kValues.m_aActivePolicies.data()[i];
+        copy.m_eSlotType = GovernmentSlotTypes{slots[i].type};
+        copy.m_ePolicyType = PolicyTypes{slots[i].policy};
+    }
 }
 
-// XP2 pending 0x27ca3f0
-void Culture::GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::vector<int> & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield) {
-    /* XP2 assembly
-    0x27ca3f0: push   rbp
-    0x27ca3f1: push   r15
-    0x27ca3f3: push   r14
-    0x27ca3f5: push   r13
-    0x27ca3f7: push   r12
-    0x27ca3f9: push   rbx
-    0x27ca3fa: push   rax
-    0x27ca3fb: mov    r14,rdx
-    0x27ca3fe: mov    r12,rsi
-    0x27ca401: mov    r15,rdi
-    0x27ca404: call   1f532a0 <GameCore::Game::Culture::Get()@plt>
-    0x27ca409: mov    rdi,rax
-    0x27ca40c: call   1e21370 <GameCore::Game::Culture::GetNumCivics() const@plt>
-    0x27ca411: mov    ebx,eax
-    0x27ca413: mov    r13d,ebx
-    0x27ca416: mov    rdi,r12
-    0x27ca419: mov    rsi,r13
-    0x27ca41c: call   1e5b3f0 <std::__1::vector<int, std::__1::allocator<int> >::resize(unsigned long)@plt>
-    0x27ca421: test   ebx,ebx
-    0x27ca423: je     27ca458
-    0x27ca425: xor    ebx,ebx
-    0x27ca427: mov    rbp,rsp
-    0x27ca42a: nop    WORD PTR [rax+rax*1+0x0]
-    0x27ca430: mov    rdi,rbp
-    0x27ca433: mov    rsi,r14
-    0x27ca436: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27ca43b: mov    rdi,r15
-    0x27ca43e: mov    esi,ebx
-    0x27ca440: mov    rdx,rbp
-    0x27ca443: call   1f98cf0 <GameCore::Player::Culture::GetTurnsLeft(GameCore::CivicTypes, FixedPointT<8u>) const@plt>
-    0x27ca448: mov    rcx,QWORD PTR [r12]
-    0x27ca44c: mov    DWORD PTR [rcx+rbx*4],eax
-    0x27ca44f: add    rbx,0x1
-    0x27ca453: cmp    r13,rbx
-    0x27ca456: jne    27ca430
-    0x27ca458: add    rsp,0x8
-    0x27ca45c: pop    rbx
-    0x27ca45d: pop    r12
-    0x27ca45f: pop    r13
-    0x27ca461: pop    r14
-    0x27ca463: pop    r15
-    0x27ca465: pop    rbp
-    0x27ca466: ret
-    */
-    ::xp2::unimplemented(0x27ca3f0);
+// Linux XP2 RVA 0x27ca3f0
+void Culture::GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::vector<int> & rTurnsLeftForCivic, c6::FixedPointT<8> xCultureYield) {
+    const auto* upkeep = pkCulture->GetPlayer().active_upkeep();
+    const auto& rules = upkeep ? upkeep->civic_rules : City::EventStream::GetOwners().live.build.game.grants.civics;
+    const int count = rules.GetNumCivics();
+    rTurnsLeftForCivic.resize(count);
+    for (int i = 0; i < count; ++i)
+        rTurnsLeftForCivic[i] = pkCulture->GetTurnsLeft(rules, i, xCultureYield.GetRaw());
 }
 
 // Linux XP2 RVA 0x27ca470
@@ -352,7 +362,7 @@ void Culture::Update(const GameCore::Cache::PlayerCulture::EventStream::Entry& e
     m_TurnsLeftForCivic = event.m_TurnsLeftForCivic;
 }
 
-// XP2 pending 0x27ca4d0
+// Linux XP2 RVA 0x27ca4d0
 void Culture::Fill(const GameCore::Player::Culture * pkCulture, GameCore::PlayerCulture::Reflection::Variants1 * pkBuffer) {
     /* XP2 assembly
     0x27ca4d0: push   r15
@@ -404,7 +414,26 @@ void Culture::Fill(const GameCore::Player::Culture * pkCulture, GameCore::Player
     0x27ca579: pop    r15
     0x27ca57b: ret
     */
-    ::xp2::unimplemented(0x27ca4d0);
+    auto& grants = City::EventStream::GetOwners().live.build.game.grants;
+    auto& state = grants.players.at(pkCulture->owner);
+    const auto* upkeep = pkCulture->GetPlayer().active_upkeep();
+    const auto& policies = upkeep && upkeep->culture_turn.policies ? *upkeep->culture_turn.policies : state.policies;
+    const c6::policies::Context fallback{grants.policies, grants.civics, state.culture, grants.techs, state.techs,
+                                          grants.game.GetCurrentGameTurn()};
+    const auto& context = upkeep && upkeep->culture_turn.context ? *upkeep->culture_turn.context : fallback;
+    const auto* tourism = upkeep ? upkeep->culture_turn.tourism : nullptr;
+    pkBuffer->m_xLifetimeCulture.SetRaw(pkCulture->GetLifetimeCulture());
+    pkBuffer->m_iStaycationers = pkCulture->GetStaycationers();
+    pkBuffer->m_iTouristsTo = tourism ? pkCulture->GetTouristsTo(*tourism) : 0;
+    pkBuffer->m_iCurrentGovernment = policies.current;
+    pkBuffer->m_bAnarchy = pkCulture->IsInAnarchy(policies);
+    pkBuffer->m_iNumPolicySlots = policies.GetNumPolicySlots();
+    pkBuffer->m_iNumPolicySlotsOpen = policies.GetNumPolicySlotsOpen();
+    pkBuffer->m_iNumPoliciesUnlocked = policies.GetNumPoliciesUnlocked(context);
+    pkBuffer->m_iProgressingCivic = CivicTypes{pkCulture->GetProgressingCivic()};
+    std::vector<const c6::CityYields*> cities;
+    pkBuffer->m_iTurnsLeft = pkCulture->GetTurnsLeftOnCurrentCivic(context.culture, cultureInputs(*pkCulture, cities));
+    pkBuffer->m_iExtraTradeRouteTourismModifier = pkCulture->GetExtraTradeRouteTourismModifier();
 }
 
 // Linux XP2 RVA 0x27ca580

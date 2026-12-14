@@ -266,7 +266,9 @@ void Manager::Clear() {
     ms_aEventInstances.clear();
 }
 
-static const GameCore::City::Instance* liveCity(const GameCore::Player::ComponentID& id) {
+const Owners& GetOwners() { return owners.value(); }
+
+const GameCore::City::Instance* liveCity(const GameCore::Player::ComponentID& id) {
     using Cities = GameCore::City::CManager;
     return Cities{owners->live}.GetCity(Cities::Core::live, id);
 }
@@ -282,54 +284,6 @@ void Manager::PublishDestroy(unsigned event, const GameCore::Player::ComponentID
 
 // Linux XP2 RVA 0x27175f0
 static void PublishCityCacheCreate(GameCore::Player::ComponentID id) {
-    /* XP2 assembly
-    0x27175f0: push   rbp
-    0x27175f1: push   r15
-    0x27175f3: push   r14
-    0x27175f5: push   rbx
-    0x27175f6: push   rax
-    0x27175f7: mov    rbx,rdi
-    0x27175fa: call   1f11e70 <GameCore::City::CManager::GetCity(GameCore::Player::ComponentID const&)@plt>
-    0x27175ff: mov    edi,0x1
-    0x2717604: xor    edx,edx
-    0x2717606: mov    rsi,rax
-    0x2717609: call   1efe230 <GameCore::Cache::City::EventStream::Manager::Add(GameCore::Cache::City::EventStream::Command, GameCore::City::Instance const*, bool)@plt>
-    0x271760e: mov    r14d,eax
-    0x2717611: call   1f310a0 <GameCore::Context::Globals::GetEngineUtility()@plt>
-    0x2717616: mov    rbp,rax
-    0x2717619: mov    rax,QWORD PTR [rbp+0x0]
-    0x271761d: mov    r15,QWORD PTR [rax+0xb8]
-    0x2717624: mov    rdi,rsp
-    0x2717627: mov    esi,0xe431107f
-    0x271762c: mov    edx,r14d
-    0x271762f: call   1f5e640 <GameCore::Events::CacheEventStreamID::CacheEventStreamID(unsigned int, unsigned int)@plt>
-    0x2717634: mov    rdx,QWORD PTR [rsp]
-    0x2717638: mov    esi,0xfa5b1159
-    0x271763d: mov    rdi,rbp
-    0x2717640: call   r15
-    0x2717643: mov    edi,0x2842ce14
-    0x2717648: mov    rsi,rbx
-    0x271764b: call   1e27470 <GameCore::Cache::CityBuildQueue::EventStream::Manager::PublishUpdate(unsigned int, GameCore::Player::ComponentID const&)@plt>
-    0x2717650: mov    edi,0xe808a01e
-    0x2717655: mov    rsi,rbx
-    0x2717658: call   1f0cba0 <GameCore::Cache::CityCitizens::EventStream::Manager::PublishUpdate(unsigned int, GameCore::Player::ComponentID const&)@plt>
-    0x271765d: mov    rdi,rbx
-    0x2717660: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x2717665: mov    edi,0xe5999d60
-    0x271766a: mov    esi,eax
-    0x271766c: call   1f0de10 <GameCore::Cache::PlayerCulture::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
-    0x2717671: mov    rdi,rbx
-    0x2717674: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x2717679: mov    edi,0x20f2116e
-    0x271767e: mov    esi,eax
-    0x2717680: call   1f91bd0 <GameCore::Cache::PlayerTreasury::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
-    0x2717685: add    rsp,0x8
-    0x2717689: pop    rbx
-    0x271768a: pop    r14
-    0x271768c: pop    r15
-    0x271768e: pop    rbp
-    0x271768f: ret
-    */
     publish(0xfa5b1159, Manager::Add(Command::CREATE, liveCity(id), false));
     CityBuildQueue::EventStream::Manager::PublishUpdate(0x2842ce14, id);
     CityCitizens::EventStream::Manager::PublishUpdate(0xe808a01e, id);
@@ -375,19 +329,6 @@ void Manager::OnBuildingAddedToMap(unsigned event, const Events::EventData1* dat
 
 // Linux XP2 RVA 0x2716d90
 void Manager::OnCityAddedToMap(unsigned, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
-    /* XP2 assembly
-    0x2716d90: push   rbx
-    0x2716d91: sub    rsp,0x10
-    0x2716d95: add    rsi,0x18
-    0x2716d99: lea    rbx,[rsp+0x8]
-    0x2716d9e: mov    rdi,rbx
-    0x2716da1: call   1eac0e0 <GameCore::Player::ComponentID::ComponentID(GameCore::Player::ComponentID const&)@plt>
-    0x2716da6: mov    rdi,rbx
-    0x2716da9: call   27175f0 <GameCore::Cache::City::EventStream::PublishCityCacheCreate(GameCore::Player::ComponentID)>
-    0x2716dae: add    rsp,0x10
-    0x2716db2: pop    rbx
-    0x2716db3: ret
-    */
     PublishCityCacheCreate(data->kCity1);
 }
 

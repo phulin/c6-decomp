@@ -1,6 +1,16 @@
+#include "GameCore/Cache/PlayerCulture/EventStream/Entry.hpp"
+#include "GameCore/Cache/Player/Culture.hpp"
+#include "GameCore/Cache/City/EventStream/Manager.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/functions.hpp"
+#include "c6/map/instance.hpp"
+#include "c6/quests/upkeep.hpp"
 #include "GameCore/Cache/PlayerCulture/EventStream/Manager.hpp"
 
 namespace GameCore::Cache::PlayerCulture::EventStream {
+
+KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 5888> ms_aEventInstances;
 
 // XP2 pending 0x27cbd50
 void Manager::Initialize() {
@@ -464,53 +474,15 @@ void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & 
     xp2::unimplemented(0x27cc400);
 }
 
-// XP2 pending 0x27cc4a0
+// Linux XP2 RVA 0x27cc4a0
 unsigned int Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects) {
-    /* XP2 assembly
-    0x27cc4a0: push   rbp
-    0x27cc4a1: push   r15
-    0x27cc4a3: push   r14
-    0x27cc4a5: push   r12
-    0x27cc4a7: push   rbx
-    0x27cc4a8: sub    rsp,0x10
-    0x27cc4ac: mov    rbx,rdi
-    0x27cc4af: lea    rbp,[rip+0x1436c8a]        # 3c03140 <GameCore::Cache::PlayerCulture::EventStream::ms_aEventInstances>
-    0x27cc4b6: mov    rdi,rbp
-    0x27cc4b9: call   1e21c60 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerCulture::EventStream::Entry>, 5888>::Alloc()@plt>
-    0x27cc4be: mov    r14d,eax
-    0x27cc4c1: mov    rdi,rbp
-    0x27cc4c4: mov    esi,r14d
-    0x27cc4c7: call   1f86a00 <GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerCulture::EventStream::Entry>, 5888>::operator[](unsigned int)@plt>
-    0x27cc4cc: mov    rbp,rax
-    0x27cc4cf: mov    rdi,rbx
-    0x27cc4d2: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x27cc4d7: mov    r15,rax
-    0x27cc4da: mov    rdi,rbx
-    0x27cc4dd: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x27cc4e2: mov    DWORD PTR [rbp+0x0],eax
-    0x27cc4e5: lea    rsi,[rbp+0x8]
-    0x27cc4e9: mov    rdi,r15
-    0x27cc4ec: call   1e85fc0 <GameCore::Cache::Player::Culture::Fill(GameCore::Player::Culture const*, GameCore::Cache::Player::Culture::Values&)@plt>
-    0x27cc4f1: lea    rbx,[rbp+0x148]
-    0x27cc4f8: sub    rbp,0xffffffffffffff80
-    0x27cc4fc: lea    r12,[rsp+0x8]
-    0x27cc501: mov    rdi,r12
-    0x27cc504: mov    rsi,rbp
-    0x27cc507: call   1f54110 <GameAttribute::Value() const@plt>
-    0x27cc50c: mov    rdi,r15
-    0x27cc50f: mov    rsi,rbx
-    0x27cc512: mov    rdx,r12
-    0x27cc515: call   1f134c0 <GameCore::Cache::Player::Culture::GetTurnsLeftForCivics(GameCore::Player::Culture const*, std::__1::vector<int, std::__1::allocator<int> >&, FixedPointT<8u>)@plt>
-    0x27cc51a: mov    eax,r14d
-    0x27cc51d: add    rsp,0x10
-    0x27cc521: pop    rbx
-    0x27cc522: pop    r12
-    0x27cc524: pop    r14
-    0x27cc526: pop    r15
-    0x27cc528: pop    rbp
-    0x27cc529: ret
-    */
-    xp2::unimplemented(0x27cc4a0);
+    const auto id = ms_aEventInstances.Alloc();
+    auto& entry = ms_aEventInstances[id].data;
+    const auto* source = pkPlayer->GetCulture();
+    entry.m_ePlayer = PlayerTypes{pkPlayer->GetID()};
+    Player::Culture::Fill(source, entry.m_kValues);
+    Player::Culture::GetTurnsLeftForCivics(source, entry.m_TurnsLeftForCivic, entry.m_kValues.m_CultureYield.Value());
+    return id;
 }
 
 // XP2 pending 0x27cc530
@@ -711,48 +683,14 @@ void Manager::OnCultureChangedByCity(unsigned int hEvent, const GameCore::Events
     xp2::unimplemented(0x27cc690);
 }
 
-// XP2 pending 0x27cc6e0
+// Linux XP2 RVA 0x27cc6e0
 void Manager::PublishUpdate(unsigned int hEvent, GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x27cc6e0: push   rbp
-    0x27cc6e1: push   r15
-    0x27cc6e3: push   r14
-    0x27cc6e5: push   rbx
-    0x27cc6e6: push   rax
-    0x27cc6e7: mov    ebp,esi
-    0x27cc6e9: mov    r14d,edi
-    0x27cc6ec: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x27cc6f1: mov    rdi,rax
-    0x27cc6f4: mov    esi,ebp
-    0x27cc6f6: call   1f767c0 <GameCore::Player::Manager::EditValidPlayer(GameCore::PlayerTypes)@plt>
-    0x27cc6fb: test   rax,rax
-    0x27cc6fe: je     27cc73f
-    0x27cc700: xor    esi,esi
-    0x27cc702: mov    rdi,rax
-    0x27cc705: call   1e083e0 <GameCore::Cache::PlayerCulture::EventStream::Manager::Add(GameCore::Player::Instance const*, bool)@plt>
-    0x27cc70a: mov    ebp,eax
-    0x27cc70c: cmp    ebp,0xffffffff
-    0x27cc70f: je     27cc73f
-    0x27cc711: call   1f310a0 <GameCore::Context::Globals::GetEngineUtility()@plt>
-    0x27cc716: mov    rbx,rax
-    0x27cc719: mov    rax,QWORD PTR [rbx]
-    0x27cc71c: mov    r15,QWORD PTR [rax+0xb8]
-    0x27cc723: mov    rdi,rsp
-    0x27cc726: mov    esi,0x3afc843a
-    0x27cc72b: mov    edx,ebp
-    0x27cc72d: call   1f5e640 <GameCore::Events::CacheEventStreamID::CacheEventStreamID(unsigned int, unsigned int)@plt>
-    0x27cc732: mov    rdx,QWORD PTR [rsp]
-    0x27cc736: mov    rdi,rbx
-    0x27cc739: mov    esi,r14d
-    0x27cc73c: call   r15
-    0x27cc73f: add    rsp,0x8
-    0x27cc743: pop    rbx
-    0x27cc744: pop    r14
-    0x27cc746: pop    r15
-    0x27cc748: pop    rbp
-    0x27cc749: ret
-    */
-    xp2::unimplemented(0x27cc6e0);
+    const auto& live = City::EventStream::GetOwners().live;
+    const auto owner = static_cast<int>(ePlayer);
+    if (!live.build.yields.players.IsValid(owner)) return;
+    const auto id = Add(&live.game.players.at(owner), false);
+    if (id == ms_aEventInstances.INVALID_KEY) return;
+    GameCore::Context::Globals::GetEngineUtility()->SendCacheEvent(hEvent, {0x3afc843a, id});
 }
 
 } // namespace GameCore::Cache::PlayerCulture::EventStream

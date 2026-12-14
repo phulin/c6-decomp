@@ -13,6 +13,7 @@ namespace GameCore::Cache::City {
 using BuildQueueType = GameCore::City::BuildQueueType;
 
 class BuildQueue {
+    friend class GameCore::Cache::CityBuildQueue::EventStream::Manager;
 public:
     using BuildingTypeArray = ::Types::Vector<GameCore::BuildingTypes, ::Types::LinearAlloc::Default<1, 0>>;
     using ConstructionLocationArray = ::Types::Vector<short, ::Types::LinearAlloc::Default<1, 0>>;

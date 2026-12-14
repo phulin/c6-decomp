@@ -1,3 +1,4 @@
+#include "GameCore/Reporting/Event/functions.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "c6/improvement_entry.hpp"
@@ -1642,6 +1643,7 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     SetPurchasedByCity(city.identity.location, city.key.owner, city.key.id);
     SetWorkingCity(city.identity.location, city.key.owner, city.key.id);
     ClearFeature(*p, &city, nullptr);
+    GameCore::Reporting::Event::Send(0xfa5b1159, city.GetComponentID(), p->location);
     if (plot_report) plot_report(0xfa5b1159, city.key, p->location);
     if (appeal) appeal->Update(p->location);
     Signal(Step::appeal, &city, nullptr, center);

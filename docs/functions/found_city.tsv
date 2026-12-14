@@ -70,7 +70,7 @@ rva	implementation	test	status	limits
 0x2894390	c6::found_city::World::Initialize	tests/c6/found_city/found_city.cpp test_initialize, test_rules	implemented	Bind plot yield rules and transfer state. Optional city build component creation and initialization supplied.
 0x2894da0	c6::found_city::World::SetAsCapital	tests/c6/found_city/found_city.cpp test_placement, test_instance_events	implemented	Signal and report subscribers supplied.
 0x2898760	c6::found_city::World::HasDistrict	tests/c6/found_city/found_city.cpp test_placement_effects	implemented	District roster at the city location. Fallback uses ordinary center completion.
-0x28bd1c0	c6::found_city::World::Set(Record&, Id, Id, bool)	tests/c6/found_city/found_city.cpp test_placement, test_placement_effects, test_opening	implemented	Bind placement, terrain, appeal, visibility and production. Expulsion execution, AI and report delivery supplied.
+0x28bd1c0	c6::found_city::World::Set(Record&, Id, Id, bool)	tests/c6/found_city/found_city.cpp test_placement, test_placement_effects, test_opening	implemented	Bind placement, terrain, appeal, visibility and production. Send city-added through reporting before population and appeal. Expulsion, AI and other reports supplied.
 0x28bd7a0	c6::found_city::World::IsValidLocation	tests/c6/found_city/found_city.cpp test_location	implemented	-
 0x28bda20	c6::found_city::World::IsValidFoundLocation(Id, Id, Id)	tests/c6/found_city/found_city.cpp test_location	implemented	-
 0x28bde20	c6::found_city::World::ReportMinimumDistance	tests/c6/found_city/found_city.cpp test_placement_effects	implemented	Report delivery supplied.
