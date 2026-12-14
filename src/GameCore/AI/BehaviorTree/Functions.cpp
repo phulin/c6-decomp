@@ -461,10 +461,18 @@ void InitializeBehaviorTreeNodeIndices() {
     bind(NT_CONCURRENT, "Concurrent");
     bind(NT_PRIORITY, "Priority");
     bind(NT_SEQUENCE, "Sequence");
+    bind(NT_NOTIFY_OWNER, "Notify Owner");
+    bind(NT_BARBARIAN_SPAWN, "Barbarian Spawn Change");
     bind(NT_OPERATION_MOVE, "Operation Move");
+    bind(NT_DECODE_TRIGGER, "Decode Trigger");
     bind(NT_NOT, "Not");
     bind(NT_RECRUIT_UNITS, "Recruit Units");
     bind(NT_OPERATION_MOVE_ATTACK, "Operation Attack Units");
+    bind(NT_BARBARIAN_RAID, "Barbarian Raid Check");
+    bind(NT_DIFFICULTY_DECORATOR, "In Difficulty Range");
+    bind(NT_BARBARIAN_RECRUIT, "Barbarian Recruit");
+    bind(NT_OPERATION_PROTECT, "Operation Defend Units");
+    bind(NT_TURNLIMIT_DECORATOR, "Turn Limiter");
     bind(NT_OPERATION_CITY_ATTACK, "Operation Attack City");
     bind(NT_OPERATION_PILLAGE, "Operation Pillage");
     bind(NT_OPERATION_SIEGE_CITY, "Operation Siege City");

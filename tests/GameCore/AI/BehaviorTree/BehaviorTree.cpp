@@ -1,4 +1,5 @@
 #include "BehaviorTreeGame.hpp"
+#include "AssaultRules.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindUnitsEvaluator.hpp"
@@ -533,6 +534,128 @@ void Execution(World& w) {
     check(t.m_actionsTaken);
     t.MarkForDestroy();
     check(!t.CheckForDestroy(high));
+}
+
+void RaidCity(World& w) {
+    using namespace Simulation::Test;
+    using GameCore::Context::Globals;
+    struct RestoreContext {
+        GameCore::Context::Instance* previous = Globals::GetContext();
+        ~RestoreContext() { Globals::ms_pkCurrentContext = previous; }
+    } restore;
+    auto catalog = std::make_unique<DefinitionContext>();
+    catalog->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    BehaviorTreeGame active(&catalog->global_ai);
+    catalog->global_ai.Initialize();
+    AssaultRules rules;
+    BehaviorTree::InitializeUpdateFunctions();
+    auto& factory = Factory::Edit();
+    factory.Initialize();
+    check(String::Basic("Tribe").Hash() == 0x7a2cd3e3u && String::Basic("tribe").Hash() == 0xd46fcf43u);
+    check(String::Basic("\xc3\xa9").Hash() == 0x3cfa68c1u);
+
+    auto& slot = w.config.slots[0];
+    slot.status = 1;
+    slot.level = Simulation::Initialization::barbarian;
+    auto* tree = w.trees.CreateBehaviorTree("Raid City", "Barbarian Attack", nullptr, nullptr);
+    check(tree && tree->m_numNodes == 26);
+    auto& nodes = tree->m_definitions;
+    const auto& states = tree->m_decisionStates;
+    check(states[0].Jump == 26 && states[0].LastChild == 25 && states[2].Jump == 9);
+    check(states[4].Jump == 8 && states[5].Parent == 4 && states[5].Jump == 7 && states[6].Parent == 5);
+    check(states[14].Jump == 22 && states[15].Parent == 14 && states[18].Jump == 20 && states[19].Parent == 18);
+    check(nodes[1].NodeType == NT_DECODE_TRIGGER && nodes[1].NumSharedData == 3);
+    check(nodes[6].NodeType == NT_BARBARIAN_RECRUIT && nodes[6].NodeShape == NS_DECISION && nodes[6].NumSharedData == 4);
+    auto& decoded = nodes[1].Data.get<DecodeTriggerData>();
+    const auto& recruit = nodes[6].Data.get<BarbarianRecruitData>();
+    check(!decoded.OutputUnits.Get() && decoded.OutputCity.Get() && decoded.OutputLocation.Get());
+    check(decoded.OutputPresentValue.Get() && decoded.OutputPresentValue.Get() == recruit.TribeNumber.Get());
+    for (unsigned i : {3, 7, 8})
+        check(nodes[i].Data.get<BarbarianSpawnRateData>().TribeNumber.Get() == recruit.TribeNumber.Get());
+    check(nodes[13].Data.get<BarbarianRaidingScoreData>().TribeNumber.Get() == recruit.TribeNumber.Get() &&
+          nodes[25].Data.get<NotifyOwnerData>().ExtraData.Get() == recruit.TribeNumber.Get());
+    check(*recruit.NumMelee.Get() == 2 && *recruit.NumRanged.Get() == 1 && *recruit.RaidingParty.Get() &&
+          !recruit.NumSiege.Get() && !recruit.NumSupport.Get());
+    const auto& difficulty = nodes[18].Data.get<InDifficultyData>();
+    check(*difficulty.LowEndDifficulty.Get() == "DIFFICULTY_IMMORTAL" && !difficulty.HighEndDifficulty.Get() &&
+          *difficulty.ApplyToOpponent.Get() && !*difficulty.FailIfOutside.Get());
+    check(*nodes[5].Data.get<TurnLimitData>().TurnLimit.Get() == 10 && nodes[20].NodeType == NT_OPERATION_PROTECT);
+
+    BehaviorTree copy;
+    factory.CopyBehaviorTree(copy, "Raid City", "other camp", w.trees);
+    auto& other = copy.m_definitions[1].Data.get<DecodeTriggerData>();
+    check(other.OutputPresentValue.Get() && other.OutputPresentValue.Get() != decoded.OutputPresentValue.Get() &&
+          other.OutputLocation.Get() && other.OutputLocation.Get() != decoded.OutputLocation.Get());
+    // A synthetic scalar default on the producer survives later tag-only
+    // references. Reloading the unmodified rows must drop that old value.
+    rules.execute("UPDATE TreeData SET DefaultData='7' WHERE TreeName='Raid City' AND NodeId=1 AND DefnId=8");
+    factory.Initialize();
+    {
+        BehaviorTree changed;
+        factory.CopyBehaviorTree(changed, "Raid City", "override", w.trees);
+        check(*changed.m_definitions[6].Data.get<BarbarianRecruitData>().TribeNumber.Get() == 7);
+    }
+    rules.execute("UPDATE TreeData SET DefaultData=NULL WHERE TreeName='Raid City' AND NodeId=1 AND DefnId=8");
+    factory.Initialize();
+    {
+        BehaviorTree fresh;
+        factory.CopyBehaviorTree(fresh, "Raid City", "fresh", w.trees);
+        check(*fresh.m_definitions[6].Data.get<BarbarianRecruitData>().TribeNumber.Get() == 0);
+    }
+    factory.Uninitialize();
+
+    // TRIBE_MELEE with no available units or overriding attack force. Count
+    // selects the second tribe, making a lost binding observable at dispatch.
+    const std::vector<Simulation::NpcUnitDefinition> definitions{
+        {"UNIT_WARRIOR", {"CLASS_MELEE"}, 20}, {"UNIT_ARCHER", {"CLASS_RANGED"}, 15}
+    };
+    Simulation::NpcPlayer player{0, w.yields, definitions};
+    auto& manager = w.barbarians;
+    manager.player = &player;
+    manager.names = {{0}};
+    auto& type = manager.types.emplace_back();
+    type.melee = "CLASS_MELEE";
+    type.ranged = "CLASS_RANGED";
+    manager.tribes.emplace_back().name = 0;
+    GameCore::AI::GameModifierAnalysis trigger;
+    trigger.Count = 1;
+    trigger.City = &w.city;
+    tree->AssignTrigger(trigger);
+    tree->AddToAiControl(w.player, high);
+    tree->SetRecruitPriority(high);
+    check(tree->Update(high) && tree->GetActionState() == BT_RUNNING);
+    check(tree->m_actionStates[1] == BT_SUCCESS && tree->m_actionStates[3] == BT_SUCCESS &&
+          tree->m_actionStates[6] == BT_RUNNING && tree->m_actionStates[7] == BT_READY &&
+          states[0].StartAt == 2 && states[2].StartAt == 4);
+    check(*decoded.OutputCity.Get() == w.city.GetID() && *decoded.OutputLocation.Get() == GameCore::PlotCoord::Default());
+    check(*recruit.TribeNumber.Get() == 1 && *other.OutputPresentValue.Get() == 0);
+    check(manager.tribes[0].needed.empty() && manager.tribes[1].interval == 2 &&
+          manager.tribes[1].needed == std::vector<std::string>{"CLASS_MELEE", "CLASS_MELEE", "CLASS_RANGED"});
+
+    // Supply the requested roles, then dispatch just the decision. Advancing
+    // past it would require an operation with movement and combat services.
+    std::array<Simulation::NpcUnit, 3> units;
+    auto& roster = w.grants.State(0);
+    for (unsigned i = 0; i < units.size(); ++i) {
+        const unsigned id = i + 30;
+        auto& view = units[i];
+        view.record = &roster.units.try_emplace(id, 0, i == 2 ? 1 : 0, id).first->second;
+        view.SetBarbarianTribeIndex(1);
+        roster.movement.units[id].formation = id;
+        roster.movement.formations[id].members = {id};
+        w.control.units.push_back(&view);
+    }
+    check(tree->UpdateNode(6, w.player, nodes[6], tree->m_decisionStates[6]) == BT_SUCCESS);
+    for (const auto& view : units)
+        check(view.controller == tree->GetControlId() && view.record->GetAiController() == view.controller);
+    check(!w.gameplay.GetCallCount() && w.gameplay.GetSeed() == 321);
+    copy.Uninitialize();
+    w.trees.DestroyTree(tree->GetTreeId(), UINT32_MAX);
+    check(w.control.controllers.empty() && !w.signals.request_units.count);
+    for (const auto& view : units)
+        check(view.controller == UINT32_MAX && view.record->GetAiController() == UINT32_MAX);
+    w.control.units.clear();
+    manager.player = nullptr;
 }
 
 void Recruitment(World& w, bool assigned) {
@@ -1258,6 +1381,7 @@ int main() {
     Nodes(*world);
     Execution(*world);
     Turns(*world);
+    RaidCity(*std::make_unique<World>());
     Recruitment(*std::make_unique<World>(), false);
     Recruitment(*std::make_unique<World>(), true);
 }

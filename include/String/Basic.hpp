@@ -99,6 +99,15 @@ public:
         const Header* header = GetHeader();
         return header ? header->uiLength : 0;
     }
+    // Civ6 import 0x3c78ec0 -> String::Hash 0x3c80cf3 -> Platform::strhash
+    // 0x3c426d9. The case-sensitive path sign-extends each byte before XOR.
+    std::uint32_t Hash() const noexcept {
+        std::uint32_t hash = 0x811c9dc5u;
+        const auto length = GetLength();
+        for (std::size_t i = 0; i < length; ++i)
+            hash = (hash ^ static_cast<signed char>(text[i])) * 0x1000193u;
+        return hash;
+    }
     std::size_t GetAllocSize() const noexcept {
         const Header* header = GetHeader();
         return header ? header->uiAllocSize : 0;

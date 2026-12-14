@@ -256,12 +256,16 @@ void Factory::Initialize() {
 
 namespace {
 struct UnsupportedTreeNode {};
+void validateField(const Factory::FactoryNodeData& data, NodeDefinition& definition);
 }
 
 void Factory::loadPrototypes() {
     if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return;
     auto* db = Context::Globals::GetGameplayDatabase();
     if (!db) return;
+    // The simulator permits reloading a catalog on the same factory. Discard
+    // tag indices along with the prototype slots they refer to.
+    m_prototypeManager.EditBlackboard().Clear();
     InitializeBehaviorTreeNodeIndices();
     m_treeCountQuery.reset(db->Query(
         "SELECT COUNT(*) AS NumberOfNodes FROM BehaviorTreeNodes BTN INNER JOIN BehaviorTrees BT "
@@ -678,6 +682,9 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
     if (parentTreeName.GetLength()) tree.m_name += ':';
     tree.m_name += treeName.c_str();
 
+    // All prototypes share one tag table. Validate the complete tree before
+    // publishing any tag, so a rejected row cannot free another tree's slot.
+    std::vector<std::pair<unsigned, FactoryNodeData>> fields;
     // JumpTo is a database NodeId. Jump and LastChild are dense vector indices.
     std::vector<int> ends(count);
     std::vector<unsigned> last(count);
@@ -714,6 +721,14 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
         switch (def.NodeType) {
         case NT_SEQUENCE: def.Data.value.emplace<SequenceNodeData>(); break;
         case NT_CONCURRENT: def.Data.value.emplace<ConcurrentNodeData>(); break;
+        case NT_NOTIFY_OWNER: def.Data.value.emplace<NotifyOwnerData>(); break;
+        case NT_BARBARIAN_SPAWN: def.Data.value.emplace<BarbarianSpawnRateData>(); break;
+        case NT_DECODE_TRIGGER: def.Data.value.emplace<DecodeTriggerData>(); break;
+        case NT_BARBARIAN_RAID: def.Data.value.emplace<BarbarianRaidingScoreData>(); break;
+        case NT_DIFFICULTY_DECORATOR: def.Data.value.emplace<InDifficultyData>(); break;
+        case NT_BARBARIAN_RECRUIT: def.Data.value.emplace<BarbarianRecruitData>(); break;
+        case NT_OPERATION_PROTECT: def.Data.value.emplace<OperationProtectUnitsData>(); break;
+        case NT_TURNLIMIT_DECORATOR: def.Data.value.emplace<TurnLimitData>(); break;
         case NT_RECRUIT_UNITS: def.Data.value.emplace<RecruitUnitsData>(); break;
         case NT_OPERATION_MOVE: def.Data.value.emplace<OperationMoveData>(); break;
         case NT_OPERATION_MOVE_ATTACK: def.Data.value.emplace<OperationAttackUnitsData>(); break;
@@ -728,8 +743,8 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
         m_treeNodeDataQuery->Bind(2, row.TreeName, false);
         if (parentTag) m_treeNodeDataQuery->Bind(3, parentTag, false);
         while (m_treeNodeDataQuery->Step()) {
-            FactoryNodeData data(m_treeNodeDataQuery.get());
-            InitializeData(data, def, treeManager.EditBlackboard(), dataTag);
+            auto& data = fields.emplace_back(index, m_treeNodeDataQuery.get()).second;
+            validateField(data, def);
         }
         m_treeNodeDataQuery->Reset();
         ++index;
@@ -738,6 +753,8 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
     if (index != unsigned(count)) throw UnsupportedTreeNode{};
     while (parentIndex) closeParent();
     closeParent();
+    for (auto& [node, data] : fields)
+        InitializeData(data, tree.m_definitions[node], treeManager.EditBlackboard(), dataTag);
 }
 
 // Linux XP2 RVA 0x26e0d00
@@ -886,6 +903,41 @@ void visitHandles(NodeData& node, F visit) {
             visit(d.SignalAtStart);
         } else static_assert(std::is_same_v<T, std::monostate>);
     }, node.value);
+}
+
+template<class T>
+constexpr DataTypes fieldKind() {
+    using enum DataTypes;
+    if constexpr (std::is_same_v<T, int>) return INT_DATA;
+    else if constexpr (std::is_same_v<T, bool>) return BOOL_DATA;
+    else if constexpr (std::is_same_v<T, std::string>) return STRING_DATA;
+    else if constexpr (std::is_same_v<T, PlotCoord>) return MAP_POINT_DATA;
+    else if constexpr (std::is_same_v<T, FixedPointT<8>>) return FIXED_POINT_DATA;
+    else if constexpr (std::is_same_v<T, PriorityList<UnitTypes>>) return UNIT_LIST;
+    else if constexpr (std::is_same_v<T, PriorityList<TechTypes>>) return TECH_LIST;
+    else if constexpr (std::is_same_v<T, PriorityList<BuildingTypes>>) return BUILDING_LIST;
+    else if constexpr (std::is_same_v<T, PriorityList<ImprovementTypes>>) return IMPROVEMENT_LIST;
+    else if constexpr (std::is_same_v<T, PriorityList<unsigned>>) return ID_LIST;
+    else if constexpr (std::is_same_v<T, PriorityList<DistrictTypes>>) return DISTRICT_LIST;
+    else {
+        static_assert(std::is_same_v<T, PriorityList<CivicTypes>>);
+        return CIVICS_LIST;
+    }
+}
+
+bool skipField(const Factory::FactoryNodeData& data) {
+    return data.Tag == "Unused" || (!data.Tag.GetLength() && !data.Default.GetLength()) ||
+           data.Type < 0 || data.Type >= dataTypeCount;
+}
+
+void validateField(const Factory::FactoryNodeData& data, NodeDefinition& definition) {
+    if (skipField(data)) return;
+    int slot = 0;
+    bool matches = false;
+    visitHandles(definition.Data, [&]<class T>(SharedData<T>&) {
+        if (slot++ == data.Index) matches = data.Type == int(fieldKind<StoredValue<T>>());
+    });
+    if (!matches) throw UnsupportedTreeNode{};
 }
 } // namespace
 
@@ -1623,6 +1675,8 @@ void Factory::CopyBehaviorTree(BehaviorTree& newTree, const std::string& treeNam
     struct Mapping { unsigned original, local; };
     std::array<std::vector<Mapping>, dataTypeCount> mappings;
     newTree.m_definitions = prototype.m_definitions;
+    // XP2 scans all nine possible slots (0x26e17d9). NumSharedData is a
+    // count, not an upper bound on DefnId for sparse outputs such as Decode Trigger.
     for (auto& def : newTree.m_definitions) {
         visitHandles(def.Data, [&]<class T>(SharedData<T>& handle) {
             if (!handle.Get()) return;
@@ -2086,32 +2140,39 @@ void Factory::InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeDat
     0x26e1f43: pop    rbp
     0x26e1f44: jmp    1f73bb0 <GameCore::AI::BehaviorTree::SharedData<FixedPointT<8u> >::Initialize(GameCore::AI::BehaviorTree::BlackboardVector<FixedPointT<8u> >*, int, unsigned int)@plt>
     */
-    const std::string_view tag(data.Tag.c_str());
-    if (tag == "Unused" || (tag.empty() && !data.Default.GetLength())) return;
-    // Imported tag hashing and parent tag composition are still pending.
-    if (!tag.empty()) throw UnsupportedTreeNode{};
-    if (data.Type < 0 || data.Type >= dataTypeCount) return;
+    if (skipField(data)) return;
+    std::optional<unsigned> tag;
+    if (data.Tag.GetLength()) {
+        if (dataTag) {
+            std::string qualified(data.Tag.c_str());
+            qualified += ": ";
+            qualified += dataTag;
+            data.Tag = qualified.c_str();
+        }
+        tag = data.Tag.Hash();
+    }
     ++definition.NumSharedData;
     int slot = 0;
-    bool found = false;
     visitHandles(definition.Data, [&]<class T>(SharedData<T>& field) {
         if (slot++ != data.Index) return;
         using Value = StoredValue<T>;
-        auto initialize = [&]<DataTypes Kind>(const Value& value) {
-            if (data.Type != int(Kind)) throw UnsupportedTreeNode{};
-            auto* list = blackboard.GetList<Value>(Kind);
-            const auto index = blackboard.Get<Value, Kind>(std::nullopt, &value);
-            field.Initialize(list, data.Type, index);
-            found = true;
-        };
-        if constexpr (std::is_same_v<Value, int>)
-            initialize.template operator()<DataTypes::INT_DATA>(int(std::strtol(data.Default.c_str(), nullptr, 10)));
-        else if constexpr (std::is_same_v<Value, bool>)
-            initialize.template operator()<DataTypes::BOOL_DATA>(std::string_view(data.Default.c_str()) != "0");
-        else if constexpr (std::is_same_v<Value, std::string>)
-            initialize.template operator()<DataTypes::STRING_DATA>(data.Default.c_str());
+        constexpr auto kind = fieldKind<Value>();
+        // Only strings always pass a default. A null default keeps the
+        // existing value when another node references the same tag.
+        std::optional<Value> value;
+        if constexpr (kind == DataTypes::STRING_DATA) value.emplace(data.Default.c_str());
+        else if (data.Default.GetLength()) {
+            if constexpr (kind == DataTypes::INT_DATA)
+                value.emplace(int(std::strtol(data.Default.c_str(), nullptr, 10)));
+            else if constexpr (kind == DataTypes::BOOL_DATA)
+                value.emplace(!(data.Default == "0"));
+            else if constexpr (kind == DataTypes::FIXED_POINT_DATA)
+                value.emplace(static_cast<float>(std::strtod(data.Default.c_str(), nullptr)));
+        }
+        auto* list = blackboard.GetList<Value>(kind);
+        const auto index = blackboard.Get<Value, kind>(tag, value ? &*value : nullptr);
+        field.Initialize(list, data.Type, index);
     });
-    if (!found) throw UnsupportedTreeNode{};
 }
 
 // Linux XP2 RVA 0x26e1fe0

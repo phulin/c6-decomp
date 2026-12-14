@@ -28,7 +28,7 @@ struct AssaultRules {
 
     void execute(const char* sql) {
         if (sqlite3_exec(db.get(), sql, nullptr, nullptr, nullptr) != 0)
-            throw std::runtime_error("Free Cities Assault fixture SQL failed");
+            throw std::runtime_error("assault fixture SQL failed");
     }
 
     AssaultRules() {
@@ -75,6 +75,66 @@ struct AssaultRules {
                 (0,11,'Free Cities Assault','1'), (1,11,'Free Cities Assault','1'),
                 (0,14,'Free Cities Assault','0'), (1,14,'Free Cities Assault','1'),
                 (1,15,'Free Cities Assault','2');
+        )");
+        // Barbarian Attack uses Raid City. All 47 stock rows have null ParentTag.
+        execute(R"(
+            INSERT INTO BehaviorTrees VALUES
+                ('Raid City');
+            INSERT INTO NodeDefinitions(NodeType,NodeId,ShapeId) VALUES
+                ('Notify Owner', 6, 1), ('Barbarian Spawn Change', 7, 1), ('Decode Trigger', 10, 2),
+                ('Barbarian Raid Check', 20, 2), ('In Difficulty Range', 21, 3), ('Barbarian Recruit', 25, 2),
+                ('Operation Defend Units', 27, 1), ('Turn Limiter', 28, 3);
+            INSERT INTO BehaviorTreeNodes VALUES
+                ('Raid City', 0, 26, 'Sequence'), ('Raid City', 1, 0, 'Decode Trigger'),
+                ('Raid City', 2, 9, 'Sequence'), ('Raid City', 3, 0, 'Barbarian Spawn Change'),
+                ('Raid City', 4, 8, 'Priority'), ('Raid City', 5, 7, 'Turn Limiter'),
+                ('Raid City', 6, 0, 'Barbarian Recruit'), ('Raid City', 7, 0, 'Barbarian Spawn Change'),
+                ('Raid City', 8, 0, 'Barbarian Spawn Change'), ('Raid City', 9, 12, 'Concurrent'),
+                ('Raid City', 10, 0, 'Operation Attack Units'), ('Raid City', 11, 0, 'Operation Move'),
+                ('Raid City', 12, 22, 'Priority'), ('Raid City', 13, 0, 'Barbarian Raid Check'),
+                ('Raid City', 14, 22, 'Turn Limiter'), ('Raid City', 15, 22, 'Concurrent'),
+                ('Raid City', 16, 0, 'Operation Attack Units'), ('Raid City', 17, 0, 'Operation Pillage'),
+                ('Raid City', 18, 20, 'In Difficulty Range'), ('Raid City', 19, 0, 'Operation Attack City'),
+                ('Raid City', 20, 0, 'Operation Defend Units'), ('Raid City', 21, 0, 'Operation Move'),
+                ('Raid City', 22, 25, 'Concurrent'), ('Raid City', 23, 0, 'Operation Attack Units'),
+                ('Raid City', 24, 0, 'Operation Move'), ('Raid City', 25, 0, 'Notify Owner');
+            INSERT INTO DataTypes VALUES
+                ('UnitTypesList', 0), ('TechTypeList', 1), ('BuildingTypesList', 2), ('Map Point', 5), ('string', 6),
+                ('ImprovementList', 7), ('DistrictList', 10), ('CivicsList', 11);
+            INSERT INTO NodeDataDefinitions VALUES
+                ('Barbarian Raid Check', 0, 'int'), ('Barbarian Raid Check', 1, 'int'),
+                ('Barbarian Raid Check', 2, 'bool'), ('Barbarian Recruit', 0, 'int'), ('Barbarian Recruit', 1, 'int'),
+                ('Barbarian Recruit', 2, 'int'), ('Barbarian Recruit', 3, 'int'), ('Barbarian Recruit', 4, 'int'),
+                ('Barbarian Recruit', 5, 'bool'), ('Barbarian Spawn Change', 0, 'int'),
+                ('Barbarian Spawn Change', 1, 'int'), ('Barbarian Spawn Change', 2, 'bool'),
+                ('Decode Trigger', 0, 'UnitTypesList'), ('Decode Trigger', 1, 'BuildingTypesList'),
+                ('Decode Trigger', 2, 'ImprovementList'), ('Decode Trigger', 3, 'DistrictList'),
+                ('Decode Trigger', 4, 'int'), ('Decode Trigger', 5, 'Map Point'),
+                ('Decode Trigger', 6, 'TechTypeList'), ('Decode Trigger', 7, 'CivicsList'),
+                ('Decode Trigger', 8, 'int'), ('In Difficulty Range', 0, 'string'),
+                ('In Difficulty Range', 1, 'string'), ('In Difficulty Range', 2, 'bool'),
+                ('In Difficulty Range', 3, 'bool'), ('Notify Owner', 0, 'int'), ('Operation Move', 0, 'int'),
+                ('Operation Move', 2, 'bool'), ('Turn Limiter', 0, 'int'), ('Turn Limiter', 1, 'bool'),
+                ('Turn Limiter', 2, 'bool');
+            INSERT INTO TreeData(DefnId,NodeId,TreeName,Tag,DefaultData) VALUES
+                (0, 1, 'Raid City', NULL, NULL), (1, 1, 'Raid City', NULL, NULL), (2, 1, 'Raid City', NULL, NULL),
+                (3, 1, 'Raid City', NULL, NULL), (4, 1, 'Raid City', 'Target City', NULL),
+                (5, 1, 'Raid City', 'Target City Plot', NULL), (6, 1, 'Raid City', NULL, NULL),
+                (7, 1, 'Raid City', NULL, NULL), (8, 1, 'Raid City', 'Tribe', NULL),
+                (0, 3, 'Raid City', 'Tribe', NULL), (1, 3, 'Raid City', NULL, '2'), (2, 3, 'Raid City', NULL, '1'),
+                (0, 5, 'Raid City', NULL, '10'), (0, 6, 'Raid City', 'Tribe', NULL), (1, 6, 'Raid City', NULL, '2'),
+                (2, 6, 'Raid City', NULL, '1'), (3, 6, 'Raid City', NULL, NULL), (4, 6, 'Raid City', NULL, NULL),
+                (5, 6, 'Raid City', NULL, '1'), (0, 7, 'Raid City', 'Tribe', NULL), (0, 8, 'Raid City', 'Tribe', NULL),
+                (0, 10, 'Raid City', NULL, '1'), (1, 10, 'Raid City', NULL, '1'), (0, 11, 'Raid City', NULL, '1'),
+                (1, 11, 'Raid City', NULL, '2'), (2, 11, 'Raid City', NULL, '0'), (3, 11, 'Raid City', NULL, '0'),
+                (0, 13, 'Raid City', 'Tribe', NULL), (1, 13, 'Raid City', NULL, '10'), (2, 13, 'Raid City', NULL, '1'),
+                (0, 14, 'Raid City', NULL, '10'), (1, 14, 'Raid City', NULL, '0'), (2, 14, 'Raid City', NULL, '1'),
+                (0, 16, 'Raid City', NULL, '1'), (1, 16, 'Raid City', NULL, '0'),
+                (0, 18, 'Raid City', NULL, 'DIFFICULTY_IMMORTAL'), (1, 18, 'Raid City', NULL, NULL),
+                (2, 18, 'Raid City', NULL, '1'), (3, 18, 'Raid City', NULL, '0'), (0, 21, 'Raid City', NULL, '1'),
+                (1, 21, 'Raid City', NULL, '3'), (0, 23, 'Raid City', NULL, '1'), (1, 23, 'Raid City', NULL, '0'),
+                (0, 24, 'Raid City', NULL, '0'), (1, 24, 'Raid City', NULL, '1'), (3, 24, 'Raid City', NULL, '4'),
+                (0, 25, 'Raid City', 'Tribe', NULL);
         )");
         context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
         DefinitionCollectionBuilder builder(context.GetGameplayDatabase());

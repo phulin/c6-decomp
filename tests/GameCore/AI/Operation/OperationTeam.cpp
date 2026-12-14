@@ -424,11 +424,11 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     finish();
     independent.Uninitialize();
 
-    // Unsupported tagged data must not expose a partially populated prototype.
-    rules.execute("UPDATE TreeData SET Tag = 'shared' WHERE NodeId = 15");
+    // A mismatched data type must not expose a partially populated prototype.
+    rules.execute("UPDATE NodeDataDefinitions SET DataType='bool' WHERE NodeType='Recruit Units' AND DefnId=2");
     factory.Initialize();
     check(!trees.CreateBehaviorTree(def.BehaviorTreeName, "unsupported", nullptr, nullptr));
-    rules.execute("UPDATE TreeData SET Tag = NULL WHERE NodeId = 15");
+    rules.execute("UPDATE NodeDataDefinitions SET DataType='int' WHERE NodeType='Recruit Units' AND DefnId=2");
     factory.Initialize();
     factory.Initialize(nullptr);
     check(!trees.CreateBehaviorTree(def.BehaviorTreeName, "no parent", nullptr, nullptr));
