@@ -1469,11 +1469,14 @@ void military_lists() {
     )", nullptr, nullptr, nullptr), "seed military catalog");
 
     auto* priorContext = Globals::ms_pkCurrentContext;
+    Initialization::AgendaRules agenda_rules;
     auto fixture = std::make_unique<Test::DefinitionContext>();
     auto& context = fixture->context;
     context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
     context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     context.m_pkDefinitions->Initialize(context.GetGameplayDatabase());
+    agenda_rules.agendas.resize(GameCore::Definitions::GetAgendaDefinitions().GetCount());
+    fixture->game.agenda_rules = &agenda_rules;
     GameCore::Game::Instance active;
     active.global_ai = &fixture->global_ai;
     auto* priorGame = std::exchange(Globals::ms_pkCurrentGame, &active);
@@ -1558,6 +1561,7 @@ void operation_definitions() {
     };
     // Synthetic base and agenda lists exercise the XP2 joins and row order.
     execute(R"(
+        CREATE TABLE TypeProperties(Type, Name, Value);
         CREATE TABLE TargetTypes(TargetType);
         INSERT INTO TargetTypes VALUES ('TARGET_BARBARIAN_CAMP'), ('TARGET_ENEMY_COMBAT_DISTRICT');
         CREATE TABLE AiOperationLists(ListType, BaseList);
