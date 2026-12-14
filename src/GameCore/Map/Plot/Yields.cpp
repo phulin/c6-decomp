@@ -30,6 +30,11 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Definition/Feature_Remove.hpp"
+#include "GameCore/Definition/Feature_XP2.hpp"
+#include "GameCore/Definition/Resource_Harvest.hpp"
+#include "GameCore/Definition/Improvement_ValidResource.hpp"
 #include "GameCore/Definition/Feature_AdjacentYield.hpp"
 #include "GameCore/Definition/Feature_YieldChange.hpp"
 #include "GameCore/Definition/Resource_YieldChange.hpp"
@@ -3156,7 +3161,7 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
     using namespace Simulation::PlotYield;
     FixedPointT<8> invalid;
     invalid.SetRaw(Simulation::AICities::invalid_value);
-    if (startTurn >= endTurn || plot.IsValid()) return invalid;
+    if (startTurn >= endTurn) return invalid;
     const auto index = static_cast<unsigned>(building);
     const auto* row = Definitions::GetBuildingDefinitions().At(index);
     const auto* active = Context::Globals::GetGame();
@@ -3308,8 +3313,15 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
                                                    city.city.GetPopulation(), row->GetHousing(), startTurn, endTurn);
         value.SetRaw(add(value.GetRaw(), housing.GetRaw()));
     }
-    // Empty analyzer lists and an invalid plot leave the map changes untouched.
-    (void)changes;
+    if (!changes.size() && plot.IsValid()) {
+        auto& change = changes.emplace_back();
+        change.Location = plot;
+        change.PlotIndex = rates->rules.map.GetPlotIndex(plot);
+        change.AddedWonder = building;
+        const auto adjacent = AdjacenciesWithChanges(plot, changes, discountRate, startTurn, endTurn, player, city);
+        if (adjacent == invalid) return invalid;
+        value.raw = add(value.raw, adjacent.raw);
+    }
     return value;
 }
 
@@ -5757,538 +5769,183 @@ FixedPointT<8> ValueManager::NetValue(GameCore::BuildingTypes building, FixedPoi
     */
     FixedPointT<8> invalid;
     invalid.SetRaw(Simulation::AICities::invalid_value);
-    if (startTurn > endTurn || plot.IsValid()) return invalid;
+    if (startTurn > endTurn) return {};
     const auto index = static_cast<unsigned>(building);
-    if (!Definitions::GetBuildingDefinitions().At(index)) return invalid;
-    const bool repair = city.buildings.HasBuilding(index) && city.buildings.IsPillaged(index);
+    const auto* row = Definitions::GetBuildingDefinitions().At(index);
+    if (!row) return invalid;
+    bool repair = false;
+    FixedPoint net;
+    if (!plot.IsValid()) {
+        repair = city.buildings.HasBuilding(index) && city.buildings.IsPillaged(index);
+    } else {
+        if (!player.roster) return invalid;
+        const auto& world = player.roster->player.world.cities;
+        auto* terrain = world.terrain_builder;
+        if (!terrain && world.grants.game.map_instance) terrain = &world.grants.game.map_instance->terrain;
+        if (!terrain) return invalid;
+        const auto& rules = terrain->world.build.yields;
+        const auto& owner = world.grants.game.players.at(city.GetOwner());
+        if (const auto* site = rules.map.GetPlot(plot)) {
+            const Map::Plot::Instance placed{*terrain, *site};
+            const auto& tile = placed.tile();
+            const int feature = tile.feature;
+            if (feature != -1 && !city.queue.GetValidFeatureForWonder(feature) &&
+                std::ranges::none_of(row->GetValidFeatures(), [feature](const auto* valid) {
+                    return valid && static_cast<int>(valid->GetCollectionIndex()) == feature;
+                })) {
+                const auto* def = Definitions::GetFeatureDefinitions().At(feature);
+                if (!def) return invalid;
+                if (!def->IsRemovable()) {
+                    const auto* extra = Definitions::GetFeature_XP2Definitions().Find(def->GetFeatureTypeHash());
+                    if (!extra || !extra->IsValidWonderPlacement()) return {};
+                }
+                net = HarvestFeatureValue(FeatureTypes{feature}, discountRate, &placed, startTurn, endTurn, owner);
+                if (net == invalid) return invalid;
+            }
+            const int resource = tile.resource;
+            if (resource != -1 && rules.GetVisibleResource(city.GetOwner(), resource) != -1) {
+                const auto* def = Definitions::GetResourceDefinitions().At(resource);
+                if (!def) return invalid;
+                if (def->GetHarvests().empty()) return {};
+                const auto harvest = HarvestResourceValue(ResourceTypes{resource}, discountRate, startTurn, endTurn, owner);
+                if (harvest == invalid) return invalid;
+                net.raw = add(net.raw, harvest.raw);
+            }
+            if (tile.GetImprovementType() != -1 && !tile.IsImprovementPillaged()) {
+                AiMapChanges removed;
+                const auto lost = Value(ImprovementTypes{tile.GetImprovementType()}, discountRate, startTurn,
+                                        endTurn, &placed, city, removed);
+                if (lost == invalid) return invalid;
+                net.raw = add(net.raw, multiply(lost.raw, -1));
+                if (resource != -1 && (!owner.GetResources() ||
+                    static_cast<unsigned>(resource) >= owner.GetResources()->Stock().size())) return invalid;
+                const auto access = rules.defs.GainResourceValue(owner, resource, -1, discountRate, startTurn, endTurn);
+                net.raw = add(net.raw, multiply(access.raw, -1));
+            }
+        }
+    }
     AiMapChanges changes;
-    auto value = Value(building, discountRate, startTurn, endTurn, player, city, plot, changes);
-    if (repair && value != invalid) value.SetRaw(multiply(value.GetRaw(), 2));
-    return value;
+    const auto value = Value(building, discountRate, startTurn, endTurn, player, city, plot, changes);
+    if (value == invalid) return invalid;
+    net.raw = add(net.raw, value.raw);
+    if (repair) net.raw = multiply(net.raw, 2);
+    return net;
 }
 
-// XP2 pending 0x21c77d0
-GameCore::FixedPoint ValueManager::HarvestFeatureValue(GameCore::FeatureTypes feature, GameCore::FixedPoint discountRate, const GameCore::Map::Plot::Instance * plot, int startTurn, int endTurn, const GameCore::Player::Instance & player) {
-    /* XP2 assembly
-    0x21c77d0: push   rbp
-    0x21c77d1: push   r15
-    0x21c77d3: push   r14
-    0x21c77d5: push   r13
-    0x21c77d7: push   r12
-    0x21c77d9: push   rbx
-    0x21c77da: sub    rsp,0xe8
-    0x21c77e1: mov    r14d,r9d
-    0x21c77e4: mov    DWORD PTR [rsp+0x1c],r8d
-    0x21c77e9: mov    r12,rcx
-    0x21c77ec: mov    QWORD PTR [rsp+0x38],rdx
-    0x21c77f1: mov    r15d,esi
-    0x21c77f4: mov    rbp,rdi
-    0x21c77f7: call   1e203b0 <GameCore::AI::ValueManager::GetBuilderType()@plt>
-    0x21c77fc: cmp    eax,0xffffffff
-    0x21c77ff: je     21c7c11
-    0x21c7805: mov    rdi,QWORD PTR [rsp+0x120]
-    0x21c780d: mov    ebx,eax
-    0x21c780f: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x21c7814: mov    rdi,rax
-    0x21c7817: mov    DWORD PTR [rsp+0x34],ebx
-    0x21c781b: mov    esi,ebx
-    0x21c781d: call   1e55940 <GameCore::Player::Units::GetExtraBuildCharges(GameCore::UnitTypes) const@plt>
-    0x21c7822: mov    ebx,eax
-    0x21c7824: call   1e9cba0 <GameCore::Definitions::GetFeatureDefinitions()@plt>
-    0x21c7829: mov    rdi,rax
-    0x21c782c: mov    esi,r15d
-    0x21c782f: call   1e7a770 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature>::At(unsigned int) const@plt>
-    0x21c7834: mov    r15,rax
-    0x21c7837: mov    rdi,r15
-    0x21c783a: call   1ef16d0 <GameCore::Definition::Feature::IsRemovable() const@plt>
-    0x21c783f: test   al,al
-    0x21c7841: je     21c7c11
-    0x21c7847: mov    QWORD PTR [rsp+0x20],r12
-    0x21c784c: mov    DWORD PTR [rsp+0x18],ebx
-    0x21c7850: mov    DWORD PTR [rsp+0x30],r14d
-    0x21c7855: mov    QWORD PTR [rsp+0x40],rbp
-    0x21c785a: lea    rdi,[rsp+0x10]
-    0x21c785f: xor    esi,esi
-    0x21c7861: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c7866: mov    rdi,r15
-    0x21c7869: call   1e9cb80 <GameCore::Definition::Feature::GetYieldChanges() const@plt>
-    0x21c786e: mov    rbx,rax
-    0x21c7871: mov    rdi,rbx
-    0x21c7874: call   1eed770 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_YieldChange>::begin() const@plt>
-    0x21c7879: mov    rbp,rax
-    0x21c787c: mov    rdi,rbx
-    0x21c787f: call   1e306d0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_YieldChange>::end() const@plt>
-    0x21c7884: mov    rbx,rax
-    0x21c7887: cmp    rbp,rbx
-    0x21c788a: je     21c78ec
-    0x21c788c: lea    r12,[rsp+0xa8]
-    0x21c7894: lea    r13,[rsp+0x8]
-    0x21c7899: lea    r14,[rsp+0x10]
-    0x21c789e: xchg   ax,ax
-    0x21c78a0: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21c78a4: test   rdi,rdi
-    0x21c78a7: je     21c78e3
-    0x21c78a9: call   1fabdf0 <GameCore::Definition::Feature_YieldChange::GetYieldChange() const@plt>
-    0x21c78ae: mov    rdi,r12
-    0x21c78b1: mov    esi,eax
-    0x21c78b3: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c78b8: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21c78bc: call   1e5d2c0 <GameCore::Definition::Feature_YieldChange::GetYieldReference() const@plt>
-    0x21c78c1: mov    rdi,rax
-    0x21c78c4: call   1f86650 <GameCore::Definition::Yield::GetCollectionIndex() const@plt>
-    0x21c78c9: xor    ecx,ecx
-    0x21c78cb: mov    rdi,r13
-    0x21c78ce: mov    rsi,r12
-    0x21c78d1: mov    edx,eax
-    0x21c78d3: call   1e09920 <GameCore::AI::ValueManager::NormalizeYields(FixedPointT<8u>, GameCore::YieldTypes, GameCore::Player::Instance const*)@plt>
-    0x21c78d8: mov    rdi,r14
-    0x21c78db: mov    rsi,r13
-    0x21c78de: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21c78e3: add    rbp,0x8
-    0x21c78e7: cmp    rbx,rbp
-    0x21c78ea: jne    21c78a0
-    0x21c78ec: mov    rdi,r15
-    0x21c78ef: call   1e24200 <GameCore::Definition::Feature::GetAppeal() const@plt>
-    0x21c78f4: test   eax,eax
-    0x21c78f6: je     21c798f
-    0x21c78fc: mov    BYTE PTR [rsp],0x0
-    0x21c7900: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x21c7905: mov    rbx,rax
-    0x21c7908: lea    rbp,[rsp+0xb0]
-    0x21c7910: mov    rsi,rsp
-    0x21c7913: mov    rdi,rbp
-    0x21c7916: call   21d3730 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::function<GameCore::AI::ValueManager::HarvestFeatureValue(GameCore::FeatureTypes, FixedPointT<8u>, GameCore::Map::Plot::Instance const*, int, int, GameCore::Player::Instance const&)::$_7, void>(GameCore::AI::ValueManager::HarvestFeatureValue(GameCore::FeatureTypes, FixedPointT<8u>, GameCore::Map::Plot::Instance const*, int, int, GameCore::Player::Instance const&)::$_7)>
-    0x21c791b: mov    edx,0x1
-    0x21c7920: mov    rdi,rbx
-    0x21c7923: mov    rsi,QWORD PTR [rsp+0x20]
-    0x21c7928: mov    rcx,rbp
-    0x21c792b: call   1f7fbd0 <GameCore::Map::IInstance::IterateNeighbors(GameCore::Map::Plot::Instance const*, unsigned int, std::__1::function<void (GameCore::Map::Plot::Instance const*)>) const@plt>
-    0x21c7930: lea    rdi,[rsp+0xb0]
-    0x21c7938: call   1f04790 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::~function()@plt>
-    0x21c793d: cmp    BYTE PTR [rsp],0x0
-    0x21c7941: je     21c798f
-    0x21c7943: mov    rdi,r15
-    0x21c7946: call   1e24200 <GameCore::Definition::Feature::GetAppeal() const@plt>
-    0x21c794b: cvtsi2ss xmm0,eax
-    0x21c794f: mulss  xmm0,DWORD PTR [rip+0xc349fd]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x21c7957: lea    rbx,[rsp+0xa0]
-    0x21c795f: mov    rdi,rbx
-    0x21c7962: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21c7967: mov    rax,QWORD PTR [rip+0x194ee42]        # 3b167b0 <GameCore::YIELD_FOOD-0xf1148>
-    0x21c796e: mov    edx,DWORD PTR [rax]
-    0x21c7970: lea    rbp,[rsp+0x8]
-    0x21c7975: xor    ecx,ecx
-    0x21c7977: mov    rdi,rbp
-    0x21c797a: mov    rsi,rbx
-    0x21c797d: call   1e09920 <GameCore::AI::ValueManager::NormalizeYields(FixedPointT<8u>, GameCore::YieldTypes, GameCore::Player::Instance const*)@plt>
-    0x21c7982: lea    rdi,[rsp+0x10]
-    0x21c7987: mov    rsi,rbp
-    0x21c798a: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21c798f: add    DWORD PTR [rsp+0x18],0x3
-    0x21c7994: lea    rdi,[rsp+0x8]
-    0x21c7999: xor    esi,esi
-    0x21c799b: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c79a0: mov    rdi,r15
-    0x21c79a3: call   1e97080 <GameCore::Definition::Feature::GetFeatureRemoveCollection() const@plt>
-    0x21c79a8: mov    rbp,rax
-    0x21c79ab: mov    rdi,rbp
-    0x21c79ae: call   1e1ccd0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_Remove>::begin() const@plt>
-    0x21c79b3: mov    rbx,rax
-    0x21c79b6: mov    rdi,rbp
-    0x21c79b9: call   1ec1410 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_Remove>::end() const@plt>
-    0x21c79be: mov    QWORD PTR [rsp+0x20],rax
-    0x21c79c3: cmp    rbx,rax
-    0x21c79c6: je     21c7ae4
-    0x21c79cc: nop    DWORD PTR [rax+0x0]
-    0x21c79d0: mov    rdi,QWORD PTR [rbx]
-    0x21c79d3: call   1f787b0 <GameCore::Definition::Feature_Remove::GetYieldReference() const@plt>
-    0x21c79d8: test   rax,rax
-    0x21c79db: je     21c7ad5
-    0x21c79e1: mov    rdi,QWORD PTR [rbx]
-    0x21c79e4: call   1f787b0 <GameCore::Definition::Feature_Remove::GetYieldReference() const@plt>
-    0x21c79e9: mov    r15,rax
-    0x21c79ec: mov    rdi,QWORD PTR [rbx]
-    0x21c79ef: call   1e43a40 <GameCore::Definition::Feature_Remove::GetYield() const@plt>
-    0x21c79f4: mov    r13d,eax
-    0x21c79f7: mov    rbp,QWORD PTR [rsp+0x120]
-    0x21c79ff: mov    rdi,rbp
-    0x21c7a02: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x21c7a07: mov    rdi,rax
-    0x21c7a0a: call   1f81050 <GameCore::Player::Techs::GetPercentCompleteAllTechs() const@plt>
-    0x21c7a0f: mov    r14d,eax
-    0x21c7a12: mov    rdi,rbp
-    0x21c7a15: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x21c7a1a: mov    rdi,rax
-    0x21c7a1d: call   1e1fb60 <GameCore::Player::Culture::GetPercentCompleteAllCivics() const@plt>
-    0x21c7a22: cmp    r14d,eax
-    0x21c7a25: cmovl  r14d,eax
-    0x21c7a29: call   1ebcf10 <GameCore::Rules::Economic::Get()@plt>
-    0x21c7a2e: mov    r12,rax
-    0x21c7a31: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x21c7a36: mov    rdi,rax
-    0x21c7a39: call   1f057e0 <GameCore::Game::GlobalParameters::GAME_COST_ESCALATION() const@plt>
-    0x21c7a3e: mov    esi,0x1
-    0x21c7a43: mov    rdi,r12
-    0x21c7a46: mov    edx,r13d
-    0x21c7a49: mov    ecx,eax
-    0x21c7a4b: mov    r8d,r14d
-    0x21c7a4e: mov    r9,rbp
-    0x21c7a51: call   1f9ddb0 <GameCore::Rules::Economic::Instance::ComputeCostEscalation(GameCore::CostProgressionModels, int, int, int, GameCore::Player::Instance const*)@plt>
-    0x21c7a56: mov    ebp,eax
-    0x21c7a58: call   1ebcf10 <GameCore::Rules::Economic::Get()@plt>
-    0x21c7a5d: mov    rdi,rax
-    0x21c7a60: mov    esi,ebp
-    0x21c7a62: call   1dff6e0 <GameCore::Rules::Economic::Instance::AdjustForGameSpeed(int)@plt>
-    0x21c7a67: mov    ebp,eax
-    0x21c7a69: mov    rdi,r15
-    0x21c7a6c: call   1f86650 <GameCore::Definition::Yield::GetCollectionIndex() const@plt>
-    0x21c7a71: mov    r14d,eax
-    0x21c7a74: lea    r15,[rsp+0x90]
-    0x21c7a7c: mov    rdi,r15
-    0x21c7a7f: mov    esi,ebp
-    0x21c7a81: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c7a86: xor    ecx,ecx
-    0x21c7a88: lea    r12,[rsp+0x98]
-    0x21c7a90: mov    rdi,r12
-    0x21c7a93: mov    rsi,r15
-    0x21c7a96: mov    edx,r14d
-    0x21c7a99: call   1e09920 <GameCore::AI::ValueManager::NormalizeYields(FixedPointT<8u>, GameCore::YieldTypes, GameCore::Player::Instance const*)@plt>
-    0x21c7a9e: lea    rbp,[rsp+0x88]
-    0x21c7aa6: mov    rdi,rbp
-    0x21c7aa9: mov    rsi,QWORD PTR [rsp+0x38]
-    0x21c7aae: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7ab3: mov    r14,rsp
-    0x21c7ab6: mov    rdi,r14
-    0x21c7ab9: mov    rsi,r12
-    0x21c7abc: mov    rdx,rbp
-    0x21c7abf: mov    ecx,DWORD PTR [rsp+0x1c]
-    0x21c7ac3: call   1e6abf0 <GameCore::AI::ValueManager::DiscountFixedAmount(FixedPointT<8u>, FixedPointT<8u>, int)@plt>
-    0x21c7ac8: lea    rdi,[rsp+0x8]
-    0x21c7acd: mov    rsi,r14
-    0x21c7ad0: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21c7ad5: add    rbx,0x8
-    0x21c7ad9: cmp    QWORD PTR [rsp+0x20],rbx
-    0x21c7ade: jne    21c79d0
-    0x21c7ae4: mov    rdi,QWORD PTR [rsp+0x120]
-    0x21c7aec: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x21c7af1: mov    rdi,rax
-    0x21c7af4: mov    esi,DWORD PTR [rsp+0x34]
-    0x21c7af8: call   1e30680 <GameCore::Player::Units::GetCost(GameCore::UnitTypes) const@plt>
-    0x21c7afd: cdq
-    0x21c7afe: idiv   DWORD PTR [rsp+0x18]
-    0x21c7b02: lea    rbx,[rsp+0x78]
-    0x21c7b07: mov    rdi,rbx
-    0x21c7b0a: mov    esi,eax
-    0x21c7b0c: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c7b11: mov    rax,QWORD PTR [rip+0x1944d40]        # 3b0c858 <GameCore::YIELD_PRODUCTION-0xfb0a8>
-    0x21c7b18: mov    edx,DWORD PTR [rax]
-    0x21c7b1a: lea    r14,[rsp+0x80]
-    0x21c7b22: xor    ecx,ecx
-    0x21c7b24: mov    rdi,r14
-    0x21c7b27: mov    rsi,rbx
-    0x21c7b2a: call   1e09920 <GameCore::AI::ValueManager::NormalizeYields(FixedPointT<8u>, GameCore::YieldTypes, GameCore::Player::Instance const*)@plt>
-    0x21c7b2f: lea    rbx,[rsp+0x70]
-    0x21c7b34: mov    rdi,rbx
-    0x21c7b37: mov    r12,QWORD PTR [rsp+0x38]
-    0x21c7b3c: mov    rsi,r12
-    0x21c7b3f: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7b44: mov    rbp,rsp
-    0x21c7b47: mov    rdi,rbp
-    0x21c7b4a: mov    rsi,r14
-    0x21c7b4d: mov    rdx,rbx
-    0x21c7b50: mov    r14d,DWORD PTR [rsp+0x1c]
-    0x21c7b55: mov    ecx,r14d
-    0x21c7b58: call   1e6abf0 <GameCore::AI::ValueManager::DiscountFixedAmount(FixedPointT<8u>, FixedPointT<8u>, int)@plt>
-    0x21c7b5d: lea    rdi,[rsp+0x8]
-    0x21c7b62: mov    rsi,rbp
-    0x21c7b65: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x21c7b6a: lea    rbp,[rsp+0x68]
-    0x21c7b6f: lea    r15,[rsp+0x10]
-    0x21c7b74: mov    rdi,rbp
-    0x21c7b77: mov    rsi,r15
-    0x21c7b7a: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7b7f: lea    rbx,[rsp+0x60]
-    0x21c7b84: mov    rdi,rbx
-    0x21c7b87: mov    rsi,r12
-    0x21c7b8a: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7b8f: lea    rdi,[rsp+0x28]
-    0x21c7b94: mov    rsi,rbp
-    0x21c7b97: mov    rdx,rbx
-    0x21c7b9a: mov    ecx,DWORD PTR [rsp+0x30]
-    0x21c7b9e: call   1f41710 <GameCore::AI::ValueManager::DiscountIncomeStream(FixedPointT<8u>, FixedPointT<8u>, int)@plt>
-    0x21c7ba3: lea    r13,[rsp+0x50]
-    0x21c7ba8: mov    rdi,r13
-    0x21c7bab: mov    rsi,r15
-    0x21c7bae: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7bb3: lea    rbp,[rsp+0x48]
-    0x21c7bb8: mov    rdi,rbp
-    0x21c7bbb: mov    rsi,r12
-    0x21c7bbe: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7bc3: lea    r15,[rsp+0x58]
-    0x21c7bc8: mov    rdi,r15
-    0x21c7bcb: mov    rsi,r13
-    0x21c7bce: mov    rdx,rbp
-    0x21c7bd1: mov    ecx,r14d
-    0x21c7bd4: call   1f41710 <GameCore::AI::ValueManager::DiscountIncomeStream(FixedPointT<8u>, FixedPointT<8u>, int)@plt>
-    0x21c7bd9: mov    rbx,rsp
-    0x21c7bdc: mov    rdi,rbx
-    0x21c7bdf: lea    rsi,[rsp+0x28]
-    0x21c7be4: mov    rdx,r15
-    0x21c7be7: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x21c7bec: lea    rbp,[rsp+0x8]
-    0x21c7bf1: mov    rdi,rbp
-    0x21c7bf4: mov    rsi,rbx
-    0x21c7bf7: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x21c7bfc: mov    rbx,QWORD PTR [rsp+0x40]
-    0x21c7c01: mov    rdi,rbx
-    0x21c7c04: mov    rsi,rbp
-    0x21c7c07: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7c0c: mov    rax,rbx
-    0x21c7c0f: jmp    21c7c1e
-    0x21c7c11: xor    esi,esi
-    0x21c7c13: mov    rdi,rbp
-    0x21c7c16: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c7c1b: mov    rax,rbp
-    0x21c7c1e: add    rsp,0xe8
-    0x21c7c25: pop    rbx
-    0x21c7c26: pop    r12
-    0x21c7c28: pop    r13
-    0x21c7c2a: pop    r14
-    0x21c7c2c: pop    r15
-    0x21c7c2e: pop    rbp
-    0x21c7c2f: ret
-    0x21c7c30: mov    rbx,rax
-    0x21c7c33: lea    rdi,[rsp+0xb0]
-    0x21c7c3b: call   1f04790 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::~function()@plt>
-    0x21c7c40: mov    rdi,rbx
-    0x21c7c43: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21c77d0);
+namespace {
+FixedPoint harvestCharge(const Player::Instance& player, UnitTypes builder, int charges,
+                         FixedPoint discountRate, int startTurn) {
+    const auto* units = player.GetUnits();
+    const auto yield = Definitions::GetYieldDefinitions().FindIndex("YIELD_PRODUCTION");
+    if (!charges || !units || !units->unit_manager || yield == -1)
+        return FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    const auto& production = units->unit_manager->training.player;
+    if (static_cast<unsigned>(builder) >= production.entries.size())
+        return FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    const auto cost = production.GetCost(static_cast<int>(builder)) / charges;
+    const auto amount = ValueManager::NormalizeYields(FixedPoint{cost}, YieldTypes{yield}, nullptr);
+    return ValueManager::DiscountFixedAmount(amount, discountRate, startTurn);
 }
 
-// XP2 pending 0x21c7c50
-GameCore::FixedPoint ValueManager::HarvestResourceValue(GameCore::ResourceTypes resource, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player) {
-    /* XP2 assembly
-    0x21c7c50: push   rbp
-    0x21c7c51: push   r15
-    0x21c7c53: push   r14
-    0x21c7c55: push   r13
-    0x21c7c57: push   r12
-    0x21c7c59: push   rbx
-    0x21c7c5a: sub    rsp,0xa8
-    0x21c7c61: mov    r15,r9
-    0x21c7c64: mov    r14d,r8d
-    0x21c7c67: mov    DWORD PTR [rsp+0xc],ecx
-    0x21c7c6b: mov    QWORD PTR [rsp+0x10],rdx
-    0x21c7c70: mov    ebx,esi
-    0x21c7c72: mov    r12,rdi
-    0x21c7c75: call   1e203b0 <GameCore::AI::ValueManager::GetBuilderType()@plt>
-    0x21c7c7a: mov    ebp,eax
-    0x21c7c7c: cmp    ebp,0xffffffff
-    0x21c7c7f: je     21c7f6a
-    0x21c7c85: mov    rdi,r15
-    0x21c7c88: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x21c7c8d: mov    rdi,rax
-    0x21c7c90: mov    esi,ebp
-    0x21c7c92: call   1e55940 <GameCore::Player::Units::GetExtraBuildCharges(GameCore::UnitTypes) const@plt>
-    0x21c7c97: mov    r13d,eax
-    0x21c7c9a: call   1e4bf70 <GameCore::Definitions::GetResourceDefinitions()@plt>
-    0x21c7c9f: mov    rdi,rax
-    0x21c7ca2: mov    esi,ebx
-    0x21c7ca4: call   1e52a10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>::At(unsigned int) const@plt>
-    0x21c7ca9: mov    rbx,rax
-    0x21c7cac: mov    rdi,rbx
-    0x21c7caf: call   1e19020 <GameCore::Definition::Resource::GetHarvests() const@plt>
-    0x21c7cb4: mov    rdi,rax
-    0x21c7cb7: call   1e2dcd0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_Harvest>::GetCount() const@plt>
-    0x21c7cbc: test   eax,eax
-    0x21c7cbe: je     21c7f6a
-    0x21c7cc4: mov    DWORD PTR [rsp+0x20],ebp
-    0x21c7cc8: mov    QWORD PTR [rsp+0x28],r15
-    0x21c7ccd: mov    DWORD PTR [rsp+0x24],r14d
-    0x21c7cd2: mov    QWORD PTR [rsp+0x38],r12
-    0x21c7cd7: add    r13d,0x3
-    0x21c7cdb: mov    DWORD PTR [rsp+0x1c],r13d
-    0x21c7ce0: lea    rdi,[rsp+0x8]
-    0x21c7ce5: xor    esi,esi
-    0x21c7ce7: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c7cec: mov    QWORD PTR [rsp+0x30],rbx
-    0x21c7cf1: mov    rdi,rbx
-    0x21c7cf4: call   1e19020 <GameCore::Definition::Resource::GetHarvests() const@plt>
-    0x21c7cf9: mov    rbx,rax
-    0x21c7cfc: mov    rdi,rbx
-    0x21c7cff: call   1e01b30 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_Harvest>::begin() const@plt>
-    0x21c7d04: mov    r12,rax
-    0x21c7d07: mov    rdi,rbx
-    0x21c7d0a: call   1e5c5d0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_Harvest>::end() const@plt>
-    0x21c7d0f: mov    r14,rax
-    0x21c7d12: cmp    r12,r14
-    0x21c7d15: je     21c7dad
-    0x21c7d1b: lea    r13,[rsp+0x98]
-    0x21c7d23: lea    r15,[rsp+0xa0]
-    0x21c7d2b: lea    rbp,[rsp+0x90]
-    0x21c7d33: mov    rbx,rsp
-    0x21c7d36: cs nop WORD PTR [rax+rax*1+0x0]
-    0x21c7d40: mov    rdi,QWORD PTR [r12]
-    0x21c7d44: test   rdi,rdi
-    0x21c7d47: je     21c7da4
-    0x21c7d49: call   1e22e50 <GameCore::Definition::Resource_Harvest::GetAmount() const@plt>
-    0x21c7d4e: mov    rdi,r13
-    0x21c7d51: mov    esi,eax
-    0x21c7d53: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c7d58: mov    rdi,QWORD PTR [r12]
-    0x21c7d5c: call   1ee2160 <GameCore::Definition::Resource_Harvest::GetYieldReference() const@plt>
-    0x21c7d61: mov    rdi,rax
-    0x21c7d64: call   1f86650 <GameCore::Definition::Yield::GetCollectionIndex() const@plt>
-    0x21c7d69: xor    ecx,ecx
-    0x21c7d6b: mov    rdi,r15
-    0x21c7d6e: mov    rsi,r13
-    0x21c7d71: mov    edx,eax
-    0x21c7d73: call   1e09920 <GameCore::AI::ValueManager::NormalizeYields(FixedPointT<8u>, GameCore::YieldTypes, GameCore::Player::Instance const*)@plt>
-    0x21c7d78: mov    rdi,rbp
-    0x21c7d7b: mov    rsi,QWORD PTR [rsp+0x10]
-    0x21c7d80: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7d85: mov    rdi,rbx
-    0x21c7d88: mov    rsi,r15
-    0x21c7d8b: mov    rdx,rbp
-    0x21c7d8e: mov    ecx,DWORD PTR [rsp+0xc]
-    0x21c7d92: call   1e6abf0 <GameCore::AI::ValueManager::DiscountFixedAmount(FixedPointT<8u>, FixedPointT<8u>, int)@plt>
-    0x21c7d97: lea    rdi,[rsp+0x8]
-    0x21c7d9c: mov    rsi,rbx
-    0x21c7d9f: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21c7da4: add    r12,0x8
-    0x21c7da8: cmp    r14,r12
-    0x21c7dab: jne    21c7d40
-    0x21c7dad: mov    rdi,QWORD PTR [rsp+0x28]
-    0x21c7db2: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x21c7db7: mov    rdi,rax
-    0x21c7dba: mov    esi,DWORD PTR [rsp+0x20]
-    0x21c7dbe: call   1e30680 <GameCore::Player::Units::GetCost(GameCore::UnitTypes) const@plt>
-    0x21c7dc3: cdq
-    0x21c7dc4: idiv   DWORD PTR [rsp+0x1c]
-    0x21c7dc8: lea    rbx,[rsp+0x80]
-    0x21c7dd0: mov    rdi,rbx
-    0x21c7dd3: mov    esi,eax
-    0x21c7dd5: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c7dda: mov    rax,QWORD PTR [rip+0x1944a77]        # 3b0c858 <GameCore::YIELD_PRODUCTION-0xfb0a8>
-    0x21c7de1: mov    edx,DWORD PTR [rax]
-    0x21c7de3: lea    r14,[rsp+0x88]
-    0x21c7deb: xor    ecx,ecx
-    0x21c7ded: mov    rdi,r14
-    0x21c7df0: mov    rsi,rbx
-    0x21c7df3: call   1e09920 <GameCore::AI::ValueManager::NormalizeYields(FixedPointT<8u>, GameCore::YieldTypes, GameCore::Player::Instance const*)@plt>
-    0x21c7df8: lea    rbx,[rsp+0x78]
-    0x21c7dfd: mov    rdi,rbx
-    0x21c7e00: mov    rsi,QWORD PTR [rsp+0x10]
-    0x21c7e05: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7e0a: mov    rbp,rsp
-    0x21c7e0d: mov    rdi,rbp
-    0x21c7e10: mov    rsi,r14
-    0x21c7e13: mov    rdx,rbx
-    0x21c7e16: mov    ecx,DWORD PTR [rsp+0xc]
-    0x21c7e1a: call   1e6abf0 <GameCore::AI::ValueManager::DiscountFixedAmount(FixedPointT<8u>, FixedPointT<8u>, int)@plt>
-    0x21c7e1f: lea    rdi,[rsp+0x8]
-    0x21c7e24: mov    rsi,rbp
-    0x21c7e27: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x21c7e2c: mov    rdi,rsp
-    0x21c7e2f: xor    esi,esi
-    0x21c7e31: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c7e36: mov    rdi,QWORD PTR [rsp+0x30]
-    0x21c7e3b: call   1f11f30 <GameCore::Definition::Resource::GetYieldChangeCollection() const@plt>
-    0x21c7e40: mov    rbx,rax
-    0x21c7e43: mov    rdi,rbx
-    0x21c7e46: call   1e1f200 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_YieldChange>::begin() const@plt>
-    0x21c7e4b: mov    rbp,rax
-    0x21c7e4e: mov    rdi,rbx
-    0x21c7e51: call   1e93980 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_YieldChange>::end() const@plt>
-    0x21c7e56: mov    rbx,rax
-    0x21c7e59: cmp    rbp,rbx
-    0x21c7e5c: je     21c7ebc
-    0x21c7e5e: lea    r14,[rsp+0x70]
-    0x21c7e63: lea    r15,[rsp+0x18]
-    0x21c7e68: mov    r12,rsp
-    0x21c7e6b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x21c7e70: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21c7e74: test   rdi,rdi
-    0x21c7e77: je     21c7eb3
-    0x21c7e79: call   1ea4b00 <GameCore::Definition::Resource_YieldChange::GetYieldChange() const@plt>
-    0x21c7e7e: mov    rdi,r14
-    0x21c7e81: mov    esi,eax
-    0x21c7e83: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c7e88: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21c7e8c: call   1f8eaa0 <GameCore::Definition::Resource_YieldChange::GetYieldReference() const@plt>
-    0x21c7e91: mov    rdi,rax
-    0x21c7e94: call   1f86650 <GameCore::Definition::Yield::GetCollectionIndex() const@plt>
-    0x21c7e99: xor    ecx,ecx
-    0x21c7e9b: mov    rdi,r15
-    0x21c7e9e: mov    rsi,r14
-    0x21c7ea1: mov    edx,eax
-    0x21c7ea3: call   1e09920 <GameCore::AI::ValueManager::NormalizeYields(FixedPointT<8u>, GameCore::YieldTypes, GameCore::Player::Instance const*)@plt>
-    0x21c7ea8: mov    rdi,r12
-    0x21c7eab: mov    rsi,r15
-    0x21c7eae: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21c7eb3: add    rbp,0x8
-    0x21c7eb7: cmp    rbx,rbp
-    0x21c7eba: jne    21c7e70
-    0x21c7ebc: lea    r12,[rsp+0x68]
-    0x21c7ec1: mov    r14,rsp
-    0x21c7ec4: mov    rdi,r12
-    0x21c7ec7: mov    rsi,r14
-    0x21c7eca: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7ecf: lea    rbp,[rsp+0x60]
-    0x21c7ed4: mov    rdi,rbp
-    0x21c7ed7: mov    rbx,QWORD PTR [rsp+0x10]
-    0x21c7edc: mov    rsi,rbx
-    0x21c7edf: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7ee4: lea    r15,[rsp+0x58]
-    0x21c7ee9: mov    rdi,r15
-    0x21c7eec: mov    rsi,r12
-    0x21c7eef: mov    rdx,rbp
-    0x21c7ef2: mov    ecx,DWORD PTR [rsp+0x24]
-    0x21c7ef6: call   1f41710 <GameCore::AI::ValueManager::DiscountIncomeStream(FixedPointT<8u>, FixedPointT<8u>, int)@plt>
-    0x21c7efb: lea    r12,[rsp+0x48]
-    0x21c7f00: mov    rdi,r12
-    0x21c7f03: mov    rsi,r14
-    0x21c7f06: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7f0b: lea    rbp,[rsp+0x40]
-    0x21c7f10: mov    rdi,rbp
-    0x21c7f13: mov    rsi,rbx
-    0x21c7f16: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7f1b: lea    rbx,[rsp+0x50]
-    0x21c7f20: mov    rdi,rbx
-    0x21c7f23: mov    rsi,r12
-    0x21c7f26: mov    rdx,rbp
-    0x21c7f29: mov    ecx,DWORD PTR [rsp+0xc]
-    0x21c7f2d: call   1f41710 <GameCore::AI::ValueManager::DiscountIncomeStream(FixedPointT<8u>, FixedPointT<8u>, int)@plt>
-    0x21c7f32: lea    rbp,[rsp+0x18]
-    0x21c7f37: mov    rdi,rbp
-    0x21c7f3a: mov    rsi,r15
-    0x21c7f3d: mov    rdx,rbx
-    0x21c7f40: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x21c7f45: lea    rbx,[rsp+0x8]
-    0x21c7f4a: mov    rdi,rbx
-    0x21c7f4d: mov    rsi,rbp
-    0x21c7f50: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x21c7f55: mov    rbp,QWORD PTR [rsp+0x38]
-    0x21c7f5a: mov    rdi,rbp
-    0x21c7f5d: mov    rsi,rbx
-    0x21c7f60: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c7f65: mov    rax,rbp
-    0x21c7f68: jmp    21c7f77
-    0x21c7f6a: xor    esi,esi
-    0x21c7f6c: mov    rdi,r12
-    0x21c7f6f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c7f74: mov    rax,r12
-    0x21c7f77: add    rsp,0xa8
-    0x21c7f7e: pop    rbx
-    0x21c7f7f: pop    r12
-    0x21c7f81: pop    r13
-    0x21c7f83: pop    r14
-    0x21c7f85: pop    r15
-    0x21c7f87: pop    rbp
-    0x21c7f88: ret
-    */
-    ::xp2::unimplemented(0x21c7c50);
+FixedPoint subtractLostIncome(FixedPoint total, FixedPoint income, FixedPoint discountRate,
+                              int startTurn, int endTurn) {
+    const auto end = ValueManager::DiscountIncomeStream(income, discountRate, endTurn);
+    const auto start = ValueManager::DiscountIncomeStream(income, discountRate, startTurn);
+    return FixedPoint::FromRaw(add(total.raw, multiply(add(end.raw, multiply(start.raw, -1)), -1)));
+}
+}
+
+// Linux XP2 RVA 0x21c77d0
+FixedPoint ValueManager::HarvestFeatureValue(FeatureTypes feature, FixedPoint discountRate,
+    const Map::Plot::Instance* plot, int startTurn, int endTurn, const Player::Instance& player) {
+    const auto builder = GetBuilderType();
+    if (builder == UnitTypes{-1}) return {};
+    const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    const auto* units = player.GetUnits();
+    if (!units || !plot) return invalid;
+    const int extra = units->GetExtraBuildCharges(builder);
+    const auto* row = Definitions::GetFeatureDefinitions().At(static_cast<unsigned>(feature));
+    if (!row || !row->IsRemovable()) return {};
+    FixedPoint income;
+    for (const auto* change : row->GetYieldChanges()) {
+        if (!change) continue;
+        if (!change->GetYieldReference()) return invalid;
+        const auto type = static_cast<YieldTypes>(change->GetYieldReference()->GetCollectionIndex());
+        income.raw = add(income.raw, NormalizeYields(FixedPoint{change->GetYieldChange()}, type, nullptr).raw);
+    }
+    const auto& world = plot->terrain.world;
+    const auto& rules = world.build.yields;
+    if (row->GetAppeal()) {
+        bool housing = false;
+        // Linux XP2 RVA 0x21d4420
+        rules.map.IterateNeighbors(&plot->plot, 1, [&](const Map::IInstance::Plot* neighbor) {
+            const auto type = world.build.game.GetCityAttributes(*neighbor).district;
+            if (type == -1) return;
+            const auto* district = Definitions::GetDistrictDefinitions().At(type);
+            if (district && district->GetHousing() > 0) housing = true;
+        });
+        if (housing) {
+            const auto food = YieldTypes{rules.defs.types.food};
+            income.raw = add(income.raw, NormalizeYields(FixedPoint{row->GetAppeal() * 0.5f}, food, nullptr).raw);
+        }
+    }
+
+    const auto& grants = world.build.game.grants;
+    const auto* parameters = Context::Globals::GetParameters();
+    const int escalation = parameters ? parameters->GAME_COST_ESCALATION() : world.escalation;
+    FixedPoint total;
+    for (const auto* removal : row->GetFeatureRemoveCollection()) {
+        if (!removal || !removal->GetYieldReference()) continue;
+        if (!player.GetTechs() || !player.GetCulture()) return invalid;
+        const int tech = player.GetTechs()->GetPercentCompleteAllTechs(grants.techs);
+        const int civic = player.GetCulture()->GetPercentCompleteAllCivics(grants.civics);
+        const auto scaled = Simulation::ProductionCosts{}.ComputeCostEscalation(
+            1, removal->GetYield(), escalation, std::max(tech, civic));
+        const auto type = static_cast<YieldTypes>(removal->GetYieldReference()->GetCollectionIndex());
+        const auto amount = NormalizeYields(FixedPoint{grants.AdjustForGameSpeed(scaled)}, type, nullptr);
+        total.raw = add(total.raw, DiscountFixedAmount(amount, discountRate, startTurn).raw);
+    }
+    const auto cost = harvestCharge(player, builder, add(extra, 3), discountRate, startTurn);
+    if (cost == invalid) return invalid;
+    total.raw = add(total.raw, multiply(cost.raw, -1));
+    return subtractLostIncome(total, income, discountRate, startTurn, endTurn);
+}
+
+// Linux XP2 RVA 0x21c7c50
+FixedPoint ValueManager::HarvestResourceValue(ResourceTypes resource, FixedPoint discountRate,
+    int startTurn, int endTurn, const Player::Instance& player) {
+    const auto builder = GetBuilderType();
+    if (builder == UnitTypes{-1}) return {};
+    const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    const auto* units = player.GetUnits();
+    if (!units) return invalid;
+    const int extra = units->GetExtraBuildCharges(builder);
+    const auto* row = Definitions::GetResourceDefinitions().At(static_cast<unsigned>(resource));
+    if (!row || row->GetHarvests().empty()) return {};
+    FixedPoint total;
+    for (const auto* harvest : row->GetHarvests()) {
+        if (!harvest) continue;
+        if (!harvest->GetYieldReference()) return invalid;
+        const auto type = static_cast<YieldTypes>(harvest->GetYieldReference()->GetCollectionIndex());
+        const auto amount = NormalizeYields(FixedPoint{harvest->GetAmount()}, type, nullptr);
+        total.raw = add(total.raw, DiscountFixedAmount(amount, discountRate, startTurn).raw);
+    }
+    const auto cost = harvestCharge(player, builder, add(extra, 3), discountRate, startTurn);
+    if (cost == invalid) return invalid;
+    total.raw = add(total.raw, multiply(cost.raw, -1));
+    FixedPoint income;
+    for (const auto& entry : row->GetYieldChangeCollection()) {
+        if (!entry) continue;
+        if (const auto* resolved = std::get_if<Simulation::PlotYield::Change>(&entry->source)) {
+            const auto type = YieldTypes{resolved->yield};
+            income.raw = add(income.raw, NormalizeYields(FixedPoint{resolved->amount}, type, nullptr).raw);
+        } else if (const auto* change = std::get<1>(entry->source)) {
+            if (!change->GetYieldReference()) return invalid;
+            const auto type = static_cast<YieldTypes>(change->GetYieldReference()->GetCollectionIndex());
+            income.raw = add(income.raw, NormalizeYields(FixedPoint{change->GetYieldChange()}, type, nullptr).raw);
+        }
+    }
+    return subtractLostIncome(total, income, discountRate, startTurn, endTurn);
 }
 
 // Linux XP2 RVA 0x21c7f90
@@ -15022,26 +14679,70 @@ FixedPointT<8> ValueManager::NetValue(GameCore::ImprovementTypes improvement, Fi
     const auto& units = *player.GetUnits();
     const int extra = units.GetExtraBuildCharges(unit);
     const auto& tile = plot->tile();
-    const int resource = rules.GetVisibleResource(city.GetOwner(), tile.resource);
+    int resource = rules.GetVisibleResource(city.GetOwner(), tile.resource);
     const ImprovementTypes current{tile.GetImprovementType()};
     const bool repair = current == improvement;
     if (repair && !tile.IsImprovementPillaged()) return {};
-    // Ordinary improvements on clear ground. Harvest and extraction can
-    // change both the start turn and the number of resources acquired.
-    if (resource != -1 || (!repair && tile.feature != -1)) return invalid;
-    auto gross = [&](ImprovementTypes type) {
+    if (resource != -1 && (repair || (current != ImprovementTypes{-1} && !tile.IsImprovementPillaged())) &&
+        (!player.GetResources() || static_cast<unsigned>(resource) >= player.GetResources()->Stock().size()))
+        return invalid;
+    auto gross = [&](ImprovementTypes type, int quantity) {
         AiMapChanges changes;
         auto value = Value(type, discountRate, startTurn, endTurn, plot, city, changes);
         if (value.raw != invalid.raw)
-            value.raw = add(value.raw, rules.defs.GainResourceValue(player, resource, 1, discountRate, startTurn, endTurn).raw);
+            value.raw = add(value.raw, rules.defs.GainResourceValue(player, resource, quantity, discountRate, startTurn, endTurn).raw);
         return value;
     };
-    if (repair) return gross(improvement);
+    if (repair) return gross(improvement, 1);
     FixedPointT<8> net{};
     if (current != ImprovementTypes{-1} && !tile.IsImprovementPillaged()) {
-        const auto lost = gross(current);
+        const auto lost = gross(current, -1);
         if (lost.raw == invalid.raw) return invalid;
         net.raw = multiply(lost.raw, -1);
+    }
+    const auto* row = Definitions::GetImprovementDefinitions().At(static_cast<unsigned>(improvement));
+    if (!row) return invalid;
+    FixedPoint quantity{1};
+    bool removeFeature = true;
+    if (resource != -1) {
+        bool harvest = true;
+        for (const auto* link : row->GetValidResources()) {
+            if (!link || !link->GetResourceReference()) return invalid;
+            if (static_cast<int>(link->GetResourceReference()->GetCollectionIndex()) != resource) continue;
+            harvest = false;
+            removeFeature = link->IsMustRemoveFeature();
+        }
+        const auto* def = Definitions::GetResourceDefinitions().At(resource);
+        if (!def) return invalid;
+        if (harvest) {
+            if (def->GetHarvests().empty()) return {};
+            const auto amount = HarvestResourceValue(ResourceTypes{resource}, discountRate, startTurn, endTurn, player);
+            if (amount == invalid) return invalid;
+            net.raw = add(net.raw, amount.raw);
+            resource = -1;
+        } else {
+            if (!player.GetResources() || static_cast<unsigned>(resource) >= player.GetResources()->Stock().size())
+                return invalid;
+            const auto* usage = Definitions::GetResource_ConsumptionDefinitions().Find(def->GetResourceTypeHash());
+            if (usage && usage->IsAccumulate()) {
+                Simulation::ResourceCity source{};
+                source.live = &city.GetResources();
+                const auto percent = source.GetExtraAccumulationTerrainModifier(tile.terrain);
+                const FixedPoint factor{1.0f + percent * 0.01f};
+                const auto rate = FixedPoint::FromRaw(multiply_q8(factor.raw, q8(usage->GetImprovedExtractionRate())));
+                quantity = DiscountTimedIncomeStream(rate, discountRate, startTurn, endTurn);
+            }
+        }
+    }
+    if (removeFeature && tile.feature != -1 && std::ranges::none_of(row->GetValidFeatures(), [&](const auto* valid) {
+            return valid && static_cast<int>(valid->GetCollectionIndex()) == tile.feature;
+        })) {
+        const auto* def = Definitions::GetFeatureDefinitions().At(tile.feature);
+        if (!def) return invalid;
+        if (!def->IsRemovable()) return {};
+        const auto harvest = HarvestFeatureValue(FeatureTypes{tile.feature}, discountRate, plot, startTurn, endTurn, player);
+        if (harvest == invalid) return invalid;
+        net.raw = add(net.raw, harvest.raw);
     }
     const auto& production = units.unit_manager->training.player;
     const int yield = rules.defs.types.production;
@@ -15050,7 +14751,7 @@ FixedPointT<8> ValueManager::NetValue(GameCore::ImprovementTypes improvement, Fi
     const int cost = production.GetCost(static_cast<int>(unit)) / std::max(1, add(extra, 3));
     const auto normalized = NormalizeYields(FixedPointT<8>{cost}, YieldTypes{yield}, nullptr);
     net.raw = add(net.raw, multiply(DiscountFixedAmount(normalized, discountRate, startTurn).raw, -1));
-    const auto gained = gross(improvement);
+    const auto gained = gross(improvement, quantity.AsInt());
     if (gained.raw == invalid.raw) return invalid;
     return FixedPointT<8>::FromRaw(add(net.raw, gained.raw));
 }
@@ -17834,13 +17535,9 @@ GameCore::FixedPoint ValueManager::InfluenceValue(int numTokens, GameCore::Fixed
     ::xp2::unimplemented(0x21d35e0);
 }
 
-// XP2 pending 0x21d3720
-GameCore::UnitTypes ValueManager::GetBuilderType() {
-    /* XP2 assembly
-    0x21d3720: mov    edi,0x11d57532
-    0x21d3725: jmp    1ee7a10 <GameCore::Types::GetIndex(GameCore::UnitTypes)@plt>
-    */
-    ::xp2::unimplemented(0x21d3720);
+// Linux XP2 RVA 0x21d3720
+UnitTypes ValueManager::GetBuilderType() {
+    return Types::GetIndex(UnitTypes{0x11d57532});
 }
 
 // Linux XP2 RVA 0x21d3750

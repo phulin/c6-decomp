@@ -1220,8 +1220,6 @@ int main() {
 
 // XP2 test 0x21c2ee0 ValueManager::Value
 // XP2 test 0x21c7040 ValueManager::CultureBombValue
-// XP2 test 0x21c77d0 ValueManager::HarvestFeatureValue
-// XP2 test 0x21c7c50 ValueManager::HarvestResourceValue
 // XP2 test 0x21c9530 ValueManager::Value
 // XP2 test 0x21ca190 ValueManager::Value
 // XP2 test 0x21cd4b0 ValueManager::Value
@@ -1239,7 +1237,6 @@ int main() {
 // XP2 test 0x21d3220 ValueManager::WarCost
 // XP2 test 0x21d3430 ValueManager::WarmongerCost
 // XP2 test 0x21d35e0 ValueManager::InfluenceValue
-// XP2 test 0x21d3720 ValueManager::GetBuilderType
 // XP2 test 0x21d3790 ValueManager::LevyValue
 
 // XP2 test 0x27f82e0 Instance::Update

@@ -10,6 +10,11 @@
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
 #include "GameCore/Definition/Improvement_YieldChange.hpp"
+#include "GameCore/Definition/Feature_Remove.hpp"
+#include "GameCore/Definition/Feature_YieldChange.hpp"
+#include "GameCore/Definition/Resource_Harvest.hpp"
+#include "GameCore/Definition/Resource_YieldChange.hpp"
+#include "GameCore/Definition/Improvement_ValidResource.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "GameCore/Game/Components.hpp"
@@ -912,9 +917,14 @@ struct UnitDefinitions {
         append(GetCivilizationLevelDefinitions()).m_CivilizationLevelTypeHash = Religion::minor_level;
         auto& district = append(GetDistrictDefinitions());
         district.SetIsInternalOnly(true);
-        append(GetYieldDefinitions()).SetDefaultValue(1.0f);
-        append(GetYieldDefinitions()).SetDefaultValue(1.0f);
-        append(GetYieldDefinitions()).SetDefaultValue(0.5f);
+        auto& yields = const_cast<GameCore::Definition::YieldCollection&>(GetYieldDefinitions());
+        for (const auto* name : {"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"}) {
+            auto row = std::make_unique<GameCore::Definition::Yield>();
+            row->SetCollectionIndex(yields.GetCount());
+            row->SetYieldType(name);
+            row->SetDefaultValue(yields.GetCount() == 2 ? 0.5f : 1.0f);
+            yields.push_back(std::move(row));
+        }
     }
 
     template<class T>
@@ -926,6 +936,139 @@ struct UnitDefinitions {
         return ref;
     }
 };
+
+void harvestValues() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    UnitDefinitions definitions;
+    GameCore::Context::Globals::ms_pkParameters = nullptr;
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    auto& units = f.roster.grants;
+    PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    init::UnitManager manager{units, f.training, promotions};
+    units.unit_manager = &manager;
+    Wonders::World land{city.builder};
+    Harvest::World harvest{city.builder, city.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    f.cities.terrain_builder = &terrain;
+    const auto* site = f.map.GetPlot(13, 8);
+    const GameCore::Map::Plot::Instance plot{terrain, *site};
+    auto& tile = f.rules.plots.at(site->index);
+    tile.feature = tile.resource = 0;
+    f.defs.features.resize(1);
+    f.defs.resources = {{400, 500, "RESOURCECLASS_BONUS"}};
+    f.defs.conditions.push_back(py::Condition{400, true});
+    f.plot_player.unlocked = {true};
+    auto& feature = definitions.append(GetFeatureDefinitions());
+    auto& resource = definitions.append(GetResourceDefinitions());
+    const GameCore::FeatureTypes woods{0};
+    const GameCore::ResourceTypes crop{0};
+    const auto featureValue = [&] { return ValueManager::HarvestFeatureValue(woods, {}, &plot, 2, 12, owner).raw; };
+    const auto resourceValue = [&] { return ValueManager::HarvestResourceValue(crop, {}, 2, 12, owner).raw; };
+    check(ValueManager::GetBuilderType() == GameCore::UnitTypes{-1} && !featureValue() && !resourceValue(),
+          "missing standard builder suppresses both harvest bids");
+    auto& builder = definitions.append(GetUnitDefinitions());
+    builder.SetUnitType("UNIT_BUILDER");
+    builder.SetBuildCharges(3);
+    f.costs.entries[0].cost = 31;
+    units.extra_build_by_type = {1};
+    check(ValueManager::GetBuilderType() == GameCore::UnitTypes{0} && !featureValue() && !resourceValue(),
+          "nonremovable feature and empty harvest list do not incur a builder cost");
+
+    GlobalAi::ImprovementModifiers improvements;
+    improvements.emplace_back();
+    definitions.catalog.global_ai.m_improvementModifiers = &improvements;
+    auto& pseudo = definitions.append(GetPseudoYieldDefinitions());
+    pseudo.SetPseudoYieldType("PSEUDOYIELD_IMPROVEMENT");
+    pseudo.SetDefaultValue(0.5f);
+    auto& improvement = definitions.append(GetImprovementDefinitions());
+    GameCore::Definition::Improvement_ValidBuildUnit valid;
+    valid.SetUnitReference(&builder);
+    valid.SetIsConsumesCharge(true);
+    improvement.m_ValidBuildUnits.push_back(&valid);
+    const auto bid = [&] {
+        return ValueManager::NetValue(GameCore::ImprovementTypes{0}, {}, 2, 12, &plot, f.record).raw;
+    };
+    check(!bid(), "visible incompatible deposit without harvest rejects the improvement");
+    GameCore::Definition::Resource_Harvest food, goldRow;
+    food.SetYieldReference(GetYieldDefinitions().At(0));
+    food.SetAmount(30);
+    goldRow.SetYieldReference(GetYieldDefinitions().At(2));
+    goldRow.SetAmount(6);
+    resource.harvests = {&food, nullptr, &goldRow};
+    GameCore::Definition::Resource_YieldChange recurring;
+    recurring.SetYieldReference(GetYieldDefinitions().At(0));
+    recurring.SetYieldChange(2);
+    resource.changes.emplace_back(std::in_place, recurring);
+    check(resourceValue() == 6 * 256 && !bid(), "30 food plus three weighted gold less seven production and twenty lost food");
+    check(ValueManager::HarvestResourceValue(crop, 2, 1, 1, owner).raw == 26 * 252,
+          "equal endpoints cancel the stream and leave the discounted one-time amounts");
+
+    feature.SetIsRemovable(true);
+    GameCore::Definition::Feature_Remove removal;
+    removal.SetYieldReference(GetYieldDefinitions().At(1));
+    removal.SetYield(8);
+    feature.removal_yields.push_back(&removal);
+    GameCore::Definition::Feature_YieldChange change;
+    change.SetYieldReference(GetYieldDefinitions().At(1));
+    change.SetYieldChange(1);
+    feature.yield_changes.push_back(&change);
+    f.grants.economic = Simulation::Economic{50};
+    check(featureValue() == 23 * 256 && resourceValue() == 6 * 256 && bid() == 27 * 256,
+          "only feature payout scales from eight to eighty then forty, with a third charge for construction");
+    feature.SetAppeal(1);
+    check(featureValue() == 23 * 256, "appeal has no value without neighboring housing");
+    auto& district = definitions.append(GetDistrictDefinitions());
+    district.SetHousing(2);
+    f.cities.EditCityAttributes(*f.map.GetPlot(center)).district = 1;
+    check(featureValue() == 18 * 256 && bid() == 22 * 256, "half food per turn lost beside housing");
+    improvement.m_ValidFeatures.push_back(&feature);
+    check(bid() == 4 * 256, "valid feature retained while the incompatible deposit is harvested");
+    f.plot_player.unlocked[0] = false;
+    check(bid() == -2 * 256, "hidden resource has no harvest value");
+    f.plot_player.unlocked[0] = true;
+    improvement.SetValidFeatures({});
+
+    GlobalAi::BuildingModifiers buildings;
+    buildings.emplace_back();
+    definitions.catalog.global_ai.m_buildingModifiers = &buildings;
+    auto& placed = definitions.append(GetBuildingDefinitions());
+    placed.SetOuterDefenseStrength(1);
+    const GameCore::BuildingTypes buildingType{0};
+    AiMapChanges changes;
+    check(ValueManager::Value(buildingType, {}, 2, 12, owner, f.record, site->location, changes).raw == 10 * 256 &&
+          changes.size() == 1 && changes[0].AddedWonder == buildingType && changes[0].PlotIndex == site->index,
+          "a supplied plot records a single hypothetical building before adjacency valuation");
+    const auto buildingBid = [&] {
+        return ValueManager::NetValue(buildingType, {}, 2, 12, owner, f.record, site->location).raw;
+    };
+    check(buildingBid() == 34 * 256, "building adds both harvests without an improvement construction charge");
+    f.queue.valid_wonder_features = {true};
+    check(buildingBid() == 16 * 256, "queue-authorized feature is retained for building valuation");
+    f.queue.valid_wonder_features = {false};
+    feature.SetIsRemovable(false);
+    check(!buildingBid(), "an incompatible nonremovable feature rejects the placed bid");
+    feature.SetIsRemovable(true);
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {std::nullopt}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    f.roster.manager.upkeep = &upkeep;
+    tile.improvement = 0;
+    check(buildingBid() == 29 * 256, "placement loses the existing improvement income");
+    tile.pillaged = true;
+    check(buildingBid() == 34 * 256, "pillaged improvement has no income to lose");
+    tile.improvement = -1;
+    tile.pillaged = false;
+    GameCore::Definition::Improvement_ValidResource compatible;
+    compatible.SetResourceReference(&resource);
+    improvement.m_ValidResources.push_back(&compatible);
+    check(bid() == -2 * 256, "compatible resource preserves the feature by default");
+    compatible.SetIsMustRemoveFeature(true);
+    check(bid() == 16 * 256 && tile.feature == 0 && tile.resource == 0 && tile.improvement == -1 &&
+          !f.gameplay.calls, "mandatory feature clearing preserves the deposit, plot state and RNG");
+}
 
 void traderValues() {
     using namespace GameCore::AI;
@@ -4266,6 +4409,7 @@ int main() {
     plotEvaluations();
     traderValues();
     unitValues();
+    harvestValues();
     buildingValues();
     districtValues();
     decodeTrigger();

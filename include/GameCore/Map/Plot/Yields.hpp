@@ -577,9 +577,7 @@ public:
     static GameCore::FixedPoint CultureBombValue(GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city);
     static FixedPointT<8> AdjacenciesWithChanges(const GameCore::PlotCoord & location, GameCore::AI::AiMapChanges & changes, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city);
     static FixedPointT<8> NetValue(GameCore::BuildingTypes building, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot);
-    // XP2 declaration 0x21c77d0
     static GameCore::FixedPoint HarvestFeatureValue(GameCore::FeatureTypes feature, GameCore::FixedPoint discountRate, const GameCore::Map::Plot::Instance * plot, int startTurn, int endTurn, const GameCore::Player::Instance & player);
-    // XP2 declaration 0x21c7c50
     static GameCore::FixedPoint HarvestResourceValue(GameCore::ResourceTypes resource, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player);
     static FixedPointT<8> Value(GameCore::ImprovementTypes improvement, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes);
     [[nodiscard]] FixedPointT<8> GainResourceValue(const GameCore::Player::Instance& player, Simulation::PlotYield::Index resource, int addResource, FixedPointT<8> discountRate, int startTurn, int endTurn) const;
@@ -628,7 +626,6 @@ public:
     static GameCore::FixedPoint WarmongerCost(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent);
     // XP2 declaration 0x21d35e0
     static GameCore::FixedPoint InfluenceValue(int numTokens, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::Player::Instance & recipient, const ModList * mods);
-    // XP2 declaration 0x21d3720
     static GameCore::UnitTypes GetBuilderType();
     static GameCore::FixedPoint GetBestTradeRouteValue(const GameCore::Player::Instance * player);
     // XP2 declaration 0x21d3790
