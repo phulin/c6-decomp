@@ -1,8 +1,19 @@
 #include "GameCore/AI/BehaviorTree/OperationAttackUnits.hpp"
 
+#include "RecycledIDContainer.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/Tactical.hpp"
+#include "GameCore/AI/CombatOrders.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "Hex/GridPolicy_Base.hpp"
+
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26f11b0
+// Linux XP2 RVA 0x26f11b0
 GameCore::AI::BehaviorTree::ACTION_STATE OperationAttackUnits::Update(GameCore::AI::BehaviorTree::NodeData & data, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
     /* XP2 assembly
     0x26f11b0: push   rbp
@@ -93,7 +104,22 @@ GameCore::AI::BehaviorTree::ACTION_STATE OperationAttackUnits::Update(GameCore::
     0x26f12d9: mov    rdi,rbx
     0x26f12dc: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x26f11b0);
+    using enum ACTION_STATE;
+    const auto* operation = currentTree.GetOperation();
+    if (!operation) return BT_FAILURE;
+    const auto& config = owner.game->GetConfiguration(owner.id);
+    if (!config.IsMinor() && config.level != Simulation::Initialization::barbarian) return BT_FAILURE;
+    if (operation->IsFinished()) return BT_SUCCESS;
+
+    auto& state = data.get<OperationAttackUnitsData>();
+    state.EnemiesNear = false;
+    for (const auto& team : *operation)
+        if (team.HasEnemiesInArea()) state.EnemiesNear = true;
+    IdList units;
+    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), units);
+    const auto* running = state.AlwaysRunning.Get();
+    if (state.EnemiesNear && units.empty()) return BT_FAILURE;
+    return running && *running ? BT_RUNNING : BT_SUCCESS;
 }
 
 // XP2 pending 0x26f12f0
@@ -105,7 +131,7 @@ const char * OperationAttackUnits::Log(const GameCore::AI::BehaviorTree::NodeDat
     xp2::unimplemented(0x26f12f0);
 }
 
-// XP2 pending 0x26f1300
+// Linux XP2 RVA 0x26f1300
 void OperationAttackUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager & manager, GameCore::Player::Instance & player) {
     /* XP2 assembly
     0x26f1300: push   rbp
@@ -702,7 +728,99 @@ void OperationAttackUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data, 
     0x26f1ca5: mov    rdi,rbx
     0x26f1ca8: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x26f1300);
+    const auto& state = data.get<OperationAttackUnitsData>();
+    const auto* allow = state.AllowUnequalAttacks.Get();
+    const bool allowUnequal = allow && *allow;
+    const auto* operation = currentTree.GetOperation();
+    if (!operation) return;
+    const int enemy = int(operation->GetEnemyPlayer());
+    const auto& config = player.game->GetConfiguration(player.id);
+    if (config.IsHuman() || (!config.IsMinor() && config.level != Simulation::Initialization::barbarian)) return;
+
+    const auto& map = *player.game->map;
+    const auto& targets = player.GetTargets();
+    const auto point = operation->GetTargetPoint();
+    bool defending = false;
+    if (point.IsValid() && map.GetPlot(point) && targets.sites_) {
+        const auto& yields = targets.sites_->terrain.builder.yields;
+        const auto& plot = yields.plots.at(yields.map.GetPlotIndex(point));
+        defending = plot.IsCity(yields.defs) && plot.GetOwner() == player.id;
+    }
+    const auto hex = [](PlotCoord p) { return HEXVec_i(Simulation::Hexspace::PlotXToX(p), p.y); };
+    const auto atWar = [&](int other) {
+        if (!targets.relations) throw std::logic_error("unit attacks require live war relations");
+        return targets.relations->IsAtWar(player.id, other);
+    };
+    for (const auto& team : *operation) {
+        if (!team.HasEnemiesInArea() && team.GetNewUnits().empty()) continue;
+        const auto target = team.GetOpPosition(Operation::OPERATION_POINTS{1});
+        const auto end = hex(target);
+        const auto start = hex(team.GetOpPosition(Operation::OPERATION_POINTS{4}));
+        Tactical::UnitList units;
+        units.reserve(team.size());
+        const auto* roster = player.GetUnits();
+        for (auto id : team) {
+            const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster->units, id);
+            if (!unit || unit->operations.IsDelayedDeath()) continue;
+            const auto& moving = roster->movement.units.at(unit->GetID());
+            if (!moving.CanMove()) continue;
+            const auto* formation = roster->movement.GetFormation(unit->GetID());
+            if (!formation || Simulation::FormationCommands::GetUnitCount(*formation) != 1) continue;
+            if (!moving.bombard_combat || defending || unit->ai_type == 4) units.push_back(unit);
+        }
+
+        // 0x26f4810 first limits the list to the inclusive unit type interval.
+        const auto& all = targets.GetTargetList();
+        TargetList candidates;
+        candidates.reserve(all.size());
+        AiTargetType civilian{-1};
+        if (all.size()) {
+            civilian = targets.resolve("TARGET_CIVILIAN");
+            const auto high = targets.resolve("TARGET_HIGH_PRIORITY_UNIT");
+            for (auto t : all)
+                if (t.TargetType >= civilian && t.TargetType <= high) candidates.push_back(t);
+        }
+        const auto* nearby = state.NearbyUnits.Get();
+        const bool checkUnits = !nearby || *nearby;
+        const auto* march = checkUnits ? nullptr : state.LineOfMarch.Get();
+        const bool checkMarch = !march || *march;
+        const auto* nearTarget = checkMarch ? nullptr : state.NearTarget.Get();
+        const auto accept = [&](const AiTarget& t) {
+            const int other = t.TargetId.GetOwner();
+            if (checkUnits) {
+                // 0x26f4830 permits a named opponent outside war and other civilians.
+                if (other == player.id || (!atWar(other) && enemy == -1)) return false;
+                if (enemy != -1 && other != enemy && t.TargetType != civilian) return false;
+                for (const auto* unit : units) {
+                    const int distance = map.GetPlotDistance(t.Location, unit->GetLocation());
+                    const int moves = roster->movement.units.at(unit->GetID()).GetMovesRemaining();
+                    if (distance <= std::max(2, FixedPointT<8>::AsInt(moves))) return true;
+                }
+                return false;
+            }
+            if (checkMarch) {
+                // 0x26f4960 tests a signed cube-coordinate dot product without wrapping the map.
+                if (other == player.id) return false;
+                const auto p = hex(t.Location);
+                const auto product = [](unsigned a, unsigned b, unsigned origin) {
+                    return (a - origin) * (b - origin);
+                };
+                return int(product(p.i, end.i, start.i) + product(p.j, end.j, start.j) +
+                           product(p.k, end.k, start.k)) > 0;
+            }
+            if (nearTarget && *nearTarget)
+                return other != player.id && atWar(other) &&
+                       map.GetPlotDistance(t.Location, target) <= int(3u + unsigned(t.TargetRange));
+            return true;
+        };
+        TargetList selected;
+        selected.reserve(candidates.size());
+        for (auto t : candidates)
+            if (accept(t)) selected.push_back(t);
+        CombatOrderVector orders;
+        player.GetTacticalAI().PlanCombatMoves(units, selected, orders, !allowUnequal && units.size() == 1, true);
+        player.GetTacticalAI().ExecuteAttack(orders);
+    }
 }
 
 } // namespace GameCore::AI::BehaviorTree

@@ -18,7 +18,7 @@ enum class NODE_TYPE : int {
     NT_NOT, NT_INTERVAL_DECORATOR, NT_TURNLIMIT_DECORATOR, NT_UPGRADE_UNITS, NT_NOTIFY_OWNER, NT_BARBARIAN_RAID,
     NT_BARBARIAN_RECRUIT, NT_BARBARIAN_SPAWN, NT_BUILD_FROM_CITY, NT_FINDUNIT,
     NT_OPERATION_IS_READY, NT_OPERATION_CHANGE_TARGET, NT_FIND_TARGETS, NT_MAKE_FORMATION, NT_MOVEUNIT,
-    NT_DECODE_TRIGGER, NT_PROTECT_UNIT, NT_OPERATION_MOVE, NT_OPERATION_CITY_ATTACK, Count
+    NT_DECODE_TRIGGER, NT_PROTECT_UNIT, NT_OPERATION_MOVE, NT_OPERATION_CITY_ATTACK, NT_OPERATION_MOVE_ATTACK, Count
 };
 
 struct DecisionState {
@@ -45,6 +45,10 @@ struct ProtectUnitData {
     SharedData<const PriorityList<unsigned>> UnitList;
     SharedData<const FixedPointT<8>> DamagePercentage;
     int NumUnitsToProtect{};
+};
+struct OperationAttackUnitsData {
+    SharedData<const bool> NearbyUnits, LineOfMarch, AllowUnequalAttacks, AlwaysRunning, NearTarget;
+    bool EnemiesNear{};
 };
 struct OperationMoveData {
     SharedData<const int> MovePosition, NearestUnit;
@@ -154,7 +158,7 @@ public:
                  TurnLimitData, IntervalData, UpgradeUnitsData, NotifyOwnerData, BarbarianRaidingScoreData,
                  BarbarianRecruitData, BarbarianSpawnRateData, BuildFromCityData,
                  FindUnitsData, OperationChangeTargetData, FindTargetsData, MakeFormationData, MoveUnitData,
-                 DecodeTriggerData, ProtectUnitData, OperationMoveData> value;
+                 DecodeTriggerData, ProtectUnitData, OperationMoveData, OperationAttackUnitsData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 

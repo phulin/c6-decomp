@@ -12,6 +12,8 @@ namespace Simulation::Initialization { struct StartingGrants; }
 
 namespace GameCore::AI::Planning {
 
+const Unit::Instance* targetUnit(Simulation::Initialization::StartingGrants&, const Player::ComponentID&);
+
 class Instance {
 public:
     class MoveInformation;
@@ -78,7 +80,7 @@ private:
     Rules::Players::Shared::Instance* placement_{};
     const Game::DiplomaticRelations* diplomacy_{};
     const Simulation::DistrictConstruction::World* districts_{};
-    AiTargetType civilian_{-1}, religious_{-1}, trader_{-1}, highPriority_{-1}, combatDistrict_{-1};
+    AiTargetType civilian_{-1}, religious_{-1}, trader_{-1}, lowPriority_{-1}, highPriority_{-1}, combatDistrict_{-1};
     Formation::Movement* pool_{};
     const Map::Player::Visibility::Instance* visibility_{};
     Simulation::Movement::Parameters parameters_{};

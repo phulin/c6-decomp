@@ -1,5 +1,6 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackCityNode.hpp"
+#include "GameCore/AI/BehaviorTree/OperationAttackUnits.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/Tactical.hpp"
@@ -752,6 +753,171 @@ void district_modifiers() {
     check(r.attack.strength.modifier_q8 == -15 * 256 && r.defense.strength.base_q8 == 25 * 256 &&
           r.defense.strength.modifier_q8 == 0 && seen.size() == 3 && seen.back() == plot &&
           proposals.GetCollection().empty(), "one shared proposal and live district base, garrison and inner strength");
+}
+
+void operation_units(bool nearby) {
+    namespace AI = GameCore::AI;
+    namespace BT = AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    Fixture f;
+    auto& game = f.game;
+    game.operations = &f.registry;
+    game.grants = &f.grants;
+    game.players[barbarian].id = barbarian;
+    auto& owner = game.players[0];
+    owner.id = 0;
+    owner.game = &game;
+    auto& config = f.config.slots[0];
+    config.status = 1;
+    config.level = Religion::minor_level;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player acting{transfers, 0};
+    CityTransfer::Roster roster{acting};
+    GameCore::Definition::TargetTypeCollection types;
+    for (auto* name : {"TARGET_MY_CITY", "TARGET_CIVILIAN", "TARGET_TRADER", "TARGET_RELIGIOUS_UNIT",
+                       "TARGET_LOW_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT"}) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.size());
+        types.push_back(std::move(row));
+    }
+    AI::Targets targets;
+    targets.targetTypes = &types;
+    targets.relations = &f.placement.relations;
+    owner.external_targets = &targets;
+    AI::Military military;
+    AI::Control::Manager control;
+    AI::Tactical tactical;
+    owner.military_ai = &military;
+    owner.ai_control = &control;
+    owner.tactical_ai = &tactical;
+    owner.player_signals = std::make_unique<GameCore::Player::Signals>();
+    BT::Manager manager;
+    manager.Initialize(&owner);
+    owner.behavior_trees = &manager;
+    BT::BehaviorTree tree;
+    tree.Initialize(1, manager, false);
+    auto& node = tree.m_definitions.front();
+    node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_MOVE_ATTACK, {BT::OperationAttackUnitsData{}}};
+    auto& state = node.Data.get<BT::OperationAttackUnitsData>();
+    const auto update = [&] { return BT::OperationAttackUnits::Update(node.Data, owner, tree); };
+    const auto execute = [&] { BT::OperationAttackUnits::Execute(node.Data, tree, manager, owner); };
+    check(update() == BT_FAILURE, "missing operation");
+    auto& op = military.install(0x10003, owner);
+    tree.AssignOperation(&op);
+    state.EnemiesNear = true;
+    op.m_target.TargetType = AI::AiTargetType{4};
+    check(update() == BT_SUCCESS && state.EnemiesNear, "finished operation leaves the enemy flag alone");
+    op.m_target.TargetType = AI::AiTargetType{0};
+    op.m_target.Enemy = GameCore::PlayerTypes{-1};
+    op.m_target.Location = from;
+    auto& team = op.m_teams.emplace_back();
+    team.m_teamMembers = {UINT32_MAX, archer};
+    team.m_opPositions[1] = to;
+    team.m_opPositions[4] = from;
+    check(update() == BT_SUCCESS && !state.EnemiesNear, "no nearby enemies or control");
+    const auto boolean = BT::DataTypes::BOOL_DATA;
+    auto* flags = manager.EditBlackboard().GetList<bool>(boolean);
+    state.AlwaysRunning.Initialize(flags, int(boolean), flags->emplace(true));
+    check(update() == BT_RUNNING, "running without enemies");
+    team.m_hasEnemiesNear = true;
+    check(update() == BT_FAILURE && state.EnemiesNear, "enemy requires a controlled unit");
+    NpcUnit controlled{.controller = tree.GetControlId(), .record = &f.a.unit};
+    control.units.push_back(&controlled);
+    check(tree.UpdateNode(0, owner, node, tree.m_decisionStates[0]) == BT_RUNNING, "unit attack leaf dispatch");
+
+    f.a.context.player_human = f.a.context.unit_human = false;
+    f.a.move.attacks_remaining = 1;
+    f.grants.occupants.AddUnit({0, archer}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({barbarian, warrior}, to, 0, f.grid);
+    std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
+    AI::Planning::Instance planner;
+    planner.bindPlacement(f.a.unit, f.grants, f.placement, plots);
+    AI::AiTarget victim;
+    victim.TargetType = AI::AiTargetType{4};
+    victim.TargetId = UnitLifetime::GetComponentID(f.d.unit);
+    victim.Location = to;
+    auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
+    list.push_back(victim);
+    planner.Initialize(&f.a.unit, targets, 0);
+    planner.Execute();
+    planner.AddReachablePosition(from, from, 1, FixedPointT<8>{2}, true);
+    const auto* preview = planner.TargetInfo(victim.TargetId, victim.TargetType);
+    check(preview && preview->NumAttackPositions == 1, "one reachable ranged position");
+    planner.DoCombatSimulations();
+    check(preview->ExpectedDamage[0] > 0 && !preview->ExpectedSelfDamage[0] &&
+          preview->ExpectedReturnDamage[0] > 0 && preview->ExpectedTargetReturnDamage[0] > 0 &&
+          f.gameplay.calls == 601, "ranged preview and melee reply consume no gameplay draws");
+    f.d.unit.operations.delayed_death = true;
+    planner.DoCombatSimulations();
+    check(!preview->ExpectedDamage[0] && !preview->ExpectedReturnDamage[0], "dying target clears previews");
+    f.d.unit.operations.delayed_death = false;
+    planner.DoCombatSimulations();
+    f.a.unit.SetAiPlanner(&planner);
+    GameCore::Unit::Manager lifetime{f.cities};
+    FormationCommands::State formations{lifetime, {}, [&](GameCore::Unit::Instance& u) -> auto& {
+        check(&u == &f.a.unit, "unit attack actor");
+        return f.a.manager;
+    }, {}};
+    GameCore::XP2::Unit::Commands::Manager commands;
+    commands.worlds.formation = &formations;
+    game.commands = &commands;
+    tactical.bindTurn(owner, {archer});
+    config.level = Initialization::major;
+    check(update() == BT_FAILURE, "major unit orders remain external");
+    execute();
+    config.level = Initialization::barbarian;
+    config.status = 3;
+    execute();
+    config.status = 1;
+    team.m_hasEnemiesNear = false;
+    execute();
+    team.m_newTeamMembers = {archer};
+    f.a.group.formation.members.push_back(9);
+    execute();
+    f.a.group.formation.members.pop_back();
+    f.a.move.bombard_combat = 25;
+    execute();
+    f.a.move.bombard_combat = 0;
+    auto& target = *list.begin();
+    target.Location = {from.x + 3, from.y};
+    execute();
+    target.Location = to;
+    op.m_target.Enemy = GameCore::PlayerTypes{1};
+    execute();
+    op.m_target.Enemy = GameCore::PlayerTypes{-1};
+    state.NearbyUnits.Initialize(flags, int(boolean), flags->emplace(false));
+    team.m_opPositions[4] = to;
+    execute();
+    state.LineOfMarch.Initialize(flags, int(boolean), flags->emplace(false));
+    state.NearTarget.Initialize(flags, int(boolean), flags->emplace(true));
+    team.m_opPositions[1] = {to.x + 4, to.y};
+    target.TargetRange = 0;
+    execute();
+    check(tactical.usedUnits().empty() && f.a.move.CanMove() && !f.d.unit.health.damage &&
+          f.gameplay.calls == 601, "scope, readiness, formation, opponent, movement, march and radius gates");
+    if (nearby) {
+        flags->at(state.NearbyUnits.Index()) = true;
+        std::ranges::fill(f.placement.relations.war_types, -1);
+        execute();
+        check(f.a.move.CanMove() && f.gameplay.calls == 601, "unnamed opponent requires war");
+        op.m_target.Enemy = GameCore::PlayerTypes{barbarian};
+        std::ranges::fill(f.placement.relations.war_types, 0);
+    } else {
+        target.TargetRange = 1;
+        config.level = Religion::minor_level;
+    }
+    state.AllowUnequalAttacks.Initialize(flags, int(boolean), flags->emplace(true));
+    tree.m_actionStates[0] = update();
+    tree.DoGameCoreActions(tree.m_requestPriority);
+    check(f.d.unit.health.damage == 29 && f.gameplay.calls == 602 && f.gameplay.seed == 0x0b018ff3 &&
+          !f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && tactical.usedUnits() == GameCore::IdList{archer, archer},
+          "new recruit attacks nearby or at inclusive target range with one gameplay draw");
+    f.a.unit.SetAiPlanner(nullptr);
+    game.commands = nullptr;
+    owner.tactical_ai = nullptr;
+    owner.external_targets = nullptr;
 }
 
 void operation_district() {
@@ -2252,6 +2418,8 @@ int main() {
         targeting();
         experience();
         generation();
+        operation_units(true);
+        operation_units(false);
         member_bindings();
         versus_type();
         dispatch();

@@ -124,6 +124,7 @@ void Instance::SetupTargets(const Targets& targets) {
     civilian_ = resolve("TARGET_CIVILIAN");
     religious_ = resolve("TARGET_RELIGIOUS_UNIT");
     trader_ = resolve("TARGET_TRADER");
+    lowPriority_ = resolve("TARGET_LOW_PRIORITY_UNIT");
     highPriority_ = resolve("TARGET_HIGH_PRIORITY_UNIT");
     combatDistrict_ = resolve("TARGET_ENEMY_COMBAT_DISTRICT");
     m_availableTargets.reserve(count);
@@ -479,40 +480,55 @@ void Instance::DoCombatSimulations() {
     using Simulation::RangedOperations::Slot;
     for (auto& target : m_availableTargets) {
         const int count = target.NumAttackPositions;
-        if (!count || target.TargetType != combatDistrict_) continue;
+        if (!count) continue;
         for (int i = 0; i < count; ++i) {
             target.ExpectedDamage[i] = target.ExpectedSelfDamage[i] = 0;
             target.ExpectedReturnDamage[i] = target.ExpectedTargetReturnDamage[i] = 0;
             target.IsKillAttack[i] = false;
         }
-        auto* district = districts_->EditDistrict(target.TargetId);
-        if (!district || !district->GetCombat()) continue;
+        const auto type = target.TargetType;
+        const bool unitTarget = type >= civilian_ && type <= highPriority_;
+        const auto* unit = unitTarget ? targetUnit(*grants_, target.TargetId) : nullptr;
+        if (unitTarget && (!unit || unit->operations.IsDelayedDeath())) continue;
+        auto* district = !unitTarget && type == combatDistrict_ && districts_
+            ? districts_->EditDistrict(target.TargetId) : nullptr;
+        if (!unitTarget && (!district || !district->GetCombat())) continue;
         const auto* registry = grants_->game.operations;
         if (!registry && grants_->game.components)
             registry = Simulation::UnitOperations::Registry::Get(*grants_->game.components);
         using Unit::Operations::RangeAttack;
         const auto* handler = registry ? dynamic_cast<const RangeAttack*>(
             registry->GetHandlerFromHash(RangeAttack::GetOperationHash())) : nullptr;
-        if (!handler) throw std::logic_error("district previews require a registered combat manager");
+        if (!handler) throw std::logic_error("combat previews require a registered combat manager");
         auto& combat = handler->world;
         auto& attacker = combat.actor(movementUnit());
-        const auto& site = combat.placement(attacker).plot(district->GetLocation(placement_->map)).district;
-        if (!site) continue;
-        auto& defender = combat.district(*site);
-        auto& hitPoints = *district->GetCombat();
-        const auto garrison = Simulation::Defense::garrison;
-        const int left = hitPoints.GetMaxDamage(garrison, defender.damage.outer_max) - hitPoints.GetDamage(garrison);
+        Combat::Results results;
+        results.SetUnit(Slot::attacker, &attacker);
+        int left;
+        if (unit) {
+            const auto& moving = grants_->players.at(unit->GetOwner()).movement.units.at(unit->GetID());
+            results.SetUnit(Slot::defender, &combat.actor(moving));
+            left = unit->health.max_damage - unit->health.damage;
+        } else {
+            const auto& site = combat.placement(attacker).plot(district->GetLocation(placement_->map)).district;
+            if (!site) continue;
+            auto& defender = combat.district(*site);
+            results.SetDistrict(Slot::defender, &defender);
+            const auto& hitPoints = *district->GetCombat();
+            const auto garrison = Simulation::Defense::garrison;
+            left = hitPoints.GetMaxDamage(garrison, defender.damage.outer_max) - hitPoints.GetDamage(garrison);
+        }
         const auto preview = [&](Combat::Results& results, PlotCoord location) {
             results.SetLocation(location);
             Combat::Manager::SetCombatTypeFromMembers(&results);
             combat.AddSupportMembers(&results, 0x40);
             combat.GenerateCombatResults(results, nullptr, true);
         };
-        Combat::Results results;
-        results.SetUnit(Slot::attacker, &attacker);
-        results.SetDistrict(Slot::defender, &defender);
         preview(results, target.TargetLocation);
-        const int damage = std::max(results.GetDamageTo(Slot::defender), results.GetDefenseDamageTo(Slot::defender));
+        int damage = std::max(results.GetDamageTo(Slot::defender), results.GetDefenseDamageTo(Slot::defender));
+        if (type == trader_ || type == civilian_) damage = 150;
+        if (results.GetType() != Simulation::RangedOperations::Type::religious &&
+            (type == trader_ || type == religious_)) damage = int(float(left) * 1.5f);
         const int self = results.GetDamageTo(Slot::attacker);
         if (damage > left) m_hasKill = true;
         for (int i = 0; i < count; ++i) {
@@ -520,18 +536,26 @@ void Instance::DoCombatSimulations() {
             target.ExpectedSelfDamage[i] = self;
             target.IsKillAttack[i] = damage >= left;
         }
-        const auto* city = district->GetCity(*districts_);
-        if (!city) continue;
-        const auto defenses = districts_->city_defenses ? districts_->city_defenses(*city) : Simulation::CityDefenses{};
-        const int outer = city->turn.combat.GetOuterDefenseHitPoints(defenses, city->buildings);
-        if (!hitPoints.GetAttackStrength(false, outer, defenses.max_ranged_strength_trained, city->turn.combat)) continue;
+        if ((type == religious_ && m_unit->GetReligion().GetReligiousStrength(movementUnit()) > 0) ||
+            (type >= lowPriority_ && type <= highPriority_)) {
+            results.SetUnit(Slot::attacker, results.GetUnit(Slot::defender));
+        } else {
+            if (!district) continue;
+            const auto* city = district->GetCity(*districts_);
+            if (!city) continue;
+            const auto defenses = districts_->city_defenses ? districts_->city_defenses(*city) : Simulation::CityDefenses{};
+            const int outer = city->turn.combat.GetOuterDefenseHitPoints(defenses, city->buildings);
+            if (!district->GetCombat()->GetAttackStrength(false, outer, defenses.max_ranged_strength_trained,
+                                                         city->turn.combat)) continue;
+            results.SetUnit(Slot::attacker, nullptr);
+            results.SetDistrict(Slot::attacker, results.GetDistrict(Slot::defender));
+            results.SetDistrict(Slot::defender, nullptr);
+        }
+        results.SetUnit(Slot::defender, &attacker);
         for (int i = 0; i < count; ++i) {
-            Combat::Results reply;
-            reply.SetDistrict(Slot::attacker, &defender);
-            reply.SetUnit(Slot::defender, &attacker);
-            preview(reply, target.AttackPositions[i]);
-            target.ExpectedReturnDamage[i] = reply.GetDamageTo(Slot::defender);
-            target.ExpectedTargetReturnDamage[i] = reply.GetDamageTo(Slot::attacker);
+            preview(results, target.AttackPositions[i]);
+            target.ExpectedReturnDamage[i] = results.GetDamageTo(Slot::defender);
+            target.ExpectedTargetReturnDamage[i] = results.GetDamageTo(Slot::attacker);
         }
     }
 }
@@ -541,8 +565,6 @@ void Instance::bindCombat(const Game::DiplomaticRelations& diplomacy, const Simu
     districts_ = &districts;
 }
 
-namespace {
-
 // CManager::GetUnit uses the valid player and its recycled unit slot.
 const Unit::Instance* targetUnit(Simulation::Initialization::StartingGrants& grants, const Player::ComponentID& id) {
     if (!id.IsValid() || unsigned(id.GetPlayer()) >= grants.game.players.size() ||
@@ -550,8 +572,6 @@ const Unit::Instance* targetUnit(Simulation::Initialization::StartingGrants& gra
     auto player = grants.players.find(id.GetPlayer());
     return player == grants.players.end() ? nullptr : player->second.FindByID(id.GetID());
 }
-
-} // namespace
 
 // Linux XP2 RVA 0x21b8200
 void Instance::AddReachablePosition(const PlotCoord& location, const PlotCoord& parent, unsigned numTurns, FixedPointT<8> movesRemaining, bool combatOnly) {

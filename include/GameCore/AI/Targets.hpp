@@ -92,6 +92,7 @@ private:
     friend struct TargetsTest;
     friend class Tactical;
     friend class BehaviorTree::OperationAttackCityNode;
+    friend class BehaviorTree::OperationAttackUnits;
     friend class Operation::OperationTeam;
     friend class Operation::Operation;
     AiTargetType resolve(const char* name) const;

@@ -3848,6 +3848,15 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         data.DamagePercentage.Release();
         break;
     }
+    case NT_OPERATION_MOVE_ATTACK: {
+        auto& data = get<OperationAttackUnitsData>();
+        data.NearbyUnits.Release();
+        data.LineOfMarch.Release();
+        data.AllowUnequalAttacks.Release();
+        data.AlwaysRunning.Release();
+        data.NearTarget.Release();
+        break;
+    }
     case NT_OPERATION_MOVE: {
         auto& data = get<OperationMoveData>();
         data.MovePosition.Release();

@@ -8,6 +8,8 @@
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/Unit/Operations/Movement.hpp"
+#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
+#include "GameCore/Unit/Operations/ReligiousActions.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 
 namespace GameCore::AI {
@@ -9611,8 +9613,9 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
     orders.clear();
     orders.resize(units.size());
     struct TargetInfo {
-        PlotCoord location;
+        PlotCoord location = PlotCoord::Default();
         int threshold{}, damage{};
+        bool capture{}, religious{}, barbarian{}, plunder{};
         std::vector<int> assigned;
         bool contains(int i) const { return std::find(assigned.begin(), assigned.end(), i) != assigned.end(); }
     };
@@ -9628,7 +9631,8 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
     goals.reserve(targets.size());
     std::vector<Position> positions;
     auto& grants = *m_pPlayer->game->grants;
-    const auto* sites = m_pPlayer->GetTargets().sites_;
+    const auto& definitions = m_pPlayer->GetTargets();
+    const auto* sites = definitions.sites_;
     const auto& map = *m_pPlayer->game->map;
     const auto& movers = m_pPlayer->GetUnits()->movement.units;
     const auto scale = FixedPointT<8>(1.1f);
@@ -9636,20 +9640,34 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
     for (const auto& target : targets) {
         ++targetIndex;
         auto& goal = goals.emplace_back();
-        if (target.TargetId.GetType() != 3 || !sites) continue;
-        auto* district = sites->EditDistrict(target.TargetId);
-        if (!district || !district->GetCombat()) continue;
-        auto* city = district->GetCity(*sites);
-        if (!city) continue;
-        const auto defenses = sites->city_defenses ? sites->city_defenses(*city) : Simulation::CityDefenses{};
-        auto& combat = *district->GetCombat();
-        const int outer = city->turn.combat.GetOuterDefenseHitPoints(defenses, city->buildings);
-        if (!combat.CanAttack(outer, defenses.max_ranged_strength_trained, city->turn.combat) &&
-            !district->IsCityCenter(*sites)) continue;
-        const int maximum = combat.GetMaxDamage(Simulation::Defense::garrison, outer);
-        goal.threshold = FixedPointT<8>::AsInt(int(unsigned(scale.raw) * unsigned(maximum))) -
-                         combat.GetDamage(Simulation::Defense::garrison);
-        goal.location = district->GetLocation(map);
+        const bool priority = target.TargetType == definitions.resolve("TARGET_HIGH_PRIORITY_UNIT");
+        if (target.TargetId.GetType() == 1) {
+            // A vanished unit leaves the default goal in the planner lookup at 0x219ddd0.
+            if (const auto* victim = Planning::targetUnit(grants, target.TargetId)) {
+                goal.threshold = FixedPointT<8>::AsInt(int(unsigned(scale.raw) * unsigned(victim->health.max_damage))) -
+                                 victim->health.damage;
+                goal.location = victim->GetLocation();
+                goal.plunder = target.TargetType == definitions.resolve("TARGET_TRADER");
+                goal.capture = goal.plunder || target.TargetType == definitions.resolve("TARGET_CIVILIAN");
+                goal.religious = target.TargetType == definitions.resolve("TARGET_RELIGIOUS_UNIT");
+                goal.barbarian = victim->health.barbarian;
+            }
+        } else {
+            if (target.TargetId.GetType() != 3 || !sites) continue;
+            auto* district = sites->EditDistrict(target.TargetId);
+            if (!district || !district->GetCombat()) continue;
+            auto* city = district->GetCity(*sites);
+            if (!city) continue;
+            const auto defenses = sites->city_defenses ? sites->city_defenses(*city) : Simulation::CityDefenses{};
+            auto& combat = *district->GetCombat();
+            const int outer = city->turn.combat.GetOuterDefenseHitPoints(defenses, city->buildings);
+            if (!combat.CanAttack(outer, defenses.max_ranged_strength_trained, city->turn.combat) &&
+                !district->IsCityCenter(*sites)) continue;
+            const int maximum = combat.GetMaxDamage(Simulation::Defense::garrison, outer);
+            goal.threshold = FixedPointT<8>::AsInt(int(unsigned(scale.raw) * unsigned(maximum))) -
+                             combat.GetDamage(Simulation::Defense::garrison);
+            goal.location = district->GetLocation(map);
+        }
         int index = 0;
         for (auto* unit : units) {
             const auto& moving = movers.at(unit->GetID());
@@ -9664,7 +9682,7 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
             const auto layer = unit->GetLocationLayer(grants.occupants);
             for (int k = 0; k < info->NumAttackPositions; ++k) {
                 const int cost = info->ExpectedSelfDamage[k] + info->ExpectedReturnDamage[k];
-                if (!unit->health.max_melee_trained &&
+                if (!priority && !unit->health.max_melee_trained &&
                     ((mustBeEqualAttack && cost > info->ExpectedDamage[k] + info->ExpectedTargetReturnDamage[k]) ||
                      (maximizeSurvival && cost > unit->health.max_damage - unit->health.damage))) continue;
                 const int turn = info->AttackTurn[k];
@@ -9706,6 +9724,7 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
             const bool enough = goal.damage >= goal.threshold;
             if (goal.contains(i)) return attack.damage / attack.turn + (enough ? 100 : 0);
             attack.profit = enough ? 100 - goal.damage + goal.threshold : attack.damage / attack.turn;
+            if (goal.barbarian) attack.profit = int(float(attack.profit) * 0.8f);
             best = std::max(best, attack.profit);
         }
         return best;
@@ -9761,6 +9780,10 @@ void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, c
             order.AttackPosition = attack.turn == 1 ? goals[attack.target].location : PlotCoord::Default();
             order.MoveIndex = 1;
             order.MyDamage = units[i]->health.damage;
+            const auto& goal = goals[attack.target];
+            order.TargetIsReligious = goal.religious;
+            order.TargetMustBeCaptured = goal.capture;
+            order.TargetMustBePlundered = goal.plunder;
             break;
         }
     }
@@ -10309,7 +10332,14 @@ void Tactical::ExecuteAttack(const GameCore::AI::CombatOrderVector & orders) {
             rules.GetFriendlyUnitsOfTypeCount(occupants, false)) continue;
         manager.Add(Unit::Operations::MoveTo::MakeRequest(manager.context, p.x, p.y, 0));
     }
-    const auto finish = [&](Unit::Instance& unit) {
+    const auto finish = [&](Unit::Instance& unit, const CombatOrders& order) {
+        const auto command = [&](const Unit::Commands::Request& request) {
+            Simulation::UnitCommands::Actor actor{game.commands->worlds.formation->operations(unit),
+                                                   unit, nullptr, &game.processor};
+            if (game.commands->CanStart(actor, request, false, nullptr)) game.commands->Start(actor, request);
+        };
+        if (order.TargetMustBePlundered) command(Unit::Commands::PlunderTradeRoute::MakeRequest(*game.commands));
+        if (order.TargetIsReligious) command(Unit::Commands::CondemnHeretic::MakeRequest(*game.commands));
         game.commands->worlds.formation->lifetime.FinishMoves(unit);
         player.roster->manager.SetProcessedTurn(unit.GetID(), true);
         RemoveUnitFromTurnList(unit.GetID());
@@ -10332,7 +10362,7 @@ void Tactical::ExecuteAttack(const GameCore::AI::CombatOrderVector & orders) {
                 if (Unit::Operations::RangeAttack::MakeRequest(*manager.context.registry, order.AttackPosition, request))
                     manager.Add(request);
             }
-            finish(*unit);
+            finish(*unit, order);
         }
     }
     for (const auto& order : orders) {
@@ -10346,7 +10376,7 @@ void Tactical::ExecuteAttack(const GameCore::AI::CombatOrderVector & orders) {
                 manager.Add(request);
             }
         }
-        finish(*unit);
+        finish(*unit, order);
     }
 }
 
