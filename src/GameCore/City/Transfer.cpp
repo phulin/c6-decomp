@@ -1,5 +1,8 @@
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "Serialization/GameStream.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -2667,9 +2670,20 @@ void Diplomatic::InitializeLists(const GameCore::Player::Instance * player) {
     m_warEndedSignal.Unsubscribe();
     m_denouncementHandle.Unsubscribe();
     m_denouncementEndedHandle.Unsubscribe();
-    if (!GlobalAi::HasAiPersonality(player) ||
-        player->GetLevel(game.config) == Simulation::Initialization::barbarian ||
-        game.config.IsWorldBuilderEditor()) return;
+    if (player->GetLevel(game.config) == Simulation::Initialization::barbarian ||
+        !GlobalAi::HasAiPersonality(player)) return;
+    if (Context::Globals::GetDefinitions()) {
+        const auto leader = GlobalAi::GetLeaderType(player);
+        if (leader == LeaderTypes{-1}) {
+            EditDiplomaticPreferences().assign(Definitions::GetDiplomaticActionDefinitions().GetCount(), 0);
+        } else if (auto* active = Context::Globals::GetGame(); active && active->HasGlobalAi()) {
+            const auto* row = Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader));
+            active->GetGlobalAi().GetDiploActionHandler().ExecuteLeaderQuery(
+                EditDiplomaticPreferences(), row->GetLeaderType(),
+                CivilizationTypes{player->GetCivilizationType(game.config)}, HandicapTypes{player->difficulty});
+        }
+    }
+    if (game.config.IsWorldBuilderEditor()) return;
     m_metPlayerSignal = game.GetSignals().players_met.SubscribeHandle(
         [this, &game](int first, int second) {
             OnHasMet(&game.players.at(first), &game.players.at(second));
@@ -3932,10 +3946,19 @@ void Diplomatic::Initialize(GameCore::Player::Instance * pPlayer) {
     m_bestPotentialFriend.m_value = PlayerTypes{-1};
     auto& states = m_diplomaticStates.m_value;
     states.Initialize(64);
+    m_partnerActionPreference.edit().clear();
+    m_partnerActionPreference.edit().resize(64);
+    m_partnerActionWorth.edit().clear();
+    m_partnerActionWorth.edit().resize(64);
     const auto* context = Context::Globals::GetContext();
     if (!pPlayer->game || !context || &context->stream.game != pPlayer->game) return;
-    for (int i = 0; i < 64; ++i)
+    for (int i = 0; i < 64; ++i) {
         states[i].Initialize(GetPlayerId(), PlayerTypes{i}, true);
+        if (Context::Globals::GetDefinitions()) {
+            m_partnerActionPreference.edit()[i].Reset(0);
+            m_partnerActionWorth.edit()[i].Reset(FixedPoint{0});
+        }
+    }
     if (pPlayer->GetLevel(pPlayer->game->config) != Simulation::Initialization::barbarian &&
         GlobalAi::HasAiPersonality(pPlayer))
         InitializeLists(pPlayer);
@@ -5370,34 +5393,12 @@ void Diplomatic::AdjustAllianceCosts() {
     ::xp2::unimplemented(0x205fd60);
 }
 
-// XP2 pending 0x2060290
+// Linux XP2 RVA 0x2060290
 GameCore::AI::DiplomaticPreference Diplomatic::GetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
-    /* XP2 assembly
-    0x2060290: push   rbx
-    0x2060291: mov    ebx,edx
-    0x2060293: cmp    ebx,0xffffffff
-    0x2060296: je     20602ca
-    0x2060298: add    rdi,0x5fe0
-    0x206029f: movsxd rsi,esi
-    0x20602a2: call   1fb2940 <Types::Vector<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x20602a7: mov    rdi,rax
-    0x20602aa: mov    esi,ebx
-    0x20602ac: call   1e204e0 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>::operator[](int) const@plt>
-    0x20602b1: mov    eax,DWORD PTR [rax]
-    0x20602b3: xor    ecx,ecx
-    0x20602b5: cmp    eax,0x0
-    0x20602b8: setne  cl
-    0x20602bb: neg    ecx
-    0x20602bd: cmp    eax,0x0
-    0x20602c0: mov    eax,0x1
-    0x20602c5: cmovle eax,ecx
-    0x20602c8: pop    rbx
-    0x20602c9: ret
-    0x20602ca: mov    eax,0xffffffff
-    0x20602cf: pop    rbx
-    0x20602d0: ret
-    */
-    ::xp2::unimplemented(0x2060290);
+    if (action == DiplomaticActions{-1}) return DiplomaticPreference::DISFAVORED;
+    const int value = m_partnerActionPreference.m_value.at(static_cast<int>(opponent))[static_cast<int>(action)];
+    return value > 0 ? DiplomaticPreference::FAVORED :
+           value < 0 ? DiplomaticPreference::DISFAVORED : DiplomaticPreference::NEUTRAL;
 }
 
 // XP2 pending 0x20602e0
@@ -7205,126 +7206,30 @@ void Diplomatic::OnEmergencyAllianceStarted(GameCore::PlayerTypes target, GameCo
     ::xp2::unimplemented(0x2062670);
 }
 
-// XP2 pending 0x20628c0
+// Linux XP2 RVA 0x20628c0
 void Diplomatic::SetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::AI::DiplomaticPreference preference) {
-    /* XP2 assembly
-    0x20628c0: push   rbp
-    0x20628c1: push   r15
-    0x20628c3: push   r14
-    0x20628c5: push   r12
-    0x20628c7: push   rbx
-    0x20628c8: mov    ebx,edx
-    0x20628ca: mov    ebp,esi
-    0x20628cc: cmp    ecx,0xffffffff
-    0x20628cf: je     2062907
-    0x20628d1: test   ecx,ecx
-    0x20628d3: je     2062930
-    0x20628d5: cmp    ecx,0x1
-    0x20628d8: jne    20629d1
-    0x20628de: add    rdi,0x5fd0
-    0x20628e5: call   1e22220 <FAutoVariable<Types::Vector<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Diplomatic>::edit()@plt>
-    0x20628ea: movsxd rsi,ebp
-    0x20628ed: mov    rdi,rax
-    0x20628f0: call   1e19f50 <Types::Vector<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20628f5: mov    rdi,rax
-    0x20628f8: mov    esi,ebx
-    0x20628fa: call   1f58f40 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>::operator[](int)@plt>
-    0x20628ff: add    DWORD PTR [rax],0x1
-    0x2062902: jmp    20629d1
-    0x2062907: add    rdi,0x5fd0
-    0x206290e: call   1e22220 <FAutoVariable<Types::Vector<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Diplomatic>::edit()@plt>
-    0x2062913: movsxd rsi,ebp
-    0x2062916: mov    rdi,rax
-    0x2062919: call   1e19f50 <Types::Vector<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x206291e: mov    rdi,rax
-    0x2062921: mov    esi,ebx
-    0x2062923: call   1f58f40 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>::operator[](int)@plt>
-    0x2062928: add    DWORD PTR [rax],0xffffffff
-    0x206292b: jmp    20629d1
-    0x2062930: lea    r15,[rdi+0x5fd0]
-    0x2062937: add    rdi,0x5fe0
-    0x206293e: movsxd r14,ebp
-    0x2062941: mov    rsi,r14
-    0x2062944: call   1fb2940 <Types::Vector<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x2062949: mov    rdi,rax
-    0x206294c: mov    esi,ebx
-    0x206294e: call   1e204e0 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>::operator[](int) const@plt>
-    0x2062953: mov    r12d,DWORD PTR [rax]
-    0x2062956: mov    rdi,r15
-    0x2062959: call   1e22220 <FAutoVariable<Types::Vector<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Diplomatic>::edit()@plt>
-    0x206295e: mov    rdi,rax
-    0x2062961: mov    rsi,r14
-    0x2062964: call   1e19f50 <Types::Vector<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2062969: mov    rdi,rax
-    0x206296c: mov    esi,ebx
-    0x206296e: call   1f58f40 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>::operator[](int)@plt>
-    0x2062973: mov    ebp,DWORD PTR [rax]
-    0x2062975: cmp    r12d,0x0
-    0x2062979: jle    20629a4
-    0x206297b: xor    eax,eax
-    0x206297d: add    ebp,0xffffffff
-    0x2062980: cmovs  ebp,eax
-    0x2062983: mov    rdi,r15
-    0x2062986: call   1e22220 <FAutoVariable<Types::Vector<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Diplomatic>::edit()@plt>
-    0x206298b: mov    rdi,rax
-    0x206298e: mov    rsi,r14
-    0x2062991: call   1e19f50 <Types::Vector<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2062996: mov    rdi,rax
-    0x2062999: mov    esi,ebx
-    0x206299b: call   1f58f40 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>::operator[](int)@plt>
-    0x20629a0: mov    DWORD PTR [rax],ebp
-    0x20629a2: jmp    20629d1
-    0x20629a4: add    ebp,0x1
-    0x20629a7: mov    r12d,ebp
-    0x20629aa: sar    r12d,0x1f
-    0x20629ae: and    r12d,ebp
-    0x20629b1: mov    rdi,r15
-    0x20629b4: call   1e22220 <FAutoVariable<Types::Vector<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Diplomatic>::edit()@plt>
-    0x20629b9: mov    rdi,rax
-    0x20629bc: mov    rsi,r14
-    0x20629bf: call   1e19f50 <Types::Vector<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20629c4: mov    rdi,rax
-    0x20629c7: mov    esi,ebx
-    0x20629c9: call   1f58f40 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>::operator[](int)@plt>
-    0x20629ce: mov    DWORD PTR [rax],r12d
-    0x20629d1: pop    rbx
-    0x20629d2: pop    r12
-    0x20629d4: pop    r14
-    0x20629d6: pop    r15
-    0x20629d8: pop    rbp
-    0x20629d9: ret
-    */
-    ::xp2::unimplemented(0x20628c0);
+    const int i = static_cast<int>(opponent);
+    const int j = static_cast<int>(action);
+    switch (preference) {
+    case DiplomaticPreference::FAVORED:
+    case DiplomaticPreference::DISFAVORED: {
+        auto& value = m_partnerActionPreference.edit()[i][j];
+        value = static_cast<int>(static_cast<unsigned>(value) + static_cast<int>(preference));
+        break;
+    }
+    case DiplomaticPreference::NEUTRAL: {
+        const int previous = m_partnerActionPreference.m_value.at(i)[j];
+        auto& value = m_partnerActionPreference.edit()[i][j];
+        value = previous > 0 ? value - 1 : std::min(0, value + 1);
+        break;
+    }
+    }
 }
 
-// XP2 pending 0x20629e0
+// Linux XP2 RVA 0x20629e0
 void Diplomatic::ChangePartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::FixedPoint amount) {
-    /* XP2 assembly
-    0x20629e0: push   rbp
-    0x20629e1: push   r14
-    0x20629e3: push   rbx
-    0x20629e4: mov    r14,rcx
-    0x20629e7: mov    ebp,edx
-    0x20629e9: mov    ebx,esi
-    0x20629eb: cmp    ebp,0xffffffff
-    0x20629ee: je     2062a1c
-    0x20629f0: add    rdi,0x5ff8
-    0x20629f7: call   1e2f640 <FAutoVariable<Types::Vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Diplomatic>::edit()@plt>
-    0x20629fc: movsxd rsi,ebx
-    0x20629ff: mov    rdi,rax
-    0x2062a02: call   1ecdcf0 <Types::Vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2062a07: mov    rdi,rax
-    0x2062a0a: mov    esi,ebp
-    0x2062a0c: call   1f20360 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>::operator[](int)@plt>
-    0x2062a11: mov    rdi,rax
-    0x2062a14: mov    rsi,r14
-    0x2062a17: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x2062a1c: pop    rbx
-    0x2062a1d: pop    r14
-    0x2062a1f: pop    rbp
-    0x2062a20: ret
-    */
-    ::xp2::unimplemented(0x20629e0);
+    if (action != DiplomaticActions{-1})
+        m_partnerActionWorth.edit()[static_cast<int>(opponent)][static_cast<int>(action)] += amount;
 }
 
 // XP2 pending 0x2062a30
@@ -7864,38 +7769,10 @@ void Diplomatic::ChangeDealValue(GameCore::AI::DiplomaticActions action, GameCor
     ::xp2::unimplemented(0x2063230);
 }
 
-// XP2 pending 0x2063290
+// Linux XP2 RVA 0x2063290
 GameCore::FixedPoint Diplomatic::GetPartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
-    /* XP2 assembly
-    0x2063290: push   rbp
-    0x2063291: push   rbx
-    0x2063292: push   rax
-    0x2063293: mov    ebp,ecx
-    0x2063295: mov    rbx,rdi
-    0x2063298: cmp    ebp,0xffffffff
-    0x206329b: je     20632c9
-    0x206329d: add    rsi,0x6008
-    0x20632a4: movsxd rax,edx
-    0x20632a7: mov    rdi,rsi
-    0x20632aa: mov    rsi,rax
-    0x20632ad: call   1e17770 <Types::Vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x20632b2: mov    rdi,rax
-    0x20632b5: mov    esi,ebp
-    0x20632b7: call   1f321a0 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction>, &GameCore::Definitions::GetDiplomaticActionDefinitions, void>::operator[](int) const@plt>
-    0x20632bc: mov    rdi,rbx
-    0x20632bf: mov    rsi,rax
-    0x20632c2: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20632c7: jmp    20632d3
-    0x20632c9: xor    esi,esi
-    0x20632cb: mov    rdi,rbx
-    0x20632ce: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20632d3: mov    rax,rbx
-    0x20632d6: add    rsp,0x8
-    0x20632da: pop    rbx
-    0x20632db: pop    rbp
-    0x20632dc: ret
-    */
-    ::xp2::unimplemented(0x2063290);
+    if (action == DiplomaticActions{-1}) return FixedPoint{0};
+    return m_partnerActionWorth.m_value.at(static_cast<int>(opponent))[static_cast<int>(action)];
 }
 
 // XP2 pending 0x20632e0
@@ -13925,37 +13802,12 @@ void Diplomatic::ProcessActionResult(const GameCore::Diplomacy::Action::Instance
     ::xp2::unimplemented(0x2069740);
 }
 
-// XP2 pending 0x206d9b0
+// Linux XP2 RVA 0x206d9b0
 GameCore::AI::DiplomaticPreference Diplomatic::GetActionDesirability(GameCore::AI::DiplomaticActions action) const {
-    /* XP2 assembly
-    0x206d9b0: push   r14
-    0x206d9b2: push   rbx
-    0x206d9b3: push   rax
-    0x206d9b4: mov    rbx,rdi
-    0x206d9b7: cmp    esi,0xffffffff
-    0x206d9ba: je     206d9f0
-    0x206d9bc: add    rbx,0x5fb8
-    0x206d9c3: movsxd r14,esi
-    0x206d9c6: mov    rdi,rbx
-    0x206d9c9: mov    rsi,r14
-    0x206d9cc: call   1f83530 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x206d9d1: mov    rcx,rax
-    0x206d9d4: mov    eax,0x1
-    0x206d9d9: cmp    DWORD PTR [rcx],0x0
-    0x206d9dc: jg     206d9f2
-    0x206d9de: mov    rdi,rbx
-    0x206d9e1: mov    rsi,r14
-    0x206d9e4: call   1f83530 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x206d9e9: mov    eax,DWORD PTR [rax]
-    0x206d9eb: sar    eax,0x1f
-    0x206d9ee: jmp    206d9f2
-    0x206d9f0: xor    eax,eax
-    0x206d9f2: add    rsp,0x8
-    0x206d9f6: pop    rbx
-    0x206d9f7: pop    r14
-    0x206d9f9: ret
-    */
-    ::xp2::unimplemented(0x206d9b0);
+    if (action == DiplomaticActions{-1}) return DiplomaticPreference::NEUTRAL;
+    const int value = m_actionPreference.m_value.at(static_cast<int>(action));
+    return value > 0 ? DiplomaticPreference::FAVORED :
+           value < 0 ? DiplomaticPreference::DISFAVORED : DiplomaticPreference::NEUTRAL;
 }
 
 // Linux XP2 RVA 0x206dcd0
@@ -14109,13 +13961,9 @@ AllianceIndexType<DiplomaticPreference> & Diplomatic::EditAlliancePreferences() 
     ::xp2::unimplemented(0x2112e60);
 }
 
-// XP2 pending 0x2112ed0
-std::vector<int> & Diplomatic::EditDiplomaticPreferences() {
-    /* XP2 assembly
-    0x2112ed0: add    rdi,0x5fa8
-    0x2112ed7: jmp    1dff5e0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Diplomatic>::edit()@plt>
-    */
-    ::xp2::unimplemented(0x2112ed0);
+// Linux XP2 RVA 0x2112ed0
+Diplomatic::Preferences& Diplomatic::EditDiplomaticPreferences() {
+    return m_actionPreference.edit();
 }
 
 // XP2 pending 0x2c70430

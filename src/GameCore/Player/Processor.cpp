@@ -19,6 +19,7 @@
 #include "GameCore/Definition/AiOperationType.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -2858,13 +2859,9 @@ Lists::Handler<int>& GlobalAi::GetDiploActionHandler() {
     return m_favoredDiploActionQuery;
 }
 
-// XP2 pending 0x208e540
+// Linux XP2 RVA 0x208e540
 GameCore::AI::DiplomaticActionEvaluators & GlobalAi::GetDiplomaticActionEvaluators() {
-    /* XP2 assembly
-    0x208e540: mov    rax,QWORD PTR [rdi+0x3e0]
-    0x208e547: ret
-    */
-    ::xp2::unimplemented(0x208e540);
+    return *m_diplomaticActionEvaluators;
 }
 
 // XP2 pending 0x208ebb0
@@ -5018,6 +5015,8 @@ void GlobalAi::Initialize() {
         m_diplomaticSupport.Initialize();
         m_operationsSupport.Initialize();
         m_victorySupport.Initialize();
+        m_diplomaticActionEvaluators = std::make_unique<DiplomaticActionEvaluators>();
+        m_diplomaticActionEvaluators->Initialize();
         const auto yields = Definitions::GetYieldDefinitions().GetCount();
         m_yieldAdvantage.edit().assign(yields, FixedPoint{});
         m_yieldError.edit().assign(yields, FixedPoint{});
@@ -5052,12 +5051,12 @@ void GlobalAi::Initialize() {
             auto preferences = [](Preferences& handler, const auto& rows, const char* table, const char* column,
                                   Preferences::LISTFUNC retrieve) {
                 handler.Initialize(table, column, table, 0,
-                    // Linux XP2 RVA 0x20fd760 0x20fdbf0
+                    // Linux XP2 RVA 0x20fd760 0x20fdbf0 0x20fec00
                     [&rows] { return rows.GetCount(); },
-                    // Linux XP2 RVA 0x20fd860 0x20fdcf0
+                    // Linux XP2 RVA 0x20fd860 0x20fdcf0 0x20fed00
                     [&rows](int row) { return rows.AtRow(row)->GetCollectionIndex(); },
                     [](Preferences::LIST&) {},
-                    // Linux XP2 RVA 0x20fd9f0 0x20fde80
+                    // Linux XP2 RVA 0x20fd9f0 0x20fde80 0x20fee90
                     [](Database::IDatabaseQuery1* query, int& value, bool remove) {
                         value = static_cast<int>(static_cast<unsigned>(value) +
                             (Lists::GetQueryVal<bool>(query) != remove ? 1u : -1u));
@@ -5094,6 +5093,11 @@ void GlobalAi::Initialize() {
                 [](Player::Instance& player) -> auto& {
                     return player.GetGrandStrategicAI().GetCityPlanner().GetSettlePreferences();
                 });
+
+            preferences(m_favoredDiploActionQuery, Definitions::GetDiplomaticActionDefinitions(),
+                "DiplomaticActions", "DiplomaticActionType",
+                // Linux XP2 RVA 0x20fef70
+                [](Player::Instance& player) -> auto& { return player.GetDiplomaticAI().EditDiplomaticPreferences(); });
 
             const auto& names = Definitions::GetBoostNameDefinitions();
             const auto& handlers = Definitions::GetBoostHandlerDefinitions();
@@ -5159,6 +5163,7 @@ void GlobalAi::Initialize() {
         m_victorySupport.Uninitialize();
         m_operationsSupport.Uninitialize();
         m_diplomaticSupport.Uninitialize();
+        m_diplomaticActionEvaluators.reset();
         indices = {};
         m_citySettlementQuery = {};
         m_favoredTechQuery = {};
@@ -5166,6 +5171,7 @@ void GlobalAi::Initialize() {
         m_victoryStrategyQuery = {};
         m_citySpecializationQuery = {};
         m_cityTriggersQuery = {};
+        m_favoredDiploActionQuery = {};
         m_favoredWonderQuery = {};
         m_favoredDistrictQuery = {};
         m_citySiteQuery = {};
@@ -6275,6 +6281,10 @@ void GlobalAi::Uninitialize() {
     m_victorySupport.Uninitialize();
     m_diplomaticSupport.Uninitialize();
     job_list.clear();
+    if (m_diplomaticActionEvaluators) {
+        m_diplomaticActionEvaluators->Uninitialize();
+        m_diplomaticActionEvaluators.reset();
+    }
     // XP2 resets only this subset, leaving list queries alive until destruction.
     m_favoredCivicQuery.Uninitialize();
     m_favoredPolicyQuery.Uninitialize();

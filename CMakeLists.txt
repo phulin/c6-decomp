@@ -92,6 +92,12 @@ if(C6_CHECKS)
     c6_check(city_state GameCore/City/Instance)
     c6_check(city_stream Serialization/CityStream)
     c6_check(city_transfer GameCore/City/Transfer)
+    target_sources(check_city_transfer PRIVATE
+        tests/GameCore/AI/DiplomaticActionEvaluators.cpp
+        tests/GameCore/AI/MakeAllianceEvaluator.cpp
+        tests/GameCore/AI/OpenBordersEvaluator.cpp
+        tests/GameCore/AI/ProposeDealEvaluator.cpp
+        tests/GameCore/AI/ProposePeaceEvaluator.cpp)
     c6_check(city_turn GameCore/City/Turn)
     c6_check(city_yield GameCore/City/Yields)
     c6_check(civics GameCore/Player/Culture)

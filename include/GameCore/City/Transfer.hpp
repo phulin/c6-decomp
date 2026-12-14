@@ -157,6 +157,14 @@ private:
     FAutoVariable<::Types::InlineVector<Scores, 5>, Diplomatic> m_visibleScores; // 0x4b8
     FAutoVariable<ActionEvalVector, Diplomatic> m_diploActionEvaluator; // 0xac0
     FAutoVariable<StateVector, Diplomatic> m_diplomaticStates; // 0x2d28
+    using Preferences = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    template<class T>
+    using PartnerActions = ::Types::Vector<
+        IndexList<T, Definition::DiplomaticActionCollection, &Definitions::GetDiplomaticActionDefinitions>,
+        ::Types::LinearAlloc::Default<1, 0>>;
+    FAutoVariable<Preferences, Diplomatic> m_actionPreference; // 0x5fa8
+    FAutoVariable<PartnerActions<int>, Diplomatic> m_partnerActionPreference; // 0x5fd0
+    FAutoVariable<PartnerActions<FixedPoint>, Diplomatic> m_partnerActionWorth; // 0x5ff8
     FAutoVariable<int, Diplomatic> m_numMajorsMet; // 0x6068
     FAutoVariable<::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_playerThreats; // 0x6080
     FAutoVariable<::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>, Diplomatic> m_playerMajorThreats; // 0x60a8
@@ -201,7 +209,6 @@ public:
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     // XP2 declaration 0x205fd60
     void AdjustAllianceCosts();
-    // XP2 declaration 0x2060290
     GameCore::AI::DiplomaticPreference GetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const;
     // XP2 declaration 0x20602e0
     void LogDiplomaticScores();
@@ -242,9 +249,7 @@ public:
     void OnEmergencyAllianceOffered(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn);
     // XP2 declaration 0x2062670
     void OnEmergencyAllianceStarted(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn);
-    // XP2 declaration 0x20628c0
     void SetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::AI::DiplomaticPreference preference);
-    // XP2 declaration 0x20629e0
     void ChangePartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::FixedPoint amount);
     // XP2 declaration 0x2062a30
     void OnEmergencyAllianceEnded(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn);
@@ -262,7 +267,6 @@ public:
     GameCore::FixedPoint DealValue(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes opponent) const;
     // XP2 declaration 0x2063230
     void ChangeDealValue(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes opponent, GameCore::FixedPoint value);
-    // XP2 declaration 0x2063290
     GameCore::FixedPoint GetPartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const;
     // XP2 declaration 0x20632e0
     bool GetPartnerActionClosed(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const;
@@ -316,7 +320,6 @@ public:
     GameCore::Diplomacy::Deal::ProposalAction ProcessAction(const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eFromPlayer);
     // XP2 declaration 0x2069740
     void ProcessActionResult(const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Deal::ProposalAction eResult);
-    // XP2 declaration 0x206d9b0
     GameCore::AI::DiplomaticPreference GetActionDesirability(GameCore::AI::DiplomaticActions action) const;
     void AdjustTrustValue(GameCore::PlayerTypes opponent, GameCore::FixedPoint value);
     const GameCore::AI::ActionEvalVector & GetDiploActionEvaluators() const;
@@ -348,9 +351,8 @@ public:
     // XP2 declaration 0x2112e60
     // DWARF: GameCore::AI::AllianceIndexType<GameCore::AI::DiplomaticPreference> & EditAlliancePreferences();
     AllianceIndexType<DiplomaticPreference> & EditAlliancePreferences();
-    // XP2 declaration 0x2112ed0
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditDiplomaticPreferences();
-    std::vector<int> & EditDiplomaticPreferences();
+    Preferences& EditDiplomaticPreferences();
     // XP2 declaration 0x2c70430
     void TrackTradedFavor(int favorAmt);
 };

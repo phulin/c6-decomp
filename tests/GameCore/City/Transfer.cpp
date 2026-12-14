@@ -49,6 +49,12 @@
 #include <stdexcept>
 #include <tuple>
 
+void TestDiplomaticActionEvaluators();
+void TestDiplomaticAllianceEvaluators();
+void TestDiplomaticAccessEvaluators();
+void checkProposeDealEvaluator();
+void checkProposePeaceEvaluator();
+
 namespace {
 using namespace Simulation;
 using namespace Simulation::CityTransfer;
@@ -3422,6 +3428,11 @@ void dark_age() {
 
 int main() {
     try {
+        TestDiplomaticActionEvaluators();
+        TestDiplomaticAllianceEvaluators();
+        TestDiplomaticAccessEvaluators();
+        checkProposeDealEvaluator();
+        checkProposePeaceEvaluator();
         diplomaticValues();
         stockContact();
         occupation();
@@ -3483,7 +3494,6 @@ int main() {
 // XP2 test 0x205e370 Diplomatic::~Diplomatic
 // XP2 test 0x205e600 Diplomatic::~Diplomatic
 // XP2 test 0x205fd60 Diplomatic::AdjustAllianceCosts
-// XP2 test 0x2060290 Diplomatic::GetPartnerActionPreference
 // XP2 test 0x20602e0 Diplomatic::LogDiplomaticScores
 // XP2 test 0x20605d0 Diplomatic::LogActionScores
 // XP2 test 0x20612d0 Diplomatic::ReceiveContract
@@ -3499,14 +3509,11 @@ int main() {
 // XP2 test 0x2062500 Diplomatic::OnPlayerIntroduced
 // XP2 test 0x2062510 Diplomatic::OnEmergencyAllianceOffered
 // XP2 test 0x2062670 Diplomatic::OnEmergencyAllianceStarted
-// XP2 test 0x20628c0 Diplomatic::SetPartnerActionPreference
-// XP2 test 0x20629e0 Diplomatic::ChangePartnerActionWorth
 // XP2 test 0x2062a30 Diplomatic::OnEmergencyAllianceEnded
 // XP2 test 0x2062cb0 Diplomatic::WillUseNukesAgainst
 // XP2 test 0x2062d80 Diplomatic::MakePromise
 // XP2 test 0x2063190 Diplomatic::DealValue
 // XP2 test 0x2063230 Diplomatic::ChangeDealValue
-// XP2 test 0x2063290 Diplomatic::GetPartnerActionWorth
 // XP2 test 0x20632e0 Diplomatic::GetPartnerActionClosed
 // XP2 test 0x2063310 Diplomatic::ChangePartnerActionClosed
 // XP2 test 0x2063350 Diplomatic::GetGreatestThreat
@@ -3531,7 +3538,6 @@ int main() {
 // XP2 test 0x2067fd0 Diplomatic::ProcessDeal
 // XP2 test 0x20692e0 Diplomatic::ProcessAction
 // XP2 test 0x2069740 Diplomatic::ProcessActionResult
-// XP2 test 0x206d9b0 Diplomatic::GetActionDesirability
 // XP2 test 0x206e300 Diplomatic::GetPlayer
 // XP2 test 0x206f310 Diplomatic::GetFavorTradedThisTurn
 // XP2 test 0x206f9e0 Diplomatic::GetMinimalForceStrengthToWatch
@@ -3543,5 +3549,4 @@ int main() {
 // XP2 test 0x208ec30 Diplomatic::GetInfluenceModifiers
 // XP2 test 0x20a09a0 Diplomatic::EditDiploActionEvaluators
 // XP2 test 0x2112e60 Diplomatic::EditAlliancePreferences
-// XP2 test 0x2112ed0 Diplomatic::EditDiplomaticPreferences
 // XP2 test 0x2c70430 Diplomatic::TrackTradedFavor

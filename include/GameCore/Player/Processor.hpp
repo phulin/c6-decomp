@@ -8,6 +8,7 @@
 #include "GameCore/AI/BoostSupportFunctions.hpp"
 #include "GameCore/AI/VictorySupportFunctions.hpp"
 #include "GameCore/AI/DiplomaticSupport.hpp"
+#include "GameCore/AI/DiplomaticActionEvaluators.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
 #include "GameCore/AI/Lists/Handler.hpp"
@@ -622,6 +623,7 @@ public:
     Operation::OperationConditionFunctions m_operationsSupport;
 private:
     VictorySupportFunctions m_victorySupport; // 0x3b8
+    std::unique_ptr<DiplomaticActionEvaluators> m_diplomaticActionEvaluators; // 0x3e0
 public:
     GameEffectAnalyzer m_effectAnalyzer;
     // Uninitialize publishes state 3 before waiting for role readers.
@@ -707,7 +709,6 @@ public:
     GameCore::AI::GameEffectAnalyzer & GetEffectAnalyzer();
     Lists::Handler<DiplomaticPreference>& GetAllianceHandler();
     Lists::Handler<int>& GetDiploActionHandler();
-    // XP2 declaration 0x208e540
     GameCore::AI::DiplomaticActionEvaluators & GetDiplomaticActionEvaluators();
     // XP2 declaration 0x208ebb0
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetAllianceModifierAnalyzers(int allianceLevel) const;
