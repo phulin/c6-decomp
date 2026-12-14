@@ -14,7 +14,7 @@ public:
     ~GameEffectAnalyzer();
     // XP2 declaration 0x20e7d60
     bool InitializeModifierAnalysis(const GameEffects::ModifierDefinitionReference & mod, GameCore::AI::ModifierAnalyzer & analyzer);
-    // XP2 declaration 0x20e7f70
+    static bool SupportsOwnerAmenity(const ModifierAnalyzer& analyzer);
     static bool AnalyzeModifier(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::ModifierAnalyzer & analyzer, GameCore::AI::AiMapChanges & changes);
 private:
     std::unordered_map<unsigned int, GameEffectAnalysis*> m_effectAnalyzers;  // 0x0

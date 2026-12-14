@@ -564,13 +564,11 @@ struct ValueManager {
 public:
     // XP2 declaration 0x21c2ee0
     static GameCore::FixedPoint Value(GameCore::BeliefTypes belief, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods);
-    // XP2 declaration 0x21c3030
     static GameCore::FixedPoint ModifierValue(GameCore::AI::GameModifierAnalysis & modInfo, const ModList & mods, GameCore::AI::AiMapChanges & changes);
     static FixedPointT<8> Value(GameCore::BuildingTypes building, FixedPointT<8> discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot, GameCore::AI::AiMapChanges & changes);
     [[nodiscard]] Simulation::PlotYield::Index PseudoYieldIndex(std::string_view name) const;
     [[nodiscard]] FixedPointT<8> NormalizePseudoYields(FixedPointT<8> initial, Simulation::PlotYield::Index yield, const GameCore::Player::Instance* player, Simulation::PlotYield::Index opponent, FixedPointT<8> diplomatic = {}) const;
     [[nodiscard]] static FixedPointT<8> DiscountIncomeStream(FixedPointT<8> initial, FixedPointT<8> discount, int time);
-    // XP2 declaration 0x21c4f40
     static GameCore::FixedPoint AmenityValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn);
     // XP2 declaration 0x21c53f0
     static GameCore::FixedPoint PowerValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int powerChange, GameCore::FixedPoint discountRate, int startTurn, int endTurn);

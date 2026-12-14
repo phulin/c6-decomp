@@ -1,4 +1,6 @@
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameEffectAnalyzer.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
 #include "GameCore/Definition/Improvement_YieldChange.hpp"
@@ -1602,7 +1604,7 @@ GameCore::FixedPoint ValueManager::Value(GameCore::BeliefTypes belief, GameCore:
     ::xp2::unimplemented(0x21c2ee0);
 }
 
-// XP2 pending 0x21c3030
+// Linux XP2 RVA 0x21c3030
 GameCore::FixedPoint ValueManager::ModifierValue(GameCore::AI::GameModifierAnalysis & modInfo, const ModList & mods, GameCore::AI::AiMapChanges & changes) {
     /* XP2 assembly
     0x21c3030: push   rbp
@@ -1697,7 +1699,21 @@ GameCore::FixedPoint ValueManager::ModifierValue(GameCore::AI::GameModifierAnaly
     0x21c319d: mov    rdi,rbx
     0x21c31a0: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x21c3030);
+    FixedPoint result;
+    for (const auto& analyzer : mods) {
+        GameModifierAnalysis analysis(modInfo);
+        if (!GameEffectAnalyzer::AnalyzeModifier(analysis, analyzer, changes)) {
+            if (modInfo.AnalysisDepth <= 2 && GameEffectAnalyzer::SupportsOwnerAmenity(analyzer))
+                return FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+            continue;
+        }
+        const int bonus = analysis.ExpectedBonusValue;
+        const auto value = analysis.Yield == YieldTypes{-1}
+            ? FixedPoint{std::clamp(bonus, -0x7fffff, 0x7fffff)}
+            : NormalizeYields(FixedPoint{bonus}, analysis.Yield, nullptr);
+        result.raw = Simulation::PlotYield::add(result.raw, value.raw);
+    }
+    return result;
 }
 
 // Linux XP2 RVA 0x21c31b0
@@ -3147,7 +3163,8 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
     const auto* extra = Definitions::GetBuilding_XP2Definitions().Find(row->GetBuildingTypeHash());
     if (row->IsIsWonder() || row->IsRequiresPlacement() || row->GetOuterDefenseHitPoints() ||
         row->GetGreatWorkCollection().GetCount() ||
-        row->GetEntertainment() > 0 || row->GetRegionalRange() >= 2 || row->GetUnitsPermittedCollection().GetCount() ||
+        (row->GetEntertainment() <= 0 && row->GetRegionalRange() >= 2) ||
+        row->GetUnitsPermittedCollection().GetCount() ||
         (extra && (extra->GetRequiredPower() > 0 || extra->IsBlocksCoastalFlooding())) ||
         player.GetCulture()->IsBuildingCultureBombTrigger(index)) return invalid;
 
@@ -3229,6 +3246,31 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
     const auto start = DiscountIncomeStream(income, discountRate, startTurn);
     FixedPointT<8> value;
     value.SetRaw(add(end.GetRaw(), multiply(start.GetRaw(), -1)));
+    if (row->GetEntertainment() > 0) {
+        if (!ai) return invalid;
+        const auto bonus = [&](const City::Instance& target) {
+            return AmenityValue(player, target, 1, discountRate, startTurn, endTurn);
+        };
+        if (row->GetRegionalRange() <= 1) {
+            const auto local = bonus(city);
+            if (local == invalid) return invalid;
+            value.raw = add(value.raw, local.raw);
+        } else {
+            const auto& world = ai->manager.roster.player.world.cities;
+            const auto& cities = world.players.at(city.GetOwner());
+            const auto& map = rates->rules.map;
+            int total = 0;
+            for (auto it = cities.Begin(); it != cities.End(); ++it) {
+                const auto& target = it->second;
+                if (target.IsDelayedDeath() ||
+                    map.GetPlotDistance(target.GetLocation(), city.GetLocation()) > row->GetRegionalRange()) continue;
+                const auto regional = bonus(target);
+                if (regional == invalid) return invalid;
+                total = add(total, regional.raw);
+            }
+            value.raw = add(value.raw, std::min(total, q8(50)));
+        }
+    }
     if (row->GetHousing() > 0) {
         if (!ai || !yields.At(defs.types.food)) return invalid;
         const auto housing = HousingModifierValue(city.GetCityBuildAI(), city.GetGrowth(), discountRate,
@@ -3430,7 +3472,7 @@ FixedPointT<8> ValueManager::DiscountIncomeStream(FixedPointT<8> initial, FixedP
         static_cast<Index>(std::int64_t{numerator} * 256 / std::max(scale(factor), percent)));
 }
 
-// XP2 pending 0x21c4f40
+// Linux XP2 RVA 0x21c4f40
 GameCore::FixedPoint ValueManager::AmenityValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
     /* XP2 assembly
     0x21c4f40: push   rbp
@@ -3726,7 +3768,54 @@ GameCore::FixedPoint ValueManager::AmenityValue(const GameCore::Player::Instance
     0x21c53e7: pop    rbp
     0x21c53e8: ret
     */
-    ::xp2::unimplemented(0x21c4f40);
+    const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    if (!city.m_pCityBuildAI || !player.grand_strategic_ai) return invalid;
+    const auto& ai = city.GetCityBuildAI();
+    const auto* rates = ai.yields;
+    if (!rates && city.yields) rates = &*city.yields;
+    if (!rates) return invalid;
+
+    const auto& defs = rates->rules.defs;
+    const auto happiness = defs.PseudoYieldIndex("PSEUDOYIELD_HAPPINESS");
+    if (happiness == -1) return invalid;
+    (void)player.GetEra();
+    (void)Definitions::GetEraDefinitions().GetCount();
+    const auto& economic = ai.manager.roster.player.world.cities.grants.economic;
+    const auto& growth = city.GetGrowth();
+    const int amenities = growth.GetAmenities(growth.sources, economic);
+    const int surplus = add(amenities, multiply(economic.GetAmenitiesNeeded(city.city.GetPopulation()), -1));
+    const auto before = economic.GetHappinessFromSurplusAmenities(surplus);
+    const auto after = economic.GetHappinessFromSurplusAmenities(add(surplus, addResource));
+    const int delta = static_cast<int>(after) - static_cast<int>(before);
+    auto income = defs.NormalizePseudoYields(FixedPoint{delta ? delta : addResource}, happiness, &player, -1);
+    if (delta) {
+        for (const auto& row : Definitions::GetYieldDefinitions()) {
+            const int type = row->GetCollectionIndex();
+            if (type == defs.types.food) continue;
+            const int oldModifier = rates->GetHappinessNonFoodYieldModifier(before, type);
+            int change = rates->GetHappinessNonFoodYieldModifier(after, type);
+            // At -100 percent XP2 uses the new modifier directly.
+            if (oldModifier != q8(-100)) {
+                const auto ratio = std::int64_t{add(change, q8(100))} * 256 / add(oldModifier, q8(100));
+                change = add(static_cast<int>(ratio), q8(-1));
+            }
+            const auto yield = YieldTypes{type};
+            const auto amount = FixedPoint::FromRaw(multiply_q8(change, ai.GetCityBaseYield(yield).raw));
+            income.raw = add(income.raw, NormalizeYields(amount, yield, &player).raw);
+        }
+        income.raw = std::max(income.raw, q8(addResource));
+    }
+    if ((addResource > 0 && surplus < 0) || (addResource < 0 && surplus <= 0)) {
+        const auto* params = Context::Globals::GetParameters();
+        if (!params) return invalid;
+        const int shift = multiply(multiply(surplus, -1), params->THRESHOLD_SHIFT_PER_MISSING_AMENITY());
+        const auto goldenAge = defs.PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT");
+        if (shift && goldenAge == -1) return invalid;
+        const auto points = defs.NormalizePseudoYields(FixedPoint{shift}, goldenAge, &player, -1);
+        const int magnitude = points.raw < 0 ? multiply(points.raw, -1) : points.raw;
+        income.raw = add(income.raw, addResource > 0 ? magnitude : multiply(magnitude, -1));
+    }
+    return DiscountTimedIncomeStream(income, discountRate, startTurn, endTurn);
 }
 
 // XP2 pending 0x21c53f0
@@ -6962,7 +7051,9 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
     const auto* game = Context::Globals::GetGame();
     if (!row || !game || !game->global_ai || !game->global_ai->m_improvementModifiers) return invalid;
     const auto& lists = game->global_ai->GetImprovementModifierAnalyzers();
-    if (index >= lists.size() || lists[index].size()) return invalid;
+    if (index >= lists.size()) return invalid;
+    for (const auto& mod : lists[index])
+        if (!GameEffectAnalyzer::SupportsOwnerAmenity(mod)) return invalid;
     if (rules.climate.GetActiveDroughtTypeAtPlot(plot->plot.index) != -1 || plot->tile().floodplain_river ||
         plot->terrain.volcano_by_plot.contains(plot->plot.index)) return invalid;
     const auto& player = builder.game.grants.game.players.at(city.GetOwner());
@@ -7005,6 +7096,18 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
     const auto end = DiscountIncomeStream(income, discountRate, endTurn);
     const auto start = DiscountIncomeStream(income, discountRate, startTurn);
     auto value = FixedPointT<8>::FromRaw(add(end.raw, multiply(start.raw, -1)));
+    if (lists[index].size()) {
+        GameModifierAnalysis analysis;
+        analysis.StartTurn = startTurn;
+        analysis.TimeHorizon = endTurn;
+        analysis.Player = &player;
+        analysis.City = &city;
+        analysis.Plot = plot;
+        analysis.DiscountRate = discountRate.raw / 256.0f;
+        const auto modifiers = ModifierValue(analysis, lists[index], changes);
+        if (modifiers == invalid) return invalid;
+        value.raw = add(value.raw, modifiers.raw);
+    }
     if (!changes.size()) {
         auto& change = changes.emplace_back();
         change.Location = plot->plot.GetLocation();

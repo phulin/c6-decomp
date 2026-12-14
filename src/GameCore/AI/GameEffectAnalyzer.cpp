@@ -1,5 +1,10 @@
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 
+#include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/OwnerAnalyzer.hpp"
+
 namespace GameCore::AI {
 
 // XP2 pending 0x20e4650
@@ -3120,7 +3125,13 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierD
     xp2::unimplemented(0x20e7d60);
 }
 
-// XP2 pending 0x20e7f70
+bool GameEffectAnalyzer::SupportsOwnerAmenity(const ModifierAnalyzer& analyzer) {
+    return !analyzer.SubjectRequirementHash && !analyzer.EffectAnalyzerData &&
+           dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
+           dynamic_cast<const AdjustImprovementAmenityEffect*>(analyzer.EffectAnalyzer);
+}
+
+// Linux XP2 RVA 0x20e7f70
 bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::ModifierAnalyzer & analyzer, GameCore::AI::AiMapChanges & changes) {
     /* XP2 assembly
     0x20e7f70: push   rbp
@@ -3223,7 +3234,28 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
     0x20e80c9: pop    rbp
     0x20e80ca: ret
     */
-    xp2::unimplemented(0x20e7f70);
+    const int depth = analysis.AnalysisDepth;
+    analysis.AnalysisDepth = static_cast<int>(static_cast<unsigned>(depth) + 1);
+    if (depth > 2) return false;
+    if (!SupportsOwnerAmenity(analyzer)) {
+        analysis.AnalysisDepth = depth;
+        return false;
+    }
+    analysis.ExpectedBonusValue = 0;
+    analysis.ExpectedTurnsToMeet = 0;
+    const auto& collection = *analyzer.CollectionAnalyzer;
+    collection.Reset(analysis);
+    bool available = true;
+    if (collection.GetNext(analysis)) {
+        const bool analyzed = analyzer.EffectAnalyzer->Analyze(analysis, analyzer.EffectAnalyzerData, changes);
+        // XP2 counts a visited owner even when there is no city or player.
+        // A bound owner can still lack required simulator growth inputs.
+        available = analyzed || !analysis.Player || !analysis.City;
+        (void)collection.GetNext(analysis);
+    }
+    collection.ClearCollection(analysis);
+    analysis.AnalysisDepth = depth;
+    return available;
 }
 
 } // namespace GameCore::AI

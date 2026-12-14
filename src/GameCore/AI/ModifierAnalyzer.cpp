@@ -1,9 +1,11 @@
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 
+#include <stdexcept>
+
 namespace GameCore::AI {
 
-// XP2 pending 0x2052df0
-ModifierAnalyzer::ModifierAnalyzer(const GameCore::AI::ModifierAnalyzer &) {
+// Linux XP2 RVA 0x2052df0
+ModifierAnalyzer::ModifierAnalyzer(const GameCore::AI::ModifierAnalyzer & other) {
     /* XP2 assembly
     0x2052df0: push   r14
     0x2052df2: push   rbx
@@ -24,39 +26,21 @@ ModifierAnalyzer::ModifierAnalyzer(const GameCore::AI::ModifierAnalyzer &) {
     0x2052e22: pop    r14
     0x2052e24: ret
     */
-    xp2::unimplemented(0x2052df0);
+    // XP2 copies the pointer, but also deletes it on destruction. Only
+    // stateless effects are supported until data ownership is resolved.
+    if (other.EffectAnalyzerData) throw std::logic_error("copying owned AI analysis data");
+    EffectAnalyzer = other.EffectAnalyzer;
+    CollectionAnalyzer = other.CollectionAnalyzer;
+    SubjectRequirementHash = other.SubjectRequirementHash;
+    ModifierId = other.ModifierId;
 }
 
-// XP2 pending 0x20e7c70
-ModifierAnalyzer::ModifierAnalyzer() {
-    /* XP2 assembly
-    0x20e7c70: xorps  xmm0,xmm0
-    0x20e7c73: movups XMMWORD PTR [rdi],xmm0
-    0x20e7c76: mov    DWORD PTR [rdi+0x10],0x0
-    0x20e7c7d: movups XMMWORD PTR [rdi+0x28],xmm0
-    0x20e7c81: movups XMMWORD PTR [rdi+0x18],xmm0
-    0x20e7c85: ret
-    */
-    xp2::unimplemented(0x20e7c70);
-}
+// Linux XP2 RVA 0x20e7c70
+ModifierAnalyzer::ModifierAnalyzer() = default;
 
-// XP2 pending 0x20e7c90
+// Linux XP2 RVA 0x20e7c90
 ModifierAnalyzer::~ModifierAnalyzer() {
-    /* XP2 assembly
-    0x20e7c90: push   rbx
-    0x20e7c91: mov    rbx,rdi
-    0x20e7c94: mov    rdi,QWORD PTR [rbx+0x30]
-    0x20e7c98: test   rdi,rdi
-    0x20e7c9b: je     20e7ca3
-    0x20e7c9d: mov    rax,QWORD PTR [rdi]
-    0x20e7ca0: call   QWORD PTR [rax+0x8]
-    0x20e7ca3: mov    QWORD PTR [rbx+0x30],0x0
-    0x20e7cab: add    rbx,0x18
-    0x20e7caf: mov    rdi,rbx
-    0x20e7cb2: pop    rbx
-    0x20e7cb3: jmp    1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    */
-    xp2::unimplemented(0x20e7c90);
+    delete EffectAnalyzerData;
 }
 
 } // namespace GameCore::AI

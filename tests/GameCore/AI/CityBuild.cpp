@@ -29,6 +29,11 @@
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/GameEffectAnalyzer.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/OwnerAnalyzer.hpp"
+#include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
@@ -54,6 +59,13 @@
 #include <stdexcept>
 #include <string_view>
 #include <type_traits>
+#include <unistd.h>
+
+extern "C" {
+int sqlite3_open(const char*, sqlite3**);
+int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
+int sqlite3_close(sqlite3*);
+}
 
 namespace GameCore::AI {
 
@@ -446,6 +458,66 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
           changes.size() == 1 && changes[0].Location == site.location && changes[0].PlotIndex == site.index &&
           changes[0].AddedImprovement == type && changes[0].AddedDistrict == GameCore::DistrictTypes{-1} &&
           changes[0].AddedWonder == GameCore::BuildingTypes{-1}, "gross yield and hypothetical map change");
+    {
+        OwnerAnalyzer collection;
+        AdjustImprovementAmenityEffect effect;
+        GameModifierAnalysis analysis;
+        const GameEffects::ArgumentList args;
+        analysis.StartTurn = 1;
+        analysis.TimeHorizon = 6;
+        analysis.ExpectedBonusValue = 9;
+        check(!effect.InitializeData(args) && !effect.Analyze(analysis, nullptr, changes),
+              "stateless amenity effect rejects an unbound player");
+        analysis.Player = &owner;
+        check(!effect.Analyze(analysis, nullptr, changes) && analysis.ExpectedBonusValue == 9,
+              "absent city preserves accumulated bonus");
+        analysis.City = &f.record;
+        const auto saved = f.record.growth.amenities.civics;
+        f.record.growth.amenities.civics = 1;
+        check(effect.Analyze(analysis, nullptr, changes) && analysis.ExpectedBonusValue == 11,
+              "2.5 discounted amenities truncate before addition");
+        collection.Reset(analysis);
+        check(collection.GetNext(analysis) && !collection.GetNext(analysis), "owner is visited once");
+        collection.ClearCollection(analysis);
+        check(!collection.GetNext(analysis), "owner cleanup leaves the exhausted cursor");
+        auto& mod = modifiers[0].emplace_back();
+        check(!mod.EffectAnalyzer && !mod.CollectionAnalyzer && !mod.SubjectRequirementHash &&
+              !mod.EffectAnalyzerData && mod.ModifierId.empty() &&
+              !GameEffectAnalyzer::AnalyzeModifier(analysis, mod, changes) && !analysis.AnalysisDepth,
+              "empty analyzer rejects without leaking recursion depth");
+        mod.EffectAnalyzer = &effect;
+        mod.CollectionAnalyzer = &collection;
+        mod.ModifierId = "AMENITY";
+        analysis.AnalysisDepth = 3;
+        check(!GameEffectAnalyzer::AnalyzeModifier(analysis, mod, changes) && analysis.AnalysisDepth == 4,
+              "depth rejection retains XP2 pre-increment");
+        analysis.AnalysisDepth = 2;
+        analysis.ExpectedTurnsToMeet = 7;
+        check(GameEffectAnalyzer::AnalyzeModifier(analysis, mod, changes) && analysis.AnalysisDepth == 2 &&
+              analysis.ExpectedBonusValue == 2 && !analysis.ExpectedTurnsToMeet, "bound owner resets estimates");
+        analysis.ExpectedBonusValue = 17;
+        const ModifierAnalyzer copy(mod);
+        modifiers[0].push_back(copy);
+        check(copy.ModifierId == "AMENITY" && copy.CollectionAnalyzer == &collection &&
+              ValueManager::ModifierValue(analysis, modifiers[0], changes).raw == 4 * 256 &&
+              analysis.ExpectedBonusValue == 17 && analysis.AnalysisDepth == 2 && changes.size() == 1,
+              "independent analyses truncate each contribution and preserve the input");
+        AiMapChanges planned;
+        check(ValueManager::Value(type, {}, 0, 21, &plot, f.record, planned).raw == 50 * 256 &&
+              planned.size() == 1 && ValueManager::NetValue(type, {}, 0, 21, &plot, f.record).raw == 43 * 256,
+              "owner amenities add after the stream and before builder charge costs");
+        modifiers[0][1].SubjectRequirementHash = 1;
+        AiMapChanges rejected;
+        check(ValueManager::Value(type, {}, 0, 21, &plot, f.record, rejected).raw == invalid_value &&
+              !rejected.size(), "unresolved requirements block the entire bid before plot changes");
+        modifiers[0].clear();
+        f.record.growth.amenities.civics = saved;
+        ModifierAnalyzer owned;
+        owned.EffectAnalyzerData = new GameEffectAnalysis::AnalysisData;
+        bool refused = false;
+        try { const ModifierAnalyzer duplicate(owned); } catch (const std::logic_error&) { refused = true; }
+        check(refused, "a second owner cannot alias analysis data");
+    }
     auto& blank = changes.emplace_back();
     check(!blank.Location.IsValid() && blank.PlotIndex == -1 && blank.AddedImprovement == GameCore::ImprovementTypes{-1} &&
           changes[0].AddedImprovement == type &&
@@ -572,6 +644,75 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
     f.roster.grants.unit_manager = nullptr;
     owner.grand_strategic_ai = nullptr;
     f.cities.terrain_builder = nullptr;
+}
+
+void amenityValues(Fixture& f, GameCore::Definition::PseudoYield& weight) {
+    using namespace GameCore::AI;
+    using Globals = GameCore::Context::Globals;
+    auto& owner = f.game.players[0];
+    auto& civics = f.record.growth.amenities.civics;
+    const auto setRates = [&](int production, int gold) {
+        f.rates.effects[1].change = production;
+        f.rates.effects[2].change = gold;
+        f.ai().CalculateYields();
+        check(f.ai().GetCityBaseYield(GameCore::YieldTypes{1}).raw == production * 256 &&
+              f.ai().GetCityBaseYield(GameCore::YieldTypes{2}).raw == gold * 256, "live amenity base yields");
+    };
+    const auto value = [&](int amount) {
+        return ValueManager::AmenityValue(owner, f.record, amount, {}, 0, 0).raw;
+    };
+    weight.SetDefaultValue(0.5f);
+    civics = 1;
+    check(value(1) == 128 && value(2) == 256 && value(0) == 0,
+          "same happiness band uses the signed count without a floor");
+    civics = 3;
+    setRates(4, 2);
+    check(value(1) == 256, "a small happiness transition is floored at one amenity");
+    setRates(4, 0);
+    weight.SetDefaultValue(156.0f / 256);
+    check(value(1) == 256, "exact Q8 floor tie excludes food and preserves the candidate");
+    setRates(4, 2);
+    check(value(1) == 281, "above the tie, gold uses its half weight after the Q8 ratio");
+    f.rates.AddCityHappinessModifier(Happiness::Content, 1, -1, -100, 1);
+    check(value(1) == 156 + 40 * 256 + 25, "minus 100 percent uses the new modifier without division");
+    f.rates.happiness_modifiers.clear();
+    weight.SetDefaultValue(0.5f);
+    civics = 4;
+    check(value(-1) == -248, "signed Q8 ratio truncates before subtracting one");
+    setRates(6, 2);
+    check(value(-1) == -256, "negative transition floors at the signed amenity change");
+    setRates(0, 0);
+    civics = 1;
+    check(value(5) == 5 * 256, "multi-band transition floors against the original count");
+    weight.SetDefaultValue(3);
+    check(value(5) == 6 * 256 &&
+          ValueManager::AmenityValue(owner, f.record, 1, 2, 1, 1).raw == 3 * 252,
+          "happiness delta counts bands, equal turns use a fixed amount");
+
+    struct Restore {
+        const GameCore::Game::GlobalParameters* old = Globals::GetParameters();
+        char path[32] = "/tmp/c6-amenities-XXXXXX";
+        ~Restore() { Globals::ms_pkParameters = old; unlink(path); }
+    } restore;
+    const int fd = mkstemp(restore.path);
+    check(fd >= 0, "temporary amenity parameters");
+    close(fd);
+    sqlite3* writer = nullptr;
+    const int opened = sqlite3_open(restore.path, &writer);
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> database(writer, sqlite3_close);
+    check(!opened && !sqlite3_exec(writer, "CREATE TABLE GlobalParameters(Name,Value);"
+          "INSERT INTO GlobalParameters VALUES('THRESHOLD_SHIFT_PER_MISSING_AMENITY','-2');",
+          nullptr, nullptr, nullptr), "write threshold shift");
+    database.reset();
+    Rules::Catalog catalog(restore.path);
+    GameCore::Game::GlobalParameters parameters(&catalog);
+    Globals::ms_pkParameters = &parameters;
+    civics = -1;
+    check(value(1) == 5 * 256 && value(-1) == -3 * 256 && value(0) == 0,
+          "two missing amenities add or subtract absolute golden age points after the signed floor");
+    civics = 1;
+    check(value(-1) == -256 && !f.gameplay.calls, "zero surplus has zero shift on loss");
+    setRates(4, 0);
 }
 
 void buildingValues() {
@@ -778,6 +919,38 @@ void buildingValues() {
           "halving an unresolved score must not create a selectable building");
     check(ai.BuildingValue(0, nullptr) == invalid_value && !f.gameplay.calls && f.queue.IsEmpty(),
           "unresolved amenity clears the bid without gameplay RNG or construction");
+
+    const auto addWeight = [](const char* name) -> GameCore::Definition::PseudoYield& {
+        auto& weights = const_cast<GameCore::Definition::PseudoYieldCollection&>(GetPseudoYieldDefinitions());
+        auto row = std::make_unique<GameCore::Definition::PseudoYield>();
+        auto& ref = *row;
+        row->SetCollectionIndex(weights.GetCount());
+        row->SetPseudoYieldType(name);
+        weights.push_back(std::move(row));
+        return ref;
+    };
+    auto& happiness = addWeight("PSEUDOYIELD_HAPPINESS");
+    addWeight("PSEUDOYIELD_GOLDENAGE_POINT").SetDefaultValue(0.5f);
+    amenityValues(f, happiness);
+    f.manager.buildings[0].wonder_preference = 0;
+    granary.SetEntertainment(3);
+    granary.SetRegionalRange(1);
+    const auto base = 10 * (480 + 256 + 256 - 128);
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == base + 30 * 256,
+          "local entertainment always adds one amenity even with three on the row");
+    granary.SetRegionalRange(2);
+    auto& second = f.add(131073, {center.x + 2, center.y});
+    second.growth.amenities.civics = 1;
+    auto& distant = f.add(196610, {center.x + 3, center.y});
+    check(ValueManager::Value(type, {}, 2, 12, owner, f.record, noPlot, changes).raw == invalid_value,
+          "in-range city needs a live build AI");
+    (void)f.manager.state(second.GetID());
+    check(ValueManager::Value(type, {}, 2, 12, owner, f.record, noPlot, changes).raw == base + 50 * 256 &&
+          !distant.m_pCityBuildAI, "inclusive range ignores unbound distant city and caps discounted sum");
+    second.queue.effects.delayed_death = true;
+    check(ValueManager::Value(type, {}, 2, 12, owner, f.record, noPlot, changes).raw == base + 30 * 256 &&
+          !f.gameplay.calls && f.queue.IsEmpty(), "dying city receives no regional bonus");
 }
 
 void districtValues() {
@@ -1031,6 +1204,10 @@ void plotEvaluations() {
     append(GetYieldDefinitions(), [](auto& row) { row.SetDefaultValue(1.0f); });
     append(GetPseudoYieldDefinitions(), [](auto& row) {
         row.SetPseudoYieldType("PSEUDOYIELD_IMPROVEMENT");
+        row.SetDefaultValue(0.5f);
+    });
+    append(GetPseudoYieldDefinitions(), [](auto& row) {
+        row.SetPseudoYieldType("PSEUDOYIELD_HAPPINESS");
         row.SetDefaultValue(0.5f);
     });
     GameCore::Definition::Unit builders[2];
