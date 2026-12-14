@@ -66,3 +66,7 @@ rva	implementation	test	status	limits
 0x2d1de60	Hex::HexGridData::SetValueFromIndex (OceanSplitter::MarkData)	tests/Hex/HexGridData.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d1de80	Hex::HexGridData::GetValueFromIndex (OceanSplitter::MarkData)	tests/Hex/HexGridData.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
 0x2d1dee0	Hex::HexGridData::SetValue (OceanSplitter::MarkData)	tests/Hex/HexGridData.cpp	implemented	See docs/templates/hex_grid for storage and allocator limits.
+0x2166bb0	HEXVec::HEXVec(float,float)	tests/Hex/Functions.cpp check_grid_helpers	implemented	Math_Hex.h:125. Store x, y, -x-y and 1. Omits alternate union view.
+0x2167980	HEXVec::HEXVec(const HEXVec&)	tests/Hex/Functions.cpp check_grid_helpers	implemented	Copy x, y and z and reset the fourth float to 1.
+0x21679a0	HEXVec::HEXVec()	tests/Hex/Functions.cpp check_grid_helpers	implemented	Constant at 0x2e2c290 is (0,0,0,1).
+0x2166be0	Hex::RoundToInt	tests/Hex/Functions.cpp check_grid_helpers	implemented	Finite map coordinates. RoundArray 0x21679b0 corrects the first tied minimum, then 0x2167b40 truncates x and y. Civ6 Math::round at 0x3c09358 uses floor(x+0.5) for nonnegative values and ceil(x-0.5) for negative values.

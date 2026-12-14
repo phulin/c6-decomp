@@ -90,6 +90,7 @@ public:
     int NumUnrevealedTiles() const;
 private:
     friend struct TargetsTest;
+    friend class Operation::OperationTeam;
     AiTargetType resolve(const char* name) const;
     Simulation::DistrictConstruction::World* sites_{};
     const Simulation::CityRangeAttack::DistrictStrength* strength_{};

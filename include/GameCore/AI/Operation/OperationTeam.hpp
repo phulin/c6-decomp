@@ -18,7 +18,6 @@ public:
     using const_iterator = const unsigned int*;
 
     class FormationPairs;
-    // XP2 declaration 0x214f360
     const GameCore::PlotCoord & GetOpPosition(GameCore::AI::Operation::OPERATION_POINTS point) const;
     const_iterator begin() const;
     const_iterator end() const;
@@ -62,12 +61,10 @@ public:
     bool MeetsMinimumRequirements() const;
     iterator begin();
     iterator end();
-    // XP2 declaration 0x26d8160
     void AddEndangeredUnit(GameCore::IDType unitId);
     bool HasEnemiesInArea() const;
     const GameCore::IdList & GetNewUnits() const;
     unsigned int size() const;
-    // XP2 declaration 0x26f4aa0
     const GameCore::IdList & GetEndangeredMembers() const;
     int GetStrengthAdvantage() const;
     bool HasUnitList(unsigned int list) const;

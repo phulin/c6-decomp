@@ -1,7 +1,5 @@
 #include "Hex/Functions.hpp"
 
-// XP2 test 0x2166be0 RoundToInt
-
 #include "GameCore/Map/Territory/Builder.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 
@@ -32,6 +30,18 @@ void bind(T value) {
 } // namespace
 
 void check_grid_helpers() {
+    static_assert(sizeof(HEXVec) == 16);
+    HEXVec zero;
+    if (zero.x || zero.y || zero.z || zero.w != 1) throw std::runtime_error("hex origin");
+    HEXVec negative(-0.5f, -0.5f);
+    negative.w = 3;
+    const HEXVec copy(negative);
+    const auto a = Hex::RoundToInt(copy);
+    const auto b = Hex::RoundToInt({0.5f, 0.5f});
+    const auto c = Hex::RoundToInt({-0.5f, 1.5f});
+    if (copy.w != 1 || copy.z != 1 || a.i || a.j != -1 || a.k != 1 ||
+        b.i || b.j != 1 || b.k != -1 || c.i != -1 || c.j != 2 || c.k != -1)
+        throw std::runtime_error("hex edge rounding");
     using Region = GameCore::Map::Region::RegionSplitter::MarkData;
     using Ocean = Simulation::Map::OceanSplitter::MarkData;
     using Cached = GameCore::Map::Territory::Builder::CachedPlotData;

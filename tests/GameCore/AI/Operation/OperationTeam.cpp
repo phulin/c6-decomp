@@ -1,13 +1,10 @@
 #include "GameCore/AI/Operation/OperationTeam.hpp"
 
-// XP2 test 0x214f360 OperationTeam::GetOpPosition
 // XP2 test 0x215cd50 OperationTeam::toString
 // XP2 test 0x215ef50 OperationTeam::ChooseForRecruiting
 // XP2 test 0x215f340 OperationTeam::RecruitToMinimums
 // XP2 test 0x215fa40 OperationTeam::RecruitToStrength
 // XP2 test 0x2160330 OperationTeam::LogStatus
-// XP2 test 0x26d8160 OperationTeam::AddEndangeredUnit
-// XP2 test 0x26f4aa0 OperationTeam::GetEndangeredMembers
 
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -31,6 +28,9 @@
 #include "GameCore/Player/Stats.hpp"
 #include "ConstructionFixture.hpp"
 #include "DefinitionContext.hpp"
+#include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
 #include <source_location>
 
 namespace {
@@ -431,6 +431,202 @@ void Tick(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instan
     player.ai_control = nullptr;
 }
 
+void BattleLines(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player,
+                 GameCore::Unit::Instance& unit) {
+    using GameCore::PlotCoord;
+    GameCore::Definition::TargetTypeCollection types;
+    for (auto* name : {"TARGET_SCRIPT_SUPPLIED", "TARGET_CIVILIAN", "TARGET_LOW_PRIORITY_UNIT",
+                       "TARGET_HIGH_PRIORITY_UNIT", "TARGET_ENEMY_COMBAT_DISTRICT", "TARGET_ENEMY_PASSIVE_DISTRICT"}) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.size());
+        types.push_back(std::move(row));
+    }
+    Targets targets;
+    auto* previous = std::exchange(player.external_targets, &targets);
+    targets.targetTypes = &types;
+    Simulation::Movement::Relations relations{2, {-1}, {-1}, {false}};
+    targets.relations = &relations;
+    InfluenceMap influence;
+    auto& cells = influence.bindMap(world.map);
+    cells.resize(world.map.GetPlotCount());
+    player.influence_map = &influence;
+    auto& grants = world.grants;
+    auto& enemies = grants.State(1);
+    world.processor.players[1].valid = world.processor.players[1].alive = true;
+    auto& enemy = enemies.units.try_emplace(0x1000a, 1, 0, 0x1000a).first->second;
+    auto& moving = enemies.movement.units[enemy.GetID()];
+    moving.base_moves = 1;
+    enemy.health.combat = 15;
+    enemy.operations.location = {7, 4};
+    auto& actor = player.EditUnits()->movement.units.at(unit.GetID());
+    const auto moves = std::exchange(actor.base_moves, 2);
+    const int range = std::exchange(unit.range, 1);
+    const int damage = std::exchange(unit.health.damage, 70);
+    const auto origin = unit.GetLocation();
+    auto& list = const_cast<TargetList&>(targets.GetTargetList());
+    auto observe = [&](int type, PlotCoord p, unsigned id, int component = 1) {
+        AiTarget target;
+        target.TargetType = AiTargetType(type);
+        target.TargetId.Set(1, id, component);
+        target.Location = p;
+        list.push_back(target);
+    };
+    TeamDefinition def;
+    OperationTeam team;
+    team.Initialize(&player, def);
+    team.m_teamMembers = {999, unit.GetID(), 5};
+    team.SetTargetPoint({9, 4});
+    team.SetRallyPoint({4, 4});
+    auto scan = [&](PlayerTypes enemyId = noEnemy) { return team.FindBattleLinesAgainst(enemyId, "Raid"); };
+    const auto& danger = team.GetEndangeredMembers();
+    team.AddEndangeredUnit(42);
+    team.AddEndangeredUnit(42);
+    check(danger == GameCore::IdList{42, 42});
+    observe(0, origin, 8);
+    observe(3, {10, 4}, 9);
+    check(scan() == 0 && !team.HasEnemiesInArea() && danger.empty());
+    observe(2, {6, 4}, 0x2000a);
+    check(scan() == 15 && team.HasEnemiesInArea() && team.GetStrengthAdvantage() == 15);
+    check(team.GetOpPosition(OPERATION_POINTS{3}) == origin && team.GetOpPosition(OPERATION_POINTS{4}) == origin);
+    check(team.m_teamTargets.size() == 1 && team.m_teamTargets[0].TargetId.id == 0x2000a);
+    // Recorded location is reachable, but damage uses the enemy's current location and max moves.
+    unit.health.damage = 71;
+    moving.modifiers.extra_moves = 1;
+    check(scan() == 15 && danger.empty());
+    cells.at(world.map.GetPlotIndex(origin)) = 1;
+    check(scan() == 15 && danger == GameCore::IdList{unit.GetID()});
+    unit.health.damage = 70;
+    check(scan() == 15 && danger.empty());
+    observe(3, {8, 4}, 0x2000a);
+    check(scan() == 15 && danger.size() == 1 && team.m_teamTargets.size() == 1);
+    check(team.m_teamTargets[0].Location == PlotCoord{6, 4} && team.m_localTeamStrength == 30);
+    // An adjacent same-owner occupant protects the member only on its own layer.
+    auto& grid = grants.occupants;
+    grid.AddUnit({0, 5}, {4, 4}, 4, world.map);
+    check(scan() == 15 && danger.size() == 1);
+    check(grid.RemoveUnit({0, 4}, {7, 4}, 3) == 3);
+    grid.AddUnit({0, 4}, {4, 4}, 3, world.map);
+    check(scan() == 15 && danger.empty());
+    check(grid.RemoveUnit({0, 4}, {4, 4}, 3) == 3);
+    check(grid.RemoveUnit({0, 5}, {4, 4}, 4) == 4);
+    grid.AddUnit({0, 4}, {7, 4}, 3, world.map);
+    cells.at(world.map.GetPlotIndex(origin)) = -1;
+    moving.modifiers.extra_moves = 0;
+    enemy.range = 2;
+    unit.health.damage = 71;
+    check(scan() == 15 && danger.size() == 1);
+    observe(1, {8, 4}, 19);
+    check(scan() == 15 && team.m_teamTargets.size() == 2 && team.m_teamTargets.back().TargetId.id == 19);
+    check(team.GetOpPosition(OPERATION_POINTS{4}) == PlotCoord{6, 4});
+    actor.base_moves = 0;
+    check(!scan() && !team.HasEnemiesInArea() && team.GetOpPosition(OPERATION_POINTS{4}) == PlotCoord{6, 4});
+    list.clear();
+    // Both recorded coordinates have negative axial x. XP2 divides 0xfffffffd by 2 unsigned.
+    observe(1, {0, 4}, 18);
+    observe(1, {1, 4}, 19);
+    actor.base_moves = 3;
+    check(!scan() && team.HasEnemiesInArea());
+    check(team.GetOpPosition(OPERATION_POINTS{4}) == PlotCoord{-1073741821, 4});
+    actor.base_moves = 2;
+    list.clear();
+    observe(3, {6, 4}, 0x2000a);
+
+    auto& support = player.EditUnits()->units.at(4);
+    support.health.combat = 0;
+    auto& movement = player.EditUnits()->movement;
+    movement.units.at(4).base_moves = 3;
+    movement.units.at(4).formation = 24;
+    movement.formations[24].members = {4};
+    enemy.range = 3;
+    team.m_teamMembers.push_back(4);
+    auto& count = grants.layer_zero_counts[world.map.GetPlotIndex(support.GetLocation())];
+    count = 1;
+    check(scan() == 15 && danger == GameCore::IdList{unit.GetID(), 4});
+    count = 2;
+    check(scan() == 15 && danger == GameCore::IdList{unit.GetID()});
+    count = 1;
+    movement.formations.at(24).members.push_back(5);
+    check(scan() == 15 && danger == GameCore::IdList{unit.GetID()});
+    grants.layer_zero_counts.erase(world.map.GetPlotIndex(support.GetLocation()));
+    movement.formations.erase(24);
+    movement.units.at(4).formation.reset();
+    support.health.combat = 16;
+    team.m_teamMembers.pop_back();
+
+    list.clear();
+    auto& rows = const_cast<GameCore::Definition::District_XP2Collection&>(
+        GameCore::Definitions::GetDistrict_XP2Definitions());
+    auto districtRow = std::make_unique<GameCore::Definition::District_XP2>();
+    districtRow->SetDistrictType("DISTRICT_ENCAMPMENT");
+    districtRow->SetAttackRange(2);
+    std::array<Simulation::ZoningDefinition, 1> defs{};
+    defs[0].hash = districtRow->GetDistrictTypeHash();
+    rows.push_back(std::move(districtRow));
+    Simulation::DistrictConstruction::World sites{world.world, defs};
+    GameCore::Player::Districts roster{};
+    roster.sites = &sites;
+    sites.players[1] = &roster;
+    world.game.players[1].districts = &roster;
+    auto& city = world.cities.players[1].cities.try_emplace(77, Simulation::WorkerCityID{1, 77},
+                                                          enemies.religion).first->second;
+    Simulation::PlotYield::DistrictState state{0, true};
+    Simulation::DistrictWork district{state, world.map.GetPlotIndex(7, 4)};
+    district.SetCity(city);
+    world.yields.plots.at(district.plot).owner = 1;
+    GameCore::District::Combat defenses;
+    defenses.hit_points = 100;
+    district.defenses = &defenses;
+    roster.districts.emplace(10, &district);
+    Simulation::CityDefenses cityDefense{.urban_defenses = 50, .max_ranged_strength_trained = 15};
+    sites.city_defenses = [&](const auto& record) { check(&record == &city); return cityDefense; };
+    observe(4, {8, 4}, 10, 3);
+    check(scan() == 15 && danger.size() == 1);
+    city.turn.combat.attack_range_modifier = -1;
+    check(scan() == 15 && danger.empty());
+    defenses.outer_damage = 50;
+    observe(5, {7, 4}, 11, 3);
+    check(!scan() && danger.empty() && team.HasEnemiesInArea() && team.m_teamTargets.size() == 2);
+    world.game.players[1].districts = nullptr;
+
+    list.clear();
+    auto& diplomacy = player.roster->player.world.diplomacy;
+    diplomacy[1].enforce_borders = true;
+    for (int i = 7; i <= 9; ++i) world.yields.plots.at(world.map.GetPlotIndex(i, 4)).owner = 1;
+    auto projection = [&] {
+        check(!scan(PlayerTypes{1}));
+        return team.GetOpPosition(OPERATION_POINTS{5});
+    };
+    check(projection() == PlotCoord{6, 4});
+    relations.war_types[0] = 0;
+    check(projection() == PlotCoord{9, 4});
+    relations.war_types[0] = -1;
+    relations.alliance_types[0] = 0;
+    check(projection() == PlotCoord{9, 4});
+    relations.alliance_types[0] = -1;
+    GameCore::Player::Diplomacy local;
+    diplomacy[0].relations = &local;
+    local.open_borders_from[1] = 1;
+    check(projection() == PlotCoord{9, 4});
+    local.open_borders_from[1] = 0;
+    diplomacy[1].enforce_borders = false;
+    check(projection() == PlotCoord{9, 4});
+    diplomacy[1].enforce_borders = true;
+    team.SetTargetPoint({8, 6});
+    team.SetRallyPoint({5, 4});
+    world.yields.plots.at(world.map.GetPlotIndex(8, 6)).owner = 1;
+    check(projection() == PlotCoord{7, 6});
+    team.SetRallyPoint({8, 6});
+    check(projection() == PlotCoord{8, 6});
+    diplomacy[0].relations = nullptr;
+    diplomacy[1].enforce_borders = false;
+    actor.base_moves = moves;
+    unit.range = range;
+    unit.health.damage = damage;
+    player.influence_map = nullptr;
+    player.external_targets = previous;
+}
+
 void Reachability(Planning::Instance& planner, Simulation::Test::ConstructionFixture& world,
                   GameCore::Unit::Instance& unit, std::vector<Simulation::Movement::Plot>& plots) {
     Targets targets;
@@ -804,6 +1000,7 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
         auto& finder = *pool.finders.front();
         check(!finder.GetScratchPointer1() && finder.GetInfo() == 0x915 && finder.max_turns == 1);
         actor.modifiers.extra_moves = 0;
+        BattleLines(world, player, unit);
         Planning::Instance twoTurns;
         twoTurns.bindPlacement(unit, world.grants, rules, plots);
         twoTurns.bindSearch(pool, visibility, {1, 2, 1, 2});
