@@ -2,28 +2,6 @@
 
 namespace GameCore::AI::Operation {
 
-// XP2 pending 0x21591e0
-OperationDef::~OperationDef() {
-    /* XP2 assembly
-    0x21591e0: push   rbx
-    0x21591e1: mov    rbx,rdi
-    0x21591e4: lea    rdi,[rbx+0x48]
-    0x21591e8: call   1e40e70 <Types::Vector<GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21591ed: lea    rdi,[rbx+0x38]
-    0x21591f1: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21591f6: lea    rdi,[rbx+0x18]
-    0x21591fa: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21591ff: lea    rdi,[rbx+0x10]
-    0x2159203: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2159208: lea    rdi,[rbx+0x8]
-    0x215920c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2159211: mov    rdi,rbx
-    0x2159214: pop    rbx
-    0x2159215: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    */
-    xp2::unimplemented(0x21591e0);
-}
-
 // XP2 pending 0x215cbc0
 AutoVariableString OperationDef::toString() const {
     /* XP2 assembly
@@ -58,73 +36,11 @@ AutoVariableString OperationDef::toString() const {
     xp2::unimplemented(0x215cbc0);
 }
 
-// XP2 pending 0x215cec0
-OperationDef::OperationDef() {
-    /* XP2 assembly
-    0x215cec0: push   rbp
-    0x215cec1: push   r15
-    0x215cec3: push   r14
-    0x215cec5: push   r13
-    0x215cec7: push   r12
-    0x215cec9: push   rbx
-    0x215ceca: push   rax
-    0x215cecb: mov    rbx,rdi
-    0x215cece: xor    esi,esi
-    0x215ced0: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x215ced5: lea    r14,[rbx+0x8]
-    0x215ced9: mov    rdi,r14
-    0x215cedc: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x215cee1: lea    r15,[rbx+0x10]
-    0x215cee5: mov    rdi,r15
-    0x215cee8: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x215ceed: lea    r12,[rbx+0x18]
-    0x215cef1: mov    rdi,r12
-    0x215cef4: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x215cef9: movaps xmm0,XMMWORD PTR [rip+0xccf360]        # 2e2c260 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Military, void, GameCore::PlayerTypes>(GameCore::AI::Military*, void (GameCore::AI::Military::*)(GameCore::PlayerTypes))::{lambda(GameCore::PlayerTypes)#1}+0x80>
-    0x215cf00: movups XMMWORD PTR [rbx+0x20],xmm0
-    0x215cf04: mov    BYTE PTR [rbx+0x30],0x1
-    0x215cf08: lea    rbp,[rbx+0x38]
-    0x215cf0c: xor    esi,esi
-    0x215cf0e: mov    rdi,rbp
-    0x215cf11: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x215cf16: mov    DWORD PTR [rbx+0x40],0x3
-    0x215cf1d: lea    rdi,[rbx+0x48]
-    0x215cf21: call   1eedac0 <Types::Vector<GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x215cf26: xorps  xmm0,xmm0
-    0x215cf29: movups XMMWORD PTR [rbx+0x69],xmm0
-    0x215cf2d: movups XMMWORD PTR [rbx+0x60],xmm0
-    0x215cf31: add    rsp,0x8
-    0x215cf35: pop    rbx
-    0x215cf36: pop    r12
-    0x215cf38: pop    r13
-    0x215cf3a: pop    r14
-    0x215cf3c: pop    r15
-    0x215cf3e: pop    rbp
-    0x215cf3f: ret
-    0x215cf40: mov    r13,rax
-    0x215cf43: mov    rdi,rbp
-    0x215cf46: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x215cf4b: jmp    215cf50
-    0x215cf4d: mov    r13,rax
-    0x215cf50: mov    rdi,r12
-    0x215cf53: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x215cf58: jmp    215cf5d
-    0x215cf5a: mov    r13,rax
-    0x215cf5d: mov    rdi,r15
-    0x215cf60: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x215cf65: jmp    215cf6a
-    0x215cf67: mov    r13,rax
-    0x215cf6a: mov    rdi,r14
-    0x215cf6d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x215cf72: jmp    215cf77
-    0x215cf74: mov    r13,rax
-    0x215cf77: mov    rdi,rbx
-    0x215cf7a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x215cf7f: mov    rdi,r13
-    0x215cf82: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x215cec0);
-}
+// Linux XP2 RVA 0x215cec0
+OperationDef::OperationDef()
+    : NameHash(0), OpType(-1), TargetType{-1}, TargetParameter(0), UpdateTeamPoints(true),
+      Priority{3}, MaxDistInRegion(0), MaxDistInArea(0), MaxDistInWorld(0),
+      MaxTargetStrength(0), MaxTargetDefense(0), MinOddsOfSuccess(0), SelfStart(false) {}
 
 // XP2 pending 0x215cf90
 OperationDef::OperationDef(const char * opName, int nameHash, GameCore::AI::AiTargetType targetType, const char * treeName) {

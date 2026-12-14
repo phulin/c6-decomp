@@ -52,23 +52,9 @@ AutoVariableString OperationTarget::toString() const {
     xp2::unimplemented(0x215cc70);
 }
 
-// XP2 pending 0x215e040
-OperationTarget::OperationTarget() {
-    /* XP2 assembly
-    0x215e040: push   rbx
-    0x215e041: mov    rbx,rdi
-    0x215e044: mov    QWORD PTR [rbx],0xffffffffffffffff
-    0x215e04b: lea    rdi,[rbx+0x8]
-    0x215e04f: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x215e054: lea    rdi,[rbx+0x10]
-    0x215e058: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x215e05d: add    rbx,0x18
-    0x215e061: mov    rdi,rbx
-    0x215e064: pop    rbx
-    0x215e065: jmp    1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    */
-    xp2::unimplemented(0x215e040);
-}
+// Linux XP2 RVA 0x215e040
+OperationTarget::OperationTarget()
+    : Enemy{-1}, TargetType{-1}, Location(c6::PlotCoord::Default()), Rally(c6::PlotCoord::Default()) {}
 
 // XP2 pending 0x216d740
 GameCore::AI::Operation::OperationTarget & OperationTarget::operator=(GameCore::AI::Operation::OperationTarget &&) {

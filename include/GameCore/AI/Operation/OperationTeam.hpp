@@ -1,5 +1,8 @@
 #pragma once
 
+#include "GameCore/AI/AiTarget.hpp"
+#include <array>
+
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 #include "c6/geometry.hpp"
@@ -7,6 +10,7 @@
 
 namespace GameCore::AI::Operation {
 
+// Linux XP2 RVA 0x21676d0 (implicit copy constructor)
 class OperationTeam {
 public:
     class FormationPairs;
@@ -18,7 +22,6 @@ public:
     // XP2 declaration 0x214f380
     // DWARF: GameCore::AI::Operation::OperationTeam::const_iterator end() const;
     xp2::Type<"GameCore::AI::Operation::OperationTeam::const_iterator"> end() const;
-    // XP2 declaration 0x215c8b0
     void Initialize(GameCore::Player::Instance * player, const GameCore::AI::Operation::TeamDefinition & def);
     // XP2 declaration 0x215cd50
     // DWARF: AutoVariableString toString() const;
@@ -29,11 +32,8 @@ public:
     bool MatchUnitsForFormation(GameCore::UnitAITypes combatTag, GameCore::UnitAITypes civilianTag, GameCore::UnitAITypes supportTag, GameCore::UnitAITypes navalTag);
     // XP2 declaration 0x215dde0
     bool DoesUnitNeedFormation(GameCore::IDType unit, GameCore::IDType & partner, GameCore::PlotCoord & location) const;
-    // XP2 declaration 0x215e180
     OperationTeam();
-    // XP2 declaration 0x215e2f0
     ~OperationTeam();
-    // XP2 declaration 0x215e350
     bool IsReady(const GameCore::Player::Instance * player, bool isEmergency) const;
     // XP2 declaration 0x215e410
     bool IsFullStrengfth(const GameCore::Player::Instance * player, bool isEmergency) const;
@@ -50,9 +50,7 @@ private:
     // DWARF: bool RecruitToStrength(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & recruitFrom, Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & desiredUnits, int enemyStrength, GameCore::FixedPoint advantageNeeded, const String::Basic & opName);
     bool RecruitToStrength(std::vector<GameCore::Unit::Instance *> & recruitFrom, std::vector<GameCore::Unit::Instance *> & desiredUnits, int enemyStrength, GameCore::FixedPoint advantageNeeded, const String::Basic & opName);
 public:
-    // XP2 declaration 0x21601c0
     void AssignToTeam(GameCore::Unit::Instance * unit);
-    // XP2 declaration 0x2160260
     bool HasUnit(const GameCore::Unit::Instance * unit) const;
     // XP2 declaration 0x21602d0
     void RemoveUnit(GameCore::IDType unitId);
@@ -74,11 +72,8 @@ public:
     void UpdateMovePoints();
     // XP2 declaration 0x21674e0
     void SetRallyPoint(const GameCore::PlotCoord & rally);
-    // XP2 declaration 0x21674f0
-    void SetTargetPoint(const GameCore::PlotCoord & target);
+    void SetTargetPoint(const c6::PlotCoord& target);
     bool MeetsMinimumRequirements() const;
-    // XP2 declaration 0x21676d0
-    OperationTeam(const GameCore::AI::Operation::OperationTeam &);
     // XP2 declaration 0x26d7660
     // DWARF: GameCore::AI::Operation::OperationTeam::iterator begin();
     xp2::Type<"GameCore::AI::Operation::OperationTeam::iterator"> begin();
@@ -88,9 +83,7 @@ public:
     // XP2 declaration 0x26d8160
     void AddEndangeredUnit(GameCore::IDType unitId);
     bool HasEnemiesInArea() const;
-    // XP2 declaration 0x26f4a70
     const GameCore::IdList & GetNewUnits() const;
-    // XP2 declaration 0x26f4a80
     unsigned int size() const;
     // XP2 declaration 0x26f4aa0
     const GameCore::IdList & GetEndangeredMembers() const;
@@ -100,7 +93,7 @@ public:
     bool HasUnitList(unsigned int list) const;
     // XP2 declaration 0x2702cb0
     bool HasUnitListLocation(unsigned int list) const;
-private:
+
     GameCore::Player::Instance * m_player;  // 0x0
     const GameCore::AI::Operation::TeamDefinition * m_teamDef;  // 0x8
     bool m_isAtMinimums;  // 0x10
@@ -116,23 +109,19 @@ private:
     int m_localEnemyStrength;  // 0x94
     int m_localTeamStrength;  // 0x98
     GameCore::IdList m_endangeredMembers;  // 0xa0
-    GameCore::AI::AiTargetList m_teamTargets;  // 0xb8
+    std::vector<AiTarget> m_teamTargets;  // 0xb8
     std::vector<GameCore::AI::Operation::OperationTeam::FormationPairs> m_formationPairs;  // 0xd0
-    xp2::Type<"GameCore::PlotCoord[6]"> m_opPositions;  // 0xe8
+    std::array<c6::PlotCoord, 6> m_opPositions;  // 0xe8
 };
 
+// Linux XP2 RVA 0x2166c80 (implicit default constructor)
+// Linux XP2 RVA 0x2168240 (implicit copy constructor)
+// Linux XP2 RVA 0x21682e0 (implicit move constructor)
 class OperationTeam::FormationPairs {
 public:
-    // XP2 declaration 0x2166c80
-    FormationPairs();
-    // XP2 declaration 0x2168240
-    FormationPairs(const OperationTeam::FormationPairs &);
-    // XP2 declaration 0x21682e0
-    FormationPairs(OperationTeam::FormationPairs &&);
-private:
-    GameCore::IDType FirstUnit;  // 0x0
-    GameCore::IDType SecondUnit;  // 0x4
-    GameCore::PlotCoord Location;  // 0x8
+    unsigned FirstUnit;  // 0x0
+    unsigned SecondUnit;  // 0x4
+    c6::PlotCoord Location = c6::PlotCoord::Default();  // 0x8
 };
 
 } // namespace GameCore::AI::Operation

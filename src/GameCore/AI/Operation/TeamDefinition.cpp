@@ -2,27 +2,10 @@
 
 namespace GameCore::AI::Operation {
 
-// XP2 pending 0x21592b0
-TeamDefinition::~TeamDefinition() {
-    /* XP2 assembly
-    0x21592b0: add    rdi,0x18
-    0x21592b4: jmp    1e8b260 <Types::Vector<GameCore::AI::Operation::TeamRequirement, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x21592b0);
-}
-
-// XP2 pending 0x215ce90
-TeamDefinition::TeamDefinition() {
-    /* XP2 assembly
-    0x215ce90: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x215ce97: mov    BYTE PTR [rdi+0x10],0x0
-    0x215ce9b: mov    QWORD PTR [rdi+0x8],0x0
-    0x215cea3: mov    DWORD PTR [rdi+0x14],0xffffffff
-    0x215ceaa: add    rdi,0x18
-    0x215ceae: jmp    1f75900 <Types::Vector<GameCore::AI::Operation::TeamRequirement, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    */
-    xp2::unimplemented(0x215ce90);
-}
+// Linux XP2 RVA 0x215ce90
+TeamDefinition::TeamDefinition()
+    : MinUnits(-1), MaxUnits(-1), StrengthAdvantage(0), OngoingStrengthAdvantage(0),
+      SafeRallyPoint(false), ConditionHash(UINT32_MAX) {}
 
 // XP2 pending 0x2168ba0
 TeamDefinition::TeamDefinition(GameCore::AI::Operation::TeamDefinition &&) {

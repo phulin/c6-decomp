@@ -1,0 +1,31 @@
+rva	implementation	test	status	limits	assembly
+0x215e180	GameCore::AI::Operation::OperationTeam::OperationTeam	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Eight empty vectors and six invalid positions. XP2 leaves local strengths unwritten.	-
+0x215e2f0	GameCore::AI::Operation::OperationTeam::~OperationTeam	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Eight member vectors released in reverse declaration order.	-
+0x21676d0	GameCore::AI::Operation::OperationTeam::OperationTeam	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Copy all eight vectors, borrowed pointers, scalars and six positions.	-
+0x2166c80	GameCore::AI::Operation::OperationTeam::FormationPairs::FormationPairs	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Only the location is initialized.	-
+0x2168240	GameCore::AI::Operation::OperationTeam::FormationPairs::FormationPairs	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Copy both IDs and the position.	-
+0x215c8b0	GameCore::AI::Operation::OperationTeam::Initialize	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Borrowed player and team definition.	-
+0x215e350	GameCore::AI::Operation::OperationTeam::IsReady	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Emergency uses the player roster and game map. Const view of the same recycled slot lookup as FindByID.	-
+0x21601c0	GameCore::AI::Operation::OperationTeam::AssignToTeam	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Search the full ID before appending to members and then new members.	-
+0x2160260	GameCore::AI::Operation::OperationTeam::HasUnit	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Full unsigned ID, independent of pointer identity.	-
+0x21674f0	GameCore::AI::Operation::OperationTeam::SetTargetPoint	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Second position at 0xf0.	-
+0x26f4a70	GameCore::AI::Operation::OperationTeam::GetNewUnits	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Borrowed ID list.	-
+0x26f4a80	GameCore::AI::Operation::OperationTeam::size	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Unsigned team size.	-
+0x20e2ed0	GameCore::AI::AiTarget::AiTarget	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Copy target flags, IDs and position in the team target vector.	-
+0x21a86f0	GameCore::AI::AiTarget::AiTarget	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Invalid type, location and component, initially visible.	-
+0x215e040	GameCore::AI::Operation::OperationTarget::OperationTarget	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Invalid enemy, target type, positions and component.	-
+0x21592b0	GameCore::AI::Operation::TeamDefinition::~TeamDefinition	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Release the requirements vector.	-
+0x215ce90	GameCore::AI::Operation::TeamDefinition::TeamDefinition	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	No unit bounds, advantages or condition.	-
+0x21591e0	GameCore::AI::Operation::OperationDef::~OperationDef	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Release team definitions before the five strings.	-
+0x215cec0	GameCore::AI::Operation::OperationDef::OperationDef	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	XP2 constant at 0x2e2c260. Final war, nuke and minimum unit requirements are unwritten.	-
+0x21618e0	GameCore::AI::Operation::Operation::Operation	tests/GameCore/AI/Operation/Operation.cpp Assignment	partial	Logical variable registrations. Network sync, team desync callback and diagnostic logging pending.	inline
+0x2162060	GameCore::AI::Operation::Operation::~Operation	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Clear borrowed tree binding before member teardown. Logical archive lifetime.	-
+0x2162240	GameCore::AI::Operation::Operation::Uninitialize	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Remove the tree only for a valid manager ID. Diagnostic logging omitted.	-
+0x214eef0	GameCore::AI::Operation::Operation::GetControlId	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Operation ID is separate from the recruiting tree controller.	-
+0x1fccea0	GameCore::AI::Operation::Operation::GetTreeControlId	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Tree controller ID.	-
+0x1fcceb0	GameCore::AI::Operation::Operation::GetTreeManagerId	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Manager lookup ID.	-
+0x214f610	GameCore::AI::Operation::Operation::GetAutoArchive	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Borrowed operation archive.	-
+0x2162fb0	GameCore::AI::Operation::Operation::IsReady	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Lookup precedes force and recruitment guards. Evaluate every team.	-
+0x2164060	GameCore::AI::Operation::Operation::AssignToTeam	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	SetAiController store at 0x1fe5c10 on live unit and bound AI view. Team zero first checks all teams. Logical edit tracking.	-
+0x20e30d0	GameCore::AI::AiTarget::AiTarget	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Move copies the scalar target fields, location and ID.	-
+0x21682e0	GameCore::AI::Operation::OperationTeam::FormationPairs::FormationPairs	tests/GameCore/AI/Operation/Operation.cpp Teams	implemented	Move copies both IDs and location.	-

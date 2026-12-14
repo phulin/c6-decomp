@@ -1,21 +1,19 @@
 #pragma once
 
+#include "c6/geometry.hpp"
+
 #include "xp2/types.hpp"
 #include "c6/blocking.hpp"
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x20e2ed0 (implicit copy constructor)
+// Linux XP2 RVA 0x20e30d0 (implicit move constructor)
 class AiTarget {
 public:
-    // XP2 declaration 0x20e2ed0
-    AiTarget(const GameCore::AI::AiTarget &);
-    // XP2 declaration 0x20e30d0
-    AiTarget(GameCore::AI::AiTarget &&);
-    // XP2 declaration 0x21a86f0
     AiTarget();
-private:
     GameCore::AI::AiTargetType TargetType;  // 0x0
-    GameCore::PlotCoord Location;  // 0x4
+    c6::PlotCoord Location;  // 0x4
     GameCore::Player::ComponentID TargetId;  // 0x10
     int TargetRange;  // 0x18
     int TargetPriority;  // 0x1c
