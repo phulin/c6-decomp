@@ -15,7 +15,6 @@ public:
     CityBuildQueue(GameCore::City::BuildQueue * pkBuildQueue);
     // XP2 declaration 0x2c7a5b0
     CityBuildQueue(const GameCore::Cache::City::BuildQueue * pkBuildQueue);
-    // XP2 declaration 0x2c7a5f0
     ~CityBuildQueue();
     // XP2 declaration 0x2c7a600
     virtual void * QueryInterface(::Types::GUID guidInterface);

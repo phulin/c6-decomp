@@ -4,7 +4,6 @@
 // XP2 test 0x2c8fc40 PlayerInfluence::operator new
 // XP2 test 0x2c8fc50 PlayerInfluence::PlayerInfluence
 // XP2 test 0x2c8fc90 PlayerInfluence::PlayerInfluence
-// XP2 test 0x2c8fcd0 PlayerInfluence::~PlayerInfluence
 // XP2 test 0x2c8fce0 PlayerInfluence::QueryInterface
 // XP2 test 0x2c8fd40 PlayerInfluence::Destroy
 // XP2 test 0x2c8fd50 PlayerInfluence::CanGiveInfluence

@@ -45,13 +45,8 @@ UnitExperience::UnitExperience(GameCore::Unit::Experience * pkExperience) {
     xp2::unimplemented(0x2c93f60);
 }
 
-// XP2 pending 0x2c93f90
-UnitExperience::~UnitExperience() {
-    /* XP2 assembly
-    0x2c93f90: ret
-    */
-    xp2::unimplemented(0x2c93f90);
-}
+// Linux XP2 RVA 0x2c93f90
+UnitExperience::~UnitExperience() = default;
 
 // XP2 pending 0x2c93fa0
 void * UnitExperience::QueryInterface(::Types::GUID guidInterface) {

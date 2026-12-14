@@ -13,13 +13,8 @@ CityContainer::CityContainer(GameCore::Map::IInstance * pkParent) {
     xp2::unimplemented(0x2a415f0);
 }
 
-// XP2 pending 0x2a41600
-CityContainer::~CityContainer() {
-    /* XP2 assembly
-    0x2a41600: ret
-    */
-    xp2::unimplemented(0x2a41600);
-}
+// Linux XP2 RVA 0x2a41600
+CityContainer::~CityContainer() = default;
 
 // XP2 pending 0x2a41610
 void CityContainer::Initialize(unsigned int uiWidth, unsigned int uiHeight) {

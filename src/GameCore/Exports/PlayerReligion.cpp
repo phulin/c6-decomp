@@ -69,13 +69,8 @@ PlayerReligion::PlayerReligion(const GameCore::Cache::Player::Religion * pkRelig
     xp2::unimplemented(0x2c8ff90);
 }
 
-// XP2 pending 0x2c8ffd0
-PlayerReligion::~PlayerReligion() {
-    /* XP2 assembly
-    0x2c8ffd0: ret
-    */
-    xp2::unimplemented(0x2c8ffd0);
-}
+// Linux XP2 RVA 0x2c8ffd0
+PlayerReligion::~PlayerReligion() = default;
 
 // XP2 pending 0x2c8ffe0
 void * PlayerReligion::QueryInterface(::Types::GUID guidInterface) {

@@ -69,13 +69,8 @@ InfluenceMap::InfluenceMap(const GameCore::Cache::AI::InfluenceMap * pkInfluence
     xp2::unimplemented(0x2c896a0);
 }
 
-// XP2 pending 0x2c896e0
-InfluenceMap::~InfluenceMap() {
-    /* XP2 assembly
-    0x2c896e0: ret
-    */
-    xp2::unimplemented(0x2c896e0);
-}
+// Linux XP2 RVA 0x2c896e0
+InfluenceMap::~InfluenceMap() = default;
 
 // XP2 pending 0x2c896f0
 void * InfluenceMap::QueryInterface(::Types::GUID guidInterface) {

@@ -15,7 +15,6 @@ public:
     PlayerTechs(GameCore::Player::Techs * pkTechs);
     // XP2 declaration 0x2c90630
     PlayerTechs(const GameCore::Cache::Player::Techs * pkTechs);
-    // XP2 declaration 0x2c90670
     ~PlayerTechs();
     // XP2 declaration 0x2c90680
     virtual void * QueryInterface(::Types::GUID guidInterface);

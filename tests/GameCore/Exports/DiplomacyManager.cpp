@@ -3,7 +3,6 @@
 // XP2 test 0x2c85540 DiplomacyManager::operator delete
 // XP2 test 0x2c85550 DiplomacyManager::operator new
 // XP2 test 0x2c85560 DiplomacyManager::DiplomacyManager
-// XP2 test 0x2c85580 DiplomacyManager::~DiplomacyManager
 // XP2 test 0x2c85590 DiplomacyManager::QueryInterface
 // XP2 test 0x2c855f0 DiplomacyManager::Destroy
 // XP2 test 0x2c85600 DiplomacyManager::GetKeyName

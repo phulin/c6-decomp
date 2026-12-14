@@ -4,7 +4,6 @@
 // XP2 test 0x2c85760 District::operator new
 // XP2 test 0x2c85770 District::District
 // XP2 test 0x2c857b0 District::District
-// XP2 test 0x2c857f0 District::~District
 // XP2 test 0x2c85800 District::QueryInterface
 // XP2 test 0x2c85860 District::Destroy
 // XP2 test 0x2c85870 District::GetID

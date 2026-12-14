@@ -4,7 +4,6 @@
 // XP2 test 0x2c86ef0 GameClimateManager::operator new
 // XP2 test 0x2c86f00 GameClimateManager::GameClimateManager
 // XP2 test 0x2c86f40 GameClimateManager::GameClimateManager
-// XP2 test 0x2c86f80 GameClimateManager::~GameClimateManager
 // XP2 test 0x2c86f90 GameClimateManager::QueryInterface
 // XP2 test 0x2c86ff0 GameClimateManager::Destroy
 // XP2 test 0x2c87000 GameClimateManager::GetClimateChangeForLastSeaLevelEvent

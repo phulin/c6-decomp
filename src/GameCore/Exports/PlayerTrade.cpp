@@ -69,13 +69,8 @@ PlayerTrade::PlayerTrade(const GameCore::Cache::Player::Trade * pkTrade) {
     xp2::unimplemented(0x2c90c30);
 }
 
-// XP2 pending 0x2c90c70
-PlayerTrade::~PlayerTrade() {
-    /* XP2 assembly
-    0x2c90c70: ret
-    */
-    xp2::unimplemented(0x2c90c70);
-}
+// Linux XP2 RVA 0x2c90c70
+PlayerTrade::~PlayerTrade() = default;
 
 // XP2 pending 0x2c90c80
 void * PlayerTrade::QueryInterface(::Types::GUID guidInterface) {

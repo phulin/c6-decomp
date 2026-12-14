@@ -13,7 +13,6 @@ public:
     static void* operator new(size_t bytes);
     // XP2 declaration 0x2c85560
     DiplomacyManager();
-    // XP2 declaration 0x2c85580
     ~DiplomacyManager();
     // XP2 declaration 0x2c85590
     virtual void * QueryInterface(::Types::GUID guidInterface);

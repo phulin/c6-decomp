@@ -4,7 +4,6 @@
 // XP2 test 0x2c905e0 PlayerTechs::operator new
 // XP2 test 0x2c905f0 PlayerTechs::PlayerTechs
 // XP2 test 0x2c90630 PlayerTechs::PlayerTechs
-// XP2 test 0x2c90670 PlayerTechs::~PlayerTechs
 // XP2 test 0x2c90680 PlayerTechs::QueryInterface
 // XP2 test 0x2c906e0 PlayerTechs::Destroy
 // XP2 test 0x2c906f0 PlayerTechs::GetTurnsLeft

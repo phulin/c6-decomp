@@ -4,7 +4,6 @@
 // XP2 test 0x2c8b7f0 MapRiverManager::operator new
 // XP2 test 0x2c8b800 MapRiverManager::MapRiverManager
 // XP2 test 0x2c8b840 MapRiverManager::MapRiverManager
-// XP2 test 0x2c8b880 MapRiverManager::~MapRiverManager
 // XP2 test 0x2c8b890 MapRiverManager::QueryInterface
 // XP2 test 0x2c8b8f0 MapRiverManager::Destroy
 // XP2 test 0x2c8b900 MapRiverManager::GetNumRivers

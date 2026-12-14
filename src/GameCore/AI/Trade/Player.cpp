@@ -37,13 +37,8 @@ Player::Player() {
     xp2::unimplemented(0x21b50b0);
 }
 
-// XP2 pending 0x21b50d0
-Player::~Player() {
-    /* XP2 assembly
-    0x21b50d0: ret
-    */
-    xp2::unimplemented(0x21b50d0);
-}
+// Linux XP2 RVA 0x21b50d0
+Player::~Player() = default;
 
 // XP2 pending 0x21b50e0
 bool Player::Initialize(GameCore::Player::Instance * player, GameCore::IDType econControlId) {

@@ -69,13 +69,8 @@ GameAsynch::GameAsynch(const GameCore::Cache::Game::Instance * pkGame) {
     xp2::unimplemented(0x2c86c10);
 }
 
-// XP2 pending 0x2c86c50
-GameAsynch::~GameAsynch() {
-    /* XP2 assembly
-    0x2c86c50: ret
-    */
-    xp2::unimplemented(0x2c86c50);
-}
+// Linux XP2 RVA 0x2c86c50
+GameAsynch::~GameAsynch() = default;
 
 // XP2 pending 0x2c86c60
 void * GameAsynch::QueryInterface(::Types::GUID guidInterface) {

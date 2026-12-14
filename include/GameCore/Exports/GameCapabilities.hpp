@@ -13,7 +13,6 @@ public:
     static void* operator new(size_t bytes);
     // XP2 declaration 0x293b1e0
     GameCapabilities(const GameCore::Game::Capabilities::Manager * pkGameCapabilities);
-    // XP2 declaration 0x293b210
     ~GameCapabilities();
     // XP2 declaration 0x293b220
     virtual void * QueryInterface(::Types::GUID guidInterface);

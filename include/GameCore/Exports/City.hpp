@@ -15,7 +15,6 @@ public:
     City(GameCore::City::Instance * pkCity);
     // XP2 declaration 0x2c79a20
     City(const GameCore::Cache::City::Instance * pkCity);
-    // XP2 declaration 0x2c79a60
     ~City();
     // XP2 declaration 0x2c79a70
     virtual void * QueryInterface(::Types::GUID guidInterface);

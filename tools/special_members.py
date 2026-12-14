@@ -1,4 +1,4 @@
-"""Find return-only Linux lifetimes and verify compiled template replacements.
+"""Find return-only Linux lifetimes and verify compiled replacements.
 
 Discovery is intentionally separate from acceptance. A candidate only passes
 when its group supplies matching emitted entry points AND caller probes.
@@ -67,6 +67,19 @@ class Native:
                 f"{address}: deleting or mixed ABI variants")
         require(self.body(address) == ("ret",), f"{address}: nonempty native lifetime")
         return tuple(sorted(variants))
+
+    def ordinary_pair(self, address, owner, method):
+        """Require both empty base and complete entries for a non-template owner."""
+        parts = owner.split("::")
+        require(all(re.fullmatch(r"[A-Za-z_]\w*", part, re.ASCII) for part in parts)
+                and method in (parts[-1], "~" + parts[-1]), f"{address}: unsupported lifetime")
+        variants = ("C1", "C2") if method == parts[-1] else ("D1", "D2")
+        require(self.variant(address) == variants, f"{address}: unexpected ABI")
+        prefix = "_ZN" + "".join(str(len(part)) + part for part in parts)
+        aliases = [prefix + variant + "Ev" for variant in variants]
+        require(sorted(self.raw[address]) == [(sym, 1) for sym in aliases],
+                f"{address}: wrong native aliases")
+        return aliases
 
 
 def compile_probe(source, include, *, literal=None):

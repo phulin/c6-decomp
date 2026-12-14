@@ -4,7 +4,6 @@
 // XP2 test 0x2c8f1f0 PlayerDistricts::operator new
 // XP2 test 0x2c8f200 PlayerDistricts::PlayerDistricts
 // XP2 test 0x2c8f240 PlayerDistricts::PlayerDistricts
-// XP2 test 0x2c8f280 PlayerDistricts::~PlayerDistricts
 // XP2 test 0x2c8f290 PlayerDistricts::QueryInterface
 // XP2 test 0x2c8f2f0 PlayerDistricts::Destroy
 // XP2 test 0x2c8f300 PlayerDistricts::GetSize

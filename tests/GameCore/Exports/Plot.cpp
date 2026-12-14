@@ -4,7 +4,6 @@
 // XP2 test 0x2c91f70 Plot::operator new
 // XP2 test 0x2c91f80 Plot::Plot
 // XP2 test 0x2c91fc0 Plot::Plot
-// XP2 test 0x2c92000 Plot::~Plot
 // XP2 test 0x2c92010 Plot::QueryInterface
 // XP2 test 0x2c92070 Plot::Destroy
 // XP2 test 0x2c92080 Plot::GetYield

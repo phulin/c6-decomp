@@ -15,7 +15,6 @@ public:
     PlayerTreasury(GameCore::Player::Treasury * pkTreasury);
     // XP2 declaration 0x2c90e10
     PlayerTreasury(const GameCore::Cache::Player::Treasury * pkTreasury);
-    // XP2 declaration 0x2c90e50
     ~PlayerTreasury();
     // XP2 declaration 0x2c90e60
     virtual void * QueryInterface(::Types::GUID guidInterface);

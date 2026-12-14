@@ -3,7 +3,6 @@
 // XP2 test 0x2c943d0 UnitRockBand::operator delete
 // XP2 test 0x2c943e0 UnitRockBand::operator new
 // XP2 test 0x2c943f0 UnitRockBand::UnitRockBand
-// XP2 test 0x2c94420 UnitRockBand::~UnitRockBand
 // XP2 test 0x2c94430 UnitRockBand::QueryInterface
 // XP2 test 0x2c94490 UnitRockBand::Destroy
 // XP2 test 0x2c944a0 UnitRockBand::GetRockBandLevel

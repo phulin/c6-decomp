@@ -69,13 +69,8 @@ PlayerCities::PlayerCities(const GameCore::Cache::Player::Cities * pkPlayerCitie
     xp2::unimplemented(0x2c8d2c0);
 }
 
-// XP2 pending 0x2c8d300
-PlayerCities::~PlayerCities() {
-    /* XP2 assembly
-    0x2c8d300: ret
-    */
-    xp2::unimplemented(0x2c8d300);
-}
+// Linux XP2 RVA 0x2c8d300
+PlayerCities::~PlayerCities() = default;
 
 // XP2 pending 0x2c8d310
 void * PlayerCities::QueryInterface(::Types::GUID guidInterface) {

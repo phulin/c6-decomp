@@ -69,13 +69,8 @@ CityBuildings::CityBuildings(const GameCore::Cache::City::Buildings * pkBuilding
     xp2::unimplemented(0x2c7ad50);
 }
 
-// XP2 pending 0x2c7ad90
-CityBuildings::~CityBuildings() {
-    /* XP2 assembly
-    0x2c7ad90: ret
-    */
-    xp2::unimplemented(0x2c7ad90);
-}
+// Linux XP2 RVA 0x2c7ad90
+CityBuildings::~CityBuildings() = default;
 
 // XP2 pending 0x2c7ada0
 void * CityBuildings::QueryInterface(::Types::GUID guidInterface) {

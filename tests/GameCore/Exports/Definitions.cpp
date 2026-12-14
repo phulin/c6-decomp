@@ -3,7 +3,6 @@
 // XP2 test 0x2c7ea40 Definitions::operator delete
 // XP2 test 0x2c7ea50 Definitions::operator new
 // XP2 test 0x2c7ea60 Definitions::Definitions
-// XP2 test 0x2c7ea90 Definitions::~Definitions
 // XP2 test 0x2c7eaa0 Definitions::QueryInterface
 // XP2 test 0x2c7eb20 Definitions::Destroy
 // XP2 test 0x2c7eb40 Definitions::GetTypeHash

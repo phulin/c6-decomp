@@ -2,12 +2,7 @@
 
 namespace GameCore::Rules::Appeal::Shared {
 
-// XP2 pending 0x26ac020
-Instance::Instance() {
-    /* XP2 assembly
-    0x26ac020: ret
-    */
-    xp2::unimplemented(0x26ac020);
-}
+// Linux XP2 RVA 0x26ac020
+Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Appeal::Shared

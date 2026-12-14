@@ -15,7 +15,6 @@ public:
     Plot(GameCore::Map::Plot::Instance * pkPlot);
     // XP2 declaration 0x2c91fc0
     Plot(const GameCore::Cache::Map::Plot::Instance * pkPlot);
-    // XP2 declaration 0x2c92000
     ~Plot();
     // XP2 declaration 0x2c92010
     virtual void * QueryInterface(::Types::GUID guidInterface);

@@ -15,7 +15,6 @@ public:
     MapCities(const GameCore::Map::CityContainer * pkMapCities);
     // XP2 declaration 0x2c8a950
     MapCities(const GameCore::Cache::Map::CityContainer * pkMapCities);
-    // XP2 declaration 0x2c8a990
     ~MapCities();
     // XP2 declaration 0x2c8a9a0
     virtual void * QueryInterface(::Types::GUID guidInterface);

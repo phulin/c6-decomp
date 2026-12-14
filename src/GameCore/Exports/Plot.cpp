@@ -71,13 +71,8 @@ Plot::Plot(const GameCore::Cache::Map::Plot::Instance * pkPlot) {
     xp2::unimplemented(0x2c91fc0);
 }
 
-// XP2 pending 0x2c92000
-Plot::~Plot() {
-    /* XP2 assembly
-    0x2c92000: ret
-    */
-    xp2::unimplemented(0x2c92000);
-}
+// Linux XP2 RVA 0x2c92000
+Plot::~Plot() = default;
 
 // XP2 pending 0x2c92010
 void * Plot::QueryInterface(::Types::GUID guidInterface) {

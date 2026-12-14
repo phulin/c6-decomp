@@ -13,7 +13,6 @@ public:
     static void* operator new(size_t bytes);
     // XP2 declaration 0x2c92a10
     QuestsManager(GameCore::Quests::Manager * pkQuestsManager);
-    // XP2 declaration 0x2c92a40
     ~QuestsManager();
     // XP2 declaration 0x2c92a50
     virtual void * QueryInterface(::Types::GUID guidInterface);

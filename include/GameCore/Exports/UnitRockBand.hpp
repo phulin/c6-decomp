@@ -13,7 +13,6 @@ public:
     static void* operator new(size_t bytes);
     // XP2 declaration 0x2c943f0
     UnitRockBand(GameCore::Unit::RockBand * pkRockBand);
-    // XP2 declaration 0x2c94420
     ~UnitRockBand();
     // XP2 declaration 0x2c94430
     virtual void * QueryInterface(::Types::GUID guidInterface);

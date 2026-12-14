@@ -4,7 +4,6 @@
 // XP2 test 0x2c91960 PlayerVisibilityManager::operator new
 // XP2 test 0x2c91970 PlayerVisibilityManager::PlayerVisibilityManager
 // XP2 test 0x2c919b0 PlayerVisibilityManager::PlayerVisibilityManager
-// XP2 test 0x2c919f0 PlayerVisibilityManager::~PlayerVisibilityManager
 // XP2 test 0x2c91a00 PlayerVisibilityManager::QueryInterface
 // XP2 test 0x2c91a60 PlayerVisibilityManager::Destroy
 // XP2 test 0x2c91a70 PlayerVisibilityManager::IsValid

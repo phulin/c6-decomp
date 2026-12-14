@@ -69,13 +69,8 @@ MapRiverManager::MapRiverManager(const GameCore::Cache::Map::River::Manager * pk
     xp2::unimplemented(0x2c8b840);
 }
 
-// XP2 pending 0x2c8b880
-MapRiverManager::~MapRiverManager() {
-    /* XP2 assembly
-    0x2c8b880: ret
-    */
-    xp2::unimplemented(0x2c8b880);
-}
+// Linux XP2 RVA 0x2c8b880
+MapRiverManager::~MapRiverManager() = default;
 
 // XP2 pending 0x2c8b890
 void * MapRiverManager::QueryInterface(::Types::GUID guidInterface) {

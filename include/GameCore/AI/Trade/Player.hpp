@@ -13,7 +13,6 @@ public:
     xp2::Type<"AutoVariableString"> toString() const;
     // XP2 declaration 0x21b50b0
     Player();
-    // XP2 declaration 0x21b50d0
     ~Player();
     // XP2 declaration 0x21b50e0
     bool Initialize(GameCore::Player::Instance * player, GameCore::IDType econControlId);

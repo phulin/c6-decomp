@@ -4,7 +4,6 @@
 // XP2 test 0x2c7b780 CityDistricts::operator new
 // XP2 test 0x2c7b790 CityDistricts::CityDistricts
 // XP2 test 0x2c7b7d0 CityDistricts::CityDistricts
-// XP2 test 0x2c7b810 CityDistricts::~CityDistricts
 // XP2 test 0x2c7b820 CityDistricts::QueryInterface
 // XP2 test 0x2c7b880 CityDistricts::Destroy
 // XP2 test 0x2c7b890 CityDistricts::HasDistrict

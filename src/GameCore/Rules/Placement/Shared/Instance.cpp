@@ -2,12 +2,7 @@
 
 namespace GameCore::Rules::Placement::Shared {
 
-// XP2 pending 0x26ae6a0
-Instance::Instance() {
-    /* XP2 assembly
-    0x26ae6a0: ret
-    */
-    xp2::unimplemented(0x26ae6a0);
-}
+// Linux XP2 RVA 0x26ae6a0
+Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Placement::Shared

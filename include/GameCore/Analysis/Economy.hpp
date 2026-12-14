@@ -6,7 +6,6 @@ namespace GameCore::Analysis {
 
 class Economy {
 public:
-    // XP2 declaration 0x21e1420
     Economy();
     // XP2 declaration 0x21e1430
     GameCore::FixedPoint CalculateBuildingValue(GameCore::BuildingTypes building) const;

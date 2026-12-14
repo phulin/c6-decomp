@@ -2,13 +2,8 @@
 
 namespace GameCore::Analysis {
 
-// XP2 pending 0x21e1420
-Economy::Economy() {
-    /* XP2 assembly
-    0x21e1420: ret
-    */
-    xp2::unimplemented(0x21e1420);
-}
+// Linux XP2 RVA 0x21e1420
+Economy::Economy() = default;
 
 // XP2 pending 0x21e1430
 GameCore::FixedPoint Economy::CalculateBuildingValue(GameCore::BuildingTypes building) const {

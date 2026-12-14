@@ -4,7 +4,6 @@
 // XP2 test 0x2c7ba20 CityGold::operator new
 // XP2 test 0x2c7ba30 CityGold::CityGold
 // XP2 test 0x2c7ba70 CityGold::CityGold
-// XP2 test 0x2c7bab0 CityGold::~CityGold
 // XP2 test 0x2c7bac0 CityGold::QueryInterface
 // XP2 test 0x2c7bb20 CityGold::Destroy
 // XP2 test 0x2c7bb30 CityGold::GetPurchaseCost

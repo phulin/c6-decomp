@@ -70,13 +70,8 @@ City::City(const GameCore::Cache::City::Instance * pkCity) {
     xp2::unimplemented(0x2c79a20);
 }
 
-// XP2 pending 0x2c79a60
-City::~City() {
-    /* XP2 assembly
-    0x2c79a60: ret
-    */
-    xp2::unimplemented(0x2c79a60);
-}
+// Linux XP2 RVA 0x2c79a60
+City::~City() = default;
 
 // XP2 pending 0x2c79a70
 void * City::QueryInterface(::Types::GUID guidInterface) {

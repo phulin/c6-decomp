@@ -39,13 +39,8 @@ DiplomacyManager::DiplomacyManager() {
     xp2::unimplemented(0x2c85560);
 }
 
-// XP2 pending 0x2c85580
-DiplomacyManager::~DiplomacyManager() {
-    /* XP2 assembly
-    0x2c85580: ret
-    */
-    xp2::unimplemented(0x2c85580);
-}
+// Linux XP2 RVA 0x2c85580
+DiplomacyManager::~DiplomacyManager() = default;
 
 // XP2 pending 0x2c85590
 void * DiplomacyManager::QueryInterface(::Types::GUID guidInterface) {

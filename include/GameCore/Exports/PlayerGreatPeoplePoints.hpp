@@ -15,7 +15,6 @@ public:
     PlayerGreatPeoplePoints(GameCore::Player::GreatPeoplePoints * pkGreatPeoplePoints);
     // XP2 declaration 0x2c8fa70
     PlayerGreatPeoplePoints(const GameCore::Cache::Player::GreatPeoplePoints * pkGreatPeoplePoints);
-    // XP2 declaration 0x2c8fab0
     ~PlayerGreatPeoplePoints();
     // XP2 declaration 0x2c8fac0
     virtual void * QueryInterface(::Types::GUID guidInterface);

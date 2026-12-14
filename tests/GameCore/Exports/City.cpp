@@ -4,7 +4,6 @@
 // XP2 test 0x2c799d0 City::operator new
 // XP2 test 0x2c799e0 City::City
 // XP2 test 0x2c79a20 City::City
-// XP2 test 0x2c79a60 City::~City
 // XP2 test 0x2c79a70 City::QueryInterface
 // XP2 test 0x2c79ad0 City::Destroy
 // XP2 test 0x2c79ae0 City::GetID

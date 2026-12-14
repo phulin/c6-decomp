@@ -4,7 +4,6 @@
 // XP2 test 0x2c8e1f0 PlayerCulture::operator new
 // XP2 test 0x2c8e200 PlayerCulture::PlayerCulture
 // XP2 test 0x2c8e240 PlayerCulture::PlayerCulture
-// XP2 test 0x2c8e280 PlayerCulture::~PlayerCulture
 // XP2 test 0x2c8e290 PlayerCulture::QueryInterface
 // XP2 test 0x2c8e2f0 PlayerCulture::Destroy
 // XP2 test 0x2c8e300 PlayerCulture::GetCultureYield

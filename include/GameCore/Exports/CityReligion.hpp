@@ -15,7 +15,6 @@ public:
     CityReligion(GameCore::City::Religion * pkInstance);
     // XP2 declaration 0x2c7c440
     CityReligion(const GameCore::Cache::City::Religion * pkInstance);
-    // XP2 declaration 0x2c7c480
     ~CityReligion();
     // XP2 declaration 0x2c7c490
     virtual void * QueryInterface(::Types::GUID guidInterface);

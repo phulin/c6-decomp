@@ -42,13 +42,8 @@ Definitions::Definitions() {
     xp2::unimplemented(0x2c7ea60);
 }
 
-// XP2 pending 0x2c7ea90
-Definitions::~Definitions() {
-    /* XP2 assembly
-    0x2c7ea90: ret
-    */
-    xp2::unimplemented(0x2c7ea90);
-}
+// Linux XP2 RVA 0x2c7ea90
+Definitions::~Definitions() = default;
 
 // XP2 pending 0x2c7eaa0
 void * Definitions::QueryInterface(::Types::GUID guidInterface) {

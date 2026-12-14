@@ -45,13 +45,8 @@ GameSummary::GameSummary(GameCore::GameSummary::Instance * pkGameSummary) {
     xp2::unimplemented(0x2c88e60);
 }
 
-// XP2 pending 0x2c88e90
-GameSummary::~GameSummary() {
-    /* XP2 assembly
-    0x2c88e90: ret
-    */
-    xp2::unimplemented(0x2c88e90);
-}
+// Linux XP2 RVA 0x2c88e90
+GameSummary::~GameSummary() = default;
 
 // XP2 pending 0x2c88ea0
 void * GameSummary::QueryInterface(::Types::GUID guidInterface) {

@@ -45,13 +45,8 @@ GameReligion::GameReligion(GameCore::Game::Religion * pkGameReligion) {
     xp2::unimplemented(0x2c88ad0);
 }
 
-// XP2 pending 0x2c88b00
-GameReligion::~GameReligion() {
-    /* XP2 assembly
-    0x2c88b00: ret
-    */
-    xp2::unimplemented(0x2c88b00);
-}
+// Linux XP2 RVA 0x2c88b00
+GameReligion::~GameReligion() = default;
 
 // XP2 pending 0x2c88b10
 void * GameReligion::QueryInterface(::Types::GUID guidInterface) {

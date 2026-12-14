@@ -69,13 +69,8 @@ PlayerDistricts::PlayerDistricts(const GameCore::Cache::Player::Districts * pkPl
     xp2::unimplemented(0x2c8f240);
 }
 
-// XP2 pending 0x2c8f280
-PlayerDistricts::~PlayerDistricts() {
-    /* XP2 assembly
-    0x2c8f280: ret
-    */
-    xp2::unimplemented(0x2c8f280);
-}
+// Linux XP2 RVA 0x2c8f280
+PlayerDistricts::~PlayerDistricts() = default;
 
 // XP2 pending 0x2c8f290
 void * PlayerDistricts::QueryInterface(::Types::GUID guidInterface) {

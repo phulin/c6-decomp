@@ -69,13 +69,8 @@ PlayerUnits::PlayerUnits(const GameCore::Cache::Player::Units * pkPlayerUnits) {
     xp2::unimplemented(0x2c91150);
 }
 
-// XP2 pending 0x2c91190
-PlayerUnits::~PlayerUnits() {
-    /* XP2 assembly
-    0x2c91190: ret
-    */
-    xp2::unimplemented(0x2c91190);
-}
+// Linux XP2 RVA 0x2c91190
+PlayerUnits::~PlayerUnits() = default;
 
 // XP2 pending 0x2c911a0
 void * PlayerUnits::QueryInterface(::Types::GUID guidInterface) {

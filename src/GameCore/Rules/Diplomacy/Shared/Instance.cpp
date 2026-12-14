@@ -2,12 +2,7 @@
 
 namespace GameCore::Rules::Diplomacy::Shared {
 
-// XP2 pending 0x26ad540
-Instance::Instance() {
-    /* XP2 assembly
-    0x26ad540: ret
-    */
-    xp2::unimplemented(0x26ad540);
-}
+// Linux XP2 RVA 0x26ad540
+Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Diplomacy::Shared

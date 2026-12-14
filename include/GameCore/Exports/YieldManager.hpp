@@ -13,7 +13,6 @@ public:
     static void* operator new(size_t bytes);
     // XP2 declaration 0x2c947e0
     YieldManager(GameCore::Map::Improvement::Yields * pkYieldManager);
-    // XP2 declaration 0x2c94810
     ~YieldManager();
     // XP2 declaration 0x2c94820
     virtual void * QueryInterface(::Types::GUID guidInterface);

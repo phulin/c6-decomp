@@ -13,7 +13,6 @@ public:
     static void* operator new(size_t bytes);
     // XP2 declaration 0x2c78780
     Calendar();
-    // XP2 declaration 0x2c787a0
     ~Calendar();
     // XP2 declaration 0x2c787b0
     virtual void * QueryInterface(::Types::GUID guidInterface);

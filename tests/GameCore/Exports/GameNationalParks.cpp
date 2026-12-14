@@ -4,7 +4,6 @@
 // XP2 test 0x2c88730 GameNationalParks::operator new
 // XP2 test 0x2c88740 GameNationalParks::GameNationalParks
 // XP2 test 0x2c88780 GameNationalParks::GameNationalParks
-// XP2 test 0x2c887c0 GameNationalParks::~GameNationalParks
 // XP2 test 0x2c887d0 GameNationalParks::QueryInterface
 // XP2 test 0x2c88830 GameNationalParks::Destroy
 // XP2 test 0x2c88840 GameNationalParks::GetCount

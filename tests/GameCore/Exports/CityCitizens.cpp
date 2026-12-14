@@ -4,7 +4,6 @@
 // XP2 test 0x2c7b090 CityCitizens::operator new
 // XP2 test 0x2c7b0a0 CityCitizens::CityCitizens
 // XP2 test 0x2c7b0e0 CityCitizens::CityCitizens
-// XP2 test 0x2c7b120 CityCitizens::~CityCitizens
 // XP2 test 0x2c7b130 CityCitizens::QueryInterface
 // XP2 test 0x2c7b190 CityCitizens::Destroy
 // XP2 test 0x2c7b1a0 CityCitizens::IsPlotWorked

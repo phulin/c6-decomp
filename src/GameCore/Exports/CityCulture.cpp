@@ -69,13 +69,8 @@ CityCulture::CityCulture(const GameCore::Cache::City::Culture * pkCulture) {
     xp2::unimplemented(0x2c7b620);
 }
 
-// XP2 pending 0x2c7b660
-CityCulture::~CityCulture() {
-    /* XP2 assembly
-    0x2c7b660: ret
-    */
-    xp2::unimplemented(0x2c7b660);
-}
+// Linux XP2 RVA 0x2c7b660
+CityCulture::~CityCulture() = default;
 
 // XP2 pending 0x2c7b670
 void * CityCulture::QueryInterface(::Types::GUID guidInterface) {

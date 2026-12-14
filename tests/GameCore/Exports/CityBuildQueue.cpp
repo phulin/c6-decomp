@@ -4,7 +4,6 @@
 // XP2 test 0x2c7a560 CityBuildQueue::operator new
 // XP2 test 0x2c7a570 CityBuildQueue::CityBuildQueue
 // XP2 test 0x2c7a5b0 CityBuildQueue::CityBuildQueue
-// XP2 test 0x2c7a5f0 CityBuildQueue::~CityBuildQueue
 // XP2 test 0x2c7a600 CityBuildQueue::QueryInterface
 // XP2 test 0x2c7a660 CityBuildQueue::Destroy
 // XP2 test 0x2c7a670 CityBuildQueue::CanProduce

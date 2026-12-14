@@ -4,7 +4,6 @@
 // XP2 test 0x2c7ad00 CityBuildings::operator new
 // XP2 test 0x2c7ad10 CityBuildings::CityBuildings
 // XP2 test 0x2c7ad50 CityBuildings::CityBuildings
-// XP2 test 0x2c7ad90 CityBuildings::~CityBuildings
 // XP2 test 0x2c7ada0 CityBuildings::QueryInterface
 // XP2 test 0x2c7ae00 CityBuildings::Destroy
 // XP2 test 0x2c7ae10 CityBuildings::FillCache

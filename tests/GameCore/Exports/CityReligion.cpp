@@ -4,7 +4,6 @@
 // XP2 test 0x2c7c3f0 CityReligion::operator new
 // XP2 test 0x2c7c400 CityReligion::CityReligion
 // XP2 test 0x2c7c440 CityReligion::CityReligion
-// XP2 test 0x2c7c480 CityReligion::~CityReligion
 // XP2 test 0x2c7c490 CityReligion::QueryInterface
 // XP2 test 0x2c7c4f0 CityReligion::Destroy
 // XP2 test 0x2c7c500 CityReligion::GetMajorityReligion

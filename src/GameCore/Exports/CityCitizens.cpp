@@ -69,13 +69,8 @@ CityCitizens::CityCitizens(const GameCore::Cache::City::Citizens * pkCityCitizen
     xp2::unimplemented(0x2c7b0e0);
 }
 
-// XP2 pending 0x2c7b120
-CityCitizens::~CityCitizens() {
-    /* XP2 assembly
-    0x2c7b120: ret
-    */
-    xp2::unimplemented(0x2c7b120);
-}
+// Linux XP2 RVA 0x2c7b120
+CityCitizens::~CityCitizens() = default;
 
 // XP2 pending 0x2c7b130
 void * CityCitizens::QueryInterface(::Types::GUID guidInterface) {

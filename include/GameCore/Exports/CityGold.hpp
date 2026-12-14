@@ -15,7 +15,6 @@ public:
     CityGold(GameCore::City::Gold * pkGold);
     // XP2 declaration 0x2c7ba70
     CityGold(const GameCore::Cache::City::Gold * pkGold);
-    // XP2 declaration 0x2c7bab0
     ~CityGold();
     // XP2 declaration 0x2c7bac0
     virtual void * QueryInterface(::Types::GUID guidInterface);

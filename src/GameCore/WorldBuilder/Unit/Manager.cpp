@@ -3,21 +3,11 @@
 
 namespace GameCore::WorldBuilder::Unit {
 
-// XP2 pending 0x2d73fe0
-Manager::Manager() {
-    /* XP2 assembly
-    0x2d73fe0: ret
-    */
-    xp2::unimplemented(0x2d73fe0);
-}
+// Linux XP2 RVA 0x2d73fe0
+Manager::Manager() = default;
 
-// XP2 pending 0x2d73ff0
-Manager::~Manager() {
-    /* XP2 assembly
-    0x2d73ff0: ret
-    */
-    xp2::unimplemented(0x2d73ff0);
-}
+// Linux XP2 RVA 0x2d73ff0
+Manager::~Manager() = default;
 
 // XP2 pending 0x2d74000
 void Manager::Initialize() {

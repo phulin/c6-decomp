@@ -15,7 +15,6 @@ public:
     PlayerTrade(GameCore::Player::Trade * pkTrade);
     // XP2 declaration 0x2c90c30
     PlayerTrade(const GameCore::Cache::Player::Trade * pkTrade);
-    // XP2 declaration 0x2c90c70
     ~PlayerTrade();
     // XP2 declaration 0x2c90c80
     virtual void * QueryInterface(::Types::GUID guidInterface);

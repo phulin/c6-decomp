@@ -45,13 +45,8 @@ UnitRockBand::UnitRockBand(GameCore::Unit::RockBand * pkRockBand) {
     xp2::unimplemented(0x2c943f0);
 }
 
-// XP2 pending 0x2c94420
-UnitRockBand::~UnitRockBand() {
-    /* XP2 assembly
-    0x2c94420: ret
-    */
-    xp2::unimplemented(0x2c94420);
-}
+// Linux XP2 RVA 0x2c94420
+UnitRockBand::~UnitRockBand() = default;
 
 // XP2 pending 0x2c94430
 void * UnitRockBand::QueryInterface(::Types::GUID guidInterface) {

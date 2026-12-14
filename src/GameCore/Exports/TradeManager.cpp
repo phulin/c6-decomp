@@ -45,13 +45,8 @@ TradeManager::TradeManager(GameCore::Trade::Manager * pkTradeManager) {
     xp2::unimplemented(0x2c92e70);
 }
 
-// XP2 pending 0x2c92ea0
-TradeManager::~TradeManager() {
-    /* XP2 assembly
-    0x2c92ea0: ret
-    */
-    xp2::unimplemented(0x2c92ea0);
-}
+// Linux XP2 RVA 0x2c92ea0
+TradeManager::~TradeManager() = default;
 
 // XP2 pending 0x2c92eb0
 void * TradeManager::QueryInterface(::Types::GUID guidInterface) {

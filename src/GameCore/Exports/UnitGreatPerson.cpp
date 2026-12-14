@@ -45,13 +45,8 @@ UnitGreatPerson::UnitGreatPerson(GameCore::Unit::GreatPerson * pkGreatPerson) {
     xp2::unimplemented(0x2c94120);
 }
 
-// XP2 pending 0x2c94150
-UnitGreatPerson::~UnitGreatPerson() {
-    /* XP2 assembly
-    0x2c94150: ret
-    */
-    xp2::unimplemented(0x2c94150);
-}
+// Linux XP2 RVA 0x2c94150
+UnitGreatPerson::~UnitGreatPerson() = default;
 
 // XP2 pending 0x2c94160
 void * UnitGreatPerson::QueryInterface(::Types::GUID guidInterface) {

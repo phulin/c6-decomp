@@ -3,7 +3,6 @@
 // XP2 test 0x2c947c0 YieldManager::operator delete
 // XP2 test 0x2c947d0 YieldManager::operator new
 // XP2 test 0x2c947e0 YieldManager::YieldManager
-// XP2 test 0x2c94810 YieldManager::~YieldManager
 // XP2 test 0x2c94820 YieldManager::QueryInterface
 // XP2 test 0x2c94880 YieldManager::Destroy
 // XP2 test 0x2c94890 YieldManager::GetYieldFrom

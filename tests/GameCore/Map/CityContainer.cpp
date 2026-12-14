@@ -1,7 +1,6 @@
 #include "GameCore/Map/CityContainer.hpp"
 
 // XP2 test 0x2a415f0 CityContainer::CityContainer
-// XP2 test 0x2a41600 CityContainer::~CityContainer
 // XP2 test 0x2a41610 CityContainer::Initialize
 // XP2 test 0x2a41620 CityContainer::Uninitialize
 // XP2 test 0x2a41800 CityContainer::AddCity

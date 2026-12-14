@@ -2,21 +2,11 @@
 
 namespace GameCore::Map::Team {
 
-// XP2 pending 0x2a4da70
-Attributes::Attributes() {
-    /* XP2 assembly
-    0x2a4da70: ret
-    */
-    xp2::unimplemented(0x2a4da70);
-}
+// Linux XP2 RVA 0x2a4da70
+Attributes::Attributes() = default;
 
-// XP2 pending 0x2a4da80
-Attributes::~Attributes() {
-    /* XP2 assembly
-    0x2a4da80: ret
-    */
-    xp2::unimplemented(0x2a4da80);
-}
+// Linux XP2 RVA 0x2a4da80
+Attributes::~Attributes() = default;
 
 // XP2 pending 0x2a4da90
 void Attributes::Destroy() {

@@ -70,13 +70,8 @@ Map::Map(const GameCore::Cache::Map::Instance * pkMap) {
     xp2::unimplemented(0x2c89960);
 }
 
-// XP2 pending 0x2c899a0
-Map::~Map() {
-    /* XP2 assembly
-    0x2c899a0: ret
-    */
-    xp2::unimplemented(0x2c899a0);
-}
+// Linux XP2 RVA 0x2c899a0
+Map::~Map() = default;
 
 // XP2 pending 0x2c899b0
 void * Map::QueryInterface(::Types::GUID guidInterface) {

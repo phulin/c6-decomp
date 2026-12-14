@@ -69,13 +69,8 @@ PlayerTechs::PlayerTechs(const GameCore::Cache::Player::Techs * pkTechs) {
     xp2::unimplemented(0x2c90630);
 }
 
-// XP2 pending 0x2c90670
-PlayerTechs::~PlayerTechs() {
-    /* XP2 assembly
-    0x2c90670: ret
-    */
-    xp2::unimplemented(0x2c90670);
-}
+// Linux XP2 RVA 0x2c90670
+PlayerTechs::~PlayerTechs() = default;
 
 // XP2 pending 0x2c90680
 void * PlayerTechs::QueryInterface(::Types::GUID guidInterface) {

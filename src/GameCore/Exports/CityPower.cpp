@@ -69,13 +69,8 @@ CityPower::CityPower(const GameCore::Cache::City::Power * pkPower) {
     xp2::unimplemented(0x2c7c1d0);
 }
 
-// XP2 pending 0x2c7c210
-CityPower::~CityPower() {
-    /* XP2 assembly
-    0x2c7c210: ret
-    */
-    xp2::unimplemented(0x2c7c210);
-}
+// Linux XP2 RVA 0x2c7c210
+CityPower::~CityPower() = default;
 
 // XP2 pending 0x2c7c220
 void * CityPower::QueryInterface(::Types::GUID guidInterface) {

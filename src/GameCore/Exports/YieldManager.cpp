@@ -45,13 +45,8 @@ YieldManager::YieldManager(GameCore::Map::Improvement::Yields * pkYieldManager) 
     xp2::unimplemented(0x2c947e0);
 }
 
-// XP2 pending 0x2c94810
-YieldManager::~YieldManager() {
-    /* XP2 assembly
-    0x2c94810: ret
-    */
-    xp2::unimplemented(0x2c94810);
-}
+// Linux XP2 RVA 0x2c94810
+YieldManager::~YieldManager() = default;
 
 // XP2 pending 0x2c94820
 void * YieldManager::QueryInterface(::Types::GUID guidInterface) {

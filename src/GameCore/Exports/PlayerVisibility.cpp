@@ -69,13 +69,8 @@ PlayerVisibility::PlayerVisibility(const GameCore::Cache::Map::Player::Visibilit
     xp2::unimplemented(0x2c91520);
 }
 
-// XP2 pending 0x2c91560
-PlayerVisibility::~PlayerVisibility() {
-    /* XP2 assembly
-    0x2c91560: ret
-    */
-    xp2::unimplemented(0x2c91560);
-}
+// Linux XP2 RVA 0x2c91560
+PlayerVisibility::~PlayerVisibility() = default;
 
 // XP2 pending 0x2c91570
 void * PlayerVisibility::QueryInterface(::Types::GUID guidInterface) {

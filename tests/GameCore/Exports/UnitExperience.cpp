@@ -3,7 +3,6 @@
 // XP2 test 0x2c93f40 UnitExperience::operator delete
 // XP2 test 0x2c93f50 UnitExperience::operator new
 // XP2 test 0x2c93f60 UnitExperience::UnitExperience
-// XP2 test 0x2c93f90 UnitExperience::~UnitExperience
 // XP2 test 0x2c93fa0 UnitExperience::QueryInterface
 // XP2 test 0x2c94000 UnitExperience::Destroy
 // XP2 test 0x2c94010 UnitExperience::FillCache

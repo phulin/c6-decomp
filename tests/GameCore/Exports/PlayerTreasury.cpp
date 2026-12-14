@@ -4,7 +4,6 @@
 // XP2 test 0x2c90dc0 PlayerTreasury::operator new
 // XP2 test 0x2c90dd0 PlayerTreasury::PlayerTreasury
 // XP2 test 0x2c90e10 PlayerTreasury::PlayerTreasury
-// XP2 test 0x2c90e50 PlayerTreasury::~PlayerTreasury
 // XP2 test 0x2c90e60 PlayerTreasury::QueryInterface
 // XP2 test 0x2c90ec0 PlayerTreasury::Destroy
 // XP2 test 0x2c90ed0 PlayerTreasury::GetGoldYield

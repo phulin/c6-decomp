@@ -15,7 +15,6 @@ public:
     PlayerCulture(GameCore::Player::Culture * pkCulture);
     // XP2 declaration 0x2c8e240
     PlayerCulture(const GameCore::Cache::Player::Culture * pkCulture);
-    // XP2 declaration 0x2c8e280
     ~PlayerCulture();
     // XP2 declaration 0x2c8e290
     virtual void * QueryInterface(::Types::GUID guidInterface);

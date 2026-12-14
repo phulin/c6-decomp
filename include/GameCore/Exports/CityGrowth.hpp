@@ -15,7 +15,6 @@ public:
     CityGrowth(GameCore::City::Growth * pkGrowth);
     // XP2 declaration 0x2c7bd10
     CityGrowth(const GameCore::Cache::City::Growth * pkGrowth);
-    // XP2 declaration 0x2c7bd50
     ~CityGrowth();
     // XP2 declaration 0x2c7bd60
     virtual void * QueryInterface(::Types::GUID guidInterface);

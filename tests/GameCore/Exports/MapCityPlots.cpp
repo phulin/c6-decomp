@@ -4,7 +4,6 @@
 // XP2 test 0x2c8aaf0 MapCityPlots::operator new
 // XP2 test 0x2c8ab00 MapCityPlots::MapCityPlots
 // XP2 test 0x2c8ab40 MapCityPlots::MapCityPlots
-// XP2 test 0x2c8ab80 MapCityPlots::~MapCityPlots
 // XP2 test 0x2c8ab90 MapCityPlots::QueryInterface
 // XP2 test 0x2c8abf0 MapCityPlots::Destroy
 // XP2 test 0x2c8ac00 MapCityPlots::GetWorkingCityID

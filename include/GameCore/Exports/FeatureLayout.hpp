@@ -13,7 +13,6 @@ public:
     static void* operator new(size_t bytes);
     // XP2 declaration 0x2c85b30
     FeatureLayout(GameCore::Map::FeatureLayout * pkFeatureLayout);
-    // XP2 declaration 0x2c85b60
     ~FeatureLayout();
     // XP2 declaration 0x2c85b70
     virtual void * QueryInterface(::Types::GUID guidInterface);

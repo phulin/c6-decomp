@@ -4,7 +4,6 @@
 // XP2 test 0x2c90be0 PlayerTrade::operator new
 // XP2 test 0x2c90bf0 PlayerTrade::PlayerTrade
 // XP2 test 0x2c90c30 PlayerTrade::PlayerTrade
-// XP2 test 0x2c90c70 PlayerTrade::~PlayerTrade
 // XP2 test 0x2c90c80 PlayerTrade::QueryInterface
 // XP2 test 0x2c90ce0 PlayerTrade::Destroy
 // XP2 test 0x2c90cf0 PlayerTrade::GetNumOutgoingRoutes

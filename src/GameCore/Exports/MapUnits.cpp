@@ -69,13 +69,8 @@ MapUnits::MapUnits(const GameCore::Cache::Map::UnitContainer * pkMapUnits) {
     xp2::unimplemented(0x2c8c090);
 }
 
-// XP2 pending 0x2c8c0d0
-MapUnits::~MapUnits() {
-    /* XP2 assembly
-    0x2c8c0d0: ret
-    */
-    xp2::unimplemented(0x2c8c0d0);
-}
+// Linux XP2 RVA 0x2c8c0d0
+MapUnits::~MapUnits() = default;
 
 // XP2 pending 0x2c8c0e0
 void * MapUnits::QueryInterface(::Types::GUID guidInterface) {

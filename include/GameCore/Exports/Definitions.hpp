@@ -14,7 +14,6 @@ public:
     static void* operator new(size_t bytes);
     // XP2 declaration 0x2c7ea60
     Definitions();
-    // XP2 declaration 0x2c7ea90
     ~Definitions();
     // XP2 declaration 0x2c7eaa0
     virtual void * QueryInterface(::Types::GUID guidInterface);

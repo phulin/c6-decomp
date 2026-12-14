@@ -4,7 +4,6 @@
 // XP2 test 0x2c91100 PlayerUnits::operator new
 // XP2 test 0x2c91110 PlayerUnits::PlayerUnits
 // XP2 test 0x2c91150 PlayerUnits::PlayerUnits
-// XP2 test 0x2c91190 PlayerUnits::~PlayerUnits
 // XP2 test 0x2c911a0 PlayerUnits::QueryInterface
 // XP2 test 0x2c91200 PlayerUnits::Destroy
 // XP2 test 0x2c91210 PlayerUnits::Find

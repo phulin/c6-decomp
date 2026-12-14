@@ -11,13 +11,8 @@ Instance::Instance(GameCore::Context::Instance * m_pkParent) {
     xp2::unimplemented(0x2c11e00);
 }
 
-// XP2 pending 0x2c11e10
-Instance::~Instance() {
-    /* XP2 assembly
-    0x2c11e10: ret
-    */
-    xp2::unimplemented(0x2c11e10);
-}
+// Linux XP2 RVA 0x2c11e10
+Instance::~Instance() = default;
 
 // XP2 pending 0x2c11e20
 GameCore::Tutorial::TutorialResults Instance::OnUnitMoveTo(GameCore::Unit::Instance * pkUnit, const GameCore::PlotCoord & kLocation) {

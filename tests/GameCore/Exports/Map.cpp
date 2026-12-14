@@ -4,7 +4,6 @@
 // XP2 test 0x2c89910 Map::operator new
 // XP2 test 0x2c89920 Map::Map
 // XP2 test 0x2c89960 Map::Map
-// XP2 test 0x2c899a0 Map::~Map
 // XP2 test 0x2c899b0 Map::QueryInterface
 // XP2 test 0x2c89a10 Map::Destroy
 // XP2 test 0x2c89a20 Map::EditComponent

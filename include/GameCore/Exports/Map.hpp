@@ -15,7 +15,6 @@ public:
     Map(GameCore::Map::Instance * pkMap);
     // XP2 declaration 0x2c89960
     Map(const GameCore::Cache::Map::Instance * pkMap);
-    // XP2 declaration 0x2c899a0
     ~Map();
     // XP2 declaration 0x2c899b0
     virtual void * QueryInterface(::Types::GUID guidInterface);

@@ -4,7 +4,6 @@
 // XP2 test 0x2c8ff40 PlayerReligion::operator new
 // XP2 test 0x2c8ff50 PlayerReligion::PlayerReligion
 // XP2 test 0x2c8ff90 PlayerReligion::PlayerReligion
-// XP2 test 0x2c8ffd0 PlayerReligion::~PlayerReligion
 // XP2 test 0x2c8ffe0 PlayerReligion::QueryInterface
 // XP2 test 0x2c90040 PlayerReligion::Destroy
 // XP2 test 0x2c90050 PlayerReligion::GetFaithYield

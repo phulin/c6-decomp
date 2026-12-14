@@ -69,13 +69,8 @@ PlayerInfluence::PlayerInfluence(const GameCore::Cache::Player::Influence * pkIn
     xp2::unimplemented(0x2c8fc90);
 }
 
-// XP2 pending 0x2c8fcd0
-PlayerInfluence::~PlayerInfluence() {
-    /* XP2 assembly
-    0x2c8fcd0: ret
-    */
-    xp2::unimplemented(0x2c8fcd0);
-}
+// Linux XP2 RVA 0x2c8fcd0
+PlayerInfluence::~PlayerInfluence() = default;
 
 // XP2 pending 0x2c8fce0
 void * PlayerInfluence::QueryInterface(::Types::GUID guidInterface) {

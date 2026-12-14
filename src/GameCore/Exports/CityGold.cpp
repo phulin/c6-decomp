@@ -69,13 +69,8 @@ CityGold::CityGold(const GameCore::Cache::City::Gold * pkGold) {
     xp2::unimplemented(0x2c7ba70);
 }
 
-// XP2 pending 0x2c7bab0
-CityGold::~CityGold() {
-    /* XP2 assembly
-    0x2c7bab0: ret
-    */
-    xp2::unimplemented(0x2c7bab0);
-}
+// Linux XP2 RVA 0x2c7bab0
+CityGold::~CityGold() = default;
 
 // XP2 pending 0x2c7bac0
 void * CityGold::QueryInterface(::Types::GUID guidInterface) {

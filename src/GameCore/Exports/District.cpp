@@ -71,13 +71,8 @@ District::District(const GameCore::Cache::District::Instance * pkDistrict) {
     xp2::unimplemented(0x2c857b0);
 }
 
-// XP2 pending 0x2c857f0
-District::~District() {
-    /* XP2 assembly
-    0x2c857f0: ret
-    */
-    xp2::unimplemented(0x2c857f0);
-}
+// Linux XP2 RVA 0x2c857f0
+District::~District() = default;
 
 // XP2 pending 0x2c85800
 void * District::QueryInterface(::Types::GUID guidInterface) {

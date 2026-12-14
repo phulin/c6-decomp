@@ -70,13 +70,8 @@ MapCityPlots::MapCityPlots(const GameCore::Cache::Map::CityPlots * pkMapCityPlot
     xp2::unimplemented(0x2c8ab40);
 }
 
-// XP2 pending 0x2c8ab80
-MapCityPlots::~MapCityPlots() {
-    /* XP2 assembly
-    0x2c8ab80: ret
-    */
-    xp2::unimplemented(0x2c8ab80);
-}
+// Linux XP2 RVA 0x2c8ab80
+MapCityPlots::~MapCityPlots() = default;
 
 // XP2 pending 0x2c8ab90
 void * MapCityPlots::QueryInterface(::Types::GUID guidInterface) {

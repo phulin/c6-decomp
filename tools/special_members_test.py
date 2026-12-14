@@ -17,6 +17,17 @@ class LifetimeGate(unittest.TestCase):
                 native.raw["x"] = [("_ZN1AD2Ev", 1), (extra, 1)]
                 native.variant("x")
 
+    def test_ordinary_pair(self):
+        native = Native.__new__(Native)
+        native.body = lambda address: ("ret",)
+        aliases = ["_ZN1A1BC1Ev", "_ZN1A1BC2Ev"]
+        native.raw = {"x": [(sym, 1) for sym in aliases]}
+        self.assertEqual(native.ordinary_pair("x", "A::B", "B"), aliases)
+        for wrong in ("_ZN1A1BC1Ei", "_ZN1A1CC1Ev", "_ZN1A1BC2Ev"):
+            with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                native.raw["x"][0] = (wrong, 1)
+                native.ordinary_pair("x", "A::B", "B")
+
     def test_unknown_code(self):
         ret = ((b"\xc3", "ret"),)
         require_return(ret, "empty")

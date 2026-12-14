@@ -4,7 +4,6 @@
 // XP2 test 0x2c89650 InfluenceMap::operator new
 // XP2 test 0x2c89660 InfluenceMap::InfluenceMap
 // XP2 test 0x2c896a0 InfluenceMap::InfluenceMap
-// XP2 test 0x2c896e0 InfluenceMap::~InfluenceMap
 // XP2 test 0x2c896f0 InfluenceMap::QueryInterface
 // XP2 test 0x2c89750 InfluenceMap::Destroy
 // XP2 test 0x2c89760 InfluenceMap::NumCells

@@ -24,9 +24,7 @@ public:
     static void OnPlayerCivicEdited(GameCore::PlayerTypes ePlayer, GameCore::CivicTypes eCivic, int iProgress);
     // XP2 declaration 0x2d6dc00
     static void OnStartPosChanged(int iPlot);
-    // XP2 declaration 0x2d6dcb0
     Manager();
-    // XP2 declaration 0x2d6dcc0
     ~Manager();
     // XP2 declaration 0x2d6dcd0
     void Initialize();

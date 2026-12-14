@@ -3,7 +3,6 @@
 // XP2 test 0x2c78760 Calendar::operator delete
 // XP2 test 0x2c78770 Calendar::operator new
 // XP2 test 0x2c78780 Calendar::Calendar
-// XP2 test 0x2c787a0 Calendar::~Calendar
 // XP2 test 0x2c787b0 Calendar::QueryInterface
 // XP2 test 0x2c78810 Calendar::Destroy
 // XP2 test 0x2c78820 Calendar::MakeYearStr

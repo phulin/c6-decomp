@@ -69,13 +69,8 @@ PlayerCulture::PlayerCulture(const GameCore::Cache::Player::Culture * pkCulture)
     xp2::unimplemented(0x2c8e240);
 }
 
-// XP2 pending 0x2c8e280
-PlayerCulture::~PlayerCulture() {
-    /* XP2 assembly
-    0x2c8e280: ret
-    */
-    xp2::unimplemented(0x2c8e280);
-}
+// Linux XP2 RVA 0x2c8e280
+PlayerCulture::~PlayerCulture() = default;
 
 // XP2 pending 0x2c8e290
 void * PlayerCulture::QueryInterface(::Types::GUID guidInterface) {

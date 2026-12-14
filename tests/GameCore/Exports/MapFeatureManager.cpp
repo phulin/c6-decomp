@@ -4,7 +4,6 @@
 // XP2 test 0x2c8afa0 MapFeatureManager::operator new
 // XP2 test 0x2c8afb0 MapFeatureManager::MapFeatureManager
 // XP2 test 0x2c8aff0 MapFeatureManager::MapFeatureManager
-// XP2 test 0x2c8b030 MapFeatureManager::~MapFeatureManager
 // XP2 test 0x2c8b040 MapFeatureManager::QueryInterface
 // XP2 test 0x2c8b0a0 MapFeatureManager::Destroy
 // XP2 test 0x2c8b0b0 MapFeatureManager::IsVolcano

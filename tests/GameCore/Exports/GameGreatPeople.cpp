@@ -3,7 +3,6 @@
 // XP2 test 0x2c88300 GameGreatPeople::operator delete
 // XP2 test 0x2c88310 GameGreatPeople::operator new
 // XP2 test 0x2c88320 GameGreatPeople::GameGreatPeople
-// XP2 test 0x2c88350 GameGreatPeople::~GameGreatPeople
 // XP2 test 0x2c88360 GameGreatPeople::QueryInterface
 // XP2 test 0x2c883c0 GameGreatPeople::Destroy
 // XP2 test 0x2c883d0 GameGreatPeople::GetRecruitCost

@@ -69,13 +69,8 @@ CityReligion::CityReligion(const GameCore::Cache::City::Religion * pkInstance) {
     xp2::unimplemented(0x2c7c440);
 }
 
-// XP2 pending 0x2c7c480
-CityReligion::~CityReligion() {
-    /* XP2 assembly
-    0x2c7c480: ret
-    */
-    xp2::unimplemented(0x2c7c480);
-}
+// Linux XP2 RVA 0x2c7c480
+CityReligion::~CityReligion() = default;
 
 // XP2 pending 0x2c7c490
 void * CityReligion::QueryInterface(::Types::GUID guidInterface) {

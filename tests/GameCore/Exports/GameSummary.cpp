@@ -3,7 +3,6 @@
 // XP2 test 0x2c88e40 GameSummary::operator delete
 // XP2 test 0x2c88e50 GameSummary::operator new
 // XP2 test 0x2c88e60 GameSummary::GameSummary
-// XP2 test 0x2c88e90 GameSummary::~GameSummary
 // XP2 test 0x2c88ea0 GameSummary::QueryInterface
 // XP2 test 0x2c88f00 GameSummary::Destroy
 // XP2 test 0x2c88f10 GameSummary::SumTurnDataForPlayer

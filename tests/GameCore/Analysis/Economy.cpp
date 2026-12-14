@@ -1,6 +1,5 @@
 #include "GameCore/Analysis/Economy.hpp"
 
-// XP2 test 0x21e1420 Economy::Economy
 // XP2 test 0x21e1430 Economy::CalculateBuildingValue
 // XP2 test 0x21e1580 Economy::CalculateYieldValue
 // XP2 test 0x21e15e0 Economy::CalculatePlayerYieldGrossRate

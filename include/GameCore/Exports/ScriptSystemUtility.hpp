@@ -13,7 +13,6 @@ public:
     static void* operator new(size_t bytes);
     // XP2 declaration 0x2c92b80
     ScriptSystemUtility();
-    // XP2 declaration 0x2c92ba0
     ~ScriptSystemUtility();
     // XP2 declaration 0x2c92bb0
     virtual void * QueryInterface(::Types::GUID guidInterface);

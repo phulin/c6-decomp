@@ -69,13 +69,8 @@ MapTerrainManager::MapTerrainManager(const GameCore::Cache::Map::Terrain::Manage
     xp2::unimplemented(0x2c8bd80);
 }
 
-// XP2 pending 0x2c8bdc0
-MapTerrainManager::~MapTerrainManager() {
-    /* XP2 assembly
-    0x2c8bdc0: ret
-    */
-    xp2::unimplemented(0x2c8bdc0);
-}
+// Linux XP2 RVA 0x2c8bdc0
+MapTerrainManager::~MapTerrainManager() = default;
 
 // XP2 pending 0x2c8bdd0
 void * MapTerrainManager::QueryInterface(::Types::GUID guidInterface) {

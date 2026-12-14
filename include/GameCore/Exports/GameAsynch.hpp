@@ -15,7 +15,6 @@ public:
     GameAsynch(GameCore::Game::Instance * pkGame);
     // XP2 declaration 0x2c86c10
     GameAsynch(const GameCore::Cache::Game::Instance * pkGame);
-    // XP2 declaration 0x2c86c50
     ~GameAsynch();
     // XP2 declaration 0x2c86c60
     virtual void * QueryInterface(::Types::GUID guidInterface);

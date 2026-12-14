@@ -15,7 +15,6 @@ public:
     MapTerrainManager(const GameCore::Map::Terrain::Manager * pkMapTerrainManager);
     // XP2 declaration 0x2c8bd80
     MapTerrainManager(const GameCore::Cache::Map::Terrain::Manager * pkMapTerrainManager);
-    // XP2 declaration 0x2c8bdc0
     ~MapTerrainManager();
     // XP2 declaration 0x2c8bdd0
     virtual void * QueryInterface(::Types::GUID guidInterface);

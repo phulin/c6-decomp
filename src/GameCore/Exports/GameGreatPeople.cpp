@@ -45,13 +45,8 @@ GameGreatPeople::GameGreatPeople(GameCore::Game::GreatPeople * pkGameGreatPeople
     xp2::unimplemented(0x2c88320);
 }
 
-// XP2 pending 0x2c88350
-GameGreatPeople::~GameGreatPeople() {
-    /* XP2 assembly
-    0x2c88350: ret
-    */
-    xp2::unimplemented(0x2c88350);
-}
+// Linux XP2 RVA 0x2c88350
+GameGreatPeople::~GameGreatPeople() = default;
 
 // XP2 pending 0x2c88360
 void * GameGreatPeople::QueryInterface(::Types::GUID guidInterface) {

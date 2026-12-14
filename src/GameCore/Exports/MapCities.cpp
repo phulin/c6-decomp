@@ -70,13 +70,8 @@ MapCities::MapCities(const GameCore::Cache::Map::CityContainer * pkMapCities) {
     xp2::unimplemented(0x2c8a950);
 }
 
-// XP2 pending 0x2c8a990
-MapCities::~MapCities() {
-    /* XP2 assembly
-    0x2c8a990: ret
-    */
-    xp2::unimplemented(0x2c8a990);
-}
+// Linux XP2 RVA 0x2c8a990
+MapCities::~MapCities() = default;
 
 // XP2 pending 0x2c8a9a0
 void * MapCities::QueryInterface(::Types::GUID guidInterface) {

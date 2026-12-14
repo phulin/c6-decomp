@@ -3,7 +3,6 @@
 // XP2 test 0x2c88ab0 GameReligion::operator delete
 // XP2 test 0x2c88ac0 GameReligion::operator new
 // XP2 test 0x2c88ad0 GameReligion::GameReligion
-// XP2 test 0x2c88b00 GameReligion::~GameReligion
 // XP2 test 0x2c88b10 GameReligion::QueryInterface
 // XP2 test 0x2c88b70 GameReligion::Destroy
 // XP2 test 0x2c88b80 GameReligion::GetReligionsSize

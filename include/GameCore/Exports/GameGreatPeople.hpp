@@ -13,7 +13,6 @@ public:
     static void* operator new(size_t bytes);
     // XP2 declaration 0x2c88320
     GameGreatPeople(GameCore::Game::GreatPeople * pkGameGreatPeople);
-    // XP2 declaration 0x2c88350
     ~GameGreatPeople();
     // XP2 declaration 0x2c88360
     virtual void * QueryInterface(::Types::GUID guidInterface);

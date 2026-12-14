@@ -15,7 +15,6 @@ public:
     CityPower(GameCore::City::Power * pkPower);
     // XP2 declaration 0x2c7c1d0
     CityPower(const GameCore::Cache::City::Power * pkPower);
-    // XP2 declaration 0x2c7c210
     ~CityPower();
     // XP2 declaration 0x2c7c220
     virtual void * QueryInterface(::Types::GUID guidInterface);

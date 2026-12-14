@@ -39,13 +39,8 @@ Calendar::Calendar() {
     xp2::unimplemented(0x2c78780);
 }
 
-// XP2 pending 0x2c787a0
-Calendar::~Calendar() {
-    /* XP2 assembly
-    0x2c787a0: ret
-    */
-    xp2::unimplemented(0x2c787a0);
-}
+// Linux XP2 RVA 0x2c787a0
+Calendar::~Calendar() = default;
 
 // XP2 pending 0x2c787b0
 void * Calendar::QueryInterface(::Types::GUID guidInterface) {

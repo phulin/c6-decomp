@@ -4,7 +4,6 @@
 // XP2 test 0x2c8fa20 PlayerGreatPeoplePoints::operator new
 // XP2 test 0x2c8fa30 PlayerGreatPeoplePoints::PlayerGreatPeoplePoints
 // XP2 test 0x2c8fa70 PlayerGreatPeoplePoints::PlayerGreatPeoplePoints
-// XP2 test 0x2c8fab0 PlayerGreatPeoplePoints::~PlayerGreatPeoplePoints
 // XP2 test 0x2c8fac0 PlayerGreatPeoplePoints::QueryInterface
 // XP2 test 0x2c8fb20 PlayerGreatPeoplePoints::Destroy
 // XP2 test 0x2c8fb30 PlayerGreatPeoplePoints::GetPointsTotal

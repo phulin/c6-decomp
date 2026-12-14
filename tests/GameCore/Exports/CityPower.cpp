@@ -4,7 +4,6 @@
 // XP2 test 0x2c7c180 CityPower::operator new
 // XP2 test 0x2c7c190 CityPower::CityPower
 // XP2 test 0x2c7c1d0 CityPower::CityPower
-// XP2 test 0x2c7c210 CityPower::~CityPower
 // XP2 test 0x2c7c220 CityPower::QueryInterface
 // XP2 test 0x2c7c280 CityPower::Destroy
 // XP2 test 0x2c7c290 CityPower::GetFreePower

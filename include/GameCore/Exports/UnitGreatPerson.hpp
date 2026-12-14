@@ -13,7 +13,6 @@ public:
     static void* operator new(size_t bytes);
     // XP2 declaration 0x2c94120
     UnitGreatPerson(GameCore::Unit::GreatPerson * pkGreatPerson);
-    // XP2 declaration 0x2c94150
     ~UnitGreatPerson();
     // XP2 declaration 0x2c94160
     virtual void * QueryInterface(::Types::GUID guidInterface);

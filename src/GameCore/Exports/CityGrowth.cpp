@@ -69,13 +69,8 @@ CityGrowth::CityGrowth(const GameCore::Cache::City::Growth * pkGrowth) {
     xp2::unimplemented(0x2c7bd10);
 }
 
-// XP2 pending 0x2c7bd50
-CityGrowth::~CityGrowth() {
-    /* XP2 assembly
-    0x2c7bd50: ret
-    */
-    xp2::unimplemented(0x2c7bd50);
-}
+// Linux XP2 RVA 0x2c7bd50
+CityGrowth::~CityGrowth() = default;
 
 // XP2 pending 0x2c7bd60
 void * CityGrowth::QueryInterface(::Types::GUID guidInterface) {

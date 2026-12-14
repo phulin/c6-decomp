@@ -10,7 +10,6 @@ protected:
 public:
     // XP2 declaration 0x2a415f0
     CityContainer(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2a41600
     ~CityContainer();
     // XP2 declaration 0x2a41610
     void Initialize(unsigned int uiWidth, unsigned int uiHeight);

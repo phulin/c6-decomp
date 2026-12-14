@@ -69,13 +69,8 @@ CityDistricts::CityDistricts(const GameCore::Cache::City::Districts * pkCityDist
     xp2::unimplemented(0x2c7b7d0);
 }
 
-// XP2 pending 0x2c7b810
-CityDistricts::~CityDistricts() {
-    /* XP2 assembly
-    0x2c7b810: ret
-    */
-    xp2::unimplemented(0x2c7b810);
-}
+// Linux XP2 RVA 0x2c7b810
+CityDistricts::~CityDistricts() = default;
 
 // XP2 pending 0x2c7b820
 void * CityDistricts::QueryInterface(::Types::GUID guidInterface) {

@@ -15,7 +15,6 @@ public:
     MapCityPlots(const GameCore::Map::CityPlots * pkMapCityPlots);
     // XP2 declaration 0x2c8ab40
     MapCityPlots(const GameCore::Cache::Map::CityPlots * pkMapCityPlots);
-    // XP2 declaration 0x2c8ab80
     ~MapCityPlots();
     // XP2 declaration 0x2c8ab90
     virtual void * QueryInterface(::Types::GUID guidInterface);

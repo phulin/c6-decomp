@@ -3,7 +3,6 @@
 // XP2 test 0x2c92e50 TradeManager::operator delete
 // XP2 test 0x2c92e60 TradeManager::operator new
 // XP2 test 0x2c92e70 TradeManager::TradeManager
-// XP2 test 0x2c92ea0 TradeManager::~TradeManager
 // XP2 test 0x2c92eb0 TradeManager::QueryInterface
 // XP2 test 0x2c92f10 TradeManager::Destroy
 // XP2 test 0x2c92f20 TradeManager::CanStartRoute

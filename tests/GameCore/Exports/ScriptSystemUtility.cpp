@@ -3,7 +3,6 @@
 // XP2 test 0x2c92b60 ScriptSystemUtility::operator delete
 // XP2 test 0x2c92b70 ScriptSystemUtility::operator new
 // XP2 test 0x2c92b80 ScriptSystemUtility::ScriptSystemUtility
-// XP2 test 0x2c92ba0 ScriptSystemUtility::~ScriptSystemUtility
 // XP2 test 0x2c92bb0 ScriptSystemUtility::QueryInterface
 // XP2 test 0x2c92c00 ScriptSystemUtility::Destroy
 // XP2 test 0x2c92c10 ScriptSystemUtility::RegisterScriptLibraries

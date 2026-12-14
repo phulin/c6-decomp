@@ -15,7 +15,6 @@ public:
     PlayerCities(GameCore::Player::Cities * pkPlayerCities);
     // XP2 declaration 0x2c8d2c0
     PlayerCities(const GameCore::Cache::Player::Cities * pkPlayerCities);
-    // XP2 declaration 0x2c8d300
     ~PlayerCities();
     // XP2 declaration 0x2c8d310
     virtual void * QueryInterface(::Types::GUID guidInterface);

@@ -15,7 +15,6 @@ public:
     CityCitizens(GameCore::City::Citizens * pkCityCitizens);
     // XP2 declaration 0x2c7b0e0
     CityCitizens(const GameCore::Cache::City::Citizens * pkCityCitizens);
-    // XP2 declaration 0x2c7b120
     ~CityCitizens();
     // XP2 declaration 0x2c7b130
     virtual void * QueryInterface(::Types::GUID guidInterface);

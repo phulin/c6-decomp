@@ -69,13 +69,8 @@ CityBuildQueue::CityBuildQueue(const GameCore::Cache::City::BuildQueue * pkBuild
     xp2::unimplemented(0x2c7a5b0);
 }
 
-// XP2 pending 0x2c7a5f0
-CityBuildQueue::~CityBuildQueue() {
-    /* XP2 assembly
-    0x2c7a5f0: ret
-    */
-    xp2::unimplemented(0x2c7a5f0);
-}
+// Linux XP2 RVA 0x2c7a5f0
+CityBuildQueue::~CityBuildQueue() = default;
 
 // XP2 pending 0x2c7a600
 void * CityBuildQueue::QueryInterface(::Types::GUID guidInterface) {

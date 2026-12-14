@@ -38,13 +38,8 @@ ScriptSystemUtility::ScriptSystemUtility() {
     xp2::unimplemented(0x2c92b80);
 }
 
-// XP2 pending 0x2c92ba0
-ScriptSystemUtility::~ScriptSystemUtility() {
-    /* XP2 assembly
-    0x2c92ba0: ret
-    */
-    xp2::unimplemented(0x2c92ba0);
-}
+// Linux XP2 RVA 0x2c92ba0
+ScriptSystemUtility::~ScriptSystemUtility() = default;
 
 // XP2 pending 0x2c92bb0
 void * ScriptSystemUtility::QueryInterface(::Types::GUID guidInterface) {

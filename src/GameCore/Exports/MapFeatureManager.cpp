@@ -69,13 +69,8 @@ MapFeatureManager::MapFeatureManager(const GameCore::Cache::Map::Feature::Manage
     xp2::unimplemented(0x2c8aff0);
 }
 
-// XP2 pending 0x2c8b030
-MapFeatureManager::~MapFeatureManager() {
-    /* XP2 assembly
-    0x2c8b030: ret
-    */
-    xp2::unimplemented(0x2c8b030);
-}
+// Linux XP2 RVA 0x2c8b030
+MapFeatureManager::~MapFeatureManager() = default;
 
 // XP2 pending 0x2c8b040
 void * MapFeatureManager::QueryInterface(::Types::GUID guidInterface) {

@@ -6,7 +6,6 @@ namespace GameCore::Rules::Units::Shared {
 
 class Instance {
 public:
-    // XP2 declaration 0x26ae910
     Instance();
 };
 

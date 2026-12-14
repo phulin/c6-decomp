@@ -385,21 +385,11 @@ void Manager::OnStartPosChanged(int iPlot) {
     xp2::unimplemented(0x2d6dc00);
 }
 
-// XP2 pending 0x2d6dcb0
-Manager::Manager() {
-    /* XP2 assembly
-    0x2d6dcb0: ret
-    */
-    xp2::unimplemented(0x2d6dcb0);
-}
+// Linux XP2 RVA 0x2d6dcb0
+Manager::Manager() = default;
 
-// XP2 pending 0x2d6dcc0
-Manager::~Manager() {
-    /* XP2 assembly
-    0x2d6dcc0: ret
-    */
-    xp2::unimplemented(0x2d6dcc0);
-}
+// Linux XP2 RVA 0x2d6dcc0
+Manager::~Manager() = default;
 
 // XP2 pending 0x2d6dcd0
 void Manager::Initialize() {

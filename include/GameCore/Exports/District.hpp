@@ -15,7 +15,6 @@ public:
     District(GameCore::District::Instance * pkDistrict);
     // XP2 declaration 0x2c857b0
     District(const GameCore::Cache::District::Instance * pkDistrict);
-    // XP2 declaration 0x2c857f0
     ~District();
     // XP2 declaration 0x2c85800
     virtual void * QueryInterface(::Types::GUID guidInterface);

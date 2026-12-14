@@ -69,13 +69,8 @@ PlayerGreatPeoplePoints::PlayerGreatPeoplePoints(const GameCore::Cache::Player::
     xp2::unimplemented(0x2c8fa70);
 }
 
-// XP2 pending 0x2c8fab0
-PlayerGreatPeoplePoints::~PlayerGreatPeoplePoints() {
-    /* XP2 assembly
-    0x2c8fab0: ret
-    */
-    xp2::unimplemented(0x2c8fab0);
-}
+// Linux XP2 RVA 0x2c8fab0
+PlayerGreatPeoplePoints::~PlayerGreatPeoplePoints() = default;
 
 // XP2 pending 0x2c8fac0
 void * PlayerGreatPeoplePoints::QueryInterface(::Types::GUID guidInterface) {

@@ -4,7 +4,6 @@
 // XP2 test 0x2c8d270 PlayerCities::operator new
 // XP2 test 0x2c8d280 PlayerCities::PlayerCities
 // XP2 test 0x2c8d2c0 PlayerCities::PlayerCities
-// XP2 test 0x2c8d300 PlayerCities::~PlayerCities
 // XP2 test 0x2c8d310 PlayerCities::QueryInterface
 // XP2 test 0x2c8d370 PlayerCities::Destroy
 // XP2 test 0x2c8d380 PlayerCities::GetNetAmenities

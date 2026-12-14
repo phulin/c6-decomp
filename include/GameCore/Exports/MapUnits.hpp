@@ -15,7 +15,6 @@ public:
     MapUnits(const GameCore::Map::UnitContainer * pkMapUnits);
     // XP2 declaration 0x2c8c090
     MapUnits(const GameCore::Cache::Map::UnitContainer * pkMapUnits);
-    // XP2 declaration 0x2c8c0d0
     ~MapUnits();
     // XP2 declaration 0x2c8c0e0
     virtual void * QueryInterface(::Types::GUID guidInterface);

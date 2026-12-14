@@ -4,7 +4,6 @@
 // XP2 test 0x2c8c040 MapUnits::operator new
 // XP2 test 0x2c8c050 MapUnits::MapUnits
 // XP2 test 0x2c8c090 MapUnits::MapUnits
-// XP2 test 0x2c8c0d0 MapUnits::~MapUnits
 // XP2 test 0x2c8c0e0 MapUnits::QueryInterface
 // XP2 test 0x2c8c140 MapUnits::Destroy
 // XP2 test 0x2c8c150 MapUnits::GetLayerCount

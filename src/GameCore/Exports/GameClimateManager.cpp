@@ -69,13 +69,8 @@ GameClimateManager::GameClimateManager(const GameCore::Cache::Game::Climate::Man
     xp2::unimplemented(0x2c86f40);
 }
 
-// XP2 pending 0x2c86f80
-GameClimateManager::~GameClimateManager() {
-    /* XP2 assembly
-    0x2c86f80: ret
-    */
-    xp2::unimplemented(0x2c86f80);
-}
+// Linux XP2 RVA 0x2c86f80
+GameClimateManager::~GameClimateManager() = default;
 
 // XP2 pending 0x2c86f90
 void * GameClimateManager::QueryInterface(::Types::GUID guidInterface) {

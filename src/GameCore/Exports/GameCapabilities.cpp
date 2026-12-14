@@ -45,13 +45,8 @@ GameCapabilities::GameCapabilities(const GameCore::Game::Capabilities::Manager *
     xp2::unimplemented(0x293b1e0);
 }
 
-// XP2 pending 0x293b210
-GameCapabilities::~GameCapabilities() {
-    /* XP2 assembly
-    0x293b210: ret
-    */
-    xp2::unimplemented(0x293b210);
-}
+// Linux XP2 RVA 0x293b210
+GameCapabilities::~GameCapabilities() = default;
 
 // XP2 pending 0x293b220
 void * GameCapabilities::QueryInterface(::Types::GUID guidInterface) {

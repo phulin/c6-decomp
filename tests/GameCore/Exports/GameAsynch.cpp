@@ -4,7 +4,6 @@
 // XP2 test 0x2c86bc0 GameAsynch::operator new
 // XP2 test 0x2c86bd0 GameAsynch::GameAsynch
 // XP2 test 0x2c86c10 GameAsynch::GameAsynch
-// XP2 test 0x2c86c50 GameAsynch::~GameAsynch
 // XP2 test 0x2c86c60 GameAsynch::QueryInterface
 // XP2 test 0x2c86cc0 GameAsynch::Destroy
 // XP2 test 0x2c86cd0 GameAsynch::GetLocalPlayer

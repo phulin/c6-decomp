@@ -45,13 +45,8 @@ FeatureLayout::FeatureLayout(GameCore::Map::FeatureLayout * pkFeatureLayout) {
     xp2::unimplemented(0x2c85b30);
 }
 
-// XP2 pending 0x2c85b60
-FeatureLayout::~FeatureLayout() {
-    /* XP2 assembly
-    0x2c85b60: ret
-    */
-    xp2::unimplemented(0x2c85b60);
-}
+// Linux XP2 RVA 0x2c85b60
+FeatureLayout::~FeatureLayout() = default;
 
 // XP2 pending 0x2c85b70
 void * FeatureLayout::QueryInterface(::Types::GUID guidInterface) {
