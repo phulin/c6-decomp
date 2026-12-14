@@ -2,6 +2,7 @@
 #include "DefinitionContext.hpp"
 #include "ConstructionFixture.hpp"
 #include "AssaultRules.hpp"
+#include "CampAttackRules.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
@@ -1552,10 +1553,6 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     using GameCore::AI::MilitaryTest;
     const auto seed = world.gameplay.GetSeed();
     world.cities.BindPlotYields(world.yields);
-    Test::AssaultRules rules;
-    Test::BehaviorTreeGame activeGame(&ai);
-    bt::Factory::Edit().Initialize();
-    bt::BehaviorTree::InitializeUpdateFunctions();
     std::array<GameCore::AI::Control::Manager, 3> controls;
     std::array<bt::Manager, 3> trees;
     for (int id : game.lists.alive) {
@@ -1574,32 +1571,59 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
           controls[0].controllers.empty() && controls[1].controllers.empty(),
           "valid explicit barbarian job and invalid Free Cities jobs do not self-start");
 
-    auto& defense = controllers[2];
-    MilitaryTest::Update(defense);
-    auto* selected = defense.EditOperation(0x10000);
-    check(selected && defense.GetAllOperations().size() == 1 && selected->GetOpDef().OpName == "Attack Barb Camp" &&
-          selected->GetTargetPoint() == middle && selected->m_rallyPoint == home &&
-          selected->GetEnemyPlayer() == PlayerTypes{-1} && MilitaryTest::Current(defense, 0) == 1,
-          "camp priority beats higher naval odds and starts one operation");
-    check(selected->m_teams.size() == 1 && selected->m_teams[0].m_teamDef == &selected->GetOpDef().Teams[0] &&
-          selected->m_teams[0].m_perRequirement.size() == 7 && !selected->MeetsMinimumRequirements() &&
-          selected->m_teams[0].m_opPositions[1] == middle && !selected->IsActive() && controls[2].controllers.empty(),
-          "SQL camp team initialized even when the tree prototype is unavailable");
-    check(!defense.StartMilitaryOperation(*guarded.GetOp(), PlayerTypes{-1}, near, home) &&
-          defense.GetAllOperations().size() == 1, "current type count blocks duplicate explicit start");
+    {
+        Test::CampAttackRules rules;
+        Test::BehaviorTreeGame activeGame(&ai);
+        bt::Factory::Edit().Initialize();
+        bt::BehaviorTree::InitializeUpdateFunctions();
+        auto& defense = controllers[2];
+        MilitaryTest::Update(defense);
+        auto* selected = defense.EditOperation(0x10000);
+        check(selected && defense.GetAllOperations().size() == 1 && selected->GetOpDef().OpName == "Attack Barb Camp" &&
+              selected->GetTargetPoint() == middle && selected->m_rallyPoint == home &&
+              selected->GetEnemyPlayer() == PlayerTypes{-1} && MilitaryTest::Current(defense, 0) == 1,
+              "camp priority beats higher naval odds and starts one operation");
+        check(selected->m_teams.size() == 1 && selected->m_teams[0].m_teamDef == &selected->GetOpDef().Teams[0] &&
+              selected->m_teams[0].m_perRequirement.size() == 7 && !selected->MeetsMinimumRequirements() &&
+              selected->m_teams[0].m_opPositions[1] == middle && selected->IsActive(),
+              "camp operation registers its controller before recruitment");
+        auto* tree = trees[2].FindById(selected->GetTreeManagerId());
+        check(tree && tree->GetTreeName() == "Simple Operation Attack" && tree->m_numNodes == 22 &&
+              tree->m_isTemporary && tree->m_ownerName == "Military Op" && tree->GetTrigger().Count == 150,
+              "self-started camp attack passes the integer evaluator score to the stock tree");
+        check(tree->m_operationId == selected->GetControlId() && tree->GetOperation() == selected &&
+              tree->GetControlId() == selected->GetTreeControlId() && controls[2].controllers.size() == 1 &&
+              controls[2].Find(tree->GetControlId()) && int(controls[2].controllers.front().run_priority) == 3,
+              "camp tree links the selected operation and its priority-three controller");
+        check(!defense.StartMilitaryOperation(*guarded.GetOp(), PlayerTypes{-1}, near, home) &&
+              defense.GetAllOperations().size() == 1, "current type count blocks duplicate explicit start");
 
-    OperationEvaluator backup(&game.players[2]);
-    backup.Initialize(*guarded.GetOp(), PlayerTypes{-1});
-    backup.SetBackupTargetSearch(middle, 20, selected);
-    backup.Execute(0);
-    check(backup.IsValid() && backup.GetTarget() == last && backup.GetRally() == middle &&
-          backup.GetOdds() == 0.9f, "backup strength and search location override the ordinary origin");
-    training.sea_domain_valid = false;
-    check(evaluate(2)[4].IsValid(), "camp remains available on the next evaluation");
-    MilitaryTest::Update(defense);
-    check(!defense.GetAllOperations().size() && !MilitaryTest::Current(defense, 0),
-          "prior quota blocks immediate replacement before inactive cleanup");
+        OperationEvaluator backup(&game.players[2]);
+        backup.Initialize(*guarded.GetOp(), PlayerTypes{-1});
+        backup.SetBackupTargetSearch(middle, 20, selected);
+        backup.Execute(0);
+        check(backup.IsValid() && backup.GetTarget() == last && backup.GetRally() == middle &&
+              backup.GetOdds() == 0.9f, "backup strength and search location override the ordinary origin");
+        controls[2].DestroyController(tree->GetControlId());
+        check(!selected->IsActive(), "lost camp controller leaves an inactive operation until refresh");
+        training.sea_domain_valid = false;
+        check(evaluate(2)[4].IsValid(), "camp remains available on the next evaluation");
+        MilitaryTest::Update(defense);
+        check(!defense.GetAllOperations().size() && !MilitaryTest::Current(defense, 0) && tree->m_markForDestroy,
+              "prior quota blocks immediate replacement before inactive cleanup");
+        trees[2].Uninitialize();
+        bt::Factory::Edit().Uninitialize();
+        // The builders append rows. Remove this catalog before loading the assault nodes.
+        using namespace GameCore::Definition;
+        auto& repo = *rules.context.m_pkDefinitions;
+        const_cast<BehaviorTreeCollection&>(repo.GetBehaviorTreeDefinitions()).clear();
+        const_cast<NodeDefinitionCollection&>(repo.GetNodeDefinitionDefinitions()).clear();
+    }
 
+    Test::AssaultRules rules;
+    Test::BehaviorTreeGame activeGame(&ai);
+    bt::Factory::Edit().Initialize();
+    bt::BehaviorTree::InitializeUpdateFunctions();
     auto& raidsAI = controllers[1];
     const auto& raid = raidsAI.allowedOperations()[0];
     GameCore::AI::GrandStrategic freeStrategy;
@@ -1644,7 +1668,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
           tree->m_markForDestroy && !world.gameplay.GetCallCount() && world.gameplay.GetSeed() == seed,
           "regular refresh removes inactive raid and retires its tree without gameplay RNG");
     for (int id : game.lists.alive) {
-        trees[id].Uninitialize();
+        if (id != 2) trees[id].Uninitialize();
         game.players[id].behavior_trees = nullptr;
         game.players[id].ai_control = nullptr;
     }
