@@ -227,6 +227,7 @@ struct MovementOrders {
         context.visible_to_any_human = [](auto) { return false; };
         movement.finder = &finder;
         movement.BindPlacement(rules);
+        movement.test_attack = [&rules](const auto& m, PlotCoord at) { return rules.IsEnemyAt(m.unit, at); };
         movement.ordinary.grants = &f.grants;
         movement.children = [](auto&) { return std::vector<ops::Child>{}; };
         movement.tutorial = [](auto&, auto) { return 0; };
@@ -850,7 +851,6 @@ void campOrders(Test::DefinitionContext& definitions, bool disperse, bool active
     if (!disperse) planner.AddReachablePosition({origin.x + 1, origin.y}, origin, 1, Q8{1}, false);
     unit.SetAiPlanner(&planner);
     MovementOrders orders{f, actor, rules, influence};
-    orders.movement.test_attack = [&](const auto& m, PlotCoord at) { return rules.IsEnemyAt(m.unit, at); };
     f.game.operations = &orders.registry;
     ImprovementEntry::Rules entry{f.builder, rules.relations, f};
     entry.stats[0] = &f.stats;
