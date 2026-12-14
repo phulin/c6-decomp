@@ -15,6 +15,7 @@
 namespace c6::city_transfer { struct Diplomacy; }
 namespace c6::found_city { struct Player; }
 namespace c6::governors { struct Governors; }
+namespace c6::plot_yield { struct Players; }
 namespace c6::tourism { struct Player; }
 namespace c6::trade { struct Manager; }
 namespace c6::visibility { struct Manager; }
@@ -58,18 +59,17 @@ template<class Value>
 struct DiplomaticRelationship {
     // The native constructor stamps the turn only. The manager supplies the value.
     std::optional<Value> value;
-    Int alliance_turn;
+    Int game_turn;
     // Linux XP2 RVA 0x2987dd0
     // Linux XP2 template DiplomaticRelationship.DiplomaticRelationship
-    DiplomaticRelationship() : alliance_turn(-1) {}
+    DiplomaticRelationship() : game_turn(-1) {}
 };
 using AllianceRelationship = DiplomaticRelationship<GameCore::AllianceTypes>;
 
 struct Relationship : AllianceRelationship {
-    bool friendship = false, defensive_pact = false;
-    Int met_turn = -1, friendship_turn = -1, permanent_turn = -1, pact_turn = -1;
+    bool defensive_pact = false;
+    Int met_turn = -1, permanent_turn = -1, pact_turn = -1;
     Int grievance = 0, holder = -1, grievance_turn = -1;
-    Int tension = 0, tension_turn = -1;
     Int research_tech = -1, research_turn = -1;
     Int modifier_type = -1, modifier_amount = 0;
     Int joint_target = -1, joint_turn = -1;
@@ -595,6 +595,45 @@ struct DiplomaticRelations : movement::Relations, components::Component {
     std::optional<Int> research_alliance{}; // Collection index of hash 0xd22c5d65.
     const research::GameTechs* technologies = nullptr;
     std::set<Int> critical_techs{};
+    const plot_yield::Players* player_manager = nullptr;
+
+    template<class T>
+    using Deals = std::vector<DiplomaticRelationship<T>>;
+    Deals<bool> friendships{};
+    Deals<Int> tensions{};
+
+    [[nodiscard]] std::size_t deal_index(Int a, Int b) const;
+    [[nodiscard]] bool valid_deal_player(GameCore::PlayerTypes id) const;
+
+    // Linux XP2 RVA 0x2988110 0x2988350 0x2988500 0x2988570 0x29885a0 0x29887e0
+    template<class T>
+    DiplomaticRelationship<T>& GetSymmetricDeal(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+                                                Deals<T>& deals) {
+        return deals.at(deal_index(static_cast<Int>(a), static_cast<Int>(b)));
+    }
+
+    // Linux XP2 RVA 0x2988140 0x2988430 0x2988530 0x29885d0 0x2988610 0x2988810
+    template<class T>
+    [[nodiscard]] const T GetSymmetricDealValue(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+                                               const Deals<T>& deals) const {
+        return deals.at(deal_index(static_cast<Int>(a), static_cast<Int>(b))).value.value();
+    }
+
+    // Linux XP2 RVA 0x2988180 0x2988470 0x2988650 0x2988850
+    template<class T>
+    [[nodiscard]] Int GetSymmetricDealGameTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
+                                              const Deals<T>& deals) const {
+        if (!valid_deal_player(a) || !valid_deal_player(b)) return -1;
+        return deals.at(deal_index(static_cast<Int>(a), static_cast<Int>(b))).game_turn;
+    }
+
+    // Linux XP2 RVA 0x29886e0
+    template<class T>
+    Int& EditSymmetricDealGameTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b, Deals<T>& deals) {
+        const auto slot = valid_deal_player(a) && valid_deal_player(b)
+            ? deal_index(static_cast<Int>(a), static_cast<Int>(b)) : 0;
+        return deals.at(slot).game_turn;
+    }
 
     void Initialize() override;
     void Uninitialize() override;
@@ -688,57 +727,6 @@ public:
     void LogTeamWarDeclaration(const GameCore::Player::Instance * initiator, GameCore::TeamTypes eTargetTeam, GameCore::WarTypes warType, bool start) const;
     // XP2 declaration 0x2986500
     void GetAllianceTypeLevelEffectText(String::Basic & sText, GameCore::AllianceTypes eAllianceType, int iAllianceLevel, bool bIncludePrevious) const;
-    // XP2 declaration 0x2988110
-    // DWARF: GameCore::Game::DiplomaticRelationship<bool> & GetSymmetricDeal<bool>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> > & vector);
-    ::xp2::Type<"GameCore::Game::DiplomaticRelationship<bool>"> & GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"bool">);
-    // XP2 declaration 0x2988140
-    // DWARF: const bool GetSymmetricDealValue<bool>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> > & vector) const;
-    const bool GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"bool">) const;
-    // XP2 declaration 0x2988180
-    // DWARF: int GetSymmetricDealGameTurn<bool>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> > & vector) const;
-    int GetSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"bool">) const;
-    // XP2 declaration 0x2988350
-    // DWARF: GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes> & GetSymmetricDeal<GameCore::AllianceTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> > & vector);
-    ::xp2::Type<"GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>"> & GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::AllianceTypes">);
-    // XP2 declaration 0x2988430
-    // DWARF: const GameCore::AllianceTypes GetSymmetricDealValue<GameCore::AllianceTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> > & vector) const;
-    const GameCore::AllianceTypes GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::AllianceTypes">) const;
-    // XP2 declaration 0x2988470
-    // DWARF: int GetSymmetricDealGameTurn<GameCore::AllianceTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> > & vector) const;
-    int GetSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::AllianceTypes">) const;
-    // XP2 declaration 0x2988500
-    // DWARF: GameCore::Game::DiplomaticRelationship<GameCore::TechTypes> & GetSymmetricDeal<GameCore::TechTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> > & vector);
-    ::xp2::Type<"GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>"> & GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::TechTypes">);
-    // XP2 declaration 0x2988530
-    // DWARF: const GameCore::TechTypes GetSymmetricDealValue<GameCore::TechTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> > & vector) const;
-    const GameCore::TechTypes GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::TechTypes">) const;
-    // XP2 declaration 0x2988570
-    // DWARF: GameCore::Game::DiplomaticRelationship<GameCore::WarTypes> & GetSymmetricDeal<GameCore::WarTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> > & vector);
-    ::xp2::Type<"GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>"> & GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::WarTypes">);
-    // XP2 declaration 0x29885a0
-    // DWARF: GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes> & GetSymmetricDeal<GameCore::PlayerTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1, 0> > & vector);
-    ::xp2::Type<"GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>"> & GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::PlayerTypes">);
-    // XP2 declaration 0x29885d0
-    // DWARF: const GameCore::WarTypes GetSymmetricDealValue<GameCore::WarTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> > & vector) const;
-    const GameCore::WarTypes GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::WarTypes">) const;
-    // XP2 declaration 0x2988610
-    // DWARF: const GameCore::PlayerTypes GetSymmetricDealValue<GameCore::PlayerTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1, 0> > & vector) const;
-    const GameCore::PlayerTypes GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::PlayerTypes">) const;
-    // XP2 declaration 0x2988650
-    // DWARF: int GetSymmetricDealGameTurn<GameCore::WarTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> > & vector) const;
-    int GetSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::WarTypes">) const;
-    // XP2 declaration 0x29886e0
-    // DWARF: int & EditSymmetricDealGameTurn<GameCore::WarTypes>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> > & vector);
-    int & EditSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::WarTypes">);
-    // XP2 declaration 0x29887e0
-    // DWARF: GameCore::Game::DiplomaticRelationship<int> & GetSymmetricDeal<int>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> > & vector);
-    ::xp2::Type<"GameCore::Game::DiplomaticRelationship<int>"> & GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"int">);
-    // XP2 declaration 0x2988810
-    // DWARF: const int GetSymmetricDealValue<int>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> > & vector) const;
-    const int GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"int">) const;
-    // XP2 declaration 0x2988850
-    // DWARF: int GetSymmetricDealGameTurn<int>(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> > & vector) const;
-    int GetSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"int">) const;
 };
 
 [[nodiscard]] Int CountOutgoingRoutesTo(const trade::Manager&, Int owner, Int other);

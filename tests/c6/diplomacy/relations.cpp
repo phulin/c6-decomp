@@ -1,4 +1,5 @@
 #include "c6/diplomacy/relations.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
 
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/congress/congress_effects.hpp"
@@ -12,6 +13,7 @@
 #include <limits>
 #include <stdexcept>
 #include <tuple>
+#include <type_traits>
 
 namespace {
 using namespace c6::diplomacy;
@@ -84,13 +86,64 @@ void TestRelationComponent() {
           "detach archive without clearing pair data");
 }
 
+void TestSymmetricDeals() {
+    using Player = GameCore::PlayerTypes;
+    using War = GameCore::WarTypes;
+    DiplomaticRelations game(4);
+    c6::plot_yield::Players manager;
+    game.player_manager = &manager;
+    for (Int i = 0; i < 4; ++i) manager.slots[i].mapping = 3 - i;
+
+    // The order here enumerates the vector directly, independently of index().
+    constexpr Int pairs[][2] = {{0, 3}, {1, 3}, {2, 3}, {0, 2}, {1, 2}, {0, 1}};
+    auto exercise = [&]<class T>(T value) {
+        DiplomaticRelations::Deals<T> rows(6);
+        for (std::size_t i = 0; i < 6; ++i) {
+            const auto a = Player(pairs[i][0]), b = Player(pairs[i][1]);
+            auto& row = game.GetSymmetricDeal(a, b, rows);
+            check(&row == &rows[i] && &game.GetSymmetricDeal(b, a, rows) == &row, "deal reference order");
+            row.value = value;
+            row.game_turn = 20 + static_cast<Int>(i);
+            check(game.GetSymmetricDealValue(b, a, rows) == value, "typed reverse lookup");
+            if constexpr (!std::is_same_v<T, Player> && !std::is_same_v<T, GameCore::TechTypes>) {
+                check(game.GetSymmetricDealGameTurn(a, b, rows) == row.game_turn &&
+                      game.GetSymmetricDealGameTurn(b, a, rows) == row.game_turn, "both turn branches");
+                manager.slots[static_cast<Int>(a)].mapping = -1;
+                check(game.GetSymmetricDealGameTurn(a, b, rows) == -1 &&
+                      game.GetSymmetricDealGameTurn(b, a, rows) == -1 &&
+                      game.GetSymmetricDealValue(a, b, rows) == value, "only turn reads validate slots");
+                manager.slots[static_cast<Int>(a)].mapping = 0;
+            }
+        }
+        check(&game.GetSymmetricDeal(Player(1), Player(-1), rows) == &rows[4], "sentinel triangular offset");
+    };
+    exercise(true);
+    exercise(GameCore::AllianceTypes(3));
+    exercise(GameCore::TechTypes(301));
+    exercise(War(2));
+    exercise(Player(-1));
+    exercise(-123456);
+
+    DiplomaticRelations::Deals<War> wars(6);
+    game.EditSymmetricDealGameTurn(Player(1), Player(2), wars) = 41;
+    check(&game.EditSymmetricDealGameTurn(Player(2), Player(1), wars) == &wars[4].game_turn &&
+          wars[4].game_turn == 41, "edit aliases reverse turn");
+    game.EditSymmetricDealGameTurn(Player(-1), Player(2), wars) = 17;
+    check(&game.EditSymmetricDealGameTurn(Player(1), Player(4), wars) == &wars[0].game_turn &&
+          wars[0].game_turn == 17 && wars[4].game_turn == 41, "invalid edit selects first record");
+    wars[5].game_turn = 86;
+    check(game.GetSymmetricDealGameTurn(Player(2), Player(2), wars) == 86 &&
+          &game.GetSymmetricDeal(Player(2), Player(2), wars) == &wars[5], "raw diagonal offset");
+}
+
 void TestRelationSetup() {
-    check(AllianceRelationship{}.alliance_turn == -1, "alliance constructor stamps no turn");
+    check(AllianceRelationship{}.game_turn == -1, "alliance constructor stamps no turn");
     Fixture f;
     auto& game = f.game;
     auto& pair = game.pairs.at(game.index(1, 2));
-    pair.friendship = pair.defensive_pact = pair.shares_suzerain = true;
-    pair.alliance_turn = pair.grievance = pair.tension = pair.joint_target = 4;
+    game.friendships.at(game.index(1, 2)).value = pair.defensive_pact = pair.shares_suzerain = true;
+    pair.game_turn = pair.grievance = pair.joint_target = 4;
+    game.tensions.at(game.index(1, 2)).value = 4;
     game.war_types.front() = game.alliance_types.front() = 3;
     game.permanent.front() = true;
     game.grievance_log.push_back({0, 1, 2, 3, "", ""});
@@ -98,7 +151,7 @@ void TestRelationSetup() {
     game.EditWarChangedTurn(2, 1) = 19;
     game.Reset();
     check(game.GetWarChangedTurn(1, 2) == 19 && &game.EditWarChangedTurn(1, 2) == &pair.war_turn &&
-          pair.friendship && !game.GetAlliesShareVisFlag() && game.grievance_log.size() == 1,
+          game.HasDeclaredFriendship(1, 2) && !game.GetAlliesShareVisFlag() && game.grievance_log.size() == 1,
           "war stamp is symmetric and Reset leaves state alone");
     game.Initialize();
     check(game.player_count == 64 && game.pairs.size() == 2016 && game.war_types.size() == 2016 &&
@@ -107,13 +160,13 @@ void TestRelationSetup() {
           game.GetAlliesShareVisFlag() && &game.player(0) == &f.p[0], "all slots initialized, preserve bindings");
     for (std::size_t i = 0; i < game.pairs.size(); ++i) {
         const auto& p = game.pairs[i];
-        check(!p.friendship && !p.defensive_pact && !p.shares_suzerain && !game.permanent[i] &&
-              p.met_turn == -1 && p.friendship_turn == -1 && p.pact_turn == -1 && p.permanent_turn == -1 &&
-              p.alliance_turn == -1 && p.shared_turn == -1 && p.war_turn == -1 && p.research_turn == -1 &&
+        check(game.friendships[i].value == false && !p.defensive_pact && !p.shares_suzerain && !game.permanent[i] &&
+              p.met_turn == -1 && game.friendships[i].game_turn == -1 && p.pact_turn == -1 && p.permanent_turn == -1 &&
+              p.game_turn == -1 && p.shared_turn == -1 && p.war_turn == -1 && p.research_turn == -1 &&
               p.joint_turn == -1 && p.aggressor_turn == -1 && p.aggressor == -1 && p.joint_target == -1 &&
               game.war_types[i] == -1 && game.alliance_types[i] == -1 && p.research_tech == -1 &&
-              p.modifier_type == -1 && !p.modifier_amount && !p.grievance && !p.tension && p.holder == -1 &&
-              p.grievance_turn == -1 && p.tension_turn == -1, "initial pair values and stamps");
+              p.modifier_type == -1 && !p.modifier_amount && !p.grievance && game.tensions[i].value == 0 && p.holder == -1 &&
+              p.grievance_turn == -1 && game.tensions[i].game_turn == -1, "initial pair values and stamps");
     }
 
     f.p[1].SetLastTurnOfferedDeal(2, 15);
@@ -900,6 +953,7 @@ void TestResearch() {
 int main() {
     try {
         TestRelationComponent();
+        TestSymmetricDeals();
         TestRelationSetup();
         TestDiplomaticFavor();
         TestWearinessDistribution();
@@ -940,23 +994,6 @@ int main() {
 // XP2 test 0x2986250 DiplomaticRelations::LogPromiseBroken
 // XP2 test 0x29863a0 DiplomaticRelations::LogTeamWarDeclaration
 // XP2 test 0x2986500 DiplomaticRelations::GetAllianceTypeLevelEffectText
-// XP2 test 0x2988110 DiplomaticRelations::GetSymmetricDeal
-// XP2 test 0x2988140 DiplomaticRelations::GetSymmetricDealValue
-// XP2 test 0x2988180 DiplomaticRelations::GetSymmetricDealGameTurn
-// XP2 test 0x2988350 DiplomaticRelations::GetSymmetricDeal
-// XP2 test 0x2988430 DiplomaticRelations::GetSymmetricDealValue
-// XP2 test 0x2988470 DiplomaticRelations::GetSymmetricDealGameTurn
-// XP2 test 0x2988500 DiplomaticRelations::GetSymmetricDeal
-// XP2 test 0x2988530 DiplomaticRelations::GetSymmetricDealValue
-// XP2 test 0x2988570 DiplomaticRelations::GetSymmetricDeal
-// XP2 test 0x29885a0 DiplomaticRelations::GetSymmetricDeal
-// XP2 test 0x29885d0 DiplomaticRelations::GetSymmetricDealValue
-// XP2 test 0x2988610 DiplomaticRelations::GetSymmetricDealValue
-// XP2 test 0x2988650 DiplomaticRelations::GetSymmetricDealGameTurn
-// XP2 test 0x29886e0 DiplomaticRelations::EditSymmetricDealGameTurn
-// XP2 test 0x29887e0 DiplomaticRelations::GetSymmetricDeal
-// XP2 test 0x2988810 DiplomaticRelations::GetSymmetricDealValue
-// XP2 test 0x2988850 DiplomaticRelations::GetSymmetricDealGameTurn
 
 // XP2 test 0x2988a30 GrievanceLogItem::toString
 // XP2 test 0x298a660 GrievanceLogItem::~GrievanceLogItem

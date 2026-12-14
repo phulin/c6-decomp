@@ -6,6 +6,7 @@
 #include "c6/governors/governors.hpp"
 #include "c6/player_effects/player_effects.hpp"
 #include "c6/production.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
 #include "c6/tourism/tourism.hpp"
 #include "c6/trade/trade.hpp"
 #include "c6/diplomacy/treaty_terms.hpp"
@@ -107,6 +108,12 @@ void initialize_pairs(DiplomaticRelations& game, Int slots) {
     game.allies_share_vis_flag = true;
     const auto count = slots * (slots - 1) / 2;
     game.pairs.assign(count, Relationship{});
+    DiplomaticRelationship<bool> friendship;
+    friendship.value = false;
+    game.friendships.assign(count, friendship);
+    DiplomaticRelationship<Int> tension;
+    tension.value = 0;
+    game.tensions.assign(count, tension);
     game.war_types.assign(count, -1);
     game.alliance_types.assign(count, -1);
     game.permanent.assign(count, false);
@@ -167,7 +174,22 @@ bool DiplomaticRelations::GetAlliesShareVisFlag() const { return allies_share_vi
 std::size_t DiplomaticRelations::index(Int a, Int b) const {
     const auto [lo, hi] = std::minmax(a, b);
     if (lo < 0 || hi >= player_count || lo == hi) throw std::out_of_range("invalid diplomatic pair");
-    return pairs.size() - hi * (hi + 1) / 2 + lo;
+    return deal_index(a, b);
+}
+
+// Raw deal access also occurs with a sentinel partner. XP2 multiplies
+// in 32 bits and performs a signed shift before combining the offsets.
+std::size_t DiplomaticRelations::deal_index(Int a, Int b) const {
+    const auto [lo, hi] = std::minmax(a, b);
+    const Id n = player_count, row = hi;
+    const Int count = static_cast<Int>(n * (n - 1)) >> 1;
+    const Int skip = static_cast<Int>(row * (row + 1)) >> 1;
+    return static_cast<Int>(static_cast<Id>(lo) - skip + count);
+}
+
+bool DiplomaticRelations::valid_deal_player(GameCore::PlayerTypes id) const {
+    const auto slot = static_cast<Int>(id);
+    return player_manager ? player_manager->IsValid(slot) : valid(slot);
 }
 
 bool DiplomaticRelations::valid(Int id) const {
@@ -205,21 +227,21 @@ Int DiplomaticRelations::GetMetTurn(Int a, Int b) const {
 
 // Linux XP2 RVA 0x29838a0
 bool DiplomaticRelations::HasDeclaredFriendship(Int a, Int b) const {
-    return a != b && pairs.at(index(a, b)).friendship;
+    return a != b && GetSymmetricDealValue(GameCore::PlayerTypes(a), GameCore::PlayerTypes(b), friendships);
 }
 
 // Linux XP2 RVA 0x29838c0
 Int DiplomaticRelations::GetDeclaredFriendshipTurn(Int a, Int b) const {
-    return a != b && valid(a) && valid(b) ? pairs.at(index(a, b)).friendship_turn : -1;
+    return a == b ? -1 : GetSymmetricDealGameTurn(GameCore::PlayerTypes(a), GameCore::PlayerTypes(b), friendships);
 }
 
 // Linux XP2 RVA 0x29838e0
 void DiplomaticRelations::SetHasDeclaredFriendship(Int a, Int b, bool value, Int turn) {
-    auto& pair = pairs.at(index(a, b));
-    pair.friendship = value;
-    pair.friendship_turn = turn;
+    auto& pair = GetSymmetricDeal(GameCore::PlayerTypes(a), GameCore::PlayerTypes(b), friendships);
+    pair.value = value;
+    pair.game_turn = turn;
     signal(effects, RelationSignal::friendship, a, b, value);
-    if (effects.report) effects.report(0x8654469f, a, b, pair.friendship);
+    if (effects.report) effects.report(0x8654469f, a, b, pair.value.value());
 }
 
 // Linux XP2 RVA 0x2984670
@@ -315,16 +337,16 @@ Int DiplomaticRelations::GetAllianceType(Int a, Int b) const {
 
 // Linux XP2 RVA 0x2983b60
 Int DiplomaticRelations::GetDeclaredAllianceTurn(Int a, Int b) const {
-    return a != b && valid(a) && valid(b) ? pairs.at(index(a, b)).alliance_turn : -1;
+    return a != b && valid(a) && valid(b) ? pairs.at(index(a, b)).game_turn : -1;
 }
 
 // Linux XP2 RVA 0x2983e90
 void DiplomaticRelations::SetIsAllied(Int a, Int b, Int type, Int turn) {
     const auto i = index(a, b);
     const auto previous = alliance_types.at(i);
-    if (type == previous && pairs[i].alliance_turn == turn) return;
+    if (type == previous && pairs[i].game_turn == turn) return;
     alliance_types[i] = type;
-    pairs[i].alliance_turn = turn;
+    pairs[i].game_turn = turn;
     player(a).allied[b] = player(b).allied[a] = type != -1;
     if (type != -1) {
         signal(effects, RelationSignal::alliance_started, a, b, type);
@@ -342,7 +364,7 @@ void DiplomaticRelations::SetIsAllied(Int a, Int b, Int type, Int turn) {
 // Linux XP2 RVA 0x2984420
 void DiplomaticRelations::ResetAllianceDuration(Int a, Int b, Int turn) {
     const auto i = index(a, b);
-    if (alliance_types[i] != -1) pairs[i].alliance_turn = turn;
+    if (alliance_types[i] != -1) pairs[i].game_turn = turn;
 }
 
 // Linux XP2 RVA 0x2984470
@@ -499,12 +521,12 @@ Int DiplomaticRelations::GetGrievanceScore(Int a, Int b) const {
 
 // Linux XP2 RVA 0x2985b70
 Int DiplomaticRelations::GetTensionScore(Int a, Int b) const {
-    return a == b ? 0 : pairs.at(index(a, b)).tension;
+    return a == b ? 0 : GetSymmetricDealValue(GameCore::PlayerTypes(a), GameCore::PlayerTypes(b), tensions);
 }
 
 // Linux XP2 RVA 0x2985b90
 Int DiplomaticRelations::GetLastTensionIncreaseTurn(Int a, Int b) const {
-    return a != b && valid(a) && valid(b) ? pairs.at(index(a, b)).tension_turn : -1;
+    return a == b ? -1 : GetSymmetricDealGameTurn(GameCore::PlayerTypes(a), GameCore::PlayerTypes(b), tensions);
 }
 
 // Linux XP2 RVA 0x2985120
@@ -522,9 +544,9 @@ void DiplomaticRelations::ChangeGrievanceScore(Int a, Int b, Int delta, Int turn
 
 // Linux XP2 RVA 0x29851e0
 void DiplomaticRelations::ChangeTensionScore(Int a, Int b, Int delta, Int turn) {
-    auto& pair = pairs.at(index(a, b));
-    if (delta > 0) pair.tension_turn = turn;
-    pair.tension = std::max(0, add(pair.tension, delta));
+    auto& pair = GetSymmetricDeal(GameCore::PlayerTypes(a), GameCore::PlayerTypes(b), tensions);
+    if (delta > 0) pair.game_turn = turn;
+    pair.value = std::max(0, add(pair.value.value(), delta));
 }
 
 // Linux XP2 RVA 0x29850e0
@@ -3081,591 +3103,6 @@ void DiplomaticRelations::GetAllianceTypeLevelEffectText(String::Basic & sText, 
     0x2986751: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2986500);
-}
-
-// XP2 pending 0x2988110
-::xp2::Type<"GameCore::Game::DiplomaticRelationship<bool>"> & DiplomaticRelations::GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"bool">) {
-    /* XP2 assembly
-    0x2988110: mov    eax,DWORD PTR [rdi+0xc0]
-    0x2988116: lea    edi,[rax-0x1]
-    0x2988119: imul   edi,eax
-    0x298811c: sar    edi,1
-    0x298811e: cmp    esi,edx
-    0x2988120: mov    eax,esi
-    0x2988122: cmovl  eax,edx
-    0x2988125: cmovle edx,esi
-    0x2988128: lea    esi,[rax+0x1]
-    0x298812b: imul   esi,eax
-    0x298812e: sar    esi,1
-    0x2988130: sub    edx,esi
-    0x2988132: add    edx,edi
-    0x2988134: movsxd rsi,edx
-    0x2988137: mov    rdi,rcx
-    0x298813a: jmp    1e39ea0 <Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    */
-    ::xp2::unimplemented(0x2988110);
-}
-
-// XP2 pending 0x2988140
-const bool DiplomaticRelations::GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"bool">) const {
-    /* XP2 assembly
-    0x2988140: push   rax
-    0x2988141: mov    eax,DWORD PTR [rdi+0xc0]
-    0x2988147: lea    edi,[rax-0x1]
-    0x298814a: imul   edi,eax
-    0x298814d: sar    edi,1
-    0x298814f: cmp    esi,edx
-    0x2988151: mov    eax,esi
-    0x2988153: cmovl  eax,edx
-    0x2988156: cmovle edx,esi
-    0x2988159: lea    esi,[rax+0x1]
-    0x298815c: imul   esi,eax
-    0x298815f: sar    esi,1
-    0x2988161: sub    edx,esi
-    0x2988163: add    edx,edi
-    0x2988165: movsxd rsi,edx
-    0x2988168: mov    rdi,rcx
-    0x298816b: call   1f7e9a0 <Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2988170: mov    al,BYTE PTR [rax]
-    0x2988172: pop    rcx
-    0x2988173: ret
-    */
-    ::xp2::unimplemented(0x2988140);
-}
-
-// XP2 pending 0x2988180
-int DiplomaticRelations::GetSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"bool">) const {
-    /* XP2 assembly
-    0x2988180: push   rbp
-    0x2988181: push   r15
-    0x2988183: push   r14
-    0x2988185: push   r12
-    0x2988187: push   rbx
-    0x2988188: mov    r14,rcx
-    0x298818b: mov    r15d,edx
-    0x298818e: mov    ebx,esi
-    0x2988190: mov    r12d,DWORD PTR [rdi+0xc0]
-    0x2988197: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x298819c: mov    rdi,rax
-    0x298819f: mov    esi,ebx
-    0x29881a1: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x29881a6: mov    ebp,0xffffffff
-    0x29881ab: test   al,al
-    0x29881ad: je     2988202
-    0x29881af: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x29881b4: mov    rdi,rax
-    0x29881b7: mov    esi,r15d
-    0x29881ba: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x29881bf: test   al,al
-    0x29881c1: je     2988202
-    0x29881c3: lea    eax,[r12-0x1]
-    0x29881c8: imul   eax,r12d
-    0x29881cc: sar    eax,1
-    0x29881ce: cmp    ebx,r15d
-    0x29881d1: jge    29881e6
-    0x29881d3: lea    ecx,[r15+0x1]
-    0x29881d7: imul   ecx,r15d
-    0x29881db: sar    ecx,1
-    0x29881dd: sub    ebx,ecx
-    0x29881df: add    ebx,eax
-    0x29881e1: movsxd rsi,ebx
-    0x29881e4: jmp    29881f7
-    0x29881e6: lea    ecx,[rbx+0x1]
-    0x29881e9: imul   ecx,ebx
-    0x29881ec: sar    ecx,1
-    0x29881ee: sub    r15d,ecx
-    0x29881f1: add    r15d,eax
-    0x29881f4: movsxd rsi,r15d
-    0x29881f7: mov    rdi,r14
-    0x29881fa: call   1f7e9a0 <Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x29881ff: mov    ebp,DWORD PTR [rax+0x4]
-    0x2988202: mov    eax,ebp
-    0x2988204: pop    rbx
-    0x2988205: pop    r12
-    0x2988207: pop    r14
-    0x2988209: pop    r15
-    0x298820b: pop    rbp
-    0x298820c: ret
-    */
-    ::xp2::unimplemented(0x2988180);
-}
-
-// XP2 pending 0x2988350
-::xp2::Type<"GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>"> & DiplomaticRelations::GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::AllianceTypes">) {
-    /* XP2 assembly
-    0x2988350: mov    eax,DWORD PTR [rdi+0xc0]
-    0x2988356: lea    edi,[rax-0x1]
-    0x2988359: imul   edi,eax
-    0x298835c: sar    edi,1
-    0x298835e: cmp    esi,edx
-    0x2988360: mov    eax,esi
-    0x2988362: cmovl  eax,edx
-    0x2988365: cmovle edx,esi
-    0x2988368: lea    esi,[rax+0x1]
-    0x298836b: imul   esi,eax
-    0x298836e: sar    esi,1
-    0x2988370: sub    edx,esi
-    0x2988372: add    edx,edi
-    0x2988374: movsxd rsi,edx
-    0x2988377: mov    rdi,rcx
-    0x298837a: jmp    1e9f8f0 <Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    */
-    ::xp2::unimplemented(0x2988350);
-}
-
-// XP2 pending 0x2988430
-const GameCore::AllianceTypes DiplomaticRelations::GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::AllianceTypes">) const {
-    /* XP2 assembly
-    0x2988430: push   rax
-    0x2988431: mov    eax,DWORD PTR [rdi+0xc0]
-    0x2988437: lea    edi,[rax-0x1]
-    0x298843a: imul   edi,eax
-    0x298843d: sar    edi,1
-    0x298843f: cmp    esi,edx
-    0x2988441: mov    eax,esi
-    0x2988443: cmovl  eax,edx
-    0x2988446: cmovle edx,esi
-    0x2988449: lea    esi,[rax+0x1]
-    0x298844c: imul   esi,eax
-    0x298844f: sar    esi,1
-    0x2988451: sub    edx,esi
-    0x2988453: add    edx,edi
-    0x2988455: movsxd rsi,edx
-    0x2988458: mov    rdi,rcx
-    0x298845b: call   1eece80 <Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2988460: mov    eax,DWORD PTR [rax]
-    0x2988462: pop    rcx
-    0x2988463: ret
-    */
-    ::xp2::unimplemented(0x2988430);
-}
-
-// XP2 pending 0x2988470
-int DiplomaticRelations::GetSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::AllianceTypes">) const {
-    /* XP2 assembly
-    0x2988470: push   rbp
-    0x2988471: push   r15
-    0x2988473: push   r14
-    0x2988475: push   r12
-    0x2988477: push   rbx
-    0x2988478: mov    r14,rcx
-    0x298847b: mov    r15d,edx
-    0x298847e: mov    ebx,esi
-    0x2988480: mov    r12d,DWORD PTR [rdi+0xc0]
-    0x2988487: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x298848c: mov    rdi,rax
-    0x298848f: mov    esi,ebx
-    0x2988491: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x2988496: mov    ebp,0xffffffff
-    0x298849b: test   al,al
-    0x298849d: je     29884f2
-    0x298849f: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x29884a4: mov    rdi,rax
-    0x29884a7: mov    esi,r15d
-    0x29884aa: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x29884af: test   al,al
-    0x29884b1: je     29884f2
-    0x29884b3: lea    eax,[r12-0x1]
-    0x29884b8: imul   eax,r12d
-    0x29884bc: sar    eax,1
-    0x29884be: cmp    ebx,r15d
-    0x29884c1: jge    29884d6
-    0x29884c3: lea    ecx,[r15+0x1]
-    0x29884c7: imul   ecx,r15d
-    0x29884cb: sar    ecx,1
-    0x29884cd: sub    ebx,ecx
-    0x29884cf: add    ebx,eax
-    0x29884d1: movsxd rsi,ebx
-    0x29884d4: jmp    29884e7
-    0x29884d6: lea    ecx,[rbx+0x1]
-    0x29884d9: imul   ecx,ebx
-    0x29884dc: sar    ecx,1
-    0x29884de: sub    r15d,ecx
-    0x29884e1: add    r15d,eax
-    0x29884e4: movsxd rsi,r15d
-    0x29884e7: mov    rdi,r14
-    0x29884ea: call   1eece80 <Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x29884ef: mov    ebp,DWORD PTR [rax+0x4]
-    0x29884f2: mov    eax,ebp
-    0x29884f4: pop    rbx
-    0x29884f5: pop    r12
-    0x29884f7: pop    r14
-    0x29884f9: pop    r15
-    0x29884fb: pop    rbp
-    0x29884fc: ret
-    */
-    ::xp2::unimplemented(0x2988470);
-}
-
-// XP2 pending 0x2988500
-::xp2::Type<"GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>"> & DiplomaticRelations::GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::TechTypes">) {
-    /* XP2 assembly
-    0x2988500: mov    eax,DWORD PTR [rdi+0xc0]
-    0x2988506: lea    edi,[rax-0x1]
-    0x2988509: imul   edi,eax
-    0x298850c: sar    edi,1
-    0x298850e: cmp    esi,edx
-    0x2988510: mov    eax,esi
-    0x2988512: cmovl  eax,edx
-    0x2988515: cmovle edx,esi
-    0x2988518: lea    esi,[rax+0x1]
-    0x298851b: imul   esi,eax
-    0x298851e: sar    esi,1
-    0x2988520: sub    edx,esi
-    0x2988522: add    edx,edi
-    0x2988524: movsxd rsi,edx
-    0x2988527: mov    rdi,rcx
-    0x298852a: jmp    1f8fa10 <Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    */
-    ::xp2::unimplemented(0x2988500);
-}
-
-// XP2 pending 0x2988530
-const GameCore::TechTypes DiplomaticRelations::GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::TechTypes">) const {
-    /* XP2 assembly
-    0x2988530: push   rax
-    0x2988531: mov    eax,DWORD PTR [rdi+0xc0]
-    0x2988537: lea    edi,[rax-0x1]
-    0x298853a: imul   edi,eax
-    0x298853d: sar    edi,1
-    0x298853f: cmp    esi,edx
-    0x2988541: mov    eax,esi
-    0x2988543: cmovl  eax,edx
-    0x2988546: cmovle edx,esi
-    0x2988549: lea    esi,[rax+0x1]
-    0x298854c: imul   esi,eax
-    0x298854f: sar    esi,1
-    0x2988551: sub    edx,esi
-    0x2988553: add    edx,edi
-    0x2988555: movsxd rsi,edx
-    0x2988558: mov    rdi,rcx
-    0x298855b: call   1f27210 <Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2988560: mov    eax,DWORD PTR [rax]
-    0x2988562: pop    rcx
-    0x2988563: ret
-    */
-    ::xp2::unimplemented(0x2988530);
-}
-
-// XP2 pending 0x2988570
-::xp2::Type<"GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>"> & DiplomaticRelations::GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::WarTypes">) {
-    /* XP2 assembly
-    0x2988570: mov    eax,DWORD PTR [rdi+0xc0]
-    0x2988576: lea    edi,[rax-0x1]
-    0x2988579: imul   edi,eax
-    0x298857c: sar    edi,1
-    0x298857e: cmp    esi,edx
-    0x2988580: mov    eax,esi
-    0x2988582: cmovl  eax,edx
-    0x2988585: cmovle edx,esi
-    0x2988588: lea    esi,[rax+0x1]
-    0x298858b: imul   esi,eax
-    0x298858e: sar    esi,1
-    0x2988590: sub    edx,esi
-    0x2988592: add    edx,edi
-    0x2988594: movsxd rsi,edx
-    0x2988597: mov    rdi,rcx
-    0x298859a: jmp    1e4e9e0 <Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    */
-    ::xp2::unimplemented(0x2988570);
-}
-
-// XP2 pending 0x29885a0
-::xp2::Type<"GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>"> & DiplomaticRelations::GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::PlayerTypes">) {
-    /* XP2 assembly
-    0x29885a0: mov    eax,DWORD PTR [rdi+0xc0]
-    0x29885a6: lea    edi,[rax-0x1]
-    0x29885a9: imul   edi,eax
-    0x29885ac: sar    edi,1
-    0x29885ae: cmp    esi,edx
-    0x29885b0: mov    eax,esi
-    0x29885b2: cmovl  eax,edx
-    0x29885b5: cmovle edx,esi
-    0x29885b8: lea    esi,[rax+0x1]
-    0x29885bb: imul   esi,eax
-    0x29885be: sar    esi,1
-    0x29885c0: sub    edx,esi
-    0x29885c2: add    edx,edi
-    0x29885c4: movsxd rsi,edx
-    0x29885c7: mov    rdi,rcx
-    0x29885ca: jmp    1e00320 <Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    */
-    ::xp2::unimplemented(0x29885a0);
-}
-
-// XP2 pending 0x29885d0
-const GameCore::WarTypes DiplomaticRelations::GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::WarTypes">) const {
-    /* XP2 assembly
-    0x29885d0: push   rax
-    0x29885d1: mov    eax,DWORD PTR [rdi+0xc0]
-    0x29885d7: lea    edi,[rax-0x1]
-    0x29885da: imul   edi,eax
-    0x29885dd: sar    edi,1
-    0x29885df: cmp    esi,edx
-    0x29885e1: mov    eax,esi
-    0x29885e3: cmovl  eax,edx
-    0x29885e6: cmovle edx,esi
-    0x29885e9: lea    esi,[rax+0x1]
-    0x29885ec: imul   esi,eax
-    0x29885ef: sar    esi,1
-    0x29885f1: sub    edx,esi
-    0x29885f3: add    edx,edi
-    0x29885f5: movsxd rsi,edx
-    0x29885f8: mov    rdi,rcx
-    0x29885fb: call   1fac360 <Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2988600: mov    eax,DWORD PTR [rax]
-    0x2988602: pop    rcx
-    0x2988603: ret
-    */
-    ::xp2::unimplemented(0x29885d0);
-}
-
-// XP2 pending 0x2988610
-const GameCore::PlayerTypes DiplomaticRelations::GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::PlayerTypes">) const {
-    /* XP2 assembly
-    0x2988610: push   rax
-    0x2988611: mov    eax,DWORD PTR [rdi+0xc0]
-    0x2988617: lea    edi,[rax-0x1]
-    0x298861a: imul   edi,eax
-    0x298861d: sar    edi,1
-    0x298861f: cmp    esi,edx
-    0x2988621: mov    eax,esi
-    0x2988623: cmovl  eax,edx
-    0x2988626: cmovle edx,esi
-    0x2988629: lea    esi,[rax+0x1]
-    0x298862c: imul   esi,eax
-    0x298862f: sar    esi,1
-    0x2988631: sub    edx,esi
-    0x2988633: add    edx,edi
-    0x2988635: movsxd rsi,edx
-    0x2988638: mov    rdi,rcx
-    0x298863b: call   1ed6f20 <Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2988640: mov    eax,DWORD PTR [rax]
-    0x2988642: pop    rcx
-    0x2988643: ret
-    */
-    ::xp2::unimplemented(0x2988610);
-}
-
-// XP2 pending 0x2988650
-int DiplomaticRelations::GetSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::WarTypes">) const {
-    /* XP2 assembly
-    0x2988650: push   rbp
-    0x2988651: push   r15
-    0x2988653: push   r14
-    0x2988655: push   r12
-    0x2988657: push   rbx
-    0x2988658: mov    r14,rcx
-    0x298865b: mov    r15d,edx
-    0x298865e: mov    ebx,esi
-    0x2988660: mov    r12d,DWORD PTR [rdi+0xc0]
-    0x2988667: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x298866c: mov    rdi,rax
-    0x298866f: mov    esi,ebx
-    0x2988671: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x2988676: mov    ebp,0xffffffff
-    0x298867b: test   al,al
-    0x298867d: je     29886d2
-    0x298867f: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2988684: mov    rdi,rax
-    0x2988687: mov    esi,r15d
-    0x298868a: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x298868f: test   al,al
-    0x2988691: je     29886d2
-    0x2988693: lea    eax,[r12-0x1]
-    0x2988698: imul   eax,r12d
-    0x298869c: sar    eax,1
-    0x298869e: cmp    ebx,r15d
-    0x29886a1: jge    29886b6
-    0x29886a3: lea    ecx,[r15+0x1]
-    0x29886a7: imul   ecx,r15d
-    0x29886ab: sar    ecx,1
-    0x29886ad: sub    ebx,ecx
-    0x29886af: add    ebx,eax
-    0x29886b1: movsxd rsi,ebx
-    0x29886b4: jmp    29886c7
-    0x29886b6: lea    ecx,[rbx+0x1]
-    0x29886b9: imul   ecx,ebx
-    0x29886bc: sar    ecx,1
-    0x29886be: sub    r15d,ecx
-    0x29886c1: add    r15d,eax
-    0x29886c4: movsxd rsi,r15d
-    0x29886c7: mov    rdi,r14
-    0x29886ca: call   1fac360 <Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x29886cf: mov    ebp,DWORD PTR [rax+0x4]
-    0x29886d2: mov    eax,ebp
-    0x29886d4: pop    rbx
-    0x29886d5: pop    r12
-    0x29886d7: pop    r14
-    0x29886d9: pop    r15
-    0x29886db: pop    rbp
-    0x29886dc: ret
-    */
-    ::xp2::unimplemented(0x2988650);
-}
-
-// XP2 pending 0x29886e0
-int & DiplomaticRelations::EditSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"GameCore::WarTypes">) {
-    /* XP2 assembly
-    0x29886e0: push   r15
-    0x29886e2: push   r14
-    0x29886e4: push   r12
-    0x29886e6: push   rbx
-    0x29886e7: push   rax
-    0x29886e8: mov    r14,rcx
-    0x29886eb: mov    r15d,edx
-    0x29886ee: mov    ebx,esi
-    0x29886f0: mov    r12d,DWORD PTR [rdi+0xc0]
-    0x29886f7: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x29886fc: mov    rdi,rax
-    0x29886ff: mov    esi,ebx
-    0x2988701: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x2988706: test   al,al
-    0x2988708: je     2988741
-    0x298870a: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x298870f: mov    rdi,rax
-    0x2988712: mov    esi,r15d
-    0x2988715: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x298871a: test   al,al
-    0x298871c: je     2988741
-    0x298871e: lea    eax,[r12-0x1]
-    0x2988723: imul   eax,r12d
-    0x2988727: sar    eax,1
-    0x2988729: cmp    ebx,r15d
-    0x298872c: jge    298875b
-    0x298872e: lea    ecx,[r15+0x1]
-    0x2988732: imul   ecx,r15d
-    0x2988736: sar    ecx,1
-    0x2988738: sub    ebx,ecx
-    0x298873a: add    ebx,eax
-    0x298873c: movsxd rsi,ebx
-    0x298873f: jmp    2988743
-    0x2988741: xor    esi,esi
-    0x2988743: mov    rdi,r14
-    0x2988746: call   1e4e9e0 <Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x298874b: add    rax,0x4
-    0x298874f: add    rsp,0x8
-    0x2988753: pop    rbx
-    0x2988754: pop    r12
-    0x2988756: pop    r14
-    0x2988758: pop    r15
-    0x298875a: ret
-    0x298875b: lea    ecx,[rbx+0x1]
-    0x298875e: imul   ecx,ebx
-    0x2988761: sar    ecx,1
-    0x2988763: sub    r15d,ecx
-    0x2988766: add    r15d,eax
-    0x2988769: movsxd rsi,r15d
-    0x298876c: jmp    2988743
-    */
-    ::xp2::unimplemented(0x29886e0);
-}
-
-// XP2 pending 0x29887e0
-::xp2::Type<"GameCore::Game::DiplomaticRelationship<int>"> & DiplomaticRelations::GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"int">) {
-    /* XP2 assembly
-    0x29887e0: mov    eax,DWORD PTR [rdi+0xc0]
-    0x29887e6: lea    edi,[rax-0x1]
-    0x29887e9: imul   edi,eax
-    0x29887ec: sar    edi,1
-    0x29887ee: cmp    esi,edx
-    0x29887f0: mov    eax,esi
-    0x29887f2: cmovl  eax,edx
-    0x29887f5: cmovle edx,esi
-    0x29887f8: lea    esi,[rax+0x1]
-    0x29887fb: imul   esi,eax
-    0x29887fe: sar    esi,1
-    0x2988800: sub    edx,esi
-    0x2988802: add    edx,edi
-    0x2988804: movsxd rsi,edx
-    0x2988807: mov    rdi,rcx
-    0x298880a: jmp    1e83310 <Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    */
-    ::xp2::unimplemented(0x29887e0);
-}
-
-// XP2 pending 0x2988810
-const int DiplomaticRelations::GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"int">) const {
-    /* XP2 assembly
-    0x2988810: push   rax
-    0x2988811: mov    eax,DWORD PTR [rdi+0xc0]
-    0x2988817: lea    edi,[rax-0x1]
-    0x298881a: imul   edi,eax
-    0x298881d: sar    edi,1
-    0x298881f: cmp    esi,edx
-    0x2988821: mov    eax,esi
-    0x2988823: cmovl  eax,edx
-    0x2988826: cmovle edx,esi
-    0x2988829: lea    esi,[rax+0x1]
-    0x298882c: imul   esi,eax
-    0x298882f: sar    esi,1
-    0x2988831: sub    edx,esi
-    0x2988833: add    edx,edi
-    0x2988835: movsxd rsi,edx
-    0x2988838: mov    rdi,rcx
-    0x298883b: call   1e30780 <Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2988840: mov    eax,DWORD PTR [rax]
-    0x2988842: pop    rcx
-    0x2988843: ret
-    */
-    ::xp2::unimplemented(0x2988810);
-}
-
-// XP2 pending 0x2988850
-int DiplomaticRelations::GetSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::xp2::Type<"Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1, 0> >"> & vector, ::xp2::Specialization<"int">) const {
-    /* XP2 assembly
-    0x2988850: push   rbp
-    0x2988851: push   r15
-    0x2988853: push   r14
-    0x2988855: push   r12
-    0x2988857: push   rbx
-    0x2988858: mov    r14,rcx
-    0x298885b: mov    r15d,edx
-    0x298885e: mov    ebx,esi
-    0x2988860: mov    r12d,DWORD PTR [rdi+0xc0]
-    0x2988867: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x298886c: mov    rdi,rax
-    0x298886f: mov    esi,ebx
-    0x2988871: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x2988876: mov    ebp,0xffffffff
-    0x298887b: test   al,al
-    0x298887d: je     29888d2
-    0x298887f: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2988884: mov    rdi,rax
-    0x2988887: mov    esi,r15d
-    0x298888a: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x298888f: test   al,al
-    0x2988891: je     29888d2
-    0x2988893: lea    eax,[r12-0x1]
-    0x2988898: imul   eax,r12d
-    0x298889c: sar    eax,1
-    0x298889e: cmp    ebx,r15d
-    0x29888a1: jge    29888b6
-    0x29888a3: lea    ecx,[r15+0x1]
-    0x29888a7: imul   ecx,r15d
-    0x29888ab: sar    ecx,1
-    0x29888ad: sub    ebx,ecx
-    0x29888af: add    ebx,eax
-    0x29888b1: movsxd rsi,ebx
-    0x29888b4: jmp    29888c7
-    0x29888b6: lea    ecx,[rbx+0x1]
-    0x29888b9: imul   ecx,ebx
-    0x29888bc: sar    ecx,1
-    0x29888be: sub    r15d,ecx
-    0x29888c1: add    r15d,eax
-    0x29888c4: movsxd rsi,r15d
-    0x29888c7: mov    rdi,r14
-    0x29888ca: call   1e30780 <Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x29888cf: mov    ebp,DWORD PTR [rax+0x4]
-    0x29888d2: mov    eax,ebp
-    0x29888d4: pop    rbx
-    0x29888d5: pop    r12
-    0x29888d7: pop    r14
-    0x29888d9: pop    r15
-    0x29888db: pop    rbp
-    0x29888dc: ret
-    */
-    ::xp2::unimplemented(0x2988850);
 }
 
 } // namespace c6::diplomacy

@@ -180,7 +180,7 @@ void numeric() {
     first->raw = -256;
     check(point == c6::TPlotCoord2<Q8>{{-256}, {128}}, "coordinate conversion aliases x");
     c6::diplomacy::DiplomaticRelationship<bool> relation;
-    check(!relation.value.has_value() && relation.alliance_turn == -1, "unset relationship before manager assignment");
+    check(!relation.value.has_value() && relation.game_turn == -1, "unset relationship before manager assignment");
     c6::TPlotCoord2<std::int16_t> p{INT16_MAX, 0};
     p += {1, -1};
     check(p.x == INT16_MIN && p.y == -1, "coordinate width");

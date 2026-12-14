@@ -8,6 +8,26 @@ and grievance routines. Branches, arithmetic and event order come from
 disassembly at those addresses. The tests use synthetic state. There is no
 live or archived engine comparison for these results.
 
+## Symmetric deals
+
+XP2 DWARF places the four templates on `DiplomaticRelations` in
+`Game_Diplomacy.h` at lines 244, 263, 282 and 301. Grouping the 17
+listings by instruction sequence after normalizing branch addresses,
+vector element types and call targets gives five variants. Six return a
+mutable record, one reads a byte, five read a 32-bit value, four read a
+turn and one edits a turn. The value and reference paths compute the
+reverse triangular index without checking the player roster. A turn read
+returns -1 for an invalid player. A turn edit selects element zero instead.
+The raw templates have no diagonal guard.
+
+Friendship and tension use these vectors directly. Other relations retain
+their existing pair storage and shared movement data. The templates use
+standard vectors with checked access and the existing optional value
+until initialization. They require an addressable element and an assigned
+value for value reads. Bind `player_manager` for XP2 player mapping checks.
+Standalone fixtures use the diplomacy component roster when unbound.
+`TestSymmetricDeals` exercises all 17 variants with synthetic records.
+
 ## Component setup
 
 The [setup records](functions/diplomatic_setup.tsv) include the game and

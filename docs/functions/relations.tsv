@@ -165,3 +165,20 @@ rva	implementation	test	status	limits
 0x298a490	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	Copies both string keys.
 0x298a560	c6::diplomacy::GrievanceLogItem::GrievanceLogItem	tests/c6/diplomacy/relations.cpp TestGrievanceModifiers	implemented	Moves the string keys and preserves numeric fields.
 0x2be2670	c6::diplomacy::DiplomacyRules::Get	tests/c6/diplomacy/relations.cpp TestRelationComponent	implemented	Per-game rule manager replaces the global pointer. Returns null before creation.
+0x2988110	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<bool>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988140	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<bool>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988180	c6::diplomacy::DiplomaticRelations::GetSymmetricDealGameTurn<bool>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
+0x2988350	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<GameCore::AllianceTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988430	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<GameCore::AllianceTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988470	c6::diplomacy::DiplomaticRelations::GetSymmetricDealGameTurn<GameCore::AllianceTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
+0x2988500	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<GameCore::TechTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988530	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<GameCore::TechTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988570	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<GameCore::WarTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x29885a0	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<GameCore::PlayerTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x29885d0	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<GameCore::WarTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988610	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<GameCore::PlayerTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988650	c6::diplomacy::DiplomaticRelations::GetSymmetricDealGameTurn<GameCore::WarTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
+0x29886e0	c6::diplomacy::DiplomaticRelations::EditSymmetricDealGameTurn<GameCore::WarTypes>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
+0x29887e0	c6::diplomacy::DiplomaticRelations::GetSymmetricDeal<int>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988810	c6::diplomacy::DiplomaticRelations::GetSymmetricDealValue<int>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Initialized typed vector and addressable triangular offset
+0x2988850	c6::diplomacy::DiplomaticRelations::GetSymmetricDealGameTurn<int>	tests/c6/diplomacy/relations.cpp TestSymmetricDeals	implemented	Bound player manager or standalone diplomacy roster
