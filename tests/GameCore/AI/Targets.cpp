@@ -10,9 +10,7 @@
 // XP2 test 0x21a8f80 Targets::IsInitialized
 // XP2 test 0x21a8f90 Targets::Uninitialize
 // XP2 test 0x21a9150 Targets::InitializePostLoad
-// XP2 test 0x21a9160 Targets::CollectTargets
 // XP2 test 0x21aa8b0 Targets::PrioritizeCivilianEscorts
-// XP2 test 0x21aaeb0 Targets::DoTurnActivate
 // XP2 test 0x21aaf20 Targets::DoTurn
 // XP2 test 0x21aaf90 Targets::CityDestroyed
 // XP2 test 0x21ab060 Targets::UnitCaptured

@@ -26,7 +26,6 @@ public:
     GameCore::AI::TargetList & operator=(GameCore::AI::TargetList && rhs);
     // XP2 declaration 0x21ac5f0
     void reserve(unsigned int elements);
-    // XP2 declaration 0x21ac690
     void clear();
     void push_back(GameCore::AI::AiTarget & target);
     // XP2 declaration 0x21acb30

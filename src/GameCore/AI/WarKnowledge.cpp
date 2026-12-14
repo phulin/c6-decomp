@@ -46,123 +46,29 @@ AutoVariableString WarKnowledge::toString() const {
     xp2::unimplemented(0x1ffde30);
 }
 
-// XP2 pending 0x1fff550
-WarKnowledge::WarKnowledge() {
-    /* XP2 assembly
-    0x1fff550: push   rbx
-    0x1fff551: mov    rbx,rdi
-    0x1fff554: mov    DWORD PTR [rbx],0xffffffff
-    0x1fff55a: mov    BYTE PTR [rbx+0x4],0x0
-    0x1fff55e: lea    rdi,[rbx+0x8]
-    0x1fff562: xor    esi,esi
-    0x1fff564: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fff569: add    rbx,0xc
-    0x1fff56d: xor    esi,esi
-    0x1fff56f: mov    rdi,rbx
-    0x1fff572: pop    rbx
-    0x1fff573: jmp    1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    */
-    xp2::unimplemented(0x1fff550);
+// Linux XP2 RVA 0x1fff550
+WarKnowledge::WarKnowledge() noexcept : m_opponent{-1}, m_isActive(false), m_goalScore{}, m_currentTally{} {}
+
+// Linux XP2 RVA 0x1fff580
+void WarKnowledge::Initialize(GameCore::PlayerTypes opponent, GameCore::WarTypes warType, FixedPointT<8> goalScore) {
+    m_opponent = opponent;
+    m_goalScore = goalScore;
+    m_currentTally = 0;
+    m_isActive = true;
 }
 
-// XP2 pending 0x1fff580
-void WarKnowledge::Initialize(GameCore::PlayerTypes opponent, GameCore::WarTypes warType, GameCore::FixedPoint goalScore) {
-    /* XP2 assembly
-    0x1fff580: push   rbx
-    0x1fff581: mov    rbx,rdi
-    0x1fff584: mov    DWORD PTR [rbx],esi
-    0x1fff586: lea    rdi,[rbx+0x8]
-    0x1fff58a: mov    rsi,rcx
-    0x1fff58d: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fff592: lea    rdi,[rbx+0xc]
-    0x1fff596: xor    esi,esi
-    0x1fff598: call   1f3afa0 <FixedPointT<8u>::operator=(int)@plt>
-    0x1fff59d: mov    BYTE PTR [rbx+0x4],0x1
-    0x1fff5a1: pop    rbx
-    0x1fff5a2: ret
-    */
-    xp2::unimplemented(0x1fff580);
-}
-
-// XP2 pending 0x1fff5b0
+// Linux XP2 RVA 0x1fff5b0
 void WarKnowledge::DecayScore() {
-    /* XP2 assembly
-    0x1fff5b0: push   rbp
-    0x1fff5b1: push   r15
-    0x1fff5b3: push   r14
-    0x1fff5b5: push   rbx
-    0x1fff5b6: sub    rsp,0x28
-    0x1fff5ba: mov    r14,rdi
-    0x1fff5bd: add    r14,0xc
-    0x1fff5c1: lea    rbp,[rsp+0x20]
-    0x1fff5c6: mov    rdi,rbp
-    0x1fff5c9: mov    rsi,r14
-    0x1fff5cc: call   1e461b0 <FixedPointT<8u>::Abs() const@plt>
-    0x1fff5d1: lea    rbx,[rsp+0x18]
-    0x1fff5d6: mov    esi,0x3e8
-    0x1fff5db: mov    rdi,rbx
-    0x1fff5de: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fff5e3: mov    rdi,rbp
-    0x1fff5e6: mov    rsi,rbx
-    0x1fff5e9: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x1fff5ee: test   al,al
-    0x1fff5f0: mov    eax,0x64
-    0x1fff5f5: mov    ebp,0xa
-    0x1fff5fa: cmovne ebp,eax
-    0x1fff5fd: mov    rdi,r14
-    0x1fff600: call   1e1f440 <FixedPointT<8u>::IsPositive() const@plt>
-    0x1fff605: lea    r15,[rsp+0x10]
-    0x1fff60a: mov    rdi,r15
-    0x1fff60d: mov    esi,ebp
-    0x1fff60f: test   al,al
-    0x1fff611: je     1fff63d
-    0x1fff613: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fff618: mov    rdi,rbx
-    0x1fff61b: mov    rsi,r14
-    0x1fff61e: mov    rdx,r15
-    0x1fff621: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x1fff626: lea    rbp,[rsp+0x8]
-    0x1fff62b: xor    esi,esi
-    0x1fff62d: mov    rdi,rbp
-    0x1fff630: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fff635: mov    rdi,rbx
-    0x1fff638: mov    rsi,rbp
-    0x1fff63b: jmp    1fff665
-    0x1fff63d: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fff642: mov    rdi,rbx
-    0x1fff645: mov    rsi,r14
-    0x1fff648: mov    rdx,r15
-    0x1fff64b: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x1fff650: lea    rbp,[rsp+0x8]
-    0x1fff655: xor    esi,esi
-    0x1fff657: mov    rdi,rbp
-    0x1fff65a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fff65f: mov    rdi,rbp
-    0x1fff662: mov    rsi,rbx
-    0x1fff665: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x1fff66a: test   al,al
-    0x1fff66c: cmovne rbx,rbp
-    0x1fff670: mov    rdi,r14
-    0x1fff673: mov    rsi,rbx
-    0x1fff676: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fff67b: add    rsp,0x28
-    0x1fff67f: pop    rbx
-    0x1fff680: pop    r14
-    0x1fff682: pop    r15
-    0x1fff684: pop    rbp
-    0x1fff685: ret
-    */
-    xp2::unimplemented(0x1fff5b0);
+    auto& tally = m_currentTally.raw;
+    // FixedPointT<8>::Abs multiplies negative values by -1 with 32-bit wrap.
+    const int magnitude = tally < 0 ? int(0u - unsigned(tally)) : tally;
+    const int step = magnitude > 1000 * 256 ? 100 * 256 : 10 * 256;
+    tally = tally > 0 ? std::max(0, tally - step) : std::min(0, tally + step);
 }
 
-// XP2 pending 0x1fff690
-void WarKnowledge::CaptureUnit(GameCore::UnitTypes capturedUnit, GameCore::FixedPoint unitValue) {
-    /* XP2 assembly
-    0x1fff690: add    rdi,0xc
-    0x1fff694: mov    rsi,rdx
-    0x1fff697: jmp    1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x1fff690);
+// Linux XP2 RVA 0x1fff690
+void WarKnowledge::CaptureUnit(GameCore::UnitTypes capturedUnit, FixedPointT<8> unitValue) {
+    m_currentTally.raw = int(unsigned(m_currentTally.raw) + unsigned(unitValue.raw));
 }
 
 // XP2 pending 0x1fff6a0
@@ -529,86 +435,20 @@ void WarKnowledge::LogWarKnowledge(int gameTurn, GameCore::PlayerTypes owner, Ga
 // Linux XP2 RVA 0x2003ff0
 GameCore::PlayerTypes WarKnowledge::Opponent() const { return m_opponent; }
 
-// XP2 pending 0x2004700
-GameCore::FixedPoint WarKnowledge::CurrentWarScore() const {
-    /* XP2 assembly
-    0x2004700: push   rbx
-    0x2004701: mov    rbx,rdi
-    0x2004704: add    rsi,0xc
-    0x2004708: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x200470d: mov    rax,rbx
-    0x2004710: pop    rbx
-    0x2004711: ret
-    */
-    xp2::unimplemented(0x2004700);
+// Linux XP2 RVA 0x2004700
+FixedPointT<8> WarKnowledge::CurrentWarScore() const {
+    return m_currentTally;
 }
 
-// XP2 pending 0x2004720
-GameCore::FixedPoint WarKnowledge::Goal() const {
-    /* XP2 assembly
-    0x2004720: push   rbx
-    0x2004721: mov    rbx,rdi
-    0x2004724: add    rsi,0x8
-    0x2004728: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x200472d: mov    rax,rbx
-    0x2004730: pop    rbx
-    0x2004731: ret
-    */
-    xp2::unimplemented(0x2004720);
+// Linux XP2 RVA 0x2004720
+FixedPointT<8> WarKnowledge::Goal() const {
+    return m_goalScore;
 }
 
-// XP2 pending 0x2008350
-WarKnowledge::WarKnowledge(GameCore::AI::WarKnowledge &&) {
-    /* XP2 assembly
-    0x2008350: push   r14
-    0x2008352: push   rbx
-    0x2008353: push   rax
-    0x2008354: mov    r14,rsi
-    0x2008357: mov    rbx,rdi
-    0x200835a: mov    al,BYTE PTR [r14+0x4]
-    0x200835e: mov    BYTE PTR [rbx+0x4],al
-    0x2008361: mov    eax,DWORD PTR [r14]
-    0x2008364: mov    DWORD PTR [rbx],eax
-    0x2008366: lea    rdi,[rbx+0x8]
-    0x200836a: lea    rsi,[r14+0x8]
-    0x200836e: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2008373: add    rbx,0xc
-    0x2008377: add    r14,0xc
-    0x200837b: mov    rdi,rbx
-    0x200837e: mov    rsi,r14
-    0x2008381: add    rsp,0x8
-    0x2008385: pop    rbx
-    0x2008386: pop    r14
-    0x2008388: jmp    1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x2008350);
-}
+// Linux XP2 RVA 0x2008350
+WarKnowledge::WarKnowledge(GameCore::AI::WarKnowledge &&) noexcept = default;
 
-// XP2 pending 0x2008fc0
-WarKnowledge::WarKnowledge(const GameCore::AI::WarKnowledge &) {
-    /* XP2 assembly
-    0x2008fc0: push   r14
-    0x2008fc2: push   rbx
-    0x2008fc3: push   rax
-    0x2008fc4: mov    r14,rsi
-    0x2008fc7: mov    rbx,rdi
-    0x2008fca: mov    al,BYTE PTR [r14+0x4]
-    0x2008fce: mov    BYTE PTR [rbx+0x4],al
-    0x2008fd1: mov    eax,DWORD PTR [r14]
-    0x2008fd4: mov    DWORD PTR [rbx],eax
-    0x2008fd6: lea    rdi,[rbx+0x8]
-    0x2008fda: lea    rsi,[r14+0x8]
-    0x2008fde: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2008fe3: add    rbx,0xc
-    0x2008fe7: add    r14,0xc
-    0x2008feb: mov    rdi,rbx
-    0x2008fee: mov    rsi,r14
-    0x2008ff1: add    rsp,0x8
-    0x2008ff5: pop    rbx
-    0x2008ff6: pop    r14
-    0x2008ff8: jmp    1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x2008fc0);
-}
+// Linux XP2 RVA 0x2008fc0
+WarKnowledge::WarKnowledge(const GameCore::AI::WarKnowledge &) = default;
 
 } // namespace GameCore::AI

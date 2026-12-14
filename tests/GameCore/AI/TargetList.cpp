@@ -4,7 +4,6 @@
 // XP2 test 0x21a8ce0 TargetList::TargetList
 // XP2 test 0x21a8d30 TargetList::operator=
 // XP2 test 0x21ac5f0 TargetList::reserve
-// XP2 test 0x21ac690 TargetList::clear
 // XP2 test 0x21acb30 TargetList::begin
 // XP2 test 0x21acb40 TargetList::end
 // XP2 test 0x21ad8c0 TargetList::operator=

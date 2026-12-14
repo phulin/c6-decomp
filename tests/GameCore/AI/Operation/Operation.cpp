@@ -40,9 +40,15 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/City/Districts.hpp"
 #include <source_location>
 
 namespace GameCore::AI {
+struct CivKnowledgeTest {
+    static void Recalculate(CivKnowledge& knowledge) { knowledge.GenerateCalculatedValues(); }
+};
+
 struct BarbarianKnowledgeTest {
     static int Age(const BarbarianKnowledge& camp) { return camp.m_turnsSinceObservation; }
     static int Guard(const BarbarianKnowledge& camp) { return int(camp.m_guard); }
@@ -448,6 +454,124 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     game.config.participants = {1, 2};
     knowledge.Uninitialize();
     check(!knowledge.NumKnownCities() && !knowledge.NumKnownCamps() && !army.size());
+    const auto allocation = game.allocation;
+    game.allocation = {0, 1, 2};
+    sight.Initialize(world.map.GetGridWidth(), world.map.GetGridHeight(), true, false);
+    sight.InitializePlayer(0);
+    game.visibility = &sight;
+    auto& view = sight.EditVisibility(0);
+    const auto visible = world.map.GetPlotIndex(target);
+    const auto revealed = world.map.GetPlotIndex(west);
+    view.SetGroupVisibilityCount(Simulation::Visibility::combined, visible, 1);
+    view.SetGroupRevealed(Simulation::Visibility::combined, revealed, true);
+    world.builder.definitions.resize(1);
+    world.builder.definitions[0].camp = true;
+    game.turn_state(0).alive = false;
+    knowledge.Initialize(&player);
+    check(knowledge.m_owner == Enemy{0} && !knowledge.m_playerKnowledge.size() && !army.size());
+    game.turn_state(0).alive = true;
+    knowledge.Initialize(&player);
+    static_assert(sizeof(GameCore::AI::WarKnowledge) == 16 && sizeof(GameCore::AI::PlayerKnowledge) == 8);
+    check(knowledge.m_playerKnowledge.size() == 64 && knowledge.m_warKnowledge.size() == 64 &&
+          army.size() == 2 && !knowledge.m_playerArmies[0].size());
+    knowledge.relations = &relations;
+    game.lists.majors = {0, 1};
+    knowledge.StartWar(Enemy{1}, {}, {17});
+    auto& active = knowledge.EditWarKnowledge(Enemy{1});
+    active.CaptureUnit({}, {1001 * 256});
+    check(&active == &knowledge.GetWarKnowledge(Enemy{1}) && active.Goal().raw == 17);
+    auto& peaceful = knowledge.EditWarKnowledge(Enemy{2});
+    check(peaceful.Opponent() == Enemy{-1} && !peaceful.CurrentWarScore().raw);
+    peaceful.Initialize(Enemy{2}, {}, {7});
+    peaceful.CaptureUnit({}, {-1000 * 256});
+    auto copied = peaceful;
+    auto movedWar = std::move(copied);
+    movedWar.DecayScore();
+    check(movedWar.CurrentWarScore().raw == -990 * 256 && copied.CurrentWarScore().raw == -1000 * 256);
+    movedWar.CaptureUnit({}, {991 * 256});
+    movedWar.DecayScore();
+    check(!movedWar.CurrentWarScore().raw);
+    movedWar.CaptureUnit({}, {-1001 * 256});
+    movedWar.DecayScore();
+    check(movedWar.CurrentWarScore().raw == -901 * 256);
+    movedWar.Initialize(Enemy{2}, {}, {});
+    movedWar.CaptureUnit({}, {INT32_MIN});
+    movedWar.DecayScore();
+    check(movedWar.CurrentWarScore().raw == INT32_MIN + 10 * 256);
+
+    knowledge.UpdateBarbarianCamp(camp);
+    knowledge.UpdateBarbarianCamp(other);
+    knowledge.UpdateBarbarianCamp({terrain, *world.map.GetPlot(far)});
+    knowledge.m_barbarians[2].IncrementTurn();
+    for (auto location : {target, west, far, Coord{4, 4}, Coord{5, 4}}) {
+        auto& known = knowledge.m_knownCities.emplace_back();
+        known.m_location = location;
+        known.m_id = GameCore::Player::CityID(Enemy{1}, knowledge.NumKnownCities());
+        known.m_expectedYield = {1, -1, int(knowledge.NumKnownCities())};
+    }
+    knowledge.UpdateUnit(Enemy{1}, Type{0}, target, 9, Rank{1}, 0x10006);
+    knowledge.UpdateUnit(Enemy{1}, Type{1}, west, 9, Rank{1}, 0x10007);
+    knowledge.UpdateUnit(Enemy{2}, Type{1}, far, 0, Rank{0}, 0x10008);
+    army.m_armySize[0][0].TurnsSinceObservation = 20;
+    knowledge.IncrementTurn();
+    check(active.CurrentWarScore().raw == 1001 * 256 && peaceful.CurrentWarScore().raw == -990 * 256);
+    check(camps.size() == 1 && camps[0].GetLocation() == far && CampTest::Age(camps[0]) == 1);
+    check(knowledge.NumKnownCities() == 3 && knowledge.GetKnownCity(0u).GetLocation() == far &&
+          knowledge.GetKnownCity(0u).TimeSinceSeen() == 1 && knowledge.GetKnownCity(2u).GetId().GetID() == 5);
+    check(knowledge.GetAverageYield(GameCore::YieldTypes{0}).raw == 255 &&
+          knowledge.GetAverageYield(GameCore::YieldTypes{1}).raw == -255 &&
+          knowledge.GetAverageYield(GameCore::YieldTypes{2}).raw == 1023 &&
+          knowledge.GetYieldError(GameCore::YieldTypes{2}).raw == 256);
+    GameCore::AI::CityKnowledge assigned;
+    assigned = std::move(knowledge.m_knownCities.back());
+    check(assigned.GetId().GetID() == 5 && assigned.m_expectedYield[2] == 5);
+    knowledge.m_knownCities.resize(1);
+    check(knowledge.GetTotalHostileArmiesOfType(Type{0}) == 1 && knowledge.GetTotalHostileArmiesOfType(Type{1}) == 1);
+
+    world.yields.plots.at(visible).improvement = 0;
+    world.yields.plots.at(revealed).improvement = 0;
+    auto& seen = add(0x10006, 0, 12, 0);
+    seen.operations.location = target;
+    seen.health.damage = 28;
+    seen.military_formation = 2;
+    auto& hidden = add(0x10009, 1, 8, 0);
+    hidden.operations.location = target;
+    grants.State(1).movement.units.at(0x10009).hidden_visibility = true;
+    Simulation::DistrictConstruction::World sites{world.world, {}};
+    GameCore::Formation::Instance formation;
+    GameCore::Rules::Players::Shared::Instance placement{world.map, formation, grants.State(0).movement.units, 0, 0};
+    Simulation::CityRangeAttack::DistrictStrength strength{grants, placement};
+    using Priority = GameCore::AI::Control::ControlPriority;
+    targets.DoTurnActivate(Priority{4}, false, player, sites, strength);
+    targets.DoTurnActivate(Priority{3}, true, player, sites, strength);
+    check(army.m_armySize[0][0].TurnsSinceObservation == 21 && camps.size() == 1);
+    targets.DoTurnActivate(Priority{4}, true, player, sites, strength);
+    // The age-21 sighting expired before totals were computed, then the scan added it again.
+    check(!knowledge.GetTotalHostileArmiesOfType(Type{0}) && army[0] == 1 && army[1] == 1);
+    const auto& fresh = army.m_armySize[0][0];
+    check(!fresh.TurnsSinceObservation && fresh.KnownDamage == 28 && fresh.MilitaryFormation == Rank{2});
+    check(camps.size() == 3 && CampTest::Guard(camps[1]) == 0 &&
+          targets.GetOperationStartPoints() == std::vector<Coord>{far, target, west});
+    check(!knowledge.GetAverageYield(GameCore::YieldTypes{0}).raw &&
+          !knowledge.GetYieldError(GameCore::YieldTypes{2}).raw);
+    GameCore::AI::CivKnowledgeTest::Recalculate(knowledge);
+    check(knowledge.GetTotalHostileArmiesOfType(Type{0}) == 1);
+    GameCore::AI::TargetList list;
+    GameCore::AI::AiTarget candidate;
+    list.push_back(candidate);
+    list.clear();
+    check(!list.size());
+    auto& collected = const_cast<GameCore::AI::TargetList&>(targets.GetTargetList());
+    collected.push_back(candidate);
+    targets.CollectTargets();
+    check(!targets.GetTargetList().size());
+    knowledge.Uninitialize();
+    check(!knowledge.m_playerKnowledge.size() && !knowledge.m_warKnowledge.size());
+    knowledge.relations = nullptr;
+    game.allocation = allocation;
+    game.visibility = nullptr;
+    game.map_instance = nullptr;
+    game.lists.majors.clear();
     contextGame.map_instance = nullptr;
     check(!Globals::GetMap() && !world.gameplay.GetCallCount());
     game.lists.alive.clear();

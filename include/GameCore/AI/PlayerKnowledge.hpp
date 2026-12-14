@@ -1,26 +1,24 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "FixedPointT.hpp"
+
+namespace Simulation::Initialization { struct Initializer; }
 
 namespace GameCore::AI {
 
 class PlayerKnowledge {
 public:
-    // XP2 declaration 0x1fffab0
-    PlayerKnowledge();
-    // XP2 declaration 0x1fffad0
-    void Update();
-    // XP2 declaration 0x2003e10
+    PlayerKnowledge() noexcept;
+    // DWARF: void Update();
+    void Update(const Simulation::Initialization::Initializer& game);
     void Initialize(GameCore::PlayerTypes player);
-    // XP2 declaration 0x20046c0
-    GameCore::FixedPoint VictoryProgress() const;
-    // XP2 declaration 0x20081e0
-    PlayerKnowledge(GameCore::AI::PlayerKnowledge &&);
-    // XP2 declaration 0x2008c40
+    FixedPointT<8> VictoryProgress() const;
+    PlayerKnowledge(GameCore::AI::PlayerKnowledge &&) noexcept;
     PlayerKnowledge(const GameCore::AI::PlayerKnowledge &);
 private:
     GameCore::PlayerTypes m_playerId;  // 0x0
-    GameCore::FixedPoint m_victoryProgress;  // 0x4
+    FixedPointT<8> m_victoryProgress;  // 0x4
 };
 
 } // namespace GameCore::AI

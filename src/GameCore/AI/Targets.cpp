@@ -1,6 +1,8 @@
 #include "GameCore/AI/Targets.hpp"
 
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
 namespace GameCore::AI {
@@ -963,6 +965,9 @@ Targets::Targets() {
     */
     m_syncArchive.Register("m_knowledgeBase", &m_knowledgeBase);
     m_syncArchive.Register("m_operationStartPoints", &m_operationStartPoints);
+    m_syncArchive.Register("m_newWarStarted", &m_newWarStarted);
+    m_syncArchive.Register("m_priority", &m_priority);
+    m_syncArchive.Register("m_targets", &m_targets);
 }
 
 // Linux XP2 RVA 0x21a8d50
@@ -1196,7 +1201,7 @@ void Targets::InitializePostLoad() {
     xp2::unimplemented(0x21a9150);
 }
 
-// XP2 pending 0x21a9160
+// Linux XP2 RVA 0x21a9160
 void Targets::CollectTargets() {
     /* XP2 assembly
     0x21a9160: push   rbp
@@ -2608,7 +2613,9 @@ void Targets::CollectTargets() {
     0x21aa889: mov    rdi,rbx
     0x21aa88c: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x21a9160);
+    m_syncArchive.variables.at(4).dirty = true;
+    m_targets.clear();
+    // Exploration accounting, candidate generation and prioritization remain pending.
 }
 
 // Linux XP2 RVA 0x21aa8a0
@@ -3032,30 +3039,67 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCo
     0x21aaead: pop    rbp
     0x21aaeae: ret
     */
-    // Only the city-state district pass and operation origins are recovered.
-    auto& world = sites.terrain.builder.game;
-    auto& game = world.grants.game;
-    if (!game.GetConfiguration(player.GetID()).IsMinor()) return;
+    auto& builder = sites.terrain.builder;
+    auto& world = builder.game;
+    auto& grants = world.grants;
+    auto& game = grants.game;
+    const auto& config = game.GetConfiguration(player.GetID());
+    const bool barbarian = config.level == Simulation::Initialization::barbarian;
+    if (!config.IsMinor() && !barbarian) return;
     if (!game.visibility) throw std::logic_error("missing target visibility");
     m_player = &player;
     m_knowledgeBase.game = &game;
+    const int camp = builder.GetBarbarianCampImprovement();
     const auto& visibility = m_player->GetVisibility(*game.visibility);
+    const auto* layer = grants.occupants.FindLayer(0);
     for (unsigned i = 0; i < game.map->GetPlotCount(); ++i) {
-        if (!visibility.IsVisible(i) && !visibility.IsRevealed(i)) continue;
+        const bool visible = visibility.IsVisible(i);
+        if (!visible && !visibility.IsRevealed(i)) continue;
         const auto id = world.plots.at(i).GetDistrict();
-        if (id.IsValid()) EditKnowledgeBase().UpdateCity(id, sites, strength);
+        if (id.IsValid()) {
+            EditKnowledgeBase().UpdateCity(id, sites, strength);
+            if (!visible) continue;
+        }
+        // Visible non-district wonders are still pending.
+        const auto& plot = *game.map->GetPlot(i);
+        if (visible) {
+            for (const auto key : grants.occupants.GetUnits(plot.GetLocation(), layer)) {
+                auto owner = grants.players.find(key.owner);
+                if (owner == grants.players.end()) continue;
+                auto found = owner->second.units.find(key.id);
+                if (found == owner->second.units.end() || found->second.GetID() != key.id) continue;
+                auto& unit = found->second;
+                auto& movement = owner->second.movement.units.at(key.id);
+                if (movement.hidden_visibility && !unit.hidden_visibility_forfeited) {
+                    const Simulation::TurnUnit view{movement, unit.health, unit.operations, {}, nullptr,
+                                                    unit.GetLocation(), unit.GetType()};
+                    if (!visibility.IsVisible(&view)) continue;
+                }
+                EditKnowledgeBase().UpdateUnit(PlayerTypes{unit.GetOwner()}, UnitTypes{unit.GetType()},
+                    unit.GetLocation(), unit.health.damage, MilitaryFormationTypes{unit.military_formation}, unit.GetID());
+            }
+        }
+        const int improvement = builder.yields.plots.at(i).GetImprovementType();
+        if ((!visible || improvement != -1) && improvement == camp && game.map_instance)
+            EditKnowledgeBase().UpdateBarbarianCamp({game.map_instance->terrain, plot});
     }
 
     m_syncArchive.variables.at(1).dirty = true;
     m_operationStartPoints.clear();
+    if (barbarian) {
+        const auto& camps = EditKnowledgeBase().GetKnownBarbCamps();
+        m_operationStartPoints.reserve(camps.size());
+        for (const auto& known : camps) m_operationStartPoints.push_back(known.GetLocation());
+        return;
+    }
     const auto& cities = world.players.at(m_player->GetID());
     m_operationStartPoints.reserve(cities.Size());
     for (const auto& [id, city] : cities.GetList())
         m_operationStartPoints.push_back(city.GetLocation());
 }
 
-// XP2 pending 0x21aaeb0
-void Targets::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
+// Linux XP2 RVA 0x21aaeb0
+void Targets::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation, GameCore::Player::Instance& player, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength) {
     /* XP2 assembly
     0x21aaeb0: push   rbx
     0x21aaeb1: sub    rsp,0x10
@@ -3084,7 +3128,20 @@ void Targets::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bo
     0x21aaf13: pop    rbx
     0x21aaf14: ret
     */
-    xp2::unimplemented(0x21aaeb0);
+    if (!firstActivation || m_priority != priority) return;
+    auto& game = sites.terrain.builder.game.grants.game;
+    const auto& config = game.GetConfiguration(player.GetID());
+    if (!config.IsMinor() && config.level != Simulation::Initialization::barbarian) return;
+    auto& knowledge = EditKnowledgeBase();
+    knowledge.game = &game;
+    knowledge.relations = relations;
+    knowledge.IncrementTurn();
+    UpdateKnowledgeBase(priority, player, sites, strength);
+    if (m_newWarStarted) {
+        m_syncArchive.variables.at(2).dirty = true;
+        m_newWarStarted = false;
+    }
+    CollectTargets();
 }
 
 // XP2 pending 0x21aaf20

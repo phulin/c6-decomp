@@ -60,7 +60,6 @@ public:
     void Uninitialize();
     // XP2 declaration 0x21a9150
     void InitializePostLoad();
-    // XP2 declaration 0x21a9160
     void CollectTargets();
     const GameCore::AI::CivKnowledge & GetKnowledgeBase() const;
 private:
@@ -68,8 +67,8 @@ private:
     void PrioritizeCivilianEscorts();
 public:
     void UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority priority, GameCore::Player::Instance& player, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
-    // XP2 declaration 0x21aaeb0
-    void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
+    // DWARF: void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
+    void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation, GameCore::Player::Instance& player, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
     // XP2 declaration 0x21aaf20
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
 private:
@@ -105,8 +104,8 @@ private:
     PrioritizeUnitsFcn m_prioritizeUnits;  // 0xa8
     GameCore::TargetTypeIndexList<bool> m_desiredTargets;  // 0xb8
     ::FAutoVariable<int, GameCore::AI::Targets> m_releaseTurn;  // 0xd8
-    ::FAutoVariable<bool, GameCore::AI::Targets> m_newWarStarted;  // 0xf0
-    ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Targets> m_priority;  // 0x108
+    bool m_newWarStarted{};  // 0xf0
+    Control::ControlPriority m_priority{4};  // 0x108
     GameCore::Message::Handle m_turnActivatedSignal;  // 0x120
     GameCore::Message::Handle m_turnDeactivatedSignal;  // 0x130
     GameCore::Message::Handle m_plotVisibilitySignal;  // 0x140

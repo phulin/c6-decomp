@@ -51,7 +51,6 @@ public:
     bool OwnedBy(GameCore::PlayerTypes player) const;
     ~CityKnowledge();
     CityKnowledge(GameCore::AI::CityKnowledge &&) noexcept;
-    // XP2 declaration 0x2008390
     GameCore::AI::CityKnowledge & operator=(GameCore::AI::CityKnowledge &&);
     bool IsOccupied() const;
     // XP2 declaration 0x20b3e40
@@ -60,7 +59,6 @@ public:
     GameCore::PlayerTypes GetNextHighestIdentity() const;
     // XP2 declaration 0x20b3e70
     GameCore::FixedPoint GetLoyalty() const;
-    // XP2 declaration 0x20def20
     int TimeSinceSeen() const;
     // XP2 declaration 0x20def30
     GameCore::ReligionTypes GetReligion() const;

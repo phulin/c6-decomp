@@ -1,0 +1,32 @@
+rva	implementation	test	status	limits	assembly
+0x1fe5730	GameCore::AI::CivKnowledge::GetAverageYield	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Copy Q8 average by yield index.	-
+0x1fe5760	GameCore::AI::CivKnowledge::GetYieldError	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Copy Q8 sample deviation by yield index.	-
+0x1fff550	GameCore::AI::WarKnowledge::WarKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	No opponent, inactive and zero Q8 goal and score.	-
+0x1fff580	GameCore::AI::WarKnowledge::Initialize	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Set opponent and goal, clear tally and activate. War type unused.	-
+0x1fff5b0	GameCore::AI::WarKnowledge::DecayScore	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Move Q8 score towards zero by 100 above magnitude 1000 and by 10 otherwise. Clamp at zero. Abs at 0x2003760 wraps INT32_MIN.	-
+0x1fff690	GameCore::AI::WarKnowledge::CaptureUnit	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Wrapping Q8 addition of supplied unit value. Unit type unused.	-
+0x1fffab0	GameCore::AI::PlayerKnowledge::PlayerKnowledge	tests/GameCore/Game/VictoryManager.cpp CheckPlayerKnowledge	implemented	No player and zero Q8 progress.	-
+0x1fffad0	GameCore::AI::PlayerKnowledge::Update	tests/GameCore/Game/VictoryManager.cpp CheckPlayerKnowledge	implemented	Borrow game for native global lookups. Preserve invalid ID progress. Otherwise take maximum successful same-team live requirement progress over positive totals, starting at zero. Absent victory service represents no requirements.	-
+0x1fffcc0	GameCore::AI::TradeKnowledge::Initialize	tests/GameCore/AI/TradeKnowledge.cpp CheckTradeKnowledge	implemented	Set owner at +0x60.	-
+0x1fffce0	GameCore::AI::TradeKnowledge::IncrementTurn	tests/GameCore/AI/TradeKnowledge.cpp CheckTradeKnowledge	implemented	Tail dispatch to CalculateBestTradeRouteValue. Route valuation remains partial.	-
+0x1fffcf0	GameCore::AI::TradeKnowledge::CalculateBestTradeRouteValue	tests/GameCore/AI/TradeKnowledge.cpp CheckTradeKnowledge	partial	Clear the best trade city. Valid-owner lookup, trade path checks and route valuation pending.	inline
+0x20006c0	GameCore::AI::CivKnowledge::Initialize	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Store owner before alive guard. Initialize 64 player and war slots, owner progress, trade, unit and yield indexes and participant armies. Host game from player. InitLogging omitted.	inline
+0x2000920	GameCore::AI::CivKnowledge::IncrementTurn	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	GNU listing ages cities and all 64 armies, updates players, decays peaceful wars, then removes visible or revealed stale camps and cities without aging camps. Per-city Q8 division (0x1fe55e0), square (0x1fceb20), sample variance and float square root before trade and hostile totals. Trade valuation partial. Requires matching map, visibility, relations and definition counts.	inline
+0x2000e90	GameCore::AI::CivKnowledge::GenerateCalculatedValues	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Rebuild each type in definition order using living major IDs other than self and live war relations. Uses the existing relation table for IsAtWarWith on this alive roster.	-
+0x2001ed0	GameCore::AI::CivKnowledge::StartWar	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Initialize the opponent slot with a copied Q8 goal.	-
+0x2003e10	GameCore::AI::PlayerKnowledge::Initialize	tests/GameCore/Game/VictoryManager.cpp CheckPlayerKnowledge	implemented	Replace ID without resetting progress.	-
+0x20046c0	GameCore::AI::PlayerKnowledge::VictoryProgress	tests/GameCore/Game/VictoryManager.cpp CheckPlayerKnowledge	implemented	Return Q8 progress at +4.	-
+0x2004700	GameCore::AI::WarKnowledge::CurrentWarScore	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Return Q8 tally at +0xc.	-
+0x2004720	GameCore::AI::WarKnowledge::Goal	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Return Q8 goal at +8.	-
+0x20081e0	GameCore::AI::PlayerKnowledge::PlayerKnowledge	tests/GameCore/Game/VictoryManager.cpp CheckPlayerKnowledge	implemented	Move copies scalar and Q8 state without clearing source.	-
+0x2008350	GameCore::AI::WarKnowledge::WarKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Move copies scalar and Q8 state without clearing source.	-
+0x2008390	GameCore::AI::CityKnowledge::operator=	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Move all observation fields and owned lists when compacting cities.	-
+0x2008c40	GameCore::AI::PlayerKnowledge::PlayerKnowledge	tests/GameCore/Game/VictoryManager.cpp CheckPlayerKnowledge	implemented	Copy scalar and Q8 state.	-
+0x2008fc0	GameCore::AI::WarKnowledge::WarKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Copy scalar and Q8 state.	-
+0x206dfa0	GameCore::AI::CivKnowledge::GetWarKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Borrow war slot indexed by opponent ID.	-
+0x20bd100	GameCore::AI::CivKnowledge::GetTotalHostileArmiesOfType	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Return cached unit-index value, including fallback for invalid indexes.	-
+0x20def20	GameCore::AI::CityKnowledge::TimeSinceSeen	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Return signed observation age at +0x18.	-
+0x21a9160	GameCore::AI::Targets::CollectTargets	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Mark target edit and clear prior entries. Exploration statistics, target generation and prioritization pending.	inline
+0x21aaeb0	GameCore::AI::Targets::DoTurnActivate	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	NPC first activation only at matching priority. Increment before fresh observations, clear new-war flag then collect. Uses explicit player, district and strength services as in UpdateKnowledgeBase. Signal hookup, wonders and full target collection pending.	inline
+0x21ac690	GameCore::AI::TargetList::clear	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Destroy entries and retain storage.	-
+0x21aca50	GameCore::AI::CivKnowledge::EditWarKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Borrow mutable war slot indexed by opponent ID.	-

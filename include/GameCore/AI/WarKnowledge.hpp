@@ -2,6 +2,7 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "FixedPointT.hpp"
 
 namespace GameCore::AI {
 
@@ -10,14 +11,10 @@ public:
     // XP2 declaration 0x1ffde30
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x1fff550
-    WarKnowledge();
-    // XP2 declaration 0x1fff580
-    void Initialize(GameCore::PlayerTypes opponent, GameCore::WarTypes warType, GameCore::FixedPoint goalScore);
-    // XP2 declaration 0x1fff5b0
+    WarKnowledge() noexcept;
+    void Initialize(GameCore::PlayerTypes opponent, GameCore::WarTypes warType, FixedPointT<8> goalScore);
     void DecayScore();
-    // XP2 declaration 0x1fff690
-    void CaptureUnit(GameCore::UnitTypes capturedUnit, GameCore::FixedPoint unitValue);
+    void CaptureUnit(GameCore::UnitTypes capturedUnit, FixedPointT<8> unitValue);
     // XP2 declaration 0x1fff6a0
     void CaptureCity(GameCore::Player::CityID city);
     // XP2 declaration 0x1fff6b0
@@ -37,19 +34,15 @@ public:
     // XP2 declaration 0x1fff9f0
     void LogWarKnowledge(int gameTurn, GameCore::PlayerTypes owner, GameCore::Interfaces::ILogFile1 * log) const;
     GameCore::PlayerTypes Opponent() const;
-    // XP2 declaration 0x2004700
-    GameCore::FixedPoint CurrentWarScore() const;
-    // XP2 declaration 0x2004720
-    GameCore::FixedPoint Goal() const;
-    // XP2 declaration 0x2008350
-    WarKnowledge(GameCore::AI::WarKnowledge &&);
-    // XP2 declaration 0x2008fc0
+    FixedPointT<8> CurrentWarScore() const;
+    FixedPointT<8> Goal() const;
+    WarKnowledge(GameCore::AI::WarKnowledge &&) noexcept;
     WarKnowledge(const GameCore::AI::WarKnowledge &);
 private:
     GameCore::PlayerTypes m_opponent;  // 0x0
     bool m_isActive;  // 0x4
-    GameCore::FixedPoint m_goalScore;  // 0x8
-    GameCore::FixedPoint m_currentTally;  // 0xc
+    FixedPointT<8> m_goalScore;  // 0x8
+    FixedPointT<8> m_currentTally;  // 0xc
 };
 
 } // namespace GameCore::AI

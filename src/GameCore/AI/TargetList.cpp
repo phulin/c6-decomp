@@ -113,13 +113,9 @@ void TargetList::reserve(unsigned int elements) {
     xp2::unimplemented(0x21ac5f0);
 }
 
-// XP2 pending 0x21ac690
+// Linux XP2 RVA 0x21ac690
 void TargetList::clear() {
-    /* XP2 assembly
-    0x21ac690: add    rdi,0x8
-    0x21ac694: jmp    1f92260 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    */
-    xp2::unimplemented(0x21ac690);
+    m_targets.clear();
 }
 
 // Linux XP2 RVA 0x21ac990

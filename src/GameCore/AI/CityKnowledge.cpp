@@ -894,57 +894,8 @@ CityKnowledge::~CityKnowledge() = default;
 // Linux XP2 RVA 0x20079d0
 CityKnowledge::CityKnowledge(GameCore::AI::CityKnowledge &&) noexcept = default;
 
-// XP2 pending 0x2008390
-GameCore::AI::CityKnowledge & CityKnowledge::operator=(GameCore::AI::CityKnowledge &&) {
-    /* XP2 assembly
-    0x2008390: push   r14
-    0x2008392: push   rbx
-    0x2008393: push   rax
-    0x2008394: mov    rbx,rsi
-    0x2008397: mov    r14,rdi
-    0x200839a: call   1fb0d70 <GameCore::Player::CityID::operator=(GameCore::Player::CityID&&)@plt>
-    0x200839f: mov    rax,QWORD PTR [rbx+0x8]
-    0x20083a3: mov    QWORD PTR [r14+0x8],rax
-    0x20083a7: movups xmm0,XMMWORD PTR [rbx+0x10]
-    0x20083ab: movups XMMWORD PTR [r14+0x10],xmm0
-    0x20083b0: lea    rdi,[r14+0x20]
-    0x20083b4: lea    rsi,[rbx+0x20]
-    0x20083b8: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x20083bd: lea    rdi,[r14+0x24]
-    0x20083c1: lea    rsi,[rbx+0x24]
-    0x20083c5: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x20083ca: mov    rax,QWORD PTR [rbx+0x28]
-    0x20083ce: mov    QWORD PTR [r14+0x28],rax
-    0x20083d2: lea    rdi,[r14+0x30]
-    0x20083d6: lea    rsi,[rbx+0x30]
-    0x20083da: call   1e66b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x20083df: lea    rdi,[r14+0x48]
-    0x20083e3: lea    rsi,[rbx+0x48]
-    0x20083e7: call   1fb1820 <Types::Vector<GameCore::AI::DistrictDefenses, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::DistrictDefenses, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x20083ec: lea    rdi,[r14+0x60]
-    0x20083f0: lea    rsi,[rbx+0x60]
-    0x20083f4: call   1e66b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x20083f9: lea    rdi,[r14+0x78]
-    0x20083fd: lea    rsi,[rbx+0x78]
-    0x2008401: call   1e14480 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2008406: lea    rdi,[r14+0x90]
-    0x200840d: lea    rsi,[rbx+0x90]
-    0x2008414: call   1e14480 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2008419: lea    rdi,[r14+0xa8]
-    0x2008420: lea    rsi,[rbx+0xa8]
-    0x2008427: call   1eae720 <Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x200842c: lea    rdi,[r14+0xc0]
-    0x2008433: add    rbx,0xc0
-    0x200843a: mov    rsi,rbx
-    0x200843d: call   1f5d580 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>::operator=(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>&&)@plt>
-    0x2008442: mov    rax,r14
-    0x2008445: add    rsp,0x8
-    0x2008449: pop    rbx
-    0x200844a: pop    r14
-    0x200844c: ret
-    */
-    xp2::unimplemented(0x2008390);
-}
+// Linux XP2 RVA 0x2008390
+GameCore::AI::CityKnowledge & CityKnowledge::operator=(GameCore::AI::CityKnowledge &&) = default;
 
 // Linux XP2 RVA 0x206f300
 bool CityKnowledge::IsOccupied() const { return m_isOccupied; }
@@ -986,13 +937,9 @@ GameCore::FixedPoint CityKnowledge::GetLoyalty() const {
     xp2::unimplemented(0x20b3e70);
 }
 
-// XP2 pending 0x20def20
+// Linux XP2 RVA 0x20def20
 int CityKnowledge::TimeSinceSeen() const {
-    /* XP2 assembly
-    0x20def20: mov    eax,DWORD PTR [rdi+0x18]
-    0x20def23: ret
-    */
-    xp2::unimplemented(0x20def20);
+    return m_turnsSinceObservation;
 }
 
 // XP2 pending 0x20def30

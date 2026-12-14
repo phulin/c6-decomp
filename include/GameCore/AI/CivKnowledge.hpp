@@ -11,6 +11,7 @@
 #include "GameCore/AI/ArmyKnowledge.hpp"
 #include <array>
 
+namespace Simulation::Movement { struct Relations; }
 namespace Simulation::Initialization { struct Initializer; }
 namespace GameCore::Game { class GlobalParameters; }
 
@@ -36,10 +37,8 @@ public:
     using WarKnowledgeList = ::Types::Vector<WarKnowledge, ::Types::LinearAlloc::Default<1, 0>>;
     unsigned int NumKnownCamps() const;
     unsigned int NumKnownCities() const;
-    // XP2 declaration 0x1fe5730
-    GameCore::FixedPoint GetAverageYield(GameCore::YieldTypes yield) const;
-    // XP2 declaration 0x1fe5760
-    GameCore::FixedPoint GetYieldError(GameCore::YieldTypes yield) const;
+    FixedPointT<8> GetAverageYield(GameCore::YieldTypes yield) const;
+    FixedPointT<8> GetYieldError(GameCore::YieldTypes yield) const;
 private:
     // XP2 declaration 0x1ffd320
     void Write(Serialization::OStream & stream) const;
@@ -52,15 +51,13 @@ public:
     CivKnowledge();
     ~CivKnowledge();
     void Uninitialize();
-    // XP2 declaration 0x20006c0
     void Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x2000840
     void InitLogging();
     const GameCore::AI::CityKnowledge * GetKnownCity(GameCore::Player::CityID id) const;
-    // XP2 declaration 0x2000920
     void IncrementTurn();
 private:
-    // XP2 declaration 0x2000e90
+    friend struct CivKnowledgeTest;
     void GenerateCalculatedValues();
 public:
     // XP2 declaration 0x2000fb0
@@ -90,8 +87,7 @@ public:
     // XP2 declaration 0x2001d20
     // DWARF: void GetUnseenUnits(GameCore::PlayerTypes playerId, GameCore::AI::CivKnowledge::ArmyInfo & info, int turnsSinceSeen, int allowedRange) const;
     void GetUnseenUnits(GameCore::PlayerTypes playerId, ArmyInfo & info, int turnsSinceSeen, int allowedRange) const;
-    // XP2 declaration 0x2001ed0
-    void StartWar(GameCore::PlayerTypes opponent, GameCore::WarTypes warType, GameCore::FixedPoint goalScore);
+    void StartWar(GameCore::PlayerTypes opponent, GameCore::WarTypes warType, FixedPointT<8> goalScore);
     // XP2 declaration 0x2001f20
     void UnitKilledBy(const GameCore::Unit::Instance * unit, GameCore::PlayerTypes player);
     // XP2 declaration 0x2001fb0
@@ -104,14 +100,11 @@ public:
     // DWARF: const GameCore::AI::CivKnowledge::CityKnowledgeList & GetKnownCities() const;
     const CityKnowledgeList & GetKnownCities() const;
     const GameCore::AI::ArmyKnowledge & GetArmyKnowledge(GameCore::PlayerTypes player) const;
-    // XP2 declaration 0x206dfa0
     const GameCore::AI::WarKnowledge & GetWarKnowledge(GameCore::PlayerTypes opponent) const;
-    // XP2 declaration 0x20bd100
     int GetTotalHostileArmiesOfType(GameCore::UnitTypes eUnitType) const;
     // DWARF: const GameCore::AI::CivKnowledge::BarbarianKnowledgeList & GetKnownBarbCamps() const;
     const BarbarianKnowledgeList & GetKnownBarbCamps() const;
     const GameCore::AI::CityKnowledge & GetKnownCity(unsigned int i) const;
-    // XP2 declaration 0x21aca50
     GameCore::AI::WarKnowledge & EditWarKnowledge(GameCore::PlayerTypes opponent);
     // XP2 declaration 0x21b0ed0
     GameCore::AI::CivKnowledge & operator=(const GameCore::AI::CivKnowledge &);
@@ -123,6 +116,7 @@ public:
     // Game services are borrowed from the host that supplies observations.
     const Simulation::Initialization::Initializer* game{};
     const Game::GlobalParameters* parameters{};
+    const Simulation::Movement::Relations* relations{};
     std::vector<CityKnowledge> m_knownCities;  // 0x0
     std::array<ArmyKnowledge, 64> m_playerArmies;  // 0x18
     GameCore::UnitIndexList<int> m_totalHostileArmiesOfType;  // 0x618

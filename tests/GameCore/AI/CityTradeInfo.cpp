@@ -32,6 +32,8 @@ struct CityTradeInfoTest {
             throw std::runtime_error("trade yield summary");
     }
 
+    static void Seed(CityTradeInfo& info) { info.m_xTotalValue = 17; }
+
     static void Reset(CityTradeInfo& info, Definition::Repository& repo) {
         Check(info, 0);
         Definition::RepositoryTest::AddYield(repo);
@@ -55,6 +57,14 @@ struct CityTradeInfoTest {
 } // namespace GameCore::AI
 
 namespace Simulation::Test {
+void SeedTradeValue(GameCore::AI::CityTradeInfo& info) {
+    GameCore::AI::CityTradeInfoTest::Seed(info);
+}
+
+void CheckClearedTradeValue(const GameCore::AI::CityTradeInfo& info) {
+    GameCore::AI::CityTradeInfoTest::Check(info, 3);
+}
+
 void CheckCityTradeInfo(GameCore::AI::CityTradeInfo& info, GameCore::Definition::Repository& repo) {
     GameCore::AI::CityTradeInfoTest::Reset(info, repo);
     GameCore::AI::CityTradeInfo fresh;

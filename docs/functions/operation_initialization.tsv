@@ -44,8 +44,8 @@ rva	implementation	test	status	limits	assembly
 0x1fffc90	GameCore::AI::TradeKnowledge::TradeKnowledge	tests/GameCore/AI/TradeKnowledge.cpp CheckTradeKnowledge	implemented	Construct the best trade city before setting owner to -1.	-
 0x1fffcb0	GameCore::AI::TradeKnowledge::~TradeKnowledge	tests/GameCore/AI/TradeKnowledge.cpp CheckTradeKnowledge	implemented	Default member cleanup releases the populated best trade city.	-
 0x2000370	GameCore::AI::CivKnowledge::CivKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Construct the city, 64 army, camp, player, war and yield lists and trade knowledge. Unit index setup remains partial.	inline
-0x20004f0	GameCore::AI::CivKnowledge::~CivKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Release trade knowledge, lists and armies. Uninitialize remains partial for populated camp, player and war state.	inline
-0x2000600	GameCore::AI::CivKnowledge::Uninitialize	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Release observations and participant armies. Release camp list. Player and war lists pending.	inline
+0x20004f0	GameCore::AI::CivKnowledge::~CivKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Uninitialize before member destruction, including populated player and war lists.	-
+0x2000600	GameCore::AI::CivKnowledge::Uninitialize	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Invalidate owner, release city, yield and camp storage, clear player and war lists and release configured participant armies.	-
 0x20008a0	GameCore::AI::CivKnowledge::GetKnownCity	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	First matching component ID, including owner. Predicate at 0x20023b0.	-
 0x1fe5710	GameCore::AI::CivKnowledge::NumKnownCities	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Observed city count.	-
 0x2167550	GameCore::AI::CivKnowledge::GetKnownCity	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Observed city by index.	-
@@ -53,7 +53,7 @@ rva	implementation	test	status	limits	assembly
 0x20086c0	GameCore::AI::CivKnowledge::ArmyUnitInfo::ArmyUnitInfo	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Type, count and invalid or copied location.	-
 0x216fc90	GameCore::AI::CivKnowledge::ArmyUnitInfo::ArmyUnitInfo	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Type, count and invalid or copied location.	-
 0x2001540	GameCore::AI::CivKnowledge::GetArmyAt	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Borrowed starting grants definitions, game map and global parameters. Strength, damage, formation bonuses and optional city attacks from supplied observations.	-
-0x21a8720	GameCore::AI::Targets::Targets	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Bind knowledge and own observations and target list. Other target state, priority and network setup pending.	inline
+0x21a8720	GameCore::AI::Targets::Targets	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Bind knowledge and own observations and target list. Default priority 4, false new-war flag and local dirty bindings. Remaining target state and network setup pending.	inline
 0x21a8d50	GameCore::AI::Targets::~Targets	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Release archive binding before host member and target list destruction. Other target state pending.	inline
 0x21aa8a0	GameCore::AI::Targets::GetKnowledgeBase	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Borrow target knowledge.	-
 0x21ab6f0	GameCore::AI::Targets::EditKnowledgeBase	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Mark local knowledge edit and return the same object.	-

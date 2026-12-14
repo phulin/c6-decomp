@@ -10,14 +10,11 @@ class TradeKnowledge {
 public:
     TradeKnowledge();
     ~TradeKnowledge();
-    // XP2 declaration 0x1fffcc0
     void Initialize(GameCore::PlayerTypes player);
     // XP2 declaration 0x1fffcd0
     void Uninitialize();
-    // XP2 declaration 0x1fffce0
     void IncrementTurn();
 private:
-    // XP2 declaration 0x1fffcf0
     void CalculateBestTradeRouteValue();
 public:
     // XP2 declaration 0x2000340

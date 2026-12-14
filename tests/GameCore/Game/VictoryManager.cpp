@@ -1,3 +1,5 @@
+#include "GameCore/AI/PlayerKnowledge.hpp"
+#include "ConstructionFixture.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameEffects/Requirements/Victory.hpp"
@@ -229,6 +231,37 @@ void CheckVictoryEnabled() {
     manager.Uninitialize();
     enabled.Invalidate();
     Check(enabled.IsMet(), "enablement fixed at initialization");
+}
+
+void CheckPlayerKnowledge() {
+    Host host;
+    GameCore::Game::VictoryManager manager(host);
+    manager.Initialize();
+    host.add(host.a);
+    host.add(host.c);
+    Simulation::Test::ConstructionFixture world;
+    world.game.victory = &manager;
+    world.config.slots[0].team = 7;
+    GameCore::AI::PlayerKnowledge knowledge;
+    knowledge.Update(world.game);
+    Check(!knowledge.VictoryProgress().raw, "unknown player");
+    knowledge.Initialize(GameCore::PlayerTypes{0});
+    auto first = AsSet(manager.GetVictoryRequirements(0, 7));
+    auto second = AsSet(manager.GetVictoryRequirements(1, 7));
+    first->value = 57;
+    second->value = 33;
+    AsSet(manager.GetVictoryRequirements(0, 3))->value = 98;
+    knowledge.Update(world.game);
+    Check(knowledge.VictoryProgress().raw == 145, "maximum progress for the known team");
+    auto copy = knowledge;
+    auto moved = std::move(copy);
+    first->available = false;
+    second->value = -20;
+    knowledge.Update(world.game);
+    Check(!knowledge.VictoryProgress().raw && moved.VictoryProgress().raw == 145, "refresh and copy");
+    moved.Initialize(GameCore::PlayerTypes{-1});
+    moved.Update(world.game);
+    Check(moved.VictoryProgress().raw == 145, "invalid player skips reset");
 }
 
 void CheckVictory() {
@@ -848,6 +881,7 @@ int main() {
         CheckSetup();
         CheckDestruction();
         CheckVictoryEnabled();
+        CheckPlayerKnowledge();
         CheckVictory();
         CheckDefeat();
         CheckNotices();

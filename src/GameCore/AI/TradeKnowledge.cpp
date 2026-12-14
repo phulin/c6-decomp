@@ -8,13 +8,9 @@ TradeKnowledge::TradeKnowledge() : m_owner{-1} {}
 // Linux XP2 RVA 0x1fffcb0
 TradeKnowledge::~TradeKnowledge() = default;
 
-// XP2 pending 0x1fffcc0
+// Linux XP2 RVA 0x1fffcc0
 void TradeKnowledge::Initialize(GameCore::PlayerTypes player) {
-    /* XP2 assembly
-    0x1fffcc0: mov    DWORD PTR [rdi+0x60],esi
-    0x1fffcc3: ret
-    */
-    xp2::unimplemented(0x1fffcc0);
+    m_owner = player;
 }
 
 // XP2 pending 0x1fffcd0
@@ -26,15 +22,12 @@ void TradeKnowledge::Uninitialize() {
     xp2::unimplemented(0x1fffcd0);
 }
 
-// XP2 pending 0x1fffce0
+// Linux XP2 RVA 0x1fffce0
 void TradeKnowledge::IncrementTurn() {
-    /* XP2 assembly
-    0x1fffce0: jmp    1f68bd0 <GameCore::AI::TradeKnowledge::CalculateBestTradeRouteValue()@plt>
-    */
-    xp2::unimplemented(0x1fffce0);
+    CalculateBestTradeRouteValue();
 }
 
-// XP2 pending 0x1fffcf0
+// Linux XP2 RVA 0x1fffcf0
 void TradeKnowledge::CalculateBestTradeRouteValue() {
     /* XP2 assembly
     0x1fffcf0: push   rbp
@@ -423,7 +416,8 @@ void TradeKnowledge::CalculateBestTradeRouteValue() {
     0x2000336: mov    rdi,rbx
     0x2000339: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x1fffcf0);
+    m_bestTradeCity.Clear();
+    // The valid owner's city and route valuation pass remains pending.
 }
 
 // XP2 pending 0x2000340
