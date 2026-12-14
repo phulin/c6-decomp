@@ -146,6 +146,22 @@ public:
         std::uninitialized_copy_n(values, count, data + m_nCurrSize);
         m_nCurrSize = size;
     }
+    template<class... Args>
+    T& emplace_back(Args&&... args)
+        requires (std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> &&
+                  std::is_move_constructible_v<T>) {
+        if (size() == capacity()) {
+            // Construct first in case an argument refers to an existing element.
+            T value(std::forward<Args>(args)...);
+            reserve(size() ? std::size_t(size()) * 2 : 1);
+            std::construct_at(end(), std::move(value));
+        } else {
+            std::construct_at(end(), std::forward<Args>(args)...);
+        }
+        return data()[m_nCurrSize++];
+    }
+    T& front() { return data()[0]; }
+    T& back() { return data()[size() - 1]; }
     // Visibility layers keep their cell buffers when the host array grows.
     template<class... Args>
     T& emplace_back(Args&&... args)
@@ -220,7 +236,7 @@ public:
     const_iterator end() const { return data() + size(); }
     iterator erase(iterator pos)
         requires (std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> &&
-                  std::is_nothrow_move_assignable_v<T>) {
+                  std::is_move_assignable_v<T>) {
         auto* tail = std::move(pos + 1, end(), pos);
         std::destroy_at(tail);
         --m_nCurrSize;

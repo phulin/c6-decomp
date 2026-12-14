@@ -6,6 +6,7 @@
 #include "GameCore/AI/CityPlotEvaluation.hpp"
 #include "GameCore/AI/CityPlotReservationInfo.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Trade/City.hpp"
 #include "FixedPointT.hpp"
 #include "XP2/Types.hpp"
 
@@ -268,7 +269,7 @@ struct Trigger {
 // Supplied callees operate on the same city, score arrays and event trees.
 // No callback may remove a city during an active manager traversal.
 enum class Step {
-    trade, district_values, terrain, city_plots, food_curve, defenders, best_units
+    district_values, terrain, city_plots, food_curve, defenders, best_units
 };
 
 }
@@ -304,6 +305,8 @@ struct CityBuild {
     std::span<Simulation::WorkerYield> focus{};
     Simulation::AICities::Int food = 0;
 
+    FAutoVariable<Trade::City, CityBuild> m_cityTrade{};  // 0x308
+    void BindTradeCity() { m_cityTrade.m_value.Initialize(&city()); }
     GameCore::City::Instance& city() const;
     [[nodiscard]] bool HasAnalyzedSurroundings() const;
     void CalculateYields();
@@ -439,7 +442,6 @@ public:
     void Init(int numFlavors);
     // XP2 declaration 0x1fe23b0
     const GameCore::AI::CityPlanner * GetCityPlanner() const;
-    // XP2 declaration 0x20039b0
     const GameCore::AI::Trade::City & GetTrade() const;
     // XP2 declaration 0x200dc70
     GameCore::City::Instance * GetCity();

@@ -5,7 +5,8 @@
 #include "GameCore/AI/Trade/CityTradeConnection.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Player/CityID.hpp"
-#include <vector>
+
+namespace Simulation::Initialization { struct Initializer; }
 
 namespace GameCore::AI::Trade {
 
@@ -24,16 +25,12 @@ public:
     // XP2 declaration 0x21b48e0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x21b49d0
     City();
-    // XP2 declaration 0x21b4a10
     ~City();
     void Initialize(GameCore::City::Instance * city);
-    // XP2 declaration 0x21b4a40
-    void Update();
+    void Update(const Simulation::Initialization::Initializer& game);
     // XP2 declaration 0x21b4f30
     bool HasAvailableTradeRoute() const;
-    // XP2 declaration 0x21b4fa0
     bool HasTradePathTo(const GameCore::Player::CityID & city) const;
     // XP2 declaration 0x21b5020
     void StartTradeRouteFrom(const GameCore::Player::CityID & origin, const GameCore::Player::CityID & destination);
@@ -45,7 +42,7 @@ private:
     int m_curTradeRoutes;  // 0x8
     int m_curTradeUnits;  // 0xc
     TradeCities m_tradeConnectedCities;  // 0x10
-    std::vector<GameCore::Player::CityID> m_knownFailedConnections;  // 0x28
+    ::Types::Vector<GameCore::Player::CityID, ::Types::LinearAlloc::Default<1, 0>> m_knownFailedConnections;  // 0x28
 };
 
 } // namespace GameCore::AI::Trade

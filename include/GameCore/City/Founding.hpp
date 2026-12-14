@@ -273,6 +273,7 @@ struct Instance : Simulation::FoundCity::CInstance {
     Simulation::GrowthSources& growth = city.growth.sources;
     Simulation::Religion::CityView view;
     Religion faith{};
+    GameCore::AI::CityBuild* m_pCityBuildAI{}; // Borrowed from CityManager.
     bool original_capital = false, center_complete = false, has_city_build_ai = true;
     Simulation::FoundCity::Id founded = -1;
     Simulation::FoundCity::Hash transfer = Simulation::Initialization::none;
@@ -415,9 +416,7 @@ struct Instance : Simulation::FoundCity::CInstance {
 
 public:
     using BuildingYields = Simulation::FoundCity::BuildingYieldRow;
-    // XP2 declaration 0x1fcd170
     const GameCore::AI::CityBuild & GetCityBuildAI() const;
-    // XP2 declaration 0x1fe4b70
     void SetCityBuildAI(GameCore::AI::CityBuild * ai);
     Simulation::FoundCity::Hash GetAiController() const;
     // XP2 declaration 0x21274c0

@@ -12,12 +12,13 @@ public:
     void Clear();
     CityTradeInfo();
     ~CityTradeInfo();
-    // XP2 declaration 0x2003a70
     GameCore::AI::CityTradeInfo & operator=(GameCore::AI::CityTradeInfo &&);
     // XP2 declaration 0x21b1330
     GameCore::AI::CityTradeInfo & operator=(const GameCore::AI::CityTradeInfo &);
 private:
     friend struct CityTradeInfoTest;
+    friend struct TradeKnowledgeTest;
+    friend class TradeKnowledge;
     using YieldTradeValueList = eastl::vector<FixedPointT<8>>;
     GameCore::Player::CityID m_kFromCity;  // 0x0
     GameCore::Player::CityID m_kToCity;  // 0x8

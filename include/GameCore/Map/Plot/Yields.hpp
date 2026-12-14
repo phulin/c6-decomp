@@ -556,6 +556,8 @@ struct ValueManager {
     std::vector<GameCore::Definition::Resource_ValidFeature> resource_features{};
 
     [[nodiscard]] bool AreSameOrReplacement(Simulation::PlotYield::Index first, Simulation::PlotYield::Index second) const;
+    [[nodiscard]] static FixedPointT<8> NormalizeYields(FixedPointT<8> initial, GameCore::YieldTypes yield,
+        const GameCore::Player::Instance* player);
     [[nodiscard]] Simulation::PlotYield::Index NormalizeYields(Simulation::PlotYield::Index value_q8, Simulation::PlotYield::Index yield,
         std::optional<Simulation::PlotYield::Index> strategic_bonus_q8 = {}) const;
 

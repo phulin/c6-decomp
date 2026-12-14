@@ -498,6 +498,19 @@ Index YieldTypes::NameToYieldType(Hash name) const {
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21c4950
+FixedPointT<8> ValueManager::NormalizeYields(FixedPointT<8> initial, GameCore::YieldTypes yield, const GameCore::Player::Instance* player) {
+    using namespace Simulation::PlotYield;
+    if (yield == GameCore::YieldTypes{-1}) return {};
+    const auto weight = Definitions::GetYieldDefinitions().At(unsigned(yield))->GetDefaultValue();
+    initial.raw = multiply_q8(initial.raw, FixedPointT<8>::FromFloat(weight));
+    if (player && player->grand_strategic_ai) {
+        const int bonus = player->GetGrandStrategicAI().YieldBonus(yield).raw;
+        initial.raw = multiply_q8(initial.raw, add(std::min(q8(9), bonus), q8(1)));
+    }
+    return initial;
+}
+
+// Plot-only callers hold a local definition view and may already have resolved the bonus.
 Simulation::PlotYield::Index ValueManager::NormalizeYields(Simulation::PlotYield::Index value_q8, Simulation::PlotYield::Index yield,
     std::optional<Simulation::PlotYield::Index> strategic_bonus_q8) const {
     if (yield == -1) {

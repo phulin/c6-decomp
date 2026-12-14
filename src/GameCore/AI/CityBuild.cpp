@@ -60,7 +60,9 @@ CityBuild& CityManager::state(Simulation::AICities::Id id) {
             build.received_contract = owner.GetSignals().received_new_contract.Subscribe(
                 [&build](Simulation::AICities::Handle& contract) { return build.ReceiveContract(contract); });
         }
+        build.BindTradeCity();
         if (configure) configure(build);
+        build.city().SetCityBuildAI(&build);
     }
     return it->second;
 }
@@ -115,7 +117,17 @@ std::function<void()> subscribe(GameCore::AI::Control::Manager& control, List& l
 
 namespace GameCore::AI {
 
+namespace {
+void UnbindCities(CityManager& manager) {
+    auto& player = manager.roster.player;
+    for (auto& [id, build] : manager.builds)
+        if (auto* city = player.world.Find({player.owner, id}); city && city->m_pCityBuildAI == &build)
+            city->SetCityBuildAI(nullptr);
+}
+}
+
 CityManager::~CityManager() {
+    UnbindCities(*this);
     receiver_lifetime.reset();
     for (auto& remove : disconnect) if (remove) remove();
     if (roster.city_manager == this) roster.city_manager = nullptr;
@@ -124,6 +136,7 @@ CityManager::~CityManager() {
 // Linux XP2 RVA 0x1fcf740
 void CityManager::Initialize(GameCore::AI::Control::Manager& next) {
     init_state = Initialization::initializing;
+    UnbindCities(*this);
     builds.clear();
     roster.city_manager = this;
     roster.manager.ai_control = &next;
@@ -259,8 +272,8 @@ Simulation::AICities::Status CityBuild::DoOffTurn(Simulation::AICities::CheckTim
     if (done_off_turn) return Simulation::AICities::Status::idle;
     if (!manager.tech_ready || !manager.policy_ready || !manager.diplomacy_ready) return Simulation::AICities::Status::more;
     done_off_turn = true;
-    Simulation::AICities::run(Simulation::AICities::Step::trade, *this);
     auto& game = manager.roster.player.world.cities.grants.game;
+    m_cityTrade.m_value.Update(game);
     if (!evaluation.plots && game.visibility && game.GetConfiguration(city().GetOwner()).IsMinor())
         InitializePlotAnalyzers();
     if (manager.submit) manager.submit(evaluation);
@@ -8220,13 +8233,9 @@ const GameCore::AI::CityPlanner * CityBuild::GetCityPlanner() const {
     ::xp2::unimplemented(0x1fe23b0);
 }
 
-// XP2 pending 0x20039b0
+// Linux XP2 RVA 0x20039b0
 const GameCore::AI::Trade::City & CityBuild::GetTrade() const {
-    /* XP2 assembly
-    0x20039b0: lea    rax,[rdi+0x318]
-    0x20039b7: ret
-    */
-    ::xp2::unimplemented(0x20039b0);
+    return m_cityTrade.m_value;
 }
 
 // XP2 pending 0x200dc70

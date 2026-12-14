@@ -17,7 +17,5 @@
 // XP2 test 0x2001fb0 CivKnowledge::InitializePlayer
 // XP2 test 0x2002030 CivKnowledge::GetPlayerKnowledge
 // XP2 test 0x2002070 CivKnowledge::LogCivKnowledge
-// XP2 test 0x20039c0 CivKnowledge::GetKnownCities
 // XP2 test 0x21b0ed0 CivKnowledge::operator=
-// XP2 test 0x21d6870 CivKnowledge::GetTradeKnowledge
 // XP2 test 0x20045e0 ArmyUnitInfo::ArmyUnitInfo

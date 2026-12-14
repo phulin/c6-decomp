@@ -248,7 +248,7 @@ void jobs() {
     Int polls = 0;
     auto check_time = [&] { return ++polls == 1 ? Status::stop : Status::more; };
     check(m.DoOffTurn(check_time) == Status::stop && polls == 2 && submitted.size() == 2 &&
-          submitted[0] == &job && submitted[1] == &b.evaluation && f.steps == std::vector{Step::trade, Step::trade},
+          submitted[0] == &job && submitted[1] == &b.evaluation && a.done_off_turn && b.done_off_turn && f.steps.empty(),
           "strongest status wins without short circuit");
     a.units_q8[0] = 888;
     check(!m.IsDoneOffTurn() && a.DoOffTurn({}) == Status::idle && m.DoOffTurn({}) == Status::idle &&
@@ -1747,7 +1747,7 @@ void activation() {
     ai.BeginTurn();
     check(ai.HasOutOfTurnProcessing() && !m.yields_calculated, "begin listener");
     ai.DoTurn(false, f.gameplay);
-    check(m.IsDoneOffTurn() && f.steps == std::vector{Step::trade}, "off-turn job");
+    check(m.IsDoneOffTurn() && a.done_off_turn && f.steps.empty(), "off-turn job");
     ai.DoTurnActivate(true, f.gameplay);
     check(f.queue.Front() && f.queue.Front()->item == unit && f.steps.back() == Step::best_units,
           "registered activation applies ordered checks and production");
@@ -1905,7 +1905,6 @@ int main() {
 // XP2 test 0x1fe09a0 CityBuild::BestExpectedYieldFor
 // XP2 test 0x1fe0a80 CityBuild::Init
 // XP2 test 0x1fe23b0 CityBuild::GetCityPlanner
-// XP2 test 0x20039b0 CityBuild::GetTrade
 // XP2 test 0x200dc70 CityBuild::GetCity
 // XP2 test 0x200dce0 CityBuild::GetCity
 // XP2 test 0x20a8e40 CityBuild::GetBestPlotToBuy

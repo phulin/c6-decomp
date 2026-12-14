@@ -1,6 +1,5 @@
 #include "GameCore/AI/CityTradeInfo.hpp"
 
-// XP2 test 0x2003a70 CityTradeInfo::operator=
 // XP2 test 0x21b1330 CityTradeInfo::operator=
 
 #include "GameCore/Definition/Repository.hpp"
@@ -10,7 +9,11 @@
 namespace GameCore::Definition {
 struct RepositoryTest {
     static void AddYield(Repository& repo) {
-        repo.m_YieldDefinitions.push_back(std::make_unique<Yield>());
+        auto row = std::make_unique<Yield>();
+        const auto index = repo.m_YieldDefinitions.GetCount();
+        row->SetCollectionIndex(index);
+        row->SetDefaultValue(index == 0 ? 0.5f : 1.0f);
+        repo.m_YieldDefinitions.push_back(std::move(row));
     }
 };
 } // namespace GameCore::Definition
@@ -48,6 +51,12 @@ struct CityTradeInfoTest {
         info.m_eBestYieldForDestinationCity = YieldTypes{1};
         info.m_xTotalValue = 12;
         Definition::RepositoryTest::AddYield(repo);
+        CityTradeInfo moved;
+        if (&(moved = std::move(info)) != &moved || moved.m_xTotalValue.raw != 12 * 256 ||
+            moved.m_kFromCity.GetID() != 7 || moved.m_kToCity.GetID() != 8 ||
+            moved.m_kTradeYieldValuesForOriginCity[0].raw != 4 * 256 ||
+            moved.m_kTradeYieldValuesForDestinationCity[1].raw != -5 * 256)
+            throw std::runtime_error("trade summary move");
         info.Clear();
         Check(info, 3);
         info.Clear();

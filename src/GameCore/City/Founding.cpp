@@ -2094,22 +2094,14 @@ void EventManager::Construct() {
     ::xp2::unimplemented(0x28870a0);
 }
 
-// XP2 pending 0x1fcd170
+// Linux XP2 RVA 0x1fcd170
 const GameCore::AI::CityBuild & Instance::GetCityBuildAI() const {
-    /* XP2 assembly
-    0x1fcd170: mov    rax,QWORD PTR [rdi+0x1958]
-    0x1fcd177: ret
-    */
-    ::xp2::unimplemented(0x1fcd170);
+    return *m_pCityBuildAI;
 }
 
-// XP2 pending 0x1fe4b70
+// Linux XP2 RVA 0x1fe4b70
 void Instance::SetCityBuildAI(GameCore::AI::CityBuild * ai) {
-    /* XP2 assembly
-    0x1fe4b70: mov    QWORD PTR [rdi+0x1958],rsi
-    0x1fe4b77: ret
-    */
-    ::xp2::unimplemented(0x1fe4b70);
+    m_pCityBuildAI = ai;
 }
 
 // Linux XP2 RVA 0x20214b0

@@ -29,38 +29,8 @@ CityTradeInfo::CityTradeInfo() {
 // Linux XP2 RVA 0x2003920
 CityTradeInfo::~CityTradeInfo() = default;
 
-// XP2 pending 0x2003a70
-GameCore::AI::CityTradeInfo & CityTradeInfo::operator=(GameCore::AI::CityTradeInfo &&) {
-    /* XP2 assembly
-    0x2003a70: push   r14
-    0x2003a72: push   rbx
-    0x2003a73: push   rax
-    0x2003a74: mov    rbx,rsi
-    0x2003a77: mov    r14,rdi
-    0x2003a7a: call   1fb0d70 <GameCore::Player::CityID::operator=(GameCore::Player::CityID&&)@plt>
-    0x2003a7f: lea    rdi,[r14+0x8]
-    0x2003a83: lea    rsi,[rbx+0x8]
-    0x2003a87: call   1fb0d70 <GameCore::Player::CityID::operator=(GameCore::Player::CityID&&)@plt>
-    0x2003a8c: lea    rdi,[r14+0x10]
-    0x2003a90: lea    rsi,[rbx+0x10]
-    0x2003a94: call   1f8e360 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator>&&)@plt>
-    0x2003a99: lea    rdi,[r14+0x30]
-    0x2003a9d: lea    rsi,[rbx+0x30]
-    0x2003aa1: call   1f8e360 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator>&&)@plt>
-    0x2003aa6: mov    rax,QWORD PTR [rbx+0x50]
-    0x2003aaa: mov    QWORD PTR [r14+0x50],rax
-    0x2003aae: lea    rdi,[r14+0x58]
-    0x2003ab2: add    rbx,0x58
-    0x2003ab6: mov    rsi,rbx
-    0x2003ab9: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2003abe: mov    rax,r14
-    0x2003ac1: add    rsp,0x8
-    0x2003ac5: pop    rbx
-    0x2003ac6: pop    r14
-    0x2003ac8: ret
-    */
-    xp2::unimplemented(0x2003a70);
-}
+// Linux XP2 RVA 0x2003a70
+GameCore::AI::CityTradeInfo & CityTradeInfo::operator=(GameCore::AI::CityTradeInfo &&) = default;
 
 // XP2 pending 0x21b1330
 GameCore::AI::CityTradeInfo & CityTradeInfo::operator=(const GameCore::AI::CityTradeInfo &) {

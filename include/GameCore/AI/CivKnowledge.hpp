@@ -96,7 +96,6 @@ public:
     const GameCore::AI::PlayerKnowledge & GetPlayerKnowledge(GameCore::PlayerTypes player) const;
     // XP2 declaration 0x2002070
     void LogCivKnowledge() const;
-    // XP2 declaration 0x20039c0
     // DWARF: const GameCore::AI::CivKnowledge::CityKnowledgeList & GetKnownCities() const;
     const CityKnowledgeList & GetKnownCities() const;
     const GameCore::AI::ArmyKnowledge & GetArmyKnowledge(GameCore::PlayerTypes player) const;
@@ -108,7 +107,6 @@ public:
     GameCore::AI::WarKnowledge & EditWarKnowledge(GameCore::PlayerTypes opponent);
     // XP2 declaration 0x21b0ed0
     GameCore::AI::CivKnowledge & operator=(const GameCore::AI::CivKnowledge &);
-    // XP2 declaration 0x21d6870
     const GameCore::AI::TradeKnowledge & GetTradeKnowledge() const;
 private:
     static const unsigned int AI_CIV_KNOWLEDGE = 387014210U;
@@ -117,7 +115,7 @@ public:
     const Simulation::Initialization::Initializer* game{};
     const Game::GlobalParameters* parameters{};
     const Simulation::Movement::Relations* relations{};
-    std::vector<CityKnowledge> m_knownCities;  // 0x0
+    CityKnowledgeList m_knownCities;  // 0x0
     std::array<ArmyKnowledge, 64> m_playerArmies;  // 0x18
     GameCore::UnitIndexList<int> m_totalHostileArmiesOfType;  // 0x618
     BarbarianKnowledgeList m_barbarians;  // 0x638

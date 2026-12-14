@@ -55,7 +55,11 @@ struct BarbarianKnowledgeTest {
 };
 } // namespace GameCore::AI
 
-namespace Simulation::Test { void CheckTradeKnowledge(GameCore::Definition::Repository&); }
+namespace Simulation::Test {
+void CheckTradeKnowledge(GameCore::Definition::Repository&, const Initialization::Initializer&);
+void CheckLiveTrade(ConstructionFixture&, GameCore::AI::Targets&, DistrictConstruction::World&,
+                    const CityRangeAttack::DistrictStrength&);
+}
 
 namespace {
 using namespace GameCore::AI::Operation;
@@ -525,7 +529,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     GameCore::AI::CityKnowledge assigned;
     assigned = std::move(knowledge.m_knownCities.back());
     check(assigned.GetId().GetID() == 5 && assigned.m_expectedYield[2] == 5);
-    knowledge.m_knownCities.resize(1);
+    while (knowledge.NumKnownCities() > 1) knowledge.m_knownCities.erase(knowledge.m_knownCities.end() - 1);
     check(knowledge.GetTotalHostileArmiesOfType(Type{0}) == 1 && knowledge.GetTotalHostileArmiesOfType(Type{1}) == 1);
 
     world.yields.plots.at(visible).improvement = 0;
@@ -565,6 +569,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     collected.push_back(candidate);
     targets.CollectTargets();
     check(!targets.GetTargetList().size());
+    Simulation::Test::CheckLiveTrade(world, targets, sites, strength);
     knowledge.Uninitialize();
     check(!knowledge.m_playerKnowledge.size() && !knowledge.m_warKnowledge.size());
     knowledge.relations = nullptr;
@@ -669,7 +674,7 @@ int main() {
     world.config.slots[0].level = Simulation::Initialization::barbarian;
     Simulation::Test::DefinitionContext definitions;
     definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
-    Simulation::Test::CheckTradeKnowledge(*definitions.context.m_pkDefinitions);
+    Simulation::Test::CheckTradeKnowledge(*definitions.context.m_pkDefinitions, world.game);
     GameCore::AI::Targets targets;
     player.external_targets = &targets;
     Startup(world, player, targets);

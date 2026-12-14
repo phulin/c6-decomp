@@ -553,7 +553,7 @@ CivKnowledge::~CivKnowledge() {
 // Linux XP2 RVA 0x2000600
 void CivKnowledge::Uninitialize() {
     m_owner = PlayerTypes{-1};
-    decltype(m_knownCities){}.swap(m_knownCities);
+    m_knownCities = CityKnowledgeList{};
     decltype(m_yieldAverage){}.swap(m_yieldAverage);
     decltype(m_yieldError){}.swap(m_yieldError);
     m_barbarians = BarbarianKnowledgeList{};
@@ -1143,7 +1143,7 @@ void CivKnowledge::IncrementTurn() {
         for (auto& error : m_yieldError)
             error = std::sqrt(float(error.raw) / 256.0f);
     }
-    m_tradeKnowledge.IncrementTurn();
+    m_tradeKnowledge.IncrementTurn(*game);
     GenerateCalculatedValues();
 }
 
@@ -1223,7 +1223,7 @@ void CivKnowledge::UpdateCity(const GameCore::Player::ComponentID & id, Simulati
         return known.m_id == key;
     });
     if (it == m_knownCities.end()) {
-        m_knownCities.push_back(CityKnowledge(Player::CityID(PlayerTypes(key.GetOwner()), key.GetID()), *city));
+        m_knownCities.emplace_back(Player::CityID(PlayerTypes(key.GetOwner()), key.GetID()), *city);
         it = std::prev(m_knownCities.end());
     }
     it->Update(*district, sites, strength);
@@ -2283,13 +2283,9 @@ void CivKnowledge::LogCivKnowledge() const {
     xp2::unimplemented(0x2002070);
 }
 
-// XP2 pending 0x20039c0
+// Linux XP2 RVA 0x20039c0
 const GameCore::AI::CivKnowledge::CityKnowledgeList & CivKnowledge::GetKnownCities() const {
-    /* XP2 assembly
-    0x20039c0: mov    rax,rdi
-    0x20039c3: ret
-    */
-    xp2::unimplemented(0x20039c0);
+    return m_knownCities;
 }
 
 // Linux XP2 RVA 0x2004220
@@ -2314,7 +2310,8 @@ const GameCore::AI::CivKnowledge::BarbarianKnowledgeList & CivKnowledge::GetKnow
 
 // Linux XP2 RVA 0x2167550
 const GameCore::AI::CityKnowledge & CivKnowledge::GetKnownCity(unsigned int i) const {
-    return m_knownCities.at(i);
+    if (i >= m_knownCities.size()) throw std::out_of_range("known city");
+    return m_knownCities[i];
 }
 
 // Linux XP2 RVA 0x21aca50
@@ -2379,13 +2376,9 @@ GameCore::AI::CivKnowledge & CivKnowledge::operator=(const GameCore::AI::CivKnow
     xp2::unimplemented(0x21b0ed0);
 }
 
-// XP2 pending 0x21d6870
+// Linux XP2 RVA 0x21d6870
 const GameCore::AI::TradeKnowledge & CivKnowledge::GetTradeKnowledge() const {
-    /* XP2 assembly
-    0x21d6870: lea    rax,[rdi+0x680]
-    0x21d6877: ret
-    */
-    xp2::unimplemented(0x21d6870);
+    return m_tradeKnowledge;
 }
 
 // Linux XP2 RVA 0x2004570

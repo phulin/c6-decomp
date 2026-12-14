@@ -2308,8 +2308,6 @@ int main() {
 
 // XP2 test 0x28870a0 EventManager::EventManager
 
-// XP2 test 0x1fcd170 Instance::GetCityBuildAI
-// XP2 test 0x1fe4b70 Instance::SetCityBuildAI
 // XP2 test 0x21274c0 Instance::EditCityBuildAI
 // XP2 test 0x2894350 Instance::~Instance
 // XP2 test 0x2894b30 Instance::GetName

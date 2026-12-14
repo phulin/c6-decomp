@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x206f0d0	Data::TypedVariant::AsInt	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
 0x206f270	Data::TypedVariant::AsUnsigned	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
 0x206fd60	Data::TypedVariant::Set	tests/GameEffects/Effects/Plot.cpp properties	implemented	Logical scalar and flags. Omits native allocation metadata.
-0x21c4950	GameCore::AI::ValueManager::NormalizeYields	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Supplied strategic bonus when a player is present, finite in-range definition weights
+0x21c4950	GameCore::AI::ValueManager::NormalizeYields	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Native Q8 overload reads the current definition and live GrandStrategic::YieldBonus, capped at +9. Missing host AI contributes zero. See CheckLiveTrade in tests/GameCore/AI/TradeKnowledge.cpp. Local plot views retain their supplied weights and optional bonus.
 0x21f1070	Simulation::PlotYield::YieldTypes::NameToYieldType	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	Supplied global yield indices
 0x23f1cb0	GameEffects::PlotYieldData::GetPlotYield	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	-
 0x2421440	GameCore::Map::Improvement::Instance::IsValid	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-

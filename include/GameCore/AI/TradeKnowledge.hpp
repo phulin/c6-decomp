@@ -4,6 +4,8 @@
 #include "GameCore/AI/CityTradeInfo.hpp"
 #include "XP2/Types.hpp"
 
+namespace Simulation::Initialization { struct Initializer; }
+
 namespace GameCore::AI {
 
 class TradeKnowledge {
@@ -11,20 +13,16 @@ public:
     TradeKnowledge();
     ~TradeKnowledge();
     void Initialize(GameCore::PlayerTypes player);
-    // XP2 declaration 0x1fffcd0
     void Uninitialize();
-    void IncrementTurn();
+    void IncrementTurn(const Simulation::Initialization::Initializer& game);
 private:
-    void CalculateBestTradeRouteValue();
+    void CalculateBestTradeRouteValue(const Simulation::Initialization::Initializer& game);
 public:
-    // XP2 declaration 0x2000340
-    void DoTurnActivate();
-    // XP2 declaration 0x2000350
+    void DoTurnActivate(const Simulation::Initialization::Initializer& game);
     void Reset();
     // XP2 declaration 0x2000360
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2004750
     const GameCore::AI::CityTradeInfo & GetBestTradeCity() const;
     // XP2 declaration 0x21b1070
     GameCore::AI::TradeKnowledge & operator=(const GameCore::AI::TradeKnowledge &);

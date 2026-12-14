@@ -2,67 +2,15 @@
 
 namespace GameCore::AI::Trade {
 
-// XP2 pending 0x1ff2070
-CityTradeConnection::CityTradeConnection(const GameCore::AI::Trade::CityTradeConnection &) {
-    /* XP2 assembly
-    0x1ff2070: push   r14
-    0x1ff2072: push   rbx
-    0x1ff2073: push   rax
-    0x1ff2074: mov    r14,rsi
-    0x1ff2077: mov    rbx,rdi
-    0x1ff207a: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x1ff207f: mov    al,BYTE PTR [r14+0x8]
-    0x1ff2083: mov    BYTE PTR [rbx+0x8],al
-    0x1ff2086: add    rbx,0xc
-    0x1ff208a: add    r14,0xc
-    0x1ff208e: mov    rdi,rbx
-    0x1ff2091: mov    rsi,r14
-    0x1ff2094: add    rsp,0x8
-    0x1ff2098: pop    rbx
-    0x1ff2099: pop    r14
-    0x1ff209b: jmp    1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x1ff2070);
-}
+// Linux XP2 RVA 0x1ff2070
+CityTradeConnection::CityTradeConnection(const GameCore::AI::Trade::CityTradeConnection &) = default;
 
-// XP2 pending 0x1ff2120
-CityTradeConnection::CityTradeConnection(GameCore::AI::Trade::CityTradeConnection &&) {
-    /* XP2 assembly
-    0x1ff2120: push   r14
-    0x1ff2122: push   rbx
-    0x1ff2123: push   rax
-    0x1ff2124: mov    r14,rsi
-    0x1ff2127: mov    rbx,rdi
-    0x1ff212a: call   1edb740 <GameCore::Player::CityID::CityID(GameCore::Player::CityID&&)@plt>
-    0x1ff212f: mov    al,BYTE PTR [r14+0x8]
-    0x1ff2133: mov    BYTE PTR [rbx+0x8],al
-    0x1ff2136: add    rbx,0xc
-    0x1ff213a: add    r14,0xc
-    0x1ff213e: mov    rdi,rbx
-    0x1ff2141: mov    rsi,r14
-    0x1ff2144: add    rsp,0x8
-    0x1ff2148: pop    rbx
-    0x1ff2149: pop    r14
-    0x1ff214b: jmp    1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x1ff2120);
-}
+// Linux XP2 RVA 0x1ff2120
+CityTradeConnection::CityTradeConnection(GameCore::AI::Trade::CityTradeConnection &&) = default;
 
-// XP2 pending 0x21b6e50
-CityTradeConnection::CityTradeConnection(const GameCore::Player::CityID & id) {
-    /* XP2 assembly
-    0x21b6e50: push   rbx
-    0x21b6e51: mov    rbx,rdi
-    0x21b6e54: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x21b6e59: mov    BYTE PTR [rbx+0x8],0x0
-    0x21b6e5d: add    rbx,0xc
-    0x21b6e61: xor    esi,esi
-    0x21b6e63: mov    rdi,rbx
-    0x21b6e66: pop    rbx
-    0x21b6e67: jmp    1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    */
-    xp2::unimplemented(0x21b6e50);
-}
+// Linux XP2 RVA 0x21b6e50
+CityTradeConnection::CityTradeConnection(const GameCore::Player::CityID& id)
+    : TradeCity(id), RailConnection(false), RailValue{} {}
 
 // XP2 pending 0x21b7210
 CityTradeConnection::CityTradeConnection() {
