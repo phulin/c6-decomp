@@ -31,7 +31,8 @@ def behavior(symbol):
         return None
     owner, _, method = symbol.partition("(")[0].rpartition("::")
     if method.startswith("~") or method in (
-            owner.split("::")[-1], "GetTypeName", "GetTypeInfo", "PushTextArguments", "GetEffectNameTextKey"):
+            owner.split("::")[-1], "GetTypeName", "GetTypeInfo", "PushTextArguments", "GetEffectNameTextKey",
+            "GetMetaDataValue"):
         return None
     if "::DiplomacyAgenda" in owner or owner.endswith("::DiplomacyCulturalId"):
         return None
@@ -39,6 +40,8 @@ def behavior(symbol):
 
 
 def area(path):
+    if "babylon_heroes" in path:
+        return "heroes"
     if path.startswith("babylon/") and "leaders" not in path:
         return "great_people"
     return path.split("/")[0]
@@ -71,6 +74,10 @@ def main():
         hits[r["target"]]["entry" if r["prediction"] == "entry" else "dispatch"] += int(r["hits"])
     rules = defaultdict(set)
     for token, key, _, usage, _ in xml_rules():
+        # XP2 updates the Persian trait attachment to a different modifier
+        # (macedonia_persia_expansion2.xml, lines 86-90).
+        if key == "TRAIT_FALLBABYLON_NO_OCCUPATION_PENALTIES":
+            continue
         rules[token].add((TIERS.index(tier(usage)), "expansion2" not in usage, usage, key))
     victories = defaultdict(set)
     for r in read("runtime_catalog"):
@@ -117,6 +124,16 @@ def main():
             group, batch, _, _, _, token, key, path = work[parent]
             owner, _, method = scope[a]["symbol"].partition("(")[0].rpartition("::")
             work[a] = (group, batch, owner, method, "direct-callee", token, key, path)
+
+    # Additional registrations and confirmed script names outside the
+    # modifier-class scan. Keep the trigger evidence when a task is completed.
+    for r in read("runtime_triggers", ROOT / "docs"):
+        a = r["rva"]
+        require(scope[a]["symbol"].partition("(")[0] == r["symbol"], f"trigger mismatch at {a}")
+        if a in done or a in work:
+            continue
+        owner, _, method = r["symbol"].rpartition("::")
+        work[a] = (r["tier"], r["area"], owner, method, "trigger", "", r["trigger"], "runtime_triggers.tsv")
 
     paths = homes(work)
     rows = []

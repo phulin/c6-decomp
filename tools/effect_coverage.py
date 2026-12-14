@@ -115,14 +115,20 @@ def xml_rules():
     definitions = defaultdict(set)
     uses = set()
     root = IMAGE.parent / "DLC"
-    for path in sorted(root.glob("*/data/*.xml")):
+    base = IMAGE.parent / "Base/assets/gameplay/data/modifiers.xml"
+    paths = sorted(root.glob("*/data/*.xml"))
+    if base.is_file():
+        paths.append(base)
+    for path in paths:
         try:
             xml = ET.parse(path)
         except ET.ParseError:
             print("skipped XML", path.name)
             continue
-        source = str(path.relative_to(root))
+        source = str(path.relative_to(IMAGE.parent if path == base else root))
         for section in ("DynamicModifiers", "Modifiers", "Requirements", "RequirementArguments"):
+            if path == base and section != "DynamicModifiers":
+                continue
             for row in xml.iterfind(f"./{section}/Row"):
                 fields = dict(row.attrib)
                 fields.update({v.tag: (v.text or "").strip() for v in row})
@@ -133,8 +139,9 @@ def xml_rules():
                 mod = fields.get("ModifierType")
                 if not mod:
                     continue
-                if section == "Modifiers" and fields.get("ModifierId"):
-                    uses.add((mod, fields["ModifierId"], source))
+                key = fields.get("ModifierId") or fields.get("ModifierID")
+                if section == "Modifiers" and key:
+                    uses.add((mod, key, source))
                 elif section == "DynamicModifiers":
                     for col in ("EffectType", "CollectionType"):
                         if fields.get(col):
