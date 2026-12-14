@@ -7,7 +7,6 @@ namespace GameCore::Player {
 
 class DistrictID : public GameCore::Player::ComponentID {
 public:
-    // XP2 declaration 0x242fcc0
     DistrictID();
 };
 

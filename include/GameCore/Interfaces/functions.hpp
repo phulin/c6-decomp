@@ -13,6 +13,8 @@ struct ILoggingManager1 {
 
 class IEngineUtility1 {
 public:
+    // Civ6 EngineUtility address point 0x53a6c90, slot +0xa8 points to 0x32b4260.
+    virtual int SendEvent(unsigned int, const ::Data::TypedVariantMap&) { return -1; }
     virtual bool HasGameCoreLock() = 0;
     virtual void ReleaseGameCoreLock() = 0;
     virtual void GetGameCoreLock() = 0;

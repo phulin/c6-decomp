@@ -6,8 +6,8 @@ namespace GameCore::WorldBuilder {
 
 class Manager {
 public:
-    // XP2 declaration 0x290d890
     ~Manager();
+    inline static Manager* ms_pkInstance = nullptr;
     // XP2 declaration 0x2d414b0
     GameCore::WorldBuilder::Player::Manager & GetPlayerManager();
     // XP2 declaration 0x2d41710
@@ -24,7 +24,6 @@ public:
     GameCore::WorldBuilder::Command::Manager & GetCommandManager();
     // XP2 declaration 0x2d420b0
     void ClearVisibilityPreviewPlayer();
-    // XP2 declaration 0x2d5dfc0
     Manager();
     // XP2 declaration 0x2d5e0e0
     void Initialize();
@@ -60,7 +59,6 @@ private:
     // XP2 declaration 0x2d5e440
     bool ReadMetaData(GameCore::WorldBuilder::IDatabasePtr pkDatabase);
 public:
-    // XP2 declaration 0x2d5e4e0
     static GameCore::WorldBuilder::Manager & GetInstance();
     // XP2 declaration 0x2d5e4f0
     bool ReadGameStateFromSerializationDatabase();
@@ -86,7 +84,6 @@ public:
     Database::IDatabaseConnection1 * GetSerializationDatabase();
     // XP2 declaration 0x2d5ea20
     void PreSave();
-    // XP2 declaration 0x2d5ea40
     bool IsUnserializing() const;
     // XP2 declaration 0x2d5ea50
     bool IsGenerating() const;

@@ -1,6 +1,5 @@
 #include "GameCore/WorldBuilder/Manager.hpp"
 
-// XP2 test 0x290d890 Manager::~Manager
 // XP2 test 0x2d414b0 Manager::GetPlayerManager
 // XP2 test 0x2d41710 Manager::GetUnitManager
 // XP2 test 0x2d41970 Manager::GetCityManager
@@ -9,7 +8,6 @@
 // XP2 test 0x2d42090 Manager::GetConfigurationManager
 // XP2 test 0x2d420a0 Manager::GetCommandManager
 // XP2 test 0x2d420b0 Manager::ClearVisibilityPreviewPlayer
-// XP2 test 0x2d5dfc0 Manager::Manager
 // XP2 test 0x2d5e0e0 Manager::Initialize
 // XP2 test 0x2d5e160 Manager::SetID
 // XP2 test 0x2d5e170 Manager::Uninitialize
@@ -25,7 +23,6 @@
 // XP2 test 0x2d5e2f0 Manager::OpenSerializationDatabase
 // XP2 test 0x2d5e350 Manager::ReadFromSerializationDatabase
 // XP2 test 0x2d5e440 Manager::ReadMetaData
-// XP2 test 0x2d5e4e0 Manager::GetInstance
 // XP2 test 0x2d5e4f0 Manager::ReadGameStateFromSerializationDatabase
 // XP2 test 0x2d5e5a0 Manager::ReadConfigurationFromSerializationDatabase
 // XP2 test 0x2d5e5e0 Manager::ReadRequiredConfigurationFromSerializationDatabase
@@ -36,7 +33,6 @@
 // XP2 test 0x2d5e960 Manager::WriteToSerializationDatabase
 // XP2 test 0x2d5e9f0 Manager::GetSerializationDatabase
 // XP2 test 0x2d5ea20 Manager::PreSave
-// XP2 test 0x2d5ea40 Manager::IsUnserializing
 // XP2 test 0x2d5ea50 Manager::IsGenerating
 // XP2 test 0x2d5ea60 Manager::SetVisibilityPreviewPlayer
 // XP2 test 0x2d5ea90 Manager::OnVisibilityChanged

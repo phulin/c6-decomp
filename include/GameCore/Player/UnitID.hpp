@@ -13,7 +13,6 @@ public:
     GameCore::Player::UnitID & operator=(GameCore::Player::UnitID &&);
     // XP2 declaration 0x21a7440
     UnitID(GameCore::Player::UnitID &&);
-    // XP2 declaration 0x21a7450
     UnitID();
     // XP2 declaration 0x21a7630
     UnitID(const GameCore::Player::UnitID &);

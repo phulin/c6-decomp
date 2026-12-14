@@ -27,17 +27,9 @@ CityID::CityID(const GameCore::Player::CityID &) {
     xp2::unimplemented(0x1ff21e0);
 }
 
-// XP2 pending 0x2002820
+// Linux XP2 RVA 0x2002820
 CityID::CityID() {
-    /* XP2 assembly
-    0x2002820: push   rbx
-    0x2002821: mov    rbx,rdi
-    0x2002824: call   1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    0x2002829: mov    WORD PTR [rbx+0x2],0x2
-    0x200282f: pop    rbx
-    0x2002830: ret
-    */
-    xp2::unimplemented(0x2002820);
+    SetType(2);
 }
 
 // XP2 pending 0x2002e10

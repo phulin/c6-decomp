@@ -2,7 +2,7 @@
 
 namespace GameCore::WorldBuilder {
 
-// XP2 pending 0x290d890
+// Linux XP2 RVA 0x290d890
 Manager::~Manager() {
     /* XP2 assembly
     0x290d890: push   rbx
@@ -24,7 +24,7 @@ Manager::~Manager() {
     0x290d8dd: pop    rbx
     0x290d8de: jmp    1f72530 <GameCore::WorldBuilder::Player::Manager::~Manager()@plt>
     */
-    xp2::unimplemented(0x290d890);
+    if (ms_pkInstance == this) ms_pkInstance = nullptr;
 }
 
 // XP2 pending 0x2d414b0
@@ -99,7 +99,7 @@ void Manager::ClearVisibilityPreviewPlayer() {
     xp2::unimplemented(0x2d420b0);
 }
 
-// XP2 pending 0x2d5dfc0
+// Linux XP2 RVA 0x2d5dfc0
 Manager::Manager() {
     /* XP2 assembly
     0x2d5dfc0: push   rbp
@@ -177,7 +177,11 @@ Manager::Manager() {
     0x2d5e0cc: mov    rbx,rax
     0x2d5e0cf: jmp    2d5e0b5
     */
-    xp2::unimplemented(0x2d5dfc0);
+    m_bIsUnserializing = m_bIsGenerating = false;
+    m_bIsMod = true;
+    m_eVisibilityPreviewPlayer = static_cast<GameCore::PlayerTypes>(-1);
+    m_ID = {};
+    ms_pkInstance = this;
 }
 
 // XP2 pending 0x2d5e0e0
@@ -531,13 +535,9 @@ bool Manager::ReadMetaData(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
     xp2::unimplemented(0x2d5e440);
 }
 
-// XP2 pending 0x2d5e4e0
+// Linux XP2 RVA 0x2d5e4e0
 GameCore::WorldBuilder::Manager & Manager::GetInstance() {
-    /* XP2 assembly
-    0x2d5e4e0: mov    rax,QWORD PTR [rip+0xea96f1]        # 3c07bd8 <GameCore::WorldBuilder::ms_pkInstance>
-    0x2d5e4e7: ret
-    */
-    xp2::unimplemented(0x2d5e4e0);
+    return *ms_pkInstance;
 }
 
 // XP2 pending 0x2d5e4f0
@@ -1004,13 +1004,9 @@ void Manager::PreSave() {
     xp2::unimplemented(0x2d5ea20);
 }
 
-// XP2 pending 0x2d5ea40
+// Linux XP2 RVA 0x2d5ea40
 bool Manager::IsUnserializing() const {
-    /* XP2 assembly
-    0x2d5ea40: mov    al,BYTE PTR [rdi]
-    0x2d5ea42: ret
-    */
-    xp2::unimplemented(0x2d5ea40);
+    return m_bIsUnserializing;
 }
 
 // XP2 pending 0x2d5ea50

@@ -10,6 +10,7 @@
 #include "c6/research/research.hpp"
 
 #include <iostream>
+#include <cstring>
 #include <stdexcept>
 
 namespace {
@@ -216,9 +217,13 @@ int main() {
     const Value id(9, component), plot(10, location);
     component.id = 0;
     location = {};
-    check(id.key == 9 && &id.GetValue() == &id.value &&
-          std::get<NotificationTarget>(id.GetValue()) == NotificationTarget{1, 7, 42}, "owned component");
-    check(plot.key == 10 && std::get<PlotCoord>(plot.GetValue()) == PlotCoord{8, 9}, "owned plot");
+    NotificationTarget owned;
+    PlotCoord point;
+    std::memcpy(&owned, id.GetValue().bytes.data(), sizeof(owned));
+    std::memcpy(&point, plot.GetValue().bytes.data(), sizeof(point));
+    check(id.key == 9 && &id.GetValue() == &id.value && id.value.type == 1024 &&
+          owned == NotificationTarget{1, 7, 42}, "owned component");
+    check(plot.key == 10 && plot.value.type == 13 && point == PlotCoord{8, 9}, "owned plot");
     try {
         fields();
         sends();
@@ -229,22 +234,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2d4b2a0 Value::GetKey
-// XP2 test 0x2d4c920 Value::~Value
-// XP2 test 0x2d4c970 Value::Value
-// XP2 test 0x2d4c9b0 Value::Value
-// XP2 test 0x2d4c9f0 Value::Value
-// XP2 test 0x2d4ca30 Value::Value
-// XP2 test 0x2d4ca80 Value::Value
-// XP2 test 0x2d4cac0 Value::Value
-// XP2 test 0x2d4cb00 Value::Value
-// XP2 test 0x2d4cb40 Value::Value
-// XP2 test 0x2d4cb90 Value::Value
-// XP2 test 0x2d4cbe0 Value::Value
-// XP2 test 0x2d4cc30 Value::Value
-// XP2 test 0x2d4cc80 Value::Value
-// XP2 test 0x2d4ccd0 Value::Value
-// XP2 test 0x2d4cd20 Value::Value
-// XP2 test 0x2d4ce30 Value::Value
-// XP2 test 0x2d4ce80 Value::Value

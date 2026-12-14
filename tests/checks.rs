@@ -219,7 +219,7 @@ cpp_checks!(start_regions);
 cpp_checks!(regions);
 cpp_checks!(game_components);
 cpp_checks!(starting_grants);
-cpp_checks!(reporting_event_units);
+cpp_checks!(reporting_event_units, reporting_events);
 cpp_checks!(unit_state);
 cpp_checks!(unit_stream);
 cpp_checks!(found_city);

@@ -32,17 +32,9 @@ UnitID::UnitID(GameCore::Player::UnitID &&) {
     xp2::unimplemented(0x21a7440);
 }
 
-// XP2 pending 0x21a7450
+// Linux XP2 RVA 0x21a7450
 UnitID::UnitID() {
-    /* XP2 assembly
-    0x21a7450: push   rbx
-    0x21a7451: mov    rbx,rdi
-    0x21a7454: call   1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    0x21a7459: mov    WORD PTR [rbx+0x2],0x1
-    0x21a745f: pop    rbx
-    0x21a7460: ret
-    */
-    xp2::unimplemented(0x21a7450);
+    SetType(1);
 }
 
 // XP2 pending 0x21a7630

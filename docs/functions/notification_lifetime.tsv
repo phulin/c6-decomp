@@ -53,6 +53,6 @@ rva	implementation	test	status	limits
 0x2d31fc0	c6::notification_pools::ReciprocalPlayer::Unregister	tests/c6/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
 0x2d32150	c6::notification_pools::TechDiscovered::Unregister	tests/c6/blocking.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
 0x2d7bd50	c6::NotificationManager::UnregisterXP2Notifications	tests/c6/blocking.cpp test_forwarding	implemented	Per-game pools in native shutdown order. Unregistered kinds have no storage.
-0x2d4cd70	c6::reporting::Value::Value	tests/c6/reporting_notification.cpp main	implemented	Owned C++ variant for the native eight-byte component and coordinate values.
-0x2d4cdd0	c6::reporting::Value::Value	tests/c6/reporting_notification.cpp main	implemented	Owned C++ variant for the native eight-byte component and coordinate values.
-0x2d4b2b0	c6::reporting::Value::GetValue	tests/c6/reporting_notification.cpp main	implemented	Owned C++ variant for the native eight-byte component and coordinate values.
+0x2d4cd70	c6::reporting::Value::Value	tests/c6/reporting_notification.cpp main	implemented	Owned Data::TypedVariant buffer for the native eight-byte component and coordinate values.
+0x2d4cdd0	c6::reporting::Value::Value	tests/c6/reporting_notification.cpp main	implemented	Owned Data::TypedVariant buffer for the native eight-byte component and coordinate values.
+0x2d4b2b0	c6::reporting::Value::GetValue	tests/c6/reporting_notification.cpp main	implemented	Owned Data::TypedVariant buffer for the native eight-byte component and coordinate values.

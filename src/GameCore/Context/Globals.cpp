@@ -1,4 +1,5 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/Interfaces/functions.hpp"
 #include "c6/initialization/game_stream.hpp"
 
@@ -279,26 +280,12 @@ void Globals::SetEngineUtility(GameCore::Interfaces::IEngineUtility1 * pkInterfa
     xp2::unimplemented(0x290ba80);
 }
 
-// XP2 pending 0x290bb30
+// Linux XP2 RVA 0x290bb30
 bool Globals::IsUnserializing() {
-    /* XP2 assembly
-    0x290bb30: push   rbx
-    0x290bb31: call   1ebc1b0 <GameCore::WorldBuilder::Manager::GetInstance()@plt>
-    0x290bb36: mov    rdi,rax
-    0x290bb39: call   1e29e70 <GameCore::WorldBuilder::Manager::IsUnserializing() const@plt>
-    0x290bb3e: mov    ebx,eax
-    0x290bb40: call   1e050a0 <GameCore::Context::Globals::GetContext()@plt>
-    0x290bb45: test   rax,rax
-    0x290bb48: je     290bb59
-    0x290bb4a: call   1e050a0 <GameCore::Context::Globals::GetContext()@plt>
-    0x290bb4f: mov    rdi,rax
-    0x290bb52: call   1f5dbc0 <GameCore::Context::Instance::IsLoading() const@plt>
-    0x290bb57: or     bl,al
-    0x290bb59: mov    eax,ebx
-    0x290bb5b: pop    rbx
-    0x290bb5c: ret
-    */
-    xp2::unimplemented(0x290bb30);
+    using WorldBuilder::Manager;
+    bool loading = Manager::ms_pkInstance && Manager::GetInstance().IsUnserializing();
+    if (GetContext()) loading |= GetContext()->IsLoading();
+    return loading;
 }
 
 // XP2 pending 0x290bb60

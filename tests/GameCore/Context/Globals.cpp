@@ -12,6 +12,5 @@
 // XP2 test 0x290ba30 Globals::GetLocalObserver
 // XP2 test 0x290ba40 Globals::GetLocalObserverVisibility
 // XP2 test 0x290ba80 Globals::SetEngineUtility
-// XP2 test 0x290bb30 Globals::IsUnserializing
 // XP2 test 0x290bb60 Globals::IsGenerating
 // XP2 test 0x290bb80 Globals::IsShuttingDown

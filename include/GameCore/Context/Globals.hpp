@@ -45,7 +45,6 @@ public:
     static const GameCore::Map::Player::Visibility::Instance & GetLocalObserverVisibility();
     // XP2 declaration 0x290ba80
     static void SetEngineUtility(GameCore::Interfaces::IEngineUtility1 * pkInterface);
-    // XP2 declaration 0x290bb30
     static bool IsUnserializing();
     // XP2 declaration 0x290bb60
     static bool IsGenerating();
