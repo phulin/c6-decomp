@@ -16,7 +16,8 @@ SLOTS = {'int': ('0xf8', 'Int'), 'float': ('0x118', 'Float'),
          'bool': ('0xf0', 'Bool'), 'char const*': ('0xe8', 'Text')}
 
 
-def decoder(name, body, size, source):
+def decoder(name, body, row, source):
+    size = row['size']
     prefix, tail = body.split(f'<{NS}{name}::{name}()@plt>')
     require(f'mov    edi,{hex(size)}\n' in prefix and '<operator new(unsigned long)@plt>' in prefix, name)
     segments = re.split(r'call +\w+ <' + NS + name + r'::(Set\w+)\(([^\n]*?)\)@plt>', tail)
@@ -25,6 +26,18 @@ def decoder(name, body, size, source):
     require(len(segments) == 3 * len(sql) + 1 and sql[0] == 'rowid', name)
     initial = f'{name}::Create()' if name in ('Technology', 'Civic') else ''
     statements = [f'auto row = std::make_unique<{name}>({initial});']
+    if name == 'Boost':
+        # The native builder zero-fills the row before construction. The simulator
+        # represents a null technology reference with an out-of-range index.
+        field, = (m for m in row['members'] if m['name'] == 'm_TechnologyReference')
+        require(field['type'] == 'const GameCore::Definition::Technology *' and
+                field['offset'] == 0x160 and field['offset'] + 8 <= size, name)
+        initialization = prefix.split('<operator new(unsigned long)@plt>', 1)[1]
+        require(re.findall(r': (.+)', initialization.rstrip()) == [
+            'mov    r14,rax', 'xor    esi,esi', f'mov    edx,{size:#x}',
+            'mov    rdi,r14', 'call   1f59c70 <memset@plt>',
+            'mov    rdi,r14', 'call   1e0a470'], name)
+        statements.append('row->technology = c6::research::no_tech;')
     for i, (block, fn, ty) in enumerate(zip(segments[::3], segments[1::3], segments[2::3])):
         expected = 'SetDatabaseRowId' if i == 0 else 'Set' + sql[i]
         kind = ty.removeprefix('GameCore::Optional<').removesuffix('> const&')
@@ -116,13 +129,14 @@ def review():
         if name == 'BuildDefinition':
             item = owner.removesuffix('CollectionBuilder')
             require(method['type'] == item + ' *' and method['static'], impl)
-            statements = decoder(item.removeprefix(NS), body, classes[item]['size'], source)
-            counts['columns'] += len(statements) - 2
+            statements = decoder(item.removeprefix(NS), body, classes[item], source)
+            counts['columns'] += sum(stmt.startswith('row->Set') for stmt in statements)
         else:
             fields = {m['offset']: m for m in row['members'] if m['kind'] == 'field'}
             statements = text_access(owner, method, body, fields)
         code = source.split('// Linux XP2 RVA ' + addr + '\n')[1].split('\n}')[0].splitlines()
-        require(impl.removeprefix(NS) + '(' in code[0] and [s.strip() for s in code[1:]] == statements, impl)
+        actual = [s.strip() for s in code[1:] if not s.strip().startswith('//')]
+        require(impl.removeprefix(NS) + '(' in code[0] and actual == statements, impl)
         counts['builders' if name == 'BuildDefinition' else name[:3]] += 1
     require(counts == {'builders': 323, 'columns': 2139, 'Get': 233, 'Set': 851}, str(counts))
     print('323 row builders, 2139 column reads and 1084 text accessors verified')
