@@ -10,7 +10,7 @@ namespace Simulation::MessageStream {
 // The stats stream borrows its raw value from Congress. Cache values own Q8
 // fields directly. Both have the same prefix before the recursive step list.
 inline FixedPointT<8> Bound(const GameCore::Optional<FixedPointT<8>>& value) { return value.Get(); }
-inline FixedPointT<8> Bound(const std::optional<int>& value) { return {*value}; }
+inline FixedPointT<8> Bound(const std::optional<int>& value) { return FixedPointT<8>::FromRaw(*value); }
 
 template<class Limit>
 void WriteTracked(std::ostream& out, FixedPointT<8> total, bool includeSteps,

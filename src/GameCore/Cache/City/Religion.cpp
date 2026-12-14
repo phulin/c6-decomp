@@ -27,7 +27,8 @@ void Religion::Fill(const GameCore::City::Religion * pkCityReligion, GameCore::C
     v.m_iTurnsToNextReligion = pkCityReligion->GetTurnsToNextReligion();
     kValues.m_vkReligionsInCity.clear();
     for (const auto& row : pkCityReligion->entries)
-        kValues.m_vkReligionsInCity.push_back({ReligionTypes(row.type), row.followers, {row.pressure}});
+        kValues.m_vkReligionsInCity.push_back(
+            {ReligionTypes(row.type), row.followers, FixedPointT<8>::FromRaw(row.pressure)});
     kValues.m_vkReligiousPressureSources.clear();
     eastl::vector<GameCore::City::CityReligiousPressure> sources;
     pkCityReligion->GetReligiousPressureBreakdown(sources, game, players, treaties);
@@ -89,7 +90,7 @@ FixedPointT<8> Religion::GetTotalPressureOnCity(GameCore::ReligionTypes eReligio
     unsigned total = 0;
     for (const auto& row : m_kValues.m_vkReligiousPressureSources)
         if (row.eReligionType == eReligion) total += row.xReligiousPressureTotal.raw;
-    return {static_cast<int>(total)};
+    return FixedPointT<8>::FromRaw(static_cast<int>(total));
 }
 
 // Linux XP2 RVA 0x271f9d0
@@ -97,7 +98,7 @@ FixedPointT<8> Religion::GetAdjacentCityReligiousPressure(GameCore::ReligionType
     unsigned total = 0;
     for (const auto& row : m_kValues.m_vkReligiousPressureSources)
         if (row.kCityID == kSourceCityID && row.eReligionType == eReligion) total += row.xReligiousPressureTotal.raw;
-    return {static_cast<int>(total)};
+    return FixedPointT<8>::FromRaw(static_cast<int>(total));
 }
 
 // Linux XP2 RVA 0x271fa50

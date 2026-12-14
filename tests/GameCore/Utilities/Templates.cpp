@@ -21,7 +21,7 @@ void caches() {
     GameCore::CachedValue<Q8> cache;
     const auto& read = cache;
     check(!read.IsCached(), "initial cache");
-    const auto& value = read.Set({-513});
+    const auto& value = read.Set(Q8::FromRaw(-513));
     check(&value == &read.Get() && value.raw == -513 && read.IsCached(), "const write-through");
     auto copy = cache;
     auto moved = std::move(copy);
@@ -29,7 +29,7 @@ void caches() {
     cache.Reset();
     check(!cache.IsCached() && value.raw == -513, "reset retains storage");
     moved = cache;
-    cache.Set({42});
+    cache.Set(Q8::FromRaw(42));
     check(!moved.IsCached() && moved.Get().raw == -513 && value.raw == 42, "independent invalid copy");
 
     using Lazy = GameCore::InitializeOnUse<int>;

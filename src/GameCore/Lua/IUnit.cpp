@@ -426,7 +426,7 @@ int32_t IUnit::lGetRange(lua_State* L) {
 int32_t IUnit::lGetMovementMovesRemaining(lua_State* L) {
     auto* unit = GetInstance(L, 1);
     const auto& player = unitGrants(L).players.at(unit->owner).movement;
-    Args::pushValue(L, FixedPointT<8>{player.units.at(unit->id).GetMovementMovesRemaining()});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(player.units.at(unit->id).GetMovementMovesRemaining()));
     return 1;
 }
 
@@ -434,7 +434,7 @@ int32_t IUnit::lGetMovementMovesRemaining(lua_State* L) {
 int32_t IUnit::lGetFormationMovesRemaining(lua_State* L) {
     auto* unit = GetInstance(L, 1);
     const auto& player = unitGrants(L).players.at(unit->owner).movement;
-    Args::pushValue(L, FixedPointT<8>{player.GetFormationMovesRemaining(unit->id)});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(player.GetFormationMovesRemaining(unit->id)));
     return 1;
 }
 

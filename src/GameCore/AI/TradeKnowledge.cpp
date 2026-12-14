@@ -65,7 +65,7 @@ void TradeKnowledge::CalculateBestTradeRouteValue(const Simulation::Initializati
                 const auto index = row->GetCollectionIndex();
                 const auto yield = YieldTypes(index);
                 auto score = [&](int raw, auto& values, auto& best, auto& bestYield) {
-                    const auto value = ValueManager::NormalizeYields(FixedPointT<8>{raw}, yield, player);
+                    const auto value = ValueManager::NormalizeYields(FixedPointT<8>::FromRaw(raw), yield, player);
                     values[index] = value;
                     candidate.m_xTotalValue.raw = int(unsigned(candidate.m_xTotalValue.raw) + unsigned(value.raw));
                     if (value.raw >= best.raw) {

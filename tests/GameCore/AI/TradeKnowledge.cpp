@@ -96,9 +96,9 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     priority[1].raw = 128;
     priority[2].raw = 3000;
     using GameCore::AI::ValueManager;
-    if (ValueManager::NormalizeYields({-257}, GameCore::YieldTypes{0}, nullptr).raw != -129 ||
-        ValueManager::NormalizeYields({256}, GameCore::YieldTypes{2}, &player).raw != 2560 ||
-        ValueManager::NormalizeYields({256}, GameCore::YieldTypes{-1}, &player).raw)
+    if (ValueManager::NormalizeYields(FixedPointT<8>::FromRaw(-257), GameCore::YieldTypes{0}, nullptr).raw != -129 ||
+        ValueManager::NormalizeYields(FixedPointT<8>{1}, GameCore::YieldTypes{2}, &player).raw != 2560 ||
+        ValueManager::NormalizeYields(FixedPointT<8>{1}, GameCore::YieldTypes{-1}, &player).raw)
         throw std::runtime_error("trade Q8 normalization");
     priority[2].raw = 0;
     GameCore::AI::CityManager builds{*player.roster};

@@ -249,8 +249,8 @@ void player_snapshot() {
     tech.m_abTechRevealed.push_back(false);
     tech.m_abBoostTriggered.push_back(true);
     tech.m_abCanTriggerBoost.push_back(false);
-    tech.m_axResearchProgress.push_back({255});
-    tech.m_ScienceYield = ::GameAttribute(true, {777}, {0});
+    tech.m_axResearchProgress.push_back(FixedPointT<8>::FromRaw(255));
+    tech.m_ScienceYield = ::GameAttribute(true, FixedPointT<8>::FromRaw(777), {});
     research.m_TurnsLeftForTech.push_back(14);
     cache.EditTechs().Update(research, true);
     tech.m_kResearchQueue.clear();

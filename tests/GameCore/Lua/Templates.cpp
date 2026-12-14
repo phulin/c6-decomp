@@ -259,7 +259,7 @@ void conversion(lua_State* L) {
     pushValue(L, static_cast<Player>(-1));
     pushValue(L, 0xffffffffu);
     pushValue(L, GameCore::HashID(0x80000001u));
-    pushValue(L, Fixed{-320});
+    pushValue(L, Fixed::FromRaw(-320));
     pushValue(L, false);
     pushValue(L, "123");
     pushValue(L, std::string("a\0b", 3));

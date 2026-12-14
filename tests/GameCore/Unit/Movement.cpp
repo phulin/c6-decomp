@@ -1517,10 +1517,10 @@ void CheckBreadthFirstCallbacks() {
     out.Initialize(route.units.at(7), true, 2);
     Check(!out.GetsCombatInfo() && out.m_mustHaveMovesRemaining && out.m_plots.capacity() >= 61,
           "plot-only radius reserve and filter");
-    out.AddReachablePosition({3, 1}, {}, 2, 0, false);
-    out.AddReachablePosition({3, 1}, {}, 1, 1, true);
-    out.AddReachablePosition({4, 1}, {}, 1, -1, false);
-    out.AddReachablePosition({4, 1}, {3, 1}, 2, 8, false);
+    out.AddReachablePosition({3, 1}, {}, 2, GameCore::FixedPoint{0}, false);
+    out.AddReachablePosition({3, 1}, {}, 1, GameCore::FixedPoint::FromRaw(1), true);
+    out.AddReachablePosition({4, 1}, {}, 1, GameCore::FixedPoint::FromRaw(-1), false);
+    out.AddReachablePosition({4, 1}, {3, 1}, 2, GameCore::FixedPoint::FromRaw(8), false);
     out.Initialize(route.units.at(7), false, 1);
     Check(std::vector<PlotCoord>(out.begin(), out.end()) == std::vector<PlotCoord>{{4, 1}}, "filter exact zero and deduplicate without clearing");
     f.SetScratchPointer1(&out);

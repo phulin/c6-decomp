@@ -170,15 +170,28 @@ void queues() {
 
 void numeric() {
     using Q8 = FixedPointT<8>;
+    static_assert(Q8{}.GetRaw() == 0);
+    static_assert(Q8{1}.GetRaw() == 256 && Q8{-3}.GetRaw() == -768);
+    static_assert(Q8{0x00800000}.GetRaw() == INT32_MIN && Q8{0x01000001}.GetRaw() == 256);
+    static_assert(Q8::FromRaw(-257).GetRaw() == -257 && Q8::FromRaw(-257).AsInt() == -2);
+    Q8 assigned;
+    check(&(assigned = -3) == &assigned && assigned == Q8{-3}, "integer construction delegates to assignment");
+    check(&(assigned = -1.0001f) == &assigned && assigned == Q8{-1.0001f} &&
+          assigned.GetRaw() == -257 && Q8(1.5f).GetRaw() == 384, "float construction retains fractions");
     check(Q8::AsInt(-1) == -1 && Q8::Round(-128) == 0 && Q8::Round(-129) == -1, "negative half");
     check(Q8::FromFloat(-1.25f) == -320, "negative fraction");
     bool overflow = false;
+    check(Q8::FromRaw(-257).AddClamped(Q8{1}, &overflow).GetRaw() == -1 && !overflow,
+          "addition preserves fractional bits");
+    check(Q8::FromRaw(INT32_MIN).AddClamped(Q8::FromRaw(-1), &overflow).GetRaw() == INT32_MIN &&
+          overflow, "negative clamp preserves raw limit");
+    overflow = false;
     check(Q8::AddClamped(INT32_MAX, 1, &overflow) == INT32_MAX && overflow, "positive clamp");
     check(Q8::AddClamped(2, 3, &overflow) == 5 && overflow, "sticky overflow");
-    GameCore::TPlotCoord2<Q8> point{{512}, {128}};
+    GameCore::TPlotCoord2<Q8> point{Q8{2}, Q8::FromRaw(128)};
     Q8* first = point;
     first->raw = -256;
-    check(point == GameCore::TPlotCoord2<Q8>{{-256}, {128}}, "coordinate conversion aliases x");
+    check(point == GameCore::TPlotCoord2<Q8>{Q8{-1}, Q8::FromRaw(128)}, "coordinate conversion aliases x");
     Simulation::Diplomacy::DiplomaticRelationship<bool> relation;
     check(!relation.value.has_value() && relation.game_turn == -1, "unset relationship before manager assignment");
     GameCore::TPlotCoord2<std::int16_t> p{INT16_MAX, 0};

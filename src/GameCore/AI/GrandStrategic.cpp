@@ -4069,7 +4069,7 @@ FixedPointT<8> GrandStrategic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield
         if (const auto* era = Definitions::GetEraDefinitions().At(player.GetEra()))
             total += FixedPointT<8>::FromFloat(era->GetChronologyIndex() * 0.5f);
     }
-    return {static_cast<std::int32_t>(total)};
+    return FixedPointT<8>::FromRaw(static_cast<std::int32_t>(total));
 }
 
 // Linux XP2 RVA 0x2123a00
@@ -4083,7 +4083,7 @@ FixedPointT<8> GrandStrategic::YieldBonus(GameCore::YieldTypes yield) const {
         total += m_pPlayer->GetEconomicAI().YieldBonus(yield).raw;
     if (m_pPlayer && m_pPlayer->GetReligion())
         total += m_pPlayer->GetReligiousAI().YieldBonus(yield).raw;
-    return {static_cast<std::int32_t>(total)};
+    return FixedPointT<8>::FromRaw(static_cast<std::int32_t>(total));
 }
 
 // Linux XP2 RVA 0x2123af0

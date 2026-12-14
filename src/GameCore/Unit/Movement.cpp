@@ -2145,9 +2145,9 @@ void PlotsOnly::Initialize(const Simulation::Movement::Unit& unit, bool moves_re
 bool PlotsOnly::GetsCombatInfo() const { return false; }
 
 // Linux XP2 RVA 0x21b7910
-void PlotsOnly::AddReachablePosition(Simulation::PlotCoord p, Simulation::PlotCoord, uint32_t, int32_t remaining_q8,
-                                     bool combat) {
-    if (combat || (m_mustHaveMovesRemaining && remaining_q8 == 0)) return;
+void PlotsOnly::AddReachablePosition(const PlotCoord& p, const PlotCoord&, unsigned int,
+                                     FixedPoint movesRemaining, bool combat) {
+    if (combat || (m_mustHaveMovesRemaining && movesRemaining == FixedPoint{0})) return;
     if (std::find(m_plots.begin(), m_plots.end(), p) == m_plots.end()) m_plots.push_back(p);
 }
 
@@ -2220,7 +2220,7 @@ bool planningPathNode(MovementPathFinder& f, Pathfinder::WorkingNode* parent, Pa
         }
         if (allowed && f.path.queries.placement(p, Simulation::Movement::MoveOptionsToPlacementValidateOptions(f.GetInfo()))) {
             out->AddReachablePosition(p, node.parent ? node.parent->location() : p,
-                                      node.turn, {node.remaining_q8}, false);
+                                      node.turn, FixedPointT<8>::FromRaw(node.remaining_q8), false);
         }
     }
     return f.PathNodeAdd(node, event);
@@ -2234,7 +2234,7 @@ bool planningChildNode(MovementPathFinder& f, Pathfinder::WorkingNode* parent, P
     auto& cache = f.GetScratchBuffer();
     const auto p = child.location();
     out->AddReachablePosition(p, parent ? parent->location() : p, cache.GetLastMovementTurns(),
-                              {cache.GetLastMovementRemaining()}, true);
+                              FixedPointT<8>::FromRaw(cache.GetLastMovementRemaining()), true);
     if (event != 5) {
         child.remaining_q8 = cache.GetLastMovementRemaining();
         child.turn = cache.GetLastMovementTurns();

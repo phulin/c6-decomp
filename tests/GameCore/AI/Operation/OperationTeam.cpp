@@ -34,6 +34,7 @@
 #include <source_location>
 
 namespace {
+using Q8 = FixedPointT<8>;
 using namespace GameCore::AI;
 using namespace GameCore::AI::Operation;
 using GameCore::PlayerTypes;
@@ -196,8 +197,8 @@ void FormationMatching(Simulation::Test::ConstructionFixture& world, GameCore::P
         planner.bindPlacement(unit, grants, rules, plots);
         planner.Initialize(&unit, player.GetTargets(), 4);
         unit.SetAiPlanner(&planner);
-        planner.AddReachablePosition(support.GetLocation(), unit.GetLocation(), 2, {raw}, false);
-        planner.AddReachablePosition(civilian.GetLocation(), unit.GetLocation(), 1, {raw}, false);
+        planner.AddReachablePosition(support.GetLocation(), unit.GetLocation(), 2, Q8::FromRaw(raw), false);
+        planner.AddReachablePosition(civilian.GetLocation(), unit.GetLocation(), 1, Q8::FromRaw(raw), false);
     };
     plan(a, first, rulesA, 129);
     plan(b, second, rulesB, 128);
@@ -446,7 +447,7 @@ void Reachability(Planning::Instance& planner, Simulation::Test::ConstructionFix
     check(planner.CanReach({8, 4}, 2, false, 0, nullptr));
     check(!planner.CanReach({8, 4}, 1, false, 0, nullptr));
     unsigned turns = 77;
-    FixedPointT<8> left{91};
+    auto left = Q8::FromRaw(91);
     check(!planner.TurnsTo({6, 4}, turns, left) && turns == 77 && left.raw == 91);
     blocked.impassable = false;
     blocked.terrain_cost = 2;
@@ -470,11 +471,11 @@ void Reachability(Planning::Instance& planner, Simulation::Test::ConstructionFix
     planner.Execute();
     actor.formation = link;
     check(!planner.size());
-    planner.AddReachablePosition({6, 4}, unit.GetLocation(), 1, {256}, true);
-    planner.AddReachablePosition(Simulation::PlotCoord::Default(), unit.GetLocation(), 1, {256}, false);
+    planner.AddReachablePosition({6, 4}, unit.GetLocation(), 1, Q8{1}, true);
+    planner.AddReachablePosition(Simulation::PlotCoord::Default(), unit.GetLocation(), 1, Q8{1}, false);
     check(!planner.size());
     auto add = [&](Simulation::PlotCoord p, unsigned turn, int raw) {
-        planner.AddReachablePosition(p, unit.GetLocation(), turn, {raw}, false);
+        planner.AddReachablePosition(p, unit.GetLocation(), turn, Q8::FromRaw(raw), false);
     };
     add({7, 4}, 2, 100);
     add({7, 4}, 1, 1);
@@ -567,7 +568,7 @@ void AttackPositions(Planning::Instance& planner, Simulation::Test::Construction
         check(planner.GetPotentialTargets().size() == 6 && !planner.size());
     };
     auto candidate = [&](PlotCoord pos, PlotCoord parent, unsigned turn, int raw) {
-        planner.AddReachablePosition(pos, parent, turn, {raw}, true);
+        planner.AddReachablePosition(pos, parent, turn, Q8::FromRaw(raw), true);
         check(!planner.size());
     };
     const auto& results = planner.GetPotentialTargets();
@@ -716,12 +717,12 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
     check(update() == BT_FAILURE);
     op.m_opStrength = 30;
     check(update() == BT_SUCCESS);
-    bind(state.StrengthForFailure, FIXED_POINT_DATA, FixedPointT<8>{-1});
+    bind(state.StrengthForFailure, FIXED_POINT_DATA, Q8::FromRaw(-1));
     op.m_opStrength = 48;
     check(update() == BT_FAILURE);
     op.m_opStrength = 49;
     check(update() == BT_SUCCESS);
-    bind(state.StrengthWithBackup, FIXED_POINT_DATA, FixedPointT<8>{128});
+    bind(state.StrengthWithBackup, FIXED_POINT_DATA, Q8::FromRaw(128));
     op.m_backupTarget.Location = {8, 5};
     op.m_opStrength = 60;
     manager.EditBlackboard().GetList<bool>(BOOL_DATA)->at(state.AlwaysSwap.Index()) = false;

@@ -55,7 +55,7 @@ void optional_values() {
 
     using Fixed = FixedPointT<8>;
     Optional<Fixed> fixed;
-    check(&(fixed = Fixed{-257}) == &fixed && fixed.Get().raw == -257, "assign fixed");
+    check(&(fixed = Fixed::FromRaw(-257)) == &fixed && fixed.Get().raw == -257, "assign fixed");
     auto shifted = std::move(fixed);
     check(shifted.IsValid() && shifted.Get().raw == -257 && !fixed && fixed.Get().raw == 0,
           "reset source after fixed move");

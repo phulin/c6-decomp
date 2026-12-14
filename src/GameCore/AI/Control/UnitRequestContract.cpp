@@ -961,14 +961,14 @@ bool UnitRequestContract::Update(const GameCore::AI::CityBuild & controller) {
         const bool building = request->kind == Simulation::ProductionKind::building;
         const int value = building ? controller.BuildingValue(request->index, site)
                                    : controller.DistrictValue(request->index, site);
-        SetPresentValue({std::max(GetPresentValue().GetRaw(), value)});
+        SetPresentValue(FixedPointT<8>::FromRaw(std::max(GetPresentValue().GetRaw(), value)));
         SetEstimate(structureTurns(controller, *request));
         // XP2 only checks current production for buildings and units here.
         return !building || controller.city().queue.GetCurrentProduction(request->kind) == request->index;
     }
     const int unit = static_cast<int>(GetUnit());
     if (unit == -1) return true;
-    SetPresentValue({std::max(GetPresentValue().GetRaw(), controller.UnitValue(unit))});
+    SetPresentValue(FixedPointT<8>::FromRaw(std::max(GetPresentValue().GetRaw(), controller.UnitValue(unit))));
     SetEstimate(unitTurns(controller, unit));
     return controller.city().queue.GetCurrentProduction(Simulation::ProductionKind::unit) == unit;
 }

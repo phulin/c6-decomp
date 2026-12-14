@@ -70,7 +70,7 @@ PlayerStatsStream::Tracked PlayerStatsStream::VictoryPoints() const {
 
 void PlayerStatsStream::SaveTracked(std::ostream& out, Tracked value, unsigned depth) const {
     if (depth > 64) throw std::length_error("excessive statistics history");
-    MessageStream::WriteTracked(out, {value.total_q8}, value.include_steps,
+    MessageStream::WriteTracked(out, FixedPointT<8>::FromRaw(value.total_q8), value.include_steps,
                                  value.minimum_q8, value.maximum_q8, value.steps.size());
     for (auto& step : value.steps) {
         Write(out, step.priority);

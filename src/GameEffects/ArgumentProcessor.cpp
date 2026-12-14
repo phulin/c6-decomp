@@ -29,9 +29,8 @@ bool LexicalConversion::Convert(const std::string& value, float& out) {
     return true;
 }
 
-// Linux XP2 RVA 0x1fceb70
 Id LexicalConversion::ToQ8(float value) {
-    return FixedPointT<8>::FromFloat(value);
+    return FixedPointT<8>{value}.GetRaw();
 }
 
 }

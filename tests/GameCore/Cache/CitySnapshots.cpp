@@ -221,7 +221,7 @@ void snapshots() {
     const std::string name(120, 'C');
     common.m_kConstants = {id, {9, -7}, owner, true};
     common.m_kVariants = {owner, PlayerTypes{3}, 17, name, true, false, false, true};
-    common.m_axCityYields.emplace_back(true, Q8{257}, Q8{-12});
+    common.m_axCityYields.emplace_back(true, Q8::FromRaw(257), Q8::FromRaw(-12));
     common.m_aCityBuildingYields.push_back({3, {257, -1}});
     common.m_aCityBuildingPotentialYieldsWithoutCityPower.push_back({7, {35}});
     common.m_aCityBuildingPotentialYieldsWithCityPower.push_back({7, {111}});
@@ -253,18 +253,21 @@ void snapshots() {
     power.m_xFreePower.raw = 777;
 
     auto& faith = event.m_kReligion.m_kValues;
-    faith.m_kVariants = {GameCore::ReligionTypes{3}, GameCore::BeliefTypes{2}, {17}, GameCore::ReligionTypes{4}, 6};
-    faith.m_vkReligionsInCity.push_back({GameCore::ReligionTypes{3}, 8, {288}});
-    faith.m_vkReligiousPressureSources.push_back({{owner, id}, GameCore::ReligionTypes{3}, {91}, {85}, {6}});
+    faith.m_kVariants = {GameCore::ReligionTypes{3}, GameCore::BeliefTypes{2},
+                         Q8::FromRaw(17), GameCore::ReligionTypes{4}, 6};
+    faith.m_vkReligionsInCity.push_back({GameCore::ReligionTypes{3}, 8, Q8::FromRaw(288)});
+    faith.m_vkReligiousPressureSources.push_back({{owner, id}, GameCore::ReligionTypes{3},
+        Q8::FromRaw(91), Q8::FromRaw(85), Q8::FromRaw(6)});
     exercise_moves(faith.m_vkReligionsInCity[0]);
     exercise_moves(faith.m_vkReligiousPressureSources[0]);
     auto& identity = event.m_kCulturalIdentity.m_kValues;
     identity = {};
     identity.m_xLoyalty.raw = 361;
-    identity.m_aPlayerIdentitiesPresent.push_back({owner, {17}, {-1}});
-    identity.m_aCityIdentityPressures.push_back({{owner, id}, {10}, {1}, {2}, {3}, {4}});
-    identity.m_aGovernorIdentityPressures.push_back({{owner, id}, owner, {13}});
-    identity.m_aGreatWorkIdentityPressures.push_back({{owner, id}, owner, {33}});
+    identity.m_aPlayerIdentitiesPresent.push_back({owner, Q8::FromRaw(17), Q8::FromRaw(-1)});
+    identity.m_aCityIdentityPressures.push_back({{owner, id},
+        Q8::FromRaw(10), Q8::FromRaw(1), Q8::FromRaw(2), Q8::FromRaw(3), Q8::FromRaw(4)});
+    identity.m_aGovernorIdentityPressures.push_back({{owner, id}, owner, Q8::FromRaw(13)});
+    identity.m_aGreatWorkIdentityPressures.push_back({{owner, id}, owner, Q8::FromRaw(33)});
     exercise_moves(identity.m_aPlayerIdentitiesPresent[0]);
     exercise_moves(identity.m_aCityIdentityPressures[0]);
     exercise_moves(identity.m_aGovernorIdentityPressures[0]);
@@ -279,8 +282,8 @@ void snapshots() {
     route.m_kOriginCity = {owner, id};
     route.m_kDestinationCity = {PlayerTypes{1}, 44};
     route.m_kTraderUnit = {owner, 92};
-    route.m_axOriginYields.push_back({345});
-    route.m_axDestinationYields.push_back({-11});
+    route.m_axOriginYields.push_back(Q8::FromRaw(345));
+    route.m_axDestinationYields.push_back(Q8::FromRaw(-11));
     exercise_moves(route);
     trade.m_kOutgoingRoutes.push_back(route);
     trade.m_kIncomingRoutes.push_back(std::move(route));

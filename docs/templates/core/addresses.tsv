@@ -4483,6 +4483,9 @@ rva	operation	archetype
 0x241b8b0		FactoryRepository.~FactoryRepository
 0x294ae50		FixedPointT.AddClamped
 0x1fccdb0		FixedPointT.AsInt
+0x1fcc8b0		FixedPointT.FixedPointT
+0x1fceb50		FixedPointT.FixedPointT
+0x1fceb60		FixedPointT.FixedPointT
 0x2c9b110		FixedPointT.GetRaw
 0x206f400		FixedPointT.Round
 0x21c1020		FixedPointT.SetRaw

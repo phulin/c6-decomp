@@ -17,7 +17,7 @@ T toValue(lua_State* L, int idx) {
     else if constexpr (std::is_same_v<T, const char*>)
         return lua_tolstring(L, idx, nullptr);
     else if constexpr (std::is_same_v<T, FixedPointT<8>>)
-        return {T::FromFloat(static_cast<float>(lua_tonumber(L, idx)))};
+        return T{static_cast<float>(lua_tonumber(L, idx))};
     else
         return static_cast<T>(static_cast<int>(lua_tointeger(L, idx)));
 }

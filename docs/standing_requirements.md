@@ -25,7 +25,7 @@ Population allows a pair of zero values when the minimum delta is zero.
 | Tourism | 100 | 332/256 | Truncate each float for the difference and retain fractions for the ratio |
 
 The default 1.3 floating-point argument passes through the XP2 fixed-point
-constructor at `0x1fceb70`, yielding 332/256. At `0x1fccdb0` the signed
+float assignment at `0x1fceb70`, yielding 332/256. At `0x1fccdb0` the signed
 right shift rounds negative fractions down. Consequently a yield difference
 of −4.00390625 meets a minimum delta of five.
 

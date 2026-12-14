@@ -71,7 +71,7 @@ int32_t ITradeManager::lCalculateOriginYieldFromPotentialRoute(lua_State* L) {
         const int yield = lua_tointeger(L, 6);
         raw = manager->CalculateOriginYieldFromPotentialRoute(from, to, yield);
     }
-    Args::pushValue(L, FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(raw));
     return 1;
 }
 
@@ -96,7 +96,7 @@ int32_t ITradeManager::lCalculateDestinationYieldFromPotentialRoute(lua_State* L
         const int yield = lua_tointeger(L, 6);
         raw = manager->CalculateDestinationYieldFromPotentialRoute(from, to, yield);
     }
-    Args::pushValue(L, FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(raw));
     return 1;
 }
 
@@ -122,7 +122,7 @@ int32_t ITradeManager::lCalculateOriginYieldFromAttachingResource(lua_State* L) 
         const int resource = lua_tointeger(L, 7);
         raw = manager->CalculateOriginYieldFromAttachingResource(from, to, yield, resource);
     }
-    Args::pushValue(L, FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(raw));
     return 1;
 }
 
@@ -149,7 +149,7 @@ int32_t ITradeManager::lCalculateDestinationYieldFromAttachingResource(lua_State
         const int resource = lua_tointeger(L, 7);
         raw = manager->CalculateDestinationYieldFromAttachingResource(from, to, yield, resource);
     }
-    Args::pushValue(L, FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(raw));
     return 1;
 }
 
@@ -175,7 +175,7 @@ int32_t ITradeManager::lCalculateOriginYieldFromPath(lua_State* L) {
         const int yield = lua_tointeger(L, 6);
         raw = manager->CalculateOriginYieldFromPath(from, to, yield);
     }
-    Args::pushValue(L, FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(raw));
     return 1;
 }
 
@@ -200,7 +200,7 @@ int32_t ITradeManager::lCalculateDestinationYieldFromPath(lua_State* L) {
         const int yield = lua_tointeger(L, 6);
         raw = manager->CalculateDestinationYieldFromPath(from, to, yield);
     }
-    Args::pushValue(L, FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(raw));
     return 1;
 }
 
@@ -226,7 +226,7 @@ int32_t ITradeManager::lCalculateOriginYieldFromModifiers(lua_State* L) {
         const int resource = lua_tointeger(L, 7);
         raw = manager->CalculateOriginYieldFromModifiers(from, to, yield, resource, true);
     }
-    Args::pushValue(L, FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(raw));
     return 1;
 }
 
@@ -253,7 +253,7 @@ int32_t ITradeManager::lCalculateDestinationYieldFromModifiers(lua_State* L) {
         const int resource = lua_tointeger(L, 7);
         raw = manager->CalculateDestinationYieldFromModifiers(from, to, yield, resource, true);
     }
-    Args::pushValue(L, FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(raw));
     return 1;
 }
 
@@ -277,7 +277,7 @@ int32_t ITradeManager::lCalculateYieldFromOutgoingRoutes(lua_State* L) {
     const Player::CityID city(static_cast<PlayerTypes>(owner), lua_tointeger(L, 3));
     const int yield = lua_tointeger(L, 4);
     const auto raw = manager->CalculateYieldFromOutgoingRoutes({city.GetPlayer(), city.GetID()}, yield);
-    Args::pushValue(L, FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(raw));
     return 1;
 }
 
@@ -288,7 +288,7 @@ int32_t ITradeManager::lCalculateYieldFromIncomingRoutes(lua_State* L) {
     const Player::CityID city(static_cast<PlayerTypes>(owner), lua_tointeger(L, 3));
     const int yield = lua_tointeger(L, 4);
     const auto raw = manager->CalculateYieldFromIncomingRoutes({city.GetPlayer(), city.GetID()}, yield);
-    Args::pushValue(L, FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(raw));
     return 1;
 }
 

@@ -310,7 +310,7 @@ void Control(World& w) {
     check(callback.GetName() == "Raid");
     t.SetRecruitPriority(high);
     check(t.GetRecruitPriority() == high);
-    t.SetPresentValue({511});
+    t.SetPresentValue(FixedPointT<8>::FromRaw(511));
     check(t.GetPresentValue().raw == 511 && t.CanRecruit());
     t.Activate();
     check(t.m_isActive && BehaviorTree::DefaultNextIndexFunction(7, {}) == 8);

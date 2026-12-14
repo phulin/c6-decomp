@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x21b78d0	GameCore::AI::Planning::PlotsOnly::Initialize	tests/GameCore/Unit/Movement.cpp CheckBreadthFirstCallbacks	implemented	Valid movement radius. Omits the unused unit range read.
-0x21b7910	GameCore::AI::Planning::PlotsOnly::AddReachablePosition	tests/GameCore/Unit/Movement.cpp CheckBreadthFirstCallbacks	implemented	Plots only. Input coordinates preserve encounter order.
+0x21b7910	GameCore::AI::Planning::PlotsOnly::AddReachablePosition	tests/GameCore/Unit/Movement.cpp CheckBreadthFirstCallbacks	implemented	By-value Q8 movement is compared with an integer-constructed zero when required. Unique plots retain encounter order.
 0x2945100	GameCore::Formation::Movement::AcquirePathFinder	tests/GameCore/Unit/Movement.cpp CheckFinderOwnership	implemented	Requires an initialized nonempty pool. Retries in vector order.
 0x2945150	GameCore::Formation::MovementPathFinder::BreadthFirstPathDest	tests/GameCore/Unit/Movement.cpp CheckBreadthFirstCallbacks	implemented	-
 0x2945160	GameCore::Formation::MovementPathFinder::BreadthFirstPathValid	tests/GameCore/Unit/Movement.cpp CheckBreadthFirstCallbacks	implemented	Resolved district definition, ordered layer occupants, war and source control queries.

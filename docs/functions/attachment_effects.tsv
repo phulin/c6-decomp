@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x1fceb70	Simulation::Modifiers::LexicalConversion::ToQ8	tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	-
+0x1fceb70	FixedPointT<8>::operator=(float)	tests/Templates.cpp numeric, tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	Floored whole part and truncated fractional byte. Computed checks only.
 0x2325d50	GameEffects::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
 0x2325d80	GameEffects::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
 0x2325dd0	GameEffects::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-

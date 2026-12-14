@@ -3284,19 +3284,20 @@ FixedPointT<8> ValueManager::NormalizePseudoYields(FixedPointT<8> initial, Index
         }
     }
     const auto weight = FixedPointT<8>::FromFloat(row->GetDefaultValue());
-    return {multiply_q8(initial.raw, multiply_q8(weight, factor))};
+    return FixedPointT<8>::FromRaw(multiply_q8(initial.raw, multiply_q8(weight, factor)));
 }
 
 // Linux XP2 RVA 0x21c4bf0
 FixedPointT<8> ValueManager::DiscountIncomeStream(FixedPointT<8> initial, FixedPointT<8> discount, int time) {
     if (time == 0) return initial;
     if (time < 0) return {};
-    if (!discount.raw) return {multiply_q8(initial.raw, q8(time))};
+    if (!discount.raw) return FixedPointT<8>::FromRaw(multiply_q8(initial.raw, q8(time)));
 
     const auto percent = FixedPointT<8>::FromFloat(0.01f);
     if (discount.raw >= q8(50) ||
         multiply_q8(multiply_q8(discount.raw, q8(time)), percent) >= q8(10)) {
-        return {static_cast<Index>(std::int64_t{initial.raw} * 256 / multiply_q8(discount.raw, percent))};
+        return FixedPointT<8>::FromRaw(
+            static_cast<Index>(std::int64_t{initial.raw} * 256 / multiply_q8(discount.raw, percent)));
     }
 
     // ScaleByPercentage divides by 100 in Q8 before narrowing. This differs
@@ -3313,7 +3314,8 @@ FixedPointT<8> ValueManager::DiscountIncomeStream(FixedPointT<8> initial, FixedP
     const auto factor = add(growth, q8(1));
     if (factor < q8(1)) return {};
     const auto numerator = multiply_q8(initial.raw, growth);
-    return {static_cast<Index>(std::int64_t{numerator} * 256 / std::max(scale(factor), percent))};
+    return FixedPointT<8>::FromRaw(
+        static_cast<Index>(std::int64_t{numerator} * 256 / std::max(scale(factor), percent)));
 }
 
 // XP2 pending 0x21c4f40
@@ -5534,7 +5536,7 @@ FixedPointT<8> ValueManager::AdjacenciesWithChanges(const GameCore::PlotCoord & 
     0x21c727d: mov    rdi,rbx
     0x21c7280: call   1f76d40 <_Unwind_Resume@plt>
     */
-    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
+    const auto invalid = FixedPointT<8>::FromRaw(Simulation::AICities::invalid_value);
     if (!player.roster) return invalid;
     const auto& world = player.roster->player.world.cities;
     auto* terrain = world.terrain_builder;
@@ -7117,7 +7119,7 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
     0x21c8a7d: mov    rdi,rbx
     0x21c8a80: call   1f76d40 <_Unwind_Resume@plt>
     */
-    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
+    const auto invalid = FixedPointT<8>::FromRaw(Simulation::AICities::invalid_value);
     if (!plot || startTurn >= endTurn) return invalid;
     const auto& builder = plot->terrain.world.build;
     const auto& rules = builder.yields;
@@ -7138,12 +7140,12 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
 
     const auto pseudo = defs.PseudoYieldIndex("PSEUDOYIELD_IMPROVEMENT");
     if (pseudo == -1) return invalid;
-    auto income = defs.NormalizePseudoYields({q8(1)}, pseudo, &player, -1);
+    auto income = defs.NormalizePseudoYields(FixedPointT<8>{1}, pseudo, &player, -1);
     for (const auto* change : row->GetYieldChanges()) {
         if (!change || !change->GetYieldReference()) return invalid;
         const auto type = static_cast<YieldTypes>(change->GetYieldReference()->GetCollectionIndex());
         if (!Definitions::GetYieldDefinitions().At(static_cast<unsigned>(type))) return invalid;
-        income.raw = add(income.raw, NormalizeYields({q8(change->GetYieldChange())}, type, &player).raw);
+        income.raw = add(income.raw, NormalizeYields(FixedPointT<8>{change->GetYieldChange()}, type, &player).raw);
     }
     if (row->GetAdjacencyYieldChanges().GetCount()) {
         std::vector<Simulation::PlotYield::MapChange> planned;
@@ -7157,7 +7159,7 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
             const int yield = ref->GetYieldTypeReference()->GetCollectionIndex();
             if (!Definitions::GetYieldDefinitions().At(yield)) return invalid;
             const auto amount = rules.GetPlayerYieldFrom(city.GetOwner(), &*found, yield, &plot->plot, planned, nullptr);
-            income.raw = add(income.raw, NormalizeYields({q8(amount)}, YieldTypes{yield}, &player).raw);
+            income.raw = add(income.raw, NormalizeYields(FixedPointT<8>{amount}, YieldTypes{yield}, &player).raw);
         }
     }
     for (const auto* unit : row->GetValidBuildUnits()) {
@@ -7169,7 +7171,7 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
     }
     const auto end = DiscountIncomeStream(income, discountRate, endTurn);
     const auto start = DiscountIncomeStream(income, discountRate, startTurn);
-    FixedPointT<8> value{add(end.raw, multiply(start.raw, -1))};
+    auto value = FixedPointT<8>::FromRaw(add(end.raw, multiply(start.raw, -1)));
     if (!changes.size()) {
         auto& change = changes.emplace_back();
         change.Location = plot->plot.GetLocation();
@@ -7876,17 +7878,18 @@ FixedPointT<8> ValueManager::GainResourceValue(const GameCore::Player::Instance&
     const auto available = q8(stock.GetAvailableResourceAmount(resource, true));
     using GameCore::Context::Globals;
     if (definition.class_name == "RESOURCECLASS_LUXURY") {
-        const auto base = NormalizePseudoYields({q8(1)}, PseudoYieldIndex("PSEUDOYIELD_RESOURCE_LUXURY"),
+        const auto base = NormalizePseudoYields(FixedPointT<8>{1}, PseudoYieldIndex("PSEUDOYIELD_RESOURCE_LUXURY"),
                                                 &player, -1);
         const auto stream = DiscountTimedIncomeStream(base, discountRate, startTurn, endTurn).raw;
         if (stock.IsBannedResource(resource) && addResource > 0) return {};
         const auto* parameters = Globals::GetParameters();
         if (!parameters || !parameters->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE()) {
-            if (addResource < 0 && available > q8(1)) return {std::min(q8(200), multiply(stream, -1))};
-            if (addResource > 0 && available > 0) return {std::min(q8(200), stream)};
+            if (addResource < 0 && available > q8(1))
+                return FixedPointT<8>::FromRaw(std::min(q8(200), multiply(stream, -1)));
+            if (addResource > 0 && available > 0) return FixedPointT<8>::FromRaw(std::min(q8(200), stream));
         }
         // The city happiness comparison also has the stream as its lower bound.
-        return {std::clamp(stream, 0, q8(200))};
+        return FixedPointT<8>::FromRaw(std::clamp(stream, 0, q8(200)));
     }
     if (definition.class_name != "RESOURCECLASS_STRATEGIC") return {};
 
@@ -7913,7 +7916,7 @@ FixedPointT<8> ValueManager::GainResourceValue(const GameCore::Player::Instance&
     }
     const auto shortage = add(multiply(2, need), multiply(amount, -1));
     const bool immediate = !endTurn || startTurn == endTurn;
-    if (shortage > 0 && addResource <= 0 && immediate) return {q8(-9999)};
+    if (shortage > 0 && addResource <= 0 && immediate) return FixedPointT<8>{-9999};
     if (addResource > 0) addResource = std::max(0, std::min(addResource, shortage));
     if (!concerned) return {};
 
@@ -7931,8 +7934,8 @@ FixedPointT<8> ValueManager::GainResourceValue(const GameCore::Player::Instance&
     if (definition.GetResourceProjectCollection().GetCount()) price = add(price, q8(50));
     if (available > q8(need) && add(available, q8(addResource)) < q8(need))
         price = multiply_q8(price, FixedPointT<8>::FromFloat(1.5f));
-    const auto discounted = DiscountFixedAmount({price}, discountRate, startTurn);
-    return {std::min(q8(800), multiply_q8(discounted.raw, q8(addResource)))};
+    const auto discounted = DiscountFixedAmount(FixedPointT<8>::FromRaw(price), discountRate, startTurn);
+    return FixedPointT<8>::FromRaw(std::min(q8(800), multiply_q8(discounted.raw, q8(addResource))));
 }
 
 // XP2 pending 0x21c9530
@@ -8654,7 +8657,7 @@ FixedPointT<8> ValueManager::DiscountTimedIncomeStream(FixedPointT<8> initial, F
     if (startTime == endTime) return DiscountFixedAmount(initial, discount, startTime);
     const auto end = DiscountIncomeStream(initial, discount, endTime);
     const auto start = DiscountIncomeStream(initial, discount, startTime);
-    return {add(end.raw, multiply(start.raw, -1))};
+    return FixedPointT<8>::FromRaw(add(end.raw, multiply(start.raw, -1)));
 }
 
 // XP2 pending 0x21ca190
@@ -11313,7 +11316,7 @@ FixedPointT<8> ValueManager::Value(GameCore::ProjectTypes project, FixedPointT<8
     0x21ccc6d: mov    rdi,rbx
     0x21ccc70: call   1f76d40 <_Unwind_Resume@plt>
     */
-    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
+    const auto invalid = FixedPointT<8>::FromRaw(Simulation::AICities::invalid_value);
     if (startTurn >= endTurn) return invalid;
     const auto index = static_cast<unsigned>(project);
     const auto& row = *Definitions::GetProjectDefinitions().At(index);
@@ -11799,7 +11802,7 @@ FixedPointT<8> ValueManager::DiscountFixedAmount(FixedPointT<8> initial, FixedPo
     const auto correction = add(multiply_q8(third, FixedPointT<8>::FromFloat(-0.16667f)),
                                 multiply_q8(second, 128));
     const auto factor = std::max(0, add(add(correction, multiply(first, -1)), q8(1)));
-    return {factor <= q8(1) ? multiply_q8(initial.raw, factor) : 0};
+    return FixedPointT<8>::FromRaw(factor <= q8(1) ? multiply_q8(initial.raw, factor) : 0);
 }
 
 // XP2 pending 0x21cd4b0
@@ -13891,7 +13894,7 @@ FixedPointT<8> ValueManager::CityValue(const GameCore::AI::CityKnowledge& city, 
     using Simulation::PlotYield::add;
     using Simulation::PlotYield::q8;
     const auto pseudo = [&](const char* name, Index raw) {
-        return NormalizePseudoYields({raw}, PseudoYieldIndex(name), player, -1).raw;
+        return NormalizePseudoYields(FixedPointT<8>::FromRaw(raw), PseudoYieldIndex(name), player, -1).raw;
     };
     Index total = pseudo("PSEUDOYIELD_CITY_POPULATION", q8(city.GetPopulation() / 5));
     total = add(total, pseudo("PSEUDOYIELD_CITY_BASE", q8(1)));
@@ -13906,7 +13909,7 @@ FixedPointT<8> ValueManager::CityValue(const GameCore::AI::CityKnowledge& city, 
         if (player && player->grand_strategic_ai) bonus = player->GetGrandStrategicAI().YieldBonus(yield).raw;
         total = add(total, NormalizeYields(amount, type, bonus));
     }
-    if (!player) return {total};
+    if (!player) return FixedPointT<8>::FromRaw(total);
 
     const auto loyalty = FixedPointT<8>::AsInt(GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(
         identities, player->GetID(), city.GetLocation(), true));
@@ -13924,8 +13927,8 @@ FixedPointT<8> ValueManager::CityValue(const GameCore::AI::CityKnowledge& city, 
     const auto& counts = city.GetOwnedResources();
     for (unsigned i = 0; i < resources.size(); ++i)
         if (counts[i] > 0)
-            total = add(total, GainResourceValue(*player, i, 1, {q8(2)}, 0, 100).raw);
-    return {total};
+            total = add(total, GainResourceValue(*player, i, 1, FixedPointT<8>{2}, 0, 100).raw);
+    return FixedPointT<8>::FromRaw(total);
 }
 
 // XP2 pending 0x21cf6a0
@@ -15131,7 +15134,7 @@ FixedPointT<8> ValueManager::NetValue(GameCore::ImprovementTypes improvement, Fi
     0x21d09ef: mov    rdi,rbx
     0x21d09f2: call   1f76d40 <_Unwind_Resume@plt>
     */
-    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
+    const auto invalid = FixedPointT<8>::FromRaw(Simulation::AICities::invalid_value);
     if (!plot || startTurn >= endTurn) return invalid;
     const auto& builder = plot->terrain.world.build;
     const auto& rules = builder.yields;
@@ -15168,11 +15171,11 @@ FixedPointT<8> ValueManager::NetValue(GameCore::ImprovementTypes improvement, Fi
     if (static_cast<unsigned>(unit) >= production.entries.size() ||
         !Definitions::GetYieldDefinitions().At(yield)) return invalid;
     const int cost = production.GetCost(static_cast<int>(unit)) / std::max(1, add(extra, 3));
-    const auto normalized = NormalizeYields({q8(cost)}, YieldTypes{yield}, nullptr);
+    const auto normalized = NormalizeYields(FixedPointT<8>{cost}, YieldTypes{yield}, nullptr);
     net.raw = add(net.raw, multiply(DiscountFixedAmount(normalized, discountRate, startTurn).raw, -1));
     const auto gained = gross(improvement);
     if (gained.raw == invalid.raw) return invalid;
-    return {add(net.raw, gained.raw)};
+    return FixedPointT<8>::FromRaw(add(net.raw, gained.raw));
 }
 
 // Linux XP2 RVA 0x21d0a00

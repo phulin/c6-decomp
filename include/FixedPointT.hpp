@@ -4,7 +4,6 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
-#include <type_traits>
 
 template<unsigned Bits>
 struct FixedPointT {
@@ -13,25 +12,40 @@ struct FixedPointT {
     static constexpr auto scale = std::uint32_t{1} << Bits;
 
     Raw raw = 0;
+
+    // Linux XP2 RVA 0x1fceb60
+    constexpr FixedPointT() = default;
+    // Linux XP2 RVA 0x1fcc8b0
+    constexpr FixedPointT(int value) { *this = value; }
+    // Linux XP2 RVA 0x1fceb50
+    FixedPointT(float value) { *this = value; }
+
+    // Local adapter for already scaled words.
+    static constexpr FixedPointT FromRaw(Raw value) {
+        FixedPointT result;
+        result.SetRaw(value);
+        return result;
+    }
+
     constexpr bool operator==(const FixedPointT&) const = default;
     // Linux XP2 RVA 0x2c9b110
     constexpr Raw GetRaw() const { return raw; }
     // Linux XP2 RVA 0x21c1020
     constexpr void SetRaw(Raw value) { raw = value; }
     // Linux XP2 RVA 0x1fcdc10
-    template<class I> requires (Bits == 8 && std::is_same_v<I, int>)
-    constexpr FixedPointT& operator=(I value) {
+    constexpr FixedPointT& operator=(int value) {
         raw = static_cast<Raw>(static_cast<std::uint32_t>(value) << Bits);
         return *this;
     }
     constexpr Raw AsInt() const { return AsInt(raw); }
     constexpr Raw Round() const { return Round(raw); }
+    // Linux XP2 RVA 0x1fceb70
     FixedPointT& operator=(float value) {
         raw = FromFloat(value);
         return *this;
     }
     constexpr FixedPointT AddClamped(const FixedPointT& other, bool* overflow) const {
-        return {AddClamped(raw, other.raw, overflow)};
+        return FromRaw(AddClamped(raw, other.raw, overflow));
     }
 
     static constexpr Raw AsInt(Raw value) { return value >> Bits; }

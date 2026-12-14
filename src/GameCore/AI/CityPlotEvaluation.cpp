@@ -37,7 +37,7 @@ void CityBuild::InitializePlotAnalyzers() {
 
     // Native allocation at 0x1fd769d uses zeros. Until every valuation is
     // available the host must distinguish unevaluated rows from real zero bids.
-    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
+    const auto invalid = FixedPointT<8>::FromRaw(Simulation::AICities::invalid_value);
     const auto count = Hex::GetNumPlots();
     evaluators = std::vector<CityPlotEvaluation>(count);
     reservations = std::vector<CityPlotReservationInfo>(count);
@@ -2034,7 +2034,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
     auto& info = m_evaluation;
     info.Location = m_plot;
     // Never reuse a previous bid on a blocked or unresolved path.
-    const FixedPointT<8> invalid{Simulation::AICities::invalid_value};
+    const auto invalid = FixedPointT<8>::FromRaw(Simulation::AICities::invalid_value);
     const auto& districts = Definitions::GetDistrictDefinitions();
     const auto& improvements = Definitions::GetImprovementDefinitions();
     const auto& buildings = Definitions::GetBuildingDefinitions();
@@ -2264,7 +2264,7 @@ void CityPlotEvaluation::FindNeighbors(const std::vector<CityPlotEvaluation>& ev
 FixedPointT<8> CityPlotEvaluation::BestNetPresentValue(int, ImprovementTypes& bestImprovement, bool& needsClearing) const {
     bestImprovement = ImprovementTypes{-1};
     needsClearing = false;
-    FixedPointT<8> best{Simulation::AICities::invalid_value};
+    auto best = FixedPointT<8>::FromRaw(Simulation::AICities::invalid_value);
     if (!m_evaluation.CanBuildImprovement) return best;
 
     const auto count = Definitions::GetImprovementDefinitions().GetCount();

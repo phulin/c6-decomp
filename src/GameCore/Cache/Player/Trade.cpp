@@ -161,7 +161,7 @@ int Trade::GetWaterRangeRefuel() const {
 FixedPointT<8> Trade::GetInternationalYieldModifier(GameCore::YieldTypes eYield) const {
     const auto index = static_cast<unsigned int>(eYield);
     const auto& modifiers = m_Variants.m_axInternationalYieldMultipliers;
-    return index < modifiers.size() ? modifiers[index] : FixedPointT<8>{256};
+    return index < modifiers.size() ? modifiers[index] : FixedPointT<8>{1};
 }
 
 } // namespace GameCore::Cache::Player

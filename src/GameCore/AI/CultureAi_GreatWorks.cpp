@@ -191,7 +191,7 @@ void CultureAi_GreatWorks::ExecuteRequests() {
 // Linux XP2 RVA 0x2054130
 FixedPointT<8> CultureAi_GreatWorks::GetGreatWorkValue(GameCore::GreatWorkListIndex index) const {
     const int i = static_cast<int>(index);
-    if (i < 0 || i >= static_cast<int>(m_greatWorkValues.size())) return {100000 * 256};
+    if (i < 0 || i >= static_cast<int>(m_greatWorkValues.size())) return FixedPointT<8>{100000};
     return m_greatWorkValues[i];
 }
 

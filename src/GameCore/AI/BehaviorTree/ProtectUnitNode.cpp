@@ -100,7 +100,7 @@ void ProtectUnitNode::Execute(NodeData& data, BehaviorTree& tree, Manager&, Play
         const auto& movement = player.GetUnits()->movement;
         const auto* formation = movement.GetFormation(id);
         const auto* safest = influence.GetSafestMovePlotFor(
-            unit, {formation->GetMovesRemaining()}, nullptr, false, PlotCoord::Default(), 0);
+            unit, FixedPointT<8>::FromRaw(formation->GetMovesRemaining()), nullptr, false, PlotCoord::Default(), 0);
         if (!safest || safest->plot.GetLocation() == unit->GetLocation()) continue;
 
         player.roster->manager.SetProcessedTurn(id, true);

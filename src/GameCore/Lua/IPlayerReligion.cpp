@@ -73,7 +73,7 @@ int32_t IPlayerReligion::lGetFaithYield(lua_State* L) {
     auto* religion = GetInstance(L, 1);
     const auto state = faithState(L, religion);
     if (!state.inputs) return luaL_error(L, "Player has no faith inputs.");
-    Args::pushValue(L, FixedPointT<8>{religion->GetFaithYield(state.rules, *state.inputs)});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(religion->GetFaithYield(state.rules, *state.inputs)));
     return 1;
 }
 
@@ -81,7 +81,7 @@ int32_t IPlayerReligion::lGetFaithYield(lua_State* L) {
 int32_t IPlayerReligion::lGetFaithBalance(lua_State* L) {
     auto* religion = GetInstance(L, 1);
     const auto state = faithState(L, religion);
-    Args::pushValue(L, FixedPointT<8>{state.world.players.at(religion->id).GetFaithBalance()});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(state.world.players.at(religion->id).GetFaithBalance()));
     return 1;
 }
 

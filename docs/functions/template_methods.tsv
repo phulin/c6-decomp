@@ -1,6 +1,9 @@
 rva	implementation	test	status	limits
+0x1fcc8b0	FixedPointT<8>::FixedPointT(int)	tests/Templates.cpp numeric	implemented	Tail call to integer assignment at 0x1fcdc10 shifts the 32-bit input left eight bits, wrapping. Computed checks only.
 0x1fcca10	GameCore::Definition::DefinitionReferenceCollection::At	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x1fcda00	GameCore::TPlotCoord2::TPlotCoord2	tests/Templates.cpp numeric	implemented	Scalar layout.
+0x1fceb50	FixedPointT<8>::FixedPointT(float)	tests/Templates.cpp numeric	implemented	Tail call to float assignment at 0x1fceb70. Computed checks only.
+0x1fceb60	FixedPointT<8>::FixedPointT()	tests/Templates.cpp numeric	implemented	Zeroes the raw word. Computed checks only.
 0x1fd02b0	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x1fd0350	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x1fd03f0	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.

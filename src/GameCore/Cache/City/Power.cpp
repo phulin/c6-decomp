@@ -187,7 +187,7 @@ FixedPointT<8> Power::GetTemporaryPower() const {
 FixedPointT<8> Power::GetMissingPower() const {
     const auto required = GetRequiredPower().raw;
     const auto remaining = std::int64_t{required} - GetFreePower().raw;
-    return {static_cast<int>(remaining - GetTemporaryPower().raw)};
+    return FixedPointT<8>::FromRaw(static_cast<int>(remaining - GetTemporaryPower().raw));
 }
 
 // Linux XP2 RVA 0x277ed50

@@ -119,7 +119,7 @@ int32_t IPlayerTechs::lSetResearchingTech(lua_State* L) {
 int32_t IPlayerTechs::lGetScienceYield(lua_State* L) {
     auto* techs = GetInstance(L, 1);
     const auto state = researchState(L, techs);
-    Args::pushValue(L, FixedPointT<8>{techs->GetScienceYield(state.science(L))});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(techs->GetScienceYield(state.science(L))));
     return 1;
 }
 
@@ -147,7 +147,7 @@ int32_t IPlayerTechs::lGetResearchProgress(lua_State* L) {
     auto* techs = GetInstance(L, 1);
     const int id = int(Args::toValue<TechTypes>(L, 2));
     const auto state = researchState(L, techs);
-    Args::pushValue(L, FixedPointT<8>{techs->GetResearchProgress(state.rules, id)});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(techs->GetResearchProgress(state.rules, id)));
     return 1;
 }
 

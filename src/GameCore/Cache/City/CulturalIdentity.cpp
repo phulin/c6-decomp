@@ -16,6 +16,7 @@ void CulturalIdentity::Initialize(const GameCore::City::CulturalIdentity * pkCul
 // Linux XP2 RVA 0x27121d0
 void CulturalIdentity::Fill(const GameCore::City::CulturalIdentity * pkCulturalIdentity, GameCore::Cache::City::CulturalIdentity::Values & kValues,
     const Simulation::Identity::Context& world) {
+    using Q8 = FixedPointT<8>;
     const auto& local = *pkCulturalIdentity;
     auto& v = kValues;
     v.m_xLoyalty.raw = local.GetLoyalty();
@@ -23,8 +24,8 @@ void CulturalIdentity::Fill(const GameCore::City::CulturalIdentity * pkCulturalI
     v.m_xLoyaltyPerTurn.raw = local.IsAlwaysFullyLoyal(world) ? 0 : local.CalculateLoyaltyPerTurn(world);
     v.m_aPlayerIdentitiesPresent.clear();
     for (const auto& row : local.accumulated) {
-        v.m_aPlayerIdentitiesPresent.push_back({PlayerTypes(row.player), {row.amount_q8},
-                                                {local.CalculateIdentityPerTurn(world, row.player)}});
+        v.m_aPlayerIdentitiesPresent.push_back({PlayerTypes(row.player), Q8::FromRaw(row.amount_q8),
+                                                Q8::FromRaw(local.CalculateIdentityPerTurn(world, row.player))});
     }
 
     const auto cityID = [](const auto* source) {
@@ -36,19 +37,22 @@ void CulturalIdentity::Fill(const GameCore::City::CulturalIdentity * pkCulturalI
     const Simulation::Identity::PressureQuery query{world, local.owner, local.location, local.liberator};
     v.m_xLoyaltyPerTurnFromIdentityPressureRatio.raw = query.GetLoyaltyPerTurnFromIdentityPressureRatio(&cities);
     for (const auto& row : cities) {
-        v.m_aCityIdentityPressures.push_back({cityID(row.source), {row.GetIdentityPressureTotal()},
-            {row.ownership_q8}, {row.population_q8}, {row.age_q8}, {row.modifiers_q8}});
+        v.m_aCityIdentityPressures.push_back({cityID(row.source), Q8::FromRaw(row.GetIdentityPressureTotal()),
+            Q8::FromRaw(row.ownership_q8), Q8::FromRaw(row.population_q8),
+            Q8::FromRaw(row.age_q8), Q8::FromRaw(row.modifiers_q8)});
     }
     v.m_aGovernorIdentityPressures.clear();
     Simulation::Identity::Nearby governors;
     local.GetIdentityPerTurnFromNearbyGovernors(world, -1, &governors);
     for (const auto& row : governors)
-        v.m_aGovernorIdentityPressures.push_back({cityID(row.source), PlayerTypes(row.player), {row.amount_q8}});
+        v.m_aGovernorIdentityPressures.push_back(
+            {cityID(row.source), PlayerTypes(row.player), Q8::FromRaw(row.amount_q8)});
     v.m_aGreatWorkIdentityPressures.clear();
     Simulation::Identity::Nearby works;
     local.GetIdentityPerTurnFromNearbyGreatWorks(world, -1, &works);
     for (const auto& row : works)
-        v.m_aGreatWorkIdentityPressures.push_back({cityID(row.source), PlayerTypes(row.player), {row.amount_q8}});
+        v.m_aGreatWorkIdentityPressures.push_back(
+            {cityID(row.source), PlayerTypes(row.player), Q8::FromRaw(row.amount_q8)});
 
     v.m_xIdentityPerTurnFromOwnership.raw = local.GetIdentityPerTurnFromOwnership(world);
     v.m_xIdentityPerTurnFromMartialLaw.raw = local.GetIdentityPerTurnFromMartialLaw(world);
@@ -112,7 +116,7 @@ FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyOwnedGovernors() co
     unsigned total = 0;
     for (const auto& row : m_kValues.m_aGovernorIdentityPressures)
         if (row.eGovernorOwner == GetCity()->GetOwner()) total += row.xIdentityPressureFromGovernor.raw;
-    return {static_cast<int>(total)};
+    return FixedPointT<8>::FromRaw(static_cast<int>(total));
 }
 
 // Linux XP2 RVA 0x2712a90
@@ -120,7 +124,7 @@ FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyForeignGovernors() 
     unsigned total = 0;
     for (const auto& row : m_kValues.m_aGovernorIdentityPressures)
         if (row.eGovernorOwner != GetCity()->GetOwner()) total += row.xIdentityPressureFromGovernor.raw;
-    return {static_cast<int>(total)};
+    return FixedPointT<8>::FromRaw(static_cast<int>(total));
 }
 
 // Linux XP2 RVA 0x2712b10
@@ -128,7 +132,7 @@ FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyForeignGreatWorks()
     unsigned total = 0;
     for (const auto& row : m_kValues.m_aGreatWorkIdentityPressures)
         if (row.eGreatWorkOwner != GetCity()->GetOwner()) total += row.xIdentityPressureFromGreatWork.raw;
-    return {static_cast<int>(total)};
+    return FixedPointT<8>::FromRaw(static_cast<int>(total));
 }
 
 // Linux XP2 RVA 0x2712b90
@@ -136,7 +140,7 @@ FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyOwnedGreatWorks() c
     unsigned total = 0;
     for (const auto& row : m_kValues.m_aGreatWorkIdentityPressures)
         if (row.eGreatWorkOwner == GetCity()->GetOwner()) total += row.xIdentityPressureFromGreatWork.raw;
-    return {static_cast<int>(total)};
+    return FixedPointT<8>::FromRaw(static_cast<int>(total));
 }
 
 // Linux XP2 RVA 0x2712c10

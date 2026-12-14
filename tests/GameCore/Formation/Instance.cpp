@@ -44,6 +44,7 @@ struct HomelandExplorerTest {
 } // namespace GameCore::AI
 
 namespace {
+using Q8 = FixedPointT<8>;
 using namespace Simulation;
 using namespace Simulation::FormationCommands;
 namespace ops = SkipTurn;
@@ -283,7 +284,7 @@ void moveUnitNode() {
     planner.bindPlacement(unit, f.grants, rules, plots);
     planner.Initialize(&unit, targets, 1);
     unit.SetAiPlanner(&planner);
-    planner.AddReachablePosition(target, origin, 1, {0}, false);
+    planner.AddReachablePosition(target, origin, 1, {}, false);
     check(update() == BT_RUNNING && data.ChosenUnit == id, "no spare movement");
     execute();
     check(unit.HasProcessedTurn() && unit.GetLocation() == origin, "danger blocks selected unit after processing");
@@ -293,7 +294,7 @@ void moveUnitNode() {
     data.Range.Initialize(ranges, int(INT_DATA), ranges->emplace(1));
     check(update() == BT_RUNNING && update() == BT_RUNNING && data.ChosenUnit == id,
           "range applies to retained unit only");
-    planner.AddReachablePosition(origin, origin, 1, {512}, false);
+    planner.AddReachablePosition(origin, origin, 1, Q8{2}, false);
     execute();
     check(unit.HasProcessedTurn() && unit.GetLocation() == origin && *data.Location.Get() == target,
           "range redirects to current location without writing blackboard");
@@ -306,7 +307,7 @@ void moveUnitNode() {
     unit.SetAiPlanner(nullptr);
     check(update() == BT_RUNNING && data.ChosenUnit == id && orders.cache.path.empty(), "const formation preview");
     data.ChosenUnit = UINT32_MAX;
-    planner.AddReachablePosition(target, origin, 1, {256}, false);
+    planner.AddReachablePosition(target, origin, 1, Q8{1}, false);
     unit.SetAiPlanner(&planner);
     tree.m_actionStates[0] = update();
     check(tree.m_actionStates[0] == BT_SUCCESS && data.ChosenUnit == id && unit.GetAiController() == UINT32_MAX &&
@@ -387,8 +388,8 @@ void protectUnitNode() {
     danger = 4;
     check(update() == BT_RUNNING && data.NumUnitsToProtect == 1, "missing threshold includes undamaged units");
     auto& board = manager.EditBlackboard();
-    auto* thresholds = board.GetList<FixedPointT<8>>(FIXED_POINT_DATA);
-    data.DamagePercentage.Initialize(thresholds, int(FIXED_POINT_DATA), thresholds->emplace(FixedPointT<8>{129}));
+    auto* thresholds = board.GetList<Q8>(FIXED_POINT_DATA);
+    data.DamagePercentage.Initialize(thresholds, int(FIXED_POINT_DATA), thresholds->emplace(Q8::FromRaw(129)));
     unit.health.damage = 50;
     check(update() == BT_SUCCESS, "fractional damage threshold is not truncated");
     thresholds->at(data.DamagePercentage.Index()).raw = 128;
@@ -438,11 +439,11 @@ void protectUnitNode() {
     const auto* near = f.neighbor(0);
     const auto* far = f.map.GetPlotFromDelta(origin, 2, 0);
     auto safest = [&](int minimum = 0, const GameCore::AI::InfluenceMap::LocationVector* excluded = nullptr) {
-        return influence.GetSafestMovePlotFor(&unit, {group.GetMovesRemaining()}, excluded, false,
+        return influence.GetSafestMovePlotFor(&unit, Q8::FromRaw(group.GetMovesRemaining()), excluded, false,
                                              PlotCoord::Default(), minimum);
     };
-    planner.AddReachablePosition(near->location, origin, 1, {256}, false);
-    planner.AddReachablePosition(far->location, near->location, 1, {0}, false);
+    planner.AddReachablePosition(near->location, origin, 1, Q8{1}, false);
+    planner.AddReachablePosition(far->location, near->location, 1, {}, false);
     check(safest() == &views[far->index] && safest(1) == &views[near->index] && !safest(2),
           "safe plots prefer less remaining movement after the whole move minimum");
     GameCore::AI::InfluenceMap::LocationVector excluded;
@@ -452,7 +453,7 @@ void protectUnitNode() {
     check(safest() == &views[far->index], "equal foreign danger prefers farther plot");
     cells[far->index] = 5;
     check(safest() == &views[near->index] &&
-          influence.GetSafestMovePlotFor(&unit, {0}, nullptr, false, far->location, 0) == &views[far->index],
+          influence.GetSafestMovePlotFor(&unit, {}, nullptr, false, far->location, 0) == &views[far->index],
           "combat unit accepts higher danger toward a valid goal");
     f.yields.plots[far->index].owner = 0;
     check(safest() == &views[far->index], "owned plot preferred when both positions are dangerous");
@@ -504,7 +505,7 @@ void protectUnitNode() {
     unit.SetAiPlanner(nullptr);
     node.Data.UninitializeData(node.NodeType);
     check(lists->emplace(BT::PriorityList<unsigned>{}) == data.UnitList.Index() &&
-          thresholds->emplace(FixedPointT<8>{}) == data.DamagePercentage.Index(),
+          thresholds->emplace(Q8{}) == data.DamagePercentage.Index(),
           "protection releases both shared input slots");
 }
 
@@ -874,7 +875,7 @@ void homelandMoves() {
     planner.bindPlacement(unit, f.grants, rules, plots);
     planner.Initialize(&unit, targets, 1);
     unit.SetAiPlanner(&planner);
-    planner.AddReachablePosition(destination, origin, 1, {256}, false);
+    planner.AddReachablePosition(destination, origin, 1, Q8{1}, false);
     danger = 35;
     check(run() && !unit.HasProcessedTurn(), "danger equal to combat plus fifteen leaves the unit available");
     danger = 36;

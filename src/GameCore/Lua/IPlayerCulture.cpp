@@ -111,7 +111,7 @@ int32_t IPlayerCulture::lGetCultureYield(lua_State* L) {
     auto* culture = GetInstance(L, 1);
     const auto state = cultureState(L, culture);
     if (!state.turn) return luaL_error(L, "Player has no culture inputs.");
-    Args::pushValue(L, FixedPointT<8>{culture->GetCultureYield(state.turn->yield)});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(culture->GetCultureYield(state.turn->yield)));
     return 1;
 }
 

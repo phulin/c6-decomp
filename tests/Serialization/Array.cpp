@@ -108,7 +108,7 @@ void versioned() {
 }
 
 void fixed_point() {
-    Fixed fixed[2]{{-257}, {0x12345678}};
+    Fixed fixed[2]{Fixed::FromRaw(-257), Fixed::FromRaw(0x12345678)};
     std::stringstream wire;
     expect(&Write(wire, fixed[0]) == &wire && wire.view() == "\xff\xfe\xff\xff"sv, "signed raw field");
     expect(&Read(wire, fixed[1]) == &wire && fixed[1].raw == -257, "raw field read");
@@ -116,10 +116,10 @@ void fixed_point() {
     const auto rows = catalog();
     fixed[1].SetRaw(19);
     expect(WriteIndexHashArray(indexed_wire, fixed, rows) &&
-           ReadIndexHashArrayVersioned(indexed_wire, fixed, rows, 3, 2, Fixed{5}) &&
+           ReadIndexHashArrayVersioned(indexed_wire, fixed, rows, 3, 2, Fixed::FromRaw(5)) &&
            fixed[0].GetRaw() == 19 && fixed[1].GetRaw() == -257, "versioned Q8 fields");
     std::istringstream input("\2\0\0\0\1\0\0\0\2\0\0\0!"s);
-    expect(ReadArrayVersioned(input, fixed, 2, 1, 2, Fixed{-3}) == 2 &&
+    expect(ReadArrayVersioned(input, fixed, 2, 1, 2, Fixed::FromRaw(-3)) == 2 &&
            fixed[0].raw == -3 && fixed[1].raw == -3, "plain array default");
     expect(ReadArrayVersioned(input, fixed, 1, 2, 2, Fixed{}) == 2 &&
            fixed[0].raw == 1 && fixed[1].raw == -3 && input.get() == '!', "discard excess Q8");

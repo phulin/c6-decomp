@@ -318,8 +318,8 @@ void repairProjectValues(Fixture& f, DistrictWork& centerDistrict, GameCore::AI:
     f.record.city.population = 3;
     const auto& row = *GameCore::Definitions::GetProjectDefinitions().At(0);
     check(&row.GetAntecedantProjectCollectionReference() == &row.antecedant_project_collection_reference &&
-          ValueManager::Value(type, {512}, 2, 100, owner, f.record, nullptr).raw == 600 * 248 &&
-          ValueManager::Value(type, {512}, 2, 2, owner, f.record, &modifiers[0]).raw == invalid_value,
+          ValueManager::Value(type, FixedPointT<8>{2}, 2, 100, owner, f.record, nullptr).raw == 600 * 248 &&
+          ValueManager::Value(type, FixedPointT<8>{2}, 2, 2, owner, f.record, &modifiers[0]).raw == invalid_value,
           "two-turn Q8 discount and exclusive horizon");
     evaluator.Execute(0);
     int score = 0;
@@ -2391,7 +2391,7 @@ void foodCurve() {
     sources.housing.coastal_land = true;
     f.rates.effects[0].change = 9;
     int turn = 81, population = 82;
-    FixedPointT<8> loss{83};
+    auto loss = FixedPointT<8>::FromRaw(83);
     check(!ai.GetNextFoodBoundary(-1, turn, population, loss) && turn == 81 && population == 82 && loss.raw == 83,
           "empty curve preserves every output");
 
@@ -2692,7 +2692,7 @@ struct StrategicLifetimeTest {
               !strategy->m_yieldPriorities.size(), "victory strategy starts with a null parent and empty lists");
         strategy->m_pursuingStrategies.push_back(true);
         strategy->m_nextTurnChangeAllowed.push_back(11);
-        strategy->m_yieldPriorities.push_back(FixedPointT<8>{128});
+        strategy->m_yieldPriorities.push_back(FixedPointT<8>::FromRaw(128));
         std::unique_ptr<Platform::Job> job = std::move(strategy);
         job.reset();
     }

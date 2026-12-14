@@ -6561,8 +6561,8 @@ const GameCore::Map::Plot::Instance * Homeland::GetClosestUnrevealedPlotInArea(c
 void Homeland::MoveToSafestPoint(Unit::Instance* unit, Locations& usedSafetyPoints) {
     const auto& influence = m_pPlayer->GetInfluenceMap();
     const auto* formation = m_pPlayer->GetUnits()->movement.GetFormation(unit->GetID());
-    const auto* plot = influence.GetSafestMovePlotFor(unit, {formation->GetMovesRemaining()},
-                                                    &usedSafetyPoints, false, PlotCoord::Default(), 0);
+    const auto moves = FixedPointT<8>::FromRaw(formation->GetMovesRemaining());
+    const auto* plot = influence.GetSafestMovePlotFor(unit, moves, &usedSafetyPoints, false, PlotCoord::Default(), 0);
     if (plot) usedSafetyPoints.push_back(plot->plot.GetLocation());
     else if (!unit->IsBarbarian(*m_pPlayer->game)) return;
 

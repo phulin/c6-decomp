@@ -501,9 +501,11 @@ unsigned int Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChi
         inputs.cities = cities;
     }
     const auto gold = source->CalculateGoldYield(inputs);
-    entry.m_GoldYield = ::GameAttribute(true, {gold.base.Value()}, {gold.modifier.Value()});
+    entry.m_GoldYield = ::GameAttribute(true,
+        FixedPointT<8>::FromRaw(gold.base.Value()), FixedPointT<8>::FromRaw(gold.modifier.Value()));
     const auto maintenance = source->CalculateTotalMaintenance(inputs);
-    entry.m_TotalMaintenance = ::GameAttribute(true, {maintenance.base.Value()}, {maintenance.modifier.Value()});
+    entry.m_TotalMaintenance = ::GameAttribute(true,
+        FixedPointT<8>::FromRaw(maintenance.base.Value()), FixedPointT<8>::FromRaw(maintenance.modifier.Value()));
     Player::Treasury::Fill(source, &entry.m_kVariants, inputs);
     return id;
 }

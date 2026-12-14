@@ -28,6 +28,7 @@
 #include <stdexcept>
 
 namespace {
+using Q8 = FixedPointT<8>;
 using namespace Simulation::PlotYield;
 constexpr auto limit = std::numeric_limits<Index>::max();
 constexpr auto low = std::numeric_limits<Index>::min();
@@ -56,9 +57,9 @@ void CheckGreatWorkValues() {
     auto& manager = player.GetCultureAI().greatWorkManager();
     manager.Initialize(&player);
     auto& working = manager.workingGreatWorkValues();
-    working.push_back({-129});
-    working.push_back({cutoff});
-    working.push_back({cutoff + 1});
+    working.push_back(Q8::FromRaw(-129));
+    working.push_back(Q8::FromRaw(cutoff));
+    working.push_back(Q8::FromRaw(cutoff + 1));
     Check(manager.GetGreatWorkValue(Work{0}).raw == missing, "unpublished work is missing");
     manager.DoTurnActivate();
     working[0].raw = 42;
@@ -98,8 +99,7 @@ void CheckGreatWorkValues() {
 void CheckResourceValues() {
     namespace rows = GameCore::Definitions;
     using namespace GameCore::Definition;
-    using Q8 = FixedPointT<8>;
-    constexpr Q8 one{256}, rate{512};
+    constexpr Q8 one{1}, rate{2};
     GameCore::AI::ValueManager defs{types};
     GameCore::Player::Instance minor;
     minor.id = 4;
@@ -127,17 +127,17 @@ void CheckResourceValues() {
     minor.grand_strategic_ai = &strategic;
     minor.military_ai = &military;
     military.bind(minor);
-    strategic.GetPseudoyieldPriorityBoosts() = {{0}, {0}, {64}};
-    strategic.pseudoYieldAdjustments() = {{0}, {0}, {32}};
-    military.pseudoYieldPreferences() = {{0}, {0}, {32}};
+    strategic.GetPseudoyieldPriorityBoosts() = {{}, {}, Q8::FromRaw(64)};
+    strategic.pseudoYieldAdjustments() = {{}, {}, Q8::FromRaw(32)};
+    military.pseudoYieldPreferences() = {{}, {}, Q8::FromRaw(32)};
     Check(strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{2}, minor).raw == 128 &&
           military.PseudoYieldBonus(GameCore::PseudoYieldTypes{2}).raw == 32, "bound AI priorities");
-    Check(defs.NormalizePseudoYields({-257}, 2, nullptr, 1, one).raw == -154 &&
-          defs.NormalizePseudoYields({-257}, 2, &minor, 1, one).raw == -230,
+    Check(defs.NormalizePseudoYields(Q8::FromRaw(-257), 2, nullptr, 1, one).raw == -154 &&
+          defs.NormalizePseudoYields(Q8::FromRaw(-257), 2, &minor, 1, one).raw == -230,
           "float truncation and weighted product before initial amount");
     Check(defs.NormalizePseudoYields(one, 1, &minor, -1, one) == one &&
-          defs.NormalizePseudoYields(one, 1, &minor, 7, {-256}).raw == 0 &&
-          defs.NormalizePseudoYields(one, 1, &minor, 7, {-257}).raw == 25,
+          defs.NormalizePseudoYields(one, 1, &minor, 7, Q8{-1}).raw == 0 &&
+          defs.NormalizePseudoYields(one, 1, &minor, 7, Q8::FromRaw(-257)).raw == 25,
           "opponent gate and strict sign reversal clamp");
     strategic.pseudoYieldAdjustments()[1].raw = -512;
     Check(strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{1}, minor).raw == -256,
@@ -146,12 +146,12 @@ void CheckResourceValues() {
     Check(defs.DiscountIncomeStream(one, rate, -1).raw == 0 &&
           defs.DiscountIncomeStream(one, rate, 0) == one &&
           defs.DiscountIncomeStream(one, {}, 3).raw == 768 &&
-          defs.DiscountIncomeStream(one, {50 * 256}, 1).raw == 655 &&
+          defs.DiscountIncomeStream(one, Q8{50}, 1).raw == 655 &&
           defs.DiscountIncomeStream(one, rate, 640).raw == 16384, "income boundaries and perpetuity");
     Check(defs.DiscountFixedAmount(one, rate, -1).raw == 0 &&
           defs.DiscountFixedAmount(one, rate, 0) == one &&
-          defs.DiscountFixedAmount(one, {2560}, 3).raw == 200 &&
-          defs.DiscountTimedIncomeStream(one, {2560}, 3, 3).raw == 200 &&
+          defs.DiscountFixedAmount(one, Q8{10}, 3).raw == 200 &&
+          defs.DiscountTimedIncomeStream(one, Q8{10}, 3, 3).raw == 200 &&
           defs.DiscountTimedIncomeStream(one, rate, 0, 100).raw == 10578 &&
           defs.DiscountTimedIncomeStream(one, rate, 100, 0).raw == -10578, "discount stream endpoints");
 
@@ -183,7 +183,7 @@ void CheckResourceValues() {
     const_cast<EraCollection&>(rows::GetEraDefinitions()).push_back(std::move(era));
     add_weight("PSEUDOYIELD_DISTRICT", 1.0f);
     strategic.GetPseudoyieldPriorityBoosts().push_back({});
-    strategic.pseudoYieldAdjustments().push_back({-512});
+    strategic.pseudoYieldAdjustments().push_back(Q8{-2});
     military.pseudoYieldPreferences().push_back({});
     Check(defs.NormalizePseudoYields(one, 3, &minor, -1) == one, "district chronology after floor");
     Unit unit;
@@ -1151,7 +1151,7 @@ struct CultureLifetimeTest {
               "great work manager starts empty");
         manager.m_requests.push_back(Player::Operations::Request{});
         manager.m_doneOffTurn = true;
-        manager.workingGreatWorkValues().push_back({13});
+        manager.workingGreatWorkValues().push_back(Q8::FromRaw(13));
         manager.DoTurnActivate();
         manager.Initialize(&player);
         Check(manager.m_player.get() == &player && !manager.m_doneOffTurn && !manager.m_requests.size() &&

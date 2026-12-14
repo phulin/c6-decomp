@@ -14,7 +14,8 @@ FixedPointT<8> TrackedValue::Value() const {
 
 // Linux XP2 RVA 0x1fe53a0
 FixedPointT<8> GameAttribute::Value() const {
-    return {Simulation::GameAttribute::ApplyModifier(m_Base.Value().raw, m_Modifier.Value().raw)};
+    return FixedPointT<8>::FromRaw(
+        Simulation::GameAttribute::ApplyModifier(m_Base.Value().raw, m_Modifier.Value().raw));
 }
 
 // Linux XP2 RVA 0x2128b40

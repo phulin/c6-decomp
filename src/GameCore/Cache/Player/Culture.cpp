@@ -30,7 +30,7 @@ int Culture::GetExtraTradeRouteTourismModifier() const {
 // Linux XP2 RVA 0x27a1470
 FixedPointT<8> Culture::GetCulturalProgress(GameCore::CivicTypes civic) const {
     const auto index = static_cast<unsigned>(civic);
-    if (index >= m_kValues.m_axCulturalProgress.size()) return {-256};
+    if (index >= m_kValues.m_axCulturalProgress.size()) return FixedPointT<8>{-1};
     return m_kValues.m_axCulturalProgress[index];
 }
 
@@ -333,9 +333,10 @@ void Culture::Fill(const GameCore::Player::Culture * pkCulture, Culture::Values 
     }
     std::vector<const Simulation::CityYields*> cities;
     const auto yield = pkCulture->CalculateCultureYield(cultureInputs(*pkCulture, cities));
-    kValues.m_CultureYield = ::GameAttribute(true, {yield.base.Value()}, {yield.modifier.Value()});
+    kValues.m_CultureYield = ::GameAttribute(true,
+        FixedPointT<8>::FromRaw(yield.base.Value()), FixedPointT<8>::FromRaw(yield.modifier.Value()));
     kValues.m_axCulturalProgress.clear();
-    for (int value : pkCulture->progress_q8) kValues.m_axCulturalProgress.push_back({value});
+    for (int value : pkCulture->progress_q8) kValues.m_axCulturalProgress.push_back(FixedPointT<8>::FromRaw(value));
     const auto& slots = (upkeep && upkeep->culture_turn.policies ? *upkeep->culture_turn.policies : state.policies).slots;
     kValues.m_aActivePolicies.resize(slots.size());
     for (std::size_t i = 0; i < slots.size(); ++i) {

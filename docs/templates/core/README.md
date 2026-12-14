@@ -13,6 +13,7 @@ families are outside this set. The forwarding Signal constructor adds 189 addres
 bringing the total to 7,535 across 19 families. Optional, ParentPtr, StaticRegistry and
 AutoRegister add 197 addresses, for 7,732 across 23 families. Q8 raw field access and integer
 assignment bring the total to 7,735. The 246 indexed definition comparators bring it to 7,981.
+The three Q8 constructors bring the total to 7,984.
 
 * `addresses.tsv` maps each RVA to one named operation. A dash selects an existing
   separately tagged adapter. Otherwise the definition has a matching Linux XP2 template
@@ -22,9 +23,9 @@ assignment bring the total to 7,735. The 246 indexed definition comparators brin
   signature, instruction, owner and address under that operation. Re-run with
   `--write` only after reviewing changes. `inline_assembly.py` checks these digests even
   when refreshing pending blocks.
-* `target/templates/assembly.txt` gives a parameterized example for each of the 241
+* `target/templates/assembly.txt` gives a parameterized example for each of the 242
   named operations. `instances.tsv` resolves each RVA to its exact variant.
-  `variants.tsv` and `variants.txt` retain all 497 strict variants and their overloads.
+  `variants.tsv` and `variants.txt` retain all 500 strict variants and their overloads.
   Use `python3 -B tools/xp2.py 0x...` for original instruction addresses.
   Local labels replace PCs. $Self, $T0, $N and $Args denote the class, argument zero,
   inline capacity and dispatch pack. Indirect calls, cleanup, offsets, immediates,
@@ -41,10 +42,15 @@ and the output reference of
 `GameEffects::Effects::AdjustExtraUnitCopy::GetMetaDataValue` at `0x234bb00`.
 The latter returns false without writing the output. The production modifier
 check verifies type identity, size and preservation of a signed Q8 value.
-The default constructor at `0x1fceb60` stores zero, matching the simulator.
-The native integer constructor at `0x1fcc8b0` delegates to integer assignment.
-The simulator retains raw aggregate initialization, so use assignment for
-whole numbers and `SetRaw` for scaled values. Enclosing layouts remain unchecked.
+Constructor DIEs `0xa59ab`, `0xa59cc` and `0xa59df` declare the default,
+integer and float overloads. The default constructor at `0x1fceb60` stores zero.
+The integer constructor at `0x1fcc8b0` jumps to assignment at `0x1fcdc10`,
+which shifts the word left eight bits and discards overflow. The float
+constructor at `0x1fceb50` jumps to assignment at `0x1fceb70`, which floors
+the whole part and truncates the scaled fractional part. For example,
+`FixedPoint{1}` stores 256. For an already scaled word, use `SetRaw` or
+the simulator's local `FromRaw` adapter. These checks cover Q8 values.
+Enclosing layouts and native calling conventions remain unchecked.
 
 ## Operation review
 
@@ -73,7 +79,7 @@ in the variant index. No class needed an explicit specialization in this set.
 | CoreComponent | 2 | 2 | Existing parent attachment and destruction paths retain their own markers. |
 | CoreComponentContainer | 10 | 7 | Count, index lookup and editing differ by owner type. Registration and name lookup use the existing component adapters. |
 | FAutoVariable | 14 | 8 | Reset and discard temporaries call type-specific construction and destruction. Stream operators differ by argument type. Delta forwarding stays with each existing owner. |
-| FixedPointT | 7 | 6 | Raw field access and wrapping integer assignment complement signed shifts, rounding, float conversion and sticky overflow. |
+| FixedPointT | 10 | 7 | Zero initialization, integer and float construction and assignment, raw access, signed shifts, rounding and sticky overflow. |
 | RecycledIDContainer | 48 | 20 | Shared slot masking, capacity and free-slot order. Existing owner adapters retain object allocation, destruction, generation and iterator behavior. |
 | SparseAttributeTable | 21 | 18 | Existing typed table keeps index and coordinate overloads distinct. Const and mutable views share the same range. |
 | Vector | 2 | 1 | Existing erase adapters return the successor. |

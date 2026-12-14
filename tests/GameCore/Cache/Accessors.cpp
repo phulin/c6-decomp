@@ -42,6 +42,7 @@
 #include <stdexcept>
 
 namespace {
+using Q8 = FixedPointT<8>;
 using namespace GameCore::Cache;
 
 void check(bool ok, const char* message) {
@@ -185,7 +186,7 @@ void trade_cache() {
     fields.m_iFavorPerTurnFromTradingPartners = -4;
     fields.m_iLandRangeRefuel = 5;
     fields.m_iWaterRangeRefuel = 6;
-    fields.m_axInternationalYieldMultipliers.push_back(FixedPointT<8>{-77});
+    fields.m_axInternationalYieldMultipliers.push_back(Q8::FromRaw(-77));
     auto copy = event;
     auto moved = std::move(copy);
     cache.Update(moved, false);
@@ -216,9 +217,9 @@ void treasury_cache() {
     fields.m_iUnitMaintenance = 3;
     fields.m_iUnitMaintenanceDiscountPerUnit = 4;
     fields.m_iWMDMaintenance = 5;
-    event.m_GoldYield = ::GameAttribute(true, {512}, {25 * 256});
-    event.m_GoldYield.Base().AddStep(::TrackedValue(false, {256}), 7, 2, {});
-    event.m_TotalMaintenance = ::GameAttribute(true, {9 * 256 + 17}, {});
+    event.m_GoldYield = ::GameAttribute(true, Q8{2}, Q8{25});
+    event.m_GoldYield.Base().AddStep(::TrackedValue(false, Q8{1}), 7, 2, {});
+    event.m_TotalMaintenance = ::GameAttribute(true, Q8::FromRaw(9 * 256 + 17), {});
     cache.Update(event, true);
     event.m_GoldYield = ::GameAttribute(true, {}, {});
     check(cache.GetGoldBalance().raw == -37 && cache.GetGoldYield().raw == 960
@@ -244,7 +245,7 @@ void stats_cache() {
     fields.m_iMilitaryStrengthWithoutTreasury = 4;
     fields.m_iNumCitiesFollowingReligion = 5;
     fields.m_viNumProjectsAdvanced.push_back(17);
-    fields.m_xTourism.Base().AddStep(::TrackedValue(false, {123}), 1, 2, {});
+    fields.m_xTourism.Base().AddStep(::TrackedValue(false, Q8::FromRaw(123)), 1, 2, {});
     auto copy = event;
     auto moved = std::move(copy);
     check(copy.m_kVariants.m_viNumProjectsAdvanced.size() == 0 && moved.m_ePlayer == event.m_ePlayer
@@ -274,7 +275,7 @@ void religion_cache() {
     check(event.m_FaithYield.Base().IncludeSteps() && event.m_FaithYield.Modifier().IncludeSteps()
           && cache.GetHolyCityID().IsInvalid(), "religion event defaults");
     event.m_ePlayer = GameCore::PlayerTypes(4);
-    event.m_FaithYield = GameAttribute(true, {1024}, {25 * 256});
+    event.m_FaithYield = GameAttribute(true, Q8{4}, Q8{25});
     auto& snapshot = event.m_kVariants;
     snapshot.m_xFaithYield.raw = 41;
     snapshot.m_xFaithBalance.raw = -7;
@@ -290,7 +291,7 @@ void religion_cache() {
     cache.Update(event, false);
     const auto holy = cache.GetHolyCityID();
     snapshot.m_iHolyCityID.Reset();
-    event.m_FaithYield = GameAttribute(true, {-33}, {});
+    event.m_FaithYield = GameAttribute(true, Q8::FromRaw(-33), {});
     cache.Uninitialize();
     check(cache.GetFaithYield().raw == 1280 && cache.GetFaithBalance().raw == -7
           && cache.GetReligionTypeCreated() == snapshot.m_eReligion
@@ -335,10 +336,10 @@ void great_people_cache() {
     PlayerGreatPeoplePoints::EventStream::Entry event;
     event.m_ePlayer = GameCore::PlayerTypes(2);
     auto& fields = event.m_kVariants;
-    fields.m_axPointsTotal.push_back({513});
-    fields.m_axPointsTotal.push_back({-17});
-    fields.m_axPointsPerTurn.push_back({-9});
-    fields.m_axPointsPerTurn.push_back({25});
+    fields.m_axPointsTotal.push_back(Q8::FromRaw(513));
+    fields.m_axPointsTotal.push_back(Q8::FromRaw(-17));
+    fields.m_axPointsPerTurn.push_back(Q8::FromRaw(-9));
+    fields.m_axPointsPerTurn.push_back(Q8::FromRaw(25));
     cache.Update(event, false);
     fields.m_axPointsTotal.clear();
     fields.m_axPointsPerTurn.clear();
@@ -347,8 +348,8 @@ void great_people_cache() {
           && cache.GetPointsTotal(GreatPersonClassTypes(1)).raw == -17
           && cache.GetPointsPerTurn(GreatPersonClassTypes(0)).raw == -9
           && cache.GetPointsPerTurn(GreatPersonClassTypes(1)).raw == 25, "independent class totals and rates");
-    fields.m_axPointsTotal.push_back({0});
-    fields.m_axPointsPerTurn.push_back({-128});
+    fields.m_axPointsTotal.push_back({});
+    fields.m_axPointsPerTurn.push_back(Q8::FromRaw(-128));
     cache.Update(event, true);
     check(cache.GetPointsTotal(GreatPersonClassTypes(0)).raw == 0
           && cache.GetPointsPerTurn(GreatPersonClassTypes(0)).raw == -128, "class replacement");

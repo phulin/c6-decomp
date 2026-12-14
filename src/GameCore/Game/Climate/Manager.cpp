@@ -353,7 +353,7 @@ FixedPointT<8> ClimateData::GetCurrentAverageTemperature() const {
     const float start = starting_temperature_average.value_or(map_temperature_average.value_or(8.5f));
     using Q8 = FixedPointT<8>;
     const auto base = static_cast<Hash>(Q8::FromFloat(start));
-    return {static_cast<Int>(base + static_cast<Hash>(Q8::FromFloat(GetTemperatureChange())))};
+    return Q8::FromRaw(static_cast<Int>(base + static_cast<Hash>(Q8::FromFloat(GetTemperatureChange()))));
 }
 
 // Linux XP2 RVA 0x2c87e60

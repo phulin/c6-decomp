@@ -13,6 +13,7 @@
 #include <sstream>
 
 namespace {
+using Q8 = FixedPointT<8>;
 using namespace Simulation;
 namespace init = Simulation::Initialization;
 using init::Id;
@@ -109,15 +110,15 @@ void arrays() {
 void attributes() {
     // A native XP2 attribute contains its own version, then two tracked
     // values. The priority precedes the unsigned ID in each step.
-    ::GameAttribute value(true, {-1025}, {6400});
+    ::GameAttribute value(true, Q8::FromRaw(-1025), Q8::FromRaw(6400));
     auto& base = value.Base();
-    base.SetMaxValue({-1000});
-    base.SetMinValue({-800});
-    value.Modifier().SetMaxValue({3200});
+    base.SetMaxValue(Q8::FromRaw(-1000));
+    base.SetMinValue(Q8::FromRaw(-800));
+    value.Modifier().SetMaxValue(Q8::FromRaw(3200));
     base.ReserveSteps(6);
     check(base.Steps().capacity() >= 6, "reserve enabled");
-    ::TrackedValue child(true, {-50});
-    child.SetMinValue({-23});
+    ::TrackedValue child(true, Q8::FromRaw(-50));
+    child.SetMinValue(Q8::FromRaw(-23));
     child.AddStep(99, -3, {});
     Localization::String label;
     label.base = {std::shared_ptr<char>(new char[5]{'x', 'L', 'O', 'C', 0}, std::default_delete<char[]>{}), 5, 1, 3};
@@ -168,9 +169,9 @@ void attributes() {
     std::istringstream shortInput(first.substr(0, first.size() - 1));
     reject<std::runtime_error>([&] { shortInput >> read.Base(); });
     check(read.Base().Steps().size() == 2, "short nested record never appended");
-    ::TrackedValue disabled(false, {INT32_MAX});
+    ::TrackedValue disabled(false, Q8::FromRaw(INT32_MAX));
     disabled.ReserveSteps(10);
-    disabled.AddStep(::TrackedValue(true, {1}), 11, 0, {});
+    disabled.AddStep(::TrackedValue(true, Q8::FromRaw(1)), 11, 0, {});
     disabled.AddStep(12, 0, {});
     check(disabled.Value().raw == INT32_MIN && !disabled.Steps().capacity(), "disabled tracking still adds");
     base.AddStep(22, -2, {});

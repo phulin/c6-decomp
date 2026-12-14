@@ -1494,10 +1494,10 @@ void Military::EndOperation(unsigned id) {
 
 // Linux XP2 RVA 0x2148770
 FixedPointT<8> Military::GetOperationAdvantage(FixedPointT<8> multiplier, const Player::Instance* enemy, FixedPointT<8> enemyStrength) const {
-    if (multiplier.raw <= -5 * 256) return {int(0u - unsigned(enemyStrength.raw))};
+    if (multiplier.raw <= -5 * 256) return FixedPointT<8>::FromRaw(int(0u - unsigned(enemyStrength.raw)));
     const int own = m_player->GetStats()->GetMaxMeleeStrengthTrained();
     const int other = enemy ? enemy->GetStats()->GetMaxMeleeStrengthTrained() : own;
-    return {int(unsigned(multiplier.raw) * unsigned(std::min(own, other)))};
+    return FixedPointT<8>::FromRaw(int(unsigned(multiplier.raw) * unsigned(std::min(own, other))));
 }
 
 // XP2 pending 0x2148880

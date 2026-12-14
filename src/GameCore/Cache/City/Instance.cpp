@@ -152,11 +152,12 @@ void Instance::Fill(const GameCore::City::Instance* city, Values& values, const 
     values.m_axCityYields.reserve(yields.size());
     using Q8 = FixedPointT<8>;
     auto copyBounds = [](TrackedValue& target, const Simulation::TrackedValue& source) {
-        if (source.minimum_q8) target.SetMinValue(Q8{*source.minimum_q8});
-        if (source.maximum_q8) target.SetMaxValue(Q8{*source.maximum_q8});
+        if (source.minimum_q8) target.SetMinValue(Q8::FromRaw(*source.minimum_q8));
+        if (source.maximum_q8) target.SetMaxValue(Q8::FromRaw(*source.maximum_q8));
     };
     for (const auto& yield : yields) {
-        auto& row = values.m_axCityYields.emplace_back(true, Q8{yield.base.total_q8}, Q8{yield.modifier.total_q8});
+        auto& row = values.m_axCityYields.emplace_back(true,
+            Q8::FromRaw(yield.base.total_q8), Q8::FromRaw(yield.modifier.total_q8));
         copyBounds(row.Base(), yield.base);
         copyBounds(row.Modifier(), yield.modifier);
     }

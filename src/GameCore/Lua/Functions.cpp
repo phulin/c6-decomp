@@ -795,7 +795,7 @@ void PushVector(lua_State* L, const std::vector<std::int32_t>& amounts) {
     lua_createtable(L, static_cast<int>(amounts.size()), 0);
     int index = 1;
     for (auto raw : amounts) {
-        Args::pushValue(L, FixedPointT<8>{raw});
+        Args::pushValue(L, FixedPointT<8>::FromRaw(raw));
         lua_rawseti(L, -2, index++);
     }
 }

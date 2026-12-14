@@ -63,8 +63,8 @@ void Trade::Fill(const GameCore::Trade::Route* route, GameCore::CityTrade::Refle
     values.m_axOriginYields.resize(count);
     values.m_axDestinationYields.resize(count);
     for (int i = 0; i < count; ++i) {
-        values.m_axOriginYields[i] = FixedPointT<8>{route->GetOriginYieldAmount(trade, i)};
-        values.m_axDestinationYields[i] = FixedPointT<8>{route->GetDestinationYieldAmount(trade, i)};
+        values.m_axOriginYields[i].SetRaw(route->GetOriginYieldAmount(trade, i));
+        values.m_axDestinationYields[i].SetRaw(route->GetDestinationYieldAmount(trade, i));
     }
 }
 

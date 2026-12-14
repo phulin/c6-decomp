@@ -255,7 +255,7 @@ int main() {
     slots<BOOL_DATA>(true);
     slots<STRING_DATA>(std::string("storage"));
     slots<MAP_POINT_DATA>(Simulation::PlotCoord{17, -4});
-    slots<FIXED_POINT_DATA>(FixedPointT<8>{-257});
+    slots<FIXED_POINT_DATA>(FixedPointT<8>::FromRaw(-257));
     priorities<UNIT_LIST, UnitTypes>();
     priorities<BUILDING_LIST, BuildingTypes>();
     priorities<TECH_LIST, TechTypes>();

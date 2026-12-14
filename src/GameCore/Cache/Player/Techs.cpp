@@ -33,7 +33,7 @@ GameCore::TechTypes Techs::GetResearchingTech() const {
 // Linux XP2 RVA 0x27a8e50
 FixedPointT<8> Techs::GetResearchProgress(GameCore::TechTypes eTech) const {
     const auto index = static_cast<unsigned>(eTech);
-    if (index >= m_kValues.m_axResearchProgress.size()) return {-256};
+    if (index >= m_kValues.m_axResearchProgress.size()) return FixedPointT<8>{-1};
     return m_kValues.m_axResearchProgress[index];
 }
 

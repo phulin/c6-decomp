@@ -839,8 +839,8 @@ struct PlotsOnly {
     iterator end();
     void Initialize(const Simulation::Movement::Unit&, bool moves_required, std::int32_t turns);
     [[nodiscard]] bool GetsCombatInfo() const;
-    void AddReachablePosition(Simulation::PlotCoord, Simulation::PlotCoord parent, std::uint32_t turn,
-                              std::int32_t remaining_q8, bool combat);
+    void AddReachablePosition(const PlotCoord& location, const PlotCoord& parent, unsigned int turn,
+                              FixedPoint movesRemaining, bool combat);
 };
 
 } // namespace GameCore::AI::Planning

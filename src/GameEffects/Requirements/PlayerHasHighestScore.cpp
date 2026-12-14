@@ -30,9 +30,8 @@ GameEffects::RequirementState PlayerHasHighestScore::Test() {
     if (!owner) return GameEffects::RequirementState::NotMet;
     const auto& majors = data_.world.game.GetAliveMajors();
     if (std::ranges::find(majors, *owner) == majors.end()) return GameEffects::RequirementState::NotMet;
-    const auto q8 = [](int value) { return FixedPointT<8>{static_cast<int>(256u * value)}; };
     FixedScores scores;
-    for (int p : majors) scores.emplace_back(p, q8(data_.world.GetScore(p)));
+    for (int p : majors) scores.emplace_back(p, FixedPointT<8>{data_.world.GetScore(p)});
     FilterByHighestScore(scores);
     if (!ContainsPlayer(scores, *owner)) return GameEffects::RequirementState::NotMet;
     if (scores.size() == 1) return GameEffects::RequirementState::Met;
@@ -40,7 +39,7 @@ GameEffects::RequirementState PlayerHasHighestScore::Test() {
     for (const auto& item : data_.world.tie_breakers) items.push_back(&item);
     std::ranges::sort(items, std::greater{}, &GameCore::Definition::ScoringLineItem::GetTieBreakerPriority);
     for (const auto* item : items) {
-        for (auto& [p, value] : scores) value = q8(data_.world.GetScoring(p).GetRawScore(*item));
+        for (auto& [p, value] : scores) value = data_.world.GetScoring(p).GetRawScore(*item);
         FilterByHighestScore(scores);
         if (!ContainsPlayer(scores, *owner)) return GameEffects::RequirementState::NotMet;
         if (scores.size() == 1) return GameEffects::RequirementState::Met;

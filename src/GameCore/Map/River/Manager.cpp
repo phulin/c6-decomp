@@ -975,7 +975,7 @@ bool Manager::IsPlotFloodable(Simulation::MapTurn::Id plot) const {
 
 // Linux XP2 RVA 0x21d5750
 FixedPointT<8> Manager::GetFloodPeriod(Simulation::MapTurn::Id plot, Simulation::MapTurn::Id minimum_severity) const {
-    return {GetRiverModel().GetFloodPeriod(plot, minimum_severity)};
+    return FixedPointT<8>::FromRaw(GetRiverModel().GetFloodPeriod(plot, minimum_severity));
 }
 
 // Linux XP2 RVA 0x29efc10

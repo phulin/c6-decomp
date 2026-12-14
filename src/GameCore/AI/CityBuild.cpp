@@ -4877,7 +4877,7 @@ void CityBuild::CalculateDefendersNeeded() {
     auto& world = manager.roster.player.world.cities;
     auto& player = world.grants.game.players.at(record.GetOwner());
     const auto& values = (yields ? *yields : record.yields.value()).rules.defs;
-    const auto weight = values.NormalizePseudoYields({256},
+    const auto weight = values.NormalizePseudoYields(FixedPointT<8>{1},
         values.PseudoYieldIndex("PSEUDOYIELD_STANDING_ARMY_NUMBER"), &player, -1);
     const auto root = FixedPointT<8>::FromFloat(std::sqrt(float(record.city.GetPopulation())));
     m_desiredDefenders.m_value = FixedPointT<8>::AsInt(int((std::int64_t(weight.raw) * root) >> 8));
@@ -5555,14 +5555,14 @@ void CityBuild::CalculateFoodCurve() {
     if (!rates && record.yields) rates = &*record.yields;
     const int foodYield = rates ? rates->GetYield(rates->rules.defs.types.food)
                                 : record.city.GetFoodYield(growth.sources, record.GetCitizens());
-    FixedPointT<8> surplus{growth.GetFoodSurplus(record.city, foodYield, economic)};
+    auto surplus = FixedPointT<8>::FromRaw(growth.GetFoodSurplus(record.city, foodYield, economic));
     const int housing = growth.GetHousing(growth.sources);
-    FixedPointT<8> modifier{growth.GetHousingGrowthModifier(record.city, housing, economic)};
+    auto modifier = FixedPointT<8>::FromRaw(growth.GetHousingGrowthModifier(record.city, housing, economic));
     const auto append = [&](int turn, int population) {
         m_foodLossTurns.m_value.emplace_back(turn);
         const auto negativeSurplus = Simulation::AICities::sub(0, surplus.raw);
         const auto loss = std::int64_t{negativeSurplus} * (modifier.raw - 256);
-        m_foodLossAmounts.m_value.emplace_back(FixedPointT<8>{static_cast<int>(loss >> 8)});
+        m_foodLossAmounts.m_value.emplace_back(FixedPointT<8>::FromRaw(static_cast<int>(loss >> 8)));
         m_foodLossPopulations.m_value.emplace_back(population);
     };
     if (modifier.raw != 256) append(0, record.city.GetPopulation());
@@ -5583,7 +5583,7 @@ void CityBuild::CalculateFoodCurve() {
         const auto rate = static_cast<int>((std::int64_t{modifier.raw} * surplus.raw) >> 8);
         if (rate <= 0) break;
         // Only the first interval uses the city's rounded-up forecast.
-        const FixedPointT<8> interval{static_cast<int>(std::int64_t{threshold.raw} * 256 / rate)};
+        const auto interval = FixedPointT<8>::FromRaw(static_cast<int>(std::int64_t{threshold.raw} * 256 / rate));
         turn = static_cast<int>(static_cast<unsigned>(turn) + interval.AsInt());
         surplus.raw = std::max(0, surplus.raw - 2 * 256);
     }
@@ -7344,7 +7344,7 @@ void CityBuild::AssignDefender(GameCore::Unit::Instance * defender) {
 
 // Linux XP2 RVA 0x1fe0940
 FixedPointT<8> CityBuild::BestExpectedYieldFor(GameCore::BuildingTypes building) const {
-    if (evaluators.empty()) return {Simulation::AICities::invalid_value};
+    if (evaluators.empty()) return FixedPointT<8>::FromRaw(Simulation::AICities::invalid_value);
     return evaluators.front().GetEvaluation().BuildingAdjacencyBonuses[static_cast<int>(building)];
 }
 
@@ -7997,7 +7997,7 @@ Simulation::AICities::Progress Contract::GetProgress() const {
 
 // Linux XP2 RVA 0x1fe48e0
 FixedPointT<8> Contract::GetPresentValue() const {
-    return {value_q8};
+    return FixedPointT<8>::FromRaw(value_q8);
 }
 
 // Linux XP2 RVA 0x1fe5790

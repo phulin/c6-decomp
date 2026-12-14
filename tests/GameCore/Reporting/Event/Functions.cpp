@@ -186,7 +186,7 @@ void sends() {
     sent(Send(type, id, -1, 2), 4);
     sent(Send(type, id, -1, 2, 3), 5);
     sent(Send(type, id, -1.5f), 3);
-    sent(Send(type, id, FixedPointT<8>{-384}), 3);
+    sent(Send(type, id, FixedPointT<8>::FromRaw(-384)), 3);
     sent(Send(type, plot), 2);
     sent(Send(type, plot, -1), 3);
     sent(Send(type, plot, -1, 2), 4);

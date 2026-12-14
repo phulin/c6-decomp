@@ -39,14 +39,14 @@ int32_t IPlayerTreasury::lChangeGoldBalanceByPercentage(lua_State* L) {
 int32_t IPlayerTreasury::lGetGoldYield(lua_State* L) {
     auto* treasury = GetInstance(L, 1);
     const auto& inputs = treasuryInputs(L, treasury);
-    Args::pushValue(L, FixedPointT<8>{treasury->GetGoldYield(inputs)});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(treasury->GetGoldYield(inputs)));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cdddb0
 int32_t IPlayerTreasury::lGetGoldBalance(lua_State* L) {
     auto* treasury = GetInstance(L, 1);
-    Args::pushValue(L, FixedPointT<8>{treasury->GetGoldBalance()});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(treasury->GetGoldBalance()));
     return 1;
 }
 
@@ -68,7 +68,7 @@ int32_t IPlayerTreasury::lChangeGoldBalance(lua_State* L) {
 int32_t IPlayerTreasury::lGetTotalMaintenance(lua_State* L) {
     auto* treasury = GetInstance(L, 1);
     const auto& inputs = treasuryInputs(L, treasury);
-    Args::pushValue(L, FixedPointT<8>{treasury->GetTotalMaintenance(inputs)});
+    Args::pushValue(L, FixedPointT<8>::FromRaw(treasury->GetTotalMaintenance(inputs)));
     return 1;
 }
 
