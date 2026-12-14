@@ -821,6 +821,8 @@ void OperationPillageCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & da
         (!config.IsMinor() && config.level != Simulation::Initialization::barbarian)) return;
 
     const auto* registry = player.game->operations;
+    if (!registry && player.game->components)
+        registry = Simulation::UnitOperations::Registry::Get(*player.game->components);
     if (!registry || !player.game->commands || !player.game->commands->worlds.formation) return;
     const auto* pillage = dynamic_cast<const Unit::Operations::XP2::Pillage*>(
         registry->GetHandlerFromHash(Pillage::GetOperationHash()));

@@ -974,12 +974,23 @@ void operationPillageCity(bool barbarian) {
     f.plot.owner = -1;
     f.plot.city_id = UINT32_MAX;
     UnitOperations::Definitions rows{{{ops::move_to_hash}, {GameCore::Unit::Operations::Pillage::GetOperationHash()}}};
-    UnitOperations::Registry registry{rows};
+    Components::Context parent;
+    Components::Game components{parent, {}};
+    auto operations = std::make_unique<UnitOperations::Registry>(rows);
+    auto& registry = *operations;
     registry.Initialize();
     registry.RegisterAvailable({.pillage = &pillage});
     check(dynamic_cast<const GameCore::Unit::Operations::XP2::Pillage*>(registry.GetHandler(1)),
           "XP2 pillage replacement registered");
-    f.game.operations = &registry;
+    if (barbarian) {
+        components.unit_operations_index = components.GetComponentCount();
+        components.AddComponent(std::move(operations), "UnitOperations");
+        f.game.components = &components;
+        check(!f.game.operations && UnitOperations::Registry::Get(components) == &registry,
+              "barbarian pillage resolves the registered game component");
+    } else {
+        f.game.operations = &registry;
+    }
     auto& context = f.contexts.at(id);
     registry.Bind(context);
     context.map = &f.map;
@@ -1080,6 +1091,8 @@ void operationPillageCity(bool barbarian) {
           a.unit.HasProcessedTurn() && !a.operations.unit.CanMove() && a.unit.GetLocation() == origin &&
           !f.gameplay.calls, "move then XP2 pillage and finish remaining moves without RNG");
     a.unit.SetAiPlanner(nullptr);
+    f.game.operations = nullptr;
+    f.game.components = nullptr;
     const auto slots = flags->size();
     tree.Uninitialize();
     for (int i = 0; i != 3; ++i)
