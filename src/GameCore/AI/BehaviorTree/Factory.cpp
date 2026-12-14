@@ -3,6 +3,13 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/AI/BehaviorTree/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "String/Basic.hpp"
+#include <cstdlib>
 #include <stdexcept>
 #include <utility>
 
@@ -45,7 +52,7 @@ Factory::Factory() = default;
 // Linux XP2 RVA 0x26e0430
 Factory::~Factory() = default;
 
-// XP2 pending 0x26e0450
+// Linux XP2 RVA 0x26e0450
 void Factory::Initialize(GameCore::Game::IInstance * pkParent) {
     /* XP2 assembly
     0x26e0450: push   rbp
@@ -233,10 +240,60 @@ void Factory::Initialize(GameCore::Game::IInstance * pkParent) {
     0x26e0739: mov    rdi,r14
     0x26e073c: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x26e0450);
+    Reset();
+    if (!pkParent || !GlobalAi::IsInstanced(pkParent) || !GlobalAi::Get(pkParent).IsInitialized()) return;
+    loadPrototypes();
 }
 
-// XP2 pending 0x26e0750
+// The simulator registry owns a concrete Game::Instance without the native
+// IInstance base. Only initialize the component belonging to that active game.
+void Factory::Initialize() {
+    if (!Context::Globals::GetGame() || &Factory::Get() != this)
+        throw std::logic_error("behavior tree factory belongs to another game");
+    Reset();
+    if (GlobalAi::IsInstanced() && GlobalAi::Get().IsInitialized()) loadPrototypes();
+}
+
+namespace {
+struct UnsupportedTreeNode {};
+}
+
+void Factory::loadPrototypes() {
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return;
+    auto* db = Context::Globals::GetGameplayDatabase();
+    if (!db) return;
+    InitializeBehaviorTreeNodeIndices();
+    m_treeCountQuery.reset(db->Query(
+        "SELECT COUNT(*) AS NumberOfNodes FROM BehaviorTreeNodes BTN INNER JOIN BehaviorTrees BT "
+        "ON BT.TreeName = BTN.TreeName WHERE BT.TreeName = ?", -1));
+    m_treeNodesQuery.reset(db->Query(
+        "SELECT BTN.NodeId, BTN.JumpTo, ND.NodeType, ND.ShapeId, BTN.TreeName FROM BehaviorTreeNodes BTN "
+        "INNER JOIN NodeDefinitions ND ON BTN.NodeType = ND.NodeType WHERE BTN.TreeName = ? ORDER BY BTN.NodeId", -1));
+    m_treeNodeDataQuery.reset(db->Query(
+        "SELECT TD.DefnId, DT.DataId, TD.Tag, TD.DefaultData FROM TreeData TD "
+        "INNER JOIN BehaviorTreeNodes BTN ON BTN.NodeId = TD.NodeId AND BTN.TreeName = TD.TreeName "
+        "INNER JOIN NodeDataDefinitions NDD ON NDD.DefnId = TD.DefnId AND NDD.NodeType = BTN.NodeType "
+        "INNER JOIN DataTypes DT ON DT.TypeName = NDD.DataType WHERE TD.NodeId = ? AND TD.TreeName = ? "
+        "AND TD.ParentTag IS NULL ORDER BY TD.DefnId", -1));
+    if (!m_treeCountQuery || !m_treeNodesQuery || !m_treeNodeDataQuery) return;
+    definitions = &Definitions::GetBehaviorTreeDefinitions();
+    m_protoypeBehaviorTrees = std::make_unique<BehaviorTree[]>(definitions->GetCount());
+    for (const auto& row : *definitions) {
+        const auto index = row->GetCollectionIndex();
+        if (index >= definitions->GetCount()) throw std::out_of_range("behavior tree prototype");
+        auto& tree = m_protoypeBehaviorTrees[index];
+        try {
+            CreateBehaviorTree(tree, row->GetTreeName(), "PROTOTYPE TREE", "", m_prototypeManager, nullptr, nullptr);
+        } catch (const UnsupportedTreeNode&) {
+            // Never publish a truncated sequence or a wrongly typed union arm.
+            m_treeNodeDataQuery->Reset();
+            m_treeNodesQuery->Reset();
+            tree.Uninitialize();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x26e0750
 void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree, const String::Basic & treeName, const String::Basic & ownerName, const String::Basic & parentTreeName, GameCore::AI::BehaviorTree::Manager & treeManager, const char * parentTag, const char * dataTag) {
     /* XP2 assembly
     0x26e0750: push   rbp
@@ -607,7 +664,80 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
     0x26e0cf1: mov    rdi,rbx
     0x26e0cf4: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x26e0750);
+    if (!m_treeCountQuery) return;
+    m_treeCountQuery->Reset();
+    m_treeCountQuery->Bind(1, treeName.c_str(), false);
+    const int count = m_treeCountQuery->Step() ? m_treeCountQuery->GetInt(0) : 0;
+    m_treeCountQuery->Reset();
+    if (count <= 0 || !m_treeNodesQuery) return;
+    m_treeNodesQuery->Reset();
+    m_treeNodesQuery->Bind(1, treeName.c_str(), true);
+    tree.Initialize(count, treeManager, true);
+    tree.m_ownerName = ownerName.c_str();
+    tree.m_name = parentTreeName.c_str();
+    if (parentTreeName.GetLength()) tree.m_name += ':';
+    tree.m_name += treeName.c_str();
+
+    // JumpTo is a database NodeId. Jump and LastChild are dense vector indices.
+    std::vector<int> ends(count);
+    std::vector<unsigned> last(count);
+    unsigned parentIndex = 0, index = 0;
+    auto closeParent = [&] {
+        auto& state = tree.m_decisionStates[parentIndex];
+        state.Jump = index;
+        state.LastChild = last[parentIndex];
+        parentIndex = state.Parent;
+    };
+    while (m_treeNodesQuery->Step()) {
+        FactoryNodeDefinition row(m_treeNodesQuery.get());
+        if (index >= unsigned(count) || row.NodeType < 0) throw UnsupportedTreeNode{};
+        while (ends[parentIndex] > 0 && row.NodeId >= ends[parentIndex]) {
+            if (!parentIndex) throw UnsupportedTreeNode{};
+            closeParent();
+        }
+        auto& state = tree.m_decisionStates[index];
+        state.Parent = parentIndex;
+        last[parentIndex] = index;
+        if (row.NodeJump > row.NodeId) {
+            state.FirstChild = state.StartAt = index + 1;
+            ends[index] = row.NodeJump;
+            parentIndex = index;
+        }
+        tree.m_actionStates[index] = ACTION_STATE::BT_READY;
+        auto& def = tree.m_definitions[index];
+        const auto slot = std::ranges::find(nodeIndices, static_cast<NODE_TYPE>(row.NodeType));
+        if (slot == nodeIndices.end()) throw UnsupportedTreeNode{};
+        def.NodeType = static_cast<NODE_TYPE>(slot - nodeIndices.begin());
+        def.NodeShape = static_cast<NODE_SHAPE>(row.NodeShape);
+        def.NumSharedData = 0;
+        using enum NODE_TYPE;
+        switch (def.NodeType) {
+        case NT_SEQUENCE: def.Data.value.emplace<SequenceNodeData>(); break;
+        case NT_CONCURRENT: def.Data.value.emplace<ConcurrentNodeData>(); break;
+        case NT_RECRUIT_UNITS: def.Data.value.emplace<RecruitUnitsData>(); break;
+        case NT_OPERATION_MOVE: def.Data.value.emplace<OperationMoveData>(); break;
+        case NT_OPERATION_MOVE_ATTACK: def.Data.value.emplace<OperationAttackUnitsData>(); break;
+        case NT_OPERATION_PILLAGE: def.Data.value.emplace<OperationPillageData>(); break;
+        case NT_PRIORITY: case NT_NOT: case NT_CITY_THREATENED:
+        case NT_OPERATION_CITY_ATTACK: case NT_OPERATION_SIEGE_CITY: break;
+        default: throw UnsupportedTreeNode{};
+        }
+
+        m_treeNodeDataQuery->Reset();
+        m_treeNodeDataQuery->Bind(1, row.NodeId);
+        m_treeNodeDataQuery->Bind(2, row.TreeName, false);
+        if (parentTag) m_treeNodeDataQuery->Bind(3, parentTag, false);
+        while (m_treeNodeDataQuery->Step()) {
+            FactoryNodeData data(m_treeNodeDataQuery.get());
+            InitializeData(data, def, treeManager.EditBlackboard(), dataTag);
+        }
+        m_treeNodeDataQuery->Reset();
+        ++index;
+    }
+    m_treeNodesQuery->Reset();
+    if (index != unsigned(count)) throw UnsupportedTreeNode{};
+    while (parentIndex) closeParent();
+    closeParent();
 }
 
 // Linux XP2 RVA 0x26e0d00
@@ -1514,7 +1644,7 @@ void Factory::CopyBehaviorTree(BehaviorTree& newTree, const std::string& treeNam
     }
 }
 
-// XP2 pending 0x26e19a0
+// Linux XP2 RVA 0x26e19a0
 void Factory::InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeData & data, GameCore::AI::BehaviorTree::NodeDefinition & definition, GameCore::AI::BehaviorTree::Blackboard & blackboard, const char * dataTag) {
     /* XP2 assembly
     0x26e19a0: push   rbp
@@ -1956,126 +2086,52 @@ void Factory::InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeDat
     0x26e1f43: pop    rbp
     0x26e1f44: jmp    1f73bb0 <GameCore::AI::BehaviorTree::SharedData<FixedPointT<8u> >::Initialize(GameCore::AI::BehaviorTree::BlackboardVector<FixedPointT<8u> >*, int, unsigned int)@plt>
     */
-    xp2::unimplemented(0x26e19a0);
+    const std::string_view tag(data.Tag.c_str());
+    if (tag == "Unused" || (tag.empty() && !data.Default.GetLength())) return;
+    // Imported tag hashing and parent tag composition are still pending.
+    if (!tag.empty()) throw UnsupportedTreeNode{};
+    if (data.Type < 0 || data.Type >= dataTypeCount) return;
+    ++definition.NumSharedData;
+    int slot = 0;
+    bool found = false;
+    visitHandles(definition.Data, [&]<class T>(SharedData<T>& field) {
+        if (slot++ != data.Index) return;
+        using Value = StoredValue<T>;
+        auto initialize = [&]<DataTypes Kind>(const Value& value) {
+            if (data.Type != int(Kind)) throw UnsupportedTreeNode{};
+            auto* list = blackboard.GetList<Value>(Kind);
+            const auto index = blackboard.Get<Value, Kind>(std::nullopt, &value);
+            field.Initialize(list, data.Type, index);
+            found = true;
+        };
+        if constexpr (std::is_same_v<Value, int>)
+            initialize.template operator()<DataTypes::INT_DATA>(int(std::strtol(data.Default.c_str(), nullptr, 10)));
+        else if constexpr (std::is_same_v<Value, bool>)
+            initialize.template operator()<DataTypes::BOOL_DATA>(std::string_view(data.Default.c_str()) != "0");
+        else if constexpr (std::is_same_v<Value, std::string>)
+            initialize.template operator()<DataTypes::STRING_DATA>(data.Default.c_str());
+    });
+    if (!found) throw UnsupportedTreeNode{};
 }
 
-// XP2 pending 0x26e1fe0
-Factory::FactoryNodeData::FactoryNodeData(Database::IDatabaseQuery1 * pBaseQuery) {
-    /* XP2 assembly
-    0x26e1fe0: push   r15
-    0x26e1fe2: push   r14
-    0x26e1fe4: push   r12
-    0x26e1fe6: push   rbx
-    0x26e1fe7: push   rax
-    0x26e1fe8: mov    rbx,rsi
-    0x26e1feb: mov    r12,rdi
-    0x26e1fee: lea    r14,[r12+0x8]
-    0x26e1ff3: mov    rdi,r14
-    0x26e1ff6: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x26e1ffb: lea    r15,[r12+0x10]
-    0x26e2000: mov    rdi,r15
-    0x26e2003: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x26e2008: mov    rax,QWORD PTR [rbx]
-    0x26e200b: xor    esi,esi
-    0x26e200d: mov    rdi,rbx
-    0x26e2010: call   QWORD PTR [rax+0xf8]
-    0x26e2016: mov    DWORD PTR [r12],eax
-    0x26e201a: mov    rax,QWORD PTR [rbx]
-    0x26e201d: mov    esi,0x1
-    0x26e2022: mov    rdi,rbx
-    0x26e2025: call   QWORD PTR [rax+0xf8]
-    0x26e202b: mov    DWORD PTR [r12+0x4],eax
-    0x26e2030: mov    rax,QWORD PTR [rbx]
-    0x26e2033: mov    esi,0x2
-    0x26e2038: mov    rdi,rbx
-    0x26e203b: call   QWORD PTR [rax+0xe8]
-    0x26e2041: mov    rdi,r14
-    0x26e2044: mov    rsi,rax
-    0x26e2047: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x26e204c: mov    rax,QWORD PTR [rbx]
-    0x26e204f: mov    esi,0x3
-    0x26e2054: mov    rdi,rbx
-    0x26e2057: call   QWORD PTR [rax+0xe8]
-    0x26e205d: mov    rdi,r15
-    0x26e2060: mov    rsi,rax
-    0x26e2063: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x26e2068: add    rsp,0x8
-    0x26e206c: pop    rbx
-    0x26e206d: pop    r12
-    0x26e206f: pop    r14
-    0x26e2071: pop    r15
-    0x26e2073: ret
-    0x26e2074: mov    rbx,rax
-    0x26e2077: jmp    26e2084
-    0x26e2079: mov    rbx,rax
-    0x26e207c: mov    rdi,r15
-    0x26e207f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x26e2084: mov    rdi,r14
-    0x26e2087: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x26e208c: mov    rdi,rbx
-    0x26e208f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26e1fe0);
+// Linux XP2 RVA 0x26e1fe0
+Factory::FactoryNodeData::FactoryNodeData(Database::IDatabaseQuery1* query) {
+    Index = query->GetInt(0);
+    Type = query->GetInt(1);
+    Tag = query->GetText(2);
+    Default = query->GetText(3);
 }
 
-// XP2 pending 0x26e2d80
-Factory::FactoryNodeData::~FactoryNodeData() {
-    /* XP2 assembly
-    0x26e2d80: push   rbx
-    0x26e2d81: mov    rbx,rdi
-    0x26e2d84: lea    rdi,[rbx+0x10]
-    0x26e2d88: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x26e2d8d: add    rbx,0x8
-    0x26e2d91: mov    rdi,rbx
-    0x26e2d94: pop    rbx
-    0x26e2d95: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    */
-    xp2::unimplemented(0x26e2d80);
-}
+// Linux XP2 RVA 0x26e2d80
+Factory::FactoryNodeData::~FactoryNodeData() = default;
 
-// XP2 pending 0x26e1f50
-Factory::FactoryNodeDefinition::FactoryNodeDefinition(Database::IDatabaseQuery1 * pBaseQuery) {
-    /* XP2 assembly
-    0x26e1f50: push   r14
-    0x26e1f52: push   rbx
-    0x26e1f53: push   rax
-    0x26e1f54: mov    rbx,rsi
-    0x26e1f57: mov    r14,rdi
-    0x26e1f5a: mov    rax,QWORD PTR [rbx]
-    0x26e1f5d: xor    esi,esi
-    0x26e1f5f: mov    rdi,rbx
-    0x26e1f62: call   QWORD PTR [rax+0xf8]
-    0x26e1f68: mov    DWORD PTR [r14],eax
-    0x26e1f6b: mov    rax,QWORD PTR [rbx]
-    0x26e1f6e: mov    esi,0x1
-    0x26e1f73: mov    rdi,rbx
-    0x26e1f76: call   QWORD PTR [rax+0xf8]
-    0x26e1f7c: mov    DWORD PTR [r14+0x4],eax
-    0x26e1f80: mov    rax,QWORD PTR [rbx]
-    0x26e1f83: mov    esi,0x2
-    0x26e1f88: mov    rdi,rbx
-    0x26e1f8b: call   QWORD PTR [rax+0xe8]
-    0x26e1f91: mov    rdi,rax
-    0x26e1f94: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x26e1f99: mov    edi,eax
-    0x26e1f9b: call   1e18d90 <GameCore::Types::GetIndex(GameCore::AI::BehaviorTree::NODE_TYPE)@plt>
-    0x26e1fa0: mov    DWORD PTR [r14+0x8],eax
-    0x26e1fa4: mov    rax,QWORD PTR [rbx]
-    0x26e1fa7: mov    esi,0x3
-    0x26e1fac: mov    rdi,rbx
-    0x26e1faf: call   QWORD PTR [rax+0xf8]
-    0x26e1fb5: mov    DWORD PTR [r14+0xc],eax
-    0x26e1fb9: mov    rax,QWORD PTR [rbx]
-    0x26e1fbc: mov    esi,0x4
-    0x26e1fc1: mov    rdi,rbx
-    0x26e1fc4: call   QWORD PTR [rax+0xe8]
-    0x26e1fca: mov    QWORD PTR [r14+0x10],rax
-    0x26e1fce: add    rsp,0x8
-    0x26e1fd2: pop    rbx
-    0x26e1fd3: pop    r14
-    0x26e1fd5: ret
-    */
-    xp2::unimplemented(0x26e1f50);
+// Linux XP2 RVA 0x26e1f50
+Factory::FactoryNodeDefinition::FactoryNodeDefinition(Database::IDatabaseQuery1* query) {
+    NodeId = query->GetInt(0);
+    NodeJump = query->GetInt(1);
+    NodeType = int(Types::GetIndex(static_cast<NODE_TYPE>(Utilities::MakeHash(query->GetText(2)))));
+    NodeShape = query->GetInt(3);
+    TreeName = query->GetText(4);
 }
 
 } // namespace GameCore::AI::BehaviorTree

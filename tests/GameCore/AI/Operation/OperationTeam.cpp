@@ -31,12 +31,23 @@
 #include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/BehaviorTree/RecruitUnitsNode.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
+#include "Database/Sqlite.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
+#include "GameCore/Definition/BehaviorTreeCollectionBuilder.hpp"
+#include "GameCore/Definition/DefinitionCollectionBuilder.hpp"
+#include "GameCore/Definition/NodeDefinition.hpp"
+#include "GameCore/Definition/NodeDefinitionCollectionBuilder.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include <source_location>
+
+extern "C" {
+int sqlite3_open(const char*, sqlite3**);
+int sqlite3_close(sqlite3*);
+int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
+}
 
 namespace {
 using Q8 = FixedPointT<8>;
@@ -234,6 +245,75 @@ void Selection(UnitProduction& production, const Definitions& defs) {
     check(rows[0].UnitType == UnitTypes{0} && rows[2].UnitType == UnitTypes{2});
 }
 
+// Project the XP2 gameplay catalog onto the columns used by the two builders
+// and the factory. TreeData stores the XML booleans as text "1" and "0".
+struct AssaultRules {
+    GameCore::Context::Instance& context = *GameCore::Context::Globals::GetContext();
+    GameCore::Context::Instance::Connection previous = std::move(context.m_pGameplayDatabase);
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db{nullptr, sqlite3_close};
+
+    void execute(const char* sql) {
+        check(sqlite3_exec(db.get(), sql, nullptr, nullptr, nullptr) == 0);
+    }
+
+    AssaultRules() {
+        using namespace GameCore::Definition;
+        sqlite3* raw{};
+        const int result = sqlite3_open(":memory:", &raw);
+        db.reset(raw);
+        check(!result);
+        execute(R"(
+            CREATE TABLE BehaviorTrees(TreeName TEXT);
+            INSERT INTO BehaviorTrees VALUES ('Free Cities Assault');
+            CREATE TABLE NodeDefinitions(NodeType TEXT, NodeId INTEGER, ShapeId INTEGER, Description TEXT);
+            INSERT INTO NodeDefinitions(NodeType,NodeId,ShapeId) VALUES
+                ('Concurrent',0,0), ('Priority',1,0), ('Sequence',2,0), ('Operation Move',9,1),
+                ('Not',15,3), ('Recruit Units',17,2), ('Operation Attack Units',18,1),
+                ('Operation Attack City',31,1), ('Operation Pillage',36,1), ('Operation Siege City',37,1),
+                ('Is City Threatened',39,2);
+            CREATE TABLE BehaviorTreeNodes(TreeName TEXT, NodeId INTEGER, JumpTo INTEGER, NodeType TEXT);
+            INSERT INTO BehaviorTreeNodes VALUES
+                ('Free Cities Assault',0,16,'Sequence'), ('Free Cities Assault',1,0,'Recruit Units'),
+                ('Free Cities Assault',2,6,'Priority'), ('Free Cities Assault',3,5,'Not'),
+                ('Free Cities Assault',4,0,'Is City Threatened'), ('Free Cities Assault',5,0,'Operation Attack Units'),
+                ('Free Cities Assault',6,9,'Concurrent'), ('Free Cities Assault',7,0,'Operation Attack Units'),
+                ('Free Cities Assault',8,0,'Operation Move'), ('Free Cities Assault',9,16,'Concurrent'),
+                ('Free Cities Assault',10,0,'Operation Pillage'), ('Free Cities Assault',11,0,'Operation Attack Units'),
+                ('Free Cities Assault',12,0,'Operation Siege City'), ('Free Cities Assault',13,0,'Operation Attack City'),
+                ('Free Cities Assault',14,0,'Operation Pillage'), ('Free Cities Assault',15,0,'Operation Move');
+            CREATE TABLE DataTypes(TypeName TEXT, DataId INTEGER);
+            INSERT INTO DataTypes VALUES ('int',3), ('bool',4);
+            CREATE TABLE NodeDataDefinitions(NodeType TEXT, DefnId INTEGER, DataType TEXT);
+            INSERT INTO NodeDataDefinitions VALUES
+                ('Operation Attack Units',0,'bool'), ('Operation Attack Units',1,'bool'),
+                ('Operation Move',1,'int'), ('Operation Move',3,'int'),
+                ('Operation Pillage',0,'bool'), ('Operation Pillage',1,'bool'),
+                ('Recruit Units',0,'bool'), ('Recruit Units',1,'int'), ('Recruit Units',2,'int'),
+                ('Recruit Units',3,'bool'), ('Recruit Units',4,'int'), ('Recruit Units',5,'int'),
+                ('Recruit Units',6,'bool'), ('Recruit Units',7,'bool');
+            CREATE TABLE TreeData(DefnId INTEGER, NodeId INTEGER, TreeName TEXT, Tag TEXT, DefaultData TEXT, ParentTag TEXT);
+            INSERT INTO TreeData(DefnId,NodeId,TreeName,DefaultData) VALUES
+                (0,5,'Free Cities Assault','1'), (1,5,'Free Cities Assault','0'),
+                (0,7,'Free Cities Assault','1'), (1,7,'Free Cities Assault','0'),
+                (1,8,'Free Cities Assault','2'), (3,8,'Free Cities Assault','2'),
+                (0,10,'Free Cities Assault','1'), (1,10,'Free Cities Assault','0'),
+                (0,11,'Free Cities Assault','1'), (1,11,'Free Cities Assault','1'),
+                (0,14,'Free Cities Assault','0'), (1,14,'Free Cities Assault','1'),
+                (1,15,'Free Cities Assault','2');
+        )");
+        context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+        DefinitionCollectionBuilder builder(context.GetGameplayDatabase());
+        auto& repo = *context.m_pkDefinitions;
+        builder.BuildCollection<BehaviorTreeCollectionBuilder>(
+            const_cast<BehaviorTreeCollection&>(repo.GetBehaviorTreeDefinitions()));
+        builder.BuildCollection<NodeDefinitionCollectionBuilder>(
+            const_cast<NodeDefinitionCollection&>(repo.GetNodeDefinitionDefinitions()));
+    }
+    ~AssaultRules() {
+        context.m_pGameplayDatabase = std::move(previous);
+    }
+};
+
 void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player,
                  OperationDef& def) {
     namespace BT = GameCore::AI::BehaviorTree;
@@ -249,24 +329,11 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     };
     auto first = view(71), second = view(72), third = view(73);
 
-    // Resolved prefix of the XP2 Free Cities Assault sequence. Node 1 has no overrides.
-    GameCore::Definition::BehaviorTreeCollection rows;
-    auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
+    AssaultRules rules;
     def.BehaviorTreeName = "Free Cities Assault";
-    row->SetTreeName(def.BehaviorTreeName.c_str());
-    row->SetCollectionIndex(0);
-    rows.push_back(std::move(row));
     Simulation::Test::BehaviorTreeGame activeGame(&GameCore::Context::Globals::GetGame()->GetGlobalAi());
     auto& factory = BT::Factory::Edit();
-    auto& prototype = factory.configure(rows)[0];
-    prototype.Initialize(2, factory.prototypeManager(), true);
-    prototype.m_definitions[0] = {BT::NODE_SHAPE::NS_PARENT, BT::NODE_TYPE::NT_SEQUENCE, {BT::SequenceNodeData{}}};
-    prototype.m_definitions[1] = {BT::NODE_SHAPE::NS_DECISION, BT::NODE_TYPE::NT_RECRUIT_UNITS, {BT::RecruitUnitsData{}}, 8};
-    prototype.m_decisionStates = {{0, 2, 1, 1, 1}, {0, 2}};
     BT::BehaviorTree::InitializeUpdateFunctions();
-    BT::BehaviorTree detached;
-    check(BT::RecruitUnitsNode::Update(prototype.m_definitions[1].Data, BT_READY, false, player,
-                                      detached) == BT_ERROR);
 
     world.config.slots[0].status = 1;
     world.config.slots[0].level = Simulation::Initialization::free_cities;
@@ -295,8 +362,43 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
         check(control.controllers.empty());
     };
 
+    auto db = std::move(rules.context.m_pGameplayDatabase);
+    factory.Initialize();
+    check(!trees.CreateBehaviorTree(def.BehaviorTreeName, "no database", nullptr, nullptr));
+    rules.context.m_pGameplayDatabase = std::move(db);
+    factory.Initialize();
+    {
+        Simulation::Test::BehaviorTreeGame separate;
+        check(&BT::Factory::Get() != &factory);
+        BT::Factory::Edit().Initialize();
+        check(!trees.CreateBehaviorTree(def.BehaviorTreeName, "other", nullptr, nullptr));
+        bool rejected = false;
+        try { factory.Initialize(); } catch (const std::logic_error&) { rejected = true; }
+        check(rejected);
+    }
     auto& tree = start();
+    check(tree.m_numNodes == 16 && tree.GetTreeName() == def.BehaviorTreeName);
+    const auto& states = tree.m_decisionStates;
+    check(states[0].Jump == 16 && states[0].FirstChild == 1 && states[0].LastChild == 9 && states[0].StartAt == 1);
+    check(states[2].Parent == 0 && states[2].Jump == 6 && states[2].LastChild == 5);
+    check(states[3].Parent == 2 && states[3].Jump == 5 && states[3].LastChild == 4);
+    check(states[4].Parent == 3 && states[5].Parent == 2 && states[6].Parent == 0);
+    check(states[6].Jump == 9 && states[6].LastChild == 8 && states[8].Parent == 6);
+    check(states[9].Jump == 16 && states[9].LastChild == 15 && states[15].Parent == 9);
+    check(tree.m_definitions[4].NodeType == BT::NODE_TYPE::NT_CITY_THREATENED);
+    const auto& attack = tree.m_definitions[5].Data.get<BT::OperationAttackUnitsData>();
+    const auto& move = tree.m_definitions[8].Data.get<BT::OperationMoveData>();
+    const auto& pillage = tree.m_definitions[14].Data.get<BT::OperationPillageData>();
+    check(attack.NearbyUnits.Get() && *attack.NearbyUnits.Get() && attack.LineOfMarch.Get() && !*attack.LineOfMarch.Get());
+    check(tree.m_definitions[8].NumSharedData == 2 && !move.MovePosition.Get() && move.NearestUnit.Get() && move.InterUnitDistance.Get() &&
+          *move.NearestUnit.Get() == 2 && *move.InterUnitDistance.Get() == 2);
+    check(pillage.PillageDistricts.Get() && !*pillage.PillageDistricts.Get() &&
+          pillage.PillageImprovements.Get() && *pillage.PillageImprovements.Get());
     auto& node = tree.m_definitions[1];
+    check(node.NodeShape == BT::NODE_SHAPE::NS_DECISION && node.NodeType == BT::NODE_TYPE::NT_RECRUIT_UNITS &&
+          node.NumSharedData == 0);
+    BT::BehaviorTree detached;
+    check(BT::RecruitUnitsNode::Update(node.Data, BT_READY, false, player, detached) == BT_ERROR);
     auto& d = node.Data.get<BT::RecruitUnitsData>();
     auto& team = op.m_teams[0];
     check(op.GetNeededUnit() == UnitTypes{0} && !d.UnitContract.Get());
@@ -313,7 +415,10 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
 
     // The second warrior meets the minimum. The third reaches the target strength.
     control.units = {&first, &second, &third};
-    check(tree.Update(def.Priority) && tree.GetActionState() == BT_SUCCESS && tree.m_actionsTaken);
+    // Successful recruitment advances to the priority subtree. Its city-threat
+    // decision is still pending, so stop at that boundary.
+    tree.m_actionStates[1] = step();
+    check(tree.m_actionStates[1] == BT_SUCCESS && tree.Next(1) == 2 && tree.GetActionState() == BT_SUCCESS);
     check(d.RecruitedToReady && d.LastNumUnits == 1 && d.CurNumUnits == 3 && d.UnitToMake == UnitTypes{-1});
     check(team.m_teamMembers == GameCore::IdList{71, 72, 73} && op.GetCombatStrength() == 30 && op.IsReady());
     for (auto* unit : control.units)
@@ -324,20 +429,21 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     check(step() == BT_FAILURE && d.RecruitedToReady && !d.CurNumUnits && !team.size());
     finish();
 
-    // Optional shared fields are copied into the new manager's blackboard.
-    auto& source = prototype.m_definitions[1].Data.get<BT::RecruitUnitsData>();
-    auto bind = [&]<class T>(BT::SharedData<T>& field, BT::DataTypes kind, BT::StoredValue<T> value) {
-        auto* list = prototype.EditBlackboard().GetList<T>(kind);
-        field.Initialize(list, int(kind), list->emplace(value));
-    };
-    bind(source.OperationInProgress, BOOL_DATA, false);
-    bind(source.UnitContract, INT_DATA, -1);
-    bind(source.AllowedRange, INT_DATA, 1);
-    bind(source.AllowCreation, BOOL_DATA, true);
-    bind(source.RecruitValue, INT_DATA, 9);
-    bind(source.TimeLimit, INT_DATA, 4);
-    bind(source.AllowStealing, BOOL_DATA, true);
-    bind(source.AllowLevying, BOOL_DATA, true);
+    // Synthetic overrides exercise all optional recruitment slots on reload.
+    // A parent-specific value must not override the parentless request.
+    rules.execute(R"(
+        INSERT INTO TreeData(DefnId,NodeId,TreeName,DefaultData) VALUES
+            (0,1,'Free Cities Assault','0'), (1,1,'Free Cities Assault','-1'),
+            (2,1,'Free Cities Assault','1'), (3,1,'Free Cities Assault','1'),
+            (4,1,'Free Cities Assault','9'), (5,1,'Free Cities Assault','4'),
+            (6,1,'Free Cities Assault','1'), (7,1,'Free Cities Assault','1');
+        INSERT INTO TreeData VALUES (2,1,'Free Cities Assault',NULL,'99','other');
+    )");
+    factory.Initialize();
+    BT::BehaviorTree independent;
+    factory.CopyBehaviorTree(independent, def.BehaviorTreeName, "independent", trees);
+    check(independent.m_numNodes == 16 && independent.m_definitions[1].NumSharedData == 8);
+    auto& source = independent.m_definitions[1].Data.get<BT::RecruitUnitsData>();
     auto& military = player.GetMilitaryAI();
     check(military.GetLevyCosts().empty() && military.GetLevyValues().empty() &&
           &military.GetLevyCosts() != &military.GetLevyValues());
@@ -389,6 +495,16 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     player.GetSignals().request_units.Unsubscribe(signal);
     contract.Release();
     finish();
+    independent.Uninitialize();
+
+    // Unsupported tagged data must not expose a partially populated prototype.
+    rules.execute("UPDATE TreeData SET Tag = 'shared' WHERE NodeId = 15");
+    factory.Initialize();
+    check(!trees.CreateBehaviorTree(def.BehaviorTreeName, "unsupported", nullptr, nullptr));
+    rules.execute("UPDATE TreeData SET Tag = NULL WHERE NodeId = 15");
+    factory.Initialize();
+    factory.Initialize(nullptr);
+    check(!trees.CreateBehaviorTree(def.BehaviorTreeName, "no parent", nullptr, nullptr));
     player.behavior_trees = nullptr;
     player.ai_control = nullptr;
 }

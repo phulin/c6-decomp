@@ -1,4 +1,5 @@
 #include "GameCore/Game/GlobalParameters.hpp"
+#include "Database/Sqlite.hpp"
 
 #include <memory>
 #include <string_view>
@@ -57,6 +58,10 @@ Catalog::Catalog(const std::filesystem::path& file) {
 }
 
 Catalog::~Catalog() { sqlite3_close(db_); }
+
+std::unique_ptr<Database::IDatabaseConnection1> Catalog::connection() const {
+    return std::make_unique<Database::SQLiteConnection>(db_);
+}
 
 Query::Query(const Catalog& catalog, const char* sql) : db_(catalog.db_) {
     if (sqlite3_prepare_v2(db_, sql, -1, &statement_, nullptr) != SQLITE_OK || !statement_)

@@ -10,21 +10,23 @@ namespace GameCore::AI::BehaviorTree {
 
 class Factory : public GameCore::Game::Component::IInstance {
 public:
-    // Bind resolved prototypes in collection-index order until database loading lands.
+    // Bind resolved prototypes in collection-index order for focused simulator fixtures.
     Manager& prototypeManager() { return m_prototypeManager; }
     std::span<BehaviorTree> configure(const Definition::BehaviorTreeCollection& rows);
-    class FactoryNodeData;
-    class FactoryNodeDefinition;
+    struct FactoryNodeData;
+    struct FactoryNodeDefinition;
     static const GameCore::AI::BehaviorTree::Factory & Get();
     static GameCore::AI::BehaviorTree::Factory & Edit();
     static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
     static GameCore::AI::BehaviorTree::Factory * CreateComponent();
     Factory();
     ~Factory() override;
-    // XP2 declaration 0x26e0450
+    void Initialize() override;
     virtual void Initialize(GameCore::Game::IInstance * pkParent);
 private:
-    // XP2 declaration 0x26e0750
+    friend void InitializeBehaviorTreeNodeIndices();
+    std::array<NODE_TYPE, static_cast<unsigned>(NODE_TYPE::Count)> nodeIndices{};
+    void loadPrototypes();
     void CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree, const String::Basic & treeName, const String::Basic & ownerName, const String::Basic & parentTreeName, GameCore::AI::BehaviorTree::Manager & treeManager, const char * parentTag, const char * dataTag);
 public:
     void Uninitialize() override;
@@ -32,7 +34,6 @@ public:
     void CopyBehaviorTree(BehaviorTree& newTree, const std::string& treeName,
                                const std::string& ownerName, Manager& newTreeManager) const;
 private:
-    // XP2 declaration 0x26e19a0
     // DWARF: void InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeData & data, GameCore::AI::BehaviorTree::NodeDefinition & definition, GameCore::AI::BehaviorTree::Blackboard & blackboard, const char * dataTag);
     void InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeData & data, GameCore::AI::BehaviorTree::NodeDefinition & definition, GameCore::AI::BehaviorTree::Blackboard & blackboard, const char * dataTag);
     const Definition::BehaviorTreeCollection* definitions{};
@@ -44,24 +45,17 @@ private:
     std::unique_ptr<Database::IDatabaseQuery1> m_treeNodeDataQuery;  // 0x3d0
 };
 
-class Factory::FactoryNodeData {
-public:
-    // XP2 declaration 0x26e1fe0
+struct Factory::FactoryNodeData {
     FactoryNodeData(Database::IDatabaseQuery1 * pBaseQuery);
-    // XP2 declaration 0x26e2d80
     ~FactoryNodeData();
-private:
     int Index;  // 0x0
     int Type;  // 0x4
     String::Basic Tag;  // 0x8
     String::Basic Default;  // 0x10
 };
 
-class Factory::FactoryNodeDefinition {
-public:
-    // XP2 declaration 0x26e1f50
+struct Factory::FactoryNodeDefinition {
     FactoryNodeDefinition(Database::IDatabaseQuery1 * pBaseQuery);
-private:
     int NodeId;  // 0x0
     int NodeJump;  // 0x4
     int NodeType;  // 0x8

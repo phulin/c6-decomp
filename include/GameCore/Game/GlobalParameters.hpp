@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <memory>
 #include <string>
 
 struct sqlite3;
@@ -20,6 +21,8 @@ class Catalog {
 public:
     explicit Catalog(const std::filesystem::path& file);
     ~Catalog();
+    // The catalog owns the SQLite handle for the lifetime of all prepared queries.
+    std::unique_ptr<Database::IDatabaseConnection1> connection() const;
     Catalog(const Catalog&) = delete;
     Catalog& operator=(const Catalog&) = delete;
 private:

@@ -1,8 +1,11 @@
 #include "GameCore/AI/BehaviorTree/Functions.hpp"
 
+#include "GameCore/AI/BehaviorTree/Factory.hpp"
+#include "GameCore/Types/Functions.hpp"
+
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26c2a60
+// Linux XP2 RVA 0x26c2a60
 void InitializeBehaviorTreeNodeIndices() {
     /* XP2 assembly
     0x26c2a60: push   rax
@@ -447,7 +450,25 @@ void InitializeBehaviorTreeNodeIndices() {
     0x26c325d: pop    rax
     0x26c325e: ret
     */
-    xp2::unimplemented(0x26c2a60);
+    // The simulator dispatches on dense local slots. Store the native collection
+    // indices separately so a new game can load a different definition order.
+    auto& indices = Factory::Edit().nodeIndices;
+    indices.fill(NODE_TYPE::NT_INVALID_NODE);
+    const auto bind = [&](NODE_TYPE slot, const char* name) {
+        indices[static_cast<unsigned>(slot)] = Types::GetIndex(static_cast<NODE_TYPE>(Utilities::MakeHash(name)));
+    };
+    using enum NODE_TYPE;
+    bind(NT_CONCURRENT, "Concurrent");
+    bind(NT_PRIORITY, "Priority");
+    bind(NT_SEQUENCE, "Sequence");
+    bind(NT_OPERATION_MOVE, "Operation Move");
+    bind(NT_NOT, "Not");
+    bind(NT_RECRUIT_UNITS, "Recruit Units");
+    bind(NT_OPERATION_MOVE_ATTACK, "Operation Attack Units");
+    bind(NT_OPERATION_CITY_ATTACK, "Operation Attack City");
+    bind(NT_OPERATION_PILLAGE, "Operation Pillage");
+    bind(NT_OPERATION_SIEGE_CITY, "Operation Siege City");
+    bind(NT_CITY_THREATENED, "Is City Threatened");
 }
 
 } // namespace GameCore::AI::BehaviorTree

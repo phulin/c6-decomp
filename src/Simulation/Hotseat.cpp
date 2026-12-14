@@ -5,7 +5,11 @@
 
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/BehaviorTree.hpp"
+#include "GameCore/Definition/BehaviorTreeCollectionBuilder.hpp"
+#include "GameCore/Definition/DefinitionCollectionBuilder.hpp"
+#include "GameCore/Definition/NodeDefinition.hpp"
+#include "GameCore/Definition/NodeDefinitionCollectionBuilder.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "Serialization/GameStream.hpp"
@@ -196,6 +200,8 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     Deals::Context deal_context;
     GameCore::Diplomacy::Deal::Manager deals{deal_context};
     init::GameStream stream{game, *this, pause, deals};
+    // The immutable catalog must outlive the factory's prepared statements.
+    std::optional<Rules::Catalog> gameplayCatalog;
     GameCore::Context::Instance definitions{stream};
     Components::Context component_context;
     Components::Game components{component_context, {}};
@@ -551,7 +557,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
         policies = starter_policies(laws, required_id(civics.definitions, "CIVIC_POLITICAL_PHILOSOPHY"));
         techs.current_era = techs.definitions[pottery].era;
         civics.current_era = civics.definitions[laws].era;
-        const Rules::Catalog db(catalog);
+        const auto& db = gameplayCatalog.emplace(catalog);
         source.parameters.Initialize(&db);
         parameters = &source.GetParameters();
         civics.InitializeNewGame(source.gameplay);
@@ -665,8 +671,20 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
         Factory::RegisterComponent("BehaviorTreeFactory", &Factory::CreateComponent);
         for (auto& entry : components.factories)
             components.AddComponent(entry.create(), entry.name.c_str());
-        // The synthetic scenario has no SQL behavior tree prototypes.
-        Factory::Edit().configure(GameCore::Definitions::GetBehaviorTreeDefinitions());
+        if (gameplayCatalog) {
+            // hotseat-rules supplies a research catalog. Only expose this connection
+            // while resolving tree definitions, independently of the scout database.
+            using namespace GameCore::Definition;
+            definitions.m_pGameplayDatabase = gameplayCatalog->connection();
+            DefinitionCollectionBuilder builder(definitions.GetGameplayDatabase());
+            auto& repo = *definitions.m_pkDefinitions;
+            builder.BuildCollection<BehaviorTreeCollectionBuilder>(
+                const_cast<BehaviorTreeCollection&>(repo.GetBehaviorTreeDefinitions()));
+            builder.BuildCollection<NodeDefinitionCollectionBuilder>(
+                const_cast<NodeDefinitionCollection&>(repo.GetNodeDefinitionDefinitions()));
+        }
+        Factory::Edit().Initialize();
+        if (gameplayCatalog) definitions.m_pGameplayDatabase.reset();
         if (scouts) scouts->initialize();
     } catch (...) {
         scouts.reset();
