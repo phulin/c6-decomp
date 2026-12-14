@@ -2489,6 +2489,64 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     control.DoTurn(true, f.gameplay);
     check(!unit.HasProcessedTurn() && tactical.remainingUnits() == GameCore::IdList{id} &&
           unit.GetAiController() == UINT32_MAX, "barbarian with less than half damage stays available");
+
+    // Defend Camps is index 5 in this catalog, despite AllowedMoves.Value being 8.
+    TargetTypeCollection targetTypes;
+    for (auto name : {"TARGET_BARBARIAN_CAMP", "TARGET_GOODY_HUT", "TARGET_HIGH_PRIORITY_UNIT",
+                      "TARGET_TRADER", "TARGET_RELIGIOUS_UNIT"}) {
+        auto row = std::make_unique<TargetType>();
+        row->SetCollectionIndex(targetTypes.size());
+        row->SetTargetType(name);
+        targetTypes.push_back(std::move(row));
+    }
+    auto& targets = *player.external_targets;
+    const auto* previousTypes = std::exchange(targets.targetTypes, &targetTypes);
+    auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
+    auto& tile = f.yields.plots.at(f.map.GetPlotIndex(destination));
+    const auto oldTile = tile;
+    const auto oldDefinitions = f.builder.definitions.size();
+    tile.owner = player.id;
+    tile.improvement = oldDefinitions;
+    f.builder.definitions.emplace_back().camp = true;
+    AI::AiTarget camp;
+    camp.TargetType = AI::AiTargetType{1};
+    camp.Location = destination;
+    list.push_back(camp);
+    const auto defend = [&] {
+        control.DoTurnActivate(true, f.gameplay);
+        control.DoTurn(true, f.gameplay);
+    };
+    unit.operations.timer = 1;
+    defend();
+    check(!unit.HasProcessedTurn() && unit.operations.queue.empty(), "ignore non-camp targets");
+    list.begin()->TargetType = AI::AiTargetType{0};
+    control.findUnit(id)->SetAIType(3);
+    defend();
+    check(tactical.remainingUnits() == GameCore::IdList{id} && !unit.HasProcessedTurn() &&
+          unit.operations.queue.empty(), "recruited unit lacks the defense role");
+    control.findUnit(id)->SetAIType(4);
+    planner.Reinitialize(targets, 1);
+    planner.AddReachablePosition(destination, origin, 4, Q8{}, false);
+    defend();
+    check(!unit.HasProcessedTurn() && unit.operations.queue.empty() && a.operations.unit.remaining_q8 == 512,
+          "a four-turn approach is too late");
+    planner.AddReachablePosition(destination, origin, 3, Q8{}, false);
+    defend();
+    check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.GetAiController() == UINT32_MAX &&
+          !a.operations.unit.GetMovesRemaining() && unit.operations.queue.size() == 1 &&
+          unit.operations.queue.front().flags == 0x10 && unit.operations.queue.front().parameters->target == destination &&
+          tile.GetOwner() == player.id && !f.gameplay.calls,
+          "three turns with zero moves on arrival qualifies and exhausts the defending unit");
+    a.operations.Clear();
+    player.roster->manager.SetProcessedTurn(id, false);
+    a.operations.unit.remaining_q8 = 512;
+    a.operations.unit.activity = ops::awake;
+    tile = oldTile;
+    f.builder.definitions.resize(oldDefinitions);
+    list.clear();
+    targets.targetTypes = previousTypes;
+    planner.Reinitialize(targets, 1);
+    planner.AddReachablePosition(destination, origin, 1, Q8{1}, false);
     tactical.Uninitialize();
     configure(2, Initialization::free_cities, {1, 2, 0, 3, 11});
     unit.health.damage = 50;

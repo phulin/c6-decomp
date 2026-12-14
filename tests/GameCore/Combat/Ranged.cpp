@@ -43,6 +43,17 @@
 #include <sstream>
 #include <stdexcept>
 
+namespace GameCore::AI {
+struct TacticalCampTest {
+    static void defend(Tactical& tactical, IDType id, PlotCoord camp) {
+        TacticalUnit defender;
+        defender.SetID(int(id));
+        tactical.m_UnitsForMove.push_back(defender);
+        tactical.ExecuteCampDefense(camp);
+    }
+};
+} // namespace GameCore::AI
+
 namespace {
 using namespace Simulation;
 using namespace Simulation::RangedOperations;
@@ -1116,6 +1127,73 @@ void operation_units(bool nearby) {
     f.a.unit.SetAiPlanner(nullptr);
     game.commands = nullptr;
     owner.tactical_ai = nullptr;
+    owner.external_targets = nullptr;
+}
+
+void camp_defense() {
+    namespace AI = GameCore::AI;
+    Fixture f;
+    f.game.operations = &f.registry;
+    f.game.grants = &f.grants;
+    f.config.slots[0].status = 1;
+    f.config.slots[0].level = Initialization::barbarian;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player acting{transfers, 0};
+    CityTransfer::Roster roster{acting};
+    auto& owner = f.game.players[0];
+    owner.id = 0;
+    owner.game = &f.game;
+    f.game.players[barbarian].id = barbarian;
+    GameCore::Definition::TargetTypeCollection types;
+    for (auto name : {"TARGET_CIVILIAN", "TARGET_TRADER", "TARGET_RELIGIOUS_UNIT",
+                      "TARGET_LOW_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT"}) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.size());
+        types.push_back(std::move(row));
+    }
+    AI::Targets targets;
+    targets.targetTypes = &types;
+    owner.external_targets = &targets;
+    AI::AiTarget enemy;
+    enemy.TargetType = AI::AiTargetType{4};
+    enemy.TargetId = UnitLifetime::GetComponentID(f.d.unit);
+    enemy.Location = to;
+    const_cast<AI::TargetList&>(targets.GetTargetList()).push_back(enemy);
+    auto& a = f.a;
+    a.context.player_human = a.context.unit_human = false;
+    a.move.attacks_remaining = 1;
+    f.grants.occupants.AddUnit({0, archer}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({barbarian, warrior}, to, 0, f.grid);
+    std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
+    AI::Planning::Instance planner;
+    planner.bindPlacement(a.unit, f.grants, f.placement, plots);
+    planner.Initialize(&a.unit, targets, 0);
+    planner.Execute();
+    planner.AddReachablePosition(from, from, 1, FixedPointT<8>{2}, true);
+    planner.DoCombatSimulations();
+    const auto* preview = planner.TargetInfo(enemy.TargetId, enemy.TargetType);
+    check(preview && preview->NumAttackPositions == 1 && preview->ExpectedDamage[0] > 0 &&
+          preview->ExpectedReturnDamage[0] < a.unit.health.max_damage && f.gameplay.calls == 601,
+          "a survivable camp shot is available without gameplay draws");
+    a.unit.SetAiPlanner(&planner);
+    GameCore::Unit::Manager lifetime{f.cities};
+    FormationCommands::State formations{lifetime, {}, [&](GameCore::Unit::Instance& unit) -> auto& {
+        check(&unit == &a.unit, "camp defense actor");
+        return a.manager;
+    }, {}};
+    GameCore::XP2::Unit::Commands::Manager commands;
+    commands.worlds.formation = &formations;
+    f.game.commands = &commands;
+    AI::Tactical tactical;
+    tactical.bindTurn(owner, {archer});
+    AI::TacticalCampTest::defend(tactical, archer, from);
+    check(!a.move.attacks_remaining && a.unit.GetLocation() == from && tactical.usedUnits().empty() &&
+          !a.unit.HasProcessedTurn() && f.d.unit.health.damage == 29 && f.gameplay.calls == 602 &&
+          f.gameplay.seed == 0x0b018ff3u, "stationary camp defense fires once without finishing the tactical turn");
+    a.unit.SetAiPlanner(nullptr);
+    f.game.commands = nullptr;
     owner.external_targets = nullptr;
 }
 
@@ -2844,6 +2922,7 @@ int main() {
             operation_units(false);
             operation_district();
             operation_siege();
+            camp_defense();
             camp_ranged(false);
             camp_ranged(true);
             GameCore::Context::Globals::ms_pkCurrentContext = previous;

@@ -8,7 +8,6 @@
 // XP2 test 0x2196d80 Tactical::PlotAttackUnitMoves
 // XP2 test 0x2197260 Tactical::PlotChaseTargetMoves
 // XP2 test 0x2197290 Tactical::PlotCoastalRaids
-// XP2 test 0x21975e0 Tactical::PlotCampDefenseMoves
 // XP2 test 0x21977f0 Tactical::PlotGoodyHutMoves
 // XP2 test 0x2197c00 Tactical::PlotMakeFormationMoves
 // XP2 test 0x2197f40 Tactical::PlotPillageMoves
@@ -25,11 +24,9 @@
 // XP2 test 0x219b860 Tactical::PlotBarbarianRampageMoves
 // XP2 test 0x219bdc0 Tactical::PlotZombieHordeMoves
 // XP2 test 0x219c3c0 Tactical::FindUnitsInStrikingDistance
-// XP2 test 0x219c720 Tactical::FindClosestUnit
 // XP2 test 0x219c9d0 Tactical::ExecuteMoveToPlot
 // XP2 test 0x219ca30 Tactical::ExecuteAttack
 // XP2 test 0x219d260 Tactical::MoveToEmptySpaceNearTarget
-// XP2 test 0x219d470 Tactical::ExecuteCampDefense
 // XP2 test 0x219f0f0 Tactical::ExecuteChaseTargetMoves
 // XP2 test 0x219f320 Tactical::ExecuteCivilianAttack
 // XP2 test 0x219f5d0 Tactical::ExecuteCoastalRaids

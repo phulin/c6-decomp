@@ -20,6 +20,7 @@ namespace GameCore::AI {
 
 class Tactical {
     friend struct TacticalRecruitmentTest;
+    friend struct TacticalCampTest;
 public:
     using UnitList = ::Types::Vector<const GameCore::Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>>;
     void bindTurn(Player::Instance& player, const IdList& units);
@@ -62,7 +63,6 @@ private:
     void PlotChaseTargetMoves();
     // XP2 declaration 0x2197290
     void PlotCoastalRaids();
-    // XP2 declaration 0x21975e0
     void PlotCampDefenseMoves();
     // XP2 declaration 0x21977f0
     void PlotGoodyHutMoves();
@@ -100,7 +100,6 @@ private:
     void GatherUnitMoveList();
     // XP2 declaration 0x219c3c0
     bool FindUnitsInStrikingDistance(const GameCore::Map::Plot::Instance * plot, int numTurns, bool allowRangeFire, bool ignoreMeleeInCombatDistrict, GameCore::UnitAITypes excludedUnits);
-    // XP2 declaration 0x219c720
     bool FindClosestUnit(const GameCore::Map::Plot::Instance * pPlot, int iNumTurnsAway, GameCore::UnitAITypes requiredType);
     // XP2 declaration 0x219c9d0
     void ExecuteMoveToPlot(GameCore::PlotCoord kLocation, bool bSaveMoves);
@@ -108,7 +107,6 @@ private:
     void ExecuteAttack(const GameCore::AI::AiTarget & target, const GameCore::Map::Plot::Instance * plot, bool mustBeEqualAttack, bool mustSurvive);
     // XP2 declaration 0x219d260
     bool MoveToEmptySpaceNearTarget(GameCore::Unit::Instance * pUnit, GameCore::PlotCoord kTarget, bool bLand);
-    // XP2 declaration 0x219d470
     void ExecuteCampDefense(const GameCore::PlotCoord & campLocation);
 public:
     // DWARF: void PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, const GameCore::AI::TargetList & targets, GameCore::AI::CombatOrderVector & orders, bool mustBeEqualAttack, bool maximizeSurvival);
