@@ -7,6 +7,7 @@
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
 #include "ConstructionFixture.hpp"
@@ -3008,12 +3009,22 @@ void test_restored_handoff() {
 void test_external_work() {
     GameCore::AI::GlobalAi work;
     check(!work.IsProcessingAi(), "zero external work");
-    work.work_count = -1;
-    check(!work.IsProcessingAi(), "signed negative work count");
+    work.ProcessAi();
+    work.ProcessAi();
+    work.EndAiProcessing();
+    check(work.IsProcessingAi() && work.work_count == 1, "nested AI processing");
+    work.EndAiProcessing();
+    check(!work.IsProcessingAi() && work.work_count == 0, "AI processing balanced");
+    work.EndAiProcessing();
+    check(!work.IsProcessingAi() && work.work_count == -1, "signed negative work count");
     work.work_count = 1;
     check(work.IsProcessingAi(), "one pending job");
     work.work_count = std::numeric_limits<Id>::max();
     check(work.IsProcessingAi(), "positive multi-job count");
+    work.ProcessAi();
+    check(work.work_count == std::numeric_limits<Id>::min() && !work.IsProcessingAi(), "signed counter wrap");
+    work.EndAiProcessing();
+    check(work.work_count == std::numeric_limits<Id>::max(), "reverse counter wrap");
 }
 
 void test_busy_diplomacy() {
@@ -4599,6 +4610,26 @@ void trace_driver(std::ostream& trace) {
     for (auto line : {"setup 11 22 33", "city 9 1 3839", "city 6 1 0", "hotseat 9 6", "step", "step"})
         submit(line);
     const auto& state = session.turns();
+    // Owner 1 passes 1 and 3 in each archived round observe a pending
+    // externally supplied completion. Observe each autonomous owner instead
+    // while it is processing priority 4, before the first update returns.
+    int activations = 0;
+    for (Id id : {62, 63}) {
+        auto& control = session.units().game.players.at(id).GetAiControlManager();
+        control.update.emplace_back([&, id](Id priority) {
+            if (priority != 4) return true;
+            const auto& npc = state.players[id];
+            const auto& target = state.players[0];
+            check(id == 62 + activations % 2 && state.turn == 1 + activations / 2 &&
+                  state.phase == 0 && state.local_player == 1 && state.ActivePlayer() == id &&
+                  !state.needs_update && !state.advance_turn && !state.turn_complete && !state.IsNewTurn() &&
+                  target.human && !target.active && !target.IsTurnActiveComplete() && !session.ready(0) &&
+                  session.processing() && !session.has_pending_messages() &&
+                  !npc.turn_complete && npc.ai_updates == 0, "autonomous NPC update boundary");
+            ++activations;
+            return true;
+        });
+    }
     for (int round = 1; round <= 6; ++round) {
         for (Id owner : {0, 1}) {
             check(session.ready(owner), "live driver lost decision");
@@ -4608,22 +4639,25 @@ void trace_driver(std::ostream& trace) {
             }
             submit("end " + std::to_string(owner));
             const auto target = 1 - owner;
+            Id boundary = 0;
             for (Id pass = 0;; ++pass) {
                 check(pass <= 32, "live driver did not progress");
-                const auto pending = session.pending();
-                trace_boundary(trace, state, pass, target, pending != -1, session.processing(),
-                               session.ready(target), pending);
+                if (session.has_pending_messages()) {
+                    check(state.IsNewTurn() && state.phase == -1 && !session.processing(),
+                          "only the round broadcast can await delivery");
+                } else {
+                    trace_boundary(trace, state, boundary++, target, false, session.processing(),
+                                   session.ready(target), -1);
+                }
                 if (session.ready(target)) break;
-                const auto active = state.ActivePlayer();
-                if (pending == -1 && (active == 62 || active == 63))
-                    submit("end " + std::to_string(active));
-                else submit("step");
+                submit("step");
             }
         }
+        check(activations == 2 * round, "missing autonomous activation");
     }
 }
 
-void trace_handoffs(std::ostream& trace, bool restore) {
+void trace_handoffs(std::ostream& trace, bool restore, std::ostream* settled = nullptr) {
     QueuedTurns f;
     auto& state = f.state;
     state.Update(f);
@@ -4639,11 +4673,14 @@ void trace_handoffs(std::ostream& trace, bool restore) {
             }
             f.complete(owner);
             const Id target = 1 - owner;
+            Id boundary = 0;
             for (int pass = 0;; ++pass) {
                 check(pass <= 32, "fixture did not progress");
                 const bool pending = f.context.HasPendingMessages();
                 const bool ready = f.context.PlayerDecisionReady(target);
                 trace_boundary(trace, state, pass, target, pending, state.IsAiProcessing(f), ready, f.pending);
+                if (settled && !pending)
+                    trace_boundary(*settled, state, boundary++, target, false, state.IsAiProcessing(f), ready, -1);
                 if (ready) {
                     break;
                 }
@@ -4662,13 +4699,15 @@ void trace_handoffs(std::ostream& trace, bool restore) {
 int main(int argc, char** argv) {
     try {
         if (argc == 2 && std::string_view(argv[1]) == "--trace") {
-            std::ostringstream uninterrupted, restored, live;
-            trace_handoffs(uninterrupted, false);
+            std::ostringstream uninterrupted, restored, settled, live;
+            trace_handoffs(uninterrupted, false, &settled);
             trace_handoffs(restored, true);
             check(uninterrupted.str() == restored.str(), "reload changed handoff observations");
             trace_driver(live);
-            check(live.str() == uninterrupted.str(), "live gameplay changed handoff observations");
-            std::cout << live.str();
+            // Archived NPC completions were external. Compare the autonomous game
+            // at each queue-empty boundary, retaining the complete fixture trace for turn.py.
+            check(live.str() == settled.str(), "live gameplay changed settled handoffs");
+            std::cout << uninterrupted.str();
             return 0;
         }
         check(argc == 1, "expected no arguments or --trace");
@@ -4763,8 +4802,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x1fe4270 GlobalAi::GetCityEventHandler
 // XP2 test 0x1fe5720 GlobalAi::GetNumStartingCities
 // XP2 test 0x201cd20 GlobalAi::GetControlFactory
-// XP2 test 0x2020cb0 GlobalAi::ProcessAi
-// XP2 test 0x2020e80 GlobalAi::EndAiProcessing
 // XP2 test 0x2037ae0 GlobalAi::GetCongressSupport
 // XP2 test 0x203a900 GlobalAi::GetCivicsHandler
 // XP2 test 0x203a910 GlobalAi::GetPoliciesHandler

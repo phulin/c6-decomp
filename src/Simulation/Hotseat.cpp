@@ -1,6 +1,8 @@
 #include "Simulation/Hotseat.hpp"
 #include "Simulation/Hotseat/Units.hpp"
 
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -190,7 +192,6 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     YieldMonitor::Context yields{{terrain, routes, turns}};
     GameCore::Player::Operations::Manager registry;
     GameCore::Reporting::Notification::Manager notices;
-    Id requested = -1;
 
     struct Player {
         CityTransfer::Player view;
@@ -234,7 +235,11 @@ struct GameSession::Hotseat final : Services, orders::Effects {
             h.managers[id] = &roster.manager;
             roster.manager.upkeep = &upkeep;
             roster.manager.completion_cities = &completion;
-            roster.run = [&h, id](ActivationStep step) { h.external_step(id, step); };
+            roster.run = [this, &h](ActivationStep step) {
+                if (step != ActivationStep::begin_signal) return;
+                policy_context.turn = h.turns.turn;
+                if (roster.manager.IsBarbarian()) h.barbarians.current_turn = h.turns.turn;
+            };
             upkeep.research_effects = state.research_effects;
             upkeep.scoring = &scoring;
             upkeep.influence_context.owner = {id, true, Influence::CivilizationLevel{completion.owner.major, false}};
@@ -246,6 +251,31 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         }
     };
     std::map<Id, Player> players;
+
+    struct Npc {
+        NpcPlayer player;
+        GameCore::AI::Control::Manager control;
+        GameCore::AI::CityManager cities;
+
+        Npc(Hotseat& h, Id id)
+            : player{id, h.terrain, h.npc_units}, cities{h.players.at(id).roster} {
+            cities.Initialize(control);
+            control.owner->ai_control = &control;
+            control.run = [&h](GameCore::AI::Control::Manager::Step step) {
+                using enum GameCore::AI::Control::Manager::Step;
+                if (step == process_ai) h.global_ai.ProcessAi();
+                else if (step == end_processing) h.global_ai.EndAiProcessing();
+                else if (step == wait) h.global_ai.WaitForJobs();
+            };
+        }
+    };
+    // Only the human players can receive Builders in this scenario.
+    std::vector<NpcUnitDefinition> npc_units;
+    NpcGame npc_game;
+    std::optional<NpcKnowledge> knowledge;
+    std::optional<Npc> free_owner, barbarian_owner;
+    GameCore::FreeCities::Manager free_cities;
+    GameCore::Barbarian::Manager barbarians;
 
     struct Capital {
         Hotseat& host;
@@ -297,7 +327,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         refresh_decisions(id);
         turns.UpdateEndTurnBlockingState(id, *this);
     }
-    void external_step(Id, ActivationStep);
+    void bind_npcs(const GameCore::Game::GlobalParameters&);
     orders::Manager& operations(Id);
     void submit(Id, orders::Operation, const orders::Parameters&);
     void choose(Id, bool science, Id index);
@@ -518,6 +548,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
     bind_policy_yields();
     for (auto id : {0, 1}) bind_government(id);
     game.InitializeLists();
+    bind_npcs(source.GetParameters());
     owners.RefreshViews();
     messages.Initialize();
     messages.BindTurns(turns, *this);
@@ -544,20 +575,51 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
             if (auto it = capitals.find(order.owner); it != capitals.end()) order.Execute(it->second.cache);
         });
     context.broadcast = [this](std::string_view bytes) { context.QueueMessage(turns.local_player, bytes); };
+    source.global_ai = &global_ai;
     source.cities.clear();
 }
 
-// Nonhumans stop at their own decision boundary. Only a supplied completion
-// may produce a packet, once on the first policy call of the processor pass.
-void GameSession::Hotseat::external_step(Id id, ActivationStep step) {
-    if (step == ActivationStep::begin_signal) players.at(id).policy_context.turn = turns.turn;
-    if (step == ActivationStep::ai_turn && requested == id && !context.HasPendingMessages()) {
-        context.QueueMessage(id, Simulation::Messages::Encode(GameCore::Messages::PlayerTurnComplete{id, 0xb6fa1284u}));
-        global_ai.work_count = 1;
-    } else if (step == ActivationStep::deactivate_ai_control) {
-        requested = -1;
-        global_ai.work_count = 0;
+void GameSession::Hotseat::bind_npcs(const GameCore::Game::GlobalParameters& rules) {
+    auto& free = free_owner.emplace(*this, 62);
+    auto& barbarian = barbarian_owner.emplace(*this, 63);
+    npc_game.occupants = &grants.occupants;
+    npc_game.subscribe = [this](NpcGame::Signal signal, NpcGame::Receiver receiver) -> NpcGame::Handle {
+        if (signal != NpcGame::Signal::turn_activate) return {};
+        auto* manager = std::get<GameCore::Barbarian::Manager*>(receiver);
+        auto& listeners = barbarian_owner->control.listeners;
+        listeners.emplace_back(manager);
+        return [&listeners, manager] {
+            std::erase_if(listeners, [manager](const auto& entry) {
+                const auto* bound = std::get_if<GameCore::Barbarian::Manager*>(&entry);
+                return bound && *bound == manager;
+            });
+        };
+    };
+    free_cities.Initialize(npc_game);
+    // This map has no visibility manager or fog.
+    free_cities.InitializePlayer(free.player, config.slots[62], [](Id) {});
+    owners.free_cities = &free_cities;
+    free.control.listeners.emplace_back(&free_cities);
+
+    auto& state = players.at(63).upkeep;
+    auto& k = knowledge.emplace(techs, civics, state.techs, state.culture, state.research_effects);
+    k.tech_percent = rules.BARBARIAN_TECH_PERCENT();
+    for (const auto& tech : techs.definitions) k.free_techs.push_back(tech.IsBarbarianFree());
+    for (const auto& civic : civics.definitions) k.free_civics.push_back(civic.IsBarbarianFree());
+    barbarians.Initialize(npc_game);
+    barbarians.control = &barbarian.control;
+    barbarians.global_ai = &global_ai;
+    barbarians.knowledge = &k;
+    for (auto id : game.lists.majors) {
+        const auto& major = players.at(id).state;
+        barbarians.alive_majors.push_back({id, major.techs, major.culture, config.slots[id].IsHuman()});
     }
+    // Both scenarios use the local improvement collection, even with XP2 research.
+    std::vector<Id> camps;
+    for (Id i = 0; i < std::ssize(defs.improvements); ++i)
+        if (defs.improvements[i].hash == GameCore::Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP"))
+            camps.push_back(i);
+    barbarians.InitializePlayer(barbarian.player, config.slots[63], 0, camps, rules.BARBARIAN_CAMP_MAX_PER_MAJOR_CIV());
 }
 
 void GameSession::Hotseat::refresh_decisions(Id id) {
@@ -826,15 +888,9 @@ void GameSession::Hotseat::show_plots(Id id, std::ostream& output) const {
 
 void GameSession::Hotseat::end(Id id, Hash reason) {
     require(id >= 0 && id == turns.ActivePlayer() && !context.HasPendingMessages());
-    if (turns.players[id].human) {
-        require(context.PlayerDecisionReady(id));
-        context.RequestAction(Messages::Action::end_turn, id, {{Messages::Action::subtype, reason}});
-        context.ProcessMessages();
-    } else {
-        require(reason == 0xb6fa1284u);
-        requested = id;
-        turns.GameUpdate(*this);
-    }
+    require(turns.players[id].human && context.PlayerDecisionReady(id));
+    context.RequestAction(Messages::Action::end_turn, id, {{Messages::Action::subtype, reason}});
+    context.ProcessMessages();
 }
 
 void GameSession::Hotseat::step() {
@@ -843,7 +899,7 @@ void GameSession::Hotseat::step() {
         return;
     }
     const auto id = turns.ActivePlayer();
-    require(id == -1 || (turns.players[id].human && !context.PlayerDecisionReady(id)));
+    require(id == -1 || !context.PlayerDecisionReady(id));
     turns.GameUpdate(*this);
 }
 
@@ -865,9 +921,7 @@ const PlayerUpkeep& GameSession::player(Id id) const { return state().players.at
 const GameCore::City::Instance& GameSession::capital(Id id) const { return state().capitals.at(id).city; }
 bool GameSession::ready(Id id) const { return state().context.PlayerDecisionReady(id); }
 bool GameSession::processing() const { return state().turns.IsAiProcessing(state().context.effects); }
-Id GameSession::pending() const {
-    return state().context.HasPendingMessages() ? state().requested : -1;
-}
+bool GameSession::has_pending_messages() const { return state().context.HasPendingMessages(); }
 
 void game_command(std::istream& input, std::ostream& output, GameSession& session) {
     std::string line;

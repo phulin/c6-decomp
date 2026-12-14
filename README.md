@@ -80,13 +80,14 @@ of the library. Its snapshot format covers only the state used by these commands
 After setup, register exactly two cities with one or two starting citizens
 each. Pass their IDs to `hotseat` in player order. This starts a small
 [synthetic scenario](docs/hotseat.md) with live city and player upkeep.
-Every player requires external orders. The local snapshot and calculation
+Players 0 and 1 take external orders. Slots 62 and 63 run on `step`.
+The local snapshot and calculation
 commands are unavailable once hotseat starts.
 
 ```sh
 printf '%s\n' 'setup 11 22 33' 'city 9 1 3839' 'city 6 1 0' 'hotseat 9 6' \
   step step 'research 0 0' 'civic 0 0' 'build 0 9 0' 'end 0' step 'end 1' \
-  'end 62' step 'end 63' step step step 'inspect 0' | target/cpp/c6-decomp game
+  step step step step step 'inspect 0' | target/cpp/c6-decomp game
 ```
 
 | Request | Effect |
@@ -114,7 +115,7 @@ printf '%s\n' 'setup 11 22 33' 'city 9 1 3839' 'city 6 1 0' 'hotseat 9 6' \
 | `plots player` | Read the plot count followed by groups of four values for map index, workers, capacity and forced workers in city order. |
 | `citizen player city_id plot_index` | Toggle a worker lock on a plot with capacity. Use a map index from `plots`. |
 | `focus player city_id yield mode enabled` | Set favored (mode 0) or disfavored (mode 1) to 0 or 1. Yield indices 0–5 are food, production, gold, science, culture and faith. |
-| `end player` | Submit completion for the active player. For slots 62 and 63 use `step` to deliver it. |
+| `end player` | Submit completion for the ready human. |
 | `force player` | Force human completion, clearing idle production overflow. |
 | `inspect player` | Read city ID, population, food Q8, current building, production Q8, gold Q8 and gameplay draw count, followed by research and civic queues, each prefixed with its length. |
 

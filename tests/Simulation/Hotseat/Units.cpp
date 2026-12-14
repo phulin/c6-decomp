@@ -58,7 +58,7 @@ struct Scenario {
     std::string snapshot() {
         const auto& world = session.units();
         std::ostringstream out;
-        out << random() << session.pending() << ' ' << run("status");
+        out << random() << session.has_pending_messages() << ' ' << run("status");
         for (Id owner : {0, 1}) {
             out << run("inspect " + std::to_string(owner));
             const auto& units = world.players.at(owner);
@@ -144,7 +144,7 @@ void admission() {
     s.run("step");
     s.reject("builders");
     s.reject("move 0 65536 503");
-    for (auto line : {"end 0", "step", "end 1", "end 62", "step", "end 63", "step"}) s.run(line);
+    for (auto line : {"end 0", "step", "end 1", "step", "step", "step"}) s.run(line);
     check(s.run("status") == "1 -1 -1 0 0\n", "first round end shares the initial status");
     s.reject("builders");
     check(s.session.units().occupants.layers.empty(), "default scenario stays unitless");
@@ -162,7 +162,7 @@ void costs_and_wrap() {
     s.run("end 0");
     s.run("step");
     s.move(1, 526, 0);
-    for (auto line : {"end 1", "end 62", "step", "end 63", "step", "step", "step",
+    for (auto line : {"end 1", "step", "step", "step", "step", "step",
                       "end 0", "step"}) s.run(line);
     s.move(1, 484, 0);
     check(!s.session.units().layer_zero_counts.at(527), "wrapped path cleared the intermediate tile");
@@ -194,7 +194,7 @@ void improvements() {
     s.run("step");
     s.move(1, 523, 0);
     s.reject("improve 1 65536 1");
-    for (auto line : {"end 1", "end 62", "step", "end 63", "step", "step", "step"}) s.run(line);
+    for (auto line : {"end 1", "step", "step", "step", "step", "step"}) s.run(line);
     check(city.city.growth.GetFood() == food + 3 * 256 && unit.build_charges == 2,
           "improved plot feeds the next city activation");
     s.reject("improve 0 65536 0");
@@ -209,7 +209,7 @@ void improvements() {
     s.run("step");
     s.reject("improve 1 65536 1");
     s.run("research 1 0");
-    for (auto line : {"end 1", "end 62", "step", "end 63", "step", "step", "step"}) s.run(line);
+    for (auto line : {"end 1", "step", "step", "step", "step", "step"}) s.run(line);
     s.run("move 0 65536 546");
     s.run("improve 0 65536 0");
     check(unit.operations.IsDelayedDeath() && !unit.build_charges && s.run("unit 0") == "-1\n" &&
@@ -275,9 +275,9 @@ void walking() {
         }
         if (round == 6) break;
         advance("end 1");
-        advance("end 62");
+        advance("step");
         s.reject("move 0 65536 505");
-        for (auto line : {"step", "end 63", "step", "step", "step"}) advance(line);
+        for (auto line : {"step", "step", "step", "step"}) advance(line);
     }
     check(s.session.game.gameplay.calls == 12 && s.session.game.gameplay.seed == 65001183,
           "only the twelve capital border choices consumed gameplay draws");

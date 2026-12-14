@@ -2802,50 +2802,14 @@ GameCore::AI::Control::Factory & GlobalAi::GetControlFactory() {
     ::xp2::unimplemented(0x201cd20);
 }
 
-// XP2 pending 0x2020cb0
+// Linux XP2 RVA 0x2020cb0
 void GlobalAi::ProcessAi() {
-    /* XP2 assembly
-    0x2020cb0: push   rbx
-    0x2020cb1: sub    rsp,0x10
-    0x2020cb5: mov    rbx,rdi
-    0x2020cb8: mov    rdi,QWORD PTR [rbx+0x108]
-    0x2020cbf: test   rdi,rdi
-    0x2020cc2: je     2020ce1
-    0x2020cc4: lea    rax,[rbx+0x100]
-    0x2020ccb: mov    QWORD PTR [rsp+0x8],rax
-    0x2020cd0: add    rdi,0x38
-    0x2020cd4: lea    rsi,[rsp+0x8]
-    0x2020cd9: mov    rdx,rsi
-    0x2020cdc: call   1eb3dc0 <std::__1::pair<std::__1::__tree_iterator<FAutoVariableBase*, std::__1::__tree_node<FAutoVariableBase*, void*>*, long>, bool> std::__1::__tree<FAutoVariableBase*, std::__1::less<FAutoVariableBase*>, std::__1::allocator<FAutoVariableBase*> >::__emplace_unique_key_args<FAutoVariableBase*, FAutoVariableBase*>(FAutoVariableBase* const&, FAutoVariableBase*&&)@plt>
-    0x2020ce1: add    DWORD PTR [rbx+0x110],0x1
-    0x2020ce8: add    rsp,0x10
-    0x2020cec: pop    rbx
-    0x2020ced: ret
-    */
-    ::xp2::unimplemented(0x2020cb0);
+    work_count = std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(work_count) + 1u);
 }
 
-// XP2 pending 0x2020e80
+// Linux XP2 RVA 0x2020e80
 void GlobalAi::EndAiProcessing() {
-    /* XP2 assembly
-    0x2020e80: push   rbx
-    0x2020e81: sub    rsp,0x10
-    0x2020e85: mov    rbx,rdi
-    0x2020e88: mov    rdi,QWORD PTR [rbx+0x108]
-    0x2020e8f: test   rdi,rdi
-    0x2020e92: je     2020eb1
-    0x2020e94: lea    rax,[rbx+0x100]
-    0x2020e9b: mov    QWORD PTR [rsp+0x8],rax
-    0x2020ea0: add    rdi,0x38
-    0x2020ea4: lea    rsi,[rsp+0x8]
-    0x2020ea9: mov    rdx,rsi
-    0x2020eac: call   1eb3dc0 <std::__1::pair<std::__1::__tree_iterator<FAutoVariableBase*, std::__1::__tree_node<FAutoVariableBase*, void*>*, long>, bool> std::__1::__tree<FAutoVariableBase*, std::__1::less<FAutoVariableBase*>, std::__1::allocator<FAutoVariableBase*> >::__emplace_unique_key_args<FAutoVariableBase*, FAutoVariableBase*>(FAutoVariableBase* const&, FAutoVariableBase*&&)@plt>
-    0x2020eb1: add    DWORD PTR [rbx+0x110],0xffffffff
-    0x2020eb8: add    rsp,0x10
-    0x2020ebc: pop    rbx
-    0x2020ebd: ret
-    */
-    ::xp2::unimplemented(0x2020e80);
+    work_count = std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(work_count) - 1u);
 }
 
 // XP2 pending 0x2037ae0

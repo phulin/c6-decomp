@@ -638,9 +638,7 @@ public:
     unsigned int GetNumStartingCities() const;
     // XP2 declaration 0x201cd20
     GameCore::AI::Control::Factory & GetControlFactory();
-    // XP2 declaration 0x2020cb0
     void ProcessAi();
-    // XP2 declaration 0x2020e80
     void EndAiProcessing();
     // XP2 declaration 0x2037ae0
     const GameCore::AI::CongressSupport & GetCongressSupport() const;

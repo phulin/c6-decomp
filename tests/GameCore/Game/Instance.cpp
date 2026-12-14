@@ -293,9 +293,20 @@ void test_hotseat_rules(const char* path) {
           session.player(1).techs.GetResearchQueue().empty() && session.game.gameplay == before,
           "catalog choices apply to the active player without gameplay draws");
     run(session, "move 0 65536 501");
+    for (auto line : {"end 0", "step", "end 1", "step", "step"}) run(session, line);
+    const auto& barb = session.player(63);
+    for (int i = 0; i < std::ssize(barb.tech_rules.definitions); ++i)
+        check(barb.techs.HasTech(barb.tech_rules, i) ==
+              (barb.tech_rules.HasTech(i) && barb.tech_rules.definitions[i].IsBarbarianFree()),
+              "first barbarian turn uses catalog technology grants");
+    for (int i = 0; i < std::ssize(barb.civic_rules.definitions); ++i)
+        check(barb.culture.HasCivic(barb.civic_rules, i) ==
+              (barb.civic_rules.HasCivic(i) && barb.civic_rules.definitions[i].IsBarbarianFree()),
+              "first barbarian turn uses catalog civic grants");
+    for (int i = 0; i < 3; ++i) run(session, "step");
     const auto wait_for_tech = [&](int tech) {
         for (int round = 0; round < 14 && !player.techs.HasTech(player.tech_rules, tech); ++round)
-            for (auto line : {"end 0", "step", "end 1", "end 62", "step", "end 63", "step", "step", "step"})
+            for (auto line : {"end 0", "step", "end 1", "step", "step", "step", "step", "step"})
                 run(session, line);
     };
     wait_for_tech(2);
@@ -311,6 +322,35 @@ void test_hotseat_rules(const char* path) {
     check(player.techs.HasTech(player.tech_rules, 0) && player.culture.HasCivic(player.civic_rules, 0),
           "Pottery and Code of Laws completed at stock costs");
     run(session, "build 0 9 2");
+}
+
+void test_barbarian_knowledge() {
+    const auto play = [](bool research) {
+        Simulation::GameSession session;
+        for (auto line : {"setup 11 22 33", "city 9 1 3839", "city 6 1 0", "hotseat 9 6", "step", "step"})
+            run(session, line);
+        if (research) run(session, "research 0 0");
+        run(session, "civic 0 0");
+        const auto& barb = session.player(63);
+        const auto owns = [&](int id) { return session.player(id).techs.HasTech(barb.tech_rules, 0); };
+        for (int turn = 1; turn <= 3; ++turn) {
+            for (auto line : {"end 0", "step", "end 1"}) run(session, line);
+            const auto before = session.game.gameplay;
+            run(session, "step");
+            check(session.turns().ActivePlayer() == 63 && !owns(1) && !owns(62) &&
+                  owns(0) == (turn >= 2 && research) && owns(63) == (turn > 2 && research) &&
+                  !barb.culture.HasCivic(barb.civic_rules, 0), "knowledge before barbarian activation");
+            run(session, "step");
+            check(owns(63) == owns(0) && !barb.techs.HasTech(barb.tech_rules, 1) &&
+                  barb.culture.HasCivic(barb.civic_rules, 0) == (turn == 3) &&
+                  barb.techs.GetResearchQueue().empty() && barb.culture.GetCivicQueue().empty() &&
+                  same_random(before, session.game.gameplay), "barbarian knowledge follows live major ownership");
+            if (turn < 3) for (int i = 0; i < 3; ++i) run(session, "step");
+        }
+        return session.game.gameplay;
+    };
+    const auto learned = play(true);
+    check(learned.calls == 6 && same_random(learned, play(false)), "research choice changed gameplay draws");
 }
 
 void test_hotseat() {
@@ -341,7 +381,7 @@ void test_hotseat() {
     const auto reject_order = [&](const char* line) {
         const auto before = turns;
         const auto random = game.gameplay;
-        const auto pending = session.pending();
+        const auto pending = session.has_pending_messages();
         const auto first = run(session, "inspect 0"), second = run(session, "inspect 1");
         std::istringstream fields(line);
         std::ostringstream result;
@@ -349,7 +389,7 @@ void test_hotseat() {
             Simulation::game_command(fields, result, session);
             throw std::runtime_error(std::string("accepted invalid order ") + line);
         } catch (const std::invalid_argument&) {}
-        check(result.str().empty() && turns == before && pending == session.pending() &&
+        check(result.str().empty() && turns == before && pending == session.has_pending_messages() &&
               first == run(session, "inspect 0") && second == run(session, "inspect 1") &&
               same_random(game.gameplay, random), std::string("rejected order changed state ") + line);
     };
@@ -415,17 +455,16 @@ void test_hotseat() {
         run(session, "end 1");
         const auto random = game.gameplay;
         for (auto id : {62, 63}) {
-            check(turns.ActivePlayer() == id && session.pending() == -1, "missing NPC decision boundary");
-            reject_order("step");
-            reject_order("force 62");
-            run(session, "end " + std::to_string(id));
-            check(session.pending() == id && session.processing() && turns.players[id].ai_updates == 100 &&
-                  !turns.players[id].turn_complete, "queued external choice before delivery");
+            check(turns.ActivePlayer() == id && !session.has_pending_messages(), "missing NPC activation");
             reject_order(id == 62 ? "end 62" : "end 63");
+            reject_order(id == 62 ? "force 62" : "force 63");
             run(session, "step");
-            check(session.pending() == -1 && !session.processing() && turns.players[id].turn_complete,
-                  "drain NPC completion");
+            const auto& npc = turns.players[id];
+            check(!npc.active && !npc.turn_complete && npc.ai_updates == 1 && !session.processing() &&
+                  session.game.GetGlobalAi().work_count == 0 && session.has_pending_messages() == (id == 63),
+                  "autonomous priority drain and handoff");
         }
+        run(session, "step"); // Deliver the round broadcast.
         check(turns.IsNewTurn() && turns.phase == -1 && !owner.culture.completed_this_turn &&
               same_random(random, game.gameplay), "round end before next activation");
         run(session, "step");
@@ -539,7 +578,7 @@ void test_hotseat_purchases() {
           !session.capital(1).buildings.HasBuilding(0) && !session.player(1).treasury.GetGoldBalance() &&
           same_random(random, session.game.gameplay), "Monument payment and creation are local to the active city");
     reject("buy-building 0 9 0");
-    for (auto line : {"research 0 0", "end 0", "step", "end 1", "end 62", "step", "end 63", "step",
+    for (auto line : {"research 0 0", "end 0", "step", "end 1", "step", "step", "step",
                       "step", "step"})
         run(session, line);
     check(run(session, "land 0").find(" 591 150 ") != std::string::npos,
@@ -574,6 +613,7 @@ int main() {
         test_granary_activation();
         test_validation();
         test_hotseat();
+        test_barbarian_knowledge();
         if (const auto* path = std::getenv("C6_XP2_RESEARCH_DB")) test_hotseat_rules(path);
         test_hotseat_purchases();
         test_one_line();

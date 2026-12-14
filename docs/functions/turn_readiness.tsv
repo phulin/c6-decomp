@@ -1,6 +1,8 @@
 rva	implementation	test	status	limits
-0x2667960	GameCore::AI::GlobalAi::IsProcessingAi	tests/GameCore/Player/Processor.cpp test_external_work	implemented	Externally supplied signed work count.
-0x2661bc0	GameCore::Phase::Processor::IsAiProcessing	tests/GameCore/Player/Processor.cpp test_busy_diplomacy, test_queued_readiness, test_live_diplomacy, trace_handoffs	implemented	External work count. Uses the bound diplomacy manager’s ever-alive order or valid slots with supplied queries.
+0x2020cb0	GameCore::AI::GlobalAi::ProcessAi	tests/GameCore/Player/Processor.cpp test_external_work	implemented	DWARF GlobalAi.h:124. Increment the signed work count at +0x110 with 32-bit wrap. Archive dirty-set insertion omitted.
+0x2020e80	GameCore::AI::GlobalAi::EndAiProcessing	tests/GameCore/Player/Processor.cpp test_external_work	implemented	DWARF GlobalAi.h:125. Decrement the same word without saturation. Archive dirty-set insertion omitted.
+0x2667960	GameCore::AI::GlobalAi::IsProcessingAi	tests/GameCore/Player/Processor.cpp test_external_work	implemented	Positive signed work count. Hotseat control callbacks bracket NPC work.
+0x2661bc0	GameCore::Phase::Processor::IsAiProcessing	tests/GameCore/Player/Processor.cpp test_busy_diplomacy, test_queued_readiness, test_live_diplomacy, trace_handoffs	implemented	Uses the bound diplomacy manager’s ever-alive order or valid slots with supplied queries.
 0x28e4e80	GameCore::Configuration::Game::Instance::IsWorldBuilderEditor	tests/GameCore/Player/Processor.cpp test_action_configuration	implemented	Uses the resolved WorldBuilder configuration value.
 0x2d5e250	Simulation::Messages::IsWorldBuilderActive	tests/GameCore/Player/Processor.cpp test_action_configuration	implemented	Receives the current game configuration directly.
 0x2c7d420	GameCore::Exports::Context::IsWorldBuilderActive	tests/GameCore/Player/Processor.cpp test_action_configuration	implemented	Unbound fixtures may supply the pre-resolved editor flag.

@@ -37,7 +37,8 @@ invalid ID 4294967295.
 
 * `step` calls the [scheduler](turn.md) or drains the [message queue](messages.md).
   Activating a human and reaching the first decision are separate updates.
-  A ready human or an NPC awaiting input rejects another update.
+  A ready human rejects another update. After `end 1`, five steps process
+  Free Cities, Barbarians, the round broadcast, human selection and human upkeep.
 * Human orders require readiness. Technology and civic choices check graph
   eligibility, then use player operation requests. Building orders use the
   live city cache with both preview and execution checks. XP2's preview
@@ -60,10 +61,16 @@ invalid ID 4294967295.
   forced overflow hook. Research, civic and production blockers refresh
   after activation and orders. They do not veto the raw completion message.
   This follows the dispatch boundary in `c6-re/docs/linux-turn-progression.md`.
-* For slots 62 and 63, `end` supplies one external choice. The first NPC
-  update queues a completion. It remains pending through the scheduler's
-  retry loop. A later `step` delivers it. The external work count represents
-  that outstanding request. No policy chooses or injects an end turn.
+* Only humans accept `end` or `force`. Each NPC runs the city AI and its
+  own [activation listener](npc.md) on a separate control manager. The
+  scheduler deactivates the owner when priority reaches −1. Each active
+  update finishes in one pass without a player completion packet.
+* Slot 62 has no cities to manage. Slot 63 acquires eligible technologies
+  and civics at priority 4 from the two majors’ live ownership and the
+  definitions’ free flags. Both graphs use `BARBARIAN_TECH_PERCENT`.
+  The default of 50 requires one major. This pass consumes no gameplay
+  draws. Both scenarios define only Farms and Mines, so the camp placement
+  guard exits before evaluating regions. Neither NPC has units or trees.
 * The world runs through `WorldTurnManager`. Every player has a
   `Simulation::CityTransfer::Roster`, `PlayerUpkeep`, notification binding and completion
   queue view. First activation calculates score and reads science, gold,
@@ -73,7 +80,7 @@ invalid ID 4294967295.
   The round-end game completion goes through the same queue.
 
 The default scenario has no units, city transfers, active diplomacy, trade routes,
-disasters, Congress, world era progression or built-in decisions. Optional
+disasters, Congress, world era progression or automated major choices. Optional
 managers without scenario data and outside event subscribers stay unbound.
 It does not generate a map, initialize a full match or load stock rule tables.
 
@@ -137,11 +144,19 @@ worker locks on newly acquired land, focus changes, rejected orders and
 forced overflow cleanup. A second scenario sets treasury balances to test
 purchase thresholds, changes in land prices and building unlocks after
 research. These are synthetic checks.
-`tests/GameCore/Player/Processor.cpp --trace` compares this driver with both existing fixture
-passes. `tests/turn.py` compares the resulting scheduling fields at 54
-boundaries to the pinned six-round Plantation captures. The capture checks
-neither city and player values nor the scenario's RNG sequence. No engine
-was run.
+The paired three-turn check varies the first human research order, checks
+barbarian ownership immediately before and after activation, and compares
+the gameplay stream. The catalog test checks first-turn free grants.
+
+`tests/GameCore/Player/Processor.cpp --trace` compares this driver with the
+external-decision fixture at the 42 boundaries where both queues are empty.
+`tests/turn.py` checks all 54 fixture observations against the six-round
+Plantation capture, including twelve pending NPC completions supplied
+externally in that run. These are passes 1 and 3 after player 1 ends
+each round. For the autonomous driver the test observes priority 4 inside
+each of those twelve activations. It checks the active owner, AI work,
+human readiness and absence of a queued completion before the first update
+returns. This archived comparison covers scheduler fields only. It provides no original-engine check of autonomous choices or RNG.
 
 `tests/Simulation/Hotseat/Units.cpp` checks signed definition reads, first placement,
 movement by both humans, rejected orders, occupied destinations and

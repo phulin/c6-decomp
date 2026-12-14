@@ -93,8 +93,9 @@ slot. Leave these signals to the processor when supplying external hooks.
 ## Work and decision readiness
 
 The [readiness records](functions/turn_readiness.tsv) use the pinned XP2
-library. Supply the signed outstanding work count in
-`TurnEffects::global_ai.work_count`. At `0x2667960` only a positive count
+library. In the hotseat driver, NPC controls call `ProcessAi` and
+`EndAiProcessing` to increment and decrement the signed outstanding work
+count. The archived fixture supplies this count externally. At `0x2667960` only a positive count
 means work is pending. With no work, `IsAiProcessing` returns false immediately.
 A positive count normally returns true, even with no active NPC.
 
@@ -123,8 +124,8 @@ an invalid response followed by the matching response. The latter queues
 an update that finishes human activation. This single-player case, the
 query edge cases and timer arithmetic use synthetic inputs. The six-round
 hotseat comparison checks the readiness flags against the archived trace
-with the work count supplied by the fixture. The simulation runs no
-decision jobs.
+with the work count supplied by the fixture. The autonomous driver
+compares the [queue-empty boundaries](hotseat.md#evidence).
 
 ## Restoring the scheduler
 

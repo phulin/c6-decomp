@@ -30,7 +30,7 @@ public:
     [[nodiscard]] const GameCore::City::Instance& capital(std::int32_t id) const;
     [[nodiscard]] bool ready(std::int32_t id) const;
     [[nodiscard]] bool processing() const;
-    [[nodiscard]] std::int32_t pending() const;
+    [[nodiscard]] bool has_pending_messages() const;
 
 private:
     struct Hotseat;

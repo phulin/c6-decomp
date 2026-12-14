@@ -65,7 +65,7 @@ struct Scenario {
 
     std::string snapshot() {
         std::ostringstream out;
-        out << random() << session.pending();
+        out << random() << session.has_pending_messages();
         for (Id id : {0, 1}) {
             const auto& u = session.player(id);
             const auto& p = state(id);
@@ -98,7 +98,7 @@ struct Scenario {
             run("step");
             check(session.ready(1), "second decision");
         } else {
-            for (auto line : {"end 1", "end 62", "step", "end 63", "step", "step", "step"}) run(line);
+            for (auto line : {"end 1", "step", "step", "step", "step", "step"}) run(line);
             check(session.ready(0), "first decision");
         }
     }
