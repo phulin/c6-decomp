@@ -5,4 +5,3 @@
 // XP2 test 0x20a8cc0 Cities::begin
 // XP2 test 0x20a8cd0 Cities::end
 // XP2 test 0x2a589c0 Cities::~Cities
-// XP2 test 0x2a59720 Cities::Create

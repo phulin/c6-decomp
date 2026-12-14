@@ -76,47 +76,6 @@ Cities::~Cities() {
     xp2::unimplemented(0x2a589c0);
 }
 
-// XP2 pending 0x2a59720
-GameCore::City::Instance * Cities::Create(const GameCore::City::InitializationParameters & kParameters, int iX, int iY, const xp2::Type<"GameCore::City::Placement::Parameters"> * pkPlacement) {
-    /* XP2 assembly
-    0x2a59720: push   rbp
-    0x2a59721: push   r15
-    0x2a59723: push   r14
-    0x2a59725: push   r12
-    0x2a59727: push   rbx
-    0x2a59728: sub    rsp,0x10
-    0x2a5972c: mov    rbp,r8
-    0x2a5972f: mov    r12d,ecx
-    0x2a59732: mov    ebx,edx
-    0x2a59734: mov    r14,rsi
-    0x2a59737: mov    r15,rdi
-    0x2a5973a: mov    rdi,rsp
-    0x2a5973d: call   1e24240 <GameCore::City::Placement::Parameters::Parameters()@plt>
-    0x2a59742: test   rbp,rbp
-    0x2a59745: je     2a5974f
-    0x2a59747: mov    rax,QWORD PTR [rbp+0x0]
-    0x2a5974b: mov    QWORD PTR [rsp],rax
-    0x2a5974f: lea    rdi,[rsp+0x8]
-    0x2a59754: mov    esi,ebx
-    0x2a59756: mov    edx,r12d
-    0x2a59759: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
-    0x2a5975e: mov    rax,QWORD PTR [rsp+0x8]
-    0x2a59763: mov    QWORD PTR [rsp],rax
-    0x2a59767: mov    rdx,rsp
-    0x2a5976a: xor    ecx,ecx
-    0x2a5976c: mov    rdi,r15
-    0x2a5976f: mov    rsi,r14
-    0x2a59772: call   1e2a5a0 <GameCore::Player::Cities::Create(GameCore::City::InitializationParameters const&, GameCore::City::Placement::Parameters const&, bool)@plt>
-    0x2a59777: add    rsp,0x10
-    0x2a5977b: pop    rbx
-    0x2a5977c: pop    r12
-    0x2a5977e: pop    r14
-    0x2a59780: pop    r15
-    0x2a59782: pop    rbp
-    0x2a59783: ret
-    */
-    xp2::unimplemented(0x2a59720);
-}
 
 
 } // namespace GameCore::Player

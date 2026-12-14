@@ -393,17 +393,14 @@ public:
     const GameCore::AI::CityBuild & GetCityBuildAI() const;
     // XP2 declaration 0x1fe4b70
     void SetCityBuildAI(GameCore::AI::CityBuild * ai);
-    // XP2 declaration 0x20214b0
-    GameCore::IDType GetAiController() const;
+    Hash GetAiController() const;
     // XP2 declaration 0x21274c0
     GameCore::AI::CityBuild & EditCityBuildAI();
     void ChangeMaxUnitLevel(int iDelta);
     bool HasCityBuildAI() const;
     // XP2 declaration 0x2894350
     void Destruct();
-    // XP2 declaration 0x2894370
     bool IsKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2894380
     bool IsFinalKindOf(unsigned int uiType) const;
     // XP2 declaration 0x2894b30
     const char * GetName() const;
@@ -415,7 +412,6 @@ public:
     bool RestoreVisualState();
     // XP2 declaration 0x2898630
     bool RestoreVisibility();
-    // XP2 declaration 0x2898780
     void PostAutoArchiveCreate();
     FAutoArchive& GetAutoArchive();
 };
@@ -635,6 +631,13 @@ struct World {
     void DoFoundCity(Record&);
     void Initialize(Record&, const Parameters&);
     Record* Create(Id owner, const Parameters&);
+    struct PlacementParameters {
+        PlacementParameters();
+        explicit PlacementParameters(const PlotCoord&);
+        PlotCoord m_kWhere;
+    };
+    Record* Create(Id owner, const Parameters&, Id x, Id y, const PlacementParameters* placement);
+    Record* Create(Id owner, const Parameters&, const PlacementParameters&, bool transfer);
     Record* Create(Id owner, const Parameters&, PlotCoord, bool transfer);
     bool Set(Record&, PlotCoord, bool transfer);
     bool Set(Record&, Id x, Id y, bool transfer);
@@ -662,9 +665,6 @@ private:
     plot_yield::Rules* YieldRules() const;
     void ClearFeature(const Map::Plot&, Record*, StartingUnit*);
     void PublishYield(const PlotYieldEffect&);
-
-public:
-    class PlacementParameters;
 };
 
 struct FoundCity : skip_turn::BaseHandler {
@@ -678,27 +678,9 @@ struct FoundCity : skip_turn::BaseHandler {
     bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
                   std::optional<PlotCoord>, bool visible_only) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
-
-public:
-    // XP2 declaration 0x2d9e140
-    static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2d9e6f0
-    static bool MakeRequest(const GameCore::Player::UnitID kWho, GameCore::Unit::Operations::Request * pkRequest);
+    static Id GetOperationType(const unit_operations::Registry&);
+    static bool MakeRequest(const unit_operations::Registry&, skip_turn::Request&);
     ~FoundCity() override;
-};
-
-} // namespace c6::found_city
-
-namespace c6::found_city {
-
-class World::PlacementParameters {
-public:
-    // XP2 declaration 0x263d9b0
-    PlacementParameters();
-    // XP2 declaration 0x28bcf00
-    PlacementParameters(const GameCore::PlotCoord & kWhere);
-private:
-    GameCore::PlotCoord m_kWhere;  // 0x0
 };
 
 } // namespace c6::found_city

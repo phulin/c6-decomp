@@ -25,8 +25,6 @@ public:
     xp2::Type<"RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator"> end();
     // XP2 declaration 0x2a589c0
     ~Cities();
-    // XP2 declaration 0x2a59720
-    // DWARF: GameCore::City::Instance * Create(const GameCore::City::InitializationParameters & kParameters, int iX, int iY, const GameCore::City::Placement::Parameters * pkPlacement);
     GameCore::City::Instance * Create(const GameCore::City::InitializationParameters & kParameters, int iX, int iY, const xp2::Type<"GameCore::City::Placement::Parameters"> * pkPlacement);
 private:
     ::c6::FAutoArchiveClassContainer<GameCore::Player::Cities> m_syncArchive{*this, "Player::Cities"};  // 0x0

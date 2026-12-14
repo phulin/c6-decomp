@@ -1023,6 +1023,99 @@ Out& CityStream::Write(Out& out, const State& state) const {
     return out;
 }
 
+// FAutoArchive::load (Civ6 0x3c45a9a) reads the header and walks registered
+// variables. This order differs from the versioned city save stream. Cultural
+// identity has its own archive, separate from these 73 variables.
+void CityStream::LoadArchive(In& in, State& state) const {
+    auto& r = state.record;
+    auto& c = r.identity;
+    auto& a = state.transfer.activation;
+    auto& y = r.yields.value();
+    auto& p = r.plot_state;
+    auto& header = r.GetAutoArchive().getHeader();
+    const auto encoded = take<NotificationTarget>(in);
+    const auto priority = take<std::uint8_t>(in);
+    std::string type;
+    Read(in, type);
+    const auto id = take<Hash>(in);
+    const auto location = take<PlotCoord>(in);
+    const auto owner = take<Id>(in);
+    if (owner != r.key.owner || id != r.key.id || type != "City")
+        throw std::invalid_argument("city archive differs from requested roster entry");
+    header.m_id = encoded.GetBits();
+    header.m_priority = priority;
+    c.location = r.view.location = location;
+    c.owner = a.owner = owner;
+    p.key = r.trade.key = r.key;
+    const auto* center = location.IsValid() ? production.map.GetPlot(location) : nullptr;
+    p.center = r.trade.plot = center ? center->index : -1;
+    get(in, c.original_owner);
+    if (read_map) {
+        read_map(in, MapKind::attributes, r);
+        read_map(in, MapKind::properties, r);
+    } else {
+        message_stream::ReadAttributes(in, r.attributes, r.attribute_arrays);
+        message_stream::ReadProperties(in, r.properties, property_names);
+    }
+    get(in, r.queue.effects.delayed_death, c.owner_before_occupation, c.liberator, r.city_build_ai_id,
+        r.city.population, c.capital, r.original_capital, state.transfer.transferring, r.transfer,
+        a.just_conquered_from, a.just_rebelled_from, r.last_barbarian_invasion, c.occupied);
+    r.trade.delayed_death = r.IsDelayedDeath();
+    y.capital = c.capital;
+    r.growth.amenities.city_id = id;
+    for (auto& penalty : r.last_warmonger_penalty) get(in, penalty);
+    get(in, y.unit.bonus, y.building.bonus, y.district.bonus, r.wonder_envoys);
+    const auto effect = [&](auto field) { read_array(in, yields, y.effects, field); };
+    effect(&CityYieldEffects::modifier_percent);
+    effect(&CityYieldEffects::follower_percent);
+    effect(&CityYieldEffects::per_title_percent_q8);
+    effect(&CityYieldEffects::change);
+    effect(&CityYieldEffects::per_district);
+    read_array(in, yields, r.per_unit);
+    read_array(in, yields, r.per_building);
+    read_array(in, yields, r.per_wonder);
+    effect(&CityYieldEffects::from_faith_percent);
+    read_array(in, yields, r.per_terrain_class);
+    effect(&CityYieldEffects::extra_per_population_q8);
+    effect(&CityYieldEffects::regional_stacking);
+    effect(&CityYieldEffects::project_q8);
+    read_rows(in, *this, y.happiness_modifiers);
+    read_rows(in, *this, p.terrain_modifiers);
+    read_rows(in, *this, p.valid_terrains);
+    read_rows(in, *this, p.class_modifiers);
+    get(in, y.project, r.growth.housing.housing_per_district);
+    read_rows(in, *this, p.dynamic_adjacency);
+    read_rows(in, *this, y.terrain_yields);
+    get(in, r.max_unit_level, r.unit_experience_q8);
+    Read(in, r.name);
+    Read(in, r.gold);
+    ReadGrowth(in, state);
+    Read(in, r.turn.combat);
+    Read(in, r.faith);
+    c.majority_religion = r.faith.majority;
+    Read(in, r.districts);
+    ReadCulture(in, state);
+    LoadCitizens(in, r.citizens);
+    ReadBuildings(in, state);
+    ReadResources(in, r);
+    Read(in, r.trade);
+    y.foreign_routes = r.trade.foreign_routes;
+    for (std::size_t i = 0; i < y.effects.size(); ++i) {
+        y.effects[i].per_foreign_route_q8 = r.trade.rates[i].per_foreign_route;
+        y.effects[i].per_major_partner_q8 = r.trade.rates[i].per_major_partner;
+    }
+    production.Read(in, r.queue);
+    get(in, r.controller_id, r.founded, r.turn.combat.attacks_per_turn, r.great_person_bonus_percent,
+        r.settler_consume_pop);
+    read_array(in, yields, p.per_flood);
+    read_list(in, p.allowed_improvements, [&] { return index(in, improvements); });
+    read_list(in, r.population_unit_created, [&] { return take(in); });
+    effect(&CityYieldEffects::powered_row_bonus);
+    get(in, r.espionage_defense, r.turn.project_production, r.prevent_bypass, r.prevent_melee);
+    Read(in, r.turn.power);
+    ResetCache(y);
+}
+
 // Linux XP2 RVA 0x28913c0
 In& CityStream::Read(In& in, State& state) const {
     auto& r = state.record;

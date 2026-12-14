@@ -1,6 +1,7 @@
 rva	implementation	test	status	limits
 0x1fe3bf0	c6::found_city::CityHexspace::GetNumPlots	tests/c6/found_city/found_city.cpp test_city_hexspace	implemented	Radius three.
 0x1fe6e30	c6::found_city::CityHexspace::ComputePlotsFromRadius	tests/c6/found_city/found_city.cpp test_city_hexspace	implemented	Closed form of ring recurrence.
+0x20214b0	c6::found_city::Record::GetAiController	tests/c6/found_city/player_cities_stream.cpp archive_city	implemented	Unsigned controller ID only.
 0x21269c0	c6::found_city::World::IsValidFoundLocation(Id, PlotCoord)	tests/c6/found_city/found_city.cpp test_location	implemented	-
 0x233f850	c6::found_city::CityPlotYields::GetItems	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
 0x233f8f0	c6::found_city::CityPlotYields::ObjectRelevant	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
@@ -59,6 +60,7 @@ rva	implementation	test	status	limits
 0x23faaf0	c6::found_city::CityPlotYields::ItemAdded	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
 0x23fc080	c6::found_city::PlayerPlotYields::ItemAdded	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
 0x23fc420	c6::found_city::SinglePlotYields::ItemAdded	tests/c6/found_city/found_city.cpp test_yield_collections	implemented	-
+0x263d9b0	c6::found_city::World::PlacementParameters::PlacementParameters()	tests/c6/found_city/found_city.cpp test_opening, test_placement	implemented	Default PlotCoord before assigning settler location at 0x2d9e448.
 0x287ff20	c6::found_city::World::DoFoundCity	tests/c6/found_city/found_city.cpp test_territory	implemented	Alive major list from the initializer.
 0x287fff0	c6::found_city::World::GetNumStartingPlots	tests/c6/found_city/found_city.cpp test_rules	implemented	Civilization level and modifier values supplied.
 0x28800d0	c6::found_city::World::AcquirePlots	tests/c6/found_city/found_city.cpp test_territory	implemented	Uses supplied ordered buyable plot candidates.
@@ -67,9 +69,13 @@ rva	implementation	test	status	limits
 0x2881db0	c6::found_city::World::AnnexPlot(Record&, Id)	tests/c6/found_city/found_city.cpp test_culture_acquisitions	implemented	Resolves the live plot location and delegates to coordinate annexation. Invalid indices throw locally.
 0x28826f0	c6::found_city::World::AcquireRingPlot	tests/c6/found_city/found_city.cpp test_territory	implemented	-
 0x2882a00	c6::found_city::World::AnnexFailure	tests/c6/found_city/found_city.cpp test_annex_transition	implemented	Air notification subscriber supplied.
+0x2894370	c6::found_city::Record::IsKindOf	tests/c6/found_city/found_city.cpp test_placement	implemented	Type zero.
+0x2894380	c6::found_city::Record::IsFinalKindOf	tests/c6/found_city/found_city.cpp test_placement	implemented	Type zero.
 0x2894390	c6::found_city::World::Initialize	tests/c6/found_city/found_city.cpp test_initialize, test_rules	implemented	Bind plot yield rules and transfer state. Optional city build component creation and initialization supplied.
 0x2894da0	c6::found_city::World::SetAsCapital	tests/c6/found_city/found_city.cpp test_placement, test_instance_events	implemented	Signal and report subscribers supplied.
 0x2898760	c6::found_city::World::HasDistrict	tests/c6/found_city/found_city.cpp test_placement_effects	implemented	District roster at the city location. Fallback uses ordinary center completion.
+0x28bcf00	c6::found_city::World::PlacementParameters::PlacementParameters(const PlotCoord&)	tests/c6/found_city/found_city.cpp test_placement	implemented	Copy both coordinates.
+0x28bcfb0	c6::found_city::Record::GetAutoArchive	tests/c6/found_city/found_city.cpp test_city_archive	implemented	Simulator stores the city archive on Record.
 0x28bd1c0	c6::found_city::World::Set(Record&, Id, Id, bool)	tests/c6/found_city/found_city.cpp test_placement, test_placement_effects, test_opening	implemented	Bind placement, terrain, appeal, visibility and production. Send city-added through reporting before population and appeal. Expulsion, AI and other reports supplied.
 0x28bd7a0	c6::found_city::World::IsValidLocation	tests/c6/found_city/found_city.cpp test_location	implemented	-
 0x28bda20	c6::found_city::World::IsValidFoundLocation(Id, Id, Id)	tests/c6/found_city/found_city.cpp test_location	implemented	-
@@ -90,8 +96,9 @@ rva	implementation	test	status	limits
 0x2a42620	c6::found_city::Plot::SetPlotYieldEffect	tests/c6/found_city/found_city.cpp test_attributes	implemented	-
 0x2a42630	c6::found_city::Plot::SetWorkingCity	tests/c6/found_city/found_city.cpp test_ownership	implemented	Working player follows current owner.
 0x2a58e10	c6::found_city::World::Create(Id, const Parameters&)	tests/c6/found_city/found_city.cpp test_rules, test_city_slots	implemented	Recycled slots. Optional city build component supplied.
-0x2a58ef0	c6::found_city::World::Create(Id, const Parameters&, PlotCoord, bool)	tests/c6/found_city/found_city.cpp test_placement, test_yield_collections, test_second, test_founding_names	implemented	Optional NameManager binding, supplied signals and identity context. Failure uses transfer-mode destruction or placement removal without bound transfer state.
+0x2a58ef0	c6::found_city::World::Create(Id, const Parameters&, const PlacementParameters&, bool)	tests/c6/found_city/found_city.cpp test_placement, test_yield_collections, test_second, test_founding_names	implemented	Optional NameManager binding, supplied signals and identity context. Failure uses transfer-mode destruction or placement removal without bound transfer state.
 0x2a59150	c6::found_city::World::AddPalace	tests/c6/found_city/found_city.cpp test_placement, test_placement_effects	implemented	Live building definitions and queue. Ordinary completion inputs when only capital flags are supplied.
+0x2a59720	c6::found_city::World::Create(Id, const Parameters&, Id, Id, const PlacementParameters*)	tests/c6/found_city/found_city.cpp test_placement	implemented	Copy optional placement before replacing coordinates and calling Create with transfer false.
 0x2a59a90	c6::found_city::World::GetOriginalCapitalCity	tests/c6/found_city/found_city.cpp test_rules	implemented	Supplied ever-alive player list.
 0x2a5c640	c6::found_city::Player::Add	tests/c6/found_city/found_city.cpp test_city_slots	implemented	City records constructed in stable map nodes. World maintains the slot-ordered city list.
 0x2a5c7a0	c6::found_city::World::Set(Record&, PlotCoord, bool)	tests/c6/found_city/found_city.cpp test_placement	implemented	-
@@ -120,9 +127,10 @@ rva	implementation	test	status	limits
 0x2bd57d0	c6::found_city::World::FindCityWithinMinimumDistanceToCity	tests/c6/found_city/found_city.cpp test_location	implemented	-
 0x2bf1580	c6::found_city::World::CanSetOriginalCapital	tests/c6/found_city/found_city.cpp test_rules	implemented	-
 0x2c42bb0	c6::found_city::World::Remove	tests/c6/found_city/found_city.cpp test_removal, tests/c6/improvement_entry.cpp live_sight	implemented	Subscriber receives event ID, unit and prior location. No wire serialization.
+0x2d9e140	c6::found_city::FoundCity::GetOperationType	tests/c6/found_city/found_city.cpp test_opening	implemented	Explicit live operation registry.
 0x2d9e170	c6::found_city::FoundCity::FoundCity	tests/c6/found_city/found_city.cpp test_preview	implemented	-
 0x2d9e1a0	c6::found_city::FoundCity::CanStart	tests/c6/found_city/found_city.cpp test_preview, test_opening	implemented	FoundCity and feature definition flags supplied. Optional preview result.
 0x2d9e2b0	c6::found_city::FoundCity::Start	tests/c6/found_city/found_city.cpp test_founding_reports, test_second, test_opening	implemented	Roster and operation must refer to the same placed unit. Optional terrain and sight.
+0x2d9e6f0	c6::found_city::FoundCity::MakeRequest	tests/c6/found_city/found_city.cpp test_opening	implemented	Unused UnitID omitted. Registered handler supplies type and parameter lifetime. Only these two request fields change.
 0x2d9e790	c6::found_city::FoundCity::GetOperationHash	tests/c6/found_city/found_city.cpp test_preview	implemented	-
 0x2d9e7a0	c6::initialization::GrantPlayer::IsSettlingDisabled	tests/c6/found_city/found_city.cpp test_preview	implemented	-
-0x28bcfb0	c6::found_city::Record::GetAutoArchive	tests/c6/found_city/found_city.cpp test_city_archive	implemented	Simulator stores the city archive on Record.

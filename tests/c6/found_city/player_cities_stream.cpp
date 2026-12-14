@@ -1,3 +1,4 @@
+#include "GameCore/City/Manager.hpp"
 #include "c6/found_city/player_cities_stream.hpp"
 #include "c6/city_commands.hpp"
 #include "c6/player_operations/roster_lifetime.hpp"
@@ -155,6 +156,87 @@ struct Fixture : init::Effects, religion::Effects, religion::FaithEffects, movem
         return 0;
     }
 };
+
+void archive_city() {
+    using GameCore::City::Manager;
+    constexpr Hash id = 0x90003;
+    constexpr NotificationTarget target{0, 2, id};
+    FAutoArchiveHeader header{target.GetBits(), "City", 2};
+    Fixture source;
+    auto& city = source.add(id);
+    auto& codec = source.city;
+    city.city.growth.food_q8 = 3456;
+    city.turn.culture.stored_q8 = 678;
+    city.properties[0x81234567].Set(13);
+    relics::Buildings works{city.identity, city.buildings};
+    CityStream::State state{city, source.transfer.state(city), works};
+
+    // Full archive in registration order, with distinctive adjacent fields
+    // and a stale inner archive ID that PostAutoArchiveCreate must replace.
+    std::ostringstream out;
+    const auto put = [&](auto... values) { (message_stream::Write(out, values), ...); };
+    put(NotificationTarget{0, 2, 7}, std::uint8_t{2});
+    codec.Write(out, std::string("City"));
+    put(id, city.GetLocation(), 0, 4);
+    message_stream::WriteAttributes(out, city.attributes, city.attribute_arrays);
+    message_stream::WriteProperties(out, city.properties, message_stream::PropertyKeys::hashes);
+    put(false, 3, -1, none, 9, true, false, true, 0x61723064u, 3, -1, 27, true);
+    for (Id i = 0; i != 64; ++i) put(-i);
+    put(10, 11, 12, 13);
+    for (Id i = 1; i <= 13; ++i) put(1, yields[2], i);
+    put(0, 0, 0, 0, none, 5, 0, 0, 2, 384);
+    codec.Write(out, std::string("Harbor"));
+    codec.Write(out, city.gold);
+    codec.WriteGrowth(out, state);
+    codec.Write(out, city.turn.combat);
+    codec.Write(out, city.faith);
+    codec.Write(out, city.districts);
+    codec.WriteCulture(out, state);
+    codec.Write(out, city.citizens);
+    codec.WriteBuildings(out, state);
+    codec.WriteResources(out, city);
+    codec.Write(out, city.trade);
+    codec.production.Write(out, city.queue);
+    put(0x84563211u, 23, 2, 42, true, 1, yields[2], 22, 0, 1, -2, 1, yields[2], 39);
+    put(7, true, 1, 2);
+    codec.Write(out, city.turn.power);
+
+    Fixture f;
+    std::istringstream in(out.str() + "!");
+    FAutoArchiveHeader wrong{NotificationTarget{1, 2, id}.GetBits(), "City", 2};
+    check(!Manager::CreateCity(f.codec, wrong, in) && !f.roster.Size() && in.tellg() == 0,
+          "another player's archive is not consumed");
+    std::istringstream short_body(out.str().substr(0, 55));
+    rejects<std::runtime_error>([&] { Manager::CreateCity(f.codec, header, short_body); });
+    check(!f.roster.Size() && f.transfer.states[0].empty() && f.player.city_order.empty(),
+          "failed archive releases the unpublished slot and state");
+    auto* archive = Manager::CreateCity(f.codec, header, in);
+    auto* live = f.transfer.Find({0, id});
+    check(archive && live && archive == &live->GetAutoArchive() && archive->GetID() == target.GetBits() &&
+          archive->owner == live && in.get() == '!' && !f.roster.serial && f.roster.GetAtIndex(3) == live &&
+          f.player.city_order == Ids{id} && f.player.capital == city.GetLocation() &&
+          f.production.cities.size() == 1 && f.production.cities.front() == &live->queue,
+          "one live city, owner, production queue and archive");
+    const auto& flags = f.transfer.state(*live);
+    check(live->identity.original_owner == 4 && live->identity.owner_before_occupation == 3 &&
+          live->identity.occupied && flags.transferring && flags.activation.just_conquered_from == 3 &&
+          live->last_warmonger_penalty.back() == -63 && live->city.population == 9 &&
+          live->city.growth.food_q8 == 3456 && live->turn.culture.stored_q8 == 678 &&
+          live->properties.at(0x81234567).AsInt() == 13 && live->name == "Harbor" &&
+          live->GetAiController() == 0x84563211u && !live->HasCityBuildAI() && live->founded == 23,
+          "archive restores ownership, activation and components");
+    const auto& effect = live->yields->effects.at(2);
+    check(effect.change == 4 && live->per_unit[2] == 6 && effect.from_faith_percent == 9 &&
+          effect.project_q8 == 13 && live->plot_state.per_flood[2] == 22 && effect.powered_row_bonus == 39 &&
+          live->population_unit_created == Ids{-2} && live->prevent_melee == 2, "archive yield order and tail");
+    FAutoArchiveHeader stale{NotificationTarget{0, 2, 0x80003}.GetBits(), "City", 2};
+    std::istringstream again(out.str());
+    check(!Manager::CreateCity(f.codec, stale, again) && again.tellg() == 0 &&
+          Manager::CreateCity(f.codec, header, again) == archive && f.roster.Size() == 1 &&
+          f.transfer.Find({0, id}) == live && f.player.city_order == Ids{id},
+          "stale generation rejected and repeated restore keeps the existing slot");
+    f.no_draws();
+}
 
 void citizen_lifetime() {
     Fixture f;
@@ -984,6 +1066,7 @@ void archived(const std::filesystem::path& root) {
 } // namespace
 
 int main(int argc, char** argv) {
+    archive_city();
     citizen_lifetime();
     citizen_assignment();
     citizen_reset();

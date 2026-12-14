@@ -26,6 +26,7 @@ struct PlayerCitiesStream {
     CityStream::Hashes continents{};
     const tourism::Rules* tourism = nullptr;
 
+    found_city::Record* LoadArchive(std::uint32_t id, std::istream&) const;
     std::ostream& WritePair(std::ostream&, const Pair&) const;
     std::istream& ReadPair(std::istream&, Pair&) const;
     std::ostream& WriteContainer(std::ostream&) const;

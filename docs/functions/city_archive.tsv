@@ -1,0 +1,4 @@
+rva	implementation	test	status	limits	assembly
+0x2898780	c6::found_city::Record::PostAutoArchiveCreate	tests/c6/found_city/player_cities_stream.cpp archive_city	partial	Sets the archive ID from the loaded city. Unbound CityBuild only. AI manager lookup and back pointer pending.	inline
+0x28bc470	GameCore::City::Manager::CreateCity	tests/c6/found_city/player_cities_stream.cpp archive_city	partial	Owner-bound roster and 73 registered fields using Civ6 0x3c45a9a and 0x3c451aa. Synthetic archive only. Reject conflicting generations. No native sync manager, CityBuild reattachment or visual restoration.	inline
+0x28bc500	GameCore::City::Manager::DestroyCity	tests/c6/city_transfer/city_transfer.cpp transfer	implemented	Lookup by valid owner and full ID in the transfer world. Destroy with transfer true.	-

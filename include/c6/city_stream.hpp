@@ -30,6 +30,7 @@ struct CityStream {
 
     std::ostream& Write(std::ostream&, const State&) const;
     std::istream& Read(std::istream&, State&) const;
+    void LoadArchive(std::istream&, State&) const;
     void ResetCache(CityYields&) const;
     std::ostream& WriteCulture(std::ostream&, const State&) const;
     std::istream& ReadCulture(std::istream&, State&) const;

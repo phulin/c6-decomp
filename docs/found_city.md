@@ -334,3 +334,30 @@ temporary-subject path drops tracking without reversing the discarded data.
   change and a supplied callback. Terrain and builder behavior depends on
   their respective bindings. The simulator does not model allocation
   failure, native event serialization or RNG effects in missing subscribers.
+
+## Orders and archive notifications
+
+The typed Found City request at `0x2d9e6f0` resolves hash `0x5733ac6c`
+through the live registry. The incoming UnitID is unused. Only the runtime
+type and parameter handle change on success. The opening check submits this
+request to the settler's manager. At `0x2d9e448` Start constructs an invalid
+placement and then assigns the settler's coordinates. The coordinate overload
+at `0x2a59720` copies any placement input before overriding both coordinates
+and clearing the transfer argument.
+
+City Manager CreateCity at `0x28bc470` is a full archive notification.
+It uses CreateAt on the same recycled city roster as founding. The executable's
+FAutoArchive::load at `0x3c45a9a` reads the inner header (`0x3c451aa`) and
+walks the registered variables. CityStream::LoadArchive follows the 73
+registrations in the city constructor and reuses individual component codecs.
+The ordinary versioned city save has a different order. Cultural identity
+has an independent archive. PostAutoArchiveCreate sets the component ID from
+the loaded owner and object ID. DestroyCity at `0x28bc500` selects the full
+generation and runs transfer-mode destruction.
+
+The archive check uses synthetic bytes and checks alignment, state, repeated
+loads and roster ownership. The host refuses conflicting live generations and
+releases a new slot on a truncated stream. Reloads into existing slots are
+in-place and can be partially applied on stream failure. Native sync
+registration, AI component relinking and presentation remain outside this
+check. See the [archive records](functions/city_archive.tsv).

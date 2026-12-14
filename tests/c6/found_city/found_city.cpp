@@ -1,3 +1,4 @@
+#include "c6/unit_operations/unit_operations.hpp"
 #include "c6/found_city/found_city_effects.hpp"
 #include "c6/player_operations/roster_lifetime.hpp"
 #include "c6/modifiers/events/interfaces_objects.hpp"
@@ -797,10 +798,23 @@ void test_preview() {
 
 void test_opening() {
     Fixture f;
+    const unit_operations::Definitions definitions{{{ops::skip_hash}, {FoundCity::GetOperationHash()}}};
+    unit_operations::Registry registry{definitions};
+    ops::Request request{{command, 7, std::make_shared<unit_operations::SingleLocation>(), 43}, true, true};
+    std::weak_ptr<ops::Parameters> previous = request.parameters;
+    check(FoundCity::GetOperationType(registry) == -1 && !FoundCity::MakeRequest(registry, request) &&
+          request.runtime_id == command && previous.lock() == request.parameters, "unregistered founding");
+    check(FoundCity::Register(registry, f.w) && FoundCity::GetOperationType(registry) == 1 &&
+          FoundCity::MakeRequest(registry, request) && request.runtime_id == 1 &&
+          previous.expired() && !request.parameters && request.directive == 7 && request.flags == 43 &&
+          request.append && request.from_user, "registered request replaces only type and parameters");
+    registry.Bind(f.context);
+    request = {};
+    check(FoundCity::MakeRequest(registry, request), "opening request");
     auto manager = f.manager();
     check(manager.operations.location == center && manager.unit.remaining_q8 == 512 &&
           f.roster().units.at(next).operations.location == PlotCoord{17, 11}, "opening roster");
-    check(manager.Execute(ops::Request{{command}}) == ops::Result::started, "start operation");
+    check(manager.Execute(request) == ops::Result::started, "start operation");
     // Archived Linux small Found City, phases 1 and 4.
     check(manager.operations.IsDelayedDeath() && manager.operations.location == init::invalid &&
           manager.operations.timer == 1 && manager.unit.activity == ops::operation &&
@@ -959,6 +973,18 @@ void test_founding_names() {
 }
 
 void test_placement() {
+    {
+        Fixture xy;
+        World::PlacementParameters placement;
+        check(placement.m_kWhere == PlotCoord::Default(), "invalid default placement");
+        placement = World::PlacementParameters(second);
+        auto* city = xy.w.Create(0, {}, center.x, center.y, &placement);
+        check(city && city->GetLocation() == center && placement.m_kWhere == second &&
+              city->IsKindOf(0) && city->IsFinalKindOf(0) &&
+              !city->IsKindOf(1) && !city->IsFinalKindOf(UINT32_MAX), "placement override and city type");
+        check(!xy.w.Create(0, {}, center.x, center.y, nullptr) && xy.w.players.at(0).Size() == 1,
+              "occupied coordinate removes rejected city only");
+    }
     Fixture f;
     auto& w = f.w;
     w.eras[0] = {2, 3, 4, 5, 6, 7, 0};
@@ -2278,20 +2304,14 @@ int main() {
 
 // XP2 test 0x1fcd170 Instance::GetCityBuildAI
 // XP2 test 0x1fe4b70 Instance::SetCityBuildAI
-// XP2 test 0x20214b0 Instance::GetAiController
 // XP2 test 0x21274c0 Instance::EditCityBuildAI
 // XP2 test 0x2894350 Instance::~Instance
-// XP2 test 0x2894370 Instance::IsKindOf
-// XP2 test 0x2894380 Instance::IsFinalKindOf
 // XP2 test 0x2894b30 Instance::GetName
 // XP2 test 0x2894b40 Instance::GetLocalizedName
 // XP2 test 0x2894c30 Instance::SetLocalizedName
 // XP2 test 0x2898500 Instance::RestoreVisualState
 // XP2 test 0x2898630 Instance::RestoreVisibility
-// XP2 test 0x2898780 Instance::PostAutoArchiveCreate
 
-// XP2 test 0x263d9b0 Parameters::Parameters
-// XP2 test 0x28bcf00 Parameters::Parameters
 
 // XP2 test 0x28b2d10 Resources::operator=
 // XP2 test 0x28c6740 Resources::~Resources
@@ -2303,6 +2323,3 @@ int main() {
 // XP2 test 0x27bbbf0 CityAttributes::CityAttributes
 
 // XP2 test 0x2882f80 ExpelOptions::~ExpelOptions
-
-// XP2 test 0x2d9e140 FoundCity::GetOperationType
-// XP2 test 0x2d9e6f0 FoundCity::MakeRequest

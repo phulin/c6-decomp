@@ -1,6 +1,16 @@
 #include "GameCore/City/Manager.hpp"
 
+#include "c6/found_city/player_cities_stream.hpp"
+
 namespace GameCore::City {
+namespace {
+::c6::NotificationTarget component(const ::c6::FAutoArchiveHeader& header) {
+    const auto bits = header.GetID();
+    return {static_cast<std::int16_t>(bits), static_cast<std::int16_t>(bits >> 16),
+            static_cast<std::uint32_t>(bits >> 32)};
+}
+} // namespace
+
 
 // XP2 pending 0x28ba220
 unsigned int Manager::GetNumOriginalAICities(bool neverHuman) {
@@ -107,8 +117,8 @@ unsigned int Manager::GetNumOriginalAICities(bool neverHuman) {
     xp2::unimplemented(0x28ba220);
 }
 
-// XP2 pending 0x28bc470
-::c6::FAutoArchive * Manager::CreateCity(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+// Linux XP2 RVA 0x28bc470
+::c6::FAutoArchive* Manager::CreateCity(const ::c6::PlayerCitiesStream& stream, const ::c6::FAutoArchiveHeader& header, std::istream& data) {
     /* XP2 assembly
     0x28bc470: push   r15
     0x28bc472: push   r14
@@ -154,34 +164,22 @@ unsigned int Manager::GetNumOriginalAICities(bool neverHuman) {
     0x28bc4fb: pop    r15
     0x28bc4fd: ret
     */
-    xp2::unimplemented(0x28bc470);
+    const auto key = component(header);
+    if (!key.IsValid() || key.GetPlayer() != stream.overrides.owner) return nullptr;
+    auto* city = stream.LoadArchive(key.GetID(), data);
+    if (!city) return nullptr;
+    city->PostAutoArchiveCreate();
+    return &city->GetAutoArchive();
 }
 
-// XP2 pending 0x28bc500
-bool Manager::DestroyCity(::c6::FAutoArchiveHeader & destroyArchive) {
-    /* XP2 assembly
-    0x28bc500: push   rbx
-    0x28bc501: sub    rsp,0x10
-    0x28bc505: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x28bc50a: lea    rbx,[rsp+0x8]
-    0x28bc50f: mov    rdi,rbx
-    0x28bc512: mov    rsi,rax
-    0x28bc515: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x28bc51a: mov    rdi,rbx
-    0x28bc51d: call   1f70cd0 <GameCore::City::CManager::EditCity(GameCore::Player::ComponentID const&)@plt>
-    0x28bc522: test   rax,rax
-    0x28bc525: je     28bc538
-    0x28bc527: mov    esi,0x1
-    0x28bc52c: mov    rdi,rax
-    0x28bc52f: call   1e26060 <GameCore::City::Manager::Destroy(GameCore::City::Instance*, bool)@plt>
-    0x28bc534: mov    al,0x1
-    0x28bc536: jmp    28bc53a
-    0x28bc538: xor    eax,eax
-    0x28bc53a: add    rsp,0x10
-    0x28bc53e: pop    rbx
-    0x28bc53f: ret
-    */
-    xp2::unimplemented(0x28bc500);
+// Linux XP2 RVA 0x28bc500
+bool Manager::DestroyCity(::c6::city_transfer::World& world, const ::c6::FAutoArchiveHeader& header) {
+    const auto key = component(header);
+    if (!key.IsValid()) return false;
+    auto* city = world.Find({key.GetPlayer(), key.GetID()});
+    if (!city) return false;
+    world.Destroy(city, true);
+    return true;
 }
 
 // XP2 pending 0x28bc600

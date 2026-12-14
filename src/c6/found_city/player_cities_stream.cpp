@@ -222,8 +222,35 @@ std::ostream& PlayerCitiesStream::WriteContainer(std::ostream& out) const {
 }
 
 namespace {
+found_city::CityConstruction construction(const Bindings& b, const CityStream& city) {
+    const auto& catalog = city.production;
+    return {&b.world, b.world.yield_rules,
+        {catalog.buildings.rows.size(), catalog.units.rows.size(), catalog.districts.rows.size(),
+         catalog.projects.rows.size(), catalog.features.size()},
+        city.prerequisites, city.yields.size(), b.overrides.world.rules.start};
+}
+
+void publish_cities(const Bindings& b) {
+    auto& roster = b.roster;
+    roster.production = b.rules.buildings;
+    roster.RefreshQueues();
+    b.player.city_order.clear();
+    b.player.capital.reset();
+    for (auto& [id, r] : roster.cities) {
+        b.player.city_order.push_back(Id(id));
+        if (r.IsCapital()) b.player.capital = r.GetLocation();
+        if (auto* rules = b.world.yield_rules) {
+            auto& views = rules->cities;
+            auto view = std::ranges::find(views, r.key, &plot_yield::CityState::key);
+            if (view == views.end()) views.push_back(r.plot_state);
+            else *view = r.plot_state;
+        }
+    }
+    b.overrides.world.RefreshViews();
+}
+
 void load_city(std::istream& in, const PlayerCitiesStream& stream, const Bindings& b,
-               found_city::Record& record, city_transfer::State& transfer) {
+               found_city::Record& record, city_transfer::State& transfer, bool archive = false) {
     auto* plots = b.world.yield_rules;
     if (!plots || &plots->map != &stream.city.production.map)
         throw std::logic_error("city load requires the live map and plot yield rules");
@@ -290,7 +317,8 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
             saved.tourism.emplace(tourism::City{record, *stream.tourism, &works});
     }
     rates.great_work_source = stream.tourism ? &*saved.tourism : nullptr;
-    stream.city.Read(in, state);
+    if (archive) stream.city.LoadArchive(in, state);
+    else stream.city.Read(in, state);
     if (!external) saved.production.city_id = record.key.id;
     saved.work.center = districts.center = record.plot_state.center;
     districts.districts.clear();
@@ -325,6 +353,29 @@ void release_city_views(const Bindings& b) {
     }
 }
 } // namespace
+
+// CreateAt addresses a slot without consuming a generation. Never overwrite a
+// different live generation through a stale archive notification.
+found_city::Record* PlayerCitiesStream::LoadArchive(Hash id, std::istream& in) const {
+    const Bindings b(overrides);
+    auto& roster = b.roster;
+    const auto* previous = roster.GetAtIndex(Id(id & 0xffff));
+    if (previous && previous->key.id != id) return nullptr;
+    auto* record = roster.CreateAt(id, b.world.grants.State(overrides.owner).religion, construction(b, city));
+    if (!record) return nullptr;
+    auto& states = overrides.world.states.at(overrides.owner);
+    try {
+        load_city(in, *this, b, *record, states[id], true);
+    } catch (...) {
+        if (!previous) {
+            roster.Remove(id);
+            states.erase(id);
+        }
+        throw;
+    }
+    publish_cities(b);
+    return record;
+}
 
 // Linux XP2 RVA 0x2a5baa0
 std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
@@ -362,11 +413,7 @@ std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
         next.peak_slot = roster.peak_slot;
         next.serial = roster.serial;
     }
-    const auto& catalog = city.production;
-    const found_city::CityConstruction context{&b.world, b.world.yield_rules,
-        {catalog.buildings.rows.size(), catalog.units.rows.size(), catalog.districts.rows.size(),
-         catalog.projects.rows.size(), catalog.features.size()},
-        city.prerequisites, city.yields.size(), world.rules.start};
+    const auto context = construction(b, city);
     std::vector<bool> used(capacity);
     for (Hash n = 0; n < count; ++n) {
         const auto slot = take<Hash>(in);
@@ -404,21 +451,7 @@ std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
         roster.serial = next.serial;
         roster.free_slots.swap(next.free_slots);
     }
-    roster.production = b.rules.buildings;
-    roster.RefreshQueues();
-    b.player.city_order.clear();
-    b.player.capital.reset();
-    for (auto& [id, r] : roster.cities) {
-        b.player.city_order.push_back(Id(id));
-        if (r.IsCapital()) b.player.capital = r.GetLocation();
-        if (auto* rules = b.world.yield_rules) {
-            auto& views = rules->cities;
-            auto view = std::ranges::find(views, r.key, &plot_yield::CityState::key);
-            if (view == views.end()) views.push_back(r.plot_state);
-            else *view = r.plot_state;
-        }
-    }
-    world.RefreshViews();
+    publish_cities(b);
     return in;
 }
 

@@ -1,5 +1,5 @@
 #include "GameCore/Reporting/Event/functions.hpp"
-#include "GameCore/Player/UnitID.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/initialization/player_events.hpp"
@@ -1724,8 +1724,21 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     return true;
 }
 
-// Linux XP2 RVA 0x2a58ef0
 Record* World::Create(Id owner, const Parameters& params, PlotCoord location, bool transfer) {
+    return Create(owner, params, PlacementParameters(location), transfer);
+}
+
+// Linux XP2 RVA 0x2a59720
+Record* World::Create(Id owner, const Parameters& params, Id x, Id y, const PlacementParameters* source) {
+    PlacementParameters placement;
+    if (source) placement = *source;
+    placement.m_kWhere = PlotCoord::FromXY(x, y);
+    return Create(owner, params, placement, false);
+}
+
+// Linux XP2 RVA 0x2a58ef0
+Record* World::Create(Id owner, const Parameters& params, const PlacementParameters& placement, bool transfer) {
+    const auto location = placement.m_kWhere;
     auto* city = Create(owner, params);
     if (!city) return nullptr;
     std::string name = params.name;
@@ -1931,11 +1944,13 @@ void FoundCity::Start(skip_turn::Manager& manager, const skip_turn::Node&,
     manager.Send({Event::started, hash, 0});
     const auto majority = player.religion.GetReligionInMajorityOfCities(world.religions);
     Parameters params;
+    World::PlacementParameters placement;
+    placement.m_kWhere = unit.operations.location;
     params.original_owner = owner;
     params.capital = world.players[owner].cities.empty();
     params.original_capital = params.capital && world.CanSetOriginalCapital(owner);
     params.transfer = 0x61723064;
-    auto* city = world.Create(owner, params, unit.operations.location, false);
+    auto* city = world.Create(owner, params, placement, false);
     if (majority != religion::none && world.religions.GetReligion(majority) &&
         world.auto_spread.contains(majority) && city) {
         const auto needed = city->faith.PressureNeededForMajority(majority);
@@ -1985,14 +2000,8 @@ void Record::SetCityBuildAI(GameCore::AI::CityBuild * ai) {
     ::xp2::unimplemented(0x1fe4b70);
 }
 
-// XP2 pending 0x20214b0
-GameCore::IDType Record::GetAiController() const {
-    /* XP2 assembly
-    0x20214b0: mov    eax,DWORD PTR [rdi+0x14c0]
-    0x20214b6: ret
-    */
-    ::xp2::unimplemented(0x20214b0);
-}
+// Linux XP2 RVA 0x20214b0
+Hash Record::GetAiController() const { return controller_id; }
 
 // XP2 pending 0x21274c0
 GameCore::AI::CityBuild & Record::EditCityBuildAI() {
@@ -2026,25 +2035,11 @@ void Record::Destruct() {
     ::xp2::unimplemented(0x2894350);
 }
 
-// XP2 pending 0x2894370
-bool Record::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2894370: test   esi,esi
-    0x2894372: sete   al
-    0x2894375: ret
-    */
-    ::xp2::unimplemented(0x2894370);
-}
+// Linux XP2 RVA 0x2894370
+bool Record::IsKindOf(unsigned int type) const { return type == 0; }
 
-// XP2 pending 0x2894380
-bool Record::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2894380: test   esi,esi
-    0x2894382: sete   al
-    0x2894385: ret
-    */
-    ::xp2::unimplemented(0x2894380);
-}
+// Linux XP2 RVA 0x2894380
+bool Record::IsFinalKindOf(unsigned int type) const { return type == 0; }
 
 // XP2 pending 0x2894b30
 const char * Record::GetName() const {
@@ -2293,7 +2288,7 @@ bool Record::RestoreVisibility() {
     ::xp2::unimplemented(0x2898630);
 }
 
-// XP2 pending 0x2898780
+// Linux XP2 RVA 0x2898780
 void Record::PostAutoArchiveCreate() {
     /* XP2 assembly
     0x2898780: push   r15
@@ -2328,7 +2323,9 @@ void Record::PostAutoArchiveCreate() {
     0x28987ee: pop    r15
     0x28987f0: ret
     */
-    ::xp2::unimplemented(0x2898780);
+    archive.SetID(GetComponentID().GetBits());
+    // City build components are loaded independently. An ID alone is not a binding.
+    has_city_build_ai = false;
 }
 
 // Linux XP2 RVA 0x28bcfb0
@@ -2340,21 +2337,11 @@ FAutoArchive& Record::GetAutoArchive() {
 
 namespace c6::found_city {
 
-// XP2 pending 0x263d9b0
-World::PlacementParameters::PlacementParameters() {
-    /* XP2 assembly
-    0x263d9b0: jmp    1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    */
-    ::xp2::unimplemented(0x263d9b0);
-}
+// Linux XP2 RVA 0x263d9b0
+World::PlacementParameters::PlacementParameters() : m_kWhere(PlotCoord::Default()) {}
 
-// XP2 pending 0x28bcf00
-World::PlacementParameters::PlacementParameters(const GameCore::PlotCoord & kWhere) {
-    /* XP2 assembly
-    0x28bcf00: jmp    1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    */
-    ::xp2::unimplemented(0x28bcf00);
-}
+// Linux XP2 RVA 0x28bcf00
+World::PlacementParameters::PlacementParameters(const PlotCoord& where) : m_kWhere(PlotCoord::Copy(where)) {}
 
 } // namespace c6::found_city
 
@@ -2641,76 +2628,19 @@ void ExpelOptions::Destruct() {
 
 namespace c6::found_city {
 
-// XP2 pending 0x2d9e140
-GameCore::UnitOperationTypes FoundCity::GetOperationType() {
-    /* XP2 assembly
-    0x2d9e140: push   r14
-    0x2d9e142: push   rbx
-    0x2d9e143: push   rax
-    0x2d9e144: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
-    0x2d9e149: mov    rbx,rax
-    0x2d9e14c: mov    rax,QWORD PTR [rbx]
-    0x2d9e14f: mov    r14,QWORD PTR [rax+0xa0]
-    0x2d9e156: call   1e2c6f0 <GameCore::Unit::Operations::FoundCity::GetOperationHash()@plt>
-    0x2d9e15b: mov    rdi,rbx
-    0x2d9e15e: mov    esi,eax
-    0x2d9e160: mov    rax,r14
-    0x2d9e163: add    rsp,0x8
-    0x2d9e167: pop    rbx
-    0x2d9e168: pop    r14
-    0x2d9e16a: jmp    rax
-    */
-    ::xp2::unimplemented(0x2d9e140);
+// Linux XP2 RVA 0x2d9e140
+Id FoundCity::GetOperationType(const unit_operations::Registry& registry) {
+    return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
-// XP2 pending 0x2d9e6f0
-bool FoundCity::MakeRequest(const GameCore::Player::UnitID kWho, GameCore::Unit::Operations::Request * pkRequest) {
-    /* XP2 assembly
-    0x2d9e6f0: push   r15
-    0x2d9e6f2: push   r14
-    0x2d9e6f4: push   rbx
-    0x2d9e6f5: sub    rsp,0x20
-    0x2d9e6f9: mov    r14,rsi
-    0x2d9e6fc: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
-    0x2d9e701: mov    rcx,QWORD PTR [rax]
-    0x2d9e704: mov    esi,0x5733ac6c
-    0x2d9e709: mov    rdi,rax
-    0x2d9e70c: call   QWORD PTR [rcx+0x98]
-    0x2d9e712: mov    rbx,rax
-    0x2d9e715: test   rbx,rbx
-    0x2d9e718: je     2d9e777
-    0x2d9e71a: mov    rdi,rbx
-    0x2d9e71d: call   1e4b880 <GameCore::Unit::Operations::BaseHandler::GetType() const@plt>
-    0x2d9e722: mov    DWORD PTR [r14],eax
-    0x2d9e725: mov    rax,QWORD PTR [rbx]
-    0x2d9e728: mov    r15,rsp
-    0x2d9e72b: mov    rdi,r15
-    0x2d9e72e: mov    rsi,rbx
-    0x2d9e731: call   QWORD PTR [rax+0x80]
-    0x2d9e737: mov    rax,QWORD PTR [rsp]
-    0x2d9e73b: mov    rcx,QWORD PTR [rsp+0x8]
-    0x2d9e740: xorps  xmm0,xmm0
-    0x2d9e743: movaps XMMWORD PTR [rsp],xmm0
-    0x2d9e747: mov    rdx,QWORD PTR [r14+0x8]
-    0x2d9e74b: mov    QWORD PTR [rsp+0x10],rdx
-    0x2d9e750: mov    QWORD PTR [r14+0x8],rax
-    0x2d9e754: mov    rax,QWORD PTR [r14+0x10]
-    0x2d9e758: mov    QWORD PTR [rsp+0x18],rax
-    0x2d9e75d: mov    QWORD PTR [r14+0x10],rcx
-    0x2d9e761: lea    rdi,[rsp+0x10]
-    0x2d9e766: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
-    0x2d9e76b: mov    rdi,r15
-    0x2d9e76e: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
-    0x2d9e773: mov    al,0x1
-    0x2d9e775: jmp    2d9e779
-    0x2d9e777: xor    eax,eax
-    0x2d9e779: add    rsp,0x20
-    0x2d9e77d: pop    rbx
-    0x2d9e77e: pop    r14
-    0x2d9e780: pop    r15
-    0x2d9e782: ret
-    */
-    ::xp2::unimplemented(0x2d9e6f0);
+// Linux XP2 RVA 0x2d9e6f0
+bool FoundCity::MakeRequest(const unit_operations::Registry& registry, skip_turn::Request& request) {
+    // XP2 never reads kWho. Only the type and shared parameter handle change.
+    const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
+    if (!handler) return false;
+    request.runtime_id = handler->GetType();
+    request.parameters = handler->MakeParameters();
+    return true;
 }
 
 // Linux XP2 RVA 0x2d9e7c0

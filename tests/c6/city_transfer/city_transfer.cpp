@@ -1,3 +1,4 @@
+#include "GameCore/City/Manager.hpp"
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/city_transfer/building_overrides.hpp"
 #include "c6/requirements/conquest.hpp"
@@ -603,7 +604,12 @@ void transfer() {
     catch (const std::invalid_argument&) { refused = true; }
     check(refused && w.Find(created->key) == created, "unsupported path fails before removal");
     w.Destroy(nullptr);
-    w.Destroy(created);
+    const auto header = created->GetAutoArchive().getHeader();
+    const FAutoArchiveHeader stale{NotificationTarget{1, 2, 65537}.GetBits(), "City", 2};
+    check(header.GetID() == NotificationTarget{1, 2, 131073}.GetBits() &&
+          !GameCore::City::Manager::DestroyCity(w, stale) && w.Find(created->key) == created &&
+          GameCore::City::Manager::DestroyCity(w, header) &&
+          !GameCore::City::Manager::DestroyCity(w, header), "destroy only the transferred generation once");
     check(!w.Find({1, 131073}) && !w.pressure.at(center) && !a.purchased &&
           f.religions.ever_alive_cities.size() == 2, "transfer teardown");
 }
