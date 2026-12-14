@@ -29,27 +29,9 @@ void GovernorModifiers::SetModifierId(const char * modifierId) {
 // Linux XP2 RVA 0x2236c60
 GovernorModifiers::GovernorModifiers() = default;
 
-// XP2 pending 0x2236cc0
-void GovernorModifiers::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2236cc0: mov    DWORD PTR [rdi+0x10],esi
-    0x2236cc3: ret
-    */
-    xp2::unimplemented(0x2236cc0);
-}
-
 // Linux XP2 RVA 0x227c8a0
 // Linux XP2 RVA 0x227c8d0
 GovernorModifiers::~GovernorModifiers() = default;
-
-// XP2 pending 0x22d58b0
-void GovernorModifiers::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d58b0: mov    DWORD PTR [rdi+0x14],esi
-    0x22d58b3: ret
-    */
-    xp2::unimplemented(0x22d58b0);
-}
 
 // XP2 pending 0x231c5c0
 void GovernorModifiers::ResolveProperties(Database::IDatabaseQuery1 * db) {

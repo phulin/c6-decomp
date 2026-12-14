@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21d5610
-const GameCore::Definition::Unit * UnitUpgrade::GetUnitReference() const {
-    /* XP2 assembly
-    0x21d5610: mov    rax,QWORD PTR [rdi+0x30]
-    0x21d5614: ret
-    */
-    ::xp2::unimplemented(0x21d5610);
-}
-
 // XP2 pending 0x221e250
 void UnitUpgrade::SetUnit(const char * unit) {
     /* XP2 assembly
@@ -83,15 +74,6 @@ void UnitUpgrade::Construct() {
     ::xp2::unimplemented(0x2276d40);
 }
 
-// XP2 pending 0x2276da0
-void UnitUpgrade::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2276da0: mov    DWORD PTR [rdi+0x10],esi
-    0x2276da3: ret
-    */
-    ::xp2::unimplemented(0x2276da0);
-}
-
 // XP2 pending 0x2281a40
 // XP2 pending 0x2281a70
 void UnitUpgrade::Destruct() {
@@ -120,48 +102,12 @@ void UnitUpgrade::Destruct() {
     ::xp2::unimplemented(0x2281a40);
 }
 
-// XP2 pending 0x2316d60
-void UnitUpgrade::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2316d60: mov    DWORD PTR [rdi+0x14],esi
-    0x2316d63: ret
-    */
-    ::xp2::unimplemented(0x2316d60);
-}
-
 // XP2 pending 0x231f230
 void UnitUpgrade::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
     0x231f230: ret
     */
     ::xp2::unimplemented(0x231f230);
-}
-
-// XP2 pending 0x2323c80
-int32_t UnitUpgrade::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2323c80: mov    eax,DWORD PTR [rdi+0x10]
-    0x2323c83: ret
-    */
-    ::xp2::unimplemented(0x2323c80);
-}
-
-// XP2 pending 0x2325720
-void UnitUpgrade::SetUnitReference(const GameCore::Definition::Unit * unitReference) {
-    /* XP2 assembly
-    0x2325720: mov    QWORD PTR [rdi+0x30],rsi
-    0x2325724: ret
-    */
-    ::xp2::unimplemented(0x2325720);
-}
-
-// XP2 pending 0x2325750
-void UnitUpgrade::SetUpgradeUnitReference(const GameCore::Definition::Unit * upgradeUnitReference) {
-    /* XP2 assembly
-    0x2325750: mov    QWORD PTR [rdi+0x38],rsi
-    0x2325754: ret
-    */
-    ::xp2::unimplemented(0x2325750);
 }
 
 } // namespace GameCore::Definition

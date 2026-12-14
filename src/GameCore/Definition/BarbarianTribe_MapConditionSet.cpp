@@ -86,63 +86,9 @@ void BarbarianTribe_MapConditionSet::SetTribeType(const char * tribeType) {
 // Linux XP2 RVA 0x2222b50
 BarbarianTribe_MapConditionSet::BarbarianTribe_MapConditionSet() = default;
 
-// XP2 pending 0x2222bd0
-void BarbarianTribe_MapConditionSet::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2222bd0: mov    DWORD PTR [rdi+0x10],esi
-    0x2222bd3: ret
-    */
-    xp2::unimplemented(0x2222bd0);
-}
-
-// XP2 pending 0x2222be0
-void BarbarianTribe_MapConditionSet::SetPriority(int32_t priority) {
-    /* XP2 assembly
-    0x2222be0: mov    DWORD PTR [rdi+0x24],esi
-    0x2222be3: ret
-    */
-    xp2::unimplemented(0x2222be0);
-}
-
 // Linux XP2 RVA 0x2278a70
 // Linux XP2 RVA 0x2278ab0
 BarbarianTribe_MapConditionSet::~BarbarianTribe_MapConditionSet() = default;
-
-// XP2 pending 0x2283c90
-int32_t BarbarianTribe_MapConditionSet::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2283c90: mov    eax,DWORD PTR [rdi+0x10]
-    0x2283c93: ret
-    */
-    xp2::unimplemented(0x2283c90);
-}
-
-// XP2 pending 0x2283cf0
-void BarbarianTribe_MapConditionSet::SetTribeTypeReference(const GameCore::Definition::BarbarianTribe * tribeTypeReference) {
-    /* XP2 assembly
-    0x2283cf0: mov    QWORD PTR [rdi+0x40],rsi
-    0x2283cf4: ret
-    */
-    xp2::unimplemented(0x2283cf0);
-}
-
-// XP2 pending 0x22acf20
-void BarbarianTribe_MapConditionSet::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22acf20: mov    DWORD PTR [rdi+0x14],esi
-    0x22acf23: ret
-    */
-    xp2::unimplemented(0x22acf20);
-}
-
-// XP2 pending 0x22ad450
-uint32_t BarbarianTribe_MapConditionSet::GetTypeHash() const {
-    /* XP2 assembly
-    0x22ad450: mov    eax,DWORD PTR [rdi+0x18]
-    0x22ad453: ret
-    */
-    xp2::unimplemented(0x22ad450);
-}
 
 // XP2 pending 0x231ad80
 void BarbarianTribe_MapConditionSet::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
@@ -171,33 +117,6 @@ const char * BarbarianTribe_MapConditionSet::GetTypeName() const {
     0x231adb4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     xp2::unimplemented(0x231adb0);
-}
-
-// XP2 pending 0x263cfd0
-uint32_t BarbarianTribe_MapConditionSet::GetTribeTypeHash() const {
-    /* XP2 assembly
-    0x263cfd0: mov    eax,DWORD PTR [rdi+0x20]
-    0x263cfd3: ret
-    */
-    xp2::unimplemented(0x263cfd0);
-}
-
-// XP2 pending 0x263cfe0
-int32_t BarbarianTribe_MapConditionSet::GetPriority() const {
-    /* XP2 assembly
-    0x263cfe0: mov    eax,DWORD PTR [rdi+0x24]
-    0x263cfe3: ret
-    */
-    xp2::unimplemented(0x263cfe0);
-}
-
-// XP2 pending 0x263d020
-uint32_t BarbarianTribe_MapConditionSet::GetMapConditionSetTypeHash() const {
-    /* XP2 assembly
-    0x263d020: mov    eax,DWORD PTR [rdi+0x18]
-    0x263d023: ret
-    */
-    xp2::unimplemented(0x263d020);
 }
 
 } // namespace GameCore::Definition

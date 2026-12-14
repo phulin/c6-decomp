@@ -109,15 +109,6 @@ void Policy_GovernmentExclusive_XP2::Construct() {
     ::xp2::unimplemented(0x2241c20);
 }
 
-// XP2 pending 0x2241c80
-void Policy_GovernmentExclusive_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2241c80: mov    DWORD PTR [rdi+0x10],esi
-    0x2241c83: ret
-    */
-    ::xp2::unimplemented(0x2241c80);
-}
-
 // XP2 pending 0x227e990
 // XP2 pending 0x227e9c0
 void Policy_GovernmentExclusive_XP2::Destruct() {
@@ -144,15 +135,6 @@ void Policy_GovernmentExclusive_XP2::Destruct() {
     0x227e9cd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e990);
-}
-
-// XP2 pending 0x22f0010
-void Policy_GovernmentExclusive_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f0010: mov    DWORD PTR [rdi+0x14],esi
-    0x22f0013: ret
-    */
-    ::xp2::unimplemented(0x22f0010);
 }
 
 // XP2 pending 0x231d4b0

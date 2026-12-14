@@ -28,33 +28,6 @@ void CivicRandomCost::Destruct() {
     ::xp2::unimplemented(0x2279c80);
 }
 
-// XP2 pending 0x22896a0
-int32_t CivicRandomCost::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22896a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22896a3: ret
-    */
-    ::xp2::unimplemented(0x22896a0);
-}
-
-// XP2 pending 0x22896c0
-void CivicRandomCost::SetCivicReference(const GameCore::Definition::Civic * civicReference) {
-    /* XP2 assembly
-    0x22896c0: mov    QWORD PTR [rdi+0x28],rsi
-    0x22896c4: ret
-    */
-    ::xp2::unimplemented(0x22896c0);
-}
-
-// XP2 pending 0x22b71e0
-void CivicRandomCost::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b71e0: mov    DWORD PTR [rdi+0x14],esi
-    0x22b71e3: ret
-    */
-    ::xp2::unimplemented(0x22b71e0);
-}
-
 // XP2 pending 0x231b320
 void CivicRandomCost::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly

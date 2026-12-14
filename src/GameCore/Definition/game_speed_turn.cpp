@@ -40,33 +40,6 @@ void GameSpeed_Turn::Construct() {
     ::xp2::unimplemented(0x2235630);
 }
 
-// XP2 pending 0x2235670
-void GameSpeed_Turn::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2235670: mov    DWORD PTR [rdi+0x10],esi
-    0x2235673: ret
-    */
-    ::xp2::unimplemented(0x2235670);
-}
-
-// XP2 pending 0x2235680
-void GameSpeed_Turn::SetMonthIncrement(int32_t monthIncrement) {
-    /* XP2 assembly
-    0x2235680: mov    DWORD PTR [rdi+0x18],esi
-    0x2235683: ret
-    */
-    ::xp2::unimplemented(0x2235680);
-}
-
-// XP2 pending 0x2235690
-void GameSpeed_Turn::SetTurnsPerIncrement(int32_t turnsPerIncrement) {
-    /* XP2 assembly
-    0x2235690: mov    DWORD PTR [rdi+0x1c],esi
-    0x2235693: ret
-    */
-    ::xp2::unimplemented(0x2235690);
-}
-
 // XP2 pending 0x227c2c0
 // XP2 pending 0x227c2f0
 void GameSpeed_Turn::Destruct() {
@@ -91,33 +64,6 @@ void GameSpeed_Turn::Destruct() {
     0x227c2fd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227c2c0);
-}
-
-// XP2 pending 0x2293ea0
-int32_t GameSpeed_Turn::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2293ea0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2293ea3: ret
-    */
-    ::xp2::unimplemented(0x2293ea0);
-}
-
-// XP2 pending 0x22945b0
-void GameSpeed_Turn::SetGameSpeedReference(const GameCore::Definition::GameSpeed * gameSpeedReference) {
-    /* XP2 assembly
-    0x22945b0: mov    QWORD PTR [rdi+0x28],rsi
-    0x22945b4: ret
-    */
-    ::xp2::unimplemented(0x22945b0);
-}
-
-// XP2 pending 0x22cf0f0
-void GameSpeed_Turn::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22cf0f0: mov    DWORD PTR [rdi+0x14],esi
-    0x22cf0f3: ret
-    */
-    ::xp2::unimplemented(0x22cf0f0);
 }
 
 // XP2 pending 0x231c190

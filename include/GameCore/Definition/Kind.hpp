@@ -9,16 +9,17 @@ namespace GameCore::Definition {
 
 class Kind : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x223d940
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22e1f50
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x223d950
+    void SetHash(std::int32_t hash) { m_Hash = hash; }
+
     // XP2 declaration 0x2201270
     void SetKind(const char * kind);
     Kind();
-    // XP2 declaration 0x223d940
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x223d950
-    void SetHash(int32_t hash);
     virtual ~Kind();
-    // XP2 declaration 0x22e1f50
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231cc80
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

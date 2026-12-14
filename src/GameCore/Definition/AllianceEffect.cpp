@@ -79,36 +79,9 @@ void AllianceEffect::SetModifierID(const char * modifierID) {
 // Linux XP2 RVA 0x2221a30
 AllianceEffect::AllianceEffect() = default;
 
-// XP2 pending 0x2221a90
-void AllianceEffect::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2221a90: mov    DWORD PTR [rdi+0x10],esi
-    0x2221a93: ret
-    */
-    xp2::unimplemented(0x2221a90);
-}
-
-// XP2 pending 0x2221aa0
-void AllianceEffect::SetLevelRequirement(int32_t levelRequirement) {
-    /* XP2 assembly
-    0x2221aa0: mov    DWORD PTR [rdi+0x18],esi
-    0x2221aa3: ret
-    */
-    xp2::unimplemented(0x2221aa0);
-}
-
 // Linux XP2 RVA 0x2278600
 // Linux XP2 RVA 0x2278630
 AllianceEffect::~AllianceEffect() = default;
-
-// XP2 pending 0x22aaa90
-void AllianceEffect::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22aaa90: mov    DWORD PTR [rdi+0x14],esi
-    0x22aaa93: ret
-    */
-    xp2::unimplemented(0x22aaa90);
-}
 
 // XP2 pending 0x231ac20
 void AllianceEffect::ResolveProperties(Database::IDatabaseQuery1 * db) {

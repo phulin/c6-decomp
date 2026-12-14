@@ -8,29 +8,33 @@
 namespace GameCore::Definition {
 class AgendaTag : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_AgendaTagTypeHash{};
+
+    // Linux XP2 RVA 0x2282e00
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2220ff0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22a7940
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22a7e70
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_AgendaTagTypeHash; }
+    // Linux XP2 RVA 0x2282e20
+    void SetRandomAgendaCollection(AgendaReferenceCollection&& randomAgendaCollection) { m_RandomAgendaCollection = std::move(randomAgendaCollection); }
+
     DefinitionReferenceCollection<Agenda> m_RandomAgendaCollection{};
 
     // Linux XP2 RVA 0x29fbb00
     [[nodiscard]] const DefinitionReferenceCollection<Agenda>& GetRandomAgendaCollection() const { return m_RandomAgendaCollection; }
 
-public:
     // XP2 declaration 0x21e8320
     void SetAgendaTagType(const char * agendaTagType);
     // XP2 declaration 0x2220fa0
     static void Construct();
-    // XP2 declaration 0x2220ff0
-    void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x22782f0
     // XP2 declaration 0x2278320
     void Destruct();
-    // XP2 declaration 0x2282e00
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2282e20
-    void SetRandomAgendaCollection(GameCore::Definition::AgendaReferenceCollection && randomAgendaCollection);
-    // XP2 declaration 0x22a7940
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22a7e70
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231a9e0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231aa10

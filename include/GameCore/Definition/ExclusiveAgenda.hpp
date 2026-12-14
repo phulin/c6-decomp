@@ -9,22 +9,23 @@ namespace GameCore::Definition {
 
 class ExclusiveAgenda : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x2292930
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2233460
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ca5e0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2292950
+    void SetAgendaOneReference(const Agenda* agendaOneReference) { m_AgendaOneReference = agendaOneReference; }
+    // Linux XP2 RVA 0x2292980
+    void SetAgendaTwoReference(const Agenda* agendaTwoReference) { m_AgendaTwoReference = agendaTwoReference; }
+
     // XP2 declaration 0x21f8620
     void SetAgendaOne(const char * agendaOne);
     // XP2 declaration 0x21f8640
     void SetAgendaTwo(const char * agendaTwo);
     ExclusiveAgenda();
-    // XP2 declaration 0x2233460
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~ExclusiveAgenda();
-    // XP2 declaration 0x2292930
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2292950
-    void SetAgendaOneReference(const GameCore::Definition::Agenda * agendaOneReference);
-    // XP2 declaration 0x2292980
-    void SetAgendaTwoReference(const GameCore::Definition::Agenda * agendaTwoReference);
-    // XP2 declaration 0x22ca5e0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231bec0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

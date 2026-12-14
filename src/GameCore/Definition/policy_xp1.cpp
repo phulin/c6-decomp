@@ -147,40 +147,6 @@ void Policy_XP1::Construct() {
     ::xp2::unimplemented(0x2241c90);
 }
 
-// XP2 pending 0x2241d10
-void Policy_XP1::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2241d10: mov    DWORD PTR [rdi+0x10],esi
-    0x2241d13: ret
-    */
-    ::xp2::unimplemented(0x2241d10);
-}
-
-// XP2 pending 0x2241d20
-void Policy_XP1::SetIsRequiresDarkAge(bool requiresDarkAge) {
-    /* XP2 assembly
-    0x2241d20: mov    al,BYTE PTR [rdi+0x48]
-    0x2241d23: and    al,0xfe
-    0x2241d25: or     al,sil
-    0x2241d28: mov    BYTE PTR [rdi+0x48],al
-    0x2241d2b: ret
-    */
-    ::xp2::unimplemented(0x2241d20);
-}
-
-// XP2 pending 0x2241d30
-void Policy_XP1::SetIsRequiresGoldenAge(bool requiresGoldenAge) {
-    /* XP2 assembly
-    0x2241d30: mov    al,BYTE PTR [rdi+0x48]
-    0x2241d33: add    sil,sil
-    0x2241d36: and    al,0xfd
-    0x2241d38: or     al,sil
-    0x2241d3b: mov    BYTE PTR [rdi+0x48],al
-    0x2241d3e: ret
-    */
-    ::xp2::unimplemented(0x2241d30);
-}
-
 // XP2 pending 0x227e9e0
 // XP2 pending 0x227ea20
 void Policy_XP1::Destruct() {
@@ -209,42 +175,6 @@ void Policy_XP1::Destruct() {
     0x227ea2d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e9e0);
-}
-
-// XP2 pending 0x229ab80
-int32_t Policy_XP1::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229ab80: mov    eax,DWORD PTR [rdi+0x10]
-    0x229ab83: ret
-    */
-    ::xp2::unimplemented(0x229ab80);
-}
-
-// XP2 pending 0x229aba0
-void Policy_XP1::SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference) {
-    /* XP2 assembly
-    0x229aba0: mov    QWORD PTR [rdi+0x50],rsi
-    0x229aba4: ret
-    */
-    ::xp2::unimplemented(0x229aba0);
-}
-
-// XP2 pending 0x229abd0
-void Policy_XP1::SetMinimumGameEraReference(const GameCore::Definition::Era * minimumGameEraReference) {
-    /* XP2 assembly
-    0x229abd0: mov    QWORD PTR [rdi+0x58],rsi
-    0x229abd4: ret
-    */
-    ::xp2::unimplemented(0x229abd0);
-}
-
-// XP2 pending 0x22f0330
-void Policy_XP1::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f0330: mov    DWORD PTR [rdi+0x14],esi
-    0x22f0333: ret
-    */
-    ::xp2::unimplemented(0x22f0330);
 }
 
 // XP2 pending 0x231d4c0

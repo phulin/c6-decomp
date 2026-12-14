@@ -56,54 +56,9 @@ void MapTemperature::SetName(const char * name) {
 // Linux XP2 RVA 0x223e8d0
 MapTemperature::MapTemperature() = default;
 
-// XP2 pending 0x223e960
-void MapTemperature::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223e960: mov    DWORD PTR [rdi+0x10],esi
-    0x223e963: ret
-    */
-    xp2::unimplemented(0x223e960);
-}
-
-// XP2 pending 0x223e970
-void MapTemperature::SetAverageStartingTemperature(const xp2::Type<"GameCore::Optional<float>"> & averageStartingTemperature) {
-    /* XP2 assembly
-    0x223e970: add    rdi,0x1c
-    0x223e974: jmp    1f11640 <GameCore::Optional<float>::operator=(GameCore::Optional<float> const&)@plt>
-    */
-    xp2::unimplemented(0x223e970);
-}
-
-// XP2 pending 0x223e980
-void MapTemperature::SetScale(const xp2::Type<"GameCore::Optional<float>"> & scale) {
-    /* XP2 assembly
-    0x223e980: add    rdi,0x24
-    0x223e984: jmp    1f11640 <GameCore::Optional<float>::operator=(GameCore::Optional<float> const&)@plt>
-    */
-    xp2::unimplemented(0x223e980);
-}
-
 // Linux XP2 RVA 0x227de30
 // Linux XP2 RVA 0x227de70
 MapTemperature::~MapTemperature() = default;
-
-// XP2 pending 0x22e5450
-void MapTemperature::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e5450: mov    DWORD PTR [rdi+0x14],esi
-    0x22e5453: ret
-    */
-    xp2::unimplemented(0x22e5450);
-}
-
-// XP2 pending 0x22e5980
-uint32_t MapTemperature::GetTypeHash() const {
-    /* XP2 assembly
-    0x22e5980: mov    eax,DWORD PTR [rdi+0x18]
-    0x22e5983: ret
-    */
-    xp2::unimplemented(0x22e5980);
-}
 
 // XP2 pending 0x231cea0
 void MapTemperature::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
@@ -132,20 +87,6 @@ const char * MapTemperature::GetTypeName() const {
     0x231ced4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     xp2::unimplemented(0x231ced0);
-}
-
-// XP2 pending 0x2973ec0
-xp2::Type<"GameCore::Optional<float>"> MapTemperature::GetAverageStartingTemperature() const {
-    /* XP2 assembly
-    0x2973ec0: push   rbx
-    0x2973ec1: mov    rbx,rdi
-    0x2973ec4: add    rsi,0x1c
-    0x2973ec8: call   1f27fd0 <GameCore::Optional<float>::Optional(GameCore::Optional<float> const&)@plt>
-    0x2973ecd: mov    rax,rbx
-    0x2973ed0: pop    rbx
-    0x2973ed1: ret
-    */
-    xp2::unimplemented(0x2973ec0);
 }
 
 } // namespace GameCore::Definition

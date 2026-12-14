@@ -8,6 +8,16 @@
 namespace GameCore::Definition {
 class District_BuildChargeProduction : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x22303f0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22c3650
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2230400
+    void SetPercentProductionPerCharge(std::int32_t percentProductionPerCharge) { m_PercentProductionPerCharge = percentProductionPerCharge; }
+
     std::string m_DistrictType{};
     std::string m_UnitType{};
 
@@ -21,22 +31,15 @@ public:
     // Linux XP2 RVA 0x2d93740
     [[nodiscard]] std::int32_t GetPercentProductionPerCharge() const { return m_PercentProductionPerCharge; }
 
-public:
     // XP2 declaration 0x21f5570
     void SetDistrictType(const char * districtType);
     // XP2 declaration 0x21f5590
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x2230390
     static void Construct();
-    // XP2 declaration 0x22303f0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2230400
-    void SetPercentProductionPerCharge(int32_t percentProductionPerCharge);
     // XP2 declaration 0x227b140
     // XP2 declaration 0x227b170
     void Destruct();
-    // XP2 declaration 0x22c3650
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231ba90
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

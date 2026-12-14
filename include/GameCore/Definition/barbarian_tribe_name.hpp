@@ -8,6 +8,35 @@
 namespace GameCore::Definition {
 class BarbarianTribeName : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_TribeNameTypeHash{};
+    BarbarianAttackForceReferenceCollection m_AttackCollection{};
+
+    // Linux XP2 RVA 0x2283840
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2222660
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22add50
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22ae280
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TribeNameTypeHash; }
+    // Linux XP2 RVA 0x2222670
+    void SetNumMilitary(const std::optional<std::int32_t>& numMilitary) { m_NumMilitary = numMilitary; }
+    // Linux XP2 RVA 0x22226a0
+    void SetNumScouts(const std::optional<std::int32_t>& numScouts) { m_NumScouts = numScouts; }
+    // Linux XP2 RVA 0x22226b0
+    void SetPercentRangedUnits(const std::optional<std::int32_t>& percentRangedUnits) { m_PercentRangedUnits = percentRangedUnits; }
+    // Linux XP2 RVA 0x22226c0
+    void SetRaidingBoldness(const std::optional<std::int32_t>& raidingBoldness) { m_RaidingBoldness = raidingBoldness; }
+    // Linux XP2 RVA 0x22226d0
+    void SetTurnsToWarriorSpawn(const std::optional<std::int32_t>& turnsToWarriorSpawn) { m_TurnsToWarriorSpawn = turnsToWarriorSpawn; }
+    // Linux XP2 RVA 0x2829950
+    [[nodiscard]] const BarbarianAttackForceReferenceCollection& GetAttackCollection() const { return m_AttackCollection; }
+    // Linux XP2 RVA 0x2283b60
+    void SetAttackCollection(BarbarianAttackForceReferenceCollection&& attackCollection) { m_AttackCollection = std::move(attackCollection); }
+    // Linux XP2 RVA 0x2283be0
+    void SetTribeTypeReference(const BarbarianTribe* tribeTypeReference) { m_TribeTypeReference = tribeTypeReference; }
+
     std::optional<std::int32_t> m_NumMilitary{};
     std::optional<std::int32_t> m_NumScouts{};
     std::optional<std::int32_t> m_PercentRangedUnits{};
@@ -36,7 +65,6 @@ public:
     // Linux XP2 RVA 0x282a3b0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
-public:
     // XP2 declaration 0x21ea170
     void SetRaidingBehaviorTree(const char * raidingBehaviorTree);
     // XP2 declaration 0x21ea1d0
@@ -49,36 +77,9 @@ public:
     void SetTribeType(const char * tribeType);
     // XP2 declaration 0x2222570
     static void Construct();
-    // XP2 declaration 0x2222660
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2222670
-    // DWARF: void SetNumMilitary(const GameCore::Optional<int> & numMilitary);
-    void SetNumMilitary(const ::xp2::Type<"GameCore::Optional<int>"> & numMilitary);
-    // XP2 declaration 0x22226a0
-    // DWARF: void SetNumScouts(const GameCore::Optional<int> & numScouts);
-    void SetNumScouts(const ::xp2::Type<"GameCore::Optional<int>"> & numScouts);
-    // XP2 declaration 0x22226b0
-    // DWARF: void SetPercentRangedUnits(const GameCore::Optional<int> & percentRangedUnits);
-    void SetPercentRangedUnits(const ::xp2::Type<"GameCore::Optional<int>"> & percentRangedUnits);
-    // XP2 declaration 0x22226c0
-    // DWARF: void SetRaidingBoldness(const GameCore::Optional<int> & raidingBoldness);
-    void SetRaidingBoldness(const ::xp2::Type<"GameCore::Optional<int>"> & raidingBoldness);
-    // XP2 declaration 0x22226d0
-    // DWARF: void SetTurnsToWarriorSpawn(const GameCore::Optional<int> & turnsToWarriorSpawn);
-    void SetTurnsToWarriorSpawn(const ::xp2::Type<"GameCore::Optional<int>"> & turnsToWarriorSpawn);
     // XP2 declaration 0x2278930
     // XP2 declaration 0x2278990
     void Destruct();
-    // XP2 declaration 0x2283840
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2283b60
-    void SetAttackCollection(GameCore::Definition::BarbarianAttackForceReferenceCollection && attackCollection);
-    // XP2 declaration 0x2283be0
-    void SetTribeTypeReference(const GameCore::Definition::BarbarianTribe * tribeTypeReference);
-    // XP2 declaration 0x22add50
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22ae280
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231ae20
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231ae50
@@ -89,7 +90,5 @@ public:
     const char * GetScoutingBehaviorTree() const;
     // XP2 declaration 0x28298f0
     const char * GetRaidingBehaviorTree() const;
-    // XP2 declaration 0x2829950
-    const GameCore::Definition::BarbarianAttackForceReferenceCollection & GetAttackCollection() const;
 };
 }

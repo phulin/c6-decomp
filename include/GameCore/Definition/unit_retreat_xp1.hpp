@@ -8,6 +8,14 @@
 namespace GameCore::Definition {
 class UnitRetreat_XP1 : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x2276d30
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x2316a60
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     std::optional<std::string> m_BuildingType{};
     std::optional<std::string> m_ImprovementType{};
 
@@ -27,7 +35,6 @@ public:
     // Linux XP2 RVA 0x28e05a0
     [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
 
-public:
     // XP2 declaration 0x221df90
     void SetBuildingType(const char * buildingType);
     // XP2 declaration 0x221e010
@@ -38,13 +45,9 @@ public:
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x2276ca0
     static void Construct();
-    // XP2 declaration 0x2276d30
-    void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x22819e0
     // XP2 declaration 0x2281a20
     void Destruct();
-    // XP2 declaration 0x2316a60
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231f200
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

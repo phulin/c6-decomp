@@ -9,6 +9,11 @@ namespace GameCore::Definition {
 
 class MomentIllustration : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x223f420
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22e74d0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     // XP2 declaration 0x2203180
     void SetGameDataType(const char * gameDataType);
     // XP2 declaration 0x22031a0
@@ -18,11 +23,7 @@ public:
     // XP2 declaration 0x22031e0
     void SetTexture(const char * texture);
     MomentIllustration();
-    // XP2 declaration 0x223f420
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~MomentIllustration();
-    // XP2 declaration 0x22e74d0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d000
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

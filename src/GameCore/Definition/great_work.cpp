@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x20591c0
-const GameCore::Definition::GreatPersonIndividual * GreatWork::GetGreatPersonReference() const {
-    /* XP2 assembly
-    0x20591c0: mov    rax,QWORD PTR [rdi+0xb0]
-    0x20591c7: ret
-    */
-    ::xp2::unimplemented(0x20591c0);
-}
-
 // XP2 pending 0x21fd440
 void GreatWork::SetAudio(const char * audio) {
     /* XP2 assembly
@@ -352,24 +343,6 @@ void GreatWork::Construct() {
     ::xp2::unimplemented(0x2238860);
 }
 
-// XP2 pending 0x22389a0
-void GreatWork::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22389a0: mov    DWORD PTR [rdi+0x10],esi
-    0x22389a3: ret
-    */
-    ::xp2::unimplemented(0x22389a0);
-}
-
-// XP2 pending 0x22389b0
-void GreatWork::SetTourism(int32_t tourism) {
-    /* XP2 assembly
-    0x22389b0: mov    DWORD PTR [rdi+0x20],esi
-    0x22389b3: ret
-    */
-    ::xp2::unimplemented(0x22389b0);
-}
-
 // XP2 pending 0x227cdb0
 // XP2 pending 0x227ce30
 void GreatWork::Destruct() {
@@ -415,69 +388,6 @@ void GreatWork::Destruct() {
     ::xp2::unimplemented(0x227cdb0);
 }
 
-// XP2 pending 0x2296140
-int32_t GreatWork::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2296140: mov    eax,DWORD PTR [rdi+0x10]
-    0x2296143: ret
-    */
-    ::xp2::unimplemented(0x2296140);
-}
-
-// XP2 pending 0x2296460
-void GreatWork::SetBuildingCollection(GameCore::Definition::BuildingReferenceCollection && buildingCollection) {
-    /* XP2 assembly
-    0x2296460: add    rdi,0x90
-    0x2296467: jmp    1e12350 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2296460);
-}
-
-// XP2 pending 0x2296490
-void GreatWork::SetEraReference(const GameCore::Definition::Era * eraReference) {
-    /* XP2 assembly
-    0x2296490: mov    QWORD PTR [rdi+0xa8],rsi
-    0x2296497: ret
-    */
-    ::xp2::unimplemented(0x2296490);
-}
-
-// XP2 pending 0x22964c0
-void GreatWork::SetGreatPersonReference(const GameCore::Definition::GreatPersonIndividual * greatPersonReference) {
-    /* XP2 assembly
-    0x22964c0: mov    QWORD PTR [rdi+0xb0],rsi
-    0x22964c7: ret
-    */
-    ::xp2::unimplemented(0x22964c0);
-}
-
-// XP2 pending 0x22964f0
-void GreatWork::SetGreatWorkObjectReference(const GameCore::Definition::GreatWorkObjectType * greatWorkObjectReference) {
-    /* XP2 assembly
-    0x22964f0: mov    QWORD PTR [rdi+0xb8],rsi
-    0x22964f7: ret
-    */
-    ::xp2::unimplemented(0x22964f0);
-}
-
-// XP2 pending 0x22967e0
-void GreatWork::SetYieldChanges(GameCore::Definition::GreatWork_YieldChangeReferenceCollection && yieldChanges) {
-    /* XP2 assembly
-    0x22967e0: add    rdi,0xc0
-    0x22967e7: jmp    1f4e7e0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GreatWork_YieldChange>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GreatWork_YieldChange>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22967e0);
-}
-
-// XP2 pending 0x22d8840
-void GreatWork::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d8840: mov    DWORD PTR [rdi+0x14],esi
-    0x22d8843: ret
-    */
-    ::xp2::unimplemented(0x22d8840);
-}
-
 // XP2 pending 0x231c740
 void GreatWork::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -505,15 +415,6 @@ const char * GreatWork::GetGreatWorkType() const {
     0x242fb74: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x242fb70);
-}
-
-// XP2 pending 0x26d7520
-const GameCore::Definition::BuildingReferenceCollection & GreatWork::GetBuildingCollection() const {
-    /* XP2 assembly
-    0x26d7520: lea    rax,[rdi+0x90]
-    0x26d7527: ret
-    */
-    ::xp2::unimplemented(0x26d7520);
 }
 
 } // namespace GameCore::Definition

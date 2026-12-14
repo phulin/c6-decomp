@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x210c7d0
-int32_t Policy::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x210c7d0: mov    eax,DWORD PTR [rdi+0x10]
-    0x210c7d3: ret
-    */
-    ::xp2::unimplemented(0x210c7d0);
-}
-
 // XP2 pending 0x2205320
 void Policy::SetDescription(const char * description) {
     /* XP2 assembly
@@ -246,36 +237,6 @@ void Policy::Construct() {
     ::xp2::unimplemented(0x2241660);
 }
 
-// XP2 pending 0x2241750
-void Policy::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2241750: mov    DWORD PTR [rdi+0x10],esi
-    0x2241753: ret
-    */
-    ::xp2::unimplemented(0x2241750);
-}
-
-// XP2 pending 0x2241760
-void Policy::SetIsExplicitUnlock(bool explicitUnlock) {
-    /* XP2 assembly
-    0x2241760: mov    al,BYTE PTR [rdi+0x68]
-    0x2241763: and    al,0xfe
-    0x2241765: or     al,sil
-    0x2241768: mov    BYTE PTR [rdi+0x68],al
-    0x224176b: ret
-    */
-    ::xp2::unimplemented(0x2241760);
-}
-
-// XP2 pending 0x2241770
-void Policy::SetIsRequiresGovernmentUnlock(const ::xp2::Type<"GameCore::Optional<bool>"> & requiresGovernmentUnlock) {
-    /* XP2 assembly
-    0x2241770: add    rdi,0x69
-    0x2241774: jmp    1eedc50 <GameCore::Optional<bool>::operator=(GameCore::Optional<bool> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2241770);
-}
-
 // XP2 pending 0x227e890
 // XP2 pending 0x227e8f0
 void Policy::Destruct() {
@@ -312,51 +273,6 @@ void Policy::Destruct() {
     0x227e8fd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e890);
-}
-
-// XP2 pending 0x229aa20
-void Policy::SetPolicyModifiers(GameCore::Definition::PolicyModifierReferenceCollection && policyModifiers) {
-    /* XP2 assembly
-    0x229aa20: add    rdi,0x70
-    0x229aa24: jmp    1f0f040 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::PolicyModifier>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::PolicyModifier>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229aa20);
-}
-
-// XP2 pending 0x229aae0
-void Policy::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
-    /* XP2 assembly
-    0x229aae0: mov    QWORD PTR [rdi+0x88],rsi
-    0x229aae7: ret
-    */
-    ::xp2::unimplemented(0x229aae0);
-}
-
-// XP2 pending 0x229ab10
-void Policy::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x229ab10: mov    QWORD PTR [rdi+0x90],rsi
-    0x229ab17: ret
-    */
-    ::xp2::unimplemented(0x229ab10);
-}
-
-// XP2 pending 0x229ab40
-void Policy::SetSlotReference(const GameCore::Definition::GovernmentSlot * slotReference) {
-    /* XP2 assembly
-    0x229ab40: mov    QWORD PTR [rdi+0x98],rsi
-    0x229ab47: ret
-    */
-    ::xp2::unimplemented(0x229ab40);
-}
-
-// XP2 pending 0x22ef820
-void Policy::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ef820: mov    DWORD PTR [rdi+0x14],esi
-    0x22ef823: ret
-    */
-    ::xp2::unimplemented(0x22ef820);
 }
 
 // XP2 pending 0x231d450

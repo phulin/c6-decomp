@@ -342,92 +342,6 @@ void Notification::Construct() {
     ::xp2::unimplemented(0x2241040);
 }
 
-// XP2 pending 0x2241140
-void Notification::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2241140: mov    DWORD PTR [rdi+0x10],esi
-    0x2241143: ret
-    */
-    ::xp2::unimplemented(0x2241140);
-}
-
-// XP2 pending 0x2241150
-void Notification::SetIsAutoActivate(bool autoActivate) {
-    /* XP2 assembly
-    0x2241150: mov    al,BYTE PTR [rdi+0x90]
-    0x2241156: and    al,0xfe
-    0x2241158: or     al,sil
-    0x224115b: mov    BYTE PTR [rdi+0x90],al
-    0x2241161: ret
-    */
-    ::xp2::unimplemented(0x2241150);
-}
-
-// XP2 pending 0x2241170
-void Notification::SetIsAutoNotify(bool autoNotify) {
-    /* XP2 assembly
-    0x2241170: mov    al,BYTE PTR [rdi+0x90]
-    0x2241176: add    sil,sil
-    0x2241179: and    al,0xfd
-    0x224117b: or     al,sil
-    0x224117e: mov    BYTE PTR [rdi+0x90],al
-    0x2241184: ret
-    */
-    ::xp2::unimplemented(0x2241170);
-}
-
-// XP2 pending 0x2241190
-void Notification::SetIsExpiresEndOfNextTurn(bool expiresEndOfNextTurn) {
-    /* XP2 assembly
-    0x2241190: mov    al,BYTE PTR [rdi+0x90]
-    0x2241196: shl    sil,0x2
-    0x224119a: and    al,0xfb
-    0x224119c: or     al,sil
-    0x224119f: mov    BYTE PTR [rdi+0x90],al
-    0x22411a5: ret
-    */
-    ::xp2::unimplemented(0x2241190);
-}
-
-// XP2 pending 0x22411b0
-void Notification::SetIsExpiresEndOfTurn(bool expiresEndOfTurn) {
-    /* XP2 assembly
-    0x22411b0: mov    al,BYTE PTR [rdi+0x90]
-    0x22411b6: shl    sil,0x3
-    0x22411ba: and    al,0xf7
-    0x22411bc: or     al,sil
-    0x22411bf: mov    BYTE PTR [rdi+0x90],al
-    0x22411c5: ret
-    */
-    ::xp2::unimplemented(0x22411b0);
-}
-
-// XP2 pending 0x22411d0
-void Notification::SetIsShowIconSinglePlayer(bool showIconSinglePlayer) {
-    /* XP2 assembly
-    0x22411d0: mov    al,BYTE PTR [rdi+0x90]
-    0x22411d6: shl    sil,0x4
-    0x22411da: and    al,0xef
-    0x22411dc: or     al,sil
-    0x22411df: mov    BYTE PTR [rdi+0x90],al
-    0x22411e5: ret
-    */
-    ::xp2::unimplemented(0x22411d0);
-}
-
-// XP2 pending 0x22411f0
-void Notification::SetIsVisibleInUI(bool visibleInUI) {
-    /* XP2 assembly
-    0x22411f0: mov    al,BYTE PTR [rdi+0x90]
-    0x22411f6: shl    sil,0x5
-    0x22411fa: and    al,0xdf
-    0x22411fc: or     al,sil
-    0x22411ff: mov    BYTE PTR [rdi+0x90],al
-    0x2241205: ret
-    */
-    ::xp2::unimplemented(0x22411f0);
-}
-
 // XP2 pending 0x227e740
 // XP2 pending 0x227e7a0
 void Notification::Destruct() {
@@ -464,15 +378,6 @@ void Notification::Destruct() {
     0x227e7ad: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e740);
-}
-
-// XP2 pending 0x22ee4d0
-void Notification::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ee4d0: mov    DWORD PTR [rdi+0x14],esi
-    0x22ee4d3: ret
-    */
-    ::xp2::unimplemented(0x22ee4d0);
 }
 
 // XP2 pending 0x231d3a0
@@ -524,17 +429,6 @@ const char * Notification::GetIcon() const {
     0x2cd0368: ret
     */
     ::xp2::unimplemented(0x2cd0340);
-}
-
-// XP2 pending 0x2d2e8c0
-bool Notification::IsVisibleInUI() const {
-    /* XP2 assembly
-    0x2d2e8c0: mov    al,BYTE PTR [rdi+0x90]
-    0x2d2e8c6: and    al,0x20
-    0x2d2e8c8: shr    al,0x5
-    0x2d2e8cb: ret
-    */
-    ::xp2::unimplemented(0x2d2e8c0);
 }
 
 } // namespace GameCore::Definition

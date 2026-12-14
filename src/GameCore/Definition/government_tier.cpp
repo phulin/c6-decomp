@@ -57,24 +57,6 @@ void GovernmentTier::Construct() {
     ::xp2::unimplemented(0x22363d0);
 }
 
-// XP2 pending 0x2236420
-void GovernmentTier::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2236420: mov    DWORD PTR [rdi+0x10],esi
-    0x2236423: ret
-    */
-    ::xp2::unimplemented(0x2236420);
-}
-
-// XP2 pending 0x2236430
-void GovernmentTier::SetSorting(int32_t sorting) {
-    /* XP2 assembly
-    0x2236430: mov    DWORD PTR [rdi+0x1c],esi
-    0x2236433: ret
-    */
-    ::xp2::unimplemented(0x2236430);
-}
-
 // XP2 pending 0x227c650
 // XP2 pending 0x227c680
 void GovernmentTier::Destruct() {
@@ -101,33 +83,6 @@ void GovernmentTier::Destruct() {
     0x227c68d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227c650);
-}
-
-// XP2 pending 0x2284450
-int32_t GovernmentTier::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2284450: mov    eax,DWORD PTR [rdi+0x10]
-    0x2284453: ret
-    */
-    ::xp2::unimplemented(0x2284450);
-}
-
-// XP2 pending 0x2294e10
-void GovernmentTier::SetGovernmentsOfTier(GameCore::Definition::GovernmentReferenceCollection && governmentsOfTier) {
-    /* XP2 assembly
-    0x2294e10: add    rdi,0x28
-    0x2294e14: jmp    1eb1990 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Government>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Government>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2294e10);
-}
-
-// XP2 pending 0x22d3840
-void GovernmentTier::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d3840: mov    DWORD PTR [rdi+0x14],esi
-    0x22d3843: ret
-    */
-    ::xp2::unimplemented(0x22d3840);
 }
 
 // XP2 pending 0x231c460

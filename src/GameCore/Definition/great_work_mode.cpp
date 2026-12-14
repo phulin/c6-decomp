@@ -103,15 +103,6 @@ void GreatWork_MODE::Construct() {
     ::xp2::unimplemented(0x2239360);
 }
 
-// XP2 pending 0x22393c0
-void GreatWork_MODE::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22393c0: mov    DWORD PTR [rdi+0x10],esi
-    0x22393c3: ret
-    */
-    ::xp2::unimplemented(0x22393c0);
-}
-
 // XP2 pending 0x227cff0
 // XP2 pending 0x227d020
 void GreatWork_MODE::Destruct() {
@@ -138,15 +129,6 @@ void GreatWork_MODE::Destruct() {
     0x227d02d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227cff0);
-}
-
-// XP2 pending 0x22d98a0
-void GreatWork_MODE::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d98a0: mov    DWORD PTR [rdi+0x14],esi
-    0x22d98a3: ret
-    */
-    ::xp2::unimplemented(0x22d98a0);
 }
 
 // XP2 pending 0x231c800

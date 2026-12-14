@@ -32,36 +32,9 @@ void MomentIllustrationType::SetMomentIllustrationType(const char * momentIllust
 // Linux XP2 RVA 0x223f430
 MomentIllustrationType::MomentIllustrationType() = default;
 
-// XP2 pending 0x223f470
-void MomentIllustrationType::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223f470: mov    DWORD PTR [rdi+0x10],esi
-    0x223f473: ret
-    */
-    xp2::unimplemented(0x223f470);
-}
-
 // Linux XP2 RVA 0x227e0e0
 // Linux XP2 RVA 0x227e110
 MomentIllustrationType::~MomentIllustrationType() = default;
-
-// XP2 pending 0x22e77f0
-void MomentIllustrationType::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e77f0: mov    DWORD PTR [rdi+0x14],esi
-    0x22e77f3: ret
-    */
-    xp2::unimplemented(0x22e77f0);
-}
-
-// XP2 pending 0x22e7d20
-uint32_t MomentIllustrationType::GetTypeHash() const {
-    /* XP2 assembly
-    0x22e7d20: mov    eax,DWORD PTR [rdi+0x18]
-    0x22e7d23: ret
-    */
-    xp2::unimplemented(0x22e7d20);
-}
 
 // XP2 pending 0x231d030
 void MomentIllustrationType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

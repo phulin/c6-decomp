@@ -141,45 +141,6 @@ void BonusMinorStartingUnit::Construct() {
     ::xp2::unimplemented(0x2223150);
 }
 
-// XP2 pending 0x22231e0
-void BonusMinorStartingUnit::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22231e0: mov    DWORD PTR [rdi+0x10],esi
-    0x22231e3: ret
-    */
-    ::xp2::unimplemented(0x22231e0);
-}
-
-// XP2 pending 0x22231f0
-void BonusMinorStartingUnit::SetDifficultyDelta(float difficultyDelta) {
-    /* XP2 assembly
-    0x22231f0: movss  DWORD PTR [rdi+0x20],xmm0
-    0x22231f5: ret
-    */
-    ::xp2::unimplemented(0x22231f0);
-}
-
-// XP2 pending 0x2223200
-void BonusMinorStartingUnit::SetIsOnDistrictCreated(bool onDistrictCreated) {
-    /* XP2 assembly
-    0x2223200: mov    al,BYTE PTR [rdi+0x50]
-    0x2223203: and    al,0xfe
-    0x2223205: or     al,sil
-    0x2223208: mov    BYTE PTR [rdi+0x50],al
-    0x222320b: ret
-    */
-    ::xp2::unimplemented(0x2223200);
-}
-
-// XP2 pending 0x2223210
-void BonusMinorStartingUnit::SetQuantity(int32_t quantity) {
-    /* XP2 assembly
-    0x2223210: mov    DWORD PTR [rdi+0x1c],esi
-    0x2223213: ret
-    */
-    ::xp2::unimplemented(0x2223210);
-}
-
 // XP2 pending 0x2278c70
 // XP2 pending 0x2278cb0
 void BonusMinorStartingUnit::Destruct() {
@@ -210,51 +171,6 @@ void BonusMinorStartingUnit::Destruct() {
     0x2278cbd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2278c70);
-}
-
-// XP2 pending 0x2284140
-int32_t BonusMinorStartingUnit::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2284140: mov    eax,DWORD PTR [rdi+0x10]
-    0x2284143: ret
-    */
-    ::xp2::unimplemented(0x2284140);
-}
-
-// XP2 pending 0x2284160
-void BonusMinorStartingUnit::SetDifficultyReference(const GameCore::Definition::Difficulty * difficultyReference) {
-    /* XP2 assembly
-    0x2284160: mov    QWORD PTR [rdi+0x58],rsi
-    0x2284164: ret
-    */
-    ::xp2::unimplemented(0x2284160);
-}
-
-// XP2 pending 0x22841f0
-void BonusMinorStartingUnit::SetEraReference(const GameCore::Definition::Era * eraReference) {
-    /* XP2 assembly
-    0x22841f0: mov    QWORD PTR [rdi+0x60],rsi
-    0x22841f4: ret
-    */
-    ::xp2::unimplemented(0x22841f0);
-}
-
-// XP2 pending 0x2284220
-void BonusMinorStartingUnit::SetUnitReference(const GameCore::Definition::Unit * unitReference) {
-    /* XP2 assembly
-    0x2284220: mov    QWORD PTR [rdi+0x68],rsi
-    0x2284224: ret
-    */
-    ::xp2::unimplemented(0x2284220);
-}
-
-// XP2 pending 0x22af8a0
-void BonusMinorStartingUnit::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22af8a0: mov    DWORD PTR [rdi+0x14],esi
-    0x22af8a3: ret
-    */
-    ::xp2::unimplemented(0x22af8a0);
 }
 
 // XP2 pending 0x231af10

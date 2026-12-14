@@ -44,36 +44,9 @@ void Month::SetMonthType(const char * monthType) {
 // Linux XP2 RVA 0x223f480
 Month::Month() = default;
 
-// XP2 pending 0x223f4e0
-void Month::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223f4e0: mov    DWORD PTR [rdi+0x10],esi
-    0x223f4e3: ret
-    */
-    ::xp2::unimplemented(0x223f4e0);
-}
-
 // Linux XP2 RVA 0x227e130
 // Linux XP2 RVA 0x227e160
 Month::~Month() = default;
-
-// XP2 pending 0x22e8020
-void Month::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e8020: mov    DWORD PTR [rdi+0x14],esi
-    0x22e8023: ret
-    */
-    ::xp2::unimplemented(0x22e8020);
-}
-
-// XP2 pending 0x22e8550
-uint32_t Month::GetTypeHash() const {
-    /* XP2 assembly
-    0x22e8550: mov    eax,DWORD PTR [rdi+0x18]
-    0x22e8553: ret
-    */
-    ::xp2::unimplemented(0x22e8550);
-}
 
 // XP2 pending 0x231d090
 void Month::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

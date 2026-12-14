@@ -10,10 +10,29 @@ namespace GameCore::Definition {
 
 class AiBuildSpecialization : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x210ad50
-    uint32_t GetCollectionIndex() const;
-    // XP2 declaration 0x210ad60
-    int32_t GetDatabaseRowId() const;
+    // Linux XP2 RVA 0x210ad60
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2221220
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x210ad50
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22a8450
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2221230
+    void SetIsIncludeDefense(bool includeDefense) { m_IncludeDefense = includeDefense; }
+    // Linux XP2 RVA 0x2221240
+    void SetIsIncludeMilitaryUnits(bool includeMilitaryUnits) { m_IncludeMilitaryUnits = includeMilitaryUnits; }
+    // Linux XP2 RVA 0x2221250
+    void SetIsIncludePopulation(bool includePopulation) { m_IncludePopulation = includePopulation; }
+    // Linux XP2 RVA 0x2221260
+    void SetIsIncludeTradeUnits(bool includeTradeUnits) { m_IncludeTradeUnits = includeTradeUnits; }
+    // Linux XP2 RVA 0x2221270
+    void SetPriorityOffset(std::int32_t priorityOffset) { m_PriorityOffset = priorityOffset; }
+    // Linux XP2 RVA 0x2282e70
+    void SetPriorityReference(const Yield* priorityReference) { m_PriorityReference = priorityReference; }
+    // Linux XP2 RVA 0x2282ea0
+    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+
     // XP2 declaration 0x21e8510
     void SetBuildingYield(const char * buildingYield);
     // XP2 declaration 0x21e8570
@@ -21,25 +40,7 @@ public:
     // XP2 declaration 0x21e8590
     void SetSpecializationType(const char * specializationType);
     AiBuildSpecialization();
-    // XP2 declaration 0x2221220
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2221230
-    void SetIsIncludeDefense(bool includeDefense);
-    // XP2 declaration 0x2221240
-    void SetIsIncludeMilitaryUnits(bool includeMilitaryUnits);
-    // XP2 declaration 0x2221250
-    void SetIsIncludePopulation(bool includePopulation);
-    // XP2 declaration 0x2221260
-    void SetIsIncludeTradeUnits(bool includeTradeUnits);
-    // XP2 declaration 0x2221270
-    void SetPriorityOffset(int32_t priorityOffset);
     virtual ~AiBuildSpecialization();
-    // XP2 declaration 0x2282e70
-    void SetPriorityReference(const GameCore::Definition::Yield * priorityReference);
-    // XP2 declaration 0x2282ea0
-    void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
-    // XP2 declaration 0x22a8450
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231aa50
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

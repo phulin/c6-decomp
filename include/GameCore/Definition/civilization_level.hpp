@@ -8,6 +8,48 @@
 namespace GameCore::Definition {
 class CivilizationLevel : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    bool m_CanBuildWonders{};
+    DiplomaticStartStateReferenceCollection m_DiplomaticStartCollection{};
+
+    // Linux XP2 RVA 0x228afe0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x222a590
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x295ba50
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22b8320
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x222a5a0
+    void SetIsCanAnnexTilesWithCulture(bool canAnnexTilesWithCulture) { m_CanAnnexTilesWithCulture = canAnnexTilesWithCulture; }
+    // Linux XP2 RVA 0x222a5b0
+    void SetIsCanAnnexTilesWithGold(bool canAnnexTilesWithGold) { m_CanAnnexTilesWithGold = canAnnexTilesWithGold; }
+    // Linux XP2 RVA 0x222a5d0
+    void SetIsCanAnnexTilesWithReceivedInfluence(bool canAnnexTilesWithReceivedInfluence) { m_CanAnnexTilesWithReceivedInfluence = canAnnexTilesWithReceivedInfluence; }
+    // Linux XP2 RVA 0x1fe2310
+    [[nodiscard]] bool IsCanBuildWonders() const { return m_CanBuildWonders; }
+    // Linux XP2 RVA 0x222a5f0
+    void SetIsCanBuildWonders(bool canBuildWonders) { m_CanBuildWonders = canBuildWonders; }
+    // Linux XP2 RVA 0x222a610
+    void SetIsCanEarnGreatPeople(bool canEarnGreatPeople) { m_CanEarnGreatPeople = canEarnGreatPeople; }
+    // Linux XP2 RVA 0x222a630
+    void SetIsCanFoundCities(bool canFoundCities) { m_CanFoundCities = canFoundCities; }
+    // Linux XP2 RVA 0x222a650
+    void SetIsCanGiveInfluence(bool canGiveInfluence) { m_CanGiveInfluence = canGiveInfluence; }
+    // Linux XP2 RVA 0x222a670
+    void SetIsCanReceiveInfluence(bool canReceiveInfluence) { m_CanReceiveInfluence = canReceiveInfluence; }
+    // Linux XP2 RVA 0x2097220
+    [[nodiscard]] std::uint32_t GetCivilizationLevelTypeHash() const { return m_CivilizationLevelTypeHash; }
+    // Linux XP2 RVA 0x222a690
+    void SetIsIgnoresUnitStrategicResourceRequirements(bool ignoresUnitStrategicResourceRequirements) { m_IgnoresUnitStrategicResourceRequirements = ignoresUnitStrategicResourceRequirements; }
+    // Linux XP2 RVA 0x222a6b0
+    void SetStartingTilesForCity(std::int32_t startingTilesForCity) { m_StartingTilesForCity = startingTilesForCity; }
+    // Linux XP2 RVA 0x2096e30
+    [[nodiscard]] const DiplomaticStartStateReferenceCollection& GetDiplomaticStartCollection() const { return m_DiplomaticStartCollection; }
+    // Linux XP2 RVA 0x228b2c0
+    void SetDiplomaticStartCollection(DiplomaticStartStateReferenceCollection&& diplomaticStartCollection) { m_DiplomaticStartCollection = std::move(diplomaticStartCollection); }
+
     bool m_CanAnnexTilesWithCulture{};
 
     // Linux XP2 RVA 0x2882d40
@@ -44,53 +86,16 @@ public:
     // Linux XP2 RVA 0x1fe8360
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CivilizationLevelTypeHash; }
 
-public:
-    // XP2 declaration 0x1fe2310
-    bool IsCanBuildWonders() const;
-    // XP2 declaration 0x2096e30
-    const GameCore::Definition::DiplomaticStartStateReferenceCollection & GetDiplomaticStartCollection() const;
-    // XP2 declaration 0x2097220
-    uint32_t GetCivilizationLevelTypeHash() const;
     // XP2 declaration 0x21eff10
     void SetCivilizationLevelType(const char * civilizationLevelType);
     // XP2 declaration 0x222a540
     static void Construct();
-    // XP2 declaration 0x222a590
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x222a5a0
-    void SetIsCanAnnexTilesWithCulture(bool canAnnexTilesWithCulture);
-    // XP2 declaration 0x222a5b0
-    void SetIsCanAnnexTilesWithGold(bool canAnnexTilesWithGold);
-    // XP2 declaration 0x222a5d0
-    void SetIsCanAnnexTilesWithReceivedInfluence(bool canAnnexTilesWithReceivedInfluence);
-    // XP2 declaration 0x222a5f0
-    void SetIsCanBuildWonders(bool canBuildWonders);
-    // XP2 declaration 0x222a610
-    void SetIsCanEarnGreatPeople(bool canEarnGreatPeople);
-    // XP2 declaration 0x222a630
-    void SetIsCanFoundCities(bool canFoundCities);
-    // XP2 declaration 0x222a650
-    void SetIsCanGiveInfluence(bool canGiveInfluence);
-    // XP2 declaration 0x222a670
-    void SetIsCanReceiveInfluence(bool canReceiveInfluence);
-    // XP2 declaration 0x222a690
-    void SetIsIgnoresUnitStrategicResourceRequirements(bool ignoresUnitStrategicResourceRequirements);
-    // XP2 declaration 0x222a6b0
-    void SetStartingTilesForCity(int32_t startingTilesForCity);
     // XP2 declaration 0x227a070
     // XP2 declaration 0x227a0a0
     void Destruct();
-    // XP2 declaration 0x228afe0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x228b2c0
-    void SetDiplomaticStartCollection(GameCore::Definition::DiplomaticStartStateReferenceCollection && diplomaticStartCollection);
-    // XP2 declaration 0x22b8320
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b3d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231b400
     const char * GetTypeName() const;
-    // XP2 declaration 0x295ba50
-    uint32_t GetCollectionIndex() const;
 };
 }

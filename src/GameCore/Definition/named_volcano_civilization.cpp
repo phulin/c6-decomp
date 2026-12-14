@@ -59,15 +59,6 @@ void NamedVolcanoCivilization::Construct() {
     ::xp2::unimplemented(0x2240e40);
 }
 
-// XP2 pending 0x2240ea0
-void NamedVolcanoCivilization::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2240ea0: mov    DWORD PTR [rdi+0x10],esi
-    0x2240ea3: ret
-    */
-    ::xp2::unimplemented(0x2240ea0);
-}
-
 // XP2 pending 0x227e6a0
 // XP2 pending 0x227e6d0
 void NamedVolcanoCivilization::Destruct() {
@@ -94,33 +85,6 @@ void NamedVolcanoCivilization::Destruct() {
     0x227e6dd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e6a0);
-}
-
-// XP2 pending 0x229a5e0
-int32_t NamedVolcanoCivilization::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229a5e0: mov    eax,DWORD PTR [rdi+0x10]
-    0x229a5e3: ret
-    */
-    ::xp2::unimplemented(0x229a5e0);
-}
-
-// XP2 pending 0x229a650
-void NamedVolcanoCivilization::SetNamedVolcanoReference(const GameCore::Definition::NamedVolcano * namedVolcanoReference) {
-    /* XP2 assembly
-    0x229a650: mov    QWORD PTR [rdi+0x28],rsi
-    0x229a654: ret
-    */
-    ::xp2::unimplemented(0x229a650);
-}
-
-// XP2 pending 0x22ed980
-void NamedVolcanoCivilization::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ed980: mov    DWORD PTR [rdi+0x14],esi
-    0x22ed983: ret
-    */
-    ::xp2::unimplemented(0x22ed980);
 }
 
 // XP2 pending 0x231d310

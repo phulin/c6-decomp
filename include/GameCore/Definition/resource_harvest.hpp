@@ -8,6 +8,25 @@
 namespace GameCore::Definition {
 class Resource_Harvest : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    const Yield* m_YieldReference{};
+
+    // Linux XP2 RVA 0x231f910
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x226c9e0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22fe7f0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x226c9f0
+    void SetAmount(std::int32_t amount) { m_Amount = amount; }
+    // Linux XP2 RVA 0x2320540
+    void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+    // Linux XP2 RVA 0x21d6810
+    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
+    // Linux XP2 RVA 0x2320570
+    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+
     const Technology* m_PrereqTechReference{};
 
     // Linux XP2 RVA 0x26d1530
@@ -21,9 +40,6 @@ public:
     // Linux XP2 RVA 0x2bcd370
     [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
 
-public:
-    // XP2 declaration 0x21d6810
-    const GameCore::Definition::Yield * GetYieldReference() const;
     // XP2 declaration 0x2215dc0
     void SetPrereqTech(const char * prereqTech);
     // XP2 declaration 0x2215e20
@@ -32,22 +48,10 @@ public:
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x226c960
     static void Construct();
-    // XP2 declaration 0x226c9e0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x226c9f0
-    void SetAmount(int32_t amount);
     // XP2 declaration 0x227fe40
     // XP2 declaration 0x227fe80
     void Destruct();
-    // XP2 declaration 0x22fe7f0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231dec0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x231f910
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2320540
-    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x2320570
-    void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
 };
 }

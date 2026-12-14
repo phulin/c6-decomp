@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x210a490
-uint32_t SettlementPreference::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x210a490: mov    eax,DWORD PTR [rdi+0x14]
-    0x210a493: ret
-    */
-    xp2::unimplemented(0x210a490);
-}
-
-// XP2 pending 0x210a4a0
-int32_t SettlementPreference::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x210a4a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x210a4a3: ret
-    */
-    xp2::unimplemented(0x210a4a0);
-}
-
 // XP2 pending 0x2217ac0
 void SettlementPreference::SetPreferenceType(const char * preferenceType) {
     /* XP2 assembly
@@ -64,36 +46,9 @@ void SettlementPreference::SetPreferenceType(const char * preferenceType) {
 // Linux XP2 RVA 0x226e4c0
 SettlementPreference::SettlementPreference() = default;
 
-// XP2 pending 0x226e500
-void SettlementPreference::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226e500: mov    DWORD PTR [rdi+0x10],esi
-    0x226e503: ret
-    */
-    xp2::unimplemented(0x226e500);
-}
-
 // Linux XP2 RVA 0x2280400
 // Linux XP2 RVA 0x2280430
 SettlementPreference::~SettlementPreference() = default;
-
-// XP2 pending 0x2304ca0
-void SettlementPreference::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2304ca0: mov    DWORD PTR [rdi+0x14],esi
-    0x2304ca3: ret
-    */
-    xp2::unimplemented(0x2304ca0);
-}
-
-// XP2 pending 0x23051c0
-uint32_t SettlementPreference::GetTypeHash() const {
-    /* XP2 assembly
-    0x23051c0: mov    eax,DWORD PTR [rdi+0x18]
-    0x23051c3: ret
-    */
-    xp2::unimplemented(0x23051c0);
-}
 
 // XP2 pending 0x231e3d0
 void SettlementPreference::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

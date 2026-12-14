@@ -44,36 +44,9 @@ void Season::SetSeasonType(const char * seasonType) {
 // Linux XP2 RVA 0x226e1e0
 Season::Season() = default;
 
-// XP2 pending 0x226e240
-void Season::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226e240: mov    DWORD PTR [rdi+0x10],esi
-    0x226e243: ret
-    */
-    ::xp2::unimplemented(0x226e240);
-}
-
 // Linux XP2 RVA 0x2280320
 // Linux XP2 RVA 0x2280350
 Season::~Season() = default;
-
-// XP2 pending 0x2303c50
-void Season::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2303c50: mov    DWORD PTR [rdi+0x14],esi
-    0x2303c53: ret
-    */
-    ::xp2::unimplemented(0x2303c50);
-}
-
-// XP2 pending 0x2304180
-uint32_t Season::GetTypeHash() const {
-    /* XP2 assembly
-    0x2304180: mov    eax,DWORD PTR [rdi+0x18]
-    0x2304183: ret
-    */
-    ::xp2::unimplemented(0x2304180);
-}
 
 // XP2 pending 0x231e310
 void Season::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

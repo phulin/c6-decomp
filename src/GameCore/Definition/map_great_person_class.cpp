@@ -61,24 +61,6 @@ void Map_GreatPersonClass::Construct() {
     ::xp2::unimplemented(0x223e990);
 }
 
-// XP2 pending 0x223e9f0
-void Map_GreatPersonClass::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223e9f0: mov    DWORD PTR [rdi+0x10],esi
-    0x223e9f3: ret
-    */
-    ::xp2::unimplemented(0x223e9f0);
-}
-
-// XP2 pending 0x223ea00
-void Map_GreatPersonClass::SetMaxWorldInstances(const ::xp2::Type<"GameCore::Optional<int>"> & maxWorldInstances) {
-    /* XP2 assembly
-    0x223ea00: add    rdi,0x18
-    0x223ea04: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x223ea00);
-}
-
 // XP2 pending 0x227de90
 // XP2 pending 0x227dec0
 void Map_GreatPersonClass::Destruct() {
@@ -105,42 +87,6 @@ void Map_GreatPersonClass::Destruct() {
     0x227decd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227de90);
-}
-
-// XP2 pending 0x2299950
-int32_t Map_GreatPersonClass::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2299950: mov    eax,DWORD PTR [rdi+0x10]
-    0x2299953: ret
-    */
-    ::xp2::unimplemented(0x2299950);
-}
-
-// XP2 pending 0x2299c70
-void Map_GreatPersonClass::SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference) {
-    /* XP2 assembly
-    0x2299c70: mov    QWORD PTR [rdi+0x30],rsi
-    0x2299c74: ret
-    */
-    ::xp2::unimplemented(0x2299c70);
-}
-
-// XP2 pending 0x2299cf0
-void Map_GreatPersonClass::SetMapSizeReference(const GameCore::Definition::Map * mapSizeReference) {
-    /* XP2 assembly
-    0x2299cf0: mov    QWORD PTR [rdi+0x38],rsi
-    0x2299cf4: ret
-    */
-    ::xp2::unimplemented(0x2299cf0);
-}
-
-// XP2 pending 0x22e4900
-void Map_GreatPersonClass::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e4900: mov    DWORD PTR [rdi+0x14],esi
-    0x22e4903: ret
-    */
-    ::xp2::unimplemented(0x22e4900);
 }
 
 // XP2 pending 0x231ce10

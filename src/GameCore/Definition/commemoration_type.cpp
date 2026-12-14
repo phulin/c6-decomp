@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2112860
-int32_t CommemorationType::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2112860: mov    eax,DWORD PTR [rdi+0x10]
-    0x2112863: ret
-    */
-    ::xp2::unimplemented(0x2112860);
-}
-
 // XP2 pending 0x21f0590
 void CommemorationType::SetCategoryDescription(const char * categoryDescription) {
     /* XP2 assembly
@@ -342,15 +333,6 @@ void CommemorationType::Construct() {
     ::xp2::unimplemented(0x222a990);
 }
 
-// XP2 pending 0x222aaa0
-void CommemorationType::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222aaa0: mov    DWORD PTR [rdi+0x10],esi
-    0x222aaa3: ret
-    */
-    ::xp2::unimplemented(0x222aaa0);
-}
-
 // XP2 pending 0x227a220
 // XP2 pending 0x227a2a0
 void CommemorationType::Destruct() {
@@ -391,51 +373,6 @@ void CommemorationType::Destruct() {
     0x227a2ad: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227a220);
-}
-
-// XP2 pending 0x228b660
-void CommemorationType::SetCommemorationCollection(GameCore::Definition::CommemorationModifiersReferenceCollection && commemorationCollection) {
-    /* XP2 assembly
-    0x228b660: add    rdi,0x88
-    0x228b667: jmp    1fb53f0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CommemorationModifiers>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CommemorationModifiers>&&)@plt>
-    */
-    ::xp2::unimplemented(0x228b660);
-}
-
-// XP2 pending 0x228b9e0
-void CommemorationType::SetComplimentCollection(GameCore::Definition::ComplimentModifiersReferenceCollection && complimentCollection) {
-    /* XP2 assembly
-    0x228b9e0: add    rdi,0xa0
-    0x228b9e7: jmp    1ebddd0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ComplimentModifiers>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ComplimentModifiers>&&)@plt>
-    */
-    ::xp2::unimplemented(0x228b9e0);
-}
-
-// XP2 pending 0x228baa0
-void CommemorationType::SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference) {
-    /* XP2 assembly
-    0x228baa0: mov    QWORD PTR [rdi+0xb8],rsi
-    0x228baa7: ret
-    */
-    ::xp2::unimplemented(0x228baa0);
-}
-
-// XP2 pending 0x228bad0
-void CommemorationType::SetMinimumGameEraReference(const GameCore::Definition::Era * minimumGameEraReference) {
-    /* XP2 assembly
-    0x228bad0: mov    QWORD PTR [rdi+0xc0],rsi
-    0x228bad7: ret
-    */
-    ::xp2::unimplemented(0x228bad0);
-}
-
-// XP2 pending 0x22b9970
-void CommemorationType::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b9970: mov    DWORD PTR [rdi+0x14],esi
-    0x22b9973: ret
-    */
-    ::xp2::unimplemented(0x22b9970);
 }
 
 // XP2 pending 0x231b4d0

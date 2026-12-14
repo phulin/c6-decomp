@@ -91,27 +91,9 @@ void FavoredReligion::SetReligionType(const char * religionType) {
 // Linux XP2 RVA 0x2233670
 FavoredReligion::FavoredReligion() = default;
 
-// XP2 pending 0x22336f0
-void FavoredReligion::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22336f0: mov    DWORD PTR [rdi+0x10],esi
-    0x22336f3: ret
-    */
-    xp2::unimplemented(0x22336f0);
-}
-
 // Linux XP2 RVA 0x227bc40
 // Linux XP2 RVA 0x227bc80
 FavoredReligion::~FavoredReligion() = default;
-
-// XP2 pending 0x22ca8e0
-void FavoredReligion::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ca8e0: mov    DWORD PTR [rdi+0x14],esi
-    0x22ca8e3: ret
-    */
-    xp2::unimplemented(0x22ca8e0);
-}
 
 // XP2 pending 0x231bef0
 void FavoredReligion::ResolveProperties(Database::IDatabaseQuery1 * db) {

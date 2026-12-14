@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21d6810
-const GameCore::Definition::Yield * Resource_Harvest::GetYieldReference() const {
-    /* XP2 assembly
-    0x21d6810: mov    rax,QWORD PTR [rdi+0x48]
-    0x21d6814: ret
-    */
-    ::xp2::unimplemented(0x21d6810);
-}
-
 // XP2 pending 0x2215dc0
 void Resource_Harvest::SetPrereqTech(const char * prereqTech) {
     /* XP2 assembly
@@ -131,24 +122,6 @@ void Resource_Harvest::Construct() {
     ::xp2::unimplemented(0x226c960);
 }
 
-// XP2 pending 0x226c9e0
-void Resource_Harvest::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226c9e0: mov    DWORD PTR [rdi+0x10],esi
-    0x226c9e3: ret
-    */
-    ::xp2::unimplemented(0x226c9e0);
-}
-
-// XP2 pending 0x226c9f0
-void Resource_Harvest::SetAmount(int32_t amount) {
-    /* XP2 assembly
-    0x226c9f0: mov    DWORD PTR [rdi+0x1c],esi
-    0x226c9f3: ret
-    */
-    ::xp2::unimplemented(0x226c9f0);
-}
-
 // XP2 pending 0x227fe40
 // XP2 pending 0x227fe80
 void Resource_Harvest::Destruct() {
@@ -179,48 +152,12 @@ void Resource_Harvest::Destruct() {
     ::xp2::unimplemented(0x227fe40);
 }
 
-// XP2 pending 0x22fe7f0
-void Resource_Harvest::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22fe7f0: mov    DWORD PTR [rdi+0x14],esi
-    0x22fe7f3: ret
-    */
-    ::xp2::unimplemented(0x22fe7f0);
-}
-
 // XP2 pending 0x231dec0
 void Resource_Harvest::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
     0x231dec0: ret
     */
     ::xp2::unimplemented(0x231dec0);
-}
-
-// XP2 pending 0x231f910
-int32_t Resource_Harvest::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x231f910: mov    eax,DWORD PTR [rdi+0x10]
-    0x231f913: ret
-    */
-    ::xp2::unimplemented(0x231f910);
-}
-
-// XP2 pending 0x2320540
-void Resource_Harvest::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x2320540: mov    QWORD PTR [rdi+0x40],rsi
-    0x2320544: ret
-    */
-    ::xp2::unimplemented(0x2320540);
-}
-
-// XP2 pending 0x2320570
-void Resource_Harvest::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x2320570: mov    QWORD PTR [rdi+0x48],rsi
-    0x2320574: ret
-    */
-    ::xp2::unimplemented(0x2320570);
 }
 
 } // namespace GameCore::Definition

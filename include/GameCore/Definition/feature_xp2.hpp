@@ -8,6 +8,24 @@
 namespace GameCore::Definition {
 class Feature_XP2 : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x2234e70
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22cca70
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2234e80
+    void SetIsEruptable(bool eruptable) { m_Eruptable = eruptable; }
+    // Linux XP2 RVA 0x2234e90
+    void SetIsValidDistrictPlacement(bool validDistrictPlacement) { m_ValidDistrictPlacement = validDistrictPlacement; }
+    // Linux XP2 RVA 0x2234ea0
+    void SetIsValidForReplacement(bool validForReplacement) { m_ValidForReplacement = validForReplacement; }
+    // Linux XP2 RVA 0x2234eb0
+    void SetIsValidWonderPlacement(bool validWonderPlacement) { m_ValidWonderPlacement = validWonderPlacement; }
+    // Linux XP2 RVA 0x2234ec0
+    void SetIsVolcano(bool volcano) { m_Volcano = volcano; }
+
     bool m_ValidWonderPlacement{};
     bool m_ValidDistrictPlacement{};
     bool m_ValidForReplacement{};
@@ -30,28 +48,13 @@ public:
     // Linux XP2 RVA 0x21d6c60
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_FeatureTypeHash; }
 
-public:
     // XP2 declaration 0x21f9690
     void SetFeatureType(const char * featureType);
     // XP2 declaration 0x2234e30
     static void Construct();
-    // XP2 declaration 0x2234e70
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2234e80
-    void SetIsEruptable(bool eruptable);
-    // XP2 declaration 0x2234e90
-    void SetIsValidDistrictPlacement(bool validDistrictPlacement);
-    // XP2 declaration 0x2234ea0
-    void SetIsValidForReplacement(bool validForReplacement);
-    // XP2 declaration 0x2234eb0
-    void SetIsValidWonderPlacement(bool validWonderPlacement);
-    // XP2 declaration 0x2234ec0
-    void SetIsVolcano(bool volcano);
     // XP2 declaration 0x227bff0
     // XP2 declaration 0x227c020
     void Destruct();
-    // XP2 declaration 0x22cca70
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231c030
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231c060

@@ -10,6 +10,15 @@ namespace GameCore::Definition {
 
 class EmergencyGoalText : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x2290150
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2231c10
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22c6900
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22c6e30
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GoalTypeHash; }
+
     // XP2 declaration 0x21f67a0
     void SetGoalDescription(const char * goalDescription);
     // XP2 declaration 0x21f6800
@@ -25,15 +34,7 @@ public:
     // XP2 declaration 0x21f69c0
     void SetTentativeGoalDescription(const char * tentativeGoalDescription);
     EmergencyGoalText();
-    // XP2 declaration 0x2231c10
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~EmergencyGoalText();
-    // XP2 declaration 0x2290150
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22c6900
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22c6e30
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231bc50
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231bc80

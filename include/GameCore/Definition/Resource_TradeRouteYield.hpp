@@ -9,24 +9,25 @@ namespace GameCore::Definition {
 
 class Resource_TradeRouteYield : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x231fde0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x226ce00
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ff0f0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x226ce10
+    void SetYieldChange(std::int32_t yieldChange) { m_YieldChange = yieldChange; }
+    // Linux XP2 RVA 0x23205a0
+    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+
     // XP2 declaration 0x2216500
     void SetResourceType(const char * resourceType);
     // XP2 declaration 0x2216520
     void SetYieldType(const char * yieldType);
     Resource_TradeRouteYield();
-    // XP2 declaration 0x226ce00
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x226ce10
-    void SetYieldChange(int32_t yieldChange);
     virtual ~Resource_TradeRouteYield();
-    // XP2 declaration 0x22ff0f0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231df50
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x231fde0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x23205a0
-    void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
 
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.

@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21d6760
-const GameCore::Definition::Yield * Feature_YieldChange::GetYieldReference() const {
-    /* XP2 assembly
-    0x21d6760: mov    rax,QWORD PTR [rdi+0x38]
-    0x21d6764: ret
-    */
-    ::xp2::unimplemented(0x21d6760);
-}
-
 // XP2 pending 0x21f9800
 void Feature_YieldChange::SetFeatureType(const char * featureType) {
     /* XP2 assembly
@@ -98,24 +89,6 @@ void Feature_YieldChange::Construct() {
     ::xp2::unimplemented(0x2234ed0);
 }
 
-// XP2 pending 0x2234f30
-void Feature_YieldChange::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2234f30: mov    DWORD PTR [rdi+0x10],esi
-    0x2234f33: ret
-    */
-    ::xp2::unimplemented(0x2234f30);
-}
-
-// XP2 pending 0x2234f40
-void Feature_YieldChange::SetYieldChange(int32_t yieldChange) {
-    /* XP2 assembly
-    0x2234f40: mov    DWORD PTR [rdi+0x20],esi
-    0x2234f43: ret
-    */
-    ::xp2::unimplemented(0x2234f40);
-}
-
 // XP2 pending 0x227c040
 // XP2 pending 0x227c070
 void Feature_YieldChange::Destruct() {
@@ -142,33 +115,6 @@ void Feature_YieldChange::Destruct() {
     0x227c07d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227c040);
-}
-
-// XP2 pending 0x2293650
-int32_t Feature_YieldChange::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2293650: mov    eax,DWORD PTR [rdi+0x10]
-    0x2293653: ret
-    */
-    ::xp2::unimplemented(0x2293650);
-}
-
-// XP2 pending 0x2293a40
-void Feature_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x2293a40: mov    QWORD PTR [rdi+0x38],rsi
-    0x2293a44: ret
-    */
-    ::xp2::unimplemented(0x2293a40);
-}
-
-// XP2 pending 0x22cd270
-void Feature_YieldChange::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22cd270: mov    DWORD PTR [rdi+0x14],esi
-    0x22cd273: ret
-    */
-    ::xp2::unimplemented(0x22cd270);
 }
 
 // XP2 pending 0x231c070

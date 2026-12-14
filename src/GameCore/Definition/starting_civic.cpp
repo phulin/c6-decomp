@@ -59,15 +59,6 @@ void StartingCivic::Construct() {
     ::xp2::unimplemented(0x226fa70);
 }
 
-// XP2 pending 0x226fad0
-void StartingCivic::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226fad0: mov    DWORD PTR [rdi+0x10],esi
-    0x226fad3: ret
-    */
-    ::xp2::unimplemented(0x226fad0);
-}
-
 // XP2 pending 0x2280730
 // XP2 pending 0x2280760
 void StartingCivic::Destruct() {
@@ -96,48 +87,12 @@ void StartingCivic::Destruct() {
     ::xp2::unimplemented(0x2280730);
 }
 
-// XP2 pending 0x22892e0
-int32_t StartingCivic::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22892e0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22892e3: ret
-    */
-    ::xp2::unimplemented(0x22892e0);
-}
-
-// XP2 pending 0x2307f30
-void StartingCivic::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2307f30: mov    DWORD PTR [rdi+0x14],esi
-    0x2307f33: ret
-    */
-    ::xp2::unimplemented(0x2307f30);
-}
-
 // XP2 pending 0x231e6b0
 void StartingCivic::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
     0x231e6b0: ret
     */
     ::xp2::unimplemented(0x231e6b0);
-}
-
-// XP2 pending 0x2321290
-void StartingCivic::SetCivicReference(const GameCore::Definition::Civic * civicReference) {
-    /* XP2 assembly
-    0x2321290: mov    QWORD PTR [rdi+0x28],rsi
-    0x2321294: ret
-    */
-    ::xp2::unimplemented(0x2321290);
-}
-
-// XP2 pending 0x23212c0
-void StartingCivic::SetEraReference(const GameCore::Definition::Era * eraReference) {
-    /* XP2 assembly
-    0x23212c0: mov    QWORD PTR [rdi+0x30],rsi
-    0x23212c4: ret
-    */
-    ::xp2::unimplemented(0x23212c0);
 }
 
 } // namespace GameCore::Definition

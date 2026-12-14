@@ -141,71 +141,6 @@ void MajorStartingUnit::Construct() {
     ::xp2::unimplemented(0x223e210);
 }
 
-// XP2 pending 0x223e2a0
-void MajorStartingUnit::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223e2a0: mov    DWORD PTR [rdi+0x10],esi
-    0x223e2a3: ret
-    */
-    ::xp2::unimplemented(0x223e2a0);
-}
-
-// XP2 pending 0x223e2b0
-void MajorStartingUnit::SetIsAiOnly(bool aiOnly) {
-    /* XP2 assembly
-    0x223e2b0: mov    al,BYTE PTR [rdi+0x50]
-    0x223e2b3: and    al,0xfe
-    0x223e2b5: or     al,sil
-    0x223e2b8: mov    BYTE PTR [rdi+0x50],al
-    0x223e2bb: ret
-    */
-    ::xp2::unimplemented(0x223e2b0);
-}
-
-// XP2 pending 0x223e2c0
-void MajorStartingUnit::SetDifficultyDelta(float difficultyDelta) {
-    /* XP2 assembly
-    0x223e2c0: movss  DWORD PTR [rdi+0x20],xmm0
-    0x223e2c5: ret
-    */
-    ::xp2::unimplemented(0x223e2c0);
-}
-
-// XP2 pending 0x223e2d0
-void MajorStartingUnit::SetIsNotStartTile(bool notStartTile) {
-    /* XP2 assembly
-    0x223e2d0: mov    al,BYTE PTR [rdi+0x50]
-    0x223e2d3: add    sil,sil
-    0x223e2d6: and    al,0xfd
-    0x223e2d8: or     al,sil
-    0x223e2db: mov    BYTE PTR [rdi+0x50],al
-    0x223e2de: ret
-    */
-    ::xp2::unimplemented(0x223e2d0);
-}
-
-// XP2 pending 0x223e2e0
-void MajorStartingUnit::SetIsOnDistrictCreated(bool onDistrictCreated) {
-    /* XP2 assembly
-    0x223e2e0: mov    al,BYTE PTR [rdi+0x50]
-    0x223e2e3: shl    sil,0x2
-    0x223e2e7: and    al,0xfb
-    0x223e2e9: or     al,sil
-    0x223e2ec: mov    BYTE PTR [rdi+0x50],al
-    0x223e2ef: ret
-    */
-    ::xp2::unimplemented(0x223e2e0);
-}
-
-// XP2 pending 0x223e2f0
-void MajorStartingUnit::SetQuantity(int32_t quantity) {
-    /* XP2 assembly
-    0x223e2f0: mov    DWORD PTR [rdi+0x1c],esi
-    0x223e2f3: ret
-    */
-    ::xp2::unimplemented(0x223e2f0);
-}
-
 // XP2 pending 0x227dd30
 // XP2 pending 0x227dd70
 void MajorStartingUnit::Destruct() {
@@ -236,51 +171,6 @@ void MajorStartingUnit::Destruct() {
     0x227dd7d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227dd30);
-}
-
-// XP2 pending 0x2291390
-int32_t MajorStartingUnit::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2291390: mov    eax,DWORD PTR [rdi+0x10]
-    0x2291393: ret
-    */
-    ::xp2::unimplemented(0x2291390);
-}
-
-// XP2 pending 0x2299810
-void MajorStartingUnit::SetDifficultyReference(const GameCore::Definition::Difficulty * difficultyReference) {
-    /* XP2 assembly
-    0x2299810: mov    QWORD PTR [rdi+0x58],rsi
-    0x2299814: ret
-    */
-    ::xp2::unimplemented(0x2299810);
-}
-
-// XP2 pending 0x2299840
-void MajorStartingUnit::SetEraReference(const GameCore::Definition::Era * eraReference) {
-    /* XP2 assembly
-    0x2299840: mov    QWORD PTR [rdi+0x60],rsi
-    0x2299844: ret
-    */
-    ::xp2::unimplemented(0x2299840);
-}
-
-// XP2 pending 0x2299870
-void MajorStartingUnit::SetUnitReference(const GameCore::Definition::Unit * unitReference) {
-    /* XP2 assembly
-    0x2299870: mov    QWORD PTR [rdi+0x68],rsi
-    0x2299874: ret
-    */
-    ::xp2::unimplemented(0x2299870);
-}
-
-// XP2 pending 0x22e3dd0
-void MajorStartingUnit::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e3dd0: mov    DWORD PTR [rdi+0x14],esi
-    0x22e3dd3: ret
-    */
-    ::xp2::unimplemented(0x22e3dd0);
 }
 
 // XP2 pending 0x231cdc0

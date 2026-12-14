@@ -76,24 +76,6 @@ void RandomAgendaInEra::Construct() {
     ::xp2::unimplemented(0x2244a80);
 }
 
-// XP2 pending 0x2244af0
-void RandomAgendaInEra::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2244af0: mov    DWORD PTR [rdi+0x10],esi
-    0x2244af3: ret
-    */
-    ::xp2::unimplemented(0x2244af0);
-}
-
-// XP2 pending 0x2244b00
-void RandomAgendaInEra::SetNumAgendas(int32_t numAgendas) {
-    /* XP2 assembly
-    0x2244b00: mov    DWORD PTR [rdi+0x1c],esi
-    0x2244b03: ret
-    */
-    ::xp2::unimplemented(0x2244b00);
-}
-
 // XP2 pending 0x227f2b0
 // XP2 pending 0x227f2f0
 void RandomAgendaInEra::Destruct() {
@@ -122,60 +104,6 @@ void RandomAgendaInEra::Destruct() {
     0x227f2fd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f2b0);
-}
-
-// XP2 pending 0x229c6a0
-int32_t RandomAgendaInEra::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229c6a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x229c6a3: ret
-    */
-    ::xp2::unimplemented(0x229c6a0);
-}
-
-// XP2 pending 0x229c6c0
-void RandomAgendaInEra::SetAgendaTagCollection(GameCore::Definition::AgendaTagReferenceCollection && agendaTagCollection) {
-    /* XP2 assembly
-    0x229c6c0: add    rdi,0x30
-    0x229c6c4: jmp    1f79970 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaTag>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaTag>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229c6c0);
-}
-
-// XP2 pending 0x229c6f0
-void RandomAgendaInEra::SetEraReference(const GameCore::Definition::Era * eraReference) {
-    /* XP2 assembly
-    0x229c6f0: mov    QWORD PTR [rdi+0x48],rsi
-    0x229c6f4: ret
-    */
-    ::xp2::unimplemented(0x229c6f0);
-}
-
-// XP2 pending 0x229c720
-void RandomAgendaInEra::SetVisibilityReference(const GameCore::Definition::Visibility * visibilityReference) {
-    /* XP2 assembly
-    0x229c720: mov    QWORD PTR [rdi+0x50],rsi
-    0x229c724: ret
-    */
-    ::xp2::unimplemented(0x229c720);
-}
-
-// XP2 pending 0x22f8000
-void RandomAgendaInEra::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f8000: mov    DWORD PTR [rdi+0x14],esi
-    0x22f8003: ret
-    */
-    ::xp2::unimplemented(0x22f8000);
-}
-
-// XP2 pending 0x22f8530
-uint32_t RandomAgendaInEra::GetTypeHash() const {
-    /* XP2 assembly
-    0x22f8530: mov    eax,DWORD PTR [rdi+0x18]
-    0x22f8533: ret
-    */
-    ::xp2::unimplemented(0x22f8530);
 }
 
 // XP2 pending 0x231d9a0

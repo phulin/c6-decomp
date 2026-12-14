@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x217a4a0
-const GameCore::Definition::ReligionReferenceCollection & Civilization::GetReligionCollection() const {
-    /* XP2 assembly
-    0x217a4a0: lea    rax,[rdi+0x90]
-    0x217a4a7: ret
-    */
-    ::xp2::unimplemented(0x217a4a0);
-}
-
 // XP2 pending 0x21ef930
 void Civilization::SetAdjective(const char * adjective) {
     /* XP2 assembly
@@ -233,24 +224,6 @@ void Civilization::Construct() {
     ::xp2::unimplemented(0x2229950);
 }
 
-// XP2 pending 0x2229a80
-void Civilization::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2229a80: mov    DWORD PTR [rdi+0x10],esi
-    0x2229a83: ret
-    */
-    ::xp2::unimplemented(0x2229a80);
-}
-
-// XP2 pending 0x2229a90
-void Civilization::SetRandomCityNameDepth(int32_t randomCityNameDepth) {
-    /* XP2 assembly
-    0x2229a90: mov    DWORD PTR [rdi+0x1c],esi
-    0x2229a93: ret
-    */
-    ::xp2::unimplemented(0x2229a90);
-}
-
 // XP2 pending 0x2279d90
 // XP2 pending 0x2279e40
 void Civilization::Destruct() {
@@ -301,96 +274,6 @@ void Civilization::Destruct() {
     0x2279e4d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2279d90);
-}
-
-// XP2 pending 0x2289700
-int32_t Civilization::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2289700: mov    eax,DWORD PTR [rdi+0x10]
-    0x2289703: ret
-    */
-    ::xp2::unimplemented(0x2289700);
-}
-
-// XP2 pending 0x22899e0
-void Civilization::SetCitizenNameCollection(GameCore::Definition::CivilizationCitizenNameReferenceCollection && citizenNameCollection) {
-    /* XP2 assembly
-    0x22899e0: add    rdi,0x60
-    0x22899e4: jmp    1e1bb70 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CivilizationCitizenName>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CivilizationCitizenName>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22899e0);
-}
-
-// XP2 pending 0x2289d60
-void Civilization::SetCityNameCollection(GameCore::Definition::CityNameReferenceCollection && cityNameCollection) {
-    /* XP2 assembly
-    0x2289d60: add    rdi,0x78
-    0x2289d64: jmp    1f21050 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CityName>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CityName>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2289d60);
-}
-
-// XP2 pending 0x228a0e0
-void Civilization::SetReligionCollection(GameCore::Definition::ReligionReferenceCollection && religionCollection) {
-    /* XP2 assembly
-    0x228a0e0: add    rdi,0x90
-    0x228a0e7: jmp    1f03ae0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Religion>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Religion>&&)@plt>
-    */
-    ::xp2::unimplemented(0x228a0e0);
-}
-
-// XP2 pending 0x228a460
-void Civilization::SetStartBiasFeatureCollection(GameCore::Definition::StartBiasFeatureReferenceCollection && startBiasFeatureCollection) {
-    /* XP2 assembly
-    0x228a460: add    rdi,0xa8
-    0x228a467: jmp    1e31200 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasFeature>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasFeature>&&)@plt>
-    */
-    ::xp2::unimplemented(0x228a460);
-}
-
-// XP2 pending 0x228a7e0
-void Civilization::SetStartBiasResourceCollection(GameCore::Definition::StartBiasResourceReferenceCollection && startBiasResourceCollection) {
-    /* XP2 assembly
-    0x228a7e0: add    rdi,0xc0
-    0x228a7e7: jmp    1f6bec0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasResource>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasResource>&&)@plt>
-    */
-    ::xp2::unimplemented(0x228a7e0);
-}
-
-// XP2 pending 0x228ab60
-void Civilization::SetStartBiasRiverCollection(GameCore::Definition::StartBiasRiverReferenceCollection && startBiasRiverCollection) {
-    /* XP2 assembly
-    0x228ab60: add    rdi,0xd8
-    0x228ab67: jmp    1fb36b0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasRiver>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasRiver>&&)@plt>
-    */
-    ::xp2::unimplemented(0x228ab60);
-}
-
-// XP2 pending 0x228aee0
-void Civilization::SetStartBiasTerrainCollection(GameCore::Definition::StartBiasTerrainReferenceCollection && startBiasTerrainCollection) {
-    /* XP2 assembly
-    0x228aee0: add    rdi,0xf0
-    0x228aee7: jmp    1e1b770 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasTerrain>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasTerrain>&&)@plt>
-    */
-    ::xp2::unimplemented(0x228aee0);
-}
-
-// XP2 pending 0x228afa0
-void Civilization::SetTraitCollection(GameCore::Definition::TraitReferenceCollection && traitCollection) {
-    /* XP2 assembly
-    0x228afa0: add    rdi,0x108
-    0x228afa7: jmp    1f4deb0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>&&)@plt>
-    */
-    ::xp2::unimplemented(0x228afa0);
-}
-
-// XP2 pending 0x22b7500
-void Civilization::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b7500: mov    DWORD PTR [rdi+0x14],esi
-    0x22b7503: ret
-    */
-    ::xp2::unimplemented(0x22b7500);
 }
 
 // XP2 pending 0x231b330

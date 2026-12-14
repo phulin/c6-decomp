@@ -76,15 +76,6 @@ void NamedVolcano::Construct() {
     ::xp2::unimplemented(0x2240c90);
 }
 
-// XP2 pending 0x2240d00
-void NamedVolcano::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2240d00: mov    DWORD PTR [rdi+0x10],esi
-    0x2240d03: ret
-    */
-    ::xp2::unimplemented(0x2240d00);
-}
-
 // XP2 pending 0x227e640
 // XP2 pending 0x227e680
 void NamedVolcano::Destruct() {
@@ -113,33 +104,6 @@ void NamedVolcano::Destruct() {
     0x227e68d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e640);
-}
-
-// XP2 pending 0x229a580
-int32_t NamedVolcano::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229a580: mov    eax,DWORD PTR [rdi+0x10]
-    0x229a583: ret
-    */
-    ::xp2::unimplemented(0x229a580);
-}
-
-// XP2 pending 0x229a5a0
-void NamedVolcano::SetVolcanoCivilizations(GameCore::Definition::CivilizationReferenceCollection && volcanoCivilizations) {
-    /* XP2 assembly
-    0x229a5a0: add    rdi,0x30
-    0x229a5a4: jmp    1ee3520 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229a5a0);
-}
-
-// XP2 pending 0x22ed170
-void NamedVolcano::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ed170: mov    DWORD PTR [rdi+0x14],esi
-    0x22ed173: ret
-    */
-    ::xp2::unimplemented(0x22ed170);
 }
 
 // XP2 pending 0x231d2d0

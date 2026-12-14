@@ -74,15 +74,6 @@ void DistrictReplace::Construct() {
     ::xp2::unimplemented(0x222ffb0);
 }
 
-// XP2 pending 0x2230010
-void DistrictReplace::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2230010: mov    DWORD PTR [rdi+0x10],esi
-    0x2230013: ret
-    */
-    ::xp2::unimplemented(0x2230010);
-}
-
 // XP2 pending 0x227b0a0
 // XP2 pending 0x227b0d0
 void DistrictReplace::Destruct() {
@@ -109,42 +100,6 @@ void DistrictReplace::Destruct() {
     0x227b0dd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227b0a0);
-}
-
-// XP2 pending 0x228f240
-int32_t DistrictReplace::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228f240: mov    eax,DWORD PTR [rdi+0x10]
-    0x228f243: ret
-    */
-    ::xp2::unimplemented(0x228f240);
-}
-
-// XP2 pending 0x228f9d0
-void DistrictReplace::SetBaseDistrictReference(const GameCore::Definition::District * baseDistrictReference) {
-    /* XP2 assembly
-    0x228f9d0: mov    QWORD PTR [rdi+0x30],rsi
-    0x228f9d4: ret
-    */
-    ::xp2::unimplemented(0x228f9d0);
-}
-
-// XP2 pending 0x228fa00
-void DistrictReplace::SetReplacementDistrictReference(const GameCore::Definition::District * replacementDistrictReference) {
-    /* XP2 assembly
-    0x228fa00: mov    QWORD PTR [rdi+0x38],rsi
-    0x228fa04: ret
-    */
-    ::xp2::unimplemented(0x228fa00);
-}
-
-// XP2 pending 0x22c4d90
-void DistrictReplace::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c4d90: mov    DWORD PTR [rdi+0x14],esi
-    0x22c4d93: ret
-    */
-    ::xp2::unimplemented(0x22c4d90);
 }
 
 // XP2 pending 0x231bb40

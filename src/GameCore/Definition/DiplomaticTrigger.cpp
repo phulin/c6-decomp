@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2096d50
-uint32_t DiplomaticTrigger::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x2096d50: mov    eax,DWORD PTR [rdi+0x14]
-    0x2096d53: ret
-    */
-    xp2::unimplemented(0x2096d50);
-}
-
-// XP2 pending 0x2097240
-const GameCore::Definition::DiplomaticStateReferenceCollection & DiplomaticTrigger::GetRequiredStateCollection() const {
-    /* XP2 assembly
-    0x2097240: lea    rax,[rdi+0x28]
-    0x2097244: ret
-    */
-    xp2::unimplemented(0x2097240);
-}
-
 // XP2 pending 0x21f3c00
 void DiplomaticTrigger::SetTriggerType(const char * triggerType) {
     /* XP2 assembly
@@ -50,54 +32,9 @@ void DiplomaticTrigger::SetTriggerType(const char * triggerType) {
 // Linux XP2 RVA 0x222d3f0
 DiplomaticTrigger::DiplomaticTrigger() = default;
 
-// XP2 pending 0x222d440
-void DiplomaticTrigger::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222d440: mov    DWORD PTR [rdi+0x10],esi
-    0x222d443: ret
-    */
-    xp2::unimplemented(0x222d440);
-}
-
 // Linux XP2 RVA 0x227a9e0
 // Linux XP2 RVA 0x227aa10
 DiplomaticTrigger::~DiplomaticTrigger() = default;
-
-// XP2 pending 0x228ca70
-int32_t DiplomaticTrigger::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228ca70: mov    eax,DWORD PTR [rdi+0x10]
-    0x228ca73: ret
-    */
-    xp2::unimplemented(0x228ca70);
-}
-
-// XP2 pending 0x228ca90
-void DiplomaticTrigger::SetRequiredStateCollection(GameCore::Definition::DiplomaticStateReferenceCollection && requiredStateCollection) {
-    /* XP2 assembly
-    0x228ca90: add    rdi,0x28
-    0x228ca94: jmp    1e2ca60 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticState>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticState>&&)@plt>
-    */
-    xp2::unimplemented(0x228ca90);
-}
-
-// XP2 pending 0x22c04f0
-void DiplomaticTrigger::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c04f0: mov    DWORD PTR [rdi+0x14],esi
-    0x22c04f3: ret
-    */
-    xp2::unimplemented(0x22c04f0);
-}
-
-// XP2 pending 0x22c0a10
-uint32_t DiplomaticTrigger::GetTypeHash() const {
-    /* XP2 assembly
-    0x22c0a10: mov    eax,DWORD PTR [rdi+0x18]
-    0x22c0a13: ret
-    */
-    xp2::unimplemented(0x22c0a10);
-}
 
 // XP2 pending 0x231b910
 void DiplomaticTrigger::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

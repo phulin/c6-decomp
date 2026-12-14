@@ -59,27 +59,9 @@ void CivilizationTrait::SetTraitType(const char * traitType) {
 // Linux XP2 RVA 0x222a7f0
 CivilizationTrait::CivilizationTrait() = default;
 
-// XP2 pending 0x222a850
-void CivilizationTrait::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222a850: mov    DWORD PTR [rdi+0x10],esi
-    0x222a853: ret
-    */
-    xp2::unimplemented(0x222a850);
-}
-
 // Linux XP2 RVA 0x227a0f0
 // Linux XP2 RVA 0x227a120
 CivilizationTrait::~CivilizationTrait() = default;
-
-// XP2 pending 0x22b8b20
-void CivilizationTrait::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b8b20: mov    DWORD PTR [rdi+0x14],esi
-    0x22b8b23: ret
-    */
-    xp2::unimplemented(0x22b8b20);
-}
 
 // XP2 pending 0x231b430
 void CivilizationTrait::ResolveProperties(Database::IDatabaseQuery1 * db) {
@@ -105,24 +87,6 @@ const char * CivilizationTrait::GetCivilizationType() const {
     0x263d604: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     xp2::unimplemented(0x263d600);
-}
-
-// XP2 pending 0x263d680
-uint32_t CivilizationTrait::GetTraitTypeHash() const {
-    /* XP2 assembly
-    0x263d680: mov    eax,DWORD PTR [rdi+0x1c]
-    0x263d683: ret
-    */
-    xp2::unimplemented(0x263d680);
-}
-
-// XP2 pending 0x263d6a0
-uint32_t CivilizationTrait::GetCivilizationTypeHash() const {
-    /* XP2 assembly
-    0x263d6a0: mov    eax,DWORD PTR [rdi+0x18]
-    0x263d6a3: ret
-    */
-    xp2::unimplemented(0x263d6a0);
 }
 
 } // namespace GameCore::Definition

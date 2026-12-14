@@ -8,6 +8,20 @@
 namespace GameCore::Definition {
 class PrevailingWind : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x2241f80
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22f0e30
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2241f90
+    void SetMaximumLatitude(std::int32_t maximumLatitude) { m_MaximumLatitude = maximumLatitude; }
+    // Linux XP2 RVA 0x2241fa0
+    void SetMinimumLatitude(std::int32_t minimumLatitude) { m_MinimumLatitude = minimumLatitude; }
+    // Linux XP2 RVA 0x2241fb0
+    void SetWeight(std::int32_t weight) { m_Weight = weight; }
+
     std::string m_DirectionType{};
 
     // Linux XP2 RVA 0x2974800
@@ -24,24 +38,13 @@ public:
     // Linux XP2 RVA 0x2974830
     [[nodiscard]] std::int32_t GetWeight() const { return m_Weight; }
 
-public:
     // XP2 declaration 0x2205c70
     void SetDirectionType(const char * directionType);
     // XP2 declaration 0x2241f40
     static void Construct();
-    // XP2 declaration 0x2241f80
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2241f90
-    void SetMaximumLatitude(int32_t maximumLatitude);
-    // XP2 declaration 0x2241fa0
-    void SetMinimumLatitude(int32_t minimumLatitude);
-    // XP2 declaration 0x2241fb0
-    void SetWeight(int32_t weight);
     // XP2 declaration 0x227ea40
     // XP2 declaration 0x227ea70
     void Destruct();
-    // XP2 declaration 0x22f0e30
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d550
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

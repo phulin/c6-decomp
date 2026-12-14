@@ -8,6 +8,28 @@
 namespace GameCore::Definition {
 class UnitPromotion : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::int32_t m_Column{};
+    std::int32_t m_Level{};
+    const UnitPromotionClass* m_PromotionClassReference{};
+
+    // Linux XP2 RVA 0x2324ef0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2276280
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x2314f10
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2276290
+    void SetColumn(std::int32_t column) { m_Column = column; }
+    // Linux XP2 RVA 0x21d6360
+    [[nodiscard]] std::int32_t GetLevel() const { return m_Level; }
+    // Linux XP2 RVA 0x22762a0
+    void SetLevel(std::int32_t level) { m_Level = level; }
+    // Linux XP2 RVA 0x23251d0
+    void SetPrereqUnitPromotionCollection(UnitPromotionPrereqReferenceCollection&& prereqUnitPromotionCollection) { m_PrereqUnitPromotionCollection = std::move(prereqUnitPromotionCollection); }
+    // Linux XP2 RVA 0x2325290
+    void SetPromotionClassReference(const UnitPromotionClass* promotionClassReference) { m_PromotionClassReference = promotionClassReference; }
+
     std::string m_UnitPromotionType{};
     std::optional<std::string> m_PromotionClass{};
     DefinitionReferenceCollection<UnitPromotionPrereq> m_PrereqUnitPromotionCollection{};
@@ -32,9 +54,6 @@ public:
     // Linux XP2 RVA 0x2315440
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_UnitPromotionTypeHash; }
 
-public:
-    // XP2 declaration 0x21d6360
-    int32_t GetLevel() const;
     // XP2 declaration 0x221d940
     void SetDescription(const char * description);
     // XP2 declaration 0x221d960
@@ -47,25 +66,11 @@ public:
     void SetUnitPromotionType(const char * unitPromotionType);
     // XP2 declaration 0x22761c0
     static void Construct();
-    // XP2 declaration 0x2276280
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2276290
-    void SetColumn(int32_t column);
-    // XP2 declaration 0x22762a0
-    void SetLevel(int32_t level);
     // XP2 declaration 0x22817f0
     // XP2 declaration 0x2281850
     void Destruct();
-    // XP2 declaration 0x2314f10
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231f0c0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x2324ef0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x23251d0
-    void SetPrereqUnitPromotionCollection(GameCore::Definition::UnitPromotionPrereqReferenceCollection && prereqUnitPromotionCollection);
-    // XP2 declaration 0x2325290
-    void SetPromotionClassReference(const GameCore::Definition::UnitPromotionClass * promotionClassReference);
     // XP2 declaration 0x295bde0
     const char * GetName() const;
 };

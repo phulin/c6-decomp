@@ -44,45 +44,9 @@ void StartBiasResource::SetResourceType(const char * resourceType) {
 // Linux XP2 RVA 0x226e790
 StartBiasResource::StartBiasResource() = default;
 
-// XP2 pending 0x226e7f0
-void StartBiasResource::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226e7f0: mov    DWORD PTR [rdi+0x10],esi
-    0x226e7f3: ret
-    */
-    xp2::unimplemented(0x226e7f0);
-}
-
-// XP2 pending 0x226e800
-void StartBiasResource::SetTier(int32_t tier) {
-    /* XP2 assembly
-    0x226e800: mov    DWORD PTR [rdi+0x1c],esi
-    0x226e803: ret
-    */
-    xp2::unimplemented(0x226e800);
-}
-
 // Linux XP2 RVA 0x22804a0
 // Linux XP2 RVA 0x22804d0
 StartBiasResource::~StartBiasResource() = default;
-
-// XP2 pending 0x228a5a0
-int32_t StartBiasResource::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228a5a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x228a5a3: ret
-    */
-    xp2::unimplemented(0x228a5a0);
-}
-
-// XP2 pending 0x23057a0
-void StartBiasResource::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x23057a0: mov    DWORD PTR [rdi+0x14],esi
-    0x23057a3: ret
-    */
-    xp2::unimplemented(0x23057a0);
-}
 
 // XP2 pending 0x231e480
 void StartBiasResource::ResolveProperties(Database::IDatabaseQuery1 * db) {
@@ -90,24 +54,6 @@ void StartBiasResource::ResolveProperties(Database::IDatabaseQuery1 * db) {
     0x231e480: ret
     */
     xp2::unimplemented(0x231e480);
-}
-
-// XP2 pending 0x2320ff0
-void StartBiasResource::SetCivilizationReference(const GameCore::Definition::Civilization * civilizationReference) {
-    /* XP2 assembly
-    0x2320ff0: mov    QWORD PTR [rdi+0x30],rsi
-    0x2320ff4: ret
-    */
-    xp2::unimplemented(0x2320ff0);
-}
-
-// XP2 pending 0x2321020
-void StartBiasResource::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
-    /* XP2 assembly
-    0x2321020: mov    QWORD PTR [rdi+0x38],rsi
-    0x2321024: ret
-    */
-    xp2::unimplemented(0x2321020);
 }
 
 } // namespace GameCore::Definition

@@ -8,6 +8,21 @@
 namespace GameCore::Definition {
 class Improvement_MODE : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    bool m_Corporation{};
+
+    // Linux XP2 RVA 0x223c090
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22de9b0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x264cab0
+    [[nodiscard]] bool IsCorporation() const { return m_Corporation; }
+    // Linux XP2 RVA 0x223c0a0
+    void SetIsCorporation(bool corporation) { m_Corporation = corporation; }
+    // Linux XP2 RVA 0x223c0b0
+    void SetIsIndustry(bool industry) { m_Industry = industry; }
+
     bool m_Industry{};
 
     // Linux XP2 RVA 0x264caa0
@@ -18,27 +33,16 @@ public:
     // Linux XP2 RVA 0x22deee0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ImprovementTypeHash; }
 
-public:
     // XP2 declaration 0x2200150
     void SetImprovementType(const char * improvementType);
     // XP2 declaration 0x223c050
     static void Construct();
-    // XP2 declaration 0x223c090
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x223c0a0
-    void SetIsCorporation(bool corporation);
-    // XP2 declaration 0x223c0b0
-    void SetIsIndustry(bool industry);
     // XP2 declaration 0x227d720
     // XP2 declaration 0x227d750
     void Destruct();
-    // XP2 declaration 0x22de9b0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231cab0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231cae0
     const char * GetTypeName() const;
-    // XP2 declaration 0x264cab0
-    bool IsCorporation() const;
 };
 }

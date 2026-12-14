@@ -9,10 +9,8 @@
 // XP2 test 0x2207b40 Quest::SetQuestType
 // XP2 test 0x2207b80 Quest::SetReward
 // XP2 test 0x2244210 Quest::Quest
-// XP2 test 0x2244330 Quest::SetDatabaseRowId
 // XP2 test 0x227f050 Quest::~Quest
 // XP2 test 0x227f0c0 Quest::~Quest
-// XP2 test 0x22f5940 Quest::SetCollectionIndex
 // XP2 test 0x231d840 Quest::ResolveProperties
 // XP2 test 0x231d870 Quest::GetTypeName
 // XP2 test 0x2c95770 Quest::GetDescription

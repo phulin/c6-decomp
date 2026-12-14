@@ -8,6 +8,24 @@
 namespace GameCore::Definition {
 class RandomEvent_Yield : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x229d6c0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2246220
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22fae40
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2246230
+    void SetAmount(std::int32_t amount) { m_Amount = amount; }
+    // Linux XP2 RVA 0x2246240
+    void SetPercentage(std::int32_t percentage) { m_Percentage = percentage; }
+    // Linux XP2 RVA 0x2246250
+    void SetIsReplaceFeature(bool replaceFeature) { m_ReplaceFeature = replaceFeature; }
+    // Linux XP2 RVA 0x2246260
+    void SetTurn(const std::optional<std::int32_t>& turn) { m_Turn = turn; }
+
     std::optional<std::int32_t> m_Turn{};
     bool m_ReplaceFeature{};
 
@@ -30,7 +48,6 @@ public:
     // Linux XP2 RVA 0x2974b10
     [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
 
-public:
     // XP2 declaration 0x2209c80
     void SetFeatureType(const char * featureType);
     // XP2 declaration 0x2209cc0
@@ -39,24 +56,9 @@ public:
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x2246190
     static void Construct();
-    // XP2 declaration 0x2246220
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2246230
-    void SetAmount(int32_t amount);
-    // XP2 declaration 0x2246240
-    void SetPercentage(int32_t percentage);
-    // XP2 declaration 0x2246250
-    void SetIsReplaceFeature(bool replaceFeature);
-    // XP2 declaration 0x2246260
-    // DWARF: void SetTurn(const GameCore::Optional<int> & turn);
-    void SetTurn(const ::xp2::Type<"GameCore::Optional<int>"> & turn);
     // XP2 declaration 0x227f8c0
     // XP2 declaration 0x227f900
     void Destruct();
-    // XP2 declaration 0x229d6c0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22fae40
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231dc00
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

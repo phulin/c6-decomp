@@ -57,15 +57,6 @@ void AgendaTag::Construct() {
     ::xp2::unimplemented(0x2220fa0);
 }
 
-// XP2 pending 0x2220ff0
-void AgendaTag::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2220ff0: mov    DWORD PTR [rdi+0x10],esi
-    0x2220ff3: ret
-    */
-    ::xp2::unimplemented(0x2220ff0);
-}
-
 // XP2 pending 0x22782f0
 // XP2 pending 0x2278320
 void AgendaTag::Destruct() {
@@ -92,42 +83,6 @@ void AgendaTag::Destruct() {
     0x227832d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x22782f0);
-}
-
-// XP2 pending 0x2282e00
-int32_t AgendaTag::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2282e00: mov    eax,DWORD PTR [rdi+0x10]
-    0x2282e03: ret
-    */
-    ::xp2::unimplemented(0x2282e00);
-}
-
-// XP2 pending 0x2282e20
-void AgendaTag::SetRandomAgendaCollection(GameCore::Definition::AgendaReferenceCollection && randomAgendaCollection) {
-    /* XP2 assembly
-    0x2282e20: add    rdi,0x28
-    0x2282e24: jmp    1f7fbc0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Agenda>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Agenda>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2282e20);
-}
-
-// XP2 pending 0x22a7940
-void AgendaTag::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22a7940: mov    DWORD PTR [rdi+0x14],esi
-    0x22a7943: ret
-    */
-    ::xp2::unimplemented(0x22a7940);
-}
-
-// XP2 pending 0x22a7e70
-uint32_t AgendaTag::GetTypeHash() const {
-    /* XP2 assembly
-    0x22a7e70: mov    eax,DWORD PTR [rdi+0x18]
-    0x22a7e73: ret
-    */
-    ::xp2::unimplemented(0x22a7e70);
 }
 
 // XP2 pending 0x231a9e0

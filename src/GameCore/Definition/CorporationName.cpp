@@ -29,36 +29,9 @@ void CorporationName::SetTextKey(const char * textKey) {
 // Linux XP2 RVA 0x222b4a0
 CorporationName::CorporationName() = default;
 
-// XP2 pending 0x222b500
-void CorporationName::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222b500: mov    DWORD PTR [rdi+0x10],esi
-    0x222b503: ret
-    */
-    xp2::unimplemented(0x222b500);
-}
-
-// XP2 pending 0x222b510
-void CorporationName::SetID(int32_t iD) {
-    /* XP2 assembly
-    0x222b510: mov    DWORD PTR [rdi+0x18],esi
-    0x222b513: ret
-    */
-    xp2::unimplemented(0x222b510);
-}
-
 // Linux XP2 RVA 0x227a420
 // Linux XP2 RVA 0x227a450
 CorporationName::~CorporationName() = default;
-
-// XP2 pending 0x22bafa0
-void CorporationName::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22bafa0: mov    DWORD PTR [rdi+0x14],esi
-    0x22bafa3: ret
-    */
-    xp2::unimplemented(0x22bafa0);
-}
 
 // XP2 pending 0x231b5d0
 void CorporationName::ResolveProperties(Database::IDatabaseQuery1 * db) {

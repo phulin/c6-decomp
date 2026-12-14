@@ -55,15 +55,6 @@ void GovernmentBonusName::Construct() {
     ::xp2::unimplemented(0x2236300);
 }
 
-// XP2 pending 0x2236340
-void GovernmentBonusName::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2236340: mov    DWORD PTR [rdi+0x10],esi
-    0x2236343: ret
-    */
-    ::xp2::unimplemented(0x2236340);
-}
-
 // XP2 pending 0x227c5b0
 // XP2 pending 0x227c5e0
 void GovernmentBonusName::Destruct() {
@@ -88,15 +79,6 @@ void GovernmentBonusName::Destruct() {
     0x227c5ed: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227c5b0);
-}
-
-// XP2 pending 0x22d2800
-void GovernmentBonusName::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d2800: mov    DWORD PTR [rdi+0x14],esi
-    0x22d2803: ret
-    */
-    ::xp2::unimplemented(0x22d2800);
 }
 
 // XP2 pending 0x231c3d0

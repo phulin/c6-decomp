@@ -55,40 +55,6 @@ void GoodyHutSubType_XP2::Construct() {
     ::xp2::unimplemented(0x2235ba0);
 }
 
-// XP2 pending 0x2235be0
-void GoodyHutSubType_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2235be0: mov    DWORD PTR [rdi+0x10],esi
-    0x2235be3: ret
-    */
-    ::xp2::unimplemented(0x2235be0);
-}
-
-// XP2 pending 0x2235bf0
-void GoodyHutSubType_XP2::SetIsCityState(bool cityState) {
-    /* XP2 assembly
-    0x2235bf0: mov    al,BYTE PTR [rdi+0x28]
-    0x2235bf3: and    al,0xfe
-    0x2235bf5: or     al,sil
-    0x2235bf8: mov    BYTE PTR [rdi+0x28],al
-    0x2235bfb: ret
-    */
-    ::xp2::unimplemented(0x2235bf0);
-}
-
-// XP2 pending 0x2235c00
-void GoodyHutSubType_XP2::SetIsStrategicResources(bool strategicResources) {
-    /* XP2 assembly
-    0x2235c00: mov    al,BYTE PTR [rdi+0x28]
-    0x2235c03: add    sil,sil
-    0x2235c06: and    al,0xfd
-    0x2235c08: or     al,sil
-    0x2235c0b: mov    BYTE PTR [rdi+0x28],al
-    0x2235c0e: ret
-    */
-    ::xp2::unimplemented(0x2235c00);
-}
-
 // XP2 pending 0x227c410
 // XP2 pending 0x227c440
 void GoodyHutSubType_XP2::Destruct() {
@@ -113,15 +79,6 @@ void GoodyHutSubType_XP2::Destruct() {
     0x227c44d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227c410);
-}
-
-// XP2 pending 0x22d0470
-void GoodyHutSubType_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d0470: mov    DWORD PTR [rdi+0x14],esi
-    0x22d0473: ret
-    */
-    ::xp2::unimplemented(0x22d0470);
 }
 
 // XP2 pending 0x231c260

@@ -59,15 +59,6 @@ void Route_ValidBuildUnit::Construct() {
     ::xp2::unimplemented(0x226d6c0);
 }
 
-// XP2 pending 0x226d720
-void Route_ValidBuildUnit::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226d720: mov    DWORD PTR [rdi+0x10],esi
-    0x226d723: ret
-    */
-    ::xp2::unimplemented(0x226d720);
-}
-
 // XP2 pending 0x22800d0
 // XP2 pending 0x2280100
 void Route_ValidBuildUnit::Destruct() {
@@ -96,48 +87,12 @@ void Route_ValidBuildUnit::Destruct() {
     ::xp2::unimplemented(0x22800d0);
 }
 
-// XP2 pending 0x2301580
-void Route_ValidBuildUnit::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2301580: mov    DWORD PTR [rdi+0x14],esi
-    0x2301583: ret
-    */
-    ::xp2::unimplemented(0x2301580);
-}
-
 // XP2 pending 0x231e130
 void Route_ValidBuildUnit::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
     0x231e130: ret
     */
     ::xp2::unimplemented(0x231e130);
-}
-
-// XP2 pending 0x23206c0
-int32_t Route_ValidBuildUnit::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x23206c0: mov    eax,DWORD PTR [rdi+0x10]
-    0x23206c3: ret
-    */
-    ::xp2::unimplemented(0x23206c0);
-}
-
-// XP2 pending 0x2320a80
-void Route_ValidBuildUnit::SetRouteReference(const GameCore::Definition::Route * routeReference) {
-    /* XP2 assembly
-    0x2320a80: mov    QWORD PTR [rdi+0x28],rsi
-    0x2320a84: ret
-    */
-    ::xp2::unimplemented(0x2320a80);
-}
-
-// XP2 pending 0x2320ab0
-void Route_ValidBuildUnit::SetUnitReference(const GameCore::Definition::Unit * unitReference) {
-    /* XP2 assembly
-    0x2320ab0: mov    QWORD PTR [rdi+0x30],rsi
-    0x2320ab4: ret
-    */
-    ::xp2::unimplemented(0x2320ab0);
 }
 
 } // namespace GameCore::Definition

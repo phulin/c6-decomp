@@ -169,15 +169,6 @@ void CoastalLowland::Construct() {
     ::xp2::unimplemented(0x222a860);
 }
 
-// XP2 pending 0x222a910
-void CoastalLowland::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222a910: mov    DWORD PTR [rdi+0x10],esi
-    0x222a913: ret
-    */
-    ::xp2::unimplemented(0x222a910);
-}
-
 // XP2 pending 0x227a140
 // XP2 pending 0x227a190
 void CoastalLowland::Destruct() {
@@ -210,15 +201,6 @@ void CoastalLowland::Destruct() {
     0x227a19d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227a140);
-}
-
-// XP2 pending 0x22b8e40
-void CoastalLowland::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b8e40: mov    DWORD PTR [rdi+0x14],esi
-    0x22b8e43: ret
-    */
-    ::xp2::unimplemented(0x22b8e40);
 }
 
 // XP2 pending 0x231b460

@@ -89,24 +89,6 @@ void Terrain_YieldChange::Construct() {
     ::xp2::unimplemented(0x22727e0);
 }
 
-// XP2 pending 0x2272840
-void Terrain_YieldChange::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2272840: mov    DWORD PTR [rdi+0x10],esi
-    0x2272843: ret
-    */
-    ::xp2::unimplemented(0x2272840);
-}
-
-// XP2 pending 0x2272850
-void Terrain_YieldChange::SetYieldChange(int32_t yieldChange) {
-    /* XP2 assembly
-    0x2272850: mov    DWORD PTR [rdi+0x20],esi
-    0x2272853: ret
-    */
-    ::xp2::unimplemented(0x2272850);
-}
-
 // XP2 pending 0x2280e80
 // XP2 pending 0x2280eb0
 void Terrain_YieldChange::Destruct() {
@@ -135,39 +117,12 @@ void Terrain_YieldChange::Destruct() {
     ::xp2::unimplemented(0x2280e80);
 }
 
-// XP2 pending 0x230bca0
-void Terrain_YieldChange::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x230bca0: mov    DWORD PTR [rdi+0x14],esi
-    0x230bca3: ret
-    */
-    ::xp2::unimplemented(0x230bca0);
-}
-
 // XP2 pending 0x231e9d0
 void Terrain_YieldChange::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
     0x231e9d0: ret
     */
     ::xp2::unimplemented(0x231e9d0);
-}
-
-// XP2 pending 0x23232d0
-int32_t Terrain_YieldChange::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x23232d0: mov    eax,DWORD PTR [rdi+0x10]
-    0x23232d3: ret
-    */
-    ::xp2::unimplemented(0x23232d0);
-}
-
-// XP2 pending 0x23232f0
-void Terrain_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x23232f0: mov    QWORD PTR [rdi+0x38],rsi
-    0x23232f4: ret
-    */
-    ::xp2::unimplemented(0x23232f0);
 }
 
 } // namespace GameCore::Definition

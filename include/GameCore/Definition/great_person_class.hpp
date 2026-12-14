@@ -8,6 +8,29 @@
 namespace GameCore::Definition {
 class GreatPersonClass : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+
+    // Linux XP2 RVA 0x2287690
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x22377b0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22d7810
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22377c0
+    void SetIsAvailableInTimeline(bool availableInTimeline) { m_AvailableInTimeline = availableInTimeline; }
+    // Linux XP2 RVA 0x22377d0
+    void SetIsGenerateDuplicateIndividuals(bool generateDuplicateIndividuals) { m_GenerateDuplicateIndividuals = generateDuplicateIndividuals; }
+    // Linux XP2 RVA 0x22377e0
+    void SetMaxPlayerInstances(const std::optional<std::int32_t>& maxPlayerInstances) { m_MaxPlayerInstances = maxPlayerInstances; }
+    // Linux XP2 RVA 0x2295b80
+    void SetDistrictReference(const District* districtReference) { m_DistrictReference = districtReference; }
+    // Linux XP2 RVA 0x2295e60
+    void SetExclusionReference(ExcludedGreatPersonClassReferenceCollection&& exclusionReference) { m_ExclusionReference = std::move(exclusionReference); }
+    // Linux XP2 RVA 0x2295f20
+    void SetPseudoYieldReference(const PseudoYield* pseudoYieldReference) { m_PseudoYieldReference = pseudoYieldReference; }
+    // Linux XP2 RVA 0x2295f50
+    void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
+
     std::optional<std::int32_t> m_MaxPlayerInstances{};
     std::string m_GreatPersonClassType{};
     std::string m_Name{};
@@ -52,7 +75,6 @@ public:
     // Linux XP2 RVA 0x2429d60
     [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
 
-public:
     // XP2 declaration 0x21fc200
     void SetActionIcon(const char * actionIcon);
     // XP2 declaration 0x21fc220
@@ -69,30 +91,9 @@ public:
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x22376a0
     static void Construct();
-    // XP2 declaration 0x22377b0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22377c0
-    void SetIsAvailableInTimeline(bool availableInTimeline);
-    // XP2 declaration 0x22377d0
-    void SetIsGenerateDuplicateIndividuals(bool generateDuplicateIndividuals);
-    // XP2 declaration 0x22377e0
-    // DWARF: void SetMaxPlayerInstances(const GameCore::Optional<int> & maxPlayerInstances);
-    void SetMaxPlayerInstances(const ::xp2::Type<"GameCore::Optional<int>"> & maxPlayerInstances);
     // XP2 declaration 0x227cb90
     // XP2 declaration 0x227cc00
     void Destruct();
-    // XP2 declaration 0x2287690
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2295b80
-    void SetDistrictReference(const GameCore::Definition::District * districtReference);
-    // XP2 declaration 0x2295e60
-    void SetExclusionReference(GameCore::Definition::ExcludedGreatPersonClassReferenceCollection && exclusionReference);
-    // XP2 declaration 0x2295f20
-    void SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference);
-    // XP2 declaration 0x2295f50
-    void SetUnitReference(const GameCore::Definition::Unit * unitReference);
-    // XP2 declaration 0x22d7810
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231c6d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x2c970d0

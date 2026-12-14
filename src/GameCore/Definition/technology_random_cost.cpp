@@ -28,39 +28,12 @@ void TechnologyRandomCost::Destruct() {
     ::xp2::unimplemented(0x2280c30);
 }
 
-// XP2 pending 0x230b190
-void TechnologyRandomCost::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x230b190: mov    DWORD PTR [rdi+0x14],esi
-    0x230b193: ret
-    */
-    ::xp2::unimplemented(0x230b190);
-}
-
 // XP2 pending 0x231e950
 void TechnologyRandomCost::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
     0x231e950: ret
     */
     ::xp2::unimplemented(0x231e950);
-}
-
-// XP2 pending 0x23227f0
-int32_t TechnologyRandomCost::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x23227f0: mov    eax,DWORD PTR [rdi+0x10]
-    0x23227f3: ret
-    */
-    ::xp2::unimplemented(0x23227f0);
-}
-
-// XP2 pending 0x2322810
-void TechnologyRandomCost::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) {
-    /* XP2 assembly
-    0x2322810: mov    QWORD PTR [rdi+0x28],rsi
-    0x2322814: ret
-    */
-    ::xp2::unimplemented(0x2322810);
 }
 
 } // namespace GameCore::Definition

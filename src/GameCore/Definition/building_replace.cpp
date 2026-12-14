@@ -74,15 +74,6 @@ void BuildingReplace::Construct() {
     ::xp2::unimplemented(0x2226c40);
 }
 
-// XP2 pending 0x2226ca0
-void BuildingReplace::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2226ca0: mov    DWORD PTR [rdi+0x10],esi
-    0x2226ca3: ret
-    */
-    ::xp2::unimplemented(0x2226ca0);
-}
-
 // XP2 pending 0x2279450
 // XP2 pending 0x2279480
 void BuildingReplace::Destruct() {
@@ -109,42 +100,6 @@ void BuildingReplace::Destruct() {
     0x227948d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2279450);
-}
-
-// XP2 pending 0x2285940
-int32_t BuildingReplace::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2285940: mov    eax,DWORD PTR [rdi+0x10]
-    0x2285943: ret
-    */
-    ::xp2::unimplemented(0x2285940);
-}
-
-// XP2 pending 0x2287540
-void BuildingReplace::SetBaseBuildingReference(const GameCore::Definition::Building * baseBuildingReference) {
-    /* XP2 assembly
-    0x2287540: mov    QWORD PTR [rdi+0x30],rsi
-    0x2287544: ret
-    */
-    ::xp2::unimplemented(0x2287540);
-}
-
-// XP2 pending 0x2287570
-void BuildingReplace::SetReplacementBuildingReference(const GameCore::Definition::Building * replacementBuildingReference) {
-    /* XP2 assembly
-    0x2287570: mov    QWORD PTR [rdi+0x38],rsi
-    0x2287574: ret
-    */
-    ::xp2::unimplemented(0x2287570);
-}
-
-// XP2 pending 0x22b4850
-void BuildingReplace::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b4850: mov    DWORD PTR [rdi+0x14],esi
-    0x22b4853: ret
-    */
-    ::xp2::unimplemented(0x22b4850);
 }
 
 // XP2 pending 0x231b170

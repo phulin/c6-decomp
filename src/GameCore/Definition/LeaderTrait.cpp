@@ -29,27 +29,9 @@ void LeaderTrait::SetTraitType(const char * traitType) {
 // Linux XP2 RVA 0x223e040
 LeaderTrait::LeaderTrait() = default;
 
-// XP2 pending 0x223e0a0
-void LeaderTrait::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223e0a0: mov    DWORD PTR [rdi+0x10],esi
-    0x223e0a3: ret
-    */
-    xp2::unimplemented(0x223e0a0);
-}
-
 // Linux XP2 RVA 0x227dc30
 // Linux XP2 RVA 0x227dc60
 LeaderTrait::~LeaderTrait() = default;
-
-// XP2 pending 0x22e32a0
-void LeaderTrait::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e32a0: mov    DWORD PTR [rdi+0x14],esi
-    0x22e32a3: ret
-    */
-    xp2::unimplemented(0x22e32a0);
-}
 
 // XP2 pending 0x231cd50
 void LeaderTrait::ResolveProperties(Database::IDatabaseQuery1 * db) {

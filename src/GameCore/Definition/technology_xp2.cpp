@@ -28,15 +28,6 @@ void Technology_XP2::Destruct() {
     ::xp2::unimplemented(0x2280c80);
 }
 
-// XP2 pending 0x230a680
-void Technology_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x230a680: mov    DWORD PTR [rdi+0x14],esi
-    0x230a683: ret
-    */
-    ::xp2::unimplemented(0x230a680);
-}
-
 // XP2 pending 0x231e8c0
 void Technology_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly

@@ -76,24 +76,6 @@ void ScoringCategory::Construct() {
     ::xp2::unimplemented(0x226dca0);
 }
 
-// XP2 pending 0x226dd10
-void ScoringCategory::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226dd10: mov    DWORD PTR [rdi+0x10],esi
-    0x226dd13: ret
-    */
-    ::xp2::unimplemented(0x226dd10);
-}
-
-// XP2 pending 0x226dd20
-void ScoringCategory::SetMultiplier(float multiplier) {
-    /* XP2 assembly
-    0x226dd20: movss  DWORD PTR [rdi+0x1c],xmm0
-    0x226dd25: ret
-    */
-    ::xp2::unimplemented(0x226dd20);
-}
-
 // XP2 pending 0x2280230
 // XP2 pending 0x2280270
 void ScoringCategory::Destruct() {
@@ -124,24 +106,6 @@ void ScoringCategory::Destruct() {
     ::xp2::unimplemented(0x2280230);
 }
 
-// XP2 pending 0x2302bf0
-void ScoringCategory::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2302bf0: mov    DWORD PTR [rdi+0x14],esi
-    0x2302bf3: ret
-    */
-    ::xp2::unimplemented(0x2302bf0);
-}
-
-// XP2 pending 0x2303120
-uint32_t ScoringCategory::GetTypeHash() const {
-    /* XP2 assembly
-    0x2303120: mov    eax,DWORD PTR [rdi+0x18]
-    0x2303123: ret
-    */
-    ::xp2::unimplemented(0x2303120);
-}
-
 // XP2 pending 0x231e250
 void ScoringCategory::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -169,24 +133,6 @@ const char * ScoringCategory::GetTypeName() const {
     0x231e284: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x231e280);
-}
-
-// XP2 pending 0x2320b40
-int32_t ScoringCategory::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2320b40: mov    eax,DWORD PTR [rdi+0x10]
-    0x2320b43: ret
-    */
-    ::xp2::unimplemented(0x2320b40);
-}
-
-// XP2 pending 0x2320e20
-void ScoringCategory::SetScoringLineItemCollection(GameCore::Definition::ScoringLineItemReferenceCollection && scoringLineItemCollection) {
-    /* XP2 assembly
-    0x2320e20: add    rdi,0x30
-    0x2320e24: jmp    1ef8f70 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ScoringLineItem>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ScoringLineItem>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2320e20);
 }
 
 } // namespace GameCore::Definition

@@ -147,15 +147,6 @@ void ResourceIndustry::Construct() {
     ::xp2::unimplemented(0x226c420);
 }
 
-// XP2 pending 0x226c4a0
-void ResourceIndustry::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226c4a0: mov    DWORD PTR [rdi+0x10],esi
-    0x226c4a3: ret
-    */
-    ::xp2::unimplemented(0x226c4a0);
-}
-
 // XP2 pending 0x227fd20
 // XP2 pending 0x227fd60
 void ResourceIndustry::Destruct() {
@@ -184,15 +175,6 @@ void ResourceIndustry::Destruct() {
     0x227fd6d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227fd20);
-}
-
-// XP2 pending 0x2300240
-void ResourceIndustry::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2300240: mov    DWORD PTR [rdi+0x14],esi
-    0x2300243: ret
-    */
-    ::xp2::unimplemented(0x2300240);
 }
 
 // XP2 pending 0x231e040

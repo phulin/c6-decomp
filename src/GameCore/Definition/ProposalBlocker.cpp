@@ -44,36 +44,9 @@ void ProposalBlocker::SetProposalBlockerType(const char * proposalBlockerType) {
 // Linux XP2 RVA 0x2244070
 ProposalBlocker::ProposalBlocker() = default;
 
-// XP2 pending 0x22440d0
-void ProposalBlocker::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22440d0: mov    DWORD PTR [rdi+0x10],esi
-    0x22440d3: ret
-    */
-    xp2::unimplemented(0x22440d0);
-}
-
 // Linux XP2 RVA 0x227ef50
 // Linux XP2 RVA 0x227ef80
 ProposalBlocker::~ProposalBlocker() = default;
-
-// XP2 pending 0x22f40d0
-void ProposalBlocker::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f40d0: mov    DWORD PTR [rdi+0x14],esi
-    0x22f40d3: ret
-    */
-    xp2::unimplemented(0x22f40d0);
-}
-
-// XP2 pending 0x22f4600
-uint32_t ProposalBlocker::GetTypeHash() const {
-    /* XP2 assembly
-    0x22f4600: mov    eax,DWORD PTR [rdi+0x18]
-    0x22f4603: ret
-    */
-    xp2::unimplemented(0x22f4600);
-}
 
 // XP2 pending 0x231d700
 void ProposalBlocker::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

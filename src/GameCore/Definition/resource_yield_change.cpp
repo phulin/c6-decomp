@@ -59,24 +59,6 @@ void Resource_YieldChange::Construct() {
     ::xp2::unimplemented(0x226cf90);
 }
 
-// XP2 pending 0x226cff0
-void Resource_YieldChange::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226cff0: mov    DWORD PTR [rdi+0x10],esi
-    0x226cff3: ret
-    */
-    ::xp2::unimplemented(0x226cff0);
-}
-
-// XP2 pending 0x226d000
-void Resource_YieldChange::SetYieldChange(int32_t yieldChange) {
-    /* XP2 assembly
-    0x226d000: mov    DWORD PTR [rdi+0x18],esi
-    0x226d003: ret
-    */
-    ::xp2::unimplemented(0x226d000);
-}
-
 // XP2 pending 0x227ff80
 // XP2 pending 0x227ffb0
 void Resource_YieldChange::Destruct() {
@@ -105,39 +87,12 @@ void Resource_YieldChange::Destruct() {
     ::xp2::unimplemented(0x227ff80);
 }
 
-// XP2 pending 0x22ff6f0
-void Resource_YieldChange::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ff6f0: mov    DWORD PTR [rdi+0x14],esi
-    0x22ff6f3: ret
-    */
-    ::xp2::unimplemented(0x22ff6f0);
-}
-
 // XP2 pending 0x231dfb0
 void Resource_YieldChange::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
     0x231dfb0: ret
     */
     ::xp2::unimplemented(0x231dfb0);
-}
-
-// XP2 pending 0x2320190
-int32_t Resource_YieldChange::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2320190: mov    eax,DWORD PTR [rdi+0x10]
-    0x2320193: ret
-    */
-    ::xp2::unimplemented(0x2320190);
-}
-
-// XP2 pending 0x23205d0
-void Resource_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x23205d0: mov    QWORD PTR [rdi+0x30],rsi
-    0x23205d4: ret
-    */
-    ::xp2::unimplemented(0x23205d0);
 }
 
 } // namespace GameCore::Definition

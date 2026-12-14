@@ -8,6 +8,15 @@
 namespace GameCore::Definition {
 class CivicRandomCost : public IProperties {
 public:
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x22896a0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x22b71e0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22896c0
+    void SetCivicReference(const Civic* civicReference) { m_CivicReference = civicReference; }
+
     std::string m_CivicType{};
 
     // Linux XP2 RVA 0x21ef720
@@ -32,16 +41,9 @@ public:
     // Linux XP2 RVA 0x22297c0
     void SetDatabaseRowId(std::int32_t value) { m_DatabaseRowId = value; }
 
-public:
     // XP2 declaration 0x2279c80
     // XP2 declaration 0x2279cb0
     void Destruct();
-    // XP2 declaration 0x22896a0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22896c0
-    void SetCivicReference(const GameCore::Definition::Civic * civicReference);
-    // XP2 declaration 0x22b71e0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b320
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

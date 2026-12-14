@@ -10,19 +10,19 @@ namespace GameCore::Definition {
 
 class MomentDataType : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x223f370
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22e6cc0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22e71f0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MomentDataTypeHash; }
+    // Linux XP2 RVA 0x223f380
+    void SetName(const std::optional<std::int32_t>& name) { m_Name = name; }
+
     // XP2 declaration 0x2203030
     void SetMomentDataType(const char * momentDataType);
     MomentDataType();
-    // XP2 declaration 0x223f370
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x223f380
-    // DWARF: void SetName(const GameCore::Optional<int> & name);
-    void SetName(const xp2::Type<"GameCore::Optional<int>"> & name);
     virtual ~MomentDataType();
-    // XP2 declaration 0x22e6cc0
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22e71f0
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231cfa0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231cfd0

@@ -8,6 +8,28 @@
 namespace GameCore::Definition {
 class Policy : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    PolicyModifierReferenceCollection m_PolicyModifiers{};
+
+    // Linux XP2 RVA 0x210c7d0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2241750
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ef820
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2241760
+    void SetIsExplicitUnlock(bool explicitUnlock) { m_ExplicitUnlock = explicitUnlock; }
+    // Linux XP2 RVA 0x2241770
+    void SetIsRequiresGovernmentUnlock(const std::optional<bool>& requiresGovernmentUnlock) { m_RequiresGovernmentUnlock = requiresGovernmentUnlock; }
+    // Linux XP2 RVA 0x229aa20
+    void SetPolicyModifiers(PolicyModifierReferenceCollection&& policyModifiers) { m_PolicyModifiers = std::move(policyModifiers); }
+    // Linux XP2 RVA 0x229aae0
+    void SetPrereqCivicReference(const Civic* prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
+    // Linux XP2 RVA 0x229ab10
+    void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+    // Linux XP2 RVA 0x229ab40
+    void SetSlotReference(const GovernmentSlot* slotReference) { m_SlotReference = slotReference; }
+
     std::optional<bool> m_RequiresGovernmentUnlock{};
 
     // Linux XP2 RVA 0x2a80e60
@@ -42,9 +64,6 @@ public:
     // Linux XP2 RVA 0x2036890
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_PolicyTypeHash; }
 
-public:
-    // XP2 declaration 0x210c7d0
-    int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x2205320
     void SetDescription(const char * description);
     // XP2 declaration 0x2205380
@@ -59,26 +78,9 @@ public:
     void SetPrereqTech(const char * prereqTech);
     // XP2 declaration 0x2241660
     static void Construct();
-    // XP2 declaration 0x2241750
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2241760
-    void SetIsExplicitUnlock(bool explicitUnlock);
-    // XP2 declaration 0x2241770
-    // DWARF: void SetIsRequiresGovernmentUnlock(const GameCore::Optional<bool> & requiresGovernmentUnlock);
-    void SetIsRequiresGovernmentUnlock(const ::xp2::Type<"GameCore::Optional<bool>"> & requiresGovernmentUnlock);
     // XP2 declaration 0x227e890
     // XP2 declaration 0x227e8f0
     void Destruct();
-    // XP2 declaration 0x229aa20
-    void SetPolicyModifiers(GameCore::Definition::PolicyModifierReferenceCollection && policyModifiers);
-    // XP2 declaration 0x229aae0
-    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x229ab10
-    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x229ab40
-    void SetSlotReference(const GameCore::Definition::GovernmentSlot * slotReference);
-    // XP2 declaration 0x22ef820
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d450
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x2849c90

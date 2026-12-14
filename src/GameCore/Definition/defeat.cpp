@@ -118,49 +118,6 @@ void Defeat::Construct() {
     ::xp2::unimplemented(0x222b5c0);
 }
 
-// XP2 pending 0x222b660
-void Defeat::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222b660: mov    DWORD PTR [rdi+0x10],esi
-    0x222b663: ret
-    */
-    ::xp2::unimplemented(0x222b660);
-}
-
-// XP2 pending 0x222b670
-void Defeat::SetIsEnabledByDefault(bool enabledByDefault) {
-    /* XP2 assembly
-    0x222b670: mov    al,BYTE PTR [rdi+0x40]
-    0x222b673: and    al,0xfe
-    0x222b675: or     al,sil
-    0x222b678: mov    BYTE PTR [rdi+0x40],al
-    0x222b67b: ret
-    */
-    ::xp2::unimplemented(0x222b670);
-}
-
-// XP2 pending 0x222b680
-void Defeat::SetIsGlobal(bool global) {
-    /* XP2 assembly
-    0x222b680: mov    al,BYTE PTR [rdi+0x40]
-    0x222b683: add    sil,sil
-    0x222b686: and    al,0xfd
-    0x222b688: or     al,sil
-    0x222b68b: mov    BYTE PTR [rdi+0x40],al
-    0x222b68e: ret
-    */
-    ::xp2::unimplemented(0x222b680);
-}
-
-// XP2 pending 0x222b690
-void Defeat::SetIsOneMoreTurn(const ::xp2::Type<"GameCore::Optional<bool>"> & oneMoreTurn) {
-    /* XP2 assembly
-    0x222b690: add    rdi,0x41
-    0x222b694: jmp    1eedc50 <GameCore::Optional<bool>::operator=(GameCore::Optional<bool> const&)@plt>
-    */
-    ::xp2::unimplemented(0x222b690);
-}
-
 // XP2 pending 0x227a4d0
 // XP2 pending 0x227a510
 void Defeat::Destruct() {
@@ -191,15 +148,6 @@ void Defeat::Destruct() {
     0x227a51d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227a4d0);
-}
-
-// XP2 pending 0x22bbaf0
-void Defeat::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22bbaf0: mov    DWORD PTR [rdi+0x14],esi
-    0x22bbaf3: ret
-    */
-    ::xp2::unimplemented(0x22bbaf0);
 }
 
 // XP2 pending 0x231b660

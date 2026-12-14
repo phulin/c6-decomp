@@ -358,72 +358,6 @@ void BarbarianTribe::Construct() {
     ::xp2::unimplemented(0x2221f40);
 }
 
-// XP2 pending 0x2222100
-void BarbarianTribe::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2222100: mov    DWORD PTR [rdi+0x10],esi
-    0x2222103: ret
-    */
-    ::xp2::unimplemented(0x2222100);
-}
-
-// XP2 pending 0x2222110
-void BarbarianTribe::SetCityAttackBoldness(int32_t cityAttackBoldness) {
-    /* XP2 assembly
-    0x2222110: mov    DWORD PTR [rdi+0x1c],esi
-    0x2222113: ret
-    */
-    ::xp2::unimplemented(0x2222110);
-}
-
-// XP2 pending 0x2222120
-void BarbarianTribe::SetIsIsCoastal(bool isCoastal) {
-    /* XP2 assembly
-    0x2222120: mov    al,BYTE PTR [rdi+0xa8]
-    0x2222126: and    al,0xfe
-    0x2222128: or     al,sil
-    0x222212b: mov    BYTE PTR [rdi+0xa8],al
-    0x2222131: ret
-    */
-    ::xp2::unimplemented(0x2222120);
-}
-
-// XP2 pending 0x2222140
-void BarbarianTribe::SetPercentRangedUnits(int32_t percentRangedUnits) {
-    /* XP2 assembly
-    0x2222140: mov    DWORD PTR [rdi+0x20],esi
-    0x2222143: ret
-    */
-    ::xp2::unimplemented(0x2222140);
-}
-
-// XP2 pending 0x2222150
-void BarbarianTribe::SetRaidingBoldness(int32_t raidingBoldness) {
-    /* XP2 assembly
-    0x2222150: mov    DWORD PTR [rdi+0x24],esi
-    0x2222153: ret
-    */
-    ::xp2::unimplemented(0x2222150);
-}
-
-// XP2 pending 0x2222160
-void BarbarianTribe::SetResourceRange(int32_t resourceRange) {
-    /* XP2 assembly
-    0x2222160: mov    DWORD PTR [rdi+0x28],esi
-    0x2222163: ret
-    */
-    ::xp2::unimplemented(0x2222160);
-}
-
-// XP2 pending 0x2222170
-void BarbarianTribe::SetTurnsToWarriorSpawn(int32_t turnsToWarriorSpawn) {
-    /* XP2 assembly
-    0x2222170: mov    DWORD PTR [rdi+0x2c],esi
-    0x2222173: ret
-    */
-    ::xp2::unimplemented(0x2222170);
-}
-
 // XP2 pending 0x2278790
 // XP2 pending 0x2278840
 void BarbarianTribe::Destruct() {
@@ -474,60 +408,6 @@ void BarbarianTribe::Destruct() {
     0x227884d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2278790);
-}
-
-// XP2 pending 0x22833a0
-int32_t BarbarianTribe::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22833a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22833a3: ret
-    */
-    ::xp2::unimplemented(0x22833a0);
-}
-
-// XP2 pending 0x2283670
-void BarbarianTribe::SetAttackCollection(GameCore::Definition::BarbarianAttackForceReferenceCollection && attackCollection) {
-    /* XP2 assembly
-    0x2283670: add    rdi,0xb0
-    0x2283677: jmp    1ebf370 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::BarbarianAttackForce>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::BarbarianAttackForce>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2283670);
-}
-
-// XP2 pending 0x2283790
-void BarbarianTribe::SetRequiredResourceReference(const GameCore::Definition::Resource * requiredResourceReference) {
-    /* XP2 assembly
-    0x2283790: mov    QWORD PTR [rdi+0xc8],rsi
-    0x2283797: ret
-    */
-    ::xp2::unimplemented(0x2283790);
-}
-
-// XP2 pending 0x2283a80
-void BarbarianTribe::SetTribeNames(GameCore::Definition::BarbarianTribeNameReferenceCollection && tribeNames) {
-    /* XP2 assembly
-    0x2283a80: add    rdi,0xd0
-    0x2283a87: jmp    1fa5890 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::BarbarianTribeName>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::BarbarianTribeName>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2283a80);
-}
-
-// XP2 pending 0x22ac0f0
-void BarbarianTribe::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ac0f0: mov    DWORD PTR [rdi+0x14],esi
-    0x22ac0f3: ret
-    */
-    ::xp2::unimplemented(0x22ac0f0);
-}
-
-// XP2 pending 0x22ac620
-uint32_t BarbarianTribe::GetTypeHash() const {
-    /* XP2 assembly
-    0x22ac620: mov    eax,DWORD PTR [rdi+0x18]
-    0x22ac623: ret
-    */
-    ::xp2::unimplemented(0x22ac620);
 }
 
 // XP2 pending 0x231ad00
@@ -584,15 +464,6 @@ const char * BarbarianTribe::GetCityAttackOperation() const {
     0x2829944: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x2829940);
-}
-
-// XP2 pending 0x28299b0
-const GameCore::Definition::BarbarianAttackForceReferenceCollection & BarbarianTribe::GetAttackCollection() const {
-    /* XP2 assembly
-    0x28299b0: lea    rax,[rdi+0xb0]
-    0x28299b7: ret
-    */
-    ::xp2::unimplemented(0x28299b0);
 }
 
 } // namespace GameCore::Definition

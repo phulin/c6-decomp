@@ -29,36 +29,9 @@ void CommemorationModifiers::SetModifierId(const char * modifierId) {
 // Linux XP2 RVA 0x222a920
 CommemorationModifiers::CommemorationModifiers() = default;
 
-// XP2 pending 0x222a980
-void CommemorationModifiers::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222a980: mov    DWORD PTR [rdi+0x10],esi
-    0x222a983: ret
-    */
-    xp2::unimplemented(0x222a980);
-}
-
 // Linux XP2 RVA 0x227a1b0
 // Linux XP2 RVA 0x227a1e0
 CommemorationModifiers::~CommemorationModifiers() = default;
-
-// XP2 pending 0x228b420
-int32_t CommemorationModifiers::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228b420: mov    eax,DWORD PTR [rdi+0x10]
-    0x228b423: ret
-    */
-    xp2::unimplemented(0x228b420);
-}
-
-// XP2 pending 0x22b9650
-void CommemorationModifiers::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b9650: mov    DWORD PTR [rdi+0x14],esi
-    0x22b9653: ret
-    */
-    xp2::unimplemented(0x22b9650);
-}
 
 // XP2 pending 0x231b4c0
 void CommemorationModifiers::ResolveProperties(Database::IDatabaseQuery1 * db) {

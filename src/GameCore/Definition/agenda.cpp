@@ -226,42 +226,6 @@ void Agenda::SetFirstExclusions(GameCore::Definition::AgendaReferenceCollection 
     m_FirstExclusions = std::move(firstExclusions);
 }
 
-// XP2 pending 0x2282890
-void Agenda::SetRandomAgendaCollection(GameCore::Definition::RandomAgendaReferenceCollection && randomAgendaCollection) {
-    /* XP2 assembly
-    0x2282890: add    rdi,0x60
-    0x2282894: jmp    1e59c60 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomAgenda>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomAgenda>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2282890);
-}
-
-// XP2 pending 0x2282950
-void Agenda::SetSecondExclusions(GameCore::Definition::AgendaReferenceCollection && secondExclusions) {
-    /* XP2 assembly
-    0x2282950: add    rdi,0x78
-    0x2282954: jmp    1f7fbc0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Agenda>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Agenda>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2282950);
-}
-
-// XP2 pending 0x2282c40
-void Agenda::SetTraitCollection(GameCore::Definition::TraitReferenceCollection && traitCollection) {
-    /* XP2 assembly
-    0x2282c40: add    rdi,0x90
-    0x2282c47: jmp    1f4deb0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2282c40);
-}
-
-// XP2 pending 0x22a6e30
-void Agenda::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22a6e30: mov    DWORD PTR [rdi+0x14],esi
-    0x22a6e33: ret
-    */
-    ::xp2::unimplemented(0x22a6e30);
-}
-
 // XP2 pending 0x231a990
 void Agenda::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -298,15 +262,6 @@ const char * Agenda::GetName() const {
     0x26ae8e4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x26ae8e0);
-}
-
-// XP2 pending 0x2915650
-const GameCore::Definition::TraitReferenceCollection & Agenda::GetTraitCollection() const {
-    /* XP2 assembly
-    0x2915650: lea    rax,[rdi+0x90]
-    0x2915657: ret
-    */
-    ::xp2::unimplemented(0x2915650);
 }
 
 } // namespace GameCore::Definition

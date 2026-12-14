@@ -29,36 +29,9 @@ void PolicyModifier::SetPolicyType(const char * policyType) {
 // Linux XP2 RVA 0x2241bb0
 PolicyModifier::PolicyModifier() = default;
 
-// XP2 pending 0x2241c10
-void PolicyModifier::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2241c10: mov    DWORD PTR [rdi+0x10],esi
-    0x2241c13: ret
-    */
-    xp2::unimplemented(0x2241c10);
-}
-
 // Linux XP2 RVA 0x227e940
 // Linux XP2 RVA 0x227e970
 PolicyModifier::~PolicyModifier() = default;
-
-// XP2 pending 0x229a7e0
-int32_t PolicyModifier::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229a7e0: mov    eax,DWORD PTR [rdi+0x10]
-    0x229a7e3: ret
-    */
-    xp2::unimplemented(0x229a7e0);
-}
-
-// XP2 pending 0x22f0b30
-void PolicyModifier::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f0b30: mov    DWORD PTR [rdi+0x14],esi
-    0x22f0b33: ret
-    */
-    xp2::unimplemented(0x22f0b30);
-}
 
 // XP2 pending 0x231d520
 void PolicyModifier::ResolveProperties(Database::IDatabaseQuery1 * db) {

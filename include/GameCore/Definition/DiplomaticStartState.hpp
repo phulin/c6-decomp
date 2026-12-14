@@ -9,10 +9,23 @@ namespace GameCore::Definition {
 
 class DiplomaticStartState : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x2096e60
-    const GameCore::Definition::CivilizationLevel * GetOpponentCivLevelReference() const;
-    // XP2 declaration 0x2096e70
-    const GameCore::Definition::DiplomaticState * GetDiplomaticStateReference() const;
+    // Linux XP2 RVA 0x228b080
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x222c6d0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22bf3d0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2096e70
+    [[nodiscard]] const DiplomaticState* GetDiplomaticStateReference() const { return m_DiplomaticStateReference; }
+    // Linux XP2 RVA 0x228c130
+    void SetDiplomaticStateReference(const DiplomaticState* diplomaticStateReference) { m_DiplomaticStateReference = diplomaticStateReference; }
+    // Linux XP2 RVA 0x2096e60
+    [[nodiscard]] const CivilizationLevel* GetOpponentCivLevelReference() const { return m_OpponentCivLevelReference; }
+    // Linux XP2 RVA 0x228c1b0
+    void SetOpponentCivLevelReference(const CivilizationLevel* opponentCivLevelReference) { m_OpponentCivLevelReference = opponentCivLevelReference; }
+    // Linux XP2 RVA 0x228c1e0
+    void SetPlayerCivLevelReference(const CivilizationLevel* playerCivLevelReference) { m_PlayerCivLevelReference = playerCivLevelReference; }
+
     // XP2 declaration 0x21f32b0
     void SetDiplomaticStateType(const char * diplomaticStateType);
     // XP2 declaration 0x21f32d0
@@ -20,19 +33,7 @@ public:
     // XP2 declaration 0x21f32f0
     void SetPlayerCivLevel(const char * playerCivLevel);
     DiplomaticStartState();
-    // XP2 declaration 0x222c6d0
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~DiplomaticStartState();
-    // XP2 declaration 0x228b080
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x228c130
-    void SetDiplomaticStateReference(const GameCore::Definition::DiplomaticState * diplomaticStateReference);
-    // XP2 declaration 0x228c1b0
-    void SetOpponentCivLevelReference(const GameCore::Definition::CivilizationLevel * opponentCivLevelReference);
-    // XP2 declaration 0x228c1e0
-    void SetPlayerCivLevelReference(const GameCore::Definition::CivilizationLevel * playerCivLevelReference);
-    // XP2 declaration 0x22bf3d0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b8a0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

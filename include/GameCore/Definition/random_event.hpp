@@ -8,6 +8,61 @@
 namespace GameCore::Definition {
 class RandomEvent : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+
+    // Linux XP2 RVA 0x229c7f0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2245290
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22f8830
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22452a0
+    void SetIsAvoidTerritory(bool avoidTerritory) { m_AvoidTerritory = avoidTerritory; }
+    // Linux XP2 RVA 0x22452c0
+    void SetChanceIncreasePerDegree(std::int32_t chanceIncreasePerDegree) { m_ChanceIncreasePerDegree = chanceIncreasePerDegree; }
+    // Linux XP2 RVA 0x22452d0
+    void SetClimateChangePoints(std::int32_t climateChangePoints) { m_ClimateChangePoints = climateChangePoints; }
+    // Linux XP2 RVA 0x22452e0
+    void SetDuration(std::int32_t duration) { m_Duration = duration; }
+    // Linux XP2 RVA 0x22452f0
+    void SetFertilityRemovalChance(std::int32_t fertilityRemovalChance) { m_FertilityRemovalChance = fertilityRemovalChance; }
+    // Linux XP2 RVA 0x2245300
+    void SetIsGlobal(bool global) { m_Global = global; }
+    // Linux XP2 RVA 0x2245320
+    void SetIsHaltsFloodFertility(bool haltsFloodFertility) { m_HaltsFloodFertility = haltsFloodFertility; }
+    // Linux XP2 RVA 0x2245340
+    void SetIsHaltsStormFertility(bool haltsStormFertility) { m_HaltsStormFertility = haltsStormFertility; }
+    // Linux XP2 RVA 0x2245360
+    void SetHexes(std::int32_t hexes) { m_Hexes = hexes; }
+    // Linux XP2 RVA 0x2245370
+    void SetIceLoss(std::int32_t iceLoss) { m_IceLoss = iceLoss; }
+    // Linux XP2 RVA 0x2245380
+    void SetMinTurnAtRisk(std::int32_t minTurnAtRisk) { m_MinTurnAtRisk = minTurnAtRisk; }
+    // Linux XP2 RVA 0x2245390
+    void SetMitigatedYieldReduction(std::int32_t mitigatedYieldReduction) { m_MitigatedYieldReduction = mitigatedYieldReduction; }
+    // Linux XP2 RVA 0x22453a0
+    void SetMovement(std::int32_t movement) { m_Movement = movement; }
+    // Linux XP2 RVA 0x22453b0
+    void SetSeverity(std::int32_t severity) { m_Severity = severity; }
+    // Linux XP2 RVA 0x22453c0
+    void SetSpacing(std::int32_t spacing) { m_Spacing = spacing; }
+    // Linux XP2 RVA 0x22453d0
+    void SetIsTargetCities(bool targetCities) { m_TargetCities = targetCities; }
+    // Linux XP2 RVA 0x22453f0
+    void SetIsUnitTriggered(bool unitTriggered) { m_UnitTriggered = unitTriggered; }
+    // Linux XP2 RVA 0x229cad0
+    void SetDamageCollection(RandomEvent_DamageReferenceCollection&& damageCollection) { m_DamageCollection = std::move(damageCollection); }
+    // Linux XP2 RVA 0x229ce50
+    void SetFrequencyCollection(RandomEvent_FrequencyReferenceCollection&& frequencyCollection) { m_FrequencyCollection = std::move(frequencyCollection); }
+    // Linux XP2 RVA 0x229cf10
+    void SetNaturalWonderReference(const Feature* naturalWonderReference) { m_NaturalWonderReference = naturalWonderReference; }
+    // Linux XP2 RVA 0x229d200
+    void SetPillagedImprovementCollection(RandomEvent_PillagedImprovementReferenceCollection&& pillagedImprovementCollection) { m_PillagedImprovementCollection = std::move(pillagedImprovementCollection); }
+    // Linux XP2 RVA 0x229d580
+    void SetTerrainCollection(RandomEvent_TerrainReferenceCollection&& terrainCollection) { m_TerrainCollection = std::move(terrainCollection); }
+    // Linux XP2 RVA 0x229d900
+    void SetYieldCollection(RandomEvent_YieldReferenceCollection&& yieldCollection) { m_YieldCollection = std::move(yieldCollection); }
+
     std::string m_Name{};
     std::string m_RandomEventType{};
     std::optional<std::string> m_LongDescription{};
@@ -103,7 +158,6 @@ public:
     // Linux XP2 RVA 0x22f8d60
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_RandomEventTypeHash; }
 
-public:
     // XP2 declaration 0x2208520
     void SetDescription(const char * description);
     // XP2 declaration 0x2208540
@@ -124,61 +178,9 @@ public:
     void SetRandomEventType(const char * randomEventType);
     // XP2 declaration 0x2245100
     static void Construct();
-    // XP2 declaration 0x2245290
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22452a0
-    void SetIsAvoidTerritory(bool avoidTerritory);
-    // XP2 declaration 0x22452c0
-    void SetChanceIncreasePerDegree(int32_t chanceIncreasePerDegree);
-    // XP2 declaration 0x22452d0
-    void SetClimateChangePoints(int32_t climateChangePoints);
-    // XP2 declaration 0x22452e0
-    void SetDuration(int32_t duration);
-    // XP2 declaration 0x22452f0
-    void SetFertilityRemovalChance(int32_t fertilityRemovalChance);
-    // XP2 declaration 0x2245300
-    void SetIsGlobal(bool global);
-    // XP2 declaration 0x2245320
-    void SetIsHaltsFloodFertility(bool haltsFloodFertility);
-    // XP2 declaration 0x2245340
-    void SetIsHaltsStormFertility(bool haltsStormFertility);
-    // XP2 declaration 0x2245360
-    void SetHexes(int32_t hexes);
-    // XP2 declaration 0x2245370
-    void SetIceLoss(int32_t iceLoss);
-    // XP2 declaration 0x2245380
-    void SetMinTurnAtRisk(int32_t minTurnAtRisk);
-    // XP2 declaration 0x2245390
-    void SetMitigatedYieldReduction(int32_t mitigatedYieldReduction);
-    // XP2 declaration 0x22453a0
-    void SetMovement(int32_t movement);
-    // XP2 declaration 0x22453b0
-    void SetSeverity(int32_t severity);
-    // XP2 declaration 0x22453c0
-    void SetSpacing(int32_t spacing);
-    // XP2 declaration 0x22453d0
-    void SetIsTargetCities(bool targetCities);
-    // XP2 declaration 0x22453f0
-    void SetIsUnitTriggered(bool unitTriggered);
     // XP2 declaration 0x227f3c0
     // XP2 declaration 0x227f480
     void Destruct();
-    // XP2 declaration 0x229c7f0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x229cad0
-    void SetDamageCollection(GameCore::Definition::RandomEvent_DamageReferenceCollection && damageCollection);
-    // XP2 declaration 0x229ce50
-    void SetFrequencyCollection(GameCore::Definition::RandomEvent_FrequencyReferenceCollection && frequencyCollection);
-    // XP2 declaration 0x229cf10
-    void SetNaturalWonderReference(const GameCore::Definition::Feature * naturalWonderReference);
-    // XP2 declaration 0x229d200
-    void SetPillagedImprovementCollection(GameCore::Definition::RandomEvent_PillagedImprovementReferenceCollection && pillagedImprovementCollection);
-    // XP2 declaration 0x229d580
-    void SetTerrainCollection(GameCore::Definition::RandomEvent_TerrainReferenceCollection && terrainCollection);
-    // XP2 declaration 0x229d900
-    void SetYieldCollection(GameCore::Definition::RandomEvent_YieldReferenceCollection && yieldCollection);
-    // XP2 declaration 0x22f8830
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d9e0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };

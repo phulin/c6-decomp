@@ -41,27 +41,9 @@ void CivilizationLeader::SetLeaderType(const char * leaderType) {
 // Linux XP2 RVA 0x222a4b0
 CivilizationLeader::CivilizationLeader() = default;
 
-// XP2 pending 0x222a530
-void CivilizationLeader::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222a530: mov    DWORD PTR [rdi+0x10],esi
-    0x222a533: ret
-    */
-    xp2::unimplemented(0x222a530);
-}
-
 // Linux XP2 RVA 0x227a000
 // Linux XP2 RVA 0x227a040
 CivilizationLeader::~CivilizationLeader() = default;
-
-// XP2 pending 0x22b8000
-void CivilizationLeader::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b8000: mov    DWORD PTR [rdi+0x14],esi
-    0x22b8003: ret
-    */
-    xp2::unimplemented(0x22b8000);
-}
 
 // XP2 pending 0x231b3c0
 void CivilizationLeader::ResolveProperties(Database::IDatabaseQuery1 * db) {

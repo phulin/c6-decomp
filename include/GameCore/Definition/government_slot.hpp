@@ -8,6 +8,17 @@
 namespace GameCore::Definition {
 class GovernmentSlot : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+
+    // Linux XP2 RVA 0x2294ee0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x22363b0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22d3030
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22363c0
+    void SetIsAllowsAnyPolicy(bool allowsAnyPolicy) { m_AllowsAnyPolicy = allowsAnyPolicy; }
+
     std::string m_GovernmentSlotType{};
     bool m_AllowsAnyPolicy{};
 
@@ -24,24 +35,15 @@ public:
     // Linux XP2 RVA 0x203c3e0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GovernmentSlotTypeHash; }
 
-public:
     // XP2 declaration 0x21faf30
     void SetGovernmentSlotType(const char * governmentSlotType);
     // XP2 declaration 0x21faf70
     void SetName(const char * name);
     // XP2 declaration 0x2236350
     static void Construct();
-    // XP2 declaration 0x22363b0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22363c0
-    void SetIsAllowsAnyPolicy(bool allowsAnyPolicy);
     // XP2 declaration 0x227c600
     // XP2 declaration 0x227c630
     void Destruct();
-    // XP2 declaration 0x2294ee0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22d3030
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231c430
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x29c6000

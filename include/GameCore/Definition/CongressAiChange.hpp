@@ -10,10 +10,27 @@ namespace GameCore::Definition {
 
 class CongressAiChange : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x203bbd0
-    const GameCore::Definition::PseudoYield * GetPseudoYieldReference() const;
-    // XP2 declaration 0x203bbe0
-    int32_t GetValue() const;
+    // Linux XP2 RVA 0x228bb10
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x222b010
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ba470
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x203bbe0
+    [[nodiscard]] std::int32_t GetValue() const { return m_Value; }
+    // Linux XP2 RVA 0x222b020
+    void SetValue(std::int32_t value) { m_Value = value; }
+    // Linux XP2 RVA 0x228bb30
+    void SetDiscussionReference(const Discussion* discussionReference) { m_DiscussionReference = discussionReference; }
+    // Linux XP2 RVA 0x203bbd0
+    [[nodiscard]] const PseudoYield* GetPseudoYieldReference() const { return m_PseudoYieldReference; }
+    // Linux XP2 RVA 0x228bb60
+    void SetPseudoYieldReference(const PseudoYield* pseudoYieldReference) { m_PseudoYieldReference = pseudoYieldReference; }
+    // Linux XP2 RVA 0x228bb90
+    void SetResolutionReference(const Resolution* resolutionReference) { m_ResolutionReference = resolutionReference; }
+    // Linux XP2 RVA 0x228bbc0
+    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+
     // XP2 declaration 0x21f0b90
     void SetDiscussionType(const char * discussionType);
     // XP2 declaration 0x21f0bf0
@@ -23,23 +40,7 @@ public:
     // XP2 declaration 0x21f0cb0
     void SetYieldType(const char * yieldType);
     CongressAiChange();
-    // XP2 declaration 0x222b010
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x222b020
-    void SetValue(int32_t value);
     virtual ~CongressAiChange();
-    // XP2 declaration 0x228bb10
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x228bb30
-    void SetDiscussionReference(const GameCore::Definition::Discussion * discussionReference);
-    // XP2 declaration 0x228bb60
-    void SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference);
-    // XP2 declaration 0x228bb90
-    void SetResolutionReference(const GameCore::Definition::Resolution * resolutionReference);
-    // XP2 declaration 0x228bbc0
-    void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
-    // XP2 declaration 0x22ba470
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b540
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

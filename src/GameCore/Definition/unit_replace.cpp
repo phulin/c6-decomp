@@ -74,15 +74,6 @@ void UnitReplace::Construct() {
     ::xp2::unimplemented(0x2276a30);
 }
 
-// XP2 pending 0x2276a90
-void UnitReplace::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2276a90: mov    DWORD PTR [rdi+0x10],esi
-    0x2276a93: ret
-    */
-    ::xp2::unimplemented(0x2276a90);
-}
-
 // XP2 pending 0x2281990
 // XP2 pending 0x22819c0
 void UnitReplace::Destruct() {
@@ -109,24 +100,6 @@ void UnitReplace::Destruct() {
     0x22819cd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2281990);
-}
-
-// XP2 pending 0x2316250
-void UnitReplace::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2316250: mov    DWORD PTR [rdi+0x14],esi
-    0x2316253: ret
-    */
-    ::xp2::unimplemented(0x2316250);
-}
-
-// XP2 pending 0x2316780
-uint32_t UnitReplace::GetTypeHash() const {
-    /* XP2 assembly
-    0x2316780: mov    eax,DWORD PTR [rdi+0x18]
-    0x2316783: ret
-    */
-    ::xp2::unimplemented(0x2316780);
 }
 
 // XP2 pending 0x231f1a0
@@ -156,33 +129,6 @@ const char * UnitReplace::GetTypeName() const {
     0x231f1d4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x231f1d0);
-}
-
-// XP2 pending 0x23245c0
-int32_t UnitReplace::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x23245c0: mov    eax,DWORD PTR [rdi+0x10]
-    0x23245c3: ret
-    */
-    ::xp2::unimplemented(0x23245c0);
-}
-
-// XP2 pending 0x23256c0
-void UnitReplace::SetBaseUnitReference(const GameCore::Definition::Unit * baseUnitReference) {
-    /* XP2 assembly
-    0x23256c0: mov    QWORD PTR [rdi+0x30],rsi
-    0x23256c4: ret
-    */
-    ::xp2::unimplemented(0x23256c0);
-}
-
-// XP2 pending 0x23256f0
-void UnitReplace::SetReplacementUnitReference(const GameCore::Definition::Unit * replacementUnitReference) {
-    /* XP2 assembly
-    0x23256f0: mov    QWORD PTR [rdi+0x38],rsi
-    0x23256f4: ret
-    */
-    ::xp2::unimplemented(0x23256f0);
 }
 
 } // namespace GameCore::Definition

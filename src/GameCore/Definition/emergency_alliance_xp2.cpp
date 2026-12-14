@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x203bb70
-const GameCore::Definition::DiscussionReferenceCollection & EmergencyAlliance_XP2::GetDiscussionCollectionReference() const {
-    /* XP2 assembly
-    0x203bb70: lea    rax,[rdi+0x58]
-    0x203bb74: ret
-    */
-    ::xp2::unimplemented(0x203bb70);
-}
-
-// XP2 pending 0x206dde0
-const GameCore::Definition::EmergencyScoreSourceReferenceCollection & EmergencyAlliance_XP2::GetScoreSources() const {
-    /* XP2 assembly
-    0x206dde0: lea    rax,[rdi+0x78]
-    0x206dde4: ret
-    */
-    ::xp2::unimplemented(0x206dde0);
-}
-
 // XP2 pending 0x21f6270
 void EmergencyAlliance_XP2::SetEmergencyType(const char * emergencyType) {
     /* XP2 assembly
@@ -187,53 +169,6 @@ void EmergencyAlliance_XP2::Construct() {
     ::xp2::unimplemented(0x2231550);
 }
 
-// XP2 pending 0x22315e0
-void EmergencyAlliance_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22315e0: mov    DWORD PTR [rdi+0x10],esi
-    0x22315e3: ret
-    */
-    ::xp2::unimplemented(0x22315e0);
-}
-
-// XP2 pending 0x22315f0
-void EmergencyAlliance_XP2::SetIsHostile(bool hostile) {
-    /* XP2 assembly
-    0x22315f0: mov    al,BYTE PTR [rdi+0x50]
-    0x22315f3: and    al,0xfe
-    0x22315f5: or     al,sil
-    0x22315f8: mov    BYTE PTR [rdi+0x50],al
-    0x22315fb: ret
-    */
-    ::xp2::unimplemented(0x22315f0);
-}
-
-// XP2 pending 0x2231600
-void EmergencyAlliance_XP2::SetIsNoCongress(bool noCongress) {
-    /* XP2 assembly
-    0x2231600: mov    al,BYTE PTR [rdi+0x50]
-    0x2231603: add    sil,sil
-    0x2231606: and    al,0xfd
-    0x2231608: or     al,sil
-    0x223160b: mov    BYTE PTR [rdi+0x50],al
-    0x223160e: ret
-    */
-    ::xp2::unimplemented(0x2231600);
-}
-
-// XP2 pending 0x2231610
-void EmergencyAlliance_XP2::SetIsNoTarget(bool noTarget) {
-    /* XP2 assembly
-    0x2231610: mov    al,BYTE PTR [rdi+0x50]
-    0x2231613: shl    sil,0x2
-    0x2231617: and    al,0xfb
-    0x2231619: or     al,sil
-    0x223161c: mov    BYTE PTR [rdi+0x50],al
-    0x223161f: ret
-    */
-    ::xp2::unimplemented(0x2231610);
-}
-
 // XP2 pending 0x227b460
 // XP2 pending 0x227b4b0
 void EmergencyAlliance_XP2::Destruct() {
@@ -266,51 +201,6 @@ void EmergencyAlliance_XP2::Destruct() {
     0x227b4bd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227b460);
-}
-
-// XP2 pending 0x2290520
-int32_t EmergencyAlliance_XP2::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2290520: mov    eax,DWORD PTR [rdi+0x10]
-    0x2290523: ret
-    */
-    ::xp2::unimplemented(0x2290520);
-}
-
-// XP2 pending 0x22907a0
-void EmergencyAlliance_XP2::SetDiscussionCollectionReference(GameCore::Definition::DiscussionReferenceCollection && discussionCollectionReference) {
-    /* XP2 assembly
-    0x22907a0: add    rdi,0x58
-    0x22907a4: jmp    1f768c0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Discussion>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Discussion>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22907a0);
-}
-
-// XP2 pending 0x2290860
-void EmergencyAlliance_XP2::SetEmergencyReference(const GameCore::Definition::EmergencyAlliance * emergencyReference) {
-    /* XP2 assembly
-    0x2290860: mov    QWORD PTR [rdi+0x70],rsi
-    0x2290864: ret
-    */
-    ::xp2::unimplemented(0x2290860);
-}
-
-// XP2 pending 0x2290b50
-void EmergencyAlliance_XP2::SetScoreSources(GameCore::Definition::EmergencyScoreSourceReferenceCollection && scoreSources) {
-    /* XP2 assembly
-    0x2290b50: add    rdi,0x78
-    0x2290b54: jmp    1e01ec0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyScoreSource>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyScoreSource>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2290b50);
-}
-
-// XP2 pending 0x22c5de0
-void EmergencyAlliance_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c5de0: mov    DWORD PTR [rdi+0x14],esi
-    0x22c5de3: ret
-    */
-    ::xp2::unimplemented(0x22c5de0);
 }
 
 // XP2 pending 0x231bbc0

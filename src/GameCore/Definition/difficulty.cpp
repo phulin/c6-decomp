@@ -74,15 +74,6 @@ void Difficulty::Construct() {
     ::xp2::unimplemented(0x222b7e0);
 }
 
-// XP2 pending 0x222b840
-void Difficulty::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222b840: mov    DWORD PTR [rdi+0x10],esi
-    0x222b843: ret
-    */
-    ::xp2::unimplemented(0x222b840);
-}
-
 // XP2 pending 0x227a5e0
 // XP2 pending 0x227a610
 void Difficulty::Destruct() {
@@ -109,24 +100,6 @@ void Difficulty::Destruct() {
     0x227a61d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227a5e0);
-}
-
-// XP2 pending 0x2282f50
-int32_t Difficulty::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2282f50: mov    eax,DWORD PTR [rdi+0x10]
-    0x2282f53: ret
-    */
-    ::xp2::unimplemented(0x2282f50);
-}
-
-// XP2 pending 0x22bd380
-void Difficulty::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22bd380: mov    DWORD PTR [rdi+0x14],esi
-    0x22bd383: ret
-    */
-    ::xp2::unimplemented(0x22bd380);
 }
 
 // XP2 pending 0x231b780

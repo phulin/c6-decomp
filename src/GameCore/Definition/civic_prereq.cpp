@@ -30,42 +30,6 @@ void CivicPrereq::Destruct() {
     ::xp2::unimplemented(0x2279c30);
 }
 
-// XP2 pending 0x2288f60
-int32_t CivicPrereq::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2288f60: mov    eax,DWORD PTR [rdi+0x10]
-    0x2288f63: ret
-    */
-    ::xp2::unimplemented(0x2288f60);
-}
-
-// XP2 pending 0x2289630
-void CivicPrereq::SetCivicReference(const GameCore::Definition::Civic * civicReference) {
-    /* XP2 assembly
-    0x2289630: mov    QWORD PTR [rdi+0x28],rsi
-    0x2289634: ret
-    */
-    ::xp2::unimplemented(0x2289630);
-}
-
-// XP2 pending 0x2289660
-void CivicPrereq::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
-    /* XP2 assembly
-    0x2289660: mov    QWORD PTR [rdi+0x30],rsi
-    0x2289664: ret
-    */
-    ::xp2::unimplemented(0x2289660);
-}
-
-// XP2 pending 0x22b6ee0
-void CivicPrereq::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b6ee0: mov    DWORD PTR [rdi+0x14],esi
-    0x22b6ee3: ret
-    */
-    ::xp2::unimplemented(0x22b6ee0);
-}
-
 // XP2 pending 0x231b310
 void CivicPrereq::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly

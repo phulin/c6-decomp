@@ -59,27 +59,6 @@ void StartingGovernment::Construct() {
     ::xp2::unimplemented(0x226fce0);
 }
 
-// XP2 pending 0x226fd40
-void StartingGovernment::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226fd40: mov    DWORD PTR [rdi+0x10],esi
-    0x226fd43: ret
-    */
-    ::xp2::unimplemented(0x226fd40);
-}
-
-// XP2 pending 0x226fd50
-void StartingGovernment::SetIsChange(bool change) {
-    /* XP2 assembly
-    0x226fd50: mov    al,BYTE PTR [rdi+0x28]
-    0x226fd53: and    al,0xfe
-    0x226fd55: or     al,sil
-    0x226fd58: mov    BYTE PTR [rdi+0x28],al
-    0x226fd5b: ret
-    */
-    ::xp2::unimplemented(0x226fd50);
-}
-
 // XP2 pending 0x2280780
 // XP2 pending 0x22807b0
 void StartingGovernment::Destruct() {
@@ -108,48 +87,12 @@ void StartingGovernment::Destruct() {
     ::xp2::unimplemented(0x2280780);
 }
 
-// XP2 pending 0x2291e70
-int32_t StartingGovernment::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2291e70: mov    eax,DWORD PTR [rdi+0x10]
-    0x2291e73: ret
-    */
-    ::xp2::unimplemented(0x2291e70);
-}
-
-// XP2 pending 0x2308230
-void StartingGovernment::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2308230: mov    DWORD PTR [rdi+0x14],esi
-    0x2308233: ret
-    */
-    ::xp2::unimplemented(0x2308230);
-}
-
 // XP2 pending 0x231e6e0
 void StartingGovernment::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
     0x231e6e0: ret
     */
     ::xp2::unimplemented(0x231e6e0);
-}
-
-// XP2 pending 0x23212f0
-void StartingGovernment::SetEraReference(const GameCore::Definition::Era * eraReference) {
-    /* XP2 assembly
-    0x23212f0: mov    QWORD PTR [rdi+0x30],rsi
-    0x23212f4: ret
-    */
-    ::xp2::unimplemented(0x23212f0);
-}
-
-// XP2 pending 0x2321320
-void StartingGovernment::SetGovernmentReference(const GameCore::Definition::Government * governmentReference) {
-    /* XP2 assembly
-    0x2321320: mov    QWORD PTR [rdi+0x38],rsi
-    0x2321324: ret
-    */
-    ::xp2::unimplemented(0x2321320);
 }
 
 } // namespace GameCore::Definition

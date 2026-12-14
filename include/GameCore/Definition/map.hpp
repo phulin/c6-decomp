@@ -10,6 +10,62 @@ namespace GameCore::Definition {
 class Map_GreatPersonClass;
 class Map : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::int32_t m_DefaultPlayers{};
+    std::int32_t m_EstimatedNumCities{};
+    std::int32_t m_FeatureGrainChange{};
+    std::int32_t m_FogTilesPerBarbarianCamp{};
+    std::int32_t m_NumCitiesPolicyCostMod{};
+    std::int32_t m_NumCitiesTechCostMod{};
+    std::int32_t m_NumCitiesUnhealthPercent{};
+    std::int32_t m_NumNaturalWonders{};
+    std::int32_t m_PlateValue{};
+    std::int32_t m_ResearchPercent{};
+    std::int32_t m_TargetNumCities{};
+    std::int32_t m_TerrainGrainChange{};
+    std::int32_t m_UnitNameModifier{};
+
+    // Linux XP2 RVA 0x22998b0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x223e690
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22e40f0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x223e6a0
+    void SetContinents(std::int32_t continents) { m_Continents = continents; }
+    // Linux XP2 RVA 0x223e6b0
+    void SetDefaultPlayers(std::int32_t defaultPlayers) { m_DefaultPlayers = defaultPlayers; }
+    // Linux XP2 RVA 0x223e6c0
+    void SetEstimatedNumCities(std::int32_t estimatedNumCities) { m_EstimatedNumCities = estimatedNumCities; }
+    // Linux XP2 RVA 0x223e6d0
+    void SetFeatureGrainChange(std::int32_t featureGrainChange) { m_FeatureGrainChange = featureGrainChange; }
+    // Linux XP2 RVA 0x223e6e0
+    void SetFogTilesPerBarbarianCamp(std::int32_t fogTilesPerBarbarianCamp) { m_FogTilesPerBarbarianCamp = fogTilesPerBarbarianCamp; }
+    // Linux XP2 RVA 0x223e6f0
+    void SetGridHeight(std::int32_t gridHeight) { m_GridHeight = gridHeight; }
+    // Linux XP2 RVA 0x223e700
+    void SetGridWidth(std::int32_t gridWidth) { m_GridWidth = gridWidth; }
+    // Linux XP2 RVA 0x223e710
+    void SetNumCitiesPolicyCostMod(std::int32_t numCitiesPolicyCostMod) { m_NumCitiesPolicyCostMod = numCitiesPolicyCostMod; }
+    // Linux XP2 RVA 0x223e720
+    void SetNumCitiesTechCostMod(std::int32_t numCitiesTechCostMod) { m_NumCitiesTechCostMod = numCitiesTechCostMod; }
+    // Linux XP2 RVA 0x223e730
+    void SetNumCitiesUnhealthPercent(std::int32_t numCitiesUnhealthPercent) { m_NumCitiesUnhealthPercent = numCitiesUnhealthPercent; }
+    // Linux XP2 RVA 0x223e740
+    void SetNumNaturalWonders(std::int32_t numNaturalWonders) { m_NumNaturalWonders = numNaturalWonders; }
+    // Linux XP2 RVA 0x223e750
+    void SetPlateValue(std::int32_t plateValue) { m_PlateValue = plateValue; }
+    // Linux XP2 RVA 0x223e760
+    void SetResearchPercent(std::int32_t researchPercent) { m_ResearchPercent = researchPercent; }
+    // Linux XP2 RVA 0x223e770
+    void SetTargetNumCities(std::int32_t targetNumCities) { m_TargetNumCities = targetNumCities; }
+    // Linux XP2 RVA 0x223e780
+    void SetTerrainGrainChange(std::int32_t terrainGrainChange) { m_TerrainGrainChange = terrainGrainChange; }
+    // Linux XP2 RVA 0x223e790
+    void SetUnitNameModifier(std::int32_t unitNameModifier) { m_UnitNameModifier = unitNameModifier; }
+    // Linux XP2 RVA 0x2299b90
+    void SetGreatPersonClassesReference(Map_GreatPersonClassReferenceCollection&& greatPersonClassesReference) { m_GreatPersonClassesReference = std::move(greatPersonClassesReference); }
+
     DefinitionReferenceCollection<Map_GreatPersonClass> m_GreatPersonClassesReference{};
 
     // Linux XP2 RVA 0x29d4120
@@ -34,7 +90,6 @@ public:
     // Linux XP2 RVA 0x22e4620
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MapSizeTypeHash; }
 
-public:
     // XP2 declaration 0x2201e50
     void SetDescription(const char * description);
     // XP2 declaration 0x2201eb0
@@ -43,49 +98,9 @@ public:
     void SetName(const char * name);
     // XP2 declaration 0x223e600
     static void Construct();
-    // XP2 declaration 0x223e690
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x223e6a0
-    void SetContinents(int32_t continents);
-    // XP2 declaration 0x223e6b0
-    void SetDefaultPlayers(int32_t defaultPlayers);
-    // XP2 declaration 0x223e6c0
-    void SetEstimatedNumCities(int32_t estimatedNumCities);
-    // XP2 declaration 0x223e6d0
-    void SetFeatureGrainChange(int32_t featureGrainChange);
-    // XP2 declaration 0x223e6e0
-    void SetFogTilesPerBarbarianCamp(int32_t fogTilesPerBarbarianCamp);
-    // XP2 declaration 0x223e6f0
-    void SetGridHeight(int32_t gridHeight);
-    // XP2 declaration 0x223e700
-    void SetGridWidth(int32_t gridWidth);
-    // XP2 declaration 0x223e710
-    void SetNumCitiesPolicyCostMod(int32_t numCitiesPolicyCostMod);
-    // XP2 declaration 0x223e720
-    void SetNumCitiesTechCostMod(int32_t numCitiesTechCostMod);
-    // XP2 declaration 0x223e730
-    void SetNumCitiesUnhealthPercent(int32_t numCitiesUnhealthPercent);
-    // XP2 declaration 0x223e740
-    void SetNumNaturalWonders(int32_t numNaturalWonders);
-    // XP2 declaration 0x223e750
-    void SetPlateValue(int32_t plateValue);
-    // XP2 declaration 0x223e760
-    void SetResearchPercent(int32_t researchPercent);
-    // XP2 declaration 0x223e770
-    void SetTargetNumCities(int32_t targetNumCities);
-    // XP2 declaration 0x223e780
-    void SetTerrainGrainChange(int32_t terrainGrainChange);
-    // XP2 declaration 0x223e790
-    void SetUnitNameModifier(int32_t unitNameModifier);
     // XP2 declaration 0x227dda0
     // XP2 declaration 0x227dde0
     void Destruct();
-    // XP2 declaration 0x22998b0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2299b90
-    void SetGreatPersonClassesReference(GameCore::Definition::Map_GreatPersonClassReferenceCollection && greatPersonClassesReference);
-    // XP2 declaration 0x22e40f0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231cdd0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231ce00

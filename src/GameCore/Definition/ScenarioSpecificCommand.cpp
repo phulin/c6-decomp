@@ -70,27 +70,9 @@ void ScenarioSpecificCommand::SetTraitName(const char * traitName) {
 // Linux XP2 RVA 0x226dc10
 ScenarioSpecificCommand::ScenarioSpecificCommand() = default;
 
-// XP2 pending 0x226dc90
-void ScenarioSpecificCommand::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226dc90: mov    DWORD PTR [rdi+0x10],esi
-    0x226dc93: ret
-    */
-    xp2::unimplemented(0x226dc90);
-}
-
 // Linux XP2 RVA 0x22801c0
 // Linux XP2 RVA 0x2280200
 ScenarioSpecificCommand::~ScenarioSpecificCommand() = default;
-
-// XP2 pending 0x23028d0
-void ScenarioSpecificCommand::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x23028d0: mov    DWORD PTR [rdi+0x14],esi
-    0x23028d3: ret
-    */
-    xp2::unimplemented(0x23028d0);
-}
 
 // XP2 pending 0x231e220
 void ScenarioSpecificCommand::ResolveProperties(Database::IDatabaseQuery1 * db) {

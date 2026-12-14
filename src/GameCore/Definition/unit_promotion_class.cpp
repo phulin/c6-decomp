@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2110820
-int32_t UnitPromotionClass::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2110820: mov    eax,DWORD PTR [rdi+0x10]
-    0x2110823: ret
-    */
-    ::xp2::unimplemented(0x2110820);
-}
-
 // XP2 pending 0x221dc40
 void UnitPromotionClass::SetName(const char * name) {
     /* XP2 assembly
@@ -87,15 +78,6 @@ void UnitPromotionClass::Construct() {
     ::xp2::unimplemented(0x22764e0);
 }
 
-// XP2 pending 0x2276550
-void UnitPromotionClass::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2276550: mov    DWORD PTR [rdi+0x10],esi
-    0x2276553: ret
-    */
-    ::xp2::unimplemented(0x2276550);
-}
-
 // XP2 pending 0x22818b0
 // XP2 pending 0x22818f0
 void UnitPromotionClass::Destruct() {
@@ -128,15 +110,6 @@ void UnitPromotionClass::Destruct() {
     ::xp2::unimplemented(0x22818b0);
 }
 
-// XP2 pending 0x2315740
-void UnitPromotionClass::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2315740: mov    DWORD PTR [rdi+0x14],esi
-    0x2315743: ret
-    */
-    ::xp2::unimplemented(0x2315740);
-}
-
 // XP2 pending 0x231f120
 void UnitPromotionClass::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -155,24 +128,6 @@ void UnitPromotionClass::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     0x231f13f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
     */
     ::xp2::unimplemented(0x231f120);
-}
-
-// XP2 pending 0x2325570
-void UnitPromotionClass::SetPromotionCollection(GameCore::Definition::UnitPromotionReferenceCollection && promotionCollection) {
-    /* XP2 assembly
-    0x2325570: add    rdi,0x30
-    0x2325574: jmp    1eb02a0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::UnitPromotion>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::UnitPromotion>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2325570);
-}
-
-// XP2 pending 0x2325630
-void UnitPromotionClass::SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection) {
-    /* XP2 assembly
-    0x2325630: add    rdi,0x48
-    0x2325634: jmp    1e52970 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2325630);
 }
 
 // XP2 pending 0x295e360

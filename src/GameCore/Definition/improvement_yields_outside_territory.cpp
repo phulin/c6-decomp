@@ -55,15 +55,6 @@ void Improvement_YieldsOutsideTerritory::Construct() {
     ::xp2::unimplemented(0x223d8b0);
 }
 
-// XP2 pending 0x223d8f0
-void Improvement_YieldsOutsideTerritory::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223d8f0: mov    DWORD PTR [rdi+0x10],esi
-    0x223d8f3: ret
-    */
-    ::xp2::unimplemented(0x223d8f0);
-}
-
 // XP2 pending 0x227da70
 // XP2 pending 0x227daa0
 void Improvement_YieldsOutsideTerritory::Destruct() {
@@ -88,24 +79,6 @@ void Improvement_YieldsOutsideTerritory::Destruct() {
     0x227daad: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227da70);
-}
-
-// XP2 pending 0x22e1740
-void Improvement_YieldsOutsideTerritory::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e1740: mov    DWORD PTR [rdi+0x14],esi
-    0x22e1743: ret
-    */
-    ::xp2::unimplemented(0x22e1740);
-}
-
-// XP2 pending 0x22e1c70
-uint32_t Improvement_YieldsOutsideTerritory::GetTypeHash() const {
-    /* XP2 assembly
-    0x22e1c70: mov    eax,DWORD PTR [rdi+0x18]
-    0x22e1c73: ret
-    */
-    ::xp2::unimplemented(0x22e1c70);
 }
 
 // XP2 pending 0x231cc20

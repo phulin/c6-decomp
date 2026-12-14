@@ -155,66 +155,9 @@ void BarbarianTribe_MapCondition::SetTerrainType(const char * terrainType) {
 // Linux XP2 RVA 0x2222990
 BarbarianTribe_MapCondition::BarbarianTribe_MapCondition() = default;
 
-// XP2 pending 0x2222a20
-void BarbarianTribe_MapCondition::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2222a20: mov    DWORD PTR [rdi+0x10],esi
-    0x2222a23: ret
-    */
-    xp2::unimplemented(0x2222a20);
-}
-
-// XP2 pending 0x2222a30
-void BarbarianTribe_MapCondition::SetIsInvert(bool invert) {
-    /* XP2 assembly
-    0x2222a30: mov    al,BYTE PTR [rdi+0x68]
-    0x2222a33: and    al,0xfe
-    0x2222a35: or     al,sil
-    0x2222a38: mov    BYTE PTR [rdi+0x68],al
-    0x2222a3b: ret
-    */
-    xp2::unimplemented(0x2222a30);
-}
-
-// XP2 pending 0x2222a40
-void BarbarianTribe_MapCondition::SetRange(int32_t range) {
-    /* XP2 assembly
-    0x2222a40: mov    DWORD PTR [rdi+0x28],esi
-    0x2222a43: ret
-    */
-    xp2::unimplemented(0x2222a40);
-}
-
 // Linux XP2 RVA 0x2278a10
 // Linux XP2 RVA 0x2278a50
 BarbarianTribe_MapCondition::~BarbarianTribe_MapCondition() = default;
-
-// XP2 pending 0x2283c20
-int32_t BarbarianTribe_MapCondition::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2283c20: mov    eax,DWORD PTR [rdi+0x10]
-    0x2283c23: ret
-    */
-    xp2::unimplemented(0x2283c20);
-}
-
-// XP2 pending 0x2283ca0
-void BarbarianTribe_MapCondition::SetMapConditionSetTypeReference(const GameCore::Definition::BarbarianTribe_MapConditionSet * mapConditionSetTypeReference) {
-    /* XP2 assembly
-    0x2283ca0: mov    QWORD PTR [rdi+0x70],rsi
-    0x2283ca4: ret
-    */
-    xp2::unimplemented(0x2283ca0);
-}
-
-// XP2 pending 0x22acc00
-void BarbarianTribe_MapCondition::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22acc00: mov    DWORD PTR [rdi+0x14],esi
-    0x22acc03: ret
-    */
-    xp2::unimplemented(0x22acc00);
-}
 
 // XP2 pending 0x231ad70
 void BarbarianTribe_MapCondition::ResolveProperties(Database::IDatabaseQuery1 * db) {
@@ -222,34 +165,6 @@ void BarbarianTribe_MapCondition::ResolveProperties(Database::IDatabaseQuery1 * 
     0x231ad70: ret
     */
     xp2::unimplemented(0x231ad70);
-}
-
-// XP2 pending 0x263d010
-uint32_t BarbarianTribe_MapCondition::GetMapConditionSetTypeHash() const {
-    /* XP2 assembly
-    0x263d010: mov    eax,DWORD PTR [rdi+0x18]
-    0x263d013: ret
-    */
-    xp2::unimplemented(0x263d010);
-}
-
-// XP2 pending 0x263d030
-int32_t BarbarianTribe_MapCondition::GetRange() const {
-    /* XP2 assembly
-    0x263d030: mov    eax,DWORD PTR [rdi+0x28]
-    0x263d033: ret
-    */
-    xp2::unimplemented(0x263d030);
-}
-
-// XP2 pending 0x263d040
-bool BarbarianTribe_MapCondition::IsInvert() const {
-    /* XP2 assembly
-    0x263d040: mov    al,BYTE PTR [rdi+0x68]
-    0x263d043: and    al,0x1
-    0x263d045: ret
-    */
-    xp2::unimplemented(0x263d040);
 }
 
 // XP2 pending 0x263d050
@@ -274,15 +189,6 @@ const char * BarbarianTribe_MapCondition::GetTerrainType() const {
     xp2::unimplemented(0x263d050);
 }
 
-// XP2 pending 0x263d080
-uint32_t BarbarianTribe_MapCondition::GetTerrainTypeHash() const {
-    /* XP2 assembly
-    0x263d080: mov    eax,DWORD PTR [rdi+0x24]
-    0x263d083: ret
-    */
-    xp2::unimplemented(0x263d080);
-}
-
 // XP2 pending 0x263d090
 const char * BarbarianTribe_MapCondition::GetFeatureType() const {
     /* XP2 assembly
@@ -305,15 +211,6 @@ const char * BarbarianTribe_MapCondition::GetFeatureType() const {
     xp2::unimplemented(0x263d090);
 }
 
-// XP2 pending 0x263d0c0
-uint32_t BarbarianTribe_MapCondition::GetFeatureTypeHash() const {
-    /* XP2 assembly
-    0x263d0c0: mov    eax,DWORD PTR [rdi+0x1c]
-    0x263d0c3: ret
-    */
-    xp2::unimplemented(0x263d0c0);
-}
-
 // XP2 pending 0x263d0d0
 const char * BarbarianTribe_MapCondition::GetResourceType() const {
     /* XP2 assembly
@@ -334,15 +231,6 @@ const char * BarbarianTribe_MapCondition::GetResourceType() const {
     0x263d0f8: ret
     */
     xp2::unimplemented(0x263d0d0);
-}
-
-// XP2 pending 0x263d100
-uint32_t BarbarianTribe_MapCondition::GetResourceTypeHash() const {
-    /* XP2 assembly
-    0x263d100: mov    eax,DWORD PTR [rdi+0x20]
-    0x263d103: ret
-    */
-    xp2::unimplemented(0x263d100);
 }
 
 } // namespace GameCore::Definition

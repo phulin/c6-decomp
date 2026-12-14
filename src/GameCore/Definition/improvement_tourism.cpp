@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21d5e70
-int32_t Improvement_Tourism::GetScalingFactor() const {
-    /* XP2 assembly
-    0x21d5e70: mov    eax,DWORD PTR [rdi+0x20]
-    0x21d5e73: ret
-    */
-    ::xp2::unimplemented(0x21d5e70);
-}
-
-// XP2 pending 0x21d6290
-const GameCore::Definition::Improvement * Improvement_Tourism::GetImprovementReference() const {
-    /* XP2 assembly
-    0x21d6290: mov    rax,QWORD PTR [rdi+0x58]
-    0x21d6294: ret
-    */
-    ::xp2::unimplemented(0x21d6290);
-}
-
 // XP2 pending 0x2200270
 void Improvement_Tourism::SetImprovementType(const char * improvementType) {
     /* XP2 assembly
@@ -199,24 +181,6 @@ void Improvement_Tourism::Construct() {
     ::xp2::unimplemented(0x223c0c0);
 }
 
-// XP2 pending 0x223c150
-void Improvement_Tourism::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223c150: mov    DWORD PTR [rdi+0x10],esi
-    0x223c153: ret
-    */
-    ::xp2::unimplemented(0x223c150);
-}
-
-// XP2 pending 0x223c160
-void Improvement_Tourism::SetScalingFactor(int32_t scalingFactor) {
-    /* XP2 assembly
-    0x223c160: mov    DWORD PTR [rdi+0x20],esi
-    0x223c163: ret
-    */
-    ::xp2::unimplemented(0x223c160);
-}
-
 // XP2 pending 0x227d770
 // XP2 pending 0x227d7b0
 void Improvement_Tourism::Destruct() {
@@ -247,51 +211,6 @@ void Improvement_Tourism::Destruct() {
     0x227d7bd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227d770);
-}
-
-// XP2 pending 0x2288860
-int32_t Improvement_Tourism::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2288860: mov    eax,DWORD PTR [rdi+0x10]
-    0x2288863: ret
-    */
-    ::xp2::unimplemented(0x2288860);
-}
-
-// XP2 pending 0x2298bd0
-void Improvement_Tourism::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
-    /* XP2 assembly
-    0x2298bd0: mov    QWORD PTR [rdi+0x58],rsi
-    0x2298bd4: ret
-    */
-    ::xp2::unimplemented(0x2298bd0);
-}
-
-// XP2 pending 0x2298c00
-void Improvement_Tourism::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
-    /* XP2 assembly
-    0x2298c00: mov    QWORD PTR [rdi+0x60],rsi
-    0x2298c04: ret
-    */
-    ::xp2::unimplemented(0x2298c00);
-}
-
-// XP2 pending 0x2298c30
-void Improvement_Tourism::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x2298c30: mov    QWORD PTR [rdi+0x68],rsi
-    0x2298c34: ret
-    */
-    ::xp2::unimplemented(0x2298c30);
-}
-
-// XP2 pending 0x22df1e0
-void Improvement_Tourism::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22df1e0: mov    DWORD PTR [rdi+0x14],esi
-    0x22df1e3: ret
-    */
-    ::xp2::unimplemented(0x22df1e0);
 }
 
 // XP2 pending 0x231caf0

@@ -8,6 +8,27 @@
 namespace GameCore::Definition {
 class RandomAgendaForCivic : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CivicTypeHash{};
+
+    // Linux XP2 RVA 0x229c240
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2244730
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22f77d0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22f7d00
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CivicTypeHash; }
+    // Linux XP2 RVA 0x2244740
+    void SetNumAgendas(std::int32_t numAgendas) { m_NumAgendas = numAgendas; }
+    // Linux XP2 RVA 0x229c510
+    void SetAgendaTagCollection(AgendaTagReferenceCollection&& agendaTagCollection) { m_AgendaTagCollection = std::move(agendaTagCollection); }
+    // Linux XP2 RVA 0x229c5d0
+    void SetCivicReference(const Civic* civicReference) { m_CivicReference = civicReference; }
+    // Linux XP2 RVA 0x229c660
+    void SetVisibilityReference(const Visibility* visibilityReference) { m_VisibilityReference = visibilityReference; }
+
     DefinitionReferenceCollection<AgendaTag> m_AgendaTagCollection{};
     const Civic* m_CivicReference{};
     const Visibility* m_VisibilityReference{};
@@ -24,32 +45,15 @@ public:
     // Linux XP2 RVA 0x2b02770
     [[nodiscard]] std::int32_t GetNumAgendas() const { return m_NumAgendas; }
 
-public:
     // XP2 declaration 0x22080b0
     void SetCivicType(const char * civicType);
     // XP2 declaration 0x22080f0
     void SetVisibilityType(const char * visibilityType);
     // XP2 declaration 0x22446c0
     static void Construct();
-    // XP2 declaration 0x2244730
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2244740
-    void SetNumAgendas(int32_t numAgendas);
     // XP2 declaration 0x227f220
     // XP2 declaration 0x227f260
     void Destruct();
-    // XP2 declaration 0x229c240
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x229c510
-    void SetAgendaTagCollection(GameCore::Definition::AgendaTagReferenceCollection && agendaTagCollection);
-    // XP2 declaration 0x229c5d0
-    void SetCivicReference(const GameCore::Definition::Civic * civicReference);
-    // XP2 declaration 0x229c660
-    void SetVisibilityReference(const GameCore::Definition::Visibility * visibilityReference);
-    // XP2 declaration 0x22f77d0
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22f7d00
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231d960
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231d990

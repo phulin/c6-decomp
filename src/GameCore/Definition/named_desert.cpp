@@ -76,15 +76,6 @@ void NamedDesert::Construct() {
     ::xp2::unimplemented(0x223f9d0);
 }
 
-// XP2 pending 0x223fa40
-void NamedDesert::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223fa40: mov    DWORD PTR [rdi+0x10],esi
-    0x223fa43: ret
-    */
-    ::xp2::unimplemented(0x223fa40);
-}
-
 // XP2 pending 0x227e220
 // XP2 pending 0x227e260
 void NamedDesert::Destruct() {
@@ -113,33 +104,6 @@ void NamedDesert::Destruct() {
     0x227e26d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e220);
-}
-
-// XP2 pending 0x2299f20
-int32_t NamedDesert::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2299f20: mov    eax,DWORD PTR [rdi+0x10]
-    0x2299f23: ret
-    */
-    ::xp2::unimplemented(0x2299f20);
-}
-
-// XP2 pending 0x2299f40
-void NamedDesert::SetDesertCivilizations(GameCore::Definition::CivilizationReferenceCollection && desertCivilizations) {
-    /* XP2 assembly
-    0x2299f40: add    rdi,0x30
-    0x2299f44: jmp    1ee3520 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2299f40);
-}
-
-// XP2 pending 0x22e8e50
-void NamedDesert::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e8e50: mov    DWORD PTR [rdi+0x14],esi
-    0x22e8e53: ret
-    */
-    ::xp2::unimplemented(0x22e8e50);
 }
 
 // XP2 pending 0x231d0f0

@@ -44,45 +44,9 @@ void StartBiasTerrain::SetTerrainType(const char * terrainType) {
 // Linux XP2 RVA 0x226eb70
 StartBiasTerrain::StartBiasTerrain() = default;
 
-// XP2 pending 0x226ebd0
-void StartBiasTerrain::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226ebd0: mov    DWORD PTR [rdi+0x10],esi
-    0x226ebd3: ret
-    */
-    xp2::unimplemented(0x226ebd0);
-}
-
-// XP2 pending 0x226ebe0
-void StartBiasTerrain::SetTier(int32_t tier) {
-    /* XP2 assembly
-    0x226ebe0: mov    DWORD PTR [rdi+0x1c],esi
-    0x226ebe3: ret
-    */
-    xp2::unimplemented(0x226ebe0);
-}
-
 // Linux XP2 RVA 0x2280540
 // Linux XP2 RVA 0x2280570
 StartBiasTerrain::~StartBiasTerrain() = default;
-
-// XP2 pending 0x228aca0
-int32_t StartBiasTerrain::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228aca0: mov    eax,DWORD PTR [rdi+0x10]
-    0x228aca3: ret
-    */
-    xp2::unimplemented(0x228aca0);
-}
-
-// XP2 pending 0x23062d0
-void StartBiasTerrain::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x23062d0: mov    DWORD PTR [rdi+0x14],esi
-    0x23062d3: ret
-    */
-    xp2::unimplemented(0x23062d0);
-}
 
 // XP2 pending 0x231e510
 void StartBiasTerrain::ResolveProperties(Database::IDatabaseQuery1 * db) {
@@ -90,24 +54,6 @@ void StartBiasTerrain::ResolveProperties(Database::IDatabaseQuery1 * db) {
     0x231e510: ret
     */
     xp2::unimplemented(0x231e510);
-}
-
-// XP2 pending 0x2321080
-void StartBiasTerrain::SetCivilizationReference(const GameCore::Definition::Civilization * civilizationReference) {
-    /* XP2 assembly
-    0x2321080: mov    QWORD PTR [rdi+0x30],rsi
-    0x2321084: ret
-    */
-    xp2::unimplemented(0x2321080);
-}
-
-// XP2 pending 0x23210b0
-void StartBiasTerrain::SetTerrainReference(const GameCore::Definition::Terrain * terrainReference) {
-    /* XP2 assembly
-    0x23210b0: mov    QWORD PTR [rdi+0x38],rsi
-    0x23210b4: ret
-    */
-    xp2::unimplemented(0x23210b0);
 }
 
 } // namespace GameCore::Definition

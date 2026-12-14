@@ -59,15 +59,6 @@ void Improvement_ValidAdjacentTerrain::Construct() {
     ::xp2::unimplemented(0x223c6e0);
 }
 
-// XP2 pending 0x223c740
-void Improvement_ValidAdjacentTerrain::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223c740: mov    DWORD PTR [rdi+0x10],esi
-    0x223c743: ret
-    */
-    ::xp2::unimplemented(0x223c740);
-}
-
 // XP2 pending 0x227d820
 // XP2 pending 0x227d850
 void Improvement_ValidAdjacentTerrain::Destruct() {
@@ -94,42 +85,6 @@ void Improvement_ValidAdjacentTerrain::Destruct() {
     0x227d85d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227d820);
-}
-
-// XP2 pending 0x2297bf0
-int32_t Improvement_ValidAdjacentTerrain::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2297bf0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2297bf3: ret
-    */
-    ::xp2::unimplemented(0x2297bf0);
-}
-
-// XP2 pending 0x2298d00
-void Improvement_ValidAdjacentTerrain::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
-    /* XP2 assembly
-    0x2298d00: mov    QWORD PTR [rdi+0x28],rsi
-    0x2298d04: ret
-    */
-    ::xp2::unimplemented(0x2298d00);
-}
-
-// XP2 pending 0x2298d30
-void Improvement_ValidAdjacentTerrain::SetTerrainReference(const GameCore::Definition::Terrain * terrainReference) {
-    /* XP2 assembly
-    0x2298d30: mov    QWORD PTR [rdi+0x30],rsi
-    0x2298d34: ret
-    */
-    ::xp2::unimplemented(0x2298d30);
-}
-
-// XP2 pending 0x22dfcf0
-void Improvement_ValidAdjacentTerrain::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22dfcf0: mov    DWORD PTR [rdi+0x14],esi
-    0x22dfcf3: ret
-    */
-    ::xp2::unimplemented(0x22dfcf0);
 }
 
 // XP2 pending 0x231cb40

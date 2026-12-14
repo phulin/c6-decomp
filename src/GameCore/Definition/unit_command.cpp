@@ -458,49 +458,6 @@ void UnitCommand::Construct() {
     ::xp2::unimplemented(0x22757f0);
 }
 
-// XP2 pending 0x2275980
-void UnitCommand::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2275980: mov    DWORD PTR [rdi+0x10],esi
-    0x2275983: ret
-    */
-    ::xp2::unimplemented(0x2275980);
-}
-
-// XP2 pending 0x2275990
-void UnitCommand::SetIsHoldCycling(bool holdCycling) {
-    /* XP2 assembly
-    0x2275990: mov    al,BYTE PTR [rdi+0xb8]
-    0x2275996: and    al,0xfe
-    0x2275998: or     al,sil
-    0x227599b: mov    BYTE PTR [rdi+0xb8],al
-    0x22759a1: ret
-    */
-    ::xp2::unimplemented(0x2275990);
-}
-
-// XP2 pending 0x22759b0
-void UnitCommand::SetMaxEra(int32_t maxEra) {
-    /* XP2 assembly
-    0x22759b0: mov    DWORD PTR [rdi+0x1c],esi
-    0x22759b3: ret
-    */
-    ::xp2::unimplemented(0x22759b0);
-}
-
-// XP2 pending 0x22759c0
-void UnitCommand::SetIsVisibleInUI(bool visibleInUI) {
-    /* XP2 assembly
-    0x22759c0: mov    al,BYTE PTR [rdi+0xb8]
-    0x22759c6: add    sil,sil
-    0x22759c9: and    al,0xfd
-    0x22759cb: or     al,sil
-    0x22759ce: mov    BYTE PTR [rdi+0xb8],al
-    0x22759d4: ret
-    */
-    ::xp2::unimplemented(0x22759c0);
-}
-
 // XP2 pending 0x2281620
 // XP2 pending 0x22816b0
 void UnitCommand::Destruct() {
@@ -547,24 +504,6 @@ void UnitCommand::Destruct() {
     ::xp2::unimplemented(0x2281620);
 }
 
-// XP2 pending 0x2296c50
-int32_t UnitCommand::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2296c50: mov    eax,DWORD PTR [rdi+0x10]
-    0x2296c53: ret
-    */
-    ::xp2::unimplemented(0x2296c50);
-}
-
-// XP2 pending 0x23136a0
-void UnitCommand::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x23136a0: mov    DWORD PTR [rdi+0x14],esi
-    0x23136a3: ret
-    */
-    ::xp2::unimplemented(0x23136a0);
-}
-
 // XP2 pending 0x231efb0
 void UnitCommand::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -592,33 +531,6 @@ const char * UnitCommand::GetTypeName() const {
     0x231efe4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x231efe0);
-}
-
-// XP2 pending 0x2324e00
-void UnitCommand::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
-    /* XP2 assembly
-    0x2324e00: mov    QWORD PTR [rdi+0xc0],rsi
-    0x2324e07: ret
-    */
-    ::xp2::unimplemented(0x2324e00);
-}
-
-// XP2 pending 0x2324e30
-void UnitCommand::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x2324e30: mov    QWORD PTR [rdi+0xc8],rsi
-    0x2324e37: ret
-    */
-    ::xp2::unimplemented(0x2324e30);
-}
-
-// XP2 pending 0x295cb60
-uint32_t UnitCommand::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x295cb60: mov    eax,DWORD PTR [rdi+0x14]
-    0x295cb63: ret
-    */
-    ::xp2::unimplemented(0x295cb60);
 }
 
 // XP2 pending 0x295cb70

@@ -59,15 +59,6 @@ void MutuallyExclusiveDistrict::Construct() {
     ::xp2::unimplemented(0x223f760);
 }
 
-// XP2 pending 0x223f7c0
-void MutuallyExclusiveDistrict::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223f7c0: mov    DWORD PTR [rdi+0x10],esi
-    0x223f7c3: ret
-    */
-    ::xp2::unimplemented(0x223f7c0);
-}
-
 // XP2 pending 0x227e1d0
 // XP2 pending 0x227e200
 void MutuallyExclusiveDistrict::Destruct() {
@@ -94,42 +85,6 @@ void MutuallyExclusiveDistrict::Destruct() {
     0x227e20d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e1d0);
-}
-
-// XP2 pending 0x228eb40
-int32_t MutuallyExclusiveDistrict::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228eb40: mov    eax,DWORD PTR [rdi+0x10]
-    0x228eb43: ret
-    */
-    ::xp2::unimplemented(0x228eb40);
-}
-
-// XP2 pending 0x2299eb0
-void MutuallyExclusiveDistrict::SetDistrictReference(const GameCore::Definition::District * districtReference) {
-    /* XP2 assembly
-    0x2299eb0: mov    QWORD PTR [rdi+0x28],rsi
-    0x2299eb4: ret
-    */
-    ::xp2::unimplemented(0x2299eb0);
-}
-
-// XP2 pending 0x2299ee0
-void MutuallyExclusiveDistrict::SetMutuallyExclusiveDistrictReference(const GameCore::Definition::District * mutuallyExclusiveDistrictReference) {
-    /* XP2 assembly
-    0x2299ee0: mov    QWORD PTR [rdi+0x30],rsi
-    0x2299ee4: ret
-    */
-    ::xp2::unimplemented(0x2299ee0);
-}
-
-// XP2 pending 0x22e8b30
-void MutuallyExclusiveDistrict::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e8b30: mov    DWORD PTR [rdi+0x14],esi
-    0x22e8b33: ret
-    */
-    ::xp2::unimplemented(0x22e8b30);
 }
 
 // XP2 pending 0x231d0e0

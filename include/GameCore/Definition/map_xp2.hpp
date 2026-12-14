@@ -7,6 +7,26 @@
 namespace GameCore::Definition {
 class Map_XP2 : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x223ec50
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22e4c20
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x223ec60
+    void SetCO2For1DegreeTempRise(std::int32_t cO2For1DegreeTempRise) { m_CO2For1DegreeTempRise = cO2For1DegreeTempRise; }
+    // Linux XP2 RVA 0x223ec70
+    void SetDesertPlotCountToLabel(std::int32_t desertPlotCountToLabel) { m_DesertPlotCountToLabel = desertPlotCountToLabel; }
+    // Linux XP2 RVA 0x223ec80
+    void SetLakePlotCountToLabel(std::int32_t lakePlotCountToLabel) { m_LakePlotCountToLabel = lakePlotCountToLabel; }
+    // Linux XP2 RVA 0x223ec90
+    void SetMountainPlotCountToLabel(std::int32_t mountainPlotCountToLabel) { m_MountainPlotCountToLabel = mountainPlotCountToLabel; }
+    // Linux XP2 RVA 0x223eca0
+    void SetOceanPlotCountToLabel(std::int32_t oceanPlotCountToLabel) { m_OceanPlotCountToLabel = oceanPlotCountToLabel; }
+    // Linux XP2 RVA 0x223ecb0
+    void SetSeaPlotCountToLabel(std::int32_t seaPlotCountToLabel) { m_SeaPlotCountToLabel = seaPlotCountToLabel; }
+
     std::uint32_t m_MapSizeTypeHash{};
     std::int32_t m_CO2For1DegreeTempRise{};
     std::int32_t m_DesertPlotCountToLabel{};
@@ -30,30 +50,13 @@ public:
     // Linux XP2 RVA 0x22e5150
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MapSizeTypeHash; }
 
-public:
     // XP2 declaration 0x22025b0
     void SetMapSizeType(const char * mapSizeType);
     // XP2 declaration 0x223ec10
     static void Construct();
-    // XP2 declaration 0x223ec50
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x223ec60
-    void SetCO2For1DegreeTempRise(int32_t cO2For1DegreeTempRise);
-    // XP2 declaration 0x223ec70
-    void SetDesertPlotCountToLabel(int32_t desertPlotCountToLabel);
-    // XP2 declaration 0x223ec80
-    void SetLakePlotCountToLabel(int32_t lakePlotCountToLabel);
-    // XP2 declaration 0x223ec90
-    void SetMountainPlotCountToLabel(int32_t mountainPlotCountToLabel);
-    // XP2 declaration 0x223eca0
-    void SetOceanPlotCountToLabel(int32_t oceanPlotCountToLabel);
-    // XP2 declaration 0x223ecb0
-    void SetSeaPlotCountToLabel(int32_t seaPlotCountToLabel);
     // XP2 declaration 0x227dee0
     // XP2 declaration 0x227df10
     void Destruct();
-    // XP2 declaration 0x22e4c20
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231ce40
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231ce70

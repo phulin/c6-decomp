@@ -2,36 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2038ed0
-bool VotingBlocker::IsNoDownvote() const {
-    /* XP2 assembly
-    0x2038ed0: mov    al,BYTE PTR [rdi+0x30]
-    0x2038ed3: and    al,0x1
-    0x2038ed5: ret
-    */
-    xp2::unimplemented(0x2038ed0);
-}
-
-// XP2 pending 0x2038ee0
-bool VotingBlocker::IsNoUpvote() const {
-    /* XP2 assembly
-    0x2038ee0: mov    al,BYTE PTR [rdi+0x30]
-    0x2038ee3: and    al,0x2
-    0x2038ee5: shr    al,1
-    0x2038ee7: ret
-    */
-    xp2::unimplemented(0x2038ee0);
-}
-
-// XP2 pending 0x2051360
-uint32_t VotingBlocker::GetTypeHash() const {
-    /* XP2 assembly
-    0x2051360: mov    eax,DWORD PTR [rdi+0x18]
-    0x2051363: ret
-    */
-    xp2::unimplemented(0x2051360);
-}
-
 // XP2 pending 0x221f210
 void VotingBlocker::SetDescription(const char * description) {
     /* XP2 assembly
@@ -74,52 +44,9 @@ void VotingBlocker::SetVotingBlockerType(const char * votingBlockerType) {
 // Linux XP2 RVA 0x2277840
 VotingBlocker::VotingBlocker() = default;
 
-// XP2 pending 0x22778a0
-void VotingBlocker::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22778a0: mov    DWORD PTR [rdi+0x10],esi
-    0x22778a3: ret
-    */
-    xp2::unimplemented(0x22778a0);
-}
-
-// XP2 pending 0x22778b0
-void VotingBlocker::SetIsNoDownvote(bool noDownvote) {
-    /* XP2 assembly
-    0x22778b0: mov    al,BYTE PTR [rdi+0x30]
-    0x22778b3: and    al,0xfe
-    0x22778b5: or     al,sil
-    0x22778b8: mov    BYTE PTR [rdi+0x30],al
-    0x22778bb: ret
-    */
-    xp2::unimplemented(0x22778b0);
-}
-
-// XP2 pending 0x22778c0
-void VotingBlocker::SetIsNoUpvote(bool noUpvote) {
-    /* XP2 assembly
-    0x22778c0: mov    al,BYTE PTR [rdi+0x30]
-    0x22778c3: add    sil,sil
-    0x22778c6: and    al,0xfd
-    0x22778c8: or     al,sil
-    0x22778cb: mov    BYTE PTR [rdi+0x30],al
-    0x22778ce: ret
-    */
-    xp2::unimplemented(0x22778c0);
-}
-
 // Linux XP2 RVA 0x2281d50
 // Linux XP2 RVA 0x2281d80
 VotingBlocker::~VotingBlocker() = default;
-
-// XP2 pending 0x2318910
-void VotingBlocker::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2318910: mov    DWORD PTR [rdi+0x14],esi
-    0x2318913: ret
-    */
-    xp2::unimplemented(0x2318910);
-}
 
 // XP2 pending 0x231f380
 void VotingBlocker::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

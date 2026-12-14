@@ -17,36 +17,9 @@ void Kind::SetKind(const char * kind) {
 // Linux XP2 RVA 0x223d900
 Kind::Kind() = default;
 
-// XP2 pending 0x223d940
-void Kind::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223d940: mov    DWORD PTR [rdi+0x10],esi
-    0x223d943: ret
-    */
-    xp2::unimplemented(0x223d940);
-}
-
-// XP2 pending 0x223d950
-void Kind::SetHash(int32_t hash) {
-    /* XP2 assembly
-    0x223d950: mov    DWORD PTR [rdi+0x18],esi
-    0x223d953: ret
-    */
-    xp2::unimplemented(0x223d950);
-}
-
 // Linux XP2 RVA 0x227dac0
 // Linux XP2 RVA 0x227daf0
 Kind::~Kind() = default;
-
-// XP2 pending 0x22e1f50
-void Kind::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e1f50: mov    DWORD PTR [rdi+0x14],esi
-    0x22e1f53: ret
-    */
-    xp2::unimplemented(0x22e1f50);
-}
 
 // XP2 pending 0x231cc80
 void Kind::ResolveProperties(Database::IDatabaseQuery1 * db) {

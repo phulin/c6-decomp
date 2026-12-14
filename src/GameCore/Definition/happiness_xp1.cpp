@@ -55,24 +55,6 @@ void Happiness_XP1::Construct() {
     ::xp2::unimplemented(0x22398c0);
 }
 
-// XP2 pending 0x2239900
-void Happiness_XP1::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2239900: mov    DWORD PTR [rdi+0x10],esi
-    0x2239903: ret
-    */
-    ::xp2::unimplemented(0x2239900);
-}
-
-// XP2 pending 0x2239910
-void Happiness_XP1::SetIdentityPerTurnChange(int32_t identityPerTurnChange) {
-    /* XP2 assembly
-    0x2239910: mov    DWORD PTR [rdi+0x1c],esi
-    0x2239913: ret
-    */
-    ::xp2::unimplemented(0x2239910);
-}
-
 // XP2 pending 0x227d150
 // XP2 pending 0x227d180
 void Happiness_XP1::Destruct() {
@@ -97,15 +79,6 @@ void Happiness_XP1::Destruct() {
     0x227d18d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227d150);
-}
-
-// XP2 pending 0x22dc240
-void Happiness_XP1::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22dc240: mov    DWORD PTR [rdi+0x14],esi
-    0x22dc243: ret
-    */
-    ::xp2::unimplemented(0x22dc240);
 }
 
 // XP2 pending 0x231c9a0

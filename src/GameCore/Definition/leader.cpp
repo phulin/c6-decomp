@@ -2,16 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2104020
-bool Leader::IsIsBarbarianLeader() const {
-    /* XP2 assembly
-    0x2104020: mov    al,BYTE PTR [rdi+0x60]
-    0x2104023: and    al,0x1
-    0x2104025: ret
-    */
-    ::xp2::unimplemented(0x2104020);
-}
-
 // XP2 pending 0x214f660
 const char * Leader::GetOperationList() const {
     /* XP2 assembly
@@ -32,15 +22,6 @@ const char * Leader::GetOperationList() const {
     0x214f688: ret
     */
     ::xp2::unimplemented(0x214f660);
-}
-
-// XP2 pending 0x217a460
-const GameCore::Definition::ReligionReferenceCollection & Leader::GetReligionCollection() const {
-    /* XP2 assembly
-    0x217a460: lea    rax,[rdi+0xa0]
-    0x217a467: ret
-    */
-    ::xp2::unimplemented(0x217a460);
 }
 
 // XP2 pending 0x2201350
@@ -238,45 +219,6 @@ void Leader::Construct() {
     ::xp2::unimplemented(0x223d960);
 }
 
-// XP2 pending 0x223da40
-void Leader::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223da40: mov    DWORD PTR [rdi+0x10],esi
-    0x223da43: ret
-    */
-    ::xp2::unimplemented(0x223da40);
-}
-
-// XP2 pending 0x223da50
-void Leader::SetIsIsBarbarianLeader(bool isBarbarianLeader) {
-    /* XP2 assembly
-    0x223da50: mov    al,BYTE PTR [rdi+0x60]
-    0x223da53: and    al,0xfe
-    0x223da55: or     al,sil
-    0x223da58: mov    BYTE PTR [rdi+0x60],al
-    0x223da5b: ret
-    */
-    ::xp2::unimplemented(0x223da50);
-}
-
-// XP2 pending 0x223da60
-void Leader::SetSameSexPercentage(int32_t sameSexPercentage) {
-    /* XP2 assembly
-    0x223da60: mov    DWORD PTR [rdi+0x1c],esi
-    0x223da63: ret
-    */
-    ::xp2::unimplemented(0x223da60);
-}
-
-// XP2 pending 0x223da70
-void Leader::SetSceneLayers(int32_t sceneLayers) {
-    /* XP2 assembly
-    0x223da70: mov    DWORD PTR [rdi+0x20],esi
-    0x223da73: ret
-    */
-    ::xp2::unimplemented(0x223da70);
-}
-
 // XP2 pending 0x227db30
 // XP2 pending 0x227dbb0
 void Leader::Destruct() {
@@ -317,69 +259,6 @@ void Leader::Destruct() {
     0x227dbbd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227db30);
-}
-
-// XP2 pending 0x2282d80
-int32_t Leader::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2282d80: mov    eax,DWORD PTR [rdi+0x10]
-    0x2282d83: ret
-    */
-    ::xp2::unimplemented(0x2282d80);
-}
-
-// XP2 pending 0x2299330
-void Leader::SetCivilizationCollection(GameCore::Definition::CivilizationReferenceCollection && civilizationCollection) {
-    /* XP2 assembly
-    0x2299330: add    rdi,0x68
-    0x2299334: jmp    1ee3520 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2299330);
-}
-
-// XP2 pending 0x22993f0
-void Leader::SetInheritLeaderReference(const GameCore::Definition::Leader * inheritLeaderReference) {
-    /* XP2 assembly
-    0x22993f0: mov    QWORD PTR [rdi+0x80],rsi
-    0x22993f7: ret
-    */
-    ::xp2::unimplemented(0x22993f0);
-}
-
-// XP2 pending 0x22996d0
-void Leader::SetPreferredAgendaCollection(GameCore::Definition::AgendaPreferredLeaderReferenceCollection && preferredAgendaCollection) {
-    /* XP2 assembly
-    0x22996d0: add    rdi,0x88
-    0x22996d7: jmp    1eb6710 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaPreferredLeader>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaPreferredLeader>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22996d0);
-}
-
-// XP2 pending 0x2299790
-void Leader::SetReligionCollection(GameCore::Definition::ReligionReferenceCollection && religionCollection) {
-    /* XP2 assembly
-    0x2299790: add    rdi,0xa0
-    0x2299797: jmp    1f03ae0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Religion>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Religion>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2299790);
-}
-
-// XP2 pending 0x22997c0
-void Leader::SetTraitCollection(GameCore::Definition::TraitReferenceCollection && traitCollection) {
-    /* XP2 assembly
-    0x22997c0: add    rdi,0xb8
-    0x22997c7: jmp    1f4deb0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22997c0);
-}
-
-// XP2 pending 0x22e2270
-void Leader::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e2270: mov    DWORD PTR [rdi+0x14],esi
-    0x22e2273: ret
-    */
-    ::xp2::unimplemented(0x22e2270);
 }
 
 // XP2 pending 0x231cc90

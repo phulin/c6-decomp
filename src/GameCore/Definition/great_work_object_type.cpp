@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x203b900
-const GameCore::Definition::PseudoYield * GreatWorkObjectType::GetPseudoYieldReference() const {
-    /* XP2 assembly
-    0x203b900: mov    rax,QWORD PTR [rdi+0x58]
-    0x203b904: ret
-    */
-    ::xp2::unimplemented(0x203b900);
-}
-
 // XP2 pending 0x21fda60
 void GreatWorkObjectType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
     /* XP2 assembly
@@ -127,24 +118,6 @@ void GreatWorkObjectType::Construct() {
     ::xp2::unimplemented(0x2238f90);
 }
 
-// XP2 pending 0x2239030
-void GreatWorkObjectType::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2239030: mov    DWORD PTR [rdi+0x10],esi
-    0x2239033: ret
-    */
-    ::xp2::unimplemented(0x2239030);
-}
-
-// XP2 pending 0x2239040
-void GreatWorkObjectType::SetValue(int32_t value) {
-    /* XP2 assembly
-    0x2239040: mov    DWORD PTR [rdi+0x1c],esi
-    0x2239043: ret
-    */
-    ::xp2::unimplemented(0x2239040);
-}
-
 // XP2 pending 0x227ced0
 // XP2 pending 0x227cf20
 void GreatWorkObjectType::Destruct() {
@@ -177,42 +150,6 @@ void GreatWorkObjectType::Destruct() {
     0x227cf2d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227ced0);
-}
-
-// XP2 pending 0x2287770
-int32_t GreatWorkObjectType::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2287770: mov    eax,DWORD PTR [rdi+0x10]
-    0x2287773: ret
-    */
-    ::xp2::unimplemented(0x2287770);
-}
-
-// XP2 pending 0x22968c0
-void GreatWorkObjectType::SetBuildingCollection(GameCore::Definition::BuildingReferenceCollection && buildingCollection) {
-    /* XP2 assembly
-    0x22968c0: add    rdi,0x40
-    0x22968c4: jmp    1e12350 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22968c0);
-}
-
-// XP2 pending 0x22968f0
-void GreatWorkObjectType::SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference) {
-    /* XP2 assembly
-    0x22968f0: mov    QWORD PTR [rdi+0x58],rsi
-    0x22968f4: ret
-    */
-    ::xp2::unimplemented(0x22968f0);
-}
-
-// XP2 pending 0x22da9d0
-void GreatWorkObjectType::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22da9d0: mov    DWORD PTR [rdi+0x14],esi
-    0x22da9d3: ret
-    */
-    ::xp2::unimplemented(0x22da9d0);
 }
 
 // XP2 pending 0x231c890

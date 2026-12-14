@@ -2,33 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21dd570
-const GameCore::Definition::Yield * Strategy_YieldPriority::GetYieldReference() const {
-    /* XP2 assembly
-    0x21dd570: mov    rax,QWORD PTR [rdi+0x58]
-    0x21dd574: ret
-    */
-    xp2::unimplemented(0x21dd570);
-}
-
-// XP2 pending 0x21dd580
-int32_t Strategy_YieldPriority::GetPercentageDelta() const {
-    /* XP2 assembly
-    0x21dd580: mov    eax,DWORD PTR [rdi+0x18]
-    0x21dd583: ret
-    */
-    xp2::unimplemented(0x21dd580);
-}
-
-// XP2 pending 0x21dd590
-const GameCore::Definition::PseudoYield * Strategy_YieldPriority::GetPseudoYieldReference() const {
-    /* XP2 assembly
-    0x21dd590: mov    rax,QWORD PTR [rdi+0x50]
-    0x21dd594: ret
-    */
-    xp2::unimplemented(0x21dd590);
-}
-
 // XP2 pending 0x2219160
 void Strategy_YieldPriority::SetPseudoYieldType(const char * pseudoYieldType) {
     /* XP2 assembly
@@ -143,36 +116,9 @@ void Strategy_YieldPriority::SetYieldType(const char * yieldType) {
 // Linux XP2 RVA 0x22706d0
 Strategy_YieldPriority::Strategy_YieldPriority() = default;
 
-// XP2 pending 0x2270750
-void Strategy_YieldPriority::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2270750: mov    DWORD PTR [rdi+0x10],esi
-    0x2270753: ret
-    */
-    xp2::unimplemented(0x2270750);
-}
-
-// XP2 pending 0x2270760
-void Strategy_YieldPriority::SetPercentageDelta(int32_t percentageDelta) {
-    /* XP2 assembly
-    0x2270760: mov    DWORD PTR [rdi+0x18],esi
-    0x2270763: ret
-    */
-    xp2::unimplemented(0x2270760);
-}
-
 // Linux XP2 RVA 0x22809b0
 // Linux XP2 RVA 0x22809f0
 Strategy_YieldPriority::~Strategy_YieldPriority() = default;
-
-// XP2 pending 0x2309040
-void Strategy_YieldPriority::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2309040: mov    DWORD PTR [rdi+0x14],esi
-    0x2309043: ret
-    */
-    xp2::unimplemented(0x2309040);
-}
 
 // XP2 pending 0x231e7a0
 void Strategy_YieldPriority::ResolveProperties(Database::IDatabaseQuery1 * db) {
@@ -180,33 +126,6 @@ void Strategy_YieldPriority::ResolveProperties(Database::IDatabaseQuery1 * db) {
     0x231e7a0: ret
     */
     xp2::unimplemented(0x231e7a0);
-}
-
-// XP2 pending 0x2321b60
-int32_t Strategy_YieldPriority::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2321b60: mov    eax,DWORD PTR [rdi+0x10]
-    0x2321b63: ret
-    */
-    xp2::unimplemented(0x2321b60);
-}
-
-// XP2 pending 0x2321e90
-void Strategy_YieldPriority::SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference) {
-    /* XP2 assembly
-    0x2321e90: mov    QWORD PTR [rdi+0x50],rsi
-    0x2321e94: ret
-    */
-    xp2::unimplemented(0x2321e90);
-}
-
-// XP2 pending 0x2321ec0
-void Strategy_YieldPriority::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x2321ec0: mov    QWORD PTR [rdi+0x58],rsi
-    0x2321ec4: ret
-    */
-    xp2::unimplemented(0x2321ec0);
 }
 
 } // namespace GameCore::Definition

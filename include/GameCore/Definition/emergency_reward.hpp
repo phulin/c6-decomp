@@ -8,6 +8,33 @@
 namespace GameCore::Definition {
 class EmergencyReward : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    bool m_BottomTier{};
+    bool m_FirstPlace{};
+    bool m_TopTier{};
+
+    // Linux XP2 RVA 0x2290210
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2231ca0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22c7110
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x272e9d0
+    [[nodiscard]] bool IsBottomTier() const { return m_BottomTier; }
+    // Linux XP2 RVA 0x2231cb0
+    void SetIsBottomTier(bool bottomTier) { m_BottomTier = bottomTier; }
+    // Linux XP2 RVA 0x272e9c0
+    [[nodiscard]] bool IsFirstPlace() const { return m_FirstPlace; }
+    // Linux XP2 RVA 0x2231cc0
+    void SetIsFirstPlace(bool firstPlace) { m_FirstPlace = firstPlace; }
+    // Linux XP2 RVA 0x2231cd0
+    void SetIsOnSuccess(bool onSuccess) { m_OnSuccess = onSuccess; }
+    // Linux XP2 RVA 0x272e9e0
+    [[nodiscard]] bool IsTopTier() const { return m_TopTier; }
+    // Linux XP2 RVA 0x2231ce0
+    void SetIsTopTier(bool topTier) { m_TopTier = topTier; }
+
     std::string m_ModifierID{};
     bool m_OnSuccess{};
 
@@ -16,7 +43,6 @@ public:
     // Linux XP2 RVA 0x272e9b0
     [[nodiscard]] bool IsOnSuccess() const { return m_OnSuccess; }
 
-public:
     // XP2 declaration 0x21f6c40
     void SetDescription(const char * description);
     // XP2 declaration 0x21f6ca0
@@ -25,32 +51,12 @@ public:
     void SetModifierID(const char * modifierID);
     // XP2 declaration 0x2231c20
     static void Construct();
-    // XP2 declaration 0x2231ca0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2231cb0
-    void SetIsBottomTier(bool bottomTier);
-    // XP2 declaration 0x2231cc0
-    void SetIsFirstPlace(bool firstPlace);
-    // XP2 declaration 0x2231cd0
-    void SetIsOnSuccess(bool onSuccess);
-    // XP2 declaration 0x2231ce0
-    void SetIsTopTier(bool topTier);
     // XP2 declaration 0x227b610
     // XP2 declaration 0x227b650
     void Destruct();
-    // XP2 declaration 0x2290210
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22c7110
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231bcb0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     // XP2 declaration 0x272e980
     const char * GetDescription() const;
-    // XP2 declaration 0x272e9c0
-    bool IsFirstPlace() const;
-    // XP2 declaration 0x272e9d0
-    bool IsBottomTier() const;
-    // XP2 declaration 0x272e9e0
-    bool IsTopTier() const;
 };
 }

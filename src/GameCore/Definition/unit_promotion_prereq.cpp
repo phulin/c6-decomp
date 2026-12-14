@@ -59,15 +59,6 @@ void UnitPromotionPrereq::Construct() {
     ::xp2::unimplemented(0x22767c0);
 }
 
-// XP2 pending 0x2276820
-void UnitPromotionPrereq::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2276820: mov    DWORD PTR [rdi+0x10],esi
-    0x2276823: ret
-    */
-    ::xp2::unimplemented(0x2276820);
-}
-
 // XP2 pending 0x2281940
 // XP2 pending 0x2281970
 void UnitPromotionPrereq::Destruct() {
@@ -96,48 +87,12 @@ void UnitPromotionPrereq::Destruct() {
     ::xp2::unimplemented(0x2281940);
 }
 
-// XP2 pending 0x2315f30
-void UnitPromotionPrereq::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2315f30: mov    DWORD PTR [rdi+0x14],esi
-    0x2315f33: ret
-    */
-    ::xp2::unimplemented(0x2315f30);
-}
-
 // XP2 pending 0x231f170
 void UnitPromotionPrereq::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
     0x231f170: ret
     */
     ::xp2::unimplemented(0x231f170);
-}
-
-// XP2 pending 0x2324f90
-int32_t UnitPromotionPrereq::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2324f90: mov    eax,DWORD PTR [rdi+0x10]
-    0x2324f93: ret
-    */
-    ::xp2::unimplemented(0x2324f90);
-}
-
-// XP2 pending 0x2325660
-void UnitPromotionPrereq::SetPrereqUnitPromotionReference(const GameCore::Definition::UnitPromotion * prereqUnitPromotionReference) {
-    /* XP2 assembly
-    0x2325660: mov    QWORD PTR [rdi+0x28],rsi
-    0x2325664: ret
-    */
-    ::xp2::unimplemented(0x2325660);
-}
-
-// XP2 pending 0x2325690
-void UnitPromotionPrereq::SetUnitPromotionReference(const GameCore::Definition::UnitPromotion * unitPromotionReference) {
-    /* XP2 assembly
-    0x2325690: mov    QWORD PTR [rdi+0x30],rsi
-    0x2325694: ret
-    */
-    ::xp2::unimplemented(0x2325690);
 }
 
 } // namespace GameCore::Definition

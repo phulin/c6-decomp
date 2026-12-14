@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2179680
-uint32_t BeliefClass::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x2179680: mov    eax,DWORD PTR [rdi+0x14]
-    0x2179683: ret
-    */
-    ::xp2::unimplemented(0x2179680);
-}
-
 // XP2 pending 0x21eb1b0
 void BeliefClass::SetBeliefClassType(const char * beliefClassType) {
     /* XP2 assembly
@@ -53,63 +44,9 @@ void BeliefClass::SetName(const char * name) {
 // Linux XP2 RVA 0x22230c0
 BeliefClass::BeliefClass() = default;
 
-// XP2 pending 0x2223120
-void BeliefClass::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2223120: mov    DWORD PTR [rdi+0x10],esi
-    0x2223123: ret
-    */
-    ::xp2::unimplemented(0x2223120);
-}
-
-// XP2 pending 0x2223130
-void BeliefClass::SetAdoptionOrder(int32_t adoptionOrder) {
-    /* XP2 assembly
-    0x2223130: mov    DWORD PTR [rdi+0x1c],esi
-    0x2223133: ret
-    */
-    ::xp2::unimplemented(0x2223130);
-}
-
-// XP2 pending 0x2223140
-void BeliefClass::SetMaxInReligion(int32_t maxInReligion) {
-    /* XP2 assembly
-    0x2223140: mov    DWORD PTR [rdi+0x20],esi
-    0x2223143: ret
-    */
-    ::xp2::unimplemented(0x2223140);
-}
-
 // Linux XP2 RVA 0x2278c20
 // Linux XP2 RVA 0x2278c50
 BeliefClass::~BeliefClass() = default;
-
-// XP2 pending 0x22840f0
-int32_t BeliefClass::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22840f0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22840f3: ret
-    */
-    ::xp2::unimplemented(0x22840f0);
-}
-
-// XP2 pending 0x22af090
-void BeliefClass::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22af090: mov    DWORD PTR [rdi+0x14],esi
-    0x22af093: ret
-    */
-    ::xp2::unimplemented(0x22af090);
-}
-
-// XP2 pending 0x22af5c0
-uint32_t BeliefClass::GetTypeHash() const {
-    /* XP2 assembly
-    0x22af5c0: mov    eax,DWORD PTR [rdi+0x18]
-    0x22af5c3: ret
-    */
-    ::xp2::unimplemented(0x22af5c0);
-}
 
 // XP2 pending 0x231aed0
 void BeliefClass::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
@@ -138,15 +75,6 @@ const char * BeliefClass::GetTypeName() const {
     0x231af04: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x231af00);
-}
-
-// XP2 pending 0x2a17d70
-int32_t BeliefClass::GetMaxInReligion() const {
-    /* XP2 assembly
-    0x2a17d70: mov    eax,DWORD PTR [rdi+0x20]
-    0x2a17d73: ret
-    */
-    ::xp2::unimplemented(0x2a17d70);
 }
 
 } // namespace GameCore::Definition

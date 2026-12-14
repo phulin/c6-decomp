@@ -55,27 +55,6 @@ void BuildingCondition::Construct() {
     ::xp2::unimplemented(0x2226870);
 }
 
-// XP2 pending 0x22268b0
-void BuildingCondition::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22268b0: mov    DWORD PTR [rdi+0x10],esi
-    0x22268b3: ret
-    */
-    ::xp2::unimplemented(0x22268b0);
-}
-
-// XP2 pending 0x22268c0
-void BuildingCondition::SetIsUnlocksFromEffect(bool unlocksFromEffect) {
-    /* XP2 assembly
-    0x22268c0: mov    al,BYTE PTR [rdi+0x28]
-    0x22268c3: and    al,0xfe
-    0x22268c5: or     al,sil
-    0x22268c8: mov    BYTE PTR [rdi+0x28],al
-    0x22268cb: ret
-    */
-    ::xp2::unimplemented(0x22268c0);
-}
-
 // XP2 pending 0x22793b0
 // XP2 pending 0x22793e0
 void BuildingCondition::Destruct() {
@@ -100,42 +79,6 @@ void BuildingCondition::Destruct() {
     0x22793ed: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x22793b0);
-}
-
-// XP2 pending 0x2287440
-int32_t BuildingCondition::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2287440: mov    eax,DWORD PTR [rdi+0x10]
-    0x2287443: ret
-    */
-    ::xp2::unimplemented(0x2287440);
-}
-
-// XP2 pending 0x2287460
-void BuildingCondition::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
-    /* XP2 assembly
-    0x2287460: mov    QWORD PTR [rdi+0x30],rsi
-    0x2287464: ret
-    */
-    ::xp2::unimplemented(0x2287460);
-}
-
-// XP2 pending 0x22b3d40
-void BuildingCondition::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b3d40: mov    DWORD PTR [rdi+0x14],esi
-    0x22b3d43: ret
-    */
-    ::xp2::unimplemented(0x22b3d40);
-}
-
-// XP2 pending 0x22b4270
-uint32_t BuildingCondition::GetTypeHash() const {
-    /* XP2 assembly
-    0x22b4270: mov    eax,DWORD PTR [rdi+0x18]
-    0x22b4273: ret
-    */
-    ::xp2::unimplemented(0x22b4270);
 }
 
 // XP2 pending 0x231b120

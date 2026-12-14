@@ -32,45 +32,9 @@ void MomentDataType::SetMomentDataType(const char * momentDataType) {
 // Linux XP2 RVA 0x223f320
 MomentDataType::MomentDataType() = default;
 
-// XP2 pending 0x223f370
-void MomentDataType::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223f370: mov    DWORD PTR [rdi+0x10],esi
-    0x223f373: ret
-    */
-    xp2::unimplemented(0x223f370);
-}
-
-// XP2 pending 0x223f380
-void MomentDataType::SetName(const xp2::Type<"GameCore::Optional<int>"> & name) {
-    /* XP2 assembly
-    0x223f380: add    rdi,0x1c
-    0x223f384: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    xp2::unimplemented(0x223f380);
-}
-
 // Linux XP2 RVA 0x227e030
 // Linux XP2 RVA 0x227e060
 MomentDataType::~MomentDataType() = default;
-
-// XP2 pending 0x22e6cc0
-void MomentDataType::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e6cc0: mov    DWORD PTR [rdi+0x14],esi
-    0x22e6cc3: ret
-    */
-    xp2::unimplemented(0x22e6cc0);
-}
-
-// XP2 pending 0x22e71f0
-uint32_t MomentDataType::GetTypeHash() const {
-    /* XP2 assembly
-    0x22e71f0: mov    eax,DWORD PTR [rdi+0x18]
-    0x22e71f3: ret
-    */
-    xp2::unimplemented(0x22e71f0);
-}
 
 // XP2 pending 0x231cfa0
 void MomentDataType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

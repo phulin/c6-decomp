@@ -59,15 +59,6 @@ void ExcludedAdjacency::Construct() {
     ::xp2::unimplemented(0x2232fb0);
 }
 
-// XP2 pending 0x2233010
-void ExcludedAdjacency::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2233010: mov    DWORD PTR [rdi+0x10],esi
-    0x2233013: ret
-    */
-    ::xp2::unimplemented(0x2233010);
-}
-
 // XP2 pending 0x227bb00
 // XP2 pending 0x227bb30
 void ExcludedAdjacency::Destruct() {
@@ -94,33 +85,6 @@ void ExcludedAdjacency::Destruct() {
     0x227bb3d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227bb00);
-}
-
-// XP2 pending 0x2292820
-int32_t ExcludedAdjacency::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2292820: mov    eax,DWORD PTR [rdi+0x10]
-    0x2292823: ret
-    */
-    ::xp2::unimplemented(0x2292820);
-}
-
-// XP2 pending 0x2292840
-void ExcludedAdjacency::SetTraitReference(const GameCore::Definition::Trait * traitReference) {
-    /* XP2 assembly
-    0x2292840: mov    QWORD PTR [rdi+0x28],rsi
-    0x2292844: ret
-    */
-    ::xp2::unimplemented(0x2292840);
-}
-
-// XP2 pending 0x22c9ce0
-void ExcludedAdjacency::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c9ce0: mov    DWORD PTR [rdi+0x14],esi
-    0x22c9ce3: ret
-    */
-    ::xp2::unimplemented(0x22c9ce0);
 }
 
 // XP2 pending 0x231be90

@@ -9,16 +9,17 @@ namespace GameCore::Definition {
 
 class Flavor : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x2235090
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22cd590
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22cdac0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_FlavorTypeHash; }
+
     // XP2 declaration 0x21f9970
     void SetFlavorType(const char * flavorType);
     Flavor();
-    // XP2 declaration 0x2235090
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~Flavor();
-    // XP2 declaration 0x22cd590
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22cdac0
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231c0a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231c0d0

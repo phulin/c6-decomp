@@ -8,6 +8,13 @@
 namespace GameCore::Definition {
 class Quest : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+
+    // Linux XP2 RVA 0x2244330
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22f5940
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     std::string m_Name{};
     std::string m_Reward{};
     std::optional<std::string> m_InstanceName{};
@@ -30,7 +37,6 @@ public:
     // Linux XP2 RVA 0x22f5e70
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_QuestTypeHash; }
 
-public:
     // XP2 declaration 0x22079c0
     void SetDescription(const char * description);
     // XP2 declaration 0x22079e0
@@ -49,13 +55,9 @@ public:
     void SetReward(const char * reward);
     // XP2 declaration 0x2244210
     static void Construct();
-    // XP2 declaration 0x2244330
-    void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x227f050
     // XP2 declaration 0x227f0c0
     void Destruct();
-    // XP2 declaration 0x22f5940
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d840
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231d870

@@ -2,33 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2113ce0
-uint32_t AllowedMove::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x2113ce0: mov    eax,DWORD PTR [rdi+0x14]
-    0x2113ce3: ret
-    */
-    xp2::unimplemented(0x2113ce0);
-}
-
-// XP2 pending 0x2113cf0
-int32_t AllowedMove::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2113cf0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2113cf3: ret
-    */
-    xp2::unimplemented(0x2113cf0);
-}
-
-// XP2 pending 0x215ab70
-uint32_t AllowedMove::GetTypeHash() const {
-    /* XP2 assembly
-    0x215ab70: mov    eax,DWORD PTR [rdi+0x18]
-    0x215ab73: ret
-    */
-    xp2::unimplemented(0x215ab70);
-}
-
 // XP2 pending 0x21e9190
 void AllowedMove::SetAllowedMoveType(const char * allowedMoveType) {
     /* XP2 assembly
@@ -59,61 +32,9 @@ void AllowedMove::SetAllowedMoveType(const char * allowedMoveType) {
 // Linux XP2 RVA 0x2221ab0
 AllowedMove::AllowedMove() = default;
 
-// XP2 pending 0x2221af0
-void AllowedMove::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2221af0: mov    DWORD PTR [rdi+0x10],esi
-    0x2221af3: ret
-    */
-    xp2::unimplemented(0x2221af0);
-}
-
-// XP2 pending 0x2221b00
-void AllowedMove::SetIsIsHomeland(bool isHomeland) {
-    /* XP2 assembly
-    0x2221b00: mov    al,BYTE PTR [rdi+0x28]
-    0x2221b03: and    al,0xfe
-    0x2221b05: or     al,sil
-    0x2221b08: mov    BYTE PTR [rdi+0x28],al
-    0x2221b0b: ret
-    */
-    xp2::unimplemented(0x2221b00);
-}
-
-// XP2 pending 0x2221b10
-void AllowedMove::SetIsIsTactical(bool isTactical) {
-    /* XP2 assembly
-    0x2221b10: mov    al,BYTE PTR [rdi+0x28]
-    0x2221b13: add    sil,sil
-    0x2221b16: and    al,0xfd
-    0x2221b18: or     al,sil
-    0x2221b1b: mov    BYTE PTR [rdi+0x28],al
-    0x2221b1e: ret
-    */
-    xp2::unimplemented(0x2221b10);
-}
-
-// XP2 pending 0x2221b20
-void AllowedMove::SetValue(int32_t value) {
-    /* XP2 assembly
-    0x2221b20: mov    DWORD PTR [rdi+0x1c],esi
-    0x2221b23: ret
-    */
-    xp2::unimplemented(0x2221b20);
-}
-
 // Linux XP2 RVA 0x2278650
 // Linux XP2 RVA 0x2278680
 AllowedMove::~AllowedMove() = default;
-
-// XP2 pending 0x22aadb0
-void AllowedMove::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22aadb0: mov    DWORD PTR [rdi+0x14],esi
-    0x22aadb3: ret
-    */
-    xp2::unimplemented(0x22aadb0);
-}
 
 // XP2 pending 0x231ac50
 void AllowedMove::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

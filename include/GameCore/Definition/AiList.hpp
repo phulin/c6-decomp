@@ -10,6 +10,17 @@ namespace GameCore::Definition {
 
 class AiList : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x2282ee0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x22215a0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22a8f60
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2282f60
+    void SetMaxDifficultyReference(const Difficulty* maxDifficultyReference) { m_MaxDifficultyReference = maxDifficultyReference; }
+    // Linux XP2 RVA 0x2282f90
+    void SetMinDifficultyReference(const Difficulty* minDifficultyReference) { m_MinDifficultyReference = minDifficultyReference; }
+
     // XP2 declaration 0x21dd600
     const char * GetListType() const;
     // XP2 declaration 0x21dd610
@@ -27,17 +38,7 @@ public:
     // XP2 declaration 0x21e89f0
     void SetSystem(const char * system);
     AiList();
-    // XP2 declaration 0x22215a0
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~AiList();
-    // XP2 declaration 0x2282ee0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2282f60
-    void SetMaxDifficultyReference(const GameCore::Definition::Difficulty * maxDifficultyReference);
-    // XP2 declaration 0x2282f90
-    void SetMinDifficultyReference(const GameCore::Definition::Difficulty * minDifficultyReference);
-    // XP2 declaration 0x22a8f60
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231aac0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

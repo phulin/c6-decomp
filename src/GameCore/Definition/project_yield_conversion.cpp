@@ -59,24 +59,6 @@ void Project_YieldConversion::Construct() {
     ::xp2::unimplemented(0x2243df0);
 }
 
-// XP2 pending 0x2243e50
-void Project_YieldConversion::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2243e50: mov    DWORD PTR [rdi+0x10],esi
-    0x2243e53: ret
-    */
-    ::xp2::unimplemented(0x2243e50);
-}
-
-// XP2 pending 0x2243e60
-void Project_YieldConversion::SetPercentOfProductionRate(int32_t percentOfProductionRate) {
-    /* XP2 assembly
-    0x2243e60: mov    DWORD PTR [rdi+0x18],esi
-    0x2243e63: ret
-    */
-    ::xp2::unimplemented(0x2243e60);
-}
-
 // XP2 pending 0x227ef00
 // XP2 pending 0x227ef30
 void Project_YieldConversion::Destruct() {
@@ -103,42 +85,6 @@ void Project_YieldConversion::Destruct() {
     0x227ef3d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227ef00);
-}
-
-// XP2 pending 0x229b4f0
-int32_t Project_YieldConversion::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229b4f0: mov    eax,DWORD PTR [rdi+0x10]
-    0x229b4f3: ret
-    */
-    ::xp2::unimplemented(0x229b4f0);
-}
-
-// XP2 pending 0x229be60
-void Project_YieldConversion::SetProjectReference(const GameCore::Definition::Project * projectReference) {
-    /* XP2 assembly
-    0x229be60: mov    QWORD PTR [rdi+0x30],rsi
-    0x229be64: ret
-    */
-    ::xp2::unimplemented(0x229be60);
-}
-
-// XP2 pending 0x229be90
-void Project_YieldConversion::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x229be90: mov    QWORD PTR [rdi+0x38],rsi
-    0x229be94: ret
-    */
-    ::xp2::unimplemented(0x229be90);
-}
-
-// XP2 pending 0x22f3ab0
-void Project_YieldConversion::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f3ab0: mov    DWORD PTR [rdi+0x14],esi
-    0x22f3ab3: ret
-    */
-    ::xp2::unimplemented(0x22f3ab0);
 }
 
 // XP2 pending 0x231d6c0

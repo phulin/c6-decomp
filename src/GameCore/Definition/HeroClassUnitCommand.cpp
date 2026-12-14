@@ -59,63 +59,9 @@ void HeroClassUnitCommand::SetUnitCommandType(const char * unitCommandType) {
 // Linux XP2 RVA 0x2239e10
 HeroClassUnitCommand::HeroClassUnitCommand() = default;
 
-// XP2 pending 0x2239e80
-void HeroClassUnitCommand::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2239e80: mov    DWORD PTR [rdi+0x10],esi
-    0x2239e83: ret
-    */
-    xp2::unimplemented(0x2239e80);
-}
-
-// XP2 pending 0x2239e90
-void HeroClassUnitCommand::SetIsPassive(const xp2::Type<"GameCore::Optional<bool>"> & passive) {
-    /* XP2 assembly
-    0x2239e90: add    rdi,0x30
-    0x2239e94: jmp    1eedc50 <GameCore::Optional<bool>::operator=(GameCore::Optional<bool> const&)@plt>
-    */
-    xp2::unimplemented(0x2239e90);
-}
-
 // Linux XP2 RVA 0x227d280
 // Linux XP2 RVA 0x227d2b0
 HeroClassUnitCommand::~HeroClassUnitCommand() = default;
-
-// XP2 pending 0x2296bb0
-int32_t HeroClassUnitCommand::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2296bb0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2296bb3: ret
-    */
-    xp2::unimplemented(0x2296bb0);
-}
-
-// XP2 pending 0x2296bd0
-void HeroClassUnitCommand::SetHeroClassReference(const GameCore::Definition::HeroClass * heroClassReference) {
-    /* XP2 assembly
-    0x2296bd0: mov    QWORD PTR [rdi+0x38],rsi
-    0x2296bd4: ret
-    */
-    xp2::unimplemented(0x2296bd0);
-}
-
-// XP2 pending 0x2296c60
-void HeroClassUnitCommand::SetUnitCommandReference(const GameCore::Definition::UnitCommand * unitCommandReference) {
-    /* XP2 assembly
-    0x2296c60: mov    QWORD PTR [rdi+0x40],rsi
-    0x2296c64: ret
-    */
-    xp2::unimplemented(0x2296c60);
-}
-
-// XP2 pending 0x22dd580
-void HeroClassUnitCommand::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22dd580: mov    DWORD PTR [rdi+0x14],esi
-    0x22dd583: ret
-    */
-    xp2::unimplemented(0x22dd580);
-}
 
 // XP2 pending 0x231ca20
 void HeroClassUnitCommand::ResolveProperties(Database::IDatabaseQuery1 * db) {
@@ -123,38 +69,6 @@ void HeroClassUnitCommand::ResolveProperties(Database::IDatabaseQuery1 * db) {
     0x231ca20: ret
     */
     xp2::unimplemented(0x231ca20);
-}
-
-// XP2 pending 0x265b330
-uint32_t HeroClassUnitCommand::GetUnitCommandTypeHash() const {
-    /* XP2 assembly
-    0x265b330: mov    eax,DWORD PTR [rdi+0x1c]
-    0x265b333: ret
-    */
-    xp2::unimplemented(0x265b330);
-}
-
-// XP2 pending 0x265b340
-const GameCore::Definition::HeroClass * HeroClassUnitCommand::GetHeroClassReference() const {
-    /* XP2 assembly
-    0x265b340: mov    rax,QWORD PTR [rdi+0x38]
-    0x265b344: ret
-    */
-    xp2::unimplemented(0x265b340);
-}
-
-// XP2 pending 0x265b350
-xp2::Type<"GameCore::Optional<bool>"> HeroClassUnitCommand::IsPassive() const {
-    /* XP2 assembly
-    0x265b350: push   rbx
-    0x265b351: mov    rbx,rdi
-    0x265b354: add    rsi,0x30
-    0x265b358: call   1f8b2c0 <GameCore::Optional<bool>::Optional(GameCore::Optional<bool> const&)@plt>
-    0x265b35d: mov    rax,rbx
-    0x265b360: pop    rbx
-    0x265b361: ret
-    */
-    xp2::unimplemented(0x265b350);
 }
 
 } // namespace GameCore::Definition

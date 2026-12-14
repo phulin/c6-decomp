@@ -2,6 +2,4 @@
 
 // XP2 test 0x21fbde0 GovernorPromotionPrereq::SetGovernorPromotionType
 // XP2 test 0x21fbe00 GovernorPromotionPrereq::SetPrereqGovernorPromotion
-// XP2 test 0x2237350 GovernorPromotionPrereq::SetDatabaseRowId
-// XP2 test 0x22d6ef0 GovernorPromotionPrereq::SetCollectionIndex
 // XP2 test 0x231c680 GovernorPromotionPrereq::ResolveProperties

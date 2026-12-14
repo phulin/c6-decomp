@@ -10,6 +10,47 @@ namespace GameCore::Definition {
 
 class BarbarianAttackForce : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x2283310
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2221cc0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ab8c0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22abdf0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_AttackForceTypeHash; }
+    // Linux XP2 RVA 0x28297d0
+    [[nodiscard]] std::int32_t GetNumMeleeUnits() const { return m_NumMeleeUnits; }
+    // Linux XP2 RVA 0x2221cd0
+    void SetNumMeleeUnits(std::int32_t numMeleeUnits) { m_NumMeleeUnits = numMeleeUnits; }
+    // Linux XP2 RVA 0x28297e0
+    [[nodiscard]] std::int32_t GetNumRangeUnits() const { return m_NumRangeUnits; }
+    // Linux XP2 RVA 0x2221ce0
+    void SetNumRangeUnits(std::int32_t numRangeUnits) { m_NumRangeUnits = numRangeUnits; }
+    // Linux XP2 RVA 0x28297f0
+    [[nodiscard]] std::int32_t GetNumSiegeUnits() const { return m_NumSiegeUnits; }
+    // Linux XP2 RVA 0x2221cf0
+    void SetNumSiegeUnits(std::int32_t numSiegeUnits) { m_NumSiegeUnits = numSiegeUnits; }
+    // Linux XP2 RVA 0x2829800
+    [[nodiscard]] std::int32_t GetNumSupportUnits() const { return m_NumSupportUnits; }
+    // Linux XP2 RVA 0x2221d00
+    void SetNumSupportUnits(std::int32_t numSupportUnits) { m_NumSupportUnits = numSupportUnits; }
+    // Linux XP2 RVA 0x2829980
+    [[nodiscard]] bool IsRaidingForce() const { return m_RaidingForce; }
+    // Linux XP2 RVA 0x2221d10
+    void SetIsRaidingForce(bool raidingForce) { m_RaidingForce = raidingForce; }
+    // Linux XP2 RVA 0x26b35e0
+    [[nodiscard]] std::int32_t GetSpawnRate() const { return m_SpawnRate; }
+    // Linux XP2 RVA 0x2221d30
+    void SetSpawnRate(std::int32_t spawnRate) { m_SpawnRate = spawnRate; }
+    // Linux XP2 RVA 0x28299a0
+    [[nodiscard]] const Difficulty* GetMaxDifficultyReference() const { return m_MaxDifficultyReference; }
+    // Linux XP2 RVA 0x2283330
+    void SetMaxDifficultyReference(const Difficulty* maxDifficultyReference) { m_MaxDifficultyReference = maxDifficultyReference; }
+    // Linux XP2 RVA 0x2829990
+    [[nodiscard]] const Difficulty* GetMinDifficultyReference() const { return m_MinDifficultyReference; }
+    // Linux XP2 RVA 0x2283360
+    void SetMinDifficultyReference(const Difficulty* minDifficultyReference) { m_MinDifficultyReference = minDifficultyReference; }
+
     // XP2 declaration 0x21e9410
     void SetAttackForceType(const char * attackForceType);
     // XP2 declaration 0x21e9450
@@ -25,31 +66,7 @@ public:
     // XP2 declaration 0x21e9630
     void SetSupportTag(const char * supportTag);
     BarbarianAttackForce();
-    // XP2 declaration 0x2221cc0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2221cd0
-    void SetNumMeleeUnits(int32_t numMeleeUnits);
-    // XP2 declaration 0x2221ce0
-    void SetNumRangeUnits(int32_t numRangeUnits);
-    // XP2 declaration 0x2221cf0
-    void SetNumSiegeUnits(int32_t numSiegeUnits);
-    // XP2 declaration 0x2221d00
-    void SetNumSupportUnits(int32_t numSupportUnits);
-    // XP2 declaration 0x2221d10
-    void SetIsRaidingForce(bool raidingForce);
-    // XP2 declaration 0x2221d30
-    void SetSpawnRate(int32_t spawnRate);
     virtual ~BarbarianAttackForce();
-    // XP2 declaration 0x2283310
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2283330
-    void SetMaxDifficultyReference(const GameCore::Definition::Difficulty * maxDifficultyReference);
-    // XP2 declaration 0x2283360
-    void SetMinDifficultyReference(const GameCore::Definition::Difficulty * minDifficultyReference);
-    // XP2 declaration 0x22ab8c0
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22abdf0
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231acc0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231acf0
@@ -62,22 +79,6 @@ public:
     const char * GetSiegeTag() const;
     // XP2 declaration 0x26b3330
     const char * GetSupportTag() const;
-    // XP2 declaration 0x26b35e0
-    int32_t GetSpawnRate() const;
-    // XP2 declaration 0x28297d0
-    int32_t GetNumMeleeUnits() const;
-    // XP2 declaration 0x28297e0
-    int32_t GetNumRangeUnits() const;
-    // XP2 declaration 0x28297f0
-    int32_t GetNumSiegeUnits() const;
-    // XP2 declaration 0x2829800
-    int32_t GetNumSupportUnits() const;
-    // XP2 declaration 0x2829980
-    bool IsRaidingForce() const;
-    // XP2 declaration 0x2829990
-    const GameCore::Definition::Difficulty * GetMinDifficultyReference() const;
-    // XP2 declaration 0x28299a0
-    const GameCore::Definition::Difficulty * GetMaxDifficultyReference() const;
 
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.

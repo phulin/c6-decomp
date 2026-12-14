@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x20dfbb0
-const GameCore::Definition::UnitAbilityModifierReferenceCollection & UnitAbility::GetUnitAbilityModifierCollection() const {
-    /* XP2 assembly
-    0x20dfbb0: lea    rax,[rdi+0x50]
-    0x20dfbb4: ret
-    */
-    ::xp2::unimplemented(0x20dfbb0);
-}
-
 // XP2 pending 0x221c1a0
 void UnitAbility::SetDescription(const char * description) {
     /* XP2 assembly
@@ -158,53 +149,6 @@ void UnitAbility::Construct() {
     ::xp2::unimplemented(0x2275210);
 }
 
-// XP2 pending 0x22752a0
-void UnitAbility::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22752a0: mov    DWORD PTR [rdi+0x10],esi
-    0x22752a3: ret
-    */
-    ::xp2::unimplemented(0x22752a0);
-}
-
-// XP2 pending 0x22752b0
-void UnitAbility::SetIsInactive(bool inactive) {
-    /* XP2 assembly
-    0x22752b0: mov    al,BYTE PTR [rdi+0x28]
-    0x22752b3: and    al,0xfe
-    0x22752b5: or     al,sil
-    0x22752b8: mov    BYTE PTR [rdi+0x28],al
-    0x22752bb: ret
-    */
-    ::xp2::unimplemented(0x22752b0);
-}
-
-// XP2 pending 0x22752c0
-void UnitAbility::SetIsPermanent(bool permanent) {
-    /* XP2 assembly
-    0x22752c0: mov    al,BYTE PTR [rdi+0x28]
-    0x22752c3: add    sil,sil
-    0x22752c6: and    al,0xfd
-    0x22752c8: or     al,sil
-    0x22752cb: mov    BYTE PTR [rdi+0x28],al
-    0x22752ce: ret
-    */
-    ::xp2::unimplemented(0x22752c0);
-}
-
-// XP2 pending 0x22752d0
-void UnitAbility::SetIsShowFloatTextWhenEarned(bool showFloatTextWhenEarned) {
-    /* XP2 assembly
-    0x22752d0: mov    al,BYTE PTR [rdi+0x28]
-    0x22752d3: shl    sil,0x2
-    0x22752d7: and    al,0xfb
-    0x22752d9: or     al,sil
-    0x22752dc: mov    BYTE PTR [rdi+0x28],al
-    0x22752df: ret
-    */
-    ::xp2::unimplemented(0x22752d0);
-}
-
 // XP2 pending 0x2281450
 // XP2 pending 0x2281490
 void UnitAbility::Destruct() {
@@ -237,15 +181,6 @@ void UnitAbility::Destruct() {
     ::xp2::unimplemented(0x2281450);
 }
 
-// XP2 pending 0x2311d60
-void UnitAbility::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2311d60: mov    DWORD PTR [rdi+0x14],esi
-    0x2311d63: ret
-    */
-    ::xp2::unimplemented(0x2311d60);
-}
-
 // XP2 pending 0x231ee70
 void UnitAbility::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -264,24 +199,6 @@ void UnitAbility::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     0x231ee8f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
     */
     ::xp2::unimplemented(0x231ee70);
-}
-
-// XP2 pending 0x23249a0
-int32_t UnitAbility::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x23249a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x23249a3: ret
-    */
-    ::xp2::unimplemented(0x23249a0);
-}
-
-// XP2 pending 0x2324c80
-void UnitAbility::SetUnitAbilityModifierCollection(GameCore::Definition::UnitAbilityModifierReferenceCollection && unitAbilityModifierCollection) {
-    /* XP2 assembly
-    0x2324c80: add    rdi,0x50
-    0x2324c84: jmp    1f79170 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::UnitAbilityModifier>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::UnitAbilityModifier>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2324c80);
 }
 
 // XP2 pending 0x295b9e0

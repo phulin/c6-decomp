@@ -38,27 +38,9 @@ void Strategy_Priority::SetStrategyType(const char * strategyType) {
 // Linux XP2 RVA 0x2270660
 Strategy_Priority::Strategy_Priority() = default;
 
-// XP2 pending 0x22706c0
-void Strategy_Priority::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22706c0: mov    DWORD PTR [rdi+0x10],esi
-    0x22706c3: ret
-    */
-    xp2::unimplemented(0x22706c0);
-}
-
 // Linux XP2 RVA 0x2280960
 // Linux XP2 RVA 0x2280990
 Strategy_Priority::~Strategy_Priority() = default;
-
-// XP2 pending 0x2308d40
-void Strategy_Priority::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2308d40: mov    DWORD PTR [rdi+0x14],esi
-    0x2308d43: ret
-    */
-    xp2::unimplemented(0x2308d40);
-}
 
 // XP2 pending 0x231e770
 void Strategy_Priority::ResolveProperties(Database::IDatabaseQuery1 * db) {
@@ -66,15 +48,6 @@ void Strategy_Priority::ResolveProperties(Database::IDatabaseQuery1 * db) {
     0x231e770: ret
     */
     xp2::unimplemented(0x231e770);
-}
-
-// XP2 pending 0x2321750
-int32_t Strategy_Priority::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2321750: mov    eax,DWORD PTR [rdi+0x10]
-    0x2321753: ret
-    */
-    xp2::unimplemented(0x2321750);
 }
 
 } // namespace GameCore::Definition

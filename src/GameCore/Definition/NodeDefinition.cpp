@@ -44,54 +44,9 @@ void NodeDefinition::SetNodeType(const char * nodeType) {
 // Linux XP2 RVA 0x2240fb0
 NodeDefinition::NodeDefinition() = default;
 
-// XP2 pending 0x2241010
-void NodeDefinition::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2241010: mov    DWORD PTR [rdi+0x10],esi
-    0x2241013: ret
-    */
-    xp2::unimplemented(0x2241010);
-}
-
-// XP2 pending 0x2241020
-void NodeDefinition::SetNodeId(int32_t nodeId) {
-    /* XP2 assembly
-    0x2241020: mov    DWORD PTR [rdi+0x1c],esi
-    0x2241023: ret
-    */
-    xp2::unimplemented(0x2241020);
-}
-
-// XP2 pending 0x2241030
-void NodeDefinition::SetShapeId(int32_t shapeId) {
-    /* XP2 assembly
-    0x2241030: mov    DWORD PTR [rdi+0x20],esi
-    0x2241033: ret
-    */
-    xp2::unimplemented(0x2241030);
-}
-
 // Linux XP2 RVA 0x227e6f0
 // Linux XP2 RVA 0x227e720
 NodeDefinition::~NodeDefinition() = default;
-
-// XP2 pending 0x22edca0
-void NodeDefinition::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22edca0: mov    DWORD PTR [rdi+0x14],esi
-    0x22edca3: ret
-    */
-    xp2::unimplemented(0x22edca0);
-}
-
-// XP2 pending 0x22ee1d0
-uint32_t NodeDefinition::GetTypeHash() const {
-    /* XP2 assembly
-    0x22ee1d0: mov    eax,DWORD PTR [rdi+0x18]
-    0x22ee1d3: ret
-    */
-    xp2::unimplemented(0x22ee1d0);
-}
 
 // XP2 pending 0x231d340
 void NodeDefinition::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
@@ -129,15 +84,6 @@ const char * NodeDefinition::GetNodeType() const {
     0x26b8604: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     xp2::unimplemented(0x26b8600);
-}
-
-// XP2 pending 0x26ef090
-uint32_t NodeDefinition::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x26ef090: mov    eax,DWORD PTR [rdi+0x14]
-    0x26ef093: ret
-    */
-    xp2::unimplemented(0x26ef090);
 }
 
 } // namespace GameCore::Definition

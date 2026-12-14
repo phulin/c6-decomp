@@ -2,43 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x208c4e0
-int32_t DiplomaticStateAction::GetCost() const {
-    /* XP2 assembly
-    0x208c4e0: mov    eax,DWORD PTR [rdi+0x18]
-    0x208c4e3: ret
-    */
-    ::xp2::unimplemented(0x208c4e0);
-}
-
-// XP2 pending 0x208c500
-int32_t DiplomaticStateAction::GetWorth() const {
-    /* XP2 assembly
-    0x208c500: mov    eax,DWORD PTR [rdi+0x24]
-    0x208c503: ret
-    */
-    ::xp2::unimplemented(0x208c500);
-}
-
-// XP2 pending 0x2096bd0
-bool DiplomaticStateAction::IsAiAllowed() const {
-    /* XP2 assembly
-    0x2096bd0: mov    al,BYTE PTR [rdi+0x38]
-    0x2096bd3: and    al,0x1
-    0x2096bd5: ret
-    */
-    ::xp2::unimplemented(0x2096bd0);
-}
-
-// XP2 pending 0x2096be0
-const GameCore::Definition::DiplomaticState * DiplomaticStateAction::GetTransitionStateReference() const {
-    /* XP2 assembly
-    0x2096be0: mov    rax,QWORD PTR [rdi+0x48]
-    0x2096be4: ret
-    */
-    ::xp2::unimplemented(0x2096be0);
-}
-
 // XP2 pending 0x21f35c0
 void DiplomaticStateAction::SetTransitionToState(const char * transitionToState) {
     /* XP2 assembly
@@ -102,76 +65,6 @@ void DiplomaticStateAction::Construct() {
     ::xp2::unimplemented(0x222ce20);
 }
 
-// XP2 pending 0x222ce60
-void DiplomaticStateAction::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222ce60: mov    DWORD PTR [rdi+0x10],esi
-    0x222ce63: ret
-    */
-    ::xp2::unimplemented(0x222ce60);
-}
-
-// XP2 pending 0x222ce70
-void DiplomaticStateAction::SetIsAiAllowed(bool aiAllowed) {
-    /* XP2 assembly
-    0x222ce70: mov    al,BYTE PTR [rdi+0x38]
-    0x222ce73: and    al,0xfe
-    0x222ce75: or     al,sil
-    0x222ce78: mov    BYTE PTR [rdi+0x38],al
-    0x222ce7b: ret
-    */
-    ::xp2::unimplemented(0x222ce70);
-}
-
-// XP2 pending 0x222ce80
-void DiplomaticStateAction::SetCost(int32_t cost) {
-    /* XP2 assembly
-    0x222ce80: mov    DWORD PTR [rdi+0x18],esi
-    0x222ce83: ret
-    */
-    ::xp2::unimplemented(0x222ce80);
-}
-
-// XP2 pending 0x222ce90
-void DiplomaticStateAction::SetDiplomaticActionType(int32_t diplomaticActionType) {
-    /* XP2 assembly
-    0x222ce90: mov    DWORD PTR [rdi+0x1c],esi
-    0x222ce93: ret
-    */
-    ::xp2::unimplemented(0x222ce90);
-}
-
-// XP2 pending 0x222cea0
-void DiplomaticStateAction::SetStateType(int32_t stateType) {
-    /* XP2 assembly
-    0x222cea0: mov    DWORD PTR [rdi+0x20],esi
-    0x222cea3: ret
-    */
-    ::xp2::unimplemented(0x222cea0);
-}
-
-// XP2 pending 0x222ceb0
-void DiplomaticStateAction::SetIsTeamOnly(bool teamOnly) {
-    /* XP2 assembly
-    0x222ceb0: mov    al,BYTE PTR [rdi+0x38]
-    0x222ceb3: add    sil,sil
-    0x222ceb6: and    al,0xfd
-    0x222ceb8: or     al,sil
-    0x222cebb: mov    BYTE PTR [rdi+0x38],al
-    0x222cebe: ret
-    */
-    ::xp2::unimplemented(0x222ceb0);
-}
-
-// XP2 pending 0x222cec0
-void DiplomaticStateAction::SetWorth(int32_t worth) {
-    /* XP2 assembly
-    0x222cec0: mov    DWORD PTR [rdi+0x24],esi
-    0x222cec3: ret
-    */
-    ::xp2::unimplemented(0x222cec0);
-}
-
 // XP2 pending 0x227a930
 // XP2 pending 0x227a960
 void DiplomaticStateAction::Destruct() {
@@ -196,42 +89,6 @@ void DiplomaticStateAction::Destruct() {
     0x227a96d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227a930);
-}
-
-// XP2 pending 0x228c2b0
-int32_t DiplomaticStateAction::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228c2b0: mov    eax,DWORD PTR [rdi+0x10]
-    0x228c2b3: ret
-    */
-    ::xp2::unimplemented(0x228c2b0);
-}
-
-// XP2 pending 0x228c980
-void DiplomaticStateAction::SetDiplomaticActionReference(const GameCore::Definition::DiplomaticAction * diplomaticActionReference) {
-    /* XP2 assembly
-    0x228c980: mov    QWORD PTR [rdi+0x40],rsi
-    0x228c984: ret
-    */
-    ::xp2::unimplemented(0x228c980);
-}
-
-// XP2 pending 0x228c9b0
-void DiplomaticStateAction::SetTransitionStateReference(const GameCore::Definition::DiplomaticState * transitionStateReference) {
-    /* XP2 assembly
-    0x228c9b0: mov    QWORD PTR [rdi+0x48],rsi
-    0x228c9b4: ret
-    */
-    ::xp2::unimplemented(0x228c9b0);
-}
-
-// XP2 pending 0x22bfee0
-void DiplomaticStateAction::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22bfee0: mov    DWORD PTR [rdi+0x14],esi
-    0x22bfee3: ret
-    */
-    ::xp2::unimplemented(0x22bfee0);
 }
 
 // XP2 pending 0x231b8f0

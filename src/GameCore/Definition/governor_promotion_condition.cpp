@@ -99,27 +99,6 @@ void GovernorPromotionCondition::Construct() {
     ::xp2::unimplemented(0x2237000);
 }
 
-// XP2 pending 0x2237060
-void GovernorPromotionCondition::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2237060: mov    DWORD PTR [rdi+0x10],esi
-    0x2237063: ret
-    */
-    ::xp2::unimplemented(0x2237060);
-}
-
-// XP2 pending 0x2237070
-void GovernorPromotionCondition::SetIsHiddenWithoutPrereqs(bool hiddenWithoutPrereqs) {
-    /* XP2 assembly
-    0x2237070: mov    al,BYTE PTR [rdi+0x38]
-    0x2237073: and    al,0xfe
-    0x2237075: or     al,sil
-    0x2237078: mov    BYTE PTR [rdi+0x38],al
-    0x223707b: ret
-    */
-    ::xp2::unimplemented(0x2237070);
-}
-
 // XP2 pending 0x227c9a0
 // XP2 pending 0x227c9d0
 void GovernorPromotionCondition::Destruct() {
@@ -146,42 +125,6 @@ void GovernorPromotionCondition::Destruct() {
     0x227c9dd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227c9a0);
-}
-
-// XP2 pending 0x2295a20
-int32_t GovernorPromotionCondition::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2295a20: mov    eax,DWORD PTR [rdi+0x10]
-    0x2295a23: ret
-    */
-    ::xp2::unimplemented(0x2295a20);
-}
-
-// XP2 pending 0x2295a40
-void GovernorPromotionCondition::SetEarliestGameEraReference(const GameCore::Definition::Era * earliestGameEraReference) {
-    /* XP2 assembly
-    0x2295a40: mov    QWORD PTR [rdi+0x40],rsi
-    0x2295a44: ret
-    */
-    ::xp2::unimplemented(0x2295a40);
-}
-
-// XP2 pending 0x22d63e0
-void GovernorPromotionCondition::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d63e0: mov    DWORD PTR [rdi+0x14],esi
-    0x22d63e3: ret
-    */
-    ::xp2::unimplemented(0x22d63e0);
-}
-
-// XP2 pending 0x22d6910
-uint32_t GovernorPromotionCondition::GetTypeHash() const {
-    /* XP2 assembly
-    0x22d6910: mov    eax,DWORD PTR [rdi+0x18]
-    0x22d6913: ret
-    */
-    ::xp2::unimplemented(0x22d6910);
 }
 
 // XP2 pending 0x231c610

@@ -55,24 +55,6 @@ void Building_TourismBomb_XP2::Construct() {
     ::xp2::unimplemented(0x2227820);
 }
 
-// XP2 pending 0x2227860
-void Building_TourismBomb_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2227860: mov    DWORD PTR [rdi+0x10],esi
-    0x2227863: ret
-    */
-    ::xp2::unimplemented(0x2227860);
-}
-
-// XP2 pending 0x2227870
-void Building_TourismBomb_XP2::SetTourismBombValue(int32_t tourismBombValue) {
-    /* XP2 assembly
-    0x2227870: mov    DWORD PTR [rdi+0x1c],esi
-    0x2227873: ret
-    */
-    ::xp2::unimplemented(0x2227870);
-}
-
 // XP2 pending 0x2279680
 // XP2 pending 0x22796b0
 void Building_TourismBomb_XP2::Destruct() {
@@ -97,33 +79,6 @@ void Building_TourismBomb_XP2::Destruct() {
     0x22796bd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2279680);
-}
-
-// XP2 pending 0x2287b10
-int32_t Building_TourismBomb_XP2::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2287b10: mov    eax,DWORD PTR [rdi+0x10]
-    0x2287b13: ret
-    */
-    ::xp2::unimplemented(0x2287b10);
-}
-
-// XP2 pending 0x2287b30
-void Building_TourismBomb_XP2::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
-    /* XP2 assembly
-    0x2287b30: mov    QWORD PTR [rdi+0x28],rsi
-    0x2287b34: ret
-    */
-    ::xp2::unimplemented(0x2287b30);
-}
-
-// XP2 pending 0x22b20f0
-void Building_TourismBomb_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b20f0: mov    DWORD PTR [rdi+0x14],esi
-    0x22b20f3: ret
-    */
-    ::xp2::unimplemented(0x22b20f0);
 }
 
 // XP2 pending 0x231b040

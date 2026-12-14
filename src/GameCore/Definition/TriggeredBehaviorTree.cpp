@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2112140
-const GameCore::Definition::AiEvent * TriggeredBehaviorTree::GetEventReference() const {
-    /* XP2 assembly
-    0x2112140: mov    rax,QWORD PTR [rdi+0x50]
-    0x2112144: ret
-    */
-    xp2::unimplemented(0x2112140);
-}
-
-// XP2 pending 0x2112160
-int32_t TriggeredBehaviorTree::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2112160: mov    eax,DWORD PTR [rdi+0x10]
-    0x2112163: ret
-    */
-    xp2::unimplemented(0x2112160);
-}
-
 // XP2 pending 0x21124b0
 const char * TriggeredBehaviorTree::GetTreeName() const {
     /* XP2 assembly
@@ -49,15 +31,6 @@ const char * TriggeredBehaviorTree::GetOperationName() const {
     0x21124e8: ret
     */
     xp2::unimplemented(0x21124c0);
-}
-
-// XP2 pending 0x21124f0
-int32_t TriggeredBehaviorTree::GetPriority() const {
-    /* XP2 assembly
-    0x21124f0: mov    eax,DWORD PTR [rdi+0x20]
-    0x21124f3: ret
-    */
-    xp2::unimplemented(0x21124f0);
 }
 
 // XP2 pending 0x221a4a0
@@ -166,45 +139,9 @@ void TriggeredBehaviorTree::SetTriggerType(const char * triggerType) {
 // Linux XP2 RVA 0x2272bb0
 TriggeredBehaviorTree::TriggeredBehaviorTree() = default;
 
-// XP2 pending 0x2272c40
-void TriggeredBehaviorTree::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2272c40: mov    DWORD PTR [rdi+0x10],esi
-    0x2272c43: ret
-    */
-    xp2::unimplemented(0x2272c40);
-}
-
-// XP2 pending 0x2272c50
-void TriggeredBehaviorTree::SetPriority(int32_t priority) {
-    /* XP2 assembly
-    0x2272c50: mov    DWORD PTR [rdi+0x20],esi
-    0x2272c53: ret
-    */
-    xp2::unimplemented(0x2272c50);
-}
-
 // Linux XP2 RVA 0x2280fc0
 // Linux XP2 RVA 0x2281000
 TriggeredBehaviorTree::~TriggeredBehaviorTree() = default;
-
-// XP2 pending 0x230d320
-void TriggeredBehaviorTree::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x230d320: mov    DWORD PTR [rdi+0x14],esi
-    0x230d323: ret
-    */
-    xp2::unimplemented(0x230d320);
-}
-
-// XP2 pending 0x230d850
-uint32_t TriggeredBehaviorTree::GetTypeHash() const {
-    /* XP2 assembly
-    0x230d850: mov    eax,DWORD PTR [rdi+0x1c]
-    0x230d853: ret
-    */
-    xp2::unimplemented(0x230d850);
-}
 
 // XP2 pending 0x231eaf0
 void TriggeredBehaviorTree::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
@@ -233,24 +170,6 @@ const char * TriggeredBehaviorTree::GetTypeName() const {
     0x231eb24: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     xp2::unimplemented(0x231eb20);
-}
-
-// XP2 pending 0x2323700
-void TriggeredBehaviorTree::SetEventReference(const GameCore::Definition::AiEvent * eventReference) {
-    /* XP2 assembly
-    0x2323700: mov    QWORD PTR [rdi+0x50],rsi
-    0x2323704: ret
-    */
-    xp2::unimplemented(0x2323700);
-}
-
-// XP2 pending 0x2323780
-void TriggeredBehaviorTree::SetTreeReference(const GameCore::Definition::BehaviorTree * treeReference) {
-    /* XP2 assembly
-    0x2323780: mov    QWORD PTR [rdi+0x58],rsi
-    0x2323784: ret
-    */
-    xp2::unimplemented(0x2323780);
 }
 
 } // namespace GameCore::Definition

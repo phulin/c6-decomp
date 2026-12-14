@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x206ddd0
-int32_t AiOperationType::GetValue() const {
-    /* XP2 assembly
-    0x206ddd0: mov    eax,DWORD PTR [rdi+0x1c]
-    0x206ddd3: ret
-    */
-    ::xp2::unimplemented(0x206ddd0);
-}
-
-// XP2 pending 0x21143b0
-int32_t AiOperationType::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x21143b0: mov    eax,DWORD PTR [rdi+0x10]
-    0x21143b3: ret
-    */
-    ::xp2::unimplemented(0x21143b0);
-}
-
 // XP2 pending 0x21e8bf0
 void AiOperationType::SetOperationType(const char * operationType) {
     /* XP2 assembly
@@ -73,24 +55,6 @@ void AiOperationType::Construct() {
     ::xp2::unimplemented(0x22217b0);
 }
 
-// XP2 pending 0x22217f0
-void AiOperationType::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22217f0: mov    DWORD PTR [rdi+0x10],esi
-    0x22217f3: ret
-    */
-    ::xp2::unimplemented(0x22217f0);
-}
-
-// XP2 pending 0x2221800
-void AiOperationType::SetValue(int32_t value) {
-    /* XP2 assembly
-    0x2221800: mov    DWORD PTR [rdi+0x1c],esi
-    0x2221803: ret
-    */
-    ::xp2::unimplemented(0x2221800);
-}
-
 // XP2 pending 0x22784c0
 // XP2 pending 0x22784f0
 void AiOperationType::Destruct() {
@@ -115,15 +79,6 @@ void AiOperationType::Destruct() {
     0x22784fd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x22784c0);
-}
-
-// XP2 pending 0x22a9280
-void AiOperationType::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22a9280: mov    DWORD PTR [rdi+0x14],esi
-    0x22a9283: ret
-    */
-    ::xp2::unimplemented(0x22a9280);
 }
 
 // XP2 pending 0x231aaf0

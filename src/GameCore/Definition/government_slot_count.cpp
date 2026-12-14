@@ -74,24 +74,6 @@ void Government_SlotCount::Construct() {
     ::xp2::unimplemented(0x2236570);
 }
 
-// XP2 pending 0x22365d0
-void Government_SlotCount::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22365d0: mov    DWORD PTR [rdi+0x10],esi
-    0x22365d3: ret
-    */
-    ::xp2::unimplemented(0x22365d0);
-}
-
-// XP2 pending 0x22365e0
-void Government_SlotCount::SetNumSlots(int32_t numSlots) {
-    /* XP2 assembly
-    0x22365e0: mov    DWORD PTR [rdi+0x1c],esi
-    0x22365e3: ret
-    */
-    ::xp2::unimplemented(0x22365e0);
-}
-
 // XP2 pending 0x227c6a0
 // XP2 pending 0x227c6d0
 void Government_SlotCount::Destruct() {
@@ -118,42 +100,6 @@ void Government_SlotCount::Destruct() {
     0x227c6dd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227c6a0);
-}
-
-// XP2 pending 0x2294a60
-int32_t Government_SlotCount::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2294a60: mov    eax,DWORD PTR [rdi+0x10]
-    0x2294a63: ret
-    */
-    ::xp2::unimplemented(0x2294a60);
-}
-
-// XP2 pending 0x2294e60
-void Government_SlotCount::SetGovernmentReference(const GameCore::Definition::Government * governmentReference) {
-    /* XP2 assembly
-    0x2294e60: mov    QWORD PTR [rdi+0x30],rsi
-    0x2294e64: ret
-    */
-    ::xp2::unimplemented(0x2294e60);
-}
-
-// XP2 pending 0x2294ef0
-void Government_SlotCount::SetSlotReference(const GameCore::Definition::GovernmentSlot * slotReference) {
-    /* XP2 assembly
-    0x2294ef0: mov    QWORD PTR [rdi+0x38],rsi
-    0x2294ef4: ret
-    */
-    ::xp2::unimplemented(0x2294ef0);
-}
-
-// XP2 pending 0x22d1cc0
-void Government_SlotCount::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d1cc0: mov    DWORD PTR [rdi+0x14],esi
-    0x22d1cc3: ret
-    */
-    ::xp2::unimplemented(0x22d1cc0);
 }
 
 // XP2 pending 0x231c340

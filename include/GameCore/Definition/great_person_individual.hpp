@@ -8,6 +8,77 @@
 namespace GameCore::Definition {
 class GreatPersonIndividual : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::optional<std::int32_t> m_AreaHighlightRadius{};
+    bool m_ActionEffectTileHighlighting{};
+
+    // Linux XP2 RVA 0x228cce0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2237eb0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22d8020
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2237ec0
+    void SetActionCharges(std::int32_t actionCharges) { m_ActionCharges = actionCharges; }
+    // Linux XP2 RVA 0x2237ed0
+    void SetIsActionEffectTileHighlighting(bool actionEffectTileHighlighting) { m_ActionEffectTileHighlighting = actionEffectTileHighlighting; }
+    // Linux XP2 RVA 0x2237ef0
+    void SetIsActionRequiresAdjacentBarbarianUnit(bool actionRequiresAdjacentBarbarianUnit) { m_ActionRequiresAdjacentBarbarianUnit = actionRequiresAdjacentBarbarianUnit; }
+    // Linux XP2 RVA 0x2237f10
+    void SetIsActionRequiresAdjacentMountain(bool actionRequiresAdjacentMountain) { m_ActionRequiresAdjacentMountain = actionRequiresAdjacentMountain; }
+    // Linux XP2 RVA 0x2237f30
+    void SetIsActionRequiresAdjacentOwnedTile(bool actionRequiresAdjacentOwnedTile) { m_ActionRequiresAdjacentOwnedTile = actionRequiresAdjacentOwnedTile; }
+    // Linux XP2 RVA 0x2237f50
+    void SetIsActionRequiresCityStateTerritory(bool actionRequiresCityStateTerritory) { m_ActionRequiresCityStateTerritory = actionRequiresCityStateTerritory; }
+    // Linux XP2 RVA 0x2237f70
+    void SetActionRequiresEnemyMilitaryUnitWithinXTiles(const std::optional<std::int32_t>& actionRequiresEnemyMilitaryUnitWithinXTiles) { m_ActionRequiresEnemyMilitaryUnitWithinXTiles = actionRequiresEnemyMilitaryUnitWithinXTiles; }
+    // Linux XP2 RVA 0x2237f80
+    void SetIsActionRequiresEnemyTerritory(bool actionRequiresEnemyTerritory) { m_ActionRequiresEnemyTerritory = actionRequiresEnemyTerritory; }
+    // Linux XP2 RVA 0x2237fa0
+    void SetActionRequiresGoldCost(const std::optional<std::int32_t>& actionRequiresGoldCost) { m_ActionRequiresGoldCost = actionRequiresGoldCost; }
+    // Linux XP2 RVA 0x2237fb0
+    void SetIsActionRequiresIncompleteSpaceRaceProject(bool actionRequiresIncompleteSpaceRaceProject) { m_ActionRequiresIncompleteSpaceRaceProject = actionRequiresIncompleteSpaceRaceProject; }
+    // Linux XP2 RVA 0x2237fd0
+    void SetIsActionRequiresIncompleteWonder(bool actionRequiresIncompleteWonder) { m_ActionRequiresIncompleteWonder = actionRequiresIncompleteWonder; }
+    // Linux XP2 RVA 0x2237ff0
+    void SetActionRequiresLandMilitaryUnitWithinXTiles(const std::optional<std::int32_t>& actionRequiresLandMilitaryUnitWithinXTiles) { m_ActionRequiresLandMilitaryUnitWithinXTiles = actionRequiresLandMilitaryUnitWithinXTiles; }
+    // Linux XP2 RVA 0x2238000
+    void SetIsActionRequiresNoMilitaryUnit(bool actionRequiresNoMilitaryUnit) { m_ActionRequiresNoMilitaryUnit = actionRequiresNoMilitaryUnit; }
+    // Linux XP2 RVA 0x2238020
+    void SetIsActionRequiresNonHostileTerritory(bool actionRequiresNonHostileTerritory) { m_ActionRequiresNonHostileTerritory = actionRequiresNonHostileTerritory; }
+    // Linux XP2 RVA 0x2238040
+    void SetIsActionRequiresOnOrAdjacentNaturalWonder(bool actionRequiresOnOrAdjacentNaturalWonder) { m_ActionRequiresOnOrAdjacentNaturalWonder = actionRequiresOnOrAdjacentNaturalWonder; }
+    // Linux XP2 RVA 0x2238060
+    void SetIsActionRequiresOwnedTile(bool actionRequiresOwnedTile) { m_ActionRequiresOwnedTile = actionRequiresOwnedTile; }
+    // Linux XP2 RVA 0x2238080
+    void SetIsActionRequiresPlayerRelicSlot(bool actionRequiresPlayerRelicSlot) { m_ActionRequiresPlayerRelicSlot = actionRequiresPlayerRelicSlot; }
+    // Linux XP2 RVA 0x22380a0
+    void SetIsActionRequiresSuzerainTerritory(bool actionRequiresSuzerainTerritory) { m_ActionRequiresSuzerainTerritory = actionRequiresSuzerainTerritory; }
+    // Linux XP2 RVA 0x22380c0
+    void SetIsActionRequiresUnitCanGainExperience(bool actionRequiresUnitCanGainExperience) { m_ActionRequiresUnitCanGainExperience = actionRequiresUnitCanGainExperience; }
+    // Linux XP2 RVA 0x22380e0
+    void SetIsActionRequiresUnownedTile(bool actionRequiresUnownedTile) { m_ActionRequiresUnownedTile = actionRequiresUnownedTile; }
+    // Linux XP2 RVA 0x2238100
+    void SetIsActionRequiresVisibleLuxury(bool actionRequiresVisibleLuxury) { m_ActionRequiresVisibleLuxury = actionRequiresVisibleLuxury; }
+    // Linux XP2 RVA 0x2803540
+    [[nodiscard]] std::optional<std::int32_t> GetAreaHighlightRadius() const { return m_AreaHighlightRadius; }
+    // Linux XP2 RVA 0x2238120
+    void SetAreaHighlightRadius(const std::optional<std::int32_t>& areaHighlightRadius) { m_AreaHighlightRadius = areaHighlightRadius; }
+    // Linux XP2 RVA 0x2295fa0
+    void SetActionRequiresCityGreatWorkObjectTypeReference(const GreatWorkObjectType* actionRequiresCityGreatWorkObjectTypeReference) { m_ActionRequiresCityGreatWorkObjectTypeReference = actionRequiresCityGreatWorkObjectTypeReference; }
+    // Linux XP2 RVA 0x2295fd0
+    void SetActionRequiresCompletedDistrictReference(const District* actionRequiresCompletedDistrictReference) { m_ActionRequiresCompletedDistrictReference = actionRequiresCompletedDistrictReference; }
+    // Linux XP2 RVA 0x2296000
+    void SetActionRequiresMissingBuildingTypeReference(const Building* actionRequiresMissingBuildingTypeReference) { m_ActionRequiresMissingBuildingTypeReference = actionRequiresMissingBuildingTypeReference; }
+    // Linux XP2 RVA 0x2296030
+    void SetActionRequiresOnOrAdjacentFeatureTypeReference(const Feature* actionRequiresOnOrAdjacentFeatureTypeReference) { m_ActionRequiresOnOrAdjacentFeatureTypeReference = actionRequiresOnOrAdjacentFeatureTypeReference; }
+    // Linux XP2 RVA 0x2296060
+    void SetEraReference(const Era* eraReference) { m_EraReference = eraReference; }
+    // Linux XP2 RVA 0x2296090
+    void SetGreatPersonClassReference(const GreatPersonClass* greatPersonClassReference) { m_GreatPersonClassReference = greatPersonClassReference; }
+    // Linux XP2 RVA 0x2296380
+    void SetGreatWorkCollection(GreatWorkReferenceCollection&& greatWorkCollection) { m_GreatWorkCollection = std::move(greatWorkCollection); }
+
     std::optional<std::int32_t> m_ActionRequiresEnemyMilitaryUnitWithinXTiles{};
     std::optional<std::int32_t> m_ActionRequiresGoldCost{};
     std::optional<std::int32_t> m_ActionRequiresLandMilitaryUnitWithinXTiles{};
@@ -143,7 +214,6 @@ public:
     // Linux XP2 RVA 0x22d8540
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GreatPersonIndividualTypeHash; }
 
-public:
     // XP2 declaration 0x21fc5d0
     void SetActionEffectTextOverride(const char * actionEffectTextOverride);
     // XP2 declaration 0x21fc650
@@ -180,84 +250,13 @@ public:
     void SetName(const char * name);
     // XP2 declaration 0x2237c20
     static void Construct();
-    // XP2 declaration 0x2237eb0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2237ec0
-    void SetActionCharges(int32_t actionCharges);
-    // XP2 declaration 0x2237ed0
-    void SetIsActionEffectTileHighlighting(bool actionEffectTileHighlighting);
-    // XP2 declaration 0x2237ef0
-    void SetIsActionRequiresAdjacentBarbarianUnit(bool actionRequiresAdjacentBarbarianUnit);
-    // XP2 declaration 0x2237f10
-    void SetIsActionRequiresAdjacentMountain(bool actionRequiresAdjacentMountain);
-    // XP2 declaration 0x2237f30
-    void SetIsActionRequiresAdjacentOwnedTile(bool actionRequiresAdjacentOwnedTile);
-    // XP2 declaration 0x2237f50
-    void SetIsActionRequiresCityStateTerritory(bool actionRequiresCityStateTerritory);
-    // XP2 declaration 0x2237f70
-    // DWARF: void SetActionRequiresEnemyMilitaryUnitWithinXTiles(const GameCore::Optional<int> & actionRequiresEnemyMilitaryUnitWithinXTiles);
-    void SetActionRequiresEnemyMilitaryUnitWithinXTiles(const ::xp2::Type<"GameCore::Optional<int>"> & actionRequiresEnemyMilitaryUnitWithinXTiles);
-    // XP2 declaration 0x2237f80
-    void SetIsActionRequiresEnemyTerritory(bool actionRequiresEnemyTerritory);
-    // XP2 declaration 0x2237fa0
-    // DWARF: void SetActionRequiresGoldCost(const GameCore::Optional<int> & actionRequiresGoldCost);
-    void SetActionRequiresGoldCost(const ::xp2::Type<"GameCore::Optional<int>"> & actionRequiresGoldCost);
-    // XP2 declaration 0x2237fb0
-    void SetIsActionRequiresIncompleteSpaceRaceProject(bool actionRequiresIncompleteSpaceRaceProject);
-    // XP2 declaration 0x2237fd0
-    void SetIsActionRequiresIncompleteWonder(bool actionRequiresIncompleteWonder);
-    // XP2 declaration 0x2237ff0
-    // DWARF: void SetActionRequiresLandMilitaryUnitWithinXTiles(const GameCore::Optional<int> & actionRequiresLandMilitaryUnitWithinXTiles);
-    void SetActionRequiresLandMilitaryUnitWithinXTiles(const ::xp2::Type<"GameCore::Optional<int>"> & actionRequiresLandMilitaryUnitWithinXTiles);
-    // XP2 declaration 0x2238000
-    void SetIsActionRequiresNoMilitaryUnit(bool actionRequiresNoMilitaryUnit);
-    // XP2 declaration 0x2238020
-    void SetIsActionRequiresNonHostileTerritory(bool actionRequiresNonHostileTerritory);
-    // XP2 declaration 0x2238040
-    void SetIsActionRequiresOnOrAdjacentNaturalWonder(bool actionRequiresOnOrAdjacentNaturalWonder);
-    // XP2 declaration 0x2238060
-    void SetIsActionRequiresOwnedTile(bool actionRequiresOwnedTile);
-    // XP2 declaration 0x2238080
-    void SetIsActionRequiresPlayerRelicSlot(bool actionRequiresPlayerRelicSlot);
-    // XP2 declaration 0x22380a0
-    void SetIsActionRequiresSuzerainTerritory(bool actionRequiresSuzerainTerritory);
-    // XP2 declaration 0x22380c0
-    void SetIsActionRequiresUnitCanGainExperience(bool actionRequiresUnitCanGainExperience);
-    // XP2 declaration 0x22380e0
-    void SetIsActionRequiresUnownedTile(bool actionRequiresUnownedTile);
-    // XP2 declaration 0x2238100
-    void SetIsActionRequiresVisibleLuxury(bool actionRequiresVisibleLuxury);
-    // XP2 declaration 0x2238120
-    // DWARF: void SetAreaHighlightRadius(const GameCore::Optional<int> & areaHighlightRadius);
-    void SetAreaHighlightRadius(const ::xp2::Type<"GameCore::Optional<int>"> & areaHighlightRadius);
     // XP2 declaration 0x227cc60
     // XP2 declaration 0x227cd50
     void Destruct();
-    // XP2 declaration 0x228cce0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2295fa0
-    void SetActionRequiresCityGreatWorkObjectTypeReference(const GameCore::Definition::GreatWorkObjectType * actionRequiresCityGreatWorkObjectTypeReference);
-    // XP2 declaration 0x2295fd0
-    void SetActionRequiresCompletedDistrictReference(const GameCore::Definition::District * actionRequiresCompletedDistrictReference);
-    // XP2 declaration 0x2296000
-    void SetActionRequiresMissingBuildingTypeReference(const GameCore::Definition::Building * actionRequiresMissingBuildingTypeReference);
-    // XP2 declaration 0x2296030
-    void SetActionRequiresOnOrAdjacentFeatureTypeReference(const GameCore::Definition::Feature * actionRequiresOnOrAdjacentFeatureTypeReference);
-    // XP2 declaration 0x2296060
-    void SetEraReference(const GameCore::Definition::Era * eraReference);
-    // XP2 declaration 0x2296090
-    void SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference);
-    // XP2 declaration 0x2296380
-    void SetGreatWorkCollection(GameCore::Definition::GreatWorkReferenceCollection && greatWorkCollection);
-    // XP2 declaration 0x22d8020
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231c700
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // Linux XP2 RVA 0x231c730
     [[nodiscard]] const char* GetTypeName() const { return m_GreatPersonIndividualType.c_str(); }
-    // XP2 declaration 0x2803540
-    // DWARF: GameCore::Optional<int> GetAreaHighlightRadius() const;
-    ::xp2::Type<"GameCore::Optional<int>"> GetAreaHighlightRadius() const;
     // XP2 declaration 0x29074b0
     const char * GetGreatPersonClassType() const;
     // XP2 declaration 0x29d40b0

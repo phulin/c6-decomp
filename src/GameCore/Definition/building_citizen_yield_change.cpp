@@ -89,24 +89,6 @@ void Building_CitizenYieldChange::Construct() {
     ::xp2::unimplemented(0x2226f30);
 }
 
-// XP2 pending 0x2226f90
-void Building_CitizenYieldChange::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2226f90: mov    DWORD PTR [rdi+0x10],esi
-    0x2226f93: ret
-    */
-    ::xp2::unimplemented(0x2226f90);
-}
-
-// XP2 pending 0x2226fa0
-void Building_CitizenYieldChange::SetYieldChange(int32_t yieldChange) {
-    /* XP2 assembly
-    0x2226fa0: mov    DWORD PTR [rdi+0x20],esi
-    0x2226fa3: ret
-    */
-    ::xp2::unimplemented(0x2226fa0);
-}
-
 // XP2 pending 0x22794f0
 // XP2 pending 0x2279520
 void Building_CitizenYieldChange::Destruct() {
@@ -133,33 +115,6 @@ void Building_CitizenYieldChange::Destruct() {
     0x227952d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x22794f0);
-}
-
-// XP2 pending 0x2284700
-int32_t Building_CitizenYieldChange::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2284700: mov    eax,DWORD PTR [rdi+0x10]
-    0x2284703: ret
-    */
-    ::xp2::unimplemented(0x2284700);
-}
-
-// XP2 pending 0x22875c0
-void Building_CitizenYieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x22875c0: mov    QWORD PTR [rdi+0x38],rsi
-    0x22875c4: ret
-    */
-    ::xp2::unimplemented(0x22875c0);
-}
-
-// XP2 pending 0x22b14d0
-void Building_CitizenYieldChange::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b14d0: mov    DWORD PTR [rdi+0x14],esi
-    0x22b14d3: ret
-    */
-    ::xp2::unimplemented(0x22b14d0);
 }
 
 // XP2 pending 0x231b000

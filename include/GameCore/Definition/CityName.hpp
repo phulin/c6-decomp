@@ -10,6 +10,17 @@ namespace GameCore::Definition {
 
 class CityName : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x2289b20
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2228510
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22b5ba0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2228520
+    void SetID(const std::optional<std::int32_t>& iD) { m_ID = iD; }
+    // Linux XP2 RVA 0x2228530
+    void SetSortIndex(std::int32_t sortIndex) { m_SortIndex = sortIndex; }
+
     // XP2 declaration 0x21eee20
     void SetCityName(const char * cityName);
     // XP2 declaration 0x21eee40
@@ -19,18 +30,7 @@ public:
     // XP2 declaration 0x21eef00
     void SetLeaderType(const char * leaderType);
     CityName();
-    // XP2 declaration 0x2228510
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2228520
-    // DWARF: void SetID(const GameCore::Optional<int> & iD);
-    void SetID(const xp2::Type<"GameCore::Optional<int>"> & iD);
-    // XP2 declaration 0x2228530
-    void SetSortIndex(int32_t sortIndex);
     virtual ~CityName();
-    // XP2 declaration 0x2289b20
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22b5ba0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b260
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

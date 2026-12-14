@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21dd4b0
-uint32_t StrategyCondition::GetConditionFunctionHash() const {
-    /* XP2 assembly
-    0x21dd4b0: mov    eax,DWORD PTR [rdi+0x18]
-    0x21dd4b3: ret
-    */
-    xp2::unimplemented(0x21dd4b0);
-}
-
-// XP2 pending 0x21dd4c0
-int32_t StrategyCondition::GetThresholdValue() const {
-    /* XP2 assembly
-    0x21dd4c0: mov    eax,DWORD PTR [rdi+0x1c]
-    0x21dd4c3: ret
-    */
-    xp2::unimplemented(0x21dd4c0);
-}
-
 // XP2 pending 0x21dd4d0
 const char * StrategyCondition::GetStringValue() const {
     /* XP2 assembly
@@ -40,38 +22,6 @@ const char * StrategyCondition::GetStringValue() const {
     0x21dd4f8: ret
     */
     xp2::unimplemented(0x21dd4d0);
-}
-
-// XP2 pending 0x21dd500
-bool StrategyCondition::IsExclusive() const {
-    /* XP2 assembly
-    0x21dd500: mov    al,BYTE PTR [rdi+0x50]
-    0x21dd503: and    al,0x2
-    0x21dd505: shr    al,1
-    0x21dd507: ret
-    */
-    xp2::unimplemented(0x21dd500);
-}
-
-// XP2 pending 0x21dd510
-bool StrategyCondition::IsDisqualifier() const {
-    /* XP2 assembly
-    0x21dd510: mov    al,BYTE PTR [rdi+0x50]
-    0x21dd513: and    al,0x1
-    0x21dd515: ret
-    */
-    xp2::unimplemented(0x21dd510);
-}
-
-// XP2 pending 0x21dd520
-bool StrategyCondition::IsForbidden() const {
-    /* XP2 assembly
-    0x21dd520: mov    al,BYTE PTR [rdi+0x50]
-    0x21dd523: and    al,0x4
-    0x21dd525: shr    al,0x2
-    0x21dd528: ret
-    */
-    xp2::unimplemented(0x21dd520);
 }
 
 // XP2 pending 0x2218d70
@@ -192,74 +142,9 @@ void StrategyCondition::SetStringValue(const char * stringValue) {
 // Linux XP2 RVA 0x2270490
 StrategyCondition::StrategyCondition() = default;
 
-// XP2 pending 0x2270510
-void StrategyCondition::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2270510: mov    DWORD PTR [rdi+0x10],esi
-    0x2270513: ret
-    */
-    xp2::unimplemented(0x2270510);
-}
-
-// XP2 pending 0x2270520
-void StrategyCondition::SetIsDisqualifier(bool disqualifier) {
-    /* XP2 assembly
-    0x2270520: mov    al,BYTE PTR [rdi+0x50]
-    0x2270523: and    al,0xfe
-    0x2270525: or     al,sil
-    0x2270528: mov    BYTE PTR [rdi+0x50],al
-    0x227052b: ret
-    */
-    xp2::unimplemented(0x2270520);
-}
-
-// XP2 pending 0x2270530
-void StrategyCondition::SetIsExclusive(bool exclusive) {
-    /* XP2 assembly
-    0x2270530: mov    al,BYTE PTR [rdi+0x50]
-    0x2270533: add    sil,sil
-    0x2270536: and    al,0xfd
-    0x2270538: or     al,sil
-    0x227053b: mov    BYTE PTR [rdi+0x50],al
-    0x227053e: ret
-    */
-    xp2::unimplemented(0x2270530);
-}
-
-// XP2 pending 0x2270540
-void StrategyCondition::SetIsForbidden(bool forbidden) {
-    /* XP2 assembly
-    0x2270540: mov    al,BYTE PTR [rdi+0x50]
-    0x2270543: shl    sil,0x2
-    0x2270547: and    al,0xfb
-    0x2270549: or     al,sil
-    0x227054c: mov    BYTE PTR [rdi+0x50],al
-    0x227054f: ret
-    */
-    xp2::unimplemented(0x2270540);
-}
-
-// XP2 pending 0x2270550
-void StrategyCondition::SetThresholdValue(int32_t thresholdValue) {
-    /* XP2 assembly
-    0x2270550: mov    DWORD PTR [rdi+0x1c],esi
-    0x2270553: ret
-    */
-    xp2::unimplemented(0x2270550);
-}
-
 // Linux XP2 RVA 0x2280900
 // Linux XP2 RVA 0x2280940
 StrategyCondition::~StrategyCondition() = default;
-
-// XP2 pending 0x2309340
-void StrategyCondition::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2309340: mov    DWORD PTR [rdi+0x14],esi
-    0x2309343: ret
-    */
-    xp2::unimplemented(0x2309340);
-}
 
 // XP2 pending 0x231e7d0
 void StrategyCondition::ResolveProperties(Database::IDatabaseQuery1 * db) {
@@ -267,24 +152,6 @@ void StrategyCondition::ResolveProperties(Database::IDatabaseQuery1 * db) {
     0x231e7d0: ret
     */
     xp2::unimplemented(0x231e7d0);
-}
-
-// XP2 pending 0x23213d0
-int32_t StrategyCondition::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x23213d0: mov    eax,DWORD PTR [rdi+0x10]
-    0x23213d3: ret
-    */
-    xp2::unimplemented(0x23213d0);
-}
-
-// XP2 pending 0x2321e60
-void StrategyCondition::SetStrategyReference(const GameCore::Definition::Strategy * strategyReference) {
-    /* XP2 assembly
-    0x2321e60: mov    QWORD PTR [rdi+0x58],rsi
-    0x2321e64: ret
-    */
-    xp2::unimplemented(0x2321e60);
 }
 
 } // namespace GameCore::Definition

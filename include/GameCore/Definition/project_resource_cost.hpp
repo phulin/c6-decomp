@@ -8,6 +8,22 @@
 namespace GameCore::Definition {
 class Project_ResourceCost : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x229b990
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x22435f0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22f2770
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2243600
+    void SetStartProductionCost(std::int32_t startProductionCost) { m_StartProductionCost = startProductionCost; }
+    // Linux XP2 RVA 0x229b9b0
+    void SetProjectReference(const Project* projectReference) { m_ProjectReference = projectReference; }
+    // Linux XP2 RVA 0x229b9e0
+    void SetResourceReference(const Resource* resourceReference) { m_ResourceReference = resourceReference; }
+
     const Project* m_ProjectReference{};
     const Resource* m_ResourceReference{};
 
@@ -21,28 +37,15 @@ public:
     // Linux XP2 RVA 0x285f6b0
     [[nodiscard]] std::int32_t GetStartProductionCost() const { return m_StartProductionCost; }
 
-public:
     // XP2 declaration 0x2206dc0
     void SetProjectType(const char * projectType);
     // XP2 declaration 0x2206de0
     void SetResourceType(const char * resourceType);
     // XP2 declaration 0x2243590
     static void Construct();
-    // XP2 declaration 0x22435f0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2243600
-    void SetStartProductionCost(int32_t startProductionCost);
     // XP2 declaration 0x227edb0
     // XP2 declaration 0x227ede0
     void Destruct();
-    // XP2 declaration 0x229b990
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x229b9b0
-    void SetProjectReference(const GameCore::Definition::Project * projectReference);
-    // XP2 declaration 0x229b9e0
-    void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
-    // XP2 declaration 0x22f2770
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d610
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

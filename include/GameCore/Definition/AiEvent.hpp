@@ -9,24 +9,25 @@ namespace GameCore::Definition {
 
 class AiEvent : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x2112150
-    uint32_t GetCollectionIndex() const;
+    // Linux XP2 RVA 0x23236f0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x22214c0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x2112150
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22a8760
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22a8c80
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EventTypeHash; }
+
     // XP2 declaration 0x21e8770
     void SetEventType(const char * eventType);
     AiEvent();
-    // XP2 declaration 0x22214c0
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~AiEvent();
-    // XP2 declaration 0x22a8760
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22a8c80
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231aa80
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231aab0
     const char * GetTypeName() const;
-    // XP2 declaration 0x23236f0
-    int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x26e6190
     const char * GetEventType() const;
 

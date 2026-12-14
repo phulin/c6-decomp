@@ -59,24 +59,6 @@ void Project_ResourceCost::Construct() {
     ::xp2::unimplemented(0x2243590);
 }
 
-// XP2 pending 0x22435f0
-void Project_ResourceCost::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22435f0: mov    DWORD PTR [rdi+0x10],esi
-    0x22435f3: ret
-    */
-    ::xp2::unimplemented(0x22435f0);
-}
-
-// XP2 pending 0x2243600
-void Project_ResourceCost::SetStartProductionCost(int32_t startProductionCost) {
-    /* XP2 assembly
-    0x2243600: mov    DWORD PTR [rdi+0x18],esi
-    0x2243603: ret
-    */
-    ::xp2::unimplemented(0x2243600);
-}
-
 // XP2 pending 0x227edb0
 // XP2 pending 0x227ede0
 void Project_ResourceCost::Destruct() {
@@ -103,42 +85,6 @@ void Project_ResourceCost::Destruct() {
     0x227eded: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227edb0);
-}
-
-// XP2 pending 0x229b990
-int32_t Project_ResourceCost::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229b990: mov    eax,DWORD PTR [rdi+0x10]
-    0x229b993: ret
-    */
-    ::xp2::unimplemented(0x229b990);
-}
-
-// XP2 pending 0x229b9b0
-void Project_ResourceCost::SetProjectReference(const GameCore::Definition::Project * projectReference) {
-    /* XP2 assembly
-    0x229b9b0: mov    QWORD PTR [rdi+0x30],rsi
-    0x229b9b4: ret
-    */
-    ::xp2::unimplemented(0x229b9b0);
-}
-
-// XP2 pending 0x229b9e0
-void Project_ResourceCost::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
-    /* XP2 assembly
-    0x229b9e0: mov    QWORD PTR [rdi+0x38],rsi
-    0x229b9e4: ret
-    */
-    ::xp2::unimplemented(0x229b9e0);
-}
-
-// XP2 pending 0x22f2770
-void Project_ResourceCost::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f2770: mov    DWORD PTR [rdi+0x14],esi
-    0x22f2773: ret
-    */
-    ::xp2::unimplemented(0x22f2770);
 }
 
 // XP2 pending 0x231d610

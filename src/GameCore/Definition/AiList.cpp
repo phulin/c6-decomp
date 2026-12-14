@@ -195,54 +195,9 @@ void AiList::SetSystem(const char * system) {
 // Linux XP2 RVA 0x22214d0
 AiList::AiList() = default;
 
-// XP2 pending 0x22215a0
-void AiList::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22215a0: mov    DWORD PTR [rdi+0x10],esi
-    0x22215a3: ret
-    */
-    xp2::unimplemented(0x22215a0);
-}
-
 // Linux XP2 RVA 0x2278440
 // Linux XP2 RVA 0x22784a0
 AiList::~AiList() = default;
-
-// XP2 pending 0x2282ee0
-int32_t AiList::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2282ee0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2282ee3: ret
-    */
-    xp2::unimplemented(0x2282ee0);
-}
-
-// XP2 pending 0x2282f60
-void AiList::SetMaxDifficultyReference(const GameCore::Definition::Difficulty * maxDifficultyReference) {
-    /* XP2 assembly
-    0x2282f60: mov    QWORD PTR [rdi+0x68],rsi
-    0x2282f64: ret
-    */
-    xp2::unimplemented(0x2282f60);
-}
-
-// XP2 pending 0x2282f90
-void AiList::SetMinDifficultyReference(const GameCore::Definition::Difficulty * minDifficultyReference) {
-    /* XP2 assembly
-    0x2282f90: mov    QWORD PTR [rdi+0x70],rsi
-    0x2282f94: ret
-    */
-    xp2::unimplemented(0x2282f90);
-}
-
-// XP2 pending 0x22a8f60
-void AiList::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22a8f60: mov    DWORD PTR [rdi+0x14],esi
-    0x22a8f63: ret
-    */
-    xp2::unimplemented(0x22a8f60);
-}
 
 // XP2 pending 0x231aac0
 void AiList::ResolveProperties(Database::IDatabaseQuery1 * db) {

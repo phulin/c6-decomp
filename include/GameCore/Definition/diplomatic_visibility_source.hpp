@@ -8,6 +8,36 @@
 namespace GameCore::Definition {
 class DiplomaticVisibilitySource : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    bool m_FromCitizen{};
+
+    // Linux XP2 RVA 0x228cc70
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x222dc90
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22c1310
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x222dca0
+    void SetIsAlly(bool ally) { m_Ally = ally; }
+    // Linux XP2 RVA 0x222dcb0
+    void SetIsDelegate(bool delegate) { m_Delegate = delegate; }
+    // Linux XP2 RVA 0x29b36d0
+    [[nodiscard]] bool IsFromCitizen() const { return m_FromCitizen; }
+    // Linux XP2 RVA 0x222dcc0
+    void SetIsFromCitizen(bool fromCitizen) { m_FromCitizen = fromCitizen; }
+    // Linux XP2 RVA 0x222dcd0
+    void SetLevelRequired(std::int32_t levelRequired) { m_LevelRequired = levelRequired; }
+    // Linux XP2 RVA 0x222dce0
+    void SetIsSpy(bool spy) { m_Spy = spy; }
+    // Linux XP2 RVA 0x222dcf0
+    void SetIsTrader(bool trader) { m_Trader = trader; }
+    // Linux XP2 RVA 0x228ccf0
+    void SetGreatPersonIndividualReference(const GreatPersonIndividual* greatPersonIndividualReference) { m_GreatPersonIndividualReference = greatPersonIndividualReference; }
+    // Linux XP2 RVA 0x228cd20
+    void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+    // Linux XP2 RVA 0x228cd50
+    void SetTraitReference(const Trait* traitReference) { m_TraitReference = traitReference; }
+
     std::string m_VisibilitySourceType{};
     bool m_Spy{};
     bool m_Trader{};
@@ -45,7 +75,6 @@ public:
     // Linux XP2 RVA 0x21b6f80
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_VisibilitySourceTypeHash; }
 
-public:
     // XP2 declaration 0x21f3fc0
     void SetActionDescription(const char * actionDescription);
     // XP2 declaration 0x21f3fe0
@@ -62,38 +91,12 @@ public:
     void SetVisibilitySourceType(const char * visibilitySourceType);
     // XP2 declaration 0x222db90
     static void Construct();
-    // XP2 declaration 0x222dc90
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x222dca0
-    void SetIsAlly(bool ally);
-    // XP2 declaration 0x222dcb0
-    void SetIsDelegate(bool delegate);
-    // XP2 declaration 0x222dcc0
-    void SetIsFromCitizen(bool fromCitizen);
-    // XP2 declaration 0x222dcd0
-    void SetLevelRequired(int32_t levelRequired);
-    // XP2 declaration 0x222dce0
-    void SetIsSpy(bool spy);
-    // XP2 declaration 0x222dcf0
-    void SetIsTrader(bool trader);
     // XP2 declaration 0x227aae0
     // XP2 declaration 0x227ab40
     void Destruct();
-    // XP2 declaration 0x228cc70
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x228ccf0
-    void SetGreatPersonIndividualReference(const GameCore::Definition::GreatPersonIndividual * greatPersonIndividualReference);
-    // XP2 declaration 0x228cd20
-    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x228cd50
-    void SetTraitReference(const GameCore::Definition::Trait * traitReference);
-    // XP2 declaration 0x22c1310
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b970
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x29b36c0
     const char * GetGossipString() const;
-    // XP2 declaration 0x29b36d0
-    bool IsFromCitizen() const;
 };
 }

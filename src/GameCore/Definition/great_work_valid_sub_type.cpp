@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x205adf0
-const GameCore::Definition::GreatWorkSlotType * GreatWork_ValidSubType::GetSlotReference() const {
-    /* XP2 assembly
-    0x205adf0: mov    rax,QWORD PTR [rdi+0x38]
-    0x205adf4: ret
-    */
-    ::xp2::unimplemented(0x205adf0);
-}
-
-// XP2 pending 0x205ae10
-const GameCore::Definition::GreatWorkObjectType * GreatWork_ValidSubType::GetObjectReference() const {
-    /* XP2 assembly
-    0x205ae10: mov    rax,QWORD PTR [rdi+0x30]
-    0x205ae14: ret
-    */
-    ::xp2::unimplemented(0x205ae10);
-}
-
 // XP2 pending 0x21fe120
 void GreatWork_ValidSubType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
     /* XP2 assembly
@@ -107,15 +89,6 @@ void GreatWork_ValidSubType::Construct() {
     ::xp2::unimplemented(0x22393d0);
 }
 
-// XP2 pending 0x2239430
-void GreatWork_ValidSubType::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2239430: mov    DWORD PTR [rdi+0x10],esi
-    0x2239433: ret
-    */
-    ::xp2::unimplemented(0x2239430);
-}
-
 // XP2 pending 0x227d040
 // XP2 pending 0x227d070
 void GreatWork_ValidSubType::Destruct() {
@@ -142,42 +115,6 @@ void GreatWork_ValidSubType::Destruct() {
     0x227d07d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227d040);
-}
-
-// XP2 pending 0x2296930
-int32_t GreatWork_ValidSubType::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2296930: mov    eax,DWORD PTR [rdi+0x10]
-    0x2296933: ret
-    */
-    ::xp2::unimplemented(0x2296930);
-}
-
-// XP2 pending 0x2296950
-void GreatWork_ValidSubType::SetObjectReference(const GameCore::Definition::GreatWorkObjectType * objectReference) {
-    /* XP2 assembly
-    0x2296950: mov    QWORD PTR [rdi+0x30],rsi
-    0x2296954: ret
-    */
-    ::xp2::unimplemented(0x2296950);
-}
-
-// XP2 pending 0x22969e0
-void GreatWork_ValidSubType::SetSlotReference(const GameCore::Definition::GreatWorkSlotType * slotReference) {
-    /* XP2 assembly
-    0x22969e0: mov    QWORD PTR [rdi+0x38],rsi
-    0x22969e4: ret
-    */
-    ::xp2::unimplemented(0x22969e0);
-}
-
-// XP2 pending 0x22da0b0
-void GreatWork_ValidSubType::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22da0b0: mov    DWORD PTR [rdi+0x14],esi
-    0x22da0b3: ret
-    */
-    ::xp2::unimplemented(0x22da0b0);
 }
 
 // XP2 pending 0x231c840

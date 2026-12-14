@@ -91,27 +91,9 @@ void BarbarianTribeForce::SetTribeType(const char * tribeType) {
 // Linux XP2 RVA 0x22224e0
 BarbarianTribeForce::BarbarianTribeForce() = default;
 
-// XP2 pending 0x2222560
-void BarbarianTribeForce::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2222560: mov    DWORD PTR [rdi+0x10],esi
-    0x2222563: ret
-    */
-    xp2::unimplemented(0x2222560);
-}
-
 // Linux XP2 RVA 0x22788c0
 // Linux XP2 RVA 0x2278900
 BarbarianTribeForce::~BarbarianTribeForce() = default;
-
-// XP2 pending 0x22ada30
-void BarbarianTribeForce::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ada30: mov    DWORD PTR [rdi+0x14],esi
-    0x22ada33: ret
-    */
-    xp2::unimplemented(0x22ada30);
-}
 
 // XP2 pending 0x231ae10
 void BarbarianTribeForce::ResolveProperties(Database::IDatabaseQuery1 * db) {

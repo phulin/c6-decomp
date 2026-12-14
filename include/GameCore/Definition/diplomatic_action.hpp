@@ -8,6 +8,88 @@
 namespace GameCore::Definition {
 class DiplomaticAction : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    bool m_RequiresArchaeologyIntrusion{};
+    bool m_RequiresCapitalPath{};
+    bool m_RequiresEspionageIntrusion{};
+    const Civic* m_InitiatorObsoleteCivicReference{};
+    const Civic* m_InitiatorPrereqCivicReference{};
+    const Technology* m_InitiatorPrereqTechReference{};
+    const Civic* m_TargetPrereqCivicReference{};
+    const Technology* m_TargetPrereqTechReference{};
+    DiplomaticStateReferenceCollection m_ValidStates{};
+
+    // Linux XP2 RVA 0x2112ec0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x222b9d0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22bdb90
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x222b9e0
+    void SetIsAgreement(bool agreement) { m_Agreement = agreement; }
+    // Linux XP2 RVA 0x222ba00
+    void SetCaptureWarmongerPercent(std::int32_t captureWarmongerPercent) { m_CaptureWarmongerPercent = captureWarmongerPercent; }
+    // Linux XP2 RVA 0x222ba10
+    void SetCost(std::int32_t cost) { m_Cost = cost; }
+    // Linux XP2 RVA 0x222ba20
+    void SetDenouncementTurnsRequired(std::int32_t denouncementTurnsRequired) { m_DenouncementTurnsRequired = denouncementTurnsRequired; }
+    // Linux XP2 RVA 0x222ba30
+    void SetDuration(std::int32_t duration) { m_Duration = duration; }
+    // Linux XP2 RVA 0x222ba40
+    void SetIsNoCurrentDefensivePact(bool noCurrentDefensivePact) { m_NoCurrentDefensivePact = noCurrentDefensivePact; }
+    // Linux XP2 RVA 0x222ba60
+    void SetIsNoCurrentDelegation(bool noCurrentDelegation) { m_NoCurrentDelegation = noCurrentDelegation; }
+    // Linux XP2 RVA 0x222ba80
+    void SetIsNoCurrentDenunciation(bool noCurrentDenunciation) { m_NoCurrentDenunciation = noCurrentDenunciation; }
+    // Linux XP2 RVA 0x222baa0
+    void SetIsNoCurrentDOF(bool noCurrentDOF) { m_NoCurrentDOF = noCurrentDOF; }
+    // Linux XP2 RVA 0x222bac0
+    void SetIsNoCurrentEmbassy(bool noCurrentEmbassy) { m_NoCurrentEmbassy = noCurrentEmbassy; }
+    // Linux XP2 RVA 0x222bae0
+    void SetIsNoCurrentOpenBorders(bool noCurrentOpenBorders) { m_NoCurrentOpenBorders = noCurrentOpenBorders; }
+    // Linux XP2 RVA 0x222bb00
+    void SetIsNoCurrentResearchAgreement(bool noCurrentResearchAgreement) { m_NoCurrentResearchAgreement = noCurrentResearchAgreement; }
+    // Linux XP2 RVA 0x222bb20
+    void SetRazeWarmongerPercent(std::int32_t razeWarmongerPercent) { m_RazeWarmongerPercent = razeWarmongerPercent; }
+    // Linux XP2 RVA 0x222bb30
+    void SetIsRequiresAdjacentEmpires(bool requiresAdjacentEmpires) { m_RequiresAdjacentEmpires = requiresAdjacentEmpires; }
+    // Linux XP2 RVA 0x222bb50
+    void SetIsRequiresAlliance(bool requiresAlliance) { m_RequiresAlliance = requiresAlliance; }
+    // Linux XP2 RVA 0x222bb70
+    void SetIsRequiresArchaeologyIntrusion(bool requiresArchaeologyIntrusion) { m_RequiresArchaeologyIntrusion = requiresArchaeologyIntrusion; }
+    // Linux XP2 RVA 0x222bb90
+    void SetIsRequiresCapitalPath(bool requiresCapitalPath) { m_RequiresCapitalPath = requiresCapitalPath; }
+    // Linux XP2 RVA 0x222bbb0
+    void SetIsRequiresConvertedCity(bool requiresConvertedCity) { m_RequiresConvertedCity = requiresConvertedCity; }
+    // Linux XP2 RVA 0x222bbd0
+    void SetIsRequiresEspionageIntrusion(bool requiresEspionageIntrusion) { m_RequiresEspionageIntrusion = requiresEspionageIntrusion; }
+    // Linux XP2 RVA 0x222bbf0
+    void SetRequiresLeadXEras(std::int32_t requiresLeadXEras) { m_RequiresLeadXEras = requiresLeadXEras; }
+    // Linux XP2 RVA 0x222bc00
+    void SetIsRequiresOccupiedCity(bool requiresOccupiedCity) { m_RequiresOccupiedCity = requiresOccupiedCity; }
+    // Linux XP2 RVA 0x222bc20
+    void SetIsRequiresOccupiedFriendlyCity(bool requiresOccupiedFriendlyCity) { m_RequiresOccupiedFriendlyCity = requiresOccupiedFriendlyCity; }
+    // Linux XP2 RVA 0x222bc40
+    void SetIsRequiresTeamMembership(bool requiresTeamMembership) { m_RequiresTeamMembership = requiresTeamMembership; }
+    // Linux XP2 RVA 0x222bc60
+    void SetIsRequiresWarOnAlliedCityState(bool requiresWarOnAlliedCityState) { m_RequiresWarOnAlliedCityState = requiresWarOnAlliedCityState; }
+    // Linux XP2 RVA 0x222bc80
+    void SetWarmongerPercent(std::int32_t warmongerPercent) { m_WarmongerPercent = warmongerPercent; }
+    // Linux XP2 RVA 0x228bc10
+    void SetInitiatorObsoleteCivicReference(const Civic* initiatorObsoleteCivicReference) { m_InitiatorObsoleteCivicReference = initiatorObsoleteCivicReference; }
+    // Linux XP2 RVA 0x228bc40
+    void SetInitiatorPrereqCivicReference(const Civic* initiatorPrereqCivicReference) { m_InitiatorPrereqCivicReference = initiatorPrereqCivicReference; }
+    // Linux XP2 RVA 0x228bc70
+    void SetInitiatorPrereqTechReference(const Technology* initiatorPrereqTechReference) { m_InitiatorPrereqTechReference = initiatorPrereqTechReference; }
+    // Linux XP2 RVA 0x228bca0
+    void SetTargetPrereqCivicReference(const Civic* targetPrereqCivicReference) { m_TargetPrereqCivicReference = targetPrereqCivicReference; }
+    // Linux XP2 RVA 0x228bcd0
+    void SetTargetPrereqTechReference(const Technology* targetPrereqTechReference) { m_TargetPrereqTechReference = targetPrereqTechReference; }
+    // Linux XP2 RVA 0x2096f30
+    [[nodiscard]] const DiplomaticStateReferenceCollection& GetValidStates() const { return m_ValidStates; }
+    // Linux XP2 RVA 0x228bfc0
+    void SetValidStates(DiplomaticStateReferenceCollection&& validStates) { m_ValidStates = std::move(validStates); }
+
     std::optional<std::string> m_InitiatorPrereqTech{};
     bool m_Agreement{};
 
@@ -109,13 +191,8 @@ public:
     // Linux XP2 RVA 0x2ab7410
     [[nodiscard]] std::int32_t GetWarmongerPercent() const { return m_WarmongerPercent; }
 
-public:
     // XP2 declaration 0x206f030
     const char * GetDiplomaticActionType() const;
-    // XP2 declaration 0x2096f30
-    const GameCore::Definition::DiplomaticStateReferenceCollection & GetValidStates() const;
-    // XP2 declaration 0x2112ec0
-    int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x21f23a0
     void SetCivilopediaKey(const char * civilopediaKey);
     // XP2 declaration 0x21f2400
@@ -138,75 +215,9 @@ public:
     void SetUIGroup(const char * uIGroup);
     // XP2 declaration 0x222b850
     static void Construct();
-    // XP2 declaration 0x222b9d0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x222b9e0
-    void SetIsAgreement(bool agreement);
-    // XP2 declaration 0x222ba00
-    void SetCaptureWarmongerPercent(int32_t captureWarmongerPercent);
-    // XP2 declaration 0x222ba10
-    void SetCost(int32_t cost);
-    // XP2 declaration 0x222ba20
-    void SetDenouncementTurnsRequired(int32_t denouncementTurnsRequired);
-    // XP2 declaration 0x222ba30
-    void SetDuration(int32_t duration);
-    // XP2 declaration 0x222ba40
-    void SetIsNoCurrentDefensivePact(bool noCurrentDefensivePact);
-    // XP2 declaration 0x222ba60
-    void SetIsNoCurrentDelegation(bool noCurrentDelegation);
-    // XP2 declaration 0x222ba80
-    void SetIsNoCurrentDenunciation(bool noCurrentDenunciation);
-    // XP2 declaration 0x222baa0
-    void SetIsNoCurrentDOF(bool noCurrentDOF);
-    // XP2 declaration 0x222bac0
-    void SetIsNoCurrentEmbassy(bool noCurrentEmbassy);
-    // XP2 declaration 0x222bae0
-    void SetIsNoCurrentOpenBorders(bool noCurrentOpenBorders);
-    // XP2 declaration 0x222bb00
-    void SetIsNoCurrentResearchAgreement(bool noCurrentResearchAgreement);
-    // XP2 declaration 0x222bb20
-    void SetRazeWarmongerPercent(int32_t razeWarmongerPercent);
-    // XP2 declaration 0x222bb30
-    void SetIsRequiresAdjacentEmpires(bool requiresAdjacentEmpires);
-    // XP2 declaration 0x222bb50
-    void SetIsRequiresAlliance(bool requiresAlliance);
-    // XP2 declaration 0x222bb70
-    void SetIsRequiresArchaeologyIntrusion(bool requiresArchaeologyIntrusion);
-    // XP2 declaration 0x222bb90
-    void SetIsRequiresCapitalPath(bool requiresCapitalPath);
-    // XP2 declaration 0x222bbb0
-    void SetIsRequiresConvertedCity(bool requiresConvertedCity);
-    // XP2 declaration 0x222bbd0
-    void SetIsRequiresEspionageIntrusion(bool requiresEspionageIntrusion);
-    // XP2 declaration 0x222bbf0
-    void SetRequiresLeadXEras(int32_t requiresLeadXEras);
-    // XP2 declaration 0x222bc00
-    void SetIsRequiresOccupiedCity(bool requiresOccupiedCity);
-    // XP2 declaration 0x222bc20
-    void SetIsRequiresOccupiedFriendlyCity(bool requiresOccupiedFriendlyCity);
-    // XP2 declaration 0x222bc40
-    void SetIsRequiresTeamMembership(bool requiresTeamMembership);
-    // XP2 declaration 0x222bc60
-    void SetIsRequiresWarOnAlliedCityState(bool requiresWarOnAlliedCityState);
-    // XP2 declaration 0x222bc80
-    void SetWarmongerPercent(int32_t warmongerPercent);
     // XP2 declaration 0x227a640
     // XP2 declaration 0x227a6d0
     void Destruct();
-    // XP2 declaration 0x228bc10
-    void SetInitiatorObsoleteCivicReference(const GameCore::Definition::Civic * initiatorObsoleteCivicReference);
-    // XP2 declaration 0x228bc40
-    void SetInitiatorPrereqCivicReference(const GameCore::Definition::Civic * initiatorPrereqCivicReference);
-    // XP2 declaration 0x228bc70
-    void SetInitiatorPrereqTechReference(const GameCore::Definition::Technology * initiatorPrereqTechReference);
-    // XP2 declaration 0x228bca0
-    void SetTargetPrereqCivicReference(const GameCore::Definition::Civic * targetPrereqCivicReference);
-    // XP2 declaration 0x228bcd0
-    void SetTargetPrereqTechReference(const GameCore::Definition::Technology * targetPrereqTechReference);
-    // XP2 declaration 0x228bfc0
-    void SetValidStates(GameCore::Definition::DiplomaticStateReferenceCollection && validStates);
-    // XP2 declaration 0x22bdb90
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b7c0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };

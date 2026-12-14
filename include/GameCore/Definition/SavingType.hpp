@@ -9,20 +9,21 @@ namespace GameCore::Definition {
 
 class SavingType : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x210d550
-    uint32_t GetCollectionIndex() const;
-    // XP2 declaration 0x210d560
-    int32_t GetDatabaseRowId() const;
+    // Linux XP2 RVA 0x210d560
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x226dc00
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x210d550
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x23020d0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x23025f0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_SavingTypeHash; }
+
     // XP2 declaration 0x2216ec0
     void SetSavingType(const char * savingType);
     SavingType();
-    // XP2 declaration 0x226dc00
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~SavingType();
-    // XP2 declaration 0x23020d0
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x23025f0
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231e1c0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231e1f0

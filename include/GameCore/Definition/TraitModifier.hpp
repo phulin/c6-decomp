@@ -9,22 +9,23 @@ namespace GameCore::Definition {
 
 class TraitModifier : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x23233a0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2272ba0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x230d000
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x29156b0
+    [[nodiscard]] std::uint32_t GetModifierIdHash() const { return m_ModifierIdHash; }
+
     // XP2 declaration 0x221a380
     void SetModifierId(const char * modifierId);
     // XP2 declaration 0x221a3c0
     void SetTraitType(const char * traitType);
     TraitModifier();
-    // XP2 declaration 0x2272ba0
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~TraitModifier();
-    // XP2 declaration 0x230d000
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231eac0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x23233a0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x29156b0
-    uint32_t GetModifierIdHash() const;
 
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.

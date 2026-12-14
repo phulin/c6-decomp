@@ -8,6 +8,19 @@
 namespace GameCore::Definition {
 class RandomEvent_Notification : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+
+    // Linux XP2 RVA 0x2245f90
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22f9f40
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2245fa0
+    void SetCompilationRadius(const std::optional<std::int32_t>& compilationRadius) { m_CompilationRadius = compilationRadius; }
+    // Linux XP2 RVA 0x2245fb0
+    void SetMaxTurn(const std::optional<std::int32_t>& maxTurn) { m_MaxTurn = maxTurn; }
+    // Linux XP2 RVA 0x2245fc0
+    void SetMinTurn(const std::optional<std::int32_t>& minTurn) { m_MinTurn = minTurn; }
+
     std::optional<std::int32_t> m_CompilationRadius{};
     std::optional<std::int32_t> m_MaxTurn{};
     std::optional<std::int32_t> m_MinTurn{};
@@ -36,7 +49,6 @@ public:
     // Linux XP2 RVA 0x2974c80
     [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
 
-public:
     // XP2 declaration 0x22094d0
     void SetNotificationType(const char * notificationType);
     // XP2 declaration 0x2209510
@@ -47,22 +59,9 @@ public:
     void SetTitle(const char * title);
     // XP2 declaration 0x2245ee0
     static void Construct();
-    // XP2 declaration 0x2245f90
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2245fa0
-    // DWARF: void SetCompilationRadius(const GameCore::Optional<int> & compilationRadius);
-    void SetCompilationRadius(const ::xp2::Type<"GameCore::Optional<int>"> & compilationRadius);
-    // XP2 declaration 0x2245fb0
-    // DWARF: void SetMaxTurn(const GameCore::Optional<int> & maxTurn);
-    void SetMaxTurn(const ::xp2::Type<"GameCore::Optional<int>"> & maxTurn);
-    // XP2 declaration 0x2245fc0
-    // DWARF: void SetMinTurn(const GameCore::Optional<int> & minTurn);
-    void SetMinTurn(const ::xp2::Type<"GameCore::Optional<int>"> & minTurn);
     // XP2 declaration 0x227f720
     // XP2 declaration 0x227f760
     void Destruct();
-    // XP2 declaration 0x22f9f40
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231db10
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

@@ -8,6 +8,29 @@
 namespace GameCore::Definition {
 class Notification : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    bool m_VisibleInUI{};
+
+    // Linux XP2 RVA 0x2241140
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ee4d0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2241150
+    void SetIsAutoActivate(bool autoActivate) { m_AutoActivate = autoActivate; }
+    // Linux XP2 RVA 0x2241170
+    void SetIsAutoNotify(bool autoNotify) { m_AutoNotify = autoNotify; }
+    // Linux XP2 RVA 0x2241190
+    void SetIsExpiresEndOfNextTurn(bool expiresEndOfNextTurn) { m_ExpiresEndOfNextTurn = expiresEndOfNextTurn; }
+    // Linux XP2 RVA 0x22411b0
+    void SetIsExpiresEndOfTurn(bool expiresEndOfTurn) { m_ExpiresEndOfTurn = expiresEndOfTurn; }
+    // Linux XP2 RVA 0x22411d0
+    void SetIsShowIconSinglePlayer(bool showIconSinglePlayer) { m_ShowIconSinglePlayer = showIconSinglePlayer; }
+    // Linux XP2 RVA 0x2d2e8c0
+    [[nodiscard]] bool IsVisibleInUI() const { return m_VisibleInUI; }
+    // Linux XP2 RVA 0x22411f0
+    void SetIsVisibleInUI(bool visibleInUI) { m_VisibleInUI = visibleInUI; }
+
     std::optional<std::string> m_Summary{};
 
     // Linux XP2 RVA 0x2d2e840
@@ -50,7 +73,6 @@ public:
     // Linux XP2 RVA 0x22eea00
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NotificationTypeHash; }
 
-public:
     // XP2 declaration 0x22048d0
     void SetGroupType(const char * groupType);
     // XP2 declaration 0x2204950
@@ -67,32 +89,14 @@ public:
     void SetSummary(const char * summary);
     // XP2 declaration 0x2241040
     static void Construct();
-    // XP2 declaration 0x2241140
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2241150
-    void SetIsAutoActivate(bool autoActivate);
-    // XP2 declaration 0x2241170
-    void SetIsAutoNotify(bool autoNotify);
-    // XP2 declaration 0x2241190
-    void SetIsExpiresEndOfNextTurn(bool expiresEndOfNextTurn);
-    // XP2 declaration 0x22411b0
-    void SetIsExpiresEndOfTurn(bool expiresEndOfTurn);
-    // XP2 declaration 0x22411d0
-    void SetIsShowIconSinglePlayer(bool showIconSinglePlayer);
-    // XP2 declaration 0x22411f0
-    void SetIsVisibleInUI(bool visibleInUI);
     // XP2 declaration 0x227e740
     // XP2 declaration 0x227e7a0
     void Destruct();
-    // XP2 declaration 0x22ee4d0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d3a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231d3d0
     const char * GetTypeName() const;
     // XP2 declaration 0x2cd0340
     const char * GetIcon() const;
-    // XP2 declaration 0x2d2e8c0
-    bool IsVisibleInUI() const;
 };
 }

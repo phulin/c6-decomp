@@ -10,16 +10,29 @@ namespace GameCore::Definition {
 
 class PlotEvalCondition : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x2113000
-    uint32_t GetCollectionIndex() const;
-    // XP2 declaration 0x2113010
-    int32_t GetDatabaseRowId() const;
+    // Linux XP2 RVA 0x2113010
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2241620
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x2113000
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22ef000
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22ef520
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ConditionTypeHash; }
+    // Linux XP2 RVA 0x2126cc0
+    [[nodiscard]] std::int32_t GetGoodValue() const { return m_GoodValue; }
+    // Linux XP2 RVA 0x2241630
+    void SetGoodValue(std::int32_t goodValue) { m_GoodValue = goodValue; }
+    // Linux XP2 RVA 0x2126bc0
+    [[nodiscard]] std::int32_t GetPoorValue() const { return m_PoorValue; }
+    // Linux XP2 RVA 0x2241640
+    void SetPoorValue(std::int32_t poorValue) { m_PoorValue = poorValue; }
+    // Linux XP2 RVA 0x2241650
+    void SetValue(std::int32_t value) { m_Value = value; }
+
     // XP2 declaration 0x2126b90
     const char * GetPoorTooltipString() const;
-    // XP2 declaration 0x2126bc0
-    int32_t GetPoorValue() const;
-    // XP2 declaration 0x2126cc0
-    int32_t GetGoodValue() const;
     // XP2 declaration 0x2126cd0
     const char * GetGoodTooltipString() const;
     // XP2 declaration 0x22050b0
@@ -29,19 +42,7 @@ public:
     // XP2 declaration 0x2205150
     void SetPoorTooltipString(const char * poorTooltipString);
     PlotEvalCondition();
-    // XP2 declaration 0x2241620
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2241630
-    void SetGoodValue(int32_t goodValue);
-    // XP2 declaration 0x2241640
-    void SetPoorValue(int32_t poorValue);
-    // XP2 declaration 0x2241650
-    void SetValue(int32_t value);
     virtual ~PlotEvalCondition();
-    // XP2 declaration 0x22ef000
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22ef520
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231d410
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231d440

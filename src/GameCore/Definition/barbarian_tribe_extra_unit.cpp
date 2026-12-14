@@ -89,24 +89,6 @@ void BarbarianTribe_ExtraUnit::Construct() {
     ::xp2::unimplemented(0x2222910);
 }
 
-// XP2 pending 0x2222970
-void BarbarianTribe_ExtraUnit::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2222970: mov    DWORD PTR [rdi+0x10],esi
-    0x2222973: ret
-    */
-    ::xp2::unimplemented(0x2222970);
-}
-
-// XP2 pending 0x2222980
-void BarbarianTribe_ExtraUnit::SetNumber(int32_t number) {
-    /* XP2 assembly
-    0x2222980: mov    DWORD PTR [rdi+0x20],esi
-    0x2222983: ret
-    */
-    ::xp2::unimplemented(0x2222980);
-}
-
 // XP2 pending 0x22789c0
 // XP2 pending 0x22789f0
 void BarbarianTribe_ExtraUnit::Destruct() {
@@ -133,15 +115,6 @@ void BarbarianTribe_ExtraUnit::Destruct() {
     0x22789fd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x22789c0);
-}
-
-// XP2 pending 0x22ac900
-void BarbarianTribe_ExtraUnit::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ac900: mov    DWORD PTR [rdi+0x14],esi
-    0x22ac903: ret
-    */
-    ::xp2::unimplemented(0x22ac900);
 }
 
 // XP2 pending 0x231ad60

@@ -8,6 +8,20 @@
 namespace GameCore::Definition {
 class Belief : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    const BeliefClass* m_BeliefClassTypeReference{};
+
+    // Linux XP2 RVA 0x2284080
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2222fb0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ae880
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2179670
+    [[nodiscard]] const BeliefClass* GetBeliefClassTypeReference() const { return m_BeliefClassTypeReference; }
+    // Linux XP2 RVA 0x2284100
+    void SetBeliefClassTypeReference(const BeliefClass* beliefClassTypeReference) { m_BeliefClassTypeReference = beliefClassTypeReference; }
+
     std::string m_BeliefType{};
     std::string m_Name{};
 
@@ -29,9 +43,6 @@ public:
     // Linux XP2 RVA 0x20e90f0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_BeliefTypeHash; }
 
-public:
-    // XP2 declaration 0x2179670
-    const GameCore::Definition::BeliefClass * GetBeliefClassTypeReference() const;
     // XP2 declaration 0x21eafe0
     void SetBeliefClassType(const char * beliefClassType);
     // XP2 declaration 0x21eb020
@@ -42,17 +53,9 @@ public:
     void SetName(const char * name);
     // XP2 declaration 0x2222f20
     static void Construct();
-    // XP2 declaration 0x2222fb0
-    void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x2278bc0
     // XP2 declaration 0x2278c00
     void Destruct();
-    // XP2 declaration 0x2284080
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2284100
-    void SetBeliefClassTypeReference(const GameCore::Definition::BeliefClass * beliefClassTypeReference);
-    // XP2 declaration 0x22ae880
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231ae70
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };

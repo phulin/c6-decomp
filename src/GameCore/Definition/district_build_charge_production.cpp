@@ -59,24 +59,6 @@ void District_BuildChargeProduction::Construct() {
     ::xp2::unimplemented(0x2230390);
 }
 
-// XP2 pending 0x22303f0
-void District_BuildChargeProduction::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22303f0: mov    DWORD PTR [rdi+0x10],esi
-    0x22303f3: ret
-    */
-    ::xp2::unimplemented(0x22303f0);
-}
-
-// XP2 pending 0x2230400
-void District_BuildChargeProduction::SetPercentProductionPerCharge(int32_t percentProductionPerCharge) {
-    /* XP2 assembly
-    0x2230400: mov    DWORD PTR [rdi+0x18],esi
-    0x2230403: ret
-    */
-    ::xp2::unimplemented(0x2230400);
-}
-
 // XP2 pending 0x227b140
 // XP2 pending 0x227b170
 void District_BuildChargeProduction::Destruct() {
@@ -103,15 +85,6 @@ void District_BuildChargeProduction::Destruct() {
     0x227b17d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227b140);
-}
-
-// XP2 pending 0x22c3650
-void District_BuildChargeProduction::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c3650: mov    DWORD PTR [rdi+0x14],esi
-    0x22c3653: ret
-    */
-    ::xp2::unimplemented(0x22c3650);
 }
 
 // XP2 pending 0x231ba90

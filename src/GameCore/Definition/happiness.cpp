@@ -82,60 +82,6 @@ void Happiness::Construct() {
     ::xp2::unimplemented(0x22397c0);
 }
 
-// XP2 pending 0x2239840
-void Happiness::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2239840: mov    DWORD PTR [rdi+0x10],esi
-    0x2239843: ret
-    */
-    ::xp2::unimplemented(0x2239840);
-}
-
-// XP2 pending 0x2239850
-void Happiness::SetGrowthModifier(const ::xp2::Type<"GameCore::Optional<float>"> & growthModifier) {
-    /* XP2 assembly
-    0x2239850: add    rdi,0x30
-    0x2239854: jmp    1f11640 <GameCore::Optional<float>::operator=(GameCore::Optional<float> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2239850);
-}
-
-// XP2 pending 0x2239880
-void Happiness::SetMaximumAmenityScore(const ::xp2::Type<"GameCore::Optional<int>"> & maximumAmenityScore) {
-    /* XP2 assembly
-    0x2239880: add    rdi,0x20
-    0x2239884: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2239880);
-}
-
-// XP2 pending 0x2239890
-void Happiness::SetMinimumAmenityScore(const ::xp2::Type<"GameCore::Optional<int>"> & minimumAmenityScore) {
-    /* XP2 assembly
-    0x2239890: add    rdi,0x28
-    0x2239894: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2239890);
-}
-
-// XP2 pending 0x22398a0
-void Happiness::SetNonFoodYieldModifier(const ::xp2::Type<"GameCore::Optional<float>"> & nonFoodYieldModifier) {
-    /* XP2 assembly
-    0x22398a0: add    rdi,0x38
-    0x22398a4: jmp    1f11640 <GameCore::Optional<float>::operator=(GameCore::Optional<float> const&)@plt>
-    */
-    ::xp2::unimplemented(0x22398a0);
-}
-
-// XP2 pending 0x22398b0
-void Happiness::SetRebellionPoints(int32_t rebellionPoints) {
-    /* XP2 assembly
-    0x22398b0: mov    DWORD PTR [rdi+0x1c],esi
-    0x22398b3: ret
-    */
-    ::xp2::unimplemented(0x22398b0);
-}
-
 // XP2 pending 0x227d0f0
 // XP2 pending 0x227d120
 void Happiness::Destruct() {
@@ -162,15 +108,6 @@ void Happiness::Destruct() {
     0x227d12d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227d0f0);
-}
-
-// XP2 pending 0x22dba10
-void Happiness::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22dba10: mov    DWORD PTR [rdi+0x14],esi
-    0x22dba13: ret
-    */
-    ::xp2::unimplemented(0x22dba10);
 }
 
 // XP2 pending 0x231c940

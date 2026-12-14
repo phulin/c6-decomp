@@ -97,89 +97,6 @@ void Unit_RockbandResult_XP2::Construct() {
     ::xp2::unimplemented(0x2277320);
 }
 
-// XP2 pending 0x22773a0
-void Unit_RockbandResult_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22773a0: mov    DWORD PTR [rdi+0x10],esi
-    0x22773a3: ret
-    */
-    ::xp2::unimplemented(0x22773a0);
-}
-
-// XP2 pending 0x22773b0
-void Unit_RockbandResult_XP2::SetAlbumSales(int32_t albumSales) {
-    /* XP2 assembly
-    0x22773b0: mov    DWORD PTR [rdi+0x1c],esi
-    0x22773b3: ret
-    */
-    ::xp2::unimplemented(0x22773b0);
-}
-
-// XP2 pending 0x22773c0
-void Unit_RockbandResult_XP2::SetBaseProbability(int32_t baseProbability) {
-    /* XP2 assembly
-    0x22773c0: mov    DWORD PTR [rdi+0x20],esi
-    0x22773c3: ret
-    */
-    ::xp2::unimplemented(0x22773c0);
-}
-
-// XP2 pending 0x22773d0
-void Unit_RockbandResult_XP2::SetIsDies(bool dies) {
-    /* XP2 assembly
-    0x22773d0: mov    al,BYTE PTR [rdi+0x48]
-    0x22773d3: and    al,0xfe
-    0x22773d5: or     al,sil
-    0x22773d8: mov    BYTE PTR [rdi+0x48],al
-    0x22773db: ret
-    */
-    ::xp2::unimplemented(0x22773d0);
-}
-
-// XP2 pending 0x22773e0
-void Unit_RockbandResult_XP2::SetIsExtraPromotion(bool extraPromotion) {
-    /* XP2 assembly
-    0x22773e0: mov    al,BYTE PTR [rdi+0x48]
-    0x22773e3: add    sil,sil
-    0x22773e6: and    al,0xfd
-    0x22773e8: or     al,sil
-    0x22773eb: mov    BYTE PTR [rdi+0x48],al
-    0x22773ee: ret
-    */
-    ::xp2::unimplemented(0x22773e0);
-}
-
-// XP2 pending 0x22773f0
-void Unit_RockbandResult_XP2::SetIsGainsLevel(bool gainsLevel) {
-    /* XP2 assembly
-    0x22773f0: mov    al,BYTE PTR [rdi+0x48]
-    0x22773f3: shl    sil,0x2
-    0x22773f7: and    al,0xfb
-    0x22773f9: or     al,sil
-    0x22773fc: mov    BYTE PTR [rdi+0x48],al
-    0x22773ff: ret
-    */
-    ::xp2::unimplemented(0x22773f0);
-}
-
-// XP2 pending 0x2277400
-void Unit_RockbandResult_XP2::SetPerformanceStars(int32_t performanceStars) {
-    /* XP2 assembly
-    0x2277400: mov    DWORD PTR [rdi+0x24],esi
-    0x2277403: ret
-    */
-    ::xp2::unimplemented(0x2277400);
-}
-
-// XP2 pending 0x2277410
-void Unit_RockbandResult_XP2::SetTourismBomb(int32_t tourismBomb) {
-    /* XP2 assembly
-    0x2277410: mov    DWORD PTR [rdi+0x28],esi
-    0x2277413: ret
-    */
-    ::xp2::unimplemented(0x2277410);
-}
-
 // XP2 pending 0x2281b80
 // XP2 pending 0x2281bc0
 void Unit_RockbandResult_XP2::Destruct() {
@@ -208,15 +125,6 @@ void Unit_RockbandResult_XP2::Destruct() {
     0x2281bcd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2281b80);
-}
-
-// XP2 pending 0x2310d10
-void Unit_RockbandResult_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2310d10: mov    DWORD PTR [rdi+0x14],esi
-    0x2310d13: ret
-    */
-    ::xp2::unimplemented(0x2310d10);
 }
 
 // XP2 pending 0x231edb0

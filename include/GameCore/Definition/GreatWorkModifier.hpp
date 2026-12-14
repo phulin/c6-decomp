@@ -9,16 +9,17 @@ namespace GameCore::Definition {
 
 class GreatWorkModifier : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x2238f80
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22da6b0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     // XP2 declaration 0x21fd960
     void SetGreatWorkType(const char * greatWorkType);
     // XP2 declaration 0x21fd980
     void SetModifierID(const char * modifierID);
     GreatWorkModifier();
-    // XP2 declaration 0x2238f80
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~GreatWorkModifier();
-    // XP2 declaration 0x22da6b0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231c880
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

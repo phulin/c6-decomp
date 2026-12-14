@@ -10,6 +10,45 @@ class Adjacency_YieldChange : public IProperties {
     std::int32_t m_DatabaseRowId{};
 
 public:
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x22a6810
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x221fbb0
+    void SetIsAdjacentNaturalWonder(bool adjacentNaturalWonder) { m_AdjacentNaturalWonder = adjacentNaturalWonder; }
+    // Linux XP2 RVA 0x221fbd0
+    void SetIsAdjacentResource(bool adjacentResource) { m_AdjacentResource = adjacentResource; }
+    // Linux XP2 RVA 0x221fbf0
+    void SetIsAdjacentRiver(bool adjacentRiver) { m_AdjacentRiver = adjacentRiver; }
+    // Linux XP2 RVA 0x221fc10
+    void SetIsAdjacentSeaResource(bool adjacentSeaResource) { m_AdjacentSeaResource = adjacentSeaResource; }
+    // Linux XP2 RVA 0x221fc30
+    void SetIsAdjacentWonder(bool adjacentWonder) { m_AdjacentWonder = adjacentWonder; }
+    // Linux XP2 RVA 0x221fc50
+    void SetIsOtherDistrictAdjacent(bool otherDistrictAdjacent) { m_OtherDistrictAdjacent = otherDistrictAdjacent; }
+    // Linux XP2 RVA 0x221fc70
+    void SetIsSelf(bool self) { m_Self = self; }
+    // Linux XP2 RVA 0x221fc90
+    void SetTilesRequired(std::int32_t tilesRequired) { m_TilesRequired = tilesRequired; }
+    // Linux XP2 RVA 0x221fca0
+    void SetYieldChange(std::int32_t yieldChange) { m_YieldChange = yieldChange; }
+    // Linux XP2 RVA 0x2281ff0
+    void SetFeatureReference(const Feature* featureReference) { m_FeatureReference = featureReference; }
+    // Linux XP2 RVA 0x2282080
+    void SetImprovementReference(const Improvement* improvementReference) { m_ImprovementReference = improvementReference; }
+    // Linux XP2 RVA 0x22820b0
+    void SetObsoleteCivicReference(const Civic* obsoleteCivicReference) { m_ObsoleteCivicReference = obsoleteCivicReference; }
+    // Linux XP2 RVA 0x22820e0
+    void SetObsoleteTechReference(const Technology* obsoleteTechReference) { m_ObsoleteTechReference = obsoleteTechReference; }
+    // Linux XP2 RVA 0x2282110
+    void SetPrereqCivicReference(const Civic* prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
+    // Linux XP2 RVA 0x2282140
+    void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+    // Linux XP2 RVA 0x22821d0
+    void SetTerrainReference(const Terrain* terrainReference) { m_TerrainReference = terrainReference; }
+    // Linux XP2 RVA 0x2282200
+    void SetYieldTypeReference(const Yield* yieldTypeReference) { m_YieldTypeReference = yieldTypeReference; }
+
     std::string m_AdjacentResourceClass{};
     std::string m_ID{};
     bool m_Self{};
@@ -74,7 +113,6 @@ public:
     // Linux XP2 RVA 0x2a41310
     [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
 
-public:
     // XP2 declaration 0x21e7550
     void SetAdjacentDistrict(const char * adjacentDistrict);
     // XP2 declaration 0x21e75b0
@@ -102,47 +140,11 @@ public:
     // XP2 declaration 0x221f9f0
     static void Construct();
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x221fbb0
-    void SetIsAdjacentNaturalWonder(bool adjacentNaturalWonder);
-    // XP2 declaration 0x221fbd0
-    void SetIsAdjacentResource(bool adjacentResource);
-    // XP2 declaration 0x221fbf0
-    void SetIsAdjacentRiver(bool adjacentRiver);
-    // XP2 declaration 0x221fc10
-    void SetIsAdjacentSeaResource(bool adjacentSeaResource);
-    // XP2 declaration 0x221fc30
-    void SetIsAdjacentWonder(bool adjacentWonder);
-    // XP2 declaration 0x221fc50
-    void SetIsOtherDistrictAdjacent(bool otherDistrictAdjacent);
-    // XP2 declaration 0x221fc70
-    void SetIsSelf(bool self);
-    // XP2 declaration 0x221fc90
-    void SetTilesRequired(int32_t tilesRequired);
-    // XP2 declaration 0x221fca0
-    void SetYieldChange(int32_t yieldChange);
     // XP2 declaration 0x2278030
     // XP2 declaration 0x22780d0
     void Destruct();
     int32_t GetDatabaseRowId() const;
     void SetDistrictReference(const GameCore::Definition::District * districtReference);
-    // XP2 declaration 0x2281ff0
-    void SetFeatureReference(const GameCore::Definition::Feature * featureReference);
-    // XP2 declaration 0x2282080
-    void SetImprovementReference(const GameCore::Definition::Improvement * improvementReference);
-    // XP2 declaration 0x22820b0
-    void SetObsoleteCivicReference(const GameCore::Definition::Civic * obsoleteCivicReference);
-    // XP2 declaration 0x22820e0
-    void SetObsoleteTechReference(const GameCore::Definition::Technology * obsoleteTechReference);
-    // XP2 declaration 0x2282110
-    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x2282140
-    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x22821d0
-    void SetTerrainReference(const GameCore::Definition::Terrain * terrainReference);
-    // XP2 declaration 0x2282200
-    void SetYieldTypeReference(const GameCore::Definition::Yield * yieldTypeReference);
-    // XP2 declaration 0x22a6810
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231a970
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     // XP2 declaration 0x2a41420

@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2118ee0
-uint32_t SecretSociety::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x2118ee0: mov    eax,DWORD PTR [rdi+0x14]
-    0x2118ee3: ret
-    */
-    xp2::unimplemented(0x2118ee0);
-}
-
 // XP2 pending 0x2217750
 void SecretSociety::SetDescription(const char * description) {
     /* XP2 assembly
@@ -150,81 +141,9 @@ void SecretSociety::SetSmallIcon(const char * smallIcon) {
 // Linux XP2 RVA 0x226e250
 SecretSociety::SecretSociety() = default;
 
-// XP2 pending 0x226e370
-void SecretSociety::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226e370: mov    DWORD PTR [rdi+0x10],esi
-    0x226e373: ret
-    */
-    xp2::unimplemented(0x226e370);
-}
-
-// XP2 pending 0x226e380
-void SecretSociety::SetDiscoverAtBarbarianCampBaseChance(int32_t discoverAtBarbarianCampBaseChance) {
-    /* XP2 assembly
-    0x226e380: mov    DWORD PTR [rdi+0x1c],esi
-    0x226e383: ret
-    */
-    xp2::unimplemented(0x226e380);
-}
-
-// XP2 pending 0x226e390
-void SecretSociety::SetDiscoverAtCityStateBaseChance(int32_t discoverAtCityStateBaseChance) {
-    /* XP2 assembly
-    0x226e390: mov    DWORD PTR [rdi+0x20],esi
-    0x226e393: ret
-    */
-    xp2::unimplemented(0x226e390);
-}
-
-// XP2 pending 0x226e3a0
-void SecretSociety::SetDiscoverAtGoodyHutBaseChance(int32_t discoverAtGoodyHutBaseChance) {
-    /* XP2 assembly
-    0x226e3a0: mov    DWORD PTR [rdi+0x24],esi
-    0x226e3a3: ret
-    */
-    xp2::unimplemented(0x226e3a0);
-}
-
-// XP2 pending 0x226e3b0
-void SecretSociety::SetDiscoverAtNaturalWonderBaseChance(int32_t discoverAtNaturalWonderBaseChance) {
-    /* XP2 assembly
-    0x226e3b0: mov    DWORD PTR [rdi+0x28],esi
-    0x226e3b3: ret
-    */
-    xp2::unimplemented(0x226e3b0);
-}
-
 // Linux XP2 RVA 0x2280370
 // Linux XP2 RVA 0x22803e0
 SecretSociety::~SecretSociety() = default;
-
-// XP2 pending 0x2295350
-int32_t SecretSociety::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2295350: mov    eax,DWORD PTR [rdi+0x10]
-    0x2295353: ret
-    */
-    xp2::unimplemented(0x2295350);
-}
-
-// XP2 pending 0x2304480
-void SecretSociety::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2304480: mov    DWORD PTR [rdi+0x14],esi
-    0x2304483: ret
-    */
-    xp2::unimplemented(0x2304480);
-}
-
-// XP2 pending 0x23049a0
-uint32_t SecretSociety::GetTypeHash() const {
-    /* XP2 assembly
-    0x23049a0: mov    eax,DWORD PTR [rdi+0x18]
-    0x23049a3: ret
-    */
-    xp2::unimplemented(0x23049a0);
-}
 
 // XP2 pending 0x231e370
 void SecretSociety::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
@@ -255,15 +174,6 @@ const char * SecretSociety::GetTypeName() const {
     xp2::unimplemented(0x231e3a0);
 }
 
-// XP2 pending 0x2320f60
-void SecretSociety::SetGovernorReference(const GameCore::Definition::Governor * governorReference) {
-    /* XP2 assembly
-    0x2320f60: mov    QWORD PTR [rdi+0x78],rsi
-    0x2320f64: ret
-    */
-    xp2::unimplemented(0x2320f60);
-}
-
 // XP2 pending 0x295d800
 const char * SecretSociety::GetName() const {
     /* XP2 assembly
@@ -271,51 +181,6 @@ const char * SecretSociety::GetName() const {
     0x295d804: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     xp2::unimplemented(0x295d800);
-}
-
-// XP2 pending 0x2dceba0
-const GameCore::Definition::Governor * SecretSociety::GetGovernorReference() const {
-    /* XP2 assembly
-    0x2dceba0: mov    rax,QWORD PTR [rdi+0x78]
-    0x2dceba4: ret
-    */
-    xp2::unimplemented(0x2dceba0);
-}
-
-// XP2 pending 0x2dcec30
-int32_t SecretSociety::GetDiscoverAtNaturalWonderBaseChance() const {
-    /* XP2 assembly
-    0x2dcec30: mov    eax,DWORD PTR [rdi+0x28]
-    0x2dcec33: ret
-    */
-    xp2::unimplemented(0x2dcec30);
-}
-
-// XP2 pending 0x2dcec40
-int32_t SecretSociety::GetDiscoverAtBarbarianCampBaseChance() const {
-    /* XP2 assembly
-    0x2dcec40: mov    eax,DWORD PTR [rdi+0x1c]
-    0x2dcec43: ret
-    */
-    xp2::unimplemented(0x2dcec40);
-}
-
-// XP2 pending 0x2dcec50
-int32_t SecretSociety::GetDiscoverAtCityStateBaseChance() const {
-    /* XP2 assembly
-    0x2dcec50: mov    eax,DWORD PTR [rdi+0x20]
-    0x2dcec53: ret
-    */
-    xp2::unimplemented(0x2dcec50);
-}
-
-// XP2 pending 0x2dcec60
-int32_t SecretSociety::GetDiscoverAtGoodyHutBaseChance() const {
-    /* XP2 assembly
-    0x2dcec60: mov    eax,DWORD PTR [rdi+0x24]
-    0x2dcec63: ret
-    */
-    xp2::unimplemented(0x2dcec60);
 }
 
 } // namespace GameCore::Definition

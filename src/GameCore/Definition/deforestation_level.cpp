@@ -97,33 +97,6 @@ void DeforestationLevel::Construct() {
     ::xp2::unimplemented(0x222b730);
 }
 
-// XP2 pending 0x222b7b0
-void DeforestationLevel::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222b7b0: mov    DWORD PTR [rdi+0x10],esi
-    0x222b7b3: ret
-    */
-    ::xp2::unimplemented(0x222b7b0);
-}
-
-// XP2 pending 0x222b7c0
-void DeforestationLevel::SetDeforestationPointsPerTurn(int32_t deforestationPointsPerTurn) {
-    /* XP2 assembly
-    0x222b7c0: mov    DWORD PTR [rdi+0x1c],esi
-    0x222b7c3: ret
-    */
-    ::xp2::unimplemented(0x222b7c0);
-}
-
-// XP2 pending 0x222b7d0
-void DeforestationLevel::SetMaxDeforestationPercent(int32_t maxDeforestationPercent) {
-    /* XP2 assembly
-    0x222b7d0: mov    DWORD PTR [rdi+0x20],esi
-    0x222b7d3: ret
-    */
-    ::xp2::unimplemented(0x222b7d0);
-}
-
 // XP2 pending 0x227a580
 // XP2 pending 0x227a5c0
 void DeforestationLevel::Destruct() {
@@ -152,24 +125,6 @@ void DeforestationLevel::Destruct() {
     0x227a5cd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227a580);
-}
-
-// XP2 pending 0x22bcb50
-void DeforestationLevel::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22bcb50: mov    DWORD PTR [rdi+0x14],esi
-    0x22bcb53: ret
-    */
-    ::xp2::unimplemented(0x22bcb50);
-}
-
-// XP2 pending 0x22bd080
-uint32_t DeforestationLevel::GetTypeHash() const {
-    /* XP2 assembly
-    0x22bd080: mov    eax,DWORD PTR [rdi+0x18]
-    0x22bd083: ret
-    */
-    ::xp2::unimplemented(0x22bd080);
 }
 
 // XP2 pending 0x231b720

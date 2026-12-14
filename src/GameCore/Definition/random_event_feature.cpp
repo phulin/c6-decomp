@@ -89,15 +89,6 @@ void RandomEvent_Feature::Construct() {
     ::xp2::unimplemented(0x2245d80);
 }
 
-// XP2 pending 0x2245de0
-void RandomEvent_Feature::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2245de0: mov    DWORD PTR [rdi+0x10],esi
-    0x2245de3: ret
-    */
-    ::xp2::unimplemented(0x2245de0);
-}
-
 // XP2 pending 0x227f630
 // XP2 pending 0x227f660
 void RandomEvent_Feature::Destruct() {
@@ -124,15 +115,6 @@ void RandomEvent_Feature::Destruct() {
     0x227f66d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f630);
-}
-
-// XP2 pending 0x22f9640
-void RandomEvent_Feature::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f9640: mov    DWORD PTR [rdi+0x14],esi
-    0x22f9643: ret
-    */
-    ::xp2::unimplemented(0x22f9640);
 }
 
 // XP2 pending 0x231da80

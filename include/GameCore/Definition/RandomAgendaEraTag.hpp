@@ -9,16 +9,17 @@ namespace GameCore::Definition {
 
 class RandomAgendaEraTag : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x22446b0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22f74b0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     // XP2 declaration 0x2207fb0
     void SetAgendaTag(const char * agendaTag);
     // XP2 declaration 0x2207fd0
     void SetEraType(const char * eraType);
     RandomAgendaEraTag();
-    // XP2 declaration 0x22446b0
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~RandomAgendaEraTag();
-    // XP2 declaration 0x22f74b0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d950
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

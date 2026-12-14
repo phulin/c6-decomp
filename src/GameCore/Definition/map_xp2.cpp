@@ -55,69 +55,6 @@ void Map_XP2::Construct() {
     ::xp2::unimplemented(0x223ec10);
 }
 
-// XP2 pending 0x223ec50
-void Map_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223ec50: mov    DWORD PTR [rdi+0x10],esi
-    0x223ec53: ret
-    */
-    ::xp2::unimplemented(0x223ec50);
-}
-
-// XP2 pending 0x223ec60
-void Map_XP2::SetCO2For1DegreeTempRise(int32_t cO2For1DegreeTempRise) {
-    /* XP2 assembly
-    0x223ec60: mov    DWORD PTR [rdi+0x1c],esi
-    0x223ec63: ret
-    */
-    ::xp2::unimplemented(0x223ec60);
-}
-
-// XP2 pending 0x223ec70
-void Map_XP2::SetDesertPlotCountToLabel(int32_t desertPlotCountToLabel) {
-    /* XP2 assembly
-    0x223ec70: mov    DWORD PTR [rdi+0x20],esi
-    0x223ec73: ret
-    */
-    ::xp2::unimplemented(0x223ec70);
-}
-
-// XP2 pending 0x223ec80
-void Map_XP2::SetLakePlotCountToLabel(int32_t lakePlotCountToLabel) {
-    /* XP2 assembly
-    0x223ec80: mov    DWORD PTR [rdi+0x24],esi
-    0x223ec83: ret
-    */
-    ::xp2::unimplemented(0x223ec80);
-}
-
-// XP2 pending 0x223ec90
-void Map_XP2::SetMountainPlotCountToLabel(int32_t mountainPlotCountToLabel) {
-    /* XP2 assembly
-    0x223ec90: mov    DWORD PTR [rdi+0x28],esi
-    0x223ec93: ret
-    */
-    ::xp2::unimplemented(0x223ec90);
-}
-
-// XP2 pending 0x223eca0
-void Map_XP2::SetOceanPlotCountToLabel(int32_t oceanPlotCountToLabel) {
-    /* XP2 assembly
-    0x223eca0: mov    DWORD PTR [rdi+0x2c],esi
-    0x223eca3: ret
-    */
-    ::xp2::unimplemented(0x223eca0);
-}
-
-// XP2 pending 0x223ecb0
-void Map_XP2::SetSeaPlotCountToLabel(int32_t seaPlotCountToLabel) {
-    /* XP2 assembly
-    0x223ecb0: mov    DWORD PTR [rdi+0x30],esi
-    0x223ecb3: ret
-    */
-    ::xp2::unimplemented(0x223ecb0);
-}
-
 // XP2 pending 0x227dee0
 // XP2 pending 0x227df10
 void Map_XP2::Destruct() {
@@ -142,15 +79,6 @@ void Map_XP2::Destruct() {
     0x227df1d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227dee0);
-}
-
-// XP2 pending 0x22e4c20
-void Map_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e4c20: mov    DWORD PTR [rdi+0x14],esi
-    0x22e4c23: ret
-    */
-    ::xp2::unimplemented(0x22e4c20);
 }
 
 // XP2 pending 0x231ce40

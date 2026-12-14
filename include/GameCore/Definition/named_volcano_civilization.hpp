@@ -8,6 +8,18 @@
 namespace GameCore::Definition {
 class NamedVolcanoCivilization : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x229a5e0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2240ea0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ed980
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x229a650
+    void SetNamedVolcanoReference(const NamedVolcano* namedVolcanoReference) { m_NamedVolcanoReference = namedVolcanoReference; }
+
     std::string m_CivilizationType{};
     const NamedVolcano* m_NamedVolcanoReference{};
 
@@ -16,24 +28,15 @@ public:
     // Linux XP2 RVA 0x2dd9660
     [[nodiscard]] const NamedVolcano* GetNamedVolcanoReference() const { return m_NamedVolcanoReference; }
 
-public:
     // XP2 declaration 0x2204660
     void SetCivilizationType(const char * civilizationType);
     // XP2 declaration 0x2204680
     void SetNamedVolcanoType(const char * namedVolcanoType);
     // XP2 declaration 0x2240e40
     static void Construct();
-    // XP2 declaration 0x2240ea0
-    void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x227e6a0
     // XP2 declaration 0x227e6d0
     void Destruct();
-    // XP2 declaration 0x229a5e0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x229a650
-    void SetNamedVolcanoReference(const GameCore::Definition::NamedVolcano * namedVolcanoReference);
-    // XP2 declaration 0x22ed980
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d310
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

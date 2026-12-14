@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21136a0
-const GameCore::Definition::BoostName * BoostHandler::GetBoostTypeReference() const {
-    /* XP2 assembly
-    0x21136a0: mov    rax,QWORD PTR [rdi+0x90]
-    0x21136a7: ret
-    */
-    xp2::unimplemented(0x21136a0);
-}
-
-// XP2 pending 0x21136b0
-int32_t BoostHandler::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x21136b0: mov    eax,DWORD PTR [rdi+0x10]
-    0x21136b3: ret
-    */
-    xp2::unimplemented(0x21136b0);
-}
-
 // XP2 pending 0x2113a00
 const char * BoostHandler::GetBehaviorTree() const {
     /* XP2 assembly
@@ -40,33 +22,6 @@ const char * BoostHandler::GetBehaviorTree() const {
     0x2113a28: ret
     */
     xp2::unimplemented(0x2113a00);
-}
-
-// XP2 pending 0x2113a30
-uint32_t BoostHandler::GetOperationNameHash() const {
-    /* XP2 assembly
-    0x2113a30: mov    eax,DWORD PTR [rdi+0x18]
-    0x2113a33: ret
-    */
-    xp2::unimplemented(0x2113a30);
-}
-
-// XP2 pending 0x2113a40
-uint32_t BoostHandler::GetUniquenessTagHash() const {
-    /* XP2 assembly
-    0x2113a40: mov    eax,DWORD PTR [rdi+0x1c]
-    0x2113a43: ret
-    */
-    xp2::unimplemented(0x2113a40);
-}
-
-// XP2 pending 0x2113a50
-uint32_t BoostHandler::GetWinnowFunctionHash() const {
-    /* XP2 assembly
-    0x2113a50: mov    eax,DWORD PTR [rdi+0x20]
-    0x2113a53: ret
-    */
-    xp2::unimplemented(0x2113a50);
 }
 
 // XP2 pending 0x21ec070
@@ -320,36 +275,9 @@ void BoostHandler::SetWinnowFunction(const char * winnowFunction) {
 // Linux XP2 RVA 0x22243d0
 BoostHandler::BoostHandler() = default;
 
-// XP2 pending 0x22244d0
-void BoostHandler::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22244d0: mov    DWORD PTR [rdi+0x10],esi
-    0x22244d3: ret
-    */
-    xp2::unimplemented(0x22244d0);
-}
-
 // Linux XP2 RVA 0x2278dc0
 // Linux XP2 RVA 0x2278e20
 BoostHandler::~BoostHandler() = default;
-
-// XP2 pending 0x22845a0
-void BoostHandler::SetBoostTypeReference(const GameCore::Definition::BoostName * boostTypeReference) {
-    /* XP2 assembly
-    0x22845a0: mov    QWORD PTR [rdi+0x90],rsi
-    0x22845a7: ret
-    */
-    xp2::unimplemented(0x22845a0);
-}
-
-// XP2 pending 0x22afea0
-void BoostHandler::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22afea0: mov    DWORD PTR [rdi+0x14],esi
-    0x22afea3: ret
-    */
-    xp2::unimplemented(0x22afea0);
-}
 
 // XP2 pending 0x231af30
 void BoostHandler::ResolveProperties(Database::IDatabaseQuery1 * db) {

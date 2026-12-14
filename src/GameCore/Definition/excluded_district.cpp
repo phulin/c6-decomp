@@ -59,15 +59,6 @@ void ExcludedDistrict::Construct() {
     ::xp2::unimplemented(0x2233120);
 }
 
-// XP2 pending 0x2233180
-void ExcludedDistrict::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2233180: mov    DWORD PTR [rdi+0x10],esi
-    0x2233183: ret
-    */
-    ::xp2::unimplemented(0x2233180);
-}
-
 // XP2 pending 0x227bb50
 // XP2 pending 0x227bb80
 void ExcludedDistrict::Destruct() {
@@ -94,33 +85,6 @@ void ExcludedDistrict::Destruct() {
     0x227bb8d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227bb50);
-}
-
-// XP2 pending 0x228e440
-int32_t ExcludedDistrict::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228e440: mov    eax,DWORD PTR [rdi+0x10]
-    0x228e443: ret
-    */
-    ::xp2::unimplemented(0x228e440);
-}
-
-// XP2 pending 0x2292890
-void ExcludedDistrict::SetTraitReference(const GameCore::Definition::Trait * traitReference) {
-    /* XP2 assembly
-    0x2292890: mov    QWORD PTR [rdi+0x28],rsi
-    0x2292894: ret
-    */
-    ::xp2::unimplemented(0x2292890);
-}
-
-// XP2 pending 0x22c9fe0
-void ExcludedDistrict::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c9fe0: mov    DWORD PTR [rdi+0x14],esi
-    0x22c9fe3: ret
-    */
-    ::xp2::unimplemented(0x22c9fe0);
 }
 
 // XP2 pending 0x231bea0

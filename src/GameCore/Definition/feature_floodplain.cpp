@@ -55,15 +55,6 @@ void Feature_Floodplain::Construct() {
     ::xp2::unimplemented(0x2234af0);
 }
 
-// XP2 pending 0x2234b30
-void Feature_Floodplain::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2234b30: mov    DWORD PTR [rdi+0x10],esi
-    0x2234b33: ret
-    */
-    ::xp2::unimplemented(0x2234b30);
-}
-
 // XP2 pending 0x227bf00
 // XP2 pending 0x227bf30
 void Feature_Floodplain::Destruct() {
@@ -88,15 +79,6 @@ void Feature_Floodplain::Destruct() {
     0x227bf3d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227bf00);
-}
-
-// XP2 pending 0x22cb710
-void Feature_Floodplain::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22cb710: mov    DWORD PTR [rdi+0x14],esi
-    0x22cb713: ret
-    */
-    ::xp2::unimplemented(0x22cb710);
 }
 
 // XP2 pending 0x231bf60

@@ -59,15 +59,6 @@ void GovernorPromotionModifier::Construct() {
     ::xp2::unimplemented(0x2237180);
 }
 
-// XP2 pending 0x22371e0
-void GovernorPromotionModifier::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22371e0: mov    DWORD PTR [rdi+0x10],esi
-    0x22371e3: ret
-    */
-    ::xp2::unimplemented(0x22371e0);
-}
-
 // XP2 pending 0x227c9f0
 // XP2 pending 0x227ca20
 void GovernorPromotionModifier::Destruct() {
@@ -94,33 +85,6 @@ void GovernorPromotionModifier::Destruct() {
     0x227ca2d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227c9f0);
-}
-
-// XP2 pending 0x2295a80
-int32_t GovernorPromotionModifier::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2295a80: mov    eax,DWORD PTR [rdi+0x10]
-    0x2295a83: ret
-    */
-    ::xp2::unimplemented(0x2295a80);
-}
-
-// XP2 pending 0x2295aa0
-void GovernorPromotionModifier::SetGovernorPromotionReference(const GameCore::Definition::GovernorPromotion * governorPromotionReference) {
-    /* XP2 assembly
-    0x2295aa0: mov    QWORD PTR [rdi+0x28],rsi
-    0x2295aa4: ret
-    */
-    ::xp2::unimplemented(0x2295aa0);
-}
-
-// XP2 pending 0x22d6bf0
-void GovernorPromotionModifier::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d6bf0: mov    DWORD PTR [rdi+0x14],esi
-    0x22d6bf3: ret
-    */
-    ::xp2::unimplemented(0x22d6bf0);
 }
 
 // XP2 pending 0x231c650

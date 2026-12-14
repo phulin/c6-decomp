@@ -8,6 +8,39 @@
 namespace GameCore::Definition {
 class Leader : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::int32_t m_SameSexPercentage{};
+    std::int32_t m_SceneLayers{};
+    bool m_IsBarbarianLeader{};
+    ReligionReferenceCollection m_ReligionCollection{};
+
+    // Linux XP2 RVA 0x2282d80
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x223da40
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22e2270
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2104020
+    [[nodiscard]] bool IsIsBarbarianLeader() const { return m_IsBarbarianLeader; }
+    // Linux XP2 RVA 0x223da50
+    void SetIsIsBarbarianLeader(bool isBarbarianLeader) { m_IsBarbarianLeader = isBarbarianLeader; }
+    // Linux XP2 RVA 0x223da60
+    void SetSameSexPercentage(std::int32_t sameSexPercentage) { m_SameSexPercentage = sameSexPercentage; }
+    // Linux XP2 RVA 0x223da70
+    void SetSceneLayers(std::int32_t sceneLayers) { m_SceneLayers = sceneLayers; }
+    // Linux XP2 RVA 0x2299330
+    void SetCivilizationCollection(CivilizationReferenceCollection&& civilizationCollection) { m_CivilizationCollection = std::move(civilizationCollection); }
+    // Linux XP2 RVA 0x22993f0
+    void SetInheritLeaderReference(const Leader* inheritLeaderReference) { m_InheritLeaderReference = inheritLeaderReference; }
+    // Linux XP2 RVA 0x22996d0
+    void SetPreferredAgendaCollection(AgendaPreferredLeaderReferenceCollection&& preferredAgendaCollection) { m_PreferredAgendaCollection = std::move(preferredAgendaCollection); }
+    // Linux XP2 RVA 0x217a460
+    [[nodiscard]] const ReligionReferenceCollection& GetReligionCollection() const { return m_ReligionCollection; }
+    // Linux XP2 RVA 0x2299790
+    void SetReligionCollection(ReligionReferenceCollection&& religionCollection) { m_ReligionCollection = std::move(religionCollection); }
+    // Linux XP2 RVA 0x22997c0
+    void SetTraitCollection(TraitReferenceCollection&& traitCollection) { m_TraitCollection = std::move(traitCollection); }
+
     std::string m_LeaderType{};
     std::string m_Name{};
     std::string m_Sex{};
@@ -43,13 +76,8 @@ public:
     // Linux XP2 RVA 0x22e2790
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_LeaderTypeHash; }
 
-public:
-    // XP2 declaration 0x2104020
-    bool IsIsBarbarianLeader() const;
     // XP2 declaration 0x214f660
     const char * GetOperationList() const;
-    // XP2 declaration 0x217a460
-    const GameCore::Definition::ReligionReferenceCollection & GetReligionCollection() const;
     // XP2 declaration 0x2201350
     void SetInheritFrom(const char * inheritFrom);
     // XP2 declaration 0x22013b0
@@ -62,31 +90,9 @@ public:
     void SetSex(const char * sex);
     // XP2 declaration 0x223d960
     static void Construct();
-    // XP2 declaration 0x223da40
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x223da50
-    void SetIsIsBarbarianLeader(bool isBarbarianLeader);
-    // XP2 declaration 0x223da60
-    void SetSameSexPercentage(int32_t sameSexPercentage);
-    // XP2 declaration 0x223da70
-    void SetSceneLayers(int32_t sceneLayers);
     // XP2 declaration 0x227db30
     // XP2 declaration 0x227dbb0
     void Destruct();
-    // XP2 declaration 0x2282d80
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2299330
-    void SetCivilizationCollection(GameCore::Definition::CivilizationReferenceCollection && civilizationCollection);
-    // XP2 declaration 0x22993f0
-    void SetInheritLeaderReference(const GameCore::Definition::Leader * inheritLeaderReference);
-    // XP2 declaration 0x22996d0
-    void SetPreferredAgendaCollection(GameCore::Definition::AgendaPreferredLeaderReferenceCollection && preferredAgendaCollection);
-    // XP2 declaration 0x2299790
-    void SetReligionCollection(GameCore::Definition::ReligionReferenceCollection && religionCollection);
-    // XP2 declaration 0x22997c0
-    void SetTraitCollection(GameCore::Definition::TraitReferenceCollection && traitCollection);
-    // XP2 declaration 0x22e2270
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231cc90
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };

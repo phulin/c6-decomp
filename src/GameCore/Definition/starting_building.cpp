@@ -151,27 +151,6 @@ void StartingBuilding::Construct() {
     ::xp2::unimplemented(0x226f5c0);
 }
 
-// XP2 pending 0x226f650
-void StartingBuilding::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226f650: mov    DWORD PTR [rdi+0x10],esi
-    0x226f653: ret
-    */
-    ::xp2::unimplemented(0x226f650);
-}
-
-// XP2 pending 0x226f660
-void StartingBuilding::SetIsMinorOnly(bool minorOnly) {
-    /* XP2 assembly
-    0x226f660: mov    al,BYTE PTR [rdi+0x48]
-    0x226f663: and    al,0xfe
-    0x226f665: or     al,sil
-    0x226f668: mov    BYTE PTR [rdi+0x48],al
-    0x226f66b: ret
-    */
-    ::xp2::unimplemented(0x226f660);
-}
-
 // XP2 pending 0x22806d0
 // XP2 pending 0x2280710
 void StartingBuilding::Destruct() {
@@ -204,66 +183,12 @@ void StartingBuilding::Destruct() {
     ::xp2::unimplemented(0x22806d0);
 }
 
-// XP2 pending 0x2286010
-int32_t StartingBuilding::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2286010: mov    eax,DWORD PTR [rdi+0x10]
-    0x2286013: ret
-    */
-    ::xp2::unimplemented(0x2286010);
-}
-
-// XP2 pending 0x2307c30
-void StartingBuilding::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2307c30: mov    DWORD PTR [rdi+0x14],esi
-    0x2307c33: ret
-    */
-    ::xp2::unimplemented(0x2307c30);
-}
-
 // XP2 pending 0x231e680
 void StartingBuilding::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
     0x231e680: ret
     */
     ::xp2::unimplemented(0x231e680);
-}
-
-// XP2 pending 0x23211d0
-void StartingBuilding::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
-    /* XP2 assembly
-    0x23211d0: mov    QWORD PTR [rdi+0x50],rsi
-    0x23211d4: ret
-    */
-    ::xp2::unimplemented(0x23211d0);
-}
-
-// XP2 pending 0x2321200
-void StartingBuilding::SetDifficultyReference(const GameCore::Definition::Difficulty * difficultyReference) {
-    /* XP2 assembly
-    0x2321200: mov    QWORD PTR [rdi+0x58],rsi
-    0x2321204: ret
-    */
-    ::xp2::unimplemented(0x2321200);
-}
-
-// XP2 pending 0x2321230
-void StartingBuilding::SetDistrictReference(const GameCore::Definition::District * districtReference) {
-    /* XP2 assembly
-    0x2321230: mov    QWORD PTR [rdi+0x60],rsi
-    0x2321234: ret
-    */
-    ::xp2::unimplemented(0x2321230);
-}
-
-// XP2 pending 0x2321260
-void StartingBuilding::SetEraReference(const GameCore::Definition::Era * eraReference) {
-    /* XP2 assembly
-    0x2321260: mov    QWORD PTR [rdi+0x68],rsi
-    0x2321264: ret
-    */
-    ::xp2::unimplemented(0x2321260);
 }
 
 } // namespace GameCore::Definition

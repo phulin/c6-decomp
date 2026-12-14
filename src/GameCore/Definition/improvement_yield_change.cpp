@@ -59,24 +59,6 @@ void Improvement_YieldChange::Construct() {
     ::xp2::unimplemented(0x223d630);
 }
 
-// XP2 pending 0x223d690
-void Improvement_YieldChange::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223d690: mov    DWORD PTR [rdi+0x10],esi
-    0x223d693: ret
-    */
-    ::xp2::unimplemented(0x223d690);
-}
-
-// XP2 pending 0x223d6a0
-void Improvement_YieldChange::SetYieldChange(int32_t yieldChange) {
-    /* XP2 assembly
-    0x223d6a0: mov    DWORD PTR [rdi+0x18],esi
-    0x223d6a3: ret
-    */
-    ::xp2::unimplemented(0x223d6a0);
-}
-
 // XP2 pending 0x227da20
 // XP2 pending 0x227da50
 void Improvement_YieldChange::Destruct() {
@@ -103,42 +85,6 @@ void Improvement_YieldChange::Destruct() {
     0x227da5d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227da20);
-}
-
-// XP2 pending 0x22986d0
-int32_t Improvement_YieldChange::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22986d0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22986d3: ret
-    */
-    ::xp2::unimplemented(0x22986d0);
-}
-
-// XP2 pending 0x2299000
-void Improvement_YieldChange::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
-    /* XP2 assembly
-    0x2299000: mov    QWORD PTR [rdi+0x30],rsi
-    0x2299004: ret
-    */
-    ::xp2::unimplemented(0x2299000);
-}
-
-// XP2 pending 0x2299030
-void Improvement_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x2299030: mov    QWORD PTR [rdi+0x38],rsi
-    0x2299034: ret
-    */
-    ::xp2::unimplemented(0x2299030);
-}
-
-// XP2 pending 0x22e1420
-void Improvement_YieldChange::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e1420: mov    DWORD PTR [rdi+0x14],esi
-    0x22e1423: ret
-    */
-    ::xp2::unimplemented(0x22e1420);
 }
 
 // XP2 pending 0x231cbf0

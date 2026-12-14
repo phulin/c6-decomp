@@ -38,27 +38,9 @@ void UnitAbilityModifier::SetUnitAbilityType(const char * unitAbilityType) {
 // Linux XP2 RVA 0x2275410
 UnitAbilityModifier::UnitAbilityModifier() = default;
 
-// XP2 pending 0x2275470
-void UnitAbilityModifier::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2275470: mov    DWORD PTR [rdi+0x10],esi
-    0x2275473: ret
-    */
-    xp2::unimplemented(0x2275470);
-}
-
 // Linux XP2 RVA 0x22814e0
 // Linux XP2 RVA 0x2281510
 UnitAbilityModifier::~UnitAbilityModifier() = default;
-
-// XP2 pending 0x2312570
-void UnitAbilityModifier::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2312570: mov    DWORD PTR [rdi+0x14],esi
-    0x2312573: ret
-    */
-    xp2::unimplemented(0x2312570);
-}
 
 // XP2 pending 0x231eec0
 void UnitAbilityModifier::ResolveProperties(Database::IDatabaseQuery1 * db) {
@@ -66,15 +48,6 @@ void UnitAbilityModifier::ResolveProperties(Database::IDatabaseQuery1 * db) {
     0x231eec0: ret
     */
     xp2::unimplemented(0x231eec0);
-}
-
-// XP2 pending 0x2324a40
-int32_t UnitAbilityModifier::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2324a40: mov    eax,DWORD PTR [rdi+0x10]
-    0x2324a43: ret
-    */
-    xp2::unimplemented(0x2324a40);
 }
 
 } // namespace GameCore::Definition

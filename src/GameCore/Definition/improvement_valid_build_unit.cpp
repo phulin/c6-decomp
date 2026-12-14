@@ -59,40 +59,6 @@ void Improvement_ValidBuildUnit::Construct() {
     ::xp2::unimplemented(0x223c950);
 }
 
-// XP2 pending 0x223c9b0
-void Improvement_ValidBuildUnit::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223c9b0: mov    DWORD PTR [rdi+0x10],esi
-    0x223c9b3: ret
-    */
-    ::xp2::unimplemented(0x223c9b0);
-}
-
-// XP2 pending 0x223c9c0
-void Improvement_ValidBuildUnit::SetIsConsumesCharge(bool consumesCharge) {
-    /* XP2 assembly
-    0x223c9c0: mov    al,BYTE PTR [rdi+0x28]
-    0x223c9c3: and    al,0xfe
-    0x223c9c5: or     al,sil
-    0x223c9c8: mov    BYTE PTR [rdi+0x28],al
-    0x223c9cb: ret
-    */
-    ::xp2::unimplemented(0x223c9c0);
-}
-
-// XP2 pending 0x223c9d0
-void Improvement_ValidBuildUnit::SetIsValidRepairOnly(bool validRepairOnly) {
-    /* XP2 assembly
-    0x223c9d0: mov    al,BYTE PTR [rdi+0x28]
-    0x223c9d3: add    sil,sil
-    0x223c9d6: and    al,0xfd
-    0x223c9d8: or     al,sil
-    0x223c9db: mov    BYTE PTR [rdi+0x28],al
-    0x223c9de: ret
-    */
-    ::xp2::unimplemented(0x223c9d0);
-}
-
 // XP2 pending 0x227d870
 // XP2 pending 0x227d8a0
 void Improvement_ValidBuildUnit::Destruct() {
@@ -119,33 +85,6 @@ void Improvement_ValidBuildUnit::Destruct() {
     0x227d8ad: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227d870);
-}
-
-// XP2 pending 0x2297f70
-int32_t Improvement_ValidBuildUnit::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2297f70: mov    eax,DWORD PTR [rdi+0x10]
-    0x2297f73: ret
-    */
-    ::xp2::unimplemented(0x2297f70);
-}
-
-// XP2 pending 0x2298d80
-void Improvement_ValidBuildUnit::SetUnitReference(const GameCore::Definition::Unit * unitReference) {
-    /* XP2 assembly
-    0x2298d80: mov    QWORD PTR [rdi+0x30],rsi
-    0x2298d84: ret
-    */
-    ::xp2::unimplemented(0x2298d80);
-}
-
-// XP2 pending 0x22dfff0
-void Improvement_ValidBuildUnit::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22dfff0: mov    DWORD PTR [rdi+0x14],esi
-    0x22dfff3: ret
-    */
-    ::xp2::unimplemented(0x22dfff0);
 }
 
 // XP2 pending 0x231cb50

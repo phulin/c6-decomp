@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x208ebd0
-uint32_t Alliance::GetAllianceTypeHash() const {
-    /* XP2 assembly
-    0x208ebd0: mov    eax,DWORD PTR [rdi+0x18]
-    0x208ebd3: ret
-    */
-    ::xp2::unimplemented(0x208ebd0);
-}
-
-// XP2 pending 0x2112910
-int32_t Alliance::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2112910: mov    eax,DWORD PTR [rdi+0x10]
-    0x2112913: ret
-    */
-    ::xp2::unimplemented(0x2112910);
-}
-
 // XP2 pending 0x21e8dd0
 void Alliance::SetAllianceType(const char * allianceType) {
     /* XP2 assembly
@@ -131,15 +113,6 @@ void Alliance::Construct() {
     ::xp2::unimplemented(0x2221860);
 }
 
-// XP2 pending 0x22218f0
-void Alliance::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22218f0: mov    DWORD PTR [rdi+0x10],esi
-    0x22218f3: ret
-    */
-    ::xp2::unimplemented(0x22218f0);
-}
-
 // XP2 pending 0x2278570
 // XP2 pending 0x22785b0
 void Alliance::Destruct() {
@@ -170,24 +143,6 @@ void Alliance::Destruct() {
     0x22785bd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2278570);
-}
-
-// XP2 pending 0x2283240
-void Alliance::SetActionCollection(GameCore::Definition::DiplomaticActionReferenceCollection && actionCollection) {
-    /* XP2 assembly
-    0x2283240: add    rdi,0x40
-    0x2283244: jmp    1e931f0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticAction>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticAction>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2283240);
-}
-
-// XP2 pending 0x22aa2a0
-void Alliance::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22aa2a0: mov    DWORD PTR [rdi+0x14],esi
-    0x22aa2a3: ret
-    */
-    ::xp2::unimplemented(0x22aa2a0);
 }
 
 // XP2 pending 0x231ab90

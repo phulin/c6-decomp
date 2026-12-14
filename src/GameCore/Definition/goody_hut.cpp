@@ -76,36 +76,6 @@ void GoodyHut::Construct() {
     ::xp2::unimplemented(0x22357a0);
 }
 
-// XP2 pending 0x2235810
-void GoodyHut::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2235810: mov    DWORD PTR [rdi+0x10],esi
-    0x2235813: ret
-    */
-    ::xp2::unimplemented(0x2235810);
-}
-
-// XP2 pending 0x2235820
-void GoodyHut::SetIsShowMoment(bool showMoment) {
-    /* XP2 assembly
-    0x2235820: mov    al,BYTE PTR [rdi+0x30]
-    0x2235823: and    al,0xfe
-    0x2235825: or     al,sil
-    0x2235828: mov    BYTE PTR [rdi+0x30],al
-    0x223582b: ret
-    */
-    ::xp2::unimplemented(0x2235820);
-}
-
-// XP2 pending 0x2235830
-void GoodyHut::SetWeight(int32_t weight) {
-    /* XP2 assembly
-    0x2235830: mov    DWORD PTR [rdi+0x1c],esi
-    0x2235833: ret
-    */
-    ::xp2::unimplemented(0x2235830);
-}
-
 // XP2 pending 0x227c320
 // XP2 pending 0x227c360
 void GoodyHut::Destruct() {
@@ -134,42 +104,6 @@ void GoodyHut::Destruct() {
     0x227c36d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227c320);
-}
-
-// XP2 pending 0x22945f0
-int32_t GoodyHut::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22945f0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22945f3: ret
-    */
-    ::xp2::unimplemented(0x22945f0);
-}
-
-// XP2 pending 0x2294610
-void GoodyHut::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
-    /* XP2 assembly
-    0x2294610: mov    QWORD PTR [rdi+0x38],rsi
-    0x2294614: ret
-    */
-    ::xp2::unimplemented(0x2294610);
-}
-
-// XP2 pending 0x2294900
-void GoodyHut::SetSubTypeGoodyHutCollection(GameCore::Definition::GoodyHutSubTypeReferenceCollection && subTypeGoodyHutCollection) {
-    /* XP2 assembly
-    0x2294900: add    rdi,0x40
-    0x2294904: jmp    1eef130 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GoodyHutSubType>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GoodyHutSubType>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2294900);
-}
-
-// XP2 pending 0x22cf410
-void GoodyHut::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22cf410: mov    DWORD PTR [rdi+0x14],esi
-    0x22cf413: ret
-    */
-    ::xp2::unimplemented(0x22cf410);
 }
 
 // XP2 pending 0x231c1a0

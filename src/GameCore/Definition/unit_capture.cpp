@@ -59,15 +59,6 @@ void UnitCapture::Construct() {
     ::xp2::unimplemented(0x2275680);
 }
 
-// XP2 pending 0x22756e0
-void UnitCapture::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22756e0: mov    DWORD PTR [rdi+0x10],esi
-    0x22756e3: ret
-    */
-    ::xp2::unimplemented(0x22756e0);
-}
-
 // XP2 pending 0x22815d0
 // XP2 pending 0x2281600
 void UnitCapture::Destruct() {
@@ -96,39 +87,12 @@ void UnitCapture::Destruct() {
     ::xp2::unimplemented(0x22815d0);
 }
 
-// XP2 pending 0x2313380
-void UnitCapture::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2313380: mov    DWORD PTR [rdi+0x14],esi
-    0x2313383: ret
-    */
-    ::xp2::unimplemented(0x2313380);
-}
-
 // XP2 pending 0x231ef80
 void UnitCapture::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
     0x231ef80: ret
     */
     ::xp2::unimplemented(0x231ef80);
-}
-
-// XP2 pending 0x2324030
-int32_t UnitCapture::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2324030: mov    eax,DWORD PTR [rdi+0x10]
-    0x2324033: ret
-    */
-    ::xp2::unimplemented(0x2324030);
-}
-
-// XP2 pending 0x2324dd0
-void UnitCapture::SetBecomeUnitReference(const GameCore::Definition::Unit * becomeUnitReference) {
-    /* XP2 assembly
-    0x2324dd0: mov    QWORD PTR [rdi+0x28],rsi
-    0x2324dd4: ret
-    */
-    ::xp2::unimplemented(0x2324dd0);
 }
 
 } // namespace GameCore::Definition

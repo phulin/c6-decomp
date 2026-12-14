@@ -59,51 +59,6 @@ void Era_XP2::Construct() {
     ::xp2::unimplemented(0x2232f10);
 }
 
-// XP2 pending 0x2232f60
-void Era_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2232f60: mov    DWORD PTR [rdi+0x10],esi
-    0x2232f63: ret
-    */
-    ::xp2::unimplemented(0x2232f60);
-}
-
-// XP2 pending 0x2232f70
-void Era_XP2::SetEraScoreThresholdShift(const ::xp2::Type<"GameCore::Optional<int>"> & eraScoreThresholdShift) {
-    /* XP2 assembly
-    0x2232f70: add    rdi,0x24
-    0x2232f74: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2232f70);
-}
-
-// XP2 pending 0x2232f80
-void Era_XP2::SetGrievanceDecayRate(int32_t grievanceDecayRate) {
-    /* XP2 assembly
-    0x2232f80: mov    DWORD PTR [rdi+0x1c],esi
-    0x2232f83: ret
-    */
-    ::xp2::unimplemented(0x2232f80);
-}
-
-// XP2 pending 0x2232f90
-void Era_XP2::SetTensionDecayRate(int32_t tensionDecayRate) {
-    /* XP2 assembly
-    0x2232f90: mov    DWORD PTR [rdi+0x20],esi
-    0x2232f93: ret
-    */
-    ::xp2::unimplemented(0x2232f90);
-}
-
-// XP2 pending 0x2232fa0
-void Era_XP2::SetTradeRouteMinimumEndTurnChange(const ::xp2::Type<"GameCore::Optional<int>"> & tradeRouteMinimumEndTurnChange) {
-    /* XP2 assembly
-    0x2232fa0: add    rdi,0x2c
-    0x2232fa4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2232fa0);
-}
-
 // XP2 pending 0x227bab0
 // XP2 pending 0x227bae0
 void Era_XP2::Destruct() {
@@ -128,15 +83,6 @@ void Era_XP2::Destruct() {
     0x227baed: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227bab0);
-}
-
-// XP2 pending 0x22c94d0
-void Era_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c94d0: mov    DWORD PTR [rdi+0x14],esi
-    0x22c94d3: ret
-    */
-    ::xp2::unimplemented(0x22c94d0);
 }
 
 // XP2 pending 0x231be50

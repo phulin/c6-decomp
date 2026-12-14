@@ -312,110 +312,6 @@ void EmergencyAlliance::Construct() {
     ::xp2::unimplemented(0x2230ed0);
 }
 
-// XP2 pending 0x2231000
-void EmergencyAlliance::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2231000: mov    DWORD PTR [rdi+0x10],esi
-    0x2231003: ret
-    */
-    ::xp2::unimplemented(0x2231000);
-}
-
-// XP2 pending 0x2231010
-void EmergencyAlliance::SetDuration(int32_t duration) {
-    /* XP2 assembly
-    0x2231010: mov    DWORD PTR [rdi+0x2c],esi
-    0x2231013: ret
-    */
-    ::xp2::unimplemented(0x2231010);
-}
-
-// XP2 pending 0x2231020
-void EmergencyAlliance::SetIsInformTarget(bool informTarget) {
-    /* XP2 assembly
-    0x2231020: mov    al,BYTE PTR [rdi+0x88]
-    0x2231026: and    al,0xfe
-    0x2231028: or     al,sil
-    0x223102b: mov    BYTE PTR [rdi+0x88],al
-    0x2231031: ret
-    */
-    ::xp2::unimplemented(0x2231020);
-}
-
-// XP2 pending 0x2231040
-void EmergencyAlliance::SetIsKillFriendship(bool killFriendship) {
-    /* XP2 assembly
-    0x2231040: mov    al,BYTE PTR [rdi+0x88]
-    0x2231046: add    sil,sil
-    0x2231049: and    al,0xfd
-    0x223104b: or     al,sil
-    0x223104e: mov    BYTE PTR [rdi+0x88],al
-    0x2231054: ret
-    */
-    ::xp2::unimplemented(0x2231040);
-}
-
-// XP2 pending 0x2231060
-void EmergencyAlliance::SetLockoutTime(int32_t lockoutTime) {
-    /* XP2 assembly
-    0x2231060: mov    DWORD PTR [rdi+0x30],esi
-    0x2231063: ret
-    */
-    ::xp2::unimplemented(0x2231060);
-}
-
-// XP2 pending 0x2231070
-void EmergencyAlliance::SetIsOpenBorders(bool openBorders) {
-    /* XP2 assembly
-    0x2231070: mov    al,BYTE PTR [rdi+0x88]
-    0x2231076: shl    sil,0x2
-    0x223107a: and    al,0xfb
-    0x223107c: or     al,sil
-    0x223107f: mov    BYTE PTR [rdi+0x88],al
-    0x2231085: ret
-    */
-    ::xp2::unimplemented(0x2231070);
-}
-
-// XP2 pending 0x2231090
-void EmergencyAlliance::SetIsRemovesWarState(bool removesWarState) {
-    /* XP2 assembly
-    0x2231090: mov    al,BYTE PTR [rdi+0x88]
-    0x2231096: shl    sil,0x3
-    0x223109a: and    al,0xf7
-    0x223109c: or     al,sil
-    0x223109f: mov    BYTE PTR [rdi+0x88],al
-    0x22310a5: ret
-    */
-    ::xp2::unimplemented(0x2231090);
-}
-
-// XP2 pending 0x22310b0
-void EmergencyAlliance::SetIsShareVis(bool shareVis) {
-    /* XP2 assembly
-    0x22310b0: mov    al,BYTE PTR [rdi+0x88]
-    0x22310b6: shl    sil,0x4
-    0x22310ba: and    al,0xef
-    0x22310bc: or     al,sil
-    0x22310bf: mov    BYTE PTR [rdi+0x88],al
-    0x22310c5: ret
-    */
-    ::xp2::unimplemented(0x22310b0);
-}
-
-// XP2 pending 0x22310d0
-void EmergencyAlliance::SetIsWarOnTarget(bool warOnTarget) {
-    /* XP2 assembly
-    0x22310d0: mov    al,BYTE PTR [rdi+0x88]
-    0x22310d6: shl    sil,0x5
-    0x22310da: and    al,0xdf
-    0x22310dc: or     al,sil
-    0x22310df: mov    BYTE PTR [rdi+0x88],al
-    0x22310e5: ret
-    */
-    ::xp2::unimplemented(0x22310d0);
-}
-
 // XP2 pending 0x227b340
 // XP2 pending 0x227b3c0
 void EmergencyAlliance::Destruct() {
@@ -460,60 +356,6 @@ void EmergencyAlliance::Destruct() {
     ::xp2::unimplemented(0x227b340);
 }
 
-// XP2 pending 0x228d1c0
-int32_t EmergencyAlliance::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228d1c0: mov    eax,DWORD PTR [rdi+0x10]
-    0x228d1c3: ret
-    */
-    ::xp2::unimplemented(0x228d1c0);
-}
-
-// XP2 pending 0x228ffb0
-void EmergencyAlliance::SetEffects(GameCore::Definition::EmergencyBuffReferenceCollection && effects) {
-    /* XP2 assembly
-    0x228ffb0: add    rdi,0x90
-    0x228ffb7: jmp    1eeff70 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyBuff>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyBuff>&&)@plt>
-    */
-    ::xp2::unimplemented(0x228ffb0);
-}
-
-// XP2 pending 0x22900d0
-void EmergencyAlliance::SetEmergencyTextBlock(const GameCore::Definition::EmergencyText * emergencyTextBlock) {
-    /* XP2 assembly
-    0x22900d0: mov    QWORD PTR [rdi+0xa8],rsi
-    0x22900d7: ret
-    */
-    ::xp2::unimplemented(0x22900d0);
-}
-
-// XP2 pending 0x2290160
-void EmergencyAlliance::SetGoalTextBlock(const GameCore::Definition::EmergencyGoalText * goalTextBlock) {
-    /* XP2 assembly
-    0x2290160: mov    QWORD PTR [rdi+0xb0],rsi
-    0x2290167: ret
-    */
-    ::xp2::unimplemented(0x2290160);
-}
-
-// XP2 pending 0x2290450
-void EmergencyAlliance::SetRewards(GameCore::Definition::EmergencyRewardReferenceCollection && rewards) {
-    /* XP2 assembly
-    0x2290450: add    rdi,0xb8
-    0x2290457: jmp    1f2bc50 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyReward>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyReward>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2290450);
-}
-
-// XP2 pending 0x22c55c0
-void EmergencyAlliance::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c55c0: mov    DWORD PTR [rdi+0x14],esi
-    0x22c55c3: ret
-    */
-    ::xp2::unimplemented(0x22c55c0);
-}
-
 // XP2 pending 0x231bb80
 void EmergencyAlliance::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -532,24 +374,6 @@ void EmergencyAlliance::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     0x231bb9f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
     */
     ::xp2::unimplemented(0x231bb80);
-}
-
-// XP2 pending 0x272ea30
-const GameCore::Definition::EmergencyText * EmergencyAlliance::GetEmergencyTextBlock() const {
-    /* XP2 assembly
-    0x272ea30: mov    rax,QWORD PTR [rdi+0xa8]
-    0x272ea37: ret
-    */
-    ::xp2::unimplemented(0x272ea30);
-}
-
-// XP2 pending 0x272eaa0
-const GameCore::Definition::EmergencyGoalText * EmergencyAlliance::GetGoalTextBlock() const {
-    /* XP2 assembly
-    0x272eaa0: mov    rax,QWORD PTR [rdi+0xb0]
-    0x272eaa7: ret
-    */
-    ::xp2::unimplemented(0x272eaa0);
 }
 
 } // namespace GameCore::Definition

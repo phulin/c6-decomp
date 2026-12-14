@@ -99,27 +99,6 @@ void Leader_XP2::Construct() {
     ::xp2::unimplemented(0x223e0b0);
 }
 
-// XP2 pending 0x223e110
-void Leader_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223e110: mov    DWORD PTR [rdi+0x10],esi
-    0x223e113: ret
-    */
-    ::xp2::unimplemented(0x223e110);
-}
-
-// XP2 pending 0x223e120
-void Leader_XP2::SetIsOceanStart(bool oceanStart) {
-    /* XP2 assembly
-    0x223e120: mov    al,BYTE PTR [rdi+0x38]
-    0x223e123: and    al,0xfe
-    0x223e125: or     al,sil
-    0x223e128: mov    BYTE PTR [rdi+0x38],al
-    0x223e12b: ret
-    */
-    ::xp2::unimplemented(0x223e120);
-}
-
 // XP2 pending 0x227dc80
 // XP2 pending 0x227dcb0
 void Leader_XP2::Destruct() {
@@ -146,15 +125,6 @@ void Leader_XP2::Destruct() {
     0x227dcbd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227dc80);
-}
-
-// XP2 pending 0x22e2a90
-void Leader_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e2a90: mov    DWORD PTR [rdi+0x14],esi
-    0x22e2a93: ret
-    */
-    ::xp2::unimplemented(0x22e2a90);
 }
 
 // XP2 pending 0x231ccf0

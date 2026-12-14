@@ -462,42 +462,6 @@ void Moment::Construct() {
     ::xp2::unimplemented(0x223ed30);
 }
 
-// XP2 pending 0x223eee0
-void Moment::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223eee0: mov    DWORD PTR [rdi+0x10],esi
-    0x223eee3: ret
-    */
-    ::xp2::unimplemented(0x223eee0);
-}
-
-// XP2 pending 0x223eef0
-void Moment::SetEraScore(const ::xp2::Type<"GameCore::Optional<int>"> & eraScore) {
-    /* XP2 assembly
-    0x223eef0: add    rdi,0x20
-    0x223eef4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x223eef0);
-}
-
-// XP2 pending 0x223ef00
-void Moment::SetInterestLevel(int32_t interestLevel) {
-    /* XP2 assembly
-    0x223ef00: mov    DWORD PTR [rdi+0x1c],esi
-    0x223ef03: ret
-    */
-    ::xp2::unimplemented(0x223ef00);
-}
-
-// XP2 pending 0x223ef10
-void Moment::SetRepeatTurnCooldown(const ::xp2::Type<"GameCore::Optional<int>"> & repeatTurnCooldown) {
-    /* XP2 assembly
-    0x223ef10: add    rdi,0x28
-    0x223ef14: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x223ef10);
-}
-
 // XP2 pending 0x227df80
 // XP2 pending 0x227e010
 void Moment::Destruct() {
@@ -542,60 +506,6 @@ void Moment::Destruct() {
     0x227e01d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227df80);
-}
-
-// XP2 pending 0x2299d30
-int32_t Moment::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2299d30: mov    eax,DWORD PTR [rdi+0x10]
-    0x2299d33: ret
-    */
-    ::xp2::unimplemented(0x2299d30);
-}
-
-// XP2 pending 0x2299d50
-void Moment::SetCommemorationReference(const GameCore::Definition::CommemorationType * commemorationReference) {
-    /* XP2 assembly
-    0x2299d50: mov    QWORD PTR [rdi+0xc8],rsi
-    0x2299d57: ret
-    */
-    ::xp2::unimplemented(0x2299d50);
-}
-
-// XP2 pending 0x2299d80
-void Moment::SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference) {
-    /* XP2 assembly
-    0x2299d80: mov    QWORD PTR [rdi+0xd0],rsi
-    0x2299d87: ret
-    */
-    ::xp2::unimplemented(0x2299d80);
-}
-
-// XP2 pending 0x2299db0
-void Moment::SetMinimumGameEraReference(const GameCore::Definition::Era * minimumGameEraReference) {
-    /* XP2 assembly
-    0x2299db0: mov    QWORD PTR [rdi+0xd8],rsi
-    0x2299db7: ret
-    */
-    ::xp2::unimplemented(0x2299db0);
-}
-
-// XP2 pending 0x2299de0
-void Moment::SetObsoleteEraReference(const GameCore::Definition::Era * obsoleteEraReference) {
-    /* XP2 assembly
-    0x2299de0: mov    QWORD PTR [rdi+0xe0],rsi
-    0x2299de7: ret
-    */
-    ::xp2::unimplemented(0x2299de0);
-}
-
-// XP2 pending 0x22e6490
-void Moment::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e6490: mov    DWORD PTR [rdi+0x14],esi
-    0x22e6493: ret
-    */
-    ::xp2::unimplemented(0x22e6490);
 }
 
 // XP2 pending 0x231cf40
@@ -649,15 +559,6 @@ const char * Moment::GetCommemorationType() const {
     ::xp2::unimplemented(0x242fb40);
 }
 
-// XP2 pending 0x2792100
-int32_t Moment::GetInterestLevel() const {
-    /* XP2 assembly
-    0x2792100: mov    eax,DWORD PTR [rdi+0x1c]
-    0x2792103: ret
-    */
-    ::xp2::unimplemented(0x2792100);
-}
-
 // XP2 pending 0x2792530
 const char * Moment::GetMomentType() const {
     /* XP2 assembly
@@ -665,15 +566,6 @@ const char * Moment::GetMomentType() const {
     0x2792534: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x2792530);
-}
-
-// XP2 pending 0x295be90
-uint32_t Moment::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x295be90: mov    eax,DWORD PTR [rdi+0x14]
-    0x295be93: ret
-    */
-    ::xp2::unimplemented(0x295be90);
 }
 
 } // namespace GameCore::Definition

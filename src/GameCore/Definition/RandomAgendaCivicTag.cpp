@@ -29,27 +29,9 @@ void RandomAgendaCivicTag::SetCivicType(const char * civicType) {
 // Linux XP2 RVA 0x22445e0
 RandomAgendaCivicTag::RandomAgendaCivicTag() = default;
 
-// XP2 pending 0x2244640
-void RandomAgendaCivicTag::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2244640: mov    DWORD PTR [rdi+0x10],esi
-    0x2244643: ret
-    */
-    xp2::unimplemented(0x2244640);
-}
-
 // Linux XP2 RVA 0x227f170
 // Linux XP2 RVA 0x227f1a0
 RandomAgendaCivicTag::~RandomAgendaCivicTag() = default;
-
-// XP2 pending 0x22f71b0
-void RandomAgendaCivicTag::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f71b0: mov    DWORD PTR [rdi+0x14],esi
-    0x22f71b3: ret
-    */
-    xp2::unimplemented(0x22f71b0);
-}
 
 // XP2 pending 0x231d920
 void RandomAgendaCivicTag::ResolveProperties(Database::IDatabaseQuery1 * db) {

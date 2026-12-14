@@ -8,6 +8,13 @@
 namespace GameCore::Definition {
 class CoastalLowland : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+
+    // Linux XP2 RVA 0x222a910
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22b8e40
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     std::string m_Name{};
 
     // Linux XP2 RVA 0x295e9f0
@@ -27,7 +34,6 @@ public:
     // Linux XP2 RVA 0x22b9370
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CoastalLowlandTypeHash; }
 
-public:
     // XP2 declaration 0x21f0270
     void SetCoastalLowlandType(const char * coastalLowlandType);
     // XP2 declaration 0x21f02b0
@@ -40,13 +46,9 @@ public:
     void SetSubmergedEvent(const char * submergedEvent);
     // XP2 declaration 0x222a860
     static void Construct();
-    // XP2 declaration 0x222a910
-    void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x227a140
     // XP2 declaration 0x227a190
     void Destruct();
-    // XP2 declaration 0x22b8e40
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b460
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231b490

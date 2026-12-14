@@ -55,36 +55,6 @@ void UnitOperation_XP2::Construct() {
     ::xp2::unimplemented(0x2276150);
 }
 
-// XP2 pending 0x2276190
-void UnitOperation_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2276190: mov    DWORD PTR [rdi+0x10],esi
-    0x2276193: ret
-    */
-    ::xp2::unimplemented(0x2276190);
-}
-
-// XP2 pending 0x22761a0
-void UnitOperation_XP2::SetCO2Production(int32_t cO2Production) {
-    /* XP2 assembly
-    0x22761a0: mov    DWORD PTR [rdi+0x1c],esi
-    0x22761a3: ret
-    */
-    ::xp2::unimplemented(0x22761a0);
-}
-
-// XP2 pending 0x22761b0
-void UnitOperation_XP2::SetIsIsDisabled(bool isDisabled) {
-    /* XP2 assembly
-    0x22761b0: mov    al,BYTE PTR [rdi+0x28]
-    0x22761b3: and    al,0xfe
-    0x22761b5: or     al,sil
-    0x22761b8: mov    BYTE PTR [rdi+0x28],al
-    0x22761bb: ret
-    */
-    ::xp2::unimplemented(0x22761b0);
-}
-
 // XP2 pending 0x2281790
 // XP2 pending 0x22817c0
 void UnitOperation_XP2::Destruct() {
@@ -109,24 +79,6 @@ void UnitOperation_XP2::Destruct() {
     0x22817cd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2281790);
-}
-
-// XP2 pending 0x23146e0
-void UnitOperation_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x23146e0: mov    DWORD PTR [rdi+0x14],esi
-    0x23146e3: ret
-    */
-    ::xp2::unimplemented(0x23146e0);
-}
-
-// XP2 pending 0x2314c10
-uint32_t UnitOperation_XP2::GetTypeHash() const {
-    /* XP2 assembly
-    0x2314c10: mov    eax,DWORD PTR [rdi+0x18]
-    0x2314c13: ret
-    */
-    ::xp2::unimplemented(0x2314c10);
 }
 
 // XP2 pending 0x231f060
@@ -156,15 +108,6 @@ const char * UnitOperation_XP2::GetTypeName() const {
     0x231f094: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x231f090);
-}
-
-// XP2 pending 0x2d99a30
-int32_t UnitOperation_XP2::GetCO2Production() const {
-    /* XP2 assembly
-    0x2d99a30: mov    eax,DWORD PTR [rdi+0x1c]
-    0x2d99a33: ret
-    */
-    ::xp2::unimplemented(0x2d99a30);
 }
 
 } // namespace GameCore::Definition

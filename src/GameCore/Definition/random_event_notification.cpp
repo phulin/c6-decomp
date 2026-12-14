@@ -137,42 +137,6 @@ void RandomEvent_Notification::Construct() {
     ::xp2::unimplemented(0x2245ee0);
 }
 
-// XP2 pending 0x2245f90
-void RandomEvent_Notification::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2245f90: mov    DWORD PTR [rdi+0x10],esi
-    0x2245f93: ret
-    */
-    ::xp2::unimplemented(0x2245f90);
-}
-
-// XP2 pending 0x2245fa0
-void RandomEvent_Notification::SetCompilationRadius(const ::xp2::Type<"GameCore::Optional<int>"> & compilationRadius) {
-    /* XP2 assembly
-    0x2245fa0: add    rdi,0x20
-    0x2245fa4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2245fa0);
-}
-
-// XP2 pending 0x2245fb0
-void RandomEvent_Notification::SetMaxTurn(const ::xp2::Type<"GameCore::Optional<int>"> & maxTurn) {
-    /* XP2 assembly
-    0x2245fb0: add    rdi,0x28
-    0x2245fb4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2245fb0);
-}
-
-// XP2 pending 0x2245fc0
-void RandomEvent_Notification::SetMinTurn(const ::xp2::Type<"GameCore::Optional<int>"> & minTurn) {
-    /* XP2 assembly
-    0x2245fc0: add    rdi,0x30
-    0x2245fc4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2245fc0);
-}
-
 // XP2 pending 0x227f720
 // XP2 pending 0x227f760
 void RandomEvent_Notification::Destruct() {
@@ -203,15 +167,6 @@ void RandomEvent_Notification::Destruct() {
     0x227f76d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f720);
-}
-
-// XP2 pending 0x22f9f40
-void RandomEvent_Notification::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f9f40: mov    DWORD PTR [rdi+0x14],esi
-    0x22f9f43: ret
-    */
-    ::xp2::unimplemented(0x22f9f40);
 }
 
 // XP2 pending 0x231db10

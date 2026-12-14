@@ -29,27 +29,9 @@ void GovernorPromotionSet::SetGovernorType(const char * governorType) {
 // Linux XP2 RVA 0x2237360
 GovernorPromotionSet::GovernorPromotionSet() = default;
 
-// XP2 pending 0x22373c0
-void GovernorPromotionSet::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22373c0: mov    DWORD PTR [rdi+0x10],esi
-    0x22373c3: ret
-    */
-    xp2::unimplemented(0x22373c0);
-}
-
 // Linux XP2 RVA 0x227ca90
 // Linux XP2 RVA 0x227cac0
 GovernorPromotionSet::~GovernorPromotionSet() = default;
-
-// XP2 pending 0x22d71f0
-void GovernorPromotionSet::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d71f0: mov    DWORD PTR [rdi+0x14],esi
-    0x22d71f3: ret
-    */
-    xp2::unimplemented(0x22d71f0);
-}
 
 // XP2 pending 0x231c6b0
 void GovernorPromotionSet::ResolveProperties(Database::IDatabaseQuery1 * db) {

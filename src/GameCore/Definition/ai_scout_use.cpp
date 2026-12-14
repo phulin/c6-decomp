@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x210f9c0
-int32_t AiScoutUse::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x210f9c0: mov    eax,DWORD PTR [rdi+0x10]
-    0x210f9c3: ret
-    */
-    ::xp2::unimplemented(0x210f9c0);
-}
-
 // XP2 pending 0x21e8cf0
 void AiScoutUse::SetScoutUseType(const char * scoutUseType) {
     /* XP2 assembly
@@ -64,15 +55,6 @@ void AiScoutUse::Construct() {
     ::xp2::unimplemented(0x2221810);
 }
 
-// XP2 pending 0x2221850
-void AiScoutUse::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2221850: mov    DWORD PTR [rdi+0x10],esi
-    0x2221853: ret
-    */
-    ::xp2::unimplemented(0x2221850);
-}
-
 // XP2 pending 0x2278510
 // XP2 pending 0x2278540
 void AiScoutUse::Destruct() {
@@ -97,15 +79,6 @@ void AiScoutUse::Destruct() {
     0x227854d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2278510);
-}
-
-// XP2 pending 0x22a9a90
-void AiScoutUse::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22a9a90: mov    DWORD PTR [rdi+0x14],esi
-    0x22a9a93: ret
-    */
-    ::xp2::unimplemented(0x22a9a90);
 }
 
 // XP2 pending 0x231ab50

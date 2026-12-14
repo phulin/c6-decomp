@@ -59,15 +59,6 @@ void GovernorReplace::Construct() {
     ::xp2::unimplemented(0x22373d0);
 }
 
-// XP2 pending 0x2237430
-void GovernorReplace::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2237430: mov    DWORD PTR [rdi+0x10],esi
-    0x2237433: ret
-    */
-    ::xp2::unimplemented(0x2237430);
-}
-
 // XP2 pending 0x227cae0
 // XP2 pending 0x227cb10
 void GovernorReplace::Destruct() {
@@ -94,42 +85,6 @@ void GovernorReplace::Destruct() {
     0x227cb1d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227cae0);
-}
-
-// XP2 pending 0x2295ae0
-int32_t GovernorReplace::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2295ae0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2295ae3: ret
-    */
-    ::xp2::unimplemented(0x2295ae0);
-}
-
-// XP2 pending 0x2295b00
-void GovernorReplace::SetBaseGovernorReference(const GameCore::Definition::Governor * baseGovernorReference) {
-    /* XP2 assembly
-    0x2295b00: mov    QWORD PTR [rdi+0x28],rsi
-    0x2295b04: ret
-    */
-    ::xp2::unimplemented(0x2295b00);
-}
-
-// XP2 pending 0x2295b30
-void GovernorReplace::SetReplacementGovernorReference(const GameCore::Definition::Governor * replacementGovernorReference) {
-    /* XP2 assembly
-    0x2295b30: mov    QWORD PTR [rdi+0x30],rsi
-    0x2295b34: ret
-    */
-    ::xp2::unimplemented(0x2295b30);
-}
-
-// XP2 pending 0x22d74f0
-void GovernorReplace::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d74f0: mov    DWORD PTR [rdi+0x14],esi
-    0x22d74f3: ret
-    */
-    ::xp2::unimplemented(0x22d74f0);
 }
 
 // XP2 pending 0x231c6c0

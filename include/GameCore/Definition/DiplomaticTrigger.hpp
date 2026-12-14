@@ -10,24 +10,25 @@ namespace GameCore::Definition {
 
 class DiplomaticTrigger : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x2096d50
-    uint32_t GetCollectionIndex() const;
-    // XP2 declaration 0x2097240
-    const GameCore::Definition::DiplomaticStateReferenceCollection & GetRequiredStateCollection() const;
+    // Linux XP2 RVA 0x228ca70
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x222d440
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x2096d50
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22c04f0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22c0a10
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TriggerTypeHash; }
+    // Linux XP2 RVA 0x2097240
+    [[nodiscard]] const DiplomaticStateReferenceCollection& GetRequiredStateCollection() const { return m_RequiredStateCollection; }
+    // Linux XP2 RVA 0x228ca90
+    void SetRequiredStateCollection(DiplomaticStateReferenceCollection&& requiredStateCollection) { m_RequiredStateCollection = std::move(requiredStateCollection); }
+
     // XP2 declaration 0x21f3c00
     void SetTriggerType(const char * triggerType);
     DiplomaticTrigger();
-    // XP2 declaration 0x222d440
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~DiplomaticTrigger();
-    // XP2 declaration 0x228ca70
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x228ca90
-    void SetRequiredStateCollection(GameCore::Definition::DiplomaticStateReferenceCollection && requiredStateCollection);
-    // XP2 declaration 0x22c04f0
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22c0a10
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231b910
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231b940

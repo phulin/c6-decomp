@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x210d550
-uint32_t SavingType::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x210d550: mov    eax,DWORD PTR [rdi+0x14]
-    0x210d553: ret
-    */
-    xp2::unimplemented(0x210d550);
-}
-
-// XP2 pending 0x210d560
-int32_t SavingType::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x210d560: mov    eax,DWORD PTR [rdi+0x10]
-    0x210d563: ret
-    */
-    xp2::unimplemented(0x210d560);
-}
-
 // XP2 pending 0x2216ec0
 void SavingType::SetSavingType(const char * savingType) {
     /* XP2 assembly
@@ -50,36 +32,9 @@ void SavingType::SetSavingType(const char * savingType) {
 // Linux XP2 RVA 0x226dbc0
 SavingType::SavingType() = default;
 
-// XP2 pending 0x226dc00
-void SavingType::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226dc00: mov    DWORD PTR [rdi+0x10],esi
-    0x226dc03: ret
-    */
-    xp2::unimplemented(0x226dc00);
-}
-
 // Linux XP2 RVA 0x2280170
 // Linux XP2 RVA 0x22801a0
 SavingType::~SavingType() = default;
-
-// XP2 pending 0x23020d0
-void SavingType::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x23020d0: mov    DWORD PTR [rdi+0x14],esi
-    0x23020d3: ret
-    */
-    xp2::unimplemented(0x23020d0);
-}
-
-// XP2 pending 0x23025f0
-uint32_t SavingType::GetTypeHash() const {
-    /* XP2 assembly
-    0x23025f0: mov    eax,DWORD PTR [rdi+0x18]
-    0x23025f3: ret
-    */
-    xp2::unimplemented(0x23025f0);
-}
 
 // XP2 pending 0x231e1c0
 void SavingType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

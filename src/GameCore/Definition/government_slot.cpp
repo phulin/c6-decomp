@@ -74,27 +74,6 @@ void GovernmentSlot::Construct() {
     ::xp2::unimplemented(0x2236350);
 }
 
-// XP2 pending 0x22363b0
-void GovernmentSlot::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22363b0: mov    DWORD PTR [rdi+0x10],esi
-    0x22363b3: ret
-    */
-    ::xp2::unimplemented(0x22363b0);
-}
-
-// XP2 pending 0x22363c0
-void GovernmentSlot::SetIsAllowsAnyPolicy(bool allowsAnyPolicy) {
-    /* XP2 assembly
-    0x22363c0: mov    al,BYTE PTR [rdi+0x30]
-    0x22363c3: and    al,0xfe
-    0x22363c5: or     al,sil
-    0x22363c8: mov    BYTE PTR [rdi+0x30],al
-    0x22363cb: ret
-    */
-    ::xp2::unimplemented(0x22363c0);
-}
-
 // XP2 pending 0x227c600
 // XP2 pending 0x227c630
 void GovernmentSlot::Destruct() {
@@ -121,24 +100,6 @@ void GovernmentSlot::Destruct() {
     0x227c63d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227c600);
-}
-
-// XP2 pending 0x2294ee0
-int32_t GovernmentSlot::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2294ee0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2294ee3: ret
-    */
-    ::xp2::unimplemented(0x2294ee0);
-}
-
-// XP2 pending 0x22d3030
-void GovernmentSlot::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d3030: mov    DWORD PTR [rdi+0x14],esi
-    0x22d3033: ret
-    */
-    ::xp2::unimplemented(0x22d3030);
 }
 
 // XP2 pending 0x231c430

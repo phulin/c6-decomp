@@ -223,49 +223,6 @@ void GreatPersonClass::Construct() {
     ::xp2::unimplemented(0x22376a0);
 }
 
-// XP2 pending 0x22377b0
-void GreatPersonClass::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22377b0: mov    DWORD PTR [rdi+0x10],esi
-    0x22377b3: ret
-    */
-    ::xp2::unimplemented(0x22377b0);
-}
-
-// XP2 pending 0x22377c0
-void GreatPersonClass::SetIsAvailableInTimeline(bool availableInTimeline) {
-    /* XP2 assembly
-    0x22377c0: mov    al,BYTE PTR [rdi+0x68]
-    0x22377c3: and    al,0xfe
-    0x22377c5: or     al,sil
-    0x22377c8: mov    BYTE PTR [rdi+0x68],al
-    0x22377cb: ret
-    */
-    ::xp2::unimplemented(0x22377c0);
-}
-
-// XP2 pending 0x22377d0
-void GreatPersonClass::SetIsGenerateDuplicateIndividuals(bool generateDuplicateIndividuals) {
-    /* XP2 assembly
-    0x22377d0: mov    al,BYTE PTR [rdi+0x68]
-    0x22377d3: add    sil,sil
-    0x22377d6: and    al,0xfd
-    0x22377d8: or     al,sil
-    0x22377db: mov    BYTE PTR [rdi+0x68],al
-    0x22377de: ret
-    */
-    ::xp2::unimplemented(0x22377d0);
-}
-
-// XP2 pending 0x22377e0
-void GreatPersonClass::SetMaxPlayerInstances(const ::xp2::Type<"GameCore::Optional<int>"> & maxPlayerInstances) {
-    /* XP2 assembly
-    0x22377e0: add    rdi,0x20
-    0x22377e4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x22377e0);
-}
-
 // XP2 pending 0x227cb90
 // XP2 pending 0x227cc00
 void GreatPersonClass::Destruct() {
@@ -304,60 +261,6 @@ void GreatPersonClass::Destruct() {
     0x227cc0d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227cb90);
-}
-
-// XP2 pending 0x2287690
-int32_t GreatPersonClass::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2287690: mov    eax,DWORD PTR [rdi+0x10]
-    0x2287693: ret
-    */
-    ::xp2::unimplemented(0x2287690);
-}
-
-// XP2 pending 0x2295b80
-void GreatPersonClass::SetDistrictReference(const GameCore::Definition::District * districtReference) {
-    /* XP2 assembly
-    0x2295b80: mov    QWORD PTR [rdi+0x70],rsi
-    0x2295b84: ret
-    */
-    ::xp2::unimplemented(0x2295b80);
-}
-
-// XP2 pending 0x2295e60
-void GreatPersonClass::SetExclusionReference(GameCore::Definition::ExcludedGreatPersonClassReferenceCollection && exclusionReference) {
-    /* XP2 assembly
-    0x2295e60: add    rdi,0x78
-    0x2295e64: jmp    1e38fe0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ExcludedGreatPersonClass>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ExcludedGreatPersonClass>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2295e60);
-}
-
-// XP2 pending 0x2295f20
-void GreatPersonClass::SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference) {
-    /* XP2 assembly
-    0x2295f20: mov    QWORD PTR [rdi+0x90],rsi
-    0x2295f27: ret
-    */
-    ::xp2::unimplemented(0x2295f20);
-}
-
-// XP2 pending 0x2295f50
-void GreatPersonClass::SetUnitReference(const GameCore::Definition::Unit * unitReference) {
-    /* XP2 assembly
-    0x2295f50: mov    QWORD PTR [rdi+0x98],rsi
-    0x2295f57: ret
-    */
-    ::xp2::unimplemented(0x2295f50);
-}
-
-// XP2 pending 0x22d7810
-void GreatPersonClass::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d7810: mov    DWORD PTR [rdi+0x14],esi
-    0x22d7813: ret
-    */
-    ::xp2::unimplemented(0x22d7810);
 }
 
 // XP2 pending 0x231c6d0

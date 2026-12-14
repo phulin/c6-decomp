@@ -89,15 +89,6 @@ void RandomEvent_DamagedUnit::Construct() {
     ::xp2::unimplemented(0x2245d10);
 }
 
-// XP2 pending 0x2245d70
-void RandomEvent_DamagedUnit::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2245d70: mov    DWORD PTR [rdi+0x10],esi
-    0x2245d73: ret
-    */
-    ::xp2::unimplemented(0x2245d70);
-}
-
 // XP2 pending 0x227f5e0
 // XP2 pending 0x227f610
 void RandomEvent_DamagedUnit::Destruct() {
@@ -124,15 +115,6 @@ void RandomEvent_DamagedUnit::Destruct() {
     0x227f61d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f5e0);
-}
-
-// XP2 pending 0x22f9340
-void RandomEvent_DamagedUnit::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f9340: mov    DWORD PTR [rdi+0x14],esi
-    0x22f9343: ret
-    */
-    ::xp2::unimplemented(0x22f9340);
 }
 
 // XP2 pending 0x231da50

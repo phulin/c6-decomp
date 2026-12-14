@@ -32,45 +32,9 @@ void BehaviorTree::SetTreeName(const char * treeName) {
 // Linux XP2 RVA 0x2222d90
 BehaviorTree::BehaviorTree() = default;
 
-// XP2 pending 0x2222de0
-void BehaviorTree::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2222de0: mov    DWORD PTR [rdi+0x10],esi
-    0x2222de3: ret
-    */
-    xp2::unimplemented(0x2222de0);
-}
-
 // Linux XP2 RVA 0x2278b40
 // Linux XP2 RVA 0x2278b70
 BehaviorTree::~BehaviorTree() = default;
-
-// XP2 pending 0x2283d30
-int32_t BehaviorTree::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2283d30: mov    eax,DWORD PTR [rdi+0x10]
-    0x2283d33: ret
-    */
-    xp2::unimplemented(0x2283d30);
-}
-
-// XP2 pending 0x2283fb0
-void BehaviorTree::SetTriggerCollection(GameCore::Definition::TriggeredBehaviorTreeReferenceCollection && triggerCollection) {
-    /* XP2 assembly
-    0x2283fb0: add    rdi,0x28
-    0x2283fb4: jmp    1fa8100 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TriggeredBehaviorTree>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TriggeredBehaviorTree>&&)@plt>
-    */
-    xp2::unimplemented(0x2283fb0);
-}
-
-// XP2 pending 0x22ae560
-void BehaviorTree::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ae560: mov    DWORD PTR [rdi+0x14],esi
-    0x22ae563: ret
-    */
-    xp2::unimplemented(0x22ae560);
-}
 
 // XP2 pending 0x231ae60
 void BehaviorTree::ResolveProperties(Database::IDatabaseQuery1 * db) {
@@ -80,15 +44,6 @@ void BehaviorTree::ResolveProperties(Database::IDatabaseQuery1 * db) {
     xp2::unimplemented(0x231ae60);
 }
 
-// XP2 pending 0x26e22a0
-uint32_t BehaviorTree::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x26e22a0: mov    eax,DWORD PTR [rdi+0x14]
-    0x26e22a3: ret
-    */
-    xp2::unimplemented(0x26e22a0);
-}
-
 // XP2 pending 0x26e22b0
 const char * BehaviorTree::GetTreeName() const {
     /* XP2 assembly
@@ -96,15 +51,6 @@ const char * BehaviorTree::GetTreeName() const {
     0x26e22b4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     xp2::unimplemented(0x26e22b0);
-}
-
-// XP2 pending 0x26e38f0
-uint32_t BehaviorTree::GetTreeNameHash() const {
-    /* XP2 assembly
-    0x26e38f0: mov    eax,DWORD PTR [rdi+0x18]
-    0x26e38f3: ret
-    */
-    xp2::unimplemented(0x26e38f0);
 }
 
 } // namespace GameCore::Definition

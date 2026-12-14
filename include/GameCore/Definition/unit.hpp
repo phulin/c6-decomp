@@ -8,6 +8,173 @@
 namespace GameCore::Definition {
 class Unit : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_PurchaseYieldHash{};
+    std::int32_t m_BaseMoves{};
+    std::int32_t m_BuildCharges{};
+    std::int32_t m_InitialLevel{};
+    bool m_FoundReligion{};
+    bool m_IgnoreMoves{};
+    bool m_ImmediatelyName{};
+    bool m_MakeTradeRoute{};
+    bool m_Spy{};
+    bool m_WMDCapable{};
+    UnitAiInfoReferenceCollection m_AiInfoCollection{};
+    UnitUpgradeReferenceCollection m_BaseUnitCollection{};
+    BonusMinorStartingUnitReferenceCollection m_BonusMinorStartingUnitCollection{};
+    MajorStartingUnitReferenceCollection m_MajorStartingUnitCollection{};
+    const PseudoYield* m_PseudoYieldReference{};
+    const Yield* m_YieldReference{};
+
+    // Linux XP2 RVA 0x2114a70
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x22736f0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x230f6e0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2273700
+    void SetAirSlots(std::int32_t airSlots) { m_AirSlots = airSlots; }
+    // Linux XP2 RVA 0x2273710
+    void SetIsAllowBarbarians(bool allowBarbarians) { m_AllowBarbarians = allowBarbarians; }
+    // Linux XP2 RVA 0x2273730
+    void SetAntiAirCombat(std::int32_t antiAirCombat) { m_AntiAirCombat = antiAirCombat; }
+    // Linux XP2 RVA 0x2273740
+    void SetBaseMoves(std::int32_t baseMoves) { m_BaseMoves = baseMoves; }
+    // Linux XP2 RVA 0x2273750
+    void SetBaseSightRange(std::int32_t baseSightRange) { m_BaseSightRange = baseSightRange; }
+    // Linux XP2 RVA 0x2273760
+    void SetBombard(std::int32_t bombard) { m_Bombard = bombard; }
+    // Linux XP2 RVA 0x2273770
+    void SetBuildCharges(std::int32_t buildCharges) { m_BuildCharges = buildCharges; }
+    // Linux XP2 RVA 0x2273780
+    void SetIsCanCapture(bool canCapture) { m_CanCapture = canCapture; }
+    // Linux XP2 RVA 0x22737a0
+    void SetIsCanEarnExperience(bool canEarnExperience) { m_CanEarnExperience = canEarnExperience; }
+    // Linux XP2 RVA 0x22737c0
+    void SetIsCanRetreatWhenCaptured(bool canRetreatWhenCaptured) { m_CanRetreatWhenCaptured = canRetreatWhenCaptured; }
+    // Linux XP2 RVA 0x22737e0
+    void SetIsCanTargetAir(bool canTargetAir) { m_CanTargetAir = canTargetAir; }
+    // Linux XP2 RVA 0x2273800
+    void SetIsCanTrain(bool canTrain) { m_CanTrain = canTrain; }
+    // Linux XP2 RVA 0x2273820
+    void SetCombat(std::int32_t combat) { m_Combat = combat; }
+    // Linux XP2 RVA 0x2273830
+    void SetCost(std::int32_t cost) { m_Cost = cost; }
+    // Linux XP2 RVA 0x2273840
+    void SetCostProgressionParam1(std::int32_t costProgressionParam1) { m_CostProgressionParam1 = costProgressionParam1; }
+    // Linux XP2 RVA 0x2273850
+    void SetDisasterCharges(std::int32_t disasterCharges) { m_DisasterCharges = disasterCharges; }
+    // Linux XP2 RVA 0x2273860
+    void SetIsEnabledByReligion(bool enabledByReligion) { m_EnabledByReligion = enabledByReligion; }
+    // Linux XP2 RVA 0x22738a0
+    void SetIsExtractsArtifacts(bool extractsArtifacts) { m_ExtractsArtifacts = extractsArtifacts; }
+    // Linux XP2 RVA 0x22738c0
+    void SetIsFoundCity(bool foundCity) { m_FoundCity = foundCity; }
+    // Linux XP2 RVA 0x22738e0
+    void SetIsFoundReligion(bool foundReligion) { m_FoundReligion = foundReligion; }
+    // Linux XP2 RVA 0x2273900
+    void SetIsIgnoreMoves(bool ignoreMoves) { m_IgnoreMoves = ignoreMoves; }
+    // Linux XP2 RVA 0x2d8ce50
+    [[nodiscard]] bool IsImmediatelyName() const { return m_ImmediatelyName; }
+    // Linux XP2 RVA 0x2273920
+    void SetIsImmediatelyName(bool immediatelyName) { m_ImmediatelyName = immediatelyName; }
+    // Linux XP2 RVA 0x2273940
+    void SetInitialLevel(std::int32_t initialLevel) { m_InitialLevel = initialLevel; }
+    // Linux XP2 RVA 0x2273970
+    void SetMaintenance(std::int32_t maintenance) { m_Maintenance = maintenance; }
+    // Linux XP2 RVA 0x2273980
+    void SetIsMakeTradeRoute(bool makeTradeRoute) { m_MakeTradeRoute = makeTradeRoute; }
+    // Linux XP2 RVA 0x22739a0
+    void SetIsMustPurchase(bool mustPurchase) { m_MustPurchase = mustPurchase; }
+    // Linux XP2 RVA 0x22739c0
+    void SetNumRandomChoices(std::int32_t numRandomChoices) { m_NumRandomChoices = numRandomChoices; }
+    // Linux XP2 RVA 0x22739d0
+    void SetParkCharges(std::int32_t parkCharges) { m_ParkCharges = parkCharges; }
+    // Linux XP2 RVA 0x22739e0
+    void SetPopulationCost(const std::optional<std::int32_t>& populationCost) { m_PopulationCost = populationCost; }
+    // Linux XP2 RVA 0x22739f0
+    void SetPrereqPopulation(const std::optional<std::int32_t>& prereqPopulation) { m_PrereqPopulation = prereqPopulation; }
+    // Linux XP2 RVA 0x200dd30
+    [[nodiscard]] std::uint32_t GetPurchaseYieldHash() const { return m_PurchaseYieldHash; }
+    // Linux XP2 RVA 0x2273a00
+    void SetRange(std::int32_t range) { m_Range = range; }
+    // Linux XP2 RVA 0x2273a10
+    void SetRangedCombat(std::int32_t rangedCombat) { m_RangedCombat = rangedCombat; }
+    // Linux XP2 RVA 0x2273a20
+    void SetReligionEvictPercent(std::int32_t religionEvictPercent) { m_ReligionEvictPercent = religionEvictPercent; }
+    // Linux XP2 RVA 0x2273a30
+    void SetReligiousHealCharges(std::int32_t religiousHealCharges) { m_ReligiousHealCharges = religiousHealCharges; }
+    // Linux XP2 RVA 0x2273a40
+    void SetReligiousStrength(std::int32_t religiousStrength) { m_ReligiousStrength = religiousStrength; }
+    // Linux XP2 RVA 0x2273a50
+    void SetIsRequiresInquisition(bool requiresInquisition) { m_RequiresInquisition = requiresInquisition; }
+    // Linux XP2 RVA 0x2273a70
+    void SetSpreadCharges(std::int32_t spreadCharges) { m_SpreadCharges = spreadCharges; }
+    // Linux XP2 RVA 0x2273a80
+    void SetIsSpy(bool spy) { m_Spy = spy; }
+    // Linux XP2 RVA 0x2273aa0
+    void SetIsStackable(bool stackable) { m_Stackable = stackable; }
+    // Linux XP2 RVA 0x2273ac0
+    void SetIsTeamVisibility(bool teamVisibility) { m_TeamVisibility = teamVisibility; }
+    // Linux XP2 RVA 0x2273ae0
+    void SetIsTrackReligion(bool trackReligion) { m_TrackReligion = trackReligion; }
+    // Linux XP2 RVA 0x2273b00
+    void SetIsUseMaxMeleeTrainedStrength(bool useMaxMeleeTrainedStrength) { m_UseMaxMeleeTrainedStrength = useMaxMeleeTrainedStrength; }
+    // Linux XP2 RVA 0x21d64f0
+    [[nodiscard]] bool IsWMDCapable() const { return m_WMDCapable; }
+    // Linux XP2 RVA 0x2273b20
+    void SetIsWMDCapable(bool wMDCapable) { m_WMDCapable = wMDCapable; }
+    // Linux XP2 RVA 0x2273b40
+    void SetIsZoneOfControl(bool zoneOfControl) { m_ZoneOfControl = zoneOfControl; }
+    // Linux XP2 RVA 0x2166960
+    [[nodiscard]] const UnitAiInfoReferenceCollection& GetAiInfoCollection() const { return m_AiInfoCollection; }
+    // Linux XP2 RVA 0x2323b40
+    void SetAiInfoCollection(UnitAiInfoReferenceCollection&& aiInfoCollection) { m_AiInfoCollection = std::move(aiInfoCollection); }
+    // Linux XP2 RVA 0x21d55e0
+    [[nodiscard]] const UnitUpgradeReferenceCollection& GetBaseUnitCollection() const { return m_BaseUnitCollection; }
+    // Linux XP2 RVA 0x2323ec0
+    void SetBaseUnitCollection(UnitUpgradeReferenceCollection&& baseUnitCollection) { m_BaseUnitCollection = std::move(baseUnitCollection); }
+    // Linux XP2 RVA 0x2323f80
+    void SetBonusMinorStartingUnitCollection(BonusMinorStartingUnitReferenceCollection&& bonusMinorStartingUnitCollection) { m_BonusMinorStartingUnitCollection = std::move(bonusMinorStartingUnitCollection); }
+    // Linux XP2 RVA 0x2324270
+    void SetCaptureCollection(UnitCaptureReferenceCollection&& captureCollection) { m_CaptureCollection = std::move(captureCollection); }
+    // Linux XP2 RVA 0x2324330
+    void SetMajorStartingUnitCollection(MajorStartingUnitReferenceCollection&& majorStartingUnitCollection) { m_MajorStartingUnitCollection = std::move(majorStartingUnitCollection); }
+    // Linux XP2 RVA 0x2324360
+    void SetMandatoryObsoleteCivicReference(const Civic* mandatoryObsoleteCivicReference) { m_MandatoryObsoleteCivicReference = mandatoryObsoleteCivicReference; }
+    // Linux XP2 RVA 0x2324390
+    void SetMandatoryObsoleteTechReference(const Technology* mandatoryObsoleteTechReference) { m_MandatoryObsoleteTechReference = mandatoryObsoleteTechReference; }
+    // Linux XP2 RVA 0x23243c0
+    void SetObsoleteCivicReference(const Civic* obsoleteCivicReference) { m_ObsoleteCivicReference = obsoleteCivicReference; }
+    // Linux XP2 RVA 0x23243f0
+    void SetObsoleteTechReference(const Technology* obsoleteTechReference) { m_ObsoleteTechReference = obsoleteTechReference; }
+    // Linux XP2 RVA 0x2324420
+    void SetPrereqBuildingCollection(BuildingReferenceCollection&& prereqBuildingCollection) { m_PrereqBuildingCollection = std::move(prereqBuildingCollection); }
+    // Linux XP2 RVA 0x2324450
+    void SetPrereqCivicReference(const Civic* prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
+    // Linux XP2 RVA 0x2324480
+    void SetPrereqDistrictReference(const District* prereqDistrictReference) { m_PrereqDistrictReference = prereqDistrictReference; }
+    // Linux XP2 RVA 0x23244b0
+    void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+    // Linux XP2 RVA 0x23244e0
+    void SetPromotionClassReference(const UnitPromotionClass* promotionClassReference) { m_PromotionClassReference = promotionClassReference; }
+    // Linux XP2 RVA 0x1fe4c90
+    [[nodiscard]] const PseudoYield* GetPseudoYieldReference() const { return m_PseudoYieldReference; }
+    // Linux XP2 RVA 0x2324510
+    void SetPseudoYieldReference(const PseudoYield* pseudoYieldReference) { m_PseudoYieldReference = pseudoYieldReference; }
+    // Linux XP2 RVA 0x2324800
+    void SetReplacedByCollection(UnitReplaceReferenceCollection&& replacedByCollection) { m_ReplacedByCollection = std::move(replacedByCollection); }
+    // Linux XP2 RVA 0x23248c0
+    void SetReplacesCollection(UnitReplaceReferenceCollection&& replacesCollection) { m_ReplacesCollection = std::move(replacesCollection); }
+    // Linux XP2 RVA 0x23248f0
+    void SetStrategicResourceReference(const Resource* strategicResourceReference) { m_StrategicResourceReference = strategicResourceReference; }
+    // Linux XP2 RVA 0x2324920
+    void SetTraitReference(const Trait* traitReference) { m_TraitReference = traitReference; }
+    // Linux XP2 RVA 0x2324950
+    void SetUpgradeUnitCollection(UnitUpgradeReferenceCollection&& upgradeUnitCollection) { m_UpgradeUnitCollection = std::move(upgradeUnitCollection); }
+    // Linux XP2 RVA 0x2324980
+    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+
     std::optional<std::int32_t> m_PopulationCost{};
     bool m_AllowBarbarians{};
 
@@ -207,19 +374,6 @@ public:
     // Linux XP2 RVA 0x1fe5a70
     [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
 
-public:
-    // XP2 declaration 0x1fe4c90
-    const GameCore::Definition::PseudoYield * GetPseudoYieldReference() const;
-    // XP2 declaration 0x200dd30
-    uint32_t GetPurchaseYieldHash() const;
-    // XP2 declaration 0x2114a70
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2166960
-    const GameCore::Definition::UnitAiInfoReferenceCollection & GetAiInfoCollection() const;
-    // XP2 declaration 0x21d55e0
-    const GameCore::Definition::UnitUpgradeReferenceCollection & GetBaseUnitCollection() const;
-    // XP2 declaration 0x21d64f0
-    bool IsWMDCapable() const;
     // XP2 declaration 0x221af40
     void SetAdvisorType(const char * advisorType);
     // XP2 declaration 0x221afb0
@@ -264,150 +418,12 @@ public:
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x2273330
     static void Construct();
-    // XP2 declaration 0x22736f0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2273700
-    void SetAirSlots(int32_t airSlots);
-    // XP2 declaration 0x2273710
-    void SetIsAllowBarbarians(bool allowBarbarians);
-    // XP2 declaration 0x2273730
-    void SetAntiAirCombat(int32_t antiAirCombat);
-    // XP2 declaration 0x2273740
-    void SetBaseMoves(int32_t baseMoves);
-    // XP2 declaration 0x2273750
-    void SetBaseSightRange(int32_t baseSightRange);
-    // XP2 declaration 0x2273760
-    void SetBombard(int32_t bombard);
-    // XP2 declaration 0x2273770
-    void SetBuildCharges(int32_t buildCharges);
-    // XP2 declaration 0x2273780
-    void SetIsCanCapture(bool canCapture);
-    // XP2 declaration 0x22737a0
-    void SetIsCanEarnExperience(bool canEarnExperience);
-    // XP2 declaration 0x22737c0
-    void SetIsCanRetreatWhenCaptured(bool canRetreatWhenCaptured);
-    // XP2 declaration 0x22737e0
-    void SetIsCanTargetAir(bool canTargetAir);
-    // XP2 declaration 0x2273800
-    void SetIsCanTrain(bool canTrain);
-    // XP2 declaration 0x2273820
-    void SetCombat(int32_t combat);
-    // XP2 declaration 0x2273830
-    void SetCost(int32_t cost);
-    // XP2 declaration 0x2273840
-    void SetCostProgressionParam1(int32_t costProgressionParam1);
-    // XP2 declaration 0x2273850
-    void SetDisasterCharges(int32_t disasterCharges);
-    // XP2 declaration 0x2273860
-    void SetIsEnabledByReligion(bool enabledByReligion);
-    // XP2 declaration 0x22738a0
-    void SetIsExtractsArtifacts(bool extractsArtifacts);
-    // XP2 declaration 0x22738c0
-    void SetIsFoundCity(bool foundCity);
-    // XP2 declaration 0x22738e0
-    void SetIsFoundReligion(bool foundReligion);
-    // XP2 declaration 0x2273900
-    void SetIsIgnoreMoves(bool ignoreMoves);
-    // XP2 declaration 0x2273920
-    void SetIsImmediatelyName(bool immediatelyName);
-    // XP2 declaration 0x2273940
-    void SetInitialLevel(int32_t initialLevel);
-    // XP2 declaration 0x2273970
-    void SetMaintenance(int32_t maintenance);
-    // XP2 declaration 0x2273980
-    void SetIsMakeTradeRoute(bool makeTradeRoute);
-    // XP2 declaration 0x22739a0
-    void SetIsMustPurchase(bool mustPurchase);
-    // XP2 declaration 0x22739c0
-    void SetNumRandomChoices(int32_t numRandomChoices);
-    // XP2 declaration 0x22739d0
-    void SetParkCharges(int32_t parkCharges);
-    // XP2 declaration 0x22739e0
-    // DWARF: void SetPopulationCost(const GameCore::Optional<int> & populationCost);
-    void SetPopulationCost(const ::xp2::Type<"GameCore::Optional<int>"> & populationCost);
-    // XP2 declaration 0x22739f0
-    // DWARF: void SetPrereqPopulation(const GameCore::Optional<int> & prereqPopulation);
-    void SetPrereqPopulation(const ::xp2::Type<"GameCore::Optional<int>"> & prereqPopulation);
-    // XP2 declaration 0x2273a00
-    void SetRange(int32_t range);
-    // XP2 declaration 0x2273a10
-    void SetRangedCombat(int32_t rangedCombat);
-    // XP2 declaration 0x2273a20
-    void SetReligionEvictPercent(int32_t religionEvictPercent);
-    // XP2 declaration 0x2273a30
-    void SetReligiousHealCharges(int32_t religiousHealCharges);
-    // XP2 declaration 0x2273a40
-    void SetReligiousStrength(int32_t religiousStrength);
-    // XP2 declaration 0x2273a50
-    void SetIsRequiresInquisition(bool requiresInquisition);
-    // XP2 declaration 0x2273a70
-    void SetSpreadCharges(int32_t spreadCharges);
-    // XP2 declaration 0x2273a80
-    void SetIsSpy(bool spy);
-    // XP2 declaration 0x2273aa0
-    void SetIsStackable(bool stackable);
-    // XP2 declaration 0x2273ac0
-    void SetIsTeamVisibility(bool teamVisibility);
-    // XP2 declaration 0x2273ae0
-    void SetIsTrackReligion(bool trackReligion);
-    // XP2 declaration 0x2273b00
-    void SetIsUseMaxMeleeTrainedStrength(bool useMaxMeleeTrainedStrength);
-    // XP2 declaration 0x2273b20
-    void SetIsWMDCapable(bool wMDCapable);
-    // XP2 declaration 0x2273b40
-    void SetIsZoneOfControl(bool zoneOfControl);
     // XP2 declaration 0x22811d0
     // XP2 declaration 0x2281360
     void Destruct();
-    // XP2 declaration 0x230f6e0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231eca0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x2323b40
-    void SetAiInfoCollection(GameCore::Definition::UnitAiInfoReferenceCollection && aiInfoCollection);
-    // XP2 declaration 0x2323ec0
-    void SetBaseUnitCollection(GameCore::Definition::UnitUpgradeReferenceCollection && baseUnitCollection);
-    // XP2 declaration 0x2323f80
-    void SetBonusMinorStartingUnitCollection(GameCore::Definition::BonusMinorStartingUnitReferenceCollection && bonusMinorStartingUnitCollection);
-    // XP2 declaration 0x2324270
-    void SetCaptureCollection(GameCore::Definition::UnitCaptureReferenceCollection && captureCollection);
-    // XP2 declaration 0x2324330
-    void SetMajorStartingUnitCollection(GameCore::Definition::MajorStartingUnitReferenceCollection && majorStartingUnitCollection);
-    // XP2 declaration 0x2324360
-    void SetMandatoryObsoleteCivicReference(const GameCore::Definition::Civic * mandatoryObsoleteCivicReference);
-    // XP2 declaration 0x2324390
-    void SetMandatoryObsoleteTechReference(const GameCore::Definition::Technology * mandatoryObsoleteTechReference);
-    // XP2 declaration 0x23243c0
-    void SetObsoleteCivicReference(const GameCore::Definition::Civic * obsoleteCivicReference);
-    // XP2 declaration 0x23243f0
-    void SetObsoleteTechReference(const GameCore::Definition::Technology * obsoleteTechReference);
-    // XP2 declaration 0x2324420
-    void SetPrereqBuildingCollection(GameCore::Definition::BuildingReferenceCollection && prereqBuildingCollection);
-    // XP2 declaration 0x2324450
-    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x2324480
-    void SetPrereqDistrictReference(const GameCore::Definition::District * prereqDistrictReference);
-    // XP2 declaration 0x23244b0
-    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x23244e0
-    void SetPromotionClassReference(const GameCore::Definition::UnitPromotionClass * promotionClassReference);
-    // XP2 declaration 0x2324510
-    void SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference);
-    // XP2 declaration 0x2324800
-    void SetReplacedByCollection(GameCore::Definition::UnitReplaceReferenceCollection && replacedByCollection);
-    // XP2 declaration 0x23248c0
-    void SetReplacesCollection(GameCore::Definition::UnitReplaceReferenceCollection && replacesCollection);
-    // XP2 declaration 0x23248f0
-    void SetStrategicResourceReference(const GameCore::Definition::Resource * strategicResourceReference);
-    // XP2 declaration 0x2324920
-    void SetTraitReference(const GameCore::Definition::Trait * traitReference);
-    // XP2 declaration 0x2324950
-    void SetUpgradeUnitCollection(GameCore::Definition::UnitUpgradeReferenceCollection && upgradeUnitCollection);
-    // XP2 declaration 0x2324980
-    void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
     // XP2 declaration 0x29c75d0
     const char * GetTraitType() const;
-    // XP2 declaration 0x2d8ce50
-    bool IsImmediatelyName() const;
 };
 }

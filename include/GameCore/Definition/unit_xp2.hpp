@@ -8,6 +8,40 @@
 namespace GameCore::Definition {
 class Unit_XP2 : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    bool m_CanCauseDisasters{};
+    bool m_CanSacrificeUnits{};
+
+    // Linux XP2 RVA 0x23257e0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2277480
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x2311540
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x26da270
+    [[nodiscard]] bool IsCanCauseDisasters() const { return m_CanCauseDisasters; }
+    // Linux XP2 RVA 0x2277490
+    void SetIsCanCauseDisasters(bool canCauseDisasters) { m_CanCauseDisasters = canCauseDisasters; }
+    // Linux XP2 RVA 0x22774a0
+    void SetIsCanEarnExperience(bool canEarnExperience) { m_CanEarnExperience = canEarnExperience; }
+    // Linux XP2 RVA 0x22774b0
+    void SetIsCanFormMilitaryFormation(bool canFormMilitaryFormation) { m_CanFormMilitaryFormation = canFormMilitaryFormation; }
+    // Linux XP2 RVA 0x22774c0
+    void SetIsCanSacrificeUnits(bool canSacrificeUnits) { m_CanSacrificeUnits = canSacrificeUnits; }
+    // Linux XP2 RVA 0x22774d0
+    void SetIsMajorCivOnly(bool majorCivOnly) { m_MajorCivOnly = majorCivOnly; }
+    // Linux XP2 RVA 0x22774e0
+    void SetResourceCost(std::int32_t resourceCost) { m_ResourceCost = resourceCost; }
+    // Linux XP2 RVA 0x22774f0
+    void SetResourceMaintenanceAmount(std::int32_t resourceMaintenanceAmount) { m_ResourceMaintenanceAmount = resourceMaintenanceAmount; }
+    // Linux XP2 RVA 0x2277500
+    void SetTourismBomb(std::int32_t tourismBomb) { m_TourismBomb = tourismBomb; }
+    // Linux XP2 RVA 0x2277510
+    void SetIsTourismBombPossible(bool tourismBombPossible) { m_TourismBombPossible = tourismBombPossible; }
+    // Linux XP2 RVA 0x2325800
+    void SetResourceReference(const Resource* resourceReference) { m_ResourceReference = resourceReference; }
+
     std::optional<std::string> m_ResourceMaintenanceType{};
     bool m_TourismBombPossible{};
     bool m_MajorCivOnly{};
@@ -45,47 +79,18 @@ public:
     // Linux XP2 RVA 0x21c15e0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_UnitTypeHash; }
 
-public:
     // XP2 declaration 0x221e960
     void SetResourceMaintenanceType(const char * resourceMaintenanceType);
     // XP2 declaration 0x221e9e0
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x2277420
     static void Construct();
-    // XP2 declaration 0x2277480
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2277490
-    void SetIsCanCauseDisasters(bool canCauseDisasters);
-    // XP2 declaration 0x22774a0
-    void SetIsCanEarnExperience(bool canEarnExperience);
-    // XP2 declaration 0x22774b0
-    void SetIsCanFormMilitaryFormation(bool canFormMilitaryFormation);
-    // XP2 declaration 0x22774c0
-    void SetIsCanSacrificeUnits(bool canSacrificeUnits);
-    // XP2 declaration 0x22774d0
-    void SetIsMajorCivOnly(bool majorCivOnly);
-    // XP2 declaration 0x22774e0
-    void SetResourceCost(int32_t resourceCost);
-    // XP2 declaration 0x22774f0
-    void SetResourceMaintenanceAmount(int32_t resourceMaintenanceAmount);
-    // XP2 declaration 0x2277500
-    void SetTourismBomb(int32_t tourismBomb);
-    // XP2 declaration 0x2277510
-    void SetIsTourismBombPossible(bool tourismBombPossible);
     // XP2 declaration 0x2281be0
     // XP2 declaration 0x2281c10
     void Destruct();
-    // XP2 declaration 0x2311540
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231ee10
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231ee40
     const char * GetTypeName() const;
-    // XP2 declaration 0x23257e0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2325800
-    void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
-    // XP2 declaration 0x26da270
-    bool IsCanCauseDisasters() const;
 };
 }

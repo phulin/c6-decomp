@@ -137,15 +137,6 @@ void EmergencyBuff::Construct() {
     ::xp2::unimplemented(0x2231980);
 }
 
-// XP2 pending 0x2231a00
-void EmergencyBuff::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2231a00: mov    DWORD PTR [rdi+0x10],esi
-    0x2231a03: ret
-    */
-    ::xp2::unimplemented(0x2231a00);
-}
-
 // XP2 pending 0x227b530
 // XP2 pending 0x227b570
 void EmergencyBuff::Destruct() {
@@ -174,33 +165,6 @@ void EmergencyBuff::Destruct() {
     0x227b57d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227b530);
-}
-
-// XP2 pending 0x228fd70
-int32_t EmergencyBuff::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228fd70: mov    eax,DWORD PTR [rdi+0x10]
-    0x228fd73: ret
-    */
-    ::xp2::unimplemented(0x228fd70);
-}
-
-// XP2 pending 0x2290c30
-void EmergencyBuff::SetEmergencyRef(const GameCore::Definition::EmergencyAlliance * emergencyRef) {
-    /* XP2 assembly
-    0x2290c30: mov    QWORD PTR [rdi+0x40],rsi
-    0x2290c34: ret
-    */
-    ::xp2::unimplemented(0x2290c30);
-}
-
-// XP2 pending 0x22c65e0
-void EmergencyBuff::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c65e0: mov    DWORD PTR [rdi+0x14],esi
-    0x22c65e3: ret
-    */
-    ::xp2::unimplemented(0x22c65e0);
 }
 
 // XP2 pending 0x231bc20

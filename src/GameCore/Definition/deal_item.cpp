@@ -97,27 +97,6 @@ void DealItem::Construct() {
     ::xp2::unimplemented(0x222b520);
 }
 
-// XP2 pending 0x222b5a0
-void DealItem::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222b5a0: mov    DWORD PTR [rdi+0x10],esi
-    0x222b5a3: ret
-    */
-    ::xp2::unimplemented(0x222b5a0);
-}
-
-// XP2 pending 0x222b5b0
-void DealItem::SetIsAllowDurationTrade(bool allowDurationTrade) {
-    /* XP2 assembly
-    0x222b5b0: mov    al,BYTE PTR [rdi+0x38]
-    0x222b5b3: and    al,0xfe
-    0x222b5b5: or     al,sil
-    0x222b5b8: mov    BYTE PTR [rdi+0x38],al
-    0x222b5bb: ret
-    */
-    ::xp2::unimplemented(0x222b5b0);
-}
-
 // XP2 pending 0x227a470
 // XP2 pending 0x227a4b0
 void DealItem::Destruct() {
@@ -146,15 +125,6 @@ void DealItem::Destruct() {
     0x227a4bd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227a470);
-}
-
-// XP2 pending 0x22bb2c0
-void DealItem::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22bb2c0: mov    DWORD PTR [rdi+0x14],esi
-    0x22bb2c3: ret
-    */
-    ::xp2::unimplemented(0x22bb2c0);
 }
 
 // XP2 pending 0x231b600

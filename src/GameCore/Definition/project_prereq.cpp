@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21d5fe0
-const GameCore::Definition::Project * ProjectPrereq::GetProjectReference() const {
-    /* XP2 assembly
-    0x21d5fe0: mov    rax,QWORD PTR [rdi+0x38]
-    0x21d5fe4: ret
-    */
-    ::xp2::unimplemented(0x21d5fe0);
-}
-
 // XP2 pending 0x2206700
 void ProjectPrereq::SetPrereqProjectType(const char * prereqProjectType) {
     /* XP2 assembly
@@ -68,24 +59,6 @@ void ProjectPrereq::Construct() {
     ::xp2::unimplemented(0x2242d60);
 }
 
-// XP2 pending 0x2242dc0
-void ProjectPrereq::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2242dc0: mov    DWORD PTR [rdi+0x10],esi
-    0x2242dc3: ret
-    */
-    ::xp2::unimplemented(0x2242dc0);
-}
-
-// XP2 pending 0x2242dd0
-void ProjectPrereq::SetMinimumPlayerInstances(int32_t minimumPlayerInstances) {
-    /* XP2 assembly
-    0x2242dd0: mov    DWORD PTR [rdi+0x18],esi
-    0x2242dd3: ret
-    */
-    ::xp2::unimplemented(0x2242dd0);
-}
-
 // XP2 pending 0x227ec50
 // XP2 pending 0x227ec80
 void ProjectPrereq::Destruct() {
@@ -112,42 +85,6 @@ void ProjectPrereq::Destruct() {
     0x227ec8d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227ec50);
-}
-
-// XP2 pending 0x229aca0
-int32_t ProjectPrereq::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229aca0: mov    eax,DWORD PTR [rdi+0x10]
-    0x229aca3: ret
-    */
-    ::xp2::unimplemented(0x229aca0);
-}
-
-// XP2 pending 0x229b810
-void ProjectPrereq::SetPrereqProjectReference(const GameCore::Definition::Project * prereqProjectReference) {
-    /* XP2 assembly
-    0x229b810: mov    QWORD PTR [rdi+0x30],rsi
-    0x229b814: ret
-    */
-    ::xp2::unimplemented(0x229b810);
-}
-
-// XP2 pending 0x229b840
-void ProjectPrereq::SetProjectReference(const GameCore::Definition::Project * projectReference) {
-    /* XP2 assembly
-    0x229b840: mov    QWORD PTR [rdi+0x38],rsi
-    0x229b844: ret
-    */
-    ::xp2::unimplemented(0x229b840);
-}
-
-// XP2 pending 0x22f3db0
-void ProjectPrereq::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f3db0: mov    DWORD PTR [rdi+0x14],esi
-    0x22f3db3: ret
-    */
-    ::xp2::unimplemented(0x22f3db0);
 }
 
 // XP2 pending 0x231d6d0

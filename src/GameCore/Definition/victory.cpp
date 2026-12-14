@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x206df30
-int32_t Victory::GetCriticalPercentage() const {
-    /* XP2 assembly
-    0x206df30: mov    eax,DWORD PTR [rdi+0x1c]
-    0x206df33: ret
-    */
-    ::xp2::unimplemented(0x206df30);
-}
-
-// XP2 pending 0x20a0f60
-uint32_t Victory::GetVictoryTypeHash() const {
-    /* XP2 assembly
-    0x20a0f60: mov    eax,DWORD PTR [rdi+0x18]
-    0x20a0f63: ret
-    */
-    ::xp2::unimplemented(0x20a0f60);
-}
-
 // XP2 pending 0x221ec10
 void Victory::SetBlurb(const char * blurb) {
     /* XP2 assembly
@@ -228,58 +210,6 @@ void Victory::Construct() {
     ::xp2::unimplemented(0x2277620);
 }
 
-// XP2 pending 0x2277700
-void Victory::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2277700: mov    DWORD PTR [rdi+0x10],esi
-    0x2277703: ret
-    */
-    ::xp2::unimplemented(0x2277700);
-}
-
-// XP2 pending 0x2277710
-void Victory::SetCriticalPercentage(int32_t criticalPercentage) {
-    /* XP2 assembly
-    0x2277710: mov    DWORD PTR [rdi+0x1c],esi
-    0x2277713: ret
-    */
-    ::xp2::unimplemented(0x2277710);
-}
-
-// XP2 pending 0x2277720
-void Victory::SetIsEnabledByDefault(bool enabledByDefault) {
-    /* XP2 assembly
-    0x2277720: mov    al,BYTE PTR [rdi+0x60]
-    0x2277723: and    al,0xfe
-    0x2277725: or     al,sil
-    0x2277728: mov    BYTE PTR [rdi+0x60],al
-    0x227772b: ret
-    */
-    ::xp2::unimplemented(0x2277720);
-}
-
-// XP2 pending 0x2277730
-void Victory::SetIsOneMoreTurn(const ::xp2::Type<"GameCore::Optional<bool>"> & oneMoreTurn) {
-    /* XP2 assembly
-    0x2277730: add    rdi,0x61
-    0x2277734: jmp    1eedc50 <GameCore::Optional<bool>::operator=(GameCore::Optional<bool> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2277730);
-}
-
-// XP2 pending 0x2277740
-void Victory::SetIsRequiresMultipleTeams(bool requiresMultipleTeams) {
-    /* XP2 assembly
-    0x2277740: mov    al,BYTE PTR [rdi+0x60]
-    0x2277743: add    sil,sil
-    0x2277746: and    al,0xfd
-    0x2277748: or     al,sil
-    0x227774b: mov    BYTE PTR [rdi+0x60],al
-    0x227774e: ret
-    */
-    ::xp2::unimplemented(0x2277740);
-}
-
 // XP2 pending 0x2281c30
 // XP2 pending 0x2281c90
 void Victory::Destruct() {
@@ -316,15 +246,6 @@ void Victory::Destruct() {
     ::xp2::unimplemented(0x2281c30);
 }
 
-// XP2 pending 0x2317080
-void Victory::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2317080: mov    DWORD PTR [rdi+0x14],esi
-    0x2317083: ret
-    */
-    ::xp2::unimplemented(0x2317080);
-}
-
 // XP2 pending 0x231f260
 void Victory::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -343,15 +264,6 @@ void Victory::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     0x231f27f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
     */
     ::xp2::unimplemented(0x231f260);
-}
-
-// XP2 pending 0x2321aa0
-int32_t Victory::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2321aa0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2321aa3: ret
-    */
-    ::xp2::unimplemented(0x2321aa0);
 }
 
 // XP2 pending 0x2907470

@@ -8,6 +8,28 @@
 namespace GameCore::Definition {
 class Unit_RockbandResult_XP2 : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::int32_t m_PerformanceStars{};
+
+    // Linux XP2 RVA 0x22773a0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x2310d10
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22773b0
+    void SetAlbumSales(std::int32_t albumSales) { m_AlbumSales = albumSales; }
+    // Linux XP2 RVA 0x22773c0
+    void SetBaseProbability(std::int32_t baseProbability) { m_BaseProbability = baseProbability; }
+    // Linux XP2 RVA 0x22773d0
+    void SetIsDies(bool dies) { m_Dies = dies; }
+    // Linux XP2 RVA 0x22773e0
+    void SetIsExtraPromotion(bool extraPromotion) { m_ExtraPromotion = extraPromotion; }
+    // Linux XP2 RVA 0x22773f0
+    void SetIsGainsLevel(bool gainsLevel) { m_GainsLevel = gainsLevel; }
+    // Linux XP2 RVA 0x2277400
+    void SetPerformanceStars(std::int32_t performanceStars) { m_PerformanceStars = performanceStars; }
+    // Linux XP2 RVA 0x2277410
+    void SetTourismBomb(std::int32_t tourismBomb) { m_TourismBomb = tourismBomb; }
+
     bool m_ExtraPromotion{};
     bool m_GainsLevel{};
     bool m_Dies{};
@@ -36,7 +58,6 @@ public:
     // Linux XP2 RVA 0x2311240
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ResultTypeHash; }
 
-public:
     // XP2 declaration 0x221e730
     void SetDescription(const char * description);
     // XP2 declaration 0x221e750
@@ -45,27 +66,9 @@ public:
     void SetResultType(const char * resultType);
     // XP2 declaration 0x2277320
     static void Construct();
-    // XP2 declaration 0x22773a0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22773b0
-    void SetAlbumSales(int32_t albumSales);
-    // XP2 declaration 0x22773c0
-    void SetBaseProbability(int32_t baseProbability);
-    // XP2 declaration 0x22773d0
-    void SetIsDies(bool dies);
-    // XP2 declaration 0x22773e0
-    void SetIsExtraPromotion(bool extraPromotion);
-    // XP2 declaration 0x22773f0
-    void SetIsGainsLevel(bool gainsLevel);
-    // XP2 declaration 0x2277400
-    void SetPerformanceStars(int32_t performanceStars);
-    // XP2 declaration 0x2277410
-    void SetTourismBomb(int32_t tourismBomb);
     // XP2 declaration 0x2281b80
     // XP2 declaration 0x2281bc0
     void Destruct();
-    // XP2 declaration 0x2310d10
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231edb0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231ede0

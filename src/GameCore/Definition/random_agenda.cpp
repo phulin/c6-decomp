@@ -57,24 +57,6 @@ void RandomAgenda::Construct() {
     ::xp2::unimplemented(0x2244340);
 }
 
-// XP2 pending 0x2244390
-void RandomAgenda::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2244390: mov    DWORD PTR [rdi+0x10],esi
-    0x2244393: ret
-    */
-    ::xp2::unimplemented(0x2244390);
-}
-
-// XP2 pending 0x22443a0
-void RandomAgenda::SetGameLimit(int32_t gameLimit) {
-    /* XP2 assembly
-    0x22443a0: mov    DWORD PTR [rdi+0x1c],esi
-    0x22443a3: ret
-    */
-    ::xp2::unimplemented(0x22443a0);
-}
-
 // XP2 pending 0x227f0f0
 // XP2 pending 0x227f120
 void RandomAgenda::Destruct() {
@@ -101,51 +83,6 @@ void RandomAgenda::Destruct() {
     0x227f12d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f0f0);
-}
-
-// XP2 pending 0x2282650
-int32_t RandomAgenda::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2282650: mov    eax,DWORD PTR [rdi+0x10]
-    0x2282653: ret
-    */
-    ::xp2::unimplemented(0x2282650);
-}
-
-// XP2 pending 0x229bee0
-void RandomAgenda::SetAgendaReference(const GameCore::Definition::Agenda * agendaReference) {
-    /* XP2 assembly
-    0x229bee0: mov    QWORD PTR [rdi+0x28],rsi
-    0x229bee4: ret
-    */
-    ::xp2::unimplemented(0x229bee0);
-}
-
-// XP2 pending 0x229c170
-void RandomAgenda::SetLeaderCollection(GameCore::Definition::LeaderReferenceCollection && leaderCollection) {
-    /* XP2 assembly
-    0x229c170: add    rdi,0x30
-    0x229c174: jmp    1e086d0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Leader>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Leader>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229c170);
-}
-
-// XP2 pending 0x22f6170
-void RandomAgenda::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f6170: mov    DWORD PTR [rdi+0x14],esi
-    0x22f6173: ret
-    */
-    ::xp2::unimplemented(0x22f6170);
-}
-
-// XP2 pending 0x22f66a0
-uint32_t RandomAgenda::GetTypeHash() const {
-    /* XP2 assembly
-    0x22f66a0: mov    eax,DWORD PTR [rdi+0x18]
-    0x22f66a3: ret
-    */
-    ::xp2::unimplemented(0x22f66a0);
 }
 
 // XP2 pending 0x231d880

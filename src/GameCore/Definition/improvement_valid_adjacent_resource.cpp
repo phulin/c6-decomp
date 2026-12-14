@@ -59,15 +59,6 @@ void Improvement_ValidAdjacentResource::Construct() {
     ::xp2::unimplemented(0x223c470);
 }
 
-// XP2 pending 0x223c4d0
-void Improvement_ValidAdjacentResource::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223c4d0: mov    DWORD PTR [rdi+0x10],esi
-    0x223c4d3: ret
-    */
-    ::xp2::unimplemented(0x223c4d0);
-}
-
 // XP2 pending 0x227d7d0
 // XP2 pending 0x227d800
 void Improvement_ValidAdjacentResource::Destruct() {
@@ -94,42 +85,6 @@ void Improvement_ValidAdjacentResource::Destruct() {
     0x227d80d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227d7d0);
-}
-
-// XP2 pending 0x2297870
-int32_t Improvement_ValidAdjacentResource::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2297870: mov    eax,DWORD PTR [rdi+0x10]
-    0x2297873: ret
-    */
-    ::xp2::unimplemented(0x2297870);
-}
-
-// XP2 pending 0x2298c80
-void Improvement_ValidAdjacentResource::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
-    /* XP2 assembly
-    0x2298c80: mov    QWORD PTR [rdi+0x28],rsi
-    0x2298c84: ret
-    */
-    ::xp2::unimplemented(0x2298c80);
-}
-
-// XP2 pending 0x2298cb0
-void Improvement_ValidAdjacentResource::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
-    /* XP2 assembly
-    0x2298cb0: mov    QWORD PTR [rdi+0x30],rsi
-    0x2298cb4: ret
-    */
-    ::xp2::unimplemented(0x2298cb0);
-}
-
-// XP2 pending 0x22df9f0
-void Improvement_ValidAdjacentResource::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22df9f0: mov    DWORD PTR [rdi+0x14],esi
-    0x22df9f3: ret
-    */
-    ::xp2::unimplemented(0x22df9f0);
 }
 
 // XP2 pending 0x231cb30

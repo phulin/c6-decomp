@@ -44,27 +44,9 @@ void TraitModifier::SetTraitType(const char * traitType) {
 // Linux XP2 RVA 0x2272b40
 TraitModifier::TraitModifier() = default;
 
-// XP2 pending 0x2272ba0
-void TraitModifier::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2272ba0: mov    DWORD PTR [rdi+0x10],esi
-    0x2272ba3: ret
-    */
-    xp2::unimplemented(0x2272ba0);
-}
-
 // Linux XP2 RVA 0x2280f70
 // Linux XP2 RVA 0x2280fa0
 TraitModifier::~TraitModifier() = default;
-
-// XP2 pending 0x230d000
-void TraitModifier::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x230d000: mov    DWORD PTR [rdi+0x14],esi
-    0x230d003: ret
-    */
-    xp2::unimplemented(0x230d000);
-}
 
 // XP2 pending 0x231eac0
 void TraitModifier::ResolveProperties(Database::IDatabaseQuery1 * db) {
@@ -72,24 +54,6 @@ void TraitModifier::ResolveProperties(Database::IDatabaseQuery1 * db) {
     0x231eac0: ret
     */
     xp2::unimplemented(0x231eac0);
-}
-
-// XP2 pending 0x23233a0
-int32_t TraitModifier::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x23233a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x23233a3: ret
-    */
-    xp2::unimplemented(0x23233a0);
-}
-
-// XP2 pending 0x29156b0
-uint32_t TraitModifier::GetModifierIdHash() const {
-    /* XP2 assembly
-    0x29156b0: mov    eax,DWORD PTR [rdi+0x18]
-    0x29156b3: ret
-    */
-    xp2::unimplemented(0x29156b0);
 }
 
 } // namespace GameCore::Definition

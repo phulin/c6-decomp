@@ -55,27 +55,6 @@ void Governor_XP2::Construct() {
     ::xp2::unimplemented(0x2237640);
 }
 
-// XP2 pending 0x2237680
-void Governor_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2237680: mov    DWORD PTR [rdi+0x10],esi
-    0x2237683: ret
-    */
-    ::xp2::unimplemented(0x2237680);
-}
-
-// XP2 pending 0x2237690
-void Governor_XP2::SetIsAssignToMajor(bool assignToMajor) {
-    /* XP2 assembly
-    0x2237690: mov    al,BYTE PTR [rdi+0x28]
-    0x2237693: and    al,0xfe
-    0x2237695: or     al,sil
-    0x2237698: mov    BYTE PTR [rdi+0x28],al
-    0x223769b: ret
-    */
-    ::xp2::unimplemented(0x2237690);
-}
-
 // XP2 pending 0x227cb30
 // XP2 pending 0x227cb60
 void Governor_XP2::Destruct() {
@@ -100,15 +79,6 @@ void Governor_XP2::Destruct() {
     0x227cb6d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227cb30);
-}
-
-// XP2 pending 0x22d4880
-void Governor_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d4880: mov    DWORD PTR [rdi+0x14],esi
-    0x22d4883: ret
-    */
-    ::xp2::unimplemented(0x22d4880);
 }
 
 // XP2 pending 0x231c500

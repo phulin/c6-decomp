@@ -59,15 +59,6 @@ void ExcludedGreatPersonClass::Construct() {
     ::xp2::unimplemented(0x2233290);
 }
 
-// XP2 pending 0x22332f0
-void ExcludedGreatPersonClass::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22332f0: mov    DWORD PTR [rdi+0x10],esi
-    0x22332f3: ret
-    */
-    ::xp2::unimplemented(0x22332f0);
-}
-
 // XP2 pending 0x227bba0
 // XP2 pending 0x227bbd0
 void ExcludedGreatPersonClass::Destruct() {
@@ -94,33 +85,6 @@ void ExcludedGreatPersonClass::Destruct() {
     0x227bbdd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227bba0);
-}
-
-// XP2 pending 0x22928d0
-int32_t ExcludedGreatPersonClass::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22928d0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22928d3: ret
-    */
-    ::xp2::unimplemented(0x22928d0);
-}
-
-// XP2 pending 0x22928f0
-void ExcludedGreatPersonClass::SetTraitReference(const GameCore::Definition::Trait * traitReference) {
-    /* XP2 assembly
-    0x22928f0: mov    QWORD PTR [rdi+0x28],rsi
-    0x22928f4: ret
-    */
-    ::xp2::unimplemented(0x22928f0);
-}
-
-// XP2 pending 0x22ca2e0
-void ExcludedGreatPersonClass::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ca2e0: mov    DWORD PTR [rdi+0x14],esi
-    0x22ca2e3: ret
-    */
-    ::xp2::unimplemented(0x22ca2e0);
 }
 
 // XP2 pending 0x231beb0

@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x206f390
-float PseudoYield::GetDefaultValue() const {
-    /* XP2 assembly
-    0x206f390: movss  xmm0,DWORD PTR [rdi+0x1c]
-    0x206f395: ret
-    */
-    ::xp2::unimplemented(0x206f390);
-}
-
-// XP2 pending 0x210f090
-int32_t PseudoYield::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x210f090: mov    eax,DWORD PTR [rdi+0x10]
-    0x210f093: ret
-    */
-    ::xp2::unimplemented(0x210f090);
-}
-
 // XP2 pending 0x22078c0
 void PseudoYield::SetPseudoYieldType(const char * pseudoYieldType) {
     /* XP2 assembly
@@ -73,24 +55,6 @@ void PseudoYield::Construct() {
     ::xp2::unimplemented(0x22441b0);
 }
 
-// XP2 pending 0x22441f0
-void PseudoYield::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22441f0: mov    DWORD PTR [rdi+0x10],esi
-    0x22441f3: ret
-    */
-    ::xp2::unimplemented(0x22441f0);
-}
-
-// XP2 pending 0x2244200
-void PseudoYield::SetDefaultValue(float defaultValue) {
-    /* XP2 assembly
-    0x2244200: movss  DWORD PTR [rdi+0x1c],xmm0
-    0x2244205: ret
-    */
-    ::xp2::unimplemented(0x2244200);
-}
-
 // XP2 pending 0x227f000
 // XP2 pending 0x227f030
 void PseudoYield::Destruct() {
@@ -115,15 +79,6 @@ void PseudoYield::Destruct() {
     0x227f03d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f000);
-}
-
-// XP2 pending 0x22f5130
-void PseudoYield::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f5130: mov    DWORD PTR [rdi+0x14],esi
-    0x22f5133: ret
-    */
-    ::xp2::unimplemented(0x22f5130);
 }
 
 // XP2 pending 0x231d7e0

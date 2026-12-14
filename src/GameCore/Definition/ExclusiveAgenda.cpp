@@ -29,54 +29,9 @@ void ExclusiveAgenda::SetAgendaTwo(const char * agendaTwo) {
 // Linux XP2 RVA 0x2233400
 ExclusiveAgenda::ExclusiveAgenda() = default;
 
-// XP2 pending 0x2233460
-void ExclusiveAgenda::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2233460: mov    DWORD PTR [rdi+0x10],esi
-    0x2233463: ret
-    */
-    xp2::unimplemented(0x2233460);
-}
-
 // Linux XP2 RVA 0x227bbf0
 // Linux XP2 RVA 0x227bc20
 ExclusiveAgenda::~ExclusiveAgenda() = default;
-
-// XP2 pending 0x2292930
-int32_t ExclusiveAgenda::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2292930: mov    eax,DWORD PTR [rdi+0x10]
-    0x2292933: ret
-    */
-    xp2::unimplemented(0x2292930);
-}
-
-// XP2 pending 0x2292950
-void ExclusiveAgenda::SetAgendaOneReference(const GameCore::Definition::Agenda * agendaOneReference) {
-    /* XP2 assembly
-    0x2292950: mov    QWORD PTR [rdi+0x28],rsi
-    0x2292954: ret
-    */
-    xp2::unimplemented(0x2292950);
-}
-
-// XP2 pending 0x2292980
-void ExclusiveAgenda::SetAgendaTwoReference(const GameCore::Definition::Agenda * agendaTwoReference) {
-    /* XP2 assembly
-    0x2292980: mov    QWORD PTR [rdi+0x30],rsi
-    0x2292984: ret
-    */
-    xp2::unimplemented(0x2292980);
-}
-
-// XP2 pending 0x22ca5e0
-void ExclusiveAgenda::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ca5e0: mov    DWORD PTR [rdi+0x14],esi
-    0x22ca5e3: ret
-    */
-    xp2::unimplemented(0x22ca5e0);
-}
 
 // XP2 pending 0x231bec0
 void ExclusiveAgenda::ResolveProperties(Database::IDatabaseQuery1 * db) {

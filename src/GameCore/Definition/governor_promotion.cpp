@@ -11,15 +11,6 @@ const char * GovernorPromotion::GetGovernorPromotionType() const {
     ::xp2::unimplemented(0x2104380);
 }
 
-// XP2 pending 0x21d5d10
-int32_t GovernorPromotion::GetLevel() const {
-    /* XP2 assembly
-    0x21d5d10: mov    eax,DWORD PTR [rdi+0x20]
-    0x21d5d13: ret
-    */
-    ::xp2::unimplemented(0x21d5d10);
-}
-
 // XP2 pending 0x21fb940
 void GovernorPromotion::SetDescription(const char * description) {
     /* XP2 assembly
@@ -119,45 +110,6 @@ void GovernorPromotion::Construct() {
     ::xp2::unimplemented(0x2236cd0);
 }
 
-// XP2 pending 0x2236d60
-void GovernorPromotion::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2236d60: mov    DWORD PTR [rdi+0x10],esi
-    0x2236d63: ret
-    */
-    ::xp2::unimplemented(0x2236d60);
-}
-
-// XP2 pending 0x2236d70
-void GovernorPromotion::SetIsBaseAbility(bool baseAbility) {
-    /* XP2 assembly
-    0x2236d70: mov    al,BYTE PTR [rdi+0x40]
-    0x2236d73: and    al,0xfe
-    0x2236d75: or     al,sil
-    0x2236d78: mov    BYTE PTR [rdi+0x40],al
-    0x2236d7b: ret
-    */
-    ::xp2::unimplemented(0x2236d70);
-}
-
-// XP2 pending 0x2236d80
-void GovernorPromotion::SetColumn(int32_t column) {
-    /* XP2 assembly
-    0x2236d80: mov    DWORD PTR [rdi+0x1c],esi
-    0x2236d83: ret
-    */
-    ::xp2::unimplemented(0x2236d80);
-}
-
-// XP2 pending 0x2236d90
-void GovernorPromotion::SetLevel(int32_t level) {
-    /* XP2 assembly
-    0x2236d90: mov    DWORD PTR [rdi+0x20],esi
-    0x2236d93: ret
-    */
-    ::xp2::unimplemented(0x2236d90);
-}
-
 // XP2 pending 0x227c900
 // XP2 pending 0x227c950
 void GovernorPromotion::Destruct() {
@@ -192,42 +144,6 @@ void GovernorPromotion::Destruct() {
     ::xp2::unimplemented(0x227c900);
 }
 
-// XP2 pending 0x2294fd0
-int32_t GovernorPromotion::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2294fd0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2294fd3: ret
-    */
-    ::xp2::unimplemented(0x2294fd0);
-}
-
-// XP2 pending 0x2295920
-void GovernorPromotion::SetGovernorCollection(GameCore::Definition::GovernorReferenceCollection && governorCollection) {
-    /* XP2 assembly
-    0x2295920: add    rdi,0x48
-    0x2295924: jmp    1f7dd30 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Governor>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Governor>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2295920);
-}
-
-// XP2 pending 0x22959e0
-void GovernorPromotion::SetPrereqGovernorPromotions(GameCore::Definition::GovernorPromotionReferenceCollection && prereqGovernorPromotions) {
-    /* XP2 assembly
-    0x22959e0: add    rdi,0x60
-    0x22959e4: jmp    1fb0db0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GovernorPromotion>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GovernorPromotion>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22959e0);
-}
-
-// XP2 pending 0x22d5bd0
-void GovernorPromotion::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d5bd0: mov    DWORD PTR [rdi+0x14],esi
-    0x22d5bd3: ret
-    */
-    ::xp2::unimplemented(0x22d5bd0);
-}
-
 // XP2 pending 0x231c5d0
 void GovernorPromotion::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -255,15 +171,6 @@ const char * GovernorPromotion::GetName() const {
     0x295d3e4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x295d3e0);
-}
-
-// XP2 pending 0x2dcec20
-uint32_t GovernorPromotion::GetGovernorPromotionTypeHash() const {
-    /* XP2 assembly
-    0x2dcec20: mov    eax,DWORD PTR [rdi+0x18]
-    0x2dcec23: ret
-    */
-    ::xp2::unimplemented(0x2dcec20);
 }
 
 } // namespace GameCore::Definition

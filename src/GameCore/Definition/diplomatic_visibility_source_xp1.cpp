@@ -99,15 +99,6 @@ void DiplomaticVisibilitySource_XP1::Construct() {
     ::xp2::unimplemented(0x222e000);
 }
 
-// XP2 pending 0x222e060
-void DiplomaticVisibilitySource_XP1::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222e060: mov    DWORD PTR [rdi+0x10],esi
-    0x222e063: ret
-    */
-    ::xp2::unimplemented(0x222e060);
-}
-
 // XP2 pending 0x227ab60
 // XP2 pending 0x227ab90
 void DiplomaticVisibilitySource_XP1::Destruct() {
@@ -134,33 +125,6 @@ void DiplomaticVisibilitySource_XP1::Destruct() {
     0x227ab9d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227ab60);
-}
-
-// XP2 pending 0x228cd90
-int32_t DiplomaticVisibilitySource_XP1::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228cd90: mov    eax,DWORD PTR [rdi+0x10]
-    0x228cd93: ret
-    */
-    ::xp2::unimplemented(0x228cd90);
-}
-
-// XP2 pending 0x228cdb0
-void DiplomaticVisibilitySource_XP1::SetTradePostTraitReference(const GameCore::Definition::Trait * tradePostTraitReference) {
-    /* XP2 assembly
-    0x228cdb0: mov    QWORD PTR [rdi+0x38],rsi
-    0x228cdb4: ret
-    */
-    ::xp2::unimplemented(0x228cdb0);
-}
-
-// XP2 pending 0x22c1b30
-void DiplomaticVisibilitySource_XP1::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c1b30: mov    DWORD PTR [rdi+0x14],esi
-    0x22c1b33: ret
-    */
-    ::xp2::unimplemented(0x22c1b30);
 }
 
 // XP2 pending 0x231b9b0

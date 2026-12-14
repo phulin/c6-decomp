@@ -28,15 +28,6 @@ void Civic_XP2::Destruct() {
     ::xp2::unimplemented(0x2279cd0);
 }
 
-// XP2 pending 0x22b66d0
-void Civic_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b66d0: mov    DWORD PTR [rdi+0x14],esi
-    0x22b66d3: ret
-    */
-    ::xp2::unimplemented(0x22b66d0);
-}
-
 // XP2 pending 0x231b2d0
 void Civic_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly

@@ -32,70 +32,9 @@ void Feature_UnitMovement::SetFeatureType(const char * featureType) {
 // Linux XP2 RVA 0x2234dc0
 Feature_UnitMovement::Feature_UnitMovement() = default;
 
-// XP2 pending 0x2234e00
-void Feature_UnitMovement::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2234e00: mov    DWORD PTR [rdi+0x10],esi
-    0x2234e03: ret
-    */
-    xp2::unimplemented(0x2234e00);
-}
-
-// XP2 pending 0x2234e10
-void Feature_UnitMovement::SetIsAllowDestination(bool allowDestination) {
-    /* XP2 assembly
-    0x2234e10: mov    al,BYTE PTR [rdi+0x28]
-    0x2234e13: and    al,0xfe
-    0x2234e15: or     al,sil
-    0x2234e18: mov    BYTE PTR [rdi+0x28],al
-    0x2234e1b: ret
-    */
-    xp2::unimplemented(0x2234e10);
-}
-
-// XP2 pending 0x2234e20
-void Feature_UnitMovement::SetIsAllowPassthrough(bool allowPassthrough) {
-    /* XP2 assembly
-    0x2234e20: mov    al,BYTE PTR [rdi+0x28]
-    0x2234e23: add    sil,sil
-    0x2234e26: and    al,0xfd
-    0x2234e28: or     al,sil
-    0x2234e2b: mov    BYTE PTR [rdi+0x28],al
-    0x2234e2e: ret
-    */
-    xp2::unimplemented(0x2234e20);
-}
-
 // Linux XP2 RVA 0x227bfa0
 // Linux XP2 RVA 0x227bfd0
 Feature_UnitMovement::~Feature_UnitMovement() = default;
-
-// XP2 pending 0x22932a0
-int32_t Feature_UnitMovement::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22932a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22932a3: ret
-    */
-    xp2::unimplemented(0x22932a0);
-}
-
-// XP2 pending 0x22cc240
-void Feature_UnitMovement::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22cc240: mov    DWORD PTR [rdi+0x14],esi
-    0x22cc243: ret
-    */
-    xp2::unimplemented(0x22cc240);
-}
-
-// XP2 pending 0x22cc770
-uint32_t Feature_UnitMovement::GetTypeHash() const {
-    /* XP2 assembly
-    0x22cc770: mov    eax,DWORD PTR [rdi+0x18]
-    0x22cc773: ret
-    */
-    xp2::unimplemented(0x22cc770);
-}
 
 // XP2 pending 0x231bfd0
 void Feature_UnitMovement::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

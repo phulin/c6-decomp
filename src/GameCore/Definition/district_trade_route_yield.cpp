@@ -59,42 +59,6 @@ void District_TradeRouteYield::Construct() {
     ::xp2::unimplemented(0x2230b90);
 }
 
-// XP2 pending 0x2230bf0
-void District_TradeRouteYield::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2230bf0: mov    DWORD PTR [rdi+0x10],esi
-    0x2230bf3: ret
-    */
-    ::xp2::unimplemented(0x2230bf0);
-}
-
-// XP2 pending 0x2230c00
-void District_TradeRouteYield::SetYieldChangeAsDomesticDestination(float yieldChangeAsDomesticDestination) {
-    /* XP2 assembly
-    0x2230c00: movss  DWORD PTR [rdi+0x18],xmm0
-    0x2230c05: ret
-    */
-    ::xp2::unimplemented(0x2230c00);
-}
-
-// XP2 pending 0x2230c10
-void District_TradeRouteYield::SetYieldChangeAsInternationalDestination(float yieldChangeAsInternationalDestination) {
-    /* XP2 assembly
-    0x2230c10: movss  DWORD PTR [rdi+0x1c],xmm0
-    0x2230c15: ret
-    */
-    ::xp2::unimplemented(0x2230c10);
-}
-
-// XP2 pending 0x2230c20
-void District_TradeRouteYield::SetYieldChangeAsOrigin(float yieldChangeAsOrigin) {
-    /* XP2 assembly
-    0x2230c20: movss  DWORD PTR [rdi+0x20],xmm0
-    0x2230c25: ret
-    */
-    ::xp2::unimplemented(0x2230c20);
-}
-
 // XP2 pending 0x227b280
 // XP2 pending 0x227b2b0
 void District_TradeRouteYield::Destruct() {
@@ -121,42 +85,6 @@ void District_TradeRouteYield::Destruct() {
     0x227b2bd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227b280);
-}
-
-// XP2 pending 0x228f650
-int32_t District_TradeRouteYield::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228f650: mov    eax,DWORD PTR [rdi+0x10]
-    0x228f653: ret
-    */
-    ::xp2::unimplemented(0x228f650);
-}
-
-// XP2 pending 0x228fc70
-void District_TradeRouteYield::SetDistrictReference(const GameCore::Definition::District * districtReference) {
-    /* XP2 assembly
-    0x228fc70: mov    QWORD PTR [rdi+0x38],rsi
-    0x228fc74: ret
-    */
-    ::xp2::unimplemented(0x228fc70);
-}
-
-// XP2 pending 0x228fca0
-void District_TradeRouteYield::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x228fca0: mov    QWORD PTR [rdi+0x40],rsi
-    0x228fca4: ret
-    */
-    ::xp2::unimplemented(0x228fca0);
-}
-
-// XP2 pending 0x22c4250
-void District_TradeRouteYield::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c4250: mov    DWORD PTR [rdi+0x14],esi
-    0x22c4253: ret
-    */
-    ::xp2::unimplemented(0x22c4250);
 }
 
 // XP2 pending 0x231bad0

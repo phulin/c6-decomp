@@ -129,54 +129,6 @@ void RandomEvent_Yield::Construct() {
     ::xp2::unimplemented(0x2246190);
 }
 
-// XP2 pending 0x2246220
-void RandomEvent_Yield::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2246220: mov    DWORD PTR [rdi+0x10],esi
-    0x2246223: ret
-    */
-    ::xp2::unimplemented(0x2246220);
-}
-
-// XP2 pending 0x2246230
-void RandomEvent_Yield::SetAmount(int32_t amount) {
-    /* XP2 assembly
-    0x2246230: mov    DWORD PTR [rdi+0x24],esi
-    0x2246233: ret
-    */
-    ::xp2::unimplemented(0x2246230);
-}
-
-// XP2 pending 0x2246240
-void RandomEvent_Yield::SetPercentage(int32_t percentage) {
-    /* XP2 assembly
-    0x2246240: mov    DWORD PTR [rdi+0x28],esi
-    0x2246243: ret
-    */
-    ::xp2::unimplemented(0x2246240);
-}
-
-// XP2 pending 0x2246250
-void RandomEvent_Yield::SetIsReplaceFeature(bool replaceFeature) {
-    /* XP2 assembly
-    0x2246250: mov    al,BYTE PTR [rdi+0x50]
-    0x2246253: and    al,0xfe
-    0x2246255: or     al,sil
-    0x2246258: mov    BYTE PTR [rdi+0x50],al
-    0x224625b: ret
-    */
-    ::xp2::unimplemented(0x2246250);
-}
-
-// XP2 pending 0x2246260
-void RandomEvent_Yield::SetTurn(const ::xp2::Type<"GameCore::Optional<int>"> & turn) {
-    /* XP2 assembly
-    0x2246260: add    rdi,0x2c
-    0x2246264: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2246260);
-}
-
 // XP2 pending 0x227f8c0
 // XP2 pending 0x227f900
 void RandomEvent_Yield::Destruct() {
@@ -205,24 +157,6 @@ void RandomEvent_Yield::Destruct() {
     0x227f90d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f8c0);
-}
-
-// XP2 pending 0x229d6c0
-int32_t RandomEvent_Yield::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229d6c0: mov    eax,DWORD PTR [rdi+0x10]
-    0x229d6c3: ret
-    */
-    ::xp2::unimplemented(0x229d6c0);
-}
-
-// XP2 pending 0x22fae40
-void RandomEvent_Yield::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22fae40: mov    DWORD PTR [rdi+0x14],esi
-    0x22fae43: ret
-    */
-    ::xp2::unimplemented(0x22fae40);
 }
 
 // XP2 pending 0x231dc00

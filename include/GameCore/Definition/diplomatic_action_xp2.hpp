@@ -8,6 +8,23 @@
 namespace GameCore::Definition {
 class DiplomaticAction_XP2 : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::int32_t m_GrievanceCost{};
+
+    // Linux XP2 RVA 0x222c600
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22bebc0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x222c610
+    void SetFavorCost(std::int32_t favorCost) { m_FavorCost = favorCost; }
+    // Linux XP2 RVA 0x222c620
+    void SetGrievanceCost(std::int32_t grievanceCost) { m_GrievanceCost = grievanceCost; }
+    // Linux XP2 RVA 0x222c630
+    void SetGrievancesForRefusal(std::int32_t grievancesForRefusal) { m_GrievancesForRefusal = grievancesForRefusal; }
+    // Linux XP2 RVA 0x222c640
+    void SetGrievancesPerIncursion(std::int32_t grievancesPerIncursion) { m_GrievancesPerIncursion = grievancesPerIncursion; }
+
     std::optional<std::string> m_RequiredPromise{};
 
     // Linux XP2 RVA 0x2ab70a0
@@ -33,7 +50,6 @@ public:
     // Linux XP2 RVA 0x22bf0f0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DiplomaticActionTypeHash; }
 
-public:
     // XP2 declaration 0x21f2fe0
     void SetDiplomaticActionType(const char * diplomaticActionType);
     // XP2 declaration 0x21f3020
@@ -42,21 +58,9 @@ public:
     void SetRequiredPromise(const char * requiredPromise);
     // XP2 declaration 0x222c580
     static void Construct();
-    // XP2 declaration 0x222c600
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x222c610
-    void SetFavorCost(int32_t favorCost);
-    // XP2 declaration 0x222c620
-    void SetGrievanceCost(int32_t grievanceCost);
-    // XP2 declaration 0x222c630
-    void SetGrievancesForRefusal(int32_t grievancesForRefusal);
-    // XP2 declaration 0x222c640
-    void SetGrievancesPerIncursion(int32_t grievancesPerIncursion);
     // XP2 declaration 0x227a780
     // XP2 declaration 0x227a7c0
     void Destruct();
-    // XP2 declaration 0x22bebc0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b860
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231b890

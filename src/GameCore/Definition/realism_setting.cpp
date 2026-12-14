@@ -74,45 +74,6 @@ void RealismSetting::Construct() {
     ::xp2::unimplemented(0x2246270);
 }
 
-// XP2 pending 0x22462d0
-void RealismSetting::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22462d0: mov    DWORD PTR [rdi+0x10],esi
-    0x22462d3: ret
-    */
-    ::xp2::unimplemented(0x22462d0);
-}
-
-// XP2 pending 0x22462e0
-void RealismSetting::SetClimateChangePoints(int32_t climateChangePoints) {
-    /* XP2 assembly
-    0x22462e0: mov    DWORD PTR [rdi+0x1c],esi
-    0x22462e3: ret
-    */
-    ::xp2::unimplemented(0x22462e0);
-}
-
-// XP2 pending 0x22462f0
-void RealismSetting::SetIsExtraRange(bool extraRange) {
-    /* XP2 assembly
-    0x22462f0: mov    al,BYTE PTR [rdi+0x38]
-    0x22462f3: and    al,0xfe
-    0x22462f5: or     al,sil
-    0x22462f8: mov    BYTE PTR [rdi+0x38],al
-    0x22462fb: ret
-    */
-    ::xp2::unimplemented(0x22462f0);
-}
-
-// XP2 pending 0x2246300
-void RealismSetting::SetPercentVolcanoesActive(int32_t percentVolcanoesActive) {
-    /* XP2 assembly
-    0x2246300: mov    DWORD PTR [rdi+0x20],esi
-    0x2246303: ret
-    */
-    ::xp2::unimplemented(0x2246300);
-}
-
 // XP2 pending 0x227f920
 // XP2 pending 0x227f950
 void RealismSetting::Destruct() {
@@ -139,15 +100,6 @@ void RealismSetting::Destruct() {
     0x227f95d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f920);
-}
-
-// XP2 pending 0x22fb160
-void RealismSetting::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22fb160: mov    DWORD PTR [rdi+0x14],esi
-    0x22fb163: ret
-    */
-    ::xp2::unimplemented(0x22fb160);
 }
 
 // XP2 pending 0x231dc30

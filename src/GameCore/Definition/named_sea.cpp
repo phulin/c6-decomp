@@ -76,15 +76,6 @@ void NamedSea::Construct() {
     ::xp2::unimplemented(0x2240970);
 }
 
-// XP2 pending 0x22409e0
-void NamedSea::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22409e0: mov    DWORD PTR [rdi+0x10],esi
-    0x22409e3: ret
-    */
-    ::xp2::unimplemented(0x22409e0);
-}
-
 // XP2 pending 0x227e590
 // XP2 pending 0x227e5d0
 void NamedSea::Destruct() {
@@ -113,33 +104,6 @@ void NamedSea::Destruct() {
     0x227e5dd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e590);
-}
-
-// XP2 pending 0x229a470
-int32_t NamedSea::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229a470: mov    eax,DWORD PTR [rdi+0x10]
-    0x229a473: ret
-    */
-    ::xp2::unimplemented(0x229a470);
-}
-
-// XP2 pending 0x229a490
-void NamedSea::SetSeaCivilizations(GameCore::Definition::CivilizationReferenceCollection && seaCivilizations) {
-    /* XP2 assembly
-    0x229a490: add    rdi,0x30
-    0x229a494: jmp    1ee3520 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229a490);
-}
-
-// XP2 pending 0x22ec640
-void NamedSea::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ec640: mov    DWORD PTR [rdi+0x14],esi
-    0x22ec643: ret
-    */
-    ::xp2::unimplemented(0x22ec640);
 }
 
 // XP2 pending 0x231d280

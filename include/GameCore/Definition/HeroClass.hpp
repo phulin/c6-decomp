@@ -10,10 +10,35 @@ namespace GameCore::Definition {
 
 class HeroClass : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x2296a70
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2239a40
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x20e32f0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22dca70
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22dcfa0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_HeroClassTypeHash; }
+    // Linux XP2 RVA 0x265b000
+    [[nodiscard]] std::uint32_t GetArtifactGreatWorkTypeHash() const { return m_ArtifactGreatWorkTypeHash; }
+    // Linux XP2 RVA 0x265b140
+    [[nodiscard]] std::uint32_t GetCreationProjectTypeHash() const { return m_CreationProjectTypeHash; }
+    // Linux XP2 RVA 0x265b280
+    [[nodiscard]] std::uint32_t GetEpicGreatWorkTypeHash() const { return m_EpicGreatWorkTypeHash; }
+    // Linux XP2 RVA 0x2c2c140
+    [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
+    // Linux XP2 RVA 0x269ed80
+    [[nodiscard]] const Era* GetDiscoveryMinEraReference() const { return m_DiscoveryMinEraReference; }
+    // Linux XP2 RVA 0x2296a90
+    void SetDiscoveryMinEraReference(const Era* discoveryMinEraReference) { m_DiscoveryMinEraReference = discoveryMinEraReference; }
+    // Linux XP2 RVA 0x265a6a0
+    [[nodiscard]] const Unit* GetUnitReference() const { return m_UnitReference; }
+    // Linux XP2 RVA 0x2296ac0
+    void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
+
     // XP2 declaration 0x20e32e0
     const char * GetTypeName() const;
-    // XP2 declaration 0x20e32f0
-    uint32_t GetCollectionIndex() const;
     // XP2 declaration 0x21fe780
     void SetArtifactGreatWorkType(const char * artifactGreatWorkType);
     // XP2 declaration 0x21fe800
@@ -31,39 +56,15 @@ public:
     // XP2 declaration 0x21fe9c0
     void SetUnitType(const char * unitType);
     HeroClass();
-    // XP2 declaration 0x2239a40
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~HeroClass();
-    // XP2 declaration 0x2296a70
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2296a90
-    void SetDiscoveryMinEraReference(const GameCore::Definition::Era * discoveryMinEraReference);
-    // XP2 declaration 0x2296ac0
-    void SetUnitReference(const GameCore::Definition::Unit * unitReference);
-    // XP2 declaration 0x22dca70
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22dcfa0
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231c9e0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x265a6a0
-    const GameCore::Definition::Unit * GetUnitReference() const;
     // XP2 declaration 0x265a750
     const char * GetName() const;
-    // XP2 declaration 0x265b000
-    uint32_t GetArtifactGreatWorkTypeHash() const;
-    // XP2 declaration 0x265b140
-    uint32_t GetCreationProjectTypeHash() const;
     // XP2 declaration 0x265b1e0
     const char * GetEpicGreatWorkType() const;
-    // XP2 declaration 0x265b280
-    uint32_t GetEpicGreatWorkTypeHash() const;
     // XP2 declaration 0x265b290
     const char * GetArtifactGreatWorkType() const;
-    // XP2 declaration 0x269ed80
-    const GameCore::Definition::Era * GetDiscoveryMinEraReference() const;
-    // XP2 declaration 0x2c2c140
-    uint32_t GetUnitTypeHash() const;
 
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.

@@ -137,66 +137,6 @@ void EmergencyReward::Construct() {
     ::xp2::unimplemented(0x2231c20);
 }
 
-// XP2 pending 0x2231ca0
-void EmergencyReward::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2231ca0: mov    DWORD PTR [rdi+0x10],esi
-    0x2231ca3: ret
-    */
-    ::xp2::unimplemented(0x2231ca0);
-}
-
-// XP2 pending 0x2231cb0
-void EmergencyReward::SetIsBottomTier(bool bottomTier) {
-    /* XP2 assembly
-    0x2231cb0: mov    al,BYTE PTR [rdi+0x40]
-    0x2231cb3: and    al,0xfe
-    0x2231cb5: or     al,sil
-    0x2231cb8: mov    BYTE PTR [rdi+0x40],al
-    0x2231cbb: ret
-    */
-    ::xp2::unimplemented(0x2231cb0);
-}
-
-// XP2 pending 0x2231cc0
-void EmergencyReward::SetIsFirstPlace(bool firstPlace) {
-    /* XP2 assembly
-    0x2231cc0: mov    al,BYTE PTR [rdi+0x40]
-    0x2231cc3: add    sil,sil
-    0x2231cc6: and    al,0xfd
-    0x2231cc8: or     al,sil
-    0x2231ccb: mov    BYTE PTR [rdi+0x40],al
-    0x2231cce: ret
-    */
-    ::xp2::unimplemented(0x2231cc0);
-}
-
-// XP2 pending 0x2231cd0
-void EmergencyReward::SetIsOnSuccess(bool onSuccess) {
-    /* XP2 assembly
-    0x2231cd0: mov    al,BYTE PTR [rdi+0x40]
-    0x2231cd3: shl    sil,0x2
-    0x2231cd7: and    al,0xfb
-    0x2231cd9: or     al,sil
-    0x2231cdc: mov    BYTE PTR [rdi+0x40],al
-    0x2231cdf: ret
-    */
-    ::xp2::unimplemented(0x2231cd0);
-}
-
-// XP2 pending 0x2231ce0
-void EmergencyReward::SetIsTopTier(bool topTier) {
-    /* XP2 assembly
-    0x2231ce0: mov    al,BYTE PTR [rdi+0x40]
-    0x2231ce3: shl    sil,0x3
-    0x2231ce7: and    al,0xf7
-    0x2231ce9: or     al,sil
-    0x2231cec: mov    BYTE PTR [rdi+0x40],al
-    0x2231cef: ret
-    */
-    ::xp2::unimplemented(0x2231ce0);
-}
-
 // XP2 pending 0x227b610
 // XP2 pending 0x227b650
 void EmergencyReward::Destruct() {
@@ -227,24 +167,6 @@ void EmergencyReward::Destruct() {
     ::xp2::unimplemented(0x227b610);
 }
 
-// XP2 pending 0x2290210
-int32_t EmergencyReward::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2290210: mov    eax,DWORD PTR [rdi+0x10]
-    0x2290213: ret
-    */
-    ::xp2::unimplemented(0x2290210);
-}
-
-// XP2 pending 0x22c7110
-void EmergencyReward::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c7110: mov    DWORD PTR [rdi+0x14],esi
-    0x22c7113: ret
-    */
-    ::xp2::unimplemented(0x22c7110);
-}
-
 // XP2 pending 0x231bcb0
 void EmergencyReward::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
@@ -273,38 +195,6 @@ const char * EmergencyReward::GetDescription() const {
     0x272e9a8: ret
     */
     ::xp2::unimplemented(0x272e980);
-}
-
-// XP2 pending 0x272e9c0
-bool EmergencyReward::IsFirstPlace() const {
-    /* XP2 assembly
-    0x272e9c0: mov    al,BYTE PTR [rdi+0x40]
-    0x272e9c3: and    al,0x2
-    0x272e9c5: shr    al,1
-    0x272e9c7: ret
-    */
-    ::xp2::unimplemented(0x272e9c0);
-}
-
-// XP2 pending 0x272e9d0
-bool EmergencyReward::IsBottomTier() const {
-    /* XP2 assembly
-    0x272e9d0: mov    al,BYTE PTR [rdi+0x40]
-    0x272e9d3: and    al,0x1
-    0x272e9d5: ret
-    */
-    ::xp2::unimplemented(0x272e9d0);
-}
-
-// XP2 pending 0x272e9e0
-bool EmergencyReward::IsTopTier() const {
-    /* XP2 assembly
-    0x272e9e0: mov    al,BYTE PTR [rdi+0x40]
-    0x272e9e3: and    al,0x8
-    0x272e9e5: shr    al,0x3
-    0x272e9e8: ret
-    */
-    ::xp2::unimplemented(0x272e9e0);
 }
 
 } // namespace GameCore::Definition

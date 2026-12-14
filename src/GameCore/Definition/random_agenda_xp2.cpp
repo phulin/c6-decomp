@@ -76,27 +76,6 @@ void RandomAgenda_XP2::Construct() {
     ::xp2::unimplemented(0x2244e40);
 }
 
-// XP2 pending 0x2244eb0
-void RandomAgenda_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2244eb0: mov    DWORD PTR [rdi+0x10],esi
-    0x2244eb3: ret
-    */
-    ::xp2::unimplemented(0x2244eb0);
-}
-
-// XP2 pending 0x2244ec0
-void RandomAgenda_XP2::SetIsRequiresReligion(bool requiresReligion) {
-    /* XP2 assembly
-    0x2244ec0: mov    al,BYTE PTR [rdi+0x30]
-    0x2244ec3: and    al,0xfe
-    0x2244ec5: or     al,sil
-    0x2244ec8: mov    BYTE PTR [rdi+0x30],al
-    0x2244ecb: ret
-    */
-    ::xp2::unimplemented(0x2244ec0);
-}
-
 // XP2 pending 0x227f310
 // XP2 pending 0x227f350
 void RandomAgenda_XP2::Destruct() {
@@ -125,42 +104,6 @@ void RandomAgenda_XP2::Destruct() {
     0x227f35d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f310);
-}
-
-// XP2 pending 0x229c760
-int32_t RandomAgenda_XP2::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229c760: mov    eax,DWORD PTR [rdi+0x10]
-    0x229c763: ret
-    */
-    ::xp2::unimplemented(0x229c760);
-}
-
-// XP2 pending 0x229c780
-void RandomAgenda_XP2::SetAgendaReference(const GameCore::Definition::Agenda * agendaReference) {
-    /* XP2 assembly
-    0x229c780: mov    QWORD PTR [rdi+0x38],rsi
-    0x229c784: ret
-    */
-    ::xp2::unimplemented(0x229c780);
-}
-
-// XP2 pending 0x229c7b0
-void RandomAgenda_XP2::SetRandomAgendaCollection(GameCore::Definition::RandomAgendaReferenceCollection && randomAgendaCollection) {
-    /* XP2 assembly
-    0x229c7b0: add    rdi,0x40
-    0x229c7b4: jmp    1e59c60 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomAgenda>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomAgenda>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229c7b0);
-}
-
-// XP2 pending 0x22f69a0
-void RandomAgenda_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f69a0: mov    DWORD PTR [rdi+0x14],esi
-    0x22f69a3: ret
-    */
-    ::xp2::unimplemented(0x22f69a0);
 }
 
 // XP2 pending 0x231d8c0

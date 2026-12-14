@@ -9,6 +9,11 @@ namespace GameCore::Definition {
 
 class CivilizationLeader : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x222a530
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22b8000
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     // XP2 declaration 0x21efdd0
     void SetCapitalName(const char * capitalName);
     // XP2 declaration 0x21efdf0
@@ -16,11 +21,7 @@ public:
     // XP2 declaration 0x21efe10
     void SetLeaderType(const char * leaderType);
     CivilizationLeader();
-    // XP2 declaration 0x222a530
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~CivilizationLeader();
-    // XP2 declaration 0x22b8000
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b3c0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

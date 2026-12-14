@@ -69,36 +69,9 @@ void Calendar::SetDescription(const char * description) {
 // Linux XP2 RVA 0x22283b0
 Calendar::Calendar() = default;
 
-// XP2 pending 0x2228410
-void Calendar::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2228410: mov    DWORD PTR [rdi+0x10],esi
-    0x2228413: ret
-    */
-    xp2::unimplemented(0x2228410);
-}
-
 // Linux XP2 RVA 0x2279870
 // Linux XP2 RVA 0x22798a0
 Calendar::~Calendar() = default;
-
-// XP2 pending 0x22b4b70
-void Calendar::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b4b70: mov    DWORD PTR [rdi+0x14],esi
-    0x22b4b73: ret
-    */
-    xp2::unimplemented(0x22b4b70);
-}
-
-// XP2 pending 0x22b50a0
-uint32_t Calendar::GetTypeHash() const {
-    /* XP2 assembly
-    0x22b50a0: mov    eax,DWORD PTR [rdi+0x18]
-    0x22b50a3: ret
-    */
-    xp2::unimplemented(0x22b50a0);
-}
 
 // XP2 pending 0x231b1a0
 void Calendar::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

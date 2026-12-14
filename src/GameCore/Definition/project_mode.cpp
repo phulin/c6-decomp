@@ -155,15 +155,6 @@ void Project_MODE::Construct() {
     ::xp2::unimplemented(0x2243500);
 }
 
-// XP2 pending 0x2243580
-void Project_MODE::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2243580: mov    DWORD PTR [rdi+0x10],esi
-    0x2243583: ret
-    */
-    ::xp2::unimplemented(0x2243580);
-}
-
 // XP2 pending 0x227ed50
 // XP2 pending 0x227ed90
 void Project_MODE::Destruct() {
@@ -192,15 +183,6 @@ void Project_MODE::Destruct() {
     0x227ed9d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227ed50);
-}
-
-// XP2 pending 0x22f1f60
-void Project_MODE::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f1f60: mov    DWORD PTR [rdi+0x14],esi
-    0x22f1f63: ret
-    */
-    ::xp2::unimplemented(0x22f1f60);
 }
 
 // XP2 pending 0x231d5d0

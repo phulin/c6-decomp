@@ -8,6 +8,29 @@
 namespace GameCore::Definition {
 class Victory : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::int32_t m_CriticalPercentage{};
+    std::optional<bool> m_OneMoreTurn{};
+
+    // Linux XP2 RVA 0x2321aa0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2277700
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x2317080
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x206df30
+    [[nodiscard]] std::int32_t GetCriticalPercentage() const { return m_CriticalPercentage; }
+    // Linux XP2 RVA 0x2277710
+    void SetCriticalPercentage(std::int32_t criticalPercentage) { m_CriticalPercentage = criticalPercentage; }
+    // Linux XP2 RVA 0x2277720
+    void SetIsEnabledByDefault(bool enabledByDefault) { m_EnabledByDefault = enabledByDefault; }
+    // Linux XP2 RVA 0x2277730
+    void SetIsOneMoreTurn(const std::optional<bool>& oneMoreTurn) { m_OneMoreTurn = oneMoreTurn; }
+    // Linux XP2 RVA 0x2277740
+    void SetIsRequiresMultipleTeams(bool requiresMultipleTeams) { m_RequiresMultipleTeams = requiresMultipleTeams; }
+    // Linux XP2 RVA 0x20a0f60
+    [[nodiscard]] std::uint32_t GetVictoryTypeHash() const { return m_VictoryTypeHash; }
+
     std::string m_RequirementSetId{};
     std::string m_VictoryType{};
     bool m_EnabledByDefault{};
@@ -30,11 +53,6 @@ public:
     // Linux XP2 RVA 0x23175b0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_VictoryTypeHash; }
 
-public:
-    // XP2 declaration 0x206df30
-    int32_t GetCriticalPercentage() const;
-    // XP2 declaration 0x20a0f60
-    uint32_t GetVictoryTypeHash() const;
     // XP2 declaration 0x221ec10
     void SetBlurb(const char * blurb);
     // XP2 declaration 0x221ec30
@@ -49,26 +67,11 @@ public:
     void SetVictoryType(const char * victoryType);
     // XP2 declaration 0x2277620
     static void Construct();
-    // XP2 declaration 0x2277700
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2277710
-    void SetCriticalPercentage(int32_t criticalPercentage);
-    // XP2 declaration 0x2277720
-    void SetIsEnabledByDefault(bool enabledByDefault);
-    // XP2 declaration 0x2277730
-    // DWARF: void SetIsOneMoreTurn(const GameCore::Optional<bool> & oneMoreTurn);
-    void SetIsOneMoreTurn(const ::xp2::Type<"GameCore::Optional<bool>"> & oneMoreTurn);
-    // XP2 declaration 0x2277740
-    void SetIsRequiresMultipleTeams(bool requiresMultipleTeams);
     // XP2 declaration 0x2281c30
     // XP2 declaration 0x2281c90
     void Destruct();
-    // XP2 declaration 0x2317080
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231f260
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x2321aa0
-    int32_t GetDatabaseRowId() const;
     // XP2 declaration 0x2907470
     const char * GetVictoryType() const;
     // XP2 declaration 0x295c900

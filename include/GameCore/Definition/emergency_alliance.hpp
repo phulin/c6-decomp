@@ -8,6 +8,46 @@
 namespace GameCore::Definition {
 class EmergencyAlliance : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    bool m_InformTarget{};
+    const EmergencyText* m_EmergencyTextBlock{};
+    const EmergencyGoalText* m_GoalTextBlock{};
+
+    // Linux XP2 RVA 0x228d1c0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2231000
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22c55c0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2231010
+    void SetDuration(std::int32_t duration) { m_Duration = duration; }
+    // Linux XP2 RVA 0x2231020
+    void SetIsInformTarget(bool informTarget) { m_InformTarget = informTarget; }
+    // Linux XP2 RVA 0x2231040
+    void SetIsKillFriendship(bool killFriendship) { m_KillFriendship = killFriendship; }
+    // Linux XP2 RVA 0x2231060
+    void SetLockoutTime(std::int32_t lockoutTime) { m_LockoutTime = lockoutTime; }
+    // Linux XP2 RVA 0x2231070
+    void SetIsOpenBorders(bool openBorders) { m_OpenBorders = openBorders; }
+    // Linux XP2 RVA 0x2231090
+    void SetIsRemovesWarState(bool removesWarState) { m_RemovesWarState = removesWarState; }
+    // Linux XP2 RVA 0x22310b0
+    void SetIsShareVis(bool shareVis) { m_ShareVis = shareVis; }
+    // Linux XP2 RVA 0x22310d0
+    void SetIsWarOnTarget(bool warOnTarget) { m_WarOnTarget = warOnTarget; }
+    // Linux XP2 RVA 0x228ffb0
+    void SetEffects(EmergencyBuffReferenceCollection&& effects) { m_Effects = std::move(effects); }
+    // Linux XP2 RVA 0x272ea30
+    [[nodiscard]] const EmergencyText* GetEmergencyTextBlock() const { return m_EmergencyTextBlock; }
+    // Linux XP2 RVA 0x22900d0
+    void SetEmergencyTextBlock(const EmergencyText* emergencyTextBlock) { m_EmergencyTextBlock = emergencyTextBlock; }
+    // Linux XP2 RVA 0x272eaa0
+    [[nodiscard]] const EmergencyGoalText* GetGoalTextBlock() const { return m_GoalTextBlock; }
+    // Linux XP2 RVA 0x2290160
+    void SetGoalTextBlock(const EmergencyGoalText* goalTextBlock) { m_GoalTextBlock = goalTextBlock; }
+    // Linux XP2 RVA 0x2290450
+    void SetRewards(EmergencyRewardReferenceCollection&& rewards) { m_Rewards = std::move(rewards); }
+
     std::string m_EmergencyType{};
     std::string m_Name{};
     std::optional<std::string> m_MemberRequirementSet{};
@@ -67,7 +107,6 @@ public:
     // Linux XP2 RVA 0x2159930
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EmergencyTypeHash; }
 
-public:
     // XP2 declaration 0x21f5d50
     void SetEmergencyText(const char * emergencyText);
     // XP2 declaration 0x21f5d90
@@ -86,44 +125,10 @@ public:
     void SetTrigger(const char * trigger);
     // XP2 declaration 0x2230ed0
     static void Construct();
-    // XP2 declaration 0x2231000
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2231010
-    void SetDuration(int32_t duration);
-    // XP2 declaration 0x2231020
-    void SetIsInformTarget(bool informTarget);
-    // XP2 declaration 0x2231040
-    void SetIsKillFriendship(bool killFriendship);
-    // XP2 declaration 0x2231060
-    void SetLockoutTime(int32_t lockoutTime);
-    // XP2 declaration 0x2231070
-    void SetIsOpenBorders(bool openBorders);
-    // XP2 declaration 0x2231090
-    void SetIsRemovesWarState(bool removesWarState);
-    // XP2 declaration 0x22310b0
-    void SetIsShareVis(bool shareVis);
-    // XP2 declaration 0x22310d0
-    void SetIsWarOnTarget(bool warOnTarget);
     // XP2 declaration 0x227b340
     // XP2 declaration 0x227b3c0
     void Destruct();
-    // XP2 declaration 0x228d1c0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x228ffb0
-    void SetEffects(GameCore::Definition::EmergencyBuffReferenceCollection && effects);
-    // XP2 declaration 0x22900d0
-    void SetEmergencyTextBlock(const GameCore::Definition::EmergencyText * emergencyTextBlock);
-    // XP2 declaration 0x2290160
-    void SetGoalTextBlock(const GameCore::Definition::EmergencyGoalText * goalTextBlock);
-    // XP2 declaration 0x2290450
-    void SetRewards(GameCore::Definition::EmergencyRewardReferenceCollection && rewards);
-    // XP2 declaration 0x22c55c0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231bb80
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x272ea30
-    const GameCore::Definition::EmergencyText * GetEmergencyTextBlock() const;
-    // XP2 declaration 0x272eaa0
-    const GameCore::Definition::EmergencyGoalText * GetGoalTextBlock() const;
 };
 }

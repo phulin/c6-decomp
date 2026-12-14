@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x206f3a0
-float Yield::GetDefaultValue() const {
-    /* XP2 assembly
-    0x206f3a0: movss  xmm0,DWORD PTR [rdi+0x1c]
-    0x206f3a5: ret
-    */
-    ::xp2::unimplemented(0x206f3a0);
-}
-
-// XP2 pending 0x2110120
-int32_t Yield::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2110120: mov    eax,DWORD PTR [rdi+0x10]
-    0x2110123: ret
-    */
-    ::xp2::unimplemented(0x2110120);
-}
-
 // XP2 pending 0x221f7d0
 void Yield::SetIconString(const char * iconString) {
     /* XP2 assembly
@@ -123,33 +105,6 @@ void Yield::Construct() {
     ::xp2::unimplemented(0x2277a70);
 }
 
-// XP2 pending 0x2277b20
-void Yield::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2277b20: mov    DWORD PTR [rdi+0x10],esi
-    0x2277b23: ret
-    */
-    ::xp2::unimplemented(0x2277b20);
-}
-
-// XP2 pending 0x2277b30
-void Yield::SetDefaultValue(float defaultValue) {
-    /* XP2 assembly
-    0x2277b30: movss  DWORD PTR [rdi+0x1c],xmm0
-    0x2277b35: ret
-    */
-    ::xp2::unimplemented(0x2277b30);
-}
-
-// XP2 pending 0x2277b40
-void Yield::SetOccupiedCityChange(float occupiedCityChange) {
-    /* XP2 assembly
-    0x2277b40: movss  DWORD PTR [rdi+0x20],xmm0
-    0x2277b45: ret
-    */
-    ::xp2::unimplemented(0x2277b40);
-}
-
 // XP2 pending 0x2281e60
 // XP2 pending 0x2281ec0
 void Yield::Destruct() {
@@ -188,15 +143,6 @@ void Yield::Destruct() {
     ::xp2::unimplemented(0x2281e60);
 }
 
-// XP2 pending 0x231a190
-void Yield::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x231a190: mov    DWORD PTR [rdi+0x14],esi
-    0x231a193: ret
-    */
-    ::xp2::unimplemented(0x231a190);
-}
-
 // XP2 pending 0x231f490
 void Yield::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -215,42 +161,6 @@ void Yield::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     0x231f4af: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
     */
     ::xp2::unimplemented(0x231f490);
-}
-
-// XP2 pending 0x2325830
-void Yield::SetFeatureChange_Refs(GameCore::Definition::Feature_YieldChangeReferenceCollection && featureChange_Refs) {
-    /* XP2 assembly
-    0x2325830: add    rdi,0x40
-    0x2325834: jmp    1f53750 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_YieldChange>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_YieldChange>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2325830);
-}
-
-// XP2 pending 0x2325860
-void Yield::SetImprovementChange_Refs(GameCore::Definition::Improvement_BonusYieldChangeReferenceCollection && improvementChange_Refs) {
-    /* XP2 assembly
-    0x2325860: add    rdi,0x58
-    0x2325864: jmp    1eff1a0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_BonusYieldChange>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_BonusYieldChange>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2325860);
-}
-
-// XP2 pending 0x2325890
-void Yield::SetResourceChange_Refs(GameCore::Definition::Resource_YieldChangeReferenceCollection && resourceChange_Refs) {
-    /* XP2 assembly
-    0x2325890: add    rdi,0x70
-    0x2325894: jmp    1e122e0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_YieldChange>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_YieldChange>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2325890);
-}
-
-// XP2 pending 0x2325b70
-void Yield::SetTerrainChange_Refs(GameCore::Definition::Terrain_YieldChangeReferenceCollection && terrainChange_Refs) {
-    /* XP2 assembly
-    0x2325b70: add    rdi,0x88
-    0x2325b77: jmp    1f41330 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain_YieldChange>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain_YieldChange>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2325b70);
 }
 
 } // namespace GameCore::Definition

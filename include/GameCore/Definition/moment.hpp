@@ -8,6 +8,36 @@
 namespace GameCore::Definition {
 class Moment : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::int32_t m_InterestLevel{};
+    const CommemorationType* m_CommemorationReference{};
+
+    // Linux XP2 RVA 0x2299d30
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x223eee0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x295be90
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22e6490
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x223eef0
+    void SetEraScore(const std::optional<std::int32_t>& eraScore) { m_EraScore = eraScore; }
+    // Linux XP2 RVA 0x2792100
+    [[nodiscard]] std::int32_t GetInterestLevel() const { return m_InterestLevel; }
+    // Linux XP2 RVA 0x223ef00
+    void SetInterestLevel(std::int32_t interestLevel) { m_InterestLevel = interestLevel; }
+    // Linux XP2 RVA 0x223ef10
+    void SetRepeatTurnCooldown(const std::optional<std::int32_t>& repeatTurnCooldown) { m_RepeatTurnCooldown = repeatTurnCooldown; }
+    // Linux XP2 RVA 0x2299d50
+    void SetCommemorationReference(const CommemorationType* commemorationReference) { m_CommemorationReference = commemorationReference; }
+    // Linux XP2 RVA 0x2299d80
+    void SetMaximumGameEraReference(const Era* maximumGameEraReference) { m_MaximumGameEraReference = maximumGameEraReference; }
+    // Linux XP2 RVA 0x2299db0
+    void SetMinimumGameEraReference(const Era* minimumGameEraReference) { m_MinimumGameEraReference = minimumGameEraReference; }
+    // Linux XP2 RVA 0x2299de0
+    void SetObsoleteEraReference(const Era* obsoleteEraReference) { m_ObsoleteEraReference = obsoleteEraReference; }
+
     std::optional<std::int32_t> m_EraScore{};
     std::optional<std::int32_t> m_RepeatTurnCooldown{};
     std::string m_Description{};
@@ -39,7 +69,6 @@ public:
     // Linux XP2 RVA 0x22e69c0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MomentTypeHash; }
 
-public:
     // XP2 declaration 0x2202860
     void SetBackgroundTexture(const char * backgroundTexture);
     // XP2 declaration 0x22028c0
@@ -64,42 +93,16 @@ public:
     void SetObsoleteEra(const char * obsoleteEra);
     // XP2 declaration 0x223ed30
     static void Construct();
-    // XP2 declaration 0x223eee0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x223eef0
-    // DWARF: void SetEraScore(const GameCore::Optional<int> & eraScore);
-    void SetEraScore(const ::xp2::Type<"GameCore::Optional<int>"> & eraScore);
-    // XP2 declaration 0x223ef00
-    void SetInterestLevel(int32_t interestLevel);
-    // XP2 declaration 0x223ef10
-    // DWARF: void SetRepeatTurnCooldown(const GameCore::Optional<int> & repeatTurnCooldown);
-    void SetRepeatTurnCooldown(const ::xp2::Type<"GameCore::Optional<int>"> & repeatTurnCooldown);
     // XP2 declaration 0x227df80
     // XP2 declaration 0x227e010
     void Destruct();
-    // XP2 declaration 0x2299d30
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2299d50
-    void SetCommemorationReference(const GameCore::Definition::CommemorationType * commemorationReference);
-    // XP2 declaration 0x2299d80
-    void SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference);
-    // XP2 declaration 0x2299db0
-    void SetMinimumGameEraReference(const GameCore::Definition::Era * minimumGameEraReference);
-    // XP2 declaration 0x2299de0
-    void SetObsoleteEraReference(const GameCore::Definition::Era * obsoleteEraReference);
-    // XP2 declaration 0x22e6490
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231cf40
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231cf70
     const char * GetTypeName() const;
     // XP2 declaration 0x242fb40
     const char * GetCommemorationType() const;
-    // XP2 declaration 0x2792100
-    int32_t GetInterestLevel() const;
     // XP2 declaration 0x2792530
     const char * GetMomentType() const;
-    // XP2 declaration 0x295be90
-    uint32_t GetCollectionIndex() const;
 };
 }

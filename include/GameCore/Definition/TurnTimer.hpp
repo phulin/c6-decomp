@@ -9,6 +9,13 @@ namespace GameCore::Definition {
 
 class TurnTimer : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x22732a0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x230e680
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x230ebb0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TurnTimerTypeHash; }
+
     // XP2 declaration 0x221aca0
     void SetDescription(const char * description);
     // XP2 declaration 0x221acc0
@@ -16,13 +23,7 @@ public:
     // XP2 declaration 0x221ace0
     void SetTurnTimerType(const char * turnTimerType);
     TurnTimer();
-    // XP2 declaration 0x22732a0
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~TurnTimer();
-    // XP2 declaration 0x230e680
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x230ebb0
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231ebe0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231ec10

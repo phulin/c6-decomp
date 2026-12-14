@@ -29,27 +29,9 @@ void GreatWorkModifier::SetModifierID(const char * modifierID) {
 // Linux XP2 RVA 0x2238f20
 GreatWorkModifier::GreatWorkModifier() = default;
 
-// XP2 pending 0x2238f80
-void GreatWorkModifier::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2238f80: mov    DWORD PTR [rdi+0x10],esi
-    0x2238f83: ret
-    */
-    xp2::unimplemented(0x2238f80);
-}
-
 // Linux XP2 RVA 0x227ce80
 // Linux XP2 RVA 0x227ceb0
 GreatWorkModifier::~GreatWorkModifier() = default;
-
-// XP2 pending 0x22da6b0
-void GreatWorkModifier::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22da6b0: mov    DWORD PTR [rdi+0x14],esi
-    0x22da6b3: ret
-    */
-    xp2::unimplemented(0x22da6b0);
-}
 
 // XP2 pending 0x231c880
 void GreatWorkModifier::ResolveProperties(Database::IDatabaseQuery1 * db) {

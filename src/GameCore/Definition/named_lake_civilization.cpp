@@ -59,15 +59,6 @@ void NamedLakeCivilization::Construct() {
     ::xp2::unimplemented(0x223fea0);
 }
 
-// XP2 pending 0x223ff00
-void NamedLakeCivilization::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223ff00: mov    DWORD PTR [rdi+0x10],esi
-    0x223ff03: ret
-    */
-    ::xp2::unimplemented(0x223ff00);
-}
-
 // XP2 pending 0x227e330
 // XP2 pending 0x227e360
 void NamedLakeCivilization::Destruct() {
@@ -94,33 +85,6 @@ void NamedLakeCivilization::Destruct() {
     0x227e36d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e330);
-}
-
-// XP2 pending 0x229a090
-int32_t NamedLakeCivilization::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229a090: mov    eax,DWORD PTR [rdi+0x10]
-    0x229a093: ret
-    */
-    ::xp2::unimplemented(0x229a090);
-}
-
-// XP2 pending 0x229a100
-void NamedLakeCivilization::SetNamedLakeReference(const GameCore::Definition::NamedLake * namedLakeReference) {
-    /* XP2 assembly
-    0x229a100: mov    QWORD PTR [rdi+0x28],rsi
-    0x229a104: ret
-    */
-    ::xp2::unimplemented(0x229a100);
-}
-
-// XP2 pending 0x22ea190
-void NamedLakeCivilization::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ea190: mov    DWORD PTR [rdi+0x14],esi
-    0x22ea193: ret
-    */
-    ::xp2::unimplemented(0x22ea190);
 }
 
 // XP2 pending 0x231d180

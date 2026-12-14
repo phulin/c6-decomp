@@ -254,45 +254,9 @@ void EmergencyText::SetType(const char * type) {
 // Linux XP2 RVA 0x2231fb0
 EmergencyText::EmergencyText() = default;
 
-// XP2 pending 0x22320b0
-void EmergencyText::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22320b0: mov    DWORD PTR [rdi+0x10],esi
-    0x22320b3: ret
-    */
-    xp2::unimplemented(0x22320b0);
-}
-
 // Linux XP2 RVA 0x227b6f0
 // Linux XP2 RVA 0x227b750
 EmergencyText::~EmergencyText() = default;
-
-// XP2 pending 0x22900c0
-int32_t EmergencyText::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22900c0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22900c3: ret
-    */
-    xp2::unimplemented(0x22900c0);
-}
-
-// XP2 pending 0x22c7c60
-void EmergencyText::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c7c60: mov    DWORD PTR [rdi+0x14],esi
-    0x22c7c63: ret
-    */
-    xp2::unimplemented(0x22c7c60);
-}
-
-// XP2 pending 0x22c8190
-uint32_t EmergencyText::GetTypeHash() const {
-    /* XP2 assembly
-    0x22c8190: mov    eax,DWORD PTR [rdi+0x18]
-    0x22c8193: ret
-    */
-    xp2::unimplemented(0x22c8190);
-}
 
 // XP2 pending 0x231bd60
 void EmergencyText::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

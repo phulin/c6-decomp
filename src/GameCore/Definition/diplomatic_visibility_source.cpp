@@ -254,88 +254,6 @@ void DiplomaticVisibilitySource::Construct() {
     ::xp2::unimplemented(0x222db90);
 }
 
-// XP2 pending 0x222dc90
-void DiplomaticVisibilitySource::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222dc90: mov    DWORD PTR [rdi+0x10],esi
-    0x222dc93: ret
-    */
-    ::xp2::unimplemented(0x222dc90);
-}
-
-// XP2 pending 0x222dca0
-void DiplomaticVisibilitySource::SetIsAlly(bool ally) {
-    /* XP2 assembly
-    0x222dca0: mov    al,BYTE PTR [rdi+0x70]
-    0x222dca3: and    al,0xfe
-    0x222dca5: or     al,sil
-    0x222dca8: mov    BYTE PTR [rdi+0x70],al
-    0x222dcab: ret
-    */
-    ::xp2::unimplemented(0x222dca0);
-}
-
-// XP2 pending 0x222dcb0
-void DiplomaticVisibilitySource::SetIsDelegate(bool delegate) {
-    /* XP2 assembly
-    0x222dcb0: mov    al,BYTE PTR [rdi+0x70]
-    0x222dcb3: add    sil,sil
-    0x222dcb6: and    al,0xfd
-    0x222dcb8: or     al,sil
-    0x222dcbb: mov    BYTE PTR [rdi+0x70],al
-    0x222dcbe: ret
-    */
-    ::xp2::unimplemented(0x222dcb0);
-}
-
-// XP2 pending 0x222dcc0
-void DiplomaticVisibilitySource::SetIsFromCitizen(bool fromCitizen) {
-    /* XP2 assembly
-    0x222dcc0: mov    al,BYTE PTR [rdi+0x70]
-    0x222dcc3: shl    sil,0x2
-    0x222dcc7: and    al,0xfb
-    0x222dcc9: or     al,sil
-    0x222dccc: mov    BYTE PTR [rdi+0x70],al
-    0x222dccf: ret
-    */
-    ::xp2::unimplemented(0x222dcc0);
-}
-
-// XP2 pending 0x222dcd0
-void DiplomaticVisibilitySource::SetLevelRequired(int32_t levelRequired) {
-    /* XP2 assembly
-    0x222dcd0: mov    DWORD PTR [rdi+0x1c],esi
-    0x222dcd3: ret
-    */
-    ::xp2::unimplemented(0x222dcd0);
-}
-
-// XP2 pending 0x222dce0
-void DiplomaticVisibilitySource::SetIsSpy(bool spy) {
-    /* XP2 assembly
-    0x222dce0: mov    al,BYTE PTR [rdi+0x70]
-    0x222dce3: shl    sil,0x3
-    0x222dce7: and    al,0xf7
-    0x222dce9: or     al,sil
-    0x222dcec: mov    BYTE PTR [rdi+0x70],al
-    0x222dcef: ret
-    */
-    ::xp2::unimplemented(0x222dce0);
-}
-
-// XP2 pending 0x222dcf0
-void DiplomaticVisibilitySource::SetIsTrader(bool trader) {
-    /* XP2 assembly
-    0x222dcf0: mov    al,BYTE PTR [rdi+0x70]
-    0x222dcf3: shl    sil,0x4
-    0x222dcf7: and    al,0xef
-    0x222dcf9: or     al,sil
-    0x222dcfc: mov    BYTE PTR [rdi+0x70],al
-    0x222dcff: ret
-    */
-    ::xp2::unimplemented(0x222dcf0);
-}
-
 // XP2 pending 0x227aae0
 // XP2 pending 0x227ab40
 void DiplomaticVisibilitySource::Destruct() {
@@ -374,51 +292,6 @@ void DiplomaticVisibilitySource::Destruct() {
     ::xp2::unimplemented(0x227aae0);
 }
 
-// XP2 pending 0x228cc70
-int32_t DiplomaticVisibilitySource::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228cc70: mov    eax,DWORD PTR [rdi+0x10]
-    0x228cc73: ret
-    */
-    ::xp2::unimplemented(0x228cc70);
-}
-
-// XP2 pending 0x228ccf0
-void DiplomaticVisibilitySource::SetGreatPersonIndividualReference(const GameCore::Definition::GreatPersonIndividual * greatPersonIndividualReference) {
-    /* XP2 assembly
-    0x228ccf0: mov    QWORD PTR [rdi+0x78],rsi
-    0x228ccf4: ret
-    */
-    ::xp2::unimplemented(0x228ccf0);
-}
-
-// XP2 pending 0x228cd20
-void DiplomaticVisibilitySource::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x228cd20: mov    QWORD PTR [rdi+0x80],rsi
-    0x228cd27: ret
-    */
-    ::xp2::unimplemented(0x228cd20);
-}
-
-// XP2 pending 0x228cd50
-void DiplomaticVisibilitySource::SetTraitReference(const GameCore::Definition::Trait * traitReference) {
-    /* XP2 assembly
-    0x228cd50: mov    QWORD PTR [rdi+0x88],rsi
-    0x228cd57: ret
-    */
-    ::xp2::unimplemented(0x228cd50);
-}
-
-// XP2 pending 0x22c1310
-void DiplomaticVisibilitySource::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c1310: mov    DWORD PTR [rdi+0x14],esi
-    0x22c1313: ret
-    */
-    ::xp2::unimplemented(0x22c1310);
-}
-
 // XP2 pending 0x231b970
 void DiplomaticVisibilitySource::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -446,17 +319,6 @@ const char * DiplomaticVisibilitySource::GetGossipString() const {
     0x29b36c4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x29b36c0);
-}
-
-// XP2 pending 0x29b36d0
-bool DiplomaticVisibilitySource::IsFromCitizen() const {
-    /* XP2 assembly
-    0x29b36d0: mov    al,BYTE PTR [rdi+0x70]
-    0x29b36d3: and    al,0x4
-    0x29b36d5: shr    al,0x2
-    0x29b36d8: ret
-    */
-    ::xp2::unimplemented(0x29b36d0);
 }
 
 } // namespace GameCore::Definition

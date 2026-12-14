@@ -59,15 +59,6 @@ void NamedMountainCivilization::Construct() {
     ::xp2::unimplemented(0x22401c0);
 }
 
-// XP2 pending 0x2240220
-void NamedMountainCivilization::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2240220: mov    DWORD PTR [rdi+0x10],esi
-    0x2240223: ret
-    */
-    ::xp2::unimplemented(0x2240220);
-}
-
 // XP2 pending 0x227e3e0
 // XP2 pending 0x227e410
 void NamedMountainCivilization::Destruct() {
@@ -94,33 +85,6 @@ void NamedMountainCivilization::Destruct() {
     0x227e41d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e3e0);
-}
-
-// XP2 pending 0x229a1a0
-int32_t NamedMountainCivilization::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229a1a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x229a1a3: ret
-    */
-    ::xp2::unimplemented(0x229a1a0);
-}
-
-// XP2 pending 0x229a210
-void NamedMountainCivilization::SetNamedMountainReference(const GameCore::Definition::NamedMountain * namedMountainReference) {
-    /* XP2 assembly
-    0x229a210: mov    QWORD PTR [rdi+0x28],rsi
-    0x229a214: ret
-    */
-    ::xp2::unimplemented(0x229a210);
-}
-
-// XP2 pending 0x22eacc0
-void NamedMountainCivilization::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22eacc0: mov    DWORD PTR [rdi+0x14],esi
-    0x22eacc3: ret
-    */
-    ::xp2::unimplemented(0x22eacc0);
 }
 
 // XP2 pending 0x231d1d0

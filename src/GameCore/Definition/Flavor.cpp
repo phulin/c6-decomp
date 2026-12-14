@@ -32,36 +32,9 @@ void Flavor::SetFlavorType(const char * flavorType) {
 // Linux XP2 RVA 0x2235050
 Flavor::Flavor() = default;
 
-// XP2 pending 0x2235090
-void Flavor::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2235090: mov    DWORD PTR [rdi+0x10],esi
-    0x2235093: ret
-    */
-    xp2::unimplemented(0x2235090);
-}
-
 // Linux XP2 RVA 0x227c090
 // Linux XP2 RVA 0x227c0c0
 Flavor::~Flavor() = default;
-
-// XP2 pending 0x22cd590
-void Flavor::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22cd590: mov    DWORD PTR [rdi+0x14],esi
-    0x22cd593: ret
-    */
-    xp2::unimplemented(0x22cd590);
-}
-
-// XP2 pending 0x22cdac0
-uint32_t Flavor::GetTypeHash() const {
-    /* XP2 assembly
-    0x22cdac0: mov    eax,DWORD PTR [rdi+0x18]
-    0x22cdac3: ret
-    */
-    xp2::unimplemented(0x22cdac0);
-}
 
 // XP2 pending 0x231c0a0
 void Flavor::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

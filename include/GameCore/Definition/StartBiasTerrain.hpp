@@ -9,26 +9,27 @@ namespace GameCore::Definition {
 
 class StartBiasTerrain : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x228aca0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x226ebd0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x23062d0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x226ebe0
+    void SetTier(std::int32_t tier) { m_Tier = tier; }
+    // Linux XP2 RVA 0x2321080
+    void SetCivilizationReference(const Civilization* civilizationReference) { m_CivilizationReference = civilizationReference; }
+    // Linux XP2 RVA 0x23210b0
+    void SetTerrainReference(const Terrain* terrainReference) { m_TerrainReference = terrainReference; }
+
     // XP2 declaration 0x2217f80
     void SetCivilizationType(const char * civilizationType);
     // XP2 declaration 0x2217fc0
     void SetTerrainType(const char * terrainType);
     StartBiasTerrain();
-    // XP2 declaration 0x226ebd0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x226ebe0
-    void SetTier(int32_t tier);
     virtual ~StartBiasTerrain();
-    // XP2 declaration 0x228aca0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x23062d0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231e510
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x2321080
-    void SetCivilizationReference(const GameCore::Definition::Civilization * civilizationReference);
-    // XP2 declaration 0x23210b0
-    void SetTerrainReference(const GameCore::Definition::Terrain * terrainReference);
 
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.

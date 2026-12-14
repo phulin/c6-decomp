@@ -59,15 +59,6 @@ void MutuallyExclusiveBuilding::Construct() {
     ::xp2::unimplemented(0x223f4f0);
 }
 
-// XP2 pending 0x223f550
-void MutuallyExclusiveBuilding::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223f550: mov    DWORD PTR [rdi+0x10],esi
-    0x223f553: ret
-    */
-    ::xp2::unimplemented(0x223f550);
-}
-
 // XP2 pending 0x227e180
 // XP2 pending 0x227e1b0
 void MutuallyExclusiveBuilding::Destruct() {
@@ -94,42 +85,6 @@ void MutuallyExclusiveBuilding::Destruct() {
     0x227e1bd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e180);
-}
-
-// XP2 pending 0x22854d0
-int32_t MutuallyExclusiveBuilding::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22854d0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22854d3: ret
-    */
-    ::xp2::unimplemented(0x22854d0);
-}
-
-// XP2 pending 0x2299e30
-void MutuallyExclusiveBuilding::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
-    /* XP2 assembly
-    0x2299e30: mov    QWORD PTR [rdi+0x28],rsi
-    0x2299e34: ret
-    */
-    ::xp2::unimplemented(0x2299e30);
-}
-
-// XP2 pending 0x2299e60
-void MutuallyExclusiveBuilding::SetMutuallyExclusiveBuildingReference(const GameCore::Definition::Building * mutuallyExclusiveBuildingReference) {
-    /* XP2 assembly
-    0x2299e60: mov    QWORD PTR [rdi+0x30],rsi
-    0x2299e64: ret
-    */
-    ::xp2::unimplemented(0x2299e60);
-}
-
-// XP2 pending 0x22e8830
-void MutuallyExclusiveBuilding::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e8830: mov    DWORD PTR [rdi+0x14],esi
-    0x22e8833: ret
-    */
-    ::xp2::unimplemented(0x22e8830);
 }
 
 // XP2 pending 0x231d0d0

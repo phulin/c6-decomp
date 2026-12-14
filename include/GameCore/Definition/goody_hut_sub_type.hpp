@@ -8,6 +8,33 @@
 namespace GameCore::Definition {
 class GoodyHutSubType : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+
+    // Linux XP2 RVA 0x22946c0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2235b00
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22cfc40
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2235b10
+    void SetIsExperience(bool experience) { m_Experience = experience; }
+    // Linux XP2 RVA 0x2235b20
+    void SetHeal(std::int32_t heal) { m_Heal = heal; }
+    // Linux XP2 RVA 0x2235b30
+    void SetIsMinOneCity(bool minOneCity) { m_MinOneCity = minOneCity; }
+    // Linux XP2 RVA 0x2235b40
+    void SetIsRelic(bool relic) { m_Relic = relic; }
+    // Linux XP2 RVA 0x2235b50
+    void SetIsRequiresUnit(bool requiresUnit) { m_RequiresUnit = requiresUnit; }
+    // Linux XP2 RVA 0x2235b60
+    void SetIsTrader(bool trader) { m_Trader = trader; }
+    // Linux XP2 RVA 0x2235b70
+    void SetTurn(std::int32_t turn) { m_Turn = turn; }
+    // Linux XP2 RVA 0x2235b80
+    void SetIsUpgradeUnit(bool upgradeUnit) { m_UpgradeUnit = upgradeUnit; }
+    // Linux XP2 RVA 0x2235b90
+    void SetWeight(std::int32_t weight) { m_Weight = weight; }
+
     std::string m_GoodyHut{};
     std::string m_SubTypeGoodyHut{};
     bool m_MinOneCity{};
@@ -53,7 +80,6 @@ public:
     // Linux XP2 RVA 0x2b07a70
     [[nodiscard]] std::int32_t GetWeight() const { return m_Weight; }
 
-public:
     // XP2 declaration 0x21fa260
     void SetDescription(const char * description);
     // XP2 declaration 0x21fa2c0
@@ -64,33 +90,9 @@ public:
     void SetSubTypeGoodyHut(const char * subTypeGoodyHut);
     // XP2 declaration 0x2235a70
     static void Construct();
-    // XP2 declaration 0x2235b00
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2235b10
-    void SetIsExperience(bool experience);
-    // XP2 declaration 0x2235b20
-    void SetHeal(int32_t heal);
-    // XP2 declaration 0x2235b30
-    void SetIsMinOneCity(bool minOneCity);
-    // XP2 declaration 0x2235b40
-    void SetIsRelic(bool relic);
-    // XP2 declaration 0x2235b50
-    void SetIsRequiresUnit(bool requiresUnit);
-    // XP2 declaration 0x2235b60
-    void SetIsTrader(bool trader);
-    // XP2 declaration 0x2235b70
-    void SetTurn(int32_t turn);
-    // XP2 declaration 0x2235b80
-    void SetIsUpgradeUnit(bool upgradeUnit);
-    // XP2 declaration 0x2235b90
-    void SetWeight(int32_t weight);
     // XP2 declaration 0x227c3b0
     // XP2 declaration 0x227c3f0
     void Destruct();
-    // XP2 declaration 0x22946c0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22cfc40
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231c200
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231c230

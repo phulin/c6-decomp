@@ -132,15 +132,6 @@ void ObsoletePolicy::Construct() {
     ::xp2::unimplemented(0x2241210);
 }
 
-// XP2 pending 0x2241290
-void ObsoletePolicy::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2241290: mov    DWORD PTR [rdi+0x10],esi
-    0x2241293: ret
-    */
-    ::xp2::unimplemented(0x2241290);
-}
-
 // XP2 pending 0x227e7c0
 // XP2 pending 0x227e800
 void ObsoletePolicy::Destruct() {
@@ -169,51 +160,6 @@ void ObsoletePolicy::Destruct() {
     0x227e80d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e7c0);
-}
-
-// XP2 pending 0x229a690
-int32_t ObsoletePolicy::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229a690: mov    eax,DWORD PTR [rdi+0x10]
-    0x229a693: ret
-    */
-    ::xp2::unimplemented(0x229a690);
-}
-
-// XP2 pending 0x229a6b0
-void ObsoletePolicy::SetObsoletePolicyReference(const GameCore::Definition::Policy * obsoletePolicyReference) {
-    /* XP2 assembly
-    0x229a6b0: mov    QWORD PTR [rdi+0x40],rsi
-    0x229a6b4: ret
-    */
-    ::xp2::unimplemented(0x229a6b0);
-}
-
-// XP2 pending 0x229a6e0
-void ObsoletePolicy::SetPolicyReference(const GameCore::Definition::Policy * policyReference) {
-    /* XP2 assembly
-    0x229a6e0: mov    QWORD PTR [rdi+0x48],rsi
-    0x229a6e4: ret
-    */
-    ::xp2::unimplemented(0x229a6e0);
-}
-
-// XP2 pending 0x229a710
-void ObsoletePolicy::SetRequiresAvailableGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * requiresAvailableGreatPersonClassReference) {
-    /* XP2 assembly
-    0x229a710: mov    QWORD PTR [rdi+0x50],rsi
-    0x229a714: ret
-    */
-    ::xp2::unimplemented(0x229a710);
-}
-
-// XP2 pending 0x22eece0
-void ObsoletePolicy::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22eece0: mov    DWORD PTR [rdi+0x14],esi
-    0x22eece3: ret
-    */
-    ::xp2::unimplemented(0x22eece0);
 }
 
 // XP2 pending 0x231d3e0

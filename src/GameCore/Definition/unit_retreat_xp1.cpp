@@ -189,15 +189,6 @@ void UnitRetreat_XP1::Construct() {
     ::xp2::unimplemented(0x2276ca0);
 }
 
-// XP2 pending 0x2276d30
-void UnitRetreat_XP1::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2276d30: mov    DWORD PTR [rdi+0x10],esi
-    0x2276d33: ret
-    */
-    ::xp2::unimplemented(0x2276d30);
-}
-
 // XP2 pending 0x22819e0
 // XP2 pending 0x2281a20
 void UnitRetreat_XP1::Destruct() {
@@ -228,15 +219,6 @@ void UnitRetreat_XP1::Destruct() {
     0x2281a2d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x22819e0);
-}
-
-// XP2 pending 0x2316a60
-void UnitRetreat_XP1::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2316a60: mov    DWORD PTR [rdi+0x14],esi
-    0x2316a63: ret
-    */
-    ::xp2::unimplemented(0x2316a60);
 }
 
 // XP2 pending 0x231f200

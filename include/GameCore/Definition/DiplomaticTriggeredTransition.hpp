@@ -9,16 +9,31 @@ namespace GameCore::Definition {
 
 class DiplomaticTriggeredTransition : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x228cad0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x222d610
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22c0cf0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2097210
+    [[nodiscard]] const CivilizationLevel* GetCivLevelReference() const { return m_CivLevelReference; }
+    // Linux XP2 RVA 0x228caf0
+    void SetCivLevelReference(const CivilizationLevel* civLevelReference) { m_CivLevelReference = civLevelReference; }
+    // Linux XP2 RVA 0x2097230
+    [[nodiscard]] const CivilizationLevel* GetOpponentCivLevelReference() const { return m_OpponentCivLevelReference; }
+    // Linux XP2 RVA 0x228cb20
+    void SetOpponentCivLevelReference(const CivilizationLevel* opponentCivLevelReference) { m_OpponentCivLevelReference = opponentCivLevelReference; }
+    // Linux XP2 RVA 0x2096d30
+    [[nodiscard]] const DiplomaticState* GetTransitionStateReference() const { return m_TransitionStateReference; }
+    // Linux XP2 RVA 0x228cb50
+    void SetTransitionStateReference(const DiplomaticState* transitionStateReference) { m_TransitionStateReference = transitionStateReference; }
+    // Linux XP2 RVA 0x2096d40
+    [[nodiscard]] const DiplomaticTrigger* GetTriggerReference() const { return m_TriggerReference; }
+    // Linux XP2 RVA 0x228cbd0
+    void SetTriggerReference(const DiplomaticTrigger* triggerReference) { m_TriggerReference = triggerReference; }
+
     // XP2 declaration 0x2096d20
     const char * GetTransitionState() const;
-    // XP2 declaration 0x2096d30
-    const GameCore::Definition::DiplomaticState * GetTransitionStateReference() const;
-    // XP2 declaration 0x2096d40
-    const GameCore::Definition::DiplomaticTrigger * GetTriggerReference() const;
-    // XP2 declaration 0x2097210
-    const GameCore::Definition::CivilizationLevel * GetCivLevelReference() const;
-    // XP2 declaration 0x2097230
-    const GameCore::Definition::CivilizationLevel * GetOpponentCivLevelReference() const;
     // XP2 declaration 0x21f3cf0
     void SetCivilizationLevel(const char * civilizationLevel);
     // XP2 declaration 0x21f3d10
@@ -28,21 +43,7 @@ public:
     // XP2 declaration 0x21f3d50
     void SetTriggerType(const char * triggerType);
     DiplomaticTriggeredTransition();
-    // XP2 declaration 0x222d610
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~DiplomaticTriggeredTransition();
-    // XP2 declaration 0x228cad0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x228caf0
-    void SetCivLevelReference(const GameCore::Definition::CivilizationLevel * civLevelReference);
-    // XP2 declaration 0x228cb20
-    void SetOpponentCivLevelReference(const GameCore::Definition::CivilizationLevel * opponentCivLevelReference);
-    // XP2 declaration 0x228cb50
-    void SetTransitionStateReference(const GameCore::Definition::DiplomaticState * transitionStateReference);
-    // XP2 declaration 0x228cbd0
-    void SetTriggerReference(const GameCore::Definition::DiplomaticTrigger * triggerReference);
-    // XP2 declaration 0x22c0cf0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b950
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

@@ -7,6 +7,16 @@
 namespace GameCore::Definition {
 class StartEra_XP2 : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x226f0c0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x2306e20
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x226f0d0
+    void SetDiploVP(std::int32_t diploVP) { m_DiploVP = diploVP; }
+
     std::uint32_t m_EraTypeHash{};
     std::int32_t m_DiploVP{};
 
@@ -15,20 +25,13 @@ public:
     // Linux XP2 RVA 0x2307350
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EraTypeHash; }
 
-public:
     // XP2 declaration 0x22183e0
     void SetEraType(const char * eraType);
     // XP2 declaration 0x226f080
     static void Construct();
-    // XP2 declaration 0x226f0c0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x226f0d0
-    void SetDiploVP(int32_t diploVP);
     // XP2 declaration 0x22805e0
     // XP2 declaration 0x2280610
     void Destruct();
-    // XP2 declaration 0x2306e20
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231e5a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231e5d0

@@ -8,11 +8,6 @@
 // XP2 test 0x2220790 Agenda::Agenda
 // XP2 test 0x2278180 Agenda::~Agenda
 // XP2 test 0x22781f0 Agenda::~Agenda
-// XP2 test 0x2282890 Agenda::SetRandomAgendaCollection
-// XP2 test 0x2282950 Agenda::SetSecondExclusions
-// XP2 test 0x2282c40 Agenda::SetTraitCollection
-// XP2 test 0x22a6e30 Agenda::SetCollectionIndex
 // XP2 test 0x231a990 Agenda::ResolveProperties
 // XP2 test 0x231a9c0 Agenda::GetTypeName
 // XP2 test 0x26ae8e0 Agenda::GetName
-// XP2 test 0x2915650 Agenda::GetTraitCollection

@@ -29,36 +29,9 @@ void ComplimentModifiers::SetModifierId(const char * modifierId) {
 // Linux XP2 RVA 0x222af10
 ComplimentModifiers::ComplimentModifiers() = default;
 
-// XP2 pending 0x222af70
-void ComplimentModifiers::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222af70: mov    DWORD PTR [rdi+0x10],esi
-    0x222af73: ret
-    */
-    xp2::unimplemented(0x222af70);
-}
-
 // Linux XP2 RVA 0x227a320
 // Linux XP2 RVA 0x227a350
 ComplimentModifiers::~ComplimentModifiers() = default;
-
-// XP2 pending 0x228b7a0
-int32_t ComplimentModifiers::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228b7a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x228b7a3: ret
-    */
-    xp2::unimplemented(0x228b7a0);
-}
-
-// XP2 pending 0x22ba170
-void ComplimentModifiers::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ba170: mov    DWORD PTR [rdi+0x14],esi
-    0x22ba173: ret
-    */
-    xp2::unimplemented(0x22ba170);
-}
 
 // XP2 pending 0x231b530
 void ComplimentModifiers::ResolveProperties(Database::IDatabaseQuery1 * db) {

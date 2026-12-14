@@ -10,12 +10,25 @@ namespace GameCore::Definition {
 
 class Strategy_YieldPriority : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x21dd570
-    const GameCore::Definition::Yield * GetYieldReference() const;
-    // XP2 declaration 0x21dd580
-    int32_t GetPercentageDelta() const;
-    // XP2 declaration 0x21dd590
-    const GameCore::Definition::PseudoYield * GetPseudoYieldReference() const;
+    // Linux XP2 RVA 0x2321b60
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2270750
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x2309040
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x21dd580
+    [[nodiscard]] std::int32_t GetPercentageDelta() const { return m_PercentageDelta; }
+    // Linux XP2 RVA 0x2270760
+    void SetPercentageDelta(std::int32_t percentageDelta) { m_PercentageDelta = percentageDelta; }
+    // Linux XP2 RVA 0x21dd590
+    [[nodiscard]] const PseudoYield* GetPseudoYieldReference() const { return m_PseudoYieldReference; }
+    // Linux XP2 RVA 0x2321e90
+    void SetPseudoYieldReference(const PseudoYield* pseudoYieldReference) { m_PseudoYieldReference = pseudoYieldReference; }
+    // Linux XP2 RVA 0x21dd570
+    [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
+    // Linux XP2 RVA 0x2321ec0
+    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+
     // XP2 declaration 0x2219160
     void SetPseudoYieldType(const char * pseudoYieldType);
     // XP2 declaration 0x22191c0
@@ -23,21 +36,9 @@ public:
     // XP2 declaration 0x2219220
     void SetYieldType(const char * yieldType);
     Strategy_YieldPriority();
-    // XP2 declaration 0x2270750
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2270760
-    void SetPercentageDelta(int32_t percentageDelta);
     virtual ~Strategy_YieldPriority();
-    // XP2 declaration 0x2309040
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231e7a0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x2321b60
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2321e90
-    void SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference);
-    // XP2 declaration 0x2321ec0
-    void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
 
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.

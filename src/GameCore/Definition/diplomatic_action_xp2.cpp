@@ -155,51 +155,6 @@ void DiplomaticAction_XP2::Construct() {
     ::xp2::unimplemented(0x222c580);
 }
 
-// XP2 pending 0x222c600
-void DiplomaticAction_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222c600: mov    DWORD PTR [rdi+0x10],esi
-    0x222c603: ret
-    */
-    ::xp2::unimplemented(0x222c600);
-}
-
-// XP2 pending 0x222c610
-void DiplomaticAction_XP2::SetFavorCost(int32_t favorCost) {
-    /* XP2 assembly
-    0x222c610: mov    DWORD PTR [rdi+0x24],esi
-    0x222c613: ret
-    */
-    ::xp2::unimplemented(0x222c610);
-}
-
-// XP2 pending 0x222c620
-void DiplomaticAction_XP2::SetGrievanceCost(int32_t grievanceCost) {
-    /* XP2 assembly
-    0x222c620: mov    DWORD PTR [rdi+0x28],esi
-    0x222c623: ret
-    */
-    ::xp2::unimplemented(0x222c620);
-}
-
-// XP2 pending 0x222c630
-void DiplomaticAction_XP2::SetGrievancesForRefusal(int32_t grievancesForRefusal) {
-    /* XP2 assembly
-    0x222c630: mov    DWORD PTR [rdi+0x2c],esi
-    0x222c633: ret
-    */
-    ::xp2::unimplemented(0x222c630);
-}
-
-// XP2 pending 0x222c640
-void DiplomaticAction_XP2::SetGrievancesPerIncursion(int32_t grievancesPerIncursion) {
-    /* XP2 assembly
-    0x222c640: mov    DWORD PTR [rdi+0x30],esi
-    0x222c643: ret
-    */
-    ::xp2::unimplemented(0x222c640);
-}
-
 // XP2 pending 0x227a780
 // XP2 pending 0x227a7c0
 void DiplomaticAction_XP2::Destruct() {
@@ -228,15 +183,6 @@ void DiplomaticAction_XP2::Destruct() {
     0x227a7cd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227a780);
-}
-
-// XP2 pending 0x22bebc0
-void DiplomaticAction_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22bebc0: mov    DWORD PTR [rdi+0x14],esi
-    0x22bebc3: ret
-    */
-    ::xp2::unimplemented(0x22bebc0);
 }
 
 // XP2 pending 0x231b860

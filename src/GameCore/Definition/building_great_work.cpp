@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21d5300
-const GameCore::Definition::GreatWorkObjectTypeReferenceCollection & Building_GreatWork::GetValidObjectTypes() const {
-    /* XP2 assembly
-    0x21d5300: lea    rax,[rdi+0x58]
-    0x21d5304: ret
-    */
-    ::xp2::unimplemented(0x21d5300);
-}
-
 // XP2 pending 0x21ede30
 void Building_GreatWork::SetBuildingType(const char * buildingType) {
     /* XP2 assembly
@@ -133,111 +124,6 @@ void Building_GreatWork::Construct() {
     ::xp2::unimplemented(0x2227330);
 }
 
-// XP2 pending 0x22273c0
-void Building_GreatWork::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22273c0: mov    DWORD PTR [rdi+0x10],esi
-    0x22273c3: ret
-    */
-    ::xp2::unimplemented(0x22273c0);
-}
-
-// XP2 pending 0x22273d0
-void Building_GreatWork::SetNonUniquePersonTourism(int32_t nonUniquePersonTourism) {
-    /* XP2 assembly
-    0x22273d0: mov    DWORD PTR [rdi+0x1c],esi
-    0x22273d3: ret
-    */
-    ::xp2::unimplemented(0x22273d0);
-}
-
-// XP2 pending 0x22273e0
-void Building_GreatWork::SetNonUniquePersonYield(int32_t nonUniquePersonYield) {
-    /* XP2 assembly
-    0x22273e0: mov    DWORD PTR [rdi+0x20],esi
-    0x22273e3: ret
-    */
-    ::xp2::unimplemented(0x22273e0);
-}
-
-// XP2 pending 0x22273f0
-void Building_GreatWork::SetNumSlots(int32_t numSlots) {
-    /* XP2 assembly
-    0x22273f0: mov    DWORD PTR [rdi+0x24],esi
-    0x22273f3: ret
-    */
-    ::xp2::unimplemented(0x22273f0);
-}
-
-// XP2 pending 0x2227400
-void Building_GreatWork::SetIsThemingSameEras(bool themingSameEras) {
-    /* XP2 assembly
-    0x2227400: mov    al,BYTE PTR [rdi+0x50]
-    0x2227403: and    al,0xfe
-    0x2227405: or     al,sil
-    0x2227408: mov    BYTE PTR [rdi+0x50],al
-    0x222740b: ret
-    */
-    ::xp2::unimplemented(0x2227400);
-}
-
-// XP2 pending 0x2227410
-void Building_GreatWork::SetIsThemingSameObjectType(bool themingSameObjectType) {
-    /* XP2 assembly
-    0x2227410: mov    al,BYTE PTR [rdi+0x50]
-    0x2227413: add    sil,sil
-    0x2227416: and    al,0xfd
-    0x2227418: or     al,sil
-    0x222741b: mov    BYTE PTR [rdi+0x50],al
-    0x222741e: ret
-    */
-    ::xp2::unimplemented(0x2227410);
-}
-
-// XP2 pending 0x2227420
-void Building_GreatWork::SetThemingTourismMultiplier(int32_t themingTourismMultiplier) {
-    /* XP2 assembly
-    0x2227420: mov    DWORD PTR [rdi+0x28],esi
-    0x2227423: ret
-    */
-    ::xp2::unimplemented(0x2227420);
-}
-
-// XP2 pending 0x2227430
-void Building_GreatWork::SetIsThemingUniqueCivs(bool themingUniqueCivs) {
-    /* XP2 assembly
-    0x2227430: mov    al,BYTE PTR [rdi+0x50]
-    0x2227433: shl    sil,0x2
-    0x2227437: and    al,0xfb
-    0x2227439: or     al,sil
-    0x222743c: mov    BYTE PTR [rdi+0x50],al
-    0x222743f: ret
-    */
-    ::xp2::unimplemented(0x2227430);
-}
-
-// XP2 pending 0x2227440
-void Building_GreatWork::SetIsThemingUniquePerson(bool themingUniquePerson) {
-    /* XP2 assembly
-    0x2227440: mov    al,BYTE PTR [rdi+0x50]
-    0x2227443: shl    sil,0x3
-    0x2227447: and    al,0xf7
-    0x2227449: or     al,sil
-    0x222744c: mov    BYTE PTR [rdi+0x50],al
-    0x222744f: ret
-    */
-    ::xp2::unimplemented(0x2227440);
-}
-
-// XP2 pending 0x2227450
-void Building_GreatWork::SetThemingYieldMultiplier(int32_t themingYieldMultiplier) {
-    /* XP2 assembly
-    0x2227450: mov    DWORD PTR [rdi+0x2c],esi
-    0x2227453: ret
-    */
-    ::xp2::unimplemented(0x2227450);
-}
-
 // XP2 pending 0x22795a0
 // XP2 pending 0x22795e0
 void Building_GreatWork::Destruct() {
@@ -268,33 +154,6 @@ void Building_GreatWork::Destruct() {
     0x22795ed: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x22795a0);
-}
-
-// XP2 pending 0x2285150
-int32_t Building_GreatWork::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2285150: mov    eax,DWORD PTR [rdi+0x10]
-    0x2285153: ret
-    */
-    ::xp2::unimplemented(0x2285150);
-}
-
-// XP2 pending 0x22879b0
-void Building_GreatWork::SetValidObjectTypes(GameCore::Definition::GreatWorkObjectTypeReferenceCollection && validObjectTypes) {
-    /* XP2 assembly
-    0x22879b0: add    rdi,0x58
-    0x22879b4: jmp    1f74430 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GreatWorkObjectType>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GreatWorkObjectType>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22879b0);
-}
-
-// XP2 pending 0x22b1ad0
-void Building_GreatWork::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b1ad0: mov    DWORD PTR [rdi+0x14],esi
-    0x22b1ad3: ret
-    */
-    ::xp2::unimplemented(0x22b1ad0);
 }
 
 // XP2 pending 0x231b020

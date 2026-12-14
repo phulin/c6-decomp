@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2179670
-const GameCore::Definition::BeliefClass * Belief::GetBeliefClassTypeReference() const {
-    /* XP2 assembly
-    0x2179670: mov    rax,QWORD PTR [rdi+0x40]
-    0x2179674: ret
-    */
-    ::xp2::unimplemented(0x2179670);
-}
-
 // XP2 pending 0x21eafe0
 void Belief::SetBeliefClassType(const char * beliefClassType) {
     /* XP2 assembly
@@ -140,15 +131,6 @@ void Belief::Construct() {
     ::xp2::unimplemented(0x2222f20);
 }
 
-// XP2 pending 0x2222fb0
-void Belief::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2222fb0: mov    DWORD PTR [rdi+0x10],esi
-    0x2222fb3: ret
-    */
-    ::xp2::unimplemented(0x2222fb0);
-}
-
 // XP2 pending 0x2278bc0
 // XP2 pending 0x2278c00
 void Belief::Destruct() {
@@ -179,33 +161,6 @@ void Belief::Destruct() {
     0x2278c0d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2278bc0);
-}
-
-// XP2 pending 0x2284080
-int32_t Belief::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2284080: mov    eax,DWORD PTR [rdi+0x10]
-    0x2284083: ret
-    */
-    ::xp2::unimplemented(0x2284080);
-}
-
-// XP2 pending 0x2284100
-void Belief::SetBeliefClassTypeReference(const GameCore::Definition::BeliefClass * beliefClassTypeReference) {
-    /* XP2 assembly
-    0x2284100: mov    QWORD PTR [rdi+0x40],rsi
-    0x2284104: ret
-    */
-    ::xp2::unimplemented(0x2284100);
-}
-
-// XP2 pending 0x22ae880
-void Belief::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ae880: mov    DWORD PTR [rdi+0x14],esi
-    0x22ae883: ret
-    */
-    ::xp2::unimplemented(0x22ae880);
 }
 
 // XP2 pending 0x231ae70

@@ -64,15 +64,6 @@ void TargetType::Construct() {
     ::xp2::unimplemented(0x2270970);
 }
 
-// XP2 pending 0x22709b0
-void TargetType::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22709b0: mov    DWORD PTR [rdi+0x10],esi
-    0x22709b3: ret
-    */
-    ::xp2::unimplemented(0x22709b0);
-}
-
 // XP2 pending 0x2280a10
 // XP2 pending 0x2280a40
 void TargetType::Destruct() {
@@ -97,15 +88,6 @@ void TargetType::Destruct() {
     0x2280a4d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2280a10);
-}
-
-// XP2 pending 0x2309660
-void TargetType::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2309660: mov    DWORD PTR [rdi+0x14],esi
-    0x2309663: ret
-    */
-    ::xp2::unimplemented(0x2309660);
 }
 
 // XP2 pending 0x231e800

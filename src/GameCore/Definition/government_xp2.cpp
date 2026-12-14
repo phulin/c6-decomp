@@ -55,24 +55,6 @@ void Government_XP2::Construct() {
     ::xp2::unimplemented(0x22367f0);
 }
 
-// XP2 pending 0x2236830
-void Government_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2236830: mov    DWORD PTR [rdi+0x10],esi
-    0x2236833: ret
-    */
-    ::xp2::unimplemented(0x2236830);
-}
-
-// XP2 pending 0x2236840
-void Government_XP2::SetFavor(int32_t favor) {
-    /* XP2 assembly
-    0x2236840: mov    DWORD PTR [rdi+0x1c],esi
-    0x2236843: ret
-    */
-    ::xp2::unimplemented(0x2236840);
-}
-
 // XP2 pending 0x227c6f0
 // XP2 pending 0x227c720
 void Government_XP2::Destruct() {
@@ -97,15 +79,6 @@ void Government_XP2::Destruct() {
     0x227c72d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227c6f0);
-}
-
-// XP2 pending 0x22d1fe0
-void Government_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d1fe0: mov    DWORD PTR [rdi+0x14],esi
-    0x22d1fe3: ret
-    */
-    ::xp2::unimplemented(0x22d1fe0);
 }
 
 // XP2 pending 0x231c370

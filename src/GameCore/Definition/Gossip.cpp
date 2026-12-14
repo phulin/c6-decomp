@@ -122,75 +122,9 @@ void Gossip::SetMessage(const char * message) {
 // Linux XP2 RVA 0x2235c10
 Gossip::Gossip() = default;
 
-// XP2 pending 0x2235ca0
-void Gossip::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2235ca0: mov    DWORD PTR [rdi+0x10],esi
-    0x2235ca3: ret
-    */
-    xp2::unimplemented(0x2235ca0);
-}
-
-// XP2 pending 0x2235cb0
-void Gossip::SetErasUntilObsolete(int32_t erasUntilObsolete) {
-    /* XP2 assembly
-    0x2235cb0: mov    DWORD PTR [rdi+0x20],esi
-    0x2235cb3: ret
-    */
-    xp2::unimplemented(0x2235cb0);
-}
-
-// XP2 pending 0x2235cc0
-void Gossip::SetIsFilter(bool filter) {
-    /* XP2 assembly
-    0x2235cc0: mov    al,BYTE PTR [rdi+0x60]
-    0x2235cc3: and    al,0xfe
-    0x2235cc5: or     al,sil
-    0x2235cc8: mov    BYTE PTR [rdi+0x60],al
-    0x2235ccb: ret
-    */
-    xp2::unimplemented(0x2235cc0);
-}
-
-// XP2 pending 0x2235cd0
-void Gossip::SetLevelRequired(int32_t levelRequired) {
-    /* XP2 assembly
-    0x2235cd0: mov    DWORD PTR [rdi+0x24],esi
-    0x2235cd3: ret
-    */
-    xp2::unimplemented(0x2235cd0);
-}
-
-// XP2 pending 0x2235ce0
-void Gossip::SetVisibilityLevel(int32_t visibilityLevel) {
-    /* XP2 assembly
-    0x2235ce0: mov    DWORD PTR [rdi+0x28],esi
-    0x2235ce3: ret
-    */
-    xp2::unimplemented(0x2235ce0);
-}
-
 // Linux XP2 RVA 0x227c460
 // Linux XP2 RVA 0x227c4a0
 Gossip::~Gossip() = default;
-
-// XP2 pending 0x22d0ca0
-void Gossip::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d0ca0: mov    DWORD PTR [rdi+0x14],esi
-    0x22d0ca3: ret
-    */
-    xp2::unimplemented(0x22d0ca0);
-}
-
-// XP2 pending 0x22d11d0
-uint32_t Gossip::GetTypeHash() const {
-    /* XP2 assembly
-    0x22d11d0: mov    eax,DWORD PTR [rdi+0x18]
-    0x22d11d3: ret
-    */
-    xp2::unimplemented(0x22d11d0);
-}
 
 // XP2 pending 0x231c2c0
 void Gossip::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
@@ -221,24 +155,6 @@ const char * Gossip::GetTypeName() const {
     xp2::unimplemented(0x231c2f0);
 }
 
-// XP2 pending 0x2756e30
-int32_t Gossip::GetVisibilityLevel() const {
-    /* XP2 assembly
-    0x2756e30: mov    eax,DWORD PTR [rdi+0x28]
-    0x2756e33: ret
-    */
-    xp2::unimplemented(0x2756e30);
-}
-
-// XP2 pending 0x295be20
-uint32_t Gossip::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x295be20: mov    eax,DWORD PTR [rdi+0x14]
-    0x295be23: ret
-    */
-    xp2::unimplemented(0x295be20);
-}
-
 // XP2 pending 0x295be30
 const char * Gossip::GetDescription() const {
     /* XP2 assembly
@@ -259,43 +175,6 @@ const char * Gossip::GetDescription() const {
     0x295be58: ret
     */
     xp2::unimplemented(0x295be30);
-}
-
-// XP2 pending 0x29b3620
-bool Gossip::IsFilter() const {
-    /* XP2 assembly
-    0x29b3620: mov    al,BYTE PTR [rdi+0x60]
-    0x29b3623: and    al,0x1
-    0x29b3625: ret
-    */
-    xp2::unimplemented(0x29b3620);
-}
-
-// XP2 pending 0x29b3630
-uint32_t Gossip::GetGossipTypeHash() const {
-    /* XP2 assembly
-    0x29b3630: mov    eax,DWORD PTR [rdi+0x18]
-    0x29b3633: ret
-    */
-    xp2::unimplemented(0x29b3630);
-}
-
-// XP2 pending 0x29c43c0
-int32_t Gossip::GetErasUntilObsolete() const {
-    /* XP2 assembly
-    0x29c43c0: mov    eax,DWORD PTR [rdi+0x20]
-    0x29c43c3: ret
-    */
-    xp2::unimplemented(0x29c43c0);
-}
-
-// XP2 pending 0x29c5610
-int32_t Gossip::GetLevelRequired() const {
-    /* XP2 assembly
-    0x29c5610: mov    eax,DWORD PTR [rdi+0x24]
-    0x29c5613: ret
-    */
-    xp2::unimplemented(0x29c5610);
 }
 
 } // namespace GameCore::Definition

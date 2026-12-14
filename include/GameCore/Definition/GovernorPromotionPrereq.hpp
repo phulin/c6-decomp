@@ -9,16 +9,17 @@ namespace GameCore::Definition {
 
 class GovernorPromotionPrereq : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x2237350
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22d6ef0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     // XP2 declaration 0x21fbde0
     void SetGovernorPromotionType(const char * governorPromotionType);
     // XP2 declaration 0x21fbe00
     void SetPrereqGovernorPromotion(const char * prereqGovernorPromotion);
     GovernorPromotionPrereq();
-    // XP2 declaration 0x2237350
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~GovernorPromotionPrereq();
-    // XP2 declaration 0x22d6ef0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231c680
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

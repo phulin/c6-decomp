@@ -8,6 +8,48 @@
 namespace GameCore::Definition {
 class EmergencyScoreSource : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_ScoreSourceTypeHash{};
+    bool m_SpreadReligion{};
+
+    // Linux XP2 RVA 0x2290910
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2231df0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22c7430
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22c7960
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ScoreSourceTypeHash; }
+    // Linux XP2 RVA 0x2231e00
+    void SetIsAttackedEnemyCity(bool attackedEnemyCity) { m_AttackedEnemyCity = attackedEnemyCity; }
+    // Linux XP2 RVA 0x2231e20
+    void SetIsFromAtWar(bool fromAtWar) { m_FromAtWar = fromAtWar; }
+    // Linux XP2 RVA 0x2231e40
+    void SetIsFromBadCO2Footprint(bool fromBadCO2Footprint) { m_FromBadCO2Footprint = fromBadCO2Footprint; }
+    // Linux XP2 RVA 0x2231e60
+    void SetIsFromCO2Footprint(bool fromCO2Footprint) { m_FromCO2Footprint = fromCO2Footprint; }
+    // Linux XP2 RVA 0x2231e80
+    void SetIsFromFavor(bool fromFavor) { m_FromFavor = fromFavor; }
+    // Linux XP2 RVA 0x2231ea0
+    void SetIsFromGold(bool fromGold) { m_FromGold = fromGold; }
+    // Linux XP2 RVA 0x2231ec0
+    void SetIsFromSacrificedUnitStrength(bool fromSacrificedUnitStrength) { m_FromSacrificedUnitStrength = fromSacrificedUnitStrength; }
+    // Linux XP2 RVA 0x2231ee0
+    void SetIsKilledEnemyUnit(bool killedEnemyUnit) { m_KilledEnemyUnit = killedEnemyUnit; }
+    // Linux XP2 RVA 0x2231f00
+    void SetIsMilitaryInEnemyTerritory(bool militaryInEnemyTerritory) { m_MilitaryInEnemyTerritory = militaryInEnemyTerritory; }
+    // Linux XP2 RVA 0x2231f20
+    void SetIsReligionAttackedEnemy(bool religionAttackedEnemy) { m_ReligionAttackedEnemy = religionAttackedEnemy; }
+    // Linux XP2 RVA 0x2231f40
+    void SetIsReligiousInEnemyTerritory(bool religiousInEnemyTerritory) { m_ReligiousInEnemyTerritory = religiousInEnemyTerritory; }
+    // Linux XP2 RVA 0x2231f60
+    void SetIsReligiousUnitsInEnemyTerritory(bool religiousUnitsInEnemyTerritory) { m_ReligiousUnitsInEnemyTerritory = religiousUnitsInEnemyTerritory; }
+    // Linux XP2 RVA 0x2231f80
+    void SetScoreAmount(std::int32_t scoreAmount) { m_ScoreAmount = scoreAmount; }
+    // Linux XP2 RVA 0x2231f90
+    void SetIsSpreadReligion(bool spreadReligion) { m_SpreadReligion = spreadReligion; }
+
     std::optional<std::string> m_FromProject{};
     bool m_AttackedEnemyCity{};
 
@@ -80,7 +122,6 @@ public:
     // Linux XP2 RVA 0x2939320
     [[nodiscard]] std::int32_t GetScoreAmount() const { return m_ScoreAmount; }
 
-public:
     // XP2 declaration 0x21f6ea0
     void SetDescription(const char * description);
     // XP2 declaration 0x21f6f00
@@ -97,45 +138,9 @@ public:
     void SetScoreSourceType(const char * scoreSourceType);
     // XP2 declaration 0x2231cf0
     static void Construct();
-    // XP2 declaration 0x2231df0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2231e00
-    void SetIsAttackedEnemyCity(bool attackedEnemyCity);
-    // XP2 declaration 0x2231e20
-    void SetIsFromAtWar(bool fromAtWar);
-    // XP2 declaration 0x2231e40
-    void SetIsFromBadCO2Footprint(bool fromBadCO2Footprint);
-    // XP2 declaration 0x2231e60
-    void SetIsFromCO2Footprint(bool fromCO2Footprint);
-    // XP2 declaration 0x2231e80
-    void SetIsFromFavor(bool fromFavor);
-    // XP2 declaration 0x2231ea0
-    void SetIsFromGold(bool fromGold);
-    // XP2 declaration 0x2231ec0
-    void SetIsFromSacrificedUnitStrength(bool fromSacrificedUnitStrength);
-    // XP2 declaration 0x2231ee0
-    void SetIsKilledEnemyUnit(bool killedEnemyUnit);
-    // XP2 declaration 0x2231f00
-    void SetIsMilitaryInEnemyTerritory(bool militaryInEnemyTerritory);
-    // XP2 declaration 0x2231f20
-    void SetIsReligionAttackedEnemy(bool religionAttackedEnemy);
-    // XP2 declaration 0x2231f40
-    void SetIsReligiousInEnemyTerritory(bool religiousInEnemyTerritory);
-    // XP2 declaration 0x2231f60
-    void SetIsReligiousUnitsInEnemyTerritory(bool religiousUnitsInEnemyTerritory);
-    // XP2 declaration 0x2231f80
-    void SetScoreAmount(int32_t scoreAmount);
-    // XP2 declaration 0x2231f90
-    void SetIsSpreadReligion(bool spreadReligion);
     // XP2 declaration 0x227b670
     // XP2 declaration 0x227b6d0
     void Destruct();
-    // XP2 declaration 0x2290910
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22c7430
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22c7960
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231bce0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231bd10

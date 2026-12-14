@@ -7,6 +7,26 @@
 namespace GameCore::Definition {
 class GreatWork_ValidSubType : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    const GreatWorkObjectType* m_ObjectReference{};
+    const GreatWorkSlotType* m_SlotReference{};
+
+    // Linux XP2 RVA 0x2296930
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2239430
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22da0b0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x205ae10
+    [[nodiscard]] const GreatWorkObjectType* GetObjectReference() const { return m_ObjectReference; }
+    // Linux XP2 RVA 0x2296950
+    void SetObjectReference(const GreatWorkObjectType* objectReference) { m_ObjectReference = objectReference; }
+    // Linux XP2 RVA 0x205adf0
+    [[nodiscard]] const GreatWorkSlotType* GetSlotReference() const { return m_SlotReference; }
+    // Linux XP2 RVA 0x22969e0
+    void SetSlotReference(const GreatWorkSlotType* slotReference) { m_SlotReference = slotReference; }
+
     std::uint32_t m_GreatWorkObjectTypeHash{};
     std::uint32_t m_GreatWorkSlotTypeHash{};
 
@@ -15,30 +35,15 @@ public:
     // Linux XP2 RVA 0x297abd0
     [[nodiscard]] std::uint32_t GetGreatWorkSlotTypeHash() const { return m_GreatWorkSlotTypeHash; }
 
-public:
-    // XP2 declaration 0x205adf0
-    const GameCore::Definition::GreatWorkSlotType * GetSlotReference() const;
-    // XP2 declaration 0x205ae10
-    const GameCore::Definition::GreatWorkObjectType * GetObjectReference() const;
     // XP2 declaration 0x21fe120
     void SetGreatWorkObjectType(const char * greatWorkObjectType);
     // XP2 declaration 0x21fe160
     void SetGreatWorkSlotType(const char * greatWorkSlotType);
     // XP2 declaration 0x22393d0
     static void Construct();
-    // XP2 declaration 0x2239430
-    void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x227d040
     // XP2 declaration 0x227d070
     void Destruct();
-    // XP2 declaration 0x2296930
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2296950
-    void SetObjectReference(const GameCore::Definition::GreatWorkObjectType * objectReference);
-    // XP2 declaration 0x22969e0
-    void SetSlotReference(const GameCore::Definition::GreatWorkSlotType * slotReference);
-    // XP2 declaration 0x22da0b0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231c840
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

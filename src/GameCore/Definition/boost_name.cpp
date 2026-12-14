@@ -55,24 +55,6 @@ void BoostName::Construct() {
     ::xp2::unimplemented(0x22245e0);
 }
 
-// XP2 pending 0x2224620
-void BoostName::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2224620: mov    DWORD PTR [rdi+0x10],esi
-    0x2224623: ret
-    */
-    ::xp2::unimplemented(0x2224620);
-}
-
-// XP2 pending 0x2224630
-void BoostName::SetBoostValue(int32_t boostValue) {
-    /* XP2 assembly
-    0x2224630: mov    DWORD PTR [rdi+0x1c],esi
-    0x2224633: ret
-    */
-    ::xp2::unimplemented(0x2224630);
-}
-
 // XP2 pending 0x2278e40
 // XP2 pending 0x2278e70
 void BoostName::Destruct() {
@@ -97,33 +79,6 @@ void BoostName::Destruct() {
     0x2278e7d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2278e40);
-}
-
-// XP2 pending 0x2284330
-int32_t BoostName::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2284330: mov    eax,DWORD PTR [rdi+0x10]
-    0x2284333: ret
-    */
-    ::xp2::unimplemented(0x2284330);
-}
-
-// XP2 pending 0x22b01c0
-void BoostName::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b01c0: mov    DWORD PTR [rdi+0x14],esi
-    0x22b01c3: ret
-    */
-    ::xp2::unimplemented(0x22b01c0);
-}
-
-// XP2 pending 0x22b06e0
-uint32_t BoostName::GetTypeHash() const {
-    /* XP2 assembly
-    0x22b06e0: mov    eax,DWORD PTR [rdi+0x18]
-    0x22b06e3: ret
-    */
-    ::xp2::unimplemented(0x22b06e0);
 }
 
 // XP2 pending 0x231af60

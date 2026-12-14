@@ -32,61 +32,9 @@ void Visibility_XP2::SetVisibilityType(const char * visibilityType) {
 // Linux XP2 RVA 0x22777d0
 Visibility_XP2::Visibility_XP2() = default;
 
-// XP2 pending 0x2277810
-void Visibility_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2277810: mov    DWORD PTR [rdi+0x10],esi
-    0x2277813: ret
-    */
-    xp2::unimplemented(0x2277810);
-}
-
-// XP2 pending 0x2277820
-void Visibility_XP2::SetIsEspionageViewAll(bool espionageViewAll) {
-    /* XP2 assembly
-    0x2277820: mov    al,BYTE PTR [rdi+0x28]
-    0x2277823: and    al,0xfe
-    0x2277825: or     al,sil
-    0x2277828: mov    BYTE PTR [rdi+0x28],al
-    0x227782b: ret
-    */
-    xp2::unimplemented(0x2277820);
-}
-
-// XP2 pending 0x2277830
-void Visibility_XP2::SetIsEspionageViewCapital(bool espionageViewCapital) {
-    /* XP2 assembly
-    0x2277830: mov    al,BYTE PTR [rdi+0x28]
-    0x2277833: add    sil,sil
-    0x2277836: and    al,0xfd
-    0x2277838: or     al,sil
-    0x227783b: mov    BYTE PTR [rdi+0x28],al
-    0x227783e: ret
-    */
-    xp2::unimplemented(0x2277830);
-}
-
 // Linux XP2 RVA 0x2281d00
 // Linux XP2 RVA 0x2281d30
 Visibility_XP2::~Visibility_XP2() = default;
-
-// XP2 pending 0x23180e0
-void Visibility_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x23180e0: mov    DWORD PTR [rdi+0x14],esi
-    0x23180e3: ret
-    */
-    xp2::unimplemented(0x23180e0);
-}
-
-// XP2 pending 0x2318610
-uint32_t Visibility_XP2::GetTypeHash() const {
-    /* XP2 assembly
-    0x2318610: mov    eax,DWORD PTR [rdi+0x18]
-    0x2318613: ret
-    */
-    xp2::unimplemented(0x2318610);
-}
 
 // XP2 pending 0x231f320
 void Visibility_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

@@ -84,33 +84,6 @@ void Unit_RebellionTag::Construct() {
     ::xp2::unimplemented(0x2277290);
 }
 
-// XP2 pending 0x22772f0
-void Unit_RebellionTag::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22772f0: mov    DWORD PTR [rdi+0x10],esi
-    0x22772f3: ret
-    */
-    ::xp2::unimplemented(0x22772f0);
-}
-
-// XP2 pending 0x2277300
-void Unit_RebellionTag::SetNumCreated(int32_t numCreated) {
-    /* XP2 assembly
-    0x2277300: mov    DWORD PTR [rdi+0x18],esi
-    0x2277303: ret
-    */
-    ::xp2::unimplemented(0x2277300);
-}
-
-// XP2 pending 0x2277310
-void Unit_RebellionTag::SetRebellionLevel(int32_t rebellionLevel) {
-    /* XP2 assembly
-    0x2277310: mov    DWORD PTR [rdi+0x1c],esi
-    0x2277313: ret
-    */
-    ::xp2::unimplemented(0x2277310);
-}
-
 // XP2 pending 0x2281b30
 // XP2 pending 0x2281b60
 void Unit_RebellionTag::Destruct() {
@@ -137,15 +110,6 @@ void Unit_RebellionTag::Destruct() {
     0x2281b6d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2281b30);
-}
-
-// XP2 pending 0x23109f0
-void Unit_RebellionTag::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x23109f0: mov    DWORD PTR [rdi+0x14],esi
-    0x23109f3: ret
-    */
-    ::xp2::unimplemented(0x23109f0);
 }
 
 // XP2 pending 0x231ed80

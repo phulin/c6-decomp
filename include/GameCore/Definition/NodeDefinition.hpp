@@ -9,30 +9,31 @@ namespace GameCore::Definition {
 
 class NodeDefinition : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x2241010
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x26ef090
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22edca0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22ee1d0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NodeTypeHash; }
+    // Linux XP2 RVA 0x2241020
+    void SetNodeId(std::int32_t nodeId) { m_NodeId = nodeId; }
+    // Linux XP2 RVA 0x2241030
+    void SetShapeId(std::int32_t shapeId) { m_ShapeId = shapeId; }
+
     // XP2 declaration 0x2204770
     void SetDescription(const char * description);
     // XP2 declaration 0x2204790
     void SetNodeType(const char * nodeType);
     NodeDefinition();
-    // XP2 declaration 0x2241010
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2241020
-    void SetNodeId(int32_t nodeId);
-    // XP2 declaration 0x2241030
-    void SetShapeId(int32_t shapeId);
     virtual ~NodeDefinition();
-    // XP2 declaration 0x22edca0
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22ee1d0
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231d340
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231d370
     const char * GetTypeName() const;
     // XP2 declaration 0x26b8600
     const char * GetNodeType() const;
-    // XP2 declaration 0x26ef090
-    uint32_t GetCollectionIndex() const;
 
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.

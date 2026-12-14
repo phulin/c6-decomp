@@ -59,24 +59,6 @@ void GreatWork_YieldChange::Construct() {
     ::xp2::unimplemented(0x2239640);
 }
 
-// XP2 pending 0x22396a0
-void GreatWork_YieldChange::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22396a0: mov    DWORD PTR [rdi+0x10],esi
-    0x22396a3: ret
-    */
-    ::xp2::unimplemented(0x22396a0);
-}
-
-// XP2 pending 0x22396b0
-void GreatWork_YieldChange::SetYieldChange(int32_t yieldChange) {
-    /* XP2 assembly
-    0x22396b0: mov    DWORD PTR [rdi+0x18],esi
-    0x22396b3: ret
-    */
-    ::xp2::unimplemented(0x22396b0);
-}
-
 // XP2 pending 0x227d090
 // XP2 pending 0x227d0c0
 void GreatWork_YieldChange::Destruct() {
@@ -103,33 +85,6 @@ void GreatWork_YieldChange::Destruct() {
     0x227d0cd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227d090);
-}
-
-// XP2 pending 0x22965a0
-int32_t GreatWork_YieldChange::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22965a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22965a3: ret
-    */
-    ::xp2::unimplemented(0x22965a0);
-}
-
-// XP2 pending 0x2296a30
-void GreatWork_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x2296a30: mov    QWORD PTR [rdi+0x30],rsi
-    0x2296a34: ret
-    */
-    ::xp2::unimplemented(0x2296a30);
-}
-
-// XP2 pending 0x22da3b0
-void GreatWork_YieldChange::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22da3b0: mov    DWORD PTR [rdi+0x14],esi
-    0x22da3b3: ret
-    */
-    ::xp2::unimplemented(0x22da3b0);
 }
 
 // XP2 pending 0x231c850

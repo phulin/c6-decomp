@@ -76,15 +76,6 @@ void NamedLake::Construct() {
     ::xp2::unimplemented(0x223fcf0);
 }
 
-// XP2 pending 0x223fd60
-void NamedLake::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223fd60: mov    DWORD PTR [rdi+0x10],esi
-    0x223fd63: ret
-    */
-    ::xp2::unimplemented(0x223fd60);
-}
-
 // XP2 pending 0x227e2d0
 // XP2 pending 0x227e310
 void NamedLake::Destruct() {
@@ -113,33 +104,6 @@ void NamedLake::Destruct() {
     0x227e31d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e2d0);
-}
-
-// XP2 pending 0x229a030
-int32_t NamedLake::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229a030: mov    eax,DWORD PTR [rdi+0x10]
-    0x229a033: ret
-    */
-    ::xp2::unimplemented(0x229a030);
-}
-
-// XP2 pending 0x229a050
-void NamedLake::SetLakeCivilizations(GameCore::Definition::CivilizationReferenceCollection && lakeCivilizations) {
-    /* XP2 assembly
-    0x229a050: add    rdi,0x30
-    0x229a054: jmp    1ee3520 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229a050);
-}
-
-// XP2 pending 0x22e9980
-void NamedLake::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e9980: mov    DWORD PTR [rdi+0x14],esi
-    0x22e9983: ret
-    */
-    ::xp2::unimplemented(0x22e9980);
 }
 
 // XP2 pending 0x231d140

@@ -55,40 +55,6 @@ void Improvement_MODE::Construct() {
     ::xp2::unimplemented(0x223c050);
 }
 
-// XP2 pending 0x223c090
-void Improvement_MODE::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223c090: mov    DWORD PTR [rdi+0x10],esi
-    0x223c093: ret
-    */
-    ::xp2::unimplemented(0x223c090);
-}
-
-// XP2 pending 0x223c0a0
-void Improvement_MODE::SetIsCorporation(bool corporation) {
-    /* XP2 assembly
-    0x223c0a0: mov    al,BYTE PTR [rdi+0x28]
-    0x223c0a3: and    al,0xfe
-    0x223c0a5: or     al,sil
-    0x223c0a8: mov    BYTE PTR [rdi+0x28],al
-    0x223c0ab: ret
-    */
-    ::xp2::unimplemented(0x223c0a0);
-}
-
-// XP2 pending 0x223c0b0
-void Improvement_MODE::SetIsIndustry(bool industry) {
-    /* XP2 assembly
-    0x223c0b0: mov    al,BYTE PTR [rdi+0x28]
-    0x223c0b3: add    sil,sil
-    0x223c0b6: and    al,0xfd
-    0x223c0b8: or     al,sil
-    0x223c0bb: mov    BYTE PTR [rdi+0x28],al
-    0x223c0be: ret
-    */
-    ::xp2::unimplemented(0x223c0b0);
-}
-
 // XP2 pending 0x227d720
 // XP2 pending 0x227d750
 void Improvement_MODE::Destruct() {
@@ -113,15 +79,6 @@ void Improvement_MODE::Destruct() {
     0x227d75d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227d720);
-}
-
-// XP2 pending 0x22de9b0
-void Improvement_MODE::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22de9b0: mov    DWORD PTR [rdi+0x14],esi
-    0x22de9b3: ret
-    */
-    ::xp2::unimplemented(0x22de9b0);
 }
 
 // XP2 pending 0x231cab0
@@ -151,16 +108,6 @@ const char * Improvement_MODE::GetTypeName() const {
     0x231cae4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x231cae0);
-}
-
-// XP2 pending 0x264cab0
-bool Improvement_MODE::IsCorporation() const {
-    /* XP2 assembly
-    0x264cab0: mov    al,BYTE PTR [rdi+0x28]
-    0x264cab3: and    al,0x1
-    0x264cab5: ret
-    */
-    ::xp2::unimplemented(0x264cab0);
 }
 
 } // namespace GameCore::Definition

@@ -8,6 +8,17 @@
 namespace GameCore::Definition {
 class NamedSea : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+
+    // Linux XP2 RVA 0x229a470
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x22409e0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ec640
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x229a490
+    void SetSeaCivilizations(CivilizationReferenceCollection&& seaCivilizations) { m_SeaCivilizations = std::move(seaCivilizations); }
+
     std::string m_Name{};
     DefinitionReferenceCollection<Civilization> m_SeaCivilizations{};
 
@@ -24,24 +35,15 @@ public:
     // Linux XP2 RVA 0x22ecb70
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NamedSeaTypeHash; }
 
-public:
     // XP2 declaration 0x22042d0
     void SetName(const char * name);
     // XP2 declaration 0x22042f0
     void SetNamedSeaType(const char * namedSeaType);
     // XP2 declaration 0x2240970
     static void Construct();
-    // XP2 declaration 0x22409e0
-    void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x227e590
     // XP2 declaration 0x227e5d0
     void Destruct();
-    // XP2 declaration 0x229a470
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x229a490
-    void SetSeaCivilizations(GameCore::Definition::CivilizationReferenceCollection && seaCivilizations);
-    // XP2 declaration 0x22ec640
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d280
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231d2b0

@@ -10,18 +10,25 @@ namespace GameCore::Definition {
 
 class BoostHandler : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x21136a0
-    const GameCore::Definition::BoostName * GetBoostTypeReference() const;
-    // XP2 declaration 0x21136b0
-    int32_t GetDatabaseRowId() const;
+    // Linux XP2 RVA 0x21136b0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x22244d0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22afea0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2113a30
+    [[nodiscard]] std::uint32_t GetOperationNameHash() const { return m_OperationNameHash; }
+    // Linux XP2 RVA 0x2113a40
+    [[nodiscard]] std::uint32_t GetUniquenessTagHash() const { return m_UniquenessTagHash; }
+    // Linux XP2 RVA 0x2113a50
+    [[nodiscard]] std::uint32_t GetWinnowFunctionHash() const { return m_WinnowFunctionHash; }
+    // Linux XP2 RVA 0x21136a0
+    [[nodiscard]] const BoostName* GetBoostTypeReference() const { return m_BoostTypeReference; }
+    // Linux XP2 RVA 0x22845a0
+    void SetBoostTypeReference(const BoostName* boostTypeReference) { m_BoostTypeReference = boostTypeReference; }
+
     // XP2 declaration 0x2113a00
     const char * GetBehaviorTree() const;
-    // XP2 declaration 0x2113a30
-    uint32_t GetOperationNameHash() const;
-    // XP2 declaration 0x2113a40
-    uint32_t GetUniquenessTagHash() const;
-    // XP2 declaration 0x2113a50
-    uint32_t GetWinnowFunctionHash() const;
     // XP2 declaration 0x21ec070
     void SetBehaviorTree(const char * behaviorTree);
     // XP2 declaration 0x21ec0d0
@@ -37,13 +44,7 @@ public:
     // XP2 declaration 0x21ec2b0
     void SetWinnowFunction(const char * winnowFunction);
     BoostHandler();
-    // XP2 declaration 0x22244d0
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~BoostHandler();
-    // XP2 declaration 0x22845a0
-    void SetBoostTypeReference(const GameCore::Definition::BoostName * boostTypeReference);
-    // XP2 declaration 0x22afea0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231af30
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

@@ -89,24 +89,6 @@ void Building_YieldPerEra::Construct() {
     ::xp2::unimplemented(0x2228330);
 }
 
-// XP2 pending 0x2228390
-void Building_YieldPerEra::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2228390: mov    DWORD PTR [rdi+0x10],esi
-    0x2228393: ret
-    */
-    ::xp2::unimplemented(0x2228390);
-}
-
-// XP2 pending 0x22283a0
-void Building_YieldPerEra::SetYieldChange(int32_t yieldChange) {
-    /* XP2 assembly
-    0x22283a0: mov    DWORD PTR [rdi+0x20],esi
-    0x22283a3: ret
-    */
-    ::xp2::unimplemented(0x22283a0);
-}
-
 // XP2 pending 0x2279820
 // XP2 pending 0x2279850
 void Building_YieldPerEra::Destruct() {
@@ -133,24 +115,6 @@ void Building_YieldPerEra::Destruct() {
     0x227985d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2279820);
-}
-
-// XP2 pending 0x2287130
-int32_t Building_YieldPerEra::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2287130: mov    eax,DWORD PTR [rdi+0x10]
-    0x2287133: ret
-    */
-    ::xp2::unimplemented(0x2287130);
-}
-
-// XP2 pending 0x22b3a20
-void Building_YieldPerEra::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b3a20: mov    DWORD PTR [rdi+0x14],esi
-    0x22b3a23: ret
-    */
-    ::xp2::unimplemented(0x22b3a20);
 }
 
 // XP2 pending 0x231b110

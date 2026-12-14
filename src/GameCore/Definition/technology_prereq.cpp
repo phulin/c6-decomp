@@ -30,48 +30,12 @@ void TechnologyPrereq::Destruct() {
     ::xp2::unimplemented(0x2280be0);
 }
 
-// XP2 pending 0x230ae90
-void TechnologyPrereq::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x230ae90: mov    DWORD PTR [rdi+0x14],esi
-    0x230ae93: ret
-    */
-    ::xp2::unimplemented(0x230ae90);
-}
-
 // XP2 pending 0x231e920
 void TechnologyPrereq::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
     0x231e920: ret
     */
     ::xp2::unimplemented(0x231e920);
-}
-
-// XP2 pending 0x2322440
-int32_t TechnologyPrereq::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2322440: mov    eax,DWORD PTR [rdi+0x10]
-    0x2322443: ret
-    */
-    ::xp2::unimplemented(0x2322440);
-}
-
-// XP2 pending 0x23227a0
-void TechnologyPrereq::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x23227a0: mov    QWORD PTR [rdi+0x28],rsi
-    0x23227a4: ret
-    */
-    ::xp2::unimplemented(0x23227a0);
-}
-
-// XP2 pending 0x23227d0
-void TechnologyPrereq::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) {
-    /* XP2 assembly
-    0x23227d0: mov    QWORD PTR [rdi+0x30],rsi
-    0x23227d4: ret
-    */
-    ::xp2::unimplemented(0x23227d0);
 }
 
 } // namespace GameCore::Definition

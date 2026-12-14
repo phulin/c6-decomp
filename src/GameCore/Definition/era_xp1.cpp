@@ -59,42 +59,6 @@ void Era_XP1::Construct() {
     ::xp2::unimplemented(0x2232e80);
 }
 
-// XP2 pending 0x2232ed0
-void Era_XP1::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2232ed0: mov    DWORD PTR [rdi+0x10],esi
-    0x2232ed3: ret
-    */
-    ::xp2::unimplemented(0x2232ed0);
-}
-
-// XP2 pending 0x2232ee0
-void Era_XP1::SetGameEraMaximumTurns(const ::xp2::Type<"GameCore::Optional<int>"> & gameEraMaximumTurns) {
-    /* XP2 assembly
-    0x2232ee0: add    rdi,0x20
-    0x2232ee4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2232ee0);
-}
-
-// XP2 pending 0x2232ef0
-void Era_XP1::SetGameEraMinimumTurns(const ::xp2::Type<"GameCore::Optional<int>"> & gameEraMinimumTurns) {
-    /* XP2 assembly
-    0x2232ef0: add    rdi,0x28
-    0x2232ef4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2232ef0);
-}
-
-// XP2 pending 0x2232f00
-void Era_XP1::SetLiberatedEnvoys(int32_t liberatedEnvoys) {
-    /* XP2 assembly
-    0x2232f00: mov    DWORD PTR [rdi+0x1c],esi
-    0x2232f03: ret
-    */
-    ::xp2::unimplemented(0x2232f00);
-}
-
 // XP2 pending 0x227ba60
 // XP2 pending 0x227ba90
 void Era_XP1::Destruct() {
@@ -119,15 +83,6 @@ void Era_XP1::Destruct() {
     0x227ba9d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227ba60);
-}
-
-// XP2 pending 0x22c8ca0
-void Era_XP1::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c8ca0: mov    DWORD PTR [rdi+0x14],esi
-    0x22c8ca3: ret
-    */
-    ::xp2::unimplemented(0x22c8ca0);
 }
 
 // XP2 pending 0x231bdf0

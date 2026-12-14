@@ -10,6 +10,19 @@ class Agenda : public IProperties {
     std::int32_t m_DatabaseRowId{};
 
 public:
+    TraitReferenceCollection m_TraitCollection{};
+
+    // Linux XP2 RVA 0x22a6e30
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2282890
+    void SetRandomAgendaCollection(RandomAgendaReferenceCollection&& randomAgendaCollection) { m_RandomAgendaCollection = std::move(randomAgendaCollection); }
+    // Linux XP2 RVA 0x2282950
+    void SetSecondExclusions(AgendaReferenceCollection&& secondExclusions) { m_SecondExclusions = std::move(secondExclusions); }
+    // Linux XP2 RVA 0x2915650
+    [[nodiscard]] const TraitReferenceCollection& GetTraitCollection() const { return m_TraitCollection; }
+    // Linux XP2 RVA 0x2282c40
+    void SetTraitCollection(TraitReferenceCollection&& traitCollection) { m_TraitCollection = std::move(traitCollection); }
+
     std::string m_AgendaType{};
     DefinitionReferenceCollection<Agenda> m_FirstExclusions{};
     DefinitionReferenceCollection<RandomAgenda> m_RandomAgendaCollection{};
@@ -51,21 +64,11 @@ public:
     // XP2 declaration 0x22781f0
     void Destruct();
     void SetFirstExclusions(GameCore::Definition::AgendaReferenceCollection && firstExclusions);
-    // XP2 declaration 0x2282890
-    void SetRandomAgendaCollection(GameCore::Definition::RandomAgendaReferenceCollection && randomAgendaCollection);
-    // XP2 declaration 0x2282950
-    void SetSecondExclusions(GameCore::Definition::AgendaReferenceCollection && secondExclusions);
-    // XP2 declaration 0x2282c40
-    void SetTraitCollection(GameCore::Definition::TraitReferenceCollection && traitCollection);
-    // XP2 declaration 0x22a6e30
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231a990
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231a9c0
     const char * GetTypeName() const;
     // XP2 declaration 0x26ae8e0
     const char * GetName() const;
-    // XP2 declaration 0x2915650
-    const GameCore::Definition::TraitReferenceCollection & GetTraitCollection() const;
 };
 }

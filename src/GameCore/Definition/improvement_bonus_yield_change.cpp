@@ -151,33 +151,6 @@ void Improvement_BonusYieldChange::Construct() {
     ::xp2::unimplemented(0x223b920);
 }
 
-// XP2 pending 0x223b9b0
-void Improvement_BonusYieldChange::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223b9b0: mov    DWORD PTR [rdi+0x10],esi
-    0x223b9b3: ret
-    */
-    ::xp2::unimplemented(0x223b9b0);
-}
-
-// XP2 pending 0x223b9c0
-void Improvement_BonusYieldChange::SetBonusYieldChange(int32_t bonusYieldChange) {
-    /* XP2 assembly
-    0x223b9c0: mov    DWORD PTR [rdi+0x18],esi
-    0x223b9c3: ret
-    */
-    ::xp2::unimplemented(0x223b9c0);
-}
-
-// XP2 pending 0x223b9d0
-void Improvement_BonusYieldChange::SetId(int32_t id) {
-    /* XP2 assembly
-    0x223b9d0: mov    DWORD PTR [rdi+0x1c],esi
-    0x223b9d3: ret
-    */
-    ::xp2::unimplemented(0x223b9d0);
-}
-
 // XP2 pending 0x227d670
 // XP2 pending 0x227d6b0
 void Improvement_BonusYieldChange::Destruct() {
@@ -208,60 +181,6 @@ void Improvement_BonusYieldChange::Destruct() {
     0x227d6bd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227d670);
-}
-
-// XP2 pending 0x22970b0
-int32_t Improvement_BonusYieldChange::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22970b0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22970b3: ret
-    */
-    ::xp2::unimplemented(0x22970b0);
-}
-
-// XP2 pending 0x2298a70
-void Improvement_BonusYieldChange::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
-    /* XP2 assembly
-    0x2298a70: mov    QWORD PTR [rdi+0x50],rsi
-    0x2298a74: ret
-    */
-    ::xp2::unimplemented(0x2298a70);
-}
-
-// XP2 pending 0x2298aa0
-void Improvement_BonusYieldChange::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
-    /* XP2 assembly
-    0x2298aa0: mov    QWORD PTR [rdi+0x58],rsi
-    0x2298aa4: ret
-    */
-    ::xp2::unimplemented(0x2298aa0);
-}
-
-// XP2 pending 0x2298ad0
-void Improvement_BonusYieldChange::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x2298ad0: mov    QWORD PTR [rdi+0x60],rsi
-    0x2298ad4: ret
-    */
-    ::xp2::unimplemented(0x2298ad0);
-}
-
-// XP2 pending 0x2298b00
-void Improvement_BonusYieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x2298b00: mov    QWORD PTR [rdi+0x68],rsi
-    0x2298b04: ret
-    */
-    ::xp2::unimplemented(0x2298b00);
-}
-
-// XP2 pending 0x22de390
-void Improvement_BonusYieldChange::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22de390: mov    DWORD PTR [rdi+0x14],esi
-    0x22de393: ret
-    */
-    ::xp2::unimplemented(0x22de390);
 }
 
 // XP2 pending 0x231ca70

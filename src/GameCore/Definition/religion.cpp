@@ -116,40 +116,6 @@ void Religion::Construct() {
     ::xp2::unimplemented(0x2246310);
 }
 
-// XP2 pending 0x22463a0
-void Religion::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22463a0: mov    DWORD PTR [rdi+0x10],esi
-    0x22463a3: ret
-    */
-    ::xp2::unimplemented(0x22463a0);
-}
-
-// XP2 pending 0x22463b0
-void Religion::SetIsPantheon(bool pantheon) {
-    /* XP2 assembly
-    0x22463b0: mov    al,BYTE PTR [rdi+0x40]
-    0x22463b3: and    al,0xfe
-    0x22463b5: or     al,sil
-    0x22463b8: mov    BYTE PTR [rdi+0x40],al
-    0x22463bb: ret
-    */
-    ::xp2::unimplemented(0x22463b0);
-}
-
-// XP2 pending 0x22463c0
-void Religion::SetIsRequiresCustomName(bool requiresCustomName) {
-    /* XP2 assembly
-    0x22463c0: mov    al,BYTE PTR [rdi+0x40]
-    0x22463c3: add    sil,sil
-    0x22463c6: and    al,0xfd
-    0x22463c8: or     al,sil
-    0x22463cb: mov    BYTE PTR [rdi+0x40],al
-    0x22463ce: ret
-    */
-    ::xp2::unimplemented(0x22463c0);
-}
-
 // XP2 pending 0x227f970
 // XP2 pending 0x227f9b0
 void Religion::Destruct() {
@@ -180,24 +146,6 @@ void Religion::Destruct() {
     0x227f9bd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f970);
-}
-
-// XP2 pending 0x2289ea0
-int32_t Religion::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2289ea0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2289ea3: ret
-    */
-    ::xp2::unimplemented(0x2289ea0);
-}
-
-// XP2 pending 0x22fb990
-void Religion::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22fb990: mov    DWORD PTR [rdi+0x14],esi
-    0x22fb993: ret
-    */
-    ::xp2::unimplemented(0x22fb990);
 }
 
 // XP2 pending 0x231dc90

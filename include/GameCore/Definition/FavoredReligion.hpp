@@ -10,6 +10,11 @@ namespace GameCore::Definition {
 
 class FavoredReligion : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x22336f0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ca8e0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     // XP2 declaration 0x21f8740
     void SetCivilizationType(const char * civilizationType);
     // XP2 declaration 0x21f87a0
@@ -17,11 +22,7 @@ public:
     // XP2 declaration 0x21f8800
     void SetReligionType(const char * religionType);
     FavoredReligion();
-    // XP2 declaration 0x22336f0
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~FavoredReligion();
-    // XP2 declaration 0x22ca8e0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231bef0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

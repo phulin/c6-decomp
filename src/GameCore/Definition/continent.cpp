@@ -99,15 +99,6 @@ void Continent::Construct() {
     ::xp2::unimplemented(0x222b430);
 }
 
-// XP2 pending 0x222b490
-void Continent::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222b490: mov    DWORD PTR [rdi+0x10],esi
-    0x222b493: ret
-    */
-    ::xp2::unimplemented(0x222b490);
-}
-
 // XP2 pending 0x227a3d0
 // XP2 pending 0x227a400
 void Continent::Destruct() {
@@ -134,15 +125,6 @@ void Continent::Destruct() {
     0x227a40d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227a3d0);
-}
-
-// XP2 pending 0x22ba790
-void Continent::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ba790: mov    DWORD PTR [rdi+0x14],esi
-    0x22ba793: ret
-    */
-    ::xp2::unimplemented(0x22ba790);
 }
 
 // XP2 pending 0x231b570

@@ -40,42 +40,6 @@ void PrevailingWind::Construct() {
     ::xp2::unimplemented(0x2241f40);
 }
 
-// XP2 pending 0x2241f80
-void PrevailingWind::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2241f80: mov    DWORD PTR [rdi+0x10],esi
-    0x2241f83: ret
-    */
-    ::xp2::unimplemented(0x2241f80);
-}
-
-// XP2 pending 0x2241f90
-void PrevailingWind::SetMaximumLatitude(int32_t maximumLatitude) {
-    /* XP2 assembly
-    0x2241f90: mov    DWORD PTR [rdi+0x18],esi
-    0x2241f93: ret
-    */
-    ::xp2::unimplemented(0x2241f90);
-}
-
-// XP2 pending 0x2241fa0
-void PrevailingWind::SetMinimumLatitude(int32_t minimumLatitude) {
-    /* XP2 assembly
-    0x2241fa0: mov    DWORD PTR [rdi+0x1c],esi
-    0x2241fa3: ret
-    */
-    ::xp2::unimplemented(0x2241fa0);
-}
-
-// XP2 pending 0x2241fb0
-void PrevailingWind::SetWeight(int32_t weight) {
-    /* XP2 assembly
-    0x2241fb0: mov    DWORD PTR [rdi+0x20],esi
-    0x2241fb3: ret
-    */
-    ::xp2::unimplemented(0x2241fb0);
-}
-
 // XP2 pending 0x227ea40
 // XP2 pending 0x227ea70
 void PrevailingWind::Destruct() {
@@ -100,15 +64,6 @@ void PrevailingWind::Destruct() {
     0x227ea7d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227ea40);
-}
-
-// XP2 pending 0x22f0e30
-void PrevailingWind::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f0e30: mov    DWORD PTR [rdi+0x14],esi
-    0x22f0e33: ret
-    */
-    ::xp2::unimplemented(0x22f0e30);
 }
 
 // XP2 pending 0x231d550

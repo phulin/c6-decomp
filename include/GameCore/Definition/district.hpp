@@ -10,6 +10,121 @@ class District : public IProperties {
     std::int32_t m_DatabaseRowId{};
 
 public:
+    std::int32_t m_Appeal{};
+    std::int32_t m_TravelTime{};
+    bool m_CanAttack{};
+    std::optional<bool> m_ZOC{};
+    District_CitizenGreatPersonPointReferenceCollection m_CitizenGreatPersonPointsReference{};
+    District_GreatPersonPointReferenceCollection m_GreatPersonPointsReference{};
+    ProjectReferenceCollection m_ProjectCollection{};
+    StartingBuildingReferenceCollection m_StartingBuildingCollection{};
+    District_TradeRouteYieldReferenceCollection m_TradeRouteYieldChanges{};
+
+    // Linux XP2 RVA 0x22c2b60
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x222e6d0
+    void SetIsAdjacentToLand(bool adjacentToLand) { m_AdjacentToLand = adjacentToLand; }
+    // Linux XP2 RVA 0x222e6f0
+    void SetAirSlots(std::int32_t airSlots) { m_AirSlots = airSlots; }
+    // Linux XP2 RVA 0x222e700
+    void SetIsAllowsHolyCity(bool allowsHolyCity) { m_AllowsHolyCity = allowsHolyCity; }
+    // Linux XP2 RVA 0x222e720
+    void SetAppeal(std::int32_t appeal) { m_Appeal = appeal; }
+    // Linux XP2 RVA 0x222e730
+    void SetIsAqueduct(bool aqueduct) { m_Aqueduct = aqueduct; }
+    // Linux XP2 RVA 0x222e750
+    void SetIsCanAttack(bool canAttack) { m_CanAttack = canAttack; }
+    // Linux XP2 RVA 0x222e770
+    void SetIsCaptureRemovesBuildings(bool captureRemovesBuildings) { m_CaptureRemovesBuildings = captureRemovesBuildings; }
+    // Linux XP2 RVA 0x222e790
+    void SetIsCaptureRemovesCityDefenses(bool captureRemovesCityDefenses) { m_CaptureRemovesCityDefenses = captureRemovesCityDefenses; }
+    // Linux XP2 RVA 0x222e7b0
+    void SetIsCaptureRemovesDistrict(bool captureRemovesDistrict) { m_CaptureRemovesDistrict = captureRemovesDistrict; }
+    // Linux XP2 RVA 0x222e7d0
+    void SetCitizenSlots(const std::optional<std::int32_t>& citizenSlots) { m_CitizenSlots = citizenSlots; }
+    // Linux XP2 RVA 0x222e7e0
+    void SetIsCityCenter(bool cityCenter) { m_CityCenter = cityCenter; }
+    // Linux XP2 RVA 0x222e800
+    void SetCityStrengthModifier(std::int32_t cityStrengthModifier) { m_CityStrengthModifier = cityStrengthModifier; }
+    // Linux XP2 RVA 0x222e810
+    void SetIsCoast(bool coast) { m_Coast = coast; }
+    // Linux XP2 RVA 0x222e830
+    void SetCost(std::int32_t cost) { m_Cost = cost; }
+    // Linux XP2 RVA 0x222e840
+    void SetCostProgressionParam1(std::int32_t costProgressionParam1) { m_CostProgressionParam1 = costProgressionParam1; }
+    // Linux XP2 RVA 0x222e850
+    void SetEntertainment(std::int32_t entertainment) { m_Entertainment = entertainment; }
+    // Linux XP2 RVA 0x222e860
+    void SetIsFreeEmbark(bool freeEmbark) { m_FreeEmbark = freeEmbark; }
+    // Linux XP2 RVA 0x222e880
+    void SetHitPoints(const std::optional<std::int32_t>& hitPoints) { m_HitPoints = hitPoints; }
+    // Linux XP2 RVA 0x222e890
+    void SetHousing(std::int32_t housing) { m_Housing = housing; }
+    // Linux XP2 RVA 0x222e8a0
+    void SetIsInternalOnly(bool internalOnly) { m_InternalOnly = internalOnly; }
+    // Linux XP2 RVA 0x222e8c0
+    void SetMaintenance(std::int32_t maintenance) { m_Maintenance = maintenance; }
+    // Linux XP2 RVA 0x222e8d0
+    void SetMaxPerPlayer(float maxPerPlayer) { m_MaxPerPlayer = maxPerPlayer; }
+    // Linux XP2 RVA 0x222e8e0
+    void SetIsNoAdjacentCity(bool noAdjacentCity) { m_NoAdjacentCity = noAdjacentCity; }
+    // Linux XP2 RVA 0x222e900
+    void SetIsOnePerCity(bool onePerCity) { m_OnePerCity = onePerCity; }
+    // Linux XP2 RVA 0x222e920
+    void SetPlunderAmount(std::int32_t plunderAmount) { m_PlunderAmount = plunderAmount; }
+    // Linux XP2 RVA 0x222e930
+    void SetIsRequiresPlacement(bool requiresPlacement) { m_RequiresPlacement = requiresPlacement; }
+    // Linux XP2 RVA 0x222e950
+    void SetIsRequiresPopulation(bool requiresPopulation) { m_RequiresPopulation = requiresPopulation; }
+    // Linux XP2 RVA 0x222e970
+    void SetIsTradeEmbark(bool tradeEmbark) { m_TradeEmbark = tradeEmbark; }
+    // Linux XP2 RVA 0x222e990
+    void SetTravelTime(std::int32_t travelTime) { m_TravelTime = travelTime; }
+    // Linux XP2 RVA 0x26f91a0
+    [[nodiscard]] std::optional<bool> IsZOC() const { return m_ZOC; }
+    // Linux XP2 RVA 0x222e9a0
+    void SetIsZOC(const std::optional<bool>& zOC) { m_ZOC = zOC; }
+    // Linux XP2 RVA 0x228d4d0
+    void SetAdjacencyAppealYieldChanges(Adjacent_AppealYieldChangeReferenceCollection&& adjacencyAppealYieldChanges) { m_AdjacencyAppealYieldChanges = std::move(adjacencyAppealYieldChanges); }
+    // Linux XP2 RVA 0x228dbd0
+    void SetAppealHousingChangeReference(AppealHousingChangeReferenceCollection&& appealHousingChangeReference) { m_AppealHousingChangeReference = std::move(appealHousingChangeReference); }
+    // Linux XP2 RVA 0x228dc90
+    void SetBuildingCollectionReference(BuildingReferenceCollection&& buildingCollectionReference) { m_BuildingCollectionReference = std::move(buildingCollectionReference); }
+    // Linux XP2 RVA 0x228df80
+    void SetCitizenGreatPersonPointsReference(District_CitizenGreatPersonPointReferenceCollection&& citizenGreatPersonPointsReference) { m_CitizenGreatPersonPointsReference = std::move(citizenGreatPersonPointsReference); }
+    // Linux XP2 RVA 0x228e300
+    void SetCitizenYieldChangesReference(District_CitizenYieldChangeReferenceCollection&& citizenYieldChangesReference) { m_CitizenYieldChangesReference = std::move(citizenYieldChangesReference); }
+    // Linux XP2 RVA 0x228e680
+    void SetExclusionReference(ExcludedDistrictReferenceCollection&& exclusionReference) { m_ExclusionReference = std::move(exclusionReference); }
+    // Linux XP2 RVA 0x21d5920
+    [[nodiscard]] const District_GreatPersonPointReferenceCollection& GetGreatPersonPointsReference() const { return m_GreatPersonPointsReference; }
+    // Linux XP2 RVA 0x228ea00
+    void SetGreatPersonPointsReference(District_GreatPersonPointReferenceCollection&& greatPersonPointsReference) { m_GreatPersonPointsReference = std::move(greatPersonPointsReference); }
+    // Linux XP2 RVA 0x228ed80
+    void SetMutuallyExclusiveDistrictReference(MutuallyExclusiveDistrictReferenceCollection&& mutuallyExclusiveDistrictReference) { m_MutuallyExclusiveDistrictReference = std::move(mutuallyExclusiveDistrictReference); }
+    // Linux XP2 RVA 0x228ee40
+    void SetPrereqCivicReference(const Civic* prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
+    // Linux XP2 RVA 0x228ee70
+    void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+    // Linux XP2 RVA 0x21d5a50
+    [[nodiscard]] const ProjectReferenceCollection& GetProjectCollection() const { return m_ProjectCollection; }
+    // Linux XP2 RVA 0x228f100
+    void SetProjectCollection(ProjectReferenceCollection&& projectCollection) { m_ProjectCollection = std::move(projectCollection); }
+    // Linux XP2 RVA 0x228f480
+    void SetReplacedByCollection(DistrictReplaceReferenceCollection&& replacedByCollection) { m_ReplacedByCollection = std::move(replacedByCollection); }
+    // Linux XP2 RVA 0x228f540
+    void SetReplacesCollection(DistrictReplaceReferenceCollection&& replacesCollection) { m_ReplacesCollection = std::move(replacesCollection); }
+    // Linux XP2 RVA 0x228f570
+    void SetRequiredFeatures(FeatureReferenceCollection&& requiredFeatures) { m_RequiredFeatures = std::move(requiredFeatures); }
+    // Linux XP2 RVA 0x228f5a0
+    void SetStartingBuildingCollection(StartingBuildingReferenceCollection&& startingBuildingCollection) { m_StartingBuildingCollection = std::move(startingBuildingCollection); }
+    // Linux XP2 RVA 0x228f890
+    void SetTradeRouteYieldChanges(District_TradeRouteYieldReferenceCollection&& tradeRouteYieldChanges) { m_TradeRouteYieldChanges = std::move(tradeRouteYieldChanges); }
+    // Linux XP2 RVA 0x228f950
+    void SetTraitReference(const Trait* traitReference) { m_TraitReference = traitReference; }
+    // Linux XP2 RVA 0x228f980
+    void SetValidTerrains(TerrainReferenceCollection&& validTerrains) { m_ValidTerrains = std::move(validTerrains); }
+
     bool m_AdjacentToLand{};
 
     // Linux XP2 RVA 0x2a3e280
@@ -166,10 +281,6 @@ public:
 
 public:
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x21d5920
-    const GameCore::Definition::District_GreatPersonPointReferenceCollection & GetGreatPersonPointsReference() const;
-    // XP2 declaration 0x21d5a50
-    const GameCore::Definition::ProjectReferenceCollection & GetProjectCollection() const;
     // XP2 declaration 0x21f4860
     void SetAdvisorType(const char * advisorType);
     // XP2 declaration 0x21f48d0
@@ -193,116 +304,12 @@ public:
     // XP2 declaration 0x222e470
     static void Construct();
     void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x222e6d0
-    void SetIsAdjacentToLand(bool adjacentToLand);
-    // XP2 declaration 0x222e6f0
-    void SetAirSlots(int32_t airSlots);
-    // XP2 declaration 0x222e700
-    void SetIsAllowsHolyCity(bool allowsHolyCity);
-    // XP2 declaration 0x222e720
-    void SetAppeal(int32_t appeal);
-    // XP2 declaration 0x222e730
-    void SetIsAqueduct(bool aqueduct);
-    // XP2 declaration 0x222e750
-    void SetIsCanAttack(bool canAttack);
-    // XP2 declaration 0x222e770
-    void SetIsCaptureRemovesBuildings(bool captureRemovesBuildings);
-    // XP2 declaration 0x222e790
-    void SetIsCaptureRemovesCityDefenses(bool captureRemovesCityDefenses);
-    // XP2 declaration 0x222e7b0
-    void SetIsCaptureRemovesDistrict(bool captureRemovesDistrict);
-    // XP2 declaration 0x222e7d0
-    // DWARF: void SetCitizenSlots(const GameCore::Optional<int> & citizenSlots);
-    void SetCitizenSlots(const ::xp2::Type<"GameCore::Optional<int>"> & citizenSlots);
-    // XP2 declaration 0x222e7e0
-    void SetIsCityCenter(bool cityCenter);
-    // XP2 declaration 0x222e800
-    void SetCityStrengthModifier(int32_t cityStrengthModifier);
-    // XP2 declaration 0x222e810
-    void SetIsCoast(bool coast);
-    // XP2 declaration 0x222e830
-    void SetCost(int32_t cost);
-    // XP2 declaration 0x222e840
-    void SetCostProgressionParam1(int32_t costProgressionParam1);
-    // XP2 declaration 0x222e850
-    void SetEntertainment(int32_t entertainment);
-    // XP2 declaration 0x222e860
-    void SetIsFreeEmbark(bool freeEmbark);
-    // XP2 declaration 0x222e880
-    // DWARF: void SetHitPoints(const GameCore::Optional<int> & hitPoints);
-    void SetHitPoints(const ::xp2::Type<"GameCore::Optional<int>"> & hitPoints);
-    // XP2 declaration 0x222e890
-    void SetHousing(int32_t housing);
-    // XP2 declaration 0x222e8a0
-    void SetIsInternalOnly(bool internalOnly);
-    // XP2 declaration 0x222e8c0
-    void SetMaintenance(int32_t maintenance);
-    // XP2 declaration 0x222e8d0
-    void SetMaxPerPlayer(float maxPerPlayer);
-    // XP2 declaration 0x222e8e0
-    void SetIsNoAdjacentCity(bool noAdjacentCity);
-    // XP2 declaration 0x222e900
-    void SetIsOnePerCity(bool onePerCity);
-    // XP2 declaration 0x222e920
-    void SetPlunderAmount(int32_t plunderAmount);
-    // XP2 declaration 0x222e930
-    void SetIsRequiresPlacement(bool requiresPlacement);
-    // XP2 declaration 0x222e950
-    void SetIsRequiresPopulation(bool requiresPopulation);
-    // XP2 declaration 0x222e970
-    void SetIsTradeEmbark(bool tradeEmbark);
-    // XP2 declaration 0x222e990
-    void SetTravelTime(int32_t travelTime);
-    // XP2 declaration 0x222e9a0
-    // DWARF: void SetIsZOC(const GameCore::Optional<bool> & zOC);
-    void SetIsZOC(const ::xp2::Type<"GameCore::Optional<bool>"> & zOC);
     // XP2 declaration 0x227ad20
     // XP2 declaration 0x227ae70
     void Destruct();
-    // XP2 declaration 0x228d4d0
-    void SetAdjacencyAppealYieldChanges(GameCore::Definition::Adjacent_AppealYieldChangeReferenceCollection && adjacencyAppealYieldChanges);
     void SetAdjacencyYieldChanges(GameCore::Definition::District_AdjacencyReferenceCollection && adjacencyYieldChanges);
-    // XP2 declaration 0x228dbd0
-    void SetAppealHousingChangeReference(GameCore::Definition::AppealHousingChangeReferenceCollection && appealHousingChangeReference);
-    // XP2 declaration 0x228dc90
-    void SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference);
-    // XP2 declaration 0x228df80
-    void SetCitizenGreatPersonPointsReference(GameCore::Definition::District_CitizenGreatPersonPointReferenceCollection && citizenGreatPersonPointsReference);
-    // XP2 declaration 0x228e300
-    void SetCitizenYieldChangesReference(GameCore::Definition::District_CitizenYieldChangeReferenceCollection && citizenYieldChangesReference);
-    // XP2 declaration 0x228e680
-    void SetExclusionReference(GameCore::Definition::ExcludedDistrictReferenceCollection && exclusionReference);
-    // XP2 declaration 0x228ea00
-    void SetGreatPersonPointsReference(GameCore::Definition::District_GreatPersonPointReferenceCollection && greatPersonPointsReference);
-    // XP2 declaration 0x228ed80
-    void SetMutuallyExclusiveDistrictReference(GameCore::Definition::MutuallyExclusiveDistrictReferenceCollection && mutuallyExclusiveDistrictReference);
-    // XP2 declaration 0x228ee40
-    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x228ee70
-    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x228f100
-    void SetProjectCollection(GameCore::Definition::ProjectReferenceCollection && projectCollection);
-    // XP2 declaration 0x228f480
-    void SetReplacedByCollection(GameCore::Definition::DistrictReplaceReferenceCollection && replacedByCollection);
-    // XP2 declaration 0x228f540
-    void SetReplacesCollection(GameCore::Definition::DistrictReplaceReferenceCollection && replacesCollection);
-    // XP2 declaration 0x228f570
-    void SetRequiredFeatures(GameCore::Definition::FeatureReferenceCollection && requiredFeatures);
-    // XP2 declaration 0x228f5a0
-    void SetStartingBuildingCollection(GameCore::Definition::StartingBuildingReferenceCollection && startingBuildingCollection);
-    // XP2 declaration 0x228f890
-    void SetTradeRouteYieldChanges(GameCore::Definition::District_TradeRouteYieldReferenceCollection && tradeRouteYieldChanges);
-    // XP2 declaration 0x228f950
-    void SetTraitReference(const GameCore::Definition::Trait * traitReference);
-    // XP2 declaration 0x228f980
-    void SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains);
-    // XP2 declaration 0x22c2b60
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231ba30
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x26f91a0
-    // DWARF: GameCore::Optional<bool> IsZOC() const;
-    ::xp2::Type<"GameCore::Optional<bool>"> IsZOC() const;
     // XP2 declaration 0x284bfb0
     const char * GetName() const;
     // XP2 declaration 0x2a81250

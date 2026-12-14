@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21d60f0
-const GameCore::Definition::EmergencyScoreSourceReferenceCollection & Project_XP2::GetEmergencyScoreCollectionReference() const {
-    /* XP2 assembly
-    0x21d60f0: lea    rax,[rdi+0x88]
-    0x21d60f7: ret
-    */
-    ::xp2::unimplemented(0x21d60f0);
-}
-
 // XP2 pending 0x21d6190
 const char * Project_XP2::GetCreateBuilding() const {
     /* XP2 assembly
@@ -31,15 +22,6 @@ const char * Project_XP2::GetCreateBuilding() const {
     0x21d61b8: ret
     */
     ::xp2::unimplemented(0x21d6190);
-}
-
-// XP2 pending 0x21d61d0
-const GameCore::Definition::Project_BuildingCostReferenceCollection & Project_XP2::GetBuildingCostCollectionReference() const {
-    /* XP2 assembly
-    0x21d61d0: lea    rax,[rdi+0x68]
-    0x21d61d4: ret
-    */
-    ::xp2::unimplemented(0x21d61d0);
 }
 
 // XP2 pending 0x2207020
@@ -203,63 +185,6 @@ void Project_XP2::Construct() {
     ::xp2::unimplemented(0x2243880);
 }
 
-// XP2 pending 0x2243930
-void Project_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2243930: mov    DWORD PTR [rdi+0x10],esi
-    0x2243933: ret
-    */
-    ::xp2::unimplemented(0x2243930);
-}
-
-// XP2 pending 0x2243940
-void Project_XP2::SetIsFullyPoweredWhileActive(const ::xp2::Type<"GameCore::Optional<bool>"> & fullyPoweredWhileActive) {
-    /* XP2 assembly
-    0x2243940: add    rdi,0x61
-    0x2243944: jmp    1eedc50 <GameCore::Optional<bool>::operator=(GameCore::Optional<bool> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2243940);
-}
-
-// XP2 pending 0x2243950
-void Project_XP2::SetMaxSimultaneousInstances(const ::xp2::Type<"GameCore::Optional<int>"> & maxSimultaneousInstances) {
-    /* XP2 assembly
-    0x2243950: add    rdi,0x2c
-    0x2243954: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2243950);
-}
-
-// XP2 pending 0x2243960
-void Project_XP2::SetReligiousPressureModifier(int32_t religiousPressureModifier) {
-    /* XP2 assembly
-    0x2243960: mov    DWORD PTR [rdi+0x24],esi
-    0x2243963: ret
-    */
-    ::xp2::unimplemented(0x2243960);
-}
-
-// XP2 pending 0x2243970
-void Project_XP2::SetRequiredPowerWhileActive(int32_t requiredPowerWhileActive) {
-    /* XP2 assembly
-    0x2243970: mov    DWORD PTR [rdi+0x28],esi
-    0x2243973: ret
-    */
-    ::xp2::unimplemented(0x2243970);
-}
-
-// XP2 pending 0x2243980
-void Project_XP2::SetIsUnlocksFromEffect(bool unlocksFromEffect) {
-    /* XP2 assembly
-    0x2243980: mov    al,BYTE PTR [rdi+0x60]
-    0x2243983: and    al,0xfe
-    0x2243985: or     al,sil
-    0x2243988: mov    BYTE PTR [rdi+0x60],al
-    0x224398b: ret
-    */
-    ::xp2::unimplemented(0x2243980);
-}
-
 // XP2 pending 0x227ee60
 // XP2 pending 0x227eeb0
 void Project_XP2::Destruct() {
@@ -292,60 +217,6 @@ void Project_XP2::Destruct() {
     0x227eebd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227ee60);
-}
-
-// XP2 pending 0x229ba20
-int32_t Project_XP2::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229ba20: mov    eax,DWORD PTR [rdi+0x10]
-    0x229ba23: ret
-    */
-    ::xp2::unimplemented(0x229ba20);
-}
-
-// XP2 pending 0x229bcf0
-void Project_XP2::SetBuildingCostCollectionReference(GameCore::Definition::Project_BuildingCostReferenceCollection && buildingCostCollectionReference) {
-    /* XP2 assembly
-    0x229bcf0: add    rdi,0x68
-    0x229bcf4: jmp    1e0afa0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_BuildingCost>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_BuildingCost>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229bcf0);
-}
-
-// XP2 pending 0x229bdb0
-void Project_XP2::SetCreateBuildingReference(const GameCore::Definition::Building * createBuildingReference) {
-    /* XP2 assembly
-    0x229bdb0: mov    QWORD PTR [rdi+0x80],rsi
-    0x229bdb7: ret
-    */
-    ::xp2::unimplemented(0x229bdb0);
-}
-
-// XP2 pending 0x229bde0
-void Project_XP2::SetEmergencyScoreCollectionReference(GameCore::Definition::EmergencyScoreSourceReferenceCollection && emergencyScoreCollectionReference) {
-    /* XP2 assembly
-    0x229bde0: add    rdi,0x88
-    0x229bde7: jmp    1e01ec0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyScoreSource>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyScoreSource>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229bde0);
-}
-
-// XP2 pending 0x229be10
-void Project_XP2::SetRequiredBuildingReference(const GameCore::Definition::Building * requiredBuildingReference) {
-    /* XP2 assembly
-    0x229be10: mov    QWORD PTR [rdi+0xa0],rsi
-    0x229be17: ret
-    */
-    ::xp2::unimplemented(0x229be10);
-}
-
-// XP2 pending 0x22f32b0
-void Project_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f32b0: mov    DWORD PTR [rdi+0x14],esi
-    0x22f32b3: ret
-    */
-    ::xp2::unimplemented(0x22f32b0);
 }
 
 // XP2 pending 0x231d680

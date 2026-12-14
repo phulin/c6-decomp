@@ -91,15 +91,6 @@ void TerrainClass::Construct() {
     ::xp2::unimplemented(0x2272630);
 }
 
-// XP2 pending 0x22726a0
-void TerrainClass::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22726a0: mov    DWORD PTR [rdi+0x10],esi
-    0x22726a3: ret
-    */
-    ::xp2::unimplemented(0x22726a0);
-}
-
 // XP2 pending 0x2280e20
 // XP2 pending 0x2280e60
 void TerrainClass::Destruct() {
@@ -130,15 +121,6 @@ void TerrainClass::Destruct() {
     ::xp2::unimplemented(0x2280e20);
 }
 
-// XP2 pending 0x230bfc0
-void TerrainClass::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x230bfc0: mov    DWORD PTR [rdi+0x14],esi
-    0x230bfc3: ret
-    */
-    ::xp2::unimplemented(0x230bfc0);
-}
-
 // XP2 pending 0x231ea00
 void TerrainClass::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -157,24 +139,6 @@ void TerrainClass::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     0x231ea1f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
     */
     ::xp2::unimplemented(0x231ea00);
-}
-
-// XP2 pending 0x2322c90
-int32_t TerrainClass::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2322c90: mov    eax,DWORD PTR [rdi+0x10]
-    0x2322c93: ret
-    */
-    ::xp2::unimplemented(0x2322c90);
-}
-
-// XP2 pending 0x23232b0
-void TerrainClass::SetTerrains(GameCore::Definition::TerrainReferenceCollection && terrains) {
-    /* XP2 assembly
-    0x23232b0: add    rdi,0x30
-    0x23232b4: jmp    1f3af90 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>&&)@plt>
-    */
-    ::xp2::unimplemented(0x23232b0);
 }
 
 // XP2 pending 0x295bc90

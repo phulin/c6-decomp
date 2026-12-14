@@ -59,24 +59,6 @@ void Building_GreatPersonPoint::Construct() {
     ::xp2::unimplemented(0x22270b0);
 }
 
-// XP2 pending 0x2227110
-void Building_GreatPersonPoint::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2227110: mov    DWORD PTR [rdi+0x10],esi
-    0x2227113: ret
-    */
-    ::xp2::unimplemented(0x2227110);
-}
-
-// XP2 pending 0x2227120
-void Building_GreatPersonPoint::SetPointsPerTurn(int32_t pointsPerTurn) {
-    /* XP2 assembly
-    0x2227120: mov    DWORD PTR [rdi+0x18],esi
-    0x2227123: ret
-    */
-    ::xp2::unimplemented(0x2227120);
-}
-
 // XP2 pending 0x2279540
 // XP2 pending 0x2279570
 void Building_GreatPersonPoint::Destruct() {
@@ -103,42 +85,6 @@ void Building_GreatPersonPoint::Destruct() {
     0x227957d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2279540);
-}
-
-// XP2 pending 0x2284dd0
-int32_t Building_GreatPersonPoint::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2284dd0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2284dd3: ret
-    */
-    ::xp2::unimplemented(0x2284dd0);
-}
-
-// XP2 pending 0x2287610
-void Building_GreatPersonPoint::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
-    /* XP2 assembly
-    0x2287610: mov    QWORD PTR [rdi+0x30],rsi
-    0x2287614: ret
-    */
-    ::xp2::unimplemented(0x2287610);
-}
-
-// XP2 pending 0x22876a0
-void Building_GreatPersonPoint::SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference) {
-    /* XP2 assembly
-    0x22876a0: mov    QWORD PTR [rdi+0x38],rsi
-    0x22876a4: ret
-    */
-    ::xp2::unimplemented(0x22876a0);
-}
-
-// XP2 pending 0x22b17d0
-void Building_GreatPersonPoint::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b17d0: mov    DWORD PTR [rdi+0x14],esi
-    0x22b17d3: ret
-    */
-    ::xp2::unimplemented(0x22b17d0);
 }
 
 // XP2 pending 0x231b010

@@ -106,36 +106,9 @@ void ResourceCorporation::SetResourceType(const char * resourceType) {
 // Linux XP2 RVA 0x226c390
 ResourceCorporation::ResourceCorporation() = default;
 
-// XP2 pending 0x226c410
-void ResourceCorporation::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226c410: mov    DWORD PTR [rdi+0x10],esi
-    0x226c413: ret
-    */
-    xp2::unimplemented(0x226c410);
-}
-
 // Linux XP2 RVA 0x227fcc0
 // Linux XP2 RVA 0x227fd00
 ResourceCorporation::~ResourceCorporation() = default;
-
-// XP2 pending 0x22ffa10
-void ResourceCorporation::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ffa10: mov    DWORD PTR [rdi+0x14],esi
-    0x22ffa13: ret
-    */
-    xp2::unimplemented(0x22ffa10);
-}
-
-// XP2 pending 0x22fff40
-uint32_t ResourceCorporation::GetTypeHash() const {
-    /* XP2 assembly
-    0x22fff40: mov    eax,DWORD PTR [rdi+0x18]
-    0x22fff43: ret
-    */
-    xp2::unimplemented(0x22fff40);
-}
 
 // XP2 pending 0x231dfe0
 void ResourceCorporation::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

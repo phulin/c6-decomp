@@ -29,45 +29,9 @@ void DiplomaticTriggers_RequiredState::SetTriggerType(const char * triggerType) 
 // Linux XP2 RVA 0x222da20
 DiplomaticTriggers_RequiredState::DiplomaticTriggers_RequiredState() = default;
 
-// XP2 pending 0x222da80
-void DiplomaticTriggers_RequiredState::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222da80: mov    DWORD PTR [rdi+0x10],esi
-    0x222da83: ret
-    */
-    xp2::unimplemented(0x222da80);
-}
-
 // Linux XP2 RVA 0x227aa90
 // Linux XP2 RVA 0x227aac0
 DiplomaticTriggers_RequiredState::~DiplomaticTriggers_RequiredState() = default;
-
-// XP2 pending 0x228cc10
-int32_t DiplomaticTriggers_RequiredState::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228cc10: mov    eax,DWORD PTR [rdi+0x10]
-    0x228cc13: ret
-    */
-    xp2::unimplemented(0x228cc10);
-}
-
-// XP2 pending 0x228cc30
-void DiplomaticTriggers_RequiredState::SetStateReference(const GameCore::Definition::DiplomaticState * stateReference) {
-    /* XP2 assembly
-    0x228cc30: mov    QWORD PTR [rdi+0x28],rsi
-    0x228cc34: ret
-    */
-    xp2::unimplemented(0x228cc30);
-}
-
-// XP2 pending 0x22c0ff0
-void DiplomaticTriggers_RequiredState::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c0ff0: mov    DWORD PTR [rdi+0x14],esi
-    0x22c0ff3: ret
-    */
-    xp2::unimplemented(0x22c0ff0);
-}
 
 // XP2 pending 0x231b960
 void DiplomaticTriggers_RequiredState::ResolveProperties(Database::IDatabaseQuery1 * db) {

@@ -55,27 +55,6 @@ void Resource_Condition::Construct() {
     ::xp2::unimplemented(0x226c4b0);
 }
 
-// XP2 pending 0x226c4f0
-void Resource_Condition::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226c4f0: mov    DWORD PTR [rdi+0x10],esi
-    0x226c4f3: ret
-    */
-    ::xp2::unimplemented(0x226c4f0);
-}
-
-// XP2 pending 0x226c500
-void Resource_Condition::SetIsUnlocksFromEffect(bool unlocksFromEffect) {
-    /* XP2 assembly
-    0x226c500: mov    al,BYTE PTR [rdi+0x28]
-    0x226c503: and    al,0xfe
-    0x226c505: or     al,sil
-    0x226c508: mov    BYTE PTR [rdi+0x28],al
-    0x226c50b: ret
-    */
-    ::xp2::unimplemented(0x226c500);
-}
-
 // XP2 pending 0x227fd80
 // XP2 pending 0x227fdb0
 void Resource_Condition::Destruct() {
@@ -100,24 +79,6 @@ void Resource_Condition::Destruct() {
     0x227fdbd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227fd80);
-}
-
-// XP2 pending 0x22fd4c0
-void Resource_Condition::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22fd4c0: mov    DWORD PTR [rdi+0x14],esi
-    0x22fd4c3: ret
-    */
-    ::xp2::unimplemented(0x22fd4c0);
-}
-
-// XP2 pending 0x22fd9f0
-uint32_t Resource_Condition::GetTypeHash() const {
-    /* XP2 assembly
-    0x22fd9f0: mov    eax,DWORD PTR [rdi+0x18]
-    0x22fd9f3: ret
-    */
-    ::xp2::unimplemented(0x22fd9f0);
 }
 
 // XP2 pending 0x231ddd0
@@ -147,24 +108,6 @@ const char * Resource_Condition::GetTypeName() const {
     0x231de04: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x231de00);
-}
-
-// XP2 pending 0x2320480
-int32_t Resource_Condition::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2320480: mov    eax,DWORD PTR [rdi+0x10]
-    0x2320483: ret
-    */
-    ::xp2::unimplemented(0x2320480);
-}
-
-// XP2 pending 0x23204a0
-void Resource_Condition::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
-    /* XP2 assembly
-    0x23204a0: mov    QWORD PTR [rdi+0x30],rsi
-    0x23204a4: ret
-    */
-    ::xp2::unimplemented(0x23204a0);
 }
 
 } // namespace GameCore::Definition

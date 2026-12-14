@@ -114,24 +114,6 @@ void GameSpeed_Scaling::Construct() {
     ::xp2::unimplemented(0x2235450);
 }
 
-// XP2 pending 0x22354e0
-void GameSpeed_Scaling::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22354e0: mov    DWORD PTR [rdi+0x10],esi
-    0x22354e3: ret
-    */
-    ::xp2::unimplemented(0x22354e0);
-}
-
-// XP2 pending 0x22354f0
-void GameSpeed_Scaling::SetDefaultCostMultiplier(int32_t defaultCostMultiplier) {
-    /* XP2 assembly
-    0x22354f0: mov    DWORD PTR [rdi+0x20],esi
-    0x22354f3: ret
-    */
-    ::xp2::unimplemented(0x22354f0);
-}
-
 // XP2 pending 0x227c230
 // XP2 pending 0x227c270
 void GameSpeed_Scaling::Destruct() {
@@ -162,42 +144,6 @@ void GameSpeed_Scaling::Destruct() {
     0x227c27d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227c230);
-}
-
-// XP2 pending 0x2293b20
-int32_t GameSpeed_Scaling::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2293b20: mov    eax,DWORD PTR [rdi+0x10]
-    0x2293b23: ret
-    */
-    ::xp2::unimplemented(0x2293b20);
-}
-
-// XP2 pending 0x2294480
-void GameSpeed_Scaling::SetGameSpeedDurationCollection(GameCore::Definition::GameSpeed_DurationReferenceCollection && gameSpeedDurationCollection) {
-    /* XP2 assembly
-    0x2294480: add    rdi,0x40
-    0x2294484: jmp    1f86440 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Duration>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Duration>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2294480);
-}
-
-// XP2 pending 0x22ce8e0
-void GameSpeed_Scaling::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ce8e0: mov    DWORD PTR [rdi+0x14],esi
-    0x22ce8e3: ret
-    */
-    ::xp2::unimplemented(0x22ce8e0);
-}
-
-// XP2 pending 0x22cee10
-uint32_t GameSpeed_Scaling::GetTypeHash() const {
-    /* XP2 assembly
-    0x22cee10: mov    eax,DWORD PTR [rdi+0x18]
-    0x22cee13: ret
-    */
-    ::xp2::unimplemented(0x22cee10);
 }
 
 // XP2 pending 0x231c150

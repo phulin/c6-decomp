@@ -74,27 +74,6 @@ void Visibility::Construct() {
     ::xp2::unimplemented(0x2277750);
 }
 
-// XP2 pending 0x22777b0
-void Visibility::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22777b0: mov    DWORD PTR [rdi+0x10],esi
-    0x22777b3: ret
-    */
-    ::xp2::unimplemented(0x22777b0);
-}
-
-// XP2 pending 0x22777c0
-void Visibility::SetIsRevealAgendas(bool revealAgendas) {
-    /* XP2 assembly
-    0x22777c0: mov    al,BYTE PTR [rdi+0x30]
-    0x22777c3: and    al,0xfe
-    0x22777c5: or     al,sil
-    0x22777c8: mov    BYTE PTR [rdi+0x30],al
-    0x22777cb: ret
-    */
-    ::xp2::unimplemented(0x22777c0);
-}
-
 // XP2 pending 0x2281cb0
 // XP2 pending 0x2281ce0
 void Visibility::Destruct() {
@@ -121,33 +100,6 @@ void Visibility::Destruct() {
     0x2281ced: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2281cb0);
-}
-
-// XP2 pending 0x229c650
-int32_t Visibility::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229c650: mov    eax,DWORD PTR [rdi+0x10]
-    0x229c653: ret
-    */
-    ::xp2::unimplemented(0x229c650);
-}
-
-// XP2 pending 0x23178b0
-void Visibility::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x23178b0: mov    DWORD PTR [rdi+0x14],esi
-    0x23178b3: ret
-    */
-    ::xp2::unimplemented(0x23178b0);
-}
-
-// XP2 pending 0x2317de0
-uint32_t Visibility::GetTypeHash() const {
-    /* XP2 assembly
-    0x2317de0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2317de3: ret
-    */
-    ::xp2::unimplemented(0x2317de0);
 }
 
 // XP2 pending 0x231f2c0

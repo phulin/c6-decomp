@@ -95,87 +95,6 @@ void RandomEvent_Damage::Construct() {
     ::xp2::unimplemented(0x2245b00);
 }
 
-// XP2 pending 0x2245b80
-void RandomEvent_Damage::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2245b80: mov    DWORD PTR [rdi+0x10],esi
-    0x2245b83: ret
-    */
-    ::xp2::unimplemented(0x2245b80);
-}
-
-// XP2 pending 0x2245b90
-void RandomEvent_Damage::SetCoastalLowlandPercentage(const ::xp2::Type<"GameCore::Optional<int>"> & coastalLowlandPercentage) {
-    /* XP2 assembly
-    0x2245b90: add    rdi,0x34
-    0x2245b94: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2245b90);
-}
-
-// XP2 pending 0x2245ba0
-void RandomEvent_Damage::SetExtraRangePercentage(int32_t extraRangePercentage) {
-    /* XP2 assembly
-    0x2245ba0: mov    DWORD PTR [rdi+0x20],esi
-    0x2245ba3: ret
-    */
-    ::xp2::unimplemented(0x2245ba0);
-}
-
-// XP2 pending 0x2245bb0
-void RandomEvent_Damage::SetFalloutDuration(int32_t falloutDuration) {
-    /* XP2 assembly
-    0x2245bb0: mov    DWORD PTR [rdi+0x24],esi
-    0x2245bb3: ret
-    */
-    ::xp2::unimplemented(0x2245bb0);
-}
-
-// XP2 pending 0x2245bc0
-void RandomEvent_Damage::SetMaxHP(int32_t maxHP) {
-    /* XP2 assembly
-    0x2245bc0: mov    DWORD PTR [rdi+0x28],esi
-    0x2245bc3: ret
-    */
-    ::xp2::unimplemented(0x2245bc0);
-}
-
-// XP2 pending 0x2245bd0
-void RandomEvent_Damage::SetMaxTurn(const ::xp2::Type<"GameCore::Optional<int>"> & maxTurn) {
-    /* XP2 assembly
-    0x2245bd0: add    rdi,0x3c
-    0x2245bd4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2245bd0);
-}
-
-// XP2 pending 0x2245be0
-void RandomEvent_Damage::SetMinHP(int32_t minHP) {
-    /* XP2 assembly
-    0x2245be0: mov    DWORD PTR [rdi+0x2c],esi
-    0x2245be3: ret
-    */
-    ::xp2::unimplemented(0x2245be0);
-}
-
-// XP2 pending 0x2245bf0
-void RandomEvent_Damage::SetMinTurn(const ::xp2::Type<"GameCore::Optional<int>"> & minTurn) {
-    /* XP2 assembly
-    0x2245bf0: add    rdi,0x44
-    0x2245bf4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2245bf0);
-}
-
-// XP2 pending 0x2245c00
-void RandomEvent_Damage::SetPercentage(int32_t percentage) {
-    /* XP2 assembly
-    0x2245c00: mov    DWORD PTR [rdi+0x30],esi
-    0x2245c03: ret
-    */
-    ::xp2::unimplemented(0x2245c00);
-}
-
 // XP2 pending 0x227f590
 // XP2 pending 0x227f5c0
 void RandomEvent_Damage::Destruct() {
@@ -202,33 +121,6 @@ void RandomEvent_Damage::Destruct() {
     0x227f5cd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f590);
-}
-
-// XP2 pending 0x229c890
-int32_t RandomEvent_Damage::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229c890: mov    eax,DWORD PTR [rdi+0x10]
-    0x229c893: ret
-    */
-    ::xp2::unimplemented(0x229c890);
-}
-
-// XP2 pending 0x229da30
-void RandomEvent_Damage::SetRandomEventReference(const GameCore::Definition::RandomEvent * randomEventReference) {
-    /* XP2 assembly
-    0x229da30: mov    QWORD PTR [rdi+0x60],rsi
-    0x229da34: ret
-    */
-    ::xp2::unimplemented(0x229da30);
-}
-
-// XP2 pending 0x22f9040
-void RandomEvent_Damage::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f9040: mov    DWORD PTR [rdi+0x14],esi
-    0x22f9043: ret
-    */
-    ::xp2::unimplemented(0x22f9040);
 }
 
 // XP2 pending 0x231da20

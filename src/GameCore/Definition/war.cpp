@@ -147,15 +147,6 @@ void War::Construct() {
     ::xp2::unimplemented(0x22779e0);
 }
 
-// XP2 pending 0x2277a60
-void War::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2277a60: mov    DWORD PTR [rdi+0x10],esi
-    0x2277a63: ret
-    */
-    ::xp2::unimplemented(0x2277a60);
-}
-
 // XP2 pending 0x2281df0
 // XP2 pending 0x2281e30
 void War::Destruct() {
@@ -186,15 +177,6 @@ void War::Destruct() {
     ::xp2::unimplemented(0x2281df0);
 }
 
-// XP2 pending 0x2319130
-void War::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2319130: mov    DWORD PTR [rdi+0x14],esi
-    0x2319133: ret
-    */
-    ::xp2::unimplemented(0x2319130);
-}
-
 // XP2 pending 0x231f3e0
 void War::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -222,15 +204,6 @@ const char * War::GetTypeName() const {
     0x231f414: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x231f410);
-}
-
-// XP2 pending 0x295d020
-uint32_t War::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x295d020: mov    eax,DWORD PTR [rdi+0x14]
-    0x295d023: ret
-    */
-    ::xp2::unimplemented(0x295d020);
 }
 
 } // namespace GameCore::Definition

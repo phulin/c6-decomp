@@ -273,15 +273,6 @@ void Quest::Construct() {
     ::xp2::unimplemented(0x2244210);
 }
 
-// XP2 pending 0x2244330
-void Quest::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2244330: mov    DWORD PTR [rdi+0x10],esi
-    0x2244333: ret
-    */
-    ::xp2::unimplemented(0x2244330);
-}
-
 // XP2 pending 0x227f050
 // XP2 pending 0x227f0c0
 void Quest::Destruct() {
@@ -320,15 +311,6 @@ void Quest::Destruct() {
     0x227f0cd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f050);
-}
-
-// XP2 pending 0x22f5940
-void Quest::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f5940: mov    DWORD PTR [rdi+0x14],esi
-    0x22f5943: ret
-    */
-    ::xp2::unimplemented(0x22f5940);
 }
 
 // XP2 pending 0x231d840

@@ -89,15 +89,6 @@ void RandomEvent_Terrain::Construct() {
     ::xp2::unimplemented(0x2246120);
 }
 
-// XP2 pending 0x2246180
-void RandomEvent_Terrain::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2246180: mov    DWORD PTR [rdi+0x10],esi
-    0x2246183: ret
-    */
-    ::xp2::unimplemented(0x2246180);
-}
-
 // XP2 pending 0x227f870
 // XP2 pending 0x227f8a0
 void RandomEvent_Terrain::Destruct() {
@@ -124,24 +115,6 @@ void RandomEvent_Terrain::Destruct() {
     0x227f8ad: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f870);
-}
-
-// XP2 pending 0x229d340
-int32_t RandomEvent_Terrain::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229d340: mov    eax,DWORD PTR [rdi+0x10]
-    0x229d343: ret
-    */
-    ::xp2::unimplemented(0x229d340);
-}
-
-// XP2 pending 0x22fab40
-void RandomEvent_Terrain::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22fab40: mov    DWORD PTR [rdi+0x14],esi
-    0x22fab43: ret
-    */
-    ::xp2::unimplemented(0x22fab40);
 }
 
 // XP2 pending 0x231dbd0

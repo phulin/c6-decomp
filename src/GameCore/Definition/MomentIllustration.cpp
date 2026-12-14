@@ -53,27 +53,9 @@ void MomentIllustration::SetTexture(const char * texture) {
 // Linux XP2 RVA 0x223f390
 MomentIllustration::MomentIllustration() = default;
 
-// XP2 pending 0x223f420
-void MomentIllustration::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223f420: mov    DWORD PTR [rdi+0x10],esi
-    0x223f423: ret
-    */
-    xp2::unimplemented(0x223f420);
-}
-
 // Linux XP2 RVA 0x227e080
 // Linux XP2 RVA 0x227e0c0
 MomentIllustration::~MomentIllustration() = default;
-
-// XP2 pending 0x22e74d0
-void MomentIllustration::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e74d0: mov    DWORD PTR [rdi+0x14],esi
-    0x22e74d3: ret
-    */
-    xp2::unimplemented(0x22e74d0);
-}
 
 // XP2 pending 0x231d000
 void MomentIllustration::ResolveProperties(Database::IDatabaseQuery1 * db) {

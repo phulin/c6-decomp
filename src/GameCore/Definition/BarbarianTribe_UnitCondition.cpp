@@ -100,36 +100,9 @@ void BarbarianTribe_UnitCondition::SetUnitType(const char * unitType) {
 // Linux XP2 RVA 0x2222cf0
 BarbarianTribe_UnitCondition::BarbarianTribe_UnitCondition() = default;
 
-// XP2 pending 0x2222d70
-void BarbarianTribe_UnitCondition::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2222d70: mov    DWORD PTR [rdi+0x10],esi
-    0x2222d73: ret
-    */
-    xp2::unimplemented(0x2222d70);
-}
-
-// XP2 pending 0x2222d80
-void BarbarianTribe_UnitCondition::SetMaxPerTribe(int32_t maxPerTribe) {
-    /* XP2 assembly
-    0x2222d80: mov    DWORD PTR [rdi+0x24],esi
-    0x2222d83: ret
-    */
-    xp2::unimplemented(0x2222d80);
-}
-
 // Linux XP2 RVA 0x2278ad0
 // Linux XP2 RVA 0x2278b10
 BarbarianTribe_UnitCondition::~BarbarianTribe_UnitCondition() = default;
-
-// XP2 pending 0x22ad730
-void BarbarianTribe_UnitCondition::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ad730: mov    DWORD PTR [rdi+0x14],esi
-    0x22ad733: ret
-    */
-    xp2::unimplemented(0x22ad730);
-}
 
 // XP2 pending 0x231ade0
 void BarbarianTribe_UnitCondition::ResolveProperties(Database::IDatabaseQuery1 * db) {
@@ -137,24 +110,6 @@ void BarbarianTribe_UnitCondition::ResolveProperties(Database::IDatabaseQuery1 *
     0x231ade0: ret
     */
     xp2::unimplemented(0x231ade0);
-}
-
-// XP2 pending 0x263d530
-uint32_t BarbarianTribe_UnitCondition::GetTribeTypeHash() const {
-    /* XP2 assembly
-    0x263d530: mov    eax,DWORD PTR [rdi+0x18]
-    0x263d533: ret
-    */
-    xp2::unimplemented(0x263d530);
-}
-
-// XP2 pending 0x263d540
-uint32_t BarbarianTribe_UnitCondition::GetUnitTypeHash() const {
-    /* XP2 assembly
-    0x263d540: mov    eax,DWORD PTR [rdi+0x1c]
-    0x263d543: ret
-    */
-    xp2::unimplemented(0x263d540);
 }
 
 // XP2 pending 0x263d550
@@ -177,24 +132,6 @@ const char * BarbarianTribe_UnitCondition::GetReplacesUnitType() const {
     0x263d578: ret
     */
     xp2::unimplemented(0x263d550);
-}
-
-// XP2 pending 0x263d580
-uint32_t BarbarianTribe_UnitCondition::GetReplacesUnitTypeHash() const {
-    /* XP2 assembly
-    0x263d580: mov    eax,DWORD PTR [rdi+0x20]
-    0x263d583: ret
-    */
-    xp2::unimplemented(0x263d580);
-}
-
-// XP2 pending 0x263d610
-int32_t BarbarianTribe_UnitCondition::GetMaxPerTribe() const {
-    /* XP2 assembly
-    0x263d610: mov    eax,DWORD PTR [rdi+0x24]
-    0x263d613: ret
-    */
-    xp2::unimplemented(0x263d610);
 }
 
 } // namespace GameCore::Definition

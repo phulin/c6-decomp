@@ -70,66 +70,9 @@ void ProposalType::SetProposalType(const char * proposalType) {
 // Linux XP2 RVA 0x22440e0
 ProposalType::ProposalType() = default;
 
-// XP2 pending 0x2244170
-void ProposalType::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2244170: mov    DWORD PTR [rdi+0x10],esi
-    0x2244173: ret
-    */
-    xp2::unimplemented(0x2244170);
-}
-
-// XP2 pending 0x2244180
-void ProposalType::SetIsBigVersion(bool bigVersion) {
-    /* XP2 assembly
-    0x2244180: mov    al,BYTE PTR [rdi+0x48]
-    0x2244183: and    al,0xfe
-    0x2244185: or     al,sil
-    0x2244188: mov    BYTE PTR [rdi+0x48],al
-    0x224418b: ret
-    */
-    xp2::unimplemented(0x2244180);
-}
-
-// XP2 pending 0x2244190
-void ProposalType::SetIcon(const xp2::Type<"GameCore::Optional<int>"> & icon) {
-    /* XP2 assembly
-    0x2244190: add    rdi,0x20
-    0x2244194: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    xp2::unimplemented(0x2244190);
-}
-
-// XP2 pending 0x22441a0
-void ProposalType::SetSort(int32_t sort) {
-    /* XP2 assembly
-    0x22441a0: mov    DWORD PTR [rdi+0x1c],esi
-    0x22441a3: ret
-    */
-    xp2::unimplemented(0x22441a0);
-}
-
 // Linux XP2 RVA 0x227efa0
 // Linux XP2 RVA 0x227efe0
 ProposalType::~ProposalType() = default;
-
-// XP2 pending 0x22f4900
-void ProposalType::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f4900: mov    DWORD PTR [rdi+0x14],esi
-    0x22f4903: ret
-    */
-    xp2::unimplemented(0x22f4900);
-}
-
-// XP2 pending 0x22f4e30
-uint32_t ProposalType::GetTypeHash() const {
-    /* XP2 assembly
-    0x22f4e30: mov    eax,DWORD PTR [rdi+0x18]
-    0x22f4e33: ret
-    */
-    xp2::unimplemented(0x22f4e30);
-}
 
 // XP2 pending 0x231d760
 void ProposalType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
@@ -171,15 +114,6 @@ const char * ProposalType::GetTypeName() const {
     0x231d7b8: ret
     */
     xp2::unimplemented(0x231d790);
-}
-
-// XP2 pending 0x27ba8a0
-uint32_t ProposalType::GetProposalTypeHash() const {
-    /* XP2 assembly
-    0x27ba8a0: mov    eax,DWORD PTR [rdi+0x18]
-    0x27ba8a3: ret
-    */
-    xp2::unimplemented(0x27ba8a0);
 }
 
 } // namespace GameCore::Definition

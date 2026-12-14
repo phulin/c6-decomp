@@ -55,24 +55,6 @@ void Unit_MODE::Construct() {
     ::xp2::unimplemented(0x2277230);
 }
 
-// XP2 pending 0x2277270
-void Unit_MODE::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2277270: mov    DWORD PTR [rdi+0x10],esi
-    0x2277273: ret
-    */
-    ::xp2::unimplemented(0x2277270);
-}
-
-// XP2 pending 0x2277280
-void Unit_MODE::SetActionCharges(int32_t actionCharges) {
-    /* XP2 assembly
-    0x2277280: mov    DWORD PTR [rdi+0x1c],esi
-    0x2277283: ret
-    */
-    ::xp2::unimplemented(0x2277280);
-}
-
 // XP2 pending 0x2281ae0
 // XP2 pending 0x2281b10
 void Unit_MODE::Destruct() {
@@ -97,15 +79,6 @@ void Unit_MODE::Destruct() {
     0x2281b1d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2281ae0);
-}
-
-// XP2 pending 0x23101f0
-void Unit_MODE::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x23101f0: mov    DWORD PTR [rdi+0x14],esi
-    0x23101f3: ret
-    */
-    ::xp2::unimplemented(0x23101f0);
 }
 
 // XP2 pending 0x231ed20

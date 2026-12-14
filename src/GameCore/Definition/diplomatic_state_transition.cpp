@@ -11,80 +11,6 @@ const char * DiplomaticStateTransition::GetTransitionState() const {
     ::xp2::unimplemented(0x2096a90);
 }
 
-// XP2 pending 0x2096aa0
-const GameCore::Definition::DiplomaticState * DiplomaticStateTransition::GetTransitionStateReference() const {
-    /* XP2 assembly
-    0x2096aa0: mov    rax,QWORD PTR [rdi+0x80]
-    0x2096aa7: ret
-    */
-    ::xp2::unimplemented(0x2096aa0);
-}
-
-// XP2 pending 0x2096ac0
-::xp2::Type<"GameCore::Optional<int>"> DiplomaticStateTransition::GetRequireTransitionMax() const {
-    /* XP2 assembly
-    0x2096ac0: push   rbx
-    0x2096ac1: mov    rbx,rdi
-    0x2096ac4: add    rsi,0x34
-    0x2096ac8: call   1ea72a0 <GameCore::Optional<int>::Optional(GameCore::Optional<int> const&)@plt>
-    0x2096acd: mov    rax,rbx
-    0x2096ad0: pop    rbx
-    0x2096ad1: ret
-    */
-    ::xp2::unimplemented(0x2096ac0);
-}
-
-// XP2 pending 0x2096ae0
-::xp2::Type<"GameCore::Optional<int>"> DiplomaticStateTransition::GetRequireTransitionMin() const {
-    /* XP2 assembly
-    0x2096ae0: push   rbx
-    0x2096ae1: mov    rbx,rdi
-    0x2096ae4: add    rsi,0x3c
-    0x2096ae8: call   1ea72a0 <GameCore::Optional<int>::Optional(GameCore::Optional<int> const&)@plt>
-    0x2096aed: mov    rax,rbx
-    0x2096af0: pop    rbx
-    0x2096af1: ret
-    */
-    ::xp2::unimplemented(0x2096ae0);
-}
-
-// XP2 pending 0x2096b00
-::xp2::Type<"GameCore::Optional<int>"> DiplomaticStateTransition::GetAllowTransitionMax() const {
-    /* XP2 assembly
-    0x2096b00: push   rbx
-    0x2096b01: mov    rbx,rdi
-    0x2096b04: add    rsi,0x24
-    0x2096b08: call   1ea72a0 <GameCore::Optional<int>::Optional(GameCore::Optional<int> const&)@plt>
-    0x2096b0d: mov    rax,rbx
-    0x2096b10: pop    rbx
-    0x2096b11: ret
-    */
-    ::xp2::unimplemented(0x2096b00);
-}
-
-// XP2 pending 0x2096b20
-::xp2::Type<"GameCore::Optional<int>"> DiplomaticStateTransition::GetAllowTransitionMin() const {
-    /* XP2 assembly
-    0x2096b20: push   rbx
-    0x2096b21: mov    rbx,rdi
-    0x2096b24: add    rsi,0x2c
-    0x2096b28: call   1ea72a0 <GameCore::Optional<int>::Optional(GameCore::Optional<int> const&)@plt>
-    0x2096b2d: mov    rax,rbx
-    0x2096b30: pop    rbx
-    0x2096b31: ret
-    */
-    ::xp2::unimplemented(0x2096b20);
-}
-
-// XP2 pending 0x2096b40
-int32_t DiplomaticStateTransition::GetThrottleTurns() const {
-    /* XP2 assembly
-    0x2096b40: mov    eax,DWORD PTR [rdi+0x20]
-    0x2096b43: ret
-    */
-    ::xp2::unimplemented(0x2096b40);
-}
-
 // XP2 pending 0x2096b50
 const char * DiplomaticStateTransition::GetAllowTransitionCheck() const {
     /* XP2 assembly
@@ -107,15 +33,6 @@ const char * DiplomaticStateTransition::GetAllowTransitionCheck() const {
     ::xp2::unimplemented(0x2096b50);
 }
 
-// XP2 pending 0x2096b80
-uint32_t DiplomaticStateTransition::GetAllowTransitionCheckHash() const {
-    /* XP2 assembly
-    0x2096b80: mov    eax,DWORD PTR [rdi+0x18]
-    0x2096b83: ret
-    */
-    ::xp2::unimplemented(0x2096b80);
-}
-
 // XP2 pending 0x2096b90
 const char * DiplomaticStateTransition::GetOnTransitionAction() const {
     /* XP2 assembly
@@ -136,24 +53,6 @@ const char * DiplomaticStateTransition::GetOnTransitionAction() const {
     0x2096bb8: ret
     */
     ::xp2::unimplemented(0x2096b90);
-}
-
-// XP2 pending 0x2096bc0
-uint32_t DiplomaticStateTransition::GetOnTransitionActionHash() const {
-    /* XP2 assembly
-    0x2096bc0: mov    eax,DWORD PTR [rdi+0x1c]
-    0x2096bc3: ret
-    */
-    ::xp2::unimplemented(0x2096bc0);
-}
-
-// XP2 pending 0x20971e0
-uint32_t DiplomaticStateTransition::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x20971e0: mov    eax,DWORD PTR [rdi+0x14]
-    0x20971e3: ret
-    */
-    ::xp2::unimplemented(0x20971e0);
 }
 
 // XP2 pending 0x21f37b0
@@ -265,99 +164,9 @@ void DiplomaticStateTransition::SetTransitionState(const char * transitionState)
 // Linux XP2 RVA 0x222d0d0
 DiplomaticStateTransition::DiplomaticStateTransition() = default;
 
-// XP2 pending 0x222d190
-void DiplomaticStateTransition::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222d190: mov    DWORD PTR [rdi+0x10],esi
-    0x222d193: ret
-    */
-    ::xp2::unimplemented(0x222d190);
-}
-
-// XP2 pending 0x222d1a0
-void DiplomaticStateTransition::SetAllowTransitionMax(const ::xp2::Type<"GameCore::Optional<int>"> & allowTransitionMax) {
-    /* XP2 assembly
-    0x222d1a0: add    rdi,0x24
-    0x222d1a4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x222d1a0);
-}
-
-// XP2 pending 0x222d1b0
-void DiplomaticStateTransition::SetAllowTransitionMin(const ::xp2::Type<"GameCore::Optional<int>"> & allowTransitionMin) {
-    /* XP2 assembly
-    0x222d1b0: add    rdi,0x2c
-    0x222d1b4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x222d1b0);
-}
-
-// XP2 pending 0x222d1c0
-void DiplomaticStateTransition::SetRequireTransitionMax(const ::xp2::Type<"GameCore::Optional<int>"> & requireTransitionMax) {
-    /* XP2 assembly
-    0x222d1c0: add    rdi,0x34
-    0x222d1c4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x222d1c0);
-}
-
-// XP2 pending 0x222d1d0
-void DiplomaticStateTransition::SetRequireTransitionMin(const ::xp2::Type<"GameCore::Optional<int>"> & requireTransitionMin) {
-    /* XP2 assembly
-    0x222d1d0: add    rdi,0x3c
-    0x222d1d4: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    ::xp2::unimplemented(0x222d1d0);
-}
-
-// XP2 pending 0x222d1e0
-void DiplomaticStateTransition::SetThrottleTurns(int32_t throttleTurns) {
-    /* XP2 assembly
-    0x222d1e0: mov    DWORD PTR [rdi+0x20],esi
-    0x222d1e3: ret
-    */
-    ::xp2::unimplemented(0x222d1e0);
-}
-
 // Linux XP2 RVA 0x227a980
 // Linux XP2 RVA 0x227a9c0
 DiplomaticStateTransition::~DiplomaticStateTransition() = default;
-
-// XP2 pending 0x228c630
-int32_t DiplomaticStateTransition::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228c630: mov    eax,DWORD PTR [rdi+0x10]
-    0x228c633: ret
-    */
-    ::xp2::unimplemented(0x228c630);
-}
-
-// XP2 pending 0x228ca00
-void DiplomaticStateTransition::SetBaseStateReference(const GameCore::Definition::DiplomaticState * baseStateReference) {
-    /* XP2 assembly
-    0x228ca00: mov    QWORD PTR [rdi+0x78],rsi
-    0x228ca04: ret
-    */
-    ::xp2::unimplemented(0x228ca00);
-}
-
-// XP2 pending 0x228ca30
-void DiplomaticStateTransition::SetTransitionStateReference(const GameCore::Definition::DiplomaticState * transitionStateReference) {
-    /* XP2 assembly
-    0x228ca30: mov    QWORD PTR [rdi+0x80],rsi
-    0x228ca37: ret
-    */
-    ::xp2::unimplemented(0x228ca30);
-}
-
-// XP2 pending 0x22c01e0
-void DiplomaticStateTransition::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c01e0: mov    DWORD PTR [rdi+0x14],esi
-    0x22c01e3: ret
-    */
-    ::xp2::unimplemented(0x22c01e0);
-}
 
 // XP2 pending 0x231b900
 void DiplomaticStateTransition::ResolveProperties(Database::IDatabaseQuery1 * db) {

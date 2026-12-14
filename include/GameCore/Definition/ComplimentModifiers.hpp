@@ -9,18 +9,19 @@ namespace GameCore::Definition {
 
 class ComplimentModifiers : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x228b7a0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x222af70
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ba170
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     // XP2 declaration 0x21f0a90
     void SetCommemorationType(const char * commemorationType);
     // XP2 declaration 0x21f0ab0
     void SetModifierId(const char * modifierId);
     ComplimentModifiers();
-    // XP2 declaration 0x222af70
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~ComplimentModifiers();
-    // XP2 declaration 0x228b7a0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22ba170
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b530
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

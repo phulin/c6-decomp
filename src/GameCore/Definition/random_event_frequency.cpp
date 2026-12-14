@@ -89,24 +89,6 @@ void RandomEvent_Frequency::Construct() {
     ::xp2::unimplemented(0x2245df0);
 }
 
-// XP2 pending 0x2245e50
-void RandomEvent_Frequency::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2245e50: mov    DWORD PTR [rdi+0x10],esi
-    0x2245e53: ret
-    */
-    ::xp2::unimplemented(0x2245e50);
-}
-
-// XP2 pending 0x2245e60
-void RandomEvent_Frequency::SetOccurrencesPerGame(float occurrencesPerGame) {
-    /* XP2 assembly
-    0x2245e60: movss  DWORD PTR [rdi+0x20],xmm0
-    0x2245e65: ret
-    */
-    ::xp2::unimplemented(0x2245e60);
-}
-
 // XP2 pending 0x227f680
 // XP2 pending 0x227f6b0
 void RandomEvent_Frequency::Destruct() {
@@ -133,24 +115,6 @@ void RandomEvent_Frequency::Destruct() {
     0x227f6bd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f680);
-}
-
-// XP2 pending 0x229cc10
-int32_t RandomEvent_Frequency::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229cc10: mov    eax,DWORD PTR [rdi+0x10]
-    0x229cc13: ret
-    */
-    ::xp2::unimplemented(0x229cc10);
-}
-
-// XP2 pending 0x22f9940
-void RandomEvent_Frequency::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f9940: mov    DWORD PTR [rdi+0x14],esi
-    0x22f9943: ret
-    */
-    ::xp2::unimplemented(0x22f9940);
 }
 
 // XP2 pending 0x231dab0

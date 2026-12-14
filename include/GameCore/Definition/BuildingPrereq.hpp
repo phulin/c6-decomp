@@ -9,22 +9,23 @@ namespace GameCore::Definition {
 
 class BuildingPrereq : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x22874a0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2226a30
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22b4550
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22874c0
+    void SetBuildingReference(const Building* buildingReference) { m_BuildingReference = buildingReference; }
+    // Linux XP2 RVA 0x22874f0
+    void SetPrereqBuildingReference(const Building* prereqBuildingReference) { m_PrereqBuildingReference = prereqBuildingReference; }
+
     // XP2 declaration 0x21ed800
     void SetBuilding(const char * building);
     // XP2 declaration 0x21ed820
     void SetPrereqBuilding(const char * prereqBuilding);
     BuildingPrereq();
-    // XP2 declaration 0x2226a30
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~BuildingPrereq();
-    // XP2 declaration 0x22874a0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22874c0
-    void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
-    // XP2 declaration 0x22874f0
-    void SetPrereqBuildingReference(const GameCore::Definition::Building * prereqBuildingReference);
-    // XP2 declaration 0x22b4550
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b160
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

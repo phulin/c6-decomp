@@ -29,27 +29,9 @@ void GovernorPromotionPrereq::SetPrereqGovernorPromotion(const char * prereqGove
 // Linux XP2 RVA 0x22372f0
 GovernorPromotionPrereq::GovernorPromotionPrereq() = default;
 
-// XP2 pending 0x2237350
-void GovernorPromotionPrereq::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2237350: mov    DWORD PTR [rdi+0x10],esi
-    0x2237353: ret
-    */
-    xp2::unimplemented(0x2237350);
-}
-
 // Linux XP2 RVA 0x227ca40
 // Linux XP2 RVA 0x227ca70
 GovernorPromotionPrereq::~GovernorPromotionPrereq() = default;
-
-// XP2 pending 0x22d6ef0
-void GovernorPromotionPrereq::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d6ef0: mov    DWORD PTR [rdi+0x14],esi
-    0x22d6ef3: ret
-    */
-    xp2::unimplemented(0x22d6ef0);
-}
 
 // XP2 pending 0x231c680
 void GovernorPromotionPrereq::ResolveProperties(Database::IDatabaseQuery1 * db) {

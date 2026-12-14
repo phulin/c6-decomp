@@ -8,6 +8,20 @@
 namespace GameCore::Definition {
 class DistrictReplace : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x228f240
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2230010
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22c4d90
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x228f9d0
+    void SetBaseDistrictReference(const District* baseDistrictReference) { m_BaseDistrictReference = baseDistrictReference; }
+    // Linux XP2 RVA 0x228fa00
+    void SetReplacementDistrictReference(const District* replacementDistrictReference) { m_ReplacementDistrictReference = replacementDistrictReference; }
+
     std::string m_ReplacesDistrictType{};
     const District* m_BaseDistrictReference{};
     const District* m_ReplacementDistrictReference{};
@@ -26,26 +40,15 @@ public:
     // Linux XP2 RVA 0x22c52c0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CivUniqueDistrictTypeHash; }
 
-public:
     // XP2 declaration 0x21f5320
     void SetCivUniqueDistrictType(const char * civUniqueDistrictType);
     // XP2 declaration 0x21f5360
     void SetReplacesDistrictType(const char * replacesDistrictType);
     // XP2 declaration 0x222ffb0
     static void Construct();
-    // XP2 declaration 0x2230010
-    void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x227b0a0
     // XP2 declaration 0x227b0d0
     void Destruct();
-    // XP2 declaration 0x228f240
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x228f9d0
-    void SetBaseDistrictReference(const GameCore::Definition::District * baseDistrictReference);
-    // XP2 declaration 0x228fa00
-    void SetReplacementDistrictReference(const GameCore::Definition::District * replacementDistrictReference);
-    // XP2 declaration 0x22c4d90
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231bb40
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231bb70

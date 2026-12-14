@@ -8,27 +8,30 @@
 namespace GameCore::Definition {
 class RandomEvent_PillagedImprovement : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x229cfc0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2246110
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22fa840
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     std::string m_ImprovementType{};
 
     // Linux XP2 RVA 0x29740b0
     [[nodiscard]] const char* GetImprovementType() const { return m_ImprovementType.c_str(); }
 
-public:
     // XP2 declaration 0x2209a40
     void SetImprovementType(const char * improvementType);
     // XP2 declaration 0x2209a60
     void SetRandomEventType(const char * randomEventType);
     // XP2 declaration 0x22460b0
     static void Construct();
-    // XP2 declaration 0x2246110
-    void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x227f820
     // XP2 declaration 0x227f850
     void Destruct();
-    // XP2 declaration 0x229cfc0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22fa840
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231dba0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

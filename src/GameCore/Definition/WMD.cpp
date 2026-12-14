@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x20df540
-int32_t WMD::GetBlastRadius() const {
-    /* XP2 assembly
-    0x20df540: mov    eax,DWORD PTR [rdi+0x1c]
-    0x20df543: ret
-    */
-    xp2::unimplemented(0x20df540);
-}
-
 // XP2 pending 0x20e3270
 const char * WMD::GetTypeName() const {
     /* XP2 assembly
@@ -18,15 +9,6 @@ const char * WMD::GetTypeName() const {
     0x20e3274: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     xp2::unimplemented(0x20e3270);
-}
-
-// XP2 pending 0x20e3280
-uint32_t WMD::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x20e3280: mov    eax,DWORD PTR [rdi+0x14]
-    0x20e3283: ret
-    */
-    xp2::unimplemented(0x20e3280);
 }
 
 // XP2 pending 0x221f370
@@ -71,149 +53,9 @@ void WMD::SetWeaponType(const char * weaponType) {
 // Linux XP2 RVA 0x22778d0
 WMD::WMD() = default;
 
-// XP2 pending 0x2277930
-void WMD::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2277930: mov    DWORD PTR [rdi+0x10],esi
-    0x2277933: ret
-    */
-    xp2::unimplemented(0x2277930);
-}
-
-// XP2 pending 0x2277940
-void WMD::SetIsAffectBuildings(bool affectBuildings) {
-    /* XP2 assembly
-    0x2277940: mov    al,BYTE PTR [rdi+0x40]
-    0x2277943: and    al,0xfe
-    0x2277945: or     al,sil
-    0x2277948: mov    BYTE PTR [rdi+0x40],al
-    0x227794b: ret
-    */
-    xp2::unimplemented(0x2277940);
-}
-
-// XP2 pending 0x2277950
-void WMD::SetIsAffectImprovements(bool affectImprovements) {
-    /* XP2 assembly
-    0x2277950: mov    al,BYTE PTR [rdi+0x40]
-    0x2277953: add    sil,sil
-    0x2277956: and    al,0xfd
-    0x2277958: or     al,sil
-    0x227795b: mov    BYTE PTR [rdi+0x40],al
-    0x227795e: ret
-    */
-    xp2::unimplemented(0x2277950);
-}
-
-// XP2 pending 0x2277960
-void WMD::SetIsAffectPopulation(bool affectPopulation) {
-    /* XP2 assembly
-    0x2277960: mov    al,BYTE PTR [rdi+0x40]
-    0x2277963: shl    sil,0x2
-    0x2277967: and    al,0xfb
-    0x2277969: or     al,sil
-    0x227796c: mov    BYTE PTR [rdi+0x40],al
-    0x227796f: ret
-    */
-    xp2::unimplemented(0x2277960);
-}
-
-// XP2 pending 0x2277970
-void WMD::SetIsAffectResources(bool affectResources) {
-    /* XP2 assembly
-    0x2277970: mov    al,BYTE PTR [rdi+0x40]
-    0x2277973: shl    sil,0x3
-    0x2277977: and    al,0xf7
-    0x2277979: or     al,sil
-    0x227797c: mov    BYTE PTR [rdi+0x40],al
-    0x227797f: ret
-    */
-    xp2::unimplemented(0x2277970);
-}
-
-// XP2 pending 0x2277980
-void WMD::SetIsAffectRoutes(bool affectRoutes) {
-    /* XP2 assembly
-    0x2277980: mov    al,BYTE PTR [rdi+0x40]
-    0x2277983: shl    sil,0x4
-    0x2277987: and    al,0xef
-    0x2277989: or     al,sil
-    0x227798c: mov    BYTE PTR [rdi+0x40],al
-    0x227798f: ret
-    */
-    xp2::unimplemented(0x2277980);
-}
-
-// XP2 pending 0x2277990
-void WMD::SetIsAffectUnits(bool affectUnits) {
-    /* XP2 assembly
-    0x2277990: mov    al,BYTE PTR [rdi+0x40]
-    0x2277993: shl    sil,0x5
-    0x2277997: and    al,0xdf
-    0x2277999: or     al,sil
-    0x227799c: mov    BYTE PTR [rdi+0x40],al
-    0x227799f: ret
-    */
-    xp2::unimplemented(0x2277990);
-}
-
-// XP2 pending 0x22779a0
-void WMD::SetBlastRadius(int32_t blastRadius) {
-    /* XP2 assembly
-    0x22779a0: mov    DWORD PTR [rdi+0x1c],esi
-    0x22779a3: ret
-    */
-    xp2::unimplemented(0x22779a0);
-}
-
-// XP2 pending 0x22779b0
-void WMD::SetFalloutDuration(int32_t falloutDuration) {
-    /* XP2 assembly
-    0x22779b0: mov    DWORD PTR [rdi+0x20],esi
-    0x22779b3: ret
-    */
-    xp2::unimplemented(0x22779b0);
-}
-
-// XP2 pending 0x22779c0
-void WMD::SetICBMStrikeRange(int32_t iCBMStrikeRange) {
-    /* XP2 assembly
-    0x22779c0: mov    DWORD PTR [rdi+0x24],esi
-    0x22779c3: ret
-    */
-    xp2::unimplemented(0x22779c0);
-}
-
-// XP2 pending 0x22779d0
-void WMD::SetMaintenance(int32_t maintenance) {
-    /* XP2 assembly
-    0x22779d0: mov    DWORD PTR [rdi+0x28],esi
-    0x22779d3: ret
-    */
-    xp2::unimplemented(0x22779d0);
-}
-
 // Linux XP2 RVA 0x2281da0
 // Linux XP2 RVA 0x2281dd0
 WMD::~WMD() = default;
-
-// XP2 pending 0x2319960
-void WMD::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2319960: mov    DWORD PTR [rdi+0x14],esi
-    0x2319963: ret
-    */
-    xp2::unimplemented(0x2319960);
-}
-
-// XP2 pending 0x2319e90
-uint32_t WMD::GetTypeHash() const {
-    /* XP2 assembly
-    0x2319e90: mov    eax,DWORD PTR [rdi+0x18]
-    0x2319e93: ret
-    */
-    xp2::unimplemented(0x2319e90);
-}
 
 // XP2 pending 0x231f440
 void WMD::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
@@ -235,78 +77,6 @@ void WMD::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     xp2::unimplemented(0x231f440);
 }
 
-// XP2 pending 0x281fc30
-int32_t WMD::GetICBMStrikeRange() const {
-    /* XP2 assembly
-    0x281fc30: mov    eax,DWORD PTR [rdi+0x24]
-    0x281fc33: ret
-    */
-    xp2::unimplemented(0x281fc30);
-}
-
-// XP2 pending 0x28e0de0
-bool WMD::IsAffectPopulation() const {
-    /* XP2 assembly
-    0x28e0de0: mov    al,BYTE PTR [rdi+0x40]
-    0x28e0de3: and    al,0x4
-    0x28e0de5: shr    al,0x2
-    0x28e0de8: ret
-    */
-    xp2::unimplemented(0x28e0de0);
-}
-
-// XP2 pending 0x28e0df0
-bool WMD::IsAffectBuildings() const {
-    /* XP2 assembly
-    0x28e0df0: mov    al,BYTE PTR [rdi+0x40]
-    0x28e0df3: and    al,0x1
-    0x28e0df5: ret
-    */
-    xp2::unimplemented(0x28e0df0);
-}
-
-// XP2 pending 0x28e0e00
-bool WMD::IsAffectImprovements() const {
-    /* XP2 assembly
-    0x28e0e00: mov    al,BYTE PTR [rdi+0x40]
-    0x28e0e03: and    al,0x2
-    0x28e0e05: shr    al,1
-    0x28e0e07: ret
-    */
-    xp2::unimplemented(0x28e0e00);
-}
-
-// XP2 pending 0x28e0e10
-bool WMD::IsAffectRoutes() const {
-    /* XP2 assembly
-    0x28e0e10: mov    al,BYTE PTR [rdi+0x40]
-    0x28e0e13: and    al,0x10
-    0x28e0e15: shr    al,0x4
-    0x28e0e18: ret
-    */
-    xp2::unimplemented(0x28e0e10);
-}
-
-// XP2 pending 0x28e0e20
-bool WMD::IsAffectUnits() const {
-    /* XP2 assembly
-    0x28e0e20: mov    al,BYTE PTR [rdi+0x40]
-    0x28e0e23: and    al,0x20
-    0x28e0e25: shr    al,0x5
-    0x28e0e28: ret
-    */
-    xp2::unimplemented(0x28e0e20);
-}
-
-// XP2 pending 0x28e0e90
-int32_t WMD::GetFalloutDuration() const {
-    /* XP2 assembly
-    0x28e0e90: mov    eax,DWORD PTR [rdi+0x20]
-    0x28e0e93: ret
-    */
-    xp2::unimplemented(0x28e0e90);
-}
-
 // XP2 pending 0x295c090
 const char * WMD::GetName() const {
     /* XP2 assembly
@@ -314,15 +84,6 @@ const char * WMD::GetName() const {
     0x295c094: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     xp2::unimplemented(0x295c090);
-}
-
-// XP2 pending 0x2b9cdd0
-int32_t WMD::GetMaintenance() const {
-    /* XP2 assembly
-    0x2b9cdd0: mov    eax,DWORD PTR [rdi+0x28]
-    0x2b9cdd3: ret
-    */
-    xp2::unimplemented(0x2b9cdd0);
 }
 
 } // namespace GameCore::Definition

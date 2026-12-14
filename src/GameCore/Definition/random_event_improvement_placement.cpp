@@ -89,15 +89,6 @@ void RandomEvent_ImprovementPlacement::Construct() {
     ::xp2::unimplemented(0x2245e70);
 }
 
-// XP2 pending 0x2245ed0
-void RandomEvent_ImprovementPlacement::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2245ed0: mov    DWORD PTR [rdi+0x10],esi
-    0x2245ed3: ret
-    */
-    ::xp2::unimplemented(0x2245ed0);
-}
-
 // XP2 pending 0x227f6d0
 // XP2 pending 0x227f700
 void RandomEvent_ImprovementPlacement::Destruct() {
@@ -124,15 +115,6 @@ void RandomEvent_ImprovementPlacement::Destruct() {
     0x227f70d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f6d0);
-}
-
-// XP2 pending 0x22f9c40
-void RandomEvent_ImprovementPlacement::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f9c40: mov    DWORD PTR [rdi+0x14],esi
-    0x22f9c43: ret
-    */
-    ::xp2::unimplemented(0x22f9c40);
 }
 
 // XP2 pending 0x231dae0

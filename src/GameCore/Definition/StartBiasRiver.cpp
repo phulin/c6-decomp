@@ -32,54 +32,9 @@ void StartBiasRiver::SetCivilizationType(const char * civilizationType) {
 // Linux XP2 RVA 0x226ea10
 StartBiasRiver::StartBiasRiver() = default;
 
-// XP2 pending 0x226ea50
-void StartBiasRiver::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226ea50: mov    DWORD PTR [rdi+0x10],esi
-    0x226ea53: ret
-    */
-    xp2::unimplemented(0x226ea50);
-}
-
-// XP2 pending 0x226ea60
-void StartBiasRiver::SetTier(int32_t tier) {
-    /* XP2 assembly
-    0x226ea60: mov    DWORD PTR [rdi+0x1c],esi
-    0x226ea63: ret
-    */
-    xp2::unimplemented(0x226ea60);
-}
-
 // Linux XP2 RVA 0x22804f0
 // Linux XP2 RVA 0x2280520
 StartBiasRiver::~StartBiasRiver() = default;
-
-// XP2 pending 0x228a920
-int32_t StartBiasRiver::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228a920: mov    eax,DWORD PTR [rdi+0x10]
-    0x228a923: ret
-    */
-    xp2::unimplemented(0x228a920);
-}
-
-// XP2 pending 0x2305ac0
-void StartBiasRiver::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2305ac0: mov    DWORD PTR [rdi+0x14],esi
-    0x2305ac3: ret
-    */
-    xp2::unimplemented(0x2305ac0);
-}
-
-// XP2 pending 0x2305ff0
-uint32_t StartBiasRiver::GetTypeHash() const {
-    /* XP2 assembly
-    0x2305ff0: mov    eax,DWORD PTR [rdi+0x18]
-    0x2305ff3: ret
-    */
-    xp2::unimplemented(0x2305ff0);
-}
 
 // XP2 pending 0x231e4b0
 void StartBiasRiver::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
@@ -108,15 +63,6 @@ const char * StartBiasRiver::GetTypeName() const {
     0x231e4e4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     xp2::unimplemented(0x231e4e0);
-}
-
-// XP2 pending 0x2321050
-void StartBiasRiver::SetCivilizationReference(const GameCore::Definition::Civilization * civilizationReference) {
-    /* XP2 assembly
-    0x2321050: mov    QWORD PTR [rdi+0x28],rsi
-    0x2321054: ret
-    */
-    xp2::unimplemented(0x2321050);
 }
 
 } // namespace GameCore::Definition

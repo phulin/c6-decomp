@@ -76,15 +76,6 @@ void NamedRiver::Construct() {
     ::xp2::unimplemented(0x2240650);
 }
 
-// XP2 pending 0x22406c0
-void NamedRiver::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22406c0: mov    DWORD PTR [rdi+0x10],esi
-    0x22406c3: ret
-    */
-    ::xp2::unimplemented(0x22406c0);
-}
-
 // XP2 pending 0x227e4e0
 // XP2 pending 0x227e520
 void NamedRiver::Destruct() {
@@ -113,33 +104,6 @@ void NamedRiver::Destruct() {
     0x227e52d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227e4e0);
-}
-
-// XP2 pending 0x229a360
-int32_t NamedRiver::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229a360: mov    eax,DWORD PTR [rdi+0x10]
-    0x229a363: ret
-    */
-    ::xp2::unimplemented(0x229a360);
-}
-
-// XP2 pending 0x229a380
-void NamedRiver::SetRiverCivilizations(GameCore::Definition::CivilizationReferenceCollection && riverCivilizations) {
-    /* XP2 assembly
-    0x229a380: add    rdi,0x30
-    0x229a384: jmp    1ee3520 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229a380);
-}
-
-// XP2 pending 0x22ebb10
-void NamedRiver::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ebb10: mov    DWORD PTR [rdi+0x14],esi
-    0x22ebb13: ret
-    */
-    ::xp2::unimplemented(0x22ebb10);
 }
 
 // XP2 pending 0x231d230

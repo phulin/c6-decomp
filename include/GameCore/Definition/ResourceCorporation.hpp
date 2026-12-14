@@ -10,6 +10,13 @@ namespace GameCore::Definition {
 
 class ResourceCorporation : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x226c410
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ffa10
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22fff40
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ResourceTypeHash; }
+
     // XP2 declaration 0x2215540
     void SetResourceEffect(const char * resourceEffect);
     // XP2 declaration 0x22155a0
@@ -17,13 +24,7 @@ public:
     // XP2 declaration 0x2215600
     void SetResourceType(const char * resourceType);
     ResourceCorporation();
-    // XP2 declaration 0x226c410
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~ResourceCorporation();
-    // XP2 declaration 0x22ffa10
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22fff40
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231dfe0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231e010

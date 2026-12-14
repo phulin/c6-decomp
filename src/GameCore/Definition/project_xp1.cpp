@@ -55,36 +55,6 @@ void Project_XP1::Construct() {
     ::xp2::unimplemented(0x2243810);
 }
 
-// XP2 pending 0x2243850
-void Project_XP1::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2243850: mov    DWORD PTR [rdi+0x10],esi
-    0x2243853: ret
-    */
-    ::xp2::unimplemented(0x2243850);
-}
-
-// XP2 pending 0x2243860
-void Project_XP1::SetIdentityPerCitizenChange(float identityPerCitizenChange) {
-    /* XP2 assembly
-    0x2243860: movss  DWORD PTR [rdi+0x1c],xmm0
-    0x2243865: ret
-    */
-    ::xp2::unimplemented(0x2243860);
-}
-
-// XP2 pending 0x2243870
-void Project_XP1::SetIsUnlocksFromEffect(bool unlocksFromEffect) {
-    /* XP2 assembly
-    0x2243870: mov    al,BYTE PTR [rdi+0x28]
-    0x2243873: and    al,0xfe
-    0x2243875: or     al,sil
-    0x2243878: mov    BYTE PTR [rdi+0x28],al
-    0x224387b: ret
-    */
-    ::xp2::unimplemented(0x2243870);
-}
-
 // XP2 pending 0x227ee00
 // XP2 pending 0x227ee30
 void Project_XP1::Destruct() {
@@ -109,15 +79,6 @@ void Project_XP1::Destruct() {
     0x227ee3d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227ee00);
-}
-
-// XP2 pending 0x22f2a90
-void Project_XP1::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f2a90: mov    DWORD PTR [rdi+0x14],esi
-    0x22f2a93: ret
-    */
-    ::xp2::unimplemented(0x22f2a90);
 }
 
 // XP2 pending 0x231d640

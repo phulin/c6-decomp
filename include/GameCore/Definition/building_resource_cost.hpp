@@ -8,6 +8,24 @@
 namespace GameCore::Definition {
 class Building_ResourceCost : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x2287a80
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x22275f0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22b1dd0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2227600
+    void SetPerTurnMaintenanceCost(std::int32_t perTurnMaintenanceCost) { m_PerTurnMaintenanceCost = perTurnMaintenanceCost; }
+    // Linux XP2 RVA 0x2227610
+    void SetStartProductionCost(std::int32_t startProductionCost) { m_StartProductionCost = startProductionCost; }
+    // Linux XP2 RVA 0x2287aa0
+    void SetBuildingReference(const Building* buildingReference) { m_BuildingReference = buildingReference; }
+    // Linux XP2 RVA 0x2287ad0
+    void SetResourceReference(const Resource* resourceReference) { m_ResourceReference = resourceReference; }
+
     const Building* m_BuildingReference{};
     const Resource* m_ResourceReference{};
 
@@ -24,30 +42,15 @@ public:
     // Linux XP2 RVA 0x2705cf0
     [[nodiscard]] std::int32_t GetStartProductionCost() const { return m_StartProductionCost; }
 
-public:
     // XP2 declaration 0x21ee100
     void SetBuildingType(const char * buildingType);
     // XP2 declaration 0x21ee120
     void SetResourceType(const char * resourceType);
     // XP2 declaration 0x2227590
     static void Construct();
-    // XP2 declaration 0x22275f0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2227600
-    void SetPerTurnMaintenanceCost(int32_t perTurnMaintenanceCost);
-    // XP2 declaration 0x2227610
-    void SetStartProductionCost(int32_t startProductionCost);
     // XP2 declaration 0x2279630
     // XP2 declaration 0x2279660
     void Destruct();
-    // XP2 declaration 0x2287a80
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2287aa0
-    void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
-    // XP2 declaration 0x2287ad0
-    void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
-    // XP2 declaration 0x22b1dd0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b030
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

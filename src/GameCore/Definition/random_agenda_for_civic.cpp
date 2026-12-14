@@ -76,24 +76,6 @@ void RandomAgendaForCivic::Construct() {
     ::xp2::unimplemented(0x22446c0);
 }
 
-// XP2 pending 0x2244730
-void RandomAgendaForCivic::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2244730: mov    DWORD PTR [rdi+0x10],esi
-    0x2244733: ret
-    */
-    ::xp2::unimplemented(0x2244730);
-}
-
-// XP2 pending 0x2244740
-void RandomAgendaForCivic::SetNumAgendas(int32_t numAgendas) {
-    /* XP2 assembly
-    0x2244740: mov    DWORD PTR [rdi+0x1c],esi
-    0x2244743: ret
-    */
-    ::xp2::unimplemented(0x2244740);
-}
-
 // XP2 pending 0x227f220
 // XP2 pending 0x227f260
 void RandomAgendaForCivic::Destruct() {
@@ -122,60 +104,6 @@ void RandomAgendaForCivic::Destruct() {
     0x227f26d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f220);
-}
-
-// XP2 pending 0x229c240
-int32_t RandomAgendaForCivic::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x229c240: mov    eax,DWORD PTR [rdi+0x10]
-    0x229c243: ret
-    */
-    ::xp2::unimplemented(0x229c240);
-}
-
-// XP2 pending 0x229c510
-void RandomAgendaForCivic::SetAgendaTagCollection(GameCore::Definition::AgendaTagReferenceCollection && agendaTagCollection) {
-    /* XP2 assembly
-    0x229c510: add    rdi,0x30
-    0x229c514: jmp    1f79970 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaTag>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaTag>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229c510);
-}
-
-// XP2 pending 0x229c5d0
-void RandomAgendaForCivic::SetCivicReference(const GameCore::Definition::Civic * civicReference) {
-    /* XP2 assembly
-    0x229c5d0: mov    QWORD PTR [rdi+0x48],rsi
-    0x229c5d4: ret
-    */
-    ::xp2::unimplemented(0x229c5d0);
-}
-
-// XP2 pending 0x229c660
-void RandomAgendaForCivic::SetVisibilityReference(const GameCore::Definition::Visibility * visibilityReference) {
-    /* XP2 assembly
-    0x229c660: mov    QWORD PTR [rdi+0x50],rsi
-    0x229c664: ret
-    */
-    ::xp2::unimplemented(0x229c660);
-}
-
-// XP2 pending 0x22f77d0
-void RandomAgendaForCivic::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22f77d0: mov    DWORD PTR [rdi+0x14],esi
-    0x22f77d3: ret
-    */
-    ::xp2::unimplemented(0x22f77d0);
-}
-
-// XP2 pending 0x22f7d00
-uint32_t RandomAgendaForCivic::GetTypeHash() const {
-    /* XP2 assembly
-    0x22f7d00: mov    eax,DWORD PTR [rdi+0x18]
-    0x22f7d03: ret
-    */
-    ::xp2::unimplemented(0x22f7d00);
 }
 
 // XP2 pending 0x231d960

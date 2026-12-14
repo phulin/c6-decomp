@@ -74,24 +74,6 @@ void Building_YieldChangeBonusWithPower::Construct() {
     ::xp2::unimplemented(0x2227e20);
 }
 
-// XP2 pending 0x2227e80
-void Building_YieldChangeBonusWithPower::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2227e80: mov    DWORD PTR [rdi+0x10],esi
-    0x2227e83: ret
-    */
-    ::xp2::unimplemented(0x2227e80);
-}
-
-// XP2 pending 0x2227e90
-void Building_YieldChangeBonusWithPower::SetYieldChange(int32_t yieldChange) {
-    /* XP2 assembly
-    0x2227e90: mov    DWORD PTR [rdi+0x1c],esi
-    0x2227e93: ret
-    */
-    ::xp2::unimplemented(0x2227e90);
-}
-
 // XP2 pending 0x2279770
 // XP2 pending 0x22797a0
 void Building_YieldChangeBonusWithPower::Destruct() {
@@ -118,33 +100,6 @@ void Building_YieldChangeBonusWithPower::Destruct() {
     0x22797ad: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2279770);
-}
-
-// XP2 pending 0x2287c50
-int32_t Building_YieldChangeBonusWithPower::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2287c50: mov    eax,DWORD PTR [rdi+0x10]
-    0x2287c53: ret
-    */
-    ::xp2::unimplemented(0x2287c50);
-}
-
-// XP2 pending 0x2287c70
-void Building_YieldChangeBonusWithPower::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x2287c70: mov    QWORD PTR [rdi+0x30],rsi
-    0x2287c74: ret
-    */
-    ::xp2::unimplemented(0x2287c70);
-}
-
-// XP2 pending 0x22b3420
-void Building_YieldChangeBonusWithPower::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b3420: mov    DWORD PTR [rdi+0x14],esi
-    0x22b3423: ret
-    */
-    ::xp2::unimplemented(0x22b3420);
 }
 
 // XP2 pending 0x231b0d0

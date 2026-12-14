@@ -147,53 +147,6 @@ void DiplomaticAction_XP1::Construct() {
     ::xp2::unimplemented(0x222c2c0);
 }
 
-// XP2 pending 0x222c340
-void DiplomaticAction_XP1::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222c340: mov    DWORD PTR [rdi+0x10],esi
-    0x222c343: ret
-    */
-    ::xp2::unimplemented(0x222c340);
-}
-
-// XP2 pending 0x222c350
-void DiplomaticAction_XP1::SetIsRequiresAllianceSoonToEnd(bool requiresAllianceSoonToEnd) {
-    /* XP2 assembly
-    0x222c350: mov    al,BYTE PTR [rdi+0x48]
-    0x222c353: and    al,0xfe
-    0x222c355: or     al,sil
-    0x222c358: mov    BYTE PTR [rdi+0x48],al
-    0x222c35b: ret
-    */
-    ::xp2::unimplemented(0x222c350);
-}
-
-// XP2 pending 0x222c360
-void DiplomaticAction_XP1::SetIsRequiresBrokenPromise(bool requiresBrokenPromise) {
-    /* XP2 assembly
-    0x222c360: mov    al,BYTE PTR [rdi+0x48]
-    0x222c363: add    sil,sil
-    0x222c366: and    al,0xfd
-    0x222c368: or     al,sil
-    0x222c36b: mov    BYTE PTR [rdi+0x48],al
-    0x222c36e: ret
-    */
-    ::xp2::unimplemented(0x222c360);
-}
-
-// XP2 pending 0x222c370
-void DiplomaticAction_XP1::SetIsRequiresDifferentLateGovernment(bool requiresDifferentLateGovernment) {
-    /* XP2 assembly
-    0x222c370: mov    al,BYTE PTR [rdi+0x48]
-    0x222c373: shl    sil,0x2
-    0x222c377: and    al,0xfb
-    0x222c379: or     al,sil
-    0x222c37c: mov    BYTE PTR [rdi+0x48],al
-    0x222c37f: ret
-    */
-    ::xp2::unimplemented(0x222c370);
-}
-
 // XP2 pending 0x227a720
 // XP2 pending 0x227a760
 void DiplomaticAction_XP1::Destruct() {
@@ -222,42 +175,6 @@ void DiplomaticAction_XP1::Destruct() {
     0x227a76d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227a720);
-}
-
-// XP2 pending 0x228c090
-int32_t DiplomaticAction_XP1::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228c090: mov    eax,DWORD PTR [rdi+0x10]
-    0x228c093: ret
-    */
-    ::xp2::unimplemented(0x228c090);
-}
-
-// XP2 pending 0x228c0b0
-void DiplomaticAction_XP1::SetAllianceReference(const GameCore::Definition::Alliance * allianceReference) {
-    /* XP2 assembly
-    0x228c0b0: mov    QWORD PTR [rdi+0x50],rsi
-    0x228c0b4: ret
-    */
-    ::xp2::unimplemented(0x228c0b0);
-}
-
-// XP2 pending 0x228c0e0
-void DiplomaticAction_XP1::SetRequiresGoldenAgeCommemorationTypeReference(const GameCore::Definition::CommemorationType * requiresGoldenAgeCommemorationTypeReference) {
-    /* XP2 assembly
-    0x228c0e0: mov    QWORD PTR [rdi+0x58],rsi
-    0x228c0e4: ret
-    */
-    ::xp2::unimplemented(0x228c0e0);
-}
-
-// XP2 pending 0x22be3a0
-void DiplomaticAction_XP1::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22be3a0: mov    DWORD PTR [rdi+0x14],esi
-    0x22be3a3: ret
-    */
-    ::xp2::unimplemented(0x22be3a0);
 }
 
 // XP2 pending 0x231b800

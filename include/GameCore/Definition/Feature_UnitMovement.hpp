@@ -9,22 +9,23 @@ namespace GameCore::Definition {
 
 class Feature_UnitMovement : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x22932a0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2234e00
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22cc240
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22cc770
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_FeatureTypeHash; }
+    // Linux XP2 RVA 0x2234e10
+    void SetIsAllowDestination(bool allowDestination) { m_AllowDestination = allowDestination; }
+    // Linux XP2 RVA 0x2234e20
+    void SetIsAllowPassthrough(bool allowPassthrough) { m_AllowPassthrough = allowPassthrough; }
+
     // XP2 declaration 0x21f9570
     void SetFeatureType(const char * featureType);
     Feature_UnitMovement();
-    // XP2 declaration 0x2234e00
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2234e10
-    void SetIsAllowDestination(bool allowDestination);
-    // XP2 declaration 0x2234e20
-    void SetIsAllowPassthrough(bool allowPassthrough);
     virtual ~Feature_UnitMovement();
-    // XP2 declaration 0x22932a0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22cc240
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22cc770
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231bfd0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231c000

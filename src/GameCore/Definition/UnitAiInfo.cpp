@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x216a5e0
-uint32_t UnitAiInfo::GetAiTypeHash() const {
-    /* XP2 assembly
-    0x216a5e0: mov    eax,DWORD PTR [rdi+0x18]
-    0x216a5e3: ret
-    */
-    xp2::unimplemented(0x216a5e0);
-}
-
-// XP2 pending 0x21c0ff0
-const GameCore::Definition::UnitAiType * UnitAiInfo::GetUnitAiTypeReference() const {
-    /* XP2 assembly
-    0x21c0ff0: mov    rax,QWORD PTR [rdi+0x30]
-    0x21c0ff4: ret
-    */
-    xp2::unimplemented(0x21c0ff0);
-}
-
 // XP2 pending 0x221c520
 void UnitAiInfo::SetAiType(const char * aiType) {
     /* XP2 assembly
@@ -62,27 +44,9 @@ void UnitAiInfo::SetUnitType(const char * unitType) {
 // Linux XP2 RVA 0x2275480
 UnitAiInfo::UnitAiInfo() = default;
 
-// XP2 pending 0x22754e0
-void UnitAiInfo::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22754e0: mov    DWORD PTR [rdi+0x10],esi
-    0x22754e3: ret
-    */
-    xp2::unimplemented(0x22754e0);
-}
-
 // Linux XP2 RVA 0x2281530
 // Linux XP2 RVA 0x2281560
 UnitAiInfo::~UnitAiInfo() = default;
-
-// XP2 pending 0x2312870
-void UnitAiInfo::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2312870: mov    DWORD PTR [rdi+0x14],esi
-    0x2312873: ret
-    */
-    xp2::unimplemented(0x2312870);
-}
 
 // XP2 pending 0x231eef0
 void UnitAiInfo::ResolveProperties(Database::IDatabaseQuery1 * db) {
@@ -90,24 +54,6 @@ void UnitAiInfo::ResolveProperties(Database::IDatabaseQuery1 * db) {
     0x231eef0: ret
     */
     xp2::unimplemented(0x231eef0);
-}
-
-// XP2 pending 0x2323900
-int32_t UnitAiInfo::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2323900: mov    eax,DWORD PTR [rdi+0x10]
-    0x2323903: ret
-    */
-    xp2::unimplemented(0x2323900);
-}
-
-// XP2 pending 0x2324da0
-void UnitAiInfo::SetUnitAiTypeReference(const GameCore::Definition::UnitAiType * unitAiTypeReference) {
-    /* XP2 assembly
-    0x2324da0: mov    QWORD PTR [rdi+0x30],rsi
-    0x2324da4: ret
-    */
-    xp2::unimplemented(0x2324da0);
 }
 
 // XP2 pending 0x2702be0

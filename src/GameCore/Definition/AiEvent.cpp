@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2112150
-uint32_t AiEvent::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x2112150: mov    eax,DWORD PTR [rdi+0x14]
-    0x2112153: ret
-    */
-    xp2::unimplemented(0x2112150);
-}
-
 // XP2 pending 0x21e8770
 void AiEvent::SetEventType(const char * eventType) {
     /* XP2 assembly
@@ -41,36 +32,9 @@ void AiEvent::SetEventType(const char * eventType) {
 // Linux XP2 RVA 0x2221480
 AiEvent::AiEvent() = default;
 
-// XP2 pending 0x22214c0
-void AiEvent::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22214c0: mov    DWORD PTR [rdi+0x10],esi
-    0x22214c3: ret
-    */
-    xp2::unimplemented(0x22214c0);
-}
-
 // Linux XP2 RVA 0x22783f0
 // Linux XP2 RVA 0x2278420
 AiEvent::~AiEvent() = default;
-
-// XP2 pending 0x22a8760
-void AiEvent::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22a8760: mov    DWORD PTR [rdi+0x14],esi
-    0x22a8763: ret
-    */
-    xp2::unimplemented(0x22a8760);
-}
-
-// XP2 pending 0x22a8c80
-uint32_t AiEvent::GetTypeHash() const {
-    /* XP2 assembly
-    0x22a8c80: mov    eax,DWORD PTR [rdi+0x18]
-    0x22a8c83: ret
-    */
-    xp2::unimplemented(0x22a8c80);
-}
 
 // XP2 pending 0x231aa80
 void AiEvent::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
@@ -99,15 +63,6 @@ const char * AiEvent::GetTypeName() const {
     0x231aab4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     xp2::unimplemented(0x231aab0);
-}
-
-// XP2 pending 0x23236f0
-int32_t AiEvent::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x23236f0: mov    eax,DWORD PTR [rdi+0x10]
-    0x23236f3: ret
-    */
-    xp2::unimplemented(0x23236f0);
 }
 
 // XP2 pending 0x26e6190

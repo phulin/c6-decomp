@@ -55,75 +55,6 @@ void District_XP2::Construct() {
     ::xp2::unimplemented(0x2230e30);
 }
 
-// XP2 pending 0x2230e70
-void District_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2230e70: mov    DWORD PTR [rdi+0x10],esi
-    0x2230e73: ret
-    */
-    ::xp2::unimplemented(0x2230e70);
-}
-
-// XP2 pending 0x2230e80
-void District_XP2::SetAttackRange(int32_t attackRange) {
-    /* XP2 assembly
-    0x2230e80: mov    DWORD PTR [rdi+0x1c],esi
-    0x2230e83: ret
-    */
-    ::xp2::unimplemented(0x2230e80);
-}
-
-// XP2 pending 0x2230e90
-void District_XP2::SetIsCanal(bool canal) {
-    /* XP2 assembly
-    0x2230e90: mov    al,BYTE PTR [rdi+0x28]
-    0x2230e93: and    al,0xfe
-    0x2230e95: or     al,sil
-    0x2230e98: mov    BYTE PTR [rdi+0x28],al
-    0x2230e9b: ret
-    */
-    ::xp2::unimplemented(0x2230e90);
-}
-
-// XP2 pending 0x2230ea0
-void District_XP2::SetIsOnePerRiver(bool onePerRiver) {
-    /* XP2 assembly
-    0x2230ea0: mov    al,BYTE PTR [rdi+0x28]
-    0x2230ea3: add    sil,sil
-    0x2230ea6: and    al,0xfd
-    0x2230ea8: or     al,sil
-    0x2230eab: mov    BYTE PTR [rdi+0x28],al
-    0x2230eae: ret
-    */
-    ::xp2::unimplemented(0x2230ea0);
-}
-
-// XP2 pending 0x2230eb0
-void District_XP2::SetIsPreventsDrought(bool preventsDrought) {
-    /* XP2 assembly
-    0x2230eb0: mov    al,BYTE PTR [rdi+0x28]
-    0x2230eb3: shl    sil,0x2
-    0x2230eb7: and    al,0xfb
-    0x2230eb9: or     al,sil
-    0x2230ebc: mov    BYTE PTR [rdi+0x28],al
-    0x2230ebf: ret
-    */
-    ::xp2::unimplemented(0x2230eb0);
-}
-
-// XP2 pending 0x2230ec0
-void District_XP2::SetIsPreventsFloods(bool preventsFloods) {
-    /* XP2 assembly
-    0x2230ec0: mov    al,BYTE PTR [rdi+0x28]
-    0x2230ec3: shl    sil,0x3
-    0x2230ec7: and    al,0xf7
-    0x2230ec9: or     al,sil
-    0x2230ecc: mov    BYTE PTR [rdi+0x28],al
-    0x2230ecf: ret
-    */
-    ::xp2::unimplemented(0x2230ec0);
-}
-
 // XP2 pending 0x227b2d0
 // XP2 pending 0x227b300
 void District_XP2::Destruct() {
@@ -148,15 +79,6 @@ void District_XP2::Destruct() {
     0x227b30d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227b2d0);
-}
-
-// XP2 pending 0x22c4570
-void District_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c4570: mov    DWORD PTR [rdi+0x14],esi
-    0x22c4573: ret
-    */
-    ::xp2::unimplemented(0x22c4570);
 }
 
 // XP2 pending 0x231bb00

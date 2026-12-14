@@ -9,16 +9,17 @@ namespace GameCore::Definition {
 
 class RandomAgendaCivicTag : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x2244640
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22f71b0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     // XP2 declaration 0x2207eb0
     void SetAgendaTag(const char * agendaTag);
     // XP2 declaration 0x2207ed0
     void SetCivicType(const char * civicType);
     RandomAgendaCivicTag();
-    // XP2 declaration 0x2244640
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~RandomAgendaCivicTag();
-    // XP2 declaration 0x22f71b0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d920
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

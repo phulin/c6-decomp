@@ -9,26 +9,27 @@ namespace GameCore::Definition {
 
 class AllowedMove : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x2113ce0
-    uint32_t GetCollectionIndex() const;
-    // XP2 declaration 0x2113cf0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x215ab70
-    uint32_t GetTypeHash() const;
+    // Linux XP2 RVA 0x2113cf0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2221af0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x2113ce0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22aadb0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x215ab70
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_AllowedMoveTypeHash; }
+    // Linux XP2 RVA 0x2221b00
+    void SetIsIsHomeland(bool isHomeland) { m_IsHomeland = isHomeland; }
+    // Linux XP2 RVA 0x2221b10
+    void SetIsIsTactical(bool isTactical) { m_IsTactical = isTactical; }
+    // Linux XP2 RVA 0x2221b20
+    void SetValue(std::int32_t value) { m_Value = value; }
+
     // XP2 declaration 0x21e9190
     void SetAllowedMoveType(const char * allowedMoveType);
     AllowedMove();
-    // XP2 declaration 0x2221af0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2221b00
-    void SetIsIsHomeland(bool isHomeland);
-    // XP2 declaration 0x2221b10
-    void SetIsIsTactical(bool isTactical);
-    // XP2 declaration 0x2221b20
-    void SetValue(int32_t value);
     virtual ~AllowedMove();
-    // XP2 declaration 0x22aadb0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231ac50
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231ac80

@@ -2,15 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2194d00
-const GameCore::Definition::Improvement * Improvement_ValidTerrain::GetImprovementReference() const {
-    /* XP2 assembly
-    0x2194d00: mov    rax,QWORD PTR [rdi+0x48]
-    0x2194d04: ret
-    */
-    ::xp2::unimplemented(0x2194d00);
-}
-
 // XP2 pending 0x2200c80
 void Improvement_ValidTerrain::SetImprovementType(const char * improvementType) {
     /* XP2 assembly
@@ -160,15 +151,6 @@ void Improvement_ValidTerrain::Construct() {
     ::xp2::unimplemented(0x223d100);
 }
 
-// XP2 pending 0x223d190
-void Improvement_ValidTerrain::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223d190: mov    DWORD PTR [rdi+0x10],esi
-    0x223d193: ret
-    */
-    ::xp2::unimplemented(0x223d190);
-}
-
 // XP2 pending 0x227d970
 // XP2 pending 0x227d9b0
 void Improvement_ValidTerrain::Destruct() {
@@ -199,60 +181,6 @@ void Improvement_ValidTerrain::Destruct() {
     0x227d9bd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227d970);
-}
-
-// XP2 pending 0x2298f00
-int32_t Improvement_ValidTerrain::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2298f00: mov    eax,DWORD PTR [rdi+0x10]
-    0x2298f03: ret
-    */
-    ::xp2::unimplemented(0x2298f00);
-}
-
-// XP2 pending 0x2298f20
-void Improvement_ValidTerrain::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
-    /* XP2 assembly
-    0x2298f20: mov    QWORD PTR [rdi+0x48],rsi
-    0x2298f24: ret
-    */
-    ::xp2::unimplemented(0x2298f20);
-}
-
-// XP2 pending 0x2298f50
-void Improvement_ValidTerrain::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
-    /* XP2 assembly
-    0x2298f50: mov    QWORD PTR [rdi+0x50],rsi
-    0x2298f54: ret
-    */
-    ::xp2::unimplemented(0x2298f50);
-}
-
-// XP2 pending 0x2298f80
-void Improvement_ValidTerrain::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x2298f80: mov    QWORD PTR [rdi+0x58],rsi
-    0x2298f84: ret
-    */
-    ::xp2::unimplemented(0x2298f80);
-}
-
-// XP2 pending 0x2298fb0
-void Improvement_ValidTerrain::SetTerrainReference(const GameCore::Definition::Terrain * terrainReference) {
-    /* XP2 assembly
-    0x2298fb0: mov    QWORD PTR [rdi+0x60],rsi
-    0x2298fb4: ret
-    */
-    ::xp2::unimplemented(0x2298fb0);
-}
-
-// XP2 pending 0x22e08f0
-void Improvement_ValidTerrain::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e08f0: mov    DWORD PTR [rdi+0x14],esi
-    0x22e08f3: ret
-    */
-    ::xp2::unimplemented(0x22e08f0);
 }
 
 // XP2 pending 0x231cb80

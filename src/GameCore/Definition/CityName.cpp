@@ -128,54 +128,9 @@ void CityName::SetLeaderType(const char * leaderType) {
 // Linux XP2 RVA 0x2228470
 CityName::CityName() = default;
 
-// XP2 pending 0x2228510
-void CityName::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2228510: mov    DWORD PTR [rdi+0x10],esi
-    0x2228513: ret
-    */
-    xp2::unimplemented(0x2228510);
-}
-
-// XP2 pending 0x2228520
-void CityName::SetID(const xp2::Type<"GameCore::Optional<int>"> & iD) {
-    /* XP2 assembly
-    0x2228520: add    rdi,0x1c
-    0x2228524: jmp    1faccc0 <GameCore::Optional<int>::operator=(GameCore::Optional<int> const&)@plt>
-    */
-    xp2::unimplemented(0x2228520);
-}
-
-// XP2 pending 0x2228530
-void CityName::SetSortIndex(int32_t sortIndex) {
-    /* XP2 assembly
-    0x2228530: mov    DWORD PTR [rdi+0x18],esi
-    0x2228533: ret
-    */
-    xp2::unimplemented(0x2228530);
-}
-
 // Linux XP2 RVA 0x2279910
 // Linux XP2 RVA 0x2279950
 CityName::~CityName() = default;
-
-// XP2 pending 0x2289b20
-int32_t CityName::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2289b20: mov    eax,DWORD PTR [rdi+0x10]
-    0x2289b23: ret
-    */
-    xp2::unimplemented(0x2289b20);
-}
-
-// XP2 pending 0x22b5ba0
-void CityName::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b5ba0: mov    DWORD PTR [rdi+0x14],esi
-    0x22b5ba3: ret
-    */
-    xp2::unimplemented(0x22b5ba0);
-}
 
 // XP2 pending 0x231b260
 void CityName::ResolveProperties(Database::IDatabaseQuery1 * db) {

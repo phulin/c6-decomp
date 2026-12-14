@@ -114,36 +114,9 @@ void GreatWork_ImprovementType::SetResourceType(const char * resourceType) {
 // Linux XP2 RVA 0x22392d0
 GreatWork_ImprovementType::GreatWork_ImprovementType() = default;
 
-// XP2 pending 0x2239350
-void GreatWork_ImprovementType::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2239350: mov    DWORD PTR [rdi+0x10],esi
-    0x2239353: ret
-    */
-    xp2::unimplemented(0x2239350);
-}
-
 // Linux XP2 RVA 0x227cf90
 // Linux XP2 RVA 0x227cfd0
 GreatWork_ImprovementType::~GreatWork_ImprovementType() = default;
-
-// XP2 pending 0x22d9070
-void GreatWork_ImprovementType::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22d9070: mov    DWORD PTR [rdi+0x14],esi
-    0x22d9073: ret
-    */
-    xp2::unimplemented(0x22d9070);
-}
-
-// XP2 pending 0x22d95a0
-uint32_t GreatWork_ImprovementType::GetTypeHash() const {
-    /* XP2 assembly
-    0x22d95a0: mov    eax,DWORD PTR [rdi+0x18]
-    0x22d95a3: ret
-    */
-    xp2::unimplemented(0x22d95a0);
-}
 
 // XP2 pending 0x231c7a0
 void GreatWork_ImprovementType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
@@ -172,15 +145,6 @@ const char * GreatWork_ImprovementType::GetTypeName() const {
     0x231c7d4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     xp2::unimplemented(0x231c7d0);
-}
-
-// XP2 pending 0x264cd90
-uint32_t GreatWork_ImprovementType::GetResourceTypeHash() const {
-    /* XP2 assembly
-    0x264cd90: mov    eax,DWORD PTR [rdi+0x20]
-    0x264cd93: ret
-    */
-    xp2::unimplemented(0x264cd90);
 }
 
 } // namespace GameCore::Definition

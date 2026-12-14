@@ -8,6 +8,20 @@
 namespace GameCore::Definition {
 class Era_XP1 : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x2232ed0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22c8ca0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2232ee0
+    void SetGameEraMaximumTurns(const std::optional<std::int32_t>& gameEraMaximumTurns) { m_GameEraMaximumTurns = gameEraMaximumTurns; }
+    // Linux XP2 RVA 0x2232ef0
+    void SetGameEraMinimumTurns(const std::optional<std::int32_t>& gameEraMinimumTurns) { m_GameEraMinimumTurns = gameEraMinimumTurns; }
+    // Linux XP2 RVA 0x2232f00
+    void SetLiberatedEnvoys(std::int32_t liberatedEnvoys) { m_LiberatedEnvoys = liberatedEnvoys; }
+
     std::optional<std::int32_t> m_GameEraMaximumTurns{};
     std::optional<std::int32_t> m_GameEraMinimumTurns{};
 
@@ -24,26 +38,13 @@ public:
     // Linux XP2 RVA 0x22c91d0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EraTypeHash; }
 
-public:
     // XP2 declaration 0x21f7f40
     void SetEraType(const char * eraType);
     // XP2 declaration 0x2232e80
     static void Construct();
-    // XP2 declaration 0x2232ed0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2232ee0
-    // DWARF: void SetGameEraMaximumTurns(const GameCore::Optional<int> & gameEraMaximumTurns);
-    void SetGameEraMaximumTurns(const ::xp2::Type<"GameCore::Optional<int>"> & gameEraMaximumTurns);
-    // XP2 declaration 0x2232ef0
-    // DWARF: void SetGameEraMinimumTurns(const GameCore::Optional<int> & gameEraMinimumTurns);
-    void SetGameEraMinimumTurns(const ::xp2::Type<"GameCore::Optional<int>"> & gameEraMinimumTurns);
-    // XP2 declaration 0x2232f00
-    void SetLiberatedEnvoys(int32_t liberatedEnvoys);
     // XP2 declaration 0x227ba60
     // XP2 declaration 0x227ba90
     void Destruct();
-    // XP2 declaration 0x22c8ca0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231bdf0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231be20

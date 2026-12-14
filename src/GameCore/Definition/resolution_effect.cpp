@@ -59,33 +59,6 @@ void ResolutionEffect::Construct() {
     ::xp2::unimplemented(0x226b470);
 }
 
-// XP2 pending 0x226b4d0
-void ResolutionEffect::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226b4d0: mov    DWORD PTR [rdi+0x10],esi
-    0x226b4d3: ret
-    */
-    ::xp2::unimplemented(0x226b4d0);
-}
-
-// XP2 pending 0x226b4e0
-void ResolutionEffect::SetResolutionEffectId(int32_t resolutionEffectId) {
-    /* XP2 assembly
-    0x226b4e0: mov    DWORD PTR [rdi+0x18],esi
-    0x226b4e3: ret
-    */
-    ::xp2::unimplemented(0x226b4e0);
-}
-
-// XP2 pending 0x226b4f0
-void ResolutionEffect::SetWhichEffect(int32_t whichEffect) {
-    /* XP2 assembly
-    0x226b4f0: mov    DWORD PTR [rdi+0x1c],esi
-    0x226b4f3: ret
-    */
-    ::xp2::unimplemented(0x226b4f0);
-}
-
 // XP2 pending 0x227fad0
 // XP2 pending 0x227fb00
 void ResolutionEffect::Destruct() {
@@ -114,30 +87,12 @@ void ResolutionEffect::Destruct() {
     ::xp2::unimplemented(0x227fad0);
 }
 
-// XP2 pending 0x22fc990
-void ResolutionEffect::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22fc990: mov    DWORD PTR [rdi+0x14],esi
-    0x22fc993: ret
-    */
-    ::xp2::unimplemented(0x22fc990);
-}
-
 // XP2 pending 0x231dd50
 void ResolutionEffect::ResolveProperties(Database::IDatabaseQuery1 * db) {
     /* XP2 assembly
     0x231dd50: ret
     */
     ::xp2::unimplemented(0x231dd50);
-}
-
-// XP2 pending 0x231f590
-int32_t ResolutionEffect::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x231f590: mov    eax,DWORD PTR [rdi+0x10]
-    0x231f593: ret
-    */
-    ::xp2::unimplemented(0x231f590);
 }
 
 } // namespace GameCore::Definition

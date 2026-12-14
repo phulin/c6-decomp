@@ -8,6 +8,17 @@
 namespace GameCore::Definition {
 class NamedRiver : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+
+    // Linux XP2 RVA 0x229a360
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x22406c0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ebb10
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x229a380
+    void SetRiverCivilizations(CivilizationReferenceCollection&& riverCivilizations) { m_RiverCivilizations = std::move(riverCivilizations); }
+
     std::string m_Name{};
     DefinitionReferenceCollection<Civilization> m_RiverCivilizations{};
 
@@ -24,24 +35,15 @@ public:
     // Linux XP2 RVA 0x22ec040
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NamedRiverTypeHash; }
 
-public:
     // XP2 declaration 0x2204080
     void SetName(const char * name);
     // XP2 declaration 0x22040a0
     void SetNamedRiverType(const char * namedRiverType);
     // XP2 declaration 0x2240650
     static void Construct();
-    // XP2 declaration 0x22406c0
-    void SetDatabaseRowId(int32_t rowId);
     // XP2 declaration 0x227e4e0
     // XP2 declaration 0x227e520
     void Destruct();
-    // XP2 declaration 0x229a360
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x229a380
-    void SetRiverCivilizations(GameCore::Definition::CivilizationReferenceCollection && riverCivilizations);
-    // XP2 declaration 0x22ebb10
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d230
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231d260

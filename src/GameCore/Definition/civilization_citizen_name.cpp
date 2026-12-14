@@ -59,40 +59,6 @@ void CivilizationCitizenName::Construct() {
     ::xp2::unimplemented(0x222a420);
 }
 
-// XP2 pending 0x222a480
-void CivilizationCitizenName::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222a480: mov    DWORD PTR [rdi+0x10],esi
-    0x222a483: ret
-    */
-    ::xp2::unimplemented(0x222a480);
-}
-
-// XP2 pending 0x222a490
-void CivilizationCitizenName::SetIsFemale(bool female) {
-    /* XP2 assembly
-    0x222a490: mov    al,BYTE PTR [rdi+0x28]
-    0x222a493: and    al,0xfe
-    0x222a495: or     al,sil
-    0x222a498: mov    BYTE PTR [rdi+0x28],al
-    0x222a49b: ret
-    */
-    ::xp2::unimplemented(0x222a490);
-}
-
-// XP2 pending 0x222a4a0
-void CivilizationCitizenName::SetIsModern(bool modern) {
-    /* XP2 assembly
-    0x222a4a0: mov    al,BYTE PTR [rdi+0x28]
-    0x222a4a3: add    sil,sil
-    0x222a4a6: and    al,0xfd
-    0x222a4a8: or     al,sil
-    0x222a4ab: mov    BYTE PTR [rdi+0x28],al
-    0x222a4ae: ret
-    */
-    ::xp2::unimplemented(0x222a4a0);
-}
-
 // XP2 pending 0x2279fb0
 // XP2 pending 0x2279fe0
 void CivilizationCitizenName::Destruct() {
@@ -119,24 +85,6 @@ void CivilizationCitizenName::Destruct() {
     0x2279fed: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x2279fb0);
-}
-
-// XP2 pending 0x22897a0
-int32_t CivilizationCitizenName::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x22897a0: mov    eax,DWORD PTR [rdi+0x10]
-    0x22897a3: ret
-    */
-    ::xp2::unimplemented(0x22897a0);
-}
-
-// XP2 pending 0x22b7d00
-void CivilizationCitizenName::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b7d00: mov    DWORD PTR [rdi+0x14],esi
-    0x22b7d03: ret
-    */
-    ::xp2::unimplemented(0x22b7d00);
 }
 
 // XP2 pending 0x231b390

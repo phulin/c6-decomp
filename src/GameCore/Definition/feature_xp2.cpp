@@ -55,79 +55,6 @@ void Feature_XP2::Construct() {
     ::xp2::unimplemented(0x2234e30);
 }
 
-// XP2 pending 0x2234e70
-void Feature_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2234e70: mov    DWORD PTR [rdi+0x10],esi
-    0x2234e73: ret
-    */
-    ::xp2::unimplemented(0x2234e70);
-}
-
-// XP2 pending 0x2234e80
-void Feature_XP2::SetIsEruptable(bool eruptable) {
-    /* XP2 assembly
-    0x2234e80: mov    al,BYTE PTR [rdi+0x28]
-    0x2234e83: and    al,0xfe
-    0x2234e85: or     al,sil
-    0x2234e88: mov    BYTE PTR [rdi+0x28],al
-    0x2234e8b: ret
-    */
-    ::xp2::unimplemented(0x2234e80);
-}
-
-// XP2 pending 0x2234e90
-void Feature_XP2::SetIsValidDistrictPlacement(bool validDistrictPlacement) {
-    /* XP2 assembly
-    0x2234e90: mov    al,BYTE PTR [rdi+0x28]
-    0x2234e93: add    sil,sil
-    0x2234e96: and    al,0xfd
-    0x2234e98: or     al,sil
-    0x2234e9b: mov    BYTE PTR [rdi+0x28],al
-    0x2234e9e: ret
-    */
-    ::xp2::unimplemented(0x2234e90);
-}
-
-// XP2 pending 0x2234ea0
-void Feature_XP2::SetIsValidForReplacement(bool validForReplacement) {
-    /* XP2 assembly
-    0x2234ea0: mov    al,BYTE PTR [rdi+0x28]
-    0x2234ea3: shl    sil,0x2
-    0x2234ea7: and    al,0xfb
-    0x2234ea9: or     al,sil
-    0x2234eac: mov    BYTE PTR [rdi+0x28],al
-    0x2234eaf: ret
-    */
-    ::xp2::unimplemented(0x2234ea0);
-}
-
-// XP2 pending 0x2234eb0
-void Feature_XP2::SetIsValidWonderPlacement(bool validWonderPlacement) {
-    /* XP2 assembly
-    0x2234eb0: mov    al,BYTE PTR [rdi+0x28]
-    0x2234eb3: shl    sil,0x3
-    0x2234eb7: and    al,0xf7
-    0x2234eb9: or     al,sil
-    0x2234ebc: mov    BYTE PTR [rdi+0x28],al
-    0x2234ebf: ret
-    */
-    ::xp2::unimplemented(0x2234eb0);
-}
-
-// XP2 pending 0x2234ec0
-void Feature_XP2::SetIsVolcano(bool volcano) {
-    /* XP2 assembly
-    0x2234ec0: mov    al,BYTE PTR [rdi+0x28]
-    0x2234ec3: shl    sil,0x4
-    0x2234ec7: and    al,0xef
-    0x2234ec9: or     al,sil
-    0x2234ecc: mov    BYTE PTR [rdi+0x28],al
-    0x2234ecf: ret
-    */
-    ::xp2::unimplemented(0x2234ec0);
-}
-
 // XP2 pending 0x227bff0
 // XP2 pending 0x227c020
 void Feature_XP2::Destruct() {
@@ -152,15 +79,6 @@ void Feature_XP2::Destruct() {
     0x227c02d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227bff0);
-}
-
-// XP2 pending 0x22cca70
-void Feature_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22cca70: mov    DWORD PTR [rdi+0x14],esi
-    0x22cca73: ret
-    */
-    ::xp2::unimplemented(0x22cca70);
 }
 
 // XP2 pending 0x231c030

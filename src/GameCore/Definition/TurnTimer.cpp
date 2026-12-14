@@ -56,36 +56,9 @@ void TurnTimer::SetTurnTimerType(const char * turnTimerType) {
 // Linux XP2 RVA 0x2273220
 TurnTimer::TurnTimer() = default;
 
-// XP2 pending 0x22732a0
-void TurnTimer::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22732a0: mov    DWORD PTR [rdi+0x10],esi
-    0x22732a3: ret
-    */
-    xp2::unimplemented(0x22732a0);
-}
-
 // Linux XP2 RVA 0x22810e0
 // Linux XP2 RVA 0x2281120
 TurnTimer::~TurnTimer() = default;
-
-// XP2 pending 0x230e680
-void TurnTimer::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x230e680: mov    DWORD PTR [rdi+0x14],esi
-    0x230e683: ret
-    */
-    xp2::unimplemented(0x230e680);
-}
-
-// XP2 pending 0x230ebb0
-uint32_t TurnTimer::GetTypeHash() const {
-    /* XP2 assembly
-    0x230ebb0: mov    eax,DWORD PTR [rdi+0x18]
-    0x230ebb3: ret
-    */
-    xp2::unimplemented(0x230ebb0);
-}
 
 // XP2 pending 0x231ebe0
 void TurnTimer::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

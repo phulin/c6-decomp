@@ -82,15 +82,6 @@ void Building_YieldDistrictCopy::Construct() {
     ::xp2::unimplemented(0x2227fa0);
 }
 
-// XP2 pending 0x2228020
-void Building_YieldDistrictCopy::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2228020: mov    DWORD PTR [rdi+0x10],esi
-    0x2228023: ret
-    */
-    ::xp2::unimplemented(0x2228020);
-}
-
 // XP2 pending 0x22797c0
 // XP2 pending 0x2279800
 void Building_YieldDistrictCopy::Destruct() {
@@ -119,51 +110,6 @@ void Building_YieldDistrictCopy::Destruct() {
     0x227980d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x22797c0);
-}
-
-// XP2 pending 0x2286db0
-int32_t Building_YieldDistrictCopy::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2286db0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2286db3: ret
-    */
-    ::xp2::unimplemented(0x2286db0);
-}
-
-// XP2 pending 0x2287cc0
-void Building_YieldDistrictCopy::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
-    /* XP2 assembly
-    0x2287cc0: mov    QWORD PTR [rdi+0x30],rsi
-    0x2287cc4: ret
-    */
-    ::xp2::unimplemented(0x2287cc0);
-}
-
-// XP2 pending 0x2287cf0
-void Building_YieldDistrictCopy::SetNewYieldTypeReference(const GameCore::Definition::Yield * newYieldTypeReference) {
-    /* XP2 assembly
-    0x2287cf0: mov    QWORD PTR [rdi+0x38],rsi
-    0x2287cf4: ret
-    */
-    ::xp2::unimplemented(0x2287cf0);
-}
-
-// XP2 pending 0x2287d20
-void Building_YieldDistrictCopy::SetOldYieldTypeReference(const GameCore::Definition::Yield * oldYieldTypeReference) {
-    /* XP2 assembly
-    0x2287d20: mov    QWORD PTR [rdi+0x40],rsi
-    0x2287d24: ret
-    */
-    ::xp2::unimplemented(0x2287d20);
-}
-
-// XP2 pending 0x22b3720
-void Building_YieldDistrictCopy::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b3720: mov    DWORD PTR [rdi+0x14],esi
-    0x22b3723: ret
-    */
-    ::xp2::unimplemented(0x22b3720);
 }
 
 // XP2 pending 0x231b0e0

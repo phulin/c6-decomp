@@ -74,15 +74,6 @@ void MinorCivBonus::Construct() {
     ::xp2::unimplemented(0x223ecc0);
 }
 
-// XP2 pending 0x223ed20
-void MinorCivBonus::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223ed20: mov    DWORD PTR [rdi+0x10],esi
-    0x223ed23: ret
-    */
-    ::xp2::unimplemented(0x223ed20);
-}
-
 // XP2 pending 0x227df30
 // XP2 pending 0x227df60
 void MinorCivBonus::Destruct() {
@@ -109,15 +100,6 @@ void MinorCivBonus::Destruct() {
     0x227df6d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227df30);
-}
-
-// XP2 pending 0x22e5c80
-void MinorCivBonus::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22e5c80: mov    DWORD PTR [rdi+0x14],esi
-    0x22e5c83: ret
-    */
-    ::xp2::unimplemented(0x22e5c80);
 }
 
 // XP2 pending 0x231cf00

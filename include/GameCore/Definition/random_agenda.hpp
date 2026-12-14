@@ -8,6 +8,24 @@
 namespace GameCore::Definition {
 class RandomAgenda : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    LeaderReferenceCollection m_LeaderCollection{};
+
+    // Linux XP2 RVA 0x2282650
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2244390
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22f6170
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22f66a0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_AgendaTypeHash; }
+    // Linux XP2 RVA 0x22443a0
+    void SetGameLimit(std::int32_t gameLimit) { m_GameLimit = gameLimit; }
+    // Linux XP2 RVA 0x229bee0
+    void SetAgendaReference(const Agenda* agendaReference) { m_AgendaReference = agendaReference; }
+    // Linux XP2 RVA 0x229c170
+    void SetLeaderCollection(LeaderReferenceCollection&& leaderCollection) { m_LeaderCollection = std::move(leaderCollection); }
+
     const Agenda* m_AgendaReference{};
 
     // Linux XP2 RVA 0x29fbc80
@@ -24,28 +42,13 @@ public:
     // Linux XP2 RVA 0x29fbb60
     [[nodiscard]] std::int32_t GetGameLimit() const { return m_GameLimit; }
 
-public:
     // XP2 declaration 0x2207d80
     void SetAgendaType(const char * agendaType);
     // XP2 declaration 0x2244340
     static void Construct();
-    // XP2 declaration 0x2244390
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22443a0
-    void SetGameLimit(int32_t gameLimit);
     // XP2 declaration 0x227f0f0
     // XP2 declaration 0x227f120
     void Destruct();
-    // XP2 declaration 0x2282650
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x229bee0
-    void SetAgendaReference(const GameCore::Definition::Agenda * agendaReference);
-    // XP2 declaration 0x229c170
-    void SetLeaderCollection(GameCore::Definition::LeaderReferenceCollection && leaderCollection);
-    // XP2 declaration 0x22f6170
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22f66a0
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231d880
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231d8b0

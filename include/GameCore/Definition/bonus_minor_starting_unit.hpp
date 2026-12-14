@@ -8,6 +8,29 @@
 namespace GameCore::Definition {
 class BonusMinorStartingUnit : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    const Era* m_EraReference{};
+
+    // Linux XP2 RVA 0x2284140
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x22231e0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22af8a0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22231f0
+    void SetDifficultyDelta(float difficultyDelta) { m_DifficultyDelta = difficultyDelta; }
+    // Linux XP2 RVA 0x2223200
+    void SetIsOnDistrictCreated(bool onDistrictCreated) { m_OnDistrictCreated = onDistrictCreated; }
+    // Linux XP2 RVA 0x2223210
+    void SetQuantity(std::int32_t quantity) { m_Quantity = quantity; }
+    // Linux XP2 RVA 0x2284160
+    void SetDifficultyReference(const Difficulty* difficultyReference) { m_DifficultyReference = difficultyReference; }
+    // Linux XP2 RVA 0x22841f0
+    void SetEraReference(const Era* eraReference) { m_EraReference = eraReference; }
+    // Linux XP2 RVA 0x2284220
+    void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
+
     float m_DifficultyDelta{};
     bool m_OnDistrictCreated{};
     const Difficulty* m_DifficultyReference{};
@@ -30,7 +53,6 @@ public:
     // Linux XP2 RVA 0x2b2c400
     [[nodiscard]] std::int32_t GetQuantity() const { return m_Quantity; }
 
-public:
     // XP2 declaration 0x21eb310
     void SetDistrict(const char * district);
     // XP2 declaration 0x21eb350
@@ -41,27 +63,9 @@ public:
     void SetUnit(const char * unit);
     // XP2 declaration 0x2223150
     static void Construct();
-    // XP2 declaration 0x22231e0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x22231f0
-    void SetDifficultyDelta(float difficultyDelta);
-    // XP2 declaration 0x2223200
-    void SetIsOnDistrictCreated(bool onDistrictCreated);
-    // XP2 declaration 0x2223210
-    void SetQuantity(int32_t quantity);
     // XP2 declaration 0x2278c70
     // XP2 declaration 0x2278cb0
     void Destruct();
-    // XP2 declaration 0x2284140
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2284160
-    void SetDifficultyReference(const GameCore::Definition::Difficulty * difficultyReference);
-    // XP2 declaration 0x22841f0
-    void SetEraReference(const GameCore::Definition::Era * eraReference);
-    // XP2 declaration 0x2284220
-    void SetUnitReference(const GameCore::Definition::Unit * unitReference);
-    // XP2 declaration 0x22af8a0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231af10
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

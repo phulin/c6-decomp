@@ -8,6 +8,23 @@
 namespace GameCore::Definition {
 class Project_YieldConversion : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    const Project* m_ProjectReference{};
+
+    // Linux XP2 RVA 0x229b4f0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2243e50
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22f3ab0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2243e60
+    void SetPercentOfProductionRate(std::int32_t percentOfProductionRate) { m_PercentOfProductionRate = percentOfProductionRate; }
+    // Linux XP2 RVA 0x229be60
+    void SetProjectReference(const Project* projectReference) { m_ProjectReference = projectReference; }
+    // Linux XP2 RVA 0x229be90
+    void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
+
     const Yield* m_YieldReference{};
 
     // Linux XP2 RVA 0x285f780
@@ -18,28 +35,15 @@ public:
     // Linux XP2 RVA 0x285f790
     [[nodiscard]] std::int32_t GetPercentOfProductionRate() const { return m_PercentOfProductionRate; }
 
-public:
     // XP2 declaration 0x2207400
     void SetProjectType(const char * projectType);
     // XP2 declaration 0x2207420
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x2243df0
     static void Construct();
-    // XP2 declaration 0x2243e50
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2243e60
-    void SetPercentOfProductionRate(int32_t percentOfProductionRate);
     // XP2 declaration 0x227ef00
     // XP2 declaration 0x227ef30
     void Destruct();
-    // XP2 declaration 0x229b4f0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x229be60
-    void SetProjectReference(const GameCore::Definition::Project * projectReference);
-    // XP2 declaration 0x229be90
-    void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
-    // XP2 declaration 0x22f3ab0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d6c0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

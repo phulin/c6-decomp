@@ -149,27 +149,6 @@ void Trait::Construct() {
     ::xp2::unimplemented(0x2272960);
 }
 
-// XP2 pending 0x22729f0
-void Trait::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22729f0: mov    DWORD PTR [rdi+0x10],esi
-    0x22729f3: ret
-    */
-    ::xp2::unimplemented(0x22729f0);
-}
-
-// XP2 pending 0x2272a00
-void Trait::SetIsInternalOnly(bool internalOnly) {
-    /* XP2 assembly
-    0x2272a00: mov    al,BYTE PTR [rdi+0x28]
-    0x2272a03: and    al,0xfe
-    0x2272a05: or     al,sil
-    0x2272a08: mov    BYTE PTR [rdi+0x28],al
-    0x2272a0b: ret
-    */
-    ::xp2::unimplemented(0x2272a00);
-}
-
 // XP2 pending 0x2280ee0
 // XP2 pending 0x2280f20
 void Trait::Destruct() {
@@ -202,24 +181,6 @@ void Trait::Destruct() {
     ::xp2::unimplemented(0x2280ee0);
 }
 
-// XP2 pending 0x2282a00
-int32_t Trait::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2282a00: mov    eax,DWORD PTR [rdi+0x10]
-    0x2282a03: ret
-    */
-    ::xp2::unimplemented(0x2282a00);
-}
-
-// XP2 pending 0x230c7f0
-void Trait::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x230c7f0: mov    DWORD PTR [rdi+0x14],esi
-    0x230c7f3: ret
-    */
-    ::xp2::unimplemented(0x230c7f0);
-}
-
 // XP2 pending 0x231ea60
 void Trait::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -249,15 +210,6 @@ const char * Trait::GetTypeName() const {
     ::xp2::unimplemented(0x231ea90);
 }
 
-// XP2 pending 0x23235e0
-void Trait::SetModifierCollection(GameCore::Definition::TraitModifierReferenceCollection && modifierCollection) {
-    /* XP2 assembly
-    0x23235e0: add    rdi,0x50
-    0x23235e4: jmp    1e10c40 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TraitModifier>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TraitModifier>&&)@plt>
-    */
-    ::xp2::unimplemented(0x23235e0);
-}
-
 // XP2 pending 0x263d5c0
 const char * Trait::GetTraitType() const {
     /* XP2 assembly
@@ -265,15 +217,6 @@ const char * Trait::GetTraitType() const {
     0x263d5c4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x263d5c0);
-}
-
-// XP2 pending 0x2915680
-const GameCore::Definition::TraitModifierReferenceCollection & Trait::GetModifierCollection() const {
-    /* XP2 assembly
-    0x2915680: lea    rax,[rdi+0x50]
-    0x2915684: ret
-    */
-    ::xp2::unimplemented(0x2915680);
 }
 
 } // namespace GameCore::Definition

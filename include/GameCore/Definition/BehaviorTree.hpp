@@ -10,26 +10,27 @@ namespace GameCore::Definition {
 
 class BehaviorTree : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x2283d30
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2222de0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x26e22a0
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22ae560
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x26e38f0
+    [[nodiscard]] std::uint32_t GetTreeNameHash() const { return m_TreeNameHash; }
+    // Linux XP2 RVA 0x2283fb0
+    void SetTriggerCollection(TriggeredBehaviorTreeReferenceCollection&& triggerCollection) { m_TriggerCollection = std::move(triggerCollection); }
+
     // XP2 declaration 0x21eaef0
     void SetTreeName(const char * treeName);
     BehaviorTree();
-    // XP2 declaration 0x2222de0
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~BehaviorTree();
-    // XP2 declaration 0x2283d30
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2283fb0
-    void SetTriggerCollection(GameCore::Definition::TriggeredBehaviorTreeReferenceCollection && triggerCollection);
-    // XP2 declaration 0x22ae560
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231ae60
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x26e22a0
-    uint32_t GetCollectionIndex() const;
     // XP2 declaration 0x26e22b0
     const char * GetTreeName() const;
-    // XP2 declaration 0x26e38f0
-    uint32_t GetTreeNameHash() const;
 
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.

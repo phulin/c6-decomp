@@ -59,24 +59,6 @@ void District_CitizenGreatPersonPoint::Construct() {
     ::xp2::unimplemented(0x2230410);
 }
 
-// XP2 pending 0x2230470
-void District_CitizenGreatPersonPoint::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2230470: mov    DWORD PTR [rdi+0x10],esi
-    0x2230473: ret
-    */
-    ::xp2::unimplemented(0x2230470);
-}
-
-// XP2 pending 0x2230480
-void District_CitizenGreatPersonPoint::SetPointsPerTurn(int32_t pointsPerTurn) {
-    /* XP2 assembly
-    0x2230480: mov    DWORD PTR [rdi+0x18],esi
-    0x2230483: ret
-    */
-    ::xp2::unimplemented(0x2230480);
-}
-
 // XP2 pending 0x227b190
 // XP2 pending 0x227b1c0
 void District_CitizenGreatPersonPoint::Destruct() {
@@ -103,42 +85,6 @@ void District_CitizenGreatPersonPoint::Destruct() {
     0x227b1cd: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227b190);
-}
-
-// XP2 pending 0x228dd40
-int32_t District_CitizenGreatPersonPoint::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x228dd40: mov    eax,DWORD PTR [rdi+0x10]
-    0x228dd43: ret
-    */
-    ::xp2::unimplemented(0x228dd40);
-}
-
-// XP2 pending 0x228faf0
-void District_CitizenGreatPersonPoint::SetDistrictReference(const GameCore::Definition::District * districtReference) {
-    /* XP2 assembly
-    0x228faf0: mov    QWORD PTR [rdi+0x30],rsi
-    0x228faf4: ret
-    */
-    ::xp2::unimplemented(0x228faf0);
-}
-
-// XP2 pending 0x228fb20
-void District_CitizenGreatPersonPoint::SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference) {
-    /* XP2 assembly
-    0x228fb20: mov    QWORD PTR [rdi+0x38],rsi
-    0x228fb24: ret
-    */
-    ::xp2::unimplemented(0x228fb20);
-}
-
-// XP2 pending 0x22c3950
-void District_CitizenGreatPersonPoint::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c3950: mov    DWORD PTR [rdi+0x14],esi
-    0x22c3953: ret
-    */
-    ::xp2::unimplemented(0x22c3950);
 }
 
 // XP2 pending 0x231baa0

@@ -9,26 +9,27 @@ namespace GameCore::Definition {
 
 class UnitAiInfo : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x216a5e0
-    uint32_t GetAiTypeHash() const;
-    // XP2 declaration 0x21c0ff0
-    const GameCore::Definition::UnitAiType * GetUnitAiTypeReference() const;
+    // Linux XP2 RVA 0x2323900
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x22754e0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x2312870
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x216a5e0
+    [[nodiscard]] std::uint32_t GetAiTypeHash() const { return m_AiTypeHash; }
+    // Linux XP2 RVA 0x21c0ff0
+    [[nodiscard]] const UnitAiType* GetUnitAiTypeReference() const { return m_UnitAiTypeReference; }
+    // Linux XP2 RVA 0x2324da0
+    void SetUnitAiTypeReference(const UnitAiType* unitAiTypeReference) { m_UnitAiTypeReference = unitAiTypeReference; }
+
     // XP2 declaration 0x221c520
     void SetAiType(const char * aiType);
     // XP2 declaration 0x221c560
     void SetUnitType(const char * unitType);
     UnitAiInfo();
-    // XP2 declaration 0x22754e0
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~UnitAiInfo();
-    // XP2 declaration 0x2312870
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231eef0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x2323900
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2324da0
-    void SetUnitAiTypeReference(const GameCore::Definition::UnitAiType * unitAiTypeReference);
     // XP2 declaration 0x2702be0
     const char * GetUnitType() const;
 

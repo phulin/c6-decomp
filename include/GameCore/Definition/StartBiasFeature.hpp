@@ -9,26 +9,27 @@ namespace GameCore::Definition {
 
 class StartBiasFeature : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x228a220
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x226e570
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x23054a0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x226e580
+    void SetTier(std::int32_t tier) { m_Tier = tier; }
+    // Linux XP2 RVA 0x2320f90
+    void SetCivilizationReference(const Civilization* civilizationReference) { m_CivilizationReference = civilizationReference; }
+    // Linux XP2 RVA 0x2320fc0
+    void SetFeatureReference(const Feature* featureReference) { m_FeatureReference = featureReference; }
+
     // XP2 declaration 0x2217c00
     void SetCivilizationType(const char * civilizationType);
     // XP2 declaration 0x2217c40
     void SetFeatureType(const char * featureType);
     StartBiasFeature();
-    // XP2 declaration 0x226e570
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x226e580
-    void SetTier(int32_t tier);
     virtual ~StartBiasFeature();
-    // XP2 declaration 0x228a220
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x23054a0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231e450
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x2320f90
-    void SetCivilizationReference(const GameCore::Definition::Civilization * civilizationReference);
-    // XP2 declaration 0x2320fc0
-    void SetFeatureReference(const GameCore::Definition::Feature * featureReference);
 
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.

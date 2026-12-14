@@ -116,54 +116,6 @@ void Adjacent_AppealYieldChange::Construct() {
     ::xp2::unimplemented(0x22205b0);
 }
 
-// XP2 pending 0x2220640
-void Adjacent_AppealYieldChange::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2220640: mov    DWORD PTR [rdi+0x10],esi
-    0x2220643: ret
-    */
-    ::xp2::unimplemented(0x2220640);
-}
-
-// XP2 pending 0x2220650
-void Adjacent_AppealYieldChange::SetMaximumValue(int32_t maximumValue) {
-    /* XP2 assembly
-    0x2220650: mov    DWORD PTR [rdi+0x1c],esi
-    0x2220653: ret
-    */
-    ::xp2::unimplemented(0x2220650);
-}
-
-// XP2 pending 0x2220660
-void Adjacent_AppealYieldChange::SetMinimumValue(int32_t minimumValue) {
-    /* XP2 assembly
-    0x2220660: mov    DWORD PTR [rdi+0x20],esi
-    0x2220663: ret
-    */
-    ::xp2::unimplemented(0x2220660);
-}
-
-// XP2 pending 0x2220670
-void Adjacent_AppealYieldChange::SetIsUnimproved(bool unimproved) {
-    /* XP2 assembly
-    0x2220670: mov    al,BYTE PTR [rdi+0x48]
-    0x2220673: and    al,0xfe
-    0x2220675: or     al,sil
-    0x2220678: mov    BYTE PTR [rdi+0x48],al
-    0x222067b: ret
-    */
-    ::xp2::unimplemented(0x2220670);
-}
-
-// XP2 pending 0x2220680
-void Adjacent_AppealYieldChange::SetYieldChange(int32_t yieldChange) {
-    /* XP2 assembly
-    0x2220680: mov    DWORD PTR [rdi+0x24],esi
-    0x2220683: ret
-    */
-    ::xp2::unimplemented(0x2220680);
-}
-
 // XP2 pending 0x22780f0
 // XP2 pending 0x2278130
 void Adjacent_AppealYieldChange::Destruct() {
@@ -194,33 +146,6 @@ void Adjacent_AppealYieldChange::Destruct() {
     0x227813d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x22780f0);
-}
-
-// XP2 pending 0x2282240
-int32_t Adjacent_AppealYieldChange::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2282240: mov    eax,DWORD PTR [rdi+0x10]
-    0x2282243: ret
-    */
-    ::xp2::unimplemented(0x2282240);
-}
-
-// XP2 pending 0x2282260
-void Adjacent_AppealYieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x2282260: mov    QWORD PTR [rdi+0x50],rsi
-    0x2282264: ret
-    */
-    ::xp2::unimplemented(0x2282260);
-}
-
-// XP2 pending 0x22a6b10
-void Adjacent_AppealYieldChange::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22a6b10: mov    DWORD PTR [rdi+0x14],esi
-    0x22a6b13: ret
-    */
-    ::xp2::unimplemented(0x22a6b10);
 }
 
 // XP2 pending 0x231a980

@@ -9,20 +9,21 @@ namespace GameCore::Definition {
 
 class DiplomaticTriggers_RequiredState : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x228cc10
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x222da80
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22c0ff0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x228cc30
+    void SetStateReference(const DiplomaticState* stateReference) { m_StateReference = stateReference; }
+
     // XP2 declaration 0x21f3eb0
     void SetRequiredState(const char * requiredState);
     // XP2 declaration 0x21f3ed0
     void SetTriggerType(const char * triggerType);
     DiplomaticTriggers_RequiredState();
-    // XP2 declaration 0x222da80
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~DiplomaticTriggers_RequiredState();
-    // XP2 declaration 0x228cc10
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x228cc30
-    void SetStateReference(const GameCore::Definition::DiplomaticState * stateReference);
-    // XP2 declaration 0x22c0ff0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b960
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

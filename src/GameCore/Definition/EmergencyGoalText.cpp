@@ -254,45 +254,9 @@ void EmergencyGoalText::SetTentativeGoalDescription(const char * tentativeGoalDe
 // Linux XP2 RVA 0x2231b10
 EmergencyGoalText::EmergencyGoalText() = default;
 
-// XP2 pending 0x2231c10
-void EmergencyGoalText::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2231c10: mov    DWORD PTR [rdi+0x10],esi
-    0x2231c13: ret
-    */
-    xp2::unimplemented(0x2231c10);
-}
-
 // Linux XP2 RVA 0x227b590
 // Linux XP2 RVA 0x227b5f0
 EmergencyGoalText::~EmergencyGoalText() = default;
-
-// XP2 pending 0x2290150
-int32_t EmergencyGoalText::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2290150: mov    eax,DWORD PTR [rdi+0x10]
-    0x2290153: ret
-    */
-    xp2::unimplemented(0x2290150);
-}
-
-// XP2 pending 0x22c6900
-void EmergencyGoalText::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c6900: mov    DWORD PTR [rdi+0x14],esi
-    0x22c6903: ret
-    */
-    xp2::unimplemented(0x22c6900);
-}
-
-// XP2 pending 0x22c6e30
-uint32_t EmergencyGoalText::GetTypeHash() const {
-    /* XP2 assembly
-    0x22c6e30: mov    eax,DWORD PTR [rdi+0x18]
-    0x22c6e33: ret
-    */
-    xp2::unimplemented(0x22c6e30);
-}
 
 // XP2 pending 0x231bc50
 void EmergencyGoalText::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

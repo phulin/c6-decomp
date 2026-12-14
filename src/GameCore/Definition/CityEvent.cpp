@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x210e150
-uint32_t CityEvent::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x210e150: mov    eax,DWORD PTR [rdi+0x14]
-    0x210e153: ret
-    */
-    xp2::unimplemented(0x210e150);
-}
-
-// XP2 pending 0x210e160
-int32_t CityEvent::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x210e160: mov    eax,DWORD PTR [rdi+0x10]
-    0x210e163: ret
-    */
-    xp2::unimplemented(0x210e160);
-}
-
 // XP2 pending 0x21eed40
 void CityEvent::SetEventType(const char * eventType) {
     /* XP2 assembly
@@ -50,36 +32,9 @@ void CityEvent::SetEventType(const char * eventType) {
 // Linux XP2 RVA 0x2228420
 CityEvent::CityEvent() = default;
 
-// XP2 pending 0x2228460
-void CityEvent::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2228460: mov    DWORD PTR [rdi+0x10],esi
-    0x2228463: ret
-    */
-    xp2::unimplemented(0x2228460);
-}
-
 // Linux XP2 RVA 0x22798c0
 // Linux XP2 RVA 0x22798f0
 CityEvent::~CityEvent() = default;
-
-// XP2 pending 0x22b53a0
-void CityEvent::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22b53a0: mov    DWORD PTR [rdi+0x14],esi
-    0x22b53a3: ret
-    */
-    xp2::unimplemented(0x22b53a0);
-}
-
-// XP2 pending 0x22b58c0
-uint32_t CityEvent::GetTypeHash() const {
-    /* XP2 assembly
-    0x22b58c0: mov    eax,DWORD PTR [rdi+0x18]
-    0x22b58c3: ret
-    */
-    xp2::unimplemented(0x22b58c0);
-}
 
 // XP2 pending 0x231b200
 void CityEvent::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

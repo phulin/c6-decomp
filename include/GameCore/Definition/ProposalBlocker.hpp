@@ -9,18 +9,19 @@ namespace GameCore::Definition {
 
 class ProposalBlocker : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x22440d0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22f40d0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22f4600
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ProposalBlockerTypeHash; }
+
     // XP2 declaration 0x2207540
     void SetDescription(const char * description);
     // XP2 declaration 0x2207560
     void SetProposalBlockerType(const char * proposalBlockerType);
     ProposalBlocker();
-    // XP2 declaration 0x22440d0
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~ProposalBlocker();
-    // XP2 declaration 0x22f40d0
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22f4600
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231d700
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231d730

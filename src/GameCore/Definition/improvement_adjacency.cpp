@@ -59,15 +59,6 @@ void Improvement_Adjacency::Construct() {
     ::xp2::unimplemented(0x223b7b0);
 }
 
-// XP2 pending 0x223b810
-void Improvement_Adjacency::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x223b810: mov    DWORD PTR [rdi+0x10],esi
-    0x223b813: ret
-    */
-    ::xp2::unimplemented(0x223b810);
-}
-
 // XP2 pending 0x227d620
 // XP2 pending 0x227d650
 void Improvement_Adjacency::Destruct() {
@@ -94,33 +85,6 @@ void Improvement_Adjacency::Destruct() {
     0x227d65d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227d620);
-}
-
-// XP2 pending 0x2296d30
-int32_t Improvement_Adjacency::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2296d30: mov    eax,DWORD PTR [rdi+0x10]
-    0x2296d33: ret
-    */
-    ::xp2::unimplemented(0x2296d30);
-}
-
-// XP2 pending 0x2298a20
-void Improvement_Adjacency::SetYieldChangeReference(const GameCore::Definition::Adjacency_YieldChange * yieldChangeReference) {
-    /* XP2 assembly
-    0x2298a20: mov    QWORD PTR [rdi+0x28],rsi
-    0x2298a24: ret
-    */
-    ::xp2::unimplemented(0x2298a20);
-}
-
-// XP2 pending 0x22de090
-void Improvement_Adjacency::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22de090: mov    DWORD PTR [rdi+0x14],esi
-    0x22de093: ret
-    */
-    ::xp2::unimplemented(0x22de090);
 }
 
 // XP2 pending 0x231ca60

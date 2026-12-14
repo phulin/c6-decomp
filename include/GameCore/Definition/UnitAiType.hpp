@@ -10,35 +10,33 @@ namespace GameCore::Definition {
 
 class UnitAiType : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x214f220
-    uint32_t GetCollectionIndex() const;
-    // XP2 declaration 0x2159a40
-    uint32_t GetAiTypeHash() const;
-    // XP2 declaration 0x21a6270
-    uint32_t GetTypeHash() const;
-    // XP2 declaration 0x21c1410
-    // DWARF: GameCore::Optional<bool> IsPriority() const;
-    xp2::Type<"GameCore::Optional<bool>"> IsPriority() const;
+    // Linux XP2 RVA 0x2324d90
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2275650
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x214f220
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x2312b80
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x21a6270
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_AiTypeHash; }
+    // Linux XP2 RVA 0x2159a40
+    [[nodiscard]] std::uint32_t GetAiTypeHash() const { return m_AiTypeHash; }
+    // Linux XP2 RVA 0x21c1410
+    [[nodiscard]] std::optional<bool> IsPriority() const { return m_Priority; }
+    // Linux XP2 RVA 0x2275660
+    void SetIsPriority(const std::optional<bool>& priority) { m_Priority = priority; }
+    // Linux XP2 RVA 0x2275670
+    void SetTypeValue(const std::optional<std::int32_t>& typeValue) { m_TypeValue = typeValue; }
+
     // XP2 declaration 0x221c640
     void SetAiType(const char * aiType);
     UnitAiType();
-    // XP2 declaration 0x2275650
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2275660
-    // DWARF: void SetIsPriority(const GameCore::Optional<bool> & priority);
-    void SetIsPriority(const xp2::Type<"GameCore::Optional<bool>"> & priority);
-    // XP2 declaration 0x2275670
-    // DWARF: void SetTypeValue(const GameCore::Optional<int> & typeValue);
-    void SetTypeValue(const xp2::Type<"GameCore::Optional<int>"> & typeValue);
     virtual ~UnitAiType();
-    // XP2 declaration 0x2312b80
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231ef20
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231ef50
     const char * GetTypeName() const;
-    // XP2 declaration 0x2324d90
-    int32_t GetDatabaseRowId() const;
 
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.

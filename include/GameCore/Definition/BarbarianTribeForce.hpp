@@ -10,6 +10,11 @@ namespace GameCore::Definition {
 
 class BarbarianTribeForce : public GameCore::Definition::IProperties {
 public:
+    // Linux XP2 RVA 0x2222560
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22ada30
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     // XP2 declaration 0x21e9f70
     void SetAttackForceType(const char * attackForceType);
     // XP2 declaration 0x21e9f90
@@ -17,11 +22,7 @@ public:
     // XP2 declaration 0x21e9ff0
     void SetTribeType(const char * tribeType);
     BarbarianTribeForce();
-    // XP2 declaration 0x2222560
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~BarbarianTribeForce();
-    // XP2 declaration 0x22ada30
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231ae10
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 

@@ -10,6 +10,11 @@
 namespace GameCore::Definition {
 class Civic_XP2 : public IProperties {
 public:
+    std::uint32_t m_CollectionIndex{};
+
+    // Linux XP2 RVA 0x22b66d0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+
     std::string m_CivicType{};
 
     // Linux XP2 RVA 0x21ef810
@@ -40,12 +45,9 @@ public:
     // Linux XP2 RVA 0x2229920
     void SetDatabaseRowId(std::int32_t value) { m_DatabaseRowId = value; }
 
-public:
     // XP2 declaration 0x2279cd0
     // XP2 declaration 0x2279d00
     void Destruct();
-    // XP2 declaration 0x22b66d0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b2d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231b300

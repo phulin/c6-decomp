@@ -10,16 +10,29 @@ namespace GameCore::Definition {
 
 class TriggeredBehaviorTree : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x2112140
-    const GameCore::Definition::AiEvent * GetEventReference() const;
-    // XP2 declaration 0x2112160
-    int32_t GetDatabaseRowId() const;
+    // Linux XP2 RVA 0x2112160
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2272c40
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x230d320
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x230d850
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TriggerTypeHash; }
+    // Linux XP2 RVA 0x21124f0
+    [[nodiscard]] std::int32_t GetPriority() const { return m_Priority; }
+    // Linux XP2 RVA 0x2272c50
+    void SetPriority(std::int32_t priority) { m_Priority = priority; }
+    // Linux XP2 RVA 0x2112140
+    [[nodiscard]] const AiEvent* GetEventReference() const { return m_EventReference; }
+    // Linux XP2 RVA 0x2323700
+    void SetEventReference(const AiEvent* eventReference) { m_EventReference = eventReference; }
+    // Linux XP2 RVA 0x2323780
+    void SetTreeReference(const BehaviorTree* treeReference) { m_TreeReference = treeReference; }
+
     // XP2 declaration 0x21124b0
     const char * GetTreeName() const;
     // XP2 declaration 0x21124c0
     const char * GetOperationName() const;
-    // XP2 declaration 0x21124f0
-    int32_t GetPriority() const;
     // XP2 declaration 0x221a4a0
     void SetAIEvent(const char * aIEvent);
     // XP2 declaration 0x221a4e0
@@ -29,23 +42,11 @@ public:
     // XP2 declaration 0x221a560
     void SetTriggerType(const char * triggerType);
     TriggeredBehaviorTree();
-    // XP2 declaration 0x2272c40
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2272c50
-    void SetPriority(int32_t priority);
     virtual ~TriggeredBehaviorTree();
-    // XP2 declaration 0x230d320
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x230d850
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231eaf0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231eb20
     const char * GetTypeName() const;
-    // XP2 declaration 0x2323700
-    void SetEventReference(const GameCore::Definition::AiEvent * eventReference);
-    // XP2 declaration 0x2323780
-    void SetTreeReference(const GameCore::Definition::BehaviorTree * treeReference);
 
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.

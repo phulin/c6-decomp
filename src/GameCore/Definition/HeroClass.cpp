@@ -11,15 +11,6 @@ const char * HeroClass::GetTypeName() const {
     xp2::unimplemented(0x20e32e0);
 }
 
-// XP2 pending 0x20e32f0
-uint32_t HeroClass::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x20e32f0: mov    eax,DWORD PTR [rdi+0x14]
-    0x20e32f3: ret
-    */
-    xp2::unimplemented(0x20e32f0);
-}
-
 // XP2 pending 0x21fe780
 void HeroClass::SetArtifactGreatWorkType(const char * artifactGreatWorkType) {
     /* XP2 assembly
@@ -251,63 +242,9 @@ void HeroClass::SetUnitType(const char * unitType) {
 // Linux XP2 RVA 0x2239920
 HeroClass::HeroClass() = default;
 
-// XP2 pending 0x2239a40
-void HeroClass::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2239a40: mov    DWORD PTR [rdi+0x10],esi
-    0x2239a43: ret
-    */
-    xp2::unimplemented(0x2239a40);
-}
-
 // Linux XP2 RVA 0x227d1a0
 // Linux XP2 RVA 0x227d210
 HeroClass::~HeroClass() = default;
-
-// XP2 pending 0x2296a70
-int32_t HeroClass::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2296a70: mov    eax,DWORD PTR [rdi+0x10]
-    0x2296a73: ret
-    */
-    xp2::unimplemented(0x2296a70);
-}
-
-// XP2 pending 0x2296a90
-void HeroClass::SetDiscoveryMinEraReference(const GameCore::Definition::Era * discoveryMinEraReference) {
-    /* XP2 assembly
-    0x2296a90: mov    QWORD PTR [rdi+0x88],rsi
-    0x2296a97: ret
-    */
-    xp2::unimplemented(0x2296a90);
-}
-
-// XP2 pending 0x2296ac0
-void HeroClass::SetUnitReference(const GameCore::Definition::Unit * unitReference) {
-    /* XP2 assembly
-    0x2296ac0: mov    QWORD PTR [rdi+0x90],rsi
-    0x2296ac7: ret
-    */
-    xp2::unimplemented(0x2296ac0);
-}
-
-// XP2 pending 0x22dca70
-void HeroClass::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22dca70: mov    DWORD PTR [rdi+0x14],esi
-    0x22dca73: ret
-    */
-    xp2::unimplemented(0x22dca70);
-}
-
-// XP2 pending 0x22dcfa0
-uint32_t HeroClass::GetTypeHash() const {
-    /* XP2 assembly
-    0x22dcfa0: mov    eax,DWORD PTR [rdi+0x1c]
-    0x22dcfa3: ret
-    */
-    xp2::unimplemented(0x22dcfa0);
-}
 
 // XP2 pending 0x231c9e0
 void HeroClass::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
@@ -329,15 +266,6 @@ void HeroClass::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     xp2::unimplemented(0x231c9e0);
 }
 
-// XP2 pending 0x265a6a0
-const GameCore::Definition::Unit * HeroClass::GetUnitReference() const {
-    /* XP2 assembly
-    0x265a6a0: mov    rax,QWORD PTR [rdi+0x90]
-    0x265a6a7: ret
-    */
-    xp2::unimplemented(0x265a6a0);
-}
-
 // XP2 pending 0x265a750
 const char * HeroClass::GetName() const {
     /* XP2 assembly
@@ -345,24 +273,6 @@ const char * HeroClass::GetName() const {
     0x265a754: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     xp2::unimplemented(0x265a750);
-}
-
-// XP2 pending 0x265b000
-uint32_t HeroClass::GetArtifactGreatWorkTypeHash() const {
-    /* XP2 assembly
-    0x265b000: mov    eax,DWORD PTR [rdi+0x24]
-    0x265b003: ret
-    */
-    xp2::unimplemented(0x265b000);
-}
-
-// XP2 pending 0x265b140
-uint32_t HeroClass::GetCreationProjectTypeHash() const {
-    /* XP2 assembly
-    0x265b140: mov    eax,DWORD PTR [rdi+0x18]
-    0x265b143: ret
-    */
-    xp2::unimplemented(0x265b140);
 }
 
 // XP2 pending 0x265b1e0
@@ -387,15 +297,6 @@ const char * HeroClass::GetEpicGreatWorkType() const {
     xp2::unimplemented(0x265b1e0);
 }
 
-// XP2 pending 0x265b280
-uint32_t HeroClass::GetEpicGreatWorkTypeHash() const {
-    /* XP2 assembly
-    0x265b280: mov    eax,DWORD PTR [rdi+0x2c]
-    0x265b283: ret
-    */
-    xp2::unimplemented(0x265b280);
-}
-
 // XP2 pending 0x265b290
 const char * HeroClass::GetArtifactGreatWorkType() const {
     /* XP2 assembly
@@ -416,24 +317,6 @@ const char * HeroClass::GetArtifactGreatWorkType() const {
     0x265b2b8: ret
     */
     xp2::unimplemented(0x265b290);
-}
-
-// XP2 pending 0x269ed80
-const GameCore::Definition::Era * HeroClass::GetDiscoveryMinEraReference() const {
-    /* XP2 assembly
-    0x269ed80: mov    rax,QWORD PTR [rdi+0x88]
-    0x269ed87: ret
-    */
-    xp2::unimplemented(0x269ed80);
-}
-
-// XP2 pending 0x2c2c140
-uint32_t HeroClass::GetUnitTypeHash() const {
-    /* XP2 assembly
-    0x2c2c140: mov    eax,DWORD PTR [rdi+0x20]
-    0x2c2c143: ret
-    */
-    xp2::unimplemented(0x2c2c140);
 }
 
 } // namespace GameCore::Definition

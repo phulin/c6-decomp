@@ -2,33 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2038dd0
-const GameCore::Definition::EmergencyAlliance * Discussion::GetEmergencyReference() const {
-    /* XP2 assembly
-    0x2038dd0: mov    rax,QWORD PTR [rdi+0x70]
-    0x2038dd4: ret
-    */
-    ::xp2::unimplemented(0x2038dd0);
-}
-
-// XP2 pending 0x203bba0
-const GameCore::Definition::CongressAiChangeReferenceCollection & Discussion::GetAiChangeCollectionReference() const {
-    /* XP2 assembly
-    0x203bba0: lea    rax,[rdi+0x58]
-    0x203bba4: ret
-    */
-    ::xp2::unimplemented(0x203bba0);
-}
-
-// XP2 pending 0x210e4b0
-int32_t Discussion::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x210e4b0: mov    eax,DWORD PTR [rdi+0x10]
-    0x210e4b3: ret
-    */
-    ::xp2::unimplemented(0x210e4b0);
-}
-
 // XP2 pending 0x21f45b0
 void Discussion::SetDescription(const char * description) {
     /* XP2 assembly
@@ -212,15 +185,6 @@ void Discussion::Construct() {
     ::xp2::unimplemented(0x222e170);
 }
 
-// XP2 pending 0x222e230
-void Discussion::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222e230: mov    DWORD PTR [rdi+0x10],esi
-    0x222e233: ret
-    */
-    ::xp2::unimplemented(0x222e230);
-}
-
 // XP2 pending 0x227abc0
 // XP2 pending 0x227ac20
 void Discussion::Destruct() {
@@ -257,33 +221,6 @@ void Discussion::Destruct() {
     ::xp2::unimplemented(0x227abc0);
 }
 
-// XP2 pending 0x228d0b0
-void Discussion::SetAiChangeCollectionReference(GameCore::Definition::CongressAiChangeReferenceCollection && aiChangeCollectionReference) {
-    /* XP2 assembly
-    0x228d0b0: add    rdi,0x58
-    0x228d0b4: jmp    1e7c4f0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CongressAiChange>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CongressAiChange>&&)@plt>
-    */
-    ::xp2::unimplemented(0x228d0b0);
-}
-
-// XP2 pending 0x228d1d0
-void Discussion::SetEmergencyReference(const GameCore::Definition::EmergencyAlliance * emergencyReference) {
-    /* XP2 assembly
-    0x228d1d0: mov    QWORD PTR [rdi+0x70],rsi
-    0x228d1d4: ret
-    */
-    ::xp2::unimplemented(0x228d1d0);
-}
-
-// XP2 pending 0x22c2350
-void Discussion::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22c2350: mov    DWORD PTR [rdi+0x14],esi
-    0x22c2353: ret
-    */
-    ::xp2::unimplemented(0x22c2350);
-}
-
 // XP2 pending 0x231b9f0
 void Discussion::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     /* XP2 assembly
@@ -311,15 +248,6 @@ const char * Discussion::GetTypeName() const {
     0x231ba24: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x231ba20);
-}
-
-// XP2 pending 0x27ba890
-uint32_t Discussion::GetProposalTypeHash() const {
-    /* XP2 assembly
-    0x27ba890: mov    eax,DWORD PTR [rdi+0x1c]
-    0x27ba893: ret
-    */
-    ::xp2::unimplemented(0x27ba890);
 }
 
 // XP2 pending 0x27ba8b0

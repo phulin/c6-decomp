@@ -89,15 +89,6 @@ void RandomEvent_PillagedDistrict::Construct() {
     ::xp2::unimplemented(0x2246040);
 }
 
-// XP2 pending 0x22460a0
-void RandomEvent_PillagedDistrict::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x22460a0: mov    DWORD PTR [rdi+0x10],esi
-    0x22460a3: ret
-    */
-    ::xp2::unimplemented(0x22460a0);
-}
-
 // XP2 pending 0x227f7d0
 // XP2 pending 0x227f800
 void RandomEvent_PillagedDistrict::Destruct() {
@@ -124,15 +115,6 @@ void RandomEvent_PillagedDistrict::Destruct() {
     0x227f80d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227f7d0);
-}
-
-// XP2 pending 0x22fa540
-void RandomEvent_PillagedDistrict::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22fa540: mov    DWORD PTR [rdi+0x14],esi
-    0x22fa543: ret
-    */
-    ::xp2::unimplemented(0x22fa540);
 }
 
 // XP2 pending 0x231db70

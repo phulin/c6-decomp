@@ -9,20 +9,21 @@ namespace GameCore::Definition {
 
 class CityEvent : public GameCore::Definition::IProperties {
 public:
-    // XP2 declaration 0x210e150
-    uint32_t GetCollectionIndex() const;
-    // XP2 declaration 0x210e160
-    int32_t GetDatabaseRowId() const;
+    // Linux XP2 RVA 0x210e160
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2228460
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x210e150
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22b53a0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22b58c0
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EventTypeHash; }
+
     // XP2 declaration 0x21eed40
     void SetEventType(const char * eventType);
     CityEvent();
-    // XP2 declaration 0x2228460
-    void SetDatabaseRowId(int32_t rowId);
     virtual ~CityEvent();
-    // XP2 declaration 0x22b53a0
-    void SetCollectionIndex(uint32_t index);
-    // XP2 declaration 0x22b58c0
-    uint32_t GetTypeHash() const;
     // XP2 declaration 0x231b200
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231b230

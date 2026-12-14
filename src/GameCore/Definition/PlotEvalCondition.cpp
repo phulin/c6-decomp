@@ -2,24 +2,6 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2113000
-uint32_t PlotEvalCondition::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x2113000: mov    eax,DWORD PTR [rdi+0x14]
-    0x2113003: ret
-    */
-    xp2::unimplemented(0x2113000);
-}
-
-// XP2 pending 0x2113010
-int32_t PlotEvalCondition::GetDatabaseRowId() const {
-    /* XP2 assembly
-    0x2113010: mov    eax,DWORD PTR [rdi+0x10]
-    0x2113013: ret
-    */
-    xp2::unimplemented(0x2113010);
-}
-
 // XP2 pending 0x2126b90
 const char * PlotEvalCondition::GetPoorTooltipString() const {
     /* XP2 assembly
@@ -40,24 +22,6 @@ const char * PlotEvalCondition::GetPoorTooltipString() const {
     0x2126bb8: ret
     */
     xp2::unimplemented(0x2126b90);
-}
-
-// XP2 pending 0x2126bc0
-int32_t PlotEvalCondition::GetPoorValue() const {
-    /* XP2 assembly
-    0x2126bc0: mov    eax,DWORD PTR [rdi+0x20]
-    0x2126bc3: ret
-    */
-    xp2::unimplemented(0x2126bc0);
-}
-
-// XP2 pending 0x2126cc0
-int32_t PlotEvalCondition::GetGoodValue() const {
-    /* XP2 assembly
-    0x2126cc0: mov    eax,DWORD PTR [rdi+0x1c]
-    0x2126cc3: ret
-    */
-    xp2::unimplemented(0x2126cc0);
 }
 
 // XP2 pending 0x2126cd0
@@ -186,63 +150,9 @@ void PlotEvalCondition::SetPoorTooltipString(const char * poorTooltipString) {
 // Linux XP2 RVA 0x22415a0
 PlotEvalCondition::PlotEvalCondition() = default;
 
-// XP2 pending 0x2241620
-void PlotEvalCondition::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x2241620: mov    DWORD PTR [rdi+0x10],esi
-    0x2241623: ret
-    */
-    xp2::unimplemented(0x2241620);
-}
-
-// XP2 pending 0x2241630
-void PlotEvalCondition::SetGoodValue(int32_t goodValue) {
-    /* XP2 assembly
-    0x2241630: mov    DWORD PTR [rdi+0x1c],esi
-    0x2241633: ret
-    */
-    xp2::unimplemented(0x2241630);
-}
-
-// XP2 pending 0x2241640
-void PlotEvalCondition::SetPoorValue(int32_t poorValue) {
-    /* XP2 assembly
-    0x2241640: mov    DWORD PTR [rdi+0x20],esi
-    0x2241643: ret
-    */
-    xp2::unimplemented(0x2241640);
-}
-
-// XP2 pending 0x2241650
-void PlotEvalCondition::SetValue(int32_t value) {
-    /* XP2 assembly
-    0x2241650: mov    DWORD PTR [rdi+0x24],esi
-    0x2241653: ret
-    */
-    xp2::unimplemented(0x2241650);
-}
-
 // Linux XP2 RVA 0x227e820
 // Linux XP2 RVA 0x227e860
 PlotEvalCondition::~PlotEvalCondition() = default;
-
-// XP2 pending 0x22ef000
-void PlotEvalCondition::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22ef000: mov    DWORD PTR [rdi+0x14],esi
-    0x22ef003: ret
-    */
-    xp2::unimplemented(0x22ef000);
-}
-
-// XP2 pending 0x22ef520
-uint32_t PlotEvalCondition::GetTypeHash() const {
-    /* XP2 assembly
-    0x22ef520: mov    eax,DWORD PTR [rdi+0x18]
-    0x22ef523: ret
-    */
-    xp2::unimplemented(0x22ef520);
-}
 
 // XP2 pending 0x231d410
 void PlotEvalCondition::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {

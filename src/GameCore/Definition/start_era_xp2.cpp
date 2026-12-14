@@ -69,24 +69,6 @@ void StartEra_XP2::Construct() {
     ::xp2::unimplemented(0x226f080);
 }
 
-// XP2 pending 0x226f0c0
-void StartEra_XP2::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x226f0c0: mov    DWORD PTR [rdi+0x10],esi
-    0x226f0c3: ret
-    */
-    ::xp2::unimplemented(0x226f0c0);
-}
-
-// XP2 pending 0x226f0d0
-void StartEra_XP2::SetDiploVP(int32_t diploVP) {
-    /* XP2 assembly
-    0x226f0d0: mov    DWORD PTR [rdi+0x1c],esi
-    0x226f0d3: ret
-    */
-    ::xp2::unimplemented(0x226f0d0);
-}
-
 // XP2 pending 0x22805e0
 // XP2 pending 0x2280610
 void StartEra_XP2::Destruct() {
@@ -111,15 +93,6 @@ void StartEra_XP2::Destruct() {
     0x228061d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x22805e0);
-}
-
-// XP2 pending 0x2306e20
-void StartEra_XP2::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x2306e20: mov    DWORD PTR [rdi+0x14],esi
-    0x2306e23: ret
-    */
-    ::xp2::unimplemented(0x2306e20);
 }
 
 // XP2 pending 0x231e5a0

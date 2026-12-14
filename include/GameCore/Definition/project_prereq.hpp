@@ -8,6 +8,25 @@
 namespace GameCore::Definition {
 class ProjectPrereq : public IProperties {
 public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    const Project* m_ProjectReference{};
+
+    // Linux XP2 RVA 0x229aca0
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x2242dc0
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x22f3db0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2242dd0
+    void SetMinimumPlayerInstances(std::int32_t minimumPlayerInstances) { m_MinimumPlayerInstances = minimumPlayerInstances; }
+    // Linux XP2 RVA 0x229b810
+    void SetPrereqProjectReference(const Project* prereqProjectReference) { m_PrereqProjectReference = prereqProjectReference; }
+    // Linux XP2 RVA 0x21d5fe0
+    [[nodiscard]] const Project* GetProjectReference() const { return m_ProjectReference; }
+    // Linux XP2 RVA 0x229b840
+    void SetProjectReference(const Project* projectReference) { m_ProjectReference = projectReference; }
+
     const Project* m_PrereqProjectReference{};
 
     // Linux XP2 RVA 0x1fe2920
@@ -18,30 +37,15 @@ public:
     // Linux XP2 RVA 0x285fd60
     [[nodiscard]] std::int32_t GetMinimumPlayerInstances() const { return m_MinimumPlayerInstances; }
 
-public:
-    // XP2 declaration 0x21d5fe0
-    const GameCore::Definition::Project * GetProjectReference() const;
     // XP2 declaration 0x2206700
     void SetPrereqProjectType(const char * prereqProjectType);
     // XP2 declaration 0x2206720
     void SetProjectType(const char * projectType);
     // XP2 declaration 0x2242d60
     static void Construct();
-    // XP2 declaration 0x2242dc0
-    void SetDatabaseRowId(int32_t rowId);
-    // XP2 declaration 0x2242dd0
-    void SetMinimumPlayerInstances(int32_t minimumPlayerInstances);
     // XP2 declaration 0x227ec50
     // XP2 declaration 0x227ec80
     void Destruct();
-    // XP2 declaration 0x229aca0
-    int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x229b810
-    void SetPrereqProjectReference(const GameCore::Definition::Project * prereqProjectReference);
-    // XP2 declaration 0x229b840
-    void SetProjectReference(const GameCore::Definition::Project * projectReference);
-    // XP2 declaration 0x22f3db0
-    void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231d6d0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 };

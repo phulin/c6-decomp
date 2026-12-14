@@ -99,33 +99,6 @@ void DeforestationEffect::Construct() {
     ::xp2::unimplemented(0x222b6a0);
 }
 
-// XP2 pending 0x222b700
-void DeforestationEffect::SetDatabaseRowId(int32_t rowId) {
-    /* XP2 assembly
-    0x222b700: mov    DWORD PTR [rdi+0x10],esi
-    0x222b703: ret
-    */
-    ::xp2::unimplemented(0x222b700);
-}
-
-// XP2 pending 0x222b710
-void DeforestationEffect::SetCO2PercentModifier(int32_t cO2PercentModifier) {
-    /* XP2 assembly
-    0x222b710: mov    DWORD PTR [rdi+0x1c],esi
-    0x222b713: ret
-    */
-    ::xp2::unimplemented(0x222b710);
-}
-
-// XP2 pending 0x222b720
-void DeforestationEffect::SetMaxAverageDeforestation(float maxAverageDeforestation) {
-    /* XP2 assembly
-    0x222b720: movss  DWORD PTR [rdi+0x20],xmm0
-    0x222b725: ret
-    */
-    ::xp2::unimplemented(0x222b720);
-}
-
 // XP2 pending 0x227a530
 // XP2 pending 0x227a560
 void DeforestationEffect::Destruct() {
@@ -152,24 +125,6 @@ void DeforestationEffect::Destruct() {
     0x227a56d: jmp    1e79f60 <operator delete(void*)@plt>
     */
     ::xp2::unimplemented(0x227a530);
-}
-
-// XP2 pending 0x22bc320
-void DeforestationEffect::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22bc320: mov    DWORD PTR [rdi+0x14],esi
-    0x22bc323: ret
-    */
-    ::xp2::unimplemented(0x22bc320);
-}
-
-// XP2 pending 0x22bc850
-uint32_t DeforestationEffect::GetTypeHash() const {
-    /* XP2 assembly
-    0x22bc850: mov    eax,DWORD PTR [rdi+0x18]
-    0x22bc853: ret
-    */
-    ::xp2::unimplemented(0x22bc850);
 }
 
 // XP2 pending 0x231b6c0
@@ -199,15 +154,6 @@ const char * DeforestationEffect::GetTypeName() const {
     0x231b6f4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
     */
     ::xp2::unimplemented(0x231b6f0);
-}
-
-// XP2 pending 0x295e640
-uint32_t DeforestationEffect::GetCollectionIndex() const {
-    /* XP2 assembly
-    0x295e640: mov    eax,DWORD PTR [rdi+0x14]
-    0x295e643: ret
-    */
-    ::xp2::unimplemented(0x295e640);
 }
 
 // XP2 pending 0x295e7b0
