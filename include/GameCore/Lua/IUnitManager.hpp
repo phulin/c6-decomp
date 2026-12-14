@@ -11,19 +11,13 @@ public:
     static GameCore::Unit::Manager * GetInstance(lua_State *, int);
     static void RegisterMembers(lua_State * L);
 protected:
-    // XP2 declaration 0x2ce4b50
     static int32_t lRestoreMovement(lua_State * L);
-    // XP2 declaration 0x2ce4b80
     static int32_t lRestoreMovementToFormation(lua_State * L);
     // XP2 declaration 0x2ce4bd0
     static int32_t lRestoreUnitAttacks(lua_State * L);
-    // XP2 declaration 0x2ce4c00
     static int32_t lChangeMovesRemaining(lua_State * L);
-    // XP2 declaration 0x2ce4c50
     static int32_t lFinishMoves(lua_State * L);
-    // XP2 declaration 0x2ce4c80
     static int32_t lMoveUnit(lua_State * L);
-    // XP2 declaration 0x2ce4cf0
     static int32_t lPlaceUnit(lua_State * L);
     // XP2 declaration 0x2ce4d60
     static int32_t lWakeUnit(lua_State * L);
@@ -35,13 +29,10 @@ protected:
     static int32_t lGetOperationTypeName(lua_State * L);
     // XP2 declaration 0x2ce5070
     static int32_t lGetOwnerName(lua_State * L);
-    // XP2 declaration 0x2ce50b0
     static int32_t lKill(lua_State * L);
     // XP2 declaration 0x2ce5110
     static int32_t lGetUnit(lua_State * L);
-    // XP2 declaration 0x2ce51c0
     static int32_t lInitUnit(lua_State * L);
-    // XP2 declaration 0x2ce52e0
     static int32_t lInitUnitValidAdjacentHex(lua_State * L);
     // XP2 declaration 0x2ce5440
     static int32_t lCanFormMilitaryFormation(lua_State * L);

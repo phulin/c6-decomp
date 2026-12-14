@@ -13,6 +13,10 @@ namespace c6::cleanup_orders { struct World; }
 namespace c6::district_placement { struct World; }
 namespace c6::modifiers::events { struct Objects; }
 
+namespace c6 { struct Rebase; }
+namespace c6::unit_lifetime { struct Manager; }
+namespace c6::unit_upgrade { struct Manager; }
+
 namespace GameCore::Lua {
 
 // Borrowed for one initialized grid and Lua state. Keep plot views stable
@@ -30,6 +34,11 @@ struct ScriptMapBindings {
     // Borrow the placement roster and game effects object cache for this world.
     c6::district_placement::World* districts = nullptr;
     c6::modifiers::events::Objects* objects = nullptr;
+
+    // Borrow the unit roster and each owner's live training, health and movement services.
+    c6::unit_lifetime::Manager* units = nullptr;
+    std::map<int, c6::unit_upgrade::Manager*> upgrades{};
+    std::map<int, c6::Rebase*> rebases{};
 
     void Bind(lua_State* L);
     static ScriptMapBindings& Get(lua_State* L);

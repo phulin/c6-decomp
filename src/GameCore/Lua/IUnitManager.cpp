@@ -1,4 +1,9 @@
 #include "GameCore/Lua/IUnitManager.hpp"
+#include "GameCore/Lua/IPlayer.hpp"
+#include "GameCore/Lua/IUnit.hpp"
+#include "GameCore/Lua/ScriptUnits.hpp"
+#include "GameCore/Lua/Utility/functions.hpp"
+#include "c6/rebase.hpp"
 
 namespace GameCore::Lua {
 
@@ -33,56 +38,24 @@ void IUnitManager::RegisterMembers(lua_State* L) {
     RegisterMethod(L, lReportActivation, "ReportActivation");
 }
 
-// XP2 pending 0x2ce4b50
-int32_t IUnitManager::lRestoreMovement(lua_State * L) {
-    /* XP2 assembly
-    0x2ce4b50: push   rbx
-    0x2ce4b51: mov    esi,0x1
-    0x2ce4b56: mov    edx,0x1
-    0x2ce4b5b: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce4b60: mov    rbx,rax
-    0x2ce4b63: test   rbx,rbx
-    0x2ce4b66: je     2ce4b7c
-    0x2ce4b68: call   1f89c90 <GameCore::Unit::Manager::Edit()@plt>
-    0x2ce4b6d: mov    rcx,QWORD PTR [rax]
-    0x2ce4b70: mov    rdi,rax
-    0x2ce4b73: mov    rsi,rbx
-    0x2ce4b76: call   QWORD PTR [rcx+0x98]
-    0x2ce4b7c: xor    eax,eax
-    0x2ce4b7e: pop    rbx
-    0x2ce4b7f: ret
-    */
-    xp2::unimplemented(0x2ce4b50);
+// Linux XP2 RVA 0x2ce4b50
+int32_t IUnitManager::lRestoreMovement(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1);
+    if (!unit) return 0;
+    auto& grants = unitGrants(L);
+    grants.players.at(unit->owner).movement.RestoreUnitMovement(unit->id, grants.reports);
+    return 0;
 }
 
-// XP2 pending 0x2ce4b80
-int32_t IUnitManager::lRestoreMovementToFormation(lua_State * L) {
-    /* XP2 assembly
-    0x2ce4b80: push   r15
-    0x2ce4b82: push   r14
-    0x2ce4b84: push   rbx
-    0x2ce4b85: mov    esi,0x1
-    0x2ce4b8a: mov    edx,0x1
-    0x2ce4b8f: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce4b94: mov    rbx,rax
-    0x2ce4b97: test   rbx,rbx
-    0x2ce4b9a: je     2ce4bbf
-    0x2ce4b9c: call   1f89c90 <GameCore::Unit::Manager::Edit()@plt>
-    0x2ce4ba1: mov    r14,rax
-    0x2ce4ba4: mov    rax,QWORD PTR [r14]
-    0x2ce4ba7: mov    r15,QWORD PTR [rax+0xa0]
-    0x2ce4bae: mov    rdi,rbx
-    0x2ce4bb1: call   1f7d820 <GameCore::Unit::Instance::EditFormation()@plt>
-    0x2ce4bb6: mov    rdi,r14
-    0x2ce4bb9: mov    rsi,rax
-    0x2ce4bbc: call   r15
-    0x2ce4bbf: xor    eax,eax
-    0x2ce4bc1: pop    rbx
-    0x2ce4bc2: pop    r14
-    0x2ce4bc4: pop    r15
-    0x2ce4bc6: ret
-    */
-    xp2::unimplemented(0x2ce4b80);
+// Linux XP2 RVA 0x2ce4b80
+int32_t IUnitManager::lRestoreMovementToFormation(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1);
+    if (!unit) return 0;
+    auto& grants = unitGrants(L);
+    auto& player = grants.players.at(unit->owner).movement;
+    if (unit->EditFormation(grants))
+        player.RestoreFormationMovement(*player.units.at(unit->id).formation, grants.reports);
+    return 0;
 }
 
 // XP2 pending 0x2ce4bd0
@@ -107,136 +80,46 @@ int32_t IUnitManager::lRestoreUnitAttacks(lua_State * L) {
     xp2::unimplemented(0x2ce4bd0);
 }
 
-// XP2 pending 0x2ce4c00
-int32_t IUnitManager::lChangeMovesRemaining(lua_State * L) {
-    /* XP2 assembly
-    0x2ce4c00: push   r14
-    0x2ce4c02: push   rbx
-    0x2ce4c03: push   rax
-    0x2ce4c04: mov    rbx,rdi
-    0x2ce4c07: mov    esi,0x1
-    0x2ce4c0c: mov    edx,0x1
-    0x2ce4c11: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce4c16: mov    r14,rax
-    0x2ce4c19: test   r14,r14
-    0x2ce4c1c: je     2ce4c43
-    0x2ce4c1e: mov    esi,0x2
-    0x2ce4c23: mov    rdi,rbx
-    0x2ce4c26: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce4c2b: mov    ebx,eax
-    0x2ce4c2d: call   1f89c90 <GameCore::Unit::Manager::Edit()@plt>
-    0x2ce4c32: mov    rcx,QWORD PTR [rax]
-    0x2ce4c35: mov    rdi,rax
-    0x2ce4c38: mov    rsi,r14
-    0x2ce4c3b: mov    edx,ebx
-    0x2ce4c3d: call   QWORD PTR [rcx+0xb0]
-    0x2ce4c43: xor    eax,eax
-    0x2ce4c45: add    rsp,0x8
-    0x2ce4c49: pop    rbx
-    0x2ce4c4a: pop    r14
-    0x2ce4c4c: ret
-    */
-    xp2::unimplemented(0x2ce4c00);
+// Linux XP2 RVA 0x2ce4c00
+int32_t IUnitManager::lChangeMovesRemaining(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1);
+    if (unit) unitManager(L).ChangeMovesRemaining(*unit, int(lua_tointeger(L, 2)));
+    return 0;
 }
 
-// XP2 pending 0x2ce4c50
-int32_t IUnitManager::lFinishMoves(lua_State * L) {
-    /* XP2 assembly
-    0x2ce4c50: push   rbx
-    0x2ce4c51: mov    esi,0x1
-    0x2ce4c56: mov    edx,0x1
-    0x2ce4c5b: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce4c60: mov    rbx,rax
-    0x2ce4c63: test   rbx,rbx
-    0x2ce4c66: je     2ce4c7c
-    0x2ce4c68: call   1f89c90 <GameCore::Unit::Manager::Edit()@plt>
-    0x2ce4c6d: mov    rcx,QWORD PTR [rax]
-    0x2ce4c70: mov    rdi,rax
-    0x2ce4c73: mov    rsi,rbx
-    0x2ce4c76: call   QWORD PTR [rcx+0xb8]
-    0x2ce4c7c: xor    eax,eax
-    0x2ce4c7e: pop    rbx
-    0x2ce4c7f: ret
-    */
-    xp2::unimplemented(0x2ce4c50);
+// Linux XP2 RVA 0x2ce4c50
+int32_t IUnitManager::lFinishMoves(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1);
+    if (unit) unitManager(L).FinishMoves(*unit);
+    return 0;
 }
 
-// XP2 pending 0x2ce4c80
-int32_t IUnitManager::lMoveUnit(lua_State * L) {
-    /* XP2 assembly
-    0x2ce4c80: push   r15
-    0x2ce4c82: push   r14
-    0x2ce4c84: push   rbx
-    0x2ce4c85: sub    rsp,0x10
-    0x2ce4c89: mov    rbx,rdi
-    0x2ce4c8c: mov    esi,0x1
-    0x2ce4c91: mov    edx,0x1
-    0x2ce4c96: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce4c9b: mov    r14,rax
-    0x2ce4c9e: lea    r15,[rsp+0x8]
-    0x2ce4ca3: mov    rdi,r15
-    0x2ce4ca6: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2ce4cab: mov    edx,0x2
-    0x2ce4cb0: xor    ecx,ecx
-    0x2ce4cb2: xor    r8d,r8d
-    0x2ce4cb5: mov    rdi,rbx
-    0x2ce4cb8: mov    rsi,r15
-    0x2ce4cbb: call   1e51eb0 <GameCore::Lua::Utility::GetPlotLocation(lua_State*, GameCore::PlotCoord*, int, int, int*)@plt>
-    0x2ce4cc0: test   r14,r14
-    0x2ce4cc3: je     2ce4cde
-    0x2ce4cc5: call   1f89c90 <GameCore::Unit::Manager::Edit()@plt>
-    0x2ce4cca: mov    rcx,QWORD PTR [rax]
-    0x2ce4ccd: lea    rdx,[rsp+0x8]
-    0x2ce4cd2: mov    rdi,rax
-    0x2ce4cd5: mov    rsi,r14
-    0x2ce4cd8: call   QWORD PTR [rcx+0xf8]
-    0x2ce4cde: xor    eax,eax
-    0x2ce4ce0: add    rsp,0x10
-    0x2ce4ce4: pop    rbx
-    0x2ce4ce5: pop    r14
-    0x2ce4ce7: pop    r15
-    0x2ce4ce9: ret
-    */
-    xp2::unimplemented(0x2ce4c80);
+namespace {
+int relocateUnit(lua_State* L, bool place) {
+    auto* unit = IUnit::GetInstance(L, 1);
+    auto destination = c6::PlotCoord::Default();
+    Utility::GetPlotLocation(L, &destination, 2, 0, nullptr);
+    if (!unit) return 0;
+    auto& owners = ScriptMapBindings::Get(L).rebases;
+    auto it = owners.find(unit->owner);
+    auto* service = it == owners.end() ? nullptr : it->second;
+    auto* member = service ? service->Find(c6::unit_lifetime::GetComponentID(*unit)) : nullptr;
+    if (!member || &member->unit.health != &unit->health || !member->manager)
+        return luaL_error(L, "Unit movement is not bound to this unit.");
+    if (place) service->PlaceUnit(*member, destination);
+    else service->MoveUnit(*member, destination);
+    return 0;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2ce4c80
+int32_t IUnitManager::lMoveUnit(lua_State* L) {
+    return relocateUnit(L, false);
 }
 
-// XP2 pending 0x2ce4cf0
-int32_t IUnitManager::lPlaceUnit(lua_State * L) {
-    /* XP2 assembly
-    0x2ce4cf0: push   r15
-    0x2ce4cf2: push   r14
-    0x2ce4cf4: push   rbx
-    0x2ce4cf5: sub    rsp,0x10
-    0x2ce4cf9: mov    rbx,rdi
-    0x2ce4cfc: mov    esi,0x1
-    0x2ce4d01: mov    edx,0x1
-    0x2ce4d06: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce4d0b: mov    r14,rax
-    0x2ce4d0e: lea    r15,[rsp+0x8]
-    0x2ce4d13: mov    rdi,r15
-    0x2ce4d16: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2ce4d1b: mov    edx,0x2
-    0x2ce4d20: xor    ecx,ecx
-    0x2ce4d22: xor    r8d,r8d
-    0x2ce4d25: mov    rdi,rbx
-    0x2ce4d28: mov    rsi,r15
-    0x2ce4d2b: call   1e51eb0 <GameCore::Lua::Utility::GetPlotLocation(lua_State*, GameCore::PlotCoord*, int, int, int*)@plt>
-    0x2ce4d30: test   r14,r14
-    0x2ce4d33: je     2ce4d4e
-    0x2ce4d35: call   1f89c90 <GameCore::Unit::Manager::Edit()@plt>
-    0x2ce4d3a: mov    rcx,QWORD PTR [rax]
-    0x2ce4d3d: lea    rdx,[rsp+0x8]
-    0x2ce4d42: mov    rdi,rax
-    0x2ce4d45: mov    rsi,r14
-    0x2ce4d48: call   QWORD PTR [rcx+0x100]
-    0x2ce4d4e: xor    eax,eax
-    0x2ce4d50: add    rsp,0x10
-    0x2ce4d54: pop    rbx
-    0x2ce4d55: pop    r14
-    0x2ce4d57: pop    r15
-    0x2ce4d59: ret
-    */
-    xp2::unimplemented(0x2ce4cf0);
+// Linux XP2 RVA 0x2ce4cf0
+int32_t IUnitManager::lPlaceUnit(lua_State* L) {
+    return relocateUnit(L, true);
 }
 
 // XP2 pending 0x2ce4d60
@@ -513,37 +396,11 @@ int32_t IUnitManager::lGetOwnerName(lua_State * L) {
     xp2::unimplemented(0x2ce5070);
 }
 
-// XP2 pending 0x2ce50b0
-int32_t IUnitManager::lKill(lua_State * L) {
-    /* XP2 assembly
-    0x2ce50b0: push   r14
-    0x2ce50b2: push   rbx
-    0x2ce50b3: push   rax
-    0x2ce50b4: mov    rbx,rdi
-    0x2ce50b7: mov    esi,0x1
-    0x2ce50bc: mov    edx,0x1
-    0x2ce50c1: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce50c6: mov    r14,rax
-    0x2ce50c9: test   r14,r14
-    0x2ce50cc: je     2ce50f7
-    0x2ce50ce: mov    esi,0x2
-    0x2ce50d3: mov    rdi,rbx
-    0x2ce50d6: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2ce50db: mov    ebx,eax
-    0x2ce50dd: call   1f89c90 <GameCore::Unit::Manager::Edit()@plt>
-    0x2ce50e2: mov    r8,QWORD PTR [rax]
-    0x2ce50e5: movzx  edx,bl
-    0x2ce50e8: mov    ecx,0xffffffff
-    0x2ce50ed: mov    rdi,rax
-    0x2ce50f0: mov    rsi,r14
-    0x2ce50f3: call   QWORD PTR [r8+0x68]
-    0x2ce50f7: xor    eax,eax
-    0x2ce50f9: add    rsp,0x8
-    0x2ce50fd: pop    rbx
-    0x2ce50fe: pop    r14
-    0x2ce5100: ret
-    */
-    xp2::unimplemented(0x2ce50b0);
+// Linux XP2 RVA 0x2ce50b0
+int32_t IUnitManager::lKill(lua_State* L) {
+    auto* unit = IUnit::GetInstance(L, 1);
+    if (unit) unitManager(L).Kill(unit, lua_toboolean(L, 2) != 0, -1);
+    return 0;
 }
 
 // XP2 pending 0x2ce5110
@@ -607,191 +464,41 @@ int32_t IUnitManager::lGetUnit(lua_State * L) {
     xp2::unimplemented(0x2ce5110);
 }
 
-// XP2 pending 0x2ce51c0
-int32_t IUnitManager::lInitUnit(lua_State * L) {
-    /* XP2 assembly
-    0x2ce51c0: push   rbp
-    0x2ce51c1: push   r15
-    0x2ce51c3: push   r14
-    0x2ce51c5: push   r13
-    0x2ce51c7: push   r12
-    0x2ce51c9: push   rbx
-    0x2ce51ca: sub    rsp,0x28
-    0x2ce51ce: mov    rbx,rdi
-    0x2ce51d1: mov    esi,0x1
-    0x2ce51d6: call   1ea38a0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*, int)@plt>
-    0x2ce51db: mov    rdi,rax
-    0x2ce51de: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2ce51e3: mov    edi,eax
-    0x2ce51e5: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2ce51ea: mov    rbp,rax
-    0x2ce51ed: mov    esi,0x2
-    0x2ce51f2: mov    rdi,rbx
-    0x2ce51f5: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2ce51fa: mov    r13d,eax
-    0x2ce51fd: xor    r15d,r15d
-    0x2ce5200: cmp    r13d,0xffffffff
-    0x2ce5204: je     2ce52c6
-    0x2ce520a: mov    QWORD PTR [rsp+0x10],rbp
-    0x2ce520f: lea    rdi,[rsp+0x8]
-    0x2ce5214: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2ce5219: mov    rdi,rbx
-    0x2ce521c: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2ce5221: cmp    eax,0x4
-    0x2ce5224: jl     2ce525c
-    0x2ce5226: mov    esi,0x3
-    0x2ce522b: mov    rdi,rbx
-    0x2ce522e: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce5233: mov    r12d,eax
-    0x2ce5236: mov    esi,0x4
-    0x2ce523b: mov    rdi,rbx
-    0x2ce523e: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce5243: lea    rdi,[rsp+0x18]
-    0x2ce5248: mov    esi,r12d
-    0x2ce524b: mov    edx,eax
-    0x2ce524d: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
-    0x2ce5252: mov    rax,QWORD PTR [rsp+0x18]
-    0x2ce5257: mov    QWORD PTR [rsp+0x8],rax
-    0x2ce525c: call   1f89c90 <GameCore::Unit::Manager::Edit()@plt>
-    0x2ce5261: mov    rbp,rax
-    0x2ce5264: mov    rax,QWORD PTR [rbp+0x0]
-    0x2ce5268: mov    r14,QWORD PTR [rax+0x58]
-    0x2ce526c: lea    r12,[rsp+0x20]
-    0x2ce5271: lea    rsi,[rsp+0x8]
-    0x2ce5276: mov    rdi,r12
-    0x2ce5279: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2ce527e: mov    rdi,rbp
-    0x2ce5281: mov    rsi,QWORD PTR [rsp+0x10]
-    0x2ce5286: mov    edx,r13d
-    0x2ce5289: mov    rcx,r12
-    0x2ce528c: call   r14
-    0x2ce528f: mov    rbp,rax
-    0x2ce5292: test   rbp,rbp
-    0x2ce5295: je     2ce52c6
-    0x2ce5297: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2ce529c: mov    rdi,rax
-    0x2ce529f: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x2ce52a4: lea    rdi,[rax+0x1440]
-    0x2ce52ab: xor    edx,edx
-    0x2ce52ad: mov    rsi,rbp
-    0x2ce52b0: call   1eff450 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*, GameCore::City::Instance const*), GameCore::Message::SignalBase::CollectorDefault<void> >::Dispatch(GameCore::Unit::Instance*, GameCore::City::Instance const*)@plt>
-    0x2ce52b5: mov    rdi,rbx
-    0x2ce52b8: mov    rsi,rbp
-    0x2ce52bb: call   1f911e0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::Push(lua_State*, GameCore::Unit::Instance*)@plt>
-    0x2ce52c0: mov    r15d,0x1
-    0x2ce52c6: mov    eax,r15d
-    0x2ce52c9: add    rsp,0x28
-    0x2ce52cd: pop    rbx
-    0x2ce52ce: pop    r12
-    0x2ce52d0: pop    r13
-    0x2ce52d2: pop    r14
-    0x2ce52d4: pop    r15
-    0x2ce52d6: pop    rbp
-    0x2ce52d7: ret
-    */
-    xp2::unimplemented(0x2ce51c0);
+// Linux XP2 RVA 0x2ce51c0
+int32_t IUnitManager::lInitUnit(lua_State* L) {
+    const auto* player = IPlayer::GetPlayerInstance(L, 1);
+    if (!player) return 0;
+    const int owner = player->GetID();
+    const int type = Utility::GetNumberOrHash(L, 2);
+    if (type == -1) return 0;
+    auto location = c6::PlotCoord::Default();
+    if (lua_gettop(L) >= 4)
+        location = {int(lua_tointeger(L, 3)), int(lua_tointeger(L, 4))};
+    auto& grants = unitGrants(L);
+    auto* unit = grants.InitUnit(owner, type, location);
+    if (!unit) return 0;
+    grants.game.GetSignals().unit_initialized.Emit(unit, nullptr);
+    IUnit::Push(L, unit);
+    return 1;
 }
 
-// XP2 pending 0x2ce52e0
-int32_t IUnitManager::lInitUnitValidAdjacentHex(lua_State * L) {
-    /* XP2 assembly
-    0x2ce52e0: push   rbp
-    0x2ce52e1: push   r15
-    0x2ce52e3: push   r14
-    0x2ce52e5: push   r13
-    0x2ce52e7: push   r12
-    0x2ce52e9: push   rbx
-    0x2ce52ea: sub    rsp,0x58
-    0x2ce52ee: mov    rbp,rdi
-    0x2ce52f1: mov    esi,0x1
-    0x2ce52f6: call   1ea38a0 <GameCore::Lua::IPlayer::GetPlayerInstance(lua_State*, int)@plt>
-    0x2ce52fb: mov    rdi,rax
-    0x2ce52fe: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2ce5303: mov    edi,eax
-    0x2ce5305: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2ce530a: mov    r15,rax
-    0x2ce530d: mov    esi,0x2
-    0x2ce5312: mov    rdi,rbp
-    0x2ce5315: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2ce531a: mov    ebx,eax
-    0x2ce531c: xor    eax,eax
-    0x2ce531e: cmp    ebx,0xffffffff
-    0x2ce5321: je     2ce5412
-    0x2ce5327: mov    esi,0x3
-    0x2ce532c: mov    rdi,rbp
-    0x2ce532f: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce5334: mov    r13d,eax
-    0x2ce5337: mov    esi,0x4
-    0x2ce533c: mov    rdi,rbp
-    0x2ce533f: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce5344: lea    rdi,[rsp+0x8]
-    0x2ce5349: mov    esi,r13d
-    0x2ce534c: mov    edx,eax
-    0x2ce534e: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
-    0x2ce5353: mov    esi,0x5
-    0x2ce5358: mov    rdi,rbp
-    0x2ce535b: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce5360: mov    r13d,eax
-    0x2ce5363: call   1f89c90 <GameCore::Unit::Manager::Edit()@plt>
-    0x2ce5368: mov    rbp,rax
-    0x2ce536b: mov    rax,QWORD PTR [rbp+0x0]
-    0x2ce536f: mov    r14,QWORD PTR [rax+0x58]
-    0x2ce5373: lea    r12,[rsp+0x18]
-    0x2ce5378: mov    rdi,r12
-    0x2ce537b: lea    rsi,[rsp+0x8]
-    0x2ce5380: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2ce5385: mov    rdi,rbp
-    0x2ce5388: mov    rsi,r15
-    0x2ce538b: mov    edx,ebx
-    0x2ce538d: mov    rcx,r12
-    0x2ce5390: call   r14
-    0x2ce5393: mov    rbx,rax
-    0x2ce5396: lea    rbp,[rsp+0x10]
-    0x2ce539b: mov    rdi,rbp
-    0x2ce539e: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2ce53a3: mov    QWORD PTR [rsp+0x40],0x0
-    0x2ce53ac: lea    r9,[rsp+0x20]
-    0x2ce53b1: mov    edx,0x20
-    0x2ce53b6: mov    rdi,rbx
-    0x2ce53b9: lea    rsi,[rsp+0x8]
-    0x2ce53be: mov    rcx,rbp
-    0x2ce53c1: mov    r8d,r13d
-    0x2ce53c4: call   1edde60 <GameCore::Unit::Placement::IsValidLocation(GameCore::Unit::Instance const*, GameCore::PlotCoord const&, unsigned int, GameCore::PlotCoord*, int, std::__1::function<bool (GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::Definition::Unit const*)>)@plt>
-    0x2ce53c9: mov    ebp,eax
-    0x2ce53cb: lea    rdi,[rsp+0x20]
-    0x2ce53d0: call   1f89d70 <std::__1::function<bool (GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::Definition::Unit const*)>::~function()@plt>
-    0x2ce53d5: cmp    ebp,0x2
-    0x2ce53d8: jne    2ce5410
-    0x2ce53da: lea    rsi,[rsp+0x10]
-    0x2ce53df: xor    edx,edx
-    0x2ce53e1: xor    ecx,ecx
-    0x2ce53e3: mov    rdi,rbx
-    0x2ce53e6: call   1e820d0 <GameCore::Unit::Placement::Set(GameCore::Unit::Instance*, GameCore::PlotCoord const&, unsigned int, unsigned int)@plt>
-    0x2ce53eb: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2ce53f0: mov    rdi,rax
-    0x2ce53f3: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x2ce53f8: lea    rdi,[rax+0x1440]
-    0x2ce53ff: xor    edx,edx
-    0x2ce5401: mov    rsi,rbx
-    0x2ce5404: call   1eff450 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*, GameCore::City::Instance const*), GameCore::Message::SignalBase::CollectorDefault<void> >::Dispatch(GameCore::Unit::Instance*, GameCore::City::Instance const*)@plt>
-    0x2ce5409: mov    eax,0x1
-    0x2ce540e: jmp    2ce5412
-    0x2ce5410: xor    eax,eax
-    0x2ce5412: add    rsp,0x58
-    0x2ce5416: pop    rbx
-    0x2ce5417: pop    r12
-    0x2ce5419: pop    r13
-    0x2ce541b: pop    r14
-    0x2ce541d: pop    r15
-    0x2ce541f: pop    rbp
-    0x2ce5420: ret
-    0x2ce5421: mov    rbx,rax
-    0x2ce5424: lea    rdi,[rsp+0x20]
-    0x2ce5429: call   1f89d70 <std::__1::function<bool (GameCore::Map::Plot::Instance const*, GameCore::Unit::Instance const*, GameCore::Definition::Unit const*)>::~function()@plt>
-    0x2ce542e: mov    rdi,rbx
-    0x2ce5431: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2ce52e0);
+// Linux XP2 RVA 0x2ce52e0
+int32_t IUnitManager::lInitUnitValidAdjacentHex(lua_State* L) {
+    const auto* player = IPlayer::GetPlayerInstance(L, 1);
+    if (!player) return 0;
+    const int owner = player->GetID();
+    const int type = Utility::GetNumberOrHash(L, 2);
+    if (type == -1) return 0;
+    const c6::PlotCoord location{int(lua_tointeger(L, 3)), int(lua_tointeger(L, 4))};
+    const int range = int(lua_tointeger(L, 5));
+    auto& grants = unitGrants(L);
+    auto* unit = grants.InitUnit(owner, type, location);
+    auto alternate = c6::PlotCoord::Default();
+    if (!unit || grants.IsValidLocation(*unit, location, 0x20, &alternate, range) != 2)
+        return 0;
+    grants.Set(*unit, alternate, 0, 0);
+    grants.game.GetSignals().unit_initialized.Emit(unit, nullptr);
+    return 1; // No push, unlike InitUnit.
 }
 
 // XP2 pending 0x2ce5440

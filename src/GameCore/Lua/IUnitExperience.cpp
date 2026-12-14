@@ -1,4 +1,6 @@
 #include "GameCore/Lua/IUnitExperience.hpp"
+#include "c6/espionage.hpp"
+#include "c6/training.hpp"
 
 namespace GameCore::Lua {
 
@@ -88,84 +90,47 @@ int32_t IUnitExperience::lSetVeteranName(lua_State * L) {
     xp2::unimplemented(0x2ce41d0);
 }
 
-// XP2 pending 0x2ce4290
-int32_t IUnitExperience::lGetExperiencePoints(lua_State * L) {
-    /* XP2 assembly
-    0x2ce4290: mov    rsi,QWORD PTR [rip+0xe3a209]        # 3b1e4a0 <GameCore::Unit::Experience::GetExperiencePoints() const+0xf05d70>
-    0x2ce4297: xor    edx,edx
-    0x2ce4299: jmp    1ef86b0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IUnitExperience, GameCore::Unit::Experience>::BasicLuaMethod<int>(lua_State*, int (GameCore::Unit::Experience::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2ce4290);
+// Linux XP2 RVA 0x2ce4290
+int32_t IUnitExperience::lGetExperiencePoints(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Experience::GetExperiencePoints);
 }
 
-// XP2 pending 0x2ce42a0
-int32_t IUnitExperience::lGetExperienceForNextLevel(lua_State * L) {
-    /* XP2 assembly
-    0x2ce42a0: mov    rsi,QWORD PTR [rip+0xe35ac1]        # 3b19d68 <GameCore::Unit::Experience::GetExperienceForNextLevel() const+0xf01678>
-    0x2ce42a7: xor    edx,edx
-    0x2ce42a9: jmp    1ef86b0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IUnitExperience, GameCore::Unit::Experience>::BasicLuaMethod<int>(lua_State*, int (GameCore::Unit::Experience::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2ce42a0);
+// Linux XP2 RVA 0x2ce42a0
+int32_t IUnitExperience::lGetExperienceForNextLevel(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Experience::GetExperienceForNextLevel);
 }
 
-// XP2 pending 0x2ce42b0
-int32_t IUnitExperience::lChangeExperience(lua_State * L) {
-    /* XP2 assembly
-    0x2ce42b0: mov    rsi,QWORD PTR [rip+0xe35439]        # 3b196f0 <GameCore::Unit::Experience::ChangeExperience(int)+0xf00fb0>
-    0x2ce42b7: xor    edx,edx
-    0x2ce42b9: jmp    1f62820 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IUnitExperience, GameCore::Unit::Experience>::BasicLuaMethod<int>(lua_State*, void (GameCore::Unit::Experience::*)(int))@plt>
-    */
-    xp2::unimplemented(0x2ce42b0);
+// Linux XP2 RVA 0x2ce42b0
+int32_t IUnitExperience::lChangeExperience(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Experience::ChangeExperience);
 }
 
-// XP2 pending 0x2ce42c0
-int32_t IUnitExperience::lSetExperienceLocked(lua_State * L) {
-    /* XP2 assembly
-    0x2ce42c0: mov    rsi,QWORD PTR [rip+0xe2e709]        # 3b129d0 <GameCore::Unit::Experience::SetExperienceLocked(bool)+0xe2e4b0>
-    0x2ce42c7: xor    edx,edx
-    0x2ce42c9: jmp    1e8eb30 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IUnitExperience, GameCore::Unit::Experience>::BasicLuaMethod<bool>(lua_State*, void (GameCore::Unit::Experience::*)(bool))@plt>
-    */
-    xp2::unimplemented(0x2ce42c0);
+// Linux XP2 RVA 0x2ce42c0
+int32_t IUnitExperience::lSetExperienceLocked(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Experience::SetExperienceLocked);
 }
 
-// XP2 pending 0x2ce42d0
-int32_t IUnitExperience::lHasPromotion(lua_State * L) {
-    /* XP2 assembly
-    0x2ce42d0: mov    rsi,QWORD PTR [rip+0xe2eb31]        # 3b12e08 <GameCore::Unit::Experience::HasPromotion(GameCore::UnitPromotionTypes) const+0xefaad8>
-    0x2ce42d7: xor    edx,edx
-    0x2ce42d9: jmp    1f83ee0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IUnitExperience, GameCore::Unit::Experience>::BasicLuaMethod<bool, GameCore::UnitPromotionTypes>(lua_State*, bool (GameCore::Unit::Experience::*)(GameCore::UnitPromotionTypes) const)@plt>
-    */
-    xp2::unimplemented(0x2ce42d0);
+// Linux XP2 RVA 0x2ce42d0
+int32_t IUnitExperience::lHasPromotion(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Experience::HasPromotion);
 }
 
-// XP2 pending 0x2ce42e0
-int32_t IUnitExperience::lSetPromotion(lua_State * L) {
-    /* XP2 assembly
-    0x2ce42e0: mov    rsi,QWORD PTR [rip+0xe30c39]        # 3b14f20 <GameCore::Unit::Experience::SetPromotion(GameCore::UnitPromotionTypes)+0xefcb50>
-    0x2ce42e7: xor    edx,edx
-    0x2ce42e9: jmp    1f95dd0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IUnitExperience, GameCore::Unit::Experience>::BasicLuaMethod<GameCore::UnitPromotionTypes>(lua_State*, void (GameCore::Unit::Experience::*)(GameCore::UnitPromotionTypes))@plt>
-    */
-    xp2::unimplemented(0x2ce42e0);
+// Linux XP2 RVA 0x2ce42e0
+int32_t IUnitExperience::lSetPromotion(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Experience::SetPromotion);
 }
 
-// XP2 pending 0x2ce42f0
-int32_t IUnitExperience::lChangeStoredPromotions(lua_State * L) {
-    /* XP2 assembly
-    0x2ce42f0: mov    rsi,QWORD PTR [rip+0xe293a1]        # 3b0d698 <GameCore::Unit::Experience::ChangeStoredPromotions(int)+0x1250948>
-    0x2ce42f7: xor    edx,edx
-    0x2ce42f9: jmp    1f62820 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IUnitExperience, GameCore::Unit::Experience>::BasicLuaMethod<int>(lua_State*, void (GameCore::Unit::Experience::*)(int))@plt>
-    */
-    xp2::unimplemented(0x2ce42f0);
+// Linux XP2 RVA 0x2ce42f0
+int32_t IUnitExperience::lChangeStoredPromotions(lua_State* L) {
+    auto* xp = GetInstance(L, 1);
+    c6::CityTraining::ChangeStoredPromotions(xp->unit, Args::toValue<int>(L, 2));
+    return 0;
 }
 
-// XP2 pending 0x2ce4300
-int32_t IUnitExperience::lCanPromote(lua_State * L) {
-    /* XP2 assembly
-    0x2ce4300: mov    rsi,QWORD PTR [rip+0xe3d011]        # 3b21318 <GameCore::Unit::Experience::CanPromote() const+0xf09158>
-    0x2ce4307: xor    edx,edx
-    0x2ce4309: jmp    1f4d720 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IUnitExperience, GameCore::Unit::Experience>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Unit::Experience::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2ce4300);
+// Linux XP2 RVA 0x2ce4300
+int32_t IUnitExperience::lCanPromote(lua_State* L) {
+    lua_pushboolean(L, GetInstance(L, 1)->can_promote);
+    return 1;
 }
 
 } // namespace GameCore::Lua

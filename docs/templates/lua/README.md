@@ -40,7 +40,7 @@ Use `--write` only after reviewing new variants.
 
 With a Lua 5.1 or LuaJIT runtime installed, configure with C6_CHECKS enabled,
 build `check_lua_templates`, `check_lua_registration`, `check_lua_script_map`,
-`check_lua_properties` and `check_lua_city`,
+`check_lua_properties`, `check_lua_city` and `check_lua_unit`,
 then run `ctest --test-dir target/cpp -R lua_`. The optional cargo test
 `lua_templates` runs these executables. The simulator can link without
 a VM because CMake isolates Lua objects in their own unity batches.
@@ -92,3 +92,19 @@ failure behavior outside initialized inputs remains unverified. The build
 queue adapter resolves coordinates to a plot index before invoking the
 simulator. The religion implementation omits the pressure reason's
 floating text.
+
+## Unit bindings
+
+The [unit checks](../../../tests/c6/lua_unit.cpp) register UnitManager in
+LuaJIT and obtain live units through InitUnit. Bind ScriptMapBindings.units
+to the lifetime manager for the map, upgrades to each player's existing
+upgrade services and rebases to the movement managers for deployed units.
+The grants roster supplies the experience views and ability definitions.
+Keep these borrowed services alive during script execution. As with other
+scoped objects, drop unit, ability and experience references when the unit
+is destroyed. Delayed death keeps the unit on the roster.
+
+The tests check Q8 and whole moves, placement, health and ability reports,
+formation changes, both death modes and promotion selection with two gameplay
+RNG draws. They use synthetic definitions. See the [function records](../../functions/lua_unit.tsv)
+for the native addresses and limits. No live engine comparison was run.

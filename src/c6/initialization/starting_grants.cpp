@@ -1,4 +1,5 @@
 #include "c6/initialization/starting_grants.hpp"
+#include "c6/pillage.hpp"
 #include "c6/weighted/utilities_weighted_vector.hpp"
 #include "c6/recycled_id_container.hpp"
 #include "c6/initialization/game_core_map_component_id_vector.hpp"
@@ -2361,35 +2362,20 @@ void StartingUnit::ChangeUpgradeDiscount(int iDiscount) {
     ::xp2::unimplemented(0x2c29040);
 }
 
-// XP2 pending 0x2c295b0
-int StartingUnit::GetAbilityCount(GameCore::UnitAbilityTypes eAbility) const {
-    /* XP2 assembly
-    0x2c295b0: push   rbp
-    0x2c295b1: push   r14
-    0x2c295b3: push   rbx
-    0x2c295b4: mov    rbx,rdi
-    0x2c295b7: mov    edi,esi
-    0x2c295b9: call   1ebae90 <GameCore::Types::GetIndex(GameCore::UnitAbilityTypes)@plt>
-    0x2c295be: mov    ebp,eax
-    0x2c295c0: xor    r14d,r14d
-    0x2c295c3: cmp    ebp,0xffffffff
-    0x2c295c6: je     2c295e9
-    0x2c295c8: add    rbx,0x350
-    0x2c295cf: mov    rdi,rbx
-    0x2c295d2: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2c295d7: cmp    ebp,eax
-    0x2c295d9: jge    2c295e9
-    0x2c295db: movsxd rsi,ebp
-    0x2c295de: mov    rdi,rbx
-    0x2c295e1: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2c295e6: mov    r14d,DWORD PTR [rax]
-    0x2c295e9: mov    eax,r14d
-    0x2c295ec: pop    rbx
-    0x2c295ed: pop    r14
-    0x2c295ef: pop    rbp
-    0x2c295f0: ret
-    */
-    ::xp2::unimplemented(0x2c295b0);
+// Resolve the live grant catalog in the same order as Types::GetTypeIndexT.
+Id StartingGrants::AbilityIndex(Hash key) const {
+    if (key < abilities.size()) return static_cast<Id>(key);
+    if (key != none && IsHash(key)) {
+        for (auto i = abilities.size(); i != 0; --i)
+            if (abilities[i - 1].hash == key) return static_cast<Id>(i - 1);
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2c295b0
+Id StartingUnit::GetAbilityCount(const StartingGrants& grants, Id ability) const {
+    const Id index = grants.AbilityIndex(ability);
+    return Hash(index) < veteran.abilities.size() ? veteran.abilities[index] : 0;
 }
 
 // XP2 pending 0x2c29880

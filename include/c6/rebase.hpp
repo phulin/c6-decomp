@@ -52,8 +52,9 @@ struct Rebase {
     std::int32_t SetAirUnit(RebaseMember&, PlotCoord destination, std::uint32_t options,
                             std::uint32_t validate);
 
-private:
     RebaseMember* Find(NotificationTarget);
+
+private:
     RebaseMember& Member(const skip_turn::Manager&);
     bool Pair(RebaseMember&, const Map::Plot&);
 };

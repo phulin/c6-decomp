@@ -289,8 +289,7 @@ public:
     int GetNoDefensiveBonusCount() const;
     // XP2 declaration 0x2c29040
     void ChangeUpgradeDiscount(int iDiscount);
-    // XP2 declaration 0x2c295b0
-    int GetAbilityCount(GameCore::UnitAbilityTypes eAbility) const;
+    [[nodiscard]] Id GetAbilityCount(const StartingGrants&, Id ability) const;
     // XP2 declaration 0x2c29880
     bool RestoreVisualState();
 };
@@ -574,6 +573,7 @@ struct StartingGrants {
     std::vector<unit_upgrade::Ability> abilities{};
     std::map<Id, std::vector<Hash>> unit_tags{};
     std::function<void(StartingUnit&, Id, bool)> ability_signal{};
+    [[nodiscard]] Id AbilityIndex(Hash key) const;
     [[nodiscard]] bool CanHaveAbility(const StartingUnit&, Id index) const;
     void AddInitialAbilities(StartingUnit&);
     void ResetUnit(StartingUnit&);

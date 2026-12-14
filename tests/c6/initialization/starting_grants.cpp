@@ -1764,5 +1764,4 @@ int main() {
 // XP2 test 0x2c28d20 Instance::GetName
 // XP2 test 0x2c28e00 Instance::GetNoDefensiveBonusCount
 // XP2 test 0x2c29040 Instance::ChangeUpgradeDiscount
-// XP2 test 0x2c295b0 Instance::GetAbilityCount
 // XP2 test 0x2c29880 Instance::RestoreVisualState

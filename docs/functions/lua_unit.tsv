@@ -1,0 +1,53 @@
+rva	implementation	test	status	limits
+0x2c295b0	c6::initialization::StartingUnit::GetAbilityCount	tests/c6/lua_unit.cpp exercise	implemented	GetIndex on live grants ability definitions. Counts outside the allocated vector return zero.
+0x2ce1c70	GameCore::Lua::IUnit::lGetID	tests/c6/lua_unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
+0x2ce1ca0	GameCore::Lua::IUnit::lGetX	tests/c6/lua_unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
+0x2ce1cd0	GameCore::Lua::IUnit::lGetY	tests/c6/lua_unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
+0x2ce1d00	GameCore::Lua::IUnit::lGetType	tests/c6/lua_unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
+0x2ce1d30	GameCore::Lua::IUnit::lGetTypeHash	tests/c6/lua_unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
+0x2ce1dc0	GameCore::Lua::IUnit::lGetOwner	tests/c6/lua_unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
+0x2ce1e20	GameCore::Lua::IUnit::lGetDamage	tests/c6/lua_unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
+0x2ce1e50	GameCore::Lua::IUnit::lChangeDamage	tests/c6/lua_unit.cpp exercise	implemented	Calls the health component with owner effects. Unit entry does not invoke the manager death check.
+0x2ce1e90	GameCore::Lua::IUnit::lSetDamage	tests/c6/lua_unit.cpp exercise	implemented	Calls the health component with owner effects. Unit entry does not invoke the manager death check.
+0x2ce1ed0	GameCore::Lua::IUnit::lGetMaxDamage	tests/c6/lua_unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
+0x2ce1f00	GameCore::Lua::IUnit::lGetMaxMoves	tests/c6/lua_unit.cpp exercise	implemented	Uses the owner movement roster. Q8 deltas use Args conversion. GetMovesRemaining returns the integer part.
+0x2ce1f70	GameCore::Lua::IUnit::lGetExtraMoves	tests/c6/lua_unit.cpp exercise	implemented	Uses the owner movement roster. Q8 deltas use Args conversion. GetMovesRemaining returns the integer part.
+0x2ce1fb0	GameCore::Lua::IUnit::lChangeExtraMoves	tests/c6/lua_unit.cpp exercise	implemented	No push. Returns the incoming top of stack even with trailing arguments.
+0x2ce2000	GameCore::Lua::IUnit::lGetMovesRemaining	tests/c6/lua_unit.cpp exercise	implemented	Uses the owner movement roster. Q8 deltas use Args conversion. GetMovesRemaining returns the integer part.
+0x2ce20b0	GameCore::Lua::IUnit::lGetExperience	tests/c6/lua_unit.cpp exercise	implemented	Cached scoped view over the bound live unit or experience component.
+0x2ce21c0	GameCore::Lua::IUnit::lIsDelayedDeath	tests/c6/lua_unit.cpp exercise	implemented	Boolean from live operations or health component.
+0x2ce21f0	GameCore::Lua::IUnit::lIsDead	tests/c6/lua_unit.cpp exercise	implemented	Boolean from live operations or health component.
+0x2ce24f0	GameCore::Lua::IUnit::lGetMovementMovesRemaining	tests/c6/lua_unit.cpp exercise	implemented	Uses the owner movement roster. Q8 deltas use Args conversion. GetMovesRemaining returns the integer part.
+0x2ce2540	GameCore::Lua::IUnit::lGetFormationMovesRemaining	tests/c6/lua_unit.cpp exercise	implemented	Uses the owner movement roster. Q8 deltas use Args conversion. GetMovesRemaining returns the integer part.
+0x2ce2590	GameCore::Lua::IUnit::lGetAttacksRemaining	tests/c6/lua_unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
+0x2ce25c0	GameCore::Lua::IUnit::lGetFormationMaxMoves	tests/c6/lua_unit.cpp exercise	implemented	Uses the owner movement roster. Q8 deltas use Args conversion. GetMovesRemaining returns the integer part.
+0x2ce2680	GameCore::Lua::IUnit::lGetActionCharges	tests/c6/lua_unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
+0x2ce26f0	GameCore::Lua::IUnit::lGetMilitaryFormation	tests/c6/lua_unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
+0x2ce2720	GameCore::Lua::IUnit::lSetMilitaryFormation	tests/c6/lua_unit.cpp exercise	implemented	Existing CityTraining owner handles combat strength, reports and signals.
+0x2ce2a40	GameCore::Lua::IUnit::lGetAbility	tests/c6/lua_unit.cpp exercise	implemented	Cached scoped view over the bound live unit or experience component.
+0x2ce2ef0	GameCore::Lua::IUnit::lChangeMovesRemaining	tests/c6/lua_unit.cpp exercise	implemented	Uses the owner movement roster. Q8 deltas use Args conversion. GetMovesRemaining returns the integer part.
+0x2ce2f00	GameCore::Lua::IUnit::lSetActionCharges	tests/c6/lua_unit.cpp exercise	implemented	MethodWrapper on the live unit.
+0x2ce3b50	GameCore::Lua::IUnitAbility::lCanHaveAbility	tests/c6/lua_unit.cpp exercise	implemented	Number or hash resolved against grants. Existing owner ability events. GetAbilities fields from .rodata 0x2f049ea and 0x2f621a9.
+0x2ce3bb0	GameCore::Lua::IUnitAbility::lGetAbilities	tests/c6/lua_unit.cpp exercise	implemented	Number or hash resolved against grants. Existing owner ability events. GetAbilities fields from .rodata 0x2f049ea and 0x2f621a9.
+0x2ce3ce0	GameCore::Lua::IUnitAbility::lAddAbilityCount	tests/c6/lua_unit.cpp exercise	implemented	Number or hash resolved against grants. Existing owner ability events. GetAbilities fields from .rodata 0x2f049ea and 0x2f621a9.
+0x2ce3d30	GameCore::Lua::IUnitAbility::lRemoveAbilityCount	tests/c6/lua_unit.cpp exercise	implemented	Number or hash resolved against grants. Existing owner ability events. GetAbilities fields from .rodata 0x2f049ea and 0x2f621a9.
+0x2ce3d80	GameCore::Lua::IUnitAbility::lChangeAbilityCount	tests/c6/lua_unit.cpp exercise	implemented	Number or hash resolved against grants. Existing owner ability events. GetAbilities fields from .rodata 0x2f049ea and 0x2f621a9.
+0x2ce3df0	GameCore::Lua::IUnitAbility::lHasAbility	tests/c6/lua_unit.cpp exercise	implemented	Number or hash resolved against grants. Existing owner ability events. GetAbilities fields from .rodata 0x2f049ea and 0x2f621a9.
+0x2ce3e50	GameCore::Lua::IUnitAbility::lGetAbilityCount	tests/c6/lua_unit.cpp exercise	implemented	Number or hash resolved against grants. Existing owner ability events. GetAbilities fields from .rodata 0x2f049ea and 0x2f621a9.
+0x2ce4290	GameCore::Lua::IUnitExperience::lGetExperiencePoints	tests/c6/lua_unit.cpp exercise	implemented	Live experience view. MethodWrapper argument coercion. Existing promotion pool owns selection RNG and flags.
+0x2ce42a0	GameCore::Lua::IUnitExperience::lGetExperienceForNextLevel	tests/c6/lua_unit.cpp exercise	implemented	Live experience view. MethodWrapper argument coercion. Existing promotion pool owns selection RNG and flags.
+0x2ce42b0	GameCore::Lua::IUnitExperience::lChangeExperience	tests/c6/lua_unit.cpp exercise	implemented	Live experience view. MethodWrapper argument coercion. Existing promotion pool owns selection RNG and flags.
+0x2ce42c0	GameCore::Lua::IUnitExperience::lSetExperienceLocked	tests/c6/lua_unit.cpp exercise	implemented	Live experience view. MethodWrapper argument coercion. Existing promotion pool owns selection RNG and flags.
+0x2ce42d0	GameCore::Lua::IUnitExperience::lHasPromotion	tests/c6/lua_unit.cpp exercise	implemented	Live experience view. MethodWrapper argument coercion. Existing promotion pool owns selection RNG and flags.
+0x2ce42e0	GameCore::Lua::IUnitExperience::lSetPromotion	tests/c6/lua_unit.cpp exercise	implemented	Live experience view. MethodWrapper argument coercion. Existing promotion pool owns selection RNG and flags.
+0x2ce42f0	GameCore::Lua::IUnitExperience::lChangeStoredPromotions	tests/c6/lua_unit.cpp exercise	implemented	Live experience view. MethodWrapper argument coercion. Existing promotion pool owns selection RNG and flags.
+0x2ce4300	GameCore::Lua::IUnitExperience::lCanPromote	tests/c6/lua_unit.cpp exercise	implemented	Live experience view. MethodWrapper argument coercion. Existing promotion pool owns selection RNG and flags.
+0x2ce4b50	GameCore::Lua::IUnitManager::lRestoreMovement	tests/c6/lua_unit.cpp exercise	implemented	Uses live movement services and reports. No Lua result.
+0x2ce4b80	GameCore::Lua::IUnitManager::lRestoreMovementToFormation	tests/c6/lua_unit.cpp exercise	implemented	Uses live movement services and reports. No Lua result.
+0x2ce4c00	GameCore::Lua::IUnitManager::lChangeMovesRemaining	tests/c6/lua_unit.cpp exercise	implemented	Uses live movement services and reports. No Lua result.
+0x2ce4c50	GameCore::Lua::IUnitManager::lFinishMoves	tests/c6/lua_unit.cpp exercise	implemented	Uses live movement services and reports. No Lua result.
+0x2ce4c80	GameCore::Lua::IUnitManager::lMoveUnit	tests/c6/lua_unit.cpp exercise	implemented	Existing Rebase member and formation operations. Requires bound live movement manager. Test covers placement and same-plot move rejection.
+0x2ce4cf0	GameCore::Lua::IUnitManager::lPlaceUnit	tests/c6/lua_unit.cpp exercise	implemented	Existing Rebase member and formation operations. Requires bound live movement manager. Test covers placement and same-plot move rejection.
+0x2ce50b0	GameCore::Lua::IUnitManager::lKill	tests/c6/lua_unit.cpp exercise	implemented	Delayed or immediate lifetime removal, player -1. Scoped views are borrowed and expire on destruction.
+0x2ce51c0	GameCore::Lua::IUnitManager::lInitUnit	tests/c6/lua_unit.cpp exercise	implemented	Invalid player or missing allocation safely returns zero results. Actual grant allocation and placement. Signals initialization before pushing the live scoped unit.
+0x2ce52e0	GameCore::Lua::IUnitManager::lInitUnitValidAdjacentHex	tests/c6/lua_unit.cpp exercise	implemented	Invalid player or missing allocation safely returns zero results. Actual grant allocation and placement. Only status 2 signals and returns the incoming top. Failed search leaves allocation on the roster.
