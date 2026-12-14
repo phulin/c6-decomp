@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <optional>
 #include <span>
 #include <vector>
@@ -31,6 +32,20 @@ template<class Eras>
     if (first < 0 || second < 0 || std::size_t(first) >= eras.size()
         || std::size_t(second) >= eras.size()) return none;
     return eras[first].chronology >= eras[second].chronology ? first : second;
+}
+
+// The shared era rule uses the same collection indices across gameplay systems.
+template<class Eras>
+[[nodiscard]] Int GetNextEra(const Eras& eras, Int current) {
+    if (current < 0 || std::size_t(current) >= eras.size()) return current;
+    Int next = current, lowest = std::numeric_limits<Int>::max();
+    for (Int id = 0; std::size_t(id) < eras.size(); ++id) {
+        if (eras[id].chronology > eras[current].chronology && eras[id].chronology < lowest) {
+            lowest = eras[id].chronology;
+            next = id;
+        }
+    }
+    return next;
 }
 
 struct Era {

@@ -151,6 +151,7 @@ const HeroPlot* HeroBaseHandler::current(const Actor& actor) const {
 
 #include "GameCore/Unit/Commands/HeroKillWeakerUnit.hpp"
 #include "GameCore/Unit/Commands/HeroTransformUnit.hpp"
+#include "GameCore/Unit/Commands/HeroGrantRandomTechBoost.hpp"
 #include "GameCore/Unit/Commands/HeroGrantEnvoy.hpp"
 #include "GameCore/Unit/Commands/HeroForceLevyMilitary.hpp"
 #include "GameCore/Unit/Commands/HeroCompleteDistrict.hpp"
@@ -166,6 +167,7 @@ bool RegisterHeroCommand(Manager& registry, HeroCommands& state, Hash hash) {
     switch (hash) {
     case 0x19d6e65c: GameCore::Unit::Commands::HeroKillWeakerUnit::Register(registry, state); return true;
     case 0xa46efbb1: GameCore::Unit::Commands::HeroTransformUnit::Register(registry, state); return true;
+    case 0xa3acd12f: GameCore::Unit::Commands::HeroGrantRandomTechBoost::Register(registry, state); return true;
     case 0xbd267d77: GameCore::Unit::Commands::HeroGrantEnvoy::Register(registry, state); return true;
     case 0xe6a84cbe: GameCore::Unit::Commands::HeroForceLevyMilitary::Register(registry, state); return true;
     case 0xcc3352ac: GameCore::Unit::Commands::HeroCompleteDistrict::Register(registry, state); return true;

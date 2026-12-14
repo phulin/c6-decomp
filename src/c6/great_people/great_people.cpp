@@ -521,15 +521,7 @@ Int GreatPeople::GetLastEra() const {
 
 // Linux XP2 RVA 0x26add40
 Int GreatPeople::GetNextEra(Int era) const {
-    if (!valid(eras, era)) return era;
-    Int next = era, lowest = maximum;
-    for (Int id = 0; valid(eras, id); ++id) {
-        if (eras[id].chronology > eras[era].chronology && eras[id].chronology < lowest) {
-            lowest = eras[id].chronology;
-            next = id;
-        }
-    }
-    return next;
+    return great_people::GetNextEra(eras, era);
 }
 
 // Linux XP2 RVA 0x2be38b0

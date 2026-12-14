@@ -5,6 +5,7 @@
 #include "c6/dismissal_commands/dismissal_commands.hpp"
 #include "c6/harvest/harvest.hpp"
 #include "c6/heroes.hpp"
+#include "c6/quests/upkeep.hpp"
 #include "c6/influence/envoy_orders.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
 #include "construction_fixture.hpp"
@@ -19,7 +20,7 @@ namespace uc = unit_commands;
 namespace ops = skip_turn;
 using Unit = initialization::StartingUnit;
 using Hash = std::uint32_t;
-constexpr Hash kill = 0x19d6e65c, transform = 0xa46efbb1, envoy = 0xbd267d77, levy = 0xe6a84cbe,
+constexpr Hash kill = 0x19d6e65c, transform = 0xa46efbb1, boost = 0xa3acd12f, envoy = 0xbd267d77, levy = 0xe6a84cbe,
                complete = 0xcc3352ac, destroy = 0x55fbb654, restore = 0x5fb835b2, raid = 0x9b988476,
                inspire = 0x5ea3895f, area = 0x2b5d4664, create = 0xdfda903b;
 
@@ -96,7 +97,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
         hero->health.hero = true;
         hero->health.combat = 40;
         hero->action_charges = 3;
-        for (Hash hash : {kill, transform, envoy, levy, complete, destroy, restore, raid, inspire, area, create}) {
+        for (Hash hash : {kill, transform, boost, envoy, levy, complete, destroy, restore, raid, inspire, area, create}) {
             check(dynamic_cast<GameCore::Unit::Commands::HeroBaseHandler*>(registry.GetHandlerFromHash(hash)),
                   "bound native slot");
             heroes.commands.push_back({1, hash});
@@ -166,6 +167,89 @@ void lifecycle() {
     auto& handler = dynamic_cast<GameCore::Unit::Commands::HeroBaseHandler&>(*f.registry.GetHandlerFromHash(raid));
     check(handler.GetCurrentScaledValue(0, 203, false) == 405 &&
           handler.GetCurrentScaledValue(-1, 203, true) == 203, "era scaling and five-point rounding");
+}
+
+void random_tech() {
+    Fixture f;
+    using Boost = GameCore::Unit::Commands::HeroGrantRandomTechBoost;
+    constexpr Hash used = 0x75c9cf38;
+    const auto request = Boost::MakeRequest(f.registry);
+    check(request.runtime_id == 21 && !request.parameters && !request.from_user &&
+          dynamic_cast<Boost*>(f.registry.GetHandlerFromHash(boost)), "registered default boost request");
+    auto& own = f.cities.plots.at(f.neighbor(0)->index);
+    own.city = true;
+    own.owner = 0;
+    own.purchased = f.city.key;
+    f.defs.improvements = {{123}, {initialization::MakeHash("IMPROVEMENT_BARBARIAN_CAMP")}};
+    f.other(4).improvement = 0;
+    uc::Values empty;
+    check(!f.order(boost, nullptr, true) && f.order(boost, nullptr, false, true, &empty) &&
+          empty.strings.at(0x87150719) == std::vector<std::string_view>{"LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS"},
+          "own city and unrelated improvement are ineligible");
+    auto& foreign = f.cities.players[1].cities.try_emplace(17, WorkerCityID{1, 17},
+        f.grants.State(1).religion).first->second;
+    auto& site = f.cities.plots.at(f.neighbor(2)->index);
+    site.city = true;
+    site.owner = 1;
+    site.purchased = foreign.key;
+    auto& camp = f.other(1);
+    camp.improvement = 1;
+    camp.EditDynamicProperties()[used].Set(false);
+    f.techs.definitions.assign(7, {100});
+    f.techs.nodes = {{0}, {1}, {2}, {3}, {4}, {5}, {6}};
+    f.techs.boosts = {{0, 50}, {1, 50}, {2, 50}, {3, 50}, {4, 50}, {5, 50}};
+    f.techs.eras = {{5, {4, 1}}, {12, {2}}, {3, {0, 5, 6, 3}}};
+    f.game.players.at(0).era = 2;
+    auto& owner = f.grants.players.at(0);
+    research::PlayerTechs techs{f.techs};
+    influence::PlayerInfluence influence;
+    PlayerResources resources{f.defs.resources};
+    PlayerUpkeep upkeep{f.techs, techs, owner.treasury, f.culture, owner.culture, influence, resources};
+    f.game.players.at(0).upkeep = &upkeep;
+    ops::Manager operations{f.moving(*f.hero), f.hero->operations, nullptr, f.context, f};
+    uc::Actor actor{operations, *f.hero};
+    const auto& handler = dynamic_cast<const Boost&>(*f.registry.GetHandlerFromHash(boost));
+    check(handler.AnalyzePlotTarget(actor, *f.neighbor(0)) == 0x2dd33302 &&
+          handler.AnalyzePlotTarget(actor, *f.neighbor(1)) == 0x4e5bd999 &&
+          handler.AnalyzePlotTarget(actor, *f.neighbor(2)) == 0xda37b136, "native target results");
+    techs.acquired[5] = true;
+    f.gameplay.Initialize(1);
+    check(f.order(boost) && f.gameplay.calls == 0 &&
+          !foreign.GetDynamicProperties().FindVariant(used), "validation leaves flags and RNG alone");
+    // Seed 1 draws index 1 from [4, 1, 0, 3], then index 1 from [4, 0, 3].
+    const std::vector<bool> selected{true, true, false, false, false, false, false};
+    check(f.order(boost, nullptr, true) && f.gameplay.seed == 2524885223u && f.gameplay.calls == 2 &&
+          techs.boost_triggered == selected, "two draws in era collection order with stable removal");
+    for (int id = 0; id < 7; ++id)
+        check(techs.progress_q8[id] == (selected[id] ? 50 * 256 : 0), "live boost progress");
+    const auto marked = [](const auto& target) {
+        const auto* flag = target.GetDynamicProperties().FindVariant(used);
+        return flag && *flag;
+    };
+    check(marked(foreign) && marked(camp) &&
+          !f.city.GetDynamicProperties().FindVariant(used) && !f.other(2).GetDynamicProperties().FindVariant(used),
+          "foreign city and camp use distinct property owners");
+    check(f.hero->action_charges == 2 && !f.moving(*f.hero).remaining_q8 &&
+          f.events == std::vector<Hash>{0xb2176dc4, 0xfc7db95e}, "base costs without extra hero event");
+    f.moving(*f.hero).remaining_q8 = 512;
+    uc::Values blocked;
+    check(!f.order(boost, nullptr, true, false, &blocked) && f.hero->action_charges == 2 &&
+          blocked.strings.at(0x87150719) == std::vector<std::string_view>{
+              "LOC_UNITCOMMAND_FAILURE_HERO_USED_FEATURE", "LOC_UNITCOMMAND_FAILURE_HERO_USED_CITY"},
+          "repeated use reports failures in direction order");
+    f.other(3).improvement = f.other(5).improvement = 1;
+    techs.boost_triggered[4] = true;
+    uc::Values valid;
+    check(f.order(boost, nullptr, true, false, &valid) && valid.strings.empty() &&
+          techs.boost_triggered[3] && f.gameplay.seed == 662824084 && f.gameplay.calls == 3 &&
+          marked(f.other(3)) && marked(f.other(5)), "mark both camps even with one boost left");
+    f.moving(*f.hero).remaining_q8 = 512;
+    f.other(4).improvement = 1;
+    f.game.players.at(0).upkeep = nullptr;
+    owner.techs.Reset(f.techs);
+    owner.techs.boost_triggered.assign(7, true);
+    check(f.order(boost, nullptr, true) && f.gameplay.calls == 3 && !f.hero->action_charges &&
+          marked(f.other(4)), "empty pool still consumes target and charge");
 }
 
 void combat_targets() {
@@ -402,6 +486,7 @@ void levy_execution() {
 
 int main() {
     lifecycle();
+    random_tech();
     combat_targets();
     storm();
     allies();
