@@ -4656,6 +4656,23 @@ void test_hotseat_contexts() {
                   Globals::GetParameters() == &first.game.parameters &&
                   &GlobalAi::Get() == &first.game.GetGlobalAi() && GlobalAi::Get().IsInitialized() &&
                   first.processing() && !second.processing(), "separate live NPC contexts");
+            const auto* definitions = Globals::GetDefinitions();
+            GameCore::AI::Lists::Handler<String::Basic>& events = first.game.GetGlobalAi().GetCityEventHandler();
+            {
+                Simulation::GameSession nested;
+                for (auto line : {"setup 11 22 33", "city 9 1 0", "city 6 1 0", "hotseat-camps 9 6 1 3"})
+                    command(nested, line);
+                auto& ai = nested.game.GetGlobalAi();
+                check(ai.IsInitialized() && &ai.GetCityEventHandler() != &events &&
+                      Globals::GetContext() == bound && Globals::GetDefinitions() == definitions,
+                      "nested setup must isolate city events and restore definitions");
+            }
+            check(Globals::GetGame() == &first.game && Globals::GetContext() == bound &&
+                  Globals::GetDefinitions() == definitions && Globals::GetConfiguration() == &first.units().game.config &&
+                  Globals::GetParameters() == &first.game.parameters &&
+                  &first.game.GetGlobalAi().GetCityEventHandler() == &events && first.processing(),
+                  "nested teardown lost the active city event handler or rule bindings");
+            checkOwners(first);
             try {
                 command(second, "force 62");
                 check(false, "forced an autonomous owner");
