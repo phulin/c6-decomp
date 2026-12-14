@@ -89,7 +89,7 @@ def eastl_flags():
     return flags.read_text().splitlines()
 
 
-def compile_probe(source, include, *, literal=None, compiler=None, flags=()):
+def compile_probe(source, include, *, literal=None, compiler=None, flags=(), inspect_object=None):
     """Keep every section, instruction byte and relocation for exact caller comparisons."""
     work = ROOT / "target"
     work.mkdir(exist_ok=True)
@@ -99,6 +99,8 @@ def compile_probe(source, include, *, literal=None, compiler=None, flags=()):
                         "-fno-fast-math", "-ffp-contract=off", "-ffunction-sections",
                         *eastl_flags(), *flags, "-I", include, "-x", "c++", "-c", "-o", path, "-"],
                        input=source, text=True, check=True)
+        if inspect_object is not None:
+            inspect_object(path)
         dump = objdump(path, "-drwt", "-Mintel")
         require("file format elf64-x86-64" in dump, "unsupported compiler target")
         if literal is not None:

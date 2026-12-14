@@ -278,6 +278,46 @@ struct Probe final : AdjacentPlotRequirement {
     }
 };
 
+void adjacent_lifetimes() {
+    Fixture f;
+    f.mobile = true;
+    f.args.building = 0;
+    f.args.feature = 0;
+    auto& data = f.data;
+    auto release = [&]<class T>(std::unique_ptr<T> derived, auto&... signals) {
+        std::unique_ptr<SimpleRequirement> leaf = std::move(derived);
+        c6::test::CheckFreshRequirement(*leaf);
+        check(leaf->Initialize(f.params) && !f.moved.Empty() && (... && !signals.Empty()),
+              "adjacent requirement binds movement and leaf events");
+        leaf.reset();
+        check(f.moved.Empty() && (... && signals.Empty()), "virtual delete disconnects all plot events");
+    };
+    release(std::make_unique<PlotAdjacentToCoast>(data));
+    release(std::make_unique<PlotAdjacentToLake>(data));
+    release(std::make_unique<PlotAdjacentToMountain>(data));
+    release(std::make_unique<PlotAdjacentToNaturalWonder>(data));
+    release(std::make_unique<PlotAdjacentFeatureTypeMatches>(data), data.placed, data.removed);
+    release(std::make_unique<PlotAdjacentImprovementTypeMatches>(data),
+            data.constructed, data.destroyed, data.pillaged, data.repaired);
+    release(std::make_unique<PlotAdjacentResourceClassTypeMatches>(data), data.harvested);
+    release(std::make_unique<PlotAdjacentDistrictTypeMatches>(data),
+            data.district_constructed, data.district_destroyed);
+    release(std::make_unique<PlotAdjacentBuildingTypeMatches>(data),
+            data.building_constructed, data.building_destroyed, data.building_pillage);
+    release(std::make_unique<PlotAdjacentToWonder>(data),
+            data.building_constructed, data.building_destroyed, data.building_pillage);
+
+    c6::modifiers::RequirementSystem system;
+    check(data.Register(system, 55, PlotAdjacentToCoast::GetTypeName()), "register mobile coast check");
+    auto coast = system.leaf_types.at(55).create();
+    check(coast->Initialize(f.params) && !coast->IsMet(), "inland mobile subject");
+    f.other(0).terrain = 1;
+    f.moved.Emit();
+    check(coast->IsMet(), "movement reevaluates adjacent water");
+    coast.reset();
+    check(f.moved.Empty(), "factory ownership releases movement callback");
+}
+
 void adjacency() {
     Fixture f;
     Probe probe(f.data);
@@ -772,6 +812,7 @@ int main() try {
     physical();
     terrain_types();
     adjacency();
+    adjacent_lifetimes();
     features();
     resources();
     improvements();
@@ -784,41 +825,8 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x2434f90 AdjacentPlotRequirement::~AdjacentPlotRequirement
-// XP2 test 0x2539b20 AdjacentPlotRequirement::AdjacentPlotRequirement
-
-// XP2 test 0x238a0d0 PlotAdjacentBuildingTypeMatches::~PlotAdjacentBuildingTypeMatches
-// XP2 test 0x238a180 PlotAdjacentBuildingTypeMatches::~PlotAdjacentBuildingTypeMatches
-
-// XP2 test 0x23c4910 PlotAdjacentDistrictTypeMatches::~PlotAdjacentDistrictTypeMatches
-// XP2 test 0x23c4990 PlotAdjacentDistrictTypeMatches::~PlotAdjacentDistrictTypeMatches
-
-// XP2 test 0x238a440 PlotAdjacentFeatureTypeMatches::~PlotAdjacentFeatureTypeMatches
-// XP2 test 0x238a4c0 PlotAdjacentFeatureTypeMatches::~PlotAdjacentFeatureTypeMatches
-
-// XP2 test 0x238b830 PlotAdjacentImprovementTypeMatches::~PlotAdjacentImprovementTypeMatches
-// XP2 test 0x238b900 PlotAdjacentImprovementTypeMatches::~PlotAdjacentImprovementTypeMatches
-
-// XP2 test 0x238bb40 PlotAdjacentResourceClassTypeMatches::~PlotAdjacentResourceClassTypeMatches
-// XP2 test 0x238bbb0 PlotAdjacentResourceClassTypeMatches::~PlotAdjacentResourceClassTypeMatches
-
-// XP2 test 0x2435380 PlotAdjacentToCoast::~PlotAdjacentToCoast
-// XP2 test 0x253d4e0 PlotAdjacentToCoast::PlotAdjacentToCoast
-
-// XP2 test 0x24353a0 PlotAdjacentToLake::~PlotAdjacentToLake
-// XP2 test 0x253dcd0 PlotAdjacentToLake::PlotAdjacentToLake
-
-// XP2 test 0x24353c0 PlotAdjacentToMountain::~PlotAdjacentToMountain
-// XP2 test 0x253e4c0 PlotAdjacentToMountain::PlotAdjacentToMountain
-
-// XP2 test 0x24353e0 PlotAdjacentToNaturalWonder::~PlotAdjacentToNaturalWonder
-// XP2 test 0x253ecb0 PlotAdjacentToNaturalWonder::PlotAdjacentToNaturalWonder
-
 // XP2 test 0x2435400 PlotAdjacentToRiver::~PlotAdjacentToRiver
 // XP2 test 0x253fcb0 PlotAdjacentToRiver::PlotAdjacentToRiver
-
-// XP2 test 0x238c540 PlotAdjacentToWonder::~PlotAdjacentToWonder
-// XP2 test 0x238c5f0 PlotAdjacentToWonder::~PlotAdjacentToWonder
 
 // XP2 test 0x2435420 PlotDistrictIsDefended::~PlotDistrictIsDefended
 // XP2 test 0x2541510 PlotDistrictIsDefended::PlotDistrictIsDefended

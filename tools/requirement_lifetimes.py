@@ -21,14 +21,14 @@ def vtable(owner):
     return "_ZTV" + symbol(owner, "C2")[2:-4] + "E"
 
 
-def constructor(code, owner, base, pc, plt, slot):
+def constructor(code, owner, base, pc, plt, slot, *, arguments="v"):
     # Resolve the GOT load as well as the direct base constructor call.
     body = list(code)
     data, instruction = body[3]
     require(data == bytes.fromhex("488b0500000000") and
             instruction.endswith(" c: R_X86_64_REX_GOTPCRELX " + vtable(owner) + "-0x4"), owner)
     body[3] = (data[:3] + (slot - pc - 16).to_bytes(4, "little", signed=True), "")
-    return relocated_body(body, {symbol(base, "C2"): plt - pc})
+    return relocated_body(body, {symbol(base, "C2")[:-1] + arguments: plt - pc})
 
 
 def check():

@@ -21,40 +21,41 @@
 
 namespace c6::requirements {
 
-PlotLeaf::~PlotLeaf() {
+PlotLeaf::~PlotLeaf() { DisconnectFeature(); }
+
+void PlotBindings::DisconnectFeature() {
     if (placed_) placed_();
     if (removed_) removed_();
 }
 
-PlotArguments PlotLeaf::Arguments(const Parameters& p) const {
+PlotArguments PlotBindings::Arguments(const Parameters& p) const {
     return data_.arguments ? data_.arguments(p) : PlotArguments{};
 }
 
-const plot_yield::Plot& PlotLeaf::Tile(const Plot& plot) const {
+const plot_yield::Plot& PlotBindings::Tile(const Plot& plot) const {
     return data_.terrain.world.build.yields.plots.at(plot.index);
 }
 
-const plot_yield::Definitions& PlotLeaf::Definitions() const {
+const plot_yield::Definitions& PlotBindings::Definitions() const {
     return data_.terrain.world.build.yields.defs;
 }
 
-bool PlotLeaf::Shallow(const Plot& plot) const {
+bool PlotBindings::Shallow(const Plot& plot) const {
     const auto& tile = Tile(plot);
     return tile.IsWater(Definitions()) && data_.terrain.land.shallow_terrains.contains(tile.GetTerrainType());
 }
 
-bool PlotLeaf::MutableFeature(Int feature) const {
+bool PlotBindings::MutableFeature(Int feature) const {
     const auto& rows = Definitions().features;
     return Hash(feature) >= rows.size() || !rows[feature].natural_wonder;
 }
 
-State PlotLeaf::AdjacentState(bool match) const {
-    return IsFixedPlot() ? (match ? AlwaysMet : NeverMet) : (match ? Met : NotMet);
+static State AdjacentState(bool fixed, bool match) {
+    return fixed ? (match ? AlwaysMet : NeverMet) : (match ? Met : NotMet);
 }
 
-void PlotLeaf::WatchFeature(Signal<const Plot*, Int>::Callback callback) {
-    if (placed_) placed_();
-    if (removed_) removed_();
+void PlotBindings::WatchFeature(Signal<const Plot*, Int>::Callback callback) {
+    DisconnectFeature();
     placed_ = data_.placed.Subscribe(callback);
     removed_ = data_.removed.Subscribe(std::move(callback));
 }
@@ -249,7 +250,7 @@ std::string_view PlotAdjacentToCoast::GetTypeName() { return "REQUIREMENT_PLOT_A
 
 // Linux XP2 RVA 0x238bc70
 State PlotAdjacentToCoast::TestAdjacentPlot(const Plot*, const Plot* plot) {
-    return AdjacentState(plot && Shallow(*plot));
+    return AdjacentState(IsFixedPlot(), plot && Shallow(*plot));
 }
 
 // Linux XP2 RVA 0x238bcb0
@@ -257,7 +258,7 @@ std::string_view PlotAdjacentToLake::GetTypeName() { return "REQUIREMENT_PLOT_AD
 
 // Linux XP2 RVA 0x238bcd0
 State PlotAdjacentToLake::TestAdjacentPlot(const Plot*, const Plot* plot) {
-    return AdjacentState(plot && data_.terrain.land.IsLake(*plot));
+    return AdjacentState(IsFixedPlot(), plot && data_.terrain.land.IsLake(*plot));
 }
 
 // Linux XP2 RVA 0x238bd10
@@ -265,7 +266,7 @@ std::string_view PlotAdjacentToMountain::GetTypeName() { return "REQUIREMENT_PLO
 
 // Linux XP2 RVA 0x238bd30
 State PlotAdjacentToMountain::TestAdjacentPlot(const Plot*, const Plot* plot) {
-    return AdjacentState(plot && stats::IsMountain(Tile(*plot)));
+    return AdjacentState(IsFixedPlot(), plot && stats::IsMountain(Tile(*plot)));
 }
 
 // Linux XP2 RVA 0x238bd70
@@ -273,7 +274,7 @@ std::string_view PlotAdjacentToNaturalWonder::GetTypeName() { return "REQUIREMEN
 
 // Linux XP2 RVA 0x238bd90
 State PlotAdjacentToNaturalWonder::TestAdjacentPlot(const Plot*, const Plot* plot) {
-    return AdjacentState(plot && Tile(*plot).IsNaturalWonder(Definitions()));
+    return AdjacentState(IsFixedPlot(), plot && Tile(*plot).IsNaturalWonder(Definitions()));
 }
 
 // Linux XP2 RVA 0x238c2f0
@@ -281,7 +282,7 @@ std::string_view PlotAdjacentToRiver::GetTypeName() { return "REQUIREMENT_PLOT_A
 
 // Linux XP2 RVA 0x238c310
 State PlotAdjacentToRiver::TestPlot(const Plot* plot) {
-    return AdjacentState(plot && plot_views::Instance{data_.terrain, *plot}.IsRiver());
+    return AdjacentState(IsFixedPlot(), plot && plot_views::Instance{data_.terrain, *plot}.IsRiver());
 }
 
 // Linux XP2 RVA 0x238cc50
@@ -502,7 +503,7 @@ void PlotSubscriptions::Improvements(PlotConditions& data,
     handles.push_back(data.repaired.Subscribe(repaired ? std::move(repaired) : std::move(pillaged)));
 }
 
-const plot_yield::Resource* PlotLeaf::ResourceAt(const Plot* plot) const {
+const plot_yield::Resource* PlotBindings::ResourceAt(const Plot* plot) const {
     if (!plot) return nullptr;
     const auto resource = Hash(GrowthPlots::GetResourceType(Tile(*plot)));
     const auto& rows = Definitions().resources;
@@ -844,17 +845,17 @@ void PlotImprovedResourceClassTypeMatches::OnTileResourceVisiblityChanged(Int pl
     RefreshPlayer(player);
 }
 
-const DistrictWork* PlotLeaf::DistrictAt(const Plot* plot) const {
+const DistrictWork* PlotBindings::DistrictAt(const Plot* plot) const {
     const auto* state = plot ? Tile(*plot).district : nullptr;
     return state ? state->instance : nullptr;
 }
 
-const DistrictRules& PlotLeaf::Districts() const {
+const DistrictRules& PlotBindings::Districts() const {
     static const DistrictRules defaults{};
     return data_.district_rules ? *data_.district_rules : defaults;
 }
 
-void PlotLeaf::WatchDistricts(bool functioning, Signal<const DistrictWork&>::Callback constructed,
+void PlotBindings::WatchDistricts(bool functioning, Signal<const DistrictWork&>::Callback constructed,
                               Signal<const DistrictWork&>::Callback changed) {
     events_.Clear();
     events_.handles.push_back(data_.district_constructed.Subscribe(std::move(constructed)));
@@ -875,9 +876,9 @@ void PlotLeaf::RefreshDistrict(const DistrictWork& district) {
     }
 }
 
-void PlotLeaf::RefreshWonder(Int owner, Int building) {
+void PlotBindings::RefreshWonder(SimpleRequirement& leaf, Int owner, Int building) {
     if (data_.terrain.land.definitions.contains(building) && data_.city_owner &&
-        owner != -1 && data_.city_owner(GetSubject()) == owner) Invalidate();
+        owner != -1 && data_.city_owner(leaf.GetSubject()) == owner) leaf.Invalidate();
 }
 
 // Linux XP2 RVA 0x2389e60
@@ -942,17 +943,17 @@ State PlotAdjacentToWonder::TestAdjacentPlot(const Plot* center, const Plot* plo
 
 // Linux XP2 RVA 0x238c680
 void PlotAdjacentToWonder::OnBuildingConstructed(Int owner, Int building) {
-    RefreshWonder(owner, building);
+    RefreshWonder(*this, owner, building);
 }
 
 // Linux XP2 RVA 0x238c700
 void PlotAdjacentToWonder::OnBuildingDestroyed(Int owner, Int building) {
-    RefreshWonder(owner, building);
+    RefreshWonder(*this, owner, building);
 }
 
 // Linux XP2 RVA 0x238c780
 void PlotAdjacentToWonder::OnBuildingPillageChanged(Int owner, Int building) {
-    RefreshWonder(owner, building);
+    RefreshWonder(*this, owner, building);
 }
 
 // Linux XP2 RVA 0x238cbe0
@@ -1238,33 +1239,24 @@ State PlotWonderEra::TestPlot(const Plot* plot) {
 
 // Linux XP2 RVA 0x2390d00
 void PlotWonderEra::OnBuildingConstructed(Int owner, Int building) {
-    RefreshWonder(owner, building);
+    RefreshWonder(*this, owner, building);
 }
 
 // Linux XP2 RVA 0x2390d80
 void PlotWonderEra::OnBuildingDestroyed(Int owner, Int building) {
-    RefreshWonder(owner, building);
+    RefreshWonder(*this, owner, building);
 }
 
 // Linux XP2 RVA 0x2390e00
 void PlotWonderEra::OnBuildingPillageChanged(Int owner, Int building) {
-    RefreshWonder(owner, building);
+    RefreshWonder(*this, owner, building);
 }
 
-} // namespace c6::requirements
+// Linux XP2 RVA 0x2434f90
+AdjacentPlotRequirement::~AdjacentPlotRequirement() = default;
 
-namespace c6::requirements {
-
-// XP2 pending 0x2434f90
-void AdjacentPlotRequirement::Destruct() {
-    /* XP2 assembly
-    0x2434f90: ud2
-    */
-    ::xp2::unimplemented(0x2434f90);
-}
-
-// XP2 pending 0x2539b20
-void AdjacentPlotRequirement::Construct() {
+// Linux XP2 RVA 0x2539b20
+AdjacentPlotRequirement::AdjacentPlotRequirement(PlotConditions& data) : PlotRequirement(data.subject), PlotBindings(data) {
     /* XP2 assembly
     0x2539b20: push   rbx
     0x2539b21: mov    rbx,rdi
@@ -1275,7 +1267,6 @@ void AdjacentPlotRequirement::Construct() {
     0x2539b37: pop    rbx
     0x2539b38: ret
     */
-    ::xp2::unimplemented(0x2539b20);
 }
 
 } // namespace c6::requirements
@@ -1291,9 +1282,9 @@ void PlotAdjacentBuildingTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x238a0d0
-// XP2 pending 0x238a180
-void PlotAdjacentBuildingTypeMatches::Destruct() {
+// Linux XP2 RVA 0x238a180
+// Linux XP2 RVA 0x238a0d0
+PlotAdjacentBuildingTypeMatches::~PlotAdjacentBuildingTypeMatches() {
     /* XP2 assembly
     0x238a0d0: push   r15
     0x238a0d2: push   r14
@@ -1338,15 +1329,7 @@ void PlotAdjacentBuildingTypeMatches::Destruct() {
     0x238a172: mov    rdi,rbx
     0x238a175: call   1fcd1f0 <__clang_call_terminate>
     */
-    /* XP2 assembly
-    0x238a180: push   rbx
-    0x238a181: mov    rbx,rdi
-    0x238a184: call   1f8e6c0 <GameEffects::Requirements::PlotAdjacentBuildingTypeMatches::~PlotAdjacentBuildingTypeMatches()@plt>
-    0x238a189: mov    rdi,rbx
-    0x238a18c: pop    rbx
-    0x238a18d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x238a0d0);
+    events_.Clear();
 }
 
 } // namespace c6::requirements
@@ -1356,9 +1339,9 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x23c4770
 void PlotAdjacentDistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x23c4910
-// XP2 pending 0x23c4990
-void PlotAdjacentDistrictTypeMatches::Destruct() {
+// Linux XP2 RVA 0x23c4990
+// Linux XP2 RVA 0x23c4910
+PlotAdjacentDistrictTypeMatches::~PlotAdjacentDistrictTypeMatches() {
     /* XP2 assembly
     0x23c4910: push   r15
     0x23c4912: push   r14
@@ -1392,15 +1375,7 @@ void PlotAdjacentDistrictTypeMatches::Destruct() {
     0x23c4980: mov    rdi,rbx
     0x23c4983: call   1fcd1f0 <__clang_call_terminate>
     */
-    /* XP2 assembly
-    0x23c4990: push   rbx
-    0x23c4991: mov    rbx,rdi
-    0x23c4994: call   1eb65a0 <GameEffects::Requirements::PlotAdjacentDistrictTypeMatches::~PlotAdjacentDistrictTypeMatches()@plt>
-    0x23c4999: mov    rdi,rbx
-    0x23c499c: pop    rbx
-    0x23c499d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23c4910);
+    events_.Clear();
 }
 
 } // namespace c6::requirements
@@ -1410,9 +1385,9 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238a280
 void PlotAdjacentFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x238a440
-// XP2 pending 0x238a4c0
-void PlotAdjacentFeatureTypeMatches::Destruct() {
+// Linux XP2 RVA 0x238a4c0
+// Linux XP2 RVA 0x238a440
+PlotAdjacentFeatureTypeMatches::~PlotAdjacentFeatureTypeMatches() {
     /* XP2 assembly
     0x238a440: push   r15
     0x238a442: push   r14
@@ -1446,15 +1421,7 @@ void PlotAdjacentFeatureTypeMatches::Destruct() {
     0x238a4b0: mov    rdi,rbx
     0x238a4b3: call   1fcd1f0 <__clang_call_terminate>
     */
-    /* XP2 assembly
-    0x238a4c0: push   rbx
-    0x238a4c1: mov    rbx,rdi
-    0x238a4c4: call   1e5d590 <GameEffects::Requirements::PlotAdjacentFeatureTypeMatches::~PlotAdjacentFeatureTypeMatches()@plt>
-    0x238a4c9: mov    rdi,rbx
-    0x238a4cc: pop    rbx
-    0x238a4cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x238a440);
+    DisconnectFeature();
 }
 
 } // namespace c6::requirements
@@ -1464,9 +1431,9 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238b5a0
 void PlotAdjacentImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x238b830
-// XP2 pending 0x238b900
-void PlotAdjacentImprovementTypeMatches::Destruct() {
+// Linux XP2 RVA 0x238b900
+// Linux XP2 RVA 0x238b830
+PlotAdjacentImprovementTypeMatches::~PlotAdjacentImprovementTypeMatches() {
     /* XP2 assembly
     0x238b830: push   r15
     0x238b832: push   r14
@@ -1518,15 +1485,7 @@ void PlotAdjacentImprovementTypeMatches::Destruct() {
     0x238b8ef: mov    rdi,rbx
     0x238b8f2: call   1fcd1f0 <__clang_call_terminate>
     */
-    /* XP2 assembly
-    0x238b900: push   rbx
-    0x238b901: mov    rbx,rdi
-    0x238b904: call   1e3df50 <GameEffects::Requirements::PlotAdjacentImprovementTypeMatches::~PlotAdjacentImprovementTypeMatches()@plt>
-    0x238b909: mov    rdi,rbx
-    0x238b90c: pop    rbx
-    0x238b90d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x238b830);
+    events_.Clear();
 }
 
 } // namespace c6::requirements
@@ -1536,9 +1495,9 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238b990
 void PlotAdjacentResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x238bb40
-// XP2 pending 0x238bbb0
-void PlotAdjacentResourceClassTypeMatches::Destruct() {
+// Linux XP2 RVA 0x238bbb0
+// Linux XP2 RVA 0x238bb40
+PlotAdjacentResourceClassTypeMatches::~PlotAdjacentResourceClassTypeMatches() {
     /* XP2 assembly
     0x238bb40: push   r15
     0x238bb42: push   r14
@@ -1569,15 +1528,7 @@ void PlotAdjacentResourceClassTypeMatches::Destruct() {
     0x238bba5: mov    rdi,r15
     0x238bba8: call   1fcd1f0 <__clang_call_terminate>
     */
-    /* XP2 assembly
-    0x238bbb0: push   rbx
-    0x238bbb1: mov    rbx,rdi
-    0x238bbb4: call   1f1f020 <GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches::~PlotAdjacentResourceClassTypeMatches()@plt>
-    0x238bbb9: mov    rdi,rbx
-    0x238bbbc: pop    rbx
-    0x238bbbd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x238bb40);
+    events_.Clear();
 }
 
 } // namespace c6::requirements
@@ -1587,33 +1538,11 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238bc60
 void PlotAdjacentToCoast::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435380
-void PlotAdjacentToCoast::Destruct() {
-    /* XP2 assembly
-    0x2435380: push   rbx
-    0x2435381: mov    rbx,rdi
-    0x2435384: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x2435389: mov    rdi,rbx
-    0x243538c: pop    rbx
-    0x243538d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435380);
-}
+// Linux XP2 RVA 0x2435380
+PlotAdjacentToCoast::~PlotAdjacentToCoast() = default;
 
-// XP2 pending 0x253d4e0
-void PlotAdjacentToCoast::Construct() {
-    /* XP2 assembly
-    0x253d4e0: push   rbx
-    0x253d4e1: mov    rbx,rdi
-    0x253d4e4: call   1e55470 <GameEffects::Requirements::AdjacentPlotRequirement::AdjacentPlotRequirement()@plt>
-    0x253d4e9: mov    rax,QWORD PTR [rip+0x15cf3f8]        # 3b0c8e8 <vtable for GameEffects::Requirements::PlotAdjacentToCoast+0xbf230>
-    0x253d4f0: add    rax,0x10
-    0x253d4f4: mov    QWORD PTR [rbx],rax
-    0x253d4f7: pop    rbx
-    0x253d4f8: ret
-    */
-    ::xp2::unimplemented(0x253d4e0);
-}
+// Linux XP2 RVA 0x253d4e0
+PlotAdjacentToCoast::PlotAdjacentToCoast(PlotConditions& data) : AdjacentPlotRequirement(data) {}
 
 } // namespace c6::requirements
 
@@ -1622,33 +1551,11 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238bcc0
 void PlotAdjacentToLake::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24353a0
-void PlotAdjacentToLake::Destruct() {
-    /* XP2 assembly
-    0x24353a0: push   rbx
-    0x24353a1: mov    rbx,rdi
-    0x24353a4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x24353a9: mov    rdi,rbx
-    0x24353ac: pop    rbx
-    0x24353ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24353a0);
-}
+// Linux XP2 RVA 0x24353a0
+PlotAdjacentToLake::~PlotAdjacentToLake() = default;
 
-// XP2 pending 0x253dcd0
-void PlotAdjacentToLake::Construct() {
-    /* XP2 assembly
-    0x253dcd0: push   rbx
-    0x253dcd1: mov    rbx,rdi
-    0x253dcd4: call   1e55470 <GameEffects::Requirements::AdjacentPlotRequirement::AdjacentPlotRequirement()@plt>
-    0x253dcd9: mov    rax,QWORD PTR [rip+0x15dcd70]        # 3b1aa50 <vtable for GameEffects::Requirements::PlotAdjacentToLake+0xcd288>
-    0x253dce0: add    rax,0x10
-    0x253dce4: mov    QWORD PTR [rbx],rax
-    0x253dce7: pop    rbx
-    0x253dce8: ret
-    */
-    ::xp2::unimplemented(0x253dcd0);
-}
+// Linux XP2 RVA 0x253dcd0
+PlotAdjacentToLake::PlotAdjacentToLake(PlotConditions& data) : AdjacentPlotRequirement(data) {}
 
 } // namespace c6::requirements
 
@@ -1657,33 +1564,11 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238bd20
 void PlotAdjacentToMountain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24353c0
-void PlotAdjacentToMountain::Destruct() {
-    /* XP2 assembly
-    0x24353c0: push   rbx
-    0x24353c1: mov    rbx,rdi
-    0x24353c4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x24353c9: mov    rdi,rbx
-    0x24353cc: pop    rbx
-    0x24353cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24353c0);
-}
+// Linux XP2 RVA 0x24353c0
+PlotAdjacentToMountain::~PlotAdjacentToMountain() = default;
 
-// XP2 pending 0x253e4c0
-void PlotAdjacentToMountain::Construct() {
-    /* XP2 assembly
-    0x253e4c0: push   rbx
-    0x253e4c1: mov    rbx,rdi
-    0x253e4c4: call   1e55470 <GameEffects::Requirements::AdjacentPlotRequirement::AdjacentPlotRequirement()@plt>
-    0x253e4c9: mov    rax,QWORD PTR [rip+0x15d8dc8]        # 3b17298 <vtable for GameEffects::Requirements::PlotAdjacentToMountain+0xc99c0>
-    0x253e4d0: add    rax,0x10
-    0x253e4d4: mov    QWORD PTR [rbx],rax
-    0x253e4d7: pop    rbx
-    0x253e4d8: ret
-    */
-    ::xp2::unimplemented(0x253e4c0);
-}
+// Linux XP2 RVA 0x253e4c0
+PlotAdjacentToMountain::PlotAdjacentToMountain(PlotConditions& data) : AdjacentPlotRequirement(data) {}
 
 } // namespace c6::requirements
 
@@ -1692,33 +1577,11 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238bd80
 void PlotAdjacentToNaturalWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24353e0
-void PlotAdjacentToNaturalWonder::Destruct() {
-    /* XP2 assembly
-    0x24353e0: push   rbx
-    0x24353e1: mov    rbx,rdi
-    0x24353e4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x24353e9: mov    rdi,rbx
-    0x24353ec: pop    rbx
-    0x24353ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24353e0);
-}
+// Linux XP2 RVA 0x24353e0
+PlotAdjacentToNaturalWonder::~PlotAdjacentToNaturalWonder() = default;
 
-// XP2 pending 0x253ecb0
-void PlotAdjacentToNaturalWonder::Construct() {
-    /* XP2 assembly
-    0x253ecb0: push   rbx
-    0x253ecb1: mov    rbx,rdi
-    0x253ecb4: call   1e55470 <GameEffects::Requirements::AdjacentPlotRequirement::AdjacentPlotRequirement()@plt>
-    0x253ecb9: mov    rax,QWORD PTR [rip+0x15d2900]        # 3b115c0 <vtable for GameEffects::Requirements::PlotAdjacentToNaturalWonder+0xc3bd8>
-    0x253ecc0: add    rax,0x10
-    0x253ecc4: mov    QWORD PTR [rbx],rax
-    0x253ecc7: pop    rbx
-    0x253ecc8: ret
-    */
-    ::xp2::unimplemented(0x253ecb0);
-}
+// Linux XP2 RVA 0x253ecb0
+PlotAdjacentToNaturalWonder::PlotAdjacentToNaturalWonder(PlotConditions& data) : AdjacentPlotRequirement(data) {}
 
 } // namespace c6::requirements
 
@@ -1762,9 +1625,9 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238c360
 void PlotAdjacentToWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x238c540
-// XP2 pending 0x238c5f0
-void PlotAdjacentToWonder::Destruct() {
+// Linux XP2 RVA 0x238c5f0
+// Linux XP2 RVA 0x238c540
+PlotAdjacentToWonder::~PlotAdjacentToWonder() {
     /* XP2 assembly
     0x238c540: push   r15
     0x238c542: push   r14
@@ -1809,15 +1672,7 @@ void PlotAdjacentToWonder::Destruct() {
     0x238c5e2: mov    rdi,rbx
     0x238c5e5: call   1fcd1f0 <__clang_call_terminate>
     */
-    /* XP2 assembly
-    0x238c5f0: push   rbx
-    0x238c5f1: mov    rbx,rdi
-    0x238c5f4: call   1f2ccd0 <GameEffects::Requirements::PlotAdjacentToWonder::~PlotAdjacentToWonder()@plt>
-    0x238c5f9: mov    rdi,rbx
-    0x238c5fc: pop    rbx
-    0x238c5fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x238c540);
+    events_.Clear();
 }
 
 } // namespace c6::requirements

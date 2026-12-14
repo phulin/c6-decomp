@@ -88,11 +88,10 @@ struct PlotSubscriptions {
         Signal<const Map::Plot*, std::int32_t>::Callback repaired = {});
 };
 
-class PlotLeaf : public appeal::PlotRequirement {
-public:
-    explicit PlotLeaf(PlotConditions& data) : PlotRequirement(data.subject), data_(data) {}
-    ~PlotLeaf() override;
+// Shared simulator bindings carry no virtual slots in the requirement hierarchy.
+class PlotBindings {
 protected:
+    explicit PlotBindings(PlotConditions& data) : data_(data) {}
     using Plot = Map::Plot;
     using Int = std::int32_t;
     using Hash = std::uint32_t;
@@ -102,41 +101,44 @@ protected:
     const plot_yield::Definitions& Definitions() const;
     bool Shallow(const Plot&) const;
     bool MutableFeature(Int feature) const;
-    State AdjacentState(bool) const;
+    void DisconnectFeature();
     void WatchFeature(Signal<const Plot*, Int>::Callback callback);
     Unsubscribe placed_{}, removed_{};
     PlotSubscriptions events_{};
     const plot_yield::Resource* ResourceAt(const Plot*) const;
-    void RefreshPlot(const Plot*);
-    void RefreshPlayer(Int);
     const DistrictWork* DistrictAt(const Plot*) const;
     const DistrictRules& Districts() const;
-    void RefreshDistrict(const DistrictWork&);
     void WatchDistricts(bool functioning, Signal<const DistrictWork&>::Callback constructed,
                         Signal<const DistrictWork&>::Callback changed);
-    void RefreshWonder(Int owner, Int building);
+    void RefreshWonder(SimpleRequirement&, Int owner, Int building);
 };
 
-class AdjacentPlotRequirement : public PlotLeaf {
+class PlotLeaf : public appeal::PlotRequirement, protected PlotBindings {
 public:
-    using PlotLeaf::PlotLeaf;
+    explicit PlotLeaf(PlotConditions& data) : PlotRequirement(data.subject), PlotBindings(data) {}
+    ~PlotLeaf() override;
+protected:
+    void RefreshPlot(const Plot*);
+    void RefreshPlayer(Int);
+    void RefreshDistrict(const DistrictWork&);
+};
+
+class AdjacentPlotRequirement : public appeal::PlotRequirement, protected PlotBindings {
+public:
+    explicit AdjacentPlotRequirement(PlotConditions&);
+    ~AdjacentPlotRequirement() override;
     bool PlotRequirement_OnInitialize(const Parameters&) override;
     virtual bool AdjacentPlotRequirement_OnInitialize(const Parameters&);
     State TestPlot(const Plot*) override;
     virtual State TestAdjacentPlot(const Plot* center, const Plot* neighbor) = 0;
 private:
     std::uint8_t minimum_ = 1, maximum_ = 1;
-
-public:
-    // XP2 declaration 0x2434f90
-    void Destruct();
-    // XP2 declaration 0x2539b20
-    static void Construct();
 };
 
 struct PlotAdjacentFeatureTypeMatches final : AdjacentPlotRequirement {
     // Linux XP2 RVA 0x253a360
     explicit PlotAdjacentFeatureTypeMatches(PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    ~PlotAdjacentFeatureTypeMatches() override;
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
     void OnFeaturePlacedOrRemoved(Int feature);
@@ -147,61 +149,46 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238a440
-    // XP2 declaration 0x238a4c0
-    void Destruct();
 };
 
 struct PlotAdjacentToCoast final : AdjacentPlotRequirement {
-    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    explicit PlotAdjacentToCoast(PlotConditions&);
+    ~PlotAdjacentToCoast() override;
     static std::string_view GetTypeName();
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435380
-    void Destruct();
-    // XP2 declaration 0x253d4e0
-    static void Construct();
 };
 
 struct PlotAdjacentToLake final : AdjacentPlotRequirement {
-    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    explicit PlotAdjacentToLake(PlotConditions&);
+    ~PlotAdjacentToLake() override;
     static std::string_view GetTypeName();
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24353a0
-    void Destruct();
-    // XP2 declaration 0x253dcd0
-    static void Construct();
 };
 
 struct PlotAdjacentToMountain final : AdjacentPlotRequirement {
-    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    explicit PlotAdjacentToMountain(PlotConditions&);
+    ~PlotAdjacentToMountain() override;
     static std::string_view GetTypeName();
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24353c0
-    void Destruct();
-    // XP2 declaration 0x253e4c0
-    static void Construct();
 };
 
 struct PlotAdjacentToNaturalWonder final : AdjacentPlotRequirement {
-    using AdjacentPlotRequirement::AdjacentPlotRequirement;
+    explicit PlotAdjacentToNaturalWonder(PlotConditions&);
+    ~PlotAdjacentToNaturalWonder() override;
     static std::string_view GetTypeName();
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24353e0
-    void Destruct();
-    // XP2 declaration 0x253ecb0
-    static void Construct();
 };
 
 struct PlotAdjacentToRiver final : PlotLeaf {
@@ -406,6 +393,7 @@ public:
 struct PlotAdjacentImprovementTypeMatches final : AdjacentPlotRequirement {
     // Linux XP2 RVA 0x253c220
     explicit PlotAdjacentImprovementTypeMatches(PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    ~PlotAdjacentImprovementTypeMatches() override;
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
@@ -415,14 +403,12 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238b830
-    // XP2 declaration 0x238b900
-    void Destruct();
 };
 
 struct PlotAdjacentResourceClassTypeMatches final : AdjacentPlotRequirement {
     // Linux XP2 RVA 0x253caa0
     explicit PlotAdjacentResourceClassTypeMatches(PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    ~PlotAdjacentResourceClassTypeMatches() override;
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
@@ -432,9 +418,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238bb40
-    // XP2 declaration 0x238bbb0
-    void Destruct();
 };
 
 struct PlotHasAnyImprovement final : PlotLeaf {
@@ -578,6 +561,7 @@ public:
 struct PlotAdjacentBuildingTypeMatches final : AdjacentPlotRequirement {
     // Linux XP2 RVA 0x2539a90
     explicit PlotAdjacentBuildingTypeMatches(PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    ~PlotAdjacentBuildingTypeMatches() override;
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
@@ -587,14 +571,12 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238a0d0
-    // XP2 declaration 0x238a180
-    void Destruct();
 };
 
 struct PlotAdjacentToWonder final : AdjacentPlotRequirement {
     // Linux XP2 RVA 0x25404b0
     explicit PlotAdjacentToWonder(PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    ~PlotAdjacentToWonder() override;
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Parameters&) override;
     State TestAdjacentPlot(const Plot* center, const Plot* plot) override;
@@ -604,9 +586,6 @@ struct PlotAdjacentToWonder final : AdjacentPlotRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238c540
-    // XP2 declaration 0x238c5f0
-    void Destruct();
 };
 
 struct PlotDistrictIsDefended final : PlotLeaf {
@@ -625,6 +604,7 @@ public:
 struct PlotAdjacentDistrictTypeMatches final : AdjacentPlotRequirement {
     // Linux XP2 RVA 0x25d2a90
     explicit PlotAdjacentDistrictTypeMatches(PlotConditions& data) : AdjacentPlotRequirement(data) {}
+    ~PlotAdjacentDistrictTypeMatches() override;
     static std::string_view GetTypeName();
     bool AdjacentPlotRequirement_OnInitialize(const Parameters& p) override;
     State TestAdjacentPlot(const Plot*, const Plot* plot) override;
@@ -634,9 +614,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c4910
-    // XP2 declaration 0x23c4990
-    void Destruct();
 };
 
 struct PlotDistrictIsFunctioning final : PlotLeaf {
