@@ -373,7 +373,7 @@ void Tick(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instan
     view.controller = unit.controller;
     view.record = &unit;
     control.units.push_back(&view);
-    Operation::Operation operation;
+    GameCore::AI::Operation::Operation operation;
     operation.m_player = &player;
     operation.m_treeControlId = unit.controller;
     operation.m_opDefinition.Teams.push_back(def);

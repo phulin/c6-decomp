@@ -2640,7 +2640,7 @@ void cityDefense() {
     f.game.lists.alive = {0, 1};
     f.game.turn_state(1).valid = true;
     f.config.slots[1].level = init::major;
-    f.config.slots[0].level = Religion::minor_level;
+    f.config.slots[0].level = Simulation::Religion::minor_level;
     f.turns.players[0].major = false;
     GameCore::AI::Targets targets;
     GameCore::Game::GlobalParameters rules;
