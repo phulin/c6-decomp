@@ -34,8 +34,10 @@ public:
 
     Trade(GameCore::Cache::City::Instance * pkParent);
     void Initialize(const GameCore::City::Trade* city, bool, c6::trade::Manager& trade, const c6::initialization::Initializer& players);
+    // DWARF: static void Fill(const GameCore::City::Trade * pkCityTrade, GameCore::Cache::City::Trade::Values & kValues);
     static void Fill(const GameCore::City::Trade* city, Values& values, c6::trade::Manager& trade, const c6::initialization::Initializer& players);
     void Update(const GameCore::City::Trade* city, bool, bool syncCheck, c6::trade::Manager& trade, const c6::initialization::Initializer& players);
+    // DWARF: static void Check(const GameCore::City::Trade * pkCityTrade, const GameCore::Cache::City::Trade::Values & kValues);
     static void Check(const GameCore::City::Trade* city, const Values&, c6::trade::Manager& trade, const c6::initialization::Initializer& players);
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
     static void Fill(const GameCore::Trade::Route* route, GameCore::CityTrade::Reflection::CityRouteInfo1& values, c6::trade::Manager& trade);

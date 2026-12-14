@@ -17,6 +17,7 @@ public:
     Districts(GameCore::Cache::City::Instance * pkParent);
     ~Districts();
     void Initialize(const GameCore::City::Instance* city, bool, int populationPerDistrict);
+    // DWARF: static void Fill(const GameCore::City::Districts * pkCityDistricts, GameCore::Cache::City::Districts::Values & kValues);
     static void Fill(const GameCore::City::Instance* city, Values& values, int populationPerDistrict);
     void Uninitialize();
     void Update(const GameCore::City::Instance* city, bool, bool, int populationPerDistrict);
@@ -41,6 +42,7 @@ public:
     bool IsContaminated(GameCore::DistrictTypes eDistrictType) const;
     int GetNumZonedDistrictsRequiringPopulation() const;
     int GetNumAllowedDistrictsRequiringPopulation() const;
+    // DWARF: static void Check(const GameCore::City::Districts * pkCityDistricts, const GameCore::Cache::City::Districts::Values & kValues);
     static void Check(const GameCore::City::Instance* city, const Values&, int populationPerDistrict);
     // DWARF: const GameCore::Cache::City::Districts::DistrictIDList & GetList() const;
     const DistrictIDList & GetList() const;

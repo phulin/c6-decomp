@@ -48,9 +48,11 @@ public:
     Instance();
     // XP2 declaration 0x271a5f0
     void Initialize(const GameCore::City::Instance * pkCity, bool bInitializeChildObjects);
+    // DWARF: static void Fill(const GameCore::City::Instance * pkCity, GameCore::Cache::City::Instance::Values & kValues);
     static void Fill(const GameCore::City::Instance* city, Values& values, const c6::city_transfer::World& transfers);
     // XP2 declaration 0x271a830
     void Update(const GameCore::City::Instance * pkCity, bool bUpdateChildObjects, bool bSyncCheck);
+    // DWARF: static void Check(const GameCore::City::Instance * pkCity, const GameCore::Cache::City::Instance::Values & kValues);
     static void Check(const GameCore::City::Instance* city, const Values&, const c6::city_transfer::World& transfers);
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x271ab50

@@ -32,7 +32,9 @@ public:
     void Initialize(const GameCore::City::Buildings* city, bool);
     void Update(const GameCore::City::Buildings* city, bool, bool syncCheck);
 protected:
+    // DWARF: static void Check(const GameCore::City::Buildings * pkCityBuildings, const GameCore::Cache::City::Buildings::Values & kValues);
     static void Check(const GameCore::City::Buildings* city, const Values&);
+    // DWARF: static void Fill(const GameCore::City::Buildings * pkCityBuildings, GameCore::Cache::City::Buildings::Values & kValues);
     static void Fill(const GameCore::City::Buildings* city, Values& values);
 public:
     // XP2 declaration 0x270de00
@@ -43,6 +45,7 @@ public:
     // XP2 declaration 0x270de90
     int GetBuildingLocation(GameCore::BuildingTypes eBuilding) const;
     int GetNumBuildingsAtLocation(int plot) const;
+    // DWARF: void GetBuildingsAtLocation(int iPlotIndex, GameCore::Cache::City::Buildings::BuildingTypeArray & kBuildings) const;
     void GetBuildingsAtLocation(int plot, BuildingTypeArray& buildings) const;
     // XP2 declaration 0x270dfa0
     bool IsPillaged(GameCore::BuildingTypes eBuilding) const;
