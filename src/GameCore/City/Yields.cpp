@@ -88,14 +88,23 @@ Index CityYields::GetPlotWorkers(const GameCore::Map::IInstance::Plot& plot) con
 // Linux XP2 RVA 0x2895950
 Index CityYields::GetYieldFromTiles(Index yield) const {
     Index total = 0;
-    for (const auto index : state.plots) {
-        const auto* plot = rules.map.GetPlot(index);
-        if (!plot) continue;
+    const auto worked = [&](const auto* plot) {
+        if (!plot) return;
         const auto workers = GetPlotWorkers(*plot);
         if (workers > 0) {
             const auto amount = rules.GetPlotYield(*plot, yield, state.key.owner, false);
             total = add(total, q8(product(workers, amount)));
         }
+    };
+    // A newly placed city can have assigned citizens before a host has
+    // populated its optional plot list. XP2 reads the city hexspace directly.
+    if (state.plots.empty() && citizens.parent && &citizens.parent->plot_state == &state &&
+        citizens.parent->GetLocation().IsValid()) {
+        using Hex = FoundCity::CityHexspace;
+        for (unsigned i = 0; i < Hex::GetNumPlots(); ++i)
+            worked(Hex::GetPlotFromCityIndex(rules.map, *citizens.parent, i));
+    } else {
+        for (const auto index : state.plots) worked(rules.map.GetPlot(index));
     }
     if (capital) {
         for (const auto type : outside_improvements) {

@@ -365,7 +365,18 @@ supplies actual movement options. Homeland submits Found City in place
 during its extra priority-three pass. The check covers the capital and its
 six adjacent plots, promotion of its region, the priority-two city AI,
 delayed death, planner cleanup and unchanged gameplay and map RNG.
-The fixture has no ordinary production candidates.
+
+The same check binds research, culture, military and diplomatic analysis.
+It accounts separately for the 128 first-impression draws during diplomacy
+setup. At founding, the city submits its 37 plot evaluations and waits
+for the batch before analyzing terrain. The fixture supplies a small
+production catalog and a city-center minimum of two Production. With
+a 100-turn horizon and zero discount, the Warrior takes 20 turns and
+the Monument takes 30. A Monument yielding one Culture loses to the
+Warrior. With two Culture it wins. Both cases check the calculated
+bids before any order, one order at priority two and zero progress
+through priority zero. The synthetic map has no improvement definitions.
+These cases exercise the order of the archived opening on different inputs.
 
 The separate `firstTurnSettler` check supplies movement and cache records
 to isolate a positive fractional Q8 score, deferred movement and the

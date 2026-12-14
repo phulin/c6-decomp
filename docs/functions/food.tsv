@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x286f480	GameCore::City::Citizens::GetPlotIndexWorkers	tests/GameCore/City/Growth.cpp CheckPlotWorkers	implemented	-
 0x286ec00	GameCore::City::Citizens::AssignCitizenToWorkPlot	tests/GameCore/City/Growth.cpp CheckPlotWorkers, CheckWorkerReports	implemented	Resolved index and capacity. Optional worker-change reports.
-0x2895950	Simulation::CityYields::GetYieldFromTiles	tests/GameCore/City/Yields.cpp CheckTiles	implemented	Resolved capital improvement types. Live player plot list when bound. Uses GameCore::Map::Improvement::Yields.
+0x2895950	Simulation::CityYields::GetYieldFromTiles	tests/GameCore/City/Yields.cpp CheckTiles, tests/GameCore/Formation/Instance.cpp cityStateOpening	implemented	Resolved capital improvement types. Live player plot list when bound. Uses GameCore::Map::Improvement::Yields. A freshly placed city without an explicit plot list enumerates CityHexspace and reads current worker counts. Detached inputs retain their supplied plot list.
 0x28969f0	Simulation::CityYields::CalculateYieldFromBuildingType	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	Powered rows joined by building and yield index.
 0x2896bb0	Simulation::CityYields::ApplyYieldModifiers	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	Uses common numeric steps with the food projection.
 0x2897020	Simulation::CityYields::CalculateYieldFromOwnedBuilding	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	Resolved era rows, local power and extra regional yield.

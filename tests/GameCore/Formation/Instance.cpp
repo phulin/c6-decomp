@@ -27,6 +27,13 @@
 #include "GameCore/AI/BehaviorTree/MoveUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/OperationMoveNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/Research.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_YieldChange.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/UnitInfluenceJob.hpp"
 #include "GameCore/AI/Planning/UnitPlanningJob.hpp"
@@ -4712,7 +4719,7 @@ void minorHomeland(Test::DefinitionContext& definitions, sqlite3* raw) {
     add("Builder Outside Ring", 30);
 }
 
-void cityStateOpening() {
+void cityStateOpening(int monumentCulture) {
     namespace AI = GameCore::AI;
     using namespace GameCore::Definitions;
     using GameCore::Context::Globals;
@@ -4730,7 +4737,7 @@ void cityStateOpening() {
     player.location = f.p->location;
     player.difficulty = 0;
     f.processor.players[0].alive = true;
-    f.game.lists.alive = {0};
+    f.game.lists.alive = f.game.lists.minors = f.game.lists.ever_alive = {0};
     f.cities.BindPlotYields(f.yields);
 
     sqlite3* raw{};
@@ -4748,6 +4755,10 @@ void cityStateOpening() {
     minorHomeland(definitions, raw);
     check(!sqlite3_exec(raw, R"(
         CREATE TABLE Buildings(BuildingType);
+        INSERT INTO Buildings VALUES ('BUILDING_MONUMENT');
+        CREATE TABLE AiOperationTypes(OperationType);
+        CREATE TABLE AiScoutUses(ScoutUseType);
+        CREATE TABLE BoostHandlers(HandlerId);
         CREATE TABLE Districts(DistrictType);
         CREATE TABLE AiBuildSpecializations(SpecializationType);
         CREATE TABLE CityEvents(EventType);
@@ -4777,8 +4788,11 @@ void cityStateOpening() {
     append(GetCivilizationDefinitions(), [](auto& row) { row.SetCivilizationType("CIVILIZATION_GENEVA"); });
     auto& grass = append(GetTerrainDefinitions(), [](auto& row) { row.SetTerrainType("TERRAIN_GRASS"); });
     f.defs.terrains[0] = grass;
-    for (auto name : {"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"})
-        append(GetYieldDefinitions(), [name](auto& row) { row.SetYieldType(name); });
+    for (auto name : {"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"}) {
+        auto& yield = append(GetYieldDefinitions(), [name](auto& row) { row.SetYieldType(name); });
+        yield.SetDefaultValue(1.0f);
+    }
+    f.defs.city_production = 2;
     for (auto name : {"SETTLEMENT_MIN_VALUE_NEEDED", "SETTLEMENT_ADDITIONAL_VALUE_PER_CITY", "SETTLEMENT_DECAY_TURNS",
                       "SETTLEMENT_DECAY_AMOUNT", "SETTLEMENT_CITY_MINIMUM_VALUE", "SETTLEMENT_CITY_VALUE_MULTIPLIER"})
         append(GetSettlementPreferenceDefinitions(), [name](auto& row) { row.SetPreferenceType(name); });
@@ -4790,6 +4804,12 @@ void cityStateOpening() {
             row.SetConditionType(name);
         });
     }
+    append(GetCivilizationLevelDefinitions(), [&](auto& row) { row.m_CivilizationLevelTypeHash = slot.level; });
+    for (auto name : {"PSEUDOYIELD_UNIT_COMBAT", "PSEUDOYIELD_UNIT_EXPLORER", "PSEUDOYIELD_UNIT_NAVAL_COMBAT",
+                      "PSEUDOYIELD_NUCLEAR_WEAPON", "PSEUDOYIELD_STANDING_ARMY_VALUE"}) {
+        auto& weight = append(GetPseudoYieldDefinitions(), [name](auto& row) { row.SetPseudoYieldType(name); });
+        weight.SetDefaultValue(1.0f);
+    }
     auto& settler = append(GetUnitDefinitions(), [](auto& row) { row.SetUnitType("UNIT_SETTLER"); });
     settler.SetIsFoundCity(true);
     settler.SetBaseMoves(2);
@@ -4800,12 +4820,85 @@ void cityStateOpening() {
     f.grants.types[0].formation_class = settler.GetFormationClassHash();
     f.training_types[0].found_city = true;
     f.training.major = false;
-    f.costs.entries.resize(1);
+    auto& warrior = append(GetUnitDefinitions(), [](auto& row) { row.SetUnitType("UNIT_WARRIOR"); });
+    warrior.SetDomain("DOMAIN_LAND");
+    warrior.SetIsCanTrain(true);
+    warrior.SetBaseMoves(2);
+    warrior.SetCombat(20);
+    f.grants.types[1].hash = f.training_types[1].hash = warrior.GetUnitTypeHash();
+    f.grants.types[1].combat = f.training_types[1].combat = warrior.GetCombat();
+    f.training_types[0].domain = f.training_types[1].domain = 2;
+    f.costs.entries.resize(2);
     f.costs.entries[0].cost = 80;
-    f.costs.build_units = {0};
+    f.costs.entries[1].cost = 40;
+    f.costs.build_units = {0, 1};
     Initialization::UnitManager units{f.player, f.training, f.pool};
     f.player.unit_manager = &units;
 
+    // Supply construction rules for this small catalog. Both bids must be
+    // computed by the new city's center evaluator before the queue is edited.
+    auto& monument = append(GetBuildingDefinitions(), [](auto& row) { row.SetBuildingType("BUILDING_MONUMENT"); });
+    GameCore::Definition::Building_YieldChange change;
+    change.SetYieldReference(GetYieldDefinitions().At(4));
+    change.SetYieldChange(monumentCulture);
+    monument.m_YieldChanges.push_back(&change);
+    f.cities.capital_buildings.resize(1);
+    BuildingWork work;
+    std::optional<BuildingCompletion> completion;
+    PlayerBuildingProduction buildings;
+    buildings.build_buildings = {0};
+    BuildingDefinition building;
+    building.rules.type_hash = monument.GetBuildingTypeHash();
+    building.rules.cost = 60;
+    BuildingProduction construction{{&building, 1}};
+    construction.major = false;
+    construction.player = &buildings;
+    construction.game = &f.cities;
+    AI::GlobalAi::BuildingModifiers buildingModifiers;
+    buildingModifiers.emplace_back();
+    AI::GlobalAi::UnitAbilityModifiers unitModifiers;
+    unitModifiers.resize(2);
+    definitions.global_ai.m_unitAbilityModifiers = &unitModifiers;
+    definitions.global_ai.m_buildingModifiers = &buildingModifiers;
+    definitions.global_ai.m_valueHorizons = {10, 100};
+    player.era = 0;
+    f.stats.player = &f.player;
+    f.player.statistics = &f.stats;
+    f.game.player_to_index[0] = 0;
+    GameCore::Player::Influence envoys;
+    GameCore::Player::Resources stock{Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, f.player.techs, f.player.treasury, f.culture, f.player.culture, envoys, stock};
+    UnitOwner::Manager ownership{f.lifetime, f.live, f, f,
+        [&](auto& u) -> GameCore::Unit::Experience& { return f.xp(u); }};
+    const bool founders[]{settler.IsFoundCity(), warrior.IsFoundCity()};
+    DismissalCommands::State levies{ownership, founders};
+    levies.players[0].production = &f.costs;
+    upkeep.levies = &levies;
+    roster.manager.upkeep = &upkeep;
+    GameCore::Game::DiplomaticRelations relations{1};
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{f.game, relations, sessions, 0};
+    Deals::Treaties terms{relations};
+    terms.alive = f.game.lists.alive;
+    Deals::Context context;
+    context.treaties = &terms;
+    Diplomacy::WarContext wars{context};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState diplomacy{contacts, proposals};
+    diplomacy.yield_count = GetYieldDefinitions().GetCount();
+    diplomacy.Bind();
+    GameCore::Player::Diplomacy participant;
+    relations.players[0] = &participant;
+    participant.Initialize(0, diplomacy, {});
+    // Fresh diplomacy initializes the first-impression table twice.
+    check(f.gameplay.calls == 128, "separate diplomacy setup from opening-turn draws");
+    const auto beforeTurn = f.gameplay;
+    Components::Context parent;
+    Components::Game components{parent, {}};
+    components.unit_upgrade_index = components.GetComponentCount();
+    components.AddComponent(std::make_unique<GameCore::Unit::Upgrade::Manager>(f.lifetime, f.training, f.live,
+        f.climate, f, f, [&](auto& u) -> GameCore::Unit::Experience& { return f.xp(u); }), "UnitUpgrade");
+    f.game.components = &components;
     GameCore::Map::Player::Visibility::Manager sight{f.game};
     sight.Initialize(16, 12, true, false);
     sight.InitializePlayer(0);
@@ -4856,6 +4949,43 @@ void cityStateOpening() {
     AI::CityManager cityManager{roster};
     AI::GrandStrategic strategy;
     AI::Homeland homeland;
+    AI::Research research;
+    AI::CultureAi culture;
+    AI::Military military;
+    player.research_ai = &research;
+    player.culture_ai = &culture;
+    player.military_ai = &military;
+    PlotYield::DistrictState center{0, true};
+    // Two production per turn, no discount. The Warrior gets the new
+    // melee-strength bonus. One more point of Culture reverses the choice.
+    constexpr int warriorValue = (100 - 40 / 2) * (256 + 128);
+    const int monumentValue = (100 - 60 / 2) * monumentCulture * 256;
+    const ProductionItem expected = monumentValue > warriorValue ?
+        ProductionItem{ProductionKind::building, 0} : ProductionItem{ProductionKind::unit, 1};
+    int foundedAt = -1;
+    f.cities.dispatch = [&](FoundCity::Step step, auto* city, auto*, int) {
+        if (step == FoundCity::Step::district_complete) {
+            work.center = f.map.GetPlotIndex(city->GetLocation());
+            f.yields.plots.at(work.center).district = &center;
+            city->yields->buildings.resize(1);
+            completion.emplace(city->buildings, 0);
+            completion->work = &work;
+            building.completion = &*completion;
+            construction.city = city;
+            city->queue.effects.buildings = &construction;
+            f.training.city = &city->city;
+            city->queue.effects.units = &f.training;
+        } else if (step == FoundCity::Step::city_ai) {
+            foundedAt = control.priority;
+            const auto& build = city->GetCityBuildAI();
+            check(city->yields->GetYieldFromTiles(1) == 2 * 256 && build.HasAnalyzedSurroundings() && !definitions.global_ai.AreJobsRunning() &&
+                  build.evaluators.size() == 37 && build.evaluators[0].GetEvaluation().Owned &&
+                  std::ranges::count(build.plots, true, &AICities::PlotEvaluation::owned) == 7 &&
+                  build.UnitValue(0) == AICities::invalid_value && build.UnitValue(1) == warriorValue &&
+                  build.BuildingValue(0, nullptr) == monumentValue && city->queue.IsEmpty(),
+                  "joined city analysis prices Warrior and Monument before any order");
+        }
+    };
     player.ai_control = &control;
     player.unit_planning = &planning;
     player.m_pkHomelandAI = &homeland;
@@ -4883,6 +5013,22 @@ void cityStateOpening() {
           control.units.size() == 1 && control.units[0]->record == &unit &&
           unit.GetAiController() == UINT32_MAX && control.findUnit(id)->controller == UINT32_MAX &&
           cities.empty() && f.events.empty(), "joined region scores and live reachability precede orders");
+    check(research.HasAnalyzedTechTree() && culture.HasAnalyzedPolicyTree() && military.HasAnalyzedForces() &&
+          player.GetDiplomaticAI().HasAnalyzedDiplomaticRelations(),
+          "the control passes finish the city's analysis prerequisites before Homeland");
+    std::vector<int> priorities;
+    control.update.emplace_back([&](int priority) {
+        if (!cities.empty()) {
+            const auto& queue = cities.begin()->second.queue;
+            if (priority > 2) check(queue.IsEmpty(), "CheckProduction leaves founding orders empty");
+            else {
+                priorities.push_back(priority);
+                check(queue.entries.size() == 1 && queue.Front()->item == expected,
+                      "the higher bid is present on the first priority-two dispatch and persists");
+            }
+        }
+        return true;
+    });
     control.DoTurn(true, f.gameplay);
     std::vector<int> inserted;
     for (const auto& [key, event] : f.events)
@@ -4902,6 +5048,10 @@ void cityStateOpening() {
           cityManager.Find(city.city_build_ai_id) == &city.GetCityBuildAI() && city.GetCityBuildAI().priority() == 2 &&
           strategy.GetPrimaryRegions() == GameCore::IdList{region->GetID()},
           "the city manager owns the founded capital and the strategy promotes its region");
+    check(foundedAt == 3 && priorities == std::vector<int>{2, 1, 0} &&
+          !city.queue.units_q8[1] && !city.queue.buildings_q8[0] &&
+          cityManager.Find(city.city_build_ai_id)->defaultBuildValue().raw == std::max(warriorValue, monumentValue),
+          "the new capital selects its computed bid at priority two and keeps it through zero");
     for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) {
         const bool owned = f.map.GetPlotDistance(start, f.map.GetPlotXY(i)) <= 1;
         const auto& tile = f.cities.plots.at(i);
@@ -4910,8 +5060,15 @@ void cityStateOpening() {
               "center and six neighbors agree across placement, plot yields and working city");
     }
     control.DoTurnDeactivate(true);
-    check(!unit.GetAiPlanner() && !f.gameplay.calls && f.gameplay.seed == 123 && !f.map_rng.calls && !f.map_rng.seed,
+    check(!unit.GetAiPlanner() && f.gameplay.calls == beforeTurn.calls && f.gameplay.seed == beforeTurn.seed && !f.map_rng.calls && !f.map_rng.seed,
           "deactivation releases the planner without a gameplay or map draw");
+    military.Uninitialize();
+    culture.Uninitialize();
+    research.Uninitialize();
+    participant.Uninitialize();
+    f.game.player_lifecycle.diplomacy = nullptr;
+    f.game.components = nullptr;
+    roster.manager.upkeep = nullptr;
     homeland.Uninitialize();
     planning.Uninitialize();
     cityManager.Uninitialize();
@@ -5132,7 +5289,8 @@ int main() {
     }
     check(!definitions.game.map_instance && GameCore::Context::Globals::GetContext() == &definitions.context,
           "exploration releases the borrowed map without replacing the definitions context");
-    cityStateOpening();
+    cityStateOpening(1);
+    cityStateOpening(2);
     builderResourceGrab(definitions);
     formationNode();
     factories();
