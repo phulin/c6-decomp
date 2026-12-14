@@ -6,37 +6,17 @@ namespace GameCore::Cache::City {
 // Linux XP2 RVA 0x2719870
 Gold::Gold(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
 
-// XP2 pending 0x2719880
-void Gold::Initialize(const GameCore::City::Gold * pkCityGold, bool bInitailizeChildObjects) {
-    /* XP2 assembly
-    0x2719880: ret
-    */
-    xp2::unimplemented(0x2719880);
-}
+// Linux XP2 RVA 0x2719880
+void Gold::Initialize(const GameCore::City::Gold *, bool) {}
 
-// XP2 pending 0x2719890
-void Gold::Fill(const GameCore::City::Gold * pkCityGold, Gold::Values & kValues) {
-    /* XP2 assembly
-    0x2719890: ret
-    */
-    xp2::unimplemented(0x2719890);
-}
+// Linux XP2 RVA 0x2719890
+void Gold::Fill(const GameCore::City::Gold *, Gold::Values &) {}
 
-// XP2 pending 0x27198a0
-void Gold::Update(const GameCore::City::Gold * pkCityGold, bool bUpdateChildObjects, bool bSyncCheck) {
-    /* XP2 assembly
-    0x27198a0: ret
-    */
-    xp2::unimplemented(0x27198a0);
-}
+// Linux XP2 RVA 0x27198a0
+void Gold::Update(const GameCore::City::Gold *, bool, bool) {}
 
-// XP2 pending 0x27198b0
-void Gold::Check(const GameCore::City::Gold * pkCityGold, const Gold::Values & kValues) {
-    /* XP2 assembly
-    0x27198b0: ret
-    */
-    xp2::unimplemented(0x27198b0);
-}
+// Linux XP2 RVA 0x27198b0
+void Gold::Check(const GameCore::City::Gold *, const Gold::Values &) {}
 
 // Linux XP2 RVA 0x27198c0
 void Gold::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {

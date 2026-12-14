@@ -1145,22 +1145,14 @@ GameCore::City::CityIdentityPressure & CityIdentityPressure::Assign(GameCore::Ci
 
 namespace c6::identity {
 
-// XP2 pending 0x20a12f0
+// Linux XP2 RVA 0x20a12f0
 const GameCore::IdentityConversionOutcome CulturalIdentity::GetConversionOutcome() const {
-    /* XP2 assembly
-    0x20a12f0: mov    eax,DWORD PTR [rdi+0x208]
-    0x20a12f6: ret
-    */
-    ::xp2::unimplemented(0x20a12f0);
+    return static_cast<GameCore::IdentityConversionOutcome>(trend);
 }
 
-// XP2 pending 0x27132a0
+// Linux XP2 RVA 0x27132a0
 const int CulturalIdentity::GetTurnsToConversion() const {
-    /* XP2 assembly
-    0x27132a0: mov    eax,DWORD PTR [rdi+0x20c]
-    0x27132a6: ret
-    */
-    ::xp2::unimplemented(0x27132a0);
+    return turns;
 }
 
 // XP2 pending 0x2873560

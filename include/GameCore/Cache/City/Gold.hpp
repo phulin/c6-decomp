@@ -10,16 +10,11 @@ public:
     struct Values {
         GameCore::CityGold::Reflection::Variants1 m_kVariants;
     };
-
     Gold(GameCore::Cache::City::Instance * pkParent);
-    // XP2 declaration 0x2719880
     void Initialize(const GameCore::City::Gold * pkCityGold, bool bInitailizeChildObjects);
-    // XP2 declaration 0x2719890
     // DWARF: static void Fill(const GameCore::City::Gold * pkCityGold, GameCore::Cache::City::Gold::Values & kValues);
     static void Fill(const GameCore::City::Gold * pkCityGold, Values & kValues);
-    // XP2 declaration 0x27198a0
     void Update(const GameCore::City::Gold * pkCityGold, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x27198b0
     // DWARF: static void Check(const GameCore::City::Gold * pkCityGold, const GameCore::Cache::City::Gold::Values & kValues);
     static void Check(const GameCore::City::Gold * pkCityGold, const Values & kValues);
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);

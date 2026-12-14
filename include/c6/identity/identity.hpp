@@ -303,9 +303,7 @@ struct CulturalIdentity : CulturalIdentityState {
     void DoGovernorChanged(const Context&);
 
 public:
-    // XP2 declaration 0x20a12f0
     const GameCore::IdentityConversionOutcome GetConversionOutcome() const;
-    // XP2 declaration 0x27132a0
     const int GetTurnsToConversion() const;
     // XP2 declaration 0x2873560
     void HandleLogging(String::Basic sEventType);

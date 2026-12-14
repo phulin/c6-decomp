@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "GameCore/CityGrowth/Reflection/Variants1.hpp"
 
+namespace c6 { class Economic; }
+
 namespace GameCore::Cache::City {
 
 class Growth {
@@ -14,36 +16,28 @@ public:
         Values();
         GameCore::CityGrowth::Reflection::Variants1 m_kVariants;  // 0x0
     };
-
     Growth(GameCore::Cache::City::Instance * pkParent);
-    // XP2 declaration 0x2719af0
-    void Initialize(const GameCore::City::Growth * pkCityGrowth, bool bInitailizeChildObjects);
-    // XP2 declaration 0x2719b00
+    void Initialize(const GameCore::City::Growth * pkCityGrowth, bool bInitailizeChildObjects,
+        const c6::Economic& economic);
     // DWARF: static void Fill(const GameCore::City::Growth * pkCityGrowth, GameCore::Cache::City::Growth::Values & kValues);
-    static void Fill(const GameCore::City::Growth * pkCityGrowth, Values & kValues);
-    // XP2 declaration 0x2719e70
-    void Update(const GameCore::City::Growth * pkCityGrowth, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x2719ea0
+    static void Fill(const GameCore::City::Growth * pkCityGrowth, Values & kValues,
+        const c6::Economic& economic);
+    void Update(const GameCore::City::Growth * pkCityGrowth, bool bUpdateChildObjects, bool bSyncCheck,
+        const c6::Economic& economic);
     // DWARF: static void Check(const GameCore::City::Growth * pkCityGrowth, const GameCore::Cache::City::Growth::Values & kValues);
-    static void Check(const GameCore::City::Growth * pkCityGrowth, const Values & kValues);
+    static void Check(const GameCore::City::Growth * pkCityGrowth, const Values & kValues,
+        const c6::Economic& economic);
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
     GameCore::Cache::City::Instance * GetCity() const;
     int GetTurnsUntilGrowth() const;
     int GetTurnsUntilStarvation() const;
-    // XP2 declaration 0x2719f20
-    GameCore::FixedPoint GetFoodSurplus() const;
-    // XP2 declaration 0x2719f40
-    GameCore::FixedPoint GetHousingGrowthModifier() const;
-    // XP2 declaration 0x2719f60
-    GameCore::FixedPoint GetHappinessGrowthModifier() const;
-    // XP2 declaration 0x2719f80
-    GameCore::FixedPoint GetOtherGrowthModifier() const;
-    // XP2 declaration 0x2719fa0
-    GameCore::FixedPoint GetOccupationGrowthModifier() const;
-    // XP2 declaration 0x2719fc0
-    GameCore::FixedPoint GetLoyaltyGrowthModifier() const;
-    // XP2 declaration 0x2719fe0
-    GameCore::FixedPoint GetOverallGrowthModifier() const;
+    c6::FixedPointT<8> GetFoodSurplus() const;
+    c6::FixedPointT<8> GetHousingGrowthModifier() const;
+    c6::FixedPointT<8> GetHappinessGrowthModifier() const;
+    c6::FixedPointT<8> GetOtherGrowthModifier() const;
+    c6::FixedPointT<8> GetOccupationGrowthModifier() const;
+    c6::FixedPointT<8> GetLoyaltyGrowthModifier() const;
+    c6::FixedPointT<8> GetOverallGrowthModifier() const;
     int GetHousing() const;
     int GetHousingFromWater() const;
     int GetHousingFromBuildings() const;
@@ -71,10 +65,8 @@ public:
     int GetAmenitiesFromNaturalWonders() const;
     int GetAmenitiesFromTraits() const;
     GameCore::HappinessTypes GetHappiness() const;
-    // XP2 declaration 0x271a1b0
-    GameCore::FixedPoint GetHappinessNonFoodYieldModifier() const;
-    // XP2 declaration 0x271a1d0
-    GameCore::FixedPoint GetFood() const;
+    c6::FixedPointT<8> GetHappinessNonFoodYieldModifier() const;
+    c6::FixedPointT<8> GetFood() const;
     int GetGrowthThreshold() const;
 protected:
     GameCore::Cache::City::Instance * m_pkParent;  // 0x0

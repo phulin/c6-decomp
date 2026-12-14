@@ -2,6 +2,7 @@
 
 #include "c6/auto_archive.hpp"
 #include "xp2/types.hpp"
+#include <EASTL/vector.h>
 
 #include "c6/components/game_components.hpp"
 #include "c6/geometry.hpp"
@@ -14,6 +15,8 @@
 #include <string>
 #include <vector>
 
+namespace c6::diplomacy { struct PlayerDiplomacy; }
+namespace c6::deals { struct Treaties; }
 namespace c6 {
 struct CityYields;
 struct WorshipModifier {
@@ -627,9 +630,7 @@ struct CityReligion {
     void RecomputeNextReligion(const GameReligion&);
 
 public:
-    // XP2 declaration 0x271fac0
     GameCore::ReligionTypes GetNextReligion() const;
-    // XP2 declaration 0x271fad0
     int GetTurnsToNextReligion() const;
     // XP2 declaration 0x28af250
     GameCore::City::Religion & Assign(const GameCore::City::Religion &);
@@ -637,10 +638,12 @@ public:
     void Destruct();
     // XP2 declaration 0x28c2d40
     void DoFoundCity();
-    // XP2 declaration 0x28c3ef0
-    GameCore::FixedPoint GetAdjacentCityReligiousPressure(GameCore::ReligionTypes eReligion, const GameCore::Player::ComponentID & kSourceCityID) const;
-    // XP2 declaration 0x28c3fe0
-    void GetReligiousPressureBreakdown(GameCore::City::CityReligiousPressureList & vBreakdown) const;
+
+    Q8 GetAdjacentCityReligiousPressure(Id type, const CityReligion& source, const GameReligion& game,
+        std::span<const diplomacy::PlayerDiplomacy> players, const deals::Treaties* treaties) const;
+
+    void GetReligiousPressureBreakdown(eastl::vector<GameCore::City::CityReligiousPressure>& sources, const GameReligion& game,
+        std::span<const diplomacy::PlayerDiplomacy> players, const deals::Treaties* treaties) const;
     // XP2 declaration 0x28c4dc0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
