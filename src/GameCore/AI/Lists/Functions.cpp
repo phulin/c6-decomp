@@ -1,3 +1,4 @@
+#include "Database/Interfaces.hpp"
 #include "GameCore/AI/Lists/Functions.hpp"
 
 namespace GameCore::AI::Lists {
@@ -13,15 +14,9 @@ template<> bool GetQueryVal<bool>(Database::IDatabaseQuery1* query) {
     xp2::unimplemented(0x21c2e40);
 }
 
-// XP2 pending 0x21c2e60
+// Linux XP2 RVA 0x21c2e60
 template<> int GetQueryVal<int>(Database::IDatabaseQuery1* query) {
-    /* XP2 assembly
-    0x21c2e60: mov    rax,QWORD PTR [rdi]
-    0x21c2e63: mov    rax,QWORD PTR [rax+0xf8]
-    0x21c2e6a: mov    esi,0x3
-    0x21c2e6f: jmp    rax
-    */
-    xp2::unimplemented(0x21c2e60);
+    return query->GetInt(3);
 }
 
 // XP2 pending 0x21c2e80

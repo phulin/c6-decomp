@@ -1,4 +1,9 @@
 #include "GameCore/AI/MoveList.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
+
+#include <algorithm>
 
 namespace GameCore::AI {
 
@@ -102,52 +107,18 @@ MoveList::MoveList() = default;
 // Linux XP2 RVA 0x215a640
 MoveList::~MoveList() { m_moves.clear(); }
 
-// XP2 pending 0x215a670
-void MoveList::Initialize(const char * leaderName, GameCore::CivilizationTypes civ, GameCore::AI::MoveListType listType, GameCore::HandicapTypes difficulty) {
-    /* XP2 assembly
-    0x215a670: push   rbp
-    0x215a671: push   r15
-    0x215a673: push   r14
-    0x215a675: push   rbx
-    0x215a676: push   rax
-    0x215a677: mov    r14d,r8d
-    0x215a67a: mov    r15d,edx
-    0x215a67d: mov    rbx,rsi
-    0x215a680: mov    rbp,rdi
-    0x215a683: cmp    ecx,0x1
-    0x215a686: je     215a6a3
-    0x215a688: test   ecx,ecx
-    0x215a68a: jne    215a6d6
-    0x215a68c: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x215a691: mov    rdi,rax
-    0x215a694: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x215a699: mov    rdi,rax
-    0x215a69c: call   1e349f0 <GameCore::AI::GlobalAi::GetTacticsMoveHandler()@plt>
-    0x215a6a1: jmp    215a6b8
-    0x215a6a3: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x215a6a8: mov    rdi,rax
-    0x215a6ab: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x215a6b0: mov    rdi,rax
-    0x215a6b3: call   1e080b0 <GameCore::AI::GlobalAi::GetHomelandMoveHandler()@plt>
-    0x215a6b8: mov    rdi,rax
-    0x215a6bb: mov    rsi,rbp
-    0x215a6be: mov    rdx,rbx
-    0x215a6c1: mov    ecx,r15d
-    0x215a6c4: mov    r8d,r14d
-    0x215a6c7: add    rsp,0x8
-    0x215a6cb: pop    rbx
-    0x215a6cc: pop    r14
-    0x215a6ce: pop    r15
-    0x215a6d0: pop    rbp
-    0x215a6d1: jmp    1eb4050 <GameCore::AI::Lists::Handler<int>::ExecuteLeaderQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, char const*, GameCore::CivilizationTypes, GameCore::HandicapTypes)@plt>
-    0x215a6d6: add    rsp,0x8
-    0x215a6da: pop    rbx
-    0x215a6db: pop    r14
-    0x215a6dd: pop    r15
-    0x215a6df: pop    rbp
-    0x215a6e0: ret
-    */
-    xp2::unimplemented(0x215a670);
+// Linux XP2 RVA 0x215a670
+void MoveList::Initialize(const char* leaderName, CivilizationTypes civ, MoveListType listType, HandicapTypes difficulty) {
+    switch (listType) {
+    case MoveListType::TACTICAL_MOVE_LIST:
+        Context::Globals::GetGame()->GetGlobalAi().GetTacticsMoveHandler().ExecuteLeaderQuery(
+            m_baseMoves, leaderName, civ, difficulty);
+        break;
+    case MoveListType::HOMELAND_MOVE_LIST:
+        Context::Globals::GetGame()->GetGlobalAi().GetHomelandMoveHandler().ExecuteLeaderQuery(
+            m_baseMoves, leaderName, civ, difficulty);
+        break;
+    }
 }
 
 // XP2 pending 0x215a6f0

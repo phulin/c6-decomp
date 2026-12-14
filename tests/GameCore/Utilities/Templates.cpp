@@ -1,4 +1,9 @@
+#include "Database/Sqlite.hpp"
 #include "GameCore/AI/BoostSupport.hpp"
+#include "GameCore/AI/Lists/Functions.hpp"
+#include "GameCore/AI/MoveList.hpp"
+#include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -8,8 +13,15 @@
 #include "GameCore/InitializeOnUse.hpp"
 #include "GameCore/Pathfinder/NodeVector.hpp"
 
+#include <algorithm>
 #include <bit>
 #include <stdexcept>
+
+extern "C" {
+int sqlite3_open(const char*, sqlite3**);
+int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
+int sqlite3_close(sqlite3*);
+}
 
 namespace {
 void check(bool result, const char* message) {
@@ -216,6 +228,162 @@ struct HandlerTest {
         check(order == std::vector{1, 2, 3, 4, 5, 6, 7, 8}, "reverse destruction of remaining queries");
     }
 
+    // Supply callbacks to isolate the shared traversal from the other (pending) list initializers.
+    template<class T>
+    static void traversal() {
+        Handler<T> handler{};
+        typename Handler<T>::LIST values;
+        if constexpr (std::is_same_v<T, CitySiteEvaluation>) {
+            handler.m_defaultValue.Condition = CitySiteConditions{1};
+            handler.m_defaultValue.ResourceClassValues[0] = 42;
+            handler.m_defaultValue.TooltipString = "site";
+        }
+        handler.m_leaderQuery = Factory::MakeLeaderQuery("AllowedMoves", "AllowedMoveType", "Homeland");
+        handler.m_civilizationQuery = Factory::MakeCivilizationQuery("AllowedMoves", "AllowedMoveType", "Homeland");
+        handler.m_countFcn = [] { return 5; };
+        handler.m_indexFcn = [](int row) { return Definitions::GetAllowedMoveDefinitions().AtRow(row)->GetCollectionIndex(); };
+        std::vector<int> seen;
+        handler.m_listInitializationFcn = [&](auto& list) {
+            check(list.size() == 5 && &list == &values && seen.empty(), "initialize sized list before stepping");
+            if constexpr (std::is_same_v<T, CitySiteEvaluation>) {
+                check(list[0].Condition == CitySiteConditions{1} && list[0].TooltipString == "site" &&
+                      list[0].ResourceClassValues[0] == 42, "copy city site defaults");
+                list[0].ResourceClassValues[0] = 2;
+                check(list[1].ResourceClassValues[0] == 42, "independent city site arrays");
+            }
+        };
+        handler.m_modValueFcn = [&](Database::IDatabaseQuery1* query, T& value, bool remove) {
+            check(!remove && &values[handler.m_indexFcn(query->GetInt(0))] == &value, "addressable entry");
+            seen.push_back(query->GetInt(5));
+        };
+        handler.ExecuteLeaderQuery(values, "LEADER_BARBARIAN", CivilizationTypes{0}, HandicapTypes{1});
+        check(seen == std::vector{42, 43, 44, 41, 70}, "leader order by indexer row, civilization last");
+    }
+
+    static void moveQueries() {
+        sqlite3* raw{};
+        check(sqlite3_open(":memory:", &raw) == 0, "open move catalog");
+        std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+        // Gameplay schema subset. Sparse row IDs distinguish collection indexes, AllowedMoves.Value,
+        // and AiFavoredItems.rowid. The difficulty and civilization overlays are synthetic.
+        check(sqlite3_exec(raw, R"(
+            CREATE TABLE TypeProperties(Type TEXT, Name TEXT, Value TEXT);
+            CREATE TABLE AllowedMoves(AllowedMoveType TEXT PRIMARY KEY, Value INTEGER NOT NULL,
+                IsHomeland BOOLEAN NOT NULL DEFAULT 0, IsTactical BOOLEAN NOT NULL DEFAULT 0);
+            CREATE TABLE Leaders(LeaderType TEXT PRIMARY KEY, Name TEXT NOT NULL, InheritFrom TEXT,
+                OperationList TEXT, IsBarbarianLeader BOOLEAN DEFAULT 0, SceneLayers INTEGER DEFAULT 0,
+                Sex TEXT DEFAULT 'Male', SameSexPercentage INTEGER DEFAULT 0);
+            CREATE TABLE LeaderTraits(LeaderType TEXT, TraitType TEXT, PRIMARY KEY(LeaderType,TraitType));
+            CREATE TABLE Civilizations(CivilizationType TEXT PRIMARY KEY, Name TEXT, Description TEXT, Adjective TEXT,
+                RandomCityNameDepth INTEGER DEFAULT 1, StartingCivilizationLevelType TEXT, Ethnicity TEXT);
+            CREATE TABLE CivilizationTraits(CivilizationType TEXT, TraitType TEXT, PRIMARY KEY(CivilizationType,TraitType));
+            CREATE TABLE AgendaTraits(AgendaType TEXT, TraitType TEXT, PRIMARY KEY(AgendaType,TraitType));
+            CREATE TABLE Difficulties(DifficultyType TEXT PRIMARY KEY, Name TEXT NOT NULL);
+            CREATE TABLE AiLists(ListType TEXT NOT NULL, LeaderType TEXT, AgendaType TEXT, System TEXT NOT NULL,
+                MinDifficulty TEXT, MaxDifficulty TEXT, PRIMARY KEY(ListType,LeaderType,AgendaType));
+            CREATE TABLE AiFavoredItems(ListType TEXT, Item TEXT NOT NULL, Favored BOOLEAN NOT NULL DEFAULT 1,
+                Value INTEGER NOT NULL DEFAULT 0, StringVal TEXT, MinDifficulty TEXT, MaxDifficulty TEXT,
+                TooltipString TEXT, PRIMARY KEY(ListType,Item,Favored,Value,StringVal));
+            INSERT INTO AllowedMoves(rowid,AllowedMoveType,Value,IsHomeland,IsTactical) VALUES
+                (2,'Move to Safety',1,1,1),(3,'Explore Land',2,1,0),(4,'End Turn',3,1,0),
+                (18,'Promotion',17,1,1),(24,'Plunder Trader',23,1,1);
+            INSERT INTO Leaders(LeaderType,Name,InheritFrom) VALUES
+                ('LEADER_BARBARIAN','Barbarian',NULL),('LEADER_MINOR_CIV_DEFAULT','Default',NULL),
+                ('LEADER_MINOR_CIV_SCIENTIFIC','Scientific','LEADER_MINOR_CIV_DEFAULT'),
+                ('LEADER_MINOR_CIV_GENEVA','Geneva','LEADER_MINOR_CIV_SCIENTIFIC');
+            INSERT INTO LeaderTraits VALUES ('LEADER_BARBARIAN','TRAIT_LEADER_BARBARIAN'),
+                ('LEADER_MINOR_CIV_DEFAULT','MINOR_CIV_DEFAULT_TRAIT'),
+                ('LEADER_MINOR_CIV_SCIENTIFIC','MINOR_CIV_SCIENTIFIC_TRAIT');
+            INSERT INTO Civilizations(CivilizationType,Name,Adjective,StartingCivilizationLevelType)
+                VALUES ('CIVILIZATION_BARBARIAN','Barbarians','Barbarian','CIVILIZATION_LEVEL_TRIBE');
+            INSERT INTO CivilizationTraits VALUES ('CIVILIZATION_BARBARIAN','OVERLAY');
+            INSERT INTO AgendaTraits VALUES ('AGENDA','TRAIT');
+            INSERT INTO Difficulties VALUES ('DIFFICULTY_SETTLER','Settler'), ('DIFFICULTY_CHIEFTAIN','Chieftain'),
+                ('DIFFICULTY_WARLORD','Warlord');
+            INSERT INTO AiLists VALUES
+                ('Default Barbarian HL','TRAIT_LEADER_BARBARIAN',NULL,'Homeland',NULL,NULL),
+                ('Default Barbarian','TRAIT_LEADER_BARBARIAN',NULL,'Tactics',NULL,NULL),
+                ('Minor Civ Homeland','MINOR_CIV_DEFAULT_TRAIT',NULL,'Homeland',NULL,NULL),
+                ('Range','TRAIT_LEADER_BARBARIAN',NULL,'Homeland','DIFFICULTY_WARLORD',NULL),
+                ('Civ','OVERLAY',NULL,'Homeland','DIFFICULTY_CHIEFTAIN','DIFFICULTY_CHIEFTAIN'),
+                ('Test Agenda',NULL,'TRAIT','Homeland',NULL,NULL);
+            INSERT INTO AiFavoredItems(rowid,ListType,Item,Value) VALUES
+                (41,'Default Barbarian HL','Plunder Trader',0), (42,'Default Barbarian HL','Move to Safety',0),
+                (43,'Default Barbarian HL','Explore Land',0), (44,'Default Barbarian HL','End Turn',0),
+                (49,'Default Barbarian','Move to Safety',-9), (55,'Minor Civ Homeland','Move to Safety',0),
+                (56,'Minor Civ Homeland','Promotion',0), (58,'Minor Civ Homeland','End Turn',0),
+                (60,'Range','Promotion',4), (70,'Civ','Explore Land',7), (80,'Test Agenda','End Turn',5);
+        )", nullptr, nullptr, nullptr) == 0, "seed move catalog");
+
+        Simulation::Test::DefinitionContext fixture;
+        auto& context = fixture.context;
+        context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+        context.m_pkDefinitions = std::make_unique<Definition::Repository>();
+        context.m_pkDefinitions->Initialize(context.GetGameplayDatabase());
+        Game::Instance game;
+        game.global_ai = &fixture.global_ai;
+        auto* previous = std::exchange(Context::Globals::ms_pkCurrentGame, &game);
+        auto& ai = game.GetGlobalAi();
+        ai.Initialize();
+        const auto* civ = Definitions::GetCivilizationDefinitions().Find("CIVILIZATION_BARBARIAN");
+        check(civ && Definitions::GetAllowedMoveDefinitions().GetCount() == 5, "loaded definition indexes");
+        const auto barbarian = static_cast<CivilizationTypes>(civ->GetTypeHash());
+        auto& homeland = ai.GetHomelandMoveHandler();
+        check(homeland.m_defaultValue == -1 && !homeland.m_primaryValueFcn && !homeland.m_listRetrievalFcn &&
+              homeland.m_agendaQuery && homeland.m_listQuery, "move callback overload and four queries");
+        check(homeland.m_agendaQuery->Bind(1, "AGENDA", false) && homeland.m_agendaQuery->Step() &&
+              GetQueryVal<int>(homeland.m_agendaQuery.get()) == 5 && homeland.m_agendaQuery->Reset(),
+              "agenda trait binding");
+        check(homeland.m_listQuery->Bind(1, "Civ", false) && homeland.m_listQuery->Step() &&
+              GetQueryVal<int>(homeland.m_listQuery.get()) == 7, "direct list binding");
+        int wrapped = INT32_MAX;
+        homeland.m_modValueFcn(homeland.m_listQuery.get(), wrapped, true);
+        check(wrapped == INT32_MIN + 6 && homeland.m_listQuery->Reset(), "move add wraps and ignores remove");
+        check(sqlite3_exec(raw, R"(
+            INSERT INTO AllowedMoves(rowid,AllowedMoveType,Value) VALUES (0,'Zero row',42);
+            INSERT INTO AiFavoredItems(ListType,Item) VALUES ('Default Barbarian HL','Zero row');
+        )", nullptr, nullptr, nullptr) == 0, "row zero is skipped before looking up an index");
+
+        Handler<int>::LIST priorities;
+        const auto expect = [&](std::initializer_list<int> expected) {
+            check(std::equal(priorities.begin(), priorities.end(), expected.begin(), expected.end()), "move priorities");
+        };
+        for (int level : {0, 1, 2, 1}) {
+            homeland.ExecuteLeaderQuery(priorities, "LEADER_BARBARIAN", barbarian, HandicapTypes{level});
+            expect({41, level == 1 ? 49 : 42, 43, level == 2 ? 3 : -1, 40});
+            if (level != 1)
+                check(homeland.m_civilizationQuery->GetInt(0) == 3,
+                      "rejected civilization row remains current until next execution");
+        }
+        homeland.ExecuteLeaderQuery(priorities, "LEADER_MINOR_CIV_GENEVA", CivilizationTypes{-1}, HandicapTypes{0});
+        expect({54, -1, 57, 55, -1});
+        ai.GetTacticsMoveHandler().ExecuteLeaderQuery(priorities, "LEADER_BARBARIAN", barbarian, HandicapTypes{0});
+        expect({48, -1, -1, -1, -1});
+        MoveList moves;
+        moves.Initialize("LEADER_BARBARIAN", barbarian, MoveListType::HOMELAND_MOVE_LIST, HandicapTypes{1});
+        moves.Update();
+        check(moves.end() - moves.begin() == 5 && moves.begin()[0].GetType() == MoveType{4} &&
+              moves.begin()[1].GetType() == MoveType{0} && moves.begin()[2].GetType() == MoveType{2} &&
+              moves.begin()[3].GetType() == MoveType{1} && moves.begin()[4].GetType() == MoveType{-1},
+              "sorted homeland priorities and disabled slot");
+        moves.Initialize("LEADER_BARBARIAN", barbarian, MoveListType::TACTICAL_MOVE_LIST, HandicapTypes{0});
+        moves.Initialize("LEADER_MINOR_CIV_GENEVA", barbarian, MoveListType{-1}, HandicapTypes{0});
+        moves.Update();
+        check(moves.begin()[0].GetType() == MoveType{0} && moves.begin()[1].GetType() == MoveType{-1},
+              "tactics dispatch and unknown list type");
+        traversal<Q8>();
+        traversal<BoostSupport>();
+        traversal<CitySiteEvaluation>();
+        traversal<DiplomaticPreference>();
+        traversal<TriggeredTreeInfo>();
+        traversal<String::Basic>();
+        traversal<bool>();
+        ai.Uninitialize();
+        homeland.ExecuteLeaderQuery(priorities, "LEADER_BARBARIAN", barbarian, HandicapTypes{0});
+        expect({48, -1, -1, -1, -1});
+        Context::Globals::ms_pkCurrentGame = previous;
+    }
+
     static void run() {
         Simulation::Test::DefinitionContext fixture;
         fixture.context.m_pkDefinitions = std::make_unique<Definition::Repository>();
@@ -278,4 +446,5 @@ int main() {
     caches();
     nodes();
     GameCore::AI::Lists::HandlerTest::run();
+    GameCore::AI::Lists::HandlerTest::moveQueries();
 }

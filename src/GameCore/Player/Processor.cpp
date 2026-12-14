@@ -1,6 +1,9 @@
 #include <exception>
 #include <utility>
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/AI/Lists/Functions.hpp"
+#include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -5006,9 +5009,33 @@ void GlobalAi::Initialize() {
         m_citySiteQuery.m_defaultValue.ResetDefinitionValues();
         m_unitEfficiencies.Initialize();
         m_operationsSupport.Initialize();
+        if (Context::Globals::GetGameplayDatabase()) {
+            const auto& moves = Definitions::GetAllowedMoveDefinitions();
+            auto initialize = [&](Lists::Handler<int>& handler, const char* system) {
+                handler.Initialize("AllowedMoves", "AllowedMoveType", system, -1,
+                    // Linux XP2 RVA 0x20ffd20 0x21001b0
+                    [&moves] { return moves.GetCount(); },
+                    // Linux XP2 RVA 0x20ffe20 0x21002b0
+                    [&moves](int row) { return moves.AtRow(row)->GetCollectionIndex(); },
+                    [](Lists::Handler<int>::LIST&) {},
+                    // Linux XP2 RVA 0x20fffb0 0x2100440
+                    [](Database::IDatabaseQuery1* query, int& priority, bool) {
+                        const int value = Lists::GetQueryVal<int>(query) > 0
+                            ? Lists::GetQueryVal<int>(query) : Lists::Handler<int>::GetRow(query);
+                        priority = static_cast<int>(static_cast<unsigned>(priority) + value);
+                    }, {});
+                if (!handler.m_leaderQuery || !handler.m_civilizationQuery ||
+                    !handler.m_agendaQuery || !handler.m_listQuery)
+                    throw std::runtime_error("Failed to prepare AI move queries");
+            };
+            initialize(m_homelandMoveQuery, "Homeland");
+            initialize(m_tacticalMoveQuery, "Tactics");
+        }
     } catch (...) {
         m_unitEfficiencies.Uninitialize();
         m_operationsSupport.Uninitialize();
+        m_homelandMoveQuery = {};
+        m_tacticalMoveQuery = {};
         m_eState = InitializationState::UNINITIALIZED;
         throw;
     }

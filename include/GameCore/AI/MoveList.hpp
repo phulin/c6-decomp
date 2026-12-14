@@ -8,6 +8,11 @@
 
 namespace GameCore::AI {
 
+enum class MoveListType : int {
+    TACTICAL_MOVE_LIST = 0,
+    HOMELAND_MOVE_LIST = 1,
+};
+
 class MoveList {
     using MoveTypeList = ::Types::Vector<Move, ::Types::LinearAlloc::Default<1, 0>>;
 public:
@@ -25,7 +30,6 @@ public:
     AutoVariableString toString() const;
     MoveList();
     ~MoveList();
-    // XP2 declaration 0x215a670
     void Initialize(const char * leaderName, GameCore::CivilizationTypes civ, GameCore::AI::MoveListType listType, GameCore::HandicapTypes difficulty);
     // XP2 declaration 0x215a6f0
     void Modify(GameCore::AgendaTypes agenda, GameCore::AI::MoveListType listType, GameCore::HandicapTypes difficulty);

@@ -10,7 +10,6 @@ T GetQueryVal(Database::IDatabaseQuery1* query);
 // XP2 declaration 0x21c2e40
 template<> bool GetQueryVal<bool>(Database::IDatabaseQuery1* query);
 
-// XP2 declaration 0x21c2e60
 template<> int GetQueryVal<int>(Database::IDatabaseQuery1* query);
 
 // XP2 declaration 0x21c2e80

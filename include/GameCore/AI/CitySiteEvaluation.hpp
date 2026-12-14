@@ -21,7 +21,6 @@ public:
     void Initialize(int i);
     // XP2 declaration 0x2129e00
     CitySiteEvaluation(GameCore::AI::CitySiteEvaluation &&);
-    // XP2 declaration 0x212a010
     CitySiteEvaluation(const GameCore::AI::CitySiteEvaluation &);
     // XP2 declaration 0x2191fa0
     // DWARF: AutoVariableString toString() const;
