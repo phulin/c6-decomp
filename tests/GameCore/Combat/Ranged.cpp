@@ -23,6 +23,7 @@
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "ConstructionFixture.hpp"
+#include "DefinitionContext.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -2137,7 +2138,13 @@ int main() {
         resolution();
         district_modifiers();
         districts();
-        operation_district();
+        {
+            auto* previous = GameCore::Context::Globals::GetContext();
+            Test::DefinitionContext definitions;
+            definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+            operation_district();
+            GameCore::Context::Globals::ms_pkCurrentContext = previous;
+        }
         update();
         priority_eligibility();
         priority_targets();
