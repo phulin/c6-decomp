@@ -4640,7 +4640,12 @@ void test_hotseat_contexts() {
         };
         int visits = 0;
         second.units().game.players.at(62).GetAiControlManager().update.emplace_back([&](Id priority) {
-            if (priority == 4) checkOwners(second);
+            if (priority != 4) return true;
+            checkOwners(second);
+            const auto& efficiencies = GlobalAi::Get().GetUnitEfficiencyManager();
+            check(&efficiencies == &second.game.GetGlobalAi().GetUnitEfficiencyManager() &&
+                  &efficiencies != &first.game.GetGlobalAi().GetUnitEfficiencyManager(),
+                  "nested turn used the wrong unit efficiency manager");
             return true;
         });
         auto& control = first.units().game.players.at(62).GetAiControlManager();
@@ -4657,6 +4662,9 @@ void test_hotseat_contexts() {
                   &GlobalAi::Get() == &first.game.GetGlobalAi() && GlobalAi::Get().IsInitialized() &&
                   first.processing() && !second.processing(), "separate live NPC contexts");
             const auto* definitions = Globals::GetDefinitions();
+            const auto& efficiencies = GlobalAi::Get().GetUnitEfficiencyManager();
+            const GameCore::UnitTypes unit{0};
+            check(!efficiencies.GetEfficiency(unit, unit).raw, "empty hotseat catalog published a unit matchup");
             GameCore::AI::Lists::Handler<String::Basic>& events = first.game.GetGlobalAi().GetCityEventHandler();
             {
                 Simulation::GameSession nested;
@@ -4681,8 +4689,9 @@ void test_hotseat_contexts() {
                   "failed nested command lost the active context");
             command(second, "step");
             check(Globals::GetGame() == &first.game &&
+                  &GlobalAi::Get().GetUnitEfficiencyManager() == &efficiencies &&
                   &Globals::GetGame()->GetGlobalAi().GetTacticsMoveHandler() == &moves,
-                  "nested activation lost the original tactical move handler");
+                  "nested activation lost the original unit efficiencies or tactical move handler");
             checkOwners(first);
             check(Globals::GetGame() == &first.game && Globals::GetContext() == bound &&
                   first.processing() && !second.processing(), "nested activation leaked work or definitions");
