@@ -9,10 +9,12 @@
 #include "GameCore/AI/HomelandAiControlCallbacks.hpp"
 #include "GameCore/AI/HomelandUnit.hpp"
 #include "GameCore/Map/IInstance.hpp"
+#include <memory>
 #include <span>
 #include <vector>
 
 namespace Simulation {
+struct HomelandTurns;
 // The host may run several independent catalogs. Keep each set of resolved indices by value.
 struct HomelandMoves {
     using MoveType = GameCore::AI::MoveType;
@@ -52,20 +54,17 @@ public:
     const MoveList& priorities() const { return m_prioritizedMoves.m_value; }
     const IdList& remainingUnits() const { return m_CurrentTurnUnits; }
     ~Homeland();
-    // XP2 declaration 0x2134f20
     bool Initialize(GameCore::Player::Instance * pPlayer);
 private:
-    // XP2 declaration 0x21351c0
     void InitArchive();
+    void resolveMoves(const Definition::AllowedMoveCollection& definitions);
 public:
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
     void DoTurnEnd(GameCore::AI::Control::ControlPriority priority);
     // XP2 declaration 0x2135460
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
-    // XP2 declaration 0x21354c0
     bool IsInitialized() const;
-    // XP2 declaration 0x21354d0
     void Uninitialize();
 private:
     void EstablishPriorities();
@@ -123,6 +122,7 @@ private:
     GameCore::AI::HomelandAiControlCallbacks m_callbacks{this};  // 0xc0
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Homeland> m_priority;  // 0xd0
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Homeland> m_additionalPriority;  // 0xe8
+    std::unique_ptr<Simulation::HomelandTurns> turns_;
     GameCore::Message::Handle m_turnActivatedSignal;  // 0x100
     GameCore::Message::Handle m_turnSignal;  // 0x110
     GameCore::Message::Handle m_turnEndSignal;  // 0x120

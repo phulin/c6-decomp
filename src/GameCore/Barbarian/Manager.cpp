@@ -307,6 +307,7 @@ bool Manager::Find(Simulation::UInt id) const {
 // Linux XP2 RVA 0x201e4d0
 void Manager::FreeUnits(Simulation::UInt id) {
     for (auto* unit : units) {
+        if (unit->record && unit->record->GetAiController() == id) unit->record->SetAiController(UINT32_MAX);
         if (unit->controller == id) unit->controller = Simulation::none;
     }
 }

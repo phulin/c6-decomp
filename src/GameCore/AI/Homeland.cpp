@@ -17,6 +17,8 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Message/ISignal.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
@@ -29,6 +31,64 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Unit/Operations/RestRepair.hpp"
 
+namespace Simulation {
+
+// The simulator stores these three player signals in Control::Manager.
+// Preserve the native handles and remove only this receiver's entries.
+struct HomelandTurns final : GameCore::Message::ISignal {
+    using Manager = GameCore::AI::Control::Manager;
+    using Homeland = GameCore::AI::Homeland;
+    using Priority = GameCore::AI::Control::ControlPriority;
+    std::weak_ptr<Manager> control;
+    std::shared_ptr<Homeland> receiver;
+
+    HomelandTurns(Manager& manager, Homeland& ai)
+        : control(std::shared_ptr<Manager>(manager.signal_lifetime, &manager)),
+          receiver(std::make_shared<int>(), &ai) {}
+
+    struct Slot {
+        std::weak_ptr<Homeland> receiver;
+        std::weak_ptr<Manager> control;
+        std::shared_ptr<Homeland> active() const {
+            return control.expired() ? nullptr : receiver.lock();
+        }
+        void operator()(int priority, bool first, GameCore::Random&) const {
+            if (auto ai = active()) ai->DoTurnActivate(Priority{priority}, first);
+        }
+    };
+    struct Poll : Slot {
+        bool operator()(int priority) const {
+            auto ai = active();
+            return !ai || ai->DoTurn(Priority{priority});
+        }
+    };
+    struct Finish : Slot {
+        void operator()(int priority) const {
+            if (auto ai = active()) ai->DoTurnEnd(Priority{priority});
+        }
+    };
+
+    enum Signal : std::size_t { activation = 1, poll, finish };
+    bool Unsubscribe(GameCore::Message::Handle& handle) override {
+        const auto signal = handle.clear();
+        auto manager = control.lock();
+        if (!manager) return false;
+        auto mine = [this](const Slot* slot) { return slot && slot->receiver.lock() == receiver; };
+        if (signal == activation)
+            return std::erase_if(manager->listeners, [&](const auto& entry) {
+                auto* callback = std::get_if<Manager::Listener>(&entry);
+                return callback && mine(callback->template target<Slot>());
+            }) != 0;
+        if (signal == poll)
+            return std::erase_if(manager->update, [&](const auto& fn) { return mine(fn.template target<Poll>()); }) != 0;
+        if (signal == finish)
+            return std::erase_if(manager->finish, [&](const auto& fn) { return mine(fn.template target<Finish>()); }) != 0;
+        return false;
+    }
+};
+
+} // namespace Simulation
+
 namespace GameCore::AI {
 
 void Homeland::bindTurn(Player::Instance& player, unsigned controller, const Definition::AllowedMoveCollection& definitions,
@@ -36,6 +96,14 @@ void Homeland::bindTurn(Player::Instance& player, unsigned controller, const Def
     if (priorities.size() != definitions.GetCount()) throw std::invalid_argument("missing allowed move priorities");
     m_pPlayer = &player;
     m_controlId.m_value = controller;
+    resolveMoves(definitions);
+    auto& base = m_prioritizedMoves.m_value.m_baseMoves;
+    base.clear();
+    base.push_back(priorities.data(), definitions.GetCount());
+    EstablishPriorities();
+}
+
+void Homeland::resolveMoves(const Definition::AllowedMoveCollection& definitions) {
     // XP2 resolves MOVE_* globals with MakeHash and GetIndex at 0x1fc8d99.
     const auto index = [&](unsigned hash) { return MoveType{definitions.FindIndex(hash)}; };
     moveTypes_ = {
@@ -57,10 +125,6 @@ void Homeland::bindTurn(Player::Instance& player, unsigned controller, const Def
         .attackSupportFormation = index(0xa27d2bba),
         .builderOutsideRing = index(0x48da9cee),
     };
-    auto& base = m_prioritizedMoves.m_value.m_baseMoves;
-    base.clear();
-    base.push_back(priorities.data(), definitions.GetCount());
-    EstablishPriorities();
 }
 
 namespace {
@@ -414,9 +478,12 @@ Homeland::Homeland() {
 }
 
 // Linux XP2 RVA 0x2134ea0
-Homeland::~Homeland() = default;
+Homeland::~Homeland() {
+    // Hosts can drop a registered receiver before the player control.
+    if (turns_) Uninitialize();
+}
 
-// XP2 pending 0x2134f20
+// Linux XP2 RVA 0x2134f20
 bool Homeland::Initialize(GameCore::Player::Instance * pPlayer) {
     /* XP2 assembly
     0x2134f20: push   rbp
@@ -584,45 +651,46 @@ bool Homeland::Initialize(GameCore::Player::Instance * pPlayer) {
     0x21351b7: mov    rdi,rbx
     0x21351ba: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2134f20);
+    if (m_Initialized) return true;
+    m_pPlayer = pPlayer;
+    InitArchive();
+    if (GlobalAi::HasAiPersonality(pPlayer)) {
+        const auto leader = GlobalAi::GetLeaderType(pPlayer);
+        if (leader != LeaderTypes{-1}) {
+            const auto* row = Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader));
+            resolveMoves(Definitions::GetAllowedMoveDefinitions());
+            m_prioritizedMoves.m_value.Initialize(row->GetLeaderType(),
+                CivilizationTypes{pPlayer->GetCivilizationType(pPlayer->game->config)},
+                MoveListType{1}, HandicapTypes{pPlayer->difficulty});
+        }
+        m_prioritizedMoves.m_value.Update();
+    }
+    auto& control = m_pPlayer->GetAiControlManager();
+    using Turns = Simulation::HomelandTurns;
+    turns_ = std::make_unique<Turns>(control, *this);
+    if (auto* controller = control.CreateController(&m_callbacks)) {
+        controller->SetRunPriority(Control::ControlPriority{0});
+        m_controlId.m_value = controller->GetID();
+    }
+    control.listeners.emplace_back(Control::Manager::Listener{Turns::Slot{turns_->receiver, turns_->control}});
+    m_turnActivatedSignal = {Turns::activation, turns_.get()};
+    control.update.emplace_back(Turns::Poll{{turns_->receiver, turns_->control}});
+    m_turnSignal = {Turns::poll, turns_.get()};
+    control.finish.emplace_back(Turns::Finish{{turns_->receiver, turns_->control}});
+    m_turnEndSignal = {Turns::finish, turns_.get()};
+    m_additionalPriority.m_value = Control::ControlPriority{-1};
+    m_Initialized = true;
+    return true;
 }
 
-// XP2 pending 0x21351c0
+// Linux XP2 RVA 0x21351c0
 void Homeland::InitArchive() {
-    /* XP2 assembly
-    0x21351c0: push   r14
-    0x21351c2: push   rbx
-    0x21351c3: push   rax
-    0x21351c4: mov    rbx,rdi
-    0x21351c7: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21351ce: call   1f76070 <GameCore::Player::Instance::IsParticipant() const@plt>
-    0x21351d3: test   al,al
-    0x21351d5: je     2135212
-    0x21351d7: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21351de: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21351e3: mov    r14,rsp
-    0x21351e6: xor    edx,edx
-    0x21351e8: mov    ecx,0x36
-    0x21351ed: mov    rdi,r14
-    0x21351f0: mov    esi,eax
-    0x21351f2: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x21351f7: mov    rdi,r14
-    0x21351fa: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x21351ff: mov    rdi,rbx
-    0x2135202: mov    rsi,rax
-    0x2135205: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x213520a: add    rsp,0x8
-    0x213520e: pop    rbx
-    0x213520f: pop    r14
-    0x2135211: ret
-    0x2135212: mov    esi,0xffffffff
-    0x2135217: mov    rdi,rbx
-    0x213521a: add    rsp,0x8
-    0x213521e: pop    rbx
-    0x213521f: pop    r14
-    0x2135221: jmp    1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x21351c0);
+    if (m_pPlayer->IsParticipant()) {
+        const Player::ComponentID id{static_cast<std::int16_t>(m_pPlayer->GetID()), 0x36, 0};
+        m_syncArchive.SetID(id.GetBits());
+    } else {
+        m_syncArchive.SetID(UINT32_MAX);
+    }
 }
 
 // Linux XP2 RVA 0x2135230
@@ -729,63 +797,27 @@ void Homeland::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     xp2::unimplemented(0x2135460);
 }
 
-// XP2 pending 0x21354c0
-bool Homeland::IsInitialized() const {
-    /* XP2 assembly
-    0x21354c0: mov    al,BYTE PTR [rdi+0x98]
-    0x21354c6: ret
-    */
-    xp2::unimplemented(0x21354c0);
-}
+// Linux XP2 RVA 0x21354c0
+bool Homeland::IsInitialized() const { return m_Initialized; }
 
-// XP2 pending 0x21354d0
+// Linux XP2 RVA 0x21354d0
 void Homeland::Uninitialize() {
-    /* XP2 assembly
-    0x21354d0: push   r14
-    0x21354d2: push   rbx
-    0x21354d3: push   rax
-    0x21354d4: mov    rbx,rdi
-    0x21354d7: mov    BYTE PTR [rbx+0x98],0x0
-    0x21354de: mov    esi,0xffffffff
-    0x21354e3: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x21354e8: lea    r14,[rbx+0xa8]
-    0x21354ef: lea    rsi,[rip+0xcf517a]        # 2e2a670 <GameCore::INVALID_ID>
-    0x21354f6: mov    rdi,r14
-    0x21354f9: call   1f7d340 <FAutoVariable<unsigned int, GameCore::AI::Homeland>::operator!=(unsigned int const&) const@plt>
-    0x21354fe: test   al,al
-    0x2135500: je     213552b
-    0x2135502: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2135509: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x213550e: mov    esi,DWORD PTR [rbx+0xb8]
-    0x2135514: mov    rdi,rax
-    0x2135517: call   1f11270 <GameCore::AI::Control::Manager::DestroyController(unsigned int)@plt>
-    0x213551c: lea    rsi,[rip+0xcf514d]        # 2e2a670 <GameCore::INVALID_ID>
-    0x2135523: mov    rdi,r14
-    0x2135526: call   1ecd860 <void CopyAssignment<unsigned int, FAutoVariable<unsigned int, GameCore::AI::Homeland> >(FAutoVariable<unsigned int, GameCore::AI::Homeland>&, unsigned int const&)@plt>
-    0x213552b: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2135532: test   rdi,rdi
-    0x2135535: je     2135590
-    0x2135537: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x213553c: lea    rdi,[rax+0x1f8]
-    0x2135543: lea    rsi,[rbx+0x100]
-    0x213554a: call   1e2fe60 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x213554f: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2135556: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x213555b: lea    rdi,[rax+0x210]
-    0x2135562: lea    rsi,[rbx+0x110]
-    0x2135569: call   1f26440 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::ControlPriority), GameCore::Message::CollectorAnd<bool> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x213556e: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2135575: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x213557a: lea    rdi,[rax+0x240]
-    0x2135581: add    rbx,0x120
-    0x2135588: mov    rsi,rbx
-    0x213558b: call   1f10db0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x2135590: add    rsp,0x8
-    0x2135594: pop    rbx
-    0x2135595: pop    r14
-    0x2135597: ret
-    */
-    xp2::unimplemented(0x21354d0);
+    m_Initialized = false;
+    m_syncArchive.SetID(UINT32_MAX);
+    if (m_controlId.m_value != UINT32_MAX) {
+        if (turns_) {
+            if (auto manager = turns_->control.lock()) manager->DestroyController(m_controlId.m_value);
+        } else {
+            m_pPlayer->GetAiControlManager().DestroyController(m_controlId.m_value);
+        }
+        m_controlId.m_value = UINT32_MAX;
+    }
+    if (m_pPlayer) {
+        m_turnActivatedSignal.Unsubscribe();
+        m_turnSignal.Unsubscribe();
+        m_turnEndSignal.Unsubscribe();
+    }
+    turns_.reset();
 }
 
 // Linux XP2 RVA 0x21355a0

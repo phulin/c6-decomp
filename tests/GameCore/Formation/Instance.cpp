@@ -12,6 +12,7 @@
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/AI/BehaviorTree/ProtectUnitNode.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
@@ -64,6 +65,7 @@ struct InfluenceMapTest {
     static constexpr auto district = [](const InfluenceMap& map, const auto& d) { return map.ShouldIgnoreDistrict(d); };
 };
 struct HomelandExplorerTest {
+    static auto archive(const Homeland& ai) { return ai.m_syncArchive.GetID(); }
     static constexpr auto valid = Homeland::IsValidExplorerEndTurnPlot;
     static constexpr auto revealed = Homeland::ExpectedNumRevealedTiles;
     static constexpr auto unseen = Homeland::ExpectedNumUnseenTiles;
@@ -934,6 +936,129 @@ void decodeUnits() {
           "newly controlled singleton visible to subsequent decisions");
 }
 
+void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, PlotCoord destination) {
+    namespace AI = GameCore::AI;
+    using GameCore::Context::Globals;
+    using namespace GameCore::Definition;
+    auto& player = f.game.players[0];
+    auto& control = player.GetAiControlManager();
+    auto& slot = f.config.slots[0];
+    const auto id = a.unit.GetID();
+    auto* view = control.findUnit(id);
+    view->SetAIType(2);
+    view->SetBarbarianTribeIndex(0);
+    slot.level = Initialization::barbarian;
+    player.ever_alive = false;
+    check(AI::GlobalAi::HasAiPersonality(&player) &&
+          AI::GlobalAi::GetLeaderType(&player) == GameCore::LeaderTypes{-1},
+          "barbarian personality precedes participation and retries an empty catalog");
+
+    // Base leaders.xml and tactics.xml. Only the Explore Land definition is in
+    // this fixture, so the XP2 leader query joins exactly one favored item.
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "scout database");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    auto& connection = definitions.context.m_pGameplayDatabase;
+    connection = std::make_unique<Database::SQLiteConnection>(raw);
+    check(!sqlite3_exec(raw, R"(
+        CREATE TABLE Leaders(LeaderType, InheritFrom);
+        CREATE TABLE LeaderTraits(LeaderType, TraitType);
+        CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
+        CREATE TABLE Difficulties(DifficultyType);
+        CREATE TABLE AiLists(ListType, LeaderType, System, MinDifficulty, MaxDifficulty, AgendaType);
+        CREATE TABLE AiFavoredItems(ListType, Item, Favored DEFAULT 1, Value DEFAULT 0, StringVal, TooltipString);
+        CREATE TABLE AllowedMoves(AllowedMoveType, Value, IsHomeland, IsTactical);
+        CREATE TABLE AgendaTraits(AgendaType, TraitType);
+        INSERT INTO Leaders VALUES ('LEADER_MINOR_CIV_DEFAULT',NULL), ('LEADER_BARBARIAN',NULL);
+        INSERT INTO LeaderTraits VALUES ('LEADER_BARBARIAN','TRAIT_LEADER_BARBARIAN');
+        INSERT INTO AiLists VALUES ('Default Barbarian HL','TRAIT_LEADER_BARBARIAN','Homeland',NULL,NULL,NULL);
+        INSERT INTO AiFavoredItems(ListType,Item) VALUES
+            ('Default Barbarian HL','Plunder Trader'), ('Default Barbarian HL','Move to Safety'),
+            ('Default Barbarian HL','Explore Land'), ('Default Barbarian HL','End Turn');
+        INSERT INTO AllowedMoves VALUES ('Explore Land',2,1,0);
+    )", nullptr, nullptr, nullptr), "barbarian Homeland registrations");
+    auto& leaders = const_cast<LeaderCollection&>(GameCore::Definitions::GetLeaderDefinitions());
+    auto& moves = const_cast<AllowedMoveCollection&>(GameCore::Definitions::GetAllowedMoveDefinitions());
+    auto minor = std::make_unique<Leader>();
+    minor->SetCollectionIndex(0);
+    minor->SetIsIsBarbarianLeader(false);
+    minor->SetLeaderType("LEADER_MINOR_CIV_DEFAULT");
+    leaders.push_back(std::move(minor));
+    auto leader = std::make_unique<Leader>();
+    leader->SetCollectionIndex(1);
+    leader->SetLeaderType("LEADER_BARBARIAN");
+    leader->SetIsIsBarbarianLeader(true);
+    leaders.push_back(std::move(leader));
+    auto move = std::make_unique<AllowedMove>();
+    move->SetCollectionIndex(0);
+    move->SetDatabaseRowId(1);
+    move->SetAllowedMoveType("Explore Land");
+    move->SetIsIsHomeland(true);
+    move->SetValue(2);
+    moves.push_back(std::move(move));
+
+    GameCore::Game::Instance game;
+    auto* previousGame = std::exchange(Globals::ms_pkCurrentGame, &game);
+    {
+        AI::GlobalAi global;
+        game.global_ai = &global;
+        global.Initialize();
+        check(AI::GlobalAi::GetLeaderType(&player) == GameCore::LeaderTypes{1}, "first barbarian leader");
+        slot.level = Simulation::Religion::minor_level;
+        slot.leader = leaders.At(0)->GetTypeHash();
+        check(!AI::GlobalAi::HasAiPersonality(&player), "inactive minor has no personality");
+        player.ever_alive = true;
+        check(AI::GlobalAi::HasAiPersonality(&player) &&
+              AI::GlobalAi::GetLeaderType(&player) == GameCore::LeaderTypes{0}, "participant uses configured leader");
+        slot.level = Initialization::barbarian;
+
+        AI::Homeland homeland;
+        control.initialized = true;
+        check(!homeland.IsInitialized() && homeland.Initialize(&player) && homeland.Initialize(&player) &&
+              homeland.IsInitialized() && AI::HomelandExplorerTest::archive(homeland) ==
+                  GameCore::Player::ComponentID{0, 0x36, 0}.GetBits(), "idempotent Homeland archive");
+        check(control.controllers.size() == 1 && control.controllers.front().run_priority == AI::Control::ControlPriority{0} &&
+              control.listeners.size() == 1 && control.update.size() == 1 && control.finish.size() == 1,
+              "one default priority controller and three registered slots");
+        const auto& list = homeland.priorities();
+        check(list.end() - list.begin() == 1 && list.begin()->GetType() == AI::MoveType{0},
+              "stock barbarian leader query enables the explorer");
+        a.unit.operations.timer = 1;
+        control.DoTurnActivate(true, f.gameplay);
+        check(a.unit.operations.queue.empty(), "activation does not issue a move");
+        control.DoTurn(true, f.gameplay);
+        check(control.IsDoneTurn() && homeland.remainingUnits() == GameCore::IdList{id} &&
+              a.unit.operations.queue.size() == 1 && a.unit.operations.queue.front().flags == 0x42 &&
+              a.unit.operations.queue.front().parameters->target == destination &&
+              a.unit.GetAiController() == UINT32_MAX && view->controller == UINT32_MAX && !f.gameplay.calls,
+              "scheduled scout moves toward fog and priority completion releases both views");
+        a.operations.Clear();
+        auto poll = control.update.front();
+        view->controller = control.controllers.front().GetID();
+        a.unit.SetAiController(view->controller);
+        homeland.Uninitialize();
+        check(!homeland.IsInitialized() && AI::HomelandExplorerTest::archive(homeland) == UINT32_MAX &&
+              control.controllers.empty() && control.listeners.empty() && control.update.empty() &&
+              control.finish.empty() && a.unit.GetAiController() == UINT32_MAX && view->controller == UINT32_MAX &&
+              poll(0) && a.unit.operations.queue.empty(), "unbind releases held units and invalidates copied slots");
+        player.ever_alive = false;
+        {
+            AI::Control::Manager early;
+            player.ai_control = &early;
+            check(homeland.Initialize(&player) && early.controllers.empty() && early.update.size() == 1 &&
+                  AI::HomelandExplorerTest::archive(homeland) == UINT32_MAX,
+                  "inactive control still receives a subscription without a controller");
+        }
+        player.ai_control = &control;
+        homeland.Uninitialize();
+        global.Uninitialize();
+    }
+    Globals::ms_pkCurrentGame = previousGame;
+    moves.clear();
+    leaders.clear();
+    connection.release()->Destroy();
+}
+
 void explorerMoves(Test::DefinitionContext& definitions) {
     namespace AI = GameCore::AI;
     using Explorer = AI::HomelandExplorerTest;
@@ -1106,6 +1231,9 @@ void explorerMoves(Test::DefinitionContext& definitions) {
           unit.operations.queue.size() == 1 && unit.operations.queue.front().flags == 0x42 &&
           unit.operations.queue.front().parameters->target == destination && !f.gameplay.calls,
           "unreleased order avoids enemy territory");
+    a.operations.Clear();
+    homeland.DoTurnEnd(AI::Control::ControlPriority{0});
+    scheduledScout(definitions, f, a, destination);
     unit.SetAiPlanner(nullptr);
     f.grants.unit_sight = nullptr;
     definitions.game.map_instance = previousMap;

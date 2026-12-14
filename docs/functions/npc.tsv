@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x200df60	GameCore::AI::Control::Instance::GetID	tests/GameCore/Barbarian/Manager.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
 0x201e480	GameCore::AI::Control::Manager::DestroyController(uint32_t)	tests/GameCore/Barbarian/Manager.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
-0x201e4d0	GameCore::AI::Control::Manager::FreeUnits	tests/GameCore/Barbarian/Manager.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
+0x201e4d0	GameCore::AI::Control::Manager::FreeUnits	tests/GameCore/Barbarian/Manager.cpp controller_lifetime, tests/GameCore/Formation/Instance.cpp scheduledScout	implemented	Full ID match on live records at 0x201e53b and SetAiController(UINT32_MAX) at 0x201e555. Also release matching control views.
 0x201e590	GameCore::AI::Control::Manager::DestroyController(AIController&)	tests/GameCore/Barbarian/Manager.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
 0x201e5e0	GameCore::AI::Control::Manager::Find	tests/GameCore/Barbarian/Manager.cpp control	implemented	Full live ID membership. Recycled storage supplied as live IDs.
 0x201e620	GameCore::AI::Control::Manager::Find const	tests/GameCore/Barbarian/Manager.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.

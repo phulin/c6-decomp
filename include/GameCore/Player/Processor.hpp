@@ -734,9 +734,10 @@ public:
     void SubmitJob(Platform::Job & job, const char * jobName);
     void RunJobs();
     bool AreJobsRunning() const;
-    // XP2 declaration 0x20fb0d0
+private:
+    inline static int s_barbarianLeader = -1;
+public:
     static bool HasAiPersonality(const GameCore::Player::Instance * player);
-    // XP2 declaration 0x20fb0f0
     static GameCore::LeaderTypes GetLeaderType(const GameCore::Player::Instance * player);
     // XP2 declaration 0x20fb190
     static GameCore::AgendaTypes GetHistoricalAgenda(const GameCore::Player::Instance * player);

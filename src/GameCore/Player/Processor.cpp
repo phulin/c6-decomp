@@ -3,7 +3,9 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/AI/Lists/Functions.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -5003,6 +5005,7 @@ void GlobalAi::Initialize() {
     */
     if (IsInitialized() || !Context::Globals::GetGame() || !Context::Globals::GetContext() ||
         !Context::Globals::GetDefinitions()) return;
+    s_barbarianLeader = -1;
     m_eState = InitializationState::INITIALIZING;
     try {
         // TurnEffects may predate the active game and its definition repository.
@@ -6570,77 +6573,27 @@ bool GlobalAi::AreJobsRunning() const {
     return m_bJobsRunning;
 }
 
-// XP2 pending 0x20fb0d0
-bool GlobalAi::HasAiPersonality(const GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x20fb0d0: push   rbx
-    0x20fb0d1: mov    rbx,rdi
-    0x20fb0d4: call   1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x20fb0d9: test   al,al
-    0x20fb0db: je     20fb0e1
-    0x20fb0dd: mov    al,0x1
-    0x20fb0df: pop    rbx
-    0x20fb0e0: ret
-    0x20fb0e1: mov    rdi,rbx
-    0x20fb0e4: pop    rbx
-    0x20fb0e5: jmp    1e29dc0 <GameCore::Player::Instance::WasEverAlive() const@plt>
-    */
-    ::xp2::unimplemented(0x20fb0d0);
+// Linux XP2 RVA 0x20fb0d0
+bool GlobalAi::HasAiPersonality(const Player::Instance* player) {
+    return player->GetLevel(player->game->config) == Simulation::Initialization::barbarian || player->WasEverAlive();
 }
 
-// XP2 pending 0x20fb0f0
-GameCore::LeaderTypes GlobalAi::GetLeaderType(const GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x20fb0f0: push   r15
-    0x20fb0f2: push   r14
-    0x20fb0f4: push   rbx
-    0x20fb0f5: mov    rbx,rdi
-    0x20fb0f8: call   1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x20fb0fd: test   al,al
-    0x20fb0ff: je     20fb161
-    0x20fb101: mov    r15,QWORD PTR [rip+0x1a12b28]        # 3b0dc30 <GameCore::AI::GlobalAi::s_barbarianLeader-0xf2028>
-    0x20fb108: cmp    DWORD PTR [r15],0x0
-    0x20fb10c: jns    20fb158
-    0x20fb10e: call   1f50f90 <GameCore::Definitions::GetLeaderDefinitions()@plt>
-    0x20fb113: mov    r14,rax
-    0x20fb116: mov    rdi,r14
-    0x20fb119: call   1e517d0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::begin() const@plt>
-    0x20fb11e: mov    rbx,rax
-    0x20fb121: jmp    20fb134
-    0x20fb123: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x20fb130: add    rbx,0x8
-    0x20fb134: mov    rdi,r14
-    0x20fb137: call   1ed2bf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Leader>::end() const@plt>
-    0x20fb13c: cmp    rbx,rax
-    0x20fb13f: je     20fb158
-    0x20fb141: mov    rdi,QWORD PTR [rbx]
-    0x20fb144: call   1ea57e0 <GameCore::Definition::Leader::IsIsBarbarianLeader() const@plt>
-    0x20fb149: test   al,al
-    0x20fb14b: je     20fb130
-    0x20fb14d: mov    rdi,QWORD PTR [rbx]
-    0x20fb150: call   1e947a0 <GameCore::Definition::Leader::GetCollectionIndex() const@plt>
-    0x20fb155: mov    DWORD PTR [r15],eax
-    0x20fb158: mov    eax,DWORD PTR [r15]
-    0x20fb15b: pop    rbx
-    0x20fb15c: pop    r14
-    0x20fb15e: pop    r15
-    0x20fb160: ret
-    0x20fb161: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
-    0x20fb166: mov    r14,rax
-    0x20fb169: mov    rdi,rbx
-    0x20fb16c: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20fb171: mov    rdi,r14
-    0x20fb174: mov    esi,eax
-    0x20fb176: call   1f72ff0 <GameCore::Configuration::Game::Instance::GetPlayerConfiguration(unsigned int) const@plt>
-    0x20fb17b: mov    rdi,rax
-    0x20fb17e: call   1fb8a60 <GameCore::Configuration::Player::Instance::GetLeaderTypeID() const@plt>
-    0x20fb183: mov    edi,eax
-    0x20fb185: pop    rbx
-    0x20fb186: pop    r14
-    0x20fb188: pop    r15
-    0x20fb18a: jmp    1ea4eb0 <GameCore::Types::GetIndex(GameCore::LeaderTypes)@plt>
-    */
-    ::xp2::unimplemented(0x20fb0f0);
+// Linux XP2 RVA 0x20fb0f0
+LeaderTypes GlobalAi::GetLeaderType(const Player::Instance* player) {
+    if (player->GetLevel(player->game->config) != Simulation::Initialization::barbarian) {
+        const auto* config = Context::Globals::GetConfiguration();
+        const auto& slot = (config ? *config : player->game->config).GetPlayerConfiguration(player->GetID());
+        return Types::GetIndex(static_cast<LeaderTypes>(slot.GetLeaderTypeID()));
+    }
+    if (s_barbarianLeader < 0) {
+        for (const auto& leader : Definitions::GetLeaderDefinitions()) {
+            if (leader->IsIsBarbarianLeader()) {
+                s_barbarianLeader = static_cast<int>(leader->GetCollectionIndex());
+                break;
+            }
+        }
+    }
+    return LeaderTypes{s_barbarianLeader};
 }
 
 // XP2 pending 0x20fb190

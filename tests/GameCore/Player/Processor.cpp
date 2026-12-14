@@ -4936,8 +4936,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x20fafb0 GlobalAi::InitializePostLoad
 // XP2 test 0x20fafc0 GlobalAi::GetAverageYield
 // XP2 test 0x20faff0 GlobalAi::GetAverageYieldError
-// XP2 test 0x20fb0d0 GlobalAi::HasAiPersonality
-// XP2 test 0x20fb0f0 GlobalAi::GetLeaderType
 // XP2 test 0x20fb190 GlobalAi::GetHistoricalAgenda
 // XP2 test 0x20fb210 GlobalAi::Get
 // XP2 test 0x20fb220 GlobalAi::Edit
