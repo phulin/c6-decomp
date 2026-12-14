@@ -34,15 +34,15 @@ public:
 protected:
     // XP2 declaration 0x2748a90
     // DWARF: static void OnImprovementChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnImprovementChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnImprovementChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x2748ac0
     static void OnEconomicManagerCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
     // XP2 declaration 0x2748ae0
     // DWARF: static void OnImprovementVisibilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnImprovementVisibilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnImprovementVisibilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x2748b10
     // DWARF: static void OnCorporationNameChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnCorporationNameChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnCorporationNameChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
 public:
     // XP2 declaration 0x2748b40
     static void PublishUpdate(unsigned int hEvent, int iPlotID, GameCore::ImprovementTypes eImprovement);

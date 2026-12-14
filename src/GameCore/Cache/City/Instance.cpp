@@ -1264,7 +1264,7 @@ char * Instance::GetName() const {
 }
 
 // XP2 pending 0x2773800
-const xp2::Type<"Data::TypedVariantMap"> & Instance::GetProperties() const {
+const ::Data::TypedVariantMap & Instance::GetProperties() const {
     /* XP2 assembly
     0x2773800: lea    rax,[rdi+0x910]
     0x2773807: ret

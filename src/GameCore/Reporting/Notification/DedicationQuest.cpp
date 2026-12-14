@@ -19,7 +19,7 @@ DedicationQuest::DedicationQuest() {
 }
 
 // XP2 pending 0x2d2ba10
-GameCore::Reporting::Notification::Instance * DedicationQuest::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters) {
+GameCore::Reporting::Notification::Instance * DedicationQuest::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
     /* XP2 assembly
     0x2d2ba10: mov    r9,rcx
     0x2d2ba13: mov    eax,edx

@@ -34,7 +34,7 @@ public:
 protected:
     // XP2 declaration 0x27dec30
     // DWARF: static void OnPlayerTurnActivated(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnPlayerTurnActivated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnPlayerTurnActivated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27dec90
     static void OnPlayerInfluenceMapCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

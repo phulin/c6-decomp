@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
 
 #include <string>
 
@@ -100,7 +101,7 @@ public:
     char * GetName() const;
     // XP2 declaration 0x2773800
     // DWARF: const Data::TypedVariantMap & GetProperties() const;
-    const xp2::Type<"Data::TypedVariantMap"> & GetProperties() const;
+    const ::Data::TypedVariantMap & GetProperties() const;
     // XP2 declaration 0x27739c0
     int GetX() const;
     // XP2 declaration 0x27739d0
@@ -155,7 +156,7 @@ private:
     xp2::Type<"GameCore::Cache::City::CulturalIdentity"> m_kCulturalIdentity;  // 0x6d8
     xp2::Type<"GameCore::Cache::City::Power"> m_kPower;  // 0x7c0
     xp2::Type<"GameCore::Cache::AI::CityBuild"> m_kCityAi;  // 0x858
-    xp2::Type<"Data::TypedVariantMap"> m_kProperties;  // 0x910
+    ::Data::TypedVariantMap m_kProperties;  // 0x910
 };
 
 class Instance::Values {

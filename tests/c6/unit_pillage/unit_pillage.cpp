@@ -253,6 +253,15 @@ void operation_requests() {
     check(registry.MakeRequest(build_hash, args, request) && request.runtime_id == 1 &&
           build.GetRequestImprovementType(request) == farm && request.parameters->modifiers == 23,
           "independent improvement and modifier fields");
+    Data::TypedVariantMap encoded;
+    encoded.SetVariant(uo::key::modifiers, 100);
+    const auto& build_params = dynamic_cast<const uo::BuildParameters&>(*request.parameters);
+    check(build_params.Write(encoded) && encoded.GetSize() == 2 &&
+          encoded.at(0xcbcb6fb5).type == 3 && encoded.at(0xcbcb6fb5).AsUnsigned() == farm &&
+          encoded.at(uo::key::modifiers).AsInt() == 100, "write resolved improvement, preserve modifiers");
+    build.SetAsRequestImprovementType(&request, -1);
+    check(build_params.Write(encoded) && encoded.at(0xcbcb6fb5).AsUnsigned() == UINT32_MAX,
+          "overwrite with unsigned no-improvement sentinel");
     build.SetAsRequestImprovementType(&request, 0);
     check(request.parameters->improvement == 0 && request.parameters->modifiers == 23,
           "programmatic edit preserves modifiers");

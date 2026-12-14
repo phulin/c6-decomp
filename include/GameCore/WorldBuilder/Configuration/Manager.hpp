@@ -22,7 +22,7 @@ public:
     void Uninitialize();
     // XP2 declaration 0x2d5daa0
     // DWARF: void SetMapValue(uint uiType, const char * pszName, Data::TypedVariant && kValue);
-    void SetMapValue(unsigned int uiType, const char * pszName, xp2::Type<"Data::TypedVariant"> && kValue);
+    void SetMapValue(unsigned int uiType, const char * pszName, ::Data::TypedVariant && kValue);
     // XP2 declaration 0x2d5db20
     void SetMapValue(unsigned int uiType, GameCore::WorldBuilder::ValueEntry && kValue);
 private:

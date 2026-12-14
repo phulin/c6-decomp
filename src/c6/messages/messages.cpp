@@ -1829,7 +1829,7 @@ GameCore::Interfaces::IGameCapabilities1 * Context::GetGameCapabilities() {
 }
 
 // XP2 pending 0x2c7d080
-void Context::SetConfiguration(const ::xp2::Type<"Data::TypedVariantMap"> & kSourceConfig) {
+void Context::SetConfiguration(const ::Data::TypedVariantMap & kSourceConfig) {
     /* XP2 assembly
     0x2c7d080: mov    rdi,QWORD PTR [rdi+0x8]
     0x2c7d084: jmp    1f3b1a0 <GameCore::Context::Instance::SetConfiguration(Data::TypedVariantMap const&)@plt>
@@ -1838,7 +1838,7 @@ void Context::SetConfiguration(const ::xp2::Type<"Data::TypedVariantMap"> & kSou
 }
 
 // XP2 pending 0x2c7d090
-const ::xp2::Type<"Data::TypedVariantMap"> & Context::GetConfiguration() const {
+const ::Data::TypedVariantMap & Context::GetConfiguration() const {
     /* XP2 assembly
     0x2c7d090: push   rax
     0x2c7d091: mov    rdi,QWORD PTR [rdi+0x8]
@@ -1852,7 +1852,7 @@ const ::xp2::Type<"Data::TypedVariantMap"> & Context::GetConfiguration() const {
 }
 
 // XP2 pending 0x2c7d0b0
-bool Context::InitializeNewGame(const ::xp2::Type<"Data::TypedVariantMap"> * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkErrors) {
+bool Context::InitializeNewGame(const ::Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkErrors) {
     /* XP2 assembly
     0x2c7d0b0: mov    rdi,QWORD PTR [rdi+0x8]
     0x2c7d0b4: mov    rax,QWORD PTR [rdi]
@@ -1863,7 +1863,7 @@ bool Context::InitializeNewGame(const ::xp2::Type<"Data::TypedVariantMap"> * pkS
 }
 
 // XP2 pending 0x2c7d0d0
-bool Context::ResolveScriptedValues(::xp2::Type<"Data::TypedVariantMap"> * pkConfig) {
+bool Context::ResolveScriptedValues(::Data::TypedVariantMap * pkConfig) {
     /* XP2 assembly
     0x2c7d0d0: push   rbx
     0x2c7d0d1: sub    rsp,0xca0
@@ -1890,7 +1890,7 @@ bool Context::ResolveScriptedValues(::xp2::Type<"Data::TypedVariantMap"> * pkCon
 }
 
 // XP2 pending 0x2c7d120
-bool Context::ResolveRandomValues(::xp2::Type<"Data::TypedVariantMap"> * pkConfig) {
+bool Context::ResolveRandomValues(::Data::TypedVariantMap * pkConfig) {
     /* XP2 assembly
     0x2c7d120: push   rbx
     0x2c7d121: sub    rsp,0xca0
@@ -1917,7 +1917,7 @@ bool Context::ResolveRandomValues(::xp2::Type<"Data::TypedVariantMap"> * pkConfi
 }
 
 // XP2 pending 0x2c7d170
-bool Context::ResolveDependentValues(::xp2::Type<"Data::TypedVariantMap"> * pkConfig) {
+bool Context::ResolveDependentValues(::Data::TypedVariantMap * pkConfig) {
     /* XP2 assembly
     0x2c7d170: push   rbx
     0x2c7d171: sub    rsp,0xca0
@@ -1944,7 +1944,7 @@ bool Context::ResolveDependentValues(::xp2::Type<"Data::TypedVariantMap"> * pkCo
 }
 
 // XP2 pending 0x2c7d1c0
-bool Context::SetCivilizationDefaults(::xp2::Type<"Data::TypedVariantMap"> * pkConfig, GameCore::PlayerTypes ePlayer) {
+bool Context::SetCivilizationDefaults(::Data::TypedVariantMap * pkConfig, GameCore::PlayerTypes ePlayer) {
     /* XP2 assembly
     0x2c7d1c0: push   r14
     0x2c7d1c2: push   rbx
@@ -2035,7 +2035,7 @@ bool Context::EnableCacheUpdates(bool bState) {
 }
 
 // XP2 pending 0x2c7d290
-void Context::OnSaveComplete(int eResult, int eType, int eStateType, bool bIsAutosave, ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkValues) {
+void Context::OnSaveComplete(int eResult, int eType, int eStateType, bool bIsAutosave, ::Data::TypedVariantKeyedContainer * pkValues) {
     /* XP2 assembly
     0x2c7d290: mov    edi,esi
     0x2c7d292: mov    esi,edx
@@ -2258,7 +2258,7 @@ void Context::WriteHistoryLog() {
 }
 
 // XP2 pending 0x2c7e4a0
-void Context::SetProfileParameter(unsigned int uiParameter, const ::xp2::Type<"Data::TypedVariant"> & kValue) {
+void Context::SetProfileParameter(unsigned int uiParameter, const ::Data::TypedVariant & kValue) {
     /* XP2 assembly
     0x2c7e4a0: push   rax
     0x2c7e4a1: cmp    esi,0x8654a066

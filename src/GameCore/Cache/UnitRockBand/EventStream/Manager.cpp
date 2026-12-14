@@ -296,7 +296,7 @@ void Manager::PublishUpdate(unsigned int hEvent, const GameCore::Player::Compone
 }
 
 // XP2 pending 0x28084f0
-void Manager::OnUnitRockBandChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnUnitRockBandChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x28084f0: add    rsi,0x8
     0x28084f4: jmp    1eeae60 <GameCore::Cache::UnitRockBand::EventStream::Manager::PublishUpdate(unsigned int, GameCore::Player::ComponentID const&)@plt>

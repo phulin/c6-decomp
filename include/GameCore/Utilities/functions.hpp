@@ -21,7 +21,7 @@ int ClampToPositveInt(int64_t iNum);
 // XP2 declaration 0x2d57970
 int ScaleByPercentageInvertedClamped(int iNum, int iDivisor);
 // XP2 declaration 0x2d57b40
-const xp2::Type<"Data::TypedVariant"> * FindVariant(const xp2::Type<"Data::TypedVariantKeyedContainer"> & kParameters, unsigned int uiParamType, unsigned int uiParamTypeAlias);
+const ::Data::TypedVariant * FindVariant(const ::Data::TypedVariantKeyedContainer & kParameters, unsigned int uiParamType, unsigned int uiParamTypeAlias);
 // XP2 declaration 0x2d57c60
 void RegisterAlias(unsigned int uiParamType, unsigned int uiParamAlias);
 // XP2 declaration 0x2d57d30

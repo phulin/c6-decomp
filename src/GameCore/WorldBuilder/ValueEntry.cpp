@@ -3,7 +3,7 @@
 namespace GameCore::WorldBuilder {
 
 // XP2 pending 0x2d40330
-const xp2::Type<"Data::TypedVariant"> & ValueEntry::GetValue() const {
+const ::Data::TypedVariant & ValueEntry::GetValue() const {
     /* XP2 assembly
     0x2d40330: lea    rax,[rdi+0x8]
     0x2d40334: ret
@@ -156,7 +156,7 @@ void ValueEntry::SetName(const char * pszName) {
 }
 
 // XP2 pending 0x2d74b00
-void ValueEntry::SetValue(xp2::Type<"Data::TypedVariant"> && kValue) {
+void ValueEntry::SetValue(::Data::TypedVariant && kValue) {
     /* XP2 assembly
     0x2d74b00: push   rbx
     0x2d74b01: mov    rbx,rdi

@@ -1005,7 +1005,7 @@ void Plot::Push(xp2::Type<"lua_State"> * L) const {
 }
 
 // XP2 pending 0x2c928d0
-const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & Plot::GetDynamicProperties() const {
+const ::Data::TypedVariantKeyedContainer & Plot::GetDynamicProperties() const {
     /* XP2 assembly
     0x2c928d0: mov    rdi,QWORD PTR [rdi+0x8]
     0x2c928d4: test   rdi,rdi
@@ -1019,7 +1019,7 @@ const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & Plot::GetDynamicP
 }
 
 // XP2 pending 0x2c928f0
-const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & Plot::GetDynamicProperties(GameCore::Map::Properties::Types eType) const {
+const ::Data::TypedVariantKeyedContainer & Plot::GetDynamicProperties(GameCore::Map::Properties::Types eType) const {
     /* XP2 assembly
     0x2c928f0: mov    rdi,QWORD PTR [rdi+0x8]
     0x2c928f4: test   rdi,rdi
@@ -1034,7 +1034,7 @@ const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & Plot::GetDynamicP
 }
 
 // XP2 pending 0x2c92910
-const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & Plot::GetCachedProperties() const {
+const ::Data::TypedVariantKeyedContainer & Plot::GetCachedProperties() const {
     /* XP2 assembly
     0x2c92910: mov    rdi,QWORD PTR [rdi+0x10]
     0x2c92914: test   rdi,rdi
@@ -1047,7 +1047,7 @@ const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & Plot::GetCachedPr
 }
 
 // XP2 pending 0x2c92930
-const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & Plot::GetCachedProperties(unsigned int hKey) const {
+const ::Data::TypedVariantKeyedContainer & Plot::GetCachedProperties(unsigned int hKey) const {
     /* XP2 assembly
     0x2c92930: mov    rdi,QWORD PTR [rdi+0x10]
     0x2c92934: test   rdi,rdi
@@ -1060,7 +1060,7 @@ const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & Plot::GetCachedPr
 }
 
 // XP2 pending 0x2c92950
-void Plot::SetCachedProperties(unsigned int hKey, const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & kMap) {
+void Plot::SetCachedProperties(unsigned int hKey, const ::Data::TypedVariantKeyedContainer & kMap) {
     /* XP2 assembly
     0x2c92950: mov    rdi,QWORD PTR [rdi+0x10]
     0x2c92954: test   rdi,rdi

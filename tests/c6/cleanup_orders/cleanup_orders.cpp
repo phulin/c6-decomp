@@ -91,7 +91,7 @@ void properties() {
     Game f;
     const Property array{5, 1, 0x20000001};
     check(array.HasFlag(0x11) && !array.HasFlag(2) && array.IsArray() &&
-          !Property{1, 0, 0x10000000}.IsArray() && array.GetType() == 5, "property flags and type");
+          !Property{1, 0, 0x10000000}.IsArray() && array.GetType() == Data::VariantValueType::dvt_char8, "property flags and type");
     check(!Property{1, 256} && Property{5, 1} && !Property{2, 1ull << 32} && Property{3, 1u << 31} &&
           Property{20, 1ull << 32} && Property{21, 1ull << 63} && !Property{20, 0} &&
           !array && !Property{4, 1}, "native boolean widths, arrays and unsupported types");

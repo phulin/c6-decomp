@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
 
 #include <EASTL/vector.h>
 
@@ -32,7 +33,7 @@ public:
     const GameCore::Cache::Unit::Trade & GetTrade() const;
     // XP2 declaration 0x27aee30
     // DWARF: const Data::TypedVariantMap & GetProperties() const;
-    const xp2::Type<"Data::TypedVariantMap"> & GetProperties() const;
+    const ::Data::TypedVariantMap & GetProperties() const;
     // XP2 declaration 0x27aef90
     int GetX() const;
     // XP2 declaration 0x27aefa0
@@ -198,7 +199,7 @@ private:
     xp2::Type<"GameCore::Cache::Unit::Ability"> m_kAbility;  // 0xb0
     GameCore::Unit::Reflection::Constants1 m_kConstants;  // 0xd0
     xp2::Type<"GameCore::Unit::Reflection::Variants1"> m_kVariants;  // 0xe0
-    xp2::Type<"Data::TypedVariantMap"> m_kProperties;  // 0x198
+    ::Data::TypedVariantMap m_kProperties;  // 0x198
 };
 
 } // namespace GameCore::Cache::Unit

@@ -75,21 +75,21 @@ public:
     uint32_t GetCurrentProductionTypeModifier() const;
     // XP2 declaration 0x270a360
     // DWARF: bool CanProduce(uint eProductionHash, bool bIsExclusionTest, const GameCore::PlotCoord & kLocation, Data::TypedVariantMap * pkResults) const;
-    bool CanProduce(unsigned int eProductionHash, bool bIsExclusionTest, const GameCore::PlotCoord & kLocation, xp2::Type<"Data::TypedVariantMap"> * pkResults) const;
+    bool CanProduce(unsigned int eProductionHash, bool bIsExclusionTest, const GameCore::PlotCoord & kLocation, ::Data::TypedVariantMap * pkResults) const;
     // XP2 declaration 0x270a400
     bool CanProduce(const GameCore::City::Operations::Request & kRequest, bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x270a480
     // DWARF: bool CanProduce(uint eProductionHash, const Data::TypedVariantMap & kParameters, bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const;
-    bool CanProduce(unsigned int eProductionHash, const xp2::Type<"Data::TypedVariantMap"> & kParameters, bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const;
+    bool CanProduce(unsigned int eProductionHash, const ::Data::TypedVariantMap & kParameters, bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x270a530
     // DWARF: bool CanProduce(uint eProductionHash, const Data::TypedVariantMap & kParameters, GameCore::City::Operations::ResultsType * pkResults) const;
-    bool CanProduce(unsigned int eProductionHash, const xp2::Type<"Data::TypedVariantMap"> & kParameters, GameCore::City::Operations::ResultsType * pkResults) const;
+    bool CanProduce(unsigned int eProductionHash, const ::Data::TypedVariantMap & kParameters, GameCore::City::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x270a600
     // DWARF: bool CanProduce(const Data::TypedVariantMap & kParameters, bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const;
-    bool CanProduce(const xp2::Type<"Data::TypedVariantMap"> & kParameters, bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const;
+    bool CanProduce(const ::Data::TypedVariantMap & kParameters, bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x270a650
     // DWARF: bool CanProduce(const Data::TypedVariantMap & kParameters, GameCore::City::Operations::ResultsType * pkResults) const;
-    bool CanProduce(const xp2::Type<"Data::TypedVariantMap"> & kParameters, GameCore::City::Operations::ResultsType * pkResults) const;
+    bool CanProduce(const ::Data::TypedVariantMap & kParameters, GameCore::City::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x270a6c0
     int GetTurnsLeft() const;
     // XP2 declaration 0x270a730

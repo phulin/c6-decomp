@@ -2,7 +2,6 @@
 #include "c6/pillage.hpp"
 #include "c6/message_stream/message_stream.hpp"
 #include "c6/message_stream/property_stream.hpp"
-#include "c6/cleanup_orders/cleanup_orders.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/initialization/player_stream.hpp"
 #include "c6/initialization/game_instance.hpp"
@@ -266,12 +265,11 @@ Properties copy_properties(const Properties& source, unsigned depth = 0) {
 }
 
 const plot_yield::Property* lookup(const Properties& values, const char* name) {
-    const auto it = values.find(MakeHash(name));
-    return it == values.end() ? nullptr : &it->second;
+    return values.FindVariant(MakeHash(name));
 }
 
 bool flag(const plot_yield::Property& v) {
-    return bool(cleanup_orders::Property{v.type, v.bits, v.flags});
+    return bool(v);
 }
 
 void decode_slot(Slot& slot, Properties values) {
@@ -351,11 +349,14 @@ void load_root(Configuration& config, Properties root) {
         throw std::invalid_argument("MAP_ROOT must hold a property map");
     for (auto& slot : config.slots) {
         const auto name = "PLAYER_" + std::to_string(slot.GetID());
-        auto child = root.extract(MakeHash(name.c_str()));
-        if (child.empty()) decode_slot(slot, {});
-        else {
-            if (!child.mapped().AsMap()) throw std::invalid_argument("invalid player configuration");
-            decode_slot(slot, std::move(*child.mapped().entries));
+        const auto key = MakeHash(name.c_str());
+        if (auto* value = root.FindVariant(key)) {
+            auto child = std::move(*value);
+            root.erase(key);
+            if (!child.AsMap()) throw std::invalid_argument("invalid player configuration");
+            decode_slot(slot, std::move(*child.entries));
+        } else {
+            decode_slot(slot, {});
         }
     }
     config.EditGameValues() = game;

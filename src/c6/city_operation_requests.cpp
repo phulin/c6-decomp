@@ -516,7 +516,7 @@ const ::xp2::Type<"Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Defa
 }
 
 // XP2 pending 0x279e630
-const ::xp2::Type<"Data::TypedVariantMap"> & CachedTurn::GetProperties() const {
+const ::Data::TypedVariantMap & CachedTurn::GetProperties() const {
     /* XP2 assembly
     0x279e630: lea    rax,[rdi+0x58]
     0x279e634: ret

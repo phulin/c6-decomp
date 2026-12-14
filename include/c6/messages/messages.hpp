@@ -468,25 +468,25 @@ public:
     GameCore::Interfaces::IGameCapabilities1 * GetGameCapabilities();
     // XP2 declaration 0x2c7d080
     // DWARF: virtual void SetConfiguration(const Data::TypedVariantMap & kSourceConfig);
-    void SetConfiguration(const ::xp2::Type<"Data::TypedVariantMap"> & kSourceConfig);
+    void SetConfiguration(const ::Data::TypedVariantMap & kSourceConfig);
     // XP2 declaration 0x2c7d090
     // DWARF: virtual const Data::TypedVariantMap & GetConfiguration() const;
-    const ::xp2::Type<"Data::TypedVariantMap"> & GetConfiguration() const;
+    const ::Data::TypedVariantMap & GetConfiguration() const;
     // XP2 declaration 0x2c7d0b0
     // DWARF: virtual bool InitializeNewGame(const Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkErrors);
-    bool InitializeNewGame(const ::xp2::Type<"Data::TypedVariantMap"> * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkErrors);
+    bool InitializeNewGame(const ::Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkErrors);
     // XP2 declaration 0x2c7d0d0
     // DWARF: virtual bool ResolveScriptedValues(Data::TypedVariantMap * pkConfig);
-    bool ResolveScriptedValues(::xp2::Type<"Data::TypedVariantMap"> * pkConfig);
+    bool ResolveScriptedValues(::Data::TypedVariantMap * pkConfig);
     // XP2 declaration 0x2c7d120
     // DWARF: virtual bool ResolveRandomValues(Data::TypedVariantMap * pkConfig);
-    bool ResolveRandomValues(::xp2::Type<"Data::TypedVariantMap"> * pkConfig);
+    bool ResolveRandomValues(::Data::TypedVariantMap * pkConfig);
     // XP2 declaration 0x2c7d170
     // DWARF: virtual bool ResolveDependentValues(Data::TypedVariantMap * pkConfig);
-    bool ResolveDependentValues(::xp2::Type<"Data::TypedVariantMap"> * pkConfig);
+    bool ResolveDependentValues(::Data::TypedVariantMap * pkConfig);
     // XP2 declaration 0x2c7d1c0
     // DWARF: virtual bool SetCivilizationDefaults(Data::TypedVariantMap * pkConfig, GameCore::PlayerTypes ePlayer);
-    bool SetCivilizationDefaults(::xp2::Type<"Data::TypedVariantMap"> * pkConfig, GameCore::PlayerTypes ePlayer);
+    bool SetCivilizationDefaults(::Data::TypedVariantMap * pkConfig, GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x2c7d220
     void InitializeSyncRandomSeed(int iSeed);
     // XP2 declaration 0x2c7d230
@@ -497,7 +497,7 @@ public:
     bool EnableCacheUpdates(bool bState);
     // XP2 declaration 0x2c7d290
     // DWARF: virtual void OnSaveComplete(int eResult, int eType, int eStateType, bool bIsAutosave, Data::TypedVariantKeyedContainer * pkValues);
-    void OnSaveComplete(int eResult, int eType, int eStateType, bool bIsAutosave, ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkValues);
+    void OnSaveComplete(int eResult, int eType, int eStateType, bool bIsAutosave, ::Data::TypedVariantKeyedContainer * pkValues);
     // XP2 declaration 0x2c7d2b0
     GameCore::Serializer::Result RestoreVisualState();
     // XP2 declaration 0x2c7d2e0
@@ -528,7 +528,7 @@ public:
     void WriteHistoryLog();
     // XP2 declaration 0x2c7e4a0
     // DWARF: virtual void SetProfileParameter(uint uiParameter, const Data::TypedVariant & kValue);
-    void SetProfileParameter(unsigned int uiParameter, const ::xp2::Type<"Data::TypedVariant"> & kValue);
+    void SetProfileParameter(unsigned int uiParameter, const ::Data::TypedVariant & kValue);
     // XP2 declaration 0x2c7e4e0
     void SetProfileParameters(unsigned int uiParameter, const GameCore::Interfaces::VariantParameters & kParameters);
 };

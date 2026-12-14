@@ -337,7 +337,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27e07d0
-void Manager::OnInfluenceChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnInfluenceChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27e07d0: mov    esi,DWORD PTR [rsi+0x50]
     0x27e07d3: jmp    1f180b0 <GameCore::Cache::PlayerInfluence::EventStream::Manager::PublishInfluenceCacheUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -358,7 +358,7 @@ void Manager::OnPlayerInfluenceCacheUpdate(const GameCore::Events::CacheEventDat
 }
 
 // XP2 pending 0x27e0800
-void Manager::OnLevyCounterChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnLevyCounterChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27e0800: mov    esi,DWORD PTR [rsi+0x50]
     0x27e0803: jmp    1f180b0 <GameCore::Cache::PlayerInfluence::EventStream::Manager::PublishInfluenceCacheUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -367,7 +367,7 @@ void Manager::OnLevyCounterChanged(unsigned int hEvent, const GameCore::Events::
 }
 
 // XP2 pending 0x27e0810
-void Manager::OnDiplomacyPairUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnDiplomacyPairUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27e0810: push   rbp
     0x27e0811: push   rbx
@@ -387,7 +387,7 @@ void Manager::OnDiplomacyPairUpdated(unsigned int hEvent, const GameCore::Events
 }
 
 // XP2 pending 0x27e0830
-void Manager::OnInfluenceChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnInfluenceChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27e0830: push   rbp
     0x27e0831: push   rbx

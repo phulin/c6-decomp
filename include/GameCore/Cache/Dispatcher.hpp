@@ -23,7 +23,7 @@ public:
     static void Register(unsigned int hEvent, xp2::Type<"GameCore::Cache::Dispatcher::SendEventHandler"> kSendEventHandler, xp2::Type<"GameCore::Cache::Dispatcher::CacheEventHandler"> kCacheEventHandler);
     // XP2 declaration 0x2723550
     // DWARF: static void Send(uint hEvent, const Data::TypedVariantMap * pkEventVariantMap);
-    static void Send(unsigned int hEvent, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void Send(unsigned int hEvent, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x2723640
     static bool AreUpdatesEnabled();
     // XP2 declaration 0x2723e40

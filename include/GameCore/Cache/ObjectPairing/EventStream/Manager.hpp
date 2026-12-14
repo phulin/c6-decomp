@@ -34,7 +34,7 @@ public:
 protected:
     // XP2 declaration 0x27c4e20
     // DWARF: static void OnObjectPairingEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnObjectPairingEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnObjectPairingEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27c4ed0
     static void OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
     // XP2 declaration 0x27c4ef0

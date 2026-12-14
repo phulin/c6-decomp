@@ -416,7 +416,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x274f2a0
-void Manager::OnTurnChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnTurnChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x274f2a0: push   rbp
     0x274f2a1: push   r15
@@ -465,7 +465,7 @@ void Manager::OnGameCacheUpdate(const GameCore::Events::CacheEventData & kEvent)
 }
 
 // XP2 pending 0x274f310
-void Manager::OnGamePauseChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGamePauseChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x274f310: push   rbp
     0x274f311: push   r15
@@ -506,7 +506,7 @@ void Manager::OnGamePauseChanged(unsigned int hEvent, const GameCore::Events::Ev
 }
 
 // XP2 pending 0x274f380
-void Manager::OnGamePropertyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGamePropertyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x274f380: push   rbp
     0x274f381: push   r15

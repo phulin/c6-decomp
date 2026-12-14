@@ -164,10 +164,10 @@ public:
     const GameCore::Tag::Repository * GetTags() const;
     // XP2 declaration 0x290c9f0
     // DWARF: void SetConfiguration(const Data::TypedVariantMap & kSourceConfig);
-    void SetConfiguration(const ::xp2::Type<"Data::TypedVariantMap"> & kSourceConfig);
+    void SetConfiguration(const ::Data::TypedVariantMap & kSourceConfig);
     // XP2 declaration 0x290ca30
     // DWARF: virtual bool InitializeNewGame(const Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults);
-    bool InitializeNewGame(const ::xp2::Type<"Data::TypedVariantMap"> * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults);
+    bool InitializeNewGame(const ::Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults);
     // XP2 declaration 0x290cd10
     GameCore::WorldBuilder::Manager & GetWorldBuilder();
     // XP2 declaration 0x290cd40

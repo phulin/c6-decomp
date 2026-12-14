@@ -280,7 +280,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x274d420
-void Manager::OnGameEraChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGameEraChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x274d420: push   rbp
     0x274d421: push   r15
@@ -329,7 +329,7 @@ void Manager::OnGameErasCacheUpdate(const GameCore::Events::CacheEventData & kEv
 }
 
 // XP2 pending 0x274d4a0
-void Manager::OnPlayerAgeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerAgeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x274d4a0: push   rbp
     0x274d4a1: push   r15
@@ -366,7 +366,7 @@ void Manager::OnPlayerAgeChanged(unsigned int hEvent, const GameCore::Events::Ev
 }
 
 // XP2 pending 0x274d500
-void Manager::OnPlayerEraScoreChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerEraScoreChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x274d500: push   rbp
     0x274d501: push   r15
@@ -403,7 +403,7 @@ void Manager::OnPlayerEraScoreChanged(unsigned int hEvent, const GameCore::Event
 }
 
 // XP2 pending 0x274d560
-void Manager::PlayerEraTransitionBegins(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::PlayerEraTransitionBegins(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x274d560: push   rbp
     0x274d561: push   r15
@@ -440,7 +440,7 @@ void Manager::PlayerEraTransitionBegins(unsigned int hEvent, const GameCore::Eve
 }
 
 // XP2 pending 0x274d5c0
-void Manager::OnTurnBegin(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnTurnBegin(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x274d5c0: push   rbp
     0x274d5c1: push   r15
@@ -477,7 +477,7 @@ void Manager::OnTurnBegin(unsigned int hEvent, const GameCore::Events::EventData
 }
 
 // XP2 pending 0x274d620
-void Manager::OnPlayerDarkAgeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerDarkAgeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x274d620: push   rbp
     0x274d621: push   r15

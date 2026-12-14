@@ -7,6 +7,7 @@
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
 
 namespace GameCore::District {
 
@@ -14,7 +15,7 @@ class Instance {
 public:
     // XP2 declaration 0x2420e20
     // DWARF: Data::TypedVariantMap & EditDynamicProperties();
-    xp2::Type<"Data::TypedVariantMap"> & EditDynamicProperties();
+    ::Data::TypedVariantMap & EditDynamicProperties();
     // XP2 declaration 0x28bcfc0
     // DWARF: FAutoArchive & GetAutoArchive();
     ::c6::FAutoArchive & GetAutoArchive();
@@ -39,7 +40,7 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x2cac010
     // DWARF: const Data::TypedVariantMap & GetDynamicProperties() const;
-    const xp2::Type<"Data::TypedVariantMap"> & GetDynamicProperties() const;
+    const ::Data::TypedVariantMap & GetDynamicProperties() const;
 private:
     ::c6::FAutoArchiveClassContainer<GameCore::District::Instance> m_syncArchive{*this, "District::Instance"};  // 0x0
     ::c6::FAutoVariable<unsigned int, GameCore::District::Instance> m_id;  // 0x98
@@ -65,7 +66,7 @@ private:
     ::c6::FAutoVariable<int, GameCore::District::Instance> m_iOuterDefensesDamage;  // 0x328
     ::c6::FAutoVariable<int, GameCore::District::Instance> m_iLastTurnDamaged;  // 0x340
     ::c6::FAutoVariable<int, GameCore::District::Instance> m_iRemainingAttacks;  // 0x358
-    xp2::Type<"FAutoVariable<Data::TypedVariantMap, GameCore::District::Instance>"> m_kProperties;  // 0x370
+    ::c6::FAutoVariable<::Data::TypedVariantMap, GameCore::District::Instance> m_kProperties;  // 0x370
     ::c6::FAutoVariable<int, GameCore::District::Instance> m_iCost;  // 0x3d8
     ::c6::FAutoVariable<bool, GameCore::District::Instance> m_bIsComplete;  // 0x3f0
     ::c6::FAutoVariable<int, GameCore::District::Instance> m_iAirSlotsModifier;  // 0x408

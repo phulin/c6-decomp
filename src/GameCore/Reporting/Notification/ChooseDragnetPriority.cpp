@@ -19,7 +19,7 @@ ChooseDragnetPriority::ChooseDragnetPriority() {
 }
 
 // XP2 pending 0x2d29c80
-GameCore::Reporting::Notification::Instance * ChooseDragnetPriority::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters) {
+GameCore::Reporting::Notification::Instance * ChooseDragnetPriority::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
     /* XP2 assembly
     0x2d29c80: mov    eax,edx
     0x2d29c82: mov    ecx,esi

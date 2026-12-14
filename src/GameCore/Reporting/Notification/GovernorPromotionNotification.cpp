@@ -19,7 +19,7 @@ GovernorPromotionNotification::GovernorPromotionNotification() {
 }
 
 // XP2 pending 0x2d2d480
-GameCore::Reporting::Notification::Instance * GovernorPromotionNotification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters) {
+GameCore::Reporting::Notification::Instance * GovernorPromotionNotification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
     /* XP2 assembly
     0x2d2d480: mov    eax,edx
     0x2d2d482: mov    ecx,esi

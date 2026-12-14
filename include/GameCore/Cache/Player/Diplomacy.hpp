@@ -37,7 +37,7 @@ public:
     bool IsEnforcingBorders(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x27ce820
     // DWARF: bool IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes eTargetPlayer, Data::TypedVariantMap * pkResults);
-    bool IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes eTargetPlayer, xp2::Type<"Data::TypedVariantMap"> * pkResults);
+    bool IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes eTargetPlayer, ::Data::TypedVariantMap * pkResults);
     // XP2 declaration 0x27ce870
     bool HasDelegationAt(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x27ce8a0

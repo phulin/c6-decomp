@@ -3,7 +3,7 @@
 namespace GameCore::District {
 
 // XP2 pending 0x2420e20
-xp2::Type<"Data::TypedVariantMap"> & Instance::EditDynamicProperties() {
+::Data::TypedVariantMap & Instance::EditDynamicProperties() {
     /* XP2 assembly
     0x2420e20: add    rdi,0x370
     0x2420e27: jmp    1ee0200 <FAutoVariable<Data::TypedVariantMap, GameCore::District::Instance>::edit()@plt>
@@ -527,7 +527,7 @@ const char * Instance::GetName() const {
 }
 
 // XP2 pending 0x2cac010
-const xp2::Type<"Data::TypedVariantMap"> & Instance::GetDynamicProperties() const {
+const ::Data::TypedVariantMap & Instance::GetDynamicProperties() const {
     /* XP2 assembly
     0x2cac010: lea    rax,[rdi+0x380]
     0x2cac017: ret

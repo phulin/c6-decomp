@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
 
 #include "c6/builder/builder.hpp"
 #include "c6/world/fallout.hpp"
@@ -15,23 +16,14 @@ using builder::Id;
 using builder::StartingUnit;
 namespace ops = skip_turn;
 
-// Only the payload bits inspected by the native boolean conversion are needed.
-struct Property {
-    std::uint16_t type;
-    std::uint64_t bits;
-    std::uint32_t flags = 0;
-    [[nodiscard]] bool HasFlag(std::uint32_t mask) const;
-    [[nodiscard]] bool IsArray() const;
-    [[nodiscard]] std::uint16_t GetType() const;
-    explicit operator bool() const;
-};
+using Property = ::Data::TypedVariant;
 
 struct World {
     builder::World& build;
     world::Fallout& fallout;
     const visibility::Instance& local_visibility;
-    std::map<Hash, Property> defaults{};
-    std::map<Id, std::map<Hash, Property>> properties{};
+    ::Data::TypedVariantMap defaults{};
+    std::map<Id, ::Data::TypedVariantMap> properties{};
     std::function<void(StartingUnit&, const Map::Plot&, Id)> cleared{};
 
     [[nodiscard]] const Property* FindDefaultProperty(Hash) const;

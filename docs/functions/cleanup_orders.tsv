@@ -1,13 +1,13 @@
 rva	implementation	test	status	limits
-0x206fd10	c6::cleanup_orders::Property::IsArray	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	-
-0x206fd20	c6::cleanup_orders::Property::GetType	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	-
-0x206fd30	c6::cleanup_orders::Property::HasFlag	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	-
+0x206fd10	Data::TypedVariant::IsArray	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	-
+0x206fd20	Data::value_type	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	-
+0x206fd30	Data::TypedVariant::HasFlag	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	-
 0x238d670	c6::cleanup_orders::PlotHasFallout::OnInitialize	tests/c6/cleanup_orders/cleanup_orders.cpp requirement	implemented	Caller supplies subscriptions. Initialize once.
 0x238d7b0	c6::cleanup_orders::PlotHasFallout::~PlotHasFallout	tests/c6/cleanup_orders/cleanup_orders.cpp requirement	implemented	-
 0x238d850	c6::cleanup_orders::PlotHasFallout::Test	tests/c6/cleanup_orders/cleanup_orders.cpp requirement	implemented	Supplied plot and game interfaces.
 0x238d8d0	c6::cleanup_orders::PlotHasFallout::OnFalloutChanged	tests/c6/cleanup_orders/cleanup_orders.cpp requirement	implemented	Supplied subject plot.
 0x238d930	c6::cleanup_orders::PlotHasFallout::OnUnitMoved	tests/c6/cleanup_orders/cleanup_orders.cpp requirement	implemented	Supplied context and subject unit IDs.
-0x263d350	c6::cleanup_orders::Property::operator bool	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	Supplied type, flags and payload.
+0x263d350	Data::TypedVariant::operator bool	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	Supplied type, flags and payload.
 0x290ba60	c6::cleanup_orders::World::ObserverCanSeePlayer	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	-
 0x2b52e70	c6::cleanup_orders::World::FindProperty	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	Plot yield player slots and resolved dynamic properties.
 0x2b52eb0	c6::cleanup_orders::World::FindDefaultProperty	tests/c6/cleanup_orders/cleanup_orders.cpp properties	implemented	Supplied default properties.

@@ -574,7 +574,7 @@ bool Diplomacy::IsEnforcingBorders(GameCore::PlayerTypes ePlayer) const {
 }
 
 // XP2 pending 0x27ce820
-bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes eTargetPlayer, xp2::Type<"Data::TypedVariantMap"> * pkResults) {
+bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes eTargetPlayer, ::Data::TypedVariantMap * pkResults) {
     /* XP2 assembly
     0x27ce820: push   rbp
     0x27ce821: push   r14

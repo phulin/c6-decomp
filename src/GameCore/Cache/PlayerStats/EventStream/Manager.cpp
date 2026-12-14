@@ -287,7 +287,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27eac70
-void Manager::OnLocalPlayerStatsChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnLocalPlayerStatsChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27eac70: push   rbx
     0x27eac71: mov    ebx,edi
@@ -313,7 +313,7 @@ void Manager::OnPlayerStatsCacheUpdate(const GameCore::Events::CacheEventData & 
 }
 
 // XP2 pending 0x27eacb0
-void Manager::OnStatsChangedByPlayerEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnStatsChangedByPlayerEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27eacb0: mov    esi,DWORD PTR [rsi+0x50]
     0x27eacb3: jmp    1f7d500 <GameCore::Cache::PlayerStats::EventStream::Manager::PublishStatsCacheUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -322,7 +322,7 @@ void Manager::OnStatsChangedByPlayerEvent(unsigned int hEvent, const GameCore::E
 }
 
 // XP2 pending 0x27eacc0
-void Manager::OnStatsChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnStatsChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27eacc0: push   rbx
     0x27eacc1: mov    ebx,edi
@@ -342,7 +342,7 @@ void Manager::OnStatsChangedByCity(unsigned int hEvent, const GameCore::Events::
 }
 
 // XP2 pending 0x27eace0
-void Manager::OnStatsChangedByUnit(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnStatsChangedByUnit(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27eace0: push   rbp
     0x27eace1: push   r14

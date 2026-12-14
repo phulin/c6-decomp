@@ -95,10 +95,10 @@ public:
     void Clear();
     // XP2 declaration 0x28e27e0
     // DWARF: void Write(Data::TypedVariantMap & kTo);
-    void Write(::xp2::Type<"Data::TypedVariantMap"> & kTo);
+    void Write(::Data::TypedVariantMap & kTo);
     // XP2 declaration 0x28e2cd0
     // DWARF: bool Read(const Data::TypedVariantMap & kFrom);
-    bool Read(const ::xp2::Type<"Data::TypedVariantMap"> & kFrom);
+    bool Read(const ::Data::TypedVariantMap & kFrom);
     // XP2 declaration 0x28e3d10
     void SetID(const GameCore::Player::ComponentID * pid);
     // XP2 declaration 0x28e3d20
@@ -209,10 +209,10 @@ public:
     void Clear();
     // XP2 declaration 0x28e3350
     // DWARF: void Write(Data::TypedVariantMap & kTo);
-    void Write(::xp2::Type<"Data::TypedVariantMap"> & kTo);
+    void Write(::Data::TypedVariantMap & kTo);
     // XP2 declaration 0x28e3660
     // DWARF: bool Read(const Data::TypedVariantMap & kFrom);
-    bool Read(const ::xp2::Type<"Data::TypedVariantMap"> & kFrom);
+    bool Read(const ::Data::TypedVariantMap & kFrom);
     // XP2 declaration 0x28e39c0
     const char * GetMemberTypeName(GameCore::Combat::CombatMemberTypes eMemberType) const;
     // XP2 declaration 0x28e3ab0

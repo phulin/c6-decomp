@@ -602,7 +602,7 @@ bool WMDStrike::ClassParameters::Read(Serialization::IStream & loadFrom) {
 }
 
 // XP2 pending 0x281f2d0
-bool WMDStrike::ClassParameters::Read(const xp2::Type<"Data::TypedVariantMap"> & kParameters) {
+bool WMDStrike::ClassParameters::Read(const ::Data::TypedVariantMap & kParameters) {
     /* XP2 assembly
     0x281f2d0: push   rbp
     0x281f2d1: push   r15

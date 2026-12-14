@@ -349,7 +349,7 @@ bool NameCity::ClassParameters::Read(Serialization::IStream & loadFrom) {
 }
 
 // XP2 pending 0x281c400
-bool NameCity::ClassParameters::Read(const xp2::Type<"Data::TypedVariantMap"> & kParameters) {
+bool NameCity::ClassParameters::Read(const ::Data::TypedVariantMap & kParameters) {
     /* XP2 assembly
     0x281c400: push   rbx
     0x281c401: mov    rax,rsi

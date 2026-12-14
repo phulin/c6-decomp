@@ -20,10 +20,10 @@ public:
     static bool CloseSession(GameCore::Diplomacy::SessionID sessionID);
     // XP2 declaration 0x2722ed0
     // DWARF: static bool SendAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Action::Types::Type eType, const Data::TypedVariantMap * pkValues);
-    static bool SendAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Action::Types::Type eType, const xp2::Type<"Data::TypedVariantMap"> * pkValues);
+    static bool SendAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Action::Types::Type eType, const ::Data::TypedVariantMap * pkValues);
     // XP2 declaration 0x2722ee0
     // DWARF: static bool TestAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Action::Types::Type eType, const Data::TypedVariantMap * pkValues, Data::TypedVariantMap * pkResults);
-    static bool TestAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Action::Types::Type eType, const xp2::Type<"Data::TypedVariantMap"> * pkValues, xp2::Type<"Data::TypedVariantMap"> * pkResults);
+    static bool TestAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Action::Types::Type eType, const ::Data::TypedVariantMap * pkValues, ::Data::TypedVariantMap * pkResults);
     // XP2 declaration 0x2722ef0
     static bool FindTextKey(char * pszOutputBuffer, unsigned int uiOutputLength, const char * pszKey, GameCore::PlayerTypes ePlayer, GameCore::Diplomacy::MoodTypes::Type eMood, GameCore::PlayerTypes toPlayer);
     // XP2 declaration 0x2722f00

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
 
 #include "c6/civics/civics.hpp"
 #include "c6/production.hpp"
@@ -860,50 +861,8 @@ struct Plot;
 inline constexpr Hash root_properties = 0x7be9ccd7, improvement_properties = 0xd9a34c75,
     yield_changes = 0x877b95f0, directions = 0xf9fa9bc3;
 
-struct Property;
-using PropertyMap = std::map<Hash, Property>;
-
-// Typed variant and its ArrayVariant payload. Raw bytes include any terminator.
-// The low 24 bits of flags hold the element count for array values.
-struct Property {
-    std::uint16_t type = 0;
-    std::uint64_t bits = 0;
-    Hash flags = 0;
-    std::shared_ptr<PropertyMap> entries{};
-    std::uint16_t modifiers = 0;
-    Hash element_size = 0;
-    std::string bytes{};
-
-    [[nodiscard]] const char* AsString() const;
-    [[nodiscard]] Hash GetElementCount() const;
-    [[nodiscard]] Hash GetElementSize() const;
-    void Set(bool);
-    void Set(Hash);
-    void Set(float);
-    void Set(std::int64_t);
-    void Set(std::uint64_t);
-    void Set(const char*);
-
-    // Payload operations leave the type and modifiers alone.
-    void ClearValue();
-    void SetValue(bool);
-    void SetValue(Index);
-    void SetValue(Hash);
-    void SetValue(float);
-    void SetValue(std::int64_t);
-    void SetValue(std::uint64_t);
-    void SetValue(const char*, Hash options);
-    void SetValue(Hash width, Hash count, std::string data, Hash options);
-    void SetFlags(Hash);
-    [[nodiscard]] Hash ValueCount() const;
-    [[nodiscard]] Hash ValueSize() const;
-
-    [[nodiscard]] Index AsInt() const;
-    [[nodiscard]] Hash AsUnsigned() const;
-    [[nodiscard]] const PropertyMap* AsMap() const;
-    void Set(Index value);
-    void Clear();
-};
+using Property = ::Data::TypedVariant;
+using PropertyMap = ::Data::TypedVariantMap;
 
 struct ImprovementInstance {
     explicit ImprovementInstance(const Plot* owner);
@@ -1039,17 +998,17 @@ public:
     void InitializeCityAttributes();
     // XP2 declaration 0x27f8b90
     // DWARF: virtual const GameCore::Map::Plot::Instance::PropertyMap & GetDynamicProperties() const;
-    const ::xp2::Type<"GameCore::Map::Plot::Instance::PropertyMap"> & GetDynamicProperties() const;
+    const ::Data::TypedVariantKeyedContainer & GetDynamicProperties() const;
     // XP2 declaration 0x27f8bd0
     const GameCore::Map::IInstance & GetMap() const;
     // XP2 declaration 0x27f8be0
     GameCore::Map::IInstance & EditMap();
     // XP2 declaration 0x27f8bf0
     // DWARF: const GameCore::Map::Plot::Instance::PropertyMap & GetCachedProperties() const;
-    const ::xp2::Type<"GameCore::Map::Plot::Instance::PropertyMap"> & GetCachedProperties() const;
+    const ::Data::TypedVariantKeyedContainer & GetCachedProperties() const;
     // XP2 declaration 0x27f8c10
     // DWARF: const GameCore::Map::Plot::Instance::PropertyMap & GetCachedProperties(uint hKey) const;
-    const ::xp2::Type<"GameCore::Map::Plot::Instance::PropertyMap"> & GetCachedProperties(unsigned int hKey) const;
+    const ::Data::TypedVariantKeyedContainer & GetCachedProperties(unsigned int hKey) const;
     // XP2 declaration 0x27f8c60
     int GetWorkerCount() const;
     // XP2 declaration 0x27f8c70

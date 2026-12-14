@@ -524,7 +524,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27ed520
-void Manager::OnResearchYieldChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnResearchYieldChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ed520: mov    esi,DWORD PTR [rsi+0x50]
     0x27ed523: jmp    1e5f7e0 <GameCore::Cache::PlayerTechs::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -545,7 +545,7 @@ void Manager::OnPlayerTechCacheUpdate(const GameCore::Events::CacheEventData & k
 }
 
 // XP2 pending 0x27ed550
-void Manager::OnResearchChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnResearchChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ed550: mov    esi,DWORD PTR [rsi+0x50]
     0x27ed553: jmp    1e5f7e0 <GameCore::Cache::PlayerTechs::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -554,7 +554,7 @@ void Manager::OnResearchChanged(unsigned int hEvent, const GameCore::Events::Eve
 }
 
 // XP2 pending 0x27ed560
-void Manager::OnResearchQueueChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnResearchQueueChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ed560: mov    esi,DWORD PTR [rsi+0x50]
     0x27ed563: jmp    1e5f7e0 <GameCore::Cache::PlayerTechs::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -563,7 +563,7 @@ void Manager::OnResearchQueueChanged(unsigned int hEvent, const GameCore::Events
 }
 
 // XP2 pending 0x27ed570
-void Manager::OnResearchCompleted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnResearchCompleted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ed570: mov    esi,DWORD PTR [rsi+0x50]
     0x27ed573: jmp    1e5f7e0 <GameCore::Cache::PlayerTechs::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -572,7 +572,7 @@ void Manager::OnResearchCompleted(unsigned int hEvent, const GameCore::Events::E
 }
 
 // XP2 pending 0x27ed580
-void Manager::OnGovernmentChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGovernmentChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ed580: push   r14
     0x27ed582: push   rbx
@@ -602,7 +602,7 @@ void Manager::OnGovernmentChanged(unsigned int hEvent, const GameCore::Events::E
 }
 
 // XP2 pending 0x27ed5c0
-void Manager::OnResearchYieldChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnResearchYieldChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ed5c0: push   rbp
     0x27ed5c1: push   rbx
@@ -635,7 +635,7 @@ void Manager::OnResearchYieldChangedByCity(unsigned int hEvent, const GameCore::
 }
 
 // XP2 pending 0x27ed610
-void Manager::OnGoodyHutReward(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGoodyHutReward(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ed610: push   rbp
     0x27ed611: push   rbx

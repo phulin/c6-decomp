@@ -1127,7 +1127,7 @@ int Game::GetEndTurn() const {
 }
 
 // XP2 pending 0x2c86940
-const xp2::Type<"Data::TypedVariantMap"> & Game::GetDynamicProperties() const {
+const ::Data::TypedVariantMap & Game::GetDynamicProperties() const {
     /* XP2 assembly
     0x2c86940: push   rax
     0x2c86941: mov    rax,rdi
@@ -1146,7 +1146,7 @@ const xp2::Type<"Data::TypedVariantMap"> & Game::GetDynamicProperties() const {
 }
 
 // XP2 pending 0x2c86960
-xp2::Type<"Data::TypedVariantMap"> & Game::EditDynamicProperties() {
+::Data::TypedVariantMap & Game::EditDynamicProperties() {
     /* XP2 assembly
     0x2c86960: push   rbx
     0x2c86961: mov    rdi,QWORD PTR [rdi+0x8]

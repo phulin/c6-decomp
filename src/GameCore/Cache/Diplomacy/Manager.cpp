@@ -61,7 +61,7 @@ bool Manager::CloseSession(GameCore::Diplomacy::SessionID sessionID) {
 }
 
 // XP2 pending 0x2722ed0
-bool Manager::SendAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Action::Types::Type eType, const xp2::Type<"Data::TypedVariantMap"> * pkValues) {
+bool Manager::SendAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Action::Types::Type eType, const ::Data::TypedVariantMap * pkValues) {
     /* XP2 assembly
     0x2722ed0: jmp    1e05f10 <GameCore::Diplomacy::Manager::SendAction(GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::Diplomacy::Action::Types::Type, Data::TypedVariantMap const*)@plt>
     */
@@ -69,7 +69,7 @@ bool Manager::SendAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerType
 }
 
 // XP2 pending 0x2722ee0
-bool Manager::TestAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Action::Types::Type eType, const xp2::Type<"Data::TypedVariantMap"> * pkValues, xp2::Type<"Data::TypedVariantMap"> * pkResults) {
+bool Manager::TestAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Action::Types::Type eType, const ::Data::TypedVariantMap * pkValues, ::Data::TypedVariantMap * pkResults) {
     /* XP2 assembly
     0x2722ee0: jmp    1f97160 <GameCore::Diplomacy::Manager::TestAction(GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::Diplomacy::Action::Types::Type, Data::TypedVariantMap const*, Data::TypedVariantMap*)@plt>
     */

@@ -2,14 +2,14 @@ rva	implementation	test	status	limits
 0x2003940	c6::plot_yield::Players::GetValidPlayer	tests/c6/plot_yield/plot_yield.cpp CheckNamesAndPlayers	implemented	-
 0x2004fc0	c6::plot_yield::Players::IsValid	tests/c6/plot_yield/plot_yield.cpp CheckNamesAndPlayers	implemented	Supplied player slot mapping
 0x2005000	c6::plot_yield::Players::IsValidRange	tests/c6/plot_yield/plot_yield.cpp CheckNamesAndPlayers	implemented	-
-0x206f0d0	c6::plot_yield::Property::AsInt	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
-0x206f270	c6::plot_yield::Property::AsUnsigned	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
-0x206fd60	c6::plot_yield::Property::Set	tests/c6/plot_effects.cpp properties	implemented	Logical scalar and flags. Omits native allocation metadata.
+0x206f0d0	Data::TypedVariant::AsInt	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
+0x206f270	Data::TypedVariant::AsUnsigned	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
+0x206fd60	Data::TypedVariant::Set	tests/c6/plot_effects.cpp properties	implemented	Logical scalar and flags. Omits native allocation metadata.
 0x21c4950	c6::plot_yield::Definitions::NormalizeYields	tests/c6/plot_yield/plot_yield.cpp CheckBonuses	implemented	Supplied strategic bonus when a player is present, finite in-range definition weights
 0x21f1070	c6::plot_yield::YieldTypes::NameToYieldType	tests/c6/plot_yield/plot_yield.cpp CheckNamesAndPlayers	implemented	Supplied global yield indices
 0x23f1cb0	c6::plot_yield::PlotYieldData::GetPlotYield	tests/c6/plot_yield/plot_yield.cpp CheckBase	implemented	-
 0x2421440	c6::plot_yield::ImprovementInstance::IsValid	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-
-0x24295b0	c6::plot_yield::Property::Clear	tests/c6/plot_effects.cpp properties	implemented	-
+0x24295b0	Data::TypedVariant::Clear	tests/c6/plot_effects.cpp properties	implemented	-
 0x26ad560	c6::plot_yield::Definitions::AreSameOrReplacement	tests/c6/plot_yield/plot_yield.cpp CheckDrought	implemented	-
 0x27f7e80	c6::plot_yield::CachedPlot::IsFinalKindOf	tests/c6/plot_yield/plot_yield.cpp CheckCachedPlot	implemented	-
 0x28645d0	c6::plot_yield::Rules::GetBuildingsAtLocation	tests/c6/plot_yield/plot_yield.cpp CheckDistricts	implemented	Inline-vector overload
@@ -19,7 +19,7 @@ rva	implementation	test	status	limits
 0x28980d0	c6::plot_yield::CityState::GetCityTerrainAdjacentImprovementModifier	tests/c6/plot_yield/plot_yield.cpp CheckLateBonuses	implemented	Returns Q8
 0x2898170	c6::plot_yield::CityState::HasCityTerrainAdjacentImprovementModifier	tests/c6/plot_yield/plot_yield.cpp CheckLateBonuses	implemented	-
 0x2898490	c6::plot_yield::CityState::GetYieldPerTerrainClassCitiesImprovement	tests/c6/plot_yield/plot_yield.cpp CheckLateBonuses	implemented	-
-0x28e3e40	c6::plot_yield::Property::AsMap	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	Resolved map pointer for type tag 10.
+0x28e3e40	Data::TypedVariant::AsMap	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	Resolved map pointer for type tag 10.
 0x2969e40	c6::plot_yield::Climate::GetActiveDroughtTypeAtPlot	tests/c6/plot_yield/plot_yield.cpp CheckDrought	implemented	Supplied drought ID resolutions and plot lists
 0x29cec50	c6::plot_yield::GreatPeople::CountPeopleReceivedByPlayer	tests/c6/plot_yield/plot_yield.cpp CheckLateBonuses	implemented	Class overload
 0x2a3e750	c6::plot_yield::ImprovementInstance::GetType	tests/c6/plot_yield/plot_yield.cpp CheckProperties	implemented	-

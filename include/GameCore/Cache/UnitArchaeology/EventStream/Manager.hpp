@@ -36,7 +36,7 @@ public:
 protected:
     // XP2 declaration 0x27fd150
     // DWARF: static void OnUnitArchaeologyChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnUnitArchaeologyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnUnitArchaeologyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27fd160
     static void OnUnitArchaeologyCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

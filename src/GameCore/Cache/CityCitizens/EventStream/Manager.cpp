@@ -245,7 +245,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x2710a10
-void Manager::OnFocusChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnFocusChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2710a10: push   rbp
     0x2710a11: push   r15

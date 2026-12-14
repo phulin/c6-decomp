@@ -856,7 +856,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x273d8e0
-void Manager::OnResourceConsumedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnResourceConsumedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x273d8e0: mov    esi,0x1d4a884
     0x273d8e5: mov    edx,0x1
@@ -879,7 +879,7 @@ void Manager::OnClimateCacheUpdate(const GameCore::Events::CacheEventData & kEve
 }
 
 // XP2 pending 0x273d910
-void Manager::OnClimateEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnClimateEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x273d910: mov    esi,0xbca973df
     0x273d915: xor    edx,edx
@@ -891,7 +891,7 @@ void Manager::OnClimateEvent(unsigned int hEvent, const GameCore::Events::EventD
 }
 
 // XP2 pending 0x273d930
-void Manager::OnStormAdded(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnStormAdded(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x273d930: push   rbx
     0x273d931: mov    ebx,edi
@@ -913,7 +913,7 @@ void Manager::OnStormAdded(unsigned int hEvent, const GameCore::Events::EventDat
 }
 
 // XP2 pending 0x273d960
-void Manager::OnStormChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnStormChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x273d960: push   rbx
     0x273d961: mov    ebx,edi
@@ -935,7 +935,7 @@ void Manager::OnStormChanged(unsigned int hEvent, const GameCore::Events::EventD
 }
 
 // XP2 pending 0x273d990
-void Manager::OnCarbonSequestered(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnCarbonSequestered(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x273d990: push   rbx
     0x273d991: mov    ebx,edi
@@ -957,7 +957,7 @@ void Manager::OnCarbonSequestered(unsigned int hEvent, const GameCore::Events::E
 }
 
 // XP2 pending 0x273d9c0
-void Manager::OnDroughtAdded(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnDroughtAdded(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x273d9c0: push   rbx
     0x273d9c1: mov    ebx,edi
@@ -979,7 +979,7 @@ void Manager::OnDroughtAdded(unsigned int hEvent, const GameCore::Events::EventD
 }
 
 // XP2 pending 0x273d9f0
-void Manager::OnDroughtRemoved(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnDroughtRemoved(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x273d9f0: push   rbx
     0x273d9f1: mov    ebx,edi
@@ -1001,7 +1001,7 @@ void Manager::OnDroughtRemoved(unsigned int hEvent, const GameCore::Events::Even
 }
 
 // XP2 pending 0x273da20
-void Manager::OnOneOff(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnOneOff(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x273da20: push   rbx
     0x273da21: mov    ebx,edi

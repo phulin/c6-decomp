@@ -193,7 +193,7 @@ void Manager::Uninitialize() {
 }
 
 // XP2 pending 0x2d5daa0
-void Manager::SetMapValue(unsigned int uiType, const char * pszName, xp2::Type<"Data::TypedVariant"> && kValue) {
+void Manager::SetMapValue(unsigned int uiType, const char * pszName, ::Data::TypedVariant && kValue) {
     /* XP2 assembly
     0x2d5daa0: push   rbp
     0x2d5daa1: push   r15

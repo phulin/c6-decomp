@@ -279,7 +279,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27e8cb0
-void Manager::OnPlayerResourceChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerResourceChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27e8cb0: mov    esi,DWORD PTR [rsi+0x50]
     0x27e8cb3: jmp    1ec8c10 <GameCore::Cache::PlayerResources::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -300,7 +300,7 @@ void Manager::OnPlayerResourceCacheUpdate(const GameCore::Events::CacheEventData
 }
 
 // XP2 pending 0x27e8ce0
-void Manager::OnCityProductionChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnCityProductionChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27e8ce0: push   rbx
     0x27e8ce1: mov    ebx,edi
@@ -315,7 +315,7 @@ void Manager::OnCityProductionChanged(unsigned int hEvent, const GameCore::Event
 }
 
 // XP2 pending 0x27e8d00
-void Manager::OnGreatPersonActivated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGreatPersonActivated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27e8d00: push   rbp
     0x27e8d01: push   rbx

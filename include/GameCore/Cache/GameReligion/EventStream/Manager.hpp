@@ -34,7 +34,7 @@ public:
 protected:
     // XP2 declaration 0x2768780
     // DWARF: static void OnReligionChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnReligionChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnReligionChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27687e0
     static void OnGameReligionCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

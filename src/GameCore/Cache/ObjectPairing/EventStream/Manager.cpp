@@ -225,7 +225,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27c4e20
-void Manager::OnObjectPairingEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnObjectPairingEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27c4e20: push   rbp
     0x27c4e21: push   r14

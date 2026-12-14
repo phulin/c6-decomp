@@ -629,7 +629,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27d27e0
-void Manager::OnTurnBegin(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnTurnBegin(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d27e0: push   rbp
     0x27d27e1: push   r14
@@ -674,7 +674,7 @@ void Manager::OnPlayerCacheUpdate(const GameCore::Events::CacheEventData & kEven
 }
 
 // XP2 pending 0x27d2850
-void Manager::OnLocalPlayerTurnBegin(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnLocalPlayerTurnBegin(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d2850: push   rbx
     0x27d2851: mov    ebx,edi
@@ -688,7 +688,7 @@ void Manager::OnLocalPlayerTurnBegin(unsigned int hEvent, const GameCore::Events
 }
 
 // XP2 pending 0x27d2870
-void Manager::OnLocalPlayerTurnEnd(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnLocalPlayerTurnEnd(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d2870: push   rbx
     0x27d2871: mov    ebx,edi
@@ -702,7 +702,7 @@ void Manager::OnLocalPlayerTurnEnd(unsigned int hEvent, const GameCore::Events::
 }
 
 // XP2 pending 0x27d2890
-void Manager::OnRemotePlayerTurnBegin(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnRemotePlayerTurnBegin(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d2890: mov    esi,DWORD PTR [rsi+0x50]
     0x27d2893: jmp    1e56a30 <GameCore::Cache::Player::EventStream::Manager::PublishCacheUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -711,7 +711,7 @@ void Manager::OnRemotePlayerTurnBegin(unsigned int hEvent, const GameCore::Event
 }
 
 // XP2 pending 0x27d28a0
-void Manager::OnRemotePlayerTurnEnd(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnRemotePlayerTurnEnd(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d28a0: mov    esi,DWORD PTR [rsi+0x50]
     0x27d28a3: jmp    1e56a30 <GameCore::Cache::Player::EventStream::Manager::PublishCacheUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -720,7 +720,7 @@ void Manager::OnRemotePlayerTurnEnd(unsigned int hEvent, const GameCore::Events:
 }
 
 // XP2 pending 0x27d28b0
-void Manager::OnLocalEndTurnBlockingChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnLocalEndTurnBlockingChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d28b0: push   rbx
     0x27d28b1: mov    ebx,edi
@@ -734,7 +734,7 @@ void Manager::OnLocalEndTurnBlockingChanged(unsigned int hEvent, const GameCore:
 }
 
 // XP2 pending 0x27d28d0
-void Manager::OnLocalPlayerChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnLocalPlayerChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d28d0: jmp    1f2b7c0 <GameCore::Cache::Player::EventStream::Manager::PublishManagerCacheUpdate(unsigned int)@plt>
     */
@@ -742,7 +742,7 @@ void Manager::OnLocalPlayerChanged(unsigned int hEvent, const GameCore::Events::
 }
 
 // XP2 pending 0x27d28e0
-void Manager::OnPlayerConnectionChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerConnectionChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d28e0: mov    esi,DWORD PTR [rsi+0x50]
     0x27d28e3: jmp    1e56a30 <GameCore::Cache::Player::EventStream::Manager::PublishCacheUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -751,7 +751,7 @@ void Manager::OnPlayerConnectionChanged(unsigned int hEvent, const GameCore::Eve
 }
 
 // XP2 pending 0x27d28f0
-void Manager::OnPlayerInitialized(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerInitialized(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d28f0: push   rbp
     0x27d28f1: push   rbx
@@ -779,7 +779,7 @@ void Manager::OnPlayerInitialized(unsigned int hEvent, const GameCore::Events::E
 }
 
 // XP2 pending 0x27d2930
-void Manager::OnPlayerUninitialized(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerUninitialized(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d2930: mov    esi,DWORD PTR [rsi+0x50]
     0x27d2933: xor    edx,edx
@@ -789,7 +789,7 @@ void Manager::OnPlayerUninitialized(unsigned int hEvent, const GameCore::Events:
 }
 
 // XP2 pending 0x27d2940
-void Manager::OnPlayerDefeated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerDefeated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d2940: push   rbx
     0x27d2941: mov    ebx,edi
@@ -803,7 +803,7 @@ void Manager::OnPlayerDefeated(unsigned int hEvent, const GameCore::Events::Even
 }
 
 // XP2 pending 0x27d2960
-void Manager::OnPlayerAliveChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerAliveChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d2960: push   rbp
     0x27d2961: push   rbx
@@ -839,7 +839,7 @@ void Manager::OnPlayerAliveChanged(unsigned int hEvent, const GameCore::Events::
 }
 
 // XP2 pending 0x27d29b0
-void Manager::OnPlayerTurnActivated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerTurnActivated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d29b0: mov    esi,DWORD PTR [rsi+0x50]
     0x27d29b3: jmp    1e56a30 <GameCore::Cache::Player::EventStream::Manager::PublishCacheUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -848,7 +848,7 @@ void Manager::OnPlayerTurnActivated(unsigned int hEvent, const GameCore::Events:
 }
 
 // XP2 pending 0x27d29c0
-void Manager::OnPlayerEraChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerEraChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d29c0: mov    esi,DWORD PTR [rsi+0x50]
     0x27d29c3: jmp    1e56a30 <GameCore::Cache::Player::EventStream::Manager::PublishCacheUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -857,7 +857,7 @@ void Manager::OnPlayerEraChanged(unsigned int hEvent, const GameCore::Events::Ev
 }
 
 // XP2 pending 0x27d29d0
-void Manager::OnPlayerPropertyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerPropertyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d29d0: push   rbx
     0x27d29d1: mov    ebx,edi
@@ -880,7 +880,7 @@ void Manager::OnPlayerPropertyChanged(unsigned int hEvent, const GameCore::Event
 }
 
 // XP2 pending 0x27d2a00
-void Manager::OnPlayerAgendaAdded(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerAgendaAdded(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d2a00: mov    esi,DWORD PTR [rsi+0x50]
     0x27d2a03: jmp    1e56a30 <GameCore::Cache::Player::EventStream::Manager::PublishCacheUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -889,7 +889,7 @@ void Manager::OnPlayerAgendaAdded(unsigned int hEvent, const GameCore::Events::E
 }
 
 // XP2 pending 0x27d2a10
-void Manager::OnTeamVictorious(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnTeamVictorious(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d2a10: push   rbp
     0x27d2a11: push   r15

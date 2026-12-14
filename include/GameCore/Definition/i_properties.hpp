@@ -5,10 +5,9 @@
 #include <cstdint>
 #include <memory>
 
-namespace c6::plot_yield { struct Property; }
 
 namespace GameCore::Definition {
-using Property = c6::plot_yield::Property;
+using Property = ::Data::TypedVariant;
 
 struct PropertyMap {
     virtual ~PropertyMap() = default;

@@ -1421,7 +1421,6 @@ int main() {
 // XP2 test 0x2b1cf00 Improvements::~Improvements
 
 // XP2 test 0x2dc2090 BuildImprovement::GetOperationType
-// XP2 test 0x2dc2180 ClassParameters::Write
 // XP2 test 0x2dc21a0 ClassParameters::toString
 // XP2 test 0x2dc3960 ClassParameters::ClassParameters
 // XP2 test 0x2dc39f0 ClassParameters::~ClassParameters

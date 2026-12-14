@@ -3,7 +3,7 @@
 namespace GameCore::Reporting::Notification {
 
 // XP2 pending 0x2d29a50
-GameCore::Reporting::Notification::Instance * ChooseCivic::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters) {
+GameCore::Reporting::Notification::Instance * ChooseCivic::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
     /* XP2 assembly
     0x2d29a50: mov    eax,edx
     0x2d29a52: mov    ecx,esi

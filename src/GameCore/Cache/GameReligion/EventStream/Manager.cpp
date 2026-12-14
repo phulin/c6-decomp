@@ -244,7 +244,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x2768780
-void Manager::OnReligionChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnReligionChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2768780: push   rbp
     0x2768781: push   r15

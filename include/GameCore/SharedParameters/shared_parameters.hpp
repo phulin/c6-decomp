@@ -26,9 +26,7 @@ struct Instance {
     void SetModifiers(std::uint32_t value) { modifiers = value; }
 
 public:
-    // XP2 declaration 0x28199e0
-    // DWARF: virtual bool Write(Data::TypedVariantMap & kParameters) const;
-    bool Write(::xp2::Type<"Data::TypedVariantMap"> & kParameters) const;
+    virtual bool Write(::Data::TypedVariantMap&) const;
     // XP2 declaration 0x2d51cd0
     // XP2 declaration 0x2d51fd0
     void Destruct();

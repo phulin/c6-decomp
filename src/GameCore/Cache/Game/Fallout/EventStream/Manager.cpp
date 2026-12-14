@@ -340,7 +340,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27531e0
-void Manager::OnFalloutChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnFalloutChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27531e0: push   rbp
     0x27531e1: push   rbx
@@ -378,7 +378,7 @@ void Manager::OnFalloutCacheUpdate(const GameCore::Events::CacheEventData & kEve
 }
 
 // XP2 pending 0x2753240
-void Manager::OnReactorChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnReactorChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2753240: push   rbp
     0x2753241: push   rbx

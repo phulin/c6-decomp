@@ -388,7 +388,7 @@ void Dispatcher::Register(unsigned int hEvent, xp2::Type<"GameCore::Cache::Dispa
 }
 
 // XP2 pending 0x2723550
-void Dispatcher::Send(unsigned int hEvent, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Dispatcher::Send(unsigned int hEvent, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2723550: push   r15
     0x2723552: push   r14

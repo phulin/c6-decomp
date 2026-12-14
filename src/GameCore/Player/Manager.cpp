@@ -255,7 +255,7 @@ const GameCore::Player::PropertyValue & Manager::GetDefaultProperty(GameCore::Pl
 }
 
 // XP2 pending 0x2b52fe0
-xp2::Type<"GameCore::Player::Manager::PropertyMap"> & Manager::EditDefaultProperties() {
+::Data::TypedVariantKeyedContainer & Manager::EditDefaultProperties() {
     /* XP2 assembly
     0x2b52fe0: lea    rax,[rdi+0x1ca0]
     0x2b52fe7: ret

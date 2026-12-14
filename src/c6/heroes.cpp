@@ -2,7 +2,6 @@
 #include "c6/components/archaeology.hpp"
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/city_transfer/building_overrides.hpp"
-#include "c6/cleanup_orders/cleanup_orders.hpp"
 #include "c6/eras/eras.hpp"
 #include "c6/fortify/fortify.hpp"
 #include "c6/player_effects/player_grants.hpp"
@@ -770,7 +769,7 @@ void Manager::OnCombatOcurred(const ranged_operations::Results& result) const {
         const auto ability = properties.find(0xf989c41b);
         if (ability == properties.end()) return;
         const auto& value = ability->second;
-        if (!cleanup_orders::Property{value.type, value.bits, value.flags}) return;
+        if (!value) return;
         if (!can_resurrect) throw std::logic_error("missing hero resurrection query");
         if (can_resurrect(*hero, *other)) {
             if (!resurrect) throw std::logic_error("missing hero resurrection handler");

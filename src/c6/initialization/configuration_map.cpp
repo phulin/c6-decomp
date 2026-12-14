@@ -1,6 +1,5 @@
 #include "c6/initialization/configuration_map.hpp"
 #include "c6/initialization/configuration_utility.hpp"
-#include "c6/cleanup_orders/cleanup_orders.hpp"
 #include "c6/initialization/starting_grants.hpp"
 
 #include <algorithm>
@@ -19,15 +18,6 @@ const auto wrap_key = MakeHash("MAP_WRAP_ON");
 const auto builder_key = MakeHash("MAP_IS_WORLD_BUILDER");
 const auto seed_key = MakeHash("RANDOM_SEED");
 
-const plot_yield::Property& lookup(const plot_yield::PropertyMap& values, Hash key) {
-    static const plot_yield::Property empty{};
-    const auto it = values.find(key);
-    return it == values.end() ? empty : it->second;
-}
-
-bool flag(const plot_yield::Property& p) {
-    return bool(cleanup_orders::Property{p.type, p.bits, p.flags});
-}
 } // namespace
 
 // Linux XP2 RVA 0x28ea2c0
@@ -56,19 +46,19 @@ void MapConfiguration::Reset() {
 
 // Linux XP2 RVA 0x28ea3c0
 void MapConfiguration::BindEntries() {
-    ConfigurationUtility::SetDefaultValue(*values, size_key, 0, false);
+    ConfigurationUtility::SetDefaultValue(values, size_key, 0, false);
 }
 
 // Linux XP2 RVA 0x28ea400
 bool MapConfiguration::HasScript() const {
-    const auto& script = lookup(*values, script_key);
+    const auto& script = values->GetVariant(script_key);
     return (script.flags & 0x20000000) && script.GetElementCount() &&
            (script.type == 5 || script.type == 6);
 }
 
 // Linux XP2 RVA 0x28ea510
 bool MapConfiguration::GetScript(wchar_t* output, Hash capacity) const {
-    const auto& script = lookup(*values, script_key);
+    const auto& script = values->GetVariant(script_key);
     std::wstring text;
     if (script.bytes.empty()) return false;
     if (const auto* narrow = script.AsString()) {
@@ -106,11 +96,11 @@ void MapConfiguration::SetMapSize(Id size) { (*values)[size_key].Set(size); }
 void MapConfiguration::SetSeedInput(Hash seed) { (*values)[seed_key].Set(seed); }
 
 // Linux XP2 RVA 0x28ea7e0
-bool MapConfiguration::GetMapWorldWrap() const { return flag(lookup(*values, wrap_key)); }
+bool MapConfiguration::GetMapWorldWrap() const { return bool(values->GetVariant(wrap_key)); }
 
 // Linux XP2 RVA 0x28ea840
 bool MapConfiguration::IsWorldBuilder() const {
-    if (flag(lookup(*values, builder_key))) return true;
+    if (bool(values->GetVariant(builder_key))) return true;
     if (!HasScript()) return false;
     wchar_t path[260]{};
     GetScript(path, std::size(path));
@@ -125,10 +115,10 @@ bool MapConfiguration::IsWorldBuilder() const {
 void MapConfiguration::SetWorldBuilder(bool state) { (*values)[builder_key].Set(state); }
 
 // Linux XP2 RVA 0x28ea9d0
-Id MapConfiguration::GetMapSize() const { return lookup(*values, size_key).AsInt(); }
+Id MapConfiguration::GetMapSize() const { return values->GetVariant(size_key).AsInt(); }
 
 // Linux XP2 RVA 0x28eaa10
-Hash MapConfiguration::GetRandomSeed() const { return lookup(*values, seed_key).AsUnsigned(); }
+Hash MapConfiguration::GetRandomSeed() const { return values->GetVariant(seed_key).AsUnsigned(); }
 
 // Linux XP2 RVA 0x2973e40
 const plot_yield::PropertyMap& MapConfiguration::GetValues() const { return *values; }

@@ -551,7 +551,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27f18d0
-void Manager::OnTreasuryChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnTreasuryChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27f18d0: push   r14
     0x27f18d2: push   rbx
@@ -593,7 +593,7 @@ void Manager::OnPlayerTreasuryCacheUpdate(const GameCore::Events::CacheEventData
 }
 
 // XP2 pending 0x27f1930
-void Manager::OnTreasuryChangedByUnit(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnTreasuryChangedByUnit(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27f1930: push   rbp
     0x27f1931: push   rbx
@@ -622,7 +622,7 @@ void Manager::OnTreasuryChangedByUnit(unsigned int hEvent, const GameCore::Event
 }
 
 // XP2 pending 0x27f1970
-void Manager::OnTreasuryChangedByWMD(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnTreasuryChangedByWMD(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27f1970: mov    esi,DWORD PTR [rsi+0x50]
     0x27f1973: cmp    esi,0xffffffff
@@ -634,7 +634,7 @@ void Manager::OnTreasuryChangedByWMD(unsigned int hEvent, const GameCore::Events
 }
 
 // XP2 pending 0x27f1980
-void Manager::OnTreasuryChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnTreasuryChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27f1980: push   rbp
     0x27f1981: push   rbx
@@ -671,7 +671,7 @@ void Manager::OnTreasuryChangedByCity(unsigned int hEvent, const GameCore::Event
 }
 
 // XP2 pending 0x27f19e0
-void Manager::OnGoodyHutReward(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGoodyHutReward(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27f19e0: push   rbp
     0x27f19e1: push   rbx

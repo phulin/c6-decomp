@@ -210,10 +210,10 @@ struct SetDenounced : Action {
 public:
     // XP2 declaration 0x290f010
     // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
-    void ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const;
+    void ToVariants(::Data::TypedVariantMap & kMap) const;
     // XP2 declaration 0x290f040
     // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
-    void FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap);
+    void FromVariants(const ::Data::TypedVariantMap & kMap);
     // XP2 declaration 0x290f390
     void Destruct();
 };
@@ -303,10 +303,10 @@ public:
     static void Construct(GameCore::Diplomacy::Action::Types::Type eType);
     // XP2 declaration 0x290f3d0
     // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
-    void ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const;
+    void ToVariants(::Data::TypedVariantMap & kMap) const;
     // XP2 declaration 0x290f400
     // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
-    void FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap);
+    void FromVariants(const ::Data::TypedVariantMap & kMap);
     // XP2 declaration 0x290f6b0
     static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
     // XP2 declaration 0x290f7e0
@@ -328,10 +328,10 @@ public:
     static void Construct(GameCore::Diplomacy::Action::Types::Type eType);
     // XP2 declaration 0x290e920
     // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
-    void ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const;
+    void ToVariants(::Data::TypedVariantMap & kMap) const;
     // XP2 declaration 0x290e950
     // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
-    void FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap);
+    void FromVariants(const ::Data::TypedVariantMap & kMap);
     // XP2 declaration 0x290e9b0
     static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
     // XP2 declaration 0x290eae0
@@ -353,10 +353,10 @@ public:
     static void Construct(GameCore::Diplomacy::Action::Types::Type eType);
     // XP2 declaration 0x290fcd0
     // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
-    void ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const;
+    void ToVariants(::Data::TypedVariantMap & kMap) const;
     // XP2 declaration 0x290fd00
     // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
-    void FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap);
+    void FromVariants(const ::Data::TypedVariantMap & kMap);
     // XP2 declaration 0x2910000
     static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
     // XP2 declaration 0x2910130
@@ -378,10 +378,10 @@ public:
     static void Construct(GameCore::Diplomacy::Action::Types::Type eType);
     // XP2 declaration 0x290e470
     // DWARF: virtual void ToVariants(Data::TypedVariantMap & kMap) const;
-    void ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const;
+    void ToVariants(::Data::TypedVariantMap & kMap) const;
     // XP2 declaration 0x290e4a0
     // DWARF: virtual void FromVariants(const Data::TypedVariantMap & kMap);
-    void FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap);
+    void FromVariants(const ::Data::TypedVariantMap & kMap);
     // XP2 declaration 0x290e770
     static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
     // XP2 declaration 0x290e8e0

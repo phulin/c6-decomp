@@ -1432,7 +1432,7 @@ void CityRangeAttackNotice::Construct() {
 }
 
 // XP2 pending 0x2d2a580
-GameCore::Reporting::Notification::Instance * CityRangeAttackNotice::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters) {
+GameCore::Reporting::Notification::Instance * CityRangeAttackNotice::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
     /* XP2 assembly
     0x2d2a580: mov    eax,edx
     0x2d2a582: mov    ecx,esi
@@ -1496,7 +1496,7 @@ void ConsiderGovernmentChange::Construct() {
 }
 
 // XP2 pending 0x2d2b610
-GameCore::Reporting::Notification::Instance * ConsiderGovernmentChange::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters) {
+GameCore::Reporting::Notification::Instance * ConsiderGovernmentChange::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
     /* XP2 assembly
     0x2d2b610: mov    eax,edx
     0x2d2b612: mov    ecx,esi
@@ -1613,7 +1613,7 @@ GameCore::Diplomacy::SessionID DiplomacyNotification::GetSessionID() const {
 }
 
 // XP2 pending 0x2d2c430
-GameCore::Reporting::Notification::Instance * DiplomacyNotification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters) {
+GameCore::Reporting::Notification::Instance * DiplomacyNotification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
     /* XP2 assembly
     0x2d2c430: mov    r9,rcx
     0x2d2c433: mov    eax,edx
@@ -1677,7 +1677,7 @@ void FillCivicSlot::Construct() {
 }
 
 // XP2 pending 0x2d2ca00
-GameCore::Reporting::Notification::Instance * FillCivicSlot::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters) {
+GameCore::Reporting::Notification::Instance * FillCivicSlot::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
     /* XP2 assembly
     0x2d2ca00: mov    eax,edx
     0x2d2ca02: mov    ecx,esi
@@ -1757,7 +1757,7 @@ void ForeignCityBecameFreeCity::Register() {
 }
 
 // XP2 pending 0x2d2cc00
-GameCore::Reporting::Notification::Instance * ForeignCityBecameFreeCity::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters) {
+GameCore::Reporting::Notification::Instance * ForeignCityBecameFreeCity::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
     /* XP2 assembly
     0x2d2cc00: mov    r9,rcx
     0x2d2cc03: mov    eax,edx
@@ -2130,7 +2130,7 @@ bool Notification::IsIconDisplayable() const {
 }
 
 // XP2 pending 0x2d2e630
-GameCore::Reporting::Notification::Instance * Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters) {
+GameCore::Reporting::Notification::Instance * Notification::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
     /* XP2 assembly
     0x2d2e630: mov    r9,rcx
     0x2d2e633: mov    eax,edx

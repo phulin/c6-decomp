@@ -270,7 +270,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x2748a90
-void Manager::OnImprovementChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnImprovementChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2748a90: push   rbp
     0x2748a91: push   rbx
@@ -305,7 +305,7 @@ void Manager::OnEconomicManagerCacheUpdate(const GameCore::Events::CacheEventDat
 }
 
 // XP2 pending 0x2748ae0
-void Manager::OnImprovementVisibilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnImprovementVisibilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2748ae0: push   rbp
     0x2748ae1: push   rbx
@@ -328,7 +328,7 @@ void Manager::OnImprovementVisibilityChanged(unsigned int hEvent, const GameCore
 }
 
 // XP2 pending 0x2748b10
-void Manager::OnCorporationNameChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnCorporationNameChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2748b10: push   rbp
     0x2748b11: push   rbx

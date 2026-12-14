@@ -1699,22 +1699,6 @@ GameCore::UnitOperationTypes BuildImprovement::GetOperationType() {
 // Linux XP2 RVA 0x2dc3a10
 BuildImprovement::~BuildImprovement() = default;
 
-// XP2 pending 0x2dc2180
-bool BuildImprovement::ClassParameters::Write(::xp2::Type<"Data::TypedVariantMap"> & kParameters) const {
-    /* XP2 assembly
-    0x2dc2180: push   rax
-    0x2dc2181: mov    rax,rsi
-    0x2dc2184: mov    rcx,QWORD PTR [rax]
-    0x2dc2187: mov    edx,DWORD PTR [rdi+0xc]
-    0x2dc218a: mov    esi,0xcbcb6fb5
-    0x2dc218f: mov    rdi,rax
-    0x2dc2192: call   QWORD PTR [rcx+0x98]
-    0x2dc2198: mov    al,0x1
-    0x2dc219a: pop    rcx
-    0x2dc219b: ret
-    */
-    ::xp2::unimplemented(0x2dc2180);
-}
 
 // XP2 pending 0x2dc21a0
 std::string BuildImprovement::ClassParameters::toString() const {

@@ -7575,14 +7575,8 @@ void BuildParameters::Construct(const BuildParameters &) {
     ::xp2::unimplemented(0x270c0e0);
 }
 
-// XP2 pending 0x28218c0
-bool BuildParameters::Write(::xp2::Type<"Data::TypedVariantMap"> & kParameters) const {
-    /* XP2 assembly
-    0x28218c0: xor    eax,eax
-    0x28218c2: ret
-    */
-    ::xp2::unimplemented(0x28218c0);
-}
+// Linux XP2 RVA 0x28218c0
+bool BuildParameters::Write(::Data::TypedVariantMap&) const { return false; }
 
 // XP2 pending 0x2822a70
 void BuildParameters::Destruct() {

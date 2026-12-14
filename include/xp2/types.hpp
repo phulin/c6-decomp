@@ -7,6 +7,14 @@
 #include <memory>
 #include <vector>
 
+namespace Data {
+using VariantKey = std::uint32_t;
+struct TypedVariant;
+class TypedVariantKeyedContainer;
+class TypedVariantMap;
+class TypedVariantVectorMap;
+}
+
 namespace c6::requirements { enum State : std::int32_t; }
 
 namespace xp2 {
@@ -6717,8 +6725,8 @@ struct IDList {};
 struct IndexList {};
 struct List {};
 struct PlayerID {};
-struct PropertyKey {};
-struct PropertyValue {};
+using PropertyKey = ::Data::VariantKey;
+using PropertyValue = ::Data::TypedVariant;
 struct ResourceSourceArray {};
 struct ResourceSourceSummaryArray {};
 struct StartingValues {};
@@ -8995,7 +9003,7 @@ struct TempUnitArray {};
 
 namespace GameCore::Lua::Utility {
 struct NumberOrHashArray {};
-struct PropertyMap {};
+using PropertyMap = ::Data::TypedVariantKeyedContainer;
 }
 
 namespace GameCore::Rules::Cities {

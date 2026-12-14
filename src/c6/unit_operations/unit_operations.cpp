@@ -406,6 +406,12 @@ bool BuildParameters::Read(const Arguments& args) {
     return true;
 }
 
+// Linux XP2 RVA 0x2dc2180
+bool BuildParameters::Write(::Data::TypedVariantMap& values) const {
+    values.SetVariant(key::improvement, Hash(improvement));
+    return true;
+}
+
 // Linux XP2 RVA 0x2da5320
 bool PillageParameters::Read(const Arguments& args) {
     const auto it = args.find(key::improvement);

@@ -13,7 +13,7 @@ GameCore::Lua::Utility::PropertyResult SetProperty(lua_State * L, int idx, GameC
 void DumpCallStack(lua_State * L);
 bool CallHook(Host&, Interfaces::IScriptSystem1&, const char*, Interfaces::IScriptSystemArgs1*, bool&);
 // XP2 declaration 0x2ce7930
-bool CallProcessor(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args, xp2::Type<"Data::TypedVariantMap"> & value);
+bool CallProcessor(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args, ::Data::TypedVariantMap & value);
 // XP2 declaration 0x2ce79b0
 bool CallTestAll(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args, bool & value);
 // XP2 declaration 0x2ce7a30
@@ -53,9 +53,9 @@ int GetNumberOrHash(xp2::Type<"Lua::Table::Field"> & kField);
 // XP2 declaration 0x2ce83b0
 bool GetNumberOrHashArray(lua_State * L, int iParamIndex, GameCore::Lua::Utility::NumberOrHashArray & kArray);
 // XP2 declaration 0x2ce84c0
-void TableToTypedVariantMap(lua_State * L, int iIndex, xp2::Type<"Data::TypedVariantMap"> * pkVariant);
+void TableToTypedVariantMap(lua_State * L, int iIndex, ::Data::TypedVariantMap * pkVariant);
 // XP2 declaration 0x2ce84f0
-void TableToTypedVariantMap(lua_State * L, int iIndex, xp2::Type<"Data::TypedVariantVectorMap"> * pkVariant);
+void TableToTypedVariantMap(lua_State * L, int iIndex, ::Data::TypedVariantVectorMap * pkVariant);
 // XP2 declaration 0x2ce8520
 bool PushObject(lua_State * L, const GameCore::Player::ComponentID & kID);
 // XP2 declaration 0x2ce8600

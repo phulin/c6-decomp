@@ -573,7 +573,7 @@ GameCore::Unit::Operations::Types::TypeHash Unit::GetOperationType() const {
 }
 
 // XP2 pending 0x2c93c40
-void Unit::GetOperationParams(xp2::Type<"Data::TypedVariantMap"> & kParams) const {
+void Unit::GetOperationParams(::Data::TypedVariantMap & kParams) const {
     /* XP2 assembly
     0x2c93c40: push   r14
     0x2c93c42: push   rbx

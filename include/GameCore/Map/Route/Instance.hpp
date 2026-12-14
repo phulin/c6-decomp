@@ -12,10 +12,10 @@ public:
     GameCore::Map::Route::Connections GetExplicitConnections() const;
     // XP2 declaration 0x2bcf360
     // DWARF: const GameCore::Map::Route::Instance::PropertyMap & GetProperties() const;
-    const xp2::Type<"GameCore::Map::Route::Instance::PropertyMap"> & GetProperties() const;
+    const ::Data::TypedVariantKeyedContainer & GetProperties() const;
     // XP2 declaration 0x2bcf380
     // DWARF: GameCore::Map::Route::Instance::PropertyMap & EditProperties();
-    xp2::Type<"GameCore::Map::Route::Instance::PropertyMap"> & EditProperties();
+    ::Data::TypedVariantKeyedContainer & EditProperties();
 private:
     GameCore::Map::Plot::Instance * m_pkOwner;  // 0x0
 };

@@ -269,7 +269,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x270c470
-void Manager::OnBuildQueueChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnBuildQueueChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x270c470: add    rsi,0x18
     0x270c474: jmp    1e27470 <GameCore::Cache::CityBuildQueue::EventStream::Manager::PublishUpdate(unsigned int, GameCore::Player::ComponentID const&)@plt>

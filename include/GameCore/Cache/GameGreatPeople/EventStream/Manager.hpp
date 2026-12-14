@@ -34,7 +34,7 @@ public:
 protected:
     // XP2 declaration 0x2759360
     // DWARF: static void OnGreatPeopleTimelineChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnGreatPeopleTimelineChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnGreatPeopleTimelineChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27593c0
     static void OnGameGreatPeopleCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

@@ -39,7 +39,7 @@ public:
     virtual bool Read(Serialization::IStream & loadFrom);
     // XP2 declaration 0x2d8caf0
     // DWARF: virtual bool Read(const Data::TypedVariantMap & kParameters);
-    virtual bool Read(const xp2::Type<"Data::TypedVariantMap"> & kParameters);
+    virtual bool Read(const ::Data::TypedVariantMap & kParameters);
     // XP2 declaration 0x2d8ce70
     ClassParameters();
     // XP2 declaration 0x2d8cf20

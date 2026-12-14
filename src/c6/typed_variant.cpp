@@ -1,0 +1,323 @@
+#include "Data/typed_variant.hpp"
+
+#include <bit>
+#include <cstring>
+#include <new>
+#include <stdexcept>
+#include <utility>
+
+namespace Data {
+using Index = std::int32_t;
+using Hash = std::uint32_t;
+
+static bool integral_scalar(const TypedVariant& value) {
+    if (value.flags & 0x20000000u) return false;
+    switch (value.type) {
+        case 1: case 5: case 3: case 2: case 21: case 20: return true;
+        default: return false;
+    }
+}
+
+// Linux XP2 RVA 0x206f0d0
+Index TypedVariant::AsInt() const {
+    return integral_scalar(*this) ? static_cast<Index>(bits) : 0;
+}
+
+// Linux XP2 RVA 0x206f270
+Hash TypedVariant::AsUnsigned() const {
+    return integral_scalar(*this) ? static_cast<Hash>(bits) : 0;
+}
+
+// Linux XP2 RVA 0x28e3e40
+const TypedVariantMap* TypedVariant::AsMap() const {
+    return type == 10 ? entries.get() : nullptr;
+}
+
+// Linux XP2 RVA 0x206fd60
+void TypedVariant::Set(Index value) {
+    type = 2;
+    modifiers = 0;
+    SetValue(value);
+}
+
+// Linux XP2 RVA 0x24295b0
+void TypedVariant::Clear() {
+    type = modifiers = 0;
+    ClearValue();
+}
+
+// Linux XP2 RVA 0x243c600
+void TypedVariant::ClearValue() {
+    bits = 0;
+    flags = element_size = 0;
+    entries.reset();
+    bytes.clear();
+}
+
+// Linux XP2 RVA 0x206fd70
+void TypedVariant::SetValue(Index value) {
+    const auto high = bits & 0xffffffff00000000ULL;
+    ClearValue();
+    bits = high | Hash(value);
+}
+
+// Linux XP2 RVA 0x28ec5b0
+void TypedVariant::SetValue(Hash value) {
+    const auto high = bits & 0xffffffff00000000ULL;
+    ClearValue();
+    bits = high | value;
+}
+
+// Linux XP2 RVA 0x28ec590
+void TypedVariant::Set(Hash value) {
+    type = 3;
+    modifiers = 0;
+    SetValue(value);
+}
+
+// Linux XP2 RVA 0x28ec5c0
+void TypedVariant::SetValue(float value) {
+    const auto high = bits & 0xffffffff00000000ULL;
+    ClearValue();
+    bits = high | std::bit_cast<Hash>(value);
+}
+
+// Linux XP2 RVA 0x28ec5a0
+void TypedVariant::Set(float value) {
+    type = 4;
+    modifiers = 0;
+    SetValue(value);
+}
+
+// Linux XP2 RVA 0x2d40380
+void TypedVariant::SetValue(bool value) {
+    const auto high = bits & ~std::uint64_t{0xff};
+    ClearValue();
+    bits = high | value;
+}
+
+// Linux XP2 RVA 0x2d40370
+void TypedVariant::Set(bool value) {
+    type = 1;
+    modifiers = 0;
+    SetValue(value);
+}
+
+// Linux XP2 RVA 0x2d4cf20
+void TypedVariant::SetValue(std::int64_t value) {
+    ClearValue();
+    flags = 0x80000000;
+    bits = std::uint64_t(value);
+}
+
+// Linux XP2 RVA 0x2d4cee0
+void TypedVariant::Set(std::int64_t value) {
+    type = 20;
+    modifiers = 0;
+    SetValue(value);
+}
+
+// Linux XP2 RVA 0x2d4cf40
+void TypedVariant::SetValue(std::uint64_t value) {
+    ClearValue();
+    flags = 0x80000000;
+    bits = value;
+}
+
+// Linux XP2 RVA 0x2d4cef0
+void TypedVariant::Set(std::uint64_t value) {
+    type = 21;
+    modifiers = 0;
+    SetValue(value);
+}
+
+// Linux XP2 RVA 0x2702f20
+Hash TypedVariant::ValueCount() const { return flags & 0xffffff; }
+
+// Linux XP2 RVA 0x2702d30
+Hash TypedVariant::GetElementCount() const { return ValueCount(); }
+
+// Linux XP2 RVA 0x2b59b70
+Hash TypedVariant::ValueSize() const { return element_size; }
+
+// Linux XP2 RVA 0x2b59620
+Hash TypedVariant::GetElementSize() const { return ValueSize(); }
+
+// Linux XP2 RVA 0x2d4d020
+void TypedVariant::SetFlags(Hash options) {
+    flags |= options & 0xff000000;
+}
+
+// The simulator owns a copy of the buffer. Reject counts overlapping the flags.
+// Linux XP2 RVA 0x2d4d000
+void TypedVariant::SetValue(Hash width, Hash count, std::string data, Hash options) {
+    if (count > 0xffffff || std::uint64_t(width) * count != data.size())
+        throw std::invalid_argument("invalid property buffer");
+    ClearValue();
+    element_size = width;
+    flags = count;
+    bytes = std::move(data);
+    SetFlags(options | 0x20000000);
+}
+
+// Linux XP2 RVA 0x2d4cf60
+void TypedVariant::SetValue(const char* value, Hash options) {
+    if (!value || (flags & 0x01000000) || !*value) return;
+    const auto count = std::strlen(value) + 1;
+    if (count > 0xffffff) throw std::invalid_argument("property string too long");
+    try {
+        SetValue(1, Hash(count), std::string(value, count), options | 0x01000000);
+    } catch (const std::bad_alloc&) {
+        // The native buffer allocation failed. Preserve the prior value.
+    }
+}
+
+// Linux XP2 RVA 0x2d4cf00
+void TypedVariant::Set(const char* value) {
+    type = 5;
+    modifiers = 0;
+    SetValue(value, 0);
+}
+
+// Linux XP2 RVA 0x26adbe0
+const char* TypedVariant::AsString() const {
+    return (flags & 0x20000000) && type == 5 ? bytes.c_str() : nullptr;
+}
+
+// Linux XP2 RVA 0x206fd30
+bool TypedVariant::HasFlag(std::uint32_t mask) const { return (flags & mask) != 0; }
+
+// Linux XP2 RVA 0x206fd10
+bool TypedVariant::IsArray() const { return HasFlag(0x20000000); }
+
+// Linux XP2 RVA 0x206fd20
+static VariantValueType value_type(std::uint16_t type) { return VariantValueType(type); }
+
+// Linux XP2 RVA 0x2724950
+VariantValueType TypedVariant::GetType() const { return value_type(type); }
+
+// Linux XP2 RVA 0x263d350
+TypedVariant::operator bool() const {
+    if (IsArray()) return false;
+    switch (type) {
+    case 1: case 5: return std::uint8_t(bits) != 0;
+    case 2: case 3: return std::uint32_t(bits) != 0;
+    case 20: case 21: return bits != 0;
+    default: return false;
+    }
+}
+
+// Linux XP2 RVA 0x265b060
+TypedVariant::operator float() const {
+    if (IsArray()) return 0;
+    switch (type) {
+    case 4: return std::bit_cast<float>(Hash(bits));
+    case 1: case 5: case 3: return float(Hash(bits));
+    case 2: return float(Index(bits));
+    case 21: return float(bits);
+    case 20: return float(std::int64_t(bits));
+    default: return 0;
+    }
+}
+
+// Linux XP2 RVA 0x2bd0c90
+TypedVariant::operator std::uint64_t() const {
+    if (!integral_scalar(*this)) return 0;
+    return type == 20 || type == 21 ? bits : Hash(bits);
+}
+
+// Linux XP2 RVA 0x2d67060
+TypedVariant::operator std::int64_t() const {
+    if (!integral_scalar(*this)) return 0;
+    return type == 20 || type == 21 ? std::int64_t(bits) : Index(bits);
+}
+
+// Linux XP2 RVA 0x28e5d10
+TypedVariantMap* TypedVariant::AsMap() {
+    return type == 10 ? entries.get() : nullptr;
+}
+
+// Linux XP2 RVA 0x27bde50
+Hash TypedVariantMap::GetType() const { return 2; }
+
+// Linux XP2 RVA 0x27754c0
+Hash TypedVariantMap::GetSize() const { return Hash(values.size()); }
+
+// Linux XP2 RVA 0x27248d0
+TypedVariantMap::Tree::const_iterator TypedVariantMap::Begin() const { return values.begin(); }
+
+// Linux XP2 RVA 0x27248f0
+TypedVariantMap::Tree::const_iterator TypedVariantMap::End() const { return values.end(); }
+
+// Linux XP2 RVA 0x28e8db0
+TypedVariantMap::Tree::const_iterator TypedVariantMap::begin() const { return values.begin(); }
+
+// Linux XP2 RVA 0x28e8dc0
+TypedVariantMap::Tree::const_iterator TypedVariantMap::end() const { return values.end(); }
+
+// Linux XP2 RVA 0x291b290
+Hash TypedVariantVectorMap::GetSize() const { return Hash(entries.size()); }
+
+// The remaining lookup and write calls are in the Linux Civ6 host.
+// Civ6 0x395f3b0 and 0x395f410
+const TypedVariant* TypedVariantMap::FindVariant(VariantKey key) const {
+    const auto it = values.find(key);
+    return it == values.end() ? nullptr : &it->second;
+}
+
+TypedVariant* TypedVariantMap::FindVariant(VariantKey key) {
+    return const_cast<TypedVariant*>(std::as_const(*this).FindVariant(key));
+}
+
+// Civ6 0x3964da0 and 0x3964e10
+const TypedVariant* TypedVariantVectorMap::FindVariant(VariantKey key) const {
+    for (const auto& entry : entries)
+        if (entry.m_key == key) return &entry.m_kVariant;
+    return nullptr;
+}
+
+TypedVariant* TypedVariantVectorMap::FindVariant(VariantKey key) {
+    return const_cast<TypedVariant*>(std::as_const(*this).FindVariant(key));
+}
+
+// Civ6 0x395f480 and 0x3964e80
+const TypedVariant& TypedVariantKeyedContainer::GetVariant(VariantKey key) const {
+    static const TypedVariant empty;
+    const auto* value = FindVariant(key);
+    return value ? *value : empty;
+}
+
+// Civ6 0x395f690..0x395fe0e and 0x3964f60..0x39654c5.
+// Same-type writes always replace the payload, but only changes signal.
+template<class T>
+TypedVariant* TypedVariantKeyedContainer::set_scalar(VariantKey key, T value, VariantValueType type) {
+    auto* slot = FindVariant(key);
+    bool changed = true;
+    if (!slot) slot = &insert(key);
+    else if (slot->GetType() == type) {
+        if constexpr (std::is_same_v<T, Index>) changed = slot->AsInt() != value;
+        else if constexpr (std::is_same_v<T, Hash>) changed = slot->AsUnsigned() != value;
+        else changed = T(*slot) != value;
+    }
+    slot->Set(value);
+    if (changed) SignalKeyValueChanged(key, slot);
+    return slot;
+}
+
+TypedVariant* TypedVariantKeyedContainer::SetVariant(VariantKey key, bool value) {
+    return set_scalar(key, value, VariantValueType::dvt_Bool);
+}
+
+TypedVariant* TypedVariantKeyedContainer::SetVariant(VariantKey key, Index value) {
+    return set_scalar(key, value, VariantValueType::dvt_Int32);
+}
+
+TypedVariant* TypedVariantKeyedContainer::SetVariant(VariantKey key, Hash value) {
+    return set_scalar(key, value, VariantValueType::dvt_UInt32);
+}
+
+TypedVariant* TypedVariantKeyedContainer::SetVariant(VariantKey key, float value) {
+    return set_scalar(key, value, VariantValueType::dvt_Float);
+}
+
+} // namespace Data

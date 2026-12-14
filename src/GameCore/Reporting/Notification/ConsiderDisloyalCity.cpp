@@ -19,7 +19,7 @@ ConsiderDisloyalCity::ConsiderDisloyalCity() {
 }
 
 // XP2 pending 0x2d2b420
-GameCore::Reporting::Notification::Instance * ConsiderDisloyalCity::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters) {
+GameCore::Reporting::Notification::Instance * ConsiderDisloyalCity::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
     /* XP2 assembly
     0x2d2b420: mov    eax,edx
     0x2d2b422: mov    ecx,esi

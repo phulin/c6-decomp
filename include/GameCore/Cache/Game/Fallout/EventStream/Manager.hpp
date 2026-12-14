@@ -38,12 +38,12 @@ public:
 protected:
     // XP2 declaration 0x27531e0
     // DWARF: static void OnFalloutChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnFalloutChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnFalloutChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x2753220
     static void OnFalloutCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
     // XP2 declaration 0x2753240
     // DWARF: static void OnReactorChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnReactorChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnReactorChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x2753270
     static void OnReactorCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

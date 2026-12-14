@@ -19,7 +19,7 @@ GovernorAppointment::GovernorAppointment() {
 }
 
 // XP2 pending 0x2d2cf50
-GameCore::Reporting::Notification::Instance * GovernorAppointment::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters) {
+GameCore::Reporting::Notification::Instance * GovernorAppointment::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
     /* XP2 assembly
     0x2d2cf50: mov    eax,edx
     0x2d2cf52: mov    ecx,esi

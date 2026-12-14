@@ -18,16 +18,7 @@ namespace {
 const PropertyMap empty_properties{};
 
 const Property* find_property(const PropertyMap& map, Hash key) {
-    const auto found = map.find(key);
-    return found == map.end() ? nullptr : &found->second;
-}
-
-bool integral_scalar(const Property& value) {
-    if (value.flags & 0x20000000u) return false;
-    switch (value.type) {
-        case 1: case 5: case 3: case 2: case 21: case 20: return true;
-        default: return false;
-    }
+    return map.FindVariant(key);
 }
 
 Index add(Index a, Index b) {
@@ -544,34 +535,6 @@ Index Rules::GetVisibleResource(const Player& player, Index resource) const {
 // Linux XP2 RVA 0x2bcba20
 Index Rules::GetVisibleResource(Index player, Index resource) const {
     return player == -1 || player == 1000 ? resource : GetVisibleResource(player_at(player), resource);
-}
-
-// Linux XP2 RVA 0x206f0d0
-Index Property::AsInt() const {
-    return integral_scalar(*this) ? static_cast<Index>(bits) : 0;
-}
-
-// Linux XP2 RVA 0x206f270
-Hash Property::AsUnsigned() const {
-    return integral_scalar(*this) ? static_cast<Hash>(bits) : 0;
-}
-
-// Linux XP2 RVA 0x28e3e40
-const PropertyMap* Property::AsMap() const {
-    return type == 10 ? entries.get() : nullptr;
-}
-
-// Linux XP2 RVA 0x206fd60
-void Property::Set(Index value) {
-    type = 2;
-    modifiers = 0;
-    SetValue(value);
-}
-
-// Linux XP2 RVA 0x24295b0
-void Property::Clear() {
-    type = modifiers = 0;
-    ClearValue();
 }
 
 // Linux XP2 RVA 0x2bc8d80
@@ -19208,7 +19171,7 @@ void CachedPlot::InitializeCityAttributes() {
 }
 
 // XP2 pending 0x27f8b90
-const ::xp2::Type<"GameCore::Map::Plot::Instance::PropertyMap"> & CachedPlot::GetDynamicProperties() const {
+const ::Data::TypedVariantKeyedContainer & CachedPlot::GetDynamicProperties() const {
     /* XP2 assembly
     0x27f8b90: push   r15
     0x27f8b92: push   r14
@@ -19257,7 +19220,7 @@ GameCore::Map::IInstance & CachedPlot::EditMap() {
 }
 
 // XP2 pending 0x27f8bf0
-const ::xp2::Type<"GameCore::Map::Plot::Instance::PropertyMap"> & CachedPlot::GetCachedProperties() const {
+const ::Data::TypedVariantKeyedContainer & CachedPlot::GetCachedProperties() const {
     /* XP2 assembly
     0x27f8bf0: mov    rcx,QWORD PTR [rdi+0x58]
     0x27f8bf4: test   rcx,rcx
@@ -19269,7 +19232,7 @@ const ::xp2::Type<"GameCore::Map::Plot::Instance::PropertyMap"> & CachedPlot::Ge
 }
 
 // XP2 pending 0x27f8c10
-const ::xp2::Type<"GameCore::Map::Plot::Instance::PropertyMap"> & CachedPlot::GetCachedProperties(unsigned int hKey) const {
+const ::Data::TypedVariantKeyedContainer & CachedPlot::GetCachedProperties(unsigned int hKey) const {
     /* XP2 assembly
     0x27f8c10: push   rax
     0x27f8c11: mov    rdi,QWORD PTR [rdi+0x58]

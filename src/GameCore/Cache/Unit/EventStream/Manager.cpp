@@ -790,7 +790,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27ff430
-void Manager::OnUnitUpdateEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnUnitUpdateEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff430: add    rsi,0x8
     0x27ff434: jmp    1f790d0 <GameCore::Cache::Unit::EventStream::Manager::PublishUpdate(unsigned int, GameCore::Player::ComponentID const&)@plt>
@@ -811,7 +811,7 @@ void Manager::OnUnitCacheUpdate(const GameCore::Events::CacheEventData & kEvent)
 }
 
 // XP2 pending 0x27ff460
-void Manager::OnUnitCreateEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnUnitCreateEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff460: mov    edx,DWORD PTR [rsi+0x50]
     0x27ff463: add    rsi,0x8
@@ -821,7 +821,7 @@ void Manager::OnUnitCreateEvent(unsigned int hEvent, const GameCore::Events::Eve
 }
 
 // XP2 pending 0x27ff470
-void Manager::OnUnitDestroyEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnUnitDestroyEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff470: add    rsi,0x8
     0x27ff474: jmp    1f932c0 <GameCore::Cache::Unit::EventStream::Manager::PublishDestroy(unsigned int, GameCore::Player::ComponentID const&)@plt>
@@ -830,7 +830,7 @@ void Manager::OnUnitDestroyEvent(unsigned int hEvent, const GameCore::Events::Ev
 }
 
 // XP2 pending 0x27ff480
-void Manager::OnFormationUpdateEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnFormationUpdateEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff480: push   rbp
     0x27ff481: push   r15
@@ -915,7 +915,7 @@ void Manager::OnFormationUpdateEvent(unsigned int hEvent, const GameCore::Events
 }
 
 // XP2 pending 0x27ff590
-void Manager::OnPlayerUnitsUpdateEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerUnitsUpdateEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff590: push   rbp
     0x27ff591: push   r15
@@ -978,7 +978,7 @@ void Manager::OnPlayerUnitsUpdateEvent(unsigned int hEvent, const GameCore::Even
 }
 
 // XP2 pending 0x27ff650
-void Manager::OnLocalPlayerUnitsUpdateEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnLocalPlayerUnitsUpdateEvent(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff650: push   rbp
     0x27ff651: push   r15
@@ -1051,7 +1051,7 @@ void Manager::OnLocalPlayerUnitsUpdateEvent(unsigned int hEvent, const GameCore:
 }
 
 // XP2 pending 0x27ff730
-void Manager::OnGovernmentPolicyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGovernmentPolicyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff730: push   rbp
     0x27ff731: push   rbx
@@ -1077,7 +1077,7 @@ void Manager::OnGovernmentPolicyChanged(unsigned int hEvent, const GameCore::Eve
 }
 
 // XP2 pending 0x27ff760
-void Manager::OnGovernmentPolicyObsoleted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGovernmentPolicyObsoleted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff760: push   rbp
     0x27ff761: push   rbx
@@ -1103,7 +1103,7 @@ void Manager::OnGovernmentPolicyObsoleted(unsigned int hEvent, const GameCore::E
 }
 
 // XP2 pending 0x27ff790
-void Manager::OnResearchCompleted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnResearchCompleted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff790: jmp    1fb8f08 <GameCore::Cache::Unit::EventStream::Manager::OnPlayerUnitsUpdateEvent(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*)@plt>
     */
@@ -1111,7 +1111,7 @@ void Manager::OnResearchCompleted(unsigned int hEvent, const GameCore::Events::E
 }
 
 // XP2 pending 0x27ff7a0
-void Manager::OnCivicCompleted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnCivicCompleted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff7a0: jmp    1fb8f08 <GameCore::Cache::Unit::EventStream::Manager::OnPlayerUnitsUpdateEvent(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*)@plt>
     */
@@ -1119,7 +1119,7 @@ void Manager::OnCivicCompleted(unsigned int hEvent, const GameCore::Events::Even
 }
 
 // XP2 pending 0x27ff7b0
-void Manager::OnPlayerAgeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerAgeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff7b0: jmp    1fb8f08 <GameCore::Cache::Unit::EventStream::Manager::OnPlayerUnitsUpdateEvent(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*)@plt>
     */
@@ -1127,7 +1127,7 @@ void Manager::OnPlayerAgeChanged(unsigned int hEvent, const GameCore::Events::Ev
 }
 
 // XP2 pending 0x27ff7c0
-void Manager::OnPlayerDarkAgeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerDarkAgeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff7c0: jmp    1fb8f08 <GameCore::Cache::Unit::EventStream::Manager::OnPlayerUnitsUpdateEvent(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*)@plt>
     */
@@ -1135,7 +1135,7 @@ void Manager::OnPlayerDarkAgeChanged(unsigned int hEvent, const GameCore::Events
 }
 
 // XP2 pending 0x27ff7d0
-void Manager::OnGoodyHutReward(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGoodyHutReward(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff7d0: push   rbp
     0x27ff7d1: push   rbx
@@ -1162,7 +1162,7 @@ void Manager::OnGoodyHutReward(unsigned int hEvent, const GameCore::Events::Even
 }
 
 // XP2 pending 0x27ff800
-void Manager::OnBarbarianSpottedCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnBarbarianSpottedCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff800: push   rbp
     0x27ff801: push   rbx
@@ -1189,7 +1189,7 @@ void Manager::OnBarbarianSpottedCity(unsigned int hEvent, const GameCore::Events
 }
 
 // XP2 pending 0x27ff830
-void Manager::OnUnitAbilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnUnitAbilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ff830: push   rbp
     0x27ff831: push   rbx

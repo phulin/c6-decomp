@@ -351,7 +351,7 @@ void Manager::PublishUpdate(unsigned int hEvent, GameCore::PlayerTypes ePlayer) 
 }
 
 // XP2 pending 0x27c6ac0
-void Manager::OnAiAdvisorUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnAiAdvisorUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27c6ac0: mov    esi,DWORD PTR [rsi+0x50]
     0x27c6ac3: jmp    1ec2640 <GameCore::Cache::PlayerAi::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>

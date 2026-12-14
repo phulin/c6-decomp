@@ -578,7 +578,7 @@ void Member::Clear() {
 }
 
 // XP2 pending 0x28e27e0
-void Member::Write(::xp2::Type<"Data::TypedVariantMap"> & kTo) {
+void Member::Write(::Data::TypedVariantMap & kTo) {
     /* XP2 assembly
     0x28e27e0: push   r15
     0x28e27e2: push   r14
@@ -938,7 +938,7 @@ void Member::Write(::xp2::Type<"Data::TypedVariantMap"> & kTo) {
 }
 
 // XP2 pending 0x28e2cd0
-bool Member::Read(const ::xp2::Type<"Data::TypedVariantMap"> & kFrom) {
+bool Member::Read(const ::Data::TypedVariantMap & kFrom) {
     /* XP2 assembly
     0x28e2cd0: push   r14
     0x28e2cd2: push   rbx
@@ -1396,7 +1396,7 @@ void Results::Clear() {
 }
 
 // XP2 pending 0x28e3350
-void Results::Write(::xp2::Type<"Data::TypedVariantMap"> & kTo) {
+void Results::Write(::Data::TypedVariantMap & kTo) {
     /* XP2 assembly
     0x28e3350: push   rbp
     0x28e3351: push   r15
@@ -1591,7 +1591,7 @@ void Results::Write(::xp2::Type<"Data::TypedVariantMap"> & kTo) {
 }
 
 // XP2 pending 0x28e3660
-bool Results::Read(const ::xp2::Type<"Data::TypedVariantMap"> & kFrom) {
+bool Results::Read(const ::Data::TypedVariantMap & kFrom) {
     /* XP2 assembly
     0x28e3660: push   r15
     0x28e3662: push   r14

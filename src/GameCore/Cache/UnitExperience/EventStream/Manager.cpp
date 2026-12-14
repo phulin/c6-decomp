@@ -296,7 +296,7 @@ void Manager::PublishUpdate(unsigned int hEvent, const GameCore::Player::Compone
 }
 
 // XP2 pending 0x2801a10
-void Manager::OnUnitExperienceChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnUnitExperienceChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2801a10: add    rsi,0x8
     0x2801a14: jmp    1e133c0 <GameCore::Cache::UnitExperience::EventStream::Manager::PublishUpdate(unsigned int, GameCore::Player::ComponentID const&)@plt>

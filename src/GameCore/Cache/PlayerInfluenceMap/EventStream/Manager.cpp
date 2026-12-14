@@ -223,7 +223,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27dec30
-void Manager::OnPlayerTurnActivated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerTurnActivated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27dec30: push   rbp
     0x27dec31: push   r15

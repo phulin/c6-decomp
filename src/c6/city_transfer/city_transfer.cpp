@@ -976,8 +976,7 @@ void publish_buildings(World& world, Record& city) {
 // Linux XP2 RVA 0x26ac370
 void TransferCityProperties(const plot_yield::PropertyMap& saved, Record& city) {
     constexpr Hash key = 0x64a77ab9;
-    if (const auto it = saved.find(key); it != saved.end())
-        city.EditDynamicProperties().insert_or_assign(key, it->second);
+    if (const auto* value = saved.FindVariant(key)) city.EditDynamicProperties()[key] = *value;
 }
 
 // Linux XP2 RVA 0x28bc8e0

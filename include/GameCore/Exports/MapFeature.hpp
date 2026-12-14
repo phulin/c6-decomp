@@ -29,7 +29,7 @@ public:
     virtual const GameCore::Interfaces::IFeatureLayout1 * GetFeatureLayout() const;
     // XP2 declaration 0x2c8aee0
     // DWARF: virtual const GameCore::Interfaces::IMapFeature1::PropertyMap & GetProperties() const;
-    virtual const xp2::Type<"GameCore::Interfaces::IMapFeature1::PropertyMap"> & GetProperties() const;
+    virtual const ::Data::TypedVariantKeyedContainer & GetProperties() const;
 protected:
     // XP2 declaration 0x2c8af50
     unsigned int IncrementReference();

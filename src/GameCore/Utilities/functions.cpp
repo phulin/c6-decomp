@@ -432,7 +432,7 @@ int ScaleByPercentageInvertedClamped(int iNum, int iDivisor) {
 }
 
 // XP2 pending 0x2d57b40
-const xp2::Type<"Data::TypedVariant"> * FindVariant(const xp2::Type<"Data::TypedVariantKeyedContainer"> & kParameters, unsigned int uiParamType, unsigned int uiParamTypeAlias) {
+const ::Data::TypedVariant * FindVariant(const ::Data::TypedVariantKeyedContainer & kParameters, unsigned int uiParamType, unsigned int uiParamTypeAlias) {
     /* XP2 assembly
     0x2d57b40: push   rbp
     0x2d57b41: push   rbx

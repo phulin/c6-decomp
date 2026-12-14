@@ -275,7 +275,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x2815a70
-void Manager::OnPlotTerrainSubTypeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotTerrainSubTypeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2815a70: push   rbp
     0x2815a71: push   r14
@@ -335,7 +335,7 @@ void Manager::OnMapPlotCacheUpdate(const GameCore::Events::CacheEventData & kEve
 }
 
 // XP2 pending 0x2815b00
-void Manager::OnPlotTerrainStateChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotTerrainStateChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2815b00: lea    rdx,[rsi+0x48]
     0x2815b04: mov    esi,0x2

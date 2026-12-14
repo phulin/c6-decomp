@@ -274,7 +274,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x276b510
-void Manager::OnPlayerChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlayerChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x276b510: push   rbp
     0x276b511: push   r15

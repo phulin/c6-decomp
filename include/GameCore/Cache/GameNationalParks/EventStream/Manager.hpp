@@ -34,7 +34,7 @@ public:
 protected:
     // XP2 declaration 0x2765590
     // DWARF: static void OnNationalParksChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnNationalParksChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnNationalParksChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27655f0
     static void OnGameNationalParksCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

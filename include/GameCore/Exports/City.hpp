@@ -80,7 +80,7 @@ public:
     virtual GameCore::Interfaces::ICityPower1 * EditPower();
     // XP2 declaration 0x2c7a430
     // DWARF: virtual const Data::TypedVariantMap & GetProperties() const;
-    virtual const xp2::Type<"Data::TypedVariantMap"> & GetProperties() const;
+    virtual const ::Data::TypedVariantMap & GetProperties() const;
     // XP2 declaration 0x2c7a450
     virtual void FillCache(GameCore::City::Reflection::Constants1 * pkData);
     // XP2 declaration 0x2c7a460

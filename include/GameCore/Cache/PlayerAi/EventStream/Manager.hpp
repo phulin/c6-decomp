@@ -36,7 +36,7 @@ public:
 protected:
     // XP2 declaration 0x27c6ac0
     // DWARF: static void OnAiAdvisorUpdated(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnAiAdvisorUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnAiAdvisorUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27c6ad0
     static void OnAiAdvisorCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

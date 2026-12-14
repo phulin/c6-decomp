@@ -1,0 +1,15 @@
+rva	implementation	test	status	limits
+0x265b060	Data::TypedVariant::operator float	tests/c6/initialization/configuration_utility.cpp conversions	implemented	Logical value storage and EASTL containers.
+0x2724950	Data::TypedVariant::GetType	tests/c6/initialization/configuration_utility.cpp conversions	implemented	Logical value storage and EASTL containers.
+0x28e5d10	Data::TypedVariant::AsMap	tests/c6/initialization/configuration_utility.cpp conversions	implemented	Logical value storage and EASTL containers.
+0x2bd0c90	Data::TypedVariant::operator std::uint64_t	tests/c6/initialization/configuration_utility.cpp conversions	implemented	Logical value storage and EASTL containers.
+0x2d67060	Data::TypedVariant::operator std::int64_t	tests/c6/initialization/configuration_utility.cpp conversions	implemented	Logical value storage and EASTL containers.
+0x27754c0	Data::TypedVariantMap::GetSize	tests/c6/initialization/configuration_utility.cpp containers	implemented	Logical value storage and EASTL containers.
+0x27bde50	Data::TypedVariantMap::GetType	tests/c6/initialization/configuration_utility.cpp containers	implemented	Logical value storage and EASTL containers.
+0x27248d0	Data::TypedVariantMap::Begin	tests/c6/initialization/configuration_utility.cpp containers	implemented	Logical value storage and EASTL containers.
+0x27248f0	Data::TypedVariantMap::End	tests/c6/initialization/configuration_utility.cpp containers	implemented	Logical value storage and EASTL containers.
+0x28e8db0	Data::TypedVariantMap::begin	tests/c6/initialization/configuration_utility.cpp containers	implemented	Logical value storage and EASTL containers.
+0x28e8dc0	Data::TypedVariantMap::end	tests/c6/initialization/configuration_utility.cpp containers	implemented	Logical value storage and EASTL containers.
+0x291b290	Data::TypedVariantVectorMap::GetSize	tests/c6/initialization/configuration_utility.cpp containers	implemented	Logical value storage and EASTL containers.
+0x28199e0	GameCore::SharedParameters::Instance::Write	tests/c6/initialization/configuration_utility.cpp containers	implemented	Logical value storage and EASTL containers.
+0x28218c0	c6::BuildParameters::Write	tests/c6/initialization/configuration_utility.cpp containers	implemented	Logical value storage and EASTL containers.

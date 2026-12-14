@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
 
 namespace GameCore::Cache::Player::EventStream {
 
@@ -17,7 +18,7 @@ public:
 private:
     GameCore::PlayerTypes m_ePlayer;  // 0x0
     xp2::Type<"GameCore::Player::Reflection::Variants1"> m_kVariants;  // 0x8
-    xp2::Type<"Data::TypedVariantMap"> m_kProperties;  // 0x50
+    ::Data::TypedVariantMap m_kProperties;  // 0x50
 };
 
 } // namespace GameCore::Cache::Player::EventStream

@@ -232,7 +232,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27f6600
-void Manager::OnWMDCountChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnWMDCountChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27f6600: mov    esi,DWORD PTR [rsi+0x50]
     0x27f6603: jmp    1ec9580 <GameCore::Cache::PlayerWMDs::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>

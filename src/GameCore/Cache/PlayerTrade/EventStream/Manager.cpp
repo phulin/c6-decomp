@@ -263,7 +263,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27ef320
-void Manager::OnTradeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnTradeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27ef320: mov    esi,DWORD PTR [rsi+0x50]
     0x27ef323: jmp    1e10af0 <GameCore::Cache::PlayerTrade::EventStream::Manager::PublishTradeCacheUpdate(unsigned int, GameCore::PlayerTypes)@plt>

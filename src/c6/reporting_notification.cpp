@@ -643,7 +643,7 @@ void Value::Construct(unsigned int key, const float * pfValue, unsigned int uiEl
 }
 
 // XP2 pending 0x2d4ce30
-void Value::Construct(unsigned int key, const ::xp2::Type<"Data::TypedVariant"> & kVariant) {
+void Value::Construct(unsigned int key, const ::Data::TypedVariant & kVariant) {
     /* XP2 assembly
     0x2d4ce30: push   r14
     0x2d4ce32: push   rbx
@@ -673,7 +673,7 @@ void Value::Construct(unsigned int key, const ::xp2::Type<"Data::TypedVariant"> 
 }
 
 // XP2 pending 0x2d4ce80
-void Value::Construct(unsigned int key, ::xp2::Type<"Data::TypedVariant"> * pkVariant) {
+void Value::Construct(unsigned int key, ::Data::TypedVariant * pkVariant) {
     /* XP2 assembly
     0x2d4ce80: push   r14
     0x2d4ce82: push   rbx

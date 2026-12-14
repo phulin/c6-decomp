@@ -2168,7 +2168,7 @@ void RenewAlliance::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
 }
 
 // XP2 pending 0x290e470
-void RenewAlliance::ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const {
+void RenewAlliance::ToVariants(::Data::TypedVariantMap & kMap) const {
     /* XP2 assembly
     0x290e470: push   r14
     0x290e472: push   rbx
@@ -2190,7 +2190,7 @@ void RenewAlliance::ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) cons
 }
 
 // XP2 pending 0x290e4a0
-void RenewAlliance::FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap) {
+void RenewAlliance::FromVariants(const ::Data::TypedVariantMap & kMap) {
     /* XP2 assembly
     0x290e4a0: push   r14
     0x290e4a2: push   rbx
@@ -2288,7 +2288,7 @@ void MakeAlliance::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
 }
 
 // XP2 pending 0x290e920
-void MakeAlliance::ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const {
+void MakeAlliance::ToVariants(::Data::TypedVariantMap & kMap) const {
     /* XP2 assembly
     0x290e920: push   r14
     0x290e922: push   rbx
@@ -2310,7 +2310,7 @@ void MakeAlliance::ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const
 }
 
 // XP2 pending 0x290e950
-void MakeAlliance::FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap) {
+void MakeAlliance::FromVariants(const ::Data::TypedVariantMap & kMap) {
     /* XP2 assembly
     0x290e950: push   r14
     0x290e952: push   rbx
@@ -2464,7 +2464,7 @@ void Delegation::Destruct() {
 namespace c6::diplomacy {
 
 // XP2 pending 0x290f010
-void SetDenounced::ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const {
+void SetDenounced::ToVariants(::Data::TypedVariantMap & kMap) const {
     /* XP2 assembly
     0x290f010: push   r14
     0x290f012: push   rbx
@@ -2486,7 +2486,7 @@ void SetDenounced::ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const
 }
 
 // XP2 pending 0x290f040
-void SetDenounced::FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap) {
+void SetDenounced::FromVariants(const ::Data::TypedVariantMap & kMap) {
     /* XP2 assembly
     0x290f040: push   r14
     0x290f042: push   rbx
@@ -2545,7 +2545,7 @@ void Embassy::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
 }
 
 // XP2 pending 0x290f3d0
-void Embassy::ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const {
+void Embassy::ToVariants(::Data::TypedVariantMap & kMap) const {
     /* XP2 assembly
     0x290f3d0: push   r14
     0x290f3d2: push   rbx
@@ -2567,7 +2567,7 @@ void Embassy::ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const {
 }
 
 // XP2 pending 0x290f400
-void Embassy::FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap) {
+void Embassy::FromVariants(const ::Data::TypedVariantMap & kMap) {
     /* XP2 assembly
     0x290f400: push   r14
     0x290f402: push   rbx
@@ -2737,7 +2737,7 @@ void OpenBorders::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
 }
 
 // XP2 pending 0x290fcd0
-void OpenBorders::ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const {
+void OpenBorders::ToVariants(::Data::TypedVariantMap & kMap) const {
     /* XP2 assembly
     0x290fcd0: push   r14
     0x290fcd2: push   rbx
@@ -2759,7 +2759,7 @@ void OpenBorders::ToVariants(::xp2::Type<"Data::TypedVariantMap"> & kMap) const 
 }
 
 // XP2 pending 0x290fd00
-void OpenBorders::FromVariants(const ::xp2::Type<"Data::TypedVariantMap"> & kMap) {
+void OpenBorders::FromVariants(const ::Data::TypedVariantMap & kMap) {
     /* XP2 assembly
     0x290fd00: push   r14
     0x290fd02: push   rbx

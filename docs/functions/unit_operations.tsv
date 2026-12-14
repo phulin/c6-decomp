@@ -145,3 +145,4 @@ rva	implementation	test	status	limits
 0x2da0520	c6::trade_operations::MakeTradeRoute::ClassParameters::ReadStream	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
 0x2d20ec0	c6::message_stream::PutInBuffer	tests/c6/unit_operations/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
 0x2d20ef0	c6::message_stream::SetFromBuffer	tests/c6/unit_operations/unit_operations.cpp streams, archived_skip	implemented	Requires matching registered payload types. Unsupported parameter streams throw.
+0x2dc2180	c6::unit_operations::BuildParameters::Write	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	Writes the resolved improvement index as unsigned. Shares the active parameters with Read.

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
 
 namespace GameCore::Cache::Game::EventStream {
 
@@ -12,7 +13,7 @@ public:
     ~GameEntry();
 private:
     xp2::Type<"GameCore::Cache::Game::Instance::Values"> m_kValues;  // 0x0
-    xp2::Type<"Data::TypedVariantMap"> m_kProperties;  // 0x10
+    ::Data::TypedVariantMap m_kProperties;  // 0x10
 };
 
 } // namespace GameCore::Cache::Game::EventStream

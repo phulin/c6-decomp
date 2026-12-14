@@ -34,12 +34,12 @@ public:
 protected:
     // XP2 declaration 0x27dcdb0
     // DWARF: static void OnImprovementOwnershipChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnImprovementOwnershipChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnImprovementOwnershipChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27dcdc0
     static void OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
     // XP2 declaration 0x27dcde0
     // DWARF: static void OnImprovementAddedToMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnImprovementAddedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnImprovementAddedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
 public:
     // XP2 declaration 0x27dcdf0
     static void PublishUpdate(unsigned int hEvent, GameCore::PlayerTypes ePlayer);

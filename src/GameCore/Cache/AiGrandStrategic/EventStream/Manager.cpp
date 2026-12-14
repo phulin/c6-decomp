@@ -260,7 +260,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x2706c60
-void Manager::OnAiUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnAiUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2706c60: mov    esi,DWORD PTR [rsi+0x50]
     0x2706c63: jmp    1e80890 <GameCore::Cache::AiGrandStrategic::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>

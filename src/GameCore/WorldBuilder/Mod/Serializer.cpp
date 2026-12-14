@@ -3,7 +3,7 @@
 namespace GameCore::WorldBuilder::Mod {
 
 // XP2 pending 0x2d69860
-bool Serializer::ReadGameConfig(GameCore::WorldBuilder::IDatabasePtr pDatabase, xp2::Type<"Data::TypedVariantMap"> & rSettings) {
+bool Serializer::ReadGameConfig(GameCore::WorldBuilder::IDatabasePtr pDatabase, ::Data::TypedVariantMap & rSettings) {
     /* XP2 assembly
     0x2d69860: push   r15
     0x2d69862: push   r14

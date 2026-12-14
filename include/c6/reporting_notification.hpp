@@ -61,10 +61,10 @@ public:
     static void Construct(unsigned int key, const float * pfValue, unsigned int uiElementCount);
     // XP2 declaration 0x2d4ce30
     // DWARF: Value(uint key, const Data::TypedVariant & kVariant);
-    static void Construct(unsigned int key, const ::xp2::Type<"Data::TypedVariant"> & kVariant);
+    static void Construct(unsigned int key, const ::Data::TypedVariant & kVariant);
     // XP2 declaration 0x2d4ce80
     // DWARF: Value(uint key, Data::TypedVariant * pkVariant);
-    static void Construct(unsigned int key, ::xp2::Type<"Data::TypedVariant"> * pkVariant);
+    static void Construct(unsigned int key, ::Data::TypedVariant * pkVariant);
 };
 
 struct Recipient {

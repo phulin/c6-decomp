@@ -128,7 +128,7 @@ bool DiplomacyManager::FindReasonTextKey(char * pszOutputBuffer, unsigned int ui
 }
 
 // XP2 pending 0x2c85650
-bool DiplomacyManager::AddStatement(GameCore::Diplomacy::SessionID sessionID, GameCore::PlayerTypes eFromPlayer, GameCore::Diplomacy::Statement::Types::Type eType, const xp2::Type<"Data::TypedVariantVectorMap"> * pkValues) {
+bool DiplomacyManager::AddStatement(GameCore::Diplomacy::SessionID sessionID, GameCore::PlayerTypes eFromPlayer, GameCore::Diplomacy::Statement::Types::Type eType, const ::Data::TypedVariantVectorMap * pkValues) {
     /* XP2 assembly
     0x2c85650: mov    edi,esi
     0x2c85652: mov    esi,edx
@@ -140,7 +140,7 @@ bool DiplomacyManager::AddStatement(GameCore::Diplomacy::SessionID sessionID, Ga
 }
 
 // XP2 pending 0x2c85660
-bool DiplomacyManager::AddResponse(GameCore::Diplomacy::SessionID sessionID, GameCore::PlayerTypes eFromPlayer, unsigned int uiResponseKey, const xp2::Type<"Data::TypedVariantVectorMap"> * pkValues) {
+bool DiplomacyManager::AddResponse(GameCore::Diplomacy::SessionID sessionID, GameCore::PlayerTypes eFromPlayer, unsigned int uiResponseKey, const ::Data::TypedVariantVectorMap * pkValues) {
     /* XP2 assembly
     0x2c85660: mov    edi,esi
     0x2c85662: mov    esi,edx
@@ -152,7 +152,7 @@ bool DiplomacyManager::AddResponse(GameCore::Diplomacy::SessionID sessionID, Gam
 }
 
 // XP2 pending 0x2c85670
-bool DiplomacyManager::AddCommand(GameCore::Diplomacy::SessionID sessionID, GameCore::Diplomacy::Session::CommandTypes::Type eCommand, GameCore::PlayerTypes eFromPlayer, const xp2::Type<"Data::TypedVariantVectorMap"> * pkValues) {
+bool DiplomacyManager::AddCommand(GameCore::Diplomacy::SessionID sessionID, GameCore::Diplomacy::Session::CommandTypes::Type eCommand, GameCore::PlayerTypes eFromPlayer, const ::Data::TypedVariantVectorMap * pkValues) {
     /* XP2 assembly
     0x2c85670: mov    edi,esi
     0x2c85672: mov    esi,edx
@@ -164,7 +164,7 @@ bool DiplomacyManager::AddCommand(GameCore::Diplomacy::SessionID sessionID, Game
 }
 
 // XP2 pending 0x2c85680
-bool DiplomacyManager::RequestSession(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Statement::Types::Type eType, const xp2::Type<"Data::TypedVariantVectorMap"> * pkValues) {
+bool DiplomacyManager::RequestSession(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Statement::Types::Type eType, const ::Data::TypedVariantVectorMap * pkValues) {
     /* XP2 assembly
     0x2c85680: mov    edi,esi
     0x2c85682: mov    esi,edx
@@ -176,7 +176,7 @@ bool DiplomacyManager::RequestSession(GameCore::PlayerTypes eFromPlayer, GameCor
 }
 
 // XP2 pending 0x2c85690
-bool DiplomacyManager::SendAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Action::Types::Type eType, const xp2::Type<"Data::TypedVariantMap"> * pkValues) {
+bool DiplomacyManager::SendAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Action::Types::Type eType, const ::Data::TypedVariantMap * pkValues) {
     /* XP2 assembly
     0x2c85690: mov    edi,esi
     0x2c85692: mov    esi,edx

@@ -50,7 +50,7 @@ public:
     static GameCore::WorldBuilder::Map::Manager & GetInstance();
     // XP2 declaration 0x2d60d20
     // DWARF: void SetPlotValue(int iPlotIndex, GameCore::Map::Properties::Types ePropertyType, const char * pszName, Data::TypedVariant && kValue);
-    void SetPlotValue(int iPlotIndex, GameCore::Map::Properties::Types ePropertyType, const char * pszName, xp2::Type<"Data::TypedVariant"> && kValue);
+    void SetPlotValue(int iPlotIndex, GameCore::Map::Properties::Types ePropertyType, const char * pszName, ::Data::TypedVariant && kValue);
     // XP2 declaration 0x2d60da0
     void SetPlotValue(int iPlotIndex, GameCore::Map::Properties::Types ePropertyType, GameCore::WorldBuilder::ValueEntry && kValue);
 private:

@@ -29,7 +29,7 @@ public:
     void RemoveAll(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x2d59ba0
     // DWARF: void SetCityValue(const GameCore::Player::CityID & kCity, uint uiType, const char * pszName, Data::TypedVariant && kValue);
-    void SetCityValue(const GameCore::Player::CityID & kCity, unsigned int uiType, const char * pszName, xp2::Type<"Data::TypedVariant"> && kValue);
+    void SetCityValue(const GameCore::Player::CityID & kCity, unsigned int uiType, const char * pszName, ::Data::TypedVariant && kValue);
     // XP2 declaration 0x2d59c20
     void SetCityValue(const GameCore::Player::CityID & kCity, unsigned int uiType, GameCore::WorldBuilder::ValueEntry && kValue);
 private:
@@ -43,7 +43,7 @@ public:
     const GameCore::WorldBuilder::ValueEntry & GetCityValue(const GameCore::Player::CityID & kCity, unsigned int uiType, const char * pszName);
     // XP2 declaration 0x2d59d60
     // DWARF: void SetDistrictValue(const GameCore::Player::DistrictID & kDistrict, uint uiType, const char * pszName, Data::TypedVariant && kValue);
-    void SetDistrictValue(const GameCore::Player::DistrictID & kDistrict, unsigned int uiType, const char * pszName, xp2::Type<"Data::TypedVariant"> && kValue);
+    void SetDistrictValue(const GameCore::Player::DistrictID & kDistrict, unsigned int uiType, const char * pszName, ::Data::TypedVariant && kValue);
     // XP2 declaration 0x2d59de0
     void SetDistrictValue(const GameCore::Player::DistrictID & kDistrict, unsigned int uiType, GameCore::WorldBuilder::ValueEntry && kValue);
     // XP2 declaration 0x2d59e40

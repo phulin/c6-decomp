@@ -36,7 +36,7 @@ public:
 protected:
     // XP2 declaration 0x2801a10
     // DWARF: static void OnUnitExperienceChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnUnitExperienceChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnUnitExperienceChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x2801a20
     static void OnUnitExperienceCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
 
 namespace GameCore::Cache::City::EventStream {
 
@@ -31,7 +32,7 @@ private:
     xp2::Type<"GameCore::Cache::City::EventStream::Entry::CulturalIdentity"> m_kCulturalIdentity;  // 0x2a0
     xp2::Type<"GameCore::Cache::City::EventStream::Entry::Power"> m_kPower;  // 0x388
     xp2::Type<"GameCore::Cache::City::EventStream::Entry::CityAi"> m_kCityAi;  // 0x420
-    xp2::Type<"Data::TypedVariantMap"> m_kProperties;  // 0x4d8
+    ::Data::TypedVariantMap m_kProperties;  // 0x4d8
 };
 
 class Entry::CityAi {

@@ -3,6 +3,7 @@
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
 #include "GameCore/Interfaces/ICore.hpp"
 
 namespace GameCore::Unit {
@@ -25,7 +26,7 @@ private:
     ::c6::FAutoVariable<GameCore::PlayerTypes, GameCore::Unit::IInstance> m_eOwner;  // 0x120
     ::c6::FAutoVariable<GameCore::PlayerTypes, GameCore::Unit::IInstance> m_eOriginalOwner;  // 0x138
     xp2::Type<"FAutoVariable<Data::VariantMap, GameCore::Unit::IInstance>"> m_kAttributes;  // 0x150
-    xp2::Type<"FAutoVariable<Data::TypedVariantMap, GameCore::Unit::IInstance>"> m_kProperties;  // 0x1e8
+    ::c6::FAutoVariable<::Data::TypedVariantMap, GameCore::Unit::IInstance> m_kProperties;  // 0x1e8
     ::c6::FAutoVariable<bool, GameCore::Unit::IInstance> m_bProcessedTurn;  // 0x250
 };
 

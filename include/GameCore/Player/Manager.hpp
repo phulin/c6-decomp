@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
 
 namespace GameCore::Player {
 
@@ -32,7 +33,7 @@ public:
     const GameCore::Player::PropertyValue & GetDefaultProperty(GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const;
     // XP2 declaration 0x2b52fe0
     // DWARF: GameCore::Player::Manager::PropertyMap & EditDefaultProperties();
-    xp2::Type<"GameCore::Player::Manager::PropertyMap"> & EditDefaultProperties();
+    ::Data::TypedVariantKeyedContainer & EditDefaultProperties();
 private:
     bool m_Initialized;  // 0x0
     unsigned int m_uiPlayerCount;  // 0x4
@@ -61,7 +62,7 @@ private:
     GameCore::PlayerTypes m_eLocalObserver;  // 0x1c6c
     xp2::Type<"GameCore::Player::Manager::PlayerComponentRegistry"> m_kPlayerComponentRegistry;  // 0x1c70
     xp2::Type<"GameCore::Player::Manager::AIPlayerComponentRegistry"> m_kAIPlayerComponentRegistry;  // 0x1c88
-    xp2::Type<"Data::TypedVariantMap"> m_kDefaultProperties;  // 0x1ca0
+    ::Data::TypedVariantMap m_kDefaultProperties;  // 0x1ca0
 };
 
 class Manager::AIPlayerComponentEntry {

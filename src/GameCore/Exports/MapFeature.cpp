@@ -179,7 +179,7 @@ const GameCore::Interfaces::IFeatureLayout1 * MapFeature::GetFeatureLayout() con
 }
 
 // XP2 pending 0x2c8aee0
-const xp2::Type<"GameCore::Interfaces::IMapFeature1::PropertyMap"> & MapFeature::GetProperties() const {
+const ::Data::TypedVariantKeyedContainer & MapFeature::GetProperties() const {
     /* XP2 assembly
     0x2c8aee0: push   rbx
     0x2c8aee1: mov    rbx,rdi

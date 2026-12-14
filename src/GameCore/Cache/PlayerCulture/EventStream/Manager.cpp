@@ -575,7 +575,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27cc5b0
-void Manager::OnCultureYieldChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnCultureYieldChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27cc5b0: mov    esi,DWORD PTR [rsi+0x50]
     0x27cc5b3: jmp    1f0de10 <GameCore::Cache::PlayerCulture::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -596,7 +596,7 @@ void Manager::OnPlayerCultureCacheUpdate(const GameCore::Events::CacheEventData 
 }
 
 // XP2 pending 0x27cc5e0
-void Manager::OnGovernmentChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGovernmentChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27cc5e0: mov    esi,DWORD PTR [rsi+0x50]
     0x27cc5e3: jmp    1f0de10 <GameCore::Cache::PlayerCulture::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -605,7 +605,7 @@ void Manager::OnGovernmentChanged(unsigned int hEvent, const GameCore::Events::E
 }
 
 // XP2 pending 0x27cc5f0
-void Manager::OnGovernmentPolicyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGovernmentPolicyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27cc5f0: push   r14
     0x27cc5f2: push   rbx
@@ -635,7 +635,7 @@ void Manager::OnGovernmentPolicyChanged(unsigned int hEvent, const GameCore::Eve
 }
 
 // XP2 pending 0x27cc630
-void Manager::OnGovernmentPolicyObsoleted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGovernmentPolicyObsoleted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27cc630: push   r14
     0x27cc632: push   rbx
@@ -665,7 +665,7 @@ void Manager::OnGovernmentPolicyObsoleted(unsigned int hEvent, const GameCore::E
 }
 
 // XP2 pending 0x27cc670
-void Manager::OnCivicsUnlocked(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnCivicsUnlocked(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27cc670: mov    esi,DWORD PTR [rsi+0x50]
     0x27cc673: jmp    1f0de10 <GameCore::Cache::PlayerCulture::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -674,7 +674,7 @@ void Manager::OnCivicsUnlocked(unsigned int hEvent, const GameCore::Events::Even
 }
 
 // XP2 pending 0x27cc680
-void Manager::OnCultureUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnCultureUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27cc680: mov    esi,DWORD PTR [rsi+0x50]
     0x27cc683: jmp    1f0de10 <GameCore::Cache::PlayerCulture::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -683,7 +683,7 @@ void Manager::OnCultureUpdated(unsigned int hEvent, const GameCore::Events::Even
 }
 
 // XP2 pending 0x27cc690
-void Manager::OnCultureChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnCultureChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27cc690: push   rbp
     0x27cc691: push   rbx

@@ -329,7 +329,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27260f0
-void Manager::OnDistrictAddedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnDistrictAddedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27260f0: push   r14
     0x27260f2: push   rbx
@@ -364,7 +364,7 @@ void Manager::OnDistrictCacheUpdate(const GameCore::Events::CacheEventData & kEv
 }
 
 // XP2 pending 0x2726140
-void Manager::OnDistrictRemovedFromMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnDistrictRemovedFromMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2726140: push   r14
     0x2726142: push   rbx
@@ -387,7 +387,7 @@ void Manager::OnDistrictRemovedFromMap(unsigned int hEvent, const GameCore::Even
 }
 
 // XP2 pending 0x2726170
-void Manager::OnDistrictChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnDistrictChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2726170: push   r14
     0x2726172: push   rbx
@@ -410,7 +410,7 @@ void Manager::OnDistrictChanged(unsigned int hEvent, const GameCore::Events::Eve
 }
 
 // XP2 pending 0x27261a0
-void Manager::OnDistrictDamageChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnDistrictDamageChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27261a0: push   r14
     0x27261a2: push   rbx
@@ -433,7 +433,7 @@ void Manager::OnDistrictDamageChanged(unsigned int hEvent, const GameCore::Event
 }
 
 // XP2 pending 0x27261d0
-void Manager::OnDistrictCombatChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnDistrictCombatChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27261d0: push   r14
     0x27261d2: push   rbx
@@ -456,7 +456,7 @@ void Manager::OnDistrictCombatChanged(unsigned int hEvent, const GameCore::Event
 }
 
 // XP2 pending 0x2726200
-void Manager::OnSiegeStatusChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnSiegeStatusChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2726200: push   rbp
     0x2726201: push   r14
@@ -491,7 +491,7 @@ void Manager::OnSiegeStatusChanged(unsigned int hEvent, const GameCore::Events::
 }
 
 // XP2 pending 0x2726260
-void Manager::OnObjectPairingChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnObjectPairingChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2726260: push   r14
     0x2726262: push   rbx

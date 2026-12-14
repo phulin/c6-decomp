@@ -34,7 +34,7 @@ public:
 protected:
     // XP2 declaration 0x27f6600
     // DWARF: static void OnWMDCountChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnWMDCountChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnWMDCountChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27f6610
     static void OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

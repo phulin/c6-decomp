@@ -34,7 +34,7 @@ public:
 protected:
     // XP2 declaration 0x2710a10
     // DWARF: static void OnFocusChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnFocusChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnFocusChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x2710a70
     static void OnCityCitizensCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

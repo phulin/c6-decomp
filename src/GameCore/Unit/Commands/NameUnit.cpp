@@ -388,7 +388,7 @@ bool NameUnit::ClassParameters::Read(Serialization::IStream & loadFrom) {
 }
 
 // XP2 pending 0x2d8caf0
-bool NameUnit::ClassParameters::Read(const xp2::Type<"Data::TypedVariantMap"> & kParameters) {
+bool NameUnit::ClassParameters::Read(const ::Data::TypedVariantMap & kParameters) {
     /* XP2 assembly
     0x2d8caf0: push   rbx
     0x2d8caf1: mov    rax,rsi

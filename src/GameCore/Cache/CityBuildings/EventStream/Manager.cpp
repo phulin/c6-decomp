@@ -293,7 +293,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x270e8f0
-void Manager::OnBuildingChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnBuildingChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x270e8f0: push   rbp
     0x270e8f1: push   r15
@@ -342,7 +342,7 @@ void Manager::OnCityBuildingsCacheUpdate(const GameCore::Events::CacheEventData 
 }
 
 // XP2 pending 0x270e970
-void Manager::OnBuildingRemoved(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnBuildingRemoved(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x270e970: push   rbp
     0x270e971: push   r15
@@ -399,7 +399,7 @@ void Manager::OnBuildingRemoved(unsigned int hEvent, const GameCore::Events::Eve
 }
 
 // XP2 pending 0x270ea10
-void Manager::OnGreatPersonActivated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGreatPersonActivated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x270ea10: push   rbp
     0x270ea11: push   r15
@@ -486,7 +486,7 @@ void Manager::OnGreatPersonActivated(unsigned int hEvent, const GameCore::Events
 }
 
 // XP2 pending 0x270eb30
-void Manager::OnCityTransfered(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnCityTransfered(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x270eb30: push   rbp
     0x270eb31: push   r15
@@ -523,7 +523,7 @@ void Manager::OnCityTransfered(unsigned int hEvent, const GameCore::Events::Even
 }
 
 // XP2 pending 0x270eb90
-void Manager::OnPolicyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPolicyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x270eb90: push   rbp
     0x270eb91: push   r15

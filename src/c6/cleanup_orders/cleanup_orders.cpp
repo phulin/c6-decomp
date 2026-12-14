@@ -7,11 +7,6 @@
 
 namespace c6::cleanup_orders {
 namespace {
-const Property* find(const std::map<Hash, Property>& values, Hash key) {
-    const auto it = values.find(key);
-    return it != values.end() ? &it->second : nullptr;
-}
-
 StartingUnit& actor(World& world, const ops::Manager& manager) {
     auto& player = world.build.game.grants.players.at(manager.context.owner);
     auto& unit = player.units.at(manager.context.unit_id);
@@ -21,36 +16,16 @@ StartingUnit& actor(World& world, const ops::Manager& manager) {
 }
 } // namespace
 
-// Linux XP2 RVA 0x206fd30
-bool Property::HasFlag(std::uint32_t mask) const { return (flags & mask) != 0; }
-
-// Linux XP2 RVA 0x206fd10
-bool Property::IsArray() const { return HasFlag(0x20000000); }
-
-// Linux XP2 RVA 0x206fd20
-std::uint16_t Property::GetType() const { return type; }
-
-// Linux XP2 RVA 0x263d350
-Property::operator bool() const {
-    if (IsArray()) return false;
-    switch (GetType()) {
-    case 1: case 5: return std::uint8_t(bits) != 0;
-    case 2: case 3: return std::uint32_t(bits) != 0;
-    case 20: case 21: return bits != 0;
-    default: return false;
-    }
-}
-
 // Linux XP2 RVA 0x2b52eb0
 const Property* World::FindDefaultProperty(Hash key) const {
-    return find(defaults, key);
+    return defaults.FindVariant(key);
 }
 
 // Linux XP2 RVA 0x2b52e70
 const Property* World::FindProperty(Id player, Hash key) const {
     if (!build.yields.players.GetValidPlayer(player)) return FindDefaultProperty(key);
     const auto it = properties.find(player);
-    return it != properties.end() ? find(it->second, key) : nullptr;
+    return it != properties.end() ? it->second.FindVariant(key) : nullptr;
 }
 
 // Linux XP2 RVA 0x2bf19d0
@@ -59,7 +34,7 @@ bool World::IsAllowedToWorkFallout(Id player, Id index) const {
     if (!build.yields.players.GetValidPlayer(player)) return false;
     const auto enabled = [&](Hash key) {
         const auto it = properties.find(player);
-        const auto* value = it != properties.end() ? find(it->second, key) : nullptr;
+        const auto* value = it != properties.end() ? it->second.FindVariant(key) : nullptr;
         return value && bool(*value);
     };
     // XP2 keeps the true result even on the path that reads the improvement.

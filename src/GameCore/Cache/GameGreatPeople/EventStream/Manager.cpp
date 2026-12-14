@@ -215,7 +215,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x2759360
-void Manager::OnGreatPeopleTimelineChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGreatPeopleTimelineChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2759360: push   rbp
     0x2759361: push   r15

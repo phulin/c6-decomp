@@ -40,7 +40,7 @@ GameCore::Map::Route::Connections Instance::GetExplicitConnections() const {
 }
 
 // XP2 pending 0x2bcf360
-const xp2::Type<"GameCore::Map::Route::Instance::PropertyMap"> & Instance::GetProperties() const {
+const ::Data::TypedVariantKeyedContainer & Instance::GetProperties() const {
     /* XP2 assembly
     0x2bcf360: push   rax
     0x2bcf361: mov    rdi,QWORD PTR [rdi]
@@ -54,7 +54,7 @@ const xp2::Type<"GameCore::Map::Route::Instance::PropertyMap"> & Instance::GetPr
 }
 
 // XP2 pending 0x2bcf380
-xp2::Type<"GameCore::Map::Route::Instance::PropertyMap"> & Instance::EditProperties() {
+::Data::TypedVariantKeyedContainer & Instance::EditProperties() {
     /* XP2 assembly
     0x2bcf380: push   rax
     0x2bcf381: mov    rdi,QWORD PTR [rdi]

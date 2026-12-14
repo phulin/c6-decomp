@@ -297,7 +297,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27d9220
-void Manager::OnGovernorAppointed(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGovernorAppointed(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d9220: mov    esi,DWORD PTR [rsi+0x50]
     0x27d9223: jmp    1f33e40 <GameCore::Cache::PlayerGovernors::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -318,7 +318,7 @@ void Manager::OnPlayerGovernorsCacheUpdate(const GameCore::Events::CacheEventDat
 }
 
 // XP2 pending 0x27d9250
-void Manager::OnGovernorAssigned(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGovernorAssigned(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d9250: mov    esi,DWORD PTR [rsi+0x50]
     0x27d9253: jmp    1f33e40 <GameCore::Cache::PlayerGovernors::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -327,7 +327,7 @@ void Manager::OnGovernorAssigned(unsigned int hEvent, const GameCore::Events::Ev
 }
 
 // XP2 pending 0x27d9260
-void Manager::OnGovernorPointsChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGovernorPointsChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d9260: mov    esi,DWORD PTR [rsi+0x50]
     0x27d9263: jmp    1f33e40 <GameCore::Cache::PlayerGovernors::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -336,7 +336,7 @@ void Manager::OnGovernorPointsChanged(unsigned int hEvent, const GameCore::Event
 }
 
 // XP2 pending 0x27d9270
-void Manager::OnGovernorChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGovernorChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d9270: mov    esi,DWORD PTR [rsi+0x50]
     0x27d9273: jmp    1f33e40 <GameCore::Cache::PlayerGovernors::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -345,7 +345,7 @@ void Manager::OnGovernorChanged(unsigned int hEvent, const GameCore::Events::Eve
 }
 
 // XP2 pending 0x27d9280
-void Manager::OnGovernorPromoted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGovernorPromoted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d9280: mov    esi,DWORD PTR [rsi+0x50]
     0x27d9283: jmp    1f33e40 <GameCore::Cache::PlayerGovernors::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -354,7 +354,7 @@ void Manager::OnGovernorPromoted(unsigned int hEvent, const GameCore::Events::Ev
 }
 
 // XP2 pending 0x27d9290
-void Manager::OnGovernorEjected(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGovernorEjected(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27d9290: mov    esi,DWORD PTR [rsi+0x50]
     0x27d9293: jmp    1f33e40 <GameCore::Cache::PlayerGovernors::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>

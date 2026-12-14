@@ -247,7 +247,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27dcdb0
-void Manager::OnImprovementOwnershipChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnImprovementOwnershipChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27dcdb0: mov    esi,DWORD PTR [rsi+0x50]
     0x27dcdb3: jmp    1e3b390 <GameCore::Cache::PlayerImprovements::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -268,7 +268,7 @@ void Manager::OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
 }
 
 // XP2 pending 0x27dcde0
-void Manager::OnImprovementAddedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnImprovementAddedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27dcde0: mov    esi,DWORD PTR [rsi+0x50]
     0x27dcde3: jmp    1e3b390 <GameCore::Cache::PlayerImprovements::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>

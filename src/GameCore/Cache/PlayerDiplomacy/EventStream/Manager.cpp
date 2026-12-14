@@ -374,7 +374,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27cf900
-void Manager::OnTurnBegin(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnTurnBegin(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27cf900: jmp    1fb9290 <GameCore::Cache::PlayerDiplomacy::EventStream::Manager::OnAllPlayerDiplomacyChanged(unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*)@plt>
     */
@@ -394,7 +394,7 @@ void Manager::OnPlayerDiplomacyCacheUpdate(const GameCore::Events::CacheEventDat
 }
 
 // XP2 pending 0x27cf930
-void Manager::OnDiplomacyPairUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnDiplomacyPairUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27cf930: push   rbp
     0x27cf931: push   rbx
@@ -414,7 +414,7 @@ void Manager::OnDiplomacyPairUpdated(unsigned int hEvent, const GameCore::Events
 }
 
 // XP2 pending 0x27cf950
-void Manager::OnDiplomacyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnDiplomacyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27cf950: mov    esi,DWORD PTR [rsi+0x50]
     0x27cf953: jmp    1f4f410 <GameCore::Cache::PlayerDiplomacy::EventStream::Manager::PublishUpdate(unsigned int, GameCore::PlayerTypes)@plt>
@@ -423,7 +423,7 @@ void Manager::OnDiplomacyChanged(unsigned int hEvent, const GameCore::Events::Ev
 }
 
 // XP2 pending 0x27cf960
-void Manager::OnAllPlayerDiplomacyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnAllPlayerDiplomacyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27cf960: push   rbp
     0x27cf961: push   r14
@@ -511,7 +511,7 @@ void Manager::PublishUpdate(unsigned int hEvent, GameCore::PlayerTypes ePlayer) 
 }
 
 // XP2 pending 0x27cfa50
-void Manager::OnDiplomacySessionUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnDiplomacySessionUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27cfa50: push   rbp
     0x27cfa51: push   rbx

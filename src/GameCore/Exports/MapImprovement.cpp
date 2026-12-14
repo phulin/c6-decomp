@@ -237,7 +237,7 @@ bool MapImprovement::IsPillaged() const {
 }
 
 // XP2 pending 0x2c8b740
-const xp2::Type<"GameCore::Interfaces::IMapImprovement1::PropertyMap"> & MapImprovement::GetProperties() const {
+const ::Data::TypedVariantKeyedContainer & MapImprovement::GetProperties() const {
     /* XP2 assembly
     0x2c8b740: push   rbx
     0x2c8b741: mov    rbx,rdi

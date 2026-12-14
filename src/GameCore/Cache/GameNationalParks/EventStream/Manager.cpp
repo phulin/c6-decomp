@@ -232,7 +232,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x2765590
-void Manager::OnNationalParksChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnNationalParksChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2765590: push   rbp
     0x2765591: push   r15

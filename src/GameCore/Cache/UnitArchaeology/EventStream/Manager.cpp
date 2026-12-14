@@ -284,7 +284,7 @@ void Manager::PublishUpdate(unsigned int hEvent, const GameCore::Player::Compone
 }
 
 // XP2 pending 0x27fd150
-void Manager::OnUnitArchaeologyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnUnitArchaeologyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27fd150: add    rsi,0x8
     0x27fd154: jmp    1e8ef00 <GameCore::Cache::UnitArchaeology::EventStream::Manager::PublishUpdate(unsigned int, GameCore::Player::ComponentID const&)@plt>

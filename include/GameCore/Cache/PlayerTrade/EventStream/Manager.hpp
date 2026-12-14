@@ -34,7 +34,7 @@ public:
 protected:
     // XP2 declaration 0x27ef320
     // DWARF: static void OnTradeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnTradeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnTradeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27ef330
     static void OnPlayerTradeCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

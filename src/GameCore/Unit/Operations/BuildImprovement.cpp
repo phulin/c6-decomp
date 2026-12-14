@@ -1578,7 +1578,7 @@ bool BuildImprovement::ClassParameters::Read(Serialization::IStream & loadFrom) 
 }
 
 // XP2 pending 0x2d97200
-bool BuildImprovement::ClassParameters::Read(const xp2::Type<"Data::TypedVariantMap"> & kParameters) {
+bool BuildImprovement::ClassParameters::Read(const ::Data::TypedVariantMap & kParameters) {
     /* XP2 assembly
     0x2d97200: push   rbx
     0x2d97201: mov    rax,rsi
@@ -1604,7 +1604,7 @@ bool BuildImprovement::ClassParameters::Read(const xp2::Type<"Data::TypedVariant
 }
 
 // XP2 pending 0x2d97240
-bool BuildImprovement::ClassParameters::Write(xp2::Type<"Data::TypedVariantMap"> & kParameters) const {
+bool BuildImprovement::ClassParameters::Write(::Data::TypedVariantMap & kParameters) const {
     /* XP2 assembly
     0x2d97240: push   rax
     0x2d97241: mov    rax,rsi

@@ -125,19 +125,19 @@ public:
     virtual void Push(xp2::Type<"lua_State"> * L) const;
     // XP2 declaration 0x2c928d0
     // DWARF: virtual const GameCore::Interfaces::IPlot1::PropertyMap & GetDynamicProperties() const;
-    virtual const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & GetDynamicProperties() const;
+    virtual const ::Data::TypedVariantKeyedContainer & GetDynamicProperties() const;
     // XP2 declaration 0x2c928f0
     // DWARF: virtual const GameCore::Interfaces::IPlot1::PropertyMap & GetDynamicProperties(GameCore::Map::Properties::Types eType) const;
-    virtual const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & GetDynamicProperties(GameCore::Map::Properties::Types eType) const;
+    virtual const ::Data::TypedVariantKeyedContainer & GetDynamicProperties(GameCore::Map::Properties::Types eType) const;
     // XP2 declaration 0x2c92910
     // DWARF: virtual const GameCore::Interfaces::IPlot1::PropertyMap & GetCachedProperties() const;
-    virtual const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & GetCachedProperties() const;
+    virtual const ::Data::TypedVariantKeyedContainer & GetCachedProperties() const;
     // XP2 declaration 0x2c92930
     // DWARF: virtual const GameCore::Interfaces::IPlot1::PropertyMap & GetCachedProperties(uint hKey) const;
-    virtual const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & GetCachedProperties(unsigned int hKey) const;
+    virtual const ::Data::TypedVariantKeyedContainer & GetCachedProperties(unsigned int hKey) const;
     // XP2 declaration 0x2c92950
     // DWARF: virtual void SetCachedProperties(uint hKey, const GameCore::Interfaces::IPlot1::PropertyMap & kMap);
-    virtual void SetCachedProperties(unsigned int hKey, const xp2::Type<"GameCore::Interfaces::IPlot1::PropertyMap"> & kMap);
+    virtual void SetCachedProperties(unsigned int hKey, const ::Data::TypedVariantKeyedContainer & kMap);
     // XP2 declaration 0x2c92960
     virtual void ClearCachedProperties(unsigned int hKey);
 protected:

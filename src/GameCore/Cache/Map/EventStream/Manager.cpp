@@ -883,7 +883,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27bcb20
-void Manager::OnResourceAddedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnResourceAddedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcb20: lea    rdx,[rsi+0x48]
     0x27bcb24: mov    esi,0x1
@@ -904,7 +904,7 @@ void Manager::OnMapPlotCacheUpdate(const GameCore::Events::CacheEventData & kEve
 }
 
 // XP2 pending 0x27bcb40
-void Manager::OnResourceRemovedFromMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnResourceRemovedFromMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcb40: push   rbp
     0x27bcb41: push   rbx
@@ -930,7 +930,7 @@ void Manager::OnResourceRemovedFromMap(unsigned int hEvent, const GameCore::Even
 }
 
 // XP2 pending 0x27bcb80
-void Manager::OnResourceChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnResourceChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcb80: lea    rdx,[rsi+0x48]
     0x27bcb84: mov    esi,0x1
@@ -940,7 +940,7 @@ void Manager::OnResourceChanged(unsigned int hEvent, const GameCore::Events::Eve
 }
 
 // XP2 pending 0x27bcb90
-void Manager::OnResourceVisibilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnResourceVisibilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcb90: push   rbp
     0x27bcb91: push   r14
@@ -974,7 +974,7 @@ void Manager::OnResourceVisibilityChanged(unsigned int hEvent, const GameCore::E
 }
 
 // XP2 pending 0x27bcbe0
-void Manager::OnImprovementAddedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnImprovementAddedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcbe0: push   rbp
     0x27bcbe1: push   rbx
@@ -1000,7 +1000,7 @@ void Manager::OnImprovementAddedToMap(unsigned int hEvent, const GameCore::Event
 }
 
 // XP2 pending 0x27bcc20
-void Manager::OnImprovementRemovedFromMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnImprovementRemovedFromMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcc20: push   rbp
     0x27bcc21: push   rbx
@@ -1026,7 +1026,7 @@ void Manager::OnImprovementRemovedFromMap(unsigned int hEvent, const GameCore::E
 }
 
 // XP2 pending 0x27bcc60
-void Manager::OnImprovementChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnImprovementChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcc60: push   rbp
     0x27bcc61: push   rbx
@@ -1052,7 +1052,7 @@ void Manager::OnImprovementChanged(unsigned int hEvent, const GameCore::Events::
 }
 
 // XP2 pending 0x27bcca0
-void Manager::OnImprovementVisibilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnImprovementVisibilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcca0: push   rbp
     0x27bcca1: push   r14
@@ -1086,7 +1086,7 @@ void Manager::OnImprovementVisibilityChanged(unsigned int hEvent, const GameCore
 }
 
 // XP2 pending 0x27bccf0
-void Manager::OnPlotVisibilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotVisibilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bccf0: push   rbp
     0x27bccf1: push   r14
@@ -1120,7 +1120,7 @@ void Manager::OnPlotVisibilityChanged(unsigned int hEvent, const GameCore::Event
 }
 
 // XP2 pending 0x27bcd40
-void Manager::OnPlotStateChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotStateChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcd40: lea    rdx,[rsi+0x48]
     0x27bcd44: xor    esi,esi
@@ -1130,7 +1130,7 @@ void Manager::OnPlotStateChanged(unsigned int hEvent, const GameCore::Events::Ev
 }
 
 // XP2 pending 0x27bcd50
-void Manager::OnPlotTerrainChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotTerrainChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcd50: lea    rdx,[rsi+0x48]
     0x27bcd54: mov    esi,0x4
@@ -1140,7 +1140,7 @@ void Manager::OnPlotTerrainChanged(unsigned int hEvent, const GameCore::Events::
 }
 
 // XP2 pending 0x27bcd60
-void Manager::OnPlotMarkerChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotMarkerChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcd60: lea    rdx,[rsi+0x48]
     0x27bcd64: mov    esi,0x5
@@ -1150,7 +1150,7 @@ void Manager::OnPlotMarkerChanged(unsigned int hEvent, const GameCore::Events::E
 }
 
 // XP2 pending 0x27bcd70
-void Manager::OnPlotOwnershipChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotOwnershipChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcd70: lea    rdx,[rsi+0x48]
     0x27bcd74: mov    esi,0x6
@@ -1160,7 +1160,7 @@ void Manager::OnPlotOwnershipChanged(unsigned int hEvent, const GameCore::Events
 }
 
 // XP2 pending 0x27bcd80
-void Manager::OnPlotWorkersChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotWorkersChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcd80: lea    rdx,[rsi+0x48]
     0x27bcd84: mov    esi,0x7
@@ -1170,7 +1170,7 @@ void Manager::OnPlotWorkersChanged(unsigned int hEvent, const GameCore::Events::
 }
 
 // XP2 pending 0x27bcd90
-void Manager::OnPlotRiversChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotRiversChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcd90: lea    rdx,[rsi+0x48]
     0x27bcd94: mov    esi,0x8
@@ -1180,7 +1180,7 @@ void Manager::OnPlotRiversChanged(unsigned int hEvent, const GameCore::Events::E
 }
 
 // XP2 pending 0x27bcda0
-void Manager::OnPlotCliffsChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotCliffsChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcda0: lea    rdx,[rsi+0x48]
     0x27bcda4: mov    esi,0x9
@@ -1190,7 +1190,7 @@ void Manager::OnPlotCliffsChanged(unsigned int hEvent, const GameCore::Events::E
 }
 
 // XP2 pending 0x27bcdb0
-void Manager::OnPlotFeatureChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotFeatureChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcdb0: lea    rdx,[rsi+0x48]
     0x27bcdb4: mov    esi,0xa
@@ -1200,7 +1200,7 @@ void Manager::OnPlotFeatureChanged(unsigned int hEvent, const GameCore::Events::
 }
 
 // XP2 pending 0x27bcdc0
-void Manager::OnPlotPropertyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotPropertyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcdc0: mov    edx,DWORD PTR [rsi+0x50]
     0x27bcdc3: add    rsi,0x48
@@ -1210,7 +1210,7 @@ void Manager::OnPlotPropertyChanged(unsigned int hEvent, const GameCore::Events:
 }
 
 // XP2 pending 0x27bcdd0
-void Manager::OnPlotPassabilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotPassabilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcdd0: lea    rdx,[rsi+0x48]
     0x27bcdd4: mov    esi,0xb
@@ -1220,7 +1220,7 @@ void Manager::OnPlotPassabilityChanged(unsigned int hEvent, const GameCore::Even
 }
 
 // XP2 pending 0x27bcde0
-void Manager::OnPlotAppealChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnPlotAppealChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcde0: push   rbp
     0x27bcde1: push   r15
@@ -1282,7 +1282,7 @@ void Manager::OnPlotAppealChanged(unsigned int hEvent, const GameCore::Events::E
 }
 
 // XP2 pending 0x27bcea0
-void Manager::OnRouteAddedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnRouteAddedToMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcea0: lea    rdx,[rsi+0x48]
     0x27bcea4: mov    esi,0xf
@@ -1292,7 +1292,7 @@ void Manager::OnRouteAddedToMap(unsigned int hEvent, const GameCore::Events::Eve
 }
 
 // XP2 pending 0x27bceb0
-void Manager::OnRouteRemovedFromMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnRouteRemovedFromMap(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bceb0: lea    rdx,[rsi+0x48]
     0x27bceb4: mov    esi,0xf
@@ -1302,7 +1302,7 @@ void Manager::OnRouteRemovedFromMap(unsigned int hEvent, const GameCore::Events:
 }
 
 // XP2 pending 0x27bcec0
-void Manager::OnRouteChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnRouteChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27bcec0: mov    rax,rsi
     0x27bcec3: cmp    DWORD PTR [rax+0x4],0xa5eea1c0

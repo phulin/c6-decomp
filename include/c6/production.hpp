@@ -152,9 +152,7 @@ struct BuildParameters : BuildQueueNode {
         static void Construct(BuildParameters &&);
         // XP2 declaration 0x270c0e0
         static void Construct(const BuildParameters &);
-        // XP2 declaration 0x28218c0
-        // DWARF: virtual bool Write(Data::TypedVariantMap & kParameters) const;
-        bool Write(xp2::Type<"Data::TypedVariantMap"> & kParameters) const;
+        bool Write(::Data::TypedVariantMap&) const;
         // XP2 declaration 0x2822a70
         void Destruct();
         // XP2 declaration 0x2861a80

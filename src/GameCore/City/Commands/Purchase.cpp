@@ -352,7 +352,7 @@ bool Purchase::ClassParameters::Read(Serialization::IStream & loadFrom) {
 }
 
 // XP2 pending 0x281cab0
-bool Purchase::ClassParameters::Read(const xp2::Type<"Data::TypedVariantMap"> & kParameters) {
+bool Purchase::ClassParameters::Read(const ::Data::TypedVariantMap & kParameters) {
     /* XP2 assembly
     0x281cab0: push   rbp
     0x281cab1: push   r14

@@ -1459,7 +1459,7 @@ const GameCore::Cache::Game::VictoryManager & Instance::GetVictoryManager() cons
 }
 
 // XP2 pending 0x278a5b0
-const xp2::Type<"Data::TypedVariantMap"> & Instance::GetProperties() const {
+const ::Data::TypedVariantMap & Instance::GetProperties() const {
     /* XP2 assembly
     0x278a5b0: lea    rax,[rdi+0xab88]
     0x278a5b7: ret

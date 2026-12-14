@@ -35,7 +35,7 @@ public:
     virtual bool IsPillaged() const;
     // XP2 declaration 0x2c8b740
     // DWARF: virtual const GameCore::Interfaces::IMapImprovement1::PropertyMap & GetProperties() const;
-    virtual const xp2::Type<"GameCore::Interfaces::IMapImprovement1::PropertyMap"> & GetProperties() const;
+    virtual const ::Data::TypedVariantKeyedContainer & GetProperties() const;
 protected:
     // XP2 declaration 0x2c8b7b0
     unsigned int IncrementReference();

@@ -372,9 +372,6 @@ namespace c6::builder {
 
 class BuildImprovement::ClassParameters : public GameCore::SharedParameters::Instance {
 public:
-    // XP2 declaration 0x2dc2180
-    // DWARF: virtual bool Write(Data::TypedVariantMap & kParameters) const;
-    virtual bool Write(xp2::Type<"Data::TypedVariantMap"> & kParameters) const;
     // XP2 declaration 0x2dc21a0
     // DWARF: virtual AutoVariableString toString() const;
     virtual std::string toString() const;

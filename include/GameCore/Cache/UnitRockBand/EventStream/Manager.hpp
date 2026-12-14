@@ -36,7 +36,7 @@ public:
 protected:
     // XP2 declaration 0x28084f0
     // DWARF: static void OnUnitRockBandChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnUnitRockBandChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnUnitRockBandChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x2808500
     static void OnUnitRockBandCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

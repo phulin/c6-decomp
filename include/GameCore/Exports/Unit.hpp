@@ -71,7 +71,7 @@ public:
     virtual GameCore::Unit::Operations::Types::TypeHash GetOperationType() const;
     // XP2 declaration 0x2c93c40
     // DWARF: virtual void GetOperationParams(Data::TypedVariantMap & kParams) const;
-    virtual void GetOperationParams(xp2::Type<"Data::TypedVariantMap"> & kParams) const;
+    virtual void GetOperationParams(::Data::TypedVariantMap & kParams) const;
     // XP2 declaration 0x2c93c90
     virtual void FillCache(GameCore::Unit::Reflection::Constants1 * pkData) const;
     // XP2 declaration 0x2c93ca0

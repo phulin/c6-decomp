@@ -982,7 +982,7 @@ GameCore::Interfaces::ICityPower1 * City::EditPower() {
 }
 
 // XP2 pending 0x2c7a430
-const xp2::Type<"Data::TypedVariantMap"> & City::GetProperties() const {
+const ::Data::TypedVariantMap & City::GetProperties() const {
     /* XP2 assembly
     0x2c7a430: push   rax
     0x2c7a431: mov    rax,rdi

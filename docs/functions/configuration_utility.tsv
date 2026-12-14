@@ -1,2 +1,4 @@
 rva	implementation	test	status	limits
-0x28ec460	c6::initialization::ConfigurationUtility::SetDefaultValue	tests/c6/initialization/configuration_utility.cpp main	implemented	Signed integer overload. Uses the simulator PropertyMap.
+0x28ec460	c6::initialization::ConfigurationUtility::SetDefaultValue	tests/c6/initialization/configuration_utility.cpp defaults	implemented	Signed integer overload. Uses the simulator PropertyMap.
+0x28ec4c0	c6::initialization::ConfigurationUtility::SetDefaultValue	tests/c6/initialization/configuration_utility.cpp defaults	implemented	Unsigned integer overload. Only insertion calls the virtual map setter.
+0x28ec520	c6::initialization::ConfigurationUtility::SetDefaultValue	tests/c6/initialization/configuration_utility.cpp defaults	implemented	Float overload. Only insertion calls the virtual map setter.

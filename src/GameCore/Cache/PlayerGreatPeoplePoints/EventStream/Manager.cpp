@@ -225,7 +225,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27db280
-void Manager::OnGreatPeoplePointsChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGreatPeoplePointsChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27db280: mov    esi,DWORD PTR [rsi+0x50]
     0x27db283: jmp    1f8c920 <GameCore::Cache::PlayerGreatPeoplePoints::EventStream::Manager::PublishGreatPeoplePointsCacheUpdate(unsigned int, GameCore::PlayerTypes)@plt>

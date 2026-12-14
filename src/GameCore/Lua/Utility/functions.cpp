@@ -177,7 +177,7 @@ bool CallHook(Host& host, Interfaces::IScriptSystem1& scripts, const char* name,
 }
 
 // XP2 pending 0x2ce7930
-bool CallProcessor(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args, xp2::Type<"Data::TypedVariantMap"> & value) {
+bool CallProcessor(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args, ::Data::TypedVariantMap & value) {
     /* XP2 assembly
     0x2ce7930: push   rbp
     0x2ce7931: push   r15
@@ -1276,7 +1276,7 @@ bool GetNumberOrHashArray(lua_State * L, int iParamIndex, GameCore::Lua::Utility
 }
 
 // XP2 pending 0x2ce84c0
-void TableToTypedVariantMap(lua_State * L, int iIndex, xp2::Type<"Data::TypedVariantMap"> * pkVariant) {
+void TableToTypedVariantMap(lua_State * L, int iIndex, ::Data::TypedVariantMap * pkVariant) {
     /* XP2 assembly
     0x2ce84c0: push   rbp
     0x2ce84c1: push   r14
@@ -1300,7 +1300,7 @@ void TableToTypedVariantMap(lua_State * L, int iIndex, xp2::Type<"Data::TypedVar
 }
 
 // XP2 pending 0x2ce84f0
-void TableToTypedVariantMap(lua_State * L, int iIndex, xp2::Type<"Data::TypedVariantVectorMap"> * pkVariant) {
+void TableToTypedVariantMap(lua_State * L, int iIndex, ::Data::TypedVariantVectorMap * pkVariant) {
     /* XP2 assembly
     0x2ce84f0: push   rbp
     0x2ce84f1: push   r14

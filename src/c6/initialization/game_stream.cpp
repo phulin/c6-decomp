@@ -1347,7 +1347,7 @@ const GameCore::Tag::Repository * ContextStream::GetTags() const {
 }
 
 // XP2 pending 0x290c9f0
-void ContextStream::SetConfiguration(const ::xp2::Type<"Data::TypedVariantMap"> & kSourceConfig) {
+void ContextStream::SetConfiguration(const ::Data::TypedVariantMap & kSourceConfig) {
     /* XP2 assembly
     0x290c9f0: push   rbp
     0x290c9f1: push   rbx
@@ -1373,7 +1373,7 @@ void ContextStream::SetConfiguration(const ::xp2::Type<"Data::TypedVariantMap"> 
 }
 
 // XP2 pending 0x290ca30
-bool ContextStream::InitializeNewGame(const ::xp2::Type<"Data::TypedVariantMap"> * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults) {
+bool ContextStream::InitializeNewGame(const ::Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults) {
     /* XP2 assembly
     0x290ca30: push   rbp
     0x290ca31: push   r14

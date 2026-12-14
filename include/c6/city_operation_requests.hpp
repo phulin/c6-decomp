@@ -45,7 +45,7 @@ public:
     const ::xp2::Type<"Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1, 0> >"> & GetAgendas() const;
     // XP2 declaration 0x279e630
     // DWARF: const Data::TypedVariantMap & GetProperties() const;
-    const ::xp2::Type<"Data::TypedVariantMap"> & GetProperties() const;
+    const ::Data::TypedVariantMap & GetProperties() const;
     // XP2 declaration 0x27e2300
     static void Construct(GameCore::PlayerTypes eID);
     // XP2 declaration 0x27e23f0

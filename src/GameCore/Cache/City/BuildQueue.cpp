@@ -1067,7 +1067,7 @@ uint32_t BuildQueue::GetCurrentProductionTypeModifier() const {
 }
 
 // XP2 pending 0x270a360
-bool BuildQueue::CanProduce(unsigned int eProductionHash, bool bIsExclusionTest, const GameCore::PlotCoord & kLocation, xp2::Type<"Data::TypedVariantMap"> * pkResults) const {
+bool BuildQueue::CanProduce(unsigned int eProductionHash, bool bIsExclusionTest, const GameCore::PlotCoord & kLocation, ::Data::TypedVariantMap * pkResults) const {
     /* XP2 assembly
     0x270a360: push   rbp
     0x270a361: push   r15
@@ -1173,7 +1173,7 @@ bool BuildQueue::CanProduce(const GameCore::City::Operations::Request & kRequest
 }
 
 // XP2 pending 0x270a480
-bool BuildQueue::CanProduce(unsigned int eProductionHash, const xp2::Type<"Data::TypedVariantMap"> & kParameters, bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const {
+bool BuildQueue::CanProduce(unsigned int eProductionHash, const ::Data::TypedVariantMap & kParameters, bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const {
     /* XP2 assembly
     0x270a480: push   rbp
     0x270a481: push   r15
@@ -1231,7 +1231,7 @@ bool BuildQueue::CanProduce(unsigned int eProductionHash, const xp2::Type<"Data:
 }
 
 // XP2 pending 0x270a530
-bool BuildQueue::CanProduce(unsigned int eProductionHash, const xp2::Type<"Data::TypedVariantMap"> & kParameters, GameCore::City::Operations::ResultsType * pkResults) const {
+bool BuildQueue::CanProduce(unsigned int eProductionHash, const ::Data::TypedVariantMap & kParameters, GameCore::City::Operations::ResultsType * pkResults) const {
     /* XP2 assembly
     0x270a530: push   rbp
     0x270a531: push   r15
@@ -1298,7 +1298,7 @@ bool BuildQueue::CanProduce(unsigned int eProductionHash, const xp2::Type<"Data:
 }
 
 // XP2 pending 0x270a600
-bool BuildQueue::CanProduce(const xp2::Type<"Data::TypedVariantMap"> & kParameters, bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const {
+bool BuildQueue::CanProduce(const ::Data::TypedVariantMap & kParameters, bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const {
     /* XP2 assembly
     0x270a600: push   rbp
     0x270a601: push   r15
@@ -1330,7 +1330,7 @@ bool BuildQueue::CanProduce(const xp2::Type<"Data::TypedVariantMap"> & kParamete
 }
 
 // XP2 pending 0x270a650
-bool BuildQueue::CanProduce(const xp2::Type<"Data::TypedVariantMap"> & kParameters, GameCore::City::Operations::ResultsType * pkResults) const {
+bool BuildQueue::CanProduce(const ::Data::TypedVariantMap & kParameters, GameCore::City::Operations::ResultsType * pkResults) const {
     /* XP2 assembly
     0x270a650: push   rbp
     0x270a651: push   r15

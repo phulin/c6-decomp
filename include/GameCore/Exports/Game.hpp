@@ -89,10 +89,10 @@ public:
     virtual int GetEndTurn() const;
     // XP2 declaration 0x2c86940
     // DWARF: virtual const Data::TypedVariantMap & GetDynamicProperties() const;
-    virtual const xp2::Type<"Data::TypedVariantMap"> & GetDynamicProperties() const;
+    virtual const ::Data::TypedVariantMap & GetDynamicProperties() const;
     // XP2 declaration 0x2c86960
     // DWARF: virtual Data::TypedVariantMap & EditDynamicProperties();
-    virtual xp2::Type<"Data::TypedVariantMap"> & EditDynamicProperties();
+    virtual ::Data::TypedVariantMap & EditDynamicProperties();
     // XP2 declaration 0x2c869f0
     virtual bool NeedsTurnAdvance() const;
     // XP2 declaration 0x2c86a00

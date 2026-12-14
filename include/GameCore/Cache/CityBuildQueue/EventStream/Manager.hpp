@@ -34,7 +34,7 @@ public:
 protected:
     // XP2 declaration 0x270c470
     // DWARF: static void OnBuildQueueChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnBuildQueueChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnBuildQueueChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x270c480
     static void OnCityBuildQueueCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

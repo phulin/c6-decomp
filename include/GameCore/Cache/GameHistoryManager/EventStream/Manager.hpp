@@ -34,7 +34,7 @@ public:
 protected:
     // XP2 declaration 0x275fd50
     // DWARF: static void OnGameHistoryMomentRecorded(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnGameHistoryMomentRecorded(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnGameHistoryMomentRecorded(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x275fdb0
     static void OnGameHistoryCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

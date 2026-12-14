@@ -440,7 +440,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x2728e50
-void Manager::OnEmergencyAvailable(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnEmergencyAvailable(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2728e50: jmp    1eaa350 <GameCore::Cache::Emergency::EventStream::Manager::PublishManagerCacheUpdate(unsigned int)@plt>
     */
@@ -459,7 +459,7 @@ void Manager::OnEmergencyCacheUpdate(const GameCore::Events::CacheEventData & kE
 }
 
 // XP2 pending 0x2728e70
-void Manager::OnEmergencyAvailableParticipant(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnEmergencyAvailableParticipant(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2728e70: jmp    1eaa350 <GameCore::Cache::Emergency::EventStream::Manager::PublishManagerCacheUpdate(unsigned int)@plt>
     */
@@ -467,7 +467,7 @@ void Manager::OnEmergencyAvailableParticipant(unsigned int hEvent, const GameCor
 }
 
 // XP2 pending 0x2728e80
-void Manager::OnEmergencyStarted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnEmergencyStarted(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2728e80: jmp    1eaa350 <GameCore::Cache::Emergency::EventStream::Manager::PublishManagerCacheUpdate(unsigned int)@plt>
     */
@@ -475,7 +475,7 @@ void Manager::OnEmergencyStarted(unsigned int hEvent, const GameCore::Events::Ev
 }
 
 // XP2 pending 0x2728e90
-void Manager::OnEmergencyComplete(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnEmergencyComplete(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2728e90: jmp    1eaa350 <GameCore::Cache::Emergency::EventStream::Manager::PublishManagerCacheUpdate(unsigned int)@plt>
     */
@@ -483,7 +483,7 @@ void Manager::OnEmergencyComplete(unsigned int hEvent, const GameCore::Events::E
 }
 
 // XP2 pending 0x2728ea0
-void Manager::OnEmergencyRejected(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnEmergencyRejected(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2728ea0: jmp    1eaa350 <GameCore::Cache::Emergency::EventStream::Manager::PublishManagerCacheUpdate(unsigned int)@plt>
     */
@@ -491,7 +491,7 @@ void Manager::OnEmergencyRejected(unsigned int hEvent, const GameCore::Events::E
 }
 
 // XP2 pending 0x2728eb0
-void Manager::OnEmergencyPlayerScoreChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnEmergencyPlayerScoreChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2728eb0: jmp    1eaa350 <GameCore::Cache::Emergency::EventStream::Manager::PublishManagerCacheUpdate(unsigned int)@plt>
     */
@@ -541,7 +541,7 @@ void Manager::PublishManagerCacheUpdate(unsigned int hEvent) {
 }
 
 // XP2 pending 0x2728f20
-void Manager::OnEmergencyCompleteParticipants(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnEmergencyCompleteParticipants(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x2728f20: jmp    1eaa350 <GameCore::Cache::Emergency::EventStream::Manager::PublishManagerCacheUpdate(unsigned int)@plt>
     */

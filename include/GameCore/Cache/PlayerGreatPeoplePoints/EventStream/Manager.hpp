@@ -34,7 +34,7 @@ public:
 protected:
     // XP2 declaration 0x27db280
     // DWARF: static void OnGreatPeoplePointsChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
-    static void OnGreatPeoplePointsChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap);
+    static void OnGreatPeoplePointsChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27db290
     static void OnPlayerGreatPeoplePointsCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
 public:

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
 
 namespace GameCore::WorldBuilder {
 
@@ -8,7 +9,7 @@ class ValueEntry {
 public:
     // XP2 declaration 0x2d40330
     // DWARF: const Data::TypedVariant & GetValue() const;
-    const xp2::Type<"Data::TypedVariant"> & GetValue() const;
+    const ::Data::TypedVariant & GetValue() const;
     // XP2 declaration 0x2d5cc00
     bool IsValid() const;
     // XP2 declaration 0x2d66fa0
@@ -25,7 +26,7 @@ public:
     void SetName(const char * pszName);
     // XP2 declaration 0x2d74b00
     // DWARF: void SetValue(Data::TypedVariant && kValue);
-    void SetValue(xp2::Type<"Data::TypedVariant"> && kValue);
+    void SetValue(::Data::TypedVariant && kValue);
     // XP2 declaration 0x2d74b20
     void SetValue(const char * pszString);
     // XP2 declaration 0x2d74b60
@@ -34,7 +35,7 @@ public:
     void Copy(const GameCore::WorldBuilder::ValueEntry & kSrc);
 private:
     String::Basic m_szName;  // 0x0
-    xp2::Type<"Data::TypedVariant"> m_kValue;  // 0x8
+    ::Data::TypedVariant m_kValue;  // 0x8
     bool m_bIsValid;  // 0x20
 };
 

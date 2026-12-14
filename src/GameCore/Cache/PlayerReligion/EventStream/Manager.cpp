@@ -550,7 +550,7 @@ void Manager::Clear() {
 }
 
 // XP2 pending 0x27e6310
-void Manager::OnFaithChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnFaithChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27e6310: push   r14
     0x27e6312: push   rbx
@@ -592,7 +592,7 @@ void Manager::OnPlayerReligionCacheUpdate(const GameCore::Events::CacheEventData
 }
 
 // XP2 pending 0x27e6370
-void Manager::OnDistrictChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnDistrictChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27e6370: push   rbx
     0x27e6371: mov    ebx,edi
@@ -607,7 +607,7 @@ void Manager::OnDistrictChanged(unsigned int hEvent, const GameCore::Events::Eve
 }
 
 // XP2 pending 0x27e6390
-void Manager::OnFaithChangedByUnit(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnFaithChangedByUnit(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27e6390: push   rbp
     0x27e6391: push   rbx
@@ -636,7 +636,7 @@ void Manager::OnFaithChangedByUnit(unsigned int hEvent, const GameCore::Events::
 }
 
 // XP2 pending 0x27e63d0
-void Manager::OnFaithChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnFaithChangedByCity(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27e63d0: push   rbp
     0x27e63d1: push   rbx
@@ -669,7 +669,7 @@ void Manager::OnFaithChangedByCity(unsigned int hEvent, const GameCore::Events::
 }
 
 // XP2 pending 0x27e6420
-void Manager::OnGoodyHutReward(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnGoodyHutReward(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27e6420: push   rbp
     0x27e6421: push   rbx

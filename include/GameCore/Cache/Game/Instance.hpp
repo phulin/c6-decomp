@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "Data/typed_variant.hpp"
 #include "GameCore/Game/IInstance.hpp"
 
 namespace GameCore::Cache::Game {
@@ -131,7 +132,7 @@ public:
     const GameCore::Cache::Game::VictoryManager & GetVictoryManager() const;
     // XP2 declaration 0x278a5b0
     // DWARF: const Data::TypedVariantMap & GetProperties() const;
-    const xp2::Type<"Data::TypedVariantMap"> & GetProperties() const;
+    const ::Data::TypedVariantMap & GetProperties() const;
     // XP2 declaration 0x278a930
     const GameCore::Cache::Game::Techs & GetTechs() const;
     // XP2 declaration 0x278ab90
@@ -171,7 +172,7 @@ private:
     xp2::Type<"GameCore::Cache::Game::HeroesManager"> m_kHeroesManager;  // 0xaa90
     xp2::Type<"GameCore::Cache::Game::Economic::Manager"> m_kEconomicManager;  // 0xaad8
     xp2::Type<"GameCore::Cache::Barbarian::Manager"> m_kBarbarianManager;  // 0xab80
-    xp2::Type<"Data::TypedVariantMap"> m_kProperties;  // 0xab88
+    ::Data::TypedVariantMap m_kProperties;  // 0xab88
     xp2::Type<"GameCore::Cache::Game::Instance::ComponentRegistry"> m_kComponentRegistry;  // 0xabe0
 };
 

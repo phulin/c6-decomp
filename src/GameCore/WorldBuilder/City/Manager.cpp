@@ -485,7 +485,7 @@ void Manager::RemoveAll(GameCore::PlayerTypes ePlayer) {
 }
 
 // XP2 pending 0x2d59ba0
-void Manager::SetCityValue(const GameCore::Player::CityID & kCity, unsigned int uiType, const char * pszName, xp2::Type<"Data::TypedVariant"> && kValue) {
+void Manager::SetCityValue(const GameCore::Player::CityID & kCity, unsigned int uiType, const char * pszName, ::Data::TypedVariant && kValue) {
     /* XP2 assembly
     0x2d59ba0: push   rbp
     0x2d59ba1: push   r15
@@ -668,7 +668,7 @@ const GameCore::WorldBuilder::ValueEntry & Manager::GetCityValue(const GameCore:
 }
 
 // XP2 pending 0x2d59d60
-void Manager::SetDistrictValue(const GameCore::Player::DistrictID & kDistrict, unsigned int uiType, const char * pszName, xp2::Type<"Data::TypedVariant"> && kValue) {
+void Manager::SetDistrictValue(const GameCore::Player::DistrictID & kDistrict, unsigned int uiType, const char * pszName, ::Data::TypedVariant && kValue) {
     /* XP2 assembly
     0x2d59d60: push   rbp
     0x2d59d61: push   r15

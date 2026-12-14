@@ -116,7 +116,7 @@ const GameCore::Cache::Unit::Trade & Instance::GetTrade() const {
 }
 
 // XP2 pending 0x27aee30
-const xp2::Type<"Data::TypedVariantMap"> & Instance::GetProperties() const {
+const ::Data::TypedVariantMap & Instance::GetProperties() const {
     /* XP2 assembly
     0x27aee30: lea    rax,[rdi+0x198]
     0x27aee37: ret

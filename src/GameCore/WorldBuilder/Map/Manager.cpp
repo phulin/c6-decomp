@@ -1220,7 +1220,7 @@ GameCore::WorldBuilder::Map::Manager & Manager::GetInstance() {
 }
 
 // XP2 pending 0x2d60d20
-void Manager::SetPlotValue(int iPlotIndex, GameCore::Map::Properties::Types ePropertyType, const char * pszName, xp2::Type<"Data::TypedVariant"> && kValue) {
+void Manager::SetPlotValue(int iPlotIndex, GameCore::Map::Properties::Types ePropertyType, const char * pszName, ::Data::TypedVariant && kValue) {
     /* XP2 assembly
     0x2d60d20: push   rbp
     0x2d60d21: push   r15

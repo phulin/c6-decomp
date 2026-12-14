@@ -19,7 +19,7 @@ BoostTech::BoostTech() {
 }
 
 // XP2 pending 0x2d292a0
-GameCore::Reporting::Notification::Instance * BoostTech::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const xp2::Type<"Data::TypedVariantKeyedContainer"> * pkParameters) {
+GameCore::Reporting::Notification::Instance * BoostTech::Create(GameCore::Notifications::Types eType, GameCore::PlayerTypes ePlayer, bool bIsAuto, const ::Data::TypedVariantKeyedContainer * pkParameters) {
     /* XP2 assembly
     0x2d292a0: mov    r9,rcx
     0x2d292a3: mov    eax,edx

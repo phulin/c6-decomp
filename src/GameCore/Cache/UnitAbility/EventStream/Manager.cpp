@@ -282,7 +282,7 @@ void Manager::PublishUpdate(unsigned int hEvent, const GameCore::Player::Compone
 }
 
 // XP2 pending 0x27fb570
-void Manager::OnUnitAbilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const xp2::Type<"Data::TypedVariantMap"> * pkEventVariantMap) {
+void Manager::OnUnitAbilityChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     /* XP2 assembly
     0x27fb570: add    rsi,0x8
     0x27fb574: jmp    1e35f40 <GameCore::Cache::UnitAbility::EventStream::Manager::PublishUpdate(unsigned int, GameCore::Player::ComponentID const&)@plt>
