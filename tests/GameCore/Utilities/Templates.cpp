@@ -328,6 +328,8 @@ struct HandlerTest {
         // and AiFavoredItems.rowid. The difficulty and civilization overlays are synthetic.
         check(sqlite3_exec(raw, R"(
             CREATE TABLE TypeProperties(Type TEXT, Name TEXT, Value TEXT);
+            CREATE TABLE SavingTypes(SavingType TEXT PRIMARY KEY);
+            INSERT INTO SavingTypes(rowid,SavingType) VALUES (9,'SAVING_UNITS');
             CREATE TABLE Alliances(AllianceType TEXT PRIMARY KEY, Description TEXT, Name TEXT);
             INSERT INTO Alliances VALUES ('ALLIANCE_RESEARCH','Research','Research'),
                                          ('ALLIANCE_MILITARY','Military','Military');
@@ -400,6 +402,9 @@ struct HandlerTest {
             failed = true;
         }
         const auto& partial = ai.GetHomelandMoveHandler();
+        auto& savings = ai.GetSavingsHandler();
+        check(!savings.m_leaderQuery && !savings.m_civilizationQuery && !savings.m_agendaQuery &&
+              !savings.m_listQuery && !savings.m_countFcn, "failed startup releases the savings handler");
         check(failed && !ai.IsInitialized() && ai.indices.MOVE_EXPLORE == MoveType{-1} &&
               !partial.m_leaderQuery && !partial.m_civilizationQuery &&
               !partial.m_agendaQuery && !partial.m_listQuery, "release partially prepared move queries");
@@ -418,8 +423,15 @@ struct HandlerTest {
               "agenda trait binding");
         check(homeland.m_listQuery->Bind(1, "Civ", false) && homeland.m_listQuery->Step() &&
               GetQueryVal<int>(homeland.m_listQuery.get()) == 7, "direct list binding");
-        // Share the current projection (integer Value = 7) across the military callbacks.
+        // Share the current projection (integer Value = 7) across the savings and military callbacks.
         auto* current = homeland.m_listQuery.get();
+        int weight = 4;
+        savings.m_modValueFcn(current, weight, true);
+        check(savings.m_leaderQuery && savings.m_civilizationQuery && savings.m_agendaQuery &&
+              savings.m_listQuery && !savings.m_listRetrievalFcn && savings.m_defaultValue == 0 &&
+              savings.m_countFcn() == 1 && savings.m_indexFcn(9) == 0 &&
+              savings.m_primaryValueFcn(current) == 7 && weight == -3,
+              "saving type callbacks bind sparse rows and subtract signed item values on retry");
         Military military;
         auto& owner = fixture.game.players[0];
         Diplomatic diplomacy;

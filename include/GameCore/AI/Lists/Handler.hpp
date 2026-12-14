@@ -29,7 +29,6 @@ public:
     // XP2 declaration 0x2102170
     // XP2 declaration 0x2102340
     // XP2 declaration 0x2101fc0
-    // XP2 declaration 0x21026a0
     // XP2 declaration 0x21039b0
     template<class Repository>
     void Initialize(const char* itemTable, const char* itemColumn, const T&& defaultVal,

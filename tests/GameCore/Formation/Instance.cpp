@@ -42,6 +42,8 @@
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
+#include "GameCore/Definition/SavingType.hpp"
+#include "GameCore/Game/Culture.hpp"
 #include "GameCore/Definition/PlotEvalCondition.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -4890,7 +4892,7 @@ void cityStateOpening(int monumentCulture) {
     player.ever_alive = true;
     player.location = f.p->location;
     player.difficulty = 0;
-    f.processor.players[0].alive = true;
+    f.processor.players[0].active = f.processor.players[0].alive = true;
     f.game.lists.alive = f.game.lists.minors = f.game.lists.ever_alive = {0};
     f.cities.BindPlotYields(f.yields);
 
@@ -4908,6 +4910,12 @@ void cityStateOpening(int monumentCulture) {
     auto* previousGame = std::exchange(Globals::ms_pkCurrentGame, &active);
     minorHomeland(definitions, raw);
     check(!sqlite3_exec(raw, R"(
+        CREATE TABLE SavingTypes(SavingType);
+        INSERT INTO SavingTypes VALUES ('SAVING_SLUSH_FUND'),('SAVING_UNITS'),('SAVING_PLOTS'),('SAVING_GREAT_PEOPLE');
+        INSERT INTO AiLists VALUES ('DefaultSavings','MINOR_CIV_DEFAULT_TRAIT','SavingTypes',NULL,NULL,NULL);
+        INSERT INTO AiFavoredItems(ListType,Item,Favored,Value) VALUES
+            ('DefaultSavings','SAVING_GREAT_PEOPLE',1,1),('DefaultSavings','SAVING_PLOTS',1,1),
+            ('DefaultSavings','SAVING_SLUSH_FUND',1,3),('DefaultSavings','SAVING_UNITS',1,4);
         CREATE TABLE Buildings(BuildingType);
         INSERT INTO Buildings VALUES ('BUILDING_MONUMENT');
         CREATE TABLE AiOperationTypes(OperationType);
@@ -4946,6 +4954,11 @@ void cityStateOpening(int monumentCulture) {
         auto& yield = append(GetYieldDefinitions(), [name](auto& row) { row.SetYieldType(name); });
         yield.SetDefaultValue(1.0f);
     }
+    for (auto name : {"SAVING_SLUSH_FUND", "SAVING_UNITS", "SAVING_PLOTS", "SAVING_GREAT_PEOPLE"})
+        append(GetSavingTypeDefinitions(), [name](auto& row) {
+            row.SetDatabaseRowId(row.GetCollectionIndex() + 1);
+            row.SetSavingType(name);
+        });
     f.defs.city_production = 2;
     for (auto name : {"SETTLEMENT_MIN_VALUE_NEEDED", "SETTLEMENT_ADDITIONAL_VALUE_PER_CITY", "SETTLEMENT_DECAY_TURNS",
                       "SETTLEMENT_DECAY_AMOUNT", "SETTLEMENT_CITY_MINIMUM_VALUE", "SETTLEMENT_CITY_VALUE_MULTIPLIER"})
@@ -5056,7 +5069,10 @@ void cityStateOpening(int monumentCulture) {
     check(f.gameplay.calls == 128, "separate diplomacy setup from opening-turn draws");
     const auto beforeTurn = f.gameplay;
     Components::Context parent;
+    GameCore::Game::GreatPeople people;
     Components::Game components{parent, {}};
+    components.great_people_index = components.GetComponentCount();
+    components.AddComponent(Components::GreatPeopleComponent::CreateComponent(f.game, people), "GameGreatPeople");
     components.unit_upgrade_index = components.GetComponentCount();
     components.AddComponent(std::make_unique<GameCore::Unit::Upgrade::Manager>(f.lifetime, f.training, f.live,
         f.climate, f, f, [&](auto& u) -> GameCore::Unit::Experience& { return f.xp(u); }), "UnitUpgrade");
@@ -5130,10 +5146,19 @@ void cityStateOpening(int monumentCulture) {
     const int monumentValue = (100 - 60 / 2) * monumentCulture * 256;
     const ProductionItem expected = monumentValue > warriorValue ?
         ProductionItem{ProductionKind::building, 0} : ProductionItem{ProductionKind::unit, 1};
+    Religion::FaithInputs faith{f.faith};
+    std::optional<CityPurchase> purchase;
+    cityManager.configure = [&](AI::CityBuild& build) {
+        auto& city = build.city();
+        purchase.emplace(city.queue, city.GetID(), roster.grants.treasury, roster.grants.religion, faith, f);
+        purchase->territory = &f.cities;
+        purchase->plot_purchase_enabled = true;
+        build.purchase = &*purchase;
+    };
     int foundedAt = -1;
     f.cities.dispatch = [&](FoundCity::Step step, auto* city, auto*, int) {
         if (step == FoundCity::Step::district_complete) {
-            work.center = f.map.GetPlotIndex(city->GetLocation());
+            purchase->center = work.center = f.map.GetPlotIndex(city->GetLocation());
             zoning.center = cityCenter.plot = work.center;
             cityCenter.SetCity(*city);
             f.yields.plots.at(work.center).district = &center;
@@ -5166,7 +5191,13 @@ void cityStateOpening(int monumentCulture) {
     player.m_pkHomelandAI = &homeland;
     player.grand_strategic_ai = &strategy;
     cityManager.Initialize(control);
+    roster.grants.treasury.SetGoldBalance(1280 * 256);
     player.InitializeAiSystems();
+    auto& economy = player.GetEconomicAI();
+    check(economy.IsInitialized() && &economy == &cityManager.economy && economy.people == &people &&
+          player.GetTreasury() == &roster.grants.treasury && economy.balance() == 0 &&
+          economy.yieldPriorityBoosts().size() == GetYieldDefinitions().GetCount(),
+          "Geneva inherits DefaultSavings from the minor trait and binds the live timeline and treasury");
     std::vector<int> moves;
     for (const auto& move : homeland.priorities()) moves.push_back(int(move.GetType()));
     check(control.IsInitialized() && planning.IsInitialized() && control.controllers.size() == 1 &&
@@ -5178,6 +5209,10 @@ void cityStateOpening(int monumentCulture) {
     unit.SetAiController(control.controllers.front().GetID() ^ 0x10000u);
     control.BeginTurn();
     control.DoTurnActivate(true, f.gameplay);
+    // Q8 shares 85, 113, 28, 28 leave ten gold unassigned. No class is available.
+    const std::array<Q8, 4> openingSavings{575, 565, 140, 0};
+    check(economy.balance() == 1280 && std::ranges::equal(economy.savings(), openingSavings),
+          "economic activation allocates the treasury and releases the great person reserve before founding");
     const auto* planner = unit.GetAiPlanner();
     check(sight.GetVisibility(0).IsRevealed(start) && f.cities.IsValidFoundLocation(0, start) &&
           map.View(f.neighbor(0)->index).IsFreshWater() && strategy.boundTo(player) &&
@@ -5223,6 +5258,13 @@ void cityStateOpening(int monumentCulture) {
           cityManager.Find(city.city_build_ai_id) == &city.GetCityBuildAI() && city.GetCityBuildAI().priority() == 2 &&
           strategy.GetPrimaryRegions() == GameCore::IdList{region->GetID()},
           "the city manager owns the founded capital and the strategy promotes its region");
+    // Empty tech and civic graphs report 100 percent progress, scaling the base 50 to 250.
+    const auto frontier = FoundCity::CityHexspace::GetPlotFromCityIndex(f.map, city, 7)->location;
+    check(purchase && city.GetCityBuildAI().purchase == &*purchase &&
+          purchase->GetPlotPurchaseCost(frontier) == 250 && economy.CanPurchasePlot(frontier) &&
+          !economy.TryPurchasePlot(frontier) && std::ranges::equal(economy.savings(), openingSavings) &&
+          economy.balance() == 1280 && player.GetTreasury()->GetGoldBalance() == 1280 * 256,
+          "the capital quotes its frontier but the city-state annexation rule blocks spending its plot reserve");
     check(foundedAt == 3 && priorities == std::vector<int>{2, 1, 0} &&
           !city.queue.units_q8[1] && !city.queue.buildings_q8[0] &&
           cityManager.Find(city.city_build_ai_id)->defaultBuildValue().raw == std::max(warriorValue, monumentValue),
@@ -5277,6 +5319,7 @@ void cityStateOpening(int monumentCulture) {
           city.queue.entries.size() == 1 && city.queue.Front()->item == expected &&
           f.gameplay.calls == beforeTurn.calls && f.gameplay.seed == beforeTurn.seed,
           "the joined city job leaves the existing order and gameplay RNG alone");
+    economy.Uninitialize();
     player.GetDiplomaticAI().Uninitialize();
     military.Uninitialize();
     culture.Uninitialize();

@@ -366,6 +366,18 @@ during its extra priority-three pass. The check covers the capital and its
 six adjacent plots, promotion of its region, the priority-two city AI,
 delayed death, planner cleanup and unchanged gameplay and map RNG.
 
+The [economic listener](functions/economic_spending.tsv) loads the four
+DefaultSavings weights from the inherited minor trait. Bind the gameplay
+database before global AI initialization, and the treasury, city manager and
+game Great People component before player AI startup. The opening fixture
+uses the batch 8258 rows with a synthetic 1,280 gold balance and no available
+Great Person class. Priority three allocates 575 to the slush fund, 565 to
+purchases and 140 to plots. The last account stays empty. The host supplies
+CityPurchase through CityManager::configure and fills in the center at placement.
+After founding, a direct frontier purchase attempt verifies that the stock
+city-state annexation restriction leaves the treasury and all accounts intact.
+This check does not establish an autonomous request for that tile.
+
 The same check binds research, culture, military and diplomatic analysis.
 It accounts separately for the 128 first-impression draws during diplomacy
 setup. At founding, the city submits its 37 plot evaluations and waits

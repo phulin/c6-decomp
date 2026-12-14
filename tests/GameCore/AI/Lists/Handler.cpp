@@ -10,5 +10,4 @@
 // XP2 test 0x2102170 Handler::Initialize
 // XP2 test 0x2102340 Handler::Initialize
 // XP2 test 0x2101fc0 Handler::Initialize
-// XP2 test 0x21026a0 Handler::Initialize
 // XP2 test 0x21039b0 Handler::Initialize

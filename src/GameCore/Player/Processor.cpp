@@ -1,6 +1,7 @@
 #include <exception>
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
+#include "GameCore/Definition/SavingType.hpp"
 #include "GameCore/Definition/Strategy.hpp"
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameEffects/Instance.hpp"
@@ -5030,6 +5031,7 @@ void GlobalAi::Initialize() {
                 Definitions::GetTechnologyDefinitions(),
                 // Linux XP2 RVA 0x20fb4a0
                 [](Player::Instance& player) -> auto& { return player.GetResearchAI().EditFavoredTechs(); });
+            m_savingsQuery.Initialize("SavingTypes", "SavingType", 0, Definitions::GetSavingTypeDefinitions(), {});
             m_playerPseudoYieldBonusQuery.Initialize("PseudoYields", "PseudoYieldType", FixedPointT<8>{},
                 Definitions::GetPseudoYieldDefinitions(),
                 // Linux XP2 RVA 0x20fc550
@@ -5180,6 +5182,7 @@ void GlobalAi::Initialize() {
         indices = {};
         m_citySettlementQuery = {};
         m_favoredTechQuery = {};
+        m_savingsQuery = {};
         m_playerPseudoYieldBonusQuery = {};
         m_victoryStrategyQuery = {};
         m_citySpecializationQuery = {};

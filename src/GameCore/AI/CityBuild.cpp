@@ -3,6 +3,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "Serialization/GameStream.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Culture.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Message/Functions.hpp"
@@ -165,7 +166,6 @@ CityBuild& CityManager::state(Simulation::AICities::Id id) {
     auto* build = IsInitialized() ? Create() : &allocateBuild();
     try {
         build->Initialize(&record, false);
-        if (configure) configure(*build);
     } catch (...) {
         Destroy(build);
         throw;
@@ -2381,6 +2381,8 @@ void CityBuild::Initialize(GameCore::City::Instance * pCity, bool bIsPreUnserial
         if (game.visibility && city().GetLocation().IsValid()) InitializePlotAnalyzers();
         if (!bIsPreUnserialize) InitializeLists();
     }
+    // Placement allocates the AI directly, before the city has a map location.
+    if (!bIsPreUnserialize && manager().configure) manager().configure(*this);
 }
 
 // Linux XP2 RVA 0x1fd7b60
@@ -6949,13 +6951,33 @@ bool Economic::Initialize(GameCore::Player::Instance * player) {
     0x20a3f62: ret
     */
     if (IsInitialized()) return true;
-    if (!player || !player->game || !player->GetTreasury() || !people || int(goldYield) < 0 ||
-        m_savingWeights.m_value.size() != 4)
-        return false;
-    m_player = player;
+    if (!player || !player->game || !player->GetTreasury()) return false;
+    auto& weights = m_savingWeights.m_value;
+    auto& boosts = yieldPriorityBoosts();
+    unsigned yieldCount = boosts.size();
+    if (!people) {
+        auto* components = player->game->components;
+        if (!components || !player->game->GetConfiguration(player->GetID()).IsMinor() ||
+            !GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized() || !GlobalAi::HasAiPersonality(player))
+            return false;
+        const auto* timeline = Simulation::Components::GreatPeopleComponent::Get(*components);
+        const auto leader = GlobalAi::GetLeaderType(player);
+        if (!timeline || leader == LeaderTypes{-1}) return false;
+        const auto& yields = Definitions::GetYieldDefinitions();
+        goldYield = YieldTypes{yields.FindIndex("YIELD_GOLD")};
+        yieldCount = yields.GetCount();
+        const auto* row = Definitions::GetLeaderDefinitions().At(unsigned(leader));
+        Context::Globals::GetGame()->GetGlobalAi().GetSavingsHandler().ExecuteLeaderQuery(weights, row->GetLeaderType(),
+            CivilizationTypes{player->GetCivilizationType(player->game->config)}, HandicapTypes{player->difficulty});
+        people = timeline;
+    }
     unsigned total = 0;
-    for (int weight : m_savingWeights.m_value) total += unsigned(weight);
-    if (!total) return false;
+    for (int weight : weights) total += unsigned(weight);
+    if (weights.size() != unsigned(SAVINGS_TYPE::NUM_SAVINGS_ACCOUNTS) || !total || int(goldYield) < 0) {
+        people = nullptr;
+        return false;
+    }
+    m_player = player;
     m_totalSavingWeight.m_value = int(total);
     setSavings({});
     tradeManager().Initialize(player, 0);
@@ -6963,8 +6985,7 @@ bool Economic::Initialize(GameCore::Player::Instance * player) {
     m_cityIncome.m_value = m_religiousIncome.m_value = m_diplomaticIncome.m_value = 0;
     m_percentageBonusesIncome.m_value = m_cityExpenses.m_value = 0;
     m_turnsWithNegativeIncome.m_value = 0;
-    auto& boosts = yieldPriorityBoosts();
-    boosts.resize(std::max(boosts.size(), unsigned(goldYield) + 1));
+    boosts.resize(std::max(yieldCount, unsigned(goldYield) + 1));
     std::fill(boosts.begin(), boosts.end(), FixedPoint{});
     if (player->game->GetConfiguration(player->GetID()).IsMinor()) InitializeSignals();
     m_Initialized = true;

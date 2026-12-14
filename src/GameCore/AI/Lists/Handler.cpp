@@ -2,6 +2,7 @@
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
 #include "GameCore/Definition/Strategy.hpp"
+#include "GameCore/Definition/SavingType.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/AI/BoostSupport.hpp"
 #include "GameCore/AI/Lists/Functions.hpp"
@@ -19,7 +20,7 @@
 
 namespace GameCore::AI::Lists {
 
-// Linux XP2 RVA 0x2102bf0 0x2102f50 0x2103800 0x2102a20 0x21024f0 0x2101c40 0x2103b60
+// Linux XP2 RVA 0x2102bf0 0x2102f50 0x2103800 0x2102a20 0x21024f0 0x2101c40 0x2103b60 0x21026a0
 template<class T>
 template<class Repository>
 void Handler<T>::Initialize(const char* itemTable, const char* itemColumn, const T&& defaultVal,
@@ -29,14 +30,14 @@ void Handler<T>::Initialize(const char* itemTable, const char* itemColumn, const
     m_agendaQuery = Factory::MakeAgendaQuery(itemTable, itemColumn, itemTable);
     m_listQuery = Factory::MakeListQuery(itemTable, itemColumn, itemTable);
     m_defaultValue = defaultVal;
-    // Linux XP2 RVA 0x210f4c0 0x2110350 0x2113f30 0x210e8a0 0x210c9f0 0x21099e0 0x2114c90
+    // Linux XP2 RVA 0x210f4c0 0x2110350 0x2113f30 0x210e8a0 0x210c9f0 0x21099e0 0x2114c90 0x210d0d0
     m_listInitializationFcn = [](LIST&) {};
-    // Linux XP2 RVA 0x210f5d0 0x2110450 0x2114010 0x210eb30 0x210cad0 0x2109c50 0x2114d70
+    // Linux XP2 RVA 0x210f5d0 0x2110450 0x2114010 0x210eb30 0x210cad0 0x2109c50 0x2114d70 0x210d1c0
     m_primaryValueFcn = [](Database::IDatabaseQuery1* query) {
         if constexpr (std::is_same_v<T, bool>) return GetQueryVal<bool>(query);
         else return T(GetQueryVal<int>(query));
     };
-    // Linux XP2 RVA 0x210f6c0 0x2110550 0x21140f0 0x210edb0 0x210cbb0 0x2109ec0 0x2114e50
+    // Linux XP2 RVA 0x210f6c0 0x2110550 0x21140f0 0x210edb0 0x210cbb0 0x2109ec0 0x2114e50 0x210d2a0
     m_modValueFcn = [](Database::IDatabaseQuery1* query, T& current, bool remove) {
         if constexpr (std::is_same_v<T, bool>) {
             current = GetQueryVal<bool>(query);
@@ -50,9 +51,9 @@ void Handler<T>::Initialize(const char* itemTable, const char* itemColumn, const
             current = static_cast<int>(current + (remove ? -delta : delta));
         }
     };
-    // Linux XP2 RVA 0x210f820 0x21106b0 0x2114210 0x210ef20 0x210ccb0 0x210a170 0x2114f70
+    // Linux XP2 RVA 0x210f820 0x21106b0 0x2114210 0x210ef20 0x210ccb0 0x210a170 0x2114f70 0x210d3c0
     m_countFcn = [&repository] { return repository.GetCount(); };
-    // Linux XP2 RVA 0x210f940 0x21107b0 0x2114330 0x210f020 0x210cdb0 0x210a420 0x2115090
+    // Linux XP2 RVA 0x210f940 0x21107b0 0x2114330 0x210f020 0x210cdb0 0x210a420 0x2115090 0x210d4e0
     m_indexFcn = [&repository](int row) { return repository.AtRow(row)->GetCollectionIndex(); };
     m_listRetrievalFcn = list;
 }
@@ -72,6 +73,8 @@ template void Handler<int>::Initialize(const char*, const char*, const int&&,
                                       const Definition::SettlementPreferenceCollection&, LISTFUNC&&);
 template void Handler<int>::Initialize(const char*, const char*, const int&&,
                                       const Definition::StrategyCollection&, LISTFUNC&&);
+template void Handler<int>::Initialize(const char*, const char*, const int&&,
+                                      const Definition::SavingTypeCollection&, LISTFUNC&&);
 
 // Linux XP2 RVA 0x21dd620 0x21dd7b0 0x21dd940 0x21ddc70
 template<class T>
@@ -1371,124 +1374,6 @@ template<> template<> void Handler<int>::Initialize<Definition::DefinitionCollec
     0x2102160: ret
     */
     xp2::unimplemented(0x2101fc0);
-}
-
-// XP2 pending 0x21026a0
-template<> template<> void Handler<int>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::SavingType>>(const char* itemTable, const char* itemColumn, const int&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::SavingType>& repository, LISTFUNC&& list) {
-    /* XP2 assembly
-    0x21026a0: push   rbp
-    0x21026a1: push   r15
-    0x21026a3: push   r14
-    0x21026a5: push   r13
-    0x21026a7: push   r12
-    0x21026a9: push   rbx
-    0x21026aa: push   rax
-    0x21026ab: mov    r14,r9
-    0x21026ae: mov    r15,r8
-    0x21026b1: mov    r12,rcx
-    0x21026b4: mov    rbp,rdx
-    0x21026b7: mov    r13,rsi
-    0x21026ba: mov    rbx,rdi
-    0x21026bd: mov    rdi,rsp
-    0x21026c0: mov    rcx,r13
-    0x21026c3: call   1f4ead0 <GameCore::AI::Lists::Factory::MakeLeaderQuery(char const*, char const*, char const*)@plt>
-    0x21026c8: mov    rax,QWORD PTR [rsp]
-    0x21026cc: mov    QWORD PTR [rsp],0x0
-    0x21026d4: mov    rdi,QWORD PTR [rbx]
-    0x21026d7: mov    QWORD PTR [rbx],rax
-    0x21026da: test   rdi,rdi
-    0x21026dd: je     21026e4
-    0x21026df: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x21026e4: mov    rdi,QWORD PTR [rsp]
-    0x21026e8: mov    QWORD PTR [rsp],0x0
-    0x21026f0: test   rdi,rdi
-    0x21026f3: je     21026fa
-    0x21026f5: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x21026fa: mov    rdi,rsp
-    0x21026fd: mov    rsi,r13
-    0x2102700: mov    rdx,rbp
-    0x2102703: mov    rcx,r13
-    0x2102706: call   1ed6eb0 <GameCore::AI::Lists::Factory::MakeCivilizationQuery(char const*, char const*, char const*)@plt>
-    0x210270b: mov    rax,QWORD PTR [rsp]
-    0x210270f: mov    QWORD PTR [rsp],0x0
-    0x2102717: mov    rdi,QWORD PTR [rbx+0x8]
-    0x210271b: mov    QWORD PTR [rbx+0x8],rax
-    0x210271f: test   rdi,rdi
-    0x2102722: je     2102729
-    0x2102724: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2102729: mov    rdi,QWORD PTR [rsp]
-    0x210272d: mov    QWORD PTR [rsp],0x0
-    0x2102735: test   rdi,rdi
-    0x2102738: je     210273f
-    0x210273a: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x210273f: mov    rdi,rsp
-    0x2102742: mov    rsi,r13
-    0x2102745: mov    rdx,rbp
-    0x2102748: mov    rcx,r13
-    0x210274b: call   1e88ff0 <GameCore::AI::Lists::Factory::MakeAgendaQuery(char const*, char const*, char const*)@plt>
-    0x2102750: mov    rax,QWORD PTR [rsp]
-    0x2102754: mov    QWORD PTR [rsp],0x0
-    0x210275c: mov    rdi,QWORD PTR [rbx+0x10]
-    0x2102760: mov    QWORD PTR [rbx+0x10],rax
-    0x2102764: test   rdi,rdi
-    0x2102767: je     210276e
-    0x2102769: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x210276e: mov    rdi,QWORD PTR [rsp]
-    0x2102772: mov    QWORD PTR [rsp],0x0
-    0x210277a: test   rdi,rdi
-    0x210277d: je     2102784
-    0x210277f: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x2102784: mov    rdi,rsp
-    0x2102787: mov    rsi,r13
-    0x210278a: mov    rdx,rbp
-    0x210278d: mov    rcx,r13
-    0x2102790: call   1e9b210 <GameCore::AI::Lists::Factory::MakeListQuery(char const*, char const*, char const*)@plt>
-    0x2102795: mov    rax,QWORD PTR [rsp]
-    0x2102799: mov    QWORD PTR [rsp],0x0
-    0x21027a1: mov    rdi,QWORD PTR [rbx+0x18]
-    0x21027a5: mov    QWORD PTR [rbx+0x18],rax
-    0x21027a9: test   rdi,rdi
-    0x21027ac: je     21027b3
-    0x21027ae: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x21027b3: mov    rdi,QWORD PTR [rsp]
-    0x21027b7: mov    QWORD PTR [rsp],0x0
-    0x21027bf: test   rdi,rdi
-    0x21027c2: je     21027c9
-    0x21027c4: call   1eb0170 <Database::IDatabaseUnknown::operator delete(void*)@plt>
-    0x21027c9: mov    eax,DWORD PTR [r12]
-    0x21027cd: mov    DWORD PTR [rbx+0x140],eax
-    0x21027d3: mov    rdi,rbx
-    0x21027d6: sub    rdi,0xffffffffffffff80
-    0x21027da: mov    rsi,rsp
-    0x21027dd: call   1f722d0 <std::__1::function<void (Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&)>& std::__1::function<void (Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&)>::operator=<GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&)#1}, void>(GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&)#1}&&)@plt>
-    0x21027e2: lea    rdi,[rbx+0xb0]
-    0x21027e9: mov    rsi,rsp
-    0x21027ec: call   1f56d70 <std::__1::function<int (Database::IDatabaseQuery1*)>& std::__1::function<int (Database::IDatabaseQuery1*)>::operator=<GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Database::IDatabaseQuery1*)#1}, void>(GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Database::IDatabaseQuery1*)#1}&&)@plt>
-    0x21027f1: lea    rdi,[rbx+0xe0]
-    0x21027f8: mov    rsi,rsp
-    0x21027fb: call   1f27180 <std::__1::function<void (Database::IDatabaseQuery1*, int&, bool)>& std::__1::function<void (Database::IDatabaseQuery1*, int&, bool)>::operator=<GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Database::IDatabaseQuery1*, int&, bool)#1}, void>(GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(Database::IDatabaseQuery1*, int&, bool)#1}&&)@plt>
-    0x2102800: mov    QWORD PTR [rsp],r15
-    0x2102804: lea    rdi,[rbx+0x20]
-    0x2102808: mov    rsi,rsp
-    0x210280b: call   1e346e0 <std::__1::function<int ()>& std::__1::function<int ()>::operator=<GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda()#1}, void>(GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda()#1}&&)@plt>
-    0x2102810: mov    QWORD PTR [rsp],r15
-    0x2102814: lea    rdi,[rbx+0x50]
-    0x2102818: mov    rsi,rsp
-    0x210281b: call   1f1e9c0 <std::__1::function<int (int)>& std::__1::function<int (int)>::operator=<GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(int)#1}, void>(GameCore::AI::Lists::Handler<int>::Initialize<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> >(char const*, char const*, int const&&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::SavingType> const&, std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>&&)::{lambda(int)#1}&&)@plt>
-    0x2102820: add    rbx,0x110
-    0x2102827: mov    rdi,rbx
-    0x210282a: mov    rsi,r14
-    0x210282d: call   1f09370 <std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)>::operator=(std::__1::function<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >& (GameCore::Player::Instance&)> const&)@plt>
-    0x2102832: add    rsp,0x8
-    0x2102836: pop    rbx
-    0x2102837: pop    r12
-    0x2102839: pop    r13
-    0x210283b: pop    r14
-    0x210283d: pop    r15
-    0x210283f: pop    rbp
-    0x2102840: ret
-    */
-    xp2::unimplemented(0x21026a0);
 }
 
 // XP2 pending 0x21039b0
