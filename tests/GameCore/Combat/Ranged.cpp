@@ -785,6 +785,12 @@ void operation_units(bool nearby) {
     targets.targetTypes = &types;
     targets.relations = &f.placement.relations;
     owner.external_targets = &targets;
+    f.cities.plots.resize(f.grid.GetPlotCount());
+    GameCore::Map::Improvement::Builder builder{f.cities, f.tiles};
+    Wonders::World terrain{builder};
+    DistrictConstruction::World sites{terrain, {}};
+    CityRangeAttack::DistrictStrength strength{f.grants, f.placement};
+    targets.UpdateKnowledgeBase({}, owner, sites, strength);
     AI::Military military;
     AI::Control::Manager control;
     AI::Tactical tactical;
@@ -812,7 +818,7 @@ void operation_units(bool nearby) {
     op.m_target.Enemy = GameCore::PlayerTypes{-1};
     op.m_target.Location = from;
     auto& team = op.m_teams.emplace_back();
-    team.m_teamMembers = {UINT32_MAX, archer};
+    team.m_teamMembers = {UINT32_MAX, archer ^ 0x10000u};
     team.m_opPositions[1] = to;
     team.m_opPositions[4] = from;
     check(update() == BT_SUCCESS && !state.EnemiesNear, "no nearby enemies or control");
@@ -2418,8 +2424,6 @@ int main() {
         targeting();
         experience();
         generation();
-        operation_units(true);
-        operation_units(false);
         member_bindings();
         versus_type();
         dispatch();
@@ -2430,6 +2434,8 @@ int main() {
             auto* previous = GameCore::Context::Globals::GetContext();
             Test::DefinitionContext definitions;
             definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+            operation_units(true);
+            operation_units(false);
             operation_district();
             GameCore::Context::Globals::ms_pkCurrentContext = previous;
         }

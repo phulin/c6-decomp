@@ -741,7 +741,8 @@ void OperationAttackUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data, 
     const auto& targets = player.GetTargets();
     const auto point = operation->GetTargetPoint();
     bool defending = false;
-    if (point.IsValid() && map.GetPlot(point) && targets.sites_) {
+    if (point.IsValid() && map.GetPlot(point)) {
+        if (!targets.sites_) throw std::logic_error("unit attacks require live city plots");
         const auto& yields = targets.sites_->terrain.builder.yields;
         const auto& plot = yields.plots.at(yields.map.GetPlotIndex(point));
         defending = plot.IsCity(yields.defs) && plot.GetOwner() == player.id;
@@ -765,7 +766,8 @@ void OperationAttackUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data, 
             const auto& moving = roster->movement.units.at(unit->GetID());
             if (!moving.CanMove()) continue;
             const auto* formation = roster->movement.GetFormation(unit->GetID());
-            if (!formation || Simulation::FormationCommands::GetUnitCount(*formation) != 1) continue;
+            if (!formation) throw std::logic_error("unit attacks require live formations");
+            if (Simulation::FormationCommands::GetUnitCount(*formation) != 1) continue;
             if (!moving.bombard_combat || defending || unit->ai_type == 4) units.push_back(unit);
         }
 
