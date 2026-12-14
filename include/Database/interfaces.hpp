@@ -15,13 +15,18 @@ public:
     }
 };
 
+inline constexpr int Null = 5;
+
 class IDatabaseQuery1 : public IDatabaseUnknown {
 public:
     virtual bool Step() = 0;
     virtual bool Reset() = 0;
     virtual bool Bind(int parameter, int value) = 0;
+    virtual int ColumnType(int column) = 0;
     virtual const char* GetText(int column) = 0;
+    virtual bool GetBool(int column) = 0;
     virtual int GetInt(int column) = 0;
+    virtual float GetFloat(int column) = 0;
 };
 
 class IDatabaseConnection1 : public IDatabaseUnknown {

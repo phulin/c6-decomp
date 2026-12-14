@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/initialization/make_hash.hpp"
+
 #include "xp2/types.hpp"
 
 #include "c6/blocking.hpp"
@@ -48,8 +50,6 @@ struct Veteran {
 } // namespace c6::unit_upgrade
 
 namespace c6::initialization {
-
-[[nodiscard]] Hash MakeHash(const char* name);
 
 struct UnitGrant {
     Id unit = -1, quantity = 1;

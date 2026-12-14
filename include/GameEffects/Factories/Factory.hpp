@@ -1,11 +1,11 @@
 #pragma once
 
+#include "c6/initialization/make_hash.hpp"
+
 #include "GameEffects/Memory/Allocator.hpp"
 
 #include <cstdint>
 #include <memory>
-
-namespace c6::initialization { std::uint32_t MakeHash(const char*); }
 
 namespace GameEffects::Factories {
 

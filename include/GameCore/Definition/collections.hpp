@@ -1,11 +1,11 @@
 #pragma once
 
+#include "c6/initialization/make_hash.hpp"
+
 #include "GameCore/Definition/references.hpp"
 
 #include <algorithm>
 #include <memory>
-
-namespace c6::initialization { std::uint32_t MakeHash(const char*); }
 
 namespace c6::research { struct Boost; }
 namespace c6::policies { struct UnlockSpeed; }

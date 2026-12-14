@@ -23,6 +23,8 @@ int sqlite3_bind_int(sqlite3_stmt*, int, int);
 int sqlite3_step(sqlite3_stmt*);
 const unsigned char* sqlite3_column_text(sqlite3_stmt*, int);
 int sqlite3_column_int(sqlite3_stmt*, int);
+int sqlite3_column_type(sqlite3_stmt*, int);
+double sqlite3_column_double(sqlite3_stmt*, int);
 int sqlite3_reset(sqlite3_stmt*);
 int sqlite3_clear_bindings(sqlite3_stmt*);
 int sqlite3_finalize(sqlite3_stmt*);
@@ -62,6 +64,9 @@ struct Statement final : Database::IDatabaseQuery1 {
         check(result == 100 || result == 101);
         return result == 100;
     }
+    int ColumnType(int column) override { return sqlite3_column_type(stmt, column); }
+    bool GetBool(int column) override { return sqlite3_column_int(stmt, column) != 0; }
+    float GetFloat(int column) override { return static_cast<float>(sqlite3_column_double(stmt, column)); }
     const char* GetText(int column) override {
         return reinterpret_cast<const char*>(sqlite3_column_text(stmt, column));
     }
