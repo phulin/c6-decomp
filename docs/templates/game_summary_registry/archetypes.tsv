@@ -1,0 +1,4 @@
+archetype	count	example	operation
+GameSummary.AutoRegister.AutoRegister	3	0x2645760	GameSummary.AutoRegister.AutoRegister
+GameSummary.Registry.GetTypes	1	0x2645980	GameSummary.Registry.GetTypes
+GameSummary.Registry.Register	3	0x2645910	GameSummary.Registry.Register

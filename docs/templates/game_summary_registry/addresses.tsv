@@ -1,0 +1,8 @@
+rva	archetype
+0x2645760	GameSummary.AutoRegister.AutoRegister
+0x2645910	GameSummary.Registry.Register
+0x2645980	GameSummary.Registry.GetTypes
+0x2dcba10	GameSummary.AutoRegister.AutoRegister
+0x2dcba40	GameSummary.Registry.Register
+0x2dd1930	GameSummary.AutoRegister.AutoRegister
+0x2dd1960	GameSummary.Registry.Register

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/GameSummary/InternedString.hpp"
+#include "c6/blocking.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::GameSummary {
@@ -12,16 +14,16 @@ public:
     Object();
     // XP2 declaration 0x2d384c0
     Object(GameCore::GameSummary::Object &&);
-private:
-    xp2::Type<"const int"> InvalidId;
+
+    static const int InvalidId = 0;
     int Id;  // 0x0
     GameCore::PlayerTypes OwnerPlayer;  // 0x4
-    xp2::Type<"GameCore::GameSummary::InternedString"> Type;  // 0x8
-    xp2::Type<"GameCore::GameSummary::InternedString"> Name;  // 0x10
+    InternedString Type;  // 0x8
+    InternedString Name;  // 0x10
     int PlotIndex;  // 0x18
-    xp2::Type<"GameCore::GameSummary::InternedString"> ExtraData;  // 0x20
-    xp2::Type<"GameCore::GameSummary::InternedString"> Icon;  // 0x28
-    xp2::Type<"GameCore::Player::ComponentID"> ComponentId;  // 0x30
+    InternedString ExtraData;  // 0x20
+    InternedString Icon;  // 0x28
+    Player::ComponentID ComponentId;  // 0x30
 };
 
 } // namespace GameCore::GameSummary

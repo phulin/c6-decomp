@@ -6058,7 +6058,7 @@ class TurnDataProvider;
 class XP1PlayerDataProvider;
 class XP2PlayerDataProvider;
 struct DataSetType {};
-template<class> class AutoRegister;
+template<class, class> class AutoRegister;
 template<class> class Registry;
 }
 

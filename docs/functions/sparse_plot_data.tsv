@@ -4,11 +4,15 @@ rva	implementation	test	status	limits
 0x2dd8f10	GameCore::Map::SparsePlotData<PlotYieldList>::operator[]	tests/GameCore/Map/SparsePlotData.cpp	implemented	-
 0x2dd91f0	GameCore::Map::SparsePlotData<PlotYieldList>::operator[]	tests/GameCore/Map/SparsePlotData.cpp	implemented	-
 0x2ddab90	GameCore::Map::SparsePlotData<PlotYieldList>::SparsePlotData	tests/GameCore/Map/SparsePlotData.cpp	implemented	-
+0x2ddb7c0	GameCore::Map::SparsePlotData<PlotYieldList>::Deserialize	tests/GameCore/Map/SparsePlotData.cpp	implemented	Binary C++ stream, supplied yield hashes in catalog order. Short input throws.
 0x2ddba90	GameCore::Map::SparsePlotData<PlotYieldList>::~SparsePlotData	tests/GameCore/Map/SparsePlotData.cpp	implemented	-
+0x2ddbac0	GameCore::Map::SparsePlotData<PlotYieldList>::Serialize	tests/GameCore/Map/SparsePlotData.cpp	implemented	Binary C++ stream, supplied yield hashes in catalog order. Short input throws.
 0x2ddbca0	GameCore::Map::SparsePlotData<PlotYieldList>::toString	tests/GameCore/Map/SparsePlotData.cpp	implemented	-
 0x2ddbcb0	GameCore::Map::SparsePlotData<PlotYieldList>::operator=	tests/GameCore/Map/SparsePlotData.cpp	implemented	-
 0x2ddecd0	GameCore::Map::SparsePlotData<eastl::vector<int>>::SparsePlotData	tests/GameCore/Map/SparsePlotData.cpp	implemented	-
+0x2ddf900	GameCore::Map::SparsePlotData<eastl::vector<int>>::Deserialize	tests/GameCore/Map/SparsePlotData.cpp	implemented	Binary C++ stream, supplied yield hashes in catalog order. Short input throws.
 0x2ddfbd0	GameCore::Map::SparsePlotData<eastl::vector<int>>::~SparsePlotData	tests/GameCore/Map/SparsePlotData.cpp	implemented	-
+0x2ddfc00	GameCore::Map::SparsePlotData<eastl::vector<int>>::Serialize	tests/GameCore/Map/SparsePlotData.cpp	implemented	Binary C++ stream, supplied yield hashes in catalog order. Short input throws.
 0x2ddfde0	GameCore::Map::SparsePlotData<eastl::vector<int>>::toString	tests/GameCore/Map/SparsePlotData.cpp	implemented	-
 0x2ddfdf0	GameCore::Map::SparsePlotData<eastl::vector<int>>::operator=	tests/GameCore/Map/SparsePlotData.cpp	implemented	-
 0x2de1f20	GameCore::Map::SparsePlotData<PlotYieldList>::operator=	tests/GameCore/Map/SparsePlotData.cpp	implemented	-

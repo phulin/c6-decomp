@@ -1,23 +1,26 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include <memory>
+#include <vector>
 
 namespace GameCore::GameSummary {
 
-template<> class Registry<xp2::Type<"GameCore::GameSummary::IDataProvider">> {
+template<class BaseTypeT>
+class Registry {
+    using Types = std::vector<std::unique_ptr<BaseTypeT>>;
+
 public:
-    // XP2 declaration 0x2645910
-    // DWARF: static void Register<GameCore::GameSummary::GeneralPlayerDataProvider>();
-    static void Register(xp2::Specialization<"GameCore::GameSummary::GeneralPlayerDataProvider">);
-    // XP2 declaration 0x2645980
-    // DWARF: static GameCore::GameSummary::Registry<GameCore::GameSummary::IDataProvider>::Types & GetTypes();
-    static xp2::Type<"GameCore::GameSummary::Registry<GameCore::GameSummary::IDataProvider>::Types"> & GetTypes();
-    // XP2 declaration 0x2dcba40
-    // DWARF: static void Register<GameCore::GameSummary::XP1PlayerDataProvider>();
-    static void Register(xp2::Specialization<"GameCore::GameSummary::XP1PlayerDataProvider">);
-    // XP2 declaration 0x2dd1960
-    // DWARF: static void Register<GameCore::GameSummary::XP2PlayerDataProvider>();
-    static void Register(xp2::Specialization<"GameCore::GameSummary::XP2PlayerDataProvider">);
+    // Linux XP2 template GameSummary.Registry.Register
+    template<class T>
+    static void Register() {
+        GetTypes().emplace_back(new T());
+    }
+
+    // Linux XP2 template GameSummary.Registry.GetTypes
+    static Types& GetTypes() {
+        static Types ms_types;
+        return ms_types;
+    }
 };
 
 } // namespace GameCore::GameSummary

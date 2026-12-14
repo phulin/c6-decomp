@@ -92,6 +92,7 @@ cpp_checks!(trade_collections);
 cpp_checks!(game_effects_interfaces_objects);
 cpp_checks!(gossip_occurrence);
 cpp_checks!(game_effects_registry);
+cpp_checks!(game_summary_registry, interned_string);
 cpp_checks!(game_effects_type_info);
 cpp_checks!(game_effects_objects_congress);
 cpp_checks!(game_effects_allocator);

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/GameSummary/InternedString.hpp"
 #include "xp2/types.hpp"
 
 #include <deque>
@@ -23,10 +24,10 @@ public:
     DataSet();
     // XP2 declaration 0x2d38c40
     GameCore::GameSummary::DataSet & operator=(GameCore::GameSummary::DataSet &&);
-private:
-    xp2::Type<"GameCore::GameSummary::InternedString"> Id;  // 0x0
+
+    InternedString Id;  // 0x0
     int ObjectId;  // 0x8
-    xp2::Type<"GameCore::GameSummary::InternedString"> Type;  // 0x10
+    InternedString Type;  // 0x10
     std::deque<std::pair<int, int>> Values;  // 0x18
 };
 

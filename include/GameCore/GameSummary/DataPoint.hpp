@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/GameSummary/InternedString.hpp"
+#include "GameCore/Optional.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::GameSummary {
@@ -14,13 +16,13 @@ public:
     DataPoint();
     // XP2 declaration 0x2d38830
     GameCore::GameSummary::DataPoint & operator=(GameCore::GameSummary::DataPoint &&);
-private:
-    xp2::Type<"GameCore::GameSummary::InternedString"> Id;  // 0x0
+
+    InternedString Id;  // 0x0
     int ObjectId;  // 0x8
     int ValueObjectId;  // 0xc
-    xp2::Type<"GameCore::Optional<int>"> ValueNumeric;  // 0x10
-    xp2::Type<"GameCore::GameSummary::InternedString"> ValueString;  // 0x18
-    xp2::Type<"GameCore::GameSummary::InternedString"> ValueType;  // 0x20
+    Optional<int> ValueNumeric;  // 0x10
+    InternedString ValueString;  // 0x18
+    InternedString ValueType;  // 0x20
 };
 
 } // namespace GameCore::GameSummary

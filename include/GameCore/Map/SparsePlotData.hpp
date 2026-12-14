@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/auto_variable_string.hpp"
+#include "c6/message_stream/yield_array_stream.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/Definition/collections.hpp"
 #include "GameCore/Definitions/functions.hpp"
@@ -13,52 +14,64 @@ namespace GameCore::Map {
 
 using PlotYieldList = IndexList<int, Definition::YieldCollection, &Definitions::GetYieldDefinitions>;
 
-template<> class SparsePlotData<PlotYieldList> {
+template<class T>
+// Linux XP2 template SparsePlotData.SparsePlotData
+// Linux XP2 template SparsePlotData.~SparsePlotData
+// Linux XP2 template SparsePlotData.AssignCopy
+// Linux XP2 template SparsePlotData.AssignMove
+class SparsePlotData {
 public:
-    void Initialize(int numEntries, const PlotYieldList & emptyData);
-    PlotYieldList & operator[](int index);
-    const PlotYieldList & operator[](int index) const;
-    SparsePlotData();
-    // XP2 declaration 0x2ddb7c0
-    // DWARF: static void Deserialize(Serialization::IStream & kLoadFrom, GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> > & kWriteTo);
-    static void Deserialize(Serialization::IStream & kLoadFrom, SparsePlotData<PlotYieldList> & kWriteTo);
-    ~SparsePlotData();
-    // XP2 declaration 0x2ddbac0
-    // DWARF: static void Serialize(Serialization::OStream & kSaveTo, const GameCore::Map::SparsePlotData<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> > & kReadFrom);
-    static void Serialize(Serialization::OStream & kSaveTo, const SparsePlotData<PlotYieldList> & kReadFrom);
-    AutoVariableString toString() const;
-    SparsePlotData& operator=(SparsePlotData&&);
-    SparsePlotData& operator=(const SparsePlotData&);
-private:
-    std::vector<int> m_mapPlotToIndex;  // 0x0
-    std::vector<PlotYieldList> m_plotData;  // 0x18
-    PlotYieldList m_emptyData;  // 0x30
-};
+    // Linux XP2 template SparsePlotData.toString
+    AutoVariableString toString() const { return {}; }
 
-template<> class SparsePlotData<eastl::vector<int>> {
-public:
-    void Initialize(int numEntries, const eastl::vector<int> & emptyData);
-    SparsePlotData();
-    // XP2 declaration 0x2ddf900
-    // DWARF: static void Deserialize(Serialization::IStream & kLoadFrom, GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> > & kWriteTo);
-    static void Deserialize(Serialization::IStream & kLoadFrom, SparsePlotData<eastl::vector<int>> & kWriteTo);
-    ~SparsePlotData();
-    // XP2 declaration 0x2ddfc00
-    // DWARF: static void Serialize(Serialization::OStream & kSaveTo, const GameCore::Map::SparsePlotData<eastl::vector<int, eastl::allocator> > & kReadFrom);
-    static void Serialize(Serialization::OStream & kSaveTo, const SparsePlotData<eastl::vector<int>> & kReadFrom);
-    AutoVariableString toString() const;
-    SparsePlotData& operator=(SparsePlotData&&);
-    SparsePlotData& operator=(const SparsePlotData&);
-    void Clear();
-    unsigned int Size() const;
-    const eastl::vector<int> & operator[](int index) const;
-    bool IsEmpty() const;
-    bool IsAllocated(int index) const;
-    eastl::vector<int> & operator[](int index);
+    // Linux XP2 template SparsePlotData.Initialize
+    void Initialize(int numEntries, const T& emptyData) {
+        m_mapPlotToIndex.assign(static_cast<unsigned int>(numEntries), -1);
+        m_emptyData = emptyData;
+    }
+
+    // Linux XP2 template SparsePlotData.Clear
+    void Clear() {
+        m_mapPlotToIndex.clear();
+        m_plotData.clear();
+    }
+
+    // Linux XP2 template SparsePlotData.IsEmpty
+    bool IsEmpty() const { return m_mapPlotToIndex.empty(); }
+
+    // Linux XP2 template SparsePlotData.Size
+    unsigned int Size() const { return static_cast<unsigned int>(m_mapPlotToIndex.size()); }
+
+    // Linux XP2 template SparsePlotData.IsAllocated
+    bool IsAllocated(int index) const {
+        return index >= 0 && index < static_cast<int>(Size()) && m_mapPlotToIndex[index] != -1;
+    }
+
+    // Linux XP2 template SparsePlotData.Subscript
+    T& operator[](int index) {
+        if (index < 0 || index >= static_cast<int>(Size())) return m_emptyData;
+        auto& slot = m_mapPlotToIndex[index];
+        if (slot != -1) return m_plotData[slot];
+        slot = static_cast<int>(m_plotData.size());
+        m_plotData.push_back(m_emptyData);
+        return m_plotData.back();
+    }
+
+    // Linux XP2 template SparsePlotData.SubscriptConst
+    const T& operator[](int index) const {
+        if (index < 0 || index >= static_cast<int>(Size())) return m_emptyData;
+        const auto slot = m_mapPlotToIndex[index];
+        return slot == -1 ? m_emptyData : m_plotData[slot];
+    }
+
+    // Supply yield hashes in collection order until GetYieldDefinitions is available.
+    static void Serialize(std::ostream&, const SparsePlotData&, c6::message_stream::YieldArrayStream);
+    static void Deserialize(std::istream&, SparsePlotData&, c6::message_stream::YieldArrayStream);
+
 private:
     std::vector<int> m_mapPlotToIndex;  // 0x0
-    std::vector<eastl::vector<int>> m_plotData;  // 0x18
-    eastl::vector<int> m_emptyData;  // 0x30
+    std::vector<T> m_plotData;  // 0x18
+    T m_emptyData;  // 0x30
 };
 
 } // namespace GameCore::Map

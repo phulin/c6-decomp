@@ -1,0 +1,13 @@
+rva	implementation	test	status	limits
+0x2645760	GameCore::GameSummary::AutoRegister<GameCore::GameSummary::IDataProvider, GameCore::GameSummary::GeneralPlayerDataProvider>::AutoRegister	tests/GameCore/GameSummary/Registry.cpp	implemented	Provider constructors pending. Ownership and order tested on local provider types.
+0x2645910	GameCore::GameSummary::Registry<GameCore::GameSummary::IDataProvider>::Register<GameCore::GameSummary::GeneralPlayerDataProvider>	tests/GameCore/GameSummary/Registry.cpp	implemented	Provider constructors pending. Ownership and order tested on local provider types.
+0x2645980	GameCore::GameSummary::Registry<GameCore::GameSummary::IDataProvider>::GetTypes	tests/GameCore/GameSummary/Registry.cpp	implemented	-
+0x2d35560	GameCore::GameSummary::InternedString::InternedString	tests/GameCore/GameSummary/InternedString.cpp	implemented	-
+0x2d35570	GameCore::GameSummary::InternedString::InternedString	tests/GameCore/GameSummary/InternedString.cpp	implemented	-
+0x2d35590	GameCore::GameSummary::InternedString::c_str	tests/GameCore/GameSummary/InternedString.cpp	implemented	-
+0x2d355a0	GameCore::GameSummary::InternedString::empty	tests/GameCore/GameSummary/InternedString.cpp	implemented	-
+0x2d355b0	GameCore::GameSummary::InternedString::matches	tests/GameCore/GameSummary/InternedString.cpp	implemented	-
+0x2dcba10	GameCore::GameSummary::AutoRegister<GameCore::GameSummary::IDataProvider, GameCore::GameSummary::XP1PlayerDataProvider>::AutoRegister	tests/GameCore/GameSummary/Registry.cpp	implemented	Provider constructors pending. Ownership and order tested on local provider types.
+0x2dcba40	GameCore::GameSummary::Registry<GameCore::GameSummary::IDataProvider>::Register<GameCore::GameSummary::XP1PlayerDataProvider>	tests/GameCore/GameSummary/Registry.cpp	implemented	Provider constructors pending. Ownership and order tested on local provider types.
+0x2dd1930	GameCore::GameSummary::AutoRegister<GameCore::GameSummary::IDataProvider, GameCore::GameSummary::XP2PlayerDataProvider>::AutoRegister	tests/GameCore/GameSummary/Registry.cpp	implemented	Provider constructors pending. Ownership and order tested on local provider types.
+0x2dd1960	GameCore::GameSummary::Registry<GameCore::GameSummary::IDataProvider>::Register<GameCore::GameSummary::XP2PlayerDataProvider>	tests/GameCore/GameSummary/Registry.cpp	implemented	Provider constructors pending. Ownership and order tested on local provider types.
