@@ -3,7 +3,7 @@
 namespace GameCore::Utilities {
 
 // XP2 pending 0x2165f30
-int LoadSortedList(xp2::Type<"::Types::Vector<GameCore::AI::Operation::OperationDef, ::Types::LinearAlloc::Default<1, 0> >"> & list, const char * listName, xp2::Specialization<"::Types::Vector<GameCore::AI::Operation::OperationDef, ::Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Operation::OperationsListReader">) {
+int LoadSortedList(std::vector<GameCore::AI::Operation::OperationDef> & list, const char * listName, xp2::Specialization<"::Types::Vector<GameCore::AI::Operation::OperationDef, ::Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Operation::OperationsListReader">) {
     /* XP2 assembly
     0x2165f30: push   rbp
     0x2165f31: push   r15
@@ -169,7 +169,7 @@ int LoadSortedList(xp2::Type<"::Types::Vector<GameCore::AI::Operation::Operation
 }
 
 // XP2 pending 0x2166120
-int ModifySortedList(xp2::Type<"::Types::Vector<GameCore::AI::Operation::OperationDef, ::Types::LinearAlloc::Default<1, 0> >"> & list, const char * listName, xp2::Specialization<"::Types::Vector<GameCore::AI::Operation::OperationDef, ::Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Operation::OperationsListReader">) {
+int ModifySortedList(std::vector<GameCore::AI::Operation::OperationDef> & list, const char * listName, xp2::Specialization<"::Types::Vector<GameCore::AI::Operation::OperationDef, ::Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Operation::OperationsListReader">) {
     /* XP2 assembly
     0x2166120: push   rbp
     0x2166121: push   r15

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::Cache::Player {
 
@@ -49,10 +50,10 @@ public:
     bool HasExportedResource(GameCore::ResourceTypes resource) const;
     // XP2 declaration 0x27e8050
     // DWARF: void GetResourceAllocationCities(GameCore::ResourceTypes resource, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & cityIDs) const;
-    void GetResourceAllocationCities(GameCore::ResourceTypes resource, xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & cityIDs) const;
+    void GetResourceAllocationCities(GameCore::ResourceTypes resource, std::vector<unsigned int> & cityIDs) const;
     // XP2 declaration 0x27e80c0
     // DWARF: void GetCityResourceAllocations(uint cityID, Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1, 0> > & resources) const;
-    void GetCityResourceAllocations(unsigned int cityID, xp2::Type<"Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1, 0> >"> & resources) const;
+    void GetCityResourceAllocations(unsigned int cityID, std::vector<GameCore::ResourceTypes> & resources) const;
     // XP2 declaration 0x27e8130
     bool IsResourceVisible(GameCore::ResourceTypes resource) const;
     // XP2 declaration 0x27e8160

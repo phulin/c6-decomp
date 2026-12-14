@@ -1110,7 +1110,7 @@ bool UnitProduction::IsReady() const {
 }
 
 // XP2 pending 0x21beea0
-GameCore::UnitTypes UnitProduction::GetBestUnitWith(xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> desiredUnitTagHash, xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> forbiddenUnitTagHash, GameCore::PlayerTypes enemy) const {
+GameCore::UnitTypes UnitProduction::GetBestUnitWith(std::vector<unsigned int> desiredUnitTagHash, std::vector<unsigned int> forbiddenUnitTagHash, GameCore::PlayerTypes enemy) const {
     /* XP2 assembly
     0x21beea0: push   rbp
     0x21beea1: push   r15
@@ -2179,7 +2179,7 @@ GameCore::UnitAITypes UnitProduction::DefaultUnitAi(GameCore::UnitTypes unit) {
 }
 
 // XP2 pending 0x21bfd00
-bool UnitProduction::HasUnitTagHashes(GameCore::UnitTypes unit, xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> desiredUnitTagHash, xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> forbiddenUnitTagHash) {
+bool UnitProduction::HasUnitTagHashes(GameCore::UnitTypes unit, std::vector<unsigned int> desiredUnitTagHash, std::vector<unsigned int> forbiddenUnitTagHash) {
     /* XP2 assembly
     0x21bfd00: push   rbp
     0x21bfd01: push   r15

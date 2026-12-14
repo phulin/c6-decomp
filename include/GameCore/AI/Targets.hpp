@@ -7,6 +7,8 @@
 
 #include "GameCore/AI/ExplorationInfo.hpp"
 #include <EASTL/map.h>
+#include "c6/geometry.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -26,7 +28,7 @@ public:
     static const char * TargetName(const GameCore::AI::AiTargetType & type);
     // XP2 declaration 0x2171630
     // DWARF: const Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> > & GetOperationStartPoints() const;
-    const xp2::Type<"Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> >"> & GetOperationStartPoints() const;
+    const std::vector<c6::PlotCoord> & GetOperationStartPoints() const;
 private:
     // XP2 declaration 0x21a7c00
     void PrioritizeUnitsNearCamps();
@@ -115,7 +117,7 @@ private:
     eastl::map<unsigned int, GameCore::AI::ExplorationInfo> m_mapAreaVisibility;  // 0x210
     xp2::Type<"FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>"> m_targets;  // 0x240
     xp2::Type<"FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>"> m_knowledgeBase;  // 0x270
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Targets>"> m_operationStartPoints;  // 0x9a0
+    c6::FAutoVariable<std::vector<c6::PlotCoord>, GameCore::AI::Targets> m_operationStartPoints;  // 0x9a0
 };
 
 } // namespace GameCore::AI

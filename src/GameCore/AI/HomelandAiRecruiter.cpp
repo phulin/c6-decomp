@@ -18,7 +18,7 @@ HomelandAiRecruiter::HomelandAiRecruiter() {
 }
 
 // XP2 pending 0x213d510
-bool HomelandAiRecruiter::ChooseUnitsFrom(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & availableUnits) {
+bool HomelandAiRecruiter::ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits) {
     /* XP2 assembly
     0x213d510: push   r15
     0x213d512: push   r14

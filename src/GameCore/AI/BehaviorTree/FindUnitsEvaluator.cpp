@@ -3,7 +3,7 @@
 namespace GameCore::AI::BehaviorTree {
 
 // XP2 pending 0x26d5220
-bool FindUnitsEvaluator::ChooseUnitsFrom(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & availableUnits) {
+bool FindUnitsEvaluator::ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits) {
     /* XP2 assembly
     0x26d5220: push   rbp
     0x26d5221: push   r15

@@ -512,7 +512,7 @@ void CivicAnalysis::Execute(const uint32_t nThreadID) {
 }
 
 // XP2 pending 0x202acd0
-void CivicAnalysis::CalculateFullValue(const xp2::Type<"Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1, 0> >"> & civicAnalysis, bool isFavored) {
+void CivicAnalysis::CalculateFullValue(const std::vector<GameCore::AI::CivicAnalysis> & civicAnalysis, bool isFavored) {
     /* XP2 assembly
     0x202acd0: push   rbp
     0x202acd1: push   r15

@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/AI/SettleScoreInformation.hpp"
+#include <vector>
 
 namespace GameCore::AiGrandStrategic::Reflection {
 
@@ -17,12 +19,12 @@ public:
     // XP2 declaration 0x27c8240
     Variants1(const GameCore::AiGrandStrategic::Reflection::Variants1 &);
 private:
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> BestSettlingSpots;  // 0x0
-    xp2::Type<"Types::Vector<GameCore::AI::SettleScoreInformation, Types::LinearAlloc::Default<1, 0> >"> BestSettlingScores;  // 0x18
-    xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> BestTechsToResearch;  // 0x30
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> BestTechScores;  // 0x48
-    xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> BestCivicsToResearch;  // 0x60
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> BestCivicsScores;  // 0x78
+    std::vector<int> BestSettlingSpots;  // 0x0
+    std::vector<GameCore::AI::SettleScoreInformation> BestSettlingScores;  // 0x18
+    std::vector<unsigned int> BestTechsToResearch;  // 0x30
+    std::vector<int> BestTechScores;  // 0x48
+    std::vector<unsigned int> BestCivicsToResearch;  // 0x60
+    std::vector<int> BestCivicsScores;  // 0x78
 };
 
 } // namespace GameCore::AiGrandStrategic::Reflection

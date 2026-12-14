@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/AI/Operation/TeamRequirement.hpp"
+#include <vector>
 
 namespace GameCore::AI::Operation {
 
@@ -21,7 +23,7 @@ private:
     float OngoingStrengthAdvantage;  // 0xc
     bool SafeRallyPoint;  // 0x10
     unsigned int ConditionHash;  // 0x14
-    xp2::Type<"Types::Vector<GameCore::AI::Operation::TeamRequirement, Types::LinearAlloc::Default<1, 0> >"> Requirements;  // 0x18
+    std::vector<GameCore::AI::Operation::TeamRequirement> Requirements;  // 0x18
 };
 
 } // namespace GameCore::AI::Operation

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -14,7 +15,7 @@ public:
     void Initialize(const GameCore::City::Instance * city, int plotIndex, int dataIndex, GameCore::FixedPoint * districtInfo, GameCore::FixedPoint * buildingInfo, GameCore::FixedPoint * improvementInfo, GameCore::FixedPoint * unitInfo, GameCore::FixedPoint * projectInfo, GameCore::AI::CityPlotReservationInfo * reservationInfo);
     // XP2 declaration 0x1fd5a60
     // DWARF: void FindNeighbors(const Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1, 0> > & evaluators);
-    void FindNeighbors(const xp2::Type<"Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1, 0> >"> & evaluators);
+    void FindNeighbors(const std::vector<GameCore::AI::CityPlotEvaluation> & evaluators);
     // XP2 declaration 0x1fd5b30
     GameCore::FixedPoint BestNetPresentValue(int horizon, GameCore::ImprovementTypes & bestImprovement, bool & needsClearing) const;
     // XP2 declaration 0x1fe5020

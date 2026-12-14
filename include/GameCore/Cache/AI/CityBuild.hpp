@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::Cache::AI {
 
@@ -24,25 +25,25 @@ public:
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x276d640
     // DWARF: const Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & GetBuildUnits() const;
-    const xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & GetBuildUnits() const;
+    const std::vector<unsigned int> & GetBuildUnits() const;
     // XP2 declaration 0x276d650
     // DWARF: const Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetBuilderIndices() const;
-    const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GetBuilderIndices() const;
+    const std::vector<int> & GetBuilderIndices() const;
     // XP2 declaration 0x276d660
     // DWARF: const Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetRecommendedImprovementScores() const;
-    const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GetRecommendedImprovementScores() const;
+    const std::vector<int> & GetRecommendedImprovementScores() const;
     // XP2 declaration 0x276d670
     // DWARF: const Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & GetRecommendedImprovements() const;
-    const xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & GetRecommendedImprovements() const;
+    const std::vector<unsigned int> & GetRecommendedImprovements() const;
     // XP2 declaration 0x276d680
     // DWARF: const Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetRecommendedImprovementSpots() const;
-    const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GetRecommendedImprovementSpots() const;
+    const std::vector<int> & GetRecommendedImprovementSpots() const;
     // XP2 declaration 0x276d6c0
     // DWARF: const Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetBuildRecommendationScores() const;
-    const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GetBuildRecommendationScores() const;
+    const std::vector<int> & GetBuildRecommendationScores() const;
     // XP2 declaration 0x276d6d0
     // DWARF: const Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & GetBuildRecommendations() const;
-    const xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & GetBuildRecommendations() const;
+    const std::vector<unsigned int> & GetBuildRecommendations() const;
 private:
     GameCore::Cache::City::Instance * m_pkParent;  // 0x0
     xp2::Type<"GameCore::Cache::AI::CityBuild::Values"> m_kValues;  // 0x8

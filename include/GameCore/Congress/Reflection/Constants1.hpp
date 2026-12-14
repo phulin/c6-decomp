@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::Congress::Reflection {
 
@@ -12,7 +13,7 @@ public:
     ~Constants1();
 private:
     GameCore::PlayerTypes m_eTarget;  // 0x0
-    xp2::Type<"Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1, 0> >"> m_AvailableResolutions;  // 0x8
+    std::vector<GameCore::PolicyTypes> m_AvailableResolutions;  // 0x8
 };
 
 } // namespace GameCore::Congress::Reflection

@@ -2640,7 +2640,7 @@ int GlobalAi::GetHorizon(GameCore::AI::ValueHorizon horizon) const {
 }
 
 // XP2 pending 0x1fe2740
-const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GlobalAi::GetProjectModifierAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetProjectModifierAnalyzers() const {
     /* XP2 assembly
     0x1fe2740: lea    rax,[rdi+0x2db0]
     0x1fe2747: ret
@@ -2803,7 +2803,7 @@ GameCore::AI::DiplomaticActionEvaluators & GlobalAi::GetDiplomaticActionEvaluato
 }
 
 // XP2 pending 0x208ebb0
-const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GlobalAi::GetAllianceModifierAnalyzers(int allianceLevel) const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetAllianceModifierAnalyzers(int allianceLevel) const {
     /* XP2 assembly
     0x208ebb0: movsxd rax,esi
     0x208ebb3: lea    rax,[rax+rax*2]
@@ -6691,7 +6691,7 @@ bool GlobalAi::IsInstanced(const GameCore::Game::IInstance * pkGame) {
 }
 
 // XP2 pending 0x2118e40
-const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GlobalAi::GetGovernorModifierAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGovernorModifierAnalyzers() const {
     /* XP2 assembly
     0x2118e40: lea    rax,[rdi+0x2d38]
     0x2118e47: ret
@@ -6700,7 +6700,7 @@ const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, T
 }
 
 // XP2 pending 0x2118f90
-const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GlobalAi::GetGovernorPromotionModifierAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGovernorPromotionModifierAnalyzers() const {
     /* XP2 assembly
     0x2118f90: lea    rax,[rdi+0x2d50]
     0x2118f97: ret
@@ -6817,7 +6817,7 @@ const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, T
 }
 
 // XP2 pending 0x2127d20
-const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GlobalAi::GetCommemorationModifierAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetCommemorationModifierAnalyzers() const {
     /* XP2 assembly
     0x2127d20: lea    rax,[rdi+0x2cd8]
     0x2127d27: ret
@@ -6940,7 +6940,7 @@ bool GlobalAi::IsInitialized() const {
 }
 
 // XP2 pending 0x21d5230
-const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GlobalAi::GetBuildingModifierAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetBuildingModifierAnalyzers() const {
     /* XP2 assembly
     0x21d5230: lea    rax,[rdi+0x2cc0]
     0x21d5237: ret
@@ -6949,7 +6949,7 @@ const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, T
 }
 
 // XP2 pending 0x21d5700
-const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GlobalAi::GetDistrictModifierAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetDistrictModifierAnalyzers() const {
     /* XP2 assembly
     0x21d5700: lea    rax,[rdi+0x2d20]
     0x21d5707: ret
@@ -6958,7 +6958,7 @@ const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, T
 }
 
 // XP2 pending 0x21d5d60
-const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GlobalAi::GetImprovementModifierAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetImprovementModifierAnalyzers() const {
     /* XP2 assembly
     0x21d5d60: lea    rax,[rdi+0x2d68]
     0x21d5d67: ret
@@ -6967,7 +6967,7 @@ const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, T
 }
 
 // XP2 pending 0x21d6210
-const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GlobalAi::GetCongressResolutionOptionOneModifierAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetCongressResolutionOptionOneModifierAnalyzers() const {
     /* XP2 assembly
     0x21d6210: lea    rax,[rdi+0x2cf0]
     0x21d6217: ret
@@ -6976,7 +6976,7 @@ const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, T
 }
 
 // XP2 pending 0x21d6220
-const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GlobalAi::GetCongressResolutionOptionTwoModifierAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetCongressResolutionOptionTwoModifierAnalyzers() const {
     /* XP2 assembly
     0x21d6220: lea    rax,[rdi+0x2d08]
     0x21d6227: ret
@@ -6985,7 +6985,7 @@ const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, T
 }
 
 // XP2 pending 0x21d6310
-const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GlobalAi::GetPolicyModifierAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetPolicyModifierAnalyzers() const {
     /* XP2 assembly
     0x21d6310: lea    rax,[rdi+0x2d98]
     0x21d6317: ret
@@ -6994,7 +6994,7 @@ const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, T
 }
 
 // XP2 pending 0x21d63b0
-const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GlobalAi::GetUnitAbilityModifierAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetUnitAbilityModifierAnalyzers() const {
     /* XP2 assembly
     0x21d63b0: lea    rax,[rdi+0x2dc8]
     0x21d63b7: ret

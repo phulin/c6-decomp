@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -28,8 +29,8 @@ private:
     xp2::Type<"GameCore::Player::CityID"> m_moveFromCity;  // 0x28
     GameCore::GreatWorkListIndex m_neededGreatWork;  // 0x30
     int m_destinationSlot;  // 0x34
-    xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> m_ownedGreatWorks;  // 0x38
-    xp2::Type<"Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1, 0> >"> m_greatWorksInBuilding;  // 0x50
+    std::vector<unsigned int> m_ownedGreatWorks;  // 0x38
+    std::vector<GameCore::GreatWorkListIndex> m_greatWorksInBuilding;  // 0x50
     bool m_isInvalid;  // 0x68
 };
 

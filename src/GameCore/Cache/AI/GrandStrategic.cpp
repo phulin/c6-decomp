@@ -240,7 +240,7 @@ void GrandStrategic::Update(const GameCore::Cache::AiGrandStrategic::EventStream
 }
 
 // XP2 pending 0x276eed0
-const xp2::Type<"Types::Vector<GameCore::AI::SettleScoreInformation, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::GetRecommendedSettlingScores() const {
+const std::vector<GameCore::AI::SettleScoreInformation> & GrandStrategic::GetRecommendedSettlingScores() const {
     /* XP2 assembly
     0x276eed0: lea    rax,[rdi+0x20]
     0x276eed4: ret
@@ -249,7 +249,7 @@ const xp2::Type<"Types::Vector<GameCore::AI::SettleScoreInformation, Types::Line
 }
 
 // XP2 pending 0x276eee0
-const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::GetRecommendedSettlingSpots() const {
+const std::vector<int> & GrandStrategic::GetRecommendedSettlingSpots() const {
     /* XP2 assembly
     0x276eee0: lea    rax,[rdi+0x8]
     0x276eee4: ret
@@ -258,7 +258,7 @@ const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & Gran
 }
 
 // XP2 pending 0x276ef20
-const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::GetRecommendedCivicScores() const {
+const std::vector<int> & GrandStrategic::GetRecommendedCivicScores() const {
     /* XP2 assembly
     0x276ef20: sub    rdi,0xffffffffffffff80
     0x276ef24: mov    rax,rdi
@@ -268,7 +268,7 @@ const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & Gran
 }
 
 // XP2 pending 0x276ef30
-const xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::GetRecommendedCivics() const {
+const std::vector<unsigned int> & GrandStrategic::GetRecommendedCivics() const {
     /* XP2 assembly
     0x276ef30: lea    rax,[rdi+0x68]
     0x276ef34: ret
@@ -277,7 +277,7 @@ const xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >
 }
 
 // XP2 pending 0x276ef40
-const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::GetRecommendedTechScores() const {
+const std::vector<int> & GrandStrategic::GetRecommendedTechScores() const {
     /* XP2 assembly
     0x276ef40: lea    rax,[rdi+0x50]
     0x276ef44: ret
@@ -286,7 +286,7 @@ const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & Gran
 }
 
 // XP2 pending 0x276ef50
-const xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::GetRecommendedTechs() const {
+const std::vector<unsigned int> & GrandStrategic::GetRecommendedTechs() const {
     /* XP2 assembly
     0x276ef50: lea    rax,[rdi+0x38]
     0x276ef54: ret

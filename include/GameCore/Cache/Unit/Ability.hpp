@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::Cache::Unit {
 
@@ -8,7 +9,7 @@ class Ability {
 public:
     // XP2 declaration 0x27afa10
     // DWARF: const Types::Vector<GameCore::UnitAbilityTypes, Types::LinearAlloc::Default<1, 0> > & GetAbilities() const;
-    const xp2::Type<"Types::Vector<GameCore::UnitAbilityTypes, Types::LinearAlloc::Default<1, 0> >"> & GetAbilities() const;
+    const std::vector<GameCore::UnitAbilityTypes> & GetAbilities() const;
     // XP2 declaration 0x27f4600
     ~Ability();
     // XP2 declaration 0x27fb030

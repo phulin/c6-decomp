@@ -31,7 +31,7 @@ String::Basic ResolutionReligionTarget::GetTargetStringForUI() const {
 }
 
 // XP2 pending 0x2c58ca0
-void ResolutionReligionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output) const {
+void ResolutionReligionTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
     /* XP2 assembly
     0x2c58ca0: push   rbp
     0x2c58ca1: push   r15
@@ -96,7 +96,7 @@ void ResolutionReligionTarget::GetPossibleResolutionTargetStrings(GameCore::Play
 }
 
 // XP2 pending 0x2c58d60
-void ResolutionReligionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output) const {
+void ResolutionReligionTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
     /* XP2 assembly
     0x2c58d60: push   rbp
     0x2c58d61: push   r15
@@ -161,7 +161,7 @@ void ResolutionReligionTarget::GetPossibleResolutionTargetStringsForUI(GameCore:
 }
 
 // XP2 pending 0x2c58fd0
-void ResolutionReligionTarget::GetChosenTargetNames(xp2::Type<"Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64>"> & output) const {
+void ResolutionReligionTarget::GetChosenTargetNames(std::array<std::string, 64> & output) const {
     /* XP2 assembly
     0x2c58fd0: push   rbp
     0x2c58fd1: push   r15

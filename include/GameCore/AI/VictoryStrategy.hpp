@@ -2,6 +2,9 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "c6/fixed_point.hpp"
+#include <EASTL/vector.h>
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -56,14 +59,14 @@ private:
     xp2::Type<"const int"> AI_VICTORY_STRATEGIES;
     xp2::Type<"const int"> MIN_TIME_IN_STRATEGY;
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0x28
-    xp2::Type<"Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >"> m_pursuingStrategies;  // 0x30
-    xp2::Type<"Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >"> m_forbiddenStrategies;  // 0x48
-    xp2::Type<"Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >"> m_mustChangeState;  // 0x60
-    xp2::Type<"Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >"> m_meetsExclusiveCondition;  // 0x78
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_nextTurnChangeAllowed;  // 0x90
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_extraStrategyConditions;  // 0xa8
-    xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> m_pseudoYieldPriorities;  // 0xc0
-    xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> m_yieldPriorities;  // 0xd8
+    eastl::vector<bool> m_pursuingStrategies;  // 0x30
+    eastl::vector<bool> m_forbiddenStrategies;  // 0x48
+    eastl::vector<bool> m_mustChangeState;  // 0x60
+    eastl::vector<bool> m_meetsExclusiveCondition;  // 0x78
+    std::vector<int> m_nextTurnChangeAllowed;  // 0x90
+    std::vector<int> m_extraStrategyConditions;  // 0xa8
+    std::vector<c6::FixedPointT<8>> m_pseudoYieldPriorities;  // 0xc0
+    std::vector<c6::FixedPointT<8>> m_yieldPriorities;  // 0xd8
     bool m_isDone;  // 0xf0
 };
 

@@ -3,7 +3,7 @@
 namespace GameCore::AI::BehaviorTree {
 
 // XP2 pending 0x26e2380
-xp2::Type<"GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, Types::LinearAlloc::Default<1, 0> > >"> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, Types::LinearAlloc::Default<1, 0> >">) {
+SharedData<PriorityList<GameCore::UnitTypes>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, Types::LinearAlloc::Default<1, 0> >">) {
     /* XP2 assembly
     0x26e2380: mov    eax,esi
     0x26e2382: shl    rax,0x4
@@ -15,7 +15,7 @@ xp2::Type<"GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::Be
 }
 
 // XP2 pending 0x26e2460
-xp2::Type<"GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> > >"> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> >">) {
+SharedData<PriorityList<GameCore::TechTypes>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> >">) {
     /* XP2 assembly
     0x26e2460: mov    eax,esi
     0x26e2462: shl    rax,0x4
@@ -27,7 +27,7 @@ xp2::Type<"GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::Be
 }
 
 // XP2 pending 0x26e2540
-xp2::Type<"GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::BuildingTypes>, Types::LinearAlloc::Default<1, 0> > >"> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::BuildingTypes>, Types::LinearAlloc::Default<1, 0> >">) {
+SharedData<PriorityList<GameCore::BuildingTypes>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::BuildingTypes>, Types::LinearAlloc::Default<1, 0> >">) {
     /* XP2 assembly
     0x26e2540: mov    eax,esi
     0x26e2542: shl    rax,0x4
@@ -87,7 +87,7 @@ xp2::Type<"GameCore::AI::BehaviorTree::SharedData<String::BasicT<String::BasicSt
 }
 
 // XP2 pending 0x26e29a0
-xp2::Type<"GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::ImprovementTypes>, Types::LinearAlloc::Default<1, 0> > >"> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::ImprovementTypes>, Types::LinearAlloc::Default<1, 0> >">) {
+SharedData<PriorityList<GameCore::ImprovementTypes>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::ImprovementTypes>, Types::LinearAlloc::Default<1, 0> >">) {
     /* XP2 assembly
     0x26e29a0: mov    eax,esi
     0x26e29a2: shl    rax,0x4
@@ -99,7 +99,7 @@ xp2::Type<"GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::Be
 }
 
 // XP2 pending 0x26e2a80
-xp2::Type<"GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<unsigned int>, Types::LinearAlloc::Default<1, 0> > >"> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<unsigned int>, Types::LinearAlloc::Default<1, 0> >">) {
+SharedData<PriorityList<unsigned int>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<unsigned int>, Types::LinearAlloc::Default<1, 0> >">) {
     /* XP2 assembly
     0x26e2a80: mov    eax,esi
     0x26e2a82: shl    rax,0x4
@@ -123,7 +123,7 @@ xp2::Type<"GameCore::AI::BehaviorTree::SharedData<FixedPointT<8> >"> & NodeDefin
 }
 
 // XP2 pending 0x26e2c40
-xp2::Type<"GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::DistrictTypes>, Types::LinearAlloc::Default<1, 0> > >"> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::DistrictTypes>, Types::LinearAlloc::Default<1, 0> >">) {
+SharedData<PriorityList<GameCore::DistrictTypes>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::DistrictTypes>, Types::LinearAlloc::Default<1, 0> >">) {
     /* XP2 assembly
     0x26e2c40: mov    eax,esi
     0x26e2c42: shl    rax,0x4
@@ -135,7 +135,7 @@ xp2::Type<"GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::Be
 }
 
 // XP2 pending 0x26e2d20
-xp2::Type<"GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> > >"> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> >">) {
+SharedData<PriorityList<GameCore::CivicTypes>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> >">) {
     /* XP2 assembly
     0x26e2d20: mov    eax,esi
     0x26e2d22: shl    rax,0x4

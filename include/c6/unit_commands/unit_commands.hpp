@@ -15,6 +15,7 @@
 #include <span>
 #include <string_view>
 #include <vector>
+#include <string>
 
 namespace c6 {
 class Processor;
@@ -416,7 +417,7 @@ public:
     static ::xp2::Type<"Localization::String"> GetCommandHelpText(GameCore::Unit::Commands::Types::TypeHash eCommand, GameCore::PlayerTypes ePlayer, GameCore::Cache::Unit::Instance * pkUnit);
     // XP2 declaration 0x2806730
     // DWARF: static void GetUnitAbilitySummaries(GameCore::UnitAbilityTypes eAbilityType, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & OutAbilitySummaries);
-    static void GetUnitAbilitySummaries(GameCore::UnitAbilityTypes eAbilityType, ::xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & OutAbilitySummaries);
+    static void GetUnitAbilitySummaries(GameCore::UnitAbilityTypes eAbilityType, std::vector<std::string> & OutAbilitySummaries);
     // XP2 declaration 0x28068c0
     static const char * GetTypeName(GameCore::UnitTypes eType);
     // XP2 declaration 0x28068d0

@@ -7,6 +7,7 @@
 #include "c6/eras/eras.hpp"
 #include "c6/skip_turn/skip_turn.hpp"
 #include "c6/requirements/requirements.hpp"
+#include <vector>
 
 namespace c6::deals { struct Instance; struct Item; }
 namespace c6::combat { struct ProposedCombat; struct MeleeUnit; }
@@ -266,7 +267,7 @@ public:
     void CheckNuclearStart(const GameCore::Player::Instance * pTarget, const GameCore::PlotCoord &, const GameCore::Definition::EmergencyAllianceReference & kEmergency);
     // XP2 declaration 0x29319a0
     // DWARF: void GetLowestLoyaltyCities(Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & sortedCities, uint numCities, GameCore::PlayerTypes ePlayer) const;
-    void GetLowestLoyaltyCities(::xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & sortedCities, unsigned int numCities, GameCore::PlayerTypes ePlayer) const;
+    void GetLowestLoyaltyCities(std::vector<unsigned int> & sortedCities, unsigned int numCities, GameCore::PlayerTypes ePlayer) const;
 };
 
 } // namespace c6::emergency

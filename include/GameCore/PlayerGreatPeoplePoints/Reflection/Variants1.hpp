@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/fixed_point.hpp"
+#include <vector>
 
 namespace GameCore::PlayerGreatPeoplePoints::Reflection {
 
@@ -13,8 +15,8 @@ public:
     // XP2 declaration 0x27db000
     GameCore::PlayerGreatPeoplePoints::Reflection::Variants1 & operator=(const GameCore::PlayerGreatPeoplePoints::Reflection::Variants1 &);
 private:
-    xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> m_axPointsTotal;  // 0x0
-    xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> m_axPointsPerTurn;  // 0x18
+    std::vector<c6::FixedPointT<8>> m_axPointsTotal;  // 0x0
+    std::vector<c6::FixedPointT<8>> m_axPointsPerTurn;  // 0x18
 };
 
 } // namespace GameCore::PlayerGreatPeoplePoints::Reflection

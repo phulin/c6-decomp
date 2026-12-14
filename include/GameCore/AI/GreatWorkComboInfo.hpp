@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -26,11 +27,11 @@ public:
     GameCore::AI::GreatWorkComboInfo & operator=(GameCore::AI::GreatWorkComboInfo &&);
 private:
     int Index;  // 0x0
-    xp2::Type<"Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1, 0> >"> GreatWorkListIndices;  // 0x8
-    xp2::Type<"Types::Vector<GameCore::GreatWorkObjectTypes, Types::LinearAlloc::Default<1, 0> >"> ObjectTypes;  // 0x20
-    xp2::Type<"Types::Vector<GameCore::GreatPersonIndividualTypes, Types::LinearAlloc::Default<1, 0> >"> Creators;  // 0x38
-    xp2::Type<"Types::Vector<GameCore::EraTypes, Types::LinearAlloc::Default<1, 0> >"> Eras;  // 0x50
-    xp2::Type<"Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >"> Civilizations;  // 0x68
+    std::vector<GameCore::GreatWorkListIndex> GreatWorkListIndices;  // 0x8
+    std::vector<GameCore::GreatWorkObjectTypes> ObjectTypes;  // 0x20
+    std::vector<GameCore::GreatPersonIndividualTypes> Creators;  // 0x38
+    std::vector<GameCore::EraTypes> Eras;  // 0x50
+    std::vector<GameCore::PlayerTypes> Civilizations;  // 0x68
     int Building;  // 0x80
     int OriginalSlot;  // 0x84
     bool ThemedByCreator;  // 0x88

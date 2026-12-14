@@ -1960,7 +1960,7 @@ void CityPlotEvaluation::Initialize(const GameCore::City::Instance * city, int p
 }
 
 // XP2 pending 0x1fd5a60
-void CityPlotEvaluation::FindNeighbors(const xp2::Type<"Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1, 0> >"> & evaluators) {
+void CityPlotEvaluation::FindNeighbors(const std::vector<GameCore::AI::CityPlotEvaluation> & evaluators) {
     /* XP2 assembly
     0x1fd5a60: push   r15
     0x1fd5a62: push   r14

@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/AI/GreatWorkCollectionAnalysis.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -12,7 +14,7 @@ public:
     // XP2 declaration 0x203bca0
     virtual ~GreatWorkAnalyzer();
 private:
-    xp2::Type<"Types::Vector<GameCore::AI::GreatWorkCollectionAnalysis, Types::LinearAlloc::Default<1, 0> >"> * m_analyzers;  // 0x28
+    std::vector<GameCore::AI::GreatWorkCollectionAnalysis> * m_analyzers;  // 0x28
     bool m_isUpdated;  // 0x30
 };
 

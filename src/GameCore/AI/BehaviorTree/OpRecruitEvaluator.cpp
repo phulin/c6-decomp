@@ -32,7 +32,7 @@ OpRecruitEvaluator::OpRecruitEvaluator(GameCore::AI::Operation::Operation & op, 
 }
 
 // XP2 pending 0x2702ee0
-bool OpRecruitEvaluator::ChooseUnitsFrom(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & availableUnits) {
+bool OpRecruitEvaluator::ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits) {
     /* XP2 assembly
     0x2702ee0: mov    rax,QWORD PTR [rdi+0x8]
     0x2702ee4: mov    ecx,DWORD PTR [rdi+0x14]

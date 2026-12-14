@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -39,7 +40,7 @@ public:
     // DWARF: GameCore::AI::MoveList::iterator end();
     xp2::Type<"GameCore::AI::MoveList::iterator"> end();
 private:
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_baseMoves;  // 0x0
+    std::vector<int> m_baseMoves;  // 0x0
     xp2::Type<"GameCore::AI::MoveList::MoveTypeList"> m_moves;  // 0x18
 };
 

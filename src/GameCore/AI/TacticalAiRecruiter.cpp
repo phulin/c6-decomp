@@ -18,7 +18,7 @@ TacticalAiRecruiter::TacticalAiRecruiter() {
 }
 
 // XP2 pending 0x21a3d10
-bool TacticalAiRecruiter::ChooseUnitsFrom(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & availableUnits) {
+bool TacticalAiRecruiter::ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits) {
     /* XP2 assembly
     0x21a3d10: push   r15
     0x21a3d12: push   r14

@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -22,7 +23,7 @@ public:
     void Evaluate();
     // XP2 declaration 0x2184770
     // DWARF: void CalculateFullValue(const Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1, 0> > & techAnalysis, bool isFavored);
-    void CalculateFullValue(const xp2::Type<"Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1, 0> >"> & techAnalysis, bool isFavored);
+    void CalculateFullValue(const std::vector<GameCore::AI::TechTreeAnalysis> & techAnalysis, bool isFavored);
     // XP2 declaration 0x2189d00
     GameCore::TechTypes GoalTech() const;
     // XP2 declaration 0x2189d20
@@ -63,8 +64,8 @@ private:
     bool m_isLeaf;  // 0x1a
     bool m_isRepeatable;  // 0x1b
     int m_turnsToResearch;  // 0x1c
-    xp2::Type<"Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1, 0> >"> m_units;  // 0x20
-    xp2::Type<"Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0> >"> m_buildings;  // 0x38
+    std::vector<GameCore::UnitTypes> m_units;  // 0x20
+    std::vector<GameCore::BuildingTypes> m_buildings;  // 0x38
 };
 
 } // namespace GameCore::AI

@@ -22,7 +22,7 @@ bool Research::HasAnalyzedTechTree() const {
 }
 
 // XP2 pending 0x210ce40
-xp2::Type<"Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >"> & Research::EditFavoredTechs() {
+eastl::vector<bool> & Research::EditFavoredTechs() {
     /* XP2 assembly
     0x210ce40: push   rax
     0x210ce41: add    rdi,0x260
@@ -2066,7 +2066,7 @@ void Research::UpdateTreeSearchInfo() {
 }
 
 // XP2 pending 0x21867e0
-void Research::GetBestTechsToResearch(unsigned int numTechs, GameCore::FixedPoint minScore, xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & techs, xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & scores) const {
+void Research::GetBestTechsToResearch(unsigned int numTechs, GameCore::FixedPoint minScore, std::vector<unsigned int> & techs, std::vector<int> & scores) const {
     /* XP2 assembly
     0x21867e0: push   rbp
     0x21867e1: push   r15
@@ -2904,7 +2904,7 @@ void Research::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
 }
 
 // XP2 pending 0x2189660
-const xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & Research::GetTechModifierAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & Research::GetTechModifierAnalyzers() const {
     /* XP2 assembly
     0x2189660: lea    rax,[rdi+0x2a8]
     0x2189667: ret

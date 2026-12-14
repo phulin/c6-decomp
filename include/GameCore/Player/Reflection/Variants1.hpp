@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::Player::Reflection {
 
@@ -29,8 +30,8 @@ private:
     bool m_bDynamicTurnsSimultaneousMode;  // 0x12
     bool m_bIsSimultaneousTurns;  // 0x13
     bool m_bIsHuman;  // 0x14
-    xp2::Type<"Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1, 0> >"> m_aeAgendas;  // 0x18
-    xp2::Type<"Types::Vector<GameCore::DiplomaticVisibilityTypes, Types::LinearAlloc::Default<1, 0> >"> m_aeAgendaVisibilities;  // 0x30
+    std::vector<GameCore::AgendaTypes> m_aeAgendas;  // 0x18
+    std::vector<GameCore::DiplomaticVisibilityTypes> m_aeAgendaVisibilities;  // 0x30
 };
 
 } // namespace GameCore::Player::Reflection

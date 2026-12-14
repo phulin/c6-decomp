@@ -34,7 +34,7 @@ NavalEscortEvaluator::NavalEscortEvaluator(unsigned int numNeeded, const GameCor
 }
 
 // XP2 pending 0x2702f30
-bool NavalEscortEvaluator::ChooseUnitsFrom(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & availableUnits) {
+bool NavalEscortEvaluator::ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits) {
     /* XP2 assembly
     0x2702f30: push   rbp
     0x2702f31: push   r15

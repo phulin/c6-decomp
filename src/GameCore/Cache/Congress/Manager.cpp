@@ -243,7 +243,7 @@ const xp2::Type<"GameCore::Cache::Congress::Manager::Values"> & Manager::GetCach
 }
 
 // XP2 pending 0x280b8a0
-GameCore::TurnSegmentTypes Manager::GetResolutions(xp2::Type<"Types::Vector<GameCore::ResolutionTypes, Types::LinearAlloc::Default<1, 0> >"> & outputGuys, GameCore::PlayerTypes whichPlayer) const {
+GameCore::TurnSegmentTypes Manager::GetResolutions(std::vector<GameCore::ResolutionTypes> & outputGuys, GameCore::PlayerTypes whichPlayer) const {
     /* XP2 assembly
     0x280b8a0: push   rbp
     0x280b8a1: push   r15
@@ -327,7 +327,7 @@ GameCore::TurnSegmentTypes Manager::GetResolutions(xp2::Type<"Types::Vector<Game
 }
 
 // XP2 pending 0x280b9b0
-int Manager::GetMaxVotesandFavorArray(GameCore::PlayerTypes tPlayer, xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & outputCosts) const {
+int Manager::GetMaxVotesandFavorArray(GameCore::PlayerTypes tPlayer, std::vector<int> & outputCosts) const {
     /* XP2 assembly
     0x280b9b0: push   rbp
     0x280b9b1: push   r15
@@ -383,7 +383,7 @@ int Manager::GetMaxVotesandFavorArray(GameCore::PlayerTypes tPlayer, xp2::Type<"
 }
 
 // XP2 pending 0x280ba50
-xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> Manager::GetPossibleResolutionTargets(GameCore::PlayerTypes ePlayer, GameCore::ResolutionTypes eRes) const {
+std::vector<std::string> Manager::GetPossibleResolutionTargets(GameCore::PlayerTypes ePlayer, GameCore::ResolutionTypes eRes) const {
     /* XP2 assembly
     0x280ba50: push   rbp
     0x280ba51: push   r14
@@ -413,7 +413,7 @@ xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types:
 }
 
 // XP2 pending 0x280baa0
-xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> Manager::GetPossibleResolutionTargetsForUI(GameCore::PlayerTypes ePlayer, GameCore::ResolutionTypes eRes) const {
+std::vector<std::string> Manager::GetPossibleResolutionTargetsForUI(GameCore::PlayerTypes ePlayer, GameCore::ResolutionTypes eRes) const {
     /* XP2 assembly
     0x280baa0: push   rbp
     0x280baa1: push   r14
@@ -443,7 +443,7 @@ xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types:
 }
 
 // XP2 pending 0x280baf0
-xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> Manager::GetResolutionSummary(GameCore::ResolutionTypes inputType, bool bOld) const {
+std::vector<std::string> Manager::GetResolutionSummary(GameCore::ResolutionTypes inputType, bool bOld) const {
     /* XP2 assembly
     0x280baf0: push   rbp
     0x280baf1: push   r15
@@ -671,7 +671,7 @@ GameCore::PlayerTypes Manager::GetResolutionWinningPlayer(GameCore::ResolutionTy
 }
 
 // XP2 pending 0x280be10
-GameCore::TurnSegmentTypes Manager::GetDiscussions(xp2::Type<"Types::Vector<GameCore::DiscussionTypes, Types::LinearAlloc::Default<1, 0> >"> & outputGuys, xp2::Type<"Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >"> & outputSenders, xp2::Type<"Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >"> & outputTargets, GameCore::PlayerTypes whichPlayer, xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & iExtraInfo, bool bWantToPropose) const {
+GameCore::TurnSegmentTypes Manager::GetDiscussions(std::vector<GameCore::DiscussionTypes> & outputGuys, std::vector<GameCore::PlayerTypes> & outputSenders, std::vector<GameCore::PlayerTypes> & outputTargets, GameCore::PlayerTypes whichPlayer, std::vector<int> & iExtraInfo, bool bWantToPropose) const {
     /* XP2 assembly
     0x280be10: push   rbp
     0x280be11: push   r15
@@ -1013,7 +1013,7 @@ bool Manager::AreResolutionsNew() const {
 }
 
 // XP2 pending 0x280c2c0
-void Manager::GetReviewItems(xp2::Type<"Types::Vector<GameCore::DiscussionTypes, Types::LinearAlloc::Default<1, 0> >"> & vOutputDiscussions, xp2::Type<"Types::Vector<GameCore::Cache::Congress::Manager::ReviewItemReturn, Types::LinearAlloc::Default<1, 0> >"> & vDiscussionData, xp2::Type<"Types::Vector<GameCore::ResolutionTypes, Types::LinearAlloc::Default<1, 0> >"> & vOutputResolutions, xp2::Type<"Types::Vector<GameCore::Cache::Congress::Manager::ReviewItemReturn, Types::LinearAlloc::Default<1, 0> >"> & vResolutionsData) const {
+void Manager::GetReviewItems(std::vector<GameCore::DiscussionTypes> & vOutputDiscussions, std::vector<GameCore::Cache::Congress::Manager::ReviewItemReturn> & vDiscussionData, std::vector<GameCore::ResolutionTypes> & vOutputResolutions, std::vector<GameCore::Cache::Congress::Manager::ReviewItemReturn> & vResolutionsData) const {
     /* XP2 assembly
     0x280c2c0: push   rbp
     0x280c2c1: push   r15
@@ -1601,7 +1601,7 @@ int Manager::GetTurnsUntilSpecialMeeting() const {
 }
 
 // XP2 pending 0x280cba0
-void Manager::GetResolutionFavored(GameCore::ResolutionTypes eRes, xp2::Type<"Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >"> & vFavoredPlayers, xp2::Type<"Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >"> & vDisfavoredPlayers) const {
+void Manager::GetResolutionFavored(GameCore::ResolutionTypes eRes, std::vector<GameCore::PlayerTypes> & vFavoredPlayers, std::vector<GameCore::PlayerTypes> & vDisfavoredPlayers) const {
     /* XP2 assembly
     0x280cba0: push   rbp
     0x280cba1: push   r15

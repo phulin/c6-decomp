@@ -20,7 +20,7 @@ CivicAnalyzer::CivicAnalyzer() {
 }
 
 // XP2 pending 0x202b4c0
-void CivicAnalyzer::Initialize(xp2::Type<"Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1, 0> >"> & analyzers) {
+void CivicAnalyzer::Initialize(std::vector<GameCore::AI::CivicAnalysis> & analyzers) {
     /* XP2 assembly
     0x202b4c0: mov    QWORD PTR [rdi+0x28],rsi
     0x202b4c4: ret

@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -38,9 +39,9 @@ private:
     bool HasFreshWater;  // 0x81
     bool IsValid;  // 0x82
     int NewResourcesInInnerRing;  // 0x84
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> NumResourcesInnerRing;  // 0x88
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> NumResources;  // 0xa0
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> NumFeatures;  // 0xb8
+    std::vector<int> NumResourcesInnerRing;  // 0x88
+    std::vector<int> NumResources;  // 0xa0
+    std::vector<int> NumFeatures;  // 0xb8
     GameCore::FixedPoint PlotScore;  // 0xd0
 };
 

@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x242b860
-xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> WMDs::GetWMDs() const {
+std::vector<int> WMDs::GetWMDs() const {
     /* XP2 assembly
     0x242b860: push   rbx
     0x242b861: mov    rbx,rdi

@@ -29,7 +29,7 @@ TechAnalyzer::TechAnalyzer() {
 }
 
 // XP2 pending 0x2184a00
-void TechAnalyzer::Initialize(xp2::Type<"Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1, 0> >"> & analyzers) {
+void TechAnalyzer::Initialize(std::vector<GameCore::AI::TechTreeAnalysis> & analyzers) {
     /* XP2 assembly
     0x2184a00: mov    QWORD PTR [rdi+0x28],rsi
     0x2184a04: ret

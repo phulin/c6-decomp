@@ -6051,7 +6051,7 @@ void Homeland::ExecuteCurrentMoves() {
 }
 
 // XP2 pending 0x213a5d0
-GameCore::PlotCoord Homeland::FindExplorationPoint(const GameCore::Unit::Instance * unit, unsigned int moveFlags, const GameCore::Player::Instance & unitOwner, xp2::Type<"Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> >"> & forbiddenLocations, bool isFirstExploreMove, GameCore::Interfaces::ILogFile1 * log) {
+GameCore::PlotCoord Homeland::FindExplorationPoint(const GameCore::Unit::Instance * unit, unsigned int moveFlags, const GameCore::Player::Instance & unitOwner, std::vector<c6::PlotCoord> & forbiddenLocations, bool isFirstExploreMove, GameCore::Interfaces::ILogFile1 * log) {
     /* XP2 assembly
     0x213a5d0: push   rbp
     0x213a5d1: push   r15
@@ -7666,7 +7666,7 @@ const GameCore::Map::Plot::Instance * Homeland::GetClosestUnrevealedPlotInArea(c
 }
 
 // XP2 pending 0x213be90
-void Homeland::MoveToSafestPoint(GameCore::Unit::Instance * unit, xp2::Type<"Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> >"> & usedSafeyPoints) {
+void Homeland::MoveToSafestPoint(GameCore::Unit::Instance * unit, std::vector<c6::PlotCoord> & usedSafeyPoints) {
     /* XP2 assembly
     0x213be90: push   rbp
     0x213be91: push   r15

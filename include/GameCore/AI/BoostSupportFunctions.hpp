@@ -4,6 +4,7 @@
 
 #include <EASTL/hash_map.h>
 #include <functional>
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -11,7 +12,7 @@ class BoostSupportFunctions {
 public:
     // XP2 declaration 0x1fc98e0
     // DWARF: void SetUpFunctions(Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1, 0> > & boosts);
-    void SetUpFunctions(xp2::Type<"Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1, 0> >"> & boosts);
+    void SetUpFunctions(std::vector<GameCore::AI::BoostSupport> & boosts);
     // XP2 declaration 0x1fca5c0
     BoostSupportFunctions();
     // XP2 declaration 0x1fca5f0

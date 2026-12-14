@@ -2,6 +2,8 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/AI/Operation/TeamDefinition.hpp"
+#include <vector>
 
 namespace GameCore::AI::Operation {
 
@@ -32,7 +34,7 @@ private:
     bool UpdateTeamPoints;  // 0x30
     String::Basic BehaviorTreeName;  // 0x38
     GameCore::AI::Control::ControlPriority Priority;  // 0x40
-    xp2::Type<"Types::Vector<GameCore::AI::Operation::TeamDefinition, Types::LinearAlloc::Default<1, 0> >"> Teams;  // 0x48
+    std::vector<GameCore::AI::Operation::TeamDefinition> Teams;  // 0x48
     int MaxDistInRegion;  // 0x60
     int MaxDistInArea;  // 0x64
     int MaxDistInWorld;  // 0x68

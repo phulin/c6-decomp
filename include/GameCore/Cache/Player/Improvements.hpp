@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::Cache::Player {
 
@@ -43,7 +44,7 @@ public:
     // XP2 declaration 0x27ddae0
     Values(const Improvements::Values &);
 private:
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_aiImprovements;  // 0x0
+    std::vector<int> m_aiImprovements;  // 0x0
 };
 
 } // namespace GameCore::Cache::Player

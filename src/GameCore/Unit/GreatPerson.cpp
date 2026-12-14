@@ -112,7 +112,7 @@ void GreatPerson::GetPassiveEffectText(String::Basic & sText) const {
 }
 
 // XP2 pending 0x2c1abf0
-void GreatPerson::GetActivationPlots(xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & plotIndices, int range) const {
+void GreatPerson::GetActivationPlots(std::vector<unsigned int> & plotIndices, int range) const {
     /* XP2 assembly
     0x2c1abf0: push   rbp
     0x2c1abf1: push   r15

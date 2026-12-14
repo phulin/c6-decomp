@@ -6,6 +6,13 @@
 #include "c6/auto_variable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/AI/CivicAnalysis.hpp"
+#include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/PolicyAnalysis.hpp"
+#include "GameCore/AI/ResolutionAnalysis.hpp"
+#include "GameCore/AI/RockBandAnalysis.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -53,7 +60,7 @@ public:
     void ChooseWorldCongressResolutionOptions(GameCore::Congress::Manager & congress);
     // XP2 declaration 0x202ecb0
     // DWARF: void GetBestCivicsToResearch(uint numCivics, GameCore::FixedPoint minScore, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & civics, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & scores) const;
-    void GetBestCivicsToResearch(unsigned int numCivics, GameCore::FixedPoint minScore, xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & civics, xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & scores) const;
+    void GetBestCivicsToResearch(unsigned int numCivics, GameCore::FixedPoint minScore, std::vector<unsigned int> & civics, std::vector<int> & scores) const;
     // XP2 declaration 0x202ef80
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
 private:
@@ -80,13 +87,13 @@ private:
 public:
     // XP2 declaration 0x2036750
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetPolicyAnalyzers() const;
-    const xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetPolicyAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetPolicyAnalyzers() const;
     // XP2 declaration 0x2036760
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetGovernmentAnalyzers() const;
-    const xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetGovernmentAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetGovernmentAnalyzers() const;
     // XP2 declaration 0x2036770
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetCivicAnalyzers() const;
-    const xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetCivicAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetCivicAnalyzers() const;
     // XP2 declaration 0x2036970
     bool IsResolutionFavored(GameCore::ResolutionTypes res) const;
     // XP2 declaration 0x2036990
@@ -99,13 +106,13 @@ public:
     bool HasAnalyzedCivicTree() const;
     // XP2 declaration 0x210e430
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredResolutions();
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & EditFavoredResolutions();
+    std::vector<int> & EditFavoredResolutions();
     // XP2 declaration 0x210e4c0
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredDiscussions();
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & EditFavoredDiscussions();
+    std::vector<int> & EditFavoredDiscussions();
     // XP2 declaration 0x213d030
     // DWARF: const Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1, 0> > & GetRockBandDestinations() const;
-    const xp2::Type<"Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1, 0> >"> & GetRockBandDestinations() const;
+    const std::vector<GameCore::AI::RockBandAnalysis> & GetRockBandDestinations() const;
     // XP2 declaration 0x21d5580
     GameCore::FixedPoint GetValueOfGovt(GameCore::GovernmentTypes govt) const;
     // XP2 declaration 0x21d5bc0
@@ -129,15 +136,15 @@ private:
     GameCore::Message::Handle m_emergencyEnded;  // 0x140
     ::c6::FAutoVariable<bool, GameCore::AI::CultureAi> m_doneOffTurn;  // 0x150
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CultureAi> m_priority;  // 0x168
-    xp2::Type<"FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_favoredCivics;  // 0x180
-    xp2::Type<"FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_favoredPolicies;  // 0x1a8
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_favoredResolutions;  // 0x1d0
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_favoredDiscussions;  // 0x1f8
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_managedContracts;  // 0x220
+    c6::FAutoVariable<eastl::vector<bool>, GameCore::AI::CultureAi> m_favoredCivics;  // 0x180
+    c6::FAutoVariable<eastl::vector<bool>, GameCore::AI::CultureAi> m_favoredPolicies;  // 0x1a8
+    c6::FAutoVariable<std::vector<int>, GameCore::AI::CultureAi> m_favoredResolutions;  // 0x1d0
+    c6::FAutoVariable<std::vector<int>, GameCore::AI::CultureAi> m_favoredDiscussions;  // 0x1f8
+    c6::FAutoVariable<std::vector<GameCore::AI::Control::Handle>, GameCore::AI::CultureAi> m_managedContracts;  // 0x220
     xp2::Type<"FAutoVariable<GameCore::AI::BoostManager, GameCore::AI::CultureAi>"> m_boostManager;  // 0x248
-    xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_congressPseudoYieldPreferences;  // 0x298
-    xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_pseudoYieldPreferences;  // 0x2c0
-    xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_bestSlotPolicyValues;  // 0x2e8
+    c6::FAutoVariable<std::vector<c6::FixedPointT<8>>, GameCore::AI::CultureAi> m_congressPseudoYieldPreferences;  // 0x298
+    c6::FAutoVariable<std::vector<c6::FixedPointT<8>>, GameCore::AI::CultureAi> m_pseudoYieldPreferences;  // 0x2c0
+    c6::FAutoVariable<std::vector<c6::FixedPointT<8>>, GameCore::AI::CultureAi> m_bestSlotPolicyValues;  // 0x2e8
     ::c6::FAutoVariable<eastl::vector<int>, GameCore::AI::CultureAi> m_nationalParkSpots;  // 0x310
     ::c6::FAutoVariable<int, GameCore::AI::CultureAi> m_numNaturalists;  // 0x340
     ::c6::FAutoVariable<bool, GameCore::AI::CultureAi> m_mustChangePolicies;  // 0x358
@@ -147,14 +154,14 @@ private:
     xp2::Type<"GameCore::AI::ResolutionAnalyzer"> m_threadedResolutionAnalyzer;  // 0x470
     xp2::Type<"GameCore::AI::RockBandAnalyzer"> m_threadedRockbandAnalyzer;  // 0x4a8
     bool m_changingGovernment;  // 0x4e0
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_civicAnalyzers;  // 0x4e8
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::PolicyAnalysis, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_policyAnalyzers;  // 0x510
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::ResolutionAnalysis, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_resolutionAnalyzers;  // 0x538
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_rockbandAnalyzers;  // 0x560
-    xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_govtValues;  // 0x588
-    xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> m_civicModifiers;  // 0x5b0
-    xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> m_governmentModifiers;  // 0x5c8
-    xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> m_policyModifiers;  // 0x5e0
+    c6::FAutoVariable<std::vector<GameCore::AI::CivicAnalysis>, GameCore::AI::CultureAi> m_civicAnalyzers;  // 0x4e8
+    c6::FAutoVariable<std::vector<GameCore::AI::PolicyAnalysis>, GameCore::AI::CultureAi> m_policyAnalyzers;  // 0x510
+    c6::FAutoVariable<std::vector<GameCore::AI::ResolutionAnalysis>, GameCore::AI::CultureAi> m_resolutionAnalyzers;  // 0x538
+    c6::FAutoVariable<std::vector<GameCore::AI::RockBandAnalysis>, GameCore::AI::CultureAi> m_rockbandAnalyzers;  // 0x560
+    c6::FAutoVariable<std::vector<c6::FixedPointT<8>>, GameCore::AI::CultureAi> m_govtValues;  // 0x588
+    std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> m_civicModifiers;  // 0x5b0
+    std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> m_governmentModifiers;  // 0x5c8
+    std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> m_policyModifiers;  // 0x5e0
 };
 
 } // namespace GameCore::AI

@@ -3,6 +3,7 @@
 #include "xp2/types.hpp"
 #include "GameCore/Interfaces/IUnit1.hpp"
 #include "GameCore/Interfaces/IUnit2.hpp"
+#include <vector>
 
 namespace GameCore::Exports {
 
@@ -59,12 +60,12 @@ public:
     virtual GameCore::Interfaces::IUnitExperience1 * GetExperience();
     // XP2 declaration 0x2c93a90
     // DWARF: virtual void GetPromotions(Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1, 0> > & aPromotions) const;
-    virtual void GetPromotions(xp2::Type<"Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1, 0> >"> & aPromotions) const;
+    virtual void GetPromotions(std::vector<GameCore::UnitPromotionTypes> & aPromotions) const;
     // XP2 declaration 0x2c93b20
     virtual int GetFormationUnitCount() const;
     // XP2 declaration 0x2c93b40
     // DWARF: virtual void GetAbilities(Types::Vector<GameCore::UnitAbilityTypes, Types::LinearAlloc::Default<1, 0> > & aAbilities) const;
-    virtual void GetAbilities(xp2::Type<"Types::Vector<GameCore::UnitAbilityTypes, Types::LinearAlloc::Default<1, 0> >"> & aAbilities) const;
+    virtual void GetAbilities(std::vector<GameCore::UnitAbilityTypes> & aAbilities) const;
     // XP2 declaration 0x2c93bc0
     virtual int GetFuelStrengthReductionModifier() const;
     // XP2 declaration 0x2c93be0

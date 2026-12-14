@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -34,7 +35,7 @@ public:
     bool IsReady() const;
     // XP2 declaration 0x21beea0
     // DWARF: GameCore::UnitTypes GetBestUnitWith(Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > desiredUnitTagHash, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > forbiddenUnitTagHash, GameCore::PlayerTypes enemy) const;
-    GameCore::UnitTypes GetBestUnitWith(xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> desiredUnitTagHash, xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> forbiddenUnitTagHash, GameCore::PlayerTypes enemy) const;
+    GameCore::UnitTypes GetBestUnitWith(std::vector<unsigned int> desiredUnitTagHash, std::vector<unsigned int> forbiddenUnitTagHash, GameCore::PlayerTypes enemy) const;
     // XP2 declaration 0x21bf4a0
     static bool HasUnitAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType);
     // XP2 declaration 0x21bf500
@@ -57,7 +58,7 @@ public:
     static GameCore::UnitAITypes DefaultUnitAi(GameCore::UnitTypes unit);
     // XP2 declaration 0x21bfd00
     // DWARF: bool HasUnitTagHashes(GameCore::UnitTypes unit, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > desiredUnitTagHash, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > forbiddenUnitTagHash);
-    bool HasUnitTagHashes(GameCore::UnitTypes unit, xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> desiredUnitTagHash, xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> forbiddenUnitTagHash);
+    bool HasUnitTagHashes(GameCore::UnitTypes unit, std::vector<unsigned int> desiredUnitTagHash, std::vector<unsigned int> forbiddenUnitTagHash);
 protected:
     // XP2 declaration 0x21c0030
     virtual void Init(int numFlavors);

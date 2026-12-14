@@ -2,6 +2,9 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "c6/fixed_point.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -33,8 +36,8 @@ public:
 private:
     const GameCore::Player::Instance * m_player;  // 0x0
     GameCore::GovernorTypes m_governor;  // 0x8
-    xp2::Type<"Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1, 0> >"> m_cityIds;  // 0x10
-    xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> m_values;  // 0x28
+    std::vector<GameCore::Player::CityID> m_cityIds;  // 0x10
+    std::vector<c6::FixedPointT<8>> m_values;  // 0x28
 };
 
 } // namespace GameCore::AI

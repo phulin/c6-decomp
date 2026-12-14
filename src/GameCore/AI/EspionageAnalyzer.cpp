@@ -21,7 +21,7 @@ EspionageAnalyzer::EspionageAnalyzer() {
 }
 
 // XP2 pending 0x20b0170
-void EspionageAnalyzer::Initialize(xp2::Type<"Types::Vector<GameCore::AI::EspionageCityAnalysis, Types::LinearAlloc::Default<1, 0> >"> & analyzers, GameCore::PlayerTypes playerId) {
+void EspionageAnalyzer::Initialize(std::vector<GameCore::AI::EspionageCityAnalysis> & analyzers, GameCore::PlayerTypes playerId) {
     /* XP2 assembly
     0x20b0170: mov    QWORD PTR [rdi+0x28],rsi
     0x20b0174: mov    DWORD PTR [rdi+0x30],edx

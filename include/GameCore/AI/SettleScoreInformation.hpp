@@ -1,6 +1,9 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <EASTL/vector.h>
+#include <string>
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -17,9 +20,9 @@ public:
 private:
     int PlotIndex;  // 0x0
     GameCore::FixedPoint Score;  // 0x4
-    xp2::Type<"Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >"> IsGoodReason;  // 0x8
-    xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> Title;  // 0x20
-    xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> Explanation;  // 0x38
+    eastl::vector<bool> IsGoodReason;  // 0x8
+    std::vector<std::string> Title;  // 0x20
+    std::vector<std::string> Explanation;  // 0x38
 };
 
 } // namespace GameCore::AI

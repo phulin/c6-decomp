@@ -5,6 +5,7 @@
 #include "c6/auto_variable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::Player {
 
@@ -39,15 +40,15 @@ private:
     int m_iCityUrbanDefenses;  // 0xf4
     GameCore::Message::Handle m_kOnGameStateLocked;  // 0xf8
     ::c6::FAutoVariable<GameCore::ContinentTypes, GameCore::Player::Cities> m_eHomeContinent;  // 0x108
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::ContinentTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_aeSettledContinents;  // 0x120
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_buildingBuildMap;  // 0x148
+    c6::FAutoVariable<std::vector<GameCore::ContinentTypes>, GameCore::Player::Cities> m_aeSettledContinents;  // 0x120
+    c6::FAutoVariable<std::vector<GameCore::BuildingTypes>, GameCore::Player::Cities> m_buildingBuildMap;  // 0x148
     ::c6::FAutoVariable<eastl::vector<eastl::pair<GameCore::BuildingTypes, GameCore::BuildingTypes>>, GameCore::Player::Cities> m_buildingBuildOverrides;  // 0x170
     ::c6::FAutoVariable<int, GameCore::Player::Cities> m_iExtraStartingPopulationOffHomeContinent;  // 0x1a0
     ::c6::FAutoVariable<int, GameCore::Player::Cities> m_iPopulationAfterConquest;  // 0x1b8
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_bannedBuildings;  // 0x1d0
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_bannedDistricts;  // 0x1f8
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_bannedDistrictBuildings;  // 0x220
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::ProjectTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_bannedProjects;  // 0x248
+    c6::FAutoVariable<std::vector<GameCore::BuildingTypes>, GameCore::Player::Cities> m_bannedBuildings;  // 0x1d0
+    c6::FAutoVariable<std::vector<GameCore::DistrictTypes>, GameCore::Player::Cities> m_bannedDistricts;  // 0x1f8
+    c6::FAutoVariable<std::vector<GameCore::DistrictTypes>, GameCore::Player::Cities> m_bannedDistrictBuildings;  // 0x220
+    c6::FAutoVariable<std::vector<GameCore::ProjectTypes>, GameCore::Player::Cities> m_bannedProjects;  // 0x248
 };
 
 } // namespace GameCore::Player

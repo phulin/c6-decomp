@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Unit {
 
 // XP2 pending 0x27afa10
-const xp2::Type<"Types::Vector<GameCore::UnitAbilityTypes, Types::LinearAlloc::Default<1, 0> >"> & Ability::GetAbilities() const {
+const std::vector<GameCore::UnitAbilityTypes> & Ability::GetAbilities() const {
     /* XP2 assembly
     0x27afa10: lea    rax,[rdi+0x8]
     0x27afa14: ret

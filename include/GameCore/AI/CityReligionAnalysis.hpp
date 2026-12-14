@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -26,7 +27,7 @@ private:
     GameCore::FixedPoint StrengthNeededForMajority;  // 0x1c
     bool AlreadyConverted;  // 0x20
     GameCore::FixedPoint CommittedConversionScore;  // 0x24
-    xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> AssignedUnits;  // 0x28
+    std::vector<unsigned int> AssignedUnits;  // 0x28
 };
 
 } // namespace GameCore::AI

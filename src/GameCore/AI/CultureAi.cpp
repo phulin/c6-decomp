@@ -3966,7 +3966,7 @@ void CultureAi::ChooseWorldCongressResolutionOptions(GameCore::Congress::Manager
 }
 
 // XP2 pending 0x202ecb0
-void CultureAi::GetBestCivicsToResearch(unsigned int numCivics, GameCore::FixedPoint minScore, xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & civics, xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & scores) const {
+void CultureAi::GetBestCivicsToResearch(unsigned int numCivics, GameCore::FixedPoint minScore, std::vector<unsigned int> & civics, std::vector<int> & scores) const {
     /* XP2 assembly
     0x202ecb0: push   rbp
     0x202ecb1: push   r15
@@ -6769,7 +6769,7 @@ void CultureAi::QueueNextCivic(GameCore::CivicTypes completedCivic) {
 }
 
 // XP2 pending 0x2036750
-const xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & CultureAi::GetPolicyAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & CultureAi::GetPolicyAnalyzers() const {
     /* XP2 assembly
     0x2036750: lea    rax,[rdi+0x5e0]
     0x2036757: ret
@@ -6778,7 +6778,7 @@ const xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Typ
 }
 
 // XP2 pending 0x2036760
-const xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & CultureAi::GetGovernmentAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & CultureAi::GetGovernmentAnalyzers() const {
     /* XP2 assembly
     0x2036760: lea    rax,[rdi+0x5c8]
     0x2036767: ret
@@ -6787,7 +6787,7 @@ const xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Typ
 }
 
 // XP2 pending 0x2036770
-const xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & CultureAi::GetCivicAnalyzers() const {
+const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & CultureAi::GetCivicAnalyzers() const {
     /* XP2 assembly
     0x2036770: lea    rax,[rdi+0x5b0]
     0x2036777: ret
@@ -6865,7 +6865,7 @@ bool CultureAi::HasAnalyzedCivicTree() const {
 }
 
 // XP2 pending 0x210e430
-xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & CultureAi::EditFavoredResolutions() {
+std::vector<int> & CultureAi::EditFavoredResolutions() {
     /* XP2 assembly
     0x210e430: add    rdi,0x1d0
     0x210e437: jmp    1fad140 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
@@ -6874,7 +6874,7 @@ xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & CultureAi:
 }
 
 // XP2 pending 0x210e4c0
-xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & CultureAi::EditFavoredDiscussions() {
+std::vector<int> & CultureAi::EditFavoredDiscussions() {
     /* XP2 assembly
     0x210e4c0: add    rdi,0x1f8
     0x210e4c7: jmp    1fad140 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
@@ -6883,7 +6883,7 @@ xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & CultureAi:
 }
 
 // XP2 pending 0x213d030
-const xp2::Type<"Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1, 0> >"> & CultureAi::GetRockBandDestinations() const {
+const std::vector<GameCore::AI::RockBandAnalysis> & CultureAi::GetRockBandDestinations() const {
     /* XP2 assembly
     0x213d030: lea    rax,[rdi+0x570]
     0x213d037: ret

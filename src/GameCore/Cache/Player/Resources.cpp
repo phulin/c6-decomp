@@ -426,7 +426,7 @@ bool Resources::HasExportedResource(GameCore::ResourceTypes resource) const {
 }
 
 // XP2 pending 0x27e8050
-void Resources::GetResourceAllocationCities(GameCore::ResourceTypes resource, xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & cityIDs) const {
+void Resources::GetResourceAllocationCities(GameCore::ResourceTypes resource, std::vector<unsigned int> & cityIDs) const {
     /* XP2 assembly
     0x27e8050: push   rbp
     0x27e8051: push   r15
@@ -467,7 +467,7 @@ void Resources::GetResourceAllocationCities(GameCore::ResourceTypes resource, xp
 }
 
 // XP2 pending 0x27e80c0
-void Resources::GetCityResourceAllocations(unsigned int cityID, xp2::Type<"Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1, 0> >"> & resources) const {
+void Resources::GetCityResourceAllocations(unsigned int cityID, std::vector<GameCore::ResourceTypes> & resources) const {
     /* XP2 assembly
     0x27e80c0: push   rbp
     0x27e80c1: push   r15

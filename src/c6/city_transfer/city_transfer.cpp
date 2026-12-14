@@ -9440,7 +9440,7 @@ GameCore::AI::DiplomaticActions Diplomacy::ConvertDealActionToDiplomaticAction(G
 }
 
 // XP2 pending 0x2063e00
-GameCore::AI::DiplomaticActions Diplomacy::GetBestAction(const ::xp2::Type<"Types::Vector<GameCore::AI::DiplomaticActions, Types::LinearAlloc::Default<1, 0> >"> & choices, GameCore::PlayerTypes opponent, bool mustBeReady, bool mustBePrepped, GameCore::FixedPoint * bestScore) const {
+GameCore::AI::DiplomaticActions Diplomacy::GetBestAction(const std::vector<GameCore::AI::DiplomaticActions> & choices, GameCore::PlayerTypes opponent, bool mustBeReady, bool mustBePrepped, GameCore::FixedPoint * bestScore) const {
     /* XP2 assembly
     0x2063e00: push   rbp
     0x2063e01: push   r15
@@ -11577,7 +11577,7 @@ GameCore::Diplomacy::Deal::ItemArray Diplomacy::GetGoldToBalance(GameCore::Playe
 }
 
 // XP2 pending 0x2065eb0
-bool Diplomacy::CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, ::xp2::Type<"Types::Vector<GameCore::AI::TradeItem, Types::LinearAlloc::Default<1, 0> >"> & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const {
+bool Diplomacy::CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, std::vector<GameCore::AI::TradeItem> & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const {
     /* XP2 assembly
     0x2065eb0: push   rbp
     0x2065eb1: push   r15
@@ -15051,7 +15051,7 @@ void Diplomacy::ClearRequestedItems() {
 }
 
 // XP2 pending 0x208ec30
-const ::xp2::Type<"Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >"> & Diplomacy::GetInfluenceModifiers() const {
+const std::vector<GameCore::AI::ModifierAnalyzer> & Diplomacy::GetInfluenceModifiers() const {
     /* XP2 assembly
     0x208ec30: lea    rax,[rdi+0x61f0]
     0x208ec37: ret
@@ -15078,7 +15078,7 @@ GameCore::AI::ActionEvalVector & Diplomacy::EditDiploActionEvaluators() {
 }
 
 // XP2 pending 0x2112ed0
-::xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & Diplomacy::EditDiplomaticPreferences() {
+std::vector<int> & Diplomacy::EditDiplomaticPreferences() {
     /* XP2 assembly
     0x2112ed0: add    rdi,0x5fa8
     0x2112ed7: jmp    1dff5e0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Diplomatic>::edit()@plt>

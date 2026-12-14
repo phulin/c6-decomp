@@ -2633,7 +2633,7 @@ void CityResources::Destruct() {
 }
 
 // XP2 pending 0x28c6a40
-void CityResources::GetLocalResourceTypes(::xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & resourceCounts, bool improved) const {
+void CityResources::GetLocalResourceTypes(std::vector<int> & resourceCounts, bool improved) const {
     /* XP2 assembly
     0x28c6a40: push   rbp
     0x28c6a41: push   r15

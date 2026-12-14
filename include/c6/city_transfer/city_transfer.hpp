@@ -8,6 +8,7 @@
 #include "c6/found_city/found_city.hpp"
 #include "c6/npc.hpp"
 #include "c6/relics/relics.hpp"
+#include <vector>
 
 namespace c6::city_command_requests { struct Parameters; struct Destroy; }
 
@@ -248,7 +249,7 @@ public:
     static GameCore::AI::DiplomaticActions ConvertDealActionToDiplomaticAction(GameCore::Diplomacy::Deal::Item::ActionTypes action);
     // XP2 declaration 0x2063e00
     // DWARF: GameCore::AI::DiplomaticActions GetBestAction(const Types::Vector<GameCore::AI::DiplomaticActions, Types::LinearAlloc::Default<1, 0> > & choices, GameCore::PlayerTypes opponent, bool mustBeReady, bool mustBePrepped, GameCore::FixedPoint * bestScore) const;
-    GameCore::AI::DiplomaticActions GetBestAction(const ::xp2::Type<"Types::Vector<GameCore::AI::DiplomaticActions, Types::LinearAlloc::Default<1, 0> >"> & choices, GameCore::PlayerTypes opponent, bool mustBeReady, bool mustBePrepped, GameCore::FixedPoint * bestScore) const;
+    GameCore::AI::DiplomaticActions GetBestAction(const std::vector<GameCore::AI::DiplomaticActions> & choices, GameCore::PlayerTypes opponent, bool mustBeReady, bool mustBePrepped, GameCore::FixedPoint * bestScore) const;
     // XP2 declaration 0x2063f10
     // DWARF: GameCore::FixedPoint EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int, eastl::allocator> * invalidDealItems) const;
     GameCore::FixedPoint EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int> * invalidDealItems) const;
@@ -262,7 +263,7 @@ public:
     GameCore::Diplomacy::Deal::ItemArray GetGoldToBalance(GameCore::PlayerTypes owner, GameCore::PlayerTypes opponent, GameCore::Diplomacy::Deal::Instance & currentDeal, GameCore::FixedPoint goldNeeded, bool requireItem, bool isEmergency) const;
     // XP2 declaration 0x2065eb0
     // DWARF: bool CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, Types::Vector<GameCore::AI::TradeItem, Types::LinearAlloc::Default<1, 0> > & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const;
-    bool CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, ::xp2::Type<"Types::Vector<GameCore::AI::TradeItem, Types::LinearAlloc::Default<1, 0> >"> & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const;
+    bool CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, std::vector<GameCore::AI::TradeItem> & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const;
     // XP2 declaration 0x2067ec0
     bool TryBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly);
     // XP2 declaration 0x2067fd0
@@ -309,7 +310,7 @@ public:
     void ClearRequestedItems();
     // XP2 declaration 0x208ec30
     // DWARF: const Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> > & GetInfluenceModifiers() const;
-    const ::xp2::Type<"Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >"> & GetInfluenceModifiers() const;
+    const std::vector<GameCore::AI::ModifierAnalyzer> & GetInfluenceModifiers() const;
     // XP2 declaration 0x20a09a0
     GameCore::AI::ActionEvalVector & EditDiploActionEvaluators();
     // XP2 declaration 0x2112e60
@@ -317,7 +318,7 @@ public:
     ::xp2::Type<"GameCore::AI::AllianceIndexType<GameCore::AI::DiplomaticPreference>"> & EditAlliancePreferences();
     // XP2 declaration 0x2112ed0
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditDiplomaticPreferences();
-    ::xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & EditDiplomaticPreferences();
+    std::vector<int> & EditDiplomaticPreferences();
     // XP2 declaration 0x2c70430
     void TrackTradedFavor(int favorAmt);
 };

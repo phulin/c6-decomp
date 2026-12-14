@@ -2,6 +2,8 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -36,7 +38,7 @@ private:
     GameCore::BeliefClassTypes m_beliefClass;  // 0xc
     bool m_isTaken;  // 0x10
     GameCore::FixedPoint m_expectedBonusValue;  // 0x14
-    xp2::Type<"Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >"> m_modAnalyzers;  // 0x18
+    std::vector<GameCore::AI::ModifierAnalyzer> m_modAnalyzers;  // 0x18
 };
 
 } // namespace GameCore::AI

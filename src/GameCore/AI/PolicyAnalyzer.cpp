@@ -29,7 +29,7 @@ PolicyAnalyzer::PolicyAnalyzer() {
 }
 
 // XP2 pending 0x202b580
-void PolicyAnalyzer::Initialize(xp2::Type<"Types::Vector<GameCore::AI::PolicyAnalysis, Types::LinearAlloc::Default<1, 0> >"> & analyzers) {
+void PolicyAnalyzer::Initialize(std::vector<GameCore::AI::PolicyAnalysis> & analyzers) {
     /* XP2 assembly
     0x202b580: mov    QWORD PTR [rdi+0x28],rsi
     0x202b584: ret

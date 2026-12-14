@@ -507,7 +507,7 @@ bool CachedTurn::IsAI() const {
 }
 
 // XP2 pending 0x279e580
-const ::xp2::Type<"Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1, 0> >"> & CachedTurn::GetAgendas() const {
+const std::vector<GameCore::AgendaTypes> & CachedTurn::GetAgendas() const {
     /* XP2 assembly
     0x279e580: lea    rax,[rdi+0x28]
     0x279e584: ret
@@ -2039,7 +2039,7 @@ bool CachedTurn::IsFreeCities() const {
 }
 
 // XP2 pending 0x28134a0
-const ::xp2::Type<"Types::Vector<GameCore::DiplomaticVisibilityTypes, Types::LinearAlloc::Default<1, 0> >"> & CachedTurn::GetAgendaVisibilities() const {
+const std::vector<GameCore::DiplomaticVisibilityTypes> & CachedTurn::GetAgendaVisibilities() const {
     /* XP2 assembly
     0x28134a0: lea    rax,[rdi+0x40]
     0x28134a4: ret

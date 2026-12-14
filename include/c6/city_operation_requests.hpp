@@ -7,6 +7,7 @@
 #include <iosfwd>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace c6 {
 
@@ -42,7 +43,7 @@ public:
     bool IsAI() const;
     // XP2 declaration 0x279e580
     // DWARF: const Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1, 0> > & GetAgendas() const;
-    const ::xp2::Type<"Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1, 0> >"> & GetAgendas() const;
+    const std::vector<GameCore::AgendaTypes> & GetAgendas() const;
     // XP2 declaration 0x279e630
     // DWARF: const Data::TypedVariantMap & GetProperties() const;
     const ::Data::TypedVariantMap & GetProperties() const;
@@ -163,7 +164,7 @@ public:
     bool IsFreeCities() const;
     // XP2 declaration 0x28134a0
     // DWARF: const Types::Vector<GameCore::DiplomaticVisibilityTypes, Types::LinearAlloc::Default<1, 0> > & GetAgendaVisibilities() const;
-    const ::xp2::Type<"Types::Vector<GameCore::DiplomaticVisibilityTypes, Types::LinearAlloc::Default<1, 0> >"> & GetAgendaVisibilities() const;
+    const std::vector<GameCore::DiplomaticVisibilityTypes> & GetAgendaVisibilities() const;
     // XP2 declaration 0x2c8d230
     GameCore::CivilizationTypes GetCivilization() const;
     // XP2 declaration 0x2c8d240

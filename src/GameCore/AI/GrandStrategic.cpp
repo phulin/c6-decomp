@@ -59,7 +59,7 @@ const GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() const {
 }
 
 // XP2 pending 0x210a6c0
-xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::EditSettlementValues() {
+std::vector<int> & GrandStrategic::EditSettlementValues() {
     /* XP2 assembly
     0x210a6c0: lea    rax,[rdi+0x3e8]
     0x210a6c7: ret
@@ -68,7 +68,7 @@ xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GrandStrat
 }
 
 // XP2 pending 0x210b410
-xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::EditFavoredAgendas() {
+std::vector<int> & GrandStrategic::EditFavoredAgendas() {
     /* XP2 assembly
     0x210b410: lea    rax,[rdi+0x3b8]
     0x210b417: ret
@@ -77,7 +77,7 @@ xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GrandStrat
 }
 
 // XP2 pending 0x210e3c0
-xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::EditFavoredProjects() {
+std::vector<int> & GrandStrategic::EditFavoredProjects() {
     /* XP2 assembly
     0x210e3c0: lea    rax,[rdi+0x3d0]
     0x210e3c7: ret
@@ -86,7 +86,7 @@ xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GrandStrat
 }
 
 // XP2 pending 0x210f2a0
-xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::GetPseudoyieldPriorityBoosts() {
+std::vector<c6::FixedPointT<8>> & GrandStrategic::GetPseudoyieldPriorityBoosts() {
     /* XP2 assembly
     0x210f2a0: add    rdi,0x430
     0x210f2a7: jmp    1ee8fa0 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>, &GameCore::Definitions::GetPseudoYieldDefinitions, void>::edit()@plt>
@@ -95,7 +95,7 @@ xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> &
 }
 
 // XP2 pending 0x2110130
-xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::GetYieldPriorityBoosts() {
+std::vector<c6::FixedPointT<8>> & GrandStrategic::GetYieldPriorityBoosts() {
     /* XP2 assembly
     0x2110130: lea    rax,[rdi+0x490]
     0x2110137: ret
@@ -104,7 +104,7 @@ xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> &
 }
 
 // XP2 pending 0x2110eb0
-xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::GetYieldSensitivities() {
+std::vector<c6::FixedPointT<8>> & GrandStrategic::GetYieldSensitivities() {
     /* XP2 assembly
     0x2110eb0: add    rdi,0x470
     0x2110eb7: jmp    1ea0160 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::edit()@plt>
@@ -113,7 +113,7 @@ xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> &
 }
 
 // XP2 pending 0x2112870
-xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::EditFavoredCommemorations() {
+std::vector<int> & GrandStrategic::EditFavoredCommemorations() {
     /* XP2 assembly
     0x2112870: lea    rax,[rdi+0x418]
     0x2112877: ret
@@ -4306,7 +4306,7 @@ void GrandStrategic::CreateTertiaryRegions(const xp2::Type<"std::MSVC2012::unord
 }
 
 // XP2 pending 0x2123ba0
-void GrandStrategic::GetBestSettleLocations(unsigned int numSpots, GameCore::FixedPoint minScore, xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & locations, xp2::Type<"Types::Vector<GameCore::AI::SettleScoreInformation, Types::LinearAlloc::Default<1, 0> >"> & scores) const {
+void GrandStrategic::GetBestSettleLocations(unsigned int numSpots, GameCore::FixedPoint minScore, std::vector<int> & locations, std::vector<GameCore::AI::SettleScoreInformation> & scores) const {
     /* XP2 assembly
     0x2123ba0: push   rbp
     0x2123ba1: push   r15
@@ -4671,7 +4671,7 @@ bool GrandStrategic::IsOnIsland() const {
 }
 
 // XP2 pending 0x2702e50
-const xp2::Type<"Types::Vector<Types::pair<String::BasicT<String::BasicStringAlloc, ASCII>, String::BasicT<String::BasicStringAlloc, ASCII> >, Types::LinearAlloc::Default<1, 0> >"> & GrandStrategic::GetScriptedUnitCommands() const {
+const std::vector<std::pair<std::string, std::string>> & GrandStrategic::GetScriptedUnitCommands() const {
     /* XP2 assembly
     0x2702e50: lea    rax,[rdi+0x4a8]
     0x2702e57: ret

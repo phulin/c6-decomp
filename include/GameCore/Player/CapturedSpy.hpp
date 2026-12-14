@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::Player {
 
@@ -28,7 +29,7 @@ private:
     int m_iNameIndex;  // 0x8
     int m_iLevel;  // 0xc
     GameCore::UnitPromotionTypes m_ePromotion;  // 0x10
-    xp2::Type<"Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1, 0> >"> m_ePromotions;  // 0x18
+    std::vector<GameCore::UnitPromotionTypes> m_ePromotions;  // 0x18
 };
 
 } // namespace GameCore::Player

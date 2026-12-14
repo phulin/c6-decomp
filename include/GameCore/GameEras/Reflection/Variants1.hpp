@@ -1,6 +1,10 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/GameEras/Reflection/PlayerChoices1.hpp"
+#include "GameCore/GameEras/Reflection/PlayerScores1.hpp"
+#include "GameCore/GameEras/Reflection/PlayerThresholds1.hpp"
+#include <array>
 
 namespace GameCore::GameEras::Reflection {
 
@@ -23,16 +27,16 @@ private:
     int m_iCurrentEraNumPlayersMoreAdvanced;  // 0x14
     int m_iCurrentEraNumPlayersAsOrLessAdvanced;  // 0x18
     int m_iNextEraCountdown;  // 0x1c
-    xp2::Type<"Types::StaticArray<bool, 64>"> m_abCurrentGoldenAges;  // 0x20
-    xp2::Type<"Types::StaticArray<bool, 64>"> m_abCurrentHeroicGoldenAges;  // 0x60
-    xp2::Type<"Types::StaticArray<bool, 64>"> m_abCurrentDarkAges;  // 0xa0
-    xp2::Type<"Types::StaticArray<bool, 64>"> m_abAlwaysAllowCommemorationQuest;  // 0xe0
-    xp2::Type<"Types::StaticArray<GameCore::GameEras::Reflection::PlayerScores1, 64>"> m_akCurrentPlayerScores;  // 0x120
-    xp2::Type<"Types::StaticArray<GameCore::GameEras::Reflection::PlayerScores1, 64>"> m_akPreviousPlayerScores;  // 0x1f20
-    xp2::Type<"Types::StaticArray<GameCore::GameEras::Reflection::PlayerScores1, 64>"> m_akPreviousPreviousPlayerScores;  // 0x3d20
-    xp2::Type<"Types::StaticArray<GameCore::GameEras::Reflection::PlayerChoices1, 64>"> m_akCurrentPlayerChoices;  // 0x5b20
-    xp2::Type<"Types::StaticArray<GameCore::GameEras::Reflection::PlayerThresholds1, 64>"> m_akCurrentPlayerThresholds;  // 0x7520
-    xp2::Type<"Types::StaticArray<GameCore::GameEras::Reflection::PlayerThresholds1, 64>"> m_akPreviousPlayerThresholds;  // 0x8320
+    std::array<bool, 64> m_abCurrentGoldenAges;  // 0x20
+    std::array<bool, 64> m_abCurrentHeroicGoldenAges;  // 0x60
+    std::array<bool, 64> m_abCurrentDarkAges;  // 0xa0
+    std::array<bool, 64> m_abAlwaysAllowCommemorationQuest;  // 0xe0
+    std::array<GameCore::GameEras::Reflection::PlayerScores1, 64> m_akCurrentPlayerScores;  // 0x120
+    std::array<GameCore::GameEras::Reflection::PlayerScores1, 64> m_akPreviousPlayerScores;  // 0x1f20
+    std::array<GameCore::GameEras::Reflection::PlayerScores1, 64> m_akPreviousPreviousPlayerScores;  // 0x3d20
+    std::array<GameCore::GameEras::Reflection::PlayerChoices1, 64> m_akCurrentPlayerChoices;  // 0x5b20
+    std::array<GameCore::GameEras::Reflection::PlayerThresholds1, 64> m_akCurrentPlayerThresholds;  // 0x7520
+    std::array<GameCore::GameEras::Reflection::PlayerThresholds1, 64> m_akPreviousPlayerThresholds;  // 0x8320
 };
 
 } // namespace GameCore::GameEras::Reflection

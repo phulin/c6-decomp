@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <EASTL/vector.h>
+#include <vector>
 
 namespace GameCore::Emergency::Reflection {
 
@@ -17,9 +19,9 @@ public:
     // XP2 declaration 0x2786150
     GameCore::Emergency::Reflection::Status1 & operator=(const GameCore::Emergency::Reflection::Status1 &);
 private:
-    xp2::Type<"Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >"> m_bGoalCompleted;  // 0x0
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_iPlayerScores;  // 0x18
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_iPlayerTiers;  // 0x30
+    eastl::vector<bool> m_bGoalCompleted;  // 0x0
+    std::vector<int> m_iPlayerScores;  // 0x18
+    std::vector<int> m_iPlayerTiers;  // 0x30
     bool m_bSuccess;  // 0x48
     int turnsleft;  // 0x4c
 };

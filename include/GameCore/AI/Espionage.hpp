@@ -4,6 +4,9 @@
 #include "c6/auto_variable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/AI/EspionageCityAnalysis.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -50,12 +53,12 @@ private:
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_player;  // 0xa0
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Espionage> m_priority;  // 0xa8
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::EspionageCityAnalysis, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Espionage>"> m_analyses;  // 0xc0
+    c6::FAutoVariable<std::vector<GameCore::AI::EspionageCityAnalysis>, GameCore::AI::Espionage> m_analyses;  // 0xc0
     xp2::Type<"GameCore::AI::EspionageAnalyzer"> m_analyzer;  // 0xe8
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Espionage>"> m_citySpyMemoryCityId;  // 0x120
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Espionage>"> m_citySpyMemoryCaptures;  // 0x148
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Espionage>"> m_citySpyMemoryTurn;  // 0x170
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Espionage>"> m_spyMissionsAgainstMe;  // 0x198
+    c6::FAutoVariable<std::vector<GameCore::Player::CityID>, GameCore::AI::Espionage> m_citySpyMemoryCityId;  // 0x120
+    c6::FAutoVariable<std::vector<int>, GameCore::AI::Espionage> m_citySpyMemoryCaptures;  // 0x148
+    c6::FAutoVariable<std::vector<int>, GameCore::AI::Espionage> m_citySpyMemoryTurn;  // 0x170
+    c6::FAutoVariable<std::vector<int>, GameCore::AI::Espionage> m_spyMissionsAgainstMe;  // 0x198
     GameCore::Message::Handle m_startTurnSignal;  // 0x1c0
     GameCore::Message::Handle m_turnActivatedSignal;  // 0x1d0
     GameCore::Message::Handle m_offTurnSignal;  // 0x1e0

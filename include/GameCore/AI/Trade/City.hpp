@@ -2,6 +2,8 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include <vector>
 
 namespace GameCore::AI::Trade {
 
@@ -40,7 +42,7 @@ private:
     int m_curTradeRoutes;  // 0x8
     int m_curTradeUnits;  // 0xc
     xp2::Type<"GameCore::AI::Trade::City::TradeCities"> m_tradeConnectedCities;  // 0x10
-    xp2::Type<"Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1, 0> >"> m_knownFailedConnections;  // 0x28
+    std::vector<GameCore::Player::CityID> m_knownFailedConnections;  // 0x28
 };
 
 } // namespace GameCore::AI::Trade

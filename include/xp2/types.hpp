@@ -2164,7 +2164,7 @@ struct FixedPoint {};
 struct FixedPointBufferVector {};
 struct HashID;
 struct IDType {};
-struct IdList {};
+using IdList = std::vector<unsigned int>;
 struct IntRange {};
 struct LocalizationString {};
 struct PlotCoord {};
@@ -5486,9 +5486,9 @@ struct Visibility_XP2Collection {};
 struct VotingBlockerCollection {};
 struct WMDCollection {};
 struct WarCollection {};
-struct YieldCollection {};
 template<class> struct DefinitionCollection;
 template<class> struct DefinitionCollectionWithTypeIndex;
+using YieldCollection = DefinitionCollectionWithTypeIndex<Yield>;
 }
 
 namespace GameCore::Definition::Properties {

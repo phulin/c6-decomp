@@ -7576,7 +7576,7 @@ void CityBuild::ReleaseReservation(int curHold, GameCore::IDType controller) {
 }
 
 // XP2 pending 0x1fdf910
-void CityBuild::GetBestImprovements(int numBestImprovements, GameCore::FixedPoint minScore, ::xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & buildUnitHash, ::xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & unitStartingIndex, ::xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & locations, ::xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & improvementHashes, ::xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & scores) const {
+void CityBuild::GetBestImprovements(int numBestImprovements, GameCore::FixedPoint minScore, std::vector<unsigned int> & buildUnitHash, std::vector<int> & unitStartingIndex, std::vector<int> & locations, std::vector<unsigned int> & improvementHashes, std::vector<int> & scores) const {
     /* XP2 assembly
     0x1fdf910: push   rbp
     0x1fdf911: push   r15
@@ -7926,7 +7926,7 @@ void CityBuild::GetBestImprovements(int numBestImprovements, GameCore::FixedPoin
 }
 
 // XP2 pending 0x1fdfed0
-void CityBuild::GetBestQueueItems(unsigned int numItems, GameCore::FixedPoint minScore, ::xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & itemHashes, ::xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & scores) const {
+void CityBuild::GetBestQueueItems(unsigned int numItems, GameCore::FixedPoint minScore, std::vector<unsigned int> & itemHashes, std::vector<int> & scores) const {
     /* XP2 assembly
     0x1fdfed0: push   rbp
     0x1fdfed1: push   r15
@@ -8721,7 +8721,7 @@ void CityEvaluationJob::Construct() {
 }
 
 // XP2 pending 0x1fd3be0
-void CityEvaluationJob::Initialize(::xp2::Type<"Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1, 0> >"> & evaluations) {
+void CityEvaluationJob::Initialize(std::vector<GameCore::AI::CityPlotEvaluation> & evaluations) {
     /* XP2 assembly
     0x1fd3be0: mov    QWORD PTR [rdi+0x28],rsi
     0x1fd3be4: ret

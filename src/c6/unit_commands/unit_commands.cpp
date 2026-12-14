@@ -1161,7 +1161,7 @@ const GameCore::Cache::Unit::Instance * Cache::GetUnit(const GameCore::Player::C
 }
 
 // XP2 pending 0x2806730
-void Cache::GetUnitAbilitySummaries(GameCore::UnitAbilityTypes eAbilityType, ::xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & OutAbilitySummaries) {
+void Cache::GetUnitAbilitySummaries(GameCore::UnitAbilityTypes eAbilityType, std::vector<std::string> & OutAbilitySummaries) {
     /* XP2 assembly
     0x2806730: push   rbp
     0x2806731: push   r15

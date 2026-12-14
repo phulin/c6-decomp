@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::Cache::Emergency {
 
@@ -64,8 +65,8 @@ public:
     // XP2 declaration 0x272e7f0
     Manager::Values & operator=(const Manager::Values &);
 private:
-    xp2::Type<"Types::Vector<GameCore::Cache::Emergency::Manager::EmergencyInfoCache, Types::LinearAlloc::Default<1, 0> >"> m_vkCurrentCache;  // 0x0
-    xp2::Type<"Types::Vector<GameCore::Cache::Emergency::Manager::EmergencyInfoCache, Types::LinearAlloc::Default<1, 0> >"> m_vkTentativeCache;  // 0x18
+    std::vector<GameCore::Cache::Emergency::Manager::EmergencyInfoCache> m_vkCurrentCache;  // 0x0
+    std::vector<GameCore::Cache::Emergency::Manager::EmergencyInfoCache> m_vkTentativeCache;  // 0x18
 };
 
 } // namespace GameCore::Cache::Emergency

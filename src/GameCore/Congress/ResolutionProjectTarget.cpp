@@ -34,7 +34,7 @@ String::Basic ResolutionProjectTarget::GetTargetStringForUI() const {
 }
 
 // XP2 pending 0x2c5b640
-void ResolutionProjectTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output) const {
+void ResolutionProjectTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
     /* XP2 assembly
     0x2c5b640: push   rbp
     0x2c5b641: push   r15
@@ -101,7 +101,7 @@ void ResolutionProjectTarget::GetPossibleResolutionTargetStrings(GameCore::Playe
 }
 
 // XP2 pending 0x2c5b700
-void ResolutionProjectTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output) const {
+void ResolutionProjectTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
     /* XP2 assembly
     0x2c5b700: push   rbp
     0x2c5b701: push   r15
@@ -168,7 +168,7 @@ void ResolutionProjectTarget::GetPossibleResolutionTargetStringsForUI(GameCore::
 }
 
 // XP2 pending 0x2c5b970
-void ResolutionProjectTarget::GetChosenTargetNames(xp2::Type<"Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64>"> & output) const {
+void ResolutionProjectTarget::GetChosenTargetNames(std::array<std::string, 64> & output) const {
     /* XP2 assembly
     0x2c5b970: push   r15
     0x2c5b972: push   r14

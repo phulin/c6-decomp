@@ -2,6 +2,7 @@
 
 #include "xp2/types.hpp"
 #include "GameCore/AI/Control/UnitEvaluator.hpp"
+#include <vector>
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -11,7 +12,7 @@ public:
     NavalEscortEvaluator(unsigned int numNeeded, const GameCore::PlotCoord & center, int range);
     // XP2 declaration 0x2702f30
     // DWARF: virtual bool ChooseUnitsFrom(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & availableUnits);
-    virtual bool ChooseUnitsFrom(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & availableUnits);
+    virtual bool ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits);
 private:
     unsigned int m_escortsNeeded;  // 0x8
     GameCore::PlotCoord m_opCenter;  // 0xc

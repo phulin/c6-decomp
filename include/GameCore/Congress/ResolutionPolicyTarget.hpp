@@ -2,6 +2,9 @@
 
 #include "xp2/types.hpp"
 #include "c6/congress/congress.hpp"
+#include <array>
+#include <string>
+#include <vector>
 
 namespace GameCore::Congress {
 
@@ -11,13 +14,13 @@ public:
     virtual String::Basic GetTargetStringForUI() const;
     // XP2 declaration 0x2c5a860
     // DWARF: virtual void GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
-    virtual void GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output) const;
+    virtual void GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, std::vector<std::string> & output) const;
     // XP2 declaration 0x2c5a920
     // DWARF: virtual void GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
-    virtual void GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output) const;
+    virtual void GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const;
     // XP2 declaration 0x2c5ab90
     // DWARF: virtual void GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const;
-    virtual void GetChosenTargetNames(xp2::Type<"Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64>"> & output) const;
+    virtual void GetChosenTargetNames(std::array<std::string, 64> & output) const;
 protected:
     // XP2 declaration 0x2c5acb0
     virtual Serialization::OStream & Write(Serialization::OStream & saveTo) const;
@@ -30,8 +33,8 @@ public:
     ~ResolutionPolicyTarget();
 private:
     GameCore::PolicyTypes m_policy;  // 0x8
-    xp2::Type<"Types::StaticArray<GameCore::PolicyTypes, 64>"> m_chosenTargets;  // 0xc
-    xp2::Type<"Types::StaticArray<Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1, 0> >, 64>"> m_possibleTargets;  // 0x110
+    std::array<GameCore::PolicyTypes, 64> m_chosenTargets;  // 0xc
+    std::array<std::vector<GameCore::PolicyTypes>, 64> m_possibleTargets;  // 0x110
 };
 
 } // namespace GameCore::Congress

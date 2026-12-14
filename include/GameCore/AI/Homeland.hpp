@@ -4,6 +4,8 @@
 #include "c6/auto_variable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
+#include "c6/geometry.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -81,7 +83,7 @@ private:
 public:
     // XP2 declaration 0x213a5d0
     // DWARF: static GameCore::PlotCoord FindExplorationPoint(const GameCore::Unit::Instance * unit, uint moveFlags, const GameCore::Player::Instance & unitOwner, Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> > & forbiddenLocations, bool isFirstExploreMove, GameCore::Interfaces::ILogFile1 * log);
-    static GameCore::PlotCoord FindExplorationPoint(const GameCore::Unit::Instance * unit, unsigned int moveFlags, const GameCore::Player::Instance & unitOwner, xp2::Type<"Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> >"> & forbiddenLocations, bool isFirstExploreMove, GameCore::Interfaces::ILogFile1 * log);
+    static GameCore::PlotCoord FindExplorationPoint(const GameCore::Unit::Instance * unit, unsigned int moveFlags, const GameCore::Player::Instance & unitOwner, std::vector<c6::PlotCoord> & forbiddenLocations, bool isFirstExploreMove, GameCore::Interfaces::ILogFile1 * log);
 private:
     // XP2 declaration 0x213b490
     static bool IsValidExplorerEndTurnPlot(const GameCore::Unit::Instance * unit, const GameCore::Map::Plot::Instance * plot);
@@ -95,7 +97,7 @@ private:
     static const GameCore::Map::Plot::Instance * GetClosestUnrevealedPlotInArea(const GameCore::PlotCoord & origin, GameCore::IDType areaId, const GameCore::Unit::Instance * unit);
     // XP2 declaration 0x213be90
     // DWARF: void MoveToSafestPoint(GameCore::Unit::Instance * unit, Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> > & usedSafeyPoints);
-    void MoveToSafestPoint(GameCore::Unit::Instance * unit, xp2::Type<"Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> >"> & usedSafeyPoints);
+    void MoveToSafestPoint(GameCore::Unit::Instance * unit, std::vector<c6::PlotCoord> & usedSafeyPoints);
     ::c6::FAutoArchiveClassContainer<GameCore::AI::Homeland> m_syncArchive{*this, "AI::Homeland"};  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_pPlayer;  // 0xa0

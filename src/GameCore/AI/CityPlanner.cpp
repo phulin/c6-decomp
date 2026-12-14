@@ -61,7 +61,7 @@ GameCore::AI::BuildingPreference CityPlanner::GetWonderPreference(GameCore::Buil
 }
 
 // XP2 pending 0x21127e0
-xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & CityPlanner::EditDistrictPreferences() {
+std::vector<int> & CityPlanner::EditDistrictPreferences() {
     /* XP2 assembly
     0x21127e0: lea    rax,[rdi+0x40]
     0x21127e4: ret
@@ -436,7 +436,7 @@ void CityPlanner::DoTurnActivate(int turnLimit, int settlementDecrement) {
 }
 
 // XP2 pending 0x211f060
-void CityPlanner::InitializeCityPriorities(const xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> & yieldAdvantages, xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> & yieldPreferences) const {
+void CityPlanner::InitializeCityPriorities(const std::vector<c6::FixedPointT<8>> & yieldAdvantages, std::vector<c6::FixedPointT<8>> & yieldPreferences) const {
     /* XP2 assembly
     0x211f060: push   rbp
     0x211f061: push   r15

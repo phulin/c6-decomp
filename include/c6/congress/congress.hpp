@@ -378,10 +378,10 @@ public:
     void GetResolutionTargets(GameCore::PlayerTypes player, ::xp2::Type<"GameCore::Congress::Resolution::PossibleResolutionVector<String::BasicT<String::BasicStringAlloc, ASCII> >"> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const;
     // XP2 declaration 0x2c58440
     // DWARF: void GetResolutionTargetsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
-    void GetResolutionTargetsForUI(GameCore::PlayerTypes player, ::xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output) const;
+    void GetResolutionTargetsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const;
     // XP2 declaration 0x2c58460
     // DWARF: void GetChosenTargetsForUI(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const;
-    void GetChosenTargetsForUI(::xp2::Type<"Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64>"> & output) const;
+    void GetChosenTargetsForUI(std::array<std::string, 64> & output) const;
 };
 
 struct Policy {
@@ -487,12 +487,8 @@ struct Emergency {
     [[nodiscard]] Int GetPlayerTier(Int player) const;
 
 public:
-    // XP2 declaration 0x21d5ab0
-    // DWARF: Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator begin() const;
-    ::xp2::Type<"Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator"> begin() const;
-    // XP2 declaration 0x21d5ac0
-    // DWARF: Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator end() const;
-    ::xp2::Type<"Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator"> End() const;
+    std::vector<Int>::const_iterator begin() const;
+    std::vector<Int>::const_iterator End() const;
     // XP2 declaration 0x272ecf0
     bool GetStatus(unsigned int uIndex) const;
     // XP2 declaration 0x2938ee0
@@ -642,10 +638,10 @@ public:
     void Destruct();
     // XP2 declaration 0x2c4d580
     // DWARF: void GetPossibleResolutionTargets<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
-    void GetPossibleResolutionTargets(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const;
+    void GetPossibleResolutionTargets(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, std::vector<std::string> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const;
     // XP2 declaration 0x2c4d630
     // DWARF: void GetPossibleResolutionTargetsForUI<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
-    void GetPossibleResolutionTargetsForUI(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const;
+    void GetPossibleResolutionTargetsForUI(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, std::vector<std::string> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const;
 };
 
 Int RemoveAtRandom(std::vector<Int>& pool, Random& gameplay);

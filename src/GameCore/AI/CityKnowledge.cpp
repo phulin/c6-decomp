@@ -1862,7 +1862,7 @@ int CityKnowledge::GetExpectedYield(GameCore::YieldTypes yieldType) const {
 }
 
 // XP2 pending 0x21d66c0
-const xp2::Type<"Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1, 0> >"> & CityKnowledge::GetCityGreatWorks() const {
+const std::vector<GameCore::GreatWorkListIndex> & CityKnowledge::GetCityGreatWorks() const {
     /* XP2 assembly
     0x21d66c0: lea    rax,[rdi+0xa8]
     0x21d66c7: ret

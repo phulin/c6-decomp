@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::Unit {
 
@@ -19,7 +20,7 @@ public:
     void GetPassiveEffectText(String::Basic & sText) const;
     // XP2 declaration 0x2c1abf0
     // DWARF: void GetActivationPlots(Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & plotIndices, int range) const;
-    void GetActivationPlots(xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & plotIndices, int range) const;
+    void GetActivationPlots(std::vector<unsigned int> & plotIndices, int range) const;
     // XP2 declaration 0x2c1acb0
     void GetActivationPlots(GameCore::Unit::Movement::PlotList & plotList, int range) const;
     // XP2 declaration 0x2c1b150

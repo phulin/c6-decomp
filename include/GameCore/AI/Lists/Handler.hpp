@@ -6,11 +6,9 @@
 
 #include <functional>
 #include <memory>
-
-namespace Types {
-namespace LinearAlloc { template<unsigned, unsigned> class Default; }
-template<class, class> class Vector;
-}
+#include <EASTL/vector.h>
+#include <string>
+#include <vector>
 
 namespace GameCore::AI::Lists {
 
@@ -52,10 +50,10 @@ private:
     std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
     std::function<int()> m_countFcn;  // 0x20
     std::function<int(int)> m_indexFcn;  // 0x50
-    std::function<void(Types::Vector<c6::FixedPointT<8>, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<void(std::vector<c6::FixedPointT<8>> &)> m_listInitializationFcn;  // 0x80
     std::function<c6::FixedPointT<8>(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
     std::function<void(Database::IDatabaseQuery1 *, c6::FixedPointT<8> &, bool)> m_modValueFcn;  // 0xe0
-    std::function<Types::Vector<c6::FixedPointT<8>, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
+    std::function<std::vector<c6::FixedPointT<8>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     xp2::Type<"FixedPointT<8>"> m_defaultValue;  // 0x140
 };
 
@@ -82,10 +80,10 @@ private:
     std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
     std::function<int()> m_countFcn;  // 0x20
     std::function<int(int)> m_indexFcn;  // 0x50
-    std::function<void(Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<void(std::vector<GameCore::AI::BoostSupport> &)> m_listInitializationFcn;  // 0x80
     std::function<GameCore::AI::BoostSupport(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
     std::function<void(Database::IDatabaseQuery1 *, GameCore::AI::BoostSupport &, bool)> m_modValueFcn;  // 0xe0
-    std::function<Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
+    std::function<std::vector<GameCore::AI::BoostSupport> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     xp2::Type<"GameCore::AI::BoostSupport"> m_defaultValue;  // 0x140
 };
 
@@ -110,10 +108,10 @@ private:
     std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
     std::function<int()> m_countFcn;  // 0x20
     std::function<int(int)> m_indexFcn;  // 0x50
-    std::function<void(Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<void(std::vector<GameCore::AI::CitySiteEvaluation> &)> m_listInitializationFcn;  // 0x80
     std::function<GameCore::AI::CitySiteEvaluation(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
     std::function<void(Database::IDatabaseQuery1 *, GameCore::AI::CitySiteEvaluation &, bool)> m_modValueFcn;  // 0xe0
-    std::function<Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
+    std::function<std::vector<GameCore::AI::CitySiteEvaluation> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     xp2::Type<"GameCore::AI::CitySiteEvaluation"> m_defaultValue;  // 0x140
 };
 
@@ -136,10 +134,10 @@ private:
     std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
     std::function<int()> m_countFcn;  // 0x20
     std::function<int(int)> m_indexFcn;  // 0x50
-    std::function<void(Types::Vector<GameCore::AI::DiplomaticPreference, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<void(std::vector<GameCore::AI::DiplomaticPreference> &)> m_listInitializationFcn;  // 0x80
     std::function<GameCore::AI::DiplomaticPreference(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
     std::function<void(Database::IDatabaseQuery1 *, GameCore::AI::DiplomaticPreference &, bool)> m_modValueFcn;  // 0xe0
-    std::function<Types::Vector<GameCore::AI::DiplomaticPreference, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
+    std::function<std::vector<GameCore::AI::DiplomaticPreference> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     GameCore::AI::DiplomaticPreference m_defaultValue;  // 0x140
 };
 
@@ -168,10 +166,10 @@ private:
     std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
     std::function<int()> m_countFcn;  // 0x20
     std::function<int(int)> m_indexFcn;  // 0x50
-    std::function<void(Types::Vector<GameCore::AI::TriggeredTreeInfo, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<void(std::vector<GameCore::AI::TriggeredTreeInfo> &)> m_listInitializationFcn;  // 0x80
     std::function<GameCore::AI::TriggeredTreeInfo(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
     std::function<void(Database::IDatabaseQuery1 *, GameCore::AI::TriggeredTreeInfo &, bool)> m_modValueFcn;  // 0xe0
-    std::function<Types::Vector<GameCore::AI::TriggeredTreeInfo, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
+    std::function<std::vector<GameCore::AI::TriggeredTreeInfo> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     xp2::Type<"GameCore::AI::TriggeredTreeInfo"> m_defaultValue;  // 0x140
 };
 
@@ -199,10 +197,10 @@ private:
     std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
     std::function<int()> m_countFcn;  // 0x20
     std::function<int(int)> m_indexFcn;  // 0x50
-    xp2::Type<"std::__1::function<void (Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > &)>"> m_listInitializationFcn;  // 0x80
+    std::function<void(std::vector<std::string> &)> m_listInitializationFcn;  // 0x80
     xp2::Type<"std::__1::function<String::BasicT<String::BasicStringAlloc, ASCII> (Database::IDatabaseQuery1 *)>"> m_primaryValueFcn;  // 0xb0
     xp2::Type<"std::__1::function<void (Database::IDatabaseQuery1 *, String::BasicT<String::BasicStringAlloc, ASCII> &, bool)>"> m_modValueFcn;  // 0xe0
-    xp2::Type<"std::__1::function<Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > &(GameCore::Player::Instance &)>"> m_listRetrievalFcn;  // 0x110
+    std::function<std::vector<std::string> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     xp2::Type<"String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII>"> m_defaultValue;  // 0x140
 };
 
@@ -238,10 +236,10 @@ private:
     std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
     std::function<int()> m_countFcn;  // 0x20
     std::function<int(int)> m_indexFcn;  // 0x50
-    std::function<void(Types::Vector<bool, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<void(eastl::vector<bool> &)> m_listInitializationFcn;  // 0x80
     std::function<bool(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
     std::function<void(Database::IDatabaseQuery1 *, bool &, bool)> m_modValueFcn;  // 0xe0
-    std::function<Types::Vector<bool, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
+    std::function<eastl::vector<bool> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     bool m_defaultValue;  // 0x140
 };
 
@@ -291,10 +289,10 @@ private:
     std::unique_ptr<Database::IDatabaseQuery1> m_listQuery;  // 0x18
     std::function<int()> m_countFcn;  // 0x20
     std::function<int(int)> m_indexFcn;  // 0x50
-    std::function<void(Types::Vector<int, Types::LinearAlloc::Default<1, 0>> &)> m_listInitializationFcn;  // 0x80
+    std::function<void(std::vector<int> &)> m_listInitializationFcn;  // 0x80
     std::function<int(Database::IDatabaseQuery1 *)> m_primaryValueFcn;  // 0xb0
     std::function<void(Database::IDatabaseQuery1 *, int &, bool)> m_modValueFcn;  // 0xe0
-    std::function<Types::Vector<int, Types::LinearAlloc::Default<1, 0>> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
+    std::function<std::vector<int> &(GameCore::Player::Instance &)> m_listRetrievalFcn;  // 0x110
     int m_defaultValue;  // 0x140
 };
 

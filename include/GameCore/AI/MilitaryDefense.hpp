@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -36,7 +37,7 @@ private:
     GameCore::IDType m_subject;  // 0x34
     int m_desiredNumUnits;  // 0x38
     int m_currentNumUnits;  // 0x3c
-    xp2::Type<"Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1, 0> >"> m_assignments;  // 0x40
+    std::vector<GameCore::AI::MilitaryDefense::Assignment> m_assignments;  // 0x40
 };
 
 class MilitaryDefense::Assignment {

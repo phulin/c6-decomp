@@ -2,6 +2,8 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "c6/fixed_point.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -115,8 +117,8 @@ private:
     xp2::Type<"GameCore::AI::CivKnowledge::WarKnowledgeList"> m_warKnowledge;  // 0x668
     xp2::Type<"GameCore::AI::TradeKnowledge"> m_tradeKnowledge;  // 0x680
     GameCore::PlayerTypes m_owner;  // 0x6e8
-    xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> m_yieldAverage;  // 0x6f0
-    xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> m_yieldError;  // 0x708
+    std::vector<c6::FixedPointT<8>> m_yieldAverage;  // 0x6f0
+    std::vector<c6::FixedPointT<8>> m_yieldError;  // 0x708
 };
 
 class CivKnowledge::ArmyUnitInfo {

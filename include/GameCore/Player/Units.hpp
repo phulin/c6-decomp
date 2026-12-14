@@ -9,6 +9,7 @@
 #include "c6/auto_variable.hpp"
 #include "c6/fixed_point.hpp"
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::Player {
 
@@ -52,21 +53,21 @@ private:
     xp2::Type<"GameCore::Player::Units::UnitList"> m_kUnits;  // 0xa0
     unsigned int m_uiPeakUnits;  // 0xe8
     ::c6::FAutoVariable<eastl::vector<GameCore::UnitTypes>, GameCore::Player::Units> m_kUnlimitedPromotionChoiceUnitTypes;  // 0xf0
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_unitBuildMap;  // 0x120
+    c6::FAutoVariable<std::vector<GameCore::UnitTypes>, GameCore::Player::Units> m_unitBuildMap;  // 0x120
     ::c6::FAutoVariable<bool, GameCore::Player::Units> m_bNoSettlingCities;  // 0x148
     ::c6::FAutoVariable<bool, GameCore::Player::Units> m_bNoForeignHeal;  // 0x160
     ::c6::FAutoVariable<bool, GameCore::Player::Units> m_bNoNeutralHeal;  // 0x178
-    xp2::Type<"FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_bUnitBuildDisabled;  // 0x190
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_aCurrentUnitCost;  // 0x1b8
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_aiCurrentUnitResourceCost;  // 0x1e0
-    xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_axUnitProductionMultiplier;  // 0x208
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_aiExtraUnitCopy;  // 0x230
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_aiEnableWallAttackWholeGamePromotionClass;  // 0x258
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_aUnitFreePass;  // 0x280
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_aUnitEmbarkationPass;  // 0x2a8
+    c6::FAutoVariable<eastl::vector<bool>, GameCore::Player::Units> m_bUnitBuildDisabled;  // 0x190
+    c6::FAutoVariable<std::vector<int>, GameCore::Player::Units> m_aCurrentUnitCost;  // 0x1b8
+    c6::FAutoVariable<std::vector<int>, GameCore::Player::Units> m_aiCurrentUnitResourceCost;  // 0x1e0
+    c6::FAutoVariable<std::vector<c6::FixedPointT<8>>, GameCore::Player::Units> m_axUnitProductionMultiplier;  // 0x208
+    c6::FAutoVariable<std::vector<int>, GameCore::Player::Units> m_aiExtraUnitCopy;  // 0x230
+    c6::FAutoVariable<std::vector<int>, GameCore::Player::Units> m_aiEnableWallAttackWholeGamePromotionClass;  // 0x258
+    c6::FAutoVariable<std::vector<GameCore::UnitTypes>, GameCore::Player::Units> m_aUnitFreePass;  // 0x280
+    c6::FAutoVariable<std::vector<GameCore::UnitTypes>, GameCore::Player::Units> m_aUnitEmbarkationPass;  // 0x2a8
     ::c6::FAutoVariable<eastl::hash_map<unsigned int, eastl::hash_map<unsigned int, unsigned int>>, GameCore::Player::Units> m_aiAddOnDistrictFounding;  // 0x2d0
     ::c6::FAutoVariable<int, GameCore::Player::Units> m_iExtraBuildCharges;  // 0x308
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_aiExtraBuildCharges;  // 0x320
+    c6::FAutoVariable<std::vector<int>, GameCore::Player::Units> m_aiExtraBuildCharges;  // 0x320
     ::c6::FAutoVariable<int, GameCore::Player::Units> m_iExtraSpreadCharges;  // 0x348
     ::c6::FAutoVariable<int, GameCore::Player::Units> m_iEmbarkedMovementModifier;  // 0x360
     ::c6::FAutoVariable<int, GameCore::Player::Units> m_iUpgradeMilitaryFormationOnCityConquestCount;  // 0x378
@@ -91,7 +92,7 @@ private:
     ::c6::FAutoVariable<GameCore::YieldTypes, GameCore::Player::Units> m_eFavoredProductionYield;  // 0x588
     ::c6::FAutoVariable<::c6::FixedPointT<8>, GameCore::Player::Units> m_xFavoredProductionModifier;  // 0x5a0
     ::c6::FAutoVariable<::c6::FixedPointT<8>, GameCore::Player::Units> m_xUpgradeCostModifier;  // 0x5b8
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_aiUnitFuelDemands;  // 0x5d0
+    c6::FAutoVariable<std::vector<int>, GameCore::Player::Units> m_aiUnitFuelDemands;  // 0x5d0
 };
 
 } // namespace GameCore::Player

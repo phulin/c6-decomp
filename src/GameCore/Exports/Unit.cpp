@@ -419,7 +419,7 @@ GameCore::Interfaces::IUnitExperience1 * Unit::GetExperience() {
 }
 
 // XP2 pending 0x2c93a90
-void Unit::GetPromotions(xp2::Type<"Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1, 0> >"> & aPromotions) const {
+void Unit::GetPromotions(std::vector<GameCore::UnitPromotionTypes> & aPromotions) const {
     /* XP2 assembly
     0x2c93a90: push   r14
     0x2c93a92: push   rbx
@@ -475,7 +475,7 @@ int Unit::GetFormationUnitCount() const {
 }
 
 // XP2 pending 0x2c93b40
-void Unit::GetAbilities(xp2::Type<"Types::Vector<GameCore::UnitAbilityTypes, Types::LinearAlloc::Default<1, 0> >"> & aAbilities) const {
+void Unit::GetAbilities(std::vector<GameCore::UnitAbilityTypes> & aAbilities) const {
     /* XP2 assembly
     0x2c93b40: push   r14
     0x2c93b42: push   rbx

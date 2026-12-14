@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <string>
+#include <vector>
 
 namespace GameCore::Emergency::Reflection {
 
@@ -19,14 +21,14 @@ public:
 private:
     GameCore::PlayerTypes m_eTarget;  // 0x0
     GameCore::EmergencyTypes m_eEmergency;  // 0x4
-    xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> m_sMemberRewardText;  // 0x8
-    xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> m_sMemberRewardTextFirst;  // 0x20
-    xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> m_sMemberRewardTextTop;  // 0x38
-    xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> m_sMemberRewardTextBottom;  // 0x50
-    xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> m_sMemberRewardTextExtra;  // 0x68
-    xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> m_sTargetRewardText;  // 0x80
+    std::vector<std::string> m_sMemberRewardText;  // 0x8
+    std::vector<std::string> m_sMemberRewardTextFirst;  // 0x20
+    std::vector<std::string> m_sMemberRewardTextTop;  // 0x38
+    std::vector<std::string> m_sMemberRewardTextBottom;  // 0x50
+    std::vector<std::string> m_sMemberRewardTextExtra;  // 0x68
+    std::vector<std::string> m_sTargetRewardText;  // 0x80
     String::Basic m_sExtraRewards;  // 0x98
-    xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> m_sBuffText;  // 0xa0
+    std::vector<std::string> m_sBuffText;  // 0xa0
     String::Basic m_sExtraBuffs;  // 0xb8
     String::Basic m_sCrisisName;  // 0xc0
     String::Basic m_sFlavor;  // 0xc8
@@ -37,7 +39,7 @@ private:
     String::Basic m_sShortGoalDescription;  // 0xf0
     String::Basic m_sTargetShortGoalDescription;  // 0xf8
     String::Basic m_sCityName;  // 0x100
-    xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> m_sScoreSourcesText;  // 0x108
+    std::vector<std::string> m_sScoreSourcesText;  // 0x108
 };
 
 } // namespace GameCore::Emergency::Reflection

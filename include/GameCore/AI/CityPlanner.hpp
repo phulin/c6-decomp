@@ -2,6 +2,8 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "c6/fixed_point.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -13,7 +15,7 @@ public:
     GameCore::AI::BuildingPreference GetWonderPreference(GameCore::BuildingTypes wonder) const;
     // XP2 declaration 0x21127e0
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditDistrictPreferences();
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & EditDistrictPreferences();
+    std::vector<int> & EditDistrictPreferences();
     // XP2 declaration 0x21135a0
     // DWARF: GameCore::AI::CityPlanner::CityEvaluation & GetSettlePreferences();
     xp2::Type<"GameCore::AI::CityPlanner::CityEvaluation"> & GetSettlePreferences();
@@ -34,7 +36,7 @@ public:
     void DoTurnActivate(int turnLimit, int settlementDecrement);
     // XP2 declaration 0x211f060
     // DWARF: void InitializeCityPriorities(const Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & yieldAdvantages, Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & yieldPreferences) const;
-    void InitializeCityPriorities(const xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> & yieldAdvantages, xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> & yieldPreferences) const;
+    void InitializeCityPriorities(const std::vector<c6::FixedPointT<8>> & yieldAdvantages, std::vector<c6::FixedPointT<8>> & yieldPreferences) const;
     // XP2 declaration 0x211f220
     bool EvaluateSettleLocation(const GameCore::Map::Plot::Instance * plot, GameCore::AI::CitySettleSiteEvaluation & evaluation, GameCore::AI::PlotEvaluation & scratchpad) const;
     // XP2 declaration 0x211f6e0
@@ -59,9 +61,9 @@ private:
     int m_expansionScore;  // 0x8
     int m_turnsSinceCityFounding;  // 0xc
     xp2::Type<"GameCore::AI::CityPlanner::CityEvaluation"> m_settlePreferences;  // 0x10
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_wonderPreferences;  // 0x28
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_districtPreferences;  // 0x40
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_defaultCitySpecializationOffsets;  // 0x58
+    std::vector<int> m_wonderPreferences;  // 0x28
+    std::vector<int> m_districtPreferences;  // 0x40
+    std::vector<int> m_defaultCitySpecializationOffsets;  // 0x58
 };
 
 } // namespace GameCore::AI

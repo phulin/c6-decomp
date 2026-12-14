@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/AI/CivicAnalysis.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -11,7 +13,7 @@ public:
     CivicAnalyzer();
     // XP2 declaration 0x202b4c0
     // DWARF: void Initialize(Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1, 0> > & analyzers);
-    void Initialize(xp2::Type<"Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1, 0> >"> & analyzers);
+    void Initialize(std::vector<GameCore::AI::CivicAnalysis> & analyzers);
     // XP2 declaration 0x202b4d0
     virtual void Execute(const uint32_t nThreadID);
     // XP2 declaration 0x2036270
@@ -21,7 +23,7 @@ public:
     // XP2 declaration 0x203bd60
     bool IsUpdated() const;
 private:
-    xp2::Type<"Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1, 0> >"> * m_analyzers;  // 0x28
+    std::vector<GameCore::AI::CivicAnalysis> * m_analyzers;  // 0x28
     bool m_isUpdated;  // 0x30
 };
 

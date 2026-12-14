@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AiCityBuild::Reflection {
 
@@ -18,13 +19,13 @@ public:
     Variants1(const GameCore::AiCityBuild::Reflection::Variants1 &);
 private:
     unsigned int CityID;  // 0x0
-    xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> BuildUnitHashes;  // 0x8
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> BuilderStartingIndices;  // 0x20
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> BestImprovementSpots;  // 0x38
-    xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> BestImprovementHashes;  // 0x50
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> BestImprovementScores;  // 0x68
-    xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> BuildRecommendationHashes;  // 0x80
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> BuildRecommendationScores;  // 0x98
+    std::vector<unsigned int> BuildUnitHashes;  // 0x8
+    std::vector<int> BuilderStartingIndices;  // 0x20
+    std::vector<int> BestImprovementSpots;  // 0x38
+    std::vector<unsigned int> BestImprovementHashes;  // 0x50
+    std::vector<int> BestImprovementScores;  // 0x68
+    std::vector<unsigned int> BuildRecommendationHashes;  // 0x80
+    std::vector<int> BuildRecommendationScores;  // 0x98
 };
 
 } // namespace GameCore::AiCityBuild::Reflection

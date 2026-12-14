@@ -2,6 +2,9 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "c6/player_operations/player_operations.hpp"
+#include "c6/fixed_point.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -37,9 +40,9 @@ private:
     void CalculateGreatWorkValues();
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0x28
     bool m_doneOffTurn;  // 0x30
-    xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> m_greatWorkValues;  // 0x38
-    xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> m_workingGreatWorkValues;  // 0x50
-    xp2::Type<"Types::Vector<GameCore::Player::Operations::Request, Types::LinearAlloc::Default<1, 0> >"> m_requests;  // 0x68
+    std::vector<c6::FixedPointT<8>> m_greatWorkValues;  // 0x38
+    std::vector<c6::FixedPointT<8>> m_workingGreatWorkValues;  // 0x50
+    std::vector<GameCore::Player::Operations::Request> m_requests;  // 0x68
 };
 
 } // namespace GameCore::AI

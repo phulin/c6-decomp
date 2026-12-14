@@ -113,7 +113,7 @@ void CityBuild::Update(const GameCore::Cache::City::EventStream::Entry & kEventD
 }
 
 // XP2 pending 0x276d640
-const xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & CityBuild::GetBuildUnits() const {
+const std::vector<unsigned int> & CityBuild::GetBuildUnits() const {
     /* XP2 assembly
     0x276d640: lea    rax,[rdi+0x10]
     0x276d644: ret
@@ -122,7 +122,7 @@ const xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >
 }
 
 // XP2 pending 0x276d650
-const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & CityBuild::GetBuilderIndices() const {
+const std::vector<int> & CityBuild::GetBuilderIndices() const {
     /* XP2 assembly
     0x276d650: lea    rax,[rdi+0x28]
     0x276d654: ret
@@ -131,7 +131,7 @@ const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & City
 }
 
 // XP2 pending 0x276d660
-const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & CityBuild::GetRecommendedImprovementScores() const {
+const std::vector<int> & CityBuild::GetRecommendedImprovementScores() const {
     /* XP2 assembly
     0x276d660: lea    rax,[rdi+0x70]
     0x276d664: ret
@@ -140,7 +140,7 @@ const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & City
 }
 
 // XP2 pending 0x276d670
-const xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & CityBuild::GetRecommendedImprovements() const {
+const std::vector<unsigned int> & CityBuild::GetRecommendedImprovements() const {
     /* XP2 assembly
     0x276d670: lea    rax,[rdi+0x58]
     0x276d674: ret
@@ -149,7 +149,7 @@ const xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >
 }
 
 // XP2 pending 0x276d680
-const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & CityBuild::GetRecommendedImprovementSpots() const {
+const std::vector<int> & CityBuild::GetRecommendedImprovementSpots() const {
     /* XP2 assembly
     0x276d680: lea    rax,[rdi+0x40]
     0x276d684: ret
@@ -158,7 +158,7 @@ const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & City
 }
 
 // XP2 pending 0x276d6c0
-const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & CityBuild::GetBuildRecommendationScores() const {
+const std::vector<int> & CityBuild::GetBuildRecommendationScores() const {
     /* XP2 assembly
     0x276d6c0: lea    rax,[rdi+0xa0]
     0x276d6c7: ret
@@ -167,7 +167,7 @@ const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & City
 }
 
 // XP2 pending 0x276d6d0
-const xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & CityBuild::GetBuildRecommendations() const {
+const std::vector<unsigned int> & CityBuild::GetBuildRecommendations() const {
     /* XP2 assembly
     0x276d6d0: lea    rax,[rdi+0x88]
     0x276d6d7: ret

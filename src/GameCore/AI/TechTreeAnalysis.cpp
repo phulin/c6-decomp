@@ -517,7 +517,7 @@ void TechTreeAnalysis::Evaluate() {
 }
 
 // XP2 pending 0x2184770
-void TechTreeAnalysis::CalculateFullValue(const xp2::Type<"Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1, 0> >"> & techAnalysis, bool isFavored) {
+void TechTreeAnalysis::CalculateFullValue(const std::vector<GameCore::AI::TechTreeAnalysis> & techAnalysis, bool isFavored) {
     /* XP2 assembly
     0x2184770: push   rbp
     0x2184771: push   r15

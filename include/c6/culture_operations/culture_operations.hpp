@@ -10,6 +10,7 @@
 #include "c6/unit_lifetime/unit_lifetime.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
 #include "c6/visibility/visibility.hpp"
+#include <vector>
 
 namespace c6::culture_operations {
 
@@ -139,7 +140,7 @@ public:
     int GetTourismFromParkAt(int plotIndex) const;
     // XP2 declaration 0x2a07260
     // DWARF: void GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, Types::Vector<GameCore::City::Instance *, Types::LinearAlloc::Default<1, 0> > & cities) const;
-    void GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, ::xp2::Type<"Types::Vector<GameCore::City::Instance *, Types::LinearAlloc::Default<1, 0> >"> & cities) const;
+    void GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, std::vector<GameCore::City::Instance *> & cities) const;
 };
 
 void ChangeParkCharges(StartingUnit&, Id change, ops::Effects&);

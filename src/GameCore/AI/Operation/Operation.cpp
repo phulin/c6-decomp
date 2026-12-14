@@ -3433,7 +3433,7 @@ void Operation::LogStatus() const {
 }
 
 // XP2 pending 0x2163db0
-bool Operation::ChooseForRecruiting(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & possibleUnits, bool ongoingRecruitment, int range) {
+bool Operation::ChooseForRecruiting(std::vector<GameCore::Unit::Instance *> & possibleUnits, bool ongoingRecruitment, int range) {
     /* XP2 assembly
     0x2163db0: push   rbp
     0x2163db1: push   r15

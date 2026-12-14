@@ -2,6 +2,7 @@
 
 #include "xp2/types.hpp"
 #include "c6/modifiers/world_effects.hpp"
+#include <vector>
 
 namespace GameEffects::Effects {
 
@@ -24,7 +25,7 @@ public:
     static void Construct();
 private:
     bool m_favored;  // 0x8
-    xp2::Type<"Types::Vector<GameCore::AI::DiplomaticActions, Types::LinearAlloc::Default<1, 0> >"> m_actions;  // 0x10
+    std::vector<GameCore::AI::DiplomaticActions> m_actions;  // 0x10
     GameEffects::PlayerReference m_owner;  // 0x28
 };
 

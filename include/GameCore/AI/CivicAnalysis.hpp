@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -20,7 +21,7 @@ public:
     void Execute(const uint32_t nThreadID);
     // XP2 declaration 0x202acd0
     // DWARF: void CalculateFullValue(const Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1, 0> > & civicAnalysis, bool isFavored);
-    void CalculateFullValue(const xp2::Type<"Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1, 0> >"> & civicAnalysis, bool isFavored);
+    void CalculateFullValue(const std::vector<GameCore::AI::CivicAnalysis> & civicAnalysis, bool isFavored);
     // XP2 declaration 0x2037920
     bool IsOwned() const;
     // XP2 declaration 0x2037930
@@ -53,8 +54,8 @@ private:
     GameCore::FixedPoint m_fullValue;  // 0x14
     int m_turnsToUnlock;  // 0x18
     GameCore::CivicTypes m_nextCivicNeeded;  // 0x1c
-    xp2::Type<"Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1, 0> >"> m_unlockedGovts;  // 0x20
-    xp2::Type<"Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1, 0> >"> m_unlockedPolicies;  // 0x38
+    std::vector<GameCore::GovernmentTypes> m_unlockedGovts;  // 0x20
+    std::vector<GameCore::PolicyTypes> m_unlockedPolicies;  // 0x38
 };
 
 } // namespace GameCore::AI

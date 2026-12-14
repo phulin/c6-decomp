@@ -1322,7 +1322,7 @@ int OperationTeam::UpdateUnits(GameCore::IDType controllingTree, GameCore::Fixed
 }
 
 // XP2 pending 0x215ef50
-bool OperationTeam::ChooseForRecruiting(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & possibleUnits, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool ongoingRecruitment, int range, const String::Basic & opName) {
+bool OperationTeam::ChooseForRecruiting(std::vector<GameCore::Unit::Instance *> & possibleUnits, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool ongoingRecruitment, int range, const String::Basic & opName) {
     /* XP2 assembly
     0x215ef50: push   rbp
     0x215ef51: push   r15
@@ -1515,7 +1515,7 @@ bool OperationTeam::ChooseForRecruiting(xp2::Type<"Types::Vector<GameCore::Unit:
 }
 
 // XP2 pending 0x215f340
-bool OperationTeam::RecruitToMinimums(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & recruitFrom, xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & desiredUnits, const String::Basic & opName) {
+bool OperationTeam::RecruitToMinimums(std::vector<GameCore::Unit::Instance *> & recruitFrom, std::vector<GameCore::Unit::Instance *> & desiredUnits, const String::Basic & opName) {
     /* XP2 assembly
     0x215f340: push   rbp
     0x215f341: push   r15
@@ -1971,7 +1971,7 @@ bool OperationTeam::RecruitToMinimums(xp2::Type<"Types::Vector<GameCore::Unit::I
 }
 
 // XP2 pending 0x215fa40
-bool OperationTeam::RecruitToStrength(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & recruitFrom, xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & desiredUnits, int enemyStrength, GameCore::FixedPoint advantageNeeded, const String::Basic & opName) {
+bool OperationTeam::RecruitToStrength(std::vector<GameCore::Unit::Instance *> & recruitFrom, std::vector<GameCore::Unit::Instance *> & desiredUnits, int enemyStrength, GameCore::FixedPoint advantageNeeded, const String::Basic & opName) {
     /* XP2 assembly
     0x215fa40: push   rbp
     0x215fa41: push   r15

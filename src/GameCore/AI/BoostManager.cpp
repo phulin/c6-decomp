@@ -187,7 +187,7 @@ void BoostManager::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
 }
 
 // XP2 pending 0x1fc99c0
-void BoostManager::ManageBoosts(const xp2::Type<"Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1, 0> >"> & desiredCivics, const char * systemName) {
+void BoostManager::ManageBoosts(const std::vector<GameCore::CivicTypes> & desiredCivics, const char * systemName) {
     /* XP2 assembly
     0x1fc99c0: push   rbp
     0x1fc99c1: push   r15
@@ -344,7 +344,7 @@ const GameCore::Definition::Boost * BoostManager::GetBoostPtr(GameCore::CivicTyp
 }
 
 // XP2 pending 0x1fc9be0
-void BoostManager::ManageBoosts(const xp2::Type<"Types::Vector<const GameCore::Definition::Boost *, Types::LinearAlloc::Default<1, 0> >"> & desiredBoosts, xp2::Type<"GameCore::AI::BoostManager::BoostPresentValue"> valueFcn, xp2::Type<"GameCore::AI::BoostManager::TreeSystemName"> nameFcn) {
+void BoostManager::ManageBoosts(const std::vector<const GameCore::Definition::Boost *> & desiredBoosts, xp2::Type<"GameCore::AI::BoostManager::BoostPresentValue"> valueFcn, xp2::Type<"GameCore::AI::BoostManager::TreeSystemName"> nameFcn) {
     /* XP2 assembly
     0x1fc9be0: push   rbp
     0x1fc9be1: push   r15
@@ -765,7 +765,7 @@ void BoostManager::ManageBoosts(const xp2::Type<"Types::Vector<const GameCore::D
 }
 
 // XP2 pending 0x1fca2b0
-void BoostManager::ManageBoosts(const xp2::Type<"Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1, 0> >"> & desiredTechs, const char * systemName) {
+void BoostManager::ManageBoosts(const std::vector<GameCore::TechTypes> & desiredTechs, const char * systemName) {
     /* XP2 assembly
     0x1fca2b0: push   rbp
     0x1fca2b1: push   r15

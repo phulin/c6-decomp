@@ -3,7 +3,7 @@
 namespace GameCore::AI::BehaviorTree {
 
 // XP2 pending 0x26b2420
-bool BarbarianRecruiter::ChooseUnitsFrom(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & availableUnits) {
+bool BarbarianRecruiter::ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits) {
     /* XP2 assembly
     0x26b2420: push   rbp
     0x26b2421: push   r15

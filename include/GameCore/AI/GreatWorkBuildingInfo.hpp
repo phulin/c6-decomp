@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -24,7 +25,7 @@ private:
     GameCore::FixedPoint NonUniqueTourismScore;  // 0x1c
     int ThemedYieldBonus;  // 0x20
     int ThemedTourismBonus;  // 0x24
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> EmptySlots;  // 0x28
+    std::vector<int> EmptySlots;  // 0x28
 };
 
 } // namespace GameCore::AI

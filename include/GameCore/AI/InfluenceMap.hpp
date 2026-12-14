@@ -3,6 +3,8 @@
 #include "c6/auto_archive.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
+#include "c6/auto_variable.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -52,8 +54,8 @@ private:
     ::c6::FAutoArchiveClassContainer<GameCore::AI::InfluenceMap> m_syncArchive{*this, "AI::InfluenceMap"};  // 0x0
     GameCore::Player::Instance * m_player;  // 0x98
     GameCore::Message::Handle m_unitDiedHandle;  // 0xa0
-    xp2::Type<"FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::InfluenceMap>"> m_influence;  // 0xb0
-    xp2::Type<"FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::InfluenceMap>"> m_religiousInfluence;  // 0xd8
+    c6::FAutoVariable<std::vector<short>, GameCore::AI::InfluenceMap> m_influence;  // 0xb0
+    c6::FAutoVariable<std::vector<short>, GameCore::AI::InfluenceMap> m_religiousInfluence;  // 0xd8
 };
 
 } // namespace GameCore::AI

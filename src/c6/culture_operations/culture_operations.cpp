@@ -1430,7 +1430,7 @@ int NationalParks::GetTourismFromParkAt(int plotIndex) const {
 }
 
 // XP2 pending 0x2a07260
-void NationalParks::GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, ::xp2::Type<"Types::Vector<GameCore::City::Instance *, Types::LinearAlloc::Default<1, 0> >"> & cities) const {
+void NationalParks::GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, std::vector<GameCore::City::Instance *> & cities) const {
     /* XP2 assembly
     0x2a07260: push   rbp
     0x2a07261: push   r15

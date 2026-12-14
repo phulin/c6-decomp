@@ -1,6 +1,8 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definition/yield.hpp"
 
 namespace GameCore::Definition {
 

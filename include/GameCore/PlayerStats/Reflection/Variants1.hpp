@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::PlayerStats::Reflection {
 
@@ -17,7 +18,7 @@ public:
     // XP2 declaration 0x27ebac0
     Variants1(const GameCore::PlayerStats::Reflection::Variants1 &);
 private:
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_viNumProjectsAdvanced;  // 0x0
+    std::vector<int> m_viNumProjectsAdvanced;  // 0x0
     int m_iNumTechsResearched;  // 0x18
     int m_iNumCivicsCompleted;  // 0x1c
     int m_iMilitaryStrength;  // 0x20

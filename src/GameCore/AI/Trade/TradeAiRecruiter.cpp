@@ -18,7 +18,7 @@ TradeAiRecruiter::TradeAiRecruiter() {
 }
 
 // XP2 pending 0x21b6ff0
-bool TradeAiRecruiter::ChooseUnitsFrom(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & availableUnits) {
+bool TradeAiRecruiter::ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits) {
     /* XP2 assembly
     0x21b6ff0: push   r15
     0x21b6ff2: push   r14

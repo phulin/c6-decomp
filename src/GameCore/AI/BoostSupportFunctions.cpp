@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x1fc98e0
-void BoostSupportFunctions::SetUpFunctions(xp2::Type<"Types::Vector<GameCore::AI::BoostSupport, Types::LinearAlloc::Default<1, 0> >"> & boosts) {
+void BoostSupportFunctions::SetUpFunctions(std::vector<GameCore::AI::BoostSupport> & boosts) {
     /* XP2 assembly
     0x1fc98e0: push   r15
     0x1fc98e2: push   r14

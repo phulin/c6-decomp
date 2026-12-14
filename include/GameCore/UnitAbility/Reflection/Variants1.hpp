@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::UnitAbility::Reflection {
 
@@ -13,7 +14,7 @@ public:
     // XP2 declaration 0x27fb130
     GameCore::UnitAbility::Reflection::Variants1 & operator=(const GameCore::UnitAbility::Reflection::Variants1 &);
 private:
-    xp2::Type<"Types::Vector<GameCore::UnitAbilityTypes, Types::LinearAlloc::Default<1, 0> >"> m_aAbilities;  // 0x0
+    std::vector<GameCore::UnitAbilityTypes> m_aAbilities;  // 0x0
 };
 
 } // namespace GameCore::UnitAbility::Reflection

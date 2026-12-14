@@ -567,7 +567,7 @@ public:
     int GetHorizon(GameCore::AI::ValueHorizon horizon) const;
     // XP2 declaration 0x1fe2740
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetProjectModifierAnalyzers() const;
-    const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetProjectModifierAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetProjectModifierAnalyzers() const;
     // XP2 declaration 0x1fe4270
     // DWARF: GameCore::AI::Lists::Handler<String::BasicT<String::BasicStringAlloc, ASCII> > & GetCityEventHandler();
     ::xp2::Type<"GameCore::AI::Lists::Handler<String::BasicT<String::BasicStringAlloc, ASCII> >"> & GetCityEventHandler();
@@ -605,7 +605,7 @@ public:
     GameCore::AI::DiplomaticActionEvaluators & GetDiplomaticActionEvaluators();
     // XP2 declaration 0x208ebb0
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetAllianceModifierAnalyzers(int allianceLevel) const;
-    const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetAllianceModifierAnalyzers(int allianceLevel) const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetAllianceModifierAnalyzers(int allianceLevel) const;
     // XP2 declaration 0x2096830
     const GameCore::AI::DiplomaticSupport & GetDiplomaticSupport() const;
     // XP2 declaration 0x20a8a90
@@ -671,10 +671,10 @@ public:
     static bool IsInstanced(const GameCore::Game::IInstance * pkGame);
     // XP2 declaration 0x2118e40
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetGovernorModifierAnalyzers() const;
-    const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetGovernorModifierAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetGovernorModifierAnalyzers() const;
     // XP2 declaration 0x2118f90
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetGovernorPromotionModifierAnalyzers() const;
-    const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetGovernorPromotionModifierAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetGovernorPromotionModifierAnalyzers() const;
     // XP2 declaration 0x2126540
     // DWARF: GameCore::AI::Lists::Handler<int> & GetWondersHandler();
     ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetWondersHandler();
@@ -713,7 +713,7 @@ public:
     ::xp2::Type<"GameCore::AI::Lists::Handler<int>"> & GetProjectsHandler();
     // XP2 declaration 0x2127d20
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetCommemorationModifierAnalyzers() const;
-    const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetCommemorationModifierAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetCommemorationModifierAnalyzers() const;
     // XP2 declaration 0x2127fd0
     GameCore::FixedPoint GetDefaultAiDiscount() const;
     // XP2 declaration 0x214f620
@@ -747,25 +747,25 @@ public:
     bool IsInitialized() const;
     // XP2 declaration 0x21d5230
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetBuildingModifierAnalyzers() const;
-    const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetBuildingModifierAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetBuildingModifierAnalyzers() const;
     // XP2 declaration 0x21d5700
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetDistrictModifierAnalyzers() const;
-    const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetDistrictModifierAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetDistrictModifierAnalyzers() const;
     // XP2 declaration 0x21d5d60
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetImprovementModifierAnalyzers() const;
-    const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetImprovementModifierAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetImprovementModifierAnalyzers() const;
     // XP2 declaration 0x21d6210
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetCongressResolutionOptionOneModifierAnalyzers() const;
-    const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetCongressResolutionOptionOneModifierAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetCongressResolutionOptionOneModifierAnalyzers() const;
     // XP2 declaration 0x21d6220
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetCongressResolutionOptionTwoModifierAnalyzers() const;
-    const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetCongressResolutionOptionTwoModifierAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetCongressResolutionOptionTwoModifierAnalyzers() const;
     // XP2 declaration 0x21d6310
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetPolicyModifierAnalyzers() const;
-    const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetPolicyModifierAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetPolicyModifierAnalyzers() const;
     // XP2 declaration 0x21d63b0
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetUnitAbilityModifierAnalyzers() const;
-    const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetUnitAbilityModifierAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetUnitAbilityModifierAnalyzers() const;
     // XP2 declaration 0x21dd450
     GameCore::AI::VictorySupportFunctions & GetVictorySupport();
     // XP2 declaration 0x21dd530

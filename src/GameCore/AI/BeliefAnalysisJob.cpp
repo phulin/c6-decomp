@@ -20,7 +20,7 @@ BeliefAnalysisJob::BeliefAnalysisJob() {
 }
 
 // XP2 pending 0x2172410
-void BeliefAnalysisJob::Initialize(xp2::Type<"Types::Vector<GameCore::AI::BeliefAnalysis, Types::LinearAlloc::Default<1, 0> >"> & evaluations) {
+void BeliefAnalysisJob::Initialize(std::vector<GameCore::AI::BeliefAnalysis> & evaluations) {
     /* XP2 assembly
     0x2172410: mov    QWORD PTR [rdi+0x28],rsi
     0x2172414: ret

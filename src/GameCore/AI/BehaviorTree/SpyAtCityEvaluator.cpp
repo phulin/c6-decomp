@@ -26,7 +26,7 @@ SpyAtCityEvaluator::SpyAtCityEvaluator(const GameCore::PlotCoord & destination) 
 }
 
 // XP2 pending 0x2704a50
-bool SpyAtCityEvaluator::ChooseUnitsFrom(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & availableUnits) {
+bool SpyAtCityEvaluator::ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits) {
     /* XP2 assembly
     0x2704a50: push   r15
     0x2704a52: push   r14

@@ -67,7 +67,7 @@ const xp2::Type<"RecycledIDContainer<GameCore::AI::Operation::Operation, 8, 16>"
 }
 
 // XP2 pending 0x210f9d0
-xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> & Military::GetScoutUses() {
+std::vector<c6::FixedPointT<8>> & Military::GetScoutUses() {
     /* XP2 assembly
     0x210f9d0: push   rax
     0x210f9d1: add    rdi,0x458
@@ -80,7 +80,7 @@ xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> &
 }
 
 // XP2 pending 0x21143c0
-xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & Military::GetAllowedOperationTypes() {
+std::vector<int> & Military::GetAllowedOperationTypes() {
     /* XP2 assembly
     0x21143c0: add    rdi,0x148
     0x21143c7: jmp    1e58f20 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Military>::edit()@plt>
@@ -7559,7 +7559,7 @@ GameCore::TechTypes Military::GetDesiredTech() const {
 }
 
 // XP2 pending 0x2702c10
-const xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> & Military::GetLevyCosts() const {
+const std::vector<c6::FixedPointT<8>> & Military::GetLevyCosts() const {
     /* XP2 assembly
     0x2702c10: lea    rax,[rdi+0x510]
     0x2702c17: ret
@@ -7568,7 +7568,7 @@ const xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0>
 }
 
 // XP2 pending 0x2702c20
-const xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> & Military::GetLevyValues() const {
+const std::vector<c6::FixedPointT<8>> & Military::GetLevyValues() const {
     /* XP2 assembly
     0x2702c20: lea    rax,[rdi+0x538]
     0x2702c27: ret

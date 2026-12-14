@@ -7765,7 +7765,7 @@ GameCore::FixedPoint Definitions::GainResourceValue(const GameCore::Player::Inst
 }
 
 // XP2 pending 0x21c9530
-GameCore::FixedPoint Definitions::Value(GameCore::CivicTypes civic, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1, 0> >"> & policies, const ::xp2::Type<"Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1, 0> >"> & govts, const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & policyMods, const ::xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & govtMods, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
+GameCore::FixedPoint Definitions::Value(GameCore::CivicTypes civic, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const std::vector<GameCore::PolicyTypes> & policies, const std::vector<GameCore::GovernmentTypes> & govts, const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & policyMods, const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & govtMods, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
     /* XP2 assembly
     0x21c9530: push   rbp
     0x21c9531: push   r15

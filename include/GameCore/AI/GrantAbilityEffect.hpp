@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -24,7 +26,7 @@ public:
     // XP2 declaration 0x20e1f20
     virtual ~AbilityData();
 private:
-    xp2::Type<"Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >"> m_subModifiers;  // 0x8
+    std::vector<GameCore::AI::ModifierAnalyzer> m_subModifiers;  // 0x8
 };
 
 } // namespace GameCore::AI

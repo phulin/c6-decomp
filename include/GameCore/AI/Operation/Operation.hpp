@@ -3,6 +3,8 @@
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/AI/Operation/OperationTeam.hpp"
+#include <vector>
 
 namespace GameCore::AI::Operation {
 
@@ -105,7 +107,7 @@ public:
     void LogStatus() const;
     // XP2 declaration 0x2163db0
     // DWARF: bool ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & possibleUnits, bool ongoingRecruitment, int range);
-    bool ChooseForRecruiting(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & possibleUnits, bool ongoingRecruitment, int range);
+    bool ChooseForRecruiting(std::vector<GameCore::Unit::Instance *> & possibleUnits, bool ongoingRecruitment, int range);
     // XP2 declaration 0x2164060
     bool AssignToTeam(GameCore::Unit::Instance * unit, unsigned int teamNumber);
     // XP2 declaration 0x2164160
@@ -136,7 +138,7 @@ private:
     GameCore::Player::Instance * m_player;  // 0x98
     xp2::Type<"FAutoVariable<GameCore::AI::Operation::OperationDef, GameCore::AI::Operation::Operation>"> m_opDefinition;  // 0xa0
     ::c6::FAutoVariable<unsigned int, GameCore::AI::Operation::Operation> m_controlId;  // 0x130
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Operation::Operation>"> m_teams;  // 0x148
+    c6::FAutoVariable<std::vector<GameCore::AI::Operation::OperationTeam>, GameCore::AI::Operation::Operation> m_teams;  // 0x148
     xp2::Type<"FAutoVariable<GameCore::AI::Operation::OperationTarget, GameCore::AI::Operation::Operation>"> m_target;  // 0x170
     xp2::Type<"FAutoVariable<GameCore::PlotCoord, GameCore::AI::Operation::Operation>"> m_rallyPoint;  // 0x1a0
     ::c6::FAutoVariable<int, GameCore::AI::Operation::Operation> m_blockedTurns;  // 0x1b8

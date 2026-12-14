@@ -4,6 +4,11 @@
 #include "c6/auto_variable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/TechTreeAnalysis.hpp"
+#include <EASTL/vector.h>
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -13,7 +18,7 @@ public:
     bool HasAnalyzedTechTree() const;
     // XP2 declaration 0x210ce40
     // DWARF: Types::Vector<bool, Types::LinearAlloc::Default<1, 0> > & EditFavoredTechs();
-    xp2::Type<"Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >"> & EditFavoredTechs();
+    eastl::vector<bool> & EditFavoredTechs();
 private:
     // XP2 declaration 0x2183d20
     void Write(Serialization::OStream & stream) const;
@@ -52,7 +57,7 @@ private:
 public:
     // XP2 declaration 0x21867e0
     // DWARF: void GetBestTechsToResearch(uint numTechs, GameCore::FixedPoint minScore, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & techs, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & scores) const;
-    void GetBestTechsToResearch(unsigned int numTechs, GameCore::FixedPoint minScore, xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & techs, xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & scores) const;
+    void GetBestTechsToResearch(unsigned int numTechs, GameCore::FixedPoint minScore, std::vector<unsigned int> & techs, std::vector<int> & scores) const;
 private:
     // XP2 declaration 0x2186aa0
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
@@ -91,7 +96,7 @@ public:
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x2189660
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetTechModifierAnalyzers() const;
-    const xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> & GetTechModifierAnalyzers() const;
+    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetTechModifierAnalyzers() const;
     // XP2 declaration 0x21d6250
     bool IsFavoredTech(GameCore::TechTypes tech) const;
 private:
@@ -110,14 +115,14 @@ private:
     GameCore::Message::Handle m_getEfficiencySignal;  // 0x120
     ::c6::FAutoVariable<bool, GameCore::AI::Research> m_doneOffTurn;  // 0x130
     xp2::Type<"GameCore::AI::TechAnalyzer"> m_treeAnalyzer;  // 0x148
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Research>"> m_managedContracts;  // 0x180
+    c6::FAutoVariable<std::vector<GameCore::AI::Control::Handle>, GameCore::AI::Research> m_managedContracts;  // 0x180
     xp2::Type<"FAutoVariable<GameCore::AI::BoostManager, GameCore::AI::Research>"> m_boostManager;  // 0x1a8
-    xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Research>"> m_treeAnalysis;  // 0x1f8
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Research>"> m_turnsToResearchUnit;  // 0x220
+    c6::FAutoVariable<std::vector<GameCore::AI::TechTreeAnalysis>, GameCore::AI::Research> m_treeAnalysis;  // 0x1f8
+    c6::FAutoVariable<std::vector<int>, GameCore::AI::Research> m_turnsToResearchUnit;  // 0x220
     ::c6::FAutoVariable<GameCore::TechTypes, GameCore::AI::Research> m_researchTarget;  // 0x248
     xp2::Type<"FAutoVariable<GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>, &GameCore::Definitions::GetTechnologyDefinitions, void>, GameCore::AI::Research>"> m_favoredTechs;  // 0x260
     ::c6::FAutoVariable<int, GameCore::AI::Research> m_turnsRemainingOnCurrentResearch;  // 0x290
-    xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> m_techModifiers;  // 0x2a8
+    std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> m_techModifiers;  // 0x2a8
 };
 
 } // namespace GameCore::AI

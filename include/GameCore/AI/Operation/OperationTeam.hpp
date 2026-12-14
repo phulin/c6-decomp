@@ -2,6 +2,8 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "c6/geometry.hpp"
+#include <vector>
 
 namespace GameCore::AI::Operation {
 
@@ -39,14 +41,14 @@ public:
     int UpdateUnits(GameCore::IDType controllingTree, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool lockTeams, bool clearNewUnits);
     // XP2 declaration 0x215ef50
     // DWARF: bool ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & possibleUnits, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool ongoingRecruitment, int range, const String::Basic & opName);
-    bool ChooseForRecruiting(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & possibleUnits, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool ongoingRecruitment, int range, const String::Basic & opName);
+    bool ChooseForRecruiting(std::vector<GameCore::Unit::Instance *> & possibleUnits, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool ongoingRecruitment, int range, const String::Basic & opName);
 private:
     // XP2 declaration 0x215f340
     // DWARF: bool RecruitToMinimums(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & recruitFrom, Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & desiredUnits, const String::Basic & opName);
-    bool RecruitToMinimums(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & recruitFrom, xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & desiredUnits, const String::Basic & opName);
+    bool RecruitToMinimums(std::vector<GameCore::Unit::Instance *> & recruitFrom, std::vector<GameCore::Unit::Instance *> & desiredUnits, const String::Basic & opName);
     // XP2 declaration 0x215fa40
     // DWARF: bool RecruitToStrength(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & recruitFrom, Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & desiredUnits, int enemyStrength, GameCore::FixedPoint advantageNeeded, const String::Basic & opName);
-    bool RecruitToStrength(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & recruitFrom, xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & desiredUnits, int enemyStrength, GameCore::FixedPoint advantageNeeded, const String::Basic & opName);
+    bool RecruitToStrength(std::vector<GameCore::Unit::Instance *> & recruitFrom, std::vector<GameCore::Unit::Instance *> & desiredUnits, int enemyStrength, GameCore::FixedPoint advantageNeeded, const String::Basic & opName);
 public:
     // XP2 declaration 0x21601c0
     void AssignToTeam(GameCore::Unit::Instance * unit);
@@ -108,16 +110,16 @@ private:
     bool m_isFullStrength;  // 0x12
     GameCore::UnitTypes m_neededUnit;  // 0x14
     GameCore::IdList m_teamMembers;  // 0x18
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_perRequirement;  // 0x30
+    std::vector<int> m_perRequirement;  // 0x30
     GameCore::IdList m_newTeamMembers;  // 0x48
-    xp2::Type<"Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> >"> m_memberStorageLocation;  // 0x60
-    xp2::Type<"Types::Vector<Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> m_memberStorage;  // 0x78
+    std::vector<c6::PlotCoord> m_memberStorageLocation;  // 0x60
+    std::vector<std::vector<unsigned int>> m_memberStorage;  // 0x78
     bool m_hasEnemiesNear;  // 0x90
     int m_localEnemyStrength;  // 0x94
     int m_localTeamStrength;  // 0x98
     GameCore::IdList m_endangeredMembers;  // 0xa0
     GameCore::AI::AiTargetList m_teamTargets;  // 0xb8
-    xp2::Type<"Types::Vector<GameCore::AI::Operation::OperationTeam::FormationPairs, Types::LinearAlloc::Default<1, 0> >"> m_formationPairs;  // 0xd0
+    std::vector<GameCore::AI::Operation::OperationTeam::FormationPairs> m_formationPairs;  // 0xd0
     xp2::Type<"GameCore::PlotCoord[6]"> m_opPositions;  // 0xe8
 };
 

@@ -4,6 +4,8 @@
 #include "c6/auto_variable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/AI/TacticalUnit.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -156,7 +158,7 @@ private:
     GameCore::Message::Handle m_turnDeactivatedSignal;  // 0x158
     GameCore::IdList m_CurrentTurnUnits;  // 0x168
     GameCore::IdList m_usedUnits;  // 0x180
-    xp2::Type<"Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1, 0> >"> m_UnitsForMove;  // 0x198
+    std::vector<GameCore::AI::TacticalUnit> m_UnitsForMove;  // 0x198
     GameCore::UnitAITypes m_zombieType;  // 0x1b0
     xp2::Type<"const uint"> AI_TACTICAL_LOGGING;
 };

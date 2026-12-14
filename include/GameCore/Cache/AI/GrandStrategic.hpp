@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::Cache::AI {
 
@@ -40,22 +41,22 @@ public:
     void Update(const GameCore::Cache::AiGrandStrategic::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x276eed0
     // DWARF: const Types::Vector<GameCore::AI::SettleScoreInformation, Types::LinearAlloc::Default<1, 0> > & GetRecommendedSettlingScores() const;
-    const xp2::Type<"Types::Vector<GameCore::AI::SettleScoreInformation, Types::LinearAlloc::Default<1, 0> >"> & GetRecommendedSettlingScores() const;
+    const std::vector<GameCore::AI::SettleScoreInformation> & GetRecommendedSettlingScores() const;
     // XP2 declaration 0x276eee0
     // DWARF: const Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetRecommendedSettlingSpots() const;
-    const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GetRecommendedSettlingSpots() const;
+    const std::vector<int> & GetRecommendedSettlingSpots() const;
     // XP2 declaration 0x276ef20
     // DWARF: const Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetRecommendedCivicScores() const;
-    const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GetRecommendedCivicScores() const;
+    const std::vector<int> & GetRecommendedCivicScores() const;
     // XP2 declaration 0x276ef30
     // DWARF: const Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & GetRecommendedCivics() const;
-    const xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & GetRecommendedCivics() const;
+    const std::vector<unsigned int> & GetRecommendedCivics() const;
     // XP2 declaration 0x276ef40
     // DWARF: const Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetRecommendedTechScores() const;
-    const xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & GetRecommendedTechScores() const;
+    const std::vector<int> & GetRecommendedTechScores() const;
     // XP2 declaration 0x276ef50
     // DWARF: const Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & GetRecommendedTechs() const;
-    const xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & GetRecommendedTechs() const;
+    const std::vector<unsigned int> & GetRecommendedTechs() const;
 private:
     GameCore::Cache::Player::Instance * m_pkParent;  // 0x0
     xp2::Type<"GameCore::Cache::AI::GrandStrategic::Values"> m_kValues;  // 0x8

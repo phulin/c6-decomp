@@ -2,6 +2,7 @@
 
 #include "xp2/types.hpp"
 #include "GameCore/AI/Control/UnitEvaluator.hpp"
+#include <vector>
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -11,7 +12,7 @@ public:
     OpRecruitEvaluator(GameCore::AI::Operation::Operation & op, bool ongoing, int range);
     // XP2 declaration 0x2702ee0
     // DWARF: virtual bool ChooseUnitsFrom(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & availableUnits);
-    virtual bool ChooseUnitsFrom(xp2::Type<"Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> >"> & availableUnits);
+    virtual bool ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits);
 private:
     xp2::Type<"GameCore::AI::Operation::Operation &"> m_operation;  // 0x8
     bool m_ongoingRecruitment;  // 0x10

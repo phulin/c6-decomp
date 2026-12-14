@@ -2,6 +2,8 @@
 
 #include "c6/auto_archive.hpp"
 #include "xp2/types.hpp"
+#include "c6/auto_variable.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -18,8 +20,8 @@ public:
 private:
     ::c6::FAutoArchiveClassContainer<GameCore::AI::FlavorManager> m_syncArchive{*this, "AI::Economic"};  // 0x0
     GameCore::Player::Instance * m_pPlayer;  // 0x98
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::FlavorManager>"> m_personalityFlavor;  // 0xa0
-    xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::FlavorManager>"> m_activeFlavor;  // 0xc8
+    c6::FAutoVariable<std::vector<int>, GameCore::AI::FlavorManager> m_personalityFlavor;  // 0xa0
+    c6::FAutoVariable<std::vector<int>, GameCore::AI::FlavorManager> m_activeFlavor;  // 0xc8
 };
 
 } // namespace GameCore::AI

@@ -2,6 +2,7 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -28,10 +29,10 @@ private:
     GameCore::AI::CitySiteConditions Condition;  // 0x0
     int ThresholdValue;  // 0x4
     int Value;  // 0x8
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> YieldValues;  // 0x10
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> ResourceValues;  // 0x28
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> FeatureValues;  // 0x40
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> ResourceClassValues;  // 0x58
+    std::vector<int> YieldValues;  // 0x10
+    std::vector<int> ResourceValues;  // 0x28
+    std::vector<int> FeatureValues;  // 0x40
+    std::vector<int> ResourceClassValues;  // 0x58
     String::Basic TooltipString;  // 0x70
 };
 

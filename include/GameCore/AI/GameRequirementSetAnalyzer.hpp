@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -24,7 +25,7 @@ public:
     bool MeetsRequirements(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::AiMapChanges & changes) const;
 private:
     xp2::Type<"GameCore::AI::GameRequirementSetAnalyzer::TestType"> m_setType;  // 0x0
-    xp2::Type<"Types::Vector<GameCore::AI::GameRequirementSetAnalyzer::RequirementInfo, Types::LinearAlloc::Default<1, 0> >"> m_requirements;  // 0x8
+    std::vector<GameCore::AI::GameRequirementSetAnalyzer::RequirementInfo> m_requirements;  // 0x8
 };
 
 class GameRequirementSetAnalyzer::RequirementInfo {

@@ -2583,7 +2583,7 @@ void Manager::Destruct() {
 }
 
 // XP2 pending 0x2c4d580
-void Manager::GetPossibleResolutionTargets(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const {
+void Manager::GetPossibleResolutionTargets(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, std::vector<std::string> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const {
     /* XP2 assembly
     0x2c4d580: push   rbp
     0x2c4d581: push   r15
@@ -2648,7 +2648,7 @@ void Manager::GetPossibleResolutionTargets(GameCore::PlayerTypes choosingPlayer,
 }
 
 // XP2 pending 0x2c4d630
-void Manager::GetPossibleResolutionTargetsForUI(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const {
+void Manager::GetPossibleResolutionTargetsForUI(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, std::vector<std::string> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const {
     /* XP2 assembly
     0x2c4d630: push   rbp
     0x2c4d631: push   r15
@@ -3044,7 +3044,7 @@ void Resolution::GetResolutionTargets(GameCore::PlayerTypes player, ::xp2::Type<
 }
 
 // XP2 pending 0x2c58440
-void Resolution::GetResolutionTargetsForUI(GameCore::PlayerTypes player, ::xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output) const {
+void Resolution::GetResolutionTargetsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
     /* XP2 assembly
     0x2c58440: cmp    esi,0x3f
     0x2c58443: ja     2c5845a
@@ -3060,7 +3060,7 @@ void Resolution::GetResolutionTargetsForUI(GameCore::PlayerTypes player, ::xp2::
 }
 
 // XP2 pending 0x2c58460
-void Resolution::GetChosenTargetsForUI(::xp2::Type<"Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64>"> & output) const {
+void Resolution::GetChosenTargetsForUI(std::array<std::string, 64> & output) const {
     /* XP2 assembly
     0x2c58460: mov    rdi,QWORD PTR [rdi+0x208]
     0x2c58467: mov    rax,QWORD PTR [rdi]
@@ -3731,22 +3731,14 @@ const char * ResolutionDefinition::GetName() const {
 
 namespace c6::congress {
 
-// XP2 pending 0x21d5ab0
-::xp2::Type<"Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator"> Emergency::begin() const {
-    /* XP2 assembly
-    0x21d5ab0: add    rdi,0x30
-    0x21d5ab4: jmp    1ebcf70 <Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    */
-    ::xp2::unimplemented(0x21d5ab0);
+// Linux XP2 RVA 0x21d5ab0
+std::vector<Int>::const_iterator Emergency::begin() const {
+    return members.cbegin();
 }
 
-// XP2 pending 0x21d5ac0
-::xp2::Type<"Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0> >::const_iterator"> Emergency::End() const {
-    /* XP2 assembly
-    0x21d5ac0: add    rdi,0x30
-    0x21d5ac4: jmp    1f1a920 <Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    */
-    ::xp2::unimplemented(0x21d5ac0);
+// Linux XP2 RVA 0x21d5ac0
+std::vector<Int>::const_iterator Emergency::End() const {
+    return members.cend();
 }
 
 // XP2 pending 0x272ecf0

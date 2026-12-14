@@ -1609,7 +1609,7 @@ void Manager::CheckNuclearStart(const GameCore::Player::Instance * pTarget, cons
 }
 
 // XP2 pending 0x29319a0
-void Manager::GetLowestLoyaltyCities(::xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & sortedCities, unsigned int numCities, GameCore::PlayerTypes ePlayer) const {
+void Manager::GetLowestLoyaltyCities(std::vector<unsigned int> & sortedCities, unsigned int numCities, GameCore::PlayerTypes ePlayer) const {
     /* XP2 assembly
     0x29319a0: push   rbp
     0x29319a1: push   r15

@@ -20,7 +20,7 @@ RockBandAnalyzer::RockBandAnalyzer() {
 }
 
 // XP2 pending 0x202b6c0
-void RockBandAnalyzer::Initialize(xp2::Type<"Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1, 0> >"> & analyzers, GameCore::PlayerTypes owner) {
+void RockBandAnalyzer::Initialize(std::vector<GameCore::AI::RockBandAnalysis> & analyzers, GameCore::PlayerTypes owner) {
     /* XP2 assembly
     0x202b6c0: mov    QWORD PTR [rdi+0x28],rsi
     0x202b6c4: mov    DWORD PTR [rdi+0x30],edx

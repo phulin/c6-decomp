@@ -8,6 +8,7 @@
 #include "c6/purchase.hpp"
 
 #include <memory>
+#include <vector>
 
 namespace c6::ai_cities {
 
@@ -36,7 +37,7 @@ public:
     static void Construct();
     // XP2 declaration 0x1fd3be0
     // DWARF: void Initialize(Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1, 0> > & evaluations);
-    void Initialize(::xp2::Type<"Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1, 0> >"> & evaluations);
+    void Initialize(std::vector<GameCore::AI::CityPlotEvaluation> & evaluations);
     // XP2 declaration 0x1fe6ae0
     void Destruct();
 };
@@ -421,10 +422,10 @@ public:
     void ReleaseReservation(int curHold, GameCore::IDType controller);
     // XP2 declaration 0x1fdf910
     // DWARF: void GetBestImprovements(int numBestImprovements, GameCore::FixedPoint minScore, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & buildUnitHash, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & unitStartingIndex, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & locations, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & improvementHashes, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & scores) const;
-    void GetBestImprovements(int numBestImprovements, GameCore::FixedPoint minScore, ::xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & buildUnitHash, ::xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & unitStartingIndex, ::xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & locations, ::xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & improvementHashes, ::xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & scores) const;
+    void GetBestImprovements(int numBestImprovements, GameCore::FixedPoint minScore, std::vector<unsigned int> & buildUnitHash, std::vector<int> & unitStartingIndex, std::vector<int> & locations, std::vector<unsigned int> & improvementHashes, std::vector<int> & scores) const;
     // XP2 declaration 0x1fdfed0
     // DWARF: void GetBestQueueItems(uint numItems, GameCore::FixedPoint minScore, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & itemHashes, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & scores) const;
-    void GetBestQueueItems(unsigned int numItems, GameCore::FixedPoint minScore, ::xp2::Type<"Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >"> & itemHashes, ::xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> & scores) const;
+    void GetBestQueueItems(unsigned int numItems, GameCore::FixedPoint minScore, std::vector<unsigned int> & itemHashes, std::vector<int> & scores) const;
     // XP2 declaration 0x1fe0830
     bool DesiresGarrison(const GameCore::Unit::Instance * unit) const;
     // XP2 declaration 0x1fe08f0

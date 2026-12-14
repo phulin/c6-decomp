@@ -2,6 +2,9 @@
 
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
+#include "GameCore/AI/DistrictDefenses.hpp"
+#include <EASTL/vector.h>
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -78,7 +81,7 @@ public:
     int GetExpectedYield(GameCore::YieldTypes yieldType) const;
     // XP2 declaration 0x21d66c0
     // DWARF: const Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1, 0> > & GetCityGreatWorks() const;
-    const xp2::Type<"Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1, 0> >"> & GetCityGreatWorks() const;
+    const std::vector<GameCore::GreatWorkListIndex> & GetCityGreatWorks() const;
     // XP2 declaration 0x21d66d0
     // DWARF: const GameCore::AI::CityKnowledge::ResourceIndexList<int> & GetOwnedResources() const;
     const xp2::Type<"GameCore::AI::CityKnowledge::ResourceIndexList<int>"> & GetOwnedResources() const;
@@ -95,12 +98,12 @@ private:
     GameCore::FixedPoint m_loyaltyChangePerTurn;  // 0x24
     GameCore::PlayerTypes m_nextCivIdentity;  // 0x28
     GameCore::ReligionTypes m_cityReligion;  // 0x2c
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_expectedYield;  // 0x30
-    xp2::Type<"Types::Vector<GameCore::AI::DistrictDefenses, Types::LinearAlloc::Default<1, 0> >"> m_cityDefenses;  // 0x48
-    xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_cityDistricts;  // 0x60
-    xp2::Type<"Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >"> m_hasBuildings;  // 0x78
-    xp2::Type<"Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >"> m_buildingsInProgress;  // 0x90
-    xp2::Type<"Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1, 0> >"> m_greatWorksInCity;  // 0xa8
+    std::vector<int> m_expectedYield;  // 0x30
+    std::vector<GameCore::AI::DistrictDefenses> m_cityDefenses;  // 0x48
+    std::vector<int> m_cityDistricts;  // 0x60
+    eastl::vector<bool> m_hasBuildings;  // 0x78
+    eastl::vector<bool> m_buildingsInProgress;  // 0x90
+    std::vector<GameCore::GreatWorkListIndex> m_greatWorksInCity;  // 0xa8
     xp2::Type<"GameCore::AI::CityKnowledge::ResourceIndexList<int>"> m_ownedResources;  // 0xc0
 };
 

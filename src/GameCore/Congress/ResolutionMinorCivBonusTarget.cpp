@@ -34,7 +34,7 @@ String::Basic ResolutionMinorCivBonusTarget::GetTargetStringForUI() const {
 }
 
 // XP2 pending 0x2c5cb10
-void ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output) const {
+void ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
     /* XP2 assembly
     0x2c5cb10: push   rbp
     0x2c5cb11: push   r15
@@ -101,7 +101,7 @@ void ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetStrings(GameCore:
 }
 
 // XP2 pending 0x2c5cbd0
-void ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, xp2::Type<"Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> >"> & output) const {
+void ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const {
     /* XP2 assembly
     0x2c5cbd0: push   rbp
     0x2c5cbd1: push   r15
@@ -168,7 +168,7 @@ void ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetStringsForUI(Game
 }
 
 // XP2 pending 0x2c5ce40
-void ResolutionMinorCivBonusTarget::GetChosenTargetNames(xp2::Type<"Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64>"> & output) const {
+void ResolutionMinorCivBonusTarget::GetChosenTargetNames(std::array<std::string, 64> & output) const {
     /* XP2 assembly
     0x2c5ce40: push   r15
     0x2c5ce42: push   r14
