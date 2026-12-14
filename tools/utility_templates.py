@@ -63,12 +63,7 @@ def review(native):
     print(f"{sum(map(len, groups.values()))} DWARF addresses in {len(groups)} instruction groups")
 
 
-def compare(native):
-    # Use the same pinned include roots as the offline CMake build.
-    ea = native.folder.parent / "ea"
-    flags = ("-DEASTL_OPENSOURCE=1", "-DEASTL_DLL=1", "-isystem", ea / "EASTL-3.27.01/include",
-             "-isystem", ea / "EABase-0699a15efdfd20b6cecf02153bfa5663decb653c/include/Common",
-             "-I", ROOT / "include")
+def compare():
     source = "".join(f'#include "GameCore/{h}.hpp"\n' for h in HEADERS)
     source += "using namespace GameCore; using namespace GameCore::AI;\n"
     for i, value in enumerate(("int", "bool", "c6::FixedPointT<8>", "std::string", "BoostSupport",
@@ -84,7 +79,7 @@ void assign{i}(V{i}* p, const V{i}& v) {{ *p = v; }}
 """
         if i:
             source += f"void dispose{i}(V{i}* p) {{ p->~V{i}(); }}\n"
-    actual = compile_probe(source, ROOT / "include", flags=flags)
+    actual = compile_probe(source, ROOT / "include")
     with TemporaryDirectory(dir=ROOT / "target") as tmp:
         for header in HEADERS:
             name = header.split("/")[-1]
@@ -99,7 +94,7 @@ void assign{i}(V{i}* p, const V{i}& v) {{ *p = v; }}
             target = Path(tmp) / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(text.replace("public:", "public:\n    " + explicit, 1))
-        expected = compile_probe(source, tmp, flags=flags)
+        expected = compile_probe(source, ROOT / "include", flags=("-iquote", tmp))
         require(len(actual) >= 21 and actual == expected, "changed caller bytes or relocations")
     print("21 implicit lifetimes matched explicit defaults in emitted callers")
 
@@ -107,4 +102,4 @@ void assign{i}(V{i}* p, const V{i}& v) {{ *p = v; }}
 if __name__ == "__main__":
     native = Native()
     review(native)
-    compare(native)
+    compare()
