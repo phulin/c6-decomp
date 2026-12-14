@@ -1343,11 +1343,12 @@ void construction() {
             order.push_back(5);
         }
     };
-    site.started = [&](int) {
-        check(f.plot.feature == -1 && f.cities.plots[index].feature == -1 &&
-              f.plot.resource == -1 && f.tile.resource_count == 0, "cleared before signal");
+    auto started = f.game.GetSignals().wonder_started.Subscribe([&](auto* city, GameCore::BuildingTypes building) {
+        check(city == &f.city && building == GameCore::BuildingTypes{0} &&
+              f.plot.feature == -1 && f.cities.plots[index].feature == -1 &&
+              f.plot.resource == -1 && f.tile.resource_count == 0, "cleared before wonder start signal");
         order.push_back(6);
-    };
+    });
     site.reallocate_citizens = [&] { order.push_back(7); };
     CityBuildOperation operation;
     BuildRequest request;

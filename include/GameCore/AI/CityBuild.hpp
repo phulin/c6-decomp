@@ -378,9 +378,7 @@ public:
     void Initialize(GameCore::City::Instance * pCity, bool bIsPreUnserialize);
     void InitializeArchive();
     void InitializePlotAnalyzers();
-    // XP2 declaration 0x1fd7ec0
     void ReconsiderDistrictConstruction(GameCore::DistrictTypes district);
-    // XP2 declaration 0x1fd7f60
     void ReconsiderWonderConstruction(GameCore::City::Instance * city, GameCore::BuildingTypes building);
     void InitializeLists();
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);

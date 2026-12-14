@@ -1893,6 +1893,8 @@ bool BuildQueue::PreCreateDistrict(std::int32_t index, std::int32_t plot) {
     }
     district->SetCost(GetDistrictProductionCost(index, feature));
     work.player.RecomputeCost(index);
+    if (auto* player = work.player.owner; player && player->player_signals)
+        player->GetSignals().start_district_construction.Dispatch(DistrictTypes{index});
     if (work.started) work.started(index);
     if (original == index) {
         Simulation::ReportDistrictSite(*this, *district, Simulation::DistrictEvent::plot_progress, p);

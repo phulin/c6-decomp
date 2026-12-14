@@ -800,7 +800,7 @@ bool Construction::Start(Id building, Id plot, const BuildingWork& work) {
             if (tile.improvement != -1 && !world.builder.CanHaveImprovement(*p, tile.improvement, owner, false))
                 world.builder.SetImprovementType(p, -1, -1, -1, false);
         }
-        if (started) started(building);
+        world.builder.game.grants.game.GetSignals().wonder_started.Dispatch(&city, GameCore::BuildingTypes{building});
     }
     if (reallocate_citizens) reallocate_citizens();
     return true;

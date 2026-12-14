@@ -4640,6 +4640,108 @@ void buildRequests(bool naval) {
     check(failed->GetProgress() == Progress::cancelled && f.gameplay.calls == 0, "owner cancels without RNG");
 }
 
+void reconsiderConstruction() {
+    namespace bt = GameCore::AI::BehaviorTree;
+    namespace control = GameCore::AI::Control;
+    constexpr control::ControlPriority normal{2};
+    constexpr GameCore::DistrictTypes campus{1};
+    constexpr GameCore::BuildingTypes wonder{0};
+    UnitDefinitions definitions;
+    auto& row = definitions.append(GameCore::Definitions::GetBuildingDefinitions());
+    Fixture f;
+    f.config.slots[0].level = Religion::minor_level;
+    f.turns.players[0].major = false;
+    f.turns.players[0].valid = true;
+    f.game.player_to_index[0] = 0;
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    player.ai_control = &f.control;
+    f.control.initialized = true;
+    bt::Manager trees;
+    player.behavior_trees = &trees;
+    trees.grants = &f.grants;
+    trees.Initialize(&player);
+    auto& city = f.ai();
+    auto& other = f.add(first + 1, {10, 12});
+    auto* loaded = f.manager.Create();
+    loaded->Initialize(&other, true);
+    loaded->BindCity(other);
+    auto& districts = player.GetSignals().start_district_construction;
+    auto& wonders = f.game.GetSignals().wonder_started;
+    check(districts.GetSubscriptionCount() == 2 && wonders.GetSubscriptionCount() == 2,
+          "new and restored city subscribe once each");
+
+    auto& tree = trees.install(0x10003, "Wonder", 1, normal);
+    const auto id = tree.GetTreeId();
+    GameCore::AI::GameModifierAnalysis trigger;
+    trigger.Building = wonder;
+    tree.AssignTrigger(trigger);
+    auto& events = loaded->eventTrees();
+    events[4] = id;
+    auto& fields = loaded->GetAutoArchive().variables;
+    fields[25].dirty = false;
+    loaded->ReconsiderWonderConstruction(&f.record, wonder);
+    row.SetIsIsWonder(true);
+    loaded->ReconsiderWonderConstruction(&other, wonder);
+    GameCore::City::Instance foreign{WorkerCityID{1, first}, f.roster.grants.religion};
+    loaded->ReconsiderWonderConstruction(&foreign, wonder);
+    check(!fields[8].dirty && !tree.m_markForDestroy, "ordinary, own and foreign starts skip the contract archive");
+    wonders.Dispatch(&f.record, wonder);
+    check(fields[8].dirty && !fields[25].dirty && !tree.m_markForDestroy,
+          "eligible start edits even an empty list but skips the tree without slots");
+
+    auto& factory = definitions.catalog.global_ai.GetControlFactory();
+    auto make = [&](GameCore::DistrictTypes district, Progress progress) {
+        auto raw = factory.CreateContract(control::ContractType::CreateUnit);
+        auto request = raw.As<control::UnitRequestContract>()->Initialize(
+            district, center, player, tree.GetControlId(), normal, 10, first + 1);
+        f.control.DirectlyAddContract(request.get());
+        request->SetStatus(progress);
+        loaded->contracts().push_back(request);
+        return request;
+    };
+    auto waiting = make(campus, Progress::accepted);
+    auto active = make(campus, Progress::active);
+    auto unrelated = make(GameCore::DistrictTypes{0}, Progress::accepted);
+    auto finished = make(campus, Progress::completed);
+    loaded->workingContract() = active;
+    auto& slots = loaded->contracts();
+    fields[8].dirty = false;
+    districts.Dispatch(campus);
+    check(fields[8].dirty && slots.size() == 4 && !slots[0] && slots[1] == active.get() &&
+          slots[2] == unrelated.get() && !slots[3] && waiting->GetProgress() == Progress::cancelled &&
+          finished->GetProgress() == Progress::cancelled && waiting->handles == 1 && finished->handles == 1 &&
+          active->GetProgress() == Progress::active && loaded->workingContract() == active.get() &&
+          unrelated->GetProgress() == Progress::accepted, "cancel matching requests in place except active production");
+    loaded->ReconsiderDistrictConstruction(GameCore::DistrictTypes{0});
+    check(!slots[2] && unrelated->GetProgress() == Progress::cancelled && slots[1] == active.get(),
+          "later starts traverse released slots");
+    while (slots.size() > 1) slots.erase(slots.end() - 1);
+    events[4] = id + 0x10000;
+    wonders.Dispatch(&f.record, wonder);
+    check(!tree.m_markForDestroy, "stale tree generation ignored");
+    events[4] = id;
+    trigger.Building = GameCore::BuildingTypes{1};
+    tree.AssignTrigger(trigger);
+    wonders.Dispatch(&f.record, wonder);
+    check(!tree.m_markForDestroy, "different wonder trigger survives");
+    trigger.Building = wonder;
+    tree.AssignTrigger(trigger);
+    wonders.Dispatch(&f.record, wonder);
+    check(tree.m_markForDestroy && trees.FindById(id) == &tree && events[4] == id && !fields[25].dirty &&
+          slots.size() == 1 && !slots.front(), "one released slot still marks the matching tree for deferred removal");
+    check(!tree.CheckForDestroy(control::ControlPriority{1}) && tree.CheckForDestroy(normal) &&
+          !trees.FindById(id) && events[4] == id, "priority sweep destroys the tree but leaves the city event ID");
+    f.manager.Destroy(loaded);
+    check(districts.GetSubscriptionCount() == 1 && wonders.GetSubscriptionCount() == 1 &&
+          active->GetProgress() == Progress::failed, "destroy disconnects restored state and retires working request");
+    f.manager.Destroy(&city);
+    check(!districts.GetSubscriptionCount() && !wonders.GetSubscriptionCount() &&
+          !f.gameplay.calls && !f.map_random.calls, "both construction subscriptions end with the city without RNG");
+}
+
 void structureRequests(bool district, bool conflict = false) {
     namespace bt = GameCore::AI::BehaviorTree;
     namespace control = GameCore::AI::Control;
@@ -4802,7 +4904,15 @@ void structureRequests(bool district, bool conflict = false) {
         check(silent->GetProgress() == Progress::active, "unsubscribed order remains active");
         queue.Clear();
     }
+    unsigned starts = 0;
+    auto start = player.GetSignals().start_district_construction.Subscribe([&](GameCore::DistrictTypes type) {
+        check(type == campus && queue.GetZoningPlot(1) == plot && request->GetProgress() == Progress::active &&
+              city.contracts().size() == 1 && city.contracts().front() == request.get(),
+              "district placement broadcasts after activation and preserves the active city request");
+        ++starts;
+    });
     city.QueueNextBuild();
+    check(starts == unsigned(district), "only district placement emits a district start");
     check(queue.Front() && queue.Front()->item == item && city.workingContract() == request.get() &&
           request->GetProgress() == Progress::active && request->Validate(city) != conflict &&
           request->GetPresentValue().raw == (district ? 3200 : 3000), "live structure order");
@@ -7264,6 +7374,7 @@ int main() {
     contracts();
     contractDispatch();
     contractLifetime();
+    reconsiderConstruction();
     structureRequests(false);
     structureRequests(true, true);
     structureRequests(true);
@@ -7287,8 +7398,6 @@ int main() {
 
 // XP2 test 0x1fd2fb0 CityBuild::Write
 // XP2 test 0x1fd3360 CityBuild::Read
-// XP2 test 0x1fd7ec0 CityBuild::ReconsiderDistrictConstruction
-// XP2 test 0x1fd7f60 CityBuild::ReconsiderWonderConstruction
 // XP2 test 0x1fd8240 CityBuild::InitializePostLoad
 // XP2 test 0x1fd9060 CityBuild::LogAnalyzedPlots
 // XP2 test 0x1fda8f0 CityBuild::PostAutoArchiveCreate

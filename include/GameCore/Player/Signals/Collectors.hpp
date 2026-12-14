@@ -98,7 +98,7 @@ struct Signals {
     Signal<Int, Index> building_created_in_city, district_created_in_city;
     Signal<GameCore::Unit::Instance*, Index> unit_created_in_city;
     Signal<Int, Index> project_advanced;
-    Signal<Int> start_district_construction;
+    GameCore::Message::Signal<void(GameCore::DistrictTypes)> start_district_construction;
     Signal<Simulation::DistrictWork*> district_destroyed;
     Signal<Int, Int> influence_given_to, influence_received_from, era_changed;
     GameCore::Message::Signal<bool(GameCore::UnitTypes), Any> needs_unit_efficiency;

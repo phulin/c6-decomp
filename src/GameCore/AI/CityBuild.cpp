@@ -119,10 +119,15 @@ void CityBuild::BindCity(GameCore::City::Instance& record, bool restoring) {
     auto& game = manager().roster.player.world.cities.grants.game;
     auto& owner = game.players.at(record.GetOwner());
     if (owner.grand_strategic_ai) m_cityPlanner = &owner.GetGrandStrategicAI().GetCityPlanner();
-    if (owner.player_signals)
+    if (owner.player_signals) {
         m_receivedContractSignal = owner.GetSignals().received_new_contract.Subscribe(
-            [this](Simulation::AICities::Handle& contract) { return ReceiveContract(contract); });
+            Message::Slot(this, &CityBuild::ReceiveContract));
+        m_districtStartedSignal = owner.GetSignals().start_district_construction.Subscribe(
+            Message::Slot(this, &CityBuild::ReconsiderDistrictConstruction));
+    }
     auto& signals = game.GetSignals();
+    m_buildingStartedSignal = signals.wonder_started.Subscribe(
+        Message::Slot(this, &CityBuild::ReconsiderWonderConstruction));
     // Callback thunks 0x1fe1040 and 0x1fe1190 edit the archive before checking the city.
     m_tradeRouteStartedCallback = signals.route_started.SubscribeHandle(
         [this](Simulation::WorkerCityID from, Simulation::WorkerCityID to) {
@@ -2382,132 +2387,31 @@ void CityBuild::InitializeArchive() {
     m_syncArchive.debug_full_payload_delta_union = true;
 }
 
-// XP2 pending 0x1fd7ec0
-void CityBuild::ReconsiderDistrictConstruction(GameCore::DistrictTypes district) {
-    /* XP2 assembly
-    0x1fd7ec0: push   rbp
-    0x1fd7ec1: push   r15
-    0x1fd7ec3: push   r14
-    0x1fd7ec5: push   rbx
-    0x1fd7ec6: push   rax
-    0x1fd7ec7: mov    r14d,esi
-    0x1fd7eca: add    rdi,0x168
-    0x1fd7ed1: call   1f790c0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd7ed6: mov    rbp,rax
-    0x1fd7ed9: mov    rdi,rbp
-    0x1fd7edc: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x1fd7ee1: mov    rbx,rax
-    0x1fd7ee4: mov    rdi,rbp
-    0x1fd7ee7: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x1fd7eec: mov    r15,rax
-    0x1fd7eef: cmp    rbx,r15
-    0x1fd7ef2: je     1fd7f49
-    0x1fd7ef4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fd7f00: mov    rdi,rbx
-    0x1fd7f03: call   1f4d2c0 <GameCore::AI::Control::UnitRequestContract* GameCore::AI::Control::Handle::As<GameCore::AI::Control::UnitRequestContract>()@plt>
-    0x1fd7f08: mov    rbp,rax
-    0x1fd7f0b: test   rbp,rbp
-    0x1fd7f0e: je     1fd7f40
-    0x1fd7f10: mov    rdi,rbp
-    0x1fd7f13: call   1f86b60 <GameCore::AI::Control::UnitRequestContract::GetDistrict() const@plt>
-    0x1fd7f18: cmp    eax,r14d
-    0x1fd7f1b: jne    1fd7f40
-    0x1fd7f1d: mov    rdi,rbp
-    0x1fd7f20: call   1fae220 <GameCore::AI::Control::Contract::GetProgress() const@plt>
-    0x1fd7f25: cmp    eax,0x5
-    0x1fd7f28: je     1fd7f40
-    0x1fd7f2a: mov    rdi,rbp
-    0x1fd7f2d: call   1e3f170 <GameCore::AI::Control::Contract::CancelContract()@plt>
-    0x1fd7f32: mov    rdi,rbx
-    0x1fd7f35: call   1ef7d80 <GameCore::AI::Control::Handle::Release()@plt>
-    0x1fd7f3a: nop    WORD PTR [rax+rax*1+0x0]
-    0x1fd7f40: add    rbx,0x10
-    0x1fd7f44: cmp    r15,rbx
-    0x1fd7f47: jne    1fd7f00
-    0x1fd7f49: add    rsp,0x8
-    0x1fd7f4d: pop    rbx
-    0x1fd7f4e: pop    r14
-    0x1fd7f50: pop    r15
-    0x1fd7f52: pop    rbp
-    0x1fd7f53: ret
-    */
-    ::xp2::unimplemented(0x1fd7ec0);
+// Linux XP2 RVA 0x1fd7ec0
+void CityBuild::ReconsiderDistrictConstruction(DistrictTypes district) {
+    for (auto& handle : contracts()) {
+        auto* request = dynamic_cast<Control::UnitRequestContract*>(handle.get());
+        if (!request || request->GetDistrict() != district ||
+            request->GetProgress() == Simulation::AICities::Progress::active) continue;
+        request->CancelContract();
+        handle.Release();
+    }
 }
 
-// XP2 pending 0x1fd7f60
-void CityBuild::ReconsiderWonderConstruction(GameCore::City::Instance * city, GameCore::BuildingTypes building) {
-    /* XP2 assembly
-    0x1fd7f60: push   rbp
-    0x1fd7f61: push   r15
-    0x1fd7f63: push   r14
-    0x1fd7f65: push   r12
-    0x1fd7f67: push   rbx
-    0x1fd7f68: mov    r14d,edx
-    0x1fd7f6b: mov    rbp,rsi
-    0x1fd7f6e: mov    r12,rdi
-    0x1fd7f71: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x1fd7f76: mov    rdi,rax
-    0x1fd7f79: mov    esi,r14d
-    0x1fd7f7c: call   1e931b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::At(unsigned int) const@plt>
-    0x1fd7f81: mov    rdi,rax
-    0x1fd7f84: call   1ea0f80 <GameCore::Definition::Building::IsIsWonder() const@plt>
-    0x1fd7f89: test   al,al
-    0x1fd7f8b: je     1fd805b
-    0x1fd7f91: cmp    QWORD PTR [r12+0x98],rbp
-    0x1fd7f99: je     1fd805b
-    0x1fd7f9f: mov    rdi,rbp
-    0x1fd7fa2: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x1fd7fa7: mov    ebx,eax
-    0x1fd7fa9: mov    rdi,QWORD PTR [r12+0x98]
-    0x1fd7fb1: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x1fd7fb6: cmp    ebx,eax
-    0x1fd7fb8: jne    1fd805b
-    0x1fd7fbe: mov    rdi,QWORD PTR [r12+0x98]
-    0x1fd7fc6: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x1fd7fcb: mov    edi,eax
-    0x1fd7fcd: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fd7fd2: mov    rdi,rax
-    0x1fd7fd5: call   1e762e0 <GameCore::Player::Instance::GetBehaviorTreeManager()@plt>
-    0x1fd7fda: mov    r15,rax
-    0x1fd7fdd: lea    rdi,[r12+0x168]
-    0x1fd7fe5: call   1f790c0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd7fea: mov    rbp,rax
-    0x1fd7fed: mov    rdi,rbp
-    0x1fd7ff0: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x1fd7ff5: mov    rbx,rax
-    0x1fd7ff8: mov    rdi,rbp
-    0x1fd7ffb: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x1fd8000: mov    rbp,rax
-    0x1fd8003: cmp    rbx,rbp
-    0x1fd8006: je     1fd805b
-    0x1fd8008: add    r12,0x438
-    0x1fd800f: sub    rbp,rbx
-    0x1fd8012: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x1fd8020: mov    esi,0x4
-    0x1fd8025: mov    rdi,r12
-    0x1fd8028: call   1f1ab00 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x1fd802d: mov    esi,DWORD PTR [rax]
-    0x1fd802f: mov    rdi,r15
-    0x1fd8032: call   1e00090 <GameCore::AI::BehaviorTree::Manager::FindById(unsigned int)@plt>
-    0x1fd8037: mov    rbx,rax
-    0x1fd803a: test   rbx,rbx
-    0x1fd803d: je     1fd8055
-    0x1fd803f: mov    rdi,rbx
-    0x1fd8042: call   1f99070 <GameCore::AI::BehaviorTree::BehaviorTree::GetTrigger() const@plt>
-    0x1fd8047: cmp    DWORD PTR [rax+0x4],r14d
-    0x1fd804b: jne    1fd8055
-    0x1fd804d: mov    rdi,rbx
-    0x1fd8050: call   1f19110 <GameCore::AI::BehaviorTree::BehaviorTree::MarkForDestroy()@plt>
-    0x1fd8055: add    rbp,0xfffffffffffffff0
-    0x1fd8059: jne    1fd8020
-    0x1fd805b: pop    rbx
-    0x1fd805c: pop    r12
-    0x1fd805e: pop    r14
-    0x1fd8060: pop    r15
-    0x1fd8062: pop    rbp
-    0x1fd8063: ret
-    */
-    ::xp2::unimplemented(0x1fd7f60);
+// Linux XP2 RVA 0x1fd7f60
+void CityBuild::ReconsiderWonderConstruction(City::Instance* source, BuildingTypes building) {
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return;
+    const auto* row = Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(building));
+    if (!row || !row->IsIsWonder() || source == m_pCity || source->GetOwner() != city().GetOwner()) return;
+
+    auto& player = manager().roster.player.world.cities.grants.game.players.at(city().GetOwner());
+    if (!player.behavior_trees) return;
+    auto& trees = player.GetBehaviorTreeManager();
+    // XP2 repeats the same lookup per managed slot, even after a handle was released.
+    for ([[maybe_unused]] const auto& handle : contracts()) {
+        auto* tree = trees.FindById(m_eventTrees.m_value.at(4));
+        if (tree && tree->GetTrigger().Building == building) tree->MarkForDestroy();
+    }
 }
 
 // Linux XP2 RVA 0x1fd80b0

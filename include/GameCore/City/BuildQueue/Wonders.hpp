@@ -101,7 +101,6 @@ struct Construction {
     CityRecord& city;
     [[nodiscard]] const Plot* GetBestWonderLocation(Id building) const;
     std::function<void(Id building, Id plot)> pre_create{};
-    std::function<void(Id building)> started{};
     std::function<void()> reallocate_citizens{};
     Id free_tiles = 2;
     std::function<void(Id count, bool)> acquire_plots{};

@@ -309,7 +309,7 @@ struct Signals {
     Signal<GameCore::Unit::Instance*> unit_levied;
     Signal<GameCore::Unit::Instance*, const Simulation::PlotCoord&, const Simulation::PlotCoord&> unit_moved;
     Signal<GameCore::Unit::Instance*, const Simulation::PlotCoord&, Simulation::Initialization::Id, Simulation::Initialization::Id> unit_tourism_bomb;
-    Signal<City*, Simulation::Initialization::Id> wonder_started;
+    GameCore::Message::Signal<void(City*, GameCore::BuildingTypes)> wonder_started;
     Signal<Simulation::Initialization::Id, Simulation::PlotCoord> world_circumnavigated;
     Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> pantheon_founded;
     Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> religion_founded;
