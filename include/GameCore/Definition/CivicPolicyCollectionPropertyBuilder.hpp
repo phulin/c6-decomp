@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class CivicPolicyCollectionPropertyBuilder : public CollectionPropertyBuilder<CivicPolicyCollectionPropertyBuilder, PolicyReferenceCollection> {
 public:
-    // XP2 declaration 0x2288ba0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2288be0
     static void AssignProperty(GameCore::Definition::Civic * civic, GameCore::Definition::PolicyReferenceCollection && policyCollection);
 };
 

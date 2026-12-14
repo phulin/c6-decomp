@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class ImprovementValidBuildUnitsPropertyBuilder : public CollectionPropertyBuilder<ImprovementValidBuildUnitsPropertyBuilder, Improvement_ValidBuildUnitReferenceCollection> {
 public:
-    // XP2 declaration 0x2297ed0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2297f60
     static void AssignProperty(GameCore::Definition::Improvement * improvement, GameCore::Definition::Improvement_ValidBuildUnitReferenceCollection && validBuildUnits);
 };
 

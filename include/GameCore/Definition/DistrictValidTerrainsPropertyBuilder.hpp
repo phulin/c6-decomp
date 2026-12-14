@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class DistrictValidTerrainsPropertyBuilder : public CollectionPropertyBuilder<DistrictValidTerrainsPropertyBuilder, TerrainReferenceCollection> {
 public:
-    // XP2 declaration 0x228f960
     static const char * GetPropertySql();
-    // XP2 declaration 0x228f970
     static void AssignProperty(GameCore::Definition::District * district, GameCore::Definition::TerrainReferenceCollection && validTerrains);
 };
 

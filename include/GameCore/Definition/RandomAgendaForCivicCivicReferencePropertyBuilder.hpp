@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class RandomAgendaForCivicCivicReferencePropertyBuilder : public ScalerPropertyBuilder<RandomAgendaForCivicCivicReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x229c5b0
     static const char * GetPropertySql();
-    // XP2 declaration 0x229c5c0
     static void AssignProperty(GameCore::Definition::RandomAgendaForCivic * randomAgendaForCivic, const GameCore::Definition::Civic * civicReference);
 };
 

@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class ProjectPrereqResourceReferencePropertyBuilder : public ScalerPropertyBuilder<ProjectPrereqResourceReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x229b390
     static const char * GetPropertySql();
-    // XP2 declaration 0x229b3a0
     static void AssignProperty(GameCore::Definition::Project * project, const GameCore::Definition::Resource * prereqResourceReference);
 };
 

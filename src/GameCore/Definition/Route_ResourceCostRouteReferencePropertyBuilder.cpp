@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Route_ResourceCostRouteReferencePropertyBuilder.hpp"
+#include "c6/builder/builder_operations.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x23209e0
-const char * Route_ResourceCostRouteReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x23209e0: lea    rax,[rip+0xb3450c]        # 2e54ef3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1f2d3>
-    0x23209e7: ret
-    */
-    xp2::unimplemented(0x23209e0);
+// Linux XP2 RVA 0x23209e0
+const char* Route_ResourceCostRouteReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Routes as T1 "
+           "inner join Route_ResourceCosts as T2 on T2.RouteType = T1.RouteType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2320a40
-void Route_ResourceCostRouteReferencePropertyBuilder::AssignProperty(GameCore::Definition::Route_ResourceCost * route_ResourceCost, const GameCore::Definition::Route * routeReference) {
-    /* XP2 assembly
-    0x2320a40: jmp    1f8b520 <GameCore::Definition::Route_ResourceCost::SetRouteReference(GameCore::Definition::Route const*)@plt>
-    */
-    xp2::unimplemented(0x2320a40);
+// Linux XP2 RVA 0x2320a40
+void Route_ResourceCostRouteReferencePropertyBuilder::AssignProperty(
+    Route_ResourceCost* row, const Route* value) {
+    row->SetRouteReference(value);
 }
 
 } // namespace GameCore::Definition

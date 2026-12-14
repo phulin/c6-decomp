@@ -1,4 +1,1 @@
 #include "GameCore/Definition/Improvement_AdjacencyYieldChangeReferencePropertyBuilder.hpp"
-
-// XP2 test 0x22989e0 Improvement_AdjacencyYieldChangeReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2298a10 Improvement_AdjacencyYieldChangeReferencePropertyBuilder::AssignProperty

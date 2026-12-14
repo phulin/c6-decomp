@@ -1,4 +1,1 @@
 #include "GameCore/Definition/TechnologyRandomCostTechnologyReferencePropertyBuilder.hpp"
-
-// XP2 test 0x23227e0 TechnologyRandomCostTechnologyReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2322800 TechnologyRandomCostTechnologyReferencePropertyBuilder::AssignProperty

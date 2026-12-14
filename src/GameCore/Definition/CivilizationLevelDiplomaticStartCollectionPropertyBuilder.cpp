@@ -1,22 +1,19 @@
 #include "GameCore/Definition/CivilizationLevelDiplomaticStartCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/civilization_level.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228afb0
-const char * CivilizationLevelDiplomaticStartCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228afb0: lea    rax,[rip+0xbbd6c0]        # 2e48677 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x12a57>
-    0x228afb7: ret
-    */
-    xp2::unimplemented(0x228afb0);
+// Linux XP2 RVA 0x228afb0
+const char* CivilizationLevelDiplomaticStartCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from DiplomaticStartStates as T1 "
+           "inner join CivilizationLevels as T2 on T2.CivilizationLevelType = T1.PlayerCivLevel "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x228b070
-void CivilizationLevelDiplomaticStartCollectionPropertyBuilder::AssignProperty(GameCore::Definition::CivilizationLevel * civilizationLevel, GameCore::Definition::DiplomaticStartStateReferenceCollection && diplomaticStartCollection) {
-    /* XP2 assembly
-    0x228b070: jmp    1ea0930 <GameCore::Definition::CivilizationLevel::SetDiplomaticStartCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticStartState>&&)@plt>
-    */
-    xp2::unimplemented(0x228b070);
+// Linux XP2 RVA 0x228b070
+void CivilizationLevelDiplomaticStartCollectionPropertyBuilder::AssignProperty(
+    CivilizationLevel* row, DiplomaticStartStateReferenceCollection&& value) {
+    row->SetDiplomaticStartCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

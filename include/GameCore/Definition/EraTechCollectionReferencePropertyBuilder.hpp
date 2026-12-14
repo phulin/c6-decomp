@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class EraTechCollectionReferencePropertyBuilder : public CollectionPropertyBuilder<EraTechCollectionReferencePropertyBuilder, TechnologyReferenceCollection> {
 public:
-    // XP2 declaration 0x22924d0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2292510
     static void AssignProperty(GameCore::Definition::Era * era, GameCore::Definition::TechnologyReferenceCollection && techCollectionReference);
 };
 

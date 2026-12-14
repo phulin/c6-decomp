@@ -1,22 +1,19 @@
 #include "GameCore/Definition/UnitReplaceBaseUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/unit_replace.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x23256a0
-const char * UnitReplaceBaseUnitReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x23256a0: lea    rax,[rip+0xb3339a]        # 2e58a41 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x22e21>
-    0x23256a7: ret
-    */
-    xp2::unimplemented(0x23256a0);
+// Linux XP2 RVA 0x23256a0
+const char* UnitReplaceBaseUnitReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Units as T1 "
+           "inner join UnitReplaces as T2 on T2.ReplacesUnitType = T1.UnitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x23256b0
-void UnitReplaceBaseUnitReferencePropertyBuilder::AssignProperty(GameCore::Definition::UnitReplace * unitReplace, const GameCore::Definition::Unit * baseUnitReference) {
-    /* XP2 assembly
-    0x23256b0: jmp    1ea2b30 <GameCore::Definition::UnitReplace::SetBaseUnitReference(GameCore::Definition::Unit const*)@plt>
-    */
-    xp2::unimplemented(0x23256b0);
+// Linux XP2 RVA 0x23256b0
+void UnitReplaceBaseUnitReferencePropertyBuilder::AssignProperty(
+    UnitReplace* row, const Unit* value) {
+    row->SetBaseUnitReference(value);
 }
 
 } // namespace GameCore::Definition

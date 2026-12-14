@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class TriggeredBehaviorTreeEventReferencePropertyBuilder : public ScalerPropertyBuilder<TriggeredBehaviorTreeEventReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2323680
     static const char * GetPropertySql();
-    // XP2 declaration 0x23236e0
     static void AssignProperty(GameCore::Definition::TriggeredBehaviorTree * triggeredBehaviorTree, const GameCore::Definition::AiEvent * eventReference);
 };
 

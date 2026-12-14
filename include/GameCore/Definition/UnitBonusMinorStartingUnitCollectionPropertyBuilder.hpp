@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class UnitBonusMinorStartingUnitCollectionPropertyBuilder : public CollectionPropertyBuilder<UnitBonusMinorStartingUnitCollectionPropertyBuilder, BonusMinorStartingUnitReferenceCollection> {
 public:
-    // XP2 declaration 0x2323f60
     static const char * GetPropertySql();
-    // XP2 declaration 0x2323f70
     static void AssignProperty(GameCore::Definition::Unit * unit, GameCore::Definition::BonusMinorStartingUnitReferenceCollection && bonusMinorStartingUnitCollection);
 };
 

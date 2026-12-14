@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DiplomaticTriggeredTransitionTriggerReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggeredTransition.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228cb60
-const char * DiplomaticTriggeredTransitionTriggerReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228cb60: lea    rax,[rip+0xbbd03d]        # 2e49ba4 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x13f84>
-    0x228cb67: ret
-    */
-    xp2::unimplemented(0x228cb60);
+// Linux XP2 RVA 0x228cb60
+const char* DiplomaticTriggeredTransitionTriggerReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from DiplomaticTriggers as T1 "
+           "inner join DiplomaticTriggeredTransitions as T2 on T2.TriggerType = T1.TriggerType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x228cbc0
-void DiplomaticTriggeredTransitionTriggerReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticTriggeredTransition * diplomaticTriggeredTransition, const GameCore::Definition::DiplomaticTrigger * triggerReference) {
-    /* XP2 assembly
-    0x228cbc0: jmp    1f296d0 <GameCore::Definition::DiplomaticTriggeredTransition::SetTriggerReference(GameCore::Definition::DiplomaticTrigger const*)@plt>
-    */
-    xp2::unimplemented(0x228cbc0);
+// Linux XP2 RVA 0x228cbc0
+void DiplomaticTriggeredTransitionTriggerReferencePropertyBuilder::AssignProperty(
+    DiplomaticTriggeredTransition* row, const DiplomaticTrigger* value) {
+    row->SetTriggerReference(value);
 }
 
 } // namespace GameCore::Definition

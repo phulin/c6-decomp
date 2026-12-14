@@ -1,22 +1,20 @@
 #include "GameCore/Definition/RandomAgendaLeaderCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/random_agenda.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x229bef0
-const char * RandomAgendaLeaderCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x229bef0: lea    rax,[rip+0xbb7663]        # 2e5355a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1d93a>
-    0x229bef7: ret
-    */
-    xp2::unimplemented(0x229bef0);
+// Linux XP2 RVA 0x229bef0
+const char* RandomAgendaLeaderCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Leaders as T1 "
+           "inner join AgendaPreferredLeaders as T2 on T2.LeaderType = T1.LeaderType "
+           "inner join RandomAgendas as T3 on T3.AgendaType = T2.AgendaType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x229bf30
-void RandomAgendaLeaderCollectionPropertyBuilder::AssignProperty(GameCore::Definition::RandomAgenda * randomAgenda, GameCore::Definition::LeaderReferenceCollection && leaderCollection) {
-    /* XP2 assembly
-    0x229bf30: jmp    1e4f8a0 <GameCore::Definition::RandomAgenda::SetLeaderCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Leader>&&)@plt>
-    */
-    xp2::unimplemented(0x229bf30);
+// Linux XP2 RVA 0x229bf30
+void RandomAgendaLeaderCollectionPropertyBuilder::AssignProperty(
+    RandomAgenda* row, LeaderReferenceCollection&& value) {
+    row->SetLeaderCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

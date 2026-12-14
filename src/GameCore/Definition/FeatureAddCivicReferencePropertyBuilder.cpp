@@ -1,22 +1,19 @@
 #include "GameCore/Definition/FeatureAddCivicReferencePropertyBuilder.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2292990
-const char * FeatureAddCivicReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2292990: lea    rax,[rip+0xbb980b]        # 2e4c1a2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x16582>
-    0x2292997: ret
-    */
-    xp2::unimplemented(0x2292990);
+// Linux XP2 RVA 0x2292990
+const char* FeatureAddCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join Features as T2 on T2.AddCivic = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x22929c0
-void FeatureAddCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::Feature * feature, const GameCore::Definition::Civic * addCivicReference) {
-    /* XP2 assembly
-    0x22929c0: jmp    1fa95e0 <GameCore::Definition::Feature::SetAddCivicReference(GameCore::Definition::Civic const*)@plt>
-    */
-    xp2::unimplemented(0x22929c0);
+// Linux XP2 RVA 0x22929c0
+void FeatureAddCivicReferencePropertyBuilder::AssignProperty(
+    Feature* row, const Civic* value) {
+    row->SetAddCivicReference(value);
 }
 
 } // namespace GameCore::Definition

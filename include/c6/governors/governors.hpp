@@ -417,9 +417,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2294f30
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2295210
     void SetPromotionCollection(GameCore::Definition::GovernorPromotionReferenceCollection && promotionCollection);
-    // XP2 declaration 0x2295590
     void SetSecretSocietyCollection(GameCore::Definition::SecretSocietyReferenceCollection && secretSocietyCollection);
     // XP2 declaration 0x22d4070
     void SetCollectionIndex(uint32_t index);

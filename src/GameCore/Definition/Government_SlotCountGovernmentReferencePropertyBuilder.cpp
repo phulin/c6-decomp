@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Government_SlotCountGovernmentReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/government_slot_count.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2294e20
-const char * Government_SlotCountGovernmentReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2294e20: lea    rax,[rip+0xbb84c1]        # 2e4d2e8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x176c8>
-    0x2294e27: ret
-    */
-    xp2::unimplemented(0x2294e20);
+// Linux XP2 RVA 0x2294e20
+const char* Government_SlotCountGovernmentReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Governments as T1 "
+           "inner join Government_SlotCounts as T2 on T2.GovernmentType = T1.GovernmentType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2294e50
-void Government_SlotCountGovernmentReferencePropertyBuilder::AssignProperty(GameCore::Definition::Government_SlotCount * government_SlotCount, const GameCore::Definition::Government * governmentReference) {
-    /* XP2 assembly
-    0x2294e50: jmp    1e15770 <GameCore::Definition::Government_SlotCount::SetGovernmentReference(GameCore::Definition::Government const*)@plt>
-    */
-    xp2::unimplemented(0x2294e50);
+// Linux XP2 RVA 0x2294e50
+void Government_SlotCountGovernmentReferencePropertyBuilder::AssignProperty(
+    Government_SlotCount* row, const Government* value) {
+    row->SetGovernmentReference(value);
 }
 
 } // namespace GameCore::Definition

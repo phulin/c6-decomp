@@ -1,22 +1,19 @@
 #include "GameCore/Definition/ScoringCategoryScoringLineItemCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/scoring_category.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2320b30
-const char * ScoringCategoryScoringLineItemCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2320b30: lea    rax,[rip+0xb346aa]        # 2e551e1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1f5c1>
-    0x2320b37: ret
-    */
-    xp2::unimplemented(0x2320b30);
+// Linux XP2 RVA 0x2320b30
+const char* ScoringCategoryScoringLineItemCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from ScoringLineItems as T1 "
+           "inner join ScoringCategories as T2 on T2.CategoryType = T1.Category "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2320bd0
-void ScoringCategoryScoringLineItemCollectionPropertyBuilder::AssignProperty(GameCore::Definition::ScoringCategory * scoringCategory, GameCore::Definition::ScoringLineItemReferenceCollection && scoringLineItemCollection) {
-    /* XP2 assembly
-    0x2320bd0: jmp    1e92f60 <GameCore::Definition::ScoringCategory::SetScoringLineItemCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ScoringLineItem>&&)@plt>
-    */
-    xp2::unimplemented(0x2320bd0);
+// Linux XP2 RVA 0x2320bd0
+void ScoringCategoryScoringLineItemCollectionPropertyBuilder::AssignProperty(
+    ScoringCategory* row, ScoringLineItemReferenceCollection&& value) {
+    row->SetScoringLineItemCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

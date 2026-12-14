@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DiplomaticActionTargetPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/diplomatic_action.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228bcb0
-const char * DiplomaticActionTargetPrereqTechReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228bcb0: lea    rax,[rip+0xbbd202]        # 2e48eb9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x13299>
-    0x228bcb7: ret
-    */
-    xp2::unimplemented(0x228bcb0);
+// Linux XP2 RVA 0x228bcb0
+const char* DiplomaticActionTargetPrereqTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join DiplomaticActions as T2 on T2.TargetPrereqTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x228bcc0
-void DiplomaticActionTargetPrereqTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticAction * diplomaticAction, const GameCore::Definition::Technology * targetPrereqTechReference) {
-    /* XP2 assembly
-    0x228bcc0: jmp    1ec3950 <GameCore::Definition::DiplomaticAction::SetTargetPrereqTechReference(GameCore::Definition::Technology const*)@plt>
-    */
-    xp2::unimplemented(0x228bcc0);
+// Linux XP2 RVA 0x228bcc0
+void DiplomaticActionTargetPrereqTechReferencePropertyBuilder::AssignProperty(
+    DiplomaticAction* row, const Technology* value) {
+    row->SetTargetPrereqTechReference(value);
 }
 
 } // namespace GameCore::Definition

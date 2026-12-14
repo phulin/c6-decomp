@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class NamedVolcanoVolcanoCivilizationsPropertyBuilder : public CollectionPropertyBuilder<NamedVolcanoVolcanoCivilizationsPropertyBuilder, CivilizationReferenceCollection> {
 public:
-    // XP2 declaration 0x229a550
     static const char * GetPropertySql();
-    // XP2 declaration 0x229a590
     static void AssignProperty(GameCore::Definition::NamedVolcano * namedVolcano, GameCore::Definition::CivilizationReferenceCollection && volcanoCivilizations);
 };
 

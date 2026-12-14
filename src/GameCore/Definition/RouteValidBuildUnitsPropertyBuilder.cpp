@@ -1,22 +1,19 @@
 #include "GameCore/Definition/RouteValidBuildUnitsPropertyBuilder.hpp"
+#include "c6/builder/builder_operations.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2320620
-const char * RouteValidBuildUnitsPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2320620: lea    rax,[rip+0xb3479b]        # 2e54dc2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1f1a2>
-    0x2320627: ret
-    */
-    xp2::unimplemented(0x2320620);
+// Linux XP2 RVA 0x2320620
+const char* RouteValidBuildUnitsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Route_ValidBuildUnits as T1 "
+           "inner join Routes as T2 on T2.RouteType = T1.RouteType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x23206b0
-void RouteValidBuildUnitsPropertyBuilder::AssignProperty(GameCore::Definition::Route * route, GameCore::Definition::Route_ValidBuildUnitReferenceCollection && validBuildUnits) {
-    /* XP2 assembly
-    0x23206b0: jmp    1e75900 <GameCore::Definition::Route::SetValidBuildUnits(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Route_ValidBuildUnit>&&)@plt>
-    */
-    xp2::unimplemented(0x23206b0);
+// Linux XP2 RVA 0x23206b0
+void RouteValidBuildUnitsPropertyBuilder::AssignProperty(
+    Route* row, Route_ValidBuildUnitReferenceCollection&& value) {
+    row->SetValidBuildUnits(std::move(value));
 }
 
 } // namespace GameCore::Definition

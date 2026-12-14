@@ -1,22 +1,19 @@
 #include "GameCore/Definition/ImprovementYieldFromAppealReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/improvement.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22989b0
-const char * ImprovementYieldFromAppealReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x22989b0: lea    rax,[rip+0xbb6dba]        # 2e4f771 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x19b51>
-    0x22989b7: ret
-    */
-    xp2::unimplemented(0x22989b0);
+// Linux XP2 RVA 0x22989b0
+const char* ImprovementYieldFromAppealReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Yields as T1 "
+           "inner join Improvements as T2 on T2.YieldFromAppeal = T1.YieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x22989c0
-void ImprovementYieldFromAppealReferencePropertyBuilder::AssignProperty(GameCore::Definition::Improvement * improvement, const GameCore::Definition::Yield * yieldFromAppealReference) {
-    /* XP2 assembly
-    0x22989c0: jmp    1e87480 <GameCore::Definition::Improvement::SetYieldFromAppealReference(GameCore::Definition::Yield const*)@plt>
-    */
-    xp2::unimplemented(0x22989c0);
+// Linux XP2 RVA 0x22989c0
+void ImprovementYieldFromAppealReferencePropertyBuilder::AssignProperty(
+    Improvement* row, const Yield* value) {
+    row->SetYieldFromAppealReference(value);
 }
 
 } // namespace GameCore::Definition

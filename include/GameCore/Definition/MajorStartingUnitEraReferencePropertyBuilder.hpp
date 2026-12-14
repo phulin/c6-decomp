@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class MajorStartingUnitEraReferencePropertyBuilder : public ScalerPropertyBuilder<MajorStartingUnitEraReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2299820
     static const char * GetPropertySql();
-    // XP2 declaration 0x2299830
     static void AssignProperty(GameCore::Definition::MajorStartingUnit * majorStartingUnit, const GameCore::Definition::Era * eraReference);
 };
 

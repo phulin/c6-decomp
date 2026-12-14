@@ -1,4 +1,1 @@
 #include "GameCore/Definition/BarbarianTribeRequiredResourceReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2283710 BarbarianTribeRequiredResourceReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2283770 BarbarianTribeRequiredResourceReferencePropertyBuilder::AssignProperty

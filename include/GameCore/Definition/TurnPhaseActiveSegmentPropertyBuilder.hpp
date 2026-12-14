@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class TurnPhaseActiveSegmentPropertyBuilder : public ScalerPropertyBuilder<TurnPhaseActiveSegmentPropertyBuilder> {
 public:
-    // XP2 declaration 0x2323790
     static const char * GetPropertySql();
-    // XP2 declaration 0x2323800
     static void AssignProperty(GameCore::Definition::TurnPhase * turnPhase, const GameCore::Definition::TurnSegment * activeSegment);
 };
 

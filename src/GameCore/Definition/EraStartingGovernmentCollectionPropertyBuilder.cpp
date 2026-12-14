@@ -1,22 +1,19 @@
 #include "GameCore/Definition/EraStartingGovernmentCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/era.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2291dd0
-const char * EraStartingGovernmentCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2291dd0: lea    rax,[rip+0xbb9f41]        # 2e4bd18 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x160f8>
-    0x2291dd7: ret
-    */
-    xp2::unimplemented(0x2291dd0);
+// Linux XP2 RVA 0x2291dd0
+const char* EraStartingGovernmentCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from StartingGovernments as T1 "
+           "inner join Eras as T2 on T2.EraType = T1.Era "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2291e60
-void EraStartingGovernmentCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Era * era, GameCore::Definition::StartingGovernmentReferenceCollection && startingGovernmentCollection) {
-    /* XP2 assembly
-    0x2291e60: jmp    1e3ee80 <GameCore::Definition::Era::SetStartingGovernmentCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartingGovernment>&&)@plt>
-    */
-    xp2::unimplemented(0x2291e60);
+// Linux XP2 RVA 0x2291e60
+void EraStartingGovernmentCollectionPropertyBuilder::AssignProperty(
+    Era* row, StartingGovernmentReferenceCollection&& value) {
+    row->SetStartingGovernmentCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

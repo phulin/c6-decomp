@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BarbarianAttackForceMaxDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianAttackForce.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22832e0
-const char * BarbarianAttackForceMaxDifficultyReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x22832e0: lea    rax,[rip+0xbc17b3]        # 2e44a9a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xee7a>
-    0x22832e7: ret
-    */
-    xp2::unimplemented(0x22832e0);
+// Linux XP2 RVA 0x22832e0
+const char* BarbarianAttackForceMaxDifficultyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Difficulties as T1 "
+           "inner join BarbarianAttackForces as T2 on T2.MaxTargetDifficulty = T1.DifficultyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2283320
-void BarbarianAttackForceMaxDifficultyReferencePropertyBuilder::AssignProperty(GameCore::Definition::BarbarianAttackForce * barbarianAttackForce, const GameCore::Definition::Difficulty * maxDifficultyReference) {
-    /* XP2 assembly
-    0x2283320: jmp    1e0d3e0 <GameCore::Definition::BarbarianAttackForce::SetMaxDifficultyReference(GameCore::Definition::Difficulty const*)@plt>
-    */
-    xp2::unimplemented(0x2283320);
+// Linux XP2 RVA 0x2283320
+void BarbarianAttackForceMaxDifficultyReferencePropertyBuilder::AssignProperty(
+    BarbarianAttackForce* row, const Difficulty* value) {
+    row->SetMaxDifficultyReference(value);
 }
 
 } // namespace GameCore::Definition

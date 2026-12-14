@@ -1,4 +1,1 @@
 #include "GameCore/Definition/CommemorationTypeMinimumGameEraReferencePropertyBuilder.hpp"
-
-// XP2 test 0x228bab0 CommemorationTypeMinimumGameEraReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x228bac0 CommemorationTypeMinimumGameEraReferencePropertyBuilder::AssignProperty

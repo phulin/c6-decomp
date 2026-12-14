@@ -1,22 +1,19 @@
 #include "GameCore/Definition/GoodyHutSubTypeGoodyHutCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/goody_hut.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2294620
-const char * GoodyHutSubTypeGoodyHutCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2294620: lea    rax,[rip+0xbb8944]        # 2e4cf6b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1734b>
-    0x2294627: ret
-    */
-    xp2::unimplemented(0x2294620);
+// Linux XP2 RVA 0x2294620
+const char* GoodyHutSubTypeGoodyHutCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GoodyHutSubTypes as T1 "
+           "inner join GoodyHuts as T2 on T2.GoodyHutType = T1.GoodyHut "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x22946b0
-void GoodyHutSubTypeGoodyHutCollectionPropertyBuilder::AssignProperty(GameCore::Definition::GoodyHut * goodyHut, GameCore::Definition::GoodyHutSubTypeReferenceCollection && subTypeGoodyHutCollection) {
-    /* XP2 assembly
-    0x22946b0: jmp    1e3d200 <GameCore::Definition::GoodyHut::SetSubTypeGoodyHutCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GoodyHutSubType>&&)@plt>
-    */
-    xp2::unimplemented(0x22946b0);
+// Linux XP2 RVA 0x22946b0
+void GoodyHutSubTypeGoodyHutCollectionPropertyBuilder::AssignProperty(
+    GoodyHut* row, GoodyHutSubTypeReferenceCollection&& value) {
+    row->SetSubTypeGoodyHutCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

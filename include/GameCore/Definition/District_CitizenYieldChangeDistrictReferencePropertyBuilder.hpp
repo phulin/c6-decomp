@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class District_CitizenYieldChangeDistrictReferencePropertyBuilder : public ScalerPropertyBuilder<District_CitizenYieldChangeDistrictReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x228fb30
     static const char * GetPropertySql();
-    // XP2 declaration 0x228fb60
     static void AssignProperty(GameCore::Definition::District_CitizenYieldChange * district_CitizenYieldChange, const GameCore::Definition::District * districtReference);
 };
 

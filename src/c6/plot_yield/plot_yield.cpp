@@ -1,4 +1,7 @@
 #include "GameCore/Definition/i_properties.hpp"
+#include "GameCore/Definition/reference_indices.hpp"
+#include "GameCore/Definition/references.hpp"
+#include "GameCore/Definition/terrain_class.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
 #include "c6/visibility/visibility.hpp"
 #include "c6/initialization/starting_grants.hpp"
@@ -20040,40 +20043,26 @@ int32_t Feature::GetDatabaseRowId() const {
     ::xp2::unimplemented(0x2281fe0);
 }
 
-// XP2 pending 0x22929d0
+// Linux XP2 RVA 0x22929d0
 void Feature::SetAddCivicReference(const GameCore::Definition::Civic * addCivicReference) {
-    /* XP2 assembly
-    0x22929d0: mov    QWORD PTR [rdi+0xc8],rsi
-    0x22929d7: ret
-    */
-    ::xp2::unimplemented(0x22929d0);
+    add_civic_reference = addCivicReference;
 }
 
-// XP2 pending 0x2292a00
+// Linux XP2 RVA 0x2292a00
 void Feature::SetAdjacentFeatures(GameCore::Definition::FeatureReferenceCollection && adjacentFeatures) {
-    /* XP2 assembly
-    0x2292a00: add    rdi,0xd0
-    0x2292a07: jmp    1ef0860 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2292a00);
+    adjacent_features = GameCore::Definition::reference_indices(adjacentFeatures);
 }
 
-// XP2 pending 0x2292a30
+// Linux XP2 RVA 0x2292a30
 void Feature::SetAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && adjacentTerrains) {
-    /* XP2 assembly
-    0x2292a30: add    rdi,0xe8
-    0x2292a37: jmp    1f3af90 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2292a30);
+    adjacent_terrains = GameCore::Definition::reference_indices(adjacentTerrains);
 }
 
-// XP2 pending 0x2292d20
+// Linux XP2 RVA 0x2292d20
 void Feature::SetAdjacentYields(GameCore::Definition::Feature_AdjacentYieldReferenceCollection && adjacentYields) {
-    /* XP2 assembly
-    0x2292d20: add    rdi,0x100
-    0x2292d27: jmp    1eb8d30 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_AdjacentYield>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_AdjacentYield>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2292d20);
+    adjacent.clear();
+    adjacent.reserve(adjacentYields.GetCount());
+    for (auto* row : adjacentYields) adjacent.emplace_back(*row);
 }
 
 // XP2 pending 0x22930a0
@@ -20085,67 +20074,39 @@ void Feature::SetFeatureRemoveCollection(GameCore::Definition::Feature_RemoveRef
     ::xp2::unimplemented(0x22930a0);
 }
 
-// XP2 pending 0x2293160
+// Linux XP2 RVA 0x2293160
 void Feature::SetNotAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && notAdjacentTerrains) {
-    /* XP2 assembly
-    0x2293160: add    rdi,0x130
-    0x2293167: jmp    1f3af90 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2293160);
+    not_adjacent_terrains = GameCore::Definition::reference_indices(notAdjacentTerrains);
 }
 
-// XP2 pending 0x2293190
+// Linux XP2 RVA 0x2293190
 void Feature::SetNotNearFeatures(GameCore::Definition::FeatureReferenceCollection && notNearFeatures) {
-    /* XP2 assembly
-    0x2293190: add    rdi,0x148
-    0x2293197: jmp    1ef0860 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2293190);
+    not_near_features = GameCore::Definition::reference_indices(notNearFeatures);
 }
 
-// XP2 pending 0x22931c0
+// Linux XP2 RVA 0x22931c0
 void Feature::SetRemoveTechReference(const GameCore::Definition::Technology * removeTechReference) {
-    /* XP2 assembly
-    0x22931c0: mov    QWORD PTR [rdi+0x160],rsi
-    0x22931c7: ret
-    */
-    ::xp2::unimplemented(0x22931c0);
+    remove_tech = removeTechReference;
 }
 
-// XP2 pending 0x22931f0
+// Linux XP2 RVA 0x22931f0
 void Feature::SetStartBiasFeatureCollection(GameCore::Definition::StartBiasFeatureReferenceCollection && startBiasFeatureCollection) {
-    /* XP2 assembly
-    0x22931f0: add    rdi,0x168
-    0x22931f7: jmp    1e31200 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasFeature>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasFeature>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22931f0);
+    start_bias_feature_collection = std::move(startBiasFeatureCollection);
 }
 
-// XP2 pending 0x22934e0
+// Linux XP2 RVA 0x22934e0
 void Feature::SetUnitMovements(GameCore::Definition::Feature_UnitMovementReferenceCollection && unitMovements) {
-    /* XP2 assembly
-    0x22934e0: add    rdi,0x180
-    0x22934e7: jmp    1f9ac70 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_UnitMovement>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_UnitMovement>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22934e0);
+    unit_movements = std::move(unitMovements);
 }
 
-// XP2 pending 0x22935a0
+// Linux XP2 RVA 0x22935a0
 void Feature::SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains) {
-    /* XP2 assembly
-    0x22935a0: add    rdi,0x198
-    0x22935a7: jmp    1f3af90 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22935a0);
+    valid_terrains = GameCore::Definition::reference_indices(validTerrains);
 }
 
-// XP2 pending 0x2293890
+// Linux XP2 RVA 0x2293890
 void Feature::SetYieldChanges(GameCore::Definition::Feature_YieldChangeReferenceCollection && yieldChanges) {
-    /* XP2 assembly
-    0x2293890: add    rdi,0x1b0
-    0x2293897: jmp    1f53750 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_YieldChange>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_YieldChange>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2293890);
+    yield_changes = std::move(yieldChanges.m_Items);
 }
 
 // XP2 pending 0x22cac00
@@ -20451,85 +20412,51 @@ void Resource::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x231fb50
+// Linux XP2 RVA 0x231fb50
 void Resource::SetHarvests(GameCore::Definition::Resource_HarvestReferenceCollection && harvests) {
-    /* XP2 assembly
-    0x231fb50: add    rdi,0x78
-    0x231fb54: jmp    1f797e0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_Harvest>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_Harvest>&&)@plt>
-    */
-    ::xp2::unimplemented(0x231fb50);
+    this->harvests = std::move(harvests.m_Items);
 }
 
-// XP2 pending 0x231fc10
+// Linux XP2 RVA 0x231fc10
 void Resource::SetImprovementAdjacentResourceCollection(GameCore::Definition::Improvement_ValidAdjacentResourceReferenceCollection && improvementAdjacentResourceCollection) {
-    /* XP2 assembly
-    0x231fc10: add    rdi,0x90
-    0x231fc17: jmp    1e43a10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidAdjacentResource>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidAdjacentResource>&&)@plt>
-    */
-    ::xp2::unimplemented(0x231fc10);
+    improvement_adjacent_resource_collection = std::move(improvementAdjacentResourceCollection);
 }
 
-// XP2 pending 0x231fc40
+// Linux XP2 RVA 0x231fc40
 void Resource::SetImprovementCollection(GameCore::Definition::Improvement_ValidResourceReferenceCollection && improvementCollection) {
-    /* XP2 assembly
-    0x231fc40: add    rdi,0xa8
-    0x231fc47: jmp    1ef51a0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidResource>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidResource>&&)@plt>
-    */
-    ::xp2::unimplemented(0x231fc40);
+    improvements = std::move(improvementCollection.m_Items);
 }
 
-// XP2 pending 0x231fcd0
+// Linux XP2 RVA 0x231fcd0
 void Resource::SetResourceProjectCollection(GameCore::Definition::ProjectReferenceCollection && resourceProjectCollection) {
-    /* XP2 assembly
-    0x231fcd0: add    rdi,0xd0
-    0x231fcd7: jmp    1f74000 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project>&&)@plt>
-    */
-    ::xp2::unimplemented(0x231fcd0);
+    resource_project_collection = std::move(resourceProjectCollection);
 }
 
-// XP2 pending 0x231fd00
+// Linux XP2 RVA 0x231fd00
 void Resource::SetStartBiasResourceCollection(GameCore::Definition::StartBiasResourceReferenceCollection && startBiasResourceCollection) {
-    /* XP2 assembly
-    0x231fd00: add    rdi,0xe8
-    0x231fd07: jmp    1f6bec0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasResource>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasResource>&&)@plt>
-    */
-    ::xp2::unimplemented(0x231fd00);
+    start_bias_resource_collection = std::move(startBiasResourceCollection);
 }
 
-// XP2 pending 0x231fd30
+// Linux XP2 RVA 0x231fd30
 void Resource::SetStrategicUnitCollection(GameCore::Definition::UnitReferenceCollection && strategicUnitCollection) {
-    /* XP2 assembly
-    0x231fd30: add    rdi,0x100
-    0x231fd37: jmp    1e52970 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>&&)@plt>
-    */
-    ::xp2::unimplemented(0x231fd30);
+    strategic_unit_collection = std::move(strategicUnitCollection);
 }
 
-// XP2 pending 0x2320020
+// Linux XP2 RVA 0x2320020
 void Resource::SetTradeRouteYieldChanges(GameCore::Definition::Resource_TradeRouteYieldReferenceCollection && tradeRouteYieldChanges) {
-    /* XP2 assembly
-    0x2320020: add    rdi,0x118
-    0x2320027: jmp    1e14520 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_TradeRouteYield>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_TradeRouteYield>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2320020);
+    trade_route_yield_changes = std::move(tradeRouteYieldChanges);
 }
 
-// XP2 pending 0x23200e0
+// Linux XP2 RVA 0x23200e0
 void Resource::SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains) {
-    /* XP2 assembly
-    0x23200e0: add    rdi,0x130
-    0x23200e7: jmp    1f3af90 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>&&)@plt>
-    */
-    ::xp2::unimplemented(0x23200e0);
+    valid_terrains = GameCore::Definition::reference_indices(validTerrains);
 }
 
-// XP2 pending 0x23203d0
+// Linux XP2 RVA 0x23203d0
 void Resource::SetYieldChangeCollection(GameCore::Definition::Resource_YieldChangeReferenceCollection && yieldChangeCollection) {
-    /* XP2 assembly
-    0x23203d0: add    rdi,0x148
-    0x23203d7: jmp    1e122e0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_YieldChange>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_YieldChange>&&)@plt>
-    */
-    ::xp2::unimplemented(0x23203d0);
+    changes.clear();
+    changes.reserve(yieldChangeCollection.GetCount());
+    for (auto* row : yieldChangeCollection) changes.emplace_back(std::in_place, *row);
 }
 
 // XP2 pending 0x264cae0
@@ -20905,49 +20832,29 @@ void Terrain::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x2322840
+// Linux XP2 RVA 0x2322840
 void Terrain::SetImprovementAdjacentTerrainCollection(GameCore::Definition::Improvement_ValidAdjacentTerrainReferenceCollection && improvementAdjacentTerrainCollection) {
-    /* XP2 assembly
-    0x2322840: add    rdi,0x50
-    0x2322844: jmp    1e71770 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidAdjacentTerrain>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidAdjacentTerrain>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2322840);
+    improvement_adjacent_terrain_collection = std::move(improvementAdjacentTerrainCollection);
 }
 
-// XP2 pending 0x2322b20
+// Linux XP2 RVA 0x2322b20
 void Terrain::SetImprovementCollection(GameCore::Definition::Improvement_ValidTerrainReferenceCollection && improvementCollection) {
-    /* XP2 assembly
-    0x2322b20: add    rdi,0x68
-    0x2322b24: jmp    1e265e0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidTerrain>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidTerrain>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2322b20);
+    improvement_collection = std::move(improvementCollection);
 }
 
-// XP2 pending 0x2322be0
+// Linux XP2 RVA 0x2322be0
 void Terrain::SetStartBiasTerrainCollection(GameCore::Definition::StartBiasTerrainReferenceCollection && startBiasTerrainCollection) {
-    /* XP2 assembly
-    0x2322be0: sub    rdi,0xffffffffffffff80
-    0x2322be4: jmp    1e1b770 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasTerrain>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartBiasTerrain>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2322be0);
+    start_bias_terrain_collection = std::move(startBiasTerrainCollection);
 }
 
-// XP2 pending 0x2322ed0
+// Linux XP2 RVA 0x2322ed0
 void Terrain::SetTerrainClasses(GameCore::Definition::TerrainClassReferenceCollection && terrainClasses) {
-    /* XP2 assembly
-    0x2322ed0: add    rdi,0x98
-    0x2322ed7: jmp    1e8ef20 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::TerrainClass>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2322ed0);
+    classes = GameCore::Definition::reference_indices(terrainClasses);
 }
 
-// XP2 pending 0x23231f0
+// Linux XP2 RVA 0x23231f0
 void Terrain::SetValidResources(GameCore::Definition::ResourceReferenceCollection && validResources) {
-    /* XP2 assembly
-    0x23231f0: add    rdi,0xb0
-    0x23231f7: jmp    1f54a30 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource>&&)@plt>
-    */
-    ::xp2::unimplemented(0x23231f0);
+    valid_resources = std::move(validResources);
 }
 
 // XP2 pending 0x295ba70

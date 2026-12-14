@@ -3266,7 +3266,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x22805c0 StartEra::~StartEra
 // XP2 test 0x2291af0 StartEra::GetDatabaseRowId
 // XP2 test 0x23065f0 StartEra::SetCollectionIndex
-// XP2 test 0x23210e0 StartEra::SetEraReference
 
 // XP2 test 0x1fcc8d0 Instance::GetGrandStrategicAI
 // XP2 test 0x1fcce80 Instance::GetMilitaryAI

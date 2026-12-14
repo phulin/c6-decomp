@@ -1,4 +1,1 @@
 #include "GameCore/Definition/Project_BuildingCostConsumedBuildingReferencePropertyBuilder.hpp"
-
-// XP2 test 0x229b850 Project_BuildingCostConsumedBuildingReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x229b890 Project_BuildingCostConsumedBuildingReferencePropertyBuilder::AssignProperty

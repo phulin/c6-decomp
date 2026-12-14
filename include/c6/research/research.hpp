@@ -111,29 +111,19 @@ public:
     void Destruct();
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x2321ef0
     void SetBoostCollectionReference(GameCore::Definition::BoostReferenceCollection && boostCollectionReference);
-    // XP2 declaration 0x2321f20
     void SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference);
-    // XP2 declaration 0x2321f50
     void SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference);
-    // XP2 declaration 0x2321f80
+    const GameCore::Definition::Unit* embark_unit_reference{};
     void SetEmbarkUnitReference(const GameCore::Definition::Unit * embarkUnitReference);
-    // XP2 declaration 0x2322240
     void SetImprovementCollection(GameCore::Definition::ImprovementReferenceCollection && improvementCollection);
-    // XP2 declaration 0x2322300
     void SetImprovementTourismCollection(GameCore::Definition::Improvement_TourismReferenceCollection && improvementTourismCollection);
-    // XP2 declaration 0x2322330
     void SetMandatoryObsoleteTechCollection(GameCore::Definition::UnitReferenceCollection && mandatoryObsoleteTechCollection);
-    // XP2 declaration 0x2322360
     void SetObsoleteTechCollection(GameCore::Definition::UnitReferenceCollection && obsoleteTechCollection);
-    // XP2 declaration 0x2322390
     void SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection);
     // XP2 declaration 0x2322680
     void SetPrereqTechCollection(GameCore::Definition::TechnologyPrereqReferenceCollection && prereqTechCollection);
-    // XP2 declaration 0x2322740
     void SetProjectCollection(GameCore::Definition::ProjectReferenceCollection && projectCollection);
-    // XP2 declaration 0x2322770
     void SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection);
 };
 
@@ -272,31 +262,19 @@ public:
     void Destruct();
     // XP2 declaration 0x2284260
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2284280
     void SetBoostingCivicReference(const GameCore::Definition::Civic * boostingCivicReference);
-    // XP2 declaration 0x22842b0
     void SetBoostingTechReference(const GameCore::Definition::Technology * boostingTechReference);
-    // XP2 declaration 0x2284340
     void SetBoostReference(const GameCore::Definition::BoostName * boostReference);
-    // XP2 declaration 0x2284370
     void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
-    // XP2 declaration 0x22843a0
     void SetCivicReference(const GameCore::Definition::Civic * civicReference);
-    // XP2 declaration 0x22843d0
     void SetDistrictReference(const GameCore::Definition::District * districtReference);
-    // XP2 declaration 0x2284460
     void SetGovernmentTierReference(const GameCore::Definition::GovernmentTier * governmentTierReference);
-    // XP2 declaration 0x2284490
     void SetImprovementReference(const GameCore::Definition::Improvement * improvementReference);
-    // XP2 declaration 0x22844c0
     void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
-    // XP2 declaration 0x22844f0
     void SetTechnologyReference(const GameCore::Definition::Technology * technologyReference);
-    // XP2 declaration 0x2284520
     void SetUnit1Reference(const GameCore::Definition::Unit * unit1Reference);
-    // XP2 declaration 0x2284550
     void SetUnit2Reference(const GameCore::Definition::Unit * unit2Reference);
-    // XP2 declaration 0x22afba0
+    std::uint32_t collection_index{};
     void SetCollectionIndex(uint32_t index);
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     // XP2 declaration 0x2849c60

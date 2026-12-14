@@ -1481,8 +1481,6 @@ int main() {
 // XP2 test 0x227f9e0 Resolution::~Resolution
 // XP2 test 0x227fa80 Resolution::~Resolution
 // XP2 test 0x22fc1a0 Resolution::SetCollectionIndex
-// XP2 test 0x231f4e0 Resolution::SetAiChangeCollectionReference
-// XP2 test 0x231f7d0 Resolution::SetEffects
 // XP2 test 0x280cd30 Resolution::GetResolutionTypeHash
 // XP2 test 0x280cd60 Resolution::GetEffect1Description
 // XP2 test 0x280cd90 Resolution::GetEffect2Description

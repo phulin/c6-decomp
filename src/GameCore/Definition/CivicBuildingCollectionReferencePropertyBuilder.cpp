@@ -1,22 +1,19 @@
 #include "GameCore/Definition/CivicBuildingCollectionReferencePropertyBuilder.hpp"
+#include "c6/civics/civics.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22880c0
-const char * CivicBuildingCollectionReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x22880c0: lea    rax,[rip+0xbbf8a7]        # 2e4796e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x11d4e>
-    0x22880c7: ret
-    */
-    xp2::unimplemented(0x22880c0);
+// Linux XP2 RVA 0x22880c0
+const char* CivicBuildingCollectionReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Buildings as T1 "
+           "inner join Civics as T2 on T2.CivicType = T1.PrereqCivic "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x22880d0
-void CivicBuildingCollectionReferencePropertyBuilder::AssignProperty(GameCore::Definition::Civic * civic, GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference) {
-    /* XP2 assembly
-    0x22880d0: jmp    1eb6900 <GameCore::Definition::Civic::SetBuildingCollectionReference(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>&&)@plt>
-    */
-    xp2::unimplemented(0x22880d0);
+// Linux XP2 RVA 0x22880d0
+void CivicBuildingCollectionReferencePropertyBuilder::AssignProperty(
+    Civic* row, BuildingReferenceCollection&& value) {
+    row->SetBuildingCollectionReference(std::move(value));
 }
 
 } // namespace GameCore::Definition

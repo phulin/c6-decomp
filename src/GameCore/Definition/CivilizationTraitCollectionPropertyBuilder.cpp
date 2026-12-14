@@ -1,22 +1,20 @@
 #include "GameCore/Definition/CivilizationTraitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/civilization.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228af80
-const char * CivilizationTraitCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228af80: lea    rax,[rip+0xbbd616]        # 2e4859d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1297d>
-    0x228af87: ret
-    */
-    xp2::unimplemented(0x228af80);
+// Linux XP2 RVA 0x228af80
+const char* CivilizationTraitCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Traits as T1 "
+           "inner join CivilizationTraits as T2 on T2.TraitType = T1.TraitType "
+           "inner join Civilizations as T3 on T3.CivilizationType = T2.CivilizationType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x228af90
-void CivilizationTraitCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Civilization * civilization, GameCore::Definition::TraitReferenceCollection && traitCollection) {
-    /* XP2 assembly
-    0x228af90: jmp    1e9ba30 <GameCore::Definition::Civilization::SetTraitCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Trait>&&)@plt>
-    */
-    xp2::unimplemented(0x228af90);
+// Linux XP2 RVA 0x228af90
+void CivilizationTraitCollectionPropertyBuilder::AssignProperty(
+    Civilization* row, TraitReferenceCollection&& value) {
+    row->SetTraitCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

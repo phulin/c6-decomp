@@ -29,6 +29,7 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     const char * GetTreeName() const;
 
+    [[nodiscard]] const TriggeredBehaviorTreeReferenceCollection& trigger_collection() const { return m_TriggerCollection; }
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

@@ -1,22 +1,20 @@
 #include "GameCore/Definition/GovernorPromotionCollectionPropertyBuilder.hpp"
+#include "c6/governors/governors.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2294f00
-const char * GovernorPromotionCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2294f00: lea    rax,[rip+0xbb853d]        # 2e4d444 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x17824>
-    0x2294f07: ret
-    */
-    xp2::unimplemented(0x2294f00);
+// Linux XP2 RVA 0x2294f00
+const char* GovernorPromotionCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GovernorPromotions as T1 "
+           "inner join GovernorPromotionSets as T2 on T2.GovernorPromotion = T1.GovernorPromotionType "
+           "inner join Governors as T3 on T3.GovernorType = T2.GovernorType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2294fc0
-void GovernorPromotionCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Governor * governor, GameCore::Definition::GovernorPromotionReferenceCollection && promotionCollection) {
-    /* XP2 assembly
-    0x2294fc0: jmp    1e8b110 <GameCore::Definition::Governor::SetPromotionCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GovernorPromotion>&&)@plt>
-    */
-    xp2::unimplemented(0x2294fc0);
+// Linux XP2 RVA 0x2294fc0
+void GovernorPromotionCollectionPropertyBuilder::AssignProperty(
+    Governor* row, GovernorPromotionReferenceCollection&& value) {
+    row->SetPromotionCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

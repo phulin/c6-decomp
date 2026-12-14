@@ -1,22 +1,19 @@
 #include "GameCore/Definition/UnitPromotionPrereqPrereqUnitPromotionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/unit_promotion_prereq.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2325640
-const char * UnitPromotionPrereqPrereqUnitPromotionReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2325640: lea    rax,[rip+0xb3329c]        # 2e588e3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x22cc3>
-    0x2325647: ret
-    */
-    xp2::unimplemented(0x2325640);
+// Linux XP2 RVA 0x2325640
+const char* UnitPromotionPrereqPrereqUnitPromotionReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from UnitPromotions as T1 "
+           "inner join UnitPromotionPrereqs as T2 on T2.PrereqUnitPromotion = T1.UnitPromotionType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2325650
-void UnitPromotionPrereqPrereqUnitPromotionReferencePropertyBuilder::AssignProperty(GameCore::Definition::UnitPromotionPrereq * unitPromotionPrereq, const GameCore::Definition::UnitPromotion * prereqUnitPromotionReference) {
-    /* XP2 assembly
-    0x2325650: jmp    1f852e0 <GameCore::Definition::UnitPromotionPrereq::SetPrereqUnitPromotionReference(GameCore::Definition::UnitPromotion const*)@plt>
-    */
-    xp2::unimplemented(0x2325650);
+// Linux XP2 RVA 0x2325650
+void UnitPromotionPrereqPrereqUnitPromotionReferencePropertyBuilder::AssignProperty(
+    UnitPromotionPrereq* row, const UnitPromotion* value) {
+    row->SetPrereqUnitPromotionReference(value);
 }
 
 } // namespace GameCore::Definition

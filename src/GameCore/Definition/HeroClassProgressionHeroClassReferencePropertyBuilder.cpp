@@ -1,22 +1,19 @@
 #include "GameCore/Definition/HeroClassProgressionHeroClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/HeroClassProgression.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2296ad0
-const char * HeroClassProgressionHeroClassReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2296ad0: lea    rax,[rip+0xbb8129]        # 2e4ec00 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x18fe0>
-    0x2296ad7: ret
-    */
-    xp2::unimplemented(0x2296ad0);
+// Linux XP2 RVA 0x2296ad0
+const char* HeroClassProgressionHeroClassReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from HeroClasses as T1 "
+           "inner join HeroClassProgressions as T2 on T2.HeroClassType = T1.HeroClassType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2296b60
-void HeroClassProgressionHeroClassReferencePropertyBuilder::AssignProperty(GameCore::Definition::HeroClassProgression * heroClassProgression, const GameCore::Definition::HeroClass * heroClassReference) {
-    /* XP2 assembly
-    0x2296b60: jmp    1f8b600 <GameCore::Definition::HeroClassProgression::SetHeroClassReference(GameCore::Definition::HeroClass const*)@plt>
-    */
-    xp2::unimplemented(0x2296b60);
+// Linux XP2 RVA 0x2296b60
+void HeroClassProgressionHeroClassReferencePropertyBuilder::AssignProperty(
+    HeroClassProgression* row, const HeroClass* value) {
+    row->SetHeroClassReference(value);
 }
 
 } // namespace GameCore::Definition

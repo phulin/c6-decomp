@@ -90,9 +90,8 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x23205f0
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2320610
     void SetPrereqEraReference(const GameCore::Definition::Era * prereqEraReference);
-    // XP2 declaration 0x2320900
+    GameCore::Definition::Route_ValidBuildUnitReferenceCollection valid_build_units{};
     void SetValidBuildUnits(GameCore::Definition::Route_ValidBuildUnitReferenceCollection && validBuildUnits);
     // XP2 declaration 0x295bdd0
     const char * GetName() const;
@@ -132,9 +131,8 @@ public:
     const char * GetTypeName() const;
     // XP2 declaration 0x2320ad0
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2320af0
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x2320b20
+    const GameCore::Definition::Route* route_reference{};
     void SetRouteReference(const GameCore::Definition::Route * routeReference);
 };
 
@@ -169,9 +167,7 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     // XP2 declaration 0x23209b0
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x23209d0
     void SetResourceReference(const GameCore::Definition::Resource * resourceReference);
-    // XP2 declaration 0x2320a50
     void SetRouteReference(const GameCore::Definition::Route * routeReference);
 };
 

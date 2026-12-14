@@ -2,13 +2,11 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x23223a0
-const char * TechnologyPrereqTechCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x23223a0: lea    rax,[rip+0xb34624]        # 2e569cb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x20dab>
-    0x23223a7: ret
-    */
-    xp2::unimplemented(0x23223a0);
+// Linux XP2 RVA 0x23223a0
+const char* TechnologyPrereqTechCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from TechnologyPrereqs as T1 "
+           "inner join Technologies as T2 on T2.TechnologyType = T1.Technology "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
 // XP2 pending 0x2322430

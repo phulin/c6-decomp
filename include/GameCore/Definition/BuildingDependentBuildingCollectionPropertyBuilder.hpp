@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class BuildingDependentBuildingCollectionPropertyBuilder : public CollectionPropertyBuilder<BuildingDependentBuildingCollectionPropertyBuilder, BuildingReferenceCollection> {
 public:
-    // XP2 declaration 0x2284a10
     static const char * GetPropertySql();
-    // XP2 declaration 0x2284a50
     static void AssignProperty(GameCore::Definition::Building * building, GameCore::Definition::BuildingReferenceCollection && dependentBuildingCollection);
 };
 

@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class Map_GreatPersonClassMapSizeReferencePropertyBuilder : public ScalerPropertyBuilder<Map_GreatPersonClassMapSizeReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2299c80
     static const char * GetPropertySql();
-    // XP2 declaration 0x2299ce0
     static void AssignProperty(GameCore::Definition::Map_GreatPersonClass * map_GreatPersonClass, const GameCore::Definition::Map * mapSizeReference);
 };
 

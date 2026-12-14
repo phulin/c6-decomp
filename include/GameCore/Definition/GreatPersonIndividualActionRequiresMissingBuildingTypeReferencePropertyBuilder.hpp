@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class GreatPersonIndividualActionRequiresMissingBuildingTypeReferencePropertyBuilder : public ScalerPropertyBuilder<GreatPersonIndividualActionRequiresMissingBuildingTypeReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2295fe0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2295ff0
     static void AssignProperty(GameCore::Definition::GreatPersonIndividual * greatPersonIndividual, const GameCore::Definition::Building * actionRequiresMissingBuildingTypeReference);
 };
 

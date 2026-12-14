@@ -1,22 +1,19 @@
 #include "GameCore/Definition/StartingBoostedCivicCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/starting_boosted_civic.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x23210f0
-const char * StartingBoostedCivicCivicReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x23210f0: lea    rax,[rip+0xb347c3]        # 2e558ba <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1fc9a>
-    0x23210f7: ret
-    */
-    xp2::unimplemented(0x23210f0);
+// Linux XP2 RVA 0x23210f0
+const char* StartingBoostedCivicCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join StartingBoostedCivics as T2 on T2.Civic = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2321100
-void StartingBoostedCivicCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::StartingBoostedCivic * startingBoostedCivic, const GameCore::Definition::Civic * civicReference) {
-    /* XP2 assembly
-    0x2321100: jmp    1e0c4d0 <GameCore::Definition::StartingBoostedCivic::SetCivicReference(GameCore::Definition::Civic const*)@plt>
-    */
-    xp2::unimplemented(0x2321100);
+// Linux XP2 RVA 0x2321100
+void StartingBoostedCivicCivicReferencePropertyBuilder::AssignProperty(
+    StartingBoostedCivic* row, const Civic* value) {
+    row->SetCivicReference(value);
 }
 
 } // namespace GameCore::Definition

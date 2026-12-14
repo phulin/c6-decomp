@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class Improvement_TourismPrereqTechReferencePropertyBuilder : public ScalerPropertyBuilder<Improvement_TourismPrereqTechReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2298c10
     static const char * GetPropertySql();
-    // XP2 declaration 0x2298c20
     static void AssignProperty(GameCore::Definition::Improvement_Tourism * improvement_Tourism, const GameCore::Definition::Technology * prereqTechReference);
 };
 

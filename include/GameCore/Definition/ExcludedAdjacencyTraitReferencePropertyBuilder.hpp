@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class ExcludedAdjacencyTraitReferencePropertyBuilder : public ScalerPropertyBuilder<ExcludedAdjacencyTraitReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x22927f0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2292830
     static void AssignProperty(GameCore::Definition::ExcludedAdjacency * excludedAdjacency, const GameCore::Definition::Trait * traitReference);
 };
 

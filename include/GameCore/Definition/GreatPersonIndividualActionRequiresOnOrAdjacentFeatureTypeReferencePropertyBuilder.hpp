@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReferencePropertyBuilder : public ScalerPropertyBuilder<GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2296010
     static const char * GetPropertySql();
-    // XP2 declaration 0x2296020
     static void AssignProperty(GameCore::Definition::GreatPersonIndividual * greatPersonIndividual, const GameCore::Definition::Feature * actionRequiresOnOrAdjacentFeatureTypeReference);
 };
 

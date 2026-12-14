@@ -1,4 +1,1 @@
 #include "GameCore/Definition/CommemorationTypeCommemorationCollectionPropertyBuilder.hpp"
-
-// XP2 test 0x228b360 CommemorationTypeCommemorationCollectionPropertyBuilder::GetPropertySql
-// XP2 test 0x228b410 CommemorationTypeCommemorationCollectionPropertyBuilder::AssignProperty

@@ -2,13 +2,11 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x23204b0
-const char * Resource_ConsumptionResourceReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x23204b0: lea    rax,[rip+0xb344d2]        # 2e54989 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1ed69>
-    0x23204b7: ret
-    */
-    xp2::unimplemented(0x23204b0);
+// Linux XP2 RVA 0x23204b0
+const char* Resource_ConsumptionResourceReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Resources as T1 "
+           "inner join Resource_Consumption as T2 on T2.ResourceType = T1.ResourceType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
 // XP2 pending 0x23204d0

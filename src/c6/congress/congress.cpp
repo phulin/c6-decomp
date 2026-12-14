@@ -1,4 +1,6 @@
 #include "GameCore/Definition/i_properties.hpp"
+#include "GameCore/Definition/resolution_effect.hpp"
+#include "GameCore/Definition/references.hpp"
 #include "c6/weighted/utilities_weighted_vector.hpp"
 #include "c6/congress/congress.hpp"
 
@@ -3633,22 +3635,17 @@ void ResolutionDefinition::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x231f4e0
+// Linux XP2 RVA 0x231f4e0
 void ResolutionDefinition::SetAiChangeCollectionReference(GameCore::Definition::CongressAiChangeReferenceCollection && aiChangeCollectionReference) {
-    /* XP2 assembly
-    0x231f4e0: add    rdi,0xc0
-    0x231f4e7: jmp    1e7c4f0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CongressAiChange>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CongressAiChange>&&)@plt>
-    */
-    ::xp2::unimplemented(0x231f4e0);
+    ai_change_collection_reference = std::move(aiChangeCollectionReference);
 }
 
-// XP2 pending 0x231f7d0
-void ResolutionDefinition::SetEffects(GameCore::Definition::ResolutionEffectReferenceCollection && effects) {
-    /* XP2 assembly
-    0x231f7d0: add    rdi,0xd8
-    0x231f7d7: jmp    1eaf900 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ResolutionEffect>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ResolutionEffect>&&)@plt>
-    */
-    ::xp2::unimplemented(0x231f7d0);
+// Linux XP2 RVA 0x231f7d0
+void ResolutionDefinition::SetEffects(GameCore::Definition::ResolutionEffectReferenceCollection&& rows) {
+    effects.clear();
+    effects.reserve(rows.GetCount());
+    for (const auto* row : rows)
+        effects.push_back({row->GetWhichEffect(), row->GetModifierId()});
 }
 
 // XP2 pending 0x280cd30

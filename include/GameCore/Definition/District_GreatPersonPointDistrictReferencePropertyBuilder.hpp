@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class District_GreatPersonPointDistrictReferencePropertyBuilder : public ScalerPropertyBuilder<District_GreatPersonPointDistrictReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x228fbb0
     static const char * GetPropertySql();
-    // XP2 declaration 0x228fbe0
     static void AssignProperty(GameCore::Definition::District_GreatPersonPoint * district_GreatPersonPoint, const GameCore::Definition::District * districtReference);
 };
 

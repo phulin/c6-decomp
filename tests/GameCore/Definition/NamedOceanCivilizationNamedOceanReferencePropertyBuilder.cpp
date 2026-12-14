@@ -1,4 +1,1 @@
 #include "GameCore/Definition/NamedOceanCivilizationNamedOceanReferencePropertyBuilder.hpp"
-
-// XP2 test 0x229a280 NamedOceanCivilizationNamedOceanReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x229a310 NamedOceanCivilizationNamedOceanReferencePropertyBuilder::AssignProperty

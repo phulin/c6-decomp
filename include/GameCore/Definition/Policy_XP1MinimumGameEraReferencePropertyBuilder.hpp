@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class Policy_XP1MinimumGameEraReferencePropertyBuilder : public ScalerPropertyBuilder<Policy_XP1MinimumGameEraReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x229abb0
     static const char * GetPropertySql();
-    // XP2 declaration 0x229abc0
     static void AssignProperty(GameCore::Definition::Policy_XP1 * policy_XP1, const GameCore::Definition::Era * minimumGameEraReference);
 };
 

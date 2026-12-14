@@ -1,22 +1,19 @@
 #include "GameCore/Definition/GreatPersonClassPseudoYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/great_person_class.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2295f00
-const char * GreatPersonClassPseudoYieldReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2295f00: lea    rax,[rip+0xbb7cca]        # 2e4dbd1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x17fb1>
-    0x2295f07: ret
-    */
-    xp2::unimplemented(0x2295f00);
+// Linux XP2 RVA 0x2295f00
+const char* GreatPersonClassPseudoYieldReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from PseudoYields as T1 "
+           "inner join GreatPersonClasses as T2 on T2.PseudoYieldType = T1.PseudoYieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2295f10
-void GreatPersonClassPseudoYieldReferencePropertyBuilder::AssignProperty(GameCore::Definition::GreatPersonClass * greatPersonClass, const GameCore::Definition::PseudoYield * pseudoYieldReference) {
-    /* XP2 assembly
-    0x2295f10: jmp    1eac300 <GameCore::Definition::GreatPersonClass::SetPseudoYieldReference(GameCore::Definition::PseudoYield const*)@plt>
-    */
-    xp2::unimplemented(0x2295f10);
+// Linux XP2 RVA 0x2295f10
+void GreatPersonClassPseudoYieldReferencePropertyBuilder::AssignProperty(
+    GreatPersonClass* row, const PseudoYield* value) {
+    row->SetPseudoYieldReference(value);
 }
 
 } // namespace GameCore::Definition

@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class BarbarianTribe_MapConditionMapConditionSetTypeReferencePropertyBuilder : public ScalerPropertyBuilder<BarbarianTribe_MapConditionMapConditionSetTypeReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2283bf0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2283c80
     static void AssignProperty(GameCore::Definition::BarbarianTribe_MapCondition * barbarianTribe_MapCondition, const GameCore::Definition::BarbarianTribe_MapConditionSet * mapConditionSetTypeReference);
 };
 

@@ -1,4 +1,1 @@
 #include "GameCore/Definition/DiplomaticTriggers_RequiredStateStateReferencePropertyBuilder.hpp"
-
-// XP2 test 0x228cbe0 DiplomaticTriggers_RequiredStateStateReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x228cc20 DiplomaticTriggers_RequiredStateStateReferencePropertyBuilder::AssignProperty

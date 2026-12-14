@@ -1,22 +1,19 @@
 #include "GameCore/Definition/GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/game_speed_scaling.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2294180
-const char * GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2294180: lea    rax,[rip+0xbb8bf5]        # 2e4cd7c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1715c>
-    0x2294187: ret
-    */
-    xp2::unimplemented(0x2294180);
+// Linux XP2 RVA 0x2294180
+const char* GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GameSpeed_Durations as T1 "
+           "inner join GameSpeed_Scalings as T2 on T2.GameSpeedScalingType = T1.GameSpeedScalingType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2294230
-void GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder::AssignProperty(GameCore::Definition::GameSpeed_Scaling * gameSpeed_Scaling, GameCore::Definition::GameSpeed_DurationReferenceCollection && gameSpeedDurationCollection) {
-    /* XP2 assembly
-    0x2294230: jmp    1f10c40 <GameCore::Definition::GameSpeed_Scaling::SetGameSpeedDurationCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Duration>&&)@plt>
-    */
-    xp2::unimplemented(0x2294230);
+// Linux XP2 RVA 0x2294230
+void GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder::AssignProperty(
+    GameSpeed_Scaling* row, GameSpeed_DurationReferenceCollection&& value) {
+    row->SetGameSpeedDurationCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

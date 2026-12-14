@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Strategy_YieldPriorityPseudoYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/Strategy_YieldPriority.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2321e70
-const char * Strategy_YieldPriorityPseudoYieldReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2321e70: lea    rax,[rip+0xb34453]        # 2e562ca <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x206aa>
-    0x2321e77: ret
-    */
-    xp2::unimplemented(0x2321e70);
+// Linux XP2 RVA 0x2321e70
+const char* Strategy_YieldPriorityPseudoYieldReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from PseudoYields as T1 "
+           "inner join Strategy_YieldPriorities as T2 on T2.PseudoYieldType = T1.PseudoYieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2321e80
-void Strategy_YieldPriorityPseudoYieldReferencePropertyBuilder::AssignProperty(GameCore::Definition::Strategy_YieldPriority * strategy_YieldPriority, const GameCore::Definition::PseudoYield * pseudoYieldReference) {
-    /* XP2 assembly
-    0x2321e80: jmp    1f5d760 <GameCore::Definition::Strategy_YieldPriority::SetPseudoYieldReference(GameCore::Definition::PseudoYield const*)@plt>
-    */
-    xp2::unimplemented(0x2321e80);
+// Linux XP2 RVA 0x2321e80
+void Strategy_YieldPriorityPseudoYieldReferencePropertyBuilder::AssignProperty(
+    Strategy_YieldPriority* row, const PseudoYield* value) {
+    row->SetPseudoYieldReference(value);
 }
 
 } // namespace GameCore::Definition

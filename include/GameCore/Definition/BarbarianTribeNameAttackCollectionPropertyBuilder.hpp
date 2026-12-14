@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class BarbarianTribeNameAttackCollectionPropertyBuilder : public CollectionPropertyBuilder<BarbarianTribeNameAttackCollectionPropertyBuilder, BarbarianAttackForceReferenceCollection> {
 public:
-    // XP2 declaration 0x2283b20
     static const char * GetPropertySql();
-    // XP2 declaration 0x2283b50
     static void AssignProperty(GameCore::Definition::BarbarianTribeName * barbarianTribeName, GameCore::Definition::BarbarianAttackForceReferenceCollection && attackCollection);
 };
 

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/RandomEventDamageCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/random_event.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x229c7c0
-const char * RandomEventDamageCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x229c7c0: lea    rax,[rip+0xbb7465]        # 2e53c2c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1e00c>
-    0x229c7c7: ret
-    */
-    xp2::unimplemented(0x229c7c0);
+// Linux XP2 RVA 0x229c7c0
+const char* RandomEventDamageCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from RandomEvent_Damages as T1 "
+           "inner join RandomEvents as T2 on T2.RandomEventType = T1.RandomEventType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x229c880
-void RandomEventDamageCollectionPropertyBuilder::AssignProperty(GameCore::Definition::RandomEvent * randomEvent, GameCore::Definition::RandomEvent_DamageReferenceCollection && damageCollection) {
-    /* XP2 assembly
-    0x229c880: jmp    1ebfee0 <GameCore::Definition::RandomEvent::SetDamageCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomEvent_Damage>&&)@plt>
-    */
-    xp2::unimplemented(0x229c880);
+// Linux XP2 RVA 0x229c880
+void RandomEventDamageCollectionPropertyBuilder::AssignProperty(
+    RandomEvent* row, RandomEvent_DamageReferenceCollection&& value) {
+    row->SetDamageCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

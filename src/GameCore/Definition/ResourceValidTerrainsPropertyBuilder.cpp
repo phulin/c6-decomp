@@ -1,22 +1,20 @@
 #include "GameCore/Definition/ResourceValidTerrainsPropertyBuilder.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x23200c0
-const char * ResourceValidTerrainsPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x23200c0: lea    rax,[rip+0xb346b0]        # 2e54777 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1eb57>
-    0x23200c7: ret
-    */
-    xp2::unimplemented(0x23200c0);
+// Linux XP2 RVA 0x23200c0
+const char* ResourceValidTerrainsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Terrains as T1 "
+           "inner join Resource_ValidTerrains as T2 on T2.TerrainType = T1.TerrainType "
+           "inner join Resources as T3 on T3.ResourceType = T2.ResourceType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x23200d0
-void ResourceValidTerrainsPropertyBuilder::AssignProperty(GameCore::Definition::Resource * resource, GameCore::Definition::TerrainReferenceCollection && validTerrains) {
-    /* XP2 assembly
-    0x23200d0: jmp    1f96770 <GameCore::Definition::Resource::SetValidTerrains(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>&&)@plt>
-    */
-    xp2::unimplemented(0x23200d0);
+// Linux XP2 RVA 0x23200d0
+void ResourceValidTerrainsPropertyBuilder::AssignProperty(
+    Resource* row, TerrainReferenceCollection&& value) {
+    row->SetValidTerrains(std::move(value));
 }
 
 } // namespace GameCore::Definition

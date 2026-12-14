@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class Improvement_ValidTerrainPrereqTechReferencePropertyBuilder : public ScalerPropertyBuilder<Improvement_ValidTerrainPrereqTechReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2298f60
     static const char * GetPropertySql();
-    // XP2 declaration 0x2298f70
     static void AssignProperty(GameCore::Definition::Improvement_ValidTerrain * improvement_ValidTerrain, const GameCore::Definition::Technology * prereqTechReference);
 };
 

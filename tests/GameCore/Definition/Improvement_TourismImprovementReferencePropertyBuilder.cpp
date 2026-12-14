@@ -1,4 +1,1 @@
 #include "GameCore/Definition/Improvement_TourismImprovementReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2298b90 Improvement_TourismImprovementReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2298bc0 Improvement_TourismImprovementReferencePropertyBuilder::AssignProperty

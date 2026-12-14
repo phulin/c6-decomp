@@ -1,22 +1,20 @@
 #include "GameCore/Definition/BuildingValidTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/building.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2286670
-const char * BuildingValidTerrainsPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2286670: lea    rax,[rip+0xbc02e6]        # 2e4695d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x10d3d>
-    0x2286677: ret
-    */
-    xp2::unimplemented(0x2286670);
+// Linux XP2 RVA 0x2286670
+const char* BuildingValidTerrainsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Terrains as T1 "
+           "inner join Building_ValidTerrains as T2 on T2.TerrainType = T1.TerrainType "
+           "inner join Buildings as T3 on T3.BuildingType = T2.BuildingType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x22866b0
-void BuildingValidTerrainsPropertyBuilder::AssignProperty(GameCore::Definition::Building * building, GameCore::Definition::TerrainReferenceCollection && validTerrains) {
-    /* XP2 assembly
-    0x22866b0: jmp    1edaac0 <GameCore::Definition::Building::SetValidTerrains(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>&&)@plt>
-    */
-    xp2::unimplemented(0x22866b0);
+// Linux XP2 RVA 0x22866b0
+void BuildingValidTerrainsPropertyBuilder::AssignProperty(
+    Building* row, TerrainReferenceCollection&& value) {
+    row->SetValidTerrains(std::move(value));
 }
 
 } // namespace GameCore::Definition

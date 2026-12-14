@@ -635,9 +635,6 @@ int main() {
 // XP2 test 0x2281770 UnitOperation::~UnitOperation
 // XP2 test 0x2313ed0 UnitOperation::SetCollectionIndex
 // XP2 test 0x2324e50 UnitOperation::GetDatabaseRowId
-// XP2 test 0x2324e70 UnitOperation::SetPrereqCivicReference
-// XP2 test 0x2324ea0 UnitOperation::SetPrereqTechReference
-// XP2 test 0x2324ed0 UnitOperation::SetTargetDistrictReference
 // XP2 test 0x295c910 UnitOperation::GetDescription
 
 // XP2 test 0x2c94280 UnitOperations::operator delete

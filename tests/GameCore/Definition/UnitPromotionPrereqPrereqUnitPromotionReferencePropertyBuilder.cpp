@@ -1,4 +1,1 @@
 #include "GameCore/Definition/UnitPromotionPrereqPrereqUnitPromotionReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2325640 UnitPromotionPrereqPrereqUnitPromotionReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2325650 UnitPromotionPrereqPrereqUnitPromotionReferencePropertyBuilder::AssignProperty

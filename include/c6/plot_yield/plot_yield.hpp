@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Definition/references.hpp"
 #include "xp2/types.hpp"
 #include "Data/typed_variant.hpp"
 
@@ -159,15 +160,14 @@ public:
     void SetCollectionIndex(uint32_t index);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x2322840
+    GameCore::Definition::Improvement_ValidAdjacentTerrainReferenceCollection improvement_adjacent_terrain_collection{};
     void SetImprovementAdjacentTerrainCollection(GameCore::Definition::Improvement_ValidAdjacentTerrainReferenceCollection && improvementAdjacentTerrainCollection);
-    // XP2 declaration 0x2322b20
+    GameCore::Definition::Improvement_ValidTerrainReferenceCollection improvement_collection{};
     void SetImprovementCollection(GameCore::Definition::Improvement_ValidTerrainReferenceCollection && improvementCollection);
-    // XP2 declaration 0x2322be0
+    GameCore::Definition::StartBiasTerrainReferenceCollection start_bias_terrain_collection{};
     void SetStartBiasTerrainCollection(GameCore::Definition::StartBiasTerrainReferenceCollection && startBiasTerrainCollection);
-    // XP2 declaration 0x2322ed0
     void SetTerrainClasses(GameCore::Definition::TerrainClassReferenceCollection && terrainClasses);
-    // XP2 declaration 0x23231f0
+    GameCore::Definition::ResourceReferenceCollection valid_resources{};
     void SetValidResources(GameCore::Definition::ResourceReferenceCollection && validResources);
     // XP2 declaration 0x295ba70
     const char * GetName() const;
@@ -321,29 +321,21 @@ public:
     void Destruct();
     // XP2 declaration 0x2281fe0
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x22929d0
+    const GameCore::Definition::Civic* add_civic_reference{};
     void SetAddCivicReference(const GameCore::Definition::Civic * addCivicReference);
-    // XP2 declaration 0x2292a00
     void SetAdjacentFeatures(GameCore::Definition::FeatureReferenceCollection && adjacentFeatures);
-    // XP2 declaration 0x2292a30
     void SetAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && adjacentTerrains);
-    // XP2 declaration 0x2292d20
     void SetAdjacentYields(GameCore::Definition::Feature_AdjacentYieldReferenceCollection && adjacentYields);
     // XP2 declaration 0x22930a0
     void SetFeatureRemoveCollection(GameCore::Definition::Feature_RemoveReferenceCollection && featureRemoveCollection);
-    // XP2 declaration 0x2293160
     void SetNotAdjacentTerrains(GameCore::Definition::TerrainReferenceCollection && notAdjacentTerrains);
-    // XP2 declaration 0x2293190
     void SetNotNearFeatures(GameCore::Definition::FeatureReferenceCollection && notNearFeatures);
-    // XP2 declaration 0x22931c0
     void SetRemoveTechReference(const GameCore::Definition::Technology * removeTechReference);
-    // XP2 declaration 0x22931f0
+    GameCore::Definition::StartBiasFeatureReferenceCollection start_bias_feature_collection{};
     void SetStartBiasFeatureCollection(GameCore::Definition::StartBiasFeatureReferenceCollection && startBiasFeatureCollection);
-    // XP2 declaration 0x22934e0
+    GameCore::Definition::Feature_UnitMovementReferenceCollection unit_movements{};
     void SetUnitMovements(GameCore::Definition::Feature_UnitMovementReferenceCollection && unitMovements);
-    // XP2 declaration 0x22935a0
     void SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains);
-    // XP2 declaration 0x2293890
     void SetYieldChanges(GameCore::Definition::Feature_YieldChangeReferenceCollection && yieldChanges);
     // XP2 declaration 0x22cac00
     void SetCollectionIndex(uint32_t index);
@@ -440,23 +432,19 @@ public:
     void SetCollectionIndex(uint32_t index);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231fb50
     void SetHarvests(GameCore::Definition::Resource_HarvestReferenceCollection && harvests);
-    // XP2 declaration 0x231fc10
+    GameCore::Definition::Improvement_ValidAdjacentResourceReferenceCollection improvement_adjacent_resource_collection{};
     void SetImprovementAdjacentResourceCollection(GameCore::Definition::Improvement_ValidAdjacentResourceReferenceCollection && improvementAdjacentResourceCollection);
-    // XP2 declaration 0x231fc40
     void SetImprovementCollection(GameCore::Definition::Improvement_ValidResourceReferenceCollection && improvementCollection);
-    // XP2 declaration 0x231fcd0
+    GameCore::Definition::ProjectReferenceCollection resource_project_collection{};
     void SetResourceProjectCollection(GameCore::Definition::ProjectReferenceCollection && resourceProjectCollection);
-    // XP2 declaration 0x231fd00
+    GameCore::Definition::StartBiasResourceReferenceCollection start_bias_resource_collection{};
     void SetStartBiasResourceCollection(GameCore::Definition::StartBiasResourceReferenceCollection && startBiasResourceCollection);
-    // XP2 declaration 0x231fd30
+    GameCore::Definition::UnitReferenceCollection strategic_unit_collection{};
     void SetStrategicUnitCollection(GameCore::Definition::UnitReferenceCollection && strategicUnitCollection);
-    // XP2 declaration 0x2320020
+    GameCore::Definition::Resource_TradeRouteYieldReferenceCollection trade_route_yield_changes{};
     void SetTradeRouteYieldChanges(GameCore::Definition::Resource_TradeRouteYieldReferenceCollection && tradeRouteYieldChanges);
-    // XP2 declaration 0x23200e0
     void SetValidTerrains(GameCore::Definition::TerrainReferenceCollection && validTerrains);
-    // XP2 declaration 0x23203d0
     void SetYieldChangeCollection(GameCore::Definition::Resource_YieldChangeReferenceCollection && yieldChangeCollection);
     // XP2 declaration 0x264cae0
     const char * GetName() const;

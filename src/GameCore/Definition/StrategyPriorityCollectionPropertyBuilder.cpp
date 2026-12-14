@@ -1,22 +1,19 @@
 #include "GameCore/Definition/StrategyPriorityCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/Strategy.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x23216b0
-const char * StrategyPriorityCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x23216b0: lea    rax,[rip+0xb349a7]        # 2e5605e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2043e>
-    0x23216b7: ret
-    */
-    xp2::unimplemented(0x23216b0);
+// Linux XP2 RVA 0x23216b0
+const char* StrategyPriorityCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Strategy_Priorities as T1 "
+           "inner join Strategies as T2 on T2.StrategyType = T1.StrategyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2321740
-void StrategyPriorityCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Strategy * strategy, GameCore::Definition::Strategy_PriorityReferenceCollection && priorityCollection) {
-    /* XP2 assembly
-    0x2321740: jmp    1e810f0 <GameCore::Definition::Strategy::SetPriorityCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Strategy_Priority>&&)@plt>
-    */
-    xp2::unimplemented(0x2321740);
+// Linux XP2 RVA 0x2321740
+void StrategyPriorityCollectionPropertyBuilder::AssignProperty(
+    Strategy* row, Strategy_PriorityReferenceCollection&& value) {
+    row->SetPriorityCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

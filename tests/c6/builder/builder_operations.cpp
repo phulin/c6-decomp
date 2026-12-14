@@ -1034,8 +1034,6 @@ int main() {
 // XP2 test 0x2280030 Route::~Route
 // XP2 test 0x2300a70 Route::SetCollectionIndex
 // XP2 test 0x23205f0 Route::GetDatabaseRowId
-// XP2 test 0x2320610 Route::SetPrereqEraReference
-// XP2 test 0x2320900 Route::SetValidBuildUnits
 // XP2 test 0x295bdd0 Route::GetName
 
 // XP2 test 0x2216ae0 Route_ResourceCost::SetResourceType
@@ -1047,8 +1045,6 @@ int main() {
 // XP2 test 0x22800b0 Route_ResourceCost::~Route_ResourceCost
 // XP2 test 0x2301280 Route_ResourceCost::SetCollectionIndex
 // XP2 test 0x23209b0 Route_ResourceCost::GetDatabaseRowId
-// XP2 test 0x23209d0 Route_ResourceCost::SetResourceReference
-// XP2 test 0x2320a50 Route_ResourceCost::SetRouteReference
 
 // XP2 test 0x2189e60 Route_XP2::GetCollectionIndex
 // XP2 test 0x2216d00 Route_XP2::SetPrereqTech
@@ -1060,8 +1056,6 @@ int main() {
 // XP2 test 0x2280150 Route_XP2::~Route_XP2
 // XP2 test 0x23018a0 Route_XP2::SetCollectionIndex
 // XP2 test 0x2320ad0 Route_XP2::GetDatabaseRowId
-// XP2 test 0x2320af0 Route_XP2::SetPrereqTechReference
-// XP2 test 0x2320b20 Route_XP2::SetRouteReference
 
 // XP2 test 0x2bcd8d0 Builder::SetRoutePillaged
 // XP2 test 0x2bce230 Builder::RestoreVisualState

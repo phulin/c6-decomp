@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class AiBuildSpecializationPriorityReferencePropertyBuilder : public ScalerPropertyBuilder<AiBuildSpecializationPriorityReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2282e30
     static const char * GetPropertySql();
-    // XP2 declaration 0x2282e60
     static void AssignProperty(GameCore::Definition::AiBuildSpecialization * aiBuildSpecialization, const GameCore::Definition::Yield * priorityReference);
 };
 

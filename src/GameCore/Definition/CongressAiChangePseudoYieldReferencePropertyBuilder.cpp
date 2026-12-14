@@ -1,22 +1,19 @@
 #include "GameCore/Definition/CongressAiChangePseudoYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CongressAiChange.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228bb40
-const char * CongressAiChangePseudoYieldReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228bb40: lea    rax,[rip+0xbbcf09]        # 2e48a50 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x12e30>
-    0x228bb47: ret
-    */
-    xp2::unimplemented(0x228bb40);
+// Linux XP2 RVA 0x228bb40
+const char* CongressAiChangePseudoYieldReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from PseudoYields as T1 "
+           "inner join CongressAiChanges as T2 on T2.PseudoYieldType = T1.PseudoYieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x228bb50
-void CongressAiChangePseudoYieldReferencePropertyBuilder::AssignProperty(GameCore::Definition::CongressAiChange * congressAiChange, const GameCore::Definition::PseudoYield * pseudoYieldReference) {
-    /* XP2 assembly
-    0x228bb50: jmp    1eb8bc0 <GameCore::Definition::CongressAiChange::SetPseudoYieldReference(GameCore::Definition::PseudoYield const*)@plt>
-    */
-    xp2::unimplemented(0x228bb50);
+// Linux XP2 RVA 0x228bb50
+void CongressAiChangePseudoYieldReferencePropertyBuilder::AssignProperty(
+    CongressAiChange* row, const PseudoYield* value) {
+    row->SetPseudoYieldReference(value);
 }
 
 } // namespace GameCore::Definition

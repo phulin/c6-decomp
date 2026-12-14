@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DistrictTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/district.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228f930
-const char * DistrictTraitReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228f930: lea    rax,[rip+0xbbb290]        # 2e4abc7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x14fa7>
-    0x228f937: ret
-    */
-    xp2::unimplemented(0x228f930);
+// Linux XP2 RVA 0x228f930
+const char* DistrictTraitReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Traits as T1 "
+           "inner join Districts as T2 on T2.TraitType = T1.TraitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x228f940
-void DistrictTraitReferencePropertyBuilder::AssignProperty(GameCore::Definition::District * district, const GameCore::Definition::Trait * traitReference) {
-    /* XP2 assembly
-    0x228f940: jmp    1efc910 <GameCore::Definition::District::SetTraitReference(GameCore::Definition::Trait const*)@plt>
-    */
-    xp2::unimplemented(0x228f940);
+// Linux XP2 RVA 0x228f940
+void DistrictTraitReferencePropertyBuilder::AssignProperty(
+    District* row, const Trait* value) {
+    row->SetTraitReference(value);
 }
 
 } // namespace GameCore::Definition

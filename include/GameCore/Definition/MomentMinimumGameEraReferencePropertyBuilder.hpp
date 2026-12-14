@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class MomentMinimumGameEraReferencePropertyBuilder : public ScalerPropertyBuilder<MomentMinimumGameEraReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2299d90
     static const char * GetPropertySql();
-    // XP2 declaration 0x2299da0
     static void AssignProperty(GameCore::Definition::Moment * moment, const GameCore::Definition::Era * minimumGameEraReference);
 };
 

@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class FeatureRemoveTechReferencePropertyBuilder : public ScalerPropertyBuilder<FeatureRemoveTechReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x22931a0
     static const char * GetPropertySql();
-    // XP2 declaration 0x22931b0
     static void AssignProperty(GameCore::Definition::Feature * feature, const GameCore::Definition::Technology * removeTechReference);
 };
 

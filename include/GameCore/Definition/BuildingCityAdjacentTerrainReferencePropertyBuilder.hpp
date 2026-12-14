@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class BuildingCityAdjacentTerrainReferencePropertyBuilder : public ScalerPropertyBuilder<BuildingCityAdjacentTerrainReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x22849e0
     static const char * GetPropertySql();
-    // XP2 declaration 0x22849f0
     static void AssignProperty(GameCore::Definition::Building * building, const GameCore::Definition::Terrain * cityAdjacentTerrainReference);
 };
 

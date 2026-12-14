@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class BarbarianAttackForceMinDifficultyReferencePropertyBuilder : public ScalerPropertyBuilder<BarbarianAttackForceMinDifficultyReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2283340
     static const char * GetPropertySql();
-    // XP2 declaration 0x2283350
     static void AssignProperty(GameCore::Definition::BarbarianAttackForce * barbarianAttackForce, const GameCore::Definition::Difficulty * minDifficultyReference);
 };
 

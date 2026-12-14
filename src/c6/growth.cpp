@@ -1,5 +1,8 @@
 #include "GameCore/Definition/i_properties.hpp"
 #include "c6/initialization/starting_grants.hpp"
+#include "GameCore/Definition/building.hpp"
+#include "GameCore/Definition/reference_indices.hpp"
+#include "GameCore/Definition/references.hpp"
 #include "c6/auto_variable.hpp"
 #include "c6/growth.hpp"
 
@@ -2132,22 +2135,14 @@ int32_t GrowthBuilding::GetDatabaseRowId() const {
     ::xp2::unimplemented(0x2287b70);
 }
 
-// XP2 pending 0x2287b90
+// Linux XP2 RVA 0x2287b90
 void GrowthBuilding::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
-    /* XP2 assembly
-    0x2287b90: mov    QWORD PTR [rdi+0x50],rsi
-    0x2287b94: ret
-    */
-    ::xp2::unimplemented(0x2287b90);
+    building_reference = buildingReference;
 }
 
-// XP2 pending 0x2287bc0
+// Linux XP2 RVA 0x2287bc0
 void GrowthBuilding::SetResourceTypeConvertedToPowerReference(const GameCore::Definition::Resource * resourceTypeConvertedToPowerReference) {
-    /* XP2 assembly
-    0x2287bc0: mov    QWORD PTR [rdi+0x58],rsi
-    0x2287bc4: ret
-    */
-    ::xp2::unimplemented(0x2287bc0);
+    resource_converted_to_power = resourceTypeConvertedToPowerReference;
 }
 
 // XP2 pending 0x22b2920
@@ -2903,94 +2898,54 @@ void ProjectAmenities::Destruct() {
     ::xp2::unimplemented(0x227eac0);
 }
 
-// XP2 pending 0x229aee0
+// Linux XP2 RVA 0x229aee0
 void ProjectAmenities::SetAntecedantProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && antecedantProjectCollectionReference) {
-    /* XP2 assembly
-    0x229aee0: add    rdi,0xf0
-    0x229aee7: jmp    1ed0a10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229aee0);
+    antecedant_project_collection_reference = std::move(antecedantProjectCollectionReference);
 }
 
-// XP2 pending 0x229b260
+// Linux XP2 RVA 0x229b260
 void ProjectAmenities::SetGreatPersonPointsReference(GameCore::Definition::Project_GreatPersonPointReferenceCollection && greatPersonPointsReference) {
-    /* XP2 assembly
-    0x229b260: add    rdi,0x108
-    0x229b267: jmp    1e2bbc0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_GreatPersonPoint>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_GreatPersonPoint>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229b260);
+    great_person_points = std::move(greatPersonPointsReference);
 }
 
-// XP2 pending 0x229b320
+// Linux XP2 RVA 0x229b320
 void ProjectAmenities::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
-    /* XP2 assembly
-    0x229b320: mov    QWORD PTR [rdi+0x120],rsi
-    0x229b327: ret
-    */
-    ::xp2::unimplemented(0x229b320);
+    prereq_civic = prereqCivicReference;
 }
 
-// XP2 pending 0x229b350
+// Linux XP2 RVA 0x229b350
 void ProjectAmenities::SetPrereqDistrictReference(const GameCore::Definition::District * prereqDistrictReference) {
-    /* XP2 assembly
-    0x229b350: mov    QWORD PTR [rdi+0x128],rsi
-    0x229b357: ret
-    */
-    ::xp2::unimplemented(0x229b350);
+    prereq_district = prereqDistrictReference;
 }
 
-// XP2 pending 0x229b380
+// Linux XP2 RVA 0x229b380
 void ProjectAmenities::SetPrereqProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && prereqProjectCollectionReference) {
-    /* XP2 assembly
-    0x229b380: add    rdi,0x130
-    0x229b387: jmp    1ed0a10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229b380);
+    prereq_projects = std::move(prereqProjectCollectionReference);
 }
 
-// XP2 pending 0x229b3b0
+// Linux XP2 RVA 0x229b3b0
 void ProjectAmenities::SetPrereqResourceReference(const GameCore::Definition::Resource * prereqResourceReference) {
-    /* XP2 assembly
-    0x229b3b0: mov    QWORD PTR [rdi+0x148],rsi
-    0x229b3b7: ret
-    */
-    ::xp2::unimplemented(0x229b3b0);
+    prereq_resource = prereqResourceReference;
 }
 
-// XP2 pending 0x229b3e0
+// Linux XP2 RVA 0x229b3e0
 void ProjectAmenities::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x229b3e0: mov    QWORD PTR [rdi+0x150],rsi
-    0x229b3e7: ret
-    */
-    ::xp2::unimplemented(0x229b3e0);
+    prereq_tech = prereqTechReference;
 }
 
-// XP2 pending 0x229b410
+// Linux XP2 RVA 0x229b410
 void ProjectAmenities::SetRequiredBuildingReference(const GameCore::Definition::Building * requiredBuildingReference) {
-    /* XP2 assembly
-    0x229b410: mov    QWORD PTR [rdi+0x158],rsi
-    0x229b417: ret
-    */
-    ::xp2::unimplemented(0x229b410);
+    required_building_reference = requiredBuildingReference;
 }
 
-// XP2 pending 0x229b440
+// Linux XP2 RVA 0x229b440
 void ProjectAmenities::SetVisualBuildingReference(const GameCore::Definition::Building * visualBuildingReference) {
-    /* XP2 assembly
-    0x229b440: mov    QWORD PTR [rdi+0x160],rsi
-    0x229b447: ret
-    */
-    ::xp2::unimplemented(0x229b440);
+    visual_building = GameCore::Definition::reference_index(visualBuildingReference);
 }
 
-// XP2 pending 0x229b730
+// Linux XP2 RVA 0x229b730
 void ProjectAmenities::SetYieldConversionsCollectionReference(GameCore::Definition::Project_YieldConversionReferenceCollection && yieldConversionsCollectionReference) {
-    /* XP2 assembly
-    0x229b730: add    rdi,0x168
-    0x229b737: jmp    1ec7e50 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_YieldConversion>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_YieldConversion>&&)@plt>
-    */
-    ::xp2::unimplemented(0x229b730);
+    yield_conversions = std::move(yieldConversionsCollectionReference);
 }
 
 // XP2 pending 0x22f1150

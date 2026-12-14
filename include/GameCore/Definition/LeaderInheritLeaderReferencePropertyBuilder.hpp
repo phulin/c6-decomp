@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class LeaderInheritLeaderReferencePropertyBuilder : public ScalerPropertyBuilder<LeaderInheritLeaderReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x22993d0
     static const char * GetPropertySql();
-    // XP2 declaration 0x22993e0
     static void AssignProperty(GameCore::Definition::Leader * leader, const GameCore::Definition::Leader * inheritLeaderReference);
 };
 

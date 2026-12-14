@@ -455,10 +455,6 @@ int main() {
 // XP2 test 0x227c4d0 Government::~Government
 // XP2 test 0x227c560 Government::~Government
 // XP2 test 0x22884e0 Government::GetDatabaseRowId
-// XP2 test 0x2294ca0 Government::SetGovernmentSlotsReference
-// XP2 test 0x2294d60 Government::SetPolicyToUnlockReference
-// XP2 test 0x2294d90 Government::SetPrereqCivicReference
-// XP2 test 0x2294dc0 Government::SetStartingGovernmentCollection
 // XP2 test 0x22d14d0 Government::SetCollectionIndex
 // XP2 test 0x2645860 Government::GetName
 

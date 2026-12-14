@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Definition/references.hpp"
 #include "c6/auto_variable_string.hpp"
 #include "xp2/types.hpp"
 
@@ -253,9 +254,8 @@ public:
     void SetCollectionIndex(uint32_t index);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231f4e0
+    GameCore::Definition::CongressAiChangeReferenceCollection ai_change_collection_reference{};
     void SetAiChangeCollectionReference(GameCore::Definition::CongressAiChangeReferenceCollection && aiChangeCollectionReference);
-    // XP2 declaration 0x231f7d0
     void SetEffects(GameCore::Definition::ResolutionEffectReferenceCollection && effects);
     // XP2 declaration 0x280cd30
     uint32_t GetResolutionTypeHash() const;

@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class BuildingPurchaseYieldReferencePropertyBuilder : public ScalerPropertyBuilder<BuildingPurchaseYieldReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2285870
     static const char * GetPropertySql();
-    // XP2 declaration 0x2285880
     static void AssignProperty(GameCore::Definition::Building * building, const GameCore::Definition::Yield * purchaseYieldReference);
 };
 

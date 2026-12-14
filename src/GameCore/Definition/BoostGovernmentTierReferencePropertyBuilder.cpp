@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BoostGovernmentTierReferencePropertyBuilder.hpp"
+#include "c6/research/research.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22843e0
-const char * BoostGovernmentTierReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x22843e0: lea    rax,[rip+0xbc13b7]        # 2e4579e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xfb7e>
-    0x22843e7: ret
-    */
-    xp2::unimplemented(0x22843e0);
+// Linux XP2 RVA 0x22843e0
+const char* BoostGovernmentTierReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GovernmentTiers as T1 "
+           "inner join Boosts as T2 on T2.GovernmentTierType = T1.TierType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2284440
-void BoostGovernmentTierReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::GovernmentTier * governmentTierReference) {
-    /* XP2 assembly
-    0x2284440: jmp    1eb12c0 <GameCore::Definition::Boost::SetGovernmentTierReference(GameCore::Definition::GovernmentTier const*)@plt>
-    */
-    xp2::unimplemented(0x2284440);
+// Linux XP2 RVA 0x2284440
+void BoostGovernmentTierReferencePropertyBuilder::AssignProperty(
+    Boost* row, const GovernmentTier* value) {
+    row->SetGovernmentTierReference(value);
 }
 
 } // namespace GameCore::Definition

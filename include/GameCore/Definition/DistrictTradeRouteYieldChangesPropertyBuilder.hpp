@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class DistrictTradeRouteYieldChangesPropertyBuilder : public CollectionPropertyBuilder<DistrictTradeRouteYieldChangesPropertyBuilder, District_TradeRouteYieldReferenceCollection> {
 public:
-    // XP2 declaration 0x228f5b0
     static const char * GetPropertySql();
-    // XP2 declaration 0x228f640
     static void AssignProperty(GameCore::Definition::District * district, GameCore::Definition::District_TradeRouteYieldReferenceCollection && tradeRouteYieldChanges);
 };
 

@@ -1,4 +1,1 @@
 #include "GameCore/Definition/DiplomaticVisibilitySourceTraitReferencePropertyBuilder.hpp"
-
-// XP2 test 0x228cd30 DiplomaticVisibilitySourceTraitReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x228cd40 DiplomaticVisibilitySourceTraitReferencePropertyBuilder::AssignProperty

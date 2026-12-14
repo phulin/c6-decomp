@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class ImprovementTraitReferencePropertyBuilder : public ScalerPropertyBuilder<ImprovementTraitReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x22977a0
     static const char * GetPropertySql();
-    // XP2 declaration 0x22977b0
     static void AssignProperty(GameCore::Definition::Improvement * improvement, const GameCore::Definition::Trait * traitReference);
 };
 

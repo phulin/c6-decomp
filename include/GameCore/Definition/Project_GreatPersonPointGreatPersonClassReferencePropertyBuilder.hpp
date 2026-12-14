@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class Project_GreatPersonPointGreatPersonClassReferencePropertyBuilder : public ScalerPropertyBuilder<Project_GreatPersonPointGreatPersonClassReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x229b8e0
     static const char * GetPropertySql();
-    // XP2 declaration 0x229b910
     static void AssignProperty(GameCore::Definition::Project_GreatPersonPoint * project_GreatPersonPoint, const GameCore::Definition::GreatPersonClass * greatPersonClassReference);
 };
 

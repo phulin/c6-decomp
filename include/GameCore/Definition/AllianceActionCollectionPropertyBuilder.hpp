@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class AllianceActionCollectionPropertyBuilder : public CollectionPropertyBuilder<AllianceActionCollectionPropertyBuilder, DiplomaticActionReferenceCollection> {
 public:
-    // XP2 declaration 0x2282fa0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2283000
     static void AssignProperty(GameCore::Definition::Alliance * alliance, GameCore::Definition::DiplomaticActionReferenceCollection && actionCollection);
 };
 

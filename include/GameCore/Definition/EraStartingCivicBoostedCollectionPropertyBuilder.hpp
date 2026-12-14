@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class EraStartingCivicBoostedCollectionPropertyBuilder : public CollectionPropertyBuilder<EraStartingCivicBoostedCollectionPropertyBuilder, StartingBoostedCivicReferenceCollection> {
 public:
-    // XP2 declaration 0x22916a0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2291730
     static void AssignProperty(GameCore::Definition::Era * era, GameCore::Definition::StartingBoostedCivicReferenceCollection && startingCivicBoostedCollection);
 };
 

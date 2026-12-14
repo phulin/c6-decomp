@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DiplomaticAction_XP1AllianceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/diplomatic_action_xp1.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228c060
-const char * DiplomaticAction_XP1AllianceReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228c060: lea    rax,[rip+0xbbcfed]        # 2e49054 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x13434>
-    0x228c067: ret
-    */
-    xp2::unimplemented(0x228c060);
+// Linux XP2 RVA 0x228c060
+const char* DiplomaticAction_XP1AllianceReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Alliances as T1 "
+           "inner join DiplomaticActions_XP1 as T2 on T2.AllianceType = T1.AllianceType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x228c0a0
-void DiplomaticAction_XP1AllianceReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticAction_XP1 * diplomaticAction_XP1, const GameCore::Definition::Alliance * allianceReference) {
-    /* XP2 assembly
-    0x228c0a0: jmp    1ee5530 <GameCore::Definition::DiplomaticAction_XP1::SetAllianceReference(GameCore::Definition::Alliance const*)@plt>
-    */
-    xp2::unimplemented(0x228c0a0);
+// Linux XP2 RVA 0x228c0a0
+void DiplomaticAction_XP1AllianceReferencePropertyBuilder::AssignProperty(
+    DiplomaticAction_XP1* row, const Alliance* value) {
+    row->SetAllianceReference(value);
 }
 
 } // namespace GameCore::Definition

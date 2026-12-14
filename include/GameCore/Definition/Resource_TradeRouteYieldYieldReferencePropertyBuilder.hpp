@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class Resource_TradeRouteYieldYieldReferencePropertyBuilder : public ScalerPropertyBuilder<Resource_TradeRouteYieldYieldReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2320580
     static const char * GetPropertySql();
-    // XP2 declaration 0x2320590
     static void AssignProperty(GameCore::Definition::Resource_TradeRouteYield * resource_TradeRouteYield, const GameCore::Definition::Yield * yieldReference);
 };
 

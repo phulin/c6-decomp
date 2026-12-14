@@ -1,22 +1,19 @@
 #include "GameCore/Definition/GovernorSecretSocietyCollectionPropertyBuilder.hpp"
+#include "c6/governors/governors.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22952b0
-const char * GovernorSecretSocietyCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x22952b0: lea    rax,[rip+0xbb827e]        # 2e4d535 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x17915>
-    0x22952b7: ret
-    */
-    xp2::unimplemented(0x22952b0);
+// Linux XP2 RVA 0x22952b0
+const char* GovernorSecretSocietyCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from SecretSocieties as T1 "
+           "inner join Governors as T2 on T2.GovernorType = T1.GovernorType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2295340
-void GovernorSecretSocietyCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Governor * governor, GameCore::Definition::SecretSocietyReferenceCollection && secretSocietyCollection) {
-    /* XP2 assembly
-    0x2295340: jmp    1fb2010 <GameCore::Definition::Governor::SetSecretSocietyCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::SecretSociety>&&)@plt>
-    */
-    xp2::unimplemented(0x2295340);
+// Linux XP2 RVA 0x2295340
+void GovernorSecretSocietyCollectionPropertyBuilder::AssignProperty(
+    Governor* row, SecretSocietyReferenceCollection&& value) {
+    row->SetSecretSocietyCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

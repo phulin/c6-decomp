@@ -78,7 +78,7 @@ public:
     const char * GetTypeName() const;
     // XP2 declaration 0x2320be0
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2320f30
+    const GameCore::Definition::ScoringCategory* category_reference{};
     void SetCategoryReference(const GameCore::Definition::ScoringCategory * categoryReference);
 };
 

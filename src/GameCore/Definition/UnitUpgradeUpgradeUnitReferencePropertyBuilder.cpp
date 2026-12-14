@@ -1,22 +1,19 @@
 #include "GameCore/Definition/UnitUpgradeUpgradeUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/unit_upgrade.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2325730
-const char * UnitUpgradeUpgradeUnitReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2325730: lea    rax,[rip+0xb334be]        # 2e58bf5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x22fd5>
-    0x2325737: ret
-    */
-    xp2::unimplemented(0x2325730);
+// Linux XP2 RVA 0x2325730
+const char* UnitUpgradeUpgradeUnitReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Units as T1 "
+           "inner join UnitUpgrades as T2 on T2.UpgradeUnit = T1.UnitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2325740
-void UnitUpgradeUpgradeUnitReferencePropertyBuilder::AssignProperty(GameCore::Definition::UnitUpgrade * unitUpgrade, const GameCore::Definition::Unit * upgradeUnitReference) {
-    /* XP2 assembly
-    0x2325740: jmp    1e417b0 <GameCore::Definition::UnitUpgrade::SetUpgradeUnitReference(GameCore::Definition::Unit const*)@plt>
-    */
-    xp2::unimplemented(0x2325740);
+// Linux XP2 RVA 0x2325740
+void UnitUpgradeUpgradeUnitReferencePropertyBuilder::AssignProperty(
+    UnitUpgrade* row, const Unit* value) {
+    row->SetUpgradeUnitReference(value);
 }
 
 } // namespace GameCore::Definition

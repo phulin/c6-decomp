@@ -1,22 +1,20 @@
 #include "GameCore/Definition/ImprovementValidFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/improvement.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2298250
-const char * ImprovementValidFeaturesPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2298250: lea    rax,[rip+0xbb7204]        # 2e4f45b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1983b>
-    0x2298257: ret
-    */
-    xp2::unimplemented(0x2298250);
+// Linux XP2 RVA 0x2298250
+const char* ImprovementValidFeaturesPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Features as T1 "
+           "inner join Improvement_ValidFeatures as T2 on T2.FeatureType = T1.FeatureType "
+           "inner join Improvements as T3 on T3.ImprovementType = T2.ImprovementType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2298260
-void ImprovementValidFeaturesPropertyBuilder::AssignProperty(GameCore::Definition::Improvement * improvement, GameCore::Definition::FeatureReferenceCollection && validFeatures) {
-    /* XP2 assembly
-    0x2298260: jmp    1e1a8f0 <GameCore::Definition::Improvement::SetValidFeatures(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature>&&)@plt>
-    */
-    xp2::unimplemented(0x2298260);
+// Linux XP2 RVA 0x2298260
+void ImprovementValidFeaturesPropertyBuilder::AssignProperty(
+    Improvement* row, FeatureReferenceCollection&& value) {
+    row->SetValidFeatures(std::move(value));
 }
 
 } // namespace GameCore::Definition

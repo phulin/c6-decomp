@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class UnitYieldReferencePropertyBuilder : public ScalerPropertyBuilder<UnitYieldReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2324960
     static const char * GetPropertySql();
-    // XP2 declaration 0x2324970
     static void AssignProperty(GameCore::Definition::Unit * unit, const GameCore::Definition::Yield * yieldReference);
 };
 

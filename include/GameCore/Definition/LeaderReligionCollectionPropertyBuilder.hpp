@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class LeaderReligionCollectionPropertyBuilder : public CollectionPropertyBuilder<LeaderReligionCollectionPropertyBuilder, ReligionReferenceCollection> {
 public:
-    // XP2 declaration 0x2299770
     static const char * GetPropertySql();
-    // XP2 declaration 0x2299780
     static void AssignProperty(GameCore::Definition::Leader * leader, GameCore::Definition::ReligionReferenceCollection && religionCollection);
 };
 

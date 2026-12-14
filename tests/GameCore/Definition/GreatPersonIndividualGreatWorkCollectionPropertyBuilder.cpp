@@ -1,4 +1,1 @@
 #include "GameCore/Definition/GreatPersonIndividualGreatWorkCollectionPropertyBuilder.hpp"
-
-// XP2 test 0x22960a0 GreatPersonIndividualGreatWorkCollectionPropertyBuilder::GetPropertySql
-// XP2 test 0x2296130 GreatPersonIndividualGreatWorkCollectionPropertyBuilder::AssignProperty

@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class StrategyConditionStrategyReferencePropertyBuilder : public ScalerPropertyBuilder<StrategyConditionStrategyReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2321e40
     static const char * GetPropertySql();
-    // XP2 declaration 0x2321e50
     static void AssignProperty(GameCore::Definition::StrategyCondition * strategyCondition, const GameCore::Definition::Strategy * strategyReference);
 };
 

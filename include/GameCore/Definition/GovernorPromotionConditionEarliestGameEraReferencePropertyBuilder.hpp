@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder : public ScalerPropertyBuilder<GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x22959f0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2295a30
     static void AssignProperty(GameCore::Definition::GovernorPromotionCondition * governorPromotionCondition, const GameCore::Definition::Era * earliestGameEraReference);
 };
 

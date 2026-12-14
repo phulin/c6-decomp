@@ -1,22 +1,20 @@
 #include "GameCore/Definition/BuildingDependentBuildingCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/building.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2284a10
-const char * BuildingDependentBuildingCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2284a10: lea    rax,[rip+0xbc14a7]        # 2e45ebe <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1029e>
-    0x2284a17: ret
-    */
-    xp2::unimplemented(0x2284a10);
+// Linux XP2 RVA 0x2284a10
+const char* BuildingDependentBuildingCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Buildings as T1 "
+           "inner join BuildingPrereqs as T2 on T2.Building = T1.BuildingType "
+           "inner join Buildings as T3 on T3.BuildingType = T2.PrereqBuilding "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2284a50
-void BuildingDependentBuildingCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Building * building, GameCore::Definition::BuildingReferenceCollection && dependentBuildingCollection) {
-    /* XP2 assembly
-    0x2284a50: jmp    1f92430 <GameCore::Definition::Building::SetDependentBuildingCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>&&)@plt>
-    */
-    xp2::unimplemented(0x2284a50);
+// Linux XP2 RVA 0x2284a50
+void BuildingDependentBuildingCollectionPropertyBuilder::AssignProperty(
+    Building* row, BuildingReferenceCollection&& value) {
+    row->SetDependentBuildingCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/ResourceResourceProjectCollectionPropertyBuilder.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x231fcb0
-const char * ResourceResourceProjectCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x231fcb0: lea    rax,[rip+0xb3486d]        # 2e54524 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1e904>
-    0x231fcb7: ret
-    */
-    xp2::unimplemented(0x231fcb0);
+// Linux XP2 RVA 0x231fcb0
+const char* ResourceResourceProjectCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Projects as T1 "
+           "inner join Resources as T2 on T2.ResourceType = T1.PrereqResource "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x231fcc0
-void ResourceResourceProjectCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Resource * resource, GameCore::Definition::ProjectReferenceCollection && resourceProjectCollection) {
-    /* XP2 assembly
-    0x231fcc0: jmp    1f62c90 <GameCore::Definition::Resource::SetResourceProjectCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project>&&)@plt>
-    */
-    xp2::unimplemented(0x231fcc0);
+// Linux XP2 RVA 0x231fcc0
+void ResourceResourceProjectCollectionPropertyBuilder::AssignProperty(
+    Resource* row, ProjectReferenceCollection&& value) {
+    row->SetResourceProjectCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

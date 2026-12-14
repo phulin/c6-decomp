@@ -1064,18 +1064,7 @@ int main() {
 // XP2 test 0x227bce0 Feature::~Feature
 // XP2 test 0x227bdd0 Feature::~Feature
 // XP2 test 0x2281fe0 Feature::GetDatabaseRowId
-// XP2 test 0x22929d0 Feature::SetAddCivicReference
-// XP2 test 0x2292a00 Feature::SetAdjacentFeatures
-// XP2 test 0x2292a30 Feature::SetAdjacentTerrains
-// XP2 test 0x2292d20 Feature::SetAdjacentYields
 // XP2 test 0x22930a0 Feature::SetFeatureRemoveCollection
-// XP2 test 0x2293160 Feature::SetNotAdjacentTerrains
-// XP2 test 0x2293190 Feature::SetNotNearFeatures
-// XP2 test 0x22931c0 Feature::SetRemoveTechReference
-// XP2 test 0x22931f0 Feature::SetStartBiasFeatureCollection
-// XP2 test 0x22934e0 Feature::SetUnitMovements
-// XP2 test 0x22935a0 Feature::SetValidTerrains
-// XP2 test 0x2293890 Feature::SetYieldChanges
 // XP2 test 0x22cac00 Feature::SetCollectionIndex
 // XP2 test 0x285fc90 Feature::GetName
 
@@ -1094,15 +1083,6 @@ int main() {
 // XP2 test 0x227fc10 Resource::~Resource
 // XP2 test 0x2283780 Resource::GetDatabaseRowId
 // XP2 test 0x22fccb0 Resource::SetCollectionIndex
-// XP2 test 0x231fb50 Resource::SetHarvests
-// XP2 test 0x231fc10 Resource::SetImprovementAdjacentResourceCollection
-// XP2 test 0x231fc40 Resource::SetImprovementCollection
-// XP2 test 0x231fcd0 Resource::SetResourceProjectCollection
-// XP2 test 0x231fd00 Resource::SetStartBiasResourceCollection
-// XP2 test 0x231fd30 Resource::SetStrategicUnitCollection
-// XP2 test 0x2320020 Resource::SetTradeRouteYieldChanges
-// XP2 test 0x23200e0 Resource::SetValidTerrains
-// XP2 test 0x23203d0 Resource::SetYieldChangeCollection
 // XP2 test 0x264cae0 Resource::GetName
 
 // XP2 test 0x2216620 Resource_ValidFeature::SetFeatureType
@@ -1132,11 +1112,6 @@ int main() {
 // XP2 test 0x2280d70 Terrain::~Terrain
 // XP2 test 0x22821c0 Terrain::GetDatabaseRowId
 // XP2 test 0x230b4b0 Terrain::SetCollectionIndex
-// XP2 test 0x2322840 Terrain::SetImprovementAdjacentTerrainCollection
-// XP2 test 0x2322b20 Terrain::SetImprovementCollection
-// XP2 test 0x2322be0 Terrain::SetStartBiasTerrainCollection
-// XP2 test 0x2322ed0 Terrain::SetTerrainClasses
-// XP2 test 0x23231f0 Terrain::SetValidResources
 // XP2 test 0x295ba70 Terrain::GetName
 
 // XP2 test 0x2a3e760 Instance::GetOwner

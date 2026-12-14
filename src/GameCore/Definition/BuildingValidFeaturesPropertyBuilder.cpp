@@ -1,22 +1,20 @@
 #include "GameCore/Definition/BuildingValidFeaturesPropertyBuilder.hpp"
+#include "GameCore/Definition/building.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2286640
-const char * BuildingValidFeaturesPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2286640: lea    rax,[rip+0xbc023e]        # 2e46885 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x10c65>
-    0x2286647: ret
-    */
-    xp2::unimplemented(0x2286640);
+// Linux XP2 RVA 0x2286640
+const char* BuildingValidFeaturesPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Features as T1 "
+           "inner join Building_ValidFeatures as T2 on T2.FeatureType = T1.FeatureType "
+           "inner join Buildings as T3 on T3.BuildingType = T2.BuildingType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2286650
-void BuildingValidFeaturesPropertyBuilder::AssignProperty(GameCore::Definition::Building * building, GameCore::Definition::FeatureReferenceCollection && validFeatures) {
-    /* XP2 assembly
-    0x2286650: jmp    1f78f10 <GameCore::Definition::Building::SetValidFeatures(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature>&&)@plt>
-    */
-    xp2::unimplemented(0x2286650);
+// Linux XP2 RVA 0x2286650
+void BuildingValidFeaturesPropertyBuilder::AssignProperty(
+    Building* row, FeatureReferenceCollection&& value) {
+    row->SetValidFeatures(std::move(value));
 }
 
 } // namespace GameCore::Definition

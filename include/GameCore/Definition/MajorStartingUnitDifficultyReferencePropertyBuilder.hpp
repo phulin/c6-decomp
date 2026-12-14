@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class MajorStartingUnitDifficultyReferencePropertyBuilder : public ScalerPropertyBuilder<MajorStartingUnitDifficultyReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x22997d0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2299800
     static void AssignProperty(GameCore::Definition::MajorStartingUnit * majorStartingUnit, const GameCore::Definition::Difficulty * difficultyReference);
 };
 

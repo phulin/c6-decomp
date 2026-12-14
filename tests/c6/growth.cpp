@@ -1799,8 +1799,6 @@ int main() {
 // XP2 test 0x22796d0 Building_XP2::~Building_XP2
 // XP2 test 0x2279700 Building_XP2::~Building_XP2
 // XP2 test 0x2287b70 Building_XP2::GetDatabaseRowId
-// XP2 test 0x2287b90 Building_XP2::SetBuildingReference
-// XP2 test 0x2287bc0 Building_XP2::SetResourceTypeConvertedToPowerReference
 // XP2 test 0x22b2920 Building_XP2::SetCollectionIndex
 
 // XP2 test 0x20a0fa0 Project::IsWMD
@@ -1831,16 +1829,6 @@ int main() {
 // XP2 test 0x2242280 Project::SetIsWMD
 // XP2 test 0x227eac0 Project::~Project
 // XP2 test 0x227eba0 Project::~Project
-// XP2 test 0x229aee0 Project::SetAntecedantProjectCollectionReference
-// XP2 test 0x229b260 Project::SetGreatPersonPointsReference
-// XP2 test 0x229b320 Project::SetPrereqCivicReference
-// XP2 test 0x229b350 Project::SetPrereqDistrictReference
-// XP2 test 0x229b380 Project::SetPrereqProjectCollectionReference
-// XP2 test 0x229b3b0 Project::SetPrereqResourceReference
-// XP2 test 0x229b3e0 Project::SetPrereqTechReference
-// XP2 test 0x229b410 Project::SetRequiredBuildingReference
-// XP2 test 0x229b440 Project::SetVisualBuildingReference
-// XP2 test 0x229b730 Project::SetYieldConversionsCollectionReference
 // XP2 test 0x22f1150 Project::SetCollectionIndex
 // XP2 test 0x277ea20 Project::GetName
 // XP2 test 0x285f7a0 Project::GetVisualBuildingReference

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DistrictReplaceReplacementDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/district_replace.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228f9e0
-const char * DistrictReplaceReplacementDistrictReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228f9e0: lea    rax,[rip+0xbbb3ea]        # 2e4add1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x151b1>
-    0x228f9e7: ret
-    */
-    xp2::unimplemented(0x228f9e0);
+// Linux XP2 RVA 0x228f9e0
+const char* DistrictReplaceReplacementDistrictReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Districts as T1 "
+           "inner join DistrictReplaces as T2 on T2.CivUniqueDistrictType = T1.DistrictType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x228f9f0
-void DistrictReplaceReplacementDistrictReferencePropertyBuilder::AssignProperty(GameCore::Definition::DistrictReplace * districtReplace, const GameCore::Definition::District * replacementDistrictReference) {
-    /* XP2 assembly
-    0x228f9f0: jmp    1f08110 <GameCore::Definition::DistrictReplace::SetReplacementDistrictReference(GameCore::Definition::District const*)@plt>
-    */
-    xp2::unimplemented(0x228f9f0);
+// Linux XP2 RVA 0x228f9f0
+void DistrictReplaceReplacementDistrictReferencePropertyBuilder::AssignProperty(
+    DistrictReplace* row, const District* value) {
+    row->SetReplacementDistrictReference(value);
 }
 
 } // namespace GameCore::Definition

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/ProjectPrereqProjectCollectionReferencePropertyBuilder.hpp"
+#include "c6/growth.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x229b360
-const char * ProjectPrereqProjectCollectionReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x229b360: lea    rax,[rip+0xbb7504]        # 2e5286b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1cc4b>
-    0x229b367: ret
-    */
-    xp2::unimplemented(0x229b360);
+// Linux XP2 RVA 0x229b360
+const char* ProjectPrereqProjectCollectionReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from ProjectPrereqs as T1 "
+           "inner join Projects as T2 on T2.ProjectType = T1.ProjectType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x229b370
-void ProjectPrereqProjectCollectionReferencePropertyBuilder::AssignProperty(GameCore::Definition::Project * project, GameCore::Definition::ProjectPrereqReferenceCollection && prereqProjectCollectionReference) {
-    /* XP2 assembly
-    0x229b370: jmp    1f984f0 <GameCore::Definition::Project::SetPrereqProjectCollectionReference(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ProjectPrereq>&&)@plt>
-    */
-    xp2::unimplemented(0x229b370);
+// Linux XP2 RVA 0x229b370
+void ProjectPrereqProjectCollectionReferencePropertyBuilder::AssignProperty(
+    Project* row, ProjectPrereqReferenceCollection&& value) {
+    row->SetPrereqProjectCollectionReference(std::move(value));
 }
 
 } // namespace GameCore::Definition

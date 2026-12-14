@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Feature_AdjacentYieldYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/feature_adjacent_yield.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2293930
-const char * Feature_AdjacentYieldYieldReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2293930: lea    rax,[rip+0xbb90b6]        # 2e4c9ed <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x16dcd>
-    0x2293937: ret
-    */
-    xp2::unimplemented(0x2293930);
+// Linux XP2 RVA 0x2293930
+const char* Feature_AdjacentYieldYieldReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Yields as T1 "
+           "inner join Feature_AdjacentYields as T2 on T2.YieldType = T1.YieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2293960
-void Feature_AdjacentYieldYieldReferencePropertyBuilder::AssignProperty(GameCore::Definition::Feature_AdjacentYield * feature_AdjacentYield, const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x2293960: jmp    1e78530 <GameCore::Definition::Feature_AdjacentYield::SetYieldReference(GameCore::Definition::Yield const*)@plt>
-    */
-    xp2::unimplemented(0x2293960);
+// Linux XP2 RVA 0x2293960
+void Feature_AdjacentYieldYieldReferencePropertyBuilder::AssignProperty(
+    Feature_AdjacentYield* row, const Yield* value) {
+    row->SetYieldReference(value);
 }
 
 } // namespace GameCore::Definition

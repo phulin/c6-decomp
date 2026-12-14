@@ -1,22 +1,19 @@
 #include "GameCore/Definition/StartingGovernmentGovernmentReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/starting_government.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2321300
-const char * StartingGovernmentGovernmentReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2321300: lea    rax,[rip+0xb34c1d]        # 2e55f24 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x20304>
-    0x2321307: ret
-    */
-    xp2::unimplemented(0x2321300);
+// Linux XP2 RVA 0x2321300
+const char* StartingGovernmentGovernmentReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Governments as T1 "
+           "inner join StartingGovernments as T2 on T2.Government = T1.GovernmentType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2321310
-void StartingGovernmentGovernmentReferencePropertyBuilder::AssignProperty(GameCore::Definition::StartingGovernment * startingGovernment, const GameCore::Definition::Government * governmentReference) {
-    /* XP2 assembly
-    0x2321310: jmp    1ed4ca0 <GameCore::Definition::StartingGovernment::SetGovernmentReference(GameCore::Definition::Government const*)@plt>
-    */
-    xp2::unimplemented(0x2321310);
+// Linux XP2 RVA 0x2321310
+void StartingGovernmentGovernmentReferencePropertyBuilder::AssignProperty(
+    StartingGovernment* row, const Government* value) {
+    row->SetGovernmentReference(value);
 }
 
 } // namespace GameCore::Definition

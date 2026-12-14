@@ -958,9 +958,8 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * db);
     // XP2 declaration 0x23237a0
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2323820
     void SetActiveSegment(const GameCore::Definition::TurnSegment * activeSegment);
-    // XP2 declaration 0x2323850
+    const GameCore::Definition::TurnSegment* inactive_segment{};
     void SetInactiveSegment(const GameCore::Definition::TurnSegment * inactiveSegment);
 };
 

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BoostUnit2ReferencePropertyBuilder.hpp"
+#include "c6/research/research.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2284530
-const char * BoostUnit2ReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2284530: lea    rax,[rip+0xbc1553]        # 2e45a8a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xfe6a>
-    0x2284537: ret
-    */
-    xp2::unimplemented(0x2284530);
+// Linux XP2 RVA 0x2284530
+const char* BoostUnit2ReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Units as T1 "
+           "inner join Boosts as T2 on T2.Unit2Type = T1.UnitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2284540
-void BoostUnit2ReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::Unit * unit2Reference) {
-    /* XP2 assembly
-    0x2284540: jmp    1f291a0 <GameCore::Definition::Boost::SetUnit2Reference(GameCore::Definition::Unit const*)@plt>
-    */
-    xp2::unimplemented(0x2284540);
+// Linux XP2 RVA 0x2284540
+void BoostUnit2ReferencePropertyBuilder::AssignProperty(
+    Boost* row, const Unit* value) {
+    row->SetUnit2Reference(value);
 }
 
 } // namespace GameCore::Definition

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Feature_RemoveFeatureReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/feature_remove.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2293980
-const char * Feature_RemoveFeatureReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2293980: lea    rax,[rip+0xbb9100]        # 2e4ca87 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x16e67>
-    0x2293987: ret
-    */
-    xp2::unimplemented(0x2293980);
+// Linux XP2 RVA 0x2293980
+const char* Feature_RemoveFeatureReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Features as T1 "
+           "inner join Feature_Removes as T2 on T2.FeatureType = T1.FeatureType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x22939b0
-void Feature_RemoveFeatureReferencePropertyBuilder::AssignProperty(GameCore::Definition::Feature_Remove * feature_Remove, const GameCore::Definition::Feature * featureReference) {
-    /* XP2 assembly
-    0x22939b0: jmp    1e5e510 <GameCore::Definition::Feature_Remove::SetFeatureReference(GameCore::Definition::Feature const*)@plt>
-    */
-    xp2::unimplemented(0x22939b0);
+// Linux XP2 RVA 0x22939b0
+void Feature_RemoveFeatureReferencePropertyBuilder::AssignProperty(
+    Feature_Remove* row, const Feature* value) {
+    row->SetFeatureReference(value);
 }
 
 } // namespace GameCore::Definition

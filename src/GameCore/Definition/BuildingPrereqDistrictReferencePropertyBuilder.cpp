@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BuildingPrereqDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/building.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2285810
-const char * BuildingPrereqDistrictReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2285810: lea    rax,[rip+0xbc0aac]        # 2e462c3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x106a3>
-    0x2285817: ret
-    */
-    xp2::unimplemented(0x2285810);
+// Linux XP2 RVA 0x2285810
+const char* BuildingPrereqDistrictReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Districts as T1 "
+           "inner join Buildings as T2 on T2.PrereqDistrict = T1.DistrictType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2285820
-void BuildingPrereqDistrictReferencePropertyBuilder::AssignProperty(GameCore::Definition::Building * building, const GameCore::Definition::District * prereqDistrictReference) {
-    /* XP2 assembly
-    0x2285820: jmp    1ed88c0 <GameCore::Definition::Building::SetPrereqDistrictReference(GameCore::Definition::District const*)@plt>
-    */
-    xp2::unimplemented(0x2285820);
+// Linux XP2 RVA 0x2285820
+void BuildingPrereqDistrictReferencePropertyBuilder::AssignProperty(
+    Building* row, const District* value) {
+    row->SetPrereqDistrictReference(value);
 }
 
 } // namespace GameCore::Definition

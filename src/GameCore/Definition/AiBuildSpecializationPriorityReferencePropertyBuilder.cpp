@@ -1,22 +1,19 @@
 #include "GameCore/Definition/AiBuildSpecializationPriorityReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/AiBuildSpecialization.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2282e30
-const char * AiBuildSpecializationPriorityReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2282e30: lea    rax,[rip+0xbc18fb]        # 2e44732 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xeb12>
-    0x2282e37: ret
-    */
-    xp2::unimplemented(0x2282e30);
+// Linux XP2 RVA 0x2282e30
+const char* AiBuildSpecializationPriorityReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Yields as T1 "
+           "inner join AiBuildSpecializations as T2 on T2.PrioritizationYield = T1.YieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2282e60
-void AiBuildSpecializationPriorityReferencePropertyBuilder::AssignProperty(GameCore::Definition::AiBuildSpecialization * aiBuildSpecialization, const GameCore::Definition::Yield * priorityReference) {
-    /* XP2 assembly
-    0x2282e60: jmp    1fae1d0 <GameCore::Definition::AiBuildSpecialization::SetPriorityReference(GameCore::Definition::Yield const*)@plt>
-    */
-    xp2::unimplemented(0x2282e60);
+// Linux XP2 RVA 0x2282e60
+void AiBuildSpecializationPriorityReferencePropertyBuilder::AssignProperty(
+    AiBuildSpecialization* row, const Yield* value) {
+    row->SetPriorityReference(value);
 }
 
 } // namespace GameCore::Definition

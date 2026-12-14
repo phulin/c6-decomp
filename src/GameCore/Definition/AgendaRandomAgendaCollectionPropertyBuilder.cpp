@@ -1,22 +1,19 @@
 #include "GameCore/Definition/AgendaRandomAgendaCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/agenda.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22825b0
-const char * AgendaRandomAgendaCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x22825b0: lea    rax,[rip+0xbc1d57]        # 2e4430e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xe6ee>
-    0x22825b7: ret
-    */
-    xp2::unimplemented(0x22825b0);
+// Linux XP2 RVA 0x22825b0
+const char* AgendaRandomAgendaCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from RandomAgendas as T1 "
+           "inner join Agendas as T2 on T2.AgendaType = T1.AgendaType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2282640
-void AgendaRandomAgendaCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Agenda * agenda, GameCore::Definition::RandomAgendaReferenceCollection && randomAgendaCollection) {
-    /* XP2 assembly
-    0x2282640: jmp    1f6ffa0 <GameCore::Definition::Agenda::SetRandomAgendaCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::RandomAgenda>&&)@plt>
-    */
-    xp2::unimplemented(0x2282640);
+// Linux XP2 RVA 0x2282640
+void AgendaRandomAgendaCollectionPropertyBuilder::AssignProperty(
+    Agenda* row, RandomAgendaReferenceCollection&& value) {
+    row->SetRandomAgendaCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Improvement_TourismPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/improvement_tourism.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2298c10
-const char * Improvement_TourismPrereqTechReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2298c10: lea    rax,[rip+0xbb71e4]        # 2e4fdfb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1a1db>
-    0x2298c17: ret
-    */
-    xp2::unimplemented(0x2298c10);
+// Linux XP2 RVA 0x2298c10
+const char* Improvement_TourismPrereqTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join Improvement_Tourism as T2 on T2.PrereqTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2298c20
-void Improvement_TourismPrereqTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::Improvement_Tourism * improvement_Tourism, const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x2298c20: jmp    1f95a80 <GameCore::Definition::Improvement_Tourism::SetPrereqTechReference(GameCore::Definition::Technology const*)@plt>
-    */
-    xp2::unimplemented(0x2298c20);
+// Linux XP2 RVA 0x2298c20
+void Improvement_TourismPrereqTechReferencePropertyBuilder::AssignProperty(
+    Improvement_Tourism* row, const Technology* value) {
+    row->SetPrereqTechReference(value);
 }
 
 } // namespace GameCore::Definition

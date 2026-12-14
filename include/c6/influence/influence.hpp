@@ -90,13 +90,10 @@ public:
     void Destruct();
     // XP2 declaration 0x22884e0
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2294ca0
     void SetGovernmentSlotsReference(GameCore::Definition::Government_SlotCountReferenceCollection && governmentSlotsReference);
-    // XP2 declaration 0x2294d60
     void SetPolicyToUnlockReference(const GameCore::Definition::Policy * policyToUnlockReference);
-    // XP2 declaration 0x2294d90
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x2294dc0
+    GameCore::Definition::StartingGovernmentReferenceCollection starting_government_collection{};
     void SetStartingGovernmentCollection(GameCore::Definition::StartingGovernmentReferenceCollection && startingGovernmentCollection);
     // XP2 declaration 0x22d14d0
     void SetCollectionIndex(uint32_t index);

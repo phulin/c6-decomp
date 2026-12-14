@@ -1,22 +1,19 @@
 #include "GameCore/Definition/GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/great_person_individual.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2296010
-const char * GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2296010: lea    rax,[rip+0xbb7f35]        # 2e4df4c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1832c>
-    0x2296017: ret
-    */
-    xp2::unimplemented(0x2296010);
+// Linux XP2 RVA 0x2296010
+const char* GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Features as T1 "
+           "inner join GreatPersonIndividuals as T2 on T2.ActionRequiresOnOrAdjacentFeatureType = T1.FeatureType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2296020
-void GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReferencePropertyBuilder::AssignProperty(GameCore::Definition::GreatPersonIndividual * greatPersonIndividual, const GameCore::Definition::Feature * actionRequiresOnOrAdjacentFeatureTypeReference) {
-    /* XP2 assembly
-    0x2296020: jmp    1e59db0 <GameCore::Definition::GreatPersonIndividual::SetActionRequiresOnOrAdjacentFeatureTypeReference(GameCore::Definition::Feature const*)@plt>
-    */
-    xp2::unimplemented(0x2296020);
+// Linux XP2 RVA 0x2296020
+void GreatPersonIndividualActionRequiresOnOrAdjacentFeatureTypeReferencePropertyBuilder::AssignProperty(
+    GreatPersonIndividual* row, const Feature* value) {
+    row->SetActionRequiresOnOrAdjacentFeatureTypeReference(value);
 }
 
 } // namespace GameCore::Definition

@@ -24,6 +24,7 @@ public:
     virtual ~DiplomaticTriggers_RequiredState();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
+    [[nodiscard]] const DiplomaticState* state_reference() const { return m_StateReference; }
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

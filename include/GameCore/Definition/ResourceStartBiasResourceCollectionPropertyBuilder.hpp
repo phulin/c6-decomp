@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class ResourceStartBiasResourceCollectionPropertyBuilder : public CollectionPropertyBuilder<ResourceStartBiasResourceCollectionPropertyBuilder, StartBiasResourceReferenceCollection> {
 public:
-    // XP2 declaration 0x231fce0
     static const char * GetPropertySql();
-    // XP2 declaration 0x231fcf0
     static void AssignProperty(GameCore::Definition::Resource * resource, GameCore::Definition::StartBiasResourceReferenceCollection && startBiasResourceCollection);
 };
 

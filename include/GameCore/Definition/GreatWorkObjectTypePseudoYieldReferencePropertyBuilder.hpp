@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class GreatWorkObjectTypePseudoYieldReferencePropertyBuilder : public ScalerPropertyBuilder<GreatWorkObjectTypePseudoYieldReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x22968d0
     static const char * GetPropertySql();
-    // XP2 declaration 0x22968e0
     static void AssignProperty(GameCore::Definition::GreatWorkObjectType * greatWorkObjectType, const GameCore::Definition::PseudoYield * pseudoYieldReference);
 };
 

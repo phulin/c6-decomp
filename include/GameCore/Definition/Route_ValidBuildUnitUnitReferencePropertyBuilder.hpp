@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class Route_ValidBuildUnitUnitReferencePropertyBuilder : public ScalerPropertyBuilder<Route_ValidBuildUnitUnitReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2320a90
     static const char * GetPropertySql();
-    // XP2 declaration 0x2320aa0
     static void AssignProperty(GameCore::Definition::Route_ValidBuildUnit * route_ValidBuildUnit, const GameCore::Definition::Unit * unitReference);
 };
 

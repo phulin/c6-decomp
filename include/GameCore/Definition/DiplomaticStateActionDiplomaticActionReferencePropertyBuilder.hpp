@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class DiplomaticStateActionDiplomaticActionReferencePropertyBuilder : public ScalerPropertyBuilder<DiplomaticStateActionDiplomaticActionReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x228c940
     static const char * GetPropertySql();
-    // XP2 declaration 0x228c970
     static void AssignProperty(GameCore::Definition::DiplomaticStateAction * diplomaticStateAction, const GameCore::Definition::DiplomaticAction * diplomaticActionReference);
 };
 

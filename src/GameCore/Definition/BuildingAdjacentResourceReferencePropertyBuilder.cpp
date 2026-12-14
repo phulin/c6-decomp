@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BuildingAdjacentResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/building.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2284630
-const char * BuildingAdjacentResourceReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2284630: lea    rax,[rip+0xbc16b1]        # 2e45ce8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x100c8>
-    0x2284637: ret
-    */
-    xp2::unimplemented(0x2284630);
+// Linux XP2 RVA 0x2284630
+const char* BuildingAdjacentResourceReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Resources as T1 "
+           "inner join Buildings as T2 on T2.AdjacentResource = T1.ResourceType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2284640
-void BuildingAdjacentResourceReferencePropertyBuilder::AssignProperty(GameCore::Definition::Building * building, const GameCore::Definition::Resource * adjacentResourceReference) {
-    /* XP2 assembly
-    0x2284640: jmp    1f2e310 <GameCore::Definition::Building::SetAdjacentResourceReference(GameCore::Definition::Resource const*)@plt>
-    */
-    xp2::unimplemented(0x2284640);
+// Linux XP2 RVA 0x2284640
+void BuildingAdjacentResourceReferencePropertyBuilder::AssignProperty(
+    Building* row, const Resource* value) {
+    row->SetAdjacentResourceReference(value);
 }
 
 } // namespace GameCore::Definition

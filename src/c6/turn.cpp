@@ -7299,22 +7299,15 @@ int32_t TurnPhase::GetDatabaseRowId() const {
     ::xp2::unimplemented(0x23237a0);
 }
 
-// XP2 pending 0x2323820
-void TurnPhase::SetActiveSegment(const GameCore::Definition::TurnSegment * activeSegment) {
-    /* XP2 assembly
-    0x2323820: mov    QWORD PTR [rdi+0x60],rsi
-    0x2323824: ret
-    */
-    ::xp2::unimplemented(0x2323820);
+// Linux XP2 RVA 0x2323820
+void TurnPhase::SetActiveSegment(const GameCore::Definition::TurnSegment* value) {
+    if (value) segment = *value;
+    else segment.reset();
 }
 
-// XP2 pending 0x2323850
+// Linux XP2 RVA 0x2323850
 void TurnPhase::SetInactiveSegment(const GameCore::Definition::TurnSegment * inactiveSegment) {
-    /* XP2 assembly
-    0x2323850: mov    QWORD PTR [rdi+0x68],rsi
-    0x2323854: ret
-    */
-    ::xp2::unimplemented(0x2323850);
+    inactive_segment = inactiveSegment;
 }
 
 } // namespace c6

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/RandomAgendaForCivicCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/random_agenda_for_civic.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x229c5b0
-const char * RandomAgendaForCivicCivicReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x229c5b0: lea    rax,[rip+0xbb718e]        # 2e53745 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1db25>
-    0x229c5b7: ret
-    */
-    xp2::unimplemented(0x229c5b0);
+// Linux XP2 RVA 0x229c5b0
+const char* RandomAgendaForCivicCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join RandomAgendasForCivic as T2 on T2.CivicType = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x229c5c0
-void RandomAgendaForCivicCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::RandomAgendaForCivic * randomAgendaForCivic, const GameCore::Definition::Civic * civicReference) {
-    /* XP2 assembly
-    0x229c5c0: jmp    1ed5600 <GameCore::Definition::RandomAgendaForCivic::SetCivicReference(GameCore::Definition::Civic const*)@plt>
-    */
-    xp2::unimplemented(0x229c5c0);
+// Linux XP2 RVA 0x229c5c0
+void RandomAgendaForCivicCivicReferencePropertyBuilder::AssignProperty(
+    RandomAgendaForCivic* row, const Civic* value) {
+    row->SetCivicReference(value);
 }
 
 } // namespace GameCore::Definition

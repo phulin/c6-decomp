@@ -26,6 +26,7 @@ public:
     virtual ~Resource_TradeRouteYield();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
+    [[nodiscard]] const Yield* yield_reference() const { return m_YieldReference; }
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

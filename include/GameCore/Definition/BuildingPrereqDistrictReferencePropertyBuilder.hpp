@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class BuildingPrereqDistrictReferencePropertyBuilder : public ScalerPropertyBuilder<BuildingPrereqDistrictReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2285810
     static const char * GetPropertySql();
-    // XP2 declaration 0x2285820
     static void AssignProperty(GameCore::Definition::Building * building, const GameCore::Definition::District * prereqDistrictReference);
 };
 

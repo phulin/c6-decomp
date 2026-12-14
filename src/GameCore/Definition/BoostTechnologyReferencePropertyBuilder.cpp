@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BoostTechnologyReferencePropertyBuilder.hpp"
+#include "c6/research/research.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22844d0
-const char * BoostTechnologyReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x22844d0: lea    rax,[rip+0xbc1491]        # 2e45968 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xfd48>
-    0x22844d7: ret
-    */
-    xp2::unimplemented(0x22844d0);
+// Linux XP2 RVA 0x22844d0
+const char* BoostTechnologyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join Boosts as T2 on T2.TechnologyType = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x22844e0
-void BoostTechnologyReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::Technology * technologyReference) {
-    /* XP2 assembly
-    0x22844e0: jmp    1ee9210 <GameCore::Definition::Boost::SetTechnologyReference(GameCore::Definition::Technology const*)@plt>
-    */
-    xp2::unimplemented(0x22844e0);
+// Linux XP2 RVA 0x22844e0
+void BoostTechnologyReferencePropertyBuilder::AssignProperty(
+    Boost* row, const Technology* value) {
+    row->SetTechnologyReference(value);
 }
 
 } // namespace GameCore::Definition

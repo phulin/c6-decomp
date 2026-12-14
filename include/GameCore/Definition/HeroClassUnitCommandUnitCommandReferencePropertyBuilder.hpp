@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class HeroClassUnitCommandUnitCommandReferencePropertyBuilder : public ScalerPropertyBuilder<HeroClassUnitCommandUnitCommandReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2296be0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2296c40
     static void AssignProperty(GameCore::Definition::HeroClassUnitCommand * heroClassUnitCommand, const GameCore::Definition::UnitCommand * unitCommandReference);
 };
 

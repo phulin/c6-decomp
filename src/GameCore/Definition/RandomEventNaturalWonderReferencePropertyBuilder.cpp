@@ -1,22 +1,19 @@
 #include "GameCore/Definition/RandomEventNaturalWonderReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/random_event.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x229cef0
-const char * RandomEventNaturalWonderReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x229cef0: lea    rax,[rip+0xbb6e7b]        # 2e53d72 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1e152>
-    0x229cef7: ret
-    */
-    xp2::unimplemented(0x229cef0);
+// Linux XP2 RVA 0x229cef0
+const char* RandomEventNaturalWonderReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Features as T1 "
+           "inner join RandomEvents as T2 on T2.NaturalWonder = T1.FeatureType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x229cf00
-void RandomEventNaturalWonderReferencePropertyBuilder::AssignProperty(GameCore::Definition::RandomEvent * randomEvent, const GameCore::Definition::Feature * naturalWonderReference) {
-    /* XP2 assembly
-    0x229cf00: jmp    1e948b0 <GameCore::Definition::RandomEvent::SetNaturalWonderReference(GameCore::Definition::Feature const*)@plt>
-    */
-    xp2::unimplemented(0x229cf00);
+// Linux XP2 RVA 0x229cf00
+void RandomEventNaturalWonderReferencePropertyBuilder::AssignProperty(
+    RandomEvent* row, const Feature* value) {
+    row->SetNaturalWonderReference(value);
 }
 
 } // namespace GameCore::Definition

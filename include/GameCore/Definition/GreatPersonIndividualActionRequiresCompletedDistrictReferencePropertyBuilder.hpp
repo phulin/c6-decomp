@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class GreatPersonIndividualActionRequiresCompletedDistrictReferencePropertyBuilder : public ScalerPropertyBuilder<GreatPersonIndividualActionRequiresCompletedDistrictReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2295fb0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2295fc0
     static void AssignProperty(GameCore::Definition::GreatPersonIndividual * greatPersonIndividual, const GameCore::Definition::District * actionRequiresCompletedDistrictReference);
 };
 

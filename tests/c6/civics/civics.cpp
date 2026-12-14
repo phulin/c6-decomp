@@ -1368,15 +1368,6 @@ int main() {
 // XP2 test 0x21e3a50 Civic::GetName
 // XP2 test 0x22799e0 Civic::~Civic
 // XP2 test 0x2279ac0 Civic::~Civic
-// XP2 test 0x22880e0 Civic::SetBuildingCollectionReference
-// XP2 test 0x2288370 Civic::SetDistrictCollectionReference
-// XP2 test 0x2288720 Civic::SetGovernmentCollection
-// XP2 test 0x2288aa0 Civic::SetImprovementTourismCollection
-// XP2 test 0x2288b60 Civic::SetMandatoryObsoleteCivicCollection
-// XP2 test 0x2288b90 Civic::SetObsoleteCivicCollection
-// XP2 test 0x2288e20 Civic::SetPolicyCollection
-// XP2 test 0x2289520 Civic::SetStartingCivicCollection
-// XP2 test 0x22895e0 Civic::SetUnitCollection
 
 // XP2 test 0x29773f0 CivicNode::CivicNode
 // XP2 test 0x2977420 CivicNode::CivicNode

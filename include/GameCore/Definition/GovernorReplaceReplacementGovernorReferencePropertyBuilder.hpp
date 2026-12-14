@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class GovernorReplaceReplacementGovernorReferencePropertyBuilder : public ScalerPropertyBuilder<GovernorReplaceReplacementGovernorReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2295b10
     static const char * GetPropertySql();
-    // XP2 declaration 0x2295b20
     static void AssignProperty(GameCore::Definition::GovernorReplace * governorReplace, const GameCore::Definition::Governor * replacementGovernorReference);
 };
 

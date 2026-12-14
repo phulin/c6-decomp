@@ -1,22 +1,20 @@
 #include "GameCore/Definition/DiplomaticTriggerRequiredStateCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTrigger.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228ca40
-const char * DiplomaticTriggerRequiredStateCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228ca40: lea    rax,[rip+0xbbce2d]        # 2e49874 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x13c54>
-    0x228ca47: ret
-    */
-    xp2::unimplemented(0x228ca40);
+// Linux XP2 RVA 0x228ca40
+const char* DiplomaticTriggerRequiredStateCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from DiplomaticStates as T1 "
+           "inner join DiplomaticTriggers_RequiredStates as T2 on T2.RequiredState = T1.StateType "
+           "inner join DiplomaticTriggers as T3 on T3.TriggerType = T2.TriggerType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x228ca80
-void DiplomaticTriggerRequiredStateCollectionPropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticTrigger * diplomaticTrigger, GameCore::Definition::DiplomaticStateReferenceCollection && requiredStateCollection) {
-    /* XP2 assembly
-    0x228ca80: jmp    1e381d0 <GameCore::Definition::DiplomaticTrigger::SetRequiredStateCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticState>&&)@plt>
-    */
-    xp2::unimplemented(0x228ca80);
+// Linux XP2 RVA 0x228ca80
+void DiplomaticTriggerRequiredStateCollectionPropertyBuilder::AssignProperty(
+    DiplomaticTrigger* row, DiplomaticStateReferenceCollection&& value) {
+    row->SetRequiredStateCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Adjacency_YieldChangeTerrainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/adjacency_yield_change.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2282150
-const char * Adjacency_YieldChangeTerrainReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2282150: lea    rax,[rip+0xbc1f13]        # 2e4406a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xe44a>
-    0x2282157: ret
-    */
-    xp2::unimplemented(0x2282150);
+// Linux XP2 RVA 0x2282150
+const char* Adjacency_YieldChangeTerrainReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Terrains as T1 "
+           "inner join Adjacency_YieldChanges as T2 on T2.AdjacentTerrain = T1.TerrainType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x22821b0
-void Adjacency_YieldChangeTerrainReferencePropertyBuilder::AssignProperty(GameCore::Definition::Adjacency_YieldChange * adjacency_YieldChange, const GameCore::Definition::Terrain * terrainReference) {
-    /* XP2 assembly
-    0x22821b0: jmp    1e84260 <GameCore::Definition::Adjacency_YieldChange::SetTerrainReference(GameCore::Definition::Terrain const*)@plt>
-    */
-    xp2::unimplemented(0x22821b0);
+// Linux XP2 RVA 0x22821b0
+void Adjacency_YieldChangeTerrainReferencePropertyBuilder::AssignProperty(
+    Adjacency_YieldChange* row, const Terrain* value) {
+    row->SetTerrainReference(value);
 }
 
 } // namespace GameCore::Definition

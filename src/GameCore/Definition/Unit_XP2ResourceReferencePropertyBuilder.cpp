@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Unit_XP2ResourceReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/unit_xp2.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x23257d0
-const char * Unit_XP2ResourceReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x23257d0: lea    rax,[rip+0xb335e2]        # 2e58db9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x23199>
-    0x23257d7: ret
-    */
-    xp2::unimplemented(0x23257d0);
+// Linux XP2 RVA 0x23257d0
+const char* Unit_XP2ResourceReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Resources as T1 "
+           "inner join Units_XP2 as T2 on T2.ResourceMaintenanceType = T1.ResourceType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x23257f0
-void Unit_XP2ResourceReferencePropertyBuilder::AssignProperty(GameCore::Definition::Unit_XP2 * unit_XP2, const GameCore::Definition::Resource * resourceReference) {
-    /* XP2 assembly
-    0x23257f0: jmp    1e68a40 <GameCore::Definition::Unit_XP2::SetResourceReference(GameCore::Definition::Resource const*)@plt>
-    */
-    xp2::unimplemented(0x23257f0);
+// Linux XP2 RVA 0x23257f0
+void Unit_XP2ResourceReferencePropertyBuilder::AssignProperty(
+    Unit_XP2* row, const Resource* value) {
+    row->SetResourceReference(value);
 }
 
 } // namespace GameCore::Definition

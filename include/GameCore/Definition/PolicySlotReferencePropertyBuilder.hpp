@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class PolicySlotReferencePropertyBuilder : public ScalerPropertyBuilder<PolicySlotReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x229ab20
     static const char * GetPropertySql();
-    // XP2 declaration 0x229ab30
     static void AssignProperty(GameCore::Definition::Policy * policy, const GameCore::Definition::GovernmentSlot * slotReference);
 };
 

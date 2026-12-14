@@ -1,22 +1,19 @@
 #include "GameCore/Definition/TechnologyRandomCostTechnologyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/technology_random_cost.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x23227e0
-const char * TechnologyRandomCostTechnologyReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x23227e0: lea    rax,[rip+0xb344dc]        # 2e56cc3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x210a3>
-    0x23227e7: ret
-    */
-    xp2::unimplemented(0x23227e0);
+// Linux XP2 RVA 0x23227e0
+const char* TechnologyRandomCostTechnologyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join TechnologyRandomCosts as T2 on T2.TechnologyType = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2322800
-void TechnologyRandomCostTechnologyReferencePropertyBuilder::AssignProperty(GameCore::Definition::TechnologyRandomCost * technologyRandomCost, const GameCore::Definition::Technology * technologyReference) {
-    /* XP2 assembly
-    0x2322800: jmp    1f0c1a0 <GameCore::Definition::TechnologyRandomCost::SetTechnologyReference(GameCore::Definition::Technology const*)@plt>
-    */
-    xp2::unimplemented(0x2322800);
+// Linux XP2 RVA 0x2322800
+void TechnologyRandomCostTechnologyReferencePropertyBuilder::AssignProperty(
+    TechnologyRandomCost* row, const Technology* value) {
+    row->SetTechnologyReference(value);
 }
 
 } // namespace GameCore::Definition

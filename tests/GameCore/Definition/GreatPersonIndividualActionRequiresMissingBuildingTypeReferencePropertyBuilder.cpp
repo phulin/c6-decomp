@@ -1,4 +1,1 @@
 #include "GameCore/Definition/GreatPersonIndividualActionRequiresMissingBuildingTypeReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2295fe0 GreatPersonIndividualActionRequiresMissingBuildingTypeReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2295ff0 GreatPersonIndividualActionRequiresMissingBuildingTypeReferencePropertyBuilder::AssignProperty

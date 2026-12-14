@@ -1,22 +1,19 @@
 #include "GameCore/Definition/UnitAiInfoCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/unit.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2323860
-const char * UnitAiInfoCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2323860: lea    rax,[rip+0xb33d17]        # 2e5757e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2195e>
-    0x2323867: ret
-    */
-    xp2::unimplemented(0x2323860);
+// Linux XP2 RVA 0x2323860
+const char* UnitAiInfoCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from UnitAiInfos as T1 "
+           "inner join Units as T2 on T2.UnitType = T1.UnitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x23238f0
-void UnitAiInfoCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Unit * unit, GameCore::Definition::UnitAiInfoReferenceCollection && aiInfoCollection) {
-    /* XP2 assembly
-    0x23238f0: jmp    1e20550 <GameCore::Definition::Unit::SetAiInfoCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::UnitAiInfo>&&)@plt>
-    */
-    xp2::unimplemented(0x23238f0);
+// Linux XP2 RVA 0x23238f0
+void UnitAiInfoCollectionPropertyBuilder::AssignProperty(
+    Unit* row, UnitAiInfoReferenceCollection&& value) {
+    row->SetAiInfoCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

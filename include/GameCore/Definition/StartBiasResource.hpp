@@ -28,6 +28,8 @@ public:
     virtual ~StartBiasResource();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
+    [[nodiscard]] const Civilization* civilization_reference() const { return m_CivilizationReference; }
+    [[nodiscard]] const Resource* resource_reference() const { return m_ResourceReference; }
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

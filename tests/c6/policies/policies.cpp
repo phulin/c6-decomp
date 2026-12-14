@@ -630,8 +630,6 @@ int main() {
 // XP2 test 0x227c100 GameSpeed::~GameSpeed
 // XP2 test 0x227c150 GameSpeed::~GameSpeed
 // XP2 test 0x2293a80 GameSpeed::GetDatabaseRowId
-// XP2 test 0x2293d60 GameSpeed::SetGameSpeedScalingCollection
-// XP2 test 0x22940e0 GameSpeed::SetGameSpeedTurnCollection
 // XP2 test 0x22cddc0 GameSpeed::SetCollectionIndex
 // XP2 test 0x295bd70 GameSpeed::GetName
 

@@ -2,13 +2,11 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2288ec0
-const char * CivicPrereqCivicCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2288ec0: lea    rax,[rip+0xbbeeec]        # 2e47db3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x12193>
-    0x2288ec7: ret
-    */
-    xp2::unimplemented(0x2288ec0);
+// Linux XP2 RVA 0x2288ec0
+const char* CivicPrereqCivicCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from CivicPrereqs as T1 "
+           "inner join Civics as T2 on T2.CivicType = T1.Civic "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
 // XP2 pending 0x2288f50

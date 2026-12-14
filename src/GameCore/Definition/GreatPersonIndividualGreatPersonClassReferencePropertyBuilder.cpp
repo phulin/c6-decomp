@@ -1,22 +1,19 @@
 #include "GameCore/Definition/GreatPersonIndividualGreatPersonClassReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/great_person_individual.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2296070
-const char * GreatPersonIndividualGreatPersonClassReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2296070: lea    rax,[rip+0xbb8023]        # 2e4e09a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1847a>
-    0x2296077: ret
-    */
-    xp2::unimplemented(0x2296070);
+// Linux XP2 RVA 0x2296070
+const char* GreatPersonIndividualGreatPersonClassReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GreatPersonClasses as T1 "
+           "inner join GreatPersonIndividuals as T2 on T2.GreatPersonClassType = T1.GreatPersonClassType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2296080
-void GreatPersonIndividualGreatPersonClassReferencePropertyBuilder::AssignProperty(GameCore::Definition::GreatPersonIndividual * greatPersonIndividual, const GameCore::Definition::GreatPersonClass * greatPersonClassReference) {
-    /* XP2 assembly
-    0x2296080: jmp    1f66690 <GameCore::Definition::GreatPersonIndividual::SetGreatPersonClassReference(GameCore::Definition::GreatPersonClass const*)@plt>
-    */
-    xp2::unimplemented(0x2296080);
+// Linux XP2 RVA 0x2296080
+void GreatPersonIndividualGreatPersonClassReferencePropertyBuilder::AssignProperty(
+    GreatPersonIndividual* row, const GreatPersonClass* value) {
+    row->SetGreatPersonClassReference(value);
 }
 
 } // namespace GameCore::Definition

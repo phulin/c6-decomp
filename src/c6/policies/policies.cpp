@@ -1,5 +1,6 @@
 #include "GameCore/Definition/i_properties.hpp"
 #include "c6/initialization/starting_grants.hpp"
+#include "GameCore/Definition/references.hpp"
 #include "c6/policies/policies.hpp"
 #include "GameEffects/type_info.hpp"
 #include "c6/initialization/player_events.hpp"
@@ -1204,22 +1205,14 @@ int32_t UnlockSpeed::GetDatabaseRowId() const {
     ::xp2::unimplemented(0x2293a80);
 }
 
-// XP2 pending 0x2293d60
+// Linux XP2 RVA 0x2293d60
 void UnlockSpeed::SetGameSpeedScalingCollection(GameCore::Definition::GameSpeed_ScalingReferenceCollection && gameSpeedScalingCollection) {
-    /* XP2 assembly
-    0x2293d60: add    rdi,0x58
-    0x2293d64: jmp    1e45720 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Scaling>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Scaling>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2293d60);
+    scaling = std::move(gameSpeedScalingCollection);
 }
 
-// XP2 pending 0x22940e0
+// Linux XP2 RVA 0x22940e0
 void UnlockSpeed::SetGameSpeedTurnCollection(GameCore::Definition::GameSpeed_TurnReferenceCollection && gameSpeedTurnCollection) {
-    /* XP2 assembly
-    0x22940e0: add    rdi,0x70
-    0x22940e4: jmp    1efa690 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Turn>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GameSpeed_Turn>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22940e0);
+    turns = std::move(gameSpeedTurnCollection);
 }
 
 // XP2 pending 0x22cddc0

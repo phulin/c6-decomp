@@ -1,22 +1,19 @@
 #include "GameCore/Definition/ImprovementValidAdjacentResourcesPropertyBuilder.hpp"
+#include "GameCore/Definition/improvement.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22977d0
-const char * ImprovementValidAdjacentResourcesPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x22977d0: lea    rax,[rip+0xbb7a7c]        # 2e4f253 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x19633>
-    0x22977d7: ret
-    */
-    xp2::unimplemented(0x22977d0);
+// Linux XP2 RVA 0x22977d0
+const char* ImprovementValidAdjacentResourcesPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Improvement_ValidAdjacentResources as T1 "
+           "inner join Improvements as T2 on T2.ImprovementType = T1.ImprovementType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2297860
-void ImprovementValidAdjacentResourcesPropertyBuilder::AssignProperty(GameCore::Definition::Improvement * improvement, GameCore::Definition::Improvement_ValidAdjacentResourceReferenceCollection && validAdjacentResources) {
-    /* XP2 assembly
-    0x2297860: jmp    1e88630 <GameCore::Definition::Improvement::SetValidAdjacentResources(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_ValidAdjacentResource>&&)@plt>
-    */
-    xp2::unimplemented(0x2297860);
+// Linux XP2 RVA 0x2297860
+void ImprovementValidAdjacentResourcesPropertyBuilder::AssignProperty(
+    Improvement* row, Improvement_ValidAdjacentResourceReferenceCollection&& value) {
+    row->SetValidAdjacentResources(std::move(value));
 }
 
 } // namespace GameCore::Definition

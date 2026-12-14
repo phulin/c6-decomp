@@ -1,4 +1,1 @@
 #include "GameCore/Definition/NamedDesertCivilizationNamedDesertReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2299f50 NamedDesertCivilizationNamedDesertReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2299fe0 NamedDesertCivilizationNamedDesertReferencePropertyBuilder::AssignProperty

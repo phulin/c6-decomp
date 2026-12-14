@@ -1,22 +1,19 @@
 #include "GameCore/Definition/RandomAgendaForCivicVisibilityReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/random_agenda_for_civic.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x229c5e0
-const char * RandomAgendaForCivicVisibilityReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x229c5e0: lea    rax,[rip+0xbb71f7]        # 2e537de <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1dbbe>
-    0x229c5e7: ret
-    */
-    xp2::unimplemented(0x229c5e0);
+// Linux XP2 RVA 0x229c5e0
+const char* RandomAgendaForCivicVisibilityReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Visibilities as T1 "
+           "inner join RandomAgendasForCivic as T2 on T2.VisibilityType = T1.VisibilityType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x229c640
-void RandomAgendaForCivicVisibilityReferencePropertyBuilder::AssignProperty(GameCore::Definition::RandomAgendaForCivic * randomAgendaForCivic, const GameCore::Definition::Visibility * visibilityReference) {
-    /* XP2 assembly
-    0x229c640: jmp    1e999a0 <GameCore::Definition::RandomAgendaForCivic::SetVisibilityReference(GameCore::Definition::Visibility const*)@plt>
-    */
-    xp2::unimplemented(0x229c640);
+// Linux XP2 RVA 0x229c640
+void RandomAgendaForCivicVisibilityReferencePropertyBuilder::AssignProperty(
+    RandomAgendaForCivic* row, const Visibility* value) {
+    row->SetVisibilityReference(value);
 }
 
 } // namespace GameCore::Definition

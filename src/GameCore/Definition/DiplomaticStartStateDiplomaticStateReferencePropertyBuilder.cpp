@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DiplomaticStartStateDiplomaticStateReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticStartState.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228c0f0
-const char * DiplomaticStartStateDiplomaticStateReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228c0f0: lea    rax,[rip+0xbbd0c5]        # 2e491bc <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1359c>
-    0x228c0f7: ret
-    */
-    xp2::unimplemented(0x228c0f0);
+// Linux XP2 RVA 0x228c0f0
+const char* DiplomaticStartStateDiplomaticStateReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from DiplomaticStates as T1 "
+           "inner join DiplomaticStartStates as T2 on T2.DiplomaticStateType = T1.StateType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x228c120
-void DiplomaticStartStateDiplomaticStateReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticStartState * diplomaticStartState, const GameCore::Definition::DiplomaticState * diplomaticStateReference) {
-    /* XP2 assembly
-    0x228c120: jmp    1ea9940 <GameCore::Definition::DiplomaticStartState::SetDiplomaticStateReference(GameCore::Definition::DiplomaticState const*)@plt>
-    */
-    xp2::unimplemented(0x228c120);
+// Linux XP2 RVA 0x228c120
+void DiplomaticStartStateDiplomaticStateReferencePropertyBuilder::AssignProperty(
+    DiplomaticStartState* row, const DiplomaticState* value) {
+    row->SetDiplomaticStateReference(value);
 }
 
 } // namespace GameCore::Definition

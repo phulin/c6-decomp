@@ -155,3 +155,7 @@ python3 -B tools/test_runtime_worklist.py
 Regenerate the TSV after moving files or adding records. The counts
 above describe the expansion snapshot. Keep the audit inputs and their
 limitations separate from proof of gameplay parity.
+
+The [definition property assignment review](property_assignments.md) lists
+four pending reference assignments outside this queue and the data needed
+to connect each to gameplay.

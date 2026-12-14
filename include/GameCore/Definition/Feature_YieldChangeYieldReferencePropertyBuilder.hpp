@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class Feature_YieldChangeYieldReferencePropertyBuilder : public ScalerPropertyBuilder<Feature_YieldChangeYieldReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2293a00
     static const char * GetPropertySql();
-    // XP2 declaration 0x2293a30
     static void AssignProperty(GameCore::Definition::Feature_YieldChange * feature_YieldChange, const GameCore::Definition::Yield * yieldReference);
 };
 

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Route_XP2PrereqTechReferencePropertyBuilder.hpp"
+#include "c6/builder/builder_operations.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2320ac0
-const char * Route_XP2PrereqTechReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2320ac0: lea    rax,[rip+0xb345f2]        # 2e550b9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1f499>
-    0x2320ac7: ret
-    */
-    xp2::unimplemented(0x2320ac0);
+// Linux XP2 RVA 0x2320ac0
+const char* Route_XP2PrereqTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join Routes_XP2 as T2 on T2.PrereqTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2320ae0
-void Route_XP2PrereqTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::Route_XP2 * route_XP2, const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x2320ae0: jmp    1e8d000 <GameCore::Definition::Route_XP2::SetPrereqTechReference(GameCore::Definition::Technology const*)@plt>
-    */
-    xp2::unimplemented(0x2320ae0);
+// Linux XP2 RVA 0x2320ae0
+void Route_XP2PrereqTechReferencePropertyBuilder::AssignProperty(
+    Route_XP2* row, const Technology* value) {
+    row->SetPrereqTechReference(value);
 }
 
 } // namespace GameCore::Definition

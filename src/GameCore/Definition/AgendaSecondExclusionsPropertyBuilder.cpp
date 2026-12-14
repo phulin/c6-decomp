@@ -1,22 +1,20 @@
 #include "GameCore/Definition/AgendaSecondExclusionsPropertyBuilder.hpp"
+#include "GameCore/Definition/agenda.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2282930
-const char * AgendaSecondExclusionsPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2282930: lea    rax,[rip+0xbc1a63]        # 2e4439a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xe77a>
-    0x2282937: ret
-    */
-    xp2::unimplemented(0x2282930);
+// Linux XP2 RVA 0x2282930
+const char* AgendaSecondExclusionsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Agendas as T1 "
+           "inner join ExclusiveAgendas as T2 on T2.AgendaOne = T1.AgendaType "
+           "inner join Agendas as T3 on T3.AgendaType = T2.AgendaTwo "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2282940
-void AgendaSecondExclusionsPropertyBuilder::AssignProperty(GameCore::Definition::Agenda * agenda, GameCore::Definition::AgendaReferenceCollection && secondExclusions) {
-    /* XP2 assembly
-    0x2282940: jmp    1f7ef20 <GameCore::Definition::Agenda::SetSecondExclusions(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Agenda>&&)@plt>
-    */
-    xp2::unimplemented(0x2282940);
+// Linux XP2 RVA 0x2282940
+void AgendaSecondExclusionsPropertyBuilder::AssignProperty(
+    Agenda* row, AgendaReferenceCollection&& value) {
+    row->SetSecondExclusions(std::move(value));
 }
 
 } // namespace GameCore::Definition

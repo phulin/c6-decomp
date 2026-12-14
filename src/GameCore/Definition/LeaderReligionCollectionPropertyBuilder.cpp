@@ -1,22 +1,20 @@
 #include "GameCore/Definition/LeaderReligionCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/leader.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2299770
-const char * LeaderReligionCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2299770: lea    rax,[rip+0xbb73b4]        # 2e50b2b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1af0b>
-    0x2299777: ret
-    */
-    xp2::unimplemented(0x2299770);
+// Linux XP2 RVA 0x2299770
+const char* LeaderReligionCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Religions as T1 "
+           "inner join FavoredReligions as T2 on T2.ReligionType = T1.ReligionType "
+           "inner join Leaders as T3 on T3.LeaderType = T2.LeaderType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2299780
-void LeaderReligionCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Leader * leader, GameCore::Definition::ReligionReferenceCollection && religionCollection) {
-    /* XP2 assembly
-    0x2299780: jmp    1e66ea0 <GameCore::Definition::Leader::SetReligionCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Religion>&&)@plt>
-    */
-    xp2::unimplemented(0x2299780);
+// Linux XP2 RVA 0x2299780
+void LeaderReligionCollectionPropertyBuilder::AssignProperty(
+    Leader* row, ReligionReferenceCollection&& value) {
+    row->SetReligionCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

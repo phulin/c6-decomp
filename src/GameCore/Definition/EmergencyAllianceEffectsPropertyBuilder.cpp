@@ -1,22 +1,19 @@
 #include "GameCore/Definition/EmergencyAllianceEffectsPropertyBuilder.hpp"
+#include "GameCore/Definition/emergency_alliance.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228fcb0
-const char * EmergencyAllianceEffectsPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228fcb0: lea    rax,[rip+0xbbb7cd]        # 2e4b484 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x15864>
-    0x228fcb7: ret
-    */
-    xp2::unimplemented(0x228fcb0);
+// Linux XP2 RVA 0x228fcb0
+const char* EmergencyAllianceEffectsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from EmergencyBuffs as T1 "
+           "inner join EmergencyAlliances as T2 on T2.EmergencyType = T1.EmergencyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x228fd60
-void EmergencyAllianceEffectsPropertyBuilder::AssignProperty(GameCore::Definition::EmergencyAlliance * emergencyAlliance, GameCore::Definition::EmergencyBuffReferenceCollection && effects) {
-    /* XP2 assembly
-    0x228fd60: jmp    1e02a10 <GameCore::Definition::EmergencyAlliance::SetEffects(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyBuff>&&)@plt>
-    */
-    xp2::unimplemented(0x228fd60);
+// Linux XP2 RVA 0x228fd60
+void EmergencyAllianceEffectsPropertyBuilder::AssignProperty(
+    EmergencyAlliance* row, EmergencyBuffReferenceCollection&& value) {
+    row->SetEffects(std::move(value));
 }
 
 } // namespace GameCore::Definition

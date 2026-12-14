@@ -1,22 +1,19 @@
 #include "GameCore/Definition/FeatureUnitMovementsPropertyBuilder.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2293200
-const char * FeatureUnitMovementsPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2293200: lea    rax,[rip+0xbb95e5]        # 2e4c7ec <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x16bcc>
-    0x2293207: ret
-    */
-    xp2::unimplemented(0x2293200);
+// Linux XP2 RVA 0x2293200
+const char* FeatureUnitMovementsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Feature_UnitMovements as T1 "
+           "inner join Features as T2 on T2.FeatureType = T1.FeatureType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2293290
-void FeatureUnitMovementsPropertyBuilder::AssignProperty(GameCore::Definition::Feature * feature, GameCore::Definition::Feature_UnitMovementReferenceCollection && unitMovements) {
-    /* XP2 assembly
-    0x2293290: jmp    1f059e0 <GameCore::Definition::Feature::SetUnitMovements(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_UnitMovement>&&)@plt>
-    */
-    xp2::unimplemented(0x2293290);
+// Linux XP2 RVA 0x2293290
+void FeatureUnitMovementsPropertyBuilder::AssignProperty(
+    Feature* row, Feature_UnitMovementReferenceCollection&& value) {
+    row->SetUnitMovements(std::move(value));
 }
 
 } // namespace GameCore::Definition

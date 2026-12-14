@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Building_YieldDistrictCopyBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/building_yield_district_copy.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2287c80
-const char * Building_YieldDistrictCopyBuildingReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2287c80: lea    rax,[rip+0xbbfa76]        # 2e476fd <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x11add>
-    0x2287c87: ret
-    */
-    xp2::unimplemented(0x2287c80);
+// Linux XP2 RVA 0x2287c80
+const char* Building_YieldDistrictCopyBuildingReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Buildings as T1 "
+           "inner join Building_YieldDistrictCopies as T2 on T2.BuildingType = T1.BuildingType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2287cb0
-void Building_YieldDistrictCopyBuildingReferencePropertyBuilder::AssignProperty(GameCore::Definition::Building_YieldDistrictCopy * building_YieldDistrictCopy, const GameCore::Definition::Building * buildingReference) {
-    /* XP2 assembly
-    0x2287cb0: jmp    1f61570 <GameCore::Definition::Building_YieldDistrictCopy::SetBuildingReference(GameCore::Definition::Building const*)@plt>
-    */
-    xp2::unimplemented(0x2287cb0);
+// Linux XP2 RVA 0x2287cb0
+void Building_YieldDistrictCopyBuildingReferencePropertyBuilder::AssignProperty(
+    Building_YieldDistrictCopy* row, const Building* value) {
+    row->SetBuildingReference(value);
 }
 
 } // namespace GameCore::Definition

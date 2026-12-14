@@ -1,22 +1,19 @@
 #include "GameCore/Definition/StartingBuildingDifficultyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/starting_building.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x23211e0
-const char * StartingBuildingDifficultyReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x23211e0: lea    rax,[rip+0xb349d1]        # 2e55bb8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1ff98>
-    0x23211e7: ret
-    */
-    xp2::unimplemented(0x23211e0);
+// Linux XP2 RVA 0x23211e0
+const char* StartingBuildingDifficultyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Difficulties as T1 "
+           "inner join StartingBuildings as T2 on T2.MinDifficulty = T1.DifficultyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x23211f0
-void StartingBuildingDifficultyReferencePropertyBuilder::AssignProperty(GameCore::Definition::StartingBuilding * startingBuilding, const GameCore::Definition::Difficulty * difficultyReference) {
-    /* XP2 assembly
-    0x23211f0: jmp    1fa3df0 <GameCore::Definition::StartingBuilding::SetDifficultyReference(GameCore::Definition::Difficulty const*)@plt>
-    */
-    xp2::unimplemented(0x23211f0);
+// Linux XP2 RVA 0x23211f0
+void StartingBuildingDifficultyReferencePropertyBuilder::AssignProperty(
+    StartingBuilding* row, const Difficulty* value) {
+    row->SetDifficultyReference(value);
 }
 
 } // namespace GameCore::Definition

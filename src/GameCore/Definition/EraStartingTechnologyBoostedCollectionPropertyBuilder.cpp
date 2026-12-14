@@ -1,22 +1,19 @@
 #include "GameCore/Definition/EraStartingTechnologyBoostedCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/era.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2292150
-const char * EraStartingTechnologyBoostedCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2292150: lea    rax,[rip+0xbb9c46]        # 2e4bd9d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1617d>
-    0x2292157: ret
-    */
-    xp2::unimplemented(0x2292150);
+// Linux XP2 RVA 0x2292150
+const char* EraStartingTechnologyBoostedCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from StartingBoostedTechnologies as T1 "
+           "inner join Eras as T2 on T2.EraType = T1.Era "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x22921e0
-void EraStartingTechnologyBoostedCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Era * era, GameCore::Definition::StartingBoostedTechnologyReferenceCollection && startingTechnologyBoostedCollection) {
-    /* XP2 assembly
-    0x22921e0: jmp    1e5d9d0 <GameCore::Definition::Era::SetStartingTechnologyBoostedCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartingBoostedTechnology>&&)@plt>
-    */
-    xp2::unimplemented(0x22921e0);
+// Linux XP2 RVA 0x22921e0
+void EraStartingTechnologyBoostedCollectionPropertyBuilder::AssignProperty(
+    Era* row, StartingBoostedTechnologyReferenceCollection&& value) {
+    row->SetStartingTechnologyBoostedCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

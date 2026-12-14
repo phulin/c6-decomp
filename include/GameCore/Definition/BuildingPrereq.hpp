@@ -26,6 +26,8 @@ public:
     virtual ~BuildingPrereq();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
+    [[nodiscard]] const Building* building_reference() const { return m_BuildingReference; }
+    [[nodiscard]] const Building* prereq_building_reference() const { return m_PrereqBuildingReference; }
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

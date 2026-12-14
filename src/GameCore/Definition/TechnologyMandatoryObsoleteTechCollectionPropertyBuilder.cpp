@@ -1,22 +1,19 @@
 #include "GameCore/Definition/TechnologyMandatoryObsoleteTechCollectionPropertyBuilder.hpp"
+#include "c6/research/research.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2322310
-const char * TechnologyMandatoryObsoleteTechCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2322310: lea    rax,[rip+0xb344fd]        # 2e56814 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x20bf4>
-    0x2322317: ret
-    */
-    xp2::unimplemented(0x2322310);
+// Linux XP2 RVA 0x2322310
+const char* TechnologyMandatoryObsoleteTechCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Units as T1 "
+           "inner join Technologies as T2 on T2.TechnologyType = T1.MandatoryObsoleteTech "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2322320
-void TechnologyMandatoryObsoleteTechCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Technology * technology, GameCore::Definition::UnitReferenceCollection && mandatoryObsoleteTechCollection) {
-    /* XP2 assembly
-    0x2322320: jmp    1e33fb0 <GameCore::Definition::Technology::SetMandatoryObsoleteTechCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>&&)@plt>
-    */
-    xp2::unimplemented(0x2322320);
+// Linux XP2 RVA 0x2322320
+void TechnologyMandatoryObsoleteTechCollectionPropertyBuilder::AssignProperty(
+    Technology* row, UnitReferenceCollection&& value) {
+    row->SetMandatoryObsoleteTechCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

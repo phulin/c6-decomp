@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DistrictExclusionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/district.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228e3a0
-const char * DistrictExclusionReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228e3a0: lea    rax,[rip+0xbbc153]        # 2e4a4fa <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x148da>
-    0x228e3a7: ret
-    */
-    xp2::unimplemented(0x228e3a0);
+// Linux XP2 RVA 0x228e3a0
+const char* DistrictExclusionReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from ExcludedDistricts as T1 "
+           "inner join Districts as T2 on T2.DistrictType = T1.DistrictType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x228e430
-void DistrictExclusionReferencePropertyBuilder::AssignProperty(GameCore::Definition::District * district, GameCore::Definition::ExcludedDistrictReferenceCollection && exclusionReference) {
-    /* XP2 assembly
-    0x228e430: jmp    1f9a740 <GameCore::Definition::District::SetExclusionReference(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::ExcludedDistrict>&&)@plt>
-    */
-    xp2::unimplemented(0x228e430);
+// Linux XP2 RVA 0x228e430
+void DistrictExclusionReferencePropertyBuilder::AssignProperty(
+    District* row, ExcludedDistrictReferenceCollection&& value) {
+    row->SetExclusionReference(std::move(value));
 }
 
 } // namespace GameCore::Definition

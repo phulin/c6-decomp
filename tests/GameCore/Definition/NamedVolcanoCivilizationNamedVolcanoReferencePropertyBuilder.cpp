@@ -1,4 +1,1 @@
 #include "GameCore/Definition/NamedVolcanoCivilizationNamedVolcanoReferencePropertyBuilder.hpp"
-
-// XP2 test 0x229a5b0 NamedVolcanoCivilizationNamedVolcanoReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x229a640 NamedVolcanoCivilizationNamedVolcanoReferencePropertyBuilder::AssignProperty

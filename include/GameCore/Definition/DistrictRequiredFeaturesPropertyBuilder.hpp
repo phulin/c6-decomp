@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class DistrictRequiredFeaturesPropertyBuilder : public CollectionPropertyBuilder<DistrictRequiredFeaturesPropertyBuilder, FeatureReferenceCollection> {
 public:
-    // XP2 declaration 0x228f550
     static const char * GetPropertySql();
-    // XP2 declaration 0x228f560
     static void AssignProperty(GameCore::Definition::District * district, GameCore::Definition::FeatureReferenceCollection && requiredFeatures);
 };
 

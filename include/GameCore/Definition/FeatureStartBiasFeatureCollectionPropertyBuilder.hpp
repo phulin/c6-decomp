@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class FeatureStartBiasFeatureCollectionPropertyBuilder : public CollectionPropertyBuilder<FeatureStartBiasFeatureCollectionPropertyBuilder, StartBiasFeatureReferenceCollection> {
 public:
-    // XP2 declaration 0x22931d0
     static const char * GetPropertySql();
-    // XP2 declaration 0x22931e0
     static void AssignProperty(GameCore::Definition::Feature * feature, GameCore::Definition::StartBiasFeatureReferenceCollection && startBiasFeatureCollection);
 };
 

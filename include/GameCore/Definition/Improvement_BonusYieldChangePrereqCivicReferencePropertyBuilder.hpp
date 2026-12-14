@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class Improvement_BonusYieldChangePrereqCivicReferencePropertyBuilder : public ScalerPropertyBuilder<Improvement_BonusYieldChangePrereqCivicReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2298a80
     static const char * GetPropertySql();
-    // XP2 declaration 0x2298a90
     static void AssignProperty(GameCore::Definition::Improvement_BonusYieldChange * improvement_BonusYieldChange, const GameCore::Definition::Civic * prereqCivicReference);
 };
 

@@ -1,4 +1,1 @@
 #include "GameCore/Definition/Improvement_ValidResourceImprovementReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2298e50 Improvement_ValidResourceImprovementReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2298e80 Improvement_ValidResourceImprovementReferencePropertyBuilder::AssignProperty

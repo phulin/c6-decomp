@@ -1,22 +1,19 @@
 #include "GameCore/Definition/ResourcePrereqCivicReferencePropertyBuilder.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x231fc50
-const char * ResourcePrereqCivicReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x231fc50: lea    rax,[rip+0xb347a5]        # 2e543fc <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1e7dc>
-    0x231fc57: ret
-    */
-    xp2::unimplemented(0x231fc50);
+// Linux XP2 RVA 0x231fc50
+const char* ResourcePrereqCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join Resources as T2 on T2.PrereqCivic = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x231fc60
-void ResourcePrereqCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::Resource * resource, const GameCore::Definition::Civic * prereqCivicReference) {
-    /* XP2 assembly
-    0x231fc60: jmp    1f6c0a0 <GameCore::Definition::Resource::SetPrereqCivicReference(GameCore::Definition::Civic const*)@plt>
-    */
-    xp2::unimplemented(0x231fc60);
+// Linux XP2 RVA 0x231fc60
+void ResourcePrereqCivicReferencePropertyBuilder::AssignProperty(
+    Resource* row, const Civic* value) {
+    row->SetPrereqCivicReference(value);
 }
 
 } // namespace GameCore::Definition

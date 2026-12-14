@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Policy_XP1MinimumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/policy_xp1.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x229abb0
-const char * Policy_XP1MinimumGameEraReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x229abb0: lea    rax,[rip+0xbb79cd]        # 2e52584 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1c964>
-    0x229abb7: ret
-    */
-    xp2::unimplemented(0x229abb0);
+// Linux XP2 RVA 0x229abb0
+const char* Policy_XP1MinimumGameEraReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Eras as T1 "
+           "inner join Policies_XP1 as T2 on T2.MinimumGameEra = T1.EraType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x229abc0
-void Policy_XP1MinimumGameEraReferencePropertyBuilder::AssignProperty(GameCore::Definition::Policy_XP1 * policy_XP1, const GameCore::Definition::Era * minimumGameEraReference) {
-    /* XP2 assembly
-    0x229abc0: jmp    1e2b8e0 <GameCore::Definition::Policy_XP1::SetMinimumGameEraReference(GameCore::Definition::Era const*)@plt>
-    */
-    xp2::unimplemented(0x229abc0);
+// Linux XP2 RVA 0x229abc0
+void Policy_XP1MinimumGameEraReferencePropertyBuilder::AssignProperty(
+    Policy_XP1* row, const Era* value) {
+    row->SetMinimumGameEraReference(value);
 }
 
 } // namespace GameCore::Definition

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BuildingYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/building.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2286990
-const char * BuildingYieldChangesPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2286990: lea    rax,[rip+0xbc009e]        # 2e46a35 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x10e15>
-    0x2286997: ret
-    */
-    xp2::unimplemented(0x2286990);
+// Linux XP2 RVA 0x2286990
+const char* BuildingYieldChangesPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Building_YieldChanges as T1 "
+           "inner join Buildings as T2 on T2.BuildingType = T1.BuildingType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2286a20
-void BuildingYieldChangesPropertyBuilder::AssignProperty(GameCore::Definition::Building * building, GameCore::Definition::Building_YieldChangeReferenceCollection && yieldChanges) {
-    /* XP2 assembly
-    0x2286a20: jmp    1e6fbc0 <GameCore::Definition::Building::SetYieldChanges(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building_YieldChange>&&)@plt>
-    */
-    xp2::unimplemented(0x2286a20);
+// Linux XP2 RVA 0x2286a20
+void BuildingYieldChangesPropertyBuilder::AssignProperty(
+    Building* row, Building_YieldChangeReferenceCollection&& value) {
+    row->SetYieldChanges(std::move(value));
 }
 
 } // namespace GameCore::Definition

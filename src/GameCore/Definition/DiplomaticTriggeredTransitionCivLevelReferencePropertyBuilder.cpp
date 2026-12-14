@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DiplomaticTriggeredTransitionCivLevelReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/DiplomaticTriggeredTransition.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228caa0
-const char * DiplomaticTriggeredTransitionCivLevelReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228caa0: lea    rax,[rip+0xbbcebf]        # 2e49966 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x13d46>
-    0x228caa7: ret
-    */
-    xp2::unimplemented(0x228caa0);
+// Linux XP2 RVA 0x228caa0
+const char* DiplomaticTriggeredTransitionCivLevelReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from CivilizationLevels as T1 "
+           "inner join DiplomaticTriggeredTransitions as T2 on T2.CivilizationLevel = T1.CivilizationLevelType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x228cae0
-void DiplomaticTriggeredTransitionCivLevelReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticTriggeredTransition * diplomaticTriggeredTransition, const GameCore::Definition::CivilizationLevel * civLevelReference) {
-    /* XP2 assembly
-    0x228cae0: jmp    1faef80 <GameCore::Definition::DiplomaticTriggeredTransition::SetCivLevelReference(GameCore::Definition::CivilizationLevel const*)@plt>
-    */
-    xp2::unimplemented(0x228cae0);
+// Linux XP2 RVA 0x228cae0
+void DiplomaticTriggeredTransitionCivLevelReferencePropertyBuilder::AssignProperty(
+    DiplomaticTriggeredTransition* row, const CivilizationLevel* value) {
+    row->SetCivLevelReference(value);
 }
 
 } // namespace GameCore::Definition

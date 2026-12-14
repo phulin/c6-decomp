@@ -3262,13 +3262,9 @@ const char* StartEra::GetTypeName() const {
     return era_type.c_str();
 }
 
-// XP2 pending 0x23210e0
+// Linux XP2 RVA 0x23210e0
 void StartEra::SetEraReference(const GameCore::Definition::Era * eraReference) {
-    /* XP2 assembly
-    0x23210e0: mov    QWORD PTR [rdi+0x70],rsi
-    0x23210e4: ret
-    */
-    ::xp2::unimplemented(0x23210e0);
+    era_reference = eraReference;
 }
 
 } // namespace c6::initialization

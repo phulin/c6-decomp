@@ -1,4 +1,1 @@
 #include "GameCore/Definition/District_GreatPersonPointGreatPersonClassReferencePropertyBuilder.hpp"
-
-// XP2 test 0x228fc00 District_GreatPersonPointGreatPersonClassReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x228fc10 District_GreatPersonPointGreatPersonClassReferencePropertyBuilder::AssignProperty

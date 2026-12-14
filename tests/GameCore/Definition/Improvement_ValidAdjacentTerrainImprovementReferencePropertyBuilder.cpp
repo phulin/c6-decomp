@@ -1,4 +1,1 @@
 #include "GameCore/Definition/Improvement_ValidAdjacentTerrainImprovementReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2298cc0 Improvement_ValidAdjacentTerrainImprovementReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2298cf0 Improvement_ValidAdjacentTerrainImprovementReferencePropertyBuilder::AssignProperty

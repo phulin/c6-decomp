@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class NamedRiverCivilizationNamedRiverReferencePropertyBuilder : public ScalerPropertyBuilder<NamedRiverCivilizationNamedRiverReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x229a390
     static const char * GetPropertySql();
-    // XP2 declaration 0x229a420
     static void AssignProperty(GameCore::Definition::NamedRiverCivilization * namedRiverCivilization, const GameCore::Definition::NamedRiver * namedRiverReference);
 };
 

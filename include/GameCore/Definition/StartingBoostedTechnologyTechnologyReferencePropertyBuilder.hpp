@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class StartingBoostedTechnologyTechnologyReferencePropertyBuilder : public ScalerPropertyBuilder<StartingBoostedTechnologyTechnologyReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2321180
     static const char * GetPropertySql();
-    // XP2 declaration 0x2321190
     static void AssignProperty(GameCore::Definition::StartingBoostedTechnology * startingBoostedTechnology, const GameCore::Definition::Technology * technologyReference);
 };
 

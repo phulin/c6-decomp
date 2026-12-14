@@ -1,4 +1,1 @@
 #include "GameCore/Definition/Improvement_ValidAdjacentResourceResourceReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2298c90 Improvement_ValidAdjacentResourceResourceReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2298ca0 Improvement_ValidAdjacentResourceResourceReferencePropertyBuilder::AssignProperty

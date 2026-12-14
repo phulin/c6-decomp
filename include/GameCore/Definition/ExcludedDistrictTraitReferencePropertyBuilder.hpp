@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class ExcludedDistrictTraitReferencePropertyBuilder : public ScalerPropertyBuilder<ExcludedDistrictTraitReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2292850
     static const char * GetPropertySql();
-    // XP2 declaration 0x2292880
     static void AssignProperty(GameCore::Definition::ExcludedDistrict * excludedDistrict, const GameCore::Definition::Trait * traitReference);
 };
 

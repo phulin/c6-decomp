@@ -113,23 +113,14 @@ public:
     // XP2 declaration 0x22799e0
     // XP2 declaration 0x2279ac0
     void Destruct();
-    // XP2 declaration 0x22880e0
     void SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference);
-    // XP2 declaration 0x2288370
     void SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference);
-    // XP2 declaration 0x2288720
     void SetGovernmentCollection(GameCore::Definition::GovernmentReferenceCollection && governmentCollection);
-    // XP2 declaration 0x2288aa0
     void SetImprovementTourismCollection(GameCore::Definition::Improvement_TourismReferenceCollection && improvementTourismCollection);
-    // XP2 declaration 0x2288b60
     void SetMandatoryObsoleteCivicCollection(GameCore::Definition::UnitReferenceCollection && mandatoryObsoleteCivicCollection);
-    // XP2 declaration 0x2288b90
     void SetObsoleteCivicCollection(GameCore::Definition::UnitReferenceCollection && obsoleteCivicCollection);
-    // XP2 declaration 0x2288e20
     void SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection);
-    // XP2 declaration 0x2289520
     void SetStartingCivicCollection(GameCore::Definition::StartingCivicReferenceCollection && startingCivicCollection);
-    // XP2 declaration 0x22895e0
     void SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection);
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);

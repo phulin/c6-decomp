@@ -1493,31 +1493,19 @@ int32_t Definition::GetDatabaseRowId() const {
     ::xp2::unimplemented(0x2324e50);
 }
 
-// XP2 pending 0x2324e70
+// Linux XP2 RVA 0x2324e70
 void Definition::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
-    /* XP2 assembly
-    0x2324e70: mov    QWORD PTR [rdi+0xe0],rsi
-    0x2324e77: ret
-    */
-    ::xp2::unimplemented(0x2324e70);
+    prereq_civic_reference = prereqCivicReference;
 }
 
-// XP2 pending 0x2324ea0
+// Linux XP2 RVA 0x2324ea0
 void Definition::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x2324ea0: mov    QWORD PTR [rdi+0xe8],rsi
-    0x2324ea7: ret
-    */
-    ::xp2::unimplemented(0x2324ea0);
+    prereq_tech_reference = prereqTechReference;
 }
 
-// XP2 pending 0x2324ed0
+// Linux XP2 RVA 0x2324ed0
 void Definition::SetTargetDistrictReference(const GameCore::Definition::District * targetDistrictReference) {
-    /* XP2 assembly
-    0x2324ed0: mov    QWORD PTR [rdi+0xf0],rsi
-    0x2324ed7: ret
-    */
-    ::xp2::unimplemented(0x2324ed0);
+    target_district = targetDistrictReference;
 }
 
 // XP2 pending 0x295c910

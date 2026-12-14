@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/diplomatic_action.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228bc20
-const char * DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228bc20: lea    rax,[rip+0xbbd0ab]        # 2e48cd2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x130b2>
-    0x228bc27: ret
-    */
-    xp2::unimplemented(0x228bc20);
+// Linux XP2 RVA 0x228bc20
+const char* DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join DiplomaticActions as T2 on T2.InitiatorPrereqCivic = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x228bc30
-void DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticAction * diplomaticAction, const GameCore::Definition::Civic * initiatorPrereqCivicReference) {
-    /* XP2 assembly
-    0x228bc30: jmp    1ef1cd0 <GameCore::Definition::DiplomaticAction::SetInitiatorPrereqCivicReference(GameCore::Definition::Civic const*)@plt>
-    */
-    xp2::unimplemented(0x228bc30);
+// Linux XP2 RVA 0x228bc30
+void DiplomaticActionInitiatorPrereqCivicReferencePropertyBuilder::AssignProperty(
+    DiplomaticAction* row, const Civic* value) {
+    row->SetInitiatorPrereqCivicReference(value);
 }
 
 } // namespace GameCore::Definition

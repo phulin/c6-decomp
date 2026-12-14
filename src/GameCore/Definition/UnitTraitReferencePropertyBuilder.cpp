@@ -1,22 +1,19 @@
 #include "GameCore/Definition/UnitTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/unit.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2324900
-const char * UnitTraitReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2324900: lea    rax,[rip+0xb336ee]        # 2e57ff5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x223d5>
-    0x2324907: ret
-    */
-    xp2::unimplemented(0x2324900);
+// Linux XP2 RVA 0x2324900
+const char* UnitTraitReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Traits as T1 "
+           "inner join Units as T2 on T2.TraitType = T1.TraitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2324910
-void UnitTraitReferencePropertyBuilder::AssignProperty(GameCore::Definition::Unit * unit, const GameCore::Definition::Trait * traitReference) {
-    /* XP2 assembly
-    0x2324910: jmp    1eb3010 <GameCore::Definition::Unit::SetTraitReference(GameCore::Definition::Trait const*)@plt>
-    */
-    xp2::unimplemented(0x2324910);
+// Linux XP2 RVA 0x2324910
+void UnitTraitReferencePropertyBuilder::AssignProperty(
+    Unit* row, const Trait* value) {
+    row->SetTraitReference(value);
 }
 
 } // namespace GameCore::Definition

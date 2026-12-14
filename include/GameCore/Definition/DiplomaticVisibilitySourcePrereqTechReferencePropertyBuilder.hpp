@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class DiplomaticVisibilitySourcePrereqTechReferencePropertyBuilder : public ScalerPropertyBuilder<DiplomaticVisibilitySourcePrereqTechReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x228cd00
     static const char * GetPropertySql();
-    // XP2 declaration 0x228cd10
     static void AssignProperty(GameCore::Definition::DiplomaticVisibilitySource * diplomaticVisibilitySource, const GameCore::Definition::Technology * prereqTechReference);
 };
 

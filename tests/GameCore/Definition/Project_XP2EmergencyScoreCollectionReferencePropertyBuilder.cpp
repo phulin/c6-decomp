@@ -1,4 +1,1 @@
 #include "GameCore/Definition/Project_XP2EmergencyScoreCollectionReferencePropertyBuilder.hpp"
-
-// XP2 test 0x229bdc0 Project_XP2EmergencyScoreCollectionReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x229bdd0 Project_XP2EmergencyScoreCollectionReferencePropertyBuilder::AssignProperty

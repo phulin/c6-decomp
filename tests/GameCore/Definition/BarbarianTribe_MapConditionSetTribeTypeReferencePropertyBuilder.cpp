@@ -1,4 +1,1 @@
 #include "GameCore/Definition/BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2283cb0 BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2283ce0 BarbarianTribe_MapConditionSetTribeTypeReferencePropertyBuilder::AssignProperty

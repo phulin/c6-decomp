@@ -1,22 +1,19 @@
 #include "GameCore/Definition/CongressAiChangeDiscussionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/CongressAiChange.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228bae0
-const char * CongressAiChangeDiscussionReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228bae0: lea    rax,[rip+0xbbcec5]        # 2e489ac <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x12d8c>
-    0x228bae7: ret
-    */
-    xp2::unimplemented(0x228bae0);
+// Linux XP2 RVA 0x228bae0
+const char* CongressAiChangeDiscussionReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Discussions as T1 "
+           "inner join CongressAiChanges as T2 on T2.DiscussionType = T1.DiscussionType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x228bb20
-void CongressAiChangeDiscussionReferencePropertyBuilder::AssignProperty(GameCore::Definition::CongressAiChange * congressAiChange, const GameCore::Definition::Discussion * discussionReference) {
-    /* XP2 assembly
-    0x228bb20: jmp    1f33230 <GameCore::Definition::CongressAiChange::SetDiscussionReference(GameCore::Definition::Discussion const*)@plt>
-    */
-    xp2::unimplemented(0x228bb20);
+// Linux XP2 RVA 0x228bb20
+void CongressAiChangeDiscussionReferencePropertyBuilder::AssignProperty(
+    CongressAiChange* row, const Discussion* value) {
+    row->SetDiscussionReference(value);
 }
 
 } // namespace GameCore::Definition

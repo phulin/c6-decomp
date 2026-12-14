@@ -1,5 +1,9 @@
 #include "c6/initialization/starting_grants.hpp"
 #include "GameCore/Definition/i_properties.hpp"
+#include "GameCore/Definition/SecretSociety.hpp"
+#include "GameCore/Definition/governor_promotion.hpp"
+#include "GameCore/Definition/reference_indices.hpp"
+#include "GameCore/Definition/references.hpp"
 #include "c6/recycled_id_container.hpp"
 #include "GameEffects/type_info.hpp"
 #include "c6/governors/governors.hpp"
@@ -1642,22 +1646,14 @@ int32_t Definition::GetDatabaseRowId() const {
     ::xp2::unimplemented(0x2294f30);
 }
 
-// XP2 pending 0x2295210
+// Linux XP2 RVA 0x2295210
 void Definition::SetPromotionCollection(GameCore::Definition::GovernorPromotionReferenceCollection && promotionCollection) {
-    /* XP2 assembly
-    0x2295210: add    rdi,0x70
-    0x2295214: jmp    1fb0db0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GovernorPromotion>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GovernorPromotion>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2295210);
+    promotions = GameCore::Definition::reference_indices(promotionCollection);
 }
 
-// XP2 pending 0x2295590
+// Linux XP2 RVA 0x2295590
 void Definition::SetSecretSocietyCollection(GameCore::Definition::SecretSocietyReferenceCollection && secretSocietyCollection) {
-    /* XP2 assembly
-    0x2295590: add    rdi,0x88
-    0x2295597: jmp    1f84860 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::SecretSociety>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::SecretSociety>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2295590);
+    societies = GameCore::Definition::reference_indices(secretSocietyCollection);
 }
 
 // XP2 pending 0x22d4070

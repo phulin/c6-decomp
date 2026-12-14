@@ -1,22 +1,19 @@
 #include "GameCore/Definition/CommemorationTypeCommemorationCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/commemoration_type.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228b360
-const char * CommemorationTypeCommemorationCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228b360: lea    rax,[rip+0xbbd3be]        # 2e48725 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x12b05>
-    0x228b367: ret
-    */
-    xp2::unimplemented(0x228b360);
+// Linux XP2 RVA 0x228b360
+const char* CommemorationTypeCommemorationCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from CommemorationModifiers as T1 "
+           "inner join CommemorationTypes as T2 on T2.CommemorationType = T1.CommemorationType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x228b410
-void CommemorationTypeCommemorationCollectionPropertyBuilder::AssignProperty(GameCore::Definition::CommemorationType * commemorationType, GameCore::Definition::CommemorationModifiersReferenceCollection && commemorationCollection) {
-    /* XP2 assembly
-    0x228b410: jmp    1f73290 <GameCore::Definition::CommemorationType::SetCommemorationCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CommemorationModifiers>&&)@plt>
-    */
-    xp2::unimplemented(0x228b410);
+// Linux XP2 RVA 0x228b410
+void CommemorationTypeCommemorationCollectionPropertyBuilder::AssignProperty(
+    CommemorationType* row, CommemorationModifiersReferenceCollection&& value) {
+    row->SetCommemorationCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

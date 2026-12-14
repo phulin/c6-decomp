@@ -26,6 +26,8 @@ public:
     virtual ~ExclusiveAgenda();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
+    [[nodiscard]] const Agenda* agenda_one_reference() const { return m_AgendaOneReference; }
+    [[nodiscard]] const Agenda* agenda_two_reference() const { return m_AgendaTwoReference; }
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

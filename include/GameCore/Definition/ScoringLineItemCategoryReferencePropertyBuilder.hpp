@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class ScoringLineItemCategoryReferencePropertyBuilder : public ScalerPropertyBuilder<ScoringLineItemCategoryReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2320ec0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2320f20
     static void AssignProperty(GameCore::Definition::ScoringLineItem * scoringLineItem, const GameCore::Definition::ScoringCategory * categoryReference);
 };
 

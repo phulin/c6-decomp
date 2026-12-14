@@ -1,4 +1,1 @@
 #include "GameCore/Definition/GreatPersonIndividualActionRequiresCompletedDistrictReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2295fb0 GreatPersonIndividualActionRequiresCompletedDistrictReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2295fc0 GreatPersonIndividualActionRequiresCompletedDistrictReferencePropertyBuilder::AssignProperty

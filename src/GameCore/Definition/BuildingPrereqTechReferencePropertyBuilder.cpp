@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BuildingPrereqTechReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/building.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2285840
-const char * BuildingPrereqTechReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2285840: lea    rax,[rip+0xbc0b14]        # 2e4635b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1073b>
-    0x2285847: ret
-    */
-    xp2::unimplemented(0x2285840);
+// Linux XP2 RVA 0x2285840
+const char* BuildingPrereqTechReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Technologies as T1 "
+           "inner join Buildings as T2 on T2.PrereqTech = T1.TechnologyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2285850
-void BuildingPrereqTechReferencePropertyBuilder::AssignProperty(GameCore::Definition::Building * building, const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x2285850: jmp    1e841f0 <GameCore::Definition::Building::SetPrereqTechReference(GameCore::Definition::Technology const*)@plt>
-    */
-    xp2::unimplemented(0x2285850);
+// Linux XP2 RVA 0x2285850
+void BuildingPrereqTechReferencePropertyBuilder::AssignProperty(
+    Building* row, const Technology* value) {
+    row->SetPrereqTechReference(value);
 }
 
 } // namespace GameCore::Definition

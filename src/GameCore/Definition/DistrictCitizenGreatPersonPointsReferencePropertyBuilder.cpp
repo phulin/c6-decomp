@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DistrictCitizenGreatPersonPointsReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/district.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228dca0
-const char * DistrictCitizenGreatPersonPointsReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228dca0: lea    rax,[rip+0xbbc70c]        # 2e4a3b3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x14793>
-    0x228dca7: ret
-    */
-    xp2::unimplemented(0x228dca0);
+// Linux XP2 RVA 0x228dca0
+const char* DistrictCitizenGreatPersonPointsReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from District_CitizenGreatPersonPoints as T1 "
+           "inner join Districts as T2 on T2.DistrictType = T1.DistrictType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x228dd30
-void DistrictCitizenGreatPersonPointsReferencePropertyBuilder::AssignProperty(GameCore::Definition::District * district, GameCore::Definition::District_CitizenGreatPersonPointReferenceCollection && citizenGreatPersonPointsReference) {
-    /* XP2 assembly
-    0x228dd30: jmp    1f0a930 <GameCore::Definition::District::SetCitizenGreatPersonPointsReference(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::District_CitizenGreatPersonPoint>&&)@plt>
-    */
-    xp2::unimplemented(0x228dd30);
+// Linux XP2 RVA 0x228dd30
+void DistrictCitizenGreatPersonPointsReferencePropertyBuilder::AssignProperty(
+    District* row, District_CitizenGreatPersonPointReferenceCollection&& value) {
+    row->SetCitizenGreatPersonPointsReference(std::move(value));
 }
 
 } // namespace GameCore::Definition

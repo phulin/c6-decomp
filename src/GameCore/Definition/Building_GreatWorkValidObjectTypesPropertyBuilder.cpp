@@ -1,22 +1,21 @@
 #include "GameCore/Definition/Building_GreatWorkValidObjectTypesPropertyBuilder.hpp"
+#include "GameCore/Definition/building_great_work.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22876b0
-const char * Building_GreatWorkValidObjectTypesPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x22876b0: lea    rax,[rip+0xbbfa7a]        # 2e47131 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x11511>
-    0x22876b7: ret
-    */
-    xp2::unimplemented(0x22876b0);
+// Linux XP2 RVA 0x22876b0
+const char* Building_GreatWorkValidObjectTypesPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GreatWorkObjectTypes as T1 "
+           "inner join GreatWork_ValidSubTypes as T2 on T2.GreatWorkObjectType = T1.GreatWorkObjectType "
+           "inner join GreatWorkSlotTypes as T3 on T3.GreatWorkSlotType = T2.GreatWorkSlotType "
+           "inner join Building_GreatWorks as T4 on T4.GreatWorkSlotType = T3.GreatWorkSlotType "
+           "where T4.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2287760
-void Building_GreatWorkValidObjectTypesPropertyBuilder::AssignProperty(GameCore::Definition::Building_GreatWork * building_GreatWork, GameCore::Definition::GreatWorkObjectTypeReferenceCollection && validObjectTypes) {
-    /* XP2 assembly
-    0x2287760: jmp    1e855b0 <GameCore::Definition::Building_GreatWork::SetValidObjectTypes(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GreatWorkObjectType>&&)@plt>
-    */
-    xp2::unimplemented(0x2287760);
+// Linux XP2 RVA 0x2287760
+void Building_GreatWorkValidObjectTypesPropertyBuilder::AssignProperty(
+    Building_GreatWork* row, GreatWorkObjectTypeReferenceCollection&& value) {
+    row->SetValidObjectTypes(std::move(value));
 }
 
 } // namespace GameCore::Definition

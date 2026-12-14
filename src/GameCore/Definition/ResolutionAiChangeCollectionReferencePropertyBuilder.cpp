@@ -1,22 +1,19 @@
 #include "GameCore/Definition/ResolutionAiChangeCollectionReferencePropertyBuilder.hpp"
+#include "c6/congress/congress.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x231f4c0
-const char * ResolutionAiChangeCollectionReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x231f4c0: lea    rax,[rip+0xb34c21]        # 2e540e8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1e4c8>
-    0x231f4c7: ret
-    */
-    xp2::unimplemented(0x231f4c0);
+// Linux XP2 RVA 0x231f4c0
+const char* ResolutionAiChangeCollectionReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from CongressAiChanges as T1 "
+           "inner join Resolutions as T2 on T2.ResolutionType = T1.ResolutionType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x231f4d0
-void ResolutionAiChangeCollectionReferencePropertyBuilder::AssignProperty(GameCore::Definition::Resolution * resolution, GameCore::Definition::CongressAiChangeReferenceCollection && aiChangeCollectionReference) {
-    /* XP2 assembly
-    0x231f4d0: jmp    1f267d0 <GameCore::Definition::Resolution::SetAiChangeCollectionReference(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::CongressAiChange>&&)@plt>
-    */
-    xp2::unimplemented(0x231f4d0);
+// Linux XP2 RVA 0x231f4d0
+void ResolutionAiChangeCollectionReferencePropertyBuilder::AssignProperty(
+    Resolution* row, CongressAiChangeReferenceCollection&& value) {
+    row->SetAiChangeCollectionReference(std::move(value));
 }
 
 } // namespace GameCore::Definition

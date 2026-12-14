@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class UnitAbilityUnitAbilityModifierCollectionPropertyBuilder : public CollectionPropertyBuilder<UnitAbilityUnitAbilityModifierCollectionPropertyBuilder, UnitAbilityModifierReferenceCollection> {
 public:
-    // XP2 declaration 0x2324990
     static const char * GetPropertySql();
-    // XP2 declaration 0x2324a30
     static void AssignProperty(GameCore::Definition::UnitAbility * unitAbility, GameCore::Definition::UnitAbilityModifierReferenceCollection && unitAbilityModifierCollection);
 };
 

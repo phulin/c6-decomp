@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Resource_HarvestYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/resource_harvest.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2320550
-const char * Resource_HarvestYieldReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2320550: lea    rax,[rip+0xb3461a]        # 2e54b71 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1ef51>
-    0x2320557: ret
-    */
-    xp2::unimplemented(0x2320550);
+// Linux XP2 RVA 0x2320550
+const char* Resource_HarvestYieldReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Yields as T1 "
+           "inner join Resource_Harvests as T2 on T2.YieldType = T1.YieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2320560
-void Resource_HarvestYieldReferencePropertyBuilder::AssignProperty(GameCore::Definition::Resource_Harvest * resource_Harvest, const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x2320560: jmp    1e7af30 <GameCore::Definition::Resource_Harvest::SetYieldReference(GameCore::Definition::Yield const*)@plt>
-    */
-    xp2::unimplemented(0x2320560);
+// Linux XP2 RVA 0x2320560
+void Resource_HarvestYieldReferencePropertyBuilder::AssignProperty(
+    Resource_Harvest* row, const Yield* value) {
+    row->SetYieldReference(value);
 }
 
 } // namespace GameCore::Definition

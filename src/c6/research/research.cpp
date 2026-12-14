@@ -1,4 +1,17 @@
 #include "GameCore/Definition/i_properties.hpp"
+#include "GameCore/Definition/boost_name.hpp"
+#include "GameCore/Definition/building.hpp"
+#include "GameCore/Definition/district.hpp"
+#include "GameCore/Definition/government_tier.hpp"
+#include "GameCore/Definition/improvement.hpp"
+#include "GameCore/Definition/improvement_tourism.hpp"
+#include "GameCore/Definition/policy.hpp"
+#include "GameCore/Definition/reference_indices.hpp"
+#include "GameCore/Definition/references.hpp"
+#include "GameCore/Definition/unit.hpp"
+#include "c6/civics/civics.hpp"
+#include "c6/growth.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
 #include "c6/Types/vector.hpp"
 #include "GameCore/Utilities/queue.hpp"
 #include "c6/research/research.hpp"
@@ -1723,121 +1736,69 @@ int32_t Boost::GetDatabaseRowId() const {
     ::xp2::unimplemented(0x2284260);
 }
 
-// XP2 pending 0x2284280
+// Linux XP2 RVA 0x2284280
 void Boost::SetBoostingCivicReference(const GameCore::Definition::Civic * boostingCivicReference) {
-    /* XP2 assembly
-    0x2284280: mov    QWORD PTR [rdi+0x118],rsi
-    0x2284287: ret
-    */
-    ::xp2::unimplemented(0x2284280);
+    boosting_civic = GameCore::Definition::reference_index(boostingCivicReference);
 }
 
-// XP2 pending 0x22842b0
+// Linux XP2 RVA 0x22842b0
 void Boost::SetBoostingTechReference(const GameCore::Definition::Technology * boostingTechReference) {
-    /* XP2 assembly
-    0x22842b0: mov    QWORD PTR [rdi+0x120],rsi
-    0x22842b7: ret
-    */
-    ::xp2::unimplemented(0x22842b0);
+    boosting_tech = GameCore::Definition::reference_index(boostingTechReference);
 }
 
-// XP2 pending 0x2284340
+// Linux XP2 RVA 0x2284340
 void Boost::SetBoostReference(const GameCore::Definition::BoostName * boostReference) {
-    /* XP2 assembly
-    0x2284340: mov    QWORD PTR [rdi+0x128],rsi
-    0x2284347: ret
-    */
-    ::xp2::unimplemented(0x2284340);
+    boost_name = GameCore::Definition::reference_index(boostReference);
 }
 
-// XP2 pending 0x2284370
+// Linux XP2 RVA 0x2284370
 void Boost::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
-    /* XP2 assembly
-    0x2284370: mov    QWORD PTR [rdi+0x130],rsi
-    0x2284377: ret
-    */
-    ::xp2::unimplemented(0x2284370);
+    building = GameCore::Definition::reference_index(buildingReference);
 }
 
-// XP2 pending 0x22843a0
+// Linux XP2 RVA 0x22843a0
 void Boost::SetCivicReference(const GameCore::Definition::Civic * civicReference) {
-    /* XP2 assembly
-    0x22843a0: mov    QWORD PTR [rdi+0x138],rsi
-    0x22843a7: ret
-    */
-    ::xp2::unimplemented(0x22843a0);
+    civic = GameCore::Definition::reference_index(civicReference);
 }
 
-// XP2 pending 0x22843d0
+// Linux XP2 RVA 0x22843d0
 void Boost::SetDistrictReference(const GameCore::Definition::District * districtReference) {
-    /* XP2 assembly
-    0x22843d0: mov    QWORD PTR [rdi+0x140],rsi
-    0x22843d7: ret
-    */
-    ::xp2::unimplemented(0x22843d0);
+    district = GameCore::Definition::reference_index(districtReference);
 }
 
-// XP2 pending 0x2284460
+// Linux XP2 RVA 0x2284460
 void Boost::SetGovernmentTierReference(const GameCore::Definition::GovernmentTier * governmentTierReference) {
-    /* XP2 assembly
-    0x2284460: mov    QWORD PTR [rdi+0x148],rsi
-    0x2284467: ret
-    */
-    ::xp2::unimplemented(0x2284460);
+    government_tier = GameCore::Definition::reference_index(governmentTierReference);
 }
 
-// XP2 pending 0x2284490
+// Linux XP2 RVA 0x2284490
 void Boost::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) {
-    /* XP2 assembly
-    0x2284490: mov    QWORD PTR [rdi+0x150],rsi
-    0x2284497: ret
-    */
-    ::xp2::unimplemented(0x2284490);
+    improvement = GameCore::Definition::reference_index(improvementReference);
 }
 
-// XP2 pending 0x22844c0
+// Linux XP2 RVA 0x22844c0
 void Boost::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
-    /* XP2 assembly
-    0x22844c0: mov    QWORD PTR [rdi+0x158],rsi
-    0x22844c7: ret
-    */
-    ::xp2::unimplemented(0x22844c0);
+    resource = GameCore::Definition::reference_index(resourceReference);
 }
 
-// XP2 pending 0x22844f0
+// Linux XP2 RVA 0x22844f0
 void Boost::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) {
-    /* XP2 assembly
-    0x22844f0: mov    QWORD PTR [rdi+0x160],rsi
-    0x22844f7: ret
-    */
-    ::xp2::unimplemented(0x22844f0);
+    technology = GameCore::Definition::reference_index(technologyReference);
 }
 
-// XP2 pending 0x2284520
+// Linux XP2 RVA 0x2284520
 void Boost::SetUnit1Reference(const GameCore::Definition::Unit * unit1Reference) {
-    /* XP2 assembly
-    0x2284520: mov    QWORD PTR [rdi+0x168],rsi
-    0x2284527: ret
-    */
-    ::xp2::unimplemented(0x2284520);
+    unit1 = GameCore::Definition::reference_index(unit1Reference);
 }
 
-// XP2 pending 0x2284550
+// Linux XP2 RVA 0x2284550
 void Boost::SetUnit2Reference(const GameCore::Definition::Unit * unit2Reference) {
-    /* XP2 assembly
-    0x2284550: mov    QWORD PTR [rdi+0x170],rsi
-    0x2284557: ret
-    */
-    ::xp2::unimplemented(0x2284550);
+    unit2 = GameCore::Definition::reference_index(unit2Reference);
 }
 
-// XP2 pending 0x22afba0
+// Linux XP2 RVA 0x22afba0
 void Boost::SetCollectionIndex(uint32_t index) {
-    /* XP2 assembly
-    0x22afba0: mov    DWORD PTR [rdi+0x14],esi
-    0x22afba3: ret
-    */
-    ::xp2::unimplemented(0x22afba0);
+    collection_index = index;
 }
 
 // Linux XP2 RVA 0x231af20
@@ -2013,85 +1974,49 @@ void Technology::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
-// XP2 pending 0x2321ef0
+// Linux XP2 RVA 0x2321ef0
 void Technology::SetBoostCollectionReference(GameCore::Definition::BoostReferenceCollection && boostCollectionReference) {
-    /* XP2 assembly
-    0x2321ef0: add    rdi,0x78
-    0x2321ef4: jmp    1f89e40 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Boost>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Boost>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2321ef0);
+    boost_refs = GameCore::Definition::reference_indices(boostCollectionReference);
 }
 
-// XP2 pending 0x2321f20
+// Linux XP2 RVA 0x2321f20
 void Technology::SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference) {
-    /* XP2 assembly
-    0x2321f20: add    rdi,0x90
-    0x2321f27: jmp    1e12350 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2321f20);
+    buildings = GameCore::Definition::reference_indices(buildingCollectionReference);
 }
 
-// XP2 pending 0x2321f50
+// Linux XP2 RVA 0x2321f50
 void Technology::SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference) {
-    /* XP2 assembly
-    0x2321f50: add    rdi,0xa8
-    0x2321f57: jmp    1e352f0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::District>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::District>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2321f50);
+    districts = GameCore::Definition::reference_indices(districtCollectionReference);
 }
 
-// XP2 pending 0x2321f80
+// Linux XP2 RVA 0x2321f80
 void Technology::SetEmbarkUnitReference(const GameCore::Definition::Unit * embarkUnitReference) {
-    /* XP2 assembly
-    0x2321f80: mov    QWORD PTR [rdi+0xc0],rsi
-    0x2321f87: ret
-    */
-    ::xp2::unimplemented(0x2321f80);
+    embark_unit_reference = embarkUnitReference;
 }
 
-// XP2 pending 0x2322240
+// Linux XP2 RVA 0x2322240
 void Technology::SetImprovementCollection(GameCore::Definition::ImprovementReferenceCollection && improvementCollection) {
-    /* XP2 assembly
-    0x2322240: add    rdi,0xd0
-    0x2322247: jmp    1ee1400 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2322240);
+    improvements = GameCore::Definition::reference_indices(improvementCollection);
 }
 
-// XP2 pending 0x2322300
+// Linux XP2 RVA 0x2322300
 void Technology::SetImprovementTourismCollection(GameCore::Definition::Improvement_TourismReferenceCollection && improvementTourismCollection) {
-    /* XP2 assembly
-    0x2322300: add    rdi,0xe8
-    0x2322307: jmp    1f74820 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_Tourism>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_Tourism>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2322300);
+    improvement_tourism = GameCore::Definition::reference_indices(improvementTourismCollection);
 }
 
-// XP2 pending 0x2322330
+// Linux XP2 RVA 0x2322330
 void Technology::SetMandatoryObsoleteTechCollection(GameCore::Definition::UnitReferenceCollection && mandatoryObsoleteTechCollection) {
-    /* XP2 assembly
-    0x2322330: add    rdi,0x100
-    0x2322337: jmp    1e52970 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2322330);
+    mandatory_obsolete_units = GameCore::Definition::reference_indices(mandatoryObsoleteTechCollection);
 }
 
-// XP2 pending 0x2322360
+// Linux XP2 RVA 0x2322360
 void Technology::SetObsoleteTechCollection(GameCore::Definition::UnitReferenceCollection && obsoleteTechCollection) {
-    /* XP2 assembly
-    0x2322360: add    rdi,0x118
-    0x2322367: jmp    1e52970 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2322360);
+    obsolete_units = GameCore::Definition::reference_indices(obsoleteTechCollection);
 }
 
-// XP2 pending 0x2322390
+// Linux XP2 RVA 0x2322390
 void Technology::SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection) {
-    /* XP2 assembly
-    0x2322390: add    rdi,0x130
-    0x2322397: jmp    1eeff60 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Policy>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Policy>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2322390);
+    policies = GameCore::Definition::reference_indices(policyCollection);
 }
 
 // XP2 pending 0x2322680
@@ -2103,22 +2028,14 @@ void Technology::SetPrereqTechCollection(GameCore::Definition::TechnologyPrereqR
     ::xp2::unimplemented(0x2322680);
 }
 
-// XP2 pending 0x2322740
+// Linux XP2 RVA 0x2322740
 void Technology::SetProjectCollection(GameCore::Definition::ProjectReferenceCollection && projectCollection) {
-    /* XP2 assembly
-    0x2322740: add    rdi,0x160
-    0x2322747: jmp    1f74000 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2322740);
+    projects = GameCore::Definition::reference_indices(projectCollection);
 }
 
-// XP2 pending 0x2322770
+// Linux XP2 RVA 0x2322770
 void Technology::SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection) {
-    /* XP2 assembly
-    0x2322770: add    rdi,0x178
-    0x2322777: jmp    1e52970 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2322770);
+    units = GameCore::Definition::reference_indices(unitCollection);
 }
 
 } // namespace c6::research

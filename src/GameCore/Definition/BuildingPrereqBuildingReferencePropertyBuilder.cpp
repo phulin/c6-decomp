@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BuildingPrereqBuildingReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BuildingPrereq.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2287470
-const char * BuildingPrereqBuildingReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2287470: lea    rax,[rip+0xbbf832]        # 2e46ca9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x11089>
-    0x2287477: ret
-    */
-    xp2::unimplemented(0x2287470);
+// Linux XP2 RVA 0x2287470
+const char* BuildingPrereqBuildingReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Buildings as T1 "
+           "inner join BuildingPrereqs as T2 on T2.Building = T1.BuildingType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x22874b0
-void BuildingPrereqBuildingReferencePropertyBuilder::AssignProperty(GameCore::Definition::BuildingPrereq * buildingPrereq, const GameCore::Definition::Building * buildingReference) {
-    /* XP2 assembly
-    0x22874b0: jmp    1e3f5a0 <GameCore::Definition::BuildingPrereq::SetBuildingReference(GameCore::Definition::Building const*)@plt>
-    */
-    xp2::unimplemented(0x22874b0);
+// Linux XP2 RVA 0x22874b0
+void BuildingPrereqBuildingReferencePropertyBuilder::AssignProperty(
+    BuildingPrereq* row, const Building* value) {
+    row->SetBuildingReference(value);
 }
 
 } // namespace GameCore::Definition

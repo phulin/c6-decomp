@@ -1,4 +1,1 @@
 #include "GameCore/Definition/EmergencyAlliance_XP2EmergencyReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2290840 EmergencyAlliance_XP2EmergencyReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2290850 EmergencyAlliance_XP2EmergencyReferencePropertyBuilder::AssignProperty

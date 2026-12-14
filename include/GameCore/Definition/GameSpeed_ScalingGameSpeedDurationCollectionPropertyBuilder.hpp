@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder : public CollectionPropertyBuilder<GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder, GameSpeed_DurationReferenceCollection> {
 public:
-    // XP2 declaration 0x2294180
     static const char * GetPropertySql();
-    // XP2 declaration 0x2294230
     static void AssignProperty(GameCore::Definition::GameSpeed_Scaling * gameSpeed_Scaling, GameCore::Definition::GameSpeed_DurationReferenceCollection && gameSpeedDurationCollection);
 };
 

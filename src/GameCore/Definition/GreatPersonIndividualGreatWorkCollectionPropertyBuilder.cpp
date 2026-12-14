@@ -1,22 +1,19 @@
 #include "GameCore/Definition/GreatPersonIndividualGreatWorkCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/great_person_individual.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22960a0
-const char * GreatPersonIndividualGreatWorkCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x22960a0: lea    rax,[rip+0xbb80af]        # 2e4e156 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x18536>
-    0x22960a7: ret
-    */
-    xp2::unimplemented(0x22960a0);
+// Linux XP2 RVA 0x22960a0
+const char* GreatPersonIndividualGreatWorkCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GreatWorks as T1 "
+           "inner join GreatPersonIndividuals as T2 on T2.GreatPersonIndividualType = T1.GreatPersonIndividualType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2296130
-void GreatPersonIndividualGreatWorkCollectionPropertyBuilder::AssignProperty(GameCore::Definition::GreatPersonIndividual * greatPersonIndividual, GameCore::Definition::GreatWorkReferenceCollection && greatWorkCollection) {
-    /* XP2 assembly
-    0x2296130: jmp    1e9fc30 <GameCore::Definition::GreatPersonIndividual::SetGreatWorkCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GreatWork>&&)@plt>
-    */
-    xp2::unimplemented(0x2296130);
+// Linux XP2 RVA 0x2296130
+void GreatPersonIndividualGreatWorkCollectionPropertyBuilder::AssignProperty(
+    GreatPersonIndividual* row, GreatWorkReferenceCollection&& value) {
+    row->SetGreatWorkCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

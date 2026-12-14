@@ -45,6 +45,7 @@ public:
     virtual ~StrategyCondition();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
+    [[nodiscard]] const Strategy* strategy_reference() const { return m_StrategyReference; }
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

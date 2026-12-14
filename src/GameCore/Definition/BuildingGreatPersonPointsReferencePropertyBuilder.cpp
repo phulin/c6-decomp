@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BuildingGreatPersonPointsReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/building.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2284d30
-const char * BuildingGreatPersonPointsReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2284d30: lea    rax,[rip+0xbc1259]        # 2e45f90 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x10370>
-    0x2284d37: ret
-    */
-    xp2::unimplemented(0x2284d30);
+// Linux XP2 RVA 0x2284d30
+const char* BuildingGreatPersonPointsReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Building_GreatPersonPoints as T1 "
+           "inner join Buildings as T2 on T2.BuildingType = T1.BuildingType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2284dc0
-void BuildingGreatPersonPointsReferencePropertyBuilder::AssignProperty(GameCore::Definition::Building * building, GameCore::Definition::Building_GreatPersonPointReferenceCollection && greatPersonPointsReference) {
-    /* XP2 assembly
-    0x2284dc0: jmp    1eed240 <GameCore::Definition::Building::SetGreatPersonPointsReference(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building_GreatPersonPoint>&&)@plt>
-    */
-    xp2::unimplemented(0x2284dc0);
+// Linux XP2 RVA 0x2284dc0
+void BuildingGreatPersonPointsReferencePropertyBuilder::AssignProperty(
+    Building* row, Building_GreatPersonPointReferenceCollection&& value) {
+    row->SetGreatPersonPointsReference(std::move(value));
 }
 
 } // namespace GameCore::Definition

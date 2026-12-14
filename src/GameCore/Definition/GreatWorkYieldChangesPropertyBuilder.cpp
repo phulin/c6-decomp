@@ -1,22 +1,19 @@
 #include "GameCore/Definition/GreatWorkYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/great_work.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2296500
-const char * GreatWorkYieldChangesPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2296500: lea    rax,[rip+0xbb80e6]        # 2e4e5ed <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x189cd>
-    0x2296507: ret
-    */
-    xp2::unimplemented(0x2296500);
+// Linux XP2 RVA 0x2296500
+const char* GreatWorkYieldChangesPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GreatWork_YieldChanges as T1 "
+           "inner join GreatWorks as T2 on T2.GreatWorkType = T1.GreatWorkType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2296590
-void GreatWorkYieldChangesPropertyBuilder::AssignProperty(GameCore::Definition::GreatWork * greatWork, GameCore::Definition::GreatWork_YieldChangeReferenceCollection && yieldChanges) {
-    /* XP2 assembly
-    0x2296590: jmp    1e91490 <GameCore::Definition::GreatWork::SetYieldChanges(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::GreatWork_YieldChange>&&)@plt>
-    */
-    xp2::unimplemented(0x2296590);
+// Linux XP2 RVA 0x2296590
+void GreatWorkYieldChangesPropertyBuilder::AssignProperty(
+    GreatWork* row, GreatWork_YieldChangeReferenceCollection&& value) {
+    row->SetYieldChanges(std::move(value));
 }
 
 } // namespace GameCore::Definition

@@ -270,7 +270,7 @@ public:
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
-    // XP2 declaration 0x23210e0
+    const GameCore::Definition::Era* era_reference{};
     void SetEraReference(const GameCore::Definition::Era * eraReference);
 };
 

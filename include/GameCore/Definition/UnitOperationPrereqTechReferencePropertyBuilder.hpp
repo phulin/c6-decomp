@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class UnitOperationPrereqTechReferencePropertyBuilder : public ScalerPropertyBuilder<UnitOperationPrereqTechReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2324e80
     static const char * GetPropertySql();
-    // XP2 declaration 0x2324e90
     static void AssignProperty(GameCore::Definition::UnitOperation * unitOperation, const GameCore::Definition::Technology * prereqTechReference);
 };
 

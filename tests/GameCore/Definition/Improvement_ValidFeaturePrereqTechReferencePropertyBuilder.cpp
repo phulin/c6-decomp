@@ -1,4 +1,1 @@
 #include "GameCore/Definition/Improvement_ValidFeaturePrereqTechReferencePropertyBuilder.hpp"
-
-// XP2 test 0x2298e20 Improvement_ValidFeaturePrereqTechReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2298e30 Improvement_ValidFeaturePrereqTechReferencePropertyBuilder::AssignProperty

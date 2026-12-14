@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class UnitStrategicResourceReferencePropertyBuilder : public ScalerPropertyBuilder<UnitStrategicResourceReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x23248d0
     static const char * GetPropertySql();
-    // XP2 declaration 0x23248e0
     static void AssignProperty(GameCore::Definition::Unit * unit, const GameCore::Definition::Resource * strategicResourceReference);
 };
 

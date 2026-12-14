@@ -1,4 +1,13 @@
 #include "GameCore/Definition/i_properties.hpp"
+#include "GameCore/Definition/building.hpp"
+#include "GameCore/Definition/district.hpp"
+#include "GameCore/Definition/improvement_tourism.hpp"
+#include "GameCore/Definition/policy.hpp"
+#include "GameCore/Definition/reference_indices.hpp"
+#include "GameCore/Definition/references.hpp"
+#include "GameCore/Definition/starting_civic.hpp"
+#include "GameCore/Definition/unit.hpp"
+#include "c6/influence/influence.hpp"
 #include "c6/Types/vector.hpp"
 #include "GameCore/Utilities/queue.hpp"
 #include "c6/civics/civics.hpp"
@@ -1801,85 +1810,49 @@ void Civic::Destruct() {
     ::xp2::unimplemented(0x22799e0);
 }
 
-// XP2 pending 0x22880e0
+// Linux XP2 RVA 0x22880e0
 void Civic::SetBuildingCollectionReference(GameCore::Definition::BuildingReferenceCollection && buildingCollectionReference) {
-    /* XP2 assembly
-    0x22880e0: add    rdi,0x90
-    0x22880e7: jmp    1e12350 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Building>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22880e0);
+    buildings = GameCore::Definition::reference_indices(buildingCollectionReference);
 }
 
-// XP2 pending 0x2288370
+// Linux XP2 RVA 0x2288370
 void Civic::SetDistrictCollectionReference(GameCore::Definition::DistrictReferenceCollection && districtCollectionReference) {
-    /* XP2 assembly
-    0x2288370: add    rdi,0xa8
-    0x2288377: jmp    1e352f0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::District>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::District>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2288370);
+    districts = GameCore::Definition::reference_indices(districtCollectionReference);
 }
 
-// XP2 pending 0x2288720
+// Linux XP2 RVA 0x2288720
 void Civic::SetGovernmentCollection(GameCore::Definition::GovernmentReferenceCollection && governmentCollection) {
-    /* XP2 assembly
-    0x2288720: add    rdi,0xc8
-    0x2288727: jmp    1eb1990 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Government>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Government>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2288720);
+    governments = GameCore::Definition::reference_indices(governmentCollection);
 }
 
-// XP2 pending 0x2288aa0
+// Linux XP2 RVA 0x2288aa0
 void Civic::SetImprovementTourismCollection(GameCore::Definition::Improvement_TourismReferenceCollection && improvementTourismCollection) {
-    /* XP2 assembly
-    0x2288aa0: add    rdi,0xe0
-    0x2288aa7: jmp    1f74820 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_Tourism>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_Tourism>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2288aa0);
+    improvement_tourism = GameCore::Definition::reference_indices(improvementTourismCollection);
 }
 
-// XP2 pending 0x2288b60
+// Linux XP2 RVA 0x2288b60
 void Civic::SetMandatoryObsoleteCivicCollection(GameCore::Definition::UnitReferenceCollection && mandatoryObsoleteCivicCollection) {
-    /* XP2 assembly
-    0x2288b60: add    rdi,0xf8
-    0x2288b67: jmp    1e52970 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2288b60);
+    mandatory_obsolete_units = GameCore::Definition::reference_indices(mandatoryObsoleteCivicCollection);
 }
 
-// XP2 pending 0x2288b90
+// Linux XP2 RVA 0x2288b90
 void Civic::SetObsoleteCivicCollection(GameCore::Definition::UnitReferenceCollection && obsoleteCivicCollection) {
-    /* XP2 assembly
-    0x2288b90: add    rdi,0x110
-    0x2288b97: jmp    1e52970 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2288b90);
+    obsolete_units = GameCore::Definition::reference_indices(obsoleteCivicCollection);
 }
 
-// XP2 pending 0x2288e20
+// Linux XP2 RVA 0x2288e20
 void Civic::SetPolicyCollection(GameCore::Definition::PolicyReferenceCollection && policyCollection) {
-    /* XP2 assembly
-    0x2288e20: add    rdi,0x128
-    0x2288e27: jmp    1eeff60 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Policy>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Policy>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2288e20);
+    policies = GameCore::Definition::reference_indices(policyCollection);
 }
 
-// XP2 pending 0x2289520
+// Linux XP2 RVA 0x2289520
 void Civic::SetStartingCivicCollection(GameCore::Definition::StartingCivicReferenceCollection && startingCivicCollection) {
-    /* XP2 assembly
-    0x2289520: add    rdi,0x158
-    0x2289527: jmp    1f6dba0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartingCivic>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartingCivic>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2289520);
+    starting_civics = GameCore::Definition::reference_indices(startingCivicCollection);
 }
 
-// XP2 pending 0x22895e0
+// Linux XP2 RVA 0x22895e0
 void Civic::SetUnitCollection(GameCore::Definition::UnitReferenceCollection && unitCollection) {
-    /* XP2 assembly
-    0x22895e0: add    rdi,0x170
-    0x22895e7: jmp    1e52970 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>&&)@plt>
-    */
-    ::xp2::unimplemented(0x22895e0);
+    units = GameCore::Definition::reference_indices(unitCollection);
 }
 
 // Linux XP2 RVA 0x231b270

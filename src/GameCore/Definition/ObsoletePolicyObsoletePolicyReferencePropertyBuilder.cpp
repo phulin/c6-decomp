@@ -1,22 +1,19 @@
 #include "GameCore/Definition/ObsoletePolicyObsoletePolicyReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/obsolete_policy.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x229a660
-const char * ObsoletePolicyObsoletePolicyReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x229a660: lea    rax,[rip+0xbb7a39]        # 2e520a0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1c480>
-    0x229a667: ret
-    */
-    xp2::unimplemented(0x229a660);
+// Linux XP2 RVA 0x229a660
+const char* ObsoletePolicyObsoletePolicyReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Policies as T1 "
+           "inner join ObsoletePolicies as T2 on T2.ObsoletePolicy = T1.PolicyType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x229a6a0
-void ObsoletePolicyObsoletePolicyReferencePropertyBuilder::AssignProperty(GameCore::Definition::ObsoletePolicy * obsoletePolicy, const GameCore::Definition::Policy * obsoletePolicyReference) {
-    /* XP2 assembly
-    0x229a6a0: jmp    1f70bf0 <GameCore::Definition::ObsoletePolicy::SetObsoletePolicyReference(GameCore::Definition::Policy const*)@plt>
-    */
-    xp2::unimplemented(0x229a6a0);
+// Linux XP2 RVA 0x229a6a0
+void ObsoletePolicyObsoletePolicyReferencePropertyBuilder::AssignProperty(
+    ObsoletePolicy* row, const Policy* value) {
+    row->SetObsoletePolicyReference(value);
 }
 
 } // namespace GameCore::Definition

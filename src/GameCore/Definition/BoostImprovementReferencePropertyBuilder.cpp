@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BoostImprovementReferencePropertyBuilder.hpp"
+#include "c6/research/research.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2284470
-const char * BoostImprovementReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2284470: lea    rax,[rip+0xbc13c2]        # 2e45839 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xfc19>
-    0x2284477: ret
-    */
-    xp2::unimplemented(0x2284470);
+// Linux XP2 RVA 0x2284470
+const char* BoostImprovementReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Improvements as T1 "
+           "inner join Boosts as T2 on T2.ImprovementType = T1.ImprovementType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2284480
-void BoostImprovementReferencePropertyBuilder::AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::Improvement * improvementReference) {
-    /* XP2 assembly
-    0x2284480: jmp    1e9ce40 <GameCore::Definition::Boost::SetImprovementReference(GameCore::Definition::Improvement const*)@plt>
-    */
-    xp2::unimplemented(0x2284480);
+// Linux XP2 RVA 0x2284480
+void BoostImprovementReferencePropertyBuilder::AssignProperty(
+    Boost* row, const Improvement* value) {
+    row->SetImprovementReference(value);
 }
 
 } // namespace GameCore::Definition

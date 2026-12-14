@@ -887,19 +887,6 @@ int main() {
 // XP2 test 0x2278cd0 Boost::~Boost
 // XP2 test 0x2278da0 Boost::~Boost
 // XP2 test 0x2284260 Boost::GetDatabaseRowId
-// XP2 test 0x2284280 Boost::SetBoostingCivicReference
-// XP2 test 0x22842b0 Boost::SetBoostingTechReference
-// XP2 test 0x2284340 Boost::SetBoostReference
-// XP2 test 0x2284370 Boost::SetBuildingReference
-// XP2 test 0x22843a0 Boost::SetCivicReference
-// XP2 test 0x22843d0 Boost::SetDistrictReference
-// XP2 test 0x2284460 Boost::SetGovernmentTierReference
-// XP2 test 0x2284490 Boost::SetImprovementReference
-// XP2 test 0x22844c0 Boost::SetResourceReference
-// XP2 test 0x22844f0 Boost::SetTechnologyReference
-// XP2 test 0x2284520 Boost::SetUnit1Reference
-// XP2 test 0x2284550 Boost::SetUnit2Reference
-// XP2 test 0x22afba0 Boost::SetCollectionIndex
 // XP2 test 0x2849c60 Boost::GetGovernmentSlotType
 
 // XP2 test 0x21d6230 Technology::GetEmbarkUnitReference
@@ -913,18 +900,7 @@ int main() {
 // XP2 test 0x21e39f0 Technology::GetName
 // XP2 test 0x2280a80 Technology::~Technology
 // XP2 test 0x2280b60 Technology::~Technology
-// XP2 test 0x2321ef0 Technology::SetBoostCollectionReference
-// XP2 test 0x2321f20 Technology::SetBuildingCollectionReference
-// XP2 test 0x2321f50 Technology::SetDistrictCollectionReference
-// XP2 test 0x2321f80 Technology::SetEmbarkUnitReference
-// XP2 test 0x2322240 Technology::SetImprovementCollection
-// XP2 test 0x2322300 Technology::SetImprovementTourismCollection
-// XP2 test 0x2322330 Technology::SetMandatoryObsoleteTechCollection
-// XP2 test 0x2322360 Technology::SetObsoleteTechCollection
-// XP2 test 0x2322390 Technology::SetPolicyCollection
 // XP2 test 0x2322680 Technology::SetPrereqTechCollection
-// XP2 test 0x2322740 Technology::SetProjectCollection
-// XP2 test 0x2322770 Technology::SetUnitCollection
 
 // XP2 test 0x2a2c630 TechNode::toString
 // XP2 test 0x2a2e620 TechNode::~TechNode

@@ -1,4 +1,1 @@
 #include "GameCore/Definition/GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder.hpp"
-
-// XP2 test 0x22959f0 GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2295a30 GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder::AssignProperty

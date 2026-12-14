@@ -650,13 +650,9 @@ int32_t TieBreaker::GetDatabaseRowId() const {
     ::xp2::unimplemented(0x2320be0);
 }
 
-// XP2 pending 0x2320f30
+// Linux XP2 RVA 0x2320f30
 void TieBreaker::SetCategoryReference(const GameCore::Definition::ScoringCategory * categoryReference) {
-    /* XP2 assembly
-    0x2320f30: mov    QWORD PTR [rdi+0x48],rsi
-    0x2320f34: ret
-    */
-    ::xp2::unimplemented(0x2320f30);
+    category_reference = categoryReference;
 }
 
 } // namespace c6::victory

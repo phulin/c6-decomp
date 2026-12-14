@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class BuildingValidFeaturesPropertyBuilder : public CollectionPropertyBuilder<BuildingValidFeaturesPropertyBuilder, FeatureReferenceCollection> {
 public:
-    // XP2 declaration 0x2286640
     static const char * GetPropertySql();
-    // XP2 declaration 0x2286650
     static void AssignProperty(GameCore::Definition::Building * building, GameCore::Definition::FeatureReferenceCollection && validFeatures);
 };
 

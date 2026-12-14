@@ -1,22 +1,19 @@
 #include "GameCore/Definition/CommemorationTypeMaximumGameEraReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/commemoration_type.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228ba80
-const char * CommemorationTypeMaximumGameEraReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228ba80: lea    rax,[rip+0xbbcdf7]        # 2e4887e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x12c5e>
-    0x228ba87: ret
-    */
-    xp2::unimplemented(0x228ba80);
+// Linux XP2 RVA 0x228ba80
+const char* CommemorationTypeMaximumGameEraReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Eras as T1 "
+           "inner join CommemorationTypes as T2 on T2.MaximumGameEra = T1.EraType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x228ba90
-void CommemorationTypeMaximumGameEraReferencePropertyBuilder::AssignProperty(GameCore::Definition::CommemorationType * commemorationType, const GameCore::Definition::Era * maximumGameEraReference) {
-    /* XP2 assembly
-    0x228ba90: jmp    1e9fec0 <GameCore::Definition::CommemorationType::SetMaximumGameEraReference(GameCore::Definition::Era const*)@plt>
-    */
-    xp2::unimplemented(0x228ba90);
+// Linux XP2 RVA 0x228ba90
+void CommemorationTypeMaximumGameEraReferencePropertyBuilder::AssignProperty(
+    CommemorationType* row, const Era* value) {
+    row->SetMaximumGameEraReference(value);
 }
 
 } // namespace GameCore::Definition

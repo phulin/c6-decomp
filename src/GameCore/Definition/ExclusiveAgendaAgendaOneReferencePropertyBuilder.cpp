@@ -1,22 +1,19 @@
 #include "GameCore/Definition/ExclusiveAgendaAgendaOneReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/ExclusiveAgenda.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2292900
-const char * ExclusiveAgendaAgendaOneReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2292900: lea    rax,[rip+0xbb976f]        # 2e4c076 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x16456>
-    0x2292907: ret
-    */
-    xp2::unimplemented(0x2292900);
+// Linux XP2 RVA 0x2292900
+const char* ExclusiveAgendaAgendaOneReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Agendas as T1 "
+           "inner join ExclusiveAgendas as T2 on T2.AgendaOne = T1.AgendaType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2292940
-void ExclusiveAgendaAgendaOneReferencePropertyBuilder::AssignProperty(GameCore::Definition::ExclusiveAgenda * exclusiveAgenda, const GameCore::Definition::Agenda * agendaOneReference) {
-    /* XP2 assembly
-    0x2292940: jmp    1f227f0 <GameCore::Definition::ExclusiveAgenda::SetAgendaOneReference(GameCore::Definition::Agenda const*)@plt>
-    */
-    xp2::unimplemented(0x2292940);
+// Linux XP2 RVA 0x2292940
+void ExclusiveAgendaAgendaOneReferencePropertyBuilder::AssignProperty(
+    ExclusiveAgenda* row, const Agenda* value) {
+    row->SetAgendaOneReference(value);
 }
 
 } // namespace GameCore::Definition

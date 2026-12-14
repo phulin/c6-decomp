@@ -1,22 +1,19 @@
 #include "GameCore/Definition/StartBiasFeatureFeatureReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasFeature.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2320fa0
-const char * StartBiasFeatureFeatureReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2320fa0: lea    rax,[rip+0xb344ba]        # 2e55461 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1f841>
-    0x2320fa7: ret
-    */
-    xp2::unimplemented(0x2320fa0);
+// Linux XP2 RVA 0x2320fa0
+const char* StartBiasFeatureFeatureReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Features as T1 "
+           "inner join StartBiasFeatures as T2 on T2.FeatureType = T1.FeatureType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2320fb0
-void StartBiasFeatureFeatureReferencePropertyBuilder::AssignProperty(GameCore::Definition::StartBiasFeature * startBiasFeature, const GameCore::Definition::Feature * featureReference) {
-    /* XP2 assembly
-    0x2320fb0: jmp    1eb41d0 <GameCore::Definition::StartBiasFeature::SetFeatureReference(GameCore::Definition::Feature const*)@plt>
-    */
-    xp2::unimplemented(0x2320fb0);
+// Linux XP2 RVA 0x2320fb0
+void StartBiasFeatureFeatureReferencePropertyBuilder::AssignProperty(
+    StartBiasFeature* row, const Feature* value) {
+    row->SetFeatureReference(value);
 }
 
 } // namespace GameCore::Definition

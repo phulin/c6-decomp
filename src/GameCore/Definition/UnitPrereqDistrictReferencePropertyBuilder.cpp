@@ -1,22 +1,19 @@
 #include "GameCore/Definition/UnitPrereqDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/unit.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2324460
-const char * UnitPrereqDistrictReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2324460: lea    rax,[rip+0xb33773]        # 2e57bda <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x21fba>
-    0x2324467: ret
-    */
-    xp2::unimplemented(0x2324460);
+// Linux XP2 RVA 0x2324460
+const char* UnitPrereqDistrictReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Districts as T1 "
+           "inner join Units as T2 on T2.PrereqDistrict = T1.DistrictType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2324470
-void UnitPrereqDistrictReferencePropertyBuilder::AssignProperty(GameCore::Definition::Unit * unit, const GameCore::Definition::District * prereqDistrictReference) {
-    /* XP2 assembly
-    0x2324470: jmp    1fb30f0 <GameCore::Definition::Unit::SetPrereqDistrictReference(GameCore::Definition::District const*)@plt>
-    */
-    xp2::unimplemented(0x2324470);
+// Linux XP2 RVA 0x2324470
+void UnitPrereqDistrictReferencePropertyBuilder::AssignProperty(
+    Unit* row, const District* value) {
+    row->SetPrereqDistrictReference(value);
 }
 
 } // namespace GameCore::Definition

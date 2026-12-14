@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class CommemorationTypeComplimentCollectionPropertyBuilder : public CollectionPropertyBuilder<CommemorationTypeComplimentCollectionPropertyBuilder, ComplimentModifiersReferenceCollection> {
 public:
-    // XP2 declaration 0x228b700
     static const char * GetPropertySql();
-    // XP2 declaration 0x228b790
     static void AssignProperty(GameCore::Definition::CommemorationType * commemorationType, GameCore::Definition::ComplimentModifiersReferenceCollection && complimentCollection);
 };
 

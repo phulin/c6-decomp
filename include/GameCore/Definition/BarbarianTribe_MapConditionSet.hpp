@@ -36,6 +36,7 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     const char * GetTypeName() const;
 
+    [[nodiscard]] const BarbarianTribe* tribe_type_reference() const { return m_TribeTypeReference; }
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

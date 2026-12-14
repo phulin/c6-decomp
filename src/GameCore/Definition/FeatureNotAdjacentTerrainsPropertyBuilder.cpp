@@ -1,22 +1,20 @@
 #include "GameCore/Definition/FeatureNotAdjacentTerrainsPropertyBuilder.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2293140
-const char * FeatureNotAdjacentTerrainsPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2293140: lea    rax,[rip+0xbb93c5]        # 2e4c50c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x168ec>
-    0x2293147: ret
-    */
-    xp2::unimplemented(0x2293140);
+// Linux XP2 RVA 0x2293140
+const char* FeatureNotAdjacentTerrainsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Terrains as T1 "
+           "inner join Feature_NotAdjacentTerrains as T2 on T2.TerrainType = T1.TerrainType "
+           "inner join Features as T3 on T3.FeatureType = T2.FeatureType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2293150
-void FeatureNotAdjacentTerrainsPropertyBuilder::AssignProperty(GameCore::Definition::Feature * feature, GameCore::Definition::TerrainReferenceCollection && notAdjacentTerrains) {
-    /* XP2 assembly
-    0x2293150: jmp    1e43210 <GameCore::Definition::Feature::SetNotAdjacentTerrains(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>&&)@plt>
-    */
-    xp2::unimplemented(0x2293150);
+// Linux XP2 RVA 0x2293150
+void FeatureNotAdjacentTerrainsPropertyBuilder::AssignProperty(
+    Feature* row, TerrainReferenceCollection&& value) {
+    row->SetNotAdjacentTerrains(std::move(value));
 }
 
 } // namespace GameCore::Definition

@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class DiplomaticTriggerRequiredStateCollectionPropertyBuilder : public CollectionPropertyBuilder<DiplomaticTriggerRequiredStateCollectionPropertyBuilder, DiplomaticStateReferenceCollection> {
 public:
-    // XP2 declaration 0x228ca40
     static const char * GetPropertySql();
-    // XP2 declaration 0x228ca80
     static void AssignProperty(GameCore::Definition::DiplomaticTrigger * diplomaticTrigger, GameCore::Definition::DiplomaticStateReferenceCollection && requiredStateCollection);
 };
 

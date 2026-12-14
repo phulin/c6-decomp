@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DistrictCitizenYieldChangesReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/district.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228e020
-const char * DistrictCitizenYieldChangesReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228e020: lea    rax,[rip+0xbbc432]        # 2e4a459 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x14839>
-    0x228e027: ret
-    */
-    xp2::unimplemented(0x228e020);
+// Linux XP2 RVA 0x228e020
+const char* DistrictCitizenYieldChangesReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from District_CitizenYieldChanges as T1 "
+           "inner join Districts as T2 on T2.DistrictType = T1.DistrictType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x228e0b0
-void DistrictCitizenYieldChangesReferencePropertyBuilder::AssignProperty(GameCore::Definition::District * district, GameCore::Definition::District_CitizenYieldChangeReferenceCollection && citizenYieldChangesReference) {
-    /* XP2 assembly
-    0x228e0b0: jmp    1e138b0 <GameCore::Definition::District::SetCitizenYieldChangesReference(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::District_CitizenYieldChange>&&)@plt>
-    */
-    xp2::unimplemented(0x228e0b0);
+// Linux XP2 RVA 0x228e0b0
+void DistrictCitizenYieldChangesReferencePropertyBuilder::AssignProperty(
+    District* row, District_CitizenYieldChangeReferenceCollection&& value) {
+    row->SetCitizenYieldChangesReference(std::move(value));
 }
 
 } // namespace GameCore::Definition

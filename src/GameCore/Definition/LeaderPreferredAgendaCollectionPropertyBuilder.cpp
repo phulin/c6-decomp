@@ -1,22 +1,19 @@
 #include "GameCore/Definition/LeaderPreferredAgendaCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/leader.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2299400
-const char * LeaderPreferredAgendaCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2299400: lea    rax,[rip+0xbb768f]        # 2e50a96 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1ae76>
-    0x2299407: ret
-    */
-    xp2::unimplemented(0x2299400);
+// Linux XP2 RVA 0x2299400
+const char* LeaderPreferredAgendaCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from AgendaPreferredLeaders as T1 "
+           "inner join Leaders as T2 on T2.LeaderType = T1.LeaderType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2299490
-void LeaderPreferredAgendaCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Leader * leader, GameCore::Definition::AgendaPreferredLeaderReferenceCollection && preferredAgendaCollection) {
-    /* XP2 assembly
-    0x2299490: jmp    1f4a830 <GameCore::Definition::Leader::SetPreferredAgendaCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::AgendaPreferredLeader>&&)@plt>
-    */
-    xp2::unimplemented(0x2299490);
+// Linux XP2 RVA 0x2299490
+void LeaderPreferredAgendaCollectionPropertyBuilder::AssignProperty(
+    Leader* row, AgendaPreferredLeaderReferenceCollection&& value) {
+    row->SetPreferredAgendaCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

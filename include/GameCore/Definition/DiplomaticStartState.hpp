@@ -33,6 +33,7 @@ public:
     virtual ~DiplomaticStartState();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
+    [[nodiscard]] const CivilizationLevel* player_civ_level_reference() const { return m_PlayerCivLevelReference; }
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

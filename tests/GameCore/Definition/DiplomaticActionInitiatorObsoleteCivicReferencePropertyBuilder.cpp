@@ -1,4 +1,1 @@
 #include "GameCore/Definition/DiplomaticActionInitiatorObsoleteCivicReferencePropertyBuilder.hpp"
-
-// XP2 test 0x228bbd0 DiplomaticActionInitiatorObsoleteCivicReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x228bc00 DiplomaticActionInitiatorObsoleteCivicReferencePropertyBuilder::AssignProperty

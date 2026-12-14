@@ -209,7 +209,6 @@ int main() {
 // XP2 test 0x2303420 ScoringLineItem::SetCollectionIndex
 // XP2 test 0x2303950 ScoringLineItem::GetTypeHash
 // XP2 test 0x2320be0 ScoringLineItem::GetDatabaseRowId
-// XP2 test 0x2320f30 ScoringLineItem::SetCategoryReference
 
 // XP2 test 0x23c95d0 TeamDominationVictory::~TeamDominationVictory
 

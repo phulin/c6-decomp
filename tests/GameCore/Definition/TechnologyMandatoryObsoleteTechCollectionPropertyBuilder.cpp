@@ -1,4 +1,1 @@
 #include "GameCore/Definition/TechnologyMandatoryObsoleteTechCollectionPropertyBuilder.hpp"
-
-// XP2 test 0x2322310 TechnologyMandatoryObsoleteTechCollectionPropertyBuilder::GetPropertySql
-// XP2 test 0x2322320 TechnologyMandatoryObsoleteTechCollectionPropertyBuilder::AssignProperty

@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class BoostCivicReferencePropertyBuilder : public ScalerPropertyBuilder<BoostCivicReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2284380
     static const char * GetPropertySql();
-    // XP2 declaration 0x2284390
     static void AssignProperty(GameCore::Definition::Boost * boost, const GameCore::Definition::Civic * civicReference);
 };
 

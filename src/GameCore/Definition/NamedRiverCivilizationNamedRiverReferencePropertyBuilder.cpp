@@ -1,22 +1,19 @@
 #include "GameCore/Definition/NamedRiverCivilizationNamedRiverReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/named_river_civilization.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x229a390
-const char * NamedRiverCivilizationNamedRiverReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x229a390: lea    rax,[rip+0xbb792d]        # 2e51cc4 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1c0a4>
-    0x229a397: ret
-    */
-    xp2::unimplemented(0x229a390);
+// Linux XP2 RVA 0x229a390
+const char* NamedRiverCivilizationNamedRiverReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from NamedRivers as T1 "
+           "inner join NamedRiverCivilizations as T2 on T2.NamedRiverType = T1.NamedRiverType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x229a420
-void NamedRiverCivilizationNamedRiverReferencePropertyBuilder::AssignProperty(GameCore::Definition::NamedRiverCivilization * namedRiverCivilization, const GameCore::Definition::NamedRiver * namedRiverReference) {
-    /* XP2 assembly
-    0x229a420: jmp    1e99340 <GameCore::Definition::NamedRiverCivilization::SetNamedRiverReference(GameCore::Definition::NamedRiver const*)@plt>
-    */
-    xp2::unimplemented(0x229a420);
+// Linux XP2 RVA 0x229a420
+void NamedRiverCivilizationNamedRiverReferencePropertyBuilder::AssignProperty(
+    NamedRiverCivilization* row, const NamedRiver* value) {
+    row->SetNamedRiverReference(value);
 }
 
 } // namespace GameCore::Definition

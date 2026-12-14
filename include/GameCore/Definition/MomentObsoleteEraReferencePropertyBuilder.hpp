@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class MomentObsoleteEraReferencePropertyBuilder : public ScalerPropertyBuilder<MomentObsoleteEraReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2299dc0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2299dd0
     static void AssignProperty(GameCore::Definition::Moment * moment, const GameCore::Definition::Era * obsoleteEraReference);
 };
 

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BuildingCityAdjacentTerrainReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/building.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22849e0
-const char * BuildingCityAdjacentTerrainReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x22849e0: lea    rax,[rip+0xbc143c]        # 2e45e23 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x10203>
-    0x22849e7: ret
-    */
-    xp2::unimplemented(0x22849e0);
+// Linux XP2 RVA 0x22849e0
+const char* BuildingCityAdjacentTerrainReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Terrains as T1 "
+           "inner join Buildings as T2 on T2.CityAdjacentTerrain = T1.TerrainType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x22849f0
-void BuildingCityAdjacentTerrainReferencePropertyBuilder::AssignProperty(GameCore::Definition::Building * building, const GameCore::Definition::Terrain * cityAdjacentTerrainReference) {
-    /* XP2 assembly
-    0x22849f0: jmp    1eaad70 <GameCore::Definition::Building::SetCityAdjacentTerrainReference(GameCore::Definition::Terrain const*)@plt>
-    */
-    xp2::unimplemented(0x22849f0);
+// Linux XP2 RVA 0x22849f0
+void BuildingCityAdjacentTerrainReferencePropertyBuilder::AssignProperty(
+    Building* row, const Terrain* value) {
+    row->SetCityAdjacentTerrainReference(value);
 }
 
 } // namespace GameCore::Definition

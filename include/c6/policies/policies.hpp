@@ -106,9 +106,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2293a80
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2293d60
     void SetGameSpeedScalingCollection(GameCore::Definition::GameSpeed_ScalingReferenceCollection && gameSpeedScalingCollection);
-    // XP2 declaration 0x22940e0
     void SetGameSpeedTurnCollection(GameCore::Definition::GameSpeed_TurnReferenceCollection && gameSpeedTurnCollection);
     // XP2 declaration 0x22cddc0
     void SetCollectionIndex(uint32_t index);

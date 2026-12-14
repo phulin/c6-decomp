@@ -4853,8 +4853,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x2281060 TurnPhase::~TurnPhase
 // XP2 test 0x230db30 TurnPhase::SetCollectionIndex
 // XP2 test 0x23237a0 TurnPhase::GetDatabaseRowId
-// XP2 test 0x2323820 TurnPhase::SetActiveSegment
-// XP2 test 0x2323850 TurnPhase::SetInactiveSegment
 
 // XP2 test 0x221a9d0 TurnSegment::SetName
 // XP2 test 0x221aa30 TurnSegment::SetSound

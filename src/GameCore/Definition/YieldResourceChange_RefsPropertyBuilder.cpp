@@ -1,22 +1,19 @@
 #include "GameCore/Definition/YieldResourceChange_RefsPropertyBuilder.hpp"
+#include "GameCore/Definition/yield.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2325870
-const char * YieldResourceChange_RefsPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2325870: lea    rax,[rip+0xb3370c]        # 2e58f83 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x23363>
-    0x2325877: ret
-    */
-    xp2::unimplemented(0x2325870);
+// Linux XP2 RVA 0x2325870
+const char* YieldResourceChange_RefsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Resource_YieldChanges as T1 "
+           "inner join Yields as T2 on T2.YieldType = T1.YieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2325880
-void YieldResourceChange_RefsPropertyBuilder::AssignProperty(GameCore::Definition::Yield * yield, GameCore::Definition::Resource_YieldChangeReferenceCollection && resourceChange_Refs) {
-    /* XP2 assembly
-    0x2325880: jmp    1fa8d20 <GameCore::Definition::Yield::SetResourceChange_Refs(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Resource_YieldChange>&&)@plt>
-    */
-    xp2::unimplemented(0x2325880);
+// Linux XP2 RVA 0x2325880
+void YieldResourceChange_RefsPropertyBuilder::AssignProperty(
+    Yield* row, Resource_YieldChangeReferenceCollection&& value) {
+    row->SetResourceChange_Refs(std::move(value));
 }
 
 } // namespace GameCore::Definition

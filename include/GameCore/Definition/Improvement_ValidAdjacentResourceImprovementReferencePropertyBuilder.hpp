@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class Improvement_ValidAdjacentResourceImprovementReferencePropertyBuilder : public ScalerPropertyBuilder<Improvement_ValidAdjacentResourceImprovementReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2298c40
     static const char * GetPropertySql();
-    // XP2 declaration 0x2298c70
     static void AssignProperty(GameCore::Definition::Improvement_ValidAdjacentResource * improvement_ValidAdjacentResource, const GameCore::Definition::Improvement * improvementReference);
 };
 

@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class UnitPromotionPromotionClassReferencePropertyBuilder : public ScalerPropertyBuilder<UnitPromotionPromotionClassReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2325270
     static const char * GetPropertySql();
-    // XP2 declaration 0x2325280
     static void AssignProperty(GameCore::Definition::UnitPromotion * unitPromotion, const GameCore::Definition::UnitPromotionClass * promotionClassReference);
 };
 

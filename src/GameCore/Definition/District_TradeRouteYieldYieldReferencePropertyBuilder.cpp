@@ -1,22 +1,19 @@
 #include "GameCore/Definition/District_TradeRouteYieldYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/district_trade_route_yield.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228fc80
-const char * District_TradeRouteYieldYieldReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228fc80: lea    rax,[rip+0xbbb760]        # 2e4b3e7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x157c7>
-    0x228fc87: ret
-    */
-    xp2::unimplemented(0x228fc80);
+// Linux XP2 RVA 0x228fc80
+const char* District_TradeRouteYieldYieldReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Yields as T1 "
+           "inner join District_TradeRouteYields as T2 on T2.YieldType = T1.YieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x228fc90
-void District_TradeRouteYieldYieldReferencePropertyBuilder::AssignProperty(GameCore::Definition::District_TradeRouteYield * district_TradeRouteYield, const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x228fc90: jmp    1e178b0 <GameCore::Definition::District_TradeRouteYield::SetYieldReference(GameCore::Definition::Yield const*)@plt>
-    */
-    xp2::unimplemented(0x228fc90);
+// Linux XP2 RVA 0x228fc90
+void District_TradeRouteYieldYieldReferencePropertyBuilder::AssignProperty(
+    District_TradeRouteYield* row, const Yield* value) {
+    row->SetYieldReference(value);
 }
 
 } // namespace GameCore::Definition

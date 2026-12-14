@@ -1,22 +1,20 @@
 #include "GameCore/Definition/NamedLakeLakeCivilizationsPropertyBuilder.hpp"
+#include "GameCore/Definition/named_lake.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x229a000
-const char * NamedLakeLakeCivilizationsPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x229a000: lea    rax,[rip+0xbb76f7]        # 2e516fe <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1bade>
-    0x229a007: ret
-    */
-    xp2::unimplemented(0x229a000);
+// Linux XP2 RVA 0x229a000
+const char* NamedLakeLakeCivilizationsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civilizations as T1 "
+           "inner join NamedLakeCivilizations as T2 on T2.CivilizationType = T1.CivilizationType "
+           "inner join NamedLakes as T3 on T3.NamedLakeType = T2.NamedLakeType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x229a040
-void NamedLakeLakeCivilizationsPropertyBuilder::AssignProperty(GameCore::Definition::NamedLake * namedLake, GameCore::Definition::CivilizationReferenceCollection && lakeCivilizations) {
-    /* XP2 assembly
-    0x229a040: jmp    1eceb60 <GameCore::Definition::NamedLake::SetLakeCivilizations(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Civilization>&&)@plt>
-    */
-    xp2::unimplemented(0x229a040);
+// Linux XP2 RVA 0x229a040
+void NamedLakeLakeCivilizationsPropertyBuilder::AssignProperty(
+    NamedLake* row, CivilizationReferenceCollection&& value) {
+    row->SetLakeCivilizations(std::move(value));
 }
 
 } // namespace GameCore::Definition

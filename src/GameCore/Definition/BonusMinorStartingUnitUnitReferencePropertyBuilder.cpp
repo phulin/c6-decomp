@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BonusMinorStartingUnitUnitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/bonus_minor_starting_unit.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2284200
-const char * BonusMinorStartingUnitUnitReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2284200: lea    rax,[rip+0xbc1196]        # 2e4539d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xf77d>
-    0x2284207: ret
-    */
-    xp2::unimplemented(0x2284200);
+// Linux XP2 RVA 0x2284200
+const char* BonusMinorStartingUnitUnitReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Units as T1 "
+           "inner join BonusMinorStartingUnits as T2 on T2.Unit = T1.UnitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2284210
-void BonusMinorStartingUnitUnitReferencePropertyBuilder::AssignProperty(GameCore::Definition::BonusMinorStartingUnit * bonusMinorStartingUnit, const GameCore::Definition::Unit * unitReference) {
-    /* XP2 assembly
-    0x2284210: jmp    1f99e30 <GameCore::Definition::BonusMinorStartingUnit::SetUnitReference(GameCore::Definition::Unit const*)@plt>
-    */
-    xp2::unimplemented(0x2284210);
+// Linux XP2 RVA 0x2284210
+void BonusMinorStartingUnitUnitReferencePropertyBuilder::AssignProperty(
+    BonusMinorStartingUnit* row, const Unit* value) {
+    row->SetUnitReference(value);
 }
 
 } // namespace GameCore::Definition

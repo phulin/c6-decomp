@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DiplomaticVisibilitySourceTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/diplomatic_visibility_source.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228cd30
-const char * DiplomaticVisibilitySourceTraitReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228cd30: lea    rax,[rip+0xbbd14c]        # 2e49e83 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x14263>
-    0x228cd37: ret
-    */
-    xp2::unimplemented(0x228cd30);
+// Linux XP2 RVA 0x228cd30
+const char* DiplomaticVisibilitySourceTraitReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Traits as T1 "
+           "inner join DiplomaticVisibilitySources as T2 on T2.TraitType = T1.TraitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x228cd40
-void DiplomaticVisibilitySourceTraitReferencePropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticVisibilitySource * diplomaticVisibilitySource, const GameCore::Definition::Trait * traitReference) {
-    /* XP2 assembly
-    0x228cd40: jmp    1f514c0 <GameCore::Definition::DiplomaticVisibilitySource::SetTraitReference(GameCore::Definition::Trait const*)@plt>
-    */
-    xp2::unimplemented(0x228cd40);
+// Linux XP2 RVA 0x228cd40
+void DiplomaticVisibilitySourceTraitReferencePropertyBuilder::AssignProperty(
+    DiplomaticVisibilitySource* row, const Trait* value) {
+    row->SetTraitReference(value);
 }
 
 } // namespace GameCore::Definition

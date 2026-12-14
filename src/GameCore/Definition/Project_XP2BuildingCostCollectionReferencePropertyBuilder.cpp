@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Project_XP2BuildingCostCollectionReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/project_xp2.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x229b9f0
-const char * Project_XP2BuildingCostCollectionReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x229b9f0: lea    rax,[rip+0xbb7723]        # 2e5311a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1d4fa>
-    0x229b9f7: ret
-    */
-    xp2::unimplemented(0x229b9f0);
+// Linux XP2 RVA 0x229b9f0
+const char* Project_XP2BuildingCostCollectionReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Project_BuildingCosts as T1 "
+           "inner join Projects_XP2 as T2 on T2.ProjectType = T1.ProjectType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x229bab0
-void Project_XP2BuildingCostCollectionReferencePropertyBuilder::AssignProperty(GameCore::Definition::Project_XP2 * project_XP2, GameCore::Definition::Project_BuildingCostReferenceCollection && buildingCostCollectionReference) {
-    /* XP2 assembly
-    0x229bab0: jmp    1efb150 <GameCore::Definition::Project_XP2::SetBuildingCostCollectionReference(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Project_BuildingCost>&&)@plt>
-    */
-    xp2::unimplemented(0x229bab0);
+// Linux XP2 RVA 0x229bab0
+void Project_XP2BuildingCostCollectionReferencePropertyBuilder::AssignProperty(
+    Project_XP2* row, Project_BuildingCostReferenceCollection&& value) {
+    row->SetBuildingCostCollectionReference(std::move(value));
 }
 
 } // namespace GameCore::Definition

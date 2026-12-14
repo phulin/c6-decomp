@@ -1,22 +1,19 @@
 #include "GameCore/Definition/GovernorReplaceReplacementGovernorReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/governor_replace.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2295b10
-const char * GovernorReplaceReplacementGovernorReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2295b10: lea    rax,[rip+0xbb7ec0]        # 2e4d9d7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x17db7>
-    0x2295b17: ret
-    */
-    xp2::unimplemented(0x2295b10);
+// Linux XP2 RVA 0x2295b10
+const char* GovernorReplaceReplacementGovernorReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Governors as T1 "
+           "inner join GovernorReplaces as T2 on T2.UniqueGovernorType = T1.GovernorType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2295b20
-void GovernorReplaceReplacementGovernorReferencePropertyBuilder::AssignProperty(GameCore::Definition::GovernorReplace * governorReplace, const GameCore::Definition::Governor * replacementGovernorReference) {
-    /* XP2 assembly
-    0x2295b20: jmp    1f695d0 <GameCore::Definition::GovernorReplace::SetReplacementGovernorReference(GameCore::Definition::Governor const*)@plt>
-    */
-    xp2::unimplemented(0x2295b20);
+// Linux XP2 RVA 0x2295b20
+void GovernorReplaceReplacementGovernorReferencePropertyBuilder::AssignProperty(
+    GovernorReplace* row, const Governor* value) {
+    row->SetReplacementGovernorReference(value);
 }
 
 } // namespace GameCore::Definition

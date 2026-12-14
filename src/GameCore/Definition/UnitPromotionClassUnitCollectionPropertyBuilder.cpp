@@ -1,22 +1,19 @@
 #include "GameCore/Definition/UnitPromotionClassUnitCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/unit_promotion_class.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2325610
-const char * UnitPromotionClassUnitCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2325610: lea    rax,[rip+0xb3322f]        # 2e58846 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x22c26>
-    0x2325617: ret
-    */
-    xp2::unimplemented(0x2325610);
+// Linux XP2 RVA 0x2325610
+const char* UnitPromotionClassUnitCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Units as T1 "
+           "inner join UnitPromotionClasses as T2 on T2.PromotionClassType = T1.PromotionClass "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2325620
-void UnitPromotionClassUnitCollectionPropertyBuilder::AssignProperty(GameCore::Definition::UnitPromotionClass * unitPromotionClass, GameCore::Definition::UnitReferenceCollection && unitCollection) {
-    /* XP2 assembly
-    0x2325620: jmp    1ec0bb0 <GameCore::Definition::UnitPromotionClass::SetUnitCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Unit>&&)@plt>
-    */
-    xp2::unimplemented(0x2325620);
+// Linux XP2 RVA 0x2325620
+void UnitPromotionClassUnitCollectionPropertyBuilder::AssignProperty(
+    UnitPromotionClass* row, UnitReferenceCollection&& value) {
+    row->SetUnitCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/ImprovementBonusYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/improvement.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2297010
-const char * ImprovementBonusYieldChangesPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2297010: lea    rax,[rip+0xbb7e81]        # 2e4ee98 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x19278>
-    0x2297017: ret
-    */
-    xp2::unimplemented(0x2297010);
+// Linux XP2 RVA 0x2297010
+const char* ImprovementBonusYieldChangesPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Improvement_BonusYieldChanges as T1 "
+           "inner join Improvements as T2 on T2.ImprovementType = T1.ImprovementType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x22970a0
-void ImprovementBonusYieldChangesPropertyBuilder::AssignProperty(GameCore::Definition::Improvement * improvement, GameCore::Definition::Improvement_BonusYieldChangeReferenceCollection && bonusYieldChanges) {
-    /* XP2 assembly
-    0x22970a0: jmp    1e05ba0 <GameCore::Definition::Improvement::SetBonusYieldChanges(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Improvement_BonusYieldChange>&&)@plt>
-    */
-    xp2::unimplemented(0x22970a0);
+// Linux XP2 RVA 0x22970a0
+void ImprovementBonusYieldChangesPropertyBuilder::AssignProperty(
+    Improvement* row, Improvement_BonusYieldChangeReferenceCollection&& value) {
+    row->SetBonusYieldChanges(std::move(value));
 }
 
 } // namespace GameCore::Definition

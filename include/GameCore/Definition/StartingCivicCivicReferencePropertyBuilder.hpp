@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class StartingCivicCivicReferencePropertyBuilder : public ScalerPropertyBuilder<StartingCivicCivicReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2321270
     static const char * GetPropertySql();
-    // XP2 declaration 0x2321280
     static void AssignProperty(GameCore::Definition::StartingCivic * startingCivic, const GameCore::Definition::Civic * civicReference);
 };
 

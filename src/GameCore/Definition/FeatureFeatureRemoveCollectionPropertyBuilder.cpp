@@ -2,13 +2,11 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2292dc0
-const char * FeatureFeatureRemoveCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2292dc0: lea    rax,[rip+0xbb96b4]        # 2e4c47b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1685b>
-    0x2292dc7: ret
-    */
-    xp2::unimplemented(0x2292dc0);
+// Linux XP2 RVA 0x2292dc0
+const char* FeatureFeatureRemoveCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Feature_Removes as T1 "
+           "inner join Features as T2 on T2.FeatureType = T1.FeatureType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
 // XP2 pending 0x2292e50

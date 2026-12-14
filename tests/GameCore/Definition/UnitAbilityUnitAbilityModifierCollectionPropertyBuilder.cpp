@@ -1,4 +1,1 @@
 #include "GameCore/Definition/UnitAbilityUnitAbilityModifierCollectionPropertyBuilder.hpp"
-
-// XP2 test 0x2324990 UnitAbilityUnitAbilityModifierCollectionPropertyBuilder::GetPropertySql
-// XP2 test 0x2324a30 UnitAbilityUnitAbilityModifierCollectionPropertyBuilder::AssignProperty

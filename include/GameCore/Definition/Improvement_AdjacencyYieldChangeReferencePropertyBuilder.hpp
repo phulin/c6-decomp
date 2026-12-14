@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class Improvement_AdjacencyYieldChangeReferencePropertyBuilder : public ScalerPropertyBuilder<Improvement_AdjacencyYieldChangeReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x22989e0
     static const char * GetPropertySql();
-    // XP2 declaration 0x2298a10
     static void AssignProperty(GameCore::Definition::Improvement_Adjacency * improvement_Adjacency, const GameCore::Definition::Adjacency_YieldChange * yieldChangeReference);
 };
 

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/PolicySlotReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/policy.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x229ab20
-const char * PolicySlotReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x229ab20: lea    rax,[rip+0xbb7925]        # 2e5244c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1c82c>
-    0x229ab27: ret
-    */
-    xp2::unimplemented(0x229ab20);
+// Linux XP2 RVA 0x229ab20
+const char* PolicySlotReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from GovernmentSlots as T1 "
+           "inner join Policies as T2 on T2.GovernmentSlotType = T1.GovernmentSlotType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x229ab30
-void PolicySlotReferencePropertyBuilder::AssignProperty(GameCore::Definition::Policy * policy, const GameCore::Definition::GovernmentSlot * slotReference) {
-    /* XP2 assembly
-    0x229ab30: jmp    1f96a00 <GameCore::Definition::Policy::SetSlotReference(GameCore::Definition::GovernmentSlot const*)@plt>
-    */
-    xp2::unimplemented(0x229ab30);
+// Linux XP2 RVA 0x229ab30
+void PolicySlotReferencePropertyBuilder::AssignProperty(
+    Policy* row, const GovernmentSlot* value) {
+    row->SetSlotReference(value);
 }
 
 } // namespace GameCore::Definition

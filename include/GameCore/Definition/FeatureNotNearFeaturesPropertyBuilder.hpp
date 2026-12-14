@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class FeatureNotNearFeaturesPropertyBuilder : public CollectionPropertyBuilder<FeatureNotNearFeaturesPropertyBuilder, FeatureReferenceCollection> {
 public:
-    // XP2 declaration 0x2293170
     static const char * GetPropertySql();
-    // XP2 declaration 0x2293180
     static void AssignProperty(GameCore::Definition::Feature * feature, GameCore::Definition::FeatureReferenceCollection && notNearFeatures);
 };
 

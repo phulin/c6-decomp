@@ -33,6 +33,8 @@ public:
     virtual ~AiList();
     void ResolveProperties(Database::IDatabaseQuery1 * db);
 
+    [[nodiscard]] const Difficulty* max_difficulty_reference() const { return m_MaxDifficultyReference; }
+    [[nodiscard]] const Difficulty* min_difficulty_reference() const { return m_MinDifficultyReference; }
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

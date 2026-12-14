@@ -1,22 +1,20 @@
 #include "GameCore/Definition/TerrainClassTerrainsPropertyBuilder.hpp"
+#include "GameCore/Definition/terrain_class.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2323290
-const char * TerrainClassTerrainsPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2323290: lea    rax,[rip+0xb33e62]        # 2e570f9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x214d9>
-    0x2323297: ret
-    */
-    xp2::unimplemented(0x2323290);
+// Linux XP2 RVA 0x2323290
+const char* TerrainClassTerrainsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Terrains as T1 "
+           "inner join TerrainClass_Terrains as T2 on T2.TerrainType = T1.TerrainType "
+           "inner join TerrainClasses as T3 on T3.TerrainClassType = T2.TerrainClassType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x23232a0
-void TerrainClassTerrainsPropertyBuilder::AssignProperty(GameCore::Definition::TerrainClass * terrainClass, GameCore::Definition::TerrainReferenceCollection && terrains) {
-    /* XP2 assembly
-    0x23232a0: jmp    1f7b060 <GameCore::Definition::TerrainClass::SetTerrains(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>&&)@plt>
-    */
-    xp2::unimplemented(0x23232a0);
+// Linux XP2 RVA 0x23232a0
+void TerrainClassTerrainsPropertyBuilder::AssignProperty(
+    TerrainClass* row, TerrainReferenceCollection&& value) {
+    row->SetTerrains(std::move(value));
 }
 
 } // namespace GameCore::Definition

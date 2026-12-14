@@ -1,22 +1,19 @@
 #include "GameCore/Definition/BarbarianTribe_MapConditionMapConditionSetTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2283bf0
-const char * BarbarianTribe_MapConditionMapConditionSetTypeReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2283bf0: lea    rax,[rip+0xbc13bd]        # 2e44fb4 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xf394>
-    0x2283bf7: ret
-    */
-    xp2::unimplemented(0x2283bf0);
+// Linux XP2 RVA 0x2283bf0
+const char* BarbarianTribe_MapConditionMapConditionSetTypeReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from BarbarianTribe_MapConditionSets as T1 "
+           "inner join BarbarianTribe_MapConditions as T2 on T2.MapConditionSetType = T1.MapConditionSetType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2283c80
-void BarbarianTribe_MapConditionMapConditionSetTypeReferencePropertyBuilder::AssignProperty(GameCore::Definition::BarbarianTribe_MapCondition * barbarianTribe_MapCondition, const GameCore::Definition::BarbarianTribe_MapConditionSet * mapConditionSetTypeReference) {
-    /* XP2 assembly
-    0x2283c80: jmp    1e97f80 <GameCore::Definition::BarbarianTribe_MapCondition::SetMapConditionSetTypeReference(GameCore::Definition::BarbarianTribe_MapConditionSet const*)@plt>
-    */
-    xp2::unimplemented(0x2283c80);
+// Linux XP2 RVA 0x2283c80
+void BarbarianTribe_MapConditionMapConditionSetTypeReferencePropertyBuilder::AssignProperty(
+    BarbarianTribe_MapCondition* row, const BarbarianTribe_MapConditionSet* value) {
+    row->SetMapConditionSetTypeReference(value);
 }
 
 } // namespace GameCore::Definition

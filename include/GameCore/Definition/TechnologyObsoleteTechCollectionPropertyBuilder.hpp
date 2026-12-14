@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class TechnologyObsoleteTechCollectionPropertyBuilder : public CollectionPropertyBuilder<TechnologyObsoleteTechCollectionPropertyBuilder, UnitReferenceCollection> {
 public:
-    // XP2 declaration 0x2322340
     static const char * GetPropertySql();
-    // XP2 declaration 0x2322350
     static void AssignProperty(GameCore::Definition::Technology * technology, GameCore::Definition::UnitReferenceCollection && obsoleteTechCollection);
 };
 

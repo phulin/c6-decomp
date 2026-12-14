@@ -1,4 +1,1 @@
 #include "GameCore/Definition/Resource_ConsumptionTechnologyReferencePropertyBuilder.hpp"
-
-// XP2 test 0x23204f0 Resource_ConsumptionTechnologyReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2320500 Resource_ConsumptionTechnologyReferencePropertyBuilder::AssignProperty

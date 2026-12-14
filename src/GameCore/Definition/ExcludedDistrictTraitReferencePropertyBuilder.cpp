@@ -1,22 +1,19 @@
 #include "GameCore/Definition/ExcludedDistrictTraitReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/excluded_district.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2292850
-const char * ExcludedDistrictTraitReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2292850: lea    rax,[rip+0xbb96ec]        # 2e4bf43 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x16323>
-    0x2292857: ret
-    */
-    xp2::unimplemented(0x2292850);
+// Linux XP2 RVA 0x2292850
+const char* ExcludedDistrictTraitReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Traits as T1 "
+           "inner join ExcludedDistricts as T2 on T2.TraitType = T1.TraitType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2292880
-void ExcludedDistrictTraitReferencePropertyBuilder::AssignProperty(GameCore::Definition::ExcludedDistrict * excludedDistrict, const GameCore::Definition::Trait * traitReference) {
-    /* XP2 assembly
-    0x2292880: jmp    1f92420 <GameCore::Definition::ExcludedDistrict::SetTraitReference(GameCore::Definition::Trait const*)@plt>
-    */
-    xp2::unimplemented(0x2292880);
+// Linux XP2 RVA 0x2292880
+void ExcludedDistrictTraitReferencePropertyBuilder::AssignProperty(
+    ExcludedDistrict* row, const Trait* value) {
+    row->SetTraitReference(value);
 }
 
 } // namespace GameCore::Definition

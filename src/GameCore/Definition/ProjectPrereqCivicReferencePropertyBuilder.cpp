@@ -1,22 +1,19 @@
 #include "GameCore/Definition/ProjectPrereqCivicReferencePropertyBuilder.hpp"
+#include "c6/growth.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x229b300
-const char * ProjectPrereqCivicReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x229b300: lea    rax,[rip+0xbb743f]        # 2e52746 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1cb26>
-    0x229b307: ret
-    */
-    xp2::unimplemented(0x229b300);
+// Linux XP2 RVA 0x229b300
+const char* ProjectPrereqCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join Projects as T2 on T2.PrereqCivic = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x229b310
-void ProjectPrereqCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::Project * project, const GameCore::Definition::Civic * prereqCivicReference) {
-    /* XP2 assembly
-    0x229b310: jmp    1ee4660 <GameCore::Definition::Project::SetPrereqCivicReference(GameCore::Definition::Civic const*)@plt>
-    */
-    xp2::unimplemented(0x229b310);
+// Linux XP2 RVA 0x229b310
+void ProjectPrereqCivicReferencePropertyBuilder::AssignProperty(
+    Project* row, const Civic* value) {
+    row->SetPrereqCivicReference(value);
 }
 
 } // namespace GameCore::Definition

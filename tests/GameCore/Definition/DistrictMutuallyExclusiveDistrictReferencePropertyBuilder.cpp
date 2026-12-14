@@ -1,4 +1,1 @@
 #include "GameCore/Definition/DistrictMutuallyExclusiveDistrictReferencePropertyBuilder.hpp"
-
-// XP2 test 0x228eaa0 DistrictMutuallyExclusiveDistrictReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x228eb30 DistrictMutuallyExclusiveDistrictReferencePropertyBuilder::AssignProperty

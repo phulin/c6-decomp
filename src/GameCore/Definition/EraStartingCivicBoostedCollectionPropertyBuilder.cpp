@@ -1,22 +1,19 @@
 #include "GameCore/Definition/EraStartingCivicBoostedCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/era.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22916a0
-const char * EraStartingCivicBoostedCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x22916a0: lea    rax,[rip+0xbba4eb]        # 2e4bb92 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x15f72>
-    0x22916a7: ret
-    */
-    xp2::unimplemented(0x22916a0);
+// Linux XP2 RVA 0x22916a0
+const char* EraStartingCivicBoostedCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from StartingBoostedCivics as T1 "
+           "inner join Eras as T2 on T2.EraType = T1.Era "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2291730
-void EraStartingCivicBoostedCollectionPropertyBuilder::AssignProperty(GameCore::Definition::Era * era, GameCore::Definition::StartingBoostedCivicReferenceCollection && startingCivicBoostedCollection) {
-    /* XP2 assembly
-    0x2291730: jmp    1fa46b0 <GameCore::Definition::Era::SetStartingCivicBoostedCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartingBoostedCivic>&&)@plt>
-    */
-    xp2::unimplemented(0x2291730);
+// Linux XP2 RVA 0x2291730
+void EraStartingCivicBoostedCollectionPropertyBuilder::AssignProperty(
+    Era* row, StartingBoostedCivicReferenceCollection&& value) {
+    row->SetStartingCivicBoostedCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

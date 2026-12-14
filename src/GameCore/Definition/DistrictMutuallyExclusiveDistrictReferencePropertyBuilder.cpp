@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DistrictMutuallyExclusiveDistrictReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/district.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228eaa0
-const char * DistrictMutuallyExclusiveDistrictReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228eaa0: lea    rax,[rip+0xbbbb88]        # 2e4a62f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x14a0f>
-    0x228eaa7: ret
-    */
-    xp2::unimplemented(0x228eaa0);
+// Linux XP2 RVA 0x228eaa0
+const char* DistrictMutuallyExclusiveDistrictReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from MutuallyExclusiveDistricts as T1 "
+           "inner join Districts as T2 on T2.DistrictType = T1.District "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x228eb30
-void DistrictMutuallyExclusiveDistrictReferencePropertyBuilder::AssignProperty(GameCore::Definition::District * district, GameCore::Definition::MutuallyExclusiveDistrictReferenceCollection && mutuallyExclusiveDistrictReference) {
-    /* XP2 assembly
-    0x228eb30: jmp    1ec6090 <GameCore::Definition::District::SetMutuallyExclusiveDistrictReference(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::MutuallyExclusiveDistrict>&&)@plt>
-    */
-    xp2::unimplemented(0x228eb30);
+// Linux XP2 RVA 0x228eb30
+void DistrictMutuallyExclusiveDistrictReferencePropertyBuilder::AssignProperty(
+    District* row, MutuallyExclusiveDistrictReferenceCollection&& value) {
+    row->SetMutuallyExclusiveDistrictReference(std::move(value));
 }
 
 } // namespace GameCore::Definition

@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Improvement_BonusYieldChangePrereqCivicReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/improvement_bonus_yield_change.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2298a80
-const char * Improvement_BonusYieldChangePrereqCivicReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2298a80: lea    rax,[rip+0xbb6edb]        # 2e4f962 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x19d42>
-    0x2298a87: ret
-    */
-    xp2::unimplemented(0x2298a80);
+// Linux XP2 RVA 0x2298a80
+const char* Improvement_BonusYieldChangePrereqCivicReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civics as T1 "
+           "inner join Improvement_BonusYieldChanges as T2 on T2.PrereqCivic = T1.CivicType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2298a90
-void Improvement_BonusYieldChangePrereqCivicReferencePropertyBuilder::AssignProperty(GameCore::Definition::Improvement_BonusYieldChange * improvement_BonusYieldChange, const GameCore::Definition::Civic * prereqCivicReference) {
-    /* XP2 assembly
-    0x2298a90: jmp    1f3c810 <GameCore::Definition::Improvement_BonusYieldChange::SetPrereqCivicReference(GameCore::Definition::Civic const*)@plt>
-    */
-    xp2::unimplemented(0x2298a90);
+// Linux XP2 RVA 0x2298a90
+void Improvement_BonusYieldChangePrereqCivicReferencePropertyBuilder::AssignProperty(
+    Improvement_BonusYieldChange* row, const Civic* value) {
+    row->SetPrereqCivicReference(value);
 }
 
 } // namespace GameCore::Definition

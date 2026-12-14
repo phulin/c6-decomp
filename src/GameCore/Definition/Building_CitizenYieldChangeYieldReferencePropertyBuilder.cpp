@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Building_CitizenYieldChangeYieldReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/building_citizen_yield_change.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2287580
-const char * Building_CitizenYieldChangeYieldReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2287580: lea    rax,[rip+0xbbf9a3]        # 2e46f2a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1130a>
-    0x2287587: ret
-    */
-    xp2::unimplemented(0x2287580);
+// Linux XP2 RVA 0x2287580
+const char* Building_CitizenYieldChangeYieldReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Yields as T1 "
+           "inner join Building_CitizenYieldChanges as T2 on T2.YieldType = T1.YieldType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x22875b0
-void Building_CitizenYieldChangeYieldReferencePropertyBuilder::AssignProperty(GameCore::Definition::Building_CitizenYieldChange * building_CitizenYieldChange, const GameCore::Definition::Yield * yieldReference) {
-    /* XP2 assembly
-    0x22875b0: jmp    1f118c0 <GameCore::Definition::Building_CitizenYieldChange::SetYieldReference(GameCore::Definition::Yield const*)@plt>
-    */
-    xp2::unimplemented(0x22875b0);
+// Linux XP2 RVA 0x22875b0
+void Building_CitizenYieldChangeYieldReferencePropertyBuilder::AssignProperty(
+    Building_CitizenYieldChange* row, const Yield* value) {
+    row->SetYieldReference(value);
 }
 
 } // namespace GameCore::Definition

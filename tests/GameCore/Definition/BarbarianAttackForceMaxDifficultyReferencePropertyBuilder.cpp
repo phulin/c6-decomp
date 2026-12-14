@@ -1,4 +1,1 @@
 #include "GameCore/Definition/BarbarianAttackForceMaxDifficultyReferencePropertyBuilder.hpp"
-
-// XP2 test 0x22832e0 BarbarianAttackForceMaxDifficultyReferencePropertyBuilder::GetPropertySql
-// XP2 test 0x2283320 BarbarianAttackForceMaxDifficultyReferencePropertyBuilder::AssignProperty

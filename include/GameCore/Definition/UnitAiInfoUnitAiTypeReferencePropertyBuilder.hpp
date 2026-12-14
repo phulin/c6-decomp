@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class UnitAiInfoUnitAiTypeReferencePropertyBuilder : public ScalerPropertyBuilder<UnitAiInfoUnitAiTypeReferencePropertyBuilder> {
 public:
-    // XP2 declaration 0x2324d20
     static const char * GetPropertySql();
-    // XP2 declaration 0x2324d80
     static void AssignProperty(GameCore::Definition::UnitAiInfo * unitAiInfo, const GameCore::Definition::UnitAiType * unitAiTypeReference);
 };
 

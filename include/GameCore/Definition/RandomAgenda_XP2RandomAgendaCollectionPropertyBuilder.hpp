@@ -7,9 +7,7 @@ namespace GameCore::Definition {
 
 class RandomAgenda_XP2RandomAgendaCollectionPropertyBuilder : public CollectionPropertyBuilder<RandomAgenda_XP2RandomAgendaCollectionPropertyBuilder, RandomAgendaReferenceCollection> {
 public:
-    // XP2 declaration 0x229c790
     static const char * GetPropertySql();
-    // XP2 declaration 0x229c7a0
     static void AssignProperty(GameCore::Definition::RandomAgenda_XP2 * randomAgenda_XP2, GameCore::Definition::RandomAgendaReferenceCollection && randomAgendaCollection);
 };
 

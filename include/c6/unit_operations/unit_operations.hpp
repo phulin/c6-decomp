@@ -129,11 +129,10 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x2324e50
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2324e70
+    const GameCore::Definition::Civic* prereq_civic_reference{};
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x2324ea0
+    const GameCore::Definition::Technology* prereq_tech_reference{};
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x2324ed0
     void SetTargetDistrictReference(const GameCore::Definition::District * targetDistrictReference);
     // XP2 declaration 0x295c910
     const char * GetDescription() const;

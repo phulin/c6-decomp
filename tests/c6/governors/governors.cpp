@@ -923,8 +923,6 @@ int main() {
 // XP2 test 0x227c760 Governor::~Governor
 // XP2 test 0x227c7d0 Governor::~Governor
 // XP2 test 0x2294f30 Governor::GetDatabaseRowId
-// XP2 test 0x2295210 Governor::SetPromotionCollection
-// XP2 test 0x2295590 Governor::SetSecretSocietyCollection
 // XP2 test 0x22d4070 Governor::SetCollectionIndex
 // XP2 test 0x295d3d0 Governor::GetName
 

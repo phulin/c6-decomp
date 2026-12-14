@@ -1,22 +1,19 @@
 #include "GameCore/Definition/TurnPhaseInactiveSegmentPropertyBuilder.hpp"
+#include "c6/turn.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2323830
-const char * TurnPhaseInactiveSegmentPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2323830: lea    rax,[rip+0xb33ca3]        # 2e574da <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x218ba>
-    0x2323837: ret
-    */
-    xp2::unimplemented(0x2323830);
+// Linux XP2 RVA 0x2323830
+const char* TurnPhaseInactiveSegmentPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from TurnSegments as T1 "
+           "inner join TurnPhases as T2 on T2.InactiveSegmentType = T1.TurnSegmentType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2323840
-void TurnPhaseInactiveSegmentPropertyBuilder::AssignProperty(GameCore::Definition::TurnPhase * turnPhase, const GameCore::Definition::TurnSegment * inactiveSegment) {
-    /* XP2 assembly
-    0x2323840: jmp    1e75ca0 <GameCore::Definition::TurnPhase::SetInactiveSegment(GameCore::Definition::TurnSegment const*)@plt>
-    */
-    xp2::unimplemented(0x2323840);
+// Linux XP2 RVA 0x2323840
+void TurnPhaseInactiveSegmentPropertyBuilder::AssignProperty(
+    TurnPhase* row, const TurnSegment* value) {
+    row->SetInactiveSegment(value);
 }
 
 } // namespace GameCore::Definition

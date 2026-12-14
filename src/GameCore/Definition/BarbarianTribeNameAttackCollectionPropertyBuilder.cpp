@@ -1,22 +1,20 @@
 #include "GameCore/Definition/BarbarianTribeNameAttackCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/barbarian_tribe_name.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2283b20
-const char * BarbarianTribeNameAttackCollectionPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2283b20: lea    rax,[rip+0xbc12f2]        # 2e44e19 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xf1f9>
-    0x2283b27: ret
-    */
-    xp2::unimplemented(0x2283b20);
+// Linux XP2 RVA 0x2283b20
+const char* BarbarianTribeNameAttackCollectionPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from BarbarianAttackForces as T1 "
+           "inner join BarbarianTribeForces as T2 on T2.AttackForceType = T1.AttackForceType "
+           "inner join BarbarianTribeNames as T3 on T3.TribeNameType = T2.SpecificTribeType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2283b50
-void BarbarianTribeNameAttackCollectionPropertyBuilder::AssignProperty(GameCore::Definition::BarbarianTribeName * barbarianTribeName, GameCore::Definition::BarbarianAttackForceReferenceCollection && attackCollection) {
-    /* XP2 assembly
-    0x2283b50: jmp    1e07120 <GameCore::Definition::BarbarianTribeName::SetAttackCollection(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::BarbarianAttackForce>&&)@plt>
-    */
-    xp2::unimplemented(0x2283b50);
+// Linux XP2 RVA 0x2283b50
+void BarbarianTribeNameAttackCollectionPropertyBuilder::AssignProperty(
+    BarbarianTribeName* row, BarbarianAttackForceReferenceCollection&& value) {
+    row->SetAttackCollection(std::move(value));
 }
 
 } // namespace GameCore::Definition

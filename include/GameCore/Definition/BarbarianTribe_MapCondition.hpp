@@ -46,6 +46,7 @@ public:
     const char * GetFeatureType() const;
     const char * GetResourceType() const;
 
+    [[nodiscard]] const BarbarianTribe_MapConditionSet* map_condition_set_type_reference() const { return m_MapConditionSetTypeReference; }
 private:
     // Offsets refer to Linux XP2. The simulator uses standard library value types.
     std::int32_t m_DatabaseRowId;  // 0x10

@@ -1,5 +1,6 @@
 #include "c6/initialization/starting_grants.hpp"
 #include "GameCore/Definition/i_properties.hpp"
+#include "GameCore/Definition/references.hpp"
 #include "c6/builder/builder_operations.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/fortify/fortify.hpp"
@@ -1191,22 +1192,14 @@ int32_t Route::GetDatabaseRowId() const {
     ::xp2::unimplemented(0x23205f0);
 }
 
-// XP2 pending 0x2320610
+// Linux XP2 RVA 0x2320610
 void Route::SetPrereqEraReference(const GameCore::Definition::Era * prereqEraReference) {
-    /* XP2 assembly
-    0x2320610: mov    QWORD PTR [rdi+0x58],rsi
-    0x2320614: ret
-    */
-    ::xp2::unimplemented(0x2320610);
+    prerequisite_era = prereqEraReference;
 }
 
-// XP2 pending 0x2320900
+// Linux XP2 RVA 0x2320900
 void Route::SetValidBuildUnits(GameCore::Definition::Route_ValidBuildUnitReferenceCollection && validBuildUnits) {
-    /* XP2 assembly
-    0x2320900: add    rdi,0x60
-    0x2320904: jmp    1f176c0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Route_ValidBuildUnit>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Route_ValidBuildUnit>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2320900);
+    valid_build_units = std::move(validBuildUnits);
 }
 
 // XP2 pending 0x295bdd0
@@ -1346,22 +1339,14 @@ int32_t RouteCost::GetDatabaseRowId() const {
     ::xp2::unimplemented(0x23209b0);
 }
 
-// XP2 pending 0x23209d0
+// Linux XP2 RVA 0x23209d0
 void RouteCost::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
-    /* XP2 assembly
-    0x23209d0: mov    QWORD PTR [rdi+0x30],rsi
-    0x23209d4: ret
-    */
-    ::xp2::unimplemented(0x23209d0);
+    resource_reference = resourceReference;
 }
 
-// XP2 pending 0x2320a50
+// Linux XP2 RVA 0x2320a50
 void RouteCost::SetRouteReference(const GameCore::Definition::Route * routeReference) {
-    /* XP2 assembly
-    0x2320a50: mov    QWORD PTR [rdi+0x38],rsi
-    0x2320a54: ret
-    */
-    ::xp2::unimplemented(0x2320a50);
+    route_reference = routeReference;
 }
 
 } // namespace c6::builder
@@ -1539,22 +1524,14 @@ int32_t RouteXP2::GetDatabaseRowId() const {
     ::xp2::unimplemented(0x2320ad0);
 }
 
-// XP2 pending 0x2320af0
+// Linux XP2 RVA 0x2320af0
 void RouteXP2::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
-    /* XP2 assembly
-    0x2320af0: mov    QWORD PTR [rdi+0x40],rsi
-    0x2320af4: ret
-    */
-    ::xp2::unimplemented(0x2320af0);
+    prerequisite_tech = prereqTechReference;
 }
 
-// XP2 pending 0x2320b20
+// Linux XP2 RVA 0x2320b20
 void RouteXP2::SetRouteReference(const GameCore::Definition::Route * routeReference) {
-    /* XP2 assembly
-    0x2320b20: mov    QWORD PTR [rdi+0x48],rsi
-    0x2320b24: ret
-    */
-    ::xp2::unimplemented(0x2320b20);
+    route_reference = routeReference;
 }
 
 } // namespace c6::builder

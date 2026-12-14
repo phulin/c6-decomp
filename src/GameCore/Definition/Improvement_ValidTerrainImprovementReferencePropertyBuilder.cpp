@@ -1,22 +1,19 @@
 #include "GameCore/Definition/Improvement_ValidTerrainImprovementReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/improvement_valid_terrain.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2298ed0
-const char * Improvement_ValidTerrainImprovementReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2298ed0: lea    rax,[rip+0xbb766e]        # 2e50545 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1a925>
-    0x2298ed7: ret
-    */
-    xp2::unimplemented(0x2298ed0);
+// Linux XP2 RVA 0x2298ed0
+const char* Improvement_ValidTerrainImprovementReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Improvements as T1 "
+           "inner join Improvement_ValidTerrains as T2 on T2.ImprovementType = T1.ImprovementType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2298f10
-void Improvement_ValidTerrainImprovementReferencePropertyBuilder::AssignProperty(GameCore::Definition::Improvement_ValidTerrain * improvement_ValidTerrain, const GameCore::Definition::Improvement * improvementReference) {
-    /* XP2 assembly
-    0x2298f10: jmp    1f10e80 <GameCore::Definition::Improvement_ValidTerrain::SetImprovementReference(GameCore::Definition::Improvement const*)@plt>
-    */
-    xp2::unimplemented(0x2298f10);
+// Linux XP2 RVA 0x2298f10
+void Improvement_ValidTerrainImprovementReferencePropertyBuilder::AssignProperty(
+    Improvement_ValidTerrain* row, const Improvement* value) {
+    row->SetImprovementReference(value);
 }
 
 } // namespace GameCore::Definition

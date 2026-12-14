@@ -1,22 +1,19 @@
 #include "GameCore/Definition/DistrictAdjacencyAppealYieldChangesPropertyBuilder.hpp"
+#include "GameCore/Definition/district.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228d1e0
-const char * DistrictAdjacencyAppealYieldChangesPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228d1e0: lea    rax,[rip+0xbbcf6a]        # 2e4a151 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x14531>
-    0x228d1e7: ret
-    */
-    xp2::unimplemented(0x228d1e0);
+// Linux XP2 RVA 0x228d1e0
+const char* DistrictAdjacencyAppealYieldChangesPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Adjacent_AppealYieldChanges as T1 "
+           "inner join Districts as T2 on T2.DistrictType = T1.DistrictType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x228d290
-void DistrictAdjacencyAppealYieldChangesPropertyBuilder::AssignProperty(GameCore::Definition::District * district, GameCore::Definition::Adjacent_AppealYieldChangeReferenceCollection && adjacencyAppealYieldChanges) {
-    /* XP2 assembly
-    0x228d290: jmp    1e8cc10 <GameCore::Definition::District::SetAdjacencyAppealYieldChanges(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Adjacent_AppealYieldChange>&&)@plt>
-    */
-    xp2::unimplemented(0x228d290);
+// Linux XP2 RVA 0x228d290
+void DistrictAdjacencyAppealYieldChangesPropertyBuilder::AssignProperty(
+    District* row, Adjacent_AppealYieldChangeReferenceCollection&& value) {
+    row->SetAdjacencyAppealYieldChanges(std::move(value));
 }
 
 } // namespace GameCore::Definition

@@ -168,9 +168,8 @@ public:
     void Destruct();
     // XP2 declaration 0x2287b70
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x2287b90
+    const GameCore::Definition::Building* building_reference{};
     void SetBuildingReference(const GameCore::Definition::Building * buildingReference);
-    // XP2 declaration 0x2287bc0
     void SetResourceTypeConvertedToPowerReference(const GameCore::Definition::Resource * resourceTypeConvertedToPowerReference);
     // XP2 declaration 0x22b2920
     void SetCollectionIndex(uint32_t index);
@@ -423,25 +422,16 @@ public:
     // XP2 declaration 0x227eac0
     // XP2 declaration 0x227eba0
     void Destruct();
-    // XP2 declaration 0x229aee0
+    GameCore::Definition::ProjectPrereqReferenceCollection antecedant_project_collection_reference{};
     void SetAntecedantProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && antecedantProjectCollectionReference);
-    // XP2 declaration 0x229b260
     void SetGreatPersonPointsReference(GameCore::Definition::Project_GreatPersonPointReferenceCollection && greatPersonPointsReference);
-    // XP2 declaration 0x229b320
     void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
-    // XP2 declaration 0x229b350
     void SetPrereqDistrictReference(const GameCore::Definition::District * prereqDistrictReference);
-    // XP2 declaration 0x229b380
     void SetPrereqProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && prereqProjectCollectionReference);
-    // XP2 declaration 0x229b3b0
     void SetPrereqResourceReference(const GameCore::Definition::Resource * prereqResourceReference);
-    // XP2 declaration 0x229b3e0
     void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
-    // XP2 declaration 0x229b410
     void SetRequiredBuildingReference(const GameCore::Definition::Building * requiredBuildingReference);
-    // XP2 declaration 0x229b440
     void SetVisualBuildingReference(const GameCore::Definition::Building * visualBuildingReference);
-    // XP2 declaration 0x229b730
     void SetYieldConversionsCollectionReference(GameCore::Definition::Project_YieldConversionReferenceCollection && yieldConversionsCollectionReference);
     // XP2 declaration 0x22f1150
     void SetCollectionIndex(uint32_t index);

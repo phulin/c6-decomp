@@ -1,22 +1,20 @@
 #include "GameCore/Definition/DiplomaticActionValidStatesPropertyBuilder.hpp"
+#include "GameCore/Definition/diplomatic_action.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x228bce0
-const char * DiplomaticActionValidStatesPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x228bce0: lea    rax,[rip+0xbbd279]        # 2e48f60 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x13340>
-    0x228bce7: ret
-    */
-    xp2::unimplemented(0x228bce0);
+// Linux XP2 RVA 0x228bce0
+const char* DiplomaticActionValidStatesPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from DiplomaticStates as T1 "
+           "inner join DiplomaticStateActions as T2 on T2.StateType = T1.StateType "
+           "inner join DiplomaticActions as T3 on T3.DiplomaticActionType = T2.DiplomaticActionType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x228bd70
-void DiplomaticActionValidStatesPropertyBuilder::AssignProperty(GameCore::Definition::DiplomaticAction * diplomaticAction, GameCore::Definition::DiplomaticStateReferenceCollection && validStates) {
-    /* XP2 assembly
-    0x228bd70: jmp    1e70670 <GameCore::Definition::DiplomaticAction::SetValidStates(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticState>&&)@plt>
-    */
-    xp2::unimplemented(0x228bd70);
+// Linux XP2 RVA 0x228bd70
+void DiplomaticActionValidStatesPropertyBuilder::AssignProperty(
+    DiplomaticAction* row, DiplomaticStateReferenceCollection&& value) {
+    row->SetValidStates(std::move(value));
 }
 
 } // namespace GameCore::Definition

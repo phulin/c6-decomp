@@ -1,4 +1,5 @@
 #include "GameCore/Definition/i_properties.hpp"
+#include "GameCore/Definition/references.hpp"
 #include "c6/influence/influence.hpp"
 
 #include <algorithm>
@@ -756,40 +757,24 @@ int32_t Government::GetDatabaseRowId() const {
     ::xp2::unimplemented(0x22884e0);
 }
 
-// XP2 pending 0x2294ca0
+// Linux XP2 RVA 0x2294ca0
 void Government::SetGovernmentSlotsReference(GameCore::Definition::Government_SlotCountReferenceCollection && governmentSlotsReference) {
-    /* XP2 assembly
-    0x2294ca0: add    rdi,0x90
-    0x2294ca7: jmp    1e41c80 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Government_SlotCount>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Government_SlotCount>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2294ca0);
+    slots = std::move(governmentSlotsReference);
 }
 
-// XP2 pending 0x2294d60
+// Linux XP2 RVA 0x2294d60
 void Government::SetPolicyToUnlockReference(const GameCore::Definition::Policy * policyToUnlockReference) {
-    /* XP2 assembly
-    0x2294d60: mov    QWORD PTR [rdi+0xa8],rsi
-    0x2294d67: ret
-    */
-    ::xp2::unimplemented(0x2294d60);
+    unlock = policyToUnlockReference;
 }
 
-// XP2 pending 0x2294d90
+// Linux XP2 RVA 0x2294d90
 void Government::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
-    /* XP2 assembly
-    0x2294d90: mov    QWORD PTR [rdi+0xb0],rsi
-    0x2294d97: ret
-    */
-    ::xp2::unimplemented(0x2294d90);
+    prerequisite = prereqCivicReference;
 }
 
-// XP2 pending 0x2294dc0
+// Linux XP2 RVA 0x2294dc0
 void Government::SetStartingGovernmentCollection(GameCore::Definition::StartingGovernmentReferenceCollection && startingGovernmentCollection) {
-    /* XP2 assembly
-    0x2294dc0: add    rdi,0xb8
-    0x2294dc7: jmp    1ed1bb0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartingGovernment>::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::StartingGovernment>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2294dc0);
+    starting_government_collection = std::move(startingGovernmentCollection);
 }
 
 // XP2 pending 0x22d14d0

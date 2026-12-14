@@ -1,22 +1,19 @@
 #include "GameCore/Definition/StartBiasTerrainCivilizationReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/StartBiasTerrain.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2321060
-const char * StartBiasTerrainCivilizationReferencePropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2321060: lea    rax,[rip+0xb34687]        # 2e556ee <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1face>
-    0x2321067: ret
-    */
-    xp2::unimplemented(0x2321060);
+// Linux XP2 RVA 0x2321060
+const char* StartBiasTerrainCivilizationReferencePropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Civilizations as T1 "
+           "inner join StartBiasTerrains as T2 on T2.CivilizationType = T1.CivilizationType "
+           "where T2.rowid = ? ORDER BY T1.rowid ASC LIMIT 1";
 }
 
-// XP2 pending 0x2321070
-void StartBiasTerrainCivilizationReferencePropertyBuilder::AssignProperty(GameCore::Definition::StartBiasTerrain * startBiasTerrain, const GameCore::Definition::Civilization * civilizationReference) {
-    /* XP2 assembly
-    0x2321070: jmp    1e2e960 <GameCore::Definition::StartBiasTerrain::SetCivilizationReference(GameCore::Definition::Civilization const*)@plt>
-    */
-    xp2::unimplemented(0x2321070);
+// Linux XP2 RVA 0x2321070
+void StartBiasTerrainCivilizationReferencePropertyBuilder::AssignProperty(
+    StartBiasTerrain* row, const Civilization* value) {
+    row->SetCivilizationReference(value);
 }
 
 } // namespace GameCore::Definition

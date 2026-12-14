@@ -1,22 +1,20 @@
 #include "GameCore/Definition/FeatureAdjacentTerrainsPropertyBuilder.hpp"
+#include "c6/plot_yield/plot_yield.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2292a10
-const char * FeatureAdjacentTerrainsPropertyBuilder::GetPropertySql() {
-    /* XP2 assembly
-    0x2292a10: lea    rax,[rip+0xbb98f5]        # 2e4c30c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x166ec>
-    0x2292a17: ret
-    */
-    xp2::unimplemented(0x2292a10);
+// Linux XP2 RVA 0x2292a10
+const char* FeatureAdjacentTerrainsPropertyBuilder::GetPropertySql() {
+    return "SELECT T1.rowid from Terrains as T1 "
+           "inner join Feature_AdjacentTerrains as T2 on T2.TerrainType = T1.TerrainType "
+           "inner join Features as T3 on T3.FeatureType = T2.FeatureType "
+           "where T3.rowid = ? ORDER BY T1.rowid ASC";
 }
 
-// XP2 pending 0x2292a20
-void FeatureAdjacentTerrainsPropertyBuilder::AssignProperty(GameCore::Definition::Feature * feature, GameCore::Definition::TerrainReferenceCollection && adjacentTerrains) {
-    /* XP2 assembly
-    0x2292a20: jmp    1e410e0 <GameCore::Definition::Feature::SetAdjacentTerrains(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Terrain>&&)@plt>
-    */
-    xp2::unimplemented(0x2292a20);
+// Linux XP2 RVA 0x2292a20
+void FeatureAdjacentTerrainsPropertyBuilder::AssignProperty(
+    Feature* row, TerrainReferenceCollection&& value) {
+    row->SetAdjacentTerrains(std::move(value));
 }
 
 } // namespace GameCore::Definition
