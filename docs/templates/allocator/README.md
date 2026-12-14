@@ -40,7 +40,7 @@ the indexes and function records after checking any evidence changes.
   deallocation instruction streams, diagnostic literal, PLT targets and
   jump-slot relocations. Compile and compare a call for each of the 47
   observed element widths with the corresponding decoded platform call.
-  The [standalone host](../../../src/GameEffects/Memory/Allocator.cpp) uses
+  The [standalone host](../../../src/Platform/Allocator.cpp) uses
   the system heap, ignores diagnostic metadata and throws on allocation
   failure. XP2 platform heap failure behavior is outside this module.
 * The remaining 35 element constructions and 13 destructions have distinct

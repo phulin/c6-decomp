@@ -1,13 +1,10 @@
 #pragma once
 
+#include "Platform/Allocator.hpp"
+
 #include <cstddef>
 #include <memory>
 #include <utility>
-
-namespace Platform {
-void* Malloc(std::size_t bytes, const char* file, int line, int pool, int tag);
-void Free(void* ptr) noexcept;
-}
 
 namespace GameEffects::Memory {
 
