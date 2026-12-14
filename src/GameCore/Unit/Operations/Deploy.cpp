@@ -57,7 +57,7 @@ const CaptureDistrict* FindDistrict(const ImprovementCapture& owner, Hash id) {
 }
 
 // Linux XP2 RVA 0x2c15810
-const GameCore::Unit::Instance* World::GetUnit(Initialization::Occupant key) const {
+const GameCore::Unit::Instance* World::GetUnit(GameCore::Player::ComponentID key) const {
     if (key.owner == -1 || key.id == UINT32_MAX) return nullptr;
     auto& players = transport.terrain.builder.game.grants.players;
     const auto it = players.find(key.owner);

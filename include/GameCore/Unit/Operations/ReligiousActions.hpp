@@ -13,7 +13,6 @@ namespace Simulation::ReligiousActions {
 
 namespace ops = SkipTurn;
 namespace cmd = UnitCommands;
-using Initialization::Occupant;
 
 using Initialization::Id;
 using Initialization::Hash;
@@ -130,7 +129,7 @@ namespace Simulation::ReligiousActions {
 
 struct Notice {
     static constexpr Hash type = 0x3f11d594;
-    Occupant victim, actor;
+    GameCore::Player::ComponentID victim, actor;
     PlotCoord location;
 };
 
@@ -164,7 +163,7 @@ struct ReligiousHeal final : BaseHandler {
     static Simulation::SkipTurn::Request MakeRequest(const Simulation::SkipTurn::Context&);
     static std::unique_ptr<ReligiousHeal> Create(Simulation::ReligiousActions::Rules&);
     static bool Register(Simulation::UnitOperations::Registry&, Simulation::ReligiousActions::Rules&);
-    [[nodiscard]] std::vector<Simulation::Initialization::Occupant> GetHealTargets(const Manager&) const;
+    [[nodiscard]] std::vector<GameCore::Player::ComponentID> GetHealTargets(const Manager&) const;
     bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const override;
     void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
 

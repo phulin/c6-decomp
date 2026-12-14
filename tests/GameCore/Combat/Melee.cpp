@@ -131,7 +131,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects 
             processor.players[owner].valid = processor.players[owner].alive = true;
             placement.players[owner] = {&f->player, true, true, owner, true};
             f->context.map = &grid;
-            grants.occupants.AddUnit({owner, f->unit.id}, f->turn.location, 0, grid);
+            grants.occupants.AddUnit({std::int16_t(owner), 1, f->unit.id}, f->turn.location, 0, grid);
             ++grants.layer_zero_counts[grid.GetPlotIndex(f->turn.location)];
         }
         vision.Initialize(44, 26, true, false);
@@ -180,10 +180,10 @@ struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects 
         q.renewal_zoc = q.slowed_by_zoc = [](auto, auto) { return false; };
         auto& effects = moves.ordinary;
         effects.remove = [&](auto& m, auto p) {
-            grants.occupants.RemoveUnit({m.unit.owner, m.context.unit_id}, p, 0);
+            grants.occupants.RemoveUnit({std::int16_t(m.unit.owner), 1, m.context.unit_id}, p, 0);
         };
         effects.add = [&](auto& m, auto p) {
-            grants.occupants.AddUnit({m.unit.owner, m.context.unit_id}, p, 0, grid);
+            grants.occupants.AddUnit({std::int16_t(m.unit.owner), 1, m.context.unit_id}, p, 0, grid);
         };
         effects.report_move = [&](auto& m, auto) { reports.push_back(m.context.unit_id); };
         effects.update_sight = effects.improvement_moved = [](auto&, auto) {};
@@ -239,7 +239,7 @@ struct Siege : Fixture, CityEndEffects {
     bool raze = false;
 
     Siege() : Fixture(invader, approach, center) {
-        grants.occupants.RemoveUnit({enemy, defender}, center, 0);
+        grants.occupants.RemoveUnit({std::int16_t(enemy), 1, defender}, center, 0);
         config.slots[0].level = config.slots[1].level = Initialization::major;
         game.lists.majors = game.lists.alive = game.lists.ever_alive = {0, 1};
         game.players[0].era = 2;
@@ -474,12 +474,12 @@ void adjacent_walls() {
         throw std::runtime_error("ineligible occupant reached support lookup");
     };
     auto& map = f.grants.occupants;
-    map.AddUnit({0, 789}, approach, 0, f.grid);
-    map.AddUnit({enemy, defender}, approach, 0, f.grid);
-    map.AddUnit({0, 4}, approach, 0, f.grid);
-    map.AddUnit({0, 3}, approach, 0, f.grid);
-    map.AddUnit({0, 5}, approach, 8, f.grid);
-    map.AddUnit({0, 6}, east, 0, f.grid);
+    map.AddUnit({0, 1, 789}, approach, 0, f.grid);
+    map.AddUnit({std::int16_t(enemy), 1, defender}, approach, 0, f.grid);
+    map.AddUnit({0, 1, 4}, approach, 0, f.grid);
+    map.AddUnit({0, 1, 3}, approach, 0, f.grid);
+    map.AddUnit({0, 1, 5}, approach, 8, f.grid);
+    map.AddUnit({0, 1, 6}, east, 0, f.grid);
     std::vector<Hash> visits;
     const auto visit = [&](const Actor* u) {
         visits.push_back(u->xp.state.unit.id);
@@ -523,8 +523,8 @@ void adjacent_walls() {
     check(w.BypassSupport(&provider, UINT32_MAX) && w.MeleeSupport(&provider, UINT32_MAX) &&
           w.CanBypassOuterDefenses(d, a) && w.CanMeleeAttackOuterDefenses(d, a),
           "general support works without a class reference");
-    map.RemoveUnit({0, 5}, approach, 8);
-    map.AddUnit({0, 5}, center, 8, f.grid);
+    map.RemoveUnit({0, 1, 5}, approach, 8);
+    map.AddUnit({0, 1, 5}, center, 8, f.grid);
     check(!w.CanBypassOuterDefenses(d, a) && !w.CanMeleeAttackOuterDefenses(d, a) &&
           f.gameplay.calls == 604, "center is excluded and queries consume no draws");
 }
@@ -760,10 +760,10 @@ void garrisons() {
         const auto id = fighter->unit.id;
         const Id layer = id == 4 ? 1 : id == 3 ? 3 : 0;
         fighter->move.layer = fighter->unit.layer = layer;
-        f.grants.occupants.AddUnit({1, id}, center, layer, f.grid);
+        f.grants.occupants.AddUnit({1, 1, id}, center, layer, f.grid);
     }
-    f.grants.occupants.AddUnit({enemy, defender}, center, 0, f.grid);
-    f.grants.occupants.AddUnit({1, 81}, center, 0, f.grid);
+    f.grants.occupants.AddUnit({std::int16_t(enemy), 1, defender}, center, 0, f.grid);
+    f.grants.occupants.AddUnit({1, 1, 81}, center, 0, f.grid);
     two.move.religious_strength = 40;
     two.move.religion = 9;
     f.combat_world.actor = [&](const Unit& u) -> Actor& {
@@ -1123,7 +1123,7 @@ void selection() {
     check(GetDefenderCount(p, to, -1, true, layers) == 1 && !GetDefenderCount(p, to, -1, false, layers),
           "optional religious count");
     d.combat = 20;
-    f.grants.occupants.AddUnit({0, attacker}, to, 3, f.grid);
+    f.grants.occupants.AddUnit({0, 1, attacker}, to, 3, f.grid);
     check(GetDefenderCount(p, to, enemy, false, layers) == 2, "no owner filter across layers");
     f.d.orders.operations.delayed_death = true;
     check(GetDefenderCount(p, to, 0, true, layers) == 1 &&
@@ -1156,15 +1156,15 @@ struct Theology : Fixture {
             mover.religion = unit.owner == 0 ? 1 : 2;
             mover.layer = unit.layer = 3;
             const auto location = unit.operations.location;
-            grants.occupants.RemoveUnit({unit.owner, unit.id}, location, 0);
+            grants.occupants.RemoveUnit({std::int16_t(unit.owner), 1, unit.id}, location, 0);
             --grants.layer_zero_counts[grid.GetPlotIndex(location)];
-            grants.occupants.AddUnit({unit.owner, unit.id}, location, 3, grid);
+            grants.occupants.AddUnit({std::int16_t(unit.owner), 1, unit.id}, location, 3, grid);
         }
         moves.ordinary.remove = [&](auto& m, auto location) {
-            grants.occupants.RemoveUnit({m.unit.owner, m.context.unit_id}, location, 3);
+            grants.occupants.RemoveUnit({std::int16_t(m.unit.owner), 1, m.context.unit_id}, location, 3);
         };
         moves.ordinary.add = [&](auto& m, auto location) {
-            grants.occupants.AddUnit({m.unit.owner, m.context.unit_id}, location, 3, grid);
+            grants.occupants.AddUnit({std::int16_t(m.unit.owner), 1, m.context.unit_id}, location, 3, grid);
         };
         religions.religions.Edit() = {{1, 0, from}, {2, enemy, to}};
         city.city.population = 3;
@@ -1219,8 +1219,8 @@ void religious_bonuses() {
     flank.religion = 1;
     support.owner = 0;
     support.religion = 2;
-    f.grants.occupants.AddUnit({enemy, 99}, from, 3, f.grid);
-    f.grants.occupants.AddUnit({0, 98}, from, 3, f.grid);
+    f.grants.occupants.AddUnit({std::int16_t(enemy), 1, 99}, from, 3, f.grid);
+    f.grants.occupants.AddUnit({0, 1, 98}, from, 3, f.grid);
     f.a.unit.health.flanking_percent = 33;
     f.d.unit.health.support_percent = -33;
     check(GetReligiousFlankingBonus(placement, f.a.actor, plot) == 680 &&
@@ -1230,7 +1230,7 @@ void religious_bonuses() {
     check(f.combat_world.GenerateReligiousUnitVsUnitCombatResults(r, nullptr) &&
           r.attack.strength.modifier_q8 == 15 * 256 && r.defense.strength.modifier_q8 == 10 * 256,
           "territory, city terrain, support, flank, player and AsInt storage");
-    f.grants.occupants.AddUnit({0, attacker}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({0, 1, attacker}, to, 0, f.grid);
     check(rules.GetReligiousTerrainBonus(placement, plot, layers) == 40, "first positive strength in layer order");
     f.a.move.religion = -1;
     check(rules.GetReligiousTerrainBonus(placement, plot, layers) == 12, "empty religion skips to next layer");
@@ -1270,7 +1270,7 @@ void religious_generation() {
     f.a.unit.health.damage = 90;
     f.d.unit.health.damage = 70;
     f.d.unit.health.max_damage = 80;
-    f.grants.occupants.AddUnit({0, attacker}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({0, 1, attacker}, to, 0, f.grid);
     check(world.GenerateCombatResults(r, nullptr) && r.attack.final_damage_to == 99 &&
           r.attack.damage_to == 9 && r.defense.final_damage_to == 100 && !r.advances,
           "excess tie preserves attacker, second religious unit blocks advance");
@@ -1415,7 +1415,7 @@ void generation() {
           RangedOperations::CalculateExperienceEarned(r, false, true) == 4, "melee XP base and kill");
     f.d.unit.health.damage = 90;
     w.layers = {0, 3};
-    f.grants.occupants.AddUnit({0, attacker}, to, 3, f.grid);
+    f.grants.occupants.AddUnit({0, 1, attacker}, to, 3, f.grid);
     check(w.GenerateMeleeCombatResults(&r, &f.gameplay) && r.defense.final_damage_to >= 100 &&
           !r.GetAttackerAdvances() && r.attack.xp == 5 && r.defense.xp == 4 && f.gameplay.calls == 603,
           "second layer blocks advance and both XP roles use the defender kill flag");
@@ -1449,7 +1449,7 @@ void live_generation() {
     auto& owner = f.grants.State(0);
     Fighter flanker{owner, 0, 2, {17, 12}, f.promotions, f};
     flanker.unit.levied = true;
-    f.grants.occupants.AddUnit({0, 2}, {17, 12}, 0, f.grid);
+    f.grants.occupants.AddUnit({0, 1, 2}, {17, 12}, 0, f.grid);
     f.a.unit.health.combat_adjacency = true;
     f.a.unit.health.per_adjacent_levy = 1;
     GameEffects::CombatProposals proposals;
@@ -1598,7 +1598,7 @@ void stacked_captures() {
     escort.move.combat = 0;
     escort.move.religious_strength = 20;
     escort.move.religion = 42;
-    f.grants.occupants.AddUnit({enemy, 99}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({std::int16_t(enemy), 1, 99}, to, 0, f.grid);
     f.combat_world.actor = [&](const Unit& u) -> Actor& {
         if (&u == &escort.move) return escort.actor;
         return &u == &f.a.move ? f.a.actor : f.d.actor;
@@ -1917,8 +1917,8 @@ void forced_retreat() {
     spy.unit.type = 1;
     f.grants.types.resize(2);
     f.grants.types[1].spy = true;
-    f.grants.occupants.AddUnit({enemy, 98}, to, 0, f.grid);
-    f.grants.occupants.AddUnit({enemy, 99}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({std::int16_t(enemy), 1, 98}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({std::int16_t(enemy), 1, 99}, to, 0, f.grid);
     w.actor = [&](const Unit& u) -> Actor& {
         if (&u == &victim.move) return victim.actor;
         if (&u == &spy.move) return spy.actor;
@@ -1981,7 +1981,7 @@ void retreat_placement() {
     f.grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{}; };
     w.AwardPostCombatEffects(r);
     check(order == std::vector<Hash>{attacker, defender, 10, 11} && f.d.unit.operations.location == destination &&
-          f.grants.occupants.GetUnits(to, 0).empty() && f.grants.occupants.GetUnits(destination, 0).size() == 1 &&
+          f.grants.occupants.GetUnits(to).empty() && f.grants.occupants.GetUnits(destination).size() == 1 &&
           !f.d.unit.operations.needs_movement_completion && f.a.unit.operations.location == from,
           "retreat visits all four slots, invalid destinations stay put");
 }

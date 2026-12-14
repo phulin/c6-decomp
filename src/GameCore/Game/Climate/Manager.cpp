@@ -873,8 +873,8 @@ void Manager::SubmergeTile(Simulation::Climate::Int plot) {
             continue;
         }
         auto& grants = world->build.game.grants;
-        const auto occupants = grants.occupants.GetUnits(p.location, layer);
-        const std::vector<Simulation::Initialization::Occupant> snapshot(occupants.begin(), occupants.end());
+        const auto& occupants = grants.occupants.GetUnits(p.location, layer);
+        const std::vector<GameCore::Player::ComponentID> snapshot(occupants.begin(), occupants.end());
         for (auto key : snapshot) {
             auto& player = grants.players.at(key.owner);
             if (auto* unit = player.FindByID(key.id)) Simulation::Climate::displace(effects, grants, *unit);

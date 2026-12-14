@@ -98,7 +98,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         grants.InitializeUnit(unit());
         grants.CreateFormation(unit());
         unit().operations.location = home;
-        grants.occupants.AddUnit({0, actor}, home, 0, map);
+        grants.occupants.AddUnit({0, 1, actor}, home, 0, map);
         grants.layer_zero_counts[source.index] = 1;
         cities.plots.resize(map.GetPlotCount());
         defs.terrains = {{0x3000}, {0x3001, true}};
@@ -998,7 +998,7 @@ void adjacency() {
     f.build.tiles[f.target.index].mountain = true;
     const Hash other = actor + 1;
     f.roster().units.emplace(other, GameCore::Unit::Instance{0, 1, other});
-    f.grants.occupants.AddUnit({0, other}, next, 0, f.map);
+    f.grants.occupants.AddUnit({0, 1, other}, next, 0, f.map);
     f.adjacent.city_id = city_id;
     f.cities.players[0].cities.try_emplace(city_id, WorkerCityID{0, city_id}, f.roster().religion);
     auto& city = f.cities.players[0].cities.at(city_id);

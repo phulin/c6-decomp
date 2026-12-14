@@ -117,7 +117,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         if (civilian) u.health.formation_class = Combat::FormationClass::civilian;
         u.operations.location = map.GetPlotXY(10);
         u.operations.queue.emplace_back(3, 1, 0, -1);
-        grants.occupants.AddUnit({owner, id}, u.operations.location, 0, map);
+        grants.occupants.AddUnit({std::int16_t(owner), 1, id}, u.operations.location, 0, map);
         ++grants.layer_zero_counts[10];
         auto& moving = player.movement.units[id];
         moving.domain = domain;

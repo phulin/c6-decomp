@@ -277,13 +277,13 @@ void front_results() {
     state.pillaged = true;
     f.tile.fallout = true;
     auto& units = f.grants.occupants;
-    units.AddUnit({2,1}, f.p->location, 1, f.map);
-    units.AddUnit({1,2}, f.p->location, 0, f.map);
+    units.AddUnit({2, 1, 1}, f.p->location, 1, f.map);
+    units.AddUnit({1, 1, 2}, f.p->location, 0, f.map);
     f.sites.at_war = [](int owner, int unit) { return owner == 0 && unit == 2; };
     out = {};
     check(work.IsComplete(&district) && queue.CanZoneFront(1, plot, &out) && out.contaminated &&
           out.resumed && !out.occupied, "fallout and enemy on another layer");
-    units.AddUnit({2,3}, f.p->location, 0, f.map);
+    units.AddUnit({2, 1, 3}, f.p->location, 0, f.map);
     out = {};
     check(!queue.CanZoneFront(1, plot, &out) && out.occupied && !out.blocked &&
           !out.contaminated && !out.resumed, "enemy on layer zero precedes fallout");

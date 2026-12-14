@@ -451,8 +451,8 @@ void CheckCreationBindings() {
     // A recycled ID in the map resolves to the current unit in that slot.
     work.occupied_by_enemy = {};
     work.districts = {&f.first};
-    f.grants.occupants.RemoveUnit({0, unit->id}, east, 0);
-    f.grants.occupants.AddUnit({0, unit->id + 65536}, east, 0, f.map);
+    f.grants.occupants.RemoveUnit({0, 1, unit->id}, east, 0);
+    f.grants.occupants.AddUnit({0, 1, unit->id + 65536}, east, 0, f.map);
     Check(f.Create()->operations.location == center, "resident lookup resolves the low word");
     auto& def = f.defs[scout];
     def.tracks_religion = true;

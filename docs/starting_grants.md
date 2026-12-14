@@ -271,9 +271,22 @@ of their product for index bounds. Absent cells represent null pointers.
 Standalone placement can supply map dimensions when both container
 dimensions are still zero. The tests cover empty, wrapped and small grids.
 
-Default counts use the first allocated layer. Default unit lists resolve
-layer ID zero. The tests create layer 8 first to distinguish these paths.
-A layer ID of −1 searches across layers for membership, while an explicit
-count for that ID returns zero. The Linux XP2 Map::UnitContainer and
-Map::UnitLayer symbols and instructions at `0x2a4ddc0` through `0x2a4ef80`
-supply the layer behavior.
+Each [unit container](functions/map_unit_container.tsv) owns its ordered
+layer entries, sparse grids and a shared pool of cells. The pool uses host
+allocation for its blocks. Each cell stores full player component IDs in
+insertion order, with eight inline slots. A unit list refers to the live
+cell until its last unit is removed, the cell is cleared or its layer is
+destroyed. Missing cells share the container's empty vector. A copy
+replays occupied cells through insertion into independent grids, skipping
+duplicates and rebuilding allocation counts.
+
+Default counts use the first layer. Default lists resolve layer ID zero.
+Membership and removal use −1 to search all layers. Removal reports the
+last matching layer. An explicit count treats −1 as an ordinary unsigned
+layer ID, while a list lookup by that ID always returns the empty vector.
+The host also returns zero for a default count before any layers exist.
+
+[Container checks](../tests/GameCore/Map/UnitContainer.cpp) cover layer
+order, pool reuse and copy lifetime. The registered-position check in
+[Unit Manager](../tests/GameCore/Unit/Manager.cpp) follows registration,
+movement, removal and map reinitialization.

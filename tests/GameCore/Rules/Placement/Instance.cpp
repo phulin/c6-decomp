@@ -91,7 +91,7 @@ void lifecycle() {
     def.hash = 0x10001;
     check(rules.GetDefaultMapLayer(g, def.hash) == 3 && !rules.GetDefaultMapLayer(g, &land),
           "loaded religious tag and ordinary definition");
-    g.occupants.AddUnit({1, 100}, center, 0, f.map);
+    g.occupants.AddUnit({1, 1, 100}, center, 0, f.map);
     ++g.layer_zero_counts[index];
     rules.last_read_version = 1;
     rules.InitializePostLoad();
@@ -102,7 +102,7 @@ void lifecycle() {
           second.GetLocationLayer(g.occupants) == 3 && f.moving(second).layer == 3 && first.layer == 3 &&
           g.occupants.GetUnitCount(center, 0) == 2 && g.layer_zero_counts[index] == 2 &&
           g.occupants.GetUnits(center, 3)[0].id == first.id, "migrate layer zero snapshot in order");
-    check(rules.ChangeUnitLayer({0, first.id}, center, 3, 0) &&
+    check(rules.ChangeUnitLayer({0, 1, first.id}, center, 3, 0) &&
           !first.GetLocationLayer(g.occupants) && g.layer_zero_counts[index] == 3, "return to zero");
     check(g.InitUnit(1, apostle, center)->layer == 3, "new placement uses the same rule");
     f.unchanged_rng();
@@ -121,7 +121,7 @@ void overstacked() {
         throw std::runtime_error("constant sharing gate must precede the stack count");
     };
     const auto run = [&] { f.processor.DoOverstackedCheck(0, f.lifetime, rules); };
-    grants.occupants.AddUnit({1, 0x1234}, center, 0, f.map);
+    grants.occupants.AddUnit({1, 1, 0x1234}, center, 0, f.map);
     first.operations.fortify_turns = 1;
     second.operations.fortify_turns = 2;
     auto& dead = *grants.InitUnit(0, warrior, {1, 4});
@@ -248,16 +248,16 @@ void activation() {
           moving.GetInvalidTerrains() == std::vector<Id>{3, 16} &&
           child.GetLocation() == center && group.GetLocation() == center && view.location == center &&
           f.events.empty() && f.reports.empty() && notices.empty() && placements.empty() &&
-          pairs.GetParent(child_key) == district && grants.occupants.GetUnits(target, 0).empty(),
+          pairs.GetParent(child_key) == district && grants.occupants.GetUnits(target).empty(),
           "invalid terrain reaches live validation without movement or reporting");
     f.unchanged_rng();
     moving.RemoveInvalidTerrain(3);
     Activation effects{child, *moving.formation};
     GameCore::Player::TurnManager manager{player, effects};
     manager.improvements = &capture;
-    f.rules.ChangeUnitLayer({1, enemy.id}, center, 0, 3);
+    f.rules.ChangeUnitLayer({1, 1, enemy.id}, center, 0, 3);
     check(!capture.IsOccupiedByEnemy(from, true), "non-ground occupant excluded");
-    f.rules.ChangeUnitLayer({1, enemy.id}, center, 3, 0);
+    f.rules.ChangeUnitLayer({1, 1, enemy.id}, center, 3, 0);
     check(capture.IsOccupiedByEnemy(from, true), "live opponent with no synthetic plot roster");
     manager.DoTurnActivate(false);
     check(notices.empty() && placements.empty() && effects.visits.empty() && child.GetLocation() == center,
@@ -265,7 +265,7 @@ void activation() {
     manager.DoTurnActivate(true);
     check(child.GetLocation() == target && view.location == target && group.GetLocation() == target &&
           pairs.GetParent(child_key) == field && !pairs.GetNumChildren(district) &&
-          grants.occupants.IsUnitAt({0, child.id}, target.x, target.y, 0) &&
+          grants.occupants.IsUnitAt({0, 1, child.id}, target.x, target.y, 0) &&
           site.layer_zero.empty() && capture.GetOccupyingPlayer(to) == 0 && notices == std::vector{center} &&
           effects.visits == std::vector{target} && placements == std::vector<Hash>{0xbe121408},
           "forced rebase changes live pairing, map and unit before turn start");
@@ -275,7 +275,7 @@ void activation() {
     manager.DoTurnActivate(true);
     check(notices == std::vector{center, target} && f.trace == "notice death sight " &&
           view.IsDelayedDeath() && child.operations.IsDelayedDeath() && !view.location.IsValid() &&
-          pairs.GetParent(child_key) == GameCore::ObjectPairing::Manager::invalid && grants.occupants.GetUnits(target, 0).empty() &&
+          pairs.GetParent(child_key) == GameCore::ObjectPairing::Manager::invalid && grants.occupants.GetUnits(target).empty() &&
           capture.GetOccupyingPlayer(to) == -1 && owner.FindByID(child.id) == &child &&
           effects.visits == std::vector{target, invalid},
           "failed rebase detaches the live unit and defers roster destruction");
@@ -520,7 +520,7 @@ void expel() {
     auto& other = *f.grants.InitUnit(0, apostle, center);
     auto& g = f.grants;
     auto& r = f.rules;
-    r.ChangeUnitLayer({other.owner, other.id}, center, 0, 3);
+    r.ChangeUnitLayer({std::int16_t(other.owner), 1, other.id}, center, 0, 3);
     f.moving(air).domain = 1;
     const auto host = UnitLifetime::GetComponentID(u);
     f.lifetime.pairings.AddChild(host, UnitLifetime::GetComponentID(child));

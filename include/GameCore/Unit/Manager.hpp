@@ -12,7 +12,6 @@ namespace Simulation::Terrain { struct Edges; }
 namespace Simulation::UnitLifetime {
 
 using Initialization::Id;
-using Initialization::Occupant;
 
 // Reuse the signed 16-bit player and component type and unsigned 32-bit ID.
 using Component = GameCore::Player::ComponentID;
@@ -94,7 +93,7 @@ struct Manager : Simulation::Combat::DeathEffects, Simulation::Components::Compo
 
     [[nodiscard]] Instance* Create(Simulation::UnitLifetime::Id owner, Simulation::Initialization::Hash type, Simulation::UnitLifetime::Id x, Simulation::UnitLifetime::Id y,
                                        Simulation::Initialization::Hash city = Simulation::Initialization::none);
-    [[nodiscard]] Instance* EditUnit(Simulation::Initialization::Occupant) const;
+    [[nodiscard]] Instance* EditUnit(GameCore::Player::ComponentID) const;
     [[nodiscard]] bool IsBesieged(const Simulation::UnitLifetime::District&, Simulation::PlotCoord) const;
     void SetSiegeStatus(Simulation::UnitLifetime::District&, bool);
     void CheckSiegePlot(Simulation::PlotCoord center, Simulation::UnitLifetime::Id owner, const GameCore::Map::IInstance::Plot&);

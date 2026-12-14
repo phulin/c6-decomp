@@ -153,6 +153,7 @@ cpp_checks!(plot_yield);
 cpp_checks!(yield_monitor);
 cpp_checks!(plot_views);
 cpp_checks!(map_instance);
+cpp_checks!(map_unit_container);
 cpp_checks!(configuration_map, configuration_utility);
 cpp_checks!(territory_builder);
 cpp_checks!(map_stream);

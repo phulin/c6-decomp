@@ -863,7 +863,7 @@ void tactical_assignment() {
         plots[i].location = f.grid.GetPlotXY(i);
         plots[i].terrain_cost = 1;
     }
-    f.grants.occupants.AddUnit({barbarian, warrior}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({std::int16_t(barbarian), 1, warrior}, to, 0, f.grid);
     AI::Planning::Instance firstPlan, secondPlan, thirdPlan;
     const auto bind = [&](Participant& actor, Rules& rules, AI::Planning::Instance& planner) {
         rules.definitions[0].formation_class_hash = 99;
@@ -880,7 +880,7 @@ void tactical_assignment() {
         actor.unit.health.combat = actor.move.combat = 15;
         actor.move.ranged_combat = 25;
         if (&actor != &a) actor.unit.vision.plots.emplace_back(f.grid.GetPlotIndex(to), 1);
-        f.grants.occupants.AddUnit({0, actor.unit.id}, actor.unit.GetLocation(), 0, f.grid);
+        f.grants.occupants.AddUnit({0, 1, actor.unit.id}, actor.unit.GetLocation(), 0, f.grid);
         planner.bindPlacement(actor.unit, f.grants, rules, plots);
         planner.Initialize(&actor.unit, targets, 0);
         planner.Execute();
@@ -958,8 +958,8 @@ void tactical_assignment() {
         q.adjacent_nonrevealed = [](auto) { return 0; };
         q.feature = [](auto) { return std::nullopt; };
         auto& effects = moves.ordinary;
-        effects.remove = [&](auto& m, auto p) { f.grants.occupants.RemoveUnit({0, m.context.unit_id}, p, 0); };
-        effects.add = [&](auto& m, auto p) { f.grants.occupants.AddUnit({0, m.context.unit_id}, p, 0, f.grid); };
+        effects.remove = [&](auto& m, auto p) { f.grants.occupants.RemoveUnit({0, 1, m.context.unit_id}, p, 0); };
+        effects.add = [&](auto& m, auto p) { f.grants.occupants.AddUnit({0, 1, m.context.unit_id}, p, 0, f.grid); };
         effects.report_move = [&](auto& m, auto) { placements.push_back(m.context.unit_id); };
         effects.update_sight = effects.improvement_moved = [](auto&, auto) {};
         effects.aftermath = [](auto&, auto, auto) {};
@@ -1073,8 +1073,8 @@ void operation_units(bool nearby) {
 
     f.a.context.player_human = f.a.context.unit_human = false;
     f.a.move.attacks_remaining = 1;
-    f.grants.occupants.AddUnit({0, archer}, from, 0, f.grid);
-    f.grants.occupants.AddUnit({barbarian, warrior}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({0, 1, archer}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({std::int16_t(barbarian), 1, warrior}, to, 0, f.grid);
     std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
     for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
     AI::Planning::Instance planner;
@@ -1231,8 +1231,8 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
     f.grants.types.resize(1);
     f.grants.types[0].ranged = a.move.ranged_combat;
     f.grants.types[0].combat = a.move.combat;
-    f.grants.occupants.AddUnit({0, archer}, from, 0, f.grid);
-    f.grants.occupants.AddUnit({barbarian, warrior}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({0, 1, archer}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({std::int16_t(barbarian), 1, warrior}, to, 0, f.grid);
     std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
     for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
     AI::Planning::Instance planner;
@@ -1474,8 +1474,8 @@ void camp_defense() {
     auto& a = f.a;
     a.context.player_human = a.context.unit_human = false;
     a.move.attacks_remaining = 1;
-    f.grants.occupants.AddUnit({0, archer}, from, 0, f.grid);
-    f.grants.occupants.AddUnit({barbarian, warrior}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({0, 1, archer}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({std::int16_t(barbarian), 1, warrior}, to, 0, f.grid);
     std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
     for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
     AI::Planning::Instance planner;
@@ -1540,8 +1540,8 @@ void camp_ranged(bool canFire) {
     auto& a = f.a;
     a.context.player_human = a.context.unit_human = false;
     a.move.attacks_remaining = canFire ? 1 : 0;
-    f.grants.occupants.AddUnit({0, archer}, from, 0, f.grid);
-    f.grants.occupants.AddUnit({barbarian, warrior}, to, 0, f.grid);
+    f.grants.occupants.AddUnit({0, 1, archer}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({std::int16_t(barbarian), 1, warrior}, to, 0, f.grid);
     GameCore::Unit::Manager lifetime{f.cities};
     FormationCommands::State formations{lifetime, {}, [&](GameCore::Unit::Instance& unit) -> auto& {
         check(&unit == &a.unit, "camp attack actor");
@@ -1635,7 +1635,7 @@ void operation_siege() {
     a.context.player_human = a.context.unit_human = false;
     const PlotCoord origin{to.x - 2, to.y}, approach{to.x - 1, to.y};
     a.unit.operations.location = a.group.location = origin;
-    f.grants.occupants.AddUnit({0, archer}, origin, 0, f.grid);
+    f.grants.occupants.AddUnit({0, 1, archer}, origin, 0, f.grid);
     std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
     for (unsigned i = 0; i < plots.size(); ++i) {
         plots[i].location = f.grid.GetPlotXY(i);
@@ -1850,7 +1850,7 @@ void operation_district() {
     f.a.move.attacks_remaining = 1;
     f.a.move.bombard_combat = 0;
     f.combat_world.joint_war_xp = {};
-    f.grants.occupants.AddUnit({0, archer}, origin, 0, f.grid);
+    f.grants.occupants.AddUnit({0, 1, archer}, origin, 0, f.grid);
     std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
     for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
     plots[f.grid.GetPlotIndex(location)].district = f.site;
@@ -1922,7 +1922,7 @@ void districts() {
     f.target.district = f.site;
     f.game.players[0].era = 2;
     f.game.players[barbarian].era = 3;
-    f.grants.occupants.AddUnit({0, archer}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({0, 1, archer}, from, 0, f.grid);
     check(w.GetDefenseType(f.district, a.actor) == outer, "walls first");
     a.actor.bypass_walls = true;
     check(w.GetDefenseType(f.district, a.actor) == garrison, "bypass selects garrison");

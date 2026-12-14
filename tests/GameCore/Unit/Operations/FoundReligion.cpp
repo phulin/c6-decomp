@@ -72,7 +72,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
         grants.CreateFormation(unit());
         moving().remaining_q8 = 256;
         unit().operations.location = site;
-        grants.occupants.AddUnit({0, unit_id}, site, 0, map);
+        grants.occupants.AddUnit({0, 1, unit_id}, site, 0, map);
         grants.layer_zero_counts[map.GetPlotIndex(site)] = 1;
         cities.plots.resize(map.GetPlotCount());
         cities.dispatch = [this](FoundCity::Step step, auto*, auto*, Id) {
@@ -568,7 +568,7 @@ void unit_operation() {
     ops::StartData data;
     h.Start(manager, GameCore::Unit::Operations::Node{request}, data);
     check(data.action && !data.remove && actor.operations.IsDelayedDeath() &&
-          !actor.operations.location.IsValid() && f.grants.occupants.GetUnits(site, 0).empty(),
+          !actor.operations.location.IsValid() && f.grants.occupants.GetUnits(site).empty(),
           "delayed destruction and removal");
     check(f.trace == "event event event holy event event activate death sight event chosen "
                      "earned earned count pantheon? religion? belief? ", "founder event order");

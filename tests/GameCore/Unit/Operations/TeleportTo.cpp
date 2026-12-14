@@ -116,7 +116,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
         hooks.report_move = [&](auto& actor, PlotCoord) {
             const auto dest = actor.operations.location;
             check(actor.formation->location == dest &&
-                  grants.occupants.IsUnitAt({0, actor.context.unit_id}, dest.x, dest.y, actor.unit.layer),
+                  grants.occupants.IsUnitAt({0, 1, actor.context.unit_id}, dest.x, dest.y, actor.unit.layer),
                   "map membership and formation changed before report");
             moved.push_back(actor.context.unit_id);
             order.push_back(2);
@@ -530,7 +530,7 @@ void placement() {
         check(&subject == &unit && deployed && subject.health.embarked == embarked &&
               land.unit.embarked == embarked && !land.operations.needs_movement_completion &&
               f.units.at(unit.id).location == subject.operations.location &&
-              f.grants.occupants.IsUnitAt({0, unit.id}, subject.operations.location.x,
+              f.grants.occupants.IsUnitAt({0, 1, unit.id}, subject.operations.location.x,
                                          subject.operations.location.y, 0),
               "embark listener sees completion, movement, health, turn view and layer");
         f.order.push_back(embarked ? 8 : 9);

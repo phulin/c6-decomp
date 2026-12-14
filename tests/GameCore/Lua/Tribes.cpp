@@ -105,7 +105,7 @@ int main() {
 
     const auto* record = player.units.at(0)->record;
     check(player.units.size() == 1 && record && record->GetBarbarianTribeIndex() == 0 &&
-          record->GetLocation() == f.p->location && lifetime.EditUnit({2, record->id}) == record &&
+          record->GetLocation() == f.p->location && lifetime.EditUnit({2, 1, record->id}) == record &&
           f.gameplay.calls == 1 && f.gameplay.seed == 1103527590u && !f.map_rng.calls,
           "camp fallback, affiliation and occupancy");
 

@@ -19,7 +19,7 @@ struct UnitPlacement {
     Id Set(PlotCoord, Hash options, Hash validation);
 
 private:
-    Occupant key;
+    GameCore::Player::ComponentID key;
     SkipTurn::Operations& operations;
     StartingGrants* grants;
     GameCore::Unit::Instance* unit = nullptr;

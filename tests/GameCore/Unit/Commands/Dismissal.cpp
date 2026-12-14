@@ -75,7 +75,7 @@ struct Dispatch {
           operations{f.moving(u), u.operations, nullptr, context, f}, actor{operations, u},
           cache{f.registry, [this](Id owner, Hash id) -> cmd::Actor* {
                     return owner == context.owner && id == context.unit_id &&
-                           game.lifetime.EditUnit({owner, id}) ? &actor : nullptr;
+                           game.lifetime.EditUnit({std::int16_t(owner), 1, id}) ? &actor : nullptr;
                 }, [](Id) { return true; }, [](Id) { return true; },
                 [this](const GameCore::Messages::UnitCommand& message) { message.Execute(cache); }} {}
 };
@@ -123,7 +123,7 @@ void deletion() {
     check(can(), "signed damage comparison");
     u.health.damage = 1;
     f.registry.Execute(d.actor, request);
-    check(!can() && f.lifetime.EditUnit({0, id}) == &u && f.trace.empty(), "reject injured unit");
+    check(!can() && f.lifetime.EditUnit({0, 1, id}) == &u && f.trace.empty(), "reject injured unit");
     u.health.damage = 0;
     u.levied = true;
     check(dc::IsLevied(u) && !can() && out.strings.empty(), "levy protected");
@@ -146,13 +146,13 @@ void deletion() {
     f.lifetime.auto_siege = [](const Unit&) { return true; };
     f.lifetime.at_war = [](Id, Id) { return true; };
     f.lifetime.report_siege = [&](WorkerCityID, bool value) {
-        check(bool(f.lifetime.EditUnit({0, id})) == value, "siege pass around roster erasure");
+        check(bool(f.lifetime.EditUnit({0, 1, id})) == value, "siege pass around roster erasure");
         f.trace += value ? "before " : "after ";
     };
     check(d.cache.CanStartCommand(0, id, dc::delete_unit, {}, false, nullptr), "great person allowed");
     d.cache.RequestCommand(0, id, dc::delete_unit, {});
     d.cache.RequestCommand(0, id, dc::delete_unit, {});
-    check(!f.lifetime.EditUnit({0, id}) && f.grants.occupants.GetUnits(center).empty() &&
+    check(!f.lifetime.EditUnit({0, 1, id}) && f.grants.occupants.GetUnits(center).empty() &&
           f.grants.State(0).movement.formations.empty() && !district.besieged &&
           f.trace == "log before death sight after " && f.events.empty() && f.refreshed == 0,
           "immediate destruction and stale message rejection without base start");
@@ -244,7 +244,7 @@ void city_effect() {
     };
     std::vector<Unit*> made;
     f.state.report_unit = [&](UnitLifetime::Component key, Id value) {
-        auto* next = f.lifetime.EditUnit({key.owner, key.id});
+        auto* next = f.lifetime.EditUnit(key);
         check(next && next->levy_start == 12 && next->levy_duration == 3 && !value &&
               made.size() == f.reports.size(), "both properties before paired reports");
         made.push_back(next);
@@ -281,7 +281,7 @@ void individual_expiry() {
         untimed.levy_duration = 3;
     };
     f.state.ManageIndividualLevies(0);
-    check(first.operations.IsDelayedDeath() && !f.lifetime.EditUnit({0, stale}) &&
+    check(first.operations.IsDelayedDeath() && !f.lifetime.EditUnit({0, 1, stale}) &&
           dead_owner.operations.IsDelayedDeath() && f.grants.State(1).units.size() == 1 &&
           !same_owner.operations.IsDelayedDeath() && !untimed.operations.IsDelayedDeath() &&
           f.reports == std::vector<Id>{0, 0}, "snapshot, stale key, kill and same-owner filters");

@@ -2005,7 +2005,7 @@ bool Initializer::InitializeNewGame() {
             if (grants && map) {
                 // Map::Instance::Initialize(parameters) sets up the surface before generation.
                 grants->occupants.Initialize(map->GetGridWidth(), map->GetGridHeight());
-                grants->occupants.AddLayer(0, *map);
+                grants->occupants.AddLayer(0);
             }
             if (visibility) {
                 if (!map) throw std::logic_error("visibility requires a map before generation");

@@ -552,7 +552,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         moving.owner = 1;
         moving.type = type;
         moving.combat = combat;
-        grants.occupants.AddUnit({1, id}, target, layer, world.map);
+        grants.occupants.AddUnit({1, 1, id}, target, layer, world.map);
         return unit;
     };
     add(0x10001, 8, 0, 0);
@@ -560,7 +560,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     auto& first = add(0x10003, 3, 12, 0);
     auto& second = add(0x10004, 4, 12, 0);
     auto& strongest = add(0x10005, 5, 14, 0);
-    grants.occupants.AddUnit({1, 0x20005}, target, 0, world.map);
+    grants.occupants.AddUnit({1, 1, 0x20005}, target, 0, world.map);
     Camp observed(camp);
     check(observed.GetLocation() == target && CampTest::Guard(observed) == -1);
     observed.UpdateCamp(camp);
@@ -825,9 +825,9 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         tile.water = true;
         check(!settle.IsTargetValid(false));
         tile.water = false;
-        grants.occupants.AddUnit({29, 7}, target, 0, world.map);
+        grants.occupants.AddUnit({29, 1, 7}, target, 0, world.map);
         check(settle.IsTargetValid(true) && !grants.players.contains(29));
-        check(grants.occupants.RemoveUnit({29, 7}, target, 0) == 0);
+        check(grants.occupants.RemoveUnit({29, 1, 7}, target, 0) == 0);
         relations.war_types[2] = -1;
         settle.m_blockedTurns = 2;
         check(settle.IsTargetValid(false) && !settle.IsTargetValid(true));

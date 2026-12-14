@@ -68,7 +68,7 @@ Unit::Instance* bestDefender(StartingGrants& grants, Simulation::PlotCoord locat
                              const Simulation::Movement::Relations& relations,
                              const Map::Player::Visibility::Instance& visibility) {
     Unit::Instance* best = nullptr;
-    for (const auto key : grants.occupants.GetUnits(location, 0)) {
+    for (const auto key : grants.occupants.GetUnits(location)) {
         auto* unit = findUnit(grants, key.owner, key.id);
         if (!unit || unit->operations.IsDelayedDeath() || unit->GetOwner() == owner ||
             !relations.IsAtWar(unit->GetOwner(), owner)) continue;
@@ -2610,9 +2610,9 @@ void Targets::CollectTargets() {
     const int camp = builder.GetBarbarianCampImprovement();
     // Only the fields explicitly written by each branch change between pushes.
     AiTarget target;
-    const auto* ground = grants.occupants.FindLayer(0);
-    const auto* religious = grants.occupants.FindLayer(3);
-    const auto* traders = grants.occupants.FindLayer(1);
+    const auto* ground = std::as_const(grants.occupants).FindLayer(0);
+    const auto* religious = std::as_const(grants.occupants).FindLayer(3);
+    const auto* traders = std::as_const(grants.occupants).FindLayer(1);
     const auto desired = [&](AiTargetType type) { return int(type) >= 0 && m_desiredTargets[int(type)]; };
     const auto push = [&](AiTargetType type) {
         if (int(type) < 0) return;
@@ -2754,7 +2754,7 @@ void Targets::CollectTargets() {
             if (desired(hut)) stationary(hut, true);
             continue;
         }
-        const auto trade = grants.occupants.GetUnits(target.Location, traders);
+        const auto& trade = grants.occupants.GetUnits(target.Location, traders);
         if (!trade.empty()) {
             if (!desired(civilian)) continue;
             for (auto key : trade) {
@@ -2768,7 +2768,7 @@ void Targets::CollectTargets() {
             }
             continue;
         }
-        const auto units = grants.occupants.GetUnits(target.Location, ground);
+        const auto& units = grants.occupants.GetUnits(target.Location, ground);
         if (units.size() == 1 && units.front().owner != owner) {
             if (!desired(civilian)) continue;
             auto* unit = findUnit(grants, units.front().owner, units.front().id);
@@ -2781,7 +2781,7 @@ void Targets::CollectTargets() {
             else if (formation == 1 && war(unit->GetOwner())) mobile(low, *unit, true);
             continue;
         }
-        const auto faith = grants.occupants.GetUnits(target.Location, religious);
+        const auto& faith = grants.occupants.GetUnits(target.Location, religious);
         if (faith.size() == 1 && faith.front().owner != owner) {
             const auto* active = m_player->active_upkeep();
             if (!desired(civilian) || !active || !active->faith) continue;
@@ -2827,7 +2827,7 @@ void Targets::PrioritizeCivilianEscorts() {
     m_syncArchive.variables.at(4).dirty = true;
     for (auto& target : m_targets) {
         if (target.TargetType != low) continue;
-        const auto occupants = grants.occupants.GetUnits(target.Location, 0);
+        const auto& occupants = grants.occupants.GetUnits(target.Location);
         if (occupants.size() < 2) continue;
         for (const auto key : occupants) {
             const auto* unit = findUnit(grants, key.owner, key.id);
@@ -3193,7 +3193,7 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCo
     m_knowledgeBase.game = &game;
     const int camp = builder.GetBarbarianCampImprovement();
     const auto& visibility = m_player->GetVisibility(*game.visibility);
-    const auto* layer = grants.occupants.FindLayer(0);
+    const auto* layer = std::as_const(grants.occupants).FindLayer(0);
     for (unsigned i = 0; i < game.map->GetPlotCount(); ++i) {
         const bool visible = visibility.IsVisible(i);
         if (!visible && !visibility.IsRevealed(i)) continue;

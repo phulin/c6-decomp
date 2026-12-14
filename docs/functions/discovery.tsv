@@ -7,9 +7,6 @@ rva	implementation	test	status	limits
 0x2b31f50	GameCore::Player::Instance::SetHasEncountered	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
 0x242d2b0	GameCore::Player::Instance::HasCircumnavigatedWorld	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
 0x2bc5860	GameCore::Player::Instance::SetHasCircumnavigatedWorld	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
-0x2a4e530	GameCore::Map::UnitContainer::GetLayerCount	tests/GameCore/Player/Discovery.cpp units	implemented	Sparse layers in insertion order.
-0x2424230	GameCore::Map::UnitContainer::GetUnitsByIndex	tests/GameCore/Player/Discovery.cpp units	implemented	Sparse layers in insertion order.
-0x2a4e770	GameCore::Map::UnitContainer::GetUnitsByIndex	tests/GameCore/Player/Discovery.cpp units	implemented	Sparse layers in insertion order.
 0x20f3320	Simulation::PlotYield::Plot::GetContinentType	tests/GameCore/Player/Discovery.cpp memory	implemented	Resolved plot and definition data.
 0x2bca550	Simulation::PlotYield::Plot::IsGoodyNotify	tests/GameCore/Player/Discovery.cpp memory	implemented	Resolved plot and definition data.
 0x2bc5850	GameCore::Player::Religion::GetNaturalWonderRelic	tests/GameCore/Player/Discovery.cpp contents	implemented	Live player religion.

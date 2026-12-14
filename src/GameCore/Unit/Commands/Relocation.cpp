@@ -1,6 +1,6 @@
 #include "GameCore/Unit/Commands/Relocation.hpp"
 
-#include "GameCore/Map/UnitContainer.hpp"
+#include "Simulation/UnitPlacement.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 
@@ -212,7 +212,7 @@ void State::Register() {
 bool State::CanDropOnLocation(const Actor& actor, PlotCoord where) const {
     if (!where.IsValid()) return false;
     const auto& grants = lifetime.world.grants;
-    const auto list = grants.occupants.GetUnits(where, actor.unit.layer);
+    const auto& list = grants.occupants.GetUnits(where, actor.unit.layer);
     if (list.empty()) return true;
     // XP2 only dereferences begin(). Even an unresolved first ID ends the search.
     Hash count = 0;

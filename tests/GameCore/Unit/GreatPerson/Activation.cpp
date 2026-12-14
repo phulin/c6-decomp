@@ -119,7 +119,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
         const Hash id = Hash(100 + owner);
         auto& u = p.units.emplace(id, Unit{owner, 1, id}).first->second;
         p.movement.units[id].domain = 2;
-        units.occupants.AddUnit({owner, id}, where, 0, map);
+        units.occupants.AddUnit({std::int16_t(owner), 1, id}, where, 0, map);
         return u;
     }
 

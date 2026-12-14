@@ -55548,12 +55548,12 @@ rva	module	origin
 0x2a4df00	GameCore/Map/SparseComponentIDGrid	method
 0x2a4df90	GameCore/Map/SparseComponentIDGrid	method
 0x2a4e0c0	GameCore/Map/SparseComponentIDGrid	method
-0x2a4e240	GameCore/Game/StartingGrants	method
-0x2a4e2d0	GameCore/Game/StartingGrants	method
-0x2a4e350	GameCore/Game/StartingGrants	method
-0x2a4ebe0	GameCore/Game/StartingGrants	method
+0x2a4e240	GameCore/Map/UnitContainer	method
+0x2a4e2d0	GameCore/Map/UnitContainer	method
+0x2a4e350	GameCore/Map/UnitContainer	method
+0x2a4ebe0	GameCore/Map/UnitContainer	method
 0x2a4eec0	GameCore/Map/ComponentIDFixedVector	method
-0x2a4f050	GameCore/Game/StartingGrants	method
+0x2a4f050	GameCore/Map/UnitContainer	method
 0x2a4f700	GameCore/Map/Functions	namespace
 0x2a50030	GameCore/Operations/Node	method
 0x2a500c0	GameCore/Operations/Operation	method

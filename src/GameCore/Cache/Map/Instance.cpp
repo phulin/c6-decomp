@@ -122,10 +122,10 @@ void Instance::Initialize(const GameCore::Map::Instance * pkMap, bool bInitailiz
             m_aPlots[i].Initialize(&plot, true);
         }
         m_kUnits.Initialize(GetGridWidth(), GetGridHeight());
-        m_kUnits.AddLayer(0, *this);
+        m_kUnits.AddLayer(0);
         const auto& units = pkMap->GetUnits();
         for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
-            m_kUnits.AddLayer(units.GetLayerIndexID(layer), *this);
+            m_kUnits.AddLayer(units.GetLayerIndexID(layer));
             for (int y = 0; y < GetGridHeight(); ++y)
                 for (int x = 0; x < GetGridWidth(); ++x)
                     m_kUnits.Initialize(x, y, units.GetUnitsByIndex(x, y, layer), layer);
@@ -174,7 +174,7 @@ void Instance::Update(const GameCore::Map::Instance * pkMap, bool bUpdateChildOb
         }
         const auto& units = pkMap->GetUnits();
         for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
-            m_kUnits.AddLayer(units.GetLayerIndexID(layer), *this);
+            m_kUnits.AddLayer(units.GetLayerIndexID(layer));
             for (int y = 0; y < GetGridHeight(); ++y)
                 for (int x = 0; x < GetGridWidth(); ++x)
                     m_kUnits.Update(x, y, units.GetUnitsByIndex(x, y, layer), layer, bSyncCheck);

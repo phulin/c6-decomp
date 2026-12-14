@@ -102,7 +102,7 @@ Instance* Manager::Create(Simulation::UnitLifetime::Id owner, Simulation::Initia
 }
 
 // Linux XP2 RVA 0x2c15870
-Instance* Manager::EditUnit(Simulation::Initialization::Occupant key) const {
+Instance* Manager::EditUnit(GameCore::Player::ComponentID key) const {
     if (key.owner == -1 || key.id == UINT32_MAX) return nullptr;
     auto& players = world.grants.players;
     const auto it = players.find(key.owner);
@@ -122,7 +122,7 @@ bool Manager::IsBesieged(const Simulation::UnitLifetime::District& district, Sim
     for (Simulation::UnitLifetime::Id direction = 0; direction < 6; ++direction) {
         const auto* plot = grants.game.map->GetAdjacentPlot(location, direction);
         if (!plot || !plot->location.IsValid() || world.plots.at(plot->index).impassable) continue;
-        for (const auto key : grants.occupants.GetUnits(plot->location, 0)) {
+        for (const auto key : grants.occupants.GetUnits(plot->location)) {
             const auto* unit = EditUnit(key);
             if (unit && auto_siege(*unit) && at_war(owner, key.owner)) return true;
         }
@@ -206,7 +206,7 @@ bool Manager::Kill(Instance* unit, bool delay, Simulation::UnitLifetime::Id) {
 // Bind the combat callbacks to the roster. The reference can expire in Kill.
 // Linux XP2 RVA 0x26aeff0
 void Manager::Kill(Simulation::Combat::MeleeUnit& health, bool delay, Simulation::UnitLifetime::Id player) {
-    Kill(EditUnit({health.owner, health.id}), delay, player);
+    Kill(EditUnit({std::int16_t(health.owner), 1, health.id}), delay, player);
 }
 
 // Linux XP2 RVA 0x26af300
@@ -354,7 +354,7 @@ Instance* Manager::CreateUnit(GameCore::Player::ComponentID header,
 
 // Linux XP2 RVA 0x26afe20
 bool Manager::DestroyUnit(GameCore::Player::ComponentID header) {
-    auto* unit = EditUnit({header.GetPlayer(), header.GetID()});
+    auto* unit = EditUnit(header);
     if (!unit) return false;
     Kill(unit, false, -1);
     return true;
@@ -393,7 +393,7 @@ bool Manager::GetMoveToPath(GameCore::Player::ComponentID key, std::uint32_t des
     const auto& map = *world.grants.game.map;
     if (destination >= static_cast<std::uint32_t>(map.GetPlotCount())) return false;
     nodes.clear();
-    const auto* unit = EditUnit({key.GetOwner(), key.GetID()});
+    const auto* unit = EditUnit(key);
     const auto* plot = map.GetPlot(static_cast<Simulation::UnitLifetime::Id>(destination));
     if (!unit || !plot) return false;
     const auto& moving = world.grants.players.at(unit->owner).movement.units.at(unit->id);

@@ -252,7 +252,7 @@ bool military_gate(State& state, const Actor& actor, const GameCore::Unit::Comma
     const auto& map = *grants.game.map;
     const auto location = unit.operations.location;
     if (const auto key = target(cmd); key.IsValid()) {
-        const auto* other = state.lifetime.EditUnit({key.owner, key.id});
+        const auto* other = state.lifetime.EditUnit(key);
         if (!other) return false;
         const auto* from = map.GetPlot(other->operations.location);
         const auto* to = map.GetPlot(location);
@@ -282,7 +282,7 @@ bool military_gate(State& state, const Actor& actor, const GameCore::Unit::Comma
 // The Start bodies differ only in the argument to SetMilitaryFormation.
 void combine(State& state, Unit& unit, Component key, Int rank) {
     if (!key.IsValid()) return;
-    auto* other = state.lifetime.EditUnit({key.owner, key.id});
+    auto* other = state.lifetime.EditUnit(key);
     if (!other) throw std::invalid_argument("missing military formation target");
     auto& owner = state.military(unit.owner);
     owner.live.SetMilitaryFormation(unit, rank);
@@ -447,7 +447,7 @@ bool EnterFormation::CanStart(const Simulation::UnitCommands::Actor& actor, cons
     const auto& type = grants.types.at(unit.type);
     if (type.IsMakeTradeRoute() || type.spy || type.religious_all) return false;
     if (out) {
-        const auto occupants = grants.occupants.GetUnits(unit.operations.location, unit.layer);
+        const auto& occupants = grants.occupants.GetUnits(unit.operations.location, unit.layer);
         const auto group = Simulation::FormationCommands::group_of(state, unit);
         if (!group) return false;
         std::vector<Simulation::FormationCommands::Component> choices;
@@ -461,7 +461,7 @@ bool EnterFormation::CanStart(const Simulation::UnitCommands::Actor& actor, cons
         return found;
     }
     if (const auto key = Simulation::FormationCommands::target(cmd); key.IsValid()) {
-        const auto* other = state.lifetime.EditUnit({key.owner, key.id});
+        const auto* other = state.lifetime.EditUnit(key);
         if (!other) return false;
         const auto group = Simulation::FormationCommands::group_of(state, *other);
         return group && state.CanAddUnit(other->owner, *group, unit.id);
@@ -488,7 +488,7 @@ void EnterFormation::Start(Simulation::UnitCommands::Actor& actor, const Command
     const auto key = Simulation::FormationCommands::target(cmd);
     Simulation::FormationCommands::Unit* other = nullptr;
     if (key.IsValid()) {
-        other = state.lifetime.EditUnit({key.owner, key.id});
+        other = state.lifetime.EditUnit(key);
         if (!other) throw std::invalid_argument("missing escort formation target");
     } else {
         for (auto peer : grants.occupants.GetUnits(unit.operations.location, unit.layer)) {

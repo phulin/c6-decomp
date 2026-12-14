@@ -389,7 +389,7 @@ void Instance::Initialize(const Simulation::Initialization::MapParameters& param
     Reset(params);
     InitPlots();
     EditUnits().Initialize(grid.GetGridWidth(), grid.GetGridHeight());
-    EditUnits().AddLayer(0, grid);
+    EditUnits().AddLayer(0);
     InitializeComponents();
     if (GetGame()->signals) GetGame()->GetSignals().map_initialized.Dispatch(this);
     if (initialized) initialized(*this);

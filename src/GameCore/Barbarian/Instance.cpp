@@ -112,7 +112,7 @@ void Manager::OnImprovementDestroyed(const GameCore::Unit::Manager& units, const
     for (auto& tribe : tribes) {
         if (tribe.camp != plot.location) continue;
         tribe.SetAlive(false);
-        for (const auto key : units.world.grants.occupants.GetUnits(plot.location, 0)) {
+        for (const auto key : units.world.grants.occupants.GetUnits(plot.location)) {
             const auto* unit = units.EditUnit(key);
             if (unit && unit->owner != player->id) {
                 tribe.rampage_target = unit->owner;
@@ -196,9 +196,9 @@ void Instance::ExpelForeignUnitsFromCamp(Simulation::TribeLifecycle& lifecycle) 
     const auto* clans = lifecycle.rules.manager.clans;
     auto* reports = clans ? clans->reports : nullptr;
     for (Simulation::Id layer = 0; layer < grants.occupants.GetLayerCount(); ++layer) {
-        const auto view = grants.occupants.GetUnitsByIndex(camp, layer);
-        // Placement and immediate death both invalidate the layer's span.
-        const std::vector<Simulation::Initialization::Occupant> occupants(view.begin(), view.end());
+        const auto& view = grants.occupants.GetUnitsByIndex(camp, layer);
+        // Placement and immediate death can erase the current cell.
+        const std::vector<GameCore::Player::ComponentID> occupants(view.begin(), view.end());
         for (const auto key : occupants) {
             auto* unit = lifecycle.lifetime.EditUnit(key);
             if (!unit) throw std::logic_error("missing unit on camp layer");

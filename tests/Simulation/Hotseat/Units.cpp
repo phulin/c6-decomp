@@ -73,7 +73,7 @@ struct Scenario {
         }
         for (const auto& [plot, count] : world.layer_zero_counts) {
             out << ' ' << plot << ' ' << unsigned(count);
-            for (auto key : world.occupants.GetUnits(world.game.map->GetPlotXY(plot), 0))
+            for (auto key : world.occupants.GetUnits(world.game.map->GetPlotXY(plot)))
                 out << ' ' << key.owner << ' ' << key.id;
         }
         return out.str();
@@ -107,7 +107,7 @@ struct Scenario {
               &turn.health == &record.health, "shared roster, formation and activation state");
         check(turn.location == pos && record.GetLocation() == pos && group.GetLocation() == pos &&
               record.trade.plot == plot && record.GetLocationLayer(world.occupants) == 0 &&
-              world.occupants.IsUnitAt({owner, builder_id}, pos.x, pos.y, 0) &&
+              world.occupants.IsUnitAt({std::int16_t(owner), 1, builder_id}, pos.x, pos.y, 0) &&
               world.layer_zero_counts.at(plot) == 1 && world.occupants.GetUnitCount(pos, 0) == 1,
               "shared placement on " + std::to_string(plot));
         check(moving.GetMovesRemaining() == remaining && group.GetMovesRemaining() == remaining &&
@@ -147,7 +147,7 @@ void admission() {
     for (auto line : {"end 0", "step", "end 1", "step", "step", "step"}) s.run(line);
     check(s.run("status") == "1 -1 -1 0 0\n", "first round end shares the initial status");
     s.reject("builders");
-    check(s.session.units().occupants.layers.empty(), "default scenario stays unitless");
+    check(s.session.units().occupants.GetLayers().empty(), "default scenario stays unitless");
 }
 
 void costs_and_wrap() {

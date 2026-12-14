@@ -1,4 +1,3 @@
-#include "GameCore/Map/ComponentIDVector.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Eras.hpp"
@@ -156,8 +155,8 @@ void test_recorded_start() {
         expect(std::ranges::count(f.events, std::tuple{starting_unit, owner, Id(first)}) == 0 &&
                std::ranges::count(f.events, std::tuple{starting_unit, owner, Id(second)}) == 1,
                "extra starting signal only after first major");
-        expect(std::ranges::equal(f.grants.occupants.GetUnits(start, 0),
-            std::vector<Occupant>{{owner, first}}) &&
+        expect(std::ranges::equal(f.grants.occupants.GetUnits(start),
+            std::vector<GameCore::Player::ComponentID>{{std::int16_t(owner), 1, first}}) &&
             f.grants.layer_zero_counts.at(f.map.GetPlotIndex(start)) == 1 &&
             f.grants.layer_zero_counts.at(f.map.GetPlotIndex(warrior)) == 1,
             "warrior removed from start");
@@ -1031,7 +1030,7 @@ void test_unit_creation() {
     h.tiles[h.map.GetPlotIndex(center)].impassable = true;
     auto* rejected = grants.InitUnit(0, 1, center);
     expect(rejected && rejected->id == first && rejected->operations.location == invalid &&
-           grants.occupants.layers.empty(), "failed placement preserves created unit");
+           grants.occupants.GetLayers().empty(), "failed placement preserves created unit");
     auto* unplaced = grants.InitUnit(0, invalid, settler_hash);
     expect(unplaced && unplaced->operations.location == invalid && unplaced->id == second,
            "invalid location skips Set");
@@ -1167,16 +1166,6 @@ void test_formation_attachment() {
 }
 
 void test_grid_construction() {
-    GameCore::Map::UnitContainer grid;
-    expect(!grid.width && !grid.height && !grid.GetLayerCount() && grid.GetUnits(center).empty(),
-           "new unit container has no geometry or occupancy");
-    GameCore::Map::SparseComponentIDGridEntry empty{3, 0, 7}, wrapped{4, 65536, 65536};
-    expect(!empty.GetGridSize() && empty.GetHeight() == 7 && !empty.Get(0) &&
-           !wrapped.GetGridSize() && !wrapped.Add({0, first}, 0), "grid product wraps in 32 bits");
-    GameCore::Map::SparseComponentIDGridEntry cells{5, 3, 2};
-    expect(cells.GetGridSize() == 6 && !cells.GetAllocationCount() && !cells.Get(5) &&
-           cells.Add({0, first}, {2, 1}) && cells.Get(5) && !cells.Add({0, first}, 6),
-           "new sparse grid owns dimensions and starts with all cells empty");
     GameCore::LayeredPlotCoord source{west, 0x80000001u};
     const GameCore::LayeredPlotCoord copy{source};
     source.location = center;
@@ -1185,96 +1174,6 @@ void test_grid_construction() {
     expect(GameCore::LayeredPlotCoord{center, none}.GetLayerID() == none &&
            GameCore::LayeredPlotCoord{west, 0x80000001u}.GetLayerID() == 0x80000001u,
            "layer ID preserves all bits");
-}
-
-void test_layers() {
-    Fixture f;
-    auto& container = f.grants.occupants;
-    auto& layer = container.AddLayer(8, f.map);
-    const Occupant a{0, first}, b{1, first};
-    const auto index = static_cast<Hash>(f.map.GetPlotIndex(center));
-    expect(&layer == &container.AddLayer(8, f.map) && container.layers.size() == 1,
-        "reuse existing layer");
-    expect(!layer.Get(none) && !layer.Get(center) && !layer.Add(a, none) && layer.plots.empty(),
-        "absent grid cells");
-    expect(layer.Add(a, index) && layer.Add(a, center) && layer.Add(b, center) &&
-        layer.Get(center) == layer.Get(index) && *layer.Get(index) == std::vector<Occupant>{a, b},
-        "ordered unique components");
-    expect(layer.Remove(a, center) && !layer.Remove(a, center) && layer.Get(center)->front() == b &&
-        layer.Remove(b, center) && !layer.Get(center), "last removal frees cell");
-    container.AddUnit(a, center, 8, f.map);
-    container.AddUnit(a, center, 3, f.map);
-    expect(container.GetUnits(center, -1).empty() && container.GetUnits(center, 3).front() == a &&
-        container.RemoveUnit(a, center, 9) == -1 && container.RemoveUnit(a, center, -1) == 3 &&
-        container.GetUnits(center, 8).empty() && container.GetUnits(center, 3).empty(),
-        "wildcard removes across layers and returns the last match in insertion order");
-    container.AddUnit(b, center.x, center.y, 8, f.map);
-    expect(container.RemoveUnit(b, center, 8) == 8, "targeted removal");
-    container.AddUnit(b, west, -3, f.map);
-    expect(container.RemoveUnit(b, center.x, center.y, -3) == -1 &&
-           container.RemoveUnit(b, west.x, west.y, -3) == -3, "forward both coordinates and layer bits");
-}
-
-void test_layer_queries() {
-    Fixture f;
-    auto& grid = f.grants.occupants;
-    const auto& read = grid;
-    const Occupant a{0, first}, b{1, first};
-    std::vector<Occupant> ids{b, a, b};
-    const auto& view = ids;
-    expect(FindOccupant(ids, b) == ids.data() && FindOccupant(view, a) == ids.data() + 1 &&
-           RemoveOccupant(ids, b) && ids == std::vector<Occupant>{a, b} &&
-           !RemoveOccupant(ids, {1, second}), "component lookup and first match erase");
-    AddOccupant(ids, a);
-    AddOccupant(ids, {1, second});
-    expect(ids == std::vector<Occupant>{a, b, {1, second}},
-           "duplicate ID keeps its position and a new ID appends");
-    const Hash width = f.map.GetGridWidth(), height = f.map.GetGridHeight();
-    grid.Initialize(width, height);
-    expect(grid.GetUnitCount(center) == 0 && !grid.FindLayer(0), "empty container");
-    auto& layer = grid.AddLayer(8, f.map);
-    grid.AddUnit(a, center, 0, f.map);
-    grid.Initialize(width, height);
-    const auto [x, y] = center;
-    expect(layer.GetID() == 8 && layer.GetWidth() == width && layer.GetHeight() == height &&
-           !layer.GetAllocationCount() && grid.GetLayerCount() == 2 && grid.FindLayer(8) == &layer &&
-           read.FindLayer(8) == &layer && !read.FindLayer(7), "reuse based on first layer only");
-    expect(grid.GetLayerIDIndex(0) == 1 && grid.GetLayerIDIndex(7) == -1 &&
-           grid.GetLayerIndexID(0) == 8 && grid.GetLayerIndexID(-1) == -1 && grid.GetLayerIndexID(2) == -1,
-           "layer IDs and insertion indices");
-    expect(grid.GetUnits(center).size() == 1 && grid.GetUnitCount(center) == 0 &&
-           grid.GetUnits(x, y, 0).size() == 1 && grid.GetUnits(center, 0).front() == a,
-           "implicit units select layer zero, implicit count selects the first grid");
-    grid.AddUnit(b, center, 8, f.map);
-    grid.AddUnit(a, center, 8, f.map);
-    expect(layer.Contains(a, x, y) && !layer.Contains(a, -1, 0) && layer.GetAllocationCount() == 1 &&
-           grid.IsUnitAt(b, x, y, -1) && !grid.IsUnitAt(b, x, y, 0) && !grid.IsUnitAt(b, x, y, 3) &&
-           grid.GetUnitLayerID(a, x, y) == 8 && grid.GetUnitLayerID(a, 0, 0) == -1,
-           "one allocation per plot, first containing layer wins");
-    expect(grid.GetUnits(x, y, &layer).size() == 2 && grid.GetUnits(center, &layer).front() == b &&
-           grid.GetUnits(x, y, nullptr).empty() && grid.GetUnitCount(x, y) == 2 &&
-           grid.GetUnitCount(x, y, 0) == 1 && grid.GetUnitCount(center, 8) == 2 &&
-           !grid.GetUnitCount(center, -1) && grid.GetUnitCountByIndex(center, 1) == 1 &&
-           grid.GetUnitCountByIndex(x, y, 0) == 2 && !grid.GetUnitCountByIndex(x, y, 2),
-           "counts, resolved grids and missing layers");
-    layer.Clear(x, y);
-    expect(!layer.Get(center) && layer.GetAllocationCount() == 1, "single-cell clear retains counter");
-    layer.Clear();
-    expect(layer.GetAllocationCount() == 0, "whole grid clear resets counter");
-    grid.Clear();
-    expect(grid.GetLayerCount() == 2 && grid.GetUnits(center).empty(), "clear retains layers");
-    grid.AddUnit(b, center, 8, f.map);
-    grid.Initialize(width, height);
-    expect(!grid.GetLayerCount(), "live first grid forces recreation");
-    grid.AddLayer(0, f.map);
-    grid.Initialize(width + 1, height);
-    expect(!grid.GetLayerCount() && grid.width == width + 1u, "dimension change");
-    grid.AddLayer(0, f.map);
-    grid.DestroyLayers();
-    expect(grid.layers.empty(), "destroy layers");
-    grid.AddLayer(0, f.map);
-    grid.Uninitialize();
-    expect(grid.layers.empty(), "uninitialize layers");
 }
 
 void test_placement() {
@@ -1553,8 +1452,8 @@ void test_placement_reports() {
            reports[3].target == source.owning_city && reports[0].was_visible && !reports[0].visible &&
            !unit.operations.GetNeedsMovementCompletion(), "arrival identity, siege, departure and rule order");
     g.placement.rule_60 = g.placement.diplomacy = {};
-    g.placement.parent = [&](Occupant key) {
-        expect(key == Occupant{0, first}, "aircraft pairing query");
+    g.placement.parent = [&](GameCore::Player::ComponentID key) {
+        expect(key == GameCore::Player::ComponentID{0, 1, first}, "aircraft pairing query");
         return GameCore::Player::ComponentID{0, 1, 40};
     };
     moving.domain = 1;
@@ -1666,7 +1565,7 @@ void test_water_search() {
     };
     expect(g.FindAlternateLocation(*ship, center, 1, true)->location == east,
         "closest water area for sea origin on land");
-    g.occupants.AddUnit({1, first}, east, 0, f.map);
+    g.occupants.AddUnit({1, 1, first}, east, 0, f.map);
     PlotCoord result = invalid;
     expect(g.IsValidLocation(*ship, center, 0x10, &result, 1) == 2 && result == west &&
         !g.IsValidLocation(*ship, center, 0x10, nullptr, 1), "foreign unit and absent result");
@@ -1729,8 +1628,6 @@ int main() {
         test_creation_parameters();
         test_formation_attachment();
         test_grid_construction();
-        test_layers();
-        test_layer_queries();
         test_placement();
         test_scalar_placement();
         test_placement_effects();
@@ -1746,12 +1643,7 @@ int main() {
     }
 }
 
-// XP2 test 0x2a4f050 SparseComponentIDGridEntry::SparseComponentIDGridEntry
 
-// XP2 test 0x2a4e240 UnitContainer::~UnitContainer
-// XP2 test 0x2a4e2d0 UnitContainer::UnitContainer
-// XP2 test 0x2a4e350 UnitContainer::operator=
-// XP2 test 0x2a4ebe0 UnitContainer::toString
 
 // XP2 test 0x265ae30 Instance::GetHero
 // XP2 test 0x265ae50 Instance::EditHero

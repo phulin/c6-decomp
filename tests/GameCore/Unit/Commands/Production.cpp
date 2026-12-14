@@ -50,7 +50,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
         mover.formation = unit.id;
         player.movement.formations[unit.id].members = {unit.id};
         grants.occupants.Initialize(16, 12);
-        grants.occupants.AddUnit({0, unit.id}, p->location, 0, map);
+        grants.occupants.AddUnit({0, 1, unit.id}, p->location, 0, map);
         grants.layer_zero_counts[p->index] = 1;
         sight.Initialize(nullptr, 0, 16, 12, true, false);
         sight.SetGroupVisibilityCount(Visibility::combined, p->index, 1);

@@ -1189,7 +1189,7 @@ bool BuildQueue::CanZoneFront(std::int32_t index, std::int32_t plot,
                 if (work.sites && work.sites->world.at_war) {
                     const auto& sites = work.sites->world;
                     const auto& units = sites.terrain.builder.game.grants.occupants;
-                    for (const auto& unit : units.GetUnits(current->GetLocation(work.world.map), 0)) {
+                    for (const auto& unit : units.GetUnits(current->GetLocation(work.world.map))) {
                         if (sites.at_war(work.world.plots.at(current->plot).owner, unit.owner)) {
                             out.occupied = true;
                             return false;

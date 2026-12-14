@@ -12,7 +12,7 @@
 #include <vector>
 
 namespace Simulation::Movement { struct Unit; }
-namespace GameCore::Map { struct UnitContainer; }
+namespace GameCore::Map { class UnitContainer; }
 namespace Simulation::Initialization { struct StartingGrants; }
 namespace GameCore { class Random; }
 

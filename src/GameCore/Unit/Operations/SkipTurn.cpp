@@ -3,7 +3,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 
 #include "GameCore/Unit/Operations/Fortify.hpp"
-#include "GameCore/Map/UnitContainer.hpp"
+#include "Simulation/UnitPlacement.hpp"
 
 #include <algorithm>
 #include <stdexcept>

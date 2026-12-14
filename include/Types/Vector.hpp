@@ -296,8 +296,8 @@ public:
     const T& operator[](std::size_t i) const { return m_kBlock.pBlock[i]; }
 };
 
-template<class T, unsigned int N>
-using InlineVector = Vector<T, LinearAlloc::DefaultInline<T, N, 1, 0>>;
+template<class T, unsigned int N, bool grow = true, unsigned int pool = 0>
+using InlineVector = Vector<T, LinearAlloc::DefaultInline<T, N, grow, pool>>;
 
 static_assert(sizeof(Vector<int, LinearAlloc::Default<1, 0>>) == 24);
 

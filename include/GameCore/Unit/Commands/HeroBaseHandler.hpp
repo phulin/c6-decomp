@@ -16,7 +16,7 @@ struct DiplomaticRelations;
 namespace Simulation::Influence { struct EnvoyOrders; }
 namespace Simulation::Harvest { struct World; }
 namespace Simulation::Wonders { struct World; }
-namespace Simulation::Initialization { struct StartingGrants; struct Occupant; }
+namespace Simulation::Initialization { struct StartingGrants; }
 namespace GameCore::City { struct Instance; }
 
 namespace Simulation {
@@ -64,7 +64,7 @@ public:
 protected:
     HeroCommands& state;
     Simulation::Initialization::StartingGrants& units() const;
-    HeroUnit* find(Simulation::Initialization::Occupant) const;
+    HeroUnit* find(GameCore::Player::ComponentID) const;
     Simulation::Movement::Player& movement(const HeroUnit&) const;
     GameCore::City::Instance* city(const HeroPlot&) const;
     bool visible(const Actor&, const HeroPlot&) const;

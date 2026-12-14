@@ -112,7 +112,7 @@ Simulation::Movement::Unit& moving(const Rules& rules, const GameCore::Unit::Ins
 }
 
 GameCore::Unit::Instance& actor(const Rules& rules, const GameCore::Unit::Operations::Manager& manager) {
-    auto* unit = rules.lifetime.EditUnit({manager.context.owner, manager.context.unit_id});
+    auto* unit = rules.lifetime.EditUnit({std::int16_t(manager.context.owner), 1, manager.context.unit_id});
     if (!unit || &unit->operations != &manager.operations || &moving(rules, *unit) != &manager.unit)
         throw std::invalid_argument("religious action requires live unit and queue");
     return *unit;
@@ -351,11 +351,11 @@ bool ReligiousHeal::Register(Simulation::UnitOperations::Registry& registry, Sim
 }
 
 // Linux XP2 RVA 0x2da87b0
-std::vector<Simulation::Initialization::Occupant> ReligiousHeal::GetHealTargets(const Manager& manager) const {
+std::vector<GameCore::Player::ComponentID> ReligiousHeal::GetHealTargets(const Manager& manager) const {
     const auto& unit = Simulation::ReligiousActions::actor(rules, manager);
     const auto& world = rules.lifetime.world;
     const auto type = GameCore::Unit::Religion::GetReligionType(manager.unit);
-    std::vector<Simulation::Initialization::Occupant> result;
+    std::vector<GameCore::Player::ComponentID> result;
     const auto scan = [&](Simulation::PlotCoord location) {
         for (const auto key : world.grants.occupants.GetUnits(location, unit.layer)) {
             const auto* target = rules.lifetime.EditUnit(key);
@@ -458,8 +458,8 @@ bool CondemnHeretic::CheckTargets(const Simulation::UnitCommands::Actor& source,
     const auto& world = rules.lifetime.world;
     const auto* plot = world.religions.map.GetPlot(unit.operations.location);
     if (!plot) return false;
-    const auto targets = world.grants.occupants.GetUnits(plot->location, 3);
-    if (std::ranges::none_of(targets, [&](Simulation::Initialization::Occupant key) { return key.owner != unit.owner; })) return false;
+    const auto& targets = world.grants.occupants.GetUnits(plot->location, 3);
+    if (std::ranges::none_of(targets, [&](GameCore::Player::ComponentID key) { return key.owner != unit.owner; })) return false;
     if (preview) return true;
 
     const auto& player = world.grants.players.at(unit.owner).religion;
@@ -514,10 +514,10 @@ void CondemnHeretic::Execute(Simulation::UnitCommands::Actor& source, const Comm
     if (!plot) return;
     Simulation::ReligiousActions::report_location(rules, source.operations);
     const auto& player = world.grants.players.at(unit.owner).religion;
-    const auto layer = world.grants.occupants.GetUnits(plot->location, 3);
+    const auto& layer = world.grants.occupants.GetUnits(plot->location, 3);
     // Both loops cache end before Kill. Erase shifts the live prefix left
     // (0x2a4f060) and leaves the old tail untouched (0x243c170).
-    std::vector<Simulation::Initialization::Occupant> slots(layer.begin(), layer.end());
+    std::vector<GameCore::Player::ComponentID> slots(layer.begin(), layer.end());
     for (const auto key : slots) {
         auto* target = rules.lifetime.EditUnit(key);
         if (!target || target->owner == unit.owner) continue;
@@ -529,7 +529,7 @@ void CondemnHeretic::Execute(Simulation::UnitCommands::Actor& source, const Comm
                                     !rules.lifetime.at_war(unit.owner, target->owner)))) continue;
         if (type == player.GetReligionTypeCreated(world.religions)) continue;
         rules.lifetime.Kill(target, true, unit.owner);
-        if (rules.notify) rules.notify({key, {unit.owner, unit.id}, unit.operations.location});
+        if (rules.notify) rules.notify({key, Simulation::UnitLifetime::GetComponentID(unit), unit.operations.location});
         rules.ApplyReligiousCombatImpact(-1, GameCore::Unit::Religion::GetReligionType(Simulation::ReligiousActions::moving(rules, *target)),
                                          unit.operations.location, unit.owner, true);
         if (expansion) {
@@ -537,9 +537,9 @@ void CondemnHeretic::Execute(Simulation::UnitCommands::Actor& source, const Comm
             if (current && current->IsAnyoneCondemns())
                 rules.congress(unit.owner).ChangeDiplomaticFavor(current->GetAnyoneCondemnsFavor(), 1);
         }
-        const auto live = world.grants.occupants.GetUnits(plot->location, 3);
+        const auto& live = world.grants.occupants.GetUnits(plot->location, 3);
         if (live.empty()) break;
-        std::copy_n(live.begin(), std::min(live.size(), slots.size()), slots.begin());
+        std::copy_n(live.begin(), std::min<std::size_t>(live.size(), slots.size()), slots.begin());
     }
     Simulation::ReligiousActions::finish(rules, unit);
     BaseHandler::Start(source, command);

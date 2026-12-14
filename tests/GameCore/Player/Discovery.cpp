@@ -56,7 +56,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::Player::ComponentID add(Id owner, Hash type, Id layer) {
         auto& unit = *units.Create(owner, type);
         unit.operations.location = site;
-        units.occupants.AddUnit({owner, unit.id}, site, layer, map);
+        units.occupants.AddUnit({std::int16_t(owner), 1, unit.id}, site, layer, map);
         return {static_cast<std::int16_t>(owner), 0, unit.id};
     }
 
@@ -165,7 +165,7 @@ void contents() {
     tile.feature = tile.improvement = tile.continent = 1;
     const auto source = f.add(0, 0x3000, 8);
     f.add(1, 0x5000, 8);
-    f.units.occupants.AddUnit({1, 77}, site, 8, f.map);
+    f.units.occupants.AddUnit({1, 1, 77}, site, 8, f.map);
     f.add(3, 0x4000, 1);
     std::string trace;
     rules.view_plot = [&](Id, const GameCore::Map::IInstance::Plot*, Id, bool, State, GameCore::Player::ComponentID) { trace += 'P'; };

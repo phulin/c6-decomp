@@ -1931,9 +1931,9 @@ Instance* Placement::Create(Simulation::FoundCity::Id owner, const Simulation::F
 void Placement::Remove(GameCore::Unit::Instance& unit) {
     const auto location = unit.operations.location;
     if (!location.IsValid() || !grants.game.map) return;
-    const Simulation::Initialization::Occupant key{unit.owner, unit.id};
+    const auto key = Simulation::UnitLifetime::GetComponentID(unit);
     const bool present = grants.occupants.IsUnitAt(key, location.x, location.y, 0);
-    if (grants.occupants.RemoveUnit(key, location, -1) == -1) return;
+    if (grants.occupants.RemoveUnit(key, location, -1) == UINT32_MAX) return;
     const auto index = Geometry().GetPlotIndex(location);
     if (present) --grants.layer_zero_counts[index];
     if (grants.unit_sight) grants.unit_sight->UpdateMap(unit, location, false);

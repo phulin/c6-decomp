@@ -79,7 +79,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         grants.CreateFormation(unit());
         unit().religion.SetReligionType(moving(), hashes[own], hashes);
         unit().operations.location = origin;
-        grants.occupants.AddUnit({0, actor}, origin, 0, map);
+        grants.occupants.AddUnit({0, 1, actor}, origin, 0, map);
         grants.layer_zero_counts[map.GetPlotIndex(origin)] = 1;
         cities.plots.resize(map.GetPlotCount());
         cities.dispatch = [this](FoundCity::Step step, auto*, auto*, Id) {
@@ -427,7 +427,7 @@ void xp2_start() {
           city.entries[0].pressure == 50 * 256 && city.entries[1].pressure == 500 * 256,
           "later spread without repeat grant");
     check(manager.operations.IsDelayedDeath() && f.unit().health.delayed_death &&
-          !manager.operations.location.IsValid() && f.grants.occupants.GetUnits(origin, 0).empty() &&
+          !manager.operations.location.IsValid() && f.grants.occupants.GetUnits(origin).empty() &&
           f.grants.layer_zero_counts.at(f.map.GetPlotIndex(origin)) == 0, "delayed destruction");
     check(f.trace == std::vector<std::string>{"start", "city", "foreign", "followers",
           "charges", "depleted", "death", "sight"}, "charge report precedes removal");

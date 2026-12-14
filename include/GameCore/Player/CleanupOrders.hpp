@@ -52,7 +52,7 @@ struct PlotHasFallout final : SimpleRequirement {
     using Moved = std::function<void(const GameCore::Unit::Instance&, Simulation::PlotCoord, Simulation::PlotCoord)>;
     std::function<const GameCore::Map::IInstance::Plot*(const Simulation::Requirements::Object&)> plot{};
     std::function<const GameCore::Game::Fallout::Manager*(const Simulation::Requirements::Object&)> game{};
-    std::function<std::optional<Simulation::Initialization::Occupant>(const Simulation::Requirements::Object&)> unit{};
+    std::function<std::optional<GameCore::Player::ComponentID>(const Simulation::Requirements::Object&)> unit{};
     std::function<Simulation::Requirements::Unsubscribe(Changed)> subscribe_changed{};
     std::function<Simulation::Requirements::Unsubscribe(Moved)> subscribe_moved{};
 

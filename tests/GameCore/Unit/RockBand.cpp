@@ -88,7 +88,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         grants.CreateFormation(unit());
         unit().operations.location = location;
         unit().citizen_name = 0;
-        grants.occupants.AddUnit({0, actor_id}, location, 0, map);
+        grants.occupants.AddUnit({0, 1, actor_id}, location, 0, map);
         grants.layer_zero_counts[44] = 1;
         cities.plots.resize(map.GetPlotCount());
         defs.features = {{0x5001, true}, {0x5002, true}};

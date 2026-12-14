@@ -12,15 +12,6 @@ rva	implementation	test	status	limits
 0x26af8c0	Simulation::Initialization::StartingGrants::AreTheSameType	tests/GameCore/Game/StartingGrants.cpp test_placement	implemented	Stock domain IDs and resolved formation class hashes.
 0x26afa40	Simulation::Initialization::StartingGrants::AreSameFormationClass	tests/GameCore/Game/StartingGrants.cpp test_placement	implemented	-
 0x2807b20	GameCore::LayeredPlotCoord::LayeredPlotCoord	tests/GameCore/Game/StartingGrants.cpp test_grid_construction	implemented	Copies coordinates and the full unsigned layer ID.
-0x2a4dd00	GameCore::Map::UnitContainer::AddLayer	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
-0x2a4e010	GameCore::Map::SparseComponentIDGridEntry::Get(Hash)	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
-0x2a4e030	GameCore::Map::SparseComponentIDGridEntry::Get(PlotCoord)	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
-0x2a4e040	GameCore::Map::SparseComponentIDGridEntry::Add(Occupant, Hash)	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
-0x2a4e0b0	GameCore::Map::SparseComponentIDGridEntry::Add(Occupant, PlotCoord)	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
-0x2a4e100	GameCore::Map::SparseComponentIDGridEntry::Remove	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
-0x2a4e6c0	GameCore::Map::UnitContainer::GetUnits(Id, Id, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	-
-0x2a4e7f0	GameCore::Map::UnitContainer::AddUnit	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
-0x2a4e820	GameCore::Map::UnitContainer::RemoveUnit	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	-
 0x2a76c10	Simulation::Initialization::StartingGrants::SetAllCivicsByPreviousEra	tests/GameCore/Game/StartingGrants.cpp test_previous	implemented	Subscribers supplied.
 0x2b04e20	Simulation::Initialization::StartingGrants::CreateFormation	tests/GameCore/Game/StartingGrants.cpp test_formation_attachment, test_unit_creation	implemented	The movement roster owns formations and their locations. Bind Simulation::FormationCommands::State for reattachment and its subscribers.
 0x2b2b000	Simulation::Initialization::StartingGrants::InitializeStartingState	tests/GameCore/Game/StartingGrants.cpp test_tracked_grants, test_upgrade, test_minor, test_boosts_and_balances, test_recorded_start	implemented	Live stats binding for tracked diplomatic victory points, otherwise the grants observer receives the delta. Era rows and initial positions supplied.
@@ -56,36 +47,6 @@ rva	implementation	test	status	limits
 0x2c42d70	Simulation::Initialization::StartingGrants::FindAlternateLocation	tests/GameCore/Game/StartingGrants.cpp test_placement_filters, test_water_search, test_placement	implemented	Copies filter per candidate, resolves live layer and effective domain. Visibility, areas and closest water supplied.
 0x2c43240	Simulation::Initialization::StartingGrants::AreUnitsOfSameType	tests/GameCore/Game/StartingGrants.cpp test_placement	implemented	-
 0x2d577c0	GameCore::Utilities::MakeHash	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	-
-0x2a4ece0	Simulation::Initialization::FindOccupant	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ede0	Simulation::Initialization::FindOccupant	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ed80	Simulation::Initialization::RemoveOccupant	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ec80	GameCore::Map::SparseComponentIDGridEntry::GetID	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ef60	GameCore::Map::SparseComponentIDGridEntry::GetAllocationCount	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ef70	GameCore::Map::SparseComponentIDGridEntry::GetWidth	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ef80	GameCore::Map::SparseComponentIDGridEntry::GetHeight	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e170	GameCore::Map::SparseComponentIDGridEntry::Contains	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e1a0	GameCore::Map::SparseComponentIDGridEntry::Clear	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ddc0	GameCore::Map::SparseComponentIDGridEntry::Clear	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e270	GameCore::Map::UnitContainer::DestroyLayers	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e480	GameCore::Map::UnitContainer::Initialize	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e520	GameCore::Map::UnitContainer::Uninitialize	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4eb90	GameCore::Map::UnitContainer::Clear	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e540	GameCore::Map::UnitContainer::GetLayerIDIndex	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e5b0	GameCore::Map::UnitContainer::GetLayerIndexID	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e600	GameCore::Map::UnitContainer::FindLayer	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e660	GameCore::Map::UnitContainer::FindLayer	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e8f0	GameCore::Map::UnitContainer::IsUnitAt	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e990	GameCore::Map::UnitContainer::GetUnitLayerID(Occupant, Id, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e740	GameCore::Map::UnitContainer::GetUnits(Id, Id, const UnitLayer*)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x21ac9c0	GameCore::Map::UnitContainer::GetUnits(PlotCoord, const UnitLayer*)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4e7d0	GameCore::Map::UnitContainer::GetUnits(PlotCoord)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x213d060	GameCore::Map::UnitContainer::GetUnits(PlotCoord, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ea30	GameCore::Map::UnitContainer::GetUnitCount(Id, Id, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x27b5c20	GameCore::Map::UnitContainer::GetUnitCount(PlotCoord, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4ea70	GameCore::Map::UnitContainer::GetUnitCount(Id, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2167940	GameCore::Map::UnitContainer::GetUnitCount(PlotCoord)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x2a4eab0	GameCore::Map::UnitContainer::GetUnitCountByIndex(Id, Id, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
-0x27b5c30	GameCore::Map::UnitContainer::GetUnitCountByIndex(PlotCoord, Id)	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
 0x1fcd120	Simulation::Initialization::StartingGrants::At	tests/GameCore/Game/StartingGrants.cpp test_unit_catalog	implemented	Dense unit rows in collection order.
 0x265b2e0	Simulation::Initialization::StartingGrants::Find	tests/GameCore/Game/StartingGrants.cpp test_unit_catalog	implemented	Uses MakeHash and the existing numeric or hash lookup.
 0x1fe82a0	Simulation::Initialization::StartingGrants::size	tests/GameCore/Game/StartingGrants.cpp test_unit_catalog	implemented	-
@@ -98,13 +59,7 @@ rva	implementation	test	status	limits
 0x2423e60	GameCore::Unit::Instance::EditHealthModifiers	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Healing modifiers on MeleeUnit.
 0x21a3c00	GameCore::Unit::Instance::EditFormation	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Resolves the live movement link by owner and full ID.
 0x24229e0	GameCore::Unit::Instance::EditGreatPerson	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Mutable view of individual, class and charges.
-0x2a4df10	GameCore::Map::SparseComponentIDGridEntry::SparseComponentIDGridEntry	tests/GameCore/Game/StartingGrants.cpp test_grid_construction	implemented	Sparse storage represents zeroed cells. Native allocator omitted.
-0x2a4ef50	GameCore::Map::SparseComponentIDGridEntry::GetGridSize	tests/GameCore/Game/StartingGrants.cpp test_grid_construction	implemented	-
-0x2a4e1e0	GameCore::Map::UnitContainer::UnitContainer	tests/GameCore/Game/StartingGrants.cpp test_grid_construction	implemented	Standard containers own layer and cell storage.
 0x2beef60	GameCore::LayeredPlotCoord::GetLayerID	tests/GameCore/Game/StartingGrants.cpp test_grid_construction	implemented	-
-0x27f3fa0	GameCore::Map::UnitContainer::AddUnit	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	PlotCoord overload delegates to the live grid. Layer IDs retain all 32 bits.
-0x27f4010	GameCore::Map::UnitContainer::RemoveUnit	tests/GameCore/Game/StartingGrants.cpp test_layers	implemented	PlotCoord overload delegates to the live grid. Layer IDs retain all 32 bits.
 0x2907780	Simulation::Initialization::StartingGrants::FindIndex	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	Name hashed with MakeHash.
 0x290b650	Simulation::Initialization::StartingGrants::FindIndex	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	Collection index is the offset into the live unit definition vector. Numeric indices take priority.
 0x2c299b0	GameCore::Unit::Instance::RestoreVisibility	tests/GameCore/Game/StartingGrants.cpp test_restore_visibility	implemented	Uses local unit sight and placement reports. Absent visibility manager means unknown. Host invokes restoration and consumes reports.
-0x2bf1050	Simulation::Initialization::AddOccupant	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live unit occupants have implicit unit type and compare owner plus ID. Uses std::vector storage.

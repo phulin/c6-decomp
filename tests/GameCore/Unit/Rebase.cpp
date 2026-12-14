@@ -72,7 +72,7 @@ struct Fixture : Simulation::Movement::Reporter, Effects {
         moves.layer = 1;
         moves.domain = formation.domain = 1;
         formation.members = {17};
-        occupants.AddUnit({2, 17}, plane.location, moves.layer, map);
+        occupants.AddUnit({2, 1, 17}, plane.location, moves.layer, map);
         rules.end_plot = [&](int index) {
             return &end_plots.try_emplace(index, UnitEndPlot{index}).first->second;
         };
@@ -109,10 +109,10 @@ struct Fixture : Simulation::Movement::Reporter, Effects {
         auto& effects = world.ordinary;
         effects.report_move = [&](auto& actor, PlotCoord) {
             const auto to = plane.location;
-            const auto residents = occupants.GetUnits(to, moves.layer);
+            const auto& residents = occupants.GetUnits(to, moves.layer);
             check(to == actor.operations.location && group.location == to &&
                   plane.plot->index == map.GetPlotIndex(to) &&
-                  std::ranges::find(residents, Initialization::Occupant{2,17}) != residents.end(),
+                  std::ranges::find(residents, GameCore::Player::ComponentID{2, 1, 17}) != residents.end(),
                   "all positions and the layer grid updated before reporting");
             trace.emplace_back("report");
         };
@@ -307,12 +307,12 @@ void rebase_unit() {
     f.rules.units.push_back({carrier.unit, nullptr, 1});
     f.rules.units.push_back({second.unit, nullptr, 1});
     site.layer_zero = {nullptr, &foreign.unit, &second.unit, &carrier.unit};
-    f.occupants.AddUnit({2,28}, to, 1, f.map);
-    f.occupants.AddUnit({2,77}, to, 0, f.map);
-    f.occupants.AddUnit({1,28}, to, 0, f.map);
-    f.occupants.AddUnit({2,29}, to, 0, f.map);
-    f.occupants.AddUnit({2,28}, to, 0, f.map);
-    const auto ground = f.rules.GetUnits(to);
+    f.occupants.AddUnit({2, 1, 28}, to, 1, f.map);
+    f.occupants.AddUnit({2, 1, 77}, to, 0, f.map);
+    f.occupants.AddUnit({1, 1, 28}, to, 0, f.map);
+    f.occupants.AddUnit({2, 1, 29}, to, 0, f.map);
+    f.occupants.AddUnit({2, 1, 28}, to, 0, f.map);
+    const auto& ground = f.occupants.GetUnits(to);
     check(ground.size() == 4 && ground[0].id == 77 && ground[2].id == 29,
           "default plot container lookup selects layer zero in map order");
     f.world.validate = [](const auto&, auto, auto, auto*, int, auto) { return 0; };
@@ -345,13 +345,13 @@ void placement() {
     check(!f.rules.MoveUnit(unit, {-1,0}) && !f.rules.PlaceUnit(unit, {-9999,0}) &&
           f.trace.empty() && f.moves.remaining_q8 == 128, "invalid destinations preserve movement");
     const auto from = f.plane.location;
-    f.occupants.RemoveUnit({2,17}, from, -1);
-    f.occupants.AddUnit({2,17}, from, 0, f.map);
+    f.occupants.RemoveUnit({2, 1, 17}, from, -1);
+    f.occupants.AddUnit({2, 1, 17}, from, 0, f.map);
     f.capture.plots[f.start].layer_zero.push_back(&f.plane);
     f.counts[f.start] = 1;
     check(f.rules.SetAirUnit(unit, to, 0xa, 0) == 1 && f.ops.needs_movement_completion &&
           !f.counts[f.start] && f.counts[36] == 1 && f.moves.layer == 0 &&
-          f.rules.GetUnits(from).empty() && f.capture.plots[f.start].layer_zero.empty() &&
+          f.occupants.GetUnits(from).empty() && f.capture.plots[f.start].layer_zero.empty() &&
           f.capture.plots[36].layer_zero == std::vector{&f.plane} &&
           f.trace == std::vector<std::string>{"report","sight","improvement","after"},
           "air child placement before completion");
@@ -421,7 +421,7 @@ void carrier_move() {
     GameCore::Unit::Operations::Manager manager{carrier_moves, ops, &cache, context, f, &group, &f.world};
     group.find = [&](Simulation::Movement::Id id) { return id == 55 ? &manager : &f.manager; };
     f.capture.plots[38].layer_zero = {&carrier};
-    f.occupants.AddUnit({2,55}, to, 0, f.map);
+    f.occupants.AddUnit({2, 1, 55}, to, 0, f.map);
     f.rules.units.push_back({carrier, &manager, 1});
     const auto key = f.rules.units.back().GetComponentID();
     f.pairs.MoveChild(key, f.aircraft);

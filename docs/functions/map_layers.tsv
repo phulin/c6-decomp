@@ -1,8 +1,6 @@
 rva	implementation	test	status	limits
-0x21a3c30	GameCore::Map::UnitContainer::GetUnits(const LayeredPlotCoord&)	tests/GameCore/Map/Instance.cpp storage	implemented	-
 0x26618f0	GameCore::Map::Instance::GameRestoreVisibility	tests/GameCore/Map/Instance.cpp observer	implemented	Uses the game-bound map.
 0x2661910	GameCore::Map::Instance::GameSwapVisibility	tests/GameCore/Map/Instance.cpp observer	implemented	Uses the game-bound map.
-0x27c4550	GameCore::Map::SparseComponentIDGridEntry::GetGrid	tests/GameCore/Map/Instance.cpp storage	implemented	Layer entries own their grids directly.
 0x2a415f0	GameCore::Map::CityContainer::CityContainer	tests/GameCore/Map/Instance.cpp storage	implemented	Stores the borrowed IInstance pointer at +8 and zeros width and height at +0/+4. Live simulator queries use a scoped map view over the plot rules.
 0x2a41610	GameCore::Map::CityContainer::Initialize	tests/GameCore/Map/Instance.cpp storage	implemented	Stores both dimensions.
 0x2a41620	GameCore::Map::CityContainer::Uninitialize	tests/GameCore/Map/Instance.cpp storage	implemented	Single ret.
@@ -33,7 +31,6 @@ rva	implementation	test	status	limits
 0x2a48600	GameCore::Map::Instance::SwapVisibility	tests/GameCore/Map/Instance.cpp observer	implemented	Bind routes for the last pass.
 0x2a488a0	GameCore::Map::Instance::GetImprovementYields()	tests/GameCore/Map/Instance.cpp storage	implemented	Mutable reference to the same builder-owned rules as the const overload.
 0x2a488b0	GameCore::Map::Instance::GetImprovementYields() const	tests/GameCore/Map/Instance.cpp storage	implemented	Shared plot yield rules.
-0x2a4dfa0	GameCore::Map::SparseComponentIDGridEntry::Destroy	tests/GameCore/Map/Instance.cpp storage	implemented	Releases sparse cells. Allocator bookkeeping omitted.
 0x2bc1b20	GameCore::Map::Player::Visibility::Manager::PropagateVisibilityChanges	tests/GameCore/Map/Instance.cpp propagation, observer	implemented	Bind the map and optional game managers. Reports use logical payloads and movement completion uses a hook or the contact manager.
 0x2bcc170	GameCore::Map::Instance::CanAccessResourceForProjectProduction	tests/GameCore/Map/Instance.cpp storage	implemented	Requires the owner's live stockpile.
 0x2bce280	GameCore::Map::Route::Builder::RestoreVisibility(const Plot&)	tests/GameCore/Map/Instance.cpp observer	implemented	Live route table and observer visibility. Host report sink.

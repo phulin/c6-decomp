@@ -969,7 +969,7 @@ void archived_command() {
     check(unit.health.delayed_death && unit.operations.IsDelayedDeath() &&
           !unit.operations.location.IsValid() && next->operations.location == center &&
           next->health.damage == 25 && next->processed_turn, "delayed kill and replacement");
-    const auto stack = f.grants.occupants.GetUnits(center, 0);
+    const auto& stack = f.grants.occupants.GetUnits(center);
     check(stack.size() == 1 && stack[0].id == new_id && f.player.movement.units.at(new_id).remaining_q8 == 0,
           "map placement and exhaustion");
     check(f.resources.Stock()[0].amounts[0] == 80 && f.climate.consumed.empty() &&

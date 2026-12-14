@@ -4,7 +4,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
-#include "GameCore/Map/UnitContainer.hpp"
+#include "Simulation/UnitPlacement.hpp"
 #include "GameCore/Formation/Instance.hpp"
 
 #include <algorithm>

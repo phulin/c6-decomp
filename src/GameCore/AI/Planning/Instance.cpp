@@ -598,7 +598,7 @@ void Instance::AddReachablePosition(const PlotCoord& location, const PlotCoord& 
                 position = parent;
             } else {
                 if (!m_combatRange && distance == 1 && (!movesRemaining.raw || position == m_kUnitLocation)) {
-                    const auto occupants = grants_->occupants.GetUnits(destination, int(m_uiUnitLayerID));
+                    const auto& occupants = grants_->occupants.GetUnits(destination, int(m_uiUnitLayerID));
                     if (std::ranges::all_of(occupants, [this](auto key) { return key.owner == int(m_eUnitOwner); }))
                         distance = 0;
                 }
@@ -685,7 +685,7 @@ const Unit::Instance& unitRecord(const Simulation::Initialization::StartingGrant
 }
 
 const Simulation::Movement::Unit* occupant(const Simulation::Initialization::StartingGrants& grants,
-                                            Simulation::Initialization::Occupant key) {
+                                            GameCore::Player::ComponentID key) {
     const auto player = grants.players.find(key.owner);
     const auto* unit = player == grants.players.end() ? nullptr :
         RecycledIDContainer<const Unit::Instance>::Find(player->second.units, key.id);
@@ -716,7 +716,7 @@ void Instance::bindUnits(Simulation::Initialization::StartingGrants& grants, Rul
     rules.dead = [&grants](const auto& u) { return unitRecord(grants, u).health.IsDead(); };
     rules.zoc = [&grants](const auto& u) { return unitRecord(grants, u).zoc; };
     rules.unit_layer = [&grants](int owner, unsigned id, PlotCoord p) {
-        return grants.occupants.GetUnitLayerID({owner, id}, p.x, p.y);
+        return grants.occupants.GetUnitLayerID({std::int16_t(owner), 1, id}, p.x, p.y);
     };
     rules.occupants = [&grants, entries = std::vector<const Simulation::Movement::Unit*>{}]
         (PlotCoord p, int layer) mutable -> Simulation::Movement::Occupants {

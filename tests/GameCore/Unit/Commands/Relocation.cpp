@@ -112,7 +112,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
             const auto to = op.operations.location;
             check(from == p->location && op.formation->location == to &&
                   player.movement.formations.at(*op.unit.formation).GetLocation() == to &&
-                  grants.occupants.IsUnitAt({0, op.context.unit_id}, to.x, to.y, op.unit.layer),
+                  grants.occupants.IsUnitAt({0, 1, op.context.unit_id}, to.x, to.y, op.unit.layer),
                   "layer and formation updated before movement report");
             order.push_back(3);
         };
@@ -254,7 +254,7 @@ void drop_locations() {
     auto& limit = f.contexts.at(a.unit.id).plot_unit_limit;
     limit = 0;
     check(!f.state.CanDropOnLocation(a, init::invalid) && allowed(), "empty layer bypasses limit");
-    f.grants.occupants.AddUnit({0, 123}, far, 1, f.map);
+    f.grants.occupants.AddUnit({0, 1, 123}, far, 1, f.map);
     check(allowed(), "other layer ignored");
     auto b = f.add(1, far);
     check(!allowed(), "nonempty list checks zero limit");
@@ -262,14 +262,14 @@ void drop_locations() {
     check(allowed(), "different class");
     auto same = f.add(0, far);
     check(allowed(), "second resident ignored");
-    f.grants.occupants.RemoveUnit({0, b.unit.id}, far, 0);
+    f.grants.occupants.RemoveUnit({0, 1, b.unit.id}, far, 0);
     check(!allowed(), "same class in first slot");
     limit = 2;
     check(allowed(), "unsigned limit greater than one");
-    f.grants.occupants.RemoveUnit({0, same.unit.id}, far, 0);
+    f.grants.occupants.RemoveUnit({0, 1, same.unit.id}, far, 0);
     auto& foreign = f.grants.State(1);
     foreign.units.emplace(17, Unit{1, 1, 17});
-    f.grants.occupants.AddUnit({1, 17}, far, 0, f.map);
+    f.grants.occupants.AddUnit({1, 1, 17}, far, 0, f.map);
     check(!allowed(), "foreign unit always blocks");
     f.grants.types[1].spy = true;
     check(allowed(), "foreign spy");
@@ -467,7 +467,7 @@ void lift_targets() {
     f.state.improvement_property[f.remote] = 0;
     check(!lift.CanStart(a, query, false, nullptr) && lift.CanStart(a, r, false, nullptr),
           "different explicit and enumeration gates");
-    f.grants.occupants.AddUnit({0, 33}, far, 0, f.map);
+    f.grants.occupants.AddUnit({0, 1, 33}, far, 0, f.map);
     f.add(1, far);
     check(lift.CanStart(a, r, false, nullptr), "skip stale IDs and different friendly class");
     f.contexts.at(a.unit.id).plot_unit_limit = 5;

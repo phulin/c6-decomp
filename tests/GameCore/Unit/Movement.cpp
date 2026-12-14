@@ -269,8 +269,8 @@ void CheckLayeredControl() {
 
     GameCore::Map::UnitContainer grid;
     grid.Initialize(5, 5);
-    grid.AddUnit({0, 1}, center, 0, b.map);
-    grid.AddUnit({1, 1}, west, 3, b.map);
+    grid.AddUnit({0, 1, 1}, center, 0, b.map);
+    grid.AddUnit({1, 1, 1}, west, 3, b.map);
     std::map<const Unit*, GameCore::Unit::Instance> records{
         {&b.actor, GameCore::Unit::Instance{0, 0, 1}}, {&b.other, GameCore::Unit::Instance{1, 0, 1}}};
     records.at(&b.actor).operations.location = center;
@@ -288,7 +288,7 @@ void CheckLayeredControl() {
     r.delayed_death = [&](const Unit& unit) { return records.at(&unit).operations.IsDelayedDeath(); };
     r.zoc = [&](const Unit& unit) { return records.at(&unit).zoc; };
     r.unit_layer = [&](auto owner, auto id, auto p) {
-        return grid.GetUnitLayerID({owner, id}, p.x, p.y);
+        return grid.GetUnitLayerID({std::int16_t(owner), 1, id}, p.x, p.y);
     };
     r.occupants = [&](auto pos, int layer) -> Occupants {
         b.list.clear();
@@ -314,8 +314,8 @@ void CheckLayeredControl() {
     const auto detached = *dest;
     Check(r.IsInEnemyZOC(0, 2, 8, religious, &detached, false), "exception compares plot identity");
 
-    grid.RemoveUnit({1, 1}, west, 3);
-    grid.AddUnit({1, 1}, west, 0, b.map);
+    grid.RemoveUnit({1, 1, 1}, west, 3);
+    grid.AddUnit({1, 1, 1}, west, 0, b.map);
     r.relations.war_types[2] = 0;
     controller.SetExertsZOC(true);
     Check(!r.IsInEnemyZOC(0, 2, 8, religious, none, false), "layer change removes control");

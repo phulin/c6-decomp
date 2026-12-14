@@ -385,14 +385,14 @@ Simulation::DisasterDamage::Id RandomEvents::DamageOuterDefenses(Simulation::Dis
     return 1;
 }
 
-std::span<const Simulation::Initialization::Occupant> RandomEvents::occupants(Simulation::DisasterDamage::Id plot) const {
+std::span<const GameCore::Player::ComponentID> RandomEvents::occupants(Simulation::DisasterDamage::Id plot) const {
     const auto location = builder.yields.map.GetPlotXY(plot);
-    return builder.game.grants.occupants.GetUnits(location, 0);
+    return builder.game.grants.occupants.GetUnits(location);
 }
 
 // Linux XP2 RVA 0x2a114d0
 Simulation::DisasterDamage::Id RandomEvents::KillCivilian(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id event, Simulation::DisasterDamage::Id& owner) {
-    std::vector<Simulation::Initialization::Occupant> victims;
+    std::vector<GameCore::Player::ComponentID> victims;
     for (auto key : occupants(plot)) {
         const auto* unit = lifetime.EditUnit(key);
         if (!unit || unit->health.delayed_death ||
@@ -435,7 +435,7 @@ bool RandomEvents::damage_unit(GameCore::Unit::Instance& unit, Simulation::Disas
 // Linux XP2 RVA 0x2a116e0
 Simulation::DisasterDamage::Id RandomEvents::DamageUnit(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id domain, Simulation::DisasterDamage::Id low, Simulation::DisasterDamage::Id high, Simulation::DisasterDamage::Id event, Simulation::DisasterDamage::Id& owner, GameCore::Random& random) {
     const auto layer = occupants(plot);
-    const std::vector<Simulation::Initialization::Occupant> order(layer.begin(), layer.end());
+    const std::vector<GameCore::Player::ComponentID> order(layer.begin(), layer.end());
     Simulation::DisasterDamage::Id killed = 0;
     for (auto key : order) {
         auto* unit = lifetime.EditUnit(key);
@@ -455,7 +455,7 @@ Simulation::DisasterDamage::Id RandomEvents::DamageSpecifiedUnit(Simulation::Dis
     const auto it = targets.find(type);
     if (it == targets.end()) return 0;
     const auto layer = occupants(plot);
-    const std::vector<Simulation::Initialization::Occupant> order(layer.begin(), layer.end());
+    const std::vector<GameCore::Player::ComponentID> order(layer.begin(), layer.end());
     Simulation::DisasterDamage::Id killed = 0;
     for (auto key : order) {
         auto* unit = lifetime.EditUnit(key);

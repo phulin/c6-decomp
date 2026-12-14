@@ -53,28 +53,6 @@ void Instance::SetHasCircumnavigatedWorld(bool value) {
 
 } // namespace GameCore::Player
 
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2a4e530
-Simulation::Initialization::Id UnitContainer::GetLayerCount() const {
-    return static_cast<Simulation::Initialization::Id>(layers.size());
-}
-
-// Linux XP2 RVA 0x2424230
-std::span<const Simulation::Initialization::Occupant> UnitContainer::GetUnitsByIndex(Simulation::PlotCoord location, Simulation::Initialization::Id index) const {
-    return GetUnitsByIndex(location.x, location.y, index);
-}
-
-// Linux XP2 RVA 0x2a4e770
-std::span<const Simulation::Initialization::Occupant> UnitContainer::GetUnitsByIndex(Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id index) const {
-    if (index >= 0 && index < GetLayerCount()) {
-        if (const auto* found = layers[index].Get({x, y})) return *found;
-    }
-    return {};
-}
-
-} // namespace GameCore::Map
-
 namespace Simulation::PlotYield {
 
 // Linux XP2 RVA 0x20f3320
@@ -340,10 +318,10 @@ void Manager::ViewPlotContents(Simulation::Visibility::Id id, Simulation::Visibi
     if (state == Simulation::Visibility::State::visible) {
         const auto& occupants = rules.units.occupants;
         for (Simulation::Visibility::Id i = 0; i < occupants.GetLayerCount(); ++i) {
-            const auto list = occupants.GetUnitsByIndex(plot->location, i);
+            const auto& list = occupants.GetUnitsByIndex(plot->location, i);
             for (const auto& entry : list) {
                 if (entry.owner == id) continue;
-                auto unit = rules.GetUnit({static_cast<std::int16_t>(entry.owner), 0, entry.id});
+                auto unit = rules.GetUnit(entry);
                 if (!unit) continue;
                 if (rules.contacts) rules.contacts->ViewUnit(id, &*unit, plot, origin, first, source);
                 else if (rules.view_unit) rules.view_unit(id, &*unit, plot, origin, first, source);

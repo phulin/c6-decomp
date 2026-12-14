@@ -44,7 +44,7 @@ struct Instance final : Simulation::Components::Rule {
     void Uninitialize() override;
     [[nodiscard]] static Simulation::Components::Id GetDefaultMapLayer(const Simulation::Initialization::StartingGrants&, Simulation::Components::Hash type);
     [[nodiscard]] static Simulation::Components::Id GetDefaultMapLayer(const Simulation::Initialization::StartingGrants&, const Unit*);
-    bool ChangeUnitLayer(Simulation::Initialization::Occupant, Simulation::PlotCoord, Simulation::Components::Id from, Simulation::Components::Id to);
+    bool ChangeUnitLayer(GameCore::Player::ComponentID, Simulation::PlotCoord, Simulation::Components::Id from, Simulation::Components::Id to);
     void AwardPostMoveBonuses(Unit&, Simulation::PlotCoord) const;
     void NotifyBarbarianApproach(Unit&, Simulation::PlotCoord) const;
     static void EmbarkedStateChange(Simulation::Movement::Player&, Simulation::Movement::Id, bool embarked, bool placed,

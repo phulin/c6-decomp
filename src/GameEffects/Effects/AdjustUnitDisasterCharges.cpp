@@ -31,7 +31,7 @@ bool AdjustUnitDisasterCharges::Apply(const Unit& subject) {
 // Linux XP2 RVA 0x23d7a90
 bool AdjustUnitDisasterCharges::Remove(const Unit& subject) {
     if (subject.GetDisasterCharges() <= 0) return true;
-    auto* unit = data_.lifetime ? data_.lifetime->EditUnit({subject.owner, subject.id}) : nullptr;
+    auto* unit = data_.lifetime ? data_.lifetime->EditUnit({std::int16_t(subject.owner), 1, subject.id}) : nullptr;
     if (unit != &subject) return false;
     unit->ChangeDisasterCharges(int(0u - m_Amount), data_.unit_reports);
     if (unit->GetDisasterCharges() == 0) data_.lifetime->Kill(unit, true, -1);

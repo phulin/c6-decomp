@@ -364,11 +364,11 @@ struct Effects {
     std::function<void(Int player)> update_blocking{};
     std::function<FreeCityTransfer(const GameCore::City::Instance&)> free_city{};
     std::function<bool(Int improvement, Int owner)> can_build{};
-    std::function<bool(Initialization::Occupant)> dominant{};
+    std::function<bool(GameCore::Player::ComponentID)> dominant{};
     std::function<void(WorkerCityID, Int reason)> placement{};
     std::function<bool(Int player, Int territory, Int reason, std::optional<PlotCoord>)> expel_territory{};
     std::function<void(Int player, Int reason, PlotCoord, bool)> expel_tile{};
-    std::function<Hash(const GameCore::Unit::Instance&, std::span<const Initialization::Occupant>)>
+    std::function<Hash(const GameCore::Unit::Instance&, std::span<const GameCore::Player::ComponentID>)>
         friendly_count{};
     std::function<void(Hash event, WorkerCityID, PlotCoord)> removed{};
     std::function<void(GameCore::Player::ComponentID, PlotCoord)> displace{};

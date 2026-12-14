@@ -155,7 +155,7 @@ Simulation::Initialization::Id Instance::GetLocationLayer(const GameCore::Map::U
     const auto position = Simulation::PlotCoord::Copy(GetLocation());
     if (!position.IsValid()) return -1;
     const auto key = Simulation::UnitLifetime::GetComponentID(*this);
-    return occupants.GetUnitLayerID({key.owner, key.id}, position.x, position.y);
+    return occupants.GetUnitLayerID(key, position.x, position.y);
 }
 
 } // namespace GameCore::Unit

@@ -1,4 +1,5 @@
 #include "GameCore/Map/SparseComponentIDGrid.hpp"
+#include <ranges>
 
 namespace GameCore::Map {
 
@@ -148,58 +149,158 @@ void SparseComponentIDGrid::Read(Serialization::IStream & stream) {
     xp2::unimplemented(0x2a4de10);
 }
 
-// XP2 pending 0x2a4df00
-SparseComponentIDGrid::SparseComponentIDGrid() {
-    /* XP2 assembly
-    0x2a4df00: xorps  xmm0,xmm0
-    0x2a4df03: movups XMMWORD PTR [rdi+0x10],xmm0
-    0x2a4df07: movups XMMWORD PTR [rdi],xmm0
-    0x2a4df0a: ret
-    */
-    xp2::unimplemented(0x2a4df00);
+// Linux XP2 RVA 0x2a4df00
+SparseComponentIDGrid::SparseComponentIDGrid() = default;
+
+// Linux XP2 RVA 0x2a4df10
+SparseComponentIDGrid::SparseComponentIDGrid(unsigned width, unsigned height, ComponentIDFixedVectorAllocator* allocator)
+    : m_uiWidth(width), m_uiHeight(height), m_uiMaxIndex(width * height),
+      m_paEntries(m_uiMaxIndex ? new ComponentIDFixedVector*[m_uiMaxIndex]{} : nullptr), m_pkAllocator(allocator) {}
+
+// Linux XP2 RVA 0x2a4df90
+SparseComponentIDGrid::~SparseComponentIDGrid() { Destroy(); }
+
+// Linux XP2 RVA 0x2a4ef70
+unsigned SparseComponentIDGrid::GetWidth() const { return m_uiWidth; }
+
+// Linux XP2 RVA 0x2a4ef80
+unsigned SparseComponentIDGrid::GetHeight() const { return m_uiHeight; }
+
+// Linux XP2 RVA 0x2a4ef50
+unsigned SparseComponentIDGrid::GetGridSize() const { return m_uiMaxIndex; }
+
+// Linux XP2 RVA 0x2a4ef60
+unsigned SparseComponentIDGrid::GetAllocationCount() const { return m_uiNumAllocated; }
+
+// Linux XP2 RVA 0x2a4e010
+const ComponentIDFixedVector* SparseComponentIDGrid::Get(unsigned index) const {
+    return index < m_uiMaxIndex && m_paEntries ? m_paEntries[index] : nullptr;
 }
 
-// XP2 pending 0x2a4df90
-SparseComponentIDGrid::~SparseComponentIDGrid() {
-    /* XP2 assembly
-    0x2a4df90: push   rax
-    0x2a4df91: call   1ea93b0 <GameCore::Map::SparseComponentIDGrid::Destroy()@plt>
-    0x2a4df96: pop    rax
-    0x2a4df97: ret
-    0x2a4df98: mov    rdi,rax
-    0x2a4df9b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2a4df90);
+// Linux XP2 RVA 0x2a4e030
+const ComponentIDFixedVector* SparseComponentIDGrid::Get(int x, int y) const {
+    return Get(y * m_uiWidth + x);
 }
 
-// XP2 pending 0x2a4e0c0
-GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Add(int iX, int iY) {
-    /* XP2 assembly
-    0x2a4e0c0: push   r14
-    0x2a4e0c2: push   rbx
-    0x2a4e0c3: push   rax
-    0x2a4e0c4: mov    rbx,rdi
-    0x2a4e0c7: imul   edx,DWORD PTR [rbx]
-    0x2a4e0ca: add    edx,esi
-    0x2a4e0cc: cmp    edx,DWORD PTR [rbx+0x8]
-    0x2a4e0cf: jae    2a4e0f4
-    0x2a4e0d1: mov    rax,QWORD PTR [rbx+0x10]
-    0x2a4e0d5: mov    r14d,edx
-    0x2a4e0d8: mov    rax,QWORD PTR [rax+r14*8]
-    0x2a4e0dc: test   rax,rax
-    0x2a4e0df: jne    2a4e0f6
-    0x2a4e0e1: mov    rdi,QWORD PTR [rbx+0x18]
-    0x2a4e0e5: call   1ea2000 <Types::BlockAllocator<GameCore::Map::ComponentIDFixedVector, 4096, Platform::StaticHeapAllocator<51, 0>, 8>::Alloc()@plt>
-    0x2a4e0ea: mov    rcx,QWORD PTR [rbx+0x10]
-    0x2a4e0ee: mov    QWORD PTR [rcx+r14*8],rax
-    0x2a4e0f2: jmp    2a4e0f6
-    0x2a4e0f4: xor    eax,eax
-    0x2a4e0f6: add    rsp,0x8
-    0x2a4e0fa: pop    rbx
-    0x2a4e0fb: pop    r14
-    0x2a4e0fd: ret
-    */
-    xp2::unimplemented(0x2a4e0c0);
+// Linux XP2 RVA 0x2a4e040
+bool SparseComponentIDGrid::Add(const GameCore::Player::ComponentID& id, unsigned index) {
+    if (index >= m_uiMaxIndex || !m_paEntries) return false;
+    auto*& cell = m_paEntries[index];
+    if (!cell) {
+        cell = m_pkAllocator->Alloc();
+        ++m_uiNumAllocated;
+    }
+    if (!cell->Find(id)) cell->push_back(id);
+    return true;
+}
+
+// Linux XP2 RVA 0x2a4e0b0
+bool SparseComponentIDGrid::Add(const GameCore::Player::ComponentID& id, int x, int y) {
+    return Add(id, y * m_uiWidth + x);
+}
+
+// Linux XP2 RVA 0x2a4e0c0
+ComponentIDFixedVector* SparseComponentIDGrid::Add(int x, int y) {
+    const unsigned index = y * m_uiWidth + x;
+    if (index >= m_uiMaxIndex || !m_paEntries) return nullptr;
+    auto*& cell = m_paEntries[index];
+    // The raw-cell overload leaves m_uiNumAllocated unchanged.
+    if (!cell) cell = m_pkAllocator->Alloc();
+    return cell;
+}
+
+// Linux XP2 RVA 0x2a4e100
+bool SparseComponentIDGrid::Remove(const GameCore::Player::ComponentID& id, int x, int y) {
+    const unsigned index = y * m_uiWidth + x;
+    if (index >= m_uiMaxIndex || !m_paEntries) return false;
+    auto*& cell = m_paEntries[index];
+    if (!cell || !cell->Remove(id)) return false;
+    if (cell->empty()) {
+        m_pkAllocator->Free(cell);
+        cell = nullptr;
+        --m_uiNumAllocated;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2a4e170
+bool SparseComponentIDGrid::Contains(const GameCore::Player::ComponentID& id, int x, int y) const {
+    const auto* cell = Get(x, y);
+    return cell && cell->Find(id);
+}
+
+// Linux XP2 RVA 0x2a4e1a0
+void SparseComponentIDGrid::Clear(int x, int y) {
+    const unsigned index = y * m_uiWidth + x;
+    if (index >= m_uiMaxIndex || !m_paEntries) return;
+    auto*& cell = m_paEntries[index];
+    if (cell) {
+        m_pkAllocator->Free(cell);
+        cell = nullptr;
+    }
+}
+
+// Linux XP2 RVA 0x2a4ddc0
+void SparseComponentIDGrid::Clear() {
+    if (m_paEntries) {
+        for (unsigned i = 0; i < m_uiWidth * m_uiHeight; ++i) {
+            if (m_paEntries[i]) m_pkAllocator->Free(m_paEntries[i]);
+            m_paEntries[i] = nullptr;
+        }
+    }
+    m_uiNumAllocated = 0;
+}
+
+// Linux XP2 RVA 0x2a4dfa0
+void SparseComponentIDGrid::Destroy() {
+    if (!m_paEntries) return;
+    Clear();
+    for (unsigned i = 0; i < m_uiMaxIndex; ++i)
+        if (m_paEntries[i]) m_pkAllocator->Free(m_paEntries[i]);
+    delete[] m_paEntries;
+    m_paEntries = nullptr;
 }
 
 } // namespace GameCore::Map
+
+namespace Types {
+
+using MapCellPool = GameCore::Map::ComponentIDFixedVectorAllocator;
+
+MapCellPool::~BlockAllocator() {
+    while (head) {
+        auto* block = head;
+        head = block->previous;
+        std::destroy_at(block);
+        storage.deallocate(block, 1);
+    }
+}
+
+// Linux XP2 RVA 0x2a4ecc0
+GameCore::Map::ComponentIDFixedVector* MapCellPool::Alloc() {
+    if (!free) {
+        auto* block = std::construct_at(storage.allocate(1));
+        ++blocks;
+        block->previous = head;
+        head = block;
+        for (auto& slot : std::views::reverse(block->cells)) {
+            slot.next = free;
+            free = &slot;
+        }
+    }
+    auto* slot = free;
+    free = slot->next;
+    ++allocated;
+    return std::construct_at(&slot->value);
+}
+
+// Linux XP2 RVA 0x2a4ec90
+void MapCellPool::Free(Cell* cell) {
+    auto* slot = reinterpret_cast<Slot*>(cell);
+    std::destroy_at(cell);
+    slot->next = free;
+    free = slot;
+    --allocated;
+}
+
+} // namespace Types

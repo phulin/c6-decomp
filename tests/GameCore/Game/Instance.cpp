@@ -736,11 +736,11 @@ void test_hotseat_camps() {
             check(!record.GetAiPlanner() && record.GetAiController() == UINT32_MAX &&
                   view->controller == UINT32_MAX && record.HasProcessedTurn(),
                   "deactivation releases planners and both controllers");
-            const auto occupants = units.occupants.GetUnits(at, 0);
+            const auto& occupants = units.occupants.GetUnits(at);
             check(record.owner == 63 && record.type == types[i] && &roster.units.at(record.id) == &record &&
                   record.GetBarbarianTribeIndex() == 0 && record.ai_type == role && view->GetAIType() == role &&
                   view->location == at && !record.operations.IsDelayedDeath() && !record.vision.plots.empty() &&
-                  occupants.size() == 1 && occupants.front() == Simulation::Initialization::Occupant{63, record.id} &&
+                  occupants.size() == 1 && occupants.front() == GameCore::Player::ComponentID{63, 1, record.id} &&
                   units.game.visibility->GetVisibility(63).IsVisible(at), "live role, legal open hex and sight");
             listing << ' ' << record.id << ' ' << player.definitions.at(record.type).name
                     << " 0 " << role << ' ' << map.GetPlotIndex(at);

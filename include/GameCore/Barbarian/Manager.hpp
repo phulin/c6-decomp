@@ -45,7 +45,7 @@ namespace GameCore::Map::Improvement { struct Builder; }
 namespace GameCore::Unit { struct Manager; }
 namespace GameCore::FreeCities { struct Manager; }
 namespace GameCore::Configuration::Player { struct Instance; }
-namespace GameCore::Map { struct UnitContainer; }
+namespace GameCore::Map { class UnitContainer; }
 namespace GameCore::Barbarian { struct ClansManager; }
 
 namespace Simulation {

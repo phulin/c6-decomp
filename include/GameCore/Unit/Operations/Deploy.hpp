@@ -38,7 +38,7 @@ struct World {
     const GameCore::Game::DiplomaticRelations& relations;
     std::map<Id, Feature> features{};
 
-    [[nodiscard]] const GameCore::Unit::Instance* GetUnit(Initialization::Occupant) const;
+    [[nodiscard]] const GameCore::Unit::Instance* GetUnit(GameCore::Player::ComponentID) const;
 };
 
 }

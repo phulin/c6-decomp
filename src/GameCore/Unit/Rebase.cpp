@@ -1,7 +1,7 @@
 #include "GameCore/Unit/Rebase.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Manager.hpp"
-#include "GameCore/Map/UnitContainer.hpp"
+#include "Simulation/UnitPlacement.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -169,11 +169,6 @@ bool Rebase::TryReBase(RebaseMember* member, const GameCore::Map::IInstance::Plo
     return destination && ReBaseUnit(*member, origin->location, destination->location, notify);
 }
 
-// Linux XP2 RVA 0x2a4e7d0
-std::span<const Initialization::Occupant> Rebase::GetUnits(PlotCoord location) const {
-    return occupants.GetUnits(location, 0);
-}
-
 // Local extraction of the three parent searches in ReBaseUnit.
 bool Rebase::Pair(RebaseMember& member, const GameCore::Map::IInstance::Plot& plot) {
     auto& pairs = owner.pairing;
@@ -190,9 +185,9 @@ bool Rebase::Pair(RebaseMember& member, const GameCore::Map::IInstance::Plot& pl
         district->complete && !district->pillaged && district->GetAirSlots() > 0 &&
         accept(district->key, district->GetAirSlots())) return true;
 
-    for (const auto unit : GetUnits(plot.location)) {
+    for (const auto unit : occupants.GetUnits(plot.location)) {
         if (unit.owner != player) continue;
-        auto* carrier = Find({child.owner, 1, unit.id});
+        auto* carrier = Find(unit);
         if (carrier && accept(carrier->GetComponentID(), carrier->GetAirSlots())) return true;
     }
     const auto it = owner.plots.find(plot.index);

@@ -337,8 +337,8 @@ void exercise() {
         assert(select('#', UnitManager.MoveUnit(u, 2, 1)) == 0)
         assert(u:GetMovesRemaining() == 0)
     )");
-    const auto residents = f.grants.occupants.GetUnits({2, 1}, unit.layer);
-    check(std::ranges::find(residents, init::Occupant{0, unit.id}) != residents.end(), "live occupancy");
+    const auto& residents = f.grants.occupants.GetUnits({2, 1}, unit.layer);
+    check(std::ranges::find(residents, GameCore::Player::ComponentID{0, 1, unit.id}) != residents.end(), "live occupancy");
     std::vector<Hash> formations;
     live.formation_report = [&](Hash event, const auto&) { formations.push_back(event); };
     std::vector<bool> abilities;
@@ -391,7 +391,7 @@ void exercise() {
           player.units.size() == 3 && unit.health.delayed_death, "adjacent search and delayed kill");
     const auto id = unit.id;
     run(L, "UnitManager.Kill(u, false)");
-    check(!manager.EditUnit({0, id}) && player.units.size() == 2, "immediate kill");
+    check(!manager.EditUnit({0, 1, id}) && player.units.size() == 2, "immediate kill");
 }
 } // namespace
 

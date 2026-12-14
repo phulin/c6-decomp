@@ -52,10 +52,10 @@ void finish_moves(const Rules& rules, Unit& unit) {
 // CanStart stops on the first barbarian. Start snapshots all keys before
 // calling ChangeOwner, which modifies both rosters and the plot containers.
 bool find_barbarians(const Rules& rules, const Unit& unit,
-                     std::vector<Initialization::Occupant>* targets) {
+                     std::vector<GameCore::Player::ComponentID>* targets) {
     const auto& grants = rules.world.grants;
     const auto scan = [&](PlotCoord location) {
-        for (const auto key : grants.occupants.GetUnits(location, 0)) {
+        for (const auto key : grants.occupants.GetUnits(location)) {
             if (!grants.game.IsBarbarian(key.owner)) continue;
             if (!targets) return true;
             targets->push_back(key);
@@ -248,7 +248,7 @@ bool ConvertBarbarians::CanStart(const Manager& manager, const Simulation::SkipT
 void ConvertBarbarians::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
     auto& unit = Simulation::ApostleOperations::actor(rules, manager);
     Simulation::ApostleOperations::report_start(rules, manager, hash, 0x70d07fde);
-    std::vector<Simulation::Initialization::Occupant> targets;
+    std::vector<GameCore::Player::ComponentID> targets;
     Simulation::ApostleOperations::find_barbarians(rules, unit, &targets);
     for (const auto key : targets) {
         if (!rules.transfer || &rules.transfer->lifetime.world != &rules.world)

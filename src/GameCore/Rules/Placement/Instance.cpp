@@ -49,7 +49,6 @@ MovementRules* MovementRules::Get(const GameCore::Rules::Manager& rules) {
 }
 
 using Initialization::StartingGrants;
-using Initialization::Occupant;
 
 // Linux XP2 RVA 0x2becef0
 void MovementRules::Initialize() { last_read_version = 0; }
@@ -107,13 +106,9 @@ Simulation::Components::Id Instance::GetDefaultMapLayer(const Simulation::Initia
     return unit ? GetDefaultMapLayer(grants, Simulation::Components::Hash(unit->GetType())) : 0;
 }
 
-// Linux XP2 RVA 0x2a4eb20
-bool Instance::ChangeUnitLayer(Simulation::Initialization::Occupant key, Simulation::PlotCoord location, Simulation::Components::Id from, Simulation::Components::Id to) {
+bool Instance::ChangeUnitLayer(GameCore::Player::ComponentID key, Simulation::PlotCoord location, Simulation::Components::Id from, Simulation::Components::Id to) {
     auto& grants = lifetime.world.grants;
-    const auto index = plots.map.GetPlotIndex(location);
-    if (grants.occupants.RemoveUnit(key, location, from) == 0) --grants.layer_zero_counts[index];
-    grants.occupants.AddUnit(key, location, to, plots.map);
-    if (to == 0) ++grants.layer_zero_counts[index];
+    grants.occupants.ChangeUnitLayer(key, location, from, to, plots.map, grants.layer_zero_counts);
     // Keep the local movement views of the container layer current.
     if (auto* unit = lifetime.EditUnit(key)) {
         unit->layer = to;
@@ -130,8 +125,8 @@ void Instance::InitializePostLoad() {
     if (index < 0) return;
     for (Simulation::Components::Hash i = 0; i < plots.map.GetPlotCount(); ++i) {
         const auto location = plots.map.GetPlotXY(i);
-        const auto entries = grants.occupants.GetUnitsByIndex(location, index);
-        const std::vector<Simulation::Initialization::Occupant> snapshot(entries.begin(), entries.end());
+        const auto& entries = grants.occupants.GetUnitsByIndex(location, index);
+        const std::vector<GameCore::Player::ComponentID> snapshot(entries.begin(), entries.end());
         for (auto key : snapshot) {
             const auto* unit = lifetime.EditUnit(key);
             if (unit && GetDefaultMapLayer(grants, Simulation::Components::Hash(unit->GetType())) == 3)
@@ -337,10 +332,10 @@ void Instance::ExpelFromPlot(Simulation::PlotCoord p, Options* options) const {
     };
 
     for (Simulation::Components::Id i = 0; i < container.GetLayerCount(); ++i) {
-        if (layer != -1 && container.GetLayerIndexID(i) != layer) continue;
-        const auto entries = container.GetUnitsByIndex(p, i);
-        const std::vector<Simulation::Initialization::Occupant> snapshot(entries.begin(), entries.end());
-        std::vector<Simulation::Initialization::Occupant> deferred;
+        if (layer != -1 && container.GetLayerIndexID(i) != static_cast<unsigned>(layer)) continue;
+        const auto& entries = container.GetUnitsByIndex(p, i);
+        const std::vector<GameCore::Player::ComponentID> snapshot(entries.begin(), entries.end());
+        std::vector<GameCore::Player::ComponentID> deferred;
         for (auto key : snapshot) {
             auto* unit = lifetime.EditUnit(key);
             if (!unit || unit->GetLocation() != p) continue;
@@ -356,7 +351,7 @@ void Instance::ExpelFromPlot(Simulation::PlotCoord p, Options* options) const {
             }
             if (Simulation::Components::validate(grants, *unit, 0, nullptr, filter)) continue;
             const auto base = parent(*unit);
-            auto* host = base.type == 1 ? lifetime.EditUnit({base.owner, base.id}) : nullptr;
+            auto* host = base.type == 1 ? lifetime.EditUnit(base) : nullptr;
             if (host && host->GetLocation().IsValid()) relocate(*unit, host->GetLocation());
             else if (!try_rebase(*unit, unit->GetPlot(plots.map), true)) failed(*unit);
         }

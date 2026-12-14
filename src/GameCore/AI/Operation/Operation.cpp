@@ -1215,7 +1215,7 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
         if (!visibility.IsVisible(location) || !plot) return true;
         const auto& grants = cities.grants;
         if (grants.occupants.GetUnitCount(location) <= 0) return true;
-        for (const auto key : grants.occupants.GetUnits(location, 0)) {
+        for (const auto key : grants.occupants.GetUnits(location)) {
             const auto roster = grants.players.find(key.owner);
             if (roster == grants.players.end()) continue;
             const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster->second.units, key.id);

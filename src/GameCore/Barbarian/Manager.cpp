@@ -55,7 +55,7 @@ bool clans_active(const GameCore::Barbarian::Manager& manager) {
 
 Int last_owner(const NpcGame& game, PlotCoord location) {
     if (!game.occupants) throw std::invalid_argument("missing unit occupancy");
-    const auto units = game.occupants->GetUnits(location, 0);
+    const auto& units = game.occupants->GetUnits(location);
     return units.empty() ? -1 : units.back().owner;
 }
 

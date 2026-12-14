@@ -860,9 +860,9 @@ void Manager::PropagateVisibilityChanges(Simulation::Visibility::Id player, Simu
         const auto& units = map->GetUnits();
         Simulation::Visibility::Discovery lookup{map->build.game.grants, rules, 0};
         for (Simulation::Visibility::Id layer = 0; layer < units.GetLayerCount(); ++layer) {
-            const auto list = units.GetUnits(location, units.GetLayerIndexID(layer));
+            const auto& list = units.GetUnits(location, units.GetLayerIndexID(layer));
             // One copy per layer. Listeners may move or remove occupants.
-            const std::vector<Simulation::Initialization::Occupant> snapshot(list.begin(), list.end());
+            const std::vector<GameCore::Player::ComponentID> snapshot(list.begin(), list.end());
             for (const auto& entry : snapshot) {
                 const GameCore::Player::ComponentID id{static_cast<std::int16_t>(entry.owner), 1, entry.id};
                 if (const auto unit = lookup.GetUnit(id))

@@ -105,7 +105,7 @@ void SacrificeUnit::Start(GameCore::Unit::Operations::Manager& actor, const Game
     const auto* parameters = GetParameters(node.parameters.get());
     const auto tile = parameters ? parameters->AsLocation() : Simulation::PlotCoord::Default();
     if (!damage.builder.yields.map.GetPlot(tile)) return;
-    const auto keys = grants.occupants.GetUnits(tile, unit->GetLocationLayer(grants.occupants));
+    const auto& keys = grants.occupants.GetUnits(tile, unit->GetLocationLayer(grants.occupants));
     // DelayedDestroy removes the victim from the live container during traversal.
     for (auto key : std::vector(keys.begin(), keys.end())) {
         auto* target = damage.lifetime.EditUnit(key);

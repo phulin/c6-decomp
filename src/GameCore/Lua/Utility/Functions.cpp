@@ -839,7 +839,7 @@ void TableToTypedVariantMap(lua_State * L, int iIndex, ::Data::TypedVariantVecto
 bool PushObject(lua_State* L, const GameCore::Player::ComponentID& key) {
     switch (key.GetType()) {
     case 1: {
-        auto* unit = unitManager(L).EditUnit({key.GetPlayer(), key.GetID()});
+        auto* unit = unitManager(L).EditUnit(key);
         if (!unit) return false;
         IUnit::Push(L, unit);
         return true;

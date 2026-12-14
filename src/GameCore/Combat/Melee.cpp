@@ -170,9 +170,9 @@ void Conquest::KillCaptureGarrisonUnits(const GameCore::Combat::Manager& world, 
                                         std::optional<WorkerCityID> city, Id layer) const {
     const auto owner = d.site.owner;
     auto& grants = world.sight.units;
-    const auto occupants = grants.occupants.GetUnits(d.location, layer);
+    const auto& occupants = grants.occupants.GetUnits(d.location, layer);
     // Each capture can remove and replace entries in the live layer.
-    const std::vector<Initialization::Occupant> ids(occupants.begin(), occupants.end());
+    const std::vector<GameCore::Player::ComponentID> ids(occupants.begin(), occupants.end());
     for (auto it = ids.rbegin(); it != ids.rend(); ++it) {
         const auto player = grants.players.find(it->owner);
         if (player == grants.players.end()) continue;

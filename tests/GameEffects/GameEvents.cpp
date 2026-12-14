@@ -237,7 +237,7 @@ void activation() {
     auto& unit = f.unit;
     unit.operations.location = f.p.location;
     auto& units = f.grants.occupants;
-    units.AddUnit({0, unit.id}, f.p.location, 0, f.map);
+    units.AddUnit({0, 1, unit.id}, f.p.location, 0, f.map);
     f.grants.State(0).movement.units[unit.id].combat = 0;
     f.game.players[1].id = 1;
     f.processor.players[1].valid = true;
@@ -247,7 +247,7 @@ void activation() {
         auto& move = owner.movement.units[id];
         move.combat = 3;
         move.domain = id == 44 ? 1 : 2;
-        units.AddUnit({1, id}, f.p.location, id == 43 ? 1 : 0, f.map);
+        units.AddUnit({1, 1, id}, f.p.location, id == 43 ? 1 : 0, f.map);
     }
     using T = EventRules::Target;
     f.rules.actions = {{{0, T::player}, {"A"}}, {{0, T::district}, {"C"}}, {{0, T::wonder}, {"D"}},

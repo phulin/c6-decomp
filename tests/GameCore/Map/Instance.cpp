@@ -36,8 +36,8 @@ void map_children() {
     a.SetDistrict(44);
     a.valid_domains = 3;
     auto& units = f.world.EditUnits();
-    units.AddUnit({7, 11}, 4, 1, 0, f.map);
-    units.AddUnit({2, 12}, 4, 1, 8, f.map);
+    units.AddUnit({7, 1, 11}, 4, 1, 0, f.map);
+    units.AddUnit({2, 1, 12}, 4, 1, 8, f.map);
     auto& sight = f.sight.EditVisibility(7);
     sight.SetGroupRevealed(Visibility::combined, 9, true);
     sight.SetGroupVisibilityCount(Visibility::combined, 9, 3);
@@ -53,8 +53,8 @@ void map_children() {
     check(p->GetCityAttributes().GetPlayer() == 7 && p->GetCityAttributes().working->id == 43 &&
           p->GetCityAttributes().district_id == 44 && p->GetCityAttributes().valid_domains == 3,
           "live sparse city attributes");
-    check(cache.GetUnits().GetLayerCount() == 2 && cache.GetUnits().IsUnitAt({2, 12}, 4, 1, 8) &&
-          cache.GetUnits().IsUnitAt({7, 11}, 4, 1, 0), "layered unit snapshot");
+    check(cache.GetUnits().GetLayerCount() == 2 && cache.GetUnits().IsUnitAt({2, 1, 12}, 4, 1, 8) &&
+          cache.GetUnits().IsUnitAt({7, 1, 11}, 4, 1, 0), "layered unit snapshot");
     const auto player = GameCore::PlayerTypes(7);
     auto& manager = cache.EditPlayerVisibility();
     auto& view = cache.EditPlayerVisibility(player);
@@ -68,21 +68,21 @@ void map_children() {
           manager.GetVisibility(GameCore::PlayerTypes(1000)).IsVisible(9u), "visibility sentinels");
     p->cached_properties = std::make_unique<py::PropertyMap>();
     (*p->cached_properties)[1].Set(9);
-    units.RemoveUnit({7, 11}, 4, 1, 0);
-    units.AddUnit({2, 19}, 4, 1, 0, f.map);
-    units.RemoveUnit({2, 12}, 4, 1, 8);
-    units.AddUnit({7, 32}, 1, 2, 3, f.map);
+    units.RemoveUnit({7, 1, 11}, 4, 1, 0);
+    units.AddUnit({2, 1, 19}, 4, 1, 0, f.map);
+    units.RemoveUnit({2, 1, 12}, 4, 1, 8);
+    units.AddUnit({7, 1, 32}, 1, 2, 3, f.map);
     sight.SetGroupVisibilityCount(Visibility::combined, 9, 0);
     a.SetPlayer(-1);
     tile.feature = -1;
     cache.Update(&f.world, false, true);
-    check(p->feature == 1 && view.IsVisible(9u) && cache.GetUnits().IsUnitAt({7, 11}, 4, 1, 0),
+    check(p->feature == 1 && view.IsVisible(9u) && cache.GetUnits().IsUnitAt({7, 1, 11}, 4, 1, 0),
           "child updates disabled");
     cache.Update(&f.world, true, true);
     check(cache.GetPlot(9) == p && p->feature == -1 && !view.IsVisible(9u) && view.IsRevealed(9u) &&
           !p->GetCityAttributes().IsValid() && p->GetCachedProperties().GetSize() == 1 &&
-          cache.GetUnits().IsUnitAt({2, 19}, 4, 1, 0) && !cache.GetUnits().GetUnitCount(4, 1, 8) &&
-          cache.GetUnits().IsUnitAt({7, 32}, 1, 2, 3), "child refresh, sparse clear and sync overwrite");
+          cache.GetUnits().IsUnitAt({2, 1, 19}, 4, 1, 0) && !cache.GetUnits().GetUnitCount(4, 1, 8) &&
+          cache.GetUnits().IsUnitAt({7, 1, 32}, 1, 2, 3), "child refresh, sparse clear and sync overwrite");
 
     Cache::EventStream::PlotEntry event{};
     const auto live = f.world.View(9);
@@ -462,11 +462,12 @@ void storage() {
 
     const auto& p = *f.map.GetPlot(7);
     auto& grid = w.EditUnits();
-    const init::Occupant occupant{4, 0x20001};
-    auto& layer = grid.AddLayer(Id(0x80000001u), f.map);
-    grid.AddUnit(occupant, p.location, layer.id, f.map);
+    const GameCore::Player::ComponentID occupant{4, 1, 0x20001};
+    grid.Initialize(f.map.GetGridWidth(), f.map.GetGridHeight());
+    auto& layer = *grid.AddLayer(0x80000001u);
+    grid.AddUnit(occupant, p.location, 0x80000001u);
     const GameCore::LayeredPlotCoord location{p.location, 0x80000001u};
-    check(layer.GetGrid() == &layer && grid.GetUnits(location).size() == 1 &&
+    check(grid.GetLayers()[grid.GetLayerIDIndex(0x80000001u)].GetGrid() == &layer && grid.GetUnits(location).size() == 1 &&
           grid.GetUnits(location).front() == occupant &&
           grid.GetUnits(GameCore::LayeredPlotCoord{p.location, 0}).empty(), "layer id lookup");
     layer.Destroy();
@@ -748,13 +749,13 @@ void propagation() {
     auto add = [&](Id owner, Hash type, Id layer) {
         auto* unit = f.grants.Create(owner, type);
         unit->operations.location = loc;
-        units.AddUnit({owner, unit->id}, loc, layer, f.map);
+        units.AddUnit({std::int16_t(owner), 1, unit->id}, loc, layer, f.map);
         return GameCore::Player::ComponentID{std::int16_t(owner), 1, unit->id};
     };
     const auto source = add(0, 0x3000, 0);
     const auto other = add(1, 0x4000, 0);
     const auto last = add(1, 0x3000, 9);
-    units.AddUnit({0, 7}, loc, 9, f.map);
+    units.AddUnit({0, 1, 7}, loc, 9, f.map);
     f.game.players[0].revealed_features.resize(2);
     sight.SetGroupRevealed(Visibility::combined, 0, plot, true);
     sight.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, plot, 1);
@@ -768,7 +769,7 @@ void propagation() {
     sight.effects.report = [&](const Visibility::Report& r) {
         order.push_back(r.event);
         reports.push_back(r);
-        if (r.target == source) units.RemoveUnit({1, other.id}, loc, 0);
+        if (r.target == source) units.RemoveUnit({1, 1, other.id}, loc, 0);
     };
     sight.effects.complete_movement = [&](GameCore::Player::ComponentID id) {
         check(id == source && !f.game.players[0].GetRevealedFeature(0), "completion before discovery");
@@ -1034,7 +1035,7 @@ void initialization_order() {
           "territory search follows new map dimensions");
     check(log == std::vector<Id>{4, 5, 1, 2, 6} && f.map.GetPlotCount() == 12 &&
           f.map.GetPlot(11)->location == PlotCoord{3, 2} && f.map.GetPlot(-1, 2)->index == 11 &&
-          !f.map.GetPlot(12) && w.GetUnits().width == 4 && w.GetUnits().height == 3 &&
+          !f.map.GetPlot(12) && w.GetUnits().FindLayer(0)->GetWidth() == 4 && w.GetUnits().FindLayer(0)->GetHeight() == 3 &&
           f.build.tiles.size() == 12 && w.regions.owners.size() == 12 &&
           f.cities.plots.size() == 12 && f.yields.plots.size() == 12 &&
           !f.sight.GetVisibility(7).IsRevealedToGroup(Visibility::own, 4), "new dimensions");
@@ -1311,7 +1312,7 @@ void script_starts() {
         const auto* plot = *script.GetStartingPlot(id);
         const auto& unit = f.grants.State(id).units.at(65536);
         check(plot && unit.operations.location == plot->location &&
-              f.grants.occupants.GetUnits(plot->location, 0).size() == 1,
+              f.grants.occupants.GetUnits(plot->location).size() == 1,
               "assigned player receives first settler on live map");
     }
     check(!f.gameplay.calls && !f.map_rng.calls && f.map_rng.seed == f.config.GetMapConfiguration().GetRandomSeed() &&

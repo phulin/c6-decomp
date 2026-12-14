@@ -157,7 +157,7 @@ bool CityLevyUnitsInTerritory::Initialize(std::optional<Simulation::DismissalCom
 bool CityLevyUnitsInTerritory::Apply(Simulation::DismissalCommands::State& state, const GameCore::City::Instance& city) const {
     auto& lifetime = state.owners.lifetime;
     const auto& grants = lifetime.world.grants;
-    std::vector<Simulation::Initialization::Occupant> occupants;
+    std::vector<GameCore::Player::ComponentID> occupants;
     using Hex = Simulation::FoundCity::CityHexspace;
     const auto count = Hex::GetNumPlots();
     for (Simulation::DismissalCommands::Hash i = 0; i < count; ++i) {
@@ -165,7 +165,7 @@ bool CityLevyUnitsInTerritory::Apply(Simulation::DismissalCommands::State& state
         if (!plot) continue;
         const auto working = lifetime.world.plots.at(plot->index).working;
         if (!working || working->id != city.key.id) continue;
-        const auto units = grants.occupants.GetUnits(plot->location, 0);
+        const auto& units = grants.occupants.GetUnits(plot->location);
         occupants.insert(occupants.end(), units.begin(), units.end());
     }
     for (const auto key : occupants) {
@@ -200,12 +200,12 @@ void State::ReturnUnit(Unit& u, Int target) {
 // Linux XP2 RVA 0x2b20c20
 void State::ManageIndividualLevies(Int owner) {
     auto& grants = owners.lifetime.world.grants;
-    std::vector<Initialization::Occupant> due;
+    std::vector<GameCore::Player::ComponentID> due;
     for (const auto& [id, unit] : roster(grants, owner)) {
         if (!IsLevied(unit) || unit.operations.IsDelayedDeath() ||
             moving(grants, unit).GetOriginalOwner() == unit.owner) continue;
         const auto end = expiry(unit);
-        if (end && *end <= grants.game.GetCurrentGameTurn()) due.push_back({unit.owner, id});
+        if (end && *end <= grants.game.GetCurrentGameTurn()) due.push_back(Simulation::UnitLifetime::GetComponentID(unit));
     }
     for (const auto key : due) {
         if (auto* u = owners.lifetime.EditUnit(key))
@@ -317,9 +317,9 @@ void State::LevyMilitary(Int owner, Int target) {
     if (!stats || !owners.initialize) throw std::logic_error("missing levy stats or initialization");
     const auto cost = GetLevyMilitaryCost(owner, target);
     grants.players.at(owner).treasury.ChangeGoldBalance(Int(0u - Hash(whole(cost))));
-    std::vector<Initialization::Occupant> selected;
+    std::vector<GameCore::Player::ComponentID> selected;
     for (const auto& [id, unit] : roster(grants, target)) {
-        if (CanBeLevied(grants, unit, target)) selected.push_back({unit.owner, id});
+        if (CanBeLevied(grants, unit, target)) selected.push_back(Simulation::UnitLifetime::GetComponentID(unit));
     }
     for (const auto key : selected) {
         if (auto* u = owners.lifetime.EditUnit(key)) owners.ChangeOwner(u, owner, true, true);
@@ -333,10 +333,10 @@ void State::LevyMilitary(Int owner, Int target) {
 // Linux XP2 RVA 0x2b22430
 void State::ReturnLeviedMilitary(Int owner, Int target) {
     auto& grants = owners.lifetime.world.grants;
-    std::vector<Initialization::Occupant> selected;
+    std::vector<GameCore::Player::ComponentID> selected;
     for (const auto& [id, unit] : roster(grants, owner)) {
         if (IsLevied(unit) && !unit.operations.IsDelayedDeath() &&
-            moving(grants, unit).GetOriginalOwner() == target) selected.push_back({unit.owner, id});
+            moving(grants, unit).GetOriginalOwner() == target) selected.push_back(Simulation::UnitLifetime::GetComponentID(unit));
     }
     for (const auto key : selected) {
         if (auto* u = owners.lifetime.EditUnit(key)) ReturnUnit(*u, target);

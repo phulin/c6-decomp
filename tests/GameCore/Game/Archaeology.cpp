@@ -92,7 +92,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         state().home_city = capital;
         state().home_building = 0;
         player.movement.formations.at(*moving().formation).location = site;
-        grants.occupants.AddUnit({0, actor}, site, 0, map);
+        grants.occupants.AddUnit({0, 1, actor}, site, 0, map);
         grants.layer_zero_counts[p.index] = 1;
         cities.plots.resize(map.GetPlotCount());
         defs.terrains = {{100}};
@@ -270,7 +270,7 @@ void home_destroyed() {
     check(f.unit().operations.delayed_death && f.unit().health.delayed_death &&
           !f.unit().operations.location.IsValid() && state.home_city == capital &&
           state.home_building == 0 && manager.pairings.GetNumChildren(host) == 0 &&
-          f.grants.occupants.GetUnits(site, 0).empty() && !f.gameplay.calls,
+          f.grants.occupants.GetUnits(site).empty() && !f.gameplay.calls,
           "manager unlinks the archaeologist before delayed disposal");
 }
 

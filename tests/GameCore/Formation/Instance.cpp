@@ -3977,7 +3977,7 @@ void escorts() {
     check(!m.CanStart(a, r), "air actor");
     a.operations.unit.domain = 2;
     auto c = f.add(2);
-    f.grants.occupants.AddUnit({1, b.unit.id}, f.p->location, 0, f.map);
+    f.grants.occupants.AddUnit({1, 1, b.unit.id}, f.p->location, 0, f.map);
     const auto kb = UnitLifetime::GetComponentID(b.unit);
     const auto kc = UnitLifetime::GetComponentID(c.unit);
     check(!m.CanStart(a, r), "ambiguous");
@@ -4044,7 +4044,7 @@ void military_gates() {
     auto a = f.add(0), late = f.add(0, 5), early = f.add(0, 0), another = f.add(0, 0);
     auto wrong_type = f.add(1, 2);
     wrong_type.operations.unit.combat = 8;
-    f.grants.occupants.AddUnit({0, 77}, f.neighbor(3)->location, 0, f.map);
+    f.grants.occupants.AddUnit({0, 1, 77}, f.neighbor(3)->location, 0, f.map);
     auto& m = f.commands;
     GameCore::Unit::Commands::FormCorps corps(f.state);
     GameCore::Unit::Commands::FormArmy army(f.state);
@@ -4152,7 +4152,7 @@ void merge_corps() {
     check(xp.level == 2 && xp.points == 14 && a.unit.promotions == std::set<Int>{0, 1, 2} &&
           a.unit.citizen_name == 7 && a.unit.veteran.abilities ==
           std::vector<Int>{1, 0, 1}, "XP, valid grants, name and missing permanent abilities");
-    check(b.unit.operations.IsDelayedDeath() && f.grants.occupants.GetUnits(before, 0).empty() &&
+    check(b.unit.operations.IsDelayedDeath() && f.grants.occupants.GetUnits(before).empty() &&
           f.player.units.size() == 2 && a.operations.unit.remaining_q8 == 0 && f.gameplay.calls == 0,
           "delayed removal, actor exhausted, no ordinary draw");
     check(f.lifetime.DoDelayedDeath(b.unit) && f.player.units.size() == 1, "cleanup boundary");

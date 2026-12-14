@@ -698,7 +698,7 @@ void World::Remove(GameCore::City::Instance& city) {
 // Linux XP2 RVA 0x2a5b750
 void World::CheckSeaDestination(const GameCore::Unit::Instance& unit, const GameCore::Map::IInstance::Plot& plot,
                                 PlotCoord& destination) const {
-    const auto units = cities.grants.occupants.GetUnits(plot.location, 0);
+    const auto& units = cities.grants.occupants.GetUnits(plot.location);
     if (destination.IsValid() || !cities.plots.at(plot.index).water) return;
     if (!units.empty() && !effects.friendly_count)
         throw std::logic_error("missing friendly unit count for naval displacement");
@@ -762,8 +762,8 @@ void World::Destroy(GameCore::City::Instance* city, bool transferring) {
     if (transferring) return;
 
     // Placement or delayed death can mutate the layer while iterating.
-    const auto occupants = grants.occupants.GetUnits(location, 0);
-    const std::vector<Initialization::Occupant> units(occupants.begin(), occupants.end());
+    const auto& occupants = grants.occupants.GetUnits(location);
+    const std::vector<GameCore::Player::ComponentID> units(occupants.begin(), occupants.end());
     for (const auto id : units) {
         const auto owner = grants.players.find(id.owner);
         if (owner == grants.players.end()) continue;
@@ -829,10 +829,8 @@ bool dominant_unit(const World& world, PlotCoord location) {
     for (Int direction = 0; direction < 6; ++direction) {
         const auto* plot = grants.game.map->GetAdjacentPlot(location, direction);
         if (!plot) continue;
-        for (const auto& layer : grants.occupants.layers) {
-            const auto* list = layer.Get(plot->location);
-            if (!list) continue;
-            for (const auto& unit : *list) {
+        for (int layer = 0; layer < grants.occupants.GetLayerCount(); ++layer) {
+            for (const auto& unit : grants.occupants.GetUnitsByIndex(plot->location, layer)) {
                 if (unit.owner == -1 || unit.id == Initialization::none) continue;
                 if (world.effects.dominant) {
                     if (world.effects.dominant(unit)) return true;

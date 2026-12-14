@@ -63,7 +63,7 @@ void HeroAreaDamageHeal::Start(Actor& actor, const Command& command) {
         const auto location = map->GetAdjacentPlotLocation(at, dir);
         if (!location.IsValid()) continue;
         for (int layer = 0; layer < grid.GetLayerCount(); ++layer) {
-            const auto occupants = grid.GetUnitsByIndex(location, layer);
+            const auto& occupants = grid.GetUnitsByIndex(location, layer);
             // Delayed death can remove a target from the live grid.
             for (auto id : std::vector(occupants.begin(), occupants.end())) {
                 const bool friendly = id.owner == hero.owner;

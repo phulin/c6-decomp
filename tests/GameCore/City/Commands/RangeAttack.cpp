@@ -79,7 +79,7 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects, SkipTurn::Eff
         placement.relations.war_types.assign(2016, 0);
         placement.plot = [&](PlotCoord) -> const Simulation::Movement::Plot& { return destination; };
         grants.occupants.Initialize(44, 26);
-        grants.occupants.AddUnit({63, warrior.id}, target, 0, field);
+        grants.occupants.AddUnit({63, 1, warrior.id}, target, 0, field);
         warrior.operations.location = target;
         warrior.health.barbarian = true;
         warrior.health.combat = moves.combat = 20;
@@ -218,7 +218,7 @@ void defenders() {
     owner.movement.units[7].owner = 63;
     other.operations.location = target;
     other.health.combat = 20;
-    f.grants.occupants.AddUnit({63, 7}, target, 0, f.field);
+    f.grants.occupants.AddUnit({63, 1, 7}, target, 0, f.field);
     check(!m.IsBetterDefenderThan(nullptr, &u) && m.IsBetterDefenderThan(&u, nullptr) &&
         !m.IsBetterDefenderThan(&other, &u) && m.GetBestDefender(target, -1, &a, 1) == &u, "stable tie");
     other.health.combat++;

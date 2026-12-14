@@ -127,7 +127,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
             if (step == Step::delayed_death) check(unit->operations.delayed_death, "death signal");
             if (step == Step::remove_sight) {
                 check(unit->operations.location.IsValid(), "sight before invalidation");
-                check(grants.occupants.GetUnits(unit->operations.location, 0).empty(),
+                check(grants.occupants.GetUnits(unit->operations.location).empty(),
                       "sight after removal");
             }
         };
@@ -841,7 +841,7 @@ void test_opening() {
           !c.queue.Front() && f.chose, "workers and palace");
     check(c.faith.entries.size() == 1 && c.faith.entries[0].pressure == 50 * 256 &&
           c.faith.entries[0].followers == 1, "population pressure");
-    check(f.grants.occupants.GetUnits(center, 0).empty() && !f.grants.layer_zero_counts.at(502),
+    check(f.grants.occupants.GetUnits(center).empty() && !f.grants.layer_zero_counts.at(502),
           "surface count");
     using enum Step;
     std::vector<Step> expected{initialized, appeal, district_complete, valid_domains, population};

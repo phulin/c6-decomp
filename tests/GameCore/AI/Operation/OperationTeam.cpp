@@ -971,14 +971,14 @@ void BattleLines(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     check(team.m_teamTargets[0].Location == PlotCoord{6, 4} && team.m_localTeamStrength == 30);
     // An adjacent same-owner occupant protects the member only on its own layer.
     auto& grid = grants.occupants;
-    grid.AddUnit({0, 5}, {4, 4}, 4, world.map);
+    grid.AddUnit({0, 1, 5}, {4, 4}, 4, world.map);
     check(scan() == 15 && danger.size() == 1);
-    check(grid.RemoveUnit({0, 4}, {7, 4}, 3) == 3);
-    grid.AddUnit({0, 4}, {4, 4}, 3, world.map);
+    check(grid.RemoveUnit({0, 1, 4}, {7, 4}, 3) == 3);
+    grid.AddUnit({0, 1, 4}, {4, 4}, 3, world.map);
     check(scan() == 15 && danger.empty());
-    check(grid.RemoveUnit({0, 4}, {4, 4}, 3) == 3);
-    check(grid.RemoveUnit({0, 5}, {4, 4}, 4) == 4);
-    grid.AddUnit({0, 4}, {7, 4}, 3, world.map);
+    check(grid.RemoveUnit({0, 1, 4}, {4, 4}, 3) == 3);
+    check(grid.RemoveUnit({0, 1, 5}, {4, 4}, 4) == 4);
+    grid.AddUnit({0, 1, 4}, {7, 4}, 3, world.map);
     cells.at(world.map.GetPlotIndex(origin)) = -1;
     moving.modifiers.extra_moves = 0;
     enemy.range = 2;
@@ -1156,8 +1156,8 @@ void Reachability(Planning::Instance& planner, Simulation::Test::ConstructionFix
     check(planner.CanReach({6, 4}, 1, true, 2, &output) && output == Simulation::PlotCoord{8, 4});
     check(planner.CanReach({7, 4}, 1, true, 0, &output) && output == Simulation::PlotCoord{7, 4});
     auto& grid = world.grants.occupants;
-    check(grid.RemoveUnit({actor.owner, 4}, {7, 4}, 3) == 3);
-    grid.AddUnit({actor.owner, 4}, {7, 4}, 4, world.map);
+    check(grid.RemoveUnit({std::int16_t(actor.owner), 1, 4}, {7, 4}, 3) == 3);
+    grid.AddUnit({std::int16_t(actor.owner), 1, 4}, {7, 4}, 4, world.map);
     check(planner.CanReach({6, 4}, 1, true, 1, &output) && output == Simulation::PlotCoord{7, 4});
 
     planner.Reinitialize(targets, 1);
@@ -1243,10 +1243,10 @@ void AttackPositions(Planning::Instance& planner, Simulation::Test::Construction
     planner.Reinitialize(targets, 2);
     candidate(near, origin, 1, 1);
     check(!results[4].NumAttackPositions);
-    world.grants.occupants.AddUnit({1, 8}, far, 3, world.map);
+    world.grants.occupants.AddUnit({1, 1, 8}, far, 3, world.map);
     candidate(near, origin, 1, 0);
     check(!results[4].NumAttackPositions);
-    check(world.grants.occupants.RemoveUnit({1, 8}, far, 3) == 3);
+    check(world.grants.occupants.RemoveUnit({1, 1, 8}, far, 3) == 3);
     candidate(near, origin, 1, 0);
     check(results[4].NumAttackPositions == 1 && results[4].AttackPositions[0] == near && results[4].AttackTurn[0] == 2);
     candidate(far, near, 1, 0);
@@ -1437,8 +1437,8 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
         blocker.owner = actor.owner;
         blocker.type = roster.units.at(4).GetType();
         auto& grid = world.grants.occupants;
-        grid.AddUnit({actor.owner, unit.GetID()}, unit.GetLocation(), 3, world.map);
-        grid.AddUnit({blocker.owner, 4}, {7, 4}, 3, world.map);
+        grid.AddUnit({std::int16_t(actor.owner), 1, unit.GetID()}, unit.GetLocation(), 3, world.map);
+        grid.AddUnit({std::int16_t(blocker.owner), 1, 4}, {7, 4}, 3, world.map);
         GameCore::Rules::Players::Shared::Instance rules{world.map, group, movement.units, actor.owner, 3};
         rules.players[actor.owner].player = &movement;
         rules.players[actor.owner].alive = true;

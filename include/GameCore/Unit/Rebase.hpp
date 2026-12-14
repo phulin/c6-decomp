@@ -8,11 +8,7 @@ namespace Simulation::Initialization {
 struct GrantPlayer;
 }
 
-namespace GameCore::Map { struct UnitContainer; }
-
-namespace Simulation::Initialization {
-struct Occupant;
-}
+namespace GameCore::Map { class UnitContainer; }
 
 namespace Simulation {
 
@@ -45,7 +41,6 @@ struct Rebase {
     void BindChildren(SkipTurn::MoveServices& world);
     void BindAirPlacement(SkipTurn::MoveServices& world);
 
-    [[nodiscard]] std::span<const Initialization::Occupant> GetUnits(PlotCoord) const;
     void InspectImprovement(const RebaseMember&, const GameCore::Map::IInstance::Plot& origin, std::int32_t range,
                             const GameCore::Map::IInstance::Plot& candidate, Locations& out) const;
     [[nodiscard]] bool GetReBaseLocations(const RebaseMember*, const GameCore::Map::IInstance::Plot*, Locations&) const;

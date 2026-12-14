@@ -1430,7 +1430,7 @@ void ImprovementOperation::start(GameCore::Unit::Operations::Manager& manager, c
         if (!source) throw std::invalid_argument("Build Improvement requires a placed unit");
         (void)world.yields.GetVisibleResource(owner, world.yields.plots.at(source->index).resource);
         if (row.fortification > 0) {
-            for (auto occupant : grants.occupants.GetUnits(unit.operations.location, 0)) {
+            for (auto occupant : grants.occupants.GetUnits(unit.operations.location)) {
                 auto& other = grants.players.at(occupant.owner).units.at(occupant.id);
                 Fortify::SetFortifyTurns(other.operations, row.fortification);
                 manager.effects.Send(other.owner, other.id, {static_cast<ops::EventType>(0xf90fc0eb)});

@@ -173,10 +173,10 @@ void plot_units() {
         auto& unit = *f.roster.CreateAt(id);
         unit.type = 0;
         owners.push_back(f.objects.MakeObject(&unit));
-        f.grants.occupants.AddUnit({0, id}, at, layer, f.map);
+        f.grants.occupants.AddUnit({0, 1, id}, at, layer, f.map);
     };
     add(f.p.location, 0, 2);
-    f.grants.occupants.AddUnit({0, 99}, f.p.location, 0, f.map);
+    f.grants.occupants.AddUnit({0, 1, 99}, f.p.location, 0, f.map);
     add(f.p.location, 1, 3);
     add(f.map.GetAdjacentPlot(f.p.location, 0)->location, 0, 4);
     add(f.map.GetAdjacentPlot(f.p.location, 5)->location, 0, 5);

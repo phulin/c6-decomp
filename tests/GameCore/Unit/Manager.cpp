@@ -418,7 +418,7 @@ void test_create_at_plot() {
     };
     check(!f.manager.Create(0, 0, center.x, center.y, 42) && player.units.empty() &&
           player.movement.units.empty() && player.movement.formations.empty() &&
-          player.peak_units == 1 && f.grants.occupants.layers.empty() &&
+          player.peak_units == 1 && f.grants.occupants.GetLayers().empty() &&
           f.deaths == std::vector<Hash>{first}, "failed placement destroys the freshly allocated unit");
     const auto* unit = f.manager.Create(0, 0, 8, 6);
     check(unit && unit->id == 0x20000 && unit->operations.location == PlotCoord{8, 6} &&
@@ -502,6 +502,42 @@ void test_promotions() {
     check(lookups == 1 && notice.units == std::vector{b} && notice.target == b, "human promotion removal");
 }
 
+void test_registered_positions() {
+    Fixture f;
+    auto& grid = f.grants.occupants;
+    auto& firstUnit = f.add(0);
+    auto& secondUnit = f.add(1);
+    const auto left = GetComponentID(firstUnit);
+    const auto right = GetComponentID(secondUnit);
+    const auto& stack = grid.GetUnits(center);
+    const auto& read = grid;
+    const auto* ground = read.FindLayer(0);
+    check(ground && stack.size() == 2 && stack[0] == left && stack[1] == right &&
+          f.manager.EditUnit(stack.front()) == &firstUnit && f.manager.EditUnit(stack.back()) == &secondUnit,
+          "registration preserves both owners of the same serial");
+    constexpr PlotCoord next{8, 6};
+    check(f.grants.Set(firstUnit, next, false) && stack.size() == 1 && stack.front() == right &&
+          grid.GetUnits(next).front() == left && firstUnit.GetLocationLayer(grid) == 0 &&
+          f.grants.layer_zero_counts.at(f.map.GetPlotIndex(center)) == 1 &&
+          f.grants.layer_zero_counts.at(f.map.GetPlotIndex(next)) == 1, "move updates both live cells");
+    check(f.grants.Set(firstUnit, center, false) && &stack == &grid.GetUnits(center) &&
+          stack.front() == right && stack.back() == left && grid.GetUnits(next).empty(),
+          "return appends behind the surviving unit");
+    check(f.manager.Kill(&secondUnit, true, -1) && f.manager.EditUnit(right) == &secondUnit &&
+          stack.size() == 1 && stack.front() == left && secondUnit.GetLocationLayer(grid) == -1 &&
+          f.manager.DoDelayedDeath(secondUnit) && !f.manager.EditUnit(right),
+          "delayed removal detaches the component before releasing its roster slot");
+    check(f.manager.Kill(&firstUnit, false, -1) && !f.manager.EditUnit(left) && !ground->GetAllocationCount(),
+          "immediate death releases the final cell");
+    grid.Uninitialize();
+    grid.Initialize(f.map.GetGridWidth(), f.map.GetGridHeight());
+    auto& replacement = f.add(0);
+    check(grid.GetLayerCount() == 1 && grid.GetUnits(center).size() == 1 &&
+          grid.GetUnits(center).front() == GetComponentID(replacement) && replacement.id != left.id &&
+          !grid.IsUnitAt(left, center.x, center.y, UINT32_MAX) && !f.gameplay.calls && !f.map_random.calls,
+          "reinitialization registers only the recycled serial without consuming RNG");
+}
+
 void test_lifetime() {
     Fixture f;
     auto& m = f.manager;
@@ -509,15 +545,15 @@ void test_lifetime() {
     auto& survivor = f.add(0, {11, 10});
     auto& p = f.grants.players.at(0);
     check(!m.DestroyUnit(nullptr, true) && !m.Kill(nullptr, false, 3) && !m.DoDelayedDeath(u) &&
-          !m.EditUnit({-1, first}) && !m.EditUnit({0, UINT32_MAX}) && !m.EditUnit({1, first}) &&
-          !m.EditUnit({0, third}) && m.EditUnit({0, first}) == &u && f.grants.players.size() == 1,
+          !m.EditUnit({-1, 1, first}) && !m.EditUnit({0, 1, UINT32_MAX}) && !m.EditUnit({1, 1, first}) &&
+          !m.EditUnit({0, 1, third}) && m.EditUnit({0, 1, first}) == &u && f.grants.players.size() == 1,
           "null, invalid player, missing unit and live component");
     check(u.health.id == first && u.health.owner == 0 && u.health.combat == 20, "health binding");
     Combat::ChangeDamage(u.health, 99, 7, f);
     check(!u.health.IsDead() && !u.operations.IsDelayedDeath() && f.deaths.empty(), "nonlethal damage");
     Combat::ChangeDamage(u.health, 1, 7, f);
     check(u.health.IsDead() && u.health.delayed_death && u.operations.IsDelayedDeath() &&
-          u.operations.location == init::invalid && f.grants.occupants.GetUnits(center, 0).empty() &&
+          u.operations.location == init::invalid && f.grants.occupants.GetUnits(center).empty() &&
           f.grants.layer_zero_counts.at(f.map.GetPlotIndex(center)) == 0 &&
           p.movement.formations.contains(first) && p.movement.formations.at(first).GetLocation() == center &&
           p.units.size() == 2 && f.damage_events == 2, "lethal manager damage detaches only");
@@ -584,7 +620,7 @@ void test_neighbors() {
     auto& victim = f.add(0);
     const auto near = f.map.GetAdjacentPlot(center, 0)->location;
     const auto far = f.map.GetAdjacentPlot(center, 5)->location;
-    f.grants.occupants.AddUnit({1, 42}, near, 0, f.map);
+    f.grants.occupants.AddUnit({1, 1, 42}, near, 0, f.map);
     f.add(1, near);
     f.add(1, near, 1);
     f.add(1, far);
@@ -690,6 +726,7 @@ int main() {
         test_create_at_plot();
         test_pairings();
         test_promotions();
+        test_registered_positions();
         test_lifetime();
         test_children();
         test_neighbors();

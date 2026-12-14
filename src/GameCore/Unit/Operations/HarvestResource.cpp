@@ -322,8 +322,8 @@ void World::OnTerrainOrFeatureChanged(const Plot& p) {
     }
     if (plot.improvement != -1) build.SetImprovementType(&p, -1, -1, -1, false);
     for (Id layer = 0; layer < 4; ++layer) {
-        const auto occupants = build.game.grants.occupants.GetUnits(p.location, layer);
-        const std::vector<Initialization::Occupant> snapshot(occupants.begin(), occupants.end());
+        const auto& occupants = build.game.grants.occupants.GetUnits(p.location, layer);
+        const std::vector<GameCore::Player::ComponentID> snapshot(occupants.begin(), occupants.end());
         for (auto key : snapshot) {
             if (!lifetime) throw std::logic_error("impassable plot with occupants requires unit lifetime");
             auto* unit = lifetime->EditUnit(key);

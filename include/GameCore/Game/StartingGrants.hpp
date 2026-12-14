@@ -7,6 +7,7 @@
 
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -101,21 +102,6 @@ struct UnitParameters {
 };
 
 }
-
-namespace GameCore::Map { struct UnitContainer; }
-
-namespace GameCore {
-
-struct LayeredPlotCoord {
-    Simulation::PlotCoord location;
-    Simulation::Initialization::Hash layer;
-    // Linux XP2 RVA 0x2807b20
-    LayeredPlotCoord(const LayeredPlotCoord&) = default;
-    LayeredPlotCoord(const Simulation::PlotCoord&, Simulation::Initialization::Hash layer);
-    [[nodiscard]] Simulation::Initialization::Hash GetLayerID() const;
-};
-
-} // namespace GameCore
 
 namespace Simulation::Initialization {
 
@@ -413,100 +399,6 @@ struct PlacementPlot {
     GameCore::Player::ComponentID owning_city{}, district_id{};
 };
 
-struct Occupant {
-    Id owner;
-    Simulation::Movement::Id id;
-    bool operator==(const Occupant&) const = default;
-};
-
-Occupant* FindOccupant(std::vector<Occupant>&, Occupant);
-const Occupant* FindOccupant(const std::vector<Occupant>&, Occupant);
-bool RemoveOccupant(std::vector<Occupant>&, Occupant);
-
-}
-
-namespace GameCore::Map {
-
-struct SparseComponentIDGridEntry {
-    Simulation::Initialization::Id id;
-    Simulation::Initialization::Hash width, height, grid_size;
-    SparseComponentIDGridEntry(Simulation::Initialization::Id layer, Simulation::Initialization::Hash columns, Simulation::Initialization::Hash rows);
-    [[nodiscard]] Simulation::Initialization::Hash GetGridSize() const;
-    std::map<Simulation::Initialization::Hash, std::vector<Simulation::Initialization::Occupant>> plots{};
-    Simulation::Initialization::Hash allocations = 0;
-
-    [[nodiscard]] Simulation::Initialization::Id GetID() const;
-    [[nodiscard]] const SparseComponentIDGridEntry* GetGrid() const;
-    void Destroy();
-    [[nodiscard]] Simulation::Initialization::Hash GetAllocationCount() const;
-    [[nodiscard]] Simulation::Initialization::Hash GetWidth() const;
-    [[nodiscard]] Simulation::Initialization::Hash GetHeight() const;
-    [[nodiscard]] bool Contains(Simulation::Initialization::Occupant, Simulation::Initialization::Id x, Simulation::Initialization::Id y) const;
-    void Clear(Simulation::Initialization::Id x, Simulation::Initialization::Id y);
-    void Clear();
-
-    [[nodiscard]] const std::vector<Simulation::Initialization::Occupant>* Get(Simulation::Initialization::Hash index) const;
-    [[nodiscard]] const std::vector<Simulation::Initialization::Occupant>* Get(Simulation::PlotCoord) const;
-    bool Add(Simulation::Initialization::Occupant, Simulation::Initialization::Hash index);
-    bool Add(Simulation::Initialization::Occupant, Simulation::PlotCoord);
-    bool Remove(Simulation::Initialization::Occupant, Simulation::PlotCoord);
-
-public:
-    // XP2 declaration 0x2a4f050
-    static void Construct(unsigned int uiID, GameCore::Map::SparseComponentIDGrid * pkGrid);
-};
-
-struct UnitContainer {
-    UnitContainer();
-    std::deque<SparseComponentIDGridEntry> layers{};
-    Simulation::Initialization::Hash width = 0, height = 0;
-    void Initialize(Simulation::Initialization::Hash columns, Simulation::Initialization::Hash rows);
-    void Uninitialize();
-    void Clear();
-    void DestroyLayers();
-    [[nodiscard]] Simulation::Initialization::Id GetLayerIDIndex(Simulation::Initialization::Id layer) const;
-    [[nodiscard]] Simulation::Initialization::Id GetLayerIndexID(Simulation::Initialization::Id index) const;
-    SparseComponentIDGridEntry* FindLayer(Simulation::Initialization::Id layer);
-    [[nodiscard]] const SparseComponentIDGridEntry* FindLayer(Simulation::Initialization::Id layer) const;
-    [[nodiscard]] bool IsUnitAt(Simulation::Initialization::Occupant, Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer) const;
-    [[nodiscard]] Simulation::Initialization::Id GetUnitLayerID(Simulation::Initialization::Occupant, Simulation::Initialization::Id x, Simulation::Initialization::Id y) const;
-    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnits(Simulation::Initialization::Id x, Simulation::Initialization::Id y, const SparseComponentIDGridEntry*) const;
-    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnits(Simulation::PlotCoord, const SparseComponentIDGridEntry*) const;
-    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnits(Simulation::PlotCoord) const;
-    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnits(const GameCore::LayeredPlotCoord&) const;
-    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnits(Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer) const;
-    [[nodiscard]] Simulation::Initialization::Id GetUnitCount(Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer) const;
-    [[nodiscard]] Simulation::Initialization::Id GetUnitCount(Simulation::PlotCoord, Simulation::Initialization::Id layer) const;
-    [[nodiscard]] Simulation::Initialization::Id GetUnitCount(Simulation::Initialization::Id x, Simulation::Initialization::Id y) const;
-    [[nodiscard]] Simulation::Initialization::Id GetUnitCount(Simulation::PlotCoord) const;
-    [[nodiscard]] Simulation::Initialization::Id GetUnitCountByIndex(Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id index) const;
-    [[nodiscard]] Simulation::Initialization::Id GetUnitCountByIndex(Simulation::PlotCoord, Simulation::Initialization::Id index) const;
-    SparseComponentIDGridEntry& AddLayer(Simulation::Initialization::Id layer, const IInstance& map);
-    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnits(Simulation::PlotCoord, Simulation::Initialization::Id layer) const;
-    [[nodiscard]] Simulation::Initialization::Id GetLayerCount() const;
-    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnitsByIndex(Simulation::PlotCoord, Simulation::Initialization::Id index) const;
-    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnitsByIndex(Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id index) const;
-    void AddUnit(Simulation::Initialization::Occupant, Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer, const IInstance& map);
-    Simulation::Initialization::Id RemoveUnit(Simulation::Initialization::Occupant, Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer);
-    void AddUnit(Simulation::Initialization::Occupant, Simulation::PlotCoord, Simulation::Initialization::Id layer, const IInstance& map);
-    Simulation::Initialization::Id RemoveUnit(Simulation::Initialization::Occupant, Simulation::PlotCoord, Simulation::Initialization::Id layer);
-
-public:
-    // XP2 declaration 0x2a4e240
-    void Destruct();
-    // XP2 declaration 0x2a4e2d0
-    static void Construct(const GameCore::Map::UnitContainer & rhs);
-    // XP2 declaration 0x2a4e350
-    GameCore::Map::UnitContainer & Assign(const GameCore::Map::UnitContainer & rhs);
-    // XP2 declaration 0x2a4ebe0
-    // DWARF: AutoVariableString toString() const;
-    AutoVariableString toString() const;
-};
-
-} // namespace GameCore::Map
-
-namespace Simulation::Initialization {
-
 using LocationFilter = std::function<bool(const GameCore::Map::IInstance::Plot*, const GameCore::Unit::Instance*, const UnitType*)>;
 
 enum class UnitComponent { reset, rock_band, hero, archaeology, espionage, set_hero };
@@ -528,7 +420,7 @@ struct PlacementReport {
 struct PlacementEffects {
     std::function<void(const GameCore::Unit::Instance&, const PlacementReport&)> report{};
     std::function<Id(PlotCoord)> revealed_state{};
-    std::function<GameCore::Player::ComponentID(Occupant)> parent{};
+    std::function<GameCore::Player::ComponentID(GameCore::Player::ComponentID)> parent{};
     std::function<void(GameCore::Player::ComponentID)> city_unit_changed{};
     // Placement rules vtable slots 0x60 and 0x68, followed by the two movement listeners.
     std::function<void(GameCore::Unit::Instance&, PlotCoord)> rule_60{}, rule_68{}, diplomacy{}, units{};

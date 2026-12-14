@@ -91,7 +91,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         grants.InitializeUnit(unit());
         grants.CreateFormation(unit());
         unit().operations.location = location;
-        grants.occupants.AddUnit({0, actor}, location, 0, map);
+        grants.occupants.AddUnit({0, 1, actor}, location, 0, map);
         grants.layer_zero_counts[p.index] = 1;
         cities.plots.resize(map.GetPlotCount());
         cities.players[0].cities.try_emplace(capital, WorkerCityID{0, capital}, state.religion);

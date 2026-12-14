@@ -2155,7 +2155,7 @@ void Processor::DoOverstackedCheck(std::int32_t id, GameCore::Unit::Manager& man
         const auto turns = Simulation::Fortify::GetFortifyTurns(unit->operations);
         (void)unit->GetPlot(rules.map);
         const auto location = unit->GetLayeredLocation(grants.occupants);
-        const auto residents = grants.occupants.GetUnits(location);
+        const auto& residents = grants.occupants.GetUnits(location);
         const auto& moving = roster.movement.units.at(unit->GetID());
         bool over_limit = false;
         for (auto resident : residents) {

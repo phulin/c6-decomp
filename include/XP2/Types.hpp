@@ -4443,18 +4443,16 @@ class SparseComponentIDGrid;
 struct SparseComponentIDGridEntry;
 struct StartPosInfo;
 struct StartPositioner;
-struct UnitContainer;
+class UnitContainer;
 enum class EdgeNeighborDir : int;
 enum class StartPosType : int;
 enum class UnitLayers : int;
 using CityPlotArray = eastl::vector<int, eastl::allocator>;
-struct ComponentIDFixedVectorAllocator;
 using CreateComponentFunc = std::function<Component::IInstance*(IInstance*)>;
 using FeaturePlotArray = eastl::vector<unsigned short, eastl::allocator>;
 struct FloatCoord;
 using PlotList = eastl::vector<GameCore::PlotCoord, eastl::allocator>;
 struct RegionGraph;
-struct SparseComponentIDGridVector;
 template<class> class SparsePlotData;
 }
 

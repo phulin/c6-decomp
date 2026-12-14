@@ -598,7 +598,7 @@ struct Placement {
     std::function<void(Simulation::FoundCity::Step, Instance*, GameCore::Unit::Instance*, Simulation::FoundCity::Id)> dispatch{};
     std::function<GameCore::Reporting::Notification::PromoteUnit*(Simulation::FoundCity::Id owner)> find_promotion{};
     // Report location identifies the prior city or district in the map.
-    std::function<void(Simulation::FoundCity::Hash event, Simulation::Initialization::Occupant, Simulation::PlotCoord)> removal_report{};
+    std::function<void(Simulation::FoundCity::Hash event, GameCore::Player::ComponentID, Simulation::PlotCoord)> removal_report{};
 
     // The host creates and initializes the owner's optional city build component.
     std::function<std::optional<Simulation::FoundCity::Hash>(Instance&, bool loading)> create_city_build_ai{};

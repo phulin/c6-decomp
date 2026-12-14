@@ -7,7 +7,6 @@ rva	implementation	test	status	limits
 0x26b0b20	Simulation::Rebase::PlaceUnit	tests/GameCore/Unit/Rebase.cpp placement	implemented	Uses shared placement with the aircraft adapter.
 0x26b11a0	Simulation::CaptureDefinition::GetAirSlots	tests/GameCore/Unit/Rebase.cpp slots	implemented	Improvement definition.
 0x291f5a0	Simulation::CaptureDistrict::GetAirSlots	tests/GameCore/Unit/Rebase.cpp slots, tests/GameEffects/Effects/Player.cpp air_slots	implemented	Definition slots and the live district modifier when bound.
-0x2a4e7d0	Simulation::Rebase::GetUnits	tests/GameCore/Unit/Rebase.cpp rebase_unit	implemented	Coordinate overload uses layer zero.
 0x2bee230	Simulation::Rebase::GetReBaseLocations	tests/GameCore/Unit/Rebase.cpp locations	implemented	Ordered owner records, valid cities and nonnegative search radius.
 0x2beedb0	Simulation::Rebase::InspectImprovement	tests/GameCore/Unit/Rebase.cpp inspect	implemented	Owner visibility supplied. Occupation uses the improvement type.
 0x2c291b0	Simulation::RebaseMember::GetAirSlots	tests/GameCore/Unit/Rebase.cpp slots	implemented	Optional definition slots and signed adjustment.

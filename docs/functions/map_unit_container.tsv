@@ -1,0 +1,65 @@
+rva	implementation	test	status	limits
+0x213d060	GameCore::Map::UnitContainer::GetUnits	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2167940	GameCore::Map::UnitContainer::GetUnitCount	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x21a3c30	GameCore::Map::UnitContainer::GetUnits	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x21ac9c0	GameCore::Map::UnitContainer::GetUnits	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2424230	GameCore::Map::UnitContainer::GetUnitsByIndex	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x24272d0	GameCore::Map::ComponentIDFixedVector::ComponentIDFixedVector	tests/GameCore/Map/UnitContainer.cpp components	implemented	DWARF artificial member. tools/map_unit_lifetimes.py verifies forwarding to the vector base. Host storage for overflow.
+0x27b5c20	GameCore::Map::UnitContainer::GetUnitCount	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x27b5c30	GameCore::Map::UnitContainer::GetUnitCountByIndex	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x27c4550	GameCore::Map::SparseComponentIDGridEntry::GetGrid	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x27c4560	GameCore::Map::ComponentIDFixedVector::operator=	tests/GameCore/Map/UnitContainer.cpp components	implemented	DWARF artificial member. tools/map_unit_lifetimes.py verifies forwarding to the vector base. Host storage for overflow.
+0x27f3fa0	GameCore::Map::UnitContainer::AddUnit	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x27f4010	GameCore::Map::UnitContainer::RemoveUnit	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4dd00	GameCore::Map::UnitContainer::AddLayer	tests/GameCore/Map/UnitContainer.cpp layers	implemented	Grid pointers remain stable through layer vector growth. Uses host new and the container cell pool.
+0x2a4ddc0	GameCore::Map::SparseComponentIDGrid::Clear	tests/GameCore/Map/UnitContainer.cpp cells	implemented	-
+0x2a4df00	GameCore::Map::SparseComponentIDGrid::SparseComponentIDGrid	tests/GameCore/Map/UnitContainer.cpp cells	implemented	-
+0x2a4df10	GameCore::Map::SparseComponentIDGrid::SparseComponentIDGrid	tests/GameCore/Map/UnitContainer.cpp cells	implemented	Low 32-bit dimension product bounds a zeroed pointer table. Host array allocation.
+0x2a4df90	GameCore::Map::SparseComponentIDGrid::~SparseComponentIDGrid	tests/GameCore/Map/UnitContainer.cpp cells	implemented	-
+0x2a4dfa0	GameCore::Map::SparseComponentIDGrid::Destroy	tests/GameCore/Map/UnitContainer.cpp cells	implemented	Releases cells before the pointer table. Repeated destruction leaves dimensions intact.
+0x2a4e010	GameCore::Map::SparseComponentIDGrid::Get	tests/GameCore/Map/UnitContainer.cpp cells	implemented	-
+0x2a4e030	GameCore::Map::SparseComponentIDGrid::Get	tests/GameCore/Map/UnitContainer.cpp cells	implemented	-
+0x2a4e040	GameCore::Map::SparseComponentIDGrid::Add	tests/GameCore/Map/UnitContainer.cpp cells	implemented	-
+0x2a4e0b0	GameCore::Map::SparseComponentIDGrid::Add	tests/GameCore/Map/UnitContainer.cpp cells	implemented	-
+0x2a4e0c0	GameCore::Map::SparseComponentIDGrid::Add	tests/GameCore/Map/UnitContainer.cpp cells	implemented	Raw allocation leaves the gameplay allocation counter unchanged.
+0x2a4e100	GameCore::Map::SparseComponentIDGrid::Remove	tests/GameCore/Map/UnitContainer.cpp cells	implemented	Last-unit removal decrements the uint counter even for cells allocated via the raw overload.
+0x2a4e170	GameCore::Map::SparseComponentIDGrid::Contains	tests/GameCore/Map/UnitContainer.cpp cells	implemented	-
+0x2a4e1a0	GameCore::Map::SparseComponentIDGrid::Clear	tests/GameCore/Map/UnitContainer.cpp cells	implemented	Single-cell clear returns storage to the pool without decrementing the grid count.
+0x2a4e1e0	GameCore::Map::UnitContainer::UnitContainer	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4e240	GameCore::Map::UnitContainer::~UnitContainer	tests/GameCore/Map/UnitContainer.cpp copies	implemented	Deletes grids in entry order before destroying the cell pool, layer vector and per-container empty vector.
+0x2a4e270	GameCore::Map::UnitContainer::DestroyLayers	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4e2d0	GameCore::Map::UnitContainer::UnitContainer	tests/GameCore/Map/UnitContainer.cpp copies	implemented	Fresh dimensions, empty vector, layer vector and cell pool precede assignment. Host exceptions use delegating constructor cleanup.
+0x2a4e350	GameCore::Map::UnitContainer::operator=	tests/GameCore/Map/UnitContainer.cpp copies	implemented	Self-assignment preserves storage. Recreates layers in insertion order and replays components by ascending cell index. Empty cells, duplicate components and stale allocation counts do not transfer.
+0x2a4e480	GameCore::Map::UnitContainer::Initialize	tests/GameCore/Map/UnitContainer.cpp layers	implemented	Only the first grid decides reuse. Populated later grids survive when the first is empty and dimensions match.
+0x2a4e520	GameCore::Map::UnitContainer::Uninitialize	tests/GameCore/Map/UnitContainer.cpp layers	implemented	Releases all grids. Dimensions and the container pool survive.
+0x2a4e530	GameCore::Map::UnitContainer::GetLayerCount	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4e540	GameCore::Map::UnitContainer::GetLayerIDIndex	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4e5b0	GameCore::Map::UnitContainer::GetLayerIndexID	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4e600	GameCore::Map::UnitContainer::FindLayer	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4e660	GameCore::Map::UnitContainer::FindLayer	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4e6c0	GameCore::Map::UnitContainer::GetUnits	tests/GameCore/Map/UnitContainer.cpp layers	implemented	Returns a borrowed vector. UINT32_MAX selects the per-container empty vector.
+0x2a4e740	GameCore::Map::UnitContainer::GetUnits	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4e770	GameCore::Map::UnitContainer::GetUnitsByIndex	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4e7d0	GameCore::Map::UnitContainer::GetUnits	tests/GameCore/Map/UnitContainer.cpp layers	implemented	Default list uses ID zero. Rebase now calls the gameplay container directly.
+0x2a4e7f0	GameCore::Map::UnitContainer::AddUnit	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4e820	GameCore::Map::UnitContainer::RemoveUnit	tests/GameCore/Map/UnitContainer.cpp layers	implemented	Wildcard removes all matches in layer order and returns the last ID.
+0x2a4e8f0	GameCore::Map::UnitContainer::IsUnitAt	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4e990	GameCore::Map::UnitContainer::GetUnitLayerID	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4ea30	GameCore::Map::UnitContainer::GetUnitCount	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4ea70	GameCore::Map::UnitContainer::GetUnitCount	tests/GameCore/Map/UnitContainer.cpp layers	implemented	First layer by insertion order. Host returns zero for a container without any layer.
+0x2a4eab0	GameCore::Map::UnitContainer::GetUnitCountByIndex	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4eb20	GameCore::Map::UnitContainer::ChangeUnitLayer	tests/GameCore/Map/UnitContainer.cpp layer_changes	implemented	Map geometry and layer-zero byte counts are explicit host dependencies. Placement updates its local movement views.
+0x2a4eb90	GameCore::Map::UnitContainer::Clear	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4ec80	GameCore::Map::SparseComponentIDGridEntry::GetID	tests/GameCore/Map/UnitContainer.cpp layers	implemented	-
+0x2a4ec90	Types::BlockAllocator<GameCore::Map::ComponentIDFixedVector, 4096, Platform::StaticHeapAllocator<51, 0>, 8>::Free	tests/GameCore/Map/UnitContainer.cpp cells	implemented	Destroys the vector before returning its slot to the shared LIFO free list.
+0x2a4ecc0	Types::BlockAllocator<GameCore::Map::ComponentIDFixedVector, 4096, Platform::StaticHeapAllocator<51, 0>, 8>::Alloc	tests/GameCore/Map/UnitContainer.cpp cells	implemented	Host heap for 4096-byte blocks of 39 slots. No platform allocation telemetry.
+0x2a4ece0	GameCore::Map::ComponentIDFixedVector::Find	tests/GameCore/Map/UnitContainer.cpp components	implemented	-
+0x2a4ed80	GameCore::Map::ComponentIDFixedVector::Remove	tests/GameCore/Map/UnitContainer.cpp components	implemented	-
+0x2a4ede0	GameCore::Map::ComponentIDFixedVector::Find	tests/GameCore/Map/UnitContainer.cpp components	implemented	-
+0x2a4eec0	GameCore::Map::ComponentIDFixedVector::ComponentIDFixedVector	tests/GameCore/Map/UnitContainer.cpp components	implemented	DWARF artificial member. tools/map_unit_lifetimes.py verifies forwarding to the vector base. Host storage for overflow.
+0x2a4ef50	GameCore::Map::SparseComponentIDGrid::GetGridSize	tests/GameCore/Map/UnitContainer.cpp cells	implemented	-
+0x2a4ef60	GameCore::Map::SparseComponentIDGrid::GetAllocationCount	tests/GameCore/Map/UnitContainer.cpp cells	implemented	-
+0x2a4ef70	GameCore::Map::SparseComponentIDGrid::GetWidth	tests/GameCore/Map/UnitContainer.cpp cells	implemented	-
+0x2a4ef80	GameCore::Map::SparseComponentIDGrid::GetHeight	tests/GameCore/Map/UnitContainer.cpp cells	implemented	-
+0x2a4f050	GameCore::Map::SparseComponentIDGridEntry::SparseComponentIDGridEntry	tests/GameCore/Map/UnitContainer.cpp layers	implemented	Stores the unsigned ID and separately allocated grid pointer. UnitContainer owns deletion.
+0x2bf1050	GameCore::Map::ComponentIDFixedVector::Add	tests/GameCore/Map/UnitContainer.cpp components	implemented	-

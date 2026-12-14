@@ -84,7 +84,7 @@ Simulation::Initialization::StartingGrants& HeroBaseHandler::units() const {
     return state.manager.world->cities.grants;
 }
 
-HeroUnit* HeroBaseHandler::find(Simulation::Initialization::Occupant id) const {
+HeroUnit* HeroBaseHandler::find(GameCore::Player::ComponentID id) const {
     auto& players = units().players;
     const auto player = players.find(id.owner);
     if (player == players.end()) return nullptr;

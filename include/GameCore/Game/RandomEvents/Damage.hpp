@@ -102,7 +102,7 @@ private:
     Simulation::DisasterDamage::Id change_improvement(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id& owner, bool destroy, std::optional<Simulation::DisasterDamage::Id> event);
     void pillage(GameCore::City::Instance&, Simulation::DisasterDamage::Id building);
     Simulation::DisasterDamage::Id pillage_district(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id& owner, bool specified);
-    std::span<const Simulation::Initialization::Occupant> occupants(Simulation::DisasterDamage::Id plot) const;
+    std::span<const GameCore::Player::ComponentID> occupants(Simulation::DisasterDamage::Id plot) const;
     bool damage_unit(GameCore::Unit::Instance&, Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id event, Simulation::DisasterDamage::Id& owner, Simulation::DisasterDamage::Id amount, bool specified);
 
 public:

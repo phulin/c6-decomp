@@ -65,11 +65,11 @@ void coordinates() {
     u.layer = 9;
     check(u.GetLocationLayer(occupants) == 3, "look up actual map membership");
     const auto before = u.GetLayeredLocation(occupants);
-    occupants.RemoveUnit({u.owner, u.id}, center, 3);
-    occupants.AddUnit({1, u.id}, center, 5, f.map);
+    occupants.RemoveUnit({std::int16_t(u.owner), 1, u.id}, center, 3);
+    occupants.AddUnit({1, 1, u.id}, center, 5, f.map);
     check(u.GetLocationLayer(occupants) == -1 && u.GetLayeredLocation(occupants).layer == init::none,
           "other owner with same unit ID does not match");
-    occupants.AddUnit({u.owner, u.id}, center, 5, f.map);
+    occupants.AddUnit({std::int16_t(u.owner), 1, u.id}, center, 5, f.map);
     check(u.GetLocationLayer(occupants) == 5, "new membership");
     u.operations.SetLocation({-1, 2});
     check(location == PlotCoord{-1, 2} && u.GetX() == -1 && u.GetY() == 2 &&

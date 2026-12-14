@@ -92,7 +92,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
     void soldier() {
         unit.type = 1;
         mover.combat = 20;
-        grants.occupants.RemoveUnit({0, id}, from, 1);
+        grants.occupants.RemoveUnit({0, 1, id}, from, 1);
         grants.Set(unit, from, false);
     }
     GameCore::Unit::Instance& target(int owner, Hash key) {
@@ -339,7 +339,7 @@ void recorded_trip() {
         check(f.unit.operations.location == pos && f.group.location == pos &&
               f.unit.GetTrade().plot == plot && f.unit.operations.HasPendingOperations() == (turn != 25),
               "archived trader location and pending operation");
-        check(f.grants.occupants.IsUnitAt({0, id}, pos.x, pos.y, 1) && !f.mover.CanMove() &&
+        check(f.grants.occupants.IsUnitAt({0, 1, id}, pos.x, pos.y, 1) && !f.mover.CanMove() &&
               !f.group.formation.CanMove(), "placement and movement synchronization");
     }
     check(f.mover.activity == ops::awake && f.routes.cities[1].posts[0] &&
@@ -356,10 +356,10 @@ void plunder_admission() {
         return handler.CanStart(f.command_actor, request, preview, &out);
     };
     check(!can(true), "empty trader layer");
-    f.grants.occupants.AddUnit({0, 111}, from, 1, f.geometry);
+    f.grants.occupants.AddUnit({0, 1, 111}, from, 1, f.geometry);
     check(!can(true), "own units ignored");
     f.grants.State(1);
-    f.grants.occupants.AddUnit({1, 123}, from, 1, f.geometry);
+    f.grants.occupants.AddUnit({1, 1, 123}, from, 1, f.geometry);
     check(can(true) && !can() && out.strings.empty(), "preview accepts unresolved foreign ID");
     auto& trader = f.target(1, 11).trade;
     trader.IncrementPlunderImmunity(2);
@@ -463,7 +463,7 @@ void plunder_execution() {
         if (step == FoundCity::Step::delayed_death) f.order.push_back(unit->id);
     };
     f.congress.players[0].favor_changed = [&](int who, int amount, int reason) {
-        check(!f.grants.occupants.IsUnitAt({1, Hash(f.order.back())}, from.x, from.y, 1) &&
+        check(!f.grants.occupants.IsUnitAt({1, 1, Hash(f.order.back())}, from.x, from.y, 1) &&
               who == 0 && amount == 3 && reason == 7, "favor after delayed destruction");
         f.order.push_back(7);
     };

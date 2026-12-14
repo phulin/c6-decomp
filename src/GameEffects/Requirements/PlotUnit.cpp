@@ -265,7 +265,7 @@ namespace Simulation::Requirements {
 namespace {
 
 using Grants = Initialization::StartingGrants;
-using Key = Initialization::Occupant;
+using Key = GameCore::Player::ComponentID;
 
 const PlotUnit* Lookup(Grants& grants, Key key) {
     if (key.owner == -1 || key.id == UINT32_MAX) return nullptr;
@@ -562,7 +562,7 @@ GameEffects::RequirementState PlotUnitFlanked::TestPlot(const Plot*) {
     const auto center = data_.Location(GetContext());
     auto& build = data_.terrain.world.build;
     auto& grants = build.game.grants;
-    auto occupants = grants.occupants.GetUnits(center, 0);
+    const auto& occupants = grants.occupants.GetUnits(center);
     for (auto key : std::vector<Simulation::Requirements::Key>(occupants.begin(), occupants.end())) {
         const auto* target = Simulation::Requirements::Lookup(grants, key);
         if (!target) continue;
@@ -570,7 +570,7 @@ GameEffects::RequirementState PlotUnitFlanked::TestPlot(const Plot*) {
         for (Int dir = 0; dir < 6; ++dir) {
             const auto* plot = build.yields.map.GetAdjacentPlot(center, dir);
             if (!plot) continue;
-            for (auto other : grants.occupants.GetUnits(plot->location, 0)) {
+            for (auto other : grants.occupants.GetUnits(plot->location)) {
                 const auto* unit = Simulation::Requirements::Lookup(grants, other);
                 if (!unit) continue;
                 const auto& movement = grants.players.at(unit->GetOwner()).movement;

@@ -1221,7 +1221,7 @@ void capture_religion() {
     f.create(1, {25, 10}).faith.majority = 2;
     const auto adjacent = f.map.GetAdjacentPlotLocation(center, 3);
     auto& unit = f.grants.State(2).units.try_emplace(78, GameCore::Unit::Instance{2, 0, 78}).first->second;
-    f.grants.occupants.AddUnit({2, 78}, adjacent, 4, f.map);
+    f.grants.occupants.AddUnit({2, 1, 78}, adjacent, 4, f.map);
     GameEffects::Effects::AdjustCityReligionOnCapture effect;
     unit.SetDominantOnConquer(true);
     check(effect.Initialize() && !effect.Apply(unit) && !unit.IsDominantOnConquer(), "missing Enable clears");
@@ -1241,11 +1241,11 @@ void pressure_and_failure() {
     auto& recipient = f.create(1, {25, 10});
     recipient.faith.majority = 2;
     const auto adjacent = f.map.GetAdjacentPlotLocation(center, 1);
-    f.grants.occupants.AddUnit({0, 77}, adjacent, 3, f.map);
-    f.grants.occupants.AddUnit({2, 78}, adjacent, 4, f.map);
-    f.grants.occupants.AddUnit({1, 79}, adjacent, 4, f.map);
+    f.grants.occupants.AddUnit({0, 1, 77}, adjacent, 3, f.map);
+    f.grants.occupants.AddUnit({2, 1, 78}, adjacent, 4, f.map);
+    f.grants.occupants.AddUnit({1, 1, 79}, adjacent, 4, f.map);
     std::vector<Hash> visited;
-    f.world.effects.dominant = [&](init::Occupant unit) {
+    f.world.effects.dominant = [&](GameCore::Player::ComponentID unit) {
         visited.push_back(unit.id);
         return unit.id == 78;
     };
@@ -1939,7 +1939,7 @@ void naval_displacement() {
         unit.operations.location = center;
         unit.layer = 0;
         owner.movement.units[id].domain = grants.types[type].domain;
-        grants.occupants.AddUnit({0, id}, center, 0, f.map);
+        grants.occupants.AddUnit({0, 1, id}, center, 0, f.map);
         ++grants.layer_zero_counts[f.map.GetPlotIndex(center)];
         return unit;
     };
@@ -1955,7 +1955,7 @@ void naval_displacement() {
         plot.water = sea == &p;
         return plot;
     };
-    w.effects.friendly_count = [](const auto&, std::span<const init::Occupant> occupants) {
+    w.effects.friendly_count = [](const auto&, std::span<const GameCore::Player::ComponentID> occupants) {
         return Hash(occupants.size());
     };
     auto location = init::invalid;

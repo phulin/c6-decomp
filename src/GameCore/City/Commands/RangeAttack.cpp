@@ -280,7 +280,7 @@ Unit* Manager::GetBestDefender(PlotCoord plot, Int owner, const District* attack
     const Int player = attacker ? attacker->key.owner : -1;
     const auto* visibility = player == -1 ? nullptr : &sight.visibility.GetVisibility(player);
     Unit* best = nullptr;
-    for (auto id : grants.occupants.GetUnits(plot, 0)) {
+    for (auto id : grants.occupants.GetUnits(plot)) {
         auto it = grants.players.find(id.owner);
         if (it == grants.players.end()) continue;
         auto* unit = it->second.FindByID(id.id);

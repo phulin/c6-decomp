@@ -133,7 +133,7 @@ HotseatUnits::Actor::Actor(HotseatUnits& w, Unit& record, CityTransfer::Roster& 
     placement.plot = [&w](PlotCoord pos) -> const mv::Plot& { return w.tile(pos); };
     placement.occupants = [&w](PlotCoord pos, Id layer) { return w.stack(pos, layer); };
     placement.unit_layer = [&w](Id owner, Hash id, PlotCoord pos) {
-        return w.grants.occupants.GetUnitLayerID({owner, id}, pos.x, pos.y);
+        return w.grants.occupants.GetUnitLayerID({std::int16_t(owner), 1, id}, pos.x, pos.y);
     };
     placement.visible = [](Id, PlotCoord) { return true; };
     const auto subject = [&w](const mv::Unit& u) -> const Unit& { return w.actors.at(u.owner).unit; };

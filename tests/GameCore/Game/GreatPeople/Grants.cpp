@@ -206,7 +206,7 @@ void creation() {
           player.GetPeakUnits() == 1 && !scores.current[0].points[17], "rejected tile immediately destroys unit");
     units.plot = [](const Unit&, const GameCore::Map::IInstance::Plot&) { return init::PlacementPlot{}; };
     check(game.CreatePerson(0, key, east) && trace == "ISDISUGAR" && scores.current[0].points[17] == 5 &&
-          units.occupants.GetUnits(east, 0).size() == 1 && game.past.timeline.empty() &&
+          units.occupants.GetUnits(east).size() == 1 && game.past.timeline.empty() &&
           game.present[0].player == 1 && game.present[0].turn == none && game.guarantees.size() == 1 &&
           game.rejections.size() == 1 && !f.gameplay.calls && f.gameplay.seed == 3,
           "direct creation bypasses spawn search, timeline, guarantees and RNG");
@@ -559,7 +559,7 @@ void recruitment() {
     check(f.trace.empty() && !f.gameplay.calls, "unknown person hash leaves the claim pending");
     people.RecruitPerson(f.points, 0x3100);
     check(f.trace == "USECGARTP" && f.points.GetPointsTotal(0) == 9 && player.units.size() == 1 &&
-          f.units.occupants.GetUnits(start, 0).size() == 1 && f.gameplay.calls == 1 &&
+          f.units.occupants.GetUnits(start).size() == 1 && f.gameplay.calls == 1 &&
           f.gameplay.seed == 0xc5531b80, "recruitment ordering, roster and singleton RNG");
 }
 

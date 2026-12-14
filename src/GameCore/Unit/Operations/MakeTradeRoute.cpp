@@ -11,7 +11,6 @@ namespace {
 
 using commands::Actor;
 using commands::Values;
-using Initialization::Occupant;
 using Parameters = GameCore::Unit::Operations::MakeTradeRoute::ClassParameters;
 
 Int add(Int a, Int b) {
@@ -94,9 +93,9 @@ bool can_plunder(World& world, const Actor& actor, bool preview, Values* out, bo
     const auto* plot = actor_plot(world, actor);
     if (!plot) return false;
     auto& grants = world.units.grants;
-    const auto list = grants.occupants.GetUnits(plot->location, 1);
+    const auto& list = grants.occupants.GetUnits(plot->location, 1);
     const Int owner = actor.unit.owner;
-    if (std::ranges::none_of(list, [owner](Occupant key) { return key.owner != owner; })) return false;
+    if (std::ranges::none_of(list, [owner](GameCore::Player::ComponentID key) { return key.owner != owner; })) return false;
     if (preview) return true;
 
     const Int domain = world.units.plots.at(plot->index).water ? 0 : 2;
@@ -129,9 +128,9 @@ bool plunder(World& world, Actor& actor, bool xp2) {
     if (!plot) return false;
     const Int domain = world.units.plots.at(plot->index).water ? 0 : 2;
     auto& grants = world.units.grants;
-    const auto occupants = grants.occupants.GetUnits(plot->location, 1);
+    const auto& occupants = grants.occupants.GetUnits(plot->location, 1);
     // DelayedDestroy removes the target from the live layer immediately.
-    const std::vector<Occupant> list(occupants.begin(), occupants.end());
+    const std::vector<GameCore::Player::ComponentID> list(occupants.begin(), occupants.end());
     const Int owner = actor.unit.owner;
     for (const auto key : list) {
         auto* target = grants.players.at(key.owner).FindByID(key.id);

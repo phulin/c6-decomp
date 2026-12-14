@@ -131,7 +131,7 @@ bool visit_occupants(const ImprovementCapture& capture, std::int32_t index, Visi
     if (!plot) return false;
     if (auto* manager = capture.units) {
         const auto& grants = manager->world.grants;
-        for (auto key : grants.occupants.GetUnits(plot->location, 0)) {
+        for (auto key : grants.occupants.GetUnits(plot->location)) {
             const auto* unit = manager->EditUnit(key);
             if (!unit || unit->health.delayed_death) continue;
             const auto& player = grants.players.at(unit->GetOwner());
@@ -181,7 +181,7 @@ void ImprovementCapture::ExecuteForcedUnitRebase(std::span<const GameCore::Playe
                                                 PlotCoord location) {
     for (auto child : children) {
         if (child.GetType() != 1) continue;
-        auto* live = units ? units->EditUnit({child.owner, child.id}) : nullptr;
+        auto* live = units ? units->EditUnit(child) : nullptr;
         if (units && !live) continue;
         auto* unit = find_unit(live ? UnitLifetime::GetComponentID(*live) : child);
         if (live && (!unit || &unit->health != &live->health || &unit->operations != &live->operations ||

@@ -115,7 +115,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
             const auto to = manager.operations.location;
             check(player.movement.formations.at(*unit.formation).GetLocation() == to && plane.layer == unit.layer &&
                   group.location == to && live.location == to && live.plot->index == map.GetPlotIndex(to)
-                  && grants.occupants.IsUnitAt({0,plane.id}, to.x, to.y, 1), "placement before report");
+                  && grants.occupants.IsUnitAt({0, 1, plane.id}, to.x, to.y, 1), "placement before report");
             trace.push_back("move");
         };
         moves.ordinary.update_sight = [&](auto&, auto) { trace.push_back("sight"); };
@@ -233,16 +233,16 @@ void parents_and_stacking() {
     f.pairs.MoveChild({0,0x46,Hash(f.map.GetPlotIndex(near))}, f.child);
     check(f.allowed(beyond) && !f.actor.CanStart(f.request(beyond), near),
           "base range and current range independently enforced");
-    check(f.state.GetUnit({0,carrier.id ^ 0x10000}) == &carrier && !f.state.GetUnit({-1,carrier.id}) &&
-          !f.state.GetUnit({99,carrier.id}) && !f.state.GetUnit({0,UINT32_MAX}), "live roster lookup");
-    f.grants.occupants.AddUnit({0,carrier.id}, beyond, 1, f.map);
+    check(f.state.GetUnit({0, 1, carrier.id ^ 0x10000}) == &carrier && !f.state.GetUnit({-1, 1, carrier.id}) &&
+          !f.state.GetUnit({99, 1, carrier.id}) && !f.state.GetUnit({0, 1, UINT32_MAX}), "live roster lookup");
+    f.grants.occupants.AddUnit({0, 1, carrier.id}, beyond, 1, f.map);
     check(f.allowed(beyond), "different class in same layer");
     f.grants.types[1].formation_class = f.grants.types[0].formation_class;
     check(!f.allowed(beyond), "matching class blocks");
     f.grants.types[1].formation_class = 0x9ad485f8;
     auto& foreign = *f.grants.InitUnit(1, 1, beyond);
     check(f.allowed(beyond), "other layers ignored");
-    f.grants.occupants.AddUnit({1,foreign.id}, beyond, 1, f.map);
+    f.grants.occupants.AddUnit({1, 1, foreign.id}, beyond, 1, f.map);
     check(!f.allowed(beyond), "foreign occupant blocks regardless of class");
 }
 
