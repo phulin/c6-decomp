@@ -861,10 +861,10 @@ void map_signal() {
     pending = signal.Subscribe([&](Instance*) { log.push_back(2); });
     auto third = signal.Subscribe([&](Instance*) { log.push_back(3); });
     auto null = signal.Subscribe({});
-    check(signal.count == 4 && first.signal == &signal && first.id && first.id != pending.id,
+    check(signal.count == 4 && first.get() && first.get() != pending.get(),
           "distinct handles for every registration including an empty callback");
     signal.Dispatch(&f.world);
-    check(log == std::vector<Id>{1, 3, 4} && signal.count == 3 && !first.signal && !pending.id,
+    check(log == std::vector<Id>{1, 3, 4} && signal.count == 3 && !first.get() && !pending.get(),
           "read next after invoking each callback");
     log.clear();
     f.world.Initialize();

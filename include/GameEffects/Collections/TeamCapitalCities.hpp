@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "c6/modifiers/modifiers.hpp"
 
@@ -28,8 +29,8 @@ public:
     // XP2 declaration 0x2465b10
     TeamCapitalCities();
 private:
-    xp2::Type<"GameCore::Message::Handle"> m_PlayerCapitalCityChangedEventHandle;  // 0x58
-    xp2::Type<"GameCore::Message::Handle"> m_PlayerRemovedFromGameEventHandle;  // 0x68
+    GameCore::Message::Handle m_PlayerCapitalCityChangedEventHandle;  // 0x58
+    GameCore::Message::Handle m_PlayerRemovedFromGameEventHandle;  // 0x68
 };
 
 } // namespace GameEffects::Collections

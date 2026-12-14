@@ -2,6 +2,7 @@
 
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -130,9 +131,9 @@ private:
     ::c6::FAutoArchiveClassContainer<GameCore::AI::GrandStrategic> m_syncArchive{*this, "AI::GrandStrategic"};  // 0x0
     GameCore::Player::Instance * m_pPlayer;  // 0x98
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::GrandStrategic> m_priority;  // 0xa0
-    xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0xb8
-    xp2::Type<"GameCore::Message::Handle"> m_startTurnSignal;  // 0xc8
-    xp2::Type<"GameCore::Message::Handle"> m_offTurnSignal;  // 0xd8
+    GameCore::Message::Handle m_turnActivatedSignal;  // 0xb8
+    GameCore::Message::Handle m_startTurnSignal;  // 0xc8
+    GameCore::Message::Handle m_offTurnSignal;  // 0xd8
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::RegionEvaluator<GameCore::AI::CitySettleSiteEvaluation, GameCore::AI::PlotEvaluation>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::GrandStrategic>"> m_settleCities;  // 0xe8
     xp2::Type<"FAutoVariable<GameCore::AI::CityPlanner, GameCore::AI::GrandStrategic>"> m_cityPlanner;  // 0x110
     xp2::Type<"GameCore::AI::UnitProduction"> m_unitProduction;  // 0x190
@@ -154,10 +155,10 @@ private:
     xp2::Type<"GameCore::YieldIndexList<GameCore::FixedPoint>"> m_yieldSensitivity;  // 0x470
     xp2::Type<"Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >"> m_yieldPriorityBoost;  // 0x490
     xp2::Type<"Types::Vector<Types::pair<String::BasicT<String::BasicStringAlloc, ASCII>, String::BasicT<String::BasicStringAlloc, ASCII> >, Types::LinearAlloc::Default<1, 0> >"> m_scenarioSpecificCommands;  // 0x4a8
-    xp2::Type<"GameCore::Message::Handle"> m_cityConverted;  // 0x4c0
-    xp2::Type<"GameCore::Message::Handle"> m_eraChanged;  // 0x4d0
-    xp2::Type<"GameCore::Message::Handle"> m_populationChangedHandle;  // 0x4e0
-    xp2::Type<"GameCore::Message::Handle"> m_playerYieldBonus;  // 0x4f0
+    GameCore::Message::Handle m_cityConverted;  // 0x4c0
+    GameCore::Message::Handle m_eraChanged;  // 0x4d0
+    GameCore::Message::Handle m_populationChangedHandle;  // 0x4e0
+    GameCore::Message::Handle m_playerYieldBonus;  // 0x4f0
 };
 
 } // namespace GameCore::AI

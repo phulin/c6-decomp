@@ -4,6 +4,7 @@
 #include "c6/fixed_point.hpp"
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -115,17 +116,17 @@ private:
     xp2::Type<"const int"> AI_GOVERNMENT_POLICIES;
     ::c6::FAutoArchiveClassContainer<GameCore::AI::CultureAi> m_syncArchive{*this, "AI::CultureAi"};  // 0x0
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0x98
-    xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0xa0
-    xp2::Type<"GameCore::Message::Handle"> m_startTurnSignal;  // 0xb0
-    xp2::Type<"GameCore::Message::Handle"> m_offTurnSignal;  // 0xc0
-    xp2::Type<"GameCore::Message::Handle"> m_civicCompletedSignal;  // 0xd0
-    xp2::Type<"GameCore::Message::Handle"> m_policySlotsChangedSignal;  // 0xe0
-    xp2::Type<"GameCore::Message::Handle"> m_receivedContractSignal;  // 0xf0
-    xp2::Type<"GameCore::Message::Handle"> m_worldCongressResolutionVote;  // 0x100
-    xp2::Type<"GameCore::Message::Handle"> m_worldCongressResolutionBid;  // 0x110
-    xp2::Type<"GameCore::Message::Handle"> m_worldCongressChooseOption;  // 0x120
-    xp2::Type<"GameCore::Message::Handle"> m_emergencyStarted;  // 0x130
-    xp2::Type<"GameCore::Message::Handle"> m_emergencyEnded;  // 0x140
+    GameCore::Message::Handle m_turnActivatedSignal;  // 0xa0
+    GameCore::Message::Handle m_startTurnSignal;  // 0xb0
+    GameCore::Message::Handle m_offTurnSignal;  // 0xc0
+    GameCore::Message::Handle m_civicCompletedSignal;  // 0xd0
+    GameCore::Message::Handle m_policySlotsChangedSignal;  // 0xe0
+    GameCore::Message::Handle m_receivedContractSignal;  // 0xf0
+    GameCore::Message::Handle m_worldCongressResolutionVote;  // 0x100
+    GameCore::Message::Handle m_worldCongressResolutionBid;  // 0x110
+    GameCore::Message::Handle m_worldCongressChooseOption;  // 0x120
+    GameCore::Message::Handle m_emergencyStarted;  // 0x130
+    GameCore::Message::Handle m_emergencyEnded;  // 0x140
     ::c6::FAutoVariable<bool, GameCore::AI::CultureAi> m_doneOffTurn;  // 0x150
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CultureAi> m_priority;  // 0x168
     xp2::Type<"FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_favoredCivics;  // 0x180

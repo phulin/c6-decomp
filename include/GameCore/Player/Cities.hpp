@@ -3,6 +3,7 @@
 #include <EASTL/vector.h>
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Player {
@@ -36,7 +37,7 @@ private:
     unsigned int m_uiPeakCities;  // 0xec
     bool m_bCitiesFreshWaterHousingBonus;  // 0xf0
     int m_iCityUrbanDefenses;  // 0xf4
-    xp2::Type<"GameCore::Message::Handle"> m_kOnGameStateLocked;  // 0xf8
+    GameCore::Message::Handle m_kOnGameStateLocked;  // 0xf8
     ::c6::FAutoVariable<GameCore::ContinentTypes, GameCore::Player::Cities> m_eHomeContinent;  // 0x108
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::ContinentTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_aeSettledContinents;  // 0x120
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_buildingBuildMap;  // 0x148

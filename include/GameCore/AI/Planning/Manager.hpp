@@ -2,6 +2,7 @@
 
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI::Planning {
@@ -40,8 +41,8 @@ private:
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_player;  // 0xa0
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Planning::Manager> m_priority;  // 0xa8
-    xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0xc0
-    xp2::Type<"GameCore::Message::Handle"> m_turnDeactivatedSignal;  // 0xd0
+    GameCore::Message::Handle m_turnActivatedSignal;  // 0xc0
+    GameCore::Message::Handle m_turnDeactivatedSignal;  // 0xd0
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::Planning::Instance, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Planning::Manager>"> m_unitPlanners;  // 0xe0
 };
 

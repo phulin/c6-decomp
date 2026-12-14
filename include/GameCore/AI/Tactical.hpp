@@ -2,6 +2,7 @@
 
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -149,10 +150,10 @@ private:
     ::c6::FAutoVariable<unsigned int, GameCore::AI::Tactical> m_controlId;  // 0xe8
     xp2::Type<"GameCore::AI::TacticalAiControlCallbacks"> m_callbacks;  // 0x100
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Tactical> m_controlPriority;  // 0x110
-    xp2::Type<"GameCore::Message::Handle"> m_turnActivateSignal;  // 0x128
-    xp2::Type<"GameCore::Message::Handle"> m_turnSignal;  // 0x138
-    xp2::Type<"GameCore::Message::Handle"> m_turnEndSignal;  // 0x148
-    xp2::Type<"GameCore::Message::Handle"> m_turnDeactivatedSignal;  // 0x158
+    GameCore::Message::Handle m_turnActivateSignal;  // 0x128
+    GameCore::Message::Handle m_turnSignal;  // 0x138
+    GameCore::Message::Handle m_turnEndSignal;  // 0x148
+    GameCore::Message::Handle m_turnDeactivatedSignal;  // 0x158
     GameCore::IdList m_CurrentTurnUnits;  // 0x168
     GameCore::IdList m_usedUnits;  // 0x180
     xp2::Type<"Types::Vector<GameCore::AI::TacticalUnit, Types::LinearAlloc::Default<1, 0> >"> m_UnitsForMove;  // 0x198

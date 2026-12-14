@@ -730,7 +730,6 @@ struct ContextStream;
 struct GameSignals;
 struct LayeredPlotCoord;
 struct MapConfiguration;
-struct MessageHandle;
 struct NameManager;
 struct Player;
 struct PlayerSignals;
@@ -6529,7 +6528,7 @@ enum class Tags : int;
 }
 
 namespace GameCore::Message {
-using Handle = c6::initialization::MessageHandle;
+class Handle;
 class ISignal;
 template<class> class CollectorOr;
 template<class, class> class Signal;

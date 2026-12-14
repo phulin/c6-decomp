@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/auto_variable.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "c6/ai_cities/ai_cities.hpp"
 
@@ -69,9 +70,9 @@ private:
     xp2::Type<"FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract>"> m_desiredLocation;  // 0x1b8
     ::c6::FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract> m_requiredCity;  // 0x1d0
     ::c6::FAutoVariable<bool, GameCore::AI::Control::UnitRequestContract> m_keepControl;  // 0x1e8
-    xp2::Type<"GameCore::Message::Handle"> m_unitCreatedHandle;  // 0x200
-    xp2::Type<"GameCore::Message::Handle"> m_buildingCreatedHandle;  // 0x210
-    xp2::Type<"GameCore::Message::Handle"> m_districtCreatedHandle;  // 0x220
+    GameCore::Message::Handle m_unitCreatedHandle;  // 0x200
+    GameCore::Message::Handle m_buildingCreatedHandle;  // 0x210
+    GameCore::Message::Handle m_districtCreatedHandle;  // 0x220
 };
 
 } // namespace GameCore::AI::Control

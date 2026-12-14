@@ -1,4 +1,6 @@
 rva	implementation	test	status	limits
+0x200d9c0	GameCore::Message::Handle::get	tests/GameCore/Message/Handle.cpp message_handles	implemented	Reads the full size_t without resetting either field.
+0x243ef30	GameCore::Message::ISignal::ISignal	tests/GameCore/Message/Handle.cpp message_handles	implemented	Abstract base constructed through a receiver. The only virtual slot is Unsubscribe.
 0x264c090	c6::components::Game::EditComponentByIndex	tests/c6/components/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2660670	c6::components::Game::Game (owned state)	tests/c6/components/game_components.cpp archive_lifetime	implemented	Six ordered registrations, tracked synchronous RNG, archive ID and failed registration unwind. Context supplies optional sync callbacks.
 0x2660a70	c6::components::Game::~Game	tests/c6/components/game_components.cpp archive_lifetime	implemented	Service and component order also tested in tests/c6/initialization/game_stream.cpp instance_destruction. Releases registrations and variant maps before base components.
@@ -15,7 +17,7 @@ rva	implementation	test	status	limits
 0x2662330	c6::components::GameComponents::AddComponent	tests/c6/components/game_components.cpp game_container	implemented	255-byte live name, full hash and transferred component ownership.
 0x2667740	c6::initialization::MapInitializedSignal::Subscribe	tests/c6/map/instance.cpp map_signal	implemented	The stable address of each list entry serves as its link ID.
 0x2667810	c6::components::Game::GetComponentCount	tests/c6/components/game_components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x268e9d0	c6::initialization::MapInitializedSignal::Unsubscribe	tests/c6/map/instance.cpp map_signal	implemented	Valid or empty handles. Unknown link IDs are rejected locally.
+0x268e9d0	c6::initialization::MapInitializedSignal::Unsubscribe	tests/c6/map/instance.cpp map_signal	implemented	Nonempty handles must belong to this signal. The receiver clears the pair before releasing the link.
 0x26a8de0	c6::components::GameComponents::GetComponentByName	tests/c6/components/game_components.cpp game_container	implemented	Pinned Civ6 executable 0x3c775e8 calls Platform::strcmp at 0x3c437a9, which jumps to libc strcmp.
 0x290d760	c6::components::Context::RegisterComponents	tests/c6/components/game_components.cpp base	implemented	-
 0x29f5300	c6::components::GameComponents::GameComponents	tests/c6/components/game_components.cpp game_container	implemented	Empty live array.
@@ -61,13 +63,13 @@ rva	implementation	test	status	limits
 0x2bf3fa0	c6::components::UnitRules::Get	tests/c6/components/game_components.cpp rules	implemented	Game-scoped rule instance.
 0x2bf4030	c6::components::UnitRules::Initialize	tests/c6/components/game_components.cpp rules	implemented	Zeroes the rule version word.
 0x2bf59f0	c6::components::YieldRules::Get	tests/c6/components/game_components.cpp rules	implemented	Game-scoped rule instance.
-0x2d52050	c6::initialization::MessageHandle::MessageHandle (empty)	tests/c6/components/game_components.cpp message_handles	implemented	-
-0x2d52060	c6::initialization::MessageHandle::MessageHandle (ID and signal)	tests/c6/components/game_components.cpp message_handles	implemented	Non-owning signal pointer.
-0x2d52070	c6::initialization::MessageHandle::~MessageHandle	tests/c6/components/game_components.cpp message_handles	implemented	Signal must outlive subscribed handles.
-0x2d52080	c6::initialization::MessageHandle::Unsubscribe	tests/c6/components/game_components.cpp message_handles	implemented	Receiver owns handle clearing.
-0x2d520a0	c6::initialization::MessageHandle::MessageHandle (move)	tests/c6/components/game_components.cpp message_handles	implemented	-
-0x2d520c0	c6::initialization::MessageHandle::operator= (move)	tests/c6/components/game_components.cpp message_handles	implemented	Overwrites without releasing a previous subscription.
-0x2d520e0	c6::initialization::MessageHandle::clear	tests/c6/components/game_components.cpp message_handles	implemented	Returns the 64-bit ID.
+0x2d52050	GameCore::Message::Handle::Handle (empty)	tests/GameCore/Message/Handle.cpp message_handles	implemented	-
+0x2d52060	GameCore::Message::Handle::Handle (ID and signal)	tests/GameCore/Message/Handle.cpp message_handles	implemented	Non-owning signal pointer.
+0x2d52070	GameCore::Message::Handle::~Handle	tests/GameCore/Message/Handle.cpp message_handles	implemented	Signal must outlive subscribed handles.
+0x2d52080	GameCore::Message::Handle::Unsubscribe	tests/GameCore/Message/Handle.cpp message_handles	implemented	Receiver owns handle clearing.
+0x2d520a0	GameCore::Message::Handle::Handle (move)	tests/GameCore/Message/Handle.cpp message_handles	implemented	-
+0x2d520c0	GameCore::Message::Handle::operator= (move)	tests/GameCore/Message/Handle.cpp message_handles	implemented	Overwrites without releasing a previous subscription.
+0x2d520e0	GameCore::Message::Handle::clear	tests/GameCore/Message/Handle.cpp message_handles	implemented	Returns the 64-bit ID.
 0x2d76ac0	c6::components::XP2Context::RegisterComponents	tests/c6/components/game_components.cpp base	implemented	-
 0x2d76b70	c6::components::XP2Game::XP2Game (owned state)	tests/c6/initialization/game_stream.cpp instance_lifetime	implemented	Delegates to the owned base game constructor.
 0x2d76b90	c6::components::XP2Game::CreatePlayerManager	tests/c6/components/game_components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.

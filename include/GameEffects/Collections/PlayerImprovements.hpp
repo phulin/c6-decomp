@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "c6/modifiers/modifiers.hpp"
 
@@ -24,11 +25,11 @@ public:
     // XP2 declaration 0x2463180
     PlayerImprovements();
 private:
-    xp2::Type<"GameCore::Message::Handle"> OnImprovementConstructedEventHandle;  // 0x58
-    xp2::Type<"GameCore::Message::Handle"> OnImprovementPillagedEventHandle;  // 0x68
-    xp2::Type<"GameCore::Message::Handle"> OnImprovementRepairedEventHandle;  // 0x78
-    xp2::Type<"GameCore::Message::Handle"> OnImprovementDestroyedEventHandle;  // 0x88
-    xp2::Type<"GameCore::Message::Handle"> OnTileAnnexedEventHandle;  // 0x98
+    GameCore::Message::Handle OnImprovementConstructedEventHandle;  // 0x58
+    GameCore::Message::Handle OnImprovementPillagedEventHandle;  // 0x68
+    GameCore::Message::Handle OnImprovementRepairedEventHandle;  // 0x78
+    GameCore::Message::Handle OnImprovementDestroyedEventHandle;  // 0x88
+    GameCore::Message::Handle OnTileAnnexedEventHandle;  // 0x98
 };
 
 } // namespace GameEffects::Collections

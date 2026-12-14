@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "c6/modifiers/modifiers.hpp"
 
@@ -24,7 +25,7 @@ public:
     // XP2 declaration 0x245afe0
     AllUnitDeaths();
 private:
-    xp2::Type<"GameCore::Message::Handle"> m_OnCombat;  // 0x58
+    GameCore::Message::Handle m_OnCombat;  // 0x58
 };
 
 } // namespace GameEffects::Collections

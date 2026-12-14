@@ -2,6 +2,7 @@
 
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -55,19 +56,19 @@ private:
     xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Espionage>"> m_citySpyMemoryCaptures;  // 0x148
     xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Espionage>"> m_citySpyMemoryTurn;  // 0x170
     xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Espionage>"> m_spyMissionsAgainstMe;  // 0x198
-    xp2::Type<"GameCore::Message::Handle"> m_startTurnSignal;  // 0x1c0
-    xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0x1d0
-    xp2::Type<"GameCore::Message::Handle"> m_offTurnSignal;  // 0x1e0
-    xp2::Type<"GameCore::Message::Handle"> m_onSpyDisruptRocketry;  // 0x1f0
-    xp2::Type<"GameCore::Message::Handle"> m_onSpyGreatWorkHeist;  // 0x200
-    xp2::Type<"GameCore::Message::Handle"> m_onSpyRecruitPartisans;  // 0x210
-    xp2::Type<"GameCore::Message::Handle"> m_onSpySabotageProduction;  // 0x220
-    xp2::Type<"GameCore::Message::Handle"> m_onSpySiphonFunds;  // 0x230
-    xp2::Type<"GameCore::Message::Handle"> m_onSpyStealTechBoost;  // 0x240
-    xp2::Type<"GameCore::Message::Handle"> m_onSpyFabricateScandal;  // 0x250
-    xp2::Type<"GameCore::Message::Handle"> m_onSpyFomentUnrest;  // 0x260
-    xp2::Type<"GameCore::Message::Handle"> m_onSpyNeutralizeGovernor;  // 0x270
-    xp2::Type<"GameCore::Message::Handle"> m_onSpyBreachDam;  // 0x280
+    GameCore::Message::Handle m_startTurnSignal;  // 0x1c0
+    GameCore::Message::Handle m_turnActivatedSignal;  // 0x1d0
+    GameCore::Message::Handle m_offTurnSignal;  // 0x1e0
+    GameCore::Message::Handle m_onSpyDisruptRocketry;  // 0x1f0
+    GameCore::Message::Handle m_onSpyGreatWorkHeist;  // 0x200
+    GameCore::Message::Handle m_onSpyRecruitPartisans;  // 0x210
+    GameCore::Message::Handle m_onSpySabotageProduction;  // 0x220
+    GameCore::Message::Handle m_onSpySiphonFunds;  // 0x230
+    GameCore::Message::Handle m_onSpyStealTechBoost;  // 0x240
+    GameCore::Message::Handle m_onSpyFabricateScandal;  // 0x250
+    GameCore::Message::Handle m_onSpyFomentUnrest;  // 0x260
+    GameCore::Message::Handle m_onSpyNeutralizeGovernor;  // 0x270
+    GameCore::Message::Handle m_onSpyBreachDam;  // 0x280
     ::c6::FAutoVariable<bool, GameCore::AI::Espionage> m_doneOffTurn;  // 0x290
 };
 

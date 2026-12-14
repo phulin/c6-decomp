@@ -1,6 +1,5 @@
 #include "c6/components/game_components.hpp"
 #include "c6/initialization/game_instance.hpp"
-#include "c6/initialization/map_signal.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "construction_fixture.hpp"
 
@@ -151,41 +150,6 @@ void rules() {
     rules.Uninitialize();
     check(f.log == Log{"+X","+Y","init X","init Y","end X","end Y","-Y","-X"},
           "all factories before initialization");
-}
-
-void message_handles() {
-    using c6::initialization::MessageHandle;
-    struct Receiver final : c6::initialization::SignalReceiver {
-        std::vector<std::uint64_t> removed;
-        bool Unsubscribe(MessageHandle& handle) override {
-            if (!handle.id) return false;
-            removed.push_back(handle.clear());
-            return true;
-        }
-    } receiver;
-    MessageHandle empty;
-    check(!empty.id && !empty.signal && !empty.Unsubscribe() && !empty.clear(), "empty handle");
-    constexpr std::uint64_t key = 0x123456789abcdef0ull;
-    {
-        MessageHandle attached(key, &receiver);
-        check(attached.id == key && attached.signal == &receiver, "full-width subscription ID");
-        MessageHandle moved(std::move(attached));
-        check(!attached.id && !attached.signal && !attached.Unsubscribe() && moved.id == key &&
-              moved.signal == &receiver, "move construction transfers the pair");
-        MessageHandle previous(23, &receiver);
-        check(&(previous = std::move(moved)) == &previous && !moved.id && !moved.signal &&
-              previous.id == key && previous.signal == &receiver && receiver.removed.empty(),
-              "move assignment does not unsubscribe the overwritten pair");
-        MessageHandle discarded(99, &receiver);
-        check(discarded.clear() == 99 && !discarded.id && !discarded.signal &&
-              !discarded.Unsubscribe(), "clear returns the key without dispatch");
-        MessageHandle rejected(0, &receiver);
-        check(!rejected.Unsubscribe() && rejected.signal == &receiver, "the receiver owns clearing");
-        MessageHandle direct(31, &receiver);
-        check(direct.Unsubscribe() && !direct.signal && !direct.Unsubscribe(), "unsubscribe once");
-    }
-    check(receiver.removed == std::vector<std::uint64_t>{31, key},
-          "destruction invokes the receiver for the remaining subscription");
 }
 
 void game_container() {
@@ -539,7 +503,6 @@ int main() {
     try {
         registry_copies();
         rules();
-        message_handles();
         game_container();
         archive_lifetime();
         manager_storage();

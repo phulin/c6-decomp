@@ -9,40 +9,6 @@
 
 namespace c6::initialization {
 
-// Linux XP2 RVA 0x2d52050
-MessageHandle::MessageHandle() : id(0), signal(nullptr) {}
-
-// Linux XP2 RVA 0x2d52060
-MessageHandle::MessageHandle(std::uint64_t key, SignalReceiver* receiver) : id(key), signal(receiver) {}
-
-// Linux XP2 RVA 0x2d52070
-MessageHandle::~MessageHandle() { Unsubscribe(); }
-
-// Linux XP2 RVA 0x2d52080
-bool MessageHandle::Unsubscribe() {
-    return signal && signal->Unsubscribe(*this);
-}
-
-// Linux XP2 RVA 0x2d520a0
-MessageHandle::MessageHandle(MessageHandle&& other) noexcept
-    : id(std::exchange(other.id, 0)), signal(std::exchange(other.signal, nullptr)) {}
-
-// Linux XP2 RVA 0x2d520c0
-MessageHandle& MessageHandle::operator=(MessageHandle&& other) noexcept {
-    // XP2 overwrites the previous pair without unsubscribing it.
-    id = other.id;
-    signal = other.signal;
-    other.id = 0;
-    other.signal = nullptr;
-    return *this;
-}
-
-// Linux XP2 RVA 0x2d520e0
-std::uint64_t MessageHandle::clear() {
-    signal = nullptr;
-    return std::exchange(id, 0);
-}
-
 // Linux XP2 RVA 0x26614d0
 void GameState::OnMapInitialized(map::Instance*) {}
 

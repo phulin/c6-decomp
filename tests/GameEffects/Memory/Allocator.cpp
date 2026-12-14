@@ -120,7 +120,7 @@ void subscriptions() {
     Allocator<MessageHandle> a;
     auto* p = a.allocate(1);
     a.construct(p, std::move(sub));
-    check(!sub.signal && p->signal == &signal, "subscription transfer");
+    check(!sub.get() && p->get(), "subscription transfer");
     signal.Dispatch();
     check(called, "lost subscription");
     a.destroy(p);

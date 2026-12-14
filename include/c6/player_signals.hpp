@@ -114,8 +114,7 @@ struct PlayerSignals {
     struct ModifierAnalysis;
     Signal<Int, ModifierAnalysis*> unit_event;
 
-    // XP2 declaration 0x2b4d1d0
-    void Destruct();
+    ~PlayerSignals();
 };
 
 } // namespace initialization

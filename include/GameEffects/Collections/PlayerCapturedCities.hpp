@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "c6/modifiers/modifiers.hpp"
 
@@ -31,9 +32,9 @@ public:
     PlayerCapturedCities();
 private:
     GameCore::PlayerTypes m_PlayerId;  // 0x58
-    xp2::Type<"GameCore::Message::Handle"> m_OnCityConqueredEventHandle;  // 0x60
-    xp2::Type<"GameCore::Message::Handle"> m_OnCityOccupiedEventHandle;  // 0x70
-    xp2::Type<"GameCore::Message::Handle"> m_OnLastCityOccupiedEventHandle;  // 0x80
+    GameCore::Message::Handle m_OnCityConqueredEventHandle;  // 0x60
+    GameCore::Message::Handle m_OnCityOccupiedEventHandle;  // 0x70
+    GameCore::Message::Handle m_OnLastCityOccupiedEventHandle;  // 0x80
 };
 
 } // namespace GameEffects::Collections

@@ -3,6 +3,7 @@
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "c6/fixed_point.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -143,13 +144,13 @@ private:
     ::c6::FAutoArchiveClassContainer<GameCore::AI::Military> m_syncArchive{*this, "AI::Military"};  // 0x0
     GameCore::Player::Instance * m_player;  // 0x98
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Military> m_priority;  // 0xa0
-    xp2::Type<"GameCore::Message::Handle"> m_turnActivateSignal;  // 0xb8
-    xp2::Type<"GameCore::Message::Handle"> m_startNewTurnSignal;  // 0xc8
-    xp2::Type<"GameCore::Message::Handle"> m_offturnProcessingSignal;  // 0xd8
-    xp2::Type<"GameCore::Message::Handle"> m_playerDiedSignal;  // 0xe8
-    xp2::Type<"GameCore::Message::Handle"> m_cityConqueredSignal;  // 0xf8
-    xp2::Type<"GameCore::Message::Handle"> m_connectionSignal;  // 0x108
-    xp2::Type<"GameCore::Message::Handle"> m_disconnectionSignal;  // 0x118
+    GameCore::Message::Handle m_turnActivateSignal;  // 0xb8
+    GameCore::Message::Handle m_startNewTurnSignal;  // 0xc8
+    GameCore::Message::Handle m_offturnProcessingSignal;  // 0xd8
+    GameCore::Message::Handle m_playerDiedSignal;  // 0xe8
+    GameCore::Message::Handle m_cityConqueredSignal;  // 0xf8
+    GameCore::Message::Handle m_connectionSignal;  // 0x108
+    GameCore::Message::Handle m_disconnectionSignal;  // 0x118
     bool m_doneOffTurn;  // 0x128
     GameCore::AI::Operation::OperationDefList m_allowedOperations;  // 0x130
     xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Military>"> m_allowedOperationTypes;  // 0x148

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "c6/requirements/requirements.hpp"
 
@@ -40,8 +41,8 @@ public:
     TeamHasMostWMDCityHits();
 private:
     GameEffects::ArgumentNumeric m_minHitsRequired;  // 0x88
-    xp2::Type<"GameCore::Message::Handle"> m_OnGameTurnIncrementedEventHandle;  // 0x90
-    xp2::Type<"GameCore::Message::Handle"> m_OnWMDDirectCityHitsChangedEventHandle;  // 0xa0
+    GameCore::Message::Handle m_OnGameTurnIncrementedEventHandle;  // 0x90
+    GameCore::Message::Handle m_OnWMDDirectCityHitsChangedEventHandle;  // 0xa0
 };
 
 } // namespace GameEffects::Requirements

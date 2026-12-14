@@ -259,7 +259,7 @@ GameCore::Map::Terrain::CoastalLowlandDataModel	GameCore/Map/Terrain/CoastalLowl
 GameCore::Map::Terrain::Manager	c6/terrain/terrain	c6::terrain::Manager	XP2_Map_Terrain_Manager.h:187	c6/terrain/terrain c6/production
 GameCore::Map::Territory::Container	c6/terrain/terrain	c6::terrain::Territories	Territory_Container.h:40	c6/terrain/terrain c6/map/instance
 GameCore::Map::UnitContainer	c6/initialization/starting_grants	c6::initialization::UnitContainer	Map_UnitContainer.h:88	c6/initialization/starting_grants c6/initialization/discovery c6/found_city/placement_rules c6/rebase
-GameCore::Message::Handle	c6/initialization/map_signal	c6::initialization::MessageHandle	Signals_Interface.h:28	c6/initialization/game_instance
+GameCore::Message::Handle	GameCore/Message/Handle	GameCore::Message::Handle	Signals_Interface.h:28	GameCore/Message/Handle
 GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >	c6/initialization/map_signal	GameCore::Message::SignalBase::ProtoSignal	Signals.h:72	c6/initialization/game_instance
 GameCore::Messages::GameTurnComplete	c6/turn	c6::GameTurnComplete	Messages_GameTurnComplete.h:19	c6/messages/messages c6/turn
 GameCore::Messages::Manager			Messages_Manager.h:34	c6/messages/messages c6/turn

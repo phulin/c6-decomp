@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Message/ISignal.hpp"
 #include "GameCore/Message/SignalBase/CollectorDefault.hpp"
 #include "GameCore/Message/SignalBase/CollectorInvocation.hpp"
 
@@ -13,37 +14,15 @@ namespace c6::map { struct Instance; }
 
 namespace c6::initialization {
 
-struct MessageHandle;
-struct SignalReceiver {
-    virtual bool Unsubscribe(MessageHandle&) = 0;
-};
-
-// The signal must outlive its outstanding handles.
-struct MessageHandle {
-    std::uint64_t id;
-    SignalReceiver* signal;
-
-    MessageHandle();
-    MessageHandle(std::uint64_t, SignalReceiver*);
-    ~MessageHandle();
-    MessageHandle(MessageHandle&&) noexcept;
-    MessageHandle& operator=(MessageHandle&&) noexcept;
-    bool Unsubscribe();
-    std::uint64_t clear();
-
-public:
-    // XP2 declaration 0x200d9c0
-    size_t get() const;
-};
+using MessageHandle = GameCore::Message::Handle;
 
 // The return value of a collector determines whether the next callback runs.
 using NotifyAll = GameCore::Message::SignalBase::CollectorDefault<void>;
 
 template<class Signature, class Collector = NotifyAll>
-class ProtoSignal : public SignalReceiver {
+class ProtoSignal : public GameCore::Message::ISignal {
 public:
     using Callback = std::function<Signature>;
-    std::uint32_t count = 0;
 
 private:
     // A connection owns one reference. Traversal pins its current position.
@@ -93,6 +72,8 @@ private:
     }
 
 public:
+    std::uint32_t count = 0;
+
     // Linux XP2 template ProtoSignal.ProtoSignal
     explicit ProtoSignal(Callback initial = {}) {
         if (initial) {
@@ -124,7 +105,7 @@ public:
     // Linux XP2 RVA 0x268e9d0
     // Linux XP2 template ProtoSignal.Unsubscribe
     bool Unsubscribe(MessageHandle& handle) override {
-        if (handle.signal != this) return false;
+        // A nonempty handle must belong to this signal. Handle::Unsubscribe routes it.
         auto* link = reinterpret_cast<SignalLink*>(handle.clear());
         if (!link) return false;
         --count;

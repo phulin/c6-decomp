@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "c6/modifiers/modifiers.hpp"
 
@@ -26,9 +27,9 @@ public:
     // XP2 declaration 0x245a630
     AllTeams();
 private:
-    xp2::Type<"GameCore::Message::Handle"> m_OnPlayerAddedToGameEventHandle;  // 0x58
-    xp2::Type<"GameCore::Message::Handle"> m_OnPlayerRemovedFromGameEventHandle;  // 0x68
-    xp2::Type<"GameCore::Message::Handle"> m_OnPlayerRevivedEventHandle;  // 0x78
+    GameCore::Message::Handle m_OnPlayerAddedToGameEventHandle;  // 0x58
+    GameCore::Message::Handle m_OnPlayerRemovedFromGameEventHandle;  // 0x68
+    GameCore::Message::Handle m_OnPlayerRevivedEventHandle;  // 0x78
 };
 
 } // namespace GameEffects::Collections

@@ -2,6 +2,7 @@
 
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/AI/PlayerComponent.hpp"
 
@@ -57,9 +58,9 @@ private:
     xp2::Type<"const uint"> AI_GOVERNOR_LOGGING;
     ::c6::FAutoArchiveClassContainer<GameCore::AI::Governors> m_syncArchive{*this, "AI::Governors"};  // 0x8
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0xa0
-    xp2::Type<"GameCore::Message::Handle"> m_offTurnSignal;  // 0xa8
-    xp2::Type<"GameCore::Message::Handle"> m_receivedContractSignal;  // 0xb8
-    xp2::Type<"GameCore::Message::Handle"> m_startTurnSignal;  // 0xc8
+    GameCore::Message::Handle m_offTurnSignal;  // 0xa8
+    GameCore::Message::Handle m_receivedContractSignal;  // 0xb8
+    GameCore::Message::Handle m_startTurnSignal;  // 0xc8
     xp2::Type<"GameCore::AI::GovernorAnalyzer"> m_governorAnalyzer;  // 0xd8
     ::c6::FAutoVariable<bool, GameCore::AI::Governors> m_doneOffTurn;  // 0x118
     xp2::Type<"FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>, GameCore::AI::Governors>"> m_governorAnalyzers;  // 0x130

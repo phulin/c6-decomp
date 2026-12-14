@@ -2,6 +2,7 @@
 
 #include "c6/auto_archive.hpp"
 #include "Database/interfaces.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 #include <memory>
@@ -76,12 +77,12 @@ public:
     void DoTurnEnd(GameCore::AI::Control::ControlPriority priority);
 private:
     ::c6::FAutoArchiveClassContainer<GameCore::AI::BehaviorTree::Manager> m_syncArchive{*this, "AI::BehaviorTree::Manager"};  // 0x0
-    xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0x98
-    xp2::Type<"GameCore::Message::Handle"> m_turnSignal;  // 0xa8
-    xp2::Type<"GameCore::Message::Handle"> m_turnEndSignal;  // 0xb8
-    xp2::Type<"GameCore::Message::Handle"> m_aiEventSignal;  // 0xc8
-    xp2::Type<"GameCore::Message::Handle"> m_connectionSignal;  // 0xd8
-    xp2::Type<"GameCore::Message::Handle"> m_disconnectionSignal;  // 0xe8
+    GameCore::Message::Handle m_turnActivatedSignal;  // 0x98
+    GameCore::Message::Handle m_turnSignal;  // 0xa8
+    GameCore::Message::Handle m_turnEndSignal;  // 0xb8
+    GameCore::Message::Handle m_aiEventSignal;  // 0xc8
+    GameCore::Message::Handle m_connectionSignal;  // 0xd8
+    GameCore::Message::Handle m_disconnectionSignal;  // 0xe8
     std::unique_ptr<Database::IDatabaseQuery1> m_treeCountQuery;  // 0xf8
     std::unique_ptr<Database::IDatabaseQuery1> m_treeNodesQuery;  // 0x100
     std::unique_ptr<Database::IDatabaseQuery1> m_treeNodeDataQuery;  // 0x108

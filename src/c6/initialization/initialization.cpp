@@ -895,7 +895,7 @@ bool Initializer::InitializeGame() {
     // Standalone initializers have no preceding game constructor.
     if (!state) processor.auto_player_game = true;
     // A host exception can leave the subscription from an interrupted pass.
-    if (state && state->map_initialized.signal) state->map_initialized.Unsubscribe();
+    if (state) state->map_initialized.Unsubscribe();
     if (state || !signals) signals = make_signals();
     effects.Run(Step::create_signals);
     if (state) {

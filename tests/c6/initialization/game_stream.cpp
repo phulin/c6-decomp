@@ -485,7 +485,7 @@ void instance_lifetime() {
               game.GetDynamicProperties().empty() && !state.pause.IsPaused() && !game.IsInitialized() &&
               !game.initializing && !game.IsUninitializing() && !game.game_state_locks &&
               game.processor.auto_player_game && !game.signals && !game.GetGameEffects() &&
-              !state.map_initialized.signal, "game archive fields and lifetime flags");
+              !state.map_initialized.get(), "game archive fields and lifetime flags");
         check(state.gameplay_changed && rng(game.gameplay) == std::tuple{0u, 0u, 1u, 1u, 0u} &&
               rng(f.map_rng) == map_state, "constructor marks synchronous RNG without a draw");
         auto registry = owner.CreateMap();
@@ -512,7 +512,7 @@ void instance_lifetime() {
     GameStream stream{game, f, state.pause, f.deals};
     stream.run = [&](S step) { f.steps.push_back(step); };
     stream.Uninitialize();
-    check(f.steps.empty() && !game.signals && !state.map_initialized.signal, "no shutdown before startup");
+    check(f.steps.empty() && !game.signals && !state.map_initialized.get(), "no shutdown before startup");
     owner.RegisterComponents();
     owner.CreateComponents();
     check(&owner.EditAnalysisManager() == owner.analysis.get(), "owned analysis service");
@@ -532,7 +532,7 @@ void instance_lifetime() {
     const auto generated = rng(f.map_rng);
     check(owner.GetComponentCount() == 34 && owner.players.HasInstance() && game.IsInitialized() &&
           game.manager_initialized && state.effects && game.GetGameEffects() == state.effects.get() &&
-          game.GetSignals().map_initialized.count == 1 && state.map_initialized.id &&
+          game.GetSignals().map_initialized.count == 1 && state.map_initialized.get() &&
           state.gameplay_changed && rng(game.gameplay) == std::tuple{813u, 0u, 2u, 1u, 0u},
           "registered game starts with the owned RNG, signal and modifier system");
     auto previous = game.signals;
@@ -556,7 +556,7 @@ void instance_lifetime() {
     state.keyed_parameters.scalars[77].Set(-9);
     game.SetCurrentGameTurn(85);
     stream.Uninitialize();
-    check(!game.signals && !previous->map_initialized.count && !state.map_initialized.signal &&
+    check(!game.signals && !previous->map_initialized.count && !state.map_initialized.get() &&
           !game.GetGameEffects() && !state.effects && !game.IsInitialized() && !game.manager_initialized &&
           game.GetCurrentGameTurn() == 1 && game.processor.auto_player_game && stream.pause.IsPaused() &&
           game.properties.at(7).AsInt() == 22 && rng(game.gameplay) == before &&

@@ -2,6 +2,7 @@
 
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -100,13 +101,13 @@ private:
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_pPlayer;  // 0xa0
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Research> m_priority;  // 0xa8
-    xp2::Type<"GameCore::Message::Handle"> m_techAddedSignal;  // 0xc0
-    xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0xd0
-    xp2::Type<"GameCore::Message::Handle"> m_turnDeactivatedSignal;  // 0xe0
-    xp2::Type<"GameCore::Message::Handle"> m_startNewTurnSignal;  // 0xf0
-    xp2::Type<"GameCore::Message::Handle"> m_offTurnProcessingSignal;  // 0x100
-    xp2::Type<"GameCore::Message::Handle"> m_receivedContractSignal;  // 0x110
-    xp2::Type<"GameCore::Message::Handle"> m_getEfficiencySignal;  // 0x120
+    GameCore::Message::Handle m_techAddedSignal;  // 0xc0
+    GameCore::Message::Handle m_turnActivatedSignal;  // 0xd0
+    GameCore::Message::Handle m_turnDeactivatedSignal;  // 0xe0
+    GameCore::Message::Handle m_startNewTurnSignal;  // 0xf0
+    GameCore::Message::Handle m_offTurnProcessingSignal;  // 0x100
+    GameCore::Message::Handle m_receivedContractSignal;  // 0x110
+    GameCore::Message::Handle m_getEfficiencySignal;  // 0x120
     ::c6::FAutoVariable<bool, GameCore::AI::Research> m_doneOffTurn;  // 0x130
     xp2::Type<"GameCore::AI::TechAnalyzer"> m_treeAnalyzer;  // 0x148
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Research>"> m_managedContracts;  // 0x180

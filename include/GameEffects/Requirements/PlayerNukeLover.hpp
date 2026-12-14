@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "c6/requirements/requirements.hpp"
 
@@ -31,7 +32,7 @@ private:
     int m_iBuiltNukeValue;  // 0x8c
     int m_iTotalScoreThreshold;  // 0x90
     bool m_bBelowThreshold;  // 0x94
-    xp2::Type<"GameCore::Message::Handle"> m_OnTurnStartedHandle;  // 0x98
+    GameCore::Message::Handle m_OnTurnStartedHandle;  // 0x98
 };
 
 } // namespace GameEffects::Requirements

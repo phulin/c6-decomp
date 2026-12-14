@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/Quests/Logic/BaseQuest.hpp"
 
@@ -25,7 +26,7 @@ public:
     // XP2 declaration 0x2c96810
     virtual const char * GetTypeName() const;
 private:
-    xp2::Type<"GameCore::Message::Handle"> m_OnCityChangesReligionHandle;  // 0x28
+    GameCore::Message::Handle m_OnCityChangesReligionHandle;  // 0x28
 };
 
 } // namespace GameCore::Quests::Logic

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "c6/modifiers/modifiers.hpp"
 
@@ -26,8 +27,8 @@ public:
     // XP2 declaration 0x25704c0
     TeamCities();
 private:
-    xp2::Type<"GameCore::Message::Handle"> m_OnCityBuilt;  // 0x58
-    xp2::Type<"GameCore::Message::Handle"> m_OnCityDestroyed;  // 0x68
+    GameCore::Message::Handle m_OnCityBuilt;  // 0x58
+    GameCore::Message::Handle m_OnCityDestroyed;  // 0x68
 };
 
 } // namespace GameEffects::Collections

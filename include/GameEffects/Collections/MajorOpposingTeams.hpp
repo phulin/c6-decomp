@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "c6/modifiers/modifiers.hpp"
 
@@ -27,9 +28,9 @@ public:
     MajorOpposingTeams();
 private:
     GameCore::TeamTypes m_eTeam;  // 0x58
-    xp2::Type<"GameCore::Message::Handle"> m_OnPlayerAddedToGameEventHandle;  // 0x60
-    xp2::Type<"GameCore::Message::Handle"> m_OnPlayerRemovedFromGameEventHandle;  // 0x70
-    xp2::Type<"GameCore::Message::Handle"> m_OnPlayerRevivedEventHandle;  // 0x80
+    GameCore::Message::Handle m_OnPlayerAddedToGameEventHandle;  // 0x60
+    GameCore::Message::Handle m_OnPlayerRemovedFromGameEventHandle;  // 0x70
+    GameCore::Message::Handle m_OnPlayerRevivedEventHandle;  // 0x80
 };
 
 } // namespace GameEffects::Collections

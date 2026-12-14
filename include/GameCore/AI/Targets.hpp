@@ -2,6 +2,7 @@
 
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 #include "GameCore/AI/ExplorationInfo.hpp"
@@ -98,18 +99,18 @@ private:
     ::c6::FAutoVariable<int, GameCore::AI::Targets> m_releaseTurn;  // 0xd8
     ::c6::FAutoVariable<bool, GameCore::AI::Targets> m_newWarStarted;  // 0xf0
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Targets> m_priority;  // 0x108
-    xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0x120
-    xp2::Type<"GameCore::Message::Handle"> m_turnDeactivatedSignal;  // 0x130
-    xp2::Type<"GameCore::Message::Handle"> m_plotVisibilitySignal;  // 0x140
-    xp2::Type<"GameCore::Message::Handle"> m_cityDestroyedSignal;  // 0x150
-    xp2::Type<"GameCore::Message::Handle"> m_playerDestroyedSignal;  // 0x160
-    xp2::Type<"GameCore::Message::Handle"> m_playerMetSignal;  // 0x170
-    xp2::Type<"GameCore::Message::Handle"> m_unitCapturedSignal;  // 0x180
-    xp2::Type<"GameCore::Message::Handle"> m_unitKilledSignal;  // 0x190
-    xp2::Type<"GameCore::Message::Handle"> m_unitCreatedSignal;  // 0x1a0
-    xp2::Type<"GameCore::Message::Handle"> m_unitDamagedBySignal;  // 0x1b0
-    xp2::Type<"GameCore::Message::Handle"> m_warStartedSignal;  // 0x1c0
-    xp2::Type<"GameCore::Message::Handle"> m_playerIntroducedSignal;  // 0x1d0
+    GameCore::Message::Handle m_turnActivatedSignal;  // 0x120
+    GameCore::Message::Handle m_turnDeactivatedSignal;  // 0x130
+    GameCore::Message::Handle m_plotVisibilitySignal;  // 0x140
+    GameCore::Message::Handle m_cityDestroyedSignal;  // 0x150
+    GameCore::Message::Handle m_playerDestroyedSignal;  // 0x160
+    GameCore::Message::Handle m_playerMetSignal;  // 0x170
+    GameCore::Message::Handle m_unitCapturedSignal;  // 0x180
+    GameCore::Message::Handle m_unitKilledSignal;  // 0x190
+    GameCore::Message::Handle m_unitCreatedSignal;  // 0x1a0
+    GameCore::Message::Handle m_unitDamagedBySignal;  // 0x1b0
+    GameCore::Message::Handle m_warStartedSignal;  // 0x1c0
+    GameCore::Message::Handle m_playerIntroducedSignal;  // 0x1d0
     eastl::map<unsigned int, GameCore::AI::ExplorationInfo> m_mapVisibility;  // 0x1e0
     eastl::map<unsigned int, GameCore::AI::ExplorationInfo> m_mapAreaVisibility;  // 0x210
     xp2::Type<"FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>"> m_targets;  // 0x240

@@ -3,6 +3,7 @@
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "c6/fixed_point.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI::BehaviorTree {
@@ -155,7 +156,7 @@ private:
     ::c6::FAutoVariable<::c6::FixedPointT<8>, GameCore::AI::BehaviorTree::BehaviorTree> m_presentValue;  // 0x208
     xp2::Type<"GameCore::AI::BehaviorTree::BehaviorTreeControlCallbacks"> m_callbacks;  // 0x220
     GameCore::AI::BehaviorTree::Manager * m_treeManager;  // 0x230
-    xp2::Type<"GameCore::Message::Handle"> m_onRequestUnitHandle;  // 0x238
+    GameCore::Message::Handle m_onRequestUnitHandle;  // 0x238
     xp2::Type<"FAutoVariable<String::BasicT<String::BasicStringAlloc, ASCII>, GameCore::AI::BehaviorTree::BehaviorTree>"> m_ownerName;  // 0x248
     xp2::Type<"FAutoVariable<String::BasicT<String::BasicStringAlloc, ASCII>, GameCore::AI::BehaviorTree::BehaviorTree>"> m_name;  // 0x260
     xp2::Type<"FAutoVariable<GameCore::AI::GameModifierAnalysis, GameCore::AI::BehaviorTree::BehaviorTree>"> m_trigger;  // 0x278

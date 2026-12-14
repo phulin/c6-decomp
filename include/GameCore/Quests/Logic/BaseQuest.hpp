@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Quests::Logic {
@@ -16,8 +17,8 @@ public:
     // XP2 declaration 0x2c94e90
     virtual void GetReward(const GameCore::Quests::QuestData & kQuestData, String::Basic & sText) const;
 private:
-    xp2::Type<"GameCore::Message::Handle"> m_OnWarDeclaredHandle;  // 0x8
-    xp2::Type<"GameCore::Message::Handle"> m_OnPlayerDestroyedHandle;  // 0x18
+    GameCore::Message::Handle m_OnWarDeclaredHandle;  // 0x8
+    GameCore::Message::Handle m_OnPlayerDestroyedHandle;  // 0x18
 };
 
 } // namespace GameCore::Quests::Logic

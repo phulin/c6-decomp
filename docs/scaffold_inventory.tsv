@@ -568,7 +568,7 @@ rva	module	origin
 0x200d8e0	c6/initialization/map_signal	method
 0x200d920	c6/initialization/map_signal	method
 0x200d960	c6/initialization/map_signal	method
-0x200d9c0	c6/initialization/map_signal	method
+0x200d9c0	GameCore/Message/Handle	method
 0x200d9d0	c6/initialization/map_signal	method
 0x200da10	GameCore/Message/functions	namespace
 0x200da80	c6/initialization/map_signal	method

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/Quests/Logic/BaseQuest.hpp"
 
@@ -29,9 +30,9 @@ public:
     // XP2 declaration 0x2c986e0
     virtual const char * GetTypeName() const;
 private:
-    xp2::Type<"GameCore::Message::Handle"> m_OnUnitCreated;  // 0x28
-    xp2::Type<"GameCore::Message::Handle"> m_OnTechnologyResearched;  // 0x38
-    xp2::Type<"GameCore::Message::Handle"> m_OnCivicCulturevated;  // 0x48
+    GameCore::Message::Handle m_OnUnitCreated;  // 0x28
+    GameCore::Message::Handle m_OnTechnologyResearched;  // 0x38
+    GameCore::Message::Handle m_OnCivicCulturevated;  // 0x48
 };
 
 } // namespace GameCore::Quests::Logic

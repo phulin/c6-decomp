@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Analysis {
@@ -55,7 +56,7 @@ private:
     xp2::Type<"GameCore::Analysis::Technology"> m_Technology;  // 0x0
     xp2::Type<"GameCore::Analysis::Civic"> m_Civic;  // 0x20
     xp2::Type<"GameCore::Analysis::Economy"> m_Economy;  // 0x40
-    xp2::Type<"GameCore::Message::Handle"> m_onPlayerTurnStarted;  // 0x48
+    GameCore::Message::Handle m_onPlayerTurnStarted;  // 0x48
 };
 
 } // namespace GameCore::Analysis

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 #include "c6/requirements/requirements.hpp"
 
@@ -27,8 +28,8 @@ public:
     // XP2 declaration 0x25cae30
     PlayerIsSameSecretSociety();
 private:
-    xp2::Type<"GameCore::Message::Handle"> m_OnPlayerJoinedSecretSocietyHandle;  // 0x88
-    xp2::Type<"GameCore::Message::Handle"> m_OnPlayerLeftSecretSocietyHandle;  // 0x98
+    GameCore::Message::Handle m_OnPlayerJoinedSecretSocietyHandle;  // 0x88
+    GameCore::Message::Handle m_OnPlayerLeftSecretSocietyHandle;  // 0x98
 };
 
 } // namespace GameEffects::Requirements

@@ -2,6 +2,7 @@
 
 #include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -102,9 +103,9 @@ private:
     xp2::Type<"GameCore::AI::HomelandAiControlCallbacks"> m_callbacks;  // 0xc0
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Homeland> m_priority;  // 0xd0
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Homeland> m_additionalPriority;  // 0xe8
-    xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0x100
-    xp2::Type<"GameCore::Message::Handle"> m_turnSignal;  // 0x110
-    xp2::Type<"GameCore::Message::Handle"> m_turnEndSignal;  // 0x120
+    GameCore::Message::Handle m_turnActivatedSignal;  // 0x100
+    GameCore::Message::Handle m_turnSignal;  // 0x110
+    GameCore::Message::Handle m_turnEndSignal;  // 0x120
     GameCore::IdList m_CurrentTurnUnits;  // 0x130
     xp2::Type<"GameCore::AI::Homeland::OrderList"> m_currentMoves;  // 0x148
     xp2::Type<"FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Homeland>"> m_prioritizedMoves;  // 0x160
