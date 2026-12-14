@@ -1500,86 +1500,14 @@ FixedPointT<8> Military::GetOperationAdvantage(FixedPointT<8> multiplier, const 
     return FixedPointT<8>::FromRaw(int(unsigned(multiplier.raw) * unsigned(std::min(own, other))));
 }
 
-// XP2 pending 0x2148880
+// Linux XP2 RVA 0x2148880
 GameCore::FixedPoint Military::GetUnitPreference(GameCore::UnitPromotionClassTypes unitClass) const {
-    /* XP2 assembly
-    0x2148880: push   rbp
-    0x2148881: push   r15
-    0x2148883: push   r14
-    0x2148885: push   r13
-    0x2148887: push   r12
-    0x2148889: push   rbx
-    0x214888a: sub    rsp,0x18
-    0x214888e: mov    ebp,edx
-    0x2148890: mov    r15,rsi
-    0x2148893: mov    r14,rdi
-    0x2148896: lea    rbx,[rsp+0x10]
-    0x214889b: mov    esi,0x1
-    0x21488a0: mov    rdi,rbx
-    0x21488a3: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21488a8: cmp    ebp,0xffffffff
-    0x21488ab: je     214893e
-    0x21488b1: lea    r12,[r15+0x3f0]
-    0x21488b8: mov    rdi,r12
-    0x21488bb: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21488c0: cmp    eax,ebp
-    0x21488c2: jbe    214893e
-    0x21488c4: mov    r13d,ebp
-    0x21488c7: mov    rdi,r12
-    0x21488ca: mov    rsi,r13
-    0x21488cd: call   1f8eb80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x21488d2: mov    rbp,rax
-    0x21488d5: lea    rdi,[rsp+0x8]
-    0x21488da: xor    esi,esi
-    0x21488dc: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21488e1: mov    rdi,rbp
-    0x21488e4: lea    rsi,[rsp+0x8]
-    0x21488e9: call   1f24c70 <FixedPointT<8u>::operator==(FixedPointT<8u> const&) const@plt>
-    0x21488ee: test   al,al
-    0x21488f0: je     21488fe
-    0x21488f2: xor    esi,esi
-    0x21488f4: mov    rdi,r14
-    0x21488f7: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21488fc: jmp    214896f
-    0x21488fe: mov    rdi,r12
-    0x2148901: mov    rsi,r13
-    0x2148904: call   1f8eb80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x2148909: mov    rbp,rax
-    0x214890c: add    r15,0x418
-    0x2148913: mov    rdi,r15
-    0x2148916: mov    rsi,r13
-    0x2148919: call   1f8eb80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::at(unsigned long) const@plt>
-    0x214891e: lea    r15,[rsp+0x8]
-    0x2148923: mov    rdi,r15
-    0x2148926: mov    rsi,rbp
-    0x2148929: mov    rdx,rax
-    0x214892c: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x2148931: lea    rdi,[rsp+0x10]
-    0x2148936: mov    rsi,r15
-    0x2148939: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x214893e: lea    rbp,[rsp+0x8]
-    0x2148943: movss  xmm0,DWORD PTR [rip+0xcc2485]        # 2e0add0 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x30>
-    0x214894b: mov    rdi,rbp
-    0x214894e: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x2148953: mov    rdi,rbx
-    0x2148956: mov    rsi,rbp
-    0x2148959: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x214895e: test   al,al
-    0x2148960: cmovne rbx,rbp
-    0x2148964: mov    rdi,r14
-    0x2148967: mov    rsi,rbx
-    0x214896a: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x214896f: mov    rax,r14
-    0x2148972: add    rsp,0x18
-    0x2148976: pop    rbx
-    0x2148977: pop    r12
-    0x2148979: pop    r13
-    0x214897b: pop    r14
-    0x214897d: pop    r15
-    0x214897f: pop    rbp
-    0x2148980: ret
-    */
-    xp2::unimplemented(0x2148880);
+    const auto index = static_cast<unsigned>(unitClass);
+    if (index >= m_defaultUnitPreferences.size()) return FixedPoint{1};
+    const auto base = m_defaultUnitPreferences[index].raw;
+    if (!base) return {};
+    const auto value = static_cast<int>(static_cast<unsigned>(base) + m_modifiedUnitPreferences.at(index).raw);
+    return FixedPoint::FromRaw(std::max(value, FixedPoint::FromFloat(0.1f)));
 }
 
 // XP2 pending 0x2148990

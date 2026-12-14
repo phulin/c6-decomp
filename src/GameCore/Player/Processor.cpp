@@ -7007,13 +7007,9 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetPo
     ::xp2::unimplemented(0x21d6310);
 }
 
-// XP2 pending 0x21d63b0
-const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetUnitAbilityModifierAnalyzers() const {
-    /* XP2 assembly
-    0x21d63b0: lea    rax,[rdi+0x2dc8]
-    0x21d63b7: ret
-    */
-    ::xp2::unimplemented(0x21d63b0);
+// Linux XP2 RVA 0x21d63b0
+const GlobalAi::UnitAbilityModifiers& GlobalAi::GetUnitAbilityModifierAnalyzers() const {
+    return *m_unitAbilityModifiers;
 }
 
 // XP2 pending 0x21dd450

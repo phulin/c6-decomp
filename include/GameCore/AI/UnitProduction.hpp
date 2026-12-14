@@ -40,7 +40,6 @@ public:
     // XP2 declaration 0x21bf5b0
     GameCore::UnitTypes GetBestUnitWith(GameCore::UnitAITypes unitType) const;
     bool IsUnitOfConcern(GameCore::UnitTypes unit, bool ignoreObsoleteUnits) const;
-    // XP2 declaration 0x21bf840
     bool IsObsoleteUnitOfConcern(GameCore::UnitTypes unit) const;
     // XP2 declaration 0x21bf8c0
     GameCore::FixedPoint GetUnitEfficiencyAgainstEnemy(GameCore::UnitTypes unit) const;

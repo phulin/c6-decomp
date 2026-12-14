@@ -10,6 +10,7 @@
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
 #include "GameCore/Definition/Improvement_YieldChange.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/Unit/Operations/BuildImprovement.hpp"
@@ -55,6 +56,7 @@
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include <cstddef>
 #include <iostream>
 #include <stdexcept>
@@ -739,6 +741,223 @@ void amenityValues(Fixture& f, GameCore::Definition::PseudoYield& weight) {
     setRates(4, 0);
 }
 
+struct MinorCityCenter {
+    GameCore::AI::GrandStrategic strategy;
+    py::DistrictState state{0, true};
+    DistrictWork cityCenter;
+    GameCore::Map::Player::Visibility::Manager visibility;
+    GameCore::Map::Improvement::Builder builder;
+
+    explicit MinorCityCenter(Fixture& f)
+        : cityCenter{state, f.local.center}, visibility(f.game), builder{f.cities, f.rules} {
+        f.config.slots[0].level = Religion::minor_level;
+        f.turns.players[0].major = false;
+        f.game.allocation = {0};
+        f.game.grants = &f.grants;
+        auto& owner = f.game.players[0];
+        owner.id = 0;
+        owner.era = 0;
+        owner.grand_strategic_ai = &strategy;
+        f.record.citizens.parent = &f.record;
+        f.defs.districts = {{py::city_center}};
+        f.zone_player.owner = &owner;
+        f.zoning.center = f.local.center;
+        f.zoning.districts.push_back(&cityCenter);
+        auto& tile = f.rules.plots.at(f.local.center);
+        tile.owner = 0;
+        tile.city_id = first;
+        tile.district = &state;
+        visibility.Initialize(44, 26, true, false);
+        visibility.InitializePlayer(0);
+        f.game.visibility = &visibility;
+        visibility.EditVisibility(0).SetGroupRevealed(Visibility::combined, f.local.center, true);
+        f.game.GetSignals().build = &builder;
+    }
+};
+
+void unitValues() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    struct Restore {
+        decltype(GameCore::Context::Globals::ms_pkCurrentContext) context = GameCore::Context::Globals::ms_pkCurrentContext;
+        GameCore::Game::Instance* game = GameCore::Context::Globals::GetGame();
+        ~Restore() {
+            GameCore::Context::Globals::ms_pkCurrentContext = context;
+            GameCore::Context::Globals::ms_pkCurrentGame = game;
+        }
+    } restore;
+    Test::DefinitionContext catalog;
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    GameCore::Game::Instance active;
+    GameCore::Context::Globals::ms_pkCurrentGame = &active;
+    auto& global = catalog.global_ai;
+    active.global_ai = &global;
+    global.m_valueHorizons = {5, 21, 50, 100};
+    GlobalAi::UnitAbilityModifiers modifiers;
+    modifiers.emplace_back();
+    global.m_unitAbilityModifiers = &modifiers;
+    auto append = []<class T>(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows) -> T& {
+        auto row = std::make_unique<T>();
+        auto& ref = *row;
+        row->SetCollectionIndex(rows.GetCount());
+        const_cast<GameCore::Definition::DefinitionCollectionWithTypeIndex<T>&>(rows).push_back(std::move(row));
+        return ref;
+    };
+    append(GetCivilizationLevelDefinitions()).m_CivilizationLevelTypeHash = Religion::minor_level;
+    auto& district = append(GetDistrictDefinitions());
+    district.SetIsInternalOnly(true);
+    append(GetYieldDefinitions()).SetDefaultValue(1.0f);
+    append(GetYieldDefinitions()).SetDefaultValue(1.0f);
+    append(GetYieldDefinitions()).SetDefaultValue(0.5f);
+    auto& weight = append(GetPseudoYieldDefinitions());
+    weight.SetPseudoYieldType("PSEUDOYIELD_UNIT_COMBAT");
+    weight.SetDefaultValue(1.5f);
+    GameCore::Definition::UnitPromotionClass promotion;
+    promotion.SetCollectionIndex(0);
+    auto& warrior = append(GetUnitDefinitions());
+    warrior.SetUnitType("UNIT_WARRIOR");
+    warrior.SetIsCanTrain(true);
+    warrior.SetCombat(20);
+    warrior.SetPromotionClassReference(&promotion);
+
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    Military military;
+    owner.military_ai = &military;
+    owner.difficulty = 3;
+    auto& units = f.roster.grants;
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{units.treasury, congress};
+    stats.player = &units;
+    units.statistics = &stats;
+    PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    init::UnitManager manager{units, f.training, promotions};
+    units.unit_manager = &manager;
+    auto& def = f.unit_defs[0];
+    def.hash = warrior.GetUnitTypeHash();
+    def.domain = 2;
+    def.combat = 20;
+    f.training.major = false;
+    f.costs.build_units = {0};
+    f.manager.units.resize(1);
+    auto& production = city.strategy.GetUnitProduction();
+    production.Initialize(&owner);
+    const GameCore::UnitTypes type{0};
+    production.m_offenseUnits.resize(2);
+    auto& firstRow = production.m_offenseUnits[0];
+    firstRow.UnitType = type;
+    firstRow.RawEfficiency.raw = 257;
+    firstRow.EfficiencyAgainstEveryone = 7;
+    production.m_offenseUnits[1].UnitType = type;
+    production.m_offenseUnits[1].IsObsolete = true;
+    check(&global.GetUnitAbilityModifierAnalyzers() == &modifiers &&
+          production.GetUnitEfficiency(type).raw == 257 && !production.IsObsoleteUnitOfConcern(type) &&
+          !production.GetUnitEfficiency(GameCore::UnitTypes{1}).raw &&
+          !production.IsObsoleteUnitOfConcern(GameCore::UnitTypes{1}) &&
+          military.GetUnitPreference(GameCore::UnitPromotionClassTypes{0}).raw == 256,
+          "first matching raw efficiency and obsolete flag, absent type and default promotion weight");
+
+    auto& ai = f.ai();
+    ai.InitializePlotAnalyzers();
+    auto& evaluator = ai.evaluators.front();
+    const auto value = [&](int start) { return ValueManager::Value(type, {}, start, 21, owner, f.record).raw; };
+    // (257 + 128 for a new strength record) * 1.5 truncates to 577 Q8 per turn.
+    check(value(6) == 577 * 15 && value(21) == invalid_value, "combat stream and exclusive horizon");
+    evaluator.Execute(0);
+    int best = 0;
+    check(evaluator.GetEvaluation().UnitPresentValue[0].raw == 577 * 15 && ai.UnitValue(0) == 577 * 15 &&
+          ai.GetBestUnit(best, true, true) == 0 && best == ai.UnitValue(0),
+          "thirty production at five per turn publishes a six-turn center unit");
+    GameCore::Cache::AI::CityBuild cache(nullptr);
+    cache.Initialize(&ai, false);
+    const auto& recommendations = cache.GetBuildRecommendations();
+    const auto& scores = cache.GetBuildRecommendationScores();
+    check(recommendations.size() == 1 && recommendations[0] == def.hash && scores.size() == 1 && scores[0] == 33,
+          "city cache publishes the computed unit hash and truncates the final score");
+
+    f.queue.units_q8[0] = 4 * 256;
+    f.queue.overflow_q8 = 6 * 256;
+    f.queue.unit_modifiers[0].production_q8 = 256;
+    f.queue.entries.push_back({unit});
+    evaluator.Execute(0);
+    check(ai.UnitValue(0) == 577 * 19, "progress and overflow at doubled production without a switch");
+    f.queue.entries.front().item = building;
+    evaluator.Execute(0);
+    check(ai.UnitValue(0) == 577 * 9, "changing production adds ten turns");
+    warrior.SetIsMustPurchase(true);
+    evaluator.Execute(0);
+    check(ai.UnitValue(0) == 577 * 20, "purchase-only units skip the production and switching intervals");
+    warrior.SetIsMustPurchase(false);
+    f.queue.entries.clear();
+    def.technology = def.civic = 0;
+    evaluator.Execute(0);
+    check(ai.UnitValue(0) == invalid_value, "missing research estimates clear the previous value");
+    GameCore::AI::Research science;
+    CultureAi culture;
+    units.techs.queue = units.culture.queue = {1};
+    ImprovementTimingTest::Bind(science, culture, owner);
+    owner.research_ai = &science;
+    owner.culture_ai = &culture;
+    evaluator.Execute(0);
+    cache.Update(&ai, false);
+    check(ai.UnitValue(0) == 577 * 9 && !recommendations.size() && !scores.size(),
+          "five turns after the later prerequisite plus production, unavailable in the immediate queue");
+    def.technology = def.civic = -1;
+    units.max_melee = 20;
+    firstRow.IsObsolete = true;
+    f.queue.unit_modifiers[0].extra_copies = 1;
+    check(production.IsObsoleteUnitOfConcern(type) && value(20) == 2313,
+          "triple obsolete efficiency and double copies before normalization, no tied strength bonus");
+    owner.difficulty = 2;
+    warrior.SetMaintenance(1);
+    check(value(20) == 2185, "low handicap subtracts normalized gold maintenance");
+    global.m_defaultAiDiscount = 2;
+    evaluator.Execute(0);
+    const auto discounted = ValueManager::Value(type, 2, 2, 21, owner, f.record).raw;
+    check(discounted > 0 && discounted < 2185 * 19 && ai.UnitValue(0) == discounted,
+          "live player discount applies to both ends of the stream");
+    military.AllowUnitConstruction(false);
+    evaluator.Execute(0);
+    check(ai.UnitValue(0) == invalid_value, "military veto invalidates the center row");
+    military.AllowUnitConstruction(true);
+    f.costs.build_disabled = {true};
+    evaluator.Execute(0);
+    check(ai.UnitValue(0) == invalid_value, "queue exclusion rejects a disabled unit");
+    f.costs.build_disabled.clear();
+    f.costs.build_units[0] = -1;
+    check(value(2) == invalid_value, "unit replacement table rejects an unavailable unit");
+    f.costs.build_units[0] = 0;
+    global.m_unitAbilityModifiers = nullptr;
+    check(value(2) == invalid_value, "missing ability analyzers do not imply an empty list");
+    global.m_unitAbilityModifiers = &modifiers;
+    def.domain = 0;
+    check(value(2) == invalid_value, "an inland city rejects a sea unit");
+    def.domain = 2;
+    for (unsigned id = 1; id <= 5; ++id) units.units.try_emplace(id, 0, 0, id);
+    check(value(20) == 2185, "a fifth unit leaves room to train");
+    units.units.try_emplace(6, 0, 0, 6u);
+    GameCore::Game::DiplomaticRelations live{2};
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{f.game, live, sessions, 0};
+    Deals::Context context;
+    Diplomacy::WarContext wars{context};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState diplomacy{contacts, proposals};
+    f.game.player_lifecycle.diplomacy = &diplomacy;
+    f.game.lists.alive = {0, 1};
+    f.game.lists.majors = {1};
+    evaluator.Execute(0);
+    cache.Update(&ai, false);
+    check(value(2) == invalid_value && ai.UnitValue(0) == invalid_value &&
+          !recommendations.size() && !scores.size() && !f.gameplay.calls, "six-unit minor cap without gameplay RNG");
+    live.war_types[live.index(0, 1)] = 0;
+    evaluator.Execute(0);
+    cache.Update(&ai, false);
+    check(ai.UnitValue(0) == discounted && scores.size() == 1 && scores[0] == (discounted >> 8) &&
+          !f.gameplay.calls, "war with a living major lifts the minor unit cap and restores the recommendation");
+}
+
 void buildingValues() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -784,33 +1003,9 @@ void buildingValues() {
 
     Fixture f;
     f.manager.buildings.resize(1);
-    f.config.slots[0].level = Religion::minor_level;
-    f.turns.players[0].major = false;
-    f.game.allocation = {0};
-    f.game.grants = &f.grants;
-    GrandStrategic strategy;
+    MinorCityCenter city(f);
     auto& owner = f.game.players[0];
-    owner.id = 0;
-    owner.era = 0;
-    owner.grand_strategic_ai = &strategy;
-    f.record.citizens.parent = &f.record;
-    f.defs.districts = {{py::city_center}};
-    f.zone_player.owner = &owner;
-    f.zoning.center = f.local.center;
-    py::DistrictState state{0, true};
-    DistrictWork cityCenter{state, f.local.center};
-    f.zoning.districts.push_back(&cityCenter);
-    auto& tile = f.rules.plots.at(f.local.center);
-    tile.owner = 0;
-    tile.city_id = first;
-    tile.district = &state;
-    GameCore::Map::Player::Visibility::Manager visibility(f.game);
-    visibility.Initialize(44, 26, true, false);
-    visibility.InitializePlayer(0);
-    f.game.visibility = &visibility;
-    visibility.EditVisibility(0).SetGroupRevealed(Visibility::combined, f.local.center, true);
-    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
-    f.game.GetSignals().build = &builder;
+    auto& strategy = city.strategy;
     PlayerBuildingProduction production;
     production.build_buildings = {0};
     f.buildings.player = &production;
@@ -1199,7 +1394,7 @@ void recommendationOrder(Fixture& f) {
         info.Owned = info.CanBuildImprovement = true;
         info.ImprovementPresentValue[0] = improvements[i];
     }
-    // Isolate ranking from the pending unit and wonder value producers.
+    // Isolate ranking from the unit and wonder value producers.
     origin.UnitPresentValue[0] = 4;
     origin.UnitPresentValue[1] = 3;
     origin.UnitPresentValue[4] = 90;
@@ -3402,6 +3597,7 @@ int main() {
     registration();
     jobs();
     plotEvaluations();
+    unitValues();
     buildingValues();
     districtValues();
     decodeTrigger();

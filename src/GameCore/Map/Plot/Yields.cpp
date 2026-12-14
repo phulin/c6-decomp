@@ -50,6 +50,10 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
 #include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameEffects/Requirements/Relation.hpp"
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -4083,7 +4087,7 @@ GameCore::FixedPoint ValueManager::PowerValue(const GameCore::Player::Instance &
     ::xp2::unimplemented(0x21c53f0);
 }
 
-// XP2 pending 0x21c5840
+// Linux XP2 RVA 0x21c5840
 GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city) {
     /* XP2 assembly
     0x21c5840: push   rbp
@@ -5240,7 +5244,83 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
     0x21c6af8: mov    rdi,rbx
     0x21c6afb: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x21c5840);
+    const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    const auto index = static_cast<unsigned>(unit);
+    const int type = static_cast<int>(unit);
+    const auto* units = player.GetUnits();
+    const auto* work = city.queue.effects.units;
+    if (startTurn >= endTurn || !units || !units->unit_manager || !work ||
+        !units->unit_manager->training.CanEverTrain(type) || !city.queue.IsValidDomainForUnit(type) ||
+        city.GetOwner() != player.GetID() || !player.roster || index >= work->player.entries.size() ||
+        index >= city.queue.unit_modifiers.size()) return invalid;
+    const auto& game = player.roster->player.world.cities.grants.game;
+    if (!game.IsMajor(player.GetID()) && !game.IsBarbarian(player.GetID()) && units->GetCount() >= 6) {
+        const auto* diplomacy = game.player_lifecycle.diplomacy;
+        if (!diplomacy) return invalid;
+        const auto turn = game.GetCurrentGameTurn();
+        const auto& majors = game.GetAliveMajorIDs();
+        const Simulation::Requirements::RelationQueries relations{diplomacy->contacts.relations, turn, majors,
+            [&](int other) { return std::ranges::find(game.GetAliveIDs(), other) != game.GetAliveIDs().end(); }};
+        if (!relations.IsAtWarWithAnyMajorCiv(player.GetID())) return invalid;
+    }
+
+    const auto* active = Context::Globals::GetGame();
+    const auto* rates = city.m_pCityBuildAI ? city.m_pCityBuildAI->yields : nullptr;
+    if (!rates && city.yields) rates = &*city.yields;
+    const auto* stats = player.GetStats();
+    if (!rates || !active || !active->global_ai || !active->global_ai->m_unitAbilityModifiers ||
+        !stats || stats->player != units || !player.grand_strategic_ai || !player.military_ai) return invalid;
+    const auto& lists = active->global_ai->GetUnitAbilityModifierAnalyzers();
+    if (index >= lists.size() || lists[index].size()) return invalid;
+
+    const auto* row = Definitions::GetUnitDefinitions().At(index);
+    const auto& training = work->definitions[index];
+    constexpr int land = 2;
+    if (!row || row->GetUnitTypeHash() != training.hash || training.domain != land || row->GetCombat() <= 0 ||
+        row->m_Spy || row->IsFoundCity() || row->IsWMDCapable() || row->GetParkCharges() ||
+        row->GetStrategicResourceReference() || row->m_StrategicResource || training.strategic_resource != -1 ||
+        (row->m_PromotionClass && !row->GetPromotionClassReference())) return invalid;
+    const auto* extra = Definitions::GetUnit_XP2Definitions().Find(row->GetUnitType());
+    if (extra && extra->GetResourceReference()) return invalid;
+    const auto& defs = rates->rules.defs;
+    const int combat = defs.PseudoYieldIndex("PSEUDOYIELD_UNIT_COMBAT");
+    const auto* pseudo = row->GetPseudoYieldReference();
+    if (combat < 0 || (pseudo && pseudo->GetCollectionIndex() != static_cast<unsigned>(combat)) ||
+        (!pseudo && row->m_PseudoYieldType)) return invalid;
+
+    const auto& production = player.GetGrandStrategicAI().GetUnitProduction();
+    auto income = production.GetUnitEfficiency(unit);
+    if (production.IsObsoleteUnitOfConcern(unit)) income.raw = multiply_q8(income.raw, q8(3));
+    if (row->GetCombat() > stats->GetMaxMeleeStrengthTrained()) {
+        const auto* cities = player.GetCities();
+        if (!cities) return invalid;
+        income.raw = add(income.raw, FixedPoint::FromFloat(cities->Size() * 0.5f));
+    }
+    income.raw = multiply_q8(income.raw, q8(add(1, city.queue.GetExtraUnitCopy(type))));
+    const auto* promotion = row->GetPromotionClassReference();
+    const auto category = promotion ? static_cast<UnitPromotionClassTypes>(promotion->GetCollectionIndex())
+                                    : UnitPromotionClassTypes{-1};
+    income.raw = multiply_q8(income.raw, player.GetMilitaryAI().GetUnitPreference(category).raw);
+    income = defs.NormalizePseudoYields(income, combat, &player, -1);
+    if (Simulation::Requirements::PlayerView{player}.GetHandicap() <= 2) {
+        const auto* treasury = player.GetTreasury();
+        if (!treasury || static_cast<unsigned>(defs.types.gold) >= Definitions::GetYieldDefinitions().GetCount())
+            return invalid;
+        const int cost = std::max(0, add(row->GetMaintenance(), multiply(-1, treasury->GetMaintDiscountPerUnit())));
+        const auto upkeep = NormalizeYields(FixedPoint{cost}, YieldTypes{defs.types.gold}, &player);
+        income.raw = add(income.raw, multiply(-1, upkeep.raw));
+    }
+    const auto end = DiscountIncomeStream(income, discountRate, endTurn);
+    const auto start = DiscountIncomeStream(income, discountRate, startTurn);
+    GameModifierAnalysis analysis;
+    analysis.StartTurn = startTurn;
+    analysis.TimeHorizon = endTurn;
+    analysis.Player = &player;
+    analysis.Unit1 = unit;
+    analysis.DiscountRate = discountRate.raw / 256.0f;
+    AiMapChanges changes;
+    const auto modifiers = ModifierValue(analysis, lists[index], changes);
+    return FixedPoint::FromRaw(add(add(end.raw, multiply(-1, start.raw)), modifiers.raw));
 }
 
 // Linux XP2 RVA 0x21c6b00

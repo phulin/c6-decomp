@@ -85,7 +85,6 @@ public:
     void EndNonwarOperations();
     void EndOperation(unsigned id);
     FixedPointT<8> GetOperationAdvantage(FixedPointT<8> multiplier, const GameCore::Player::Instance * enemy, FixedPointT<8> enemyStrength) const;
-    // XP2 declaration 0x2148880
     GameCore::FixedPoint GetUnitPreference(GameCore::UnitPromotionClassTypes unitClass) const;
     // XP2 declaration 0x2148990
     bool NeedsMoreMilitary() const;

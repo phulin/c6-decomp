@@ -1,6 +1,8 @@
 #include "GameCore/AI/CityPlotEvaluation.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
@@ -158,6 +160,52 @@ bool meetsProjectPrerequisites(const Definition::Project& row, const City::Insta
         if (!project || !completed.GetNumProjectsAdvanced(project->GetCollectionIndex())) return false;
     }
     return true;
+}
+
+void evaluateUnits(CityPlotInfo& info, const City::Instance& city, const City::Placement& world,
+                   const Simulation::CityYields& yields) {
+    const auto& queue = city.queue;
+    const auto* work = queue.effects.units;
+    const auto& owner = world.grants.game.players.at(city.GetOwner());
+    const auto* game = Context::Globals::GetGame();
+    if (!work || !owner.military_ai || !owner.GetMilitaryAI().CanConstructUnits() ||
+        !owner.grand_strategic_ai || !game || !game->global_ai || game->global_ai->m_valueHorizons.size() < 2) return;
+    const auto discount = owner.GetGrandStrategicAI().GetPlayerDiscount();
+    const int horizon = game->global_ai->GetHorizon(ValueHorizon::STANDARD);
+    const auto current = queue.GetCurrentProduction(Simulation::ProductionKind::unit);
+    for (const auto& row : Definitions::GetUnitDefinitions()) {
+        const auto i = row->GetCollectionIndex();
+        if (i >= work->definitions.size() || i >= work->player.entries.size() ||
+            i >= queue.units_q8.size() || i >= queue.unit_modifiers.size()) continue;
+        const auto& def = work->definitions[i];
+        const int type = static_cast<int>(i);
+        // Exclusion test for a single unit, ignoring prerequisites only here.
+        if (def.hash != row->GetUnitTypeHash() || !queue.CanTrain(type, 0, false, false, true, true) ||
+            row->GetPrereqBuildingCollection().GetCount() || !def.prerequisite_buildings.empty()) continue;
+        const int tech = row->GetPrereqTechReference() ?
+            static_cast<int>(row->GetPrereqTechReference()->GetCollectionIndex()) : def.technology;
+        const int civic = row->GetPrereqCivicReference() ?
+            static_cast<int>(row->GetPrereqCivicReference()->GetCollectionIndex()) : def.civic;
+        int science = 0, culture = 0;
+        if (tech != -1) {
+            if (!owner.research_ai || !owner.GetResearchAI().HasAnalysis(TechTypes{tech})) continue;
+            science = static_cast<int>(5u + owner.GetResearchAI().EstimatedTurnsToResearch(TechTypes{tech}));
+        }
+        if (civic != -1) {
+            if (!owner.culture_ai || !owner.GetCultureAI().HasAnalysis(CivicTypes{civic})) continue;
+            culture = static_cast<int>(5u + owner.GetCultureAI().EstimatedTimeToResearch(CivicTypes{civic}));
+        }
+        int start = std::max(science, culture);
+        if (start < 0) continue;
+        if (!row->IsMustPurchase()) {
+            const int turns = queue.GetTurnsLeft({Simulation::ProductionKind::unit, type},
+                {.cost = queue.GetUnitProductionCost(type, 0)}, yields.GetProductionYield(0x15d11e18u));
+            const int delay = queue.IsEmpty() || current == type ? 0 : 10;
+            start = static_cast<int>(static_cast<unsigned>(start) + turns + delay);
+            if (start < 0) continue;
+        }
+        info.UnitPresentValue[i] = ValueManager::Value(UnitTypes{type}, discount, start, horizon, owner, city);
+    }
 }
 
 void evaluateProjects(CityPlotInfo& info, const City::Instance& city, const City::Placement& world,
@@ -2279,12 +2327,12 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         }
     }
 
-    // Unit scoring remains pending. Project timing uses the queue's stored
-    // production and overflow, with no ten-turn switch penalty for projects.
-    if (center && info.ProjectPresentValue && city->queue.effects.projects) {
+    if (center) {
         const auto* rates = build ? build->yields : nullptr;
         if (!rates && city->yields) rates = &*city->yields;
-        if (rates) evaluateProjects(info, *city, *world, *rates);
+        if (rates && info.UnitPresentValue) evaluateUnits(info, *city, *world, *rates);
+        if (rates && info.ProjectPresentValue && city->queue.effects.projects)
+            evaluateProjects(info, *city, *world, *rates);
     }
     info.CanPlaceBuilding = false;
     if ((center || !district) && tile.GetWonderType() == -1 && !tile.IsCanyon() && city->GetLocation() == m_plot) {

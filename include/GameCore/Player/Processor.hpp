@@ -617,6 +617,8 @@ struct GlobalAi {
     using ProjectModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     using ImprovementModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     using BuildingModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
+    using UnitAbilityModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
+    const UnitAbilityModifiers* m_unitAbilityModifiers{};
     const BuildingModifiers* m_buildingModifiers{};
     using DistrictModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     const DistrictModifiers* m_districtModifiers{};
@@ -785,9 +787,8 @@ public:
     // XP2 declaration 0x21d6310
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetPolicyModifierAnalyzers() const;
     const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetPolicyModifierAnalyzers() const;
-    // XP2 declaration 0x21d63b0
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetUnitAbilityModifierAnalyzers() const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetUnitAbilityModifierAnalyzers() const;
+    const UnitAbilityModifiers& GetUnitAbilityModifierAnalyzers() const;
     // XP2 declaration 0x21dd450
     GameCore::AI::VictorySupportFunctions & GetVictorySupport();
     // XP2 declaration 0x21dd530

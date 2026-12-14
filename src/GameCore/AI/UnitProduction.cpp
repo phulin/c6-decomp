@@ -1735,54 +1735,11 @@ bool UnitProduction::IsUnitOfConcern(GameCore::UnitTypes unit, bool ignoreObsole
     return false;
 }
 
-// XP2 pending 0x21bf840
+// Linux XP2 RVA 0x21bf840
 bool UnitProduction::IsObsoleteUnitOfConcern(GameCore::UnitTypes unit) const {
-    /* XP2 assembly
-    0x21bf840: push   rbp
-    0x21bf841: push   r15
-    0x21bf843: push   r14
-    0x21bf845: push   r12
-    0x21bf847: push   rbx
-    0x21bf848: sub    rsp,0x10
-    0x21bf84c: mov    ebp,esi
-    0x21bf84e: mov    r14,rdi
-    0x21bf851: add    r14,0x10
-    0x21bf855: mov    rdi,r14
-    0x21bf858: call   1f8e780 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x21bf85d: mov    rbx,rax
-    0x21bf860: mov    rdi,r14
-    0x21bf863: call   1eab030 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21bf868: mov    r15,rax
-    0x21bf86b: mov    DWORD PTR [rsp+0x8],ebp
-    0x21bf86f: cmp    rbx,r15
-    0x21bf872: je     21bf89b
-    0x21bf874: lea    r12,[rsp+0x8]
-    0x21bf879: nop    DWORD PTR [rax+0x0]
-    0x21bf880: mov    rdi,r12
-    0x21bf883: mov    rsi,rbx
-    0x21bf886: call   21c0eb0 <GameCore::AI::UnitProduction::IsObsoleteUnitOfConcern(GameCore::UnitTypes) const::$_6::operator()(GameCore::AI::UnitEfficiencyInfo const&) const>
-    0x21bf88b: test   al,al
-    0x21bf88d: jne    21bf89b
-    0x21bf88f: add    rbx,0x168
-    0x21bf896: cmp    r15,rbx
-    0x21bf899: jne    21bf880
-    0x21bf89b: mov    rdi,r14
-    0x21bf89e: call   1eab030 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21bf8a3: cmp    rbx,rax
-    0x21bf8a6: je     21bf8b1
-    0x21bf8a8: cmp    BYTE PTR [rbx+0x8],0x0
-    0x21bf8ac: setne  al
-    0x21bf8af: jmp    21bf8b3
-    0x21bf8b1: xor    eax,eax
-    0x21bf8b3: add    rsp,0x10
-    0x21bf8b7: pop    rbx
-    0x21bf8b8: pop    r12
-    0x21bf8ba: pop    r14
-    0x21bf8bc: pop    r15
-    0x21bf8be: pop    rbp
-    0x21bf8bf: ret
-    */
-    xp2::unimplemented(0x21bf840);
+    for (const auto& entry : m_offenseUnits)
+        if (entry.UnitType == unit) return entry.IsObsolete;
+    return false;
 }
 
 // XP2 pending 0x21bf8c0
