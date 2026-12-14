@@ -2856,7 +2856,3 @@ int main() {
 // XP2 test 0x2112e60 Diplomatic::EditAlliancePreferences
 // XP2 test 0x2112ed0 Diplomatic::EditDiplomaticPreferences
 // XP2 test 0x2c70430 Diplomatic::TrackTradedFavor
-
-// XP2 test 0x281ff30 Destroy::Create
-// XP2 test 0x281ffa0 Destroy::Destroy
-// XP2 test 0x2820640 Destroy::~Destroy

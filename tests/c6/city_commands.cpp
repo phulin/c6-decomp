@@ -1,3 +1,5 @@
+#include "GameCore/City/Commands/Destroy.hpp"
+#include "c6/city_combat/city_range_attack.hpp"
 #include "c6/city_commands.hpp"
 #include "c6/initialization/starting_grants.hpp"
 
@@ -131,6 +133,58 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         return 0;
     }
 };
+
+template<class Handler>
+void check_handler(Hash hash, Int id) {
+    auto handler = Handler::Create();
+    check(handler->GetHash() == hash && handler->GetType() == -1, "factory identity before registration");
+    const auto* installed = CityCommandRegistry::XP2().GetHandler(id);
+    check(dynamic_cast<const Handler*>(installed) && installed->GetType() == id &&
+        installed->GetHash() == hash, "XP2 installed concrete handler");
+    CityCommandRegistry registry;
+    registry.Register(std::move(handler));
+    city_command_requests::Request request;
+    request.type = 0;
+    check(registry.MakeParameters(0, request) &&
+        dynamic_cast<typename Handler::ClassParameters*>(request.parameters.get()), "typed payload");
+    std::weak_ptr<city_command_requests::Parameters> weak = request.parameters;
+    auto copy = request;
+    request.parameters.reset();
+    registry.UnregisterCommands();
+    check(weak.use_count() == 1, "copied request outlives its handler");
+    copy.parameters.reset();
+    check(weak.expired(), "last request releases parameters");
+}
+
+void handler_lifetimes() {
+    namespace commands = GameCore::City::Commands;
+    check_handler<RangeAttack>(CityCommand::range_attack, 1);
+    check_handler<SetFocus>(CityCommand::set_focus, 2);
+    check_handler<ManageCitizen>(CityCommand::manage_citizen, 3);
+    check_handler<commands::XP1::Destroy>(CityCommand::destroy, 4);
+    check_handler<SwapTileOwner>(CityCommand::swap_tile_owner, 6);
+
+    Fixture f;
+    CityCommandRegistry registry;
+    registry.RegisterSetFocus();
+    commands::Destroy::Register(registry);
+    CityCommandManager manager{f.turns, nullptr, false, &f.context, registry};
+    auto& activation = f.transfers.state(f.city).activation;
+    activation.SetJustRebelledFrom(-1);
+    CityCommand reject{1, 4}, unknown{1, 99};
+    check(dynamic_cast<commands::Destroy*>(registry.GetHandler(1)) &&
+        manager.CanStart(reject), "base destroy accepts reject without rebellion");
+    activation.SetJustRebelledFrom(2);
+    activation.SetJustConqueredFrom(3);
+    check(manager.Start(unknown) && activation.GetJustRebelledFrom() == 2 &&
+        activation.GetJustConqueredFrom() == -1, "base disposition retains rebel state");
+    registry.RegisterDestroy();
+    check(dynamic_cast<commands::XP1::Destroy*>(registry.GetHandler(1)) &&
+        registry.GetHandlerIDFromHash(CityCommand::destroy) == 1 && !registry.GetHandler(2),
+        "XP1 replacement preserves the base ID");
+    check(manager.Start(unknown) && activation.GetJustRebelledFrom() == -1 &&
+        !manager.CanStart(reject), "XP1 clears rebellion and gates reject");
+}
 
 void registration() {
     components::Context parent;
@@ -337,7 +391,7 @@ void focus() {
         order += 'f';
     };
     CityCommand request{2};
-    check(SetFocus::CanStart(f.commands, request, false, nullptr) && !SetFocus::Start(f.commands, request),
+    check(SetFocus{}.CanStart(f.commands, request, false, nullptr) && !SetFocus{}.Start(f.commands, request),
         "missing parameters pass preview and skip execution");
     SetFocus::SetParameters(request, 1, false);
     const auto p = std::get<CityCommand::Focus>(request.parameters);
@@ -347,7 +401,7 @@ void focus() {
     check(ctx.IsYieldFavored(0) && !ctx.IsYieldDisfavored(0) && citizens.GetPlotIndexWorkers(1) == 1 &&
         order == "cfc", "favored food");
     request.parameters = CityCommand::Focus{8, 0, true};
-    check(SetFocus::Start(f.commands, request) && ctx.IsYieldFavored(0) && ctx.IsYieldDisfavored(0) &&
+    check(SetFocus{}.Start(f.commands, request) && ctx.IsYieldFavored(0) && ctx.IsYieldDisfavored(0) &&
         citizens.GetPlotIndexWorkers(3) == 1 && order == "cfcfc", "nonzero mode changes independent flag");
     ctx.SetDisfavoredYield(0, false);
     ctx.SetFavoredYield(0, true);
@@ -453,14 +507,14 @@ void recorded_citizen() {
         "immediate forced change, then ordinary snapshot comparison");
     check(f.gameplay.seed == 3017048674u && f.gameplay.calls == 601 && !f.gameplay.resets &&
         !f.gameplay.locks && f.gameplay.sync == 1, "recorded gameplay stream");
-    check(ManageCitizen::CanStart(f.commands, request, true, &results) &&
+    check(ManageCitizen{}.CanStart(f.commands, request, true, &results) &&
         results.forced == std::vector<Int>{0, 1, 0}, "preview reports updated locks");
     ManageCitizen::SetParameters(request, {30, 11});
-    check(ManageCitizen::CanStart(f.commands, request, false, nullptr) && ManageCitizen::Start(f.commands, request) &&
+    check(ManageCitizen{}.CanStart(f.commands, request, false, nullptr) && ManageCitizen{}.Start(f.commands, request) &&
         order == "mcmc" && f.allocations.size() == 1, "outside hexspace still reports completion");
     SwapTileOwner::SetParameters(request, target);
-    check(!ManageCitizen::CanStart(f.commands, request, false, &results) &&
-        !ManageCitizen::Start(f.commands, request) && !ManageCitizen::Start(f.commands, {}) &&
+    check(!ManageCitizen{}.CanStart(f.commands, request, false, &results) &&
+        !ManageCitizen{}.Start(f.commands, request) && !ManageCitizen{}.Start(f.commands, {}) &&
         order == "mcmc", "wrong kind or missing parameters");
 }
 
@@ -538,7 +592,7 @@ void swaps() {
     check(p.kind == 6 && p.plot == target && !SwapTileOwner::UpdatesEndTurnBlockingState(),
         "swap parameters");
     check(SwapTileOwner::MakeRequest(f.commands.handlers, center, request) && request.type == 6 &&
-        !SwapTileOwner::CanStart(f.commands, request, false, &results) && results.plots.front() == 99,
+        !SwapTileOwner{}.CanStart(f.commands, request, false, &results) && results.plots.front() == 99,
         "empty result untouched");
     f.assign(target, donor);
     const auto second = f.at(2);
@@ -549,7 +603,7 @@ void swaps() {
     const auto index = Hex::GetCityIndexFromPlot(f.map, old, *f.map.GetPlot(target));
     check(index > 0 && index < 37, "shared tile within both cities");
     old.citizens.plots[index].forced = 1;
-    check(SwapTileOwner::CanStart(f.commands, request, true, &results) &&
+    check(SwapTileOwner{}.CanStart(f.commands, request, true, &results) &&
         results.plots == std::vector<Hash>{99}, "preview does not write result");
     check(f.commands.CanStart(request, false, &results) && results.plots == std::vector<Hash>{547, 503} &&
         results.workers == std::vector<Int>{7} && !f.commands.Start(request), "query any, execute selected");
@@ -566,16 +620,17 @@ void swaps() {
         old.turn.culture.plots_acquired == 3 && f.city.turn.culture.plots_acquired == 1 &&
         !old.citizens.GetPlotForcedWorkers(index) && f.allocations == std::vector<Hash>{key.id, donor.id} &&
         reports == 1, "live annex and reallocation order");
-    check(!SwapTileOwner::Start(f.commands, request) && !SwapTileOwner::Start(f.commands, {}) &&
+    check(!SwapTileOwner{}.Start(f.commands, request) && !SwapTileOwner{}.Start(f.commands, {}) &&
         reports == 1, "stale request and absent parameters");
     ctx.report_command = {};
     ManageCitizen::SetParameters(request, second);
-    check(!SwapTileOwner::CanStart(f.commands, request, false, nullptr) && SwapTileOwner::Start(f.commands, request) &&
+    check(!SwapTileOwner{}.CanStart(f.commands, request, false, nullptr) && SwapTileOwner{}.Start(f.commands, request) &&
         f.tile(second).purchased == key, "only swap validation tests the kind");
 }
 } // namespace
 
 int main() {
+    handler_lifetimes();
     registration();
     indexing();
     coordinate_workers();
@@ -588,22 +643,3 @@ int main() {
     swaps();
     std::cout << "City command checks passed\n";
 }
-
-// XP2 test 0x281a7c0 ManageCitizen::Create
-// XP2 test 0x281a800 ManageCitizen::ManageCitizen
-// XP2 test 0x281ace0 ManageCitizen::~ManageCitizen
-// XP2 test 0x281a930 ClassParameters::toString
-// XP2 test 0x281acc0 ClassParameters::~ClassParameters
-
-
-// XP2 test 0x28194b0 SetFocus::Create
-// XP2 test 0x28194f0 SetFocus::SetFocus
-// XP2 test 0x28199f0 SetFocus::~SetFocus
-// XP2 test 0x2819660 ClassParameters::toString
-// XP2 test 0x28199c0 ClassParameters::~ClassParameters
-
-// XP2 test 0x281ead0 SwapTileOwner::Create
-// XP2 test 0x281eb10 SwapTileOwner::SwapTileOwner
-// XP2 test 0x281f0d0 SwapTileOwner::~SwapTileOwner
-// XP2 test 0x281ec20 ClassParameters::toString
-// XP2 test 0x281f0b0 ClassParameters::~ClassParameters

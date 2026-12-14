@@ -463,14 +463,6 @@ struct Destroy {
     [[nodiscard]] bool CanStart(const ActivationCity*, const Request&) const;
     [[nodiscard]] static bool UpdatesEndTurnBlockingState();
     void Start(Record&, const Request&, const CityCommandContext* = nullptr) const;
-
-public:
-    // XP2 declaration 0x281ff30
-    static GameCore::City::Commands::XP1::Destroy * Create();
-    // XP2 declaration 0x281ffa0
-    static void Construct();
-    // XP2 declaration 0x2820640
-    void Destruct();
 };
 
 struct Player {

@@ -12,23 +12,21 @@ namespace c6::city_command_requests { struct Parameters; struct RangeAttack; }
 namespace c6 {
 namespace diplomacy { struct PlayerDiplomacy; }
 
-struct RangeAttack {
+struct RangeAttack final : GameCore::City::Commands::BaseHandler {
+    using ClassParameters = city_command_requests::RangeAttack;
+    static std::unique_ptr<RangeAttack> Create();
+    RangeAttack();
+    ~RangeAttack() override;
+    bool Supported() const override { return true; }
+    std::shared_ptr<Payload> NewParameters() const override;
+    bool UpdatesBlocking(const CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
     static const city_command_requests::RangeAttack* GetParameters(const city_command_requests::Parameters*);
     static city_command_requests::RangeAttack* EditParameters(city_command_requests::Parameters*);
     static void SetParameters(PlotCoord, city_command_requests::RangeAttack&);
     static bool MakeRequest(const CityCommandRegistry&, PlotCoord, city_command_requests::Request&);
-    static bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*);
-    static bool Start(const CityCommandManager&, const CityCommand&);
+    bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*) const override;
+    bool Start(const CityCommandManager&, const CityCommand&) const override;
     static bool UpdatesEndTurnBlockingState();
-
-public:
-    class ClassParameters;
-    // XP2 declaration 0x281ddd0
-    static GameCore::City::Commands::RangeAttack * Create();
-    // XP2 declaration 0x281de10
-    static void Construct();
-    // XP2 declaration 0x281e7e0
-    void Destruct();
 };
 
 namespace city_range_attack {
@@ -171,19 +169,4 @@ private:
 };
 
 } // namespace city_range_attack
-} // namespace c6
-#include "GameCore/SharedParameters/shared_parameters.hpp"
-#include "GameCore/SharedParameters/Location0.hpp"
-
-namespace c6 {
-
-class RangeAttack::ClassParameters : public GameCore::SharedParameters::Location0, public GameCore::SharedParameters::Instance {
-public:
-    // XP2 declaration 0x281ded0
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x281e7c0
-    virtual ~ClassParameters();
-};
-
 } // namespace c6

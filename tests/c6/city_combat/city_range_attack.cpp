@@ -235,8 +235,8 @@ void admission() {
     auto manager = f.live.Manager(*ctx);
     CityCommand cmd{1, target};
     CityCommandResults out{{999}};
-    check(RangeAttack::CanStart(manager, cmd, false, &out) && out.plots[0] == 999 &&
-        !RangeAttack::CanStart(manager, CityCommand{1}, true, nullptr), "explicit target and missing block");
+    check(RangeAttack{}.CanStart(manager, cmd, false, &out) && out.plots[0] == 999 &&
+        !RangeAttack{}.CanStart(manager, CityCommand{1}, true, nullptr), "explicit target and missing block");
     check(f.api.CanStart(district_id, hash, args) && f.api.CanStart(actor, hash, {}, false, &out) &&
         out.plots.size() == 19 && out.plots.size() == out.attack_types.size() &&
         out.plots[0] == Hash(f.field.GetPlotIndex(center)) && out.plots[1] == Hash(f.field.GetPlotIndex(target)) &&
@@ -261,8 +261,8 @@ void admission() {
         std::ranges::count(out.attack_types, 0u) == 19, "enumerate even when none attackable");
     f.unchanged();
     f.visible(true);
-    check(f.api.CanStart(actor, hash, {}) && !RangeAttack::Start(manager, {1, invalid}) && f.log == "C" &&
-        !RangeAttack::Start(manager, {1}) && f.log == "C" && f.gameplay.calls == 601,
+    check(f.api.CanStart(actor, hash, {}) && !RangeAttack{}.Start(manager, {1, invalid}) && f.log == "C" &&
+        !RangeAttack{}.Start(manager, {1}) && f.log == "C" && f.gameplay.calls == 601,
         "empty target may pass but only emits base report");
 }
 
@@ -722,9 +722,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x281ddd0 RangeAttack::Create
-// XP2 test 0x281de10 RangeAttack::RangeAttack
-// XP2 test 0x281e7e0 RangeAttack::~RangeAttack
-// XP2 test 0x281ded0 ClassParameters::toString
-// XP2 test 0x281e7c0 ClassParameters::~ClassParameters

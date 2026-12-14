@@ -19,16 +19,19 @@ rva	implementation	test	status	limits
 0x28195d0	c6::city_command_requests::SetFocus::Read(Inputs)	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	Scalar map values and the low byte for enabled.
 0x2819840	c6::city_command_requests::SetFocus::MakeParameters	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x2819920	c6::city_command_requests::SetFocus::SetFocus	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
+0x28199c0	c6::city_command_requests::SetFocus::~SetFocus	tests/c6/city_commands.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
 0x2819b80	c6::city_command_requests::Destroy::Write	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x2819bc0	c6::city_command_requests::Destroy::Read(istream)	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x2819c00	c6::city_command_requests::Destroy::Read(Inputs)	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	Directive supplied as a number or precomputed hash.
 0x281a160	c6::city_command_requests::Destroy::MakeParameters	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x281a4a0	c6::city_command_requests::Destroy::Destroy	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
+0x281a530	c6::city_command_requests::Destroy::~Destroy	tests/c6/city_commands.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
 0x281a820	c6::city_command_requests::ManageCitizen::Write	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x281a870	c6::city_command_requests::ManageCitizen::Read(istream)	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x281a8c0	c6::city_command_requests::ManageCitizen::Read(Inputs)	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x281aab0	c6::city_command_requests::ManageCitizen::MakeParameters	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x281ac10	c6::city_command_requests::ManageCitizen::ManageCitizen	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
+0x281acc0	c6::city_command_requests::ManageCitizen::~ManageCitizen	tests/c6/city_commands.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
 0x281b310	c6::CityCommandRegistry::MakeRequest	tests/c6/city_command_requests/city_command_requests.cpp construction	implemented	Unsupported slots have no handler.
 0x281b360	c6::CityCommandRegistry::MakeParameters	tests/c6/city_command_requests/city_command_requests.cpp construction	implemented	Unsupported slots have no handler.
 0x281c990	c6::city_command_requests::PurchaseBase::Write	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Base purchase fields only. Uses supplied definition collections and the simulator stream representation.
@@ -41,11 +44,13 @@ rva	implementation	test	status	limits
 0x281dc60	c6::city_command_requests::PurchaseBase::~PurchaseBase	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Base shared parameter destruction via the host virtual destructor.
 0x281dca0	GameCore::City::Commands::Purchase::EditParameters	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Borrowed parameter view. Null remains null.
 0x281dcb0	GameCore::City::Commands::Purchase::GetParameters	tests/c6/city_command_requests/city_command_requests.cpp purchase_handlers	implemented	Borrowed parameter view. Null remains null.
+0x281e7c0	c6::city_command_requests::RangeAttack::~RangeAttack	tests/c6/city_commands.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
 0x281eb30	c6::city_command_requests::SwapTileOwner::Write	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x281eb80	c6::city_command_requests::SwapTileOwner::Read(istream)	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x281ebd0	c6::city_command_requests::SwapTileOwner::Read(Inputs)	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x281eee0	c6::city_command_requests::SwapTileOwner::MakeParameters	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
 0x281f010	c6::city_command_requests::SwapTileOwner::SwapTileOwner	tests/c6/city_command_requests/city_command_requests.cpp parameters	implemented	-
+0x281f0b0	c6::city_command_requests::SwapTileOwner::~SwapTileOwner	tests/c6/city_commands.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
 0x2820720	c6::city_command_requests::Purchase::Write	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	-
 0x28207c0	c6::city_command_requests::Purchase::Read(istream)	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	-
 0x2820860	c6::city_command_requests::Purchase::Read(Inputs)	tests/c6/city_command_requests/city_command_requests.cpp purchases	implemented	XP1 parameters with supplied definitions. XP2 inherits this reader.

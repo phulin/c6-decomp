@@ -601,3 +601,8 @@ int main() {
 // XP2 test 0x281cbd0 ClassParameters::toString
 
 // XP2 test 0x28209d0 ClassParameters::toString
+// XP2 test 0x281a930 ClassParameters::toString
+// XP2 test 0x2819660 ClassParameters::toString
+// XP2 test 0x281ec20 ClassParameters::toString
+// XP2 test 0x281ded0 ClassParameters::toString
+// XP2 test 0x2819c60 ClassParameters::toString

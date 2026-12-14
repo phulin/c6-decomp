@@ -162,61 +162,55 @@ struct CityCommandContext {
     void SwapPlotFromCity(PlotCoord) const;
 };
 
-struct SetFocus {
+struct SetFocus final : GameCore::City::Commands::BaseHandler {
+    using ClassParameters = city_command_requests::SetFocus;
+    static std::unique_ptr<SetFocus> Create();
+    SetFocus();
+    ~SetFocus() override;
+    bool Supported() const override { return true; }
+    std::shared_ptr<Payload> NewParameters() const override;
+    bool UpdatesBlocking(const CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
     static city_command_requests::SetFocus* EditParameters(city_command_requests::Parameters*);
     static const city_command_requests::SetFocus* GetParameters(const city_command_requests::Parameters*);
     static void SetParameters(CityCommand&, std::int32_t yield, bool enabled);
     static bool MakeRequest(const CityCommandRegistry&, std::int32_t yield, bool enabled, CityCommand&);
-    static bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*);
-    static bool Start(const CityCommandManager&, const CityCommand&);
+    bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*) const override;
+    bool Start(const CityCommandManager&, const CityCommand&) const override;
     static bool UpdatesEndTurnBlockingState();
-
-public:
-    class ClassParameters;
-    // XP2 declaration 0x28194b0
-    static GameCore::City::Commands::SetFocus * Create();
-    // XP2 declaration 0x28194f0
-    static void Construct();
-    // XP2 declaration 0x28199f0
-    void Destruct();
 };
 
-struct ManageCitizen {
+struct ManageCitizen final : GameCore::City::Commands::BaseHandler {
+    using ClassParameters = city_command_requests::ManageCitizen;
+    static std::unique_ptr<ManageCitizen> Create();
+    ManageCitizen();
+    ~ManageCitizen() override;
+    bool Supported() const override { return true; }
+    std::shared_ptr<Payload> NewParameters() const override;
+    bool UpdatesBlocking(const CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
     static city_command_requests::ManageCitizen* EditParameters(city_command_requests::Parameters*);
     static const city_command_requests::ManageCitizen* GetParameters(const city_command_requests::Parameters*);
     static void SetParameters(CityCommand&, PlotCoord);
     static bool MakeRequest(const CityCommandRegistry&, PlotCoord, CityCommand&);
-    static bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*);
-    static bool Start(const CityCommandManager&, const CityCommand&);
+    bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*) const override;
+    bool Start(const CityCommandManager&, const CityCommand&) const override;
     static bool UpdatesEndTurnBlockingState();
-
-public:
-    class ClassParameters;
-    // XP2 declaration 0x281a7c0
-    static GameCore::City::Commands::ManageCitizen * Create();
-    // XP2 declaration 0x281a800
-    static void Construct();
-    // XP2 declaration 0x281ace0
-    void Destruct();
 };
 
-struct SwapTileOwner {
+struct SwapTileOwner final : GameCore::City::Commands::BaseHandler {
+    using ClassParameters = city_command_requests::SwapTileOwner;
+    static std::unique_ptr<SwapTileOwner> Create();
+    SwapTileOwner();
+    ~SwapTileOwner() override;
+    bool Supported() const override { return true; }
+    std::shared_ptr<Payload> NewParameters() const override;
+    bool UpdatesBlocking(const CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
     static city_command_requests::SwapTileOwner* EditParameters(city_command_requests::Parameters*);
     static const city_command_requests::SwapTileOwner* GetParameters(const city_command_requests::Parameters*);
     static void SetParameters(CityCommand&, PlotCoord);
     static bool MakeRequest(const CityCommandRegistry&, PlotCoord, CityCommand&);
-    static bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*);
-    static bool Start(const CityCommandManager&, const CityCommand&);
+    bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*) const override;
+    bool Start(const CityCommandManager&, const CityCommand&) const override;
     static bool UpdatesEndTurnBlockingState();
-
-public:
-    class ClassParameters;
-    // XP2 declaration 0x281ead0
-    static GameCore::City::Commands::SwapTileOwner * Create();
-    // XP2 declaration 0x281eb10
-    static void Construct();
-    // XP2 declaration 0x281f0d0
-    void Destruct();
 };
 
 struct CityCommandManager {
@@ -241,59 +235,6 @@ struct CityCommandManager {
     bool Execute(const PurchaseRequest& request) const {
         return CanStart(request) && Start(request);
     }
-};
-
-} // namespace c6
-#include "GameCore/SharedParameters/shared_parameters.hpp"
-#include "GameCore/SharedParameters/Location0.hpp"
-
-namespace c6 {
-
-class ManageCitizen::ClassParameters : public GameCore::SharedParameters::Location0, public GameCore::SharedParameters::Instance {
-public:
-    // XP2 declaration 0x281a930
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x281acc0
-    virtual ~ClassParameters();
-private:
-    unsigned int eDirective;  // 0x14
-};
-
-} // namespace c6
-#include "GameCore/SharedParameters/shared_parameters.hpp"
-#include "GameCore/SharedParameters/Location0.hpp"
-
-namespace c6 {
-
-class SetFocus::ClassParameters : public GameCore::SharedParameters::Instance {
-public:
-    // XP2 declaration 0x2819660
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x28199c0
-    virtual ~ClassParameters();
-private:
-    unsigned int eDirective;  // 0xc
-    GameCore::YieldTypes eYield;  // 0x10
-    bool bIsFavor;  // 0x14
-};
-
-} // namespace c6
-#include "GameCore/SharedParameters/shared_parameters.hpp"
-#include "GameCore/SharedParameters/Location0.hpp"
-
-namespace c6 {
-
-class SwapTileOwner::ClassParameters : public GameCore::SharedParameters::Location0, public GameCore::SharedParameters::Instance {
-public:
-    // XP2 declaration 0x281ec20
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x281f0b0
-    virtual ~ClassParameters();
-private:
-    unsigned int eDirective;  // 0x14
 };
 
 } // namespace c6

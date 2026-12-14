@@ -3725,7 +3725,7 @@ enum class TypeHash : int;
 }
 
 namespace GameCore::City::Commands::XP1 {
-using Destroy = c6::city_transfer::Destroy;
+class Destroy;
 class Purchase;
 }
 

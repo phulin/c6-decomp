@@ -61,6 +61,9 @@ struct Parameters : GameCore::SharedParameters::Instance {
 struct RangeAttack final : Parameters {
     PlotCoord location;
     RangeAttack();
+    ~RangeAttack() override;
+    // XP2 declaration 0x281ded0
+    std::string toString() const override;
     static std::shared_ptr<Parameters> MakeParameters();
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
@@ -72,6 +75,9 @@ struct RangeAttack final : Parameters {
 struct SetFocus final : Parameters {
     CityCommand::Focus focus;
     SetFocus();
+    ~SetFocus() override;
+    // XP2 declaration 0x2819660
+    std::string toString() const override;
     static std::shared_ptr<Parameters> MakeParameters();
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
@@ -83,6 +89,9 @@ struct SetFocus final : Parameters {
 struct ManageCitizen final : Parameters {
     CityCommand::Location location;
     ManageCitizen();
+    ~ManageCitizen() override;
+    // XP2 declaration 0x281a930
+    std::string toString() const override;
     static std::shared_ptr<Parameters> MakeParameters();
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
@@ -94,6 +103,9 @@ struct ManageCitizen final : Parameters {
 struct SwapTileOwner final : Parameters {
     CityCommand::Location location;
     SwapTileOwner();
+    ~SwapTileOwner() override;
+    // XP2 declaration 0x281ec20
+    std::string toString() const override;
     static std::shared_ptr<Parameters> MakeParameters();
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
@@ -105,6 +117,9 @@ struct SwapTileOwner final : Parameters {
 struct Destroy final : Parameters {
     Id directive;
     Destroy();
+    ~Destroy() override;
+    // XP2 declaration 0x2819c60
+    std::string toString() const override;
     static std::shared_ptr<Parameters> MakeParameters();
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;

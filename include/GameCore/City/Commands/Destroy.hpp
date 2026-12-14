@@ -1,33 +1,33 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "GameCore/City/Commands/BaseHandler.hpp"
-#include "GameCore/SharedParameters/shared_parameters.hpp"
+#include "c6/city_command_requests/city_command_requests.hpp"
 
 namespace GameCore::City::Commands {
 
-class Destroy : public GameCore::City::Commands::BaseHandler {
+class Destroy : public BaseHandler {
 public:
-    class ClassParameters;
-    // XP2 declaration 0x2819af0
-    static void Register();
-    // XP2 declaration 0x2819b20
-    static GameCore::City::Commands::Destroy * Create();
-    // XP2 declaration 0x2819b60
+    using ClassParameters = c6::city_command_requests::Destroy;
+    static void Register(Manager&);
+    static std::unique_ptr<Destroy> Create();
     Destroy();
-    // XP2 declaration 0x281a550
-    virtual ~Destroy();
+    ~Destroy() override;
+    bool Supported() const override { return true; }
+    std::shared_ptr<Payload> NewParameters() const override;
+    bool UpdatesBlocking(const c6::CityCommandManager&) const override;
+    bool CanStart(const c6::CityCommandManager&, const c6::CityCommand&, bool, c6::CityCommandResults*) const override;
+    bool Start(const c6::CityCommandManager&, const c6::CityCommand&) const override;
 };
 
-class Destroy::ClassParameters : public GameCore::SharedParameters::Instance {
+namespace XP1 {
+
+class Destroy final : public GameCore::City::Commands::Destroy {
 public:
-    // XP2 declaration 0x2819c60
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x281a530
-    virtual ~ClassParameters();
-private:
-    unsigned int eDirective;  // 0xc
+    static std::unique_ptr<Destroy> Create();
+    Destroy();
+    ~Destroy() override;
+    bool CanStart(const c6::CityCommandManager&, const c6::CityCommand&, bool, c6::CityCommandResults*) const override;
+    bool Start(const c6::CityCommandManager&, const c6::CityCommand&) const override;
 };
 
+} // namespace XP1
 } // namespace GameCore::City::Commands
