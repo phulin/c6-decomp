@@ -15,9 +15,9 @@ rva	implementation	test	status	limits
 0x23aee10	GameEffects::Effects::ReplaceGovernmentSlotType::Initialize	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Resolved argument processor output supplied.
 0x23aeef0	GameEffects::Effects::ReplaceGovernmentSlotType::Apply	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
 0x23aef20	GameEffects::Effects::ReplaceGovernmentSlotType::Remove	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
-0x23d0a50	GameEffects::Effects::AdjustGovernmentSlots::Initialize	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Resolved argument processor output supplied. Assumes aligned slot types and amounts.
-0x23d0bf0	GameEffects::Effects::AdjustGovernmentSlots::Apply	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Bound culture and policy state supplied. Assumes aligned slot types and amounts.
-0x23d0cb0	GameEffects::Effects::AdjustGovernmentSlots::Remove	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Bound culture and policy state supplied. Assumes aligned slot types and amounts.
+0x23d0a50	GameEffects::Effects::AdjustGovernmentSlots::Initialize	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	ArgumentProcessor reads GovernmentType, GovernmentSlotType and Amount from the definition. Signed Q8 amounts become whole units.
+0x23d0bf0	GameEffects::Effects::AdjustGovernmentSlots::Apply	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Uses the subject’s active policy context or matching starting grants. Rejects unbound policy state. XP2 assumes a matching amount for every slot. The host throws on a missing amount.
+0x23d0cb0	GameEffects::Effects::AdjustGovernmentSlots::Remove	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Uses the subject’s active policy context or matching starting grants. Rejects unbound policy state. XP2 assumes a matching amount for every slot. The host throws on a missing amount.
 0x23d8ae0	GameEffects::Effects::AllDistrictsCultureBomb::Initialize	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	No arguments read.
 0x23d8b00	GameEffects::Effects::AllDistrictsCultureBomb::Apply	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	Supply district definitions with internal and city center flags.
 0x23d8b80	GameEffects::Effects::AllDistrictsCultureBomb::Remove	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	Reads current definition flags and removes one true trigger per eligible type.
@@ -36,6 +36,7 @@ rva	implementation	test	status	limits
 0x242b050	GameCore::Player::Culture::ChangeAutoThemedWondersWithXSlots	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
 0x242b070	GameCore::Player::Culture::ChangeAutoThemedBuildingsWithXSlots	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
 0x242c550	GameCore::Player::Culture::ChangeOverallTourismReduction	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x25f3b80	GameEffects::Effects::AdjustGovernmentSlots::AdjustGovernmentSlots	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	PlayerEffect followed by slot and amount vectors at +0x10 and +0x28. Government type is untouched until Initialize. Host allocation and C++ unwinding.
 0x27cb400	GameCore::Player::Culture::GetLifetimeCulture	tests/GameCore/Player/Culture.cpp CheckStateQueries, CheckProgress	implemented	-
 0x27cb420	GameCore::Player::Culture::IsInAnarchy	tests/GameCore/Player/Culture.cpp CheckActivation	implemented	-
 0x27cb430	GameCore::Player::Culture::GetExtraTradeRouteTourismModifier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-

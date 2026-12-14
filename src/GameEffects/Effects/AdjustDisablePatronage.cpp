@@ -48,6 +48,6 @@ AdjustDisablePatronage::~AdjustDisablePatronage() = default;
 
 // Linux XP2 RVA 0x25813d0
 AdjustDisablePatronage::AdjustDisablePatronage(Simulation::Modifiers::WorldBindings& bindings)
-    : GameEffects::Effects::PlayerEffect(bindings) {}
+    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 } // namespace GameEffects::Effects

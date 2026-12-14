@@ -5,7 +5,7 @@
 
 namespace GameEffects::Effects {
 
-class AdjustNeutralizeIndefinitely final : public GameEffects::Effects::PlayerEffect {
+class AdjustNeutralizeIndefinitely final : public Simulation::Modifiers::PlayerEffectAdapter {
 public:
     explicit AdjustNeutralizeIndefinitely(Simulation::Modifiers::WorldBindings& data);
     ~AdjustNeutralizeIndefinitely() override;

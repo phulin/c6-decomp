@@ -13,7 +13,7 @@ const char* AdjustPlayerGainTilesEnRoute::GetTypeName() { return "EFFECT_ADJUST_
 void AdjustPlayerGainTilesEnRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x258dbb0
-AdjustPlayerGainTilesEnRoute::AdjustPlayerGainTilesEnRoute(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
+AdjustPlayerGainTilesEnRoute::AdjustPlayerGainTilesEnRoute(Simulation::Modifiers::WorldBindings& bindings) : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x2436270
 AdjustPlayerGainTilesEnRoute::~AdjustPlayerGainTilesEnRoute() = default;

@@ -42,6 +42,6 @@ AdjustPlayerScienceVP::~AdjustPlayerScienceVP() = default;
 
 // Linux XP2 RVA 0x2603bb0
 AdjustPlayerScienceVP::AdjustPlayerScienceVP(Simulation::Modifiers::WorldBindings& bindings)
-    : GameEffects::Effects::PlayerEffect(bindings) {}
+    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 } // namespace GameEffects::Effects

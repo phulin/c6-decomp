@@ -13,7 +13,7 @@ const char* AdjustPlayerImmediateTradingPost::GetTypeName() { return "EFFECT_ADJ
 void AdjustPlayerImmediateTradingPost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x258ec10
-AdjustPlayerImmediateTradingPost::AdjustPlayerImmediateTradingPost(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
+AdjustPlayerImmediateTradingPost::AdjustPlayerImmediateTradingPost(Simulation::Modifiers::WorldBindings& bindings) : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x24362d0
 AdjustPlayerImmediateTradingPost::~AdjustPlayerImmediateTradingPost() = default;

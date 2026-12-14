@@ -12,7 +12,7 @@ void AdjustAccumulatingBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x25736b0
 AdjustAccumulatingBonus::AdjustAccumulatingBonus(Simulation::Modifiers::WorldBindings& bindings)
-    : GameEffects::Effects::PlayerEffect(bindings) {}
+    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x24357f0
 AdjustAccumulatingBonus::~AdjustAccumulatingBonus() = default;

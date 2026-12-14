@@ -4,14 +4,14 @@
 
 namespace GameEffects::Effects {
 
-class AdjustUnitEnableWallAttackWholeGame : public GameEffects::Effects::PlayerEffect {
+class AdjustUnitEnableWallAttackWholeGame : public Simulation::Modifiers::PlayerEffectAdapter {
 public:
     explicit AdjustUnitEnableWallAttackWholeGame(Simulation::Modifiers::WorldBindings&);
     ~AdjustUnitEnableWallAttackWholeGame() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
-    using GameEffects::Effects::PlayerEffect::Apply;
-    using GameEffects::Effects::PlayerEffect::Remove;
+    using Simulation::Modifiers::PlayerEffectAdapter::Apply;
+    using Simulation::Modifiers::PlayerEffectAdapter::Remove;
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Player&) override;
     bool Remove(const Player&) override;

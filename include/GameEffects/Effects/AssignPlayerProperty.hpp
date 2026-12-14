@@ -7,14 +7,14 @@
 
 namespace GameEffects::Effects {
 
-class AssignPlayerProperty : public GameEffects::Effects::PlayerEffect {
+class AssignPlayerProperty : public Simulation::Modifiers::PlayerEffectAdapter {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     explicit AssignPlayerProperty(Simulation::Modifiers::WorldBindings&);
     ~AssignPlayerProperty() override;
-    using GameEffects::Effects::PlayerEffect::Apply;
-    using GameEffects::Effects::PlayerEffect::Remove;
+    using Simulation::Modifiers::PlayerEffectAdapter::Apply;
+    using Simulation::Modifiers::PlayerEffectAdapter::Remove;
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Player&) override;
     bool Remove(const Player&) override;

@@ -15,7 +15,7 @@ void AdjustNeutralizeIndefinitely::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2584530
 AdjustNeutralizeIndefinitely::AdjustNeutralizeIndefinitely(Simulation::Modifiers::WorldBindings& data)
-    : GameEffects::Effects::PlayerEffect(data) {}
+    : Simulation::Modifiers::PlayerEffectAdapter(data) {}
 
 // Linux XP2 RVA 0x2435ef0
 AdjustNeutralizeIndefinitely::~AdjustNeutralizeIndefinitely() = default;

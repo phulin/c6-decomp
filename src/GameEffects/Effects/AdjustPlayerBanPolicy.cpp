@@ -60,6 +60,6 @@ AdjustPlayerBanPolicy::~AdjustPlayerBanPolicy() = default;
 
 // Linux XP2 RVA 0x25fb990
 AdjustPlayerBanPolicy::AdjustPlayerBanPolicy(Simulation::Modifiers::WorldBindings& bindings)
-    : GameEffects::Effects::PlayerEffect(bindings) {}
+    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 } // namespace GameEffects::Effects

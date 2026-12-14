@@ -13,7 +13,7 @@ void AdjustPlayerValidUnitBuild::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x24a3f30
 AdjustPlayerValidUnitBuild::AdjustPlayerValidUnitBuild(Simulation::Modifiers::WorldBindings& bindings)
-    : GameEffects::Effects::PlayerEffect(bindings) {}
+    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x2432680
 AdjustPlayerValidUnitBuild::~AdjustPlayerValidUnitBuild() = default;

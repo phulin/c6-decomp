@@ -13,7 +13,7 @@ const char* AdjustPlayerEraScore::GetTypeName() { return "EFFECT_ADJUST_PLAYER_E
 void AdjustPlayerEraScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2586ad0
-AdjustPlayerEraScore::AdjustPlayerEraScore(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
+AdjustPlayerEraScore::AdjustPlayerEraScore(Simulation::Modifiers::WorldBindings& bindings) : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x2435fd0
 AdjustPlayerEraScore::~AdjustPlayerEraScore() = default;

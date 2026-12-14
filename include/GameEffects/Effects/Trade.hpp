@@ -1,6 +1,8 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
+#include "Types/Vector.hpp"
 
 #include "GameCore/Player/Trade.hpp"
 
@@ -669,17 +671,19 @@ public:
 };
 
 // Linux XP2 RVA 0x2432120 0x2432150
-struct AdjustPlayerInternationalTradeRouteYieldModifier {
-    std::vector<Simulation::TradeEffects::Int> yields{}, amounts_q8{};
-    bool Initialize(const std::vector<Simulation::TradeEffects::Int>& definitions, const std::vector<Simulation::TradeEffects::Int>& values_q8);
-    bool Apply(GameCore::Player::Trade&) const;
-    bool Remove(GameCore::Player::Trade&) const;
+struct AdjustPlayerInternationalTradeRouteYieldModifier : PlayerEffect {
+    AdjustPlayerInternationalTradeRouteYieldModifier();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2496d20
-    static void Construct();
+private:
+    Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1, 0>> m_Yields;
+    Types::Vector<GameCore::FixedPoint, Types::LinearAlloc::Default<1, 0>> m_Amounts;
 };
 
 } // namespace GameEffects::Effects

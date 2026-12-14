@@ -11,7 +11,7 @@ const char* AddUpgradeMilitaryFormationOnCityConquest::GetTypeName() { return "E
 void AddUpgradeMilitaryFormationOnCityConquest::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2573150
-AddUpgradeMilitaryFormationOnCityConquest::AddUpgradeMilitaryFormationOnCityConquest(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
+AddUpgradeMilitaryFormationOnCityConquest::AddUpgradeMilitaryFormationOnCityConquest(Simulation::Modifiers::WorldBindings& bindings) : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x24357d0
 AddUpgradeMilitaryFormationOnCityConquest::~AddUpgradeMilitaryFormationOnCityConquest() = default;

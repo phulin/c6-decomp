@@ -14,7 +14,7 @@ void AdjustPlayerProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x249ade0
 AdjustPlayerProperty::AdjustPlayerProperty(Simulation::Modifiers::WorldBindings& bindings)
-    : GameEffects::Effects::PlayerEffect(bindings) {}
+    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x24322d0
 AdjustPlayerProperty::~AdjustPlayerProperty() = default;

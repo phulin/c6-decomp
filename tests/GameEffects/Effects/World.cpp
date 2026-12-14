@@ -275,14 +275,22 @@ void mechanics() {
 
 void players() {
     WorldFixture f;
+    using Base = GameEffects::Effects::PlayerEffect;
+    static_assert(sizeof(Base) == sizeof(void*) && std::is_abstract_v<Base> &&
+                  std::is_base_of_v<GameEffects::Effects::BaseEffect, Base>);
     GameEffects::Effects::ExploreEntireMap explore(f.bindings);
+    GameEffects::IModifierEffect& dispatch = explore;
+    f.game.player_to_index[0] = -1;
+    check(!dispatch.Apply(f.player, 91) && !dispatch.Remove(f.player, 91) &&
+          !f.sight.EditVisibility(0).GetNumRevealedHexes(), "unresolved player interface skips typed dispatch");
+    f.game.player_to_index[0] = 0;
     auto& v = f.sight.EditVisibility(0);
     check(explore.GetTypeName() == "EFFECT_EXPLORE_ENTIRE_MAP" && !explore.SupportsRemove() &&
           !explore.Apply(f.invalid) && !v.GetNumRevealedHexes(), "no player");
     check(!explore.Apply(f.player) && v.GetNumRevealedHexes() == f.map.GetPlotCount() &&
           !v.IsVisible(0u), "exploration returns false despite revealing every plot");
     check(!explore.Remove(f.world) && !explore.Remove(f.player) &&
-          !explore.PlayerEffect::Remove(f.game.players[0]) && v.GetNumRevealedHexes() == f.map.GetPlotCount(),
+          !explore.PlayerEffect::Remove(&f.game.players[0]) && v.GetNumRevealedHexes() == f.map.GetPlotCount(),
           "revelation persists");
     GameEffects::Effects::AddSequesteredCarbon carbon(f.bindings);
     check(carbon.GetTypeName() == "EFFECT_ADD_PLAYER_SEQUESTERED_CARBON" &&
@@ -816,7 +824,5 @@ int main() {
 // XP2 test 0x24f7690 PlayerAdjustYieldFromDelegations::PlayerAdjustYieldFromDelegations
 
 // XP2 test 0x24f7bf0 PlayerAdjustYieldFromEmbassies::PlayerAdjustYieldFromEmbassies
-
-// XP2 test 0x2468a90 PlayerEffect::PlayerEffect
 
 // XP2 test 0x24fb2f0 TriggerGameMechanic::TriggerGameMechanic

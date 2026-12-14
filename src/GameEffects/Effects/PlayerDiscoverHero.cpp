@@ -28,7 +28,7 @@ bool PlayerDiscoverHero::SupportsRemove() const {
 
 // Linux XP2 RVA 0x24f8150
 PlayerDiscoverHero::PlayerDiscoverHero(Simulation::Modifiers::WorldBindings& bindings)
-    : GameEffects::Effects::PlayerEffect(bindings) {}
+    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x2434c80
 PlayerDiscoverHero::~PlayerDiscoverHero() = default;

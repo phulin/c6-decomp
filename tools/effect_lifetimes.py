@@ -21,7 +21,11 @@ TRACKED = "TooltippedTrackedValue"
 BASE = "BaseEffect"
 # First and second element type, then second vector offset in the XP2 layout.
 UNIT_PRODUCTION = "AdjustUnitProduction"
+SLOTS_EFFECT = "AdjustGovernmentSlots"
+TRADE_EFFECT = "AdjustPlayerInternationalTradeRouteYieldModifier"
 EFFECT_VECTORS = {
+    SLOTS_EFFECT: ("GovernmentSlotTypes", "int", 40),
+    TRADE_EFFECT: ("YieldTypes", "FixedPointT<8>", 32),
     UNIT_PRODUCTION: ("UnitTypes", "int", 32),
     "AdjustCityYieldChange": ("YieldTypes", "int", 32),
     "AdjustCityYieldModifier": ("YieldTypes", "int", 32),
@@ -149,13 +153,20 @@ def verify_native(native, records):
         if name in EFFECT_VECTORS:
             first, second, offset = EFFECT_VECTORS[name]
             def vector_type(t):
-                value = "int" if t == "int" else "GameCore::" + t
+                value = t if t in ("int", "FixedPointT<8>") else "GameCore::" + t
                 return f"Types::Vector<{value}, Types::LinearAlloc::Default<1, 0> >"
             members = [(m["offset"], m["type"]) for m in layout["members"] if "offset" in m]
-            scalar = [(32, "int")] if name == "AdjustBuildingProduction" else []
+            first_offset = 16 if name == SLOTS_EFFECT else 8
+            fields = [(first_offset, vector_type(first)), (offset, vector_type(second))]
+            if name == SLOTS_EFFECT:
+                fields.insert(0, (8, "GameCore::GovernmentTypes"))
+            if name == "AdjustBuildingProduction":
+                fields.insert(1, (32, "int"))
             base = "GameEffects::IModifierEffect" if name == UNIT_PRODUCTION else NS + "CityEffect"
-            require(len(layout["bases"]) == 1 and layout["bases"][0]["name"] == base and layout["size"] == offset + 24 and
-                    members == [(8, vector_type(first)), *scalar, (offset, vector_type(second))], name)
+            if name in (SLOTS_EFFECT, TRADE_EFFECT):
+                base = NS + "PlayerEffect"
+            require(len(layout["bases"]) == 1 and layout["bases"][0]["name"] == base and
+                    layout["size"] == offset + 24 and members == fields, name)
         cleanup[name] = complete_body(native, entries["D2"], layout, got) if "D2" in entries else []
         if name == TRACKED:
             require(name not in tables and "D0" not in entries, name)
@@ -257,8 +268,9 @@ def verify_host(records, cleanup, abstract):
     check_strings(code)
     # Diplomacy still has a separate host interface with the destructor first.
     # The native effect hierarchy places it after the eleven interface methods.
-    contexts = {code["end_DoNothing"][0][4:], code["end_AdjustCityGreenEnergyTourism"][0][4:]}
-    require(len(contexts) == 2 and all("13EffectAdapter" in d for d in contexts), "effect adapters")
+    contexts = {code["end_" + name][0][4:] for name in
+                ("DoNothing", "AdjustCityGreenEnergyTourism", "AdjustPlayerUnitDistrictPercent")}
+    require(len(contexts) == 3 and all("13EffectAdapter" in d for d in contexts), "effect adapters")
     require(code[code["end_" + BASE][0][4:]] == ("ret",), "native base owns no context")
     library = {"shared_ptr": "__shared_ptr", "Vector": "vector", "__vector_base": "vector",
                "BasicT": "basic_string", "basic_string": "basic_string", TRACKED: TRACKED}
@@ -294,6 +306,8 @@ def verify_host(records, cleanup, abstract):
             # Clang appends the requires-clause to the Vector destructor symbol.
             def vector_destructor(t):
                 element = "i" if t == "int" else f"N8GameCore{len(t)}{t}E"
+                if t == "FixedPointT<8>":
+                    element = "11FixedPointTILj8EE"
                 return f"_ZN5Types6VectorI{element}NS_11LinearAlloc7DefaultILj1ELj0EEEED2Ev"
             require(release == virtual and members == ["Vector", "Vector"] and
                     len(calls) == (2 if name == UNIT_PRODUCTION else 3) and
@@ -306,9 +320,13 @@ def verify_host(records, cleanup, abstract):
                                      *RESTORE, "jmp " + calls[1]), f"{name}: wrong member offsets")
                 continue
             require(calls[2] == symbol(NS + BASE, "D2"), f"{name}: wrong base cleanup")
-            require(body[5:9] == (f"add rdi,{offset:#x}", "call " + calls[0], "lea rdi,[rbx+0x8]", "call " + calls[1])
+            first_offset = 16 if name == SLOTS_EFFECT else 8
+            require(body[5:9] == (f"add rdi,{offset:#x}", "call " + calls[0],
+                                  f"lea rdi,[rbx+{first_offset:#x}]", "call " + calls[1])
                     and body[9:] == RESTORE + ("jmp " + calls[2],), f"{name}: wrong member offsets")
             continue
+        elif name == "AdjustDiplomaticActionPreference":
+            kinds.append(BASE)
         elif end[0][4:] in contexts:
             kinds = ["__shared_ptr", BASE]
         elif calls and calls[-1] in contexts:

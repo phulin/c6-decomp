@@ -12,7 +12,7 @@ const char* AdjustCultureBombConvertsCity::GetTypeName() { return "EFFECT_ADJUST
 void AdjustCultureBombConvertsCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2480300
-AdjustCultureBombConvertsCity::AdjustCultureBombConvertsCity(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
+AdjustCultureBombConvertsCity::AdjustCultureBombConvertsCity(Simulation::Modifiers::WorldBindings& bindings) : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x24317f0
 AdjustCultureBombConvertsCity::~AdjustCultureBombConvertsCity() = default;

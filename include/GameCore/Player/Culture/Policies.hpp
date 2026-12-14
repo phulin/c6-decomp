@@ -1,6 +1,8 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
+#include "Types/Vector.hpp"
 
 #include "GameCore/Definition/References.hpp"
 
@@ -254,13 +256,10 @@ struct PlayerPolicies;
 // Read-only, synchronous observer. ID is a policy, government, or none for SlotsBuilt.
 using Observer = std::function<void(const PlayerPolicies&, Signal, std::int32_t)>;
 
-// The effect argument processor supplies resolved indexes and signed Q8 values.
+// Resolved arguments for granting and replacing single slot types.
 struct SlotArguments {
     SlotType type = none, added = none, replaced = none;
     bool replaces_all = false;
-    GovernmentId government = none;
-    std::vector<SlotType> types{};
-    std::vector<std::int32_t> amounts_q8{};
 };
 
 struct SlotTarget {
@@ -303,19 +302,20 @@ public:
 };
 
 // Linux XP2 RVA 0x2437990 0x24379c0
-struct AdjustGovernmentSlots {
-    Simulation::Policies::GovernmentId government = Simulation::Policies::none;
-    std::vector<Simulation::Policies::SlotType> types;
-    std::vector<std::int32_t> amounts;
-    bool Initialize(const Simulation::Policies::SlotArguments&);
-    bool Apply(const Simulation::Policies::SlotTarget&) const;
-    bool Remove(const Simulation::Policies::SlotTarget&) const;
+struct AdjustGovernmentSlots : PlayerEffect {
+    AdjustGovernmentSlots();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f3b80
-    static void Construct();
+private:
+    GameCore::GovernmentTypes m_GovernmentType;
+    Types::Vector<GameCore::GovernmentSlotTypes, Types::LinearAlloc::Default<1, 0>> m_GovernmentSlotTypes;
+    Types::Vector<int, Types::LinearAlloc::Default<1, 0>> m_Amounts;
 };
 
 } // namespace GameEffects::Effects

@@ -1,9 +1,13 @@
 #include "GameCore/Player/Culture/Policies.hpp"
+#include "CityProductionFixture.hpp"
+#include "GameCore/Definition/GovernmentSlot.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 
 #include <algorithm>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <type_traits>
 
 namespace {
 
@@ -471,22 +475,64 @@ void GovernmentModifiers() {
     Check(p.modifiers[0].delta == std::numeric_limits<int>::min(), "wrap modifier addition");
     p.RemoveGovernmentTypeSlotModifier(c, 1, 4, true);
     Check(p.modifiers[0].delta == std::numeric_limits<int>::max(), "wrap modifier reversal");
-    GameEffects::Effects::AdjustGovernmentSlots effect;
+
+    using Effect = GameEffects::Effects::AdjustGovernmentSlots;
+    static_assert(sizeof(Effect) == 64 && std::is_base_of_v<GameEffects::Effects::PlayerEffect, Effect>);
+    auto world = std::make_unique<Simulation::Test::CityProductionFixture>();
+    auto& subject = world->game.players[0];
+    subject.id = 0;
+    auto object = std::make_shared<GameEffects::Objects::Player>(world->objects, &subject, 0, 0);
+    Effect fresh;
+    Check(fresh.Apply(&subject) && fresh.Remove(&subject) && world->roster.grants.policies.modifiers.empty(),
+          "empty slot vectors need no government argument");
+
+    auto& governments = const_cast<GameCore::Definition::GovernmentCollection&>(GameCore::Definitions::GetGovernmentDefinitions());
+    auto government = std::make_unique<GameCore::Definition::Government>();
+    government->SetGovernmentType("GOV");
+    government->SetCollectionIndex(0);
+    governments.push_back(std::move(government));
+    auto& slots = const_cast<GameCore::Definition::GovernmentSlotCollection&>(GameCore::Definitions::GetGovernmentSlotDefinitions());
+    for (auto index : {0, 2, 4}) {
+        auto row = std::make_unique<GameCore::Definition::GovernmentSlot>();
+        row->SetGovernmentSlotType(("S" + std::to_string(index)).c_str());
+        row->SetCollectionIndex(index);
+        slots.push_back(std::move(row));
+    }
+    world->definition->arguments = {{"GovernmentType", "GOV"}, {"GovernmentSlotType", "S4, unknown, S0, S2"},
+                                    {"Amount", "2.00390625, -0.00390625, 0.99609375"}};
+    GameEffects::Factories::EffectFactory<Effect> factory;
+    auto effect = factory.Create(world->params);
+    auto& starting = world->roster.grants.policies;
+    Check(effect && world->owner.use_count() == 2 && world->ref.use_count() == 2 &&
+          !effect->Apply(world->owner, 1) && !effect->Remove(world->owner, 1) &&
+          effect->Apply(object, 2) && starting.modifiers.size() == 2 && starting.modifiers[0].delta == 2 &&
+          starting.modifiers[1].delta == -1 && effect->Remove(object, 2) &&
+          starting.modifiers[0].delta == 0 && starting.modifiers[1].delta == 0,
+          "roster culture receives signed whole amounts before upkeep");
+
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+    Simulation::PlayerUpkeep upkeep{f.technologies, techs, world->roster.grants.treasury, f.culture, player, influence, resources};
+    world->roster.manager.upkeep = &upkeep;
+    upkeep.culture_turn.policies = &p;
+    Check(!effect->Apply(object, 3) && p.modifiers.size() == 1, "missing active context cannot change roster policies");
+    upkeep.culture_turn.context = &c;
     std::vector<int> sizes;
-    SlotTarget target{p, c, [&](const auto& state, Signal signal, int) {
+    upkeep.culture_turn.policy_signal = [&](const auto& state, Signal signal, int) {
         if (signal == Signal::SlotsBuilt) sizes.push_back(state.GetNumPolicySlots());
-    }};
-    Check(effect.Initialize({.government = 0, .types = {4, 0, 2}, .amounts_q8 = {513, -1, 255}})
-        && effect.amounts == std::vector<int>{2, -1, 0}, "Q8 amounts shift to signed whole values");
-    Check(effect.Apply(target) && sizes == std::vector<int>{3, 4, 3}
+    };
+    Check(effect->Apply(world->subject, 3) && sizes == std::vector<int>{3, 4, 3}
         && p.slots == std::vector<Slot>{{1}, {4}, {4}} && p.modifiers.size() == 3
-        && p.modifiers[1].delta == 2 && p.modifiers[2].delta == -1, "one rebuild per signed unit");
+        && p.modifiers[1].delta == 2 && p.modifiers[2].delta == -1, "one rebuild per signed unit via the city owner");
     sizes.clear();
-    Check(effect.Remove(target) && sizes == std::vector<int>{2, 1, 2}
+    Check(effect->Remove(object, 3) && sizes == std::vector<int>{2, 1, 2}
         && p.modifiers[1].delta == 0 && p.modifiers[2].delta == 0,
         "remove visits rows in original order");
-    Check(effect.Initialize({}) && effect.types.empty() && effect.amounts.empty()
-        && effect.Apply(target) && effect.Remove(target), "empty reinitialization");
+    sizes.clear();
+    world->definition->arguments.clear();
+    Check(effect->Initialize(world->params) && effect->Apply(object, 4) && effect->Remove(object, 4) &&
+          sizes.empty() && p.modifiers.size() == 3, "empty reinitialization");
+    world->roster.manager.upkeep = nullptr;
 }
 
 void BuildingLegacy() {
@@ -623,7 +669,5 @@ int main() {
 // XP2 test 0x227c150 GameSpeed::~GameSpeed
 
 // XP2 test 0x248dae0 AdjustGovernmentSlotType::AdjustGovernmentSlotType
-
-// XP2 test 0x25f3b80 AdjustGovernmentSlots::AdjustGovernmentSlots
 
 // XP2 test 0x25a2a30 ReplaceGovernmentSlotType::ReplaceGovernmentSlotType

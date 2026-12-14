@@ -5,14 +5,14 @@
 
 namespace GameEffects::Effects {
 
-class AdjustPlayerGainTilesEnRoute : public GameEffects::Effects::PlayerEffect {
+class AdjustPlayerGainTilesEnRoute : public Simulation::Modifiers::PlayerEffectAdapter {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     explicit AdjustPlayerGainTilesEnRoute(Simulation::Modifiers::WorldBindings& bindings);
     ~AdjustPlayerGainTilesEnRoute() override;
-    using GameEffects::Effects::PlayerEffect::Apply;
-    using GameEffects::Effects::PlayerEffect::Remove;
+    using Simulation::Modifiers::PlayerEffectAdapter::Apply;
+    using Simulation::Modifiers::PlayerEffectAdapter::Remove;
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Player& object) override;
     bool Remove(const Player& object) override;

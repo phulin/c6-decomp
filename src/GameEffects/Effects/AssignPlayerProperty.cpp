@@ -13,7 +13,7 @@ const char* AssignPlayerProperty::GetTypeName() { return "EFFECT_ASSIGN_PLAYER_P
 void AssignPlayerProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x24d01d0
-AssignPlayerProperty::AssignPlayerProperty(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
+AssignPlayerProperty::AssignPlayerProperty(Simulation::Modifiers::WorldBindings& bindings) : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x2433a50
 // Linux XP2 RVA 0x2433a80

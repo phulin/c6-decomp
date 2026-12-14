@@ -5,14 +5,14 @@
 
 namespace GameEffects::Effects {
 
-class AddUpgradeMilitaryFormationOnCityConquest : public GameEffects::Effects::PlayerEffect {
+class AddUpgradeMilitaryFormationOnCityConquest : public Simulation::Modifiers::PlayerEffectAdapter {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     explicit AddUpgradeMilitaryFormationOnCityConquest(Simulation::Modifiers::WorldBindings&);
     ~AddUpgradeMilitaryFormationOnCityConquest() override;
-    using GameEffects::Effects::PlayerEffect::Apply;
-    using GameEffects::Effects::PlayerEffect::Remove;
+    using Simulation::Modifiers::PlayerEffectAdapter::Apply;
+    using Simulation::Modifiers::PlayerEffectAdapter::Remove;
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Player&) override;
     bool Remove(const Player&) override;

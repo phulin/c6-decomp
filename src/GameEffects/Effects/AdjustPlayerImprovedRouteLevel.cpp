@@ -13,7 +13,7 @@ const char* AdjustPlayerImprovedRouteLevel::GetTypeName() { return "EFFECT_ADJUS
 void AdjustPlayerImprovedRouteLevel::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2496760
-AdjustPlayerImprovedRouteLevel::AdjustPlayerImprovedRouteLevel(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
+AdjustPlayerImprovedRouteLevel::AdjustPlayerImprovedRouteLevel(Simulation::Modifiers::WorldBindings& bindings) : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x2432100
 AdjustPlayerImprovedRouteLevel::~AdjustPlayerImprovedRouteLevel() = default;

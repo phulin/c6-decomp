@@ -50,6 +50,6 @@ bool AddBelief::SupportsRemove() const {
 AddBelief::~AddBelief() = default;
 
 // Linux XP2 RVA 0x2468a70
-AddBelief::AddBelief(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
+AddBelief::AddBelief(Simulation::Modifiers::WorldBindings& bindings) : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 } // namespace GameEffects::Effects

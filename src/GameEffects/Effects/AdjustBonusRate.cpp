@@ -12,7 +12,7 @@ void AdjustBonusRate::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2575710
 AdjustBonusRate::AdjustBonusRate(Simulation::Modifiers::WorldBindings& bindings)
-    : GameEffects::Effects::PlayerEffect(bindings) {}
+    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x2435910
 AdjustBonusRate::~AdjustBonusRate() = default;

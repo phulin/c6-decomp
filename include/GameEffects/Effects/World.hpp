@@ -3,6 +3,7 @@
 #include "XP2/Types.hpp"
 
 #include "GameEffects/Effects/Attachment.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 #include "GameCore/Map/IInstance.hpp"
 
 namespace GameCore::Definition { struct Building_XP2; }
@@ -40,6 +41,20 @@ struct WorldBindings {
 
     GameCore::Player::Instance* EditSubject(const GameCore::Player::Instance&) const;
     std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
+};
+
+// World effects still using simulator definitions borrow their services here.
+struct PlayerEffectAdapter : EffectAdapter<GameEffects::Effects::PlayerEffect> {
+    using Player = GameCore::Player::Instance;
+    explicit PlayerEffectAdapter(WorldBindings& data) : data_(data) {}
+    bool Apply(const Object& object) { return PlayerEffect::Apply(object, 0); }
+    bool Remove(const Object& object) { return PlayerEffect::Remove(object, 0); }
+    bool Apply(GameEffects::PlayerReference player) override { return player && Apply(*player); }
+    bool Remove(GameEffects::PlayerReference player) override { return player && Remove(*player); }
+    virtual bool Apply(const Player&) = 0;
+    virtual bool Remove(const Player&) = 0;
+protected:
+    WorldBindings& data_;
 };
 
 }
@@ -82,27 +97,11 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2434d00
-struct PlayerEffect : Simulation::Modifiers::ObjectEffectAdapter {
-    using Player = GameCore::Player::Instance;
-    explicit PlayerEffect(Simulation::Modifiers::WorldBindings& data) : data_(data) {}
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Remove(const Simulation::Modifiers::Object&) override;
-    virtual bool Apply(const Player&) = 0;
-    virtual bool Remove(const Player&);
-protected:
-    Simulation::Modifiers::WorldBindings& data_;
-
-public:
-    // XP2 declaration 0x2468a90
-    static void Construct();
-};
-
 // Linux XP2 RVA 0x24325b0
-struct AdjustPlayerUnitDistrictPercent final : PlayerEffect {
-    using PlayerEffect::PlayerEffect;
-    using PlayerEffect::Apply;
-    using PlayerEffect::Remove;
+struct AdjustPlayerUnitDistrictPercent final : Simulation::Modifiers::PlayerEffectAdapter {
+    using PlayerEffectAdapter::PlayerEffectAdapter;
+    using PlayerEffectAdapter::Apply;
+    using PlayerEffectAdapter::Remove;
     static std::string_view GetTypeName();
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Player&) override;
@@ -117,10 +116,10 @@ public:
 };
 
 // Linux XP2 RVA 0x2434c40
-struct PlayerAdjustYieldFromDelegations final : PlayerEffect {
-    using PlayerEffect::PlayerEffect;
-    using PlayerEffect::Apply;
-    using PlayerEffect::Remove;
+struct PlayerAdjustYieldFromDelegations final : Simulation::Modifiers::PlayerEffectAdapter {
+    using PlayerEffectAdapter::PlayerEffectAdapter;
+    using PlayerEffectAdapter::Apply;
+    using PlayerEffectAdapter::Remove;
     static std::string_view GetTypeName();
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Player&) override;
@@ -135,10 +134,10 @@ public:
 };
 
 // Linux XP2 RVA 0x2434c60
-struct PlayerAdjustYieldFromEmbassies final : PlayerEffect {
-    using PlayerEffect::PlayerEffect;
-    using PlayerEffect::Apply;
-    using PlayerEffect::Remove;
+struct PlayerAdjustYieldFromEmbassies final : Simulation::Modifiers::PlayerEffectAdapter {
+    using PlayerEffectAdapter::PlayerEffectAdapter;
+    using PlayerEffectAdapter::Apply;
+    using PlayerEffectAdapter::Remove;
     static std::string_view GetTypeName();
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Player&) override;
@@ -153,10 +152,10 @@ public:
 };
 
 // Linux XP2 RVA 0x2434300
-struct ExploreEntireMap final : PlayerEffect {
-    using PlayerEffect::PlayerEffect;
-    using PlayerEffect::Apply;
-    using PlayerEffect::Remove;
+struct ExploreEntireMap final : Simulation::Modifiers::PlayerEffectAdapter {
+    using PlayerEffectAdapter::PlayerEffectAdapter;
+    using PlayerEffectAdapter::Apply;
+    using PlayerEffectAdapter::Remove;
     static std::string_view GetTypeName();
     bool Apply(const Player&) override;
     bool Remove(const Player&) override;
@@ -169,11 +168,11 @@ public:
 };
 
 // Linux XP2 RVA 0x24372e0
-class AddSequesteredCarbon final : public PlayerEffect {
+class AddSequesteredCarbon final : public Simulation::Modifiers::PlayerEffectAdapter {
 public:
-    using PlayerEffect::PlayerEffect;
-    using PlayerEffect::Apply;
-    using PlayerEffect::Remove;
+    using PlayerEffectAdapter::PlayerEffectAdapter;
+    using PlayerEffectAdapter::Apply;
+    using PlayerEffectAdapter::Remove;
     static std::string_view GetTypeName();
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Player&) override;

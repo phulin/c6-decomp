@@ -4,6 +4,12 @@
 #include "GameCore/Definition/References.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/GovernmentSlot.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 
@@ -787,52 +793,85 @@ bool ReplaceGovernmentSlotType::Remove(const Simulation::Policies::SlotTarget& t
     return true;
 }
 
+// Linux XP2 RVA 0x25f3b80
+AdjustGovernmentSlots::AdjustGovernmentSlots() = default;
+
 // Linux XP2 RVA 0x23d0a50
-bool AdjustGovernmentSlots::Initialize(const Simulation::Policies::SlotArguments& args) {
-    government = args.government;
-    types = args.types;
-    amounts.clear();
-    for (auto q8 : args.amounts_q8) amounts.push_back(q8 >> 8);
+bool AdjustGovernmentSlots::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_GovernmentType = GameCore::GovernmentTypes(
+        args.GetDefinitionIndex("GovernmentType", GameCore::Definitions::GetGovernmentDefinitions(), UINT32_MAX));
+    ArgumentProcessor::ArgumentIndexList slots;
+    const auto end = args.GetDefinitionIndices("GovernmentSlotType", GameCore::Definitions::GetGovernmentSlotDefinitions(), slots);
+    m_GovernmentSlotTypes.clear();
+    m_GovernmentSlotTypes.reserve(slots.size());
+    for (auto it = slots.begin(); it != end; ++it)
+        m_GovernmentSlotTypes.push_back(GameCore::GovernmentSlotTypes(*it));
+
+    std::array<int, 32> amounts;
+    const auto last = args.GetNumericValues("Amount", amounts);
+    m_Amounts.clear();
+    m_Amounts.reserve(amounts.size());
+    for (auto it = amounts.begin(); it != last; ++it)
+        m_Amounts.push_back(GameCore::FixedPoint::AsInt(*it));
     return true;
 }
 
 } // namespace GameEffects::Effects
 
 namespace Simulation::Policies {
-
 namespace {
 
-template<class Change>
-void ForEachSlotChange(const GameEffects::Effects::AdjustGovernmentSlots& effect, Change change) {
-    for (std::size_t i = 0; i < effect.types.size(); ++i) {
-        const auto amount = effect.amounts.at(i);
-        if (amount == std::numeric_limits<std::int32_t>::min()) continue;
-        for (auto count = amount > 0 ? amount : -amount; count > 0; --count) {
-            change(effect.types[i], amount > 0);
+// Policy state is split from Culture in the simulator. Resolve it for the
+// subject at dispatch time, including starting grants before turn upkeep.
+bool ChangeGovernmentSlots(GameCore::Player::Instance& player, const GameCore::GovernmentTypes& government,
+                           std::span<const GameCore::GovernmentSlotTypes> slots, std::span<const int> amounts,
+                           decltype(&PlayerPolicies::SetGovernmentTypeSlotModifier) change) {
+    auto* culture = player.EditCulture();
+    if (slots.empty()) return true;
+    if (!culture) return false;
+    auto apply = [&](const SlotTarget& target) {
+        for (std::size_t i = 0; i < slots.size(); ++i) {
+            if (i >= amounts.size()) throw std::out_of_range("missing government slot amount");
+            const auto type = static_cast<int>(slots[i]);
+            const auto amount = amounts[i];
+            for (auto count = amount > 0 ? amount : -amount; count > 0; --count)
+                (target.policies.*change)(target.context, static_cast<int>(government), type, amount > 0,
+                                          target.observe, target.report);
         }
+        return true;
+    };
+    if (auto* upkeep = player.active_upkeep(); upkeep && upkeep->culture_turn.policies) {
+        const auto& turn = upkeep->culture_turn;
+        if (!turn.context || &turn.context->player != culture) return false;
+        return apply({*turn.policies, *turn.context, turn.policy_signal, turn.report});
     }
+    auto* grants = player.roster ? &player.roster->player.world.cities.grants : player.game ? player.game->grants : nullptr;
+    if (!grants) return false;
+    const auto owner = player.roster ? player.roster->player.owner : player.GetID();
+    auto row = grants->players.find(owner);
+    if (row == grants->players.end() || &row->second.culture != culture) return false;
+    auto& state = row->second;
+    const Context context{grants->policies, grants->civics, *culture, grants->techs, state.techs,
+                          grants->game.GetCurrentGameTurn(), grants->ConfiguredEra(), player.era};
+    return apply({state.policies, context, state.policy_observer});
 }
 
-}  // namespace
-
-}
+} // namespace
+} // namespace Simulation::Policies
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d0bf0
-bool AdjustGovernmentSlots::Apply(const Simulation::Policies::SlotTarget& t) const {
-    Simulation::Policies::ForEachSlotChange(*this, [&](Simulation::Policies::SlotType type, bool add) {
-        t.policies.SetGovernmentTypeSlotModifier(t.context, government, type, add, t.observe, t.report);
-    });
-    return true;
+bool AdjustGovernmentSlots::Apply(PlayerReference player) {
+    return Simulation::Policies::ChangeGovernmentSlots(*player, m_GovernmentType, m_GovernmentSlotTypes, m_Amounts,
+        &Simulation::Policies::PlayerPolicies::SetGovernmentTypeSlotModifier);
 }
 
 // Linux XP2 RVA 0x23d0cb0
-bool AdjustGovernmentSlots::Remove(const Simulation::Policies::SlotTarget& t) const {
-    Simulation::Policies::ForEachSlotChange(*this, [&](Simulation::Policies::SlotType type, bool add) {
-        t.policies.RemoveGovernmentTypeSlotModifier(t.context, government, type, add, t.observe, t.report);
-    });
-    return true;
+bool AdjustGovernmentSlots::Remove(PlayerReference player) {
+    return Simulation::Policies::ChangeGovernmentSlots(*player, m_GovernmentType, m_GovernmentSlotTypes, m_Amounts,
+        &Simulation::Policies::PlayerPolicies::RemoveGovernmentTypeSlotModifier);
 }
 
 } // namespace GameEffects::Effects
@@ -1200,39 +1239,6 @@ const char* AdjustGovernmentSlots::GetTypeName() { return "EFFECT_ADJUST_GOVERNM
 
 // Linux XP2 RVA 0x23d0a40
 void AdjustGovernmentSlots::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25f3b80
-void AdjustGovernmentSlots::Construct() {
-    /* XP2 assembly
-    0x25f3b80: push   r15
-    0x25f3b82: push   r14
-    0x25f3b84: push   rbx
-    0x25f3b85: mov    rbx,rdi
-    0x25f3b88: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25f3b8d: mov    rax,QWORD PTR [rip+0x151623c]        # 3b09dd0 <vtable for GameEffects::Effects::AdjustGovernmentSlots+0xb01e8>
-    0x25f3b94: add    rax,0x10
-    0x25f3b98: mov    QWORD PTR [rbx],rax
-    0x25f3b9b: lea    r14,[rbx+0x10]
-    0x25f3b9f: mov    rdi,r14
-    0x25f3ba2: call   1f3d870 <Types::Vector<GameCore::GovernmentSlotTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x25f3ba7: lea    rdi,[rbx+0x28]
-    0x25f3bab: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x25f3bb0: pop    rbx
-    0x25f3bb1: pop    r14
-    0x25f3bb3: pop    r15
-    0x25f3bb5: ret
-    0x25f3bb6: mov    r15,rax
-    0x25f3bb9: mov    rdi,r14
-    0x25f3bbc: call   1e46020 <Types::Vector<GameCore::GovernmentSlotTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x25f3bc1: jmp    25f3bc6
-    0x25f3bc3: mov    r15,rax
-    0x25f3bc6: mov    rdi,rbx
-    0x25f3bc9: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x25f3bce: mov    rdi,r15
-    0x25f3bd1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x25f3b80);
-}
 
 // Linux XP2 RVA 0x23aeda0
 const char* ReplaceGovernmentSlotType::GetTypeName() { return "EFFECT_REPLACE_PLAYER_GOVERNMENT_SLOT_TYPE"; }

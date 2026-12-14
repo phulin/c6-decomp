@@ -13,7 +13,7 @@ void AdjustUnitEnableWallAttackWholeGame::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2611dc0
 AdjustUnitEnableWallAttackWholeGame::AdjustUnitEnableWallAttackWholeGame(Simulation::Modifiers::WorldBindings& bindings)
-    : GameEffects::Effects::PlayerEffect(bindings) {}
+    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x2438530
 AdjustUnitEnableWallAttackWholeGame::~AdjustUnitEnableWallAttackWholeGame() = default;

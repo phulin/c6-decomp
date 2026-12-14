@@ -58,7 +58,7 @@ GameCore::Game::Archaeology* ArchaeologyFromObject(const Object& object) {
     return game && game->components ? Components::GameArchaeologyComponent::Edit(*game->components) : nullptr;
 }
 
-const GameCore::Player::Instance* PlayerFromObject(const Object& object) {
+GameEffects::PlayerReference PlayerFromObject(const GameEffects::ModifierObjectReference& object) {
     auto* interface = object ? dynamic_cast<Events::PlayerInterface*>(object.get()) : nullptr;
     return interface ? interface->EditPlayer() : nullptr;
 }
@@ -207,20 +207,23 @@ bool TriggerGameMechanic::Remove(Game&) { return false; }
 // Linux XP2 RVA 0x2371bd0
 bool TriggerGameMechanic::SupportsRemove() const { return false; }
 
+// Linux XP2 RVA 0x2468a90
+PlayerEffect::PlayerEffect() = default;
+
 // Linux XP2 RVA 0x2370dc0
-bool PlayerEffect::Apply(const Simulation::Modifiers::Object& object) {
-    const auto* player = Simulation::Modifiers::PlayerFromObject(object);
-    return player && Apply(*player);
+bool PlayerEffect::Apply(const ModifierObjectReference& object, int) {
+    auto* player = Simulation::Modifiers::PlayerFromObject(object);
+    return player && Apply(player);
 }
 
 // Linux XP2 RVA 0x2370e00
-bool PlayerEffect::Remove(const Simulation::Modifiers::Object& object) {
-    const auto* player = Simulation::Modifiers::PlayerFromObject(object);
-    return player && Remove(*player);
+bool PlayerEffect::Remove(const ModifierObjectReference& object, int) {
+    auto* player = Simulation::Modifiers::PlayerFromObject(object);
+    return player && Remove(player);
 }
 
 // Linux XP2 RVA 0x2370e40
-bool PlayerEffect::Remove(const Player&) { return false; }
+bool PlayerEffect::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x2351da0
 std::string_view AdjustPlayerUnitDistrictPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_UNIT_DISTRICT_PERCENT"; }
@@ -528,21 +531,6 @@ void PlayerAdjustYieldFromEmbassies::Construct() {
     0x24f7c08: ret
     */
     ::xp2::unimplemented(0x24f7bf0);
-}
-
-// XP2 pending 0x2468a90
-void PlayerEffect::Construct() {
-    /* XP2 assembly
-    0x2468a90: push   rbx
-    0x2468a91: mov    rbx,rdi
-    0x2468a94: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x2468a99: mov    rax,QWORD PTR [rip+0x16b4048]        # 3b1cae8 <vtable for GameEffects::Effects::PlayerEffect+0xd24b0>
-    0x2468aa0: add    rax,0x10
-    0x2468aa4: mov    QWORD PTR [rbx],rax
-    0x2468aa7: pop    rbx
-    0x2468aa8: ret
-    */
-    ::xp2::unimplemented(0x2468a90);
 }
 
 // Linux XP2 RVA 0x2371a70

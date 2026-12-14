@@ -38,9 +38,9 @@ rva	implementation	test	status	limits
 0x23496d0	GameEffects::Effects::AdjustCityYieldPerMajorTradePartner::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	Resolved effect arguments.
 0x2349790	GameEffects::Effects::AdjustCityYieldPerMajorTradePartner::Apply	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x23497e0	GameEffects::Effects::AdjustCityYieldPerMajorTradePartner::Remove	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
-0x234ecd0	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier::Initialize	tests/GameEffects/Effects/Trade.cpp percentages	implemented	Resolved effect arguments.
-0x234ee10	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier::Apply	tests/GameEffects/Effects/Trade.cpp percentages	implemented	-
-0x234eef0	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier::Remove	tests/GameEffects/Effects/Trade.cpp percentages	implemented	-
+0x234ecd0	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier::Initialize	tests/GameEffects/Effects/Trade.cpp percentages	implemented	ArgumentProcessor reads YieldType and Amount independently, up to 32 entries each. Retains fractional Q8 values.
+0x234ee10	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier::Apply	tests/GameEffects/Effects/Trade.cpp percentages	implemented	EditTrade for each paired yield and amount. Unbound trade state returns false in the simulator. The trade component takes raw Q8.
+0x234eef0	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier::Remove	tests/GameEffects/Effects/Trade.cpp percentages	implemented	EditTrade for each paired yield and amount. Unbound trade state returns false in the simulator. The trade component takes raw Q8.
 0x234eff0	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Initialize	tests/GameEffects/Effects/Trade.cpp plot_bonuses	implemented	Resolved effect arguments.
 0x234f0e0	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Apply	tests/GameEffects/Effects/Trade.cpp plot_bonuses	implemented	-
 0x234f130	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Remove	tests/GameEffects/Effects/Trade.cpp plot_bonuses	implemented	-
@@ -123,3 +123,4 @@ rva	implementation	test	status	limits
 0x234c870	GameEffects::Effects::AdjustFreeTechBoostFirstTradingPostEachCiv::Apply	tests/GameCore/Player/Trade.cpp post_boosts	implemented	-
 0x234c890	GameEffects::Effects::AdjustFreeTechBoostFirstTradingPostEachCiv::Remove	tests/GameCore/Player/Trade.cpp post_boosts	implemented	-
 0x234c8b0	GameEffects::Effects::AdjustFreeTechBoostFirstTradingPostEachCiv::SupportsRemove	tests/GameCore/Player/Trade.cpp post_boosts	implemented	-
+0x2496d20	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier::AdjustPlayerInternationalTradeRouteYieldModifier	tests/GameEffects/Effects/Trade.cpp percentages	implemented	PlayerEffect followed by yield and fixed-point amount vectors at +0x8 and +0x20. Host allocation and C++ unwinding.

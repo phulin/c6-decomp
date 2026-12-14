@@ -645,11 +645,11 @@ struct StartingGrants {
     GameCore::Unit::Instance* InitUnit(Id owner, Id type, PlotCoord location);
     GameCore::Unit::Instance* InitUnitByName(Id owner, const char* name, PlotCoord location);
     void InitializeStartingState(Id owner);
+    [[nodiscard]] Id ConfiguredEra() const;
 
 private:
     friend struct GameCore::Unit::Instance;
     [[nodiscard]] const UnitType* Definition(Id index) const;
-    [[nodiscard]] Id ConfiguredEra() const;
     [[nodiscard]] bool Conflict(const GameCore::Unit::Instance&, PlotCoord, Id layer) const;
     void Signal(GrantStep step, Id owner, GameCore::Unit::Instance* unit = nullptr, Id value = -1);
 

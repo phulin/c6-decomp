@@ -1,9 +1,12 @@
 #include "GameEffects/Effects/Trade.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "CityProductionFixture.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <type_traits>
 
 namespace {
 using namespace Simulation::TradeEffects;
@@ -284,17 +287,56 @@ void percentages() {
               p.GetDestinationYieldModifier(gold) == 256, "floor percentage before signed division");
     }
 
-    GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier international;
-    check(international.Initialize({gold, -1, gold, 0, 1}, {199, 3000, 199, -399}) &&
-          international.Apply(p) && p.GetInternationalYieldModifier(gold) == 258 &&
-          p.GetInternationalYieldModifier(0) == 253 && p.GetInternationalYieldModifier(1) == 256 &&
-          international.Remove(p) && p.GetInternationalYieldModifier(gold) == 256 &&
-          p.GetInternationalYieldModifier(0) == 256, "divide each matching row before adding duplicates");
-    check(international.Initialize(std::vector<Int>(34, gold), std::vector<Int>(35, 100)) &&
-          international.yields.size() == 32 && international.amounts_q8.size() == 32 &&
-          international.Apply(p) && p.GetInternationalYieldModifier(gold) == 288 &&
-          international.Remove(p) && international.Initialize({}, {700}) && international.Apply(p) &&
-          p.GetInternationalYieldModifier(gold) == 256, "two independent 32-entry lists and reset");
+    using Effect = GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier;
+    static_assert(sizeof(Effect) == 56 && std::is_base_of_v<GameEffects::Effects::PlayerEffect, Effect>);
+    Simulation::Test::CityProductionFixture f;
+    auto& subject = f.game.players[0];
+    subject.id = 0;
+    auto object = std::make_shared<GameEffects::Objects::Player>(f.objects, &subject, 0, 0);
+    Effect fresh;
+    check(fresh.Apply(&subject) && fresh.Remove(&subject), "empty trade effects need no trade manager");
+    auto& yields = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
+    for (auto index : {gold, 0, 1}) {
+        auto row = std::make_unique<GameCore::Definition::Yield>();
+        row->SetYieldType(("Y" + std::to_string(index)).c_str());
+        row->SetCollectionIndex(index);
+        yields.push_back(std::move(row));
+    }
+    f.definition->arguments = {{"YieldType", "Y2, unknown, Y2, Y0, Y1"}, {"Amount", "0.77734375, 0.77734375, -1.55859375"}};
+    GameEffects::Factories::EffectFactory<Effect> factory;
+    auto international = factory.Create(f.params);
+    check(international && f.owner.use_count() == 2 && f.ref.use_count() == 2 &&
+          !international->Apply(f.owner, 9) && !international->Remove(f.owner, 9) &&
+          !international->Apply(object, 9) && !international->Remove(object, 9),
+          "missing player interface or unbound trade cannot apply a populated effect");
+
+    auto& owner = f.roster.grants;
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+    Simulation::PlayerUpkeep upkeep{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, resources};
+    GameCore::Trade::Manager manager{f.map};
+    f.roster.manager.upkeep = &upkeep;
+    upkeep.trade.emplace(manager, 0);
+    check(!international->Apply(object, 9) && manager.players.empty(), "trade lookup does not create a player");
+    auto& target = manager.players[0];
+    check(international->Apply(object, 9) && target.GetInternationalYieldModifier(gold) == 258 &&
+          target.GetInternationalYieldModifier(0) == 253 && target.GetInternationalYieldModifier(1) == 256 &&
+          international->Remove(f.subject, 9) && target.GetInternationalYieldModifier(gold) == 256 &&
+          target.GetInternationalYieldModifier(0) == 256, "divide duplicates separately and skip unmatched yields");
+
+    std::string types, amounts;
+    for (int i = 0; i < 34; ++i) {
+        types += "Y2,";
+        amounts += "0.390625,";
+    }
+    f.definition->arguments = {{"YieldType", types}, {"Amount", amounts}};
+    check(international->Initialize(f.params) && international->Apply(object, 9) &&
+          target.GetInternationalYieldModifier(gold) == 288 && international->Remove(object, 9),
+          "lists truncate at 32 entries");
+    f.definition->arguments = {{"Amount", "7"}};
+    check(international->Initialize(f.params) && international->Apply(object, 9) &&
+          target.GetInternationalYieldModifier(gold) == 256, "empty yield reinitialization");
+    f.roster.manager.upkeep = nullptr;
 }
 
 void live_yields() {
@@ -388,8 +430,6 @@ int main() {
 // XP2 test 0x248afc0 AdjustFreeCivicBoostFirstTradingPostEachCiv::AdjustFreeCivicBoostFirstTradingPostEachCiv
 
 // XP2 test 0x248ba80 AdjustFreeTechBoostFirstTradingPostEachCiv::AdjustFreeTechBoostFirstTradingPostEachCiv
-
-// XP2 test 0x2496d20 AdjustPlayerInternationalTradeRouteYieldModifier::AdjustPlayerInternationalTradeRouteYieldModifier
 
 // XP2 test 0x24972c0 AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity
 

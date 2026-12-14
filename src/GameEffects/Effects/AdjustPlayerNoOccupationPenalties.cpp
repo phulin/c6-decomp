@@ -42,6 +42,6 @@ AdjustPlayerNoOccupationPenalties::~AdjustPlayerNoOccupationPenalties() = defaul
 
 // Linux XP2 RVA 0x2498da0
 AdjustPlayerNoOccupationPenalties::AdjustPlayerNoOccupationPenalties(Simulation::Modifiers::WorldBindings& bindings)
-    : GameEffects::Effects::PlayerEffect(bindings) {}
+    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 } // namespace GameEffects::Effects

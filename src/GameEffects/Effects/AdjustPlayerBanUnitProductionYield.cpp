@@ -21,7 +21,7 @@ void AdjustPlayerBanUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo& info
 
 // Linux XP2 RVA 0x25fc450
 AdjustPlayerBanUnitProductionYield::AdjustPlayerBanUnitProductionYield(Simulation::Modifiers::WorldBindings& bindings)
-    : GameEffects::Effects::PlayerEffect(bindings) {}
+    : Simulation::Modifiers::PlayerEffectAdapter(bindings) {}
 
 // Linux XP2 RVA 0x2437ce0
 AdjustPlayerBanUnitProductionYield::~AdjustPlayerBanUnitProductionYield() = default;

@@ -4,6 +4,9 @@
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 
 #include <algorithm>
 
@@ -942,30 +945,47 @@ bool AdjustPlayerTradeRouteYieldModifier::Remove(GameCore::Player::Trade& target
     return true;
 }
 
+// Linux XP2 RVA 0x2496d20
+AdjustPlayerInternationalTradeRouteYieldModifier::AdjustPlayerInternationalTradeRouteYieldModifier() = default;
+
 // Linux XP2 RVA 0x234ecd0
-bool AdjustPlayerInternationalTradeRouteYieldModifier::Initialize(
-    const std::vector<Simulation::TradeEffects::Int>& definitions, const std::vector<Simulation::TradeEffects::Int>& values_q8) {
-    const auto copy = [](auto& to, const auto& from) {
-        to.reserve(32);
-        to.assign(from.begin(), from.begin() + std::min<std::size_t>(32, from.size()));
-    };
-    copy(yields, definitions);
-    copy(amounts_q8, values_q8);
+bool AdjustPlayerInternationalTradeRouteYieldModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    ArgumentProcessor::ArgumentIndexList yields;
+    const auto end = args.GetDefinitionIndices("YieldType", GameCore::Definitions::GetYieldDefinitions(), yields);
+    m_Yields.clear();
+    m_Yields.reserve(yields.size());
+    for (auto it = yields.begin(); it != end; ++it)
+        m_Yields.push_back(GameCore::YieldTypes(*it));
+
+    std::array<int, 32> amounts;
+    const auto last = args.GetNumericValues("Amount", amounts);
+    m_Amounts.clear();
+    m_Amounts.reserve(amounts.size());
+    for (auto it = amounts.begin(); it != last; ++it)
+        m_Amounts.push_back(GameCore::FixedPoint::FromRaw(*it));
     return true;
 }
 
 // Linux XP2 RVA 0x234ee10
-bool AdjustPlayerInternationalTradeRouteYieldModifier::Apply(GameCore::Player::Trade& target) const {
-    for (std::size_t i = 0; i < yields.size(); ++i) {
-        if (i < amounts_q8.size()) target.ChangeInternationalYieldModifier(yields[i], amounts_q8[i] / 100);
+bool AdjustPlayerInternationalTradeRouteYieldModifier::Apply(PlayerReference player) {
+    for (std::size_t i = 0; i < m_Yields.size(); ++i) {
+        if (i >= m_Amounts.size()) continue;
+        auto* trade = player->EditTrade();
+        if (!trade) return false;
+        trade->ChangeInternationalYieldModifier(static_cast<int>(m_Yields[i]), m_Amounts[i].GetRaw() / 100);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x234eef0
-bool AdjustPlayerInternationalTradeRouteYieldModifier::Remove(GameCore::Player::Trade& target) const {
-    for (std::size_t i = 0; i < yields.size(); ++i) {
-        if (i < amounts_q8.size()) target.ChangeInternationalYieldModifier(yields[i], Simulation::TradeEffects::negative(amounts_q8[i]) / 100);
+bool AdjustPlayerInternationalTradeRouteYieldModifier::Remove(PlayerReference player) {
+    for (std::size_t i = 0; i < m_Yields.size(); ++i) {
+        if (i >= m_Amounts.size()) continue;
+        auto* trade = player->EditTrade();
+        if (!trade) return false;
+        trade->ChangeInternationalYieldModifier(static_cast<int>(m_Yields[i]),
+            Simulation::TradeEffects::negative(m_Amounts[i].GetRaw()) / 100);
     }
     return true;
 }
@@ -1321,39 +1341,6 @@ const char* AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeName() { re
 
 // Linux XP2 RVA 0x234ecc0
 void AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2496d20
-void AdjustPlayerInternationalTradeRouteYieldModifier::Construct() {
-    /* XP2 assembly
-    0x2496d20: push   r15
-    0x2496d22: push   r14
-    0x2496d24: push   rbx
-    0x2496d25: mov    rbx,rdi
-    0x2496d28: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2496d2d: mov    rax,QWORD PTR [rip+0x166ffbc]        # 3b06cf0 <vtable for GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier+0xc7eb8>
-    0x2496d34: add    rax,0x10
-    0x2496d38: mov    QWORD PTR [rbx],rax
-    0x2496d3b: lea    r14,[rbx+0x8]
-    0x2496d3f: mov    rdi,r14
-    0x2496d42: call   1e41870 <Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2496d47: lea    rdi,[rbx+0x20]
-    0x2496d4b: call   1eb6ee0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2496d50: pop    rbx
-    0x2496d51: pop    r14
-    0x2496d53: pop    r15
-    0x2496d55: ret
-    0x2496d56: mov    r15,rax
-    0x2496d59: mov    rdi,r14
-    0x2496d5c: call   1fb8918 <Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2496d61: jmp    2496d66
-    0x2496d63: mov    r15,rax
-    0x2496d66: mov    rdi,rbx
-    0x2496d69: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2496d6e: mov    rdi,r15
-    0x2496d71: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2496d20);
-}
 
 // Linux XP2 RVA 0x234efd0
 const char* AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::GetTypeName() { return "EFFECT_ADJUST_PLAYER_INTERNATIONAL_TRADE_ROUTE_YIELD_PER_IMPROVEMENT_IN_ORIGIN_CITY"; }
