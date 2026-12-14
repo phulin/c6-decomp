@@ -75,19 +75,6 @@ const char* AdjustUnitFlankingBonusModifier::GetTypeName() { return "EFFECT_ADJU
 // Linux XP2 RVA 0x2357760
 void AdjustUnitFlankingBonusModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432f90
-void AdjustUnitFlankingBonusModifier::Destruct() {
-    /* XP2 assembly
-    0x2432f90: push   rbx
-    0x2432f91: mov    rbx,rdi
-    0x2432f94: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432f99: mov    rdi,rbx
-    0x2432f9c: pop    rbx
-    0x2432f9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432f90);
-}
-
 // XP2 pending 0x24b9270
 void AdjustUnitFlankingBonusModifier::Construct() {
     /* XP2 assembly
@@ -112,19 +99,6 @@ const char* AdjustUnitSupportBonusModifier::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x235b860
 void AdjustUnitSupportBonusModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2433750
-void AdjustUnitSupportBonusModifier::Destruct() {
-    /* XP2 assembly
-    0x2433750: push   rbx
-    0x2433751: mov    rbx,rdi
-    0x2433754: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433759: mov    rdi,rbx
-    0x243375c: pop    rbx
-    0x243375d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433750);
-}
 
 // XP2 pending 0x24ca070
 void AdjustUnitSupportBonusModifier::Construct() {

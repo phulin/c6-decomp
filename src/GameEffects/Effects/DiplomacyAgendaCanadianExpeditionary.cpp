@@ -229,19 +229,6 @@ bool DiplomacyAgendaCanadianExpeditionary::Remove(const GameEffects::PlayerRefer
     xp2::unimplemented(0x23da5b0);
 }
 
-// XP2 pending 0x24388d0
-DiplomacyAgendaCanadianExpeditionary::~DiplomacyAgendaCanadianExpeditionary() {
-    /* XP2 assembly
-    0x24388d0: push   rbx
-    0x24388d1: mov    rbx,rdi
-    0x24388d4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x24388d9: mov    rdi,rbx
-    0x24388dc: pop    rbx
-    0x24388dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x24388d0);
-}
-
 // XP2 pending 0x24388f0
 const char * DiplomacyAgendaCanadianExpeditionary::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

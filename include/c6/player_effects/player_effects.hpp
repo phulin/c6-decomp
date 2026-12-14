@@ -29,6 +29,7 @@ struct Arguments {
 [[nodiscard]] Id NameToResourceUsageType(Hash hash);
 [[nodiscard]] Id AsInt(Id amount_q8);
 
+// Linux XP2 RVA 0x2431c30
 struct AdjustFeaturePrereq {
     Id civic = -1, feature = -1;
     bool Initialize(const modifiers::ArgumentProcessor&, std::span<const std::string> features,
@@ -40,12 +41,11 @@ struct AdjustFeaturePrereq {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431c30
-    void Destruct();
     // XP2 declaration 0x2489a40
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434ba0
 struct PlayerAdjustFeatureRequiredForSpecialtyDistricts {
     Id feature = -1;
     bool Initialize(const modifiers::ArgumentProcessor&, std::span<const std::string> features);
@@ -55,12 +55,11 @@ struct PlayerAdjustFeatureRequiredForSpecialtyDistricts {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434ba0
-    void Destruct();
     // XP2 declaration 0x24f5bd0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434c00
 struct PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity {
     bool Initialize(const modifiers::ArgumentProcessor&);
     bool Apply(PlayerDistrictProduction&) const;
@@ -69,12 +68,11 @@ struct PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434c00
-    void Destruct();
     // XP2 declaration 0x24f6bd0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432020
 struct AdjustPlayerEmbarkUnitPass {
     Id unit = -1;
     bool Initialize(const modifiers::ArgumentProcessor&, const movement::Placement&);
@@ -84,12 +82,11 @@ struct AdjustPlayerEmbarkUnitPass {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432020
-    void Destruct();
     // XP2 declaration 0x2494180
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431860
 struct AdjustDistrictAirSlots {
     Id amount = 0;
     bool Initialize(const Arguments&);
@@ -99,12 +96,11 @@ struct AdjustDistrictAirSlots {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431860
-    void Destruct();
     // XP2 declaration 0x2480e30
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434350
 struct GrantAirSlots {
     Id amount = 0;
     bool Initialize(const Arguments&);
@@ -114,12 +110,11 @@ struct GrantAirSlots {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434350
-    void Destruct();
     // XP2 declaration 0x24e1f00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438850
 struct CityRecommissionReactor {
     bool Initialize() const;
     bool Apply(const found_city::Record&, world::Fallout&) const;
@@ -128,12 +123,11 @@ struct CityRecommissionReactor {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438850
-    void Destruct();
     // XP2 declaration 0x2618430
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437f40
 struct AdjustPlayerRandomEventsAvoided {
     Id event = -1;
     bool Initialize(const Arguments&);
@@ -143,12 +137,11 @@ struct AdjustPlayerRandomEventsAvoided {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437f40
-    void Destruct();
     // XP2 declaration 0x26025d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24380c0
 struct AdjustPlayerTerrainWorkImpassableModifier {
     bool ignore = false;
     Id terrain = -1;
@@ -159,12 +152,11 @@ struct AdjustPlayerTerrainWorkImpassableModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24380c0
-    void Destruct();
     // XP2 declaration 0x2606700
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438220
 struct AdjustRandomEventNoUnitDamage {
     Id event = -1;
     bool enabled = false;
@@ -175,12 +167,11 @@ struct AdjustRandomEventNoUnitDamage {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438220
-    void Destruct();
     // XP2 declaration 0x260a220
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438200
 struct AdjustRandomEventModifiedDamageOpposingPlayer {
     Id event = -1, amount = 0;
     bool Initialize(const Arguments&);
@@ -190,12 +181,11 @@ struct AdjustRandomEventModifiedDamageOpposingPlayer {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438200
-    void Destruct();
     // XP2 declaration 0x2609cc0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437530
 struct AdjustCO2GenerationReduction {
     Id amount = 0, usage = -1;
     bool Initialize(const Arguments&);
@@ -205,8 +195,6 @@ struct AdjustCO2GenerationReduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437530
-    void Destruct();
     // XP2 declaration 0x25e7f40
     static void Construct();
 };

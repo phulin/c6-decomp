@@ -367,65 +367,44 @@ int main() {
     }
 }
 
-// XP2 test 0x24375b0 AdjustCityExtraAccumulate::~AdjustCityExtraAccumulate
 // XP2 test 0x25e94c0 AdjustCityExtraAccumulate::AdjustCityExtraAccumulate
 
-// XP2 test 0x24375d0 AdjustCityExtraAccumulateForStrategicDiversity::~AdjustCityExtraAccumulateForStrategicDiversity
 // XP2 test 0x25e9a20 AdjustCityExtraAccumulateForStrategicDiversity::AdjustCityExtraAccumulateForStrategicDiversity
 
-// XP2 test 0x24375f0 AdjustCityExtraAccumulateSpecificResource::~AdjustCityExtraAccumulateSpecificResource
 // XP2 test 0x25e9f80 AdjustCityExtraAccumulateSpecificResource::AdjustCityExtraAccumulateSpecificResource
 
-// XP2 test 0x2437610 AdjustCityExtraAmenityForLuxuryDiversity::~AdjustCityExtraAmenityForLuxuryDiversity
 // XP2 test 0x25ea4e0 AdjustCityExtraAmenityForLuxuryDiversity::AdjustCityExtraAmenityForLuxuryDiversity
 
-// XP2 test 0x2435c30 AdjustCityResourceHarvestBonus::~AdjustCityResourceHarvestBonus
 // XP2 test 0x257ddb0 AdjustCityResourceHarvestBonus::AdjustCityResourceHarvestBonus
 
-// XP2 test 0x24378d0 AdjustExtraAccumaltionTerrainModifier::~AdjustExtraAccumaltionTerrainModifier
 // XP2 test 0x25f1ae0 AdjustExtraAccumaltionTerrainModifier::AdjustExtraAccumaltionTerrainModifier
 
-// XP2 test 0x2437cc0 AdjustPlayerBanResource::~AdjustPlayerBanResource
 // XP2 test 0x25fbef0 AdjustPlayerBanResource::AdjustPlayerBanResource
 
-// XP2 test 0x24320a0 AdjustPlayerFreeResourceImport::~AdjustPlayerFreeResourceImport
 // XP2 test 0x2495700 AdjustPlayerFreeResourceImport::AdjustPlayerFreeResourceImport
 
-// XP2 test 0x2437e40 AdjustPlayerFreeResourceImportExtraction::~AdjustPlayerFreeResourceImportExtraction
 // XP2 test 0x25ffad0 AdjustPlayerFreeResourceImportExtraction::AdjustPlayerFreeResourceImportExtraction
 
-// XP2 test 0x24320c0 AdjustPlayerFullAccessOneStrategic::~AdjustPlayerFullAccessOneStrategic
 // XP2 test 0x2495c60 AdjustPlayerFullAccessOneStrategic::AdjustPlayerFullAccessOneStrategic
 
-// XP2 test 0x2437ec0 AdjustPlayerNoCapResource::~AdjustPlayerNoCapResource
 // XP2 test 0x2601050 AdjustPlayerNoCapResource::AdjustPlayerNoCapResource
 
-// XP2 test 0x2432270 AdjustPlayerOwnedBonusResourceAmenities::~AdjustPlayerOwnedBonusResourceAmenities
 // XP2 test 0x2499dc0 AdjustPlayerOwnedBonusResourceAmenities::AdjustPlayerOwnedBonusResourceAmenities
 
-// XP2 test 0x2432290 AdjustPlayerOwnedLuxuryAmenities::~AdjustPlayerOwnedLuxuryAmenities
 // XP2 test 0x249a320 AdjustPlayerOwnedLuxuryAmenities::AdjustPlayerOwnedLuxuryAmenities
 
-// XP2 test 0x2437f20 AdjustPlayerPreventHarvestResource::~AdjustPlayerPreventHarvestResource
 // XP2 test 0x2602070 AdjustPlayerPreventHarvestResource::AdjustPlayerPreventHarvestResource
 
-// XP2 test 0x2437f60 AdjustPlayerResourceAccumulationModifier::~AdjustPlayerResourceAccumulationModifier
 // XP2 test 0x2602b60 AdjustPlayerResourceAccumulationModifier::AdjustPlayerResourceAccumulationModifier
 
-// XP2 test 0x2437f80 AdjustPlayerResourceStockpileCap::~AdjustPlayerResourceStockpileCap
 // XP2 test 0x26030c0 AdjustPlayerResourceStockpileCap::AdjustPlayerResourceStockpileCap
 
-// XP2 test 0x2438b60 GrantFreeResourceExtracted::~GrantFreeResourceExtracted
 // XP2 test 0x261ea60 GrantFreeResourceExtracted::GrantFreeResourceExtracted
 
-// XP2 test 0x24344f0 GrantFreeResourceFromUnitPlot::~GrantFreeResourceFromUnitPlot
 // XP2 test 0x24e6590 GrantFreeResourceFromUnitPlot::GrantFreeResourceFromUnitPlot
 
-// XP2 test 0x2434510 GrantFreeResourceInCity::~GrantFreeResourceInCity
 // XP2 test 0x24e6af0 GrantFreeResourceInCity::GrantFreeResourceInCity
 
-// XP2 test 0x2434530 GrantFreeResourceVisibility::~GrantFreeResourceVisibility
 // XP2 test 0x24e7050 GrantFreeResourceVisibility::GrantFreeResourceVisibility
 
-// XP2 test 0x2438ba0 GrantPlayerFreeResourceExtracted::~GrantPlayerFreeResourceExtracted
 // XP2 test 0x261f520 GrantPlayerFreeResourceExtracted::GrantPlayerFreeResourceExtracted

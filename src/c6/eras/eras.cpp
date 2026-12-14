@@ -2776,19 +2776,6 @@ const char* AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeName() {
 // Linux XP2 RVA 0x23a5e30
 void AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435ff0
-void AdjustPlayerEraScorePerAerodromeBuildingConstructed::Destruct() {
-    /* XP2 assembly
-    0x2435ff0: push   rbx
-    0x2435ff1: mov    rbx,rdi
-    0x2435ff4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435ff9: mov    rdi,rbx
-    0x2435ffc: pop    rbx
-    0x2435ffd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435ff0);
-}
-
 // XP2 pending 0x2587030
 void AdjustPlayerEraScorePerAerodromeBuildingConstructed::Construct() {
     /* XP2 assembly
@@ -2813,19 +2800,6 @@ const char* AdjustPlayerEraScorePerArmyKilled::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x23a5f60
 void AdjustPlayerEraScorePerArmyKilled::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436010
-void AdjustPlayerEraScorePerArmyKilled::Destruct() {
-    /* XP2 assembly
-    0x2436010: push   rbx
-    0x2436011: mov    rbx,rdi
-    0x2436014: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436019: mov    rdi,rbx
-    0x243601c: pop    rbx
-    0x243601d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436010);
-}
 
 // XP2 pending 0x2587590
 void AdjustPlayerEraScorePerArmyKilled::Construct() {
@@ -2852,19 +2826,6 @@ const char* AdjustPlayerEraScorePerArtifactExtracted::GetTypeName() { return "EF
 // Linux XP2 RVA 0x23a6090
 void AdjustPlayerEraScorePerArtifactExtracted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436030
-void AdjustPlayerEraScorePerArtifactExtracted::Destruct() {
-    /* XP2 assembly
-    0x2436030: push   rbx
-    0x2436031: mov    rbx,rdi
-    0x2436034: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436039: mov    rdi,rbx
-    0x243603c: pop    rbx
-    0x243603d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436030);
-}
-
 // XP2 pending 0x2587af0
 void AdjustPlayerEraScorePerArtifactExtracted::Construct() {
     /* XP2 assembly
@@ -2889,19 +2850,6 @@ const char* AdjustPlayerEraScorePerCityReligionConversion::GetTypeName() { retur
 
 // Linux XP2 RVA 0x23a61c0
 void AdjustPlayerEraScorePerCityReligionConversion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436050
-void AdjustPlayerEraScorePerCityReligionConversion::Destruct() {
-    /* XP2 assembly
-    0x2436050: push   rbx
-    0x2436051: mov    rbx,rdi
-    0x2436054: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436059: mov    rdi,rbx
-    0x243605c: pop    rbx
-    0x243605d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436050);
-}
 
 // XP2 pending 0x2588050
 void AdjustPlayerEraScorePerCityReligionConversion::Construct() {
@@ -2928,19 +2876,6 @@ const char* AdjustPlayerEraScorePerCivicBoost::GetTypeName() { return "EFFECT_AD
 // Linux XP2 RVA 0x23a62f0
 void AdjustPlayerEraScorePerCivicBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436070
-void AdjustPlayerEraScorePerCivicBoost::Destruct() {
-    /* XP2 assembly
-    0x2436070: push   rbx
-    0x2436071: mov    rbx,rdi
-    0x2436074: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436079: mov    rdi,rbx
-    0x243607c: pop    rbx
-    0x243607d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436070);
-}
-
 // XP2 pending 0x25885b0
 void AdjustPlayerEraScorePerCivicBoost::Construct() {
     /* XP2 assembly
@@ -2965,19 +2900,6 @@ const char* AdjustPlayerEraScorePerContinentDiscovered::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23a6420
 void AdjustPlayerEraScorePerContinentDiscovered::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436090
-void AdjustPlayerEraScorePerContinentDiscovered::Destruct() {
-    /* XP2 assembly
-    0x2436090: push   rbx
-    0x2436091: mov    rbx,rdi
-    0x2436094: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436099: mov    rdi,rbx
-    0x243609c: pop    rbx
-    0x243609d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436090);
-}
 
 // XP2 pending 0x2588b10
 void AdjustPlayerEraScorePerContinentDiscovered::Construct() {
@@ -3004,19 +2926,6 @@ const char* AdjustPlayerEraScorePerCorpsKilled::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x23a6550
 void AdjustPlayerEraScorePerCorpsKilled::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24360b0
-void AdjustPlayerEraScorePerCorpsKilled::Destruct() {
-    /* XP2 assembly
-    0x24360b0: push   rbx
-    0x24360b1: mov    rbx,rdi
-    0x24360b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24360b9: mov    rdi,rbx
-    0x24360bc: pop    rbx
-    0x24360bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24360b0);
-}
-
 // XP2 pending 0x2589070
 void AdjustPlayerEraScorePerCorpsKilled::Construct() {
     /* XP2 assembly
@@ -3041,19 +2950,6 @@ const char* AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeName() { r
 
 // Linux XP2 RVA 0x23a6680
 void AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24360d0
-void AdjustPlayerEraScorePerCultureBuildingConstructed::Destruct() {
-    /* XP2 assembly
-    0x24360d0: push   rbx
-    0x24360d1: mov    rbx,rdi
-    0x24360d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24360d9: mov    rdi,rbx
-    0x24360dc: pop    rbx
-    0x24360dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24360d0);
-}
 
 // XP2 pending 0x25895d0
 void AdjustPlayerEraScorePerCultureBuildingConstructed::Construct() {
@@ -3080,19 +2976,6 @@ const char* AdjustPlayerEraScorePerCurrentCivic::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23a67b0
 void AdjustPlayerEraScorePerCurrentCivic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24360f0
-void AdjustPlayerEraScorePerCurrentCivic::Destruct() {
-    /* XP2 assembly
-    0x24360f0: push   rbx
-    0x24360f1: mov    rbx,rdi
-    0x24360f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24360f9: mov    rdi,rbx
-    0x24360fc: pop    rbx
-    0x24360fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24360f0);
-}
-
 // XP2 pending 0x2589b30
 void AdjustPlayerEraScorePerCurrentCivic::Construct() {
     /* XP2 assembly
@@ -3117,19 +3000,6 @@ const char* AdjustPlayerEraScorePerCurrentTech::GetTypeName() { return "EFFECT_A
 
 // Linux XP2 RVA 0x23a68e0
 void AdjustPlayerEraScorePerCurrentTech::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436110
-void AdjustPlayerEraScorePerCurrentTech::Destruct() {
-    /* XP2 assembly
-    0x2436110: push   rbx
-    0x2436111: mov    rbx,rdi
-    0x2436114: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436119: mov    rdi,rbx
-    0x243611c: pop    rbx
-    0x243611d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436110);
-}
 
 // XP2 pending 0x258a090
 void AdjustPlayerEraScorePerCurrentTech::Construct() {
@@ -3156,19 +3026,6 @@ const char* AdjustPlayerEraScorePerDistrictConstructed::GetTypeName() { return "
 // Linux XP2 RVA 0x23a6a10
 void AdjustPlayerEraScorePerDistrictConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436130
-void AdjustPlayerEraScorePerDistrictConstructed::Destruct() {
-    /* XP2 assembly
-    0x2436130: push   rbx
-    0x2436131: mov    rbx,rdi
-    0x2436134: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436139: mov    rdi,rbx
-    0x243613c: pop    rbx
-    0x243613d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436130);
-}
-
 // XP2 pending 0x258a5f0
 void AdjustPlayerEraScorePerDistrictConstructed::Construct() {
     /* XP2 assembly
@@ -3193,19 +3050,6 @@ const char* AdjustPlayerEraScorePerGreatPersonEarned::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x23a6b40
 void AdjustPlayerEraScorePerGreatPersonEarned::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436150
-void AdjustPlayerEraScorePerGreatPersonEarned::Destruct() {
-    /* XP2 assembly
-    0x2436150: push   rbx
-    0x2436151: mov    rbx,rdi
-    0x2436154: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436159: mov    rdi,rbx
-    0x243615c: pop    rbx
-    0x243615d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436150);
-}
 
 // XP2 pending 0x258ab50
 void AdjustPlayerEraScorePerGreatPersonEarned::Construct() {
@@ -3232,19 +3076,6 @@ const char* AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeName() 
 // Linux XP2 RVA 0x23a6c70
 void AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436170
-void AdjustPlayerEraScorePerIndustrialBuildingConstructed::Destruct() {
-    /* XP2 assembly
-    0x2436170: push   rbx
-    0x2436171: mov    rbx,rdi
-    0x2436174: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436179: mov    rdi,rbx
-    0x243617c: pop    rbx
-    0x243617d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436170);
-}
-
 // XP2 pending 0x258b0b0
 void AdjustPlayerEraScorePerIndustrialBuildingConstructed::Construct() {
     /* XP2 assembly
@@ -3269,19 +3100,6 @@ const char* AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeName() { retu
 
 // Linux XP2 RVA 0x23a6da0
 void AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436190
-void AdjustPlayerEraScorePerNaturalWonderDiscovered::Destruct() {
-    /* XP2 assembly
-    0x2436190: push   rbx
-    0x2436191: mov    rbx,rdi
-    0x2436194: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436199: mov    rdi,rbx
-    0x243619c: pop    rbx
-    0x243619d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436190);
-}
 
 // XP2 pending 0x258b610
 void AdjustPlayerEraScorePerNaturalWonderDiscovered::Construct() {
@@ -3308,19 +3126,6 @@ const char* AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeName() { 
 // Linux XP2 RVA 0x23d35f0
 void AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437de0
-void AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Destruct() {
-    /* XP2 assembly
-    0x2437de0: push   rbx
-    0x2437de1: mov    rbx,rdi
-    0x2437de4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437de9: mov    rdi,rbx
-    0x2437dec: pop    rbx
-    0x2437ded: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437de0);
-}
-
 // XP2 pending 0x25feab0
 void AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Construct() {
     /* XP2 assembly
@@ -3345,19 +3150,6 @@ const char* AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeName() { re
 
 // Linux XP2 RVA 0x23a6ed0
 void AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24361b0
-void AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Destruct() {
-    /* XP2 assembly
-    0x24361b0: push   rbx
-    0x24361b1: mov    rbx,rdi
-    0x24361b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24361b9: mov    rdi,rbx
-    0x24361bc: pop    rbx
-    0x24361bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24361b0);
-}
 
 // XP2 pending 0x258bb70
 void AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Construct() {
@@ -3384,19 +3176,6 @@ const char* AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeName() { r
 // Linux XP2 RVA 0x23a7000
 void AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24361d0
-void AdjustPlayerEraScorePerScienceBuildingConstructed::Destruct() {
-    /* XP2 assembly
-    0x24361d0: push   rbx
-    0x24361d1: mov    rbx,rdi
-    0x24361d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24361d9: mov    rdi,rbx
-    0x24361dc: pop    rbx
-    0x24361dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24361d0);
-}
-
 // XP2 pending 0x258c0d0
 void AdjustPlayerEraScorePerScienceBuildingConstructed::Construct() {
     /* XP2 assembly
@@ -3421,19 +3200,6 @@ const char* AdjustPlayerEraScorePerSpySuccessfulMission::GetTypeName() { return 
 
 // Linux XP2 RVA 0x23a7130
 void AdjustPlayerEraScorePerSpySuccessfulMission::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24361f0
-void AdjustPlayerEraScorePerSpySuccessfulMission::Destruct() {
-    /* XP2 assembly
-    0x24361f0: push   rbx
-    0x24361f1: mov    rbx,rdi
-    0x24361f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24361f9: mov    rdi,rbx
-    0x24361fc: pop    rbx
-    0x24361fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24361f0);
-}
 
 // XP2 pending 0x258c630
 void AdjustPlayerEraScorePerSpySuccessfulMission::Construct() {
@@ -3460,19 +3226,6 @@ const char* AdjustPlayerEraScorePerTechBoost::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x23a7260
 void AdjustPlayerEraScorePerTechBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436210
-void AdjustPlayerEraScorePerTechBoost::Destruct() {
-    /* XP2 assembly
-    0x2436210: push   rbx
-    0x2436211: mov    rbx,rdi
-    0x2436214: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436219: mov    rdi,rbx
-    0x243621c: pop    rbx
-    0x243621d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436210);
-}
-
 // XP2 pending 0x258cb90
 void AdjustPlayerEraScorePerTechBoost::Construct() {
     /* XP2 assembly
@@ -3498,19 +3251,6 @@ const char* AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeName() { return "
 // Linux XP2 RVA 0x23a7390
 void AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436230
-void AdjustPlayerEraScorePerTradeRouteCompleted::Destruct() {
-    /* XP2 assembly
-    0x2436230: push   rbx
-    0x2436231: mov    rbx,rdi
-    0x2436234: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436239: mov    rdi,rbx
-    0x243623c: pop    rbx
-    0x243623d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436230);
-}
-
 // XP2 pending 0x258d0f0
 void AdjustPlayerEraScorePerTradeRouteCompleted::Construct() {
     /* XP2 assembly
@@ -3535,19 +3275,6 @@ const char* AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23a74c0
 void AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436250
-void AdjustPlayerEraScorePerUnitPromotionEarned::Destruct() {
-    /* XP2 assembly
-    0x2436250: push   rbx
-    0x2436251: mov    rbx,rdi
-    0x2436254: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436259: mov    rdi,rbx
-    0x243625c: pop    rbx
-    0x243625d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436250);
-}
 
 // XP2 pending 0x258d650
 void AdjustPlayerEraScorePerUnitPromotionEarned::Construct() {

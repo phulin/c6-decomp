@@ -822,19 +822,6 @@ const char* AddPlayerBeliefYield::GetTypeName() { return "EFFECT_ADD_PLAYER_BELI
 // Linux XP2 RVA 0x2343e60
 void AddPlayerBeliefYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430eb0
-void AddPlayerBeliefYield::Destruct() {
-    /* XP2 assembly
-    0x2430eb0: push   rbx
-    0x2430eb1: mov    rbx,rdi
-    0x2430eb4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2430eb9: mov    rdi,rbx
-    0x2430ebc: pop    rbx
-    0x2430ebd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430eb0);
-}
-
 // XP2 pending 0x246a000
 void AddPlayerBeliefYield::Construct() {
     /* XP2 assembly
@@ -859,19 +846,6 @@ const char* AddReligiousBeliefYield::GetTypeName() { return "EFFECT_ADD_RELIGIOU
 
 // Linux XP2 RVA 0x2344170
 void AddReligiousBeliefYield::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2430ef0
-void AddReligiousBeliefYield::Destruct() {
-    /* XP2 assembly
-    0x2430ef0: push   rbx
-    0x2430ef1: mov    rbx,rdi
-    0x2430ef4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2430ef9: mov    rdi,rbx
-    0x2430efc: pop    rbx
-    0x2430efd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430ef0);
-}
 
 // XP2 pending 0x246aab0
 void AddReligiousBeliefYield::Construct() {
@@ -898,19 +872,6 @@ const char* AddReligiousBuilding::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_B
 // Linux XP2 RVA 0x23443a0
 void AddReligiousBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430f10
-void AddReligiousBuilding::Destruct() {
-    /* XP2 assembly
-    0x2430f10: push   rbx
-    0x2430f11: mov    rbx,rdi
-    0x2430f14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2430f19: mov    rdi,rbx
-    0x2430f1c: pop    rbx
-    0x2430f1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430f10);
-}
-
 // XP2 pending 0x246b010
 void AddReligiousBuilding::Construct() {
     /* XP2 assembly
@@ -935,19 +896,6 @@ const char* AddReligiousBuildingMultiplier::GetTypeName() { return "EFFECT_ADD_R
 
 // Linux XP2 RVA 0x23444a0
 void AddReligiousBuildingMultiplier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2430f30
-void AddReligiousBuildingMultiplier::Destruct() {
-    /* XP2 assembly
-    0x2430f30: push   rbx
-    0x2430f31: mov    rbx,rdi
-    0x2430f34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2430f39: mov    rdi,rbx
-    0x2430f3c: pop    rbx
-    0x2430f3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430f30);
-}
 
 // XP2 pending 0x246b590
 void AddReligiousBuildingMultiplier::Construct() {
@@ -974,19 +922,6 @@ const char* AddReligiousUnit::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_UNIT"
 // Linux XP2 RVA 0x2344600
 void AddReligiousUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430f50
-void AddReligiousUnit::Destruct() {
-    /* XP2 assembly
-    0x2430f50: push   rbx
-    0x2430f51: mov    rbx,rdi
-    0x2430f54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2430f59: mov    rdi,rbx
-    0x2430f5c: pop    rbx
-    0x2430f5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430f50);
-}
-
 // XP2 pending 0x246baf0
 void AddReligiousUnit::Construct() {
     /* XP2 assembly
@@ -1011,19 +946,6 @@ const char* AdjustBuildingSpreadCharges::GetTypeName() { return "EFFECT_ADJUST_B
 
 // Linux XP2 RVA 0x23455c0
 void AdjustBuildingSpreadCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24310c0
-void AdjustBuildingSpreadCharges::Destruct() {
-    /* XP2 assembly
-    0x24310c0: push   rbx
-    0x24310c1: mov    rbx,rdi
-    0x24310c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24310c9: mov    rdi,rbx
-    0x24310cc: pop    rbx
-    0x24310cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24310c0);
-}
 
 // XP2 pending 0x246f180
 void AdjustBuildingSpreadCharges::Construct() {
@@ -1050,19 +972,6 @@ const char* AdjustCityReligionExtraPromotions::GetTypeName() { return "EFFECT_AD
 // Linux XP2 RVA 0x2347990
 void AdjustCityReligionExtraPromotions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431460
-void AdjustCityReligionExtraPromotions::Destruct() {
-    /* XP2 assembly
-    0x2431460: push   rbx
-    0x2431461: mov    rbx,rdi
-    0x2431464: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431469: mov    rdi,rbx
-    0x243146c: pop    rbx
-    0x243146d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431460);
-}
-
 // XP2 pending 0x2477f30
 void AdjustCityReligionExtraPromotions::Construct() {
     /* XP2 assembly
@@ -1087,19 +996,6 @@ const char* AdjustCityReligionIgnorePressure::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x23a3640
 void AdjustCityReligionIgnorePressure::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435bb0
-void AdjustCityReligionIgnorePressure::Destruct() {
-    /* XP2 assembly
-    0x2435bb0: push   rbx
-    0x2435bb1: mov    rbx,rdi
-    0x2435bb4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435bb9: mov    rdi,rbx
-    0x2435bbc: pop    rbx
-    0x2435bbd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435bb0);
-}
 
 // XP2 pending 0x257c830
 void AdjustCityReligionIgnorePressure::Construct() {
@@ -1126,19 +1022,6 @@ const char* AdjustCityReligionPressure::GetTypeName() { return "EFFECT_ADJUST_CI
 // Linux XP2 RVA 0x23a3710
 void AdjustCityReligionPressure::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435bd0
-void AdjustCityReligionPressure::Destruct() {
-    /* XP2 assembly
-    0x2435bd0: push   rbx
-    0x2435bd1: mov    rbx,rdi
-    0x2435bd4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435bd9: mov    rdi,rbx
-    0x2435bdc: pop    rbx
-    0x2435bdd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435bd0);
-}
-
 // XP2 pending 0x257cd90
 void AdjustCityReligionPressure::Construct() {
     /* XP2 assembly
@@ -1163,19 +1046,6 @@ const char* AdjustFaithPeacefulReligionFounders::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x234bf80
 void AdjustFaithPeacefulReligionFounders::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431bf0
-void AdjustFaithPeacefulReligionFounders::Destruct() {
-    /* XP2 assembly
-    0x2431bf0: push   rbx
-    0x2431bf1: mov    rbx,rdi
-    0x2431bf4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431bf9: mov    rdi,rbx
-    0x2431bfc: pop    rbx
-    0x2431bfd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431bf0);
-}
 
 // XP2 pending 0x2488f80
 void AdjustFaithPeacefulReligionFounders::Construct() {
@@ -1202,19 +1072,6 @@ const char* AdjustGainsAllFollowerBeliefs::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x234c9c0
 void AdjustGainsAllFollowerBeliefs::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431d40
-void AdjustGainsAllFollowerBeliefs::Destruct() {
-    /* XP2 assembly
-    0x2431d40: push   rbx
-    0x2431d41: mov    rbx,rdi
-    0x2431d44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431d49: mov    rdi,rbx
-    0x2431d4c: pop    rbx
-    0x2431d4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431d40);
-}
-
 // XP2 pending 0x248c540
 void AdjustGainsAllFollowerBeliefs::Construct() {
     /* XP2 assembly
@@ -1239,19 +1096,6 @@ const char* AdjustGainsFounderBeliefMajorityReligion::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x234cab0
 void AdjustGainsFounderBeliefMajorityReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431d60
-void AdjustGainsFounderBeliefMajorityReligion::Destruct() {
-    /* XP2 assembly
-    0x2431d60: push   rbx
-    0x2431d61: mov    rbx,rdi
-    0x2431d64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431d69: mov    rdi,rbx
-    0x2431d6c: pop    rbx
-    0x2431d6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431d60);
-}
 
 // XP2 pending 0x248caa0
 void AdjustGainsFounderBeliefMajorityReligion::Construct() {
@@ -1278,19 +1122,6 @@ const char* AdjustPlayerFaithFromDispersal::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x234e6a0
 void AdjustPlayerFaithFromDispersal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432060
-void AdjustPlayerFaithFromDispersal::Destruct() {
-    /* XP2 assembly
-    0x2432060: push   rbx
-    0x2432061: mov    rbx,rdi
-    0x2432064: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432069: mov    rdi,rbx
-    0x243206c: pop    rbx
-    0x243206d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432060);
-}
-
 // XP2 pending 0x2494c40
 void AdjustPlayerFaithFromDispersal::Construct() {
     /* XP2 assembly
@@ -1315,19 +1146,6 @@ const char* AdjustPlayerTradeRouteReligiousPressure::GetTypeName() { return "EFF
 
 // Linux XP2 RVA 0x23d57b0
 void AdjustPlayerTradeRouteReligiousPressure::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438120
-void AdjustPlayerTradeRouteReligiousPressure::Destruct() {
-    /* XP2 assembly
-    0x2438120: push   rbx
-    0x2438121: mov    rbx,rdi
-    0x2438124: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438129: mov    rdi,rbx
-    0x243812c: pop    rbx
-    0x243812d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438120);
-}
 
 // XP2 pending 0x2607720
 void AdjustPlayerTradeRouteReligiousPressure::Construct() {
@@ -1354,19 +1172,6 @@ const char* AdjustReligionAwardsEnvoy::GetTypeName() { return "EFFECT_ENABLE_REL
 // Linux XP2 RVA 0x23536b0
 void AdjustReligionAwardsEnvoy::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432880
-void AdjustReligionAwardsEnvoy::Destruct() {
-    /* XP2 assembly
-    0x2432880: push   rbx
-    0x2432881: mov    rbx,rdi
-    0x2432884: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432889: mov    rdi,rbx
-    0x243288c: pop    rbx
-    0x243288d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432880);
-}
-
 // XP2 pending 0x24a8980
 void AdjustReligionAwardsEnvoy::Construct() {
     /* XP2 assembly
@@ -1391,19 +1196,6 @@ const char* AdjustReligionAwardsEnvoyReligiousPressure::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23a8620
 void AdjustReligionAwardsEnvoyReligiousPressure::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24363f0
-void AdjustReligionAwardsEnvoyReligiousPressure::Destruct() {
-    /* XP2 assembly
-    0x24363f0: push   rbx
-    0x24363f1: mov    rbx,rdi
-    0x24363f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24363f9: mov    rdi,rbx
-    0x24363fc: pop    rbx
-    0x24363fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24363f0);
-}
 
 // XP2 pending 0x2591cb0
 void AdjustReligionAwardsEnvoyReligiousPressure::Construct() {
@@ -1430,19 +1222,6 @@ const char* AdjustReligionBuildingDiscount::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23537b0
 void AdjustReligionBuildingDiscount::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24328a0
-void AdjustReligionBuildingDiscount::Destruct() {
-    /* XP2 assembly
-    0x24328a0: push   rbx
-    0x24328a1: mov    rbx,rdi
-    0x24328a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24328a9: mov    rdi,rbx
-    0x24328ac: pop    rbx
-    0x24328ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24328a0);
-}
-
 // XP2 pending 0x24a8ee0
 void AdjustReligionBuildingDiscount::Construct() {
     /* XP2 assembly
@@ -1467,19 +1246,6 @@ const char* AdjustReligionEnableAutoSpread::GetTypeName() { return "EFFECT_ENABL
 
 // Linux XP2 RVA 0x2353890
 void AdjustReligionEnableAutoSpread::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24328c0
-void AdjustReligionEnableAutoSpread::Destruct() {
-    /* XP2 assembly
-    0x24328c0: push   rbx
-    0x24328c1: mov    rbx,rdi
-    0x24328c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24328c9: mov    rdi,rbx
-    0x24328cc: pop    rbx
-    0x24328cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24328c0);
-}
 
 // XP2 pending 0x24a9440
 void AdjustReligionEnableAutoSpread::Construct() {
@@ -1506,19 +1272,6 @@ const char* AdjustReligiousSpreadDistance::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x2353ac0
 void AdjustReligiousSpreadDistance::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432900
-void AdjustReligiousSpreadDistance::Destruct() {
-    /* XP2 assembly
-    0x2432900: push   rbx
-    0x2432901: mov    rbx,rdi
-    0x2432904: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432909: mov    rdi,rbx
-    0x243290c: pop    rbx
-    0x243290d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432900);
-}
-
 // XP2 pending 0x24a9f00
 void AdjustReligiousSpreadDistance::Construct() {
     /* XP2 assembly
@@ -1543,19 +1296,6 @@ const char* AdjustReligiousSpreadStrength::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x2353bf0
 void AdjustReligiousSpreadStrength::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432920
-void AdjustReligiousSpreadStrength::Destruct() {
-    /* XP2 assembly
-    0x2432920: push   rbx
-    0x2432921: mov    rbx,rdi
-    0x2432924: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432929: mov    rdi,rbx
-    0x243292c: pop    rbx
-    0x243292d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432920);
-}
 
 // XP2 pending 0x24aa460
 void AdjustReligiousSpreadStrength::Construct() {
@@ -1582,19 +1322,6 @@ const char* AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeName() { ret
 // Linux XP2 RVA 0x2356f00
 void AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432e20
-void AdjustUnitEnableWallAttackWholeGameSameReligion::Destruct() {
-    /* XP2 assembly
-    0x2432e20: push   rbx
-    0x2432e21: mov    rbx,rdi
-    0x2432e24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432e29: mov    rdi,rbx
-    0x2432e2c: pop    rbx
-    0x2432e2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432e20);
-}
-
 // XP2 pending 0x24b5cb0
 void AdjustUnitEnableWallAttackWholeGameSameReligion::Construct() {
     /* XP2 assembly
@@ -1620,19 +1347,6 @@ const char* AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetTy
 // Linux XP2 RVA 0x2356f80
 void AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432e40
-void AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Destruct() {
-    /* XP2 assembly
-    0x2432e40: push   rbx
-    0x2432e41: mov    rbx,rdi
-    0x2432e44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432e49: mov    rdi,rbx
-    0x2432e4c: pop    rbx
-    0x2432e4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432e40);
-}
-
 // XP2 pending 0x24b6210
 void AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Construct() {
     /* XP2 assembly
@@ -1657,32 +1371,6 @@ const char* AdjustUnitEvictPercent::GetTypeName() { return "EFFECT_ADJUST_UNIT_E
 
 // Linux XP2 RVA 0x2357300
 void AdjustUnitEvictPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432ec0
-// XP2 pending 0x2432ef0
-void AdjustUnitEvictPercent::Destruct() {
-    /* XP2 assembly
-    0x2432ec0: push   rbx
-    0x2432ec1: mov    rbx,rdi
-    0x2432ec4: mov    rax,QWORD PTR [rip+0x16de80d]        # 3b116d8 <vtable for GameEffects::Effects::AdjustUnitEvictPercent+0xced80>
-    0x2432ecb: add    rax,0x10
-    0x2432ecf: mov    QWORD PTR [rbx],rax
-    0x2432ed2: lea    rdi,[rbx+0x10]
-    0x2432ed6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2432edb: mov    rdi,rbx
-    0x2432ede: pop    rbx
-    0x2432edf: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2432ef0: push   rbx
-    0x2432ef1: mov    rbx,rdi
-    0x2432ef4: call   1ee7280 <GameEffects::Effects::AdjustUnitEvictPercent::~AdjustUnitEvictPercent()@plt>
-    0x2432ef9: mov    rdi,rbx
-    0x2432efc: pop    rbx
-    0x2432efd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432ec0);
-}
 
 // XP2 pending 0x24b7790
 void AdjustUnitEvictPercent::Construct() {
@@ -1711,19 +1399,6 @@ const char* AdjustUnitFaithOnDistrictPlunder::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x23a9440
 void AdjustUnitFaithOnDistrictPlunder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436540
-void AdjustUnitFaithOnDistrictPlunder::Destruct() {
-    /* XP2 assembly
-    0x2436540: push   rbx
-    0x2436541: mov    rbx,rdi
-    0x2436544: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436549: mov    rdi,rbx
-    0x243654c: pop    rbx
-    0x243654d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436540);
-}
-
 // XP2 pending 0x2594de0
 void AdjustUnitFaithOnDistrictPlunder::Construct() {
     /* XP2 assembly
@@ -1749,19 +1424,6 @@ const char* AdjustUnitFaithOnImprovementPlunder::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23a9520
 void AdjustUnitFaithOnImprovementPlunder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436560
-void AdjustUnitFaithOnImprovementPlunder::Destruct() {
-    /* XP2 assembly
-    0x2436560: push   rbx
-    0x2436561: mov    rbx,rdi
-    0x2436564: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436569: mov    rdi,rbx
-    0x243656c: pop    rbx
-    0x243656d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436560);
-}
-
 // XP2 pending 0x2595340
 void AdjustUnitFaithOnImprovementPlunder::Construct() {
     /* XP2 assembly
@@ -1786,32 +1448,6 @@ const char* AdjustUnitForeignSpread::GetTypeName() { return "EFFECT_ADJUST_UNIT_
 
 // Linux XP2 RVA 0x2357920
 void AdjustUnitForeignSpread::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432fd0
-// XP2 pending 0x2433000
-void AdjustUnitForeignSpread::Destruct() {
-    /* XP2 assembly
-    0x2432fd0: push   rbx
-    0x2432fd1: mov    rbx,rdi
-    0x2432fd4: mov    rax,QWORD PTR [rip+0x16dcc5d]        # 3b0fc38 <vtable for GameEffects::Effects::AdjustUnitForeignSpread+0xcce80>
-    0x2432fdb: add    rax,0x10
-    0x2432fdf: mov    QWORD PTR [rbx],rax
-    0x2432fe2: lea    rdi,[rbx+0x10]
-    0x2432fe6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2432feb: mov    rdi,rbx
-    0x2432fee: pop    rbx
-    0x2432fef: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2433000: push   rbx
-    0x2433001: mov    rbx,rdi
-    0x2433004: call   1e07a50 <GameEffects::Effects::AdjustUnitForeignSpread::~AdjustUnitForeignSpread()@plt>
-    0x2433009: mov    rdi,rbx
-    0x243300c: pop    rbx
-    0x243300d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432fd0);
-}
 
 // XP2 pending 0x24b9d30
 void AdjustUnitForeignSpread::Construct() {
@@ -1840,32 +1476,6 @@ const char* AdjustUnitInitiationYield::GetTypeName() { return "EFFECT_ADJUST_UNI
 // Linux XP2 RVA 0x2359320
 void AdjustUnitInitiationYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433240
-// XP2 pending 0x2433270
-void AdjustUnitInitiationYield::Destruct() {
-    /* XP2 assembly
-    0x2433240: push   rbx
-    0x2433241: mov    rbx,rdi
-    0x2433244: mov    rax,QWORD PTR [rip+0x16dc9ad]        # 3b0fbf8 <vtable for GameEffects::Effects::AdjustUnitInitiationYield+0xcc300>
-    0x243324b: add    rax,0x10
-    0x243324f: mov    QWORD PTR [rbx],rax
-    0x2433252: lea    rdi,[rbx+0x10]
-    0x2433256: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x243325b: mov    rdi,rbx
-    0x243325e: pop    rbx
-    0x243325f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2433270: push   rbx
-    0x2433271: mov    rbx,rdi
-    0x2433274: call   1e66ce0 <GameEffects::Effects::AdjustUnitInitiationYield::~AdjustUnitInitiationYield()@plt>
-    0x2433279: mov    rdi,rbx
-    0x243327c: pop    rbx
-    0x243327d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433240);
-}
-
 // XP2 pending 0x24bfe00
 void AdjustUnitInitiationYield::Construct() {
     /* XP2 assembly
@@ -1893,19 +1503,6 @@ const char* AdjustUnitInitiationYieldPopulation::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23d8100
 void AdjustUnitInitiationYieldPopulation::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24385f0
-void AdjustUnitInitiationYieldPopulation::Destruct() {
-    /* XP2 assembly
-    0x24385f0: push   rbx
-    0x24385f1: mov    rbx,rdi
-    0x24385f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24385f9: mov    rdi,rbx
-    0x24385fc: pop    rbx
-    0x24385fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24385f0);
-}
-
 // XP2 pending 0x2613e00
 void AdjustUnitInitiationYieldPopulation::Construct() {
     /* XP2 assembly
@@ -1931,19 +1528,6 @@ const char* AdjustUnitLandVictorySpread::GetTypeName() { return "EFFECT_ADJUST_U
 // Linux XP2 RVA 0x2359470
 void AdjustUnitLandVictorySpread::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433290
-void AdjustUnitLandVictorySpread::Destruct() {
-    /* XP2 assembly
-    0x2433290: push   rbx
-    0x2433291: mov    rbx,rdi
-    0x2433294: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433299: mov    rdi,rbx
-    0x243329c: pop    rbx
-    0x243329d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433290);
-}
-
 // XP2 pending 0x24c0360
 void AdjustUnitLandVictorySpread::Construct() {
     /* XP2 assembly
@@ -1968,32 +1552,6 @@ const char* AdjustUnitNoForeignSpread::GetTypeName() { return "EFFECT_ADJUST_UNI
 
 // Linux XP2 RVA 0x2359c40
 void AdjustUnitNoForeignSpread::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24333e0
-// XP2 pending 0x2433410
-void AdjustUnitNoForeignSpread::Destruct() {
-    /* XP2 assembly
-    0x24333e0: push   rbx
-    0x24333e1: mov    rbx,rdi
-    0x24333e4: mov    rax,QWORD PTR [rip+0x16df8fd]        # 3b12ce8 <vtable for GameEffects::Effects::AdjustUnitNoForeignSpread+0xcedb0>
-    0x24333eb: add    rax,0x10
-    0x24333ef: mov    QWORD PTR [rbx],rax
-    0x24333f2: lea    rdi,[rbx+0x10]
-    0x24333f6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x24333fb: mov    rdi,rbx
-    0x24333fe: pop    rbx
-    0x24333ff: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2433410: push   rbx
-    0x2433411: mov    rbx,rdi
-    0x2433414: call   1f54860 <GameEffects::Effects::AdjustUnitNoForeignSpread::~AdjustUnitNoForeignSpread()@plt>
-    0x2433419: mov    rdi,rbx
-    0x243341c: pop    rbx
-    0x243341d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24333e0);
-}
 
 // XP2 pending 0x24c33c0
 void AdjustUnitNoForeignSpread::Construct() {
@@ -2022,32 +1580,6 @@ const char* AdjustUnitSpreadCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_
 // Linux XP2 RVA 0x235b570
 void AdjustUnitSpreadCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24336e0
-// XP2 pending 0x2433710
-void AdjustUnitSpreadCharges::Destruct() {
-    /* XP2 assembly
-    0x24336e0: push   rbx
-    0x24336e1: mov    rbx,rdi
-    0x24336e4: mov    rax,QWORD PTR [rip+0x16e0855]        # 3b13f40 <vtable for GameEffects::Effects::AdjustUnitSpreadCharges+0xcf4d8>
-    0x24336eb: add    rax,0x10
-    0x24336ef: mov    QWORD PTR [rbx],rax
-    0x24336f2: lea    rdi,[rbx+0x10]
-    0x24336f6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x24336fb: mov    rdi,rbx
-    0x24336fe: pop    rbx
-    0x24336ff: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2433710: push   rbx
-    0x2433711: mov    rbx,rdi
-    0x2433714: call   1e87ab0 <GameEffects::Effects::AdjustUnitSpreadCharges::~AdjustUnitSpreadCharges()@plt>
-    0x2433719: mov    rdi,rbx
-    0x243371c: pop    rbx
-    0x243371d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24336e0);
-}
-
 // XP2 pending 0x24c95b0
 void AdjustUnitSpreadCharges::Construct() {
     /* XP2 assembly
@@ -2075,19 +1607,6 @@ const char* AdoptAllyFoundedReligions::GetTypeName() { return "EFFECT_ADOPT_ALLY
 // Linux XP2 RVA 0x235cee0
 void AdoptAllyFoundedReligions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433940
-void AdoptAllyFoundedReligions::Destruct() {
-    /* XP2 assembly
-    0x2433940: push   rbx
-    0x2433941: mov    rbx,rdi
-    0x2433944: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433949: mov    rdi,rbx
-    0x243394c: pop    rbx
-    0x243394d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433940);
-}
-
 // XP2 pending 0x24cebe0
 void AdoptAllyFoundedReligions::Construct() {
     /* XP2 assembly
@@ -2112,19 +1631,6 @@ const char* GrantPlayerFaithFromHarvest::GetTypeName() { return "EFFECT_GRANT_PL
 
 // Linux XP2 RVA 0x236bb20
 void GrantPlayerFaithFromHarvest::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434670
-void GrantPlayerFaithFromHarvest::Destruct() {
-    /* XP2 assembly
-    0x2434670: push   rbx
-    0x2434671: mov    rbx,rdi
-    0x2434674: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434679: mov    rdi,rbx
-    0x243467c: pop    rbx
-    0x243467d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434670);
-}
 
 // XP2 pending 0x24e9710
 void GrantPlayerFaithFromHarvest::Construct() {
@@ -2151,19 +1657,6 @@ const char* GrantPlayerFaithFromRemoveFeature::GetTypeName() { return "EFFECT_GR
 // Linux XP2 RVA 0x236bc00
 void GrantPlayerFaithFromRemoveFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434690
-void GrantPlayerFaithFromRemoveFeature::Destruct() {
-    /* XP2 assembly
-    0x2434690: push   rbx
-    0x2434691: mov    rbx,rdi
-    0x2434694: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434699: mov    rdi,rbx
-    0x243469c: pop    rbx
-    0x243469d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434690);
-}
-
 // XP2 pending 0x24e9c70
 void GrantPlayerFaithFromRemoveFeature::Construct() {
     /* XP2 assembly
@@ -2189,19 +1682,6 @@ const char* GrantPlayerReligiousPressureGreatPersonActivated::GetTypeName() { re
 // Linux XP2 RVA 0x236bec0
 void GrantPlayerReligiousPressureGreatPersonActivated::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24346f0
-void GrantPlayerReligiousPressureGreatPersonActivated::Destruct() {
-    /* XP2 assembly
-    0x24346f0: push   rbx
-    0x24346f1: mov    rbx,rdi
-    0x24346f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24346f9: mov    rdi,rbx
-    0x24346fc: pop    rbx
-    0x24346fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24346f0);
-}
-
 // XP2 pending 0x24eac90
 void GrantPlayerReligiousPressureGreatPersonActivated::Construct() {
     /* XP2 assembly
@@ -2226,32 +1706,6 @@ const char* GrantReligiousPressureVersusEmergencyMembers::GetTypeName() { return
 
 // Linux XP2 RVA 0x23ae5e0
 void GrantReligiousPressureVersusEmergencyMembers::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436d70
-// XP2 pending 0x2436da0
-void GrantReligiousPressureVersusEmergencyMembers::Destruct() {
-    /* XP2 assembly
-    0x2436d70: push   rbx
-    0x2436d71: mov    rbx,rdi
-    0x2436d74: mov    rax,QWORD PTR [rip+0x16df255]        # 3b15fd0 <vtable for GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers+0xc0b38>
-    0x2436d7b: add    rax,0x10
-    0x2436d7f: mov    QWORD PTR [rbx],rax
-    0x2436d82: lea    rdi,[rbx+0x8]
-    0x2436d86: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2436d8b: mov    rdi,rbx
-    0x2436d8e: pop    rbx
-    0x2436d8f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2436da0: push   rbx
-    0x2436da1: mov    rbx,rdi
-    0x2436da4: call   1ed0b60 <GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::~GrantReligiousPressureVersusEmergencyMembers()@plt>
-    0x2436da9: mov    rdi,rbx
-    0x2436dac: pop    rbx
-    0x2436dad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436d70);
-}
 
 // XP2 pending 0x25a1a10
 void GrantReligiousPressureVersusEmergencyMembers::Construct() {
@@ -2284,19 +1738,6 @@ void NaturalWonderRelic::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x2434b60
-void NaturalWonderRelic::Destruct() {
-    /* XP2 assembly
-    0x2434b60: push   rbx
-    0x2434b61: mov    rbx,rdi
-    0x2434b64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434b69: mov    rdi,rbx
-    0x2434b6c: pop    rbx
-    0x2434b6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434b60);
-}
-
 // XP2 pending 0x24f5110
 void NaturalWonderRelic::Construct() {
     /* XP2 assembly
@@ -2326,19 +1767,6 @@ void TreatCapitalAsHolyCity::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x2434dc0
-void TreatCapitalAsHolyCity::Destruct() {
-    /* XP2 assembly
-    0x2434dc0: push   rbx
-    0x2434dc1: mov    rbx,rdi
-    0x2434dc4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434dc9: mov    rdi,rbx
-    0x2434dcc: pop    rbx
-    0x2434dcd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434dc0);
-}
-
 // XP2 pending 0x24fad50
 void TreatCapitalAsHolyCity::Construct() {
     /* XP2 assembly
@@ -2366,19 +1794,6 @@ void TreatHolySiteAsHolyCity::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("Value")
         .ArgumentType("bool")
         .IsRequired();
-}
-
-// XP2 pending 0x2436f20
-void TreatHolySiteAsHolyCity::Destruct() {
-    /* XP2 assembly
-    0x2436f20: push   rbx
-    0x2436f21: mov    rbx,rdi
-    0x2436f24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436f29: mov    rdi,rbx
-    0x2436f2c: pop    rbx
-    0x2436f2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436f20);
 }
 
 // XP2 pending 0x25a4080

@@ -268,19 +268,6 @@ const char* AddPlayerProjectAvailability::GetTypeName() { return "EFFECT_ADD_PLA
 // Linux XP2 RVA 0x2344090
 void AddPlayerProjectAvailability::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430ed0
-void AddPlayerProjectAvailability::Destruct() {
-    /* XP2 assembly
-    0x2430ed0: push   rbx
-    0x2430ed1: mov    rbx,rdi
-    0x2430ed4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2430ed9: mov    rdi,rbx
-    0x2430edc: pop    rbx
-    0x2430edd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430ed0);
-}
-
 // XP2 pending 0x246a560
 void AddPlayerProjectAvailability::Construct() {
     /* XP2 assembly
@@ -305,19 +292,6 @@ const char* AdjustAdditionalPillaging::GetTypeName() { return "EFFECT_ADJUST_ADD
 
 // Linux XP2 RVA 0x23cccd0
 void AdjustAdditionalPillaging::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437300
-void AdjustAdditionalPillaging::Destruct() {
-    /* XP2 assembly
-    0x2437300: push   rbx
-    0x2437301: mov    rbx,rdi
-    0x2437304: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437309: mov    rdi,rbx
-    0x243730c: pop    rbx
-    0x243730d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437300);
-}
 
 // XP2 pending 0x25e2900
 void AdjustAdditionalPillaging::Construct() {
@@ -344,19 +318,6 @@ const char* AdjustImprovementGoodyHut::GetTypeName() { return "EFFECT_ADJUST_IMP
 // Linux XP2 RVA 0x234d630
 void AdjustImprovementGoodyHut::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431ea0
-void AdjustImprovementGoodyHut::Destruct() {
-    /* XP2 assembly
-    0x2431ea0: push   rbx
-    0x2431ea1: mov    rbx,rdi
-    0x2431ea4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431ea9: mov    rdi,rbx
-    0x2431eac: pop    rbx
-    0x2431ead: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431ea0);
-}
-
 // XP2 pending 0x24900c0
 void AdjustImprovementGoodyHut::Construct() {
     /* XP2 assembly
@@ -381,19 +342,6 @@ const char* AdjustPlayerAddChopYield::GetTypeName() { return "EFFECT_ADJUST_PLAY
 
 // Linux XP2 RVA 0x23d2450
 void AdjustPlayerAddChopYield::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437c00
-void AdjustPlayerAddChopYield::Destruct() {
-    /* XP2 assembly
-    0x2437c00: push   rbx
-    0x2437c01: mov    rbx,rdi
-    0x2437c04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437c09: mov    rdi,rbx
-    0x2437c0c: pop    rbx
-    0x2437c0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437c00);
-}
 
 // XP2 pending 0x25f9ed0
 void AdjustPlayerAddChopYield::Construct() {
@@ -420,19 +368,6 @@ const char* AdjustPlayerBanChop::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BA
 // Linux XP2 RVA 0x23d2730
 void AdjustPlayerBanChop::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437c60
-void AdjustPlayerBanChop::Destruct() {
-    /* XP2 assembly
-    0x2437c60: push   rbx
-    0x2437c61: mov    rbx,rdi
-    0x2437c64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437c69: mov    rdi,rbx
-    0x2437c6c: pop    rbx
-    0x2437c6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437c60);
-}
-
 // XP2 pending 0x25faed0
 void AdjustPlayerBanChop::Construct() {
     /* XP2 assembly
@@ -457,32 +392,6 @@ const char* AdjustPlayerValidImprovement::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x2352160
 void AdjustPlayerValidImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432630
-// XP2 pending 0x2432660
-void AdjustPlayerValidImprovement::Destruct() {
-    /* XP2 assembly
-    0x2432630: push   rbx
-    0x2432631: mov    rbx,rdi
-    0x2432634: mov    rax,QWORD PTR [rip+0x16e4dbd]        # 3b173f8 <vtable for GameEffects::Effects::AdjustPlayerValidImprovement+0xd6eb0>
-    0x243263b: add    rax,0x10
-    0x243263f: mov    QWORD PTR [rbx],rax
-    0x2432642: lea    rdi,[rbx+0x8]
-    0x2432646: call   1e9b0e0 <Types::Vector<GameCore::ImprovementTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x243264b: mov    rdi,rbx
-    0x243264e: pop    rbx
-    0x243264f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2432660: push   rbx
-    0x2432661: mov    rbx,rdi
-    0x2432664: call   1fa8550 <GameEffects::Effects::AdjustPlayerValidImprovement::~AdjustPlayerValidImprovement()@plt>
-    0x2432669: mov    rdi,rbx
-    0x243266c: pop    rbx
-    0x243266d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432630);
-}
 
 // XP2 pending 0x24a37e0
 void AdjustPlayerValidImprovement::Construct() {

@@ -1068,48 +1068,32 @@ int main() {
     std::cout << "Envoy order checks passed\n";
 }
 
-// XP2 test 0x2435d80 AdjustDisableInfluence::~AdjustDisableInfluence
 // XP2 test 0x2580e70 AdjustDisableInfluence::AdjustDisableInfluence
 
-// XP2 test 0x2431a60 AdjustDuplicateFirstInfluenceToken::~AdjustDuplicateFirstInfluenceToken
 // XP2 test 0x2486450 AdjustDuplicateFirstInfluenceToken::AdjustDuplicateFirstInfluenceToken
 
-// XP2 test 0x2431a80 AdjustDuplicateInfluenceTokenWhenRivalGovernment::~AdjustDuplicateInfluenceTokenWhenRivalGovernment
 // XP2 test 0x24869b0 AdjustDuplicateInfluenceTokenWhenRivalGovernment::AdjustDuplicateInfluenceTokenWhenRivalGovernment
 
-// XP2 test 0x2435e50 AdjustDuplicateInfluenceTokenWhenSameReligion::~AdjustDuplicateInfluenceTokenWhenSameReligion
 // XP2 test 0x2582a10 AdjustDuplicateInfluenceTokenWhenSameReligion::AdjustDuplicateInfluenceTokenWhenSameReligion
 
-// XP2 test 0x2431aa0 AdjustDuplicateInfluenceTokenWhenTradeRouteTo::~AdjustDuplicateInfluenceTokenWhenTradeRouteTo
 // XP2 test 0x2486f10 AdjustDuplicateInfluenceTokenWhenTradeRouteTo::AdjustDuplicateInfluenceTokenWhenTradeRouteTo
 
-// XP2 test 0x2431f00 AdjustInfluencePointsPerTurn::~AdjustInfluencePointsPerTurn
 // XP2 test 0x24910e0 AdjustInfluencePointsPerTurn::AdjustInfluencePointsPerTurn
 
-// XP2 test 0x24321d0 AdjustPlayerLevyDiscount::~AdjustPlayerLevyDiscount
 // XP2 test 0x24982e0 AdjustPlayerLevyDiscount::AdjustPlayerLevyDiscount
 
-// XP2 test 0x2432230 AdjustPlayerOpenBordersFromInfluence::~AdjustPlayerOpenBordersFromInfluence
 // XP2 test 0x2499300 AdjustPlayerOpenBordersFromInfluence::AdjustPlayerOpenBordersFromInfluence
 
-// XP2 test 0x2438060 AdjustPlayerSuzerainBonusDisabled::~AdjustPlayerSuzerainBonusDisabled
 // XP2 test 0x26056e0 AdjustPlayerSuzerainBonusDisabled::AdjustPlayerSuzerainBonusDisabled
 
-// XP2 test 0x2432410 AdjustPlayerTokenOnFirstMeeting::~AdjustPlayerTokenOnFirstMeeting
 // XP2 test 0x249dac0 AdjustPlayerTokenOnFirstMeeting::AdjustPlayerTokenOnFirstMeeting
 
-// XP2 test 0x2432430 AdjustPlayerTokenOnTradeRouteStarted::~AdjustPlayerTokenOnTradeRouteStarted
 // XP2 test 0x249e020 AdjustPlayerTokenOnTradeRouteStarted::AdjustPlayerTokenOnTradeRouteStarted
 
-// XP2 test 0x2432700 AdjustPlayerYieldChangePerTributary::~AdjustPlayerYieldChangePerTributary
 // XP2 test 0x24a5610 AdjustPlayerYieldChangePerTributary::AdjustPlayerYieldChangePerTributary
 
-// XP2 test 0x2432720 AdjustPlayerYieldChangePerUsedInfluenceToken::~AdjustPlayerYieldChangePerUsedInfluenceToken
 // XP2 test 0x24a5b70 AdjustPlayerYieldChangePerUsedInfluenceToken::AdjustPlayerYieldChangePerUsedInfluenceToken
 
-// XP2 test 0x2432760 AdjustPlayerYieldModifierPerTributary::~AdjustPlayerYieldModifierPerTributary
 // XP2 test 0x24a6630 AdjustPlayerYieldModifierPerTributary::AdjustPlayerYieldModifierPerTributary
 
-// XP2 test 0x2436930 AlliancePlayersShareSuzerain::~AlliancePlayersShareSuzerain
-// XP2 test 0x2436960 AlliancePlayersShareSuzerain::~AlliancePlayersShareSuzerain
 // XP2 test 0x259a430 AlliancePlayersShareSuzerain::AlliancePlayersShareSuzerain

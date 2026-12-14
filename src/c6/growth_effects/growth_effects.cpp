@@ -746,19 +746,6 @@ const char* AdjustAddAmenityPerAdjacentLuxury::GetTypeName() { return "EFFECT_AD
 // Linux XP2 RVA 0x2344840
 void AdjustAddAmenityPerAdjacentLuxury::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430f90
-void AdjustAddAmenityPerAdjacentLuxury::Destruct() {
-    /* XP2 assembly
-    0x2430f90: push   rbx
-    0x2430f91: mov    rbx,rdi
-    0x2430f94: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2430f99: mov    rdi,rbx
-    0x2430f9c: pop    rbx
-    0x2430f9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430f90);
-}
-
 // XP2 pending 0x246c5b0
 void AdjustAddAmenityPerAdjacentLuxury::Construct() {
     /* XP2 assembly
@@ -783,19 +770,6 @@ const char* AdjustBuildingHousing::GetTypeName() { return "EFFECT_ADJUST_BUILDIN
 
 // Linux XP2 RVA 0x2344eb0
 void AdjustBuildingHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431030
-void AdjustBuildingHousing::Destruct() {
-    /* XP2 assembly
-    0x2431030: push   rbx
-    0x2431031: mov    rbx,rdi
-    0x2431034: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431039: mov    rdi,rbx
-    0x243103c: pop    rbx
-    0x243103d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431030);
-}
 
 // XP2 pending 0x246e090
 void AdjustBuildingHousing::Construct() {
@@ -822,19 +796,6 @@ const char* AdjustCitiesFreshWaterBonus::GetTypeName() { return "EFFECT_ADJUST_C
 // Linux XP2 RVA 0x2345820
 void AdjustCitiesFreshWaterBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431100
-void AdjustCitiesFreshWaterBonus::Destruct() {
-    /* XP2 assembly
-    0x2431100: push   rbx
-    0x2431101: mov    rbx,rdi
-    0x2431104: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431109: mov    rdi,rbx
-    0x243110c: pop    rbx
-    0x243110d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431100);
-}
-
 // XP2 pending 0x246fc40
 void AdjustCitiesFreshWaterBonus::Construct() {
     /* XP2 assembly
@@ -859,19 +820,6 @@ const char* AdjustCityAmenitiesFromCityStates::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x2346030
 void AdjustCityAmenitiesFromCityStates::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431190
-void AdjustCityAmenitiesFromCityStates::Destruct() {
-    /* XP2 assembly
-    0x2431190: push   rbx
-    0x2431191: mov    rbx,rdi
-    0x2431194: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431199: mov    rdi,rbx
-    0x243119c: pop    rbx
-    0x243119d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431190);
-}
 
 // XP2 pending 0x2470c80
 void AdjustCityAmenitiesFromCityStates::Construct() {
@@ -898,19 +846,6 @@ const char* AdjustCityAmenitiesFromGreatPeople::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x2346110
 void AdjustCityAmenitiesFromGreatPeople::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24311b0
-void AdjustCityAmenitiesFromGreatPeople::Destruct() {
-    /* XP2 assembly
-    0x24311b0: push   rbx
-    0x24311b1: mov    rbx,rdi
-    0x24311b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24311b9: mov    rdi,rbx
-    0x24311bc: pop    rbx
-    0x24311bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24311b0);
-}
-
 // XP2 pending 0x24711e0
 void AdjustCityAmenitiesFromGreatPeople::Construct() {
     /* XP2 assembly
@@ -935,19 +870,6 @@ const char* AdjustCityAmenitiesFromReligion::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23461f0
 void AdjustCityAmenitiesFromReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24311d0
-void AdjustCityAmenitiesFromReligion::Destruct() {
-    /* XP2 assembly
-    0x24311d0: push   rbx
-    0x24311d1: mov    rbx,rdi
-    0x24311d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24311d9: mov    rdi,rbx
-    0x24311dc: pop    rbx
-    0x24311dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24311d0);
-}
 
 // XP2 pending 0x2471740
 void AdjustCityAmenitiesFromReligion::Construct() {
@@ -974,19 +896,6 @@ const char* AdjustCityEntertainment::GetTypeName() { return "EFFECT_ADJUST_CITY_
 // Linux XP2 RVA 0x23ce610
 void AdjustCityEntertainment::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437590
-void AdjustCityEntertainment::Destruct() {
-    /* XP2 assembly
-    0x2437590: push   rbx
-    0x2437591: mov    rbx,rdi
-    0x2437594: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437599: mov    rdi,rbx
-    0x243759c: pop    rbx
-    0x243759d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437590);
-}
-
 // XP2 pending 0x25e8f60
 void AdjustCityEntertainment::Construct() {
     /* XP2 assembly
@@ -1011,19 +920,6 @@ const char* AdjustCityEntertainmentFromWonderAdjacentNextToLake::GetTypeName() {
 
 // Linux XP2 RVA 0x2346710
 void AdjustCityEntertainmentFromWonderAdjacentNextToLake::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431260
-void AdjustCityEntertainmentFromWonderAdjacentNextToLake::Destruct() {
-    /* XP2 assembly
-    0x2431260: push   rbx
-    0x2431261: mov    rbx,rdi
-    0x2431264: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431269: mov    rdi,rbx
-    0x243126c: pop    rbx
-    0x243126d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431260);
-}
 
 // XP2 pending 0x2472790
 void AdjustCityEntertainmentFromWonderAdjacentNextToLake::Construct() {
@@ -1050,19 +946,6 @@ const char* AdjustCityFreePower::GetTypeName() { return "EFFECT_ADJUST_CITY_FREE
 // Linux XP2 RVA 0x23ceac0
 void AdjustCityFreePower::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437630
-void AdjustCityFreePower::Destruct() {
-    /* XP2 assembly
-    0x2437630: push   rbx
-    0x2437631: mov    rbx,rdi
-    0x2437634: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437639: mov    rdi,rbx
-    0x243763c: pop    rbx
-    0x243763d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437630);
-}
-
 // XP2 pending 0x25eaa40
 void AdjustCityFreePower::Construct() {
     /* XP2 assembly
@@ -1087,19 +970,6 @@ const char* AdjustCityGrowth::GetTypeName() { return "EFFECT_ADJUST_CITY_GROWTH"
 
 // Linux XP2 RVA 0x2346bc0
 void AdjustCityGrowth::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24312c0
-void AdjustCityGrowth::Destruct() {
-    /* XP2 assembly
-    0x24312c0: push   rbx
-    0x24312c1: mov    rbx,rdi
-    0x24312c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24312c9: mov    rdi,rbx
-    0x24312cc: pop    rbx
-    0x24312cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24312c0);
-}
 
 // XP2 pending 0x24737b0
 void AdjustCityGrowth::Construct() {
@@ -1126,19 +996,6 @@ const char* AdjustCityHappinessYield::GetTypeName() { return "EFFECT_ADJUST_CITY
 // Linux XP2 RVA 0x2346e50
 void AdjustCityHappinessYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431300
-void AdjustCityHappinessYield::Destruct() {
-    /* XP2 assembly
-    0x2431300: push   rbx
-    0x2431301: mov    rbx,rdi
-    0x2431304: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431309: mov    rdi,rbx
-    0x243130c: pop    rbx
-    0x243130d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431300);
-}
-
 // XP2 pending 0x24742a0
 void AdjustCityHappinessYield::Construct() {
     /* XP2 assembly
@@ -1163,19 +1020,6 @@ const char* AdjustCityHousingFromGreatPeople::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x2346fc0
 void AdjustCityHousingFromGreatPeople::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431320
-void AdjustCityHousingFromGreatPeople::Destruct() {
-    /* XP2 assembly
-    0x2431320: push   rbx
-    0x2431321: mov    rbx,rdi
-    0x2431324: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431329: mov    rdi,rbx
-    0x243132c: pop    rbx
-    0x243132d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431320);
-}
 
 // XP2 pending 0x2474800
 void AdjustCityHousingFromGreatPeople::Construct() {
@@ -1202,19 +1046,6 @@ const char* AdjustCityHousingFromGreatWorks::GetTypeName() { return "EFFECT_ADJU
 // Linux XP2 RVA 0x23470a0
 void AdjustCityHousingFromGreatWorks::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431340
-void AdjustCityHousingFromGreatWorks::Destruct() {
-    /* XP2 assembly
-    0x2431340: push   rbx
-    0x2431341: mov    rbx,rdi
-    0x2431344: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431349: mov    rdi,rbx
-    0x243134c: pop    rbx
-    0x243134d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431340);
-}
-
 // XP2 pending 0x2474d60
 void AdjustCityHousingFromGreatWorks::Construct() {
     /* XP2 assembly
@@ -1239,19 +1070,6 @@ const char* AdjustCityHousingPerDistrict::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23a2f20
 void AdjustCityHousingPerDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435ad0
-void AdjustCityHousingPerDistrict::Destruct() {
-    /* XP2 assembly
-    0x2435ad0: push   rbx
-    0x2435ad1: mov    rbx,rdi
-    0x2435ad4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435ad9: mov    rdi,rbx
-    0x2435adc: pop    rbx
-    0x2435add: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435ad0);
-}
 
 // XP2 pending 0x257a250
 void AdjustCityHousingPerDistrict::Construct() {
@@ -1278,19 +1096,6 @@ const char* AdjustCityPopulationCreateUnit::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23cf0f0
 void AdjustCityPopulationCreateUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24376d0
-void AdjustCityPopulationCreateUnit::Destruct() {
-    /* XP2 assembly
-    0x24376d0: push   rbx
-    0x24376d1: mov    rbx,rdi
-    0x24376d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24376d9: mov    rdi,rbx
-    0x24376dc: pop    rbx
-    0x24376dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24376d0);
-}
-
 // XP2 pending 0x25ec520
 void AdjustCityPopulationCreateUnit::Construct() {
     /* XP2 assembly
@@ -1315,19 +1120,6 @@ const char* AdjustCityRequiredPower::GetTypeName() { return "EFFECT_ADJUST_CITY_
 
 // Linux XP2 RVA 0x23cf2b0
 void AdjustCityRequiredPower::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437730
-void AdjustCityRequiredPower::Destruct() {
-    /* XP2 assembly
-    0x2437730: push   rbx
-    0x2437731: mov    rbx,rdi
-    0x2437734: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437739: mov    rdi,rbx
-    0x243773c: pop    rbx
-    0x243773d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437730);
-}
 
 // XP2 pending 0x25ed500
 void AdjustCityRequiredPower::Construct() {
@@ -1354,19 +1146,6 @@ const char* AdjustCitySettlerConsumePop::GetTypeName() { return "EFFECT_ADJUST_C
 // Linux XP2 RVA 0x23a3a90
 void AdjustCitySettlerConsumePop::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435c50
-void AdjustCitySettlerConsumePop::Destruct() {
-    /* XP2 assembly
-    0x2435c50: push   rbx
-    0x2435c51: mov    rbx,rdi
-    0x2435c54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435c59: mov    rdi,rbx
-    0x2435c5c: pop    rbx
-    0x2435c5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435c50);
-}
-
 // XP2 pending 0x257e310
 void AdjustCitySettlerConsumePop::Construct() {
     /* XP2 assembly
@@ -1391,19 +1170,6 @@ const char* AdjustDistrictAmenity::GetTypeName() { return "EFFECT_ADJUST_DISTRIC
 
 // Linux XP2 RVA 0x234a1b0
 void AdjustDistrictAmenity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431880
-void AdjustDistrictAmenity::Destruct() {
-    /* XP2 assembly
-    0x2431880: push   rbx
-    0x2431881: mov    rbx,rdi
-    0x2431884: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431889: mov    rdi,rbx
-    0x243188c: pop    rbx
-    0x243188d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431880);
-}
 
 // XP2 pending 0x24813b0
 void AdjustDistrictAmenity::Construct() {
@@ -1430,19 +1196,6 @@ const char* AdjustDistrictExtraEntertainment::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x234a3d0
 void AdjustDistrictExtraEntertainment::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24318c0
-void AdjustDistrictExtraEntertainment::Destruct() {
-    /* XP2 assembly
-    0x24318c0: push   rbx
-    0x24318c1: mov    rbx,rdi
-    0x24318c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24318c9: mov    rdi,rbx
-    0x24318cc: pop    rbx
-    0x24318cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24318c0);
-}
-
 // XP2 pending 0x2481e70
 void AdjustDistrictExtraEntertainment::Construct() {
     /* XP2 assembly
@@ -1467,19 +1220,6 @@ const char* AdjustDistrictExtraRegionalEntertainment::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x234a4b0
 void AdjustDistrictExtraRegionalEntertainment::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24318e0
-void AdjustDistrictExtraRegionalEntertainment::Destruct() {
-    /* XP2 assembly
-    0x24318e0: push   rbx
-    0x24318e1: mov    rbx,rdi
-    0x24318e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24318e9: mov    rdi,rbx
-    0x24318ec: pop    rbx
-    0x24318ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24318e0);
-}
 
 // XP2 pending 0x24823d0
 void AdjustDistrictExtraRegionalEntertainment::Construct() {
@@ -1506,19 +1246,6 @@ const char* AdjustDistrictExtraRegionalRange::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x234a590
 void AdjustDistrictExtraRegionalRange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431900
-void AdjustDistrictExtraRegionalRange::Destruct() {
-    /* XP2 assembly
-    0x2431900: push   rbx
-    0x2431901: mov    rbx,rdi
-    0x2431904: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431909: mov    rdi,rbx
-    0x243190c: pop    rbx
-    0x243190d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431900);
-}
-
 // XP2 pending 0x2482930
 void AdjustDistrictExtraRegionalRange::Construct() {
     /* XP2 assembly
@@ -1543,19 +1270,6 @@ const char* AdjustDistrictHousing::GetTypeName() { return "EFFECT_ADJUST_DISTRIC
 
 // Linux XP2 RVA 0x234a790
 void AdjustDistrictHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431940
-void AdjustDistrictHousing::Destruct() {
-    /* XP2 assembly
-    0x2431940: push   rbx
-    0x2431941: mov    rbx,rdi
-    0x2431944: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431949: mov    rdi,rbx
-    0x243194c: pop    rbx
-    0x243194d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431940);
-}
 
 // XP2 pending 0x24833f0
 void AdjustDistrictHousing::Construct() {
@@ -1582,19 +1296,6 @@ const char* AdjustExtraStartingPopulationOffHomeContinent::GetTypeName() { retur
 // Linux XP2 RVA 0x23a5050
 void AdjustExtraStartingPopulationOffHomeContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435e70
-void AdjustExtraStartingPopulationOffHomeContinent::Destruct() {
-    /* XP2 assembly
-    0x2435e70: push   rbx
-    0x2435e71: mov    rbx,rdi
-    0x2435e74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435e79: mov    rdi,rbx
-    0x2435e7c: pop    rbx
-    0x2435e7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435e70);
-}
-
 // XP2 pending 0x2582f70
 void AdjustExtraStartingPopulationOffHomeContinent::Construct() {
     /* XP2 assembly
@@ -1619,19 +1320,6 @@ const char* AdjustImprovementAmenity::GetTypeName() { return "EFFECT_ADJUST_IMPR
 
 // Linux XP2 RVA 0x23a5430
 void AdjustImprovementAmenity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435eb0
-void AdjustImprovementAmenity::Destruct() {
-    /* XP2 assembly
-    0x2435eb0: push   rbx
-    0x2435eb1: mov    rbx,rdi
-    0x2435eb4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435eb9: mov    rdi,rbx
-    0x2435ebc: pop    rbx
-    0x2435ebd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435eb0);
-}
 
 // XP2 pending 0x2583a70
 void AdjustImprovementAmenity::Construct() {
@@ -1658,19 +1346,6 @@ const char* AdjustImprovementHousing::GetTypeName() { return "EFFECT_ADJUST_IMPR
 // Linux XP2 RVA 0x234d740
 void AdjustImprovementHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431ec0
-void AdjustImprovementHousing::Destruct() {
-    /* XP2 assembly
-    0x2431ec0: push   rbx
-    0x2431ec1: mov    rbx,rdi
-    0x2431ec4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431ec9: mov    rdi,rbx
-    0x2431ecc: pop    rbx
-    0x2431ecd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431ec0);
-}
-
 // XP2 pending 0x2490620
 void AdjustImprovementHousing::Construct() {
     /* XP2 assembly
@@ -1695,19 +1370,6 @@ const char* AdjustModifiedFreePowerInCity::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x23d1dd0
 void AdjustModifiedFreePowerInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437b60
-void AdjustModifiedFreePowerInCity::Destruct() {
-    /* XP2 assembly
-    0x2437b60: push   rbx
-    0x2437b61: mov    rbx,rdi
-    0x2437b64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437b69: mov    rdi,rbx
-    0x2437b6c: pop    rbx
-    0x2437b6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437b60);
-}
 
 // XP2 pending 0x25f83f0
 void AdjustModifiedFreePowerInCity::Construct() {
@@ -1734,19 +1396,6 @@ const char* AdjustNaturalWonderAmenity::GetTypeName() { return "EFFECT_ADJUST_NA
 // Linux XP2 RVA 0x23d21b0
 void AdjustNaturalWonderAmenity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437ba0
-void AdjustNaturalWonderAmenity::Destruct() {
-    /* XP2 assembly
-    0x2437ba0: push   rbx
-    0x2437ba1: mov    rbx,rdi
-    0x2437ba4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437ba9: mov    rdi,rbx
-    0x2437bac: pop    rbx
-    0x2437bad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437ba0);
-}
-
 // XP2 pending 0x25f8eb0
 void AdjustNaturalWonderAmenity::Construct() {
     /* XP2 assembly
@@ -1771,19 +1420,6 @@ const char* AdjustNoFreshWaterHousing::GetTypeName() { return "EFFECT_ADJUST_NO_
 
 // Linux XP2 RVA 0x234dd40
 void AdjustNoFreshWaterHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431f40
-void AdjustNoFreshWaterHousing::Destruct() {
-    /* XP2 assembly
-    0x2431f40: push   rbx
-    0x2431f41: mov    rbx,rdi
-    0x2431f44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431f49: mov    rdi,rbx
-    0x2431f4c: pop    rbx
-    0x2431f4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431f40);
-}
 
 // XP2 pending 0x2491be0
 void AdjustNoFreshWaterHousing::Construct() {
@@ -1810,19 +1446,6 @@ const char* AdjustPolicyAmenity::GetTypeName() { return "EFFECT_ADJUST_POLICY_AM
 // Linux XP2 RVA 0x2353330
 void AdjustPolicyAmenity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24327f0
-void AdjustPolicyAmenity::Destruct() {
-    /* XP2 assembly
-    0x24327f0: push   rbx
-    0x24327f1: mov    rbx,rdi
-    0x24327f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24327f9: mov    rdi,rbx
-    0x24327fc: pop    rbx
-    0x24327fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24327f0);
-}
-
 // XP2 pending 0x24a7960
 void AdjustPolicyAmenity::Construct() {
     /* XP2 assembly
@@ -1847,19 +1470,6 @@ const char* AdjustPolicyHousing::GetTypeName() { return "EFFECT_ADJUST_POLICY_HO
 
 // Linux XP2 RVA 0x2353410
 void AdjustPolicyHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432810
-void AdjustPolicyHousing::Destruct() {
-    /* XP2 assembly
-    0x2432810: push   rbx
-    0x2432811: mov    rbx,rdi
-    0x2432814: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432819: mov    rdi,rbx
-    0x243281c: pop    rbx
-    0x243281d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432810);
-}
 
 // XP2 pending 0x24a7ec0
 void AdjustPolicyHousing::Construct() {
@@ -1886,19 +1496,6 @@ const char* AdjustPopulationAfterConquest::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23d6100
 void AdjustPopulationAfterConquest::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24381c0
-void AdjustPopulationAfterConquest::Destruct() {
-    /* XP2 assembly
-    0x24381c0: push   rbx
-    0x24381c1: mov    rbx,rdi
-    0x24381c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24381c9: mov    rdi,rbx
-    0x24381cc: pop    rbx
-    0x24381cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24381c0);
-}
-
 // XP2 pending 0x2609200
 void AdjustPopulationAfterConquest::Construct() {
     /* XP2 assembly
@@ -1923,32 +1520,6 @@ const char* AdjustPopulationFromPlot::GetTypeName() { return "EFFECT_ADJUST_POPU
 
 // Linux XP2 RVA 0x23534f0
 void AdjustPopulationFromPlot::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432830
-// XP2 pending 0x2432860
-void AdjustPopulationFromPlot::Destruct() {
-    /* XP2 assembly
-    0x2432830: push   rbx
-    0x2432831: mov    rbx,rdi
-    0x2432834: mov    rax,QWORD PTR [rip+0x16eee35]        # 3b21670 <vtable for GameEffects::Effects::AdjustPopulationFromPlot+0xe0918>
-    0x243283b: add    rax,0x10
-    0x243283f: mov    QWORD PTR [rbx],rax
-    0x2432842: lea    rdi,[rbx+0x10]
-    0x2432846: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x243284b: mov    rdi,rbx
-    0x243284e: pop    rbx
-    0x243284f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2432860: push   rbx
-    0x2432861: mov    rbx,rdi
-    0x2432864: call   1f643b0 <GameEffects::Effects::AdjustPopulationFromPlot::~AdjustPopulationFromPlot()@plt>
-    0x2432869: mov    rdi,rbx
-    0x243286c: pop    rbx
-    0x243286d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432830);
-}
 
 // XP2 pending 0x24a8420
 void AdjustPopulationFromPlot::Construct() {
@@ -1977,19 +1548,6 @@ const char* AdjustReligionAmenitiesForMinimumFollowers::GetTypeName() { return "
 // Linux XP2 RVA 0x23d6500
 void AdjustReligionAmenitiesForMinimumFollowers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438240
-void AdjustReligionAmenitiesForMinimumFollowers::Destruct() {
-    /* XP2 assembly
-    0x2438240: push   rbx
-    0x2438241: mov    rbx,rdi
-    0x2438244: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438249: mov    rdi,rbx
-    0x243824c: pop    rbx
-    0x243824d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438240);
-}
-
 // XP2 pending 0x260a780
 void AdjustReligionAmenitiesForMinimumFollowers::Construct() {
     /* XP2 assembly
@@ -2015,19 +1573,6 @@ const char* AdjustTraitAmenity::GetTypeName() { return "EFFECT_ADJUST_TRAIT_AMEN
 // Linux XP2 RVA 0x23a8f40
 void AdjustTraitAmenity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436490
-void AdjustTraitAmenity::Destruct() {
-    /* XP2 assembly
-    0x2436490: push   rbx
-    0x2436491: mov    rbx,rdi
-    0x2436494: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436499: mov    rdi,rbx
-    0x243649c: pop    rbx
-    0x243649d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436490);
-}
-
 // XP2 pending 0x2593840
 void AdjustTraitAmenity::Construct() {
     /* XP2 assembly
@@ -2052,19 +1597,6 @@ const char* AdjustWaterHousing::GetTypeName() { return "EFFECT_ADJUST_WATER_HOUS
 
 // Linux XP2 RVA 0x235c630
 void AdjustWaterHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24338a0
-void AdjustWaterHousing::Destruct() {
-    /* XP2 assembly
-    0x24338a0: push   rbx
-    0x24338a1: mov    rbx,rdi
-    0x24338a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24338a9: mov    rdi,rbx
-    0x24338ac: pop    rbx
-    0x24338ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24338a0);
-}
 
 // XP2 pending 0x24cd100
 void AdjustWaterHousing::Construct() {

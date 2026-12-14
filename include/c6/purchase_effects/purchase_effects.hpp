@@ -11,6 +11,7 @@ using Int = std::int32_t;
 
 // Decoded argument values. Numeric arguments are signed Q8.
 
+// Linux XP2 RVA 0x24310a0
 struct AdjustBuildingPurchaseCost {
     Int building = -1, amount = 0;
     bool Initialize(Int type = -1, Int amount_q8 = 0);
@@ -20,12 +21,11 @@ struct AdjustBuildingPurchaseCost {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24310a0
-    void Destruct();
     // XP2 declaration 0x246ec20
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24335b0 0x24335e0
 struct AdjustUnitPurchaseCost {
     std::vector<Int> units{}, amounts{};
     bool Initialize(std::span<const Int> types, std::span<const Int> amounts_q8);
@@ -35,13 +35,11 @@ struct AdjustUnitPurchaseCost {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24335b0
-    // XP2 declaration 0x24335e0
-    void Destruct();
     // XP2 declaration 0x24c6a70
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24373e0 0x2437410
 struct AdjustAllUnitsPurchaseCost {
     Int amount = 0;
     std::string domain{};
@@ -53,13 +51,11 @@ struct AdjustAllUnitsPurchaseCost {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24373e0
-    // XP2 declaration 0x2437410
-    void Destruct();
     // XP2 declaration 0x25e4ec0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435830
 struct AdjustAllBuildingsPurchaseCost {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -69,12 +65,11 @@ struct AdjustAllBuildingsPurchaseCost {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435830
-    void Destruct();
     // XP2 declaration 0x2574170
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437380
 struct AdjustAllDistrictsPurchaseCost {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -84,12 +79,11 @@ struct AdjustAllDistrictsPurchaseCost {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437380
-    void Destruct();
     // XP2 declaration 0x25e3e80
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435a90
 struct AdjustCityGoldFromCitizens {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -99,12 +93,11 @@ struct AdjustCityGoldFromCitizens {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435a90
-    void Destruct();
     // XP2 declaration 0x2579790
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432780
 struct AdjustPlotPurchaseCost {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -114,12 +107,11 @@ struct AdjustPlotPurchaseCost {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432780
-    void Destruct();
     // XP2 declaration 0x24a6b90
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24381a0
 struct AdjustPlotPurchaseCostTerrain {
     Int terrain = -1, amount = 0;
     bool Initialize(Int type = -1, Int amount_q8 = 0);
@@ -129,12 +121,11 @@ struct AdjustPlotPurchaseCostTerrain {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24381a0
-    void Destruct();
     // XP2 declaration 0x2608ca0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434270
 struct EnableBuildingFaithPurchase {
     Int district = -1;
     bool Initialize(Int type = -1);
@@ -144,12 +135,11 @@ struct EnableBuildingFaithPurchase {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434270
-    void Destruct();
     // XP2 declaration 0x24e0430
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434290
 struct EnableSpecificBuildingFaithPurchase {
     Int building = -1;
     bool Initialize(Int type = -1);
@@ -159,12 +149,11 @@ struct EnableSpecificBuildingFaithPurchase {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434290
-    void Destruct();
     // XP2 declaration 0x24e0990
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24342b0 0x24342e0
 struct EnableUnitFaithPurchase {
     std::string tag{};
     bool Initialize(std::string unit_tag = {});
@@ -176,9 +165,6 @@ struct EnableUnitFaithPurchase {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24342b0
-    // XP2 declaration 0x24342e0
-    void Destruct();
     // XP2 declaration 0x24e0ef0
     static void Construct();
 };

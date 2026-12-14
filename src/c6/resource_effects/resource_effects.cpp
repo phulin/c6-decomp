@@ -591,19 +591,6 @@ const char* AdjustCityExtraAccumulate::GetTypeName() { return "EFFECT_ADJUST_CIT
 // Linux XP2 RVA 0x23ce700
 void AdjustCityExtraAccumulate::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24375b0
-void AdjustCityExtraAccumulate::Destruct() {
-    /* XP2 assembly
-    0x24375b0: push   rbx
-    0x24375b1: mov    rbx,rdi
-    0x24375b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24375b9: mov    rdi,rbx
-    0x24375bc: pop    rbx
-    0x24375bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24375b0);
-}
-
 // XP2 pending 0x25e94c0
 void AdjustCityExtraAccumulate::Construct() {
     /* XP2 assembly
@@ -628,19 +615,6 @@ const char* AdjustCityExtraAccumulateForStrategicDiversity::GetTypeName() { retu
 
 // Linux XP2 RVA 0x23ce7e0
 void AdjustCityExtraAccumulateForStrategicDiversity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24375d0
-void AdjustCityExtraAccumulateForStrategicDiversity::Destruct() {
-    /* XP2 assembly
-    0x24375d0: push   rbx
-    0x24375d1: mov    rbx,rdi
-    0x24375d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24375d9: mov    rdi,rbx
-    0x24375dc: pop    rbx
-    0x24375dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24375d0);
-}
 
 // XP2 pending 0x25e9a20
 void AdjustCityExtraAccumulateForStrategicDiversity::Construct() {
@@ -667,19 +641,6 @@ const char* AdjustCityExtraAccumulateSpecificResource::GetTypeName() { return "E
 // Linux XP2 RVA 0x23ce8c0
 void AdjustCityExtraAccumulateSpecificResource::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24375f0
-void AdjustCityExtraAccumulateSpecificResource::Destruct() {
-    /* XP2 assembly
-    0x24375f0: push   rbx
-    0x24375f1: mov    rbx,rdi
-    0x24375f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24375f9: mov    rdi,rbx
-    0x24375fc: pop    rbx
-    0x24375fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24375f0);
-}
-
 // XP2 pending 0x25e9f80
 void AdjustCityExtraAccumulateSpecificResource::Construct() {
     /* XP2 assembly
@@ -704,19 +665,6 @@ const char* AdjustCityExtraAmenityForLuxuryDiversity::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x23ce9e0
 void AdjustCityExtraAmenityForLuxuryDiversity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437610
-void AdjustCityExtraAmenityForLuxuryDiversity::Destruct() {
-    /* XP2 assembly
-    0x2437610: push   rbx
-    0x2437611: mov    rbx,rdi
-    0x2437614: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437619: mov    rdi,rbx
-    0x243761c: pop    rbx
-    0x243761d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437610);
-}
 
 // XP2 pending 0x25ea4e0
 void AdjustCityExtraAmenityForLuxuryDiversity::Construct() {
@@ -743,19 +691,6 @@ const char* AdjustCityResourceHarvestBonus::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23a39b0
 void AdjustCityResourceHarvestBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435c30
-void AdjustCityResourceHarvestBonus::Destruct() {
-    /* XP2 assembly
-    0x2435c30: push   rbx
-    0x2435c31: mov    rbx,rdi
-    0x2435c34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435c39: mov    rdi,rbx
-    0x2435c3c: pop    rbx
-    0x2435c3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435c30);
-}
-
 // XP2 pending 0x257ddb0
 void AdjustCityResourceHarvestBonus::Construct() {
     /* XP2 assembly
@@ -780,19 +715,6 @@ const char* AdjustExtraAccumaltionTerrainModifier::GetTypeName() { return "EFFEC
 
 // Linux XP2 RVA 0x23d01d0
 void AdjustExtraAccumaltionTerrainModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24378d0
-void AdjustExtraAccumaltionTerrainModifier::Destruct() {
-    /* XP2 assembly
-    0x24378d0: push   rbx
-    0x24378d1: mov    rbx,rdi
-    0x24378d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24378d9: mov    rdi,rbx
-    0x24378dc: pop    rbx
-    0x24378dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24378d0);
-}
 
 // XP2 pending 0x25f1ae0
 void AdjustExtraAccumaltionTerrainModifier::Construct() {
@@ -819,19 +741,6 @@ const char* AdjustPlayerBanResource::GetTypeName() { return "EFFECT_ADJUST_PLAYE
 // Linux XP2 RVA 0x23d2b10
 void AdjustPlayerBanResource::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437cc0
-void AdjustPlayerBanResource::Destruct() {
-    /* XP2 assembly
-    0x2437cc0: push   rbx
-    0x2437cc1: mov    rbx,rdi
-    0x2437cc4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437cc9: mov    rdi,rbx
-    0x2437ccc: pop    rbx
-    0x2437ccd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437cc0);
-}
-
 // XP2 pending 0x25fbef0
 void AdjustPlayerBanResource::Construct() {
     /* XP2 assembly
@@ -857,19 +766,6 @@ const char* AdjustPlayerFreeResourceImport::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x234e890
 void AdjustPlayerFreeResourceImport::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24320a0
-void AdjustPlayerFreeResourceImport::Destruct() {
-    /* XP2 assembly
-    0x24320a0: push   rbx
-    0x24320a1: mov    rbx,rdi
-    0x24320a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24320a9: mov    rdi,rbx
-    0x24320ac: pop    rbx
-    0x24320ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24320a0);
-}
-
 // XP2 pending 0x2495700
 void AdjustPlayerFreeResourceImport::Construct() {
     /* XP2 assembly
@@ -894,19 +790,6 @@ const char* AdjustPlayerFreeResourceImportExtraction::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x23d3a40
 void AdjustPlayerFreeResourceImportExtraction::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437e40
-void AdjustPlayerFreeResourceImportExtraction::Destruct() {
-    /* XP2 assembly
-    0x2437e40: push   rbx
-    0x2437e41: mov    rbx,rdi
-    0x2437e44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437e49: mov    rdi,rbx
-    0x2437e4c: pop    rbx
-    0x2437e4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437e40);
-}
 
 // XP2 pending 0x25ffad0
 void AdjustPlayerFreeResourceImportExtraction::Construct() {
@@ -936,19 +819,6 @@ void AdjustPlayerFullAccessOneStrategic::GetTypeInfo(GameEffects::TypeInfo& info
         .ArgumentType("bool");
 }
 
-// XP2 pending 0x24320c0
-void AdjustPlayerFullAccessOneStrategic::Destruct() {
-    /* XP2 assembly
-    0x24320c0: push   rbx
-    0x24320c1: mov    rbx,rdi
-    0x24320c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24320c9: mov    rdi,rbx
-    0x24320cc: pop    rbx
-    0x24320cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24320c0);
-}
-
 // XP2 pending 0x2495c60
 void AdjustPlayerFullAccessOneStrategic::Construct() {
     /* XP2 assembly
@@ -973,19 +843,6 @@ const char* AdjustPlayerNoCapResource::GetTypeName() { return "EFFECT_ADJUST_PLA
 
 // Linux XP2 RVA 0x23d3e30
 void AdjustPlayerNoCapResource::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437ec0
-void AdjustPlayerNoCapResource::Destruct() {
-    /* XP2 assembly
-    0x2437ec0: push   rbx
-    0x2437ec1: mov    rbx,rdi
-    0x2437ec4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437ec9: mov    rdi,rbx
-    0x2437ecc: pop    rbx
-    0x2437ecd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437ec0);
-}
 
 // XP2 pending 0x2601050
 void AdjustPlayerNoCapResource::Construct() {
@@ -1012,19 +869,6 @@ const char* AdjustPlayerOwnedBonusResourceAmenities::GetTypeName() { return "EFF
 // Linux XP2 RVA 0x234f7f0
 void AdjustPlayerOwnedBonusResourceAmenities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432270
-void AdjustPlayerOwnedBonusResourceAmenities::Destruct() {
-    /* XP2 assembly
-    0x2432270: push   rbx
-    0x2432271: mov    rbx,rdi
-    0x2432274: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432279: mov    rdi,rbx
-    0x243227c: pop    rbx
-    0x243227d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432270);
-}
-
 // XP2 pending 0x2499dc0
 void AdjustPlayerOwnedBonusResourceAmenities::Construct() {
     /* XP2 assembly
@@ -1050,19 +894,6 @@ const char* AdjustPlayerOwnedLuxuryAmenities::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x234f8d0
 void AdjustPlayerOwnedLuxuryAmenities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432290
-void AdjustPlayerOwnedLuxuryAmenities::Destruct() {
-    /* XP2 assembly
-    0x2432290: push   rbx
-    0x2432291: mov    rbx,rdi
-    0x2432294: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432299: mov    rdi,rbx
-    0x243229c: pop    rbx
-    0x243229d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432290);
-}
-
 // XP2 pending 0x249a320
 void AdjustPlayerOwnedLuxuryAmenities::Construct() {
     /* XP2 assembly
@@ -1087,19 +918,6 @@ const char* AdjustPlayerPreventHarvestResource::GetTypeName() { return "EFFECT_A
 
 // Linux XP2 RVA 0x23d4150
 void AdjustPlayerPreventHarvestResource::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437f20
-void AdjustPlayerPreventHarvestResource::Destruct() {
-    /* XP2 assembly
-    0x2437f20: push   rbx
-    0x2437f21: mov    rbx,rdi
-    0x2437f24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437f29: mov    rdi,rbx
-    0x2437f2c: pop    rbx
-    0x2437f2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437f20);
-}
 
 // XP2 pending 0x2602070
 void AdjustPlayerPreventHarvestResource::Construct() {
@@ -1138,19 +956,6 @@ void AdjustPlayerResourceAccumulationModifier::GetTypeInfo(GameEffects::TypeInfo
         .DefaultValue(nullptr);
 }
 
-// XP2 pending 0x2437f60
-void AdjustPlayerResourceAccumulationModifier::Destruct() {
-    /* XP2 assembly
-    0x2437f60: push   rbx
-    0x2437f61: mov    rbx,rdi
-    0x2437f64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437f69: mov    rdi,rbx
-    0x2437f6c: pop    rbx
-    0x2437f6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437f60);
-}
-
 // XP2 pending 0x2602b60
 void AdjustPlayerResourceAccumulationModifier::Construct() {
     /* XP2 assembly
@@ -1175,19 +980,6 @@ const char* AdjustPlayerResourceStockpileCap::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x23d4630
 void AdjustPlayerResourceStockpileCap::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437f80
-void AdjustPlayerResourceStockpileCap::Destruct() {
-    /* XP2 assembly
-    0x2437f80: push   rbx
-    0x2437f81: mov    rbx,rdi
-    0x2437f84: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437f89: mov    rdi,rbx
-    0x2437f8c: pop    rbx
-    0x2437f8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437f80);
-}
 
 // XP2 pending 0x26030c0
 void AdjustPlayerResourceStockpileCap::Construct() {
@@ -1214,19 +1006,6 @@ const char* GrantFreeResourceExtracted::GetTypeName() { return "EFFECT_GRANT_FRE
 // Linux XP2 RVA 0x23dcb60
 void GrantFreeResourceExtracted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438b60
-void GrantFreeResourceExtracted::Destruct() {
-    /* XP2 assembly
-    0x2438b60: push   rbx
-    0x2438b61: mov    rbx,rdi
-    0x2438b64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438b69: mov    rdi,rbx
-    0x2438b6c: pop    rbx
-    0x2438b6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438b60);
-}
-
 // XP2 pending 0x261ea60
 void GrantFreeResourceExtracted::Construct() {
     /* XP2 assembly
@@ -1251,19 +1030,6 @@ const char* GrantFreeResourceFromUnitPlot::GetTypeName() { return "EFFECT_GRANT_
 
 // Linux XP2 RVA 0x236acb0
 void GrantFreeResourceFromUnitPlot::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24344f0
-void GrantFreeResourceFromUnitPlot::Destruct() {
-    /* XP2 assembly
-    0x24344f0: push   rbx
-    0x24344f1: mov    rbx,rdi
-    0x24344f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24344f9: mov    rdi,rbx
-    0x24344fc: pop    rbx
-    0x24344fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24344f0);
-}
 
 // XP2 pending 0x24e6590
 void GrantFreeResourceFromUnitPlot::Construct() {
@@ -1290,19 +1056,6 @@ const char* GrantFreeResourceInCity::GetTypeName() { return "EFFECT_GRANT_FREE_R
 // Linux XP2 RVA 0x236adf0
 void GrantFreeResourceInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434510
-void GrantFreeResourceInCity::Destruct() {
-    /* XP2 assembly
-    0x2434510: push   rbx
-    0x2434511: mov    rbx,rdi
-    0x2434514: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434519: mov    rdi,rbx
-    0x243451c: pop    rbx
-    0x243451d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434510);
-}
-
 // XP2 pending 0x24e6af0
 void GrantFreeResourceInCity::Construct() {
     /* XP2 assembly
@@ -1328,19 +1081,6 @@ const char* GrantFreeResourceVisibility::GetTypeName() { return "EFFECT_GRANT_FR
 // Linux XP2 RVA 0x236af30
 void GrantFreeResourceVisibility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434530
-void GrantFreeResourceVisibility::Destruct() {
-    /* XP2 assembly
-    0x2434530: push   rbx
-    0x2434531: mov    rbx,rdi
-    0x2434534: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434539: mov    rdi,rbx
-    0x243453c: pop    rbx
-    0x243453d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434530);
-}
-
 // XP2 pending 0x24e7050
 void GrantFreeResourceVisibility::Construct() {
     /* XP2 assembly
@@ -1365,19 +1105,6 @@ const char* GrantPlayerFreeResourceExtracted::GetTypeName() { return "EFFECT_GRA
 
 // Linux XP2 RVA 0x23dcf00
 void GrantPlayerFreeResourceExtracted::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438ba0
-void GrantPlayerFreeResourceExtracted::Destruct() {
-    /* XP2 assembly
-    0x2438ba0: push   rbx
-    0x2438ba1: mov    rbx,rdi
-    0x2438ba4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438ba9: mov    rdi,rbx
-    0x2438bac: pop    rbx
-    0x2438bad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438ba0);
-}
 
 // XP2 pending 0x261f520
 void GrantPlayerFreeResourceExtracted::Construct() {

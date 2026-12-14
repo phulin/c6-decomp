@@ -309,19 +309,6 @@ bool DiplomacyAgendaHornChestLoins::SupportsRemove() const {
     xp2::unimplemented(0x23ac330);
 }
 
-// XP2 pending 0x2436aa0
-DiplomacyAgendaHornChestLoins::~DiplomacyAgendaHornChestLoins() {
-    /* XP2 assembly
-    0x2436aa0: push   rbx
-    0x2436aa1: mov    rbx,rdi
-    0x2436aa4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2436aa9: mov    rdi,rbx
-    0x2436aac: pop    rbx
-    0x2436aad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2436aa0);
-}
-
 // XP2 pending 0x2436ac0
 const char * DiplomacyAgendaHornChestLoins::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

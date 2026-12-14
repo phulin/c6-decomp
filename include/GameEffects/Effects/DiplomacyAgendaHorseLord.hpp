@@ -5,6 +5,7 @@
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2438930
 class DiplomacyAgendaHorseLord : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -17,8 +18,6 @@ public:
     virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);
     // XP2 declaration 0x23dac90
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
-    // XP2 declaration 0x2438930
-    virtual ~DiplomacyAgendaHorseLord();
 protected:
     // XP2 declaration 0x2438950
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;

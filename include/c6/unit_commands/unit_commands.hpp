@@ -105,6 +105,7 @@ public:
 
 struct Actor;
 
+// Linux XP2 RVA 0x2433570
 struct AdjustUnitPromoteNoFinishMoves {
     bool enabled = false;
     bool Initialize(std::optional<bool> no_finish_moves);
@@ -115,8 +116,6 @@ struct AdjustUnitPromoteNoFinishMoves {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433570
-    void Destruct();
     // XP2 declaration 0x24c5f50
     static void Construct();
 };

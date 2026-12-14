@@ -22,6 +22,7 @@ using village::AdjustCityPopulation;
 // Numeric values come from the argument processor in signed Q8. Definition
 // arguments are resolved indices, with -1 for an absent definition.
 
+// Linux XP2 RVA 0x2430f90
 struct AdjustAddAmenityPerAdjacentLuxury {
     bool add = false;
     bool Initialize(bool add_amenity = false);
@@ -31,12 +32,11 @@ struct AdjustAddAmenityPerAdjacentLuxury {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430f90
-    void Destruct();
     // XP2 declaration 0x246c5b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431030
 struct AdjustBuildingHousing {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -46,12 +46,11 @@ struct AdjustBuildingHousing {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431030
-    void Destruct();
     // XP2 declaration 0x246e090
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431100
 struct AdjustCitiesFreshWaterBonus {
     bool bonus = false;
     bool Initialize(bool has_bonus = false);
@@ -61,12 +60,11 @@ struct AdjustCitiesFreshWaterBonus {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431100
-    void Destruct();
     // XP2 declaration 0x246fc40
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431190
 struct AdjustCityAmenitiesFromCityStates {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -76,12 +74,11 @@ struct AdjustCityAmenitiesFromCityStates {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431190
-    void Destruct();
     // XP2 declaration 0x2470c80
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24311b0
 struct AdjustCityAmenitiesFromGreatPeople {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -91,12 +88,11 @@ struct AdjustCityAmenitiesFromGreatPeople {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24311b0
-    void Destruct();
     // XP2 declaration 0x24711e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24311d0
 struct AdjustCityAmenitiesFromReligion {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -106,12 +102,11 @@ struct AdjustCityAmenitiesFromReligion {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24311d0
-    void Destruct();
     // XP2 declaration 0x2471740
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431260
 struct AdjustCityEntertainmentFromWonderAdjacentNextToLake {
     Id building = -1;
     bool Initialize(Id building_type = -1);
@@ -122,12 +117,11 @@ struct AdjustCityEntertainmentFromWonderAdjacentNextToLake {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431260
-    void Destruct();
     // XP2 declaration 0x2472790
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24312c0
 struct AdjustCityGrowth {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -137,12 +131,11 @@ struct AdjustCityGrowth {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24312c0
-    void Destruct();
     // XP2 declaration 0x24737b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431300
 struct AdjustCityHappinessYield {
     Happiness happiness = Happiness::None;
     Id yield = -1, amount = 0;
@@ -153,12 +146,11 @@ struct AdjustCityHappinessYield {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431300
-    void Destruct();
     // XP2 declaration 0x24742a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431320
 struct AdjustCityHousingFromGreatPeople {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -168,12 +160,11 @@ struct AdjustCityHousingFromGreatPeople {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431320
-    void Destruct();
     // XP2 declaration 0x2474800
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431340
 struct AdjustCityHousingFromGreatWorks {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -183,12 +174,11 @@ struct AdjustCityHousingFromGreatWorks {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431340
-    void Destruct();
     // XP2 declaration 0x2474d60
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431880
 struct AdjustDistrictAmenity {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -198,12 +188,11 @@ struct AdjustDistrictAmenity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431880
-    void Destruct();
     // XP2 declaration 0x24813b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24318c0
 struct AdjustDistrictExtraEntertainment {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -213,12 +202,11 @@ struct AdjustDistrictExtraEntertainment {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24318c0
-    void Destruct();
     // XP2 declaration 0x2481e70
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24318e0
 struct AdjustDistrictExtraRegionalEntertainment {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -228,12 +216,11 @@ struct AdjustDistrictExtraRegionalEntertainment {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24318e0
-    void Destruct();
     // XP2 declaration 0x24823d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431900
 struct AdjustDistrictExtraRegionalRange {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -243,12 +230,11 @@ struct AdjustDistrictExtraRegionalRange {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431900
-    void Destruct();
     // XP2 declaration 0x2482930
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431940
 struct AdjustDistrictHousing {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -258,12 +244,11 @@ struct AdjustDistrictHousing {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431940
-    void Destruct();
     // XP2 declaration 0x24833f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431ec0
 struct AdjustImprovementHousing {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -273,12 +258,11 @@ struct AdjustImprovementHousing {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431ec0
-    void Destruct();
     // XP2 declaration 0x2490620
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431f40
 struct AdjustNoFreshWaterHousing {
     bool no_housing = false;
     bool Initialize(bool value = false);
@@ -288,12 +272,11 @@ struct AdjustNoFreshWaterHousing {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431f40
-    void Destruct();
     // XP2 declaration 0x2491be0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24327f0
 struct AdjustPolicyAmenity {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -303,12 +286,11 @@ struct AdjustPolicyAmenity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24327f0
-    void Destruct();
     // XP2 declaration 0x24a7960
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432810
 struct AdjustPolicyHousing {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -318,8 +300,6 @@ struct AdjustPolicyHousing {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432810
-    void Destruct();
     // XP2 declaration 0x24a7ec0
     static void Construct();
 };
@@ -327,6 +307,7 @@ public:
 [[nodiscard]] Record* EditCity(const builder::World&, Id owner, std::uint32_t id);
 [[nodiscard]] Record* EditCity(const builder::World&, NotificationTarget city);
 
+// Linux XP2 RVA 0x2432830 0x2432860
 struct AdjustPopulationFromPlot {
     Id amount = 0;
     std::shared_ptr<modifiers::ModifierObject> owner{};
@@ -340,13 +321,11 @@ struct AdjustPopulationFromPlot {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432830
-    // XP2 declaration 0x2432860
-    void Destruct();
     // XP2 declaration 0x24a8420
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24338a0
 struct AdjustWaterHousing {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -356,12 +335,11 @@ struct AdjustWaterHousing {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24338a0
-    void Destruct();
     // XP2 declaration 0x24cd100
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435ad0
 struct AdjustCityHousingPerDistrict {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -371,12 +349,11 @@ struct AdjustCityHousingPerDistrict {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435ad0
-    void Destruct();
     // XP2 declaration 0x257a250
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435c50
 struct AdjustCitySettlerConsumePop {
     bool enabled = false;
     bool Initialize(bool value = false);
@@ -386,12 +363,11 @@ struct AdjustCitySettlerConsumePop {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435c50
-    void Destruct();
     // XP2 declaration 0x257e310
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435e70
 struct AdjustExtraStartingPopulationOffHomeContinent {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -401,12 +377,11 @@ struct AdjustExtraStartingPopulationOffHomeContinent {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435e70
-    void Destruct();
     // XP2 declaration 0x2582f70
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435eb0
 struct AdjustImprovementAmenity {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -416,12 +391,11 @@ struct AdjustImprovementAmenity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435eb0
-    void Destruct();
     // XP2 declaration 0x2583a70
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436490
 struct AdjustTraitAmenity {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -431,12 +405,11 @@ struct AdjustTraitAmenity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436490
-    void Destruct();
     // XP2 declaration 0x2593840
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437590
 struct AdjustCityEntertainment {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -447,8 +420,6 @@ struct AdjustCityEntertainment {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437590
-    void Destruct();
     // XP2 declaration 0x25e8f60
     static void Construct();
 };
@@ -461,6 +432,7 @@ struct PowerTarget {
     std::optional<PlotCoord> location{};
 };
 
+// Linux XP2 RVA 0x2437630
 struct AdjustCityFreePower {
     Id amount = 0, source = -1;
     bool Initialize(Id amount_q8 = 0, const std::string& source_type = {});
@@ -470,12 +442,11 @@ struct AdjustCityFreePower {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437630
-    void Destruct();
     // XP2 declaration 0x25eaa40
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24376d0
 struct AdjustCityPopulationCreateUnit {
     Id amount = 0, unit = -1;
     bool Initialize(Id amount_q8 = 0, Id unit_type = -1);
@@ -485,12 +456,11 @@ struct AdjustCityPopulationCreateUnit {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24376d0
-    void Destruct();
     // XP2 declaration 0x25ec520
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437730
 struct AdjustCityRequiredPower {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -500,12 +470,11 @@ struct AdjustCityRequiredPower {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437730
-    void Destruct();
     // XP2 declaration 0x25ed500
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437b60
 struct AdjustModifiedFreePowerInCity {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -516,12 +485,11 @@ struct AdjustModifiedFreePowerInCity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437b60
-    void Destruct();
     // XP2 declaration 0x25f83f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437ba0
 struct AdjustNaturalWonderAmenity {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -532,12 +500,11 @@ struct AdjustNaturalWonderAmenity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437ba0
-    void Destruct();
     // XP2 declaration 0x25f8eb0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24381c0
 struct AdjustPopulationAfterConquest {
     Id percent = 0;
     bool Initialize(Id percent_q8 = 0);
@@ -547,12 +514,11 @@ struct AdjustPopulationAfterConquest {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24381c0
-    void Destruct();
     // XP2 declaration 0x2609200
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438240
 struct AdjustReligionAmenitiesForMinimumFollowers {
     Id amenities = 0, followers = 0;
     bool Initialize(Id amenities_q8 = 0, Id followers_q8 = 0);
@@ -562,8 +528,6 @@ struct AdjustReligionAmenitiesForMinimumFollowers {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438240
-    void Destruct();
     // XP2 declaration 0x260a780
     static void Construct();
 };

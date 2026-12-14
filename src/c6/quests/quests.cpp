@@ -1430,19 +1430,6 @@ const char* AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeName() { retu
 // Linux XP2 RVA 0x23a5a80
 void AdjustPlayerAlwaysAllowCommemorationQuestCount::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435f90
-void AdjustPlayerAlwaysAllowCommemorationQuestCount::Destruct() {
-    /* XP2 assembly
-    0x2435f90: push   rbx
-    0x2435f91: mov    rbx,rdi
-    0x2435f94: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435f99: mov    rdi,rbx
-    0x2435f9c: pop    rbx
-    0x2435f9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435f90);
-}
-
 // XP2 pending 0x2586010
 void AdjustPlayerAlwaysAllowCommemorationQuestCount::Construct() {
     /* XP2 assembly

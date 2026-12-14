@@ -3281,7 +3281,6 @@ int main() {
 
 // XP2 test 0x2dadb20 SpyBaseHandler::~SpyBaseHandler
 
-
 // XP2 test 0x2daec10 SpyDisruptRocketry::GetOperationConfirmationText
 // XP2 test 0x2daecd0 SpyDisruptRocketry::GetOperationDetailText
 
@@ -3306,74 +3305,46 @@ int main() {
 // XP2 test 0x2db4c80 SpyStealTechBoost::GetOperationConfirmationText
 // XP2 test 0x2db4d40 SpyStealTechBoost::GetOperationDetailText
 
-
-
-
 // XP2 test 0x2dbb2e0 SpyFabricateScandal::GetOperationConfirmationText
 // XP2 test 0x2dbb3a0 SpyFabricateScandal::GetOperationDetailText
 
 // XP2 test 0x2dbd2c0 SpyFomentUnrest::GetOperationConfirmationText
 // XP2 test 0x2dbd380 SpyFomentUnrest::GetOperationDetailText
 
-
-
-
 // XP2 test 0x2dbed80 SpyNeutralizeGovernor::GetOperationConfirmationText
 // XP2 test 0x2dbee40 SpyNeutralizeGovernor::GetOperationDetailText
-
-
-
-
-
 
 // XP2 test 0x2dc9290 SpyBreachDam::GetOperationConfirmationText
 // XP2 test 0x2dc9350 SpyBreachDam::GetOperationDetailText
 
-// XP2 test 0x2437510 AdjustBoostAllSpies::~AdjustBoostAllSpies
 // XP2 test 0x25e79e0 AdjustBoostAllSpies::AdjustBoostAllSpies
 
-// XP2 test 0x24314a0 AdjustCitySpyBonus::~AdjustCitySpyBonus
 // XP2 test 0x24789f0 AdjustCitySpyBonus::AdjustCitySpyBonus
 
-// XP2 test 0x24319e0 AdjustDistrictWithinOneHexEspionageDefenseBonus::~AdjustDistrictWithinOneHexEspionageDefenseBonus
 // XP2 test 0x2484ed0 AdjustDistrictWithinOneHexEspionageDefenseBonus::AdjustDistrictWithinOneHexEspionageDefenseBonus
 
-// XP2 test 0x2431ae0 AdjustEscapeBoost::~AdjustEscapeBoost
 // XP2 test 0x24879d0 AdjustEscapeBoost::AdjustEscapeBoost
 
-// XP2 test 0x2432000 AdjustPlayerCounterSpyYieldAwardPerLevel::~AdjustPlayerCounterSpyYieldAwardPerLevel
 // XP2 test 0x2493c20 AdjustPlayerCounterSpyYieldAwardPerLevel::AdjustPlayerCounterSpyYieldAwardPerLevel
 
-// XP2 test 0x2432350 AdjustPlayerSpyBonus::~AdjustPlayerSpyBonus
 // XP2 test 0x249c4d0 AdjustPlayerSpyBonus::AdjustPlayerSpyBonus
 
-// XP2 test 0x2432370 AdjustPlayerStealTechBoosts::~AdjustPlayerStealTechBoosts
 // XP2 test 0x249ca30 AdjustPlayerStealTechBoosts::AdjustPlayerStealTechBoosts
 
-// XP2 test 0x24323f0 AdjustPlayerTargetCitySpyYieldPercent::~AdjustPlayerTargetCitySpyYieldPercent
 // XP2 test 0x249d560 AdjustPlayerTargetCitySpyYieldPercent::AdjustPlayerTargetCitySpyYieldPercent
 
-// XP2 test 0x2438320 AdjustSpyCounterspyAdjacentLevelBoost::~AdjustSpyCounterspyAdjacentLevelBoost
 // XP2 test 0x260cd20 AdjustSpyCounterspyAdjacentLevelBoost::AdjustSpyCounterspyAdjacentLevelBoost
 
-// XP2 test 0x2438340 AdjustSpyCounterspyEntireCity::~AdjustSpyCounterspyEntireCity
 // XP2 test 0x260d280 AdjustSpyCounterspyEntireCity::AdjustSpyCounterspyEntireCity
 
-// XP2 test 0x24329c0 AdjustSpyEstablishTime::~AdjustSpyEstablishTime
 // XP2 test 0x24abf40 AdjustSpyEstablishTime::AdjustSpyEstablishTime
 
-// XP2 test 0x2436410 AdjustSpyOffensiveOperationTime::~AdjustSpyOffensiveOperationTime
 // XP2 test 0x2592210 AdjustSpyOffensiveOperationTime::AdjustSpyOffensiveOperationTime
 
-// XP2 test 0x24329e0 AdjustSpyOperationChance::~AdjustSpyOperationChance
 // XP2 test 0x24ac4a0 AdjustSpyOperationChance::AdjustSpyOperationChance
 
-// XP2 test 0x2432a00 AdjustSpyOperationTime::~AdjustSpyOperationTime
 // XP2 test 0x24aca00 AdjustSpyOperationTime::AdjustSpyOperationTime
 
-// XP2 test 0x2434880 GrantSpy::~GrantSpy
 // XP2 test 0x24eef40 GrantSpy::GrantSpy
 
-// XP2 test 0x2436dc0 KillEmergencyTargetSpyInCity::~KillEmergencyTargetSpyInCity
-// XP2 test 0x2436df0 KillEmergencyTargetSpyInCity::~KillEmergencyTargetSpyInCity
 // XP2 test 0x25a1f70 KillEmergencyTargetSpyInCity::KillEmergencyTargetSpyInCity

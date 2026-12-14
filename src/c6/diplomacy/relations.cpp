@@ -3281,19 +3281,6 @@ void AdjustBlockEntryUnitType::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x24374f0
-void AdjustBlockEntryUnitType::Destruct() {
-    /* XP2 assembly
-    0x24374f0: push   rbx
-    0x24374f1: mov    rbx,rdi
-    0x24374f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24374f9: mov    rdi,rbx
-    0x24374fc: pop    rbx
-    0x24374fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24374f0);
-}
-
 // XP2 pending 0x25e7480
 void AdjustBlockEntryUnitType::Construct() {
     /* XP2 assembly
@@ -3321,19 +3308,6 @@ void AdjustGrievanceDecay::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
-}
-
-// XP2 pending 0x2437a80
-void AdjustGrievanceDecay::Destruct() {
-    /* XP2 assembly
-    0x2437a80: push   rbx
-    0x2437a81: mov    rbx,rdi
-    0x2437a84: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437a89: mov    rdi,rbx
-    0x2437a8c: pop    rbx
-    0x2437a8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437a80);
 }
 
 // XP2 pending 0x25f5dd0
@@ -3365,19 +3339,6 @@ void AdjustGrievanceGeneration::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x2437aa0
-void AdjustGrievanceGeneration::Destruct() {
-    /* XP2 assembly
-    0x2437aa0: push   rbx
-    0x2437aa1: mov    rbx,rdi
-    0x2437aa4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437aa9: mov    rdi,rbx
-    0x2437aac: pop    rbx
-    0x2437aad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437aa0);
-}
-
 // XP2 pending 0x25f6330
 void AdjustGrievanceGeneration::Construct() {
     /* XP2 assembly
@@ -3402,19 +3363,6 @@ const char* AdjustPlayerAlliancePointsForCommonEnemyModifier::GetTypeName() { re
 
 // Linux XP2 RVA 0x23a5710
 void AdjustPlayerAlliancePointsForCommonEnemyModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435f10
-void AdjustPlayerAlliancePointsForCommonEnemyModifier::Destruct() {
-    /* XP2 assembly
-    0x2435f10: push   rbx
-    0x2435f11: mov    rbx,rdi
-    0x2435f14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435f19: mov    rdi,rbx
-    0x2435f1c: pop    rbx
-    0x2435f1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435f10);
-}
 
 // XP2 pending 0x2584a90
 void AdjustPlayerAlliancePointsForCommonEnemyModifier::Construct() {
@@ -3441,19 +3389,6 @@ const char* AdjustPlayerAlliancePointsForModifier::GetTypeName() { return "EFFEC
 // Linux XP2 RVA 0x23a57f0
 void AdjustPlayerAlliancePointsForModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435f30
-void AdjustPlayerAlliancePointsForModifier::Destruct() {
-    /* XP2 assembly
-    0x2435f30: push   rbx
-    0x2435f31: mov    rbx,rdi
-    0x2435f34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435f39: mov    rdi,rbx
-    0x2435f3c: pop    rbx
-    0x2435f3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435f30);
-}
-
 // XP2 pending 0x2584ff0
 void AdjustPlayerAlliancePointsForModifier::Construct() {
     /* XP2 assembly
@@ -3478,19 +3413,6 @@ const char* AdjustPlayerAlliancePointsForTradeModifier::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23a58d0
 void AdjustPlayerAlliancePointsForTradeModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435f50
-void AdjustPlayerAlliancePointsForTradeModifier::Destruct() {
-    /* XP2 assembly
-    0x2435f50: push   rbx
-    0x2435f51: mov    rbx,rdi
-    0x2435f54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435f59: mov    rdi,rbx
-    0x2435f5c: pop    rbx
-    0x2435f5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435f50);
-}
 
 // XP2 pending 0x2585550
 void AdjustPlayerAlliancePointsForTradeModifier::Construct() {
@@ -3517,19 +3439,6 @@ const char* AdjustPlayerAlliedWarWarmongerDiscount::GetTypeName() { return "EFFE
 // Linux XP2 RVA 0x234dfd0
 void AdjustPlayerAlliedWarWarmongerDiscount::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431f80
-void AdjustPlayerAlliedWarWarmongerDiscount::Destruct() {
-    /* XP2 assembly
-    0x2431f80: push   rbx
-    0x2431f81: mov    rbx,rdi
-    0x2431f84: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431f89: mov    rdi,rbx
-    0x2431f8c: pop    rbx
-    0x2431f8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431f80);
-}
-
 // XP2 pending 0x24926a0
 void AdjustPlayerAlliedWarWarmongerDiscount::Construct() {
     /* XP2 assembly
@@ -3554,19 +3463,6 @@ const char* AdjustPlayerEnforceBorders::GetTypeName() { return "EFFECT_ADJUST_PL
 
 // Linux XP2 RVA 0x234e5c0
 void AdjustPlayerEnforceBorders::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432040
-void AdjustPlayerEnforceBorders::Destruct() {
-    /* XP2 assembly
-    0x2432040: push   rbx
-    0x2432041: mov    rbx,rdi
-    0x2432044: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432049: mov    rdi,rbx
-    0x243204c: pop    rbx
-    0x243204d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432040);
-}
 
 // XP2 pending 0x24946e0
 void AdjustPlayerEnforceBorders::Construct() {
@@ -3593,19 +3489,6 @@ const char* AdjustPlayerJointWarExperience::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x234f190
 void AdjustPlayerJointWarExperience::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432190
-void AdjustPlayerJointWarExperience::Destruct() {
-    /* XP2 assembly
-    0x2432190: push   rbx
-    0x2432191: mov    rbx,rdi
-    0x2432194: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432199: mov    rdi,rbx
-    0x243219c: pop    rbx
-    0x243219d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432190);
-}
-
 // XP2 pending 0x2497820
 void AdjustPlayerJointWarExperience::Construct() {
     /* XP2 assembly
@@ -3630,19 +3513,6 @@ const char* AdjustPlayerJointWarPlunder::GetTypeName() { return "EFFECT_ADJUST_P
 
 // Linux XP2 RVA 0x234f270
 void AdjustPlayerJointWarPlunder::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24321b0
-void AdjustPlayerJointWarPlunder::Destruct() {
-    /* XP2 assembly
-    0x24321b0: push   rbx
-    0x24321b1: mov    rbx,rdi
-    0x24321b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24321b9: mov    rdi,rbx
-    0x24321bc: pop    rbx
-    0x24321bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24321b0);
-}
 
 // XP2 pending 0x2497d80
 void AdjustPlayerJointWarPlunder::Construct() {
@@ -3669,19 +3539,6 @@ const char* AdjustPlayerMaxWarmongerPercent::GetTypeName() { return "EFFECT_ADJU
 // Linux XP2 RVA 0x234f430
 void AdjustPlayerMaxWarmongerPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24321f0
-void AdjustPlayerMaxWarmongerPercent::Destruct() {
-    /* XP2 assembly
-    0x24321f0: push   rbx
-    0x24321f1: mov    rbx,rdi
-    0x24321f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24321f9: mov    rdi,rbx
-    0x24321fc: pop    rbx
-    0x24321fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24321f0);
-}
-
 // XP2 pending 0x2498840
 void AdjustPlayerMaxWarmongerPercent::Construct() {
     /* XP2 assembly
@@ -3706,19 +3563,6 @@ const char* AdjustPlayerOtherGovernmentIntolerance::GetTypeName() { return "EFFE
 
 // Linux XP2 RVA 0x234f680
 void AdjustPlayerOtherGovernmentIntolerance::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432250
-void AdjustPlayerOtherGovernmentIntolerance::Destruct() {
-    /* XP2 assembly
-    0x2432250: push   rbx
-    0x2432251: mov    rbx,rdi
-    0x2432254: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432259: mov    rdi,rbx
-    0x243225c: pop    rbx
-    0x243225d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432250);
-}
 
 // XP2 pending 0x2499860
 void AdjustPlayerOtherGovernmentIntolerance::Construct() {
@@ -3745,19 +3589,6 @@ const char* AdjustPlayerWarmongerMultiplier::GetTypeName() { return "EFFECT_ADJU
 // Linux XP2 RVA 0x23a83d0
 void AdjustPlayerWarmongerMultiplier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24363b0
-void AdjustPlayerWarmongerMultiplier::Destruct() {
-    /* XP2 assembly
-    0x24363b0: push   rbx
-    0x24363b1: mov    rbx,rdi
-    0x24363b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24363b9: mov    rdi,rbx
-    0x24363bc: pop    rbx
-    0x24363bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24363b0);
-}
-
 } // namespace c6::diplomacy
 
 namespace c6::diplomacy {
@@ -3767,19 +3598,6 @@ const char* AdjustWarWeariness::GetTypeName() { return "EFFECT_ADJUST_WAR_WEARIN
 
 // Linux XP2 RVA 0x235c450
 void AdjustWarWeariness::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2433880
-void AdjustWarWeariness::Destruct() {
-    /* XP2 assembly
-    0x2433880: push   rbx
-    0x2433881: mov    rbx,rdi
-    0x2433884: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433889: mov    rdi,rbx
-    0x243388c: pop    rbx
-    0x243388d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433880);
-}
 
 // XP2 pending 0x24ccba0
 void AdjustWarWeariness::Construct() {
@@ -3805,32 +3623,6 @@ const char* AlliancePlayerCultureSharingWithAlly::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x23aa1e0
 void AlliancePlayerCultureSharingWithAlly::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436700
-// XP2 pending 0x2436730
-void AlliancePlayerCultureSharingWithAlly::Destruct() {
-    /* XP2 assembly
-    0x2436700: push   rbx
-    0x2436701: mov    rbx,rdi
-    0x2436704: mov    rax,QWORD PTR [rip+0x16d8dfd]        # 3b0f508 <vtable for GameEffects::Effects::AlliancePlayerCultureSharingWithAlly+0xbb330>
-    0x243670b: add    rax,0x10
-    0x243670f: mov    QWORD PTR [rbx],rax
-    0x2436712: lea    rdi,[rbx+0x8]
-    0x2436716: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x243671b: mov    rdi,rbx
-    0x243671e: pop    rbx
-    0x243671f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2436730: push   rbx
-    0x2436731: mov    rbx,rdi
-    0x2436734: call   1f40f40 <GameEffects::Effects::AlliancePlayerCultureSharingWithAlly::~AlliancePlayerCultureSharingWithAlly()@plt>
-    0x2436739: mov    rdi,rbx
-    0x243673c: pop    rbx
-    0x243673d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436700);
-}
 
 // XP2 pending 0x2597e90
 void AlliancePlayerCultureSharingWithAlly::Construct() {
@@ -3859,32 +3651,6 @@ const char* AlliancePlayerEnvoyPointsPerAllyTributary::GetTypeName() { return "E
 // Linux XP2 RVA 0x23aa350
 void AlliancePlayerEnvoyPointsPerAllyTributary::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436750
-// XP2 pending 0x2436780
-void AlliancePlayerEnvoyPointsPerAllyTributary::Destruct() {
-    /* XP2 assembly
-    0x2436750: push   rbx
-    0x2436751: mov    rbx,rdi
-    0x2436754: mov    rax,QWORD PTR [rip+0x16d1955]        # 3b080b0 <vtable for GameEffects::Effects::AlliancePlayerEnvoyPointsPerAllyTributary+0xb3e38>
-    0x243675b: add    rax,0x10
-    0x243675f: mov    QWORD PTR [rbx],rax
-    0x2436762: lea    rdi,[rbx+0x8]
-    0x2436766: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x243676b: mov    rdi,rbx
-    0x243676e: pop    rbx
-    0x243676f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2436780: push   rbx
-    0x2436781: mov    rbx,rdi
-    0x2436784: call   1ed2840 <GameEffects::Effects::AlliancePlayerEnvoyPointsPerAllyTributary::~AlliancePlayerEnvoyPointsPerAllyTributary()@plt>
-    0x2436789: mov    rdi,rbx
-    0x243678c: pop    rbx
-    0x243678d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436750);
-}
-
 // XP2 pending 0x25983f0
 void AlliancePlayerEnvoyPointsPerAllyTributary::Construct() {
     /* XP2 assembly
@@ -3911,32 +3677,6 @@ const char* AlliancePlayerFaithIncomeFromAllyReligion::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x23aaa90
 void AlliancePlayerFaithIncomeFromAllyReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24368e0
-// XP2 pending 0x2436910
-void AlliancePlayerFaithIncomeFromAllyReligion::Destruct() {
-    /* XP2 assembly
-    0x24368e0: push   rbx
-    0x24368e1: mov    rbx,rdi
-    0x24368e4: mov    rax,QWORD PTR [rip+0x16d8955]        # 3b0f240 <vtable for GameEffects::Effects::AlliancePlayerFaithIncomeFromAllyReligion+0xbaca8>
-    0x24368eb: add    rax,0x10
-    0x24368ef: mov    QWORD PTR [rbx],rax
-    0x24368f2: lea    rdi,[rbx+0x8]
-    0x24368f6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x24368fb: mov    rdi,rbx
-    0x24368fe: pop    rbx
-    0x24368ff: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2436910: push   rbx
-    0x2436911: mov    rbx,rdi
-    0x2436914: call   1eff4e0 <GameEffects::Effects::AlliancePlayerFaithIncomeFromAllyReligion::~AlliancePlayerFaithIncomeFromAllyReligion()@plt>
-    0x2436919: mov    rdi,rbx
-    0x243691c: pop    rbx
-    0x243691d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24368e0);
-}
 
 // XP2 pending 0x2599ed0
 void AlliancePlayerFaithIncomeFromAllyReligion::Construct() {
@@ -3965,32 +3705,6 @@ const char* AlliancePlayerReligiousPressure::GetTypeName() { return "EFFECT_ALLI
 // Linux XP2 RVA 0x23aa4c0
 void AlliancePlayerReligiousPressure::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24367a0
-// XP2 pending 0x24367d0
-void AlliancePlayerReligiousPressure::Destruct() {
-    /* XP2 assembly
-    0x24367a0: push   rbx
-    0x24367a1: mov    rbx,rdi
-    0x24367a4: mov    rax,QWORD PTR [rip+0x16dd585]        # 3b13d30 <vtable for GameEffects::Effects::AlliancePlayerReligiousPressure+0xbfa18>
-    0x24367ab: add    rax,0x10
-    0x24367af: mov    QWORD PTR [rbx],rax
-    0x24367b2: lea    rdi,[rbx+0x8]
-    0x24367b6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x24367bb: mov    rdi,rbx
-    0x24367be: pop    rbx
-    0x24367bf: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24367d0: push   rbx
-    0x24367d1: mov    rbx,rdi
-    0x24367d4: call   1f19ad0 <GameEffects::Effects::AlliancePlayerReligiousPressure::~AlliancePlayerReligiousPressure()@plt>
-    0x24367d9: mov    rdi,rbx
-    0x24367dc: pop    rbx
-    0x24367dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24367a0);
-}
-
 // XP2 pending 0x2598950
 void AlliancePlayerReligiousPressure::Construct() {
     /* XP2 assembly
@@ -4017,32 +3731,6 @@ const char* AlliancePlayerResearchAgreement::GetTypeName() { return "EFFECT_ALLI
 
 // Linux XP2 RVA 0x23aa630
 void AlliancePlayerResearchAgreement::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24367f0
-// XP2 pending 0x2436820
-void AlliancePlayerResearchAgreement::Destruct() {
-    /* XP2 assembly
-    0x24367f0: push   rbx
-    0x24367f1: mov    rbx,rdi
-    0x24367f4: mov    rax,QWORD PTR [rip+0x16e72cd]        # 3b1dac8 <vtable for GameEffects::Effects::AlliancePlayerResearchAgreement+0xc9710>
-    0x24367fb: add    rax,0x10
-    0x24367ff: mov    QWORD PTR [rbx],rax
-    0x2436802: lea    rdi,[rbx+0x8]
-    0x2436806: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x243680b: mov    rdi,rbx
-    0x243680e: pop    rbx
-    0x243680f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2436820: push   rbx
-    0x2436821: mov    rbx,rdi
-    0x2436824: call   1ec3960 <GameEffects::Effects::AlliancePlayerResearchAgreement::~AlliancePlayerResearchAgreement()@plt>
-    0x2436829: mov    rdi,rbx
-    0x243682c: pop    rbx
-    0x243682d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24367f0);
-}
 
 // XP2 pending 0x2598eb0
 void AlliancePlayerResearchAgreement::Construct() {
@@ -4071,32 +3759,6 @@ const char* AlliancePlayerScienceForAllyTechs::GetTypeName() { return "EFFECT_AL
 // Linux XP2 RVA 0x23aa7b0
 void AlliancePlayerScienceForAllyTechs::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436840
-// XP2 pending 0x2436870
-void AlliancePlayerScienceForAllyTechs::Destruct() {
-    /* XP2 assembly
-    0x2436840: push   rbx
-    0x2436841: mov    rbx,rdi
-    0x2436844: mov    rax,QWORD PTR [rip+0x16e5a2d]        # 3b1c278 <vtable for GameEffects::Effects::AlliancePlayerScienceForAllyTechs+0xc7e20>
-    0x243684b: add    rax,0x10
-    0x243684f: mov    QWORD PTR [rbx],rax
-    0x2436852: lea    rdi,[rbx+0x8]
-    0x2436856: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x243685b: mov    rdi,rbx
-    0x243685e: pop    rbx
-    0x243685f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2436870: push   rbx
-    0x2436871: mov    rbx,rdi
-    0x2436874: call   1ef8a60 <GameEffects::Effects::AlliancePlayerScienceForAllyTechs::~AlliancePlayerScienceForAllyTechs()@plt>
-    0x2436879: mov    rdi,rbx
-    0x243687c: pop    rbx
-    0x243687d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436840);
-}
-
 // XP2 pending 0x2599410
 void AlliancePlayerScienceForAllyTechs::Construct() {
     /* XP2 assembly
@@ -4123,32 +3785,6 @@ const char* AlliancePlayerTourismSharingWithAlly::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x23aa920
 void AlliancePlayerTourismSharingWithAlly::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436890
-// XP2 pending 0x24368c0
-void AlliancePlayerTourismSharingWithAlly::Destruct() {
-    /* XP2 assembly
-    0x2436890: push   rbx
-    0x2436891: mov    rbx,rdi
-    0x2436894: mov    rax,QWORD PTR [rip+0x16e38e5]        # 3b1a180 <vtable for GameEffects::Effects::AlliancePlayerTourismSharingWithAlly+0xc5c88>
-    0x243689b: add    rax,0x10
-    0x243689f: mov    QWORD PTR [rbx],rax
-    0x24368a2: lea    rdi,[rbx+0x8]
-    0x24368a6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x24368ab: mov    rdi,rbx
-    0x24368ae: pop    rbx
-    0x24368af: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24368c0: push   rbx
-    0x24368c1: mov    rbx,rdi
-    0x24368c4: call   1e4b2f0 <GameEffects::Effects::AlliancePlayerTourismSharingWithAlly::~AlliancePlayerTourismSharingWithAlly()@plt>
-    0x24368c9: mov    rdi,rbx
-    0x24368cc: pop    rbx
-    0x24368cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436890);
-}
 
 // XP2 pending 0x2599970
 void AlliancePlayerTourismSharingWithAlly::Construct() {
@@ -4181,19 +3817,6 @@ void DisableGrievanceDecay::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x2438ae0
-void DisableGrievanceDecay::Destruct() {
-    /* XP2 assembly
-    0x2438ae0: push   rbx
-    0x2438ae1: mov    rbx,rdi
-    0x2438ae4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438ae9: mov    rdi,rbx
-    0x2438aec: pop    rbx
-    0x2438aed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438ae0);
-}
-
 // XP2 pending 0x261d500
 void DisableGrievanceDecay::Construct() {
     /* XP2 assembly
@@ -4219,19 +3842,6 @@ const char* PlayerAdjustFavorFromDelegations::GetTypeName() { return "EFFECT_PLA
 // Linux XP2 RVA 0x23dd4f0
 void PlayerAdjustFavorFromDelegations::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438c00
-void PlayerAdjustFavorFromDelegations::Destruct() {
-    /* XP2 assembly
-    0x2438c00: push   rbx
-    0x2438c01: mov    rbx,rdi
-    0x2438c04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438c09: mov    rdi,rbx
-    0x2438c0c: pop    rbx
-    0x2438c0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438c00);
-}
-
 // XP2 pending 0x26206c0
 void PlayerAdjustFavorFromDelegations::Construct() {
     /* XP2 assembly
@@ -4256,19 +3866,6 @@ const char* PlayerAdjustFavorFromEmbassies::GetTypeName() { return "EFFECT_PLAYE
 
 // Linux XP2 RVA 0x23dd5d0
 void PlayerAdjustFavorFromEmbassies::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438c20
-void PlayerAdjustFavorFromEmbassies::Destruct() {
-    /* XP2 assembly
-    0x2438c20: push   rbx
-    0x2438c21: mov    rbx,rdi
-    0x2438c24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438c29: mov    rdi,rbx
-    0x2438c2c: pop    rbx
-    0x2438c2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438c20);
-}
 
 // XP2 pending 0x2620c20
 void PlayerAdjustFavorFromEmbassies::Construct() {

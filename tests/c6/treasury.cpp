@@ -557,23 +557,16 @@ int main() {
 
 // XP2 test 0x2b99a40 Treasury::~Treasury
 
-// XP2 test 0x2431da0 AdjustGoldDispersal::~AdjustGoldDispersal
 // XP2 test 0x248d580 AdjustGoldDispersal::AdjustGoldDispersal
 
-// XP2 test 0x2431f20 AdjustMultiplyTreasury::~AdjustMultiplyTreasury
 // XP2 test 0x2491670 AdjustMultiplyTreasury::AdjustMultiplyTreasury
 
-// XP2 test 0x24320e0 AdjustPlayerGoldInterestPercent::~AdjustPlayerGoldInterestPercent
 // XP2 test 0x24961f0 AdjustPlayerGoldInterestPercent::AdjustPlayerGoldInterestPercent
 
-// XP2 test 0x2437ea0 AdjustPlayerLeviedUnitUpgradeDiscountPercent::~AdjustPlayerLeviedUnitUpgradeDiscountPercent
 // XP2 test 0x2600af0 AdjustPlayerLeviedUnitUpgradeDiscountPercent::AdjustPlayerLeviedUnitUpgradeDiscountPercent
 
-// XP2 test 0x24325d0 AdjustPlayerUnitUpgradeDiscountPercent::~AdjustPlayerUnitUpgradeDiscountPercent
 // XP2 test 0x24a2780 AdjustPlayerUnitUpgradeDiscountPercent::AdjustPlayerUnitUpgradeDiscountPercent
 
-// XP2 test 0x24332b0 AdjustUnitMaintenanceDiscount::~AdjustUnitMaintenanceDiscount
 // XP2 test 0x24c08c0 AdjustUnitMaintenanceDiscount::AdjustUnitMaintenanceDiscount
 
-// XP2 test 0x2436680 AdjustWMDMaintenanceModifier::~AdjustWMDMaintenanceModifier
 // XP2 test 0x25973b0 AdjustWMDMaintenanceModifier::AdjustWMDMaintenanceModifier

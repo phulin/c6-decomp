@@ -14,6 +14,7 @@ namespace c6::ranged_operations { struct Actor; struct PromotionClasses; }
 namespace c6::combat {
 
 // The host supplies definition indices and signed Q8 numeric arguments.
+// Linux XP2 RVA 0x2431f60
 struct AdjustNumUnitsSupported {
     std::int32_t building = -1, amount = 0;
     bool Initialize(std::int32_t building_type = -1, std::int32_t amount_q8 = 0);
@@ -23,12 +24,11 @@ struct AdjustNumUnitsSupported {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431f60
-    void Destruct();
     // XP2 declaration 0x2492140
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432bd0
 struct AdjustUnitAttackRange {
     std::int32_t amount = 0;
     bool Initialize(std::int32_t amount_q8 = 0);
@@ -38,12 +38,11 @@ struct AdjustUnitAttackRange {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432bd0
-    void Destruct();
     // XP2 declaration 0x24b1140
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24384a0
 struct AdjustUnitBypassWallsPromotionClass {
     std::int32_t index = -1;
     bool Initialize(std::int32_t promotion_class = -1);
@@ -53,12 +52,11 @@ struct AdjustUnitBypassWallsPromotionClass {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24384a0
-    void Destruct();
     // XP2 declaration 0x2610da0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438510
 struct AdjustUnitEnableWallAttackPromotionClass {
     std::int32_t index = -1;
     bool Initialize(std::int32_t promotion_class = -1);
@@ -68,12 +66,11 @@ struct AdjustUnitEnableWallAttackPromotionClass {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438510
-    void Destruct();
     // XP2 declaration 0x2611860
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438550
 struct AdjustUnitEnableWallAttackWholeGamePromotionClass {
     std::int32_t index = -1;
     bool Initialize(std::int32_t promotion_class = -1);
@@ -83,8 +80,6 @@ struct AdjustUnitEnableWallAttackWholeGamePromotionClass {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438550
-    void Destruct();
     // XP2 declaration 0x2612320
     static void Construct();
 };
@@ -115,6 +110,7 @@ protected:
     const ProposalBindings& data_;
 };
 
+// Linux XP2 RVA 0x24323a0 0x24323d0
 class AdjustPlayerStrengthModifier final : public ProposalEffect {
 public:
     using ProposalEffect::ProposalEffect;
@@ -145,13 +141,11 @@ public:
     // XP2 declaration 0x2350980
     // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x24323a0
-    // XP2 declaration 0x24323d0
-    void Destruct();
     // XP2 declaration 0x249cfe0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435870 0x24358a0
 class AdjustAlliancePlayerStrengthModifier final : public ProposalEffect {
 public:
     using ProposalEffect::ProposalEffect;
@@ -164,13 +158,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435870
-    // XP2 declaration 0x24358a0
-    void Destruct();
     // XP2 declaration 0x2574c30
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24358c0 0x24358f0
 class AdjustAttackerStrengthModifier final : public ProposalEffect {
 public:
     using ProposalEffect::ProposalEffect;
@@ -184,13 +176,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24358c0
-    // XP2 declaration 0x24358f0
-    void Destruct();
     // XP2 declaration 0x25751a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435d10 0x2435d40
 class AdjustDefenderStrengthModifier final : public ProposalEffect {
 public:
     using ProposalEffect::ProposalEffect;
@@ -204,13 +194,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435d10
-    // XP2 declaration 0x2435d40
-    void Destruct();
     // XP2 declaration 0x25803a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24364b0 0x24364e0
 class AdjustUnitCombatUnitCapture final : public ProposalEffect {
 public:
     using ProposalEffect::ProposalEffect;
@@ -219,18 +207,17 @@ public:
     bool Apply(const Object&) override;
     bool Remove(const Object&) override;
 private:
+    std::string modifier_id_;
     bool capture_ = false;
     Id type_ = -1;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24364b0
-    // XP2 declaration 0x24364e0
-    void Destruct();
     // XP2 declaration 0x2593db0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438660 0x2438680
 class AdjustUnitPostCombatYield final : public ProposalEffect {
 public:
     using ProposalEffect::ProposalEffect;
@@ -257,9 +244,6 @@ public:
     // XP2 declaration 0x23d8650
     // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x2438660
-    // XP2 declaration 0x2438680
-    void Destruct();
     // XP2 declaration 0x2614e40
     static void Construct();
 };

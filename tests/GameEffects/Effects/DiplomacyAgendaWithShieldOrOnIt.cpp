@@ -7,5 +7,4 @@
 // XP2 test 0x23659c0 DiplomacyAgendaWithShieldOrOnIt::Remove
 // XP2 test 0x23659d0 DiplomacyAgendaWithShieldOrOnIt::SupportsRemove
 // XP2 test 0x23659e0 DiplomacyAgendaWithShieldOrOnIt::PushTextArguments
-// XP2 test 0x2433fd0 DiplomacyAgendaWithShieldOrOnIt::~DiplomacyAgendaWithShieldOrOnIt
 // XP2 test 0x24db370 DiplomacyAgendaWithShieldOrOnIt::DiplomacyAgendaWithShieldOrOnIt

@@ -358,19 +358,6 @@ void DiplomacyAgendaParanoid::PushTextArguments(GameEffects::LocalizedString & s
     xp2::unimplemented(0x23645d0);
 }
 
-// XP2 pending 0x2433f20
-DiplomacyAgendaParanoid::~DiplomacyAgendaParanoid() {
-    /* XP2 assembly
-    0x2433f20: push   rbx
-    0x2433f21: mov    rbx,rdi
-    0x2433f24: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433f29: mov    rdi,rbx
-    0x2433f2c: pop    rbx
-    0x2433f2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433f20);
-}
-
 // XP2 pending 0x2433f40
 const char * DiplomacyAgendaParanoid::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

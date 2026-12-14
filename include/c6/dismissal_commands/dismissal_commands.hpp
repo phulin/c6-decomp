@@ -72,6 +72,7 @@ private:
     void TransferSight(Int id);
 };
 
+// Linux XP2 RVA 0x2433be0
 struct CityLevyUnitsInTerritory {
     Int type = -1, duration = 0;
     bool Initialize(std::optional<Int> definition, std::optional<Int> duration_q8);
@@ -82,8 +83,6 @@ struct CityLevyUnitsInTerritory {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433be0
-    void Destruct();
     // XP2 declaration 0x24d2a70
     static void Construct();
 };

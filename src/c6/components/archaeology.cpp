@@ -801,19 +801,6 @@ const char* AdjustUnitExtractSeaArtifacts::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x2357690
 void AdjustUnitExtractSeaArtifacts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432f70
-void AdjustUnitExtractSeaArtifacts::Destruct() {
-    /* XP2 assembly
-    0x2432f70: push   rbx
-    0x2432f71: mov    rbx,rdi
-    0x2432f74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432f79: mov    rdi,rbx
-    0x2432f7c: pop    rbx
-    0x2432f7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432f70);
-}
-
 // XP2 pending 0x24b8d10
 void AdjustUnitExtractSeaArtifacts::Construct() {
     /* XP2 assembly

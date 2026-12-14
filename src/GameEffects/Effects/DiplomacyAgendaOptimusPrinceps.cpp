@@ -326,19 +326,6 @@ void DiplomacyAgendaOptimusPrinceps::PushTextArguments(GameEffects::LocalizedStr
     xp2::unimplemented(0x2364090);
 }
 
-// XP2 pending 0x2433ef0
-DiplomacyAgendaOptimusPrinceps::~DiplomacyAgendaOptimusPrinceps() {
-    /* XP2 assembly
-    0x2433ef0: push   rbx
-    0x2433ef1: mov    rbx,rdi
-    0x2433ef4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433ef9: mov    rdi,rbx
-    0x2433efc: pop    rbx
-    0x2433efd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433ef0);
-}
-
 // XP2 pending 0x2433f10
 const char * DiplomacyAgendaOptimusPrinceps::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

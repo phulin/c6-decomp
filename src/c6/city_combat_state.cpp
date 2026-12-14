@@ -385,19 +385,6 @@ const char* AdjustCitiesUrbanDefenses::GetTypeName() { return "EFFECT_ADJUST_CIT
 // Linux XP2 RVA 0x23458f0
 void AdjustCitiesUrbanDefenses::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431120
-void AdjustCitiesUrbanDefenses::Destruct() {
-    /* XP2 assembly
-    0x2431120: push   rbx
-    0x2431121: mov    rbx,rdi
-    0x2431124: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431129: mov    rdi,rbx
-    0x243112c: pop    rbx
-    0x243112d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431120);
-}
-
 // XP2 pending 0x24701a0
 void AdjustCitiesUrbanDefenses::Construct() {
     /* XP2 assembly
@@ -422,19 +409,6 @@ const char* AdjustCityAirDefenseBonus::GetTypeName() { return "EFFECT_ADJUST_CIT
 
 // Linux XP2 RVA 0x23a24d0
 void AdjustCityAirDefenseBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435970
-void AdjustCityAirDefenseBonus::Destruct() {
-    /* XP2 assembly
-    0x2435970: push   rbx
-    0x2435971: mov    rbx,rdi
-    0x2435974: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435979: mov    rdi,rbx
-    0x243597c: pop    rbx
-    0x243597d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435970);
-}
 
 // XP2 pending 0x2576730
 void AdjustCityAirDefenseBonus::Construct() {
@@ -461,19 +435,6 @@ const char* AdjustCityAttacksPerTurn::GetTypeName() { return "EFFECT_ADJUST_CITY
 // Linux XP2 RVA 0x23a2a90
 void AdjustCityAttacksPerTurn::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435a30
-void AdjustCityAttacksPerTurn::Destruct() {
-    /* XP2 assembly
-    0x2435a30: push   rbx
-    0x2435a31: mov    rbx,rdi
-    0x2435a34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435a39: mov    rdi,rbx
-    0x2435a3c: pop    rbx
-    0x2435a3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435a30);
-}
-
 // XP2 pending 0x2578770
 void AdjustCityAttacksPerTurn::Construct() {
     /* XP2 assembly
@@ -498,19 +459,6 @@ const char* AdjustCityCombatBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_CO
 
 // Linux XP2 RVA 0x23a2c80
 void AdjustCityCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435a70
-void AdjustCityCombatBonus::Destruct() {
-    /* XP2 assembly
-    0x2435a70: push   rbx
-    0x2435a71: mov    rbx,rdi
-    0x2435a74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435a79: mov    rdi,rbx
-    0x2435a7c: pop    rbx
-    0x2435a7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435a70);
-}
 
 // XP2 pending 0x2579230
 void AdjustCityCombatBonus::Construct() {
@@ -537,19 +485,6 @@ const char* AdjustCityFriendlyCombatBonus::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23ced70
 void AdjustCityFriendlyCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437650
-void AdjustCityFriendlyCombatBonus::Destruct() {
-    /* XP2 assembly
-    0x2437650: push   rbx
-    0x2437651: mov    rbx,rdi
-    0x2437654: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437659: mov    rdi,rbx
-    0x243765c: pop    rbx
-    0x243765d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437650);
-}
-
 // XP2 pending 0x25eafa0
 void AdjustCityFriendlyCombatBonus::Construct() {
     /* XP2 assembly
@@ -574,19 +509,6 @@ const char* AdjustCityHitPoints::GetTypeName() { return "EFFECT_ADJUST_CITY_HIT_
 
 // Linux XP2 RVA 0x23437f0
 void AdjustCityHitPoints::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2430e10
-void AdjustCityHitPoints::Destruct() {
-    /* XP2 assembly
-    0x2430e10: push   rbx
-    0x2430e11: mov    rbx,rdi
-    0x2430e14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2430e19: mov    rdi,rbx
-    0x2430e1c: pop    rbx
-    0x2430e1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430e10);
-}
 
 // XP2 pending 0x24684f0
 void AdjustCityHitPoints::Construct() {
@@ -613,19 +535,6 @@ const char* AdjustCityInnerDefense::GetTypeName() { return "EFFECT_ADJUST_CITY_I
 // Linux XP2 RVA 0x2347180
 void AdjustCityInnerDefense::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431360
-void AdjustCityInnerDefense::Destruct() {
-    /* XP2 assembly
-    0x2431360: push   rbx
-    0x2431361: mov    rbx,rdi
-    0x2431364: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431369: mov    rdi,rbx
-    0x243136c: pop    rbx
-    0x243136d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431360);
-}
-
 // XP2 pending 0x24752c0
 void AdjustCityInnerDefense::Construct() {
     /* XP2 assembly
@@ -650,19 +559,6 @@ const char* AdjustCityOuterDefense::GetTypeName() { return "EFFECT_ADJUST_CITY_O
 
 // Linux XP2 RVA 0x2347260
 void AdjustCityOuterDefense::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431380
-void AdjustCityOuterDefense::Destruct() {
-    /* XP2 assembly
-    0x2431380: push   rbx
-    0x2431381: mov    rbx,rdi
-    0x2431384: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431389: mov    rdi,rbx
-    0x243138c: pop    rbx
-    0x243138d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431380);
-}
 
 // XP2 pending 0x2475820
 void AdjustCityOuterDefense::Construct() {
@@ -689,19 +585,6 @@ const char* AdjustCityPreventBypassOuterDefenses::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23cf210
 void AdjustCityPreventBypassOuterDefenses::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24376f0
-void AdjustCityPreventBypassOuterDefenses::Destruct() {
-    /* XP2 assembly
-    0x24376f0: push   rbx
-    0x24376f1: mov    rbx,rdi
-    0x24376f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24376f9: mov    rdi,rbx
-    0x24376fc: pop    rbx
-    0x24376fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24376f0);
-}
-
 // XP2 pending 0x25eca60
 void AdjustCityPreventBypassOuterDefenses::Construct() {
     /* XP2 assembly
@@ -726,19 +609,6 @@ const char* AdjustCityPreventMeleeAttackOuterDefenses::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x23cf260
 void AdjustCityPreventMeleeAttackOuterDefenses::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437710
-void AdjustCityPreventMeleeAttackOuterDefenses::Destruct() {
-    /* XP2 assembly
-    0x2437710: push   rbx
-    0x2437711: mov    rbx,rdi
-    0x2437714: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437719: mov    rdi,rbx
-    0x243771c: pop    rbx
-    0x243771d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437710);
-}
 
 // XP2 pending 0x25ecfa0
 void AdjustCityPreventMeleeAttackOuterDefenses::Construct() {
@@ -765,19 +635,6 @@ const char* AdjustCityRangedStrike::GetTypeName() { return "EFFECT_ADJUST_CITY_R
 // Linux XP2 RVA 0x23478b0
 void AdjustCityRangedStrike::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431440
-void AdjustCityRangedStrike::Destruct() {
-    /* XP2 assembly
-    0x2431440: push   rbx
-    0x2431441: mov    rbx,rdi
-    0x2431444: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431449: mov    rdi,rbx
-    0x243144c: pop    rbx
-    0x243144d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431440);
-}
-
 // XP2 pending 0x24779d0
 void AdjustCityRangedStrike::Construct() {
     /* XP2 assembly
@@ -803,19 +660,6 @@ const char* AdjustCitySiegeProtection::GetTypeName() { return "EFFECT_ADJUST_CIT
 // Linux XP2 RVA 0x23a3b50
 void AdjustCitySiegeProtection::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435c70
-void AdjustCitySiegeProtection::Destruct() {
-    /* XP2 assembly
-    0x2435c70: push   rbx
-    0x2435c71: mov    rbx,rdi
-    0x2435c74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435c79: mov    rdi,rbx
-    0x2435c7c: pop    rbx
-    0x2435c7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435c70);
-}
-
 // XP2 pending 0x257e870
 void AdjustCitySiegeProtection::Construct() {
     /* XP2 assembly
@@ -840,19 +684,6 @@ const char* AdjustDistrictAttackRange::GetTypeName() { return "EFFECT_ADJUST_DIS
 
 // Linux XP2 RVA 0x23cfe10
 void AdjustDistrictAttackRange::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437870
-void AdjustDistrictAttackRange::Destruct() {
-    /* XP2 assembly
-    0x2437870: push   rbx
-    0x2437871: mov    rbx,rdi
-    0x2437874: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437879: mov    rdi,rbx
-    0x243787c: pop    rbx
-    0x243787d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437870);
-}
 
 // XP2 pending 0x25f0ac0
 void AdjustDistrictAttackRange::Construct() {

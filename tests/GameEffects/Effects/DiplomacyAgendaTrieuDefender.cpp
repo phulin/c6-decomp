@@ -7,5 +7,4 @@
 // XP2 test 0x23650d0 DiplomacyAgendaTrieuDefender::Remove
 // XP2 test 0x23650e0 DiplomacyAgendaTrieuDefender::SupportsRemove
 // XP2 test 0x23650f0 DiplomacyAgendaTrieuDefender::PushTextArguments
-// XP2 test 0x2433fb0 DiplomacyAgendaTrieuDefender::~DiplomacyAgendaTrieuDefender
 // XP2 test 0x24dada0 DiplomacyAgendaTrieuDefender::DiplomacyAgendaTrieuDefender

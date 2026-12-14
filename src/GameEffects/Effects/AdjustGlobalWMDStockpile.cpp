@@ -225,19 +225,6 @@ bool AdjustGlobalWMDStockpile::Remove(GameEffects::PlayerReference object) {
     xp2::unimplemented(0x23d08e0);
 }
 
-// XP2 pending 0x2437950
-AdjustGlobalWMDStockpile::~AdjustGlobalWMDStockpile() {
-    /* XP2 assembly
-    0x2437950: push   rbx
-    0x2437951: mov    rbx,rdi
-    0x2437954: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437959: mov    rdi,rbx
-    0x243795c: pop    rbx
-    0x243795d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2437950);
-}
-
 // XP2 pending 0x25f3080
 void AdjustGlobalWMDStockpile::Construct() {
     /* XP2 assembly

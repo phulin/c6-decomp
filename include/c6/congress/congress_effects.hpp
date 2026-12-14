@@ -11,6 +11,7 @@ namespace c6::congress {
 
 // Arguments use the definition indices and signed Q8 values returned by the
 // effect argument processor. The caller supplies the modifier context query.
+// Linux XP2 RVA 0x2437270 0x24372a0
 struct AddFavor {
     Int amount = 0;
     std::function<bool()> is_emergency{};
@@ -22,13 +23,11 @@ struct AddFavor {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437270
-    // XP2 declaration 0x24372a0
-    void Destruct();
     // XP2 declaration 0x25e1900
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437d40
 struct AdjustPlayerBuildingFavor {
     Int building = -1, favor = 0;
     bool Initialize(Int building_type = -1, Int favor_q8 = 0);
@@ -39,12 +38,11 @@ struct AdjustPlayerBuildingFavor {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437d40
-    void Destruct();
     // XP2 declaration 0x25fd470
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437f00
 struct AdjustPlayerPolicyFavor {
     Int policy = -1, favor = 0;
     bool Initialize(Int policy_type = -1, Int favor_q8 = 0);
@@ -55,12 +53,11 @@ struct AdjustPlayerPolicyFavor {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437f00
-    void Destruct();
     // XP2 declaration 0x2601b10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24380e0
 struct AdjustPlayerTourismFavor {
     Int tourism = 0, favor = 0;
     bool Initialize(Int tourism_q8 = 0, Int favor_q8 = 0);
@@ -71,12 +68,11 @@ struct AdjustPlayerTourismFavor {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24380e0
-    void Destruct();
     // XP2 declaration 0x2606c60
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437970
 struct AdjustGovernmentSlotTypeGrantFavor {
     Int slot = -1, amount = 0;
     bool Initialize(Int slot_type = -1, Int amount_q8 = 0);
@@ -86,12 +82,11 @@ struct AdjustGovernmentSlotTypeGrantFavor {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437970
-    void Destruct();
     // XP2 declaration 0x25f35e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438c40
 struct PlayerSendOutGoldToEmergenciesOfType {
     Int amount_q8 = 0;
     Hash emergency = UINT32_MAX;
@@ -103,12 +98,11 @@ struct PlayerSendOutGoldToEmergenciesOfType {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438c40
-    void Destruct();
     // XP2 declaration 0x26211b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437dc0
 struct AdjustPlayerEmergencyFavorModifier {
     bool member = false, target = false;
     Int amount = 0;
@@ -120,12 +114,11 @@ struct AdjustPlayerEmergencyFavorModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437dc0
-    void Destruct();
     // XP2 declaration 0x25fe550
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437e20
 struct AdjustPlayerFavorRefundForSuccessfulResolution {
     Int resolution = -1, option = 0, percent = 0;
     bool Initialize(const Manager&, Int type = -1, Int which_effect_q8 = 0, Int percent_q8 = 0);
@@ -136,8 +129,6 @@ struct AdjustPlayerFavorRefundForSuccessfulResolution {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437e20
-    void Destruct();
     // XP2 declaration 0x25ff570
     static void Construct();
 };
@@ -147,6 +138,7 @@ struct TrackedArguments {
     std::string tooltip{};
 };
 
+// Linux XP2 RVA 0x243d760
 struct TooltippedTrackedValue {
     Int amount = 0, divisor = 1, priority = 0;
     std::string tooltip{};
@@ -156,12 +148,11 @@ struct TooltippedTrackedValue {
     void UpdateTrackedValue(stats::Stats&, Int delta_q8) const;
 
 public:
-    // XP2 declaration 0x243d760
-    void Destruct();
     // XP2 declaration 0x25fdfd0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437d80 0x2437da0
 struct AdjustPlayerDiplomaticVP {
     TooltippedTrackedValue value{};
     bool victory_resolution = false;
@@ -172,13 +163,11 @@ struct AdjustPlayerDiplomaticVP {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437d80
-    // XP2 declaration 0x2437da0
-    void Destruct();
     // XP2 declaration 0x25fdf90
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437e00
 struct AdjustPlayerExtraFavorPerTurn {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -189,12 +178,11 @@ struct AdjustPlayerExtraFavorPerTurn {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437e00
-    void Destruct();
     // XP2 declaration 0x25ff010
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24380a0
 struct AdjustPlayerSuzerainFavorMultiplier {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -205,12 +193,11 @@ struct AdjustPlayerSuzerainFavorMultiplier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24380a0
-    void Destruct();
     // XP2 declaration 0x26061a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437c20
 struct AdjustPlayerAllianceFavorMultiplier {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -221,12 +208,11 @@ struct AdjustPlayerAllianceFavorMultiplier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437c20
-    void Destruct();
     // XP2 declaration 0x25fa430
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437d00
 struct AdjustPlayerBidCostModifier {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -237,12 +223,11 @@ struct AdjustPlayerBidCostModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437d00
-    void Destruct();
     // XP2 declaration 0x25fc9b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438080
 struct AdjustPlayerSuzerainFavorByBonusType {
     Int amount = 0, bonus = -1;
     bool Initialize(Int amount_q8 = 0, Int bonus_type = -1);
@@ -253,12 +238,11 @@ struct AdjustPlayerSuzerainFavorByBonusType {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438080
-    void Destruct();
     // XP2 declaration 0x2605c40
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438000
 struct AdjustPlayerSendInfluenceTokenFavorByBonusType {
     Int amount = 0, bonus = -1;
     bool Initialize(Int amount_q8 = 0, Int bonus_type = -1);
@@ -269,12 +253,11 @@ struct AdjustPlayerSendInfluenceTokenFavorByBonusType {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438000
-    void Destruct();
     // XP2 declaration 0x26046c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438020
 struct AdjustPlayerSendTradeRouteFavorByBonusType {
     Int amount = 0, bonus = -1;
     bool Initialize(Int amount_q8 = 0, Int bonus_type = -1);
@@ -285,12 +268,11 @@ struct AdjustPlayerSendTradeRouteFavorByBonusType {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438020
-    void Destruct();
     // XP2 declaration 0x2604c40
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438100
 struct AdjustPlayerTradeRouteByBonusTypeModifier {
     Int amount = 0, bonus = -1;
     bool Initialize(Int amount_q8 = 0, Int bonus_type = -1);
@@ -301,8 +283,6 @@ struct AdjustPlayerTradeRouteByBonusTypeModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438100
-    void Destruct();
     // XP2 declaration 0x26071c0
     static void Construct();
 };

@@ -312,19 +312,12 @@ int main() {
     }
 }
 
-// XP2 test 0x2433b40 BecomeCitySuzerain::~BecomeCitySuzerain
 // XP2 test 0x24d14d0 BecomeCitySuzerain::BecomeCitySuzerain
 
-// XP2 test 0x24344b0 GrantFreeEnvoysHere::~GrantFreeEnvoysHere
 // XP2 test 0x24e5ad0 GrantFreeEnvoysHere::GrantFreeEnvoysHere
 
-// XP2 test 0x2434920 GrantUnitByClassAndApplyAbility::~GrantUnitByClassAndApplyAbility
-// XP2 test 0x2434950 GrantUnitByClassAndApplyAbility::~GrantUnitByClassAndApplyAbility
 // XP2 test 0x24effa0 GrantUnitByClassAndApplyAbility::GrantUnitByClassAndApplyAbility
 
-// XP2 test 0x2434990 GrantUnitInEachDistrict::~GrantUnitInEachDistrict
 // XP2 test 0x24f0a70 GrantUnitInEachDistrict::GrantUnitInEachDistrict
 
-// XP2 test 0x2434e60 UnitTransferCityAsGiftAndApplyModifier::~UnitTransferCityAsGiftAndApplyModifier
-// XP2 test 0x2434e90 UnitTransferCityAsGiftAndApplyModifier::~UnitTransferCityAsGiftAndApplyModifier
 // XP2 test 0x24fbfd0 UnitTransferCityAsGiftAndApplyModifier::UnitTransferCityAsGiftAndApplyModifier

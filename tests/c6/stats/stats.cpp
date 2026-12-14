@@ -656,5 +656,4 @@ int main() {
 // XP2 test 0x2b82050 Stats::GetNumWMDsOfType
 // XP2 test 0x2b839e0 Stats::LogStats
 
-// XP2 test 0x2437fe0 AdjustPlayerScienceVPPerTurn::~AdjustPlayerScienceVPPerTurn
 // XP2 test 0x2604150 AdjustPlayerScienceVPPerTurn::AdjustPlayerScienceVPPerTurn

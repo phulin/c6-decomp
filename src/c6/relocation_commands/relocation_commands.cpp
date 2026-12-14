@@ -549,19 +549,6 @@ const char* AdjustUnitJumpAbility::GetTypeName() { return "EFFECT_ADJUST_UNIT_JU
 // Linux XP2 RVA 0x23d8220
 void AdjustUnitJumpAbility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438610
-void AdjustUnitJumpAbility::Destruct() {
-    /* XP2 assembly
-    0x2438610: push   rbx
-    0x2438611: mov    rbx,rdi
-    0x2438614: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438619: mov    rdi,rbx
-    0x243861c: pop    rbx
-    0x243861d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438610);
-}
-
 // XP2 pending 0x2614360
 void AdjustUnitJumpAbility::Construct() {
     /* XP2 assembly
@@ -586,19 +573,6 @@ const char* AdjustUnitParadropAbility::GetTypeName() { return "EFFECT_ADJUST_UNI
 
 // Linux XP2 RVA 0x23a9600
 void AdjustUnitParadropAbility::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436580
-void AdjustUnitParadropAbility::Destruct() {
-    /* XP2 assembly
-    0x2436580: push   rbx
-    0x2436581: mov    rbx,rdi
-    0x2436584: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436589: mov    rdi,rbx
-    0x243658c: pop    rbx
-    0x243658d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436580);
-}
 
 // XP2 pending 0x25958a0
 void AdjustUnitParadropAbility::Construct() {

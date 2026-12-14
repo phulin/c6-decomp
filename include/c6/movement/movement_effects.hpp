@@ -23,6 +23,7 @@ struct Unit;
 using initialization::StartingUnit;
 
 // Supply the argument processor's resolved values, including signed raw Q8 amounts.
+// Linux XP2 RVA 0x2431ac0
 struct AdjustEmbarkedUnitMovement {
     std::int32_t amount = 0;
     bool Initialize(std::int32_t amount_q8 = 0);
@@ -32,12 +33,11 @@ struct AdjustEmbarkedUnitMovement {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431ac0
-    void Destruct();
     // XP2 declaration 0x2487470
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433640
 struct AdjustUnitSeaMovement {
     std::int32_t amount = 0;
     bool Initialize(std::int32_t amount_q8 = 0);
@@ -47,12 +47,11 @@ struct AdjustUnitSeaMovement {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433640
-    void Destruct();
     // XP2 declaration 0x24c7ad0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432f10
 struct AdjustUnitExertZoc {
     bool enabled = false;
     bool Initialize(bool exert = false);
@@ -62,12 +61,11 @@ struct AdjustUnitExertZoc {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432f10
-    void Destruct();
     // XP2 declaration 0x24b7cf0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433220
 struct AdjustUnitIgnoreZoc {
     std::int32_t enabled = 0;
     bool Initialize(bool ignore = false);
@@ -77,12 +75,11 @@ struct AdjustUnitIgnoreZoc {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433220
-    void Destruct();
     // XP2 declaration 0x24bf8a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432b90
 struct AdjustUnitAttackAndMove {
     bool enabled = false;
     bool Initialize(bool can_move = false);
@@ -92,12 +89,11 @@ struct AdjustUnitAttackAndMove {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432b90
-    void Destruct();
     // XP2 declaration 0x24b0680
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433330
 struct AdjustUnitMoveAndAttack {
     bool enabled = false;
     bool Initialize(bool can_attack = false);
@@ -107,12 +103,11 @@ struct AdjustUnitMoveAndAttack {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433330
-    void Destruct();
     // XP2 declaration 0x24c1e40
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24337c0
 struct AdjustUnitTradeRoutePlunderImmunity {
     std::int32_t domain = -1;
     bool Initialize(const std::string& domain_type = {});
@@ -122,12 +117,11 @@ struct AdjustUnitTradeRoutePlunderImmunity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24337c0
-    void Destruct();
     // XP2 declaration 0x24cab60
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436660
 struct AdjustUnitValidTerrain {
     std::int32_t terrain = -1;
     bool valid = false;
@@ -138,12 +132,11 @@ struct AdjustUnitValidTerrain {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436660
-    void Destruct();
     // XP2 declaration 0x2596e50
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433200
 struct AdjustUnitIgnoreTerrainCost {
     const plot_yield::Definitions& definitions;
     bool ignore = false;
@@ -161,14 +154,13 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433200
-    void Destruct();
     // XP2 declaration 0x24bf330
     static void Construct();
 };
 
 void SetHiddenVisibility(initialization::Initializer&, UnitMaintenance*, bool);
 
+// Linux XP2 RVA 0x2433140
 struct AdjustUnitHiddenVisibility {
     bool hidden = false;
     bool Initialize(bool value = false);
@@ -178,12 +170,11 @@ struct AdjustUnitHiddenVisibility {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433140
-    void Destruct();
     // XP2 declaration 0x24bd2f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433660
 struct AdjustUnitSeeHidden {
     bool see_hidden = false;
     bool Initialize(bool value = false);
@@ -193,12 +184,11 @@ struct AdjustUnitSeeHidden {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433660
-    void Destruct();
     // XP2 declaration 0x24c8030
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433680
 struct AdjustUnitSeeThroughFeatures {
     std::int32_t enabled = 0;
     bool Initialize(bool can_see = false);
@@ -208,12 +198,11 @@ struct AdjustUnitSeeThroughFeatures {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433680
-    void Destruct();
     // XP2 declaration 0x24c8590
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24336a0
 struct AdjustUnitSeeThroughTerrain {
     std::int32_t enabled = 0;
     bool Initialize(bool can_see = false);
@@ -223,12 +212,11 @@ struct AdjustUnitSeeThroughTerrain {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24336a0
-    void Destruct();
     // XP2 declaration 0x24c8af0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24336c0
 struct AdjustUnitSight {
     std::int32_t amount = 0;
     bool Initialize(std::int32_t amount_q8 = 0);
@@ -238,13 +226,12 @@ struct AdjustUnitSight {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24336c0
-    void Destruct();
     // XP2 declaration 0x24c9050
     static void Construct();
 };
 
 // The optional source represents the modifier object's plot interface.
+// Linux XP2 RVA 0x24372c0
 struct AddMountainPortal {
     const plot_yield::Rules& tiles;
     routes::Manager& routes;
@@ -256,8 +243,6 @@ struct AddMountainPortal {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24372c0
-    void Destruct();
     // XP2 declaration 0x25e1e40
     static void Construct();
 };
@@ -267,6 +252,7 @@ struct UnitYield {
     const plot_yield::Rules& tiles;
 };
 
+// Linux XP2 RVA 0x2434970
 struct GrantUnitFeatureYield {
     std::int32_t feature = -1, yield = -1, amount = 0;
     bool Initialize(std::int32_t feature_type = -1, std::int32_t yield_type = -1,
@@ -277,12 +263,11 @@ struct GrantUnitFeatureYield {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434970
-    void Destruct();
     // XP2 declaration 0x24f0510
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24349d0
 struct GrantUnitTerrainYield {
     std::int32_t terrain = -1, yield = -1, amount = 0;
     bool Initialize(std::int32_t terrain_type = -1, std::int32_t yield_type = -1,
@@ -293,12 +278,11 @@ struct GrantUnitTerrainYield {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24349d0
-    void Destruct();
     // XP2 declaration 0x24f1530
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24349b0
 struct GrantUnitNaturalWonderYield {
     std::int32_t yield = -1, amount = 0;
     bool Initialize(std::int32_t yield_type = -1, std::int32_t amount_q8 = 0);
@@ -309,8 +293,6 @@ struct GrantUnitNaturalWonderYield {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24349b0
-    void Destruct();
     // XP2 declaration 0x24f0fd0
     static void Construct();
 };

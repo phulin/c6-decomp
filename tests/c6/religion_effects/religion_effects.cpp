@@ -16,6 +16,17 @@ using namespace c6::religion_effects;
 void unit_modifiers() {
     UnitReligion unit;
     unit.SetEvictPercent(22);
+    auto token = std::make_shared<int>(1);
+    std::weak_ptr<int> retained = token;
+    {
+        GameEffects::ModifierObjectReference owner(token, nullptr);
+        auto effect = std::make_unique<AdjustUnitEvictPercent>(AdjustUnitEvictPercent{.owner = owner});
+        token.reset();
+        owner.reset();
+        check(effect->Initialize() && retained.use_count() == 1, "effect retains the owner");
+    }
+    check(retained.expired(), "deleting the effect releases the owner");
+
     AdjustUnitEvictPercent evict;
     check(evict.Initialize(-257) && evict.Apply(unit) && unit.GetEvictPercent() == 20 &&
           evict.Remove(unit) && unit.GetEvictPercent() == 22, "eviction signed Q8");
@@ -605,125 +616,80 @@ int main() {
     }
 }
 
-// XP2 test 0x2430eb0 AddPlayerBeliefYield::~AddPlayerBeliefYield
 // XP2 test 0x246a000 AddPlayerBeliefYield::AddPlayerBeliefYield
 
-// XP2 test 0x2430ef0 AddReligiousBeliefYield::~AddReligiousBeliefYield
 // XP2 test 0x246aab0 AddReligiousBeliefYield::AddReligiousBeliefYield
 
-// XP2 test 0x2430f10 AddReligiousBuilding::~AddReligiousBuilding
 // XP2 test 0x246b010 AddReligiousBuilding::AddReligiousBuilding
 
-// XP2 test 0x2430f30 AddReligiousBuildingMultiplier::~AddReligiousBuildingMultiplier
 // XP2 test 0x246b590 AddReligiousBuildingMultiplier::AddReligiousBuildingMultiplier
 
-// XP2 test 0x2430f50 AddReligiousUnit::~AddReligiousUnit
 // XP2 test 0x246baf0 AddReligiousUnit::AddReligiousUnit
 
-// XP2 test 0x24310c0 AdjustBuildingSpreadCharges::~AdjustBuildingSpreadCharges
 // XP2 test 0x246f180 AdjustBuildingSpreadCharges::AdjustBuildingSpreadCharges
 
-// XP2 test 0x2431460 AdjustCityReligionExtraPromotions::~AdjustCityReligionExtraPromotions
 // XP2 test 0x2477f30 AdjustCityReligionExtraPromotions::AdjustCityReligionExtraPromotions
 
-// XP2 test 0x2435bb0 AdjustCityReligionIgnorePressure::~AdjustCityReligionIgnorePressure
 // XP2 test 0x257c830 AdjustCityReligionIgnorePressure::AdjustCityReligionIgnorePressure
 
-// XP2 test 0x2435bd0 AdjustCityReligionPressure::~AdjustCityReligionPressure
 // XP2 test 0x257cd90 AdjustCityReligionPressure::AdjustCityReligionPressure
 
-// XP2 test 0x2431bf0 AdjustFaithPeacefulReligionFounders::~AdjustFaithPeacefulReligionFounders
 // XP2 test 0x2488f80 AdjustFaithPeacefulReligionFounders::AdjustFaithPeacefulReligionFounders
 
-// XP2 test 0x2431d40 AdjustGainsAllFollowerBeliefs::~AdjustGainsAllFollowerBeliefs
 // XP2 test 0x248c540 AdjustGainsAllFollowerBeliefs::AdjustGainsAllFollowerBeliefs
 
-// XP2 test 0x2431d60 AdjustGainsFounderBeliefMajorityReligion::~AdjustGainsFounderBeliefMajorityReligion
 // XP2 test 0x248caa0 AdjustGainsFounderBeliefMajorityReligion::AdjustGainsFounderBeliefMajorityReligion
 
-// XP2 test 0x2432060 AdjustPlayerFaithFromDispersal::~AdjustPlayerFaithFromDispersal
 // XP2 test 0x2494c40 AdjustPlayerFaithFromDispersal::AdjustPlayerFaithFromDispersal
 
-// XP2 test 0x2438120 AdjustPlayerTradeRouteReligiousPressure::~AdjustPlayerTradeRouteReligiousPressure
 // XP2 test 0x2607720 AdjustPlayerTradeRouteReligiousPressure::AdjustPlayerTradeRouteReligiousPressure
 
-// XP2 test 0x2432880 AdjustReligionAwardsEnvoy::~AdjustReligionAwardsEnvoy
 // XP2 test 0x24a8980 AdjustReligionAwardsEnvoy::AdjustReligionAwardsEnvoy
 
-// XP2 test 0x24363f0 AdjustReligionAwardsEnvoyReligiousPressure::~AdjustReligionAwardsEnvoyReligiousPressure
 // XP2 test 0x2591cb0 AdjustReligionAwardsEnvoyReligiousPressure::AdjustReligionAwardsEnvoyReligiousPressure
 
-// XP2 test 0x24328a0 AdjustReligionBuildingDiscount::~AdjustReligionBuildingDiscount
 // XP2 test 0x24a8ee0 AdjustReligionBuildingDiscount::AdjustReligionBuildingDiscount
 
-// XP2 test 0x24328c0 AdjustReligionEnableAutoSpread::~AdjustReligionEnableAutoSpread
 // XP2 test 0x24a9440 AdjustReligionEnableAutoSpread::AdjustReligionEnableAutoSpread
 
-// XP2 test 0x2432900 AdjustReligiousSpreadDistance::~AdjustReligiousSpreadDistance
 // XP2 test 0x24a9f00 AdjustReligiousSpreadDistance::AdjustReligiousSpreadDistance
 
-// XP2 test 0x2432920 AdjustReligiousSpreadStrength::~AdjustReligiousSpreadStrength
 // XP2 test 0x24aa460 AdjustReligiousSpreadStrength::AdjustReligiousSpreadStrength
 
-// XP2 test 0x2432e20 AdjustUnitEnableWallAttackWholeGameSameReligion::~AdjustUnitEnableWallAttackWholeGameSameReligion
 // XP2 test 0x24b5cb0 AdjustUnitEnableWallAttackWholeGameSameReligion::AdjustUnitEnableWallAttackWholeGameSameReligion
 
-// XP2 test 0x2432e40 AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::~AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass
 // XP2 test 0x24b6210 AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass
 
-// XP2 test 0x2432ec0 AdjustUnitEvictPercent::~AdjustUnitEvictPercent
-// XP2 test 0x2432ef0 AdjustUnitEvictPercent::~AdjustUnitEvictPercent
 // XP2 test 0x24b7790 AdjustUnitEvictPercent::AdjustUnitEvictPercent
 
-// XP2 test 0x2436540 AdjustUnitFaithOnDistrictPlunder::~AdjustUnitFaithOnDistrictPlunder
 // XP2 test 0x2594de0 AdjustUnitFaithOnDistrictPlunder::AdjustUnitFaithOnDistrictPlunder
 
-// XP2 test 0x2436560 AdjustUnitFaithOnImprovementPlunder::~AdjustUnitFaithOnImprovementPlunder
 // XP2 test 0x2595340 AdjustUnitFaithOnImprovementPlunder::AdjustUnitFaithOnImprovementPlunder
 
-// XP2 test 0x2432fd0 AdjustUnitForeignSpread::~AdjustUnitForeignSpread
-// XP2 test 0x2433000 AdjustUnitForeignSpread::~AdjustUnitForeignSpread
 // XP2 test 0x24b9d30 AdjustUnitForeignSpread::AdjustUnitForeignSpread
 
-// XP2 test 0x2433240 AdjustUnitInitiationYield::~AdjustUnitInitiationYield
-// XP2 test 0x2433270 AdjustUnitInitiationYield::~AdjustUnitInitiationYield
 // XP2 test 0x24bfe00 AdjustUnitInitiationYield::AdjustUnitInitiationYield
 
-// XP2 test 0x24385f0 AdjustUnitInitiationYieldPopulation::~AdjustUnitInitiationYieldPopulation
 // XP2 test 0x2613e00 AdjustUnitInitiationYieldPopulation::AdjustUnitInitiationYieldPopulation
 
-// XP2 test 0x2433290 AdjustUnitLandVictorySpread::~AdjustUnitLandVictorySpread
 // XP2 test 0x24c0360 AdjustUnitLandVictorySpread::AdjustUnitLandVictorySpread
 
-// XP2 test 0x24333e0 AdjustUnitNoForeignSpread::~AdjustUnitNoForeignSpread
-// XP2 test 0x2433410 AdjustUnitNoForeignSpread::~AdjustUnitNoForeignSpread
 // XP2 test 0x24c33c0 AdjustUnitNoForeignSpread::AdjustUnitNoForeignSpread
 
-// XP2 test 0x24336e0 AdjustUnitSpreadCharges::~AdjustUnitSpreadCharges
-// XP2 test 0x2433710 AdjustUnitSpreadCharges::~AdjustUnitSpreadCharges
 // XP2 test 0x24c95b0 AdjustUnitSpreadCharges::AdjustUnitSpreadCharges
 
-// XP2 test 0x2433940 AdoptAllyFoundedReligions::~AdoptAllyFoundedReligions
 // XP2 test 0x24cebe0 AdoptAllyFoundedReligions::AdoptAllyFoundedReligions
 
-// XP2 test 0x2434670 GrantPlayerFaithFromHarvest::~GrantPlayerFaithFromHarvest
 // XP2 test 0x24e9710 GrantPlayerFaithFromHarvest::GrantPlayerFaithFromHarvest
 
-// XP2 test 0x2434690 GrantPlayerFaithFromRemoveFeature::~GrantPlayerFaithFromRemoveFeature
 // XP2 test 0x24e9c70 GrantPlayerFaithFromRemoveFeature::GrantPlayerFaithFromRemoveFeature
 
-// XP2 test 0x24346f0 GrantPlayerReligiousPressureGreatPersonActivated::~GrantPlayerReligiousPressureGreatPersonActivated
 // XP2 test 0x24eac90 GrantPlayerReligiousPressureGreatPersonActivated::GrantPlayerReligiousPressureGreatPersonActivated
 
-// XP2 test 0x2436d70 GrantReligiousPressureVersusEmergencyMembers::~GrantReligiousPressureVersusEmergencyMembers
-// XP2 test 0x2436da0 GrantReligiousPressureVersusEmergencyMembers::~GrantReligiousPressureVersusEmergencyMembers
 // XP2 test 0x25a1a10 GrantReligiousPressureVersusEmergencyMembers::GrantReligiousPressureVersusEmergencyMembers
 
-// XP2 test 0x2434b60 NaturalWonderRelic::~NaturalWonderRelic
 // XP2 test 0x24f5110 NaturalWonderRelic::NaturalWonderRelic
 
-// XP2 test 0x2434dc0 TreatCapitalAsHolyCity::~TreatCapitalAsHolyCity
 // XP2 test 0x24fad50 TreatCapitalAsHolyCity::TreatCapitalAsHolyCity
 
-// XP2 test 0x2436f20 TreatHolySiteAsHolyCity::~TreatHolySiteAsHolyCity
 // XP2 test 0x25a4080 TreatHolySiteAsHolyCity::TreatHolySiteAsHolyCity

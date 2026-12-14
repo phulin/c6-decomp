@@ -5,6 +5,7 @@
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2433dd0
 class DiplomacyAgendaHammurabiDistricts : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -25,8 +26,6 @@ protected:
     // XP2 declaration 0x2362830
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 public:
-    // XP2 declaration 0x2433dd0
-    virtual ~DiplomacyAgendaHammurabiDistricts();
     // XP2 declaration 0x24d73a0
     DiplomacyAgendaHammurabiDistricts();
 private:

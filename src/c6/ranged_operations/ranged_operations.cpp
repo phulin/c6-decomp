@@ -3442,19 +3442,6 @@ const char* AdjustUnitBypassCombatUnit::GetTypeName() { return "EFFECT_ADJUST_UN
 // Linux XP2 RVA 0x2355960
 void AdjustUnitBypassCombatUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432c60
-void AdjustUnitBypassCombatUnit::Destruct() {
-    /* XP2 assembly
-    0x2432c60: push   rbx
-    0x2432c61: mov    rbx,rdi
-    0x2432c64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432c69: mov    rdi,rbx
-    0x2432c6c: pop    rbx
-    0x2432c6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432c60);
-}
-
 // XP2 pending 0x24b2160
 void AdjustUnitBypassCombatUnit::Construct() {
     /* XP2 assembly
@@ -3479,19 +3466,6 @@ const char* AdjustUnitFightWhileEmbarked::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23d7e60
 void AdjustUnitFightWhileEmbarked::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438590
-void AdjustUnitFightWhileEmbarked::Destruct() {
-    /* XP2 assembly
-    0x2438590: push   rbx
-    0x2438591: mov    rbx,rdi
-    0x2438594: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438599: mov    rdi,rbx
-    0x243859c: pop    rbx
-    0x243859d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438590);
-}
 
 // XP2 pending 0x2612de0
 void AdjustUnitFightWhileEmbarked::Construct() {

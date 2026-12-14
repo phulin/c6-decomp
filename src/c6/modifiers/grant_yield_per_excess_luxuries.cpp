@@ -46,19 +46,6 @@ const char* GrantYieldPerExcessLuxuries::GetTypeName() { return "EFFECT_GRANT_YI
 // Linux XP2 RVA 0x236ef20
 void GrantYieldPerExcessLuxuries::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434a70
-void GrantYieldPerExcessLuxuries::Destruct() {
-    /* XP2 assembly
-    0x2434a70: push   rbx
-    0x2434a71: mov    rbx,rdi
-    0x2434a74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434a79: mov    rdi,rbx
-    0x2434a7c: pop    rbx
-    0x2434a7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434a70);
-}
-
 // XP2 pending 0x24f3060
 void GrantYieldPerExcessLuxuries::Construct() {
     /* XP2 assembly

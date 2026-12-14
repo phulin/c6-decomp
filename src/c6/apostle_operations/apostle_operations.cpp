@@ -285,19 +285,6 @@ const char* AdjustInquisitionStartCharges::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23a5510
 void AdjustInquisitionStartCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435ed0
-void AdjustInquisitionStartCharges::Destruct() {
-    /* XP2 assembly
-    0x2435ed0: push   rbx
-    0x2435ed1: mov    rbx,rdi
-    0x2435ed4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435ed9: mov    rdi,rbx
-    0x2435edc: pop    rbx
-    0x2435edd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435ed0);
-}
-
 // XP2 pending 0x2583fd0
 void AdjustInquisitionStartCharges::Construct() {
     /* XP2 assembly
@@ -322,32 +309,6 @@ const char* AdjustUnitConvertsBarbarians::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23568c0
 void AdjustUnitConvertsBarbarians::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432d40
-// XP2 pending 0x2432d70
-void AdjustUnitConvertsBarbarians::Destruct() {
-    /* XP2 assembly
-    0x2432d40: push   rbx
-    0x2432d41: mov    rbx,rdi
-    0x2432d44: mov    rax,QWORD PTR [rip+0x16e790d]        # 3b1a658 <vtable for GameEffects::Effects::AdjustUnitConvertsBarbarians+0xd82a0>
-    0x2432d4b: add    rax,0x10
-    0x2432d4f: mov    QWORD PTR [rbx],rax
-    0x2432d52: lea    rdi,[rbx+0x10]
-    0x2432d56: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2432d5b: mov    rdi,rbx
-    0x2432d5e: pop    rbx
-    0x2432d5f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2432d70: push   rbx
-    0x2432d71: mov    rbx,rdi
-    0x2432d74: call   1e7f340 <GameEffects::Effects::AdjustUnitConvertsBarbarians::~AdjustUnitConvertsBarbarians()@plt>
-    0x2432d79: mov    rdi,rbx
-    0x2432d7c: pop    rbx
-    0x2432d7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432d40);
-}
 
 // XP2 pending 0x24b4710
 void AdjustUnitConvertsBarbarians::Construct() {

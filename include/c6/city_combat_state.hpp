@@ -31,6 +31,7 @@ namespace c6::city_combat {
 using Int = std::int32_t;
 using found_city::Record;
 
+// Linux XP2 RVA 0x2431120
 struct AdjustCitiesUrbanDefenses {
     Int defense_value = 0;
     bool Initialize(std::optional<Int> defense_value_q8 = {});
@@ -40,12 +41,11 @@ struct AdjustCitiesUrbanDefenses {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431120
-    void Destruct();
     // XP2 declaration 0x24701a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435a30
 struct AdjustCityAttacksPerTurn {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8 = {});
@@ -55,12 +55,11 @@ struct AdjustCityAttacksPerTurn {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435a30
-    void Destruct();
     // XP2 declaration 0x2578770
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435c70
 struct AdjustCitySiegeProtection {
     bool protect = false;
     bool Initialize(std::optional<bool> protected_value = {});
@@ -70,12 +69,11 @@ struct AdjustCitySiegeProtection {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435c70
-    void Destruct();
     // XP2 declaration 0x257e870
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24376f0
 struct AdjustCityPreventBypassOuterDefenses {
     bool Initialize();
     bool Apply(Record&) const;
@@ -84,12 +82,11 @@ struct AdjustCityPreventBypassOuterDefenses {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24376f0
-    void Destruct();
     // XP2 declaration 0x25eca60
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437710
 struct AdjustCityPreventMeleeAttackOuterDefenses {
     bool Initialize();
     bool Apply(Record&) const;
@@ -98,13 +95,12 @@ struct AdjustCityPreventMeleeAttackOuterDefenses {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437710
-    void Destruct();
     // XP2 declaration 0x25ecfa0
     static void Construct();
 };
 
 // District::EditCity may fail. Its result is the input to the two effect methods.
+// Linux XP2 RVA 0x2437870
 struct AdjustDistrictAttackRange {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8 = {});
@@ -114,12 +110,11 @@ struct AdjustDistrictAttackRange {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437870
-    void Destruct();
     // XP2 declaration 0x25f0ac0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2430e10
 struct AdjustCityHitPoints {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8 = {});
@@ -129,12 +124,11 @@ struct AdjustCityHitPoints {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430e10
-    void Destruct();
     // XP2 declaration 0x24684f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431360
 struct AdjustCityInnerDefense {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8 = {});
@@ -144,12 +138,11 @@ struct AdjustCityInnerDefense {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431360
-    void Destruct();
     // XP2 declaration 0x24752c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431380
 struct AdjustCityOuterDefense {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8 = {});
@@ -159,12 +152,11 @@ struct AdjustCityOuterDefense {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431380
-    void Destruct();
     // XP2 declaration 0x2475820
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431440
 struct AdjustCityRangedStrike {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8 = {});
@@ -174,12 +166,11 @@ struct AdjustCityRangedStrike {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431440
-    void Destruct();
     // XP2 declaration 0x24779d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435970
 struct AdjustCityAirDefenseBonus {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8 = {});
@@ -189,12 +180,11 @@ struct AdjustCityAirDefenseBonus {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435970
-    void Destruct();
     // XP2 declaration 0x2576730
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435a70
 struct AdjustCityCombatBonus {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8 = {});
@@ -204,12 +194,11 @@ struct AdjustCityCombatBonus {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435a70
-    void Destruct();
     // XP2 declaration 0x2579230
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437650
 struct AdjustCityFriendlyCombatBonus {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8 = {});
@@ -219,8 +208,6 @@ struct AdjustCityFriendlyCombatBonus {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437650
-    void Destruct();
     // XP2 declaration 0x25eafa0
     static void Construct();
 };

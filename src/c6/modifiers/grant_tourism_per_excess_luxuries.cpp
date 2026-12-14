@@ -50,19 +50,6 @@ const char* GrantTourismPerExcessLuxuries::GetTypeName() { return "EFFECT_GRANT_
 // Linux XP2 RVA 0x236d710
 void GrantTourismPerExcessLuxuries::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434900
-void GrantTourismPerExcessLuxuries::Destruct() {
-    /* XP2 assembly
-    0x2434900: push   rbx
-    0x2434901: mov    rbx,rdi
-    0x2434904: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434909: mov    rdi,rbx
-    0x243490c: pop    rbx
-    0x243490d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434900);
-}
-
 // XP2 pending 0x24efa30
 void GrantTourismPerExcessLuxuries::Construct() {
     /* XP2 assembly

@@ -685,19 +685,6 @@ const char* AdjustDistrictAddNavalUnit::GetTypeName() { return "EFFECT_DISTRICT_
 // Linux XP2 RVA 0x23cfbf0
 void AdjustDistrictAddNavalUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437830
-void AdjustDistrictAddNavalUnit::Destruct() {
-    /* XP2 assembly
-    0x2437830: push   rbx
-    0x2437831: mov    rbx,rdi
-    0x2437834: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437839: mov    rdi,rbx
-    0x243783c: pop    rbx
-    0x243783d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437830);
-}
-
 // XP2 pending 0x25f0000
 void AdjustDistrictAddNavalUnit::Construct() {
     /* XP2 assembly
@@ -722,19 +709,6 @@ const char* AdjustFlatBonus::GetTypeName() { return "EFFECT_ADJUST_FLAT_BONUS"; 
 
 // Linux XP2 RVA 0x234c2a0
 void AdjustFlatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431c50
-void AdjustFlatBonus::Destruct() {
-    /* XP2 assembly
-    0x2431c50: push   rbx
-    0x2431c51: mov    rbx,rdi
-    0x2431c54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431c59: mov    rdi,rbx
-    0x2431c5c: pop    rbx
-    0x2431c5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431c50);
-}
 
 // XP2 pending 0x2489fa0
 void AdjustFlatBonus::Construct() {
@@ -761,19 +735,6 @@ const char* AdjustPlayerCapital::GetTypeName() { return "EFFECT_ADJUST_PLAYER_CA
 // Linux XP2 RVA 0x23d3190
 void AdjustPlayerCapital::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437d60
-void AdjustPlayerCapital::Destruct() {
-    /* XP2 assembly
-    0x2437d60: push   rbx
-    0x2437d61: mov    rbx,rdi
-    0x2437d64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437d69: mov    rdi,rbx
-    0x2437d6c: pop    rbx
-    0x2437d6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437d60);
-}
-
 // XP2 pending 0x25fd9d0
 void AdjustPlayerCapital::Construct() {
     /* XP2 assembly
@@ -798,19 +759,6 @@ const char* AdjustPlayerCityTiles::GetTypeName() { return "EFFECT_ADJUST_PLAYER_
 
 // Linux XP2 RVA 0x234e290
 void AdjustPlayerCityTiles::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431fe0
-void AdjustPlayerCityTiles::Destruct() {
-    /* XP2 assembly
-    0x2431fe0: push   rbx
-    0x2431fe1: mov    rbx,rdi
-    0x2431fe4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431fe9: mov    rdi,rbx
-    0x2431fec: pop    rbx
-    0x2431fed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431fe0);
-}
 
 // XP2 pending 0x24936c0
 void AdjustPlayerCityTiles::Construct() {
@@ -837,19 +785,6 @@ const char* AdjustPlayerGreatPersonFavorModifier::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23d3b60
 void AdjustPlayerGreatPersonFavorModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437e60
-void AdjustPlayerGreatPersonFavorModifier::Destruct() {
-    /* XP2 assembly
-    0x2437e60: push   rbx
-    0x2437e61: mov    rbx,rdi
-    0x2437e64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437e69: mov    rdi,rbx
-    0x2437e6c: pop    rbx
-    0x2437e6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437e60);
-}
-
 // XP2 pending 0x2600030
 void AdjustPlayerGreatPersonFavorModifier::Construct() {
     /* XP2 assembly
@@ -874,19 +809,6 @@ const char* AdjustPlayerHealingFromDispersal::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x23d3c70
 void AdjustPlayerHealingFromDispersal::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437e80
-void AdjustPlayerHealingFromDispersal::Destruct() {
-    /* XP2 assembly
-    0x2437e80: push   rbx
-    0x2437e81: mov    rbx,rdi
-    0x2437e84: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437e89: mov    rdi,rbx
-    0x2437e8c: pop    rbx
-    0x2437e8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437e80);
-}
 
 // XP2 pending 0x2600590
 void AdjustPlayerHealingFromDispersal::Construct() {
@@ -913,19 +835,6 @@ const char* AdjustSettledForeignContinentUnitClass::GetTypeName() { return "EFFE
 // Linux XP2 RVA 0x23d6b50
 void AdjustSettledForeignContinentUnitClass::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438300
-void AdjustSettledForeignContinentUnitClass::Destruct() {
-    /* XP2 assembly
-    0x2438300: push   rbx
-    0x2438301: mov    rbx,rdi
-    0x2438304: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438309: mov    rdi,rbx
-    0x243830c: pop    rbx
-    0x243830d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438300);
-}
-
 // XP2 pending 0x260c7c0
 void AdjustSettledForeignContinentUnitClass::Construct() {
     /* XP2 assembly
@@ -951,19 +860,6 @@ const char* AdjustUnitIgnoreStrategicResourceLevied::GetTypeName() { return "EFF
 // Linux XP2 RVA 0x23d8020
 void AdjustUnitIgnoreStrategicResourceLevied::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24385d0
-void AdjustUnitIgnoreStrategicResourceLevied::Destruct() {
-    /* XP2 assembly
-    0x24385d0: push   rbx
-    0x24385d1: mov    rbx,rdi
-    0x24385d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24385d9: mov    rdi,rbx
-    0x24385dc: pop    rbx
-    0x24385dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24385d0);
-}
-
 // XP2 pending 0x26138a0
 void AdjustUnitIgnoreStrategicResourceLevied::Construct() {
     /* XP2 assembly
@@ -988,32 +884,6 @@ const char* AdjustUnitPillageDistrictModifier::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x23a96d0
 void AdjustUnitPillageDistrictModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24365a0
-// XP2 pending 0x24365d0
-void AdjustUnitPillageDistrictModifier::Destruct() {
-    /* XP2 assembly
-    0x24365a0: push   rbx
-    0x24365a1: mov    rbx,rdi
-    0x24365a4: mov    rax,QWORD PTR [rip+0x16d0e05]        # 3b073b0 <vtable for GameEffects::Effects::AdjustUnitPillageDistrictModifier+0xb3628>
-    0x24365ab: add    rax,0x10
-    0x24365af: mov    QWORD PTR [rbx],rax
-    0x24365b2: lea    rdi,[rbx+0x8]
-    0x24365b6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x24365bb: mov    rdi,rbx
-    0x24365be: pop    rbx
-    0x24365bf: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24365d0: push   rbx
-    0x24365d1: mov    rbx,rdi
-    0x24365d4: call   1fb60f0 <GameEffects::Effects::AdjustUnitPillageDistrictModifier::~AdjustUnitPillageDistrictModifier()@plt>
-    0x24365d9: mov    rdi,rbx
-    0x24365dc: pop    rbx
-    0x24365dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24365a0);
-}
 
 // XP2 pending 0x2595e00
 void AdjustUnitPillageDistrictModifier::Construct() {
@@ -1042,19 +912,6 @@ const char* AdjustUnitPillageImprovementModifier::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23a9810
 void AdjustUnitPillageImprovementModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24365f0
-void AdjustUnitPillageImprovementModifier::Destruct() {
-    /* XP2 assembly
-    0x24365f0: push   rbx
-    0x24365f1: mov    rbx,rdi
-    0x24365f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24365f9: mov    rdi,rbx
-    0x24365fc: pop    rbx
-    0x24365fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24365f0);
-}
-
 // XP2 pending 0x2596360
 void AdjustUnitPillageImprovementModifier::Construct() {
     /* XP2 assembly
@@ -1082,19 +939,6 @@ void FoundForeignContinentCityTradeRouteCapacity::GetTypeInfo(GameEffects::TypeI
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
-}
-
-// XP2 pending 0x2438b00
-void FoundForeignContinentCityTradeRouteCapacity::Destruct() {
-    /* XP2 assembly
-    0x2438b00: push   rbx
-    0x2438b01: mov    rbx,rdi
-    0x2438b04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438b09: mov    rdi,rbx
-    0x2438b0c: pop    rbx
-    0x2438b0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438b00);
 }
 
 // XP2 pending 0x261da60
@@ -1126,19 +970,6 @@ void GoldenAgeTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x2438b20
-void GoldenAgeTradeRouteCapacity::Destruct() {
-    /* XP2 assembly
-    0x2438b20: push   rbx
-    0x2438b21: mov    rbx,rdi
-    0x2438b24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438b29: mov    rdi,rbx
-    0x2438b2c: pop    rbx
-    0x2438b2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438b20);
-}
-
 // XP2 pending 0x261dfc0
 void GoldenAgeTradeRouteCapacity::Construct() {
     /* XP2 assembly
@@ -1163,19 +994,6 @@ const char* GrantCombatAdjacency::GetTypeName() { return "EFFECT_GRANT_COMBAT_AD
 
 // Linux XP2 RVA 0x236a0a0
 void GrantCombatAdjacency::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434430
-void GrantCombatAdjacency::Destruct() {
-    /* XP2 assembly
-    0x2434430: push   rbx
-    0x2434431: mov    rbx,rdi
-    0x2434434: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434439: mov    rdi,rbx
-    0x243443c: pop    rbx
-    0x243443d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434430);
-}
 
 // XP2 pending 0x24e4460
 void GrantCombatAdjacency::Construct() {
@@ -1204,19 +1022,6 @@ void GrantInfluenceTokenLevyMilitary::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
-}
-
-// XP2 pending 0x2438b80
-void GrantInfluenceTokenLevyMilitary::Destruct() {
-    /* XP2 assembly
-    0x2438b80: push   rbx
-    0x2438b81: mov    rbx,rdi
-    0x2438b84: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438b89: mov    rdi,rbx
-    0x2438b8c: pop    rbx
-    0x2438b8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438b80);
 }
 
 // XP2 pending 0x261efc0

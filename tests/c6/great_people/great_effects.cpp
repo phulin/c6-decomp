@@ -117,47 +117,32 @@ int main() {
     }
 }
 
-// XP2 test 0x2435ab0 AdjustCityGreatPersonPointsModifier::~AdjustCityGreatPersonPointsModifier
 // XP2 test 0x2579cf0 AdjustCityGreatPersonPointsModifier::AdjustCityGreatPersonPointsModifier
 
-// XP2 test 0x24312e0 AdjustCityHappinessGreatPerson::~AdjustCityHappinessGreatPerson
 // XP2 test 0x2473d10 AdjustCityHappinessGreatPerson::AdjustCityHappinessGreatPerson
 
-// XP2 test 0x2435de0 AdjustDistrictGreatPersonPoints::~AdjustDistrictGreatPersonPoints
 // XP2 test 0x2581ed0 AdjustDistrictGreatPersonPoints::AdjustDistrictGreatPersonPoints
 
-// XP2 test 0x2431de0 AdjustGreatPersonGuarantee::~AdjustGreatPersonGuarantee
 // XP2 test 0x248e040 AdjustGreatPersonGuarantee::AdjustGreatPersonGuarantee
 
-// XP2 test 0x2431e00 AdjustGreatPersonPatronageDiscountPercent::~AdjustGreatPersonPatronageDiscountPercent
 // XP2 test 0x248e5a0 AdjustGreatPersonPatronageDiscountPercent::AdjustGreatPersonPatronageDiscountPercent
 
-// XP2 test 0x2431e20 AdjustGreatPersonPointPercent::~AdjustGreatPersonPointPercent
 // XP2 test 0x248eb00 AdjustGreatPersonPointPercent::AdjustGreatPersonPointPercent
 
-// XP2 test 0x2431e40 AdjustGreatPersonPoints::~AdjustGreatPersonPoints
 // XP2 test 0x248f090 AdjustGreatPersonPoints::AdjustGreatPersonPoints
 
-// XP2 test 0x2431e60 AdjustGreatPersonPointsRefundPercent::~AdjustGreatPersonPointsRefundPercent
 // XP2 test 0x248f600 AdjustGreatPersonPointsRefundPercent::AdjustGreatPersonPointsRefundPercent
 
-// XP2 test 0x2437bc0 AdjustNoGreatPersonPoints::~AdjustNoGreatPersonPoints
 // XP2 test 0x25f9410 AdjustNoGreatPersonPoints::AdjustNoGreatPersonPoints
 
-// XP2 test 0x2432080 AdjustPlayerFreeGreatPersonPoints::~AdjustPlayerFreeGreatPersonPoints
 // XP2 test 0x24951a0 AdjustPlayerFreeGreatPersonPoints::AdjustPlayerFreeGreatPersonPoints
 
-// XP2 test 0x2432740 AdjustPlayerYieldModifierPerEarnedGreatPerson::~AdjustPlayerYieldModifierPerEarnedGreatPerson
 // XP2 test 0x24a60d0 AdjustPlayerYieldModifierPerEarnedGreatPerson::AdjustPlayerYieldModifierPerEarnedGreatPerson
 
-// XP2 test 0x2433080 AdjustUnitGreatPeoplePointsPerKill::~AdjustUnitGreatPeoplePointsPerKill
 // XP2 test 0x24bb2b0 AdjustUnitGreatPeoplePointsPerKill::AdjustUnitGreatPeoplePointsPerKill
 
-// XP2 test 0x24330a0 AdjustUnitGreatPeoplePointsPerKillStrength::~AdjustUnitGreatPeoplePointsPerKillStrength
 // XP2 test 0x24bb810 AdjustUnitGreatPeoplePointsPerKillStrength::AdjustUnitGreatPeoplePointsPerKillStrength
 
-// XP2 test 0x24330c0 AdjustUnitGreatPersonCharges::~AdjustUnitGreatPersonCharges
 // XP2 test 0x24bbd70 AdjustUnitGreatPersonCharges::AdjustUnitGreatPersonCharges
 
-// XP2 test 0x24344d0 GrantFreeGreatPersonClassInCity::~GrantFreeGreatPersonClassInCity
 // XP2 test 0x24e6030 GrantFreeGreatPersonClassInCity::GrantFreeGreatPersonClassInCity

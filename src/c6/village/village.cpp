@@ -630,19 +630,6 @@ const char* AdjustCityPopulation::GetTypeName() { return "EFFECT_ADJUST_CITY_POP
 // Linux XP2 RVA 0x2347340
 void AdjustCityPopulation::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24313a0
-void AdjustCityPopulation::Destruct() {
-    /* XP2 assembly
-    0x24313a0: push   rbx
-    0x24313a1: mov    rbx,rdi
-    0x24313a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24313a9: mov    rdi,rbx
-    0x24313ac: pop    rbx
-    0x24313ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24313a0);
-}
-
 // XP2 pending 0x2475d80
 void AdjustCityPopulation::Construct() {
     /* XP2 assembly
@@ -667,19 +654,6 @@ const char* AdjustMostAdvancedStrategicResourceCount::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x23d1ec0
 void AdjustMostAdvancedStrategicResourceCount::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437b80
-void AdjustMostAdvancedStrategicResourceCount::Destruct() {
-    /* XP2 assembly
-    0x2437b80: push   rbx
-    0x2437b81: mov    rbx,rdi
-    0x2437b84: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437b89: mov    rdi,rbx
-    0x2437b8c: pop    rbx
-    0x2437b8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437b80);
-}
 
 // XP2 pending 0x25f8950
 void AdjustMostAdvancedStrategicResourceCount::Construct() {
@@ -706,19 +680,6 @@ const char* AdjustPlayerRandomCivicBoostGoodyHut::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x234fc80
 void AdjustPlayerRandomCivicBoostGoodyHut::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24322f0
-void AdjustPlayerRandomCivicBoostGoodyHut::Destruct() {
-    /* XP2 assembly
-    0x24322f0: push   rbx
-    0x24322f1: mov    rbx,rdi
-    0x24322f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24322f9: mov    rdi,rbx
-    0x24322fc: pop    rbx
-    0x24322fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24322f0);
-}
-
 // XP2 pending 0x249b4b0
 void AdjustPlayerRandomCivicBoostGoodyHut::Construct() {
     /* XP2 assembly
@@ -743,19 +704,6 @@ const char* AdjustPlayerRandomTechnologyBoostGoodyHut::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x234fe00
 void AdjustPlayerRandomTechnologyBoostGoodyHut::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432310
-void AdjustPlayerRandomTechnologyBoostGoodyHut::Destruct() {
-    /* XP2 assembly
-    0x2432310: push   rbx
-    0x2432311: mov    rbx,rdi
-    0x2432314: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432319: mov    rdi,rbx
-    0x243231c: pop    rbx
-    0x243231d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432310);
-}
 
 // XP2 pending 0x249ba10
 void AdjustPlayerRandomTechnologyBoostGoodyHut::Construct() {
@@ -782,19 +730,6 @@ const char* AdjustUnitGrantExperience::GetTypeName() { return "EFFECT_ADJUST_UNI
 // Linux XP2 RVA 0x2357bc0
 void AdjustUnitGrantExperience::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433060
-void AdjustUnitGrantExperience::Destruct() {
-    /* XP2 assembly
-    0x2433060: push   rbx
-    0x2433061: mov    rbx,rdi
-    0x2433064: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433069: mov    rdi,rbx
-    0x243306c: pop    rbx
-    0x243306d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433060);
-}
-
 // XP2 pending 0x24bad50
 void AdjustUnitGrantExperience::Construct() {
     /* XP2 assembly
@@ -819,19 +754,6 @@ const char* AdjustUnitUpgradeGoodyHut::GetTypeName() { return "EFFECT_ADJUST_UNI
 
 // Linux XP2 RVA 0x235be30
 void AdjustUnitUpgradeGoodyHut::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24337e0
-void AdjustUnitUpgradeGoodyHut::Destruct() {
-    /* XP2 assembly
-    0x24337e0: push   rbx
-    0x24337e1: mov    rbx,rdi
-    0x24337e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24337e9: mov    rdi,rbx
-    0x24337ec: pop    rbx
-    0x24337ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24337e0);
-}
 
 // XP2 pending 0x24cb0c0
 void AdjustUnitUpgradeGoodyHut::Construct() {
@@ -858,19 +780,6 @@ const char* GrantFreeUnitByClass::GetTypeName() { return "EFFECT_GRANT_UNIT_BY_C
 // Linux XP2 RVA 0x236b000
 void GrantFreeUnitByClass::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434550
-void GrantFreeUnitByClass::Destruct() {
-    /* XP2 assembly
-    0x2434550: push   rbx
-    0x2434551: mov    rbx,rdi
-    0x2434554: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434559: mov    rdi,rbx
-    0x243455c: pop    rbx
-    0x243455d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434550);
-}
-
 // XP2 pending 0x24e75b0
 void GrantFreeUnitByClass::Construct() {
     /* XP2 assembly
@@ -895,19 +804,6 @@ const char* GrantFreeUnitInCity::GetTypeName() { return "EFFECT_GRANT_UNIT_IN_CI
 
 // Linux XP2 RVA 0x236b390
 void GrantFreeUnitInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24345c0
-void GrantFreeUnitInCity::Destruct() {
-    /* XP2 assembly
-    0x24345c0: push   rbx
-    0x24345c1: mov    rbx,rdi
-    0x24345c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24345c9: mov    rdi,rbx
-    0x24345cc: pop    rbx
-    0x24345cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24345c0);
-}
 
 // XP2 pending 0x24e81b0
 void GrantFreeUnitInCity::Construct() {
@@ -936,19 +832,6 @@ void GrantInfluenceToken::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
-}
-
-// XP2 pending 0x2434650
-void GrantInfluenceToken::Destruct() {
-    /* XP2 assembly
-    0x2434650: push   rbx
-    0x2434651: mov    rbx,rdi
-    0x2434654: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434659: mov    rdi,rbx
-    0x243465c: pop    rbx
-    0x243465d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434650);
 }
 
 // XP2 pending 0x24e91b0
@@ -980,19 +863,6 @@ void GrantRelic::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x2434860
-void GrantRelic::Destruct() {
-    /* XP2 assembly
-    0x2434860: push   rbx
-    0x2434861: mov    rbx,rdi
-    0x2434864: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434869: mov    rdi,rbx
-    0x243486c: pop    rbx
-    0x243486d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434860);
-}
-
 // XP2 pending 0x24ee9e0
 void GrantRelic::Construct() {
     /* XP2 assembly
@@ -1018,19 +888,6 @@ const char* GrantYield::GetTypeName() { return "EFFECT_GRANT_YIELD"; }
 // Linux XP2 RVA 0x236ebe0
 void GrantYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434a30
-void GrantYield::Destruct() {
-    /* XP2 assembly
-    0x2434a30: push   rbx
-    0x2434a31: mov    rbx,rdi
-    0x2434a34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434a39: mov    rdi,rbx
-    0x2434a3c: pop    rbx
-    0x2434a3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434a30);
-}
-
 // XP2 pending 0x24f2550
 void GrantYield::Construct() {
     /* XP2 assembly
@@ -1055,19 +912,6 @@ const char* GrantYieldBasedOnCurrentYieldRate::GetTypeName() { return "EFFECT_GR
 
 // Linux XP2 RVA 0x236ed70
 void GrantYieldBasedOnCurrentYieldRate::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434a50
-void GrantYieldBasedOnCurrentYieldRate::Destruct() {
-    /* XP2 assembly
-    0x2434a50: push   rbx
-    0x2434a51: mov    rbx,rdi
-    0x2434a54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434a59: mov    rdi,rbx
-    0x2434a5c: pop    rbx
-    0x2434a5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434a50);
-}
 
 // XP2 pending 0x24f2af0
 void GrantYieldBasedOnCurrentYieldRate::Construct() {

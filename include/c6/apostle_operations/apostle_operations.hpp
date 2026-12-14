@@ -18,6 +18,7 @@ using Unit = initialization::StartingUnit;
 
 using Definition = GameCore::Definition::Unit;
 
+// Linux XP2 RVA 0x2435ed0
 struct AdjustInquisitionStartCharges {
     Id amount = -1;
     bool Initialize(std::optional<religion::Q8> amount_q8 = {});
@@ -28,14 +29,14 @@ struct AdjustInquisitionStartCharges {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435ed0
-    void Destruct();
     // XP2 declaration 0x2583fd0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432d40 0x2432d70
 struct AdjustUnitConvertsBarbarians {
     Id converts = 0;
+    const GameEffects::ModifierObjectReference owner{};
     bool Initialize(std::optional<bool> value = {});
     bool Apply(Unit&) const;
     bool Remove(Unit&) const;
@@ -43,9 +44,6 @@ struct AdjustUnitConvertsBarbarians {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432d40
-    // XP2 declaration 0x2432d70
-    void Destruct();
     // XP2 declaration 0x24b4710
     static void Construct();
 };

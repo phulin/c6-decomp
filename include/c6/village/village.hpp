@@ -66,6 +66,7 @@ struct Subject {
 // One resolved modifier per entry, in definition order. Each attachment
 // creates a fresh effect instance and discards its return value.
 using Modifier = std::function<bool(GoodyHut&, const Subject&)>;
+// Linux XP2 RVA 0x2434a30
 struct GrantYield {
     Int yield = -1, amount = 0;
     bool scale = false;
@@ -77,12 +78,11 @@ struct GrantYield {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434a30
-    void Destruct();
     // XP2 declaration 0x24f2550
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434a50
 struct GrantYieldBasedOnCurrentYieldRate {
     Int grant = -1, base = -1, multiplier_q8 = 0;
     bool Initialize(Int yield_to_grant = -1, Int yield_to_base_on = -1, Int multiplier = 0);
@@ -93,8 +93,6 @@ struct GrantYieldBasedOnCurrentYieldRate {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434a50
-    void Destruct();
     // XP2 declaration 0x24f2af0
     static void Construct();
 };
@@ -104,6 +102,7 @@ struct AdjustUnitHeal {
     bool operator()(GoodyHut&, const Subject&) const;
 };
 
+// Linux XP2 RVA 0x2433060
 struct AdjustUnitGrantExperience {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -114,12 +113,11 @@ struct AdjustUnitGrantExperience {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433060
-    void Destruct();
     // XP2 declaration 0x24bad50
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434860
 struct GrantRelic {
     Int count = 0;
     Hash source = initialization::none;
@@ -132,12 +130,11 @@ struct GrantRelic {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434860
-    void Destruct();
     // XP2 declaration 0x24ee9e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432310
 struct AdjustPlayerRandomTechnologyBoostGoodyHut {
     Int count = 0;
     Int source = 1;
@@ -149,12 +146,11 @@ struct AdjustPlayerRandomTechnologyBoostGoodyHut {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432310
-    void Destruct();
     // XP2 declaration 0x249ba10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24322f0
 struct AdjustPlayerRandomCivicBoostGoodyHut {
     Int count = 0;
     Int source = 1;
@@ -166,12 +162,11 @@ struct AdjustPlayerRandomCivicBoostGoodyHut {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24322f0
-    void Destruct();
     // XP2 declaration 0x249b4b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434650
 struct GrantInfluenceToken {
     influence::PlayerInfluence& player;
     Int amount = 0;
@@ -184,8 +179,6 @@ struct GrantInfluenceToken {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434650
-    void Destruct();
     // XP2 declaration 0x24e91b0
     static void Construct();
 };
@@ -202,6 +195,7 @@ struct GrantPlayerRandomTechnology {
     bool operator()(GoodyHut&, const Subject&) const;
 };
 
+// Linux XP2 RVA 0x2437b80
 struct AdjustMostAdvancedStrategicResourceCount {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -213,8 +207,6 @@ struct AdjustMostAdvancedStrategicResourceCount {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437b80
-    void Destruct();
     // XP2 declaration 0x25f8950
     static void Construct();
 };
@@ -228,6 +220,7 @@ struct Upgrade {
     Unit* GoodyHutUpgradeUnit(GoodyHut&, Unit*) const;
 };
 
+// Linux XP2 RVA 0x24337e0
 struct AdjustUnitUpgradeGoodyHut {
     const Upgrade& manager;
     Int count = 0;
@@ -239,8 +232,6 @@ struct AdjustUnitUpgradeGoodyHut {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24337e0
-    void Destruct();
     // XP2 declaration 0x24cb0c0
     static void Construct();
 };
@@ -253,6 +244,7 @@ struct UnitNearestOwnerCity {
     bool operator()(GoodyHut&, const Subject&) const;
 };
 
+// Linux XP2 RVA 0x24313a0
 struct AdjustCityPopulation {
     Int amount = 0;
     std::function<const PopulationEffects*(CityRecord&)> effects{};
@@ -263,8 +255,6 @@ struct AdjustCityPopulation {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24313a0
-    void Destruct();
     // XP2 declaration 0x2475d80
     static void Construct();
 };
@@ -275,6 +265,7 @@ struct TrainingView {
     const DistrictProduction* districts = nullptr;
 };
 
+// Linux XP2 RVA 0x24345c0
 struct GrantFreeUnitInCity {
     std::function<TrainingView(CityRecord&)> training;
     Int type = -1, count = 0;
@@ -287,12 +278,11 @@ struct GrantFreeUnitInCity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24345c0
-    void Destruct();
     // XP2 declaration 0x24e81b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434550
 struct GrantFreeUnitByClass {
     std::function<TrainingView(CityRecord&)> training;
     const stats::Training& rules;
@@ -305,8 +295,6 @@ struct GrantFreeUnitByClass {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434550
-    void Destruct();
     // XP2 declaration 0x24e75b0
     static void Construct();
 };

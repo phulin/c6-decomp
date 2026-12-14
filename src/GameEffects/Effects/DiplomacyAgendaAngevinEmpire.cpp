@@ -298,19 +298,6 @@ bool DiplomacyAgendaAngevinEmpire::Remove(const GameEffects::PlayerReference & o
     xp2::unimplemented(0x23da260);
 }
 
-// XP2 pending 0x24388a0
-DiplomacyAgendaAngevinEmpire::~DiplomacyAgendaAngevinEmpire() {
-    /* XP2 assembly
-    0x24388a0: push   rbx
-    0x24388a1: mov    rbx,rdi
-    0x24388a4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x24388a9: mov    rdi,rbx
-    0x24388ac: pop    rbx
-    0x24388ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x24388a0);
-}
-
 // XP2 pending 0x24388c0
 const char * DiplomacyAgendaAngevinEmpire::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

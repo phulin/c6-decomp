@@ -166,6 +166,7 @@ private:
 };
 
 // The argument processor supplies resolved Amount (Q8), YieldType and player interface values.
+// Linux XP2 RVA 0x2431f00
 struct AdjustInfluencePointsPerTurn {
     Id amount = 0;
     bool Initialize(std::optional<Id> amount_q8);
@@ -175,12 +176,11 @@ struct AdjustInfluencePointsPerTurn {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431f00
-    void Destruct();
     // XP2 declaration 0x24910e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435d80
 struct AdjustDisableInfluence {
     bool disable = false;
     bool Initialize(std::optional<bool> value);
@@ -191,12 +191,11 @@ struct AdjustDisableInfluence {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435d80
-    void Destruct();
     // XP2 declaration 0x2580e70
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24321d0
 struct AdjustPlayerLevyDiscount {
     Id percent = 0;
     bool Initialize(Id percent_q8 = 0);
@@ -206,12 +205,11 @@ struct AdjustPlayerLevyDiscount {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24321d0
-    void Destruct();
     // XP2 declaration 0x24982e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436930 0x2436960
 struct AlliancePlayersShareSuzerain {
     modifiers::Object owner{};
     bool Initialize(modifiers::Object);
@@ -221,13 +219,11 @@ struct AlliancePlayersShareSuzerain {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436930
-    // XP2 declaration 0x2436960
-    void Destruct();
     // XP2 declaration 0x259a430
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438060
 struct AdjustPlayerSuzerainBonusDisabled {
     bool Initialize();
     bool Apply(EnvoyOrders&, Id owner) const;
@@ -237,12 +233,11 @@ struct AdjustPlayerSuzerainBonusDisabled {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438060
-    void Destruct();
     // XP2 declaration 0x26056e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432230
 struct AdjustPlayerOpenBordersFromInfluence {
     Id other = none;
     bool Initialize(std::optional<Id> player);
@@ -252,12 +247,11 @@ struct AdjustPlayerOpenBordersFromInfluence {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432230
-    void Destruct();
     // XP2 declaration 0x2499300
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431a60
 struct AdjustDuplicateFirstInfluenceToken {
     Id amount = 0;
     bool Initialize(std::optional<Id> amount_q8);
@@ -267,12 +261,11 @@ struct AdjustDuplicateFirstInfluenceToken {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431a60
-    void Destruct();
     // XP2 declaration 0x2486450
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432410
 struct AdjustPlayerTokenOnFirstMeeting {
     Id amount = 0;
     bool Initialize(std::optional<Id> amount_q8);
@@ -282,12 +275,11 @@ struct AdjustPlayerTokenOnFirstMeeting {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432410
-    void Destruct();
     // XP2 declaration 0x249dac0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432430
 struct AdjustPlayerTokenOnTradeRouteStarted {
     Id amount = 0;
     bool Initialize(std::optional<Id> amount_q8);
@@ -297,12 +289,11 @@ struct AdjustPlayerTokenOnTradeRouteStarted {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432430
-    void Destruct();
     // XP2 declaration 0x249e020
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431a80
 struct AdjustDuplicateInfluenceTokenWhenRivalGovernment {
     Id amount = 0;
     bool Initialize(std::optional<Id> amount_q8);
@@ -312,12 +303,11 @@ struct AdjustDuplicateInfluenceTokenWhenRivalGovernment {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431a80
-    void Destruct();
     // XP2 declaration 0x24869b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431aa0
 struct AdjustDuplicateInfluenceTokenWhenTradeRouteTo {
     Id amount = 0;
     bool Initialize(std::optional<Id> amount_q8);
@@ -327,12 +317,11 @@ struct AdjustDuplicateInfluenceTokenWhenTradeRouteTo {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431aa0
-    void Destruct();
     // XP2 declaration 0x2486f10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435e50
 struct AdjustDuplicateInfluenceTokenWhenSameReligion {
     Id amount = 0;
     bool Initialize(std::optional<Id> amount_q8);
@@ -342,12 +331,11 @@ struct AdjustDuplicateInfluenceTokenWhenSameReligion {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435e50
-    void Destruct();
     // XP2 declaration 0x2582a10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432700
 struct AdjustPlayerYieldChangePerTributary {
     Id yield = 0, amount = 0;
     bool Initialize(std::optional<Id> definition, std::optional<Id> amount_q8);
@@ -357,12 +345,11 @@ struct AdjustPlayerYieldChangePerTributary {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432700
-    void Destruct();
     // XP2 declaration 0x24a5610
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432720
 struct AdjustPlayerYieldChangePerUsedInfluenceToken {
     Id yield = 0, amount = 0;
     bool Initialize(std::optional<Id> definition, std::optional<Id> amount_q8);
@@ -372,12 +359,11 @@ struct AdjustPlayerYieldChangePerUsedInfluenceToken {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432720
-    void Destruct();
     // XP2 declaration 0x24a5b70
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432760
 struct AdjustPlayerYieldModifierPerTributary {
     Id yield = 0, amount = 0;
     bool Initialize(std::optional<Id> definition, std::optional<Id> amount_q8);
@@ -387,8 +373,6 @@ struct AdjustPlayerYieldModifierPerTributary {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432760
-    void Destruct();
     // XP2 declaration 0x24a6630
     static void Construct();
 };

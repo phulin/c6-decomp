@@ -332,19 +332,6 @@ void DiplomacyAgendaQueenNile::PushTextArguments(GameEffects::LocalizedString & 
     xp2::unimplemented(0x2364d30);
 }
 
-// XP2 pending 0x2433f80
-DiplomacyAgendaQueenNile::~DiplomacyAgendaQueenNile() {
-    /* XP2 assembly
-    0x2433f80: push   rbx
-    0x2433f81: mov    rbx,rdi
-    0x2433f84: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433f89: mov    rdi,rbx
-    0x2433f8c: pop    rbx
-    0x2433f8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433f80);
-}
-
 // XP2 pending 0x2433fa0
 const char * DiplomacyAgendaQueenNile::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

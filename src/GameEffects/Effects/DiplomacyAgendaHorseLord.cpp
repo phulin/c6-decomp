@@ -260,19 +260,6 @@ bool DiplomacyAgendaHorseLord::Remove(const GameEffects::PlayerReference & objec
     xp2::unimplemented(0x23dac90);
 }
 
-// XP2 pending 0x2438930
-DiplomacyAgendaHorseLord::~DiplomacyAgendaHorseLord() {
-    /* XP2 assembly
-    0x2438930: push   rbx
-    0x2438931: mov    rbx,rdi
-    0x2438934: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2438939: mov    rdi,rbx
-    0x243893c: pop    rbx
-    0x243893d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2438930);
-}
-
 // XP2 pending 0x2438950
 const char * DiplomacyAgendaHorseLord::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

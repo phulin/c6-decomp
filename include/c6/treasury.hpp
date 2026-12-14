@@ -291,6 +291,7 @@ public:
     void Destruct();
 };
 
+// Linux XP2 RVA 0x2431f20
 struct AdjustMultiplyTreasury {
     std::int32_t percent_q8 = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
@@ -301,12 +302,11 @@ struct AdjustMultiplyTreasury {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431f20
-    void Destruct();
     // XP2 declaration 0x2491670
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24320e0
 struct AdjustPlayerGoldInterestPercent {
     std::int32_t percent_q8 = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
@@ -316,12 +316,11 @@ struct AdjustPlayerGoldInterestPercent {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24320e0
-    void Destruct();
     // XP2 declaration 0x24961f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431da0
 struct AdjustGoldDispersal {
     std::int32_t improvement = -1, amount = 0;
     bool Initialize(std::int32_t type, std::optional<std::int32_t> amount_q8);
@@ -331,12 +330,11 @@ struct AdjustGoldDispersal {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431da0
-    void Destruct();
     // XP2 declaration 0x248d580
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24332b0
 struct AdjustUnitMaintenanceDiscount {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
@@ -346,12 +344,11 @@ struct AdjustUnitMaintenanceDiscount {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24332b0
-    void Destruct();
     // XP2 declaration 0x24c08c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436680
 struct AdjustWMDMaintenanceModifier {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
@@ -361,12 +358,11 @@ struct AdjustWMDMaintenanceModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436680
-    void Destruct();
     // XP2 declaration 0x25973b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24325d0
 struct AdjustPlayerUnitUpgradeDiscountPercent {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
@@ -376,12 +372,11 @@ struct AdjustPlayerUnitUpgradeDiscountPercent {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24325d0
-    void Destruct();
     // XP2 declaration 0x24a2780
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437ea0
 struct AdjustPlayerLeviedUnitUpgradeDiscountPercent {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
@@ -391,8 +386,6 @@ struct AdjustPlayerLeviedUnitUpgradeDiscountPercent {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437ea0
-    void Destruct();
     // XP2 declaration 0x2600af0
     static void Construct();
 };

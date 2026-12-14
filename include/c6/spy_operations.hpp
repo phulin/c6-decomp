@@ -134,6 +134,7 @@ public:
 };
 
 // Supply resolved modifier arguments. Numeric arguments use signed Q8.
+// Linux XP2 RVA 0x24314a0
 struct AdjustCitySpyBonus {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -143,12 +144,11 @@ struct AdjustCitySpyBonus {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24314a0
-    void Destruct();
     // XP2 declaration 0x24789f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24319e0
 struct AdjustDistrictWithinOneHexEspionageDefenseBonus {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -158,12 +158,11 @@ struct AdjustDistrictWithinOneHexEspionageDefenseBonus {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24319e0
-    void Destruct();
     // XP2 declaration 0x2484ed0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434880
 struct GrantSpy {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -173,12 +172,11 @@ struct GrantSpy {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434880
-    void Destruct();
     // XP2 declaration 0x24eef40
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432350
 struct AdjustPlayerSpyBonus {
     Id amount = 0;
     bool offense = true;
@@ -189,12 +187,11 @@ struct AdjustPlayerSpyBonus {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432350
-    void Destruct();
     // XP2 declaration 0x249c4d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432370
 struct AdjustPlayerStealTechBoosts {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -204,12 +201,11 @@ struct AdjustPlayerStealTechBoosts {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432370
-    void Destruct();
     // XP2 declaration 0x249ca30
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432000
 struct AdjustPlayerCounterSpyYieldAwardPerLevel {
     Id yield = -1, amount = 0, per_levels = 0;
     bool Initialize(Id yield_index = -1, Id amount_q8 = 0, Id per_levels_q8 = 0);
@@ -219,12 +215,11 @@ struct AdjustPlayerCounterSpyYieldAwardPerLevel {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432000
-    void Destruct();
     // XP2 declaration 0x2493c20
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24323f0
 struct AdjustPlayerTargetCitySpyYieldPercent {
     Id yield = -1, percent = 0;
     bool Initialize(Id yield_index = -1, Id percent_q8 = 0);
@@ -234,12 +229,11 @@ struct AdjustPlayerTargetCitySpyYieldPercent {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24323f0
-    void Destruct();
     // XP2 declaration 0x249d560
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24329e0
 struct AdjustSpyOperationChance {
     Hash operation = UINT32_MAX;
     bool offensive = true;
@@ -251,12 +245,11 @@ struct AdjustSpyOperationChance {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24329e0
-    void Destruct();
     // XP2 declaration 0x24ac4a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432a00
 struct AdjustSpyOperationTime {
     Hash operation = UINT32_MAX;
     Id reduction = 0;
@@ -267,12 +260,11 @@ struct AdjustSpyOperationTime {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432a00
-    void Destruct();
     // XP2 declaration 0x24aca00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436410
 struct AdjustSpyOffensiveOperationTime {
     Id reduction = 0;
     bool Initialize(Id reduction_percent_q8 = 0);
@@ -282,12 +274,11 @@ struct AdjustSpyOffensiveOperationTime {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436410
-    void Destruct();
     // XP2 declaration 0x2592210
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431ae0
 struct AdjustEscapeBoost {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -297,12 +288,11 @@ struct AdjustEscapeBoost {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431ae0
-    void Destruct();
     // XP2 declaration 0x24879d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437510
 struct AdjustBoostAllSpies {
     Id amount = 0;
     bool defense = false;
@@ -313,12 +303,11 @@ struct AdjustBoostAllSpies {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437510
-    void Destruct();
     // XP2 declaration 0x25e79e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24329c0
 struct AdjustSpyEstablishTime {
     Id reduction = 0;
     bool Initialize(Id reduction_percent_q8 = 0);
@@ -328,12 +317,11 @@ struct AdjustSpyEstablishTime {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24329c0
-    void Destruct();
     // XP2 declaration 0x24abf40
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438320
 struct AdjustSpyCounterspyAdjacentLevelBoost {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -343,12 +331,11 @@ struct AdjustSpyCounterspyAdjacentLevelBoost {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438320
-    void Destruct();
     // XP2 declaration 0x260cd20
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438340
 struct AdjustSpyCounterspyEntireCity {
     bool enabled = true;
     bool Initialize(bool entire_city = true);
@@ -358,8 +345,6 @@ struct AdjustSpyCounterspyEntireCity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438340
-    void Destruct();
     // XP2 declaration 0x260d280
     static void Construct();
 };
@@ -490,6 +475,7 @@ public:
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436dc0 0x2436df0
 struct KillEmergencyTargetSpyInCity {
     modifiers::Object owner{};
     bool Initialize(modifiers::Object);
@@ -500,9 +486,6 @@ struct KillEmergencyTargetSpyInCity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436dc0
-    // XP2 declaration 0x2436df0
-    void Destruct();
     // XP2 declaration 0x25a1f70
     static void Construct();
 };

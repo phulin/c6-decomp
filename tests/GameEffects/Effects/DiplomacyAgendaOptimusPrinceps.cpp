@@ -5,6 +5,5 @@
 // XP2 test 0x2364070 DiplomacyAgendaOptimusPrinceps::Remove
 // XP2 test 0x2364080 DiplomacyAgendaOptimusPrinceps::SupportsRemove
 // XP2 test 0x2364090 DiplomacyAgendaOptimusPrinceps::PushTextArguments
-// XP2 test 0x2433ef0 DiplomacyAgendaOptimusPrinceps::~DiplomacyAgendaOptimusPrinceps
 // XP2 test 0x2433f10 DiplomacyAgendaOptimusPrinceps::GetEffectNameTextKey
 // XP2 test 0x24d9670 DiplomacyAgendaOptimusPrinceps::DiplomacyAgendaOptimusPrinceps

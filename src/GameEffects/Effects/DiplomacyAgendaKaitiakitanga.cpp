@@ -487,19 +487,6 @@ bool DiplomacyAgendaKaitiakitanga::Remove(const GameEffects::PlayerReference & o
     xp2::unimplemented(0x23db3c0);
 }
 
-// XP2 pending 0x2438960
-DiplomacyAgendaKaitiakitanga::~DiplomacyAgendaKaitiakitanga() {
-    /* XP2 assembly
-    0x2438960: push   rbx
-    0x2438961: mov    rbx,rdi
-    0x2438964: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2438969: mov    rdi,rbx
-    0x243896c: pop    rbx
-    0x243896d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2438960);
-}
-
 // XP2 pending 0x2438980
 const char * DiplomacyAgendaKaitiakitanga::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

@@ -827,5 +827,4 @@ int main() {
 
 // XP2 test 0x264d060 ResourceMonopolySummary::toString
 
-// XP2 test 0x2433bc0 CityGrantRandomResourceProduct::~CityGrantRandomResourceProduct
 // XP2 test 0x24d2510 CityGrantRandomResourceProduct::CityGrantRandomResourceProduct

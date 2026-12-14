@@ -394,19 +394,6 @@ namespace c6::modifiers {
 // Linux XP2 RVA 0x23ccbe0
 void AddSequesteredCarbon::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24372e0
-void AddSequesteredCarbon::Destruct() {
-    /* XP2 assembly
-    0x24372e0: push   rbx
-    0x24372e1: mov    rbx,rdi
-    0x24372e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24372e9: mov    rdi,rbx
-    0x24372ec: pop    rbx
-    0x24372ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24372e0);
-}
-
 // XP2 pending 0x25e23a0
 void AddSequesteredCarbon::Construct() {
     /* XP2 assembly
@@ -428,19 +415,6 @@ namespace c6::modifiers {
 
 // Linux XP2 RVA 0x2351db0
 void AdjustPlayerUnitDistrictPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24325b0
-void AdjustPlayerUnitDistrictPercent::Destruct() {
-    /* XP2 assembly
-    0x24325b0: push   rbx
-    0x24325b1: mov    rbx,rdi
-    0x24325b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24325b9: mov    rdi,rbx
-    0x24325bc: pop    rbx
-    0x24325bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24325b0);
-}
 
 // XP2 pending 0x24a2220
 void AdjustPlayerUnitDistrictPercent::Construct() {
@@ -464,19 +438,6 @@ namespace c6::modifiers {
 // Linux XP2 RVA 0x2369820
 void ExploreEntireMap::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434300
-void ExploreEntireMap::Destruct() {
-    /* XP2 assembly
-    0x2434300: push   rbx
-    0x2434301: mov    rbx,rdi
-    0x2434304: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434309: mov    rdi,rbx
-    0x243430c: pop    rbx
-    0x243430d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434300);
-}
-
 // XP2 pending 0x24e1440
 void ExploreEntireMap::Construct() {
     /* XP2 assembly
@@ -495,14 +456,6 @@ void ExploreEntireMap::Construct() {
 } // namespace c6::modifiers
 
 namespace c6::modifiers {
-
-// XP2 pending 0x2434320
-void GameEffect::Destruct() {
-    /* XP2 assembly
-    0x2434320: ud2
-    */
-    ::xp2::unimplemented(0x2434320);
-}
 
 // XP2 pending 0x248d020
 void GameEffect::Construct() {
@@ -526,19 +479,6 @@ namespace c6::modifiers {
 // Linux XP2 RVA 0x236f950
 void MapRemoveCliffsInDirection::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434b40
-void MapRemoveCliffsInDirection::Destruct() {
-    /* XP2 assembly
-    0x2434b40: push   rbx
-    0x2434b41: mov    rbx,rdi
-    0x2434b44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434b49: mov    rdi,rbx
-    0x2434b4c: pop    rbx
-    0x2434b4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434b40);
-}
-
 // XP2 pending 0x24f4bb0
 void MapRemoveCliffsInDirection::Construct() {
     /* XP2 assembly
@@ -560,19 +500,6 @@ namespace c6::modifiers {
 
 // Linux XP2 RVA 0x2370350
 void PlayerAdjustYieldFromDelegations::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434c40
-void PlayerAdjustYieldFromDelegations::Destruct() {
-    /* XP2 assembly
-    0x2434c40: push   rbx
-    0x2434c41: mov    rbx,rdi
-    0x2434c44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434c49: mov    rdi,rbx
-    0x2434c4c: pop    rbx
-    0x2434c4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434c40);
-}
 
 // XP2 pending 0x24f7690
 void PlayerAdjustYieldFromDelegations::Construct() {
@@ -596,19 +523,6 @@ namespace c6::modifiers {
 // Linux XP2 RVA 0x2370470
 void PlayerAdjustYieldFromEmbassies::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434c60
-void PlayerAdjustYieldFromEmbassies::Destruct() {
-    /* XP2 assembly
-    0x2434c60: push   rbx
-    0x2434c61: mov    rbx,rdi
-    0x2434c64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434c69: mov    rdi,rbx
-    0x2434c6c: pop    rbx
-    0x2434c6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434c60);
-}
-
 // XP2 pending 0x24f7bf0
 void PlayerAdjustYieldFromEmbassies::Construct() {
     /* XP2 assembly
@@ -627,14 +541,6 @@ void PlayerAdjustYieldFromEmbassies::Construct() {
 } // namespace c6::modifiers
 
 namespace c6::modifiers {
-
-// XP2 pending 0x2434d00
-void PlayerEffect::Destruct() {
-    /* XP2 assembly
-    0x2434d00: ud2
-    */
-    ::xp2::unimplemented(0x2434d00);
-}
 
 // XP2 pending 0x2468a90
 void PlayerEffect::Construct() {
@@ -660,32 +566,6 @@ void TriggerGameMechanic::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("MechanicName")
         .ArgumentType("text")
         .IsRequired();
-}
-
-// XP2 pending 0x2434de0
-// XP2 pending 0x2434e10
-void TriggerGameMechanic::Destruct() {
-    /* XP2 assembly
-    0x2434de0: push   rbx
-    0x2434de1: mov    rbx,rdi
-    0x2434de4: mov    rax,QWORD PTR [rip+0x16d75d5]        # 3b0c3c0 <vtable for GameEffects::Effects::TriggerGameMechanic+0xc19e8>
-    0x2434deb: add    rax,0x10
-    0x2434def: mov    QWORD PTR [rbx],rax
-    0x2434df2: lea    rdi,[rbx+0x8]
-    0x2434df6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2434dfb: mov    rdi,rbx
-    0x2434dfe: pop    rbx
-    0x2434dff: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2434e10: push   rbx
-    0x2434e11: mov    rbx,rdi
-    0x2434e14: call   1f910c0 <GameEffects::Effects::TriggerGameMechanic::~TriggerGameMechanic()@plt>
-    0x2434e19: mov    rdi,rbx
-    0x2434e1c: pop    rbx
-    0x2434e1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434de0);
 }
 
 // XP2 pending 0x24fb2f0

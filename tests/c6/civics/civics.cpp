@@ -1454,8 +1454,6 @@ int main() {
 
 // XP2 test 0x2a81ca0 GreatWorkObjectTourismModifier::toString
 
-// XP2 test 0x2430e50 AddCultureBombTrigger::~AddCultureBombTrigger
 // XP2 test 0x2468ff0 AddCultureBombTrigger::AddCultureBombTrigger
 
-// XP2 test 0x2438720 AllDistrictsCultureBomb::~AllDistrictsCultureBomb
 // XP2 test 0x2616910 AllDistrictsCultureBomb::AllDistrictsCultureBomb

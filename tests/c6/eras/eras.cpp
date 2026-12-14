@@ -1093,65 +1093,44 @@ int main() {
 
 // XP2 test 0x2aee600 Eras::~Eras
 
-// XP2 test 0x2435ff0 AdjustPlayerEraScorePerAerodromeBuildingConstructed::~AdjustPlayerEraScorePerAerodromeBuildingConstructed
 // XP2 test 0x2587030 AdjustPlayerEraScorePerAerodromeBuildingConstructed::AdjustPlayerEraScorePerAerodromeBuildingConstructed
 
-// XP2 test 0x2436010 AdjustPlayerEraScorePerArmyKilled::~AdjustPlayerEraScorePerArmyKilled
 // XP2 test 0x2587590 AdjustPlayerEraScorePerArmyKilled::AdjustPlayerEraScorePerArmyKilled
 
-// XP2 test 0x2436030 AdjustPlayerEraScorePerArtifactExtracted::~AdjustPlayerEraScorePerArtifactExtracted
 // XP2 test 0x2587af0 AdjustPlayerEraScorePerArtifactExtracted::AdjustPlayerEraScorePerArtifactExtracted
 
-// XP2 test 0x2436050 AdjustPlayerEraScorePerCityReligionConversion::~AdjustPlayerEraScorePerCityReligionConversion
 // XP2 test 0x2588050 AdjustPlayerEraScorePerCityReligionConversion::AdjustPlayerEraScorePerCityReligionConversion
 
-// XP2 test 0x2436070 AdjustPlayerEraScorePerCivicBoost::~AdjustPlayerEraScorePerCivicBoost
 // XP2 test 0x25885b0 AdjustPlayerEraScorePerCivicBoost::AdjustPlayerEraScorePerCivicBoost
 
-// XP2 test 0x2436090 AdjustPlayerEraScorePerContinentDiscovered::~AdjustPlayerEraScorePerContinentDiscovered
 // XP2 test 0x2588b10 AdjustPlayerEraScorePerContinentDiscovered::AdjustPlayerEraScorePerContinentDiscovered
 
-// XP2 test 0x24360b0 AdjustPlayerEraScorePerCorpsKilled::~AdjustPlayerEraScorePerCorpsKilled
 // XP2 test 0x2589070 AdjustPlayerEraScorePerCorpsKilled::AdjustPlayerEraScorePerCorpsKilled
 
-// XP2 test 0x24360d0 AdjustPlayerEraScorePerCultureBuildingConstructed::~AdjustPlayerEraScorePerCultureBuildingConstructed
 // XP2 test 0x25895d0 AdjustPlayerEraScorePerCultureBuildingConstructed::AdjustPlayerEraScorePerCultureBuildingConstructed
 
-// XP2 test 0x24360f0 AdjustPlayerEraScorePerCurrentCivic::~AdjustPlayerEraScorePerCurrentCivic
 // XP2 test 0x2589b30 AdjustPlayerEraScorePerCurrentCivic::AdjustPlayerEraScorePerCurrentCivic
 
-// XP2 test 0x2436110 AdjustPlayerEraScorePerCurrentTech::~AdjustPlayerEraScorePerCurrentTech
 // XP2 test 0x258a090 AdjustPlayerEraScorePerCurrentTech::AdjustPlayerEraScorePerCurrentTech
 
-// XP2 test 0x2436130 AdjustPlayerEraScorePerDistrictConstructed::~AdjustPlayerEraScorePerDistrictConstructed
 // XP2 test 0x258a5f0 AdjustPlayerEraScorePerDistrictConstructed::AdjustPlayerEraScorePerDistrictConstructed
 
-// XP2 test 0x2436150 AdjustPlayerEraScorePerGreatPersonEarned::~AdjustPlayerEraScorePerGreatPersonEarned
 // XP2 test 0x258ab50 AdjustPlayerEraScorePerGreatPersonEarned::AdjustPlayerEraScorePerGreatPersonEarned
 
-// XP2 test 0x2436170 AdjustPlayerEraScorePerIndustrialBuildingConstructed::~AdjustPlayerEraScorePerIndustrialBuildingConstructed
 // XP2 test 0x258b0b0 AdjustPlayerEraScorePerIndustrialBuildingConstructed::AdjustPlayerEraScorePerIndustrialBuildingConstructed
 
-// XP2 test 0x2436190 AdjustPlayerEraScorePerNaturalWonderDiscovered::~AdjustPlayerEraScorePerNaturalWonderDiscovered
 // XP2 test 0x258b610 AdjustPlayerEraScorePerNaturalWonderDiscovered::AdjustPlayerEraScorePerNaturalWonderDiscovered
 
-// XP2 test 0x2437de0 AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::~AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR
 // XP2 test 0x25feab0 AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR
 
-// XP2 test 0x24361b0 AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::~AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled
 // XP2 test 0x258bb70 AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled
 
-// XP2 test 0x24361d0 AdjustPlayerEraScorePerScienceBuildingConstructed::~AdjustPlayerEraScorePerScienceBuildingConstructed
 // XP2 test 0x258c0d0 AdjustPlayerEraScorePerScienceBuildingConstructed::AdjustPlayerEraScorePerScienceBuildingConstructed
 
-// XP2 test 0x24361f0 AdjustPlayerEraScorePerSpySuccessfulMission::~AdjustPlayerEraScorePerSpySuccessfulMission
 // XP2 test 0x258c630 AdjustPlayerEraScorePerSpySuccessfulMission::AdjustPlayerEraScorePerSpySuccessfulMission
 
-// XP2 test 0x2436210 AdjustPlayerEraScorePerTechBoost::~AdjustPlayerEraScorePerTechBoost
 // XP2 test 0x258cb90 AdjustPlayerEraScorePerTechBoost::AdjustPlayerEraScorePerTechBoost
 
-// XP2 test 0x2436230 AdjustPlayerEraScorePerTradeRouteCompleted::~AdjustPlayerEraScorePerTradeRouteCompleted
 // XP2 test 0x258d0f0 AdjustPlayerEraScorePerTradeRouteCompleted::AdjustPlayerEraScorePerTradeRouteCompleted
 
-// XP2 test 0x2436250 AdjustPlayerEraScorePerUnitPromotionEarned::~AdjustPlayerEraScorePerUnitPromotionEarned
 // XP2 test 0x258d650 AdjustPlayerEraScorePerUnitPromotionEarned::AdjustPlayerEraScorePerUnitPromotionEarned

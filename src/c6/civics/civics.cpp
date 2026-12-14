@@ -3241,19 +3241,6 @@ const char* AddCultureBombTrigger::GetTypeName() { return "EFFECT_ADD_CULTURE_BO
 // Linux XP2 RVA 0x23439f0
 void AddCultureBombTrigger::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430e50
-void AddCultureBombTrigger::Destruct() {
-    /* XP2 assembly
-    0x2430e50: push   rbx
-    0x2430e51: mov    rbx,rdi
-    0x2430e54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2430e59: mov    rdi,rbx
-    0x2430e5c: pop    rbx
-    0x2430e5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430e50);
-}
-
 // XP2 pending 0x2468ff0
 void AddCultureBombTrigger::Construct() {
     /* XP2 assembly
@@ -3278,19 +3265,6 @@ const char* AllDistrictsCultureBomb::GetTypeName() { return "EFFECT_ADJUST_ALL_D
 
 // Linux XP2 RVA 0x23d8ad0
 void AllDistrictsCultureBomb::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438720
-void AllDistrictsCultureBomb::Destruct() {
-    /* XP2 assembly
-    0x2438720: push   rbx
-    0x2438721: mov    rbx,rdi
-    0x2438724: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438729: mov    rdi,rbx
-    0x243872c: pop    rbx
-    0x243872d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438720);
-}
 
 // XP2 pending 0x2616910
 void AllDistrictsCultureBomb::Construct() {

@@ -411,6 +411,7 @@ struct CultureBombTrigger {
 };
 
 // Argument processor results. Missing definition references resolve to -1.
+// Linux XP2 RVA 0x2430e50
 struct AddCultureBombTrigger {
     CultureBombTrigger trigger{};
     bool Initialize(const CultureBombTrigger& arguments = {});
@@ -421,12 +422,11 @@ struct AddCultureBombTrigger {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430e50
-    void Destruct();
     // XP2 declaration 0x2468ff0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438720
 struct AllDistrictsCultureBomb {
     bool Initialize();
     bool Apply(PlayerCulture&, std::span<const ZoningDefinition>) const;
@@ -435,8 +435,6 @@ struct AllDistrictsCultureBomb {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438720
-    void Destruct();
     // XP2 declaration 0x2616910
     static void Construct();
 };

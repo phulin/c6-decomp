@@ -80,34 +80,6 @@ void AdjustUnitStrengthFromCulturalIdentity::PushTextArguments(GameEffects::Loca
     xp2::unimplemented(0x23a9ca0);
 }
 
-// XP2 pending 0x2436610
-// XP2 pending 0x2436640
-void AdjustUnitStrengthFromCulturalIdentity::Destruct() {
-    /* XP2 assembly
-    0x2436610: push   rbx
-    0x2436611: mov    rbx,rdi
-    0x2436614: mov    rax,QWORD PTR [rip+0x16d7e7d]        # 3b0e498 <vtable for GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity+0xba5d0>
-    0x243661b: add    rax,0x10
-    0x243661f: mov    QWORD PTR [rbx],rax
-    0x2436622: lea    rdi,[rbx+0x28]
-    0x2436626: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x243662b: lea    rdi,[rbx+0x10]
-    0x243662f: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2436634: mov    rdi,rbx
-    0x2436637: pop    rbx
-    0x2436638: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2436640: push   rbx
-    0x2436641: mov    rbx,rdi
-    0x2436644: call   1f8cd60 <GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity::~AdjustUnitStrengthFromCulturalIdentity()@plt>
-    0x2436649: mov    rdi,rbx
-    0x243664c: pop    rbx
-    0x243664d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2436610);
-}
-
 // XP2 pending 0x25968e0
 void AdjustUnitStrengthFromCulturalIdentity::Construct() {
     /* XP2 assembly

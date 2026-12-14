@@ -357,19 +357,6 @@ void DiplomacyAgendaEthiopianHighlands::PushTextArguments(GameEffects::Localized
     xp2::unimplemented(0x235fdc0);
 }
 
-// XP2 pending 0x2433c40
-DiplomacyAgendaEthiopianHighlands::~DiplomacyAgendaEthiopianHighlands() {
-    /* XP2 assembly
-    0x2433c40: push   rbx
-    0x2433c41: mov    rbx,rdi
-    0x2433c44: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433c49: mov    rdi,rbx
-    0x2433c4c: pop    rbx
-    0x2433c4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433c40);
-}
-
 // XP2 pending 0x24d3f40
 DiplomacyAgendaEthiopianHighlands::DiplomacyAgendaEthiopianHighlands() {
     /* XP2 assembly

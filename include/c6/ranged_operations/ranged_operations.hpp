@@ -381,6 +381,7 @@ void SetBypassCombatUnits(Unit&, bool);
 [[nodiscard]] bool CanFightWhileEmbarked(const Unit&);
 void SetFightWhileEmbarked(Unit&, bool);
 
+// Linux XP2 RVA 0x2432c60
 struct AdjustUnitBypassCombatUnit {
     Id enabled = 0;
     bool Initialize(std::optional<bool> bypass);
@@ -390,12 +391,11 @@ struct AdjustUnitBypassCombatUnit {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432c60
-    void Destruct();
     // XP2 declaration 0x24b2160
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438590
 struct AdjustUnitFightWhileEmbarked {
     Id enabled = 0;
     bool Initialize(std::optional<bool> can_fight);
@@ -405,8 +405,6 @@ struct AdjustUnitFightWhileEmbarked {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438590
-    void Destruct();
     // XP2 declaration 0x2612de0
     static void Construct();
 };

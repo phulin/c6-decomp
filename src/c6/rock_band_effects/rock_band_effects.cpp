@@ -283,19 +283,6 @@ void AdjustPlayerRockBandUnitAlbumSales::GetTypeInfo(GameEffects::TypeInfo& info
         .IsRequired();
 }
 
-// XP2 pending 0x2437fa0
-void AdjustPlayerRockBandUnitAlbumSales::Destruct() {
-    /* XP2 assembly
-    0x2437fa0: push   rbx
-    0x2437fa1: mov    rbx,rdi
-    0x2437fa4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437fa9: mov    rdi,rbx
-    0x2437fac: pop    rbx
-    0x2437fad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437fa0);
-}
-
 // XP2 pending 0x2603620
 void AdjustPlayerRockBandUnitAlbumSales::Construct() {
     /* XP2 assembly
@@ -320,19 +307,6 @@ const char* AdjustRockBandLevelDistrict::GetTypeName() { return "EFFECT_ADJUST_U
 
 // Linux XP2 RVA 0x23d6670
 void AdjustRockBandLevelDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438260
-void AdjustRockBandLevelDistrict::Destruct() {
-    /* XP2 assembly
-    0x2438260: push   rbx
-    0x2438261: mov    rbx,rdi
-    0x2438264: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438269: mov    rdi,rbx
-    0x243826c: pop    rbx
-    0x243826d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438260);
-}
 
 // XP2 pending 0x260ace0
 void AdjustRockBandLevelDistrict::Construct() {
@@ -359,19 +333,6 @@ const char* AdjustRockBandLevelImprovement::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23d6790
 void AdjustRockBandLevelImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438280
-void AdjustRockBandLevelImprovement::Destruct() {
-    /* XP2 assembly
-    0x2438280: push   rbx
-    0x2438281: mov    rbx,rdi
-    0x2438284: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438289: mov    rdi,rbx
-    0x243828c: pop    rbx
-    0x243828d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438280);
-}
-
 // XP2 pending 0x260b240
 void AdjustRockBandLevelImprovement::Construct() {
     /* XP2 assembly
@@ -396,19 +357,6 @@ const char* AdjustRockBandLevelNationalPark::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23d68b0
 void AdjustRockBandLevelNationalPark::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24382a0
-void AdjustRockBandLevelNationalPark::Destruct() {
-    /* XP2 assembly
-    0x24382a0: push   rbx
-    0x24382a1: mov    rbx,rdi
-    0x24382a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24382a9: mov    rdi,rbx
-    0x24382ac: pop    rbx
-    0x24382ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24382a0);
-}
 
 // XP2 pending 0x260b7a0
 void AdjustRockBandLevelNationalPark::Construct() {
@@ -435,19 +383,6 @@ const char* AdjustRockBandLevelNaturalWonder::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x23d6990
 void AdjustRockBandLevelNaturalWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24382c0
-void AdjustRockBandLevelNaturalWonder::Destruct() {
-    /* XP2 assembly
-    0x24382c0: push   rbx
-    0x24382c1: mov    rbx,rdi
-    0x24382c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24382c9: mov    rdi,rbx
-    0x24382cc: pop    rbx
-    0x24382cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24382c0);
-}
-
 // XP2 pending 0x260bd00
 void AdjustRockBandLevelNaturalWonder::Construct() {
     /* XP2 assembly
@@ -472,19 +407,6 @@ const char* AdjustRockBandTourismBombValueTargetPeace::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x23d6a70
 void AdjustRockBandTourismBombValueTargetPeace::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24382e0
-void AdjustRockBandTourismBombValueTargetPeace::Destruct() {
-    /* XP2 assembly
-    0x24382e0: push   rbx
-    0x24382e1: mov    rbx,rdi
-    0x24382e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24382e9: mov    rdi,rbx
-    0x24382ec: pop    rbx
-    0x24382ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24382e0);
-}
 
 // XP2 pending 0x260c260
 void AdjustRockBandTourismBombValueTargetPeace::Construct() {
@@ -511,19 +433,6 @@ const char* AdjustTourismBombConvertCity::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x23d6fb0
 void AdjustTourismBombConvertCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438380
-void AdjustTourismBombConvertCity::Destruct() {
-    /* XP2 assembly
-    0x2438380: push   rbx
-    0x2438381: mov    rbx,rdi
-    0x2438384: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438389: mov    rdi,rbx
-    0x243838c: pop    rbx
-    0x243838d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438380);
-}
-
 // XP2 pending 0x260dd40
 void AdjustTourismBombConvertCity::Construct() {
     /* XP2 assembly
@@ -548,19 +457,6 @@ const char* AdjustTourismBombDistrict::GetTypeName() { return "EFFECT_ADJUST_UNI
 
 // Linux XP2 RVA 0x23d7090
 void AdjustTourismBombDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24383a0
-void AdjustTourismBombDistrict::Destruct() {
-    /* XP2 assembly
-    0x24383a0: push   rbx
-    0x24383a1: mov    rbx,rdi
-    0x24383a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24383a9: mov    rdi,rbx
-    0x24383ac: pop    rbx
-    0x24383ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24383a0);
-}
 
 // XP2 pending 0x260e2a0
 void AdjustTourismBombDistrict::Construct() {
@@ -587,19 +483,6 @@ const char* AdjustTourismBombNationalPark::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23d71b0
 void AdjustTourismBombNationalPark::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24383c0
-void AdjustTourismBombNationalPark::Destruct() {
-    /* XP2 assembly
-    0x24383c0: push   rbx
-    0x24383c1: mov    rbx,rdi
-    0x24383c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24383c9: mov    rdi,rbx
-    0x24383cc: pop    rbx
-    0x24383cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24383c0);
-}
-
 // XP2 pending 0x260e800
 void AdjustTourismBombNationalPark::Construct() {
     /* XP2 assembly
@@ -624,19 +507,6 @@ const char* AdjustTourismBombNaturalWonder::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x23d7290
 void AdjustTourismBombNaturalWonder::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24383e0
-void AdjustTourismBombNaturalWonder::Destruct() {
-    /* XP2 assembly
-    0x24383e0: push   rbx
-    0x24383e1: mov    rbx,rdi
-    0x24383e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24383e9: mov    rdi,rbx
-    0x24383ec: pop    rbx
-    0x24383ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24383e0);
-}
 
 // XP2 pending 0x260ed60
 void AdjustTourismBombNaturalWonder::Construct() {
@@ -663,19 +533,6 @@ const char* AdjustTourismBombRange::GetTypeName() { return "EFFECT_ADJUST_UNIT_T
 // Linux XP2 RVA 0x23d7370
 void AdjustTourismBombRange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438400
-void AdjustTourismBombRange::Destruct() {
-    /* XP2 assembly
-    0x2438400: push   rbx
-    0x2438401: mov    rbx,rdi
-    0x2438404: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438409: mov    rdi,rbx
-    0x243840c: pop    rbx
-    0x243840d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438400);
-}
-
 // XP2 pending 0x260f2c0
 void AdjustTourismBombRange::Construct() {
     /* XP2 assembly
@@ -700,19 +557,6 @@ const char* AdjustTourismBombValueImprovement::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x23d74e0
 void AdjustTourismBombValueImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438420
-void AdjustTourismBombValueImprovement::Destruct() {
-    /* XP2 assembly
-    0x2438420: push   rbx
-    0x2438421: mov    rbx,rdi
-    0x2438424: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438429: mov    rdi,rbx
-    0x243842c: pop    rbx
-    0x243842d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438420);
-}
 
 // XP2 pending 0x260f820
 void AdjustTourismBombValueImprovement::Construct() {
@@ -739,19 +583,6 @@ const char* AdjustUnitPostTourismBombLoyalty::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x23d8670
 void AdjustUnitPostTourismBombLoyalty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24386a0
-void AdjustUnitPostTourismBombLoyalty::Destruct() {
-    /* XP2 assembly
-    0x24386a0: push   rbx
-    0x24386a1: mov    rbx,rdi
-    0x24386a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24386a9: mov    rdi,rbx
-    0x24386ac: pop    rbx
-    0x24386ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24386a0);
-}
-
 // XP2 pending 0x26153a0
 void AdjustUnitPostTourismBombLoyalty::Construct() {
     /* XP2 assembly
@@ -776,19 +607,6 @@ const char* AdjustYieldPerTourismBomb::GetTypeName() { return "EFFECT_ADJUST_UNI
 
 // Linux XP2 RVA 0x23d89b0
 void AdjustYieldPerTourismBomb::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438700
-void AdjustYieldPerTourismBomb::Destruct() {
-    /* XP2 assembly
-    0x2438700: push   rbx
-    0x2438701: mov    rbx,rdi
-    0x2438704: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438709: mov    rdi,rbx
-    0x243870c: pop    rbx
-    0x243870d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438700);
-}
 
 // XP2 pending 0x26163c0
 void AdjustYieldPerTourismBomb::Construct() {

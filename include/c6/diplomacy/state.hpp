@@ -73,6 +73,7 @@ void SetLastWarmongerPenalty(found_city::Record&, Int player, Int amount);
 Int GetLastWarmongerPenalty(const found_city::Record&, Int player);
 Int NameToDiplomaticSourceType(Id hash);
 
+// Linux XP2 RVA 0x2430e70
 struct AddDiploVisibility {
     Int amount = 0, source = -1, origin = -1;
     bool Initialize(Int amount_q8 = 0, Int source_index = -1, const char* source_type = "");
@@ -83,12 +84,11 @@ struct AddDiploVisibility {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430e70
-    void Destruct();
     // XP2 declaration 0x2469550
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435770
 struct AddDiploCombatModifier {
     Int source = 0, turns = 0, amount = 0;
     bool religious = false;
@@ -100,12 +100,11 @@ struct AddDiploCombatModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435770
-    void Destruct();
     // XP2 declaration 0x2572160
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435790
 struct AddDiploMovementModifier {
     Int source = 0, turns = 0, amount = 0;
     bool Initialize(std::string_view name = "LIBERATION", Int turns_q8 = 0, Int amount_q8 = 0);
@@ -116,12 +115,11 @@ struct AddDiploMovementModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435790
-    void Destruct();
     // XP2 declaration 0x25726c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24357b0
 struct AddDiploYieldModifier {
     Int source = 0, turns = 0, yield = -1, amount = 0;
     bool stack = false;
@@ -134,8 +132,6 @@ struct AddDiploYieldModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24357b0
-    void Destruct();
     // XP2 declaration 0x2572c10
     static void Construct();
 };

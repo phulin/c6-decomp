@@ -1006,80 +1006,48 @@ int main() {
 // XP2 test 0x2be2b60 Instance::~Instance
 // XP2 test 0x2be2b80 Instance::GetID
 
-// XP2 test 0x24374f0 AdjustBlockEntryUnitType::~AdjustBlockEntryUnitType
 // XP2 test 0x25e7480 AdjustBlockEntryUnitType::AdjustBlockEntryUnitType
 
-// XP2 test 0x2437a80 AdjustGrievanceDecay::~AdjustGrievanceDecay
 // XP2 test 0x25f5dd0 AdjustGrievanceDecay::AdjustGrievanceDecay
 
-// XP2 test 0x2437aa0 AdjustGrievanceGeneration::~AdjustGrievanceGeneration
 // XP2 test 0x25f6330 AdjustGrievanceGeneration::AdjustGrievanceGeneration
 
-// XP2 test 0x2435f10 AdjustPlayerAlliancePointsForCommonEnemyModifier::~AdjustPlayerAlliancePointsForCommonEnemyModifier
 // XP2 test 0x2584a90 AdjustPlayerAlliancePointsForCommonEnemyModifier::AdjustPlayerAlliancePointsForCommonEnemyModifier
 
-// XP2 test 0x2435f30 AdjustPlayerAlliancePointsForModifier::~AdjustPlayerAlliancePointsForModifier
 // XP2 test 0x2584ff0 AdjustPlayerAlliancePointsForModifier::AdjustPlayerAlliancePointsForModifier
 
-// XP2 test 0x2435f50 AdjustPlayerAlliancePointsForTradeModifier::~AdjustPlayerAlliancePointsForTradeModifier
 // XP2 test 0x2585550 AdjustPlayerAlliancePointsForTradeModifier::AdjustPlayerAlliancePointsForTradeModifier
 
-// XP2 test 0x2431f80 AdjustPlayerAlliedWarWarmongerDiscount::~AdjustPlayerAlliedWarWarmongerDiscount
 // XP2 test 0x24926a0 AdjustPlayerAlliedWarWarmongerDiscount::AdjustPlayerAlliedWarWarmongerDiscount
 
-// XP2 test 0x2432040 AdjustPlayerEnforceBorders::~AdjustPlayerEnforceBorders
 // XP2 test 0x24946e0 AdjustPlayerEnforceBorders::AdjustPlayerEnforceBorders
 
-// XP2 test 0x2432190 AdjustPlayerJointWarExperience::~AdjustPlayerJointWarExperience
 // XP2 test 0x2497820 AdjustPlayerJointWarExperience::AdjustPlayerJointWarExperience
 
-// XP2 test 0x24321b0 AdjustPlayerJointWarPlunder::~AdjustPlayerJointWarPlunder
 // XP2 test 0x2497d80 AdjustPlayerJointWarPlunder::AdjustPlayerJointWarPlunder
 
-// XP2 test 0x24321f0 AdjustPlayerMaxWarmongerPercent::~AdjustPlayerMaxWarmongerPercent
 // XP2 test 0x2498840 AdjustPlayerMaxWarmongerPercent::AdjustPlayerMaxWarmongerPercent
 
-// XP2 test 0x2432250 AdjustPlayerOtherGovernmentIntolerance::~AdjustPlayerOtherGovernmentIntolerance
 // XP2 test 0x2499860 AdjustPlayerOtherGovernmentIntolerance::AdjustPlayerOtherGovernmentIntolerance
 
-// XP2 test 0x24363b0 AdjustPlayerWarmongerMultiplier::~AdjustPlayerWarmongerMultiplier
-
-// XP2 test 0x2433880 AdjustWarWeariness::~AdjustWarWeariness
 // XP2 test 0x24ccba0 AdjustWarWeariness::AdjustWarWeariness
 
-// XP2 test 0x2436700 AlliancePlayerCultureSharingWithAlly::~AlliancePlayerCultureSharingWithAlly
-// XP2 test 0x2436730 AlliancePlayerCultureSharingWithAlly::~AlliancePlayerCultureSharingWithAlly
 // XP2 test 0x2597e90 AlliancePlayerCultureSharingWithAlly::AlliancePlayerCultureSharingWithAlly
 
-// XP2 test 0x2436750 AlliancePlayerEnvoyPointsPerAllyTributary::~AlliancePlayerEnvoyPointsPerAllyTributary
-// XP2 test 0x2436780 AlliancePlayerEnvoyPointsPerAllyTributary::~AlliancePlayerEnvoyPointsPerAllyTributary
 // XP2 test 0x25983f0 AlliancePlayerEnvoyPointsPerAllyTributary::AlliancePlayerEnvoyPointsPerAllyTributary
 
-// XP2 test 0x24368e0 AlliancePlayerFaithIncomeFromAllyReligion::~AlliancePlayerFaithIncomeFromAllyReligion
-// XP2 test 0x2436910 AlliancePlayerFaithIncomeFromAllyReligion::~AlliancePlayerFaithIncomeFromAllyReligion
 // XP2 test 0x2599ed0 AlliancePlayerFaithIncomeFromAllyReligion::AlliancePlayerFaithIncomeFromAllyReligion
 
-// XP2 test 0x24367a0 AlliancePlayerReligiousPressure::~AlliancePlayerReligiousPressure
-// XP2 test 0x24367d0 AlliancePlayerReligiousPressure::~AlliancePlayerReligiousPressure
 // XP2 test 0x2598950 AlliancePlayerReligiousPressure::AlliancePlayerReligiousPressure
 
-// XP2 test 0x24367f0 AlliancePlayerResearchAgreement::~AlliancePlayerResearchAgreement
-// XP2 test 0x2436820 AlliancePlayerResearchAgreement::~AlliancePlayerResearchAgreement
 // XP2 test 0x2598eb0 AlliancePlayerResearchAgreement::AlliancePlayerResearchAgreement
 
-// XP2 test 0x2436840 AlliancePlayerScienceForAllyTechs::~AlliancePlayerScienceForAllyTechs
-// XP2 test 0x2436870 AlliancePlayerScienceForAllyTechs::~AlliancePlayerScienceForAllyTechs
 // XP2 test 0x2599410 AlliancePlayerScienceForAllyTechs::AlliancePlayerScienceForAllyTechs
 
-// XP2 test 0x2436890 AlliancePlayerTourismSharingWithAlly::~AlliancePlayerTourismSharingWithAlly
-// XP2 test 0x24368c0 AlliancePlayerTourismSharingWithAlly::~AlliancePlayerTourismSharingWithAlly
 // XP2 test 0x2599970 AlliancePlayerTourismSharingWithAlly::AlliancePlayerTourismSharingWithAlly
 
-// XP2 test 0x2438ae0 DisableGrievanceDecay::~DisableGrievanceDecay
 // XP2 test 0x261d500 DisableGrievanceDecay::DisableGrievanceDecay
 
-// XP2 test 0x2438c00 PlayerAdjustFavorFromDelegations::~PlayerAdjustFavorFromDelegations
 // XP2 test 0x26206c0 PlayerAdjustFavorFromDelegations::PlayerAdjustFavorFromDelegations
 
-// XP2 test 0x2438c20 PlayerAdjustFavorFromEmbassies::~PlayerAdjustFavorFromEmbassies
 // XP2 test 0x2620c20 PlayerAdjustFavorFromEmbassies::PlayerAdjustFavorFromEmbassies

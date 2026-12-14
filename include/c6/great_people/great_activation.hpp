@@ -56,6 +56,7 @@ struct ActivationCity {
     void OnActivation(found_city::World&, const Unit*, Int person);
 };
 
+// Linux XP2 RVA 0x2430e90
 struct AddExpendedGreatPersonTiles {
     Int amount = 0;
     bool Initialize(std::optional<Q8> amount_q8);
@@ -65,8 +66,6 @@ struct AddExpendedGreatPersonTiles {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430e90
-    void Destruct();
     // XP2 declaration 0x2469ab0
     static void Construct();
 };

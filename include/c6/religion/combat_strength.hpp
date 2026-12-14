@@ -82,6 +82,7 @@ std::int32_t GetNeighborCombatBonus(const MeleeUnit*, const MeleeContext&, bool 
 std::int32_t GetAttackStrengthModifier(const MeleeUnit* attacker, const MeleeUnit* defender,
                                        const MeleeContext& context);
 
+// Linux XP2 RVA 0x2432f90
 struct AdjustUnitFlankingBonusModifier {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> percent_q8);
@@ -91,12 +92,11 @@ struct AdjustUnitFlankingBonusModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432f90
-    void Destruct();
     // XP2 declaration 0x24b9270
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433750
 struct AdjustUnitSupportBonusModifier {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> percent_q8);
@@ -106,8 +106,6 @@ struct AdjustUnitSupportBonusModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433750
-    void Destruct();
     // XP2 declaration 0x24ca070
     static void Construct();
 };

@@ -498,19 +498,6 @@ const char* AdjustUnitAdvancedCoastalRaid::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23d7600
 void AdjustUnitAdvancedCoastalRaid::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438440
-void AdjustUnitAdvancedCoastalRaid::Destruct() {
-    /* XP2 assembly
-    0x2438440: push   rbx
-    0x2438441: mov    rbx,rdi
-    0x2438444: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438449: mov    rdi,rbx
-    0x243844c: pop    rbx
-    0x243844d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438440);
-}
-
 // XP2 pending 0x260fd80
 void AdjustUnitAdvancedCoastalRaid::Construct() {
     /* XP2 assembly
@@ -535,19 +522,6 @@ const char* AdjustUnitRaiding::GetTypeName() { return "EFFECT_ADJUST_UNIT_RAIDIN
 
 // Linux XP2 RVA 0x235ae50
 void AdjustUnitRaiding::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2433600
-void AdjustUnitRaiding::Destruct() {
-    /* XP2 assembly
-    0x2433600: push   rbx
-    0x2433601: mov    rbx,rdi
-    0x2433604: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433609: mov    rdi,rbx
-    0x243360c: pop    rbx
-    0x243360d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433600);
-}
 
 // XP2 pending 0x24c7010
 void AdjustUnitRaiding::Construct() {

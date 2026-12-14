@@ -345,19 +345,6 @@ void DiplomacyAgendaLastVikingKing::PushTextArguments(GameEffects::LocalizedStri
     xp2::unimplemented(0x23631d0);
 }
 
-// XP2 pending 0x2433e10
-DiplomacyAgendaLastVikingKing::~DiplomacyAgendaLastVikingKing() {
-    /* XP2 assembly
-    0x2433e10: push   rbx
-    0x2433e11: mov    rbx,rdi
-    0x2433e14: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433e19: mov    rdi,rbx
-    0x2433e1c: pop    rbx
-    0x2433e1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433e10);
-}
-
 // XP2 pending 0x2433e30
 const char * DiplomacyAgendaLastVikingKing::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

@@ -133,19 +133,6 @@ bool DiplomacyAgendaZealot::Remove(const GameEffects::PlayerReference & object, 
     xp2::unimplemented(0x2365bd0);
 }
 
-// XP2 pending 0x2433ff0
-DiplomacyAgendaZealot::~DiplomacyAgendaZealot() {
-    /* XP2 assembly
-    0x2433ff0: push   rbx
-    0x2433ff1: mov    rbx,rdi
-    0x2433ff4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433ff9: mov    rdi,rbx
-    0x2433ffc: pop    rbx
-    0x2433ffd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433ff0);
-}
-
 // XP2 pending 0x2434010
 const char * DiplomacyAgendaZealot::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

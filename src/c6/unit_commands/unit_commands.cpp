@@ -3329,19 +3329,6 @@ const char* AdjustUnitPromoteNoFinishMoves::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x235a850
 void AdjustUnitPromoteNoFinishMoves::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433570
-void AdjustUnitPromoteNoFinishMoves::Destruct() {
-    /* XP2 assembly
-    0x2433570: push   rbx
-    0x2433571: mov    rbx,rdi
-    0x2433574: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433579: mov    rdi,rbx
-    0x243357c: pop    rbx
-    0x243357d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433570);
-}
-
 // XP2 pending 0x24c5f50
 void AdjustUnitPromoteNoFinishMoves::Construct() {
     /* XP2 assembly

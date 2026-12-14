@@ -25,6 +25,7 @@ inline constexpr Hash airlift = 0x2a50a9d8, jump = 0x9ff82652, paradrop = 0xd854
 inline constexpr Hash targets = 0x7341ab55, failures = 0x87150719;
 inline constexpr Hash jump_activity = 0xbc050f9a;
 
+// Linux XP2 RVA 0x2436580
 struct AdjustUnitParadropAbility {
     bool enabled = false;
     bool Initialize(std::optional<bool> can_drop);
@@ -34,12 +35,11 @@ struct AdjustUnitParadropAbility {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436580
-    void Destruct();
     // XP2 declaration 0x25958a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438610
 struct AdjustUnitJumpAbility {
     Int range = 0;
     bool Initialize(std::optional<Int> range_q8);
@@ -49,8 +49,6 @@ struct AdjustUnitJumpAbility {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438610
-    void Destruct();
     // XP2 declaration 0x2614360
     static void Construct();
 };

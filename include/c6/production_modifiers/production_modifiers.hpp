@@ -43,6 +43,7 @@ struct UnitTarget {
 [[nodiscard]] Index GetEra(const TrainingDefinition*, const initialization::Configuration&,
     bool has_context = true);
 
+// Linux XP2 RVA 0x2430fb0
 struct AdjustAllDistrictProductionModifier {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -52,12 +53,11 @@ struct AdjustAllDistrictProductionModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430fb0
-    void Destruct();
     // XP2 declaration 0x246cb10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432960
 struct AdjustRiverDistrictProduction {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -67,12 +67,11 @@ struct AdjustRiverDistrictProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432960
-    void Destruct();
     // XP2 declaration 0x24aaf20
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432980
 struct AdjustRiverWonderProduction {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -82,12 +81,11 @@ struct AdjustRiverWonderProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432980
-    void Destruct();
     // XP2 declaration 0x24ab480
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24338e0
 struct AdjustWonderProduction {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -97,12 +95,11 @@ struct AdjustWonderProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24338e0
-    void Destruct();
     // XP2 declaration 0x24cdbc0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435850
 struct AdjustAllUnitProductionModifier {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -112,12 +109,11 @@ struct AdjustAllUnitProductionModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435850
-    void Destruct();
     // XP2 declaration 0x25746d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437320
 struct AdjustAdjacentCityRiverBuildingProduction {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -127,12 +123,11 @@ struct AdjustAdjacentCityRiverBuildingProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437320
-    void Destruct();
     // XP2 declaration 0x25e2e60
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437340
 struct AdjustAdjacentCityRiverDistrictProduction {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -142,12 +137,11 @@ struct AdjustAdjacentCityRiverDistrictProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437340
-    void Destruct();
     // XP2 declaration 0x25e33c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437750
 struct AdjustCityStrategicResourceRequirementModifier {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -157,12 +151,11 @@ struct AdjustCityStrategicResourceRequirementModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437750
-    void Destruct();
     // XP2 declaration 0x25eda60
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435810
 struct AdjustAllBuildingProductionModifier {
     Index amount = 0;
     bool is_wonder = true;
@@ -173,12 +166,11 @@ struct AdjustAllBuildingProductionModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435810
-    void Destruct();
     // XP2 declaration 0x2573c10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24313c0
 struct AdjustCityProductionBuilding {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -188,12 +180,11 @@ struct AdjustCityProductionBuilding {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24313c0
-    void Destruct();
     // XP2 declaration 0x24762e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24313e0
 struct AdjustCityProductionDistrict {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -203,12 +194,11 @@ struct AdjustCityProductionDistrict {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24313e0
-    void Destruct();
     // XP2 declaration 0x2476840
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431400
 struct AdjustCityProductionUnit {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -218,12 +208,11 @@ struct AdjustCityProductionUnit {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431400
-    void Destruct();
     // XP2 declaration 0x2476da0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437850
 struct AdjustDistrictAdjacentNaturalWonderProduction {
     Index feature = -1, amount = 0;
     bool Initialize(const Arguments& args);
@@ -233,12 +222,11 @@ struct AdjustDistrictAdjacentNaturalWonderProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437850
-    void Destruct();
     // XP2 declaration 0x25f0560
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24386e0
 struct AdjustWonderAdjacentNaturalWonderProduction {
     Index feature = -1, amount = 0;
     bool Initialize(const Arguments& args);
@@ -248,12 +236,11 @@ struct AdjustWonderAdjacentNaturalWonderProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24386e0
-    void Destruct();
     // XP2 declaration 0x2615e60
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437890
 struct AdjustDistrictBuildingProduction {
     Index district = -1, amount = 0;
     bool Initialize(const Arguments& args);
@@ -263,12 +250,11 @@ struct AdjustDistrictBuildingProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437890
-    void Destruct();
     // XP2 declaration 0x25f1020
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2430ff0
 struct AdjustAllProjectsProduction {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -278,12 +264,11 @@ struct AdjustAllProjectsProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430ff0
-    void Destruct();
     // XP2 declaration 0x246d5d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24329a0
 struct AdjustSpaceRaceProjectsProduction {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -293,12 +278,11 @@ struct AdjustSpaceRaceProjectsProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24329a0
-    void Destruct();
     // XP2 declaration 0x24ab9e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24363d0
 struct AdjustProjectProduction {
     Index project = -1, amount = 0;
     bool Initialize(const Arguments& args);
@@ -308,12 +292,11 @@ struct AdjustProjectProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24363d0
-    void Destruct();
     // XP2 declaration 0x2591750
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431960
 struct AdjustDistrictProduction {
     Index district = -1, amount = 0;
     bool Initialize(const Arguments& args);
@@ -323,12 +306,11 @@ struct AdjustDistrictProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431960
-    void Destruct();
     // XP2 declaration 0x2483950
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2430fd0
 struct AdjustAllDistrictsProduction {
     Index amount = 0;
     bool not_specialty = false;
@@ -339,12 +321,11 @@ struct AdjustAllDistrictsProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430fd0
-    void Destruct();
     // XP2 declaration 0x246d070
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431050 0x2431080
 struct AdjustBuildingProduction {
     Index amount = 0;
     std::vector<Index> buildings{}, districts{};
@@ -355,13 +336,11 @@ struct AdjustBuildingProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431050
-    // XP2 declaration 0x2431080
-    void Destruct();
     // XP2 declaration 0x246e630
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24338c0
 struct AdjustWonderEraProduction {
     Index amount = 0, start_era = -1, end_era = -1;
     bool is_wonder = false;
@@ -372,12 +351,11 @@ struct AdjustWonderEraProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24338c0
-    void Destruct();
     // XP2 declaration 0x24cd660
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431140 0x2431170
 struct AdjustCityAllMilitaryUnitsProduction {
     Index amount = 0, start_era = -1, end_era = -1;
     std::string promotion_class{};
@@ -388,13 +366,11 @@ struct AdjustCityAllMilitaryUnitsProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431140
-    // XP2 declaration 0x2431170
-    void Destruct();
     // XP2 declaration 0x2470710
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432db0 0x2432de0
 struct AdjustUnitDomainProduction {
     std::string domain{};
     Index amount = 0;
@@ -405,13 +381,11 @@ struct AdjustUnitDomainProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432db0
-    // XP2 declaration 0x2432de0
-    void Destruct();
     // XP2 declaration 0x24b51f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431210 0x2431240
 struct AdjustCityCorpsArmyProduction {
     Index amount = 0;
     std::string unit_domain{};
@@ -422,13 +396,11 @@ struct AdjustCityCorpsArmyProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431210
-    // XP2 declaration 0x2431240
-    void Destruct();
     // XP2 declaration 0x2472220
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433770 0x24337a0
 struct AdjustUnitTagEraProduction {
     std::string unit_promotion_class{};
     Index era = -1, amount = 0;
@@ -439,13 +411,11 @@ struct AdjustUnitTagEraProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433770
-    // XP2 declaration 0x24337a0
-    void Destruct();
     // XP2 declaration 0x24ca5f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433520 0x2433550
 struct AdjustUnitProduction {
     std::vector<Index> units{}, amounts{};
     bool Initialize(const Arguments& args);
@@ -472,13 +442,11 @@ public:
     // XP2 declaration 0x235a830
     // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x2433520
-    // XP2 declaration 0x2433550
-    void Destruct();
     // XP2 declaration 0x24c59c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431b50 0x2431b60
 struct AdjustExtraUnitCopy {
     Index unit = -1, amount = 0;
     bool Initialize(const Arguments& args);
@@ -505,13 +473,11 @@ public:
     // XP2 declaration 0x234bb10
     // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x2431b50
-    // XP2 declaration 0x2431b60
-    void Destruct();
     // XP2 declaration 0x2488490
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431bb0 0x2431bd0
 struct AdjustExtraUnitCopyTag {
     std::string tag{};
     Index amount = 0;
@@ -539,13 +505,11 @@ public:
     // XP2 declaration 0x234bf60
     // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x2431bb0
-    // XP2 declaration 0x2431bd0
-    void Destruct();
     // XP2 declaration 0x2488a10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434410
 struct GrantCityYieldUnitCreated {
     Index yield = 0, percent = 0;
     bool Initialize(const Arguments& args);
@@ -555,12 +519,11 @@ struct GrantCityYieldUnitCreated {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434410
-    void Destruct();
     // XP2 declaration 0x24e3f00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24343f0
 struct GrantCityYieldBuildingCreated {
     Index yield = 0, percent = 0;
     bool include_wonder = true;
@@ -571,12 +534,11 @@ struct GrantCityYieldBuildingCreated {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24343f0
-    void Destruct();
     // XP2 declaration 0x24e39a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434450
 struct GrantFreeBuilding {
     Index building = -1;
     bool ignore_prereqs = true;
@@ -588,12 +550,11 @@ struct GrantFreeBuilding {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434450
-    void Destruct();
     // XP2 declaration 0x24e49c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434470
 struct GrantFreeBuildingIgnore {
     Index building = -1;
     bool Initialize(const Arguments& args);
@@ -604,12 +565,11 @@ struct GrantFreeBuildingIgnore {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434470
-    void Destruct();
     // XP2 declaration 0x24e4f20
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434490
 struct GrantFreeCheapestBuilding {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -622,12 +582,11 @@ struct GrantFreeCheapestBuilding {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434490
-    void Destruct();
     // XP2 declaration 0x24e5480
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431280
 struct AdjustCityExtraDistricts {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -637,12 +596,11 @@ struct AdjustCityExtraDistricts {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431280
-    void Destruct();
     // XP2 declaration 0x2472cf0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436390
 struct AdjustPlayerUnitProjectPercent {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -652,12 +610,11 @@ struct AdjustPlayerUnitProjectPercent {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436390
-    void Destruct();
     // XP2 declaration 0x2590c50
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24325f0
 struct AdjustPlayerUnitWonderPercent {
     Index amount = 0;
     bool Initialize(const Arguments& args);
@@ -667,12 +624,11 @@ struct AdjustPlayerUnitWonderPercent {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24325f0
-    void Destruct();
     // XP2 declaration 0x24a2ce0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433840
 struct AdjustValidFeaturesDistricts {
     Index district = -1, feature = -1;
     bool Initialize(const Arguments& args);
@@ -682,12 +638,11 @@ struct AdjustValidFeaturesDistricts {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433840
-    void Destruct();
     // XP2 declaration 0x24cc0e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24378b0
 struct AdjustDistrictPrereq {
     Index district = -1, civic = -1, tech = -1;
     bool Initialize(const Arguments& args);
@@ -698,12 +653,11 @@ struct AdjustDistrictPrereq {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24378b0
-    void Destruct();
     // XP2 declaration 0x25f1580
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434b80
 struct PlayerAdjustEnvoysNonSpecialty {
     Index amount = 0;
     bool Initialize(const Arguments&);
@@ -713,12 +667,11 @@ struct PlayerAdjustEnvoysNonSpecialty {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434b80
-    void Destruct();
     // XP2 declaration 0x24f5670
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434bc0
 struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed {
     bool Initialize(const Arguments&);
     bool Apply(PlayerDistrictProduction&) const;
@@ -727,12 +680,11 @@ struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434bc0
-    void Destruct();
     // XP2 declaration 0x24f6120
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434be0
 struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept {
     Index district = -1;
     bool Initialize(const Arguments&);
@@ -742,12 +694,11 @@ struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434be0
-    void Destruct();
     // XP2 declaration 0x24f6680
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434c20
 struct PlayerAdjustSpecificDistrictGrantEnvoys {
     Index district = -1, amount = 0;
     bool Initialize(const Arguments&);
@@ -757,12 +708,11 @@ struct PlayerAdjustSpecificDistrictGrantEnvoys {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434c20
-    void Destruct();
     // XP2 declaration 0x24f7130
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434ca0
 struct PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass {
     Index district = -1, promotion_class = -1, ability = -1;
     bool Initialize(const Arguments&);
@@ -772,12 +722,11 @@ struct PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434ca0
-    void Destruct();
     // XP2 declaration 0x24f86b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434cc0
 struct PlayerDistrictCreateUnit {
     Index district = -1, unit = -1;
     bool Initialize(const Arguments& args);
@@ -787,12 +736,11 @@ struct PlayerDistrictCreateUnit {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434cc0
-    void Destruct();
     // XP2 declaration 0x24f8c10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434ce0
 struct PlayerDistrictCreateYield {
     Index yield = -1, district = -1, amount = 0, improvement = -1;
     bool per_appeal = false, require_improvement = false;
@@ -803,12 +751,11 @@ struct PlayerDistrictCreateYield {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434ce0
-    void Destruct();
     // XP2 declaration 0x24f9160
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436e10
 struct PlayerUnitBuildDisabled {
     Index unit = -1;
     bool Initialize(const Arguments& args);
@@ -818,12 +765,11 @@ struct PlayerUnitBuildDisabled {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436e10
-    void Destruct();
     // XP2 declaration 0x25a24d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437d20
 struct AdjustPlayerBuffUnitProductionYield {
     PurchaseYield yield = PurchaseYield::none;
     Index amount = 0;
@@ -835,12 +781,11 @@ struct AdjustPlayerBuffUnitProductionYield {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437d20
-    void Destruct();
     // XP2 declaration 0x25fcf10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437c80
 struct AdjustPlayerBanCityProduction {
     Index building = -1, district = -1, project = -1;
     bool ban_district_buildings = false;
@@ -851,12 +796,11 @@ struct AdjustPlayerBanCityProduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437c80
-    void Destruct();
     // XP2 declaration 0x25fb430
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434770
 struct GrantProductionInCity {
     Index amount = 0;
     bool keep_overflow = true;
@@ -868,8 +812,6 @@ struct GrantProductionInCity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434770
-    void Destruct();
     // XP2 declaration 0x24ec770
     static void Construct();
 };

@@ -554,5 +554,4 @@ int main() {
 
 // XP2 test 0x2d7d070 ActivateGreatPerson::MakeRequest
 
-// XP2 test 0x2430e90 AddExpendedGreatPersonTiles::~AddExpendedGreatPersonTiles
 // XP2 test 0x2469ab0 AddExpendedGreatPersonTiles::AddExpendedGreatPersonTiles

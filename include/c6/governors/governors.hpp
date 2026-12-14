@@ -52,6 +52,7 @@ struct Site {
     Int GetYieldModifierPerGovernorTitle(Int yield) const;
 };
 
+// Linux XP2 RVA 0x24316b0 0x24316e0
 struct AdjustCityYieldModifier {
     std::vector<Int> yields{}, amounts{};
     bool Initialize(std::span<const Int> yield_types, std::span<const Int> amounts_q8);
@@ -61,13 +62,11 @@ struct AdjustCityYieldModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24316b0
-    // XP2 declaration 0x24316e0
-    void Destruct();
     // XP2 declaration 0x247dc90
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435cb0
 struct AdjustCityYieldModifierPerGovernorTitle {
     Int yield = -1, amount_q8 = 0;
     bool Initialize(std::optional<Int> yield_type, std::optional<Int> amount);
@@ -77,12 +76,11 @@ struct AdjustCityYieldModifierPerGovernorTitle {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435cb0
-    void Destruct();
     // XP2 declaration 0x257f360
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435a10
 struct AdjustCityAmenitiesFromGovernors {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8);
@@ -92,12 +90,11 @@ struct AdjustCityAmenitiesFromGovernors {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435a10
-    void Destruct();
     // XP2 declaration 0x2578210
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435e90
 struct AdjustGovernorIdentityPressure {
     Int amount;
     bool domestic = false, foreign = false, once_per_city = false;
@@ -109,12 +106,11 @@ struct AdjustGovernorIdentityPressure {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435e90
-    void Destruct();
     // XP2 declaration 0x25834d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436ce0
 struct GovernorAdjustIdentityPerTitle {
     Int amount;
     bool Initialize(std::optional<Int> amount_q8);
@@ -124,12 +120,11 @@ struct GovernorAdjustIdentityPerTitle {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436ce0
-    void Destruct();
     // XP2 declaration 0x25a0450
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437b00
 struct AdjustIgnoreIdentityPressure {
     bool enabled;
     bool Initialize(std::optional<bool> ignore);
@@ -139,12 +134,11 @@ struct AdjustIgnoreIdentityPressure {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437b00
-    void Destruct();
     // XP2 declaration 0x25f73d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436290
 struct AdjustPlayerGovernorPoints {
     Int amount;
     bool Initialize(std::optional<Int> delta_q8);
@@ -154,12 +148,11 @@ struct AdjustPlayerGovernorPoints {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436290
-    void Destruct();
     // XP2 declaration 0x258e110
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437570
 struct AdjustChangeResourcePowerProvidedGovernor {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8);
@@ -169,12 +162,11 @@ struct AdjustChangeResourcePowerProvidedGovernor {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437570
-    void Destruct();
     // XP2 declaration 0x25e8a00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435a50
 struct AdjustCityCanPurchaseDistricts {
     bool enabled = false;
     bool Initialize(std::optional<bool> can_purchase);
@@ -184,12 +176,11 @@ struct AdjustCityCanPurchaseDistricts {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435a50
-    void Destruct();
     // XP2 declaration 0x2578cd0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437550
 struct AdjustCanFaithPurchaseDistricts {
     bool enabled = false;
     bool Initialize(std::optional<bool> can_purchase);
@@ -199,12 +190,11 @@ struct AdjustCanFaithPurchaseDistricts {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437550
-    void Destruct();
     // XP2 declaration 0x25e84a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24378f0
 struct AdjustExtraHealGovernor {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8);
@@ -214,12 +204,11 @@ struct AdjustExtraHealGovernor {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24378f0
-    void Destruct();
     // XP2 declaration 0x25f2040
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437910
 struct AdjustFeatureNoImprovementAppealGovernor {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8);
@@ -229,12 +218,11 @@ struct AdjustFeatureNoImprovementAppealGovernor {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437910
-    void Destruct();
     // XP2 declaration 0x25f25a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436ca0
 struct GovernorAdjustCityTokensGranted {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8);
@@ -244,12 +232,11 @@ struct GovernorAdjustCityTokensGranted {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436ca0
-    void Destruct();
     // XP2 declaration 0x259f990
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436cc0
 struct GovernorAdjustCityTokensGrantedModifier {
     Int percent = 0;
     bool Initialize(std::optional<Int> percent_q8);
@@ -259,12 +246,11 @@ struct GovernorAdjustCityTokensGrantedModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436cc0
-    void Destruct();
     // XP2 declaration 0x259fef0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436c80
 struct GovernorAdjustCityCopyLuxuriesForImport {
     bool Initialize();
     bool Apply(Governors&, Instance&) const;
@@ -273,12 +259,11 @@ struct GovernorAdjustCityCopyLuxuriesForImport {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436c80
-    void Destruct();
     // XP2 declaration 0x259f430
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438b40
 struct GovernorAdjustCityCopyStrategicsForImport {
     bool Initialize();
     bool Apply(Governors&, Instance&) const;
@@ -287,12 +272,11 @@ struct GovernorAdjustCityCopyStrategicsForImport {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438b40
-    void Destruct();
     // XP2 declaration 0x261e500
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24379e0
 struct AdjustGovernorAlliancePoints {
     Int amount = 0;
     bool Initialize(std::optional<Int> amount_q8);
@@ -302,13 +286,12 @@ struct AdjustGovernorAlliancePoints {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24379e0
-    void Destruct();
     // XP2 declaration 0x25f42f0
     static void Construct();
 };
 
 // Spelling follows the XP2 effect class.
+// Linux XP2 RVA 0x2437a00
 struct AdjustGovernorGrievenceScore {
     Int score = 0, turns = 0;
     bool Initialize(std::optional<Int> score_q8, std::optional<Int> turns_q8);
@@ -318,12 +301,11 @@ struct AdjustGovernorGrievenceScore {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437a00
-    void Destruct();
     // XP2 declaration 0x25f4850
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24381e0
 struct AdjustPreventStructuralDamage {
     bool prevent = false;
     bool Initialize(std::optional<bool> value);
@@ -333,8 +315,6 @@ struct AdjustPreventStructuralDamage {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24381e0
-    void Destruct();
     // XP2 declaration 0x2609760
     static void Construct();
 };

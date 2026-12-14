@@ -346,19 +346,6 @@ const char* AdjustCityAlwaysLoyal::GetTypeName() { return "EFFECT_ADJUST_CITY_AL
 // Linux XP2 RVA 0x23a28f0
 void AdjustCityAlwaysLoyal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24359f0
-void AdjustCityAlwaysLoyal::Destruct() {
-    /* XP2 assembly
-    0x24359f0: push   rbx
-    0x24359f1: mov    rbx,rdi
-    0x24359f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24359f9: mov    rdi,rbx
-    0x24359fc: pop    rbx
-    0x24359fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24359f0);
-}
-
 // XP2 pending 0x2577cb0
 void AdjustCityAlwaysLoyal::Construct() {
     /* XP2 assembly
@@ -383,19 +370,6 @@ const char* AdjustCityIdentityPerCitizen::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23a3000
 void AdjustCityIdentityPerCitizen::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435af0
-void AdjustCityIdentityPerCitizen::Destruct() {
-    /* XP2 assembly
-    0x2435af0: push   rbx
-    0x2435af1: mov    rbx,rdi
-    0x2435af4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435af9: mov    rdi,rbx
-    0x2435afc: pop    rbx
-    0x2435afd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435af0);
-}
 
 // XP2 pending 0x257a7e0
 void AdjustCityIdentityPerCitizen::Construct() {
@@ -424,19 +398,6 @@ const char* AdjustCityIdentityPerTurn::GetTypeName() { return "EFFECT_ADJUST_CIT
 // Linux XP2 RVA 0x23a3130
 void AdjustCityIdentityPerTurn::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435b10
-void AdjustCityIdentityPerTurn::Destruct() {
-    /* XP2 assembly
-    0x2435b10: push   rbx
-    0x2435b11: mov    rbx,rdi
-    0x2435b14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435b19: mov    rdi,rbx
-    0x2435b1c: pop    rbx
-    0x2435b1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435b10);
-}
-
 // XP2 pending 0x257ad50
 void AdjustCityIdentityPerTurn::Construct() {
     /* XP2 assembly
@@ -461,19 +422,6 @@ const char* AdjustCityIdentityPressure::GetTypeName() { return "EFFECT_ADJUST_CI
 
 // Linux XP2 RVA 0x23a3260
 void AdjustCityIdentityPressure::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435b30
-void AdjustCityIdentityPressure::Destruct() {
-    /* XP2 assembly
-    0x2435b30: push   rbx
-    0x2435b31: mov    rbx,rdi
-    0x2435b34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435b39: mov    rdi,rbx
-    0x2435b3c: pop    rbx
-    0x2435b3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435b30);
-}
 
 // XP2 pending 0x257b2b0
 void AdjustCityIdentityPressure::Construct() {
@@ -500,19 +448,6 @@ const char* AdjustCityIdentityPressureFromAges::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x23a3380
 void AdjustCityIdentityPressureFromAges::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435b50
-void AdjustCityIdentityPressureFromAges::Destruct() {
-    /* XP2 assembly
-    0x2435b50: push   rbx
-    0x2435b51: mov    rbx,rdi
-    0x2435b54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435b59: mov    rdi,rbx
-    0x2435b5c: pop    rbx
-    0x2435b5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435b50);
-}
-
 // XP2 pending 0x257b810
 void AdjustCityIdentityPressureFromAges::Construct() {
     /* XP2 assembly
@@ -537,19 +472,6 @@ const char* AdjustIdentityPerTurnFromNearbyGreatWorks::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x23d1700
 void AdjustIdentityPerTurnFromNearbyGreatWorks::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437ac0
-void AdjustIdentityPerTurnFromNearbyGreatWorks::Destruct() {
-    /* XP2 assembly
-    0x2437ac0: push   rbx
-    0x2437ac1: mov    rbx,rdi
-    0x2437ac4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437ac9: mov    rdi,rbx
-    0x2437acc: pop    rbx
-    0x2437acd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437ac0);
-}
 
 // XP2 pending 0x25f68c0
 void AdjustIdentityPerTurnFromNearbyGreatWorks::Construct() {
@@ -578,19 +500,6 @@ const char* AdjustIdentityPerTurnFromNearbyWonders::GetTypeName() { return "EFFE
 // Linux XP2 RVA 0x23d1900
 void AdjustIdentityPerTurnFromNearbyWonders::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437ae0
-void AdjustIdentityPerTurnFromNearbyWonders::Destruct() {
-    /* XP2 assembly
-    0x2437ae0: push   rbx
-    0x2437ae1: mov    rbx,rdi
-    0x2437ae4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437ae9: mov    rdi,rbx
-    0x2437aec: pop    rbx
-    0x2437aed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437ae0);
-}
-
 // XP2 pending 0x25f6e60
 void AdjustIdentityPerTurnFromNearbyWonders::Construct() {
     /* XP2 assembly
@@ -618,19 +527,6 @@ const char* AdjustLoyaltyFromGreatWorksCitizenModifier::GetTypeName() { return "
 // Linux XP2 RVA 0x23d1cf0
 void AdjustLoyaltyFromGreatWorksCitizenModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437b40
-void AdjustLoyaltyFromGreatWorksCitizenModifier::Destruct() {
-    /* XP2 assembly
-    0x2437b40: push   rbx
-    0x2437b41: mov    rbx,rdi
-    0x2437b44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437b49: mov    rdi,rbx
-    0x2437b4c: pop    rbx
-    0x2437b4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437b40);
-}
-
 // XP2 pending 0x25f7e90
 void AdjustLoyaltyFromGreatWorksCitizenModifier::Construct() {
     /* XP2 assembly
@@ -655,19 +551,6 @@ const char* AdjustPlayerAlwaysLoyalCoastalHomeContinent::GetTypeName() { return 
 
 // Linux XP2 RVA 0x23d26c0
 void AdjustPlayerAlwaysLoyalCoastalHomeContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437c40
-void AdjustPlayerAlwaysLoyalCoastalHomeContinent::Destruct() {
-    /* XP2 assembly
-    0x2437c40: push   rbx
-    0x2437c41: mov    rbx,rdi
-    0x2437c44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437c49: mov    rdi,rbx
-    0x2437c4c: pop    rbx
-    0x2437c4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437c40);
-}
 
 // XP2 pending 0x25fa970
 void AdjustPlayerAlwaysLoyalCoastalHomeContinent::Construct() {
@@ -694,19 +577,6 @@ const char* AdjustPlayerCulturalIdentityPressureRadiusFromCapital::GetTypeName()
 // Linux XP2 RVA 0x23a5bb0
 void AdjustPlayerCulturalIdentityPressureRadiusFromCapital::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435fb0
-void AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Destruct() {
-    /* XP2 assembly
-    0x2435fb0: push   rbx
-    0x2435fb1: mov    rbx,rdi
-    0x2435fb4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435fb9: mov    rdi,rbx
-    0x2435fbc: pop    rbx
-    0x2435fbd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435fb0);
-}
-
 // XP2 pending 0x2586570
 void AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Construct() {
     /* XP2 assembly
@@ -731,19 +601,6 @@ const char* AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::GetTypeName(
 
 // Linux XP2 RVA 0x23a77b0
 void AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24362b0
-void AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Destruct() {
-    /* XP2 assembly
-    0x24362b0: push   rbx
-    0x24362b1: mov    rbx,rdi
-    0x24362b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24362b9: mov    rdi,rbx
-    0x24362bc: pop    rbx
-    0x24362bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24362b0);
-}
 
 // XP2 pending 0x258e6a0
 void AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Construct() {
@@ -771,19 +628,6 @@ const char* AdjustPlayerLoyaltyMartialLawModifier::GetTypeName() { return "EFFEC
 
 // Linux XP2 RVA 0x23a79c0
 void AdjustPlayerLoyaltyMartialLawModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24362f0
-void AdjustPlayerLoyaltyMartialLawModifier::Destruct() {
-    /* XP2 assembly
-    0x24362f0: push   rbx
-    0x24362f1: mov    rbx,rdi
-    0x24362f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24362f9: mov    rdi,rbx
-    0x24362fc: pop    rbx
-    0x24362fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24362f0);
-}
 
 // XP2 pending 0x258f170
 void AdjustPlayerLoyaltyMartialLawModifier::Construct() {
@@ -826,19 +670,6 @@ void AdjustPlayerPostCombatLoyalty::GetTypeInfo(GameEffects::TypeInfo& info) {
         .DefaultValue(nullptr);
 }
 
-// XP2 pending 0x2436310
-void AdjustPlayerPostCombatLoyalty::Destruct() {
-    /* XP2 assembly
-    0x2436310: push   rbx
-    0x2436311: mov    rbx,rdi
-    0x2436314: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436319: mov    rdi,rbx
-    0x243631c: pop    rbx
-    0x243631d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436310);
-}
-
 // XP2 pending 0x258f6d0
 void AdjustPlayerPostCombatLoyalty::Construct() {
     /* XP2 assembly
@@ -876,19 +707,6 @@ void AdjustPlayerPostPillageLoyalty::GetTypeInfo(GameEffects::TypeInfo& info) {
         .DefaultValue("true");
 }
 
-// XP2 pending 0x2436330
-void AdjustPlayerPostPillageLoyalty::Destruct() {
-    /* XP2 assembly
-    0x2436330: push   rbx
-    0x2436331: mov    rbx,rdi
-    0x2436334: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436339: mov    rdi,rbx
-    0x243633c: pop    rbx
-    0x243633d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436330);
-}
-
 // XP2 pending 0x258fc30
 void AdjustPlayerPostPillageLoyalty::Construct() {
     /* XP2 assembly
@@ -914,19 +732,6 @@ const char* AdjustPlayerSkipFreeCityStepModifier::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23d5040
 void AdjustPlayerSkipFreeCityStepModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438040
-void AdjustPlayerSkipFreeCityStepModifier::Destruct() {
-    /* XP2 assembly
-    0x2438040: push   rbx
-    0x2438041: mov    rbx,rdi
-    0x2438044: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438049: mov    rdi,rbx
-    0x243804c: pop    rbx
-    0x243804d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438040);
-}
-
 // XP2 pending 0x26051a0
 void AdjustPlayerSkipFreeCityStepModifier::Construct() {
     /* XP2 assembly
@@ -951,19 +756,6 @@ const char* GrantCityLoyalty::GetTypeName() { return "EFFECT_GRANT_CITY_LOYALTY"
 
 // Linux XP2 RVA 0x23ae0f0
 void GrantCityLoyalty::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436d30
-void GrantCityLoyalty::Destruct() {
-    /* XP2 assembly
-    0x2436d30: push   rbx
-    0x2436d31: mov    rbx,rdi
-    0x2436d34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436d39: mov    rdi,rbx
-    0x2436d3c: pop    rbx
-    0x2436d3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436d30);
-}
 
 // XP2 pending 0x25a0f40
 void GrantCityLoyalty::Construct() {

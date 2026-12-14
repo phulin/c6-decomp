@@ -8,32 +8,6 @@ const char* AddFavor::GetTypeName() { return "EFFECT_ADD_PLAYER_FAVOR"; }
 // Linux XP2 RVA 0x23cc7f0
 void AddFavor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437270
-// XP2 pending 0x24372a0
-void AddFavor::Destruct() {
-    /* XP2 assembly
-    0x2437270: push   rbx
-    0x2437271: mov    rbx,rdi
-    0x2437274: mov    rax,QWORD PTR [rip+0x16cf4b5]        # 3b06730 <vtable for GameEffects::Effects::AddFavor+0xaecc8>
-    0x243727b: add    rax,0x10
-    0x243727f: mov    QWORD PTR [rbx],rax
-    0x2437282: lea    rdi,[rbx+0x10]
-    0x2437286: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x243728b: mov    rdi,rbx
-    0x243728e: pop    rbx
-    0x243728f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24372a0: push   rbx
-    0x24372a1: mov    rbx,rdi
-    0x24372a4: call   1f9f120 <GameEffects::Effects::AddFavor::~AddFavor()@plt>
-    0x24372a9: mov    rdi,rbx
-    0x24372ac: pop    rbx
-    0x24372ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437270);
-}
-
 // XP2 pending 0x25e1900
 void AddFavor::Construct() {
     /* XP2 assembly
@@ -61,19 +35,6 @@ const char* AdjustGovernmentSlotTypeGrantFavor::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x23d0900
 void AdjustGovernmentSlotTypeGrantFavor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437970
-void AdjustGovernmentSlotTypeGrantFavor::Destruct() {
-    /* XP2 assembly
-    0x2437970: push   rbx
-    0x2437971: mov    rbx,rdi
-    0x2437974: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437979: mov    rdi,rbx
-    0x243797c: pop    rbx
-    0x243797d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437970);
-}
-
 // XP2 pending 0x25f35e0
 void AdjustGovernmentSlotTypeGrantFavor::Construct() {
     /* XP2 assembly
@@ -98,19 +59,6 @@ const char* AdjustPlayerAllianceFavorMultiplier::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x23d25b0
 void AdjustPlayerAllianceFavorMultiplier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437c20
-void AdjustPlayerAllianceFavorMultiplier::Destruct() {
-    /* XP2 assembly
-    0x2437c20: push   rbx
-    0x2437c21: mov    rbx,rdi
-    0x2437c24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437c29: mov    rdi,rbx
-    0x2437c2c: pop    rbx
-    0x2437c2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437c20);
-}
 
 // XP2 pending 0x25fa430
 void AdjustPlayerAllianceFavorMultiplier::Construct() {
@@ -137,19 +85,6 @@ const char* AdjustPlayerBidCostModifier::GetTypeName() { return "EFFECT_ADJUST_P
 // Linux XP2 RVA 0x23d2d10
 void AdjustPlayerBidCostModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437d00
-void AdjustPlayerBidCostModifier::Destruct() {
-    /* XP2 assembly
-    0x2437d00: push   rbx
-    0x2437d01: mov    rbx,rdi
-    0x2437d04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437d09: mov    rdi,rbx
-    0x2437d0c: pop    rbx
-    0x2437d0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437d00);
-}
-
 // XP2 pending 0x25fc9b0
 void AdjustPlayerBidCostModifier::Construct() {
     /* XP2 assembly
@@ -175,19 +110,6 @@ const char* AdjustPlayerBuildingFavor::GetTypeName() { return "EFFECT_ADJUST_PLA
 // Linux XP2 RVA 0x23d3020
 void AdjustPlayerBuildingFavor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437d40
-void AdjustPlayerBuildingFavor::Destruct() {
-    /* XP2 assembly
-    0x2437d40: push   rbx
-    0x2437d41: mov    rbx,rdi
-    0x2437d44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437d49: mov    rdi,rbx
-    0x2437d4c: pop    rbx
-    0x2437d4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437d40);
-}
-
 // XP2 pending 0x25fd470
 void AdjustPlayerBuildingFavor::Construct() {
     /* XP2 assembly
@@ -212,29 +134,6 @@ const char* AdjustPlayerDiplomaticVP::GetTypeName() { return "EFFECT_ADJUST_PLAY
 
 // Linux XP2 RVA 0x23d32e0
 void AdjustPlayerDiplomaticVP::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437d80
-// XP2 pending 0x2437da0
-void AdjustPlayerDiplomaticVP::Destruct() {
-    /* XP2 assembly
-    0x2437d80: push   rbx
-    0x2437d81: mov    rbx,rdi
-    0x2437d84: lea    rdi,[rbx+0x8]
-    0x2437d88: call   1fac7e0 <GameEffects::Effects::TooltippedTrackedValue::~TooltippedTrackedValue()@plt>
-    0x2437d8d: mov    rdi,rbx
-    0x2437d90: pop    rbx
-    0x2437d91: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2437da0: push   rbx
-    0x2437da1: mov    rbx,rdi
-    0x2437da4: call   1f0f150 <GameEffects::Effects::AdjustPlayerDiplomaticVP::~AdjustPlayerDiplomaticVP()@plt>
-    0x2437da9: mov    rdi,rbx
-    0x2437dac: pop    rbx
-    0x2437dad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437d80);
-}
 
 // XP2 pending 0x25fdf90
 void AdjustPlayerDiplomaticVP::Construct() {
@@ -272,19 +171,6 @@ const char* AdjustPlayerEmergencyFavorModifier::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x23d3420
 void AdjustPlayerEmergencyFavorModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437dc0
-void AdjustPlayerEmergencyFavorModifier::Destruct() {
-    /* XP2 assembly
-    0x2437dc0: push   rbx
-    0x2437dc1: mov    rbx,rdi
-    0x2437dc4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437dc9: mov    rdi,rbx
-    0x2437dcc: pop    rbx
-    0x2437dcd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437dc0);
-}
-
 // XP2 pending 0x25fe550
 void AdjustPlayerEmergencyFavorModifier::Construct() {
     /* XP2 assembly
@@ -309,19 +195,6 @@ const char* AdjustPlayerExtraFavorPerTurn::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x23d3720
 void AdjustPlayerExtraFavorPerTurn::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437e00
-void AdjustPlayerExtraFavorPerTurn::Destruct() {
-    /* XP2 assembly
-    0x2437e00: push   rbx
-    0x2437e01: mov    rbx,rdi
-    0x2437e04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437e09: mov    rdi,rbx
-    0x2437e0c: pop    rbx
-    0x2437e0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437e00);
-}
 
 // XP2 pending 0x25ff010
 void AdjustPlayerExtraFavorPerTurn::Construct() {
@@ -348,19 +221,6 @@ const char* AdjustPlayerFavorRefundForSuccessfulResolution::GetTypeName() { retu
 // Linux XP2 RVA 0x23d3830
 void AdjustPlayerFavorRefundForSuccessfulResolution::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437e20
-void AdjustPlayerFavorRefundForSuccessfulResolution::Destruct() {
-    /* XP2 assembly
-    0x2437e20: push   rbx
-    0x2437e21: mov    rbx,rdi
-    0x2437e24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437e29: mov    rdi,rbx
-    0x2437e2c: pop    rbx
-    0x2437e2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437e20);
-}
-
 // XP2 pending 0x25ff570
 void AdjustPlayerFavorRefundForSuccessfulResolution::Construct() {
     /* XP2 assembly
@@ -385,19 +245,6 @@ const char* AdjustPlayerPolicyFavor::GetTypeName() { return "EFFECT_ADJUST_PLAYE
 
 // Linux XP2 RVA 0x23d3fe0
 void AdjustPlayerPolicyFavor::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437f00
-void AdjustPlayerPolicyFavor::Destruct() {
-    /* XP2 assembly
-    0x2437f00: push   rbx
-    0x2437f01: mov    rbx,rdi
-    0x2437f04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437f09: mov    rdi,rbx
-    0x2437f0c: pop    rbx
-    0x2437f0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437f00);
-}
 
 // XP2 pending 0x2601b10
 void AdjustPlayerPolicyFavor::Construct() {
@@ -424,19 +271,6 @@ const char* AdjustPlayerSendInfluenceTokenFavorByBonusType::GetTypeName() { retu
 // Linux XP2 RVA 0x23d4da0
 void AdjustPlayerSendInfluenceTokenFavorByBonusType::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438000
-void AdjustPlayerSendInfluenceTokenFavorByBonusType::Destruct() {
-    /* XP2 assembly
-    0x2438000: push   rbx
-    0x2438001: mov    rbx,rdi
-    0x2438004: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438009: mov    rdi,rbx
-    0x243800c: pop    rbx
-    0x243800d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438000);
-}
-
 // XP2 pending 0x26046c0
 void AdjustPlayerSendInfluenceTokenFavorByBonusType::Construct() {
     /* XP2 assembly
@@ -461,19 +295,6 @@ const char* AdjustPlayerSendTradeRouteFavorByBonusType::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23d4ef0
 void AdjustPlayerSendTradeRouteFavorByBonusType::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438020
-void AdjustPlayerSendTradeRouteFavorByBonusType::Destruct() {
-    /* XP2 assembly
-    0x2438020: push   rbx
-    0x2438021: mov    rbx,rdi
-    0x2438024: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438029: mov    rdi,rbx
-    0x243802c: pop    rbx
-    0x243802d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438020);
-}
 
 // XP2 pending 0x2604c40
 void AdjustPlayerSendTradeRouteFavorByBonusType::Construct() {
@@ -500,19 +321,6 @@ const char* AdjustPlayerSuzerainFavorByBonusType::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23d51a0
 void AdjustPlayerSuzerainFavorByBonusType::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438080
-void AdjustPlayerSuzerainFavorByBonusType::Destruct() {
-    /* XP2 assembly
-    0x2438080: push   rbx
-    0x2438081: mov    rbx,rdi
-    0x2438084: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438089: mov    rdi,rbx
-    0x243808c: pop    rbx
-    0x243808d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438080);
-}
-
 // XP2 pending 0x2605c40
 void AdjustPlayerSuzerainFavorByBonusType::Construct() {
     /* XP2 assembly
@@ -537,19 +345,6 @@ const char* AdjustPlayerSuzerainFavorMultiplier::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x23d52f0
 void AdjustPlayerSuzerainFavorMultiplier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24380a0
-void AdjustPlayerSuzerainFavorMultiplier::Destruct() {
-    /* XP2 assembly
-    0x24380a0: push   rbx
-    0x24380a1: mov    rbx,rdi
-    0x24380a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24380a9: mov    rdi,rbx
-    0x24380ac: pop    rbx
-    0x24380ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24380a0);
-}
 
 // XP2 pending 0x26061a0
 void AdjustPlayerSuzerainFavorMultiplier::Construct() {
@@ -576,19 +371,6 @@ const char* AdjustPlayerTourismFavor::GetTypeName() { return "EFFECT_ADJUST_PLAY
 // Linux XP2 RVA 0x23d5520
 void AdjustPlayerTourismFavor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24380e0
-void AdjustPlayerTourismFavor::Destruct() {
-    /* XP2 assembly
-    0x24380e0: push   rbx
-    0x24380e1: mov    rbx,rdi
-    0x24380e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24380e9: mov    rdi,rbx
-    0x24380ec: pop    rbx
-    0x24380ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24380e0);
-}
-
 // XP2 pending 0x2606c60
 void AdjustPlayerTourismFavor::Construct() {
     /* XP2 assembly
@@ -613,19 +395,6 @@ const char* AdjustPlayerTradeRouteByBonusTypeModifier::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x23d5660
 void AdjustPlayerTradeRouteByBonusTypeModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438100
-void AdjustPlayerTradeRouteByBonusTypeModifier::Destruct() {
-    /* XP2 assembly
-    0x2438100: push   rbx
-    0x2438101: mov    rbx,rdi
-    0x2438104: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438109: mov    rdi,rbx
-    0x243810c: pop    rbx
-    0x243810d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438100);
-}
 
 // XP2 pending 0x26071c0
 void AdjustPlayerTradeRouteByBonusTypeModifier::Construct() {
@@ -652,19 +421,6 @@ const char* PlayerSendOutGoldToEmergenciesOfType::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23dd6b0
 void PlayerSendOutGoldToEmergenciesOfType::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438c40
-void PlayerSendOutGoldToEmergenciesOfType::Destruct() {
-    /* XP2 assembly
-    0x2438c40: push   rbx
-    0x2438c41: mov    rbx,rdi
-    0x2438c44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438c49: mov    rdi,rbx
-    0x2438c4c: pop    rbx
-    0x2438c4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438c40);
-}
-
 // XP2 pending 0x26211b0
 void PlayerSendOutGoldToEmergenciesOfType::Construct() {
     /* XP2 assembly
@@ -685,15 +441,6 @@ void PlayerSendOutGoldToEmergenciesOfType::Construct() {
 } // namespace c6::congress
 
 namespace c6::congress {
-
-// XP2 pending 0x243d760
-void TooltippedTrackedValue::Destruct() {
-    /* XP2 assembly
-    0x243d760: add    rdi,0x10
-    0x243d764: jmp    1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    */
-    ::xp2::unimplemented(0x243d760);
-}
 
 // XP2 pending 0x25fdfd0
 void TooltippedTrackedValue::Construct() {

@@ -220,19 +220,6 @@ const char* BecomeCitySuzerain::GetTypeName() { return "EFFECT_BECOME_CITY_SUZER
 // Linux XP2 RVA 0x235e730
 void BecomeCitySuzerain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433b40
-void BecomeCitySuzerain::Destruct() {
-    /* XP2 assembly
-    0x2433b40: push   rbx
-    0x2433b41: mov    rbx,rdi
-    0x2433b44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433b49: mov    rdi,rbx
-    0x2433b4c: pop    rbx
-    0x2433b4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433b40);
-}
-
 // XP2 pending 0x24d14d0
 void BecomeCitySuzerain::Construct() {
     /* XP2 assembly
@@ -258,19 +245,6 @@ const char* GrantFreeEnvoysHere::GetTypeName() { return "EFFECT_GRANT_FREE_ENVOY
 // Linux XP2 RVA 0x236a9a0
 void GrantFreeEnvoysHere::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24344b0
-void GrantFreeEnvoysHere::Destruct() {
-    /* XP2 assembly
-    0x24344b0: push   rbx
-    0x24344b1: mov    rbx,rdi
-    0x24344b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24344b9: mov    rdi,rbx
-    0x24344bc: pop    rbx
-    0x24344bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24344b0);
-}
-
 // XP2 pending 0x24e5ad0
 void GrantFreeEnvoysHere::Construct() {
     /* XP2 assembly
@@ -295,34 +269,6 @@ const char* GrantUnitByClassAndApplyAbility::GetTypeName() { return "EFFECT_GRAN
 
 // Linux XP2 RVA 0x236d8f0
 void GrantUnitByClassAndApplyAbility::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434920
-// XP2 pending 0x2434950
-void GrantUnitByClassAndApplyAbility::Destruct() {
-    /* XP2 assembly
-    0x2434920: push   rbx
-    0x2434921: mov    rbx,rdi
-    0x2434924: mov    rax,QWORD PTR [rip+0x16db2ad]        # 3b0fbd8 <vtable for GameEffects::Effects::GrantUnitByClassAndApplyAbility+0xc6700>
-    0x243492b: add    rax,0x10
-    0x243492f: mov    QWORD PTR [rbx],rax
-    0x2434932: lea    rdi,[rbx+0x28]
-    0x2434936: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x243493b: lea    rdi,[rbx+0x18]
-    0x243493f: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2434944: mov    rdi,rbx
-    0x2434947: pop    rbx
-    0x2434948: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2434950: push   rbx
-    0x2434951: mov    rbx,rdi
-    0x2434954: call   1ef6e30 <GameEffects::Effects::GrantUnitByClassAndApplyAbility::~GrantUnitByClassAndApplyAbility()@plt>
-    0x2434959: mov    rdi,rbx
-    0x243495c: pop    rbx
-    0x243495d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434920);
-}
 
 // XP2 pending 0x24effa0
 void GrantUnitByClassAndApplyAbility::Construct() {
@@ -365,19 +311,6 @@ void GrantUnitInEachDistrict::GetTypeInfo(GameEffects::TypeInfo& info) {
         .DefaultValue("False");
 }
 
-// XP2 pending 0x2434990
-void GrantUnitInEachDistrict::Destruct() {
-    /* XP2 assembly
-    0x2434990: push   rbx
-    0x2434991: mov    rbx,rdi
-    0x2434994: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434999: mov    rdi,rbx
-    0x243499c: pop    rbx
-    0x243499d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434990);
-}
-
 // XP2 pending 0x24f0a70
 void GrantUnitInEachDistrict::Construct() {
     /* XP2 assembly
@@ -402,32 +335,6 @@ const char* UnitTransferCityAsGiftAndApplyModifier::GetTypeName() { return "EFFE
 
 // Linux XP2 RVA 0x2372110
 void UnitTransferCityAsGiftAndApplyModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434e60
-// XP2 pending 0x2434e90
-void UnitTransferCityAsGiftAndApplyModifier::Destruct() {
-    /* XP2 assembly
-    0x2434e60: push   rbx
-    0x2434e61: mov    rbx,rdi
-    0x2434e64: mov    rax,QWORD PTR [rip+0x16e914d]        # 3b1dfb8 <vtable for GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier+0xd34a0>
-    0x2434e6b: add    rax,0x10
-    0x2434e6f: mov    QWORD PTR [rbx],rax
-    0x2434e72: lea    rdi,[rbx+0x10]
-    0x2434e76: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2434e7b: mov    rdi,rbx
-    0x2434e7e: pop    rbx
-    0x2434e7f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2434e90: push   rbx
-    0x2434e91: mov    rbx,rdi
-    0x2434e94: call   1ec67d0 <GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier::~UnitTransferCityAsGiftAndApplyModifier()@plt>
-    0x2434e99: mov    rdi,rbx
-    0x2434e9c: pop    rbx
-    0x2434e9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434e60);
-}
 
 // XP2 pending 0x24fbfd0
 void UnitTransferCityAsGiftAndApplyModifier::Construct() {

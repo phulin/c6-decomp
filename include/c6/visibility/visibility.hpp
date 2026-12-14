@@ -284,6 +284,7 @@ public:
     AutoVariableString toString() const;
 };
 
+// Linux XP2 RVA 0x24366b0 0x24366e0
 struct AllianceGrantSharedVis {
     Manager& manager;
     requirements::Object owner{};
@@ -295,13 +296,11 @@ struct AllianceGrantSharedVis {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24366b0
-    // XP2 declaration 0x24366e0
-    void Destruct();
     // XP2 declaration 0x2597910
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435f70
 struct AdjustPlayerAllAlliancesProvideSharedVis {
     bool share = false;
 
@@ -312,8 +311,6 @@ struct AdjustPlayerAllAlliancesProvideSharedVis {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435f70
-    void Destruct();
     // XP2 declaration 0x2585ab0
     static void Construct();
 };

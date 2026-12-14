@@ -928,19 +928,6 @@ void DiplomacyArchaeology::PushTextArguments(GameEffects::LocalizedString & str,
     ::xp2::unimplemented(0x2365e40);
 }
 
-// XP2 pending 0x2434020
-void DiplomacyArchaeology::Destruct() {
-    /* XP2 assembly
-    0x2434020: push   rbx
-    0x2434021: mov    rbx,rdi
-    0x2434024: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2434029: mov    rdi,rbx
-    0x243402c: pop    rbx
-    0x243402d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434020);
-}
-
 // XP2 pending 0x2434040
 const char * DiplomacyArchaeology::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly
@@ -1070,18 +1057,6 @@ void DiplomacyBaseEffect::PushTextArguments(GameEffects::LocalizedString & str, 
     ::xp2::unimplemented(0x2366580);
 }
 
-// XP2 pending 0x2434050
-// XP2 pending 0x2434060
-void DiplomacyBaseEffect::Destruct() {
-    /* XP2 assembly
-    0x2434050: ret
-    */
-    /* XP2 assembly
-    0x2434060: ud2
-    */
-    ::xp2::unimplemented(0x2434050);
-}
-
 } // namespace c6::diplomacy
 
 namespace c6::diplomacy {
@@ -1118,19 +1093,6 @@ void DiplomacyBrokenPledge::PushTextArguments(GameEffects::LocalizedString & str
     0x23ac947: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x23ac900);
-}
-
-// XP2 pending 0x2436af0
-void DiplomacyBrokenPledge::Destruct() {
-    /* XP2 assembly
-    0x2436af0: push   rbx
-    0x2436af1: mov    rbx,rdi
-    0x2436af4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2436af9: mov    rdi,rbx
-    0x2436afc: pop    rbx
-    0x2436afd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436af0);
 }
 
 // XP2 pending 0x2436b10
@@ -1180,19 +1142,6 @@ void DiplomacyBrokenPromise::PushTextArguments(GameEffects::LocalizedString & st
     ::xp2::unimplemented(0x2366990);
 }
 
-// XP2 pending 0x2434070
-void DiplomacyBrokenPromise::Destruct() {
-    /* XP2 assembly
-    0x2434070: push   rbx
-    0x2434071: mov    rbx,rdi
-    0x2434074: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2434079: mov    rdi,rbx
-    0x243407c: pop    rbx
-    0x243407d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434070);
-}
-
 // XP2 pending 0x2434090
 const char * DiplomacyBrokenPromise::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly
@@ -1238,19 +1187,6 @@ void DiplomacyEspionage::PushTextArguments(GameEffects::LocalizedString & str, i
     0x2366ea7: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2366e60);
-}
-
-// XP2 pending 0x24340d0
-void DiplomacyEspionage::Destruct() {
-    /* XP2 assembly
-    0x24340d0: push   rbx
-    0x24340d1: mov    rbx,rdi
-    0x24340d4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x24340d9: mov    rdi,rbx
-    0x24340dc: pop    rbx
-    0x24340dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24340d0);
 }
 
 // XP2 pending 0x24340f0
@@ -1300,19 +1236,6 @@ void DiplomacyForceIncursion::PushTextArguments(GameEffects::LocalizedString & s
     ::xp2::unimplemented(0x2367050);
 }
 
-// XP2 pending 0x2434100
-void DiplomacyForceIncursion::Destruct() {
-    /* XP2 assembly
-    0x2434100: push   rbx
-    0x2434101: mov    rbx,rdi
-    0x2434104: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2434109: mov    rdi,rbx
-    0x243410c: pop    rbx
-    0x243410d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434100);
-}
-
 // XP2 pending 0x2434120
 const char * DiplomacyForceIncursion::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly
@@ -1360,19 +1283,6 @@ void DiplomacyGovernments::PushTextArguments(GameEffects::LocalizedString & str,
     ::xp2::unimplemented(0x2367300);
 }
 
-// XP2 pending 0x2434130
-void DiplomacyGovernments::Destruct() {
-    /* XP2 assembly
-    0x2434130: push   rbx
-    0x2434131: mov    rbx,rdi
-    0x2434134: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2434139: mov    rdi,rbx
-    0x243413c: pop    rbx
-    0x243413d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434130);
-}
-
 } // namespace c6::diplomacy
 
 namespace c6::diplomacy {
@@ -1409,19 +1319,6 @@ void DiplomacyKeptPledge::PushTextArguments(GameEffects::LocalizedString & str, 
     0x23acb27: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x23acae0);
-}
-
-// XP2 pending 0x2436b20
-void DiplomacyKeptPledge::Destruct() {
-    /* XP2 assembly
-    0x2436b20: push   rbx
-    0x2436b21: mov    rbx,rdi
-    0x2436b24: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2436b29: mov    rdi,rbx
-    0x2436b2c: pop    rbx
-    0x2436b2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436b20);
 }
 
 // XP2 pending 0x2436b40
@@ -1471,19 +1368,6 @@ void DiplomacyKeptPromise::PushTextArguments(GameEffects::LocalizedString & str,
     ::xp2::unimplemented(0x23674e0);
 }
 
-// XP2 pending 0x2434160
-void DiplomacyKeptPromise::Destruct() {
-    /* XP2 assembly
-    0x2434160: push   rbx
-    0x2434161: mov    rbx,rdi
-    0x2434164: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2434169: mov    rdi,rbx
-    0x243416c: pop    rbx
-    0x243416d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434160);
-}
-
 // XP2 pending 0x2434180
 const char * DiplomacyKeptPromise::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly
@@ -1529,19 +1413,6 @@ void DiplomacyNewWarmonger::PushTextArguments(GameEffects::LocalizedString & str
     0x23dc347: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x23dc300);
-}
-
-// XP2 pending 0x2438a50
-void DiplomacyNewWarmonger::Destruct() {
-    /* XP2 assembly
-    0x2438a50: push   rbx
-    0x2438a51: mov    rbx,rdi
-    0x2438a54: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2438a59: mov    rdi,rbx
-    0x2438a5c: pop    rbx
-    0x2438a5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438a50);
 }
 
 // XP2 pending 0x2438a70
@@ -1591,19 +1462,6 @@ void DiplomacyNoPledge::PushTextArguments(GameEffects::LocalizedString & str, in
     ::xp2::unimplemented(0x23accc0);
 }
 
-// XP2 pending 0x2436b50
-void DiplomacyNoPledge::Destruct() {
-    /* XP2 assembly
-    0x2436b50: push   rbx
-    0x2436b51: mov    rbx,rdi
-    0x2436b54: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2436b59: mov    rdi,rbx
-    0x2436b5c: pop    rbx
-    0x2436b5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436b50);
-}
-
 // XP2 pending 0x2436b70
 const char * DiplomacyNoPledge::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly
@@ -1649,19 +1507,6 @@ void DiplomacyNoPromise::PushTextArguments(GameEffects::LocalizedString & str, i
     0x2367707: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x23676c0);
-}
-
-// XP2 pending 0x2434190
-void DiplomacyNoPromise::Destruct() {
-    /* XP2 assembly
-    0x2434190: push   rbx
-    0x2434191: mov    rbx,rdi
-    0x2434194: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2434199: mov    rdi,rbx
-    0x243419c: pop    rbx
-    0x243419d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434190);
 }
 
 // XP2 pending 0x24341b0
@@ -1711,19 +1556,6 @@ void DiplomacyOneSidedTrades::PushTextArguments(GameEffects::LocalizedString & s
     ::xp2::unimplemented(0x23678d0);
 }
 
-// XP2 pending 0x24341c0
-void DiplomacyOneSidedTrades::Destruct() {
-    /* XP2 assembly
-    0x24341c0: push   rbx
-    0x24341c1: mov    rbx,rdi
-    0x24341c4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x24341c9: mov    rdi,rbx
-    0x24341cc: pop    rbx
-    0x24341cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24341c0);
-}
-
 // XP2 pending 0x24341e0
 const char * DiplomacyOneSidedTrades::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly
@@ -1769,19 +1601,6 @@ void DiplomacyRandomEffect::PushTextArguments(GameEffects::LocalizedString & str
     0x23acf97: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x23acf50);
-}
-
-// XP2 pending 0x2436b80
-void DiplomacyRandomEffect::Destruct() {
-    /* XP2 assembly
-    0x2436b80: push   rbx
-    0x2436b81: mov    rbx,rdi
-    0x2436b84: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2436b89: mov    rdi,rbx
-    0x2436b8c: pop    rbx
-    0x2436b8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436b80);
 }
 
 // XP2 pending 0x2436ba0
@@ -1855,19 +1674,6 @@ void DiplomacySettledCities::PushTextArguments(GameEffects::LocalizedString & st
     ::xp2::unimplemented(0x2367c20);
 }
 
-// XP2 pending 0x24341f0
-void DiplomacySettledCities::Destruct() {
-    /* XP2 assembly
-    0x24341f0: push   rbx
-    0x24341f1: mov    rbx,rdi
-    0x24341f4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x24341f9: mov    rdi,rbx
-    0x24341fc: pop    rbx
-    0x24341fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24341f0);
-}
-
 // XP2 pending 0x2434210
 const char * DiplomacySettledCities::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly
@@ -1933,36 +1739,6 @@ const char* DiplomacySimpleEffect::GetTypeName() { return "EFFECT_DIPLOMACY_SIMP
 // Linux XP2 RVA 0x2367d80
 void DiplomacySimpleEffect::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433e90
-// XP2 pending 0x2434220
-void DiplomacySimpleEffect::Destruct() {
-    /* XP2 assembly
-    0x2433e90: push   rbx
-    0x2433e91: mov    rbx,rdi
-    0x2433e94: mov    rax,QWORD PTR [rip+0x16e2fdd]        # 3b16e78 <vtable for GameEffects::Effects::DiplomacySimpleEffect+0xed3a8>
-    0x2433e9b: add    rax,0x10
-    0x2433e9f: mov    QWORD PTR [rbx],rax
-    0x2433ea2: lea    rdi,[rbx+0x70]
-    0x2433ea6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2433eab: lea    rdi,[rbx+0x68]
-    0x2433eaf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2433eb4: lea    rdi,[rbx+0x50]
-    0x2433eb8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2433ebd: mov    rdi,rbx
-    0x2433ec0: pop    rbx
-    0x2433ec1: jmp    1f0e960 <GameEffects::Effects::DiplomacyBaseEffect::~DiplomacyBaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2434220: push   rbx
-    0x2434221: mov    rbx,rdi
-    0x2434224: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2434229: mov    rdi,rbx
-    0x243422c: pop    rbx
-    0x243422d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433e90);
-}
-
 // XP2 pending 0x2434150
 const char * DiplomacySimpleEffect::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly
@@ -2027,19 +1803,6 @@ void DiplomacyThirdPartyEffects::PushTextArguments(GameEffects::LocalizedString 
     ::xp2::unimplemented(0x2369410);
 }
 
-// XP2 pending 0x2434240
-void DiplomacyThirdPartyEffects::Destruct() {
-    /* XP2 assembly
-    0x2434240: push   rbx
-    0x2434241: mov    rbx,rdi
-    0x2434244: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2434249: mov    rdi,rbx
-    0x243424c: pop    rbx
-    0x243424d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434240);
-}
-
 } // namespace c6::diplomacy
 
 namespace c6::diplomacy {
@@ -2078,19 +1841,6 @@ void DiplomacyThirdPartyWarmonger::PushTextArguments(GameEffects::LocalizedStrin
     ::xp2::unimplemented(0x23dc6c0);
 }
 
-// XP2 pending 0x2438ab0
-void DiplomacyThirdPartyWarmonger::Destruct() {
-    /* XP2 assembly
-    0x2438ab0: push   rbx
-    0x2438ab1: mov    rbx,rdi
-    0x2438ab4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2438ab9: mov    rdi,rbx
-    0x2438abc: pop    rbx
-    0x2438abd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438ab0);
-}
-
 // XP2 pending 0x2438ad0
 const char * DiplomacyThirdPartyWarmonger::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly
@@ -2109,19 +1859,6 @@ const char* DiplomacyTradeRelations::GetTypeName() { return "EFFECT_DIPLOMACY_TR
 
 // Linux XP2 RVA 0x23acfb0
 void DiplomacyTradeRelations::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436bb0
-void DiplomacyTradeRelations::Destruct() {
-    /* XP2 assembly
-    0x2436bb0: push   rbx
-    0x2436bb1: mov    rbx,rdi
-    0x2436bb4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2436bb9: mov    rdi,rbx
-    0x2436bbc: pop    rbx
-    0x2436bbd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436bb0);
-}
 
 // XP2 pending 0x2436bd0
 const char * DiplomacyTradeRelations::GetEffectNameTextKey(GameCore::PlayerTypes other) const {

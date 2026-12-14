@@ -311,19 +311,6 @@ const char* AdjustCityGreatPersonPointsModifier::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23a2e40
 void AdjustCityGreatPersonPointsModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435ab0
-void AdjustCityGreatPersonPointsModifier::Destruct() {
-    /* XP2 assembly
-    0x2435ab0: push   rbx
-    0x2435ab1: mov    rbx,rdi
-    0x2435ab4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435ab9: mov    rdi,rbx
-    0x2435abc: pop    rbx
-    0x2435abd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435ab0);
-}
-
 // XP2 pending 0x2579cf0
 void AdjustCityGreatPersonPointsModifier::Construct() {
     /* XP2 assembly
@@ -349,19 +336,6 @@ const char* AdjustCityHappinessGreatPerson::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x2346ce0
 void AdjustCityHappinessGreatPerson::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24312e0
-void AdjustCityHappinessGreatPerson::Destruct() {
-    /* XP2 assembly
-    0x24312e0: push   rbx
-    0x24312e1: mov    rbx,rdi
-    0x24312e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24312e9: mov    rdi,rbx
-    0x24312ec: pop    rbx
-    0x24312ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24312e0);
-}
-
 // XP2 pending 0x2473d10
 void AdjustCityHappinessGreatPerson::Construct() {
     /* XP2 assembly
@@ -386,19 +360,6 @@ const char* AdjustDistrictGreatPersonPoints::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23a4a20
 void AdjustDistrictGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435de0
-void AdjustDistrictGreatPersonPoints::Destruct() {
-    /* XP2 assembly
-    0x2435de0: push   rbx
-    0x2435de1: mov    rbx,rdi
-    0x2435de4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435de9: mov    rdi,rbx
-    0x2435dec: pop    rbx
-    0x2435ded: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435de0);
-}
 
 // XP2 pending 0x2581ed0
 void AdjustDistrictGreatPersonPoints::Construct() {
@@ -427,19 +388,6 @@ const char* AdjustGreatPersonGuarantee::GetTypeName() { return "EFFECT_ADJUST_GR
 // Linux XP2 RVA 0x234cf80
 void AdjustGreatPersonGuarantee::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431de0
-void AdjustGreatPersonGuarantee::Destruct() {
-    /* XP2 assembly
-    0x2431de0: push   rbx
-    0x2431de1: mov    rbx,rdi
-    0x2431de4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431de9: mov    rdi,rbx
-    0x2431dec: pop    rbx
-    0x2431ded: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431de0);
-}
-
 // XP2 pending 0x248e040
 void AdjustGreatPersonGuarantee::Construct() {
     /* XP2 assembly
@@ -464,19 +412,6 @@ const char* AdjustGreatPersonPatronageDiscountPercent::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x234d0b0
 void AdjustGreatPersonPatronageDiscountPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431e00
-void AdjustGreatPersonPatronageDiscountPercent::Destruct() {
-    /* XP2 assembly
-    0x2431e00: push   rbx
-    0x2431e01: mov    rbx,rdi
-    0x2431e04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431e09: mov    rdi,rbx
-    0x2431e0c: pop    rbx
-    0x2431e0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431e00);
-}
 
 // XP2 pending 0x248e5a0
 void AdjustGreatPersonPatronageDiscountPercent::Construct() {
@@ -503,19 +438,6 @@ const char* AdjustGreatPersonPointPercent::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x234d1d0
 void AdjustGreatPersonPointPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431e20
-void AdjustGreatPersonPointPercent::Destruct() {
-    /* XP2 assembly
-    0x2431e20: push   rbx
-    0x2431e21: mov    rbx,rdi
-    0x2431e24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431e29: mov    rdi,rbx
-    0x2431e2c: pop    rbx
-    0x2431e2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431e20);
-}
-
 // XP2 pending 0x248eb00
 void AdjustGreatPersonPointPercent::Construct() {
     /* XP2 assembly
@@ -540,19 +462,6 @@ const char* AdjustGreatPersonPoints::GetTypeName() { return "EFFECT_ADJUST_GREAT
 
 // Linux XP2 RVA 0x234d2f0
 void AdjustGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431e40
-void AdjustGreatPersonPoints::Destruct() {
-    /* XP2 assembly
-    0x2431e40: push   rbx
-    0x2431e41: mov    rbx,rdi
-    0x2431e44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431e49: mov    rdi,rbx
-    0x2431e4c: pop    rbx
-    0x2431e4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431e40);
-}
 
 // XP2 pending 0x248f090
 void AdjustGreatPersonPoints::Construct() {
@@ -581,19 +490,6 @@ const char* AdjustGreatPersonPointsRefundPercent::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x234d470
 void AdjustGreatPersonPointsRefundPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431e60
-void AdjustGreatPersonPointsRefundPercent::Destruct() {
-    /* XP2 assembly
-    0x2431e60: push   rbx
-    0x2431e61: mov    rbx,rdi
-    0x2431e64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431e69: mov    rdi,rbx
-    0x2431e6c: pop    rbx
-    0x2431e6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431e60);
-}
-
 // XP2 pending 0x248f600
 void AdjustGreatPersonPointsRefundPercent::Construct() {
     /* XP2 assembly
@@ -618,19 +514,6 @@ const char* AdjustNoGreatPersonPoints::GetTypeName() { return "EFFECT_ADJUST_NO_
 
 // Linux XP2 RVA 0x23d22a0
 void AdjustNoGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437bc0
-void AdjustNoGreatPersonPoints::Destruct() {
-    /* XP2 assembly
-    0x2437bc0: push   rbx
-    0x2437bc1: mov    rbx,rdi
-    0x2437bc4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437bc9: mov    rdi,rbx
-    0x2437bcc: pop    rbx
-    0x2437bcd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437bc0);
-}
 
 // XP2 pending 0x25f9410
 void AdjustNoGreatPersonPoints::Construct() {
@@ -662,19 +545,6 @@ void AdjustPlayerFreeGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo& info)
         .IsRequired();
 }
 
-// XP2 pending 0x2432080
-void AdjustPlayerFreeGreatPersonPoints::Destruct() {
-    /* XP2 assembly
-    0x2432080: push   rbx
-    0x2432081: mov    rbx,rdi
-    0x2432084: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432089: mov    rdi,rbx
-    0x243208c: pop    rbx
-    0x243208d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432080);
-}
-
 // XP2 pending 0x24951a0
 void AdjustPlayerFreeGreatPersonPoints::Construct() {
     /* XP2 assembly
@@ -699,19 +569,6 @@ const char* AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeName() { retur
 
 // Linux XP2 RVA 0x2352b00
 void AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432740
-void AdjustPlayerYieldModifierPerEarnedGreatPerson::Destruct() {
-    /* XP2 assembly
-    0x2432740: push   rbx
-    0x2432741: mov    rbx,rdi
-    0x2432744: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432749: mov    rdi,rbx
-    0x243274c: pop    rbx
-    0x243274d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432740);
-}
 
 // XP2 pending 0x24a60d0
 void AdjustPlayerYieldModifierPerEarnedGreatPerson::Construct() {
@@ -746,19 +603,6 @@ void AdjustUnitGreatPeoplePointsPerKill::GetTypeInfo(GameEffects::TypeInfo& info
         .IsRequired();
 }
 
-// XP2 pending 0x2433080
-void AdjustUnitGreatPeoplePointsPerKill::Destruct() {
-    /* XP2 assembly
-    0x2433080: push   rbx
-    0x2433081: mov    rbx,rdi
-    0x2433084: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433089: mov    rdi,rbx
-    0x243308c: pop    rbx
-    0x243308d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433080);
-}
-
 // XP2 pending 0x24bb2b0
 void AdjustUnitGreatPeoplePointsPerKill::Construct() {
     /* XP2 assembly
@@ -783,19 +627,6 @@ const char* AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeName() { return "
 
 // Linux XP2 RVA 0x2357e70
 void AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24330a0
-void AdjustUnitGreatPeoplePointsPerKillStrength::Destruct() {
-    /* XP2 assembly
-    0x24330a0: push   rbx
-    0x24330a1: mov    rbx,rdi
-    0x24330a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24330a9: mov    rdi,rbx
-    0x24330ac: pop    rbx
-    0x24330ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24330a0);
-}
 
 // XP2 pending 0x24bb810
 void AdjustUnitGreatPeoplePointsPerKillStrength::Construct() {
@@ -822,19 +653,6 @@ const char* AdjustUnitGreatPersonCharges::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x2357f90
 void AdjustUnitGreatPersonCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24330c0
-void AdjustUnitGreatPersonCharges::Destruct() {
-    /* XP2 assembly
-    0x24330c0: push   rbx
-    0x24330c1: mov    rbx,rdi
-    0x24330c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24330c9: mov    rdi,rbx
-    0x24330cc: pop    rbx
-    0x24330cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24330c0);
-}
-
 // XP2 pending 0x24bbd70
 void AdjustUnitGreatPersonCharges::Construct() {
     /* XP2 assembly
@@ -859,19 +677,6 @@ const char* GrantFreeGreatPersonClassInCity::GetTypeName() { return "EFFECT_GRAN
 
 // Linux XP2 RVA 0x236ab50
 void GrantFreeGreatPersonClassInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24344d0
-void GrantFreeGreatPersonClassInCity::Destruct() {
-    /* XP2 assembly
-    0x24344d0: push   rbx
-    0x24344d1: mov    rbx,rdi
-    0x24344d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24344d9: mov    rdi,rbx
-    0x24344dc: pop    rbx
-    0x24344dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24344d0);
-}
 
 // XP2 pending 0x24e6030
 void GrantFreeGreatPersonClassInCity::Construct() {

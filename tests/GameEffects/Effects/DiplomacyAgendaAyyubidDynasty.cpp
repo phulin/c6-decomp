@@ -7,6 +7,5 @@
 // XP2 test 0x2360ab0 DiplomacyAgendaAyyubidDynasty::Remove
 // XP2 test 0x2360ac0 DiplomacyAgendaAyyubidDynasty::SupportsRemove
 // XP2 test 0x2360ad0 DiplomacyAgendaAyyubidDynasty::PushTextArguments
-// XP2 test 0x2433cb0 DiplomacyAgendaAyyubidDynasty::~DiplomacyAgendaAyyubidDynasty
 // XP2 test 0x2433cd0 DiplomacyAgendaAyyubidDynasty::GetEffectNameTextKey
 // XP2 test 0x24d50c0 DiplomacyAgendaAyyubidDynasty::DiplomacyAgendaAyyubidDynasty

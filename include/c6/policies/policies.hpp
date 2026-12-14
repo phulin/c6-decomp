@@ -262,6 +262,7 @@ struct SlotTarget {
     civics::Observer report{};
 };
 
+// Linux XP2 RVA 0x2431dc0
 struct AdjustGovernmentSlotType {
     SlotType type = none;
     bool Initialize(const SlotArguments&);
@@ -271,12 +272,11 @@ struct AdjustGovernmentSlotType {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431dc0
-    void Destruct();
     // XP2 declaration 0x248dae0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436e30
 struct ReplaceGovernmentSlotType {
     SlotReplacement change{none, none, false};
     bool Initialize(const SlotArguments&);
@@ -286,12 +286,11 @@ struct ReplaceGovernmentSlotType {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436e30
-    void Destruct();
     // XP2 declaration 0x25a2a30
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437990 0x24379c0
 struct AdjustGovernmentSlots {
     GovernmentId government = none;
     std::vector<SlotType> types;
@@ -303,9 +302,6 @@ struct AdjustGovernmentSlots {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437990
-    // XP2 declaration 0x24379c0
-    void Destruct();
     // XP2 declaration 0x25f3b80
     static void Construct();
 };

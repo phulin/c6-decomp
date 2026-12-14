@@ -5,6 +5,7 @@
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x24326a0
 class AdjustPlayerWMDCount : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
@@ -17,8 +18,6 @@ public:
     virtual bool Remove(GameEffects::PlayerReference object);
     // XP2 declaration 0x2352510
     virtual bool SupportsRemove() const;
-    // XP2 declaration 0x24326a0
-    virtual ~AdjustPlayerWMDCount();
     // XP2 declaration 0x24a4490
     static void Construct();
 private:

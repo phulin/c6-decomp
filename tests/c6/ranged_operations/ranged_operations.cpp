@@ -2094,10 +2094,6 @@ int main() {
 // XP2 test 0x28dd7e0 Manager::ResolveUnitICBMCombat
 // XP2 test 0x28dd980 Manager::ResolveDistrictICBMCombat
 
-
-
-// XP2 test 0x2432c60 AdjustUnitBypassCombatUnit::~AdjustUnitBypassCombatUnit
 // XP2 test 0x24b2160 AdjustUnitBypassCombatUnit::AdjustUnitBypassCombatUnit
 
-// XP2 test 0x2438590 AdjustUnitFightWhileEmbarked::~AdjustUnitFightWhileEmbarked
 // XP2 test 0x2612de0 AdjustUnitFightWhileEmbarked::AdjustUnitFightWhileEmbarked

@@ -993,6 +993,4 @@ int main() {
 // XP2 test 0x29614c0 Archaeology::~Archaeology
 // XP2 test 0x2961520 Archaeology::~Archaeology
 
-
-// XP2 test 0x2432f70 AdjustUnitExtractSeaArtifacts::~AdjustUnitExtractSeaArtifacts
 // XP2 test 0x24b8d10 AdjustUnitExtractSeaArtifacts::AdjustUnitExtractSeaArtifacts

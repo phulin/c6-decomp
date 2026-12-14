@@ -255,45 +255,30 @@ int main() try {
 // XP2 test 0x2a56780 Bonuses::~Bonuses
 // XP2 test 0x2a567a0 Bonuses::operator=
 
-// XP2 test 0x2437830 AdjustDistrictAddNavalUnit::~AdjustDistrictAddNavalUnit
 // XP2 test 0x25f0000 AdjustDistrictAddNavalUnit::AdjustDistrictAddNavalUnit
 
-// XP2 test 0x2431c50 AdjustFlatBonus::~AdjustFlatBonus
 // XP2 test 0x2489fa0 AdjustFlatBonus::AdjustFlatBonus
 
-// XP2 test 0x2437d60 AdjustPlayerCapital::~AdjustPlayerCapital
 // XP2 test 0x25fd9d0 AdjustPlayerCapital::AdjustPlayerCapital
 
-// XP2 test 0x2431fe0 AdjustPlayerCityTiles::~AdjustPlayerCityTiles
 // XP2 test 0x24936c0 AdjustPlayerCityTiles::AdjustPlayerCityTiles
 
-// XP2 test 0x2437e60 AdjustPlayerGreatPersonFavorModifier::~AdjustPlayerGreatPersonFavorModifier
 // XP2 test 0x2600030 AdjustPlayerGreatPersonFavorModifier::AdjustPlayerGreatPersonFavorModifier
 
-// XP2 test 0x2437e80 AdjustPlayerHealingFromDispersal::~AdjustPlayerHealingFromDispersal
 // XP2 test 0x2600590 AdjustPlayerHealingFromDispersal::AdjustPlayerHealingFromDispersal
 
-// XP2 test 0x2438300 AdjustSettledForeignContinentUnitClass::~AdjustSettledForeignContinentUnitClass
 // XP2 test 0x260c7c0 AdjustSettledForeignContinentUnitClass::AdjustSettledForeignContinentUnitClass
 
-// XP2 test 0x24385d0 AdjustUnitIgnoreStrategicResourceLevied::~AdjustUnitIgnoreStrategicResourceLevied
 // XP2 test 0x26138a0 AdjustUnitIgnoreStrategicResourceLevied::AdjustUnitIgnoreStrategicResourceLevied
 
-// XP2 test 0x24365a0 AdjustUnitPillageDistrictModifier::~AdjustUnitPillageDistrictModifier
-// XP2 test 0x24365d0 AdjustUnitPillageDistrictModifier::~AdjustUnitPillageDistrictModifier
 // XP2 test 0x2595e00 AdjustUnitPillageDistrictModifier::AdjustUnitPillageDistrictModifier
 
-// XP2 test 0x24365f0 AdjustUnitPillageImprovementModifier::~AdjustUnitPillageImprovementModifier
 // XP2 test 0x2596360 AdjustUnitPillageImprovementModifier::AdjustUnitPillageImprovementModifier
 
-// XP2 test 0x2438b00 FoundForeignContinentCityTradeRouteCapacity::~FoundForeignContinentCityTradeRouteCapacity
 // XP2 test 0x261da60 FoundForeignContinentCityTradeRouteCapacity::FoundForeignContinentCityTradeRouteCapacity
 
-// XP2 test 0x2438b20 GoldenAgeTradeRouteCapacity::~GoldenAgeTradeRouteCapacity
 // XP2 test 0x261dfc0 GoldenAgeTradeRouteCapacity::GoldenAgeTradeRouteCapacity
 
-// XP2 test 0x2434430 GrantCombatAdjacency::~GrantCombatAdjacency
 // XP2 test 0x24e4460 GrantCombatAdjacency::GrantCombatAdjacency
 
-// XP2 test 0x2438b80 GrantInfluenceTokenLevyMilitary::~GrantInfluenceTokenLevyMilitary
 // XP2 test 0x261efc0 GrantInfluenceTokenLevyMilitary::GrantInfluenceTokenLevyMilitary

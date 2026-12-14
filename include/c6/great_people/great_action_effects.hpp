@@ -18,6 +18,7 @@ struct CityStateAction {
     influence::EnvoyOrders& orders;
 };
 
+// Linux XP2 RVA 0x2433b40
 struct BecomeCitySuzerain {
     bool remove_others = false;
     bool Initialize(bool remove = false);
@@ -28,12 +29,11 @@ struct BecomeCitySuzerain {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433b40
-    void Destruct();
     // XP2 declaration 0x24d14d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24344b0
 struct GrantFreeEnvoysHere {
     std::int32_t amount = 0;
     bool Initialize(std::int32_t amount_q8 = 0);
@@ -44,12 +44,11 @@ struct GrantFreeEnvoysHere {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24344b0
-    void Destruct();
     // XP2 declaration 0x24e5ad0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434920 0x2434950
 struct GrantUnitByClassAndApplyAbility {
     std::int32_t promotion_class = -1;
     modifiers::ModifierSystem* system = nullptr;
@@ -64,9 +63,6 @@ struct GrantUnitByClassAndApplyAbility {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434920
-    // XP2 declaration 0x2434950
-    void Destruct();
     // XP2 declaration 0x24effa0
     static void Construct();
 };
@@ -78,6 +74,7 @@ struct DistrictGrant {
     std::function<void(std::int32_t, ActionUnit*)> unit_constructed;
 };
 
+// Linux XP2 RVA 0x2434990
 struct GrantUnitInEachDistrict {
     std::int32_t unit_type = -1;
     bool ignore_defensible = true, unique_override = false;
@@ -89,12 +86,11 @@ struct GrantUnitInEachDistrict {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434990
-    void Destruct();
     // XP2 declaration 0x24f0a70
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434e60 0x2434e90
 struct UnitTransferCityAsGiftAndApplyModifier {
     using Transfer = std::function<ActionCity*(ActionCity&, std::int32_t, std::uint32_t)>;
     modifiers::ModifierSystem* system = nullptr;
@@ -107,9 +103,6 @@ struct UnitTransferCityAsGiftAndApplyModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434e60
-    // XP2 declaration 0x2434e90
-    void Destruct();
     // XP2 declaration 0x24fbfd0
     static void Construct();
 };

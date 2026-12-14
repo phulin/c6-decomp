@@ -124,19 +124,6 @@ bool DiplomacyAgendaTurtler::Remove(const GameEffects::PlayerReference & object,
     xp2::unimplemented(0x23dc160);
 }
 
-// XP2 pending 0x2438a20
-DiplomacyAgendaTurtler::~DiplomacyAgendaTurtler() {
-    /* XP2 assembly
-    0x2438a20: push   rbx
-    0x2438a21: mov    rbx,rdi
-    0x2438a24: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2438a29: mov    rdi,rbx
-    0x2438a2c: pop    rbx
-    0x2438a2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2438a20);
-}
-
 // XP2 pending 0x2438a40
 const char * DiplomacyAgendaTurtler::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

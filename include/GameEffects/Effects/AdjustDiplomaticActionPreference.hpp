@@ -6,6 +6,7 @@
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2431810 0x2431840
 class AdjustDiplomaticActionPreference : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
@@ -16,9 +17,6 @@ public:
     virtual bool Apply(GameEffects::PlayerReference player);
     // XP2 declaration 0x234a050
     virtual bool Remove(GameEffects::PlayerReference player);
-    // XP2 declaration 0x2431810
-    // XP2 declaration 0x2431840
-    virtual ~AdjustDiplomaticActionPreference();
     // XP2 declaration 0x24808b0
     static void Construct();
 private:

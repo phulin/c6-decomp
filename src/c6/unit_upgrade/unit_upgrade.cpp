@@ -641,19 +641,6 @@ void AdjustPlayerUnitUpgradeResourceCostDiscount::GetTypeInfo(GameEffects::TypeI
         .DefaultValue(nullptr);
 }
 
-// XP2 pending 0x2438180
-void AdjustPlayerUnitUpgradeResourceCostDiscount::Destruct() {
-    /* XP2 assembly
-    0x2438180: push   rbx
-    0x2438181: mov    rbx,rdi
-    0x2438184: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438189: mov    rdi,rbx
-    0x243818c: pop    rbx
-    0x243818d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438180);
-}
-
 // XP2 pending 0x2608740
 void AdjustPlayerUnitUpgradeResourceCostDiscount::Construct() {
     /* XP2 assembly

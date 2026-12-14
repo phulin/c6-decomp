@@ -375,27 +375,6 @@ bool AdjustCivicBoost::GetMetaDataValue(const std::string & fieldName, GameEffec
     ::xp2::unimplemented(0x2349ba0);
 }
 
-// XP2 pending 0x2431790
-// XP2 pending 0x24317b0
-void AdjustCivicBoost::Destruct() {
-    /* XP2 assembly
-    0x2431790: mov    rax,QWORD PTR [rip+0x16d6001]        # 3b07798 <vtable for GameEffects::Effects::AdjustCivicBoost+0xcb480>
-    0x2431797: add    rax,0x10
-    0x243179b: mov    QWORD PTR [rdi],rax
-    0x243179e: add    rdi,0x8
-    0x24317a2: jmp    1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    */
-    /* XP2 assembly
-    0x24317b0: push   rbx
-    0x24317b1: mov    rbx,rdi
-    0x24317b4: call   1fb64e0 <GameEffects::Effects::AdjustCivicBoost::~AdjustCivicBoost()@plt>
-    0x24317b9: mov    rdi,rbx
-    0x24317bc: pop    rbx
-    0x24317bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431790);
-}
-
 // XP2 pending 0x247f840
 void AdjustCivicBoost::Construct() {
     /* XP2 assembly
@@ -423,19 +402,6 @@ const char* AdjustFreeCivicBoostWonderEra::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x234c6f0
 void AdjustFreeCivicBoostWonderEra::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431ce0
-void AdjustFreeCivicBoostWonderEra::Destruct() {
-    /* XP2 assembly
-    0x2431ce0: push   rbx
-    0x2431ce1: mov    rbx,rdi
-    0x2431ce4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431ce9: mov    rdi,rbx
-    0x2431cec: pop    rbx
-    0x2431ced: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431ce0);
-}
-
 // XP2 pending 0x248b520
 void AdjustFreeCivicBoostWonderEra::Construct() {
     /* XP2 assembly
@@ -460,19 +426,6 @@ const char* AdjustFreeTechBoostWonderEra::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x234c8d0
 void AdjustFreeTechBoostWonderEra::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431d20
-void AdjustFreeTechBoostWonderEra::Destruct() {
-    /* XP2 assembly
-    0x2431d20: push   rbx
-    0x2431d21: mov    rbx,rdi
-    0x2431d24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431d29: mov    rdi,rbx
-    0x2431d2c: pop    rbx
-    0x2431d2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431d20);
-}
 
 // XP2 pending 0x248bfe0
 void AdjustFreeTechBoostWonderEra::Construct() {
@@ -525,27 +478,6 @@ bool AdjustTechnologyBoost::GetMetaDataValue(const std::string & fieldName, Game
     ::xp2::unimplemented(0x23547c0);
 }
 
-// XP2 pending 0x2432a30
-// XP2 pending 0x2432a50
-void AdjustTechnologyBoost::Destruct() {
-    /* XP2 assembly
-    0x2432a30: mov    rax,QWORD PTR [rip+0x16e04b9]        # 3b12ef0 <vtable for GameEffects::Effects::AdjustTechnologyBoost+0xd18e8>
-    0x2432a37: add    rax,0x10
-    0x2432a3b: mov    QWORD PTR [rdi],rax
-    0x2432a3e: add    rdi,0x8
-    0x2432a42: jmp    1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    */
-    /* XP2 assembly
-    0x2432a50: push   rbx
-    0x2432a51: mov    rbx,rdi
-    0x2432a54: call   1e48420 <GameEffects::Effects::AdjustTechnologyBoost::~AdjustTechnologyBoost()@plt>
-    0x2432a59: mov    rdi,rbx
-    0x2432a5c: pop    rbx
-    0x2432a5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432a30);
-}
-
 // XP2 pending 0x24acf60
 void AdjustTechnologyBoost::Construct() {
     /* XP2 assembly
@@ -573,19 +505,6 @@ const char* GrantAllTechnologyBoostByEra::GetTypeName() { return "EFFECT_GRANT_A
 // Linux XP2 RVA 0x2369ad0
 void GrantAllTechnologyBoostByEra::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434370
-void GrantAllTechnologyBoostByEra::Destruct() {
-    /* XP2 assembly
-    0x2434370: push   rbx
-    0x2434371: mov    rbx,rdi
-    0x2434374: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434379: mov    rdi,rbx
-    0x243437c: pop    rbx
-    0x243437d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434370);
-}
-
 // XP2 pending 0x24e2460
 void GrantAllTechnologyBoostByEra::Construct() {
     /* XP2 assembly
@@ -610,19 +529,6 @@ const char* GrantBoostWithGreatPerson::GetTypeName() { return "EFFECT_GRANT_BOOS
 
 // Linux XP2 RVA 0x23adfa0
 void GrantBoostWithGreatPerson::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436d10
-void GrantBoostWithGreatPerson::Destruct() {
-    /* XP2 assembly
-    0x2436d10: push   rbx
-    0x2436d11: mov    rbx,rdi
-    0x2436d14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436d19: mov    rdi,rbx
-    0x2436d1c: pop    rbx
-    0x2436d1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436d10);
-}
 
 // XP2 pending 0x25a09b0
 void GrantBoostWithGreatPerson::Construct() {
@@ -649,19 +555,6 @@ const char* GrantPlayerRandomCivic::GetTypeName() { return "EFFECT_GRANT_PLAYER_
 // Linux XP2 RVA 0x236bce0
 void GrantPlayerRandomCivic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24346b0
-void GrantPlayerRandomCivic::Destruct() {
-    /* XP2 assembly
-    0x24346b0: push   rbx
-    0x24346b1: mov    rbx,rdi
-    0x24346b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24346b9: mov    rdi,rbx
-    0x24346bc: pop    rbx
-    0x24346bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24346b0);
-}
-
 // XP2 pending 0x24ea1d0
 void GrantPlayerRandomCivic::Construct() {
     /* XP2 assembly
@@ -686,19 +579,6 @@ const char* GrantPlayerRandomTechnology::GetTypeName() { return "EFFECT_GRANT_PL
 
 // Linux XP2 RVA 0x236bdd0
 void GrantPlayerRandomTechnology::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24346d0
-void GrantPlayerRandomTechnology::Destruct() {
-    /* XP2 assembly
-    0x24346d0: push   rbx
-    0x24346d1: mov    rbx,rdi
-    0x24346d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24346d9: mov    rdi,rbx
-    0x24346dc: pop    rbx
-    0x24346dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24346d0);
-}
 
 // XP2 pending 0x24ea730
 void GrantPlayerRandomTechnology::Construct() {
@@ -768,18 +648,6 @@ void GrantPlayerSpecificTechBoostGreatPerson::Construct() {
     ::xp2::unimplemented(0x24eb1f0);
 }
 
-// XP2 pending 0x24eb240
-void GrantPlayerSpecificTechBoostGreatPerson::Destruct() {
-    /* XP2 assembly
-    0x24eb240: mov    rax,QWORD PTR [rip+0x16261c1]        # 3b11408 <vtable for GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson+0xc87c0>
-    0x24eb247: add    rax,0x10
-    0x24eb24b: mov    QWORD PTR [rdi],rax
-    0x24eb24e: add    rdi,0x8
-    0x24eb252: jmp    1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    */
-    ::xp2::unimplemented(0x24eb240);
-}
-
 } // namespace c6::research_effects
 
 namespace c6::research_effects {
@@ -789,19 +657,6 @@ const char* GrantPlayerSpecificTechnology::GetTypeName() { return "EFFECT_GRANT_
 
 // Linux XP2 RVA 0x236c200
 void GrantPlayerSpecificTechnology::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434710
-void GrantPlayerSpecificTechnology::Destruct() {
-    /* XP2 assembly
-    0x2434710: push   rbx
-    0x2434711: mov    rbx,rdi
-    0x2434714: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434719: mov    rdi,rbx
-    0x243471c: pop    rbx
-    0x243471d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434710);
-}
 
 // XP2 pending 0x24eb770
 void GrantPlayerSpecificTechnology::Construct() {
@@ -840,19 +695,6 @@ void GrantRandomCivicBoostByEra::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x24347e0
-void GrantRandomCivicBoostByEra::Destruct() {
-    /* XP2 assembly
-    0x24347e0: push   rbx
-    0x24347e1: mov    rbx,rdi
-    0x24347e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24347e9: mov    rdi,rbx
-    0x24347ec: pop    rbx
-    0x24347ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24347e0);
-}
-
 // XP2 pending 0x24ed460
 void GrantRandomCivicBoostByEra::Construct() {
     /* XP2 assembly
@@ -877,19 +719,6 @@ const char* GrantRandomCivicBoostsOnNewEra::GetTypeName() { return "EFFECT_GRANT
 
 // Linux XP2 RVA 0x236cb20
 void GrantRandomCivicBoostsOnNewEra::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434800
-void GrantRandomCivicBoostsOnNewEra::Destruct() {
-    /* XP2 assembly
-    0x2434800: push   rbx
-    0x2434801: mov    rbx,rdi
-    0x2434804: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434809: mov    rdi,rbx
-    0x243480c: pop    rbx
-    0x243480d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434800);
-}
 
 // XP2 pending 0x24ed9c0
 void GrantRandomCivicBoostsOnNewEra::Construct() {
@@ -928,19 +757,6 @@ void GrantRandomTechnologyBoostByEra::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x2434820
-void GrantRandomTechnologyBoostByEra::Destruct() {
-    /* XP2 assembly
-    0x2434820: push   rbx
-    0x2434821: mov    rbx,rdi
-    0x2434824: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434829: mov    rdi,rbx
-    0x243482c: pop    rbx
-    0x243482d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434820);
-}
-
 // XP2 pending 0x24edf20
 void GrantRandomTechnologyBoostByEra::Construct() {
     /* XP2 assembly
@@ -965,19 +781,6 @@ const char* GrantRandomTechnologyBoostsOnNewEra::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x236ce20
 void GrantRandomTechnologyBoostsOnNewEra::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434840
-void GrantRandomTechnologyBoostsOnNewEra::Destruct() {
-    /* XP2 assembly
-    0x2434840: push   rbx
-    0x2434841: mov    rbx,rdi
-    0x2434844: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434849: mov    rdi,rbx
-    0x243484c: pop    rbx
-    0x243484d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434840);
-}
 
 // XP2 pending 0x24ee480
 void GrantRandomTechnologyBoostsOnNewEra::Construct() {

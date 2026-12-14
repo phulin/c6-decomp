@@ -677,14 +677,10 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x2435770 AddDiploCombatModifier::~AddDiploCombatModifier
 // XP2 test 0x2572160 AddDiploCombatModifier::AddDiploCombatModifier
 
-// XP2 test 0x2435790 AddDiploMovementModifier::~AddDiploMovementModifier
 // XP2 test 0x25726c0 AddDiploMovementModifier::AddDiploMovementModifier
 
-// XP2 test 0x2430e70 AddDiploVisibility::~AddDiploVisibility
 // XP2 test 0x2469550 AddDiploVisibility::AddDiploVisibility
 
-// XP2 test 0x24357b0 AddDiploYieldModifier::~AddDiploYieldModifier
 // XP2 test 0x2572c10 AddDiploYieldModifier::AddDiploYieldModifier

@@ -1136,19 +1136,6 @@ void GrantUnitTypeUnlimitedPromotionChoices::GetTypeInfo(GameEffects::TypeInfo& 
         .IsRequired();
 }
 
-// XP2 pending 0x24349f0
-void GrantUnitTypeUnlimitedPromotionChoices::Destruct() {
-    /* XP2 assembly
-    0x24349f0: push   rbx
-    0x24349f1: mov    rbx,rdi
-    0x24349f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24349f9: mov    rdi,rbx
-    0x24349fc: pop    rbx
-    0x24349fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24349f0);
-}
-
 // XP2 pending 0x24f1a90
 void GrantUnitTypeUnlimitedPromotionChoices::Construct() {
     /* XP2 assembly
@@ -1173,19 +1160,6 @@ const char* PlayerUnitsGrantRandomBasePromotion::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x2370e60
 void PlayerUnitsGrantRandomBasePromotion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434d10
-void PlayerUnitsGrantRandomBasePromotion::Destruct() {
-    /* XP2 assembly
-    0x2434d10: push   rbx
-    0x2434d11: mov    rbx,rdi
-    0x2434d14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434d19: mov    rdi,rbx
-    0x2434d1c: pop    rbx
-    0x2434d1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434d10);
-}
 
 // XP2 pending 0x24f96c0
 void PlayerUnitsGrantRandomBasePromotion::Construct() {

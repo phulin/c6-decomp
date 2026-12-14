@@ -5,6 +5,5 @@
 // XP2 test 0x2364900 DiplomacyAgendaPerpetuallyOnGuard::Remove
 // XP2 test 0x2364910 DiplomacyAgendaPerpetuallyOnGuard::SupportsRemove
 // XP2 test 0x2364920 DiplomacyAgendaPerpetuallyOnGuard::PushTextArguments
-// XP2 test 0x2433f50 DiplomacyAgendaPerpetuallyOnGuard::~DiplomacyAgendaPerpetuallyOnGuard
 // XP2 test 0x2433f70 DiplomacyAgendaPerpetuallyOnGuard::GetEffectNameTextKey
 // XP2 test 0x24da200 DiplomacyAgendaPerpetuallyOnGuard::DiplomacyAgendaPerpetuallyOnGuard

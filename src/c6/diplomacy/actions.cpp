@@ -538,19 +538,6 @@ const char* AddDiploActionOverride::GetTypeName() { return "EFFECT_ADD_DIPLOMATI
 // Linux XP2 RVA 0x23a0a00
 void AddDiploActionOverride::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435750
-void AddDiploActionOverride::Destruct() {
-    /* XP2 assembly
-    0x2435750: push   rbx
-    0x2435751: mov    rbx,rdi
-    0x2435754: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435759: mov    rdi,rbx
-    0x243575c: pop    rbx
-    0x243575d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435750);
-}
-
 // XP2 pending 0x2571c00
 void AddDiploActionOverride::Construct() {
     /* XP2 assembly
@@ -576,19 +563,6 @@ const char* AdjustBannedDiplomaticActions::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23cde40
 void AdjustBannedDiplomaticActions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24374b0
-void AdjustBannedDiplomaticActions::Destruct() {
-    /* XP2 assembly
-    0x24374b0: push   rbx
-    0x24374b1: mov    rbx,rdi
-    0x24374b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24374b9: mov    rdi,rbx
-    0x24374bc: pop    rbx
-    0x24374bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24374b0);
-}
-
 // XP2 pending 0x25e69b0
 void AdjustBannedDiplomaticActions::Construct() {
     /* XP2 assembly
@@ -613,19 +587,6 @@ const char* AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeName() { r
 
 // Linux XP2 RVA 0x23cdf80
 void AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24374d0
-void AdjustBannedDiplomaticActionsSpecificCivilization::Destruct() {
-    /* XP2 assembly
-    0x24374d0: push   rbx
-    0x24374d1: mov    rbx,rdi
-    0x24374d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24374d9: mov    rdi,rbx
-    0x24374dc: pop    rbx
-    0x24374dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24374d0);
-}
 
 // XP2 pending 0x25e6f10
 void AdjustBannedDiplomaticActionsSpecificCivilization::Construct() {

@@ -400,19 +400,6 @@ const char* CityLevyUnitsInTerritory::GetTypeName() { return "EFFECT_CITY_LEVY_U
 // Linux XP2 RVA 0x235eed0
 void CityLevyUnitsInTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433be0
-void CityLevyUnitsInTerritory::Destruct() {
-    /* XP2 assembly
-    0x2433be0: push   rbx
-    0x2433be1: mov    rbx,rdi
-    0x2433be4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433be9: mov    rdi,rbx
-    0x2433bec: pop    rbx
-    0x2433bed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433be0);
-}
-
 // XP2 pending 0x24d2a70
 void CityLevyUnitsInTerritory::Construct() {
     /* XP2 assembly

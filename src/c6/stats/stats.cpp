@@ -1680,19 +1680,6 @@ const char* AdjustPlayerScienceVPPerTurn::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x23d4c70
 void AdjustPlayerScienceVPPerTurn::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437fe0
-void AdjustPlayerScienceVPPerTurn::Destruct() {
-    /* XP2 assembly
-    0x2437fe0: push   rbx
-    0x2437fe1: mov    rbx,rdi
-    0x2437fe4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437fe9: mov    rdi,rbx
-    0x2437fec: pop    rbx
-    0x2437fed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437fe0);
-}
-
 // XP2 pending 0x2604150
 void AdjustPlayerScienceVPPerTurn::Construct() {
     /* XP2 assembly

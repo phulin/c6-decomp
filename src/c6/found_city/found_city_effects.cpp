@@ -240,19 +240,6 @@ const char* AdjustBorderExpansion::GetTypeName() { return "EFFECT_ADJUST_CITY_CU
 // Linux XP2 RVA 0x2344dd0
 void AdjustBorderExpansion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431010
-void AdjustBorderExpansion::Destruct() {
-    /* XP2 assembly
-    0x2431010: push   rbx
-    0x2431011: mov    rbx,rdi
-    0x2431014: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431019: mov    rdi,rbx
-    0x243101c: pop    rbx
-    0x243101d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431010);
-}
-
 // XP2 pending 0x246db30
 void AdjustBorderExpansion::Construct() {
     /* XP2 assembly
@@ -278,19 +265,6 @@ const char* AdjustCityReligionOnCapture::GetTypeName() { return "EFFECT_ADJUST_C
 // Linux XP2 RVA 0x2347a70
 void AdjustCityReligionOnCapture::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431480
-void AdjustCityReligionOnCapture::Destruct() {
-    /* XP2 assembly
-    0x2431480: push   rbx
-    0x2431481: mov    rbx,rdi
-    0x2431484: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431489: mov    rdi,rbx
-    0x243148c: pop    rbx
-    0x243148d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431480);
-}
-
 // XP2 pending 0x2478490
 void AdjustCityReligionOnCapture::Construct() {
     /* XP2 assembly
@@ -315,19 +289,6 @@ const char* AdjustDisableSettling::GetTypeName() { return "EFFECT_ADJUST_DISABLE
 
 // Linux XP2 RVA 0x23a4940
 void AdjustDisableSettling::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435dc0
-void AdjustDisableSettling::Destruct() {
-    /* XP2 assembly
-    0x2435dc0: push   rbx
-    0x2435dc1: mov    rbx,rdi
-    0x2435dc4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435dc9: mov    rdi,rbx
-    0x2435dcc: pop    rbx
-    0x2435dcd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435dc0);
-}
 
 // XP2 pending 0x2581930
 void AdjustDisableSettling::Construct() {
@@ -366,34 +327,6 @@ void AdjustPlotYield::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x24327a0
-// XP2 pending 0x24327d0
-void AdjustPlotYield::Destruct() {
-    /* XP2 assembly
-    0x24327a0: push   rbx
-    0x24327a1: mov    rbx,rdi
-    0x24327a4: mov    rax,QWORD PTR [rip+0x16e14e5]        # 3b13c90 <vtable for GameEffects::Effects::AdjustPlotYield+0xd3108>
-    0x24327ab: add    rax,0x10
-    0x24327af: mov    QWORD PTR [rbx],rax
-    0x24327b2: lea    rdi,[rbx+0x20]
-    0x24327b6: call   1f7c940 <std::__1::__vector_base<GameCore::YieldTypes, std::__1::allocator<GameCore::YieldTypes> >::~__vector_base()@plt>
-    0x24327bb: lea    rdi,[rbx+0x8]
-    0x24327bf: call   1f5db40 <std::__1::__vector_base<int, std::__1::allocator<int> >::~__vector_base()@plt>
-    0x24327c4: mov    rdi,rbx
-    0x24327c7: pop    rbx
-    0x24327c8: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24327d0: push   rbx
-    0x24327d1: mov    rbx,rdi
-    0x24327d4: call   1e35600 <GameEffects::Effects::AdjustPlotYield::~AdjustPlotYield()@plt>
-    0x24327d9: mov    rdi,rbx
-    0x24327dc: pop    rbx
-    0x24327dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24327a0);
-}
-
 // XP2 pending 0x24a7110
 void AdjustPlotYield::Construct() {
     /* XP2 assembly
@@ -423,19 +356,6 @@ const char* GrantPlot::GetTypeName() { return "EFFECT_GRANT_PLOT"; }
 // Linux XP2 RVA 0x236c550
 void GrantPlot::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434750
-void GrantPlot::Destruct() {
-    /* XP2 assembly
-    0x2434750: push   rbx
-    0x2434751: mov    rbx,rdi
-    0x2434754: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434759: mov    rdi,rbx
-    0x243475c: pop    rbx
-    0x243475d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434750);
-}
-
 // XP2 pending 0x24ec210
 void GrantPlot::Construct() {
     /* XP2 assembly
@@ -460,19 +380,6 @@ const char* NoCultureBorderExpansion::GetTypeName() { return "EFFECT_ADJUST_CITY
 
 // Linux XP2 RVA 0x23dd470
 void NoCultureBorderExpansion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438be0
-void NoCultureBorderExpansion::Destruct() {
-    /* XP2 assembly
-    0x2438be0: push   rbx
-    0x2438be1: mov    rbx,rdi
-    0x2438be4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438be9: mov    rdi,rbx
-    0x2438bec: pop    rbx
-    0x2438bed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438be0);
-}
 
 // XP2 pending 0x2620160
 void NoCultureBorderExpansion::Construct() {

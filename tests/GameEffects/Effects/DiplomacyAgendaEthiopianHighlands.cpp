@@ -7,5 +7,4 @@
 // XP2 test 0x235fd90 DiplomacyAgendaEthiopianHighlands::Remove
 // XP2 test 0x235fdb0 DiplomacyAgendaEthiopianHighlands::SupportsRemove
 // XP2 test 0x235fdc0 DiplomacyAgendaEthiopianHighlands::PushTextArguments
-// XP2 test 0x2433c40 DiplomacyAgendaEthiopianHighlands::~DiplomacyAgendaEthiopianHighlands
 // XP2 test 0x24d3f40 DiplomacyAgendaEthiopianHighlands::DiplomacyAgendaEthiopianHighlands

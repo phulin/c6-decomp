@@ -627,10 +627,6 @@ int main() {
     }
 }
 
-
-
-// XP2 test 0x2438440 AdjustUnitAdvancedCoastalRaid::~AdjustUnitAdvancedCoastalRaid
 // XP2 test 0x260fd80 AdjustUnitAdvancedCoastalRaid::AdjustUnitAdvancedCoastalRaid
 
-// XP2 test 0x2433600 AdjustUnitRaiding::~AdjustUnitRaiding
 // XP2 test 0x24c7010 AdjustUnitRaiding::AdjustUnitRaiding

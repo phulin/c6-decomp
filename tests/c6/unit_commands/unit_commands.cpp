@@ -830,7 +830,6 @@ int main() {
 
 // XP2 test 0x2d80040 DisperseClan::GetCommandHelpText
 
-
 // XP2 test 0x2d8f910 Promote::Register
 // XP2 test 0x2d8f990 Promote::Create
 // XP2 test 0x2d90210 ClassParameters::~ClassParameters
@@ -840,14 +839,11 @@ int main() {
 // XP2 test 0x2140310 Request::Request
 // XP2 test 0x21403b0 Request::Request
 
-
 // XP2 test 0x2d92060 Wake::Register
 // XP2 test 0x2d920e0 Wake::Create
-
 
 // XP2 test 0x2d7be40 Manager::CreateComponent
 // XP2 test 0x2d7beb0 Manager::Manager
 // XP2 test 0x2d7c030 Manager::~Manager
 
-// XP2 test 0x2433570 AdjustUnitPromoteNoFinishMoves::~AdjustUnitPromoteNoFinishMoves
 // XP2 test 0x24c5f50 AdjustUnitPromoteNoFinishMoves::AdjustUnitPromoteNoFinishMoves

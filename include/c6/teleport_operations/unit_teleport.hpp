@@ -9,6 +9,7 @@ namespace GameEffects { class TypeInfo; }
 
 namespace c6::teleport_operations {
 
+// Linux XP2 RVA 0x2434e40
 struct UnitTeleport final : modifiers::UnitEffect {
     using Resolve = std::function<ops::Manager*(const Unit&)>;
     using UnitEffect::Apply;
@@ -33,9 +34,6 @@ struct UnitTeleport final : modifiers::UnitEffect {
         void operator()(const Map::Plot*);
     };
 
-public:
-    // XP2 declaration 0x2434e40
-    void Destruct();
 };
 
 } // namespace c6::teleport_operations

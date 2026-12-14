@@ -331,12 +331,6 @@ int main() {
     requests();
 }
 
-
-
-
-// XP2 test 0x2435ed0 AdjustInquisitionStartCharges::~AdjustInquisitionStartCharges
 // XP2 test 0x2583fd0 AdjustInquisitionStartCharges::AdjustInquisitionStartCharges
 
-// XP2 test 0x2432d40 AdjustUnitConvertsBarbarians::~AdjustUnitConvertsBarbarians
-// XP2 test 0x2432d70 AdjustUnitConvertsBarbarians::~AdjustUnitConvertsBarbarians
 // XP2 test 0x24b4710 AdjustUnitConvertsBarbarians::AdjustUnitConvertsBarbarians

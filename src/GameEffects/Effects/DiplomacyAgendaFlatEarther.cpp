@@ -215,19 +215,6 @@ bool DiplomacyAgendaFlatEarther::Remove(const GameEffects::PlayerReference & obj
     xp2::unimplemented(0x23da8b0);
 }
 
-// XP2 pending 0x2438900
-DiplomacyAgendaFlatEarther::~DiplomacyAgendaFlatEarther() {
-    /* XP2 assembly
-    0x2438900: push   rbx
-    0x2438901: mov    rbx,rdi
-    0x2438904: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2438909: mov    rdi,rbx
-    0x243890c: pop    rbx
-    0x243890d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2438900);
-}
-
 // XP2 pending 0x2438920
 const char * DiplomacyAgendaFlatEarther::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

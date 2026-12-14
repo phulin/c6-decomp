@@ -516,27 +516,16 @@ int main() {
     dissent_command();
 }
 
-
-
-
-
-// XP2 test 0x2437430 AdjustAnyoneCondemnsFavor::~AdjustAnyoneCondemnsFavor
 // XP2 test 0x25e5430 AdjustAnyoneCondemnsFavor::AdjustAnyoneCondemnsFavor
 
-// XP2 test 0x2435b90 AdjustCityReligionIgnoreCombat::~AdjustCityReligionIgnoreCombat
 // XP2 test 0x257c2d0 AdjustCityReligionIgnoreCombat::AdjustCityReligionIgnoreCombat
 
-// XP2 test 0x2435bf0 AdjustCityReligiousCombatBonus::~AdjustCityReligiousCombatBonus
 // XP2 test 0x257d2f0 AdjustCityReligiousCombatBonus::AdjustCityReligiousCombatBonus
 
-// XP2 test 0x2437810 AdjustCondemnProhibited::~AdjustCondemnProhibited
 // XP2 test 0x25efaa0 AdjustCondemnProhibited::AdjustCondemnProhibited
 
-// XP2 test 0x24328e0 AdjustReligiousCombatLoss::~AdjustReligiousCombatLoss
 // XP2 test 0x24a99a0 AdjustReligiousCombatLoss::AdjustReligiousCombatLoss
 
-// XP2 test 0x2436520 AdjustUnitDirectLoyaltyDamage::~AdjustUnitDirectLoyaltyDamage
 // XP2 test 0x2594880 AdjustUnitDirectLoyaltyDamage::AdjustUnitDirectLoyaltyDamage
 
-// XP2 test 0x24386c0 AdjustUnitsReligiousStrengthByRelionType::~AdjustUnitsReligiousStrengthByRelionType
 // XP2 test 0x2615900 AdjustUnitsReligiousStrengthByRelionType::AdjustUnitsReligiousStrengthByRelionType

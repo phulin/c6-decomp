@@ -125,6 +125,7 @@ struct PlayerEvents {
     void OnGreatPersonCreated(const Id* owner) const;
 };
 
+// Linux XP2 RVA 0x2431c50
 struct AdjustFlatBonus {
     Id amount = 0;
     Hash bonus = 0;
@@ -135,12 +136,11 @@ struct AdjustFlatBonus {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431c50
-    void Destruct();
     // XP2 declaration 0x2489fa0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431fe0
 struct AdjustPlayerCityTiles {
     Id amount = 0;
     bool Initialize(const BonusArguments& args);
@@ -150,12 +150,11 @@ struct AdjustPlayerCityTiles {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431fe0
-    void Destruct();
     // XP2 declaration 0x24936c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24365a0 0x24365d0
 struct AdjustUnitPillageDistrictModifier {
     std::shared_ptr<const void> context{};
     Id amount = 0;
@@ -166,13 +165,11 @@ struct AdjustUnitPillageDistrictModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24365a0
-    // XP2 declaration 0x24365d0
-    void Destruct();
     // XP2 declaration 0x2595e00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24365f0
 struct AdjustUnitPillageImprovementModifier {
     Id amount = 0;
     bool Initialize(const BonusArguments& args);
@@ -182,12 +179,11 @@ struct AdjustUnitPillageImprovementModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24365f0
-    void Destruct();
     // XP2 declaration 0x2596360
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437e80
 struct AdjustPlayerHealingFromDispersal {
     Id amount = 0;
     bool Initialize(const BonusArguments& args);
@@ -197,12 +193,11 @@ struct AdjustPlayerHealingFromDispersal {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437e80
-    void Destruct();
     // XP2 declaration 0x2600590
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438b00
 struct FoundForeignContinentCityTradeRouteCapacity {
     Id amount = 0;
     bool Initialize(const BonusArguments& args);
@@ -213,12 +208,11 @@ struct FoundForeignContinentCityTradeRouteCapacity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438b00
-    void Destruct();
     // XP2 declaration 0x261da60
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438b20
 struct GoldenAgeTradeRouteCapacity {
     Id amount = 0;
     bool Initialize(const BonusArguments& args);
@@ -229,12 +223,11 @@ struct GoldenAgeTradeRouteCapacity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438b20
-    void Destruct();
     // XP2 declaration 0x261dfc0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438b80
 struct GrantInfluenceTokenLevyMilitary {
     Id amount = 0;
     bool Initialize(const BonusArguments& args);
@@ -245,12 +238,11 @@ struct GrantInfluenceTokenLevyMilitary {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438b80
-    void Destruct();
     // XP2 declaration 0x261efc0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437e60
 struct AdjustPlayerGreatPersonFavorModifier {
     Id amount = 0;
     bool Initialize(const BonusArguments& args);
@@ -261,12 +253,11 @@ struct AdjustPlayerGreatPersonFavorModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437e60
-    void Destruct();
     // XP2 declaration 0x2600030
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434430
 struct GrantCombatAdjacency {
     bool enable = false;
     bool Initialize(const BonusArguments& args);
@@ -277,12 +268,11 @@ struct GrantCombatAdjacency {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434430
-    void Destruct();
     // XP2 declaration 0x24e4460
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437830
 struct AdjustDistrictAddNavalUnit {
     Id district = -1;
     bool Initialize(const BonusArguments& args);
@@ -293,12 +283,11 @@ struct AdjustDistrictAddNavalUnit {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437830
-    void Destruct();
     // XP2 declaration 0x25f0000
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438300
 struct AdjustSettledForeignContinentUnitClass {
     Id promotion = -1;
     bool Initialize(const BonusArguments& args);
@@ -309,12 +298,11 @@ struct AdjustSettledForeignContinentUnitClass {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438300
-    void Destruct();
     // XP2 declaration 0x260c7c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437d60
 struct AdjustPlayerCapital {
     Id district = -1, project = -1;
     bool Initialize(const BonusArguments& args);
@@ -324,12 +312,11 @@ struct AdjustPlayerCapital {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437d60
-    void Destruct();
     // XP2 declaration 0x25fd9d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24385d0
 struct AdjustUnitIgnoreStrategicResourceLevied {
     bool ignore = false;
     bool Initialize(const BonusArguments& args);
@@ -339,8 +326,6 @@ struct AdjustUnitIgnoreStrategicResourceLevied {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24385d0
-    void Destruct();
     // XP2 declaration 0x26138a0
     static void Construct();
 };

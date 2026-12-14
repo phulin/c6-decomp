@@ -379,6 +379,7 @@ std::string_view AdjustUnitCombatUnitCapture::GetTypeName() {
 // Linux XP2 RVA 0x23a9030
 bool AdjustUnitCombatUnitCapture::Initialize(const Definition& def) {
     modifiers::ArgumentProcessor args{def, context};
+    modifier_id_ = def->GetId();
     capture_ = args.GetBooleanValue("CanCapture", false);
     type_ = definition_index(args, "UnitType", data_.unit_type);
     return true;
@@ -455,32 +456,6 @@ namespace c6::combat {
 // Linux XP2 RVA 0x23a1a50
 void AdjustAlliancePlayerStrengthModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435870
-// XP2 pending 0x24358a0
-void AdjustAlliancePlayerStrengthModifier::Destruct() {
-    /* XP2 assembly
-    0x2435870: push   rbx
-    0x2435871: mov    rbx,rdi
-    0x2435874: mov    rax,QWORD PTR [rip+0x16e7e6d]        # 3b1d6e8 <vtable for GameEffects::Effects::AdjustAlliancePlayerStrengthModifier+0xcd690>
-    0x243587b: add    rax,0x10
-    0x243587f: mov    QWORD PTR [rbx],rax
-    0x2435882: lea    rdi,[rbx+0x8]
-    0x2435886: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x243588b: mov    rdi,rbx
-    0x243588e: pop    rbx
-    0x243588f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24358a0: push   rbx
-    0x24358a1: mov    rbx,rdi
-    0x24358a4: call   1eb0710 <GameEffects::Effects::AdjustAlliancePlayerStrengthModifier::~AdjustAlliancePlayerStrengthModifier()@plt>
-    0x24358a9: mov    rdi,rbx
-    0x24358ac: pop    rbx
-    0x24358ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435870);
-}
-
 // XP2 pending 0x2574c30
 void AdjustAlliancePlayerStrengthModifier::Construct() {
     /* XP2 assembly
@@ -504,32 +479,6 @@ namespace c6::combat {
 
 // Linux XP2 RVA 0x23a1c50
 void AdjustAttackerStrengthModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24358c0
-// XP2 pending 0x24358f0
-void AdjustAttackerStrengthModifier::Destruct() {
-    /* XP2 assembly
-    0x24358c0: push   rbx
-    0x24358c1: mov    rbx,rdi
-    0x24358c4: mov    rax,QWORD PTR [rip+0x16ddc85]        # 3b13550 <vtable for GameEffects::Effects::AdjustAttackerStrengthModifier+0xc3468>
-    0x24358cb: add    rax,0x10
-    0x24358cf: mov    QWORD PTR [rbx],rax
-    0x24358d2: lea    rdi,[rbx+0x10]
-    0x24358d6: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x24358db: mov    rdi,rbx
-    0x24358de: pop    rbx
-    0x24358df: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24358f0: push   rbx
-    0x24358f1: mov    rbx,rdi
-    0x24358f4: call   1f195c0 <GameEffects::Effects::AdjustAttackerStrengthModifier::~AdjustAttackerStrengthModifier()@plt>
-    0x24358f9: mov    rdi,rbx
-    0x24358fc: pop    rbx
-    0x24358fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24358c0);
-}
 
 // XP2 pending 0x25751a0
 void AdjustAttackerStrengthModifier::Construct() {
@@ -555,32 +504,6 @@ namespace c6::combat {
 
 // Linux XP2 RVA 0x23a4350
 void AdjustDefenderStrengthModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435d10
-// XP2 pending 0x2435d40
-void AdjustDefenderStrengthModifier::Destruct() {
-    /* XP2 assembly
-    0x2435d10: push   rbx
-    0x2435d11: mov    rbx,rdi
-    0x2435d14: mov    rax,QWORD PTR [rip+0x16ea555]        # 3b20270 <vtable for GameEffects::Effects::AdjustDefenderStrengthModifier+0xced08>
-    0x2435d1b: add    rax,0x10
-    0x2435d1f: mov    QWORD PTR [rbx],rax
-    0x2435d22: lea    rdi,[rbx+0x10]
-    0x2435d26: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2435d2b: mov    rdi,rbx
-    0x2435d2e: pop    rbx
-    0x2435d2f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2435d40: push   rbx
-    0x2435d41: mov    rbx,rdi
-    0x2435d44: call   1f28f00 <GameEffects::Effects::AdjustDefenderStrengthModifier::~AdjustDefenderStrengthModifier()@plt>
-    0x2435d49: mov    rdi,rbx
-    0x2435d4c: pop    rbx
-    0x2435d4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435d10);
-}
 
 // XP2 pending 0x25803a0
 void AdjustDefenderStrengthModifier::Construct() {
@@ -609,19 +532,6 @@ const char* AdjustNumUnitsSupported::GetTypeName() { return "EFFECT_ADJUST_NUM_U
 
 // Linux XP2 RVA 0x234de20
 void AdjustNumUnitsSupported::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431f60
-void AdjustNumUnitsSupported::Destruct() {
-    /* XP2 assembly
-    0x2431f60: push   rbx
-    0x2431f61: mov    rbx,rdi
-    0x2431f64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431f69: mov    rdi,rbx
-    0x2431f6c: pop    rbx
-    0x2431f6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431f60);
-}
 
 // XP2 pending 0x2492140
 void AdjustNumUnitsSupported::Construct() {
@@ -682,33 +592,6 @@ bool AdjustPlayerStrengthModifier::GetMetaDataValue(const std::string & fieldNam
     ::xp2::unimplemented(0x2350980);
 }
 
-// XP2 pending 0x24323a0
-// XP2 pending 0x24323d0
-void AdjustPlayerStrengthModifier::Destruct() {
-    /* XP2 assembly
-    0x24323a0: push   rbx
-    0x24323a1: mov    rbx,rdi
-    0x24323a4: mov    rax,QWORD PTR [rip+0x16edbfd]        # 3b1ffa8 <vtable for GameEffects::Effects::AdjustPlayerStrengthModifier+0xe0630>
-    0x24323ab: add    rax,0x10
-    0x24323af: mov    QWORD PTR [rbx],rax
-    0x24323b2: lea    rdi,[rbx+0x28]
-    0x24323b6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x24323bb: add    rbx,0x10
-    0x24323bf: mov    rdi,rbx
-    0x24323c2: pop    rbx
-    0x24323c3: jmp    1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    */
-    /* XP2 assembly
-    0x24323d0: push   rbx
-    0x24323d1: mov    rbx,rdi
-    0x24323d4: call   1f04960 <GameEffects::Effects::AdjustPlayerStrengthModifier::~AdjustPlayerStrengthModifier()@plt>
-    0x24323d9: mov    rdi,rbx
-    0x24323dc: pop    rbx
-    0x24323dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24323a0);
-}
-
 // XP2 pending 0x249cfe0
 void AdjustPlayerStrengthModifier::Construct() {
     /* XP2 assembly
@@ -739,19 +622,6 @@ const char* AdjustUnitAttackRange::GetTypeName() { return "EFFECT_ADJUST_UNIT_AT
 // Linux XP2 RVA 0x23554e0
 void AdjustUnitAttackRange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432bd0
-void AdjustUnitAttackRange::Destruct() {
-    /* XP2 assembly
-    0x2432bd0: push   rbx
-    0x2432bd1: mov    rbx,rdi
-    0x2432bd4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432bd9: mov    rdi,rbx
-    0x2432bdc: pop    rbx
-    0x2432bdd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432bd0);
-}
-
 // XP2 pending 0x24b1140
 void AdjustUnitAttackRange::Construct() {
     /* XP2 assembly
@@ -777,19 +647,6 @@ const char* AdjustUnitBypassWallsPromotionClass::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23d78a0
 void AdjustUnitBypassWallsPromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24384a0
-void AdjustUnitBypassWallsPromotionClass::Destruct() {
-    /* XP2 assembly
-    0x24384a0: push   rbx
-    0x24384a1: mov    rbx,rdi
-    0x24384a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24384a9: mov    rdi,rbx
-    0x24384ac: pop    rbx
-    0x24384ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24384a0);
-}
-
 // XP2 pending 0x2610da0
 void AdjustUnitBypassWallsPromotionClass::Construct() {
     /* XP2 assembly
@@ -811,34 +668,6 @@ namespace c6::combat {
 
 // Linux XP2 RVA 0x23a9020
 void AdjustUnitCombatUnitCapture::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24364b0
-// XP2 pending 0x24364e0
-void AdjustUnitCombatUnitCapture::Destruct() {
-    /* XP2 assembly
-    0x24364b0: push   rbx
-    0x24364b1: mov    rbx,rdi
-    0x24364b4: mov    rax,QWORD PTR [rip+0x16d2ae5]        # 3b08fa0 <vtable for GameEffects::Effects::AdjustUnitCombatUnitCapture+0xb55c8>
-    0x24364bb: add    rax,0x10
-    0x24364bf: mov    QWORD PTR [rbx],rax
-    0x24364c2: lea    rdi,[rbx+0x28]
-    0x24364c6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x24364cb: lea    rdi,[rbx+0x10]
-    0x24364cf: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x24364d4: mov    rdi,rbx
-    0x24364d7: pop    rbx
-    0x24364d8: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24364e0: push   rbx
-    0x24364e1: mov    rbx,rdi
-    0x24364e4: call   1e54ca0 <GameEffects::Effects::AdjustUnitCombatUnitCapture::~AdjustUnitCombatUnitCapture()@plt>
-    0x24364e9: mov    rdi,rbx
-    0x24364ec: pop    rbx
-    0x24364ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24364b0);
-}
 
 // XP2 pending 0x2593db0
 void AdjustUnitCombatUnitCapture::Construct() {
@@ -869,19 +698,6 @@ const char* AdjustUnitEnableWallAttackPromotionClass::GetTypeName() { return "EF
 // Linux XP2 RVA 0x23d7b00
 void AdjustUnitEnableWallAttackPromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438510
-void AdjustUnitEnableWallAttackPromotionClass::Destruct() {
-    /* XP2 assembly
-    0x2438510: push   rbx
-    0x2438511: mov    rbx,rdi
-    0x2438514: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438519: mov    rdi,rbx
-    0x243851c: pop    rbx
-    0x243851d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438510);
-}
-
 // XP2 pending 0x2611860
 void AdjustUnitEnableWallAttackPromotionClass::Construct() {
     /* XP2 assembly
@@ -906,19 +722,6 @@ const char* AdjustUnitEnableWallAttackWholeGamePromotionClass::GetTypeName() { r
 
 // Linux XP2 RVA 0x23d7cb0
 void AdjustUnitEnableWallAttackWholeGamePromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438550
-void AdjustUnitEnableWallAttackWholeGamePromotionClass::Destruct() {
-    /* XP2 assembly
-    0x2438550: push   rbx
-    0x2438551: mov    rbx,rdi
-    0x2438554: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438559: mov    rdi,rbx
-    0x243855c: pop    rbx
-    0x243855d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438550);
-}
 
 // XP2 pending 0x2612320
 void AdjustUnitEnableWallAttackWholeGamePromotionClass::Construct() {
@@ -966,27 +769,6 @@ bool AdjustUnitPostCombatYield::GetMetaDataValue(const std::string & fieldName, 
     0x23d8652: ret
     */
     ::xp2::unimplemented(0x23d8650);
-}
-
-// XP2 pending 0x2438660
-// XP2 pending 0x2438680
-void AdjustUnitPostCombatYield::Destruct() {
-    /* XP2 assembly
-    0x2438660: mov    rax,QWORD PTR [rip+0x16d9199]        # 3b11800 <vtable for GameEffects::Effects::AdjustUnitPostCombatYield+0xb3eb8>
-    0x2438667: add    rax,0x10
-    0x243866b: mov    QWORD PTR [rdi],rax
-    0x243866e: add    rdi,0x8
-    0x2438672: jmp    1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    */
-    /* XP2 assembly
-    0x2438680: push   rbx
-    0x2438681: mov    rbx,rdi
-    0x2438684: call   1e0a380 <GameEffects::Effects::AdjustUnitPostCombatYield::~AdjustUnitPostCombatYield()@plt>
-    0x2438689: mov    rdi,rbx
-    0x243868c: pop    rbx
-    0x243868d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438660);
 }
 
 // XP2 pending 0x2614e40

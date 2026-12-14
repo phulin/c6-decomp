@@ -27,6 +27,7 @@ namespace c6::modifiers {
 
 struct BaseEffect {
     Object context{};
+    // Linux XP2 RVA 0x2430a30 0x2431c70
     virtual ~BaseEffect() = default;
     virtual bool Initialize(const Definition&);
     virtual void AttachModifier(Id);
@@ -46,9 +47,6 @@ public:
     // XP2 declaration 0x2327d60
     // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x2430a30
-    // XP2 declaration 0x2431c70
-    void Destruct();
     // XP2 declaration 0x243bc60
     static void Construct();
 };
@@ -57,6 +55,7 @@ Effect BindEffect(const std::shared_ptr<BaseEffect>& effect);
 
 EffectFactory MakeEffectFactory(std::uint32_t type, std::function<std::shared_ptr<BaseEffect>()> make);
 
+// Linux XP2 RVA 0x2430a40
 struct DoNothing final : BaseEffect {
     static std::string_view GetTypeName();
     bool Initialize(const Definition&) override;
@@ -65,8 +64,6 @@ struct DoNothing final : BaseEffect {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430a40
-    void Destruct();
     // XP2 declaration 0x243fdf0
     static void Construct();
 };
@@ -92,6 +89,7 @@ struct AttachmentBindings {
     [[nodiscard]] std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
 };
 
+// Linux XP2 RVA 0x2433b60
 struct BeliefEffect : BaseEffect {
     using Reference = std::pair<Id, std::pair<Id, Id>>;
     bool Apply(const Object&) override;
@@ -100,12 +98,11 @@ struct BeliefEffect : BaseEffect {
     virtual bool Remove(Reference);
 
 public:
-    // XP2 declaration 0x2433b60
-    void Destruct();
     // XP2 declaration 0x246b030
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434260
 struct DistrictEffect : BaseEffect {
     bool Apply(const Object&) override;
     bool Remove(const Object&) override;
@@ -113,12 +110,11 @@ struct DistrictEffect : BaseEffect {
     virtual bool Remove(DistrictWork&);
 
 public:
-    // XP2 declaration 0x2434260
-    void Destruct();
     // XP2 declaration 0x2480e50
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436d00
 struct GovernorEffect : BaseEffect {
     bool Apply(const Object&) override;
     bool Remove(const Object&) override;
@@ -127,12 +123,11 @@ struct GovernorEffect : BaseEffect {
 
 public:
     bool Initialize(const Definition&) override;
-    // XP2 declaration 0x2436d00
-    void Destruct();
     // XP2 declaration 0x25834f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436f10
 struct TradeRouteEffect : BaseEffect {
     bool Apply(const Object&) override;
     bool Remove(const Object&) override;
@@ -141,12 +136,11 @@ struct TradeRouteEffect : BaseEffect {
 
 public:
     bool Initialize(const Definition&) override;
-    // XP2 declaration 0x2436f10
-    void Destruct();
     // XP2 declaration 0x2592790
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24366a0
 struct AllianceEffect : BaseEffect {
     explicit AllianceEffect(initialization::Initializer& game) : game(game) {}
     initialization::Initializer& game;
@@ -156,12 +150,11 @@ struct AllianceEffect : BaseEffect {
     virtual bool Remove(initialization::Player&, initialization::Player&) = 0;
 
 public:
-    // XP2 declaration 0x24366a0
-    void Destruct();
     // XP2 declaration 0x2597930
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433b90
 struct CityEffect : BaseEffect {
     bool Apply(const Object&) override;
     bool Remove(const Object&) override;
@@ -169,12 +162,11 @@ struct CityEffect : BaseEffect {
     virtual bool Remove(found_city::Record&);
 
 public:
-    // XP2 declaration 0x2433b90
-    void Destruct();
     // XP2 declaration 0x2468510
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434e30
 struct UnitEffect : BaseEffect {
     using Unit = initialization::StartingUnit;
     explicit UnitEffect(AttachmentBindings& data) : data_(data) {}
@@ -188,10 +180,9 @@ protected:
 public:
     // XP2 declaration 0x2424860
     static void Construct();
-    // XP2 declaration 0x2434e30
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2432d90
 class AdjustUnitDamage final : public UnitEffect {
 public:
     explicit AdjustUnitDamage(AttachmentBindings&);
@@ -206,10 +197,9 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432d90
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2434d50
 class RestoreUnitMovement final : public UnitEffect {
 public:
     explicit RestoreUnitMovement(AttachmentBindings&);
@@ -224,10 +214,9 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434d50
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x24331a0
 class AdjustUnitIgnoreResourceMaintenance final : public UnitEffect {
 public:
     explicit AdjustUnitIgnoreResourceMaintenance(AttachmentBindings&);
@@ -242,10 +231,9 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24331a0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2433af0 0x2433b20
 class AttachModifierEffect final : public BaseEffect {
 public:
     explicit AttachModifierEffect(AttachmentBindings& data) : data_(data) {}
@@ -262,13 +250,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433af0
-    // XP2 declaration 0x2433b20
-    void Destruct();
     // XP2 declaration 0x24d0d00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438740 0x2438770
 class AttachModifierIfPromotionClassMatches final : public UnitEffect {
 public:
     using UnitEffect::UnitEffect;
@@ -285,13 +271,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438740
-    // XP2 declaration 0x2438770
-    void Destruct();
     // XP2 declaration 0x2616e80
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438790 0x24387c0
 class AttachModifierToMinorCivBonusType final : public BaseEffect {
 public:
     explicit AttachModifierToMinorCivBonusType(AttachmentBindings& data) : data_(data) {}
@@ -307,13 +291,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438790
-    // XP2 declaration 0x24387c0
-    void Destruct();
     // XP2 declaration 0x2617400
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24387e0 0x2438810
 class AttachModifierToPlayerType final : public BaseEffect {
 public:
     explicit AttachModifierToPlayerType(AttachmentBindings& data) : data_(data) {}
@@ -329,9 +311,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24387e0
-    // XP2 declaration 0x2438810
-    void Destruct();
     // XP2 declaration 0x2617980
     static void Construct();
 };

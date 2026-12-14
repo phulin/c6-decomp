@@ -350,108 +350,72 @@ int main() {
     }
 }
 
-// XP2 test 0x2430f90 AdjustAddAmenityPerAdjacentLuxury::~AdjustAddAmenityPerAdjacentLuxury
 // XP2 test 0x246c5b0 AdjustAddAmenityPerAdjacentLuxury::AdjustAddAmenityPerAdjacentLuxury
 
-// XP2 test 0x2431030 AdjustBuildingHousing::~AdjustBuildingHousing
 // XP2 test 0x246e090 AdjustBuildingHousing::AdjustBuildingHousing
 
-// XP2 test 0x2431100 AdjustCitiesFreshWaterBonus::~AdjustCitiesFreshWaterBonus
 // XP2 test 0x246fc40 AdjustCitiesFreshWaterBonus::AdjustCitiesFreshWaterBonus
 
-// XP2 test 0x2431190 AdjustCityAmenitiesFromCityStates::~AdjustCityAmenitiesFromCityStates
 // XP2 test 0x2470c80 AdjustCityAmenitiesFromCityStates::AdjustCityAmenitiesFromCityStates
 
-// XP2 test 0x24311b0 AdjustCityAmenitiesFromGreatPeople::~AdjustCityAmenitiesFromGreatPeople
 // XP2 test 0x24711e0 AdjustCityAmenitiesFromGreatPeople::AdjustCityAmenitiesFromGreatPeople
 
-// XP2 test 0x24311d0 AdjustCityAmenitiesFromReligion::~AdjustCityAmenitiesFromReligion
 // XP2 test 0x2471740 AdjustCityAmenitiesFromReligion::AdjustCityAmenitiesFromReligion
 
-// XP2 test 0x2437590 AdjustCityEntertainment::~AdjustCityEntertainment
 // XP2 test 0x25e8f60 AdjustCityEntertainment::AdjustCityEntertainment
 
-// XP2 test 0x2431260 AdjustCityEntertainmentFromWonderAdjacentNextToLake::~AdjustCityEntertainmentFromWonderAdjacentNextToLake
 // XP2 test 0x2472790 AdjustCityEntertainmentFromWonderAdjacentNextToLake::AdjustCityEntertainmentFromWonderAdjacentNextToLake
 
-// XP2 test 0x2437630 AdjustCityFreePower::~AdjustCityFreePower
 // XP2 test 0x25eaa40 AdjustCityFreePower::AdjustCityFreePower
 
-// XP2 test 0x24312c0 AdjustCityGrowth::~AdjustCityGrowth
 // XP2 test 0x24737b0 AdjustCityGrowth::AdjustCityGrowth
 
-// XP2 test 0x2431300 AdjustCityHappinessYield::~AdjustCityHappinessYield
 // XP2 test 0x24742a0 AdjustCityHappinessYield::AdjustCityHappinessYield
 
-// XP2 test 0x2431320 AdjustCityHousingFromGreatPeople::~AdjustCityHousingFromGreatPeople
 // XP2 test 0x2474800 AdjustCityHousingFromGreatPeople::AdjustCityHousingFromGreatPeople
 
-// XP2 test 0x2431340 AdjustCityHousingFromGreatWorks::~AdjustCityHousingFromGreatWorks
 // XP2 test 0x2474d60 AdjustCityHousingFromGreatWorks::AdjustCityHousingFromGreatWorks
 
-// XP2 test 0x2435ad0 AdjustCityHousingPerDistrict::~AdjustCityHousingPerDistrict
 // XP2 test 0x257a250 AdjustCityHousingPerDistrict::AdjustCityHousingPerDistrict
 
-// XP2 test 0x24376d0 AdjustCityPopulationCreateUnit::~AdjustCityPopulationCreateUnit
 // XP2 test 0x25ec520 AdjustCityPopulationCreateUnit::AdjustCityPopulationCreateUnit
 
-// XP2 test 0x2437730 AdjustCityRequiredPower::~AdjustCityRequiredPower
 // XP2 test 0x25ed500 AdjustCityRequiredPower::AdjustCityRequiredPower
 
-// XP2 test 0x2435c50 AdjustCitySettlerConsumePop::~AdjustCitySettlerConsumePop
 // XP2 test 0x257e310 AdjustCitySettlerConsumePop::AdjustCitySettlerConsumePop
 
-// XP2 test 0x2431880 AdjustDistrictAmenity::~AdjustDistrictAmenity
 // XP2 test 0x24813b0 AdjustDistrictAmenity::AdjustDistrictAmenity
 
-// XP2 test 0x24318c0 AdjustDistrictExtraEntertainment::~AdjustDistrictExtraEntertainment
 // XP2 test 0x2481e70 AdjustDistrictExtraEntertainment::AdjustDistrictExtraEntertainment
 
-// XP2 test 0x24318e0 AdjustDistrictExtraRegionalEntertainment::~AdjustDistrictExtraRegionalEntertainment
 // XP2 test 0x24823d0 AdjustDistrictExtraRegionalEntertainment::AdjustDistrictExtraRegionalEntertainment
 
-// XP2 test 0x2431900 AdjustDistrictExtraRegionalRange::~AdjustDistrictExtraRegionalRange
 // XP2 test 0x2482930 AdjustDistrictExtraRegionalRange::AdjustDistrictExtraRegionalRange
 
-// XP2 test 0x2431940 AdjustDistrictHousing::~AdjustDistrictHousing
 // XP2 test 0x24833f0 AdjustDistrictHousing::AdjustDistrictHousing
 
-// XP2 test 0x2435e70 AdjustExtraStartingPopulationOffHomeContinent::~AdjustExtraStartingPopulationOffHomeContinent
 // XP2 test 0x2582f70 AdjustExtraStartingPopulationOffHomeContinent::AdjustExtraStartingPopulationOffHomeContinent
 
-// XP2 test 0x2435eb0 AdjustImprovementAmenity::~AdjustImprovementAmenity
 // XP2 test 0x2583a70 AdjustImprovementAmenity::AdjustImprovementAmenity
 
-// XP2 test 0x2431ec0 AdjustImprovementHousing::~AdjustImprovementHousing
 // XP2 test 0x2490620 AdjustImprovementHousing::AdjustImprovementHousing
 
-// XP2 test 0x2437b60 AdjustModifiedFreePowerInCity::~AdjustModifiedFreePowerInCity
 // XP2 test 0x25f83f0 AdjustModifiedFreePowerInCity::AdjustModifiedFreePowerInCity
 
-// XP2 test 0x2437ba0 AdjustNaturalWonderAmenity::~AdjustNaturalWonderAmenity
 // XP2 test 0x25f8eb0 AdjustNaturalWonderAmenity::AdjustNaturalWonderAmenity
 
-// XP2 test 0x2431f40 AdjustNoFreshWaterHousing::~AdjustNoFreshWaterHousing
 // XP2 test 0x2491be0 AdjustNoFreshWaterHousing::AdjustNoFreshWaterHousing
 
-// XP2 test 0x24327f0 AdjustPolicyAmenity::~AdjustPolicyAmenity
 // XP2 test 0x24a7960 AdjustPolicyAmenity::AdjustPolicyAmenity
 
-// XP2 test 0x2432810 AdjustPolicyHousing::~AdjustPolicyHousing
 // XP2 test 0x24a7ec0 AdjustPolicyHousing::AdjustPolicyHousing
 
-// XP2 test 0x24381c0 AdjustPopulationAfterConquest::~AdjustPopulationAfterConquest
 // XP2 test 0x2609200 AdjustPopulationAfterConquest::AdjustPopulationAfterConquest
 
-// XP2 test 0x2432830 AdjustPopulationFromPlot::~AdjustPopulationFromPlot
-// XP2 test 0x2432860 AdjustPopulationFromPlot::~AdjustPopulationFromPlot
 // XP2 test 0x24a8420 AdjustPopulationFromPlot::AdjustPopulationFromPlot
 
-// XP2 test 0x2438240 AdjustReligionAmenitiesForMinimumFollowers::~AdjustReligionAmenitiesForMinimumFollowers
 // XP2 test 0x260a780 AdjustReligionAmenitiesForMinimumFollowers::AdjustReligionAmenitiesForMinimumFollowers
 
-// XP2 test 0x2436490 AdjustTraitAmenity::~AdjustTraitAmenity
 // XP2 test 0x2593840 AdjustTraitAmenity::AdjustTraitAmenity
 
-// XP2 test 0x24338a0 AdjustWaterHousing::~AdjustWaterHousing
 // XP2 test 0x24cd100 AdjustWaterHousing::AdjustWaterHousing

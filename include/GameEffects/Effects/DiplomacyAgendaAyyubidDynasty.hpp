@@ -5,6 +5,7 @@
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2433cb0
 class DiplomacyAgendaAyyubidDynasty : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -27,8 +28,6 @@ public:
     virtual bool SupportsRemove() const;
     // XP2 declaration 0x2360ad0
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2433cb0
-    virtual ~DiplomacyAgendaAyyubidDynasty();
 protected:
     // XP2 declaration 0x2433cd0
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;

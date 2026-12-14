@@ -200,6 +200,7 @@ public:
     void HandleLogging(String::Basic sEventType, GameCore::ResourceTypes eResource, int iAmount, GameCore::PlayerTypes ePlayer);
 };
 
+// Linux XP2 RVA 0x2433bc0
 struct CityGrantRandomResourceProduct final : modifiers::BaseEffect {
     explicit CityGrantRandomResourceProduct(Manager& manager) : manager(manager) {}
     Manager& manager;
@@ -214,8 +215,6 @@ struct CityGrantRandomResourceProduct final : modifiers::BaseEffect {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433bc0
-    void Destruct();
     // XP2 declaration 0x24d2510
     static void Construct();
 };

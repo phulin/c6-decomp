@@ -489,9 +489,6 @@ int main() {
 
 // XP2 test 0x2bc1430 Manager::toString
 
-// XP2 test 0x2435f70 AdjustPlayerAllAlliancesProvideSharedVis::~AdjustPlayerAllAlliancesProvideSharedVis
 // XP2 test 0x2585ab0 AdjustPlayerAllAlliancesProvideSharedVis::AdjustPlayerAllAlliancesProvideSharedVis
 
-// XP2 test 0x24366b0 AllianceGrantSharedVis::~AllianceGrantSharedVis
-// XP2 test 0x24366e0 AllianceGrantSharedVis::~AllianceGrantSharedVis
 // XP2 test 0x2597910 AllianceGrantSharedVis::AllianceGrantSharedVis

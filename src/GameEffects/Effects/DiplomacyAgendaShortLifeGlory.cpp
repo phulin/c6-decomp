@@ -305,19 +305,6 @@ void DiplomacyAgendaShortLifeGlory::PushTextArguments(GameEffects::LocalizedStri
     xp2::unimplemented(0x23ac640);
 }
 
-// XP2 pending 0x2436ad0
-DiplomacyAgendaShortLifeGlory::~DiplomacyAgendaShortLifeGlory() {
-    /* XP2 assembly
-    0x2436ad0: push   rbx
-    0x2436ad1: mov    rbx,rdi
-    0x2436ad4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2436ad9: mov    rdi,rbx
-    0x2436adc: pop    rbx
-    0x2436add: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2436ad0);
-}
-
 // XP2 pending 0x259c690
 DiplomacyAgendaShortLifeGlory::DiplomacyAgendaShortLifeGlory() {
     /* XP2 assembly

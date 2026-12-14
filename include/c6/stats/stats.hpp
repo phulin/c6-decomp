@@ -95,6 +95,7 @@ enum class Signal { transfer, damage };
 
 struct Stats;
 
+// Linux XP2 RVA 0x2437fe0
 struct AdjustPlayerScienceVPPerTurn {
     Int amount_q8 = 0;
     bool Initialize(Int value_q8 = 0);
@@ -104,8 +105,6 @@ struct AdjustPlayerScienceVPPerTurn {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437fe0
-    void Destruct();
     // XP2 declaration 0x2604150
     static void Construct();
 };

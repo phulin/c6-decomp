@@ -324,25 +324,18 @@ int main() {
     }
 }
 
-// XP2 test 0x2435c10 AdjustCityReligiousHeal::~AdjustCityReligiousHeal
 // XP2 test 0x257d850 AdjustCityReligiousHeal::AdjustCityReligiousHeal
 
-// XP2 test 0x2435d60 AdjustDisableHealing::~AdjustDisableHealing
 // XP2 test 0x2580910 AdjustDisableHealing::AdjustDisableHealing
 
-// XP2 test 0x24330e0 AdjustUnitHeal::~AdjustUnitHeal
 // XP2 test 0x24bc2d0 AdjustUnitHeal::AdjustUnitHeal
 
-// XP2 test 0x2433100 AdjustUnitHealingModifiers::~AdjustUnitHealingModifiers
 // XP2 test 0x24bc830 AdjustUnitHealingModifiers::AdjustUnitHealingModifiers
 
-// XP2 test 0x2433120 AdjustUnitHealingReligionModifiers::~AdjustUnitHealingReligionModifiers
 // XP2 test 0x24bcd90 AdjustUnitHealingReligionModifiers::AdjustUnitHealingReligionModifiers
 
-// XP2 test 0x24334d0 AdjustUnitPostCombatHeal::~AdjustUnitPostCombatHeal
 // XP2 test 0x24c5400 AdjustUnitPostCombatHeal::AdjustUnitPostCombatHeal
 
-// XP2 test 0x2434630 GrantHealAfterAction::~GrantHealAfterAction
 // XP2 test 0x24e8c50 GrantHealAfterAction::GrantHealAfterAction
 
 // XP2 test 0x2514da0 OpponentIsWounded::OpponentIsWounded

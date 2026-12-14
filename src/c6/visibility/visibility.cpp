@@ -1257,19 +1257,6 @@ const char* AdjustPlayerAllAlliancesProvideSharedVis::GetTypeName() { return "EF
 // Linux XP2 RVA 0x23a59b0
 void AdjustPlayerAllAlliancesProvideSharedVis::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435f70
-void AdjustPlayerAllAlliancesProvideSharedVis::Destruct() {
-    /* XP2 assembly
-    0x2435f70: push   rbx
-    0x2435f71: mov    rbx,rdi
-    0x2435f74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435f79: mov    rdi,rbx
-    0x2435f7c: pop    rbx
-    0x2435f7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435f70);
-}
-
 // XP2 pending 0x2585ab0
 void AdjustPlayerAllAlliancesProvideSharedVis::Construct() {
     /* XP2 assembly
@@ -1290,32 +1277,6 @@ const char* AllianceGrantSharedVis::GetTypeName() { return "EFFECT_ALLIANCE_GRAN
 
 // Linux XP2 RVA 0x23aa060
 void AllianceGrantSharedVis::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24366b0
-// XP2 pending 0x24366e0
-void AllianceGrantSharedVis::Destruct() {
-    /* XP2 assembly
-    0x24366b0: push   rbx
-    0x24366b1: mov    rbx,rdi
-    0x24366b4: mov    rax,QWORD PTR [rip+0x16d1d25]        # 3b083e0 <vtable for GameEffects::Effects::AllianceGrantSharedVis+0xb42a8>
-    0x24366bb: add    rax,0x10
-    0x24366bf: mov    QWORD PTR [rbx],rax
-    0x24366c2: lea    rdi,[rbx+0x8]
-    0x24366c6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x24366cb: mov    rdi,rbx
-    0x24366ce: pop    rbx
-    0x24366cf: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24366e0: push   rbx
-    0x24366e1: mov    rbx,rdi
-    0x24366e4: call   1e99de0 <GameEffects::Effects::AllianceGrantSharedVis::~AllianceGrantSharedVis()@plt>
-    0x24366e9: mov    rdi,rbx
-    0x24366ec: pop    rbx
-    0x24366ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24366b0);
-}
 
 // XP2 pending 0x2597910
 void AllianceGrantSharedVis::Construct() {

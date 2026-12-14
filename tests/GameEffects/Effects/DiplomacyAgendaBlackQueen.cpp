@@ -6,6 +6,5 @@
 // XP2 test 0x2360fc0 DiplomacyAgendaBlackQueen::Remove
 // XP2 test 0x2360fd0 DiplomacyAgendaBlackQueen::SupportsRemove
 // XP2 test 0x2360fe0 DiplomacyAgendaBlackQueen::PushTextArguments
-// XP2 test 0x2433ce0 DiplomacyAgendaBlackQueen::~DiplomacyAgendaBlackQueen
 // XP2 test 0x2433d00 DiplomacyAgendaBlackQueen::GetEffectNameTextKey
 // XP2 test 0x24d5690 DiplomacyAgendaBlackQueen::DiplomacyAgendaBlackQueen

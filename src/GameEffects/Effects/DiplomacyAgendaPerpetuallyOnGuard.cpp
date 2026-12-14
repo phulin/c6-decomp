@@ -205,19 +205,6 @@ void DiplomacyAgendaPerpetuallyOnGuard::PushTextArguments(GameEffects::Localized
     xp2::unimplemented(0x2364920);
 }
 
-// XP2 pending 0x2433f50
-DiplomacyAgendaPerpetuallyOnGuard::~DiplomacyAgendaPerpetuallyOnGuard() {
-    /* XP2 assembly
-    0x2433f50: push   rbx
-    0x2433f51: mov    rbx,rdi
-    0x2433f54: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433f59: mov    rdi,rbx
-    0x2433f5c: pop    rbx
-    0x2433f5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433f50);
-}
-
 // XP2 pending 0x2433f70
 const char * DiplomacyAgendaPerpetuallyOnGuard::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

@@ -803,30 +803,20 @@ int main() {
     cliffs();
 }
 
-// XP2 test 0x24372e0 AddSequesteredCarbon::~AddSequesteredCarbon
 // XP2 test 0x25e23a0 AddSequesteredCarbon::AddSequesteredCarbon
 
-// XP2 test 0x24325b0 AdjustPlayerUnitDistrictPercent::~AdjustPlayerUnitDistrictPercent
 // XP2 test 0x24a2220 AdjustPlayerUnitDistrictPercent::AdjustPlayerUnitDistrictPercent
 
-// XP2 test 0x2434300 ExploreEntireMap::~ExploreEntireMap
 // XP2 test 0x24e1440 ExploreEntireMap::ExploreEntireMap
 
-// XP2 test 0x2434320 GameEffect::~GameEffect
 // XP2 test 0x248d020 GameEffect::GameEffect
 
-// XP2 test 0x2434b40 MapRemoveCliffsInDirection::~MapRemoveCliffsInDirection
 // XP2 test 0x24f4bb0 MapRemoveCliffsInDirection::MapRemoveCliffsInDirection
 
-// XP2 test 0x2434c40 PlayerAdjustYieldFromDelegations::~PlayerAdjustYieldFromDelegations
 // XP2 test 0x24f7690 PlayerAdjustYieldFromDelegations::PlayerAdjustYieldFromDelegations
 
-// XP2 test 0x2434c60 PlayerAdjustYieldFromEmbassies::~PlayerAdjustYieldFromEmbassies
 // XP2 test 0x24f7bf0 PlayerAdjustYieldFromEmbassies::PlayerAdjustYieldFromEmbassies
 
-// XP2 test 0x2434d00 PlayerEffect::~PlayerEffect
 // XP2 test 0x2468a90 PlayerEffect::PlayerEffect
 
-// XP2 test 0x2434de0 TriggerGameMechanic::~TriggerGameMechanic
-// XP2 test 0x2434e10 TriggerGameMechanic::~TriggerGameMechanic
 // XP2 test 0x24fb2f0 TriggerGameMechanic::TriggerGameMechanic

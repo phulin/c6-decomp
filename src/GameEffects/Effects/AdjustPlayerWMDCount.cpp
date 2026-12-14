@@ -107,19 +107,6 @@ bool AdjustPlayerWMDCount::SupportsRemove() const {
     xp2::unimplemented(0x2352510);
 }
 
-// XP2 pending 0x24326a0
-AdjustPlayerWMDCount::~AdjustPlayerWMDCount() {
-    /* XP2 assembly
-    0x24326a0: push   rbx
-    0x24326a1: mov    rbx,rdi
-    0x24326a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24326a9: mov    rdi,rbx
-    0x24326ac: pop    rbx
-    0x24326ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x24326a0);
-}
-
 // XP2 pending 0x24a4490
 void AdjustPlayerWMDCount::Construct() {
     /* XP2 assembly

@@ -5,6 +5,7 @@
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2436610 0x2436640
 class AdjustUnitStrengthFromCulturalIdentity : public c6::combat::ProposalEffect {
 public:
     using ProposalEffect::ProposalEffect;
@@ -15,9 +16,6 @@ public:
     bool Remove(const Object&) override;
     // XP2 declaration 0x23a9ca0
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2436610
-    // XP2 declaration 0x2436640
-    void Destruct();
     // XP2 declaration 0x25968e0
     static void Construct();
 private:

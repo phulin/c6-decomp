@@ -498,19 +498,6 @@ const char* AdjustAllGreatWorksTourismModifier::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x23cd2e0
 void AdjustAllGreatWorksTourismModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24373a0
-void AdjustAllGreatWorksTourismModifier::Destruct() {
-    /* XP2 assembly
-    0x24373a0: push   rbx
-    0x24373a1: mov    rbx,rdi
-    0x24373a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24373a9: mov    rdi,rbx
-    0x24373ac: pop    rbx
-    0x24373ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24373a0);
-}
-
 // XP2 pending 0x25e43e0
 void AdjustAllGreatWorksTourismModifier::Construct() {
     /* XP2 assembly
@@ -535,19 +522,6 @@ const char* AdjustAllGreatWorksYieldsModifier::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x23cd3c0
 void AdjustAllGreatWorksYieldsModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24373c0
-void AdjustAllGreatWorksYieldsModifier::Destruct() {
-    /* XP2 assembly
-    0x24373c0: push   rbx
-    0x24373c1: mov    rbx,rdi
-    0x24373c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24373c9: mov    rdi,rbx
-    0x24373cc: pop    rbx
-    0x24373cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24373c0);
-}
 
 // XP2 pending 0x25e4940
 void AdjustAllGreatWorksYieldsModifier::Construct() {
@@ -574,19 +548,6 @@ const char* AdjustAutoThemedBuildingsWithXSlots::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23cdcf0
 void AdjustAutoThemedBuildingsWithXSlots::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437490
-void AdjustAutoThemedBuildingsWithXSlots::Destruct() {
-    /* XP2 assembly
-    0x2437490: push   rbx
-    0x2437491: mov    rbx,rdi
-    0x2437494: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437499: mov    rdi,rbx
-    0x243749c: pop    rbx
-    0x243749d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437490);
-}
-
 // XP2 pending 0x25e6450
 void AdjustAutoThemedBuildingsWithXSlots::Construct() {
     /* XP2 assembly
@@ -612,19 +573,6 @@ const char* AdjustCityGreatWorkYield::GetTypeName() { return "EFFECT_ADJUST_CITY
 // Linux XP2 RVA 0x2346990
 void AdjustCityGreatWorkYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24312a0
-void AdjustCityGreatWorkYield::Destruct() {
-    /* XP2 assembly
-    0x24312a0: push   rbx
-    0x24312a1: mov    rbx,rdi
-    0x24312a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24312a9: mov    rdi,rbx
-    0x24312ac: pop    rbx
-    0x24312ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24312a0);
-}
-
 // XP2 pending 0x2473250
 void AdjustCityGreatWorkYield::Construct() {
     /* XP2 assembly
@@ -646,19 +594,6 @@ namespace c6::tourism {
 
 // Linux XP2 RVA 0x23cee50
 void AdjustCityGreenEnergyTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437670
-void AdjustCityGreenEnergyTourism::Destruct() {
-    /* XP2 assembly
-    0x2437670: push   rbx
-    0x2437671: mov    rbx,rdi
-    0x2437674: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437679: mov    rdi,rbx
-    0x243767c: pop    rbx
-    0x243767d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437670);
-}
 
 // XP2 pending 0x25eb500
 void AdjustCityGreenEnergyTourism::Construct() {
@@ -685,19 +620,6 @@ const char* AdjustCityImprovementTourism::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x23cef30
 void AdjustCityImprovementTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437690
-void AdjustCityImprovementTourism::Destruct() {
-    /* XP2 assembly
-    0x2437690: push   rbx
-    0x2437691: mov    rbx,rdi
-    0x2437694: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437699: mov    rdi,rbx
-    0x243769c: pop    rbx
-    0x243769d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437690);
-}
-
 // XP2 pending 0x25eba60
 void AdjustCityImprovementTourism::Construct() {
     /* XP2 assembly
@@ -722,19 +644,6 @@ const char* AdjustCityNationalParkTourism::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x23cf010
 void AdjustCityNationalParkTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24376b0
-void AdjustCityNationalParkTourism::Destruct() {
-    /* XP2 assembly
-    0x24376b0: push   rbx
-    0x24376b1: mov    rbx,rdi
-    0x24376b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24376b9: mov    rdi,rbx
-    0x24376bc: pop    rbx
-    0x24376bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24376b0);
-}
 
 // XP2 pending 0x25ebfc0
 void AdjustCityNationalParkTourism::Construct() {
@@ -761,19 +670,6 @@ const char* AdjustCityTourism::GetTypeName() { return "EFFECT_ADJUST_CITY_TOURIS
 // Linux XP2 RVA 0x23a3c20
 void AdjustCityTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435c90
-void AdjustCityTourism::Destruct() {
-    /* XP2 assembly
-    0x2435c90: push   rbx
-    0x2435c91: mov    rbx,rdi
-    0x2435c94: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435c99: mov    rdi,rbx
-    0x2435c9c: pop    rbx
-    0x2435c9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435c90);
-}
-
 // XP2 pending 0x257edd0
 void AdjustCityTourism::Construct() {
     /* XP2 assembly
@@ -798,19 +694,6 @@ const char* AdjustCityTourismLateEras::GetTypeName() { return "EFFECT_ADJUST_CIT
 
 // Linux XP2 RVA 0x2347f20
 void AdjustCityTourismLateEras::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431500
-void AdjustCityTourismLateEras::Destruct() {
-    /* XP2 assembly
-    0x2431500: push   rbx
-    0x2431501: mov    rbx,rdi
-    0x2431504: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431509: mov    rdi,rbx
-    0x243150c: pop    rbx
-    0x243150d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431500);
-}
 
 // XP2 pending 0x2479a10
 void AdjustCityTourismLateEras::Construct() {
@@ -837,19 +720,6 @@ const char* AdjustCityTourismPerFeature::GetTypeName() { return "EFFECT_ADJUST_C
 // Linux XP2 RVA 0x23cf500
 void AdjustCityTourismPerFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437770
-void AdjustCityTourismPerFeature::Destruct() {
-    /* XP2 assembly
-    0x2437770: push   rbx
-    0x2437771: mov    rbx,rdi
-    0x2437774: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437779: mov    rdi,rbx
-    0x243777c: pop    rbx
-    0x243777d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437770);
-}
-
 // XP2 pending 0x25edfc0
 void AdjustCityTourismPerFeature::Construct() {
     /* XP2 assembly
@@ -874,19 +744,6 @@ const char* AdjustDistrictTourismAdjacencyYieldModifier::GetTypeName() { return 
 
 // Linux XP2 RVA 0x234abe0
 void AdjustDistrictTourismAdjacencyYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24319a0
-void AdjustDistrictTourismAdjacencyYieldModifier::Destruct() {
-    /* XP2 assembly
-    0x24319a0: push   rbx
-    0x24319a1: mov    rbx,rdi
-    0x24319a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24319a9: mov    rdi,rbx
-    0x24319ac: pop    rbx
-    0x24319ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24319a0);
-}
 
 // XP2 pending 0x2484410
 void AdjustDistrictTourismAdjacencyYieldModifier::Construct() {
@@ -913,19 +770,6 @@ const char* AdjustDistrictTourismChange::GetTypeName() { return "EFFECT_ADJUST_D
 // Linux XP2 RVA 0x234ad00
 void AdjustDistrictTourismChange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24319c0
-void AdjustDistrictTourismChange::Destruct() {
-    /* XP2 assembly
-    0x24319c0: push   rbx
-    0x24319c1: mov    rbx,rdi
-    0x24319c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24319c9: mov    rdi,rbx
-    0x24319cc: pop    rbx
-    0x24319cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24319c0);
-}
-
 // XP2 pending 0x2484970
 void AdjustDistrictTourismChange::Construct() {
     /* XP2 assembly
@@ -950,19 +794,6 @@ const char* AdjustExtraGreatWorkSlots::GetTypeName() { return "EFFECT_ADJUST_EXT
 
 // Linux XP2 RVA 0x234b6d0
 void AdjustExtraGreatWorkSlots::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431b00
-void AdjustExtraGreatWorkSlots::Destruct() {
-    /* XP2 assembly
-    0x2431b00: push   rbx
-    0x2431b01: mov    rbx,rdi
-    0x2431b04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431b09: mov    rdi,rbx
-    0x2431b0c: pop    rbx
-    0x2431b0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431b00);
-}
 
 // XP2 pending 0x2487f30
 void AdjustExtraGreatWorkSlots::Construct() {
@@ -989,19 +820,6 @@ const char* AdjustGreatWorkObjectNoTourism::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23d12b0
 void AdjustGreatWorkObjectNoTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437a40
-void AdjustGreatWorkObjectNoTourism::Destruct() {
-    /* XP2 assembly
-    0x2437a40: push   rbx
-    0x2437a41: mov    rbx,rdi
-    0x2437a44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437a49: mov    rdi,rbx
-    0x2437a4c: pop    rbx
-    0x2437a4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437a40);
-}
-
 // XP2 pending 0x25f5310
 void AdjustGreatWorkObjectNoTourism::Construct() {
     /* XP2 assembly
@@ -1026,19 +844,6 @@ const char* AdjustGreatWorkObjectTourismModifier::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x23d13c0
 void AdjustGreatWorkObjectTourismModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437a60
-void AdjustGreatWorkObjectTourismModifier::Destruct() {
-    /* XP2 assembly
-    0x2437a60: push   rbx
-    0x2437a61: mov    rbx,rdi
-    0x2437a64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437a69: mov    rdi,rbx
-    0x2437a6c: pop    rbx
-    0x2437a6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437a60);
-}
 
 // XP2 pending 0x25f5870
 void AdjustGreatWorkObjectTourismModifier::Construct() {
@@ -1065,19 +870,6 @@ const char* AdjustPlayerAlwaysFullReligiousTourism::GetTypeName() { return "EFFE
 // Linux XP2 RVA 0x234e0b0
 void AdjustPlayerAlwaysFullReligiousTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431fa0
-void AdjustPlayerAlwaysFullReligiousTourism::Destruct() {
-    /* XP2 assembly
-    0x2431fa0: push   rbx
-    0x2431fa1: mov    rbx,rdi
-    0x2431fa4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431fa9: mov    rdi,rbx
-    0x2431fac: pop    rbx
-    0x2431fad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431fa0);
-}
-
 // XP2 pending 0x2492c00
 void AdjustPlayerAlwaysFullReligiousTourism::Construct() {
     /* XP2 assembly
@@ -1102,19 +894,6 @@ const char* AdjustPlayerAutoThemedBuilding::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x234e180
 void AdjustPlayerAutoThemedBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431fc0
-void AdjustPlayerAutoThemedBuilding::Destruct() {
-    /* XP2 assembly
-    0x2431fc0: push   rbx
-    0x2431fc1: mov    rbx,rdi
-    0x2431fc4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431fc9: mov    rdi,rbx
-    0x2431fcc: pop    rbx
-    0x2431fcd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431fc0);
-}
 
 // XP2 pending 0x2493160
 void AdjustPlayerAutoThemedBuilding::Construct() {
@@ -1141,19 +920,6 @@ const char* AdjustPlayerOverallTourismReduction::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23d3f00
 void AdjustPlayerOverallTourismReduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437ee0
-void AdjustPlayerOverallTourismReduction::Destruct() {
-    /* XP2 assembly
-    0x2437ee0: push   rbx
-    0x2437ee1: mov    rbx,rdi
-    0x2437ee4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437ee9: mov    rdi,rbx
-    0x2437eec: pop    rbx
-    0x2437eed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437ee0);
-}
-
 // XP2 pending 0x26015b0
 void AdjustPlayerOverallTourismReduction::Construct() {
     /* XP2 assembly
@@ -1178,19 +944,6 @@ const char* AdjustPlayerReligiousTourismReduction::GetTypeName() { return "EFFEC
 
 // Linux XP2 RVA 0x234ff80
 void AdjustPlayerReligiousTourismReduction::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432330
-void AdjustPlayerReligiousTourismReduction::Destruct() {
-    /* XP2 assembly
-    0x2432330: push   rbx
-    0x2432331: mov    rbx,rdi
-    0x2432334: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432339: mov    rdi,rbx
-    0x243233c: pop    rbx
-    0x243233d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432330);
-}
 
 // XP2 pending 0x249bf70
 void AdjustPlayerReligiousTourismReduction::Construct() {
@@ -1219,19 +972,6 @@ void AdjustPlayerTourism::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
-}
-
-// XP2 pending 0x2432450
-void AdjustPlayerTourism::Destruct() {
-    /* XP2 assembly
-    0x2432450: push   rbx
-    0x2432451: mov    rbx,rdi
-    0x2432454: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432459: mov    rdi,rbx
-    0x243245c: pop    rbx
-    0x243245d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432450);
 }
 
 // XP2 pending 0x249e580
@@ -1263,19 +1003,6 @@ void AdjustPlayerTourismFromNationalParks::GetTypeInfo(GameEffects::TypeInfo& in
         .IsRequired();
 }
 
-// XP2 pending 0x2436350
-void AdjustPlayerTourismFromNationalParks::Destruct() {
-    /* XP2 assembly
-    0x2436350: push   rbx
-    0x2436351: mov    rbx,rdi
-    0x2436354: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436359: mov    rdi,rbx
-    0x243635c: pop    rbx
-    0x243635d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436350);
-}
-
 // XP2 pending 0x2590190
 void AdjustPlayerTourismFromNationalParks::Construct() {
     /* XP2 assembly
@@ -1301,19 +1028,6 @@ const char* AdjustPlayerTradeRouteTourismModifier::GetTypeName() { return "EFFEC
 // Linux XP2 RVA 0x2351400
 void AdjustPlayerTradeRouteTourismModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24324f0
-void AdjustPlayerTradeRouteTourismModifier::Destruct() {
-    /* XP2 assembly
-    0x24324f0: push   rbx
-    0x24324f1: mov    rbx,rdi
-    0x24324f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24324f9: mov    rdi,rbx
-    0x24324fc: pop    rbx
-    0x24324fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24324f0);
-}
-
 // XP2 pending 0x24a0160
 void AdjustPlayerTradeRouteTourismModifier::Construct() {
     /* XP2 assembly
@@ -1338,19 +1052,6 @@ const char* GrantYieldPerGreatWorkInCity::GetTypeName() { return "EFFECT_GRANT_Y
 
 // Linux XP2 RVA 0x236f2f0
 void GrantYieldPerGreatWorkInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434ab0
-void GrantYieldPerGreatWorkInCity::Destruct() {
-    /* XP2 assembly
-    0x2434ab0: push   rbx
-    0x2434ab1: mov    rbx,rdi
-    0x2434ab4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434ab9: mov    rdi,rbx
-    0x2434abc: pop    rbx
-    0x2434abd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434ab0);
-}
 
 // XP2 pending 0x24f3b20
 void GrantYieldPerGreatWorkInCity::Construct() {

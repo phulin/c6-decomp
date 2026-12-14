@@ -265,41 +265,28 @@ int main() {
     }
 }
 
-// XP2 test 0x2431120 AdjustCitiesUrbanDefenses::~AdjustCitiesUrbanDefenses
 // XP2 test 0x24701a0 AdjustCitiesUrbanDefenses::AdjustCitiesUrbanDefenses
 
-// XP2 test 0x2435970 AdjustCityAirDefenseBonus::~AdjustCityAirDefenseBonus
 // XP2 test 0x2576730 AdjustCityAirDefenseBonus::AdjustCityAirDefenseBonus
 
-// XP2 test 0x2435a30 AdjustCityAttacksPerTurn::~AdjustCityAttacksPerTurn
 // XP2 test 0x2578770 AdjustCityAttacksPerTurn::AdjustCityAttacksPerTurn
 
-// XP2 test 0x2435a70 AdjustCityCombatBonus::~AdjustCityCombatBonus
 // XP2 test 0x2579230 AdjustCityCombatBonus::AdjustCityCombatBonus
 
-// XP2 test 0x2437650 AdjustCityFriendlyCombatBonus::~AdjustCityFriendlyCombatBonus
 // XP2 test 0x25eafa0 AdjustCityFriendlyCombatBonus::AdjustCityFriendlyCombatBonus
 
-// XP2 test 0x2430e10 AdjustCityHitPoints::~AdjustCityHitPoints
 // XP2 test 0x24684f0 AdjustCityHitPoints::AdjustCityHitPoints
 
-// XP2 test 0x2431360 AdjustCityInnerDefense::~AdjustCityInnerDefense
 // XP2 test 0x24752c0 AdjustCityInnerDefense::AdjustCityInnerDefense
 
-// XP2 test 0x2431380 AdjustCityOuterDefense::~AdjustCityOuterDefense
 // XP2 test 0x2475820 AdjustCityOuterDefense::AdjustCityOuterDefense
 
-// XP2 test 0x24376f0 AdjustCityPreventBypassOuterDefenses::~AdjustCityPreventBypassOuterDefenses
 // XP2 test 0x25eca60 AdjustCityPreventBypassOuterDefenses::AdjustCityPreventBypassOuterDefenses
 
-// XP2 test 0x2437710 AdjustCityPreventMeleeAttackOuterDefenses::~AdjustCityPreventMeleeAttackOuterDefenses
 // XP2 test 0x25ecfa0 AdjustCityPreventMeleeAttackOuterDefenses::AdjustCityPreventMeleeAttackOuterDefenses
 
-// XP2 test 0x2431440 AdjustCityRangedStrike::~AdjustCityRangedStrike
 // XP2 test 0x24779d0 AdjustCityRangedStrike::AdjustCityRangedStrike
 
-// XP2 test 0x2435c70 AdjustCitySiegeProtection::~AdjustCitySiegeProtection
 // XP2 test 0x257e870 AdjustCitySiegeProtection::AdjustCitySiegeProtection
 
-// XP2 test 0x2437870 AdjustDistrictAttackRange::~AdjustDistrictAttackRange
 // XP2 test 0x25f0ac0 AdjustDistrictAttackRange::AdjustDistrictAttackRange

@@ -651,19 +651,6 @@ const char* AdjustAnyoneCondemnsFavor::GetTypeName() { return "EFFECT_ADJUST_REL
 // Linux XP2 RVA 0x23cd9b0
 void AdjustAnyoneCondemnsFavor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437430
-void AdjustAnyoneCondemnsFavor::Destruct() {
-    /* XP2 assembly
-    0x2437430: push   rbx
-    0x2437431: mov    rbx,rdi
-    0x2437434: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437439: mov    rdi,rbx
-    0x243743c: pop    rbx
-    0x243743d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437430);
-}
-
 // XP2 pending 0x25e5430
 void AdjustAnyoneCondemnsFavor::Construct() {
     /* XP2 assembly
@@ -688,19 +675,6 @@ const char* AdjustCityReligionIgnoreCombat::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x23a3570
 void AdjustCityReligionIgnoreCombat::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435b90
-void AdjustCityReligionIgnoreCombat::Destruct() {
-    /* XP2 assembly
-    0x2435b90: push   rbx
-    0x2435b91: mov    rbx,rdi
-    0x2435b94: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435b99: mov    rdi,rbx
-    0x2435b9c: pop    rbx
-    0x2435b9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435b90);
-}
 
 // XP2 pending 0x257c2d0
 void AdjustCityReligionIgnoreCombat::Construct() {
@@ -727,19 +701,6 @@ const char* AdjustCityReligiousCombatBonus::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23a37f0
 void AdjustCityReligiousCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435bf0
-void AdjustCityReligiousCombatBonus::Destruct() {
-    /* XP2 assembly
-    0x2435bf0: push   rbx
-    0x2435bf1: mov    rbx,rdi
-    0x2435bf4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435bf9: mov    rdi,rbx
-    0x2435bfc: pop    rbx
-    0x2435bfd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435bf0);
-}
-
 // XP2 pending 0x257d2f0
 void AdjustCityReligiousCombatBonus::Construct() {
     /* XP2 assembly
@@ -764,19 +725,6 @@ const char* AdjustCondemnProhibited::GetTypeName() { return "EFFECT_ADJUST_RELIG
 
 // Linux XP2 RVA 0x23cfa90
 void AdjustCondemnProhibited::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437810
-void AdjustCondemnProhibited::Destruct() {
-    /* XP2 assembly
-    0x2437810: push   rbx
-    0x2437811: mov    rbx,rdi
-    0x2437814: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437819: mov    rdi,rbx
-    0x243781c: pop    rbx
-    0x243781d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437810);
-}
 
 // XP2 pending 0x25efaa0
 void AdjustCondemnProhibited::Construct() {
@@ -803,19 +751,6 @@ const char* AdjustReligiousCombatLoss::GetTypeName() { return "EFFECT_ADJUST_REL
 // Linux XP2 RVA 0x2353990
 void AdjustReligiousCombatLoss::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24328e0
-void AdjustReligiousCombatLoss::Destruct() {
-    /* XP2 assembly
-    0x24328e0: push   rbx
-    0x24328e1: mov    rbx,rdi
-    0x24328e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24328e9: mov    rdi,rbx
-    0x24328ec: pop    rbx
-    0x24328ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24328e0);
-}
-
 // XP2 pending 0x24a99a0
 void AdjustReligiousCombatLoss::Construct() {
     /* XP2 assembly
@@ -841,19 +776,6 @@ const char* AdjustUnitDirectLoyaltyDamage::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23a9360
 void AdjustUnitDirectLoyaltyDamage::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436520
-void AdjustUnitDirectLoyaltyDamage::Destruct() {
-    /* XP2 assembly
-    0x2436520: push   rbx
-    0x2436521: mov    rbx,rdi
-    0x2436524: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436529: mov    rdi,rbx
-    0x243652c: pop    rbx
-    0x243652d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436520);
-}
-
 // XP2 pending 0x2594880
 void AdjustUnitDirectLoyaltyDamage::Construct() {
     /* XP2 assembly
@@ -878,19 +800,6 @@ const char* AdjustUnitsReligiousStrengthByReligionType::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23d8750
 void AdjustUnitsReligiousStrengthByReligionType::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24386c0
-void AdjustUnitsReligiousStrengthByReligionType::Destruct() {
-    /* XP2 assembly
-    0x24386c0: push   rbx
-    0x24386c1: mov    rbx,rdi
-    0x24386c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24386c9: mov    rdi,rbx
-    0x24386cc: pop    rbx
-    0x24386cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24386c0);
-}
 
 // XP2 pending 0x2615900
 void AdjustUnitsReligiousStrengthByReligionType::Construct() {

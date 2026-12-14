@@ -198,19 +198,6 @@ void DiplomacyAgendaBullMoose::PushTextArguments(GameEffects::LocalizedString & 
     xp2::unimplemented(0x235f820);
 }
 
-// XP2 pending 0x2433c20
-DiplomacyAgendaBullMoose::~DiplomacyAgendaBullMoose() {
-    /* XP2 assembly
-    0x2433c20: push   rbx
-    0x2433c21: mov    rbx,rdi
-    0x2433c24: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433c29: mov    rdi,rbx
-    0x2433c2c: pop    rbx
-    0x2433c2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433c20);
-}
-
 // XP2 pending 0x24d3970
 DiplomacyAgendaBullMoose::DiplomacyAgendaBullMoose() {
     /* XP2 assembly

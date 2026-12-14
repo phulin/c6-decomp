@@ -615,19 +615,6 @@ void DiplomacyAgendaWithShieldOrOnIt::PushTextArguments(GameEffects::LocalizedSt
     xp2::unimplemented(0x23659e0);
 }
 
-// XP2 pending 0x2433fd0
-DiplomacyAgendaWithShieldOrOnIt::~DiplomacyAgendaWithShieldOrOnIt() {
-    /* XP2 assembly
-    0x2433fd0: push   rbx
-    0x2433fd1: mov    rbx,rdi
-    0x2433fd4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433fd9: mov    rdi,rbx
-    0x2433fdc: pop    rbx
-    0x2433fdd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433fd0);
-}
-
 // XP2 pending 0x24db370
 DiplomacyAgendaWithShieldOrOnIt::DiplomacyAgendaWithShieldOrOnIt() {
     /* XP2 assembly

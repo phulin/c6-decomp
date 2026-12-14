@@ -300,47 +300,30 @@ int main() {
     grant_unit();
 }
 
-// XP2 test 0x2435cf0 AdjustCorpsArmyModifiedStrength::~AdjustCorpsArmyModifiedStrength
 // XP2 test 0x257fe30 AdjustCorpsArmyModifiedStrength::AdjustCorpsArmyModifiedStrength
 
-// XP2 test 0x24317d0 AdjustCorpsArmyPrereq::~AdjustCorpsArmyPrereq
 // XP2 test 0x247fda0 AdjustCorpsArmyPrereq::AdjustCorpsArmyPrereq
 
-// XP2 test 0x2432bb0 AdjustUnitAttackExperienceModifier::~AdjustUnitAttackExperienceModifier
 // XP2 test 0x24b0be0 AdjustUnitAttackExperienceModifier::AdjustUnitAttackExperienceModifier
 
-// XP2 test 0x2432c10 AdjustUnitBuildCharges::~AdjustUnitBuildCharges
-// XP2 test 0x2432c40 AdjustUnitBuildCharges::~AdjustUnitBuildCharges
 // XP2 test 0x24b1c00 AdjustUnitBuildCharges::AdjustUnitBuildCharges
 
-// XP2 test 0x2432f30 AdjustUnitExperienceLevel::~AdjustUnitExperienceLevel
 // XP2 test 0x24b8250 AdjustUnitExperienceLevel::AdjustUnitExperienceLevel
 
-// XP2 test 0x2432f50 AdjustUnitExperienceModifier::~AdjustUnitExperienceModifier
 // XP2 test 0x24b87b0 AdjustUnitExperienceModifier::AdjustUnitExperienceModifier
 
-// XP2 test 0x24332f0 AdjustUnitMilitaryFormation::~AdjustUnitMilitaryFormation
 // XP2 test 0x24c1380 AdjustUnitMilitaryFormation::AdjustUnitMilitaryFormation
 
-// XP2 test 0x2433370 AdjustUnitNWDeferredCharges::~AdjustUnitNWDeferredCharges
-// XP2 test 0x24333a0 AdjustUnitNWDeferredCharges::~AdjustUnitNWDeferredCharges
 // XP2 test 0x24c2900 AdjustUnitNWDeferredCharges::AdjustUnitNWDeferredCharges
 
-// XP2 test 0x2433470 AdjustUnitOwner::~AdjustUnitOwner
 // XP2 test 0x24c43e0 AdjustUnitOwner::AdjustUnitOwner
 
-// XP2 test 0x2433620 AdjustUnitRelicUponDeath::~AdjustUnitRelicUponDeath
 // XP2 test 0x24c7570 AdjustUnitRelicUponDeath::AdjustUnitRelicUponDeath
 
-// XP2 test 0x2438830 ChangeUnitOperationAvailable::~ChangeUnitOperationAvailable
 // XP2 test 0x2617ef0 ChangeUnitOperationAvailable::ChangeUnitOperationAvailable
 
-// XP2 test 0x2434330 GrantAbility::~GrantAbility
 // XP2 test 0x24e19a0 GrantAbility::GrantAbility
 
-// XP2 test 0x2434790 GrantPromotion::~GrantPromotion
-// XP2 test 0x24347c0 GrantPromotion::~GrantPromotion
 // XP2 test 0x24ecd10 GrantPromotion::GrantPromotion
 
-// XP2 test 0x2434a10 GrantUnitWithExperience::~GrantUnitWithExperience
 // XP2 test 0x24f1ff0 GrantUnitWithExperience::GrantUnitWithExperience

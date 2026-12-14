@@ -468,6 +468,7 @@ bool AdjustCityYieldPerPopulation::Remove(Record& city) const {
 
 // Linux XP2 RVA 0x23a4c40
 bool AdjustDistrictYieldBasedOnAppeal::Initialize(const Arguments& args) {
+    description = args.description;
     yield = args.yield;
     minimum = args.required_appeal_q8 >> 8;
     tiles = args.tiles_required_q8 >> 8;
@@ -538,19 +539,6 @@ const char* AdjustBuildingYieldChange::GetTypeName() { return "EFFECT_ADJUST_BUI
 // Linux XP2 RVA 0x23a2020
 void AdjustBuildingYieldChange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435930
-void AdjustBuildingYieldChange::Destruct() {
-    /* XP2 assembly
-    0x2435930: push   rbx
-    0x2435931: mov    rbx,rdi
-    0x2435934: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435939: mov    rdi,rbx
-    0x243593c: pop    rbx
-    0x243593d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435930);
-}
-
 // XP2 pending 0x2575c70
 void AdjustBuildingYieldChange::Construct() {
     /* XP2 assembly
@@ -575,19 +563,6 @@ const char* AdjustBuildingYieldModifier::GetTypeName() { return "EFFECT_ADJUST_B
 
 // Linux XP2 RVA 0x23456a0
 void AdjustBuildingYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24310e0
-void AdjustBuildingYieldModifier::Destruct() {
-    /* XP2 assembly
-    0x24310e0: push   rbx
-    0x24310e1: mov    rbx,rdi
-    0x24310e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24310e9: mov    rdi,rbx
-    0x24310ec: pop    rbx
-    0x24310ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24310e0);
-}
 
 // XP2 pending 0x246f6e0
 void AdjustBuildingYieldModifier::Construct() {
@@ -614,19 +589,6 @@ const char* AdjustBuildingYieldModifiersForDistrict::GetTypeName() { return "EFF
 // Linux XP2 RVA 0x23a2240
 void AdjustBuildingYieldModifiersForDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435950
-void AdjustBuildingYieldModifiersForDistrict::Destruct() {
-    /* XP2 assembly
-    0x2435950: push   rbx
-    0x2435951: mov    rbx,rdi
-    0x2435954: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435959: mov    rdi,rbx
-    0x243595c: pop    rbx
-    0x243595d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435950);
-}
-
 // XP2 pending 0x25761d0
 void AdjustBuildingYieldModifiersForDistrict::Construct() {
     /* XP2 assembly
@@ -651,19 +613,6 @@ const char* AdjustCityAllYieldsChange::GetTypeName() { return "EFFECT_ADJUST_CIT
 
 // Linux XP2 RVA 0x23a25b0
 void AdjustCityAllYieldsChange::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435990
-void AdjustCityAllYieldsChange::Destruct() {
-    /* XP2 assembly
-    0x2435990: push   rbx
-    0x2435991: mov    rbx,rdi
-    0x2435994: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435999: mov    rdi,rbx
-    0x243599c: pop    rbx
-    0x243599d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435990);
-}
 
 // XP2 pending 0x2576c90
 void AdjustCityAllYieldsChange::Construct() {
@@ -690,19 +639,6 @@ const char* AdjustCityAllowedIncomingRegionalStacking::GetTypeName() { return "E
 // Linux XP2 RVA 0x23a2820
 void AdjustCityAllowedIncomingRegionalStacking::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24359d0
-void AdjustCityAllowedIncomingRegionalStacking::Destruct() {
-    /* XP2 assembly
-    0x24359d0: push   rbx
-    0x24359d1: mov    rbx,rdi
-    0x24359d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24359d9: mov    rdi,rbx
-    0x24359dc: pop    rbx
-    0x24359dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24359d0);
-}
-
 // XP2 pending 0x2577750
 void AdjustCityAllowedIncomingRegionalStacking::Construct() {
     /* XP2 assembly
@@ -727,34 +663,6 @@ const char* AdjustCityYieldChange::GetTypeName() { return "EFFECT_ADJUST_CITY_YI
 
 // Linux XP2 RVA 0x2348dc0
 void AdjustCityYieldChange::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431640
-// XP2 pending 0x2431670
-void AdjustCityYieldChange::Destruct() {
-    /* XP2 assembly
-    0x2431640: push   rbx
-    0x2431641: mov    rbx,rdi
-    0x2431644: mov    rax,QWORD PTR [rip+0x16e7035]        # 3b18680 <vtable for GameEffects::Effects::AdjustCityYieldChange+0xdc7c8>
-    0x243164b: add    rax,0x10
-    0x243164f: mov    QWORD PTR [rbx],rax
-    0x2431652: lea    rdi,[rbx+0x20]
-    0x2431656: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x243165b: lea    rdi,[rbx+0x8]
-    0x243165f: call   1fb8918 <Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2431664: mov    rdi,rbx
-    0x2431667: pop    rbx
-    0x2431668: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2431670: push   rbx
-    0x2431671: mov    rbx,rdi
-    0x2431674: call   1f73fb0 <GameEffects::Effects::AdjustCityYieldChange::~AdjustCityYieldChange()@plt>
-    0x2431679: mov    rdi,rbx
-    0x243167c: pop    rbx
-    0x243167d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431640);
-}
 
 // XP2 pending 0x247d130
 void AdjustCityYieldChange::Construct() {
@@ -799,19 +707,6 @@ const char* AdjustCityYieldFromPoweredBuilding::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x23cf5e0
 void AdjustCityYieldFromPoweredBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437790
-void AdjustCityYieldFromPoweredBuilding::Destruct() {
-    /* XP2 assembly
-    0x2437790: push   rbx
-    0x2437791: mov    rbx,rdi
-    0x2437794: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437799: mov    rdi,rbx
-    0x243779c: pop    rbx
-    0x243779d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437790);
-}
-
 // XP2 pending 0x25ee520
 void AdjustCityYieldFromPoweredBuilding::Construct() {
     /* XP2 assembly
@@ -836,19 +731,6 @@ const char* AdjustCityYieldModifierFromFaith::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x2349480
 void AdjustCityYieldModifierFromFaith::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431700
-void AdjustCityYieldModifierFromFaith::Destruct() {
-    /* XP2 assembly
-    0x2431700: push   rbx
-    0x2431701: mov    rbx,rdi
-    0x2431704: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431709: mov    rdi,rbx
-    0x243170c: pop    rbx
-    0x243170d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431700);
-}
 
 // XP2 pending 0x247e230
 void AdjustCityYieldModifierFromFaith::Construct() {
@@ -875,19 +757,6 @@ const char* AdjustCityYieldPerDistrict::GetTypeName() { return "EFFECT_ADJUST_CI
 // Linux XP2 RVA 0x23495a0
 void AdjustCityYieldPerDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431720
-void AdjustCityYieldPerDistrict::Destruct() {
-    /* XP2 assembly
-    0x2431720: push   rbx
-    0x2431721: mov    rbx,rdi
-    0x2431724: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431729: mov    rdi,rbx
-    0x243172c: pop    rbx
-    0x243172d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431720);
-}
-
 // XP2 pending 0x247e790
 void AdjustCityYieldPerDistrict::Construct() {
     /* XP2 assembly
@@ -912,19 +781,6 @@ const char* AdjustCityYieldPerPopulation::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23a4040
 void AdjustCityYieldPerPopulation::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435cd0
-void AdjustCityYieldPerPopulation::Destruct() {
-    /* XP2 assembly
-    0x2435cd0: push   rbx
-    0x2435cd1: mov    rbx,rdi
-    0x2435cd4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435cd9: mov    rdi,rbx
-    0x2435cdc: pop    rbx
-    0x2435cdd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435cd0);
-}
 
 // XP2 pending 0x257f8d0
 void AdjustCityYieldPerPopulation::Construct() {
@@ -951,19 +807,6 @@ const char* AdjustCityYieldPerTerrainClassCities::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23cf820
 void AdjustCityYieldPerTerrainClassCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24377d0
-void AdjustCityYieldPerTerrainClassCities::Destruct() {
-    /* XP2 assembly
-    0x24377d0: push   rbx
-    0x24377d1: mov    rbx,rdi
-    0x24377d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24377d9: mov    rdi,rbx
-    0x24377dc: pop    rbx
-    0x24377dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24377d0);
-}
-
 // XP2 pending 0x25eefe0
 void AdjustCityYieldPerTerrainClassCities::Construct() {
     /* XP2 assembly
@@ -988,19 +831,6 @@ const char* AdjustCityYieldPerTerrainType::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x2349850
 void AdjustCityYieldPerTerrainType::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431760
-void AdjustCityYieldPerTerrainType::Destruct() {
-    /* XP2 assembly
-    0x2431760: push   rbx
-    0x2431761: mov    rbx,rdi
-    0x2431764: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431769: mov    rdi,rbx
-    0x243176c: pop    rbx
-    0x243176d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431760);
-}
 
 // XP2 pending 0x247f2d0
 void AdjustCityYieldPerTerrainType::Construct() {
@@ -1029,19 +859,6 @@ const char* AdjustDistrictBaseYieldChange::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x234a2b0
 void AdjustDistrictBaseYieldChange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24318a0
-void AdjustDistrictBaseYieldChange::Destruct() {
-    /* XP2 assembly
-    0x24318a0: push   rbx
-    0x24318a1: mov    rbx,rdi
-    0x24318a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24318a9: mov    rdi,rbx
-    0x24318ac: pop    rbx
-    0x24318ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24318a0);
-}
-
 // XP2 pending 0x2481910
 void AdjustDistrictBaseYieldChange::Construct() {
     /* XP2 assembly
@@ -1066,19 +883,6 @@ const char* AdjustDistrictExtraRegionalYield::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x234a670
 void AdjustDistrictExtraRegionalYield::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431920
-void AdjustDistrictExtraRegionalYield::Destruct() {
-    /* XP2 assembly
-    0x2431920: push   rbx
-    0x2431921: mov    rbx,rdi
-    0x2431924: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431929: mov    rdi,rbx
-    0x243192c: pop    rbx
-    0x243192d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431920);
-}
 
 // XP2 pending 0x2482e90
 void AdjustDistrictExtraRegionalYield::Construct() {
@@ -1105,19 +909,6 @@ const char* AdjustDistrictYieldBasedOnAdjacencyBonus::GetTypeName() { return "EF
 // Linux XP2 RVA 0x234aec0
 void AdjustDistrictYieldBasedOnAdjacencyBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431a00
-void AdjustDistrictYieldBasedOnAdjacencyBonus::Destruct() {
-    /* XP2 assembly
-    0x2431a00: push   rbx
-    0x2431a01: mov    rbx,rdi
-    0x2431a04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431a09: mov    rdi,rbx
-    0x2431a0c: pop    rbx
-    0x2431a0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431a00);
-}
-
 // XP2 pending 0x2485430
 void AdjustDistrictYieldBasedOnAdjacencyBonus::Construct() {
     /* XP2 assembly
@@ -1142,32 +933,6 @@ const char* AdjustDistrictYieldBasedOnAppeal::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x23a4c30
 void AdjustDistrictYieldBasedOnAppeal::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435e00
-// XP2 pending 0x2435e30
-void AdjustDistrictYieldBasedOnAppeal::Destruct() {
-    /* XP2 assembly
-    0x2435e00: push   rbx
-    0x2435e01: mov    rbx,rdi
-    0x2435e04: mov    rax,QWORD PTR [rip+0x16d10cd]        # 3b06ed8 <vtable for GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal+0xb55c0>
-    0x2435e0b: add    rax,0x10
-    0x2435e0f: mov    QWORD PTR [rbx],rax
-    0x2435e12: lea    rdi,[rbx+0x20]
-    0x2435e16: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2435e1b: mov    rdi,rbx
-    0x2435e1e: pop    rbx
-    0x2435e1f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2435e30: push   rbx
-    0x2435e31: mov    rbx,rdi
-    0x2435e34: call   1e1d050 <GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal::~AdjustDistrictYieldBasedOnAppeal()@plt>
-    0x2435e39: mov    rdi,rbx
-    0x2435e3c: pop    rbx
-    0x2435e3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435e00);
-}
 
 // XP2 pending 0x2582490
 void AdjustDistrictYieldBasedOnAppeal::Construct() {
@@ -1205,19 +970,6 @@ const char* AdjustDistrictYieldChange::GetTypeName() { return "EFFECT_ADJUST_DIS
 // Linux XP2 RVA 0x234afd0
 void AdjustDistrictYieldChange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431a20
-void AdjustDistrictYieldChange::Destruct() {
-    /* XP2 assembly
-    0x2431a20: push   rbx
-    0x2431a21: mov    rbx,rdi
-    0x2431a24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431a29: mov    rdi,rbx
-    0x2431a2c: pop    rbx
-    0x2431a2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431a20);
-}
-
 // XP2 pending 0x2485990
 void AdjustDistrictYieldChange::Construct() {
     /* XP2 assembly
@@ -1242,19 +994,6 @@ const char* AdjustDistrictYieldModifier::GetTypeName() { return "EFFECT_ADJUST_D
 
 // Linux XP2 RVA 0x234b0f0
 void AdjustDistrictYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431a40
-void AdjustDistrictYieldModifier::Destruct() {
-    /* XP2 assembly
-    0x2431a40: push   rbx
-    0x2431a41: mov    rbx,rdi
-    0x2431a44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431a49: mov    rdi,rbx
-    0x2431a4c: pop    rbx
-    0x2431a4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431a40);
-}
 
 // XP2 pending 0x2485ef0
 void AdjustDistrictYieldModifier::Construct() {
@@ -1281,19 +1020,6 @@ const char* AdjustFollowerYieldModifier::GetTypeName() { return "EFFECT_ADJUST_F
 // Linux XP2 RVA 0x234c3f0
 void AdjustFollowerYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431c80
-void AdjustFollowerYieldModifier::Destruct() {
-    /* XP2 assembly
-    0x2431c80: push   rbx
-    0x2431c81: mov    rbx,rdi
-    0x2431c84: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431c89: mov    rdi,rbx
-    0x2431c8c: pop    rbx
-    0x2431c8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431c80);
-}
-
 // XP2 pending 0x248a500
 void AdjustFollowerYieldModifier::Construct() {
     /* XP2 assembly
@@ -1318,19 +1044,6 @@ const char* AdjustPlayerYieldChange::GetTypeName() { return "EFFECT_ADJUST_PLAYE
 
 // Linux XP2 RVA 0x2352530
 void AdjustPlayerYieldChange::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24326c0
-void AdjustPlayerYieldChange::Destruct() {
-    /* XP2 assembly
-    0x24326c0: push   rbx
-    0x24326c1: mov    rbx,rdi
-    0x24326c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24326c9: mov    rdi,rbx
-    0x24326cc: pop    rbx
-    0x24326cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24326c0);
-}
 
 // XP2 pending 0x24a4b50
 void AdjustPlayerYieldChange::Construct() {
@@ -1357,19 +1070,6 @@ const char* AdjustResourceYieldByCount::GetTypeName() { return "EFFECT_ADJUST_RE
 // Linux XP2 RVA 0x2353db0
 void AdjustResourceYieldByCount::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432940
-void AdjustResourceYieldByCount::Destruct() {
-    /* XP2 assembly
-    0x2432940: push   rbx
-    0x2432941: mov    rbx,rdi
-    0x2432944: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432949: mov    rdi,rbx
-    0x243294c: pop    rbx
-    0x243294d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432940);
-}
-
 // XP2 pending 0x24aa9c0
 void AdjustResourceYieldByCount::Construct() {
     /* XP2 assembly
@@ -1395,19 +1095,6 @@ const char* AdjustWonderYieldChange::GetTypeName() { return "EFFECT_ADJUST_WONDE
 // Linux XP2 RVA 0x235cca0
 void AdjustWonderYieldChange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433900
-void AdjustWonderYieldChange::Destruct() {
-    /* XP2 assembly
-    0x2433900: push   rbx
-    0x2433901: mov    rbx,rdi
-    0x2433904: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433909: mov    rdi,rbx
-    0x243390c: pop    rbx
-    0x243390d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433900);
-}
-
 // XP2 pending 0x24ce120
 void AdjustWonderYieldChange::Construct() {
     /* XP2 assembly
@@ -1432,19 +1119,6 @@ const char* AdjustYieldByNumberOfResources::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x235cdc0
 void AdjustYieldByNumberOfResources::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2433920
-void AdjustYieldByNumberOfResources::Destruct() {
-    /* XP2 assembly
-    0x2433920: push   rbx
-    0x2433921: mov    rbx,rdi
-    0x2433924: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433929: mov    rdi,rbx
-    0x243392c: pop    rbx
-    0x243392d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433920);
-}
 
 // XP2 pending 0x24ce680
 void AdjustYieldByNumberOfResources::Construct() {
@@ -1481,19 +1155,6 @@ void CityAdjustBuildingFeatureYieldChange::GetTypeInfo(GameEffects::TypeInfo& in
         .ArgumentType("database")
         .DatabaseKind("KIND_YIELD")
         .IsRequired();
-}
-
-// XP2 pending 0x2433b70
-void CityAdjustBuildingFeatureYieldChange::Destruct() {
-    /* XP2 assembly
-    0x2433b70: push   rbx
-    0x2433b71: mov    rbx,rdi
-    0x2433b74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433b79: mov    rdi,rbx
-    0x2433b7c: pop    rbx
-    0x2433b7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433b70);
 }
 
 // XP2 pending 0x24d1a50

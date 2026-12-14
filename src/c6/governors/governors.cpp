@@ -2143,19 +2143,6 @@ const char* AdjustCanFaithPurchaseDistricts::GetTypeName() { return "EFFECT_ADJU
 // Linux XP2 RVA 0x23ce450
 void AdjustCanFaithPurchaseDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437550
-void AdjustCanFaithPurchaseDistricts::Destruct() {
-    /* XP2 assembly
-    0x2437550: push   rbx
-    0x2437551: mov    rbx,rdi
-    0x2437554: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437559: mov    rdi,rbx
-    0x243755c: pop    rbx
-    0x243755d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437550);
-}
-
 // XP2 pending 0x25e84a0
 void AdjustCanFaithPurchaseDistricts::Construct() {
     /* XP2 assembly
@@ -2180,19 +2167,6 @@ const char* AdjustChangeResourcePowerProvidedGovernor::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x23ce530
 void AdjustChangeResourcePowerProvidedGovernor::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437570
-void AdjustChangeResourcePowerProvidedGovernor::Destruct() {
-    /* XP2 assembly
-    0x2437570: push   rbx
-    0x2437571: mov    rbx,rdi
-    0x2437574: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437579: mov    rdi,rbx
-    0x243757c: pop    rbx
-    0x243757d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437570);
-}
 
 // XP2 pending 0x25e8a00
 void AdjustChangeResourcePowerProvidedGovernor::Construct() {
@@ -2219,19 +2193,6 @@ const char* AdjustCityAmenitiesFromGovernors::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x23a29b0
 void AdjustCityAmenitiesFromGovernors::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435a10
-void AdjustCityAmenitiesFromGovernors::Destruct() {
-    /* XP2 assembly
-    0x2435a10: push   rbx
-    0x2435a11: mov    rbx,rdi
-    0x2435a14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435a19: mov    rdi,rbx
-    0x2435a1c: pop    rbx
-    0x2435a1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435a10);
-}
-
 // XP2 pending 0x2578210
 void AdjustCityAmenitiesFromGovernors::Construct() {
     /* XP2 assembly
@@ -2257,19 +2218,6 @@ const char* AdjustCityCanPurchaseDistricts::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23a2bb0
 void AdjustCityCanPurchaseDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435a50
-void AdjustCityCanPurchaseDistricts::Destruct() {
-    /* XP2 assembly
-    0x2435a50: push   rbx
-    0x2435a51: mov    rbx,rdi
-    0x2435a54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435a59: mov    rdi,rbx
-    0x2435a5c: pop    rbx
-    0x2435a5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435a50);
-}
-
 // XP2 pending 0x2578cd0
 void AdjustCityCanPurchaseDistricts::Construct() {
     /* XP2 assembly
@@ -2294,34 +2242,6 @@ const char* AdjustCityYieldModifier::GetTypeName() { return "EFFECT_ADJUST_CITY_
 
 // Linux XP2 RVA 0x23491e0
 void AdjustCityYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24316b0
-// XP2 pending 0x24316e0
-void AdjustCityYieldModifier::Destruct() {
-    /* XP2 assembly
-    0x24316b0: push   rbx
-    0x24316b1: mov    rbx,rdi
-    0x24316b4: mov    rax,QWORD PTR [rip+0x16ee595]        # 3b1fc50 <vtable for GameEffects::Effects::AdjustCityYieldModifier+0xe3c58>
-    0x24316bb: add    rax,0x10
-    0x24316bf: mov    QWORD PTR [rbx],rax
-    0x24316c2: lea    rdi,[rbx+0x20]
-    0x24316c6: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x24316cb: lea    rdi,[rbx+0x8]
-    0x24316cf: call   1fb8918 <Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x24316d4: mov    rdi,rbx
-    0x24316d7: pop    rbx
-    0x24316d8: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24316e0: push   rbx
-    0x24316e1: mov    rbx,rdi
-    0x24316e4: call   1fb2220 <GameEffects::Effects::AdjustCityYieldModifier::~AdjustCityYieldModifier()@plt>
-    0x24316e9: mov    rdi,rbx
-    0x24316ec: pop    rbx
-    0x24316ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24316b0);
-}
 
 // XP2 pending 0x247dc90
 void AdjustCityYieldModifier::Construct() {
@@ -2366,19 +2286,6 @@ const char* AdjustCityYieldModifierPerGovernorTitle::GetTypeName() { return "EFF
 // Linux XP2 RVA 0x23a3ed0
 void AdjustCityYieldModifierPerGovernorTitle::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435cb0
-void AdjustCityYieldModifierPerGovernorTitle::Destruct() {
-    /* XP2 assembly
-    0x2435cb0: push   rbx
-    0x2435cb1: mov    rbx,rdi
-    0x2435cb4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435cb9: mov    rdi,rbx
-    0x2435cbc: pop    rbx
-    0x2435cbd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435cb0);
-}
-
 // XP2 pending 0x257f360
 void AdjustCityYieldModifierPerGovernorTitle::Construct() {
     /* XP2 assembly
@@ -2406,19 +2313,6 @@ const char* AdjustExtraHealGovernor::GetTypeName() { return "EFFECT_ADJUST_EXTRA
 // Linux XP2 RVA 0x23d02f0
 void AdjustExtraHealGovernor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24378f0
-void AdjustExtraHealGovernor::Destruct() {
-    /* XP2 assembly
-    0x24378f0: push   rbx
-    0x24378f1: mov    rbx,rdi
-    0x24378f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24378f9: mov    rdi,rbx
-    0x24378fc: pop    rbx
-    0x24378fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24378f0);
-}
-
 // XP2 pending 0x25f2040
 void AdjustExtraHealGovernor::Construct() {
     /* XP2 assembly
@@ -2443,19 +2337,6 @@ const char* AdjustFeatureNoImprovementAppealGovernor::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x23d03d0
 void AdjustFeatureNoImprovementAppealGovernor::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437910
-void AdjustFeatureNoImprovementAppealGovernor::Destruct() {
-    /* XP2 assembly
-    0x2437910: push   rbx
-    0x2437911: mov    rbx,rdi
-    0x2437914: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437919: mov    rdi,rbx
-    0x243791c: pop    rbx
-    0x243791d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437910);
-}
 
 // XP2 pending 0x25f25a0
 void AdjustFeatureNoImprovementAppealGovernor::Construct() {
@@ -2482,19 +2363,6 @@ const char* AdjustGovernorAlliancePoints::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x23d0d80
 void AdjustGovernorAlliancePoints::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24379e0
-void AdjustGovernorAlliancePoints::Destruct() {
-    /* XP2 assembly
-    0x24379e0: push   rbx
-    0x24379e1: mov    rbx,rdi
-    0x24379e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24379e9: mov    rdi,rbx
-    0x24379ec: pop    rbx
-    0x24379ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24379e0);
-}
-
 // XP2 pending 0x25f42f0
 void AdjustGovernorAlliancePoints::Construct() {
     /* XP2 assembly
@@ -2519,19 +2387,6 @@ const char* AdjustGovernorGrievenceScore::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23d0e60
 void AdjustGovernorGrievenceScore::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437a00
-void AdjustGovernorGrievenceScore::Destruct() {
-    /* XP2 assembly
-    0x2437a00: push   rbx
-    0x2437a01: mov    rbx,rdi
-    0x2437a04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437a09: mov    rdi,rbx
-    0x2437a0c: pop    rbx
-    0x2437a0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437a00);
-}
 
 // XP2 pending 0x25f4850
 void AdjustGovernorGrievenceScore::Construct() {
@@ -2578,19 +2433,6 @@ void AdjustGovernorIdentityPressure::GetTypeInfo(GameEffects::TypeInfo& info) {
         .DefaultValue("false");
 }
 
-// XP2 pending 0x2435e90
-void AdjustGovernorIdentityPressure::Destruct() {
-    /* XP2 assembly
-    0x2435e90: push   rbx
-    0x2435e91: mov    rbx,rdi
-    0x2435e94: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435e99: mov    rdi,rbx
-    0x2435e9c: pop    rbx
-    0x2435e9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435e90);
-}
-
 // XP2 pending 0x25834d0
 void AdjustGovernorIdentityPressure::Construct() {
     /* XP2 assembly
@@ -2615,19 +2457,6 @@ const char* AdjustIgnoreIdentityPressure::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23d1b00
 void AdjustIgnoreIdentityPressure::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437b00
-void AdjustIgnoreIdentityPressure::Destruct() {
-    /* XP2 assembly
-    0x2437b00: push   rbx
-    0x2437b01: mov    rbx,rdi
-    0x2437b04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437b09: mov    rdi,rbx
-    0x2437b0c: pop    rbx
-    0x2437b0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437b00);
-}
 
 // XP2 pending 0x25f73d0
 void AdjustIgnoreIdentityPressure::Construct() {
@@ -2654,19 +2483,6 @@ const char* AdjustPlayerGovernorPoints::GetTypeName() { return "EFFECT_ADJUST_PL
 // Linux XP2 RVA 0x23a76d0
 void AdjustPlayerGovernorPoints::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436290
-void AdjustPlayerGovernorPoints::Destruct() {
-    /* XP2 assembly
-    0x2436290: push   rbx
-    0x2436291: mov    rbx,rdi
-    0x2436294: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436299: mov    rdi,rbx
-    0x243629c: pop    rbx
-    0x243629d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436290);
-}
-
 // XP2 pending 0x258e110
 void AdjustPlayerGovernorPoints::Construct() {
     /* XP2 assembly
@@ -2691,19 +2507,6 @@ const char* AdjustPreventStructuralDamage::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x23d61e0
 void AdjustPreventStructuralDamage::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24381e0
-void AdjustPreventStructuralDamage::Destruct() {
-    /* XP2 assembly
-    0x24381e0: push   rbx
-    0x24381e1: mov    rbx,rdi
-    0x24381e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24381e9: mov    rdi,rbx
-    0x24381ec: pop    rbx
-    0x24381ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24381e0);
-}
 
 // XP2 pending 0x2609760
 void AdjustPreventStructuralDamage::Construct() {
@@ -2730,19 +2533,6 @@ const char* GovernorAdjustCityCopyLuxuriesForImport::GetTypeName() { return "EFF
 // Linux XP2 RVA 0x23ad9e0
 void GovernorAdjustCityCopyLuxuriesForImport::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436c80
-void GovernorAdjustCityCopyLuxuriesForImport::Destruct() {
-    /* XP2 assembly
-    0x2436c80: push   rbx
-    0x2436c81: mov    rbx,rdi
-    0x2436c84: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436c89: mov    rdi,rbx
-    0x2436c8c: pop    rbx
-    0x2436c8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436c80);
-}
-
 // XP2 pending 0x259f430
 void GovernorAdjustCityCopyLuxuriesForImport::Construct() {
     /* XP2 assembly
@@ -2767,19 +2557,6 @@ const char* GovernorAdjustCityCopyStrategicsForImport::GetTypeName() { return "E
 
 // Linux XP2 RVA 0x23dca50
 void GovernorAdjustCityCopyStrategicsForImport::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438b40
-void GovernorAdjustCityCopyStrategicsForImport::Destruct() {
-    /* XP2 assembly
-    0x2438b40: push   rbx
-    0x2438b41: mov    rbx,rdi
-    0x2438b44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438b49: mov    rdi,rbx
-    0x2438b4c: pop    rbx
-    0x2438b4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438b40);
-}
 
 // XP2 pending 0x261e500
 void GovernorAdjustCityCopyStrategicsForImport::Construct() {
@@ -2806,19 +2583,6 @@ const char* GovernorAdjustCityTokensGranted::GetTypeName() { return "EFFECT_GOVE
 // Linux XP2 RVA 0x23adaf0
 void GovernorAdjustCityTokensGranted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436ca0
-void GovernorAdjustCityTokensGranted::Destruct() {
-    /* XP2 assembly
-    0x2436ca0: push   rbx
-    0x2436ca1: mov    rbx,rdi
-    0x2436ca4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436ca9: mov    rdi,rbx
-    0x2436cac: pop    rbx
-    0x2436cad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436ca0);
-}
-
 // XP2 pending 0x259f990
 void GovernorAdjustCityTokensGranted::Construct() {
     /* XP2 assembly
@@ -2844,19 +2608,6 @@ const char* GovernorAdjustCityTokensGrantedModifier::GetTypeName() { return "EFF
 // Linux XP2 RVA 0x23adc90
 void GovernorAdjustCityTokensGrantedModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436cc0
-void GovernorAdjustCityTokensGrantedModifier::Destruct() {
-    /* XP2 assembly
-    0x2436cc0: push   rbx
-    0x2436cc1: mov    rbx,rdi
-    0x2436cc4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436cc9: mov    rdi,rbx
-    0x2436ccc: pop    rbx
-    0x2436ccd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436cc0);
-}
-
 // XP2 pending 0x259fef0
 void GovernorAdjustCityTokensGrantedModifier::Construct() {
     /* XP2 assembly
@@ -2881,19 +2632,6 @@ const char* GovernorAdjustIdentityPerTitle::GetTypeName() { return "EFFECT_GOVER
 
 // Linux XP2 RVA 0x23ade30
 void GovernorAdjustIdentityPerTitle::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436ce0
-void GovernorAdjustIdentityPerTitle::Destruct() {
-    /* XP2 assembly
-    0x2436ce0: push   rbx
-    0x2436ce1: mov    rbx,rdi
-    0x2436ce4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436ce9: mov    rdi,rbx
-    0x2436cec: pop    rbx
-    0x2436ced: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436ce0);
-}
 
 // XP2 pending 0x25a0450
 void GovernorAdjustIdentityPerTitle::Construct() {

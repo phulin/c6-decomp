@@ -1132,19 +1132,6 @@ const char* AdjustGoldDispersal::GetTypeName() { return "EFFECT_ADJUST_GOLD_DISP
 // Linux XP2 RVA 0x234cd30
 void AdjustGoldDispersal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431da0
-void AdjustGoldDispersal::Destruct() {
-    /* XP2 assembly
-    0x2431da0: push   rbx
-    0x2431da1: mov    rbx,rdi
-    0x2431da4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431da9: mov    rdi,rbx
-    0x2431dac: pop    rbx
-    0x2431dad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431da0);
-}
-
 // XP2 pending 0x248d580
 void AdjustGoldDispersal::Construct() {
     /* XP2 assembly
@@ -1169,19 +1156,6 @@ const char* AdjustMultiplyTreasury::GetTypeName() { return "EFFECT_ADJUST_MULTIP
 
 // Linux XP2 RVA 0x234dc30
 void AdjustMultiplyTreasury::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431f20
-void AdjustMultiplyTreasury::Destruct() {
-    /* XP2 assembly
-    0x2431f20: push   rbx
-    0x2431f21: mov    rbx,rdi
-    0x2431f24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431f29: mov    rdi,rbx
-    0x2431f2c: pop    rbx
-    0x2431f2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431f20);
-}
 
 // XP2 pending 0x2491670
 void AdjustMultiplyTreasury::Construct() {
@@ -1210,19 +1184,6 @@ const char* AdjustPlayerGoldInterestPercent::GetTypeName() { return "EFFECT_ADJU
 // Linux XP2 RVA 0x234ea90
 void AdjustPlayerGoldInterestPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24320e0
-void AdjustPlayerGoldInterestPercent::Destruct() {
-    /* XP2 assembly
-    0x24320e0: push   rbx
-    0x24320e1: mov    rbx,rdi
-    0x24320e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24320e9: mov    rdi,rbx
-    0x24320ec: pop    rbx
-    0x24320ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24320e0);
-}
-
 // XP2 pending 0x24961f0
 void AdjustPlayerGoldInterestPercent::Construct() {
     /* XP2 assembly
@@ -1250,19 +1211,6 @@ const char* AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeName() { return
 // Linux XP2 RVA 0x23d3d50
 void AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437ea0
-void AdjustPlayerLeviedUnitUpgradeDiscountPercent::Destruct() {
-    /* XP2 assembly
-    0x2437ea0: push   rbx
-    0x2437ea1: mov    rbx,rdi
-    0x2437ea4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437ea9: mov    rdi,rbx
-    0x2437eac: pop    rbx
-    0x2437ead: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437ea0);
-}
-
 // XP2 pending 0x2600af0
 void AdjustPlayerLeviedUnitUpgradeDiscountPercent::Construct() {
     /* XP2 assembly
@@ -1287,19 +1235,6 @@ const char* AdjustPlayerUnitUpgradeDiscountPercent::GetTypeName() { return "EFFE
 
 // Linux XP2 RVA 0x2351e90
 void AdjustPlayerUnitUpgradeDiscountPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24325d0
-void AdjustPlayerUnitUpgradeDiscountPercent::Destruct() {
-    /* XP2 assembly
-    0x24325d0: push   rbx
-    0x24325d1: mov    rbx,rdi
-    0x24325d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24325d9: mov    rdi,rbx
-    0x24325dc: pop    rbx
-    0x24325dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24325d0);
-}
 
 // XP2 pending 0x24a2780
 void AdjustPlayerUnitUpgradeDiscountPercent::Construct() {
@@ -1326,19 +1261,6 @@ const char* AdjustUnitMaintenanceDiscount::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x2359530
 void AdjustUnitMaintenanceDiscount::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24332b0
-void AdjustUnitMaintenanceDiscount::Destruct() {
-    /* XP2 assembly
-    0x24332b0: push   rbx
-    0x24332b1: mov    rbx,rdi
-    0x24332b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24332b9: mov    rdi,rbx
-    0x24332bc: pop    rbx
-    0x24332bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24332b0);
-}
-
 // XP2 pending 0x24c08c0
 void AdjustUnitMaintenanceDiscount::Construct() {
     /* XP2 assembly
@@ -1363,19 +1285,6 @@ const char* AdjustWMDMaintenanceModifier::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23a9e80
 void AdjustWMDMaintenanceModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436680
-void AdjustWMDMaintenanceModifier::Destruct() {
-    /* XP2 assembly
-    0x2436680: push   rbx
-    0x2436681: mov    rbx,rdi
-    0x2436684: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436689: mov    rdi,rbx
-    0x243668c: pop    rbx
-    0x243668d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436680);
-}
 
 // XP2 pending 0x25973b0
 void AdjustWMDMaintenanceModifier::Construct() {

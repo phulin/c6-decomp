@@ -354,19 +354,6 @@ void DiplomacyAgendaEndToSuffering::PushTextArguments(GameEffects::LocalizedStri
     xp2::unimplemented(0x2361ab0);
 }
 
-// XP2 pending 0x2433d40
-DiplomacyAgendaEndToSuffering::~DiplomacyAgendaEndToSuffering() {
-    /* XP2 assembly
-    0x2433d40: push   rbx
-    0x2433d41: mov    rbx,rdi
-    0x2433d44: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433d49: mov    rdi,rbx
-    0x2433d4c: pop    rbx
-    0x2433d4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433d40);
-}
-
 // XP2 pending 0x2433d60
 const char * DiplomacyAgendaEndToSuffering::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

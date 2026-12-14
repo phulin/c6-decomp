@@ -27,6 +27,7 @@ using Unit = initialization::StartingUnit;
 [[nodiscard]] Id NameToMilitaryFormationType(Hash);
 
 // Definition arguments are resolved collection indices. Numeric arguments are signed Q8.
+// Linux XP2 RVA 0x24317d0
 struct AdjustCorpsArmyPrereq {
     bool corps = true;
     Id domain = 2, civic = -1, tech = -1;
@@ -39,12 +40,11 @@ struct AdjustCorpsArmyPrereq {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24317d0
-    void Destruct();
     // XP2 declaration 0x247fda0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435cf0
 struct AdjustCorpsArmyModifiedStrength {
     bool corps = true;
     Id domain = 2, amount = 0;
@@ -55,12 +55,11 @@ struct AdjustCorpsArmyModifiedStrength {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435cf0
-    void Destruct();
     // XP2 declaration 0x257fe30
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432bb0
 struct AdjustUnitAttackExperienceModifier {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -70,12 +69,11 @@ struct AdjustUnitAttackExperienceModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432bb0
-    void Destruct();
     // XP2 declaration 0x24b0be0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432c10 0x2432c40
 struct AdjustUnitBuildCharges {
     // Query the retained modifier owner at attachment and detachment. A missing
     // interface or player yields null. The affected unit may have a different owner.
@@ -91,13 +89,11 @@ struct AdjustUnitBuildCharges {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432c10
-    // XP2 declaration 0x2432c40
-    void Destruct();
     // XP2 declaration 0x24b1c00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432f30
 struct AdjustUnitExperienceLevel {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -108,12 +104,11 @@ struct AdjustUnitExperienceLevel {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432f30
-    void Destruct();
     // XP2 declaration 0x24b8250
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432f50
 struct AdjustUnitExperienceModifier {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -123,12 +118,11 @@ struct AdjustUnitExperienceModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432f50
-    void Destruct();
     // XP2 declaration 0x24b87b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24332f0
 struct AdjustUnitMilitaryFormation {
     Id formation = -1;
     bool Initialize(const std::string& name = "NO_MILITARY_FORMATION");
@@ -139,14 +133,14 @@ struct AdjustUnitMilitaryFormation {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24332f0
-    void Destruct();
     // XP2 declaration 0x24c1380
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433370 0x24333a0
 struct AdjustUnitNWDeferredCharges {
     Id amount = 0;
+    const GameEffects::ModifierObjectReference owner{};
     bool Initialize(Id amount_q8 = 0);
     bool Apply(Unit&) const;
     bool Remove(Unit&) const;
@@ -154,13 +148,11 @@ struct AdjustUnitNWDeferredCharges {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433370
-    // XP2 declaration 0x24333a0
-    void Destruct();
     // XP2 declaration 0x24c2900
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433470
 struct AdjustUnitOwner {
     Id owner = -1;
     bool Initialize(std::optional<Id> modifier_player);
@@ -171,12 +163,11 @@ struct AdjustUnitOwner {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433470
-    void Destruct();
     // XP2 declaration 0x24c43e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433620
 struct AdjustUnitRelicUponDeath {
     Id source = -1;
     bool Initialize(const std::string& relic_source = {});
@@ -186,12 +177,11 @@ struct AdjustUnitRelicUponDeath {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433620
-    void Destruct();
     // XP2 declaration 0x24c7570
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434330
 struct GrantAbility {
     Id ability = -1;
     bool Initialize(Id ability_type = -1);
@@ -201,12 +191,11 @@ struct GrantAbility {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434330
-    void Destruct();
     // XP2 declaration 0x24e19a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434790 0x24347c0
 struct GrantPromotion {
     std::vector<Id> promotions{};
     bool Initialize(std::span<const Id> indices = {});
@@ -217,13 +206,11 @@ struct GrantPromotion {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434790
-    // XP2 declaration 0x24347c0
-    void Destruct();
     // XP2 declaration 0x24ecd10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434a10
 struct GrantUnitWithExperience {
     Id type = -1, experience = 0;
     bool unique_override = false;
@@ -236,12 +223,11 @@ struct GrantUnitWithExperience {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434a10
-    void Destruct();
     // XP2 declaration 0x24f1ff0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438830
 struct ChangeUnitOperationAvailable {
     Id operation = -1;
     bool available = false;
@@ -252,8 +238,6 @@ struct ChangeUnitOperationAvailable {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438830
-    void Destruct();
     // XP2 declaration 0x2617ef0
     static void Construct();
 };

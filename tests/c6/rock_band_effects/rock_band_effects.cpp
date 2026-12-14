@@ -128,44 +128,30 @@ int main() {
     }
 }
 
-// XP2 test 0x2437fa0 AdjustPlayerRockBandUnitAlbumSales::~AdjustPlayerRockBandUnitAlbumSales
 // XP2 test 0x2603620 AdjustPlayerRockBandUnitAlbumSales::AdjustPlayerRockBandUnitAlbumSales
 
-// XP2 test 0x2438260 AdjustRockBandLevelDistrict::~AdjustRockBandLevelDistrict
 // XP2 test 0x260ace0 AdjustRockBandLevelDistrict::AdjustRockBandLevelDistrict
 
-// XP2 test 0x2438280 AdjustRockBandLevelImprovement::~AdjustRockBandLevelImprovement
 // XP2 test 0x260b240 AdjustRockBandLevelImprovement::AdjustRockBandLevelImprovement
 
-// XP2 test 0x24382a0 AdjustRockBandLevelNationalPark::~AdjustRockBandLevelNationalPark
 // XP2 test 0x260b7a0 AdjustRockBandLevelNationalPark::AdjustRockBandLevelNationalPark
 
-// XP2 test 0x24382c0 AdjustRockBandLevelNaturalWonder::~AdjustRockBandLevelNaturalWonder
 // XP2 test 0x260bd00 AdjustRockBandLevelNaturalWonder::AdjustRockBandLevelNaturalWonder
 
-// XP2 test 0x24382e0 AdjustRockBandTourismBombValueTargetPeace::~AdjustRockBandTourismBombValueTargetPeace
 // XP2 test 0x260c260 AdjustRockBandTourismBombValueTargetPeace::AdjustRockBandTourismBombValueTargetPeace
 
-// XP2 test 0x2438380 AdjustTourismBombConvertCity::~AdjustTourismBombConvertCity
 // XP2 test 0x260dd40 AdjustTourismBombConvertCity::AdjustTourismBombConvertCity
 
-// XP2 test 0x24383a0 AdjustTourismBombDistrict::~AdjustTourismBombDistrict
 // XP2 test 0x260e2a0 AdjustTourismBombDistrict::AdjustTourismBombDistrict
 
-// XP2 test 0x24383c0 AdjustTourismBombNationalPark::~AdjustTourismBombNationalPark
 // XP2 test 0x260e800 AdjustTourismBombNationalPark::AdjustTourismBombNationalPark
 
-// XP2 test 0x24383e0 AdjustTourismBombNaturalWonder::~AdjustTourismBombNaturalWonder
 // XP2 test 0x260ed60 AdjustTourismBombNaturalWonder::AdjustTourismBombNaturalWonder
 
-// XP2 test 0x2438400 AdjustTourismBombRange::~AdjustTourismBombRange
 // XP2 test 0x260f2c0 AdjustTourismBombRange::AdjustTourismBombRange
 
-// XP2 test 0x2438420 AdjustTourismBombValueImprovement::~AdjustTourismBombValueImprovement
 // XP2 test 0x260f820 AdjustTourismBombValueImprovement::AdjustTourismBombValueImprovement
 
-// XP2 test 0x24386a0 AdjustUnitPostTourismBombLoyalty::~AdjustUnitPostTourismBombLoyalty
 // XP2 test 0x26153a0 AdjustUnitPostTourismBombLoyalty::AdjustUnitPostTourismBombLoyalty
 
-// XP2 test 0x2438700 AdjustYieldPerTourismBomb::~AdjustYieldPerTourismBomb
 // XP2 test 0x26163c0 AdjustYieldPerTourismBomb::AdjustYieldPerTourismBomb

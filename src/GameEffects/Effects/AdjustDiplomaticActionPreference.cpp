@@ -189,32 +189,6 @@ bool AdjustDiplomaticActionPreference::Remove(GameEffects::PlayerReference playe
     xp2::unimplemented(0x234a050);
 }
 
-// XP2 pending 0x2431810
-// XP2 pending 0x2431840
-AdjustDiplomaticActionPreference::~AdjustDiplomaticActionPreference() {
-    /* XP2 assembly
-    0x2431810: push   rbx
-    0x2431811: mov    rbx,rdi
-    0x2431814: mov    rax,QWORD PTR [rip+0x16dd905]        # 3b0f120 <vtable for GameEffects::Effects::AdjustDiplomaticActionPreference+0xd2c38>
-    0x243181b: add    rax,0x10
-    0x243181f: mov    QWORD PTR [rbx],rax
-    0x2431822: lea    rdi,[rbx+0x10]
-    0x2431826: call   1f82b10 <Types::Vector<GameCore::AI::DiplomaticActions, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x243182b: mov    rdi,rbx
-    0x243182e: pop    rbx
-    0x243182f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2431840: push   rbx
-    0x2431841: mov    rbx,rdi
-    0x2431844: call   1ef31f0 <GameEffects::Effects::AdjustDiplomaticActionPreference::~AdjustDiplomaticActionPreference()@plt>
-    0x2431849: mov    rdi,rbx
-    0x243184c: pop    rbx
-    0x243184d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2431810);
-}
-
 // XP2 pending 0x24808b0
 void AdjustDiplomaticActionPreference::Construct() {
     /* XP2 assembly

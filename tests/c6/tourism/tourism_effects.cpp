@@ -313,71 +313,48 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x24373a0 AdjustAllGreatWorksTourismModifier::~AdjustAllGreatWorksTourismModifier
 // XP2 test 0x25e43e0 AdjustAllGreatWorksTourismModifier::AdjustAllGreatWorksTourismModifier
 
-// XP2 test 0x24373c0 AdjustAllGreatWorksYieldsModifier::~AdjustAllGreatWorksYieldsModifier
 // XP2 test 0x25e4940 AdjustAllGreatWorksYieldsModifier::AdjustAllGreatWorksYieldsModifier
 
-// XP2 test 0x2437490 AdjustAutoThemedBuildingsWithXSlots::~AdjustAutoThemedBuildingsWithXSlots
 // XP2 test 0x25e6450 AdjustAutoThemedBuildingsWithXSlots::AdjustAutoThemedBuildingsWithXSlots
 
-// XP2 test 0x24312a0 AdjustCityGreatWorkYield::~AdjustCityGreatWorkYield
 // XP2 test 0x2473250 AdjustCityGreatWorkYield::AdjustCityGreatWorkYield
 
-// XP2 test 0x2437670 AdjustCityGreenEnergyTourism::~AdjustCityGreenEnergyTourism
 // XP2 test 0x25eb500 AdjustCityGreenEnergyTourism::AdjustCityGreenEnergyTourism
 
-// XP2 test 0x2437690 AdjustCityImprovementTourism::~AdjustCityImprovementTourism
 // XP2 test 0x25eba60 AdjustCityImprovementTourism::AdjustCityImprovementTourism
 
-// XP2 test 0x24376b0 AdjustCityNationalParkTourism::~AdjustCityNationalParkTourism
 // XP2 test 0x25ebfc0 AdjustCityNationalParkTourism::AdjustCityNationalParkTourism
 
-// XP2 test 0x2435c90 AdjustCityTourism::~AdjustCityTourism
 // XP2 test 0x257edd0 AdjustCityTourism::AdjustCityTourism
 
-// XP2 test 0x2431500 AdjustCityTourismLateEras::~AdjustCityTourismLateEras
 // XP2 test 0x2479a10 AdjustCityTourismLateEras::AdjustCityTourismLateEras
 
-// XP2 test 0x2437770 AdjustCityTourismPerFeature::~AdjustCityTourismPerFeature
 // XP2 test 0x25edfc0 AdjustCityTourismPerFeature::AdjustCityTourismPerFeature
 
-// XP2 test 0x24319a0 AdjustDistrictTourismAdjacencyYieldModifier::~AdjustDistrictTourismAdjacencyYieldModifier
 // XP2 test 0x2484410 AdjustDistrictTourismAdjacencyYieldModifier::AdjustDistrictTourismAdjacencyYieldModifier
 
-// XP2 test 0x24319c0 AdjustDistrictTourismChange::~AdjustDistrictTourismChange
 // XP2 test 0x2484970 AdjustDistrictTourismChange::AdjustDistrictTourismChange
 
-// XP2 test 0x2431b00 AdjustExtraGreatWorkSlots::~AdjustExtraGreatWorkSlots
 // XP2 test 0x2487f30 AdjustExtraGreatWorkSlots::AdjustExtraGreatWorkSlots
 
-// XP2 test 0x2437a40 AdjustGreatWorkObjectNoTourism::~AdjustGreatWorkObjectNoTourism
 // XP2 test 0x25f5310 AdjustGreatWorkObjectNoTourism::AdjustGreatWorkObjectNoTourism
 
-// XP2 test 0x2437a60 AdjustGreatWorkObjectTourismModifier::~AdjustGreatWorkObjectTourismModifier
 // XP2 test 0x25f5870 AdjustGreatWorkObjectTourismModifier::AdjustGreatWorkObjectTourismModifier
 
-// XP2 test 0x2431fa0 AdjustPlayerAlwaysFullReligiousTourism::~AdjustPlayerAlwaysFullReligiousTourism
 // XP2 test 0x2492c00 AdjustPlayerAlwaysFullReligiousTourism::AdjustPlayerAlwaysFullReligiousTourism
 
-// XP2 test 0x2431fc0 AdjustPlayerAutoThemedBuilding::~AdjustPlayerAutoThemedBuilding
 // XP2 test 0x2493160 AdjustPlayerAutoThemedBuilding::AdjustPlayerAutoThemedBuilding
 
-// XP2 test 0x2437ee0 AdjustPlayerOverallTourismReduction::~AdjustPlayerOverallTourismReduction
 // XP2 test 0x26015b0 AdjustPlayerOverallTourismReduction::AdjustPlayerOverallTourismReduction
 
-// XP2 test 0x2432330 AdjustPlayerReligiousTourismReduction::~AdjustPlayerReligiousTourismReduction
 // XP2 test 0x249bf70 AdjustPlayerReligiousTourismReduction::AdjustPlayerReligiousTourismReduction
 
-// XP2 test 0x2432450 AdjustPlayerTourism::~AdjustPlayerTourism
 // XP2 test 0x249e580 AdjustPlayerTourism::AdjustPlayerTourism
 
-// XP2 test 0x2436350 AdjustPlayerTourismFromNationalParks::~AdjustPlayerTourismFromNationalParks
 // XP2 test 0x2590190 AdjustPlayerTourismFromNationalParks::AdjustPlayerTourismFromNationalParks
 
-// XP2 test 0x24324f0 AdjustPlayerTradeRouteTourismModifier::~AdjustPlayerTradeRouteTourismModifier
 // XP2 test 0x24a0160 AdjustPlayerTradeRouteTourismModifier::AdjustPlayerTradeRouteTourismModifier
 
-// XP2 test 0x2434ab0 GrantYieldPerGreatWorkInCity::~GrantYieldPerGreatWorkInCity
 // XP2 test 0x24f3b20 GrantYieldPerGreatWorkInCity::GrantYieldPerGreatWorkInCity

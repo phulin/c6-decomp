@@ -365,19 +365,6 @@ void DiplomacyAgendaBushido::PushTextArguments(GameEffects::LocalizedString & st
     xp2::unimplemented(0x23614d0);
 }
 
-// XP2 pending 0x2433d10
-DiplomacyAgendaBushido::~DiplomacyAgendaBushido() {
-    /* XP2 assembly
-    0x2433d10: push   rbx
-    0x2433d11: mov    rbx,rdi
-    0x2433d14: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433d19: mov    rdi,rbx
-    0x2433d1c: pop    rbx
-    0x2433d1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433d10);
-}
-
 // XP2 pending 0x2433d30
 const char * DiplomacyAgendaBushido::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

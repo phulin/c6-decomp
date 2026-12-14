@@ -359,19 +359,6 @@ bool DiplomacyAgendaLawgiver::Remove(const GameEffects::PlayerReference & object
     xp2::unimplemented(0x23db8e0);
 }
 
-// XP2 pending 0x2438990
-DiplomacyAgendaLawgiver::~DiplomacyAgendaLawgiver() {
-    /* XP2 assembly
-    0x2438990: push   rbx
-    0x2438991: mov    rbx,rdi
-    0x2438994: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2438999: mov    rdi,rbx
-    0x243899c: pop    rbx
-    0x243899d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2438990);
-}
-
 // XP2 pending 0x24389b0
 const char * DiplomacyAgendaLawgiver::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

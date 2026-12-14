@@ -975,5 +975,4 @@ int main() {
 // XP2 test 0x2d2acc0 CommemorationAvailable::Register
 // XP2 test 0x2d2ad80 CommemorationAvailable::~CommemorationAvailable
 
-// XP2 test 0x2435f90 AdjustPlayerAlwaysAllowCommemorationQuestCount::~AdjustPlayerAlwaysAllowCommemorationQuestCount
 // XP2 test 0x2586010 AdjustPlayerAlwaysAllowCommemorationQuestCount::AdjustPlayerAlwaysAllowCommemorationQuestCount

@@ -8,6 +8,7 @@ namespace c6::civics { struct PlayerCulture; struct GameCulture; }
 
 namespace c6::diplomacy {
 
+// Linux XP2 RVA 0x2435750
 struct AddDiploActionOverride {
     Int action = 0, civic = -1, tech = -1;
     bool Initialize(Int action_index = 0, Int civic_index = -1, Int tech_index = -1);
@@ -18,12 +19,11 @@ struct AddDiploActionOverride {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435750
-    void Destruct();
     // XP2 declaration 0x2571c00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24374b0
 struct AdjustBannedDiplomaticActions {
     Int action = -1;
     bool banned = false;
@@ -34,12 +34,11 @@ struct AdjustBannedDiplomaticActions {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24374b0
-    void Destruct();
     // XP2 declaration 0x25e69b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24374d0
 struct AdjustBannedDiplomaticActionsSpecificCivilization {
     Int action = -1, civilization = -1;
     bool Initialize(Int action_index = -1, Int civilization_index = -1);
@@ -49,8 +48,6 @@ struct AdjustBannedDiplomaticActionsSpecificCivilization {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24374d0
-    void Destruct();
     // XP2 declaration 0x25e6f10
     static void Construct();
 };

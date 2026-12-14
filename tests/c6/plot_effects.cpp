@@ -240,6 +240,7 @@ void district_bonuses() {
 
     Arguments args{.amount_q8 = 5 * 256 + 1, .yield = 2, .terrain = 0, .improvement = 1,
         .tiles_required_q8 = 2 * 256 + 255, .district = 0, .feature = 3};
+    args.description = "LOC_ADJACENCY_DESCRIPTION_TEST";
     DistrictAdjacency district;
     check(district.Initialize(args) && district.Apply(city) && total() == 2
         && city.dynamic_adjacency.back().adjacent_district, "completed district with divisor");
@@ -258,6 +259,9 @@ void district_bonuses() {
         && city.dynamic_adjacency.back().amount == -2, "negative Q8 floor precedes division");
     check(f.rules.GetDistrictYieldFrom(0, 1, &f.center) == 0
         && f.rules.GetDistrictYieldFrom(1, 2, &f.center) == 0, "district and yield selectors");
+    check(district.description == args.description && river.description == args.description
+        && terrain.description == args.description && improvement.description == args.description
+        && feature.description == args.description, "retain adjacency descriptions");
     args.amount_q8 = 7 * 256;
     args.tiles_required_q8 = 256;
     check(improvement.Initialize(args) && improvement.Apply(city) && total() == 20
@@ -265,7 +269,7 @@ void district_bonuses() {
     check(river.Remove(city) && total() == 6 && district.Remove(city) && total() == 4
         && terrain.Remove(city) && total() == -1 && feature.Remove(city) && total() == 0
         && city.dynamic_adjacency.empty(), "independent dynamic bonus removals");
-    check(district.Initialize({}) && district.tiles_required == 1 && district.amount == 0
+    check(district.Initialize({}) && district.description.empty() && district.tiles_required == 1 && district.amount == 0
         && district.yield == -1 && district.district == -1, "default adjacency arguments");
 }
 
@@ -312,46 +316,28 @@ int main() {
     }
 }
 
-// XP2 test 0x24359b0 AdjustCityAllowedImprovement::~AdjustCityAllowedImprovement
 // XP2 test 0x25771f0 AdjustCityAllowedImprovement::AdjustCityAllowedImprovement
 
-// XP2 test 0x24377b0 AdjustCityYieldPerFlood::~AdjustCityYieldPerFlood
 // XP2 test 0x25eea80 AdjustCityYieldPerFlood::AdjustCityYieldPerFlood
 
-// XP2 test 0x24377f0 AdjustCityYieldPerTerrainClassCitiesImprovement::~AdjustCityYieldPerTerrainClassCitiesImprovement
 // XP2 test 0x25ef540 AdjustCityYieldPerTerrainClassCitiesImprovement::AdjustCityYieldPerTerrainClassCitiesImprovement
 
-// XP2 test 0x2431ee0 AdjustImprovementProperty::~AdjustImprovementProperty
 // XP2 test 0x2490b80 AdjustImprovementProperty::AdjustImprovementProperty
 
-// XP2 test 0x2437b20 AdjustImprovementValidTerrain::~AdjustImprovementValidTerrain
 // XP2 test 0x25f7930 AdjustImprovementValidTerrain::AdjustImprovementValidTerrain
 
-// XP2 test 0x24326e0 AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::~AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource
 // XP2 test 0x24a50b0 AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource
 
-// XP2 test 0x2438360 AdjustTerrainYieldFromAdjacentImprovements::~AdjustTerrainYieldFromAdjacentImprovements
 // XP2 test 0x260d7e0 AdjustTerrainYieldFromAdjacentImprovements::AdjustTerrainYieldFromAdjacentImprovements
 
-// XP2 test 0x2436be0 DistrictAdjacency::~DistrictAdjacency
-// XP2 test 0x2436c10 DistrictAdjacency::~DistrictAdjacency
 // XP2 test 0x259e900 DistrictAdjacency::DistrictAdjacency
 
-// XP2 test 0x2436c30 FeatureAdjacency::~FeatureAdjacency
-// XP2 test 0x2436c60 FeatureAdjacency::~FeatureAdjacency
 // XP2 test 0x259eed0 FeatureAdjacency::FeatureAdjacency
 
-// XP2 test 0x2436d50 GrantImprovementAdjacentYields::~GrantImprovementAdjacentYields
 // XP2 test 0x25a14b0 GrantImprovementAdjacentYields::GrantImprovementAdjacentYields
 
-// XP2 test 0x2434af0 ImprovementAdjacency::~ImprovementAdjacency
-// XP2 test 0x2434b20 ImprovementAdjacency::~ImprovementAdjacency
 // XP2 test 0x24f4630 ImprovementAdjacency::ImprovementAdjacency
 
-// XP2 test 0x2436e50 RiverAdjacency::~RiverAdjacency
-// XP2 test 0x2436e80 RiverAdjacency::~RiverAdjacency
 // XP2 test 0x25a2fd0 RiverAdjacency::RiverAdjacency
 
-// XP2 test 0x2436ea0 TerrainAdjacency::~TerrainAdjacency
-// XP2 test 0x2436ed0 TerrainAdjacency::~TerrainAdjacency
 // XP2 test 0x25a35a0 TerrainAdjacency::TerrainAdjacency

@@ -528,19 +528,6 @@ namespace c6::modifiers {
 // Linux XP2 RVA 0x23569b0
 void AdjustUnitDamage::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432d90
-void AdjustUnitDamage::Destruct() {
-    /* XP2 assembly
-    0x2432d90: push   rbx
-    0x2432d91: mov    rbx,rdi
-    0x2432d94: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432d99: mov    rdi,rbx
-    0x2432d9c: pop    rbx
-    0x2432d9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432d90);
-}
-
 } // namespace c6::modifiers
 
 namespace c6::modifiers {
@@ -556,30 +543,9 @@ void AdjustUnitIgnoreResourceMaintenance::GetTypeInfo(GameEffects::TypeInfo& inf
         .DefaultValue("false");
 }
 
-// XP2 pending 0x24331a0
-void AdjustUnitIgnoreResourceMaintenance::Destruct() {
-    /* XP2 assembly
-    0x24331a0: push   rbx
-    0x24331a1: mov    rbx,rdi
-    0x24331a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24331a9: mov    rdi,rbx
-    0x24331ac: pop    rbx
-    0x24331ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24331a0);
-}
-
 } // namespace c6::modifiers
 
 namespace c6::modifiers {
-
-// XP2 pending 0x24366a0
-void AllianceEffect::Destruct() {
-    /* XP2 assembly
-    0x24366a0: ud2
-    */
-    ::xp2::unimplemented(0x24366a0);
-}
 
 // XP2 pending 0x2597930
 void AllianceEffect::Construct() {
@@ -607,34 +573,6 @@ void AttachModifierEffect::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("ModifierId")
         .ArgumentType("text")
         .IsRequired();
-}
-
-// XP2 pending 0x2433af0
-// XP2 pending 0x2433b20
-void AttachModifierEffect::Destruct() {
-    /* XP2 assembly
-    0x2433af0: push   rbx
-    0x2433af1: mov    rbx,rdi
-    0x2433af4: mov    rax,QWORD PTR [rip+0x16d52f5]        # 3b08df0 <vtable for GameEffects::Effects::AttachModifierEffect+0xc35c8>
-    0x2433afb: add    rax,0x10
-    0x2433aff: mov    QWORD PTR [rbx],rax
-    0x2433b02: lea    rdi,[rbx+0x28]
-    0x2433b06: call   1ec2d40 <std::__1::__vector_base<GameEffects::ArgumentDefinition, GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition> >::~__vector_base()@plt>
-    0x2433b0b: lea    rdi,[rbx+0x10]
-    0x2433b0f: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2433b14: mov    rdi,rbx
-    0x2433b17: pop    rbx
-    0x2433b18: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2433b20: push   rbx
-    0x2433b21: mov    rbx,rdi
-    0x2433b24: call   1edfc60 <GameEffects::Effects::AttachModifierEffect::~AttachModifierEffect()@plt>
-    0x2433b29: mov    rdi,rbx
-    0x2433b2c: pop    rbx
-    0x2433b2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433af0);
 }
 
 // XP2 pending 0x24d0d00
@@ -674,32 +612,6 @@ void AttachModifierIfPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo& i
         .IsRequired();
 }
 
-// XP2 pending 0x2438740
-// XP2 pending 0x2438770
-void AttachModifierIfPromotionClassMatches::Destruct() {
-    /* XP2 assembly
-    0x2438740: push   rbx
-    0x2438741: mov    rbx,rdi
-    0x2438744: mov    rax,QWORD PTR [rip+0x16d2a9d]        # 3b0b1e8 <vtable for GameEffects::Effects::AttachModifierIfPromotionClassMatches+0xad4f0>
-    0x243874b: add    rax,0x10
-    0x243874f: mov    QWORD PTR [rbx],rax
-    0x2438752: lea    rdi,[rbx+0x18]
-    0x2438756: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x243875b: mov    rdi,rbx
-    0x243875e: pop    rbx
-    0x243875f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2438770: push   rbx
-    0x2438771: mov    rbx,rdi
-    0x2438774: call   1f90360 <GameEffects::Effects::AttachModifierIfPromotionClassMatches::~AttachModifierIfPromotionClassMatches()@plt>
-    0x2438779: mov    rdi,rbx
-    0x243877c: pop    rbx
-    0x243877d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438740);
-}
-
 // XP2 pending 0x2616e80
 void AttachModifierIfPromotionClassMatches::Construct() {
     /* XP2 assembly
@@ -735,32 +647,6 @@ void AttachModifierToMinorCivBonusType::GetTypeInfo(GameEffects::TypeInfo& info)
         .IsRequired();
 }
 
-// XP2 pending 0x2438790
-// XP2 pending 0x24387c0
-void AttachModifierToMinorCivBonusType::Destruct() {
-    /* XP2 assembly
-    0x2438790: push   rbx
-    0x2438791: mov    rbx,rdi
-    0x2438794: mov    rax,QWORD PTR [rip+0x16dd4dd]        # 3b15c78 <vtable for GameEffects::Effects::AttachModifierToMinorCivBonusType+0xb7ee0>
-    0x243879b: add    rax,0x10
-    0x243879f: mov    QWORD PTR [rbx],rax
-    0x24387a2: lea    rdi,[rbx+0x18]
-    0x24387a6: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x24387ab: mov    rdi,rbx
-    0x24387ae: pop    rbx
-    0x24387af: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24387c0: push   rbx
-    0x24387c1: mov    rbx,rdi
-    0x24387c4: call   1f52d10 <GameEffects::Effects::AttachModifierToMinorCivBonusType::~AttachModifierToMinorCivBonusType()@plt>
-    0x24387c9: mov    rdi,rbx
-    0x24387cc: pop    rbx
-    0x24387cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438790);
-}
-
 // XP2 pending 0x2617400
 void AttachModifierToMinorCivBonusType::Construct() {
     /* XP2 assembly
@@ -794,32 +680,6 @@ void AttachModifierToPlayerType::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("PlayerType")
         .ArgumentType("int")
         .IsRequired();
-}
-
-// XP2 pending 0x24387e0
-// XP2 pending 0x2438810
-void AttachModifierToPlayerType::Destruct() {
-    /* XP2 assembly
-    0x24387e0: push   rbx
-    0x24387e1: mov    rbx,rdi
-    0x24387e4: mov    rax,QWORD PTR [rip+0x16d0efd]        # 3b096e8 <vtable for GameEffects::Effects::AttachModifierToPlayerType+0xab8c0>
-    0x24387eb: add    rax,0x10
-    0x24387ef: mov    QWORD PTR [rbx],rax
-    0x24387f2: lea    rdi,[rbx+0x18]
-    0x24387f6: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x24387fb: mov    rdi,rbx
-    0x24387fe: pop    rbx
-    0x24387ff: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2438810: push   rbx
-    0x2438811: mov    rbx,rdi
-    0x2438814: call   1e5d0b0 <GameEffects::Effects::AttachModifierToPlayerType::~AttachModifierToPlayerType()@plt>
-    0x2438819: mov    rdi,rbx
-    0x243881c: pop    rbx
-    0x243881d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24387e0);
 }
 
 // XP2 pending 0x2617980
@@ -870,18 +730,6 @@ bool BaseEffect::GetMetaDataValue(const std::string & fieldName, GameEffects::Mo
     ::xp2::unimplemented(0x2327d60);
 }
 
-// XP2 pending 0x2430a30
-// XP2 pending 0x2431c70
-void BaseEffect::Destruct() {
-    /* XP2 assembly
-    0x2430a30: ud2
-    */
-    /* XP2 assembly
-    0x2431c70: ret
-    */
-    ::xp2::unimplemented(0x2430a30);
-}
-
 // XP2 pending 0x243bc60
 void BaseEffect::Construct() {
     /* XP2 assembly
@@ -900,14 +748,6 @@ void BaseEffect::Construct() {
 } // namespace c6::modifiers
 
 namespace c6::modifiers {
-
-// XP2 pending 0x2433b60
-void BeliefEffect::Destruct() {
-    /* XP2 assembly
-    0x2433b60: ud2
-    */
-    ::xp2::unimplemented(0x2433b60);
-}
 
 // XP2 pending 0x246b030
 void BeliefEffect::Construct() {
@@ -928,14 +768,6 @@ void BeliefEffect::Construct() {
 
 namespace c6::modifiers {
 
-// XP2 pending 0x2433b90
-void CityEffect::Destruct() {
-    /* XP2 assembly
-    0x2433b90: ud2
-    */
-    ::xp2::unimplemented(0x2433b90);
-}
-
 // XP2 pending 0x2468510
 void CityEffect::Construct() {
     /* XP2 assembly
@@ -954,14 +786,6 @@ void CityEffect::Construct() {
 } // namespace c6::modifiers
 
 namespace c6::modifiers {
-
-// XP2 pending 0x2434260
-void DistrictEffect::Destruct() {
-    /* XP2 assembly
-    0x2434260: ud2
-    */
-    ::xp2::unimplemented(0x2434260);
-}
 
 // XP2 pending 0x2480e50
 void DistrictEffect::Construct() {
@@ -985,19 +809,6 @@ namespace c6::modifiers {
 // Linux XP2 RVA 0x2327d80
 void DoNothing::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430a40
-void DoNothing::Destruct() {
-    /* XP2 assembly
-    0x2430a40: push   rbx
-    0x2430a41: mov    rbx,rdi
-    0x2430a44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2430a49: mov    rdi,rbx
-    0x2430a4c: pop    rbx
-    0x2430a4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430a40);
-}
-
 // XP2 pending 0x243fdf0
 void DoNothing::Construct() {
     /* XP2 assembly
@@ -1019,14 +830,6 @@ namespace c6::modifiers {
 
 // Linux XP2 RVA 0x23adf00
 bool GovernorEffect::Initialize(const Definition&) { return true; }
-
-// XP2 pending 0x2436d00
-void GovernorEffect::Destruct() {
-    /* XP2 assembly
-    0x2436d00: ud2
-    */
-    ::xp2::unimplemented(0x2436d00);
-}
 
 // XP2 pending 0x25834f0
 void GovernorEffect::Construct() {
@@ -1050,33 +853,12 @@ namespace c6::modifiers {
 // Linux XP2 RVA 0x23710a0
 void RestoreUnitMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434d50
-void RestoreUnitMovement::Destruct() {
-    /* XP2 assembly
-    0x2434d50: push   rbx
-    0x2434d51: mov    rbx,rdi
-    0x2434d54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434d59: mov    rdi,rbx
-    0x2434d5c: pop    rbx
-    0x2434d5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434d50);
-}
-
 } // namespace c6::modifiers
 
 namespace c6::modifiers {
 
 // Linux XP2 RVA 0x23af6b0
 bool TradeRouteEffect::Initialize(const Definition&) { return true; }
-
-// XP2 pending 0x2436f10
-void TradeRouteEffect::Destruct() {
-    /* XP2 assembly
-    0x2436f10: ud2
-    */
-    ::xp2::unimplemented(0x2436f10);
-}
 
 // XP2 pending 0x2592790
 void TradeRouteEffect::Construct() {
@@ -1110,14 +892,6 @@ void UnitEffect::Construct() {
     0x2424878: ret
     */
     ::xp2::unimplemented(0x2424860);
-}
-
-// XP2 pending 0x2434e30
-void UnitEffect::Destruct() {
-    /* XP2 assembly
-    0x2434e30: ud2
-    */
-    ::xp2::unimplemented(0x2434e30);
 }
 
 } // namespace c6::modifiers

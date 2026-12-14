@@ -49,19 +49,6 @@ const char* PurchaseProductionInCity::GetTypeName() { return "EFFECT_PURCHASE_PR
 // Linux XP2 RVA 0x2370f20
 void PurchaseProductionInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434d30
-void PurchaseProductionInCity::Destruct() {
-    /* XP2 assembly
-    0x2434d30: push   rbx
-    0x2434d31: mov    rbx,rdi
-    0x2434d34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434d39: mov    rdi,rbx
-    0x2434d3c: pop    rbx
-    0x2434d3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434d30);
-}
-
 // XP2 pending 0x24f9c10
 void PurchaseProductionInCity::Construct() {
     /* XP2 assembly

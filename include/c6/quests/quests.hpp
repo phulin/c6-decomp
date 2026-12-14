@@ -287,6 +287,7 @@ struct CommemorationEffects {
 
 };
 
+// Linux XP2 RVA 0x2435f90
 struct AdjustPlayerAlwaysAllowCommemorationQuestCount {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -296,8 +297,6 @@ struct AdjustPlayerAlwaysAllowCommemorationQuestCount {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435f90
-    void Destruct();
     // XP2 declaration 0x2586010
     static void Construct();
 };

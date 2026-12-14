@@ -622,12 +622,8 @@ int main() {
 // XP2 test 0x227c100 GameSpeed::~GameSpeed
 // XP2 test 0x227c150 GameSpeed::~GameSpeed
 
-// XP2 test 0x2431dc0 AdjustGovernmentSlotType::~AdjustGovernmentSlotType
 // XP2 test 0x248dae0 AdjustGovernmentSlotType::AdjustGovernmentSlotType
 
-// XP2 test 0x2437990 AdjustGovernmentSlots::~AdjustGovernmentSlots
-// XP2 test 0x24379c0 AdjustGovernmentSlots::~AdjustGovernmentSlots
 // XP2 test 0x25f3b80 AdjustGovernmentSlots::AdjustGovernmentSlots
 
-// XP2 test 0x2436e30 ReplaceGovernmentSlotType::~ReplaceGovernmentSlotType
 // XP2 test 0x25a2a30 ReplaceGovernmentSlotType::ReplaceGovernmentSlotType

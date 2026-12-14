@@ -52,19 +52,6 @@ const char* GrantYieldPerFeatureTypeInCity::GetTypeName() { return "EFFECT_GRANT
 // Linux XP2 RVA 0x236f090
 void GrantYieldPerFeatureTypeInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434a90
-void GrantYieldPerFeatureTypeInCity::Destruct() {
-    /* XP2 assembly
-    0x2434a90: push   rbx
-    0x2434a91: mov    rbx,rdi
-    0x2434a94: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434a99: mov    rdi,rbx
-    0x2434a9c: pop    rbx
-    0x2434a9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434a90);
-}
-
 // XP2 pending 0x24f35c0
 void GrantYieldPerFeatureTypeInCity::Construct() {
     /* XP2 assembly

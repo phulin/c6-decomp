@@ -371,19 +371,6 @@ void DiplomacyAgendaBlackQueen::PushTextArguments(GameEffects::LocalizedString &
     xp2::unimplemented(0x2360fe0);
 }
 
-// XP2 pending 0x2433ce0
-DiplomacyAgendaBlackQueen::~DiplomacyAgendaBlackQueen() {
-    /* XP2 assembly
-    0x2433ce0: push   rbx
-    0x2433ce1: mov    rbx,rdi
-    0x2433ce4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433ce9: mov    rdi,rbx
-    0x2433cec: pop    rbx
-    0x2433ced: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433ce0);
-}
-
 // XP2 pending 0x2433d00
 const char * DiplomacyAgendaBlackQueen::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

@@ -57,6 +57,7 @@ struct DiplomacyArguments {
 
 struct DiplomacyBaseEffect {
     DiplomacyBaseEffect();
+    // Linux XP2 RVA 0x2434050 0x2434060
     virtual ~DiplomacyBaseEffect() = default;
     bool Initialize(DiplomacyEffectContext&, const modifiers::Object& source,
                     const modifiers::SimpleModifierDefinition&, const DiplomacyArguments&);
@@ -92,11 +93,9 @@ struct DiplomacyBaseEffect {
 public:
     // XP2 declaration 0x2366580
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2434050
-    // XP2 declaration 0x2434060
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2433e90 0x2434220
 struct DiplomacySimpleEffect : DiplomacyBaseEffect {
     static constexpr Id message_sent_turn = 0x069a7776;
     DiplomacySimpleEffect();
@@ -124,13 +123,11 @@ public:
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433e90
-    // XP2 declaration 0x2434220
-    void Destruct();
     // XP2 declaration 0x2434150
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x2434070
 struct DiplomacyBrokenPromise final : DiplomacySimpleEffect {
     DiplomacyBrokenPromise();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -146,12 +143,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2366990
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2434070
-    void Destruct();
     // XP2 declaration 0x2434090
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x2434160
 struct DiplomacyKeptPromise final : DiplomacySimpleEffect {
     DiplomacyKeptPromise();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -167,12 +163,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23674e0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2434160
-    void Destruct();
     // XP2 declaration 0x2434180
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x2434190
 struct DiplomacyNoPromise final : DiplomacySimpleEffect {
     DiplomacyNoPromise();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -188,12 +183,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23676c0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2434190
-    void Destruct();
     // XP2 declaration 0x24341b0
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x2436af0
 struct DiplomacyBrokenPledge final : DiplomacySimpleEffect {
     DiplomacyBrokenPledge();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -209,12 +203,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23ac900
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2436af0
-    void Destruct();
     // XP2 declaration 0x2436b10
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x2436b20
 struct DiplomacyKeptPledge final : DiplomacySimpleEffect {
     DiplomacyKeptPledge();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -230,12 +223,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23acae0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2436b20
-    void Destruct();
     // XP2 declaration 0x2436b40
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x2436b50
 struct DiplomacyNoPledge final : DiplomacySimpleEffect {
     DiplomacyNoPledge();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -251,12 +243,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23accc0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2436b50
-    void Destruct();
     // XP2 declaration 0x2436b70
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x2434020
 struct DiplomacyArchaeology final : DiplomacySimpleEffect {
     DiplomacyArchaeology();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -274,12 +265,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2365e40
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2434020
-    void Destruct();
     // XP2 declaration 0x2434040
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x24340d0
 struct DiplomacyEspionage final : DiplomacySimpleEffect {
     DiplomacyEspionage();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -297,12 +287,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2366e60
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x24340d0
-    void Destruct();
     // XP2 declaration 0x24340f0
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x2434100
 struct DiplomacyForceIncursion final : DiplomacySimpleEffect {
     DiplomacyForceIncursion();
     using DiplomacySimpleEffect::Apply;
@@ -316,12 +305,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2367050
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2434100
-    void Destruct();
     // XP2 declaration 0x2434120
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x2434130
 struct DiplomacyGovernments final : DiplomacySimpleEffect {
     DiplomacyGovernments();
     using DiplomacySimpleEffect::Apply;
@@ -334,10 +322,9 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2367300
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2434130
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x24341c0
 struct DiplomacyOneSidedTrades final : DiplomacySimpleEffect {
     DiplomacyOneSidedTrades();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -353,12 +340,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23678d0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x24341c0
-    void Destruct();
     // XP2 declaration 0x24341e0
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x24341f0
 struct DiplomacySettledCities final : DiplomacySimpleEffect {
     DiplomacySettledCities();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -377,12 +363,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2367c20
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x24341f0
-    void Destruct();
     // XP2 declaration 0x2434210
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x2434240
 struct DiplomacyThirdPartyEffects final : DiplomacySimpleEffect {
     DiplomacyThirdPartyEffects();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -414,10 +399,9 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2369410
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2434240
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2436b80
 struct DiplomacyRandomEffect final : DiplomacySimpleEffect {
     DiplomacyRandomEffect();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -434,12 +418,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23acf50
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2436b80
-    void Destruct();
     // XP2 declaration 0x2436ba0
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x2436bb0
 struct DiplomacyTradeRelations final : DiplomacySimpleEffect {
     DiplomacyTradeRelations();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -455,12 +438,11 @@ struct DiplomacyTradeRelations final : DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436bb0
-    void Destruct();
     // XP2 declaration 0x2436bd0
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x2438a50
 struct DiplomacyNewWarmonger final : DiplomacySimpleEffect {
     DiplomacyNewWarmonger();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -476,12 +458,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23dc300
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2438a50
-    void Destruct();
     // XP2 declaration 0x2438a70
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
+// Linux XP2 RVA 0x2438ab0
 struct DiplomacyThirdPartyWarmonger final : DiplomacySimpleEffect {
     DiplomacyThirdPartyWarmonger();
     bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
@@ -498,8 +479,6 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23dc6c0
     void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2438ab0
-    void Destruct();
     // XP2 declaration 0x2438ad0
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };

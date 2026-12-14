@@ -6,6 +6,7 @@
 
 namespace c6::modifiers {
 
+// Linux XP2 RVA 0x2434900
 struct GrantTourismPerExcessLuxuries final : CityEffect {
     explicit GrantTourismPerExcessLuxuries(CityRewardBindings& data) : data(data) {}
     using CityEffect::Apply;
@@ -21,8 +22,6 @@ struct GrantTourismPerExcessLuxuries final : CityEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434900
-    void Destruct();
     // XP2 declaration 0x24efa30
     static void Construct();
 };

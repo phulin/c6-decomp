@@ -6,6 +6,7 @@
 
 namespace c6::modifiers {
 
+// Linux XP2 RVA 0x2434d30
 struct PurchaseProductionInCity final : CityEffect {
     explicit PurchaseProductionInCity(CityRewardBindings& data) : data(data) {}
     using CityEffect::Apply;
@@ -20,8 +21,6 @@ struct PurchaseProductionInCity final : CityEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434d30
-    void Destruct();
     // XP2 declaration 0x24f9c10
     static void Construct();
 };

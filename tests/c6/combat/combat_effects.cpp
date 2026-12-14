@@ -410,47 +410,30 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x2435870 AdjustAlliancePlayerStrengthModifier::~AdjustAlliancePlayerStrengthModifier
-// XP2 test 0x24358a0 AdjustAlliancePlayerStrengthModifier::~AdjustAlliancePlayerStrengthModifier
 // XP2 test 0x2574c30 AdjustAlliancePlayerStrengthModifier::AdjustAlliancePlayerStrengthModifier
 
-// XP2 test 0x24358c0 AdjustAttackerStrengthModifier::~AdjustAttackerStrengthModifier
-// XP2 test 0x24358f0 AdjustAttackerStrengthModifier::~AdjustAttackerStrengthModifier
 // XP2 test 0x25751a0 AdjustAttackerStrengthModifier::AdjustAttackerStrengthModifier
 
-// XP2 test 0x2435d10 AdjustDefenderStrengthModifier::~AdjustDefenderStrengthModifier
-// XP2 test 0x2435d40 AdjustDefenderStrengthModifier::~AdjustDefenderStrengthModifier
 // XP2 test 0x25803a0 AdjustDefenderStrengthModifier::AdjustDefenderStrengthModifier
 
-// XP2 test 0x2431f60 AdjustNumUnitsSupported::~AdjustNumUnitsSupported
 // XP2 test 0x2492140 AdjustNumUnitsSupported::AdjustNumUnitsSupported
 
 // XP2 test 0x2350940 AdjustPlayerStrengthModifier::PushTextArguments
 // XP2 test 0x2350970 AdjustPlayerStrengthModifier::GetMetaDataValue
 // XP2 test 0x2350980 AdjustPlayerStrengthModifier::GetMetaDataValue
-// XP2 test 0x24323a0 AdjustPlayerStrengthModifier::~AdjustPlayerStrengthModifier
-// XP2 test 0x24323d0 AdjustPlayerStrengthModifier::~AdjustPlayerStrengthModifier
 // XP2 test 0x249cfe0 AdjustPlayerStrengthModifier::AdjustPlayerStrengthModifier
 
-// XP2 test 0x2432bd0 AdjustUnitAttackRange::~AdjustUnitAttackRange
 // XP2 test 0x24b1140 AdjustUnitAttackRange::AdjustUnitAttackRange
 
-// XP2 test 0x24384a0 AdjustUnitBypassWallsPromotionClass::~AdjustUnitBypassWallsPromotionClass
 // XP2 test 0x2610da0 AdjustUnitBypassWallsPromotionClass::AdjustUnitBypassWallsPromotionClass
 
-// XP2 test 0x24364b0 AdjustUnitCombatUnitCapture::~AdjustUnitCombatUnitCapture
-// XP2 test 0x24364e0 AdjustUnitCombatUnitCapture::~AdjustUnitCombatUnitCapture
 // XP2 test 0x2593db0 AdjustUnitCombatUnitCapture::AdjustUnitCombatUnitCapture
 
-// XP2 test 0x2438510 AdjustUnitEnableWallAttackPromotionClass::~AdjustUnitEnableWallAttackPromotionClass
 // XP2 test 0x2611860 AdjustUnitEnableWallAttackPromotionClass::AdjustUnitEnableWallAttackPromotionClass
 
-// XP2 test 0x2438550 AdjustUnitEnableWallAttackWholeGamePromotionClass::~AdjustUnitEnableWallAttackWholeGamePromotionClass
 // XP2 test 0x2612320 AdjustUnitEnableWallAttackWholeGamePromotionClass::AdjustUnitEnableWallAttackWholeGamePromotionClass
 
 // XP2 test 0x23d8630 AdjustUnitPostCombatYield::PushTextArguments
 // XP2 test 0x23d8640 AdjustUnitPostCombatYield::GetMetaDataValue
 // XP2 test 0x23d8650 AdjustUnitPostCombatYield::GetMetaDataValue
-// XP2 test 0x2438660 AdjustUnitPostCombatYield::~AdjustUnitPostCombatYield
-// XP2 test 0x2438680 AdjustUnitPostCombatYield::~AdjustUnitPostCombatYield
 // XP2 test 0x2614e40 AdjustUnitPostCombatYield::AdjustUnitPostCombatYield

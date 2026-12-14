@@ -547,19 +547,6 @@ const char* AdjustCityAppeal::GetTypeName() { return "EFFECT_ADJUST_CITY_APPEAL"
 // Linux XP2 RVA 0x23462d0
 void AdjustCityAppeal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24311f0
-void AdjustCityAppeal::Destruct() {
-    /* XP2 assembly
-    0x24311f0: push   rbx
-    0x24311f1: mov    rbx,rdi
-    0x24311f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24311f9: mov    rdi,rbx
-    0x24311fc: pop    rbx
-    0x24311fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24311f0);
-}
-
 // XP2 pending 0x2471ca0
 void AdjustCityAppeal::Construct() {
     /* XP2 assembly
@@ -584,19 +571,6 @@ const char* AdjustFeatureAppealModifier::GetTypeName() { return "EFFECT_ADJUST_F
 
 // Linux XP2 RVA 0x234c060
 void AdjustFeatureAppealModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431c10
-void AdjustFeatureAppealModifier::Destruct() {
-    /* XP2 assembly
-    0x2431c10: push   rbx
-    0x2431c11: mov    rbx,rdi
-    0x2431c14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431c19: mov    rdi,rbx
-    0x2431c1c: pop    rbx
-    0x2431c1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431c10);
-}
 
 // XP2 pending 0x24894e0
 void AdjustFeatureAppealModifier::Construct() {

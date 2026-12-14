@@ -317,6 +317,7 @@ bool AdjustCityAllowedImprovement::Remove(CityState& city) const {
 
 // Linux XP2 RVA 0x236f6b0
 bool ImprovementAdjacency::Initialize(const Arguments& args) {
+    description = args.description;
     tiles_required = player_effects::AsInt(args.tiles_required_q8);
     amount = player_effects::AsInt(args.amount_q8);
     improvement = args.improvement;
@@ -339,6 +340,7 @@ bool ImprovementAdjacency::Remove(CityState& city) const {
 
 // Linux XP2 RVA 0x23ad470
 bool DistrictAdjacency::Initialize(const Arguments& args) {
+    description = args.description;
     tiles_required = player_effects::AsInt(args.tiles_required_q8);
     amount = player_effects::AsInt(args.amount_q8);
     district = args.district;
@@ -360,6 +362,7 @@ bool DistrictAdjacency::Remove(CityState& city) const {
 
 // Linux XP2 RVA 0x23ad710
 bool FeatureAdjacency::Initialize(const Arguments& args) {
+    description = args.description;
     tiles_required = player_effects::AsInt(args.tiles_required_q8);
     amount = player_effects::AsInt(args.amount_q8);
     feature = args.feature;
@@ -382,6 +385,7 @@ bool FeatureAdjacency::Remove(CityState& city) const {
 
 // Linux XP2 RVA 0x23af010
 bool RiverAdjacency::Initialize(const Arguments& args) {
+    description = args.description;
     amount = player_effects::AsInt(args.amount_q8);
     district = args.district;
     yield = args.yield;
@@ -402,6 +406,7 @@ bool RiverAdjacency::Remove(CityState& city) const {
 
 // Linux XP2 RVA 0x23af350
 bool TerrainAdjacency::Initialize(const Arguments& args) {
+    description = args.description;
     tiles_required = player_effects::AsInt(args.tiles_required_q8);
     amount = player_effects::AsInt(args.amount_q8);
     district = args.district;
@@ -433,19 +438,6 @@ const char* AdjustCityAllowedImprovement::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x23a2750
 void AdjustCityAllowedImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24359b0
-void AdjustCityAllowedImprovement::Destruct() {
-    /* XP2 assembly
-    0x24359b0: push   rbx
-    0x24359b1: mov    rbx,rdi
-    0x24359b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24359b9: mov    rdi,rbx
-    0x24359bc: pop    rbx
-    0x24359bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24359b0);
-}
-
 // XP2 pending 0x25771f0
 void AdjustCityAllowedImprovement::Construct() {
     /* XP2 assembly
@@ -470,19 +462,6 @@ const char* AdjustCityYieldPerFlood::GetTypeName() { return "EFFECT_ADJUST_CITY_
 
 // Linux XP2 RVA 0x23cf700
 void AdjustCityYieldPerFlood::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24377b0
-void AdjustCityYieldPerFlood::Destruct() {
-    /* XP2 assembly
-    0x24377b0: push   rbx
-    0x24377b1: mov    rbx,rdi
-    0x24377b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24377b9: mov    rdi,rbx
-    0x24377bc: pop    rbx
-    0x24377bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24377b0);
-}
 
 // XP2 pending 0x25eea80
 void AdjustCityYieldPerFlood::Construct() {
@@ -509,19 +488,6 @@ const char* AdjustCityYieldPerTerrainClassCitiesImprovement::GetTypeName() { ret
 // Linux XP2 RVA 0x23cf940
 void AdjustCityYieldPerTerrainClassCitiesImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24377f0
-void AdjustCityYieldPerTerrainClassCitiesImprovement::Destruct() {
-    /* XP2 assembly
-    0x24377f0: push   rbx
-    0x24377f1: mov    rbx,rdi
-    0x24377f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24377f9: mov    rdi,rbx
-    0x24377fc: pop    rbx
-    0x24377fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24377f0);
-}
-
 // XP2 pending 0x25ef540
 void AdjustCityYieldPerTerrainClassCitiesImprovement::Construct() {
     /* XP2 assembly
@@ -546,19 +512,6 @@ const char* AdjustImprovementProperty::GetTypeName() { return "EFFECT_ADJUST_IMP
 
 // Linux XP2 RVA 0x234d820
 void AdjustImprovementProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431ee0
-void AdjustImprovementProperty::Destruct() {
-    /* XP2 assembly
-    0x2431ee0: push   rbx
-    0x2431ee1: mov    rbx,rdi
-    0x2431ee4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431ee9: mov    rdi,rbx
-    0x2431eec: pop    rbx
-    0x2431eed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431ee0);
-}
 
 // XP2 pending 0x2490b80
 void AdjustImprovementProperty::Construct() {
@@ -585,19 +538,6 @@ const char* AdjustImprovementValidTerrain::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23d1be0
 void AdjustImprovementValidTerrain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437b20
-void AdjustImprovementValidTerrain::Destruct() {
-    /* XP2 assembly
-    0x2437b20: push   rbx
-    0x2437b21: mov    rbx,rdi
-    0x2437b24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437b29: mov    rdi,rbx
-    0x2437b2c: pop    rbx
-    0x2437b2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437b20);
-}
-
 // XP2 pending 0x25f7930
 void AdjustImprovementValidTerrain::Construct() {
     /* XP2 assembly
@@ -623,19 +563,6 @@ const char* AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::GetTypeN
 // Linux XP2 RVA 0x2352650
 void AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24326e0
-void AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Destruct() {
-    /* XP2 assembly
-    0x24326e0: push   rbx
-    0x24326e1: mov    rbx,rdi
-    0x24326e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24326e9: mov    rdi,rbx
-    0x24326ec: pop    rbx
-    0x24326ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24326e0);
-}
-
 // XP2 pending 0x24a50b0
 void AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Construct() {
     /* XP2 assembly
@@ -660,19 +587,6 @@ const char* AdjustTerrainYieldFromAdjacentImprovements::GetTypeName() { return "
 
 // Linux XP2 RVA 0x23d6e20
 void AdjustTerrainYieldFromAdjacentImprovements::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438360
-void AdjustTerrainYieldFromAdjacentImprovements::Destruct() {
-    /* XP2 assembly
-    0x2438360: push   rbx
-    0x2438361: mov    rbx,rdi
-    0x2438364: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438369: mov    rdi,rbx
-    0x243836c: pop    rbx
-    0x243836d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438360);
-}
 
 // XP2 pending 0x260d7e0
 void AdjustTerrainYieldFromAdjacentImprovements::Construct() {
@@ -714,32 +628,6 @@ void DistrictAdjacency::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x2436be0
-// XP2 pending 0x2436c10
-void DistrictAdjacency::Destruct() {
-    /* XP2 assembly
-    0x2436be0: push   rbx
-    0x2436be1: mov    rbx,rdi
-    0x2436be4: mov    rax,QWORD PTR [rip+0x16e9d75]        # 3b20960 <vtable for GameEffects::Effects::DistrictAdjacency+0xcbae8>
-    0x2436beb: add    rax,0x10
-    0x2436bef: mov    QWORD PTR [rbx],rax
-    0x2436bf2: lea    rdi,[rbx+0x18]
-    0x2436bf6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2436bfb: mov    rdi,rbx
-    0x2436bfe: pop    rbx
-    0x2436bff: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2436c10: push   rbx
-    0x2436c11: mov    rbx,rdi
-    0x2436c14: call   1efd400 <GameEffects::Effects::DistrictAdjacency::~DistrictAdjacency()@plt>
-    0x2436c19: mov    rdi,rbx
-    0x2436c1c: pop    rbx
-    0x2436c1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436be0);
-}
-
 // XP2 pending 0x259e900
 void DistrictAdjacency::Construct() {
     /* XP2 assembly
@@ -775,32 +663,6 @@ const char* FeatureAdjacency::GetTypeName() { return "EFFECT_FEATURE_ADJACENCY";
 
 // Linux XP2 RVA 0x23ad700
 void FeatureAdjacency::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436c30
-// XP2 pending 0x2436c60
-void FeatureAdjacency::Destruct() {
-    /* XP2 assembly
-    0x2436c30: push   rbx
-    0x2436c31: mov    rbx,rdi
-    0x2436c34: mov    rax,QWORD PTR [rip+0x16ddad5]        # 3b14710 <vtable for GameEffects::Effects::FeatureAdjacency+0xbf7f8>
-    0x2436c3b: add    rax,0x10
-    0x2436c3f: mov    QWORD PTR [rbx],rax
-    0x2436c42: lea    rdi,[rbx+0x20]
-    0x2436c46: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2436c4b: mov    rdi,rbx
-    0x2436c4e: pop    rbx
-    0x2436c4f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2436c60: push   rbx
-    0x2436c61: mov    rbx,rdi
-    0x2436c64: call   1f216d0 <GameEffects::Effects::FeatureAdjacency::~FeatureAdjacency()@plt>
-    0x2436c69: mov    rdi,rbx
-    0x2436c6c: pop    rbx
-    0x2436c6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436c30);
-}
 
 // XP2 pending 0x259eed0
 void FeatureAdjacency::Construct() {
@@ -838,19 +700,6 @@ const char* GrantImprovementAdjacentYields::GetTypeName() { return "EFFECT_GRANT
 // Linux XP2 RVA 0x23ae200
 void GrantImprovementAdjacentYields::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436d50
-void GrantImprovementAdjacentYields::Destruct() {
-    /* XP2 assembly
-    0x2436d50: push   rbx
-    0x2436d51: mov    rbx,rdi
-    0x2436d54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436d59: mov    rdi,rbx
-    0x2436d5c: pop    rbx
-    0x2436d5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436d50);
-}
-
 // XP2 pending 0x25a14b0
 void GrantImprovementAdjacentYields::Construct() {
     /* XP2 assembly
@@ -875,32 +724,6 @@ const char* ImprovementAdjacency::GetTypeName() { return "EFFECT_IMPROVEMENT_ADJ
 
 // Linux XP2 RVA 0x236f6a0
 void ImprovementAdjacency::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434af0
-// XP2 pending 0x2434b20
-void ImprovementAdjacency::Destruct() {
-    /* XP2 assembly
-    0x2434af0: push   rbx
-    0x2434af1: mov    rbx,rdi
-    0x2434af4: mov    rax,QWORD PTR [rip+0x16d1645]        # 3b06140 <vtable for GameEffects::Effects::ImprovementAdjacency+0xbc458>
-    0x2434afb: add    rax,0x10
-    0x2434aff: mov    QWORD PTR [rbx],rax
-    0x2434b02: lea    rdi,[rbx+0x20]
-    0x2434b06: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2434b0b: mov    rdi,rbx
-    0x2434b0e: pop    rbx
-    0x2434b0f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2434b20: push   rbx
-    0x2434b21: mov    rbx,rdi
-    0x2434b24: call   1ea7b60 <GameEffects::Effects::ImprovementAdjacency::~ImprovementAdjacency()@plt>
-    0x2434b29: mov    rdi,rbx
-    0x2434b2c: pop    rbx
-    0x2434b2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434af0);
-}
 
 // XP2 pending 0x24f4630
 void ImprovementAdjacency::Construct() {
@@ -951,32 +774,6 @@ void RiverAdjacency::GetTypeInfo(GameEffects::TypeInfo& info) {
         .ArgumentType("database")
         .DatabaseKind("KIND_YIELD")
         .IsRequired();
-}
-
-// XP2 pending 0x2436e50
-// XP2 pending 0x2436e80
-void RiverAdjacency::Destruct() {
-    /* XP2 assembly
-    0x2436e50: push   rbx
-    0x2436e51: mov    rbx,rdi
-    0x2436e54: mov    rax,QWORD PTR [rip+0x16d8a25]        # 3b0f880 <vtable for GameEffects::Effects::RiverAdjacency+0xba168>
-    0x2436e5b: add    rax,0x10
-    0x2436e5f: mov    QWORD PTR [rbx],rax
-    0x2436e62: lea    rdi,[rbx+0x18]
-    0x2436e66: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2436e6b: mov    rdi,rbx
-    0x2436e6e: pop    rbx
-    0x2436e6f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2436e80: push   rbx
-    0x2436e81: mov    rbx,rdi
-    0x2436e84: call   1f2ad20 <GameEffects::Effects::RiverAdjacency::~RiverAdjacency()@plt>
-    0x2436e89: mov    rdi,rbx
-    0x2436e8c: pop    rbx
-    0x2436e8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436e50);
 }
 
 // XP2 pending 0x25a2fd0
@@ -1032,32 +829,6 @@ void TerrainAdjacency::GetTypeInfo(GameEffects::TypeInfo& info) {
         .ArgumentType("database")
         .DatabaseKind("KIND_YIELD")
         .IsRequired();
-}
-
-// XP2 pending 0x2436ea0
-// XP2 pending 0x2436ed0
-void TerrainAdjacency::Destruct() {
-    /* XP2 assembly
-    0x2436ea0: push   rbx
-    0x2436ea1: mov    rbx,rdi
-    0x2436ea4: mov    rax,QWORD PTR [rip+0x16e5325]        # 3b1c1d0 <vtable for GameEffects::Effects::TerrainAdjacency+0xc6a18>
-    0x2436eab: add    rax,0x10
-    0x2436eaf: mov    QWORD PTR [rbx],rax
-    0x2436eb2: lea    rdi,[rbx+0x20]
-    0x2436eb6: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2436ebb: mov    rdi,rbx
-    0x2436ebe: pop    rbx
-    0x2436ebf: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2436ed0: push   rbx
-    0x2436ed1: mov    rbx,rdi
-    0x2436ed4: call   1e33370 <GameEffects::Effects::TerrainAdjacency::~TerrainAdjacency()@plt>
-    0x2436ed9: mov    rdi,rbx
-    0x2436edc: pop    rbx
-    0x2436edd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436ea0);
 }
 
 // XP2 pending 0x25a35a0

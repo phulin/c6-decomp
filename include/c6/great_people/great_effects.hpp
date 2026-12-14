@@ -10,6 +10,7 @@ namespace c6::ranged_operations { struct Actor; }
 namespace c6::great_people {
 
 // Initialize receives definition collection indexes and signed Q8 Amounts.
+// Linux XP2 RVA 0x2432740
 struct AdjustPlayerYieldModifierPerEarnedGreatPerson {
     Int yield = 0, amount = 0;
     bool Initialize(Int yield_type = 0, Q8 amount_q8 = 0);
@@ -19,12 +20,11 @@ struct AdjustPlayerYieldModifierPerEarnedGreatPerson {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432740
-    void Destruct();
     // XP2 declaration 0x24a60d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431e00
 struct AdjustGreatPersonPatronageDiscountPercent {
     Int yield = none, amount = 0;
     bool Initialize(Int yield_type = none, Q8 amount_q8 = 0);
@@ -34,12 +34,11 @@ struct AdjustGreatPersonPatronageDiscountPercent {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431e00
-    void Destruct();
     // XP2 declaration 0x248e5a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431e20
 struct AdjustGreatPersonPointPercent {
     Int person_class = none, amount = 0;
     bool Initialize(Int type = none, Q8 amount_q8 = 0);
@@ -49,12 +48,11 @@ struct AdjustGreatPersonPointPercent {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431e20
-    void Destruct();
     // XP2 declaration 0x248eb00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431e40
 struct AdjustGreatPersonPoints {
     Int person_class = none;
     Q8 amount = 0;
@@ -65,12 +63,11 @@ struct AdjustGreatPersonPoints {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431e40
-    void Destruct();
     // XP2 declaration 0x248f090
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431e60
 struct AdjustGreatPersonPointsRefundPercent {
     Int amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -80,12 +77,11 @@ struct AdjustGreatPersonPointsRefundPercent {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431e60
-    void Destruct();
     // XP2 declaration 0x248f600
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432080
 struct AdjustPlayerFreeGreatPersonPoints {
     Int amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -95,12 +91,11 @@ struct AdjustPlayerFreeGreatPersonPoints {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432080
-    void Destruct();
     // XP2 declaration 0x24951a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437bc0
 struct AdjustNoGreatPersonPoints {
     Int person_class = none;
     bool Initialize(Int type = none);
@@ -110,12 +105,11 @@ struct AdjustNoGreatPersonPoints {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437bc0
-    void Destruct();
     // XP2 declaration 0x25f9410
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431de0
 struct AdjustGreatPersonGuarantee {
     Int person_class = none, era = none;
     bool Initialize(Int type = none, Int era_type = none);
@@ -126,12 +120,11 @@ struct AdjustGreatPersonGuarantee {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431de0
-    void Destruct();
     // XP2 declaration 0x248e040
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24344d0
 struct GrantFreeGreatPersonClassInCity {
     Int person_class = none, amount = 0;
     bool Initialize(Int type = none, Q8 amount_q8 = 0);
@@ -142,12 +135,11 @@ struct GrantFreeGreatPersonClassInCity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24344d0
-    void Destruct();
     // XP2 declaration 0x24e6030
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435ab0
 struct AdjustCityGreatPersonPointsModifier {
     Int amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -157,12 +149,11 @@ struct AdjustCityGreatPersonPointsModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435ab0
-    void Destruct();
     // XP2 declaration 0x2579cf0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24312e0
 struct AdjustCityHappinessGreatPerson {
     Happiness level = Happiness::None;
     Int person_class = none, amount = 0;
@@ -173,12 +164,11 @@ struct AdjustCityHappinessGreatPerson {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24312e0
-    void Destruct();
     // XP2 declaration 0x2473d10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435de0
 struct AdjustDistrictGreatPersonPoints {
     Int person_class = none;
     Q8 amount = 0;
@@ -190,12 +180,11 @@ struct AdjustDistrictGreatPersonPoints {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435de0
-    void Destruct();
     // XP2 declaration 0x2581ed0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24330c0
 struct AdjustUnitGreatPersonCharges {
     Int amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -205,12 +194,11 @@ struct AdjustUnitGreatPersonCharges {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24330c0
-    void Destruct();
     // XP2 declaration 0x24bbd70
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433080
 struct AdjustUnitGreatPeoplePointsPerKill {
     Int person_class = none, amount = 0;
     bool Initialize(Int type = none, Q8 amount_q8 = 0);
@@ -220,12 +208,11 @@ struct AdjustUnitGreatPeoplePointsPerKill {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433080
-    void Destruct();
     // XP2 declaration 0x24bb2b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24330a0
 struct AdjustUnitGreatPeoplePointsPerKillStrength {
     Int person_class = none, amount = 0;
     bool Initialize(Int type = none, Q8 amount_q8 = 0);
@@ -235,8 +222,6 @@ struct AdjustUnitGreatPeoplePointsPerKillStrength {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24330a0
-    void Destruct();
     // XP2 declaration 0x24bb810
     static void Construct();
 };

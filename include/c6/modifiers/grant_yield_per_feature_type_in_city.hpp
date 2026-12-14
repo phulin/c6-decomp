@@ -6,6 +6,7 @@
 
 namespace c6::modifiers {
 
+// Linux XP2 RVA 0x2434a90
 struct GrantYieldPerFeatureTypeInCity final : CityEffect {
     explicit GrantYieldPerFeatureTypeInCity(CityRewardBindings& data) : data(data) {}
     using CityEffect::Apply;
@@ -21,8 +22,6 @@ struct GrantYieldPerFeatureTypeInCity final : CityEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434a90
-    void Destruct();
     // XP2 declaration 0x24f35c0
     static void Construct();
 };

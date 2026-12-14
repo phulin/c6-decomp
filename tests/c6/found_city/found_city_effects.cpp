@@ -12,23 +12,16 @@
 // XP2 test 0x2342370 SinglePlotYields::~SinglePlotYields
 // XP2 test 0x2465240 SinglePlotYields::SinglePlotYields
 
-// XP2 test 0x2431010 AdjustBorderExpansion::~AdjustBorderExpansion
 // XP2 test 0x246db30 AdjustBorderExpansion::AdjustBorderExpansion
 
-// XP2 test 0x2431480 AdjustCityReligionOnCapture::~AdjustCityReligionOnCapture
 // XP2 test 0x2478490 AdjustCityReligionOnCapture::AdjustCityReligionOnCapture
 
-// XP2 test 0x2435dc0 AdjustDisableSettling::~AdjustDisableSettling
 // XP2 test 0x2581930 AdjustDisableSettling::AdjustDisableSettling
 
-// XP2 test 0x24327a0 AdjustPlotYield::~AdjustPlotYield
-// XP2 test 0x24327d0 AdjustPlotYield::~AdjustPlotYield
 // XP2 test 0x24a7110 AdjustPlotYield::AdjustPlotYield
 
-// XP2 test 0x2434750 GrantPlot::~GrantPlot
 // XP2 test 0x24ec210 GrantPlot::GrantPlot
 
-// XP2 test 0x2438be0 NoCultureBorderExpansion::~NoCultureBorderExpansion
 // XP2 test 0x2620160 NoCultureBorderExpansion::NoCultureBorderExpansion
 
 // XP2 test 0x23ede20 PlotYields::GetTypeId

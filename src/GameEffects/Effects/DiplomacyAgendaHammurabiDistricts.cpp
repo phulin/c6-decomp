@@ -342,19 +342,6 @@ const char * DiplomacyAgendaHammurabiDistricts::GetEffectNameTextKey(GameCore::P
     xp2::unimplemented(0x2362830);
 }
 
-// XP2 pending 0x2433dd0
-DiplomacyAgendaHammurabiDistricts::~DiplomacyAgendaHammurabiDistricts() {
-    /* XP2 assembly
-    0x2433dd0: push   rbx
-    0x2433dd1: mov    rbx,rdi
-    0x2433dd4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433dd9: mov    rdi,rbx
-    0x2433ddc: pop    rbx
-    0x2433ddd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433dd0);
-}
-
 // XP2 pending 0x24d73a0
 DiplomacyAgendaHammurabiDistricts::DiplomacyAgendaHammurabiDistricts() {
     /* XP2 assembly

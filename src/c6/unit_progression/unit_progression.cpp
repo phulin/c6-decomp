@@ -367,19 +367,6 @@ const char* AdjustCorpsArmyModifiedStrength::GetTypeName() { return "EFFECT_ADJU
 // Linux XP2 RVA 0x23a41a0
 void AdjustCorpsArmyModifiedStrength::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435cf0
-void AdjustCorpsArmyModifiedStrength::Destruct() {
-    /* XP2 assembly
-    0x2435cf0: push   rbx
-    0x2435cf1: mov    rbx,rdi
-    0x2435cf4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435cf9: mov    rdi,rbx
-    0x2435cfc: pop    rbx
-    0x2435cfd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435cf0);
-}
-
 // XP2 pending 0x257fe30
 void AdjustCorpsArmyModifiedStrength::Construct() {
     /* XP2 assembly
@@ -404,19 +391,6 @@ const char* AdjustCorpsArmyPrereq::GetTypeName() { return "EFFECT_ADJUST_CORPS_A
 
 // Linux XP2 RVA 0x2349bc0
 void AdjustCorpsArmyPrereq::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24317d0
-void AdjustCorpsArmyPrereq::Destruct() {
-    /* XP2 assembly
-    0x24317d0: push   rbx
-    0x24317d1: mov    rbx,rdi
-    0x24317d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24317d9: mov    rdi,rbx
-    0x24317dc: pop    rbx
-    0x24317dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24317d0);
-}
 
 // XP2 pending 0x247fda0
 void AdjustCorpsArmyPrereq::Construct() {
@@ -443,19 +417,6 @@ const char* AdjustUnitAttackExperienceModifier::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x2355400
 void AdjustUnitAttackExperienceModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432bb0
-void AdjustUnitAttackExperienceModifier::Destruct() {
-    /* XP2 assembly
-    0x2432bb0: push   rbx
-    0x2432bb1: mov    rbx,rdi
-    0x2432bb4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432bb9: mov    rdi,rbx
-    0x2432bbc: pop    rbx
-    0x2432bbd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432bb0);
-}
-
 // XP2 pending 0x24b0be0
 void AdjustUnitAttackExperienceModifier::Construct() {
     /* XP2 assembly
@@ -480,32 +441,6 @@ const char* AdjustUnitBuildCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_B
 
 // Linux XP2 RVA 0x23558a0
 void AdjustUnitBuildCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432c10
-// XP2 pending 0x2432c40
-void AdjustUnitBuildCharges::Destruct() {
-    /* XP2 assembly
-    0x2432c10: push   rbx
-    0x2432c11: mov    rbx,rdi
-    0x2432c14: mov    rax,QWORD PTR [rip+0x16ec6ed]        # 3b1f308 <vtable for GameEffects::Effects::AdjustUnitBuildCharges+0xdd450>
-    0x2432c1b: add    rax,0x10
-    0x2432c1f: mov    QWORD PTR [rbx],rax
-    0x2432c22: lea    rdi,[rbx+0x10]
-    0x2432c26: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2432c2b: mov    rdi,rbx
-    0x2432c2e: pop    rbx
-    0x2432c2f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2432c40: push   rbx
-    0x2432c41: mov    rbx,rdi
-    0x2432c44: call   1eb3820 <GameEffects::Effects::AdjustUnitBuildCharges::~AdjustUnitBuildCharges()@plt>
-    0x2432c49: mov    rdi,rbx
-    0x2432c4c: pop    rbx
-    0x2432c4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432c10);
-}
 
 // XP2 pending 0x24b1c00
 void AdjustUnitBuildCharges::Construct() {
@@ -534,19 +469,6 @@ const char* AdjustUnitExperienceLevel::GetTypeName() { return "EFFECT_ADJUST_UNI
 // Linux XP2 RVA 0x23574a0
 void AdjustUnitExperienceLevel::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432f30
-void AdjustUnitExperienceLevel::Destruct() {
-    /* XP2 assembly
-    0x2432f30: push   rbx
-    0x2432f31: mov    rbx,rdi
-    0x2432f34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432f39: mov    rdi,rbx
-    0x2432f3c: pop    rbx
-    0x2432f3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432f30);
-}
-
 // XP2 pending 0x24b8250
 void AdjustUnitExperienceLevel::Construct() {
     /* XP2 assembly
@@ -571,19 +493,6 @@ const char* AdjustUnitExperienceModifier::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23575b0
 void AdjustUnitExperienceModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432f50
-void AdjustUnitExperienceModifier::Destruct() {
-    /* XP2 assembly
-    0x2432f50: push   rbx
-    0x2432f51: mov    rbx,rdi
-    0x2432f54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432f59: mov    rdi,rbx
-    0x2432f5c: pop    rbx
-    0x2432f5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432f50);
-}
 
 // XP2 pending 0x24b87b0
 void AdjustUnitExperienceModifier::Construct() {
@@ -610,19 +519,6 @@ const char* AdjustUnitMilitaryFormation::GetTypeName() { return "EFFECT_ADJUST_U
 // Linux XP2 RVA 0x23596f0
 void AdjustUnitMilitaryFormation::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24332f0
-void AdjustUnitMilitaryFormation::Destruct() {
-    /* XP2 assembly
-    0x24332f0: push   rbx
-    0x24332f1: mov    rbx,rdi
-    0x24332f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24332f9: mov    rdi,rbx
-    0x24332fc: pop    rbx
-    0x24332fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24332f0);
-}
-
 // XP2 pending 0x24c1380
 void AdjustUnitMilitaryFormation::Construct() {
     /* XP2 assembly
@@ -647,32 +543,6 @@ const char* AdjustUnitNWDeferredCharges::GetTypeName() { return "EFFECT_ADJUST_U
 
 // Linux XP2 RVA 0x2359a80
 void AdjustUnitNWDeferredCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2433370
-// XP2 pending 0x24333a0
-void AdjustUnitNWDeferredCharges::Destruct() {
-    /* XP2 assembly
-    0x2433370: push   rbx
-    0x2433371: mov    rbx,rdi
-    0x2433374: mov    rax,QWORD PTR [rip+0x16e5715]        # 3b18a90 <vtable for GameEffects::Effects::AdjustUnitNWDeferredCharges+0xd4c98>
-    0x243337b: add    rax,0x10
-    0x243337f: mov    QWORD PTR [rbx],rax
-    0x2433382: lea    rdi,[rbx+0x10]
-    0x2433386: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x243338b: mov    rdi,rbx
-    0x243338e: pop    rbx
-    0x243338f: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24333a0: push   rbx
-    0x24333a1: mov    rbx,rdi
-    0x24333a4: call   1f86d70 <GameEffects::Effects::AdjustUnitNWDeferredCharges::~AdjustUnitNWDeferredCharges()@plt>
-    0x24333a9: mov    rdi,rbx
-    0x24333ac: pop    rbx
-    0x24333ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433370);
-}
 
 // XP2 pending 0x24c2900
 void AdjustUnitNWDeferredCharges::Construct() {
@@ -701,19 +571,6 @@ const char* AdjustUnitOwner::GetTypeName() { return "EFFECT_ADJUST_UNIT_OWNER"; 
 // Linux XP2 RVA 0x2359ed0
 void AdjustUnitOwner::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433470
-void AdjustUnitOwner::Destruct() {
-    /* XP2 assembly
-    0x2433470: push   rbx
-    0x2433471: mov    rbx,rdi
-    0x2433474: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433479: mov    rdi,rbx
-    0x243347c: pop    rbx
-    0x243347d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433470);
-}
-
 // XP2 pending 0x24c43e0
 void AdjustUnitOwner::Construct() {
     /* XP2 assembly
@@ -738,19 +595,6 @@ const char* AdjustUnitRelicUponDeath::GetTypeName() { return "EFFECT_ADJUST_UNIT
 
 // Linux XP2 RVA 0x235afb0
 void AdjustUnitRelicUponDeath::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2433620
-void AdjustUnitRelicUponDeath::Destruct() {
-    /* XP2 assembly
-    0x2433620: push   rbx
-    0x2433621: mov    rbx,rdi
-    0x2433624: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433629: mov    rdi,rbx
-    0x243362c: pop    rbx
-    0x243362d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433620);
-}
 
 // XP2 pending 0x24c7570
 void AdjustUnitRelicUponDeath::Construct() {
@@ -777,19 +621,6 @@ const char* ChangeUnitOperationAvailable::GetTypeName() { return "EFFECT_CHANGE_
 // Linux XP2 RVA 0x23d97f0
 void ChangeUnitOperationAvailable::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438830
-void ChangeUnitOperationAvailable::Destruct() {
-    /* XP2 assembly
-    0x2438830: push   rbx
-    0x2438831: mov    rbx,rdi
-    0x2438834: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438839: mov    rdi,rbx
-    0x243883c: pop    rbx
-    0x243883d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438830);
-}
-
 // XP2 pending 0x2617ef0
 void ChangeUnitOperationAvailable::Construct() {
     /* XP2 assembly
@@ -814,19 +645,6 @@ const char* GrantAbility::GetTypeName() { return "EFFECT_GRANT_ABILITY"; }
 
 // Linux XP2 RVA 0x2369920
 void GrantAbility::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434330
-void GrantAbility::Destruct() {
-    /* XP2 assembly
-    0x2434330: push   rbx
-    0x2434331: mov    rbx,rdi
-    0x2434334: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434339: mov    rdi,rbx
-    0x243433c: pop    rbx
-    0x243433d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434330);
-}
 
 // XP2 pending 0x24e19a0
 void GrantAbility::Construct() {
@@ -856,32 +674,6 @@ void GrantPromotion::GetTypeInfo(GameEffects::TypeInfo& info) {
         .ArgumentType("database")
         .DatabaseKind("KIND_UNITPROMOTION")
         .IsRequired();
-}
-
-// XP2 pending 0x2434790
-// XP2 pending 0x24347c0
-void GrantPromotion::Destruct() {
-    /* XP2 assembly
-    0x2434790: push   rbx
-    0x2434791: mov    rbx,rdi
-    0x2434794: mov    rax,QWORD PTR [rip+0x16ea43d]        # 3b1ebd8 <vtable for GameEffects::Effects::GrantPromotion+0xd5c90>
-    0x243479b: add    rax,0x10
-    0x243479f: mov    QWORD PTR [rbx],rax
-    0x24347a2: lea    rdi,[rbx+0x8]
-    0x24347a6: call   1eb7f90 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x24347ab: mov    rdi,rbx
-    0x24347ae: pop    rbx
-    0x24347af: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24347c0: push   rbx
-    0x24347c1: mov    rbx,rdi
-    0x24347c4: call   1e1f720 <GameEffects::Effects::GrantPromotion::~GrantPromotion()@plt>
-    0x24347c9: mov    rdi,rbx
-    0x24347cc: pop    rbx
-    0x24347cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434790);
 }
 
 // XP2 pending 0x24ecd10
@@ -930,19 +722,6 @@ void GrantUnitWithExperience::GetTypeInfo(GameEffects::TypeInfo& info) {
         .Description("Whether or not to override with unique units")
         .ArgumentType("bool")
         .DefaultValue("False");
-}
-
-// XP2 pending 0x2434a10
-void GrantUnitWithExperience::Destruct() {
-    /* XP2 assembly
-    0x2434a10: push   rbx
-    0x2434a11: mov    rbx,rdi
-    0x2434a14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434a19: mov    rdi,rbx
-    0x2434a1c: pop    rbx
-    0x2434a1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434a10);
 }
 
 // XP2 pending 0x24f1ff0

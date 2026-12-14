@@ -6,5 +6,4 @@
 // XP2 test 0x23627d0 DiplomacyAgendaHammurabiDistricts::SupportsRemove
 // XP2 test 0x23627e0 DiplomacyAgendaHammurabiDistricts::PushTextArguments
 // XP2 test 0x2362830 DiplomacyAgendaHammurabiDistricts::GetEffectNameTextKey
-// XP2 test 0x2433dd0 DiplomacyAgendaHammurabiDistricts::~DiplomacyAgendaHammurabiDistricts
 // XP2 test 0x24d73a0 DiplomacyAgendaHammurabiDistricts::DiplomacyAgendaHammurabiDistricts

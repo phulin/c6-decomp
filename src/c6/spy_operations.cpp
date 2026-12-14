@@ -5287,19 +5287,6 @@ const char* AdjustBoostAllSpies::GetTypeName() { return "EFFECT_ADJUST_UNIT_BOOS
 // Linux XP2 RVA 0x23ce1a0
 void AdjustBoostAllSpies::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437510
-void AdjustBoostAllSpies::Destruct() {
-    /* XP2 assembly
-    0x2437510: push   rbx
-    0x2437511: mov    rbx,rdi
-    0x2437514: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437519: mov    rdi,rbx
-    0x243751c: pop    rbx
-    0x243751d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437510);
-}
-
 // XP2 pending 0x25e79e0
 void AdjustBoostAllSpies::Construct() {
     /* XP2 assembly
@@ -5324,19 +5311,6 @@ const char* AdjustCitySpyBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_SPY_B
 
 // Linux XP2 RVA 0x2347b40
 void AdjustCitySpyBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24314a0
-void AdjustCitySpyBonus::Destruct() {
-    /* XP2 assembly
-    0x24314a0: push   rbx
-    0x24314a1: mov    rbx,rdi
-    0x24314a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24314a9: mov    rdi,rbx
-    0x24314ac: pop    rbx
-    0x24314ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24314a0);
-}
 
 // XP2 pending 0x24789f0
 void AdjustCitySpyBonus::Construct() {
@@ -5363,19 +5337,6 @@ const char* AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeName() { ret
 // Linux XP2 RVA 0x234ade0
 void AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24319e0
-void AdjustDistrictWithinOneHexEspionageDefenseBonus::Destruct() {
-    /* XP2 assembly
-    0x24319e0: push   rbx
-    0x24319e1: mov    rbx,rdi
-    0x24319e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24319e9: mov    rdi,rbx
-    0x24319ec: pop    rbx
-    0x24319ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24319e0);
-}
-
 // XP2 pending 0x2484ed0
 void AdjustDistrictWithinOneHexEspionageDefenseBonus::Construct() {
     /* XP2 assembly
@@ -5400,19 +5361,6 @@ const char* AdjustEscapeBoost::GetTypeName() { return "EFFECT_ADJUST_UNIT_ESCAPE
 
 // Linux XP2 RVA 0x234b5d0
 void AdjustEscapeBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431ae0
-void AdjustEscapeBoost::Destruct() {
-    /* XP2 assembly
-    0x2431ae0: push   rbx
-    0x2431ae1: mov    rbx,rdi
-    0x2431ae4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431ae9: mov    rdi,rbx
-    0x2431aec: pop    rbx
-    0x2431aed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431ae0);
-}
 
 // XP2 pending 0x24879d0
 void AdjustEscapeBoost::Construct() {
@@ -5439,19 +5387,6 @@ const char* AdjustPlayerCounterSpyYieldAwardPerLevel::GetTypeName() { return "EF
 // Linux XP2 RVA 0x234e370
 void AdjustPlayerCounterSpyYieldAwardPerLevel::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432000
-void AdjustPlayerCounterSpyYieldAwardPerLevel::Destruct() {
-    /* XP2 assembly
-    0x2432000: push   rbx
-    0x2432001: mov    rbx,rdi
-    0x2432004: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432009: mov    rdi,rbx
-    0x243200c: pop    rbx
-    0x243200d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432000);
-}
-
 // XP2 pending 0x2493c20
 void AdjustPlayerCounterSpyYieldAwardPerLevel::Construct() {
     /* XP2 assembly
@@ -5476,19 +5411,6 @@ const char* AdjustPlayerSpyBonus::GetTypeName() { return "EFFECT_ADJUST_PLAYER_S
 
 // Linux XP2 RVA 0x2350060
 void AdjustPlayerSpyBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432350
-void AdjustPlayerSpyBonus::Destruct() {
-    /* XP2 assembly
-    0x2432350: push   rbx
-    0x2432351: mov    rbx,rdi
-    0x2432354: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432359: mov    rdi,rbx
-    0x243235c: pop    rbx
-    0x243235d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432350);
-}
 
 // XP2 pending 0x249c4d0
 void AdjustPlayerSpyBonus::Construct() {
@@ -5515,19 +5437,6 @@ const char* AdjustPlayerStealTechBoosts::GetTypeName() { return "EFFECT_ADJUST_P
 // Linux XP2 RVA 0x23501b0
 void AdjustPlayerStealTechBoosts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432370
-void AdjustPlayerStealTechBoosts::Destruct() {
-    /* XP2 assembly
-    0x2432370: push   rbx
-    0x2432371: mov    rbx,rdi
-    0x2432374: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432379: mov    rdi,rbx
-    0x243237c: pop    rbx
-    0x243237d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432370);
-}
-
 // XP2 pending 0x249ca30
 void AdjustPlayerStealTechBoosts::Construct() {
     /* XP2 assembly
@@ -5552,19 +5461,6 @@ const char* AdjustPlayerTargetCitySpyYieldPercent::GetTypeName() { return "EFFEC
 
 // Linux XP2 RVA 0x23509a0
 void AdjustPlayerTargetCitySpyYieldPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24323f0
-void AdjustPlayerTargetCitySpyYieldPercent::Destruct() {
-    /* XP2 assembly
-    0x24323f0: push   rbx
-    0x24323f1: mov    rbx,rdi
-    0x24323f4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24323f9: mov    rdi,rbx
-    0x24323fc: pop    rbx
-    0x24323fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24323f0);
-}
 
 // XP2 pending 0x249d560
 void AdjustPlayerTargetCitySpyYieldPercent::Construct() {
@@ -5591,19 +5487,6 @@ const char* AdjustSpyCounterspyAdjacentLevelBoost::GetTypeName() { return "EFFEC
 // Linux XP2 RVA 0x23d6c30
 void AdjustSpyCounterspyAdjacentLevelBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438320
-void AdjustSpyCounterspyAdjacentLevelBoost::Destruct() {
-    /* XP2 assembly
-    0x2438320: push   rbx
-    0x2438321: mov    rbx,rdi
-    0x2438324: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438329: mov    rdi,rbx
-    0x243832c: pop    rbx
-    0x243832d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438320);
-}
-
 // XP2 pending 0x260cd20
 void AdjustSpyCounterspyAdjacentLevelBoost::Construct() {
     /* XP2 assembly
@@ -5628,19 +5511,6 @@ const char* AdjustSpyCounterspyEntireCity::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x23d6d30
 void AdjustSpyCounterspyEntireCity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438340
-void AdjustSpyCounterspyEntireCity::Destruct() {
-    /* XP2 assembly
-    0x2438340: push   rbx
-    0x2438341: mov    rbx,rdi
-    0x2438344: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438349: mov    rdi,rbx
-    0x243834c: pop    rbx
-    0x243834d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438340);
-}
 
 // XP2 pending 0x260d280
 void AdjustSpyCounterspyEntireCity::Construct() {
@@ -5667,19 +5537,6 @@ const char* AdjustSpyEstablishTime::GetTypeName() { return "EFFECT_ADJUST_UNIT_S
 // Linux XP2 RVA 0x2354260
 void AdjustSpyEstablishTime::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24329c0
-void AdjustSpyEstablishTime::Destruct() {
-    /* XP2 assembly
-    0x24329c0: push   rbx
-    0x24329c1: mov    rbx,rdi
-    0x24329c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24329c9: mov    rdi,rbx
-    0x24329cc: pop    rbx
-    0x24329cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24329c0);
-}
-
 // XP2 pending 0x24abf40
 void AdjustSpyEstablishTime::Construct() {
     /* XP2 assembly
@@ -5704,19 +5561,6 @@ const char* AdjustSpyOffensiveOperationTime::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23a8730
 void AdjustSpyOffensiveOperationTime::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436410
-void AdjustSpyOffensiveOperationTime::Destruct() {
-    /* XP2 assembly
-    0x2436410: push   rbx
-    0x2436411: mov    rbx,rdi
-    0x2436414: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436419: mov    rdi,rbx
-    0x243641c: pop    rbx
-    0x243641d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436410);
-}
 
 // XP2 pending 0x2592210
 void AdjustSpyOffensiveOperationTime::Construct() {
@@ -5743,19 +5587,6 @@ const char* AdjustSpyOperationChance::GetTypeName() { return "EFFECT_ADJUST_UNIT
 // Linux XP2 RVA 0x2354360
 void AdjustSpyOperationChance::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24329e0
-void AdjustSpyOperationChance::Destruct() {
-    /* XP2 assembly
-    0x24329e0: push   rbx
-    0x24329e1: mov    rbx,rdi
-    0x24329e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24329e9: mov    rdi,rbx
-    0x24329ec: pop    rbx
-    0x24329ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24329e0);
-}
-
 // XP2 pending 0x24ac4a0
 void AdjustSpyOperationChance::Construct() {
     /* XP2 assembly
@@ -5780,19 +5611,6 @@ const char* AdjustSpyOperationTime::GetTypeName() { return "EFFECT_ADJUST_UNIT_S
 
 // Linux XP2 RVA 0x23544d0
 void AdjustSpyOperationTime::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432a00
-void AdjustSpyOperationTime::Destruct() {
-    /* XP2 assembly
-    0x2432a00: push   rbx
-    0x2432a01: mov    rbx,rdi
-    0x2432a04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432a09: mov    rdi,rbx
-    0x2432a0c: pop    rbx
-    0x2432a0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432a00);
-}
 
 // XP2 pending 0x24aca00
 void AdjustSpyOperationTime::Construct() {
@@ -5823,19 +5641,6 @@ void GrantSpy::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x2434880
-void GrantSpy::Destruct() {
-    /* XP2 assembly
-    0x2434880: push   rbx
-    0x2434881: mov    rbx,rdi
-    0x2434884: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434889: mov    rdi,rbx
-    0x243488c: pop    rbx
-    0x243488d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434880);
-}
-
 // XP2 pending 0x24eef40
 void GrantSpy::Construct() {
     /* XP2 assembly
@@ -5860,32 +5665,6 @@ const char* KillEmergencyTargetSpyInCity::GetTypeName() { return "EFFECT_KILL_EM
 
 // Linux XP2 RVA 0x23aea50
 void KillEmergencyTargetSpyInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436dc0
-// XP2 pending 0x2436df0
-void KillEmergencyTargetSpyInCity::Destruct() {
-    /* XP2 assembly
-    0x2436dc0: push   rbx
-    0x2436dc1: mov    rbx,rdi
-    0x2436dc4: mov    rax,QWORD PTR [rip+0x16e508d]        # 3b1be58 <vtable for GameEffects::Effects::KillEmergencyTargetSpyInCity+0xc6920>
-    0x2436dcb: add    rax,0x10
-    0x2436dcf: mov    QWORD PTR [rbx],rax
-    0x2436dd2: lea    rdi,[rbx+0x8]
-    0x2436dd6: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2436ddb: mov    rdi,rbx
-    0x2436dde: pop    rbx
-    0x2436ddf: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2436df0: push   rbx
-    0x2436df1: mov    rbx,rdi
-    0x2436df4: call   1f52c90 <GameEffects::Effects::KillEmergencyTargetSpyInCity::~KillEmergencyTargetSpyInCity()@plt>
-    0x2436df9: mov    rdi,rbx
-    0x2436dfc: pop    rbx
-    0x2436dfd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436dc0);
-}
 
 // XP2 pending 0x25a1f70
 void KillEmergencyTargetSpyInCity::Construct() {

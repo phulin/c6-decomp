@@ -689,11 +689,6 @@ int main() {
     rejected();
 }
 
-
-
-
-// XP2 test 0x2438610 AdjustUnitJumpAbility::~AdjustUnitJumpAbility
 // XP2 test 0x2614360 AdjustUnitJumpAbility::AdjustUnitJumpAbility
 
-// XP2 test 0x2436580 AdjustUnitParadropAbility::~AdjustUnitParadropAbility
 // XP2 test 0x25958a0 AdjustUnitParadropAbility::AdjustUnitParadropAbility

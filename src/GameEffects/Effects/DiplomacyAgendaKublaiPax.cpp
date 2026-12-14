@@ -382,19 +382,6 @@ void DiplomacyAgendaKublaiPax::PushTextArguments(GameEffects::LocalizedString & 
     xp2::unimplemented(0x2362d80);
 }
 
-// XP2 pending 0x2433df0
-DiplomacyAgendaKublaiPax::~DiplomacyAgendaKublaiPax() {
-    /* XP2 assembly
-    0x2433df0: push   rbx
-    0x2433df1: mov    rbx,rdi
-    0x2433df4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433df9: mov    rdi,rbx
-    0x2433dfc: pop    rbx
-    0x2433dfd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433df0);
-}
-
 // XP2 pending 0x24d7970
 DiplomacyAgendaKublaiPax::DiplomacyAgendaKublaiPax() {
     /* XP2 assembly

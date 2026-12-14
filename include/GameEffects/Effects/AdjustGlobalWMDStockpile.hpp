@@ -5,6 +5,7 @@
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2437950
 class AdjustGlobalWMDStockpile : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
@@ -15,8 +16,6 @@ public:
     virtual bool Apply(GameEffects::PlayerReference object);
     // XP2 declaration 0x23d08e0
     virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x2437950
-    virtual ~AdjustGlobalWMDStockpile();
     // XP2 declaration 0x25f3080
     static void Construct();
 private:

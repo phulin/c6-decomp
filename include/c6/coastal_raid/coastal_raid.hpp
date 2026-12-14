@@ -28,6 +28,7 @@ struct Modifiers {
     [[nodiscard]] bool CanCaptureCombatUnits() const;
 };
 
+// Linux XP2 RVA 0x2433600
 struct AdjustUnitRaiding {
     bool enabled = false;
     Id bonus = 0;
@@ -38,12 +39,11 @@ struct AdjustUnitRaiding {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433600
-    void Destruct();
     // XP2 declaration 0x24c7010
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438440
 struct AdjustUnitAdvancedCoastalRaid {
     bool enabled = false;
     bool Initialize(bool use_advanced = false);
@@ -53,8 +53,6 @@ struct AdjustUnitAdvancedCoastalRaid {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438440
-    void Destruct();
     // XP2 declaration 0x260fd80
     static void Construct();
 };

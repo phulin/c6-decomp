@@ -241,19 +241,6 @@ bool DiplomacyAgendaRavenBanner::Remove(const GameEffects::PlayerReference & obj
     xp2::unimplemented(0x23dbfe0);
 }
 
-// XP2 pending 0x24389f0
-DiplomacyAgendaRavenBanner::~DiplomacyAgendaRavenBanner() {
-    /* XP2 assembly
-    0x24389f0: push   rbx
-    0x24389f1: mov    rbx,rdi
-    0x24389f4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x24389f9: mov    rdi,rbx
-    0x24389fc: pop    rbx
-    0x24389fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x24389f0);
-}
-
 // XP2 pending 0x2438a10
 const char * DiplomacyAgendaRavenBanner::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

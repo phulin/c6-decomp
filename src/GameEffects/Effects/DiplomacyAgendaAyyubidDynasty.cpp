@@ -349,19 +349,6 @@ void DiplomacyAgendaAyyubidDynasty::PushTextArguments(GameEffects::LocalizedStri
     xp2::unimplemented(0x2360ad0);
 }
 
-// XP2 pending 0x2433cb0
-DiplomacyAgendaAyyubidDynasty::~DiplomacyAgendaAyyubidDynasty() {
-    /* XP2 assembly
-    0x2433cb0: push   rbx
-    0x2433cb1: mov    rbx,rdi
-    0x2433cb4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433cb9: mov    rdi,rbx
-    0x2433cbc: pop    rbx
-    0x2433cbd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433cb0);
-}
-
 // XP2 pending 0x2433cd0
 const char * DiplomacyAgendaAyyubidDynasty::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

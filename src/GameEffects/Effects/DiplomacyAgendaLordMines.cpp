@@ -239,19 +239,6 @@ bool DiplomacyAgendaLordMines::Remove(const GameEffects::PlayerReference & objec
     xp2::unimplemented(0x2363650);
 }
 
-// XP2 pending 0x2433e40
-DiplomacyAgendaLordMines::~DiplomacyAgendaLordMines() {
-    /* XP2 assembly
-    0x2433e40: push   rbx
-    0x2433e41: mov    rbx,rdi
-    0x2433e44: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433e49: mov    rdi,rbx
-    0x2433e4c: pop    rbx
-    0x2433e4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433e40);
-}
-
 // XP2 pending 0x2433e60
 const char * DiplomacyAgendaLordMines::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

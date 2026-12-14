@@ -1097,169 +1097,111 @@ int main() {
     }
 }
 
-// XP2 test 0x2437320 AdjustAdjacentCityRiverBuildingProduction::~AdjustAdjacentCityRiverBuildingProduction
 // XP2 test 0x25e2e60 AdjustAdjacentCityRiverBuildingProduction::AdjustAdjacentCityRiverBuildingProduction
 
-// XP2 test 0x2437340 AdjustAdjacentCityRiverDistrictProduction::~AdjustAdjacentCityRiverDistrictProduction
 // XP2 test 0x25e33c0 AdjustAdjacentCityRiverDistrictProduction::AdjustAdjacentCityRiverDistrictProduction
 
-// XP2 test 0x2435810 AdjustAllBuildingProductionModifier::~AdjustAllBuildingProductionModifier
 // XP2 test 0x2573c10 AdjustAllBuildingProductionModifier::AdjustAllBuildingProductionModifier
 
-// XP2 test 0x2430fb0 AdjustAllDistrictProductionModifier::~AdjustAllDistrictProductionModifier
 // XP2 test 0x246cb10 AdjustAllDistrictProductionModifier::AdjustAllDistrictProductionModifier
 
-// XP2 test 0x2430fd0 AdjustAllDistrictsProduction::~AdjustAllDistrictsProduction
 // XP2 test 0x246d070 AdjustAllDistrictsProduction::AdjustAllDistrictsProduction
 
-// XP2 test 0x2430ff0 AdjustAllProjectsProduction::~AdjustAllProjectsProduction
 // XP2 test 0x246d5d0 AdjustAllProjectsProduction::AdjustAllProjectsProduction
 
-// XP2 test 0x2435850 AdjustAllUnitProductionModifier::~AdjustAllUnitProductionModifier
 // XP2 test 0x25746d0 AdjustAllUnitProductionModifier::AdjustAllUnitProductionModifier
 
-// XP2 test 0x2431050 AdjustBuildingProduction::~AdjustBuildingProduction
-// XP2 test 0x2431080 AdjustBuildingProduction::~AdjustBuildingProduction
 // XP2 test 0x246e630 AdjustBuildingProduction::AdjustBuildingProduction
 
-// XP2 test 0x2431140 AdjustCityAllMilitaryUnitsProduction::~AdjustCityAllMilitaryUnitsProduction
-// XP2 test 0x2431170 AdjustCityAllMilitaryUnitsProduction::~AdjustCityAllMilitaryUnitsProduction
 // XP2 test 0x2470710 AdjustCityAllMilitaryUnitsProduction::AdjustCityAllMilitaryUnitsProduction
 
-// XP2 test 0x2431210 AdjustCityCorpsArmyProduction::~AdjustCityCorpsArmyProduction
-// XP2 test 0x2431240 AdjustCityCorpsArmyProduction::~AdjustCityCorpsArmyProduction
 // XP2 test 0x2472220 AdjustCityCorpsArmyProduction::AdjustCityCorpsArmyProduction
 
-// XP2 test 0x2431280 AdjustCityExtraDistricts::~AdjustCityExtraDistricts
 // XP2 test 0x2472cf0 AdjustCityExtraDistricts::AdjustCityExtraDistricts
 
-// XP2 test 0x24313c0 AdjustCityProductionBuilding::~AdjustCityProductionBuilding
 // XP2 test 0x24762e0 AdjustCityProductionBuilding::AdjustCityProductionBuilding
 
-// XP2 test 0x24313e0 AdjustCityProductionDistrict::~AdjustCityProductionDistrict
 // XP2 test 0x2476840 AdjustCityProductionDistrict::AdjustCityProductionDistrict
 
-// XP2 test 0x2431400 AdjustCityProductionUnit::~AdjustCityProductionUnit
 // XP2 test 0x2476da0 AdjustCityProductionUnit::AdjustCityProductionUnit
 
-// XP2 test 0x2437750 AdjustCityStrategicResourceRequirementModifier::~AdjustCityStrategicResourceRequirementModifier
 // XP2 test 0x25eda60 AdjustCityStrategicResourceRequirementModifier::AdjustCityStrategicResourceRequirementModifier
 
-// XP2 test 0x2437850 AdjustDistrictAdjacentNaturalWonderProduction::~AdjustDistrictAdjacentNaturalWonderProduction
 // XP2 test 0x25f0560 AdjustDistrictAdjacentNaturalWonderProduction::AdjustDistrictAdjacentNaturalWonderProduction
 
-// XP2 test 0x2437890 AdjustDistrictBuildingProduction::~AdjustDistrictBuildingProduction
 // XP2 test 0x25f1020 AdjustDistrictBuildingProduction::AdjustDistrictBuildingProduction
 
-// XP2 test 0x24378b0 AdjustDistrictPrereq::~AdjustDistrictPrereq
 // XP2 test 0x25f1580 AdjustDistrictPrereq::AdjustDistrictPrereq
 
-// XP2 test 0x2431960 AdjustDistrictProduction::~AdjustDistrictProduction
 // XP2 test 0x2483950 AdjustDistrictProduction::AdjustDistrictProduction
 
 // XP2 test 0x234baf0 AdjustExtraUnitCopy::PushTextArguments
 // XP2 test 0x234bb00 AdjustExtraUnitCopy::GetMetaDataValue
 // XP2 test 0x234bb10 AdjustExtraUnitCopy::GetMetaDataValue
-// XP2 test 0x2431b50 AdjustExtraUnitCopy::~AdjustExtraUnitCopy
-// XP2 test 0x2431b60 AdjustExtraUnitCopy::~AdjustExtraUnitCopy
 // XP2 test 0x2488490 AdjustExtraUnitCopy::AdjustExtraUnitCopy
 
 // XP2 test 0x234bf40 AdjustExtraUnitCopyTag::PushTextArguments
 // XP2 test 0x234bf50 AdjustExtraUnitCopyTag::GetMetaDataValue
 // XP2 test 0x234bf60 AdjustExtraUnitCopyTag::GetMetaDataValue
-// XP2 test 0x2431bb0 AdjustExtraUnitCopyTag::~AdjustExtraUnitCopyTag
-// XP2 test 0x2431bd0 AdjustExtraUnitCopyTag::~AdjustExtraUnitCopyTag
 // XP2 test 0x2488a10 AdjustExtraUnitCopyTag::AdjustExtraUnitCopyTag
 
-// XP2 test 0x2437c80 AdjustPlayerBanCityProduction::~AdjustPlayerBanCityProduction
 // XP2 test 0x25fb430 AdjustPlayerBanCityProduction::AdjustPlayerBanCityProduction
 
-// XP2 test 0x2437d20 AdjustPlayerBuffUnitProductionYield::~AdjustPlayerBuffUnitProductionYield
 // XP2 test 0x25fcf10 AdjustPlayerBuffUnitProductionYield::AdjustPlayerBuffUnitProductionYield
 
-// XP2 test 0x2436390 AdjustPlayerUnitProjectPercent::~AdjustPlayerUnitProjectPercent
 // XP2 test 0x2590c50 AdjustPlayerUnitProjectPercent::AdjustPlayerUnitProjectPercent
 
-// XP2 test 0x24325f0 AdjustPlayerUnitWonderPercent::~AdjustPlayerUnitWonderPercent
 // XP2 test 0x24a2ce0 AdjustPlayerUnitWonderPercent::AdjustPlayerUnitWonderPercent
 
-// XP2 test 0x24363d0 AdjustProjectProduction::~AdjustProjectProduction
 // XP2 test 0x2591750 AdjustProjectProduction::AdjustProjectProduction
 
-// XP2 test 0x2432960 AdjustRiverDistrictProduction::~AdjustRiverDistrictProduction
 // XP2 test 0x24aaf20 AdjustRiverDistrictProduction::AdjustRiverDistrictProduction
 
-// XP2 test 0x2432980 AdjustRiverWonderProduction::~AdjustRiverWonderProduction
 // XP2 test 0x24ab480 AdjustRiverWonderProduction::AdjustRiverWonderProduction
 
-// XP2 test 0x24329a0 AdjustSpaceRaceProjectsProduction::~AdjustSpaceRaceProjectsProduction
 // XP2 test 0x24ab9e0 AdjustSpaceRaceProjectsProduction::AdjustSpaceRaceProjectsProduction
 
-// XP2 test 0x2432db0 AdjustUnitDomainProduction::~AdjustUnitDomainProduction
-// XP2 test 0x2432de0 AdjustUnitDomainProduction::~AdjustUnitDomainProduction
 // XP2 test 0x24b51f0 AdjustUnitDomainProduction::AdjustUnitDomainProduction
 
 // XP2 test 0x235a810 AdjustUnitProduction::PushTextArguments
 // XP2 test 0x235a820 AdjustUnitProduction::GetMetaDataValue
 // XP2 test 0x235a830 AdjustUnitProduction::GetMetaDataValue
-// XP2 test 0x2433520 AdjustUnitProduction::~AdjustUnitProduction
-// XP2 test 0x2433550 AdjustUnitProduction::~AdjustUnitProduction
 // XP2 test 0x24c59c0 AdjustUnitProduction::AdjustUnitProduction
 
-// XP2 test 0x2433770 AdjustUnitTagEraProduction::~AdjustUnitTagEraProduction
-// XP2 test 0x24337a0 AdjustUnitTagEraProduction::~AdjustUnitTagEraProduction
 // XP2 test 0x24ca5f0 AdjustUnitTagEraProduction::AdjustUnitTagEraProduction
 
-// XP2 test 0x2433840 AdjustValidFeaturesDistricts::~AdjustValidFeaturesDistricts
 // XP2 test 0x24cc0e0 AdjustValidFeaturesDistricts::AdjustValidFeaturesDistricts
 
-// XP2 test 0x24386e0 AdjustWonderAdjacentNaturalWonderProduction::~AdjustWonderAdjacentNaturalWonderProduction
 // XP2 test 0x2615e60 AdjustWonderAdjacentNaturalWonderProduction::AdjustWonderAdjacentNaturalWonderProduction
 
-// XP2 test 0x24338c0 AdjustWonderEraProduction::~AdjustWonderEraProduction
 // XP2 test 0x24cd660 AdjustWonderEraProduction::AdjustWonderEraProduction
 
-// XP2 test 0x24338e0 AdjustWonderProduction::~AdjustWonderProduction
 // XP2 test 0x24cdbc0 AdjustWonderProduction::AdjustWonderProduction
 
-// XP2 test 0x24343f0 GrantCityYieldBuildingCreated::~GrantCityYieldBuildingCreated
 // XP2 test 0x24e39a0 GrantCityYieldBuildingCreated::GrantCityYieldBuildingCreated
 
-// XP2 test 0x2434410 GrantCityYieldUnitCreated::~GrantCityYieldUnitCreated
 // XP2 test 0x24e3f00 GrantCityYieldUnitCreated::GrantCityYieldUnitCreated
 
-// XP2 test 0x2434450 GrantFreeBuilding::~GrantFreeBuilding
 // XP2 test 0x24e49c0 GrantFreeBuilding::GrantFreeBuilding
 
-// XP2 test 0x2434470 GrantFreeBuildingIgnore::~GrantFreeBuildingIgnore
 // XP2 test 0x24e4f20 GrantFreeBuildingIgnore::GrantFreeBuildingIgnore
 
-// XP2 test 0x2434490 GrantFreeCheapestBuilding::~GrantFreeCheapestBuilding
 // XP2 test 0x24e5480 GrantFreeCheapestBuilding::GrantFreeCheapestBuilding
 
-// XP2 test 0x2434770 GrantProductionInCity::~GrantProductionInCity
 // XP2 test 0x24ec770 GrantProductionInCity::GrantProductionInCity
 
-// XP2 test 0x2434b80 PlayerAdjustEnvoysNonSpecialty::~PlayerAdjustEnvoysNonSpecialty
 // XP2 test 0x24f5670 PlayerAdjustEnvoysNonSpecialty::PlayerAdjustEnvoysNonSpecialty
 
-// XP2 test 0x2434bc0 PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::~PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed
 // XP2 test 0x24f6120 PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed
 
-// XP2 test 0x2434be0 PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::~PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept
 // XP2 test 0x24f6680 PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept
 
-// XP2 test 0x2434c20 PlayerAdjustSpecificDistrictGrantEnvoys::~PlayerAdjustSpecificDistrictGrantEnvoys
 // XP2 test 0x24f7130 PlayerAdjustSpecificDistrictGrantEnvoys::PlayerAdjustSpecificDistrictGrantEnvoys
 
-// XP2 test 0x2434ca0 PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::~PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass
 // XP2 test 0x24f86b0 PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass
 
-// XP2 test 0x2434cc0 PlayerDistrictCreateUnit::~PlayerDistrictCreateUnit
 // XP2 test 0x24f8c10 PlayerDistrictCreateUnit::PlayerDistrictCreateUnit
 
-// XP2 test 0x2434ce0 PlayerDistrictCreateYield::~PlayerDistrictCreateYield
 // XP2 test 0x24f9160 PlayerDistrictCreateYield::PlayerDistrictCreateYield
 
-// XP2 test 0x2436e10 PlayerUnitBuildDisabled::~PlayerUnitBuildDisabled
 // XP2 test 0x25a24d0 PlayerUnitBuildDisabled::PlayerUnitBuildDisabled

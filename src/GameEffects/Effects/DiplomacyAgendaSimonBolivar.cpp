@@ -294,19 +294,6 @@ void DiplomacyAgendaSimonBolivar::PushTextArguments(GameEffects::LocalizedString
     xp2::unimplemented(0x23d9dc0);
 }
 
-// XP2 pending 0x2438870
-DiplomacyAgendaSimonBolivar::~DiplomacyAgendaSimonBolivar() {
-    /* XP2 assembly
-    0x2438870: push   rbx
-    0x2438871: mov    rbx,rdi
-    0x2438874: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2438879: mov    rdi,rbx
-    0x243887c: pop    rbx
-    0x243887d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2438870);
-}
-
 // XP2 pending 0x2438890
 const char * DiplomacyAgendaSimonBolivar::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

@@ -10,6 +10,7 @@ namespace c6::harvest { struct World; }
 
 namespace c6::found_city {
 
+// Linux XP2 RVA 0x2431010
 struct AdjustBorderExpansion {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -19,12 +20,11 @@ struct AdjustBorderExpansion {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431010
-    void Destruct();
     // XP2 declaration 0x246db30
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438be0
 struct NoCultureBorderExpansion {
     bool Initialize();
     bool Apply(Record&) const;
@@ -33,12 +33,11 @@ struct NoCultureBorderExpansion {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438be0
-    void Destruct();
     // XP2 declaration 0x2620160
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435dc0
 struct AdjustDisableSettling {
     bool disabled = false;
     bool Initialize(bool value = false);
@@ -49,12 +48,11 @@ struct AdjustDisableSettling {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435dc0
-    void Destruct();
     // XP2 declaration 0x2581930
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431480
 struct AdjustCityReligionOnCapture {
     bool enable = false;
     bool Initialize(bool value = false);
@@ -65,12 +63,11 @@ struct AdjustCityReligionOnCapture {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431480
-    void Destruct();
     // XP2 declaration 0x2478490
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434750
 struct GrantPlot {
     bool Apply(harvest::World&, const StartingUnit&) const;
     bool Remove(const StartingUnit&) const;
@@ -79,8 +76,6 @@ struct GrantPlot {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434750
-    void Destruct();
     // XP2 declaration 0x24ec210
     static void Construct();
 };
@@ -163,6 +158,7 @@ public:
     void Destruct();
 };
 
+// Linux XP2 RVA 0x24327a0 0x24327d0
 struct AdjustPlotYield {
     static Id WholeAmount(Id amount_q8);
     static Id YieldIndex(Hash index);
@@ -175,9 +171,6 @@ struct AdjustPlotYield {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24327a0
-    // XP2 declaration 0x24327d0
-    void Destruct();
     // XP2 declaration 0x24a7110
     static void Construct();
 };

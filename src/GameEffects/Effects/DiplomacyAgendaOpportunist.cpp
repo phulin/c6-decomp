@@ -219,19 +219,6 @@ bool DiplomacyAgendaOpportunist::SupportsRemove() const {
     xp2::unimplemented(0x2363cd0);
 }
 
-// XP2 pending 0x2433ed0
-DiplomacyAgendaOpportunist::~DiplomacyAgendaOpportunist() {
-    /* XP2 assembly
-    0x2433ed0: push   rbx
-    0x2433ed1: mov    rbx,rdi
-    0x2433ed4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433ed9: mov    rdi,rbx
-    0x2433edc: pop    rbx
-    0x2433edd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433ed0);
-}
-
 // XP2 pending 0x24d90a0
 DiplomacyAgendaOpportunist::DiplomacyAgendaOpportunist() {
     /* XP2 assembly

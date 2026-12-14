@@ -38,6 +38,7 @@ private:
     void refresh(Int base, bool adding);
 };
 
+// Linux XP2 RVA 0x2432610
 struct AdjustPlayerValidBuilding final : modifiers::BaseEffect {
     using Lookup = std::function<BuildingOverrides&(Int player)>;
     std::span<const std::string> types;
@@ -55,8 +56,6 @@ struct AdjustPlayerValidBuilding final : modifiers::BaseEffect {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432610
-    void Destruct();
 };
 
 } // namespace c6::city_transfer

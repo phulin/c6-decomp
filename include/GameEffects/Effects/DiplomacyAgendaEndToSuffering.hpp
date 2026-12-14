@@ -5,6 +5,7 @@
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2433d40
 class DiplomacyAgendaEndToSuffering : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -21,8 +22,6 @@ public:
     virtual bool SupportsRemove() const;
     // XP2 declaration 0x2361ab0
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x2433d40
-    virtual ~DiplomacyAgendaEndToSuffering();
 protected:
     // XP2 declaration 0x2433d60
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;

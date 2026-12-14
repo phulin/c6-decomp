@@ -5,6 +5,5 @@
 // XP2 test 0x23631b0 DiplomacyAgendaLastVikingKing::Remove
 // XP2 test 0x23631c0 DiplomacyAgendaLastVikingKing::SupportsRemove
 // XP2 test 0x23631d0 DiplomacyAgendaLastVikingKing::PushTextArguments
-// XP2 test 0x2433e10 DiplomacyAgendaLastVikingKing::~DiplomacyAgendaLastVikingKing
 // XP2 test 0x2433e30 DiplomacyAgendaLastVikingKing::GetEffectNameTextKey
 // XP2 test 0x24d7f40 DiplomacyAgendaLastVikingKing::DiplomacyAgendaLastVikingKing

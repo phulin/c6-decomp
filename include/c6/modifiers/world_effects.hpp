@@ -42,6 +42,7 @@ struct WorldBindings {
     std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
 };
 
+// Linux XP2 RVA 0x2434320
 struct GameEffect : BaseEffect {
     using Game = archaeology::World;
     explicit GameEffect(WorldBindings& data) : data_(data) {}
@@ -53,12 +54,11 @@ protected:
     WorldBindings& data_;
 
 public:
-    // XP2 declaration 0x2434320
-    void Destruct();
     // XP2 declaration 0x248d020
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434de0 0x2434e10
 class TriggerGameMechanic final : public GameEffect {
 public:
     using GameEffect::GameEffect;
@@ -74,13 +74,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434de0
-    // XP2 declaration 0x2434e10
-    void Destruct();
     // XP2 declaration 0x24fb2f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434d00
 struct PlayerEffect : BaseEffect {
     using Player = initialization::Player;
     explicit PlayerEffect(WorldBindings& data) : data_(data) {}
@@ -92,12 +90,11 @@ protected:
     WorldBindings& data_;
 
 public:
-    // XP2 declaration 0x2434d00
-    void Destruct();
     // XP2 declaration 0x2468a90
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24325b0
 struct AdjustPlayerUnitDistrictPercent final : PlayerEffect {
     using PlayerEffect::PlayerEffect;
     using PlayerEffect::Apply;
@@ -111,12 +108,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24325b0
-    void Destruct();
     // XP2 declaration 0x24a2220
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434c40
 struct PlayerAdjustYieldFromDelegations final : PlayerEffect {
     using PlayerEffect::PlayerEffect;
     using PlayerEffect::Apply;
@@ -130,12 +126,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434c40
-    void Destruct();
     // XP2 declaration 0x24f7690
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434c60
 struct PlayerAdjustYieldFromEmbassies final : PlayerEffect {
     using PlayerEffect::PlayerEffect;
     using PlayerEffect::Apply;
@@ -149,12 +144,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434c60
-    void Destruct();
     // XP2 declaration 0x24f7bf0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434300
 struct ExploreEntireMap final : PlayerEffect {
     using PlayerEffect::PlayerEffect;
     using PlayerEffect::Apply;
@@ -166,12 +160,11 @@ struct ExploreEntireMap final : PlayerEffect {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434300
-    void Destruct();
     // XP2 declaration 0x24e1440
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24372e0
 class AddSequesteredCarbon final : public PlayerEffect {
 public:
     using PlayerEffect::PlayerEffect;
@@ -186,8 +179,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24372e0
-    void Destruct();
     // XP2 declaration 0x25e23a0
     static void Construct();
 };
@@ -195,6 +186,7 @@ public:
 PlotCoord GetAdjacentPlotAtDistance(PlotCoord origin, Id direction, Id distance,
                                     Id width, Id height, bool wrap_x, bool wrap_y);
 
+// Linux XP2 RVA 0x2434b40
 class MapRemoveCliffsInDirection final : public BaseEffect {
 public:
     explicit MapRemoveCliffsInDirection(WorldBindings& data) : data_(data) {}
@@ -209,8 +201,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434b40
-    void Destruct();
     // XP2 declaration 0x24f4bb0
     static void Construct();
 };

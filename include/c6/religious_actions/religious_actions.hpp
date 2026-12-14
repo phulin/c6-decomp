@@ -20,6 +20,7 @@ using initialization::Hash;
 using Location = cmd::Upgrade::Location;
 inline constexpr Hash condemn = 0xdc60e164, dissent = 0xb45e3413, failures = 0x87150719;
 
+// Linux XP2 RVA 0x2437430
 struct AdjustAnyoneCondemnsFavor {
     Id amount = 1, type = -1;
     bool Initialize(std::optional<Id> amount_q8 = {}, Id religion = -1);
@@ -29,12 +30,11 @@ struct AdjustAnyoneCondemnsFavor {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437430
-    void Destruct();
     // XP2 declaration 0x25e5430
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437810
 struct AdjustCondemnProhibited {
     bool prohibited = true;
     Id type = -1;
@@ -45,12 +45,11 @@ struct AdjustCondemnProhibited {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437810
-    void Destruct();
     // XP2 declaration 0x25efaa0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24328e0
 struct AdjustReligiousCombatLoss {
     Id reduction = 0;
     bool Initialize(std::optional<Id> reduction_q8 = {});
@@ -61,12 +60,11 @@ struct AdjustReligiousCombatLoss {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24328e0
-    void Destruct();
     // XP2 declaration 0x24a99a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435bf0
 struct AdjustCityReligiousCombatBonus {
     Id amount = 0;
     bool Initialize(std::optional<Id> amount_q8 = {});
@@ -76,12 +74,11 @@ struct AdjustCityReligiousCombatBonus {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435bf0
-    void Destruct();
     // XP2 declaration 0x257d2f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24386c0
 struct AdjustUnitsReligiousStrengthByReligionType {
     Id index = -1, amount = 0;
     bool Initialize(std::optional<Id> amount_q8 = {}, Id religion_index = -1);
@@ -91,12 +88,11 @@ struct AdjustUnitsReligiousStrengthByReligionType {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24386c0
-    void Destruct();
     // XP2 declaration 0x2615900
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435b90
 struct AdjustCityReligionIgnoreCombat {
     bool enable = false;
     bool Initialize(std::optional<bool> enabled = {});
@@ -106,12 +102,11 @@ struct AdjustCityReligionIgnoreCombat {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435b90
-    void Destruct();
     // XP2 declaration 0x257c2d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436520
 struct AdjustUnitDirectLoyaltyDamage {
     Id amount = 0;
     bool Initialize(std::optional<Id> amount_q8 = {});
@@ -121,8 +116,6 @@ struct AdjustUnitDirectLoyaltyDamage {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436520
-    void Destruct();
     // XP2 declaration 0x2594880
     static void Construct();
 };

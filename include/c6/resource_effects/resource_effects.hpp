@@ -25,6 +25,7 @@ struct Arguments {
     bool enable = false, access = false;
 };
 
+// Linux XP2 RVA 0x2435c30
 struct AdjustCityResourceHarvestBonus {
     Id amount = 0;
     bool Initialize(const Arguments&);
@@ -34,12 +35,11 @@ struct AdjustCityResourceHarvestBonus {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435c30
-    void Destruct();
     // XP2 declaration 0x257ddb0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24375b0
 struct AdjustCityExtraAccumulate {
     Id amount = 0;
     bool Initialize(const Arguments&);
@@ -49,12 +49,11 @@ struct AdjustCityExtraAccumulate {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24375b0
-    void Destruct();
     // XP2 declaration 0x25e94c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24375d0
 struct AdjustCityExtraAccumulateForStrategicDiversity {
     Id amount = 0;
     bool Initialize(const Arguments&);
@@ -64,12 +63,11 @@ struct AdjustCityExtraAccumulateForStrategicDiversity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24375d0
-    void Destruct();
     // XP2 declaration 0x25e9a20
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24375f0
 struct AdjustCityExtraAccumulateSpecificResource {
     Id amount = 0, resource = -1;
     bool Initialize(const Arguments&);
@@ -79,12 +77,11 @@ struct AdjustCityExtraAccumulateSpecificResource {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24375f0
-    void Destruct();
     // XP2 declaration 0x25e9f80
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437610
 struct AdjustCityExtraAmenityForLuxuryDiversity {
     Id amount = 0;
     bool Initialize(const Arguments&);
@@ -94,12 +91,11 @@ struct AdjustCityExtraAmenityForLuxuryDiversity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437610
-    void Destruct();
     // XP2 declaration 0x25ea4e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24378d0
 struct AdjustExtraAccumaltionTerrainModifier {
     Id amount = 0, terrain = -1;
     bool Initialize(const Arguments&);
@@ -109,12 +105,11 @@ struct AdjustExtraAccumaltionTerrainModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24378d0
-    void Destruct();
     // XP2 declaration 0x25f1ae0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437f20
 struct AdjustPlayerPreventHarvestResource {
     bool enabled = false;
     bool Initialize(const Arguments&);
@@ -124,12 +119,11 @@ struct AdjustPlayerPreventHarvestResource {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437f20
-    void Destruct();
     // XP2 declaration 0x2602070
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437f60
 struct AdjustPlayerResourceAccumulationModifier {
     Id amount = 0, resource = -1;
     bool Initialize(const Arguments&);
@@ -139,12 +133,11 @@ struct AdjustPlayerResourceAccumulationModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437f60
-    void Destruct();
     // XP2 declaration 0x2602b60
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437f80
 struct AdjustPlayerResourceStockpileCap {
     Id amount = 0, resource = -1;
     bool Initialize(const Arguments&);
@@ -154,12 +147,11 @@ struct AdjustPlayerResourceStockpileCap {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437f80
-    void Destruct();
     // XP2 declaration 0x26030c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437e40
 struct AdjustPlayerFreeResourceImportExtraction {
     Id amount = 0, resource = -1;
     bool Initialize(const Arguments&);
@@ -169,12 +161,11 @@ struct AdjustPlayerFreeResourceImportExtraction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437e40
-    void Destruct();
     // XP2 declaration 0x25ffad0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24320a0
 struct AdjustPlayerFreeResourceImport {
     Id amount = 0, resource = -1;
     bool Initialize(const Arguments&);
@@ -184,12 +175,11 @@ struct AdjustPlayerFreeResourceImport {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24320a0
-    void Destruct();
     // XP2 declaration 0x2495700
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437cc0
 struct AdjustPlayerBanResource {
     Id resource = -1;
     bool Initialize(const Arguments&);
@@ -199,12 +189,11 @@ struct AdjustPlayerBanResource {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437cc0
-    void Destruct();
     // XP2 declaration 0x25fbef0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437ec0
 struct AdjustPlayerNoCapResource {
     Id resource = -1;
     bool Initialize(const Arguments&);
@@ -214,12 +203,11 @@ struct AdjustPlayerNoCapResource {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437ec0
-    void Destruct();
     // XP2 declaration 0x2601050
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24320c0
 struct AdjustPlayerFullAccessOneStrategic {
     bool access = false;
     bool Initialize(const Arguments&);
@@ -229,12 +217,11 @@ struct AdjustPlayerFullAccessOneStrategic {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24320c0
-    void Destruct();
     // XP2 declaration 0x2495c60
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432270
 struct AdjustPlayerOwnedBonusResourceAmenities {
     Id amount = 0;
     bool Initialize(const Arguments&);
@@ -244,12 +231,11 @@ struct AdjustPlayerOwnedBonusResourceAmenities {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432270
-    void Destruct();
     // XP2 declaration 0x2499dc0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432290
 struct AdjustPlayerOwnedLuxuryAmenities {
     Id amount = 0;
     bool Initialize(const Arguments&);
@@ -259,12 +245,11 @@ struct AdjustPlayerOwnedLuxuryAmenities {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432290
-    void Destruct();
     // XP2 declaration 0x249a320
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24344f0
 struct GrantFreeResourceFromUnitPlot {
     Id amount = 0;
     bool Initialize(const Arguments&);
@@ -275,12 +260,11 @@ struct GrantFreeResourceFromUnitPlot {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24344f0
-    void Destruct();
     // XP2 declaration 0x24e6590
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434510
 struct GrantFreeResourceInCity {
     Id amount = 0, resource = -1;
     bool Initialize(const Arguments&);
@@ -290,12 +274,11 @@ struct GrantFreeResourceInCity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434510
-    void Destruct();
     // XP2 declaration 0x24e6af0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434530
 struct GrantFreeResourceVisibility {
     Id resource = -1;
     bool Initialize(const Arguments&);
@@ -306,12 +289,11 @@ struct GrantFreeResourceVisibility {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434530
-    void Destruct();
     // XP2 declaration 0x24e7050
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438ba0
 struct GrantPlayerFreeResourceExtracted {
     Id amount = 0, resource = -1;
     bool Initialize(const Arguments&);
@@ -321,12 +303,11 @@ struct GrantPlayerFreeResourceExtracted {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438ba0
-    void Destruct();
     // XP2 declaration 0x261f520
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438b60
 struct GrantFreeResourceExtracted {
     using Resolve = std::function<PlayerResources&(Id)>;
     Id amount = 0, resource = -1;
@@ -337,8 +318,6 @@ struct GrantFreeResourceExtracted {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438b60
-    void Destruct();
     // XP2 declaration 0x261ea60
     static void Construct();
 };

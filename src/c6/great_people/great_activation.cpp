@@ -570,19 +570,6 @@ const char* AddExpendedGreatPersonTiles::GetTypeName() { return "EFFECT_ADD_EXPE
 // Linux XP2 RVA 0x2343d80
 void AddExpendedGreatPersonTiles::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430e90
-void AddExpendedGreatPersonTiles::Destruct() {
-    /* XP2 assembly
-    0x2430e90: push   rbx
-    0x2430e91: mov    rbx,rdi
-    0x2430e94: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2430e99: mov    rdi,rbx
-    0x2430e9c: pop    rbx
-    0x2430e9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430e90);
-}
-
 // XP2 pending 0x2469ab0
 void AddExpendedGreatPersonTiles::Construct() {
     /* XP2 assembly

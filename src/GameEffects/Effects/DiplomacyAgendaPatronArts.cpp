@@ -241,19 +241,6 @@ bool DiplomacyAgendaPatronArts::Remove(const GameEffects::PlayerReference & obje
     xp2::unimplemented(0x23dbc60);
 }
 
-// XP2 pending 0x24389c0
-DiplomacyAgendaPatronArts::~DiplomacyAgendaPatronArts() {
-    /* XP2 assembly
-    0x24389c0: push   rbx
-    0x24389c1: mov    rbx,rdi
-    0x24389c4: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x24389c9: mov    rdi,rbx
-    0x24389cc: pop    rbx
-    0x24389cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x24389c0);
-}
-
 // XP2 pending 0x24389e0
 const char * DiplomacyAgendaPatronArts::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

@@ -26,6 +26,7 @@ namespace ops = skip_turn;
 inline constexpr Hash choose_artifact = 0x6819cf98, archaeology_changed = 0x9d4424f5,
                       dig_promise = 0x1347b09f;
 
+// Linux XP2 RVA 0x2432f70
 struct AdjustUnitExtractSeaArtifacts {
     bool extract = false;
     bool Initialize(std::optional<bool> argument);
@@ -35,8 +36,6 @@ struct AdjustUnitExtractSeaArtifacts {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432f70
-    void Destruct();
     // XP2 declaration 0x24b8d10
     static void Construct();
 };

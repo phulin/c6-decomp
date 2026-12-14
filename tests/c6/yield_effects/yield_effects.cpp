@@ -333,7 +333,8 @@ void appeal_bonus() {
     plot.SetAppeal(3);
     AdjustDistrictYieldBasedOnAppeal bonus;
     check(bonus.Initialize({.yield = science, .district = 0, .required_appeal_q8 = 3 * 256 + 1,
-                            .tiles_required_q8 = 513, .yield_change_q8 = 5 * 256})
+                            .tiles_required_q8 = 513, .yield_change_q8 = 5 * 256, .description = "LOC_APPEAL_DESCRIPTION"})
+          && bonus.description == "LOC_APPEAL_DESCRIPTION"
           && bonus.Apply(city) && r.GetDistrictYieldFrom(0, science, f.map.GetPlot(22)) == 2,
           "appeal threshold inclusive and divisor applied");
     plot.SetAppeal(2);
@@ -341,7 +342,7 @@ void appeal_bonus() {
     city.AddDynamicAdjacencyBonus(0, -1, -1, false, 3, false, science, 1, 10);
     check(bonus.Remove(city) && city.dynamic_adjacency.empty(), "removal ignores divisor and amount");
     check(bonus.Initialize({.district = 0, .required_appeal_q8 = -1}) && bonus.Apply(city)
-          && bonus.Remove(city) && bonus.Initialize({}) && bonus.tiles == 1 && bonus.Apply(city)
+          && bonus.Remove(city) && bonus.Initialize({}) && bonus.description.empty() && bonus.tiles == 1 && bonus.Apply(city)
           && bonus.Remove(city) && city.dynamic_adjacency.empty(), "negative threshold or missing district");
 }
 } // namespace
@@ -363,76 +364,50 @@ int main() {
     }
 }
 
-// XP2 test 0x2435930 AdjustBuildingYieldChange::~AdjustBuildingYieldChange
 // XP2 test 0x2575c70 AdjustBuildingYieldChange::AdjustBuildingYieldChange
 
-// XP2 test 0x24310e0 AdjustBuildingYieldModifier::~AdjustBuildingYieldModifier
 // XP2 test 0x246f6e0 AdjustBuildingYieldModifier::AdjustBuildingYieldModifier
 
-// XP2 test 0x2435950 AdjustBuildingYieldModifiersForDistrict::~AdjustBuildingYieldModifiersForDistrict
 // XP2 test 0x25761d0 AdjustBuildingYieldModifiersForDistrict::AdjustBuildingYieldModifiersForDistrict
 
-// XP2 test 0x2435990 AdjustCityAllYieldsChange::~AdjustCityAllYieldsChange
 // XP2 test 0x2576c90 AdjustCityAllYieldsChange::AdjustCityAllYieldsChange
 
-// XP2 test 0x24359d0 AdjustCityAllowedIncomingRegionalStacking::~AdjustCityAllowedIncomingRegionalStacking
 // XP2 test 0x2577750 AdjustCityAllowedIncomingRegionalStacking::AdjustCityAllowedIncomingRegionalStacking
 
-// XP2 test 0x2431640 AdjustCityYieldChange::~AdjustCityYieldChange
-// XP2 test 0x2431670 AdjustCityYieldChange::~AdjustCityYieldChange
 // XP2 test 0x247d130 AdjustCityYieldChange::AdjustCityYieldChange
 
-// XP2 test 0x2437790 AdjustCityYieldFromPoweredBuilding::~AdjustCityYieldFromPoweredBuilding
 // XP2 test 0x25ee520 AdjustCityYieldFromPoweredBuilding::AdjustCityYieldFromPoweredBuilding
 
-// XP2 test 0x2431700 AdjustCityYieldModifierFromFaith::~AdjustCityYieldModifierFromFaith
 // XP2 test 0x247e230 AdjustCityYieldModifierFromFaith::AdjustCityYieldModifierFromFaith
 
-// XP2 test 0x2431720 AdjustCityYieldPerDistrict::~AdjustCityYieldPerDistrict
 // XP2 test 0x247e790 AdjustCityYieldPerDistrict::AdjustCityYieldPerDistrict
 
-// XP2 test 0x2435cd0 AdjustCityYieldPerPopulation::~AdjustCityYieldPerPopulation
 // XP2 test 0x257f8d0 AdjustCityYieldPerPopulation::AdjustCityYieldPerPopulation
 
-// XP2 test 0x24377d0 AdjustCityYieldPerTerrainClassCities::~AdjustCityYieldPerTerrainClassCities
 // XP2 test 0x25eefe0 AdjustCityYieldPerTerrainClassCities::AdjustCityYieldPerTerrainClassCities
 
-// XP2 test 0x2431760 AdjustCityYieldPerTerrainType::~AdjustCityYieldPerTerrainType
 // XP2 test 0x247f2d0 AdjustCityYieldPerTerrainType::AdjustCityYieldPerTerrainType
 
-// XP2 test 0x24318a0 AdjustDistrictBaseYieldChange::~AdjustDistrictBaseYieldChange
 // XP2 test 0x2481910 AdjustDistrictBaseYieldChange::AdjustDistrictBaseYieldChange
 
-// XP2 test 0x2431920 AdjustDistrictExtraRegionalYield::~AdjustDistrictExtraRegionalYield
 // XP2 test 0x2482e90 AdjustDistrictExtraRegionalYield::AdjustDistrictExtraRegionalYield
 
-// XP2 test 0x2431a00 AdjustDistrictYieldBasedOnAdjacencyBonus::~AdjustDistrictYieldBasedOnAdjacencyBonus
 // XP2 test 0x2485430 AdjustDistrictYieldBasedOnAdjacencyBonus::AdjustDistrictYieldBasedOnAdjacencyBonus
 
-// XP2 test 0x2435e00 AdjustDistrictYieldBasedOnAppeal::~AdjustDistrictYieldBasedOnAppeal
-// XP2 test 0x2435e30 AdjustDistrictYieldBasedOnAppeal::~AdjustDistrictYieldBasedOnAppeal
 // XP2 test 0x2582490 AdjustDistrictYieldBasedOnAppeal::AdjustDistrictYieldBasedOnAppeal
 
-// XP2 test 0x2431a20 AdjustDistrictYieldChange::~AdjustDistrictYieldChange
 // XP2 test 0x2485990 AdjustDistrictYieldChange::AdjustDistrictYieldChange
 
-// XP2 test 0x2431a40 AdjustDistrictYieldModifier::~AdjustDistrictYieldModifier
 // XP2 test 0x2485ef0 AdjustDistrictYieldModifier::AdjustDistrictYieldModifier
 
-// XP2 test 0x2431c80 AdjustFollowerYieldModifier::~AdjustFollowerYieldModifier
 // XP2 test 0x248a500 AdjustFollowerYieldModifier::AdjustFollowerYieldModifier
 
-// XP2 test 0x24326c0 AdjustPlayerYieldChange::~AdjustPlayerYieldChange
 // XP2 test 0x24a4b50 AdjustPlayerYieldChange::AdjustPlayerYieldChange
 
-// XP2 test 0x2432940 AdjustResourceYieldByCount::~AdjustResourceYieldByCount
 // XP2 test 0x24aa9c0 AdjustResourceYieldByCount::AdjustResourceYieldByCount
 
-// XP2 test 0x2433900 AdjustWonderYieldChange::~AdjustWonderYieldChange
 // XP2 test 0x24ce120 AdjustWonderYieldChange::AdjustWonderYieldChange
 
-// XP2 test 0x2433920 AdjustYieldByNumberOfResources::~AdjustYieldByNumberOfResources
 // XP2 test 0x24ce680 AdjustYieldByNumberOfResources::AdjustYieldByNumberOfResources
 
-// XP2 test 0x2433b70 CityAdjustBuildingFeatureYieldChange::~CityAdjustBuildingFeatureYieldChange
 // XP2 test 0x24d1a50 CityAdjustBuildingFeatureYieldChange::CityAdjustBuildingFeatureYieldChange

@@ -976,19 +976,6 @@ const char* AdjustCityStateTradeRouteDistrictYield::GetTypeName() { return "EFFE
 // Linux XP2 RVA 0x2347c20
 void AdjustCityStateTradeRouteDistrictYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24314c0
-void AdjustCityStateTradeRouteDistrictYield::Destruct() {
-    /* XP2 assembly
-    0x24314c0: push   rbx
-    0x24314c1: mov    rbx,rdi
-    0x24314c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24314c9: mov    rdi,rbx
-    0x24314cc: pop    rbx
-    0x24314cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24314c0);
-}
-
 // XP2 pending 0x2478f50
 void AdjustCityStateTradeRouteDistrictYield::Construct() {
     /* XP2 assembly
@@ -1013,19 +1000,6 @@ const char* AdjustCityStateTradeRouteFlatYield::GetTypeName() { return "EFFECT_A
 
 // Linux XP2 RVA 0x2347da0
 void AdjustCityStateTradeRouteFlatYield::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24314e0
-void AdjustCityStateTradeRouteFlatYield::Destruct() {
-    /* XP2 assembly
-    0x24314e0: push   rbx
-    0x24314e1: mov    rbx,rdi
-    0x24314e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24314e9: mov    rdi,rbx
-    0x24314ec: pop    rbx
-    0x24314ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24314e0);
-}
 
 // XP2 pending 0x24794b0
 void AdjustCityStateTradeRouteFlatYield::Construct() {
@@ -1052,19 +1026,6 @@ const char* AdjustCityTradeRouteYieldForDomestic::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x2348040
 void AdjustCityTradeRouteYieldForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431520
-void AdjustCityTradeRouteYieldForDomestic::Destruct() {
-    /* XP2 assembly
-    0x2431520: push   rbx
-    0x2431521: mov    rbx,rdi
-    0x2431524: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431529: mov    rdi,rbx
-    0x243152c: pop    rbx
-    0x243152d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431520);
-}
-
 // XP2 pending 0x2479f70
 void AdjustCityTradeRouteYieldForDomestic::Construct() {
     /* XP2 assembly
@@ -1090,19 +1051,6 @@ const char* AdjustCityTradeRouteYieldForInternational::GetTypeName() { return "E
 // Linux XP2 RVA 0x23481c0
 void AdjustCityTradeRouteYieldForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431540
-void AdjustCityTradeRouteYieldForInternational::Destruct() {
-    /* XP2 assembly
-    0x2431540: push   rbx
-    0x2431541: mov    rbx,rdi
-    0x2431544: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431549: mov    rdi,rbx
-    0x243154c: pop    rbx
-    0x243154d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431540);
-}
-
 // XP2 pending 0x247a4d0
 void AdjustCityTradeRouteYieldForInternational::Construct() {
     /* XP2 assembly
@@ -1127,19 +1075,6 @@ const char* AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternationa
 
 // Linux XP2 RVA 0x2348340
 void AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431560
-void AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Destruct() {
-    /* XP2 assembly
-    0x2431560: push   rbx
-    0x2431561: mov    rbx,rdi
-    0x2431564: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431569: mov    rdi,rbx
-    0x243156c: pop    rbx
-    0x243156d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431560);
-}
 
 // XP2 pending 0x247aa60
 void AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Construct() {
@@ -1168,19 +1103,6 @@ const char* AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic:
 // Linux XP2 RVA 0x23484c0
 void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431580
-void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::Destruct() {
-    /* XP2 assembly
-    0x2431580: push   rbx
-    0x2431581: mov    rbx,rdi
-    0x2431584: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431589: mov    rdi,rbx
-    0x243158c: pop    rbx
-    0x243158d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431580);
-}
-
 // XP2 pending 0x247afd0
 void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::Construct() {
     /* XP2 assembly
@@ -1205,19 +1127,6 @@ const char* AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternati
 
 // Linux XP2 RVA 0x2348640
 void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24315a0
-void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::Destruct() {
-    /* XP2 assembly
-    0x24315a0: push   rbx
-    0x24315a1: mov    rbx,rdi
-    0x24315a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24315a9: mov    rdi,rbx
-    0x24315ac: pop    rbx
-    0x24315ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24315a0);
-}
 
 // XP2 pending 0x247b530
 void AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::Construct() {
@@ -1244,19 +1153,6 @@ const char* AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::GetTypeNa
 // Linux XP2 RVA 0x23487c0
 void AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24315c0
-void AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Destruct() {
-    /* XP2 assembly
-    0x24315c0: push   rbx
-    0x24315c1: mov    rbx,rdi
-    0x24315c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24315c9: mov    rdi,rbx
-    0x24315cc: pop    rbx
-    0x24315cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24315c0);
-}
-
 // XP2 pending 0x247ba90
 void AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Construct() {
     /* XP2 assembly
@@ -1281,19 +1177,6 @@ const char* AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::GetT
 
 // Linux XP2 RVA 0x2348940
 void AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24315e0
-void AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Destruct() {
-    /* XP2 assembly
-    0x24315e0: push   rbx
-    0x24315e1: mov    rbx,rdi
-    0x24315e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24315e9: mov    rdi,rbx
-    0x24315ec: pop    rbx
-    0x24315ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24315e0);
-}
 
 // XP2 pending 0x247c020
 void AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Construct() {
@@ -1322,19 +1205,6 @@ const char* AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Get
 // Linux XP2 RVA 0x2348ac0
 void AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431600
-void AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Destruct() {
-    /* XP2 assembly
-    0x2431600: push   rbx
-    0x2431601: mov    rbx,rdi
-    0x2431604: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431609: mov    rdi,rbx
-    0x243160c: pop    rbx
-    0x243160d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431600);
-}
-
 // XP2 pending 0x247c5c0
 void AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Construct() {
     /* XP2 assembly
@@ -1361,19 +1231,6 @@ const char* AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::
 
 // Linux XP2 RVA 0x2348c40
 void AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431620
-void AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Destruct() {
-    /* XP2 assembly
-    0x2431620: push   rbx
-    0x2431621: mov    rbx,rdi
-    0x2431624: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431629: mov    rdi,rbx
-    0x243162c: pop    rbx
-    0x243162d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431620);
-}
 
 // XP2 pending 0x247cb60
 void AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Construct() {
@@ -1402,19 +1259,6 @@ const char* AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeName() {
 // Linux XP2 RVA 0x2349060
 void AdjustCityYieldFromForeignTradeRoutesPassingThrough::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431690
-void AdjustCityYieldFromForeignTradeRoutesPassingThrough::Destruct() {
-    /* XP2 assembly
-    0x2431690: push   rbx
-    0x2431691: mov    rbx,rdi
-    0x2431694: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431699: mov    rdi,rbx
-    0x243169c: pop    rbx
-    0x243169d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431690);
-}
-
 // XP2 pending 0x247d6d0
 void AdjustCityYieldFromForeignTradeRoutesPassingThrough::Construct() {
     /* XP2 assembly
@@ -1439,19 +1283,6 @@ const char* AdjustCityYieldPerMajorTradePartner::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x23496c0
 void AdjustCityYieldPerMajorTradePartner::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431740
-void AdjustCityYieldPerMajorTradePartner::Destruct() {
-    /* XP2 assembly
-    0x2431740: push   rbx
-    0x2431741: mov    rbx,rdi
-    0x2431744: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431749: mov    rdi,rbx
-    0x243174c: pop    rbx
-    0x243174d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431740);
-}
 
 // XP2 pending 0x247ed20
 void AdjustCityYieldPerMajorTradePartner::Construct() {
@@ -1480,19 +1311,6 @@ const char* AdjustForbidLandRoute::GetTypeName() { return "EFFECT_ADJUST_FORBID_
 // Linux XP2 RVA 0x234c510
 void AdjustForbidLandRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431ca0
-void AdjustForbidLandRoute::Destruct() {
-    /* XP2 assembly
-    0x2431ca0: push   rbx
-    0x2431ca1: mov    rbx,rdi
-    0x2431ca4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431ca9: mov    rdi,rbx
-    0x2431cac: pop    rbx
-    0x2431cad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431ca0);
-}
-
 // XP2 pending 0x248aa60
 void AdjustForbidLandRoute::Construct() {
     /* XP2 assembly
@@ -1517,19 +1335,6 @@ const char* AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeName() { return 
 
 // Linux XP2 RVA 0x234c600
 void AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431cc0
-void AdjustFreeCivicBoostFirstTradingPostEachCiv::Destruct() {
-    /* XP2 assembly
-    0x2431cc0: push   rbx
-    0x2431cc1: mov    rbx,rdi
-    0x2431cc4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431cc9: mov    rdi,rbx
-    0x2431ccc: pop    rbx
-    0x2431ccd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431cc0);
-}
 
 // XP2 pending 0x248afc0
 void AdjustFreeCivicBoostFirstTradingPostEachCiv::Construct() {
@@ -1556,19 +1361,6 @@ const char* AdjustFreeTechBoostFirstTradingPostEachCiv::GetTypeName() { return "
 // Linux XP2 RVA 0x234c7e0
 void AdjustFreeTechBoostFirstTradingPostEachCiv::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431d00
-void AdjustFreeTechBoostFirstTradingPostEachCiv::Destruct() {
-    /* XP2 assembly
-    0x2431d00: push   rbx
-    0x2431d01: mov    rbx,rdi
-    0x2431d04: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431d09: mov    rdi,rbx
-    0x2431d0c: pop    rbx
-    0x2431d0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431d00);
-}
-
 // XP2 pending 0x248ba80
 void AdjustFreeTechBoostFirstTradingPostEachCiv::Construct() {
     /* XP2 assembly
@@ -1593,34 +1385,6 @@ const char* AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeName() { re
 
 // Linux XP2 RVA 0x234ecc0
 void AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432120
-// XP2 pending 0x2432150
-void AdjustPlayerInternationalTradeRouteYieldModifier::Destruct() {
-    /* XP2 assembly
-    0x2432120: push   rbx
-    0x2432121: mov    rbx,rdi
-    0x2432124: mov    rax,QWORD PTR [rip+0x16d4bc5]        # 3b06cf0 <vtable for GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier+0xc7eb8>
-    0x243212b: add    rax,0x10
-    0x243212f: mov    QWORD PTR [rbx],rax
-    0x2432132: lea    rdi,[rbx+0x20]
-    0x2432136: call   1e5dea0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x243213b: lea    rdi,[rbx+0x8]
-    0x243213f: call   1fb8918 <Types::Vector<GameCore::YieldTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2432144: mov    rdi,rbx
-    0x2432147: pop    rbx
-    0x2432148: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2432150: push   rbx
-    0x2432151: mov    rbx,rdi
-    0x2432154: call   1e2efe0 <GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier::~AdjustPlayerInternationalTradeRouteYieldModifier()@plt>
-    0x2432159: mov    rdi,rbx
-    0x243215c: pop    rbx
-    0x243215d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432120);
-}
 
 // XP2 pending 0x2496d20
 void AdjustPlayerInternationalTradeRouteYieldModifier::Construct() {
@@ -1665,19 +1429,6 @@ const char* AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::
 // Linux XP2 RVA 0x234efe0
 void AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432170
-void AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Destruct() {
-    /* XP2 assembly
-    0x2432170: push   rbx
-    0x2432171: mov    rbx,rdi
-    0x2432174: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432179: mov    rdi,rbx
-    0x243217c: pop    rbx
-    0x243217d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432170);
-}
-
 // XP2 pending 0x24972c0
 void AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Construct() {
     /* XP2 assembly
@@ -1703,19 +1454,6 @@ const char* AdjustPlayerProgressDiffTradeBonus::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x234f9b0
 void AdjustPlayerProgressDiffTradeBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24322b0
-void AdjustPlayerProgressDiffTradeBonus::Destruct() {
-    /* XP2 assembly
-    0x24322b0: push   rbx
-    0x24322b1: mov    rbx,rdi
-    0x24322b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24322b9: mov    rdi,rbx
-    0x24322bc: pop    rbx
-    0x24322bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24322b0);
-}
-
 // XP2 pending 0x249a880
 void AdjustPlayerProgressDiffTradeBonus::Construct() {
     /* XP2 assembly
@@ -1740,19 +1478,6 @@ const char* AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeName() { 
 
 // Linux XP2 RVA 0x2350e00
 void AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432470
-void AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Destruct() {
-    /* XP2 assembly
-    0x2432470: push   rbx
-    0x2432471: mov    rbx,rdi
-    0x2432474: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432479: mov    rdi,rbx
-    0x243247c: pop    rbx
-    0x243247d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432470);
-}
 
 // XP2 pending 0x249eb10
 void AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Construct() {
@@ -1781,19 +1506,6 @@ const char* AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::GetTypeName(
 // Linux XP2 RVA 0x2350f80
 void AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432490
-void AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Destruct() {
-    /* XP2 assembly
-    0x2432490: push   rbx
-    0x2432491: mov    rbx,rdi
-    0x2432494: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432499: mov    rdi,rbx
-    0x243249c: pop    rbx
-    0x243249d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432490);
-}
-
 // XP2 pending 0x249f0b0
 void AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute::Construct() {
     /* XP2 assembly
@@ -1820,19 +1532,6 @@ const char* AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeName() { retur
 
 // Linux XP2 RVA 0x2351100
 void AdjustPlayerTradeRouteOriginYieldForAllyRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24324b0
-void AdjustPlayerTradeRouteOriginYieldForAllyRoute::Destruct() {
-    /* XP2 assembly
-    0x24324b0: push   rbx
-    0x24324b1: mov    rbx,rdi
-    0x24324b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24324b9: mov    rdi,rbx
-    0x24324bc: pop    rbx
-    0x24324bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24324b0);
-}
 
 // XP2 pending 0x249f650
 void AdjustPlayerTradeRouteOriginYieldForAllyRoute::Construct() {
@@ -1861,19 +1560,6 @@ const char* AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeName() { r
 // Linux XP2 RVA 0x2351280
 void AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24324d0
-void AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Destruct() {
-    /* XP2 assembly
-    0x24324d0: push   rbx
-    0x24324d1: mov    rbx,rdi
-    0x24324d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24324d9: mov    rdi,rbx
-    0x24324dc: pop    rbx
-    0x24324dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24324d0);
-}
-
 // XP2 pending 0x249fbf0
 void AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Construct() {
     /* XP2 assembly
@@ -1901,19 +1587,6 @@ const char* AdjustPlayerTradeRouteYieldModifier::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23a8010
 void AdjustPlayerTradeRouteYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436370
-void AdjustPlayerTradeRouteYieldModifier::Destruct() {
-    /* XP2 assembly
-    0x2436370: push   rbx
-    0x2436371: mov    rbx,rdi
-    0x2436374: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436379: mov    rdi,rbx
-    0x243637c: pop    rbx
-    0x243637d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436370);
-}
-
 // XP2 pending 0x25906f0
 void AdjustPlayerTradeRouteYieldModifier::Construct() {
     /* XP2 assembly
@@ -1938,19 +1611,6 @@ const char* AdjustPlayerTradeRouteYieldPerFollower::GetTypeName() { return "EFFE
 
 // Linux XP2 RVA 0x23514e0
 void AdjustPlayerTradeRouteYieldPerFollower::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432510
-void AdjustPlayerTradeRouteYieldPerFollower::Destruct() {
-    /* XP2 assembly
-    0x2432510: push   rbx
-    0x2432511: mov    rbx,rdi
-    0x2432514: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432519: mov    rdi,rbx
-    0x243251c: pop    rbx
-    0x243251d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432510);
-}
 
 // XP2 pending 0x24a06f0
 void AdjustPlayerTradeRouteYieldPerFollower::Construct() {
@@ -1979,19 +1639,6 @@ const char* AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeName()
 // Linux XP2 RVA 0x2351670
 void AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432530
-void AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Destruct() {
-    /* XP2 assembly
-    0x2432530: push   rbx
-    0x2432531: mov    rbx,rdi
-    0x2432534: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432539: mov    rdi,rbx
-    0x243253c: pop    rbx
-    0x243253d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432530);
-}
-
 // XP2 pending 0x24a0c60
 void AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Construct() {
     /* XP2 assembly
@@ -2016,19 +1663,6 @@ const char* AdjustPlayerTradeRouteYieldPerPathTile::GetTypeName() { return "EFFE
 
 // Linux XP2 RVA 0x2351920
 void AdjustPlayerTradeRouteYieldPerPathTile::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432550
-void AdjustPlayerTradeRouteYieldPerPathTile::Destruct() {
-    /* XP2 assembly
-    0x2432550: push   rbx
-    0x2432551: mov    rbx,rdi
-    0x2432554: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432559: mov    rdi,rbx
-    0x243255c: pop    rbx
-    0x243255d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432550);
-}
 
 // XP2 pending 0x24a11f0
 void AdjustPlayerTradeRouteYieldPerPathTile::Construct() {
@@ -2057,19 +1691,6 @@ const char* AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeName() { ret
 // Linux XP2 RVA 0x2351ab0
 void AdjustPlayerTradeRouteYieldPerPostInForeignCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432570
-void AdjustPlayerTradeRouteYieldPerPostInForeignCity::Destruct() {
-    /* XP2 assembly
-    0x2432570: push   rbx
-    0x2432571: mov    rbx,rdi
-    0x2432574: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432579: mov    rdi,rbx
-    0x243257c: pop    rbx
-    0x243257d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432570);
-}
-
 // XP2 pending 0x24a1760
 void AdjustPlayerTradeRouteYieldPerPostInForeignCity::Construct() {
     /* XP2 assembly
@@ -2094,19 +1715,6 @@ const char* AdjustPlayerTradeRouteYieldPerPostInOwnCity::GetTypeName() { return 
 
 // Linux XP2 RVA 0x2351c30
 void AdjustPlayerTradeRouteYieldPerPostInOwnCity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432590
-void AdjustPlayerTradeRouteYieldPerPostInOwnCity::Destruct() {
-    /* XP2 assembly
-    0x2432590: push   rbx
-    0x2432591: mov    rbx,rdi
-    0x2432594: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432599: mov    rdi,rbx
-    0x243259c: pop    rbx
-    0x243259d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432590);
-}
 
 // XP2 pending 0x24a1cc0
 void AdjustPlayerTradeRouteYieldPerPostInOwnCity::Construct() {
@@ -2133,19 +1741,6 @@ const char* AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::GetTyp
 // Linux XP2 RVA 0x23d5950
 void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438140
-void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::Destruct() {
-    /* XP2 assembly
-    0x2438140: push   rbx
-    0x2438141: mov    rbx,rdi
-    0x2438144: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438149: mov    rdi,rbx
-    0x243814c: pop    rbx
-    0x243814d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438140);
-}
-
 // XP2 pending 0x2607c80
 void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::Construct() {
     /* XP2 assembly
@@ -2170,19 +1765,6 @@ const char* AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::G
 
 // Linux XP2 RVA 0x23d5c00
 void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438160
-void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Destruct() {
-    /* XP2 assembly
-    0x2438160: push   rbx
-    0x2438161: mov    rbx,rdi
-    0x2438164: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438169: mov    rdi,rbx
-    0x243816c: pop    rbx
-    0x243816d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438160);
-}
 
 // XP2 pending 0x26081e0
 void AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Construct() {
@@ -2209,19 +1791,6 @@ const char* AdjustTradeRouteCapacity::GetTypeName() { return "EFFECT_ADJUST_TRAD
 // Linux XP2 RVA 0x23547e0
 void AdjustTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432a70
-void AdjustTradeRouteCapacity::Destruct() {
-    /* XP2 assembly
-    0x2432a70: push   rbx
-    0x2432a71: mov    rbx,rdi
-    0x2432a74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432a79: mov    rdi,rbx
-    0x2432a7c: pop    rbx
-    0x2432a7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432a70);
-}
-
 // XP2 pending 0x24ad4c0
 void AdjustTradeRouteCapacity::Construct() {
     /* XP2 assembly
@@ -2246,19 +1815,6 @@ const char* AdjustTradeRouteCapacityOnMeeting::GetTypeName() { return "EFFECT_AD
 
 // Linux XP2 RVA 0x23548c0
 void AdjustTradeRouteCapacityOnMeeting::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432a90
-void AdjustTradeRouteCapacityOnMeeting::Destruct() {
-    /* XP2 assembly
-    0x2432a90: push   rbx
-    0x2432a91: mov    rbx,rdi
-    0x2432a94: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432a99: mov    rdi,rbx
-    0x2432a9c: pop    rbx
-    0x2432a9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432a90);
-}
 
 // XP2 pending 0x24ada20
 void AdjustTradeRouteCapacityOnMeeting::Construct() {
@@ -2285,19 +1841,6 @@ const char* AdjustTradeRouteWaterRange::GetTypeName() { return "EFFECT_ADJUST_TR
 // Linux XP2 RVA 0x23549b0
 void AdjustTradeRouteWaterRange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432ab0
-void AdjustTradeRouteWaterRange::Destruct() {
-    /* XP2 assembly
-    0x2432ab0: push   rbx
-    0x2432ab1: mov    rbx,rdi
-    0x2432ab4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432ab9: mov    rdi,rbx
-    0x2432abc: pop    rbx
-    0x2432abd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432ab0);
-}
-
 // XP2 pending 0x24adf80
 void AdjustTradeRouteWaterRange::Construct() {
     /* XP2 assembly
@@ -2322,19 +1865,6 @@ const char* AdjustTradeRouteYield::GetTypeName() { return "EFFECT_ADJUST_TRADE_R
 
 // Linux XP2 RVA 0x2354a90
 void AdjustTradeRouteYield::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432ad0
-void AdjustTradeRouteYield::Destruct() {
-    /* XP2 assembly
-    0x2432ad0: push   rbx
-    0x2432ad1: mov    rbx,rdi
-    0x2432ad4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432ad9: mov    rdi,rbx
-    0x2432adc: pop    rbx
-    0x2432add: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432ad0);
-}
 
 // XP2 pending 0x24ae510
 void AdjustTradeRouteYield::Construct() {
@@ -2377,19 +1907,6 @@ void AdjustTradeRouteYieldChange::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x2436430
-void AdjustTradeRouteYieldChange::Destruct() {
-    /* XP2 assembly
-    0x2436430: push   rbx
-    0x2436431: mov    rbx,rdi
-    0x2436434: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436439: mov    rdi,rbx
-    0x243643c: pop    rbx
-    0x243643d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436430);
-}
-
 // XP2 pending 0x2592770
 void AdjustTradeRouteYieldChange::Construct() {
     /* XP2 assembly
@@ -2414,19 +1931,6 @@ const char* AdjustTradeRouteYieldForDomestic::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x2354c10
 void AdjustTradeRouteYieldForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432af0
-void AdjustTradeRouteYieldForDomestic::Destruct() {
-    /* XP2 assembly
-    0x2432af0: push   rbx
-    0x2432af1: mov    rbx,rdi
-    0x2432af4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432af9: mov    rdi,rbx
-    0x2432afc: pop    rbx
-    0x2432afd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432af0);
-}
 
 // XP2 pending 0x24aeac0
 void AdjustTradeRouteYieldForDomestic::Construct() {
@@ -2455,19 +1959,6 @@ const char* AdjustTradeRouteYieldForInternational::GetTypeName() { return "EFFEC
 // Linux XP2 RVA 0x2354dc0
 void AdjustTradeRouteYieldForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432b10
-void AdjustTradeRouteYieldForInternational::Destruct() {
-    /* XP2 assembly
-    0x2432b10: push   rbx
-    0x2432b11: mov    rbx,rdi
-    0x2432b14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432b19: mov    rdi,rbx
-    0x2432b1c: pop    rbx
-    0x2432b1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432b10);
-}
-
 // XP2 pending 0x24af070
 void AdjustTradeRouteYieldForInternational::Construct() {
     /* XP2 assembly
@@ -2494,19 +1985,6 @@ const char* AdjustTradeRouteYieldFromOthers::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x2354f70
 void AdjustTradeRouteYieldFromOthers::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432b30
-void AdjustTradeRouteYieldFromOthers::Destruct() {
-    /* XP2 assembly
-    0x2432b30: push   rbx
-    0x2432b31: mov    rbx,rdi
-    0x2432b34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432b39: mov    rdi,rbx
-    0x2432b3c: pop    rbx
-    0x2432b3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432b30);
-}
 
 // XP2 pending 0x24af610
 void AdjustTradeRouteYieldFromOthers::Construct() {
@@ -2535,19 +2013,6 @@ const char* AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeName() 
 // Linux XP2 RVA 0x23550f0
 void AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432b50
-void AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Destruct() {
-    /* XP2 assembly
-    0x2432b50: push   rbx
-    0x2432b51: mov    rbx,rdi
-    0x2432b54: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432b59: mov    rdi,rbx
-    0x2432b5c: pop    rbx
-    0x2432b5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432b50);
-}
-
 // XP2 pending 0x24afbb0
 void AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Construct() {
     /* XP2 assembly
@@ -2574,19 +2039,6 @@ const char* AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeNa
 
 // Linux XP2 RVA 0x23a8bd0
 void AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2436450
-void AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Destruct() {
-    /* XP2 assembly
-    0x2436450: push   rbx
-    0x2436451: mov    rbx,rdi
-    0x2436454: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436459: mov    rdi,rbx
-    0x243645c: pop    rbx
-    0x243645d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436450);
-}
 
 // XP2 pending 0x2592d20
 void AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Construct() {
@@ -2615,19 +2067,6 @@ const char* AdjustTradeRouteYieldToOthers::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23a8d50
 void AdjustTradeRouteYieldToOthers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436470
-void AdjustTradeRouteYieldToOthers::Destruct() {
-    /* XP2 assembly
-    0x2436470: push   rbx
-    0x2436471: mov    rbx,rdi
-    0x2436474: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436479: mov    rdi,rbx
-    0x243647c: pop    rbx
-    0x243647d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436470);
-}
-
 // XP2 pending 0x25932d0
 void AdjustTradeRouteYieldToOthers::Construct() {
     /* XP2 assembly
@@ -2655,19 +2094,6 @@ const char* GrantCityRoadToCapital::GetTypeName() { return "EFFECT_GRANT_CITY_RO
 // Linux XP2 RVA 0x2369cc0
 void GrantCityRoadToCapital::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24343b0
-void GrantCityRoadToCapital::Destruct() {
-    /* XP2 assembly
-    0x24343b0: push   rbx
-    0x24343b1: mov    rbx,rdi
-    0x24343b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24343b9: mov    rdi,rbx
-    0x24343bc: pop    rbx
-    0x24343bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24343b0);
-}
-
 // XP2 pending 0x24e2f00
 void GrantCityRoadToCapital::Construct() {
     /* XP2 assembly
@@ -2692,19 +2118,6 @@ const char* GrantCityTradingPost::GetTypeName() { return "EFFECT_GRANT_CITY_TRAD
 
 // Linux XP2 RVA 0x2369d70
 void GrantCityTradingPost::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24343d0
-void GrantCityTradingPost::Destruct() {
-    /* XP2 assembly
-    0x24343d0: push   rbx
-    0x24343d1: mov    rbx,rdi
-    0x24343d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24343d9: mov    rdi,rbx
-    0x24343dc: pop    rbx
-    0x24343dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24343d0);
-}
 
 // XP2 pending 0x24e3440
 void GrantCityTradingPost::Construct() {
@@ -2731,19 +2144,6 @@ const char* GrantRouteInRadius::GetTypeName() { return "EFFECT_GRANT_ROUTE_IN_RA
 // Linux XP2 RVA 0x23dd180
 void GrantRouteInRadius::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438bc0
-void GrantRouteInRadius::Destruct() {
-    /* XP2 assembly
-    0x2438bc0: push   rbx
-    0x2438bc1: mov    rbx,rdi
-    0x2438bc4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438bc9: mov    rdi,rbx
-    0x2438bcc: pop    rbx
-    0x2438bcd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438bc0);
-}
-
 // XP2 pending 0x261fa80
 void GrantRouteInRadius::Construct() {
     /* XP2 assembly
@@ -2768,19 +2168,6 @@ const char* TradeRouteDisable::GetTypeName() { return "EFFECT_TRADE_ROUTE_DISABL
 
 // Linux XP2 RVA 0x23dd910
 void TradeRouteDisable::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438c60
-void TradeRouteDisable::Destruct() {
-    /* XP2 assembly
-    0x2438c60: push   rbx
-    0x2438c61: mov    rbx,rdi
-    0x2438c64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2438c69: mov    rdi,rbx
-    0x2438c6c: pop    rbx
-    0x2438c6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438c60);
-}
 
 // XP2 pending 0x2621740
 void TradeRouteDisable::Construct() {

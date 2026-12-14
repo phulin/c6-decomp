@@ -454,8 +454,6 @@ int main() {
 // XP2 test 0x2c18dd0 Experience::toString
 // XP2 test 0x2c3b410 Experience::operator=
 
-// XP2 test 0x24349f0 GrantUnitTypeUnlimitedPromotionChoices::~GrantUnitTypeUnlimitedPromotionChoices
 // XP2 test 0x24f1a90 GrantUnitTypeUnlimitedPromotionChoices::GrantUnitTypeUnlimitedPromotionChoices
 
-// XP2 test 0x2434d10 PlayerUnitsGrantRandomBasePromotion::~PlayerUnitsGrantRandomBasePromotion
 // XP2 test 0x24f96c0 PlayerUnitsGrantRandomBasePromotion::PlayerUnitsGrantRandomBasePromotion

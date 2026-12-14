@@ -14,6 +14,7 @@ using plot_yield::Index;
 using plot_yield::Hash;
 using Plot = Map::Plot;
 
+// Linux XP2 RVA 0x24311f0
 struct AdjustCityAppeal {
     Index amount = 0;
     bool Initialize(std::optional<Index> amount_q8);
@@ -23,12 +24,11 @@ struct AdjustCityAppeal {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24311f0
-    void Destruct();
     // XP2 declaration 0x2471ca0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431c10
 struct AdjustFeatureAppealModifier {
     Index feature = -1, amount = 0;
     bool Initialize(std::optional<Index> amount_q8, std::optional<Index> resolved_feature);
@@ -38,8 +38,6 @@ struct AdjustFeatureAppealModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431c10
-    void Destruct();
     // XP2 declaration 0x24894e0
     static void Construct();
 };

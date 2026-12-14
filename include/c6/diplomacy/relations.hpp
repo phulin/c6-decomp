@@ -80,6 +80,7 @@ struct Relationship : AllianceRelationship {
 };
 
 // Argument values have passed through the effect parameter processor.
+// Linux XP2 RVA 0x2432040
 struct AdjustPlayerEnforceBorders {
     bool enable = true;
     bool Initialize(bool value = true);
@@ -89,12 +90,11 @@ struct AdjustPlayerEnforceBorders {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432040
-    void Destruct();
     // XP2 declaration 0x24946e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24374f0
 struct AdjustBlockEntryUnitType {
     Int unit_type = -1;
     bool Initialize(Int unit = -1);
@@ -105,12 +105,11 @@ struct AdjustBlockEntryUnitType {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24374f0
-    void Destruct();
     // XP2 declaration 0x25e7480
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432250
 struct AdjustPlayerOtherGovernmentIntolerance {
     Int multiplier = 1, flat_bonus = 0;
     bool Initialize(Int multiplier_q8 = 256, Int flat_bonus_q8 = 0);
@@ -120,12 +119,11 @@ struct AdjustPlayerOtherGovernmentIntolerance {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432250
-    void Destruct();
     // XP2 declaration 0x2499860
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24363b0
 struct AdjustPlayerWarmongerMultiplier {
     AdjustPlayerWarmongerMultiplier();
     Int amount_q8;
@@ -137,10 +135,9 @@ struct AdjustPlayerWarmongerMultiplier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24363b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2438c00
 struct PlayerAdjustFavorFromDelegations {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -150,12 +147,11 @@ struct PlayerAdjustFavorFromDelegations {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438c00
-    void Destruct();
     // XP2 declaration 0x26206c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438c20
 struct PlayerAdjustFavorFromEmbassies {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -165,12 +161,11 @@ struct PlayerAdjustFavorFromEmbassies {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438c20
-    void Destruct();
     // XP2 declaration 0x2620c20
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431f80
 struct AdjustPlayerAlliedWarWarmongerDiscount {
     Int discount = 0;
     bool Initialize(Int discount_q8 = 0);
@@ -180,12 +175,11 @@ struct AdjustPlayerAlliedWarWarmongerDiscount {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431f80
-    void Destruct();
     // XP2 declaration 0x24926a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432190
 struct AdjustPlayerJointWarExperience {
     Int range = 0;
     bool Initialize(Int range_q8 = 0);
@@ -195,12 +189,11 @@ struct AdjustPlayerJointWarExperience {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432190
-    void Destruct();
     // XP2 declaration 0x2497820
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24321b0
 struct AdjustPlayerJointWarPlunder {
     Int multiplier = 0;
     bool Initialize(Int multiplier_q8 = 0);
@@ -210,12 +203,11 @@ struct AdjustPlayerJointWarPlunder {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24321b0
-    void Destruct();
     // XP2 declaration 0x2497d80
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24321f0
 struct AdjustPlayerMaxWarmongerPercent {
     Int max_percent = 0;
     bool Initialize(Int max_percent_q8 = 0);
@@ -225,12 +217,11 @@ struct AdjustPlayerMaxWarmongerPercent {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24321f0
-    void Destruct();
     // XP2 declaration 0x2498840
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433880
 struct AdjustWarWeariness {
     Int amount = 0;
     bool enemy = false, domestic = false, overall = false;
@@ -241,12 +232,11 @@ struct AdjustWarWeariness {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433880
-    void Destruct();
     // XP2 declaration 0x24ccba0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435f10
 struct AdjustPlayerAlliancePointsForCommonEnemyModifier {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -256,12 +246,11 @@ struct AdjustPlayerAlliancePointsForCommonEnemyModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435f10
-    void Destruct();
     // XP2 declaration 0x2584a90
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435f30
 struct AdjustPlayerAlliancePointsForModifier {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -271,12 +260,11 @@ struct AdjustPlayerAlliancePointsForModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435f30
-    void Destruct();
     // XP2 declaration 0x2584ff0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435f50
 struct AdjustPlayerAlliancePointsForTradeModifier {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -286,12 +274,11 @@ struct AdjustPlayerAlliancePointsForTradeModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435f50
-    void Destruct();
     // XP2 declaration 0x2585550
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437a80
 struct AdjustGrievanceDecay {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -302,12 +289,11 @@ struct AdjustGrievanceDecay {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437a80
-    void Destruct();
     // XP2 declaration 0x25f5dd0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437aa0
 struct AdjustGrievanceGeneration {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -318,12 +304,11 @@ struct AdjustGrievanceGeneration {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437aa0
-    void Destruct();
     // XP2 declaration 0x25f6330
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438ae0
 struct DisableGrievanceDecay {
     bool disable = true;
     bool Initialize(bool value = true);
@@ -334,12 +319,11 @@ struct DisableGrievanceDecay {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438ae0
-    void Destruct();
     // XP2 declaration 0x261d500
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436700 0x2436730
 struct AlliancePlayerCultureSharingWithAlly {
     std::shared_ptr<const void> owner{};
     Int amount = 0;
@@ -350,13 +334,11 @@ struct AlliancePlayerCultureSharingWithAlly {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436700
-    // XP2 declaration 0x2436730
-    void Destruct();
     // XP2 declaration 0x2597e90
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436750 0x2436780
 struct AlliancePlayerEnvoyPointsPerAllyTributary {
     std::shared_ptr<const void> owner{};
     Int amount = 0;
@@ -367,13 +349,11 @@ struct AlliancePlayerEnvoyPointsPerAllyTributary {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436750
-    // XP2 declaration 0x2436780
-    void Destruct();
     // XP2 declaration 0x25983f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24367a0 0x24367d0
 struct AlliancePlayerReligiousPressure {
     std::shared_ptr<const void> owner{};
     Int amount = 0;
@@ -384,13 +364,11 @@ struct AlliancePlayerReligiousPressure {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24367a0
-    // XP2 declaration 0x24367d0
-    void Destruct();
     // XP2 declaration 0x2598950
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24367f0 0x2436820
 struct AlliancePlayerResearchAgreement {
     std::shared_ptr<const void> owner{};
     Int amount = 0;
@@ -401,13 +379,11 @@ struct AlliancePlayerResearchAgreement {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24367f0
-    // XP2 declaration 0x2436820
-    void Destruct();
     // XP2 declaration 0x2598eb0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436840 0x2436870
 struct AlliancePlayerScienceForAllyTechs {
     std::shared_ptr<const void> owner{};
     Int amount = 0;
@@ -418,13 +394,11 @@ struct AlliancePlayerScienceForAllyTechs {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436840
-    // XP2 declaration 0x2436870
-    void Destruct();
     // XP2 declaration 0x2599410
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436890 0x24368c0
 struct AlliancePlayerTourismSharingWithAlly {
     std::shared_ptr<const void> owner{};
     Int amount = 0;
@@ -435,13 +409,11 @@ struct AlliancePlayerTourismSharingWithAlly {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436890
-    // XP2 declaration 0x24368c0
-    void Destruct();
     // XP2 declaration 0x2599970
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24368e0 0x2436910
 struct AlliancePlayerFaithIncomeFromAllyReligion {
     std::shared_ptr<const void> owner{};
     Int amount = 0;
@@ -452,9 +424,6 @@ struct AlliancePlayerFaithIncomeFromAllyReligion {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24368e0
-    // XP2 declaration 0x2436910
-    void Destruct();
     // XP2 declaration 0x2599ed0
     static void Construct();
 };

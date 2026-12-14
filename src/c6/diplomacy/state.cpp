@@ -918,19 +918,6 @@ const char* AddDiploCombatModifier::GetTypeName() { return "EFFECT_ADD_DIPLOMATI
 // Linux XP2 RVA 0x23a0b50
 void AddDiploCombatModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435770
-void AddDiploCombatModifier::Destruct() {
-    /* XP2 assembly
-    0x2435770: push   rbx
-    0x2435771: mov    rbx,rdi
-    0x2435774: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435779: mov    rdi,rbx
-    0x243577c: pop    rbx
-    0x243577d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435770);
-}
-
 // XP2 pending 0x2572160
 void AddDiploCombatModifier::Construct() {
     /* XP2 assembly
@@ -955,19 +942,6 @@ const char* AddDiploMovementModifier::GetTypeName() { return "EFFECT_ADD_DIPLOMA
 
 // Linux XP2 RVA 0x23a0e60
 void AddDiploMovementModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435790
-void AddDiploMovementModifier::Destruct() {
-    /* XP2 assembly
-    0x2435790: push   rbx
-    0x2435791: mov    rbx,rdi
-    0x2435794: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435799: mov    rdi,rbx
-    0x243579c: pop    rbx
-    0x243579d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435790);
-}
 
 // XP2 pending 0x25726c0
 void AddDiploMovementModifier::Construct() {
@@ -994,19 +968,6 @@ const char* AddDiploVisibility::GetTypeName() { return "EFFECT_ADD_DIPLO_VISIBIL
 // Linux XP2 RVA 0x2343bd0
 void AddDiploVisibility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2430e70
-void AddDiploVisibility::Destruct() {
-    /* XP2 assembly
-    0x2430e70: push   rbx
-    0x2430e71: mov    rbx,rdi
-    0x2430e74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2430e79: mov    rdi,rbx
-    0x2430e7c: pop    rbx
-    0x2430e7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2430e70);
-}
-
 // XP2 pending 0x2469550
 void AddDiploVisibility::Construct() {
     /* XP2 assembly
@@ -1031,19 +992,6 @@ const char* AddDiploYieldModifier::GetTypeName() { return "EFFECT_ADD_DIPLOMATIC
 
 // Linux XP2 RVA 0x23a1140
 void AddDiploYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24357b0
-void AddDiploYieldModifier::Destruct() {
-    /* XP2 assembly
-    0x24357b0: push   rbx
-    0x24357b1: mov    rbx,rdi
-    0x24357b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24357b9: mov    rdi,rbx
-    0x24357bc: pop    rbx
-    0x24357bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24357b0);
-}
 
 // XP2 pending 0x2572c10
 void AddDiploYieldModifier::Construct() {

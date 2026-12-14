@@ -5,6 +5,7 @@
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2433ed0
 class DiplomacyAgendaOpportunist : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -22,8 +23,6 @@ public:
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
     // XP2 declaration 0x2363cd0
     virtual bool SupportsRemove() const;
-    // XP2 declaration 0x2433ed0
-    virtual ~DiplomacyAgendaOpportunist();
     // XP2 declaration 0x24d90a0
     DiplomacyAgendaOpportunist();
 private:

@@ -355,52 +355,36 @@ int main() try {
 // XP2 test 0x2349b80 AdjustCivicBoost::PushTextArguments
 // XP2 test 0x2349b90 AdjustCivicBoost::GetMetaDataValue
 // XP2 test 0x2349ba0 AdjustCivicBoost::GetMetaDataValue
-// XP2 test 0x2431790 AdjustCivicBoost::~AdjustCivicBoost
-// XP2 test 0x24317b0 AdjustCivicBoost::~AdjustCivicBoost
 // XP2 test 0x247f840 AdjustCivicBoost::AdjustCivicBoost
 
-// XP2 test 0x2431ce0 AdjustFreeCivicBoostWonderEra::~AdjustFreeCivicBoostWonderEra
 // XP2 test 0x248b520 AdjustFreeCivicBoostWonderEra::AdjustFreeCivicBoostWonderEra
 
-// XP2 test 0x2431d20 AdjustFreeTechBoostWonderEra::~AdjustFreeTechBoostWonderEra
 // XP2 test 0x248bfe0 AdjustFreeTechBoostWonderEra::AdjustFreeTechBoostWonderEra
 
 // XP2 test 0x23547a0 AdjustTechnologyBoost::PushTextArguments
 // XP2 test 0x23547b0 AdjustTechnologyBoost::GetMetaDataValue
 // XP2 test 0x23547c0 AdjustTechnologyBoost::GetMetaDataValue
-// XP2 test 0x2432a30 AdjustTechnologyBoost::~AdjustTechnologyBoost
-// XP2 test 0x2432a50 AdjustTechnologyBoost::~AdjustTechnologyBoost
 // XP2 test 0x24acf60 AdjustTechnologyBoost::AdjustTechnologyBoost
 
-// XP2 test 0x2434370 GrantAllTechnologyBoostByEra::~GrantAllTechnologyBoostByEra
 // XP2 test 0x24e2460 GrantAllTechnologyBoostByEra::GrantAllTechnologyBoostByEra
 
-// XP2 test 0x2436d10 GrantBoostWithGreatPerson::~GrantBoostWithGreatPerson
 // XP2 test 0x25a09b0 GrantBoostWithGreatPerson::GrantBoostWithGreatPerson
 
-// XP2 test 0x24346b0 GrantPlayerRandomCivic::~GrantPlayerRandomCivic
 // XP2 test 0x24ea1d0 GrantPlayerRandomCivic::GrantPlayerRandomCivic
 
-// XP2 test 0x24346d0 GrantPlayerRandomTechnology::~GrantPlayerRandomTechnology
 // XP2 test 0x24ea730 GrantPlayerRandomTechnology::GrantPlayerRandomTechnology
 
 // XP2 test 0x236c1c0 GrantPlayerSpecificTechBoostGreatPerson::PushTextArguments
 // XP2 test 0x236c1d0 GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue
 // XP2 test 0x236c1e0 GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue
 // XP2 test 0x24eb1f0 GrantPlayerSpecificTechBoostGreatPerson::GrantPlayerSpecificTechBoostGreatPerson
-// XP2 test 0x24eb240 GrantPlayerSpecificTechBoostGreatPerson::~GrantPlayerSpecificTechBoostGreatPerson
 
-// XP2 test 0x2434710 GrantPlayerSpecificTechnology::~GrantPlayerSpecificTechnology
 // XP2 test 0x24eb770 GrantPlayerSpecificTechnology::GrantPlayerSpecificTechnology
 
-// XP2 test 0x24347e0 GrantRandomCivicBoostByEra::~GrantRandomCivicBoostByEra
 // XP2 test 0x24ed460 GrantRandomCivicBoostByEra::GrantRandomCivicBoostByEra
 
-// XP2 test 0x2434800 GrantRandomCivicBoostsOnNewEra::~GrantRandomCivicBoostsOnNewEra
 // XP2 test 0x24ed9c0 GrantRandomCivicBoostsOnNewEra::GrantRandomCivicBoostsOnNewEra
 
-// XP2 test 0x2434820 GrantRandomTechnologyBoostByEra::~GrantRandomTechnologyBoostByEra
 // XP2 test 0x24edf20 GrantRandomTechnologyBoostByEra::GrantRandomTechnologyBoostByEra
 
-// XP2 test 0x2434840 GrantRandomTechnologyBoostsOnNewEra::~GrantRandomTechnologyBoostsOnNewEra
 // XP2 test 0x24ee480 GrantRandomTechnologyBoostsOnNewEra::GrantRandomTechnologyBoostsOnNewEra

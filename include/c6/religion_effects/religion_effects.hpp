@@ -18,6 +18,7 @@ using religion::Q8;
 using religious_units::UnitReligion;
 namespace ops = skip_turn;
 
+// Linux XP2 RVA 0x2436540
 struct AdjustUnitFaithOnDistrictPlunder {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -27,12 +28,11 @@ struct AdjustUnitFaithOnDistrictPlunder {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436540
-    void Destruct();
     // XP2 declaration 0x2594de0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436560
 struct AdjustUnitFaithOnImprovementPlunder {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -42,14 +42,14 @@ struct AdjustUnitFaithOnImprovementPlunder {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436560
-    void Destruct();
     // XP2 declaration 0x2595340
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432ec0 0x2432ef0
 struct AdjustUnitEvictPercent {
     Id amount = 0;
+    const GameEffects::ModifierObjectReference owner{};
     bool Initialize(Q8 amount_q8 = 0);
     bool Apply(UnitReligion& subject) const;
     bool Remove(UnitReligion& subject) const;
@@ -57,15 +57,14 @@ struct AdjustUnitEvictPercent {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432ec0
-    // XP2 declaration 0x2432ef0
-    void Destruct();
     // XP2 declaration 0x24b7790
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432fd0 0x2433000
 struct AdjustUnitForeignSpread {
     Id amount = 0;
+    const GameEffects::ModifierObjectReference owner{};
     bool Initialize(Q8 amount_q8 = 0);
     bool Apply(UnitReligion& subject) const;
     bool Remove(UnitReligion& subject) const;
@@ -73,15 +72,14 @@ struct AdjustUnitForeignSpread {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432fd0
-    // XP2 declaration 0x2433000
-    void Destruct();
     // XP2 declaration 0x24b9d30
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24333e0 0x2433410
 struct AdjustUnitNoForeignSpread {
     bool enable = false;
+    const GameEffects::ModifierObjectReference owner{};
     bool Initialize(bool value = false);
     bool Apply(UnitReligion& subject) const;
     bool Remove(UnitReligion& subject) const;
@@ -89,13 +87,11 @@ struct AdjustUnitNoForeignSpread {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24333e0
-    // XP2 declaration 0x2433410
-    void Destruct();
     // XP2 declaration 0x24c33c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433290
 struct AdjustUnitLandVictorySpread {
     bool enable = false;
     bool Initialize(bool value = false);
@@ -105,14 +101,14 @@ struct AdjustUnitLandVictorySpread {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433290
-    void Destruct();
     // XP2 declaration 0x24c0360
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433240 0x2433270
 struct AdjustUnitInitiationYield {
     Id yield = -1, amount = 0;
+    const GameEffects::ModifierObjectReference owner{};
     bool Initialize(Q8 amount_q8 = 0, Id yield_index = -1);
     bool Apply(UnitReligion& subject) const;
     bool Remove(UnitReligion& subject) const;
@@ -120,13 +116,11 @@ struct AdjustUnitInitiationYield {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433240
-    // XP2 declaration 0x2433270
-    void Destruct();
     // XP2 declaration 0x24bfe00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24385f0
 struct AdjustUnitInitiationYieldPopulation {
     Id yield = -1, amount = 0;
     bool Initialize(Q8 amount_q8 = 0, Id yield_index = -1);
@@ -136,12 +130,11 @@ struct AdjustUnitInitiationYieldPopulation {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24385f0
-    void Destruct();
     // XP2 declaration 0x2613e00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24310c0
 struct AdjustBuildingSpreadCharges {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -151,8 +144,6 @@ struct AdjustBuildingSpreadCharges {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24310c0
-    void Destruct();
     // XP2 declaration 0x246f180
     static void Construct();
 };
@@ -163,6 +154,7 @@ struct PlayerUnits {
     void ChangeExtraSpreadCharges(Id delta);
 };
 
+// Linux XP2 RVA 0x24336e0 0x2433710
 struct AdjustUnitSpreadCharges {
     using Resolve = std::function<PlayerUnits*(const requirements::Object&)>;
     requirements::Object owner{};
@@ -176,13 +168,11 @@ struct AdjustUnitSpreadCharges {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24336e0
-    // XP2 declaration 0x2433710
-    void Destruct();
     // XP2 declaration 0x24c95b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431460
 struct AdjustCityReligionExtraPromotions {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -192,12 +182,11 @@ struct AdjustCityReligionExtraPromotions {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431460
-    void Destruct();
     // XP2 declaration 0x2477f30
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435bd0
 struct AdjustCityReligionPressure {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -207,12 +196,11 @@ struct AdjustCityReligionPressure {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435bd0
-    void Destruct();
     // XP2 declaration 0x257cd90
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435bb0
 struct AdjustCityReligionIgnorePressure {
     bool enable = false;
     bool Initialize(bool value = false);
@@ -222,12 +210,11 @@ struct AdjustCityReligionIgnorePressure {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435bb0
-    void Destruct();
     // XP2 declaration 0x257c830
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431bf0
 struct AdjustFaithPeacefulReligionFounders {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -237,12 +224,11 @@ struct AdjustFaithPeacefulReligionFounders {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431bf0
-    void Destruct();
     // XP2 declaration 0x2488f80
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431d40
 struct AdjustGainsAllFollowerBeliefs {
     bool enable = false;
     bool Initialize(bool value = false);
@@ -252,12 +238,11 @@ struct AdjustGainsAllFollowerBeliefs {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431d40
-    void Destruct();
     // XP2 declaration 0x248c540
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431d60
 struct AdjustGainsFounderBeliefMajorityReligion {
     bool enable = false;
     bool Initialize(bool value = false);
@@ -267,12 +252,11 @@ struct AdjustGainsFounderBeliefMajorityReligion {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431d60
-    void Destruct();
     // XP2 declaration 0x248caa0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433940
 struct AdoptAllyFoundedReligions {
     bool enable = false;
     bool Initialize(bool value = false);
@@ -282,12 +266,11 @@ struct AdoptAllyFoundedReligions {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433940
-    void Destruct();
     // XP2 declaration 0x24cebe0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432900
 struct AdjustReligiousSpreadDistance {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -298,12 +281,11 @@ struct AdjustReligiousSpreadDistance {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432900
-    void Destruct();
     // XP2 declaration 0x24a9f00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432920
 struct AdjustReligiousSpreadStrength {
     Id amount = 0, technology = -1, extra = 0;
     bool Initialize(Q8 amount_q8 = 0, Id tech_index = -1, Q8 extra_q8 = 0);
@@ -313,12 +295,11 @@ struct AdjustReligiousSpreadStrength {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432920
-    void Destruct();
     // XP2 declaration 0x24aa460
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432880
 struct AdjustReligionAwardsEnvoy {
     bool enable = false;
     bool Initialize(bool value = false);
@@ -328,12 +309,11 @@ struct AdjustReligionAwardsEnvoy {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432880
-    void Destruct();
     // XP2 declaration 0x24a8980
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24363f0
 struct AdjustReligionAwardsEnvoyReligiousPressure {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -343,12 +323,11 @@ struct AdjustReligionAwardsEnvoyReligiousPressure {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24363f0
-    void Destruct();
     // XP2 declaration 0x2591cb0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436d70 0x2436da0
 struct GrantReligiousPressureVersusEmergencyMembers {
     requirements::Object owner{};
     Id amount = 0, range = 0;
@@ -360,13 +339,11 @@ struct GrantReligiousPressureVersusEmergencyMembers {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436d70
-    // XP2 declaration 0x2436da0
-    void Destruct();
     // XP2 declaration 0x25a1a10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24328c0
 struct AdjustReligionEnableAutoSpread {
     bool enable = false;
     bool Initialize(bool value = false);
@@ -376,14 +353,13 @@ struct AdjustReligionEnableAutoSpread {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24328c0
-    void Destruct();
     // XP2 declaration 0x24a9440
     static void Construct();
 };
 
 [[nodiscard]] religion::BeliefYieldType NameToBeliefYieldType(std::uint32_t name);
 
+// Linux XP2 RVA 0x2430eb0
 struct AddPlayerBeliefYield {
     religion::BeliefYield row{religion::BeliefYieldType(-1), -1, 0, 0};
     bool Initialize(Q8 amount_q8 = 0, const char* kind = "", Id district = -1,
@@ -395,12 +371,11 @@ struct AddPlayerBeliefYield {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430eb0
-    void Destruct();
     // XP2 declaration 0x246a000
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2430ef0
 struct AddReligiousBeliefYield {
     religion::BeliefYield row{religion::BeliefYieldType(-1), -1, 0, 0};
     bool Initialize(Q8 amount_q8 = 0, const char* kind = "", Id district = -1,
@@ -412,12 +387,11 @@ struct AddReligiousBeliefYield {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430ef0
-    void Destruct();
     // XP2 declaration 0x246aab0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2430f10
 struct AddReligiousBuilding {
     Id building = -1;
     bool Initialize(Id index = -1);
@@ -428,12 +402,11 @@ struct AddReligiousBuilding {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430f10
-    void Destruct();
     // XP2 declaration 0x246b010
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2430f50
 struct AddReligiousUnit {
     Id unit = -1;
     bool Initialize(Id index = -1);
@@ -444,12 +417,11 @@ struct AddReligiousUnit {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430f50
-    void Destruct();
     // XP2 declaration 0x246baf0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2430f30
 struct AddReligiousBuildingMultiplier {
     Id yield = -1, percent = 0;
     bool founder_only = false;
@@ -461,12 +433,11 @@ struct AddReligiousBuildingMultiplier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430f30
-    void Destruct();
     // XP2 declaration 0x246b590
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432060
 struct AdjustPlayerFaithFromDispersal {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -476,12 +447,11 @@ struct AdjustPlayerFaithFromDispersal {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432060
-    void Destruct();
     // XP2 declaration 0x2494c40
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24328a0
 struct AdjustReligionBuildingDiscount {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -491,12 +461,11 @@ struct AdjustReligionBuildingDiscount {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24328a0
-    void Destruct();
     // XP2 declaration 0x24a8ee0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434670
 struct GrantPlayerFaithFromHarvest {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -507,12 +476,11 @@ struct GrantPlayerFaithFromHarvest {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434670
-    void Destruct();
     // XP2 declaration 0x24e9710
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434690
 struct GrantPlayerFaithFromRemoveFeature {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -523,12 +491,11 @@ struct GrantPlayerFaithFromRemoveFeature {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434690
-    void Destruct();
     // XP2 declaration 0x24e9c70
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24346f0
 struct GrantPlayerReligiousPressureGreatPersonActivated {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -538,12 +505,11 @@ struct GrantPlayerReligiousPressureGreatPersonActivated {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24346f0
-    void Destruct();
     // XP2 declaration 0x24eac90
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434b60
 struct NaturalWonderRelic {
     Id amount = 0;
     bool Initialize(Q8 amount_q8 = 0);
@@ -554,12 +520,11 @@ struct NaturalWonderRelic {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434b60
-    void Destruct();
     // XP2 declaration 0x24f5110
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434dc0
 struct TreatCapitalAsHolyCity {
     bool enable = false;
     bool Initialize(bool value = false);
@@ -569,12 +534,11 @@ struct TreatCapitalAsHolyCity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434dc0
-    void Destruct();
     // XP2 declaration 0x24fad50
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436f20
 struct TreatHolySiteAsHolyCity {
     bool enable = false;
     bool Initialize(bool value = false);
@@ -584,12 +548,11 @@ struct TreatHolySiteAsHolyCity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436f20
-    void Destruct();
     // XP2 declaration 0x25a4080
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438120
 struct AdjustPlayerTradeRouteReligiousPressure {
     Id amount = 0;
     bool origin = false, destination = false;
@@ -600,8 +563,6 @@ struct AdjustPlayerTradeRouteReligiousPressure {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438120
-    void Destruct();
     // XP2 declaration 0x2607720
     static void Construct();
 };
@@ -611,6 +572,7 @@ using ranged_operations::PlayerWalls;
 void ChangeEnableWallAttackWholeGameSameReligion(PlayerWalls&, Id delta);
 void ChangeEnableWallAttackWholeGameSameReligionPromotionClass(PlayerWalls&, Id delta, Id index);
 
+// Linux XP2 RVA 0x2432e20
 struct AdjustUnitEnableWallAttackWholeGameSameReligion {
     bool Initialize();
     bool Apply(PlayerWalls&) const;
@@ -619,12 +581,11 @@ struct AdjustUnitEnableWallAttackWholeGameSameReligion {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432e20
-    void Destruct();
     // XP2 declaration 0x24b5cb0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432e40
 struct AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass {
     Id index = -1;
     bool Initialize(Id promotion_class = -1);
@@ -634,8 +595,6 @@ struct AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432e40
-    void Destruct();
     // XP2 declaration 0x24b6210
     static void Construct();
 };

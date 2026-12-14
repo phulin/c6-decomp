@@ -440,19 +440,6 @@ void DiplomacyAgendaArchipelagicState::PushTextArguments(GameEffects::LocalizedS
     xp2::unimplemented(0x2360700);
 }
 
-// XP2 pending 0x2433c80
-DiplomacyAgendaArchipelagicState::~DiplomacyAgendaArchipelagicState() {
-    /* XP2 assembly
-    0x2433c80: push   rbx
-    0x2433c81: mov    rbx,rdi
-    0x2433c84: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433c89: mov    rdi,rbx
-    0x2433c8c: pop    rbx
-    0x2433c8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433c80);
-}
-
 // XP2 pending 0x2433ca0
 const char * DiplomacyAgendaArchipelagicState::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly

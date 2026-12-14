@@ -344,6 +344,7 @@ public:
     void Destruct();
 };
 
+// Linux XP2 RVA 0x2436210
 struct AdjustPlayerEraScorePerTechBoost {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -353,12 +354,11 @@ struct AdjustPlayerEraScorePerTechBoost {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436210
-    void Destruct();
     // XP2 declaration 0x258cb90
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436070
 struct AdjustPlayerEraScorePerCivicBoost {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -368,12 +368,11 @@ struct AdjustPlayerEraScorePerCivicBoost {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436070
-    void Destruct();
     // XP2 declaration 0x25885b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436110
 struct AdjustPlayerEraScorePerCurrentTech {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -383,12 +382,11 @@ struct AdjustPlayerEraScorePerCurrentTech {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436110
-    void Destruct();
     // XP2 declaration 0x258a090
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24360f0
 struct AdjustPlayerEraScorePerCurrentCivic {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -398,12 +396,11 @@ struct AdjustPlayerEraScorePerCurrentCivic {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24360f0
-    void Destruct();
     // XP2 declaration 0x2589b30
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436050
 struct AdjustPlayerEraScorePerCityReligionConversion {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -413,12 +410,11 @@ struct AdjustPlayerEraScorePerCityReligionConversion {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436050
-    void Destruct();
     // XP2 declaration 0x2588050
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436130
 struct AdjustPlayerEraScorePerDistrictConstructed {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -428,12 +424,11 @@ struct AdjustPlayerEraScorePerDistrictConstructed {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436130
-    void Destruct();
     // XP2 declaration 0x258a5f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24360b0
 struct AdjustPlayerEraScorePerCorpsKilled {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -443,12 +438,11 @@ struct AdjustPlayerEraScorePerCorpsKilled {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24360b0
-    void Destruct();
     // XP2 declaration 0x2589070
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436010
 struct AdjustPlayerEraScorePerArmyKilled {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -458,12 +452,11 @@ struct AdjustPlayerEraScorePerArmyKilled {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436010
-    void Destruct();
     // XP2 declaration 0x2587590
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436230
 struct AdjustPlayerEraScorePerTradeRouteCompleted {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -473,12 +466,11 @@ struct AdjustPlayerEraScorePerTradeRouteCompleted {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436230
-    void Destruct();
     // XP2 declaration 0x258d0f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436090
 struct AdjustPlayerEraScorePerContinentDiscovered {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -488,12 +480,11 @@ struct AdjustPlayerEraScorePerContinentDiscovered {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436090
-    void Destruct();
     // XP2 declaration 0x2588b10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436190
 struct AdjustPlayerEraScorePerNaturalWonderDiscovered {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -503,12 +494,11 @@ struct AdjustPlayerEraScorePerNaturalWonderDiscovered {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436190
-    void Destruct();
     // XP2 declaration 0x258b610
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24361b0
 struct AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -518,12 +508,11 @@ struct AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24361b0
-    void Destruct();
     // XP2 declaration 0x258bb70
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24361d0
 struct AdjustPlayerEraScorePerScienceBuildingConstructed {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -533,12 +522,11 @@ struct AdjustPlayerEraScorePerScienceBuildingConstructed {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24361d0
-    void Destruct();
     // XP2 declaration 0x258c0d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24360d0
 struct AdjustPlayerEraScorePerCultureBuildingConstructed {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -548,12 +536,11 @@ struct AdjustPlayerEraScorePerCultureBuildingConstructed {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24360d0
-    void Destruct();
     // XP2 declaration 0x25895d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435ff0
 struct AdjustPlayerEraScorePerAerodromeBuildingConstructed {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -563,12 +550,11 @@ struct AdjustPlayerEraScorePerAerodromeBuildingConstructed {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435ff0
-    void Destruct();
     // XP2 declaration 0x2587030
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436170
 struct AdjustPlayerEraScorePerIndustrialBuildingConstructed {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -578,12 +564,11 @@ struct AdjustPlayerEraScorePerIndustrialBuildingConstructed {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436170
-    void Destruct();
     // XP2 declaration 0x258b0b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436030
 struct AdjustPlayerEraScorePerArtifactExtracted {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -593,12 +578,11 @@ struct AdjustPlayerEraScorePerArtifactExtracted {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436030
-    void Destruct();
     // XP2 declaration 0x2587af0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436150
 struct AdjustPlayerEraScorePerGreatPersonEarned {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -608,12 +592,11 @@ struct AdjustPlayerEraScorePerGreatPersonEarned {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436150
-    void Destruct();
     // XP2 declaration 0x258ab50
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437de0
 struct AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -623,12 +606,11 @@ struct AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437de0
-    void Destruct();
     // XP2 declaration 0x25feab0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436250
 struct AdjustPlayerEraScorePerUnitPromotionEarned {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -638,12 +620,11 @@ struct AdjustPlayerEraScorePerUnitPromotionEarned {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436250
-    void Destruct();
     // XP2 declaration 0x258d650
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24361f0
 struct AdjustPlayerEraScorePerSpySuccessfulMission {
     Int amount = 0;
     bool Initialize(Int amount_q8 = 0);
@@ -653,8 +634,6 @@ struct AdjustPlayerEraScorePerSpySuccessfulMission {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24361f0
-    void Destruct();
     // XP2 declaration 0x258c630
     static void Construct();
 };

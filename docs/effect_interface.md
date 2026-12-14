@@ -59,7 +59,7 @@ delete expression checks slot 0x60. These checks compare ownership and
 dispatch across the two library layouts. They do not establish binary
 compatibility or live engine parity.
 
-## Remaining lifetime work
+## Effect lifetime evidence
 
 * BaseEffect construction at 0x243bc60 calls IModifierEffect construction
   and replaces the vptr. The complete destructor returns immediately.
@@ -77,4 +77,38 @@ compatibility or live engine parity.
   modifier ID on dispatch. XP2 instead supplies an owner in EffectParameters
   at offset 0x18 (constructor 0x241b760). PlayerEffect and UnitEffect
   also carry simulator service references. Reconciling live initialization
-  and object dispatch is still required before promoting those lifetimes.
+  and object dispatch remains separate from the lifetime checks.
+
+The [effect lifetime records](functions/effect_lifetimes.tsv) cover 792
+entries on 725 types. For an implicit destructor the RVA tag is immediately
+above the class definition. Where the compiler generates both variants the
+tag lists both addresses. The two simulator roots retain their virtual
+defaulted destructors. The other polymorphic adapters inherit that contract.
+Standalone typed effects retain ordinary value semantics and concrete
+deletion. They do not implement the XP2 vtable.
+
+Run `python3 -B tools/effect_lifetimes.py` with the pinned indexes and Clang 18.
+The check resolves each native slot pair at 0x58 and 0x60, including aliases
+to BaseEffect and DiplomacySimpleEffect. It checks member offsets against
+DWARF, cleanup order, the vptr store, delete targets and the original pointer.
+The 713 factory releases include three virtual complete calls, on
+DiplomacySimpleEffect, MapRemoveCliffsInDirection and GrantRouteInRadius.
+GrantPlayerSpecificTechBoostGreatPerson has only the eleven interface slots
+and a direct nonvirtual destructor. TooltippedTrackedValue is a nonvirtual
+helper. AdjustPlayerDiplomaticVP models that secondary base as a member.
+
+The host check compiles qualified destructor, ordinary destructor and
+delete expressions for every type. It checks the emitted member calls with
+inlining disabled, including string, vector, shared owner and callback
+cleanup. Typed delete can reduce to a null check and unsized deallocation
+when destruction is trivial. The simulator's virtual dispatch uses offsets
+0 and 8. Compiling the adapter key functions also verifies ten abstract
+deleting traps and DoNothing's base call before delete.
+
+Five entries remain partial. Three combat effects store their shared owner
+in BaseEffect, which releases it after the derived modifier ID. XP2 releases
+the owner first. DiplomacySimpleEffect releases its description in the base
+after its keys, while XP2 releases the description first. DiplomacyBaseEffect
+is directly instantiated by the simulator and has no abstract deleting trap.
+These checks concern C++ lifetime behavior. They do not verify binary layout,
+allocator identity, gameplay dispatch or live engine parity.

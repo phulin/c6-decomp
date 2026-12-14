@@ -490,19 +490,6 @@ const char* AddMountainPortal::GetTypeName() { return "EFFECT_MOUNTAIN_PORTAL"; 
 // Linux XP2 RVA 0x23cc9a0
 void AddMountainPortal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24372c0
-void AddMountainPortal::Destruct() {
-    /* XP2 assembly
-    0x24372c0: push   rbx
-    0x24372c1: mov    rbx,rdi
-    0x24372c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24372c9: mov    rdi,rbx
-    0x24372cc: pop    rbx
-    0x24372cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24372c0);
-}
-
 // XP2 pending 0x25e1e40
 void AddMountainPortal::Construct() {
     /* XP2 assembly
@@ -527,19 +514,6 @@ const char* AdjustEmbarkedUnitMovement::GetTypeName() { return "EFFECT_ADJUST_PL
 
 // Linux XP2 RVA 0x234b4f0
 void AdjustEmbarkedUnitMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2431ac0
-void AdjustEmbarkedUnitMovement::Destruct() {
-    /* XP2 assembly
-    0x2431ac0: push   rbx
-    0x2431ac1: mov    rbx,rdi
-    0x2431ac4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431ac9: mov    rdi,rbx
-    0x2431acc: pop    rbx
-    0x2431acd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431ac0);
-}
 
 // XP2 pending 0x2487470
 void AdjustEmbarkedUnitMovement::Construct() {
@@ -566,19 +540,6 @@ const char* AdjustUnitAttackAndMove::GetTypeName() { return "EFFECT_ADJUST_UNIT_
 // Linux XP2 RVA 0x2355340
 void AdjustUnitAttackAndMove::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432b90
-void AdjustUnitAttackAndMove::Destruct() {
-    /* XP2 assembly
-    0x2432b90: push   rbx
-    0x2432b91: mov    rbx,rdi
-    0x2432b94: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432b99: mov    rdi,rbx
-    0x2432b9c: pop    rbx
-    0x2432b9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432b90);
-}
-
 // XP2 pending 0x24b0680
 void AdjustUnitAttackAndMove::Construct() {
     /* XP2 assembly
@@ -603,19 +564,6 @@ const char* AdjustUnitExertZoc::GetTypeName() { return "EFFECT_ADJUST_UNIT_EXERT
 
 // Linux XP2 RVA 0x23573e0
 void AdjustUnitExertZoc::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2432f10
-void AdjustUnitExertZoc::Destruct() {
-    /* XP2 assembly
-    0x2432f10: push   rbx
-    0x2432f11: mov    rbx,rdi
-    0x2432f14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432f19: mov    rdi,rbx
-    0x2432f1c: pop    rbx
-    0x2432f1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432f10);
-}
 
 // XP2 pending 0x24b7cf0
 void AdjustUnitExertZoc::Construct() {
@@ -642,19 +590,6 @@ const char* AdjustUnitHiddenVisibility::GetTypeName() { return "EFFECT_ADJUST_UN
 // Linux XP2 RVA 0x2358690
 void AdjustUnitHiddenVisibility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433140
-void AdjustUnitHiddenVisibility::Destruct() {
-    /* XP2 assembly
-    0x2433140: push   rbx
-    0x2433141: mov    rbx,rdi
-    0x2433144: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433149: mov    rdi,rbx
-    0x243314c: pop    rbx
-    0x243314d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433140);
-}
-
 // XP2 pending 0x24bd2f0
 void AdjustUnitHiddenVisibility::Construct() {
     /* XP2 assembly
@@ -679,19 +614,6 @@ const char* AdjustUnitIgnoreTerrainCost::GetTypeName() { return "EFFECT_ADJUST_U
 
 // Linux XP2 RVA 0x2358c10
 void AdjustUnitIgnoreTerrainCost::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2433200
-void AdjustUnitIgnoreTerrainCost::Destruct() {
-    /* XP2 assembly
-    0x2433200: push   rbx
-    0x2433201: mov    rbx,rdi
-    0x2433204: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433209: mov    rdi,rbx
-    0x243320c: pop    rbx
-    0x243320d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433200);
-}
 
 // XP2 pending 0x24bf330
 void AdjustUnitIgnoreTerrainCost::Construct() {
@@ -718,19 +640,6 @@ const char* AdjustUnitIgnoreZoc::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNO
 // Linux XP2 RVA 0x2359250
 void AdjustUnitIgnoreZoc::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433220
-void AdjustUnitIgnoreZoc::Destruct() {
-    /* XP2 assembly
-    0x2433220: push   rbx
-    0x2433221: mov    rbx,rdi
-    0x2433224: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433229: mov    rdi,rbx
-    0x243322c: pop    rbx
-    0x243322d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433220);
-}
-
 // XP2 pending 0x24bf8a0
 void AdjustUnitIgnoreZoc::Construct() {
     /* XP2 assembly
@@ -755,19 +664,6 @@ const char* AdjustUnitMoveAndAttack::GetTypeName() { return "EFFECT_ADJUST_UNIT_
 
 // Linux XP2 RVA 0x23598e0
 void AdjustUnitMoveAndAttack::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2433330
-void AdjustUnitMoveAndAttack::Destruct() {
-    /* XP2 assembly
-    0x2433330: push   rbx
-    0x2433331: mov    rbx,rdi
-    0x2433334: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433339: mov    rdi,rbx
-    0x243333c: pop    rbx
-    0x243333d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433330);
-}
 
 // XP2 pending 0x24c1e40
 void AdjustUnitMoveAndAttack::Construct() {
@@ -794,19 +690,6 @@ const char* AdjustUnitSeaMovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_SE
 // Linux XP2 RVA 0x235b110
 void AdjustUnitSeaMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433640
-void AdjustUnitSeaMovement::Destruct() {
-    /* XP2 assembly
-    0x2433640: push   rbx
-    0x2433641: mov    rbx,rdi
-    0x2433644: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433649: mov    rdi,rbx
-    0x243364c: pop    rbx
-    0x243364d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433640);
-}
-
 // XP2 pending 0x24c7ad0
 void AdjustUnitSeaMovement::Construct() {
     /* XP2 assembly
@@ -831,19 +714,6 @@ const char* AdjustUnitSeeHidden::GetTypeName() { return "EFFECT_ADJUST_UNIT_SEE_
 
 // Linux XP2 RVA 0x235b230
 void AdjustUnitSeeHidden::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2433660
-void AdjustUnitSeeHidden::Destruct() {
-    /* XP2 assembly
-    0x2433660: push   rbx
-    0x2433661: mov    rbx,rdi
-    0x2433664: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433669: mov    rdi,rbx
-    0x243366c: pop    rbx
-    0x243366d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433660);
-}
 
 // XP2 pending 0x24c8030
 void AdjustUnitSeeHidden::Construct() {
@@ -870,19 +740,6 @@ const char* AdjustUnitSeeThroughFeatures::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x235b2f0
 void AdjustUnitSeeThroughFeatures::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433680
-void AdjustUnitSeeThroughFeatures::Destruct() {
-    /* XP2 assembly
-    0x2433680: push   rbx
-    0x2433681: mov    rbx,rdi
-    0x2433684: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433689: mov    rdi,rbx
-    0x243368c: pop    rbx
-    0x243368d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433680);
-}
-
 // XP2 pending 0x24c8590
 void AdjustUnitSeeThroughFeatures::Construct() {
     /* XP2 assembly
@@ -907,19 +764,6 @@ const char* AdjustUnitSeeThroughTerrain::GetTypeName() { return "EFFECT_ADJUST_U
 
 // Linux XP2 RVA 0x235b3c0
 void AdjustUnitSeeThroughTerrain::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24336a0
-void AdjustUnitSeeThroughTerrain::Destruct() {
-    /* XP2 assembly
-    0x24336a0: push   rbx
-    0x24336a1: mov    rbx,rdi
-    0x24336a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24336a9: mov    rdi,rbx
-    0x24336ac: pop    rbx
-    0x24336ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24336a0);
-}
 
 // XP2 pending 0x24c8af0
 void AdjustUnitSeeThroughTerrain::Construct() {
@@ -946,19 +790,6 @@ const char* AdjustUnitSight::GetTypeName() { return "EFFECT_ADJUST_UNIT_SIGHT"; 
 // Linux XP2 RVA 0x235b490
 void AdjustUnitSight::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24336c0
-void AdjustUnitSight::Destruct() {
-    /* XP2 assembly
-    0x24336c0: push   rbx
-    0x24336c1: mov    rbx,rdi
-    0x24336c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24336c9: mov    rdi,rbx
-    0x24336cc: pop    rbx
-    0x24336cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24336c0);
-}
-
 // XP2 pending 0x24c9050
 void AdjustUnitSight::Construct() {
     /* XP2 assembly
@@ -983,19 +814,6 @@ const char* AdjustUnitTradeRoutePlunderImmunity::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x235bd20
 void AdjustUnitTradeRoutePlunderImmunity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24337c0
-void AdjustUnitTradeRoutePlunderImmunity::Destruct() {
-    /* XP2 assembly
-    0x24337c0: push   rbx
-    0x24337c1: mov    rbx,rdi
-    0x24337c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24337c9: mov    rdi,rbx
-    0x24337cc: pop    rbx
-    0x24337cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24337c0);
-}
 
 // XP2 pending 0x24cab60
 void AdjustUnitTradeRoutePlunderImmunity::Construct() {
@@ -1033,19 +851,6 @@ void AdjustUnitValidTerrain::GetTypeInfo(GameEffects::TypeInfo& info) {
         .DefaultValue("False");
 }
 
-// XP2 pending 0x2436660
-void AdjustUnitValidTerrain::Destruct() {
-    /* XP2 assembly
-    0x2436660: push   rbx
-    0x2436661: mov    rbx,rdi
-    0x2436664: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436669: mov    rdi,rbx
-    0x243666c: pop    rbx
-    0x243666d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436660);
-}
-
 // XP2 pending 0x2596e50
 void AdjustUnitValidTerrain::Construct() {
     /* XP2 assembly
@@ -1070,19 +875,6 @@ const char* GrantUnitFeatureYield::GetTypeName() { return "EFFECT_GRANT_UNIT_YIE
 
 // Linux XP2 RVA 0x236dd90
 void GrantUnitFeatureYield::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434970
-void GrantUnitFeatureYield::Destruct() {
-    /* XP2 assembly
-    0x2434970: push   rbx
-    0x2434971: mov    rbx,rdi
-    0x2434974: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434979: mov    rdi,rbx
-    0x243497c: pop    rbx
-    0x243497d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434970);
-}
 
 // XP2 pending 0x24f0510
 void GrantUnitFeatureYield::Construct() {
@@ -1109,19 +901,6 @@ const char* GrantUnitNaturalWonderYield::GetTypeName() { return "EFFECT_GRANT_UN
 // Linux XP2 RVA 0x236e3a0
 void GrantUnitNaturalWonderYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24349b0
-void GrantUnitNaturalWonderYield::Destruct() {
-    /* XP2 assembly
-    0x24349b0: push   rbx
-    0x24349b1: mov    rbx,rdi
-    0x24349b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24349b9: mov    rdi,rbx
-    0x24349bc: pop    rbx
-    0x24349bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24349b0);
-}
-
 // XP2 pending 0x24f0fd0
 void GrantUnitNaturalWonderYield::Construct() {
     /* XP2 assembly
@@ -1146,19 +925,6 @@ const char* GrantUnitTerrainYield::GetTypeName() { return "EFFECT_GRANT_UNIT_YIE
 
 // Linux XP2 RVA 0x236e5a0
 void GrantUnitTerrainYield::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24349d0
-void GrantUnitTerrainYield::Destruct() {
-    /* XP2 assembly
-    0x24349d0: push   rbx
-    0x24349d1: mov    rbx,rdi
-    0x24349d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24349d9: mov    rdi,rbx
-    0x24349dc: pop    rbx
-    0x24349dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24349d0);
-}
 
 // XP2 pending 0x24f1530
 void GrantUnitTerrainYield::Construct() {

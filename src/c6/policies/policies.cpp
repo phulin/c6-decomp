@@ -1156,19 +1156,6 @@ const char* AdjustGovernmentSlotType::GetTypeName() { return "EFFECT_ADJUST_PLAY
 // Linux XP2 RVA 0x234ceb0
 void AdjustGovernmentSlotType::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2431dc0
-void AdjustGovernmentSlotType::Destruct() {
-    /* XP2 assembly
-    0x2431dc0: push   rbx
-    0x2431dc1: mov    rbx,rdi
-    0x2431dc4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2431dc9: mov    rdi,rbx
-    0x2431dcc: pop    rbx
-    0x2431dcd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2431dc0);
-}
-
 // XP2 pending 0x248dae0
 void AdjustGovernmentSlotType::Construct() {
     /* XP2 assembly
@@ -1193,34 +1180,6 @@ const char* AdjustGovernmentSlots::GetTypeName() { return "EFFECT_ADJUST_GOVERNM
 
 // Linux XP2 RVA 0x23d0a40
 void AdjustGovernmentSlots::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437990
-// XP2 pending 0x24379c0
-void AdjustGovernmentSlots::Destruct() {
-    /* XP2 assembly
-    0x2437990: push   rbx
-    0x2437991: mov    rbx,rdi
-    0x2437994: mov    rax,QWORD PTR [rip+0x16d2435]        # 3b09dd0 <vtable for GameEffects::Effects::AdjustGovernmentSlots+0xb01e8>
-    0x243799b: add    rax,0x10
-    0x243799f: mov    QWORD PTR [rbx],rax
-    0x24379a2: lea    rdi,[rbx+0x28]
-    0x24379a6: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x24379ab: lea    rdi,[rbx+0x10]
-    0x24379af: call   1e46020 <Types::Vector<GameCore::GovernmentSlotTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x24379b4: mov    rdi,rbx
-    0x24379b7: pop    rbx
-    0x24379b8: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24379c0: push   rbx
-    0x24379c1: mov    rbx,rdi
-    0x24379c4: call   1f6a090 <GameEffects::Effects::AdjustGovernmentSlots::~AdjustGovernmentSlots()@plt>
-    0x24379c9: mov    rdi,rbx
-    0x24379cc: pop    rbx
-    0x24379cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437990);
-}
 
 // XP2 pending 0x25f3b80
 void AdjustGovernmentSlots::Construct() {
@@ -1270,19 +1229,6 @@ void ReplaceGovernmentSlotType::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("ReplacedGovernmentSlotType")
         .ArgumentType("database")
         .IsRequired();
-}
-
-// XP2 pending 0x2436e30
-void ReplaceGovernmentSlotType::Destruct() {
-    /* XP2 assembly
-    0x2436e30: push   rbx
-    0x2436e31: mov    rbx,rdi
-    0x2436e34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2436e39: mov    rdi,rbx
-    0x2436e3c: pop    rbx
-    0x2436e3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436e30);
 }
 
 // XP2 pending 0x25a2a30

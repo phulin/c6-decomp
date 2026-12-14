@@ -493,19 +493,6 @@ const char* AdjustCityReligiousHeal::GetTypeName() { return "EFFECT_ADJUST_CITY_
 // Linux XP2 RVA 0x23a38d0
 void AdjustCityReligiousHeal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435c10
-void AdjustCityReligiousHeal::Destruct() {
-    /* XP2 assembly
-    0x2435c10: push   rbx
-    0x2435c11: mov    rbx,rdi
-    0x2435c14: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435c19: mov    rdi,rbx
-    0x2435c1c: pop    rbx
-    0x2435c1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435c10);
-}
-
 // XP2 pending 0x257d850
 void AdjustCityReligiousHeal::Construct() {
     /* XP2 assembly
@@ -530,19 +517,6 @@ const char* AdjustDisableHealing::GetTypeName() { return "EFFECT_ADJUST_DISABLE_
 
 // Linux XP2 RVA 0x23a45f0
 void AdjustDisableHealing::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435d60
-void AdjustDisableHealing::Destruct() {
-    /* XP2 assembly
-    0x2435d60: push   rbx
-    0x2435d61: mov    rbx,rdi
-    0x2435d64: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435d69: mov    rdi,rbx
-    0x2435d6c: pop    rbx
-    0x2435d6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435d60);
-}
 
 // XP2 pending 0x2580910
 void AdjustDisableHealing::Construct() {
@@ -569,19 +543,6 @@ const char* AdjustUnitHeal::GetTypeName() { return "EFFECT_ADJUST_UNIT_HEAL"; }
 // Linux XP2 RVA 0x2358070
 void AdjustUnitHeal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24330e0
-void AdjustUnitHeal::Destruct() {
-    /* XP2 assembly
-    0x24330e0: push   rbx
-    0x24330e1: mov    rbx,rdi
-    0x24330e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24330e9: mov    rdi,rbx
-    0x24330ec: pop    rbx
-    0x24330ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24330e0);
-}
-
 // XP2 pending 0x24bc2d0
 void AdjustUnitHeal::Construct() {
     /* XP2 assembly
@@ -606,19 +567,6 @@ const char* AdjustUnitHealingModifiers::GetTypeName() { return "EFFECT_ADJUST_UN
 
 // Linux XP2 RVA 0x2358170
 void AdjustUnitHealingModifiers::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2433100
-void AdjustUnitHealingModifiers::Destruct() {
-    /* XP2 assembly
-    0x2433100: push   rbx
-    0x2433101: mov    rbx,rdi
-    0x2433104: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433109: mov    rdi,rbx
-    0x243310c: pop    rbx
-    0x243310d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433100);
-}
 
 // XP2 pending 0x24bc830
 void AdjustUnitHealingModifiers::Construct() {
@@ -645,19 +593,6 @@ const char* AdjustUnitHealingReligionModifiers::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x2358400
 void AdjustUnitHealingReligionModifiers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2433120
-void AdjustUnitHealingReligionModifiers::Destruct() {
-    /* XP2 assembly
-    0x2433120: push   rbx
-    0x2433121: mov    rbx,rdi
-    0x2433124: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2433129: mov    rdi,rbx
-    0x243312c: pop    rbx
-    0x243312d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2433120);
-}
-
 // XP2 pending 0x24bcd90
 void AdjustUnitHealingReligionModifiers::Construct() {
     /* XP2 assembly
@@ -683,19 +618,6 @@ const char* AdjustUnitPostCombatHeal::GetTypeName() { return "EFFECT_ADJUST_UNIT
 // Linux XP2 RVA 0x235a140
 void AdjustUnitPostCombatHeal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24334d0
-void AdjustUnitPostCombatHeal::Destruct() {
-    /* XP2 assembly
-    0x24334d0: push   rbx
-    0x24334d1: mov    rbx,rdi
-    0x24334d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24334d9: mov    rdi,rbx
-    0x24334dc: pop    rbx
-    0x24334dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24334d0);
-}
-
 // XP2 pending 0x24c5400
 void AdjustUnitPostCombatHeal::Construct() {
     /* XP2 assembly
@@ -720,19 +642,6 @@ const char* GrantHealAfterAction::GetTypeName() { return "EFFECT_GRANT_HEAL_AFTE
 
 // Linux XP2 RVA 0x236b9b0
 void GrantHealAfterAction::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2434630
-void GrantHealAfterAction::Destruct() {
-    /* XP2 assembly
-    0x2434630: push   rbx
-    0x2434631: mov    rbx,rdi
-    0x2434634: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434639: mov    rdi,rbx
-    0x243463c: pop    rbx
-    0x243463d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434630);
-}
 
 // XP2 pending 0x24e8c50
 void GrantHealAfterAction::Construct() {

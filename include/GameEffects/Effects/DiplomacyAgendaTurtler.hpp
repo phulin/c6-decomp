@@ -5,6 +5,7 @@
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2438a20
 class DiplomacyAgendaTurtler : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
@@ -17,8 +18,6 @@ public:
     virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);
     // XP2 declaration 0x23dc160
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
-    // XP2 declaration 0x2438a20
-    virtual ~DiplomacyAgendaTurtler();
 protected:
     // XP2 declaration 0x2438a40
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;

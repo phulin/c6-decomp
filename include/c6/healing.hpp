@@ -30,6 +30,7 @@ struct HealingWorld {
     [[nodiscard]] const found_city::Record* GetPurchasedByCity(PlotCoord) const;
 };
 
+// Linux XP2 RVA 0x24330e0
 struct AdjustUnitHeal {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
@@ -40,12 +41,11 @@ struct AdjustUnitHeal {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24330e0
-    void Destruct();
     // XP2 declaration 0x24bc2d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433100
 struct AdjustUnitHealingModifiers {
     std::int32_t amount = 0;
     Territory territory = Territory::none;
@@ -56,12 +56,11 @@ struct AdjustUnitHealingModifiers {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433100
-    void Destruct();
     // XP2 declaration 0x24bc830
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2433120
 struct AdjustUnitHealingReligionModifiers {
     std::int32_t amount = 0;
     Territory territory = Territory::none;
@@ -72,12 +71,11 @@ struct AdjustUnitHealingReligionModifiers {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2433120
-    void Destruct();
     // XP2 declaration 0x24bcd90
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435c10
 struct AdjustCityReligiousHeal {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
@@ -87,12 +85,11 @@ struct AdjustCityReligiousHeal {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435c10
-    void Destruct();
     // XP2 declaration 0x257d850
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435d60
 struct AdjustDisableHealing {
     bool disable = false, foreign = false;
     bool Initialize(std::optional<bool> disable, std::optional<bool> foreign);
@@ -103,8 +100,6 @@ struct AdjustDisableHealing {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435d60
-    void Destruct();
     // XP2 declaration 0x2580910
     static void Construct();
 };
@@ -113,6 +108,7 @@ public:
 void SetHealAfterAction(movement::Unit&, bool);
 [[nodiscard]] bool CanHealAfterAction(const movement::Unit&);
 
+// Linux XP2 RVA 0x2434630
 struct GrantHealAfterAction {
     bool Apply(movement::Unit&) const;
     bool Remove(movement::Unit&) const;
@@ -121,14 +117,13 @@ struct GrantHealAfterAction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434630
-    void Destruct();
     // XP2 declaration 0x24e8c50
     static void Construct();
 };
 
 void ChangePostCombatHeal(ranged_operations::Actor&, std::int32_t delta);
 
+// Linux XP2 RVA 0x24334d0
 struct AdjustUnitPostCombatHeal {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
@@ -138,8 +133,6 @@ struct AdjustUnitPostCombatHeal {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24334d0
-    void Destruct();
     // XP2 declaration 0x24c5400
     static void Construct();
 };

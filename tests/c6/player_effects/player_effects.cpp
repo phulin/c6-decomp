@@ -266,38 +266,26 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x2437530 AdjustCO2GenerationReduction::~AdjustCO2GenerationReduction
 // XP2 test 0x25e7f40 AdjustCO2GenerationReduction::AdjustCO2GenerationReduction
 
-// XP2 test 0x2431860 AdjustDistrictAirSlots::~AdjustDistrictAirSlots
 // XP2 test 0x2480e30 AdjustDistrictAirSlots::AdjustDistrictAirSlots
 
-// XP2 test 0x2431c30 AdjustFeaturePrereq::~AdjustFeaturePrereq
 // XP2 test 0x2489a40 AdjustFeaturePrereq::AdjustFeaturePrereq
 
-// XP2 test 0x2432020 AdjustPlayerEmbarkUnitPass::~AdjustPlayerEmbarkUnitPass
 // XP2 test 0x2494180 AdjustPlayerEmbarkUnitPass::AdjustPlayerEmbarkUnitPass
 
-// XP2 test 0x2437f40 AdjustPlayerRandomEventsAvoided::~AdjustPlayerRandomEventsAvoided
 // XP2 test 0x26025d0 AdjustPlayerRandomEventsAvoided::AdjustPlayerRandomEventsAvoided
 
-// XP2 test 0x24380c0 AdjustPlayerTerrainWorkImpassableModifier::~AdjustPlayerTerrainWorkImpassableModifier
 // XP2 test 0x2606700 AdjustPlayerTerrainWorkImpassableModifier::AdjustPlayerTerrainWorkImpassableModifier
 
-// XP2 test 0x2438200 AdjustRandomEventModifiedDamageOpposingPlayer::~AdjustRandomEventModifiedDamageOpposingPlayer
 // XP2 test 0x2609cc0 AdjustRandomEventModifiedDamageOpposingPlayer::AdjustRandomEventModifiedDamageOpposingPlayer
 
-// XP2 test 0x2438220 AdjustRandomEventNoUnitDamage::~AdjustRandomEventNoUnitDamage
 // XP2 test 0x260a220 AdjustRandomEventNoUnitDamage::AdjustRandomEventNoUnitDamage
 
-// XP2 test 0x2438850 CityRecommissionReactor::~CityRecommissionReactor
 // XP2 test 0x2618430 CityRecommissionReactor::CityRecommissionReactor
 
-// XP2 test 0x2434350 GrantAirSlots::~GrantAirSlots
 // XP2 test 0x24e1f00 GrantAirSlots::GrantAirSlots
 
-// XP2 test 0x2434ba0 PlayerAdjustFeatureRequiredForSpecialtyDistricts::~PlayerAdjustFeatureRequiredForSpecialtyDistricts
 // XP2 test 0x24f5bd0 PlayerAdjustFeatureRequiredForSpecialtyDistricts::PlayerAdjustFeatureRequiredForSpecialtyDistricts
 
-// XP2 test 0x2434c00 PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::~PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity
 // XP2 test 0x24f6bd0 PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity

@@ -12,6 +12,7 @@ namespace c6::tourism {
 
 using civics::PlayerCulture;
 
+// Linux XP2 RVA 0x2437670
 class AdjustCityGreenEnergyTourism final : public modifiers::CityEffect {
 public:
     using CityEffect::Apply;
@@ -26,8 +27,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437670
-    void Destruct();
     // XP2 declaration 0x25eb500
     static void Construct();
 };
@@ -42,6 +41,7 @@ struct Arguments {
     bool boosts_wonders = false, religious = false, no_tourism = false, enable = false, is_wonder = false;
 };
 
+// Linux XP2 RVA 0x24319a0
 struct AdjustDistrictTourismAdjacencyYieldModifier {
     Int amount = 0, yield = -1;
     bool Initialize(const modifiers::ArgumentProcessor&, std::span<const std::string> yields);
@@ -51,12 +51,11 @@ struct AdjustDistrictTourismAdjacencyYieldModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24319a0
-    void Destruct();
     // XP2 declaration 0x2484410
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24312a0
 struct AdjustCityGreatWorkYield {
     Int change = 0, scaling = 0, object = -1, yield = -1;
     bool Initialize(const Arguments&);
@@ -66,12 +65,11 @@ struct AdjustCityGreatWorkYield {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24312a0
-    void Destruct();
     // XP2 declaration 0x2473250
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431500
 struct AdjustCityTourismLateEras {
     Int era = -1, modifier = 0;
     bool Initialize(const Arguments&);
@@ -81,8 +79,6 @@ struct AdjustCityTourismLateEras {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431500
-    void Destruct();
     // XP2 declaration 0x2479a10
     static void Construct();
 };
@@ -92,6 +88,7 @@ struct CityObject final : modifiers::ModifierObject {
     City* city = nullptr;
 };
 
+// Linux XP2 RVA 0x2435c90
 struct AdjustCityTourism {
     Int scaling = 0, improvement = -1, object = -1;
     bool wonders = false, religious = false;
@@ -105,12 +102,11 @@ struct AdjustCityTourism {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435c90
-    void Destruct();
     // XP2 declaration 0x257edd0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431b00
 struct AdjustExtraGreatWorkSlots {
     Int building = -1, slot = -1, amount = 0;
     bool Initialize(const Arguments&);
@@ -121,12 +117,11 @@ struct AdjustExtraGreatWorkSlots {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431b00
-    void Destruct();
     // XP2 declaration 0x2487f30
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2434ab0
 struct GrantYieldPerGreatWorkInCity {
     Int object = -1, yield = -1, amount = 0;
     bool Initialize(const Arguments&);
@@ -137,12 +132,11 @@ struct GrantYieldPerGreatWorkInCity {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434ab0
-    void Destruct();
     // XP2 declaration 0x24f3b20
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431fc0
 struct AdjustPlayerAutoThemedBuilding {
     Int building = -1;
     bool Initialize(const Arguments&);
@@ -152,12 +146,11 @@ struct AdjustPlayerAutoThemedBuilding {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431fc0
-    void Destruct();
     // XP2 declaration 0x2493160
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437490
 struct AdjustAutoThemedBuildingsWithXSlots {
     Int amount = 0;
     bool wonder = false;
@@ -168,12 +161,11 @@ struct AdjustAutoThemedBuildingsWithXSlots {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437490
-    void Destruct();
     // XP2 declaration 0x25e6450
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437a40
 struct AdjustGreatWorkObjectNoTourism {
     Int object = -1;
     bool disabled = false;
@@ -184,12 +176,11 @@ struct AdjustGreatWorkObjectNoTourism {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437a40
-    void Destruct();
     // XP2 declaration 0x25f5310
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437a60
 struct AdjustGreatWorkObjectTourismModifier {
     Int object = -1, amount = 0;
     bool Initialize(const Arguments&);
@@ -199,12 +190,11 @@ struct AdjustGreatWorkObjectTourismModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437a60
-    void Destruct();
     // XP2 declaration 0x25f5870
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431fa0
 struct AdjustPlayerAlwaysFullReligiousTourism {
     bool enable = false;
     bool Initialize(const Arguments&);
@@ -214,12 +204,11 @@ struct AdjustPlayerAlwaysFullReligiousTourism {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431fa0
-    void Destruct();
     // XP2 declaration 0x2492c00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436350
 struct AdjustPlayerTourismFromNationalParks {
     Int amount = 0;
     bool Initialize(const Arguments&);
@@ -229,12 +218,11 @@ struct AdjustPlayerTourismFromNationalParks {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436350
-    void Destruct();
     // XP2 declaration 0x2590190
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24319c0
 struct AdjustDistrictTourismChange {
     Int amount = 0;
     bool Initialize(const Arguments&);
@@ -244,12 +232,11 @@ struct AdjustDistrictTourismChange {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24319c0
-    void Destruct();
     // XP2 declaration 0x2484970
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437690
 struct AdjustCityImprovementTourism {
     Int amount = 0;
     bool Initialize(const Arguments&);
@@ -259,12 +246,11 @@ struct AdjustCityImprovementTourism {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437690
-    void Destruct();
     // XP2 declaration 0x25eba60
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24376b0
 struct AdjustCityNationalParkTourism {
     Int amount = 0;
     bool Initialize(const Arguments&);
@@ -274,12 +260,11 @@ struct AdjustCityNationalParkTourism {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24376b0
-    void Destruct();
     // XP2 declaration 0x25ebfc0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437770
 struct AdjustCityTourismPerFeature {
     Int amount = 0;
     bool Initialize(const Arguments&);
@@ -289,12 +274,11 @@ struct AdjustCityTourismPerFeature {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437770
-    void Destruct();
     // XP2 declaration 0x25edfc0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24373a0
 struct AdjustAllGreatWorksTourismModifier {
     Int amount = 0;
     bool Initialize(const Arguments&);
@@ -304,12 +288,11 @@ struct AdjustAllGreatWorksTourismModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24373a0
-    void Destruct();
     // XP2 declaration 0x25e43e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24373c0
 struct AdjustAllGreatWorksYieldsModifier {
     Int amount = 0;
     bool Initialize(const Arguments&);
@@ -319,12 +302,11 @@ struct AdjustAllGreatWorksYieldsModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24373c0
-    void Destruct();
     // XP2 declaration 0x25e4940
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432330
 struct AdjustPlayerReligiousTourismReduction {
     Int modifier = 0;
     bool Initialize(const Arguments&);
@@ -334,12 +316,11 @@ struct AdjustPlayerReligiousTourismReduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432330
-    void Destruct();
     // XP2 declaration 0x249bf70
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432450
 struct AdjustPlayerTourism {
     Int amount = 0;
     bool Initialize(const Arguments&);
@@ -349,12 +330,11 @@ struct AdjustPlayerTourism {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432450
-    void Destruct();
     // XP2 declaration 0x249e580
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24324f0
 struct AdjustPlayerTradeRouteTourismModifier {
     Int amount = 0;
     bool Initialize(const Arguments&);
@@ -364,12 +344,11 @@ struct AdjustPlayerTradeRouteTourismModifier {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24324f0
-    void Destruct();
     // XP2 declaration 0x24a0160
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437ee0
 struct AdjustPlayerOverallTourismReduction {
     Int modifier = 0;
     bool Initialize(const Arguments&);
@@ -379,8 +358,6 @@ struct AdjustPlayerOverallTourismReduction {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437ee0
-    void Destruct();
     // XP2 declaration 0x26015b0
     static void Construct();
 };

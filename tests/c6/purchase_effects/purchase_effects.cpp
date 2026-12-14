@@ -285,38 +285,24 @@ int main() {
     }
 }
 
-// XP2 test 0x2435830 AdjustAllBuildingsPurchaseCost::~AdjustAllBuildingsPurchaseCost
 // XP2 test 0x2574170 AdjustAllBuildingsPurchaseCost::AdjustAllBuildingsPurchaseCost
 
-// XP2 test 0x2437380 AdjustAllDistrictsPurchaseCost::~AdjustAllDistrictsPurchaseCost
 // XP2 test 0x25e3e80 AdjustAllDistrictsPurchaseCost::AdjustAllDistrictsPurchaseCost
 
-// XP2 test 0x24373e0 AdjustAllUnitsPurchaseCost::~AdjustAllUnitsPurchaseCost
-// XP2 test 0x2437410 AdjustAllUnitsPurchaseCost::~AdjustAllUnitsPurchaseCost
 // XP2 test 0x25e4ec0 AdjustAllUnitsPurchaseCost::AdjustAllUnitsPurchaseCost
 
-// XP2 test 0x24310a0 AdjustBuildingPurchaseCost::~AdjustBuildingPurchaseCost
 // XP2 test 0x246ec20 AdjustBuildingPurchaseCost::AdjustBuildingPurchaseCost
 
-// XP2 test 0x2435a90 AdjustCityGoldFromCitizens::~AdjustCityGoldFromCitizens
 // XP2 test 0x2579790 AdjustCityGoldFromCitizens::AdjustCityGoldFromCitizens
 
-// XP2 test 0x2432780 AdjustPlotPurchaseCost::~AdjustPlotPurchaseCost
 // XP2 test 0x24a6b90 AdjustPlotPurchaseCost::AdjustPlotPurchaseCost
 
-// XP2 test 0x24381a0 AdjustPlotPurchaseCostTerrain::~AdjustPlotPurchaseCostTerrain
 // XP2 test 0x2608ca0 AdjustPlotPurchaseCostTerrain::AdjustPlotPurchaseCostTerrain
 
-// XP2 test 0x24335b0 AdjustUnitPurchaseCost::~AdjustUnitPurchaseCost
-// XP2 test 0x24335e0 AdjustUnitPurchaseCost::~AdjustUnitPurchaseCost
 // XP2 test 0x24c6a70 AdjustUnitPurchaseCost::AdjustUnitPurchaseCost
 
-// XP2 test 0x2434270 EnableBuildingFaithPurchase::~EnableBuildingFaithPurchase
 // XP2 test 0x24e0430 EnableBuildingFaithPurchase::EnableBuildingFaithPurchase
 
-// XP2 test 0x2434290 EnableSpecificBuildingFaithPurchase::~EnableSpecificBuildingFaithPurchase
 // XP2 test 0x24e0990 EnableSpecificBuildingFaithPurchase::EnableSpecificBuildingFaithPurchase
 
-// XP2 test 0x24342b0 EnableUnitFaithPurchase::~EnableUnitFaithPurchase
-// XP2 test 0x24342e0 EnableUnitFaithPurchase::~EnableUnitFaithPurchase
 // XP2 test 0x24e0ef0 EnableUnitFaithPurchase::EnableUnitFaithPurchase

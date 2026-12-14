@@ -1,0 +1,267 @@
+"""Compare implicit effect cleanup and typed delete callers with Linux XP2."""
+from collections import defaultdict
+import json
+from pathlib import Path
+import re
+import subprocess
+from tempfile import TemporaryDirectory
+
+from class_assembly import read_tsv
+from effect_interface_assembly import functions
+from handler_assembly import DELETE, SLOTS, check_plt, symbol
+from inventory import ROOT, digest, require
+from row_lifetimes import TYPES
+from special_members import Native, eastl_flags, objdump
+
+NS = "GameEffects::Effects::"
+SAVE = ("push rbx", "mov rbx,rdi")
+RESTORE = ("mov rdi,rbx", "pop rbx")
+GRANT = "GrantPlayerSpecificTechBoostGreatPerson"
+TRACKED = "TooltippedTrackedValue"
+BASE = "BaseEffect"
+DIPLO = "DiplomacyBaseEffect"
+SIMPLE = "DiplomacySimpleEffect"
+COMBAT = {"AdjustPlayerStrengthModifier", "AdjustUnitCombatUnitCapture", "AdjustUnitStrengthFromCulturalIdentity"}
+
+
+def fields(layout):
+    for field in reversed(layout["members"]):
+        if "offset" not in field:
+            continue
+        t = field["type"].removeprefix("const ")
+        if t == "GameEffects::ModifierObjectReference":
+            kind = "shared_ptr"
+        elif t in ("GameEffects::ArgumentString", "GameEffects::ModifierId", "std::__1::string"):
+            kind = "basic_string"
+        elif t in ("GameCore::LocalizationString", "String::Basic"):
+            kind = "BasicT"
+        elif t.startswith("Types::Vector<"):
+            kind = "Vector"
+        elif t.startswith("std::__1::vector<") or t == "GameEffects::ArgumentList":
+            kind = "__vector_base"
+        else:
+            continue
+        yield field["offset"], kind
+
+
+def complete_body(native, address, layout, got):
+    """Match every member address, vptr store and transfer including the tail call."""
+    name = layout["short_name"]
+    code = native.body(address)
+    calls = list(fields(layout))
+    bases = layout["bases"]
+    if len(bases) == 2:
+        require(bases[1]["name"] == NS + TRACKED and bases[1]["offset"] == 8, name)
+        calls.append((8, TRACKED))
+    if bases and bases[0]["name"] != "GameEffects::IModifierEffect":
+        calls.append((0, DIPLO if name == SIMPLE else BASE))
+    if not calls:
+        require(code == ("ret",), address)
+        return []
+    expected = list(SAVE if len(calls) > 1 else ())
+    if name not in (TRACKED, "AdjustPlayerDiplomaticVP"):
+        load = code[len(expected)]
+        match = re.fullmatch(r"mov rax,QWORD PTR \[rip\+0x\w+\] # (\w+) <vtable for (.*)\+0x\w+>", load)
+        require(match and match[2] == layout["name"] and
+                got[int(match[1], 16)] == "_ZTV" + symbol(match[2], "D2")[2:-4] + "E", address)
+        reg = "rbx" if len(calls) > 1 else "rdi"
+        expected.extend((load, "add rax,0x10", f"mov QWORD PTR [{reg}],rax"))
+    for index, (offset, kind) in enumerate(calls):
+        tail = index == len(calls) - 1
+        if not tail:
+            expected.append(f"lea rdi,[rbx+{offset:#x}]")
+        elif len(calls) == 1:
+            expected.append(f"add rdi,{offset:#x}")
+        else:
+            if offset:
+                expected.append(f"add rbx,{offset:#x}")
+            expected.extend(RESTORE)
+        op = code[len(expected)]
+        require(re.fullmatch(("jmp" if tail else "call") + r" [a-f0-9]+ <.*::~" + kind + r"\(\)@plt>", op),
+                f"{address}: expected {kind} at {offset:#x}, found {op}")
+        expected.append(op)
+    require(code == tuple(expected), address)
+    return [kind for offset, kind in calls if offset]
+
+
+def verify_native(native, records):
+    types = native.folder / "types.jsonl"
+    slots = native.folder.parent / "graph/slots.tsv"
+    require(digest(types) == TYPES and digest(slots) == SLOTS, "wrong XP2 indexes")
+    owners = defaultdict(dict)
+    for row in read_tsv(native.folder / "methods.tsv"):
+        a = row["rva"]
+        if a in records:
+            name = row["owner"].removeprefix(NS)
+            require(records[a]["implementation"] == NS + name + "::~" + name and
+                    row["declaration"] == ("" if name in (TRACKED, GRANT) else "virtual ") + "~" + name + "();", a)
+            raw, = native.raw[a]
+            variant = raw[0][-4:-2]
+            require(variant in ("D2", "D0") and raw[0] == symbol(row["owner"], variant)
+                    and variant not in owners[name], a)
+            owners[name][variant] = a
+    require(sum(map(len, owners.values())) == len(records) == 792 and len(owners) == 725, "effect inventory")
+    layouts = {}
+    with types.open() as stream:
+        for line in stream:
+            if NS in line and (t := json.loads(line))["name"] == NS + t["short_name"]:
+                layouts[t["short_name"]] = t
+    tables = defaultdict(dict)
+    for row in read_tsv(slots):
+        name = row["owner"].removeprefix(NS)
+        if name in owners and row["owner"].startswith(NS):
+            table = tables[name]
+            require(row["owner"] == row["rtti"] and row["subobject"] == "0" and row["slot"] not in table, name)
+            table[row["slot"]] = row["target"] or row["external"]
+    releases = {}
+    for a, labels in native.symbols.items():
+        for label in labels:
+            m = re.fullmatch(r"std::__1::__shared_ptr_emplace<GameEffects::Effects::(\w+), .*>::__on_zero_shared\(\)", label)
+            if m and m[1] in owners:
+                require(m[1] not in releases, label)
+                releases[m[1]] = native.body(a)
+    got = {int(addr, 16): name for addr, name in re.findall(
+        r"^(\w+)\s+R_X86_64_GLOB_DAT\s+(\S+)$", objdump(native.image, "-R"), re.M)}
+    imports = {DELETE: "_ZdlPv"}
+    cleanup = {}
+    abstract = set()
+    for name, entries in owners.items():
+        layout = layouts[name]
+        cleanup[name] = complete_body(native, entries["D2"], layout, got) if "D2" in entries else []
+        if name == TRACKED:
+            require(name not in tables and "D0" not in entries, name)
+            continue
+        if name == GRANT:
+            call = re.fullmatch(r"jmp ([0-9a-f]+) <" + NS + name + "::~" + name + r"\(\)@plt>", releases[name][1])
+            require(set(tables[name]) == {hex(i) for i in range(0, 88, 8)} and "D0" not in entries and
+                    releases[name][0] == "add rdi,0x18" and call, name)
+            imports[int(call[1], 16)] = symbol(NS + name, "D2")
+            continue
+        root = name
+        while root not in (BASE, SIMPLE, DIPLO):
+            base = layouts[root]["bases"][0]
+            require(base["offset"] == 0 and base["access"] == "public", name)
+            if base["name"] == "GameEffects::IModifierEffect":
+                break
+            root = base["name"].removeprefix(NS)
+        target = name if "D2" in entries else root
+        table = tables[name]
+        require(table["0x58"] == owners[target]["D2"] and table["0x60"] == entries["D0"], name)
+        code = native.body(entries["D0"])
+        if "__cxa_pure_virtual" in table.values():
+            require(code == ("ud2",) and name not in releases, name)
+            abstract.add(name)
+            continue
+        call = re.fullmatch(r"call ([a-f0-9]+) <GameEffects::Effects::(\w+)::~(\w+)\(\)@plt>", code[2])
+        require(call and call[2] == call[3] == target and code == SAVE + (code[2],) + RESTORE +
+                ("jmp 1e79f60 <operator delete(void*)@plt>",), name)
+        imports[int(call[1], 16)] = symbol(NS + target, "D2")
+        require(releases[name] in (("add rdi,0x18", "jmp " + code[2][5:]),
+                                   ("mov rax,QWORD PTR [rdi+0x18]", "add rdi,0x18", "jmp QWORD PTR [rax+0x58]")), name)
+    with native.image.open("rb") as image:
+        check_plt(native, image, imports)
+    require(len(releases) == 713 and len(abstract) == 11, "factory inventory")
+    return cleanup, abstract
+
+
+def check():
+    records = {r["rva"]: r for r in read_tsv(ROOT / "docs/functions/effect_lifetimes.tsv")}
+    cleanup, abstract = verify_native(Native(), records)
+    print(f"Verified {len(records)} XP2 destructor entries across {len(cleanup)} types")
+    verify_host(records, cleanup, abstract)
+
+
+def emitted(headers, names):
+    source = [f'#include "{h}"' for h in sorted(headers)]
+    for name in names:
+        source.append(f"""using T_{name} = {NS}{name};
+extern "C" void drop_{name}(T_{name}* p) {{ delete p; }}
+extern "C" void end_{name}(T_{name}* p) {{ p->T_{name}::~T_{name}(); }}
+extern "C" void release_{name}(T_{name}* p) {{ p->~T_{name}(); }}
+""")
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "effects.o"
+        subprocess.run(["clang++-18", "-std=c++20", "-O2", "-fPIC", "-fno-inline", "-ffunction-sections",
+                        "-Wno-inconsistent-missing-override", *eastl_flags(), "-I", ROOT / "include",
+                        "-x", "c++", "-c", "-o", path, "-"], input="\n".join(source), text=True, check=True)
+        code = functions(objdump(path, "-drw", "-Mintel", "--no-show-raw-insn"))
+
+    def relocate(op):
+        match = re.search(r" R_X86_64_\w+ (\w+)-0x4$", op)
+        return op if not match else op.split()[0] + " " + match[1]
+
+    return {name: tuple(map(relocate, ops)) for name, ops in code.items()}
+
+
+def host_cleanup(code, end):
+    if end == ("ret",):
+        return []
+    jump, = end
+    require(re.fullmatch(r"jmp _ZN\w+D[12]Ev", jump), jump)
+    return [op.split()[1] for op in code[jump[4:]] if op.startswith(("jmp ", "call "))]
+
+
+def verify_host(records, cleanup, abstract):
+    headers = {r["header"] for r in records.values()}
+    source = {h: (ROOT / "include" / h).read_text() for h in headers}
+    for address, record in records.items():
+        owner = record["implementation"].split("::~")[1]
+        local = owner.replace("ByRelionType", "ByReligionType")
+        pattern = (r"// Linux XP2 RVA [^\n]*" + address + r"[^\n]*\n"
+                   + (r"    virtual ~" + local if owner in (BASE, DIPLO) else r"(?:class|struct) " + local + r"\b"))
+        require(re.search(pattern, source[record["header"]]), f"{address}: misplaced lifetime tag")
+    code = emitted(headers, cleanup)
+    # The simulator's typed adapters have the destructor first. For final classes
+    # Clang resolves virtual deletion directly, including merged base cleanups.
+    virtual = ("mov rax,QWORD PTR [rdi]", "jmp QWORD PTR [rax]")
+    library = {"shared_ptr": "__shared_ptr", "Vector": "vector", "__vector_base": "vector",
+               "BasicT": "basic_string", "basic_string": "basic_string", TRACKED: TRACKED}
+    for name, members in cleanup.items():
+        end = code["end_" + name]
+        release = code["release_" + name]
+        drop = code["drop_" + name]
+        if release == virtual:
+            expected = ("test rdi,rdi", f"je b <drop_{name}+0xb>", "mov rax,QWORD PTR [rdi]",
+                        "jmp QWORD PTR [rax+0x8]", "ret")
+        elif end == ("ret",):
+            expected = ("test rdi,rdi", "jne _ZdlPv", "ret")
+        else:
+            expected = (("test rdi,rdi", f"je 17 <drop_{name}+0x17>") + SAVE + ("call " + end[0][4:],) +
+                        RESTORE + ("jmp _ZdlPv", "ret"))
+        require(drop == expected and release in (virtual, end), f"{name}: unexpected callers {drop}, {release}")
+        require(name not in abstract or release == virtual, name)
+        calls = host_cleanup(code, end)
+        kinds = [library[k] for k in members]
+        if name in ("AddFavor", "AdjustUnitBuildCharges"):
+            kinds = ["_Function_base"]
+        if name in ("GrantFreeUnitByClass", "GrantFreeUnitInCity", "GrantInfluenceToken",
+                    "AdjustCityPopulation", "UnitTeleport", "AdjustPlayerValidBuilding"):
+            kinds.append("_Function_base")
+        if name == "AdjustMostAdvancedStrategicResourceCount":
+            kinds.append("ResourceEffects")
+        if name == DIPLO:
+            kinds = ["basic_string"]
+        elif name == SIMPLE or end == code["end_" + SIMPLE]:
+            kinds = ["basic_string", "basic_string", DIPLO]
+        elif name == BASE or end == code["end_" + BASE]:
+            kinds = ["__shared_ptr"]
+        elif calls and calls[-1] == symbol("c6::modifiers::BaseEffect", "D2"):
+            if name in COMBAT:
+                kinds = ["basic_string"]
+            kinds.append(BASE)
+        require(len(calls) == len(kinds) and all(k in c and c.endswith("D2Ev") for k, c in zip(kinds, calls)),
+                f"{name}: expected {kinds}, found {calls}")
+    # Compile the key functions to force generation of abstract deleting entries.
+    adapters = {}
+    for module in ("attachment_effects", "world_effects"):
+        adapters.update(emitted([ROOT / f"src/c6/modifiers/{module}.cpp"], []))
+    for name in abstract - {DIPLO}:
+        require(adapters[symbol("c6::modifiers::" + name, "D0")] == ("ud2",), name)
+    require(adapters[symbol("c6::modifiers::DoNothing", "D0")] ==
+            SAVE + ("call " + symbol("c6::modifiers::BaseEffect", "D2"),) + RESTORE + ("jmp _ZdlPv",),
+            "DoNothing must release its base before delete")
+    print(f"Verified {len(cleanup)} Clang complete, release and delete callers and ten abstract traps")
+
+
+if __name__ == "__main__":
+    check()

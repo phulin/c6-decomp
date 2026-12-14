@@ -46,6 +46,7 @@ struct GrantArguments {
     std::vector<Id> improvements{};
 };
 
+// Linux XP2 RVA 0x2430ed0
 struct AddPlayerProjectAvailability {
     Id project = -1;
     bool Initialize(const GrantArguments&);
@@ -56,12 +57,11 @@ struct AddPlayerProjectAvailability {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2430ed0
-    void Destruct();
     // XP2 declaration 0x246a560
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2432630 0x2432660
 struct AdjustPlayerValidImprovement {
     std::vector<Id> improvements;
     bool Initialize(const GrantArguments&);
@@ -71,13 +71,11 @@ struct AdjustPlayerValidImprovement {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2432630
-    // XP2 declaration 0x2432660
-    void Destruct();
     // XP2 declaration 0x24a37e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2431ea0
 struct AdjustImprovementGoodyHut {
     Id improvement = -1, hut = -1;
     bool Initialize(const GrantArguments&);
@@ -87,12 +85,11 @@ struct AdjustImprovementGoodyHut {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2431ea0
-    void Destruct();
     // XP2 declaration 0x24900c0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437c00
 struct AdjustPlayerAddChopYield {
     Id amount = 0, yield = -1, feature = -1;
     bool Initialize(const GrantArguments&);
@@ -103,12 +100,11 @@ struct AdjustPlayerAddChopYield {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437c00
-    void Destruct();
     // XP2 declaration 0x25f9ed0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437c60
 struct AdjustPlayerBanChop {
     Id feature = -1;
     bool Initialize(const GrantArguments&);
@@ -119,12 +115,11 @@ struct AdjustPlayerBanChop {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437c60
-    void Destruct();
     // XP2 declaration 0x25faed0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437300
 struct AdjustAdditionalPillaging {
     Id amount = 0, district = -1, improvement = -1, plunder = -1;
     bool Initialize(const GrantArguments&);
@@ -134,8 +129,6 @@ struct AdjustAdditionalPillaging {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437300
-    void Destruct();
     // XP2 declaration 0x25e2900
     static void Construct();
 };

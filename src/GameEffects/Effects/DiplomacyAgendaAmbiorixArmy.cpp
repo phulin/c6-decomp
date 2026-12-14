@@ -229,19 +229,6 @@ const char * DiplomacyAgendaAmbiorixArmy::GetEffectNameTextKey(GameCore::PlayerT
     xp2::unimplemented(0x23600c0);
 }
 
-// XP2 pending 0x2433c60
-DiplomacyAgendaAmbiorixArmy::~DiplomacyAgendaAmbiorixArmy() {
-    /* XP2 assembly
-    0x2433c60: push   rbx
-    0x2433c61: mov    rbx,rdi
-    0x2433c64: call   1e2ba10 <GameEffects::Effects::DiplomacySimpleEffect::~DiplomacySimpleEffect()@plt>
-    0x2433c69: mov    rdi,rbx
-    0x2433c6c: pop    rbx
-    0x2433c6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2433c60);
-}
-
 // XP2 pending 0x24d4510
 DiplomacyAgendaAmbiorixArmy::DiplomacyAgendaAmbiorixArmy() {
     /* XP2 assembly

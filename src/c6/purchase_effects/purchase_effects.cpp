@@ -260,19 +260,6 @@ const char* AdjustAllBuildingsPurchaseCost::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23a17d0
 void AdjustAllBuildingsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435830
-void AdjustAllBuildingsPurchaseCost::Destruct() {
-    /* XP2 assembly
-    0x2435830: push   rbx
-    0x2435831: mov    rbx,rdi
-    0x2435834: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435839: mov    rdi,rbx
-    0x243583c: pop    rbx
-    0x243583d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435830);
-}
-
 // XP2 pending 0x2574170
 void AdjustAllBuildingsPurchaseCost::Construct() {
     /* XP2 assembly
@@ -298,19 +285,6 @@ const char* AdjustAllDistrictsPurchaseCost::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23cd140
 void AdjustAllDistrictsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2437380
-void AdjustAllDistrictsPurchaseCost::Destruct() {
-    /* XP2 assembly
-    0x2437380: push   rbx
-    0x2437381: mov    rbx,rdi
-    0x2437384: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2437389: mov    rdi,rbx
-    0x243738c: pop    rbx
-    0x243738d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437380);
-}
-
 // XP2 pending 0x25e3e80
 void AdjustAllDistrictsPurchaseCost::Construct() {
     /* XP2 assembly
@@ -335,32 +309,6 @@ const char* AdjustAllUnitsPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_AL
 
 // Linux XP2 RVA 0x23cd4a0
 void AdjustAllUnitsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24373e0
-// XP2 pending 0x2437410
-void AdjustAllUnitsPurchaseCost::Destruct() {
-    /* XP2 assembly
-    0x24373e0: push   rbx
-    0x24373e1: mov    rbx,rdi
-    0x24373e4: mov    rax,QWORD PTR [rip+0x16d53ed]        # 3b0c7d8 <vtable for GameEffects::Effects::AdjustAllUnitsPurchaseCost+0xb4740>
-    0x24373eb: add    rax,0x10
-    0x24373ef: mov    QWORD PTR [rbx],rax
-    0x24373f2: lea    rdi,[rbx+0x10]
-    0x24373f6: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x24373fb: mov    rdi,rbx
-    0x24373fe: pop    rbx
-    0x24373ff: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x2437410: push   rbx
-    0x2437411: mov    rbx,rdi
-    0x2437414: call   1e24020 <GameEffects::Effects::AdjustAllUnitsPurchaseCost::~AdjustAllUnitsPurchaseCost()@plt>
-    0x2437419: mov    rdi,rbx
-    0x243741c: pop    rbx
-    0x243741d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24373e0);
-}
 
 // XP2 pending 0x25e4ec0
 void AdjustAllUnitsPurchaseCost::Construct() {
@@ -390,19 +338,6 @@ const char* AdjustBuildingPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_BU
 // Linux XP2 RVA 0x2345410
 void AdjustBuildingPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24310a0
-void AdjustBuildingPurchaseCost::Destruct() {
-    /* XP2 assembly
-    0x24310a0: push   rbx
-    0x24310a1: mov    rbx,rdi
-    0x24310a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24310a9: mov    rdi,rbx
-    0x24310ac: pop    rbx
-    0x24310ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24310a0);
-}
-
 // XP2 pending 0x246ec20
 void AdjustBuildingPurchaseCost::Construct() {
     /* XP2 assembly
@@ -427,19 +362,6 @@ const char* AdjustCityGoldFromCitizens::GetTypeName() { return "EFFECT_ADJUST_CI
 
 // Linux XP2 RVA 0x23a2d60
 void AdjustCityGoldFromCitizens::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435a90
-void AdjustCityGoldFromCitizens::Destruct() {
-    /* XP2 assembly
-    0x2435a90: push   rbx
-    0x2435a91: mov    rbx,rdi
-    0x2435a94: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2435a99: mov    rdi,rbx
-    0x2435a9c: pop    rbx
-    0x2435a9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435a90);
-}
 
 // XP2 pending 0x2579790
 void AdjustCityGoldFromCitizens::Construct() {
@@ -466,19 +388,6 @@ const char* AdjustPlotPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_PLOT_P
 // Linux XP2 RVA 0x2352e00
 void AdjustPlotPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2432780
-void AdjustPlotPurchaseCost::Destruct() {
-    /* XP2 assembly
-    0x2432780: push   rbx
-    0x2432781: mov    rbx,rdi
-    0x2432784: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2432789: mov    rdi,rbx
-    0x243278c: pop    rbx
-    0x243278d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2432780);
-}
-
 // XP2 pending 0x24a6b90
 void AdjustPlotPurchaseCost::Construct() {
     /* XP2 assembly
@@ -504,19 +413,6 @@ const char* AdjustPlotPurchaseCostTerrain::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23d5fe0
 void AdjustPlotPurchaseCostTerrain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24381a0
-void AdjustPlotPurchaseCostTerrain::Destruct() {
-    /* XP2 assembly
-    0x24381a0: push   rbx
-    0x24381a1: mov    rbx,rdi
-    0x24381a4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24381a9: mov    rdi,rbx
-    0x24381ac: pop    rbx
-    0x24381ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24381a0);
-}
-
 // XP2 pending 0x2608ca0
 void AdjustPlotPurchaseCostTerrain::Construct() {
     /* XP2 assembly
@@ -541,34 +437,6 @@ const char* AdjustUnitPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_UNIT_P
 
 // Linux XP2 RVA 0x235aaf0
 void AdjustUnitPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24335b0
-// XP2 pending 0x24335e0
-void AdjustUnitPurchaseCost::Destruct() {
-    /* XP2 assembly
-    0x24335b0: push   rbx
-    0x24335b1: mov    rbx,rdi
-    0x24335b4: mov    rax,QWORD PTR [rip+0x16d9c15]        # 3b0d1d0 <vtable for GameEffects::Effects::AdjustUnitPurchaseCost+0xc8c68>
-    0x24335bb: add    rax,0x10
-    0x24335bf: mov    QWORD PTR [rbx],rax
-    0x24335c2: lea    rdi,[rbx+0x20]
-    0x24335c6: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x24335cb: lea    rdi,[rbx+0x8]
-    0x24335cf: call   1f66f10 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x24335d4: mov    rdi,rbx
-    0x24335d7: pop    rbx
-    0x24335d8: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24335e0: push   rbx
-    0x24335e1: mov    rbx,rdi
-    0x24335e4: call   1e341f0 <GameEffects::Effects::AdjustUnitPurchaseCost::~AdjustUnitPurchaseCost()@plt>
-    0x24335e9: mov    rdi,rbx
-    0x24335ec: pop    rbx
-    0x24335ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24335b0);
-}
 
 // XP2 pending 0x24c6a70
 void AdjustUnitPurchaseCost::Construct() {
@@ -613,19 +481,6 @@ const char* EnableBuildingFaithPurchase::GetTypeName() { return "EFFECT_ENABLE_B
 // Linux XP2 RVA 0x2369500
 void EnableBuildingFaithPurchase::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434270
-void EnableBuildingFaithPurchase::Destruct() {
-    /* XP2 assembly
-    0x2434270: push   rbx
-    0x2434271: mov    rbx,rdi
-    0x2434274: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434279: mov    rdi,rbx
-    0x243427c: pop    rbx
-    0x243427d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434270);
-}
-
 // XP2 pending 0x24e0430
 void EnableBuildingFaithPurchase::Construct() {
     /* XP2 assembly
@@ -651,19 +506,6 @@ const char* EnableSpecificBuildingFaithPurchase::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23695e0
 void EnableSpecificBuildingFaithPurchase::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2434290
-void EnableSpecificBuildingFaithPurchase::Destruct() {
-    /* XP2 assembly
-    0x2434290: push   rbx
-    0x2434291: mov    rbx,rdi
-    0x2434294: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2434299: mov    rdi,rbx
-    0x243429c: pop    rbx
-    0x243429d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2434290);
-}
-
 // XP2 pending 0x24e0990
 void EnableSpecificBuildingFaithPurchase::Construct() {
     /* XP2 assembly
@@ -688,32 +530,6 @@ const char* EnableUnitFaithPurchase::GetTypeName() { return "EFFECT_ENABLE_UNIT_
 
 // Linux XP2 RVA 0x23696c0
 void EnableUnitFaithPurchase::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24342b0
-// XP2 pending 0x24342e0
-void EnableUnitFaithPurchase::Destruct() {
-    /* XP2 assembly
-    0x24342b0: push   rbx
-    0x24342b1: mov    rbx,rdi
-    0x24342b4: mov    rax,QWORD PTR [rip+0x16d3015]        # 3b072d0 <vtable for GameEffects::Effects::EnableUnitFaithPurchase+0xbf9a8>
-    0x24342bb: add    rax,0x10
-    0x24342bf: mov    QWORD PTR [rbx],rax
-    0x24342c2: lea    rdi,[rbx+0x8]
-    0x24342c6: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x24342cb: mov    rdi,rbx
-    0x24342ce: pop    rbx
-    0x24342cf: jmp    1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    */
-    /* XP2 assembly
-    0x24342e0: push   rbx
-    0x24342e1: mov    rbx,rdi
-    0x24342e4: call   1f7e0e0 <GameEffects::Effects::EnableUnitFaithPurchase::~EnableUnitFaithPurchase()@plt>
-    0x24342e9: mov    rdi,rbx
-    0x24342ec: pop    rbx
-    0x24342ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24342b0);
-}
 
 // XP2 pending 0x24e0ef0
 void EnableUnitFaithPurchase::Construct() {

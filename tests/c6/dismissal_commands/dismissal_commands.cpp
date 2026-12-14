@@ -510,7 +510,4 @@ int main() {
     sight();
 }
 
-
-
-// XP2 test 0x2433be0 CityLevyUnitsInTerritory::~CityLevyUnitsInTerritory
 // XP2 test 0x24d2a70 CityLevyUnitsInTerritory::CityLevyUnitsInTerritory

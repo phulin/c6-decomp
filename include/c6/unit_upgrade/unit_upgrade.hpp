@@ -28,6 +28,7 @@ struct Rules {
 void SetLevel(UnitExperience&, Id level);
 void ResetCanPromote(UnitExperience&, bool ready);
 
+// Linux XP2 RVA 0x2438180
 struct AdjustPlayerUnitUpgradeResourceCostDiscount {
     Id amount = 0;
     bool Initialize(Id amount_q8 = 0);
@@ -37,8 +38,6 @@ struct AdjustPlayerUnitUpgradeResourceCostDiscount {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438180
-    void Destruct();
     // XP2 declaration 0x2608740
     static void Construct();
 };
