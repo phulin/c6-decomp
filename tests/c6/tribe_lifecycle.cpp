@@ -1,3 +1,8 @@
+#include "definition_context.hpp"
+#include "GameCore/Definition/barbarian_tribe.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
+#include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
 #include "c6/tribe_lifecycle.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/diplomacy/relations.hpp"
@@ -90,6 +95,131 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
     bool HealOperationAtFront(const Health&) override { return false; }
     void UnitHealed(const Health&, Id, Id) override {}
 };
+
+void clan_sites() {
+    namespace def = GameCore::Definition;
+    namespace rows = GameCore::Definitions;
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    auto context = std::make_unique<test::DefinitionContext>();
+    context->context.m_pkDefinitions = std::make_unique<def::Repository>();
+    auto& tribes = const_cast<def::BarbarianTribeCollection&>(rows::GetBarbarianTribeDefinitions());
+    auto& sets = const_cast<def::BarbarianTribe_MapConditionSetCollection&>(
+        rows::GetBarbarianTribe_MapConditionSetDefinitions());
+    auto& conditions = const_cast<def::BarbarianTribe_MapConditionCollection&>(
+        rows::GetBarbarianTribe_MapConditionDefinitions());
+    for (const auto* name : {"LAND", "SEA"}) {
+        auto row = std::make_unique<def::BarbarianTribe>();
+        row->SetCollectionIndex(tribes.size());
+        row->SetTribeType(name);
+        row->SetIsIsCoastal(tribes.size() == 1);
+        tribes.push_back(std::move(row));
+    }
+    auto terrain = std::make_unique<def::Terrain>();
+    terrain->SetTerrainType("GRASS");
+    terrain->SetCollectionIndex(0);
+    const_cast<def::TerrainCollection&>(rows::GetTerrainDefinitions()).push_back(std::move(terrain));
+    auto feature = std::make_unique<def::Feature>();
+    feature->SetFeatureType("WOODS");
+    feature->SetCollectionIndex(2);
+    const_cast<def::FeatureCollection&>(rows::GetFeatureDefinitions()).push_back(std::move(feature));
+    auto resource = std::make_unique<def::Resource>();
+    resource->SetResourceType("HORSES");
+    resource->SetCollectionIndex(1);
+    const_cast<def::ResourceCollection&>(rows::GetResourceDefinitions()).push_back(std::move(resource));
+
+    Fixture f;
+    auto& m = f.manager;
+    auto& clans = f.clans;
+    clans.manager = &m;
+    m.types = {{.names={0}}, {.names={1}, .coastal=true}};
+    m.names = {{0}, {1}};
+    m.tribes.clear();
+    m.previous_camps.clear();
+    m.num_camps = m.total_camps_placed = 0;
+    m.create_initial_units = false;
+    f.game.GetSignals().build = &f.builder;
+    m.BindCamps(f.builder);
+    f.gameplay.Initialize(1);
+    check(clans.SelectTribeTypeForPlot(nullptr, f.gameplay) == -1 && !f.gameplay.calls &&
+          !clans.GetTribePriorityForPlot(-1, f.p) && !clans.GetTribePriorityForPlot(2, f.p) &&
+          !clans.GetTribePriorityForPlot(0, nullptr), "invalid selection inputs");
+    check(clans.GetTribePriorityForPlot(0, f.p) == 1 && !clans.GetTribePriorityForPlot(1, f.p) &&
+          clans.SelectTribeTypeForPlot(f.p, f.gameplay) == 0 && f.gameplay.calls == 3 &&
+          f.gameplay.seed == 662824084u, "probe both names before rejecting the inland sea clan");
+    auto& water = f.cities.plots[f.neighbor(0)->index];
+    water.water = true;
+    water.landmass = 7;
+    f.cities.landmass_sizes[7] = 9;
+    check(!clans.GetTribePriorityForPlot(1, f.p), "lake below ocean threshold");
+    f.cities.landmass_sizes[7] = 10;
+    check(clans.GetTribePriorityForPlot(1, f.p) == 3, "coastal default tripled");
+    auto add_set = [&](const char* name, int priority) {
+        auto row = std::make_unique<def::BarbarianTribe_MapConditionSet>();
+        row->SetMapConditionSetType(name);
+        row->SetTribeType("SEA");
+        row->SetPriority(priority);
+        sets.push_back(std::move(row));
+    };
+    add_set("RICH", 7);
+    auto* set = sets.At(0);
+    auto test = [&] { return Clans::TestBarbarianTribeMapCondition(set, f.p, f.yields); };
+    check(test() && !Clans::TestBarbarianTribeMapCondition(nullptr, f.p, f.yields) &&
+          !Clans::TestBarbarianTribeMapCondition(set, nullptr, f.yields), "empty and missing sets");
+    auto row = std::make_unique<def::BarbarianTribe_MapCondition>();
+    row->SetMapConditionSetType("RICH");
+    row->SetTerrainType("GRASS");
+    row->SetFeatureType("WOODS");
+    row->SetResourceType("HORSES");
+    row->SetRange(0);
+    row->SetIsInvert(false);
+    auto& condition = *row;
+    conditions.push_back(std::move(row));
+    check(!test() && !clans.GetTribePriorityForPlot(1, f.p), "matching failed set suppresses default");
+    f.plot.feature = 2;
+    f.plot.resource = 1;
+    check(test() && f.plot.owner == 0, "range zero inspects owned center");
+    condition.SetRange(1);
+    f.other(1).terrain = 0;
+    f.other(2).feature = 2;
+    f.other(3).resource = 1;
+    check(test(), "three independent searches may match different plots");
+    for (int i : {1, 2, 3}) {
+        f.other(i).owner = 1;
+        check(!test(), "ignore owned neighbors for each field");
+        f.other(i).owner = -1;
+    }
+    condition.SetIsInvert(true);
+    f.other(1).owner = 1;
+    check(!test(), "invert each specified field independently");
+    f.other(2).owner = f.other(3).owner = 1;
+    check(test(), "all matches owned");
+    condition.SetIsInvert(false);
+    f.other(1).owner = f.other(2).owner = f.other(3).owner = -1;
+    auto extra = std::make_unique<def::BarbarianTribe_MapCondition>();
+    extra->SetMapConditionSetType("RICH");
+    extra->SetResourceType("HORSES");
+    extra->SetRange(-1);
+    extra->SetIsInvert(true);
+    conditions.push_back(std::move(extra));
+    add_set("LOW", 2);
+    check(!test() && clans.GetTribePriorityForPlot(1, f.p) == 6, "all rows required within each set");
+    f.plot.resource = f.plot.feature = -1;
+    check(test() && clans.GetTribePriorityForPlot(1, f.p) == 21 &&
+          clans.GetTribePriorityForPlot(0, f.p) == 1, "best passing priority and independent tribe default");
+
+    f.plot.owner = -1;
+    f.cities.plots[f.p->index].improvement = f.plot.improvement = -1;
+    f.yields.players.slots[2] = {2, &f.viewer};
+    f.builder.definitions[0].terrains = {{0}};
+    f.gameplay.Initialize(1);
+    m.set_improvement(f.p->index, 0, 2);
+    check(m.num_camps == 1 && m.tribes.size() == 1 && m.tribes[0].name == 1 &&
+          m.tribes[0].camp == f.p->location && f.gameplay.calls == 4 &&
+          f.gameplay.seed == 3295386429u, "builder signal probes, weights and resolves the chosen name");
+    check(clans.SelectTribeTypeForPlot(f.p, f.gameplay) == 0 &&
+          f.gameplay.calls == 6 && f.gameplay.seed == 2516284547u, "living name excluded before draw");
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
+}
 
 void live_camps() {
     Fixture f;
@@ -510,6 +640,7 @@ void archived(const std::string& directory) {
 } // namespace
 
 int main(int argc, char** argv) {
+    clan_sites();
     live_camps();
     combat_events();
     destruction();

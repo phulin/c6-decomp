@@ -1,3 +1,6 @@
+#include "definition_context.hpp"
+#include "GameCore/Definition/barbarian_tribe.hpp"
+#include "GameCore/Definitions/functions.hpp"
 #include "c6/npc.hpp"
 #include "c6/initialization/starting_grants.hpp"
 
@@ -424,6 +427,21 @@ void barbarian_signals() {
     m.Uninitialize();
     check(!m.player && m.archive_id == none && removed.empty() && !m.handles[0] && !m.handles[8],
           "unavailable game and torn-down player");
+}
+
+void clan_lifetime() {
+    auto owner = std::make_shared<int>(1);
+    bool disconnected = false;
+    {
+        Clans clans;
+        check(!clans.manager && clans.unique_claims.empty() &&
+              std::ranges::none_of(clans.handles, [](const auto& h) { return bool(h); }),
+              "empty clan handles, parent and claims");
+        clans.unique_claims.push_back({1, 3, 4});
+        clans.handles[12] = [owner, &disconnected] { disconnected = true; };
+        check(owner.use_count() == 2, "last handle owns its capture");
+    }
+    check(!disconnected && owner.use_count() == 1, "destruction releases handles without unsubscribing");
 }
 
 void clan_signals() {
@@ -1462,7 +1480,13 @@ void names() {
     m.OnImprovementCreated(0,1,f.rng);
     check(m.num_camps == 0, "ignore other improvements");
     Clans clans{};
-    clans.select_type = [](int) { return 0; };
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    auto context = std::make_unique<test::DefinitionContext>();
+    context->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& rows = const_cast<GameCore::Definition::BarbarianTribeCollection&>(
+        GameCore::Definitions::GetBarbarianTribeDefinitions());
+    rows.push_back(std::make_unique<GameCore::Definition::BarbarianTribe>());
+    clans.manager = &m;
     m.clans = &clans;
     m.set_improvement = [&](int i, int type, int owner) {
         check(m.ignore_improvement && type == -1 && owner == -1, "failed name cleans up camp");
@@ -1470,7 +1494,9 @@ void names() {
         return true;
     };
     m.OnImprovementCreated(0,0,f.rng);
-    check(!m.ignore_improvement && !m.num_camps && f.rng.calls == 3, "restore guard");
+    check(!m.ignore_improvement && !m.num_camps && f.rng.calls == 4,
+          "exhausted names skip probes, roll the empty vector and restore the guard");
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
     m.clans = nullptr;
     m.OnImprovementCreated(0,0,f.rng);
     check(m.num_camps == 1 && m.total_camps_placed == 1 && m.tribes.back().index == 2 &&
@@ -1544,6 +1570,7 @@ int main() try {
     free_reset();
     tribe_reset();
     barbarian_signals();
+    clan_lifetime();
     clan_signals();
     barbarian_events();
     initialization_and_transfer();
@@ -1599,12 +1626,8 @@ int main() try {
 // XP2 test 0x283ce40 CampLocationEvaluation::operator=
 // XP2 test 0x283d590 CampLocationEvaluation::operator=
 
-// XP2 test 0x2636e20 ClansManager::ClansManager
 // XP2 test 0x26376a0 ClansManager::InitializeLogging
 // XP2 test 0x2638560 ClansManager::LogStats
-// XP2 test 0x2638c40 ClansManager::SelectTribeTypeForPlot
-// XP2 test 0x2638d60 ClansManager::GetTribePriorityForPlot
-// XP2 test 0x2638ec0 ClansManager::TestBarbarianTribeMapCondition
 // XP2 test 0x263a260 ClansManager::GetBestTechStealForTribe
 // XP2 test 0x263b140 ClansManager::OnTribeStoleTech
 // XP2 test 0x263b250 ClansManager::OnTribeClaimedUniqueUnit
@@ -1612,7 +1635,6 @@ int main() try {
 // XP2 test 0x263c460 ClansManager::OnGameTurnEnded
 // XP2 test 0x263c5c0 ClansManager::LogEvent
 // XP2 test 0x263c7a0 ClansManager::toString
-// XP2 test 0x283b040 ClansManager::~ClansManager
 // XP2 test 0x283b160 ClansManager::operator=
 
 // XP2 test 0x2825470 Instance::toString

@@ -471,8 +471,10 @@ struct Clans {
     static void OnViewForeignUnit(BarbarianManager&, bool active, const TurnUnit*, const Map::Plot*,
                                   const initialization::StartingGrants&);
     static void OnForeignUnitMovedNearCamp(BarbarianManager&, bool active, const TurnUnit*, const Map::Plot*);
-    std::int32_t increment_chance, interval, variance;
-    std::function<std::int32_t(std::int32_t plot)> select_type{};
+    Clans();
+    Clans(std::int32_t chance, std::int32_t turns, std::int32_t spread);
+    ~Clans();
+    std::int32_t increment_chance = 0, interval = 0, variance = 0;
     std::function<bool(const BarbarianTribe&, std::int32_t unit)> can_train{};
     std::function<std::int32_t(BarbarianTribe&)> best_tech{};
     std::function<void(BarbarianTribe&, std::int32_t)> expired{}, stolen{};
@@ -480,14 +482,14 @@ struct Clans {
     std::function<void()> game_started{};
     std::function<void(BarbarianTribe&, std::int32_t)> conversion_changed{}, raided{}, bribed{};
     ClanReports* reports = nullptr;
-    std::vector<UniqueUnitClaim> unique_claims{};
     [[nodiscard]] std::int32_t GetUniqueUnitClaimTribe(std::int32_t type) const;
     [[nodiscard]] std::int32_t SelectBestTribeHireUnit(const BarbarianManager&, const BarbarianTribe&) const;
     std::function<void(BarbarianTribe&, std::int32_t, std::int32_t)> hired{}, incited{};
     std::function<void(BarbarianTribe&, initialization::StartingUnit&, std::int32_t)> ransomed{};
     std::function<void(std::int32_t tribe)> destroyed_log{};
-    BarbarianManager* manager = nullptr;
     std::array<NpcGame::Handle, 13> handles{};
+    BarbarianManager* manager = nullptr;
+    std::vector<UniqueUnitClaim> unique_claims{};
     void Initialize(BarbarianManager&);
     void SubscribeToSignals();
     void UnsubscribeFromSignals();
@@ -496,18 +498,14 @@ struct Clans {
     [[nodiscard]] bool IsClanExcludeUnitType(const NpcPlayer&, std::int32_t type) const;
 
 public:
-    // XP2 declaration 0x2636e20
-    static void Construct();
     // XP2 declaration 0x26376a0
     void InitializeLogging();
     // XP2 declaration 0x2638560
     void LogStats();
-    // XP2 declaration 0x2638c40
-    GameCore::BarbarianTribeTypes SelectTribeTypeForPlot(GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2638d60
-    int GetTribePriorityForPlot(GameCore::BarbarianTribeTypes eTribeType, GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2638ec0
-    static bool TestBarbarianTribeMapCondition(GameCore::Definition::BarbarianTribe_MapConditionSet * pkSetInfo, GameCore::Map::Plot::Instance * pkPlot);
+    [[nodiscard]] std::int32_t SelectTribeTypeForPlot(const Map::Plot*, Random&) const;
+    [[nodiscard]] std::int32_t GetTribePriorityForPlot(std::int32_t type, const Map::Plot*) const;
+    static bool TestBarbarianTribeMapCondition(const GameCore::Definition::BarbarianTribe_MapConditionSet*,
+                                               const Map::Plot*, const plot_yield::Rules&);
     // XP2 declaration 0x263a260
     GameCore::TechTypes GetBestTechStealForTribe(GameCore::Barbarian::Instance * pkTribe) const;
     // XP2 declaration 0x263b140
@@ -523,8 +521,6 @@ public:
     // XP2 declaration 0x263c7a0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x283b040
-    void Destruct();
     // XP2 declaration 0x283b160
     GameCore::Barbarian::ClansManager & Assign(GameCore::Barbarian::ClansManager &&);
 };
