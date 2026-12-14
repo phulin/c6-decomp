@@ -16,6 +16,7 @@
 
 namespace c6::visibility {
 namespace {
+Manager* ms_pkInstance = nullptr;
 constexpr std::array<Index, 3> content{0xf7a356cf, 0xd180288f, 0xa8a6f95c};
 
 Index linear(Index width, PlotCoord coord) {
@@ -24,10 +25,52 @@ Index linear(Index width, PlotCoord coord) {
 } // namespace
 
 // Linux XP2 RVA 0x2bbab70
-Instance::Instance() = default;
+Instance::Instance() : archive_(*this, "Visibility::Instance") {
+    archive_.Register("m_uiPlotCount", &size_);
+    archive_.Register("m_uiGridWidth", &width_);
+    archive_.Register("m_uiGridHeight", &height_);
+    archive_.Register("m_uiCachedNumRevealedHexes", &revealed_count_);
+    archive_.Register("m_bWrapX", &wrap_x_);
+    archive_.Register("m_bWrapY", &wrap_y_);
+    archive_.Register("m_bCachedNumRevealedHexesOld", &dirty_);
+    archive_.Register("m_pbPlayerRevealed", &revealed_);
+    archive_.Register("m_aExplicitLayers", &layers_[own]);
+    archive_.Register("m_aCombinedLayers", &layers_[combined]);
+    archive_.Register("m_aOutgoingVisibilityBlockers", &blockers_);
+    archive_.Register("m_aOutgoingVisibility", &outgoing_);
+}
+
+// Linux XP2 RVA 0x2bbb130
+Instance::~Instance() {
+    Destroy();
+    archive_.Close();
+}
+
+// Linux XP2 RVA 0x28e04c0
+Manager& Instance::GetParent() const { return *parent_; }
+
+// Linux XP2 RVA 0x2bbb6d0
+void Instance::Uninitialize() {
+    archive_.SetID(UINT32_MAX);
+    initialized_ = false;
+    parent_ = nullptr;
+    player_ = -1;
+    revealed_count_ = 0;
+    dirty_ = false;
+}
+
+// Linux XP2 RVA 0x2bbb120
+void Instance::OnLayerDesync(FAutoVariableBase*) {
+    InitializeVisibilityLayer();
+}
+
+// Linux XP2 RVA 0x2bbb760
+const Instance::LayerArray& Instance::GetGroupLayerArray(Group group) const {
+    return layers_[group == own ? own : combined];
+}
 
 // Linux XP2 RVA 0x2bbb740
-std::vector<Instance::Layer>& Instance::EditGroupLayerArray(Group group) {
+Instance::LayerArray& Instance::EditGroupLayerArray(Group group) {
     return layers_[group == own ? own : combined];
 }
 
@@ -46,13 +89,19 @@ void Instance::Validate(const builder::World& world) {
     validate(content[0], unit_operations::Improvements{world});
 }
 
+// Linux XP2 RVA 0x2bbfb90
+Instance::Layer::Layer() : id(UINT32_MAX), index(UINT32_MAX) {}
+
+// Linux XP2 RVA 0x2bbaa40
+Instance::Layer::~Layer() { Destroy(); }
+
 // Linux XP2 RVA 0x2bbab40
 void Instance::Layer::MoveCopy(Layer&& source) noexcept {
     id = source.id;
     index = source.index;
+    size = std::exchange(source.size, 0);
     width = source.width;
     counts = std::move(source.counts);
-    source.counts.clear();
 }
 
 // Linux XP2 RVA 0x2bbc980
@@ -63,24 +112,27 @@ Instance::Layer::Layer(Index id, Index index) : id(id), index(index) {}
 
 // Linux XP2 RVA 0x2bbaa50
 void Instance::Layer::Destroy() {
-    std::vector<Count>().swap(counts);
+    if (!counts) return;
+    counts.reset();
+    size = 0;
 }
 
 // Linux XP2 RVA 0x2bbaa80
 void Instance::Layer::Initialize(Index size, Index row_width) {
-    if (!counts.empty() && counts.size() != size) Destroy();
+    if (this->size && this->size != size) Destroy();
+    this->size = size;
     width = row_width;
-    if (counts.empty()) counts.resize(size);
+    if (size && !counts) counts = std::make_unique<Count[]>(size);
 }
 
 // Linux XP2 RVA 0x27be1c0
 bool Instance::Layer::IsInitialized() const {
-    return !counts.empty();
+    return counts != nullptr;
 }
 
 // Linux XP2 RVA 0x2bbab00
 void Instance::Layer::Clear(Count value) {
-    std::ranges::fill(counts, value);
+    std::fill_n(counts.get(), size, value);
 }
 
 // Linux XP2 RVA 0x2bc5970
@@ -90,27 +142,28 @@ Index Instance::Layer::GetIndex() const {
 
 // Linux XP2 RVA 0x27f5110
 Index Instance::Layer::GetSize() const {
-    return static_cast<Index>(counts.size());
+    return size;
 }
 
 // Linux XP2 RVA 0x2005450
 Count Instance::Layer::GetCount(Index plot) const {
-    return plot < counts.size() ? counts[plot] : 0;
+    return plot < size ? counts[plot] : 0;
 }
 
 // Linux XP2 RVA 0x2bc59e0
 Count* Instance::Layer::GetEntry(Index plot) {
-    return &counts.at(plot);
+    if (plot >= size) throw std::out_of_range("Visibility layer plot");
+    return counts.get() + plot;
 }
 
 // Linux XP2 RVA 0x2bbc5a0
 void Instance::Layer::SetCount(Index plot, Id value) {
-    counts.at(plot) = static_cast<Count>(value);
+    *GetEntry(plot) = static_cast<Count>(value);
 }
 
 // Linux XP2 RVA 0x2bbc610
 Count Instance::Layer::ChangeCount(Index plot, Id delta) {
-    auto& count = counts.at(plot);
+    auto& count = *GetEntry(plot);
     count = static_cast<Count>(count + static_cast<Count>(delta));
     return count;
 }
@@ -126,15 +179,16 @@ Instance::Layer* Instance::FindLayer(Group group, Index id) {
 // Linux XP2 RVA 0x2bbb800
 const Instance::Layer* Instance::FindLayer(Group group, Index id) const {
     if (group > combined) return nullptr;
-    const auto& layers = layers_[group];
+    const auto& layers = GetGroupLayerArray(group);
     auto it = std::ranges::find(layers, id, &Layer::id);
     return it == layers.end() ? nullptr : &*it;
 }
 
 // Linux XP2 RVA 0x27f50c0
 const Instance::Layer* Instance::GetLayerIndex(Group group, Index index) const {
-    if (group > combined || index >= layers_[group].size()) return nullptr;
-    return &layers_[group][index];
+    if (group > combined) return nullptr;
+    const auto& layers = GetGroupLayerArray(group);
+    return index < layers.size() ? &layers[index] : nullptr;
 }
 
 // Linux XP2 RVA 0x2bc54c0
@@ -184,12 +238,14 @@ Instance::Layer& Instance::AddLayer(Group group, Index id) {
 
 // Linux XP2 RVA 0x2bba5a0
 void Instance::InitializeVisibilityLayer() {
-    for (Group group : {own, combined}) sight_index_[group] = EditLayer(group, sight).index;
+    for (Group group : {own, combined}) sight_layers_[group] = &EditLayer(group, sight);
 }
 
 // Linux XP2 RVA 0x2bbb280
 void Instance::Destroy() {
+    archive_.SetID(UINT32_MAX);
     for (auto& layers : layers_) layers.clear();
+    sight_layers_.fill(nullptr);
     std::vector<std::uint8_t>().swap(revealed_);
     size_ = 0;
 }
@@ -200,6 +256,8 @@ bool Instance::Initialize(Manager* manager, Id player, Index width, Index height
     if (initialized_ && parent_ == manager && player_ == player && size_ == size &&
         wrap_x_ == wrap_x && wrap_y_ == wrap_y) return false;
     if (size_ != size) Destroy();
+    archive_.SetID(player == -1 ? UINT32_MAX :
+        NotificationTarget{static_cast<std::int16_t>(player), 0x25, Index(player)}.GetBits());
     parent_ = manager;
     player_ = player;
     revealed_count_ = 0;
@@ -224,17 +282,17 @@ Id Instance::GetPlayerID() const {
 
 // Linux XP2 RVA 0x2bc5550
 Count Instance::GetGroupVisibilityCount(Group group, Index plot) const {
-    return layers_.at(group).at(sight_index_.at(group)).GetCount(plot);
+    return sight_layers_.at(group)->GetCount(plot);
 }
 
 // Linux XP2 RVA 0x2bc54a0
 void Instance::SetGroupVisibilityCount(Group group, Index plot, Id value) {
-    if (group <= combined) layers_[group].at(sight_index_[group]).SetCount(plot, value);
+    if (group <= combined) sight_layers_[group]->SetCount(plot, value);
 }
 
 // Linux XP2 RVA 0x2bbb780
 Count Instance::ChangeGroupVisibilityCount(Group group, Index plot, Id delta) {
-    return layers_.at(group).at(sight_index_.at(group)).ChangeCount(plot, delta);
+    return sight_layers_.at(group)->ChangeCount(plot, delta);
 }
 
 // Linux XP2 RVA 0x2bbb7a0
@@ -258,6 +316,12 @@ Count Instance::GetVisibilityCount(Index plot, Index layer) const {
     const auto* found = FindLayer(combined, layer);
     if (!found || !found->IsInitialized()) found = FindLayer(own, layer);
     return found ? found->GetCount(plot) : 0;
+}
+
+// Linux XP2 RVA 0x2bbb890
+bool Instance::IsGroupLayerIndexVisible(Group group, Index plot, Index index) const {
+    const auto* layer = GetLayerIndex(group, index);
+    return layer && layer->GetCount(plot) > 0;
 }
 
 // Linux XP2 RVA 0x2bbb7d0
@@ -356,10 +420,10 @@ bool Instance::IsVisible(const TurnUnit* unit) const {
     if (!unit || !unit->location.IsValid() || !IsVisible(unit->location)) return false;
     const bool ours = unit->movement.owner == player_;
     if (!ours && unit->movement.hidden_visibility &&
-        !IsLayerVisible(unit->location, parent_->GetHiddenVisibilityLayerID(0))) return false;
+        !IsLayerVisible(unit->location, GetParent().GetHiddenVisibilityLayerID(0))) return false;
     std::optional<bool> team;
-    if (parent_->effects.team_visibility) team = parent_->effects.team_visibility(*unit);
-    else if (const auto* map = parent_->game_.map_instance) {
+    if (GetParent().effects.team_visibility) team = GetParent().effects.team_visibility(*unit);
+    else if (const auto* map = GetParent().game_.map_instance) {
         const auto& definitions = map->build.game.grants.types;
         if (Index(unit->type) < definitions.size()) team = definitions[unit->type].team_visibility;
     }
@@ -444,7 +508,7 @@ bool remove_reference(std::vector<PlayerCount>& entries, Id player) {
 
 // Linux XP2 RVA 0x2bbbbd0
 bool Instance::AddOutgoingVisibility(Id player) {
-    return parent_->IsValid(player) && add_reference(outgoing_, player);
+    return GetParent().IsValid(player) && add_reference(outgoing_, player);
 }
 
 // Linux XP2 RVA 0x2bbbc60
@@ -454,13 +518,13 @@ bool Instance::RemoveOutgoingVisibility(Id player) {
 
 // Linux XP2 RVA 0x2bbbcd0
 bool Instance::HasOutgoingVisibilityTo(Id player) const {
-    return parent_->IsValid(player) && (player == GetPlayerID() ||
+    return GetParent().IsValid(player) && (player == GetPlayerID() ||
         std::ranges::find(outgoing_, player, &PlayerCount::player) != outgoing_.end());
 }
 
 // Linux XP2 RVA 0x2bbbd40
 bool Instance::AddOutgoingVisibilityBlocker(Id player) {
-    return parent_->IsValid(player) && add_reference(blockers_, player);
+    return GetParent().IsValid(player) && add_reference(blockers_, player);
 }
 
 // Linux XP2 RVA 0x2bbbdd0
@@ -470,9 +534,39 @@ bool Instance::RemoveOutgoingVisibilityBlocker(Id player) {
 
 // Linux XP2 RVA 0x2bbbe40
 bool Instance::HasOutgoingVisibilityBlocker(Id player) const {
-    return parent_->IsValid(player) && player != GetPlayerID() &&
+    return GetParent().IsValid(player) && player != GetPlayerID() &&
         std::ranges::find(blockers_, player, &PlayerCount::player) != blockers_.end();
 }
+
+// Linux XP2 RVA 0x2bc14d0
+Manager::Manager(initialization::Initializer& game) : game_(game) {
+    ms_pkInstance = this;
+}
+
+// Linux XP2 RVA 0x2bc1510
+Manager::~Manager() {
+    all_.reset();
+    none_.reset();
+    while (!players_.empty()) players_.pop_back();
+}
+
+// Linux XP2 RVA 0x2bc5250
+Manager& Manager::GetInstance() { return *ms_pkInstance; }
+
+// Linux XP2 RVA 0x2bc13d0
+void Manager::Validate() {}
+
+// Linux XP2 RVA 0x2bc5210
+const Instance& Manager::GetNoVisibilityInstance() const { return *none_; }
+
+// Linux XP2 RVA 0x2bc5220
+Instance& Manager::EditNoVisibilityInstance() { return *none_; }
+
+// Linux XP2 RVA 0x2bc5230
+const Instance& Manager::GetAllVisibilityInstance() const { return *all_; }
+
+// Linux XP2 RVA 0x2bc5240
+Instance& Manager::EditAllVisibilityInstance() { return *all_; }
 
 Index Manager::slot(Id player) const {
     if (static_cast<Index>(player) > initialization::Initializer::scratch_id) return UINT32_MAX;
@@ -531,21 +625,22 @@ void Manager::InitializePlayer(Id player) {
 
 // Linux XP2 RVA 0x2bc1180
 void Manager::InitializeCachedValues() {
-    none_ = {};
-    none_.Initialize(this, -1, width_, height_, wrap_x_, wrap_y_);
-    all_ = {};
-    all_.Initialize(this, 1000, width_, height_, wrap_x_, wrap_y_);
+    none_ = std::make_unique<Instance>();
+    EditNoVisibilityInstance().Initialize(this, -1, width_, height_, wrap_x_, wrap_y_);
+    all_ = std::make_unique<Instance>();
+    auto& all = EditAllVisibilityInstance();
+    all.Initialize(this, 1000, width_, height_, wrap_x_, wrap_y_);
     for (Group group : {own, combined}) {
         if (group == own) {
-            for (Index layer : content) all_.AddLayer(group, layer).Clear(-1);
+            for (Index layer : content) all.AddLayer(group, layer).Clear(-1);
         }
-        all_.AddLayer(group, hidden_layers_[0]);
+        all.AddLayer(group, hidden_layers_[0]);
         for (Index plot = 0; plot < width_ * height_; ++plot) {
-            all_.SetGroupRevealed(group, plot, true);
-            all_.SetGroupVisibilityCount(group, plot, 1);
+            all.SetGroupRevealed(group, plot, true);
+            all.SetGroupVisibilityCount(group, plot, 1);
         }
     }
-    for (Index i = 0; i < content.size(); ++i) content_indices_[i] = all_.GetLayerIDIndex(content[i]);
+    for (Index i = 0; i < content.size(); ++i) content_indices_[i] = all.GetLayerIDIndex(content[i]);
 }
 
 // Linux XP2 RVA 0x27f5e60
@@ -558,10 +653,25 @@ bool Manager::IsValid(Id player) const {
     return static_cast<Index>(player) < 64 && mapping_bound_ && slot(player) != UINT32_MAX;
 }
 
+// Linux XP2 RVA 0x2c91ea0
+bool Manager::IsValid(Id x, Id y) const {
+    return Index(x) < width_ && Index(y) < height_;
+}
+
+// Linux XP2 RVA 0x2c91ec0
+bool Manager::IsValid(PlotCoord coord) const {
+    return Index(coord.x) < width_ && Index(coord.y) < height_;
+}
+
+// Linux XP2 RVA 0x2c91f00
+bool Manager::IsValid(Index plot) const {
+    return plot < width_ * height_;
+}
+
 // Linux XP2 RVA 0x2bc18c0
 const Instance& Manager::GetVisibility(Id player) const {
-    if (player == 1000) return all_;
-    if (!IsValid(player)) return none_;
+    if (player == 1000) return GetAllVisibilityInstance();
+    if (!IsValid(player)) return GetNoVisibilityInstance();
     return GetVisibilityByIndex(slot(player));
 }
 
@@ -574,7 +684,7 @@ const Instance& Manager::GetVisibilityByIndex(Index index) const {
 
 // Linux XP2 RVA 0x2bc1960
 Instance& Manager::EditVisibility(Id player) {
-    if (player == 1000) return all_;
+    if (player == 1000) return EditAllVisibilityInstance();
     return EditVisibilityByIndex(slot(player));
 }
 
@@ -859,19 +969,6 @@ Id Builder::ChangeVisibilityCount(Id player, Id plot, Id delta) {
     return view.ChangeGroupVisibilityCount(combined, plot, delta);
 }
 
-} // namespace c6::visibility
-
-namespace c6::visibility {
-
-// XP2 pending 0x28e04c0
-GameCore::Map::Player::Visibility::Manager & Instance::GetParent() const {
-    /* XP2 assembly
-    0x28e04c0: mov    rax,QWORD PTR [rdi+0x98]
-    0x28e04c7: ret
-    */
-    ::xp2::unimplemented(0x28e04c0);
-}
-
 // XP2 pending 0x2bba740
 AutoVariableString Instance::toString() const {
     /* XP2 assembly
@@ -915,145 +1012,6 @@ AutoVariableString Instance::toString() const {
     0x2bba7d0: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2bba740);
-}
-
-// XP2 pending 0x2bbb120
-void Instance::OnLayerDesync(::c6::FAutoVariableBase * desyncedVariableBase) {
-    /* XP2 assembly
-    0x2bbb120: jmp    1ea2b80 <GameCore::Map::Player::Visibility::Instance::InitializeVisibilityLayer()@plt>
-    */
-    ::xp2::unimplemented(0x2bbb120);
-}
-
-// XP2 pending 0x2bbb130
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2bbb130: push   r14
-    0x2bbb132: push   rbx
-    0x2bbb133: push   rax
-    0x2bbb134: mov    rbx,rdi
-    0x2bbb137: call   1ef9570 <GameCore::Map::Player::Visibility::Instance::Destroy()@plt>
-    0x2bbb13c: lea    rdi,[rbx+0x3a0]
-    0x2bbb143: call   1e28300 <FAutoVariable<Types::Vector<GameCore::Map::Player::Visibility::PlayerTypeCount, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb148: lea    rdi,[rbx+0x378]
-    0x2bbb14f: call   1e28300 <FAutoVariable<Types::Vector<GameCore::Map::Player::Visibility::PlayerTypeCount, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb154: lea    rdi,[rbx+0x280]
-    0x2bbb15b: call   1fb6550 <FAutoVariable<Types::Vector<GameCore::Map::Player::Visibility::Instance::Layer, Types::LinearAlloc::DefaultInline<GameCore::Map::Player::Visibility::Instance::Layer, 8u, 51u, 0u> >, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb160: lea    rdi,[rbx+0x188]
-    0x2bbb167: call   1fb6550 <FAutoVariable<Types::Vector<GameCore::Map::Player::Visibility::Instance::Layer, Types::LinearAlloc::DefaultInline<GameCore::Map::Player::Visibility::Instance::Layer, 8u, 51u, 0u> >, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb16c: lea    rdi,[rbx+0x160]
-    0x2bbb173: call   1f3aa10 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb178: lea    rdi,[rbx+0x138]
-    0x2bbb17f: call   1f39290 <FAutoVariable<bool, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb184: lea    rdi,[rbx+0x120]
-    0x2bbb18b: call   1f39290 <FAutoVariable<bool, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb190: lea    rdi,[rbx+0x108]
-    0x2bbb197: call   1f39290 <FAutoVariable<bool, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb19c: lea    rdi,[rbx+0xf0]
-    0x2bbb1a3: call   1ec39a0 <FAutoVariable<unsigned int, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb1a8: lea    rdi,[rbx+0xd8]
-    0x2bbb1af: call   1ec39a0 <FAutoVariable<unsigned int, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb1b4: lea    rdi,[rbx+0xc0]
-    0x2bbb1bb: call   1ec39a0 <FAutoVariable<unsigned int, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb1c0: lea    rdi,[rbx+0xa8]
-    0x2bbb1c7: call   1ec39a0 <FAutoVariable<unsigned int, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb1cc: mov    rdi,rbx
-    0x2bbb1cf: add    rsp,0x8
-    0x2bbb1d3: pop    rbx
-    0x2bbb1d4: pop    r14
-    0x2bbb1d6: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2bbb1db: mov    r14,rax
-    0x2bbb1de: lea    rdi,[rbx+0x3a0]
-    0x2bbb1e5: call   1e28300 <FAutoVariable<Types::Vector<GameCore::Map::Player::Visibility::PlayerTypeCount, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb1ea: lea    rdi,[rbx+0x378]
-    0x2bbb1f1: call   1e28300 <FAutoVariable<Types::Vector<GameCore::Map::Player::Visibility::PlayerTypeCount, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb1f6: lea    rdi,[rbx+0x280]
-    0x2bbb1fd: call   1fb6550 <FAutoVariable<Types::Vector<GameCore::Map::Player::Visibility::Instance::Layer, Types::LinearAlloc::DefaultInline<GameCore::Map::Player::Visibility::Instance::Layer, 8u, 51u, 0u> >, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb202: lea    rdi,[rbx+0x188]
-    0x2bbb209: call   1fb6550 <FAutoVariable<Types::Vector<GameCore::Map::Player::Visibility::Instance::Layer, Types::LinearAlloc::DefaultInline<GameCore::Map::Player::Visibility::Instance::Layer, 8u, 51u, 0u> >, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb20e: lea    rdi,[rbx+0x160]
-    0x2bbb215: call   1f3aa10 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb21a: lea    rdi,[rbx+0x138]
-    0x2bbb221: call   1f39290 <FAutoVariable<bool, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb226: lea    rdi,[rbx+0x120]
-    0x2bbb22d: call   1f39290 <FAutoVariable<bool, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb232: lea    rdi,[rbx+0x108]
-    0x2bbb239: call   1f39290 <FAutoVariable<bool, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb23e: lea    rdi,[rbx+0xf0]
-    0x2bbb245: call   1ec39a0 <FAutoVariable<unsigned int, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb24a: lea    rdi,[rbx+0xd8]
-    0x2bbb251: call   1ec39a0 <FAutoVariable<unsigned int, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb256: lea    rdi,[rbx+0xc0]
-    0x2bbb25d: call   1ec39a0 <FAutoVariable<unsigned int, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb262: lea    rdi,[rbx+0xa8]
-    0x2bbb269: call   1ec39a0 <FAutoVariable<unsigned int, GameCore::Map::Player::Visibility::Instance>::~FAutoVariable()@plt>
-    0x2bbb26e: mov    rdi,rbx
-    0x2bbb271: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2bbb276: mov    rdi,r14
-    0x2bbb279: call   1fcd1f0 <__clang_call_terminate>
-    */
-    ::xp2::unimplemented(0x2bbb130);
-}
-
-// XP2 pending 0x2bbb6d0
-void Instance::Uninitialize() {
-    /* XP2 assembly
-    0x2bbb6d0: push   rbx
-    0x2bbb6d1: sub    rsp,0x10
-    0x2bbb6d5: mov    rbx,rdi
-    0x2bbb6d8: mov    esi,0xffffffff
-    0x2bbb6dd: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x2bbb6e2: mov    BYTE PTR [rbx+0x3c8],0x0
-    0x2bbb6e9: mov    QWORD PTR [rbx+0x98],0x0
-    0x2bbb6f4: mov    DWORD PTR [rbx+0xa0],0xffffffff
-    0x2bbb6fe: mov    DWORD PTR [rsp+0xc],0x0
-    0x2bbb706: lea    rdi,[rbx+0xf0]
-    0x2bbb70d: lea    rsi,[rsp+0xc]
-    0x2bbb712: call   1ee9c30 <FAutoVariable<unsigned int, GameCore::Map::Player::Visibility::Instance>::operator=(unsigned int&&)@plt>
-    0x2bbb717: mov    BYTE PTR [rsp+0xb],0x0
-    0x2bbb71c: add    rbx,0x138
-    0x2bbb723: lea    rsi,[rsp+0xb]
-    0x2bbb728: mov    rdi,rbx
-    0x2bbb72b: call   1e983f0 <FAutoVariable<bool, GameCore::Map::Player::Visibility::Instance>::operator=(bool&&)@plt>
-    0x2bbb730: add    rsp,0x10
-    0x2bbb734: pop    rbx
-    0x2bbb735: ret
-    */
-    ::xp2::unimplemented(0x2bbb6d0);
-}
-
-// XP2 pending 0x2bbb760
-const ::xp2::Type<"GameCore::Map::Player::Visibility::Instance::LayerArray"> & Instance::GetGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) const {
-    /* XP2 assembly
-    0x2bbb760: lea    rcx,[rdi+0x198]
-    0x2bbb767: lea    rax,[rdi+0x290]
-    0x2bbb76e: test   esi,esi
-    0x2bbb770: cmove  rax,rcx
-    0x2bbb774: ret
-    */
-    ::xp2::unimplemented(0x2bbb760);
-}
-
-// XP2 pending 0x2bbb890
-bool Instance::IsGroupLayerIndexVisible(GameCore::Map::Player::Visibility::VisibilityGroup eGroup, unsigned int uiPlotIndex, unsigned int uiLayerIndex) const {
-    /* XP2 assembly
-    0x2bbb890: push   rbx
-    0x2bbb891: mov    ebx,edx
-    0x2bbb893: mov    edx,ecx
-    0x2bbb895: call   1e73ed0 <GameCore::Map::Player::Visibility::Instance::GetLayerIndex(GameCore::Map::Player::Visibility::VisibilityGroup, unsigned int) const@plt>
-    0x2bbb89a: test   rax,rax
-    0x2bbb89d: je     2bbb8b1
-    0x2bbb89f: mov    rdi,rax
-    0x2bbb8a2: mov    esi,ebx
-    0x2bbb8a4: call   1f479b0 <GameCore::Map::Player::Visibility::Instance::Layer::GetCount(unsigned int) const@plt>
-    0x2bbb8a9: test   ax,ax
-    0x2bbb8ac: setg   al
-    0x2bbb8af: jmp    2bbb8b3
-    0x2bbb8b1: xor    eax,eax
-    0x2bbb8b3: pop    rbx
-    0x2bbb8b4: ret
-    */
-    ::xp2::unimplemented(0x2bbb890);
 }
 
 // XP2 pending 0x2bba5f0
@@ -1223,14 +1181,6 @@ bool Instance::Layer::Read(Serialization::IStream & loadFrom) {
     ::xp2::unimplemented(0x2bba9e0);
 }
 
-// XP2 pending 0x2bbaa40
-void Instance::Layer::Destruct() {
-    /* XP2 assembly
-    0x2bbaa40: jmp    1e6a5e0 <GameCore::Map::Player::Visibility::Instance::Layer::Destroy()@plt>
-    */
-    ::xp2::unimplemented(0x2bbaa40);
-}
-
 // XP2 pending 0x2bbab20
 bool Instance::Layer::WriteCountData(Serialization::OStream & writeTo) const {
     /* XP2 assembly
@@ -1245,29 +1195,6 @@ bool Instance::Layer::WriteCountData(Serialization::OStream & writeTo) const {
     0x2bbab36: ret
     */
     ::xp2::unimplemented(0x2bbab20);
-}
-
-// XP2 pending 0x2bbfb90
-void Instance::Layer::Construct() {
-    /* XP2 assembly
-    0x2bbfb90: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x2bbfb97: xorps  xmm0,xmm0
-    0x2bbfb9a: movups XMMWORD PTR [rdi+0x8],xmm0
-    0x2bbfb9e: ret
-    */
-    ::xp2::unimplemented(0x2bbfb90);
-}
-
-} // namespace c6::visibility
-
-namespace c6::visibility {
-
-// XP2 pending 0x2bc13d0
-void Manager::Validate() {
-    /* XP2 assembly
-    0x2bc13d0: ret
-    */
-    ::xp2::unimplemented(0x2bc13d0);
 }
 
 // XP2 pending 0x2bc1430
@@ -1324,148 +1251,6 @@ AutoVariableString Manager::toString() const {
     ::xp2::unimplemented(0x2bc1430);
 }
 
-// XP2 pending 0x2bc14d0
-void Manager::Construct() {
-    /* XP2 assembly
-    0x2bc14d0: mov    DWORD PTR [rdi],0x0
-    0x2bc14d6: mov    QWORD PTR [rdi+0x8],0x0
-    0x2bc14de: mov    QWORD PTR [rdi+0x18],0xffffffffffffffff
-    0x2bc14e6: mov    DWORD PTR [rdi+0x20],0xffffffff
-    0x2bc14ed: mov    WORD PTR [rdi+0x2a],0x0
-    0x2bc14f3: xorps  xmm0,xmm0
-    0x2bc14f6: movups XMMWORD PTR [rdi+0x40],xmm0
-    0x2bc14fa: movups XMMWORD PTR [rdi+0x30],xmm0
-    0x2bc14fe: mov    QWORD PTR [rdi+0x50],0x0
-    0x2bc1506: mov    QWORD PTR [rip+0x104511b],rdi        # 3c06628 <GameCore::Map::Player::Visibility::ms_pkInstance>
-    0x2bc150d: ret
-    */
-    ::xp2::unimplemented(0x2bc14d0);
-}
-
-// XP2 pending 0x2bc1510
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x2bc1510: push   r14
-    0x2bc1512: push   rbx
-    0x2bc1513: push   rax
-    0x2bc1514: mov    rbx,rdi
-    0x2bc1517: mov    r14,QWORD PTR [rbx+0x50]
-    0x2bc151b: mov    QWORD PTR [rbx+0x50],0x0
-    0x2bc1523: test   r14,r14
-    0x2bc1526: je     2bc1538
-    0x2bc1528: mov    rdi,r14
-    0x2bc152b: call   1f53b90 <GameCore::Map::Player::Visibility::Instance::~Instance()@plt>
-    0x2bc1530: mov    rdi,r14
-    0x2bc1533: call   1e79f60 <operator delete(void*)@plt>
-    0x2bc1538: mov    r14,QWORD PTR [rbx+0x48]
-    0x2bc153c: mov    QWORD PTR [rbx+0x48],0x0
-    0x2bc1544: test   r14,r14
-    0x2bc1547: je     2bc1559
-    0x2bc1549: mov    rdi,r14
-    0x2bc154c: call   1f53b90 <GameCore::Map::Player::Visibility::Instance::~Instance()@plt>
-    0x2bc1551: mov    rdi,r14
-    0x2bc1554: call   1e79f60 <operator delete(void*)@plt>
-    0x2bc1559: add    rbx,0x30
-    0x2bc155d: mov    rdi,rbx
-    0x2bc1560: add    rsp,0x8
-    0x2bc1564: pop    rbx
-    0x2bc1565: pop    r14
-    0x2bc1567: jmp    1f0f9c0 <std::__1::__vector_base<std::__1::unique_ptr<GameCore::Map::Player::Visibility::Instance, std::__1::default_delete<GameCore::Map::Player::Visibility::Instance> >, std::__1::allocator<std::__1::unique_ptr<GameCore::Map::Player::Visibility::Instance, std::__1::default_delete<GameCore::Map::Player::Visibility::Instance> > > >::~__vector_base()@plt>
-    */
-    ::xp2::unimplemented(0x2bc1510);
-}
-
-// XP2 pending 0x2bc5210
-const GameCore::Map::Player::Visibility::Instance & Manager::GetNoVisibilityInstance() const {
-    /* XP2 assembly
-    0x2bc5210: mov    rax,QWORD PTR [rdi+0x48]
-    0x2bc5214: ret
-    */
-    ::xp2::unimplemented(0x2bc5210);
-}
-
-// XP2 pending 0x2bc5220
-GameCore::Map::Player::Visibility::Instance & Manager::EditNoVisibilityInstance() {
-    /* XP2 assembly
-    0x2bc5220: mov    rax,QWORD PTR [rdi+0x48]
-    0x2bc5224: ret
-    */
-    ::xp2::unimplemented(0x2bc5220);
-}
-
-// XP2 pending 0x2bc5230
-const GameCore::Map::Player::Visibility::Instance & Manager::GetAllVisibilityInstance() const {
-    /* XP2 assembly
-    0x2bc5230: mov    rax,QWORD PTR [rdi+0x50]
-    0x2bc5234: ret
-    */
-    ::xp2::unimplemented(0x2bc5230);
-}
-
-// XP2 pending 0x2bc5240
-GameCore::Map::Player::Visibility::Instance & Manager::EditAllVisibilityInstance() {
-    /* XP2 assembly
-    0x2bc5240: mov    rax,QWORD PTR [rdi+0x50]
-    0x2bc5244: ret
-    */
-    ::xp2::unimplemented(0x2bc5240);
-}
-
-// XP2 pending 0x2bc5250
-GameCore::Map::Player::Visibility::Manager & Manager::GetInstance() {
-    /* XP2 assembly
-    0x2bc5250: mov    rax,QWORD PTR [rip+0x10413d1]        # 3c06628 <GameCore::Map::Player::Visibility::ms_pkInstance>
-    0x2bc5257: ret
-    */
-    ::xp2::unimplemented(0x2bc5250);
-}
-
-// XP2 pending 0x2c91ea0
-bool Manager::IsValid(int iX, int iY) const {
-    /* XP2 assembly
-    0x2c91ea0: cmp    DWORD PTR [rdi+0x10],esi
-    0x2c91ea3: jbe    2c91eac
-    0x2c91ea5: cmp    DWORD PTR [rdi+0x14],edx
-    0x2c91ea8: seta   al
-    0x2c91eab: ret
-    0x2c91eac: xor    eax,eax
-    0x2c91eae: ret
-    */
-    ::xp2::unimplemented(0x2c91ea0);
-}
-
-// XP2 pending 0x2c91ec0
-bool Manager::IsValid(GameCore::PlotCoord kLocation) const {
-    /* XP2 assembly
-    0x2c91ec0: mov    eax,DWORD PTR [rsi]
-    0x2c91ec2: cmp    eax,DWORD PTR [rdi+0x10]
-    0x2c91ec5: jae    2c91ed1
-    0x2c91ec7: mov    eax,DWORD PTR [rsi+0x4]
-    0x2c91eca: cmp    eax,DWORD PTR [rdi+0x14]
-    0x2c91ecd: setb   al
-    0x2c91ed0: ret
-    0x2c91ed1: xor    eax,eax
-    0x2c91ed3: ret
-    */
-    ::xp2::unimplemented(0x2c91ec0);
-}
-
-// XP2 pending 0x2c91f00
-bool Manager::IsValid(unsigned int uiPlotIndex) const {
-    /* XP2 assembly
-    0x2c91f00: mov    eax,DWORD PTR [rdi+0x14]
-    0x2c91f03: imul   eax,DWORD PTR [rdi+0x10]
-    0x2c91f07: cmp    eax,esi
-    0x2c91f09: seta   al
-    0x2c91f0c: ret
-    */
-    ::xp2::unimplemented(0x2c91f00);
-}
-
-} // namespace c6::visibility
-
-namespace c6::visibility {
-
 // Linux XP2 RVA 0x23a59a0
 const char* AdjustPlayerAllAlliancesProvideSharedVis::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ALL_ALLIANCES_PROVIDE_SHARED_VIS"; }
 
@@ -1499,10 +1284,6 @@ void AdjustPlayerAllAlliancesProvideSharedVis::Construct() {
     */
     ::xp2::unimplemented(0x2585ab0);
 }
-
-} // namespace c6::visibility
-
-namespace c6::visibility {
 
 // Linux XP2 RVA 0x23aa050
 const char* AllianceGrantSharedVis::GetTypeName() { return "EFFECT_ALLIANCE_GRANT_SHARED_VIS"; }

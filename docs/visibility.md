@@ -2,6 +2,14 @@
 
 [Manager](../include/c6/visibility/visibility.hpp) reads the initializer's map, allocation order, alive and ever-alive lists, observer ID and message switch. Initialize it with the dimensions and wrapping of that map. Call `InitializePlayer` after adding each player to the roster. The [implementation](../src/c6/visibility/visibility.cpp) stores one visibility instance per allocation slot, with separate fallback views for an absent player and observer 1000.
 
+## Ownership and bounds
+
+The most recently constructed manager registers itself for `GetInstance`. Use this accessor only during that manager's lifetime. The native constructor writes the global at 0x3c06628 and the destructor leaves it untouched. Independent simulator worlds pass their manager directly. Each call to `InitializeCachedValues` replaces the absent-player and observer views in that order. Reacquire both references after a refresh. `Destroy` releases allocated players while preserving the two cached views. The destructor releases the observer, the absent-player view and then the player slots in reverse order. The native map owner calls are at 0x2a47344, 0x2a474b7 and 0x2a4929d. The reverse slot loop is at 0x2bc53c0.
+
+`Instance::Uninitialize` detaches the player and resets the discovery total and its dirty flag. It preserves the discovery bytes, layers and sharing lists. Each layer owns its signed count array. Both sight pointers are rebound after layer growth. Call `OnLayerDesync` after external relocation of either group array and before querying sight. The logical archive tracks field bindings and the component ID. Network delta dispatch is outside this implementation.
+
+Manager coordinate checks compare each unsigned coordinate with its dimension, even for wrapping maps. The unsigned plot overload checks the low 32 bits of width times height. The signed single-argument overload checks a player ID. The instance coordinate queries below use the linear index.
+
 ## Sight and discovery
 
 * The two groups have independent signed 16-bit counts. Group 0 tracks own sight and group 1 tracks combined sight. Both read and write the same discovery bytes. Setting a byte invalidates the cached number of revealed hexes. Plot queries return 2 for positive combined sight, otherwise 1 for discovered and 0 for unknown.
@@ -49,6 +57,6 @@ The [map layer records](functions/map_layers.tsv) and [tests](../tests/c6/map/in
 
 ## Evidence and scope
 
-The [function records](functions/visibility.tsv) trace 90 Linux XP2 addresses to [direct C++ checks](../tests/c6/visibility/visibility.cpp). One address overlaps the prior plot yield implementation. The evidence combines the pinned Steam build 15296837 symbol table and instruction paths with the local Linux research in `c6-re/docs/native-arena-phase-pipeline-costs.md` and `c6-re/docs/linux-first-contact-cities.md`. The former documents plot state and observer refresh. The latter identifies radius one with delta zero and the visitor defaults used for capital discovery. The tests use synthetic inputs, including a wrapping map. No live or archived engine comparison was run for this component.
+The [function records](functions/visibility.tsv) trace Linux XP2 addresses to [direct C++ checks](../tests/c6/visibility/visibility.cpp). One address overlaps the prior plot yield implementation. The evidence combines the pinned Steam build 15296837 symbol table and instruction paths with the local Linux research in `c6-re/docs/native-arena-phase-pipeline-costs.md` and `c6-re/docs/linux-first-contact-cities.md`. The former documents plot state and observer refresh. The latter identifies radius one with delta zero and the visitor defaults used for capital discovery. The tests use synthetic inputs, including a wrapping map. No live or archived engine comparison was run for this component.
 
 A resource callback can stand in for the builder. Bind [discovery](discovery.md) for plot contents or supply that callback. Unbound effects omit their downstream work, including discovery subscribers and any movement completion they request. Keep the recipient list stable during callbacks. Sight generation, archive synchronization, rendering and RNG use by external subscribers are outside this component. The tested paths consume no RNG themselves.

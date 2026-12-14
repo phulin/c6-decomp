@@ -4,7 +4,7 @@ rva	implementation	test	status	limits
 0x2882f20	c6::found_city::ExpelOptions::ExpelOptions	tests/c6/found_city/placement_rules.cpp options	implemented	-
 0x2a4eb20	c6::components::PlacementRules::ChangeUnitLayer	tests/c6/found_city/placement_rules.cpp lifecycle	implemented	Container, zero-layer counts and local layer views share the same roster.
 0x2b5c3d0	c6::Processor::DoOverstackedCheck	tests/c6/found_city/placement_rules.cpp overstacked	implemented	Explicit call. The stock sharing gate prevents range validation. Nonhuman units run delayed-death cleanup.
-0x2bbab40	c6::visibility::Instance::Layer::MoveCopy	tests/c6/visibility/visibility.cpp layer_storage	implemented	Transfers vector storage. Source retains identifiers and width.
+0x2bbab40	c6::visibility::Instance::Layer::MoveCopy	tests/c6/visibility/visibility.cpp layer_storage	implemented	Transfers count array ownership. Source retains identifiers and width.
 0x2bbc0d0	c6::visibility::Instance::Layer::Layer(id,index)	tests/c6/visibility/visibility.cpp layer_storage	implemented	-
 0x2bbc980	c6::visibility::Instance::Layer::Layer(move)	tests/c6/visibility/visibility.cpp layer_storage	implemented	-
 0x2bece60	c6::components::MovementRules::Get	tests/c6/found_city/placement_rules.cpp lifecycle	implemented	Game rule manager replaces singleton storage.

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/auto_variable_string.hpp"
+#include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
@@ -41,14 +41,17 @@ struct Discovery;
 struct Instance {
     struct Layer {
         Index id, index;
-        Index width = 0;
-        std::vector<Count> counts{};
+        Index size = 0, width = 0;
+        std::unique_ptr<Count[]> counts;
+
+        Layer();
+        ~Layer();
 
         Layer(Index id, Index index);
-        Layer(const Layer&) = default;
-        Layer& operator=(const Layer&) = default;
+        Layer(const Layer&) = delete;
+        Layer& operator=(const Layer&) = delete;
         Layer(Layer&&) noexcept;
-        Layer& operator=(Layer&&) noexcept = default;
+        Layer& operator=(Layer&&) noexcept = delete;
         void MoveCopy(Layer&&) noexcept;
         void Destroy();
         void Initialize(Index size, Index row_width);
@@ -61,7 +64,6 @@ struct Instance {
         void SetCount(Index plot, Id value);
         Count ChangeCount(Index plot, Id delta);
 
-
     public:
         // XP2 declaration 0x2bba5f0
         bool ReadCountData(Serialization::IStream & loadFrom);
@@ -72,17 +74,21 @@ struct Instance {
         bool Write(Serialization::OStream & writeTo) const;
         // XP2 declaration 0x2bba9e0
         bool Read(Serialization::IStream & loadFrom);
-        // XP2 declaration 0x2bbaa40
-        void Destruct();
         // XP2 declaration 0x2bbab20
         bool WriteCountData(Serialization::OStream & writeTo) const;
-        // XP2 declaration 0x2bbfb90
-        static void Construct();
     };
 
+    static_assert(sizeof(Layer) == 24);
+    using LayerArray = std::vector<Layer>;
+
     Instance();
+    ~Instance();
+    void Uninitialize();
+    Manager& GetParent() const;
+    void OnLayerDesync(FAutoVariableBase*);
+    const LayerArray& GetGroupLayerArray(Group) const;
     void Validate(const builder::World&);
-    std::vector<Layer>& EditGroupLayerArray(Group);
+    LayerArray& EditGroupLayerArray(Group);
     bool Initialize(Manager* manager, Id player, Index width, Index height, bool wrap_x, bool wrap_y);
     void Destroy();
     Id GetPlayerID() const;
@@ -106,6 +112,7 @@ struct Instance {
     Count GetVisibilityCount(Index plot) const;
     Count GetVisibilityCount(PlotCoord coord) const;
     Count GetVisibilityCount(Index plot, Index layer) const;
+    bool IsGroupLayerIndexVisible(Group group, Index plot, Index index) const;
     bool IsGroupLayerVisible(Group group, Index plot, Index layer) const;
     bool IsLayerVisible(Index plot, Index layer) const;
     bool IsLayerVisible(PlotCoord coord, Index layer) const;
@@ -143,35 +150,22 @@ struct Instance {
     bool HasOutgoingVisibilityBlocker(Id player) const;
 
 private:
+    FAutoArchiveClassContainer<Instance> archive_;
     Manager* parent_ = nullptr;
     Id player_ = -1;
     Index width_ = 0, height_ = 0, size_ = 0;
     bool wrap_x_ = false, wrap_y_ = false, initialized_ = false;
-    std::array<std::vector<Layer>, 2> layers_;
-    std::array<Index, 2> sight_index_{};
+    std::array<Layer*, 2> sight_layers_{};
     std::vector<std::uint8_t> revealed_;
     Index revealed_count_ = 0;
     bool dirty_ = false;
-    std::vector<PlayerCount> outgoing_, blockers_;
+    std::array<LayerArray, 2> layers_;
+    std::vector<PlayerCount> blockers_, outgoing_;
 
 public:
-    // XP2 declaration 0x28e04c0
-    GameCore::Map::Player::Visibility::Manager & GetParent() const;
     // XP2 declaration 0x2bba740
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2bbb120
-    // DWARF: void OnLayerDesync(FAutoVariableBase * desyncedVariableBase);
-    void OnLayerDesync(::c6::FAutoVariableBase * desyncedVariableBase);
-    // XP2 declaration 0x2bbb130
-    void Destruct();
-    // XP2 declaration 0x2bbb6d0
-    void Uninitialize();
-    // XP2 declaration 0x2bbb760
-    // DWARF: const GameCore::Map::Player::Visibility::Instance::LayerArray & GetGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) const;
-    const ::xp2::Type<"GameCore::Map::Player::Visibility::Instance::LayerArray"> & GetGroupLayerArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) const;
-    // XP2 declaration 0x2bbb890
-    bool IsGroupLayerIndexVisible(GameCore::Map::Player::Visibility::VisibilityGroup eGroup, unsigned int uiPlotIndex, unsigned int uiLayerIndex) const;
 };
 
 // The host runs these gameplay callees synchronously. Keep the outgoing list
@@ -198,7 +192,20 @@ struct Effects {
 };
 
 struct Manager {
-    explicit Manager(initialization::Initializer& game) : game_(game) {}
+    using PlayerVisibilityPtr = std::unique_ptr<Instance>;
+    using PlayerVisibilityInstanceVector = std::vector<PlayerVisibilityPtr>;
+
+    explicit Manager(initialization::Initializer& game);
+    ~Manager();
+    static Manager& GetInstance();
+    void Validate();
+    const Instance& GetNoVisibilityInstance() const;
+    Instance& EditNoVisibilityInstance();
+    const Instance& GetAllVisibilityInstance() const;
+    Instance& EditAllVisibilityInstance();
+    bool IsValid(Id x, Id y) const;
+    bool IsValid(PlotCoord coord) const;
+    bool IsValid(Index plot) const;
     Manager(const Manager&) = delete;
     Manager& operator=(const Manager&) = delete;
     Effects effects{};
@@ -261,9 +268,9 @@ private:
     bool wrap_x_ = false, wrap_y_ = false, initialized_ = false;
     bool mapping_bound_ = false;
     std::array<Index, 1> hidden_layers_{};
-    std::array<Index, 3> content_indices_{};
-    std::vector<std::unique_ptr<Instance>> players_;
-    Instance none_, all_;
+    std::array<Index, 3> content_indices_{UINT32_MAX, UINT32_MAX, UINT32_MAX};
+    PlayerVisibilityInstanceVector players_;
+    PlayerVisibilityPtr none_, all_;
     Index slot(Id player) const;
     enum class Change { grant, blocker };
     void install_sight(Instance& from, Instance& to, Change change);
@@ -271,31 +278,9 @@ private:
     void propagate_shared(Id player, Id plot, State state, Index mask, bool first);
 
 public:
-    // XP2 declaration 0x2bc13d0
-    void Validate();
     // XP2 declaration 0x2bc1430
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2bc14d0
-    static void Construct();
-    // XP2 declaration 0x2bc1510
-    void Destruct();
-    // XP2 declaration 0x2bc5210
-    const GameCore::Map::Player::Visibility::Instance & GetNoVisibilityInstance() const;
-    // XP2 declaration 0x2bc5220
-    GameCore::Map::Player::Visibility::Instance & EditNoVisibilityInstance();
-    // XP2 declaration 0x2bc5230
-    const GameCore::Map::Player::Visibility::Instance & GetAllVisibilityInstance() const;
-    // XP2 declaration 0x2bc5240
-    GameCore::Map::Player::Visibility::Instance & EditAllVisibilityInstance();
-    // XP2 declaration 0x2bc5250
-    static GameCore::Map::Player::Visibility::Manager & GetInstance();
-    // XP2 declaration 0x2c91ea0
-    bool IsValid(int iX, int iY) const;
-    // XP2 declaration 0x2c91ec0
-    bool IsValid(GameCore::PlotCoord kLocation) const;
-    // XP2 declaration 0x2c91f00
-    bool IsValid(unsigned int uiPlotIndex) const;
 };
 
 struct AllianceGrantSharedVis {

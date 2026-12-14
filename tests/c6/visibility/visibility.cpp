@@ -43,6 +43,12 @@ struct Fixture : init::Effects {
 };
 
 void layer_storage() {
+    Instance::Layer blank;
+    check(blank.id == UINT32_MAX && blank.index == UINT32_MAX && !blank.width &&
+          !blank.GetSize() && !blank.IsInitialized(), "default layer has invalid keys");
+    blank.Initialize(3, 3);
+    blank.Initialize(0, 2);
+    check(!blank.IsInitialized() && !blank.GetSize() && blank.width == 2, "empty resize releases counts");
     Instance::Layer layer{99, 3};
     check(!layer.IsInitialized() && layer.GetIndex() == 3 && layer.GetSize() == 0, "empty layer");
     layer.Clear(-1);
@@ -86,11 +92,17 @@ void layers() {
     check(v.GetVisibilityCount(8, 17) == 2 && !v.IsLayerVisible(8, 17) &&
           v.IsGroupLayerVisible(own, 8, 17) && !v.IsGroupLayerVisible(own, 8, 19),
           "count can fall back to own, visibility checks just one group");
+    check(&read.GetGroupLayerArray(own) == &v.EditGroupLayerArray(own) &&
+          &read.GetGroupLayerArray(Group(7)) == &v.EditGroupLayerArray(combined) &&
+          read.IsGroupLayerIndexVisible(own, 8, 1) && !read.IsGroupLayerIndexVisible(combined, 8, 1) &&
+          !read.IsGroupLayerIndexVisible(Group(7), 8, 1) && !read.IsGroupLayerIndexVisible(own, 20, 1) &&
+          !read.IsGroupLayerIndexVisible(own, 8, 17), "group storage and sparse indexed visibility");
     v.EditLayer(combined, 17);
     check(v.GetVisibilityCount(8, 17) == 0 && v.GetVisibilityCount(8, 19) == 0, "initialized zero wins");
     check(!v.EditLayerEntry(own, 8, 19) && v.ChangeGroupVisibilityCount(own, 8, 1, 19) == 0,
           "missing layer edits");
     *v.EditLayerEntry(combined, 8, 17) = -1;
+    check(!v.IsGroupLayerIndexVisible(combined, 8, 1), "negative detection is invisible");
     check(v.ChangeGroupVisibilityCount(combined, 8, 3, 17) == 2 &&
           v.IsLayerVisible({3, 1}, 17) && v.IsLayerVisible(3, 1, 17), "layer coordinates");
     for (Index i = 30; i < 50; ++i) v.AddLayer(own, i);
@@ -102,6 +114,13 @@ void layers() {
     v.SetGroupRevealed(own, 8, true);
     check(v.Initialize(nullptr, 2, 5, 4, true, false) && !v.IsRevealed(8) && v.GetVisibilityCount(8) == 2,
           "same size reuses layer counts but clears discovery");
+    for (auto group : {own, combined}) {
+        auto& storage = v.EditGroupLayerArray(group);
+        storage.reserve(storage.capacity() + 1);
+    }
+    v.OnLayerDesync(nullptr);
+    check(v.GetGroupVisibilityCount(own, 8) == 4 && v.GetVisibilityCount(8) == 2,
+          "desync rebinds both relocated sight layers");
     v.Destroy();
     check(!v.IsValid(0u) && !v.FindLayer(own, sight), "instance releases layers");
 }
@@ -109,7 +128,13 @@ void layers() {
 void setup() {
     Fixture f;
     auto& m = f.manager;
+    check(&Manager::GetInstance() == &m && m.IsValid(4, 3) && m.IsValid(PlotCoord{0, 0}) &&
+          !m.IsValid(-1, 1) && !m.IsValid(0, -1) && !m.IsValid(5, 0) && !m.IsValid(0, 4) &&
+          !m.IsValid(PlotCoord{-1, 1}) && !m.IsValid(PlotCoord{5, 0}) && !m.IsValid(PlotCoord{0, 4}) &&
+          m.IsValid(19u) && !m.IsValid(20u) && !m.IsValid(UINT32_MAX) && !m.IsValid(19),
+          "manager checks dimensions before linearization and distinguishes plots from players");
     Manager late{f.game};
+    check(&Manager::GetInstance() == &late && !late.GetPlayerCount(), "latest manager registered");
     late.InitializePlayer(7);
     check(!late.IsValid(7), "uninitialized manager");
     f.game.DisableVisibilityUpdateMessages(true);
@@ -123,9 +148,17 @@ void setup() {
     check(m.GetVisibility(-1).GetPlayerID() == -1 && !m.GetVisibility(3).IsVisible(1u) &&
           m.GetVisibility(1000).IsVisible(19) && m.EditVisibility(1000).GetNumRevealedHexes() == 20,
           "empty and all visibility");
+    check(&m.EditNoVisibilityInstance() == &m.GetVisibility(-1) &&
+          &m.GetNoVisibilityInstance() == &m.GetVisibility(3) &&
+          &m.GetAllVisibilityInstance() == &m.EditVisibility(1000) &&
+          &m.EditAllVisibilityInstance() == &m.GetVisibility(1000), "fallback aliases");
+    m.EditNoVisibilityInstance().SetGroupVisibilityCount(combined, 1, 3);
     m.EditVisibility(1000).SetGroupRevealed(own, 1, false);
+    m.Validate();
+    check(m.GetVisibility(-1).GetVisibilityCount(1) == 3 && !m.GetVisibility(1000).IsRevealed(1),
+          "validate preserves edited defaults");
     m.InitializeCachedValues();
-    check(m.GetVisibility(1000).IsRevealed(1) && m.GetHiddenVisibilityLayerID(0) == 0xc1f3bebd,
+    check(!m.GetVisibility(-1).IsVisible(1u) && m.GetVisibility(1000).IsRevealed(1) && m.GetHiddenVisibilityLayerID(0) == 0xc1f3bebd,
           "cached views rebuilt and stealth hash");
     v.SetGroupVisibilityCount(combined, 5, 2);
     m.InitializePlayer(2);
@@ -152,6 +185,16 @@ void indexed_views() {
     check(!m.InitializeIndex(-1, 2) && m.GetVisibilityByIndex(1).GetPlayerID() == 2,
           "negative index leaves allocation intact");
     auto& v = m.EditVisibilityByIndex(1);
+    check(&std::as_const(v).GetParent() == &m, "bound manager");
+    v.SetGroupVisibilityCount(combined, 2, 4);
+    v.SetGroupRevealed(own, 2, true);
+    v.AddOutgoingVisibilityBlocker(7);
+    v.Uninitialize();
+    check(v.GetPlayerID() == -1 && !v.GetNumRevealedHexes() && v.IsRevealed(2) &&
+          v.GetVisibilityCount(2) == 4 && !v.GetOutgoingVisibilityBlockers().empty(),
+          "uninitialize clears identity and cached total but retains sight, bytes and sharing");
+    check(v.Initialize(&m, 2, 5, 4, true, false) && &v.GetParent() == &m && !v.IsRevealed(2) &&
+          v.GetVisibilityCount(2) == 4 && v.GetOutgoingVisibilityBlockers().empty(), "rebind existing storage");
     check(&m.GetVisibility(2) == &v && &m.GetVisibilityByIndex(1) == &v &&
           &v.EditGroupLayerArray(own).front() == v.FindLayer(own, sight) &&
           &v.EditGroupLayerArray(combined).front() == v.FindLayer(combined, sight) &&
@@ -437,33 +480,14 @@ int main() {
     }
 }
 
-// XP2 test 0x28e04c0 Instance::GetParent
 // XP2 test 0x2bba740 Instance::toString
-// XP2 test 0x2bbb120 Instance::OnLayerDesync
-// XP2 test 0x2bbb130 Instance::~Instance
-// XP2 test 0x2bbb6d0 Instance::Uninitialize
-// XP2 test 0x2bbb760 Instance::GetGroupLayerArray
-// XP2 test 0x2bbb890 Instance::IsGroupLayerIndexVisible
 // XP2 test 0x2bba5f0 Layer::ReadCountData
 // XP2 test 0x2bba830 Layer::toString
 // XP2 test 0x2bba970 Layer::Write
 // XP2 test 0x2bba9e0 Layer::Read
-// XP2 test 0x2bbaa40 Layer::~Layer
 // XP2 test 0x2bbab20 Layer::WriteCountData
-// XP2 test 0x2bbfb90 Layer::Layer
 
-// XP2 test 0x2bc13d0 Manager::Validate
 // XP2 test 0x2bc1430 Manager::toString
-// XP2 test 0x2bc14d0 Manager::Manager
-// XP2 test 0x2bc1510 Manager::~Manager
-// XP2 test 0x2bc5210 Manager::GetNoVisibilityInstance
-// XP2 test 0x2bc5220 Manager::EditNoVisibilityInstance
-// XP2 test 0x2bc5230 Manager::GetAllVisibilityInstance
-// XP2 test 0x2bc5240 Manager::EditAllVisibilityInstance
-// XP2 test 0x2bc5250 Manager::GetInstance
-// XP2 test 0x2c91ea0 Manager::IsValid
-// XP2 test 0x2c91ec0 Manager::IsValid
-// XP2 test 0x2c91f00 Manager::IsValid
 
 // XP2 test 0x2435f70 AdjustPlayerAllAlliancesProvideSharedVis::~AdjustPlayerAllAlliancesProvideSharedVis
 // XP2 test 0x2585ab0 AdjustPlayerAllAlliancesProvideSharedVis::AdjustPlayerAllAlliancesProvideSharedVis
