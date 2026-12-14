@@ -476,8 +476,7 @@ struct Clans {
     ~Clans();
     std::int32_t increment_chance = 0, interval = 0, variance = 0;
     std::function<bool(const BarbarianTribe&, std::int32_t unit)> can_train{};
-    std::function<std::int32_t(BarbarianTribe&)> best_tech{};
-    std::function<void(BarbarianTribe&, std::int32_t)> expired{}, stolen{};
+    std::function<void(BarbarianTribe&, std::int32_t)> expired{};
     std::function<void(bool)> activate{};
     std::function<void()> game_started{};
     std::function<void(BarbarianTribe&, std::int32_t)> conversion_changed{}, raided{}, bribed{};
@@ -490,6 +489,7 @@ struct Clans {
     std::array<NpcGame::Handle, 13> handles{};
     BarbarianManager* manager = nullptr;
     std::vector<UniqueUnitClaim> unique_claims{};
+    TribeLifecycle* lifecycle = nullptr;
     void Initialize(BarbarianManager&);
     void SubscribeToSignals();
     void UnsubscribeFromSignals();
@@ -506,16 +506,11 @@ public:
     [[nodiscard]] std::int32_t GetTribePriorityForPlot(std::int32_t type, const Map::Plot*) const;
     static bool TestBarbarianTribeMapCondition(const GameCore::Definition::BarbarianTribe_MapConditionSet*,
                                                const Map::Plot*, const plot_yield::Rules&);
-    // XP2 declaration 0x263a260
-    GameCore::TechTypes GetBestTechStealForTribe(GameCore::Barbarian::Instance * pkTribe) const;
-    // XP2 declaration 0x263b140
-    void OnTribeStoleTech(GameCore::Barbarian::Instance * pkTribe, GameCore::TechTypes eTech);
-    // XP2 declaration 0x263b250
-    void OnTribeClaimedUniqueUnit(GameCore::Barbarian::Instance * pkTribe, GameCore::UnitTypes eUnit);
-    // XP2 declaration 0x263b360
-    void OnTribeConvertedToCiv(GameCore::Barbarian::Instance * pkTribe, GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x263c460
-    void OnGameTurnEnded(unsigned int uiCurrentTurn);
+    [[nodiscard]] std::int32_t GetBestTechStealForTribe(BarbarianTribe*, Random&) const;
+    void OnTribeStoleTech(BarbarianTribe*, std::int32_t tech);
+    void OnTribeClaimedUniqueUnit(BarbarianTribe*, std::int32_t unit);
+    void OnTribeConvertedToCiv(BarbarianTribe*, std::int32_t player);
+    void OnGameTurnEnded(std::uint32_t turn);
     // XP2 declaration 0x263c5c0
     void LogEvent(int iTribeIndex, String::Basic sEvent);
     // XP2 declaration 0x263c7a0

@@ -2,7 +2,7 @@ rva	implementation	test	status	limits
 0x2637840	c6::TribeConversion::Reset	tests/c6/tribe_conversion.cpp percent_and_era	implemented	Supplied Standard parameter and supported Economic speeds.
 0x26378b0	c6::TribeConversion::DoTurnActivate	tests/c6/tribe_conversion.cpp activation	implemented	Shared gameplay stream. Also tested by turn_binding and selection_edges. Stats log supplied.
 0x2637a90	c6::TribeConversion::CanTribeConvertToMinorCivNow	tests/c6/tribe_conversion.cpp validity	implemented	Repeats neutral city placement test.
-0x2637ad0	c6::TribeConversion::ConvertTribeToMinorCiv	tests/c6/tribe_conversion.cpp convert	implemented	Existing player, founding and placement subsets. Requires live stats, unit owner binding, sight and diplomacy. Signals and introduction rules supplied. See rejections and failed_founding.
+0x2637ad0	c6::TribeConversion::ConvertTribeToMinorCiv	tests/c6/tribe_conversion.cpp convert	implemented	Existing player, founding and placement subsets. Requires live stats, unit owner binding, sight and diplomacy. Shared conversion signal after AI post-load. Introduction rules supplied. See rejections and failed_founding.
 0x26380f0	c6::TribeConversion::SelectNextTribeToClaimUniqueUnit	tests/c6/tribe_conversion.cpp claims	implemented	Uses shared gameplay weighted draw.
 0x2638250	c6::TribeConversion::AttemptTribeClaimUniqueUnit	tests/c6/tribe_conversion.cpp claims	implemented	Dense unit definitions and supplied strength range.
 0x2638980	c6::TribeConversion::OnGameStarted	tests/c6/tribe_conversion.cpp claims	implemented	Capability or active clans binding.
@@ -14,7 +14,7 @@ rva	implementation	test	status	limits
 0x2639fa0	c6::TribeConversion::CountTribeUniqueUnitClaims	tests/c6/tribe_conversion.cpp claims	implemented	-
 0x2639ff0	c6::TribeConversion::CanTribeClaimUniqueUnit	tests/c6/tribe_conversion.cpp claims	implemented	Loaded tag memberships, technology and civic references.
 0x263a190	c6::TribeConversion::GetCurrentEra	tests/c6/tribe_conversion.cpp percent_and_era	implemented	Shared game era and chronology.
-0x263a1c0	c6::TribeConversion::TribeClaimUniqueUnit	tests/c6/tribe_conversion.cpp claims	implemented	Subscriber supplied.
+0x263a1c0	c6::TribeConversion::TribeClaimUniqueUnit	tests/c6/tribe_conversion.cpp claims	implemented	Shared game signal after a valid tribe lookup. Also tested by clan_events.
 0x263a460	c6::TribeConversion::CountConversionCandidatesAvailable	tests/c6/tribe_conversion.cpp validity	implemented	64 configuration slots.
 0x263a4e0	c6::TribeConversion::IsTribeValidCityLocation	tests/c6/tribe_conversion.cpp validity	implemented	Uses live city placement.
 0x263a510	c6::TribeConversion::ClearTribeUniqueUnitClaim	tests/c6/tribe_conversion.cpp claims	implemented	Clears every matching unit type.

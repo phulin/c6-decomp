@@ -207,6 +207,10 @@ void BarbarianTribe::ExpelForeignUnitsFromCamp(TribeLifecycle& lifecycle) {
 void TribeLifecycle::Bind(unit_pillage::World* pillage) {
     if (&lifetime.world != &rules.world.game || (pillage && &pillage->build != &rules.world))
         throw std::invalid_argument("tribe listeners require one world");
+    if (auto* clans = rules.manager.clans) {
+        clans->manager = &rules.manager;
+        clans->lifecycle = this;
+    }
     auto& destroyed = rules.world.destroyed;
     destroyed = [this, prior = std::move(destroyed)](const Map::Plot& plot, Id owner, Id type, bool pillaged) {
         if (prior) prior(plot, owner, type, pillaged);

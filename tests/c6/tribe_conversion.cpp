@@ -6,6 +6,7 @@
 #include "c6/eras/eras.hpp"
 #include "c6/improvement_entry.hpp"
 #include "unit_owner_fixture.hpp"
+#include "c6/initialization/player_events.hpp"
 
 #include <iostream>
 
@@ -71,6 +72,8 @@ struct Fixture : owner_tests::Fixture {
     ClanOperations rules{manager, builder};
     TribeLifecycle lifecycle{rules, lifetime};
     TribeConversion conversion{lifecycle, players, world_eras, contacts, 100, 10, 10};
+    NpcGame services;
+    std::vector<NpcGame::Signal> host_signals;
     std::optional<stats::Stats> minor_stats;
     std::vector<ClanNotice> notices;
     std::vector<WorkerPlot> plots;
@@ -138,7 +141,6 @@ struct Fixture : owner_tests::Fixture {
         t.camp = camp;
         t.bribes.resize(64);
         clans.reports = &reports;
-        clans.best_tech = [](auto&) { return -1; };
         reports.notify = [&](ClanNotice n) { notices.push_back(n); order += 'N'; };
         lifecycle.Bind();
         conversion.stats_for = [&](Id owner) -> stats::Stats& {
@@ -152,6 +154,16 @@ struct Fixture : owner_tests::Fixture {
         conversion.change_owner = std::ref(transfer);
         conversion.Bind();
         conversion.Reset();
+    }
+
+    void initialize_clans() {
+        services.conversion = &conversion;
+        services.subscribe = [&](NpcGame::Signal signal, NpcGame::Receiver receiver) {
+            check(std::get<Clans*>(receiver) == &clans, "clan listener");
+            host_signals.push_back(signal);
+            return [this, signal] { std::erase(host_signals, signal); };
+        };
+        manager.Initialize(services);
     }
 
     void Run(init::Step step, Id owner, Id) override {
@@ -255,7 +267,10 @@ void manager_lifecycle() {
     f.conversion.standard_points = 101;
     f.conversion.turns_since_claim = 8;
     f.manager.Initialize(game);
-    check(count == 13 && f.manager.tribes.size() == 1, "clan initialization preserves tribes");
+    auto& signals = f.game.GetSignals();
+    check(count == 9 && !signals.turn_ended.Empty() && !signals.barbarian_tribe_stole_tech.Empty() &&
+          !signals.barbarian_tribe_claimed_unique_unit.Empty() && !signals.barbarian_tribe_converted_to_civ.Empty() &&
+          f.manager.tribes.size() == 1, "nine host and four live listeners preserve tribes");
     f.manager.tribes[0].conversion = -1;
     f.manager.InitializePostLoad();
     check(f.manager.tribes[0].conversion == 0, "post-load refreshes active clans");
@@ -265,11 +280,14 @@ void manager_lifecycle() {
     };
     f.manager.Uninitialize();
     check(!f.conversion.turns_since_claim && f.manager.tribes.empty(), "conversion reset after tribes");
+    check(signals.turn_ended.Empty() && signals.barbarian_tribe_stole_tech.Empty() &&
+          signals.barbarian_tribe_claimed_unique_unit.Empty() && signals.barbarian_tribe_converted_to_civ.Empty(),
+          "release live listeners");
     capabilities::Manager caps;
     f.game.capability_manager = &caps;
     f.conversion.turns_since_claim = 7;
     f.manager.Initialize(game);
-    check(!count && !f.conversion.turns_since_claim, "inactive capability still resets conversion");
+    check(!count && signals.turn_ended.Empty() && !f.conversion.turns_since_claim, "inactive capability still resets conversion");
     auto& restored = f.manager.tribes.emplace_back();
     restored.conversion = 6;
     f.manager.InitializePostLoad();
@@ -285,6 +303,81 @@ void manager_lifecycle() {
     restored.OnTurnActivate(f.manager, f.gameplay);
     check(restored.conversion == 6 && f.gameplay.calls == calls && restored.turns_since_spawn == 1,
           "disabled mode skips conversion RNG even with a bound manager");
+}
+
+void clan_events() {
+    Fixture f;
+    auto& t = f.manager.tribes[0];
+    auto& clans = f.clans;
+    std::vector<std::pair<ClanLog, Id>> log;
+    f.reports.log = [&](ClanLog event, Id index, Id subject, Id other) {
+        check(index == 0 && other == -1, "clan log subject");
+        log.emplace_back(event, subject);
+    };
+    clans.OnTribeStoleTech(nullptr, 1);
+    clans.OnTribeClaimedUniqueUnit(nullptr, 2);
+    clans.OnTribeConvertedToCiv(nullptr, minor);
+    check(log.empty(), "ignore null tribes");
+    clans.OnTribeStoleTech(&t, 1);
+    clans.OnTribeClaimedUniqueUnit(&t, 2);
+    clans.OnTribeConvertedToCiv(&t, minor);
+    const std::vector<std::pair<ClanLog, Id>> expected{
+        {ClanLog::stole_tech, 1}, {ClanLog::claimed_unit, 2}, {ClanLog::converted, minor}};
+    check(log == expected && t.alive && t.clan_techs.empty() && clans.unique_claims.empty(),
+          "event handlers only log");
+    log.clear();
+    f.initialize_clans();
+    f.processor.turn = 17;
+    f.game.GetSignals().barbarian_tribe_stole_tech.Subscribe([&](auto* tribe, Id tech) {
+        check(tribe == &t && t.HasClanTech(tech) && t.steal_cooldown == 17 && log.size() == 1,
+              "theft signal follows ownership and temporary turn stamp");
+    });
+    t.StealTech(f.manager, 1);
+    t.StealTech(f.manager, 1);
+    clans.unique_claims = {{2}};
+    f.conversion.TribeClaimUniqueUnit(0, 0);
+    f.game.GetSignals().barbarian_tribe_converted_to_civ.Emit(&t, minor);
+    check(log == expected && clans.unique_claims[0].turn == 17, "live listeners and duplicate theft gate");
+    f.unchanged_rng();
+}
+
+void raid_turn_end() {
+    Fixture f;
+    f.initialize_clans();
+    auto& t = f.manager.tribes.front();
+    std::map<unsigned, NpcUnit> views;
+    f.npc.BindUnits(f.lifetime, views);
+    f.units[warrior].tags.push_back("guard");
+    auto& ended = f.game.GetSignals().turn_ended;
+    t.last_raid = -1;
+    f.clans.OnGameTurnEnded(UINT32_MAX);
+    check(views.empty(), "empty camp gets no defender");
+    auto* visitor = f.grants.InitUnit(0, warrior, camp);
+    t.last_raid.reset();
+    ended.Emit(0);
+    t.last_raid = -1;
+    ended.Emit(1);
+    t.alive = false;
+    ended.Emit(UINT32_MAX);
+    t.alive = true;
+    t.camp = {-9999, -9999};
+    ended.Emit(UINT32_MAX);
+    t.camp = camp;
+    check(views.empty() && visitor->GetLocation() == camp, "raid property, turn, alive and map gates");
+    f.processor.turn = 42;
+    t.stats.resize(64);
+    TurnUnit raider{f.moving(*visitor), visitor->health, visitor->operations};
+    raider.location = visitor->GetLocation();
+    raider.movement.remaining_q8 = 256;
+    check(f.rules.CanStartRaid(raider) && f.rules.StartRaid(&raider) && t.last_raid == 42,
+          "legal raid writes current turn");
+    ended.Emit(42);
+    check(visitor->GetLocation() != camp && views.size() == 1 && views.begin()->second.GetAIType() == 4 &&
+          views.begin()->second.record->GetLocation() == camp &&
+          views.begin()->second.record->GetBarbarianTribeIndex() == 0, "expel before creating defender");
+    ended.Emit(42);
+    check(views.size() == 1 && t.last_raid == 42, "own defender blocks replacement, property preserved");
+    f.unchanged_rng();
 }
 
 void percent_and_era() {
@@ -382,11 +475,11 @@ void claims() {
     f.clans.game_started();
     f.processor.turn = 36;
     Id signals = 0;
-    c.claimed = [&](BarbarianTribe& target, Id unit) {
-        check(&target == &t && !unit && rows[1].turn == 36 && rows[1].tribe == 0,
+    auto unsubscribe = f.game.GetSignals().barbarian_tribe_claimed_unique_unit.Subscribe([&](BarbarianTribe* target, Id unit) {
+        check(target == &t && !unit && rows[1].turn == 36 && rows[1].tribe == 0,
               "claim written before signal");
         ++signals;
-    };
+    });
     c.TribeClaimUniqueUnit(-1, 0);
     c.TribeClaimUniqueUnit(0, -1);
     c.TribeClaimUniqueUnit(0, 2);
@@ -396,7 +489,7 @@ void claims() {
           "missing tribe still writes valid row");
     c.ClearTribeUniqueUnitClaim(0);
     check(rows[0].turn == -1 && rows[1].tribe == -1 && rows[1].unit == 0, "clear all duplicate rows");
-    c.claimed = {};
+    unsubscribe();
     f.techs.definitions = {{1, 2}};
     f.culture.definitions = {{1, 1}};
     check(c.GetUnitEraAvailable(-1) == -1 && !c.GetUnitEraAvailable(0), "no prerequisite era");
@@ -504,10 +597,10 @@ void convert() {
               "unit transfer before original owner update");
         f.order += 'U';
     };
-    c.converted = [&](auto& tribe, Id id) {
-        check(!tribe.alive && id == minor && f.grants.State(id).units.size() == 2, "post-load conversion signal");
+    f.game.GetSignals().barbarian_tribe_converted_to_civ.Subscribe([&](auto* tribe, Id id) {
+        check(!tribe->alive && id == minor && f.grants.State(id).units.size() == 2, "post-load conversion signal");
         f.order += 'T';
-    };
+    });
     f.contacts.report = [&](Hash, NotificationTarget source, Id, Id second) {
         check(second == minor && source == unit_lifetime::empty, "contact without moving unit");
         f.order += 'M';
@@ -542,7 +635,7 @@ void failed_founding() {
     Fixture f;
     f.cities.center_district = -1;
     bool signaled = false;
-    f.conversion.converted = [&](auto&, Id id) { signaled = id == minor; };
+    f.game.GetSignals().barbarian_tribe_converted_to_civ.Subscribe([&](auto*, Id id) { signaled = id == minor; });
     f.conversion.ConvertTribeToMinorCiv(&f.manager.tribes[0]);
     check(signaled && f.cities.players.at(minor).cities.empty() && f.processor.players[minor].alive &&
           !f.manager.tribes.front().alive && !f.manager.num_camps, "failed city does not roll back conversion");
@@ -568,15 +661,15 @@ void activation() {
     f.processor.turn = 21;
     f.clans.unique_claims = {{1}};
     std::string trace;
-    c.converted = [&](auto& t, Id) {
-        check(!t.index && !t.alive && other.conversion == -1 && f.gameplay.calls == 1,
+    f.game.GetSignals().barbarian_tribe_converted_to_civ.Subscribe([&](auto* t, Id) {
+        check(!t->index && !t->alive && other.conversion == -1 && f.gameplay.calls == 1,
               "roll 180 of 300 picks heavier first tribe, refresh disables others");
         trace += 'C';
-    };
-    c.claimed = [&](auto& t, Id unit) {
-        check(t.index == 1 && unit == 1 && c.turns_since_claim == 2, "only surviving tribe claims");
+    });
+    f.game.GetSignals().barbarian_tribe_claimed_unique_unit.Subscribe([&](auto* t, Id unit) {
+        check(t->index == 1 && unit == 1 && c.turns_since_claim == 2, "only surviving tribe claims");
         trace += 'U';
-    };
+    });
     c.log_stats = [&] { trace += 'L'; };
     c.DoTurnActivate(true);
     check(trace == "CUL" && !c.turns_since_claim && f.gameplay.seed == 0x636dd2d6 &&
@@ -637,6 +730,8 @@ void selection_edges() {
 int main() {
     validity();
     manager_lifecycle();
+    clan_events();
+    raid_turn_end();
     percent_and_era();
     stats_and_training();
     claims();

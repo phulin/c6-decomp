@@ -19,12 +19,17 @@ rva	implementation	test	status	limits
 0x21a36b0	c6::BarbarianManager::GetClansManager	tests/c6/npc.cpp component_and_state	implemented	Configured clan state, absent when unbound.
 0x2636e20	c6::Clans::Clans	tests/c6/npc.cpp clan_lifetime	implemented	Thirteen empty handles, unbound parent and empty claims. Simulator settings default to zero. Conversion counters live in TribeConversion.
 0x2637020	c6::Clans::Initialize	tests/c6/npc.cpp clan_signals	implemented	Configured conversion manager. Also tested by tests/c6/tribe_conversion.cpp manager_lifecycle. Logging omitted.
-0x2637070	c6::Clans::SubscribeToSignals	tests/c6/npc.cpp clan_signals	implemented	Supplied signal service and capability. City-built listener delegated to host.
+0x2637070	c6::Clans::SubscribeToSignals	tests/c6/npc.cpp clan_signals	implemented	With a bound lifecycle, four channels use the shared game signals. Host supplies the others. Also tested by tests/c6/tribe_conversion.cpp manager_lifecycle.
 0x26377a0	c6::Clans::Uninitialize	tests/c6/npc.cpp clan_signals	implemented	Supplied disconnect handles.
 0x26377b0	c6::Clans::UnsubscribeFromSignals	tests/c6/npc.cpp clan_signals	implemented	Supplied disconnect handles.
 0x2638c40	c6::Clans::SelectTribeTypeForPlot	tests/c6/tribe_lifecycle.cpp clan_sites	implemented	Current definitions and manager name pools share type indices. Empty vector draws once and returns zero. Also tested by tests/c6/npc.cpp names.
 0x2638d60	c6::Clans::GetTribePriorityForPlot	tests/c6/tribe_lifecycle.cpp clan_sites	implemented	Builder territory supplies IsCoastalLand(-1), otherwise CampPlot supplies the resolved result.
 0x2638ec0	c6::Clans::TestBarbarianTribeMapCondition	tests/c6/tribe_lifecycle.cpp clan_sites	implemented	Valid definition hashes and plot indices required. All matching rows must pass.
+0x263a260	c6::Clans::GetBestTechStealForTribe	tests/c6/npc.cpp clan_technology	implemented	Live NpcKnowledge and alive major list. Gameplay delegate at 0x3b1c648. Empty pool bypasses the draw. Also tested by clans.
+0x263b140	c6::Clans::OnTribeStoleTech	tests/c6/tribe_conversion.cpp clan_events	implemented	Structured ClanReports log with technology ID. Localized diagnostic formatting omitted.
+0x263b250	c6::Clans::OnTribeClaimedUniqueUnit	tests/c6/tribe_conversion.cpp clan_events	implemented	Structured ClanReports log with unit ID. Localized diagnostic formatting omitted.
+0x263b360	c6::Clans::OnTribeConvertedToCiv	tests/c6/tribe_conversion.cpp clan_events	implemented	Structured ClanReports log with player ID. Localized civilization name omitted.
+0x263c460	c6::Clans::OnGameTurnEnded	tests/c6/tribe_conversion.cpp raid_turn_end	implemented	Property 0x2e7b14d7 uses last_raid. Requires a live lifecycle, unit placement, training rules and consistent tribe indices. Layer-zero count gates expulsion across all layers.
 0x263c980	c6::visit_terrain	tests/c6/tribe_lifecycle.cpp clan_sites	implemented	Unowned terrain in positive range.
 0x263ca90	c6::visit_feature	tests/c6/tribe_lifecycle.cpp clan_sites	implemented	Unowned feature in positive range.
 0x263cba0	c6::visit_resource	tests/c6/tribe_lifecycle.cpp clan_sites	implemented	Unowned resource in positive range.
@@ -45,9 +50,9 @@ rva	implementation	test	status	limits
 0x2825e70	c6::BarbarianTribe::Reset	tests/c6/npc.cpp tribe_reset	implemented	Tree removal supplied. Rebuilds all 64 player entries.
 0x2825f10	c6::BarbarianTribe::Uninitialize	tests/c6/npc.cpp tribe_reset	implemented	Tree removal supplied.
 0x2825fb0	c6::BarbarianTribe::FindBestAvailableUnit	tests/c6/npc.cpp units	implemented	Resolved unit tags and optional clans callback.
-0x2826130	c6::BarbarianTribe::OnTurnActivate	tests/c6/npc.cpp tribe_turn	implemented	Bindings for cities, trees and optional clans decisions. Also tested by operations and clans.
+0x2826130	c6::BarbarianTribe::OnTurnActivate	tests/c6/npc.cpp tribe_turn	implemented	Bindings for cities and trees. Also tested by operations and clans, including repeat theft and cooldown RNG.
 0x28267b0	c6::BarbarianTribe::IsConversionEnabled	tests/c6/npc.cpp clans	implemented	-
-0x28267c0	c6::BarbarianTribe::StealTech	tests/c6/npc.cpp clans	implemented	Signal subscriber supplied.
+0x28267c0	c6::BarbarianTribe::StealTech	tests/c6/npc.cpp clans	implemented	Writes the turn before dispatch. See tests/c6/tribe_conversion.cpp clan_events for the live game signal.
 0x2826820	c6::BarbarianTribe::CreateUnits	tests/c6/npc.cpp units	implemented	Live allocation, occupancy, validation and placement or equivalent host callbacks.
 0x2826980	c6::BarbarianTribe::CreateMeleeUnit	tests/c6/npc.cpp units	implemented	Resolved tribe melee tag.
 0x2826a20	c6::BarbarianTribe::CreateRangedUnit	tests/c6/npc.cpp units	implemented	Resolved tribe ranged tag.

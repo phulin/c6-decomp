@@ -1316,6 +1316,42 @@ void tribe_turn() {
     check(t.boldness == 24 && f.rng.calls == 2, "dead and invalid camp gates");
 }
 
+void clan_technology() {
+    Fixture f;
+    auto& tribe = f.tribe();
+    Clans clans{25,10,5};
+    clans.manager = &f.m;
+    f.m.clans = &clans;
+    auto choose = [&] { return clans.GetBestTechStealForTribe(&tribe, f.rng); };
+    f.rng.Initialize(1);
+    check(choose() == -1 && !f.rng.calls, "no alive majors, no choice");
+    f.m.alive_majors.push_back({0, f.t1, f.c1});
+    f.m.alive_majors.push_back({1, f.t2, f.c2});
+    f.techs.iteration = {99, 2, 1, 0};
+    f.t1.acquired[2] = true;
+    f.t1.boost_triggered[1] = true;
+    f.owned.acquired[1] = true;
+    check(choose() == -1 && !f.rng.calls, "missing, repeatable, owned and unknown techs excluded");
+    f.owned.acquired[1] = false;
+    tribe.SetHasClanTech(1, true);
+    check(choose() == 1 && f.rng.calls == 1 && f.rng.seed == 1103527590u,
+          "one boosted candidate, tribe knowledge does not exclude it");
+    f.t1.acquired[1] = true;
+    f.t1.acquired[0] = true;
+    f.t2.boost_triggered[0] = true;
+    f.techs.definitions[1].critical = true;
+    // In iteration order the weights are 2 (one owner with a boost, critical)
+    // and 2 (one owner, one boost). The seeds bracket the midpoint.
+    f.rng.Initialize(13);
+    check(clans.GetBestTechStealForTribe(nullptr, f.rng) == 1 && f.rng.calls == 1,
+          "critical doubles weight, null tribe unused");
+    f.rng.Initialize(2);
+    check(choose() == 0 && f.rng.calls == 1, "owner and boost count once per major");
+    f.techs.iteration = {0, 1};
+    f.rng.Initialize(2);
+    check(choose() == 1, "game technology iteration controls the pool order");
+}
+
 void clans() {
     Fixture f;
     auto& t = f.tribe();
@@ -1338,23 +1374,29 @@ void clans() {
     check(!t.HasClanTech(0) && t.FindBestAvailableUnit(m,"CLASS_MELEE") == 6 && queries == 3,
           "clans queried even for ordinarily available units");
     std::vector<int> events;
-    clans.stolen = [&](auto& tribe, int tech) {
-        check(tribe.steal_cooldown == 45 && tribe.HasClanTech(tech), "signal sees current turn");
-        events.push_back(tech);
-    };
+    clans.manager = &m;
+    f.t1.boost_triggered[0] = true;
+    m.alive_majors.push_back({0, f.t1, f.c1});
     t.StealTech(m,1);
     t.StealTech(m,1);
+    check(t.steal_cooldown == 45 && t.clan_techs == std::vector<int>{1}, "duplicate theft ignored");
     t.bribes = {2,1,0,-1};
     t.steal_cooldown = 2;
     clans.expired = [&](auto&, int id) { events.push_back(10+id); };
-    clans.best_tech = [](auto&) { return 2; };
     clans.activate = [&](bool first) { check(first, "clans activation argument"); events.push_back(20); };
     f.rng.Initialize(1);
     m.DoTurnActivate(4,true,f.rng);
     check(t.conversion == 21 && t.steal_cooldown == 1 && f.rng.calls == 1, "conversion equality and cooldown");
     m.DoTurnActivate(4,true,f.rng);
-    check(t.conversion == 24 && t.steal_cooldown == 8 && f.rng.seed == 662824084 && f.rng.calls == 3 &&
-          events == std::vector<int>{1,11,20,10,2,20}, "logarithmic increment, theft jitter, signal order");
+    check(t.conversion == 24 && t.steal_cooldown == 11 && f.rng.seed == 3295386429u && f.rng.calls == 4 &&
+          t.HasClanTech(0) && !f.owned.acquired[0] && events == std::vector<int>{11,20,10,20},
+          "logarithmic increment, theft jitter, signal order");
+    t.steal_cooldown = 1;
+    t.conversion = -1;
+    f.rng.Initialize(1);
+    t.OnTurnActivate(m, f.rng);
+    check(t.clan_techs == std::vector<int>{1, 0} && t.steal_cooldown == 10 &&
+          f.rng.calls == 2 && f.rng.seed == 2524885223u, "duplicate theft still rolls cooldown jitter");
 }
 
 void operations() {
@@ -1582,6 +1624,7 @@ int main() try {
     repairs();
     units();
     tribe_turn();
+    clan_technology();
     clans();
     operations();
     evaluation();
@@ -1628,11 +1671,6 @@ int main() try {
 
 // XP2 test 0x26376a0 ClansManager::InitializeLogging
 // XP2 test 0x2638560 ClansManager::LogStats
-// XP2 test 0x263a260 ClansManager::GetBestTechStealForTribe
-// XP2 test 0x263b140 ClansManager::OnTribeStoleTech
-// XP2 test 0x263b250 ClansManager::OnTribeClaimedUniqueUnit
-// XP2 test 0x263b360 ClansManager::OnTribeConvertedToCiv
-// XP2 test 0x263c460 ClansManager::OnGameTurnEnded
 // XP2 test 0x263c5c0 ClansManager::LogEvent
 // XP2 test 0x263c7a0 ClansManager::toString
 // XP2 test 0x283b160 ClansManager::operator=

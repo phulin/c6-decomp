@@ -180,7 +180,7 @@ struct OperationsFixture : ReportFixture {
         manager.clans = &clans;
         manager.player = &npc;
         clans.reports = &reports;
-        clans.best_tech = [](auto&) { return -1; };
+        clans.manager = &manager;
         for (auto& location : yields.plots) location.terrain = 0;
         manager.types = {{.bribe_cost = 11, .incite_cost = 5, .hire_interval = 3, .bribe_interval = 7,
             .incite_interval = 11, .hire_points = 1, .bribe_points = -2, .incite_points = 3, .ransom_points = 4}};
@@ -360,6 +360,9 @@ void bribe() {
     gold.SetGoldBalance(-1);
     check(handler.CanStart(false, nullptr), "zero cost bypass");
     t.max_scouts = 0;
+    auto& state = f.grants.State(f.npc.id);
+    NpcKnowledge knowledge{f.techs, f.culture, state.techs, state.culture};
+    f.manager.knowledge = &knowledge;
     f.gameplay.Initialize(81);
     Random expected = f.gameplay;
     for (int i = 0; i < 10; ++i) {

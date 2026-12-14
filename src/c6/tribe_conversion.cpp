@@ -3,6 +3,7 @@
 #include "c6/contact/contact.hpp"
 #include "c6/elimination/elimination.hpp"
 #include "c6/eras/eras.hpp"
+#include "c6/initialization/player_events.hpp"
 #include "c6/stats/stats.hpp"
 #include "c6/unit_lifetime/unit_lifetime.hpp"
 
@@ -181,7 +182,7 @@ void TribeConversion::ConvertTribeToMinorCiv(BarbarianTribe* tribe) {
         grants.players.at(replacement->owner).movement.units.at(replacement->id).SetOriginalOwner(owner);
     }
     game.effects.Run(Step::ai_post_load, owner);
-    if (converted) converted(*tribe, owner);
+    game.GetSignals().barbarian_tribe_converted_to_civ.Emit(tribe, owner);
     if (!game.visibility) throw std::logic_error("clan conversion requires player visibility");
     for (Id id : game.lists.alive) {
         if (!game.visibility->GetVisibility(id).IsRevealed(camp)) continue;
@@ -314,7 +315,8 @@ void TribeConversion::TribeClaimUniqueUnit(Id tribe, Id claim) {
     auto& row = rows[claim];
     row.tribe = tribe;
     row.turn = players.game.GetCurrentGameTurn();
-    if (auto* instance = manager.GetTribe(tribe); instance && claimed) claimed(*instance, row.unit);
+    if (auto* instance = manager.GetTribe(tribe))
+        players.game.GetSignals().barbarian_tribe_claimed_unique_unit.Emit(instance, row.unit);
 }
 
 // Linux XP2 RVA 0x26380f0

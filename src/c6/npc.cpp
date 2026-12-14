@@ -733,8 +733,22 @@ void Clans::SubscribeToSignals() {
     constexpr std::array order{Signal::tribe_created, Signal::tribe_destroyed, Signal::tech_stolen,
         Signal::unique_unit_claimed, Signal::converted, Signal::raided, Signal::hired, Signal::bribed,
         Signal::bribe_expired, Signal::ransomed, Signal::incited, Signal::turn_ended, Signal::city_built};
-    for (std::size_t i = 0; i < order.size(); ++i)
-        handles[i] = manager->game->subscribe(order[i], this);
+    auto* signals = lifecycle ? &lifecycle->rules.world.game.grants.game.GetSignals() : nullptr;
+    for (std::size_t i = 0; i < order.size(); ++i) {
+        if (signals && order[i] == Signal::tech_stolen)
+            handles[i] = signals->barbarian_tribe_stole_tech.Subscribe(
+                [this](BarbarianTribe* tribe, Int tech) { OnTribeStoleTech(tribe, tech); });
+        else if (signals && order[i] == Signal::unique_unit_claimed)
+            handles[i] = signals->barbarian_tribe_claimed_unique_unit.Subscribe(
+                [this](BarbarianTribe* tribe, Int unit) { OnTribeClaimedUniqueUnit(tribe, unit); });
+        else if (signals && order[i] == Signal::converted)
+            handles[i] = signals->barbarian_tribe_converted_to_civ.Subscribe(
+                [this](BarbarianTribe* tribe, Int player) { OnTribeConvertedToCiv(tribe, player); });
+        else if (signals && order[i] == Signal::turn_ended)
+            handles[i] = signals->turn_ended.Subscribe([this](UInt turn) { OnGameTurnEnded(turn); });
+        else
+            handles[i] = manager->game->subscribe(order[i], this);
+    }
 }
 
 // Linux XP2 RVA 0x26377b0
@@ -745,7 +759,10 @@ void Clans::UnsubscribeFromSignals() {
 // Linux XP2 RVA 0x2637020
 void Clans::Initialize(BarbarianManager& parent) {
     manager = &parent;
-    if (manager->game->conversion) manager->game->conversion->Reset();
+    if (auto* conversion = manager->game->conversion) {
+        lifecycle = &conversion->lifecycle;
+        conversion->Reset();
+    }
     SubscribeToSignals();
 }
 
@@ -1197,8 +1214,14 @@ void BarbarianTribe::SetHasClanTech(Int tech, bool value) {
 void BarbarianTribe::StealTech(BarbarianManager& m, Int tech) {
     if (HasClanTech(tech)) return;
     SetHasClanTech(tech, true);
-    steal_cooldown = m.current_turn;
-    if (m.clans && m.clans->stolen) m.clans->stolen(*this, tech);
+    if (m.clans && m.clans->lifecycle) {
+        auto& game = m.clans->lifecycle->rules.world.game.grants.game;
+        steal_cooldown = game.GetCurrentGameTurn();
+        game.GetSignals().barbarian_tribe_stole_tech.Emit(this, tech);
+    } else {
+        steal_cooldown = m.current_turn;
+        if (m.clans) m.clans->OnTribeStoleTech(this, tech);
+    }
 }
 
 // Linux XP2 RVA 0x2829930
@@ -1251,7 +1274,7 @@ void BarbarianTribe::OnTurnActivate(BarbarianManager& m, Random& gameplay) {
             }
         }
         if (steal_cooldown <= 0 || --steal_cooldown == 0) {
-            if (Int tech = clans->best_tech(*this); tech != -1) {
+            if (Int tech = clans->GetBestTechStealForTribe(this, gameplay); tech != -1) {
                 StealTech(m, tech);
                 Int interval = scaled(m, clans->interval);
                 Int variance = scaled(m, clans->variance);
@@ -4304,477 +4327,60 @@ bool Clans::TestBarbarianTribeMapCondition(
     return true;
 }
 
-// XP2 pending 0x263a260
-GameCore::TechTypes Clans::GetBestTechStealForTribe(GameCore::Barbarian::Instance * pkTribe) const {
-    /* XP2 assembly
-    0x263a260: push   rbp
-    0x263a261: push   r15
-    0x263a263: push   r14
-    0x263a265: push   r13
-    0x263a267: push   r12
-    0x263a269: push   rbx
-    0x263a26a: sub    rsp,0x68
-    0x263a26e: mov    rbx,rdi
-    0x263a271: lea    rdi,[rsp+0x38]
-    0x263a276: call   1f17850 <GameCore::Utilities::WeightedVector<int, 1>::WeightedVector()@plt>
-    0x263a27b: add    rbx,0xd8
-    0x263a282: mov    rdi,rbx
-    0x263a285: call   1e1c470 <GameCore::ParentPtr<GameCore::Barbarian::Manager>::operator->() const@plt>
-    0x263a28a: mov    rdi,rax
-    0x263a28d: call   1f3db30 <GameCore::Barbarian::Manager::GetPlayer() const@plt>
-    0x263a292: mov    rdi,rax
-    0x263a295: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x263a29a: mov    r12,rax
-    0x263a29d: call   1f6cc40 <GameCore::Player::Manager::Get()@plt>
-    0x263a2a2: mov    QWORD PTR [rsp+0x10],rax
-    0x263a2a7: call   1f5c360 <GameCore::Game::Techs::Get()@plt>
-    0x263a2ac: mov    rbp,rax
-    0x263a2af: mov    rdi,rbp
-    0x263a2b2: call   1e2f8d0 <GameCore::Game::Techs::begin() const@plt>
-    0x263a2b7: mov    rbx,rax
-    0x263a2ba: mov    rdi,rbp
-    0x263a2bd: call   1ebbc70 <GameCore::Game::Techs::end() const@plt>
-    0x263a2c2: mov    r14,rax
-    0x263a2c5: jmp    263a2d4
-    0x263a2c7: nop    WORD PTR [rax+rax*1+0x0]
-    0x263a2d0: add    rbx,0x4
-    0x263a2d4: cmp    rbx,r14
-    0x263a2d7: je     263a3cd
-    0x263a2dd: mov    r13d,DWORD PTR [rbx]
-    0x263a2e0: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x263a2e5: mov    rdi,rax
-    0x263a2e8: mov    esi,r13d
-    0x263a2eb: call   1f4e920 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>::Find(unsigned int) const@plt>
-    0x263a2f0: mov    rbp,rax
-    0x263a2f3: test   rbp,rbp
-    0x263a2f6: je     263a2d0
-    0x263a2f8: mov    rdi,rbp
-    0x263a2fb: call   1f00300 <GameCore::Definition::Technology::IsRepeatable() const@plt>
-    0x263a300: test   al,al
-    0x263a302: jne    263a2d0
-    0x263a304: mov    rdi,r12
-    0x263a307: mov    esi,r13d
-    0x263a30a: call   1fb8900 <GameCore::Player::Techs::HasTech(GameCore::TechTypes) const@plt>
-    0x263a30f: test   al,al
-    0x263a311: jne    263a2d0
-    0x263a313: mov    rdi,QWORD PTR [rsp+0x10]
-    0x263a318: call   1ee92e0 <GameCore::Player::Manager::GetAliveMajors() const@plt>
-    0x263a31d: mov    QWORD PTR [rsp+0x8],r12
-    0x263a322: mov    r12,rax
-    0x263a325: mov    rdi,r12
-    0x263a328: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x263a32d: mov    r15,rax
-    0x263a330: mov    rdi,r12
-    0x263a333: mov    r12,QWORD PTR [rsp+0x8]
-    0x263a338: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x263a33d: mov    QWORD PTR [rsp+0x18],rax
-    0x263a342: cmp    r15,rax
-    0x263a345: je     263a2d0
-    0x263a347: mov    DWORD PTR [rsp+0x4],0x0
-    0x263a34f: nop
-    0x263a350: mov    r12,QWORD PTR [r15]
-    0x263a353: mov    rdi,r12
-    0x263a356: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x263a35b: mov    rdi,rax
-    0x263a35e: mov    esi,r13d
-    0x263a361: call   1fb8900 <GameCore::Player::Techs::HasTech(GameCore::TechTypes) const@plt>
-    0x263a366: test   al,al
-    0x263a368: jne    263a381
-    0x263a36a: mov    rdi,r12
-    0x263a36d: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x263a372: mov    rdi,rax
-    0x263a375: mov    esi,r13d
-    0x263a378: call   1fb8978 <GameCore::Player::Techs::HasBoostBeenTriggered(GameCore::TechTypes) const@plt>
-    0x263a37d: test   al,al
-    0x263a37f: je     263a386
-    0x263a381: add    DWORD PTR [rsp+0x4],0x1
-    0x263a386: add    r15,0x8
-    0x263a38a: cmp    QWORD PTR [rsp+0x18],r15
-    0x263a38f: jne    263a350
-    0x263a391: mov    r15d,DWORD PTR [rsp+0x4]
-    0x263a396: test   r15d,r15d
-    0x263a399: mov    r12,QWORD PTR [rsp+0x8]
-    0x263a39e: jle    263a2d0
-    0x263a3a4: mov    rdi,rbp
-    0x263a3a7: call   1f6bcc0 <GameCore::Definition::Technology::IsCritical() const@plt>
-    0x263a3ac: mov    ecx,eax
-    0x263a3ae: shl    r15d,cl
-    0x263a3b1: mov    DWORD PTR [rsp+0x20],r13d
-    0x263a3b6: lea    rdi,[rsp+0x38]
-    0x263a3bb: lea    rsi,[rsp+0x20]
-    0x263a3c0: mov    edx,r15d
-    0x263a3c3: call   1f68ea0 <GameCore::Utilities::WeightedVector<int, 1>::push_back(int const&, int)@plt>
-    0x263a3c8: jmp    263a2d0
-    0x263a3cd: lea    rdi,[rsp+0x38]
-    0x263a3d2: call   1f8c8b0 <GameCore::Utilities::WeightedVector<int, 1>::size() const@plt>
-    0x263a3d7: test   eax,eax
-    0x263a3d9: je     263a410
-    0x263a3db: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x263a3e0: mov    rdx,QWORD PTR [rip+0x14e2261]        # 3b1c648 <GameCore::Game::Instance::GetRandNum(unsigned short, char const*)+0x1b37408>
-    0x263a3e7: lea    rdi,[rsp+0x20]
-    0x263a3ec: xor    ecx,ecx
-    0x263a3ee: mov    rsi,rax
-    0x263a3f1: call   1f03f80 <fastdelegate::FastDelegate2<unsigned short, char const*, unsigned short> fastdelegate::MakeDelegate<GameCore::Game::Instance, GameCore::Game::Instance, unsigned short, char const*, unsigned short>(GameCore::Game::Instance*, unsigned short (GameCore::Game::Instance::*)(unsigned short, char const*))@plt>
-    0x263a3f6: lea    rdx,[rip+0x8b25ea]        # 2eec9e7 <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x187>
-    0x263a3fd: lea    rdi,[rsp+0x38]
-    0x263a402: lea    rsi,[rsp+0x20]
-    0x263a407: call   1e40ee0 <GameCore::Utilities::WeightedVector<int, 1>::ChooseByWeight(fastdelegate::FastDelegate2<unsigned short, char const*, unsigned short>*, char const*)@plt>
-    0x263a40c: mov    ebx,eax
-    0x263a40e: jmp    263a415
-    0x263a410: mov    ebx,0xffffffff
-    0x263a415: lea    rdi,[rsp+0x38]
-    0x263a41a: call   1f27690 <GameCore::Utilities::WeightedVector<int, 1>::~WeightedVector()@plt>
-    0x263a41f: mov    eax,ebx
-    0x263a421: add    rsp,0x68
-    0x263a425: pop    rbx
-    0x263a426: pop    r12
-    0x263a428: pop    r13
-    0x263a42a: pop    r14
-    0x263a42c: pop    r15
-    0x263a42e: pop    rbp
-    0x263a42f: ret
-    0x263a430: jmp    263a440
-    0x263a432: jmp    263a440
-    0x263a434: jmp    263a440
-    0x263a436: jmp    263a440
-    0x263a438: jmp    263a440
-    0x263a43a: jmp    263a440
-    0x263a43c: jmp    263a440
-    0x263a43e: jmp    263a440
-    0x263a440: mov    rbx,rax
-    0x263a443: lea    rdi,[rsp+0x38]
-    0x263a448: call   1f27690 <GameCore::Utilities::WeightedVector<int, 1>::~WeightedVector()@plt>
-    0x263a44d: mov    rdi,rbx
-    0x263a450: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x263a260);
+// Linux XP2 RVA 0x263a260
+Int Clans::GetBestTechStealForTribe(BarbarianTribe*, Random& gameplay) const {
+    // XP2 excludes technologies known by the barbarian player. The tribe
+    // argument is unused, so a previous theft can be selected again.
+    if (!manager || !manager->knowledge) throw std::invalid_argument("missing clan research");
+    const auto& knowledge = *manager->knowledge;
+    const auto& techs = knowledge.technologies;
+    weighted::WeightedVector<Int, 1> choices;
+    for (Int tech : techs) {
+        const auto* definition = techs.FindTechnology(tech);
+        if (!definition || definition->IsRepeatable() || knowledge.techs.HasTech(techs, tech)) continue;
+        Int weight = 0;
+        for (const auto& major : manager->alive_majors) {
+            if (major.techs.HasTech(techs, tech) || major.techs.HasBoostBeenTriggered(techs, tech))
+                ++weight;
+        }
+        if (weight > 0) choices.push_back(tech, weight << definition->IsCritical());
+    }
+    if (!choices.size()) return -1;
+    return choices.ChooseByWeight(
+        [&gameplay](std::uint16_t bound, const char*) { return gameplay.Get(bound); },
+        "[ClansManager::GetBestTechStealForTribe] Choosing Weighted Tech");
 }
 
-// XP2 pending 0x263b140
-void Clans::OnTribeStoleTech(GameCore::Barbarian::Instance * pkTribe, GameCore::TechTypes eTech) {
-    /* XP2 assembly
-    0x263b140: push   r15
-    0x263b142: push   r14
-    0x263b144: push   rbx
-    0x263b145: sub    rsp,0x90
-    0x263b14c: mov    ebx,edx
-    0x263b14e: mov    r15,rsi
-    0x263b151: mov    r14,rdi
-    0x263b154: test   r15,r15
-    0x263b157: je     263b20c
-    0x263b15d: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x263b162: mov    rdi,rax
-    0x263b165: mov    esi,ebx
-    0x263b167: call   1f14090 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>::At(unsigned int) const@plt>
-    0x263b16c: test   rax,rax
-    0x263b16f: je     263b17e
-    0x263b171: mov    rdi,rax
-    0x263b174: call   1f8af50 <GameCore::Definition::Technology::GetName() const@plt>
-    0x263b179: mov    rbx,rax
-    0x263b17c: jmp    263b185
-    0x263b17e: lea    rbx,[rip+0x8b1986]        # 2eecb0b <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x2ab>
-    0x263b185: lea    rsi,[rip+0x7c1bc6]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x263b18c: mov    rdi,rsp
-    0x263b18f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x263b194: lea    rdi,[rsp+0x10]
-    0x263b199: mov    rsi,rbx
-    0x263b19c: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x263b1a1: lea    rdi,[rsp+0x10]
-    0x263b1a6: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x263b1ab: mov    rcx,rax
-    0x263b1ae: lea    rsi,[rip+0x8b1963]        # 2eecb18 <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x2b8>
-    0x263b1b5: mov    rdi,rsp
-    0x263b1b8: xor    eax,eax
-    0x263b1ba: mov    rdx,rcx
-    0x263b1bd: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x263b1c2: lea    rdi,[rsp+0x10]
-    0x263b1c7: call   1e2f960 <Localization::String::~String()@plt>
-    0x263b1cc: mov    rdi,r15
-    0x263b1cf: call   1e8b820 <GameCore::Barbarian::Instance::GetTribeIndex() const@plt>
-    0x263b1d4: mov    ebx,eax
-    0x263b1d6: mov    rdi,rsp
-    0x263b1d9: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x263b1de: lea    rdi,[rsp+0x8]
-    0x263b1e3: mov    rsi,rax
-    0x263b1e6: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x263b1eb: lea    rdx,[rsp+0x8]
-    0x263b1f0: mov    rdi,r14
-    0x263b1f3: mov    esi,ebx
-    0x263b1f5: call   1fa5b90 <GameCore::Barbarian::ClansManager::LogEvent(int, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x263b1fa: lea    rdi,[rsp+0x8]
-    0x263b1ff: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263b204: mov    rdi,rsp
-    0x263b207: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263b20c: add    rsp,0x90
-    0x263b213: pop    rbx
-    0x263b214: pop    r14
-    0x263b216: pop    r15
-    0x263b218: ret
-    0x263b219: mov    rbx,rax
-    0x263b21c: lea    rdi,[rsp+0x8]
-    0x263b221: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263b226: jmp    263b23f
-    0x263b228: mov    rbx,rax
-    0x263b22b: jmp    263b23f
-    0x263b22d: mov    rbx,rax
-    0x263b230: jmp    263b23f
-    0x263b232: mov    rbx,rax
-    0x263b235: lea    rdi,[rsp+0x10]
-    0x263b23a: call   1e2f960 <Localization::String::~String()@plt>
-    0x263b23f: mov    rdi,rsp
-    0x263b242: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263b247: mov    rdi,rbx
-    0x263b24a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x263b140);
+// Linux XP2 RVA 0x263b140
+void Clans::OnTribeStoleTech(BarbarianTribe* tribe, Int tech) {
+    if (tribe && reports && reports->log)
+        reports->log(ClanLog::stole_tech, tribe->GetTribeIndex(), tech, -1);
 }
 
-// XP2 pending 0x263b250
-void Clans::OnTribeClaimedUniqueUnit(GameCore::Barbarian::Instance * pkTribe, GameCore::UnitTypes eUnit) {
-    /* XP2 assembly
-    0x263b250: push   r15
-    0x263b252: push   r14
-    0x263b254: push   rbx
-    0x263b255: sub    rsp,0x90
-    0x263b25c: mov    ebx,edx
-    0x263b25e: mov    r15,rsi
-    0x263b261: mov    r14,rdi
-    0x263b264: test   r15,r15
-    0x263b267: je     263b31c
-    0x263b26d: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x263b272: mov    rdi,rax
-    0x263b275: mov    esi,ebx
-    0x263b277: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x263b27c: test   rax,rax
-    0x263b27f: je     263b28e
-    0x263b281: mov    rdi,rax
-    0x263b284: call   1ea4a90 <GameCore::Definition::Unit::GetName() const@plt>
-    0x263b289: mov    rbx,rax
-    0x263b28c: jmp    263b295
-    0x263b28e: lea    rbx,[rip+0x86a05a]        # 2ea52ef <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfbbf>
-    0x263b295: lea    rsi,[rip+0x7c1ab6]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x263b29c: mov    rdi,rsp
-    0x263b29f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x263b2a4: lea    rdi,[rsp+0x10]
-    0x263b2a9: mov    rsi,rbx
-    0x263b2ac: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x263b2b1: lea    rdi,[rsp+0x10]
-    0x263b2b6: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x263b2bb: mov    rcx,rax
-    0x263b2be: lea    rsi,[rip+0x8b182e]        # 2eecaf3 <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x293>
-    0x263b2c5: mov    rdi,rsp
-    0x263b2c8: xor    eax,eax
-    0x263b2ca: mov    rdx,rcx
-    0x263b2cd: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x263b2d2: lea    rdi,[rsp+0x10]
-    0x263b2d7: call   1e2f960 <Localization::String::~String()@plt>
-    0x263b2dc: mov    rdi,r15
-    0x263b2df: call   1e8b820 <GameCore::Barbarian::Instance::GetTribeIndex() const@plt>
-    0x263b2e4: mov    ebx,eax
-    0x263b2e6: mov    rdi,rsp
-    0x263b2e9: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x263b2ee: lea    rdi,[rsp+0x8]
-    0x263b2f3: mov    rsi,rax
-    0x263b2f6: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x263b2fb: lea    rdx,[rsp+0x8]
-    0x263b300: mov    rdi,r14
-    0x263b303: mov    esi,ebx
-    0x263b305: call   1fa5b90 <GameCore::Barbarian::ClansManager::LogEvent(int, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x263b30a: lea    rdi,[rsp+0x8]
-    0x263b30f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263b314: mov    rdi,rsp
-    0x263b317: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263b31c: add    rsp,0x90
-    0x263b323: pop    rbx
-    0x263b324: pop    r14
-    0x263b326: pop    r15
-    0x263b328: ret
-    0x263b329: mov    rbx,rax
-    0x263b32c: lea    rdi,[rsp+0x8]
-    0x263b331: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263b336: jmp    263b34f
-    0x263b338: mov    rbx,rax
-    0x263b33b: jmp    263b34f
-    0x263b33d: mov    rbx,rax
-    0x263b340: jmp    263b34f
-    0x263b342: mov    rbx,rax
-    0x263b345: lea    rdi,[rsp+0x10]
-    0x263b34a: call   1e2f960 <Localization::String::~String()@plt>
-    0x263b34f: mov    rdi,rsp
-    0x263b352: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263b357: mov    rdi,rbx
-    0x263b35a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x263b250);
+// Linux XP2 RVA 0x263b250
+void Clans::OnTribeClaimedUniqueUnit(BarbarianTribe* tribe, Int unit) {
+    if (tribe && reports && reports->log)
+        reports->log(ClanLog::claimed_unit, tribe->GetTribeIndex(), unit, -1);
 }
 
-// XP2 pending 0x263b360
-void Clans::OnTribeConvertedToCiv(GameCore::Barbarian::Instance * pkTribe, GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x263b360: push   rbp
-    0x263b361: push   r14
-    0x263b363: push   rbx
-    0x263b364: sub    rsp,0x90
-    0x263b36b: mov    ebp,edx
-    0x263b36d: mov    rbx,rsi
-    0x263b370: mov    r14,rdi
-    0x263b373: test   rbx,rbx
-    0x263b376: je     263b425
-    0x263b37c: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x263b381: mov    rdi,rax
-    0x263b384: mov    esi,ebp
-    0x263b386: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x263b38b: mov    rdi,rax
-    0x263b38e: call   1e816b0 <GameCore::Player::Instance::GetConfiguration() const@plt>
-    0x263b393: mov    rdi,rax
-    0x263b396: call   1fb8fc8 <GameCore::Configuration::Player::Instance::GetCivilizationShortDescription() const@plt>
-    0x263b39b: mov    rbp,rax
-    0x263b39e: lea    rsi,[rip+0x7c19ad]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x263b3a5: mov    rdi,rsp
-    0x263b3a8: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x263b3ad: lea    rdi,[rsp+0x10]
-    0x263b3b2: mov    rsi,rbp
-    0x263b3b5: call   1efe2d0 <Localization::Lookup(char const*)@plt>
-    0x263b3ba: lea    rdi,[rsp+0x10]
-    0x263b3bf: call   1e68110 <Localization::String::toUTF8()@plt>
-    0x263b3c4: mov    rcx,rax
-    0x263b3c7: lea    rsi,[rip+0x8b1759]        # 2eecb27 <typeinfo name for GameCore::Barbarian::ClansManager::SubscribeToSignals()::$_3+0x2c7>
-    0x263b3ce: mov    rdi,rsp
-    0x263b3d1: xor    eax,eax
-    0x263b3d3: mov    rdx,rcx
-    0x263b3d6: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
-    0x263b3db: lea    rdi,[rsp+0x10]
-    0x263b3e0: call   1e2f960 <Localization::String::~String()@plt>
-    0x263b3e5: mov    rdi,rbx
-    0x263b3e8: call   1e8b820 <GameCore::Barbarian::Instance::GetTribeIndex() const@plt>
-    0x263b3ed: mov    ebx,eax
-    0x263b3ef: mov    rdi,rsp
-    0x263b3f2: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x263b3f7: lea    rdi,[rsp+0x8]
-    0x263b3fc: mov    rsi,rax
-    0x263b3ff: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x263b404: lea    rdx,[rsp+0x8]
-    0x263b409: mov    rdi,r14
-    0x263b40c: mov    esi,ebx
-    0x263b40e: call   1fa5b90 <GameCore::Barbarian::ClansManager::LogEvent(int, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>)@plt>
-    0x263b413: lea    rdi,[rsp+0x8]
-    0x263b418: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263b41d: mov    rdi,rsp
-    0x263b420: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263b425: add    rsp,0x90
-    0x263b42c: pop    rbx
-    0x263b42d: pop    r14
-    0x263b42f: pop    rbp
-    0x263b430: ret
-    0x263b431: mov    rbx,rax
-    0x263b434: lea    rdi,[rsp+0x8]
-    0x263b439: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263b43e: jmp    263b457
-    0x263b440: mov    rbx,rax
-    0x263b443: jmp    263b457
-    0x263b445: mov    rbx,rax
-    0x263b448: jmp    263b457
-    0x263b44a: mov    rbx,rax
-    0x263b44d: lea    rdi,[rsp+0x10]
-    0x263b452: call   1e2f960 <Localization::String::~String()@plt>
-    0x263b457: mov    rdi,rsp
-    0x263b45a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x263b45f: mov    rdi,rbx
-    0x263b462: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x263b360);
+// Linux XP2 RVA 0x263b360
+void Clans::OnTribeConvertedToCiv(BarbarianTribe* tribe, Int player) {
+    if (tribe && reports && reports->log)
+        reports->log(ClanLog::converted, tribe->GetTribeIndex(), player, -1);
 }
 
-// XP2 pending 0x263c460
-void Clans::OnGameTurnEnded(unsigned int uiCurrentTurn) {
-    /* XP2 assembly
-    0x263c460: push   rbp
-    0x263c461: push   r15
-    0x263c463: push   r14
-    0x263c465: push   r13
-    0x263c467: push   r12
-    0x263c469: push   rbx
-    0x263c46a: sub    rsp,0x18
-    0x263c46e: mov    r15d,esi
-    0x263c471: add    rdi,0xd8
-    0x263c478: mov    QWORD PTR [rsp+0x8],rdi
-    0x263c47d: call   1f70d10 <GameCore::ParentPtr<GameCore::Barbarian::Manager>::operator->()@plt>
-    0x263c482: mov    rdi,rax
-    0x263c485: call   1f2ce90 <GameCore::Barbarian::Manager::GetTribes() const@plt>
-    0x263c48a: mov    rbp,rax
-    0x263c48d: mov    rdi,rbp
-    0x263c490: call   1f95a70 <Types::Vector<GameCore::Barbarian::Instance, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x263c495: mov    rbx,rax
-    0x263c498: mov    rdi,rbp
-    0x263c49b: call   1ef9d60 <Types::Vector<GameCore::Barbarian::Instance, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x263c4a0: mov    r13,rax
-    0x263c4a3: cmp    rbx,r13
-    0x263c4a6: je     263c590
-    0x263c4ac: lea    r12,[rsp+0x10]
-    0x263c4b1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x263c4c0: mov    rdi,rbx
-    0x263c4c3: call   1e770c0 <GameCore::Barbarian::Instance::IsAlive() const@plt>
-    0x263c4c8: test   al,al
-    0x263c4ca: je     263c580
-    0x263c4d0: mov    rdi,rbx
-    0x263c4d3: call   1e55930 <GameCore::Barbarian::Instance::GetDynamicProperties() const@plt>
-    0x263c4d8: mov    rcx,QWORD PTR [rax]
-    0x263c4db: mov    esi,0x2e7b14d7
-    0x263c4e0: mov    rdi,rax
-    0x263c4e3: call   QWORD PTR [rcx+0x60]
-    0x263c4e6: test   rax,rax
-    0x263c4e9: je     263c580
-    0x263c4ef: mov    rdi,rax
-    0x263c4f2: call   1ed79b0 <Data::TypedVariant::operator unsigned int() const@plt>
-    0x263c4f7: cmp    eax,r15d
-    0x263c4fa: jne    263c580
-    0x263c500: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x263c505: mov    rbp,rax
-    0x263c508: mov    rax,QWORD PTR [rbp+0x0]
-    0x263c50c: mov    r14,QWORD PTR [rax+0xb8]
-    0x263c513: mov    rdi,r12
-    0x263c516: mov    rsi,rbx
-    0x263c519: call   1e37ae0 <GameCore::Barbarian::Instance::GetCampLocation() const@plt>
-    0x263c51e: mov    rdi,rbp
-    0x263c521: mov    rsi,r12
-    0x263c524: call   r14
-    0x263c527: test   rax,rax
-    0x263c52a: je     263c580
-    0x263c52c: mov    rdi,rax
-    0x263c52f: call   1fb95c8 <GameCore::Map::Plot::Instance::GetUnitCount() const@plt>
-    0x263c534: test   eax,eax
-    0x263c536: jle    263c580
-    0x263c538: mov    rdi,QWORD PTR [rsp+0x8]
-    0x263c53d: call   1f70d10 <GameCore::ParentPtr<GameCore::Barbarian::Manager>::operator->()@plt>
-    0x263c542: mov    rbp,rax
-    0x263c545: mov    rdi,rbx
-    0x263c548: call   1e8b820 <GameCore::Barbarian::Instance::GetTribeIndex() const@plt>
-    0x263c54d: mov    rdi,rbp
-    0x263c550: mov    esi,eax
-    0x263c552: call   1ed9b60 <GameCore::Barbarian::Manager::GetTribe(int)@plt>
-    0x263c557: mov    rbp,rax
-    0x263c55a: mov    rdi,rbp
-    0x263c55d: call   1f4b400 <GameCore::Barbarian::Instance::ExpelForeignUnitsFromCamp()@plt>
-    0x263c562: mov    rdi,r12
-    0x263c565: mov    rsi,rbx
-    0x263c568: call   1e37ae0 <GameCore::Barbarian::Instance::GetCampLocation() const@plt>
-    0x263c56d: mov    rdi,rbp
-    0x263c570: mov    rsi,r12
-    0x263c573: call   1e02100 <GameCore::Barbarian::Instance::CreateDefender(GameCore::PlotCoord const&)@plt>
-    0x263c578: nop    DWORD PTR [rax+rax*1+0x0]
-    0x263c580: add    rbx,0x1b0
-    0x263c587: cmp    r13,rbx
-    0x263c58a: jne    263c4c0
-    0x263c590: add    rsp,0x18
-    0x263c594: pop    rbx
-    0x263c595: pop    r12
-    0x263c597: pop    r13
-    0x263c599: pop    r14
-    0x263c59b: pop    r15
-    0x263c59d: pop    rbp
-    0x263c59e: ret
-    */
-    ::xp2::unimplemented(0x263c460);
+// Linux XP2 RVA 0x263c460
+void Clans::OnGameTurnEnded(UInt turn) {
+    if (!lifecycle) throw std::invalid_argument("missing camp lifecycle");
+    const auto& world = lifecycle->rules.world;
+    for (const auto& tribe : manager->GetTribes()) {
+        if (!tribe.IsAlive() || !tribe.last_raid || static_cast<UInt>(*tribe.last_raid) != turn) continue;
+        const auto* plot = world.yields.map.GetPlot(tribe.GetCampLocation());
+        if (!plot || initialization::GetUnitCount(world.game.grants, *plot) <= 0) continue;
+        auto* live = manager->GetTribe(tribe.GetTribeIndex());
+        live->ExpelForeignUnitsFromCamp(*lifecycle);
+        live->CreateDefender(*manager, tribe.GetCampLocation());
+    }
 }
 
 // XP2 pending 0x263c5c0

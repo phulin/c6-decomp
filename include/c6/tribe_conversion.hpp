@@ -32,7 +32,6 @@ struct TribeConversion {
     std::function<void(Unit*, Id, bool, bool, Unit**)> change_owner{};
     std::function<void(Hash, PlotCoord, Id)> validity_report{};
     std::function<void(Id)> slot_changed{}, created_log{};
-    std::function<void(BarbarianTribe&, Id)> converted{}, claimed{};
     std::function<void()> log_stats{};
 
     // Bind once after configuring the clan and lifecycle managers.

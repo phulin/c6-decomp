@@ -38,14 +38,14 @@ struct ClanNotice {
     bool operator==(const ClanNotice&) const = default;
 };
 
-enum class ClanLog { raid, hire, bribe, ransom, incite };
+enum class ClanLog { raid, hire, bribe, ransom, incite, stole_tech, claimed_unit, converted };
 
 struct ClanReports {
     using Id = std::int32_t;
     const initialization::Initializer& game;
     const diplomacy::DiplomaticRelations& relations;
     std::function<void(ClanNotice)> notify{};
-    // Tribe index, player and (only for incitement) target.
+    // Tribe index, player or subject type, and (only for incitement) target.
     std::function<void(ClanLog, Id, Id, Id)> log{};
 
     void OnTribeRaided(const BarbarianTribe*, Id player);
