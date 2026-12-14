@@ -1,3 +1,14 @@
+#include "Database/Sqlite.hpp"
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/AllPlayersAnalyzer.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/PlayerGaveInfluenceRequirement.hpp"
+#include "GameCore/AI/PlayerGaveMostInfluenceRequirement.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/City/Manager.hpp"
 #include "DefinitionContext.hpp"
 #include "BehaviorTreeGame.hpp"
@@ -83,6 +94,12 @@ struct DiplomaticContactTest {
 };
 
 } // namespace GameCore::AI
+
+extern "C" {
+int sqlite3_open(const char*, sqlite3**);
+int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
+int sqlite3_close(sqlite3*);
+}
 
 void TestDiplomaticActionEvaluators();
 void TestDiplomaticAllianceEvaluators();
@@ -989,6 +1006,239 @@ void stockContact() {
     GameCore::Context::Globals::ms_pkParameters = previousParameters;
     f.game.player_lifecycle.diplomacy = nullptr;
     GameCore::Context::Globals::ms_pkCurrentContext = previous;
+}
+
+void influenceModifiers() {
+    using namespace GameCore::AI;
+    using GameCore::FixedPoint;
+    using GameCore::PlayerTypes;
+    using GameCore::Utilities::MakeHash;
+    namespace def = GameCore::Definition;
+    namespace rows = GameCore::Definitions;
+    Fixture f;
+    Test::DefinitionContext context(f.game);
+    f.config.slots[5].level = Religion::minor_level;
+    f.game.lists.majors = {0, 1};
+    f.game.lists.minors = {5};
+    f.game.lists.free.clear();
+    auto& capital = f.create(0, center, true);
+    auto& minorCapital = f.create(5, {20, 8}, true);
+    check(capital.IsCapital() && minorCapital.IsCapital(), "both capitals founded");
+    context.context.m_pkDefinitions = std::make_unique<def::Repository>();
+    GlobalAi global;
+    Test::BehaviorTreeGame active(&global);
+    global.Initialize();
+    global.m_valueHorizons = {10, 30, 50, 20};
+    global.m_defaultAiDiscount = 0;
+
+    // Frozen gameplay.sqlite, Mohenjo-Daro and the inherited cultural envoy rows.
+    auto leader = std::make_unique<def::Leader>();
+    leader->SetCollectionIndex(0);
+    leader->SetLeaderType("LEADER_MINOR_CIV_MOHENJO_DARO");
+    f.config.slots[5].leader = leader->GetTypeHash();
+    const_cast<def::LeaderCollection&>(rows::GetLeaderDefinitions()).push_back(std::move(leader));
+    auto yield = std::make_unique<def::Yield>();
+    yield->SetCollectionIndex(0);
+    yield->SetYieldType("YIELD_CULTURE");
+    yield->SetDefaultValue(1);
+    const_cast<def::YieldCollection&>(rows::GetYieldDefinitions()).push_back(std::move(yield));
+    auto& buildings = const_cast<def::BuildingCollection&>(rows::GetBuildingDefinitions());
+    for (auto name : {"BUILDING_AMPHITHEATER", "BUILDING_MUSEUM_ART", "BUILDING_MUSEUM_ARTIFACT"}) {
+        auto row = std::make_unique<def::Building>();
+        row->SetCollectionIndex(buildings.GetCount());
+        row->SetBuildingType(name);
+        buildings.push_back(std::move(row));
+    }
+    capital.buildings.entries.assign(3, {});
+    using Tags = GameCore::Tag::Repository;
+    constexpr auto tokens = "REQUIREMENT_PLAYER_HAS_GIVEN_INFLUENCE_TOKENS";
+    constexpr auto suzerain = "REQUIREMENT_PLAYER_IS_SUZERAIN";
+    const Tags::TypeRow types[]{{tokens, MakeHash(tokens), "KIND_REQUIREMENT"},
+                                {suzerain, MakeHash(suzerain), "KIND_REQUIREMENT"}};
+    const std::string vocab[]{"TAG_REQUIREMENT"};
+    const Tags::TagRow tags[]{{"INFLUENCE_REQUIREMENT", "TAG_REQUIREMENT"}};
+    const Tags::Link links[]{{tokens, "INFLUENCE_REQUIREMENT"}, {suzerain, "INFLUENCE_REQUIREMENT"}};
+    context.context.m_pkTags = std::make_unique<Tags>(Tags::Construct(types, vocab, tags, links));
+
+    GameEffects::ObjectPool objects;
+    Modifiers::EffectBindings bindings;
+    constexpr auto attach = "MODIFIER_ALL_PLAYERS_ATTACH_MODIFIER";
+    constexpr auto capitalYield = "MODIFIER_PLAYER_CAPITAL_CITY_ADJUST_CITY_YIELD_CHANGE";
+    constexpr auto buildingYield = "MODIFIER_PLAYER_CITIES_ADJUST_BUILDING_YIELD_CHANGE";
+    constexpr auto housing = "MODIFIER_PLAYER_GRANT_CITIES_FRESHWATER_HOUSING_BONUS";
+    const auto dynamic = [&](const char* type, const char* collection, const char* effect) {
+        auto c = std::make_shared<Modifiers::CollectionFactory>();
+        c->type = MakeHash(collection);
+        bindings.modifiers.collections.push_back(c);
+        auto e = std::make_shared<Modifiers::EffectFactory>();
+        e->type = MakeHash(effect);
+        bindings.modifiers.effects.push_back(e);
+        bindings.modifiers.rows.push_back({c->type, e->type, MakeHash(type)});
+    };
+    dynamic(attach, "COLLECTION_ALL_PLAYERS", "EFFECT_ATTACH_MODIFIER");
+    dynamic(capitalYield, "COLLECTION_PLAYER_CAPITAL_CITY", "EFFECT_ADJUST_CITY_YIELD_CHANGE");
+    dynamic(buildingYield, "COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_BUILDING_YIELD_CHANGE");
+    dynamic(housing, "COLLECTION_OWNER", "EFFECT_ADJUST_CITIES_FRESHWATER_HOUSING_BONUS");
+    GameEffects::Instance effects(objects, std::move(bindings));
+    active.game.effects = &effects;
+    auto& requirements = effects.GetRequirementSystem();
+    const auto leaf = [&](std::string id, const char* type, int minimum = 0) {
+        auto row = std::make_shared<GameEffects::SimpleRequirementDefinition>(id, MakeHash(type));
+        if (minimum) row->arguments.emplace_back("MinimumTokens", std::to_string(minimum), "ARGTYPE_IDENTITY", "", "");
+        requirements.AddRequirementDefinition(row);
+        return id;
+    };
+    const auto set = [&](const std::string& id, std::vector<std::string> members) {
+        requirements.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+            std::move(members), id, MakeHash("REQUIREMENTSET_TEST_ALL")));
+    };
+    const auto peace = leaf("REQUIRES_PLAYER_AT_PEACE", "REQUIREMENT_PLAYER_IS_AT_PEACE");
+    for (const auto& [size, count] : {std::pair{"SMALL", 1}, {"MEDIUM", 3}, {"LARGE", 6}}) {
+        const std::string id = std::string("PLAYER_HAS_") + size + "_INFLUENCE";
+        set(id, {leaf("REQUIRES_" + id, tokens, count), peace});
+    }
+    set("PLAYER_IS_SUZERAIN", {peace, leaf("REQUIRES_PLAYER_IS_SUZERAIN", suzerain),
+        leaf("REQUIRES_PLAYER_IS_SUZERAIN_BONUS_ENABLED", "REQUIREMENT_PLAYER_IS_SUZERAIN_BONUS_ENABLED")});
+    const auto modifier = [&](const char* id, const char* type, const char* subject,
+                              std::initializer_list<std::pair<const char*, const char*>> arguments) {
+        auto row = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        row->id = id;
+        row->type = MakeHash(type);
+        row->subject_set = subject;
+        for (const auto& [key, value] : arguments)
+            row->arguments.emplace_back(key, value, "ARGTYPE_IDENTITY", "", "");
+        effects.GetModifierSystem().AddModifierDefinition(row);
+    };
+    const auto bonus = [&](const char* id, const char* subject, const char* nested, const char* building) {
+        modifier(id, attach, subject, {{"ModifierId", nested}});
+        if (building)
+            modifier(nested, buildingYield, "", {{"YieldType", "YIELD_CULTURE"}, {"BuildingType", building},
+                                                 {"Amount", "2"}, {"CityStatesOnly", "1"}});
+        else modifier(nested, capitalYield, "", {{"YieldType", "YIELD_CULTURE"}, {"Amount", "2"}});
+    };
+    bonus("MINOR_CIV_CULTURAL_SMALL_INFLUENCE_BONUS", "PLAYER_HAS_SMALL_INFLUENCE",
+          "MINOR_CIV_CULTURAL_YIELD_FOR_CAPITAL", nullptr);
+    bonus("MINOR_CIV_CULTURAL_MEDIUM_INFLUENCE_BONUS", "PLAYER_HAS_MEDIUM_INFLUENCE",
+          "MINOR_CIV_CULTURAL_YIELD_FOR_AMPHITHEATER", "BUILDING_AMPHITHEATER");
+    bonus("MINOR_CIV_CULTURAL_LARGE_INFLUENCE_BONUS", "PLAYER_HAS_LARGE_INFLUENCE",
+          "MINOR_CIV_CULTURAL_YIELD_FOR_ART", "BUILDING_MUSEUM_ART");
+    bonus("MINOR_CIV_CULTURAL_LARGE_INFLUENCE_BONUS_ARTIFACT", "PLAYER_HAS_LARGE_INFLUENCE",
+          "MINOR_CIV_CULTURAL_YIELD_FOR_ARTIFACT", "BUILDING_MUSEUM_ARTIFACT");
+    constexpr auto freshWater = "MINOR_CIV_MOHENJO_DARO_CITIES_FRESHWATER_HOUSING_BONUS";
+    modifier("MINOR_CIV_MOHENJO_DARO_UNIQUE_INFLUENCE_BONUS", attach, "PLAYER_IS_SUZERAIN", {{"ModifierId", freshWater}});
+    modifier(freshWater, housing, "", {{"HasBonus", "1"}});
+
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "influence catalog");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    context.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    check(!sqlite3_exec(raw, R"(
+        CREATE TABLE Leaders(LeaderType, InheritFrom);
+        CREATE TABLE LeaderTraits(LeaderType, TraitType);
+        CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
+        CREATE TABLE TraitModifiers(TraitType, ModifierId);
+        INSERT INTO Leaders VALUES ('LEADER_MINOR_CIV_MOHENJO_DARO','LEADER_MINOR_CIV_CULTURAL');
+        INSERT INTO LeaderTraits VALUES
+            ('LEADER_MINOR_CIV_MOHENJO_DARO','MINOR_CIV_MOHENJO_DARO_TRAIT'),
+            ('LEADER_MINOR_CIV_CULTURAL','MINOR_CIV_CULTURAL_TRAIT');
+        INSERT INTO TraitModifiers VALUES
+            ('MINOR_CIV_MOHENJO_DARO_TRAIT','MINOR_CIV_MOHENJO_DARO_UNIQUE_INFLUENCE_BONUS'),
+            ('MINOR_CIV_CULTURAL_TRAIT','MINOR_CIV_CULTURAL_SMALL_INFLUENCE_BONUS'),
+            ('MINOR_CIV_CULTURAL_TRAIT','MINOR_CIV_CULTURAL_MEDIUM_INFLUENCE_BONUS'),
+            ('MINOR_CIV_CULTURAL_TRAIT','MINOR_CIV_CULTURAL_LARGE_INFLUENCE_BONUS'),
+            ('MINOR_CIV_CULTURAL_TRAIT','MINOR_CIV_CULTURAL_LARGE_INFLUENCE_BONUS_ARTIFACT');
+    )", nullptr, nullptr, nullptr), "influence trait inheritance");
+
+    GameCore::Game::DiplomaticRelations relations{6};
+    std::array<GameCore::Player::Diplomacy, 6> diplomacy;
+    std::array<GameCore::Player::Influence, 6> influence;
+    std::array<DismissalCommands::Player, 6> levy;
+    Influence::EnvoyOrders envoys{relations};
+    envoys.alive = {0, 1, 5};
+    for (int id : envoys.alive) {
+        auto& player = f.game.players[id];
+        player.id = id;
+        player.game = &f.game;
+        player.ever_alive = true;
+        f.turns.players[id].valid = true;
+        f.turns.players[id].major = id != 5;
+        f.config.slots[id].level = id == 5 ? Religion::minor_level : init::major;
+        f.config.slots[id].SetAsAI();
+        diplomacy[id].player = id;
+        relations.players[id] = &diplomacy[id];
+        envoys.players.emplace(id, Influence::EnvoyPlayer{influence[id], levy[id],
+            id == 5 ? Influence::Kind::minor : Influence::Kind::major});
+    }
+    f.game.GetSignals().envoys = &envoys;
+    auto& owner = f.game.players[0];
+    auto& other = f.game.players[5];
+    Roster roster{f.source};
+    CityTransfer::Player recipient{f.world, 5};
+    Roster minor{recipient};
+    other.GetDiplomaticAI().Initialize(&other);
+    const auto& mods = other.GetDiplomaticAI().GetInfluenceModifiers();
+    check(mods.size() == 5 && mods[3].ModifierId == "MINOR_CIV_CULTURAL_SMALL_INFLUENCE_BONUS" &&
+          mods[4].SubjectRequirementHash == MakeHash("PLAYER_IS_SUZERAIN"), "ordered inherited and unique envoy rows");
+    auto& received = envoys.players.at(5).received;
+    const auto seed = f.gameplay.GetSeed();
+    const auto draws = f.gameplay.GetCallCount();
+    const auto value = [&](int count) { return ValueManager::InfluenceValue(count, 0, 0, 11, owner, other, &mods); };
+    check(value(0) == FixedPoint{0} && value(1) == FixedPoint{20}, "first projected envoy gives capital culture");
+    received[0] = 1;
+    check(value(1) == FixedPoint{20} && value(2) == FixedPoint{30}, "missing amphitheater gives half value at three");
+    capital.buildings.SetBuildingLocation(0, 0);
+    check(value(2) == FixedPoint{40} && value(4) == FixedPoint{40} && value(5) == FixedPoint{60},
+          "present amphitheater and both projected museum yields at six");
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    analysis.Player = &owner;
+    analysis.Opponent = PlayerTypes{5};
+    analysis.TimeHorizon = 11;
+    check(GameEffectAnalyzer::AnalyzeModifier(analysis, mods[3], changes) && !analysis.Player && !analysis.City &&
+          !analysis.AnalysisDepth && analysis.ExpectedBonusValue == 20, "nested copy preserves collection ownership");
+    relations.war_types.at(relations.index(0, 5)) = int(GameCore::WarTypes{Diplomacy::War::formal});
+    analysis.Player = &owner;
+    check(value(5) == FixedPoint{0} && GameEffectAnalyzer::AnalyzeModifier(analysis, mods[3], changes) &&
+          analysis.ExpectedBonusValue == 0, "peace required by both value and subject set");
+    relations.war_types.at(relations.index(0, 5)) = -1;
+
+    AllPlayersAnalyzer players;
+    analysis.Opponent = PlayerTypes{-1};
+    players.Reset(analysis);
+    f.turns.players[2].valid = true;
+    f.turns.players[2].alive = false;
+    check(players.GetNext(analysis) && analysis.Player == &owner &&
+          players.GetNext(analysis) && analysis.Player == &f.game.players[1] &&
+          players.GetNext(analysis) && analysis.Player == &other && !players.GetNext(analysis), "valid living slots in order");
+    players.ClearCollection(analysis);
+    analysis.Player = &owner;
+    analysis.Opponent = PlayerTypes{5};
+    players.Reset(analysis);
+    check(players.GetNext(analysis) && analysis.Player == &owner && !players.GetNext(analysis), "preselected player once");
+    PlayerGaveInfluenceRequirement minimum;
+    check(!minimum.InitializeData({}, {}), "absent token argument");
+    std::unique_ptr<const GameRequirementAnalysis::AnalysisData> data(minimum.InitializeData({{"MinimumTokens", "3"}}, {}));
+    std::unique_ptr<const GameRequirementAnalysis::AnalysisData> copy(minimum.clone(data.get()));
+    PlayerGaveMostInfluenceRequirement most;
+    received[1] = 3;
+    analysis.Count = 2;
+    check(!most.InitializeData({}, {}) && minimum.MeetsRequirement(analysis, copy.get(), changes) &&
+          !most.MeetsRequirement(analysis, nullptr, changes), "threshold accepts a tie, most tokens requires a lead");
+    ++analysis.Count;
+    check(most.MeetsRequirement(analysis, nullptr, changes), "projected strict lead");
+    levy[5].suzerain = 1;
+    influence[0].tokens_to_give = 1;
+    influence[0].tokens_per_threshold = 1;
+    const auto grant = [&] { return GrantInfluenceEvaluator::Desirability(owner, other, &owner.GetDiplomaticAI()); };
+    check(grant() == FixedPoint{58}, "projected tie gains only the amphitheater stream");
+    ++influence[0].tokens_to_give;
+    check(grant() == FixedPoint{133} && received[0] == 1, "strict lead adds 75 without executing the grant");
+    check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == draws, "influence analysis preserves gameplay RNG");
+    other.GetDiplomaticAI().Uninitialize();
+    f.game.GetSignals().envoys = nullptr;
+    context.context.m_pGameplayDatabase.reset();
+    active.game.effects = nullptr;
+    global.Uninitialize();
 }
 
 void warEvaluators() {
@@ -3788,6 +4038,7 @@ int main() {
         diplomaticValues();
         stockContact();
         warEvaluators();
+        influenceModifiers();
         occupation();
         palace_works();
         transfer_snapshots();

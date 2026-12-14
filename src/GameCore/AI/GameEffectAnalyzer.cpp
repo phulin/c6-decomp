@@ -1,12 +1,20 @@
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 
+#include "GameCore/AI/AdjustBuildingYieldEffect.hpp"
 #include "GameCore/AI/AdjustCityYieldEffect.hpp"
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
 #include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
+#include "GameCore/AI/AllPlayersAnalyzer.hpp"
+#include "GameCore/AI/AttachModifierEffect.hpp"
 #include "GameCore/AI/CityHasPopulationRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/OwnerAnalyzer.hpp"
+#include "GameCore/AI/PlayerAtPeaceRequirement.hpp"
+#include "GameCore/AI/PlayerCapitalCityAnalyzer.hpp"
+#include "GameCore/AI/PlayerCitiesAnalyzer.hpp"
+#include "GameCore/AI/PlayerGaveInfluenceRequirement.hpp"
+#include "GameCore/AI/PlayerGaveMostInfluenceRequirement.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -2950,6 +2958,22 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     0x20e7c12: mov    rdi,r13
     0x20e7c15: call   1f76d40 <_Unwind_Resume@plt>
     */
+    static AdjustBuildingYieldEffect buildingYield;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_YIELD_CHANGE"), &buildingYield);
+    static AttachModifierEffect attach;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ATTACH_MODIFIER"), &attach);
+    static AllPlayersAnalyzer players;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_PLAYERS"), &players);
+    static PlayerCapitalCityAnalyzer capital;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_PLAYER_CAPITAL_CITY"), &capital);
+    static PlayerCitiesAnalyzer cities;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_PLAYER_CITIES"), &cities);
+    static PlayerAtPeaceRequirement peace;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_IS_AT_PEACE"), &peace);
+    static PlayerGaveInfluenceRequirement gave;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_HAS_GIVEN_INFLUENCE_TOKENS"), &gave);
+    static PlayerGaveMostInfluenceRequirement most;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_HAS_GIVEN_MOST_INFLUENCE_TOKENS"), &most);
     static AdjustCityYieldEffect cityYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_CHANGE"), &cityYield);
     static AdjustImprovementAmenityEffect amenity;
@@ -3133,6 +3157,7 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierD
     const auto found = m_collectionAnalyzers.find(collection);
     if (found == m_collectionAnalyzers.end() ||
         (registered == m_effectAnalyzers.end() &&
+         effect != Utilities::MakeHash("EFFECT_ADJUST_CITIES_FRESHWATER_HOUSING_BONUS") &&
          effect != Utilities::MakeHash("EFFECT_ADJUST_CITY_IDENTITY_PER_TURN") &&
          effect != Utilities::MakeHash("EFFECT_GRANT_AIR_SLOTS") &&
          effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_RIVERS") &&
@@ -3153,9 +3178,12 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierD
             // whose AI analyzer has yet to be reconstructed.
             for (const auto& id : set->GetRequirements()) {
                 const auto leaf = requirements.GetRequirementDefinition(id);
-                // Full loyalty has no AI registration in the XP2 constructor.
+                // Full loyalty and both stock suzerain leaves have no XP2 AI registration.
+                // HAS_GIVEN_MOST_INFLUENCE_TOKENS is a separate hash.
                 // GameRequirementSetAnalyzer skips unregistered requirement types.
                 if (leaf && leaf->GetTypeId() != Utilities::MakeHash("REQUIREMENT_CITY_HAS_FULL_LOYALTY") &&
+                    leaf->GetTypeId() != Utilities::MakeHash("REQUIREMENT_PLAYER_IS_SUZERAIN") &&
+                    leaf->GetTypeId() != Utilities::MakeHash("REQUIREMENT_PLAYER_IS_SUZERAIN_BONUS_ENABLED") &&
                     !m_requirementAnalyzers.contains(leaf->GetTypeId()))
                     throw std::logic_error("unsupported AI requirement " + id);
             }
@@ -3314,8 +3342,15 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
         dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
         dynamic_cast<const AdjustUnitTerrainEffect*>(analyzer.EffectAnalyzer);
     const auto* requirements = FindSubjectRequirements(analyzer.SubjectRequirementHash);
-    const bool cityYield = IsOwnerCityYield(analyzer);
-    if ((!terrain && !cityYield && !IsOwnerAmenity(analyzer)) || (analyzer.SubjectRequirementHash && !requirements)) {
+    const bool cityYield = IsOwnerCityYield(analyzer) ||
+        (dynamic_cast<const PlayerCapitalCityAnalyzer*>(analyzer.CollectionAnalyzer) &&
+         dynamic_cast<const AdjustCityYieldEffect*>(analyzer.EffectAnalyzer));
+    const bool attach = dynamic_cast<const AllPlayersAnalyzer*>(analyzer.CollectionAnalyzer) &&
+                        dynamic_cast<const AttachModifierEffect*>(analyzer.EffectAnalyzer);
+    const bool buildingYield = dynamic_cast<const PlayerCitiesAnalyzer*>(analyzer.CollectionAnalyzer) &&
+                               dynamic_cast<const AdjustBuildingYieldEffect*>(analyzer.EffectAnalyzer);
+    if ((!terrain && !cityYield && !attach && !buildingYield && !IsOwnerAmenity(analyzer)) ||
+        (analyzer.SubjectRequirementHash && !requirements)) {
         analysis.AnalysisDepth = depth;
         return false;
     }
@@ -3331,7 +3366,7 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
         const bool analyzed = analyzer.EffectAnalyzer->Analyze(analysis, analyzer.EffectAnalyzerData, changes);
         // XP2 counts a visited owner even when there is no city or player.
         // A bound owner can still lack required simulator growth inputs.
-        available = cityYield || analyzed || !analysis.Player || !analysis.City;
+        available = cityYield || buildingYield || attach || analyzed || !analysis.Player || !analysis.City;
     }
     if (!visited) analyzer.EffectAnalyzer->AnalyzeDefault(analysis, analyzer.EffectAnalyzerData);
     collection.ClearCollection(analysis);
