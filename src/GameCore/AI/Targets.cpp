@@ -19,23 +19,11 @@ int Targets::GetReleaseTurn() const {
     xp2::unimplemented(0x213c9c0);
 }
 
-// XP2 pending 0x213cc70
-Targets::const_iterator Targets::begin() const {
-    /* XP2 assembly
-    0x213cc70: add    rdi,0x250
-    0x213cc77: jmp    1eceb80 <GameCore::AI::TargetList::begin() const@plt>
-    */
-    xp2::unimplemented(0x213cc70);
-}
+// Linux XP2 RVA 0x213cc70
+Targets::const_iterator Targets::begin() const { return m_targets.begin(); }
 
-// XP2 pending 0x213cc80
-Targets::const_iterator Targets::end() const {
-    /* XP2 assembly
-    0x213cc80: add    rdi,0x250
-    0x213cc87: jmp    1f24370 <GameCore::AI::TargetList::end() const@plt>
-    */
-    xp2::unimplemented(0x213cc80);
-}
+// Linux XP2 RVA 0x213cc80
+Targets::const_iterator Targets::end() const { return m_targets.end(); }
 
 // XP2 pending 0x213ce60
 const char * Targets::TargetName(const GameCore::AI::AiTargetType & type) {

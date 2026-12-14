@@ -52,8 +52,8 @@ rva	implementation	test	status	limits
 0x294b980	GameCore::Formation::MovementPathFinder::Uninitialize	tests/GameCore/Unit/Movement.cpp CheckFinderLifecycle	implemented	-
 0x2a501b0	Simulation::Movement::InitializationParameters::InitializationParameters()	tests/GameCore/Unit/Movement.cpp CheckFinderLifecycle	implemented	-
 0x2a50260	Simulation::Movement::InitializationParameters::InitializationParameters(map)	tests/GameCore/Unit/Movement.cpp CheckFinderLifecycle	implemented	-
-0x2a50340	Simulation::Movement::PathfinderInstance::PathfinderInstance	tests/GameCore/Unit/Movement.cpp CheckScratchAccessors	implemented	C++ owns the scratch state and recursive lock.
-0x2a50590	GameCore::Pathfinder::TwoLayer::UninitializeInstance	tests/GameCore/Unit/Movement.cpp CheckFinderLifecycle	implemented	Releases normal storage and invalidates outstanding node references. No capacity logging.
+0x2a50340	GameCore::Pathfinder::Instance::Instance	tests/GameCore/Unit/Movement.cpp CheckScratchAccessors	implemented	C++ owns the scratch state and recursive lock.
+0x2a50590	GameCore::Pathfinder::Instance::UninitializeInstance	tests/GameCore/Unit/Movement.cpp CheckFinderLifecycle	implemented	Releases normal storage and invalidates outstanding node references. No capacity logging.
 0x2a50650	GameCore::Pathfinder::TwoLayer::InitializeInstance	tests/GameCore/Unit/Movement.cpp CheckFinderLifecycle	implemented	Positive or zero dimensions fitting signed node coordinates. No allocation diagnostics.
 0x2a50910	GameCore::Pathfinder::TwoLayer::GetLock	tests/GameCore/Unit/Movement.cpp CheckFinderOwnership	implemented	Host recursive mutex.
 0x2a50920	GameCore::Pathfinder::TwoLayer::TryLock	tests/GameCore/Unit/Movement.cpp CheckFinderOwnership	implemented	Host recursive mutex.

@@ -34,11 +34,7 @@ public:
     const GameCore::AI::TargetList & GetTargetList() const;
     // XP2 declaration 0x213c9c0
     int GetReleaseTurn() const;
-    // XP2 declaration 0x213cc70
-    // DWARF: GameCore::AI::Targets::const_iterator begin() const;
     const_iterator begin() const;
-    // XP2 declaration 0x213cc80
-    // DWARF: GameCore::AI::Targets::const_iterator end() const;
     const_iterator end() const;
     // XP2 declaration 0x213ce60
     static const char * TargetName(const GameCore::AI::AiTargetType & type);

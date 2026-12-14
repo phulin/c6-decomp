@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FixedPointT.hpp"
+#include "GameCore/Unit/Movement.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
@@ -17,57 +18,43 @@ public:
     using SearchInformation = ::Types::Vector<MoveInformation, ::Types::LinearAlloc::Default<1, 0>>;
     using TargetPlanning = ::Types::Vector<TargetInformation, ::Types::LinearAlloc::Default<1, 0>>;
     using const_iterator = const MoveInformation*;
-
-    // XP2 declaration 0x213ca10
-    // DWARF: GameCore::AI::Planning::Instance::const_iterator begin() const;
     const_iterator begin() const;
-    // XP2 declaration 0x213ca20
-    // DWARF: GameCore::AI::Planning::Instance::const_iterator end() const;
     const_iterator end() const;
     bool HasPotentialKill() const;
-    // XP2 declaration 0x21a39d0
-    // DWARF: const GameCore::AI::Planning::Instance::TargetPlanning & GetPotentialTargets() const;
     const GameCore::AI::Planning::Instance::TargetPlanning & GetPotentialTargets() const;
     // XP2 declaration 0x21b7820
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     Instance();
     ~Instance();
-    // XP2 declaration 0x21b7a30
     void Initialize(GameCore::Unit::Instance * unit, const GameCore::AI::Targets & targets, int numTurns);
 private:
-    // XP2 declaration 0x21b7a90
     void SetupTargets(const GameCore::AI::Targets & targets);
 public:
-    // XP2 declaration 0x21b7c20
     void Reinitialize(const GameCore::AI::Targets & targets, int numTurns);
 private:
-    // XP2 declaration 0x21b7c50
     void UpdateCachedValues();
 public:
-    // XP2 declaration 0x21b7cc0
     void Execute();
     // XP2 declaration 0x21b7d20
     void DoCombatSimulations();
-    // XP2 declaration 0x21b8200
-    void AddReachablePosition(const GameCore::PlotCoord & location, const GameCore::PlotCoord & parent, unsigned int numTurns, GameCore::FixedPoint movesRemaining, bool combatOnly);
+    void AddReachablePosition(const GameCore::PlotCoord & location, const GameCore::PlotCoord & parent, unsigned int numTurns, FixedPointT<8> movesRemaining, bool combatOnly);
     // XP2 declaration 0x21b88f0
     bool IsUnit(GameCore::IDType id) const;
     // Borrow the live map, rosters and placement rules for this unit's formation.
-    void bindPlacement(Unit::Instance& unit, const Simulation::Initialization::StartingGrants& grants,
-                       const Rules::Players::Shared::Instance& placement);
+    void bindPlacement(Unit::Instance& unit, Simulation::Initialization::StartingGrants& grants,
+                       Rules::Players::Shared::Instance& placement, std::span<const Simulation::Movement::Plot> plots);
+    void bindSearch(Formation::Movement& pool, const Map::Player::Visibility::Instance& visibility,
+                    Simulation::Movement::Parameters parameters);
     bool CanReach(const GameCore::PlotCoord & location, unsigned int numTurns, bool movesRemain, unsigned int distance, GameCore::PlotCoord * goodLocation) const;
-    // XP2 declaration 0x21b8a70
-    bool TurnsTo(const GameCore::PlotCoord & location, unsigned int & numTurns, GameCore::FixedPoint & movesLeft) const;
+    bool TurnsTo(const GameCore::PlotCoord & location, unsigned int & numTurns, FixedPointT<8> & movesLeft) const;
     // XP2 declaration 0x21b8b00
     // DWARF: const GameCore::AI::Planning::Instance::TargetInformation * TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const;
     const GameCore::AI::Planning::Instance::TargetInformation * TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const;
     const GameCore::Unit::Instance * GetUnit() const;
-    // XP2 declaration 0x21b9d90
     size_t size() const;
     // XP2 declaration 0x21bbda0
     Instance(const GameCore::AI::Planning::Instance &);
-    // XP2 declaration 0x294a970
     bool GetsCombatInfo() const;
 private:
     GameCore::Unit::Instance * m_unit;  // 0x0
@@ -79,16 +66,20 @@ private:
     GameCore::PlayerTypes m_eUnitOwner;  // 0x20
     int m_iUnitRange;  // 0x24
     bool m_bUnitCanAttackAfterMoving;  // 0x28
-    bool m_bUnitIsCombat;  // 0x29
-    bool m_bHasReligiousStrength;  // 0x2a
-public:
-    // Supplied movement search results until Execute populates this cache.
+    bool m_bUnitIsCombat{};  // 0x29
+    bool m_bHasReligiousStrength{};  // 0x2a
     SearchInformation m_availablePlots;  // 0x30
-private:
     TargetPlanning m_availableTargets;  // 0x48
     bool m_hasKill;  // 0x60
-    const Simulation::Initialization::StartingGrants* grants_{};
-    const Rules::Players::Shared::Instance* placement_{};
+    friend struct Formation::Movement;
+    Simulation::Initialization::StartingGrants* grants_{};
+    Rules::Players::Shared::Instance* placement_{};
+    Formation::Movement* pool_{};
+    const Map::Player::Visibility::Instance* visibility_{};
+    Simulation::Movement::Parameters parameters_{};
+    const Simulation::Movement::Unit& movementUnit() const;
+    const Formation::Instance* formation() const;
+    void bindFinder(Formation::MovementPathFinder&) const;
 };
 
 class Instance::MoveInformation {
@@ -104,13 +95,12 @@ public:
 
 class Instance::TargetInformation {
 public:
-    // XP2 declaration 0x21b9870
     TargetInformation();
     // XP2 declaration 0x21ba290
     TargetInformation(Instance::TargetInformation &&);
-    // XP2 declaration 0x21bc050
     TargetInformation(const Instance::TargetInformation &);
 private:
+    friend class Instance;
     static const int MAX_NUMBER_ATTACK_POSITIONS = 6;
     GameCore::AI::AiTargetType TargetType;  // 0x0
     GameCore::Player::ComponentID TargetId;  // 0x8

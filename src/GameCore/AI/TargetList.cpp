@@ -7,23 +7,11 @@ unsigned int TargetList::size() const {
     return unsigned(m_targets.size());
 }
 
-// XP2 pending 0x20e2eb0
-TargetList::const_iterator TargetList::begin() const {
-    /* XP2 assembly
-    0x20e2eb0: add    rdi,0x8
-    0x20e2eb4: jmp    1fa5600 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    */
-    xp2::unimplemented(0x20e2eb0);
-}
+// Linux XP2 RVA 0x20e2eb0
+TargetList::const_iterator TargetList::begin() const { return m_targets.data(); }
 
-// XP2 pending 0x20e2ec0
-TargetList::const_iterator TargetList::end() const {
-    /* XP2 assembly
-    0x20e2ec0: add    rdi,0x8
-    0x20e2ec4: jmp    1e3b1e0 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    */
-    xp2::unimplemented(0x20e2ec0);
-}
+// Linux XP2 RVA 0x20e2ec0
+TargetList::const_iterator TargetList::end() const { return m_targets.data() + m_targets.size(); }
 
 // XP2 pending 0x21a8680
 AutoVariableString TargetList::toString() const {

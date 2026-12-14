@@ -201,6 +201,18 @@ public:
             std::destroy_n(data() + count, m_nCurrSize - count);
         m_nCurrSize = static_cast<unsigned>(count);
     }
+    unsigned int capacity() const { return m_kBlock.nElements; }
+    void reserve(std::size_t count)
+        requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
+        if (count <= capacity()) return;
+        if (count > UINT32_MAX) throw std::length_error("cache array overflow");
+        Vector next;
+        next.m_kBlock.pBlock = std::allocator<T>{}.allocate(count);
+        next.m_kBlock.nElements = static_cast<unsigned>(count);
+        if (m_nCurrSize) std::uninitialized_copy_n(data(), m_nCurrSize, next.data());
+        next.m_nCurrSize = m_nCurrSize;
+        *this = std::move(next);
+    }
     unsigned int size() const { return m_nCurrSize; }
     iterator begin() { return data(); }
     const_iterator begin() const { return data(); }

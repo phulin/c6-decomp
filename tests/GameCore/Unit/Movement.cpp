@@ -1187,7 +1187,10 @@ struct RouteSearch {
 };
 
 void CheckScratchAccessors() {
-    PathfinderInstance base;
+    static_assert(std::is_base_of_v<GameCore::Pathfinder::Instance, GameCore::Formation::MovementPathFinder>);
+    std::unique_ptr<GameCore::Pathfinder::Instance> finder = std::make_unique<GameCore::Formation::MovementPathFinder>();
+    finder.reset();
+    GameCore::Pathfinder::Instance base;
     Check(!base.is_path_dest && !base.dest_valid && !base.heuristic && !base.edge_cost && !base.valid &&
           !base.notify_child && !base.notify_list && !base.extra_count && !base.extra_child &&
           !base.initialize && !base.uninitialize && !base.last_node && !base.path.abort &&
@@ -2692,9 +2695,7 @@ int main(int argc, char** argv) {
 
 // XP2 test 0x2142ae0 Movement::GetInstance
 // XP2 test 0x2945f30 Movement::~Movement
-// XP2 test 0x29498d0 Movement::BreadthFirstSearch
-// XP2 test 0x2949ce0 Movement::BreadthFirstPlanningPathNodeAdd
-// XP2 test 0x2949f10 Movement::BreadthFirstPlanningChildNodeAdd
+
 
 // XP2 test 0x294b940 MovementPathFinder::~MovementPathFinder
 // XP2 test 0x294b950 MovementPathFinder::~MovementPathFinder

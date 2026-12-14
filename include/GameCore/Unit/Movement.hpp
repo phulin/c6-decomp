@@ -63,6 +63,15 @@ struct ImprovementControl {
     std::optional<std::int32_t> center{}, adjacent{}; // 0x7d27db83, 0x8634aa0f
 };
 
+struct PathFeature {
+    struct Movement {
+        bool passthrough;
+        bool destination;
+    };
+    std::optional<Movement> first_movement;
+    std::int32_t danger;
+};
+
 // A missing definition contributes no change. A missing district has no free-embark flag.
 struct Plot {
     PlotCoord location{};
@@ -86,6 +95,9 @@ struct Plot {
     std::int8_t river_crossings = 0;
     std::int32_t improvement = -1, improvement_owner = -1;
     bool improvement_pillaged = false;
+    std::int32_t feature = -1, influence = 0;
+    bool hills = false, canyon = false;
+    std::optional<PathFeature> path_feature{};
 
     [[nodiscard]] bool IsShallowWater() const;
     [[nodiscard]] bool IsCliffCrossing(std::int32_t direction) const;
@@ -282,15 +294,6 @@ struct PathPreview {
     std::int32_t turn = 0;
 
     bool operator==(const PathPreview&) const = default;
-};
-
-struct PathFeature {
-    struct Movement {
-        bool passthrough;
-        bool destination;
-    };
-    std::optional<Movement> first_movement;
-    std::int32_t danger;
 };
 
 struct PathOccupants {
@@ -690,9 +693,16 @@ struct InitializationParameters {
     explicit InitializationParameters(const GameCore::Map::IInstance&);
 };
 
-struct PathfinderInstance : PathDelegates {
-    PathfinderInstance();
-    PathSearch path{};
+} // namespace Simulation::Movement
+
+namespace GameCore::Pathfinder {
+
+class Instance : public Simulation::Movement::PathDelegates {
+public:
+    Instance();
+    virtual ~Instance();
+    void UninitializeInstance();
+    Simulation::Movement::PathSearch path{};
     GameCore::Pathfinder::WorkingNode* last_node = nullptr;
     bool reset_on_data_change = false;
     bool force_reset = false;
@@ -701,15 +711,14 @@ struct PathfinderInstance : PathDelegates {
 protected:
     const void* data = nullptr;
     std::recursive_mutex lock;
+    std::vector<WorkingNode> normal_nodes;
+    std::list<WorkingNode*> open;
+    std::vector<WorkingNode*> closed, pending;
 };
-
-}
-
-namespace GameCore::Pathfinder {
 
 // The node arrays own every link, including the chain borrowed by CopyPath.
 // Configure queries for the active formation, layer and final destination.
-struct TwoLayer : Simulation::Movement::PathfinderInstance {
+struct TwoLayer : Instance {
     struct Execution {
         bool app_thread;
         bool core_executing;
@@ -754,7 +763,6 @@ struct TwoLayer : Simulation::Movement::PathfinderInstance {
     std::int32_t udFunc(const Cost&, WorkingNode&, WorkingNode&, std::int32_t event);
 
     void InitializeInstance(const Simulation::Movement::InitializationParameters&);
-    void UninitializeInstance();
     void Initialize(const Simulation::Movement::InitializationParameters&);
     void Uninitialize();
     void GetLock();
@@ -786,9 +794,7 @@ struct TwoLayer : Simulation::Movement::PathfinderInstance {
     std::int32_t Step();
 
 private:
-    std::vector<WorkingNode> normal_nodes, partial_nodes;
-    std::list<WorkingNode*> open;
-    std::vector<WorkingNode*> closed, pending;
+    std::vector<WorkingNode> partial_nodes;
 
 public:
     // XP2 declaration 0x2a53e80
@@ -852,7 +858,7 @@ struct MovementPathFinder final : GameCore::Pathfinder::TwoLayer {
     void Initialize(const Simulation::Movement::InitializationParameters&);
     void Uninitialize();
 
-    const Instance* formation = nullptr;
+    const GameCore::Formation::Instance* formation = nullptr;
     std::uint32_t move_flags = 0;
     std::int32_t max_turns = 0, minimum_moves = 0;
     Simulation::Movement::ReachabilityQueries reach{};
@@ -915,13 +921,10 @@ public:
                                          const void* pointer, GameCore::Pathfinder::Instance* pkFinder);
 };
 
-// XP2 declaration 0x29498d0
 template<> void Movement::BreadthFirstSearch<GameCore::AI::Planning::Instance>(const GameCore::Formation::Instance* pkFormation, GameCore::AI::Planning::Instance& output, bool bResetMovement, int iNumTurns, unsigned int uiModifiers);
 
-// XP2 declaration 0x2949ce0
 template<> int Movement::BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode* pkParent, GameCore::Pathfinder::WorkingNode* pkNode, int data, const void* pointer, GameCore::Pathfinder::Instance* pkFinder);
 
-// XP2 declaration 0x2949f10
 template<> int Movement::BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode* pkParent, GameCore::Pathfinder::WorkingNode* pkNode, int data, const void* pointer, GameCore::Pathfinder::Instance* pkFinder);
 
 } // namespace GameCore::Formation

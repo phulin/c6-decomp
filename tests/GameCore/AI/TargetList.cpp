@@ -1,7 +1,5 @@
 #include "GameCore/AI/TargetList.hpp"
 
-// XP2 test 0x20e2eb0 TargetList::begin
-// XP2 test 0x20e2ec0 TargetList::end
 // XP2 test 0x21a8680 TargetList::toString
 // XP2 test 0x21a8ce0 TargetList::TargetList
 // XP2 test 0x21a8d30 TargetList::operator=
