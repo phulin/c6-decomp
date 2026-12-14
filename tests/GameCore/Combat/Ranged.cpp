@@ -5,6 +5,7 @@
 #include "GameCore/AI/BehaviorTree/OperationSiegeCityNode.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/AI/CombatOrders.hpp"
 #include "GameCore/Unit/Operations/Movement.hpp"
@@ -806,7 +807,7 @@ void district_modifiers() {
           proposals.GetCollection().empty(), "one shared proposal and live district base, garrison and inner strength");
 }
 
-void tactical_assignment() {
+void tactical_assignment(GameCore::AI::GlobalAi* batch = nullptr) {
     namespace AI = GameCore::AI;
     using Rules = GameCore::Rules::Players::Shared::Instance;
     Fixture f;
@@ -889,6 +890,67 @@ void tactical_assignment() {
     bind(a, f.placement, firstPlan);
     bind(b, right, secondPlan);
     bind(c, reserve, thirdPlan);
+    if (batch) {
+        // Search two active formations and one skipped slot with a two-finder limit.
+        using GameCore::Context::Globals;
+        GameCore::Game::Instance active;
+        active.global_ai = batch;
+        struct RestoreGame {
+            GameCore::Game::Instance* previous;
+            ~RestoreGame() { Globals::ms_pkCurrentGame = previous; }
+        } restore{std::exchange(Globals::ms_pkCurrentGame, &active)};
+        owner.player_signals = std::make_unique<GameCore::Player::Signals>();
+        f.config.slots[0].status = 1;
+        c.unit.operations.delayed_death = true;
+        GameCore::Formation::Movement pool{{false, true}};
+        pool.Initialize(f.grid);
+        AI::Planning::Manager planning;
+        planning.bindUnit = [&](auto& planner, auto& unit) {
+            auto& rules = &unit == &a.unit ? f.placement : &unit == &b.unit ? right : reserve;
+            unit.range = 1;
+            planner.bindPlacement(unit, f.grants, rules, plots);
+            planner.bindSearch(pool, f.vision.GetVisibility(0), {1, 2, 1, 2});
+        };
+        std::vector<Hash> previews;
+        auto lookup = f.combat_world.actor;
+        f.combat_world.actor = [&](const auto& moving) -> Actor& {
+            check(game.game_state_locks == 1 && !batch->AreJobsRunning(),
+                  "combat runs under the game lock after the movement join");
+            if (&moving == &a.move || &moving == &b.move)
+                previews.push_back(&moving == &a.move ? archer : second);
+            return lookup(moving);
+        };
+        const auto seed = f.gameplay.GetSeed();
+        planning.Initialize(&owner);
+        planning.DoTurnActivate(AI::Control::ControlPriority{3}, true);
+        const auto results = [&] {
+            std::vector<std::tuple<Hash, PlotCoord, int, int, int, int, int, bool>> values;
+            for (auto* actor : {&a, &b}) {
+                const auto* planner = actor->unit.GetAiPlanner();
+                const auto* info = planner->TargetInfo(victim.TargetId, victim.TargetType);
+                check(info && info->NumAttackPositions && info->ExpectedDamage[0] > 0,
+                      "reachable city-state ranged attacks have damage previews");
+                for (int i = 0; i < info->NumAttackPositions; ++i)
+                    values.emplace_back(actor->unit.id, info->AttackPositions[i],
+                        info->AttackTurn[i], info->ExpectedDamage[i], info->ExpectedSelfDamage[i],
+                        info->ExpectedReturnDamage[i], info->ExpectedTargetReturnDamage[i], info->IsKillAttack[i]);
+            }
+            check(!c.unit.GetAiPlanner()->size() && !game.game_state_locks && !batch->AreJobsRunning() &&
+                  f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == 601,
+                  "delayed unit skipped and preview leaves locks and gameplay RNG unchanged");
+            return values;
+        };
+        const auto serial = results();
+        const auto order = std::exchange(previews, {});
+        pool.SetMaxPathFinders(2);
+        pool.Initialize(f.grid);
+        planning.OnWarDeclared();
+        check(results() == serial && order == previews && !order.empty() && order.front() == archer &&
+              order.back() == second, "batched searches preserve attack slots, damage and roster order");
+        planning.Uninitialize();
+        f.combat_world.actor = std::move(lookup);
+        return;
+    }
     const auto preview = [&](Participant& actor, PlotCoord point) {
         auto& planner = *actor.unit.ai_planner;
         planner.Reinitialize(targets, 0);
@@ -3229,6 +3291,7 @@ int main() {
             Test::DefinitionContext definitions;
             definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
             tactical_priorities();
+            tactical_assignment(&definitions.global_ai);
             tactical_assignment();
             operation_units(true);
             operation_units(false);

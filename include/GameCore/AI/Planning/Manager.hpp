@@ -37,8 +37,7 @@ private:
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Planning::Manager> m_priority;  // 0xa8
     GameCore::Message::Handle m_turnActivatedSignal;  // 0xc0
     GameCore::Message::Handle m_turnDeactivatedSignal;  // 0xd0
-    using Planners = ::Types::Vector<Instance, ::Types::LinearAlloc::Default<1, 0>>;
-    FAutoVariable<Planners, Manager> m_unitPlanners;  // 0xe0
+    FAutoVariable<InstanceArray, Manager> m_unitPlanners;  // 0xe0
     std::weak_ptr<Simulation::Initialization::PlayerStorage> players_;
 public:
     // The scenario supplies the live formation, map and visibility for each fresh planner.

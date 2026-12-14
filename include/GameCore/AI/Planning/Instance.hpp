@@ -73,6 +73,7 @@ private:
     SearchInformation m_availablePlots;  // 0x30
     TargetPlanning m_availableTargets;  // 0x48
     bool m_hasKill;  // 0x60
+    friend class Manager;
     friend struct Formation::Movement;
     friend class GameCore::AI::InfluenceMap;
     friend class GameCore::AI::Homeland;

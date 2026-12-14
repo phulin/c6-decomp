@@ -949,8 +949,8 @@ class Instance;
 class Manager;
 struct PlotsOnly;
 class UnitPlanningJob;
-struct InstanceArray;
-struct PlannerInUseVector;
+using InstanceArray = ::Types::Vector<Instance, ::Types::LinearAlloc::Default<1, 0>>;
+using PlannerInUseVector = ::Types::Vector<long, ::Types::LinearAlloc::Default<1, 0>>;
 }
 
 namespace GameCore::AI::Trade {

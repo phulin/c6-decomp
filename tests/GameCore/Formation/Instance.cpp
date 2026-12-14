@@ -28,6 +28,7 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/UnitInfluenceJob.hpp"
+#include "GameCore/AI/Planning/UnitPlanningJob.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
@@ -2165,6 +2166,11 @@ void planningTurns() {
           &player.EditUnitPlanning() == &planning, "planning initialized once");
     planning.DoTurnActivate(AI::Control::ControlPriority{4}, true);
     check(!a.unit.GetAiPlanner() && !b.unit.GetAiPlanner(), "priority four leaves planning idle");
+    std::vector<bool> locks;
+    auto token = f.game.GetSignals().state_locked.Subscribe([&](bool locked) { locks.push_back(locked); });
+    auto& ai = GameCore::Context::Globals::GetGame()->GetGlobalAi();
+    const auto seed = f.gameplay.GetSeed();
+    const auto calls = f.gameplay.GetCallCount();
     planning.DoTurnActivate(AI::Control::ControlPriority{3}, false);
     auto* left = a.unit.GetAiPlanner();
     auto* right = b.unit.GetAiPlanner();
@@ -2174,9 +2180,74 @@ void planningTurns() {
           "second activation plans two turns for both formations and releases the lock");
     AI::Planning::Instance copy(*left);
     check(left->begin() != copy.begin() && copy.size() == left->size(), "copy owns the reachability cache");
+    AI::Planning::Instance other(*right);
+    const auto sameMoves = [](const auto& a, const auto& b) {
+        return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](const auto& x, const auto& y) {
+            return x.ReachablePosition == y.ReachablePosition && x.NumTurns == y.NumTurns &&
+                   x.MovesRemaining.raw == y.MovesRemaining.raw;
+        });
+    };
+
+    AI::Planning::InstanceArray work;
+    work.push_back(copy);
+    work.push_back(other);
+    for (auto& planner : work) planner.Reinitialize(targets, 2);
+    work[1].Initialize(&b.unit, targets, 2);
+    AI::Planning::PlannerInUseVector claimed;
+    claimed.resize(2);
+    claimed[0] = 1;
+    AI::Planning::UnitPlanningJob initial;
+    initial.Intialize(&work, &claimed);
+    AI::Planning::UnitPlanningJob job(std::move(initial));
+    job.Execute(4);
+    check(!work[0].size() && sameMoves(work[1], other) && claimed[0] && claimed[1],
+          "moved job scans all slots and skips an earlier claim");
+    work[1].Reinitialize(targets, 2);
+    job.Execute(0);
+    check(!work[1].size(), "job claims survive reentry until batch destruction");
+
+    // A shared pending job is left queued on the serial path and joined by the batch.
+    AI::Planning::InstanceArray idle;
+    idle.push_back(AI::Planning::Instance{});
+    AI::Planning::PlannerInUseVector visited;
+    visited.resize(1);
+    AI::Planning::UnitPlanningJob pending;
+    pending.Intialize(&idle, &visited);
+    {
+        JobSubmission submission(ai.m_aiJobList);
+        ai.SubmitJob(pending, "AI Unit Planning");
+        planning.OnWarDeclared();
+        check(!visited[0] && sameMoves(*left, copy) && sameMoves(*right, other), "one finder stays serial");
+        pool.SetMaxPathFinders(2);
+        pool.Initialize(f.map);
+        planning.OnWarDeclared();
+    }
+    check(visited[0] == 1 && !ai.AreJobsRunning() && sameMoves(*left, copy) && sameMoves(*right, other) &&
+          locks == std::vector<bool>{true, false, true, false, true, false},
+          "two finders join shared jobs under one lock and reproduce ordered serial searches");
+
+    auto plot = first.plot;
+    first.plot = [&](PlotCoord) -> const Movement::Plot& {
+        check(ai.AreJobsRunning() && f.game.game_state_locks == 1, "movement query outside locked batch");
+        throw std::runtime_error("failed planner query");
+    };
+    bool failed = false;
+    try {
+        planning.OnWarDeclared();
+    } catch (const std::runtime_error& error) {
+        failed = std::string_view(error.what()) == "failed planner query";
+    }
+    first.plot = std::move(plot);
+    check(failed && !f.game.game_state_locks && !ai.AreJobsRunning(), "failed search joins workers before unlock");
+    for (auto& finder : pool.finders) {
+        check(!finder->GetScratchPointer1() && finder->TryLock(), "failed batch returns clean finder");
+        finder->ReleaseLock();
+    }
     a.unit.operations.delayed_death = true;
     planning.OnWarDeclared();
-    check(!left->size() && right->size() && copy.size(), "war recomputes the live searches in place");
+    check(!left->size() && sameMoves(*right, other) && copy.size() && !ai.AreJobsRunning() &&
+          !f.game.game_state_locks && seed == f.gameplay.GetSeed() && calls == f.gameplay.GetCallCount(),
+          "war reruns mixed live and delayed-death searches after failure without gameplay draws");
     a.unit.operations.delayed_death = false;
     planning.DoTurnDeactivate(AI::Control::ControlPriority{-1});
     check(!a.unit.GetAiPlanner() && !b.unit.GetAiPlanner(), "deactivation releases both bindings");

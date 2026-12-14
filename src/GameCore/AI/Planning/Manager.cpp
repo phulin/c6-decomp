@@ -1,7 +1,15 @@
 #include "GameCore/AI/Planning/Manager.hpp"
+#include "GameCore/AI/Planning/UnitPlanningJob.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
+#include "Platform/JobSet.hpp"
+
+#include <algorithm>
+#include <stdexcept>
 
 namespace GameCore::AI::Planning {
 
@@ -27,14 +35,10 @@ void Manager::InitArchive() {
 }
 
 // Linux XP2 RVA 0x21b8b80
-Manager::Manager() {
-    m_Initialized = false;
-    m_player = nullptr;
-    m_priority.m_owner = m_unitPlanners.m_owner = &m_syncArchive;
-    m_priority.m_value = Control::ControlPriority{3};
-    m_syncArchive.Register("m_priority", &m_priority);
-    m_syncArchive.Register("m_unitPlanners", &m_unitPlanners);
-}
+Manager::Manager()
+    : m_Initialized(false), m_player(nullptr),
+      m_priority("m_priority", m_syncArchive, Control::ControlPriority{3}),
+      m_unitPlanners("m_unitPlanners", m_syncArchive) {}
 
 // Linux XP2 RVA 0x21b8ce0
 Manager::~Manager() {
@@ -78,180 +82,14 @@ void Manager::Uninitialize() {
             DoTurnDeactivate(Control::ControlPriority{-1});
         m_player->unit_planning = nullptr;
     }
-    m_syncArchive.variables.at(1).dirty = true;
-    m_unitPlanners.m_value.clear();
+    m_unitPlanners.edit().clear();
     m_player = nullptr;
 }
 
 // Linux XP2 RVA 0x21b8de0
 void Manager::RunPlanningJobs() {
-    /* XP2 assembly
-    0x21b8de0: push   rbp
-    0x21b8de1: push   r15
-    0x21b8de3: push   r14
-    0x21b8de5: push   r13
-    0x21b8de7: push   r12
-    0x21b8de9: push   rbx
-    0x21b8dea: sub    rsp,0x38
-    0x21b8dee: mov    r15,rdi
-    0x21b8df1: lea    r12,[r15+0xf0]
-    0x21b8df8: mov    rdi,r12
-    0x21b8dfb: call   1f48010 <Types::Vector<GameCore::AI::Planning::Instance, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21b8e00: mov    ebx,eax
-    0x21b8e02: test   ebx,ebx
-    0x21b8e04: je     21b8ff6
-    0x21b8e0a: lea    r14,[r15+0xe0]
-    0x21b8e11: call   1f88190 <GameCore::Game::Instance::Edit()@plt>
-    0x21b8e16: mov    rdi,rax
-    0x21b8e19: call   1e986e0 <GameCore::Game::Instance::IncrementGameStateLock()@plt>
-    0x21b8e1e: call   1f19e30 <GameCore::Formation::Movement::GetInstance()@plt>
-    0x21b8e23: mov    rdi,rax
-    0x21b8e26: call   1ef3600 <GameCore::Formation::Movement::GetMaxPathFinders() const@plt>
-    0x21b8e2b: cmp    eax,ebx
-    0x21b8e2d: cmovb  ebx,eax
-    0x21b8e30: cmp    ebx,0x1
-    0x21b8e33: ja     21b8e76
-    0x21b8e35: mov    rdi,r14
-    0x21b8e38: call   1e296a0 <FAutoVariable<Types::Vector<GameCore::AI::Planning::Instance, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Planning::Manager>::edit()@plt>
-    0x21b8e3d: mov    rbp,rax
-    0x21b8e40: mov    rdi,rbp
-    0x21b8e43: call   1f6ac90 <Types::Vector<GameCore::AI::Planning::Instance, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21b8e48: mov    rbx,rax
-    0x21b8e4b: mov    rdi,rbp
-    0x21b8e4e: call   1f5a510 <Types::Vector<GameCore::AI::Planning::Instance, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21b8e53: mov    rbp,rax
-    0x21b8e56: cmp    rbx,rbp
-    0x21b8e59: je     21b8fa7
-    0x21b8e5f: nop
-    0x21b8e60: mov    rdi,rbx
-    0x21b8e63: call   1eec400 <GameCore::AI::Planning::Instance::Execute()@plt>
-    0x21b8e68: add    rbx,0x68
-    0x21b8e6c: cmp    rbp,rbx
-    0x21b8e6f: jne    21b8e60
-    0x21b8e71: jmp    21b8fa7
-    0x21b8e76: lea    rbp,[rsp+0x20]
-    0x21b8e7b: mov    rdi,rbp
-    0x21b8e7e: call   1f73de0 <Types::Vector<long, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21b8e83: mov    rdi,r12
-    0x21b8e86: call   1f48010 <Types::Vector<GameCore::AI::Planning::Instance, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21b8e8b: mov    QWORD PTR [rsp+0x8],0x0
-    0x21b8e94: lea    rdx,[rsp+0x8]
-    0x21b8e99: mov    rdi,rbp
-    0x21b8e9c: mov    esi,eax
-    0x21b8e9e: call   1e31450 <Types::Vector<long, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned int, long const&)@plt>
-    0x21b8ea3: lea    rdi,[rsp+0x8]
-    0x21b8ea8: call   1f04550 <Types::Vector<GameCore::AI::Planning::UnitPlanningJob, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21b8ead: mov    esi,ebx
-    0x21b8eaf: lea    rdi,[rsp+0x8]
-    0x21b8eb4: call   1f4b8b0 <Types::Vector<GameCore::AI::Planning::UnitPlanningJob, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x21b8eb9: mov    rdi,r14
-    0x21b8ebc: call   1e296a0 <FAutoVariable<Types::Vector<GameCore::AI::Planning::Instance, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Planning::Manager>::edit()@plt>
-    0x21b8ec1: mov    r12,rax
-    0x21b8ec4: lea    rbx,[rsp+0x8]
-    0x21b8ec9: mov    rdi,rbx
-    0x21b8ecc: call   1fb69d0 <Types::Vector<GameCore::AI::Planning::UnitPlanningJob, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21b8ed1: mov    rbp,rax
-    0x21b8ed4: mov    rdi,rbx
-    0x21b8ed7: call   1e5b210 <Types::Vector<GameCore::AI::Planning::UnitPlanningJob, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21b8edc: mov    rbx,rax
-    0x21b8edf: cmp    rbp,rbx
-    0x21b8ee2: je     21b8f07
-    0x21b8ee4: lea    r13,[rsp+0x20]
-    0x21b8ee9: nop    DWORD PTR [rax+0x0]
-    0x21b8ef0: mov    rdi,rbp
-    0x21b8ef3: mov    rsi,r12
-    0x21b8ef6: mov    rdx,r13
-    0x21b8ef9: call   1edc1c0 <GameCore::AI::Planning::UnitPlanningJob::Intialize(Types::Vector<GameCore::AI::Planning::Instance, Types::LinearAlloc::Default<1u, 0u> >*, Types::Vector<long, Types::LinearAlloc::Default<1u, 0u> >*)@plt>
-    0x21b8efe: add    rbp,0x38
-    0x21b8f02: cmp    rbx,rbp
-    0x21b8f05: jne    21b8ef0
-    0x21b8f07: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x21b8f0c: mov    rdi,rax
-    0x21b8f0f: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x21b8f14: mov    r12,rax
-    0x21b8f17: lea    rdi,[rsp+0x8]
-    0x21b8f1c: call   1f06960 <Types::Vector<GameCore::AI::Planning::UnitPlanningJob, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21b8f21: cmp    eax,0x2
-    0x21b8f24: jb     21b8f6c
-    0x21b8f26: mov    ebx,0x1
-    0x21b8f2b: lea    r13,[rsp+0x8]
-    0x21b8f30: lea    rbp,[rip+0xc791b4]        # 2e320eb <typeinfo name for GameCore::AI::Trade::TradeAiRecruiter+0x9b>
-    0x21b8f37: nop    WORD PTR [rax+rax*1+0x0]
-    0x21b8f40: mov    rdi,r13
-    0x21b8f43: mov    rsi,rbx
-    0x21b8f46: call   1f9af80 <Types::Vector<GameCore::AI::Planning::UnitPlanningJob, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21b8f4b: mov    rdi,r12
-    0x21b8f4e: mov    rsi,rax
-    0x21b8f51: mov    rdx,rbp
-    0x21b8f54: call   1f5f3f0 <GameCore::AI::GlobalAi::SubmitJob(Platform::Job&, char const*)@plt>
-    0x21b8f59: add    rbx,0x1
-    0x21b8f5d: mov    rdi,r13
-    0x21b8f60: call   1f06960 <Types::Vector<GameCore::AI::Planning::UnitPlanningJob, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21b8f65: mov    eax,eax
-    0x21b8f67: cmp    rbx,rax
-    0x21b8f6a: jb     21b8f40
-    0x21b8f6c: mov    rdi,r12
-    0x21b8f6f: call   1f564d0 <GameCore::AI::GlobalAi::RunJobs()@plt>
-    0x21b8f74: lea    rdi,[rsp+0x8]
-    0x21b8f79: xor    esi,esi
-    0x21b8f7b: call   1f9af80 <Types::Vector<GameCore::AI::Planning::UnitPlanningJob, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21b8f80: mov    rcx,QWORD PTR [rax]
-    0x21b8f83: xor    esi,esi
-    0x21b8f85: mov    rdi,rax
-    0x21b8f88: call   QWORD PTR [rcx+0x10]
-    0x21b8f8b: mov    rdi,r12
-    0x21b8f8e: call   1f4b450 <GameCore::AI::GlobalAi::WaitForJobs()@plt>
-    0x21b8f93: lea    rdi,[rsp+0x8]
-    0x21b8f98: call   1f2b970 <Types::Vector<GameCore::AI::Planning::UnitPlanningJob, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21b8f9d: lea    rdi,[rsp+0x20]
-    0x21b8fa2: call   1f44b80 <Types::Vector<long, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21b8fa7: mov    rdi,r14
-    0x21b8faa: call   1e296a0 <FAutoVariable<Types::Vector<GameCore::AI::Planning::Instance, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Planning::Manager>::edit()@plt>
-    0x21b8faf: mov    rbp,rax
-    0x21b8fb2: mov    rdi,rbp
-    0x21b8fb5: call   1f6ac90 <Types::Vector<GameCore::AI::Planning::Instance, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21b8fba: mov    rbx,rax
-    0x21b8fbd: mov    rdi,rbp
-    0x21b8fc0: call   1f5a510 <Types::Vector<GameCore::AI::Planning::Instance, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21b8fc5: mov    rbp,rax
-    0x21b8fc8: cmp    rbx,rbp
-    0x21b8fcb: je     21b8fe1
-    0x21b8fcd: nop    DWORD PTR [rax]
-    0x21b8fd0: mov    rdi,rbx
-    0x21b8fd3: call   1e96660 <GameCore::AI::Planning::Instance::DoCombatSimulations()@plt>
-    0x21b8fd8: add    rbx,0x68
-    0x21b8fdc: cmp    rbp,rbx
-    0x21b8fdf: jne    21b8fd0
-    0x21b8fe1: call   1f88190 <GameCore::Game::Instance::Edit()@plt>
-    0x21b8fe6: mov    rdi,rax
-    0x21b8fe9: call   1e3d4f0 <GameCore::Game::Instance::DecrementGameStateLock()@plt>
-    0x21b8fee: mov    rdi,r15
-    0x21b8ff1: call   1e292f0 <GameCore::AI::Planning::Manager::LogPlanningOutput() const@plt>
-    0x21b8ff6: add    rsp,0x38
-    0x21b8ffa: pop    rbx
-    0x21b8ffb: pop    r12
-    0x21b8ffd: pop    r13
-    0x21b8fff: pop    r14
-    0x21b9001: pop    r15
-    0x21b9003: pop    rbp
-    0x21b9004: ret
-    0x21b9005: jmp    21b9015
-    0x21b9007: jmp    21b9015
-    0x21b9009: mov    rbx,rax
-    0x21b900c: jmp    21b9022
-    0x21b900e: mov    rbx,rax
-    0x21b9011: jmp    21b9022
-    0x21b9013: jmp    21b9015
-    0x21b9015: mov    rbx,rax
-    0x21b9018: lea    rdi,[rsp+0x8]
-    0x21b901d: call   1f2b970 <Types::Vector<GameCore::AI::Planning::UnitPlanningJob, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21b9022: lea    rdi,[rsp+0x20]
-    0x21b9027: call   1f44b80 <Types::Vector<long, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21b902c: mov    rdi,rbx
-    0x21b902f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    auto& planners = m_unitPlanners.m_value;
-    if (!planners.size()) return;
+    const auto& planners = m_unitPlanners.m_value;
+    if (planners.empty()) return;
     struct GameLock {
         Simulation::Initialization::Initializer& game;
         explicit GameLock(Simulation::Initialization::Initializer& game) : game(game) {
@@ -259,9 +97,41 @@ void Manager::RunPlanningJobs() {
         }
         ~GameLock() { game.DecrementGameStateLock(); }
     } lock(*m_player->game);
-    // The single-finder path at 0x21b8e35 finishes all searches before combat.
-    for (auto& planner : planners) planner.Execute();
-    for (auto& planner : planners) planner.DoCombatSimulations();
+    // The host binds the map's movement pool on each searchable planner.
+    // Failed placements may precede the first bound unit in the roster.
+    const auto* bound = std::find_if(planners.begin(), planners.end(),
+        [](const Instance& planner) { return planner.pool_ != nullptr; });
+    const auto count = bound == planners.end() ? 1u :
+        std::min(planners.size(), bound->pool_->GetMaxPathFinders());
+    if (count <= 1) {
+        for (auto& planner : m_unitPlanners.edit()) planner.Execute();
+    } else {
+        PlannerInUseVector claimed;
+        claimed.resize(planners.size());
+        ::Types::Vector<UnitPlanningJob, ::Types::LinearAlloc::Default<1, 0>> jobs;
+        jobs.resize(count);
+        auto& work = m_unitPlanners.edit();
+        for (auto& job : jobs) job.Intialize(&work, &claimed);
+
+        auto& game = Game::GetInstance();
+        if (!game.HasGlobalAi()) throw std::logic_error("parallel unit planning requires global AI");
+        auto& ai = game.GetGlobalAi();
+        {
+            Simulation::JobSubmission submission(ai.m_aiJobList);
+            for (unsigned i = 1; i < count; ++i) ai.SubmitJob(jobs[i], "AI Unit Planning");
+            ai.RunJobs();
+        }
+        try {
+            jobs[0].Execute(0);
+        } catch (...) {
+            // A failing host query must not destroy storage still borrowed by workers.
+            ai.WaitForJobs();
+            throw;
+        }
+        ai.WaitForJobs();
+    }
+    // Combat previews run in roster order after all movement jobs have retired.
+    for (auto& planner : m_unitPlanners.edit()) planner.DoCombatSimulations();
 }
 
 // XP2 pending 0x21b9040
@@ -427,8 +297,7 @@ void Manager::LogPlanningOutput() const {
 // Linux XP2 RVA 0x21b9280
 void Manager::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     if (priority != m_priority.m_value || !m_player) return;
-    auto& planners = m_unitPlanners.m_value;
-    m_syncArchive.variables.at(1).dirty = true;
+    auto& planners = m_unitPlanners.edit();
     const auto count = m_player->GetUnits()->GetCount();
     planners.reserve(planners.size() + count);
     const Instance empty;
@@ -446,8 +315,7 @@ void Manager::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bo
 
 // Linux XP2 RVA 0x21b9400
 void Manager::DoTurnDeactivate(GameCore::AI::Control::ControlPriority priority) {
-    m_syncArchive.variables.at(1).dirty = true;
-    m_unitPlanners.m_value.clear();
+    m_unitPlanners.edit().clear();
     auto& units = *m_player->EditUnits();
     for (auto it = units.Begin(); it != units.End(); ++it) it->second.SetAiPlanner(nullptr);
 }
@@ -455,8 +323,7 @@ void Manager::DoTurnDeactivate(GameCore::AI::Control::ControlPriority priority) 
 // Linux XP2 RVA 0x21b94b0
 void Manager::OnWarDeclared() {
     const auto& targets = m_player->GetTargets();
-    m_syncArchive.variables.at(1).dirty = true;
-    for (auto& planner : m_unitPlanners.m_value) planner.Reinitialize(targets, 2);
+    for (auto& planner : m_unitPlanners.edit()) planner.Reinitialize(targets, 2);
     RunPlanningJobs();
 }
 
