@@ -103,6 +103,10 @@ struct Context {
     // Standalone proposals also share the game context's parameter names.
     GameCore::Definition::PropertyManager parameter_manager{};
 
+    // Optional UTF-8 text from the host language catalog. Missing entries retain their LOC keys.
+    std::map<std::string, std::string, std::less<>> validation_text{};
+    Int Reject(Data::TypedVariantMap* results, Reason reason, Int status = 0) const;
+
     [[nodiscard]] bool Valid(Int player) const;
     [[nodiscard]] bool Alive(Int player) const;
     [[nodiscard]] bool Accumulates(Int resource) const;
@@ -225,7 +229,7 @@ struct Item {
     [[nodiscard]] Int GetEndTurn() const;
     [[nodiscard]] bool IsEnacted() const;
     [[nodiscard]] virtual bool IsExpired() const;
-    [[nodiscard]] virtual Int IsValid(const Instance* proposal) const;
+    [[nodiscard]] virtual Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const;
     virtual void Enact(Id deal_id);
     virtual void PostEnact(Id deal_id);
     virtual void OnRemoveFromDeal(Instance& old_deal);
@@ -265,7 +269,7 @@ struct Gold final : Item {
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
     [[nodiscard]] Int GetMaxAmount() const override;
-    [[nodiscard]] Int IsValid(const Instance* proposal) const override;
+    [[nodiscard]] Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
     void Enact(Id deal_id) override;
     void DoTransfer();
     void DoTurn(Id deal_id) override;
@@ -320,7 +324,7 @@ struct Resources final : Item {
     [[nodiscard]] static Int GetRemainingResourceAmount(const Context& context, Int player,
                                                         Int resource, const Instance* proposal);
     [[nodiscard]] Int GetMaxAmount() const override;
-    [[nodiscard]] Int IsValid(const Instance* proposal) const override;
+    [[nodiscard]] Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
     void Enact(Id deal_id) override;
     void DoTurn(Id deal_id) override;
     void Revoke();
@@ -410,7 +414,7 @@ struct Instance {
     [[nodiscard]] Id GetNextItemID() const;
     [[nodiscard]] const Item* GetItemByID(Id item_id) const;
     [[nodiscard]] Int GetOtherPlayer(Int player) const;
-    [[nodiscard]] Int IsValid() const;
+    [[nodiscard]] Int IsValid(Data::TypedVariantMap* results = nullptr) const;
     [[nodiscard]] bool IsExpired() const;
     void ClearItems();
     std::size_t RemoveItem(std::size_t index);

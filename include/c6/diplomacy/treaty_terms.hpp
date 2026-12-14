@@ -76,7 +76,7 @@ struct Agreements final : Item {
     void MakeAssociated(std::vector<std::unique_ptr<Item>>&) const override;
     Agreements& Assign(const Item&) override;
     [[nodiscard]] static const Agreements* Find(const Manager&, Int a, Int b, Id action);
-    [[nodiscard]] Int IsValid(const Instance*) const override;
+    [[nodiscard]] Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
     [[nodiscard]] bool IsStillValid() const;
     void Enact(Id deal_id) override;
     void Revoke();

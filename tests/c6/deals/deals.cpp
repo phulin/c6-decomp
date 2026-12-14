@@ -709,7 +709,7 @@ struct Probe final : Item {
     Int status = 1;
     Probe(Context& c, Int sender, Int duration, std::vector<Int>& events, Int code)
         : Item(c, sender, 1 - sender, duration, 0), events(events), code(code) {}
-    Int IsValid(const Instance* proposal) const override {
+    Int IsValid(const Instance* proposal, Data::TypedVariantMap*) const override {
         Check(proposal == deal, "owner passed to validation");
         events.push_back(code);
         return status;
@@ -916,6 +916,33 @@ void TestInstance() {
     Game g;
     auto& c = g.context;
     Instance deal{c, 0, 1};
+    Data::TypedVariantMap results;
+    constexpr Id failures = 0x87150719;
+    Check(deal.IsValid(&results) == 1 && results.empty(), "success has no diagnostics");
+    {
+        Instance offer{c, 0, 1};
+        auto& payment = offer.Append<Gold>(0, 1, 0, 1);
+        offer.Append<Gold>(0, 1, 30, 1);
+        c.validation_text.emplace("LOC_DEAL_GOLD_NOT_ENOUGH_YIELD", "Insufficient income");
+        results.SetVariant(4, true);
+        Check(!offer.IsValid(&results) && results.GetSize() == 2 && bool(results.at(4)),
+              "unrelated output keys survive");
+        const auto& reports = results.at(failures);
+        Check(reports.GetType() == Data::VariantValueType::dvt_TypedVariantVector &&
+              reports.flags == 0x11000000 && reports.entries && reports.entries->GetSize() == 2 &&
+              std::string_view(reports.entries->at(0).AsString()) == "LOC_DEAL_GOLD_NOT_ENOUGH_IN_TREASURY" &&
+              std::string_view(reports.entries->at(1).AsString()) == "Insufficient income",
+              "reports append in proposal order");
+        payment.SetPlayers(0, 0);
+        Check(payment.IsValid(&offer, &results) == 1 && reports.entries->GetSize() == 3 &&
+              std::string_view(reports.entries->at(2).AsString()) == "LOC_DEAL_INVALID_PLAYER",
+              "gold keeps the base rejection on success");
+        results.SetVariant(failures, 42);
+        Check(!offer.IsValid(&results) && results.at(failures).AsInt() == 42,
+              "existing non-vector blocks additions");
+        results.clear();
+        c.validation_text.clear();
+    }
     Check(deal.IsExpired() && deal.GetNextItemID() == 1 && deal.IsValid() == 1, "empty proposal");
     Check(deal.GetOtherPlayer(0) == 1 && deal.GetOtherPlayer(1) == 0 && deal.GetOtherPlayer(9) == 0,
           "non-first maps to first");
@@ -931,7 +958,9 @@ void TestInstance() {
     Check(deal.IsValid() == 7 && events == std::vector<Int>{1, 2, 3}, "last failure, all visited");
     events.clear();
     c.players.at(1).alive = false;
-    Check(!deal.IsValid() && events.empty(), "invalid participants skip item checks");
+    Check(!deal.IsValid(&results) && events.empty() && results.at(failures).entries->GetSize() == 1 &&
+          std::string_view(results.at(failures).entries->at(0).AsString()) == "LOC_DEAL_INVALID_PLAYER",
+          "invalid participants skip item checks");
     c.players.at(1).alive = true;
     deal.DoTurn(0);
     Check(events.empty() && deal.items.size() == 3, "inactive guard");

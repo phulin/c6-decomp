@@ -419,8 +419,8 @@ void Agreements::Write(std::ostream& out) const {
 }
 
 // Linux XP2 RVA 0x2c6b7c0
-Int Agreements::IsValid(const Instance* proposal) const {
-    const Int result = Item::IsValid(proposal);
+Int Agreements::IsValid(const Instance* proposal, Data::TypedVariantMap* results) const {
+    const Int result = Item::IsValid(proposal, results);
     if (result != 1) return result;
     const Id action = GetAgreementType();
     if (action == research) return State().TechIndex(Value()) == -1 ? 2 : 1;

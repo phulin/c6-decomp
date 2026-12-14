@@ -35,7 +35,7 @@ rva	implementation	test	status	limits
 0x2c68c40	c6::deals::Instance::FindEnactedItemByType	tests/c6/deals/deal_terms.cpp TestActiveLookup	implemented	Requires unexpired stamped item
 0x2c68f50	c6::deals::Instance::GetItemByID	tests/c6/deals/deals.cpp TestInstance	implemented	Non-null owned items
 0x2c69140	c6::deals::Instance::ClearItemsByType	tests/c6/deals/deals.cpp TestDealFields	implemented	-
-0x2c69230	c6::deals::Instance::IsValid	tests/c6/deals/deals.cpp TestInstance	implemented	Item validation by virtual dispatch
+0x2c69230	c6::deals::Instance::IsValid	tests/c6/deals/deals.cpp TestInstance	implemented	One shared result map and last non-success status in item order
 0x2c696b0	c6::deals::Instance::IsExpired	tests/c6/deals/deals.cpp TestInstance	implemented	Non-null owned items
 0x2c697c0	c6::deals::Instance::SetUnacceptableItems	tests/c6/deals/deals.cpp TestDealFields	implemented	-
 0x2c698a0	c6::deals::Instance::Enact	tests/c6/deals/deals.cpp TestInstance	implemented	Signals supplied and logging omitted
@@ -73,7 +73,7 @@ rva	implementation	test	status	limits
 0x2c704d0	c6::deals::Gold::DoTurn	tests/c6/deals/deals.cpp TestGold	implemented	Expiration deregisters positive-duration terms only
 0x2c705c0	c6::deals::Gold::Enact	tests/c6/deals/deals.cpp TestGold	implemented	TreasuryInputs mirrors item lookup for both parties
 0x2c706c0	c6::deals::Gold::DoTransfer	tests/c6/deals/deals.cpp TestGold	implemented	Requires both treasury bindings when alive
-0x2c707d0	c6::deals::Gold::IsValid	tests/c6/deals/deals.cpp TestGold	implemented	Reason codes stand in for localization
+0x2c707d0	c6::deals::Gold::IsValid	tests/c6/deals/deals.cpp TestGold	implemented	Base failure can append a message and still return success. Host text falls back to LOC keys
 0x2c708b0	c6::deals::Gold::Assign	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Same class, local treasury lookup is independent
 0x2c70980	c6::deals::Gold::Create	tests/c6/deals/deal_terms.cpp Factory	implemented	Uses standard ownership
 0x2c70be0	c6::deals::Gold::GetValueCategory	tests/c6/deals/deals.cpp TestSpecificTerms	implemented	-
@@ -91,7 +91,7 @@ rva	implementation	test	status	limits
 0x2c71db0	c6::deals::Item::SetSubType	tests/c6/deals/deals.cpp TestDealFields	implemented	-
 0x2c71dc0	c6::deals::Item::GetOtherPlayer	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Fallback returns sender
 0x2c71dd0	c6::deals::Item::IsExpired	tests/c6/deals/deals.cpp TestItem	implemented	Supplied current game turn and war relation
-0x2c71e20	c6::deals::Item::IsValid	tests/c6/deals/deals.cpp TestItem	implemented	Supplied alive flags and optional reason callback
+0x2c71e20	c6::deals::Item::IsValid	tests/c6/deals/deals.cpp TestItem	implemented	Supplied alive flags. Optional results append the invalid-player message
 0x2c71ee0	c6::deals::Item::GetParent	tests/c6/deals/deal_terms.cpp Factory	implemented	Requires attached item and nonzero parent ID
 0x2c71f20	c6::deals::Item::GetParentType	tests/c6/deals/deal_terms.cpp Factory	implemented	Missing parent returns zero
 0x2c71f40	c6::deals::Item::Assign	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Copies supported parameters, preserves deal pointer
@@ -120,7 +120,7 @@ rva	implementation	test	status	limits
 0x2c72c80	c6::deals::Resources::Revoke	tests/c6/deals/deals.cpp TestResources	implemented	Supplied initialized and valid flags
 0x2c72d90	c6::deals::Resources::DoTurn	tests/c6/deals/deals.cpp TestResources	implemented	Supplied game turn and war relation
 0x2c72db0	c6::deals::Resources::Enact	tests/c6/deals/deals.cpp TestResources	implemented	Consumption definitions and live player resources supplied
-0x2c72fd0	c6::deals::Resources::IsValid	tests/c6/deals/deals.cpp TestResourceQuotes	implemented	Reason codes stand in for localization
+0x2c72fd0	c6::deals::Resources::IsValid	tests/c6/deals/deals.cpp TestResourceQuotes	implemented	Timed shortages append a message. A full receiver rejects without a message
 0x2c73110	c6::deals::Resources::GetRemainingResourceAmount	tests/c6/deals/deals.cpp TestResourceQuotes	implemented	Matching resources use definition indices
 0x2c73220	c6::deals::Resources::Assign	tests/c6/deals/deals.cpp TestProposalTerms	implemented	Resource value represented by index
 0x2c73410	c6::deals::Resources::Create	tests/c6/deals/deal_terms.cpp Factory	implemented	Uses standard ownership

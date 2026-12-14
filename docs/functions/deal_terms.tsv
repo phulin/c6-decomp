@@ -7,7 +7,7 @@ rva	implementation	test	status	limits
 0x2c6dbf0	c6::deals::Captive::SetCapturedSpyIndex	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	-
 0x2c6dc80	c6::deals::Captive::DoTurn	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	No per-turn effects
 0x2c6dc90	c6::deals::Captive::Enact	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	Uses live captivity and espionage, supplied capital and unit creation
-0x2c6de20	c6::deals::Captive::IsValid	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	Bound captor roster and optional rejection callback
+0x2c6de20	c6::deals::Captive::IsValid	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	Bound captor roster. Missing spy appends even after base rejection
 0x2c6df50	c6::deals::Captive::Assign	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	-
 0x2c6df90	c6::deals::Captive::IsEquivalent	tests/c6/deals/deal_terms.cpp TestCaptive	implemented	-
 0x2c6dfe0	c6::deals::Captive::Read	tests/c6/deals/deal_terms.cpp TestTradeStream	implemented	Version one requires captor roster for index translation
@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x2c6e600	c6::deals::Cities::Enact	tests/c6/deals/deal_terms.cpp TestCityTransfer	implemented	Calls partial city transfer, supplied penalties and event subscribers
 0x2c6e8d0	c6::deals::Cities::EditCity	tests/c6/deals/deal_terms.cpp TestCities	implemented	Uses supplied city transfer world
 0x2c6ea00	c6::deals::Cities::GetCity	tests/c6/deals/deal_terms.cpp TestCities	implemented	Uses supplied city transfer world
-0x2c6eaa0	c6::deals::Cities::IsValid	tests/c6/deals/deal_terms.cpp TestCities	implemented	Raw occupation, supplied original owner major status
+0x2c6eaa0	c6::deals::Cities::IsValid	tests/c6/deals/deal_terms.cpp TestCities	implemented	Missing and duplicate cities append messages. Occupation and original owner checks can fail silently
 0x2c6ec80	c6::deals::Cities::Assign	tests/c6/deals/deal_terms.cpp TestCities	implemented	-
 0x2c6ecc0	c6::deals::Cities::Read	tests/c6/deals/deal_terms.cpp TestTradeStream	implemented	Scalar parameter adapter
 0x2c6ece0	c6::deals::Cities::Write	tests/c6/deals/deal_terms.cpp TestTradeStream	implemented	Scalar parameter adapter
@@ -50,7 +50,7 @@ rva	implementation	test	status	limits
 0x2c71140	c6::deals::GreatWork::DoTurn	tests/c6/deals/deal_terms.cpp TestWorks	implemented	No per-turn effects
 0x2c71150	c6::deals::GreatWork::Enact	tests/c6/deals/deal_terms.cpp TestWorks	implemented	Uses live city slots. City children defer to city transfer
 0x2c71300	c6::deals::GreatWork::PostEnact	tests/c6/deals/deal_terms.cpp TestWorks	implemented	Retries deferred receipt once per call
-0x2c71350	c6::deals::GreatWork::IsValid	tests/c6/deals/deal_terms.cpp TestWorks	implemented	Bound culture and ordered building views, status two for unavailable slots
+0x2c71350	c6::deals::GreatWork::IsValid	tests/c6/deals/deal_terms.cpp TestWorks	implemented	Bound culture and ordered building views. Slot failure reports status two and a message
 0x2c716b0	c6::deals::GreatWork::Assign	tests/c6/deals/deal_terms.cpp TestWorks	implemented	Does not copy transient retry index
 0x2c716f0	c6::deals::GreatWork::IsEquivalent	tests/c6/deals/deal_terms.cpp TestWorks	implemented	-
 0x2c71740	c6::deals::GreatWork::Read	tests/c6/deals/deal_terms.cpp TestTradeStream	implemented	Scalar parameter adapter

@@ -30,7 +30,7 @@ struct Favor final : Item {
     Favor& Assign(const Item&) override;
     [[nodiscard]] bool IsEquivalent(const Item&) const override;
     [[nodiscard]] Int GetMaxAmount() const override;
-    [[nodiscard]] Int IsValid(const Instance*) const override;
+    [[nodiscard]] Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
     void DoTransfer();
     void Enact(Id) override;
     void DoTurn(Id) override;
@@ -69,7 +69,7 @@ struct Captive final : Item {
     void SetCapturedSpyIndex(Int name);
     Captive& Assign(const Item&) override;
     [[nodiscard]] bool IsEquivalent(const Item&) const override;
-    [[nodiscard]] Int IsValid(const Instance*) const override;
+    [[nodiscard]] Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
     void Enact(Id) override;
     void DoTurn(Id) override;
     void Read(std::istream&) override;
@@ -112,7 +112,7 @@ struct GreatWork final : Item {
     void SetGreatWorkIndex(Int work);
     GreatWork& Assign(const Item&) override;
     [[nodiscard]] bool IsEquivalent(const Item&) const override;
-    [[nodiscard]] Int IsValid(const Instance*) const override;
+    [[nodiscard]] Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
     void Enact(Id) override;
     void PostEnact(Id) override;
     void DoTurn(Id) override;
@@ -166,7 +166,7 @@ struct Cities final : Item {
     found_city::Record* EditCity();
     Cities& Assign(const Item&) override;
     [[nodiscard]] bool IsEquivalent(const Item&) const override;
-    [[nodiscard]] Int IsValid(const Instance*) const override;
+    [[nodiscard]] Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
     void Enact(Id) override;
     void DoTurn(Id) override;
     void OnRemoveFromDeal(Instance&) override;

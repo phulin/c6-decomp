@@ -151,6 +151,11 @@ void TestCaptive() {
     term.SetCapturedSpyIndex(6);
     c.players.at(0).alive = c.players.at(0).valid = false;
     term.SetPossibleTableItems(row);
+    Data::TypedVariantMap results;
+    Check(!term.IsValid(nullptr, &results) && results.at(0x87150719).entries->GetSize() == 2 &&
+          std::string_view(results.at(0x87150719).entries->at(0).AsString()) == "LOC_DEAL_INVALID_PLAYER" &&
+          std::string_view(results.at(0x87150719).entries->at(1).AsString()) == "LOC_DEAL_SPY_NOT_FOUND",
+          "captive appends after base failure");
     Check(!row.for_type_name && !row.valid && row.validation_messages ==
           std::vector<std::string>{"LOC_DEAL_INVALID_PLAYER", "LOC_DEAL_SPY_NOT_FOUND"},
           "invalid captor skips the name search but preserves both rejections");
@@ -238,6 +243,10 @@ void TestWorks() {
     send.SetGreatWorkIndex(0);
     term->Assign(send);
     term->Assign(Gold{c});
+    Data::TypedVariantMap results;
+    Check(offer.IsValid(&results) == 2 &&
+          std::string_view(results.at(0x87150719).entries->at(0).AsString()) == "LOC_DEAL_NO_SLOT_TO_RECEIVE_WORK",
+          "proposal preserves status two and the slot report");
     Check(term->IsEquivalent(send) && send.IsValid(&offer) == 2 &&
           game.failures.back() == Reason::slots, "missing recipient slot is status two");
     term->SetGreatWorkIndex(1);
@@ -461,7 +470,10 @@ void TestCities() {
     f.city.identity.owner_before_occupation = 1;
     Instance offer{c,0,1};
     offer.Append<Cities>().Assign(*term);
-    Check(!reverse.IsValid(&offer) && game.failures.back() == Reason::duplicate_city,
+    Data::TypedVariantMap results;
+    Check(reverse.IsValid(nullptr, &results) && results.empty() && !reverse.IsValid(&offer, &results) &&
+          std::string_view(results.at(0x87150719).entries->at(0).AsString()) == "LOC_DEAL_CITY_DUPLICATE" &&
+          game.failures.back() == Reason::duplicate_city,
           "same city in another term");
     offer.ClearItems();
     term->OnRemoveFromDeal(offer);

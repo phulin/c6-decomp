@@ -25,11 +25,6 @@ T& Require(T* binding) {
     return *binding;
 }
 
-Int Reject(const Context& context, Reason reason) {
-    if (context.reject) context.reject(reason);
-    return 0;
-}
-
 } // namespace
 
 // Linux XP2 RVA 0x2c6feb0
@@ -63,9 +58,9 @@ Int Favor::GetMaxAmount() const {
 }
 
 // Linux XP2 RVA 0x2c6fff0
-Int Favor::IsValid(const Instance* proposal) const {
-    if (Item::IsValid(proposal) == 1 && GetMaxAmount() < amount)
-        return Reject(context, Reason::favor);
+Int Favor::IsValid(const Instance* proposal, Data::TypedVariantMap* results) const {
+    if (Item::IsValid(proposal, results) == 1 && GetMaxAmount() < amount)
+        return context.Reject(results, Reason::favor);
     return 1;
 }
 
@@ -137,12 +132,12 @@ bool Captive::IsEquivalent(const Item& other) const {
 }
 
 // Linux XP2 RVA 0x2c6de20
-Int Captive::IsValid(const Instance* proposal) const {
-    if (Item::IsValid(proposal) == 1) {
+Int Captive::IsValid(const Instance* proposal, Data::TypedVariantMap* results) const {
+    if (Item::IsValid(proposal, results) == 1) {
         for (const auto& spy : Require(context.players.at(from).captivity).spies)
             if (spy.name == GetCapturedSpyIndex() && spy.owner == to) return 1;
     }
-    return Reject(context, Reason::captive);
+    return context.Reject(results, Reason::captive);
 }
 
 // Linux XP2 RVA 0x2af29b0
@@ -267,12 +262,12 @@ bool GreatWork::IsEquivalent(const Item& other) const {
 }
 
 // Linux XP2 RVA 0x2c71350
-Int GreatWork::IsValid(const Instance* proposal) const {
-    if (Item::IsValid(proposal) != 1) return 1;
+Int GreatWork::IsValid(const Instance* proposal, Data::TypedVariantMap* results) const {
+    if (Item::IsValid(proposal, results) != 1) return 1;
     const auto& sender = Require(context.players.at(from).culture);
     const Int work = GetGreatWorkIndex();
     if (std::ranges::none_of(sender.cities, [work](const auto& city) { return IsInCity(city, work); }))
-        return Reject(context, Reason::great_work);
+        return context.Reject(results, Reason::great_work);
     if (GetParentType() == Cities::type) return 1;
     std::vector<Int> incoming, outgoing;
     if (proposal) {
@@ -283,8 +278,7 @@ Int GreatWork::IsValid(const Instance* proposal) const {
     }
     if (HasSlotsForGreatWorks(Require(context.players.at(to).culture), incoming, outgoing, work))
         return 1;
-    if (context.reject) context.reject(Reason::slots);
-    return 2;
+    return context.Reject(results, Reason::slots, 2);
 }
 
 // Linux XP2 RVA 0x2c71150
@@ -377,11 +371,11 @@ bool Cities::IsEquivalent(const Item& other) const {
 }
 
 // Linux XP2 RVA 0x2c6eaa0
-Int Cities::IsValid(const Instance* proposal) const {
-    const Int status = Item::IsValid(proposal);
+Int Cities::IsValid(const Instance* proposal, Data::TypedVariantMap* results) const {
+    const Int status = Item::IsValid(proposal, results);
     if (status != 1) return status;
     const auto* city = GetCity();
-    if (!city) return Reject(context, Reason::city);
+    if (!city) return context.Reject(results, Reason::city);
     if (city_transfer::IsOriginalCapital(*city) && !context.city_trade->world.IsOccupied(*city, true) &&
         context.players.at(city_transfer::GetOriginalOwner(*city)).major) return 0;
     if (subtype == cede && city_transfer::GetOwnerBeforeOccupation(*city) != from) return 0;
@@ -389,7 +383,7 @@ Int Cities::IsValid(const Instance* proposal) const {
         for (const auto& term : proposal->items)
             if (term.get() != this && term->GetType() == type &&
                 static_cast<const Cities&>(*term).GetCity() == city)
-                return Reject(context, Reason::duplicate_city);
+                return context.Reject(results, Reason::duplicate_city);
     }
     return 1;
 }

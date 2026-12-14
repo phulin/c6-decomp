@@ -47,6 +47,7 @@ struct TypedVariant {
     std::uint16_t type = 0;
     std::uint64_t bits = 0;
     Hash flags = 0;
+    // Nested maps and ordered vector elements (dense zero-based indices for type 11).
     std::shared_ptr<TypedVariantMap> entries{};
     std::uint16_t modifiers = 0;
     Hash element_size = 0;

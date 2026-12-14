@@ -338,113 +338,18 @@ int32_t IDealItem::lGetValueTypeNameID(lua_State * L) {
 
 // Linux XP2 RVA 0x2caa720
 int32_t IDealItem::lIsValid(lua_State* L) {
-    /* XP2 assembly
-    0x2caa720: push   rbp
-    0x2caa721: push   r15
-    0x2caa723: push   r14
-    0x2caa725: push   rbx
-    0x2caa726: sub    rsp,0x58
-    0x2caa72a: mov    rbx,rdi
-    0x2caa72d: mov    esi,0x1
-    0x2caa732: mov    edx,0x1
-    0x2caa737: call   1f746b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem, GameCore::Diplomacy::Deal::Item::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caa73c: mov    r14,rax
-    0x2caa73f: mov    rdi,rbx
-    0x2caa742: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2caa747: cmp    eax,0x2
-    0x2caa74a: jl     2caa786
-    0x2caa74c: call   1e64190 <GameCore::Lua::IDeal::GetTypeName()@plt>
-    0x2caa751: mov    ebp,0x2
-    0x2caa756: mov    esi,0x2
-    0x2caa75b: mov    rdi,rbx
-    0x2caa75e: mov    rdx,rax
-    0x2caa761: call   1eba530 <GameCore::Lua::CheckScopedInstanceType(lua_State*, int, char const*)@plt>
-    0x2caa766: test   al,al
-    0x2caa768: je     2caa78b
-    0x2caa76a: mov    esi,0x2
-    0x2caa76f: mov    edx,0x1
-    0x2caa774: mov    rdi,rbx
-    0x2caa777: call   1f2efa0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDeal, GameCore::Diplomacy::Deal::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2caa77c: mov    r15,rax
-    0x2caa77f: mov    ebp,0x3
-    0x2caa784: jmp    2caa78e
-    0x2caa786: mov    ebp,0x2
-    0x2caa78b: xor    r15d,r15d
-    0x2caa78e: mov    rdi,rbx
-    0x2caa791: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2caa796: cmp    eax,ebp
-    0x2caa798: jl     2caa80a
-    0x2caa79a: mov    rdi,rbx
-    0x2caa79d: mov    esi,ebp
-    0x2caa79f: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2caa7a4: test   al,al
-    0x2caa7a6: je     2caa80a
-    0x2caa7a8: mov    rbp,rsp
-    0x2caa7ab: mov    rdi,rbp
-    0x2caa7ae: call   1f9be20 <Data::TypedVariantMap::TypedVariantMap()@plt>
-    0x2caa7b3: mov    rax,QWORD PTR [r14]
-    0x2caa7b6: mov    rdi,r14
-    0x2caa7b9: mov    rsi,r15
-    0x2caa7bc: mov    rdx,rbp
-    0x2caa7bf: call   QWORD PTR [rax+0x90]
-    0x2caa7c5: mov    ebp,eax
-    0x2caa7c7: xor    esi,esi
-    0x2caa7c9: cmp    ebp,0x1
-    0x2caa7cc: sete   sil
-    0x2caa7d0: mov    rdi,rbx
-    0x2caa7d3: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2caa7d8: mov    rdi,rbx
-    0x2caa7db: mov    esi,ebp
-    0x2caa7dd: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2caa7e2: call   1f614b0 <GameCore::Context::Globals::GetScriptSystem()@plt>
-    0x2caa7e7: mov    rbp,QWORD PTR [rax]
-    0x2caa7ea: mov    rdx,rsp
-    0x2caa7ed: xor    ecx,ecx
-    0x2caa7ef: mov    rdi,rax
-    0x2caa7f2: mov    rsi,rbx
-    0x2caa7f5: call   QWORD PTR [rbp+0xb0]
-    0x2caa7fb: mov    rdi,rsp
-    0x2caa7fe: call   1fb8bf0 <Data::TypedVariantMap::~TypedVariantMap()@plt>
-    0x2caa803: mov    eax,0x3
-    0x2caa808: jmp    2caa83d
-    0x2caa80a: mov    rax,QWORD PTR [r14]
-    0x2caa80d: xor    edx,edx
-    0x2caa80f: mov    rdi,r14
-    0x2caa812: mov    rsi,r15
-    0x2caa815: call   QWORD PTR [rax+0x90]
-    0x2caa81b: mov    ebp,eax
-    0x2caa81d: xor    esi,esi
-    0x2caa81f: cmp    ebp,0x1
-    0x2caa822: sete   sil
-    0x2caa826: mov    rdi,rbx
-    0x2caa829: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2caa82e: mov    rdi,rbx
-    0x2caa831: mov    esi,ebp
-    0x2caa833: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2caa838: mov    eax,0x2
-    0x2caa83d: add    rsp,0x58
-    0x2caa841: pop    rbx
-    0x2caa842: pop    r14
-    0x2caa844: pop    r15
-    0x2caa846: pop    rbp
-    0x2caa847: ret
-    0x2caa848: mov    rbx,rax
-    0x2caa84b: mov    rdi,rsp
-    0x2caa84e: call   1fb8bf0 <Data::TypedVariantMap::~TypedVariantMap()@plt>
-    0x2caa853: mov    rdi,rbx
-    0x2caa856: call   1f76d40 <_Unwind_Resume@plt>
-    */
     auto* item = GetInstance(L, 1);
     const bool hasDeal = lua_gettop(L) >= 2 && CheckScopedInstanceType(L, 2, IDeal::GetTypeName());
     auto* deal = hasDeal ? IDeal::GetInstance(L, 2) : nullptr;
     const int index = hasDeal ? 3 : 2;
     const bool details = lua_gettop(L) >= index && lua_toboolean(L, index);
-    const int result = item->IsValid(deal);
+    std::optional<Data::TypedVariantMap> results;
+    const int result = item->IsValid(deal, details ? &results.emplace() : nullptr);
     lua_pushboolean(L, result == 1);
     lua_pushinteger(L, result);
     if (!details) return 2;
-    if (result != 1) return luaL_error(L, "Deal validation diagnostics are unavailable.");
-    lua_createtable(L, 0, 0);
+    // ScriptSystem +0xb0 passes false for name lookup (Civ6 0x32464a0).
+    Utility::PushDataVariantMap(L, *results, false);
     return 3;
 }
 

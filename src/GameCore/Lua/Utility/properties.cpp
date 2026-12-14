@@ -179,8 +179,9 @@ void ToVariantValue(lua_State* L, int index, Data::TypedVariant& value, Definiti
     if (lua_gettop(L) >= index) readProperty(L, index, value, manager, 0);
 }
 
-// Civ6 Lua::Details::PushDataVariantValue 0x3bf3870, scalar and map subset.
-int PushProperty(lua_State* L, const Data::TypedVariant* value, const Definition::PropertyManager* manager) {
+// Civ6 Lua::Details::PushDataVariantValue 0x3bf3870, scalar, map and vector subset.
+static int pushValue(lua_State* L, const Data::TypedVariant* value, bool resolveNames,
+                     const Definition::PropertyManager* manager) {
     if (!value) return 0;
     if (value->IsArray()) {
         pushArray(L, *value);
@@ -192,8 +193,23 @@ int PushProperty(lua_State* L, const Data::TypedVariant* value, const Definition
     case dvt_Int32:
     case dvt_UInt32: Push(L, static_cast<std::int32_t>(value->bits)); break;
     case dvt_Float: Push(L, float(*value)); break;
+    case dvt_TypedVariantVector:
+        // Civ6 0x3bf40b2 and 0x3bf3d50. Vector positions bypass key lookup.
+        if (!value->entries) {
+            lua_pushnil(L);
+        } else {
+            if (!lua_checkstack(L, 6)) luaL_error(L, "Property table too deep.");
+            lua_createtable(L, value->entries->GetSize(), 0);
+            int index = 1;
+            for (const auto& entry : *value->entries) {
+                pushValue(L, &entry.second, resolveNames, manager);
+                lua_rawseti(L, -2, index++);
+            }
+        }
+        break;
     case dvt_TypedVariantMap:
-        if (value->entries) PushProperties(L, *value->entries, manager);
+        if (value->entries) PushDataVariantMap(L, *value->entries, resolveNames, manager);
+        else lua_pushnil(L);
         break;
     default: Push(L, 0); break;
     }
@@ -201,22 +217,26 @@ int PushProperty(lua_State* L, const Data::TypedVariant* value, const Definition
 }
 
 // Civ6 Lua::Details::PushDataVariantMap 0x3bf3df0 and entry writer 0x3bf3fd0.
-void PushProperties(lua_State* L, const Data::TypedVariantMap& properties, const Definition::PropertyManager* manager) {
+void PushDataVariantMap(lua_State* L, const Data::TypedVariantMap& properties, bool resolveNames,
+                        const Definition::PropertyManager* manager) {
     if (!lua_checkstack(L, 6)) luaL_error(L, "Property table too deep.");
-    if (!manager) manager = &ScriptMapBindings::Get(L).propertyNames;
-    const auto& names = manager->names;
+    if (resolveNames && !manager) manager = &ScriptMapBindings::Get(L).propertyNames;
     lua_createtable(L, 0, properties.GetSize());
     for (const auto& [key, value] : properties) {
         if (key == 0x22ce766e) continue; // reserved vector entry
-        auto it = names.find(key);
-        if (it != names.end()) Push(L, it->second);
+        if (resolveNames && manager->names.contains(key)) Push(L, manager->names.at(key));
         else Push(L, static_cast<std::int32_t>(key));
-        if (value.GetType() == Data::VariantValueType::dvt_TypedVariantMap && !value.entries)
-            lua_pushnil(L);
-        else
-            PushProperty(L, &value, manager);
+        pushValue(L, &value, resolveNames, manager);
         lua_rawset(L, -3);
     }
+}
+
+int PushProperty(lua_State* L, const Data::TypedVariant* value, const Definition::PropertyManager* manager) {
+    return pushValue(L, value, true, manager);
+}
+
+void PushProperties(lua_State* L, const Data::TypedVariantMap& properties, const Definition::PropertyManager* manager) {
+    PushDataVariantMap(L, properties, true, manager);
 }
 
 // Linux XP2 RVA 0x2c9b170

@@ -22,7 +22,7 @@ rva	implementation	test	status	limits
 0x2c6b100	c6::deals::Agreements::Revoke	tests/c6/diplomacy/treaty_terms.cpp Borders	implemented	See also WarTerms and Research for symmetric relation writes
 0x2c6b280	c6::deals::Agreements::DoTurn	tests/c6/diplomacy/treaty_terms.cpp Research	implemented	Sender tick, invalidation, source 5 boost and revoke
 0x2c6b380	c6::deals::Agreements::Enact	tests/c6/diplomacy/treaty_terms.cpp Borders	implemented	Seven subtypes. War action dispatch supplied. See Alliances, Research, Peace, WarTerms
-0x2c6b7c0	c6::deals::Agreements::IsValid	tests/c6/diplomacy/treaty_terms.cpp Alliances	implemented	Base check and subtype branches. See Research and WarTerms too
+0x2c6b7c0	c6::deals::Agreements::IsValid	tests/c6/diplomacy/treaty_terms.cpp Alliances	implemented	Only base validation writes diagnostics. See Research and WarTerms too
 0x2c6bad0	c6::deals::Agreements::IsStillValid	tests/c6/diplomacy/treaty_terms.cpp Research	implemented	Tech and war conditions. See WarTerms too
 0x2c6bc90	c6::deals::Agreements::IsBidirectional	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	One-way borders and third-party war
 0x2c6bcc0	c6::deals::Agreements::IsEquivalent	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Bilateral class plus subtype fallback

@@ -1,6 +1,7 @@
 #include "GameCore/Lua/IDeal.hpp"
 
 #include "GameCore/Lua/IDealItem.hpp"
+#include "GameCore/Lua/Utility/functions.hpp"
 #include "c6/deals/deals.hpp"
 
 namespace GameCore::Lua {
@@ -141,83 +142,15 @@ int32_t IDeal::lClearItemsByType(lua_State* L) {
 
 // Linux XP2 RVA 0x2ca8960
 int32_t IDeal::lIsValid(lua_State* L) {
-    /* XP2 assembly
-    0x2ca8960: push   rbp
-    0x2ca8961: push   r14
-    0x2ca8963: push   rbx
-    0x2ca8964: sub    rsp,0x60
-    0x2ca8968: mov    rbx,rdi
-    0x2ca896b: mov    esi,0x1
-    0x2ca8970: mov    edx,0x1
-    0x2ca8975: call   1f2efa0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDeal, GameCore::Diplomacy::Deal::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca897a: mov    r14,rax
-    0x2ca897d: mov    rdi,rbx
-    0x2ca8980: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2ca8985: cmp    eax,0x2
-    0x2ca8988: jl     2ca89fc
-    0x2ca898a: mov    esi,0x2
-    0x2ca898f: mov    rdi,rbx
-    0x2ca8992: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2ca8997: test   al,al
-    0x2ca8999: je     2ca89fc
-    0x2ca899b: lea    rbp,[rsp+0x8]
-    0x2ca89a0: mov    rdi,rbp
-    0x2ca89a3: call   1f9be20 <Data::TypedVariantMap::TypedVariantMap()@plt>
-    0x2ca89a8: mov    rdi,r14
-    0x2ca89ab: mov    rsi,rbp
-    0x2ca89ae: call   1e0f010 <GameCore::Diplomacy::Deal::Instance::IsValid(Data::TypedVariantMap*) const@plt>
-    0x2ca89b3: mov    ebp,eax
-    0x2ca89b5: xor    esi,esi
-    0x2ca89b7: cmp    ebp,0x1
-    0x2ca89ba: sete   sil
-    0x2ca89be: mov    rdi,rbx
-    0x2ca89c1: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ca89c6: mov    rdi,rbx
-    0x2ca89c9: mov    esi,ebp
-    0x2ca89cb: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ca89d0: call   1f614b0 <GameCore::Context::Globals::GetScriptSystem()@plt>
-    0x2ca89d5: mov    rbp,QWORD PTR [rax]
-    0x2ca89d8: lea    rdx,[rsp+0x8]
-    0x2ca89dd: xor    ecx,ecx
-    0x2ca89df: mov    rdi,rax
-    0x2ca89e2: mov    rsi,rbx
-    0x2ca89e5: call   QWORD PTR [rbp+0xb0]
-    0x2ca89eb: lea    rdi,[rsp+0x8]
-    0x2ca89f0: call   1fb8bf0 <Data::TypedVariantMap::~TypedVariantMap()@plt>
-    0x2ca89f5: mov    eax,0x3
-    0x2ca89fa: jmp    2ca8a28
-    0x2ca89fc: xor    esi,esi
-    0x2ca89fe: mov    rdi,r14
-    0x2ca8a01: call   1e0f010 <GameCore::Diplomacy::Deal::Instance::IsValid(Data::TypedVariantMap*) const@plt>
-    0x2ca8a06: mov    ebp,eax
-    0x2ca8a08: xor    esi,esi
-    0x2ca8a0a: cmp    ebp,0x1
-    0x2ca8a0d: sete   sil
-    0x2ca8a11: mov    rdi,rbx
-    0x2ca8a14: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ca8a19: mov    rdi,rbx
-    0x2ca8a1c: mov    esi,ebp
-    0x2ca8a1e: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ca8a23: mov    eax,0x2
-    0x2ca8a28: add    rsp,0x60
-    0x2ca8a2c: pop    rbx
-    0x2ca8a2d: pop    r14
-    0x2ca8a2f: pop    rbp
-    0x2ca8a30: ret
-    0x2ca8a31: mov    rbx,rax
-    0x2ca8a34: lea    rdi,[rsp+0x8]
-    0x2ca8a39: call   1fb8bf0 <Data::TypedVariantMap::~TypedVariantMap()@plt>
-    0x2ca8a3e: mov    rdi,rbx
-    0x2ca8a41: call   1f76d40 <_Unwind_Resume@plt>
-    */
     auto* deal = GetInstance(L, 1);
     const bool details = lua_gettop(L) >= 2 && lua_toboolean(L, 2);
-    const int result = deal->IsValid();
+    std::optional<Data::TypedVariantMap> results;
+    const int result = deal->IsValid(details ? &results.emplace() : nullptr);
     lua_pushboolean(L, result == 1);
     lua_pushinteger(L, result);
     if (!details) return 2;
-    if (result != 1) return luaL_error(L, "Deal validation diagnostics are unavailable.");
-    lua_createtable(L, 0, 0);
+    // ScriptSystem +0xb0 passes false for name lookup (Civ6 0x32464a0).
+    Utility::PushDataVariantMap(L, *results, false);
     return 3;
 }
 

@@ -120,6 +120,26 @@ Supply the relevant name bindings on the row.
   value names clear their fields. The final `Parameters` write carries
   the integer map with the script call's flag set to true.
 
+## Lua validation results
+
+XP2 DWARF names the optional output argument `ResultsType* pkResults`.
+The deal passes the same typed map to each virtual item check. All nine
+validation keys are unparameterized lookups in XP2 at `0x2f754cc` through
+`0x2f75c6b`. Supply translated UTF-8 strings in `Context::validation_text`
+or receive the LOC keys. Reporting appends to a type 11 vector at
+`0x87150719`, preserving an existing non-vector value. The simulator stores
+vector elements in index order in the variant's owned entries.
+
+`deal:IsValid(true)` and `item:IsValid([deal,] true)` return a boolean,
+the native integer status and a fresh results table. Without a truthy
+details flag they return only the first two values. In Civ6 the vtable at
+`0x53a6398` resolves slot `+0xb0` to `PushDataVariantMap` at `0x32464a0`.
+The false flag skips name resolution at `0x3bf3fee`. Lua sees the signed
+key `-2028665063` and a one-based list of strings written at `0x3bf40b2`.
+An empty table can accompany a rejection and a message can accompany a
+successful gold check. [LuaJIT checks](../tests/c6/lua_diplomacy.cpp)
+exercise computed proposals. No live comparison was performed.
+
 ## Editing and validating proposals
 
 Value searches compare the exact type and 32-bit value, accept zero as

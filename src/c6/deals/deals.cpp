@@ -19,11 +19,6 @@ bool AtWar(const Item& item) {
     return item.context.AtWar(item.from, item.to);
 }
 
-Int Reject(const Context& context, Reason reason) {
-    if (context.reject) context.reject(reason);
-    return 0;
-}
-
 std::unique_ptr<Instance>& Slot(WorkingDeal& pair, Direction direction) {
     return direction == Direction::outgoing ? pair.outgoing : pair.incoming;
 }
@@ -532,9 +527,9 @@ bool Item::IsExpired() const {
 }
 
 // Linux XP2 RVA 0x2c71e20
-Int Item::IsValid(const Instance*) const {
+Int Item::IsValid(const Instance*, Data::TypedVariantMap* results) const {
     if (!context.Alive(from) || !context.Alive(to) || from == to)
-        return Reject(context, Reason::players);
+        return context.Reject(results, Reason::players);
     return 1;
 }
 
@@ -569,10 +564,10 @@ Int Gold::GetMaxAmount() const {
 }
 
 // Linux XP2 RVA 0x2c707d0
-Int Gold::IsValid(const Instance* proposal) const {
+Int Gold::IsValid(const Instance* proposal, Data::TypedVariantMap* results) const {
     // The native gold override leaves the success register set on base failure.
-    if (Item::IsValid(proposal) == 1 && GetMaxAmount() < amount)
-        return Reject(context, duration == 0 ? Reason::gold : Reason::gold_per_turn);
+    if (Item::IsValid(proposal, results) == 1 && GetMaxAmount() < amount)
+        return context.Reject(results, duration == 0 ? Reason::gold : Reason::gold_per_turn);
     return 1;
 }
 
@@ -650,8 +645,8 @@ Int Resources::GetMaxAmount() const {
 }
 
 // Linux XP2 RVA 0x2c72fd0
-Int Resources::IsValid(const Instance* proposal) const {
-    const Int result = Item::IsValid(proposal);
+Int Resources::IsValid(const Instance* proposal, Data::TypedVariantMap* results) const {
+    const Int result = Item::IsValid(proposal, results);
     if (result != 1 || IsEnacted() || parent_id != 0) return result;
     if (duration == 0) {
         const auto& receiver = context.players.at(to).resources;
@@ -661,7 +656,7 @@ Int Resources::IsValid(const Instance* proposal) const {
     const Int available = proposal && proposal != deal
         ? GetRemainingResourceAmount(context, from, resource, proposal)
         : GetMaxAmount();
-    return available >= amount ? result : Reject(context, Reason::resources);
+    return available >= amount ? result : context.Reject(results, Reason::resources);
 }
 
 // Linux XP2 RVA 0x2c72db0
@@ -1102,12 +1097,12 @@ Int Instance::GetOtherPlayer(Int player) const {
 }
 
 // Linux XP2 RVA 0x2c69230
-Int Instance::IsValid() const {
+Int Instance::IsValid(Data::TypedVariantMap* results) const {
     if (!context.Alive(first) || !context.Alive(second) || first == second)
-        return Reject(context, Reason::players);
+        return context.Reject(results, Reason::players);
     Int result = 1;
     for (const auto& item : items) {
-        const Int status = item->IsValid(this);
+        const Int status = item->IsValid(this, results);
         if (status != 1) result = status;
     }
     return result;
@@ -1393,6 +1388,30 @@ std::string_view ValidationKey(Reason reason) {
     throw std::logic_error("unknown deal validation reason");
 }
 } // namespace
+
+Int Context::Reject(Data::TypedVariantMap* results, Reason reason, Int status) const {
+    if (reject) reject(reason);
+    if (!results) return status;
+
+    // Reporting::AddString (0x2d4c7f0) creates a vector only for an absent key.
+    // A previously stored non-vector survives even when validation fails.
+    constexpr Id failures = 0x87150719;
+    auto* value = results->FindVariant(failures);
+    if (!value) {
+        Data::TypedVariant messages;
+        messages.type = static_cast<std::uint16_t>(Data::VariantValueType::dvt_TypedVariantVector);
+        messages.flags = 0x11000000;
+        messages.entries = std::make_shared<Data::TypedVariantMap>();
+        value = results->SetVariant(failures, messages);
+    }
+    if (value->GetType() == Data::VariantValueType::dvt_TypedVariantVector && value->entries) {
+        const auto key = ValidationKey(reason);
+        const auto found = validation_text.find(key);
+        value->entries->SetVariant(value->entries->GetSize(),
+                                   found == validation_text.end() ? key.data() : found->second.c_str());
+    }
+    return status;
+}
 
 // Linux XP2 RVA 0x2c72280
 void Item::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
