@@ -76,27 +76,7 @@ GameCore::AI::CityPlotReservationInfo & CityPlotReservationInfo::operator=(const
     xp2::unimplemented(0x1ff8fe0);
 }
 
-// XP2 pending 0x1ff9010
-CityPlotReservationInfo::CityPlotReservationInfo(const GameCore::AI::CityPlotReservationInfo &) {
-    /* XP2 assembly
-    0x1ff9010: push   r14
-    0x1ff9012: push   rbx
-    0x1ff9013: push   rax
-    0x1ff9014: mov    rbx,rsi
-    0x1ff9017: mov    r14,rdi
-    0x1ff901a: mov    eax,DWORD PTR [rbx]
-    0x1ff901c: mov    DWORD PTR [r14],eax
-    0x1ff901f: lea    rdi,[r14+0x4]
-    0x1ff9023: lea    rsi,[rbx+0x4]
-    0x1ff9027: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x1ff902c: mov    eax,DWORD PTR [rbx+0x8]
-    0x1ff902f: mov    DWORD PTR [r14+0x8],eax
-    0x1ff9033: add    rsp,0x8
-    0x1ff9037: pop    rbx
-    0x1ff9038: pop    r14
-    0x1ff903a: ret
-    */
-    xp2::unimplemented(0x1ff9010);
-}
+// Linux XP2 RVA 0x1ff9010
+CityPlotReservationInfo::CityPlotReservationInfo(const CityPlotReservationInfo&) = default;
 
 } // namespace GameCore::AI

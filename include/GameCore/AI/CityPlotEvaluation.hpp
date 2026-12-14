@@ -5,7 +5,7 @@
 #include "GameCore/AI/CityPlotInfo.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include <memory>
-#include <vector>
+#include "Types/Vector.hpp"
 
 namespace GameCore::City { struct Placement; }
 
@@ -16,14 +16,12 @@ public:
     void Execute(const uint32_t threadId);
     CityPlotEvaluation();
     void Initialize(const GameCore::City::Instance * city, int plotIndex, int dataIndex, FixedPointT<8> * districtInfo, FixedPointT<8> * buildingInfo, FixedPointT<8> * improvementInfo, FixedPointT<8> * unitInfo, FixedPointT<8> * projectInfo, GameCore::AI::CityPlotReservationInfo * reservationInfo);
-    // DWARF: void FindNeighbors(const Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1, 0> > & evaluators);
-    void FindNeighbors(const std::vector<GameCore::AI::CityPlotEvaluation> & evaluators);
+    using Evaluators = ::Types::Vector<CityPlotEvaluation, ::Types::LinearAlloc::Default<1, 0>>;
+    void FindNeighbors(const Evaluators& evaluators);
     FixedPointT<8> BestNetPresentValue(int horizon, GameCore::ImprovementTypes & bestImprovement, bool & needsClearing) const;
     const GameCore::AI::CityPlotInfo & GetEvaluation() const;
     GameCore::AI::CityPlotReservationInfo & GetReservation();
-    // XP2 declaration 0x1ff8dd0
     CityPlotEvaluation(GameCore::AI::CityPlotEvaluation &&);
-    // XP2 declaration 0x1ffb6e0
     CityPlotEvaluation(const GameCore::AI::CityPlotEvaluation &);
 private:
     CityPlotInfo m_evaluation;  // 0x0

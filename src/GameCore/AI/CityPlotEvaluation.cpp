@@ -34,7 +34,7 @@ namespace GameCore::AI {
 void CityBuild::InitializePlotAnalyzers() {
     using Hex = Simulation::FoundCity::CityHexspace;
     const auto& record = city();
-    auto& world = manager.roster.player.world.cities;
+    auto& world = manager().roster.player.world.cities;
     const auto& owner = world.grants.game.players.at(record.GetOwner());
     m_cityPlanner = owner.grand_strategic_ai ? &owner.GetGrandStrategicAI().GetCityPlanner() : nullptr;
     const auto level = world.grants.game.GetConfiguration(record.GetOwner()).level;
@@ -45,23 +45,33 @@ void CityBuild::InitializePlotAnalyzers() {
     // available the host must distinguish unevaluated rows from real zero bids.
     const auto invalid = FixedPointT<8>::FromRaw(Simulation::AICities::invalid_value);
     const auto count = Hex::GetNumPlots();
-    evaluators = std::vector<CityPlotEvaluation>(count);
-    reservations = std::vector<CityPlotReservationInfo>(count);
-    district_values.assign(count * Definitions::GetDistrictDefinitions().GetCount(), invalid);
-    building_values.assign(count * Definitions::GetBuildingDefinitions().GetCount(), invalid);
-    m_numImprovements.m_value = Definitions::GetImprovementDefinitions().GetCount();
-    improvement_values.assign(count * m_numImprovements.m_value, invalid);
-    m_unimprovedResources.m_value.clear();
-    m_unimprovedResources.m_value.resize(Definitions::GetResourceDefinitions().GetCount());
-    unit_values.assign(Definitions::GetUnitDefinitions().GetCount(), invalid);
-    project_values.assign(Definitions::GetProjectDefinitions().GetCount(), invalid);
+    evaluators.clear();
+    evaluators.reserve(count);
+    for (unsigned i = 0; i < count; ++i) evaluators.emplace_back();
+    m_numDistricts.edit() = Definitions::GetDistrictDefinitions().GetCount();
+    m_numBuildings.edit() = Definitions::GetBuildingDefinitions().GetCount();
+    m_numImprovements.edit() = Definitions::GetImprovementDefinitions().GetCount();
+    auto& districtValues = m_districtEvaluations.edit();
+    auto& buildingValues = m_buildingEvaluations.edit();
+    auto& improvementValues = m_improvementEvaluations.edit();
+    auto& unitValues = m_unitEvaluations.edit();
+    auto& projectValues = m_projectEvaluations.edit();
+    auto& reservations = m_reservations.edit();
+    districtValues.assign(count * m_numDistricts.m_value, invalid);
+    buildingValues.assign(count * m_numBuildings.m_value, invalid);
+    improvementValues.assign(count * m_numImprovements.m_value, invalid);
+    unitValues.assign(Definitions::GetUnitDefinitions().GetCount(), invalid);
+    m_cachedUnitEvaluations.edit().assign(unitValues.size(), FixedPoint{});
+    projectValues.assign(Definitions::GetProjectDefinitions().GetCount(), invalid);
+    reservations.assign(count, CityPlotReservationInfo{});
+    m_unimprovedResources.edit().assign(Definitions::GetResourceDefinitions().GetCount(), 0);
     int data = 0;
     for (unsigned index = 0; index < count; ++index) {
         if (!Hex::GetPlotFromCityIndex(*world.grants.game.map, record, index)) continue;
         auto& evaluator = evaluators[data];
         evaluator.build = this;
-        evaluator.Initialize(&record, index, data, district_values.data(), building_values.data(),
-            improvement_values.data(), unit_values.data(), project_values.data(), reservations.data());
+        evaluator.Initialize(&record, index, data, districtValues.data(), buildingValues.data(),
+            improvementValues.data(), unitValues.data(), projectValues.data(), reservations.data());
         ++data;
     }
     plots.clear();
@@ -90,11 +100,6 @@ void CityPlotEvaluation::Publish() const {
         target.resize(count);
         for (unsigned i = 0; i < count; ++i) target[i] = source[i].GetRaw();
     };
-    if (!m_index) {
-        copy(build->units_q8, info.UnitPresentValue, Definitions::GetUnitDefinitions().GetCount());
-        copy(build->projects_q8, info.ProjectPresentValue, Definitions::GetProjectDefinitions().GetCount());
-        copy(build->buildings_q8, info.BuildingAdjacencyBonuses, Definitions::GetBuildingDefinitions().GetCount());
-    }
     copy(result.districts_q8, info.DistrictPresentValue, Definitions::GetDistrictDefinitions().GetCount());
     copy(result.improvements_q8, info.ImprovementPresentValue, Definitions::GetImprovementDefinitions().GetCount());
     copy(result.buildings_q8, info.BuildingAdjacencyBonuses, Definitions::GetBuildingDefinitions().GetCount());
@@ -2358,7 +2363,7 @@ void CityPlotEvaluation::Initialize(const City::Instance* city, int plotIndex, i
     m_index = plotIndex;
     m_cityId = city->GetComponentID();
     data_index = dataIndex;
-    world = build ? &build->manager.roster.player.world.cities : city->districts.world;
+    world = build ? &build->manager().roster.player.world.cities : city->districts.world;
     if (!world) throw std::logic_error("missing city plot placement");
     if (auto* plot = Simulation::FoundCity::CityHexspace::GetPlotFromCityIndex(*world->grants.game.map, *city, plotIndex))
         m_evaluation.Location = m_plot = plot->GetLocation();
@@ -2378,7 +2383,7 @@ void CityPlotEvaluation::Initialize(const City::Instance* city, int plotIndex, i
 }
 
 // Linux XP2 RVA 0x1fd5a60
-void CityPlotEvaluation::FindNeighbors(const std::vector<CityPlotEvaluation>& evaluators) {
+void CityPlotEvaluation::FindNeighbors(const Evaluators& evaluators) {
     if (!m_plot.IsValid()) return;
     int index = 0;
     world->grants.game.map->IterateNeighbors(m_evaluation.Location, 1,
@@ -2423,60 +2428,10 @@ const CityPlotInfo& CityPlotEvaluation::GetEvaluation() const { return m_evaluat
 // Linux XP2 RVA 0x1fe59a0
 CityPlotReservationInfo& CityPlotEvaluation::GetReservation() { return *m_evaluation.Reservation; }
 
-// XP2 pending 0x1ff8dd0
-CityPlotEvaluation::CityPlotEvaluation(GameCore::AI::CityPlotEvaluation &&) {
-    /* XP2 assembly
-    0x1ff8dd0: push   r14
-    0x1ff8dd2: push   rbx
-    0x1ff8dd3: push   rax
-    0x1ff8dd4: mov    r14,rsi
-    0x1ff8dd7: mov    rbx,rdi
-    0x1ff8dda: call   1e2e430 <GameCore::AI::CityPlotInfo::CityPlotInfo(GameCore::AI::CityPlotInfo&&)@plt>
-    0x1ff8ddf: mov    eax,DWORD PTR [r14+0x60]
-    0x1ff8de3: mov    DWORD PTR [rbx+0x60],eax
-    0x1ff8de6: lea    rdi,[rbx+0x64]
-    0x1ff8dea: lea    rsi,[r14+0x64]
-    0x1ff8dee: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x1ff8df3: mov    al,BYTE PTR [r14+0x6c]
-    0x1ff8df7: mov    BYTE PTR [rbx+0x6c],al
-    0x1ff8dfa: add    rbx,0x70
-    0x1ff8dfe: add    r14,0x70
-    0x1ff8e02: mov    rdi,rbx
-    0x1ff8e05: mov    rsi,r14
-    0x1ff8e08: add    rsp,0x8
-    0x1ff8e0c: pop    rbx
-    0x1ff8e0d: pop    r14
-    0x1ff8e0f: jmp    1eac0e0 <GameCore::Player::ComponentID::ComponentID(GameCore::Player::ComponentID const&)@plt>
-    */
-    xp2::unimplemented(0x1ff8dd0);
-}
+// Linux XP2 RVA 0x1ff8dd0
+CityPlotEvaluation::CityPlotEvaluation(CityPlotEvaluation&&) = default;
 
-// XP2 pending 0x1ffb6e0
-CityPlotEvaluation::CityPlotEvaluation(const GameCore::AI::CityPlotEvaluation &) {
-    /* XP2 assembly
-    0x1ffb6e0: push   r14
-    0x1ffb6e2: push   rbx
-    0x1ffb6e3: push   rax
-    0x1ffb6e4: mov    r14,rsi
-    0x1ffb6e7: mov    rbx,rdi
-    0x1ffb6ea: call   1f96b20 <GameCore::AI::CityPlotInfo::CityPlotInfo(GameCore::AI::CityPlotInfo const&)@plt>
-    0x1ffb6ef: mov    eax,DWORD PTR [r14+0x60]
-    0x1ffb6f3: mov    DWORD PTR [rbx+0x60],eax
-    0x1ffb6f6: lea    rdi,[rbx+0x64]
-    0x1ffb6fa: lea    rsi,[r14+0x64]
-    0x1ffb6fe: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x1ffb703: mov    al,BYTE PTR [r14+0x6c]
-    0x1ffb707: mov    BYTE PTR [rbx+0x6c],al
-    0x1ffb70a: add    rbx,0x70
-    0x1ffb70e: add    r14,0x70
-    0x1ffb712: mov    rdi,rbx
-    0x1ffb715: mov    rsi,r14
-    0x1ffb718: add    rsp,0x8
-    0x1ffb71c: pop    rbx
-    0x1ffb71d: pop    r14
-    0x1ffb71f: jmp    1eac0e0 <GameCore::Player::ComponentID::ComponentID(GameCore::Player::ComponentID const&)@plt>
-    */
-    xp2::unimplemented(0x1ffb6e0);
-}
+// Linux XP2 RVA 0x1ffb6e0
+CityPlotEvaluation::CityPlotEvaluation(const CityPlotEvaluation&) = default;
 
 } // namespace GameCore::AI

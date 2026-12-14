@@ -290,7 +290,7 @@ bool UnitRequestContract::Execute(GameCore::AI::CityBuild & controller) {
     // Standalone games without a host use the connected production path.
     if (auto* logging = Context::Globals::GetLogging(); logging && !logging->GetLogFile(0xcbf885acu))
         return true;
-    auto& owner = controller.manager.roster.player.world.cities.grants.game.players.at(city.GetOwner());
+    auto& owner = controller.manager().roster.player.world.cities.grants.game.players.at(city.GetOwner());
     auto& signals = owner.GetSignals();
     if (GetUnit() != UnitTypes{-1}) {
         m_unitCreatedHandle.Unsubscribe();
@@ -364,7 +364,7 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
             if (row) {
                 if (!row->GetDefenseModifier() && !row->GetOuterDefenseStrength()) return false;
             } else if (building) {
-                const auto& extra = controller.manager.buildings.at(type);
+                const auto& extra = controller.manager().buildings.at(type);
                 if (!extra.defense && !extra.outer_defense) return false;
             } else if (live) {
                 const auto* zone = Definitions::GetDistrictDefinitions().At(type);
@@ -377,7 +377,7 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
             Simulation::ConstructionResults results;
             (void)queue.CanConstruct(type, results);
             if (GetProgress() == Progress::completed) return true;
-            return !results.blocked && !(row ? row->IsMustPurchase() : controller.manager.buildings.at(type).must_purchase);
+            return !results.blocked && !(row ? row->IsMustPurchase() : controller.manager().buildings.at(type).must_purchase);
         }
         Simulation::ZoningResults results;
         const auto* plot = instance->game->map->GetPlot(m_desiredLocation.m_value);
@@ -401,7 +401,7 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
     }
     const int domain = row ? Simulation::NameToDomainType(row->GetDomainHash()) : definition.domain;
     if (domain == 0) {
-        const auto* terrain = controller.manager.roster.player.world.cities.terrain_builder;
+        const auto* terrain = controller.manager().roster.player.world.cities.terrain_builder;
         if (!terrain) return false;
         const auto& land = terrain->land;
         const auto& rules = land.builder.yields;
@@ -432,7 +432,7 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
         queue.GetCurrentProduction(Simulation::ProductionKind::unit) != unit) return false;
     if (GetTimeLimit() > 0 && unitTurns(controller, unit) > GetTimeLimit()) return false;
     if (GetProgress() == Progress::completed) return true;
-    if (row ? row->IsMustPurchase() : controller.manager.units.at(unit).must_purchase) return false;
+    if (row ? row->IsMustPurchase() : controller.manager().units.at(unit).must_purchase) return false;
     return queue.CanTrain(unit, 0, false);
 }
 

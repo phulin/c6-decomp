@@ -258,6 +258,10 @@ void archive_city() {
           &live->EditCityBuildAI() == ai && ai->GetCity() == live && ai->yields == &*live->yields &&
           ai->GetComponentID() == GameCore::Player::ComponentID{0, 0x43, aiID} &&
           &manager.state(id) == ai && !ai->DefensiveBuildsOnly(), "attach without resetting the AI");
+    auto& aiArchive = ai->GetAutoArchive();
+    check(aiArchive.GetID() == ai->GetComponentID().GetBits() && aiArchive.getHeader().m_priority == 6 &&
+          aiArchive.debug_full_payload_delta_union && aiArchive.variables[18].value == &ai->GetTrade(),
+          "city restore activates its existing build archive using the pool generation");
     f.transfer.state(*live).garrison_damage = 1;
     live->PostAutoArchiveCreate();
     check(live->GetCityBuildAI().DefensiveBuildsOnly() && manager.builds.size() == 1,
@@ -271,7 +275,9 @@ void archive_city() {
     check(!manager.Find(aiID) && manager.builds.empty(), "roster release destroys the AI immediately");
     auto* replacement = manager.Create();
     check(replacement && replacement->GetComponentID().GetID() == 0x20000 &&
-          manager.Find(aiID) == replacement && !replacement->GetCity() && !replacement->IsUnderThreat(),
+          manager.Find(aiID) == replacement && !replacement->GetCity() && !replacement->IsUnderThreat() &&
+          !replacement->GetAutoArchive().GetID() && !replacement->GetAutoArchive().debug_full_payload_delta_union &&
+          replacement->GetAutoArchive().variables[18].value == &replacement->GetTrade(),
           "the recycled AI slot starts with no borrowed city or prior state");
     manager.Destroy(nullptr);
     manager.Destroy(replacement);
@@ -296,13 +302,13 @@ void city_build_lifetime() {
               manager.Find(live->city_build_ai_id) == &live->GetCityBuildAI() &&
               live->GetCityBuildAI().GetCity() == live, "founding allocates from the owner's separate AI pool");
         auto& build = live->EditCityBuildAI();
-        build.default_value_q8 = 385;
+        build.defaultBuildValue().raw = 385;
         live->PostAutoArchiveCreate();
-        check(&manager.state(live->GetID()) == &build && build.default_value_q8 == 385,
+        check(&manager.state(live->GetID()) == &build && build.defaultBuildValue().raw == 385,
               "archive rebind preserves fractional production value");
         live->city_build_ai_id = first->GetComponentID().GetID();
         live->PostAutoArchiveCreate();
-        check(first->GetCity() == live && manager.builds.size() == 1 && !first->default_value_q8,
+        check(first->GetCity() == live && manager.builds.size() == 1 && !first->defaultBuildValue().raw,
               "changing the saved AI releases the prior component");
         manager.Initialize(control);
         check(!live->HasCityBuildAI() && manager.builds.empty(), "manager reset clears the borrowed pointer");

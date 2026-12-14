@@ -270,7 +270,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
             build.focus = focus;
             build.yields = &rates;
             build.purchase = &purchase;
-            build.evaluation.Initialize(evaluations);
+            if (!build.evaluation.plots) build.evaluation.Initialize(evaluations);
         };
         manager.run = [&](Step step, GameCore::AI::CityBuild&) { steps.push_back(step); };
         manager.Initialize(control);
@@ -309,10 +309,85 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     }
 };
 
+void scores(GameCore::AI::CityBuild::Values& values, std::initializer_list<int> raw) {
+    values.clear();
+    values.reserve(raw.size());
+    for (int value : raw) values.emplace_back(FixedPointT<8>::FromRaw(value));
+}
+
+void cityBuildArchive() {
+    using GameCore::AI::CityBuild;
+    static_assert(!std::is_copy_constructible_v<CityBuild> && !std::is_move_constructible_v<CityBuild>);
+    CityBuild fresh;
+    auto& archive = fresh.GetAutoArchive();
+    constexpr std::string_view names[]{
+        "m_cityId", "m_playerOwner", "m_cityThreat", "m_underAttack", "m_desiredDefenders", "m_defendersNeeded",
+        "m_cityAiID", "m_managedWorkingContract", "m_managedContracts", "m_priority", "m_doneOffTurn",
+        "m_bestPlotToClear", "m_bestPlotToBuy", "m_bestImprovementToMake", "m_foodProjectionHorizon",
+        "m_foodLossTurns", "m_foodLossAmounts", "m_foodLossPopulations", "m_cityTrade", "m_yieldPreferences",
+        "m_unimprovedResources", "m_powerSurplus", "m_defaultBuildPresentValue", "m_reservations",
+        "m_eventHandles", "m_eventTrees", "m_numBuildings", "m_numDistricts", "m_numImprovements",
+        "m_buildingEvaluations", "m_districtEvaluations", "m_improvementEvaluations", "m_unitEvaluations",
+        "m_projectEvaluations", "m_cachedUnitEvaluations", "m_currentYields", "m_currentBaseYields", "m_currentGpps"
+    };
+    const auto& fields = archive.variables;
+    check(archive.owner == &fresh && archive.header.m_typeName == "AI::CityBuild" &&
+          !archive.GetID() && !archive.header.m_priority && !archive.debug_full_payload_delta_union &&
+          fields.size() == std::size(names), "city build owns its initially inactive archive");
+    for (unsigned i = 0; i < fields.size(); ++i)
+        check(fields[i].name == names[i] && fields[i].value && !fields[i].dirty, "city variable declaration order");
+    check(!fresh.GetCity() && !fresh.GetCityPlanner() && fresh.GetComponentID() == GameCore::Player::ComponentID{-1, 0x43, none} &&
+          *static_cast<const unsigned*>(fields[0].value) == none && !fresh.IsUnderThreat() && !fresh.underAttack() &&
+          !fresh.DefendersNeeded() && fresh.priority() == 2 && !fresh.doneOffTurn() &&
+          !fresh.bestPlotToClear().IsValid() && !fresh.GetBestPlotToBuy().IsValid() &&
+          fresh.GetBestImprovementToMake() == -1 && *static_cast<const int*>(fields[14].value) == 100 &&
+          !fresh.powerSurplus().raw && !fresh.defaultBuildValue().raw &&
+          !fresh.workingContract() && fresh.contracts().empty() && fresh.eventTrees().empty() &&
+          fresh.evaluators.empty() && !fresh.evaluation.plots && !fresh.evaluation.IsUpdated(),
+          "fresh city defaults precede pool allocation and tree setup");
+    check(fields[18].value == &fresh.GetTrade() && fields[22].value == &fresh.defaultBuildValue() &&
+          fields[23].value == &fresh.reservations() && fields[25].value == &fresh.eventTrees() &&
+          fields[32].value == &fresh.unitValues(), "registrations borrow the owned values");
+    fresh.InitializeArchive();
+    check(archive.GetID() == fresh.GetComponentID().GetBits() && archive.header.m_priority == 6 &&
+          archive.debug_full_payload_delta_union, "archive activates with the full component key");
+
+    Fixture f;
+    const auto configure = f.manager.configure;
+    f.manager.configure = [](CityBuild& build) {
+        build.defaultBuildValue().SetRaw(789);
+        throw std::runtime_error("binding failed");
+    };
+    bool rejected = false;
+    try { (void)f.ai(); } catch (const std::runtime_error&) { rejected = true; }
+    check(rejected && f.manager.builds.empty() && !f.record.HasCityBuildAI(), "failed binding releases the city slot");
+    f.manager.configure = configure;
+    auto& live = f.ai();
+    auto& active = live.GetAutoArchive();
+    check(live.GetComponentID().GetID() == 0x20000 && live.GetCity() == &f.record && &live.manager() == &f.manager &&
+          active.GetID() == live.GetComponentID().GetBits() && active.header.m_priority == 6 &&
+          active.debug_full_payload_delta_union && active.variables.size() == std::size(names) &&
+          active.variables[18].value == &live.GetTrade() && !live.defaultBuildValue().raw &&
+          live.eventTrees().size() == 6 && std::ranges::all_of(live.eventTrees(), [](auto id) { return id == none; }),
+          "reused slot receives a fresh archive and six invalid event IDs");
+    live.setThreatState(GameCore::AI::Control::ControlPriority{3}, true);
+    check(active.variables[2].dirty && active.variables[3].dirty &&
+          *static_cast<const bool*>(active.variables[3].value) && live.GetCityThreat() == 3,
+          "threat mutation reaches the live archive");
+}
+
 void jobs() {
     Fixture f;
     auto& m = f.manager;
     auto& a = f.ai();
+    auto child = std::make_unique<GameCore::AI::CityEvaluationJob>();
+    check(!child->plots && !child->IsUpdated(), "fresh evaluation job has no borrowed vector");
+    child->Initialize(f.evaluations);
+    auto* borrowed = child.get();
+    std::unique_ptr<Platform::Job> base = std::move(child);
+    base->Execute(1);
+    check(borrowed->IsUpdated(), "platform dispatch completes the bound empty job");
+    base.reset();
     auto& job = a.evaluation;
     job.MarkUpdated();
     check(job.IsUpdated() && !a.HasAnalyzedSurroundings(), "a finished job alone is insufficient");
@@ -323,29 +398,30 @@ void jobs() {
     job.Initialize(f.evaluations);
     job.Execute(0);
     check(job.IsUpdated(), "bound empty vector completes");
-    f.evaluations = std::vector<GameCore::AI::CityPlotEvaluation>(2);
+    f.evaluations.emplace_back();
+    f.evaluations.emplace_back();
     job.ResetTurn();
     job.Execute(0);
     check(job.IsUpdated() && !f.evaluations[0].GetEvaluation().Location.IsValid(),
           "uninitialized plot evaluators return before accessing map services");
-    a.done_off_turn = true;
+    a.setDoneOffTurn(true);
     m.yields_calculated = true;
     check(a.HasAnalyzedSurroundings() && m.IsDoneOffTurn(), "submitted and updated");
-    check(m.StartTurn(-1) && !m.IsDoneOffTurn() && !job.IsUpdated() && !a.done_off_turn &&
+    check(m.StartTurn(-1) && !m.IsDoneOffTurn() && !job.IsUpdated() && !a.doneOffTurn() &&
           !m.yields_calculated, "start resets every preparation flag");
     for (auto* flag : {&m.tech_ready, &m.policy_ready, &m.diplomacy_ready}) {
-        check(a.DoOffTurn({}) == Status::more && !a.done_off_turn && f.steps.empty(), "readiness gate");
+        check(a.DoOffTurn({}) == Status::more && !a.doneOffTurn() && f.steps.empty(), "readiness gate");
         *flag = true;
     }
     f.cities.plots[f.local.center].working = f.record.key;
     f.cities.plots[f.local.center + 1].working = WorkerCityID{1, first};
-    a.units_q8 = {777};
+    scores(a.unitValues(), {777});
     a.CalculateYields();
     const auto& readOnly = a;
     check(a.GetCity() == &f.record && readOnly.GetCity() == &f.record &&
           a.GetCityYield(GameCore::YieldTypes{1}).raw == 1280 && a.GetCityBaseYield(GameCore::YieldTypes{1}).raw == 1024 &&
           !a.GetCityBaseYield(GameCore::YieldTypes{-1}).raw && !a.GetCityYield(GameCore::YieldTypes{6}).raw &&
-          a.m_yields[0][1] == 2 && a.m_yields[1][1] == 74 && a.cached_units_q8.at(0) == 777,
+          a.m_yields[0][1] == 2 && a.m_yields[1][1] == 74 && a.cachedUnits()[0].raw == 777,
           "live city rate, zero modifier, radius three, owner plus ID and unit snapshot");
     f.rates.effects[1].extra_per_population_q8 = 1;
     a.CalculateYields();
@@ -361,11 +437,11 @@ void jobs() {
     Int polls = 0;
     auto check_time = [&] { return ++polls == 1 ? Status::stop : Status::more; };
     check(m.DoOffTurn(check_time) == Status::stop && polls == 2 && submitted.size() == 2 &&
-          submitted[0] == &job && submitted[1] == &b.evaluation && a.done_off_turn && b.done_off_turn && f.steps.empty(),
+          submitted[0] == &job && submitted[1] == &b.evaluation && a.doneOffTurn() && b.doneOffTurn() && f.steps.empty(),
           "strongest status wins without short circuit");
-    a.units_q8[0] = 888;
+    a.unitValues()[0].raw = 888;
     check(!m.IsDoneOffTurn() && a.DoOffTurn({}) == Status::idle && m.DoOffTurn({}) == Status::idle &&
-          a.cached_units_q8[0] == 777, "pending jobs are not resubmitted or recalculated");
+          a.cachedUnits()[0].raw == 777, "pending jobs are not resubmitted or recalculated");
     for (auto* pending : submitted) pending->Execute(0);
     check(m.IsDoneOffTurn() && m.DoOffTurn({}) == Status::idle, "all jobs finished");
 }
@@ -783,14 +859,14 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
         owner.culture_ai = nullptr;
     }
     f.turns.players[0].human = true;
-    ai.DoTurnActivate(ai.priority, true, f.gameplay);
+    ai.DoTurnActivate(ai.priority(), true, f.gameplay);
     f.turns.players[0].human = false;
-    check(ai.GetBestImprovementToMake() == 0 && ai.m_bestPlotToClear == site.location &&
+    check(ai.GetBestImprovementToMake() == 0 && ai.bestPlotToClear() == site.location &&
           ai.GetBestLocationFor(0, -1, false) == &site, "terrain analysis selects the computed bid and plot");
     f.control.controllers.push_back({5});
     evaluator.GetReservation().Controller = 5;
     ai.AnalyzeTerrain();
-    check(ai.GetBestImprovementToMake() == -1 && !ai.m_bestPlotToClear.IsValid() &&
+    check(ai.GetBestImprovementToMake() == -1 && !ai.bestPlotToClear().IsValid() &&
           !ai.GetBestLocationFor(0, -1, false) && ai.ImprovementValue(0, nullptr) == invalid_value &&
           ai.ImprovementValue(0, &site) == 23 * 256 && ai.GetBestImprovementFor(site.location, nullptr, true) == type,
           "active reservation excludes the evaluated bid and resets both outputs");
@@ -1410,12 +1486,20 @@ void unitValues() {
           "first matching raw efficiency and obsolete flag, absent type and default promotion weight");
 
     auto& ai = f.ai();
-    ai.InitializePlotAnalyzers();
+    check(ai.evaluation.plots == &ai.evaluators && ai.evaluators.size() == 37,
+          "minor city initialization binds its own evaluator job");
     auto& evaluator = ai.evaluators.front();
+    ai.CacheCityPseudoYield(FixedPointT<8>::FromRaw(-513), GameCore::PseudoYieldTypes{0});
+    check(ai.GetCityPseudoYield(GameCore::PseudoYieldTypes{0}).raw == -513 &&
+          !ai.GetCityPseudoYield(GameCore::PseudoYieldTypes{-1}).raw && ai.GetAutoArchive().variables.back().dirty,
+          "registered pseudo-yield list keeps signed fractional values separate from the fallback");
     const auto value = [&](int start) { return ValueManager::Value(type, {}, start, 21, owner, f.record).raw; };
     // (257 + 128 for a new strength record) * 1.5 truncates to 577 Q8 per turn.
     check(value(6) == 577 * 15 && value(21) == invalid_value, "combat stream and exclusive horizon");
     evaluator.Execute(0);
+    const auto* bids = static_cast<const CityBuild::Values*>(ai.GetAutoArchive().variables[32].value);
+    check(bids->data() == evaluator.GetEvaluation().UnitPresentValue && bids->size() == 1,
+          "unit valuation writes directly into the registered city row");
     int best = 0;
     check(evaluator.GetEvaluation().UnitPresentValue[0].raw == 577 * 15 && ai.UnitValue(0) == 577 * 15 &&
           ai.GetBestUnit(best, true, true) == 0 && best == ai.UnitValue(0),
@@ -1532,7 +1616,7 @@ void unitValues() {
     f.control.BeginTurn();
     check(!production.IsReady() && production.GetUnitEfficiency(type).raw == 257,
           "begin turn invalidates readiness without discarding the old rows");
-    check(f.control.DispatchOffTurn() && checks == 1 && !ai.done_off_turn && production.IsReady(),
+    check(f.control.DispatchOffTurn() && checks == 1 && !ai.doneOffTurn() && production.IsReady(),
           "bound minor refresh runs before the off-turn stop");
     const auto& rows = production.m_offenseUnits;
     check(rows.size() == 1 && rows.front().UnitType == type && rows.front().NumInUse == 6 &&
@@ -1766,7 +1850,6 @@ void buildingValues() {
     auto& planner = strategy.GetCityPlanner();
     auto& preferences = planner.wonderPreferences();
     preferences.push_back(INT32_MAX);
-    ai.buildings_q8.clear();
     check(planner.GetWonderPreference(type) == BuildingPreference{1} &&
           ai.GetBestBuilding(best, true, false) == 0 && best == score * 2 &&
           ai.BuildingValue(0, nullptr) == score, "ordinary building uses the live center row and positive planner sign");
@@ -1798,7 +1881,7 @@ void buildingValues() {
     preferences[0] = 1;
     ai.CheckForWonder();
     check(evaluator.GetEvaluation().BuildingAdjacencyBonuses[0].GetRaw() == invalid_value &&
-          ai.GetBestBuilding(best, true, false) == -1 && ai.trees[4] == none,
+          ai.GetBestBuilding(best, true, false) == -1 && ai.eventTrees()[4] == none,
           "city-state wonder rejection clears the live bid despite a favorable planner and stale published plot");
     granary.SetIsIsWonder(false);
     def.rules.wonder = false;
@@ -2167,14 +2250,14 @@ void districtValues() {
     ai.evaluators[2].GetEvaluation().DistrictPresentValue[1].SetRaw(0);
     ai.evaluators[3].GetEvaluation().DistrictPresentValue[1].SetRaw(-7);
     f.queue.entries.push_back({unit});
-    f.manager.DoTurnActivate(ai.priority, true, f.gameplay);
+    f.manager.DoTurnActivate(ai.priority(), true, f.gameplay);
     PlotCoord chosen = PlotCoord::Default();
     check(ai.GetBestDistrict(chosen, f.gameplay) == 1 && chosen == site->location &&
           ai.DistrictValue(1, site) == 51 * 256 + 513 && ai.plots[0].districts_q8[1] == 513 &&
           ai.plots[2].districts_q8[1] == 0 && ai.plots[3].districts_q8[1] == -7 &&
           ai.BuildingValue(0, nullptr) == 774 && !f.gameplay.calls,
           "first activation aggregates before dependent edit, replaces positive center and skips nonpositive plots");
-    f.manager.DoTurnActivate(ai.priority, false, f.gameplay);
+    f.manager.DoTurnActivate(ai.priority(), false, f.gameplay);
     check(ai.DistrictValue(1, site) == 51 * 256 + 513, "reactivation does not double count district value");
     GameCore::Definition::MutuallyExclusiveBuilding link;
     link.SetMutuallyExclusiveBuildingReference(&dependent);
@@ -2597,10 +2680,34 @@ void plotEvaluations() {
           info.ImprovementPresentValue == origin.ImprovementPresentValue + 2 &&
           info.BuildingAdjacencyBonuses == origin.BuildingAdjacencyBonuses + 2 &&
           !info.UnitPresentValue && !info.ProjectPresentValue &&
-          &evaluator.GetReservation() == ai.reservations.data() + 1 &&
+          &evaluator.GetReservation() == ai.reservations().data() + 1 &&
           evaluator.GetReservation().Controller == none && !evaluator.GetReservation().Value.raw &&
           !evaluator.GetReservation().Tag, "hidden location, cache strides and reservation defaults");
 
+    {
+        auto copy = evaluator;
+        auto moved = std::move(copy);
+        const auto& row = moved.GetEvaluation();
+        check(&row != &info && row.Location == info.Location && std::ranges::equal(row.Neighbors, info.Neighbors) &&
+              row.DistrictPresentValue == info.DistrictPresentValue && row.ImprovementPresentValue == info.ImprovementPresentValue &&
+              row.BuildingAdjacencyBonuses == info.BuildingAdjacencyBonuses && &copy.GetReservation() == &evaluator.GetReservation(),
+              "moving the copied evaluator keeps borrowed plot rows and neighbor indices");
+        moved.GetReservation().Tag = 71;
+        const auto reservation = evaluator.GetReservation();
+        moved.GetReservation().Tag = 0;
+        check(reservation.Tag == 71 && reservation.Controller == none && !reservation.Value.raw &&
+              !ai.reservations()[1].Tag, "evaluators share the reservation and reservation copies own their values");
+        auto centerCopy = ai.evaluators.front();
+        auto centerMove = std::move(centerCopy);
+        check(centerMove.GetEvaluation().UnitPresentValue == ai.unitValues().data() &&
+              centerMove.GetEvaluation().ProjectPresentValue == ai.projectValues().data() &&
+              centerMove.GetEvaluation().HasDistrict && centerMove.GetEvaluation().Owned,
+              "center copies preserve the city score buffers and ownership flags");
+        view.SetGroupRevealed(Visibility::combined, site->index, true);
+        moved.Execute(7);
+        check(row.Revealed && !info.Revealed && row.CanPurchase && ai.plots[1].can_purchase,
+              "moved evaluator reads the same map and publishes through its city with independent flags");
+    }
     check(ai.ImprovementValue(0, site) == invalid_value && ai.BuildingValue(1, nullptr) == invalid_value,
           "uncomputed hidden and center bids start invalid");
     view.SetGroupRevealed(Visibility::combined, site->index, true);
@@ -2707,7 +2814,7 @@ void plotEvaluations() {
     view.SetGroupRevealed(Visibility::combined, second->index, true);
     ai.evaluators.at(2).Execute(0);
     f.turns.players[0].human = true;
-    ai.DoTurnActivate(ai.priority, true, f.gameplay);
+    ai.DoTurnActivate(ai.priority(), true, f.gameplay);
     f.turns.players[0].human = false;
     check(ai.GetBestPlotToBuy() == second->location && !ai.NumUnimprovedResources(resource),
           "a featureless purchasable resource replaces a featured one even without a positive bid");
@@ -2741,7 +2848,7 @@ void plotEvaluations() {
     for (unsigned index = 0; index < Hex::GetNumPlots(); ++index) {
         if (auto* plot = Hex::GetPlotFromCityIndex(f.map, f.record, index)) {
             check(ai.plots.at(data).location == plot->location &&
-                  ai.evaluators[data].GetEvaluation().DistrictPresentValue == ai.district_values.data() + 2 * data,
+                  ai.evaluators[data].GetEvaluation().DistrictPresentValue == ai.districtValues().data() + 2 * data,
                   "sparse city index maps to compact cache row");
             ++data;
         }
@@ -2803,12 +2910,12 @@ void scoring() {
     Int score = 42;
     check(a.GetBestProject(score) == -1 && a.GetBestBuilding(score, true, false) == -1 &&
           a.GetBestUnit(score, true, false) == -1 && score == 42, "missing evaluation leaves output unchanged");
-    a.projects_q8 = {4, 4};
+    scores(a.projectValues(), {4, 4});
     check(a.GetBestProject(score) == 0 && score == 4, "first project wins a tie");
     f.queue.entries.push_back({project});
     check(a.GetBestProject(score) == 1, "front excluded");
     f.queue.entries.clear();
-    a.buildings_q8 = {500, 250, 175};
+    scores(a.buildingValues(), {500, 250, 175});
     GameCore::AI::CityPlanner planner;
     a.m_cityPlanner = &planner;
     auto& preferences = planner.wonderPreferences();
@@ -2832,7 +2939,7 @@ void scoring() {
     f.queue.entries.clear();
     f.building_defs[2].rules.prerequisite_district = 0;
     check(a.GetBestBuilding(score, false, false) == 1, "missing district excludes even speculative candidate");
-    a.units_q8 = {70, 80, 90, 100, 110};
+    scores(a.unitValues(), {70, 80, 90, 100, 110});
     auto& units = f.manager.units;
     units[4].founder = units[3].must_purchase = units[1].recon = true;
     units[2].charges = 1;
@@ -2867,23 +2974,23 @@ void orders() {
     check(GetBestFormationFor(q, 0) == 2, "army first");
     f.training.requirements = [](Int, Int formation, bool) { return formation < 2; };
     check(GetBestFormationFor(q, 0) == 1 && a.BuildUnit(0, 777) &&
-          q.Front()->formation == 1 && a.default_value_q8 == 777, "corps and accepted order");
+          q.Front()->formation == 1 && a.defaultBuildValue().raw == 777, "corps and accepted order");
     q.Clear();
     f.training.requirements = [](Int, Int, bool) { return false; };
-    check(GetBestFormationFor(q, 0) == 0 && !a.BuildUnit(0, 1) && a.default_value_q8 == 777, "failed training");
+    check(GetBestFormationFor(q, 0) == 0 && !a.BuildUnit(0, 1) && a.defaultBuildValue().raw == 777, "failed training");
     f.training.requirements = {};
     f.record.buildings.entries[0].location = 9;
     check(!a.BuildBuilding(0, 25), "exclude owned building");
     f.record.buildings.entries[0].pillaged = true;
     check(a.BuildBuilding(0, 25, center) && q.Front()->item == building &&
-          q.Front()->plot == f.local.center && a.default_value_q8 == 25, "repair at supplied site");
+          q.Front()->plot == f.local.center && a.defaultBuildValue().raw == 25, "repair at supplied site");
     q.Clear();
     check(!a.BuildProject(-1, 50) && a.BuildProject(0, 75) && q.Front()->item == project &&
-          a.default_value_q8 == 75, "project admission and command");
+          a.defaultBuildValue().raw == 75, "project admission and command");
     q.Clear();
     Int calls = 0;
     f.training.requirements = [&](Int, Int, bool) { return ++calls < 4; };
-    check(a.BuildUnit(0, 90) && q.Front() == nullptr && a.default_value_q8 == 90 && calls == 4,
+    check(a.BuildUnit(0, 90) && q.Front() == nullptr && a.defaultBuildValue().raw == 90 && calls == 4,
           "second manager admission failed after CanStart");
 }
 
@@ -2913,7 +3020,7 @@ void contracts() {
     auto& q = f.queue;
     auto bad = contract(100);
     projectRequest(bad).valid = false;
-    check(!a.ReceiveContract(bad) && a.contracts.empty(), "invalid contract rejected");
+    check(!a.ReceiveContract(bad) && a.contracts().empty(), "invalid contract rejected");
     bad->FailContract();
     check(bad->progress == Progress::failed, "failed contract flag");
     bad->CancelContract();
@@ -2925,38 +3032,38 @@ void contracts() {
     check(a.ReceiveContract(ok) && q.Front(), "older city retains production");
     f.turns.turn = 4;
     check(a.ReceiveContract(tie) && !q.Front(), "new city clears inferior production");
-    a.contracts.push_back(bad);
-    a.contracts.emplace_back();
-    a.units_q8 = {756, 0, 0, 0, 0};
-    a.buildings_q8 = {9999, 0, 0};
-    a.projects_q8 = {500, 100};
+    a.contracts().push_back(bad);
+    a.contracts().emplace_back();
+    scores(a.unitValues(), {756, 0, 0, 0, 0});
+    scores(a.buildingValues(), {9999, 0, 0});
+    scores(a.projectValues(), {500, 100});
     a.QueueNextBuild();
-    check(a.working == ok.get() && q.Front()->GetProjectType() == 1 && a.contracts.size() == 2,
+    check(a.workingContract() == ok.get() && q.Front()->GetProjectType() == 1 && a.contracts().size() == 2,
           "first tied contract beats project tie and one-point unit gap regardless of building value");
     a.UpdateWorkingContract();
-    check(a.working == ok.get(), "valid running contract retained");
+    check(a.workingContract() == ok.get(), "valid running contract retained");
     projectRequest(ok).valid = false;
     a.UpdateWorkingContract();
-    check(!a.working && !q.Front() && ok->progress == Progress::cancelled, "invalid contract pops order");
+    check(!a.workingContract() && !q.Front() && ok->progress == Progress::cancelled, "invalid contract pops order");
     q.entries.push_back({unit});
-    a.working = tie;
+    a.workingContract() = tie;
     projectRequest(tie).continuing = false;
     a.UpdateWorkingContract();
-    check(!a.working && q.Front() && tie->progress == Progress::failed, "failed update releases without pop");
-    a.working = tie;
+    check(!a.workingContract() && q.Front() && tie->progress == Progress::failed, "failed update releases without pop");
+    a.workingContract() = tie;
     tie->progress = Progress::completed;
     a.UpdateWorkingContract();
-    check(!a.working && q.Front() && tie->progress == Progress::completed, "completion preserved");
+    check(!a.workingContract() && q.Front() && tie->progress == Progress::completed, "completion preserved");
     projectRequest(tie).continuing = true;
     tie->CancelContract();
-    a.working = tie;
+    a.workingContract() = tie;
     a.UpdateWorkingContract();
-    check(!a.working && !q.Front(), "cancelled after successful update");
+    check(!a.workingContract() && !q.Front(), "cancelled after successful update");
     auto rejected = contract(1000);
     projectRequest(rejected).allowed = false;
-    a.contracts.push_back(rejected);
+    a.contracts().push_back(rejected);
     a.QueueNextBuild();
-    check(!a.working && q.Front()->item == building, "failed contract execution resumes default selection");
+    check(!a.workingContract() && q.Front()->item == building, "failed contract execution resumes default selection");
 }
 
 void decodeTrigger() {
@@ -3003,7 +3110,7 @@ void decodeTrigger() {
     check(update() == BT_SUCCESS && tree.GetPresentValue().raw == -5 * 256, "negative count forces success");
 
     auto& ai = f.ai();
-    ai.units_q8 = {511, -1};
+    scores(ai.unitValues(), {511, -1});
     trigger = {};
     trigger.City = &f.record;
     trigger.Unit1 = GameCore::UnitTypes{0};
@@ -3018,7 +3125,7 @@ void decodeTrigger() {
           "decision dispatch uses both signed city bids with separate Q8 conversion");
     f.add(first + 1, {18, 8});
     auto& other = f.manager.state(first + 1);
-    other.units_q8 = {768, 255};
+    scores(other.unitValues(), {768, 255});
     trigger.City = nullptr;
     check(update() == BT_SUCCESS && *data.OutputPresentValue.Get() == 11, "best city per unit");
 
@@ -3026,7 +3133,7 @@ void decodeTrigger() {
     ai.plots = {{{13, 8}, true, true, false, {1024}}};
     other.plots = {{{19, 8}, true, true, false, {256}}};
     for (auto* build : {&ai, &other}) {
-        build->best_improvement = 0;
+        build->setBestImprovement(GameCore::ImprovementTypes{0});
         build->plots[0].can_improve = true;
         build->plots[0].improvements_q8 = {543};
     }
@@ -3192,7 +3299,7 @@ void contractDispatch() {
             check(entry.name == name && !entry.dirty && entry.value, "derived fields registered in native order");
         }
         reject(*handle.get(), city);
-        check(!city.ReceiveContract(handle) && city.contracts.empty(), "city ignores requests for other controllers");
+        check(!city.ReceiveContract(handle) && city.contracts().empty(), "city ignores requests for other controllers");
         archive.sync = &released;
         auto alias = handle;
         handle.Release();
@@ -3415,7 +3522,7 @@ void buildRequests(bool naval) {
     military.AllowUnitConstruction(false);
     execute();
     check(d.UnitContract == 2 && *d.ContractId.Get() == -1 && !f.control.CheckContract(2) &&
-          city.contracts.empty() && tree.m_managedContracts.empty(), "rejected request released");
+          city.contracts().empty() && tree.m_managedContracts.empty(), "rejected request released");
     check(bt::BuildFromCityNode::Update(def.Data, player, tree) == BT_FAILURE, "failed shared request");
     d.UnitContract = 0;
     military.AllowUnitConstruction(true);
@@ -3456,7 +3563,7 @@ void buildRequests(bool naval) {
         check(!probe->Validate(city), "a stale production pointer cannot supply naval access");
         f.zone_player.districts.emplace(harbor.id, &harbor);
     }
-    city.units_q8 = {10, 2400, 0, 0, 0};
+    scores(city.unitValues(), {10, 2400, 0, 0, 0});
     check(tree.Update(normal) && tree.GetActionState() == BT_RUNNING, "leaf schedules real order");
     const auto id = d.UnitContract;
     auto handle = tree.GetContract(id);
@@ -3487,15 +3594,15 @@ void buildRequests(bool naval) {
     f.control.SubmitContract(handle);
     execute();
     tree.Reset(normal, true);
-    check(tree.Update(normal) && !d.MakeContract && city.contracts.size() == 1 &&
+    check(tree.Update(normal) && !d.MakeContract && city.contracts().size() == 1 &&
           f.control.contracts.size() == 1 && handle->handles == 3, "repeat leaves live handles intact");
     city.plots = {{center, false, true, false, {}, {7, 0, 1}},
                   {{11, 8}, false, true, false, {}, {7, 0, 2}}};
     check(city.GetReservedPlot(7, 1) == center && city.GetReservedPlot(7, 0) == PlotCoord{11, 8},
           "last matching reservation");
     city.QueueNextBuild();
-    check(city.working == request && f.queue.Front() && f.queue.Front()->item == ProductionItem{Kind::unit, 1} &&
-          city.default_value_q8 == 2400 && request->TimeEstimate() >= 0 &&
+    check(city.workingContract() == request && f.queue.Front() && f.queue.Front()->item == ProductionItem{Kind::unit, 1} &&
+          city.defaultBuildValue().raw == 2400 && request->TimeEstimate() >= 0 &&
           request->GetProgress() == Progress::active, "contract selects and queues replacement unit");
     NpcUnit view;
     std::string trace;
@@ -3524,9 +3631,9 @@ void buildRequests(bool naval) {
     tree.RemoveContract(id);
     check(!tree.GetContract(id) && f.control.CheckContract(id), "city and caller still hold request");
     city.UpdateWorkingContract();
-    check(!city.working && request->GetProgress() == Progress::completed, "working handle retired");
+    check(!city.workingContract() && request->GetProgress() == Progress::completed, "working handle retired");
     city.QueueNextBuild();
-    check(city.contracts.empty() && handle->handles == 1, "queue drops completed request");
+    check(city.contracts().empty() && handle->handles == 1, "queue drops completed request");
     handle.Release();
     check(!f.control.CheckContract(id) && signals.unit_created_in_city.Empty(), "last release disconnects");
     auto raw = factory.CreateContract(control::ContractType{0});
@@ -3640,7 +3747,7 @@ void structureRequests(bool district, bool conflict = false) {
     bind(d.RequiredCity, INT_DATA, first);
     bind(d.PresentValue, INT_DATA, 10);
     auto& city = f.ai();
-    city.buildings_q8 = {0, 3000, 0};
+    scores(city.buildingValues(), {0, 3000, 0});
     city.plots = {{desired, true, true, false, {0, 3200}}, {site, true, true, false, {0, 3200}}};
     if (district) {
         bind(d.DesiredDistricts, DISTRICT_LIST, {{campus, 1, {}}});
@@ -3721,7 +3828,7 @@ void structureRequests(bool district, bool conflict = false) {
         queue.Clear();
     }
     city.QueueNextBuild();
-    check(queue.Front() && queue.Front()->item == item && city.working == request.get() &&
+    check(queue.Front() && queue.Front()->item == item && city.workingContract() == request.get() &&
           request->GetProgress() == Progress::active && request->Validate(city) != conflict &&
           request->GetPresentValue().raw == (district ? 3200 : 3000), "live structure order");
     if (district) check(queue.GetZoningPlot(1) == plot, "reserved plot takes precedence");
@@ -3732,7 +3839,7 @@ void structureRequests(bool district, bool conflict = false) {
     check(request->GetProgress() == Progress::active, "unrelated completions leave the contract active");
     if (conflict) {
         city.UpdateWorkingContract();
-        check(!queue.Front() && !city.working && request->GetProgress() == Progress::cancelled,
+        check(!queue.Front() && !city.workingContract() && request->GetProgress() == Progress::cancelled,
               "revalidation checks desired site against active placement");
         return;
     }
@@ -3819,9 +3926,9 @@ void requestPrototype() {
     bt::BehaviorTree::InitializeUpdateFunctions();
     auto& city = f.ai();
     setCityEvent(city, 1, "build");
-    city.units_q8 = {100, 90, 0, 0, 0};
+    scores(city.unitValues(), {100, 90, 0, 0, 0});
     city.CheckForUnitOrBuilding();
-    auto* tree = manager.FindById(city.trees[1]);
+    auto* tree = manager.FindById(city.eventTrees()[1]);
     check(tree && tree->Update(normal) && tree->GetActionState() == BT_RUNNING,
           "configured city event executes copied request");
     auto& copied = tree->m_definitions[0].Data.get<bt::BuildFromCityData>();
@@ -3839,7 +3946,7 @@ void requestPrototype() {
     check(f.control.CheckContract(2) && empty->GetProgress() == Progress::submitted, "unclaimed submission");
     empty.Release();
     check(!f.control.CheckContract(2), "unclaimed last release removes manager entry");
-    manager.DestroyTree(city.trees[1], none);
+    manager.DestroyTree(city.eventTrees()[1], none);
     check(handle->GetProgress() == Progress::cancelled && !f.gameplay.calls, "temporary tree cancellation");
 }
 
@@ -3848,9 +3955,9 @@ void decisions() {
     auto& a = f.ai();
     auto& q = f.queue;
     auto& m = f.manager;
-    a.units_q8 = {500, 0, 0, 0, 0};
-    a.buildings_q8 = {500, 0, 0};
-    a.projects_q8 = {500, 0};
+    scores(a.unitValues(), {500, 0, 0, 0, 0});
+    scores(a.buildingValues(), {500, 0, 0});
+    scores(a.projectValues(), {500, 0});
     f.turns.players[0].human = true;
     a.QueueNextBuild();
     check(!q.Front(), "human skips production");
@@ -3859,13 +3966,13 @@ void decisions() {
     a.QueueNextBuild();
     check(q.GetSize() == 1 && q.Front()->item == building, "building beats both ties and no append");
     q.Clear();
-    a.buildings_q8[0] = 499;
+    a.buildingValues()[0].raw = 499;
     a.QueueNextBuild();
     check(q.Front()->item == unit, "unit beats tied project");
     q.Clear();
-    a.projects_q8[0] = 800;
+    a.projectValues()[0].raw = 800;
     a.QueueNextBuild();
-    check(q.Front()->item == project && a.default_value_q8 == 800, "higher project");
+    check(q.Front()->item == project && a.defaultBuildValue().raw == 800, "higher project");
     q.Clear();
     f.projects.banned = [](ProductionItem) { return true; };
     setEfficiencies(a, {{1, true, 1, 1}});
@@ -3874,7 +3981,7 @@ void decisions() {
     check(!q.Front(), "minor receives no fallback");
     f.turns.players[0].major = true;
     a.QueueNextBuild();
-    check(q.Front()->item == ProductionItem{Kind::unit, 1} && a.default_value_q8 == 800,
+    check(q.Front()->item == ProductionItem{Kind::unit, 1} && a.defaultBuildValue().raw == 800,
           "failed project goes directly to major fallback without changing the recorded value");
     q.Clear();
     check(!a.IsUnderThreat() && !a.DefensiveBuildsOnly(), "peace");
@@ -3882,7 +3989,7 @@ void decisions() {
     check(a.IsUnderThreat() && !a.DefensiveBuildsOnly(), "undamaged threat alone");
     f.world.state(f.record).garrison_damage = 3;
     m.buildings[1].defense = 1;
-    a.buildings_q8[1] = 502;
+    a.buildingValues()[1].raw = 502;
     a.QueueNextBuild();
     check(a.DefensiveBuildsOnly() && q.Front()->GetBuildingType() == 1, "damaged garrison");
     a.setThreatState(GameCore::AI::Control::ControlPriority{-1}, false);
@@ -3914,38 +4021,38 @@ void trees() {
     manager.Initialize(&player);
     f.record.name = "Geneva";
     setCityEvent(a, 1, "build");
-    a.units_q8 = {7, 0, 0, 0, 0};
-    a.buildings_q8 = {7, 0, 0};
+    scores(a.unitValues(), {7, 0, 0, 0, 0});
+    scores(a.buildingValues(), {7, 0, 0});
     f.building_defs[0].technology = 3;
     a.CheckForUnitOrBuilding();
-    check(a.trees[1] == none, "major decisions remain external");
+    check(a.eventTrees()[1] == none, "major decisions remain external");
     f.config.slots[0].level = Simulation::Religion::minor_level;
     f.turns.players[0].major = false;
     a.CheckForUnitOrBuilding();
     a.CheckForUnitOrBuilding();
-    auto* firstTree = manager.FindById(a.trees[1]);
+    auto* firstTree = manager.FindById(a.eventTrees()[1]);
     check(firstTree && firstTree->m_isTemporary && firstTree->m_ownerName == "City Geneva" &&
           firstTree->GetRequestPriority() == GameCore::AI::Control::ControlPriority{2} &&
           firstTree->GetTrigger().City == &f.record && firstTree->GetTrigger().Building == GameCore::BuildingTypes{0} &&
           firstTree->GetTrigger().Technology == GameCore::TechTypes{3} &&
           firstTree->GetTrigger().Unit1 == GameCore::UnitTypes{-1} && f.control.controllers.size() == 1,
           "speculative building wins tie and event deduplicates");
-    manager.DestroyTree(a.trees[1], none);
-    a.trees[1] = none;
-    a.units_q8[0] = 8;
+    manager.DestroyTree(a.eventTrees()[1], none);
+    a.eventTrees()[1] = none;
+    a.unitValues()[0].raw = 8;
     f.unit_defs[0].civic = 9;
     a.CheckForUnitOrBuilding();
-    auto* next = manager.FindById(a.trees[1]);
+    auto* next = manager.FindById(a.eventTrees()[1]);
     check(next && next->GetTrigger().Unit1 == GameCore::UnitTypes{0} &&
           next->GetTrigger().Building == GameCore::BuildingTypes{-1} &&
           next->GetTrigger().Civic == GameCore::CivicTypes{9} && !f.gameplay.calls, "missing unit civic");
-    manager.DestroyTree(a.trees[1], none);
+    manager.DestroyTree(a.eventTrees()[1], none);
     m.create_tree = [&](GameCore::AI::CityBuild& src, const std::string& name, Int priority) {
         check(&src == &a && priority == 2 && name == "zone", "district tree at city priority");
         return 11u;
     };
     m.assign_trigger = [&](Id tree, const Trigger& trigger) {
-        check(a.trees[2] == tree, "store district tree ID before trigger assignment");
+        check(a.eventTrees()[2] == tree, "store district tree ID before trigger assignment");
         triggers.push_back(trigger);
     };
     f.control.controllers.push_back({5});
@@ -4437,9 +4544,9 @@ void threats() {
     auto& m = f.manager;
     auto& q = f.queue;
     check(a.UnitValue(0) == invalid_value && a.ProjectValue(0) == invalid_value, "missing evaluations");
-    a.units_q8 = {100, 355, 0, 0, 0};
-    a.projects_q8 = {123, 0};
-    a.buildings_q8 = {200, 0, 0};
+    scores(a.unitValues(), {100, 355, 0, 0, 0});
+    scores(a.projectValues(), {123, 0});
+    scores(a.buildingValues(), {200, 0, 0});
     a.plots = {{center, true, true, false, {70, -1}, {}, {75, 150, 0}},
                {{11, 8}, true, false, false, {90, -10}}};
     auto* site = f.map.GetPlot(center);
@@ -4456,10 +4563,10 @@ void threats() {
     check(q.GetSize() == 2, "combat pseudo-yield shortcut");
     m.units[0].noncombat_pseudo_yield = true;
     m.task_bias = 1;
-    a.units_q8[1] = 356;
+    a.unitValues()[1].raw = 356;
     a.UpdateBuildQueueForThreat();
     check(q.GetSize() == 2, "unit replacement needs strictly more than biased current value");
-    a.buildings_q8[0] = 356;
+    a.buildingValues()[0].raw = 356;
     a.UpdateBuildQueueForThreat();
     check(!q.Front(), "building tie at bias threshold clears entire queue");
     q.entries.push_back({project});
@@ -4467,12 +4574,12 @@ void threats() {
     a.setThreatState(GameCore::AI::Control::ControlPriority{-1}, false);
     GameCore::AI::Control::Factory requests;
     auto raw = requests.CreateContract(GameCore::AI::Control::ContractType{0});
-    a.working = raw.As<GameCore::AI::Control::UnitRequestContract>()->Initialize(
+    a.workingContract() = raw.As<GameCore::AI::Control::UnitRequestContract>()->Initialize(
         GameCore::BuildingTypes{building.index}, center, f.game.players[0], none,
         GameCore::AI::Control::ControlPriority{0}, 0, first);
-    a.working->SetPresentValue(FixedPointT<8>::FromRaw(8));
+    a.workingContract()->SetPresentValue(FixedPointT<8>::FromRaw(8));
     a.UpdateBuildQueueForThreat();
-    check(a.working->progress == Progress::cancelled && q.Front(), "war footing cancels but retains queue");
+    check(a.workingContract()->progress == Progress::cancelled && q.Front(), "war footing cancels but retains queue");
     a.setThreatState(GameCore::AI::Control::ControlPriority{3}, true);
     setCityEvent(a, 5, "defend");
     GameCore::Definition::BehaviorTreeCollection rows;
@@ -4508,12 +4615,12 @@ void threats() {
     military.GetAllowedOperationTypes()[0] = 1;
     f.record.name = "Geneva";
     a.CheckForThreat();
-    check(!q.Front() && a.working->progress == Progress::failed && a.trees[5] == none,
+    check(!q.Front() && a.workingContract()->progress == Progress::failed && a.eventTrees()[5] == none,
           "threat clears the queue, major orders stay external");
     f.config.slots[0].level = Simulation::Religion::minor_level;
     f.turns.players[0].major = false;
     a.CheckForThreat();
-    auto* tree = trees.FindById(a.trees[5]);
+    auto* tree = trees.FindById(a.eventTrees()[5]);
     auto* operation = military.GetOperation(0x10000);
     check(tree && operation && tree->GetOperation() == operation && operation->GetTargetPoint() == center &&
           operation->m_rallyPoint == center && tree->m_ownerName == "Defense Geneva" &&
@@ -4522,11 +4629,11 @@ void threats() {
     a.CheckForThreat();
     check(military.GetAllOperations().size() == 1 &&
           !military.StartMilitaryOperation(def.NameHash, center, true), "reuse tree and enforce type quota");
-    const unsigned originalTree = a.trees[5];
+    const unsigned originalTree = a.eventTrees()[5];
     trees.DestroyTree(originalTree, operation->GetControlId());
     check(!trees.FindById(originalTree) && !military.GetOperation(0x10000) && f.control.controllers.empty(),
           "tree destruction retires the attached operation");
-    a.trees[5] = none;
+    a.eventTrees()[5] = none;
     Simulation::Test::DefinitionContext context;
     context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     auto& pseudo = const_cast<GameCore::Definition::PseudoYieldCollection&>(
@@ -4592,14 +4699,14 @@ void threats() {
     check(f.defs.CityValue(known, &player, f.building_defs, f.world.pressure).raw == defense + 9 * 256,
           "the strategic city value includes the original capital premium");
     a.CheckForThreat();
-    check(trees.FindById(a.trees[5])->GetPresentValue().raw == defense,
+    check(trees.FindById(a.eventTrees()[5])->GetPresentValue().raw == defense,
           "defense values observed production, science, culture and loyalty with the production AI bound");
     auto* replacement = military.GetOperation(0x20000);
-    check(replacement && !military.GetOperation(0x10000) && a.trees[5] != originalTree &&
-          replacement->GetTreeManagerId() == a.trees[5], "retirement frees quota and recycles slots");
+    check(replacement && !military.GetOperation(0x10000) && a.eventTrees()[5] != originalTree &&
+          replacement->GetTreeManagerId() == a.eventTrees()[5], "retirement frees quota and recycles slots");
     military.EndOperation(0x10000);
     check(military.GetOperation(0x20000) == replacement, "stale end preserves replacement");
-    trees.DestroyTree(a.trees[5], replacement->GetControlId());
+    trees.DestroyTree(a.eventTrees()[5], replacement->GetControlId());
     check(military.GetAllOperations().size() == 0 && !f.gameplay.calls, "no gameplay draws for defense setup");
     GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
 }
@@ -4617,7 +4724,7 @@ void sites() {
                {{12, 9}, false, true, false, {}, {}, {0, 900, 800}, {50}, true, true, 3}};
     auto* second = f.map.GetPlot(11, 8);
     auto* third = f.map.GetPlot(12, 9);
-    a.best_improvement = 0;
+    a.setBestImprovement(GameCore::ImprovementTypes{0});
     setCityEvent(a, 3, "mine");
     check(a.GetBestImprovementToMake() == 0 && a.GetBestLocationFor(0, 2, false) == second &&
           a.GetBestLocationFor(0, -1, false) == third, "first legal negative and highest unreserved value");
@@ -4669,7 +4776,7 @@ void registration() {
             released = manager.init_state == GameCore::AI::CityManager::Initialization::initializing;
         }
     };
-    f.ai().working.Subscribe(new ObserveRelease(m, initializing));
+    f.ai().workingContract().Subscribe(new ObserveRelease(m, initializing));
     m.yields_calculated = true;
     f.turns.players[0].human = true;
     m.Initialize(control);
@@ -4722,7 +4829,7 @@ void foodCurve() {
           "empty curve preserves every output");
 
     f.turns.players[0].human = true;
-    ai.DoTurnActivate(ai.priority, true, f.gameplay);
+    ai.DoTurnActivate(ai.priority(), true, f.gameplay);
     check(ai.GetNextFoodBoundary(-1, turn, population, loss) && turn == 3 && population == 2 && loss.raw == 896,
           "first activation projects the first population increase using the city growth ceiling");
     check(ai.GetNextFoodBoundary(turn, turn, population, loss) && turn == 9 && population == 3 && loss.raw == 960,
@@ -4730,14 +4837,14 @@ void foodCurve() {
     check(!ai.GetNextFoodBoundary(turn, turn, population, loss) && turn == 9 && population == 3 && loss.raw == 960,
           "unchanged housing penalty adds no boundary and failed lookup preserves outputs");
 
-    ai.m_foodProjectionHorizon = 9;
+    ai.setFoodProjectionHorizon(9);
     ai.CalculateFoodCurve();
     check(ai.GetNextFoodBoundary(0, turn, population, loss) && turn == 3 &&
           !ai.GetNextFoodBoundary(3, turn, population, loss), "projection horizon excludes an exact boundary");
     ai.yields = nullptr;
     sources.housing.coastal_land = false;
     sources.food.other_base_q8 = 3 * 256 + 1;
-    ai.DoTurnActivate(ai.priority, false, f.gameplay);
+    ai.DoTurnActivate(ai.priority(), false, f.gameplay);
     check(ai.GetNextFoodBoundary(-1, turn, population, loss) && turn == 3, "reactivation keeps the prior projection");
     ai.CalculateFoodCurve();
     check(ai.GetNextFoodBoundary(-1, turn, population, loss) && turn == 0 && population == 1 && loss.raw == 128 &&
@@ -5000,18 +5107,18 @@ void activation() {
     check(f.roster.manager.ai_control == &ai && ai.listeners.size() == 1 &&
           ai.update.size() == 1 && ai.finish.size() == 1 && ai.begin.size() == 1 && ai.off_turn.size() == 1,
           "five control registrations on the live roster");
-    a.trees[0] = 12;
-    a.trees[3] = 13;
+    a.eventTrees()[0] = 12;
+    a.eventTrees()[3] = 13;
     m.tree_exists = [](Id tree) { return tree == 13; };
     f.record.turn.power.free_q8 = 255;
     f.record.turn.power.required_q8 = 512;
-    a.units_q8 = {100, 0, 0, 0, 0};
+    scores(a.unitValues(), {100, 0, 0, 0, 0});
     m.DoTurnActivate(2, false, f.gameplay);
     m.DoTurnActivate(3, true, f.gameplay);
     check(f.steps.empty() && !f.queue.Front(), "manager suppresses reactivation and city gates priority");
     f.turns.players[0].human = true;
     a.DoTurnActivate(2, true, f.gameplay);
-    check(a.power_surplus_q8 == -257 && a.trees[0] == none && a.trees[3] == 13 &&
+    check(a.powerSurplus().raw == -257 && a.eventTrees()[0] == none && a.eventTrees()[3] == 13 &&
           f.steps == std::vector{Step::terrain, Step::best_units} && !f.queue.Front(), "human analysis prefix");
     f.turns.players[0].human = false;
     f.steps.clear();
@@ -5024,7 +5131,7 @@ void activation() {
     ai.BeginTurn();
     check(ai.HasOutOfTurnProcessing() && !m.yields_calculated, "begin listener");
     ai.DoTurn(false, f.gameplay);
-    check(m.IsDoneOffTurn() && a.done_off_turn && f.steps.empty(), "off-turn job");
+    check(m.IsDoneOffTurn() && a.doneOffTurn() && f.steps.empty(), "off-turn job");
     ai.DoTurnActivate(true, f.gameplay);
     check(f.queue.Front() && f.queue.Front()->item == unit && f.steps.back() == Step::best_units,
           "registered activation applies ordered checks and production");
@@ -5097,7 +5204,7 @@ struct StrategicLifetimeTest {
 
         f.record.name = "Geneva";
         build.DoFoundCity();
-        const auto id = build.trees[0];
+        const auto id = build.eventTrees()[0];
         auto* tree = trees.FindById(id);
         check(tree && !tree->m_isTemporary && tree->GetTreeName() == "base" && tree->m_ownerName == "City Geneva" &&
               tree->GetRequestPriority() == Control::ControlPriority{2} && f.control.Find(tree->GetControlId()) &&
@@ -5108,7 +5215,7 @@ struct StrategicLifetimeTest {
             [&](unsigned treeId, int) { notices.push_back(treeId); });
         f.control.DoTurnActivate(true, f.gameplay);
         f.control.DoTurn(true, f.gameplay);
-        check(build.trees[0] == id && trees.FindById(id) == tree && tree->GetActionState() == bt::ACTION_STATE::BT_SUCCESS &&
+        check(build.eventTrees()[0] == id && trees.FindById(id) == tree && tree->GetActionState() == bt::ACTION_STATE::BT_SUCCESS &&
               notices == std::vector{id} && !f.gameplay.calls, "control keeps and runs the founding tree once without RNG");
         disconnect();
         trees.Uninitialize();
@@ -5228,9 +5335,9 @@ struct StrategicLifetimeTest {
         build.AddPlayerAgenda(AgendaTypes{-1});
         check(events[0] == "base" && events[1] == "agenda", "manager updates live builds and ignores invalid agenda");
         build.m_yields[1][2] = 7;
-        build.trees[0] = 8;
+        build.eventTrees()[0] = 8;
         build.Initialize(&f.record, true);
-        check(events[1] == "agenda" && build.m_yields[1][2] == 7 && build.trees[0] == UINT32_MAX,
+        check(events[1] == "agenda" && build.m_yields[1][2] == 7 && build.eventTrees()[0] == UINT32_MAX,
               "pre-unserialize resets tree IDs and defers list initialization");
         build.InitializeLists();
         player.difficulty = 2;
@@ -5338,6 +5445,7 @@ struct StrategicLifetimeTest {
 int main() {
     GameCore::AI::StrategicLifetimeTest::cityLists();
     registration();
+    cityBuildArchive();
     jobs();
     plotEvaluations();
     traderValues();
@@ -5372,12 +5480,8 @@ int main() {
     std::cout << "AI city checks passed\n";
 }
 
-// XP2 test 0x1fd1090 CityBuild::GetAutoArchive
 // XP2 test 0x1fd2fb0 CityBuild::Write
 // XP2 test 0x1fd3360 CityBuild::Read
-// XP2 test 0x1fd5c70 CityBuild::CityBuild
-// XP2 test 0x1fd6e80 CityBuild::~CityBuild
-// XP2 test 0x1fd7b60 CityBuild::InitializeArchive
 // XP2 test 0x1fd7ec0 CityBuild::ReconsiderDistrictConstruction
 // XP2 test 0x1fd7f60 CityBuild::ReconsiderWonderConstruction
 // XP2 test 0x1fd8240 CityBuild::InitializePostLoad
@@ -5397,11 +5501,7 @@ int main() {
 // XP2 test 0x1fe0830 CityBuild::DesiresGarrison
 // XP2 test 0x1fe09a0 CityBuild::BestExpectedYieldFor
 // XP2 test 0x1fe0a80 CityBuild::Init
-// XP2 test 0x20ddce0 CityBuild::GetCityPseudoYield
-// XP2 test 0x2b146c0 CityBuild::CacheCityPseudoYield
 
-// XP2 test 0x1fd3bb0 CityEvaluationJob::CityEvaluationJob
-// XP2 test 0x1fe6ae0 CityEvaluationJob::~CityEvaluationJob
 
 // XP2 test 0x1fcf530 CityManager::Write
 // XP2 test 0x1fcf5a0 CityManager::Read

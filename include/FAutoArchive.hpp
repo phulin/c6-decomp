@@ -115,6 +115,12 @@ inline void FAutoArchive::Register(std::string_view key, const void* field) {
 }
 
 template<class T, class Owner>
+FAutoVariable<T, Owner>::FAutoVariable(const char* name, FAutoArchive& archive)
+    : m_owner(&archive) {
+    archive.Register(name, &m_value);
+}
+
+template<class T, class Owner>
 FAutoVariable<T, Owner>::FAutoVariable(const char* name, FAutoArchive& archive, T initial)
     : m_owner(&archive), m_value(std::move(initial)) {
     archive.Register(name, &m_value);

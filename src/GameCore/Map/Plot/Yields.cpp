@@ -3185,7 +3185,7 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
 
     const auto& defs = rates->rules.defs;
     const auto& yields = Definitions::GetYieldDefinitions();
-    const auto* registry = ai ? ai->manager.roster.player.world.cities.grants.game.components : nullptr;
+    const auto* registry = ai ? ai->manager().roster.player.world.cities.grants.game.components : nullptr;
     const auto* eras = registry ? Game::Eras::Get(*registry) : nullptr;
     FixedPointT<8> income;
     const auto increase = [&](FixedPointT<8> delta) { income.SetRaw(add(income.GetRaw(), delta.GetRaw())); };
@@ -3271,7 +3271,7 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
             if (local == invalid) return invalid;
             value.raw = add(value.raw, local.raw);
         } else {
-            const auto& world = ai->manager.roster.player.world.cities;
+            const auto& world = ai->manager().roster.player.world.cities;
             const auto& cities = world.players.at(city.GetOwner());
             const auto& map = rates->rules.map;
             int total = 0;
@@ -3293,7 +3293,7 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
             value = 0;
         } else {
             if (!ai) return invalid;
-            const auto& cities = ai->manager.roster.player.world.cities.players.at(city.GetOwner());
+            const auto& cities = ai->manager().roster.player.world.cities.players.at(city.GetOwner());
             int count = 0;
             for (auto it = cities.Begin(); it != cities.End(); ++it) {
                 const auto& target = it->second;
@@ -3826,7 +3826,7 @@ GameCore::FixedPoint ValueManager::AmenityValue(const GameCore::Player::Instance
     if (happiness == -1) return invalid;
     (void)player.GetEra();
     (void)Definitions::GetEraDefinitions().GetCount();
-    const auto& economic = ai.manager.roster.player.world.cities.grants.economic;
+    const auto& economic = ai.manager().roster.player.world.cities.grants.economic;
     const auto& growth = city.GetGrowth();
     const int amenities = growth.GetAmenities(growth.sources, economic);
     const int surplus = add(amenities, multiply(economic.GetAmenitiesNeeded(city.city.GetPopulation()), -1));
@@ -5192,7 +5192,7 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
 // Linux XP2 RVA 0x21c6b00
 FixedPointT<8> ValueManager::HousingModifierValue(const GameCore::AI::CityBuild & cityAi, const GameCore::City::Growth & cityGrowth, FixedPointT<8> discountRate, int currentPopulation, int housingIncrease, int startTurn, int endTurn) {
     const auto& record = cityAi.city();
-    const auto& economic = cityAi.manager.roster.player.world.cities.grants.economic;
+    const auto& economic = cityAi.manager().roster.player.world.cities.grants.economic;
     const auto* rates = cityAi.yields;
     if (!rates && record.yields) rates = &*record.yields;
     const int food = rates ? rates->rules.defs.types.food : 0;

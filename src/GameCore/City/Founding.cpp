@@ -1555,7 +1555,14 @@ void Placement::Initialize(Instance& city, const Simulation::FoundCity::Paramete
     if (auto* manager = grants.game.players.at(city.GetOwner()).GetCityManager()) {
         auto* build = manager->Create();
         city.SetCityBuildAI(build);
-        if (build) build->Initialize(&city, false);
+        if (build) {
+            try {
+                build->Initialize(&city, false);
+            } catch (...) {
+                manager->Destroy(build);
+                throw;
+            }
+        }
         city.city_build_ai_id = build ? build->GetComponentID().GetID() : Simulation::Initialization::none;
     } else if (create_city_build_ai) {
         const auto component = create_city_build_ai(city, false);
@@ -2411,7 +2418,7 @@ bool Instance::RestoreVisibility() {
 }
 
 void Instance::ReleaseCityBuildAI() {
-    if (m_pCityBuildAI) m_pCityBuildAI->manager.Destroy(m_pCityBuildAI);
+    if (m_pCityBuildAI) m_pCityBuildAI->manager().Destroy(m_pCityBuildAI);
 }
 
 void Instance::RestoreCityBuildAI() {

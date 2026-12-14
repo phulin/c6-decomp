@@ -14,7 +14,8 @@ class FAutoVariable : public FAutoVariableBase {
     FAutoArchive* m_owner = nullptr;
     T m_value{};
 
-    FAutoVariable(const char* name, FAutoArchive& archive, T initial = {});
+    FAutoVariable(const char* name, FAutoArchive& archive);
+    FAutoVariable(const char* name, FAutoArchive& archive, T initial);
     T& edit();
 public:
     FAutoVariable() = default;

@@ -8,9 +8,7 @@ namespace GameCore::AI {
 class CityPlotInfo {
 public:
     CityPlotInfo();
-    // XP2 declaration 0x1ff8e20
     CityPlotInfo(GameCore::AI::CityPlotInfo &&);
-    // XP2 declaration 0x1ffb730
     CityPlotInfo(const GameCore::AI::CityPlotInfo &);
     GameCore::ResourceTypes Resource;  // 0x0
     GameCore::FeatureTypes Feature;  // 0x4

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include "Platform/Job.hpp"
 #include "RecycledIDContainer.hpp"
 #include "FAutoVariable.hpp"
 #include "Types/Vector.hpp"
@@ -45,22 +46,17 @@ struct CityBuild;
 
 // The native evaluation job borrows the city's plot evaluators. A missing
 // vector and a bound empty vector have different completion semantics.
-struct CityEvaluationJob {
-    using Evaluators = std::vector<CityPlotEvaluation>;
+struct CityEvaluationJob : Platform::Job {
+    using Evaluators = CityPlotEvaluation::Evaluators;
+    CityEvaluationJob();
     Evaluators* plots = nullptr;
     bool updated = false;
     void ResetTurn();
     void MarkUpdated();
     [[nodiscard]] bool IsUpdated() const;
-    void Execute(Simulation::AICities::Id worker);
-
-public:
-    // XP2 declaration 0x1fd3bb0
-    static void Construct();
-    // DWARF: void Initialize(Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1, 0> > & evaluations);
-    void Initialize(std::vector<GameCore::AI::CityPlotEvaluation> & evaluations);
-    // XP2 declaration 0x1fe6ae0
-    void Destruct();
+    void Execute(Simulation::AICities::Id worker) override;
+    void Initialize(Evaluators& evaluations);
+    ~CityEvaluationJob() override;
 };
 
 } // namespace GameCore::AI
@@ -230,67 +226,106 @@ enum class Step {
 namespace GameCore::AI {
 
 struct CityBuild {
-    CityManager& manager;
-    GameCore::City::Instance* m_pCity{};  // 0x98
-    FAutoVariable<unsigned int, CityBuild> m_cityId{};
-    FAutoVariable<GameCore::PlayerTypes, CityBuild> m_playerOwner{};
-    FAutoVariable<unsigned int, CityBuild> m_cityAiID{};  // 0x130
-    void BindCity(GameCore::City::Instance&);
-    Simulation::AICities::Int priority = 2;
-    bool done_off_turn = false;
-    FAutoVariable<Control::ControlPriority, CityBuild> m_cityThreat{};
-    FAutoVariable<bool, CityBuild> m_underAttack{};
-    FAutoVariable<int, CityBuild> m_desiredDefenders{}, m_defendersNeeded{};
-    CityBuild(CityManager& owner, GameCore::IDType aiId) : manager(owner) {
-        m_cityAiID.m_value = aiId;
-        m_cityId.m_value = Simulation::AICities::none;
-        m_playerOwner.m_value = GameCore::PlayerTypes{-1};
-        m_cityThreat.m_value = Control::ControlPriority{-1};
-    }
-    void setThreatState(Control::ControlPriority level, bool attack) {
-        m_cityThreat.m_value = level;
-        m_underAttack.m_value = attack;
-    }
-    bool underAttack() const { return m_underAttack.m_value; }
-    Simulation::AICities::Int power_surplus_q8 = 0, default_value_q8 = 0;
-    std::vector<Simulation::AICities::Handle> contracts{};
-    Simulation::AICities::Handle working{};
-    GameCore::Message::Handle received_contract;
-    std::vector<Simulation::AICities::Id> trees = std::vector<Simulation::AICities::Id>(6, Simulation::AICities::none);
-    using EventList = ::Types::Vector<String::Basic, ::Types::LinearAlloc::Default<1, 0>>;
-    FAutoVariable<EventList, CityBuild> m_eventHandles{};  // 0x400
-    EventList& eventHandles() { return m_eventHandles.m_value; }
-    PlotCoord m_bestPlotToClear = PlotCoord::Default();
-    PlotCoord m_bestPlotToBuy = PlotCoord::Default();
-    Simulation::AICities::Int best_improvement = -1;
-    int m_foodProjectionHorizon = 100;  // 0x1fd60df
-    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, CityBuild> m_foodLossTurns{};  // 0x290
-    FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, CityBuild> m_foodLossAmounts{};  // 0x2b8
-    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, CityBuild> m_foodLossPopulations{};  // 0x2e0
-    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, CityBuild> m_unimprovedResources{};  // 0x380
-    FAutoVariable<unsigned int, CityBuild> m_numImprovements{};  // 0x480
-    std::vector<Simulation::AICities::PlotEvaluation> plots{};
-    // Evaluators borrow contiguous rows for the lifetime of a city job.
-    const CityPlanner* m_cityPlanner{};  // 0x210
-    std::vector<CityPlotEvaluation> evaluators{};
-    std::vector<CityPlotReservationInfo> reservations{};
-    std::vector<FixedPointT<8>> district_values{}, building_values{}, improvement_values{}, unit_values{}, project_values{};
-    CityEvaluationJob evaluation{};
     using YieldList = IndexList<FixedPoint, Definition::YieldCollection, &Definitions::GetYieldDefinitions>;
-    FAutoVariable<YieldList, CityBuild> m_currentYields{}, m_currentBaseYields{};
-    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> m_yields[2];  // 0x668
-    std::vector<Simulation::AICities::Int> cached_units_q8{};
-    // The first plot evaluation supplies these arrays. Empty means unavailable.
-    std::vector<Simulation::AICities::Int> units_q8{}, buildings_q8{}, projects_q8{};
-    EfficiencyInfoList m_cityUnitEfficiencies; // 0x260
+    using PseudoYieldList = IndexList<FixedPoint, Definition::PseudoYieldCollection, &Definitions::GetPseudoYieldDefinitions>;
+    template<class T> using List = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
+    using EventList = List<String::Basic>;
+    using IntList = List<int>;
+    using Values = List<FixedPoint>;
+
+    CityBuild();
+    ~CityBuild();
+    FAutoArchiveClassContainer<CityBuild> m_syncArchive{*this, "AI::CityBuild"};
+    City::Instance* m_pCity{};
+    FAutoVariable<unsigned int, CityBuild> m_cityId{"m_cityId", m_syncArchive, UINT32_MAX};
+    FAutoVariable<PlayerTypes, CityBuild> m_playerOwner{"m_playerOwner", m_syncArchive, PlayerTypes{-1}};
+    FAutoVariable<Control::ControlPriority, CityBuild> m_cityThreat{"m_cityThreat", m_syncArchive, Control::ControlPriority{-1}};
+    FAutoVariable<bool, CityBuild> m_underAttack{"m_underAttack", m_syncArchive, false};
+    FAutoVariable<int, CityBuild> m_desiredDefenders{"m_desiredDefenders", m_syncArchive, 0};
+    FAutoVariable<int, CityBuild> m_defendersNeeded{"m_defendersNeeded", m_syncArchive, 0};
+    FAutoVariable<unsigned int, CityBuild> m_cityAiID{"m_cityAiID", m_syncArchive, UINT32_MAX};
+    FAutoVariable<Control::Handle, CityBuild> m_managedWorkingContract{"m_managedWorkingContract", m_syncArchive};
+    FAutoVariable<List<Control::Handle>, CityBuild> m_managedContracts{"m_managedContracts", m_syncArchive};
+    FAutoVariable<Control::ControlPriority, CityBuild> m_priority{"m_priority", m_syncArchive, Control::ControlPriority{2}};
+    FAutoVariable<bool, CityBuild> m_doneOffTurn{"m_doneOffTurn", m_syncArchive, false};
+    Message::Handle m_receivedContractSignal;
+    Message::Handle m_buildingStartedSignal;
+    Message::Handle m_districtStartedSignal;
+    Message::Handle m_tradeRouteStartedCallback;
+    Message::Handle m_tradeRouteEndedCallback;
+    const CityPlanner* m_cityPlanner{};
+    FAutoVariable<PlotCoord, CityBuild> m_bestPlotToClear{"m_bestPlotToClear", m_syncArchive, PlotCoord::Default()};
+    FAutoVariable<PlotCoord, CityBuild> m_bestPlotToBuy{"m_bestPlotToBuy", m_syncArchive, PlotCoord::Default()};
+    FAutoVariable<ImprovementTypes, CityBuild> m_bestImprovementToMake{"m_bestImprovementToMake", m_syncArchive, ImprovementTypes{-1}};
+    EfficiencyInfoList m_cityUnitEfficiencies;
+    FAutoVariable<int, CityBuild> m_foodProjectionHorizon{"m_foodProjectionHorizon", m_syncArchive, 100};
+    FAutoVariable<IntList, CityBuild> m_foodLossTurns{"m_foodLossTurns", m_syncArchive};
+    FAutoVariable<Values, CityBuild> m_foodLossAmounts{"m_foodLossAmounts", m_syncArchive};
+    FAutoVariable<IntList, CityBuild> m_foodLossPopulations{"m_foodLossPopulations", m_syncArchive};
+    FAutoVariable<Trade::City, CityBuild> m_cityTrade{"m_cityTrade", m_syncArchive};
+    FAutoVariable<Values, CityBuild> m_yieldPreferences{"m_yieldPreferences", m_syncArchive};
+    FAutoVariable<IntList, CityBuild> m_unimprovedResources{"m_unimprovedResources", m_syncArchive};
+    FAutoVariable<FixedPoint, CityBuild> m_powerSurplus{"m_powerSurplus", m_syncArchive, FixedPoint{0}};
+    FAutoVariable<FixedPoint, CityBuild> m_defaultBuildPresentValue{"m_defaultBuildPresentValue", m_syncArchive, FixedPoint{0}};
+    FAutoVariable<List<CityPlotReservationInfo>, CityBuild> m_reservations{"m_reservations", m_syncArchive};
+    FAutoVariable<EventList, CityBuild> m_eventHandles{"m_eventHandles", m_syncArchive};
+    FAutoVariable<List<unsigned int>, CityBuild> m_eventTrees{"m_eventTrees", m_syncArchive};
+    FAutoVariable<unsigned int, CityBuild> m_numBuildings{"m_numBuildings", m_syncArchive};
+    FAutoVariable<unsigned int, CityBuild> m_numDistricts{"m_numDistricts", m_syncArchive};
+    FAutoVariable<unsigned int, CityBuild> m_numImprovements{"m_numImprovements", m_syncArchive};
+    CityEvaluationJob evaluation;
+    CityEvaluationJob::Evaluators evaluators;
+    FAutoVariable<Values, CityBuild> m_buildingEvaluations{"m_buildingEvaluations", m_syncArchive};
+    FAutoVariable<Values, CityBuild> m_districtEvaluations{"m_districtEvaluations", m_syncArchive};
+    FAutoVariable<Values, CityBuild> m_improvementEvaluations{"m_improvementEvaluations", m_syncArchive};
+    FAutoVariable<Values, CityBuild> m_unitEvaluations{"m_unitEvaluations", m_syncArchive};
+    FAutoVariable<Values, CityBuild> m_projectEvaluations{"m_projectEvaluations", m_syncArchive};
+    FAutoVariable<Values, CityBuild> m_cachedUnitEvaluations{"m_cachedUnitEvaluations", m_syncArchive};
+    FAutoVariable<YieldList, CityBuild> m_currentYields{"m_currentYields", m_syncArchive};
+    FAutoVariable<YieldList, CityBuild> m_currentBaseYields{"m_currentBaseYields", m_syncArchive};
+    FAutoVariable<PseudoYieldList, CityBuild> m_currentGpps{"m_currentGpps", m_syncArchive};
+    IntList m_yields[2];
+
+private:
+    friend struct CityManager;
+    // Borrow the pool owner even before an archive has supplied a city.
+    CityManager* pool{};
+    void attach(CityManager& owner, IDType id) {
+        pool = &owner;
+        m_cityAiID.edit() = id;
+    }
+public:
+    CityManager& manager() const;
+    std::vector<Simulation::AICities::PlotEvaluation> plots{};
     const Simulation::CityYields* yields = nullptr;
     const Simulation::CityPurchase* purchase = nullptr;
-    // Shared with the host's worker input provider. In collection order.
     std::span<Simulation::WorkerYield> focus{};
     Simulation::AICities::Int food = 0;
 
-    FAutoVariable<Trade::City, CityBuild> m_cityTrade{};  // 0x308
-    void BindTradeCity() { m_cityTrade.m_value.Initialize(&city()); }
+    void BindCity(GameCore::City::Instance&, bool restoring = true);
+    void setThreatState(Control::ControlPriority level, bool attack) {
+        m_cityThreat.edit() = level;
+        m_underAttack.edit() = attack;
+    }
+    bool underAttack() const { return m_underAttack.m_value; }
+    int priority() const { return int(m_priority.m_value); }
+    bool doneOffTurn() const { return m_doneOffTurn.m_value; }
+    void setDoneOffTurn(bool done) { m_doneOffTurn.edit() = done; }
+    EventList& eventHandles() { return m_eventHandles.edit(); }
+    auto& eventTrees() { return m_eventTrees.edit(); }
+    auto& contracts() { return m_managedContracts.edit(); }
+    auto& workingContract() { return m_managedWorkingContract.edit(); }
+    auto& defaultBuildValue() { return m_defaultBuildPresentValue.edit(); }
+    auto& unitValues() { return m_unitEvaluations.edit(); }
+    auto& buildingValues() { return m_buildingEvaluations.edit(); }
+    auto& projectValues() { return m_projectEvaluations.edit(); }
+    const auto& cachedUnits() const { return m_cachedUnitEvaluations.m_value; }
+    const auto& districtValues() const { return m_districtEvaluations.m_value; }
+    const auto& reservations() const { return m_reservations.m_value; }
+    const auto& bestPlotToClear() const { return m_bestPlotToClear.m_value; }
+    FixedPoint powerSurplus() const { return m_powerSurplus.m_value; }
+    void setBestImprovement(ImprovementTypes value) { m_bestImprovementToMake.edit() = value; }
+    void setFoodProjectionHorizon(int turns) { m_foodProjectionHorizon.edit() = turns; }
     GameCore::City::Instance& city() const;
     [[nodiscard]] bool HasAnalyzedSurroundings() const;
     void CalculateYields();
@@ -328,19 +363,13 @@ struct CityBuild {
     void QueueNextBuild();
 
 public:
-    // XP2 declaration 0x1fd1090
     // DWARF: FAutoArchive & GetAutoArchive();
     FAutoArchive & GetAutoArchive();
     // XP2 declaration 0x1fd2fb0
     void Write(Serialization::OStream & stream) const;
     // XP2 declaration 0x1fd3360
     void Read(Serialization::IStream & stream);
-    // XP2 declaration 0x1fd5c70
-    static void Construct();
-    // XP2 declaration 0x1fd6e80
-    void Destruct();
     void Initialize(GameCore::City::Instance * pCity, bool bIsPreUnserialize);
-    // XP2 declaration 0x1fd7b60
     void InitializeArchive();
     void InitializePlotAnalyzers();
     // XP2 declaration 0x1fd7ec0
@@ -395,7 +424,6 @@ public:
     // XP2 declaration 0x1fdf8b0
     void ReleaseReservation(int curHold, GameCore::IDType controller);
     using HashList = ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>;
-    using IntList = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
     void GetBestImprovements(int numBestImprovements, FixedPoint minScore, HashList& buildUnitHash,
         IntList& unitStartingIndex, IntList& locations, HashList& improvementHashes, IntList& scores) const;
     void GetBestQueueItems(unsigned int numItems, FixedPoint minScore, HashList& itemHashes, IntList& scores) const;
@@ -412,13 +440,11 @@ public:
     GameCore::City::Instance * GetCity();
     const GameCore::City::Instance * GetCity() const;
     const GameCore::PlotCoord & GetBestPlotToBuy() const;
-    // XP2 declaration 0x20ddce0
     GameCore::FixedPoint GetCityPseudoYield(GameCore::PseudoYieldTypes yield) const;
     GameCore::FixedPoint GetCityYield(GameCore::YieldTypes yield) const;
     int DefendersNeeded() const;
     int GetCityThreat() const;
     GameCore::FixedPoint GetCityBaseYield(GameCore::YieldTypes yield) const;
-    // XP2 declaration 0x2b146c0
     void CacheCityPseudoYield(GameCore::FixedPoint amount, GameCore::PseudoYieldTypes yield);
 };
 
@@ -534,6 +560,7 @@ struct CityManager {
     std::array<std::function<void()>, 5> disconnect{};
     ~CityManager();
     void Initialize(GameCore::AI::Control::Manager&);
+    CityBuild& allocateBuild();
     CityBuild& state(Simulation::AICities::Id);
     std::vector<CityBuild*> ordered();
     bool StartTurn(Simulation::AICities::Int priority);

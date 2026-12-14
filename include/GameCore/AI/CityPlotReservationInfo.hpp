@@ -14,7 +14,6 @@ public:
     CityPlotReservationInfo(GameCore::AI::CityPlotReservationInfo &&);
     // XP2 declaration 0x1ff8fe0
     GameCore::AI::CityPlotReservationInfo & operator=(const GameCore::AI::CityPlotReservationInfo &);
-    // XP2 declaration 0x1ff9010
     CityPlotReservationInfo(const GameCore::AI::CityPlotReservationInfo &);
     std::uint32_t Controller;  // 0x0
     FixedPointT<8> Value;  // 0x4

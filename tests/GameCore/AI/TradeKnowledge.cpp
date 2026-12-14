@@ -131,7 +131,7 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     rules.players[0].ChangeDestinationYieldPerImprovementAtDestination(2, 1, 256);
     rules.players[0].ChangeYieldPerPathTile(2, 999);
     const auto refresh = [&] {
-        build.done_off_turn = false;
+        build.setDoneOffTurn(false);
         build.DoOffTurn(builds.check_time);
     };
     trade.IncrementTurn(game);
