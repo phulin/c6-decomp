@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::ObjectPairing::EventStream {
 
+// Linux XP2 RVA 0x27c4fe0 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x27c4bc0
@@ -39,9 +40,6 @@ protected:
     static void OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
     // XP2 declaration 0x27c4ef0
     static void Publish(unsigned int hEvent, unsigned int eType, const GameCore::Player::ComponentID & kParent, const GameCore::Player::ComponentID & kChild);
-public:
-    // XP2 declaration 0x27c4fe0
-    Manager();
 };
 
 } // namespace GameCore::Cache::ObjectPairing::EventStream

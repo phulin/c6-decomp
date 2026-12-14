@@ -54,4 +54,3 @@
 // XP2 test 0x2717500 Manager::OnGreatWorkChanged
 // XP2 test 0x2717580 Manager::OnPlayerTurnEnd
 // XP2 test 0x2717590 Manager::PublishDestroy
-// XP2 test 0x2717850 Manager::Manager

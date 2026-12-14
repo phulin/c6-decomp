@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::GameNationalParks::EventStream {
 
+// Linux XP2 RVA 0x2765690 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x2765320
@@ -37,9 +38,6 @@ protected:
     static void OnNationalParksChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27655f0
     static void OnGameNationalParksCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
-public:
-    // XP2 declaration 0x2765690
-    Manager();
 };
 
 } // namespace GameCore::Cache::GameNationalParks::EventStream

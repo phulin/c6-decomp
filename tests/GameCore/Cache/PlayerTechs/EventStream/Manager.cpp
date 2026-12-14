@@ -19,4 +19,3 @@
 // XP2 test 0x27ed5c0 Manager::OnResearchYieldChangedByCity
 // XP2 test 0x27ed610 Manager::OnGoodyHutReward
 // XP2 test 0x27ed650 Manager::PublishUpdate
-// XP2 test 0x27ed730 Manager::Manager

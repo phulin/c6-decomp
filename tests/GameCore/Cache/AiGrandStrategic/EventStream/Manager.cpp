@@ -13,4 +13,3 @@
 // XP2 test 0x2706c60 Manager::OnAiUpdated
 // XP2 test 0x2706c70 Manager::OnPlayerCacheUpdate
 // XP2 test 0x2706c90 Manager::PublishUpdate
-// XP2 test 0x2706d80 Manager::Manager

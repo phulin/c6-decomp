@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream {
 
+// Linux XP2 RVA 0x27db390 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x27db030
@@ -40,8 +41,6 @@ protected:
 public:
     // XP2 declaration 0x27db2b0
     static void PublishGreatPeoplePointsCacheUpdate(unsigned int hEvent, GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x27db390
-    Manager();
 };
 
 } // namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream

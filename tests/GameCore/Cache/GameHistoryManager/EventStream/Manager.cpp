@@ -12,4 +12,3 @@
 // XP2 test 0x275fd30 Manager::Clear
 // XP2 test 0x275fd50 Manager::OnGameHistoryMomentRecorded
 // XP2 test 0x275fdb0 Manager::OnGameHistoryCacheUpdate
-// XP2 test 0x275fed0 Manager::Manager

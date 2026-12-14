@@ -384,19 +384,4 @@ void Manager::PublishUpdate(unsigned int hEvent, GameCore::PlayerTypes ePlayer) 
     xp2::unimplemented(0x27e8d50);
 }
 
-// XP2 pending 0x27e8e30
-Manager::Manager() {
-    /* XP2 assembly
-    0x27e8e30: push   rbx
-    0x27e8e31: mov    rbx,rdi
-    0x27e8e34: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x27e8e39: mov    rax,QWORD PTR [rip+0x1333bc8]        # 3b1ca08 <vtable for GameCore::Cache::PlayerResources::EventStream::Manager+0x64788>
-    0x27e8e40: add    rax,0x10
-    0x27e8e44: mov    QWORD PTR [rbx],rax
-    0x27e8e47: pop    rbx
-    0x27e8e48: ret
-    */
-    xp2::unimplemented(0x27e8e30);
-}
-
 } // namespace GameCore::Cache::PlayerResources::EventStream

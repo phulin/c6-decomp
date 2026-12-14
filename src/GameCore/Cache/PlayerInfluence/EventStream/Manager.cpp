@@ -452,19 +452,4 @@ void Manager::PublishInfluenceCacheUpdate(unsigned int hEvent, GameCore::PlayerT
     xp2::unimplemented(0x27e0870);
 }
 
-// XP2 pending 0x27e0950
-Manager::Manager() {
-    /* XP2 assembly
-    0x27e0950: push   rbx
-    0x27e0951: mov    rbx,rdi
-    0x27e0954: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x27e0959: mov    rax,QWORD PTR [rip+0x13396d0]        # 3b1a030 <vtable for GameCore::Cache::PlayerInfluence::EventStream::Manager+0x61e70>
-    0x27e0960: add    rax,0x10
-    0x27e0964: mov    QWORD PTR [rbx],rax
-    0x27e0967: pop    rbx
-    0x27e0968: ret
-    */
-    xp2::unimplemented(0x27e0950);
-}
-
 } // namespace GameCore::Cache::PlayerInfluence::EventStream

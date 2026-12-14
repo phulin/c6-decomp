@@ -12,4 +12,3 @@
 // XP2 test 0x276b500 Manager::Clear
 // XP2 test 0x276b510 Manager::OnPlayerChanged
 // XP2 test 0x276b570 Manager::OnCacheUpdate
-// XP2 test 0x276b610 Manager::Manager

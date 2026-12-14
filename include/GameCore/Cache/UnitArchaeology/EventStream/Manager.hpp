@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::UnitArchaeology::EventStream {
 
+// Linux XP2 RVA 0x27fd200 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x27fce50
@@ -39,9 +40,6 @@ protected:
     static void OnUnitArchaeologyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27fd160
     static void OnUnitArchaeologyCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
-public:
-    // XP2 declaration 0x27fd200
-    Manager();
 };
 
 } // namespace GameCore::Cache::UnitArchaeology::EventStream

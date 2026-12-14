@@ -15,4 +15,3 @@
 // XP2 test 0x2748ae0 Manager::OnImprovementVisibilityChanged
 // XP2 test 0x2748b10 Manager::OnCorporationNameChanged
 // XP2 test 0x2748b40 Manager::PublishUpdate
-// XP2 test 0x2748c10 Manager::Manager

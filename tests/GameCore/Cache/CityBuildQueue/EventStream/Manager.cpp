@@ -13,4 +13,3 @@
 // XP2 test 0x270c470 Manager::OnBuildQueueChanged
 // XP2 test 0x270c480 Manager::OnCityBuildQueueCacheUpdate
 // XP2 test 0x270c4a0 Manager::PublishUpdate
-// XP2 test 0x270c580 Manager::Manager

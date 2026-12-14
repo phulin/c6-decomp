@@ -13,4 +13,3 @@
 // XP2 test 0x27fb510 Manager::PublishUpdate
 // XP2 test 0x27fb570 Manager::OnUnitAbilityChanged
 // XP2 test 0x27fb580 Manager::OnUnitAbilityCacheUpdate
-// XP2 test 0x27fb620 Manager::Manager

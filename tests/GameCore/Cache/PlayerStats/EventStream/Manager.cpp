@@ -16,4 +16,3 @@
 // XP2 test 0x27eacc0 Manager::OnStatsChangedByCity
 // XP2 test 0x27eace0 Manager::OnStatsChangedByUnit
 // XP2 test 0x27ead40 Manager::PublishStatsCacheUpdate
-// XP2 test 0x27eae20 Manager::Manager

@@ -17,4 +17,3 @@
 // XP2 test 0x27f1980 Manager::OnTreasuryChangedByCity
 // XP2 test 0x27f19e0 Manager::OnGoodyHutReward
 // XP2 test 0x27f1a20 Manager::PublishUpdate
-// XP2 test 0x27f1b00 Manager::Manager

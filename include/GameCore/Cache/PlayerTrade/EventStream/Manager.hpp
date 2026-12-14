@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::PlayerTrade::EventStream {
 
+// Linux XP2 RVA 0x27ef430 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x27ef020
@@ -40,8 +41,6 @@ protected:
 public:
     // XP2 declaration 0x27ef350
     static void PublishTradeCacheUpdate(unsigned int hEvent, GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x27ef430
-    Manager();
 };
 
 } // namespace GameCore::Cache::PlayerTrade::EventStream

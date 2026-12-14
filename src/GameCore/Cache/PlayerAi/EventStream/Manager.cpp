@@ -371,19 +371,4 @@ void Manager::OnAiAdvisorCacheUpdate(const GameCore::Events::CacheEventData & kE
     xp2::unimplemented(0x27c6ad0);
 }
 
-// XP2 pending 0x27c6b70
-Manager::Manager() {
-    /* XP2 assembly
-    0x27c6b70: push   rbx
-    0x27c6b71: mov    rbx,rdi
-    0x27c6b74: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x27c6b79: mov    rax,QWORD PTR [rip+0x134c120]        # 3b12ca0 <vtable for GameCore::Cache::PlayerAi::EventStream::Manager+0x5ade0>
-    0x27c6b80: add    rax,0x10
-    0x27c6b84: mov    QWORD PTR [rbx],rax
-    0x27c6b87: pop    rbx
-    0x27c6b88: ret
-    */
-    xp2::unimplemented(0x27c6b70);
-}
-
 } // namespace GameCore::Cache::PlayerAi::EventStream

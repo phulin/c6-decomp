@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::PlayerAi::EventStream {
 
+// Linux XP2 RVA 0x27c6b70 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x27c66a0
@@ -39,9 +40,6 @@ protected:
     static void OnAiAdvisorUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27c6ad0
     static void OnAiAdvisorCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
-public:
-    // XP2 declaration 0x27c6b70
-    Manager();
 };
 
 } // namespace GameCore::Cache::PlayerAi::EventStream

@@ -17,4 +17,3 @@
 // XP2 test 0x27e63d0 Manager::OnFaithChangedByCity
 // XP2 test 0x27e6420 Manager::OnGoodyHutReward
 // XP2 test 0x27e6460 Manager::PublishReligionCacheUpdate
-// XP2 test 0x27e6550 Manager::Manager

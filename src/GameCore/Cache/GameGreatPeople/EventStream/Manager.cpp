@@ -263,19 +263,4 @@ void Manager::OnGameGreatPeopleCacheUpdate(const GameCore::Events::CacheEventDat
     xp2::unimplemented(0x27593c0);
 }
 
-// XP2 pending 0x2759460
-Manager::Manager() {
-    /* XP2 assembly
-    0x2759460: push   rbx
-    0x2759461: mov    rbx,rdi
-    0x2759464: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x2759469: mov    rax,QWORD PTR [rip+0x13b0ec8]        # 3b0a338 <vtable for GameCore::Cache::GameGreatPeople::EventStream::Manager+0x54788>
-    0x2759470: add    rax,0x10
-    0x2759474: mov    QWORD PTR [rbx],rax
-    0x2759477: pop    rbx
-    0x2759478: ret
-    */
-    xp2::unimplemented(0x2759460);
-}
-
 } // namespace GameCore::Cache::GameGreatPeople::EventStream

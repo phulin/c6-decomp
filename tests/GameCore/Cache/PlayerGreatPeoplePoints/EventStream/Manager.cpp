@@ -13,4 +13,3 @@
 // XP2 test 0x27db280 Manager::OnGreatPeoplePointsChanged
 // XP2 test 0x27db290 Manager::OnPlayerGreatPeoplePointsCacheUpdate
 // XP2 test 0x27db2b0 Manager::PublishGreatPeoplePointsCacheUpdate
-// XP2 test 0x27db390 Manager::Manager

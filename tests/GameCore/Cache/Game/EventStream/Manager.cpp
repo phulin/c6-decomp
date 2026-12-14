@@ -15,4 +15,3 @@
 // XP2 test 0x274f300 Manager::OnGameCacheUpdate
 // XP2 test 0x274f310 Manager::OnGamePauseChanged
 // XP2 test 0x274f380 Manager::OnGamePropertyChanged
-// XP2 test 0x274f4e0 Manager::Manager

@@ -482,19 +482,4 @@ void Manager::PublishReactorUpdate(unsigned int hEvent, int iPlotID) {
     xp2::unimplemented(0x27532e0);
 }
 
-// XP2 pending 0x2753430
-Manager::Manager() {
-    /* XP2 assembly
-    0x2753430: push   rbx
-    0x2753431: mov    rbx,rdi
-    0x2753434: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x2753439: mov    rax,QWORD PTR [rip+0x13c61a8]        # 3b195e8 <vtable for GameCore::Cache::Game::Fallout::EventStream::Manager+0x63ae8>
-    0x2753440: add    rax,0x10
-    0x2753444: mov    QWORD PTR [rbx],rax
-    0x2753447: pop    rbx
-    0x2753448: ret
-    */
-    xp2::unimplemented(0x2753430);
-}
-
 } // namespace GameCore::Cache::Game::Fallout::EventStream

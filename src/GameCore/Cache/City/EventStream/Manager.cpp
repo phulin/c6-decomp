@@ -1964,19 +1964,4 @@ void Manager::PublishDestroy(unsigned int hEvent, const GameCore::Player::Compon
     xp2::unimplemented(0x2717590);
 }
 
-// XP2 pending 0x2717850
-Manager::Manager() {
-    /* XP2 assembly
-    0x2717850: push   rbx
-    0x2717851: mov    rbx,rdi
-    0x2717854: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x2717859: mov    rax,QWORD PTR [rip+0x13efd00]        # 3b07560 <vtable for GameCore::Cache::City::EventStream::Manager+0x52b10>
-    0x2717860: add    rax,0x10
-    0x2717864: mov    QWORD PTR [rbx],rax
-    0x2717867: pop    rbx
-    0x2717868: ret
-    */
-    xp2::unimplemented(0x2717850);
-}
-
 } // namespace GameCore::Cache::City::EventStream

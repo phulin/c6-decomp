@@ -13,4 +13,3 @@
 // XP2 test 0x27ef320 Manager::OnTradeChanged
 // XP2 test 0x27ef330 Manager::OnPlayerTradeCacheUpdate
 // XP2 test 0x27ef350 Manager::PublishTradeCacheUpdate
-// XP2 test 0x27ef430 Manager::Manager

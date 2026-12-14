@@ -357,19 +357,4 @@ void Manager::OnGameHistoryCacheUpdate(const GameCore::Events::CacheEventData & 
     xp2::unimplemented(0x275fdb0);
 }
 
-// XP2 pending 0x275fed0
-Manager::Manager() {
-    /* XP2 assembly
-    0x275fed0: push   rbx
-    0x275fed1: mov    rbx,rdi
-    0x275fed4: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x275fed9: mov    rax,QWORD PTR [rip+0x13be908]        # 3b1e7e8 <vtable for GameCore::Cache::GameHistoryManager::EventStream::Manager+0x68b78>
-    0x275fee0: add    rax,0x10
-    0x275fee4: mov    QWORD PTR [rbx],rax
-    0x275fee7: pop    rbx
-    0x275fee8: ret
-    */
-    xp2::unimplemented(0x275fed0);
-}
-
 } // namespace GameCore::Cache::GameHistoryManager::EventStream

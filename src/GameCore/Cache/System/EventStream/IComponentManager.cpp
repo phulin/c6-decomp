@@ -2,17 +2,6 @@
 
 namespace GameCore::Cache::System::EventStream {
 
-// XP2 pending 0x2707100
-IComponentManager::IComponentManager() {
-    /* XP2 assembly
-    0x2707100: mov    rax,QWORD PTR [rip+0x140c989]        # 3b13a90 <vtable for GameCore::Cache::System::EventStream::IComponentManager+0x5b518>
-    0x2707107: add    rax,0x10
-    0x270710b: mov    QWORD PTR [rdi],rax
-    0x270710e: ret
-    */
-    xp2::unimplemented(0x2707100);
-}
-
 // XP2 pending 0x27f8e50
 const char * IComponentManager::GetName() const {
     /* XP2 assembly

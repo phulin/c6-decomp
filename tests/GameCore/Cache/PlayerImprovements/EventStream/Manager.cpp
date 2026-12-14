@@ -14,4 +14,3 @@
 // XP2 test 0x27dcdc0 Manager::OnCacheUpdate
 // XP2 test 0x27dcde0 Manager::OnImprovementAddedToMap
 // XP2 test 0x27dcdf0 Manager::PublishUpdate
-// XP2 test 0x27dced0 Manager::Manager

@@ -17,4 +17,3 @@
 // XP2 test 0x274d560 Manager::PlayerEraTransitionBegins
 // XP2 test 0x274d5c0 Manager::OnTurnBegin
 // XP2 test 0x274d620 Manager::OnPlayerDarkAgeChanged
-// XP2 test 0x274d700 Manager::Manager

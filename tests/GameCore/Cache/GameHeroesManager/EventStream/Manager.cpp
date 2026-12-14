@@ -14,4 +14,3 @@
 // XP2 test 0x275c5a0 Manager::OnGameHeroesManagerCacheUpdate
 // XP2 test 0x275c5c0 Manager::OnHeroUnitCreated
 // XP2 test 0x275c620 Manager::OnPlayerCanConstructChanged
-// XP2 test 0x275c700 Manager::Manager

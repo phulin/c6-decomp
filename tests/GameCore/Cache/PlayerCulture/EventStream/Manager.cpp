@@ -19,4 +19,3 @@
 // XP2 test 0x27cc680 Manager::OnCultureUpdated
 // XP2 test 0x27cc690 Manager::OnCultureChangedByCity
 // XP2 test 0x27cc6e0 Manager::PublishUpdate
-// XP2 test 0x27cc7d0 Manager::Manager

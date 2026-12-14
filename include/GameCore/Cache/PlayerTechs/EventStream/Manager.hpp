@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::PlayerTechs::EventStream {
 
+// Linux XP2 RVA 0x27ed730 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x27ecd90
@@ -58,8 +59,6 @@ protected:
 public:
     // XP2 declaration 0x27ed650
     static void PublishUpdate(unsigned int hEvent, GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x27ed730
-    Manager();
 };
 
 } // namespace GameCore::Cache::PlayerTechs::EventStream

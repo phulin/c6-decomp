@@ -12,4 +12,3 @@
 // XP2 test 0x2759350 Manager::Clear
 // XP2 test 0x2759360 Manager::OnGreatPeopleTimelineChanged
 // XP2 test 0x27593c0 Manager::OnGameGreatPeopleCacheUpdate
-// XP2 test 0x2759460 Manager::Manager

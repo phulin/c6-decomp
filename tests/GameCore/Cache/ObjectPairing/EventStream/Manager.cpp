@@ -13,4 +13,3 @@
 // XP2 test 0x27c4e20 Manager::OnObjectPairingEvent
 // XP2 test 0x27c4ed0 Manager::OnCacheUpdate
 // XP2 test 0x27c4ef0 Manager::Publish
-// XP2 test 0x27c4fe0 Manager::Manager

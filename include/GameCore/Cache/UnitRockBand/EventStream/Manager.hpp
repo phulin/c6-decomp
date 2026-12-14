@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::UnitRockBand::EventStream {
 
+// Linux XP2 RVA 0x28085a0 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x28081c0
@@ -39,9 +40,6 @@ protected:
     static void OnUnitRockBandChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x2808500
     static void OnUnitRockBandCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
-public:
-    // XP2 declaration 0x28085a0
-    Manager();
 };
 
 } // namespace GameCore::Cache::UnitRockBand::EventStream

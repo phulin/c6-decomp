@@ -18,4 +18,3 @@
 // XP2 test 0x2753270 Manager::OnReactorCacheUpdate
 // XP2 test 0x2753290 Manager::PublishFalloutUpdate
 // XP2 test 0x27532e0 Manager::PublishReactorUpdate
-// XP2 test 0x2753430 Manager::Manager

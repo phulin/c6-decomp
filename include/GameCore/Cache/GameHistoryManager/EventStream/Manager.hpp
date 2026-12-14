@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::GameHistoryManager::EventStream {
 
+// Linux XP2 RVA 0x275fed0 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x275f9b0
@@ -37,9 +38,6 @@ protected:
     static void OnGameHistoryMomentRecorded(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x275fdb0
     static void OnGameHistoryCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
-public:
-    // XP2 declaration 0x275fed0
-    Manager();
 };
 
 } // namespace GameCore::Cache::GameHistoryManager::EventStream

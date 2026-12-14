@@ -280,19 +280,4 @@ void Manager::OnGameNationalParksCacheUpdate(const GameCore::Events::CacheEventD
     xp2::unimplemented(0x27655f0);
 }
 
-// XP2 pending 0x2765690
-Manager::Manager() {
-    /* XP2 assembly
-    0x2765690: push   rbx
-    0x2765691: mov    rbx,rdi
-    0x2765694: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x2765699: mov    rax,QWORD PTR [rip+0x13b76a8]        # 3b1cd48 <vtable for GameCore::Cache::GameNationalParks::EventStream::Manager+0x67008>
-    0x27656a0: add    rax,0x10
-    0x27656a4: mov    QWORD PTR [rbx],rax
-    0x27656a7: pop    rbx
-    0x27656a8: ret
-    */
-    xp2::unimplemented(0x2765690);
-}
-
 } // namespace GameCore::Cache::GameNationalParks::EventStream

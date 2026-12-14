@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::CityBuildings::EventStream {
 
+// Linux XP2 RVA 0x270ed40 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x270e570
@@ -49,9 +50,6 @@ protected:
     // XP2 declaration 0x270eb90
     // DWARF: static void OnPolicyChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
     static void OnPolicyChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
-public:
-    // XP2 declaration 0x270ed40
-    Manager();
 };
 
 } // namespace GameCore::Cache::CityBuildings::EventStream

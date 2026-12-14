@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::GameEras::EventStream {
 
+// Linux XP2 RVA 0x274d700 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x274d0d0
@@ -52,9 +53,6 @@ protected:
     // XP2 declaration 0x274d620
     // DWARF: static void OnPlayerDarkAgeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
     static void OnPlayerDarkAgeChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
-public:
-    // XP2 declaration 0x274d700
-    Manager();
 };
 
 } // namespace GameCore::Cache::GameEras::EventStream

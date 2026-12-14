@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::Map::EventStream {
 
+// Linux XP2 RVA 0x27bd630 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x27bbdd0
@@ -121,8 +122,6 @@ public:
     static void PublishAdjacentMapPlotImprovementYieldCacheUpdate(unsigned int hEvent, const GameCore::PlotCoord & kLocation);
     // XP2 declaration 0x27bd370
     static void PublishVisibilityCacheUpdate(unsigned int hEvent, GameCore::Cache::Map::EventStream::Command eCommand, const GameCore::PlotCoord & kLocation, GameCore::PlayerTypes ePlayer, GameCore::VisibilityLayerTypes eLayer);
-    // XP2 declaration 0x27bd630
-    Manager();
 };
 
 } // namespace GameCore::Cache::Map::EventStream

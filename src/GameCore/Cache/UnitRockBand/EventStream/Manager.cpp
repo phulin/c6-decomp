@@ -316,19 +316,4 @@ void Manager::OnUnitRockBandCacheUpdate(const GameCore::Events::CacheEventData &
     xp2::unimplemented(0x2808500);
 }
 
-// XP2 pending 0x28085a0
-Manager::Manager() {
-    /* XP2 assembly
-    0x28085a0: push   rbx
-    0x28085a1: mov    rbx,rdi
-    0x28085a4: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x28085a9: mov    rax,QWORD PTR [rip+0x1318af0]        # 3b210a0 <vtable for GameCore::Cache::UnitRockBand::EventStream::Manager+0x68900>
-    0x28085b0: add    rax,0x10
-    0x28085b4: mov    QWORD PTR [rbx],rax
-    0x28085b7: pop    rbx
-    0x28085b8: ret
-    */
-    xp2::unimplemented(0x28085a0);
-}
-
 } // namespace GameCore::Cache::UnitRockBand::EventStream

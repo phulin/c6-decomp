@@ -42,4 +42,3 @@
 // XP2 test 0x27bd050 Manager::PublishMapPlotImprovementYieldCacheUpdate
 // XP2 test 0x27bd2c0 Manager::PublishAdjacentMapPlotImprovementYieldCacheUpdate
 // XP2 test 0x27bd370 Manager::PublishVisibilityCacheUpdate
-// XP2 test 0x27bd630 Manager::Manager

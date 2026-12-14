@@ -304,19 +304,4 @@ void Manager::OnUnitArchaeologyCacheUpdate(const GameCore::Events::CacheEventDat
     xp2::unimplemented(0x27fd160);
 }
 
-// XP2 pending 0x27fd200
-Manager::Manager() {
-    /* XP2 assembly
-    0x27fd200: push   rbx
-    0x27fd201: mov    rbx,rdi
-    0x27fd204: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x27fd209: mov    rax,QWORD PTR [rip+0x1317a08]        # 3b14c18 <vtable for GameCore::Cache::UnitArchaeology::EventStream::Manager+0x5c5f8>
-    0x27fd210: add    rax,0x10
-    0x27fd214: mov    QWORD PTR [rbx],rax
-    0x27fd217: pop    rbx
-    0x27fd218: ret
-    */
-    xp2::unimplemented(0x27fd200);
-}
-
 } // namespace GameCore::Cache::UnitArchaeology::EventStream

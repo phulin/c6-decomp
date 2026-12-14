@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::Unit::EventStream {
 
+// Linux XP2 RVA 0x27ffa70 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x27fe7d0
@@ -86,8 +87,6 @@ public:
     static void PublishCreate(unsigned int hEvent, const GameCore::Player::ComponentID & kID, unsigned int uiMapLayer);
     // XP2 declaration 0x27ff990
     static void PublishDestroy(unsigned int hEvent, const GameCore::Player::ComponentID & kID);
-    // XP2 declaration 0x27ffa70
-    Manager();
 };
 
 } // namespace GameCore::Cache::Unit::EventStream

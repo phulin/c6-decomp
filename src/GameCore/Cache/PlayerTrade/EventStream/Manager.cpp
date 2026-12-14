@@ -320,19 +320,4 @@ void Manager::PublishTradeCacheUpdate(unsigned int hEvent, GameCore::PlayerTypes
     xp2::unimplemented(0x27ef350);
 }
 
-// XP2 pending 0x27ef430
-Manager::Manager() {
-    /* XP2 assembly
-    0x27ef430: push   rbx
-    0x27ef431: mov    rbx,rdi
-    0x27ef434: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x27ef439: mov    rax,QWORD PTR [rip+0x1331458]        # 3b20898 <vtable for GameCore::Cache::PlayerTrade::EventStream::Manager+0x684f8>
-    0x27ef440: add    rax,0x10
-    0x27ef444: mov    QWORD PTR [rbx],rax
-    0x27ef447: pop    rbx
-    0x27ef448: ret
-    */
-    xp2::unimplemented(0x27ef430);
-}
-
 } // namespace GameCore::Cache::PlayerTrade::EventStream

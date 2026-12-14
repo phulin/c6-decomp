@@ -1048,19 +1048,4 @@ void Manager::PublishInitializationCacheUpdate(unsigned int hEvent, GameCore::Pl
     xp2::unimplemented(0x27d2b50);
 }
 
-// XP2 pending 0x27d2d30
-Manager::Manager() {
-    /* XP2 assembly
-    0x27d2d30: push   rbx
-    0x27d2d31: mov    rbx,rdi
-    0x27d2d34: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x27d2d39: mov    rax,QWORD PTR [rip+0x134e0a0]        # 3b20de0 <vtable for GameCore::Cache::Player::EventStream::Manager+0x68e00>
-    0x27d2d40: add    rax,0x10
-    0x27d2d44: mov    QWORD PTR [rbx],rax
-    0x27d2d47: pop    rbx
-    0x27d2d48: ret
-    */
-    xp2::unimplemented(0x27d2d30);
-}
-
 } // namespace GameCore::Cache::Player::EventStream

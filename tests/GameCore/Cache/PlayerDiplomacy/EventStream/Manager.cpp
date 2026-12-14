@@ -17,4 +17,3 @@
 // XP2 test 0x27cf960 Manager::OnAllPlayerDiplomacyChanged
 // XP2 test 0x27cf9c0 Manager::PublishUpdate
 // XP2 test 0x27cfa50 Manager::OnDiplomacySessionUpdated
-// XP2 test 0x27cfb20 Manager::Manager

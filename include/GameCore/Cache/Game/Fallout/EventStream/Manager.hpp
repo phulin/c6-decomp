@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::Game::Fallout::EventStream {
 
+// Linux XP2 RVA 0x2753430 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x2752e20
@@ -51,8 +52,6 @@ public:
     static void PublishFalloutUpdate(unsigned int hEvent, int iPlotID, int iFalloutTurnsRemaining, bool bPreventWork);
     // XP2 declaration 0x27532e0
     static void PublishReactorUpdate(unsigned int hEvent, int iPlotID);
-    // XP2 declaration 0x2753430
-    Manager();
 };
 
 } // namespace GameCore::Cache::Game::Fallout::EventStream

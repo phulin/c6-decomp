@@ -18,4 +18,3 @@
 // XP2 test 0x27261d0 Manager::OnDistrictCombatChanged
 // XP2 test 0x2726200 Manager::OnSiegeStatusChanged
 // XP2 test 0x2726260 Manager::OnObjectPairingChanged
-// XP2 test 0x2726440 Manager::Manager

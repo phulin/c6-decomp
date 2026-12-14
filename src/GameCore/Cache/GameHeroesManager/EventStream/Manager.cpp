@@ -362,19 +362,4 @@ void Manager::OnPlayerCanConstructChanged(unsigned int hEvent, const GameCore::E
     xp2::unimplemented(0x275c620);
 }
 
-// XP2 pending 0x275c700
-Manager::Manager() {
-    /* XP2 assembly
-    0x275c700: push   rbx
-    0x275c701: mov    rbx,rdi
-    0x275c704: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x275c709: mov    rax,QWORD PTR [rip+0x13bd660]        # 3b19d70 <vtable for GameCore::Cache::GameHeroesManager::EventStream::Manager+0x64160>
-    0x275c710: add    rax,0x10
-    0x275c714: mov    QWORD PTR [rbx],rax
-    0x275c717: pop    rbx
-    0x275c718: ret
-    */
-    xp2::unimplemented(0x275c700);
-}
-
 } // namespace GameCore::Cache::GameHeroesManager::EventStream

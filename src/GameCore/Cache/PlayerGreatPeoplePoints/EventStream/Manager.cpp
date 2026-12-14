@@ -282,19 +282,4 @@ void Manager::PublishGreatPeoplePointsCacheUpdate(unsigned int hEvent, GameCore:
     xp2::unimplemented(0x27db2b0);
 }
 
-// XP2 pending 0x27db390
-Manager::Manager() {
-    /* XP2 assembly
-    0x27db390: push   rbx
-    0x27db391: mov    rbx,rdi
-    0x27db394: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x27db399: mov    rax,QWORD PTR [rip+0x132a838]        # 3b05bd8 <vtable for GameCore::Cache::PlayerGreatPeoplePoints::EventStream::Manager+0x4db38>
-    0x27db3a0: add    rax,0x10
-    0x27db3a4: mov    QWORD PTR [rbx],rax
-    0x27db3a7: pop    rbx
-    0x27db3a8: ret
-    */
-    xp2::unimplemented(0x27db390);
-}
-
 } // namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream

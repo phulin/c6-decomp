@@ -16,4 +16,3 @@
 // XP2 test 0x27e0810 Manager::OnDiplomacyPairUpdated
 // XP2 test 0x27e0830 Manager::OnInfluenceChangedByCity
 // XP2 test 0x27e0870 Manager::PublishInfluenceCacheUpdate
-// XP2 test 0x27e0950 Manager::Manager

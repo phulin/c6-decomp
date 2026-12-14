@@ -1022,19 +1022,4 @@ void Manager::OnOneOff(unsigned int hEvent, const GameCore::Events::EventData1 *
     xp2::unimplemented(0x273da20);
 }
 
-// XP2 pending 0x273dd50
-Manager::Manager() {
-    /* XP2 assembly
-    0x273dd50: push   rbx
-    0x273dd51: mov    rbx,rdi
-    0x273dd54: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x273dd59: mov    rax,QWORD PTR [rip+0x13c8a38]        # 3b06798 <vtable for GameCore::Cache::Game::Climate::EventStream::Manager+0x50e18>
-    0x273dd60: add    rax,0x10
-    0x273dd64: mov    QWORD PTR [rbx],rax
-    0x273dd67: pop    rbx
-    0x273dd68: ret
-    */
-    xp2::unimplemented(0x273dd50);
-}
-
 } // namespace GameCore::Cache::Game::Climate::EventStream

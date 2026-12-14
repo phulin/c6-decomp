@@ -13,4 +13,3 @@
 // XP2 test 0x28019b0 Manager::PublishUpdate
 // XP2 test 0x2801a10 Manager::OnUnitExperienceChanged
 // XP2 test 0x2801a20 Manager::OnUnitExperienceCacheUpdate
-// XP2 test 0x2801ac0 Manager::Manager

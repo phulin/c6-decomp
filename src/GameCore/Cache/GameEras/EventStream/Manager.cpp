@@ -513,19 +513,4 @@ void Manager::OnPlayerDarkAgeChanged(unsigned int hEvent, const GameCore::Events
     xp2::unimplemented(0x274d620);
 }
 
-// XP2 pending 0x274d700
-Manager::Manager() {
-    /* XP2 assembly
-    0x274d700: push   rbx
-    0x274d701: mov    rbx,rdi
-    0x274d704: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x274d709: mov    rax,QWORD PTR [rip+0x13bb9f8]        # 3b09108 <vtable for GameCore::Cache::GameEras::EventStream::Manager+0x536c8>
-    0x274d710: add    rax,0x10
-    0x274d714: mov    QWORD PTR [rbx],rax
-    0x274d717: pop    rbx
-    0x274d718: ret
-    */
-    xp2::unimplemented(0x274d700);
-}
-
 } // namespace GameCore::Cache::GameEras::EventStream

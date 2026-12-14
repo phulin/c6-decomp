@@ -12,4 +12,3 @@
 // XP2 test 0x27dec20 Manager::Clear
 // XP2 test 0x27dec30 Manager::OnPlayerTurnActivated
 // XP2 test 0x27dec90 Manager::OnPlayerInfluenceMapCacheUpdate
-// XP2 test 0x27ded30 Manager::Manager

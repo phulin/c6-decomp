@@ -302,19 +302,4 @@ void Manager::OnUnitAbilityCacheUpdate(const GameCore::Events::CacheEventData & 
     xp2::unimplemented(0x27fb580);
 }
 
-// XP2 pending 0x27fb620
-Manager::Manager() {
-    /* XP2 assembly
-    0x27fb620: push   rbx
-    0x27fb621: mov    rbx,rdi
-    0x27fb624: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x27fb629: mov    rax,QWORD PTR [rip+0x130d150]        # 3b08780 <vtable for GameCore::Cache::UnitAbility::EventStream::Manager+0x501c0>
-    0x27fb630: add    rax,0x10
-    0x27fb634: mov    QWORD PTR [rbx],rax
-    0x27fb637: pop    rbx
-    0x27fb638: ret
-    */
-    xp2::unimplemented(0x27fb620);
-}
-
 } // namespace GameCore::Cache::UnitAbility::EventStream

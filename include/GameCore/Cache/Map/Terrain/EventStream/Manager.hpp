@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::Map::Terrain::EventStream {
 
+// Linux XP2 RVA 0x2815c10 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x2815770
@@ -43,8 +44,6 @@ protected:
 public:
     // XP2 declaration 0x2815b10
     static void PublishMapPlotCacheUpdate(unsigned int hEvent, GameCore::Cache::Map::Terrain::EventStream::Command eCommand, const GameCore::PlotCoord & kLocation);
-    // XP2 declaration 0x2815c10
-    Manager();
 };
 
 } // namespace GameCore::Cache::Map::Terrain::EventStream

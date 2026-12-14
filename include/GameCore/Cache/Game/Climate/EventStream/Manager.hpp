@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::Game::Climate::EventStream {
 
+// Linux XP2 RVA 0x273dd50 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x273cbc0
@@ -58,9 +59,6 @@ protected:
     // XP2 declaration 0x273da20
     // DWARF: static void OnOneOff(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
     static void OnOneOff(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
-public:
-    // XP2 declaration 0x273dd50
-    Manager();
 };
 
 } // namespace GameCore::Cache::Game::Climate::EventStream

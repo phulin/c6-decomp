@@ -13,4 +13,3 @@
 // XP2 test 0x2710a10 Manager::OnFocusChanged
 // XP2 test 0x2710a70 Manager::OnCityCitizensCacheUpdate
 // XP2 test 0x2710a90 Manager::PublishUpdate
-// XP2 test 0x2710b70 Manager::Manager

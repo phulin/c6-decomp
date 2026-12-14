@@ -13,4 +13,3 @@
 // XP2 test 0x27f6600 Manager::OnWMDCountChanged
 // XP2 test 0x27f6610 Manager::OnCacheUpdate
 // XP2 test 0x27f6630 Manager::PublishUpdate
-// XP2 test 0x27f6710 Manager::Manager

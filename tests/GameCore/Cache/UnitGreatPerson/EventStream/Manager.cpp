@@ -13,4 +13,3 @@
 // XP2 test 0x28037c0 Manager::PublishUpdate
 // XP2 test 0x2803820 Manager::OnUnitGreatPersonChanged
 // XP2 test 0x2803830 Manager::OnUnitGreatPersonCacheUpdate
-// XP2 test 0x28038d0 Manager::Manager

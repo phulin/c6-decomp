@@ -743,19 +743,4 @@ void Manager::PublishReligionCacheUpdate(unsigned int hEvent, GameCore::PlayerTy
     xp2::unimplemented(0x27e6460);
 }
 
-// XP2 pending 0x27e6550
-Manager::Manager() {
-    /* XP2 assembly
-    0x27e6550: push   rbx
-    0x27e6551: mov    rbx,rdi
-    0x27e6554: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x27e6559: mov    rax,QWORD PTR [rip+0x1321400]        # 3b07960 <vtable for GameCore::Cache::PlayerReligion::EventStream::Manager+0x4f740>
-    0x27e6560: add    rax,0x10
-    0x27e6564: mov    QWORD PTR [rbx],rax
-    0x27e6567: pop    rbx
-    0x27e6568: ret
-    */
-    xp2::unimplemented(0x27e6550);
-}
-
 } // namespace GameCore::Cache::PlayerReligion::EventStream

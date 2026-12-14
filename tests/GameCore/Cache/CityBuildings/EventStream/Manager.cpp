@@ -16,4 +16,3 @@
 // XP2 test 0x270ea10 Manager::OnGreatPersonActivated
 // XP2 test 0x270eb30 Manager::OnCityTransfered
 // XP2 test 0x270eb90 Manager::OnPolicyChanged
-// XP2 test 0x270ed40 Manager::Manager

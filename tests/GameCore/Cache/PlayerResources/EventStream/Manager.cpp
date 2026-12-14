@@ -15,4 +15,3 @@
 // XP2 test 0x27e8ce0 Manager::OnCityProductionChanged
 // XP2 test 0x27e8d00 Manager::OnGreatPersonActivated
 // XP2 test 0x27e8d50 Manager::PublishUpdate
-// XP2 test 0x27e8e30 Manager::Manager

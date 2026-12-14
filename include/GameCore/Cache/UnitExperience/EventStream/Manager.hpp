@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::UnitExperience::EventStream {
 
+// Linux XP2 RVA 0x2801ac0 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x28016e0
@@ -39,9 +40,6 @@ protected:
     static void OnUnitExperienceChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x2801a20
     static void OnUnitExperienceCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
-public:
-    // XP2 declaration 0x2801ac0
-    Manager();
 };
 
 } // namespace GameCore::Cache::UnitExperience::EventStream

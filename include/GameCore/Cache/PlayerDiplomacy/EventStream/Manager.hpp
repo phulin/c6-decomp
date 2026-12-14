@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::PlayerDiplomacy::EventStream {
 
+// Linux XP2 RVA 0x27cfb20 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x27cf400
@@ -53,9 +54,6 @@ protected:
     // XP2 declaration 0x27cfa50
     // DWARF: static void OnDiplomacySessionUpdated(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
     static void OnDiplomacySessionUpdated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
-public:
-    // XP2 declaration 0x27cfb20
-    Manager();
 };
 
 } // namespace GameCore::Cache::PlayerDiplomacy::EventStream

@@ -12,4 +12,3 @@
 // XP2 test 0x2765580 Manager::Clear
 // XP2 test 0x2765590 Manager::OnNationalParksChanged
 // XP2 test 0x27655f0 Manager::OnGameNationalParksCacheUpdate
-// XP2 test 0x2765690 Manager::Manager

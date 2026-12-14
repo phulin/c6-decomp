@@ -513,19 +513,4 @@ void Manager::OnObjectPairingChanged(unsigned int hEvent, const GameCore::Events
     xp2::unimplemented(0x2726260);
 }
 
-// XP2 pending 0x2726440
-Manager::Manager() {
-    /* XP2 assembly
-    0x2726440: push   rbx
-    0x2726441: mov    rbx,rdi
-    0x2726444: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x2726449: mov    rax,QWORD PTR [rip+0x13f8bf0]        # 3b1f040 <vtable for GameCore::Cache::District::EventStream::Manager+0x6a3a0>
-    0x2726450: add    rax,0x10
-    0x2726454: mov    QWORD PTR [rbx],rax
-    0x2726457: pop    rbx
-    0x2726458: ret
-    */
-    xp2::unimplemented(0x2726440);
-}
-
 } // namespace GameCore::Cache::District::EventStream

@@ -13,4 +13,3 @@
 // XP2 test 0x27c6a50 Manager::PublishUpdate
 // XP2 test 0x27c6ac0 Manager::OnAiAdvisorUpdated
 // XP2 test 0x27c6ad0 Manager::OnAiAdvisorCacheUpdate
-// XP2 test 0x27c6b70 Manager::Manager

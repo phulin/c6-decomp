@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::Emergency::EventStream {
 
+// Linux XP2 RVA 0x2729030 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x2728870
@@ -63,9 +64,6 @@ protected:
     // XP2 declaration 0x2728f20
     // DWARF: static void OnEmergencyCompleteParticipants(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const Data::TypedVariantMap * pkEventVariantMap);
     static void OnEmergencyCompleteParticipants(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
-public:
-    // XP2 declaration 0x2729030
-    Manager();
 };
 
 } // namespace GameCore::Cache::Emergency::EventStream

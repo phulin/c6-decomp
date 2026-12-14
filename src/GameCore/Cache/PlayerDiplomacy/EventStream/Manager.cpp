@@ -543,19 +543,4 @@ void Manager::OnDiplomacySessionUpdated(unsigned int hEvent, const GameCore::Eve
     xp2::unimplemented(0x27cfa50);
 }
 
-// XP2 pending 0x27cfb20
-Manager::Manager() {
-    /* XP2 assembly
-    0x27cfb20: push   rbx
-    0x27cfb21: mov    rbx,rdi
-    0x27cfb24: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x27cfb29: mov    rax,QWORD PTR [rip+0x1340178]        # 3b0fca8 <vtable for GameCore::Cache::PlayerDiplomacy::EventStream::Manager+0x57d28>
-    0x27cfb30: add    rax,0x10
-    0x27cfb34: mov    QWORD PTR [rbx],rax
-    0x27cfb37: pop    rbx
-    0x27cfb38: ret
-    */
-    xp2::unimplemented(0x27cfb20);
-}
-
 } // namespace GameCore::Cache::PlayerDiplomacy::EventStream

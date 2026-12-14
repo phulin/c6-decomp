@@ -284,19 +284,4 @@ void Manager::OnUnitTradeCacheUpdate(const GameCore::Events::CacheEventData & kE
     xp2::unimplemented(0x2809fd0);
 }
 
-// XP2 pending 0x280a070
-Manager::Manager() {
-    /* XP2 assembly
-    0x280a070: push   rbx
-    0x280a071: mov    rbx,rdi
-    0x280a074: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x280a079: mov    rax,QWORD PTR [rip+0x13076a0]        # 3b11720 <vtable for GameCore::Cache::UnitTrade::EventStream::Manager+0x58f20>
-    0x280a080: add    rax,0x10
-    0x280a084: mov    QWORD PTR [rbx],rax
-    0x280a087: pop    rbx
-    0x280a088: ret
-    */
-    xp2::unimplemented(0x280a070);
-}
-
 } // namespace GameCore::Cache::UnitTrade::EventStream

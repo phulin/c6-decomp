@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::PlayerInfluenceMap::EventStream {
 
+// Linux XP2 RVA 0x27ded30 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x27de9e0
@@ -37,9 +38,6 @@ protected:
     static void OnPlayerTurnActivated(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x27dec90
     static void OnPlayerInfluenceMapCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
-public:
-    // XP2 declaration 0x27ded30
-    Manager();
 };
 
 } // namespace GameCore::Cache::PlayerInfluenceMap::EventStream

@@ -1735,19 +1735,4 @@ void Manager::PublishVisibilityCacheUpdate(unsigned int hEvent, GameCore::Cache:
     xp2::unimplemented(0x27bd370);
 }
 
-// XP2 pending 0x27bd630
-Manager::Manager() {
-    /* XP2 assembly
-    0x27bd630: push   rbx
-    0x27bd631: mov    rbx,rdi
-    0x27bd634: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x27bd639: mov    rax,QWORD PTR [rip+0x134f108]        # 3b0c748 <vtable for GameCore::Cache::Map::EventStream::Manager+0x54ad8>
-    0x27bd640: add    rax,0x10
-    0x27bd644: mov    QWORD PTR [rbx],rax
-    0x27bd647: pop    rbx
-    0x27bd648: ret
-    */
-    xp2::unimplemented(0x27bd630);
-}
-
 } // namespace GameCore::Cache::Map::EventStream

@@ -271,19 +271,4 @@ void Manager::OnPlayerInfluenceMapCacheUpdate(const GameCore::Events::CacheEvent
     xp2::unimplemented(0x27dec90);
 }
 
-// XP2 pending 0x27ded30
-Manager::Manager() {
-    /* XP2 assembly
-    0x27ded30: push   rbx
-    0x27ded31: mov    rbx,rdi
-    0x27ded34: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x27ded39: mov    rax,QWORD PTR [rip+0x1334398]        # 3b130d8 <vtable for GameCore::Cache::PlayerInfluenceMap::EventStream::Manager+0x5af78>
-    0x27ded40: add    rax,0x10
-    0x27ded44: mov    QWORD PTR [rbx],rax
-    0x27ded47: pop    rbx
-    0x27ded48: ret
-    */
-    xp2::unimplemented(0x27ded30);
-}
-
 } // namespace GameCore::Cache::PlayerInfluenceMap::EventStream

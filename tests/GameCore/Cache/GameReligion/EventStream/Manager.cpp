@@ -12,4 +12,3 @@
 // XP2 test 0x2768770 Manager::Clear
 // XP2 test 0x2768780 Manager::OnReligionChanged
 // XP2 test 0x27687e0 Manager::OnGameReligionCacheUpdate
-// XP2 test 0x2768880 Manager::Manager

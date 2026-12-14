@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::PlayerReligion::EventStream {
 
+// Linux XP2 RVA 0x27e6550 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x27e5b20
@@ -52,8 +53,6 @@ protected:
 public:
     // XP2 declaration 0x27e6460
     static void PublishReligionCacheUpdate(unsigned int hEvent, GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x27e6550
-    Manager();
 };
 
 } // namespace GameCore::Cache::PlayerReligion::EventStream

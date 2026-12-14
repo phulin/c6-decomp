@@ -18,4 +18,3 @@
 // XP2 test 0x27d9280 Manager::OnGovernorPromoted
 // XP2 test 0x27d9290 Manager::OnGovernorEjected
 // XP2 test 0x27d92a0 Manager::PublishUpdate
-// XP2 test 0x27d9380 Manager::Manager

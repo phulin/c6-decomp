@@ -33,4 +33,3 @@
 // XP2 test 0x27d2a90 Manager::PublishCacheUpdate
 // XP2 test 0x27d2b00 Manager::PublishManagerCacheUpdate
 // XP2 test 0x27d2b50 Manager::PublishInitializationCacheUpdate
-// XP2 test 0x27d2d30 Manager::Manager

@@ -323,19 +323,4 @@ void Manager::OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
     xp2::unimplemented(0x276b570);
 }
 
-// XP2 pending 0x276b610
-Manager::Manager() {
-    /* XP2 assembly
-    0x276b610: push   rbx
-    0x276b611: mov    rbx,rdi
-    0x276b614: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x276b619: mov    rax,QWORD PTR [rip+0x13a30e8]        # 3b0e708 <vtable for GameCore::Cache::GameVictory::EventStream::Manager+0x58908>
-    0x276b620: add    rax,0x10
-    0x276b624: mov    QWORD PTR [rbx],rax
-    0x276b627: pop    rbx
-    0x276b628: ret
-    */
-    xp2::unimplemented(0x276b610);
-}
-
 } // namespace GameCore::Cache::GameVictory::EventStream

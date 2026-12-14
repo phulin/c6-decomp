@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::GameVictory::EventStream {
 
+// Linux XP2 RVA 0x276b610 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x276b1f0
@@ -37,9 +38,6 @@ protected:
     static void OnPlayerChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x276b570
     static void OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
-public:
-    // XP2 declaration 0x276b610
-    Manager();
 };
 
 } // namespace GameCore::Cache::GameVictory::EventStream

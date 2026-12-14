@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::City::EventStream {
 
+// Linux XP2 RVA 0x2717850 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x2715d30
@@ -162,9 +163,6 @@ protected:
     static void OnPlayerTurnEnd(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x2717590
     static void PublishDestroy(unsigned int hEvent, const GameCore::Player::ComponentID & kID);
-public:
-    // XP2 declaration 0x2717850
-    Manager();
 };
 
 } // namespace GameCore::Cache::City::EventStream

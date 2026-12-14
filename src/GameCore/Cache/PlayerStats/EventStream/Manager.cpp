@@ -416,19 +416,4 @@ void Manager::PublishStatsCacheUpdate(unsigned int hEvent, GameCore::PlayerTypes
     xp2::unimplemented(0x27ead40);
 }
 
-// XP2 pending 0x27eae20
-Manager::Manager() {
-    /* XP2 assembly
-    0x27eae20: push   rbx
-    0x27eae21: mov    rbx,rdi
-    0x27eae24: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x27eae29: mov    rax,QWORD PTR [rip+0x131c958]        # 3b07788 <vtable for GameCore::Cache::PlayerStats::EventStream::Manager+0x4f4a8>
-    0x27eae30: add    rax,0x10
-    0x27eae34: mov    QWORD PTR [rbx],rax
-    0x27eae37: pop    rbx
-    0x27eae38: ret
-    */
-    xp2::unimplemented(0x27eae20);
-}
-
 } // namespace GameCore::Cache::PlayerStats::EventStream

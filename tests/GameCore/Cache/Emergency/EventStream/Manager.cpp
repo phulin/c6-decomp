@@ -21,4 +21,3 @@
 // XP2 test 0x2728ec0 Manager::PublishInstanceCacheUpdate
 // XP2 test 0x2728ed0 Manager::PublishManagerCacheUpdate
 // XP2 test 0x2728f20 Manager::OnEmergencyCompleteParticipants
-// XP2 test 0x2729030 Manager::Manager

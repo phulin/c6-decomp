@@ -548,19 +548,4 @@ void Manager::OnEmergencyCompleteParticipants(unsigned int hEvent, const GameCor
     xp2::unimplemented(0x2728f20);
 }
 
-// XP2 pending 0x2729030
-Manager::Manager() {
-    /* XP2 assembly
-    0x2729030: push   rbx
-    0x2729031: mov    rbx,rdi
-    0x2729034: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x2729039: mov    rax,QWORD PTR [rip+0x13ec858]        # 3b15898 <vtable for GameCore::Cache::Emergency::EventStream::Manager+0x60b98>
-    0x2729040: add    rax,0x10
-    0x2729044: mov    QWORD PTR [rbx],rax
-    0x2729047: pop    rbx
-    0x2729048: ret
-    */
-    xp2::unimplemented(0x2729030);
-}
-
 } // namespace GameCore::Cache::Emergency::EventStream

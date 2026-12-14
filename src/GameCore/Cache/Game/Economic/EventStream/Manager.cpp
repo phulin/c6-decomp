@@ -385,19 +385,4 @@ void Manager::PublishUpdate(unsigned int hEvent, int iPlotID, GameCore::Improvem
     xp2::unimplemented(0x2748b40);
 }
 
-// XP2 pending 0x2748c10
-Manager::Manager() {
-    /* XP2 assembly
-    0x2748c10: push   rbx
-    0x2748c11: mov    rbx,rdi
-    0x2748c14: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x2748c19: mov    rax,QWORD PTR [rip+0x13d5a38]        # 3b1e658 <vtable for GameCore::Cache::Game::Economic::EventStream::Manager+0x68c78>
-    0x2748c20: add    rax,0x10
-    0x2748c24: mov    QWORD PTR [rbx],rax
-    0x2748c27: pop    rbx
-    0x2748c28: ret
-    */
-    xp2::unimplemented(0x2748c10);
-}
-
 } // namespace GameCore::Cache::Game::Economic::EventStream

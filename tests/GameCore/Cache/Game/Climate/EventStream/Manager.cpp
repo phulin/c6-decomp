@@ -19,4 +19,3 @@
 // XP2 test 0x273d9c0 Manager::OnDroughtAdded
 // XP2 test 0x273d9f0 Manager::OnDroughtRemoved
 // XP2 test 0x273da20 Manager::OnOneOff
-// XP2 test 0x273dd50 Manager::Manager

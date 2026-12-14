@@ -328,19 +328,4 @@ void Manager::PublishUpdate(unsigned int hEvent, const GameCore::Player::Compone
     xp2::unimplemented(0x270c4a0);
 }
 
-// XP2 pending 0x270c580
-Manager::Manager() {
-    /* XP2 assembly
-    0x270c580: push   rbx
-    0x270c581: mov    rbx,rdi
-    0x270c584: call   1e81950 <GameCore::Cache::System::EventStream::IComponentManager::IComponentManager()@plt>
-    0x270c589: mov    rax,QWORD PTR [rip+0x1413288]        # 3b1f818 <vtable for GameCore::Cache::CityBuildQueue::EventStream::Manager+0x6aee8>
-    0x270c590: add    rax,0x10
-    0x270c594: mov    QWORD PTR [rbx],rax
-    0x270c597: pop    rbx
-    0x270c598: ret
-    */
-    xp2::unimplemented(0x270c580);
-}
-
 } // namespace GameCore::Cache::CityBuildQueue::EventStream

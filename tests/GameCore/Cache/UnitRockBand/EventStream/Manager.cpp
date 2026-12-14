@@ -13,4 +13,3 @@
 // XP2 test 0x2808490 Manager::PublishUpdate
 // XP2 test 0x28084f0 Manager::OnUnitRockBandChanged
 // XP2 test 0x2808500 Manager::OnUnitRockBandCacheUpdate
-// XP2 test 0x28085a0 Manager::Manager

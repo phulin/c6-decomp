@@ -13,4 +13,3 @@
 // XP2 test 0x27fd0f0 Manager::PublishUpdate
 // XP2 test 0x27fd150 Manager::OnUnitArchaeologyChanged
 // XP2 test 0x27fd160 Manager::OnUnitArchaeologyCacheUpdate
-// XP2 test 0x27fd200 Manager::Manager

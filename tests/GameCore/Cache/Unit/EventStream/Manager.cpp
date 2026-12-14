@@ -29,4 +29,3 @@
 // XP2 test 0x27ff860 Manager::PublishUpdate
 // XP2 test 0x27ff8e0 Manager::PublishCreate
 // XP2 test 0x27ff990 Manager::PublishDestroy
-// XP2 test 0x27ffa70 Manager::Manager

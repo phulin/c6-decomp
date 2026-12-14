@@ -13,4 +13,3 @@
 // XP2 test 0x2809f60 Manager::PublishUpdate
 // XP2 test 0x2809fc0 Manager::OnUnitTradeChanged
 // XP2 test 0x2809fd0 Manager::OnUnitTradeCacheUpdate
-// XP2 test 0x280a070 Manager::Manager

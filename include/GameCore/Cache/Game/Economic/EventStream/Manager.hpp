@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::Game::Economic::EventStream {
 
+// Linux XP2 RVA 0x2748c10 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x2748770
@@ -46,8 +47,6 @@ protected:
 public:
     // XP2 declaration 0x2748b40
     static void PublishUpdate(unsigned int hEvent, int iPlotID, GameCore::ImprovementTypes eImprovement);
-    // XP2 declaration 0x2748c10
-    Manager();
 };
 
 } // namespace GameCore::Cache::Game::Economic::EventStream

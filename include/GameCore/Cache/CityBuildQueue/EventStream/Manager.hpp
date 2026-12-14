@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::CityBuildQueue::EventStream {
 
+// Linux XP2 RVA 0x270c580 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x270c160
@@ -40,8 +41,6 @@ protected:
 public:
     // XP2 declaration 0x270c4a0
     static void PublishUpdate(unsigned int hEvent, const GameCore::Player::ComponentID & kID);
-    // XP2 declaration 0x270c580
-    Manager();
 };
 
 } // namespace GameCore::Cache::CityBuildQueue::EventStream

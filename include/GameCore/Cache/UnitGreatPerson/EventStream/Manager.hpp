@@ -5,6 +5,7 @@
 
 namespace GameCore::Cache::UnitGreatPerson::EventStream {
 
+// Linux XP2 RVA 0x28038d0 (implicit default constructor)
 class Manager : public GameCore::Cache::System::EventStream::IComponentManager {
 public:
     // XP2 declaration 0x2803560
@@ -39,9 +40,6 @@ protected:
     static void OnUnitGreatPersonChanged(unsigned int hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap);
     // XP2 declaration 0x2803830
     static void OnUnitGreatPersonCacheUpdate(const GameCore::Events::CacheEventData & kEvent);
-public:
-    // XP2 declaration 0x28038d0
-    Manager();
 };
 
 } // namespace GameCore::Cache::UnitGreatPerson::EventStream

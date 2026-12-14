@@ -14,4 +14,3 @@
 // XP2 test 0x2815af0 Manager::OnMapPlotCacheUpdate
 // XP2 test 0x2815b00 Manager::OnPlotTerrainStateChanged
 // XP2 test 0x2815b10 Manager::PublishMapPlotCacheUpdate
-// XP2 test 0x2815c10 Manager::Manager
