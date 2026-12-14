@@ -1,5 +1,4 @@
 #include "GameCore/Reporting/Event/functions.hpp"
-#include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "c6/production.hpp"
 #include "GameCore/Lua/IDistrict.hpp"
