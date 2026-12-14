@@ -11,8 +11,7 @@ namespace GameCore::AI {
 class DistrictDefenses {
 public:
     DistrictDefenses();
-    // XP2 declaration 0x20068e0
-    DistrictDefenses(GameCore::AI::DistrictDefenses &&);
+    DistrictDefenses(GameCore::AI::DistrictDefenses &&) noexcept;
     DistrictDefenses(const GameCore::AI::DistrictDefenses &);
 
     GameCore::Player::ComponentID DistrictId;  // 0x0

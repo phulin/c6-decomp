@@ -4,6 +4,8 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Context/Globals.hpp"
 
+#include "GameCore/City/Districts.hpp"
+
 namespace GameCore::AI {
 
 // XP2 pending 0x1fcd160
@@ -1327,80 +1329,22 @@ void CivKnowledge::DestroyCity(const GameCore::Player::ComponentID & id) {
     xp2::unimplemented(0x2000fb0);
 }
 
-// XP2 pending 0x2001030
-void CivKnowledge::UpdateCity(const GameCore::Player::ComponentID & id) {
-    /* XP2 assembly
-    0x2001030: push   r15
-    0x2001032: push   r14
-    0x2001034: push   r13
-    0x2001036: push   r12
-    0x2001038: push   rbx
-    0x2001039: sub    rsp,0xf0
-    0x2001040: mov    r15,rdi
-    0x2001043: mov    rdi,rsi
-    0x2001046: call   1eb3f60 <GameCore::City::CManager::GetDistrict(GameCore::Player::ComponentID const&)@plt>
-    0x200104b: mov    r14,rax
-    0x200104e: test   r14,r14
-    0x2001051: je     2001107
-    0x2001057: mov    rdi,r14
-    0x200105a: call   1e8ff30 <GameCore::District::Instance::GetCity() const@plt>
-    0x200105f: lea    r13,[rsp+0x8]
-    0x2001064: mov    rdi,r13
-    0x2001067: mov    rsi,rax
-    0x200106a: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x200106f: mov    rdi,r15
-    0x2001072: call   1e11a10 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2001077: mov    rbx,rax
-    0x200107a: mov    rdi,r15
-    0x200107d: call   1f06ef0 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2001082: mov    r12,rax
-    0x2001085: mov    QWORD PTR [rsp+0x10],r13
-    0x200108a: cmp    rbx,r12
-    0x200108d: je     20010bb
-    0x200108f: lea    r13,[rsp+0x10]
-    0x2001094: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x20010a0: mov    rdi,r13
-    0x20010a3: mov    rsi,rbx
-    0x20010a6: call   20023f0 <GameCore::AI::CivKnowledge::UpdateCity(GameCore::Player::ComponentID const&)::$_4::operator()(GameCore::AI::CityKnowledge const&) const>
-    0x20010ab: test   al,al
-    0x20010ad: jne    20010bb
-    0x20010af: add    rbx,0xe0
-    0x20010b6: cmp    r12,rbx
-    0x20010b9: jne    20010a0
-    0x20010bb: mov    rdi,r15
-    0x20010be: call   1f06ef0 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x20010c3: cmp    rbx,rax
-    0x20010c6: jne    20010fc
-    0x20010c8: lea    rbx,[rsp+0x10]
-    0x20010cd: lea    rsi,[rsp+0x8]
-    0x20010d2: mov    rdi,rbx
-    0x20010d5: call   1f401d0 <GameCore::AI::CityKnowledge::CityKnowledge(GameCore::Player::CityID const&)@plt>
-    0x20010da: mov    rdi,r15
-    0x20010dd: mov    rsi,rbx
-    0x20010e0: call   1ecd6e0 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::CityKnowledge&&)@plt>
-    0x20010e5: mov    rdi,r15
-    0x20010e8: mov    esi,eax
-    0x20010ea: call   1ea0a20 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::get_iterator(unsigned int) const@plt>
-    0x20010ef: mov    rbx,rax
-    0x20010f2: lea    rdi,[rsp+0x10]
-    0x20010f7: call   1f97970 <GameCore::AI::CityKnowledge::~CityKnowledge()@plt>
-    0x20010fc: mov    rdi,rbx
-    0x20010ff: mov    rsi,r14
-    0x2001102: call   1e27af0 <GameCore::AI::CityKnowledge::Update(GameCore::District::Instance const&)@plt>
-    0x2001107: add    rsp,0xf0
-    0x200110e: pop    rbx
-    0x200110f: pop    r12
-    0x2001111: pop    r13
-    0x2001113: pop    r14
-    0x2001115: pop    r15
-    0x2001117: ret
-    0x2001118: mov    rbx,rax
-    0x200111b: lea    rdi,[rsp+0x10]
-    0x2001120: call   1f97970 <GameCore::AI::CityKnowledge::~CityKnowledge()@plt>
-    0x2001125: mov    rdi,rbx
-    0x2001128: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2001030);
+// Linux XP2 RVA 0x2001030
+void CivKnowledge::UpdateCity(const GameCore::Player::ComponentID & id, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength) {
+    if (!id.IsValid() || !sites.terrain.builder.yields.players.GetValidPlayer(id.GetOwner())) return;
+    auto* district = sites.EditDistrict(id);
+    if (!district) return;
+    const auto* city = district->GetCity(sites);
+    if (!city) return;
+    const auto key = city->GetComponentID();
+    auto it = std::ranges::find_if(m_knownCities, [&](const CityKnowledge& known) {
+        return known.m_id == key;
+    });
+    if (it == m_knownCities.end()) {
+        m_knownCities.push_back(CityKnowledge(Player::CityID(PlayerTypes(key.GetOwner()), key.GetID()), *city));
+        it = std::prev(m_knownCities.end());
+    }
+    it->Update(*district, sites, strength);
 }
 
 // XP2 pending 0x2001130

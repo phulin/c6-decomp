@@ -2504,117 +2504,26 @@ void Resources::Destruct() {
     ::xp2::unimplemented(0x28c6740);
 }
 
-// XP2 pending 0x28c6a40
+// Linux XP2 RVA 0x28c6a40
 void Resources::GetLocalResourceTypes(std::vector<int> & resourceCounts, bool improved) const {
-    /* XP2 assembly
-    0x28c6a40: push   rbp
-    0x28c6a41: push   r15
-    0x28c6a43: push   r14
-    0x28c6a45: push   r13
-    0x28c6a47: push   r12
-    0x28c6a49: push   rbx
-    0x28c6a4a: sub    rsp,0x28
-    0x28c6a4e: mov    DWORD PTR [rsp+0x10],edx
-    0x28c6a52: mov    r14,rdi
-    0x28c6a55: mov    QWORD PTR [rsp+0x8],rsi
-    0x28c6a5a: mov    rdi,rsi
-    0x28c6a5d: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x28c6a62: mov    ebx,eax
-    0x28c6a64: call   1e4bf70 <GameCore::Definitions::GetResourceDefinitions()@plt>
-    0x28c6a69: mov    rdi,rax
-    0x28c6a6c: call   1f86790 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>::GetCount() const@plt>
-    0x28c6a71: cmp    ebx,eax
-    0x28c6a73: jne    28c6bac
-    0x28c6a79: call   1e4bf70 <GameCore::Definitions::GetResourceDefinitions()@plt>
-    0x28c6a7e: mov    rdi,rax
-    0x28c6a81: call   1f86790 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>::GetCount() const@plt>
-    0x28c6a86: mov    DWORD PTR [rsp+0x14],0x0
-    0x28c6a8e: lea    rdx,[rsp+0x14]
-    0x28c6a93: mov    rdi,QWORD PTR [rsp+0x8]
-    0x28c6a98: mov    esi,eax
-    0x28c6a9a: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x28c6a9f: mov    rdi,r14
-    0x28c6aa2: call   1e2b310 <GameCore::City::Resources::GetCity() const@plt>
-    0x28c6aa7: mov    rdi,rax
-    0x28c6aaa: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x28c6aaf: mov    edi,eax
-    0x28c6ab1: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x28c6ab6: mov    QWORD PTR [rsp+0x18],rax
-    0x28c6abb: call   1f67cc0 <GameCore::City::CityHexspace::GetNumPlots()@plt>
-    0x28c6ac0: mov    r13d,eax
-    0x28c6ac3: test   r13d,r13d
-    0x28c6ac6: jle    28c6bac
-    0x28c6acc: xor    ebx,ebx
-    0x28c6ace: xchg   ax,ax
-    0x28c6ad0: mov    rdi,r14
-    0x28c6ad3: call   1e8da00 <GameCore::ParentPtr<GameCore::City::Instance>::get() const@plt>
-    0x28c6ad8: mov    rdi,rax
-    0x28c6adb: mov    esi,ebx
-    0x28c6add: call   1f0bc30 <GameCore::City::CityHexspace::GetPlotFromCityIndex(GameCore::City::Instance const*, int)@plt>
-    0x28c6ae2: mov    r15,rax
-    0x28c6ae5: test   r15,r15
-    0x28c6ae8: je     28c6ba0
-    0x28c6aee: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x28c6af3: mov    rdi,rax
-    0x28c6af6: call   1eb30d0 <GameCore::Map::Instance::GetCityPlots() const@plt>
-    0x28c6afb: mov    rbp,rax
-    0x28c6afe: lea    r12,[rsp+0x20]
-    0x28c6b03: mov    rdi,r12
-    0x28c6b06: mov    rsi,r15
-    0x28c6b09: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x28c6b0e: mov    rdi,rbp
-    0x28c6b11: mov    rsi,r12
-    0x28c6b14: call   1ef1b50 <GameCore::Map::CityPlots::GetWorkingCity(GameCore::PlotCoord) const@plt>
-    0x28c6b19: test   rax,rax
-    0x28c6b1c: je     28c6ba0
-    0x28c6b22: mov    rdi,rax
-    0x28c6b25: call   1e9f7e0 <GameCore::City::IInstance::GetID() const@plt>
-    0x28c6b2a: mov    ebp,eax
-    0x28c6b2c: mov    rdi,r14
-    0x28c6b2f: call   1e2b310 <GameCore::City::Resources::GetCity() const@plt>
-    0x28c6b34: mov    rdi,rax
-    0x28c6b37: call   1e9f7e0 <GameCore::City::IInstance::GetID() const@plt>
-    0x28c6b3c: cmp    ebp,eax
-    0x28c6b3e: jne    28c6ba0
-    0x28c6b40: mov    rdi,QWORD PTR [rsp+0x18]
-    0x28c6b45: call   1f32e70 <GameCore::Player::Instance::GetResources() const@plt>
-    0x28c6b4a: mov    rbp,rax
-    0x28c6b4d: mov    rdi,r15
-    0x28c6b50: call   1e21ae0 <GameCore::Map::Plot::Instance::GetResourceType() const@plt>
-    0x28c6b55: mov    rdi,rbp
-    0x28c6b58: mov    esi,eax
-    0x28c6b5a: call   1e0f770 <GameCore::Player::Resources::GetVisibleResource(GameCore::ResourceTypes) const@plt>
-    0x28c6b5f: mov    r12d,eax
-    0x28c6b62: cmp    r12d,0xffffffff
-    0x28c6b66: je     28c6ba0
-    0x28c6b68: cmp    BYTE PTR [rsp+0x10],0x0
-    0x28c6b6d: je     28c6b88
-    0x28c6b6f: mov    rdi,r15
-    0x28c6b72: call   1fb8ff8 <GameCore::Map::Plot::Instance::GetImprovementType() const@plt>
-    0x28c6b77: cmp    eax,0xffffffff
-    0x28c6b7a: je     28c6ba0
-    0x28c6b7c: mov    rdi,r15
-    0x28c6b7f: call   1fb8c20 <GameCore::Map::Plot::Instance::IsImprovementPillaged() const@plt>
-    0x28c6b84: test   al,al
-    0x28c6b86: jne    28c6ba0
-    0x28c6b88: movsxd rsi,r12d
-    0x28c6b8b: mov    rdi,QWORD PTR [rsp+0x8]
-    0x28c6b90: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x28c6b95: add    DWORD PTR [rax],0x1
-    0x28c6b98: nop    DWORD PTR [rax+rax*1+0x0]
-    0x28c6ba0: add    ebx,0x1
-    0x28c6ba3: cmp    r13d,ebx
-    0x28c6ba6: jne    28c6ad0
-    0x28c6bac: add    rsp,0x28
-    0x28c6bb0: pop    rbx
-    0x28c6bb1: pop    r12
-    0x28c6bb3: pop    r13
-    0x28c6bb5: pop    r14
-    0x28c6bb7: pop    r15
-    0x28c6bb9: pop    rbp
-    0x28c6bba: ret
-    */
-    ::xp2::unimplemented(0x28c6a40);
+    const auto& tiles = area.value();
+    const auto& rules = tiles.rules;
+    if (resourceCounts.size() != rules.defs.resources.size()) return;
+    resourceCounts.assign(rules.defs.resources.size(), 0);
+    const auto& record = GetCity();
+    const auto owner = record.GetOwner();
+    using Simulation::FoundCity::CityHexspace;
+    for (std::uint32_t i = 0; i < CityHexspace::GetNumPlots(); ++i) {
+        const auto* plot = CityHexspace::GetPlotFromCityIndex(rules.map, record, i);
+        if (!plot) continue;
+        const auto* working = tiles.GetWorkingCity(plot->location);
+        if (!working || working->key.id != record.GetID()) continue;
+        const auto& tile = rules.plots.at(plot->index);
+        const auto type = rules.GetVisibleResource(owner, tiles.GetResourceType(tile));
+        if (type == -1) continue;
+        if (improved && (tile.GetImprovementType() == -1 || tile.IsImprovementPillaged())) continue;
+        ++resourceCounts.at(type);
+    }
 }
 
 // XP2 pending 0x28c6d10

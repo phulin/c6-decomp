@@ -11,7 +11,6 @@
 // XP2 test 0x2000920 CivKnowledge::IncrementTurn
 // XP2 test 0x2000e90 CivKnowledge::GenerateCalculatedValues
 // XP2 test 0x2000fb0 CivKnowledge::DestroyCity
-// XP2 test 0x2001030 CivKnowledge::UpdateCity
 // XP2 test 0x2001130 CivKnowledge::UpdateWonder
 // XP2 test 0x2001230 CivKnowledge::UpdateUnit
 // XP2 test 0x20012b0 CivKnowledge::UpdateBarbarianCamp

@@ -14,6 +14,13 @@
 #include "GameCore/AI/Targets.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/City/Buildings/Relics.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include <cstddef>
@@ -858,6 +865,145 @@ void purchases() {
     check(e.balance_q8 == 120 * gold && f.queue.Front()->item == project, "city deactivation has no effects");
 }
 
+void observe(Fixture& f, GameCore::AI::Targets& targets) {
+    auto& player = f.game.players[0];
+    auto& city = f.record;
+    const auto index = f.local.center;
+    f.game.allocation = {0};
+    f.game.grants = &f.grants;
+    GameCore::Map::Player::Visibility::Manager visibility(f.game);
+    visibility.Initialize(44, 26, true, false);
+    visibility.InitializePlayer(0);
+    f.game.visibility = &visibility;
+    auto& view = visibility.EditVisibility(0);
+    f.world.loyalty.resize(1);
+    auto& owner = f.world.loyalty.front();
+    owner.id = 0;
+    owner.major = false;
+    owner.minor = true;
+    f.world.pressure.map = &f.map;
+    f.world.pressure.alive = f.world.loyalty;
+    f.cities.identities = &f.world.pressure;
+
+    GameCore::Map::Improvement::Builder builder(f.cities, f.rules);
+    Simulation::Wonders::World terrain{builder};
+    Simulation::DistrictConstruction::World sites{terrain, f.zones};
+    sites.players[0] = &f.zone_player;
+    sites.city_defenses = [](const GameCore::City::Instance&) { return CityDefenses{false, {}, 100, 17}; };
+    GameCore::Formation::Instance formation{};
+    GameCore::Rules::Players::Shared::Instance placement{f.map, formation, f.grants.State(0).movement.units, 0, 0};
+    placement.occupants = [](PlotCoord, int) { return Simulation::Movement::Occupants{}; };
+    f.grants.State(0).max_melee = 32;
+    Simulation::CityRangeAttack::DistrictStrength strength{f.grants, placement};
+    f.defs.districts = {{py::city_center}, {301}};
+    f.defs.resources = {{400, 500, "bonus"}, {401, 501, "strategic"}};
+    f.defs.conditions.push_back(py::Condition{401, true});
+    f.plot_player.unlocked = {true, false};
+    f.rules.cities.push_back(f.local);
+    city.yields.emplace(city.city, city.citizens, city.queue, f.rules, f.local);
+    city.yields->locked = true;
+    city.yields->cache = {0, 3 * 256 + 255, 0, 256, -1, 0};
+    city.resources.Initialize(city, f.cities.plots);
+    city.city.population = 10;
+    city.identity.loyalty_q8 = 89 * 256 + 1;
+    city.identity.last_change_q8 = -99;
+    city.identity.occupied = true;
+    city.buildings.entries[1].location = index;
+    f.building_defs[1].rules.wonder = true;
+    Simulation::Relics::Buildings works{city.identity, city.buildings};
+    works.works.emplace_back(1, std::vector<Simulation::Relics::Slot>{{0, 8}, {0, -1}, {1, 4}});
+    f.buildings.great_works = &works;
+    py::DistrictState state{0, true};
+    GameCore::District::Combat combat{200};
+    DistrictWork district{state, index};
+    district.defenses = &combat;
+    district.id = 0x10007;
+    district.SetCity(city);
+    f.zone_player.districts.emplace(district.id, &district);
+    auto& attributes = f.cities.plots.at(index);
+    attributes.owner = 0;
+    attributes.SetDistrict(district.id);
+    f.rules.plots.at(index).owner = 0;
+    f.rules.plots.at(index).district = &state;
+    auto local = [&](int direction, int resource, int improvement, bool pillaged = false) {
+        auto i = f.map.GetAdjacentPlot(center, direction)->index;
+        auto& plot = f.rules.plots.at(i);
+        plot.resource = resource;
+        plot.improvement = improvement;
+        plot.pillaged = pillaged;
+        f.cities.plots.at(i).owner = 0;
+        f.cities.plots.at(i).working = city.key;
+        return i;
+    };
+    const auto improved = local(0, 0, 1);
+    local(1, 0, -1);
+    local(2, 0, 1, true);
+    local(3, 1, 2);
+    f.cities.plots.at(local(4, 0, 1)).working.reset();
+    std::vector<int> counts{9};
+    city.resources.GetLocalResourceTypes(counts, true);
+    check(counts == std::vector<int>{9}, "mismatched counts remain untouched");
+    counts.resize(2);
+    city.resources.GetLocalResourceTypes(counts, false);
+    check(counts == std::vector<int>({3, 0}), "visible resources at working plots include pillaged and bare tiles");
+
+    GameCore::AI::CityKnowledge fresh(GameCore::Player::CityID{GameCore::PlayerTypes{0}, first}, city);
+    check(fresh.m_turnsSinceObservation == -1 && fresh.GetPopulation() == 0 &&
+          fresh.GetOwnedResources().get() == std::vector<int>({0, 0}) && !fresh.GetNumDefenses() &&
+          !fresh.GetNumWonders(f.building_defs), "unseen city starts with empty observations");
+    fresh.m_buildingsInProgress.at(1) = true;
+    check(fresh.GetNumWonders(f.building_defs) == 1, "in-progress wonder counts");
+    fresh.m_hasBuildings.at(1) = true;
+    check(fresh.GetNumWonders(f.building_defs) == 1, "completed wonder is not counted twice");
+
+    auto scan = [&] { targets.UpdateKnowledgeBase({}, player, sites, strength); };
+    scan();
+    auto& knowledge = targets.EditKnowledgeBase();
+    knowledge.UpdateCity({0, 3, 0x10008}, sites, strength);
+    check(!knowledge.NumKnownCities() && targets.GetOperationStartPoints() == std::vector{center},
+          "unrevealed or missing districts create no observation, own city remains an operation origin");
+    view.SetGroupRevealed(Simulation::Visibility::combined, index, true);
+    scan();
+    check(knowledge.NumKnownCities() == 1, "revealed district resolves its city");
+    auto& known = knowledge.m_knownCities.front();
+    check(known.GetId() == city.GetComponentID() && known.GetLocation() == center && int(known.GetOwner()) == 0 &&
+          known.GetPopulation() == 10 && known.IsOccupied() && known.m_currentLoyalty.raw == 89 * 256 + 1 &&
+          known.m_loyaltyChangePerTurn.raw == -99 && known.m_turnsSinceObservation == 0 &&
+          known.GetExpectedYield(GameCore::YieldTypes(1)) == 3 && known.GetExpectedYield(GameCore::YieldTypes(4)) == -1,
+          "city identity, age, loyalty and arithmetic Q8 shift");
+    check(known.GetNumWonders(f.building_defs) == 1 && known.m_cityDistricts.at(0) == 1 &&
+          known.GetCityGreatWorks() == std::vector{GameCore::GreatWorkListIndex(8), GameCore::GreatWorkListIndex(4)} &&
+          known.GetOwnedResources().get() == std::vector<int>({1, 0}), "district buildings, ordered works and improved resources");
+    std::vector<GameCore::AI::CivKnowledge::ArmyUnitInfo> units;
+    check(known.GetNumDefenses() == 2 && known.GetNumDefensiveDistricts() == 1 && known.GetDefense(false) == 22 &&
+          knowledge.GetArmyAt(GameCore::PlayerTypes(0), center, 0, units, 0, 0, true) == 17,
+          "observed city contributes ranged attacks and walled defense");
+    city.city.population = 11;
+    city.buildings.entries[1].location = -1;
+    works.works.clear();
+    combat.outer_damage = 100;
+    f.rules.plots.at(improved).pillaged = true;
+    view.SetGroupVisibilityCount(Simulation::Visibility::combined, index, 1);
+    scan();
+    check(known.GetPopulation() == 10 && known.GetNumDefenses() == 1 && known.GetDefense(false) == 12 &&
+          known.m_cityDefenses.front().AttackStrength.raw == 0 && known.GetCityGreatWorks().empty() &&
+          known.GetOwnedResources()[0] == 0 && known.m_hasBuildings.at(1), "same turn refreshes details and retains building memory");
+    known.IncrementTurn();
+    scan();
+    check(known.GetPopulation() == 11 && knowledge.NumKnownCities() == 1 && known.m_turnsSinceObservation == 0,
+          "next observation refreshes city totals once");
+    GameCore::AI::CityKnowledge copy(known);
+    GameCore::AI::CityKnowledge moved(std::move(copy));
+    GameCore::AI::DistrictDefenses defense(std::move(moved.m_cityDefenses.front()));
+    check(moved.GetId() == city.GetComponentID() && moved.GetOwnedResources().get().size() == 2 &&
+          defense.DistrictId == attributes.GetDistrict() && defense.GarrisonDefense.AsInt() == 22, "observation moves");
+    f.zone_player.districts.erase(district.id);
+    f.rules.plots.at(index).district = nullptr;
+    attributes.SetDistrict(UINT32_MAX);
+    f.buildings.great_works = nullptr;
+    f.game.visibility = nullptr;
+}
+
 void threats() {
     Fixture f;
     auto& a = f.ai();
@@ -951,7 +1097,35 @@ void threats() {
     check(!trees.FindById(originalTree) && !military.GetOperation(0x10000) && f.control.controllers.empty(),
           "tree destruction retires the attached operation");
     a.trees[5] = none;
+    Simulation::Test::DefinitionContext context;
+    context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& pseudo = const_cast<GameCore::Definition::PseudoYieldCollection&>(
+        context.context.m_pkDefinitions->GetPseudoYieldDefinitions());
+    auto weight = [&](const char* name, float value) {
+        auto row = std::make_unique<GameCore::Definition::PseudoYield>();
+        row->SetCollectionIndex(pseudo.GetCount());
+        row->SetPseudoYieldType(name);
+        row->SetDefaultValue(value);
+        pseudo.push_back(std::move(row));
+    };
+    weight("PSEUDOYIELD_CITY_POPULATION", 3);
+    weight("PSEUDOYIELD_CITY_BASE", 5);
+    weight("PSEUDOYIELD_WONDER", 0.5f);
+    weight("PSEUDOYIELD_CITY_ORIGINAL_CAPITAL", 9);
+    observe(f, targets);
+    auto known = targets.GetKnowledgeBase().GetKnownCity(0);
+    known.m_isOriginalCapital = false;
+    known.m_isCapital = true;
+    check(f.defs.CityValue(known, nullptr, f.building_defs, f.world.pressure).raw == 56 * 256 + 128,
+          "current capital gets half the original-capital bonus");
+    known.m_isOriginalCapital = true;
+    check(f.defs.CityValue(known, nullptr, f.building_defs, f.world.pressure).raw == 61 * 256,
+          "original capital takes precedence");
     a.CheckForThreat();
+    const auto loyalty = GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(f.world.pressure, 0, center, true);
+    check(trees.FindById(a.trees[5])->GetPresentValue().raw ==
+          (6 + 5 + 20 + 21 + 10 * std::min(5, FixedPointT<8>::AsInt(loyalty))) * 256,
+          "known defense city values production, science, culture and loyalty");
     auto* replacement = military.GetOperation(0x20000);
     check(replacement && !military.GetOperation(0x10000) && a.trees[5] != originalTree &&
           replacement->GetTreeManagerId() == a.trees[5], "retirement frees quota and recycles slots");
@@ -959,6 +1133,7 @@ void threats() {
     check(military.GetOperation(0x20000) == replacement, "stale end preserves replacement");
     trees.DestroyTree(a.trees[5], replacement->GetControlId());
     check(military.GetAllOperations().size() == 0 && !f.gameplay.calls, "no gameplay draws for defense setup");
+    GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
 }
 
 void sites() {

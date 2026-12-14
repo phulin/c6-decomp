@@ -58,7 +58,7 @@ public:
     // XP2 declaration 0x202d180
     int GetBestParkTourism() const;
     // XP2 declaration 0x202d1d0
-    GameCore::FixedPoint GetGreatWorkValue(GameCore::GreatWorkListIndex gw, bool fromMe) const;
+    FixedPointT<8> GetGreatWorkValue(GameCore::GreatWorkListIndex gw, bool fromMe) const;
     // XP2 declaration 0x202d250
     void VoteForWorldCongressResolution(GameCore::Congress::Manager & congress);
     // XP2 declaration 0x202de80

@@ -1,4 +1,3 @@
-#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Cache/Map/CityPlots.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
@@ -27,6 +26,10 @@
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Unit/Activation.hpp"
+#include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+
 
 #include <algorithm>
 #include <cmath>
@@ -13252,8 +13255,8 @@ GameCore::FixedPoint ValueManager::Value(GameCore::WarTypes war, GameCore::Fixed
     ::xp2::unimplemented(0x21cf190);
 }
 
-// XP2 pending 0x21cf260
-FixedPointT<8> ValueManager::CityValue(const GameCore::AI::CityKnowledge & cityKnowledge, const GameCore::Player::Instance * player) {
+// Linux XP2 RVA 0x21cf260
+FixedPointT<8> ValueManager::CityValue(const GameCore::AI::CityKnowledge& city, const GameCore::Player::Instance* player, std::span<const Simulation::BuildingDefinition> buildings, const Simulation::Identity::Context& identities) const {
     /* XP2 assembly
     0x21cf260: push   rbp
     0x21cf261: push   r15
@@ -13550,7 +13553,45 @@ FixedPointT<8> ValueManager::CityValue(const GameCore::AI::CityKnowledge & cityK
     0x21cf69a: pop    rbp
     0x21cf69b: ret
     */
-    ::xp2::unimplemented(0x21cf260);
+    using Simulation::PlotYield::Index;
+    using Simulation::PlotYield::add;
+    using Simulation::PlotYield::q8;
+    const auto pseudo = [&](const char* name, Index raw) {
+        return NormalizePseudoYields({raw}, PseudoYieldIndex(name), player, -1).raw;
+    };
+    Index total = pseudo("PSEUDOYIELD_CITY_POPULATION", q8(city.GetPopulation() / 5));
+    total = add(total, pseudo("PSEUDOYIELD_CITY_BASE", q8(1)));
+    const bool original = city.IsOriginalCapitalCity();
+    if (original || city.IsCapitalCity())
+        total = add(total, pseudo("PSEUDOYIELD_CITY_ORIGINAL_CAPITAL", original ? 256 : 128));
+    total = add(total, pseudo("PSEUDOYIELD_WONDER", q8(Index(40u * city.GetNumWonders(buildings)))));
+    for (Index type : {types.production, types.science, types.culture}) {
+        const auto yield = GameCore::YieldTypes(type);
+        const auto amount = q8(Index(7u * city.GetExpectedYield(yield)));
+        std::optional<Index> bonus;
+        if (player && player->grand_strategic_ai) bonus = player->GetGrandStrategicAI().YieldBonus(yield).raw;
+        total = add(total, NormalizeYields(amount, type, bonus));
+    }
+    if (!player) return {total};
+
+    const auto loyalty = FixedPointT<8>::AsInt(GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(
+        identities, player->GetID(), city.GetLocation(), true));
+    if (loyalty <= -identities.rules.max_loyalty) {
+        total = 0;
+    } else {
+        total = add(total, q8(Index(unsigned(std::min(loyalty, 5)) * 10)));
+        for (int penalty = loyalty; penalty < -5; penalty += 5)
+            total = add(total, q8(Index(unsigned(penalty) * 10)));
+    }
+    for (auto work : city.GetCityGreatWorks()) {
+        const auto& culture = player->GetCultureAI();
+        total = add(total, culture.GetGreatWorkValue(work, int(city.GetOwner()) == player->GetID()).raw);
+    }
+    const auto& counts = city.GetOwnedResources();
+    for (unsigned i = 0; i < resources.size(); ++i)
+        if (counts[i] > 0)
+            total = add(total, GainResourceValue(*player, i, 1, {q8(2)}, 0, 100).raw);
+    return {total};
 }
 
 // XP2 pending 0x21cf6a0

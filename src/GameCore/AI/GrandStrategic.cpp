@@ -4169,7 +4169,7 @@ FixedPointT<8> GrandStrategic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield
 }
 
 // XP2 pending 0x2123a00
-GameCore::FixedPoint GrandStrategic::YieldBonus(GameCore::YieldTypes yield) const {
+FixedPointT<8> GrandStrategic::YieldBonus(GameCore::YieldTypes yield) const {
     /* XP2 assembly
     0x2123a00: push   rbp
     0x2123a01: push   r15

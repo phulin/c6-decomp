@@ -42,7 +42,6 @@ public:
     const_iterator end() const;
     // XP2 declaration 0x213ce60
     static const char * TargetName(const GameCore::AI::AiTargetType & type);
-    // XP2 declaration 0x2171630
     // DWARF: const Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> > & GetOperationStartPoints() const;
     const std::vector<Simulation::PlotCoord> & GetOperationStartPoints() const;
 private:
@@ -72,8 +71,7 @@ private:
     // XP2 declaration 0x21aa8b0
     void PrioritizeCivilianEscorts();
 public:
-    // XP2 declaration 0x21aa9b0
-    void UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority priority);
+    void UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority priority, GameCore::Player::Instance& player, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
     // XP2 declaration 0x21aaeb0
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     // XP2 declaration 0x21aaf20
@@ -129,7 +127,7 @@ private:
     eastl::map<unsigned int, GameCore::AI::ExplorationInfo> m_mapAreaVisibility;  // 0x210
     TargetList m_targets;  // 0x240
     CivKnowledge m_knowledgeBase;  // 0x270
-    FAutoVariable<std::vector<Simulation::PlotCoord>, GameCore::AI::Targets> m_operationStartPoints;  // 0x9a0
+    std::vector<Simulation::PlotCoord> m_operationStartPoints;  // 0x9a0
 };
 
 } // namespace GameCore::AI

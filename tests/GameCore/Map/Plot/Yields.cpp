@@ -1125,7 +1125,6 @@ int main() {
 // XP2 test 0x21cd4b0 ValueManager::Value
 // XP2 test 0x21ce800 ValueManager::CityCaptureValue
 // XP2 test 0x21cf190 ValueManager::Value
-// XP2 test 0x21cf260 ValueManager::CityValue
 // XP2 test 0x21cf6a0 ValueManager::Value
 // XP2 test 0x21cfab0 ValueManager::Value
 // XP2 test 0x21d0010 ValueManager::Value

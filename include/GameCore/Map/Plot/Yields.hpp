@@ -23,6 +23,7 @@
 #include <variant>
 #include <vector>
 
+namespace Simulation::Identity { struct Context; }
 namespace Simulation::Builder { struct Area; }
 
 namespace GameCore {
@@ -607,8 +608,8 @@ public:
     static GameCore::FixedPoint CityCaptureValue(const GameCore::Player::CityID & city, GameCore::FixedPoint discountRate, const GameCore::Player::Instance & player, bool ignoreDefenses, bool checkStartingPoint);
     // XP2 declaration 0x21cf190
     static GameCore::FixedPoint Value(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, bool ignoreCosts);
-    // XP2 declaration 0x21cf260
-    static FixedPointT<8> CityValue(const GameCore::AI::CityKnowledge & cityKnowledge, const GameCore::Player::Instance * player);
+    FixedPointT<8> CityValue(const GameCore::AI::CityKnowledge& city, const GameCore::Player::Instance* player,
+        std::span<const Simulation::BuildingDefinition> buildings, const Simulation::Identity::Context& identities) const;
     // XP2 declaration 0x21cf6a0
     static GameCore::FixedPoint Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods);
     // XP2 declaration 0x21cfab0

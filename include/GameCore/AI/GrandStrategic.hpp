@@ -111,7 +111,7 @@ public:
     GameCore::FixedPoint GetSettleScoreFor(const GameCore::PlotCoord & location) const;
     FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance& player) const;
     // XP2 declaration 0x2123a00
-    GameCore::FixedPoint YieldBonus(GameCore::YieldTypes yield) const;
+    FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;
     // XP2 declaration 0x2123af0
     GameCore::FixedPoint GetPlayerDiscount() const;
     // XP2 declaration 0x2123b20

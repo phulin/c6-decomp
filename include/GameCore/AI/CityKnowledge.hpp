@@ -7,7 +7,13 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/AI/DistrictDefenses.hpp"
 #include <EASTL/vector.h>
+#include <span>
 #include <vector>
+
+namespace Simulation { struct DistrictWork; struct BuildingDefinition; }
+namespace Simulation::DistrictConstruction { struct World; }
+namespace GameCore::City { struct Placement; }
+namespace Simulation::CityRangeAttack { struct DistrictStrength; }
 
 namespace GameCore::AI {
 
@@ -23,37 +29,28 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     CityKnowledge();
-    // XP2 declaration 0x1ffe090
-    CityKnowledge(const GameCore::Player::CityID & id);
-    // XP2 declaration 0x1ffe270
+    CityKnowledge(const GameCore::Player::CityID & id, const GameCore::City::Instance& city);
     void IncrementTurn();
 private:
-    // XP2 declaration 0x1ffe280
-    void Update(const GameCore::City::Instance & city);
+    void Update(const GameCore::City::Instance & city, const GameCore::City::Placement& world);
 public:
-    // XP2 declaration 0x1ffe3f0
-    void Update(const GameCore::District::Instance & district);
+    void Update(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
     // XP2 declaration 0x1ffe710
     void Update(GameCore::BuildingTypes wonder, const Simulation::PlotCoord & location);
-    // XP2 declaration 0x1ffe7c0
     int GetNumDefenses() const;
     // XP2 declaration 0x1ffe870
     int GetNumDistricts() const;
-    // XP2 declaration 0x1ffe8c0
-    int GetNumWonders() const;
+    int GetNumWonders(std::span<const Simulation::BuildingDefinition> buildings) const;
     int GetDefense(bool fullValue) const;
     // XP2 declaration 0x1ffeab0
     void LogCityKnowledge(int gameTurn, GameCore::PlayerTypes owner, GameCore::Interfaces::ILogFile1 * log) const;
-    // XP2 declaration 0x2002e00
     int GetNumDefensiveDistricts() const;
     GameCore::Player::CityID GetId() const;
-    // XP2 declaration 0x2003a10
     GameCore::PlayerTypes GetOwner() const;
     const Simulation::PlotCoord & GetLocation() const;
     bool OwnedBy(GameCore::PlayerTypes player) const;
     ~CityKnowledge();
-    // XP2 declaration 0x20079d0
-    CityKnowledge(GameCore::AI::CityKnowledge &&);
+    CityKnowledge(GameCore::AI::CityKnowledge &&) noexcept;
     // XP2 declaration 0x2008390
     GameCore::AI::CityKnowledge & operator=(GameCore::AI::CityKnowledge &&);
     bool IsOccupied() const;
@@ -71,12 +68,9 @@ public:
     int GetPopulation() const;
     bool IsOriginalCapitalCity() const;
     bool IsCapitalCity() const;
-    // XP2 declaration 0x21d6690
     int GetExpectedYield(GameCore::YieldTypes yieldType) const;
-    // XP2 declaration 0x21d66c0
     // DWARF: const Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1, 0> > & GetCityGreatWorks() const;
     const std::vector<GameCore::GreatWorkListIndex> & GetCityGreatWorks() const;
-    // XP2 declaration 0x21d66d0
     // DWARF: const GameCore::AI::CityKnowledge::ResourceIndexList<int> & GetOwnedResources() const;
     const ResourceIndexList<int> & GetOwnedResources() const;
 public:

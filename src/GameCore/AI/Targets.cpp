@@ -1,5 +1,8 @@
 #include "GameCore/AI/Targets.hpp"
 
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20def40
@@ -50,13 +53,9 @@ const char * Targets::TargetName(const GameCore::AI::AiTargetType & type) {
     xp2::unimplemented(0x213ce60);
 }
 
-// XP2 pending 0x2171630
+// Linux XP2 RVA 0x2171630
 const std::vector<Simulation::PlotCoord> & Targets::GetOperationStartPoints() const {
-    /* XP2 assembly
-    0x2171630: lea    rax,[rdi+0x9b0]
-    0x2171637: ret
-    */
-    xp2::unimplemented(0x2171630);
+    return m_operationStartPoints;
 }
 
 // XP2 pending 0x21a7c00
@@ -975,6 +974,7 @@ Targets::Targets() {
     0x21a8c75: call   1f76d40 <_Unwind_Resume@plt>
     */
     m_syncArchive.Register("m_knowledgeBase", &m_knowledgeBase);
+    m_syncArchive.Register("m_operationStartPoints", &m_operationStartPoints);
 }
 
 // Linux XP2 RVA 0x21a8d50
@@ -2708,8 +2708,8 @@ void Targets::PrioritizeCivilianEscorts() {
     xp2::unimplemented(0x21aa8b0);
 }
 
-// XP2 pending 0x21aa9b0
-void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority priority) {
+// Linux XP2 RVA 0x21aa9b0
+void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCore::Player::Instance& player, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength) {
     /* XP2 assembly
     0x21aa9b0: push   rbp
     0x21aa9b1: push   r15
@@ -3044,7 +3044,26 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority priorit
     0x21aaead: pop    rbp
     0x21aaeae: ret
     */
-    xp2::unimplemented(0x21aa9b0);
+    // Only the city-state district pass and operation origins are recovered.
+    auto& world = sites.terrain.builder.game;
+    auto& game = world.grants.game;
+    if (!game.GetConfiguration(player.GetID()).IsMinor()) return;
+    if (!game.visibility) throw std::logic_error("missing target visibility");
+    m_player = &player;
+    m_knowledgeBase.game = &game;
+    const auto& visibility = m_player->GetVisibility(*game.visibility);
+    for (unsigned i = 0; i < game.map->GetPlotCount(); ++i) {
+        if (!visibility.IsVisible(i) && !visibility.IsRevealed(i)) continue;
+        const auto id = world.plots.at(i).GetDistrict();
+        if (id.IsValid()) EditKnowledgeBase().UpdateCity(id, sites, strength);
+    }
+
+    m_syncArchive.variables.at(1).dirty = true;
+    m_operationStartPoints.clear();
+    const auto& cities = world.players.at(m_player->GetID());
+    m_operationStartPoints.reserve(cities.Size());
+    for (const auto& [id, city] : cities.GetList())
+        m_operationStartPoints.push_back(city.GetLocation());
 }
 
 // XP2 pending 0x21aaeb0

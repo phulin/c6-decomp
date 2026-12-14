@@ -4,7 +4,6 @@
 // XP2 test 0x213cc70 Targets::begin
 // XP2 test 0x213cc80 Targets::end
 // XP2 test 0x213ce60 Targets::TargetName
-// XP2 test 0x2171630 Targets::GetOperationStartPoints
 // XP2 test 0x21a7c00 Targets::PrioritizeUnitsNearCamps
 // XP2 test 0x21a7d80 Targets::PrioritizeUnitsNearMyCities
 // XP2 test 0x21a7f20 Targets::InitializeSignals
@@ -15,7 +14,6 @@
 // XP2 test 0x21a9150 Targets::InitializePostLoad
 // XP2 test 0x21a9160 Targets::CollectTargets
 // XP2 test 0x21aa8b0 Targets::PrioritizeCivilianEscorts
-// XP2 test 0x21aa9b0 Targets::UpdateKnowledgeBase
 // XP2 test 0x21aaeb0 Targets::DoTurnActivate
 // XP2 test 0x21aaf20 Targets::DoTurn
 // XP2 test 0x21aaf90 Targets::CityDestroyed

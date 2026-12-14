@@ -206,7 +206,6 @@ public:
     GameCore::City::Resources & Assign(const GameCore::City::Resources &);
     // XP2 declaration 0x28c6740
     void Destruct();
-    // XP2 declaration 0x28c6a40
     // DWARF: void GetLocalResourceTypes(Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & resourceCounts, bool improved) const;
     void GetLocalResourceTypes(std::vector<int> & resourceCounts, bool improved) const;
     // XP2 declaration 0x28c6d10

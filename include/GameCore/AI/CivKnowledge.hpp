@@ -66,8 +66,7 @@ private:
 public:
     // XP2 declaration 0x2000fb0
     void DestroyCity(const GameCore::Player::ComponentID & id);
-    // XP2 declaration 0x2001030
-    void UpdateCity(const GameCore::Player::ComponentID & id);
+    void UpdateCity(const GameCore::Player::ComponentID & id, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
     // XP2 declaration 0x2001130
     void UpdateWonder(GameCore::BuildingTypes wonder, const GameCore::PlotCoord & location);
     // XP2 declaration 0x2001230

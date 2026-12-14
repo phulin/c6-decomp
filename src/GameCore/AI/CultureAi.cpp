@@ -2245,7 +2245,7 @@ int CultureAi::GetBestParkTourism() const {
 }
 
 // XP2 pending 0x202d1d0
-GameCore::FixedPoint CultureAi::GetGreatWorkValue(GameCore::GreatWorkListIndex gw, bool fromMe) const {
+FixedPointT<8> CultureAi::GetGreatWorkValue(GameCore::GreatWorkListIndex gw, bool fromMe) const {
     /* XP2 assembly
     0x202d1d0: push   rbp
     0x202d1d1: push   r15

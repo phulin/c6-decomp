@@ -454,7 +454,15 @@ void CityBuild::CheckForThreat() {
     const auto* known = player.GetTargets().GetKnowledgeBase().GetKnownCity(
         GameCore::Player::CityID{GameCore::PlayerTypes{id.GetOwner()}, id.GetID()});
     tree->ChangeOwnerName("Defense " + record.name);
-    tree->SetPresentValue(known ? ValueManager::CityValue(*known, &player) : FixedPointT<8>{});
+    FixedPointT<8> value{};
+    if (known) {
+        const auto& definitions = record.yields.value().rules.defs;
+        const auto* production = record.GetBuildQueue().effects.buildings;
+        const auto& world = manager.roster.player.world;
+        value = definitions.CityValue(*known, &player, production ? production->definitions :
+            std::span<const Simulation::BuildingDefinition>{}, world.pressure);
+    }
+    tree->SetPresentValue(value);
     tree->SetRecruitPriority(GameCore::AI::Control::ControlPriority{threat});
 }
 

@@ -28,7 +28,7 @@ rva	implementation	test	status	limits
 0x1fdb360	GameCore::AI::CityBuild::BuildingValue	tests/GameCore/AI/CityBuild.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
 0x1fdb460	GameCore::AI::CityBuild::DistrictValue	tests/GameCore/AI/CityBuild.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
 0x1fdb5c0	GameCore::AI::CityBuild::ProjectValue	tests/GameCore/AI/CityBuild.cpp threats	implemented	PresentValueOf overload. The caller supplies per-plot Q8 evaluations.
-0x1fdb640	GameCore::AI::CityBuild::CheckForThreat	tests/GameCore/AI/CityBuild.cpp threats	implemented	City-state military start and defense tree assignment. Unknown city value is zero. Known cities call pending CityValue. Major choices external.
+0x1fdb640	GameCore::AI::CityBuild::CheckForThreat	tests/GameCore/AI/CityBuild.cpp threats	implemented	City-state military start and defense tree assignment. Unknown city value is zero. Known cities use observed CityValue with the limits in city_observations.tsv. Major choices external.
 0x1fdbe10	GameCore::AI::CityBuild::CheckForUnitOrBuilding	tests/GameCore/AI/CityBuild.cpp trees	implemented	City-state only. Bound catalogs and prerequisite checks, one-use manager tree at city priority, ID before live trigger.
 0x1fdc1b0	GameCore::AI::CityBuild::CheckForDistrict	tests/GameCore/AI/CityBuild.cpp trees	implemented	Bound definition catalogs, prerequisite lookups and one-use tree creation and registration.
 0x1fdc450	GameCore::AI::CityBuild::GetBestDistrict	tests/GameCore/AI/CityBuild.cpp trees	implemented	Resolved plot values and controller IDs. Ties use the supplied gameplay stream.
