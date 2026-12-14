@@ -1,3 +1,4 @@
+#include "c6/message_stream/tracked.hpp"
 #include "c6/initialization/player_stats_stream.hpp"
 
 #include "c6/message_stream/array_stream.hpp"
@@ -67,18 +68,10 @@ PlayerStatsStream::Tracked PlayerStatsStream::VictoryPoints() const {
             h.include_diplomatic_steps, h.diplomatic_steps};
 }
 
-// Linux XP2 RVA 0x2d50a60
 void PlayerStatsStream::SaveTracked(std::ostream& out, Tracked value, unsigned depth) const {
-    if (depth > 64 || value.steps.size() > INT32_MAX)
-        throw std::length_error("excessive statistics history");
-    Write(out, Hash{1});
-    Write(out, value.total_q8);
-    Write(out, value.include_steps);
-    for (const auto bound : {value.minimum_q8, value.maximum_q8}) {
-        Write(out, bound.has_value());
-        if (bound) Write(out, *bound);
-    }
-    Write(out, Id(value.steps.size()));
+    if (depth > 64) throw std::length_error("excessive statistics history");
+    message_stream::WriteTracked(out, {value.total_q8}, value.include_steps,
+                                 value.minimum_q8, value.maximum_q8, value.steps.size());
     for (auto& step : value.steps) {
         Write(out, step.priority);
         Write(out, step.source);
@@ -88,18 +81,10 @@ void PlayerStatsStream::SaveTracked(std::ostream& out, Tracked value, unsigned d
     }
 }
 
-// Linux XP2 RVA 0x2d50c00
 void PlayerStatsStream::LoadTracked(std::istream& in, Tracked value, unsigned depth) const {
     if (depth > 64) throw std::length_error("excessive statistics history");
-    const Id version = take<Id>(in);
-    value.total_q8 = version >= 1 ? take<Id>(in) : 0;
-    value.include_steps = version < 1 || take<bool>(in);
-    // A missing bound leaves the previous setting intact. Existing steps
-    // survive this call too. The enclosing Stats reader does its own reset.
-    if (version >= 1 && take<bool>(in)) value.minimum_q8 = take<Id>(in);
-    if (version >= 1 && take<bool>(in)) value.maximum_q8 = take<Id>(in);
-    const Id count = version >= 1 ? take<Id>(in) : 0;
-    if (count < 0) throw std::invalid_argument("negative statistics step count");
+    const Id count = message_stream::ReadTracked(in, value.total_q8, value.include_steps,
+                                                  value.minimum_q8, value.maximum_q8);
     for (Id i = 0; i < count; ++i) {
         Step step{};
         Read(in, step.priority);

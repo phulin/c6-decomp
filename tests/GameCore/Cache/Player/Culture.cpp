@@ -1,28 +1,16 @@
 #include "GameCore/Cache/Player/Culture.hpp"
 
-// XP2 test 0x27a1050 Culture::GetTurnsLeft
-// XP2 test 0x27a12e0 Culture::GetExtraTradeRouteTourismModifier
 // XP2 test 0x27ca0d0 Culture::Initialize
 // XP2 test 0x27ca0e0 Culture::Update
 // XP2 test 0x27ca150 Culture::Check
 // XP2 test 0x27ca1f0 Culture::Fill
 // XP2 test 0x27ca3f0 Culture::GetTurnsLeftForCivics
-// XP2 test 0x27ca470 Culture::Update
 // XP2 test 0x27ca4d0 Culture::Fill
-// XP2 test 0x27ca580 Culture::GetCultureYield
 // XP2 test 0x27ca5a0 Culture::GetCultureYieldToolTip
-// XP2 test 0x27ca5c0 Culture::GetLifetimeCulture
-// XP2 test 0x27ca5e0 Culture::GetStaycationers
-// XP2 test 0x27ca5f0 Culture::GetTouristsTo
 // XP2 test 0x27ca600 Culture::GetTouristsFrom
 // XP2 test 0x27ca630 Culture::GetTouristsFromTooltip
 // XP2 test 0x27ca670 Culture::GetTurnsUntilDominant
 // XP2 test 0x27ca6a0 Culture::GetTurnsUntilVictory
-// XP2 test 0x27ca6d0 Culture::GetCurrentGovernment
-// XP2 test 0x27ca6e0 Culture::IsInAnarchy
-// XP2 test 0x27ca6f0 Culture::GetNumPolicySlots
-// XP2 test 0x27ca700 Culture::GetNumPolicySlotsOpen
-// XP2 test 0x27ca710 Culture::GetNumPoliciesUnlocked
 // XP2 test 0x27ca720 Culture::IsPolicyUnlocked
 // XP2 test 0x27ca780 Culture::CanPolicyBeSlotted
 // XP2 test 0x27ca840 Culture::IsPolicyActive
@@ -32,7 +20,6 @@
 // XP2 test 0x27caaf0 Culture::GetEnactPolicyCost
 // XP2 test 0x27cab90 Culture::IsGovernmentUnlocked
 // XP2 test 0x27cac50 Culture::GetPolicyToUnlock
-// XP2 test 0x27cada0 Culture::GetProgressingCivic
 // XP2 test 0x27cade0 Culture::GetCultureCost
 // XP2 test 0x27cafd0 Culture::GetFlatBonus
 // XP2 test 0x27caff0 Culture::GetIncrementingBonus
@@ -46,4 +33,3 @@
 // XP2 test 0x27cb120 Culture::GetAutoThemedBuilding
 // XP2 test 0x27cb150 Culture::IsEverAutoThemable
 // XP2 test 0x27cb180 Culture::GetGreatWorksInCity
-// XP2 test 0x27cb360 Values::operator=

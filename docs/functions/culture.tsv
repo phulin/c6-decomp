@@ -1,6 +1,4 @@
 rva	implementation	test	status	limits
-0x1fe53a0	c6::GameAttribute::Value	tests/c6/research/research.cpp CheckScienceYield	implemented	-
-0x1fe7290	c6::TrackedValue::Value	tests/c6/research/research.cpp CheckScienceYield	implemented	Upper then lower Q8 limits.
 0x2036610	c6::civics::PlayerCulture::GetTurnsLeft	tests/c6/civics/civics.cpp CheckQueueAndForecast	implemented	Specific civic using supplied culture sources.
 0x203b960	c6::civics::PlayerCulture::EditCivicQueue	tests/c6/civics/civics.cpp CheckCultureInitialization	implemented	Returns the live queue, without archive tracking.
 0x203f060	c6::civics::PlayerCulture::GetStaycationers	tests/c6/civics/civics.cpp CheckStateQueries, CheckProgress	implemented	-

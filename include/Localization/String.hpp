@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <iosfwd>
 #include <memory>
 #include <string>
 #include <vector>
@@ -76,3 +77,8 @@ static_assert(sizeof(SharedString) == 0x20);
 static_assert(sizeof(String) == 0x80);
 
 } // namespace Localization
+
+namespace Serialization {
+std::ostream& Write(std::ostream&, const Localization::String&);
+std::istream& Read(std::istream&, Localization::String&);
+} // namespace Serialization

@@ -1,14 +1,11 @@
+#include "GameCore/Cache/PlayerCulture/EventStream/Entry.hpp"
 #include "GameCore/Cache/Player/Culture.hpp"
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27a1050
+// Linux XP2 RVA 0x27a1050
 int Culture::GetTurnsLeft() const {
-    /* XP2 assembly
-    0x27a1050: mov    eax,DWORD PTR [rdi+0x13c]
-    0x27a1056: ret
-    */
-    ::xp2::unimplemented(0x27a1050);
+    return m_kValues.m_Variants.m_iTurnsLeft;
 }
 
 // Linux XP2 RVA 0x27a1070
@@ -22,13 +19,9 @@ const GameCore::Analysis::Civic::CivicPath& Culture::GetResearchQueue() const {
     return m_kValues.m_kCivicsQueue;
 }
 
-// XP2 pending 0x27a12e0
+// Linux XP2 RVA 0x27a12e0
 int Culture::GetExtraTradeRouteTourismModifier() const {
-    /* XP2 assembly
-    0x27a12e0: mov    eax,DWORD PTR [rdi+0x140]
-    0x27a12e6: ret
-    */
-    ::xp2::unimplemented(0x27a12e0);
+    return m_kValues.m_Variants.m_iExtraTradeRouteTourismModifier;
 }
 
 // Linux XP2 RVA 0x27a1470
@@ -352,36 +345,11 @@ void Culture::GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture,
     ::xp2::unimplemented(0x27ca3f0);
 }
 
-// XP2 pending 0x27ca470
-void Culture::Update(const GameCore::Cache::PlayerCulture::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27ca470: push   r14
-    0x27ca472: push   rbx
-    0x27ca473: push   rax
-    0x27ca474: mov    r14,rsi
-    0x27ca477: mov    rbx,rdi
-    0x27ca47a: lea    rsi,[r14+0x8]
-    0x27ca47e: lea    rdi,[rbx+0x8]
-    0x27ca482: call   1f9fd20 <GameCore::Cache::Player::Culture::Values::operator=(GameCore::Cache::Player::Culture::Values const&)@plt>
-    0x27ca487: lea    rsi,[r14+0xe0]
-    0x27ca48e: lea    rdi,[rbx+0xe0]
-    0x27ca495: call   1f31f80 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::operator=(eastl::vector<GameCore::CivicTypes, eastl::allocator> const&)@plt>
-    0x27ca49a: cmp    rbx,r14
-    0x27ca49d: je     27ca4c3
-    0x27ca49f: add    rbx,0x148
-    0x27ca4a6: mov    rsi,QWORD PTR [r14+0x148]
-    0x27ca4ad: mov    rdx,QWORD PTR [r14+0x150]
-    0x27ca4b4: mov    rdi,rbx
-    0x27ca4b7: add    rsp,0x8
-    0x27ca4bb: pop    rbx
-    0x27ca4bc: pop    r14
-    0x27ca4be: jmp    1edaed0 <std::__1::enable_if<__is_forward_iterator<int*>::value&&is_constructible<int, std::__1::iterator_traits<int*>::reference>::value, void>::type std::__1::vector<int, std::__1::allocator<int> >::assign<int*>(int*, int*)@plt>
-    0x27ca4c3: add    rsp,0x8
-    0x27ca4c7: pop    rbx
-    0x27ca4c8: pop    r14
-    0x27ca4ca: ret
-    */
-    ::xp2::unimplemented(0x27ca470);
+// Linux XP2 RVA 0x27ca470
+void Culture::Update(const GameCore::Cache::PlayerCulture::EventStream::Entry& event, bool) {
+    m_kValues = event.m_kValues;
+    m_kValues.m_kCivicsQueue = event.m_kValues.m_kCivicsQueue;
+    m_TurnsLeftForCivic = event.m_TurnsLeftForCivic;
 }
 
 // XP2 pending 0x27ca4d0
@@ -439,18 +407,9 @@ void Culture::Fill(const GameCore::Player::Culture * pkCulture, GameCore::Player
     ::xp2::unimplemented(0x27ca4d0);
 }
 
-// XP2 pending 0x27ca580
-GameCore::FixedPoint Culture::GetCultureYield() const {
-    /* XP2 assembly
-    0x27ca580: push   rbx
-    0x27ca581: mov    rbx,rdi
-    0x27ca584: sub    rsi,0xffffffffffffff80
-    0x27ca588: call   1f54110 <GameAttribute::Value() const@plt>
-    0x27ca58d: mov    rax,rbx
-    0x27ca590: pop    rbx
-    0x27ca591: ret
-    */
-    ::xp2::unimplemented(0x27ca580);
+// Linux XP2 RVA 0x27ca580
+c6::FixedPointT<8> Culture::GetCultureYield() const {
+    return m_kValues.m_CultureYield.Value();
 }
 
 // XP2 pending 0x27ca5a0
@@ -467,36 +426,19 @@ std::string Culture::GetCultureYieldToolTip() const {
     ::xp2::unimplemented(0x27ca5a0);
 }
 
-// XP2 pending 0x27ca5c0
-GameCore::FixedPoint Culture::GetLifetimeCulture() const {
-    /* XP2 assembly
-    0x27ca5c0: push   rbx
-    0x27ca5c1: mov    rbx,rdi
-    0x27ca5c4: add    rsi,0x118
-    0x27ca5cb: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27ca5d0: mov    rax,rbx
-    0x27ca5d3: pop    rbx
-    0x27ca5d4: ret
-    */
-    ::xp2::unimplemented(0x27ca5c0);
+// Linux XP2 RVA 0x27ca5c0
+c6::FixedPointT<8> Culture::GetLifetimeCulture() const {
+    return m_kValues.m_Variants.m_xLifetimeCulture;
 }
 
-// XP2 pending 0x27ca5e0
+// Linux XP2 RVA 0x27ca5e0
 int Culture::GetStaycationers() const {
-    /* XP2 assembly
-    0x27ca5e0: mov    eax,DWORD PTR [rdi+0x11c]
-    0x27ca5e6: ret
-    */
-    ::xp2::unimplemented(0x27ca5e0);
+    return m_kValues.m_Variants.m_iStaycationers;
 }
 
-// XP2 pending 0x27ca5f0
+// Linux XP2 RVA 0x27ca5f0
 int Culture::GetTouristsTo() const {
-    /* XP2 assembly
-    0x27ca5f0: mov    eax,DWORD PTR [rdi+0x120]
-    0x27ca5f6: ret
-    */
-    ::xp2::unimplemented(0x27ca5f0);
+    return m_kValues.m_Variants.m_iTouristsTo;
 }
 
 // XP2 pending 0x27ca600
@@ -581,49 +523,29 @@ int Culture::GetTurnsUntilVictory() const {
     ::xp2::unimplemented(0x27ca6a0);
 }
 
-// XP2 pending 0x27ca6d0
+// Linux XP2 RVA 0x27ca6d0
 int Culture::GetCurrentGovernment() const {
-    /* XP2 assembly
-    0x27ca6d0: mov    eax,DWORD PTR [rdi+0x124]
-    0x27ca6d6: ret
-    */
-    ::xp2::unimplemented(0x27ca6d0);
+    return m_kValues.m_Variants.m_iCurrentGovernment;
 }
 
-// XP2 pending 0x27ca6e0
+// Linux XP2 RVA 0x27ca6e0
 bool Culture::IsInAnarchy() const {
-    /* XP2 assembly
-    0x27ca6e0: mov    al,BYTE PTR [rdi+0x128]
-    0x27ca6e6: ret
-    */
-    ::xp2::unimplemented(0x27ca6e0);
+    return m_kValues.m_Variants.m_bAnarchy;
 }
 
-// XP2 pending 0x27ca6f0
+// Linux XP2 RVA 0x27ca6f0
 int Culture::GetNumPolicySlots() const {
-    /* XP2 assembly
-    0x27ca6f0: mov    eax,DWORD PTR [rdi+0x12c]
-    0x27ca6f6: ret
-    */
-    ::xp2::unimplemented(0x27ca6f0);
+    return m_kValues.m_Variants.m_iNumPolicySlots;
 }
 
-// XP2 pending 0x27ca700
+// Linux XP2 RVA 0x27ca700
 int Culture::GetNumPolicySlotsOpen() const {
-    /* XP2 assembly
-    0x27ca700: mov    eax,DWORD PTR [rdi+0x130]
-    0x27ca706: ret
-    */
-    ::xp2::unimplemented(0x27ca700);
+    return m_kValues.m_Variants.m_iNumPolicySlotsOpen;
 }
 
-// XP2 pending 0x27ca710
+// Linux XP2 RVA 0x27ca710
 int Culture::GetNumPoliciesUnlocked() const {
-    /* XP2 assembly
-    0x27ca710: mov    eax,DWORD PTR [rdi+0x134]
-    0x27ca716: ret
-    */
-    ::xp2::unimplemented(0x27ca710);
+    return m_kValues.m_Variants.m_iNumPoliciesUnlocked;
 }
 
 // XP2 pending 0x27ca720
@@ -923,13 +845,9 @@ int Culture::GetPolicyToUnlock(GameCore::BuildingTypes eBuilding) const {
     ::xp2::unimplemented(0x27cac50);
 }
 
-// XP2 pending 0x27cada0
+// Linux XP2 RVA 0x27cada0
 int Culture::GetProgressingCivic() const {
-    /* XP2 assembly
-    0x27cada0: mov    eax,DWORD PTR [rdi+0x138]
-    0x27cada6: ret
-    */
-    ::xp2::unimplemented(0x27cada0);
+    return static_cast<int>(m_kValues.m_Variants.m_iProgressingCivic);
 }
 
 // Linux XP2 RVA 0x27cadb0
@@ -1178,47 +1096,7 @@ Culture::Values::Values() : m_CultureYield(true, {}, {}) {}
 // Linux XP2 RVA 0x27cb300
 Culture::Values::~Values() = default;
 
-// XP2 pending 0x27cb360
-Culture::Values& Culture::Values::operator=(const Culture::Values&) {
-    /* XP2 assembly
-    0x27cb360: push   r14
-    0x27cb362: push   rbx
-    0x27cb363: push   rax
-    0x27cb364: mov    rbx,rsi
-    0x27cb367: mov    r14,rdi
-    0x27cb36a: call   1ef5aa0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27cb36f: lea    rdi,[r14+0x18]
-    0x27cb373: lea    rsi,[rbx+0x18]
-    0x27cb377: call   1ef5aa0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27cb37c: lea    rdi,[r14+0x30]
-    0x27cb380: lea    rsi,[rbx+0x30]
-    0x27cb384: call   1ef5aa0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27cb389: lea    rdi,[r14+0x48]
-    0x27cb38d: lea    rsi,[rbx+0x48]
-    0x27cb391: call   1ef5aa0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27cb396: lea    rdi,[r14+0x60]
-    0x27cb39a: lea    rsi,[rbx+0x60]
-    0x27cb39e: call   1f80c80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27cb3a3: lea    rdi,[r14+0x78]
-    0x27cb3a7: lea    rsi,[rbx+0x78]
-    0x27cb3ab: call   1edb2b0 <GameAttribute::operator=(GameAttribute const&)@plt>
-    0x27cb3b0: lea    rdi,[r14+0xd8]
-    0x27cb3b7: lea    rsi,[rbx+0xd8]
-    0x27cb3be: call   1f31f80 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::operator=(eastl::vector<GameCore::CivicTypes, eastl::allocator> const&)@plt>
-    0x27cb3c3: lea    rdi,[r14+0xf8]
-    0x27cb3ca: lea    rsi,[rbx+0xf8]
-    0x27cb3d1: call   1eb51e0 <Types::Vector<GameCore::Player::GovernmentSlot, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::Player::GovernmentSlot, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27cb3d6: lea    rdi,[r14+0x110]
-    0x27cb3dd: add    rbx,0x110
-    0x27cb3e4: mov    rsi,rbx
-    0x27cb3e7: call   1e3a4f0 <GameCore::PlayerCulture::Reflection::Variants1::operator=(GameCore::PlayerCulture::Reflection::Variants1 const&)@plt>
-    0x27cb3ec: mov    rax,r14
-    0x27cb3ef: add    rsp,0x8
-    0x27cb3f3: pop    rbx
-    0x27cb3f4: pop    r14
-    0x27cb3f6: ret
-    */
-    ::xp2::unimplemented(0x27cb360);
-}
+// Linux XP2 RVA 0x27cb360
+Culture::Values& Culture::Values::operator=(const Values&) = default;
 
 } // namespace GameCore::Cache::Player

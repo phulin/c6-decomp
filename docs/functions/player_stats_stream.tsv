@@ -10,5 +10,3 @@ rva	implementation	test	status	limits
 0x2b7c710	c6::initialization::PlayerStatsStream::WriteStats	tests/c6/initialization/player_stats_stream.cpp versions, failures, archived	implemented	Version 27. Supply the grant and score bindings, definition order and any step label writer.
 0x2b7cb00	c6::initialization::PlayerStatsStream::ReadStats	tests/c6/initialization/player_stats_stream.cpp versions, failures, archived	implemented	Versions 1 through 27. Requires 64 entries per present observation vector. Archive bookkeeping excluded.
 0x2b84dc0	c6::initialization::PlayerStatsStream::ReadVersionedProjects	tests/c6/initialization/player_stats_stream.cpp arrays	implemented	Integer fallback, supplied dense project definitions.
-0x2d50a60	c6::initialization::PlayerStatsStream::SaveTracked	tests/c6/initialization/player_stats_stream.cpp tracked	implemented	Host writes each step label. Local recursion limit 64.
-0x2d50c00	c6::initialization::PlayerStatsStream::LoadTracked	tests/c6/initialization/player_stats_stream.cpp tracked	implemented	Host consumes each step label. Appends complete steps. Local recursion limit 64.

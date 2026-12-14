@@ -33,3 +33,30 @@ Q8 values and localized strings. The summary repository uses the nested
 standard string tuples from its XP2 DWARF field declaration and the Q8
 vector copy at 0x2d3c088. DWARF entries 0x080f99c0 and 0x080f9aa0 give its
 unsigned scoped enums. No summary processing or formatting was added.
+
+## Tracked values in XP2 streams
+
+[GameAttribute and TrackedValue](functions/game_attribute.tsv) use the binary
+host stream operators. The version words at 0x2f88e98 and 0x2f88e9c are both
+one. An attribute writes its base then its percentage modifier. Each tracked
+value writes the raw Q8 total, the tracking flag, two optional Q8 bounds and
+a signed step count. Each step writes priority, ID, a localized label and a
+recursive value. Loading appends in wire order even when tracking is disabled.
+A missing bound leaves the old bound in place. A short nested record leaves
+the parent prefix and any earlier complete steps in place.
+
+The localized label adapter uses the city name codec for base text, typed
+arguments, nested labels and names. Forms, composed text and language do not
+appear in this format. The shared codec accepts the current writer format
+and limits label nesting to 64. The stats adapter still borrows the Congress
+total and delegates its labels to the host. It shares the tracked prefix and
+keeps its existing recursion limit. The global tracked operators use XP2's
+recursive calls and expect trusted inputs.
+
+GNU objdump shows that both step insertion overloads use lower bound on
+signed priority. The value overload adds the bounded contribution to the
+raw total before checking tracking and zero. The label-only overload inserts
+a zero value with tracking disabled. The native emplace instantiations take
+the named label and contribution by reference and copy them. Moves transfer
+the step vector and clear the source bounds, retaining its raw total and flag.
+The focused tests compare computed bytes and ownership on synthetic inputs.

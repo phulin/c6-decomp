@@ -1,0 +1,32 @@
+rva	implementation	test	status	limits
+0x1fe53a0	GameAttribute::Value	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x1fe5460	GameAttribute::Modifier	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x1fe5470	TrackedValue::SetMinValue	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x1fe5480	TrackedValue::SetMaxValue	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x1fe7290	TrackedValue::Value	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x2126a70	GameAttribute::Base	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x2128b40	TrackedValue::AddStep	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Named rvalue parameters copied into the lower-bound insertion.
+0x2128eb0	TrackedValue::TrackedStepComparer::operator()	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x2129420	TrackedValue::TrackedValue	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Host vectors and localization owners.
+0x2129740	TrackedValue::TrackedValue	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Host vectors and localization owners.
+0x2129820	TrackedValue::operator=	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Host vectors and localization owners.
+0x271b710	GameAttribute::operator=	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Host vectors and localization owners.
+0x271b740	TrackedValue::operator=	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Host vectors and localization owners.
+0x271b970	GameAttribute::GameAttribute	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Host vectors and localization owners.
+0x271be90	GameAttribute::Base	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x271c0e0	GameAttribute::Modifier	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x271c0f0	TrackedValue::Steps	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x27cb4a0	GameAttribute::operator=	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Host vectors and localization owners.
+0x27eb4a0	GameAttribute::GameAttribute	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Host vectors and localization owners.
+0x289c040	TrackedValue::ReserveSteps	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x289c250	TrackedValue::ShrinkToFit	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x289cfe0	TrackedValue::IncludeSteps	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x2a81e30	TrackedValue::AddStep	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Named rvalue parameters copied into the lower-bound insertion.
+0x2d4e340	operator<<(GameAttribute)	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Host binary streams.
+0x2d4e360	operator>>(GameAttribute)	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Host binary streams.
+0x2d4e380	operator<<(TrackedValue)	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Host binary streams.
+0x2d4e3a0	operator>>(TrackedValue)	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	Host binary streams.
+0x2d509b0	GameAttribute::save	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x2d509f0	GameAttribute::load	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	-
+0x2d50a60	TrackedValue::save	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	XP2 v1 fields. Uses current localized string format and host vectors. Rejects negative counts on input.
+0x2d50c00	TrackedValue::load	tests/c6/initialization/player_stats_stream.cpp attributes	implemented	XP2 v1 fields. Uses current localized string format and host vectors. Rejects negative counts on input.

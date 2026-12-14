@@ -12,7 +12,6 @@ struct TrackedValue {
     std::optional<std::int32_t> minimum_q8{};
     std::optional<std::int32_t> maximum_q8{};
 
-    // Linux XP2 RVA 0x1fe7290
     [[nodiscard]] std::int32_t Value() const noexcept {
         auto value = total_q8;
         if (maximum_q8) value = std::min(value, *maximum_q8);
@@ -25,11 +24,13 @@ struct GameAttribute {
     TrackedValue base{};
     TrackedValue modifier{};
 
-    // Linux XP2 RVA 0x1fe53a0
-    [[nodiscard]] std::int32_t Value() const noexcept {
-        const auto amount = base.Value();
-        const auto change = std::int64_t{amount} * modifier.Value() / (100 * 256);
+    static std::int32_t ApplyModifier(std::int32_t amount, std::int32_t percent) noexcept {
+        const auto change = std::int64_t{amount} * percent / (100 * 256);
         return static_cast<std::int32_t>(amount + change);
+    }
+
+    [[nodiscard]] std::int32_t Value() const noexcept {
+        return ApplyModifier(base.Value(), modifier.Value());
     }
 };
 

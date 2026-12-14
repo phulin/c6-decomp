@@ -17,7 +17,6 @@ public:
 
         Values();
         ~Values();
-        // XP2 declaration 0x27cb360
         Values& operator=(const Values&);
         BoolArray m_abHasCivic;  // 0x0
         BoolArray m_abCivicRevealed;  // 0x18
@@ -30,11 +29,9 @@ public:
         GameCore::PlayerCulture::Reflection::Variants1 m_Variants;  // 0x110
     };
 
-    // XP2 declaration 0x27a1050
     int GetTurnsLeft() const;
     bool HasCivic(GameCore::CivicTypes eCivic) const;
     const GameCore::Analysis::Civic::CivicPath & GetResearchQueue() const;
-    // XP2 declaration 0x27a12e0
     int GetExtraTradeRouteTourismModifier() const;
     c6::FixedPointT<8> GetCulturalProgress(GameCore::CivicTypes eCivic) const;
     bool CanTriggerBoost(GameCore::CivicTypes eCivic) const;
@@ -56,20 +53,15 @@ public:
     // XP2 declaration 0x27ca3f0
     // DWARF: static void GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::__1::vector<int, std::__1::allocator<int> > & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield);
     static void GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::vector<int> & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield);
-    // XP2 declaration 0x27ca470
     void Update(const GameCore::Cache::PlayerCulture::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x27ca4d0
     static void Fill(const GameCore::Player::Culture * pkCulture, GameCore::PlayerCulture::Reflection::Variants1 * pkBuffer);
-    // XP2 declaration 0x27ca580
-    GameCore::FixedPoint GetCultureYield() const;
+    c6::FixedPointT<8> GetCultureYield() const;
     // XP2 declaration 0x27ca5a0
     // DWARF: std::__1::string GetCultureYieldToolTip() const;
     std::string GetCultureYieldToolTip() const;
-    // XP2 declaration 0x27ca5c0
-    GameCore::FixedPoint GetLifetimeCulture() const;
-    // XP2 declaration 0x27ca5e0
+    c6::FixedPointT<8> GetLifetimeCulture() const;
     int GetStaycationers() const;
-    // XP2 declaration 0x27ca5f0
     int GetTouristsTo() const;
     // XP2 declaration 0x27ca600
     int GetTouristsFrom(GameCore::PlayerTypes ePlayer) const;
@@ -80,15 +72,10 @@ public:
     int GetTurnsUntilDominant(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x27ca6a0
     int GetTurnsUntilVictory() const;
-    // XP2 declaration 0x27ca6d0
     int GetCurrentGovernment() const;
-    // XP2 declaration 0x27ca6e0
     bool IsInAnarchy() const;
-    // XP2 declaration 0x27ca6f0
     int GetNumPolicySlots() const;
-    // XP2 declaration 0x27ca700
     int GetNumPolicySlotsOpen() const;
-    // XP2 declaration 0x27ca710
     int GetNumPoliciesUnlocked() const;
     // XP2 declaration 0x27ca720
     bool IsPolicyUnlocked(GameCore::HashID ePolicyHash) const;
@@ -108,7 +95,6 @@ public:
     bool IsGovernmentUnlocked(GameCore::HashID governmentHash) const;
     // XP2 declaration 0x27cac50
     int GetPolicyToUnlock(GameCore::BuildingTypes eBuilding) const;
-    // XP2 declaration 0x27cada0
     int GetProgressingCivic() const;
     int GetTurnsLeft(GameCore::CivicTypes eCivic) const;
     // XP2 declaration 0x27cade0

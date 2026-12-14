@@ -104,8 +104,11 @@ owns the same two records after a player ID. Their destructors release the
 turns vector before `Values`. Uninitializing the cache clears the civic queue
 and preserves its allocation. The preceding Techs cache likewise owns its
 values and turns vector. Both yield records enable step tracking with zero
-initial base and modifier. The cache uses host allocations. Filling the
-arrays and synchronizing snapshots are still pending.
+initial base and modifier. The cache uses host allocations. An event update copies
+all nine fields in declaration order, repeats the queue assignment and then
+copies the per-civic turns. The caller must populate the reflection scalars
+before copying an event. XP2 initializes only their Q8 member. Filling
+from live culture and sync checking remain pending.
 
 With EASTL allocator names enabled, the layout probe matched XP2 offsets
 0x1d8 for Culture and 0x338 for Diplomacy within `InstanceValues`. It also

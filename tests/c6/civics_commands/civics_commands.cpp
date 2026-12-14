@@ -430,11 +430,55 @@ void cache_lifetime() {
         check(cache.DoesLockExist(GameCore::PolicyTypes(index))
               && cache.DoesLockExist(GameCore::GovernmentTypes(index)), "cached locks");
     }
-    auto& path = const_cast<GameCore::Analysis::Civic::CivicPath&>(queue);
-    path.push_back(GameCore::CivicTypes(1));
+    check(cache.GetCultureYield().raw == 0 && cache.GetLifetimeCulture().raw == 0, "initial culture yield");
+    auto& values = event.m_kValues;
+    const bool flags[]{false, true};
+    const bool other[]{true, false};
+    const c6::FixedPointT<8> progress[]{{-21}, {1001}};
+    values.m_abHasCivic.push_back(flags, 2);
+    values.m_abCivicRevealed.push_back(other, 2);
+    values.m_abBoostTriggered.push_back(other, 2);
+    values.m_abCanTriggerBoost.push_back(flags, 2);
+    values.m_axCulturalProgress.push_back(progress, 2);
+    values.m_CultureYield = ::GameAttribute(true, {512}, {25 * 256});
+    values.m_CultureYield.Base().AddStep(::TrackedValue(false, {256}), 7, 2, {});
+    const auto civic = GameCore::CivicTypes(1);
+    values.m_kCivicsQueue.push_back(civic);
+    event.m_TurnsLeftForCivic = {17, 18};
+    auto& reflection = values.m_Variants;
+    reflection.m_xLifetimeCulture.raw = -42;
+    reflection.m_iStaycationers = 1;
+    reflection.m_iTouristsTo = 2;
+    reflection.m_iCurrentGovernment = 3;
+    reflection.m_bAnarchy = true;
+    reflection.m_iNumPolicySlots = 5;
+    reflection.m_iNumPolicySlotsOpen = 6;
+    reflection.m_iNumPoliciesUnlocked = 7;
+    reflection.m_iProgressingCivic = GameCore::CivicTypes(8);
+    reflection.m_iTurnsLeft = 9;
+    reflection.m_iExtraTradeRouteTourismModifier = -10;
+    cache.Update(event, true);
+    check(cache.HasCivic(civic) && !cache.IsCivicRevealed(civic) && cache.CanTriggerBoost(civic)
+          && cache.HasBoostBeenTriggered(GameCore::TechTypes(0)) && cache.GetCulturalProgress(civic).raw == 1001,
+          "event flags and fixed-point progress");
+    check(cache.GetStaycationers() == 1 && cache.GetTouristsTo() == 2 && cache.GetCurrentGovernment() == 3
+          && cache.IsInAnarchy() && cache.GetNumPolicySlots() == 5 && cache.GetNumPolicySlotsOpen() == 6
+          && cache.GetNumPoliciesUnlocked() == 7 && cache.GetProgressingCivic() == 8
+          && cache.GetTurnsLeft() == 9 && cache.GetExtraTradeRouteTourismModifier() == -10,
+          "event reflection fields");
+    values.m_kCivicsQueue.clear();
+    event.m_TurnsLeftForCivic.clear();
+    reflection.m_xLifetimeCulture.raw = 89;
+    values.m_CultureYield = ::GameAttribute(false, {-10}, {});
+    check(cache.GetCultureYield().raw == 960 && cache.GetLifetimeCulture().raw == -42
+          && cache.GetTurnsLeft(civic) == 18 && queue.size() == 1 && queue[0] == civic,
+          "event data copied independently");
     const auto capacity = queue.capacity();
     cache.Uninitialize();
     check(queue.empty() && queue.capacity() == capacity, "clear retains the queue allocation");
+    cache.Update(event, false);
+    check(cache.GetCultureYield().raw == -10 && cache.GetLifetimeCulture().raw == 89
+          && cache.GetTurnsLeft(civic) == -1 && queue.empty(), "replace from second event");
 }
 
 } // namespace

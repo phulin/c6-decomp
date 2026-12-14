@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <stdexcept>
 #include <type_traits>
 
 namespace Platform {
@@ -24,6 +25,10 @@ template<class T>
 class ptr64 {
     Ptr64Support::Storage<T> m_Storage;
 public:
+    ptr64& operator=(T* ptr) {
+        m_Storage.ptr = ptr;
+        return *this;
+    }
     operator T*() const { return m_Storage.ptr; }
 };
 
@@ -71,7 +76,37 @@ public:
     Vector(const Vector&) = default;
     Vector(const Vector&) requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> = delete;
     Vector& operator=(const Vector&) = default;
-    Vector& operator=(const Vector&) requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> = delete;
+    Vector& operator=(const Vector& other) requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
+        if (this != &other) {
+            if (T* data = m_kBlock.pBlock) std::destroy_n(data, m_nCurrSize);
+            m_nCurrSize = 0;
+            push_back(other.m_kBlock.pBlock, other.size());
+        }
+        return *this;
+    }
+    void push_back(const T* values, unsigned int count)
+        requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
+        // Cache flags, Q8 progress and government slots have nonthrowing copies.
+        static_assert(std::is_nothrow_copy_constructible_v<T>);
+        if (!count) return;
+        if (count > UINT32_MAX - m_nCurrSize) throw std::length_error("cache array overflow");
+        const unsigned int size = m_nCurrSize + count;
+        T* data = m_kBlock.pBlock;
+        if (size > m_kBlock.nElements) {
+            auto* next = std::allocator<T>{}.allocate(size);
+            if (data) std::uninitialized_copy_n(data, m_nCurrSize, next);
+            std::uninitialized_copy_n(values, count, next + m_nCurrSize);
+            if (data) {
+                std::destroy_n(data, m_nCurrSize);
+                std::allocator<T>{}.deallocate(data, m_kBlock.nElements);
+            }
+            m_kBlock.pBlock = next;
+            m_kBlock.nElements = size;
+        } else {
+            std::uninitialized_copy_n(values, count, data + m_nCurrSize);
+        }
+        m_nCurrSize = size;
+    }
     ~Vector() = default;
     ~Vector() requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
         if (T* data = m_kBlock.pBlock) {

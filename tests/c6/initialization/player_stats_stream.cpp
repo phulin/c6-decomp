@@ -1,3 +1,4 @@
+#include "GameAttribute.hpp"
 #include "c6/initialization/player_stats_stream.hpp"
 
 #include "c6/message_stream/message_stream.hpp"
@@ -103,6 +104,98 @@ void arrays() {
     reject<std::invalid_argument>([&] { c.ReadVersionedProjects(in, 2, 3, 0); });
     reject<std::invalid_argument>([&] { c.ReadVersionedYields(in, 6, 7, 0); });
     f.unchanged();
+}
+
+void attributes() {
+    // A native XP2 attribute contains its own version, then two tracked
+    // values. The priority precedes the unsigned ID in each step.
+    ::GameAttribute value(true, {-1025}, {6400});
+    auto& base = value.Base();
+    base.SetMaxValue({-1000});
+    base.SetMinValue({-800});
+    value.Modifier().SetMaxValue({3200});
+    base.ReserveSteps(6);
+    check(base.Steps().capacity() >= 6, "reserve enabled");
+    ::TrackedValue child(true, {-50});
+    child.SetMinValue({-23});
+    child.AddStep(99, -3, {});
+    Localization::String label;
+    label.base = {std::shared_ptr<char>(new char[5]{'x', 'L', 'O', 'C', 0}, std::default_delete<char[]>{}), 5, 1, 3};
+    auto& arg = label.arguments.emplace_back();
+    arg.kind = 1;
+    arg.integer = -9;
+    arg.name = "N";
+    base.AddStep(std::move(child), 0xfedc1234u, -2, std::move(label));
+    check(child.Value().raw == -23 && child.Steps().size() == 1 && label.base.buffer,
+          "named step operands copied");
+    base.AddStep(::TrackedValue(true, {}), 12, -4, {});
+    base.ShrinkToFit();
+    const auto& view = value;
+    check(view.Base().Steps().size() == 1 && view.Base().Value().raw == -800 &&
+          view.Modifier().Value().raw == 3200 && view.Value().raw == -900, "clamp order and percentage");
+    const auto emptyLabel = fields(UINT32_MAX, std::uint8_t{1}, 0, std::uint8_t{}, std::uint8_t{});
+    const auto key = fields(UINT32_MAX, std::uint8_t{1}, 3) + "LOC" +
+        fields(std::uint8_t{1}, std::uint8_t{1}, -9, std::uint8_t{1}, 0, std::uint8_t{1}, 1) + "N";
+    const auto first = fields(1, -1048, true, true, -800, true, -1000, 1, -2, 0xfedc1234u) + key +
+        fields(1, -50, true, true, -23, false, 1, -3, 99) + emptyLabel + fields(1, 0, false, false, false, 0);
+    const auto bytes = fields(1) + first + fields(1, 6400, true, false, true, 3200, 0);
+    std::ostringstream out;
+    check(&(out << value) == &out && out.str() == bytes, "attribute bytes and stream identity");
+    ::GameAttribute read(false, {}, {});
+    std::istringstream in(bytes + fields(0, 101));
+    check(&(in >> read) == &in && read.Value().raw == -900, "read attribute");
+    in >> read;
+    const auto& restored = std::get<1>(read.Base().Steps().at(0));
+    check(in.tellg() == std::streampos(bytes.size() + 4) && read.Value().raw == -900 &&
+          restored.arguments.at(0).integer == -9 && restored.arguments[0].name == "N" &&
+          std::string(restored.base.buffer.get(), restored.base.length) == "LOC", "version gate and label");
+    ::GameAttribute copy(read);
+    ::GameAttribute assigned(false, {}, {});
+    assigned = copy;
+    ::GameAttribute moved(std::move(copy));
+    read = std::move(moved);
+    check(copy.Base().Steps().empty() && copy.Base().Value().raw == -1048 &&
+          moved.Base().Steps().empty() && moved.Modifier().Value().raw == 6400,
+          "move clears bounds and transfers steps without clearing totals");
+    std::ostringstream again;
+    again << assigned << read;
+    check(again.str() == bytes + bytes && assigned.Base().Steps().data() != read.Base().Steps().data(),
+          "independent vectors and round trip");
+    std::istringstream append(first + fields(1, 17, false, false, false, 0));
+    append >> read.Base() >> read.Base();
+    check(read.Base().Steps().size() == 2 && !read.Base().IncludeSteps() && read.Base().Value().raw == -800,
+          "steps append and existing bounds survive absent flags");
+    std::istringstream shortInput(first.substr(0, first.size() - 1));
+    reject<std::runtime_error>([&] { shortInput >> read.Base(); });
+    check(read.Base().Steps().size() == 2, "short nested record never appended");
+    ::TrackedValue disabled(false, {INT32_MAX});
+    disabled.ReserveSteps(10);
+    disabled.AddStep(::TrackedValue(true, {1}), 11, 0, {});
+    disabled.AddStep(12, 0, {});
+    check(disabled.Value().raw == INT32_MIN && !disabled.Steps().capacity(), "disabled tracking still adds");
+    base.AddStep(22, -2, {});
+    base.AddStep(23, 4, {});
+    check(std::get<2>(base.Steps()[0]) == 22 && std::get<2>(base.Steps()[2]) == 23,
+          "lower bound puts ties before earlier entries");
+    ::TrackedValue details(true, {});
+    Localization::String nested;
+    for (unsigned kind : {0u, 2u, 3u, 4u, 5u}) {
+        auto& a = nested.arguments.emplace_back();
+        a.kind = kind;
+        if (kind == 2) a.longInteger = -0x123456789L;
+        if (kind == 3) a.single = -1.5f;
+        if (kind == 4) a.real = 13.25;
+        if (kind == 5) a.text = std::make_shared<Localization::String>(label);
+    }
+    details.AddStep(0, 0, std::move(nested));
+    std::stringstream labels;
+    labels << details;
+    ::TrackedValue restoredSteps(false, {});
+    labels >> restoredSteps;
+    const auto& args = std::get<1>(restoredSteps.Steps().at(0)).arguments;
+    check(args.size() == 5 && args[0].kind == 0 && args[1].longInteger == -0x123456789L &&
+          args[2].single == -1.5f && args[3].real == 13.25 && args[4].text->arguments.at(0).name == "N",
+          "all current writer argument tags");
 }
 
 void tracked() {
@@ -383,6 +476,7 @@ void archived(const std::filesystem::path& root) {
 int main(int argc, char** argv) {
     arrays();
     tracked();
+    attributes();
     versions();
     failures();
     player_body();

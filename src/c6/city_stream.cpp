@@ -596,15 +596,15 @@ In& CityStream::Read(In& in, FeatureAdjustment& row) const {
 // Only the current XP2 writer format is supported. The simulation
 // never resolves names or evaluates the arguments.
 // Linux XP2 RVA 0x2d4e3c0
-Out& CityStream::Write(Out& out, const SavedText& text, unsigned depth) const {
+Out& message_stream::WriteText(Out& out, const SavedText& text, unsigned depth) {
     if (depth > 64 || text.arguments.size() > UINT8_MAX) throw std::invalid_argument("city name arguments");
     put(out, UINT32_MAX, std::uint8_t{1});
-    Write(out, text.key);
+    message_stream::WriteString(out, text.key);
     put(out, std::uint8_t(text.arguments.size()));
     for (const auto& arg : text.arguments) {
         put(out, std::uint8_t(arg.value.index()));
         std::visit([&]<typename T>(const T& value) {
-            if constexpr (std::is_same_v<T, SavedText>) Write(out, value, depth + 1);
+            if constexpr (std::is_same_v<T, SavedText>) WriteText(out, value, depth + 1);
             else if constexpr (sizeof(T) == 8) put(out, Hash(value), Hash(std::uint64_t(value) >> 32));
             else if constexpr (!std::is_same_v<T, std::monostate>) put(out, value);
         }, arg.value);
@@ -614,17 +614,17 @@ Out& CityStream::Write(Out& out, const SavedText& text, unsigned depth) const {
     for (Hash i = 0; i < text.arguments.size(); ++i) {
         if (text.arguments[i].name.empty()) continue;
         put(out, i, std::uint8_t{1});
-        Write(out, text.arguments[i].name);
+        message_stream::WriteString(out, text.arguments[i].name);
     }
     return out;
 }
 
 // Linux XP2 RVA 0x2d4e6e0
-In& CityStream::Read(In& in, SavedText& text, unsigned depth) const {
+In& message_stream::ReadText(In& in, SavedText& text, unsigned depth) {
     if (depth > 64 || take<Hash>(in) != UINT32_MAX || take<std::uint8_t>(in) != 1)
         throw std::runtime_error("unsupported city name format");
     text = {};
-    Read(in, text.key);
+    message_stream::ReadString(in, text.key);
     const auto wide = [&] {
         const auto lo = take<Hash>(in);
         return lo | (std::uint64_t(take<Hash>(in)) << 32);
@@ -637,7 +637,7 @@ In& CityStream::Read(In& in, SavedText& text, unsigned depth) const {
         case 2: value = std::int64_t(wide()); break;
         case 3: value = take<Hash>(in); break;
         case 4: value = wide(); break;
-        case 5: Read(in, value.emplace<SavedText>(), depth + 1); break;
+        case 5: ReadText(in, value.emplace<SavedText>(), depth + 1); break;
         default: throw std::runtime_error("unsupported city name argument");
         }
     }
@@ -645,9 +645,17 @@ In& CityStream::Read(In& in, SavedText& text, unsigned depth) const {
         const auto i = take<Hash>(in);
         if (i >= text.arguments.size() || take<std::uint8_t>(in) != 1 || !text.arguments[i].name.empty())
             throw std::runtime_error("invalid named argument");
-        Read(in, text.arguments[i].name);
+        message_stream::ReadString(in, text.arguments[i].name);
     }
     return in;
+}
+
+Out& CityStream::Write(Out& out, const SavedText& text, unsigned depth) const {
+    return message_stream::WriteText(out, text, depth);
+}
+
+In& CityStream::Read(In& in, SavedText& text, unsigned depth) const {
+    return message_stream::ReadText(in, text, depth);
 }
 
 // Linux XP2 RVA 0x28627e0
