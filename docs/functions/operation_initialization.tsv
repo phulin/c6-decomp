@@ -1,0 +1,4 @@
+rva	implementation	test	status	limits	assembly
+0x206dfc0	GameCore::AI::Operation::Operation::GetTargetPoint	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Read m_target.Location.	-
+0x214ee50	GameCore::AI::Operation::Operation::GetCombatStrength	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Read m_opStrength.	-
+0x214ef60	GameCore::AI::Operation::Operation::GetOpDef	tests/GameCore/AI/Operation/Operation.cpp Assignment	implemented	Read m_opDefinition.	-

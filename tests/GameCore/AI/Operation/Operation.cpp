@@ -1,11 +1,8 @@
 #include "GameCore/AI/Operation/Operation.hpp"
 
-// XP2 test 0x206dfc0 Operation::GetTargetPoint
 // XP2 test 0x208e9c0 Operation::GetEnemyPlayer
 // XP2 test 0x208e9d0 Operation::GetTargetType
-// XP2 test 0x214ee50 Operation::GetCombatStrength
 // XP2 test 0x214ee60 Operation::SetIsEmergency
-// XP2 test 0x214ef60 Operation::GetOpDef
 // XP2 test 0x214f330 Operation::IsWarReady
 // XP2 test 0x214f340 Operation::begin
 // XP2 test 0x214f350 Operation::end
@@ -137,6 +134,9 @@ void Assignment(c6::initialization::Player& player, Unit& unit) {
     check(!op.m_target.Location.IsValid() && !op.m_backupTarget.Rally.IsValid() &&
           op.m_target.TargetId.id == UINT32_MAX);
     auto& def = op.m_opDefinition;
+    op.m_opStrength = 17;
+    check(&op.GetTargetPoint() == &op.m_target.Location && &op.GetOpDef() == &def &&
+          op.GetCombatStrength() == 17);
     check(def.Teams.empty() && def.OpName.empty() && def.UpdateTeamPoints && int(def.Priority) == 3);
     check(!def.NameHash && def.OpType == -1 && int(def.TargetType) == -1 && !def.TargetParameter);
     check(!def.MaxDistInRegion && !def.MaxDistInArea && !def.MaxDistInWorld && !def.MaxTargetStrength &&

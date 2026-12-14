@@ -17,18 +17,15 @@ class Operation {
 public:
     unsigned GetTreeControlId() const;
     unsigned GetTreeManagerId() const;
-    // XP2 declaration 0x206dfc0
-    const GameCore::PlotCoord & GetTargetPoint() const;
+    const c6::PlotCoord & GetTargetPoint() const;
     // XP2 declaration 0x208e9c0
     const GameCore::PlayerTypes GetEnemyPlayer() const;
     // XP2 declaration 0x208e9d0
     const GameCore::AI::AiTargetType GetTargetType() const;
-    // XP2 declaration 0x214ee50
     int GetCombatStrength() const;
     // XP2 declaration 0x214ee60
     void SetIsEmergency(bool emergency);
     unsigned GetControlId() const;
-    // XP2 declaration 0x214ef60
     const GameCore::AI::Operation::OperationDef & GetOpDef() const;
     // XP2 declaration 0x214f330
     bool IsWarReady() const;
@@ -76,9 +73,9 @@ public:
     ~Operation();
     void Uninitialize();
     // XP2 declaration 0x2162370
-    bool Initialize(GameCore::Player::Instance * player, GameCore::IDType id, const GameCore::AI::Operation::OperationDef & def, GameCore::PlayerTypes enemy, const GameCore::PlotCoord & target, const GameCore::PlotCoord & rally);
+    bool Initialize(GameCore::Player::Instance * player, unsigned id, const GameCore::AI::Operation::OperationDef & def, GameCore::PlayerTypes enemy, const c6::PlotCoord & target, const c6::PlotCoord & rally);
     // XP2 declaration 0x2162610
-    void SetTargetAndRallyPoints(const GameCore::PlotCoord & target, const GameCore::PlotCoord & rally);
+    void SetTargetAndRallyPoints(const c6::PlotCoord & target, const c6::PlotCoord & rally);
     // XP2 declaration 0x21626b0
     void UpdateEnemyInfo();
     // XP2 declaration 0x2162b20

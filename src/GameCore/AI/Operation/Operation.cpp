@@ -16,13 +16,9 @@ unsigned Operation::GetTreeManagerId() const {
     return m_treeManagerId;
 }
 
-// XP2 pending 0x206dfc0
-const GameCore::PlotCoord & Operation::GetTargetPoint() const {
-    /* XP2 assembly
-    0x206dfc0: lea    rax,[rdi+0x188]
-    0x206dfc7: ret
-    */
-    xp2::unimplemented(0x206dfc0);
+// Linux XP2 RVA 0x206dfc0
+const c6::PlotCoord & Operation::GetTargetPoint() const {
+    return m_target.Location;
 }
 
 // XP2 pending 0x208e9c0
@@ -43,13 +39,9 @@ const GameCore::AI::AiTargetType Operation::GetTargetType() const {
     xp2::unimplemented(0x208e9d0);
 }
 
-// XP2 pending 0x214ee50
+// Linux XP2 RVA 0x214ee50
 int Operation::GetCombatStrength() const {
-    /* XP2 assembly
-    0x214ee50: mov    eax,DWORD PTR [rdi+0x228]
-    0x214ee56: ret
-    */
-    xp2::unimplemented(0x214ee50);
+    return m_opStrength;
 }
 
 // XP2 pending 0x214ee60
@@ -71,13 +63,9 @@ unsigned Operation::GetControlId() const {
     return m_controlId;
 }
 
-// XP2 pending 0x214ef60
+// Linux XP2 RVA 0x214ef60
 const GameCore::AI::Operation::OperationDef & Operation::GetOpDef() const {
-    /* XP2 assembly
-    0x214ef60: lea    rax,[rdi+0xb0]
-    0x214ef67: ret
-    */
-    xp2::unimplemented(0x214ef60);
+    return m_opDefinition;
 }
 
 // XP2 pending 0x214f330
@@ -1454,7 +1442,7 @@ void Operation::Uninitialize() {
 }
 
 // XP2 pending 0x2162370
-bool Operation::Initialize(GameCore::Player::Instance * player, GameCore::IDType id, const GameCore::AI::Operation::OperationDef & def, GameCore::PlayerTypes enemy, const GameCore::PlotCoord & target, const GameCore::PlotCoord & rally) {
+bool Operation::Initialize(GameCore::Player::Instance * player, unsigned id, const GameCore::AI::Operation::OperationDef & def, GameCore::PlayerTypes enemy, const c6::PlotCoord & target, const c6::PlotCoord & rally) {
     /* XP2 assembly
     0x2162370: push   rbp
     0x2162371: push   r15
@@ -1635,7 +1623,7 @@ bool Operation::Initialize(GameCore::Player::Instance * player, GameCore::IDType
 }
 
 // XP2 pending 0x2162610
-void Operation::SetTargetAndRallyPoints(const GameCore::PlotCoord & target, const GameCore::PlotCoord & rally) {
+void Operation::SetTargetAndRallyPoints(const c6::PlotCoord & target, const c6::PlotCoord & rally) {
     /* XP2 assembly
     0x2162610: push   r15
     0x2162612: push   r14
