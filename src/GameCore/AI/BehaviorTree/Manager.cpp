@@ -1,5 +1,6 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
+#include "GameCore/AI/Military.hpp"
 #include "c6/npc.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/recycled_id_container.hpp"
@@ -630,31 +631,8 @@ BehaviorTree* Manager::CreateOneUseBehaviorTree(const std::string& treeName, con
 
 // Linux XP2 RVA 0x26e4c10
 void Manager::DestroyTree(unsigned id, unsigned operationId) {
-    /* XP2 assembly
-    0x26e4c10: push   rbp
-    0x26e4c11: push   rbx
-    0x26e4c12: push   rax
-    0x26e4c13: mov    ebp,edx
-    0x26e4c15: mov    rbx,rdi
-    0x26e4c18: lea    rdi,[rbx+0x358]
-    0x26e4c1f: call   1f4e2f0 <RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>::Remove(unsigned int)@plt>
-    0x26e4c24: cmp    ebp,0xffffffff
-    0x26e4c27: je     26e4c45
-    0x26e4c29: mov    rdi,QWORD PTR [rbx+0x338]
-    0x26e4c30: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
-    0x26e4c35: mov    rdi,rax
-    0x26e4c38: mov    esi,ebp
-    0x26e4c3a: add    rsp,0x8
-    0x26e4c3e: pop    rbx
-    0x26e4c3f: pop    rbp
-    0x26e4c40: jmp    1f16a30 <GameCore::AI::Military::EndOperation(unsigned int)@plt>
-    0x26e4c45: add    rsp,0x8
-    0x26e4c49: pop    rbx
-    0x26e4c4a: pop    rbp
-    0x26e4c4b: ret
-    */
     if (id != UINT32_MAX) recycle(TreeSlots::Slot(id));
-    if (operationId != UINT32_MAX) throw std::logic_error("military operation end is pending");
+    if (operationId != UINT32_MAX) m_player->GetMilitaryAI().EndOperation(operationId);
 }
 
 // Linux XP2 RVA 0x26e4c50

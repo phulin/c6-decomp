@@ -3,6 +3,8 @@
 #include "c6/blocking.hpp"
 #include "c6/ai_cities/ai_cities.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Targets.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -416,13 +418,24 @@ void CityBuild::UpdateBuildQueueForThreat() {
 void CityBuild::CheckForThreat() {
     UpdateBuildQueueForThreat();
     if (!IsUnderThreat() || trees.at(5) != none || threat_event.empty()) return;
-    const auto location = city().identity.location;
-    auto* operation = manager.start_defense(initialization::MakeHash(threat_event.c_str()), location, true);
+    auto& record = city();
+    auto& game = manager.roster.player.world.cities.grants.game;
+    auto& player = game.players.at(record.GetOwner());
+    if (!game.GetConfiguration(record.GetOwner()).IsMinor() || !player.military_ai) return;
+    const auto location = record.identity.location;
+    auto* operation = player.GetMilitaryAI().StartMilitaryOperation(
+        initialization::MakeHash(threat_event.c_str()), location, true);
     if (!operation) return;
-    operation->target = operation->rally = location;
-    trees[5] = operation->tree;
-    if (!manager.tree_exists(operation->tree)) return;
-    manager.assign_defense(operation->tree, manager.city_value(city()).value_or(0), threat);
+    operation->SetTargetAndRallyPoints(location, location);
+    trees[5] = operation->GetTreeManagerId();
+    auto* tree = player.GetBehaviorTreeManager().FindById(trees[5]);
+    if (!tree) return;
+    const auto id = record.GetComponentID();
+    const auto* known = player.GetTargets().GetKnowledgeBase().GetKnownCity(
+        GameCore::Player::CityID{GameCore::PlayerTypes{id.GetOwner()}, id.GetID()});
+    tree->ChangeOwnerName("Defense " + record.name);
+    tree->SetPresentValue(known ? plot_yield::Definitions::CityValue(*known, &player) : FixedPointT<8>{});
+    tree->SetRecruitPriority(GameCore::AI::Control::ControlPriority{threat});
 }
 
 // Linux XP2 RVA 0x1fdd100

@@ -90,7 +90,7 @@ rva	implementation	test	status	limits	assembly
 0x26e4860	GameCore::AI::BehaviorTree::Manager::InitializeArchive	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	No diagnostic log.	-
 0x26e4990	GameCore::AI::BehaviorTree::Manager::Uninitialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
 0x26e49b0	GameCore::AI::BehaviorTree::Manager::Reset	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	partial	Weak AIControl subscriptions expire. Triggered tree list and other signal subscriptions pending.	inline
-0x26e4c10	GameCore::AI::BehaviorTree::Manager::DestroyTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	partial	Military EndOperation pending for attached operations.	inline
+0x26e4c10	GameCore::AI::BehaviorTree::Manager::DestroyTree	tests/c6/ai_cities/ai_cities.cpp threats	implemented	Recycle the tree slot before ending an attached operation through the owner military.	-
 0x26e4c50	GameCore::AI::BehaviorTree::Manager::RemoveTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
 0x26e4c70	GameCore::AI::BehaviorTree::Manager::FindById	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-
 0x26e4cb0	GameCore::AI::BehaviorTree::Manager::FindById	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Turns	implemented	Configured tree slots in low-16-bit order.	-

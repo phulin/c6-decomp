@@ -5,6 +5,7 @@
 #include "Data/typed_variant.hpp"
 
 #include "c6/civics/civics.hpp"
+#include "c6/fixed_point.hpp"
 #include "c6/production.hpp"
 #include "c6/rivers.hpp"
 
@@ -602,7 +603,7 @@ public:
     // XP2 declaration 0x21cf190
     static GameCore::FixedPoint Value(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, bool ignoreCosts);
     // XP2 declaration 0x21cf260
-    static GameCore::FixedPoint CityValue(const GameCore::AI::CityKnowledge & cityKnowledge, const GameCore::Player::Instance * player);
+    static c6::FixedPointT<8> CityValue(const GameCore::AI::CityKnowledge & cityKnowledge, const GameCore::Player::Instance * player);
     // XP2 declaration 0x21cf6a0
     // DWARF: static GameCore::FixedPoint Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::AI::ValueManager::ModList * mods);
     static GameCore::FixedPoint Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);

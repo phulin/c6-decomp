@@ -13431,7 +13431,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::WarTypes war, GameCore::FixedP
 }
 
 // XP2 pending 0x21cf260
-GameCore::FixedPoint Definitions::CityValue(const GameCore::AI::CityKnowledge & cityKnowledge, const GameCore::Player::Instance * player) {
+c6::FixedPointT<8> Definitions::CityValue(const GameCore::AI::CityKnowledge & cityKnowledge, const GameCore::Player::Instance * player) {
     /* XP2 assembly
     0x21cf260: push   rbp
     0x21cf261: push   r15

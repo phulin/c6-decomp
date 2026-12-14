@@ -69,6 +69,7 @@ Operation::Operation& Military::install(unsigned id, Player::Instance& owner) {
     auto [it, inserted] = active.rows.try_emplace(slot);
     if (!inserted) throw std::logic_error("occupied military operation slot");
     std::erase(active.free_slots, slot);
+    active.generation = std::max(active.generation, id - slot);
     it->second.m_player = m_player;
     it->second.m_controlId = id;
     return it->second;

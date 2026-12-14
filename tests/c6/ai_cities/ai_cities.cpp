@@ -8,6 +8,8 @@
 #include "c6/player_signals.hpp"
 
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Targets.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
 #include "GameCore/Definition/collections.hpp"
 #include "c6/initialization/player_events.hpp"
@@ -815,23 +817,64 @@ void threats() {
     check(a.working->progress == Progress::cancelled && q.Front(), "war footing cancels but retains queue");
     a.threat = 3;
     a.threat_event = "defend";
-    DefenseOperation operation{61};
-    Int assignments = 0;
-    m.start_defense = [&](Id hash, PlotCoord where, bool immediate) {
-        check(hash == init::MakeHash("defend") && where == center && immediate, "defense request");
-        return &operation;
-    };
-    m.tree_exists = [](Id tree) { return tree == 61; };
-    m.city_value = [](const Record&) { return std::nullopt; };
-    m.assign_defense = [&](Id tree, Int value, Int priority) {
-        check(a.trees[5] == tree && !value && priority == 3, "unknown city uses zero value");
-        ++assignments;
-    };
+    GameCore::Definition::BehaviorTreeCollection rows;
+    auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
+    row->SetTreeName("defend city");
+    row->SetCollectionIndex(0);
+    rows.push_back(std::move(row));
+    GameCore::AI::BehaviorTree::Factory factory;
+    factory.configure(rows)[0].Initialize(1, factory.prototypeManager(), true);
+    GameCore::AI::BehaviorTree::Manager trees;
+    GameCore::AI::Targets targets;
+    GameCore::AI::Operation::OperationDef def;
+    def.NameHash = static_cast<int>(init::MakeHash("defend"));
+    def.BehaviorTreeName = "defend city";
+    def.Priority = GameCore::AI::Control::ControlPriority{2};
+    def.OpType = 0;
+    GameCore::AI::Military military;
+    auto& player = f.game.players[0];
+    player.player_signals = std::make_unique<init::PlayerSignals>();
+    player.id = 0;
+    player.game = &f.game;
+    player.ai_control = &f.control;
+    f.control.initialized = true;
+    player.behavior_trees = &trees;
+    player.military_ai = &military;
+    player.external_targets = &targets;
+    trees.factory = &factory;
+    trees.Initialize(&player);
+    military.bind(player);
+    military.addEvaluator(def);
+    military.GetAllowedOperationTypes()[0] = 1;
+    f.record.name = "Geneva";
     a.CheckForThreat();
-    check(!q.Front() && a.working->progress == Progress::failed && operation.target == center &&
-          operation.rally == center, "clear and assign defensive operation");
+    check(!q.Front() && a.working->progress == Progress::failed && a.trees[5] == none,
+          "threat clears the queue, major orders stay external");
+    f.config.slots[0].level = religion::minor_level;
+    f.turns.players[0].major = false;
     a.CheckForThreat();
-    check(assignments == 1, "reuse existing tree");
+    auto* tree = trees.FindById(a.trees[5]);
+    auto* operation = military.GetOperation(0x10000);
+    check(tree && operation && tree->GetOperation() == operation && operation->GetTargetPoint() == center &&
+          operation->m_rallyPoint == center && tree->m_ownerName == "Defense Geneva" &&
+          !tree->GetPresentValue().GetRaw() && tree->GetRecruitPriority() == GameCore::AI::Control::ControlPriority{3},
+          "unknown city uses zero value and sets defense target, rally and recruit priority");
+    a.CheckForThreat();
+    check(military.GetAllOperations().size() == 1 &&
+          !military.StartMilitaryOperation(def.NameHash, center, true), "reuse tree and enforce type quota");
+    const unsigned originalTree = a.trees[5];
+    trees.DestroyTree(originalTree, operation->GetControlId());
+    check(!trees.FindById(originalTree) && !military.GetOperation(0x10000) && f.control.controllers.empty(),
+          "tree destruction retires the attached operation");
+    a.trees[5] = none;
+    a.CheckForThreat();
+    auto* replacement = military.GetOperation(0x20000);
+    check(replacement && !military.GetOperation(0x10000) && a.trees[5] != originalTree &&
+          replacement->GetTreeManagerId() == a.trees[5], "retirement frees quota and recycles slots");
+    military.EndOperation(0x10000);
+    check(military.GetOperation(0x20000) == replacement, "stale end preserves replacement");
+    trees.DestroyTree(a.trees[5], replacement->GetControlId());
+    check(military.GetAllOperations().size() == 0 && !f.gameplay.calls, "no gameplay draws for defense setup");
 }
 
 void sites() {

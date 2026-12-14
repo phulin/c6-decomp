@@ -250,11 +250,6 @@ struct PlotEvaluation {
     Int resource = -1;
 };
 
-struct DefenseOperation {
-    Id tree;
-    PlotCoord target = initialization::invalid, rally = initialization::invalid;
-};
-
 struct Trigger {
     std::optional<ProductionItem> item{};
     Int improvement = -1, wonder_value = 0;
@@ -539,9 +534,6 @@ struct CityManager {
     std::function<bool(Id)> tree_exists{};
     std::function<bool(const Map::Plot*, Int improvement, Int owner, bool)> can_improve{};
     std::function<bool(Int building, bool)> anyone_building{};
-    std::function<DefenseOperation*(Id, PlotCoord, bool)> start_defense{};
-    std::function<std::optional<Int>(const Record&)> city_value{};
-    std::function<void(Id tree, Int value_q8, Int priority)> assign_defense{};
     std::function<Id(CityBuild&, const std::string&, Int priority)> create_tree{};
     std::function<void(Id, const Trigger&)> assign_trigger{};
     std::function<void(Id event, WorkerCityID)> report{};
