@@ -1,3 +1,42 @@
+#include "c6/effects/game_effects_effects_grant_yield_per_excess_luxuries.hpp"
+
+#include "c6/builder.hpp"
+#include "c6/player_effects.hpp"
+#include "c6/stockpile.hpp"
+
+#include <stdexcept>
+
+namespace c6::modifiers {
+
+// Linux XP2 RVA 0x236ef30
+bool GrantYieldPerExcessLuxuries::Initialize(const Definition& definition) {
+    ArgumentProcessor args(definition, context);
+    args.functions = data.functions;
+    yield = args.GetYieldIndex("YieldType", data.yield_types, -1);
+    amount = player_effects::AsInt(args.GetNumericValue("Amount", 0));
+    return true;
+}
+
+// Linux XP2 RVA 0x236eff0
+bool GrantYieldPerExcessLuxuries::Apply(found_city::Record& city) {
+    auto& grants = data.world.game.grants;
+    const auto owner = city.GetOwner();
+    const auto* player = grants.game.GetPlayer(owner);
+    const auto* resources = player ? player->GetResources() : nullptr;
+    if (!resources) throw std::logic_error("missing city owner resources");
+    const auto excess = resources->CalculateExcessLuxuries();
+    const auto total = grants.AdjustForGameSpeed(static_cast<Id>(std::uint32_t(amount) * excess));
+    grants.GrantYield(owner, yield, static_cast<Id>(std::uint32_t(total) << 8), data.world.yields.defs.types);
+    return true;
+}
+
+// Linux XP2 RVA 0x236f060
+bool GrantYieldPerExcessLuxuries::Remove(found_city::Record&) { return false; }
+
+// Linux XP2 RVA 0x236f070
+bool GrantYieldPerExcessLuxuries::SupportsRemove() const { return false; }
+
+} // namespace c6::modifiers
 
 #if 0 // XP2 scaffold
 // GameEffects::Effects::GrantYieldPerExcessLuxuries
@@ -16,21 +55,5 @@ const char * GameEffects::Effects::GrantYieldPerExcessLuxuries::GetTypeName() {
 // XP2 pending 0x236ef20
 void GameEffects::Effects::GrantYieldPerExcessLuxuries::GetTypeInfo(GameEffects::TypeInfo & info) {
     throw "TODO: reconstruct 0x236ef20";
-}
-// XP2 pending 0x236ef30
-bool GameEffects::Effects::GrantYieldPerExcessLuxuries::Initialize(const GameEffects::EffectParameters & parameters) {
-    throw "TODO: reconstruct 0x236ef30";
-}
-// XP2 pending 0x236eff0
-bool GameEffects::Effects::GrantYieldPerExcessLuxuries::Apply(GameEffects::CityReference object) {
-    throw "TODO: reconstruct 0x236eff0";
-}
-// XP2 pending 0x236f060
-bool GameEffects::Effects::GrantYieldPerExcessLuxuries::Remove(GameEffects::CityReference object) {
-    throw "TODO: reconstruct 0x236f060";
-}
-// XP2 pending 0x236f070
-bool GameEffects::Effects::GrantYieldPerExcessLuxuries::SupportsRemove() const {
-    throw "TODO: reconstruct 0x236f070";
 }
 #endif // XP2 scaffold

@@ -254,6 +254,11 @@ target_sources(c6 PRIVATE src/definition/definition_i_properties.cpp src/definit
 target_sources(c6 PRIVATE src/turn_stream.cpp)
 target_sources(c6 PRIVATE src/effects/game_effects_effects_unit_teleport.cpp)
 target_sources(c6 PRIVATE
+    src/effects/game_effects_effects_grant_yield_per_excess_luxuries.cpp
+    src/effects/game_effects_effects_grant_tourism_per_excess_luxuries.cpp
+    src/effects/game_effects_effects_grant_yield_per_feature_type_in_city.cpp
+    src/effects/game_effects_effects_purchase_production_in_city.cpp)
+target_sources(c6 PRIVATE
     src/notification_boost_civic.cpp
     src/notification_boost_tech.cpp
     src/notification_civic_discovered.cpp
@@ -302,6 +307,8 @@ if(C6_CHECKS)
     target_link_libraries(check_requirement_types PRIVATE c6)
     add_executable(check_territory_builder tests/map/territory_builder.cpp)
     target_link_libraries(check_territory_builder PRIVATE c6)
+    add_executable(check_city_rewards tests/city_rewards.cpp)
+    target_link_libraries(check_city_rewards PRIVATE c6)
     add_executable(check_owner_effects tests/owner_effects.cpp)
     target_link_libraries(check_owner_effects PRIVATE c6)
     add_executable(check_parameter_views tests/parameter_views.cpp)
