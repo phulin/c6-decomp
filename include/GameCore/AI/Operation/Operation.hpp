@@ -76,7 +76,6 @@ public:
     void UpdateUnits(bool lockTeamUnits, bool clearNewUnits);
     // XP2 declaration 0x2162f10
     bool IsActive() const;
-    // XP2 declaration 0x2162f60
     bool MeetsMinimumRequirements() const;
     bool IsReady() const;
     // XP2 declaration 0x2163060
@@ -107,7 +106,6 @@ public:
     void ForceTargetSwitch();
     // XP2 declaration 0x2702c30
     bool IsEmergencyOperation() const;
-    // XP2 declaration 0x2702c80
     bool HasBackupTarget() const;
     int GetTargetStrength() const;
     const GameCore::Player::Instance * GetOwner() const;

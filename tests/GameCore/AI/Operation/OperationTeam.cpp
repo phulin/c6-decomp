@@ -23,6 +23,11 @@
 // XP2 test 0x2702c40 OperationTeam::HasUnitList
 // XP2 test 0x2702cb0 OperationTeam::HasUnitListLocation
 
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/OperationChangeTarget.hpp"
+#include "GameCore/AI/BehaviorTree/OperationIsReadyNode.hpp"
+#include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
@@ -246,6 +251,139 @@ void Tick(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instan
     check(!team.FindBattleLinesAgainst(noEnemy, "Raid"));
     player.ai_control = nullptr;
 }
+
+void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player) {
+    namespace BT = GameCore::AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    using enum BT::DataTypes;
+    using enum BT::NODE_TYPE;
+    using enum BT::NODE_SHAPE;
+    static_assert(sizeof(BT::OperationChangeTargetData) == 0x58);
+    static_assert(sizeof(Planning::Instance::MoveInformation) == 0x10);
+    GameCore::Definition::TargetTypeCollection types;
+    auto row = std::make_unique<GameCore::Definition::TargetType>();
+    row->SetTargetType("TARGET_SCRIPT_SUPPLIED");
+    row->SetCollectionIndex(0);
+    types.push_back(std::move(row));
+    player.external_targets->targetTypes = &types;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    Control::Manager control;
+    player.ai_control = &control;
+    BT::Manager manager;
+    manager.Initialize(&player);
+    player.behavior_trees = &manager;
+    BT::BehaviorTree::InitializeUpdateFunctions();
+    BT::BehaviorTree tree;
+    tree.Initialize(1, manager, false);
+    tree.MakeTemporary();
+    world.gameplay.Initialize(321);
+    auto& def = tree.m_definitions.front();
+    def = {NS_DECISION, NT_OPERATION_IS_READY, {}};
+    auto ready = [&] { return BT::OperationIsReadyNode::Update(def.Data, BT_DEFERRED, true, player, tree); };
+    check(ready() == BT_ERROR);
+    BT::OperationIsReadyNode::Execute(def.Data, tree, manager, player);
+    auto& op = player.GetMilitaryAI().install(0x10009, player);
+    tree.AssignOperation(&op);
+    check(op.MeetsMinimumRequirements() && ready() == BT_SUCCESS);
+    op.m_teams = std::vector<OperationTeam>(2);
+    op.m_teams[0].m_isReady = true;
+    check(ready() == BT_FAILURE);
+    op.m_forceReady = true;
+    check(tree.Update(tree.m_requestPriority) && tree.GetActionState() == BT_SUCCESS && tree.m_actionsTaken);
+    BT::OperationIsReadyNode::Execute(def.Data, tree, manager, player);
+    check(op.m_forceReady && !op.m_teams[1].m_isReady);
+    tree.Reset(tree.m_requestPriority, true);
+
+    def = {NS_LEAF, NT_OPERATION_CHANGE_TARGET, {BT::OperationChangeTargetData{}}};
+    auto& state = def.Data.get<BT::OperationChangeTargetData>();
+    auto bind = [&]<class T>(BT::SharedData<T>& handle, BT::DataTypes kind, BT::StoredValue<T> value) {
+        auto* list = manager.EditBlackboard().GetList<T>(kind);
+        handle.Initialize(list, int(kind), list->emplace(value));
+    };
+    auto update = [&] { return BT::OperationChangeTarget::Update(def.Data, player, tree); };
+    state.Fighting = state.SwapTarget = true;
+    check(!op.HasBackupTarget() && update() == BT_FAILURE && !state.Fighting && !state.SwapTarget);
+    op.m_backupTarget.Location = {7, 4};
+    op.m_backupTarget.TargetType = AiTargetType{0};
+    check(!op.HasBackupTarget() && update() == BT_FAILURE);
+    op.m_backupTarget.TargetType = AiTargetType{-1};
+    check(op.HasBackupTarget() && update() == BT_SUCCESS && state.SwapTarget);
+    check(op.GetTargetPoint() == Simulation::PlotCoord{7, 4});
+    op.m_target.TargetType = op.m_backupTarget.TargetType = AiTargetType{0};
+    op.m_backupTarget.Location = {6, 3};
+    bind(state.FailOnInvalid, BOOL_DATA, true);
+    check(!op.MeetsMinimumRequirements() && update() == BT_FAILURE && !state.SwapTarget);
+    bind(state.AlwaysSwap, BOOL_DATA, true);
+    check(tree.Update(tree.m_requestPriority) && tree.GetActionState() == BT_SUCCESS && state.SwapTarget);
+    check(op.GetTargetPoint() == Simulation::PlotCoord{6, 3});
+    op.m_backupTarget.Location = {8, 5};
+    BT::OperationChangeTarget::Execute(def.Data, tree, manager, player);
+    check(op.GetTargetPoint() == Simulation::PlotCoord{6, 3} && state.SwapTarget);
+    op.m_backupTarget.Location.SetInvalid();
+    op.m_teams[0].m_isAtMinimums = true;
+    check(!op.MeetsMinimumRequirements());
+    op.m_teams[1].m_isAtMinimums = true;
+    check(op.MeetsMinimumRequirements() && update() == BT_SUCCESS && !state.SwapTarget);
+    player.EditUnits()->max_melee = 20;
+    op.m_targetStrength = 50;
+    op.m_opStrength = 29;
+    check(update() == BT_FAILURE);
+    op.m_opStrength = 30;
+    check(update() == BT_SUCCESS);
+    bind(state.StrengthForFailure, FIXED_POINT_DATA, FixedPointT<8>{-1});
+    op.m_opStrength = 48;
+    check(update() == BT_FAILURE);
+    op.m_opStrength = 49;
+    check(update() == BT_SUCCESS);
+    bind(state.StrengthWithBackup, FIXED_POINT_DATA, FixedPointT<8>{128});
+    op.m_backupTarget.Location = {8, 5};
+    op.m_opStrength = 60;
+    manager.EditBlackboard().GetList<bool>(BOOL_DATA)->at(state.AlwaysSwap.Index()) = false;
+    check(update() == BT_SUCCESS && !state.SwapTarget);
+    op.m_opStrength = 59;
+    check(update() == BT_SUCCESS && state.SwapTarget && op.GetTargetPoint() == Simulation::PlotCoord{8, 5});
+
+    bind(state.RequiredAiTag, STRING_DATA, "UNITAI_RANGED");
+    op.m_teams[0].m_teamMembers = {9999, 4};
+    check(update() == BT_FAILURE);
+    auto& unit = player.EditUnits()->units.at(0x10003);
+    check(!unit.GetAiPlanner());
+    check(&std::as_const(player).GetGrandStrategicAI().GetUnitProduction() ==
+          &player.GetGrandStrategicAI().GetUnitProduction());
+    op.m_teams[1].m_teamMembers = {unit.id};
+    op.m_backupTarget.Location.SetInvalid();
+    check(update() == BT_SUCCESS);
+    op.m_opStrength = 0;
+    check(update() == BT_FAILURE);
+    {
+        Planning::Instance planner;
+        check(!planner.GetUnit() && !planner.HasPotentialKill());
+        unit.SetAiPlanner(&planner);
+        check(unit.GetAiPlanner() == &planner && update() == BT_FAILURE);
+        Planning::Instance::MoveInformation move;
+        check(!move.ReachablePosition.IsValid() && !move.MovesRemaining.raw);
+        move.ReachablePosition = op.GetTargetPoint();
+        move.NumTurns = 1;
+        planner.m_availablePlots.push_back(move);
+        auto output = Simulation::PlotCoord::Default();
+        check(!planner.CanReach(op.GetTargetPoint(), 1, true, 0, &output) && !output.IsValid());
+        check(planner.CanReach(op.GetTargetPoint(), 1, false, 0, &output) && output == op.GetTargetPoint());
+        move.MovesRemaining.raw = 1;
+        move.NumTurns = 2;
+        planner.m_availablePlots.push_back(move);
+        check(update() == BT_FAILURE);
+        move.NumTurns = 1;
+        planner.m_availablePlots.push_back(move);
+        check(!planner.CanReach({8, 6}, 1, true, 0, nullptr));
+        check(update() == BT_SUCCESS && !state.SwapTarget && !state.Fighting);
+        unit.SetAiPlanner(nullptr);
+    }
+    tree.Uninitialize();
+    check(world.gameplay.GetCallCount() == 0 && world.gameplay.GetSeed() == 321);
+    player.behavior_trees = nullptr;
+    player.ai_control = nullptr;
+    player.external_targets->targetTypes = nullptr;
+}
 } // namespace
 
 int main() {
@@ -273,5 +411,6 @@ int main() {
     production.Initialize(&player);
     Selection(production, defs);
     Tick(world, player, defs);
+    OperationNodes(world, player);
     production.Uninitialize();
 }

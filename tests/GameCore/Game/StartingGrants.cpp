@@ -1751,7 +1751,6 @@ int main() {
 // XP2 test 0x2a4ebe0 UnitContainer::toString
 
 // XP2 test 0x1fe4f00 Instance::GetAiController
-// XP2 test 0x213ca00 Instance::GetAiPlanner
 // XP2 test 0x265ae30 Instance::GetHero
 // XP2 test 0x265ae50 Instance::EditHero
 // XP2 test 0x26d74f0 Instance::SetAiGoal

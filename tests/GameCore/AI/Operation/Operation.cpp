@@ -14,7 +14,6 @@
 // XP2 test 0x215dd70 Operation::DoesUnitNeedFormation
 // XP2 test 0x215de60 Operation::SyncTeamDefs
 // XP2 test 0x2162f10 Operation::IsActive
-// XP2 test 0x2162f60 Operation::MeetsMinimumRequirements
 // XP2 test 0x2163060 Operation::IsFullStrength
 // XP2 test 0x21630f0 Operation::IsFinished
 // XP2 test 0x2163c80 Operation::ClearBackupTarget
@@ -25,7 +24,6 @@
 // XP2 test 0x26d7640 Operation::end
 // XP2 test 0x26e6170 Operation::ForceTargetSwitch
 // XP2 test 0x2702c30 Operation::IsEmergencyOperation
-// XP2 test 0x2702c80 Operation::HasBackupTarget
 // XP2 test 0x2702eb0 Operation::SetWarReady
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"

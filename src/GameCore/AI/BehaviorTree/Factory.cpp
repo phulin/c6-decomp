@@ -739,6 +739,12 @@ void visitHandles(NodeData& node, F visit) {
             visit(d.LocatedUnits);
             visit(d.UpgradeableUnits);
             visit(d.UnitTypeName);
+        } else if constexpr (std::is_same_v<T, OperationChangeTargetData>) {
+            visit(d.StrengthWithBackup);
+            visit(d.StrengthForFailure);
+            visit(d.FailOnInvalid);
+            visit(d.RequiredAiTag);
+            visit(d.AlwaysSwap);
         } else if constexpr (std::is_same_v<T, BuildFromCityData>) {
             visit(d.DesiredUnits);
             visit(d.DesiredBuildings);

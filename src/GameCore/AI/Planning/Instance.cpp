@@ -84,55 +84,12 @@ AutoVariableString Instance::toString() const {
     xp2::unimplemented(0x21b7820);
 }
 
-// XP2 pending 0x21b79b0
-Instance::Instance() {
-    /* XP2 assembly
-    0x21b79b0: push   r14
-    0x21b79b2: push   rbx
-    0x21b79b3: push   rax
-    0x21b79b4: mov    rbx,rdi
-    0x21b79b7: mov    QWORD PTR [rbx],0x0
-    0x21b79be: lea    rdi,[rbx+0x18]
-    0x21b79c2: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x21b79c7: lea    r14,[rbx+0x30]
-    0x21b79cb: mov    rdi,r14
-    0x21b79ce: call   1f91370 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21b79d3: lea    rdi,[rbx+0x48]
-    0x21b79d7: call   1e77980 <Types::Vector<GameCore::AI::Planning::Instance::TargetInformation, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21b79dc: mov    BYTE PTR [rbx+0x60],0x0
-    0x21b79e0: add    rsp,0x8
-    0x21b79e4: pop    rbx
-    0x21b79e5: pop    r14
-    0x21b79e7: ret
-    0x21b79e8: mov    rbx,rax
-    0x21b79eb: mov    rdi,r14
-    0x21b79ee: call   1fa75f0 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21b79f3: mov    rdi,rbx
-    0x21b79f6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21b79b0);
-}
+// Linux XP2 RVA 0x21b79b0
+Instance::Instance() : m_unit(nullptr), m_kUnitLocation(PlotCoord::Default()), m_hasKill(false) {}
 
-// XP2 pending 0x21b7a00
+// Linux XP2 RVA 0x21b7a00
 Instance::~Instance() {
-    /* XP2 assembly
-    0x21b7a00: push   r14
-    0x21b7a02: push   rbx
-    0x21b7a03: push   rax
-    0x21b7a04: mov    rbx,rdi
-    0x21b7a07: lea    r14,[rbx+0x30]
-    0x21b7a0b: mov    rdi,r14
-    0x21b7a0e: call   1e8f140 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x21b7a13: add    rbx,0x48
-    0x21b7a17: mov    rdi,rbx
-    0x21b7a1a: call   1f795e0 <Types::Vector<GameCore::AI::Planning::Instance::TargetInformation, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21b7a1f: mov    rdi,r14
-    0x21b7a22: add    rsp,0x8
-    0x21b7a26: pop    rbx
-    0x21b7a27: pop    r14
-    0x21b7a29: jmp    1fa75f0 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x21b7a00);
+    m_availablePlots.clear();
 }
 
 // XP2 pending 0x21b7a30
@@ -1160,7 +1117,7 @@ bool Instance::IsUnit(GameCore::IDType id) const {
     xp2::unimplemented(0x21b88f0);
 }
 
-// XP2 pending 0x21b8910
+// Linux XP2 RVA 0x21b8910
 bool Instance::CanReach(const GameCore::PlotCoord & location, unsigned int numTurns, bool movesRemain, unsigned int distance, GameCore::PlotCoord * goodLocation) const {
     /* XP2 assembly
     0x21b8910: push   r15
@@ -1261,7 +1218,15 @@ bool Instance::CanReach(const GameCore::PlotCoord & location, unsigned int numTu
     0x21b8a61: pop    r15
     0x21b8a63: ret
     */
-    xp2::unimplemented(0x21b8910);
+    if (distance) xp2::unimplemented(0x21b8910);
+    for (unsigned i = 0; i < m_availablePlots.size(); ++i) {
+        const auto& move = m_availablePlots.data()[i];
+        if (move.ReachablePosition != location || move.NumTurns > numTurns ||
+            (movesRemain && move.MovesRemaining.raw <= 0)) continue;
+        if (goodLocation) *goodLocation = move.ReachablePosition;
+        return true;
+    }
+    return false;
 }
 
 // XP2 pending 0x21b8a70
@@ -1463,42 +1428,11 @@ Instance::MoveInformation::MoveInformation(Instance::MoveInformation &&) {
     xp2::unimplemented(0x21ba120);
 }
 
-// XP2 pending 0x21ba370
-Instance::MoveInformation::MoveInformation() {
-    /* XP2 assembly
-    0x21ba370: push   rbx
-    0x21ba371: mov    rbx,rdi
-    0x21ba374: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x21ba379: add    rbx,0xc
-    0x21ba37d: mov    rdi,rbx
-    0x21ba380: pop    rbx
-    0x21ba381: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    xp2::unimplemented(0x21ba370);
-}
+// Linux XP2 RVA 0x21ba370
+Instance::MoveInformation::MoveInformation() : ReachablePosition(PlotCoord::Default()) {}
 
-// XP2 pending 0x21bbfa0
-Instance::MoveInformation::MoveInformation(const Instance::MoveInformation &) {
-    /* XP2 assembly
-    0x21bbfa0: push   r14
-    0x21bbfa2: push   rbx
-    0x21bbfa3: push   rax
-    0x21bbfa4: mov    r14,rsi
-    0x21bbfa7: mov    rbx,rdi
-    0x21bbfaa: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x21bbfaf: mov    eax,DWORD PTR [r14+0x8]
-    0x21bbfb3: mov    DWORD PTR [rbx+0x8],eax
-    0x21bbfb6: add    rbx,0xc
-    0x21bbfba: add    r14,0xc
-    0x21bbfbe: mov    rdi,rbx
-    0x21bbfc1: mov    rsi,r14
-    0x21bbfc4: add    rsp,0x8
-    0x21bbfc8: pop    rbx
-    0x21bbfc9: pop    r14
-    0x21bbfcb: jmp    1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x21bbfa0);
-}
+// Linux XP2 RVA 0x21bbfa0
+Instance::MoveInformation::MoveInformation(const Instance::MoveInformation&) = default;
 
 // XP2 pending 0x21b9870
 Instance::TargetInformation::TargetInformation() {

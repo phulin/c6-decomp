@@ -267,7 +267,6 @@ struct Instance {
 public:
     // XP2 declaration 0x1fe4f00
     GameCore::IDType GetAiController() const;
-    // XP2 declaration 0x213ca00
     const GameCore::AI::Planning::Instance * GetAiPlanner() const;
     // XP2 declaration 0x265ae30
     const GameCore::Unit::Hero & GetHero() const;

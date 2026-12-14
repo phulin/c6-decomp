@@ -2171,13 +2171,9 @@ GameCore::IDType Instance::GetAiController() const {
     ::xp2::unimplemented(0x1fe4f00);
 }
 
-// XP2 pending 0x213ca00
-const GameCore::AI::Planning::Instance * Instance::GetAiPlanner() const {
-    /* XP2 assembly
-    0x213ca00: mov    rax,QWORD PTR [rdi+0xbc8]
-    0x213ca07: ret
-    */
-    ::xp2::unimplemented(0x213ca00);
+// Linux XP2 RVA 0x213ca00
+const GameCore::AI::Planning::Instance* Instance::GetAiPlanner() const {
+    return static_cast<const GameCore::AI::Planning::Instance*>(ai_planner);
 }
 
 // XP2 pending 0x265ae30

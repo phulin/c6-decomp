@@ -2028,37 +2028,11 @@ bool Operation::IsActive() const {
     xp2::unimplemented(0x2162f10);
 }
 
-// XP2 pending 0x2162f60
+// Linux XP2 RVA 0x2162f60
 bool Operation::MeetsMinimumRequirements() const {
-    /* XP2 assembly
-    0x2162f60: push   rbp
-    0x2162f61: push   r14
-    0x2162f63: push   rbx
-    0x2162f64: mov    rbp,rdi
-    0x2162f67: add    rbp,0x158
-    0x2162f6e: mov    rdi,rbp
-    0x2162f71: call   1f74ed0 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2162f76: mov    rbx,rax
-    0x2162f79: mov    rdi,rbp
-    0x2162f7c: call   1f78920 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2162f81: mov    r14,rax
-    0x2162f84: mov    bpl,0x1
-    0x2162f87: cmp    rbx,r14
-    0x2162f8a: je     2162fa7
-    0x2162f8c: nop    DWORD PTR [rax+0x0]
-    0x2162f90: mov    rdi,rbx
-    0x2162f93: call   1f8c3f0 <GameCore::AI::Operation::OperationTeam::MeetsMinimumRequirements() const@plt>
-    0x2162f98: and    bpl,al
-    0x2162f9b: add    rbx,0x118
-    0x2162fa2: cmp    r14,rbx
-    0x2162fa5: jne    2162f90
-    0x2162fa7: mov    eax,ebp
-    0x2162fa9: pop    rbx
-    0x2162faa: pop    r14
-    0x2162fac: pop    rbp
-    0x2162fad: ret
-    */
-    xp2::unimplemented(0x2162f60);
+    bool met = true;
+    for (const auto& team : m_teams) met &= team.MeetsMinimumRequirements();
+    return met;
 }
 
 // Linux XP2 RVA 0x2162fb0
@@ -3180,24 +3154,9 @@ bool Operation::IsEmergencyOperation() const {
     xp2::unimplemented(0x2702c30);
 }
 
-// XP2 pending 0x2702c80
+// Linux XP2 RVA 0x2702c80
 bool Operation::HasBackupTarget() const {
-    /* XP2 assembly
-    0x2702c80: push   rbx
-    0x2702c81: mov    rbx,rdi
-    0x2702c84: lea    rdi,[rbx+0x1e8]
-    0x2702c8b: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x2702c90: test   al,al
-    0x2702c92: je     2702ca5
-    0x2702c94: mov    eax,DWORD PTR [rbx+0x1e4]
-    0x2702c9a: cmp    eax,DWORD PTR [rbx+0x184]
-    0x2702ca0: sete   al
-    0x2702ca3: jmp    2702ca7
-    0x2702ca5: xor    eax,eax
-    0x2702ca7: pop    rbx
-    0x2702ca8: ret
-    */
-    xp2::unimplemented(0x2702c80);
+    return m_backupTarget.Location.IsValid() && m_backupTarget.TargetType == m_target.TargetType;
 }
 
 // Linux XP2 RVA 0x2702cf0

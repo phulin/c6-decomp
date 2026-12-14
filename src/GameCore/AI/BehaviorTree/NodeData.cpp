@@ -3789,6 +3789,15 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         data.UnitTypeName.Release();
         break;
     }
+    case NT_OPERATION_CHANGE_TARGET: {
+        auto& data = get<OperationChangeTargetData>();
+        data.StrengthWithBackup.Release();
+        data.StrengthForFailure.Release();
+        data.FailOnInvalid.Release();
+        data.RequiredAiTag.Release();
+        data.AlwaysSwap.Release();
+        break;
+    }
     case NT_BUILD_FROM_CITY: {
         auto& data = get<BuildFromCityData>();
         data.DesiredUnits.Release();

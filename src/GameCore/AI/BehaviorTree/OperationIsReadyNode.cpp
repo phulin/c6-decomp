@@ -1,28 +1,15 @@
 #include "GameCore/AI/BehaviorTree/OperationIsReadyNode.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26fe440
-GameCore::AI::BehaviorTree::ACTION_STATE OperationIsReadyNode::Update(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE currentState, bool runFromDeferred, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
-    /* XP2 assembly
-    0x26fe440: push   rax
-    0x26fe441: mov    rdi,r8
-    0x26fe444: call   1ef66e0 <GameCore::AI::BehaviorTree::BehaviorTree::EditOperation()@plt>
-    0x26fe449: test   rax,rax
-    0x26fe44c: je     26fe463
-    0x26fe44e: mov    rdi,rax
-    0x26fe451: call   1e58290 <GameCore::AI::Operation::Operation::IsReady() const@plt>
-    0x26fe456: xor    al,0x1
-    0x26fe458: movzx  eax,al
-    0x26fe45b: lea    eax,[rax+rax*1]
-    0x26fe45e: add    eax,0x1
-    0x26fe461: pop    rcx
-    0x26fe462: ret
-    0x26fe463: mov    eax,0x4
-    0x26fe468: pop    rcx
-    0x26fe469: ret
-    */
-    xp2::unimplemented(0x26fe440);
+// Linux XP2 RVA 0x26fe440
+ACTION_STATE OperationIsReadyNode::Update(NodeData&, ACTION_STATE, bool, const Player::Instance&,
+                                           BehaviorTree& currentTree) {
+    auto* operation = currentTree.EditOperation();
+    if (!operation) return ACTION_STATE::BT_ERROR;
+    return operation->IsReady() ? ACTION_STATE::BT_SUCCESS : ACTION_STATE::BT_FAILURE;
 }
 
 // XP2 pending 0x26fe470
@@ -45,13 +32,9 @@ const char * OperationIsReadyNode::Log(const GameCore::AI::BehaviorTree::NodeDat
     xp2::unimplemented(0x26fe470);
 }
 
-// XP2 pending 0x26fe4b0
-void OperationIsReadyNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager & manager, GameCore::Player::Instance & player) {
-    /* XP2 assembly
-    0x26fe4b0: mov    rdi,rsi
-    0x26fe4b3: jmp    1e0f690 <GameCore::AI::BehaviorTree::BehaviorTree::GetOperation() const@plt>
-    */
-    xp2::unimplemented(0x26fe4b0);
+// Linux XP2 RVA 0x26fe4b0
+void OperationIsReadyNode::Execute(NodeData&, BehaviorTree& currentTree, Manager&, Player::Instance&) {
+    currentTree.GetOperation();
 }
 
 } // namespace GameCore::AI::BehaviorTree

@@ -1,3 +1,5 @@
+#include "GameCore/AI/BehaviorTree/OperationChangeTarget.hpp"
+#include "GameCore/AI/BehaviorTree/OperationIsReadyNode.hpp"
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/UpgradeUnitsNode.hpp"
@@ -2096,6 +2098,10 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_TURNLIMIT_DECORATOR).parent = TurnLimitDecorator::ParentUpdate;
     slot(NT_UPGRADE_UNITS).leaf = UpgradeUnitsNode::Update;
     slot(NT_UPGRADE_UNITS).execute = UpgradeUnitsNode::Execute;
+    slot(NT_OPERATION_IS_READY).decision = OperationIsReadyNode::Update;
+    slot(NT_OPERATION_IS_READY).execute = OperationIsReadyNode::Execute;
+    slot(NT_OPERATION_CHANGE_TARGET).leaf = OperationChangeTarget::Update;
+    slot(NT_OPERATION_CHANGE_TARGET).execute = OperationChangeTarget::Execute;
     slot(NT_BUILD_FROM_CITY).leaf = BuildFromCityNode::Update;
     slot(NT_BUILD_FROM_CITY).execute = BuildFromCityNode::Execute;
     slot(NT_NOTIFY_OWNER).leaf = NotifyOwnerNode::Update;

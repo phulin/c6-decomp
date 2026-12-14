@@ -1,5 +1,6 @@
 #pragma once
 
+#include "FixedPointT.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
@@ -28,9 +29,7 @@ public:
     // XP2 declaration 0x21b7820
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x21b79b0
     Instance();
-    // XP2 declaration 0x21b7a00
     ~Instance();
     // XP2 declaration 0x21b7a30
     void Initialize(GameCore::Unit::Instance * unit, const GameCore::AI::Targets & targets, int numTurns);
@@ -52,7 +51,6 @@ public:
     void AddReachablePosition(const GameCore::PlotCoord & location, const GameCore::PlotCoord & parent, unsigned int numTurns, GameCore::FixedPoint movesRemaining, bool combatOnly);
     // XP2 declaration 0x21b88f0
     bool IsUnit(GameCore::IDType id) const;
-    // XP2 declaration 0x21b8910
     bool CanReach(const GameCore::PlotCoord & location, unsigned int numTurns, bool movesRemain, unsigned int distance, GameCore::PlotCoord * goodLocation) const;
     // XP2 declaration 0x21b8a70
     bool TurnsTo(const GameCore::PlotCoord & location, unsigned int & numTurns, GameCore::FixedPoint & movesLeft) const;
@@ -78,7 +76,10 @@ private:
     bool m_bUnitCanAttackAfterMoving;  // 0x28
     bool m_bUnitIsCombat;  // 0x29
     bool m_bHasReligiousStrength;  // 0x2a
+public:
+    // Supplied movement search results until Execute populates this cache.
     SearchInformation m_availablePlots;  // 0x30
+private:
     TargetPlanning m_availableTargets;  // 0x48
     bool m_hasKill;  // 0x60
 };
@@ -87,14 +88,11 @@ class Instance::MoveInformation {
 public:
     // XP2 declaration 0x21ba120
     MoveInformation(Instance::MoveInformation &&);
-    // XP2 declaration 0x21ba370
     MoveInformation();
-    // XP2 declaration 0x21bbfa0
     MoveInformation(const Instance::MoveInformation &);
-private:
     GameCore::PlotCoord ReachablePosition;  // 0x0
     unsigned int NumTurns;  // 0x8
-    GameCore::FixedPoint MovesRemaining;  // 0xc
+    FixedPointT<8> MovesRemaining;  // 0xc
 };
 
 class Instance::TargetInformation {
