@@ -128,6 +128,7 @@ bool PlotHasFallout::OnInitialize(const requirements::Parameters&) {
 }
 
 // Linux XP2 RVA 0x238d7b0
+// Linux XP2 RVA 0x238d830
 PlotHasFallout::~PlotHasFallout() {
     if (stop_changed) stop_changed();
     if (stop_moved) stop_moved();
@@ -273,18 +274,5 @@ const char* PlotHasFallout::GetTypeName() { return "REQUIREMENT_PLOT_HAS_FALLOUT
 
 // Linux XP2 RVA 0x238d660
 void PlotHasFallout::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x238d830
-void PlotHasFallout::Destruct() {
-    /* XP2 assembly
-    0x238d830: push   rbx
-    0x238d831: mov    rbx,rdi
-    0x238d834: call   1f41440 <GameEffects::Requirements::PlotHasFallout::~PlotHasFallout()@plt>
-    0x238d839: mov    rdi,rbx
-    0x238d83c: pop    rbx
-    0x238d83d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x238d830);
-}
 
 } // namespace c6::cleanup_orders

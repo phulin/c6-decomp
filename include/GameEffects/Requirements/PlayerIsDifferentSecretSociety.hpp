@@ -14,9 +14,7 @@ private:
     // XP2 declaration 0x23bf2e0
     virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
 public:
-    // XP2 declaration 0x23bf460
-    // XP2 declaration 0x23bf510
-    virtual ~PlayerIsDifferentSecretSociety();
+    ~PlayerIsDifferentSecretSociety() override;
 private:
     // XP2 declaration 0x23bf530
     virtual GameEffects::RequirementState Test();

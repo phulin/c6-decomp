@@ -6,6 +6,8 @@
 
 namespace c6::requirements {
 
+// Linux XP2 RVA 0x237e0f0
+// Linux XP2 RVA 0x237e150
 class PlayerEraAtLeast : public GameRequirement {
 public:
     // Linux XP2 RVA 0x251add0
@@ -20,9 +22,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x237e0f0
-    // XP2 declaration 0x237e150
-    void Destruct();
 };
 
 } // namespace c6::requirements

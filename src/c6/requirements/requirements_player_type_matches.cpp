@@ -8,19 +8,6 @@ const char* PlayerTypeMatches::GetTypeName() { return "REQUIREMENT_PLAYER_TYPE_M
 // Linux XP2 RVA 0x2389480
 void PlayerTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435360
-void PlayerTypeMatches::Destruct() {
-    /* XP2 assembly
-    0x2435360: push   rbx
-    0x2435361: mov    rbx,rdi
-    0x2435364: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2435369: mov    rdi,rbx
-    0x243536c: pop    rbx
-    0x243536d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435360);
-}
-
 // XP2 pending 0x2538220
 void PlayerTypeMatches::Construct() {
     /* XP2 assembly

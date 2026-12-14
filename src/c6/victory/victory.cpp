@@ -85,6 +85,7 @@ bool DefeatUnit::IsDead(std::int32_t combat_max_hit_points) const {
 PlayerDefaultDefeat::PlayerDefaultDefeat() = default;
 
 // Linux XP2 RVA 0x237d770
+// Linux XP2 RVA 0x237d7f0
 PlayerDefaultDefeat::~PlayerDefaultDefeat() {
     if (city_) city_();
     if (unit_) unit_();
@@ -568,6 +569,7 @@ bool GameTurnMaxReached::OnInitialize(const requirements::Parameters&) {
 }
 
 // Linux XP2 RVA 0x237a950
+// Linux XP2 RVA 0x237a9b0
 GameTurnMaxReached::~GameTurnMaxReached() {
     if (unsubscribe_) unsubscribe_();
 }
@@ -624,6 +626,7 @@ bool TeamDiplomaticVictory::OnInitialize(const requirements::Parameters&) {
 }
 
 // Linux XP2 RVA 0x23f4070
+// Linux XP2 RVA 0x23f40d0
 TeamDiplomaticVictory::~TeamDiplomaticVictory() {
     if (unsubscribe_) unsubscribe_();
 }
@@ -895,19 +898,6 @@ void GameTurnMaxReached::PushTextArguments(GameEffects::LocalizedString & str) c
     ::xp2::unimplemented(0x237a740);
 }
 
-// XP2 pending 0x237a9b0
-void GameTurnMaxReached::Destruct() {
-    /* XP2 assembly
-    0x237a9b0: push   rbx
-    0x237a9b1: mov    rbx,rdi
-    0x237a9b4: call   1edbd90 <GameEffects::Requirements::GameTurnMaxReached::~GameTurnMaxReached()@plt>
-    0x237a9b9: mov    rdi,rbx
-    0x237a9bc: pop    rbx
-    0x237a9bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x237a9b0);
-}
-
 } // namespace c6::victory
 
 namespace c6::victory {
@@ -917,19 +907,6 @@ const char* GameVictoryEnabled::GetTypeName() { return "REQUIREMENT_GAME_VICTORY
 
 // Linux XP2 RVA 0x237aa00
 void GameVictoryEnabled::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24350c0
-void GameVictoryEnabled::Destruct() {
-    /* XP2 assembly
-    0x24350c0: push   rbx
-    0x24350c1: mov    rbx,rdi
-    0x24350c4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x24350c9: mov    rdi,rbx
-    0x24350cc: pop    rbx
-    0x24350cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24350c0);
-}
 
 // XP2 pending 0x2510df0
 void GameVictoryEnabled::Construct() {
@@ -973,19 +950,6 @@ void PlayerDefaultDefeat::GetTypeInfo(GameEffects::TypeInfo& info) {
         .DefaultValue("UNIT_SETTLER");
 }
 
-// XP2 pending 0x237d7f0
-void PlayerDefaultDefeat::Destruct() {
-    /* XP2 assembly
-    0x237d7f0: push   rbx
-    0x237d7f1: mov    rbx,rdi
-    0x237d7f4: call   1eee4f0 <GameEffects::Requirements::PlayerDefaultDefeat::~PlayerDefaultDefeat()@plt>
-    0x237d7f9: mov    rdi,rbx
-    0x237d7fc: pop    rbx
-    0x237d7fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x237d7f0);
-}
-
 } // namespace c6::victory
 
 namespace c6::victory {
@@ -998,19 +962,6 @@ void TeamDiplomaticVictory::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.CommonName("TeamDiplomaticVictory");
     info.Description("Diplomatic victory is determined if any player in the team has obtained 'DIPLOMATIC_VICTORY_POINTS_REQUIRED' points.");
     info.SubjectInterface<GameEffects::ITeamInterface>();
-}
-
-// XP2 pending 0x23f40d0
-void TeamDiplomaticVictory::Destruct() {
-    /* XP2 assembly
-    0x23f40d0: push   rbx
-    0x23f40d1: mov    rbx,rdi
-    0x23f40d4: call   1e3dfa0 <GameEffects::Requirements::TeamDiplomaticVictory::~TeamDiplomaticVictory()@plt>
-    0x23f40d9: mov    rdi,rbx
-    0x23f40dc: pop    rbx
-    0x23f40dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23f40d0);
 }
 
 // XP2 pending 0x23f4230

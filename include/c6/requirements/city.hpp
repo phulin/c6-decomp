@@ -114,6 +114,8 @@ protected:
                             Signal<const WorkerCityID*>::Callback changed);
 };
 
+// Linux XP2 RVA 0x2375620
+// Linux XP2 RVA 0x23756d0
 class CityHasBuilding final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x24fff90
@@ -128,11 +130,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2375620
-    // XP2 declaration 0x23756d0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23f1ef0
+// Linux XP2 RVA 0x23f1f70
 class CityHasBuildingTier final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x262c290
@@ -148,11 +149,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23f1ef0
-    // XP2 declaration 0x23f1f70
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b0720
+// Linux XP2 RVA 0x23b07f0
 class CityHasDistrict final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x25a6c80
@@ -168,11 +168,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b0720
-    // XP2 declaration 0x23b07f0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b2e60
+// Linux XP2 RVA 0x23b2f30
 class CityHasXSpecialtyDistricts final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x25aba90
@@ -189,11 +188,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b2e60
-    // XP2 declaration 0x23b2f30
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b2980
+// Linux XP2 RVA 0x23b29e0
 class CityHasXPopulation final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x25ab260
@@ -208,11 +206,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b2980
-    // XP2 declaration 0x23b29e0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b0b40
+// Linux XP2 RVA 0x23b0ba0
 class CityHasFullLoyalty final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x25a74b0
@@ -224,11 +221,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b0b40
-    // XP2 declaration 0x23b0ba0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b0e50
+// Linux XP2 RVA 0x23b0eb0
 class CityHasGarrisonUnit final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x25a7d10
@@ -244,11 +240,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b0e50
-    // XP2 declaration 0x23b0eb0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2376190
+// Linux XP2 RVA 0x2376280
 class CityHasFeature final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x2501030
@@ -265,11 +260,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2376190
-    // XP2 declaration 0x2376280
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2376660
+// Linux XP2 RVA 0x23766c0
 class CityHasNationalPark final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x2501cb0
@@ -281,11 +275,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2376660
-    // XP2 declaration 0x23766c0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2377360
+// Linux XP2 RVA 0x23773c0
 class CityIsOwnerCapitalContinent final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x2503970
@@ -297,11 +290,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2377360
-    // XP2 declaration 0x23773c0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b1db0
+// Linux XP2 RVA 0x23b1e30
 class CityHasHighAdjacencyDistrict final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x25a9a00
@@ -318,11 +310,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b1db0
-    // XP2 declaration 0x23b1e30
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b2600
+// Linux XP2 RVA 0x23b2680
 class CityHasXFeatureType final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x25aaa40
@@ -337,11 +328,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b2600
-    // XP2 declaration 0x23b2680
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b32c0
+// Linux XP2 RVA 0x23b3340
 class CityHasXTerrainType final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x25ac300
@@ -358,11 +348,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b32c0
-    // XP2 declaration 0x23b3340
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23f21d0
+// Linux XP2 RVA 0x23f2230
 class CityIsPowered final : public CityRequirement {
 public:
     // Linux XP2 RVA 0x262cab0
@@ -374,9 +363,6 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23f21d0
-    // XP2 declaration 0x23f2230
-    void Destruct();
 };
 
 } // namespace c6::requirements

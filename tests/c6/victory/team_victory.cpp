@@ -183,7 +183,3 @@ int main() {
 // XP2 test 0x226de60 ScoringLineItem::ScoringLineItem
 // XP2 test 0x22802c0 ScoringLineItem::~ScoringLineItem
 // XP2 test 0x2280300 ScoringLineItem::~ScoringLineItem
-
-// XP2 test 0x23c95d0 TeamDominationVictory::~TeamDominationVictory
-
-// XP2 test 0x2393520 TeamHasHighestScore::~TeamHasHighestScore

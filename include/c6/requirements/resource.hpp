@@ -39,6 +39,8 @@ protected:
     const PlayerResources* Stock(const PlayerView*) const;
 };
 
+// Linux XP2 RVA 0x2381640
+// Linux XP2 RVA 0x23817b0
 class PlayerHasDesiredLuxury final : public ResourceRequirement {
 public:
     // Linux XP2 RVA 0x2523750
@@ -52,9 +54,6 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2381640
-    // XP2 declaration 0x23817b0
-    void Destruct();
 };
 
 class ResourceTypeRequirement : public ResourceRequirement {
@@ -66,6 +65,8 @@ protected:
     bool Matches(const PlayerView*, Int) const;
 };
 
+// Linux XP2 RVA 0x2385000
+// Linux XP2 RVA 0x2385060
 class PlayerHasResourceVisibility final : public ResourceTypeRequirement {
 public:
     // Linux XP2 RVA 0x25294d0
@@ -78,11 +79,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2385000
-    // XP2 declaration 0x2385060
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23be530
+// Linux XP2 RVA 0x23be590
 class PlayerHasResourceOwned final : public ResourceTypeRequirement {
 public:
     // Linux XP2 RVA 0x25c74d0
@@ -95,11 +95,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23be530
-    // XP2 declaration 0x23be590
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23f31c0
+// Linux XP2 RVA 0x23f3220
 class PlayerHasResourceImproved final : public ResourceTypeRequirement {
 public:
     // Linux XP2 RVA 0x2631460
@@ -112,9 +111,6 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23f31c0
-    // XP2 declaration 0x23f3220
-    void Destruct();
 };
 
 } // namespace c6::requirements

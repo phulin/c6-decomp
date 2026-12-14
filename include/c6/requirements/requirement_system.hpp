@@ -12,6 +12,7 @@ class RequirementSystem : public RequirementLibrary {
 public:
     using RequirementLibrary::RequirementLibrary;
     RequirementSystem();
+    ~RequirementSystem();
     void Initialize();
     void AddRequirementDefinition(const LeafDefinition& definition);
     void AddRequirementSetDefinition(const SetDefinition& definition);
@@ -43,10 +44,6 @@ private:
     std::vector<std::weak_ptr<requirements::SimpleRequirement>> leaves_;
     std::vector<std::weak_ptr<requirements::SimpleRequirementSet>> sets_;
     std::vector<Leaf> temporary_;
-
-public:
-    // XP2 declaration 0x2337dd0
-    void Destruct();
 };
 
 } // namespace c6::modifiers

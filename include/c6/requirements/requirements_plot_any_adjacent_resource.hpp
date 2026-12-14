@@ -6,6 +6,8 @@
 
 namespace c6::requirements {
 
+// Linux XP2 RVA 0x23c5ab0
+// Linux XP2 RVA 0x23c5b60
 class PlotAnyAdjacentResource : public AdjacentPlotRequirement {
 public:
     // Linux XP2 RVA 0x25d4b50
@@ -21,9 +23,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c5ab0
-    // XP2 declaration 0x23c5b60
-    void Destruct();
 };
 
 } // namespace c6::requirements

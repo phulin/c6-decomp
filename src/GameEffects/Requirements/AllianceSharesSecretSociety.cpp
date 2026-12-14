@@ -148,51 +148,11 @@ void AllianceSharesSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes p
     xp2::unimplemented(0x23aff20);
 }
 
-// XP2 pending 0x23aff70
-// XP2 pending 0x23afff0
+// Linux XP2 RVA 0x23aff70
+// Linux XP2 RVA 0x23afff0
 AllianceSharesSecretSociety::~AllianceSharesSecretSociety() {
-    /* XP2 assembly
-    0x23aff70: push   r15
-    0x23aff72: push   r14
-    0x23aff74: push   rbx
-    0x23aff75: mov    r15,rdi
-    0x23aff78: mov    rax,QWORD PTR [rip+0x175fe71]        # 3b0fdf0 <vtable for GameEffects::Requirements::AllianceSharesSecretSociety+0xde5e0>
-    0x23aff7f: add    rax,0x10
-    0x23aff83: mov    QWORD PTR [r15],rax
-    0x23aff86: lea    r14,[r15+0x98]
-    0x23aff8d: mov    rdi,r14
-    0x23aff90: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23aff95: lea    rbx,[r15+0x88]
-    0x23aff9c: mov    rdi,rbx
-    0x23aff9f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23affa4: mov    rdi,r14
-    0x23affa7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23affac: mov    rdi,rbx
-    0x23affaf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23affb4: mov    rdi,r15
-    0x23affb7: pop    rbx
-    0x23affb8: pop    r14
-    0x23affba: pop    r15
-    0x23affbc: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23affc1: mov    rbx,rax
-    0x23affc4: mov    rdi,r14
-    0x23affc7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23affcc: lea    rdi,[r15+0x88]
-    0x23affd3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23affd8: mov    rdi,r15
-    0x23affdb: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23affe0: mov    rdi,rbx
-    0x23affe3: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23afff0: push   rbx
-    0x23afff1: mov    rbx,rdi
-    0x23afff4: call   1e01e50 <GameEffects::Requirements::AllianceSharesSecretSociety::~AllianceSharesSecretSociety()@plt>
-    0x23afff9: mov    rdi,rbx
-    0x23afffc: pop    rbx
-    0x23afffd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x23aff70);
+    m_OnSecretSocietyLeftHandle.Unsubscribe();
+    m_OnSecretSocietyJoinedHandle.Unsubscribe();
 }
 
 // XP2 pending 0x25a5810

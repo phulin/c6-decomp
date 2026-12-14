@@ -60,6 +60,8 @@ struct ModifierObject {
 };
 using Object = std::shared_ptr<const ModifierObject>;
 
+// Linux XP2 RVA 0x2430c80
+// Linux XP2 RVA 0x2430cb0
 struct Definition {
     std::int32_t progress_weight = 1;
     bool inverse = false;
@@ -93,11 +95,6 @@ struct Definition {
     [[nodiscard]] bool IsPersistent() const;
     [[nodiscard]] bool IsTriggered() const;
     [[nodiscard]] bool Matches(const Definition* other) const;
-
-public:
-    // XP2 declaration 0x2430c80
-    // XP2 declaration 0x2430cb0
-    void Destruct();
 };
 
 struct Parameters {
@@ -203,6 +200,8 @@ public:
     void PushTextArguments(GameEffects::LocalizedString & str) const;
 };
 
+// Linux XP2 RVA 0x2430cd0
+// Linux XP2 RVA 0x2430d00
 struct SetDefinition {
     static SetDefinition Create(std::string&&, std::uint32_t type, std::vector<std::string>&&);
     std::vector<std::string> members;
@@ -212,11 +211,6 @@ struct SetDefinition {
     [[nodiscard]] const std::string& GetId() const;
     [[nodiscard]] std::uint32_t GetTypeId() const;
     [[nodiscard]] const std::vector<std::string>& GetRequirements() const;
-
-public:
-    // XP2 declaration 0x2430cd0
-    // XP2 declaration 0x2430d00
-    void Destruct();
 };
 
 // The host resolves a definition ID to an initialized, possibly shared leaf.

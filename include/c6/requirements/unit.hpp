@@ -49,6 +49,8 @@ protected:
     UnitConditions& units_;
 };
 
+// Linux XP2 RVA 0x23b58e0
+// Linux XP2 RVA 0x23b5940
 struct GreatPersonTypeMatches final : UnitRequirement {
     // Linux XP2 RVA 0x25b4530
     explicit GreatPersonTypeMatches(UnitConditions& data) : UnitRequirement(data) {}
@@ -61,11 +63,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b58e0
-    // XP2 declaration 0x23b5940
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2395fd0
+// Linux XP2 RVA 0x2396030
 struct UnitAdjacentToOwnerTerritory final : UnitRequirement {
     // Linux XP2 RVA 0x2555490
     explicit UnitAdjacentToOwnerTerritory(UnitConditions& data) : UnitRequirement(data) {}
@@ -76,11 +77,9 @@ struct UnitAdjacentToOwnerTerritory final : UnitRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2395fd0
-    // XP2 declaration 0x2396030
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2435630
 struct UnitDomainMatches final : UnitConstant {
     using UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
@@ -88,12 +87,11 @@ struct UnitDomainMatches final : UnitConstant {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435630
-    void Destruct();
     // XP2 declaration 0x2558460
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435650
 struct UnitEraTypeMatches final : UnitConstant {
     using UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
@@ -101,12 +99,12 @@ struct UnitEraTypeMatches final : UnitConstant {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435650
-    void Destruct();
     // XP2 declaration 0x2558c40
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2397190
+// Linux XP2 RVA 0x23971f0
 struct UnitInEnemyTerritory final : UnitRequirement {
     // Linux XP2 RVA 0x255ae10
     explicit UnitInEnemyTerritory(UnitConditions& data) : UnitRequirement(data) {}
@@ -117,11 +115,10 @@ struct UnitInEnemyTerritory final : UnitRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2397190
-    // XP2 declaration 0x23971f0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2397460
+// Linux XP2 RVA 0x23974c0
 struct UnitInFormation final : UnitRequirement {
     // Linux XP2 RVA 0x255b620
     explicit UnitInFormation(UnitConditions& data) : UnitRequirement(data) {}
@@ -132,11 +129,10 @@ struct UnitInFormation final : UnitRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2397460
-    // XP2 declaration 0x23974c0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2397720
+// Linux XP2 RVA 0x23977a0
 struct UnitInOwnerTerritory final : UnitRequirement {
     // Linux XP2 RVA 0x255be40
     explicit UnitInOwnerTerritory(UnitConditions& data) : UnitRequirement(data) {}
@@ -148,11 +144,9 @@ struct UnitInOwnerTerritory final : UnitRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2397720
-    // XP2 declaration 0x23977a0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x24356b0
 struct UnitIsBarbarian final : UnitConstant {
     using UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
@@ -160,12 +154,12 @@ struct UnitIsBarbarian final : UnitConstant {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24356b0
-    void Destruct();
     // XP2 declaration 0x255c670
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2397c90
+// Linux XP2 RVA 0x2397d40
 struct UnitNearReligiousCity final : UnitRequirement {
     // Linux XP2 RVA 0x255d640
     explicit UnitNearReligiousCity(UnitConditions& data) : UnitRequirement(data) {}
@@ -180,11 +174,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2397c90
-    // XP2 declaration 0x2397d40
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2398100
+// Linux XP2 RVA 0x2398160
 struct UnitOnCoast final : UnitRequirement {
     // Linux XP2 RVA 0x255de90
     explicit UnitOnCoast(UnitConditions& data) : UnitRequirement(data) {}
@@ -197,11 +190,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2398100
-    // XP2 declaration 0x2398160
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2398350
+// Linux XP2 RVA 0x23983b0
 struct UnitOnHomeContinent final : UnitRequirement {
     // Linux XP2 RVA 0x255e6a0
     explicit UnitOnHomeContinent(UnitConditions& data) : UnitRequirement(data) {}
@@ -212,11 +204,9 @@ struct UnitOnHomeContinent final : UnitRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2398350
-    // XP2 declaration 0x23983b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x24356f0
 struct UnitPromotionClassMatches final : UnitConstant {
     using UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
@@ -224,12 +214,11 @@ struct UnitPromotionClassMatches final : UnitConstant {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24356f0
-    void Destruct();
     // XP2 declaration 0x255eeb0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435710
 struct UnitTagMatches final : UnitConstant {
     using UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
@@ -237,12 +226,11 @@ struct UnitTagMatches final : UnitConstant {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435710
-    void Destruct();
     // XP2 declaration 0x255f690
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435730
 struct UnitTypeMatches final : UnitConstant {
     using UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
@@ -250,12 +238,12 @@ struct UnitTypeMatches final : UnitConstant {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435730
-    void Destruct();
     // XP2 declaration 0x255fe70
     static void Construct();
 };
 
+// Linux XP2 RVA 0x23c9d60
+// Linux XP2 RVA 0x23c9dc0
 struct UnitEmbarked final : UnitRequirement {
     // Linux XP2 RVA 0x25de230
     explicit UnitEmbarked(UnitConditions& data) : UnitRequirement(data) {}
@@ -266,11 +254,10 @@ struct UnitEmbarked final : UnitRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c9d60
-    // XP2 declaration 0x23c9dc0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c9f80
+// Linux XP2 RVA 0x23c9fe0
 struct UnitInEmergencyTargetTerritory final : UnitRequirement {
     // Linux XP2 RVA 0x25dea40
     explicit UnitInEmergencyTargetTerritory(UnitConditions& data) : UnitRequirement(data) {}
@@ -281,11 +268,10 @@ struct UnitInEmergencyTargetTerritory final : UnitRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c9f80
-    // XP2 declaration 0x23c9fe0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23f4450
+// Linux XP2 RVA 0x23f44b0
 struct UnitIsLevied final : UnitRequirement {
     // Linux XP2 RVA 0x26346e0
     explicit UnitIsLevied(UnitConditions& data) : UnitRequirement(data) {}
@@ -296,11 +282,9 @@ struct UnitIsLevied final : UnitRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23f4450
-    // XP2 declaration 0x23f44b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x24356d0
 struct UnitIsCombat final : UnitConstant {
     using UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
@@ -308,8 +292,6 @@ struct UnitIsCombat final : UnitConstant {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24356d0
-    void Destruct();
     // XP2 declaration 0x255ce50
     static void Construct();
 };

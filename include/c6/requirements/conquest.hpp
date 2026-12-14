@@ -38,8 +38,6 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237cc70
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    // XP2 declaration 0x237cf30
-    void Destruct();
 };
 
 class TeamConqueredXCityStates final : public SimpleRequirement {
@@ -63,8 +61,6 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2391a80
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    // XP2 declaration 0x2391f20
-    void Destruct();
 };
 
 } // namespace c6::requirements

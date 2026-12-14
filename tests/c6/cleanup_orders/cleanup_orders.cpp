@@ -386,7 +386,3 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-
-
-// XP2 test 0x238d830 PlotHasFallout::~PlotHasFallout

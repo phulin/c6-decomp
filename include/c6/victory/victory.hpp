@@ -145,8 +145,6 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x237d7f0
-    void Destruct();
 };
 
 enum class Scope { Game, Player, Team };
@@ -296,12 +294,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237a740
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    // XP2 declaration 0x237a9b0
-    void Destruct();
 };
 
 // Adapt the native constant requirement to the shared leaf interface.
 // Cache its raw result once. SimpleRequirement applies definition inversion.
+// Linux XP2 RVA 0x24350c0
 class GameVictoryEnabled final : public requirements::SimpleRequirement {
 public:
     GameVictoryEnabled(const VictoryManager* manager, std::uint64_t victory_hash)
@@ -317,8 +314,6 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24350c0
-    void Destruct();
     // XP2 declaration 0x2510df0
     static void Construct();
 };
@@ -352,8 +347,6 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23f40d0
-    void Destruct();
     // XP2 declaration 0x23f4230
     void PushTextArguments(GameEffects::LocalizedString & str) const;
 };

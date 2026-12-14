@@ -1,0 +1,9 @@
+rva	implementation	test	status	limits	assembly
+0x23362c0	c6::modifiers::RequirementLibrary::Initialize	tests/c6/requirements/requirement_system.cpp shutdown tools/requirement_cleanup.py	implemented	Return only.	-
+0x2337dd0	c6::modifiers::RequirementSystem::~RequirementSystem	tests/c6/requirements/requirement_system.cpp shutdown tools/requirement_cleanup.py	partial	Force trim expired sets then leaves before releasing temporary owners. Host factory registry base is destroyed last instead of first.	-
+0x241dd80	c6::modifiers::RequirementLibrary::~RequirementLibrary	tests/c6/requirements/requirement_system.cpp shutdown tools/requirement_cleanup.py	partial	Host maps and registry own factories and hashes. Host library is a nonvirtual base, without native factory vectors.	-
+0x2430c80	c6::requirements::Definition::~Definition	tests/c6/requirements/requirement_system.cpp shutdown tools/requirement_cleanup.py	partial	Owns arguments and ID by value. Host aggregate omits interface base and virtual slots.	-
+0x2430cb0	c6::requirements::Definition::~Definition	tests/c6/requirements/requirement_system.cpp shutdown tools/requirement_cleanup.py	partial	Owns arguments and ID by value. Host aggregate omits interface base and virtual slots.	-
+0x2430cd0	c6::requirements::SetDefinition::~SetDefinition	tests/c6/requirements/requirement_system.cpp shutdown tools/requirement_cleanup.py	partial	Host aggregate releases ID before members. No interface base or virtual slots.	-
+0x2430d00	c6::requirements::SetDefinition::~SetDefinition	tests/c6/requirements/requirement_system.cpp shutdown tools/requirement_cleanup.py	partial	Host aggregate releases ID before members. No interface base or virtual slots.	-
+0x2438de0	c6::modifiers::RequirementLibrary::~RequirementLibrary	tests/c6/requirements/requirement_system.cpp shutdown tools/requirement_cleanup.py	partial	Host maps and registry own factories and hashes. Host library is a nonvirtual base, without native factory vectors.	-

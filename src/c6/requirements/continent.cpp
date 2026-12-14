@@ -333,46 +333,6 @@ const char* PlayerAttackedContinent::GetTypeName() { return "REQUIREMENT_PLAYER_
 // Linux XP2 RVA 0x23b7f20
 void PlayerAttackedContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x23b7fe0
-// XP2 pending 0x23b8040
-void PlayerAttackedContinent::Destruct() {
-    /* XP2 assembly
-    0x23b7fe0: push   r15
-    0x23b7fe2: push   r14
-    0x23b7fe4: push   rbx
-    0x23b7fe5: mov    rbx,rdi
-    0x23b7fe8: mov    rax,QWORD PTR [rip+0x1766841]        # 3b1e830 <vtable for GameEffects::Requirements::PlayerAttackedContinent+0xeba30>
-    0x23b7fef: add    rax,0x10
-    0x23b7ff3: mov    QWORD PTR [rbx],rax
-    0x23b7ff6: lea    r14,[rbx+0x88]
-    0x23b7ffd: mov    rdi,r14
-    0x23b8000: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23b8005: mov    rdi,r14
-    0x23b8008: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23b800d: mov    rdi,rbx
-    0x23b8010: pop    rbx
-    0x23b8011: pop    r14
-    0x23b8013: pop    r15
-    0x23b8015: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23b801a: mov    r15,rax
-    0x23b801d: mov    rdi,r14
-    0x23b8020: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23b8025: mov    rdi,rbx
-    0x23b8028: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23b802d: mov    rdi,r15
-    0x23b8030: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23b8040: push   rbx
-    0x23b8041: mov    rbx,rdi
-    0x23b8044: call   1e78ae0 <GameEffects::Requirements::PlayerAttackedContinent::~PlayerAttackedContinent()@plt>
-    0x23b8049: mov    rdi,rbx
-    0x23b804c: pop    rbx
-    0x23b804d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23b7fe0);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
@@ -382,71 +342,6 @@ const char* PlayerCoastalCities::GetTypeName() { return "REQUIREMENT_PLAYER_COAS
 
 // Linux XP2 RVA 0x23b84a0
 void PlayerCoastalCities::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x23b87f0
-// XP2 pending 0x23b88c0
-void PlayerCoastalCities::Destruct() {
-    /* XP2 assembly
-    0x23b87f0: push   r15
-    0x23b87f2: push   r14
-    0x23b87f4: push   r13
-    0x23b87f6: push   r12
-    0x23b87f8: push   rbx
-    0x23b87f9: mov    r13,rdi
-    0x23b87fc: mov    rax,QWORD PTR [rip+0x175af7d]        # 3b13780 <vtable for GameEffects::Requirements::PlayerCoastalCities+0xe07e0>
-    0x23b8803: add    rax,0x10
-    0x23b8807: mov    QWORD PTR [r13+0x0],rax
-    0x23b880b: lea    r14,[r13+0x88]
-    0x23b8812: mov    rdi,r14
-    0x23b8815: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23b881a: lea    r15,[r13+0x98]
-    0x23b8821: mov    rdi,r15
-    0x23b8824: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23b8829: lea    r12,[r13+0xa8]
-    0x23b8830: mov    rdi,r12
-    0x23b8833: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23b8838: lea    rbx,[r13+0xb8]
-    0x23b883f: mov    rdi,rbx
-    0x23b8842: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23b8847: mov    rdi,rbx
-    0x23b884a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23b884f: mov    rdi,r12
-    0x23b8852: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23b8857: mov    rdi,r15
-    0x23b885a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23b885f: mov    rdi,r14
-    0x23b8862: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23b8867: mov    rdi,r13
-    0x23b886a: pop    rbx
-    0x23b886b: pop    r12
-    0x23b886d: pop    r13
-    0x23b886f: pop    r14
-    0x23b8871: pop    r15
-    0x23b8873: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23b8878: mov    rbx,rax
-    0x23b887b: lea    rdi,[r13+0xb8]
-    0x23b8882: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23b8887: lea    rdi,[r13+0xa8]
-    0x23b888e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23b8893: lea    rdi,[r13+0x98]
-    0x23b889a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23b889f: mov    rdi,r14
-    0x23b88a2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23b88a7: mov    rdi,r13
-    0x23b88aa: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23b88af: mov    rdi,rbx
-    0x23b88b2: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23b88c0: push   rbx
-    0x23b88c1: mov    rbx,rdi
-    0x23b88c4: call   1f74d40 <GameEffects::Requirements::PlayerCoastalCities::~PlayerCoastalCities()@plt>
-    0x23b88c9: mov    rdi,rbx
-    0x23b88cc: pop    rbx
-    0x23b88cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23b87f0);
-}
 
 } // namespace c6::requirements
 
@@ -458,46 +353,6 @@ const char* PlayerHasCityOnEmergencyPlotContinent::GetTypeName() { return "REQUI
 // Linux XP2 RVA 0x23bc800
 void PlayerHasCityOnEmergencyPlotContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x23bc8c0
-// XP2 pending 0x23bc920
-void PlayerHasCityOnEmergencyPlotContinent::Destruct() {
-    /* XP2 assembly
-    0x23bc8c0: push   r15
-    0x23bc8c2: push   r14
-    0x23bc8c4: push   rbx
-    0x23bc8c5: mov    rbx,rdi
-    0x23bc8c8: mov    rax,QWORD PTR [rip+0x174ea49]        # 3b0b318 <vtable for GameEffects::Requirements::PlayerHasCityOnEmergencyPlotContinent+0xd79b8>
-    0x23bc8cf: add    rax,0x10
-    0x23bc8d3: mov    QWORD PTR [rbx],rax
-    0x23bc8d6: lea    r14,[rbx+0x88]
-    0x23bc8dd: mov    rdi,r14
-    0x23bc8e0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23bc8e5: mov    rdi,r14
-    0x23bc8e8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bc8ed: mov    rdi,rbx
-    0x23bc8f0: pop    rbx
-    0x23bc8f1: pop    r14
-    0x23bc8f3: pop    r15
-    0x23bc8f5: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23bc8fa: mov    r15,rax
-    0x23bc8fd: mov    rdi,r14
-    0x23bc900: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bc905: mov    rdi,rbx
-    0x23bc908: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23bc90d: mov    rdi,r15
-    0x23bc910: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23bc920: push   rbx
-    0x23bc921: mov    rbx,rdi
-    0x23bc924: call   1f2fd40 <GameEffects::Requirements::PlayerHasCityOnEmergencyPlotContinent::~PlayerHasCityOnEmergencyPlotContinent()@plt>
-    0x23bc929: mov    rdi,rbx
-    0x23bc92c: pop    rbx
-    0x23bc92d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23bc8c0);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
@@ -507,71 +362,6 @@ const char* PlayerMountainCities::GetTypeName() { return "REQUIREMENT_PLAYER_MOU
 
 // Linux XP2 RVA 0x23c0e70
 void PlayerMountainCities::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x23c1220
-// XP2 pending 0x23c12f0
-void PlayerMountainCities::Destruct() {
-    /* XP2 assembly
-    0x23c1220: push   r15
-    0x23c1222: push   r14
-    0x23c1224: push   r13
-    0x23c1226: push   r12
-    0x23c1228: push   rbx
-    0x23c1229: mov    r13,rdi
-    0x23c122c: mov    rax,QWORD PTR [rip+0x17548e5]        # 3b15b18 <vtable for GameEffects::Requirements::PlayerMountainCities+0xe1248>
-    0x23c1233: add    rax,0x10
-    0x23c1237: mov    QWORD PTR [r13+0x0],rax
-    0x23c123b: lea    r14,[r13+0x88]
-    0x23c1242: mov    rdi,r14
-    0x23c1245: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c124a: lea    r15,[r13+0x98]
-    0x23c1251: mov    rdi,r15
-    0x23c1254: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c1259: lea    r12,[r13+0xa8]
-    0x23c1260: mov    rdi,r12
-    0x23c1263: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c1268: lea    rbx,[r13+0xb8]
-    0x23c126f: mov    rdi,rbx
-    0x23c1272: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c1277: mov    rdi,rbx
-    0x23c127a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c127f: mov    rdi,r12
-    0x23c1282: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c1287: mov    rdi,r15
-    0x23c128a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c128f: mov    rdi,r14
-    0x23c1292: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c1297: mov    rdi,r13
-    0x23c129a: pop    rbx
-    0x23c129b: pop    r12
-    0x23c129d: pop    r13
-    0x23c129f: pop    r14
-    0x23c12a1: pop    r15
-    0x23c12a3: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23c12a8: mov    rbx,rax
-    0x23c12ab: lea    rdi,[r13+0xb8]
-    0x23c12b2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c12b7: lea    rdi,[r13+0xa8]
-    0x23c12be: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c12c3: lea    rdi,[r13+0x98]
-    0x23c12ca: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c12cf: mov    rdi,r14
-    0x23c12d2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c12d7: mov    rdi,r13
-    0x23c12da: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23c12df: mov    rdi,rbx
-    0x23c12e2: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23c12f0: push   rbx
-    0x23c12f1: mov    rbx,rdi
-    0x23c12f4: call   1f2daa0 <GameEffects::Requirements::PlayerMountainCities::~PlayerMountainCities()@plt>
-    0x23c12f9: mov    rdi,rbx
-    0x23c12fc: pop    rbx
-    0x23c12fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23c1220);
-}
 
 } // namespace c6::requirements
 
@@ -583,71 +373,6 @@ const char* PlayerOnNonHomeContinent::GetTypeName() { return "REQUIREMENT_PLAYER
 // Linux XP2 RVA 0x23c1e80
 void PlayerOnNonHomeContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x23c20d0
-// XP2 pending 0x23c21a0
-void PlayerOnNonHomeContinent::Destruct() {
-    /* XP2 assembly
-    0x23c20d0: push   r15
-    0x23c20d2: push   r14
-    0x23c20d4: push   r13
-    0x23c20d6: push   r12
-    0x23c20d8: push   rbx
-    0x23c20d9: mov    r13,rdi
-    0x23c20dc: mov    rax,QWORD PTR [rip+0x1747f85]        # 3b0a068 <vtable for GameEffects::Requirements::PlayerOnNonHomeContinent+0xd5528>
-    0x23c20e3: add    rax,0x10
-    0x23c20e7: mov    QWORD PTR [r13+0x0],rax
-    0x23c20eb: lea    r14,[r13+0x88]
-    0x23c20f2: mov    rdi,r14
-    0x23c20f5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c20fa: lea    r15,[r13+0x98]
-    0x23c2101: mov    rdi,r15
-    0x23c2104: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c2109: lea    r12,[r13+0xa8]
-    0x23c2110: mov    rdi,r12
-    0x23c2113: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c2118: lea    rbx,[r13+0xb8]
-    0x23c211f: mov    rdi,rbx
-    0x23c2122: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c2127: mov    rdi,rbx
-    0x23c212a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c212f: mov    rdi,r12
-    0x23c2132: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c2137: mov    rdi,r15
-    0x23c213a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c213f: mov    rdi,r14
-    0x23c2142: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c2147: mov    rdi,r13
-    0x23c214a: pop    rbx
-    0x23c214b: pop    r12
-    0x23c214d: pop    r13
-    0x23c214f: pop    r14
-    0x23c2151: pop    r15
-    0x23c2153: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23c2158: mov    rbx,rax
-    0x23c215b: lea    rdi,[r13+0xb8]
-    0x23c2162: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c2167: lea    rdi,[r13+0xa8]
-    0x23c216e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c2173: lea    rdi,[r13+0x98]
-    0x23c217a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c217f: mov    rdi,r14
-    0x23c2182: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c2187: mov    rdi,r13
-    0x23c218a: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23c218f: mov    rdi,rbx
-    0x23c2192: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23c21a0: push   rbx
-    0x23c21a1: mov    rbx,rdi
-    0x23c21a4: call   1ec25e0 <GameEffects::Requirements::PlayerOnNonHomeContinent::~PlayerOnNonHomeContinent()@plt>
-    0x23c21a9: mov    rdi,rbx
-    0x23c21ac: pop    rbx
-    0x23c21ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23c20d0);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
@@ -658,46 +383,6 @@ const char* PlayerPeacefulOnContinent::GetTypeName() { return "REQUIREMENT_PLAYE
 // Linux XP2 RVA 0x23c24f0
 void PlayerPeacefulOnContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x23c25b0
-// XP2 pending 0x23c2610
-void PlayerPeacefulOnContinent::Destruct() {
-    /* XP2 assembly
-    0x23c25b0: push   r15
-    0x23c25b2: push   r14
-    0x23c25b4: push   rbx
-    0x23c25b5: mov    rbx,rdi
-    0x23c25b8: mov    rax,QWORD PTR [rip+0x175f5b1]        # 3b21b70 <vtable for GameEffects::Requirements::PlayerPeacefulOnContinent+0xecf60>
-    0x23c25bf: add    rax,0x10
-    0x23c25c3: mov    QWORD PTR [rbx],rax
-    0x23c25c6: lea    r14,[rbx+0x88]
-    0x23c25cd: mov    rdi,r14
-    0x23c25d0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c25d5: mov    rdi,r14
-    0x23c25d8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c25dd: mov    rdi,rbx
-    0x23c25e0: pop    rbx
-    0x23c25e1: pop    r14
-    0x23c25e3: pop    r15
-    0x23c25e5: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23c25ea: mov    r15,rax
-    0x23c25ed: mov    rdi,r14
-    0x23c25f0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c25f5: mov    rdi,rbx
-    0x23c25f8: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23c25fd: mov    rdi,r15
-    0x23c2600: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23c2610: push   rbx
-    0x23c2611: mov    rbx,rdi
-    0x23c2614: call   1eca310 <GameEffects::Requirements::PlayerPeacefulOnContinent::~PlayerPeacefulOnContinent()@plt>
-    0x23c2619: mov    rdi,rbx
-    0x23c261c: pop    rbx
-    0x23c261d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23c25b0);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
@@ -707,70 +392,5 @@ const char* PlayerSharesHomeContinent::GetTypeName() { return "REQUIREMENT_PLAYE
 
 // Linux XP2 RVA 0x23c2ee0
 void PlayerSharesHomeContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x23c3130
-// XP2 pending 0x23c3200
-void PlayerSharesHomeContinent::Destruct() {
-    /* XP2 assembly
-    0x23c3130: push   r15
-    0x23c3132: push   r14
-    0x23c3134: push   r13
-    0x23c3136: push   r12
-    0x23c3138: push   rbx
-    0x23c3139: mov    r13,rdi
-    0x23c313c: mov    rax,QWORD PTR [rip+0x1759c2d]        # 3b1cd70 <vtable for GameEffects::Requirements::PlayerSharesHomeContinent+0xe7ef0>
-    0x23c3143: add    rax,0x10
-    0x23c3147: mov    QWORD PTR [r13+0x0],rax
-    0x23c314b: lea    r14,[r13+0x88]
-    0x23c3152: mov    rdi,r14
-    0x23c3155: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c315a: lea    r15,[r13+0x98]
-    0x23c3161: mov    rdi,r15
-    0x23c3164: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c3169: lea    r12,[r13+0xa8]
-    0x23c3170: mov    rdi,r12
-    0x23c3173: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c3178: lea    rbx,[r13+0xb8]
-    0x23c317f: mov    rdi,rbx
-    0x23c3182: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c3187: mov    rdi,rbx
-    0x23c318a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c318f: mov    rdi,r12
-    0x23c3192: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c3197: mov    rdi,r15
-    0x23c319a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c319f: mov    rdi,r14
-    0x23c31a2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c31a7: mov    rdi,r13
-    0x23c31aa: pop    rbx
-    0x23c31ab: pop    r12
-    0x23c31ad: pop    r13
-    0x23c31af: pop    r14
-    0x23c31b1: pop    r15
-    0x23c31b3: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23c31b8: mov    rbx,rax
-    0x23c31bb: lea    rdi,[r13+0xb8]
-    0x23c31c2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c31c7: lea    rdi,[r13+0xa8]
-    0x23c31ce: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c31d3: lea    rdi,[r13+0x98]
-    0x23c31da: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c31df: mov    rdi,r14
-    0x23c31e2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c31e7: mov    rdi,r13
-    0x23c31ea: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23c31ef: mov    rdi,rbx
-    0x23c31f2: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23c3200: push   rbx
-    0x23c3201: mov    rbx,rdi
-    0x23c3204: call   1f8b550 <GameEffects::Requirements::PlayerSharesHomeContinent::~PlayerSharesHomeContinent()@plt>
-    0x23c3209: mov    rdi,rbx
-    0x23c320c: pop    rbx
-    0x23c320d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23c3130);
-}
 
 } // namespace c6::requirements

@@ -51,6 +51,8 @@ private:
     Unsubscribe stop_{};
 };
 
+// Linux XP2 RVA 0x2384d70
+// Linux XP2 RVA 0x2384dd0
 class PlayerHasPantheon final : public ReligionRequirement {
 public:
     // Linux XP2 RVA 0x2528cb0
@@ -62,11 +64,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2384d70
-    // XP2 declaration 0x2384dd0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2374c10
+// Linux XP2 RVA 0x2374c70
 class CityFollowsPantheon final : public ReligionRequirement {
 public:
     // Linux XP2 RVA 0x24fe310
@@ -78,11 +79,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2374c10
-    // XP2 declaration 0x2374c70
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2374e40
+// Linux XP2 RVA 0x2374ea0
 class CityFollowsReligion final : public ReligionRequirement {
 public:
     // Linux XP2 RVA 0x24fed20
@@ -94,11 +94,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2374e40
-    // XP2 declaration 0x2374ea0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2379ce0
+// Linux XP2 RVA 0x2379d40
 class FoundedNoReligion final : public ReligionRequirement {
 public:
     // Linux XP2 RVA 0x250dbb0
@@ -110,11 +109,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2379ce0
-    // XP2 declaration 0x2379d40
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23bafc0
+// Linux XP2 RVA 0x23bb020
 class PlayerFoundedNoReligion final : public ReligionRequirement {
 public:
     // Linux XP2 RVA 0x25bf5f0
@@ -126,11 +124,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bafc0
-    // XP2 declaration 0x23bb020
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x237f300
+// Linux XP2 RVA 0x237f360
 class PlayerFoundedReligionWithBelief final : public ReligionRequirement {
 public:
     // Linux XP2 RVA 0x251da50
@@ -145,11 +142,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x237f300
-    // XP2 declaration 0x237f360
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x237efe0
+// Linux XP2 RVA 0x237f040
 class PlayerFoundedOurReligion final : public ReligionRequirement {
 public:
     // Linux XP2 RVA 0x251d240
@@ -161,11 +157,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x237efe0
-    // XP2 declaration 0x237f040
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23874b0
+// Linux XP2 RVA 0x2387510
 class PlayerMajorityReligionIsOwner final : public ReligionRequirement {
 public:
     // Linux XP2 RVA 0x2532f10
@@ -177,11 +172,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23874b0
-    // XP2 declaration 0x2387510
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2388c20
+// Linux XP2 RVA 0x2388c80
 class PlayerReligionReceived final : public ReligionRequirement {
 public:
     // Linux XP2 RVA 0x2536790
@@ -193,11 +187,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2388c20
-    // XP2 declaration 0x2388c80
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2388930
+// Linux XP2 RVA 0x2388990
 class PlayerReligionNotReceived final : public ReligionRequirement {
 public:
     // Linux XP2 RVA 0x2535f80
@@ -212,11 +205,9 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2388930
-    // XP2 declaration 0x2388990
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x24352c0
 class PlayerIsReligionFounder final : public ReligionRequirement {
 public:
     using ReligionRequirement::ReligionRequirement;
@@ -225,8 +216,6 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24352c0
-    void Destruct();
     // XP2 declaration 0x2530550
     static void Construct();
 };

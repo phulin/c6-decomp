@@ -25,6 +25,8 @@ protected:
     void MovedInRange(PlotCoord from, PlotCoord to, bool include_center);
 };
 
+// Linux XP2 RVA 0x238c130
+// Linux XP2 RVA 0x238c1b0
 struct PlotAdjacentToOwner final : PlotPairRequirement {
     // Linux XP2 RVA 0x253f490
     explicit PlotAdjacentToOwner(PlotConditions& data) : PlotPairRequirement(data) {}
@@ -34,11 +36,10 @@ struct PlotAdjacentToOwner final : PlotPairRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238c130
-    // XP2 declaration 0x238c1b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c52d0
+// Linux XP2 RVA 0x23c5380
 struct PlotAdjacentToOwnerAtWar final : PlotPairRequirement {
     // Linux XP2 RVA 0x25d4310
     explicit PlotAdjacentToOwnerAtWar(PlotConditions& data) : PlotPairRequirement(data) {}
@@ -51,11 +52,10 @@ struct PlotAdjacentToOwnerAtWar final : PlotPairRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c52d0
-    // XP2 declaration 0x23c5380
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c4a60
+// Linux XP2 RVA 0x23c4ac0
 struct PlotAdjacentFriendlyTerritory final : AdjacentPlotRequirement {
     // Linux XP2 RVA 0x25d32c0
     explicit PlotAdjacentFriendlyTerritory(PlotConditions& data) : AdjacentPlotRequirement(data) {}
@@ -65,12 +65,11 @@ struct PlotAdjacentFriendlyTerritory final : AdjacentPlotRequirement {
     void OnPlotAnnexed(const Plot*);
 
 public:
-    // XP2 declaration 0x23c4a60
-    // XP2 declaration 0x23c4ac0
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
+// Linux XP2 RVA 0x23c84c0
+// Linux XP2 RVA 0x23c85b0
 struct PlotUnitCityHasAnyDistrict final : PlotLeaf {
     // Linux XP2 RVA 0x25da120
     explicit PlotUnitCityHasAnyDistrict(PlotConditions& data) : PlotLeaf(data) {}
@@ -85,11 +84,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c84c0
-    // XP2 declaration 0x23c85b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c8b50
+// Linux XP2 RVA 0x23c8c20
 struct PlotUnitCityHasDistrictSameOwner final : PlotLeaf {
     // Linux XP2 RVA 0x25da9d0
     explicit PlotUnitCityHasDistrictSameOwner(PlotConditions& data) : PlotLeaf(data) {}
@@ -103,11 +101,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c8b50
-    // XP2 declaration 0x23c8c20
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c8e70
+// Linux XP2 RVA 0x23c8ed0
 struct PlotUnitEmbarked final : PlotLeaf {
     // Linux XP2 RVA 0x25db230
     explicit PlotUnitEmbarked(PlotConditions& data) : PlotLeaf(data) {}
@@ -118,11 +115,10 @@ struct PlotUnitEmbarked final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c8e70
-    // XP2 declaration 0x23c8ed0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x238a860
+// Linux XP2 RVA 0x238a8d0
 struct PlotAdjacentFriendlyUnitTagMatches final : PlotPairRequirement {
     // Linux XP2 RVA 0x253aba0
     explicit PlotAdjacentFriendlyUnitTagMatches(PlotConditions& data) : PlotPairRequirement(data) {}
@@ -138,11 +134,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238a860
-    // XP2 declaration 0x238a8d0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x238b030
+// Linux XP2 RVA 0x238b090
 struct PlotAdjacentFriendlyUnitTypeMatches final : PlotPairRequirement {
     // Linux XP2 RVA 0x253b9f0
     explicit PlotAdjacentFriendlyUnitTypeMatches(PlotConditions& data) : PlotPairRequirement(data) {}
@@ -158,11 +153,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238b030
-    // XP2 declaration 0x238b090
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x238c950
+// Linux XP2 RVA 0x238c9b0
 struct PlotAdjacentUnitTypeMatches final : PlotPairRequirement {
     // Linux XP2 RVA 0x2540d00
     explicit PlotAdjacentUnitTypeMatches(PlotConditions& data) : PlotPairRequirement(data) {}
@@ -175,11 +169,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238c950
-    // XP2 declaration 0x238c9b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2390600
+// Linux XP2 RVA 0x2390660
 struct PlotUnitTypeMatches final : PlotPairRequirement {
     // Linux XP2 RVA 0x254d5f0
     explicit PlotUnitTypeMatches(PlotConditions& data) : PlotPairRequirement(data) {}
@@ -192,11 +185,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2390600
-    // XP2 declaration 0x2390660
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c7e90
+// Linux XP2 RVA 0x23c7f00
 struct PlotNearbyFriendlyUnitTagMatches final : PlotPairRequirement {
     // Linux XP2 RVA 0x25d98c0
     explicit PlotNearbyFriendlyUnitTagMatches(PlotConditions& data) : PlotPairRequirement(data) {}
@@ -210,11 +202,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c7e90
-    // XP2 declaration 0x23c7f00
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2390140
+// Linux XP2 RVA 0x23901a0
 struct PlotUnitFlanked final : PlotLeaf {
     // Linux XP2 RVA 0x254cde0
     explicit PlotUnitFlanked(PlotConditions& data) : PlotLeaf(data) {}
@@ -225,9 +216,6 @@ struct PlotUnitFlanked final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2390140
-    // XP2 declaration 0x23901a0
-    void Destruct();
 };
 
 } // namespace c6::requirements

@@ -27,6 +27,7 @@ protected:
     EmergencyQueries queries_;
 };
 
+// Linux XP2 RVA 0x2436fb0
 struct CombatAttackerIsEmergencyMember final : EmergencyCondition {
     using EmergencyCondition::EmergencyCondition;
     static std::string_view GetTypeName();
@@ -34,12 +35,11 @@ struct CombatAttackerIsEmergencyMember final : EmergencyCondition {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436fb0
-    void Destruct();
     // XP2 declaration 0x25aee10
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2436ff0
 struct CombatDefenderIsEmergencyMember final : EmergencyCondition {
     using EmergencyCondition::EmergencyCondition;
     static std::string_view GetTypeName();
@@ -47,12 +47,11 @@ struct CombatDefenderIsEmergencyMember final : EmergencyCondition {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2436ff0
-    void Destruct();
     // XP2 declaration 0x25afdd0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438d20
 struct CombatAttackerIsEmergencyMemberWithScore final : EmergencyCondition {
     using EmergencyCondition::EmergencyCondition;
     static std::string_view GetTypeName();
@@ -60,12 +59,11 @@ struct CombatAttackerIsEmergencyMemberWithScore final : EmergencyCondition {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438d20
-    void Destruct();
     // XP2 declaration 0x262d4d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438d40
 struct CombatDefenderIsEmergencyMemberWithScore final : EmergencyCondition {
     using EmergencyCondition::EmergencyCondition;
     static std::string_view GetTypeName();
@@ -73,12 +71,11 @@ struct CombatDefenderIsEmergencyMemberWithScore final : EmergencyCondition {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438d40
-    void Destruct();
     // XP2 declaration 0x262dcb0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438d60
 struct PlayerGotFirstPlaceInEmergency final : EmergencyCondition {
     using EmergencyCondition::EmergencyCondition;
     bool OnInitialize(const Parameters&) override;
@@ -86,12 +83,11 @@ struct PlayerGotFirstPlaceInEmergency final : EmergencyCondition {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438d60
-    void Destruct();
     // XP2 declaration 0x262fcc0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438d80
 struct PlayerGotHighTierScoreInEmergency final : EmergencyCondition {
     using EmergencyCondition::EmergencyCondition;
     bool OnInitialize(const Parameters&) override;
@@ -99,12 +95,11 @@ struct PlayerGotHighTierScoreInEmergency final : EmergencyCondition {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438d80
-    void Destruct();
     // XP2 declaration 0x26304a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438da0
 struct PlayerGotLowTierScoreInEmergency final : EmergencyCondition {
     using EmergencyCondition::EmergencyCondition;
     bool OnInitialize(const Parameters&) override;
@@ -112,12 +107,11 @@ struct PlayerGotLowTierScoreInEmergency final : EmergencyCondition {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438da0
-    void Destruct();
     // XP2 declaration 0x2630c80
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2438dc0
 struct PlayerIsEmergencyMemberWithScore final : EmergencyCondition {
     using EmergencyCondition::EmergencyCondition;
     bool OnInitialize(const Parameters&) override;
@@ -125,8 +119,6 @@ struct PlayerIsEmergencyMemberWithScore final : EmergencyCondition {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2438dc0
-    void Destruct();
     // XP2 declaration 0x2632cc0
     static void Construct();
 };
@@ -141,6 +133,8 @@ protected:
     Unsubscribe first_{}, second_{};
 };
 
+// Linux XP2 RVA 0x23f38a0
+// Linux XP2 RVA 0x23f3920
 class PlayerInJointEmergency final : public EmergencyRequirement {
 public:
     // Linux XP2 RVA 0x26324a0
@@ -157,11 +151,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23f38a0
-    // XP2 declaration 0x23f3920
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b78c0
+// Linux XP2 RVA 0x23b7920
 struct PlayerAtWarWithEmergencyPlayer final : EmergencyRequirement {
     // Linux XP2 RVA 0x25ba350
     explicit PlayerAtWarWithEmergencyPlayer(EmergencyQueries queries)
@@ -172,13 +165,12 @@ struct PlayerAtWarWithEmergencyPlayer final : EmergencyRequirement {
     void OnTurnSignal(Int player);
 
 public:
-    // XP2 declaration 0x23b78c0
-    // XP2 declaration 0x23b7920
-    void Destruct();
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
+// Linux XP2 RVA 0x23bcfc0
+// Linux XP2 RVA 0x23bd020
 struct PlayerHasEnvoyWithEmergencyPlayer final : EmergencyRequirement {
     // Linux XP2 RVA 0x25c41d0
     explicit PlayerHasEnvoyWithEmergencyPlayer(EmergencyQueries queries)
@@ -189,9 +181,6 @@ struct PlayerHasEnvoyWithEmergencyPlayer final : EmergencyRequirement {
     void OnTurnSignal(Int player);
 
 public:
-    // XP2 declaration 0x23bcfc0
-    // XP2 declaration 0x23bd020
-    void Destruct();
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };

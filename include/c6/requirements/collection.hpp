@@ -54,9 +54,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23913a0
-    // XP2 declaration 0x2391430
-    void Destruct();
 };
 
 class CollectionRequirement : public SimpleRequirement {

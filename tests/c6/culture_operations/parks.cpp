@@ -281,5 +281,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x23f48a0 UnitPlotHasNationalPark::~UnitPlotHasNationalPark

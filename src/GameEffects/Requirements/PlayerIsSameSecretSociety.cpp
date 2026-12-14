@@ -79,51 +79,11 @@ bool PlayerIsSameSecretSociety::OnInitialize(const GameEffects::RequirementParam
     xp2::unimplemented(0x23bfa50);
 }
 
-// XP2 pending 0x23bfb60
-// XP2 pending 0x23bfbe0
+// Linux XP2 RVA 0x23bfb60
+// Linux XP2 RVA 0x23bfbe0
 PlayerIsSameSecretSociety::~PlayerIsSameSecretSociety() {
-    /* XP2 assembly
-    0x23bfb60: push   r15
-    0x23bfb62: push   r14
-    0x23bfb64: push   rbx
-    0x23bfb65: mov    r15,rdi
-    0x23bfb68: mov    rax,QWORD PTR [rip+0x175f3d1]        # 3b1ef40 <vtable for GameEffects::Requirements::PlayerIsSameSecretSociety+0xea9b0>
-    0x23bfb6f: add    rax,0x10
-    0x23bfb73: mov    QWORD PTR [r15],rax
-    0x23bfb76: lea    r14,[r15+0x88]
-    0x23bfb7d: mov    rdi,r14
-    0x23bfb80: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23bfb85: lea    rbx,[r15+0x98]
-    0x23bfb8c: mov    rdi,rbx
-    0x23bfb8f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23bfb94: mov    rdi,rbx
-    0x23bfb97: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bfb9c: mov    rdi,r14
-    0x23bfb9f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bfba4: mov    rdi,r15
-    0x23bfba7: pop    rbx
-    0x23bfba8: pop    r14
-    0x23bfbaa: pop    r15
-    0x23bfbac: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23bfbb1: mov    rbx,rax
-    0x23bfbb4: lea    rdi,[r15+0x98]
-    0x23bfbbb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bfbc0: mov    rdi,r14
-    0x23bfbc3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bfbc8: mov    rdi,r15
-    0x23bfbcb: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23bfbd0: mov    rdi,rbx
-    0x23bfbd3: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23bfbe0: push   rbx
-    0x23bfbe1: mov    rbx,rdi
-    0x23bfbe4: call   1f21580 <GameEffects::Requirements::PlayerIsSameSecretSociety::~PlayerIsSameSecretSociety()@plt>
-    0x23bfbe9: mov    rdi,rbx
-    0x23bfbec: pop    rbx
-    0x23bfbed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x23bfb60);
+    m_OnPlayerJoinedSecretSocietyHandle.Unsubscribe();
+    m_OnPlayerLeftSecretSocietyHandle.Unsubscribe();
 }
 
 // XP2 pending 0x23bfc00

@@ -72,6 +72,8 @@ protected:
     std::array<Unsubscribe, 8> handles_{};
 };
 
+// Linux XP2 RVA 0x237ec80
+// Linux XP2 RVA 0x237ed00
 class PlayerFinishedResearch final : public PlayerRequirement {
 public:
     // Linux XP2 RVA 0x251c610
@@ -87,9 +89,6 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x237ec80
-    // XP2 declaration 0x237ed00
-    void Destruct();
 };
 
 class PlayerTargetRequirement : public PlayerRequirement {
@@ -100,6 +99,8 @@ protected:
     std::int32_t target_, owner_ = -1;
 };
 
+// Linux XP2 RVA 0x2380150
+// Linux XP2 RVA 0x23801b0
 class PlayerHasCivic final : public PlayerTargetRequirement {
 public:
     // Linux XP2 RVA 0x251fcd0
@@ -115,11 +116,10 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237ff70
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    // XP2 declaration 0x2380150
-    // XP2 declaration 0x23801b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2385850
+// Linux XP2 RVA 0x23858b0
 class PlayerHasTechnology final : public PlayerTargetRequirement {
 public:
     // Linux XP2 RVA 0x252a910
@@ -135,11 +135,10 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2385670
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    // XP2 declaration 0x2385850
-    // XP2 declaration 0x23858b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2381090
+// Linux XP2 RVA 0x23810f0
 class PlayerHasCompletedProject final : public PlayerTargetRequirement {
 public:
     // Linux XP2 RVA 0x2522d50
@@ -155,11 +154,9 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2381090
-    // XP2 declaration 0x23810f0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2435220
 class PlayerHandicapAtOrAbove final : public PlayerTargetRequirement {
 public:
     using PlayerTargetRequirement::PlayerTargetRequirement;
@@ -169,12 +166,12 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435220
-    void Destruct();
     // XP2 declaration 0x251e450
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2386280
+// Linux XP2 RVA 0x2386300
 class PlayerIsHuman final : public PlayerRequirement {
 public:
     // Linux XP2 RVA 0x252dd20
@@ -188,11 +185,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2386280
-    // XP2 declaration 0x2386300
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23851f0
+// Linux XP2 RVA 0x2385250
 class PlayerHasSameGovernment final : public PlayerRequirement {
 public:
     // Linux XP2 RVA 0x2529ef0
@@ -204,11 +200,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23851f0
-    // XP2 declaration 0x2385250
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23bcbc0
+// Linux XP2 RVA 0x23bcc20
 class PlayerHasDarkAge final : public PlayerRequirement {
 public:
     // Linux XP2 RVA 0x25c2fb0
@@ -220,11 +215,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bcbc0
-    // XP2 declaration 0x23bcc20
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23bd610
+// Linux XP2 RVA 0x23bd670
 class PlayerHasGoldenAge final : public PlayerRequirement {
 public:
     // Linux XP2 RVA 0x25c51f0
@@ -236,11 +230,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bd610
-    // XP2 declaration 0x23bd670
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23bc2e0
+// Linux XP2 RVA 0x23bc3b0
 class PlayerHasAtLeastNumCities final : public PlayerRequirement {
 public:
     // Linux XP2 RVA 0x25c1730
@@ -257,11 +250,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bc2e0
-    // XP2 declaration 0x23bc3b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23bc6c0
+// Linux XP2 RVA 0x23bc720
 class PlayerHasBuilding final : public PlayerTargetRequirement {
 public:
     // Linux XP2 RVA 0x25c1f90
@@ -274,11 +266,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bc6c0
-    // XP2 declaration 0x23bc720
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23bce80
+// Linux XP2 RVA 0x23bcee0
 class PlayerHasDistrict final : public PlayerTargetRequirement {
 public:
     // Linux XP2 RVA 0x25c39c0
@@ -291,9 +282,6 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bce80
-    // XP2 declaration 0x23bcee0
-    void Destruct();
 };
 
 class ConstantPlayerRequirement : public ConstRequirement {
@@ -304,6 +292,7 @@ protected:
     PlayerQueries queries_;
 };
 
+// Linux XP2 RVA 0x24352a0
 class PlayerIsMinor final : public ConstantPlayerRequirement {
 public:
     using ConstantPlayerRequirement::ConstantPlayerRequirement;
@@ -312,12 +301,11 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24352a0
-    void Destruct();
     // XP2 declaration 0x252ed20
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24352e0
 class PlayerIsTeamMember final : public ConstantPlayerRequirement {
 public:
     using Lookup = std::function<std::optional<Int>(const Object&)>;
@@ -330,12 +318,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24352e0
-    void Destruct();
     // XP2 declaration 0x2531750
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435340
 class PlayerOwnsObject final : public ConstantPlayerRequirement {
 public:
     using ConstantPlayerRequirement::ConstantPlayerRequirement;
@@ -344,12 +331,11 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435340
-    void Destruct();
     // XP2 declaration 0x25357a0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437150
 class PlayerIsEmergencyTarget final : public ConstantPlayerRequirement {
 public:
     using Lookup = std::function<const congress::Emergency*(const Object&)>;
@@ -362,8 +348,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437150
-    void Destruct();
     // XP2 declaration 0x25c9e30
     static void Construct();
 };

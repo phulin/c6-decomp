@@ -65,6 +65,8 @@ protected:
     float ratio_ = 0;
 };
 
+// Linux XP2 RVA 0x237e900
+// Linux XP2 RVA 0x237e960
 class PlayerExplorationLead final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x251be00
@@ -77,11 +79,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x237e900
-    // XP2 declaration 0x237e960
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2385b20
+// Linux XP2 RVA 0x2385b80
 class PlayerIncomeLead final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x252bd30
@@ -94,11 +95,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2385b20
-    // XP2 declaration 0x2385b80
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23880e0
+// Linux XP2 RVA 0x2388140
 class PlayerMilitaryStrengthLead final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x2534770
@@ -111,11 +111,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23880e0
-    // XP2 declaration 0x2388140
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2389c10
+// Linux XP2 RVA 0x2389c70
 class PlayerYieldLead final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x2539250
@@ -128,11 +127,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2389c10
-    // XP2 declaration 0x2389c70
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23bb7f0
+// Linux XP2 RVA 0x23bb8e0
 class PlayerHappinessLead final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x25c0630
@@ -145,11 +143,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bb7f0
-    // XP2 declaration 0x23bb8e0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c2980
+// Linux XP2 RVA 0x23c29e0
 class PlayerPillageLead final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x25d0120
@@ -162,11 +159,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c2980
-    // XP2 declaration 0x23c29e0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c2d60
+// Linux XP2 RVA 0x23c2de0
 class PlayerPopulationLead final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x25d0930
@@ -179,11 +175,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c2d60
-    // XP2 declaration 0x23c2de0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c3650
+// Linux XP2 RVA 0x23c36b0
 class PlayerTourismLead final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x25d19c0
@@ -196,11 +191,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c3650
-    // XP2 declaration 0x23c36b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23f2910
+// Linux XP2 RVA 0x23f2970
 class PlayerDiploVPLead final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x262eca0
@@ -213,11 +207,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23f2910
-    // XP2 declaration 0x23f2970
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23f2ca0
+// Linux XP2 RVA 0x23f2d00
 class PlayerFavorLead final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x262f4b0
@@ -230,11 +223,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23f2ca0
-    // XP2 declaration 0x23f2d00
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x237c1a0
+// Linux XP2 RVA 0x237c200
 class PlayerBuiltWonder final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x2517500
@@ -247,11 +239,10 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x237c1a0
-    // XP2 declaration 0x237c200
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23bb240
+// Linux XP2 RVA 0x23bb2a0
 class PlayerGotGreatPerson final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x25bfe00
@@ -264,11 +255,10 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bb240
-    // XP2 declaration 0x23bb2a0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b8350
+// Linux XP2 RVA 0x23b83b0
 class PlayerCanEverEarnGreatPersonClass final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x25bbba0
@@ -281,11 +271,10 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b8350
-    // XP2 declaration 0x23b83b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x237fb40
+// Linux XP2 RVA 0x237fbc0
 class PlayerHasAtLeastNumMilitaryUnits final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x251f4b0
@@ -298,11 +287,10 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x237fb40
-    // XP2 declaration 0x237fbc0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c4240
+// Linux XP2 RVA 0x23c4330
 class PlayerWallThreshold final : public StandingRequirement {
 public:
     // Linux XP2 RVA 0x25d21c0
@@ -322,9 +310,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c4240
-    // XP2 declaration 0x23c4330
-    void Destruct();
 };
 
 } // namespace c6::requirements

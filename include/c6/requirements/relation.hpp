@@ -52,6 +52,8 @@ protected:
     RelationQueries& world_;
 };
 
+// Linux XP2 RVA 0x2378240
+// Linux XP2 RVA 0x23782a0
 class CultureBombed final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x25088a0
@@ -64,11 +66,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2378240
-    // XP2 declaration 0x23782a0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2383650
+// Linux XP2 RVA 0x23836b0
 class PlayerHasMet final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x25265a0
@@ -81,11 +82,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2383650
-    // XP2 declaration 0x23836b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2387c60
+// Linux XP2 RVA 0x2387ce0
 class PlayerMetXTurnsAgo final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x2533f40
@@ -101,11 +101,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2387c60
-    // XP2 declaration 0x2387ce0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b7590
+// Linux XP2 RVA 0x23b7640
 class PlayerAtWarAndHaveMet final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x25b9b00
@@ -120,11 +119,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b7590
-    // XP2 declaration 0x23b7640
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23be940
+// Linux XP2 RVA 0x23bea10
 class PlayerIsAtPeace final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x25c7cf0
@@ -141,11 +139,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23be940
-    // XP2 declaration 0x23bea10
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23bee00
+// Linux XP2 RVA 0x23beeb0
 class PlayerIsAtPeaceWithAllMajors final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x25c8560
@@ -159,11 +156,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bee00
-    // XP2 declaration 0x23beeb0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23bf1a0
+// Linux XP2 RVA 0x23bf220
 class PlayerIsAtWar final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x25c8db0
@@ -178,11 +174,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bf1a0
-    // XP2 declaration 0x23bf220
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23bbbb0
+// Linux XP2 RVA 0x23bbc60
 class PlayerHasActiveAllianceOfAtLeastLevel final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x25c0ec0
@@ -195,13 +190,12 @@ private:
     Int level_;
 
 public:
-    // XP2 declaration 0x23bbbb0
-    // XP2 declaration 0x23bbc60
-    void Destruct();
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
+// Linux XP2 RVA 0x23b6e60
+// Linux XP2 RVA 0x23b6ec0
 class PlayerAllianceLevelWithPlayer final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x25b86b0
@@ -214,13 +208,12 @@ private:
     Int level_;
 
 public:
-    // XP2 declaration 0x23b6e60
-    // XP2 declaration 0x23b6ec0
-    void Destruct();
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
+// Linux XP2 RVA 0x23be290
+// Linux XP2 RVA 0x23be2f0
 class PlayerHasManyAlliances final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x25c6cc0
@@ -237,9 +230,6 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23be290
-    // XP2 declaration 0x23be2f0
-    void Destruct();
 };
 
 struct WarQueries {
@@ -251,6 +241,8 @@ struct WarQueries {
     [[nodiscard]] bool IsFightingAnyJointWarWith(Int actor, Int other) const;
 };
 
+// Linux XP2 RVA 0x2386530
+// Linux XP2 RVA 0x23865b0
 class PlayerIsNeighbor final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x252f510
@@ -264,12 +256,11 @@ private:
 
 public:
     static const char * GetTypeName();
-    // XP2 declaration 0x2386530
-    // XP2 declaration 0x23865b0
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
+// Linux XP2 RVA 0x23b7ce0
+// Linux XP2 RVA 0x23b7d60
 class PlayerAtWarWithNeighbor final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x25bab70
@@ -284,9 +275,6 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b7ce0
-    // XP2 declaration 0x23b7d60
-    void Destruct();
 };
 
 struct DeclarationOptions {
@@ -295,6 +283,8 @@ struct DeclarationOptions {
     std::string war_type{};
 };
 
+// Linux XP2 RVA 0x23b9730
+// Linux XP2 RVA 0x23b97b0
 class PlayerDeclaredWar final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x25bdcc0
@@ -312,11 +302,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b9730
-    // XP2 declaration 0x23b97b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x237d1a0
+// Linux XP2 RVA 0x237d200
 class PlayerDealEnacted final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x2519570
@@ -329,11 +318,10 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x237d1a0
-    // XP2 declaration 0x237d200
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2389370
+// Linux XP2 RVA 0x23893d0
 class PlayerTurnStarted final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x2537a10
@@ -346,11 +334,10 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2389370
-    // XP2 declaration 0x23893d0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23897a0
+// Linux XP2 RVA 0x2389820
 class PlayerWithShieldOrOnIt final : public RelationRequirement {
 public:
     // Linux XP2 RVA 0x2538a20
@@ -366,9 +353,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23897a0
-    // XP2 declaration 0x2389820
-    void Destruct();
 };
 
 } // namespace c6::requirements

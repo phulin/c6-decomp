@@ -478,9 +478,3 @@ int main() {
 
 // XP2 test 0x233ae30 SimpleRequirement::ToString
 // XP2 test 0x233b050 SimpleRequirement::PushTextArguments
-
-// XP2 test 0x2430c80 SimpleRequirementDefinition::~SimpleRequirementDefinition
-// XP2 test 0x2430cb0 SimpleRequirementDefinition::~SimpleRequirementDefinition
-
-// XP2 test 0x2430cd0 SimpleRequirementSetDefinition::~SimpleRequirementSetDefinition
-// XP2 test 0x2430d00 SimpleRequirementSetDefinition::~SimpleRequirementSetDefinition

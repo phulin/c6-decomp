@@ -6,6 +6,8 @@
 
 namespace c6::requirements {
 
+// Linux XP2 RVA 0x23c4e90
+// Linux XP2 RVA 0x23c4ef0
 class PlotAdjacentTerrainTypeMatches : public AdjacentPlotRequirement {
 public:
     // Linux XP2 RVA 0x25d3ab0
@@ -21,9 +23,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c4e90
-    // XP2 declaration 0x23c4ef0
-    void Destruct();
 };
 
 } // namespace c6::requirements

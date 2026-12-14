@@ -5,6 +5,8 @@
 #include "c6/modifiers/modifiers.hpp"
 
 namespace c6::modifiers {
+// Linux XP2 RVA 0x241dd80
+// Linux XP2 RVA 0x2438de0
 class RequirementLibrary {
 public:
     using Leaf = requirements::Leaf;
@@ -33,10 +35,6 @@ private:
     std::vector<std::uint32_t> leaves_, sets_;
 
 public:
-    // XP2 declaration 0x23362c0
     void Initialize();
-    // XP2 declaration 0x241dd80
-    // XP2 declaration 0x2438de0
-    void Destruct();
 };
 }  // namespace c6::modifiers

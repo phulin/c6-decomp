@@ -177,15 +177,3 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x2381640 PlayerHasDesiredLuxury::~PlayerHasDesiredLuxury
-// XP2 test 0x23817b0 PlayerHasDesiredLuxury::~PlayerHasDesiredLuxury
-
-// XP2 test 0x23f31c0 PlayerHasResourceImproved::~PlayerHasResourceImproved
-// XP2 test 0x23f3220 PlayerHasResourceImproved::~PlayerHasResourceImproved
-
-// XP2 test 0x23be530 PlayerHasResourceOwned::~PlayerHasResourceOwned
-// XP2 test 0x23be590 PlayerHasResourceOwned::~PlayerHasResourceOwned
-
-// XP2 test 0x2385000 PlayerHasResourceVisibility::~PlayerHasResourceVisibility
-// XP2 test 0x2385060 PlayerHasResourceVisibility::~PlayerHasResourceVisibility

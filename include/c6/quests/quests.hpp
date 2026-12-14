@@ -324,6 +324,8 @@ public:
 
 namespace c6::requirements {
 
+// Linux XP2 RVA 0x23b7240
+// Linux XP2 RVA 0x23b72a0
 class PlayerAlwaysAllowedCommemorationQuest final : public PlayerRequirement {
 public:
     using Begun = Signal<std::int32_t, std::int32_t>;
@@ -340,9 +342,6 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b7240
-    // XP2 declaration 0x23b72a0
-    void Destruct();
 };
 
 } // namespace c6::requirements

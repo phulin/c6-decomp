@@ -111,11 +111,6 @@ protected:
 private:
     bool fixed_ = true;
     requirements::Unsubscribe moved_{};
-
-public:
-    // XP2 declaration 0x238f0b0
-    // XP2 declaration 0x23f8b20
-    void Destruct();
 };
 
 class PlotIsAppealBetween final : public PlotRequirement {
@@ -133,9 +128,6 @@ private:
     requirements::Unsubscribe changed_{};
 
 public:
-    // XP2 declaration 0x238e400
-    // XP2 declaration 0x238e460
-    void Destruct();
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };

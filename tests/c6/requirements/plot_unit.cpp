@@ -461,39 +461,3 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x23c4a60 PlotAdjacentFriendlyTerritory::~PlotAdjacentFriendlyTerritory
-// XP2 test 0x23c4ac0 PlotAdjacentFriendlyTerritory::~PlotAdjacentFriendlyTerritory
-
-// XP2 test 0x238a860 PlotAdjacentFriendlyUnitTagMatches::~PlotAdjacentFriendlyUnitTagMatches
-// XP2 test 0x238a8d0 PlotAdjacentFriendlyUnitTagMatches::~PlotAdjacentFriendlyUnitTagMatches
-
-// XP2 test 0x238b030 PlotAdjacentFriendlyUnitTypeMatches::~PlotAdjacentFriendlyUnitTypeMatches
-// XP2 test 0x238b090 PlotAdjacentFriendlyUnitTypeMatches::~PlotAdjacentFriendlyUnitTypeMatches
-
-// XP2 test 0x238c130 PlotAdjacentToOwner::~PlotAdjacentToOwner
-// XP2 test 0x238c1b0 PlotAdjacentToOwner::~PlotAdjacentToOwner
-
-// XP2 test 0x23c52d0 PlotAdjacentToOwnerAtWar::~PlotAdjacentToOwnerAtWar
-// XP2 test 0x23c5380 PlotAdjacentToOwnerAtWar::~PlotAdjacentToOwnerAtWar
-
-// XP2 test 0x238c950 PlotAdjacentUnitTypeMatches::~PlotAdjacentUnitTypeMatches
-// XP2 test 0x238c9b0 PlotAdjacentUnitTypeMatches::~PlotAdjacentUnitTypeMatches
-
-// XP2 test 0x23c7e90 PlotNearbyFriendlyUnitTagMatches::~PlotNearbyFriendlyUnitTagMatches
-// XP2 test 0x23c7f00 PlotNearbyFriendlyUnitTagMatches::~PlotNearbyFriendlyUnitTagMatches
-
-// XP2 test 0x23c84c0 PlotUnitCityHasAnyDistrict::~PlotUnitCityHasAnyDistrict
-// XP2 test 0x23c85b0 PlotUnitCityHasAnyDistrict::~PlotUnitCityHasAnyDistrict
-
-// XP2 test 0x23c8b50 PlotUnitCityHasDistrictSameOwner::~PlotUnitCityHasDistrictSameOwner
-// XP2 test 0x23c8c20 PlotUnitCityHasDistrictSameOwner::~PlotUnitCityHasDistrictSameOwner
-
-// XP2 test 0x23c8e70 PlotUnitEmbarked::~PlotUnitEmbarked
-// XP2 test 0x23c8ed0 PlotUnitEmbarked::~PlotUnitEmbarked
-
-// XP2 test 0x2390140 PlotUnitFlanked::~PlotUnitFlanked
-// XP2 test 0x23901a0 PlotUnitFlanked::~PlotUnitFlanked
-
-// XP2 test 0x2390600 PlotUnitTypeMatches::~PlotUnitTypeMatches
-// XP2 test 0x2390660 PlotUnitTypeMatches::~PlotUnitTypeMatches

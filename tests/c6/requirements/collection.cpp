@@ -118,6 +118,12 @@ void nested() {
     check(!leaf.IsMet(), "unchanged ordinary signal skipped");
     f.args.requirement_set.clear();
     check(!leaf.Initialize(f.p) && set->GetOnStateChanged().Empty(), "disconnect on failed rebind");
+    f.args.requirement_set = "CHILD";
+    {
+        RequirementSetIsMet listener(f.rules);
+        check(listener.Initialize(f.p) && !set->GetOnStateChanged().Empty(), "child bound");
+    }
+    check(set->GetOnStateChanged().Empty(), "released listener disconnects from surviving set");
 }
 
 void subscriptions() {
@@ -298,6 +304,3 @@ int main() try {
 // XP2 test 0x24528d0 CollectionCountEquals::CollectionCountEquals
 
 // XP2 test 0x24530d0 CollectionCountGreaterThan::CollectionCountGreaterThan
-
-// XP2 test 0x23913a0 RequirementSetIsMet::~RequirementSetIsMet
-// XP2 test 0x2391430 RequirementSetIsMet::~RequirementSetIsMet

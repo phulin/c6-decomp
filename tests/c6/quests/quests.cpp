@@ -977,6 +977,3 @@ int main() {
 
 // XP2 test 0x2435f90 AdjustPlayerAlwaysAllowCommemorationQuestCount::~AdjustPlayerAlwaysAllowCommemorationQuestCount
 // XP2 test 0x2586010 AdjustPlayerAlwaysAllowCommemorationQuestCount::AdjustPlayerAlwaysAllowCommemorationQuestCount
-
-// XP2 test 0x23b7240 PlayerAlwaysAllowedCommemorationQuest::~PlayerAlwaysAllowedCommemorationQuest
-// XP2 test 0x23b72a0 PlayerAlwaysAllowedCommemorationQuest::~PlayerAlwaysAllowedCommemorationQuest

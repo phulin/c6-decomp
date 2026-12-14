@@ -776,6 +776,7 @@ void PlayerHasImprovement::Disconnect() {
 }
 
 // Linux XP2 RVA 0x2383420
+// Linux XP2 RVA 0x23834f0
 PlayerHasImprovement::~PlayerHasImprovement() { Disconnect(); }
 
 // Linux XP2 RVA 0x23831a0

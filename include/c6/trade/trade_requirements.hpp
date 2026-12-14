@@ -48,9 +48,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23afb30
-    // XP2 declaration 0x23afbb0
-    void Destruct();
 };
 
 class RouteCondition : public requirements::ConstRequirement {
@@ -60,6 +57,7 @@ protected:
     RouteQueries queries_;
 };
 
+// Linux XP2 RVA 0x24371d0
 class TradeRouteBetweenAllianceMembers final : public RouteCondition {
 public:
     using RouteCondition::RouteCondition;
@@ -68,12 +66,11 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24371d0
-    void Destruct();
     // XP2 declaration 0x25dc2b0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24371f0
 class TradeRouteBetweenEmergencyMemberAndTarget final : public RouteCondition {
 public:
     using RouteCondition::RouteCondition;
@@ -82,12 +79,11 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24371f0
-    void Destruct();
     // XP2 declaration 0x25dca90
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437210
 class TradeRouteBetweenEmergencyMembers final : public RouteCondition {
 public:
     using RouteCondition::RouteCondition;
@@ -96,12 +92,11 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437210
-    void Destruct();
     // XP2 declaration 0x25dd270
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437230
 class TradeRouteDestinationIsCityState final : public RouteCondition {
 public:
     using RouteCondition::RouteCondition;
@@ -110,8 +105,6 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437230
-    void Destruct();
     // XP2 declaration 0x25dda50
     static void Construct();
 };

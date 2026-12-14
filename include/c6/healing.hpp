@@ -176,6 +176,7 @@ protected:
     CombatQueries queries_;
 };
 
+// Linux XP2 RVA 0x2435240
 struct PlayerIsAttacking final : CombatCondition {
     using CombatCondition::CombatCondition;
     static std::string_view GetTypeName();
@@ -183,12 +184,11 @@ struct PlayerIsAttacking final : CombatCondition {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435240
-    void Destruct();
     // XP2 declaration 0x252c540
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435180
 struct OpponentIsWounded final : CombatCondition {
     using CombatCondition::CombatCondition;
     static std::string_view GetTypeName();
@@ -196,12 +196,11 @@ struct OpponentIsWounded final : CombatCondition {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435180
-    void Destruct();
     // XP2 declaration 0x2514da0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24355b0
 struct UnitDamageMinimum final : CombatCondition {
     using CombatCondition::CombatCondition;
     static std::string_view GetTypeName();
@@ -209,8 +208,6 @@ struct UnitDamageMinimum final : CombatCondition {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24355b0
-    void Destruct();
     // XP2 declaration 0x2555ca0
     static void Construct();
 };

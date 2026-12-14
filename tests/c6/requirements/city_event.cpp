@@ -258,6 +258,23 @@ void conversion() {
     check(leaf.Test() == NotMet, "unresolved subject");
 }
 
+void release_listeners() {
+    Fixture f;
+    std::unique_ptr<SimpleRequirement> leaf = std::make_unique<CityOccupied>(f.events);
+    check(leaf->Initialize(f.params) && !f.signals.occupied.Empty() &&
+          !f.signals.last_occupied.Empty() && !f.signals.built.Empty() &&
+          !f.signals.destroyed.Empty() && !f.events.loyalty.Empty(), "occupation listeners bound");
+    leaf.reset();
+    check(f.signals.occupied.Empty() && f.signals.last_occupied.Empty() &&
+          f.signals.built.Empty() && f.signals.destroyed.Empty() && f.events.loyalty.Empty(),
+          "virtual delete drops every occupation listener");
+
+    auto converted = std::make_shared<CityConverted>(f.events);
+    check(converted->Initialize(f.params) && !f.events.converted.Empty(), "conversion bound");
+    converted.reset();
+    check(f.events.converted.Empty(), "shared release drops conversion listener");
+}
+
 void test_constructors() {
     Fixture f;
     using c6::test::CheckFreshRequirement;
@@ -274,6 +291,7 @@ void test_constructors() {
 int main() {
     try {
         test_constructors();
+        release_listeners();
         registration();
         test_history();
         occupation();
@@ -286,26 +304,6 @@ int main() {
     }
 }
 
-// XP2 test 0x23b00e0 CityConverted::~CityConverted
-// XP2 test 0x23b0140 CityConverted::~CityConverted
-
-// XP2 test 0x23b3620 CityLiberated::~CityLiberated
-// XP2 test 0x23b3680 CityLiberated::~CityLiberated
-
-// XP2 test 0x23b3b60 CityOccupied::~CityOccupied
-// XP2 test 0x23b3c50 CityOccupied::~CityOccupied
-
-// XP2 test 0x2434fe0 CityOriginalOwner::~CityOriginalOwner
 // XP2 test 0x2505180 CityOriginalOwner::CityOriginalOwner
 
-// XP2 test 0x23b41a0 CityOwnerAllyIsAtWar::~CityOwnerAllyIsAtWar
-// XP2 test 0x23b4220 CityOwnerAllyIsAtWar::~CityOwnerAllyIsAtWar
-
-// XP2 test 0x23b43e0 CityRazed::~CityRazed
-// XP2 test 0x23b4440 CityRazed::~CityRazed
-
-// XP2 test 0x2435000 CityTransferTypeMatches::~CityTransferTypeMatches
 // XP2 test 0x2505970 CityTransferTypeMatches::CityTransferTypeMatches
-
-// XP2 test 0x2379e90 FriendlyCityOccupied::~FriendlyCityOccupied
-// XP2 test 0x2379ef0 FriendlyCityOccupied::~FriendlyCityOccupied

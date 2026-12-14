@@ -46,6 +46,7 @@ protected:
     GameConditions& data_;
 };
 
+// Linux XP2 RVA 0x2435020
 struct CivilizationLevel final : GameRequirement {
     using GameRequirement::GameRequirement;
     static std::string_view GetTypeName();
@@ -56,12 +57,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435020
-    void Destruct();
     // XP2 declaration 0x2506140
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24350e0
 struct MapHasFeature final : ConstRequirement {
     explicit MapHasFeature(GameConditions& data) : data_(data) {}
     static std::string_view GetTypeName();
@@ -71,12 +71,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24350e0
-    void Destruct();
     // XP2 declaration 0x2511de0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2380320
 struct PlayerHasCivilizationOrLeaderTrait final : GameRequirement {
     using GameRequirement::GameRequirement;
     static std::string_view GetTypeName();
@@ -87,12 +86,12 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2380320
-    void Destruct();
     // XP2 declaration 0x25210d0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x23b4f30
+// Linux XP2 RVA 0x23b4f90
 struct GameEraAtLeastExpansion final : GameRequirement {
     // Linux XP2 RVA 0x25b2530
     explicit GameEraAtLeastExpansion(GameConditions& data) : GameRequirement(data) {}
@@ -105,11 +104,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b4f30
-    // XP2 declaration 0x23b4f90
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b51b0
+// Linux XP2 RVA 0x23b5210
 struct GameEraAtMostExpansion final : GameRequirement {
     // Linux XP2 RVA 0x25b2d40
     explicit GameEraAtMostExpansion(GameConditions& data) : GameRequirement(data) {}
@@ -122,11 +120,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b51b0
-    // XP2 declaration 0x23b5210
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b5430
+// Linux XP2 RVA 0x23b5490
 struct GameEraIs final : GameRequirement {
     // Linux XP2 RVA 0x25b3550
     explicit GameEraIs(GameConditions& data) : GameRequirement(data) {}
@@ -139,11 +136,9 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b5430
-    // XP2 declaration 0x23b5490
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b5610
 struct GameHasCivilizationOrLeaderTrait final : GameRequirement {
     using GameRequirement::GameRequirement;
     static std::string_view GetTypeName();
@@ -156,12 +151,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b5570
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    // XP2 declaration 0x23b5610
-    void Destruct();
     // XP2 declaration 0x25b3d50
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2437170
 struct PlayerIsSameSex final : GameRequirement {
     using GameRequirement::GameRequirement;
     static std::string_view GetTypeName();
@@ -170,8 +164,6 @@ struct PlayerIsSameSex final : GameRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437170
-    void Destruct();
     // XP2 declaration 0x25cb650
     static void Construct();
 };

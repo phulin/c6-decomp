@@ -6,6 +6,8 @@
 
 namespace c6::requirements {
 
+// Linux XP2 RVA 0x2386de0
+// Linux XP2 RVA 0x2386e50
 class PlayerIsSuzerainOfX : public EnvoyRequirement {
 public:
     // Linux XP2 RVA 0x2530d30
@@ -21,9 +23,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2386de0
-    // XP2 declaration 0x2386e50
-    void Destruct();
 };
 
 } // namespace c6::requirements

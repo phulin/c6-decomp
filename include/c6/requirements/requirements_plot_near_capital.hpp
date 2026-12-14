@@ -6,6 +6,8 @@
 
 namespace c6::requirements {
 
+// Linux XP2 RVA 0x238e930
+// Linux XP2 RVA 0x238e990
 class PlotNearCapital : public PlotLeaf {
 public:
     // Linux XP2 RVA 0x2548ae0
@@ -21,9 +23,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238e930
-    // XP2 declaration 0x238e990
-    void Destruct();
 };
 
 } // namespace c6::requirements

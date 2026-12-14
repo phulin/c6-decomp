@@ -191,6 +191,7 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
+// Linux XP2 RVA 0x2435400
 struct PlotAdjacentToRiver final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
@@ -198,12 +199,12 @@ struct PlotAdjacentToRiver final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435400
-    void Destruct();
     // XP2 declaration 0x253fcb0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x238ce70
+// Linux XP2 RVA 0x238cf00
 struct PlotFeatureTagMatches final : PlotLeaf {
     // Linux XP2 RVA 0x2541d10
     explicit PlotFeatureTagMatches(PlotConditions& data) : PlotLeaf(data) {}
@@ -216,11 +217,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238ce70
-    // XP2 declaration 0x238cf00
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x238d190
+// Linux XP2 RVA 0x238d210
 struct PlotFeatureTypeMatches final : PlotLeaf {
     // Linux XP2 RVA 0x2542570
     explicit PlotFeatureTypeMatches(PlotConditions& data) : PlotLeaf(data) {}
@@ -234,11 +234,9 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238d190
-    // XP2 declaration 0x238d210
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2435440
 struct PlotIsCoast final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
@@ -246,12 +244,11 @@ struct PlotIsCoast final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435440
-    void Destruct();
     // XP2 declaration 0x2545b80
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435460
 struct PlotIsCoastalLand final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
@@ -259,12 +256,11 @@ struct PlotIsCoastalLand final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435460
-    void Destruct();
     // XP2 declaration 0x2546360
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435480
 struct PlotIsFreshWater final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
@@ -272,12 +268,11 @@ struct PlotIsFreshWater final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435480
-    void Destruct();
     // XP2 declaration 0x2546b40
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24354a0
 struct PlotIsHills final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
@@ -285,12 +280,11 @@ struct PlotIsHills final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24354a0
-    void Destruct();
     // XP2 declaration 0x2547320
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24354c0
 struct PlotIsLake final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
@@ -298,12 +292,11 @@ struct PlotIsLake final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24354c0
-    void Destruct();
     // XP2 declaration 0x2547b00
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24354e0
 struct PlotIsOwnerCapitalContinent final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
@@ -311,12 +304,11 @@ struct PlotIsOwnerCapitalContinent final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24354e0
-    void Destruct();
     // XP2 declaration 0x25482e0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435550
 struct PlotTerrainClassMatches final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
@@ -327,12 +319,11 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435550
-    void Destruct();
     // XP2 declaration 0x254bdf0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435570
 struct PlotTerrainTypeMatches final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
@@ -343,12 +334,12 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435570
-    void Destruct();
     // XP2 declaration 0x254c600
     static void Construct();
 };
 
+// Linux XP2 RVA 0x23c7410
+// Linux XP2 RVA 0x23c7490
 struct PlotHasAnyFeature final : PlotLeaf {
     // Linux XP2 RVA 0x25d7820
     explicit PlotHasAnyFeature(PlotConditions& data) : PlotLeaf(data) {}
@@ -359,11 +350,9 @@ struct PlotHasAnyFeature final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c7410
-    // XP2 declaration 0x23c7490
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2437190
 struct PlotIsImpassable final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
@@ -371,12 +360,11 @@ struct PlotIsImpassable final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2437190
-    void Destruct();
     // XP2 declaration 0x25d88f0
     static void Construct();
 };
 
+// Linux XP2 RVA 0x24371b0
 struct PlotIsMountain final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
@@ -384,8 +372,6 @@ struct PlotIsMountain final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24371b0
-    void Destruct();
     // XP2 declaration 0x25d90d0
     static void Construct();
 };
@@ -420,6 +406,8 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
+// Linux XP2 RVA 0x238d4e0
+// Linux XP2 RVA 0x238d5b0
 struct PlotHasAnyImprovement final : PlotLeaf {
     // Linux XP2 RVA 0x2542db0
     explicit PlotHasAnyImprovement(PlotConditions& data) : PlotLeaf(data) {}
@@ -430,11 +418,10 @@ struct PlotHasAnyImprovement final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238d4e0
-    // XP2 declaration 0x238d5b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x238e1c0
+// Linux XP2 RVA 0x238e2b0
 struct PlotImprovementTypeMatches final : SimpleRequirement {
     using Plot = Map::Plot;
     using Int = std::int32_t;
@@ -452,11 +439,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238e1c0
-    // XP2 declaration 0x238e2b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x238f520
+// Linux XP2 RVA 0x238f590
 struct PlotResourceClassTypeMatches final : PlotLeaf {
     // Linux XP2 RVA 0x2549d10
     explicit PlotResourceClassTypeMatches(PlotConditions& data) : PlotLeaf(data) {}
@@ -469,11 +455,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238f520
-    // XP2 declaration 0x238f590
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2435500
+// Linux XP2 RVA 0x2435530
 struct PlotResourceTagMatches final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
@@ -484,13 +469,12 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435500
-    // XP2 declaration 0x2435530
-    void Destruct();
     // XP2 declaration 0x254a590
     static void Construct();
 };
 
+// Linux XP2 RVA 0x238f820
+// Linux XP2 RVA 0x238f890
 struct PlotResourceTypeMatches final : PlotLeaf {
     // Linux XP2 RVA 0x254ad60
     explicit PlotResourceTypeMatches(PlotConditions& data) : PlotLeaf(data) {}
@@ -503,11 +487,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238f820
-    // XP2 declaration 0x238f890
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x238fbf0
+// Linux XP2 RVA 0x238fc50
 struct PlotResourceVisible final : PlotLeaf {
     // Linux XP2 RVA 0x254b5c0
     explicit PlotResourceVisible(PlotConditions& data) : PlotLeaf(data) {}
@@ -517,12 +500,11 @@ struct PlotResourceVisible final : PlotLeaf {
     void OnTileResourceVisiblityChanged(Int player);
 
 public:
-    // XP2 declaration 0x238fbf0
-    // XP2 declaration 0x238fc50
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
+// Linux XP2 RVA 0x23c7970
+// Linux XP2 RVA 0x23c7a20
 struct PlotHasAnyResource final : PlotLeaf {
     // Linux XP2 RVA 0x25d8060
     explicit PlotHasAnyResource(PlotConditions& data) : PlotLeaf(data) {}
@@ -534,11 +516,10 @@ struct PlotHasAnyResource final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c7970
-    // XP2 declaration 0x23c7a20
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2641a90
+// Linux XP2 RVA 0x2641bc0
 struct PlotImprovedResourceClassTypeMatches final : PlotLeaf {
     // Linux XP2 RVA 0x2642a80
     explicit PlotImprovedResourceClassTypeMatches(PlotConditions& data) : PlotLeaf(data) {}
@@ -553,9 +534,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2641a90
-    // XP2 declaration 0x2641bc0
-    void Destruct();
 };
 
 struct PlotAdjacentBuildingTypeMatches final : AdjacentPlotRequirement {
@@ -588,6 +566,7 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
+// Linux XP2 RVA 0x2435420
 struct PlotDistrictIsDefended final : PlotLeaf {
     using PlotLeaf::PlotLeaf;
     static std::string_view GetTypeName();
@@ -595,8 +574,6 @@ struct PlotDistrictIsDefended final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435420
-    void Destruct();
     // XP2 declaration 0x2541510
     static void Construct();
 };
@@ -616,6 +593,8 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
+// Linux XP2 RVA 0x23c5ed0
+// Linux XP2 RVA 0x23c5fa0
 struct PlotDistrictIsFunctioning final : PlotLeaf {
     // Linux XP2 RVA 0x25d5610
     explicit PlotDistrictIsFunctioning(PlotConditions& data) : PlotLeaf(data) {}
@@ -626,11 +605,10 @@ struct PlotDistrictIsFunctioning final : PlotLeaf {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c5ed0
-    // XP2 declaration 0x23c5fa0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c6480
+// Linux XP2 RVA 0x23c6560
 struct PlotDistrictTagMatches final : PlotLeaf {
     // Linux XP2 RVA 0x25d5ea0
     explicit PlotDistrictTagMatches(PlotConditions& data) : PlotLeaf(data) {}
@@ -644,11 +622,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c6480
-    // XP2 declaration 0x23c6560
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c6a60
+// Linux XP2 RVA 0x23c6b30
 struct PlotDistrictTypeMatches final : PlotLeaf {
     // Linux XP2 RVA 0x25d6750
     explicit PlotDistrictTypeMatches(PlotConditions& data) : PlotLeaf(data) {}
@@ -662,11 +639,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c6a60
-    // XP2 declaration 0x23c6b30
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c6f10
+// Linux XP2 RVA 0x23c6fe0
 struct PlotHasAnyDistrict final : PlotLeaf {
     // Linux XP2 RVA 0x25d6fe0
     explicit PlotHasAnyDistrict(PlotConditions& data) : PlotLeaf(data) {}
@@ -679,9 +655,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c6f10
-    // XP2 declaration 0x23c6fe0
-    void Destruct();
 };
 
 } // namespace c6::requirements

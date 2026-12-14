@@ -121,44 +121,10 @@ bool PlayerNukeLover::OnInitialize(const GameEffects::RequirementParameters & pa
     xp2::unimplemented(0x23882b0);
 }
 
-// XP2 pending 0x23884c0
-// XP2 pending 0x2388520
+// Linux XP2 RVA 0x23884c0
+// Linux XP2 RVA 0x2388520
 PlayerNukeLover::~PlayerNukeLover() {
-    /* XP2 assembly
-    0x23884c0: push   r15
-    0x23884c2: push   r14
-    0x23884c4: push   rbx
-    0x23884c5: mov    rbx,rdi
-    0x23884c8: mov    rax,QWORD PTR [rip+0x1784071]        # 3b0c540 <vtable for GameEffects::Requirements::PlayerNukeLover+0xdea80>
-    0x23884cf: add    rax,0x10
-    0x23884d3: mov    QWORD PTR [rbx],rax
-    0x23884d6: lea    r14,[rbx+0x98]
-    0x23884dd: mov    rdi,r14
-    0x23884e0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23884e5: mov    rdi,r14
-    0x23884e8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23884ed: mov    rdi,rbx
-    0x23884f0: pop    rbx
-    0x23884f1: pop    r14
-    0x23884f3: pop    r15
-    0x23884f5: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23884fa: mov    r15,rax
-    0x23884fd: mov    rdi,r14
-    0x2388500: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2388505: mov    rdi,rbx
-    0x2388508: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x238850d: mov    rdi,r15
-    0x2388510: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2388520: push   rbx
-    0x2388521: mov    rbx,rdi
-    0x2388524: call   1ec0290 <GameEffects::Requirements::PlayerNukeLover::~PlayerNukeLover()@plt>
-    0x2388529: mov    rdi,rbx
-    0x238852c: pop    rbx
-    0x238852d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x23884c0);
+    m_OnTurnStartedHandle.Unsubscribe();
 }
 
 // XP2 pending 0x2388540

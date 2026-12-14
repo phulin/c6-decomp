@@ -65,8 +65,6 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238d830
-    void Destruct();
 };
 
 struct ClearContamination final : ops::BaseHandler {

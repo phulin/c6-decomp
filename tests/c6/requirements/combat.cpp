@@ -488,77 +488,46 @@ int main() {
     }
 }
 
-// XP2 test 0x2436f90 AllianceAtWarWithCombatTarget::~AllianceAtWarWithCombatTarget
 // XP2 test 0x25a47f0 AllianceAtWarWithCombatTarget::AllianceAtWarWithCombatTarget
 
-// XP2 test 0x2437030 AllianceNotCombatTargetReligion::~AllianceNotCombatTargetReligion
 // XP2 test 0x25b0d90 AllianceNotCombatTargetReligion::AllianceNotCombatTargetReligion
 
-// XP2 test 0x2374420 AttackerPlotImprovementDefenseStrength::~AttackerPlotImprovementDefenseStrength
-// XP2 test 0x2374550 AttackerPlotImprovementDefenseStrength::~AttackerPlotImprovementDefenseStrength
-
-// XP2 test 0x23747f0 AttackerPlotImprovementTypeMatches::~AttackerPlotImprovementTypeMatches
-// XP2 test 0x2374870 AttackerPlotImprovementTypeMatches::~AttackerPlotImprovementTypeMatches
-
-// XP2 test 0x23744f0 AttackerPlotRequirement::~AttackerPlotRequirement
-// XP2 test 0x2374920 AttackerPlotRequirement::~AttackerPlotRequirement
-
-// XP2 test 0x2436fd0 CombatAttackerIsPlayer::~CombatAttackerIsPlayer
 // XP2 test 0x25af5f0 CombatAttackerIsPlayer::CombatAttackerIsPlayer
 
-// XP2 test 0x2437010 CombatDefenderIsPlayer::~CombatDefenderIsPlayer
 // XP2 test 0x25b05b0 CombatDefenderIsPlayer::CombatDefenderIsPlayer
 
-// XP2 test 0x2437050 CombatResultsUnitDied::~CombatResultsUnitDied
 // XP2 test 0x25b1570 CombatResultsUnitDied::CombatResultsUnitDied
 
-// XP2 test 0x2435080 CombatTypeMatches::~CombatTypeMatches
 // XP2 test 0x25080c0 CombatTypeMatches::CombatTypeMatches
 
-// XP2 test 0x2437070 CombatVersusTypeMatches::~CombatVersusTypeMatches
 // XP2 test 0x25b1d50 CombatVersusTypeMatches::CombatVersusTypeMatches
 
-// XP2 test 0x24350a0 DistrictTypeMatches::~DistrictTypeMatches
 // XP2 test 0x250c3a0 DistrictTypeMatches::DistrictTypeMatches
 
-// XP2 test 0x2437090 OpponentEraAgeMatches::~OpponentEraAgeMatches
 // XP2 test 0x25b5760 OpponentEraAgeMatches::OpponentEraAgeMatches
 
-// XP2 test 0x24370b0 OpponentEraAtLeast::~OpponentEraAtLeast
 // XP2 test 0x25b5f40 OpponentEraAtLeast::OpponentEraAtLeast
 
-// XP2 test 0x24370d0 OpponentIsBarbarian::~OpponentIsBarbarian
 // XP2 test 0x25b6720 OpponentIsBarbarian::OpponentIsBarbarian
 
-// XP2 test 0x2435100 OpponentIsDistrict::~OpponentIsDistrict
 // XP2 test 0x2512e20 OpponentIsDistrict::OpponentIsDistrict
 
-// XP2 test 0x2435120 OpponentIsFortified::~OpponentIsFortified
 // XP2 test 0x2513600 OpponentIsFortified::OpponentIsFortified
 
-// XP2 test 0x24370f0 OpponentIsFreeCity::~OpponentIsFreeCity
 // XP2 test 0x25b6f00 OpponentIsFreeCity::OpponentIsFreeCity
 
-// XP2 test 0x2437110 OpponentIsMinorCiv::~OpponentIsMinorCiv
 // XP2 test 0x25b76e0 OpponentIsMinorCiv::OpponentIsMinorCiv
 
-// XP2 test 0x2435140 OpponentIsOtherReligion::~OpponentIsOtherReligion
 // XP2 test 0x2513de0 OpponentIsOtherReligion::OpponentIsOtherReligion
 
-// XP2 test 0x2435160 OpponentIsStronger::~OpponentIsStronger
 // XP2 test 0x25145c0 OpponentIsStronger::OpponentIsStronger
 
-// XP2 test 0x24351a0 OpponentUnitDomainMatches::~OpponentUnitDomainMatches
 // XP2 test 0x2515580 OpponentUnitDomainMatches::OpponentUnitDomainMatches
 
-// XP2 test 0x24351c0 OpponentUnitPromotionClassMatches::~OpponentUnitPromotionClassMatches
 // XP2 test 0x2515d60 OpponentUnitPromotionClassMatches::OpponentUnitPromotionClassMatches
 
-// XP2 test 0x24351e0 OpponentUnitTagMatches::~OpponentUnitTagMatches
 // XP2 test 0x2516540 OpponentUnitTagMatches::OpponentUnitTagMatches
 
-// XP2 test 0x2435200 OpponentUnitTypeMatches::~OpponentUnitTypeMatches
 // XP2 test 0x2516d20 OpponentUnitTypeMatches::OpponentUnitTypeMatches
 
-// XP2 test 0x2437130 OpponentWasKilled::~OpponentWasKilled
 // XP2 test 0x25b7ed0 OpponentWasKilled::OpponentWasKilled

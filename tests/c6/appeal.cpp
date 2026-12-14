@@ -686,9 +686,3 @@ int main() {
 
 // XP2 test 0x2431c10 AdjustFeatureAppealModifier::~AdjustFeatureAppealModifier
 // XP2 test 0x24894e0 AdjustFeatureAppealModifier::AdjustFeatureAppealModifier
-
-// XP2 test 0x238e400 PlotIsAppealBetween::~PlotIsAppealBetween
-// XP2 test 0x238e460 PlotIsAppealBetween::~PlotIsAppealBetween
-
-// XP2 test 0x238f0b0 PlotRequirement::~PlotRequirement
-// XP2 test 0x23f8b20 PlotRequirement::~PlotRequirement

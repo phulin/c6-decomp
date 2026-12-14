@@ -238,36 +238,3 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x2373f10 Ally::~Ally
-// XP2 test 0x2373f70 Ally::~Ally
-
-// XP2 test 0x2378520 DeclaredFriend::~DeclaredFriend
-// XP2 test 0x23785a0 DeclaredFriend::~DeclaredFriend
-
-// XP2 test 0x2378860 DefensivePact::~DefensivePact
-// XP2 test 0x23788e0 DefensivePact::~DefensivePact
-
-// XP2 test 0x2378b80 Delegation::~Delegation
-// XP2 test 0x2378c00 Delegation::~Delegation
-
-// XP2 test 0x2378e20 DemandReceived::~DemandReceived
-// XP2 test 0x2378e80 DemandReceived::~DemandReceived
-
-// XP2 test 0x2379160 Denounced::~Denounced
-// XP2 test 0x23791e0 Denounced::~Denounced
-
-// XP2 test 0x2379400 DenouncedFriend::~DenouncedFriend
-// XP2 test 0x2379460 DenouncedFriend::~DenouncedFriend
-
-// XP2 test 0x2379aa0 EspionageIntrusionDetected::~EspionageIntrusionDetected
-// XP2 test 0x2379b00 EspionageIntrusionDetected::~EspionageIntrusionDetected
-
-// XP2 test 0x237ab90 HadFriendlyMeeting::~HadFriendlyMeeting
-// XP2 test 0x237abf0 HadFriendlyMeeting::~HadFriendlyMeeting
-
-// XP2 test 0x237b100 OpenBorders::~OpenBorders
-// XP2 test 0x237b1b0 OpenBorders::~OpenBorders
-
-// XP2 test 0x23915e0 ResidentEmbassy::~ResidentEmbassy
-// XP2 test 0x2391660 ResidentEmbassy::~ResidentEmbassy

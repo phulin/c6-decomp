@@ -1590,19 +1590,6 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238c300
 void PlotAdjacentToRiver::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435400
-void PlotAdjacentToRiver::Destruct() {
-    /* XP2 assembly
-    0x2435400: push   rbx
-    0x2435401: mov    rbx,rdi
-    0x2435404: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x2435409: mov    rdi,rbx
-    0x243540c: pop    rbx
-    0x243540d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435400);
-}
-
 // XP2 pending 0x253fcb0
 void PlotAdjacentToRiver::Construct() {
     /* XP2 assembly
@@ -1682,19 +1669,6 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238cbf0
 void PlotDistrictIsDefended::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435420
-void PlotDistrictIsDefended::Destruct() {
-    /* XP2 assembly
-    0x2435420: push   rbx
-    0x2435421: mov    rbx,rdi
-    0x2435424: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x2435429: mov    rdi,rbx
-    0x243542c: pop    rbx
-    0x243542d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435420);
-}
-
 // XP2 pending 0x2541510
 void PlotDistrictIsDefended::Construct() {
     /* XP2 assembly
@@ -1720,71 +1694,6 @@ void PlotDistrictIsFunctioning::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.SubjectInterface<GameEffects::IPlotInterface>();
 }
 
-// XP2 pending 0x23c5ed0
-// XP2 pending 0x23c5fa0
-void PlotDistrictIsFunctioning::Destruct() {
-    /* XP2 assembly
-    0x23c5ed0: push   r15
-    0x23c5ed2: push   r14
-    0x23c5ed4: push   r13
-    0x23c5ed6: push   r12
-    0x23c5ed8: push   rbx
-    0x23c5ed9: mov    r13,rdi
-    0x23c5edc: mov    rax,QWORD PTR [rip+0x1758c05]        # 3b1eae8 <vtable for GameEffects::Requirements::PlotDistrictIsFunctioning+0xe9568>
-    0x23c5ee3: add    rax,0x10
-    0x23c5ee7: mov    QWORD PTR [r13+0x0],rax
-    0x23c5eeb: lea    r14,[r13+0xa0]
-    0x23c5ef2: mov    rdi,r14
-    0x23c5ef5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c5efa: lea    r15,[r13+0xb0]
-    0x23c5f01: mov    rdi,r15
-    0x23c5f04: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c5f09: lea    r12,[r13+0xc0]
-    0x23c5f10: mov    rdi,r12
-    0x23c5f13: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c5f18: lea    rbx,[r13+0xd0]
-    0x23c5f1f: mov    rdi,rbx
-    0x23c5f22: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c5f27: mov    rdi,rbx
-    0x23c5f2a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c5f2f: mov    rdi,r12
-    0x23c5f32: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c5f37: mov    rdi,r15
-    0x23c5f3a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c5f3f: mov    rdi,r14
-    0x23c5f42: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c5f47: mov    rdi,r13
-    0x23c5f4a: pop    rbx
-    0x23c5f4b: pop    r12
-    0x23c5f4d: pop    r13
-    0x23c5f4f: pop    r14
-    0x23c5f51: pop    r15
-    0x23c5f53: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c5f58: mov    rbx,rax
-    0x23c5f5b: lea    rdi,[r13+0xd0]
-    0x23c5f62: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c5f67: lea    rdi,[r13+0xc0]
-    0x23c5f6e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c5f73: lea    rdi,[r13+0xb0]
-    0x23c5f7a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c5f7f: mov    rdi,r14
-    0x23c5f82: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c5f87: mov    rdi,r13
-    0x23c5f8a: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c5f8f: mov    rdi,rbx
-    0x23c5f92: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23c5fa0: push   rbx
-    0x23c5fa1: mov    rbx,rdi
-    0x23c5fa4: call   1f36320 <GameEffects::Requirements::PlotDistrictIsFunctioning::~PlotDistrictIsFunctioning()@plt>
-    0x23c5fa9: mov    rdi,rbx
-    0x23c5fac: pop    rbx
-    0x23c5fad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23c5ed0);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
@@ -1801,75 +1710,6 @@ void PlotDistrictTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
         .Description("Require the district be functioning (not pillaged).")
         .ArgumentType("bool")
         .DefaultValue("false");
-}
-
-// XP2 pending 0x23c6480
-// XP2 pending 0x23c6560
-void PlotDistrictTagMatches::Destruct() {
-    /* XP2 assembly
-    0x23c6480: push   r15
-    0x23c6482: push   r14
-    0x23c6484: push   r13
-    0x23c6486: push   r12
-    0x23c6488: push   rbx
-    0x23c6489: mov    r13,rdi
-    0x23c648c: mov    rax,QWORD PTR [rip+0x174e8ed]        # 3b14d80 <vtable for GameEffects::Requirements::PlotDistrictTagMatches+0xdf720>
-    0x23c6493: add    rax,0x10
-    0x23c6497: mov    QWORD PTR [r13+0x0],rax
-    0x23c649b: lea    r14,[r13+0xc0]
-    0x23c64a2: mov    rdi,r14
-    0x23c64a5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c64aa: lea    r15,[r13+0xd0]
-    0x23c64b1: mov    rdi,r15
-    0x23c64b4: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c64b9: lea    r12,[r13+0xe0]
-    0x23c64c0: mov    rdi,r12
-    0x23c64c3: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c64c8: lea    rbx,[r13+0xf0]
-    0x23c64cf: mov    rdi,rbx
-    0x23c64d2: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c64d7: mov    rdi,rbx
-    0x23c64da: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c64df: mov    rdi,r12
-    0x23c64e2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c64e7: mov    rdi,r15
-    0x23c64ea: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c64ef: mov    rdi,r14
-    0x23c64f2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c64f7: lea    rdi,[r13+0xa0]
-    0x23c64fe: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x23c6503: mov    rdi,r13
-    0x23c6506: pop    rbx
-    0x23c6507: pop    r12
-    0x23c6509: pop    r13
-    0x23c650b: pop    r14
-    0x23c650d: pop    r15
-    0x23c650f: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c6514: mov    rbx,rax
-    0x23c6517: lea    rdi,[r13+0xf0]
-    0x23c651e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6523: lea    rdi,[r13+0xe0]
-    0x23c652a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c652f: lea    rdi,[r13+0xd0]
-    0x23c6536: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c653b: mov    rdi,r14
-    0x23c653e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6543: lea    rdi,[r13+0xa0]
-    0x23c654a: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x23c654f: mov    rdi,r13
-    0x23c6552: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c6557: mov    rdi,rbx
-    0x23c655a: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23c6560: push   rbx
-    0x23c6561: mov    rbx,rdi
-    0x23c6564: call   1f7a0a0 <GameEffects::Requirements::PlotDistrictTagMatches::~PlotDistrictTagMatches()@plt>
-    0x23c6569: mov    rdi,rbx
-    0x23c656c: pop    rbx
-    0x23c656d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23c6480);
 }
 
 } // namespace c6::requirements
@@ -1895,128 +1735,12 @@ void PlotDistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
         .DefaultValue("true");
 }
 
-// XP2 pending 0x23c6a60
-// XP2 pending 0x23c6b30
-void PlotDistrictTypeMatches::Destruct() {
-    /* XP2 assembly
-    0x23c6a60: push   r15
-    0x23c6a62: push   r14
-    0x23c6a64: push   r13
-    0x23c6a66: push   r12
-    0x23c6a68: push   rbx
-    0x23c6a69: mov    r13,rdi
-    0x23c6a6c: mov    rax,QWORD PTR [rip+0x1748165]        # 3b0ebd8 <vtable for GameEffects::Requirements::PlotDistrictTypeMatches+0xd9498>
-    0x23c6a73: add    rax,0x10
-    0x23c6a77: mov    QWORD PTR [r13+0x0],rax
-    0x23c6a7b: lea    r14,[r13+0xa8]
-    0x23c6a82: mov    rdi,r14
-    0x23c6a85: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c6a8a: lea    r15,[r13+0xb8]
-    0x23c6a91: mov    rdi,r15
-    0x23c6a94: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c6a99: lea    r12,[r13+0xc8]
-    0x23c6aa0: mov    rdi,r12
-    0x23c6aa3: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c6aa8: lea    rbx,[r13+0xd8]
-    0x23c6aaf: mov    rdi,rbx
-    0x23c6ab2: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c6ab7: mov    rdi,rbx
-    0x23c6aba: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6abf: mov    rdi,r12
-    0x23c6ac2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6ac7: mov    rdi,r15
-    0x23c6aca: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6acf: mov    rdi,r14
-    0x23c6ad2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6ad7: mov    rdi,r13
-    0x23c6ada: pop    rbx
-    0x23c6adb: pop    r12
-    0x23c6add: pop    r13
-    0x23c6adf: pop    r14
-    0x23c6ae1: pop    r15
-    0x23c6ae3: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c6ae8: mov    rbx,rax
-    0x23c6aeb: lea    rdi,[r13+0xd8]
-    0x23c6af2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6af7: lea    rdi,[r13+0xc8]
-    0x23c6afe: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6b03: lea    rdi,[r13+0xb8]
-    0x23c6b0a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6b0f: mov    rdi,r14
-    0x23c6b12: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6b17: mov    rdi,r13
-    0x23c6b1a: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c6b1f: mov    rdi,rbx
-    0x23c6b22: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23c6b30: push   rbx
-    0x23c6b31: mov    rbx,rdi
-    0x23c6b34: call   1f172d0 <GameEffects::Requirements::PlotDistrictTypeMatches::~PlotDistrictTypeMatches()@plt>
-    0x23c6b39: mov    rdi,rbx
-    0x23c6b3c: pop    rbx
-    0x23c6b3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23c6a60);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
 
 // Linux XP2 RVA 0x238cc60
 void PlotFeatureTagMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x238ce70
-// XP2 pending 0x238cf00
-void PlotFeatureTagMatches::Destruct() {
-    /* XP2 assembly
-    0x238ce70: push   r15
-    0x238ce72: push   r14
-    0x238ce74: push   rbx
-    0x238ce75: mov    rbx,rdi
-    0x238ce78: mov    rax,QWORD PTR [rip+0x177b2c9]        # 3b08148 <vtable for GameEffects::Requirements::PlotFeatureTagMatches+0xd98e8>
-    0x238ce7f: add    rax,0x10
-    0x238ce83: mov    QWORD PTR [rbx],rax
-    0x238ce86: lea    r14,[rbx+0xa0]
-    0x238ce8d: mov    rdi,r14
-    0x238ce90: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238ce95: lea    r15,[rbx+0xb0]
-    0x238ce9c: mov    rdi,r15
-    0x238ce9f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238cea4: lea    rdi,[rbx+0xc0]
-    0x238ceab: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x238ceb0: mov    rdi,r15
-    0x238ceb3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238ceb8: mov    rdi,r14
-    0x238cebb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238cec0: mov    rdi,rbx
-    0x238cec3: pop    rbx
-    0x238cec4: pop    r14
-    0x238cec6: pop    r15
-    0x238cec8: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238cecd: mov    r15,rax
-    0x238ced0: lea    rdi,[rbx+0xc0]
-    0x238ced7: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x238cedc: lea    rdi,[rbx+0xb0]
-    0x238cee3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238cee8: mov    rdi,r14
-    0x238ceeb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238cef0: mov    rdi,rbx
-    0x238cef3: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238cef8: mov    rdi,r15
-    0x238cefb: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x238cf00: push   rbx
-    0x238cf01: mov    rbx,rdi
-    0x238cf04: call   1e516b0 <GameEffects::Requirements::PlotFeatureTagMatches::~PlotFeatureTagMatches()@plt>
-    0x238cf09: mov    rdi,rbx
-    0x238cf0c: pop    rbx
-    0x238cf0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x238ce70);
-}
 
 } // namespace c6::requirements
 
@@ -2028,53 +1752,6 @@ void PlotFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
         .ArgumentType("database")
         .DatabaseKind("KIND_FEATURE")
         .IsRequired();
-}
-
-// XP2 pending 0x238d190
-// XP2 pending 0x238d210
-void PlotFeatureTypeMatches::Destruct() {
-    /* XP2 assembly
-    0x238d190: push   r15
-    0x238d192: push   r14
-    0x238d194: push   rbx
-    0x238d195: mov    r15,rdi
-    0x238d198: mov    rax,QWORD PTR [rip+0x17857f9]        # 3b12998 <vtable for GameEffects::Requirements::PlotFeatureTypeMatches+0xe4058>
-    0x238d19f: add    rax,0x10
-    0x238d1a3: mov    QWORD PTR [r15],rax
-    0x238d1a6: lea    r14,[r15+0xa0]
-    0x238d1ad: mov    rdi,r14
-    0x238d1b0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238d1b5: lea    rbx,[r15+0xb0]
-    0x238d1bc: mov    rdi,rbx
-    0x238d1bf: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238d1c4: mov    rdi,rbx
-    0x238d1c7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238d1cc: mov    rdi,r14
-    0x238d1cf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238d1d4: mov    rdi,r15
-    0x238d1d7: pop    rbx
-    0x238d1d8: pop    r14
-    0x238d1da: pop    r15
-    0x238d1dc: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238d1e1: mov    rbx,rax
-    0x238d1e4: lea    rdi,[r15+0xb0]
-    0x238d1eb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238d1f0: mov    rdi,r14
-    0x238d1f3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238d1f8: mov    rdi,r15
-    0x238d1fb: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238d200: mov    rdi,rbx
-    0x238d203: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x238d210: push   rbx
-    0x238d211: mov    rbx,rdi
-    0x238d214: call   1f08660 <GameEffects::Requirements::PlotFeatureTypeMatches::~PlotFeatureTypeMatches()@plt>
-    0x238d219: mov    rdi,rbx
-    0x238d21c: pop    rbx
-    0x238d21d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x238d190);
 }
 
 } // namespace c6::requirements
@@ -2091,124 +1768,12 @@ void PlotHasAnyDistrict::GetTypeInfo(GameEffects::TypeInfo& info) {
         .DefaultValue("true");
 }
 
-// XP2 pending 0x23c6f10
-// XP2 pending 0x23c6fe0
-void PlotHasAnyDistrict::Destruct() {
-    /* XP2 assembly
-    0x23c6f10: push   r15
-    0x23c6f12: push   r14
-    0x23c6f14: push   r13
-    0x23c6f16: push   r12
-    0x23c6f18: push   rbx
-    0x23c6f19: mov    r13,rdi
-    0x23c6f1c: mov    rax,QWORD PTR [rip+0x173f11d]        # 3b06040 <vtable for GameEffects::Requirements::PlotHasAnyDistrict+0xd0820>
-    0x23c6f23: add    rax,0x10
-    0x23c6f27: mov    QWORD PTR [r13+0x0],rax
-    0x23c6f2b: lea    r14,[r13+0xa8]
-    0x23c6f32: mov    rdi,r14
-    0x23c6f35: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c6f3a: lea    r15,[r13+0xb8]
-    0x23c6f41: mov    rdi,r15
-    0x23c6f44: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c6f49: lea    r12,[r13+0xc8]
-    0x23c6f50: mov    rdi,r12
-    0x23c6f53: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c6f58: lea    rbx,[r13+0xd8]
-    0x23c6f5f: mov    rdi,rbx
-    0x23c6f62: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c6f67: mov    rdi,rbx
-    0x23c6f6a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6f6f: mov    rdi,r12
-    0x23c6f72: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6f77: mov    rdi,r15
-    0x23c6f7a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6f7f: mov    rdi,r14
-    0x23c6f82: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6f87: mov    rdi,r13
-    0x23c6f8a: pop    rbx
-    0x23c6f8b: pop    r12
-    0x23c6f8d: pop    r13
-    0x23c6f8f: pop    r14
-    0x23c6f91: pop    r15
-    0x23c6f93: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c6f98: mov    rbx,rax
-    0x23c6f9b: lea    rdi,[r13+0xd8]
-    0x23c6fa2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6fa7: lea    rdi,[r13+0xc8]
-    0x23c6fae: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6fb3: lea    rdi,[r13+0xb8]
-    0x23c6fba: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6fbf: mov    rdi,r14
-    0x23c6fc2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c6fc7: mov    rdi,r13
-    0x23c6fca: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c6fcf: mov    rdi,rbx
-    0x23c6fd2: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23c6fe0: push   rbx
-    0x23c6fe1: mov    rbx,rdi
-    0x23c6fe4: call   1e4f680 <GameEffects::Requirements::PlotHasAnyDistrict::~PlotHasAnyDistrict()@plt>
-    0x23c6fe9: mov    rdi,rbx
-    0x23c6fec: pop    rbx
-    0x23c6fed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23c6f10);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
 
 // Linux XP2 RVA 0x23c7100
 void PlotHasAnyFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x23c7410
-// XP2 pending 0x23c7490
-void PlotHasAnyFeature::Destruct() {
-    /* XP2 assembly
-    0x23c7410: push   r15
-    0x23c7412: push   r14
-    0x23c7414: push   rbx
-    0x23c7415: mov    r15,rdi
-    0x23c7418: mov    rax,QWORD PTR [rip+0x1753219]        # 3b1a638 <vtable for GameEffects::Requirements::PlotHasAnyFeature+0xe4d38>
-    0x23c741f: add    rax,0x10
-    0x23c7423: mov    QWORD PTR [r15],rax
-    0x23c7426: lea    r14,[r15+0xa0]
-    0x23c742d: mov    rdi,r14
-    0x23c7430: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c7435: lea    rbx,[r15+0xb0]
-    0x23c743c: mov    rdi,rbx
-    0x23c743f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c7444: mov    rdi,rbx
-    0x23c7447: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c744c: mov    rdi,r14
-    0x23c744f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c7454: mov    rdi,r15
-    0x23c7457: pop    rbx
-    0x23c7458: pop    r14
-    0x23c745a: pop    r15
-    0x23c745c: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c7461: mov    rbx,rax
-    0x23c7464: lea    rdi,[r15+0xb0]
-    0x23c746b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c7470: mov    rdi,r14
-    0x23c7473: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c7478: mov    rdi,r15
-    0x23c747b: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c7480: mov    rdi,rbx
-    0x23c7483: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23c7490: push   rbx
-    0x23c7491: mov    rbx,rdi
-    0x23c7494: call   1f1f4e0 <GameEffects::Requirements::PlotHasAnyFeature::~PlotHasAnyFeature()@plt>
-    0x23c7499: mov    rdi,rbx
-    0x23c749c: pop    rbx
-    0x23c749d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23c7410);
-}
 
 } // namespace c6::requirements
 
@@ -2217,135 +1782,12 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238d280
 void PlotHasAnyImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x238d4e0
-// XP2 pending 0x238d5b0
-void PlotHasAnyImprovement::Destruct() {
-    /* XP2 assembly
-    0x238d4e0: push   r15
-    0x238d4e2: push   r14
-    0x238d4e4: push   r13
-    0x238d4e6: push   r12
-    0x238d4e8: push   rbx
-    0x238d4e9: mov    r13,rdi
-    0x238d4ec: mov    rax,QWORD PTR [rip+0x178200d]        # 3b0f500 <vtable for GameEffects::Requirements::PlotHasAnyImprovement+0xe0ae0>
-    0x238d4f3: add    rax,0x10
-    0x238d4f7: mov    QWORD PTR [r13+0x0],rax
-    0x238d4fb: lea    r14,[r13+0xa0]
-    0x238d502: mov    rdi,r14
-    0x238d505: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238d50a: lea    r15,[r13+0xb0]
-    0x238d511: mov    rdi,r15
-    0x238d514: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238d519: lea    r12,[r13+0xc0]
-    0x238d520: mov    rdi,r12
-    0x238d523: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238d528: lea    rbx,[r13+0xd0]
-    0x238d52f: mov    rdi,rbx
-    0x238d532: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238d537: mov    rdi,rbx
-    0x238d53a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238d53f: mov    rdi,r12
-    0x238d542: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238d547: mov    rdi,r15
-    0x238d54a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238d54f: mov    rdi,r14
-    0x238d552: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238d557: mov    rdi,r13
-    0x238d55a: pop    rbx
-    0x238d55b: pop    r12
-    0x238d55d: pop    r13
-    0x238d55f: pop    r14
-    0x238d561: pop    r15
-    0x238d563: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238d568: mov    rbx,rax
-    0x238d56b: lea    rdi,[r13+0xd0]
-    0x238d572: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238d577: lea    rdi,[r13+0xc0]
-    0x238d57e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238d583: lea    rdi,[r13+0xb0]
-    0x238d58a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238d58f: mov    rdi,r14
-    0x238d592: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238d597: mov    rdi,r13
-    0x238d59a: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238d59f: mov    rdi,rbx
-    0x238d5a2: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x238d5b0: push   rbx
-    0x238d5b1: mov    rbx,rdi
-    0x238d5b4: call   1e93450 <GameEffects::Requirements::PlotHasAnyImprovement::~PlotHasAnyImprovement()@plt>
-    0x238d5b9: mov    rdi,rbx
-    0x238d5bc: pop    rbx
-    0x238d5bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x238d4e0);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
 
 // Linux XP2 RVA 0x23c7540
 void PlotHasAnyResource::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x23c7970
-// XP2 pending 0x23c7a20
-void PlotHasAnyResource::Destruct() {
-    /* XP2 assembly
-    0x23c7970: push   r15
-    0x23c7972: push   r14
-    0x23c7974: push   r12
-    0x23c7976: push   rbx
-    0x23c7977: push   rax
-    0x23c7978: mov    r12,rdi
-    0x23c797b: mov    rax,QWORD PTR [rip+0x1748a56]        # 3b103d8 <vtable for GameEffects::Requirements::PlotHasAnyResource+0xda9f8>
-    0x23c7982: add    rax,0x10
-    0x23c7986: mov    QWORD PTR [r12],rax
-    0x23c798a: lea    r14,[r12+0xa0]
-    0x23c7992: mov    rdi,r14
-    0x23c7995: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c799a: lea    r15,[r12+0xb0]
-    0x23c79a2: mov    rdi,r15
-    0x23c79a5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c79aa: lea    rbx,[r12+0xc0]
-    0x23c79b2: mov    rdi,rbx
-    0x23c79b5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23c79ba: mov    rdi,rbx
-    0x23c79bd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c79c2: mov    rdi,r15
-    0x23c79c5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c79ca: mov    rdi,r14
-    0x23c79cd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c79d2: mov    rdi,r12
-    0x23c79d5: add    rsp,0x8
-    0x23c79d9: pop    rbx
-    0x23c79da: pop    r12
-    0x23c79dc: pop    r14
-    0x23c79de: pop    r15
-    0x23c79e0: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c79e5: mov    rbx,rax
-    0x23c79e8: lea    rdi,[r12+0xc0]
-    0x23c79f0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c79f5: lea    rdi,[r12+0xb0]
-    0x23c79fd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c7a02: mov    rdi,r14
-    0x23c7a05: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23c7a0a: mov    rdi,r12
-    0x23c7a0d: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x23c7a12: mov    rdi,rbx
-    0x23c7a15: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23c7a20: push   rbx
-    0x23c7a21: mov    rbx,rdi
-    0x23c7a24: call   1ea84a0 <GameEffects::Requirements::PlotHasAnyResource::~PlotHasAnyResource()@plt>
-    0x23c7a29: mov    rdi,rbx
-    0x23c7a2c: pop    rbx
-    0x23c7a2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23c7970);
-}
 
 } // namespace c6::requirements
 
@@ -2354,93 +1796,6 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x2641530
 void PlotImprovedResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2641a90
-// XP2 pending 0x2641bc0
-void PlotImprovedResourceClassTypeMatches::Destruct() {
-    /* XP2 assembly
-    0x2641a90: push   rbp
-    0x2641a91: push   r15
-    0x2641a93: push   r14
-    0x2641a95: push   r13
-    0x2641a97: push   r12
-    0x2641a99: push   rbx
-    0x2641a9a: push   rax
-    0x2641a9b: mov    rbx,rdi
-    0x2641a9e: mov    rax,QWORD PTR [rip+0x14c9dbb]        # 3b0b860 <vtable for GameEffects::Requirements::PlotImprovedResourceClassTypeMatches+0x624c0>
-    0x2641aa5: add    rax,0x10
-    0x2641aa9: mov    QWORD PTR [rbx],rax
-    0x2641aac: lea    rdi,[rbx+0xb8]
-    0x2641ab3: mov    QWORD PTR [rsp],rdi
-    0x2641ab7: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2641abc: lea    r15,[rbx+0xc8]
-    0x2641ac3: mov    rdi,r15
-    0x2641ac6: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2641acb: lea    r12,[rbx+0xd8]
-    0x2641ad2: mov    rdi,r12
-    0x2641ad5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2641ada: lea    r13,[rbx+0xe8]
-    0x2641ae1: mov    rdi,r13
-    0x2641ae4: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2641ae9: lea    rbp,[rbx+0xf8]
-    0x2641af0: mov    rdi,rbp
-    0x2641af3: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2641af8: lea    r14,[rbx+0x108]
-    0x2641aff: mov    rdi,r14
-    0x2641b02: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2641b07: mov    rdi,r14
-    0x2641b0a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2641b0f: mov    rdi,rbp
-    0x2641b12: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2641b17: mov    rdi,r13
-    0x2641b1a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2641b1f: mov    rdi,r12
-    0x2641b22: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2641b27: mov    rdi,r15
-    0x2641b2a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2641b2f: mov    rdi,QWORD PTR [rsp]
-    0x2641b33: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2641b38: lea    rdi,[rbx+0xa0]
-    0x2641b3f: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2641b44: mov    rdi,rbx
-    0x2641b47: add    rsp,0x8
-    0x2641b4b: pop    rbx
-    0x2641b4c: pop    r12
-    0x2641b4e: pop    r13
-    0x2641b50: pop    r14
-    0x2641b52: pop    r15
-    0x2641b54: pop    rbp
-    0x2641b55: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x2641b5a: mov    r15,rax
-    0x2641b5d: lea    rdi,[rbx+0x108]
-    0x2641b64: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2641b69: lea    rdi,[rbx+0xf8]
-    0x2641b70: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2641b75: lea    rdi,[rbx+0xe8]
-    0x2641b7c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2641b81: lea    rdi,[rbx+0xd8]
-    0x2641b88: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2641b8d: lea    rdi,[rbx+0xc8]
-    0x2641b94: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2641b99: mov    rdi,QWORD PTR [rsp]
-    0x2641b9d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2641ba2: lea    rdi,[rbx+0xa0]
-    0x2641ba9: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2641bae: mov    rdi,rbx
-    0x2641bb1: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x2641bb6: mov    rdi,r15
-    0x2641bb9: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2641bc0: push   rbx
-    0x2641bc1: mov    rbx,rdi
-    0x2641bc4: call   1f64da0 <GameEffects::Requirements::PlotImprovedResourceClassTypeMatches::~PlotImprovedResourceClassTypeMatches()@plt>
-    0x2641bc9: mov    rdi,rbx
-    0x2641bcc: pop    rbx
-    0x2641bcd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2641a90);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
@@ -2448,101 +1803,12 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238ddd0
 void PlotImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x238e1c0
-// XP2 pending 0x238e2b0
-void PlotImprovementTypeMatches::Destruct() {
-    /* XP2 assembly
-    0x238e1c0: push   rbp
-    0x238e1c1: push   r15
-    0x238e1c3: push   r14
-    0x238e1c5: push   r13
-    0x238e1c7: push   r12
-    0x238e1c9: push   rbx
-    0x238e1ca: push   rax
-    0x238e1cb: mov    rbx,rdi
-    0x238e1ce: mov    rax,QWORD PTR [rip+0x17850d3]        # 3b132a8 <vtable for GameEffects::Requirements::PlotImprovementTypeMatches+0xe45f8>
-    0x238e1d5: add    rax,0x10
-    0x238e1d9: mov    QWORD PTR [rbx],rax
-    0x238e1dc: lea    r14,[rbx+0xa0]
-    0x238e1e3: mov    rdi,r14
-    0x238e1e6: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238e1eb: lea    r15,[rbx+0xb0]
-    0x238e1f2: mov    rdi,r15
-    0x238e1f5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238e1fa: lea    r12,[rbx+0xc0]
-    0x238e201: mov    rdi,r12
-    0x238e204: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238e209: lea    rbp,[rbx+0xd0]
-    0x238e210: mov    rdi,rbp
-    0x238e213: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238e218: lea    r13,[rbx+0x90]
-    0x238e21f: mov    rdi,r13
-    0x238e222: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238e227: mov    rdi,rbp
-    0x238e22a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238e22f: mov    rdi,r12
-    0x238e232: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238e237: mov    rdi,r15
-    0x238e23a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238e23f: mov    rdi,r14
-    0x238e242: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238e247: mov    rdi,r13
-    0x238e24a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238e24f: mov    rdi,rbx
-    0x238e252: add    rsp,0x8
-    0x238e256: pop    rbx
-    0x238e257: pop    r12
-    0x238e259: pop    r13
-    0x238e25b: pop    r14
-    0x238e25d: pop    r15
-    0x238e25f: pop    rbp
-    0x238e260: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x238e265: mov    rbp,rax
-    0x238e268: lea    rdi,[rbx+0xd0]
-    0x238e26f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238e274: lea    rdi,[rbx+0xc0]
-    0x238e27b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238e280: lea    rdi,[rbx+0xb0]
-    0x238e287: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238e28c: mov    rdi,r14
-    0x238e28f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238e294: lea    rdi,[rbx+0x90]
-    0x238e29b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238e2a0: mov    rdi,rbx
-    0x238e2a3: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x238e2a8: mov    rdi,rbp
-    0x238e2ab: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x238e2b0: push   rbx
-    0x238e2b1: mov    rbx,rdi
-    0x238e2b4: call   1f7be30 <GameEffects::Requirements::PlotImprovementTypeMatches::~PlotImprovementTypeMatches()@plt>
-    0x238e2b9: mov    rdi,rbx
-    0x238e2bc: pop    rbx
-    0x238e2bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x238e1c0);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
 
 // Linux XP2 RVA 0x238e6c0
 void PlotIsCoast::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435440
-void PlotIsCoast::Destruct() {
-    /* XP2 assembly
-    0x2435440: push   rbx
-    0x2435441: mov    rbx,rdi
-    0x2435444: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x2435449: mov    rdi,rbx
-    0x243544c: pop    rbx
-    0x243544d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435440);
-}
 
 // XP2 pending 0x2545b80
 void PlotIsCoast::Construct() {
@@ -2566,19 +1832,6 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238e700
 void PlotIsCoastalLand::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435460
-void PlotIsCoastalLand::Destruct() {
-    /* XP2 assembly
-    0x2435460: push   rbx
-    0x2435461: mov    rbx,rdi
-    0x2435464: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x2435469: mov    rdi,rbx
-    0x243546c: pop    rbx
-    0x243546d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435460);
-}
-
 // XP2 pending 0x2546360
 void PlotIsCoastalLand::Construct() {
     /* XP2 assembly
@@ -2600,19 +1853,6 @@ namespace c6::requirements {
 
 // Linux XP2 RVA 0x238e740
 void PlotIsFreshWater::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435480
-void PlotIsFreshWater::Destruct() {
-    /* XP2 assembly
-    0x2435480: push   rbx
-    0x2435481: mov    rbx,rdi
-    0x2435484: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x2435489: mov    rdi,rbx
-    0x243548c: pop    rbx
-    0x243548d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435480);
-}
 
 // XP2 pending 0x2546b40
 void PlotIsFreshWater::Construct() {
@@ -2636,19 +1876,6 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238e780
 void PlotIsHills::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24354a0
-void PlotIsHills::Destruct() {
-    /* XP2 assembly
-    0x24354a0: push   rbx
-    0x24354a1: mov    rbx,rdi
-    0x24354a4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x24354a9: mov    rdi,rbx
-    0x24354ac: pop    rbx
-    0x24354ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24354a0);
-}
-
 // XP2 pending 0x2547320
 void PlotIsHills::Construct() {
     /* XP2 assembly
@@ -2670,19 +1897,6 @@ namespace c6::requirements {
 
 // Linux XP2 RVA 0x23c7b60
 void PlotIsImpassable::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2437190
-void PlotIsImpassable::Destruct() {
-    /* XP2 assembly
-    0x2437190: push   rbx
-    0x2437191: mov    rbx,rdi
-    0x2437194: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x2437199: mov    rdi,rbx
-    0x243719c: pop    rbx
-    0x243719d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2437190);
-}
 
 // XP2 pending 0x25d88f0
 void PlotIsImpassable::Construct() {
@@ -2706,19 +1920,6 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238e7c0
 void PlotIsLake::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24354c0
-void PlotIsLake::Destruct() {
-    /* XP2 assembly
-    0x24354c0: push   rbx
-    0x24354c1: mov    rbx,rdi
-    0x24354c4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x24354c9: mov    rdi,rbx
-    0x24354cc: pop    rbx
-    0x24354cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24354c0);
-}
-
 // XP2 pending 0x2547b00
 void PlotIsLake::Construct() {
     /* XP2 assembly
@@ -2740,19 +1941,6 @@ namespace c6::requirements {
 
 // Linux XP2 RVA 0x23c7bb0
 void PlotIsMountain::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24371b0
-void PlotIsMountain::Destruct() {
-    /* XP2 assembly
-    0x24371b0: push   rbx
-    0x24371b1: mov    rbx,rdi
-    0x24371b4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x24371b9: mov    rdi,rbx
-    0x24371bc: pop    rbx
-    0x24371bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24371b0);
-}
 
 // XP2 pending 0x25d90d0
 void PlotIsMountain::Construct() {
@@ -2776,19 +1964,6 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238e800
 void PlotIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24354e0
-void PlotIsOwnerCapitalContinent::Destruct() {
-    /* XP2 assembly
-    0x24354e0: push   rbx
-    0x24354e1: mov    rbx,rdi
-    0x24354e4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x24354e9: mov    rdi,rbx
-    0x24354ec: pop    rbx
-    0x24354ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24354e0);
-}
-
 // XP2 pending 0x25482e0
 void PlotIsOwnerCapitalContinent::Construct() {
     /* XP2 assembly
@@ -2811,82 +1986,12 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238f250
 void PlotResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x238f520
-// XP2 pending 0x238f590
-void PlotResourceClassTypeMatches::Destruct() {
-    /* XP2 assembly
-    0x238f520: push   r15
-    0x238f522: push   r14
-    0x238f524: push   rbx
-    0x238f525: mov    rbx,rdi
-    0x238f528: mov    rax,QWORD PTR [rip+0x178cee9]        # 3b1c418 <vtable for GameEffects::Requirements::PlotResourceClassTypeMatches+0xed328>
-    0x238f52f: add    rax,0x10
-    0x238f533: mov    QWORD PTR [rbx],rax
-    0x238f536: lea    r14,[rbx+0xb8]
-    0x238f53d: mov    rdi,r14
-    0x238f540: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238f545: mov    rdi,r14
-    0x238f548: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238f54d: lea    rdi,[rbx+0xa0]
-    0x238f554: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x238f559: mov    rdi,rbx
-    0x238f55c: pop    rbx
-    0x238f55d: pop    r14
-    0x238f55f: pop    r15
-    0x238f561: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238f566: mov    r15,rax
-    0x238f569: mov    rdi,r14
-    0x238f56c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238f571: lea    rdi,[rbx+0xa0]
-    0x238f578: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x238f57d: mov    rdi,rbx
-    0x238f580: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238f585: mov    rdi,r15
-    0x238f588: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x238f590: push   rbx
-    0x238f591: mov    rbx,rdi
-    0x238f594: call   1f6b980 <GameEffects::Requirements::PlotResourceClassTypeMatches::~PlotResourceClassTypeMatches()@plt>
-    0x238f599: mov    rdi,rbx
-    0x238f59c: pop    rbx
-    0x238f59d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x238f520);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
 
 // Linux XP2 RVA 0x238f690
 void PlotResourceTagMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435500
-// XP2 pending 0x2435530
-void PlotResourceTagMatches::Destruct() {
-    /* XP2 assembly
-    0x2435500: push   rbx
-    0x2435501: mov    rbx,rdi
-    0x2435504: mov    rax,QWORD PTR [rip+0x16e7cad]        # 3b1d1b8 <vtable for GameEffects::Requirements::PlotResourceTagMatches+0xced20>
-    0x243550b: add    rax,0x10
-    0x243550f: mov    QWORD PTR [rbx],rax
-    0x2435512: lea    rdi,[rbx+0xa0]
-    0x2435519: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x243551e: mov    rdi,rbx
-    0x2435521: pop    rbx
-    0x2435522: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    */
-    /* XP2 assembly
-    0x2435530: push   rbx
-    0x2435531: mov    rbx,rdi
-    0x2435534: call   1e63d30 <GameEffects::Requirements::PlotResourceTagMatches::~PlotResourceTagMatches()@plt>
-    0x2435539: mov    rdi,rbx
-    0x243553c: pop    rbx
-    0x243553d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435500);
-}
 
 // XP2 pending 0x254a590
 void PlotResourceTagMatches::Construct() {
@@ -2913,93 +2018,9 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x238f810
 void PlotResourceTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x238f820
-// XP2 pending 0x238f890
-void PlotResourceTypeMatches::Destruct() {
-    /* XP2 assembly
-    0x238f820: push   r15
-    0x238f822: push   r14
-    0x238f824: push   rbx
-    0x238f825: mov    rbx,rdi
-    0x238f828: mov    rax,QWORD PTR [rip+0x1785651]        # 3b14e80 <vtable for GameEffects::Requirements::PlotResourceTypeMatches+0xe5cb0>
-    0x238f82f: add    rax,0x10
-    0x238f833: mov    QWORD PTR [rbx],rax
-    0x238f836: lea    r14,[rbx+0xb8]
-    0x238f83d: mov    rdi,r14
-    0x238f840: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238f845: mov    rdi,r14
-    0x238f848: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238f84d: lea    rdi,[rbx+0xa0]
-    0x238f854: call   1fb89d0 <Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x238f859: mov    rdi,rbx
-    0x238f85c: pop    rbx
-    0x238f85d: pop    r14
-    0x238f85f: pop    r15
-    0x238f861: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238f866: mov    r15,rax
-    0x238f869: mov    rdi,r14
-    0x238f86c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238f871: lea    rdi,[rbx+0xa0]
-    0x238f878: call   1fb89d0 <Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x238f87d: mov    rdi,rbx
-    0x238f880: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238f885: mov    rdi,r15
-    0x238f888: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x238f890: push   rbx
-    0x238f891: mov    rbx,rdi
-    0x238f894: call   1f26300 <GameEffects::Requirements::PlotResourceTypeMatches::~PlotResourceTypeMatches()@plt>
-    0x238f899: mov    rdi,rbx
-    0x238f89c: pop    rbx
-    0x238f89d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x238f820);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
-
-// XP2 pending 0x238fbf0
-// XP2 pending 0x238fc50
-void PlotResourceVisible::Destruct() {
-    /* XP2 assembly
-    0x238fbf0: push   r15
-    0x238fbf2: push   r14
-    0x238fbf4: push   rbx
-    0x238fbf5: mov    rbx,rdi
-    0x238fbf8: mov    rax,QWORD PTR [rip+0x17811e1]        # 3b10de0 <vtable for GameEffects::Requirements::PlotResourceVisible+0xe1b30>
-    0x238fbff: add    rax,0x10
-    0x238fc03: mov    QWORD PTR [rbx],rax
-    0x238fc06: lea    r14,[rbx+0xa0]
-    0x238fc0d: mov    rdi,r14
-    0x238fc10: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x238fc15: mov    rdi,r14
-    0x238fc18: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238fc1d: mov    rdi,rbx
-    0x238fc20: pop    rbx
-    0x238fc21: pop    r14
-    0x238fc23: pop    r15
-    0x238fc25: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238fc2a: mov    r15,rax
-    0x238fc2d: mov    rdi,r14
-    0x238fc30: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x238fc35: mov    rdi,rbx
-    0x238fc38: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x238fc3d: mov    rdi,r15
-    0x238fc40: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x238fc50: push   rbx
-    0x238fc51: mov    rbx,rdi
-    0x238fc54: call   1e2bc10 <GameEffects::Requirements::PlotResourceVisible::~PlotResourceVisible()@plt>
-    0x238fc59: mov    rdi,rbx
-    0x238fc5c: pop    rbx
-    0x238fc5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x238fbf0);
-}
 
 // Linux XP2 RVA 0x238fc80
 void PlotResourceVisible::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -3017,19 +2038,6 @@ void PlotTerrainClassMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
         .ArgumentType("database")
         .DatabaseKind("KIND_TERRAIN_CLASS")
         .IsRequired();
-}
-
-// XP2 pending 0x2435550
-void PlotTerrainClassMatches::Destruct() {
-    /* XP2 assembly
-    0x2435550: push   rbx
-    0x2435551: mov    rbx,rdi
-    0x2435554: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x2435559: mov    rdi,rbx
-    0x243555c: pop    rbx
-    0x243555d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435550);
 }
 
 // XP2 pending 0x254bdf0
@@ -3053,19 +2061,6 @@ namespace c6::requirements {
 
 // Linux XP2 RVA 0x238ffc0
 void PlotTerrainTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2435570
-void PlotTerrainTypeMatches::Destruct() {
-    /* XP2 assembly
-    0x2435570: push   rbx
-    0x2435571: mov    rbx,rdi
-    0x2435574: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
-    0x2435579: mov    rdi,rbx
-    0x243557c: pop    rbx
-    0x243557d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435570);
-}
 
 // XP2 pending 0x254c600
 void PlotTerrainTypeMatches::Construct() {

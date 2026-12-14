@@ -44,6 +44,7 @@ protected:
     CityEventSignals& events_;
 };
 
+// Linux XP2 RVA 0x2434fe0
 struct CityOriginalOwner final : CityHistoryRequirement {
     using CityHistoryRequirement::CityHistoryRequirement;
     static std::string_view GetTypeName();
@@ -51,12 +52,11 @@ struct CityOriginalOwner final : CityHistoryRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2434fe0
-    void Destruct();
     // XP2 declaration 0x2505180
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2435000
 struct CityTransferTypeMatches final : CityHistoryRequirement {
     using CityHistoryRequirement::CityHistoryRequirement;
     static std::string_view GetTypeName();
@@ -64,12 +64,12 @@ struct CityTransferTypeMatches final : CityHistoryRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435000
-    void Destruct();
     // XP2 declaration 0x2505970
     static void Construct();
 };
 
+// Linux XP2 RVA 0x2379e90
+// Linux XP2 RVA 0x2379ef0
 struct FriendlyCityOccupied final : CityEventRequirement {
     // Linux XP2 RVA 0x250e3c0
     explicit FriendlyCityOccupied(CityEventSignals& events) : CityEventRequirement(events) {}
@@ -80,11 +80,10 @@ struct FriendlyCityOccupied final : CityEventRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2379e90
-    // XP2 declaration 0x2379ef0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b00e0
+// Linux XP2 RVA 0x23b0140
 struct CityConverted final : CityEventRequirement {
     // Linux XP2 RVA 0x25a6240
     explicit CityConverted(CityEventSignals& events) : CityEventRequirement(events) {}
@@ -95,11 +94,10 @@ struct CityConverted final : CityEventRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b00e0
-    // XP2 declaration 0x23b0140
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b3620
+// Linux XP2 RVA 0x23b3680
 struct CityLiberated final : CityEventRequirement {
     // Linux XP2 RVA 0x25acb20
     explicit CityLiberated(CityEventSignals& events) : CityEventRequirement(events) {}
@@ -112,11 +110,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b3620
-    // XP2 declaration 0x23b3680
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b3b60
+// Linux XP2 RVA 0x23b3c50
 struct CityOccupied final : CityEventRequirement {
     // Linux XP2 RVA 0x25ad350
     explicit CityOccupied(CityEventSignals& events) : CityEventRequirement(events) {}
@@ -132,11 +129,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b3b60
-    // XP2 declaration 0x23b3c50
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b41a0
+// Linux XP2 RVA 0x23b4220
 struct CityOwnerAllyIsAtWar final : CityEventRequirement {
     // Linux XP2 RVA 0x25adbd0
     explicit CityOwnerAllyIsAtWar(CityEventSignals& events) : CityEventRequirement(events) {}
@@ -149,11 +145,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b41a0
-    // XP2 declaration 0x23b4220
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b43e0
+// Linux XP2 RVA 0x23b4440
 struct CityRazed final : CityEventRequirement {
     // Linux XP2 RVA 0x25ae3f0
     explicit CityRazed(CityEventSignals& events) : CityEventRequirement(events) {}
@@ -166,9 +161,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b43e0
-    // XP2 declaration 0x23b4440
-    void Destruct();
 };
 
 } // namespace c6::requirements

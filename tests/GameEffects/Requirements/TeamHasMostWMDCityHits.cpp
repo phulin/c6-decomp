@@ -3,8 +3,6 @@
 // XP2 test 0x2395270 TeamHasMostWMDCityHits::PushTextArguments
 // XP2 test 0x2395430 TeamHasMostWMDCityHits::CheckWMDHitCount
 // XP2 test 0x23955c0 TeamHasMostWMDCityHits::OnInitialize
-// XP2 test 0x2395780 TeamHasMostWMDCityHits::~TeamHasMostWMDCityHits
-// XP2 test 0x2395800 TeamHasMostWMDCityHits::~TeamHasMostWMDCityHits
 // XP2 test 0x2395820 TeamHasMostWMDCityHits::Test
 // XP2 test 0x23959f0 TeamHasMostWMDCityHits::CountTeamScore
 // XP2 test 0x2395a70 TeamHasMostWMDCityHits::FindLowestPlayerID

@@ -76,6 +76,7 @@ bool ConquestQueries::Register(modifiers::RequirementSystem& system, std::uint32
 PlayerConqueredXCityStates::PlayerConqueredXCityStates(ConquestQueries& queries) : queries_(queries) {}
 
 // Linux XP2 RVA 0x237cec0
+// Linux XP2 RVA 0x237cf30
 PlayerConqueredXCityStates::~PlayerConqueredXCityStates() {
     if (handle_) handle_();
 }
@@ -117,6 +118,7 @@ void PlayerConqueredXCityStates::OnCityConquered(Id old, const City* city) {
 TeamConqueredXCityStates::TeamConqueredXCityStates(ConquestQueries& queries) : queries_(queries) {}
 
 // Linux XP2 RVA 0x2391e50
+// Linux XP2 RVA 0x2391f20
 TeamConqueredXCityStates::~TeamConqueredXCityStates() {
     for (auto it = handles_.rbegin(); it != handles_.rend(); ++it)
         if (*it) (*it)();
@@ -276,19 +278,6 @@ void PlayerConqueredXCityStates::PushTextArguments(GameEffects::LocalizedString 
     ::xp2::unimplemented(0x237cc70);
 }
 
-// XP2 pending 0x237cf30
-void PlayerConqueredXCityStates::Destruct() {
-    /* XP2 assembly
-    0x237cf30: push   rbx
-    0x237cf31: mov    rbx,rdi
-    0x237cf34: call   1eb5530 <GameEffects::Requirements::PlayerConqueredXCityStates::~PlayerConqueredXCityStates()@plt>
-    0x237cf39: mov    rdi,rbx
-    0x237cf3c: pop    rbx
-    0x237cf3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x237cf30);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
@@ -401,19 +390,6 @@ void TeamConqueredXCityStates::PushTextArguments(GameEffects::LocalizedString & 
     0x2391be8: ret
     */
     ::xp2::unimplemented(0x2391a80);
-}
-
-// XP2 pending 0x2391f20
-void TeamConqueredXCityStates::Destruct() {
-    /* XP2 assembly
-    0x2391f20: push   rbx
-    0x2391f21: mov    rbx,rdi
-    0x2391f24: call   1fb65a0 <GameEffects::Requirements::TeamConqueredXCityStates::~TeamConqueredXCityStates()@plt>
-    0x2391f29: mov    rdi,rbx
-    0x2391f2c: pop    rbx
-    0x2391f2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2391f20);
 }
 
 } // namespace c6::requirements

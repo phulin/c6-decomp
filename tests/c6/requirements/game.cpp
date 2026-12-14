@@ -274,27 +274,13 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x2435020 CivilizationLevel::~CivilizationLevel
 // XP2 test 0x2506140 CivilizationLevel::CivilizationLevel
 
-// XP2 test 0x23b4f30 GameEraAtLeastExpansion::~GameEraAtLeastExpansion
-// XP2 test 0x23b4f90 GameEraAtLeastExpansion::~GameEraAtLeastExpansion
-
-// XP2 test 0x23b51b0 GameEraAtMostExpansion::~GameEraAtMostExpansion
-// XP2 test 0x23b5210 GameEraAtMostExpansion::~GameEraAtMostExpansion
-
-// XP2 test 0x23b5430 GameEraIs::~GameEraIs
-// XP2 test 0x23b5490 GameEraIs::~GameEraIs
-
 // XP2 test 0x23b5570 GameHasCivilizationOrLeaderTrait::PushTextArguments
-// XP2 test 0x23b5610 GameHasCivilizationOrLeaderTrait::~GameHasCivilizationOrLeaderTrait
 // XP2 test 0x25b3d50 GameHasCivilizationOrLeaderTrait::GameHasCivilizationOrLeaderTrait
 
-// XP2 test 0x24350e0 MapHasFeature::~MapHasFeature
 // XP2 test 0x2511de0 MapHasFeature::MapHasFeature
 
-// XP2 test 0x2380320 PlayerHasCivilizationOrLeaderTrait::~PlayerHasCivilizationOrLeaderTrait
 // XP2 test 0x25210d0 PlayerHasCivilizationOrLeaderTrait::PlayerHasCivilizationOrLeaderTrait
 
-// XP2 test 0x2437170 PlayerIsSameSex::~PlayerIsSameSex
 // XP2 test 0x25cb650 PlayerIsSameSex::PlayerIsSameSex

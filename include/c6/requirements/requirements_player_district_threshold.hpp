@@ -9,6 +9,8 @@ namespace c6::requirements {
 struct CitySignals;
 struct CityView;
 
+// Linux XP2 RVA 0x23ba390
+// Linux XP2 RVA 0x23ba460
 class PlayerDistrictThreshold : public PlayerRequirement {
 public:
     // Linux XP2 RVA 0x25be4d0
@@ -30,9 +32,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23ba390
-    // XP2 declaration 0x23ba460
-    void Destruct();
 };
 
 } // namespace c6::requirements

@@ -391,30 +391,3 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x237c560 PlayerCityStateProtector::~PlayerCityStateProtector
-// XP2 test 0x237c5c0 PlayerCityStateProtector::~PlayerCityStateProtector
-
-// XP2 test 0x23b8d70 PlayerCompetingMinors::~PlayerCompetingMinors
-// XP2 test 0x23b8dd0 PlayerCompetingMinors::~PlayerCompetingMinors
-
-// XP2 test 0x23b9150 PlayerConqueringAllyingMinors::~PlayerConqueringAllyingMinors
-// XP2 test 0x23b9200 PlayerConqueringAllyingMinors::~PlayerConqueringAllyingMinors
-
-// XP2 test 0x23bd3c0 PlayerHasGivenInfluenceTokens::~PlayerHasGivenInfluenceTokens
-// XP2 test 0x23bd420 PlayerHasGivenInfluenceTokens::~PlayerHasGivenInfluenceTokens
-
-// XP2 test 0x23c0870 PlayerIsSuzerain::~PlayerIsSuzerain
-// XP2 test 0x23c0940 PlayerIsSuzerain::~PlayerIsSuzerain
-
-// XP2 test 0x23f3d20 PlayerIsSuzerainBonusEnabled::~PlayerIsSuzerainBonusEnabled
-// XP2 test 0x23f3d80 PlayerIsSuzerainBonusEnabled::~PlayerIsSuzerainBonusEnabled
-
-// XP2 test 0x23c0c90 PlayerIsSuzerainXType::~PlayerIsSuzerainXType
-// XP2 test 0x23c0d00 PlayerIsSuzerainXType::~PlayerIsSuzerainXType
-
-// XP2 test 0x23c17d0 PlayerNotCompetingMinors::~PlayerNotCompetingMinors
-// XP2 test 0x23c1830 PlayerNotCompetingMinors::~PlayerNotCompetingMinors
-
-// XP2 test 0x23c1bb0 PlayerNotInvolvedMinors::~PlayerNotInvolvedMinors
-// XP2 test 0x23c1c60 PlayerNotInvolvedMinors::~PlayerNotInvolvedMinors

@@ -262,18 +262,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x23b5ca0 NearCultureBorder::~NearCultureBorder
-// XP2 test 0x23b5d00 NearCultureBorder::~NearCultureBorder
-
-// XP2 test 0x237c980 PlayerCivilized::~PlayerCivilized
-// XP2 test 0x237c9e0 PlayerCivilized::~PlayerCivilized
-
-// XP2 test 0x2386a10 PlayerIsNotWarmonger::~PlayerIsNotWarmonger
-// XP2 test 0x2386a70 PlayerIsNotWarmonger::~PlayerIsNotWarmonger
-
-// XP2 test 0x23bf800 PlayerIsSameReligion::~PlayerIsSameReligion
-// XP2 test 0x23bf860 PlayerIsSameReligion::~PlayerIsSameReligion
-
-// XP2 test 0x23c0240 PlayerIsSharingInfo::~PlayerIsSharingInfo
-// XP2 test 0x23c03b0 PlayerIsSharingInfo::~PlayerIsSharingInfo

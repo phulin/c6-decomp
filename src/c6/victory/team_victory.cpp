@@ -59,6 +59,7 @@ bool TeamWorld::CountsForDomination(const Record& city) const {
 }
 
 // Linux XP2 RVA 0x2393470
+// Linux XP2 RVA 0x2393520
 TeamHasHighestScore::~TeamHasHighestScore() {
     Disconnect(handles_);
 }
@@ -157,6 +158,7 @@ State TeamHasHighestScore::Test() {
 }
 
 // Linux XP2 RVA 0x23c9500
+// Linux XP2 RVA 0x23c95d0
 TeamDominationVictory::~TeamDominationVictory() {
     Disconnect(handles_);
 }
@@ -506,19 +508,6 @@ const char* TeamDominationVictory::GetTypeName() { return "REQUIREMENT_TEAM_DOMI
 // Linux XP2 RVA 0x23c9050
 void TeamDominationVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x23c95d0
-void TeamDominationVictory::Destruct() {
-    /* XP2 assembly
-    0x23c95d0: push   rbx
-    0x23c95d1: mov    rbx,rdi
-    0x23c95d4: call   1e573f0 <GameEffects::Requirements::TeamDominationVictory::~TeamDominationVictory()@plt>
-    0x23c95d9: mov    rdi,rbx
-    0x23c95dc: pop    rbx
-    0x23c95dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23c95d0);
-}
-
 } // namespace c6::victory
 
 namespace c6::victory {
@@ -528,18 +517,5 @@ const char* TeamHasHighestScore::GetTypeName() { return "REQUIREMENT_TEAM_HAS_HI
 
 // Linux XP2 RVA 0x23932c0
 void TeamHasHighestScore::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2393520
-void TeamHasHighestScore::Destruct() {
-    /* XP2 assembly
-    0x2393520: push   rbx
-    0x2393521: mov    rbx,rdi
-    0x2393524: call   1f88800 <GameEffects::Requirements::TeamHasHighestScore::~TeamHasHighestScore()@plt>
-    0x2393529: mov    rdi,rbx
-    0x239352c: pop    rbx
-    0x239352d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2393520);
-}
 
 } // namespace c6::victory

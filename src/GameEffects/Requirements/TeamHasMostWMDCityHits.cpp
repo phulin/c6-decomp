@@ -349,51 +349,11 @@ bool TeamHasMostWMDCityHits::OnInitialize(const GameEffects::RequirementParamete
     xp2::unimplemented(0x23955c0);
 }
 
-// XP2 pending 0x2395780
-// XP2 pending 0x2395800
+// Linux XP2 RVA 0x2395780
+// Linux XP2 RVA 0x2395800
 TeamHasMostWMDCityHits::~TeamHasMostWMDCityHits() {
-    /* XP2 assembly
-    0x2395780: push   r15
-    0x2395782: push   r14
-    0x2395784: push   rbx
-    0x2395785: mov    r15,rdi
-    0x2395788: mov    rax,QWORD PTR [rip+0x177fc31]        # 3b153c0 <vtable for GameEffects::Requirements::TeamHasMostWMDCityHits+0xe5650>
-    0x239578f: add    rax,0x10
-    0x2395793: mov    QWORD PTR [r15],rax
-    0x2395796: lea    r14,[r15+0x90]
-    0x239579d: mov    rdi,r14
-    0x23957a0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23957a5: lea    rbx,[r15+0xa0]
-    0x23957ac: mov    rdi,rbx
-    0x23957af: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23957b4: mov    rdi,rbx
-    0x23957b7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23957bc: mov    rdi,r14
-    0x23957bf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23957c4: mov    rdi,r15
-    0x23957c7: pop    rbx
-    0x23957c8: pop    r14
-    0x23957ca: pop    r15
-    0x23957cc: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23957d1: mov    rbx,rax
-    0x23957d4: lea    rdi,[r15+0xa0]
-    0x23957db: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23957e0: mov    rdi,r14
-    0x23957e3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23957e8: mov    rdi,r15
-    0x23957eb: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23957f0: mov    rdi,rbx
-    0x23957f3: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2395800: push   rbx
-    0x2395801: mov    rbx,rdi
-    0x2395804: call   1e96cf0 <GameEffects::Requirements::TeamHasMostWMDCityHits::~TeamHasMostWMDCityHits()@plt>
-    0x2395809: mov    rdi,rbx
-    0x239580c: pop    rbx
-    0x239580d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2395780);
+    m_OnGameTurnIncrementedEventHandle.Unsubscribe();
+    m_OnWMDDirectCityHitsChangedEventHandle.Unsubscribe();
 }
 
 // XP2 pending 0x2395820

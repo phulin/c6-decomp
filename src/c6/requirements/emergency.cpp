@@ -225,19 +225,6 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x23b4580
 void CombatAttackerIsEmergencyMember::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436fb0
-void CombatAttackerIsEmergencyMember::Destruct() {
-    /* XP2 assembly
-    0x2436fb0: push   rbx
-    0x2436fb1: mov    rbx,rdi
-    0x2436fb4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2436fb9: mov    rdi,rbx
-    0x2436fbc: pop    rbx
-    0x2436fbd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436fb0);
-}
-
 // XP2 pending 0x25aee10
 void CombatAttackerIsEmergencyMember::Construct() {
     /* XP2 assembly
@@ -259,19 +246,6 @@ namespace c6::requirements {
 
 // Linux XP2 RVA 0x23f2330
 void CombatAttackerIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438d20
-void CombatAttackerIsEmergencyMemberWithScore::Destruct() {
-    /* XP2 assembly
-    0x2438d20: push   rbx
-    0x2438d21: mov    rbx,rdi
-    0x2438d24: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2438d29: mov    rdi,rbx
-    0x2438d2c: pop    rbx
-    0x2438d2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438d20);
-}
 
 // XP2 pending 0x262d4d0
 void CombatAttackerIsEmergencyMemberWithScore::Construct() {
@@ -295,19 +269,6 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x23b4740
 void CombatDefenderIsEmergencyMember::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2436ff0
-void CombatDefenderIsEmergencyMember::Destruct() {
-    /* XP2 assembly
-    0x2436ff0: push   rbx
-    0x2436ff1: mov    rbx,rdi
-    0x2436ff4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2436ff9: mov    rdi,rbx
-    0x2436ffc: pop    rbx
-    0x2436ffd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2436ff0);
-}
-
 // XP2 pending 0x25afdd0
 void CombatDefenderIsEmergencyMember::Construct() {
     /* XP2 assembly
@@ -330,19 +291,6 @@ namespace c6::requirements {
 // Linux XP2 RVA 0x23f2430
 void CombatDefenderIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438d40
-void CombatDefenderIsEmergencyMemberWithScore::Destruct() {
-    /* XP2 assembly
-    0x2438d40: push   rbx
-    0x2438d41: mov    rbx,rdi
-    0x2438d44: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2438d49: mov    rdi,rbx
-    0x2438d4c: pop    rbx
-    0x2438d4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438d40);
-}
-
 // XP2 pending 0x262dcb0
 void CombatDefenderIsEmergencyMemberWithScore::Construct() {
     /* XP2 assembly
@@ -362,46 +310,6 @@ void CombatDefenderIsEmergencyMemberWithScore::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23b78c0
-// XP2 pending 0x23b7920
-void PlayerAtWarWithEmergencyPlayer::Destruct() {
-    /* XP2 assembly
-    0x23b78c0: push   r15
-    0x23b78c2: push   r14
-    0x23b78c4: push   rbx
-    0x23b78c5: mov    rbx,rdi
-    0x23b78c8: mov    rax,QWORD PTR [rip+0x1767579]        # 3b1ee48 <vtable for GameEffects::Requirements::PlayerAtWarWithEmergencyPlayer+0xec1e8>
-    0x23b78cf: add    rax,0x10
-    0x23b78d3: mov    QWORD PTR [rbx],rax
-    0x23b78d6: lea    r14,[rbx+0x88]
-    0x23b78dd: mov    rdi,r14
-    0x23b78e0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23b78e5: mov    rdi,r14
-    0x23b78e8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23b78ed: mov    rdi,rbx
-    0x23b78f0: pop    rbx
-    0x23b78f1: pop    r14
-    0x23b78f3: pop    r15
-    0x23b78f5: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23b78fa: mov    r15,rax
-    0x23b78fd: mov    rdi,r14
-    0x23b7900: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23b7905: mov    rdi,rbx
-    0x23b7908: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23b790d: mov    rdi,r15
-    0x23b7910: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23b7920: push   rbx
-    0x23b7921: mov    rbx,rdi
-    0x23b7924: call   1fa7be0 <GameEffects::Requirements::PlayerAtWarWithEmergencyPlayer::~PlayerAtWarWithEmergencyPlayer()@plt>
-    0x23b7929: mov    rdi,rbx
-    0x23b792c: pop    rbx
-    0x23b792d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23b78c0);
-}
-
 // Linux XP2 RVA 0x23b7940
 const char* PlayerAtWarWithEmergencyPlayer::GetTypeName() { return "REQUIREMENT_PLAYER_AT_WAR_WITH_EMERGENCY_MEMBER"; }
 
@@ -417,19 +325,6 @@ const char* PlayerGotFirstPlaceInEmergency::GetTypeName() { return "REQUIREMENT_
 
 // Linux XP2 RVA 0x23f2e60
 void PlayerGotFirstPlaceInEmergency::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438d60
-void PlayerGotFirstPlaceInEmergency::Destruct() {
-    /* XP2 assembly
-    0x2438d60: push   rbx
-    0x2438d61: mov    rbx,rdi
-    0x2438d64: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2438d69: mov    rdi,rbx
-    0x2438d6c: pop    rbx
-    0x2438d6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438d60);
-}
 
 // XP2 pending 0x262fcc0
 void PlayerGotFirstPlaceInEmergency::Construct() {
@@ -456,19 +351,6 @@ const char* PlayerGotHighTierScoreInEmergency::GetTypeName() { return "REQUIREME
 // Linux XP2 RVA 0x23f2f20
 void PlayerGotHighTierScoreInEmergency::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438d80
-void PlayerGotHighTierScoreInEmergency::Destruct() {
-    /* XP2 assembly
-    0x2438d80: push   rbx
-    0x2438d81: mov    rbx,rdi
-    0x2438d84: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2438d89: mov    rdi,rbx
-    0x2438d8c: pop    rbx
-    0x2438d8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438d80);
-}
-
 // XP2 pending 0x26304a0
 void PlayerGotHighTierScoreInEmergency::Construct() {
     /* XP2 assembly
@@ -494,19 +376,6 @@ const char* PlayerGotLowTierScoreInEmergency::GetTypeName() { return "REQUIREMEN
 // Linux XP2 RVA 0x23f2fe0
 void PlayerGotLowTierScoreInEmergency::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2438da0
-void PlayerGotLowTierScoreInEmergency::Destruct() {
-    /* XP2 assembly
-    0x2438da0: push   rbx
-    0x2438da1: mov    rbx,rdi
-    0x2438da4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2438da9: mov    rdi,rbx
-    0x2438dac: pop    rbx
-    0x2438dad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438da0);
-}
-
 // XP2 pending 0x2630c80
 void PlayerGotLowTierScoreInEmergency::Construct() {
     /* XP2 assembly
@@ -526,46 +395,6 @@ void PlayerGotLowTierScoreInEmergency::Construct() {
 
 namespace c6::requirements {
 
-// XP2 pending 0x23bcfc0
-// XP2 pending 0x23bd020
-void PlayerHasEnvoyWithEmergencyPlayer::Destruct() {
-    /* XP2 assembly
-    0x23bcfc0: push   r15
-    0x23bcfc2: push   r14
-    0x23bcfc4: push   rbx
-    0x23bcfc5: mov    rbx,rdi
-    0x23bcfc8: mov    rax,QWORD PTR [rip+0x175d111]        # 3b1a0e0 <vtable for GameEffects::Requirements::PlayerHasEnvoyWithEmergencyPlayer+0xe6510>
-    0x23bcfcf: add    rax,0x10
-    0x23bcfd3: mov    QWORD PTR [rbx],rax
-    0x23bcfd6: lea    r14,[rbx+0x88]
-    0x23bcfdd: mov    rdi,r14
-    0x23bcfe0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23bcfe5: mov    rdi,r14
-    0x23bcfe8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bcfed: mov    rdi,rbx
-    0x23bcff0: pop    rbx
-    0x23bcff1: pop    r14
-    0x23bcff3: pop    r15
-    0x23bcff5: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23bcffa: mov    r15,rax
-    0x23bcffd: mov    rdi,r14
-    0x23bd000: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bd005: mov    rdi,rbx
-    0x23bd008: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23bd00d: mov    rdi,r15
-    0x23bd010: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23bd020: push   rbx
-    0x23bd021: mov    rbx,rdi
-    0x23bd024: call   1f765d0 <GameEffects::Requirements::PlayerHasEnvoyWithEmergencyPlayer::~PlayerHasEnvoyWithEmergencyPlayer()@plt>
-    0x23bd029: mov    rdi,rbx
-    0x23bd02c: pop    rbx
-    0x23bd02d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23bcfc0);
-}
-
 // Linux XP2 RVA 0x23bd040
 const char* PlayerHasEnvoyWithEmergencyPlayer::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_ENVOY_WITH_EMERGENCY_DATA_PLAYER"; }
 
@@ -582,53 +411,6 @@ const char* PlayerInJointEmergency::GetTypeName() { return "REQUIREMENT_PLAYER_I
 // Linux XP2 RVA 0x23f3720
 void PlayerInJointEmergency::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x23f38a0
-// XP2 pending 0x23f3920
-void PlayerInJointEmergency::Destruct() {
-    /* XP2 assembly
-    0x23f38a0: push   r15
-    0x23f38a2: push   r14
-    0x23f38a4: push   rbx
-    0x23f38a5: mov    r15,rdi
-    0x23f38a8: mov    rax,QWORD PTR [rip+0x1728249]        # 3b1baf8 <vtable for GameEffects::Requirements::PlayerInJointEmergency+0xe3958>
-    0x23f38af: add    rax,0x10
-    0x23f38b3: mov    QWORD PTR [r15],rax
-    0x23f38b6: lea    r14,[r15+0x98]
-    0x23f38bd: mov    rdi,r14
-    0x23f38c0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23f38c5: lea    rbx,[r15+0xa8]
-    0x23f38cc: mov    rdi,rbx
-    0x23f38cf: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23f38d4: mov    rdi,rbx
-    0x23f38d7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23f38dc: mov    rdi,r14
-    0x23f38df: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23f38e4: mov    rdi,r15
-    0x23f38e7: pop    rbx
-    0x23f38e8: pop    r14
-    0x23f38ea: pop    r15
-    0x23f38ec: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23f38f1: mov    rbx,rax
-    0x23f38f4: lea    rdi,[r15+0xa8]
-    0x23f38fb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23f3900: mov    rdi,r14
-    0x23f3903: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23f3908: mov    rdi,r15
-    0x23f390b: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23f3910: mov    rdi,rbx
-    0x23f3913: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23f3920: push   rbx
-    0x23f3921: mov    rbx,rdi
-    0x23f3924: call   1e901a0 <GameEffects::Requirements::PlayerInJointEmergency::~PlayerInJointEmergency()@plt>
-    0x23f3929: mov    rdi,rbx
-    0x23f392c: pop    rbx
-    0x23f392d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23f38a0);
-}
-
 } // namespace c6::requirements
 
 namespace c6::requirements {
@@ -638,19 +420,6 @@ const char* PlayerIsEmergencyMemberWithScore::GetTypeName() { return "REQUIREMEN
 
 // Linux XP2 RVA 0x23f3b50
 void PlayerIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2438dc0
-void PlayerIsEmergencyMemberWithScore::Destruct() {
-    /* XP2 assembly
-    0x2438dc0: push   rbx
-    0x2438dc1: mov    rbx,rdi
-    0x2438dc4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2438dc9: mov    rdi,rbx
-    0x2438dcc: pop    rbx
-    0x2438dcd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438dc0);
-}
 
 // XP2 pending 0x2632cc0
 void PlayerIsEmergencyMemberWithScore::Construct() {

@@ -209,24 +209,3 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x23b7fe0 PlayerAttackedContinent::~PlayerAttackedContinent
-// XP2 test 0x23b8040 PlayerAttackedContinent::~PlayerAttackedContinent
-
-// XP2 test 0x23b87f0 PlayerCoastalCities::~PlayerCoastalCities
-// XP2 test 0x23b88c0 PlayerCoastalCities::~PlayerCoastalCities
-
-// XP2 test 0x23bc8c0 PlayerHasCityOnEmergencyPlotContinent::~PlayerHasCityOnEmergencyPlotContinent
-// XP2 test 0x23bc920 PlayerHasCityOnEmergencyPlotContinent::~PlayerHasCityOnEmergencyPlotContinent
-
-// XP2 test 0x23c1220 PlayerMountainCities::~PlayerMountainCities
-// XP2 test 0x23c12f0 PlayerMountainCities::~PlayerMountainCities
-
-// XP2 test 0x23c20d0 PlayerOnNonHomeContinent::~PlayerOnNonHomeContinent
-// XP2 test 0x23c21a0 PlayerOnNonHomeContinent::~PlayerOnNonHomeContinent
-
-// XP2 test 0x23c25b0 PlayerPeacefulOnContinent::~PlayerPeacefulOnContinent
-// XP2 test 0x23c2610 PlayerPeacefulOnContinent::~PlayerPeacefulOnContinent
-
-// XP2 test 0x23c3130 PlayerSharesHomeContinent::~PlayerSharesHomeContinent
-// XP2 test 0x23c3200 PlayerSharesHomeContinent::~PlayerSharesHomeContinent

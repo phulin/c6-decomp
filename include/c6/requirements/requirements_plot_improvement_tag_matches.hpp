@@ -6,6 +6,8 @@
 
 namespace c6::requirements {
 
+// Linux XP2 RVA 0x238dc30
+// Linux XP2 RVA 0x238dcc0
 class PlotImprovementTagMatches : public PlotLeaf {
 public:
     // Linux XP2 RVA 0x2544070
@@ -21,9 +23,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x238dc30
-    // XP2 declaration 0x238dcc0
-    void Destruct();
 };
 
 } // namespace c6::requirements

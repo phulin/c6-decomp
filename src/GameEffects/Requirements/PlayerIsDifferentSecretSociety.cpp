@@ -103,62 +103,12 @@ bool PlayerIsDifferentSecretSociety::OnInitialize(const GameEffects::Requirement
     xp2::unimplemented(0x23bf2e0);
 }
 
-// XP2 pending 0x23bf460
-// XP2 pending 0x23bf510
+// Linux XP2 RVA 0x23bf460
+// Linux XP2 RVA 0x23bf510
 PlayerIsDifferentSecretSociety::~PlayerIsDifferentSecretSociety() {
-    /* XP2 assembly
-    0x23bf460: push   r15
-    0x23bf462: push   r14
-    0x23bf464: push   r12
-    0x23bf466: push   rbx
-    0x23bf467: push   rax
-    0x23bf468: mov    r12,rdi
-    0x23bf46b: mov    rax,QWORD PTR [rip+0x175946e]        # 3b188e0 <vtable for GameEffects::Requirements::PlayerIsDifferentSecretSociety+0xe44f0>
-    0x23bf472: add    rax,0x10
-    0x23bf476: mov    QWORD PTR [r12],rax
-    0x23bf47a: lea    r14,[r12+0x88]
-    0x23bf482: mov    rdi,r14
-    0x23bf485: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23bf48a: lea    r15,[r12+0x98]
-    0x23bf492: mov    rdi,r15
-    0x23bf495: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23bf49a: lea    rbx,[r12+0xa8]
-    0x23bf4a2: mov    rdi,rbx
-    0x23bf4a5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x23bf4aa: mov    rdi,rbx
-    0x23bf4ad: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bf4b2: mov    rdi,r15
-    0x23bf4b5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bf4ba: mov    rdi,r14
-    0x23bf4bd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bf4c2: mov    rdi,r12
-    0x23bf4c5: add    rsp,0x8
-    0x23bf4c9: pop    rbx
-    0x23bf4ca: pop    r12
-    0x23bf4cc: pop    r14
-    0x23bf4ce: pop    r15
-    0x23bf4d0: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23bf4d5: mov    rbx,rax
-    0x23bf4d8: lea    rdi,[r12+0xa8]
-    0x23bf4e0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bf4e5: lea    rdi,[r12+0x98]
-    0x23bf4ed: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bf4f2: mov    rdi,r14
-    0x23bf4f5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x23bf4fa: mov    rdi,r12
-    0x23bf4fd: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x23bf502: mov    rdi,rbx
-    0x23bf505: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x23bf510: push   rbx
-    0x23bf511: mov    rbx,rdi
-    0x23bf514: call   1f2cd50 <GameEffects::Requirements::PlayerIsDifferentSecretSociety::~PlayerIsDifferentSecretSociety()@plt>
-    0x23bf519: mov    rdi,rbx
-    0x23bf51c: pop    rbx
-    0x23bf51d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x23bf460);
+    m_OnPlayerDiscoveredSecretSocietyHandle.Unsubscribe();
+    m_OnPlayerJoinedSecretSocietyHandle.Unsubscribe();
+    m_OnPlayerLeftSecretSocietyHandle.Unsubscribe();
 }
 
 // XP2 pending 0x23bf530

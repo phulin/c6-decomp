@@ -533,52 +533,16 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x237ec80 PlayerFinishedResearch::~PlayerFinishedResearch
-// XP2 test 0x237ed00 PlayerFinishedResearch::~PlayerFinishedResearch
-
-// XP2 test 0x2435220 PlayerHandicapAtOrAbove::~PlayerHandicapAtOrAbove
 // XP2 test 0x251e450 PlayerHandicapAtOrAbove::PlayerHandicapAtOrAbove
 
-// XP2 test 0x23bc2e0 PlayerHasAtLeastNumCities::~PlayerHasAtLeastNumCities
-// XP2 test 0x23bc3b0 PlayerHasAtLeastNumCities::~PlayerHasAtLeastNumCities
-
-// XP2 test 0x23bc6c0 PlayerHasBuilding::~PlayerHasBuilding
-// XP2 test 0x23bc720 PlayerHasBuilding::~PlayerHasBuilding
-
 // XP2 test 0x237ff70 PlayerHasCivic::PushTextArguments
-// XP2 test 0x2380150 PlayerHasCivic::~PlayerHasCivic
-// XP2 test 0x23801b0 PlayerHasCivic::~PlayerHasCivic
-
-// XP2 test 0x2381090 PlayerHasCompletedProject::~PlayerHasCompletedProject
-// XP2 test 0x23810f0 PlayerHasCompletedProject::~PlayerHasCompletedProject
-
-// XP2 test 0x23bcbc0 PlayerHasDarkAge::~PlayerHasDarkAge
-// XP2 test 0x23bcc20 PlayerHasDarkAge::~PlayerHasDarkAge
-
-// XP2 test 0x23bce80 PlayerHasDistrict::~PlayerHasDistrict
-// XP2 test 0x23bcee0 PlayerHasDistrict::~PlayerHasDistrict
-
-// XP2 test 0x23bd610 PlayerHasGoldenAge::~PlayerHasGoldenAge
-// XP2 test 0x23bd670 PlayerHasGoldenAge::~PlayerHasGoldenAge
-
-// XP2 test 0x23851f0 PlayerHasSameGovernment::~PlayerHasSameGovernment
-// XP2 test 0x2385250 PlayerHasSameGovernment::~PlayerHasSameGovernment
 
 // XP2 test 0x2385670 PlayerHasTechnology::PushTextArguments
-// XP2 test 0x2385850 PlayerHasTechnology::~PlayerHasTechnology
-// XP2 test 0x23858b0 PlayerHasTechnology::~PlayerHasTechnology
 
-// XP2 test 0x2437150 PlayerIsEmergencyTarget::~PlayerIsEmergencyTarget
 // XP2 test 0x25c9e30 PlayerIsEmergencyTarget::PlayerIsEmergencyTarget
 
-// XP2 test 0x2386280 PlayerIsHuman::~PlayerIsHuman
-// XP2 test 0x2386300 PlayerIsHuman::~PlayerIsHuman
-
-// XP2 test 0x24352a0 PlayerIsMinor::~PlayerIsMinor
 // XP2 test 0x252ed20 PlayerIsMinor::PlayerIsMinor
 
-// XP2 test 0x24352e0 PlayerIsTeamMember::~PlayerIsTeamMember
 // XP2 test 0x2531750 PlayerIsTeamMember::PlayerIsTeamMember
 
-// XP2 test 0x2435340 PlayerOwnsObject::~PlayerOwnsObject
 // XP2 test 0x25357a0 PlayerOwnsObject::PlayerOwnsObject

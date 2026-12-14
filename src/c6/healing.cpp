@@ -756,19 +756,6 @@ namespace c6::combat {
 // Linux XP2 RVA 0x237b8c0
 void OpponentIsWounded::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435180
-void OpponentIsWounded::Destruct() {
-    /* XP2 assembly
-    0x2435180: push   rbx
-    0x2435181: mov    rbx,rdi
-    0x2435184: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2435189: mov    rdi,rbx
-    0x243518c: pop    rbx
-    0x243518d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435180);
-}
-
 // XP2 pending 0x2514da0
 void OpponentIsWounded::Construct() {
     /* XP2 assembly
@@ -791,19 +778,6 @@ namespace c6::combat {
 // Linux XP2 RVA 0x2385e00
 void PlayerIsAttacking::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2435240
-void PlayerIsAttacking::Destruct() {
-    /* XP2 assembly
-    0x2435240: push   rbx
-    0x2435241: mov    rbx,rdi
-    0x2435244: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2435249: mov    rdi,rbx
-    0x243524c: pop    rbx
-    0x243524d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2435240);
-}
-
 // XP2 pending 0x252c540
 void PlayerIsAttacking::Construct() {
     /* XP2 assembly
@@ -825,19 +799,6 @@ namespace c6::combat {
 
 // Linux XP2 RVA 0x23961c0
 void UnitDamageMinimum::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24355b0
-void UnitDamageMinimum::Destruct() {
-    /* XP2 assembly
-    0x24355b0: push   rbx
-    0x24355b1: mov    rbx,rdi
-    0x24355b4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x24355b9: mov    rdi,rbx
-    0x24355bc: pop    rbx
-    0x24355bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x24355b0);
-}
 
 // XP2 pending 0x2555ca0
 void UnitDamageMinimum::Construct() {

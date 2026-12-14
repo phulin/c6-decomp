@@ -35,6 +35,8 @@ protected:
     ContinentQueries& data_;
 };
 
+// Linux XP2 RVA 0x23bc8c0
+// Linux XP2 RVA 0x23bc920
 class PlayerHasCityOnEmergencyPlotContinent final : public ContinentRequirement {
 public:
     // Linux XP2 RVA 0x25c27a0
@@ -47,11 +49,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bc8c0
-    // XP2 declaration 0x23bc920
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b7fe0
+// Linux XP2 RVA 0x23b8040
 class PlayerAttackedContinent final : public ContinentRequirement {
 public:
     // Linux XP2 RVA 0x25bb390
@@ -64,11 +65,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b7fe0
-    // XP2 declaration 0x23b8040
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c25b0
+// Linux XP2 RVA 0x23c2610
 class PlayerPeacefulOnContinent final : public ContinentRequirement {
 public:
     // Linux XP2 RVA 0x25cf910
@@ -81,11 +81,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c25b0
-    // XP2 declaration 0x23c2610
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b87f0
+// Linux XP2 RVA 0x23b88c0
 class PlayerCoastalCities final : public ContinentRequirement {
 public:
     // Linux XP2 RVA 0x25bc3e0
@@ -102,11 +101,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b87f0
-    // XP2 declaration 0x23b88c0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c1220
+// Linux XP2 RVA 0x23c12f0
 class PlayerMountainCities final : public ContinentRequirement {
 public:
     // Linux XP2 RVA 0x25cd7b0
@@ -124,11 +122,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c1220
-    // XP2 declaration 0x23c12f0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c20d0
+// Linux XP2 RVA 0x23c21a0
 class PlayerOnNonHomeContinent final : public ContinentRequirement {
 public:
     // Linux XP2 RVA 0x25cf0b0
@@ -143,11 +140,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c20d0
-    // XP2 declaration 0x23c21a0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c3130
+// Linux XP2 RVA 0x23c3200
 class PlayerSharesHomeContinent final : public ContinentRequirement {
 public:
     // Linux XP2 RVA 0x25d1160
@@ -162,9 +158,6 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c3130
-    // XP2 declaration 0x23c3200
-    void Destruct();
 };
 
 } // namespace c6::requirements

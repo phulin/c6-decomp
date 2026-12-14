@@ -131,6 +131,36 @@ void lifetime() {
     check(distinct != created && distinct->GetInstanceId() == 3, "subject caches are separate");
 }
 
+void shutdown() {
+    std::weak_ptr<const req::Definition> definition;
+    std::weak_ptr<const req::SetDefinition> set_definition;
+    std::weak_ptr<req::SimpleRequirement> temporary;
+    std::weak_ptr<int> factory;
+    {
+        Fixture f;
+        definition = f.leaf;
+        set_definition = f.set;
+        auto token = std::make_shared<int>(42);
+        factory = token;
+        f.system.leaf_types[8].create = [token] { return std::make_shared<Probe>(); };
+        f.system.RequirementLibrary::Initialize();
+        check(f.system.GetRequirementFactoryByType(8), "library initialization preserves registry");
+        auto set = f.system.GetRequirementSet(f.owner, f.subject, "condition");
+        set.reset();
+        auto leaf = f.system.GetRequirement(f.owner, f.subject, "eligible");
+        temporary = leaf;
+        f.system.AddTemporaryRequirement(leaf);
+        leaf.reset();
+        f.leaf.reset();
+        f.set.reset();
+        token.reset();
+        check(!factory.expired() && !temporary.expired() && !definition.expired() &&
+              !set_definition.expired(), "system owns factories, temporary requirements and definitions");
+    }
+    check(factory.expired() && temporary.expired() && definition.expired() && set_definition.expired(),
+          "system shutdown releases registry and temporary owners");
+}
+
 void activation() {
     Fixture f;
     auto definition = std::make_shared<SimpleModifierDefinition>();
@@ -165,11 +195,10 @@ int main() {
         definitions();
         lookup();
         lifetime();
+        shutdown();
         activation();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
     }
 }
-
-// XP2 test 0x2337dd0 RequirementSystem::~RequirementSystem

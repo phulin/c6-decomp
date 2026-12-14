@@ -48,6 +48,8 @@ protected:
     requirements::Unsubscribe first_, second_, third_;
 };
 
+// Linux XP2 RVA 0x23b1360
+// Linux XP2 RVA 0x23b1410
 class CityHasGovernor final : public GovernorRequirement {
 public:
     // Linux XP2 RVA 0x25a8530
@@ -62,11 +64,10 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b1360
-    // XP2 declaration 0x23b1410
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b18e0
+// Linux XP2 RVA 0x23b1990
 class CityHasGovernorWithXTitles final : public GovernorRequirement {
 public:
     // Linux XP2 RVA 0x25a8fa0
@@ -84,11 +85,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b18e0
-    // XP2 declaration 0x23b1990
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b2190
+// Linux XP2 RVA 0x23b2210
 class CityHasSpecificGovernorPromotion final : public GovernorRequirement {
 public:
     // Linux XP2 RVA 0x25aa220
@@ -104,9 +104,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b2190
-    // XP2 declaration 0x23b2210
-    void Destruct();
 };
 
 } // namespace c6::governors

@@ -18,9 +18,7 @@ private:
     // XP2 declaration 0x2384820
     virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
 public:
-    // XP2 declaration 0x23849e0
-    // XP2 declaration 0x2384a60
-    virtual ~PlayerHasMostWMDCityHits();
+    ~PlayerHasMostWMDCityHits() override;
 private:
     // XP2 declaration 0x2384a80
     virtual GameEffects::RequirementState Test();

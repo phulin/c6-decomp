@@ -36,6 +36,8 @@ protected:
     VictorySignals& events_;
 };
 
+// Linux XP2 RVA 0x2395c60
+// Linux XP2 RVA 0x2395cc0
 class TouristsExceedStaycationers final : public VictoryRequirement {
 public:
     // Linux XP2 RVA 0x2554c80
@@ -50,11 +52,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2395c60
-    // XP2 declaration 0x2395cc0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23f3600
+// Linux XP2 RVA 0x23f3660
 class PlayerHasScienceVP final : public VictoryRequirement {
 public:
     // Linux XP2 RVA 0x2631c80
@@ -73,11 +74,10 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23f3440
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    // XP2 declaration 0x23f3600
-    // XP2 declaration 0x23f3660
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23bde00
+// Linux XP2 RVA 0x23bde60
 class PlayerHasHighestRankInAnyVictory final : public VictoryRequirement {
 public:
     // Linux XP2 RVA 0x25c64b0
@@ -89,11 +89,10 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bde00
-    // XP2 declaration 0x23bde60
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2385f10
+// Linux XP2 RVA 0x2385f70
 class PlayerIsCloseToVictory final : public VictoryRequirement {
 public:
     // Linux XP2 RVA 0x252d500
@@ -104,9 +103,6 @@ public:
     void OnTurnStart(const PlayerView*);
 
 public:
-    // XP2 declaration 0x2385f10
-    // XP2 declaration 0x2385f70
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 

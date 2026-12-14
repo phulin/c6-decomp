@@ -12,6 +12,8 @@ class GameTurnAtLeast : public SimpleRequirement {
 public:
     // Linux XP2 RVA 0x250fdd0
     explicit GameTurnAtLeast(GameConditions& data) : data_(&data) {}
+    // Linux XP2 RVA 0x237a680
+    // Linux XP2 RVA 0x237a6e0
     ~GameTurnAtLeast() override { if (m_OnGameTurnIncrementedEventHandle) m_OnGameTurnIncrementedEventHandle(); }
     // Linux XP2 RVA 0x237a3c0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_GAME_TURN_ATLEAST"; }
@@ -29,9 +31,6 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x237a3e0
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    // XP2 declaration 0x237a680
-    // XP2 declaration 0x237a6e0
-    void Destruct();
 };
 
 } // namespace c6::requirements

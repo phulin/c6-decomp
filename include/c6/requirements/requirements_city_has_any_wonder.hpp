@@ -30,9 +30,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2375180
-    // XP2 declaration 0x2375200
-    void Destruct();
 };
 
 } // namespace c6::requirements

@@ -6,6 +6,7 @@
 
 namespace c6::requirements {
 
+// Linux XP2 RVA 0x2435360
 class PlayerTypeMatches : public ConstRequirement {
 public:
     explicit PlayerTypeMatches(PlayerQueries queries) : queries_(std::move(queries)) {}
@@ -16,8 +17,6 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2435360
-    void Destruct();
     // XP2 declaration 0x2538220
     static void Construct();
 };

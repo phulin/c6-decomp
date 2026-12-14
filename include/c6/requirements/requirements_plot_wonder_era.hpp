@@ -6,6 +6,8 @@
 
 namespace c6::requirements {
 
+// Linux XP2 RVA 0x2390b10
+// Linux XP2 RVA 0x2390bc0
 class PlotWonderEra : public PlotLeaf {
 public:
     // Linux XP2 RVA 0x254de30
@@ -23,9 +25,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2390b10
-    // XP2 declaration 0x2390bc0
-    void Destruct();
 };
 
 } // namespace c6::requirements

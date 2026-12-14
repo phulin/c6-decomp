@@ -31,6 +31,8 @@ protected:
     EnvoyQueries& envoys_;
 };
 
+// Linux XP2 RVA 0x23bd3c0
+// Linux XP2 RVA 0x23bd420
 class PlayerHasGivenInfluenceTokens final : public EnvoyRequirement {
 public:
     // Linux XP2 RVA 0x25c49e0
@@ -45,11 +47,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bd3c0
-    // XP2 declaration 0x23bd420
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c0870
+// Linux XP2 RVA 0x23c0940
 class PlayerIsSuzerain final : public EnvoyRequirement {
 public:
     // Linux XP2 RVA 0x25cc710
@@ -63,11 +64,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c0870
-    // XP2 declaration 0x23c0940
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23f3d20
+// Linux XP2 RVA 0x23f3d80
 class PlayerIsSuzerainBonusEnabled final : public EnvoyRequirement {
 public:
     // Linux XP2 RVA 0x26334a0
@@ -80,11 +80,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23f3d20
-    // XP2 declaration 0x23f3d80
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c0c90
+// Linux XP2 RVA 0x23c0d00
 class PlayerIsSuzerainXType final : public EnvoyRequirement {
 public:
     // Linux XP2 RVA 0x25ccf70
@@ -99,9 +98,6 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c0c90
-    // XP2 declaration 0x23c0d00
-    void Destruct();
 };
 
 struct WarCountBounds {
@@ -109,6 +105,8 @@ struct WarCountBounds {
     bool no_lower = false, no_upper = false;
 };
 
+// Linux XP2 RVA 0x237c560
+// Linux XP2 RVA 0x237c5c0
 class PlayerCityStateProtector final : public EnvoyRequirement {
 public:
     // Linux XP2 RVA 0x2517d20
@@ -123,11 +121,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x237c560
-    // XP2 declaration 0x237c5c0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b8d70
+// Linux XP2 RVA 0x23b8dd0
 class PlayerCompetingMinors final : public EnvoyRequirement {
 public:
     // Linux XP2 RVA 0x25bcc40
@@ -142,11 +139,10 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b8d70
-    // XP2 declaration 0x23b8dd0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c17d0
+// Linux XP2 RVA 0x23c1830
 class PlayerNotCompetingMinors final : public EnvoyRequirement {
 public:
     // Linux XP2 RVA 0x25ce010
@@ -159,11 +155,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c17d0
-    // XP2 declaration 0x23c1830
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b9150
+// Linux XP2 RVA 0x23b9200
 class PlayerConqueringAllyingMinors final : public EnvoyRequirement {
 public:
     // Linux XP2 RVA 0x25bd460
@@ -178,11 +173,10 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b9150
-    // XP2 declaration 0x23b9200
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c1bb0
+// Linux XP2 RVA 0x23c1c60
 class PlayerNotInvolvedMinors final : public EnvoyRequirement {
 public:
     // Linux XP2 RVA 0x25ce840
@@ -197,9 +191,6 @@ public:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c1bb0
-    // XP2 declaration 0x23c1c60
-    void Destruct();
 };
 
 } // namespace c6::requirements

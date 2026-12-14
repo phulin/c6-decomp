@@ -183,35 +183,18 @@ int main() {
     }
 }
 
-// XP2 test 0x2436fb0 CombatAttackerIsEmergencyMember::~CombatAttackerIsEmergencyMember
 // XP2 test 0x25aee10 CombatAttackerIsEmergencyMember::CombatAttackerIsEmergencyMember
 
-// XP2 test 0x2438d20 CombatAttackerIsEmergencyMemberWithScore::~CombatAttackerIsEmergencyMemberWithScore
 // XP2 test 0x262d4d0 CombatAttackerIsEmergencyMemberWithScore::CombatAttackerIsEmergencyMemberWithScore
 
-// XP2 test 0x2436ff0 CombatDefenderIsEmergencyMember::~CombatDefenderIsEmergencyMember
 // XP2 test 0x25afdd0 CombatDefenderIsEmergencyMember::CombatDefenderIsEmergencyMember
 
-// XP2 test 0x2438d40 CombatDefenderIsEmergencyMemberWithScore::~CombatDefenderIsEmergencyMemberWithScore
 // XP2 test 0x262dcb0 CombatDefenderIsEmergencyMemberWithScore::CombatDefenderIsEmergencyMemberWithScore
 
-// XP2 test 0x23b78c0 PlayerAtWarWithEmergencyPlayer::~PlayerAtWarWithEmergencyPlayer
-// XP2 test 0x23b7920 PlayerAtWarWithEmergencyPlayer::~PlayerAtWarWithEmergencyPlayer
-
-// XP2 test 0x2438d60 PlayerGotFirstPlaceInEmergency::~PlayerGotFirstPlaceInEmergency
 // XP2 test 0x262fcc0 PlayerGotFirstPlaceInEmergency::PlayerGotFirstPlaceInEmergency
 
-// XP2 test 0x2438d80 PlayerGotHighTierScoreInEmergency::~PlayerGotHighTierScoreInEmergency
 // XP2 test 0x26304a0 PlayerGotHighTierScoreInEmergency::PlayerGotHighTierScoreInEmergency
 
-// XP2 test 0x2438da0 PlayerGotLowTierScoreInEmergency::~PlayerGotLowTierScoreInEmergency
 // XP2 test 0x2630c80 PlayerGotLowTierScoreInEmergency::PlayerGotLowTierScoreInEmergency
 
-// XP2 test 0x23bcfc0 PlayerHasEnvoyWithEmergencyPlayer::~PlayerHasEnvoyWithEmergencyPlayer
-// XP2 test 0x23bd020 PlayerHasEnvoyWithEmergencyPlayer::~PlayerHasEnvoyWithEmergencyPlayer
-
-// XP2 test 0x23f38a0 PlayerInJointEmergency::~PlayerInJointEmergency
-// XP2 test 0x23f3920 PlayerInJointEmergency::~PlayerInJointEmergency
-
-// XP2 test 0x2438dc0 PlayerIsEmergencyMemberWithScore::~PlayerIsEmergencyMemberWithScore
 // XP2 test 0x2632cc0 PlayerIsEmergencyMemberWithScore::PlayerIsEmergencyMemberWithScore

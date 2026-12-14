@@ -103,8 +103,6 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2393520
-    void Destruct();
 };
 
 class TeamDominationVictory final : public requirements::SimpleRequirement {
@@ -126,8 +124,6 @@ private:
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c95d0
-    void Destruct();
 };
 
 } // namespace c6::victory

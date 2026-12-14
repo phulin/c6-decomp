@@ -55,6 +55,8 @@ protected:
     DiplomaticConditions& data_;
 };
 
+// Linux XP2 RVA 0x237c980
+// Linux XP2 RVA 0x237c9e0
 class PlayerCivilized final : public DiplomaticRequirement {
 public:
     // Linux XP2 RVA 0x2518530
@@ -69,11 +71,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x237c980
-    // XP2 declaration 0x237c9e0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2386a10
+// Linux XP2 RVA 0x2386a70
 class PlayerIsNotWarmonger final : public DiplomaticRequirement {
 public:
     // Linux XP2 RVA 0x252fd00
@@ -85,11 +86,10 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2386a10
-    // XP2 declaration 0x2386a70
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23b5ca0
+// Linux XP2 RVA 0x23b5d00
 class NearCultureBorder final : public DiplomaticRequirement {
 public:
     // Linux XP2 RVA 0x25b4f50
@@ -103,11 +103,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23b5ca0
-    // XP2 declaration 0x23b5d00
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23bf800
+// Linux XP2 RVA 0x23bf860
 class PlayerIsSameReligion final : public DiplomaticRequirement {
 public:
     // Linux XP2 RVA 0x25ca610
@@ -120,11 +119,10 @@ public:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23bf800
-    // XP2 declaration 0x23bf860
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23c0240
+// Linux XP2 RVA 0x23c03b0
 class PlayerIsSharingInfo final : public DiplomaticRequirement {
 public:
     // Linux XP2 RVA 0x25cbe10
@@ -138,9 +136,6 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23c0240
-    // XP2 declaration 0x23c03b0
-    void Destruct();
 };
 
 } // namespace c6::requirements

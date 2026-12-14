@@ -18,9 +18,7 @@ private:
     // XP2 declaration 0x23aff20
     void OnSecretSocietyChanged(GameCore::PlayerTypes player, GameCore::SecretSocietyTypes eSecretSociety);
 public:
-    // XP2 declaration 0x23aff70
-    // XP2 declaration 0x23afff0
-    virtual ~AllianceSharesSecretSociety();
+    ~AllianceSharesSecretSociety() override;
     // XP2 declaration 0x25a5810
     AllianceSharesSecretSociety();
 private:

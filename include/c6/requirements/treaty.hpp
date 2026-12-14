@@ -31,6 +31,8 @@ protected:
     bool Matches(const Object&, const PlayerView*) const;
 };
 
+// Linux XP2 RVA 0x2373f10
+// Linux XP2 RVA 0x2373f70
 struct Ally final : TreatyRequirement {
     // Linux XP2 RVA 0x24fc750
     explicit Ally(TreatySignals& events) : TreatyRequirement(events) {}
@@ -40,12 +42,11 @@ struct Ally final : TreatyRequirement {
     void OnPlayerTurnStart(const PlayerView* player);
 
 public:
-    // XP2 declaration 0x2373f10
-    // XP2 declaration 0x2373f70
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
+// Linux XP2 RVA 0x2378520
+// Linux XP2 RVA 0x23785a0
 struct DeclaredFriend final : TreatyRequirement {
     // Linux XP2 RVA 0x25092d0
     explicit DeclaredFriend(TreatySignals& events) : TreatyRequirement(events) {}
@@ -57,11 +58,10 @@ struct DeclaredFriend final : TreatyRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2378520
-    // XP2 declaration 0x23785a0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2378860
+// Linux XP2 RVA 0x23788e0
 struct DefensivePact final : TreatyRequirement {
     // Linux XP2 RVA 0x2509b00
     explicit DefensivePact(TreatySignals& events) : TreatyRequirement(events) {}
@@ -72,11 +72,10 @@ struct DefensivePact final : TreatyRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2378860
-    // XP2 declaration 0x23788e0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2378b80
+// Linux XP2 RVA 0x2378c00
 struct Delegation final : TreatyRequirement {
     // Linux XP2 RVA 0x250a330
     explicit Delegation(TreatySignals& events) : TreatyRequirement(events) {}
@@ -87,11 +86,10 @@ struct Delegation final : TreatyRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2378b80
-    // XP2 declaration 0x2378c00
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2378e20
+// Linux XP2 RVA 0x2378e80
 struct DemandReceived final : TreatyRequirement {
     // Linux XP2 RVA 0x250ab50
     explicit DemandReceived(TreatySignals& events) : TreatyRequirement(events) {}
@@ -102,11 +100,10 @@ struct DemandReceived final : TreatyRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2378e20
-    // XP2 declaration 0x2378e80
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2379160
+// Linux XP2 RVA 0x23791e0
 struct Denounced final : TreatyRequirement {
     // Linux XP2 RVA 0x250b370
     explicit Denounced(TreatySignals& events) : TreatyRequirement(events) {}
@@ -118,11 +115,10 @@ struct Denounced final : TreatyRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2379160
-    // XP2 declaration 0x23791e0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2379400
+// Linux XP2 RVA 0x2379460
 struct DenouncedFriend final : TreatyRequirement {
     // Linux XP2 RVA 0x250bb90
     explicit DenouncedFriend(TreatySignals& events) : TreatyRequirement(events) {}
@@ -133,11 +129,10 @@ struct DenouncedFriend final : TreatyRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2379400
-    // XP2 declaration 0x2379460
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x2379aa0
+// Linux XP2 RVA 0x2379b00
 struct EspionageIntrusionDetected final : TreatyRequirement {
     // Linux XP2 RVA 0x250d3a0
     explicit EspionageIntrusionDetected(TreatySignals& events) : TreatyRequirement(events) {}
@@ -148,11 +143,10 @@ struct EspionageIntrusionDetected final : TreatyRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2379aa0
-    // XP2 declaration 0x2379b00
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x237ab90
+// Linux XP2 RVA 0x237abf0
 struct HadFriendlyMeeting final : TreatyRequirement {
     // Linux XP2 RVA 0x25115d0
     explicit HadFriendlyMeeting(TreatySignals& events) : TreatyRequirement(events) {}
@@ -163,11 +157,10 @@ struct HadFriendlyMeeting final : TreatyRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x237ab90
-    // XP2 declaration 0x237abf0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x237b100
+// Linux XP2 RVA 0x237b1b0
 struct OpenBorders final : TreatyRequirement {
     // Linux XP2 RVA 0x25125d0
     explicit OpenBorders(TreatySignals& events) : TreatyRequirement(events) {}
@@ -182,11 +175,10 @@ private:
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x237b100
-    // XP2 declaration 0x237b1b0
-    void Destruct();
 };
 
+// Linux XP2 RVA 0x23915e0
+// Linux XP2 RVA 0x2391660
 struct ResidentEmbassy final : TreatyRequirement {
     // Linux XP2 RVA 0x254f6d0
     explicit ResidentEmbassy(TreatySignals& events) : TreatyRequirement(events) {}
@@ -197,9 +189,6 @@ struct ResidentEmbassy final : TreatyRequirement {
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23915e0
-    // XP2 declaration 0x2391660
-    void Destruct();
 };
 
 } // namespace c6::requirements

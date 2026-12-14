@@ -345,11 +345,8 @@ int main() {
 // XP2 test 0x2434630 GrantHealAfterAction::~GrantHealAfterAction
 // XP2 test 0x24e8c50 GrantHealAfterAction::GrantHealAfterAction
 
-// XP2 test 0x2435180 OpponentIsWounded::~OpponentIsWounded
 // XP2 test 0x2514da0 OpponentIsWounded::OpponentIsWounded
 
-// XP2 test 0x2435240 PlayerIsAttacking::~PlayerIsAttacking
 // XP2 test 0x252c540 PlayerIsAttacking::PlayerIsAttacking
 
-// XP2 test 0x24355b0 UnitDamageMinimum::~UnitDamageMinimum
 // XP2 test 0x2555ca0 UnitDamageMinimum::UnitDamageMinimum

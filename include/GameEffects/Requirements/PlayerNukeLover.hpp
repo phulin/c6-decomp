@@ -14,9 +14,7 @@ private:
     // XP2 declaration 0x23882b0
     virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
 public:
-    // XP2 declaration 0x23884c0
-    // XP2 declaration 0x2388520
-    virtual ~PlayerNukeLover();
+    ~PlayerNukeLover() override;
 private:
     // XP2 declaration 0x2388540
     virtual GameEffects::RequirementState Test();

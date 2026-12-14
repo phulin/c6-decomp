@@ -71,44 +71,4 @@ void GameTurnAtLeast::PushTextArguments(GameEffects::LocalizedString & str) cons
     ::xp2::unimplemented(0x237a3e0);
 }
 
-// XP2 pending 0x237a680
-// XP2 pending 0x237a6e0
-void GameTurnAtLeast::Destruct() {
-    /* XP2 assembly
-    0x237a680: push   r15
-    0x237a682: push   r14
-    0x237a684: push   rbx
-    0x237a685: mov    rbx,rdi
-    0x237a688: mov    rax,QWORD PTR [rip+0x178b569]        # 3b05bf8 <vtable for GameEffects::Requirements::GameTurnAtLeast+0xda5c8>
-    0x237a68f: add    rax,0x10
-    0x237a693: mov    QWORD PTR [rbx],rax
-    0x237a696: lea    r14,[rbx+0x88]
-    0x237a69d: mov    rdi,r14
-    0x237a6a0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x237a6a5: mov    rdi,r14
-    0x237a6a8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x237a6ad: mov    rdi,rbx
-    0x237a6b0: pop    rbx
-    0x237a6b1: pop    r14
-    0x237a6b3: pop    r15
-    0x237a6b5: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x237a6ba: mov    r15,rax
-    0x237a6bd: mov    rdi,r14
-    0x237a6c0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x237a6c5: mov    rdi,rbx
-    0x237a6c8: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x237a6cd: mov    rdi,r15
-    0x237a6d0: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x237a6e0: push   rbx
-    0x237a6e1: mov    rbx,rdi
-    0x237a6e4: call   1e9d130 <GameEffects::Requirements::GameTurnAtLeast::~GameTurnAtLeast()@plt>
-    0x237a6e9: mov    rdi,rbx
-    0x237a6ec: pop    rbx
-    0x237a6ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x237a680);
-}
-
 } // namespace c6::requirements
