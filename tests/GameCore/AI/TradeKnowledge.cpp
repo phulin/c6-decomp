@@ -19,6 +19,8 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
+#include "Serialization/TradeGraphStream.hpp"
+#include <sstream>
 #include <stdexcept>
 
 namespace Simulation::Test {
@@ -178,6 +180,10 @@ void CheckTradeOrders(ConstructionFixture& world, GameCore::Trade::Manager& rout
     if (railRequests != 1 || events.order != std::vector{1, 2, 3} || requested() != PlotCoord{5, 7} || city.currentRoutes() ||
         !unit.HasProcessedTurn() || view.controller || owner.GetDiplomaticAI().WantsToBefriend(GameCore::PlayerTypes{1}))
         throw std::runtime_error("ranked trade order");
+    const std::array<std::uint32_t, 3> yieldHashes{101, 102, 103};
+    std::stringstream beforeStart;
+    Serialization::OStream before{beforeStart, world.defs, yieldHashes};
+    before << city;
     routes.effects.started = [&](const auto&) {
         if (city.currentRoutes() != 1) throw std::runtime_error("trade start callback order");
         events.order.push_back(4);
@@ -202,6 +208,38 @@ void CheckTradeOrders(ConstructionFixture& world, GameCore::Trade::Manager& rout
         throw std::runtime_error("trade recruiter stable filter");
     pool = {&ordinary, &unit};
     if (recruit.ChooseUnitsFrom(pool) || !pool.empty()) throw std::runtime_error("empty trade offer");
+    // The city and graph have independent archive payloads. Loading an edge
+    // must neither replay a start signal nor replace the saved city count.
+    auto& build = world.city.EditCityBuildAI();
+    auto* edge = routes.graph.EditEdge(from, foreign);
+    auto header = edge->GetAutoArchive().getHeader();
+    std::stringstream payload;
+    Serialization::OStream output{payload, world.defs, yieldHashes};
+    output << city;
+    const auto field = payload.str();
+    if (field.size() != 62 || field[0] != 3 || field[12] != 1 || field[16] || field[20] != 2 ||
+        field[24] != 1 || field[41] != 1 || field[58])
+        throw std::runtime_error("city trade archive field order");
+    edge->Write(output);
+    if (!routes.DestroyEdge(header) || city.currentRoutes() != 1 || routes.HasOutgoingRoute(from, foreign))
+        throw std::runtime_error("graph archive destruction changed city trade count");
+    Serialization::IStream initial{beforeStart, world.defs, yieldHashes, &roster.player.world};
+    build.loadTradeArchive(initial);
+    if (city.currentRoutes()) throw std::runtime_error("city trade count overwrite");
+    Serialization::IStream input{payload, world.defs, yieldHashes, &roster.player.world};
+    build.loadTradeArchive(input);
+    build.BindCity(world.city);
+    if (city.currentRoutes() != 1 || payload.tellg() != std::streampos(field.size()))
+        throw std::runtime_error("city trade archive restore before route");
+    payload.seekg(4, std::ios::cur); // Edge archive fields follow its stream version.
+    if (!routes.CreateEdge(header, input) || !routes.HasOutgoingRoute(from, foreign, unit.trade.key) ||
+        !routes.graph.Validate() || city.currentRoutes() != 1 || events.order != std::vector{1})
+        throw std::runtime_error("trade archive reattachment or actor");
+    build.BindCity(world.city);
+    std::ostringstream restored;
+    Serialization::OStream loaded{restored, world.defs, yieldHashes};
+    loaded << city;
+    if (restored.str() != field) throw std::runtime_error("trade paths or count changed across rebind");
     routes.effects.ended = [&](const auto&, bool completed) {
         if (city.currentRoutes() || !completed) throw std::runtime_error("trade expiry callback order");
     };
@@ -356,6 +394,11 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     refresh();
     if (paths.HasTradePathTo(blocked) || !paths.HasTradePathTo(reachable) || paths.HasTradePathTo(deferred))
         throw std::runtime_error("warm trade path budget");
+    std::stringstream pending;
+    Serialization::OStream failedOut{pending, world.defs, {}};
+    failedOut << paths;
+    Serialization::IStream failedIn{pending, world.defs, {}, &player.roster->player.world};
+    build.loadTradeArchive(failedIn);
     barrier.impassable = false;
     refresh();
     if (paths.HasTradePathTo(blocked) || !paths.HasTradePathTo(deferred))

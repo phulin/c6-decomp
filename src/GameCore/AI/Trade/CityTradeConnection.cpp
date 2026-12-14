@@ -1,4 +1,5 @@
 #include "GameCore/AI/Trade/CityTradeConnection.hpp"
+#include "Serialization/MessageStream.hpp"
 
 namespace GameCore::AI::Trade {
 
@@ -12,21 +13,8 @@ CityTradeConnection::CityTradeConnection(GameCore::AI::Trade::CityTradeConnectio
 CityTradeConnection::CityTradeConnection(const GameCore::Player::CityID& id)
     : TradeCity(id), RailConnection(false), RailValue{} {}
 
-// XP2 pending 0x21b7210
-CityTradeConnection::CityTradeConnection() {
-    /* XP2 assembly
-    0x21b7210: push   rbx
-    0x21b7211: mov    rbx,rdi
-    0x21b7214: call   1e63ec0 <GameCore::Player::CityID::CityID()@plt>
-    0x21b7219: mov    BYTE PTR [rbx+0x8],0x0
-    0x21b721d: add    rbx,0xc
-    0x21b7221: xor    esi,esi
-    0x21b7223: mov    rdi,rbx
-    0x21b7226: pop    rbx
-    0x21b7227: jmp    1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    */
-    xp2::unimplemented(0x21b7210);
-}
+// Linux XP2 RVA 0x21b7210
+CityTradeConnection::CityTradeConnection() : TradeCity(), RailConnection(false), RailValue(0) {}
 
 // XP2 pending 0x21b7230
 GameCore::AI::Trade::CityTradeConnection & CityTradeConnection::operator=(GameCore::AI::Trade::CityTradeConnection &&) {
@@ -53,3 +41,28 @@ GameCore::AI::Trade::CityTradeConnection & CityTradeConnection::operator=(GameCo
 }
 
 } // namespace GameCore::AI::Trade
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x21b4580
+OStream& operator<<(OStream& out, const GameCore::AI::Trade::CityTradeConnection& connection) {
+    using Simulation::MessageStream::Write;
+    Write(out.bytes, 1);
+    Write(out.bytes, connection.TradeCity);
+    Write(out.bytes, connection.RailConnection);
+    Write(out.bytes, connection.RailValue.raw);
+    return out;
+}
+
+// Linux XP2 RVA 0x21b45d0
+IStream& operator>>(IStream& in, GameCore::AI::Trade::CityTradeConnection& connection) {
+    using Simulation::MessageStream::Read;
+    int version;
+    Read(in.bytes, version);
+    Read(in.bytes, connection.TradeCity);
+    Read(in.bytes, connection.RailConnection);
+    Read(in.bytes, connection.RailValue.raw);
+    return in;
+}
+
+} // namespace Serialization

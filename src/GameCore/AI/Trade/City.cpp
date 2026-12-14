@@ -1,4 +1,5 @@
 #include "GameCore/AI/Trade/City.hpp"
+#include "Serialization/MessageStream.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -191,3 +192,46 @@ void City::EndTradeRouteFrom(const GameCore::Player::Instance*, const GameCore::
 }
 
 } // namespace GameCore::AI::Trade
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x21b4620
+OStream& operator<<(OStream& out, const GameCore::AI::Trade::City& trade) {
+    using Simulation::MessageStream::Write;
+    if (!trade.m_city) throw std::logic_error("unbound city trade archive");
+    Write(out.bytes, 3);
+    Write(out.bytes, trade.m_city->GetComponentID());
+    Write(out.bytes, trade.m_curTradeRoutes);
+    Write(out.bytes, trade.m_curTradeUnits);
+    Write(out.bytes, trade.m_tradeConnectedCities.size());
+    for (const auto& connection : trade.m_tradeConnectedCities) out << connection;
+    Write(out.bytes, trade.m_knownFailedConnections.size());
+    for (const auto& id : trade.m_knownFailedConnections) Write(out.bytes, id);
+    return out;
+}
+
+// Linux XP2 RVA 0x21b46a0
+IStream& operator>>(IStream& in, GameCore::AI::Trade::City& trade) {
+    using Simulation::MessageStream::Read;
+    if (!in.cities) throw std::logic_error("missing city roster for trade archive");
+    int version;
+    Read(in.bytes, version);
+    if (version != 3) throw std::runtime_error("unsupported AI city trade version");
+    GameCore::Player::CityID id;
+    Read(in.bytes, id);
+    trade.m_city = id.IsValid() ? in.cities->Find({id.GetOwner(), id.GetID()}) : nullptr;
+    Read(in.bytes, trade.m_curTradeRoutes);
+    Read(in.bytes, trade.m_curTradeUnits);
+    unsigned count;
+    trade.m_tradeConnectedCities.clear();
+    Read(in.bytes, count);
+    trade.m_tradeConnectedCities.reserve(count);
+    for (unsigned i = 0; i < count; ++i) in >> trade.m_tradeConnectedCities.emplace_back();
+    trade.m_knownFailedConnections.clear();
+    Read(in.bytes, count);
+    trade.m_knownFailedConnections.reserve(count);
+    for (unsigned i = 0; i < count; ++i) Read(in.bytes, trade.m_knownFailedConnections.emplace_back());
+    return in;
+}
+
+} // namespace Serialization

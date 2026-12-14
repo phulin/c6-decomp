@@ -34,6 +34,8 @@ public:
     void StartTradeRouteFrom(const GameCore::Player::CityID & origin, const GameCore::Player::CityID & destination);
     void EndTradeRouteFrom(const GameCore::Player::Instance * fromPlyr, const GameCore::Player::Instance * toPlyr, GameCore::Player::CityID cityID);
 private:
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const City&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, City&);
     static const int PATH_CHECKS_PER_TURN = 2;
     GameCore::City::Instance * m_city;  // 0x0
     int m_curTradeRoutes;  // 0x8

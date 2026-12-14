@@ -306,6 +306,8 @@ public:
     Simulation::AICities::Int food = 0;
 
     void BindCity(GameCore::City::Instance&, bool restoring = true);
+    // The archive field reader at 0x1ff1370 loads the value without marking an edit.
+    void loadTradeArchive(Serialization::IStream& stream) { stream >> m_cityTrade.m_value; }
     void setThreatState(Control::ControlPriority level, bool attack) {
         m_cityThreat.edit() = level;
         m_underAttack.edit() = attack;
