@@ -2402,7 +2402,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     MovementOrders orders{f, a, rules, influence};
     auto& moving = a.operations.unit;
     auto& danger = cells.at(f.map.GetPlotIndex(origin));
-    const auto healTurn = [&](int damage, int influenceValue) {
+    const auto minorTurn = [&](int damage, int influenceValue) {
         player.roster->manager.SetProcessedTurn(id, false);
         moving.activity = ops::awake;
         moving.remaining_q8 = 512;
@@ -2412,13 +2412,31 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
         control.DoTurnActivate(true, f.gameplay);
         control.DoTurn(true, f.gameplay);
         check(unit.GetAiController() == UINT32_MAX && !f.gameplay.calls &&
-              unit.health.damage == damage && moving.remaining_q8 == 512 && unit.GetLocation() == origin,
-              "busy city-state healing queues orders without changing health, position, movement or RNG");
+              moving.remaining_q8 == 512 && unit.GetLocation() == origin,
+              "busy city-state orders leave position, movement and RNG unchanged");
+    };
+    const auto healTurn = [&](int damage, int influenceValue) {
+        minorTurn(damage, influenceValue);
+        check(unit.health.damage == damage, "ordering healing does not apply it immediately");
     };
     const auto available = [&] {
         return !unit.HasProcessedTurn() && tactical.remainingUnits() == GameCore::IdList{id} &&
                unit.operations.queue.empty();
     };
+    // Both Promotion and Heal apply. The promotion leaves movement and damage,
+    // so only removal from the turn list prevents a second order.
+    xp.Reset();
+    xp.ChangePromoteNoFinishMoves(1);
+    xp.can_promote = true;
+    minorTurn(60, 0);
+    check(xp.HasPromotion(0) && !xp.can_promote && unit.health.damage == 10 &&
+          unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.operations.queue.empty(),
+          "promotion takes precedence over healing even when moves remain");
+    healTurn(10, 0);
+    check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.operations.queue.size() == 1 &&
+          unit.operations.queue.front().runtime_id == orders.registry.GetHandlerIDFromHash(Fortify::fortify_hash),
+          "the same unit can fortify for its residual damage on the next turn");
+    a.operations.Clear();
     healTurn(0, 0);
     check(available(), "undamaged units remain available");
     moving.embarked = true;
@@ -2453,8 +2471,25 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
           unit.operations.queue.front().runtime_id == orders.registry.GetHandlerIDFromHash(ops::move_to_hash) &&
           !unit.operations.queue.front().flags && unit.operations.queue.front().parameters->target == f.city.GetLocation(),
           "failed naval placement issues an unflagged move to the first of two tied cities");
-    a.operations.Clear();
     cities.erase(43);
+    f.grants.plot = [destination](const auto&, const auto& tile) {
+        return Initialization::PlacementPlot{.impassable = tile.location != destination, .revealed = true, .water = true};
+    };
+    auto alternate = f.city.GetLocation();
+    check(f.grants.IsValidLocation(unit, alternate, 0x10, &alternate, INT32_MAX) == 2 && alternate == destination,
+          "one revealed alternate naval placement");
+    healTurn(20, 0);
+    check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.operations.queue.empty(),
+          "alternate naval placement clears the previous move without ordering a move to the alternate");
+    f.plot.owner = 0;
+    healTurn(20, 0);
+    check(unit.operations.queue.size() == 1, "an owned plot supplies a pending skip");
+    f.plot.owner = -1;
+    auto city = cities.extract(42);
+    healTurn(20, 0);
+    check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.operations.queue.empty(),
+          "a ship with no home city submits the default request and clears its pending skip");
+    cities.insert(std::move(city));
     f.grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{}; };
     f.plot.owner = 0;
     moving.domain = 2;
