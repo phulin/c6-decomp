@@ -1,5 +1,7 @@
 #include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/AI/Homeland.hpp"
+#include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/Strategy.hpp"
 #include "GameCore/Definition/BoostHandler.hpp"
 #include "GameCore/Definition/BoostName.hpp"
@@ -6516,7 +6518,8 @@ struct StrategicLifetimeTest {
             CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
             CREATE TABLE AgendaTraits(AgendaType, TraitType);
             CREATE TABLE Difficulties(DifficultyType);
-            CREATE TABLE AllowedMoves(AllowedMoveType);
+            CREATE TABLE AllowedMoves(AllowedMoveType, Value, IsHomeland, IsTactical);
+            INSERT INTO AllowedMoves VALUES ('First Turn Settler',0,1,0);
             CREATE TABLE Buildings(BuildingType);
             CREATE TABLE Districts(DistrictType);
             CREATE TABLE AiBuildSpecializations(SpecializationType);
@@ -6531,7 +6534,9 @@ struct StrategicLifetimeTest {
             INSERT INTO PlotEvalConditions VALUES ('Nearest Enemy City'),('Nearest Friendly City'),('New Resources'),
                 ('Inner Ring Yield'),('Total Yield'),('Coastal'),('Fresh Water'),('Specific Resource'),
                 ('Specific Feature'),('Resource Class'),('Foreign Continent'),('Cultural Pressure');
-            INSERT INTO AiLists VALUES ('StandardSettlePlot','TRAIT_LEADER_MAJOR_CIV','PlotEvaluations',NULL,NULL,NULL);
+            INSERT INTO AiLists VALUES ('StandardSettlePlot','TRAIT_LEADER_MAJOR_CIV','PlotEvaluations',NULL,NULL,NULL),
+                ('Minor Civ Homeland','MINOR_CIV_DEFAULT_TRAIT','Homeland',NULL,NULL,NULL);
+            INSERT INTO AiFavoredItems VALUES ('Minor Civ Homeland','First Turn Settler',1,0,NULL,NULL);
             INSERT INTO AiFavoredItems VALUES
                 ('StandardSettlePlot','Inner Ring Yield',0,2,'YIELD_PRODUCTION',NULL),
                 ('StandardSettlePlot','Total Yield',0,2,'YIELD_PRODUCTION',NULL),
@@ -6544,6 +6549,11 @@ struct StrategicLifetimeTest {
         leader.SetLeaderType("LEADER_MINOR_CIV_GENEVA");
         defs.append(GetCivilizationDefinitions()).SetCivilizationType("CIVILIZATION_GENEVA");
         defs.append(GetTerrainDefinitions());
+        auto& move = defs.append(GetAllowedMoveDefinitions());
+        move.SetDatabaseRowId(1);
+        move.SetAllowedMoveType("First Turn Settler");
+        move.SetValue(0);
+        move.SetIsIsHomeland(true);
         for (auto name : {"Nearest Enemy City", "Nearest Friendly City", "New Resources", "Inner Ring Yield",
                           "Total Yield", "Coastal", "Fresh Water", "Specific Resource", "Specific Feature",
                           "Resource Class", "Foreign Continent", "Cultural Pressure"}) {
@@ -6619,7 +6629,7 @@ struct StrategicLifetimeTest {
               "activation joins occupied regions in slot order and stores zero even without major preferences");
 
         // Give the fixture an explicit list to exercise all scoring stages with a positive result.
-        check(!sqlite3_exec(raw, "UPDATE AiLists SET LeaderType='MINOR_CIV_DEFAULT_TRAIT'",
+        check(!sqlite3_exec(raw, "UPDATE AiLists SET LeaderType='MINOR_CIV_DEFAULT_TRAIT' WHERE ListType='StandardSettlePlot'",
                             nullptr, nullptr, nullptr), "assign test settlement weights");
         auto& planner = ai.GetCityPlanner();
         planner.Initialize(&player);
@@ -6671,6 +6681,14 @@ struct StrategicLifetimeTest {
         targets.EditKnowledgeBase().game = &f.game;
         player.external_targets = &targets;
         auto city = f.cities.players[0].cities.extract(first);
+        player.ai_control = &f.control;
+        if (!player.player_signals) player.player_signals = std::make_unique<Player::Signals>();
+        f.control.Initialize(&player);
+        Homeland homeland;
+        check(homeland.Initialize(&player) && homeland.priorities().end() - homeland.priorities().begin() == 1 &&
+              homeland.priorities().begin()->GetType() == global.indices.MOVE_FIRST_TURN_SETTLER &&
+              global.indices.MOVE_FIRST_TURN_SETTLER != MoveType{-1} && f.control.update.size() == 2,
+              "the city manager and inherited First Turn Settler share the live priority loop");
         danger[location] = 5;
         polls = 0;
         int passes = 0, activations = 0;
@@ -6688,6 +6706,11 @@ struct StrategicLifetimeTest {
         check(passes == 2 && polls == 1 && activations == 5 && !global.AreJobsRunning() &&
               !ai.victoryStrategy().m_isDone && !f.gameplay.calls && !f.map_random.calls,
               "nonempty strategy definitions preserve pending victory state without delaying activation");
+        f.control.DoTurn(true, f.gameplay);
+        check(f.control.IsDoneTurn() && jobs[0].IsReady() && ai.GetSettleScoreFor({18, 18}) == FixedPoint{27} &&
+              homeland.remainingUnits().empty() && !f.gameplay.calls && !f.map_random.calls,
+              "Homeland polls with joined sites and no live units or random draws");
+        homeland.Uninitialize();
         f.cities.players[0].cities.insert(std::move(city));
         player.external_targets = nullptr;
         f.roster.grants.unit_manager = nullptr;
