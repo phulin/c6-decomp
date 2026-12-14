@@ -1,3 +1,13 @@
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Definition/Feature_Remove.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameEffects/Effects/Player.hpp"
@@ -24,6 +34,152 @@ void Check(bool value, const char* label) {
     if (!value) {
         throw std::runtime_error(label);
     }
+}
+
+void CheckResourceValues() {
+    namespace rows = GameCore::Definitions;
+    using namespace GameCore::Definition;
+    using Q8 = FixedPointT<8>;
+    constexpr Q8 one{256}, rate{512};
+    GameCore::AI::ValueManager defs{types};
+    GameCore::Player::Instance minor;
+    minor.id = 4;
+    minor.era = 0;
+    Check(defs.GainResourceValue(minor, -1, 1, rate, 0, 100).raw == 0, "no resource before upkeep");
+
+    Simulation::Test::DefinitionContext context;
+    context.context.m_pkDefinitions = std::make_unique<Repository>();
+    auto& weights = const_cast<PseudoYieldCollection&>(rows::GetPseudoYieldDefinitions());
+    auto add_weight = [&](const char* name, float weight) {
+        auto row = std::make_unique<PseudoYield>();
+        row->SetCollectionIndex(weights.GetCount());
+        row->SetPseudoYieldType(name);
+        row->SetDefaultValue(weight);
+        weights.push_back(std::move(row));
+    };
+    add_weight("PSEUDOYIELD_RESOURCE_LUXURY", 1.0f);
+    add_weight("PSEUDOYIELD_DIPLOMATIC_BONUS", 1.0f);
+    add_weight("PSEUDOYIELD_CITY_BASE", 0.6f);
+    Check(defs.PseudoYieldIndex("PSEUDOYIELD_CITY_BASE") == 2 && defs.PseudoYieldIndex("missing") == -1 &&
+          defs.NormalizePseudoYields(one, -1, &minor, 1).raw == 0 &&
+          defs.NormalizePseudoYields(one, 3, nullptr, -1).raw == 0, "pseudo yield repository indices");
+    GameCore::AI::GrandStrategic strategic;
+    GameCore::AI::Military military;
+    minor.grand_strategic_ai = &strategic;
+    minor.military_ai = &military;
+    military.bind(minor);
+    strategic.GetPseudoyieldPriorityBoosts() = {{0}, {0}, {64}};
+    strategic.pseudoYieldAdjustments() = {{0}, {0}, {32}};
+    military.pseudoYieldPreferences() = {{0}, {0}, {32}};
+    Check(strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{2}, minor).raw == 128 &&
+          military.PseudoYieldBonus(GameCore::PseudoYieldTypes{2}).raw == 32, "bound AI priorities");
+    Check(defs.NormalizePseudoYields({-257}, 2, nullptr, 1, one).raw == -154 &&
+          defs.NormalizePseudoYields({-257}, 2, &minor, 1, one).raw == -230,
+          "float truncation and weighted product before initial amount");
+    Check(defs.NormalizePseudoYields(one, 1, &minor, -1, one) == one &&
+          defs.NormalizePseudoYields(one, 1, &minor, 7, {-256}).raw == 0 &&
+          defs.NormalizePseudoYields(one, 1, &minor, 7, {-257}).raw == 25,
+          "opponent gate and strict sign reversal clamp");
+    strategic.pseudoYieldAdjustments()[1].raw = -512;
+    Check(strategic.PseudoYieldBonus(GameCore::PseudoYieldTypes{1}, minor).raw == -256,
+          "strategic lower bound before diplomacy");
+
+    Check(defs.DiscountIncomeStream(one, rate, -1).raw == 0 &&
+          defs.DiscountIncomeStream(one, rate, 0) == one &&
+          defs.DiscountIncomeStream(one, {}, 3).raw == 768 &&
+          defs.DiscountIncomeStream(one, {50 * 256}, 1).raw == 655 &&
+          defs.DiscountIncomeStream(one, rate, 640).raw == 16384, "income boundaries and perpetuity");
+    Check(defs.DiscountFixedAmount(one, rate, -1).raw == 0 &&
+          defs.DiscountFixedAmount(one, rate, 0) == one &&
+          defs.DiscountFixedAmount(one, {2560}, 3).raw == 200 &&
+          defs.DiscountTimedIncomeStream(one, {2560}, 3, 3).raw == 200 &&
+          defs.DiscountTimedIncomeStream(one, rate, 0, 100).raw == 10578 &&
+          defs.DiscountTimedIncomeStream(one, rate, 100, 0).raw == -10578, "discount stream endpoints");
+
+    defs.resources = {{1, 0, "RESOURCECLASS_BONUS"}, {2, 0, "RESOURCECLASS_LUXURY"},
+                      {3, 0, "RESOURCECLASS_STRATEGIC"}};
+    GameCore::Game::Techs science_rules;
+    GameCore::Player::Techs techs{science_rules};
+    GameCore::Game::Culture civic_rules;
+    GameCore::Player::Culture civics{civic_rules};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Treasury treasury{4};
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {std::nullopt, std::nullopt,
+        GameCore::Definition::Resource_Consumption{true, 0, 0, 10}}, defs.resources};
+    Simulation::PlayerUpkeep upkeep{science_rules, techs, treasury, civic_rules, civics, influence, stock};
+    minor.upkeep = &upkeep;
+    Check(defs.GainResourceValue(minor, 0, 1, rate, 0, 100).raw == 0 &&
+          defs.GainResourceValue(minor, 1, 1, rate, 0, 100).raw == 10578,
+          "city resource gain over one hundred turns");
+    stock.ChangeBannedResource(1, 1);
+    Check(defs.GainResourceValue(minor, 1, 1, rate, 0, 100).raw == 0, "banned luxury");
+    stock.ChangeBannedResource(1, -1);
+    stock.Stock()[1].amounts[0] = 2;
+    Check(defs.GainResourceValue(minor, 1, -1, rate, 0, 100).raw == -10578 &&
+          defs.GainResourceValue(minor, 1, 1, {}, 0, 250).raw == 200 * 256,
+          "duplicate luxury loss and positive cap");
+
+    auto era = std::make_unique<Era>();
+    era->SetChronologyIndex(2);
+    const_cast<EraCollection&>(rows::GetEraDefinitions()).push_back(std::move(era));
+    add_weight("PSEUDOYIELD_DISTRICT", 1.0f);
+    strategic.GetPseudoyieldPriorityBoosts().push_back({});
+    strategic.pseudoYieldAdjustments().push_back({-512});
+    military.pseudoYieldPreferences().push_back({});
+    Check(defs.NormalizePseudoYields(one, 3, &minor, -1) == one, "district chronology after floor");
+    Unit unit;
+    unit.SetCollectionIndex(9);
+    unit.SetUnitType("UNIT_TEST");
+    auto expansion = std::make_unique<Unit_XP2>();
+    expansion->SetUnitType("UNIT_TEST");
+    expansion->SetResourceCost(10);
+    expansion->SetResourceMaintenanceAmount(1);
+    const_cast<Unit_XP2Collection&>(rows::GetUnit_XP2Definitions()).push_back(std::move(expansion));
+    auto& iron = defs.resources[2];
+    iron.strategic_unit_collection.push_back(&unit);
+    GameCore::Definition::Project project{};
+    iron.resource_project_collection.push_back(&project);
+    Check(iron.GetStrategicUnitCollection().At(0) == &unit &&
+          iron.GetResourceProjectCollection().At(0) == &project, "borrowed resource references");
+    auto& production = strategic.GetUnitProduction();
+    production.Initialize(&minor);
+    const auto type = GameCore::UnitTypes{9};
+    Check(&std::as_const(strategic).GetUnitProduction() == &production && !production.IsUnitOfConcern(type, false),
+          "empty production component");
+    production.m_offenseUnits.resize(2);
+    for (auto& info : production.m_offenseUnits) info.UnitType = type;
+    production.m_offenseUnits.front().IsObsolete = true;
+    production.m_offenseUnits.back().IsObsolete = false;
+    Check(production.IsUnitOfConcern(type, false) && !production.IsUnitOfConcern(type, true) &&
+          defs.GainResourceValue(minor, 2, 1, rate, 0, 100).raw == 0, "first matching unit obsolete");
+    production.m_offenseUnits.front().UnitType = GameCore::UnitTypes{8};
+    Check(defs.GainResourceValue(minor, 2, 1, rate, 0, 100).raw == 55 * 256 &&
+          defs.GainResourceValue(minor, 2, -1, rate, 0, 0).raw == -9999 * 256 &&
+          defs.GainResourceValue(minor, 2, 30, rate, 0, 100).raw == 800 * 256,
+          "strategic unit maintenance, project premium, invalid loss and cap");
+    stock.Stock()[2].amounts[0] = 9;
+    Check(defs.GainResourceValue(minor, 2, 5, rate, 0, 0).raw == 52 * 256 + 128 &&
+          defs.GainResourceValue(minor, 2, 5, rate, 0, 100).raw == 262 * 256 + 128,
+          "only immediate gains respect remaining stockpile capacity");
+    stock.Stock()[2].amounts[0] = 21;
+    Check(defs.GainResourceValue(minor, 2, -1, rate, 0, 100).raw == -13440 &&
+          defs.GainResourceValue(minor, 2, -2, rate, 0, 100).raw == -40320,
+          "strategic loss premium requires crossing below the target");
+    stock.Stock()[2].amounts[0] = 40;
+    Check(defs.GainResourceValue(minor, 2, 1, rate, 0, 100).raw == 0,
+          "no strategic gain beyond twice the target");
+    stock.Stock()[2].amounts[0] = 9;
+    Simulation::ResourceClimate climate;
+    Simulation::UnitActivation activation{minor.id, climate};
+    activation.demand = {0, 0, 27};
+    upkeep.unit_activation = &activation;
+    stock.ChangeAccumulatedResourcesPerTurn(2, 2);
+    Check(defs.GainResourceValue(minor, 2, 1, rate, 0, 100).raw == 52 * 256,
+          "net unit demand raises the target below half a unit cost");
+    stock.Stock()[2].amounts[0] = 10;
+    Check(defs.GainResourceValue(minor, 2, 1, rate, 0, 100).raw == 52 * 256 + 128,
+          "exactly half the target does not trigger shortage pricing");
+    GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
 }
 
 struct Fixture {
@@ -924,6 +1080,7 @@ void CheckGranary() {
 
 int main() {
     try {
+        CheckResourceValues();
         CheckResourceIndex();
         CheckResourceDefinition();
         CheckPlotYieldData();
@@ -950,8 +1107,6 @@ int main() {
 // XP2 test 0x21c2ee0 ValueManager::Value
 // XP2 test 0x21c3030 ValueManager::ModifierValue
 // XP2 test 0x21c31b0 ValueManager::Value
-// XP2 test 0x21c4a50 ValueManager::NormalizePseudoYields
-// XP2 test 0x21c4bf0 ValueManager::DiscountIncomeStream
 // XP2 test 0x21c4f40 ValueManager::AmenityValue
 // XP2 test 0x21c53f0 ValueManager::PowerValue
 // XP2 test 0x21c5840 ValueManager::Value
@@ -962,14 +1117,11 @@ int main() {
 // XP2 test 0x21c77d0 ValueManager::HarvestFeatureValue
 // XP2 test 0x21c7c50 ValueManager::HarvestResourceValue
 // XP2 test 0x21c7f90 ValueManager::Value
-// XP2 test 0x21c8a90 ValueManager::GainResourceValue
 // XP2 test 0x21c9530 ValueManager::Value
-// XP2 test 0x21ca0b0 ValueManager::DiscountTimedIncomeStream
 // XP2 test 0x21ca190 ValueManager::Value
 // XP2 test 0x21ca260 ValueManager::Value
 // XP2 test 0x21cbfd0 ValueManager::Value
 // XP2 test 0x21ccc80 ValueManager::NetValue
-// XP2 test 0x21cd260 ValueManager::DiscountFixedAmount
 // XP2 test 0x21cd4b0 ValueManager::Value
 // XP2 test 0x21ce800 ValueManager::CityCaptureValue
 // XP2 test 0x21cf190 ValueManager::Value
@@ -1011,8 +1163,6 @@ int main() {
 // XP2 test 0x227bce0 Feature::~Feature
 // XP2 test 0x227bdd0 Feature::~Feature
 
-// XP2 test 0x20dff10 Resource::GetStrategicUnitCollection
-// XP2 test 0x21d68a0 Resource::GetResourceProjectCollection
 // XP2 test 0x226b500 Resource::Resource
 // XP2 test 0x227fb50 Resource::~Resource
 // XP2 test 0x227fc10 Resource::~Resource

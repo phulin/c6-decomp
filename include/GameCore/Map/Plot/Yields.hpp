@@ -19,6 +19,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <variant>
 #include <vector>
 
@@ -385,10 +386,8 @@ struct Resource {
     [[nodiscard]] const std::vector<std::optional<Simulation::PlotYield::ResourceYield>>& GetYieldChangeCollection() const;
 
 public:
-    // XP2 declaration 0x20dff10
-    const GameCore::Definition::UnitReferenceCollection & GetStrategicUnitCollection() const;
-    // XP2 declaration 0x21d68a0
-    const GameCore::Definition::ProjectReferenceCollection & GetResourceProjectCollection() const;
+    [[nodiscard]] const GameCore::Definition::UnitReferenceCollection& GetStrategicUnitCollection() const;
+    [[nodiscard]] const GameCore::Definition::ProjectReferenceCollection& GetResourceProjectCollection() const;
     void SetName(const char* value);
     // XP2 declaration 0x226b500
     static void Construct();
@@ -566,10 +565,9 @@ public:
     static GameCore::FixedPoint ModifierValue(GameCore::AI::GameModifierAnalysis & modInfo, const ModList & mods, GameCore::AI::AiMapChanges & changes);
     // XP2 declaration 0x21c31b0
     static GameCore::FixedPoint Value(GameCore::BuildingTypes building, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot, GameCore::AI::AiMapChanges & changes);
-    // XP2 declaration 0x21c4a50
-    static GameCore::FixedPoint NormalizePseudoYields(GameCore::FixedPoint initial, GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance * player, GameCore::PlayerTypes opponent);
-    // XP2 declaration 0x21c4bf0
-    static GameCore::FixedPoint DiscountIncomeStream(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int time);
+    [[nodiscard]] Simulation::PlotYield::Index PseudoYieldIndex(std::string_view name) const;
+    [[nodiscard]] FixedPointT<8> NormalizePseudoYields(FixedPointT<8> initial, Simulation::PlotYield::Index yield, const GameCore::Player::Instance* player, Simulation::PlotYield::Index opponent, FixedPointT<8> diplomatic = {}) const;
+    [[nodiscard]] static FixedPointT<8> DiscountIncomeStream(FixedPointT<8> initial, FixedPointT<8> discount, int time);
     // XP2 declaration 0x21c4f40
     static GameCore::FixedPoint AmenityValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn);
     // XP2 declaration 0x21c53f0
@@ -590,12 +588,10 @@ public:
     static GameCore::FixedPoint HarvestResourceValue(GameCore::ResourceTypes resource, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player);
     // XP2 declaration 0x21c7f90
     static GameCore::FixedPoint Value(GameCore::ImprovementTypes improvement, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes);
-    // XP2 declaration 0x21c8a90
-    static GameCore::FixedPoint GainResourceValue(const GameCore::Player::Instance & player, GameCore::ResourceTypes resource, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn);
+    [[nodiscard]] FixedPointT<8> GainResourceValue(const GameCore::Player::Instance& player, Simulation::PlotYield::Index resource, int addResource, FixedPointT<8> discountRate, int startTurn, int endTurn) const;
     // XP2 declaration 0x21c9530
     static GameCore::FixedPoint Value(GameCore::CivicTypes civic, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::Types::Vector<GameCore::PolicyTypes, ::Types::LinearAlloc::Default<1, 0>> & policies, const ::Types::Vector<GameCore::GovernmentTypes, ::Types::LinearAlloc::Default<1, 0>> & govts, const ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>> & policyMods, const ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>> & govtMods, const ModList * mods);
-    // XP2 declaration 0x21ca0b0
-    static GameCore::FixedPoint DiscountTimedIncomeStream(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int startTime, int endTime);
+    [[nodiscard]] static FixedPointT<8> DiscountTimedIncomeStream(FixedPointT<8> initial, FixedPointT<8> discount, int startTime, int endTime);
     // XP2 declaration 0x21ca190
     static GameCore::FixedPoint Value(GameCore::CommemorationTypes commemoration, const GameCore::Player::Instance & player, const ModList * mods);
     // XP2 declaration 0x21ca260
@@ -604,8 +600,7 @@ public:
     static GameCore::FixedPoint Value(GameCore::ProjectTypes project, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const ModList * mods);
     // XP2 declaration 0x21ccc80
     static GameCore::FixedPoint NetValue(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city);
-    // XP2 declaration 0x21cd260
-    static GameCore::FixedPoint DiscountFixedAmount(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int time);
+    [[nodiscard]] static FixedPointT<8> DiscountFixedAmount(FixedPointT<8> initial, FixedPointT<8> discount, int time);
     // XP2 declaration 0x21cd4b0
     static GameCore::FixedPoint Value(GameCore::EmergencyTypes emergencyType, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & owner, GameCore::PlayerTypes target, bool & ignoreFavored);
     // XP2 declaration 0x21ce800

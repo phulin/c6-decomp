@@ -51,8 +51,7 @@ public:
     std::vector<FixedPointT<8>> & GetScoutUses();
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetAllowedOperationTypes();
     std::vector<int> & GetAllowedOperationTypes();
-    // XP2 declaration 0x2127f10
-    GameCore::FixedPoint PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const;
+    FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const;
 private:
     // XP2 declaration 0x2145be0
     void InitializeLists(const GameCore::Player::Instance * player);
@@ -60,6 +59,7 @@ private:
     void InitArchive();
 public:
     Military();
+    std::vector<FixedPointT<8>>& pseudoYieldPreferences() { return m_pseudoYieldPreferences; }
     void bind(Player::Instance& owner);
     // Supplied definitions must outlive their evaluators.
     Operation::OperationEvaluator& addEvaluator(const Operation::OperationDef&, PlayerTypes enemy = PlayerTypes{-1});

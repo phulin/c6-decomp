@@ -1765,56 +1765,12 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(GameCore::UnitAITypes unitTy
     xp2::unimplemented(0x21bf5b0);
 }
 
-// XP2 pending 0x21bf7b0
+// Linux XP2 RVA 0x21bf7b0
 bool UnitProduction::IsUnitOfConcern(GameCore::UnitTypes unit, bool ignoreObsoleteUnits) const {
-    /* XP2 assembly
-    0x21bf7b0: push   rbp
-    0x21bf7b1: push   r15
-    0x21bf7b3: push   r14
-    0x21bf7b5: push   r12
-    0x21bf7b7: push   rbx
-    0x21bf7b8: sub    rsp,0x10
-    0x21bf7bc: mov    r14d,edx
-    0x21bf7bf: mov    r12d,esi
-    0x21bf7c2: mov    r15,rdi
-    0x21bf7c5: add    r15,0x10
-    0x21bf7c9: mov    rdi,r15
-    0x21bf7cc: call   1f8e780 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x21bf7d1: mov    rbx,rax
-    0x21bf7d4: mov    rdi,r15
-    0x21bf7d7: call   1eab030 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21bf7dc: mov    rbp,rax
-    0x21bf7df: mov    DWORD PTR [rsp+0x8],r12d
-    0x21bf7e4: cmp    rbx,rbp
-    0x21bf7e7: je     21bf80b
-    0x21bf7e9: lea    r12,[rsp+0x8]
-    0x21bf7ee: xchg   ax,ax
-    0x21bf7f0: mov    rdi,r12
-    0x21bf7f3: mov    rsi,rbx
-    0x21bf7f6: call   21c0ea0 <GameCore::AI::UnitProduction::IsUnitOfConcern(GameCore::UnitTypes, bool) const::$_5::operator()(GameCore::AI::UnitEfficiencyInfo const&) const>
-    0x21bf7fb: test   al,al
-    0x21bf7fd: jne    21bf80b
-    0x21bf7ff: add    rbx,0x168
-    0x21bf806: cmp    rbp,rbx
-    0x21bf809: jne    21bf7f0
-    0x21bf80b: mov    rdi,r15
-    0x21bf80e: call   1eab030 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21bf813: cmp    rbx,rax
-    0x21bf816: setne  al
-    0x21bf819: je     21bf827
-    0x21bf81b: test   r14b,r14b
-    0x21bf81e: je     21bf827
-    0x21bf820: cmp    BYTE PTR [rbx+0x8],0x0
-    0x21bf824: sete   al
-    0x21bf827: add    rsp,0x10
-    0x21bf82b: pop    rbx
-    0x21bf82c: pop    r12
-    0x21bf82e: pop    r14
-    0x21bf830: pop    r15
-    0x21bf832: pop    rbp
-    0x21bf833: ret
-    */
-    xp2::unimplemented(0x21bf7b0);
+    for (const auto& efficiency : m_offenseUnits) {
+        if (efficiency.UnitType == unit) return !ignoreObsoleteUnits || !efficiency.IsObsolete;
+    }
+    return false;
 }
 
 // XP2 pending 0x21bf840

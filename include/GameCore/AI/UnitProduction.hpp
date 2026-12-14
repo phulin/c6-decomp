@@ -39,7 +39,6 @@ public:
     GameCore::UnitTypes GetBestUnitWith(unsigned int unitTagHash) const;
     // XP2 declaration 0x21bf5b0
     GameCore::UnitTypes GetBestUnitWith(GameCore::UnitAITypes unitType) const;
-    // XP2 declaration 0x21bf7b0
     bool IsUnitOfConcern(GameCore::UnitTypes unit, bool ignoreObsoleteUnits) const;
     // XP2 declaration 0x21bf840
     bool IsObsoleteUnitOfConcern(GameCore::UnitTypes unit) const;

@@ -9,7 +9,6 @@
 // XP2 test 0x21bee80 UnitProduction::IsReady
 // XP2 test 0x21bf500 UnitProduction::GetBestUnitWith
 // XP2 test 0x21bf5b0 UnitProduction::GetBestUnitWith
-// XP2 test 0x21bf7b0 UnitProduction::IsUnitOfConcern
 // XP2 test 0x21bf840 UnitProduction::IsObsoleteUnitOfConcern
 // XP2 test 0x21bf8c0 UnitProduction::GetUnitEfficiencyAgainstEnemy
 // XP2 test 0x21bf970 UnitProduction::GetUnitEfficiency

@@ -28,7 +28,6 @@ public:
     GameCore::AI::CityPlanner & GetCityPlanner();
     GameCore::AI::UnitProduction & GetUnitProduction();
     int GetUnitPriorityBoost(GameCore::UnitTypes unit) const;
-    // XP2 declaration 0x20def80
     const GameCore::AI::UnitProduction & GetUnitProduction() const;
     // XP2 declaration 0x210a6c0
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditSettlementValues();
@@ -39,7 +38,6 @@ public:
     // XP2 declaration 0x210e3c0
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredProjects();
     std::vector<int> & EditFavoredProjects();
-    // XP2 declaration 0x210f2a0
     // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetPseudoyieldPriorityBoosts();
     std::vector<FixedPointT<8>> & GetPseudoyieldPriorityBoosts();
     // XP2 declaration 0x2110130
@@ -58,6 +56,7 @@ private:
     void Read(Serialization::IStream & stream);
 public:
     GrandStrategic();
+    std::vector<FixedPointT<8>>& pseudoYieldAdjustments() { return m_pseudoYieldAdjustments.edit(); }
     std::vector<int>& unitPriorityBoosts() { return m_unitPriorityBoost; }
     ~GrandStrategic();
     // XP2 declaration 0x2120740
@@ -110,8 +109,7 @@ public:
     int GetBestSettleLocationInArea(GameCore::PlotCoord & location, GameCore::IDType area) const;
     // XP2 declaration 0x2123770
     GameCore::FixedPoint GetSettleScoreFor(const GameCore::PlotCoord & location) const;
-    // XP2 declaration 0x2123840
-    GameCore::FixedPoint PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const;
+    FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance& player) const;
     // XP2 declaration 0x2123a00
     GameCore::FixedPoint YieldBonus(GameCore::YieldTypes yield) const;
     // XP2 declaration 0x2123af0

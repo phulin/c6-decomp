@@ -4,7 +4,6 @@
 // XP2 test 0x206df40 Military::GetRegionalStrengthOf
 // XP2 test 0x208e930 Military::IsPreparingForWarWith
 // XP2 test 0x210f9d0 Military::GetScoutUses
-// XP2 test 0x2127f10 Military::PseudoYieldBonus
 // XP2 test 0x2145be0 Military::InitializeLists
 // XP2 test 0x2146360 Military::InitArchive
 // XP2 test 0x2147700 Military::Initialize

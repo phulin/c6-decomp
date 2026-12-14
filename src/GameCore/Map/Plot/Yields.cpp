@@ -1,3 +1,4 @@
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Cache/Map/CityPlots.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
@@ -20,6 +21,12 @@
 #include "GameCore/Definition/Resource_YieldChange.hpp"
 #include "GameCore/Definition/Terrain_YieldChange.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Unit/Activation.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -3086,8 +3093,21 @@ GameCore::FixedPoint ValueManager::Value(GameCore::BuildingTypes building, GameC
     ::xp2::unimplemented(0x21c31b0);
 }
 
-// XP2 pending 0x21c4a50
-GameCore::FixedPoint ValueManager::NormalizePseudoYields(GameCore::FixedPoint initial, GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance * player, GameCore::PlayerTypes opponent) {
+using Simulation::PlotYield::Index;
+using Simulation::PlotYield::add;
+using Simulation::PlotYield::multiply;
+using Simulation::PlotYield::multiply_q8;
+using Simulation::PlotYield::q8;
+using Simulation::PlotYield::required;
+
+Index ValueManager::PseudoYieldIndex(std::string_view name) const {
+    using GameCore::Context::Globals;
+    if (!Globals::GetContext() || !Globals::GetDefinitions()) return -1;
+    return GameCore::Definitions::GetPseudoYieldDefinitions().FindIndex(std::string(name).c_str());
+}
+
+// Linux XP2 RVA 0x21c4a50
+FixedPointT<8> ValueManager::NormalizePseudoYields(FixedPointT<8> initial, Index yield, const GameCore::Player::Instance* player, Index opponent, FixedPointT<8> diplomatic) const {
     /* XP2 assembly
     0x21c4a50: push   rbp
     0x21c4a51: push   r15
@@ -3206,228 +3226,59 @@ GameCore::FixedPoint ValueManager::NormalizePseudoYields(GameCore::FixedPoint in
     0x21c4be7: pop    rbp
     0x21c4be8: ret
     */
-    ::xp2::unimplemented(0x21c4a50);
+    using GameCore::Context::Globals;
+    if (yield == -1 || !Globals::GetContext() || !Globals::GetDefinitions()) return {};
+    const auto* row = GameCore::Definitions::GetPseudoYieldDefinitions().At(yield);
+    if (!row) return {};
+
+    Index factor = q8(1);
+    if (player) {
+        if (player->grand_strategic_ai) {
+            const auto bonus = player->GetGrandStrategicAI().PseudoYieldBonus(
+                static_cast<GameCore::PseudoYieldTypes>(yield), *player);
+            factor = add(factor, bonus.raw);
+        }
+        // The caller supplies the resolved opponent bonus until Diplomatic is bound.
+        if (opponent != -1 && yield == PseudoYieldIndex("PSEUDOYIELD_DIPLOMATIC_BONUS")) {
+            if (multiply_q8(factor, diplomatic.raw) < 0 &&
+                std::abs(std::int64_t{diplomatic.raw}) > std::abs(std::int64_t{factor})) {
+                factor = FixedPointT<8>::FromFloat(factor > 0 ? 0.1f : -0.1f);
+            } else {
+                factor = add(factor, diplomatic.raw);
+            }
+        }
+    }
+    const auto weight = FixedPointT<8>::FromFloat(row->GetDefaultValue());
+    return {multiply_q8(initial.raw, multiply_q8(weight, factor))};
 }
 
-// XP2 pending 0x21c4bf0
-GameCore::FixedPoint ValueManager::DiscountIncomeStream(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int time) {
-    /* XP2 assembly
-    0x21c4bf0: push   rbp
-    0x21c4bf1: push   r15
-    0x21c4bf3: push   r14
-    0x21c4bf5: push   r13
-    0x21c4bf7: push   r12
-    0x21c4bf9: push   rbx
-    0x21c4bfa: sub    rsp,0x88
-    0x21c4c01: mov    ebp,ecx
-    0x21c4c03: mov    r15,rdx
-    0x21c4c06: mov    r14,rsi
-    0x21c4c09: mov    r13,rdi
-    0x21c4c0c: test   ebp,ebp
-    0x21c4c0e: je     21c4c56
-    0x21c4c10: js     21c4f18
-    0x21c4c16: lea    rbx,[rsp+0x8]
-    0x21c4c1b: xor    esi,esi
-    0x21c4c1d: mov    rdi,rbx
-    0x21c4c20: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4c25: mov    rdi,r15
-    0x21c4c28: mov    rsi,rbx
-    0x21c4c2b: call   1f24c70 <FixedPointT<8u>::operator==(FixedPointT<8u> const&) const@plt>
-    0x21c4c30: lea    rbx,[rsp+0x8]
-    0x21c4c35: test   al,al
-    0x21c4c37: je     21c4c66
-    0x21c4c39: mov    rdi,rbx
-    0x21c4c3c: mov    esi,ebp
-    0x21c4c3e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4c43: mov    rdi,r13
-    0x21c4c46: mov    rsi,r14
-    0x21c4c49: mov    rdx,rbx
-    0x21c4c4c: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c4c51: jmp    21c4f22
-    0x21c4c56: mov    rdi,r13
-    0x21c4c59: mov    rsi,r14
-    0x21c4c5c: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c4c61: jmp    21c4f22
-    0x21c4c66: mov    esi,0x32
-    0x21c4c6b: mov    rdi,rbx
-    0x21c4c6e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4c73: mov    rdi,r15
-    0x21c4c76: mov    rsi,rbx
-    0x21c4c79: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x21c4c7e: test   al,al
-    0x21c4c80: jne    21c4cf2
-    0x21c4c82: lea    rbx,[rsp+0x18]
-    0x21c4c87: mov    rdi,rbx
-    0x21c4c8a: mov    esi,ebp
-    0x21c4c8c: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4c91: lea    rdi,[rsp+0x60]
-    0x21c4c96: mov    rsi,r15
-    0x21c4c99: mov    rdx,rbx
-    0x21c4c9c: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c4ca1: lea    rbx,[rsp+0x28]
-    0x21c4ca6: movss  xmm0,DWORD PTR [rip+0xc38ed6]        # 2dfdb84 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x54>
-    0x21c4cae: mov    rdi,rbx
-    0x21c4cb1: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21c4cb6: lea    r12,[rsp+0x80]
-    0x21c4cbe: mov    rdi,r12
-    0x21c4cc1: lea    rsi,[rsp+0x60]
-    0x21c4cc6: mov    rdx,rbx
-    0x21c4cc9: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c4cce: lea    rbx,[rsp+0x10]
-    0x21c4cd3: movss  xmm0,DWORD PTR [rip+0xc6e489]        # 2e33164 <typeinfo name for GameCore::AI::UnitProduction+0xae4>
-    0x21c4cdb: mov    rdi,rbx
-    0x21c4cde: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21c4ce3: mov    rdi,r12
-    0x21c4ce6: mov    rsi,rbx
-    0x21c4ce9: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x21c4cee: test   al,al
-    0x21c4cf0: je     21c4d2d
-    0x21c4cf2: lea    rbx,[rsp+0x18]
-    0x21c4cf7: movss  xmm0,DWORD PTR [rip+0xc38e85]        # 2dfdb84 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x54>
-    0x21c4cff: mov    rdi,rbx
-    0x21c4d02: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21c4d07: lea    rbp,[rsp+0x8]
-    0x21c4d0c: mov    rdi,rbp
-    0x21c4d0f: mov    rsi,r15
-    0x21c4d12: mov    rdx,rbx
-    0x21c4d15: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c4d1a: mov    rdi,r13
-    0x21c4d1d: mov    rsi,r14
-    0x21c4d20: mov    rdx,rbp
-    0x21c4d23: call   1dff260 <FixedPointT<8u>::operator/(FixedPointT<8u> const&) const@plt>
-    0x21c4d28: jmp    21c4f22
-    0x21c4d2d: cmp    ebp,0x191
-    0x21c4d33: mov    r12d,0x190
-    0x21c4d39: cmovl  r12d,ebp
-    0x21c4d3d: lea    rbp,[rsp+0x18]
-    0x21c4d42: mov    rdi,rbp
-    0x21c4d45: mov    esi,r12d
-    0x21c4d48: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4d4d: lea    rbx,[rsp+0x8]
-    0x21c4d52: xor    ecx,ecx
-    0x21c4d54: mov    rdi,rbx
-    0x21c4d57: mov    rsi,rbp
-    0x21c4d5a: mov    rdx,r15
-    0x21c4d5d: call   1e7c870 <FixedPointT<8u>::ScaleByPercentage(FixedPointT<8u> const&, bool*) const@plt>
-    0x21c4d62: lea    rdi,[rsp+0x58]
-    0x21c4d67: xor    ecx,ecx
-    0x21c4d69: mov    rsi,rbx
-    0x21c4d6c: mov    rdx,r15
-    0x21c4d6f: call   1e7c870 <FixedPointT<8u>::ScaleByPercentage(FixedPointT<8u> const&, bool*) const@plt>
-    0x21c4d74: lea    esi,[r12-0x1]
-    0x21c4d79: lea    rbp,[rsp+0x28]
-    0x21c4d7e: mov    rdi,rbp
-    0x21c4d81: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4d86: lea    rbx,[rsp+0x18]
-    0x21c4d8b: mov    rdi,rbx
-    0x21c4d8e: lea    rsi,[rsp+0x58]
-    0x21c4d93: mov    rdx,rbp
-    0x21c4d96: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c4d9b: lea    rdi,[rsp+0x50]
-    0x21c4da0: xor    ecx,ecx
-    0x21c4da2: mov    rsi,rbx
-    0x21c4da5: mov    rdx,r15
-    0x21c4da8: call   1e7c870 <FixedPointT<8u>::ScaleByPercentage(FixedPointT<8u> const&, bool*) const@plt>
-    0x21c4dad: add    r12d,0xfffffffe
-    0x21c4db1: lea    rbp,[rsp+0x10]
-    0x21c4db6: mov    rdi,rbp
-    0x21c4db9: mov    esi,r12d
-    0x21c4dbc: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4dc1: lea    rbx,[rsp+0x28]
-    0x21c4dc6: mov    rdi,rbx
-    0x21c4dc9: lea    rsi,[rsp+0x50]
-    0x21c4dce: mov    rdx,rbp
-    0x21c4dd1: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c4dd6: lea    rbp,[rsp+0x20]
-    0x21c4ddb: movss  xmm0,DWORD PTR [rip+0xc6e385]        # 2e33168 <typeinfo name for GameCore::AI::UnitProduction+0xae8>
-    0x21c4de3: mov    rdi,rbp
-    0x21c4de6: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21c4deb: lea    rdi,[rsp+0x48]
-    0x21c4df0: mov    rsi,rbx
-    0x21c4df3: mov    rdx,rbp
-    0x21c4df6: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c4dfb: lea    r12,[rsp+0x78]
-    0x21c4e00: movss  xmm0,DWORD PTR [rip+0xc3754c]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x21c4e08: mov    rdi,r12
-    0x21c4e0b: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21c4e10: lea    rbx,[rsp+0x40]
-    0x21c4e15: mov    rdi,rbx
-    0x21c4e18: lea    rsi,[rsp+0x18]
-    0x21c4e1d: mov    rdx,r12
-    0x21c4e20: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c4e25: lea    rbp,[rsp+0x70]
-    0x21c4e2a: mov    rdi,rbp
-    0x21c4e2d: lea    rsi,[rsp+0x48]
-    0x21c4e32: mov    rdx,rbx
-    0x21c4e35: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x21c4e3a: lea    rdi,[rsp+0x38]
-    0x21c4e3f: mov    rsi,rbp
-    0x21c4e42: lea    rdx,[rsp+0x8]
-    0x21c4e47: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x21c4e4c: lea    rbx,[rsp+0x30]
-    0x21c4e51: mov    esi,0x1
-    0x21c4e56: mov    rdi,rbx
-    0x21c4e59: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4e5e: lea    rbp,[rsp+0x10]
-    0x21c4e63: mov    rdi,rbp
-    0x21c4e66: lea    rsi,[rsp+0x38]
-    0x21c4e6b: mov    rdx,rbx
-    0x21c4e6e: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x21c4e73: lea    rbx,[rsp+0x20]
-    0x21c4e78: mov    esi,0x1
-    0x21c4e7d: mov    rdi,rbx
-    0x21c4e80: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4e85: mov    rdi,rbp
-    0x21c4e88: mov    rsi,rbx
-    0x21c4e8b: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x21c4e90: test   al,al
-    0x21c4e92: je     21c4f18
-    0x21c4e98: lea    rbx,[rsp+0x40]
-    0x21c4e9d: mov    esi,0x1
-    0x21c4ea2: mov    rdi,rbx
-    0x21c4ea5: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4eaa: lea    rbp,[rsp+0x20]
-    0x21c4eaf: lea    rsi,[rsp+0x10]
-    0x21c4eb4: mov    rdi,rbp
-    0x21c4eb7: mov    rdx,rbx
-    0x21c4eba: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x21c4ebf: lea    rbx,[rsp+0x68]
-    0x21c4ec4: mov    rdi,rbx
-    0x21c4ec7: mov    rsi,r14
-    0x21c4eca: mov    rdx,rbp
-    0x21c4ecd: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c4ed2: xor    ecx,ecx
-    0x21c4ed4: mov    rdi,r12
-    0x21c4ed7: lea    rsi,[rsp+0x10]
-    0x21c4edc: mov    rdx,r15
-    0x21c4edf: call   1e7c870 <FixedPointT<8u>::ScaleByPercentage(FixedPointT<8u> const&, bool*) const@plt>
-    0x21c4ee4: movss  xmm0,DWORD PTR [rip+0xc38c98]        # 2dfdb84 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x54>
-    0x21c4eec: lea    rbp,[rsp+0x30]
-    0x21c4ef1: mov    rdi,rbp
-    0x21c4ef4: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21c4ef9: mov    rdi,r12
-    0x21c4efc: mov    rsi,rbp
-    0x21c4eff: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x21c4f04: test   al,al
-    0x21c4f06: cmovne r12,rbp
-    0x21c4f0a: mov    rdi,r13
-    0x21c4f0d: mov    rsi,rbx
-    0x21c4f10: mov    rdx,r12
-    0x21c4f13: jmp    21c4d23
-    0x21c4f18: xor    esi,esi
-    0x21c4f1a: mov    rdi,r13
-    0x21c4f1d: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c4f22: mov    rax,r13
-    0x21c4f25: add    rsp,0x88
-    0x21c4f2c: pop    rbx
-    0x21c4f2d: pop    r12
-    0x21c4f2f: pop    r13
-    0x21c4f31: pop    r14
-    0x21c4f33: pop    r15
-    0x21c4f35: pop    rbp
-    0x21c4f36: ret
-    */
-    ::xp2::unimplemented(0x21c4bf0);
+// Linux XP2 RVA 0x21c4bf0
+FixedPointT<8> ValueManager::DiscountIncomeStream(FixedPointT<8> initial, FixedPointT<8> discount, int time) {
+    if (time == 0) return initial;
+    if (time < 0) return {};
+    if (!discount.raw) return {multiply_q8(initial.raw, q8(time))};
+
+    const auto percent = FixedPointT<8>::FromFloat(0.01f);
+    if (discount.raw >= q8(50) ||
+        multiply_q8(multiply_q8(discount.raw, q8(time)), percent) >= q8(10)) {
+        return {static_cast<Index>(std::int64_t{initial.raw} * 256 / multiply_q8(discount.raw, percent))};
+    }
+
+    // ScaleByPercentage divides by 100 in Q8 before narrowing. This differs
+    // from multiplying by the Q8 approximation of 0.01 above.
+    const auto scale = [discount](Index value) {
+        return static_cast<Index>(std::int64_t{value} * discount.raw / q8(100));
+    };
+    const auto n = std::min(time, 400);
+    const auto first = scale(q8(n));
+    const auto second = multiply_q8(scale(first), q8(n - 1));
+    const auto third = multiply_q8(scale(second), q8(n - 2));
+    const auto growth = add(add(multiply_q8(third, FixedPointT<8>::FromFloat(0.16667f)),
+        multiply_q8(second, 128)), first);
+    const auto factor = add(growth, q8(1));
+    if (factor < q8(1)) return {};
+    const auto numerator = multiply_q8(initial.raw, growth);
+    return {static_cast<Index>(std::int64_t{numerator} * 256 / std::max(scale(factor), percent))};
 }
 
 // XP2 pending 0x21c4f40
@@ -7208,8 +7059,8 @@ GameCore::FixedPoint ValueManager::Value(GameCore::ImprovementTypes improvement,
     ::xp2::unimplemented(0x21c7f90);
 }
 
-// XP2 pending 0x21c8a90
-GameCore::FixedPoint ValueManager::GainResourceValue(const GameCore::Player::Instance & player, GameCore::ResourceTypes resource, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
+// Linux XP2 RVA 0x21c8a90
+FixedPointT<8> ValueManager::GainResourceValue(const GameCore::Player::Instance& player, Index resource, int addResource, FixedPointT<8> discountRate, int startTurn, int endTurn) const {
     /* XP2 assembly
     0x21c8a90: push   rbp
     0x21c8a91: push   r15
@@ -7896,7 +7747,69 @@ GameCore::FixedPoint ValueManager::GainResourceValue(const GameCore::Player::Ins
     0x21c9528: mov    rdi,rbx
     0x21c952b: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x21c8a90);
+    if (resource == -1) return {};
+    const auto& definition = resources.at(resource);
+    const auto& stock = required(player.GetResources());
+    const auto available = q8(stock.GetAvailableResourceAmount(resource, true));
+    using GameCore::Context::Globals;
+    if (definition.class_name == "RESOURCECLASS_LUXURY") {
+        const auto base = NormalizePseudoYields({q8(1)}, PseudoYieldIndex("PSEUDOYIELD_RESOURCE_LUXURY"),
+                                                &player, -1);
+        const auto stream = DiscountTimedIncomeStream(base, discountRate, startTurn, endTurn).raw;
+        if (stock.IsBannedResource(resource) && addResource > 0) return {};
+        const auto* parameters = Globals::GetParameters();
+        if (!parameters || !parameters->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE()) {
+            if (addResource < 0 && available > q8(1)) return {std::min(q8(200), multiply(stream, -1))};
+            if (addResource > 0 && available > 0) return {std::min(q8(200), stream)};
+        }
+        // The city happiness comparison also has the stream as its lower bound.
+        return {std::clamp(stream, 0, q8(200))};
+    }
+    if (definition.class_name != "RESOURCECLASS_STRATEGIC") return {};
+
+    Index need = 0;
+    bool concerned = false;
+    const auto* production = player.grand_strategic_ai ? &player.GetGrandStrategicAI().GetUnitProduction() : nullptr;
+    for (const auto* unit : definition.GetStrategicUnitCollection()) {
+        if (!unit || !production || !production->IsUnitOfConcern(
+                static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()), true)) continue;
+        if (!Globals::GetContext() || !Globals::GetDefinitions())
+            throw std::invalid_argument("missing strategic unit definitions");
+        concerned = true;
+        const auto* xp2 = GameCore::Definitions::GetUnit_XP2Definitions().Find(unit->GetTypeHash());
+        if (xp2) need = std::max(need, add(xp2->GetResourceCost(), multiply(10, xp2->GetResourceMaintenanceAmount())));
+    }
+    const Index amount = stock.GetAvailableResourceAmount(resource, true);
+    if (const auto* units = player.active_upkeep()->unit_activation) {
+        const auto accumulation = stock.GetResourceAccumulationPerTurn(resource);
+        const auto demand = stock.GetUnitResourceDemandPerTurn(resource, *units);
+        if (add(accumulation, multiply(demand, -1)) < 0 && need * 0.5f > amount) {
+            need = std::max(need, FixedPointT<8>::AsInt(add(demand, multiply(accumulation, -1))));
+            concerned = true;
+        }
+    }
+    const auto shortage = add(multiply(2, need), multiply(amount, -1));
+    const bool immediate = !endTurn || startTurn == endTurn;
+    if (shortage > 0 && addResource <= 0 && immediate) return {q8(-9999)};
+    if (addResource > 0) addResource = std::max(0, std::min(addResource, shortage));
+    if (!concerned) return {};
+
+    if (!Globals::GetContext() || !Globals::GetDefinitions())
+        throw std::invalid_argument("missing strategic era definitions");
+    const auto* era = GameCore::Definitions::GetEraDefinitions().At(player.GetEra());
+    Index price = q8(multiply(25, required(era).GetChronologyIndex()));
+    if (need > 0) price = static_cast<Index>(std::int64_t{price} * 256 / q8(need));
+    if (!amount) price = multiply_q8(price, q8(2));
+    if (addResource > 0 && immediate) {
+        const auto room = add(stock.GetResourceStockpileCap(resource),
+            multiply(-1, stock.GetResourceAmount(resource, Simulation::ResourceOwnership::Owned, true)));
+        addResource = std::min(addResource, room);
+    }
+    if (definition.GetResourceProjectCollection().GetCount()) price = add(price, q8(50));
+    if (available > q8(need) && add(available, q8(addResource)) < q8(need))
+        price = multiply_q8(price, FixedPointT<8>::FromFloat(1.5f));
+    const auto discounted = DiscountFixedAmount({price}, discountRate, startTurn);
+    return {std::min(q8(800), multiply_q8(discounted.raw, q8(addResource)))};
 }
 
 // XP2 pending 0x21c9530
@@ -8613,78 +8526,12 @@ GameCore::FixedPoint ValueManager::Value(GameCore::CivicTypes civic, GameCore::F
     ::xp2::unimplemented(0x21c9530);
 }
 
-// XP2 pending 0x21ca0b0
-GameCore::FixedPoint ValueManager::DiscountTimedIncomeStream(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int startTime, int endTime) {
-    /* XP2 assembly
-    0x21ca0b0: push   rbp
-    0x21ca0b1: push   r15
-    0x21ca0b3: push   r14
-    0x21ca0b5: push   r13
-    0x21ca0b7: push   r12
-    0x21ca0b9: push   rbx
-    0x21ca0ba: sub    rsp,0x48
-    0x21ca0be: mov    ebx,r8d
-    0x21ca0c1: mov    r15d,ecx
-    0x21ca0c4: mov    r12,rdx
-    0x21ca0c7: mov    rbp,rsi
-    0x21ca0ca: mov    r14,rdi
-    0x21ca0cd: cmp    r15d,ebx
-    0x21ca0d0: jne    21ca105
-    0x21ca0d2: lea    rbx,[rsp+0x40]
-    0x21ca0d7: mov    rdi,rbx
-    0x21ca0da: mov    rsi,rbp
-    0x21ca0dd: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21ca0e2: lea    rbp,[rsp+0x38]
-    0x21ca0e7: mov    rdi,rbp
-    0x21ca0ea: mov    rsi,r12
-    0x21ca0ed: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21ca0f2: mov    rdi,r14
-    0x21ca0f5: mov    rsi,rbx
-    0x21ca0f8: mov    rdx,rbp
-    0x21ca0fb: mov    ecx,r15d
-    0x21ca0fe: call   1e6abf0 <GameCore::AI::ValueManager::DiscountFixedAmount(FixedPointT<8u>, FixedPointT<8u>, int)@plt>
-    0x21ca103: jmp    21ca17c
-    0x21ca105: lea    rdi,[rsp+0x10]
-    0x21ca10a: mov    rsi,rbp
-    0x21ca10d: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21ca112: lea    r13,[rsp+0x30]
-    0x21ca117: mov    rdi,r13
-    0x21ca11a: mov    rsi,r12
-    0x21ca11d: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21ca122: lea    rdi,[rsp+0x8]
-    0x21ca127: lea    rsi,[rsp+0x10]
-    0x21ca12c: mov    rdx,r13
-    0x21ca12f: mov    ecx,ebx
-    0x21ca131: call   1f41710 <GameCore::AI::ValueManager::DiscountIncomeStream(FixedPointT<8u>, FixedPointT<8u>, int)@plt>
-    0x21ca136: lea    r13,[rsp+0x20]
-    0x21ca13b: mov    rdi,r13
-    0x21ca13e: mov    rsi,rbp
-    0x21ca141: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21ca146: lea    rbp,[rsp+0x18]
-    0x21ca14b: mov    rdi,rbp
-    0x21ca14e: mov    rsi,r12
-    0x21ca151: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21ca156: lea    rbx,[rsp+0x28]
-    0x21ca15b: mov    rdi,rbx
-    0x21ca15e: mov    rsi,r13
-    0x21ca161: mov    rdx,rbp
-    0x21ca164: mov    ecx,r15d
-    0x21ca167: call   1f41710 <GameCore::AI::ValueManager::DiscountIncomeStream(FixedPointT<8u>, FixedPointT<8u>, int)@plt>
-    0x21ca16c: mov    rdi,r14
-    0x21ca16f: lea    rsi,[rsp+0x8]
-    0x21ca174: mov    rdx,rbx
-    0x21ca177: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x21ca17c: mov    rax,r14
-    0x21ca17f: add    rsp,0x48
-    0x21ca183: pop    rbx
-    0x21ca184: pop    r12
-    0x21ca186: pop    r13
-    0x21ca188: pop    r14
-    0x21ca18a: pop    r15
-    0x21ca18c: pop    rbp
-    0x21ca18d: ret
-    */
-    ::xp2::unimplemented(0x21ca0b0);
+// Linux XP2 RVA 0x21ca0b0
+FixedPointT<8> ValueManager::DiscountTimedIncomeStream(FixedPointT<8> initial, FixedPointT<8> discount, int startTime, int endTime) {
+    if (startTime == endTime) return DiscountFixedAmount(initial, discount, startTime);
+    const auto end = DiscountIncomeStream(initial, discount, endTime);
+    const auto start = DiscountIncomeStream(initial, discount, startTime);
+    return {add(end.raw, multiply(start.raw, -1))};
 }
 
 // XP2 pending 0x21ca190
@@ -11601,166 +11448,21 @@ GameCore::FixedPoint ValueManager::NetValue(GameCore::DistrictTypes district, Ga
     ::xp2::unimplemented(0x21ccc80);
 }
 
-// XP2 pending 0x21cd260
-GameCore::FixedPoint ValueManager::DiscountFixedAmount(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int time) {
-    /* XP2 assembly
-    0x21cd260: push   rbp
-    0x21cd261: push   r15
-    0x21cd263: push   r14
-    0x21cd265: push   r13
-    0x21cd267: push   r12
-    0x21cd269: push   rbx
-    0x21cd26a: sub    rsp,0x88
-    0x21cd271: mov    ebx,ecx
-    0x21cd273: mov    r13,rdx
-    0x21cd276: mov    r12,rdi
-    0x21cd279: test   ebx,ebx
-    0x21cd27b: je     21cd492
-    0x21cd281: js     21cd486
-    0x21cd287: mov    QWORD PTR [rsp+0x28],rsi
-    0x21cd28c: lea    rbp,[rsp+0x18]
-    0x21cd291: mov    rdi,rbp
-    0x21cd294: mov    esi,ebx
-    0x21cd296: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21cd29b: lea    r15,[rsp+0x80]
-    0x21cd2a3: mov    rdi,r15
-    0x21cd2a6: mov    rsi,r13
-    0x21cd2a9: mov    rdx,rbp
-    0x21cd2ac: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21cd2b1: lea    r14,[rsp+0x10]
-    0x21cd2b6: movss  xmm0,DWORD PTR [rip+0xc308c6]        # 2dfdb84 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x54>
-    0x21cd2be: mov    rdi,r14
-    0x21cd2c1: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21cd2c6: lea    rbp,[rsp+0x20]
-    0x21cd2cb: mov    rdi,rbp
-    0x21cd2ce: mov    rsi,r15
-    0x21cd2d1: mov    rdx,r14
-    0x21cd2d4: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21cd2d9: lea    r15,[rsp+0x78]
-    0x21cd2de: mov    rdi,r15
-    0x21cd2e1: mov    rsi,rbp
-    0x21cd2e4: mov    rdx,r13
-    0x21cd2e7: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21cd2ec: lea    esi,[rbx-0x1]
-    0x21cd2ef: lea    rbp,[rsp+0x10]
-    0x21cd2f4: mov    rdi,rbp
-    0x21cd2f7: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21cd2fc: lea    r14,[rsp+0x70]
-    0x21cd301: mov    rdi,r14
-    0x21cd304: mov    rsi,r15
-    0x21cd307: mov    rdx,rbp
-    0x21cd30a: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21cd30f: lea    r15,[rsp+0x8]
-    0x21cd314: mov    rdi,r15
-    0x21cd317: movss  xmm0,DWORD PTR [rip+0xc30865]        # 2dfdb84 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x54>
-    0x21cd31f: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21cd324: lea    rbp,[rsp+0x18]
-    0x21cd329: mov    rdi,rbp
-    0x21cd32c: mov    rsi,r14
-    0x21cd32f: mov    rdx,r15
-    0x21cd332: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21cd337: lea    r14,[rsp+0x68]
-    0x21cd33c: mov    rdi,r14
-    0x21cd33f: mov    rsi,rbp
-    0x21cd342: mov    rdx,r13
-    0x21cd345: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21cd34a: add    ebx,0xfffffffe
-    0x21cd34d: lea    r13,[rsp+0x8]
-    0x21cd352: mov    rdi,r13
-    0x21cd355: mov    esi,ebx
-    0x21cd357: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21cd35c: lea    rbx,[rsp+0x60]
-    0x21cd361: mov    rdi,rbx
-    0x21cd364: mov    rsi,r14
-    0x21cd367: mov    rdx,r13
-    0x21cd36a: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21cd36f: mov    rbp,rsp
-    0x21cd372: mov    rdi,rbp
-    0x21cd375: movss  xmm0,DWORD PTR [rip+0xc30807]        # 2dfdb84 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x54>
-    0x21cd37d: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21cd382: lea    r14,[rsp+0x10]
-    0x21cd387: mov    rdi,r14
-    0x21cd38a: mov    rsi,rbx
-    0x21cd38d: mov    rdx,rbp
-    0x21cd390: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21cd395: mov    rbx,rsp
-    0x21cd398: movss  xmm0,DWORD PTR [rip+0xc65dd4]        # 2e33174 <typeinfo name for GameCore::AI::UnitProduction+0xaf4>
-    0x21cd3a0: mov    rdi,rbx
-    0x21cd3a3: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21cd3a8: lea    r15,[rsp+0x58]
-    0x21cd3ad: mov    rdi,r15
-    0x21cd3b0: mov    rsi,r14
-    0x21cd3b3: mov    rdx,rbx
-    0x21cd3b6: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21cd3bb: lea    rbp,[rsp+0x48]
-    0x21cd3c0: movss  xmm0,DWORD PTR [rip+0xc2ef8c]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x21cd3c8: mov    rdi,rbp
-    0x21cd3cb: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21cd3d0: lea    r14,[rsp+0x50]
-    0x21cd3d5: mov    rdi,r14
-    0x21cd3d8: lea    rsi,[rsp+0x18]
-    0x21cd3dd: mov    rdx,rbp
-    0x21cd3e0: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21cd3e5: lea    rbp,[rsp+0x40]
-    0x21cd3ea: mov    rdi,rbp
-    0x21cd3ed: mov    rsi,r15
-    0x21cd3f0: mov    rdx,r14
-    0x21cd3f3: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x21cd3f8: lea    r14,[rsp+0x38]
-    0x21cd3fd: mov    rdi,r14
-    0x21cd400: mov    rsi,rbp
-    0x21cd403: lea    rdx,[rsp+0x20]
-    0x21cd408: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x21cd40d: lea    rbp,[rsp+0x30]
-    0x21cd412: mov    esi,0x1
-    0x21cd417: mov    rdi,rbp
-    0x21cd41a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21cd41f: mov    rdi,r13
-    0x21cd422: mov    rsi,r14
-    0x21cd425: mov    rdx,rbp
-    0x21cd428: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x21cd42d: xor    esi,esi
-    0x21cd42f: mov    rdi,rbx
-    0x21cd432: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21cd437: mov    rdi,r13
-    0x21cd43a: mov    rsi,rbx
-    0x21cd43d: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x21cd442: test   al,al
-    0x21cd444: cmove  rbx,r13
-    0x21cd448: mov    rdi,r13
-    0x21cd44b: mov    rsi,rbx
-    0x21cd44e: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x21cd453: mov    rbx,rsp
-    0x21cd456: mov    esi,0x1
-    0x21cd45b: mov    rdi,rbx
-    0x21cd45e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21cd463: mov    rdi,r13
-    0x21cd466: mov    rsi,rbx
-    0x21cd469: call   1f09140 <FixedPointT<8u>::operator<=(FixedPointT<8u> const&) const@plt>
-    0x21cd46e: test   al,al
-    0x21cd470: je     21cd486
-    0x21cd472: lea    rdx,[rsp+0x8]
-    0x21cd477: mov    rdi,r12
-    0x21cd47a: mov    rsi,QWORD PTR [rsp+0x28]
-    0x21cd47f: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21cd484: jmp    21cd49a
-    0x21cd486: xor    esi,esi
-    0x21cd488: mov    rdi,r12
-    0x21cd48b: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21cd490: jmp    21cd49a
-    0x21cd492: mov    rdi,r12
-    0x21cd495: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21cd49a: mov    rax,r12
-    0x21cd49d: add    rsp,0x88
-    0x21cd4a4: pop    rbx
-    0x21cd4a5: pop    r12
-    0x21cd4a7: pop    r13
-    0x21cd4a9: pop    r14
-    0x21cd4ab: pop    r15
-    0x21cd4ad: pop    rbp
-    0x21cd4ae: ret
-    */
-    ::xp2::unimplemented(0x21cd260);
+// Linux XP2 RVA 0x21cd260
+FixedPointT<8> ValueManager::DiscountFixedAmount(FixedPointT<8> initial, FixedPointT<8> discount, int time) {
+    if (time == 0) return initial;
+    if (time < 0) return {};
+    const auto term = [discount](Index previous, int turns) {
+        return multiply_q8(multiply_q8(multiply_q8(previous, discount.raw), q8(turns)),
+                           FixedPointT<8>::FromFloat(0.01f));
+    };
+    const auto first = term(q8(1), time);
+    const auto second = term(first, time - 1);
+    const auto third = term(second, time - 2);
+    const auto correction = add(multiply_q8(third, FixedPointT<8>::FromFloat(-0.16667f)),
+                                multiply_q8(second, 128));
+    const auto factor = std::max(0, add(add(correction, multiply(first, -1)), q8(1)));
+    return {factor <= q8(1) ? multiply_q8(initial.raw, factor) : 0};
 }
 
 // XP2 pending 0x21cd4b0
@@ -19520,22 +19222,14 @@ const char* Feature::GetName() const {
     return display_name.c_str();
 }
 
-// XP2 pending 0x20dff10
-const GameCore::Definition::UnitReferenceCollection & Resource::GetStrategicUnitCollection() const {
-    /* XP2 assembly
-    0x20dff10: lea    rax,[rdi+0x100]
-    0x20dff17: ret
-    */
-    ::xp2::unimplemented(0x20dff10);
+// Linux XP2 RVA 0x20dff10
+const GameCore::Definition::UnitReferenceCollection& Resource::GetStrategicUnitCollection() const {
+    return strategic_unit_collection;
 }
 
-// XP2 pending 0x21d68a0
-const GameCore::Definition::ProjectReferenceCollection & Resource::GetResourceProjectCollection() const {
-    /* XP2 assembly
-    0x21d68a0: lea    rax,[rdi+0xd0]
-    0x21d68a7: ret
-    */
-    ::xp2::unimplemented(0x21d68a0);
+// Linux XP2 RVA 0x21d68a0
+const GameCore::Definition::ProjectReferenceCollection& Resource::GetResourceProjectCollection() const {
+    return resource_project_collection;
 }
 
 // Linux XP2 RVA 0x2215160

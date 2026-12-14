@@ -143,22 +143,10 @@ std::vector<int> & Military::GetAllowedOperationTypes() {
     return m_allowedOperationTypes;
 }
 
-// XP2 pending 0x2127f10
-GameCore::FixedPoint Military::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
-    /* XP2 assembly
-    0x2127f10: push   rbx
-    0x2127f11: mov    rbx,rdi
-    0x2127f14: lea    rdi,[rsi+0x440]
-    0x2127f1b: movsxd rsi,edx
-    0x2127f1e: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2127f23: mov    rdi,rbx
-    0x2127f26: mov    rsi,rax
-    0x2127f29: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2127f2e: mov    rax,rbx
-    0x2127f31: pop    rbx
-    0x2127f32: ret
-    */
-    xp2::unimplemented(0x2127f10);
+// Linux XP2 RVA 0x2127f10
+FixedPointT<8> Military::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
+    if (m_pseudoYieldPreferences.empty()) return {};
+    return m_pseudoYieldPreferences.at(static_cast<unsigned>(yield));
 }
 
 // XP2 pending 0x2145be0

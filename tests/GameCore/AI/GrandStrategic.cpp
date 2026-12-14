@@ -2,11 +2,9 @@
 
 // XP2 test 0x1fe2950 GrandStrategic::IsProjectFavored
 // XP2 test 0x1fe3fc0 GrandStrategic::GetCityPlanner
-// XP2 test 0x20def80 GrandStrategic::GetUnitProduction
 // XP2 test 0x210a6c0 GrandStrategic::EditSettlementValues
 // XP2 test 0x210b410 GrandStrategic::EditFavoredAgendas
 // XP2 test 0x210e3c0 GrandStrategic::EditFavoredProjects
-// XP2 test 0x210f2a0 GrandStrategic::GetPseudoyieldPriorityBoosts
 // XP2 test 0x2110130 GrandStrategic::GetYieldPriorityBoosts
 // XP2 test 0x2110eb0 GrandStrategic::GetYieldSensitivities
 // XP2 test 0x2112870 GrandStrategic::EditFavoredCommemorations
@@ -33,7 +31,6 @@
 // XP2 test 0x21235f0 GrandStrategic::IsDoneOffTurn
 // XP2 test 0x2123670 GrandStrategic::GetBestSettleLocationInArea
 // XP2 test 0x2123770 GrandStrategic::GetSettleScoreFor
-// XP2 test 0x2123840 GrandStrategic::PseudoYieldBonus
 // XP2 test 0x2123a00 GrandStrategic::YieldBonus
 // XP2 test 0x2123af0 GrandStrategic::GetPlayerDiscount
 // XP2 test 0x2123b20 GrandStrategic::CreateTertiaryRegions

@@ -1,4 +1,11 @@
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 namespace GameCore::AI {
 
@@ -36,13 +43,9 @@ int GrandStrategic::GetUnitPriorityBoost(GameCore::UnitTypes unit) const {
     return m_unitPriorityBoost.at(static_cast<unsigned>(unit));
 }
 
-// XP2 pending 0x20def80
+// Linux XP2 RVA 0x20def80
 const GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() const {
-    /* XP2 assembly
-    0x20def80: lea    rax,[rdi+0x190]
-    0x20def87: ret
-    */
-    xp2::unimplemented(0x20def80);
+    return m_unitProduction;
 }
 
 // XP2 pending 0x210a6c0
@@ -72,13 +75,9 @@ std::vector<int> & GrandStrategic::EditFavoredProjects() {
     xp2::unimplemented(0x210e3c0);
 }
 
-// XP2 pending 0x210f2a0
+// Linux XP2 RVA 0x210f2a0
 std::vector<FixedPointT<8>> & GrandStrategic::GetPseudoyieldPriorityBoosts() {
-    /* XP2 assembly
-    0x210f2a0: add    rdi,0x430
-    0x210f2a7: jmp    1ee8fa0 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>, &GameCore::Definitions::GetPseudoYieldDefinitions, void>::edit()@plt>
-    */
-    xp2::unimplemented(0x210f2a0);
+    return m_pseudoYieldPriorityBoost.edit();
 }
 
 // XP2 pending 0x2110130
@@ -4036,8 +4035,8 @@ GameCore::FixedPoint GrandStrategic::GetSettleScoreFor(const GameCore::PlotCoord
     xp2::unimplemented(0x2123770);
 }
 
-// XP2 pending 0x2123840
-GameCore::FixedPoint GrandStrategic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
+// Linux XP2 RVA 0x2123840
+FixedPointT<8> GrandStrategic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance& player) const {
     /* XP2 assembly
     0x2123840: push   rbp
     0x2123841: push   r15
@@ -4155,7 +4154,18 @@ GameCore::FixedPoint GrandStrategic::PseudoYieldBonus(GameCore::PseudoYieldTypes
     0x21239fe: pop    rbp
     0x21239ff: ret
     */
-    xp2::unimplemented(0x2123840);
+    const auto index = static_cast<int>(yield);
+    auto total = static_cast<std::uint32_t>(m_pseudoYieldPriorityBoost[index].raw) +
+                 m_pseudoYieldAdjustments[index].raw;
+    // VictoryStrategy and the Great Person era-score adjustment remain pending.
+    if (player.military_ai) total += player.GetMilitaryAI().PseudoYieldBonus(yield).raw;
+    total = std::max(-256, static_cast<std::int32_t>(total));
+    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions() &&
+        Definitions::GetPseudoYieldDefinitions().FindIndex("PSEUDOYIELD_DISTRICT") == static_cast<int>(yield)) {
+        if (const auto* era = Definitions::GetEraDefinitions().At(player.GetEra()))
+            total += FixedPointT<8>::FromFloat(era->GetChronologyIndex() * 0.5f);
+    }
+    return {static_cast<std::int32_t>(total)};
 }
 
 // XP2 pending 0x2123a00
