@@ -1036,6 +1036,7 @@ void harvestValues() {
     definitions.catalog.global_ai.m_buildingModifiers = &buildings;
     auto& placed = definitions.append(GetBuildingDefinitions());
     placed.SetOuterDefenseStrength(1);
+    (void)f.ai(); // Bind the city yield rates used by building valuation.
     const GameCore::BuildingTypes buildingType{0};
     AiMapChanges changes;
     check(ValueManager::Value(buildingType, {}, 2, 12, owner, f.record, site->location, changes).raw == 10 * 256 &&
