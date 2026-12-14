@@ -1,25 +1,39 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "c6/geometry.hpp"
+
+namespace c6 {
+struct CityBuildQueue;
+struct ProductionDiagnostics;
+namespace builder { struct World; }
+namespace found_city { struct Player; }
+namespace harvest { struct World; }
+namespace plot_yield { struct Player; struct Rules; }
+namespace wonders { struct World; }
+}
+namespace GameCore::Definition { class CivilizationLevel; }
+namespace GameCore::Game { class GlobalParameters; }
 
 namespace GameCore::Map::Resource {
 
 class Manager {
 public:
-    // XP2 declaration 0x2bcb9e0
-    static bool IsResourceVisible(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource);
-    // XP2 declaration 0x2bcba00
-    static bool IsResourceVisible(const GameCore::Player::Instance & kPlayer, GameCore::ResourceTypes eResource);
-    // XP2 declaration 0x2bcbed0
-    static bool MoveHiddenResource(GameCore::Map::Plot::Instance * pkPlot);
-    // XP2 declaration 0x2bcc040
-    static int ScorePlotForResourceMove(GameCore::Map::Plot::Instance * pkOriginPlot, const GameCore::Map::Plot::Instance * pkTargetPlot, unsigned int uiIndex);
-    // XP2 declaration 0x2bcc1d0
-    static bool CanAccessResourceForUnitProduction(const GameCore::City::Instance & kProductionCity, GameCore::DomainTypes eProductionDomain, GameCore::ResourceTypes eResource, GameCore::City::Operations::ResultsType * pkResults);
+    [[nodiscard]] static bool IsResourceVisible(const c6::plot_yield::Rules&, int player, int resource);
+    [[nodiscard]] static bool IsResourceVisible(const c6::plot_yield::Rules&,
+        const c6::plot_yield::Player&, int resource);
+    static bool MoveHiddenResource(c6::harvest::World&, const c6::wonders::World&,
+        const c6::Map::Plot& origin);
+    [[nodiscard]] static int ScorePlotForResourceMove(const c6::harvest::World&,
+        const c6::wonders::World&, const c6::Map::Plot& origin, const c6::Map::Plot& target,
+        unsigned int index);
+    [[nodiscard]] static bool CanAccessResourceForUnitProduction(const c6::CityBuildQueue&,
+        const Definition::CivilizationLevel* ownerLevel, const Game::GlobalParameters&,
+        int domain, int resource, c6::ProductionDiagnostics* results = nullptr);
+    [[nodiscard]] static bool HasResourceInTerritory(const c6::builder::World&,
+        const c6::found_city::Player&, int resource);
+
     // XP2 declaration 0x2bcc6d0
     static bool CanAccessResourceForUnitUpgrade(const GameCore::PlayerTypes eUnitOwner, GameCore::DomainTypes eUpgradeDomain, GameCore::ResourceTypes eResource);
-    // XP2 declaration 0x2bcc860
-    static bool HasResourceInTerritory(const GameCore::Player::Instance & kPlayer, GameCore::ResourceTypes eResource);
 };
 
 } // namespace GameCore::Map::Resource

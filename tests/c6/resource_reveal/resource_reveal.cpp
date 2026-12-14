@@ -1,3 +1,7 @@
+#include "GameCore/Definition/civilization_level.hpp"
+#include "GameCore/Map/Resource/Manager.hpp"
+#include "c6/harvest/harvest.hpp"
+#include "c6/rules/rules_catalog.hpp"
 #include "c6/resource_reveal/resource_reveal.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/wonders/wonders.hpp"
@@ -239,6 +243,142 @@ void placement() {
     f.no_draws();
 }
 
+using ResourceManager = GameCore::Map::Resource::Manager;
+
+void visibility_and_territory() {
+    Fixture f;
+    f.defs.conditions = {py::Condition{123, true}};
+    check(!ResourceManager::IsResourceVisible(f.rules, -1, -1) &&
+          ResourceManager::IsResourceVisible(f.rules, -1, 999) &&
+          !ResourceManager::IsResourceVisible(f.rules, f.viewer, 999),
+          "no player tests only the resource sentinel");
+    auto& player = f.cities.players[0];
+    const auto has = [&](int type) {
+        return ResourceManager::HasResourceInTerritory(f.build, player, type);
+    };
+    check(!has(-1) && !has(0), "empty territory");
+    const religion::PlayerReligion owner{0};
+    auto& first = *player.Add(0, owner);
+    auto& second = *player.Add(0, owner);
+    first.identity.location = {10, 10};
+    second.identity.location = {0, 4};
+    f.rules.cities = {{first.key}, {second.key}};
+    const auto index = f.map.GetPlot(43, 4)->index;
+    f.rules.plots[index].resource = 0;
+    auto& plot = f.cities.plots[index];
+    plot.owner = 0;
+    plot.SetWorkingCity(0, second.key.id);
+    check(!ResourceManager::IsResourceVisible(f.rules, 0, 0) && !has(0),
+          "hidden deposit in the second city");
+    f.viewer.unlocked[0] = true;
+    check(ResourceManager::IsResourceVisible(f.rules, f.viewer, 0) &&
+          ResourceManager::IsResourceVisible(f.rules, 0, 0) && has(0) && !has(1),
+          "unimproved visible deposit across the wrapping seam");
+    plot.SetWorkingCity(0, first.key.id);
+    check(!has(0), "working city out of range");
+    f.no_draws();
+}
+
+void hidden_move() {
+    Fixture f;
+    harvest::World world{f.build, f.sight};
+    world.resource_count.resize(1);
+    world.land_resource_count.resize(1);
+    for (auto& tile : f.rules.plots) tile.terrain = 0;
+    const auto& origin = *f.map.GetPlot(0, 0);
+    const auto at = [&](int i) {
+        return found_city::CityHexspace::GetPlotFromCenterLocation(f.map, origin.location, i);
+    };
+    const auto score = [&](int i) {
+        return ResourceManager::ScorePlotForResourceMove(world, f.land, origin, *at(i), i);
+    };
+    const auto& target = *at(6);
+    f.discover(origin.index);
+    f.discover(target.index);
+    world.SetResourceType(origin, 0, 7);
+    check(!at(4) && score(5) == 1155 && score(6) == 1156 && score(7) == 757 &&
+          score(19) == 369, "distance and original indices survive clipping and wrap");
+    auto& source = f.rules.plots[origin.index];
+    source.feature = 0;
+    source.owner = 0;
+    source.terrain = 1;
+    check(score(6) == 806, "all three mismatches");
+    source.terrain = 0;
+    check(score(6) == 1006, "matching terrain");
+    source.feature = -1;
+    check(score(6) == 1106, "matching absent feature");
+    source.owner = -1;
+    auto& destination = f.rules.plots[target.index];
+    destination.resource = 1;
+    check(!score(6), "no replacement");
+    destination.resource = -1;
+    bool moved_first = false;
+    world.resource_removed = [&](const Plot& p, Id old) {
+        moved_first = p.index == origin.index && old == 0 && destination.resource == 0 &&
+            f.build.tiles.at(target.index).GetResourceCount() == 7;
+    };
+    check(ResourceManager::MoveHiddenResource(world, f.land, origin) && moved_first &&
+          source.resource == -1 && !f.build.tiles.at(origin.index).GetResourceCount() &&
+          world.resource_count[0] == 1 && world.land_resource_count[0] == 1 &&
+          f.sight.GetRevealedResourceType(0, target.index) == 0 &&
+          f.sight.GetRevealedResourceType(0, origin.index) == -1,
+          "best score receives the deposit before removal and visibility updates");
+    world.resource_removed = {};
+    f.defs.resources[0].valid_terrains.clear();
+    check(!ResourceManager::MoveHiddenResource(world, f.land, target) &&
+          destination.resource == -1 && !f.build.tiles.at(target.index).GetResourceCount() &&
+          !world.resource_count[0] && !world.land_resource_count[0],
+          "no eligible destination still removes the original");
+    f.no_draws();
+}
+
+void production_access() {
+    Fixture f;
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Definition::CivilizationLevel level;
+    CityBuildQueue queue;
+    TrainingDefinition definitions[1]{};
+    PlayerUnitProduction units;
+    UnitTraining training{definitions, units, nullptr};
+    training.resources = &f.stock;
+    queue.effects.units = &training;
+    ZoningDefinition zones[1]{};
+    zones[0].military_domain = "DOMAIN_LAND";
+    PlayerDistrictProduction catalog{zones, {50}};
+    py::DistrictState state{0};
+    DistrictWork district{state, 8};
+    DistrictProduction districts{catalog, f.rules, {&district}, 7};
+    queue.effects.districts = &districts;
+    ProductionDiagnostics results;
+    const auto can = [&](int domain, int resource = 0) {
+        return ResourceManager::CanAccessResourceForUnitProduction(
+            queue, nullptr, parameters, domain, resource, &results);
+    };
+    check(!can(1) && !can(2, -1) && results.values.empty(), "missing diagnostic definitions");
+    auto& stock = f.stock.Stock()[0];
+    stock.amounts = {2, 0, 0};
+    stock.reserved = 1;
+    check(!can(2) && std::get<ProductionDiagnostics::Messages>(
+              results.values.at(ProductionDiagnostics::failure)) == ProductionDiagnostics::Messages{
+              {"LOC_UNIT_TRAIN_REQUIRES_RESOURCE_ACCESS", {0, 2, 1, 0}}},
+          "reserved stock and incomplete military district");
+    results = {};
+    stock.amounts[1] = 1;
+    check(can(1), "import reaches the anywhere threshold");
+    stock.amounts[1] = 0;
+    state.complete = state.pillaged = true;
+    check(can(2) && !can(1), "completed district only grants its domain");
+    f.stock.SetFullAccessOneStrategic(true);
+    check(can(1), "one copy grants full access");
+    stock.reserved = 2;
+    check(!can(2), "full access still requires positive stock");
+    level.SetIsIgnoresUnitStrategicResourceRequirements(true);
+    queue.effects.units = nullptr;
+    check(ResourceManager::CanAccessResourceForUnitProduction(queue, &level, parameters, 2, 0),
+          "level exemption precedes resource reads");
+    f.no_draws();
+}
+
 void visible_tiles() {
     Fixture f;
     for (auto i : {1, 2, 3, 4}) {
@@ -425,6 +565,9 @@ int main() {
     try {
         visibility_updates();
         placement();
+        visibility_and_territory();
+        hidden_move();
+        production_access();
         visible_tiles();
         acquisition();
         previous_era();
