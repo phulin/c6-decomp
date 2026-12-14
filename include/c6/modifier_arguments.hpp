@@ -34,6 +34,8 @@ public:
     std::span<const ArgumentFunction> functions{};
 
     // Definition names in native collection index order.
+    Id GetFeatureIndex(std::string_view, std::span<const std::string>, Id fallback) const;
+    Id GetCivicIndex(std::string_view, std::span<const std::string>, Id fallback) const;
     Id GetYieldIndex(std::string_view, std::span<const std::string>, Id fallback) const;
     Id GetImprovementIndex(std::string_view, std::span<const std::string>, Id fallback) const;
     const ArgumentDefinition* FindArgument(std::string_view) const;
@@ -104,8 +106,6 @@ public:
     uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain> & definitions, uint32_t default_value) const;
     // XP2 declaration 0x20df410
     uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD> & definitions, uint32_t default_value) const;
-    // XP2 declaration 0x20df550
-    uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature> & definitions, uint32_t default_value) const;
     // XP2 declaration 0x20df860
     uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass> & definitions, uint32_t default_value) const;
     // XP2 declaration 0x20dfa60
@@ -116,8 +116,6 @@ public:
     uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticVisibilitySource> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticVisibilitySource> & definitions, uint32_t default_value) const;
     // XP2 declaration 0x2420120
     uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness> & definitions, uint32_t default_value) const;
-    // XP2 declaration 0x24208a0
-    uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> & definitions, uint32_t default_value) const;
     // XP2 declaration 0x2420990
     uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> & definitions, uint32_t default_value) const;
     // XP2 declaration 0x24255e0

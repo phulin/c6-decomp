@@ -1,6 +1,7 @@
 rva	implementation	test	status	limits
 0x20dd540	c6::modifiers::ArgumentProcessor::GetYieldIndex	tests/modifier_arguments.cpp scalars	implemented	Exact first match in names supplied in collection index order.
 0x20ddf50	c6::modifiers::ArgumentProcessor::GetImprovementIndex	tests/modifier_arguments.cpp scalars	implemented	Exact first match in names supplied in collection index order.
+0x20df550	c6::modifiers::ArgumentProcessor::GetFeatureIndex	tests/modifier_arguments.cpp scalars	implemented	Exact first match in names supplied in collection index order.
 0x2351da0	c6::modifiers::AdjustPlayerUnitDistrictPercent::GetTypeName	tests/world_effects.cpp district_charges	implemented	-
 0x2351dc0	c6::modifiers::AdjustPlayerUnitDistrictPercent::Initialize	tests/world_effects.cpp district_charges	implemented	Signed Q8 Amount from ArgumentProcessor.
 0x2351e40	c6::modifiers::AdjustPlayerUnitDistrictPercent::Apply	tests/world_effects.cpp district_charges	implemented	Requires bound production command world.
@@ -20,5 +21,6 @@ rva	implementation	test	status	limits
 0x2402fd0	c6::requirements::PlayerHasImprovement::OnInitialize construction callback	tests/effect_owners.cpp player_improvement	implemented	Reads only the constructed type.
 0x24030f0	c6::requirements::PlayerHasImprovement::OnInitialize destruction callback	tests/effect_owners.cpp player_improvement	implemented	XP2 uses previous owner as improvement type and ignores the actual removed type.
 0x2403210	c6::requirements::PlayerHasImprovement::OnInitialize pillage and repair callback	tests/effect_owners.cpp player_improvement	implemented	Test emits both game signals against changed live plots.
+0x24208a0	c6::modifiers::ArgumentProcessor::GetCivicIndex	tests/modifier_arguments.cpp scalars	implemented	Exact first match in names supplied in collection index order.
 0x242ea20	c6::modifiers::events::ImprovementReference::Create	tests/effect_owners.cpp other_owners	implemented	Bound city world resolves live plot ownership.
 0x2525e80	c6::builder::Parameters::Parameters	tests/effect_owners.cpp other_owners	implemented	Type-only overload.

@@ -104,6 +104,10 @@ void scalars() {
     const std::string names[]{"abc", "ABC", "ABC"};
     ModifierArguments lookup{{"Name", "ABC"}, {"Other", "Abc"}};
     ArgumentProcessor indices(lookup, {});
+    check(indices.GetFeatureIndex("Name", names, -1) == 1 && indices.GetFeatureIndex("Other", names, 9) == 9 &&
+          indices.GetFeatureIndex("Missing", names, 7) == 7, "feature first exact match and fallback");
+    check(indices.GetCivicIndex("Name", names, -1) == 1 && indices.GetCivicIndex("Other", names, 9) == 9 &&
+          indices.GetCivicIndex("Missing", names, 7) == 7, "civic first exact match and fallback");
     check(indices.GetYieldIndex("Name", names, -1) == 1 && indices.GetYieldIndex("Other", names, 9) == 9 &&
           indices.GetYieldIndex("Missing", names, 7) == 7, "yield exact match and fallback");
     check(indices.GetImprovementIndex("Name", names, -1) == 1 &&
@@ -282,11 +286,6 @@ void test_0x20df410() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x20df410";
 }
-// XP2 test 0x20df550
-void test_0x20df550() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x20df550";
-}
 // XP2 test 0x20df860
 void test_0x20df860() {
     // Arrange a direct call and check return, state, effects and RNG.
@@ -311,11 +310,6 @@ void test_0x241f7b0() {
 void test_0x2420120() {
     // Arrange a direct call and check return, state, effects and RNG.
     throw "TODO: verify 0x2420120";
-}
-// XP2 test 0x24208a0
-void test_0x24208a0() {
-    // Arrange a direct call and check return, state, effects and RNG.
-    throw "TODO: verify 0x24208a0";
 }
 // XP2 test 0x2420990
 void test_0x2420990() {

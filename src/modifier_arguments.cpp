@@ -84,6 +84,16 @@ Id definition_index(const ArgumentProcessor& args, std::string_view key,
 }
 } // namespace
 
+// Linux XP2 RVA 0x20df550
+Id ArgumentProcessor::GetFeatureIndex(std::string_view key, std::span<const std::string> types, Id fallback) const {
+    return definition_index(*this, key, types, fallback);
+}
+
+// Linux XP2 RVA 0x24208a0
+Id ArgumentProcessor::GetCivicIndex(std::string_view key, std::span<const std::string> types, Id fallback) const {
+    return definition_index(*this, key, types, fallback);
+}
+
 // Linux XP2 RVA 0x20dd540
 Id ArgumentProcessor::GetYieldIndex(std::string_view key, std::span<const std::string> types, Id fallback) const {
     return definition_index(*this, key, types, fallback);
@@ -331,10 +341,6 @@ uint32_t c6::modifiers::ArgumentProcessor::GetDefinitionIndex<GameCore::Definiti
 uint32_t c6::modifiers::ArgumentProcessor::GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD> & definitions, uint32_t default_value) const {
     throw "TODO: reconstruct 0x20df410";
 }
-// XP2 pending 0x20df550
-uint32_t c6::modifiers::ArgumentProcessor::GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature> & definitions, uint32_t default_value) const {
-    throw "TODO: reconstruct 0x20df550";
-}
 // XP2 pending 0x20df860
 uint32_t c6::modifiers::ArgumentProcessor::GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass> & definitions, uint32_t default_value) const {
     throw "TODO: reconstruct 0x20df860";
@@ -354,10 +360,6 @@ uint32_t c6::modifiers::ArgumentProcessor::GetDefinitionIndex<GameCore::Definiti
 // XP2 pending 0x2420120
 uint32_t c6::modifiers::ArgumentProcessor::GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Happiness> & definitions, uint32_t default_value) const {
     throw "TODO: reconstruct 0x2420120";
-}
-// XP2 pending 0x24208a0
-uint32_t c6::modifiers::ArgumentProcessor::GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic> & definitions, uint32_t default_value) const {
-    throw "TODO: reconstruct 0x24208a0";
 }
 // XP2 pending 0x2420990
 uint32_t c6::modifiers::ArgumentProcessor::GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> >(c6::modifiers::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> & definitions, uint32_t default_value) const {
