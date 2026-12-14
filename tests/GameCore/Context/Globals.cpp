@@ -1,19 +1,11 @@
 #include "GameCore/Context/Globals.hpp"
 
-// XP2 test 0x1fcc320 Globals::GetGame
 // XP2 test 0x1fe31d0 Globals::GetLogging
-// XP2 test 0x1fe4cb0 Globals::GetParameters
-// XP2 test 0x2003e60 Globals::GetConfiguration
 // XP2 test 0x2103fb0 Globals::GetEngineUtility
 // XP2 test 0x2171660 Globals::GetScriptSystem
-// XP2 test 0x21e3ef0 Globals::EditGame
-// XP2 test 0x263d820 Globals::EditConfiguration
 // XP2 test 0x290b8a0 Globals::GetMap
 // XP2 test 0x290b8b0 Globals::EditMap
 // XP2 test 0x290b8c0 Globals::GetLogFile
-// XP2 test 0x290b8e0 Globals::GetConfigurationDatabase
-// XP2 test 0x290b8f0 Globals::GetGameplayDatabase
-// XP2 test 0x290b910 Globals::GetTags
 // XP2 test 0x290b920 Globals::GetPlayerManager
 // XP2 test 0x290b950 Globals::EditPlayer
 // XP2 test 0x290b970 Globals::IsPlayerHuman

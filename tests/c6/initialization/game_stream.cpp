@@ -1276,32 +1276,20 @@ int main(int argc, char** argv) try {
     return 1;
 }
 
-// XP2 test 0x24264d0 Instance::GetConfiguration
-// XP2 test 0x263d890 Instance::EditConfiguration
 // XP2 test 0x27226b0 Instance::GetGame
 // XP2 test 0x2906890 Instance::GetGame
 // XP2 test 0x290c000 Instance::Instance
 // XP2 test 0x290c200 Instance::~Instance
 // XP2 test 0x290c310 Instance::~Instance
-// XP2 test 0x290c320 Instance::Initialize
-// XP2 test 0x290c460 Instance::Uninitialize
 // XP2 test 0x290c5d0 Instance::UnRegisterAutoArchiveTypes
-// XP2 test 0x290c910 Instance::IsInitialized
-// XP2 test 0x290c920 Instance::GetConfigurationDatabase
-// XP2 test 0x290c930 Instance::GetGameplayDatabase
 // XP2 test 0x290c940 Instance::InitializeDatabase
 // XP2 test 0x290c980 Instance::ValidateDatabase
-// XP2 test 0x290c9c0 Instance::GetCapabilities
-// XP2 test 0x290c9d0 Instance::EditCapabilities
-// XP2 test 0x290c9e0 Instance::GetTags
 // XP2 test 0x290c9f0 Instance::SetConfiguration
 // XP2 test 0x290ca30 Instance::InitializeNewGame
 // XP2 test 0x290cd10 Instance::GetWorldBuilder
 // XP2 test 0x290cd40 Instance::RestoreVisualState
 // XP2 test 0x290cd60 Instance::InitializeVisualState
-// XP2 test 0x290cda0 Instance::StartupGame
 // XP2 test 0x290cfc0 Instance::RegisterAutoArchiveTypes
-// XP2 test 0x290d380 Instance::ShutdownGame
 // XP2 test 0x290d510 Instance::CreateGame
 // XP2 test 0x290d590 Instance::CreateTutorial
 // XP2 test 0x290d610 Instance::CreateScriptingManager

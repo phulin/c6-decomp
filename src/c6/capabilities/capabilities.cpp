@@ -1,5 +1,7 @@
 #include "c6/capabilities/capabilities.hpp"
 #include "c6/components/game_components.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "c6/initialization/game_stream.hpp"
 #include "c6/initialization/starting_grants.hpp"
 
 #include <algorithm>
@@ -175,34 +177,16 @@ void Manager::Destruct() {
     ::xp2::unimplemented(0x290deb0);
 }
 
-// XP2 pending 0x29658e0
+// Linux XP2 RVA 0x29658e0
 const GameCore::Game::Capabilities::Manager & Manager::GetInstance() {
-    /* XP2 assembly
-    0x29658e0: push   rax
-    0x29658e1: call   1e3ea60 <GameCore::Game::Capabilities::Manager::Get()@plt>
-    0x29658e6: pop    rcx
-    0x29658e7: ret
-    */
-    ::xp2::unimplemented(0x29658e0);
+    const auto* context = GameCore::Context::Globals::GetContext();
+    return context ? *context->GetCapabilities() : Get(nullptr);
 }
 
-// XP2 pending 0x29658f0
+// Linux XP2 RVA 0x29658f0
 bool Manager::HasInstance() {
-    /* XP2 assembly
-    0x29658f0: push   rax
-    0x29658f1: call   1e050a0 <GameCore::Context::Globals::GetContext()@plt>
-    0x29658f6: test   rax,rax
-    0x29658f9: je     296590b
-    0x29658fb: mov    rdi,rax
-    0x29658fe: call   1e87350 <GameCore::Context::Instance::GetCapabilities() const@plt>
-    0x2965903: test   rax,rax
-    0x2965906: setne  al
-    0x2965909: jmp    296590d
-    0x296590b: xor    eax,eax
-    0x296590d: pop    rcx
-    0x296590e: ret
-    */
-    ::xp2::unimplemented(0x29658f0);
+    const auto* context = GameCore::Context::Globals::GetContext();
+    return context && context->GetCapabilities();
 }
 
 } // namespace c6::capabilities

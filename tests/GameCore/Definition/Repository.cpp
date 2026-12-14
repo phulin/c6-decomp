@@ -1,4 +1,5 @@
 #include "Database/sqlite.hpp"
+#include "c6/game.hpp"
 #include "definition_context.hpp"
 #include "GameCore/Definition/agenda.hpp"
 #include "GameCore/Definitions/functions.hpp"
@@ -63,6 +64,116 @@ struct RepositoryTest {
             return sqlite.Query(sql, length);
         }
     };
+
+    struct OwnedConnection final : Connection {
+        std::vector<int>& released;
+        int id;
+        OwnedConnection(sqlite3* db, std::vector<int>& released, int id)
+            : Connection(db), released(released), id(id) {}
+        void Destroy() override {
+            released.push_back(id);
+            std::destroy_at(this);
+            ::operator delete(this);
+        }
+    };
+
+    struct CatalogProbe final : Yield {
+        bool& observed;
+        bool replacing;
+        CatalogProbe(bool& observed, bool replacing) : observed(observed), replacing(replacing) {}
+        ~CatalogProbe() override {
+            using Context::Globals;
+            const auto* current = Globals::GetDefinitions();
+            observed = (replacing ? current && current->GetYieldDefinitions().size() == 0 : !current)
+                && Globals::GetTags() && Globals::GetContext()->GetCapabilities();
+        }
+    };
+
+    static void lifecycle() {
+        using Context::Globals;
+        using c6::capabilities::Manager;
+        sqlite3* db = nullptr;
+        check(sqlite3_open(":memory:", &db) == 0, "open gameplay database");
+        check(sqlite3_exec(db, R"(
+            CREATE TABLE TypeProperties(Type, Name, Value);
+            CREATE TABLE GameCapabilities(GameCapability);
+            INSERT INTO GameCapabilities VALUES ('CAP'), ('UNKNOWN');
+            CREATE TABLE Types(Type, Hash, Kind);
+            INSERT INTO Types VALUES ('CAP', -5, 'KIND_CAPABILITY'), ('UNIT', 44, 'KIND_UNIT');
+            CREATE TABLE TypeTags(Type, Tag);
+            INSERT INTO TypeTags VALUES ('UNIT', 'Z'), ('UNIT', 'A'), ('UNIT', 'UNKNOWN'), ('UNKNOWN', 'Z');
+            CREATE TABLE Vocabularies(Vocabulary);
+            INSERT INTO Vocabularies VALUES ('VOCAB');
+            CREATE TABLE Tags(Tag, Vocabulary);
+            INSERT INTO Tags VALUES ('Z', 'VOCAB'), ('UNKNOWN', 'MISSING'), ('A', 'VOCAB');
+            CREATE TABLE Yields(DefaultValue, IconString, Name, OccupiedCityChange, YieldType);
+            INSERT INTO Yields VALUES (1, '', '', 0, 'YIELD_GOLD'), (2, '', '', 0, 'YIELD_FOOD');
+        )", nullptr, nullptr, nullptr) == 0, "seed gameplay catalogs");
+        check(!Manager::HasInstance() && &Manager::GetInstance() == &Manager::Get(nullptr), "no context");
+        c6::test::DefinitionContext fixture;
+        Globals::ms_pkCurrentContext = nullptr;
+        Manager previous;
+        fixture.game.capability_manager = &previous;
+        std::vector<int> released;
+        bool replaced = false, shutdown = false;
+        {
+            Context::Instance context{fixture.stream};
+            auto config = std::make_unique<OwnedConnection>(db, released, 1);
+            auto gameplay = std::make_unique<OwnedConnection>(db, released, 2);
+            auto* config_db = config.get();
+            auto* game_db = gameplay.get();
+            check(!context.IsInitialized() && !context.GetConfigurationDatabase() &&
+                  !context.GetGameplayDatabase() && !context.GetCapabilities() && !context.GetTags(), "empty owner");
+            check(context.Initialize(std::move(config), std::move(gameplay)) && context.IsInitialized() &&
+                  context.Initialize({}, {}) && Globals::GetContext() == &context, "idempotent initialization");
+            check(&context.GetConfiguration() == &fixture.config && &context.EditConfiguration() == &fixture.config &&
+                  Globals::GetConfiguration() == &fixture.config && Globals::EditConfiguration() == &fixture.config,
+                  "shared configuration");
+            check(Globals::GetConfigurationDatabase() == config_db && Globals::GetGameplayDatabase() == game_db &&
+                  !Manager::HasInstance() && !Globals::GetTags(), "game not started");
+            context.indices.SetNoVersion();
+            context.StartupGame();
+            check(config_db->queries.empty() && game_db->queries.size() == 9 + 1499 &&
+                  game_db->queries[0] == "SELECT Count(*) FROM GameCapabilities" &&
+                  game_db->queries[8] == "SELECT Type, Tag from TypeTags", "gameplay database and query order");
+            check(Manager::HasInstance() && &Manager::GetInstance() == context.GetCapabilities() &&
+                  context.EditCapabilities() == fixture.game.capability_manager &&
+                  fixture.game.capability_manager->HasCapability(0xfffffffbU), "capability binding and unsigned hash");
+            check(Globals::GetTags() == context.GetTags() && context.GetTags()->HasTag(44u, "Z") &&
+                  context.GetTags()->HasTag("UNIT", "A") && !context.GetTags()->HasTag("UNIT", "UNKNOWN"),
+                  "tag lookup and missing vocabulary");
+            check(context.indices.GetVersion() == 1 && context.indices.yield_count == 2 &&
+                  context.indices.yield_types.gold == 0 && context.indices.yield_types.food == 1 &&
+                  context.indices.yield_types.faith == -1 && Definitions::GetYieldDefinitions().At(1)->GetDefaultValue() == 2,
+                  "serialized indices follow typed rows");
+            context.m_pkDefinitions->m_YieldDefinitions.push_back(std::make_unique<CatalogProbe>(replaced, true));
+            check(sqlite3_exec(db, "DELETE FROM Yields WHERE YieldType='YIELD_GOLD'; DELETE FROM TypeTags;"
+                               "DELETE FROM GameCapabilities;", nullptr, nullptr, nullptr) == 0, "change rules");
+            context.StartupGame();
+            check(replaced && Definitions::GetYieldDefinitions().size() == 1 && context.indices.yield_types.food == 0 &&
+                  context.indices.yield_types.gold == -1 && !Globals::GetTags()->HasTag(44u, "Z") &&
+                  !fixture.game.capability_manager->HasCapability(0xfffffffbU), "startup replaces all three catalogs");
+            context.m_pkDefinitions->m_YieldDefinitions.push_back(std::make_unique<CatalogProbe>(shutdown, false));
+            c6::Game game;
+            Globals::ms_pkCurrentGame = &game;
+            Globals::ms_pkParameters = &game.parameters;
+            check(Globals::GetGame() == &game && Globals::EditGame() == &game &&
+                  Globals::GetParameters() == &game.parameters, "game globals");
+            context.ShutdownGame();
+            check(shutdown && !Globals::GetGame() && !Globals::GetParameters() && !Globals::GetDefinitions() &&
+                  !Manager::HasInstance() && !Globals::GetTags() && fixture.game.capability_manager == &previous &&
+                  context.IsInitialized() && released.empty(), "ordered game shutdown keeps databases open");
+            context.StartupGame();
+            context.Uninitialize();
+            context.Uninitialize();
+            check(!context.IsInitialized() && !Globals::GetGameplayDatabase() && !Globals::GetConfigurationDatabase() &&
+                  released == std::vector{2, 1} && Globals::GetDefinitions() && Manager::HasInstance(),
+                  "uninitialize releases databases independently of catalogs");
+        }
+        check(!Globals::GetContext() && !Globals::GetConfiguration() && fixture.game.capability_manager == &previous,
+              "owner lifetime");
+        check(sqlite3_close(db) == 0, "all statements finalized");
+    }
 
     static void initialize() {
         sqlite3* db = nullptr;
@@ -133,5 +244,6 @@ struct RepositoryTest {
 int main() {
     GameCore::Definition::RepositoryTest::getters();
     GameCore::Definition::RepositoryTest::release();
+    GameCore::Definition::RepositoryTest::lifecycle();
     GameCore::Definition::RepositoryTest::initialize();
 }

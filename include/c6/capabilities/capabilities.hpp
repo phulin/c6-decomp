@@ -90,9 +90,7 @@ private:
 public:
     // XP2 declaration 0x290deb0
     void Destruct();
-    // XP2 declaration 0x29658e0
     static const GameCore::Game::Capabilities::Manager & GetInstance();
-    // XP2 declaration 0x29658f0
     static bool HasInstance();
 };
 

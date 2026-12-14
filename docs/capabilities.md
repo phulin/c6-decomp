@@ -5,7 +5,10 @@ The [manager](../include/c6/capabilities/capabilities.hpp) answers two different
 a 32-bit value for one player, even for capabilities outside those rules.
 
 Each game state uses its parent context's manager. The explicit context
-argument replaces the native global context lookup. With no context,
+argument replaces the native global context lookup for component owners.
+For the [live catalog](initialization.md#context-catalogs), `HasInstance` checks
+both the current context and the manager slot. `GetInstance` requires a started
+catalog when a context is present. With no context,
 `Manager::Get` and `Manager::Edit` have distinct function-local fallbacks.
 Updating the latter leaves read-only queries unchanged. The free function
 `Get` delegates to the read-only accessor.

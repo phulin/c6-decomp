@@ -6,6 +6,37 @@ known gaps for the new-game path starting at
 configuration and manager dependencies. [PostInitialize](autoplay.md) and subsequent updates
 are separate calls.
 
+## Context catalogs
+
+[ContextStream](../include/c6/initialization/game_stream.hpp) represents the
+database and catalog part of XP2's context. The [records](functions/context_catalog.tsv)
+distinguish the completed accessors from four partial lifecycle methods.
+
+* Pass ownership of configuration and gameplay connection interfaces to
+  `Initialize`. With `Database::SQLiteConnection`, the host keeps both SQLite
+  handles alive and closes them after the wrappers are released. The configuration
+  object belongs to the attached initializer. The host supplies ready connections
+  in place of engine paths, loggers and connection creation.
+* Call `StartupGame` with the gameplay database available, including
+  `TypeProperties` for named rows. It replaces definitions, capabilities and
+  tags in that order, then loads definitions and initializes yield indices.
+  The capability manager is bound to the initializer and inherits the existing
+  engine allowance query. The capability and tag SQL comes from XP2
+  `0x29653b0` and `0x2d52630`. The catalog path ends before the native game
+  factory and manager startup. The host still owns the game and its components.
+* Call `ShutdownGame` to clear the game globals, release the catalogs and
+  restore the previous initializer binding. The databases stay open.
+  `Uninitialize` independently releases gameplay and configuration connections
+  in that order. XP2 leaves the context and configuration slots set here.
+  The simulator clears them on destruction of the current context to avoid
+  dangling references. Use one active context at a time.
+
+The [SQLite test](../tests/GameCore/Definition/Repository.cpp) covers startup,
+replacement, release and restart on synthetic rules. The
+[repository audit](../tools/definition_repository.py) checks DWARF ownership,
+getter offsets and the distinct native release sequences. Full engine startup,
+game teardown and native context destruction remain outstanding.
+
 ## Running the model
 
 For live game, map and rules bindings, see [component startup](game_components.md).

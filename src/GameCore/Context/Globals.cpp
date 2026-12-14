@@ -3,14 +3,9 @@
 
 namespace GameCore::Context {
 
-// XP2 pending 0x1fcc320
+// Linux XP2 RVA 0x1fcc320
 GameCore::Game::Instance * Globals::GetGame() {
-    /* XP2 assembly
-    0x1fcc320: mov    rax,QWORD PTR [rip+0x1b42bf1]        # 3b0ef18 <GameCore::Context::Globals::ms_pkCurrentGame-0xf6290>
-    0x1fcc327: mov    rax,QWORD PTR [rax]
-    0x1fcc32a: ret
-    */
-    xp2::unimplemented(0x1fcc320);
+    return ms_pkCurrentGame;
 }
 
 // XP2 pending 0x1fe31d0
@@ -23,24 +18,14 @@ GameCore::Interfaces::ILoggingManager1 * Globals::GetLogging() {
     xp2::unimplemented(0x1fe31d0);
 }
 
-// XP2 pending 0x1fe4cb0
+// Linux XP2 RVA 0x1fe4cb0
 const GameCore::Game::GlobalParameters * Globals::GetParameters() {
-    /* XP2 assembly
-    0x1fe4cb0: mov    rax,QWORD PTR [rip+0x1b3c311]        # 3b20fc8 <GameCore::Context::Globals::ms_pkParameters-0xe41e8>
-    0x1fe4cb7: mov    rax,QWORD PTR [rax]
-    0x1fe4cba: ret
-    */
-    xp2::unimplemented(0x1fe4cb0);
+    return ms_pkParameters;
 }
 
-// XP2 pending 0x2003e60
+// Linux XP2 RVA 0x2003e60
 const GameCore::Configuration::Game::Instance * Globals::GetConfiguration() {
-    /* XP2 assembly
-    0x2003e60: mov    rax,QWORD PTR [rip+0x1b033a9]        # 3b07210 <GameCore::Context::Globals::ms_pkConfiguration-0xfdfc0>
-    0x2003e67: mov    rax,QWORD PTR [rax]
-    0x2003e6a: ret
-    */
-    xp2::unimplemented(0x2003e60);
+    return ms_pkConfiguration;
 }
 
 // Linux XP2 RVA 0x206d4f0
@@ -68,24 +53,14 @@ GameCore::Interfaces::IScriptSystem1 * Globals::GetScriptSystem() {
     xp2::unimplemented(0x2171660);
 }
 
-// XP2 pending 0x21e3ef0
+// Linux XP2 RVA 0x21e3ef0
 GameCore::Game::Instance * Globals::EditGame() {
-    /* XP2 assembly
-    0x21e3ef0: mov    rax,QWORD PTR [rip+0x192b021]        # 3b0ef18 <GameCore::Context::Globals::ms_pkCurrentGame-0xf6290>
-    0x21e3ef7: mov    rax,QWORD PTR [rax]
-    0x21e3efa: ret
-    */
-    xp2::unimplemented(0x21e3ef0);
+    return ms_pkCurrentGame;
 }
 
-// XP2 pending 0x263d820
+// Linux XP2 RVA 0x263d820
 GameCore::Configuration::Game::Instance * Globals::EditConfiguration() {
-    /* XP2 assembly
-    0x263d820: mov    rax,QWORD PTR [rip+0x14c99e9]        # 3b07210 <GameCore::Context::Globals::ms_pkConfiguration-0xfdfc0>
-    0x263d827: mov    rax,QWORD PTR [rax]
-    0x263d82a: ret
-    */
-    xp2::unimplemented(0x263d820);
+    return ms_pkConfiguration;
 }
 
 // Linux XP2 RVA 0x263d880
@@ -136,28 +111,14 @@ GameCore::Interfaces::ILogFile1 * Globals::GetLogFile() {
     xp2::unimplemented(0x290b8c0);
 }
 
-// XP2 pending 0x290b8e0
+// Linux XP2 RVA 0x290b8e0
 Database::IDatabaseConnection1 * Globals::GetConfigurationDatabase() {
-    /* XP2 assembly
-    0x290b8e0: push   rax
-    0x290b8e1: call   1e050a0 <GameCore::Context::Globals::GetContext()@plt>
-    0x290b8e6: mov    rdi,rax
-    0x290b8e9: pop    rax
-    0x290b8ea: jmp    1ec0080 <GameCore::Context::Instance::GetConfigurationDatabase()@plt>
-    */
-    xp2::unimplemented(0x290b8e0);
+    return GetContext()->GetConfigurationDatabase();
 }
 
-// XP2 pending 0x290b8f0
+// Linux XP2 RVA 0x290b8f0
 Database::IDatabaseConnection1 * Globals::GetGameplayDatabase() {
-    /* XP2 assembly
-    0x290b8f0: push   rax
-    0x290b8f1: call   1e050a0 <GameCore::Context::Globals::GetContext()@plt>
-    0x290b8f6: mov    rdi,rax
-    0x290b8f9: pop    rax
-    0x290b8fa: jmp    1ef19a0 <GameCore::Context::Instance::GetGameplayDatabase()@plt>
-    */
-    xp2::unimplemented(0x290b8f0);
+    return GetContext()->GetGameplayDatabase();
 }
 
 // Linux XP2 RVA 0x290b900
@@ -165,16 +126,9 @@ const GameCore::Definition::Repository * Globals::GetDefinitions() {
     return GetContext()->GetDefinitions();
 }
 
-// XP2 pending 0x290b910
+// Linux XP2 RVA 0x290b910
 const GameCore::Tag::Repository * Globals::GetTags() {
-    /* XP2 assembly
-    0x290b910: push   rax
-    0x290b911: call   1e050a0 <GameCore::Context::Globals::GetContext()@plt>
-    0x290b916: mov    rdi,rax
-    0x290b919: pop    rax
-    0x290b91a: jmp    1e33070 <GameCore::Context::Instance::GetTags() const@plt>
-    */
-    xp2::unimplemented(0x290b910);
+    return GetContext()->GetTags();
 }
 
 // XP2 pending 0x290b920

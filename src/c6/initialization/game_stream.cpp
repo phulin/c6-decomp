@@ -15,7 +15,11 @@
 #include "c6/victory/victory.hpp"
 #include "c6/yield_monitor/yield_monitor.hpp"
 
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/yield.hpp"
+
 #include <algorithm>
+#include <deque>
 #include <stdexcept>
 
 namespace c6::initialization {
@@ -352,6 +356,25 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     return in;
 }
 
+namespace {
+plot_yield::YieldTypes ResolveYields(auto index) {
+    plot_yield::YieldTypes types;
+    types.faith = index(plot_yield::faith);
+    types.culture = index(plot_yield::culture);
+    types.food = index(plot_yield::food);
+    types.gold = index(plot_yield::gold);
+    types.production = index(plot_yield::production);
+    types.science = index(plot_yield::science);
+    return types;
+}
+} // namespace
+
+void IndexSerializer::Initialize(const GameCore::Definition::YieldCollection& rows) {
+    version = 1;
+    yield_types = ResolveYields([&](Hash type) { return rows.FindIndex(type); });
+    yield_count = rows.GetCount();
+}
+
 // Linux XP2 RVA 0x2d341d0
 void IndexSerializer::Initialize(plot_yield::Definitions& defs) {
     version = 1;
@@ -359,12 +382,7 @@ void IndexSerializer::Initialize(plot_yield::Definitions& defs) {
         const auto row = std::ranges::find(defs.yields, type, &plot_yield::Yield::hash);
         return row == defs.yields.end() ? -1 : static_cast<Id>(row - defs.yields.begin());
     };
-    defs.types.faith = index(plot_yield::faith);
-    defs.types.culture = index(plot_yield::culture);
-    defs.types.food = index(plot_yield::food);
-    defs.types.gold = index(plot_yield::gold);
-    defs.types.production = index(plot_yield::production);
-    defs.types.science = index(plot_yield::science);
+    defs.types = yield_types = ResolveYields(index);
     yield_count = static_cast<Id>(defs.yields.size());
 }
 
@@ -382,6 +400,24 @@ void IndexSerializer::SetNoVersion() { version = -1; }
 
 // Linux XP2 RVA 0x2d342b0
 Id IndexSerializer::GetVersion() const { return version; }
+
+using GameCore::Context::Globals;
+
+// The simulator borrows the initializer and its configuration. Never leave a
+// borrowed manager or a current-context pointer referring to a destroyed owner.
+void ContextStream::DetachCapabilities() {
+    auto& bound = stream.game.capability_manager;
+    if (m_pkCapabilities && bound == m_pkCapabilities.get()) bound = previous_capabilities;
+    previous_capabilities = nullptr;
+}
+
+ContextStream::~ContextStream() {
+    DetachCapabilities();
+    if (Globals::ms_pkCurrentContext == this) {
+        Globals::ms_pkCurrentContext = nullptr;
+        Globals::ms_pkConfiguration = nullptr;
+    }
+}
 
 // Linux XP2 RVA 0x290bbe0
 bool ContextStream::IsLoading() const { return loading; }
@@ -608,22 +644,14 @@ Id ContextStream::Read(std::istream& in) {
 
 namespace c6::initialization {
 
-// XP2 pending 0x24264d0
+// Linux XP2 RVA 0x24264d0
 const GameCore::Configuration::Game::Instance & ContextStream::GetConfiguration() {
-    /* XP2 assembly
-    0x24264d0: lea    rax,[rdi+0xd40]
-    0x24264d7: ret
-    */
-    ::xp2::unimplemented(0x24264d0);
+    return stream.game.config;
 }
 
-// XP2 pending 0x263d890
+// Linux XP2 RVA 0x263d890
 GameCore::Configuration::Game::Instance & ContextStream::EditConfiguration() {
-    /* XP2 assembly
-    0x263d890: lea    rax,[rdi+0xd40]
-    0x263d897: ret
-    */
-    ::xp2::unimplemented(0x263d890);
+    return stream.game.config;
 }
 
 // XP2 pending 0x27226b0
@@ -860,8 +888,8 @@ void ContextStream::Destruct() {
     ::xp2::unimplemented(0x290c200);
 }
 
-// XP2 pending 0x290c320
-bool ContextStream::Initialize() {
+// Linux XP2 RVA 0x290c320
+bool ContextStream::Initialize(Connection configuration, Connection gameplay) {
     /* XP2 assembly
     0x290c320: push   r15
     0x290c322: push   r14
@@ -944,10 +972,17 @@ bool ContextStream::Initialize() {
     0x290c44e: mov    rdi,rbx
     0x290c451: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x290c320);
+    if (!m_Initialized) {
+        Globals::ms_pkCurrentContext = this;
+        m_pConfigurationDatabase = std::move(configuration);
+        m_pGameplayDatabase = std::move(gameplay);
+        Globals::ms_pkConfiguration = &EditConfiguration();
+        m_Initialized = true;
+    }
+    return true;
 }
 
-// XP2 pending 0x290c460
+// Linux XP2 RVA 0x290c460
 void ContextStream::Uninitialize() {
     /* XP2 assembly
     0x290c460: push   r14
@@ -1037,7 +1072,12 @@ void ContextStream::Uninitialize() {
     0x290c5c6: pop    r14
     0x290c5c8: ret
     */
-    ::xp2::unimplemented(0x290c460);
+    if (!m_Initialized) return;
+    m_Initialized = false;
+    Globals::ms_pkCurrentGame = nullptr;
+    Globals::ms_pkParameters = nullptr;
+    m_pGameplayDatabase.reset();
+    m_pConfigurationDatabase.reset();
 }
 
 // XP2 pending 0x290c5d0
@@ -1244,31 +1284,19 @@ void ContextStream::UnRegisterAutoArchiveTypes() {
     ::xp2::unimplemented(0x290c5d0);
 }
 
-// XP2 pending 0x290c910
+// Linux XP2 RVA 0x290c910
 bool ContextStream::IsInitialized() const {
-    /* XP2 assembly
-    0x290c910: mov    al,BYTE PTR [rdi+0x8]
-    0x290c913: ret
-    */
-    ::xp2::unimplemented(0x290c910);
+    return m_Initialized;
 }
 
-// XP2 pending 0x290c920
+// Linux XP2 RVA 0x290c920
 Database::IDatabaseConnection1 * ContextStream::GetConfigurationDatabase() {
-    /* XP2 assembly
-    0x290c920: mov    rax,QWORD PTR [rdi+0x18]
-    0x290c924: ret
-    */
-    ::xp2::unimplemented(0x290c920);
+    return m_pConfigurationDatabase.get();
 }
 
-// XP2 pending 0x290c930
+// Linux XP2 RVA 0x290c930
 Database::IDatabaseConnection1 * ContextStream::GetGameplayDatabase() {
-    /* XP2 assembly
-    0x290c930: mov    rax,QWORD PTR [rdi+0x20]
-    0x290c934: ret
-    */
-    ::xp2::unimplemented(0x290c930);
+    return m_pGameplayDatabase.get();
 }
 
 // XP2 pending 0x290c940
@@ -1315,31 +1343,19 @@ const GameCore::Definition::Repository * ContextStream::GetDefinitions() const {
     return m_pkDefinitions.get();
 }
 
-// XP2 pending 0x290c9c0
+// Linux XP2 RVA 0x290c9c0
 const GameCore::Game::Capabilities::Manager * ContextStream::GetCapabilities() const {
-    /* XP2 assembly
-    0x290c9c0: mov    rax,QWORD PTR [rdi+0x38]
-    0x290c9c4: ret
-    */
-    ::xp2::unimplemented(0x290c9c0);
+    return m_pkCapabilities.get();
 }
 
-// XP2 pending 0x290c9d0
+// Linux XP2 RVA 0x290c9d0
 GameCore::Game::Capabilities::Manager * ContextStream::EditCapabilities() {
-    /* XP2 assembly
-    0x290c9d0: mov    rax,QWORD PTR [rdi+0x38]
-    0x290c9d4: ret
-    */
-    ::xp2::unimplemented(0x290c9d0);
+    return m_pkCapabilities.get();
 }
 
-// XP2 pending 0x290c9e0
+// Linux XP2 RVA 0x290c9e0
 const GameCore::Tag::Repository * ContextStream::GetTags() const {
-    /* XP2 assembly
-    0x290c9e0: mov    rax,QWORD PTR [rdi+0x40]
-    0x290c9e4: ret
-    */
-    ::xp2::unimplemented(0x290c9e0);
+    return m_pkTags.get();
 }
 
 // XP2 pending 0x290c9f0
@@ -1452,7 +1468,63 @@ bool ContextStream::InitializeVisualState() {
     ::xp2::unimplemented(0x290cd60);
 }
 
-// XP2 pending 0x290cda0
+namespace {
+using Query = std::unique_ptr<Database::IDatabaseQuery1>;
+
+capabilities::Rules ReadCapabilities(Database::IDatabaseConnection1& db) {
+    Query count(db.Query("SELECT Count(*) FROM GameCapabilities", -1));
+    Query rows(db.Query("SELECT T.Hash FROM GameCapabilities GC INNER JOIN Types T on GC.GameCapability = T.Type", -1));
+    capabilities::Rules rules;
+    rules.rows_available = bool(rows);
+    if (count && rows && count->Step()) {
+        rules.count = count->GetInt(0);
+        while (rows->Step()) rules.hashes.push_back(static_cast<Hash>(rows->GetInt(0)));
+    } else {
+        rules.count.reset();
+    }
+    return rules;
+}
+
+TagRepository ReadTags(Database::IDatabaseConnection1& db) {
+    std::vector<TagRepository::TypeRow> types;
+    std::vector<std::string> vocabularies;
+    std::vector<TagRepository::TagRow> tags;
+    std::vector<TagRepository::Link> links;
+    if (Query count{db.Query("select count(*), count(distinct Type) from TypeTags", -1)}; count && count->Step()) {
+        links.reserve(count->GetInt(0));
+        types.reserve(count->GetInt(1));
+    }
+    if (Query rows{db.Query("select distinct TypeTags.Type, Types.Hash, Types.Kind from TypeTags inner join Types "
+                            "on TypeTags.Type = Types.Type order by TypeTags.Type", -1)}) {
+        while (rows->Step()) {
+            const auto* type = rows->GetText(0);
+            const auto hash = static_cast<Hash>(rows->GetInt(1));
+            const auto* kind = rows->GetText(2);
+            if (type && kind) types.push_back({type, hash, kind});
+        }
+    }
+    if (Query count{db.Query("SELECT count(*) from Vocabularies", -1)}; count && count->Step())
+        vocabularies.reserve(count->GetInt(0));
+    if (Query rows{db.Query("SELECT Vocabulary from Vocabularies order by Vocabulary", -1)}) {
+        while (rows->Step())
+            if (const auto* vocabulary = rows->GetText(0)) vocabularies.emplace_back(vocabulary);
+    }
+    // The resolved-row API borrows strings. SQLite column text expires on Step.
+    std::deque<std::string> strings;
+    auto save = [&](const char* text) { return text ? strings.emplace_back(text).c_str() : nullptr; };
+    if (Query count{db.Query("SELECT count(*) from Tags", -1)}; count && count->Step())
+        tags.reserve(count->GetInt(0));
+    if (Query rows{db.Query("SELECT Tag, Vocabulary from Tags order by Tag", -1)}) {
+        while (rows->Step()) tags.push_back({save(rows->GetText(0)), save(rows->GetText(1))});
+    }
+    if (Query rows{db.Query("SELECT Type, Tag from TypeTags", -1)}) {
+        while (rows->Step()) links.push_back({save(rows->GetText(0)), save(rows->GetText(1))});
+    }
+    return TagRepository::Construct(types, vocabularies, tags, links);
+}
+} // namespace
+
+// Linux XP2 RVA 0x290cda0
 void ContextStream::StartupGame() {
     /* XP2 assembly
     0x290cda0: push   rbp
@@ -1597,7 +1669,18 @@ void ContextStream::StartupGame() {
     0x290cfb8: mov    rdi,rbx
     0x290cfbb: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x290cda0);
+    auto* db = m_pGameplayDatabase.get();
+    m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto rules = ReadCapabilities(*db);
+    auto manager = std::make_unique<capabilities::Manager>(&rules);
+    auto& bound = stream.game.capability_manager;
+    if (!m_pkCapabilities) previous_capabilities = bound;
+    if (bound) manager->engine = bound->engine;
+    bound = manager.get();
+    m_pkCapabilities = std::move(manager);
+    m_pkTags = std::make_unique<TagRepository>(ReadTags(*db));
+    m_pkDefinitions->Initialize(db);
+    indices.Initialize(m_pkDefinitions->GetYieldDefinitions());
 }
 
 // XP2 pending 0x290cfc0
@@ -1824,7 +1907,7 @@ void ContextStream::RegisterAutoArchiveTypes() {
     ::xp2::unimplemented(0x290cfc0);
 }
 
-// XP2 pending 0x290d380
+// Linux XP2 RVA 0x290d380
 void ContextStream::ShutdownGame() {
     /* XP2 assembly
     0x290d380: push   r14
@@ -1920,7 +2003,12 @@ void ContextStream::ShutdownGame() {
     0x290d4ff: pop    r14
     0x290d501: jmp    1f09300 <FAutoArchive_ShutdownClassNameMap()@plt>
     */
-    ::xp2::unimplemented(0x290d380);
+    Globals::ms_pkCurrentGame = nullptr;
+    Globals::ms_pkParameters = nullptr;
+    m_pkDefinitions.reset();
+    DetachCapabilities();
+    m_pkCapabilities.reset();
+    m_pkTags.reset();
 }
 
 // XP2 pending 0x290d510

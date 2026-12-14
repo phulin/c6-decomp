@@ -14,7 +14,7 @@ def code(cache, addr):
     return re.sub(r'^(call|jmp) +[0-9a-f]+ <', r'\1 <', text.strip().replace(NS, ''), flags=re.M)
 
 
-def layout(folder):
+def layout(folder, cache):
     owners = {'GameCore::Context::Instance', 'GameCore::Context::Globals', NS + 'Repository'}
     with (folder / 'types.jsonl').open() as stream:
         candidates = (json.loads(line) for line in stream if 'm_pkDefinitions' in line or
@@ -28,9 +28,20 @@ def layout(folder):
         if m['kind'] == 'field':
             section = {'public': public, 'protected': protected}[m['access']]
             require(m['static'] and m['name'] + ' = nullptr;' in section, m['name'])
-    require(any(m['name'] == 'm_pkDefinitions' and m['offset'] == 0x30 and
-                m['type'].startswith('std::__1::unique_ptr<GameCore::Definition::Repository,')
-                for m in context['members']), 'context ownership')
+    slots = [
+        ('m_pConfigurationDatabase', 0x18, 'Database::IDatabaseConnection1', '0x290c920'),
+        ('m_pGameplayDatabase', 0x20, 'Database::IDatabaseConnection1', '0x290c930'),
+        ('m_pkDefinitions', 0x30, NS + 'Repository', '0x290c9b0'),
+        ('m_pkCapabilities', 0x38, 'GameCore::Game::Capabilities::Manager', '0x290c9c0'),
+        ('m_pkTags', 0x40, 'GameCore::Tag::Repository', '0x290c9e0'),
+    ]
+    members = {m['name']: m for m in context['members'] if m['kind'] == 'field'}
+    for name, offset, target, addr in slots:
+        member = members[name]
+        require(member['offset'] == offset and member['type'].startswith(f'std::__1::unique_ptr<{target},'),
+                'context ownership ' + name)
+        require(code(cache, addr) == f'mov    rax,QWORD PTR [rdi+{offset:#x}]\nret', name)
+    require(code(cache, '0x290c9d0') == code(cache, '0x290c9c0'), 'editable capabilities')
     repo = rows[NS + 'Repository']
     require(repo['size'] == 0x2e80 and not repo['bases'], 'repository size or inheritance')
     fields = {}
@@ -70,7 +81,6 @@ def access(cache, symbols, fields):
         require(re.fullmatch(r'mov    rax,QWORD PTR \[rip\+0x\w+\] +# 3b06688 '
                              r'<GameCore::Context::Globals::ms_pkCurrentContext-0xfeb18>\n'
                              r'mov    rax,QWORD PTR \[rax\]\nret', code(cache, addr)), addr)
-    require(code(cache, '0x290c9b0') == 'mov    rax,QWORD PTR [rdi+0x30]\nret', 'context slot')
     require(code(cache, '0x290b900') == """push   rax
 call <GameCore::Context::Globals::GetContext()@plt>
 mov    rdi,rax
@@ -95,6 +105,19 @@ ret""", method)
 
 def ownership(cache):
     startup = code(cache, '0x290cda0')
+    init = code(cache, '0x290c320')
+    require(re.findall(r'mov    QWORD PTR \[rbx\+(0x\w+)\],rax', init)[:2] == ['0x18', '0x20']
+            and init.index('ms_pkCurrentContext') < init.index('Database::CreateConnection')
+            < init.index('ms_pkConfiguration') < init.index('mov    BYTE PTR [rbx+0x8],0x1'), 'context initialization')
+    steps = ['mov    QWORD PTR [rbx+' + slot + '],r15' for slot in ('0x30', '0x38', '0x40')]
+    steps.extend(['call <Repository::Initialize(', 'call <GameCore::IndexSerializer::Initialize()',
+                  'cmp    QWORD PTR [rbx+0x28],0x0'])
+    positions = [startup.index(step) for step in steps]
+    require(positions == sorted(positions), 'startup catalog and index order')
+    for address, slots in [('0x290c200', ['40', '38', '30', '20', '18']),
+                           ('0x290d380', ['30', '38', '40']), ('0x290c460', ['20', '18'])]:
+        require(re.findall(r'mov    QWORD PTR \[rbx\+0x(18|20|30|38|40)\],0x0', code(cache, address)) == slots,
+                'context release order ' + address)
     require('mov    edi,0x2e80' in startup and """mov    r15,rax
 mov    rdi,r15
 call <Repository::Repository()@plt>
@@ -199,7 +222,7 @@ def initialize(cache, symbols, fields, aliases):
 def review():
     folder = evidence()
     cache = Listings(folder)
-    fields, aliases = layout(folder)
+    fields, aliases = layout(folder, cache)
     symbols = {r['symbol'].replace(NS, ''): r['rva'] for r in read_tsv(folder.parent / 'graph/symbols.tsv')
                if 'GameCore::Definitions::Get' in r['symbol'] or NS + 'Repository::Get' in r['symbol']
                or NS + 'ResolveReferences_' in r['symbol']}
