@@ -1,4 +1,6 @@
 #include "GameCore/Lua/IBarbarianTribes.hpp"
+#include "c6/builder/builder.hpp"
+#include "c6/npc.hpp"
 
 namespace GameCore::Lua {
 
@@ -10,14 +12,15 @@ void IBarbarianTribes::PushMethods(lua_State* L, int t) {
     GameCore::Lua::detail::setMethod(L, t, "StartOperationWithCityTarget", lStartOperationWithCityTarget);
 }
 
-// XP2 pending 0x2ca08c0
-int32_t IBarbarianTribes::lCreateTribeOfType(lua_State * L) {
-    /* XP2 assembly
-    0x2ca08c0: mov    rsi,QWORD PTR [rip+0xe71a79]        # 3b12340 <GameCore::Barbarian::Manager::CreateTribeOfType(GameCore::BarbarianTribeTypes, int)+0x12e1e90>
-    0x2ca08c7: xor    edx,edx
-    0x2ca08c9: jmp    1e0c500 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IBarbarianTribes, GameCore::Barbarian::Manager>::BasicLuaMethod<int, GameCore::BarbarianTribeTypes, int>(lua_State*, int (GameCore::Barbarian::Manager::*)(GameCore::BarbarianTribeTypes, int))@plt>
-    */
-    xp2::unimplemented(0x2ca08c0);
+// Linux XP2 RVA 0x2ca08c0
+int32_t IBarbarianTribes::lCreateTribeOfType(lua_State* L) {
+    auto* manager = GetInstance(L, 1);
+    const auto type = Args::toValue<BarbarianTribeTypes>(L, 2);
+    const int plot = Args::toValue<int>(L, 3);
+    if (!manager->build) return luaL_error(L, "Barbarian camps are not bound to a game.");
+    auto& gameplay = manager->build->game.grants.game.gameplay;
+    Args::pushValue(L, manager->CreateTribeOfType(int(type), plot, gameplay));
+    return 1;
 }
 
 // XP2 pending 0x2ca08d0
@@ -30,24 +33,32 @@ int32_t IBarbarianTribes::lCreateSpecificTribe(lua_State * L) {
     xp2::unimplemented(0x2ca08d0);
 }
 
-// XP2 pending 0x2ca08e0
-int32_t IBarbarianTribes::lCreateTribeUnits(lua_State * L) {
-    /* XP2 assembly
-    0x2ca08e0: mov    rsi,QWORD PTR [rip+0xe77491]        # 3b17d78 <GameCore::Barbarian::Manager::CreateTribeUnits(int, char const*, int, int, int)+0x12e7278>
-    0x2ca08e7: xor    edx,edx
-    0x2ca08e9: jmp    1e4dc50 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IBarbarianTribes, GameCore::Barbarian::Manager>::BasicLuaMethod<bool, int, char const*, int, int, int>(lua_State*, bool (GameCore::Barbarian::Manager::*)(int, char const*, int, int, int))@plt>
-    */
-    xp2::unimplemented(0x2ca08e0);
+// Linux XP2 RVA 0x2ca08e0
+int32_t IBarbarianTribes::lCreateTribeUnits(lua_State* L) {
+    auto* manager = GetInstance(L, 1);
+    const int tribe = Args::toValue<int>(L, 2);
+    const char* tag = Args::toValue<const char*>(L, 3);
+    const int count = Args::toValue<int>(L, 4);
+    const int plot = Args::toValue<int>(L, 5);
+    const int radius = Args::toValue<int>(L, 6);
+    Args::pushValue(L, manager->CreateTribeUnits(tribe, tag ? tag : "", count, plot, radius));
+    return 1;
 }
 
-// XP2 pending 0x2ca08f0
-int32_t IBarbarianTribes::lStartOperationWithCityTarget(lua_State * L) {
-    /* XP2 assembly
-    0x2ca08f0: mov    rsi,QWORD PTR [rip+0xe6bda1]        # 3b0c698 <GameCore::Barbarian::Manager::StartOperationWithCityTarget(int, char const*, GameCore::PlayerTypes, unsigned int)+0x12dba68>
-    0x2ca08f7: xor    edx,edx
-    0x2ca08f9: jmp    1eadb10 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IBarbarianTribes, GameCore::Barbarian::Manager>::BasicLuaMethod<bool, int, char const*, GameCore::PlayerTypes, unsigned int>(lua_State*, bool (GameCore::Barbarian::Manager::*)(int, char const*, GameCore::PlayerTypes, unsigned int))@plt>
-    */
-    xp2::unimplemented(0x2ca08f0);
+// Linux XP2 RVA 0x2ca08f0
+int32_t IBarbarianTribes::lStartOperationWithCityTarget(lua_State* L) {
+    auto* manager = GetInstance(L, 1);
+    const int tribe = Args::toValue<int>(L, 2);
+    const char* operation = Args::toValue<const char*>(L, 3);
+    const auto owner = Args::toValue<PlayerTypes>(L, 4);
+    const auto city = Args::toValue<unsigned>(L, 5);
+    try {
+        Args::pushValue(L, operation && manager->StartOperationWithCityTarget(tribe, operation, int(owner), city));
+        return 1;
+    } catch (const std::bad_function_call&) {
+        // The simulator host may have supplied the map without operation services.
+    }
+    return luaL_error(L, "Barbarian operation services are not bound.");
 }
 
 } // namespace GameCore::Lua
