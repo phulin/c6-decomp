@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Difficulty : public IProperties {
 public:
+    std::string m_Name{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x2282f50
@@ -30,9 +35,7 @@ public:
     // Linux XP2 RVA 0x20e9360
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DifficultyTypeHash; }
 
-    // XP2 declaration 0x21f2280
     void SetDifficultyType(const char * difficultyType);
-    // XP2 declaration 0x21f22c0
     void SetName(const char * name);
     // XP2 declaration 0x222b7e0
     static void Construct();
@@ -41,9 +44,7 @@ public:
     void Destruct();
     // XP2 declaration 0x231b780
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x26db250
     const char * GetDifficultyType() const;
-    // XP2 declaration 0x295c0a0
     const char * GetName() const;
 };
 }

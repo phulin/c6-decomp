@@ -5,9 +5,17 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Discussion : public IProperties {
 public:
+    std::string m_Description{};
+    std::string m_DiscussionType{};
+    std::string m_Name{};
+    std::string m_ProposalType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_ProposalTypeHash{};
     CongressAiChangeReferenceCollection m_AiChangeCollectionReference{};
@@ -48,15 +56,10 @@ public:
     // Linux XP2 RVA 0x20511f0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DiscussionTypeHash; }
 
-    // XP2 declaration 0x21f45b0
     void SetDescription(const char * description);
-    // XP2 declaration 0x21f45d0
     void SetDiscussionType(const char * discussionType);
-    // XP2 declaration 0x21f4610
     void SetEmergencyType(const char * emergencyType);
-    // XP2 declaration 0x21f4690
     void SetName(const char * name);
-    // XP2 declaration 0x21f46b0
     void SetProposalType(const char * proposalType);
     // XP2 declaration 0x222e170
     static void Construct();
@@ -65,13 +68,9 @@ public:
     void Destruct();
     // XP2 declaration 0x231b9f0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ba20
     const char * GetTypeName() const;
-    // XP2 declaration 0x27ba8b0
     const char * GetName() const;
-    // XP2 declaration 0x27ba8d0
     const char * GetDescription() const;
-    // XP2 declaration 0x2c4feb0
     const char * GetDiscussionType() const;
 };
 }

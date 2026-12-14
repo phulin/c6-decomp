@@ -1,68 +1,27 @@
 #include "GameCore/Definition/great_work_object_type.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fda60
-void GreatWorkObjectType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
-    /* XP2 assembly
-    0x21fda60: push   r14
-    0x21fda62: push   rbx
-    0x21fda63: push   rax
-    0x21fda64: mov    rbx,rsi
-    0x21fda67: mov    r14,rdi
-    0x21fda6a: lea    rdi,[r14+0x20]
-    0x21fda6e: test   rbx,rbx
-    0x21fda71: je     21fda85
-    0x21fda73: mov    rsi,rbx
-    0x21fda76: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fda7b: mov    rdi,rbx
-    0x21fda7e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fda83: jmp    21fda8c
-    0x21fda85: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fda8a: xor    eax,eax
-    0x21fda8c: mov    DWORD PTR [r14+0x18],eax
-    0x21fda90: add    rsp,0x8
-    0x21fda94: pop    rbx
-    0x21fda95: pop    r14
-    0x21fda97: ret
-    */
-    ::xp2::unimplemented(0x21fda60);
+// Linux XP2 RVA 0x21fda60
+void GreatWorkObjectType::SetGreatWorkObjectType(const char* greatWorkObjectType) {
+    m_GreatWorkObjectType = greatWorkObjectType ? greatWorkObjectType : "";
+    m_GreatWorkObjectTypeHash = greatWorkObjectType ? c6::initialization::MakeHash(greatWorkObjectType) : 0;
 }
 
-// XP2 pending 0x21fdaa0
-void GreatWorkObjectType::SetIconString(const char * iconString) {
-    /* XP2 assembly
-    0x21fdaa0: add    rdi,0x28
-    0x21fdaa4: test   rsi,rsi
-    0x21fdaa7: je     21fdaae
-    0x21fdaa9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fdaae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fdaa0);
+// Linux XP2 RVA 0x21fdaa0
+void GreatWorkObjectType::SetIconString(const char* iconString) {
+    m_IconString = iconString ? iconString : "";
 }
 
-// XP2 pending 0x21fdac0
-void GreatWorkObjectType::SetName(const char * name) {
-    /* XP2 assembly
-    0x21fdac0: add    rdi,0x30
-    0x21fdac4: test   rsi,rsi
-    0x21fdac7: je     21fdace
-    0x21fdac9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fdace: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fdac0);
+// Linux XP2 RVA 0x21fdac0
+void GreatWorkObjectType::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x21fdae0
-void GreatWorkObjectType::SetPseudoYieldType(const char * pseudoYieldType) {
-    /* XP2 assembly
-    0x21fdae0: add    rdi,0x38
-    0x21fdae4: test   rsi,rsi
-    0x21fdae7: je     21fdaee
-    0x21fdae9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fdaee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fdae0);
+// Linux XP2 RVA 0x21fdae0
+void GreatWorkObjectType::SetPseudoYieldType(const char* pseudoYieldType) {
+    m_PseudoYieldType = pseudoYieldType ? pseudoYieldType : "";
 }
 
 // XP2 pending 0x2238f90

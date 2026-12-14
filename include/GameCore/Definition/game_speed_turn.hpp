@@ -4,9 +4,14 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GameSpeed_Turn : public IProperties {
 public:
+    std::string m_GameSpeedType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const GameSpeed* m_GameSpeedReference{};
@@ -32,7 +37,6 @@ public:
     // Linux XP2 RVA 0x26679a0
     [[nodiscard]] std::int32_t GetTurnsPerIncrement() const { return m_TurnsPerIncrement; }
 
-    // XP2 declaration 0x21f9fd0
     void SetGameSpeedType(const char * gameSpeedType);
     // XP2 declaration 0x2235630
     static void Construct();

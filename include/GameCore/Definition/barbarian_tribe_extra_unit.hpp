@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class BarbarianTribe_ExtraUnit : public IProperties {
 public:
+    std::string m_TribeType{};
+    std::uint32_t m_UnitTypeHash{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -31,9 +37,7 @@ public:
     // Linux XP2 RVA 0x28298b0
     [[nodiscard]] std::uint32_t GetTribeTypeHash() const { return m_TribeTypeHash; }
 
-    // XP2 declaration 0x21ea630
     void SetTribeType(const char * tribeType);
-    // XP2 declaration 0x21ea670
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x2222910
     static void Construct();

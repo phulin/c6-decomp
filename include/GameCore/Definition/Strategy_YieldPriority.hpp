@@ -29,11 +29,8 @@ public:
     // Linux XP2 RVA 0x2321ec0
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    // XP2 declaration 0x2219160
     void SetPseudoYieldType(const char * pseudoYieldType);
-    // XP2 declaration 0x22191c0
     void SetStrategyType(const char * strategyType);
-    // XP2 declaration 0x2219220
     void SetYieldType(const char * yieldType);
     Strategy_YieldPriority();
     virtual ~Strategy_YieldPriority();

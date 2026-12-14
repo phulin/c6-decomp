@@ -1,32 +1,12 @@
 #include "GameCore/Definition/map_xp2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22025b0
-void Map_XP2::SetMapSizeType(const char * mapSizeType) {
-    /* XP2 assembly
-    0x22025b0: push   r14
-    0x22025b2: push   rbx
-    0x22025b3: push   rax
-    0x22025b4: mov    rbx,rsi
-    0x22025b7: mov    r14,rdi
-    0x22025ba: lea    rdi,[r14+0x38]
-    0x22025be: test   rbx,rbx
-    0x22025c1: je     22025d5
-    0x22025c3: mov    rsi,rbx
-    0x22025c6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22025cb: mov    rdi,rbx
-    0x22025ce: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22025d3: jmp    22025dc
-    0x22025d5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22025da: xor    eax,eax
-    0x22025dc: mov    DWORD PTR [r14+0x18],eax
-    0x22025e0: add    rsp,0x8
-    0x22025e4: pop    rbx
-    0x22025e5: pop    r14
-    0x22025e7: ret
-    */
-    ::xp2::unimplemented(0x22025b0);
+// Linux XP2 RVA 0x22025b0
+void Map_XP2::SetMapSizeType(const char* mapSizeType) {
+    m_MapSizeType = mapSizeType ? mapSizeType : "";
+    m_MapSizeTypeHash = mapSizeType ? c6::initialization::MakeHash(mapSizeType) : 0;
 }
 
 // XP2 pending 0x223ec10
@@ -101,13 +81,9 @@ void Map_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231ce40);
 }
 
-// XP2 pending 0x231ce70
-const char * Map_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231ce70: add    rdi,0x38
-    0x231ce74: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231ce70);
+// Linux XP2 RVA 0x231ce70
+const char* Map_XP2::GetTypeName() const {
+    return m_MapSizeType.c_str();
 }
 
 } // namespace GameCore::Definition

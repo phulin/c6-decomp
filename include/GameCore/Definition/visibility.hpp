@@ -4,9 +4,15 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Visibility : public IProperties {
 public:
+    std::string m_Name{};
+    std::string m_VisibilityType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_VisibilityTypeHash{};
     bool m_RevealAgendas{};
@@ -27,9 +33,7 @@ public:
     // Linux XP2 RVA 0x29fba50
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
-    // XP2 declaration 0x221efb0
     void SetName(const char * name);
-    // XP2 declaration 0x221efd0
     void SetVisibilityType(const char * visibilityType);
     // XP2 declaration 0x2277750
     static void Construct();
@@ -38,7 +42,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231f2c0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231f2f0
     const char * GetTypeName() const;
 };
 }

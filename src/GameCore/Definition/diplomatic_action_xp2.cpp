@@ -1,114 +1,26 @@
 #include "GameCore/Definition/diplomatic_action_xp2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f2fe0
-void DiplomaticAction_XP2::SetDiplomaticActionType(const char * diplomaticActionType) {
-    /* XP2 assembly
-    0x21f2fe0: push   r14
-    0x21f2fe2: push   rbx
-    0x21f2fe3: push   rax
-    0x21f2fe4: mov    rbx,rsi
-    0x21f2fe7: mov    r14,rdi
-    0x21f2fea: lea    rdi,[r14+0x38]
-    0x21f2fee: test   rbx,rbx
-    0x21f2ff1: je     21f3005
-    0x21f2ff3: mov    rsi,rbx
-    0x21f2ff6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f2ffb: mov    rdi,rbx
-    0x21f2ffe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f3003: jmp    21f300c
-    0x21f3005: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f300a: xor    eax,eax
-    0x21f300c: mov    DWORD PTR [r14+0x18],eax
-    0x21f3010: add    rsp,0x8
-    0x21f3014: pop    rbx
-    0x21f3015: pop    r14
-    0x21f3017: ret
-    */
-    ::xp2::unimplemented(0x21f2fe0);
+// Linux XP2 RVA 0x21f2fe0
+void DiplomaticAction_XP2::SetDiplomaticActionType(const char* diplomaticActionType) {
+    m_DiplomaticActionType = diplomaticActionType ? diplomaticActionType : "";
+    m_DiplomaticActionTypeHash = diplomaticActionType ? c6::initialization::MakeHash(diplomaticActionType) : 0;
 }
 
-// XP2 pending 0x21f3020
-void DiplomaticAction_XP2::SetPromiseType(const char * promiseType) {
-    /* XP2 assembly
-    0x21f3020: push   r15
-    0x21f3022: push   r14
-    0x21f3024: push   rbx
-    0x21f3025: sub    rsp,0x10
-    0x21f3029: mov    rbx,rsi
-    0x21f302c: mov    r14,rdi
-    0x21f302f: test   rbx,rbx
-    0x21f3032: je     21f3064
-    0x21f3034: lea    r15,[rsp+0x8]
-    0x21f3039: mov    rdi,r15
-    0x21f303c: mov    rsi,rbx
-    0x21f303f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f3044: lea    rdi,[r14+0x40]
-    0x21f3048: mov    rsi,r15
-    0x21f304b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f3050: lea    rdi,[rsp+0x8]
-    0x21f3055: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f305a: mov    rdi,rbx
-    0x21f305d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f3062: jmp    21f306f
-    0x21f3064: lea    rdi,[r14+0x40]
-    0x21f3068: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f306d: xor    eax,eax
-    0x21f306f: mov    DWORD PTR [r14+0x1c],eax
-    0x21f3073: add    rsp,0x10
-    0x21f3077: pop    rbx
-    0x21f3078: pop    r14
-    0x21f307a: pop    r15
-    0x21f307c: ret
-    0x21f307d: mov    rbx,rax
-    0x21f3080: lea    rdi,[rsp+0x8]
-    0x21f3085: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f308a: mov    rdi,rbx
-    0x21f308d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f3020);
+// Linux XP2 RVA 0x21f3020
+void DiplomaticAction_XP2::SetPromiseType(const char* promiseType) {
+    if (promiseType) m_PromiseType = promiseType;
+    else m_PromiseType.reset();
+    m_PromiseTypeHash = promiseType ? c6::initialization::MakeHash(promiseType) : 0;
 }
 
-// XP2 pending 0x21f30a0
-void DiplomaticAction_XP2::SetRequiredPromise(const char * requiredPromise) {
-    /* XP2 assembly
-    0x21f30a0: push   r15
-    0x21f30a2: push   r14
-    0x21f30a4: push   rbx
-    0x21f30a5: sub    rsp,0x10
-    0x21f30a9: mov    rbx,rsi
-    0x21f30ac: mov    r14,rdi
-    0x21f30af: test   rbx,rbx
-    0x21f30b2: je     21f30e4
-    0x21f30b4: lea    r15,[rsp+0x8]
-    0x21f30b9: mov    rdi,r15
-    0x21f30bc: mov    rsi,rbx
-    0x21f30bf: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f30c4: lea    rdi,[r14+0x50]
-    0x21f30c8: mov    rsi,r15
-    0x21f30cb: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f30d0: lea    rdi,[rsp+0x8]
-    0x21f30d5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f30da: mov    rdi,rbx
-    0x21f30dd: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f30e2: jmp    21f30ef
-    0x21f30e4: lea    rdi,[r14+0x50]
-    0x21f30e8: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f30ed: xor    eax,eax
-    0x21f30ef: mov    DWORD PTR [r14+0x20],eax
-    0x21f30f3: add    rsp,0x10
-    0x21f30f7: pop    rbx
-    0x21f30f8: pop    r14
-    0x21f30fa: pop    r15
-    0x21f30fc: ret
-    0x21f30fd: mov    rbx,rax
-    0x21f3100: lea    rdi,[rsp+0x8]
-    0x21f3105: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f310a: mov    rdi,rbx
-    0x21f310d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f30a0);
+// Linux XP2 RVA 0x21f30a0
+void DiplomaticAction_XP2::SetRequiredPromise(const char* requiredPromise) {
+    if (requiredPromise) m_RequiredPromise = requiredPromise;
+    else m_RequiredPromise.reset();
+    m_RequiredPromiseHash = requiredPromise ? c6::initialization::MakeHash(requiredPromise) : 0;
 }
 
 // XP2 pending 0x222c580
@@ -205,13 +117,9 @@ void DiplomaticAction_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery)
     ::xp2::unimplemented(0x231b860);
 }
 
-// XP2 pending 0x231b890
-const char * DiplomaticAction_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231b890: add    rdi,0x38
-    0x231b894: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231b890);
+// Linux XP2 RVA 0x231b890
+const char* DiplomaticAction_XP2::GetTypeName() const {
+    return m_DiplomaticActionType.c_str();
 }
 
 } // namespace GameCore::Definition

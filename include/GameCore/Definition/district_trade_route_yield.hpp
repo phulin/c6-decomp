@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class District_TradeRouteYield : public IProperties {
 public:
+    std::string m_DistrictType{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -45,9 +51,7 @@ public:
     // Linux XP2 RVA 0x2c0d6c0
     [[nodiscard]] const Yield* GetYieldReference() const { return m_YieldReference; }
 
-    // XP2 declaration 0x21f5a70
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x21f5a90
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x2230b90
     static void Construct();

@@ -18,17 +18,13 @@ public:
     // Linux XP2 RVA 0x263d680
     [[nodiscard]] std::uint32_t GetTraitTypeHash() const { return m_TraitTypeHash; }
 
-    // XP2 declaration 0x21f0130
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x21f0170
     void SetTraitType(const char * traitType);
     CivilizationTrait();
     virtual ~CivilizationTrait();
     // XP2 declaration 0x231b430
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x263d5b0
     const char * GetTraitType() const;
-    // XP2 declaration 0x263d600
     const char * GetCivilizationType() const;
 
 private:

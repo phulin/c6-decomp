@@ -5,9 +5,17 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Victory : public IProperties {
 public:
+    std::string m_Blurb{};
+    std::optional<std::string> m_Description{};
+    std::optional<std::string> m_Icon{};
+    std::string m_Name{};
+
     std::int32_t m_DatabaseRowId{};
     std::int32_t m_CriticalPercentage{};
     std::optional<bool> m_OneMoreTurn{};
@@ -53,17 +61,11 @@ public:
     // Linux XP2 RVA 0x23175b0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_VictoryTypeHash; }
 
-    // XP2 declaration 0x221ec10
     void SetBlurb(const char * blurb);
-    // XP2 declaration 0x221ec30
     void SetDescription(const char * description);
-    // XP2 declaration 0x221ec90
     void SetIcon(const char * icon);
-    // XP2 declaration 0x221ecf0
     void SetName(const char * name);
-    // XP2 declaration 0x221ed10
     void SetRequirementSetId(const char * requirementSetId);
-    // XP2 declaration 0x221ed30
     void SetVictoryType(const char * victoryType);
     // XP2 declaration 0x2277620
     static void Construct();
@@ -72,9 +74,7 @@ public:
     void Destruct();
     // XP2 declaration 0x231f260
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x2907470
     const char * GetVictoryType() const;
-    // XP2 declaration 0x295c900
     const char * GetName() const;
 };
 }

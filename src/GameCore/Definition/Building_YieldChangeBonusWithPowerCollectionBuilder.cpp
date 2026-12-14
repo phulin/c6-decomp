@@ -1,64 +1,17 @@
 #include "GameCore/Definition/Building_YieldChangeBonusWithPowerCollectionBuilder.hpp"
+#include "Database/interfaces.hpp"
+#include "GameCore/Definition/building_yield_change_bonus_with_power.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ee800
-GameCore::Definition::Building_YieldChangeBonusWithPower * Building_YieldChangeBonusWithPowerCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x21ee800: push   r14
-    0x21ee802: push   rbx
-    0x21ee803: push   rax
-    0x21ee804: mov    r14,rdi
-    0x21ee807: mov    edi,0x38
-    0x21ee80c: call   1e72570 <operator new(unsigned long)@plt>
-    0x21ee811: mov    rbx,rax
-    0x21ee814: xorps  xmm0,xmm0
-    0x21ee817: movaps XMMWORD PTR [rbx+0x20],xmm0
-    0x21ee81b: movaps XMMWORD PTR [rbx+0x10],xmm0
-    0x21ee81f: movaps XMMWORD PTR [rbx],xmm0
-    0x21ee822: mov    QWORD PTR [rbx+0x30],0x0
-    0x21ee82a: mov    rdi,rbx
-    0x21ee82d: call   1e14350 <GameCore::Definition::Building_YieldChangeBonusWithPower::Building_YieldChangeBonusWithPower()@plt>
-    0x21ee832: mov    rax,QWORD PTR [r14]
-    0x21ee835: xor    esi,esi
-    0x21ee837: mov    rdi,r14
-    0x21ee83a: call   QWORD PTR [rax+0xf8]
-    0x21ee840: mov    rdi,rbx
-    0x21ee843: mov    esi,eax
-    0x21ee845: call   1e22e90 <GameCore::Definition::Building_YieldChangeBonusWithPower::SetDatabaseRowId(int)@plt>
-    0x21ee84a: mov    rax,QWORD PTR [r14]
-    0x21ee84d: mov    esi,0x1
-    0x21ee852: mov    rdi,r14
-    0x21ee855: call   QWORD PTR [rax+0xe8]
-    0x21ee85b: mov    rdi,rbx
-    0x21ee85e: mov    rsi,rax
-    0x21ee861: call   1e85c50 <GameCore::Definition::Building_YieldChangeBonusWithPower::SetBuildingType(char const*)@plt>
-    0x21ee866: mov    rax,QWORD PTR [r14]
-    0x21ee869: mov    esi,0x2
-    0x21ee86e: mov    rdi,r14
-    0x21ee871: call   QWORD PTR [rax+0xf8]
-    0x21ee877: mov    rdi,rbx
-    0x21ee87a: mov    esi,eax
-    0x21ee87c: call   1e0c3a0 <GameCore::Definition::Building_YieldChangeBonusWithPower::SetYieldChange(int)@plt>
-    0x21ee881: mov    rax,QWORD PTR [r14]
-    0x21ee884: mov    esi,0x3
-    0x21ee889: mov    rdi,r14
-    0x21ee88c: call   QWORD PTR [rax+0xe8]
-    0x21ee892: mov    rdi,rbx
-    0x21ee895: mov    rsi,rax
-    0x21ee898: call   1f8cf60 <GameCore::Definition::Building_YieldChangeBonusWithPower::SetYieldType(char const*)@plt>
-    0x21ee89d: mov    rax,rbx
-    0x21ee8a0: add    rsp,0x8
-    0x21ee8a4: pop    rbx
-    0x21ee8a5: pop    r14
-    0x21ee8a7: ret
-    0x21ee8a8: mov    r14,rax
-    0x21ee8ab: mov    rdi,rbx
-    0x21ee8ae: call   1e79f60 <operator delete(void*)@plt>
-    0x21ee8b3: mov    rdi,r14
-    0x21ee8b6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21ee800);
+// Linux XP2 RVA 0x21ee800
+Building_YieldChangeBonusWithPower* Building_YieldChangeBonusWithPowerCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
+    auto row = std::make_unique<Building_YieldChangeBonusWithPower>();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetBuildingType(query->GetText(1));
+    row->SetYieldChange(query->GetInt(2));
+    row->SetYieldType(query->GetText(3));
+    return row.release();
 }
 
 // Linux XP2 RVA 0x21ee8c0

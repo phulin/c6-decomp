@@ -5,9 +5,16 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class UnitRetreat_XP1 : public IProperties {
 public:
+    std::string m_UnitRetreatType{};
+    std::uint32_t m_UnitRetreatTypeHash{};
+    std::string m_UnitType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -35,13 +42,9 @@ public:
     // Linux XP2 RVA 0x28e05a0
     [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
 
-    // XP2 declaration 0x221df90
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x221e010
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x221e090
     void SetUnitRetreatType(const char * unitRetreatType);
-    // XP2 declaration 0x221e0d0
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x2276ca0
     static void Construct();

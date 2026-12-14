@@ -1,32 +1,12 @@
 #include "GameCore/Definition/building_tourism_bomb_xp2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ee260
-void Building_TourismBomb_XP2::SetBuildingType(const char * buildingType) {
-    /* XP2 assembly
-    0x21ee260: push   r14
-    0x21ee262: push   rbx
-    0x21ee263: push   rax
-    0x21ee264: mov    rbx,rsi
-    0x21ee267: mov    r14,rdi
-    0x21ee26a: lea    rdi,[r14+0x20]
-    0x21ee26e: test   rbx,rbx
-    0x21ee271: je     21ee285
-    0x21ee273: mov    rsi,rbx
-    0x21ee276: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ee27b: mov    rdi,rbx
-    0x21ee27e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ee283: jmp    21ee28c
-    0x21ee285: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ee28a: xor    eax,eax
-    0x21ee28c: mov    DWORD PTR [r14+0x18],eax
-    0x21ee290: add    rsp,0x8
-    0x21ee294: pop    rbx
-    0x21ee295: pop    r14
-    0x21ee297: ret
-    */
-    ::xp2::unimplemented(0x21ee260);
+// Linux XP2 RVA 0x21ee260
+void Building_TourismBomb_XP2::SetBuildingType(const char* buildingType) {
+    m_BuildingType = buildingType ? buildingType : "";
+    m_BuildingTypeHash = buildingType ? c6::initialization::MakeHash(buildingType) : 0;
 }
 
 // XP2 pending 0x2227820
@@ -101,13 +81,9 @@ void Building_TourismBomb_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQu
     ::xp2::unimplemented(0x231b040);
 }
 
-// XP2 pending 0x231b070
-const char * Building_TourismBomb_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231b070: add    rdi,0x20
-    0x231b074: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231b070);
+// Linux XP2 RVA 0x231b070
+const char* Building_TourismBomb_XP2::GetTypeName() const {
+    return m_BuildingType.c_str();
 }
 
 } // namespace GameCore::Definition

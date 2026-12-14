@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221dd70
-void UnitPromotionPrereq::SetPrereqUnitPromotion(const char * prereqUnitPromotion) {
-    /* XP2 assembly
-    0x221dd70: add    rdi,0x18
-    0x221dd74: test   rsi,rsi
-    0x221dd77: je     221dd7e
-    0x221dd79: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221dd7e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221dd70);
+// Linux XP2 RVA 0x221dd70
+void UnitPromotionPrereq::SetPrereqUnitPromotion(const char* prereqUnitPromotion) {
+    m_PrereqUnitPromotion = prereqUnitPromotion ? prereqUnitPromotion : "";
 }
 
-// XP2 pending 0x221dd90
-void UnitPromotionPrereq::SetUnitPromotion(const char * unitPromotion) {
-    /* XP2 assembly
-    0x221dd90: add    rdi,0x20
-    0x221dd94: test   rsi,rsi
-    0x221dd97: je     221dd9e
-    0x221dd99: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221dd9e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221dd90);
+// Linux XP2 RVA 0x221dd90
+void UnitPromotionPrereq::SetUnitPromotion(const char* unitPromotion) {
+    m_UnitPromotion = unitPromotion ? unitPromotion : "";
 }
 
 // XP2 pending 0x22767c0

@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class CivilizationLevel : public IProperties {
 public:
+    std::string m_CivilizationLevelType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     bool m_CanBuildWonders{};
@@ -86,7 +91,6 @@ public:
     // Linux XP2 RVA 0x1fe8360
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CivilizationLevelTypeHash; }
 
-    // XP2 declaration 0x21eff10
     void SetCivilizationLevelType(const char * civilizationLevelType);
     // XP2 declaration 0x222a540
     static void Construct();
@@ -95,7 +99,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231b3d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b400
     const char * GetTypeName() const;
 };
 }

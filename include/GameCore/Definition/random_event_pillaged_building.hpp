@@ -4,9 +4,15 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class RandomEvent_PillagedBuilding : public IProperties {
 public:
+    std::string m_BuildingType{};
+    std::string m_RandomEventType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -23,9 +29,7 @@ public:
     // Linux XP2 RVA 0x2a13920
     [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
 
-    // XP2 declaration 0x22097c0
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x2209800
     void SetRandomEventType(const char * randomEventType);
     // XP2 declaration 0x2245fd0
     static void Construct();

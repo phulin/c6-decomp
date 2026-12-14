@@ -1,59 +1,18 @@
 #include "GameCore/Definition/HeroClassProgression.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fec10
-void HeroClassProgression::SetEraType(const char * eraType) {
-    /* XP2 assembly
-    0x21fec10: push   r14
-    0x21fec12: push   rbx
-    0x21fec13: push   rax
-    0x21fec14: mov    rbx,rsi
-    0x21fec17: mov    r14,rdi
-    0x21fec1a: lea    rdi,[r14+0x38]
-    0x21fec1e: test   rbx,rbx
-    0x21fec21: je     21fec35
-    0x21fec23: mov    rsi,rbx
-    0x21fec26: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fec2b: mov    rdi,rbx
-    0x21fec2e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fec33: jmp    21fec3c
-    0x21fec35: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fec3a: xor    eax,eax
-    0x21fec3c: mov    DWORD PTR [r14+0x18],eax
-    0x21fec40: add    rsp,0x8
-    0x21fec44: pop    rbx
-    0x21fec45: pop    r14
-    0x21fec47: ret
-    */
-    xp2::unimplemented(0x21fec10);
+// Linux XP2 RVA 0x21fec10
+void HeroClassProgression::SetEraType(const char* eraType) {
+    m_EraType = eraType ? eraType : "";
+    m_EraTypeHash = eraType ? c6::initialization::MakeHash(eraType) : 0;
 }
 
-// XP2 pending 0x21fec50
-void HeroClassProgression::SetHeroClassType(const char * heroClassType) {
-    /* XP2 assembly
-    0x21fec50: push   r14
-    0x21fec52: push   rbx
-    0x21fec53: push   rax
-    0x21fec54: mov    rbx,rsi
-    0x21fec57: mov    r14,rdi
-    0x21fec5a: lea    rdi,[r14+0x40]
-    0x21fec5e: test   rbx,rbx
-    0x21fec61: je     21fec75
-    0x21fec63: mov    rsi,rbx
-    0x21fec66: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fec6b: mov    rdi,rbx
-    0x21fec6e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fec73: jmp    21fec7c
-    0x21fec75: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fec7a: xor    eax,eax
-    0x21fec7c: mov    DWORD PTR [r14+0x1c],eax
-    0x21fec80: add    rsp,0x8
-    0x21fec84: pop    rbx
-    0x21fec85: pop    r14
-    0x21fec87: ret
-    */
-    xp2::unimplemented(0x21fec50);
+// Linux XP2 RVA 0x21fec50
+void HeroClassProgression::SetHeroClassType(const char* heroClassType) {
+    m_HeroClassType = heroClassType ? heroClassType : "";
+    m_HeroClassTypeHash = heroClassType ? c6::initialization::MakeHash(heroClassType) : 0;
 }
 
 // Linux XP2 RVA 0x2239c50

@@ -1,70 +1,23 @@
 #include "GameCore/Definition/alliance.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21e8dd0
-void Alliance::SetAllianceType(const char * allianceType) {
-    /* XP2 assembly
-    0x21e8dd0: push   r15
-    0x21e8dd2: push   r14
-    0x21e8dd4: push   rbx
-    0x21e8dd5: sub    rsp,0x10
-    0x21e8dd9: mov    rbx,rsi
-    0x21e8ddc: mov    r14,rdi
-    0x21e8ddf: test   rbx,rbx
-    0x21e8de2: je     21e8e14
-    0x21e8de4: lea    r15,[rsp+0x8]
-    0x21e8de9: mov    rdi,r15
-    0x21e8dec: mov    rsi,rbx
-    0x21e8def: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e8df4: lea    rdi,[r14+0x30]
-    0x21e8df8: mov    rsi,r15
-    0x21e8dfb: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e8e00: lea    rdi,[rsp+0x8]
-    0x21e8e05: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e8e0a: mov    rdi,rbx
-    0x21e8e0d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21e8e12: jmp    21e8e1f
-    0x21e8e14: lea    rdi,[r14+0x30]
-    0x21e8e18: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e8e1d: xor    eax,eax
-    0x21e8e1f: mov    DWORD PTR [r14+0x18],eax
-    0x21e8e23: add    rsp,0x10
-    0x21e8e27: pop    rbx
-    0x21e8e28: pop    r14
-    0x21e8e2a: pop    r15
-    0x21e8e2c: ret
-    0x21e8e2d: mov    rbx,rax
-    0x21e8e30: lea    rdi,[rsp+0x8]
-    0x21e8e35: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e8e3a: mov    rdi,rbx
-    0x21e8e3d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21e8dd0);
+// Linux XP2 RVA 0x21e8dd0
+void Alliance::SetAllianceType(const char* allianceType) {
+    if (allianceType) m_AllianceType = allianceType;
+    else m_AllianceType.reset();
+    m_AllianceTypeHash = allianceType ? c6::initialization::MakeHash(allianceType) : 0;
 }
 
-// XP2 pending 0x21e8e50
-void Alliance::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21e8e50: add    rdi,0x20
-    0x21e8e54: test   rsi,rsi
-    0x21e8e57: je     21e8e5e
-    0x21e8e59: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e8e5e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21e8e50);
+// Linux XP2 RVA 0x21e8e50
+void Alliance::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x21e8e70
-void Alliance::SetName(const char * name) {
-    /* XP2 assembly
-    0x21e8e70: add    rdi,0x28
-    0x21e8e74: test   rsi,rsi
-    0x21e8e77: je     21e8e7e
-    0x21e8e79: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e8e7e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21e8e70);
+// Linux XP2 RVA 0x21e8e70
+void Alliance::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
 // XP2 pending 0x2221860
@@ -165,13 +118,9 @@ void Alliance::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231ab90);
 }
 
-// XP2 pending 0x295c0b0
-const char * Alliance::GetName() const {
-    /* XP2 assembly
-    0x295c0b0: add    rdi,0x28
-    0x295c0b4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295c0b0);
+// Linux XP2 RVA 0x295c0b0
+const char* Alliance::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

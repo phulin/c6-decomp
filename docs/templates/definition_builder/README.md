@@ -47,3 +47,45 @@ the bytes from the pinned image. It constructs empty SQLite tables using the
 returned column lists and checks counts and row order with two synthetic
 rows per table. This checks query text and execution independently of the
 pending row decoders. It does not validate a real rules database schema.
+
+## Definition rows
+
+[The row records](../../functions/builder_rows.tsv) cover 293 additional
+BuildDefinition methods, 851 text setters and 233 text getters. These rows
+use the existing typed definition classes. The builders read 1,799 columns
+including row IDs. The 346 nullable reads first call ColumnType and skip the
+value read for type 5. A present empty string remains distinct from NULL
+in an optional field. The 300 setters with a cached hash compute MakeHash
+for every non-null input, including the empty string, and clear the hash
+on null input.
+
+The pinned Linux host Database::Query address point is 0x53b3440. The
+following slots are visible in the host's .data.rel.ro section and the
+targets in its dynamic symbols.
+
+| Slot | Method | Target |
+| --- | --- | --- |
+| 0xd0 | ColumnType(int) | 0x395d778 |
+| 0xe8 | GetText(int) | 0x395d7f4 |
+| 0xf0 | GetBool(int) | 0x395d870 |
+| 0xf8 | GetInt(int) | 0x395d90e |
+| 0x118 | GetFloat(int) | 0x395d9d4 |
+
+Run `python3 -B tools/definition_rows.py` with the pinned class evidence.
+The check pairs DWARF owners and allocation sizes with the builder
+listings, matches SQL columns to query slots, indices, null branches and
+setter targets, and compares the C++ operations in order. For text
+accessors it maps native displacements to DWARF fields and checks the
+optional and hash paths. The simulator uses standard strings and optionals
+and cleans up row storage on exceptions. Construction and destruction use
+C++ member lifetimes, including for rows with pending lifecycle listings.
+
+[The row tests](../../../tests/GameCore/Definition/builder_rows.cpp) run the
+293 SQL queries on synthetic SQLite tables with three rows each. They check
+call order, value types, null branches, accessible fields and getters, and
+directly clear the text fields again. Fields without public read access
+rely on the assembly check for their assignment. Boolean test data uses
+integers and NULL. Host conversions from other types, property resolution,
+the full rules database and native execution are outside these tests. The
+22 pending builders whose row types map into simulator classes need their
+own storage and accessor reconciliation.

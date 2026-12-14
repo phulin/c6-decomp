@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class CalendarCollectionBuilder {
 public:
-    // XP2 declaration 0x21eec60
     static GameCore::Definition::Calendar * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

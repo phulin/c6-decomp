@@ -31,9 +31,7 @@ public:
     // Linux XP2 RVA 0x2d93740
     [[nodiscard]] std::int32_t GetPercentProductionPerCharge() const { return m_PercentProductionPerCharge; }
 
-    // XP2 declaration 0x21f5570
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x21f5590
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x2230390
     static void Construct();

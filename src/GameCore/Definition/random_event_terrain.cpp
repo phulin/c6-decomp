@@ -1,59 +1,18 @@
 #include "GameCore/Definition/random_event_terrain.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2209b40
-void RandomEvent_Terrain::SetRandomEventType(const char * randomEventType) {
-    /* XP2 assembly
-    0x2209b40: push   r14
-    0x2209b42: push   rbx
-    0x2209b43: push   rax
-    0x2209b44: mov    rbx,rsi
-    0x2209b47: mov    r14,rdi
-    0x2209b4a: lea    rdi,[r14+0x20]
-    0x2209b4e: test   rbx,rbx
-    0x2209b51: je     2209b65
-    0x2209b53: mov    rsi,rbx
-    0x2209b56: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2209b5b: mov    rdi,rbx
-    0x2209b5e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2209b63: jmp    2209b6c
-    0x2209b65: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2209b6a: xor    eax,eax
-    0x2209b6c: mov    DWORD PTR [r14+0x18],eax
-    0x2209b70: add    rsp,0x8
-    0x2209b74: pop    rbx
-    0x2209b75: pop    r14
-    0x2209b77: ret
-    */
-    ::xp2::unimplemented(0x2209b40);
+// Linux XP2 RVA 0x2209b40
+void RandomEvent_Terrain::SetRandomEventType(const char* randomEventType) {
+    m_RandomEventType = randomEventType ? randomEventType : "";
+    m_RandomEventTypeHash = randomEventType ? c6::initialization::MakeHash(randomEventType) : 0;
 }
 
-// XP2 pending 0x2209b80
-void RandomEvent_Terrain::SetTerrainType(const char * terrainType) {
-    /* XP2 assembly
-    0x2209b80: push   r14
-    0x2209b82: push   rbx
-    0x2209b83: push   rax
-    0x2209b84: mov    rbx,rsi
-    0x2209b87: mov    r14,rdi
-    0x2209b8a: lea    rdi,[r14+0x28]
-    0x2209b8e: test   rbx,rbx
-    0x2209b91: je     2209ba5
-    0x2209b93: mov    rsi,rbx
-    0x2209b96: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2209b9b: mov    rdi,rbx
-    0x2209b9e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2209ba3: jmp    2209bac
-    0x2209ba5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2209baa: xor    eax,eax
-    0x2209bac: mov    DWORD PTR [r14+0x1c],eax
-    0x2209bb0: add    rsp,0x8
-    0x2209bb4: pop    rbx
-    0x2209bb5: pop    r14
-    0x2209bb7: ret
-    */
-    ::xp2::unimplemented(0x2209b80);
+// Linux XP2 RVA 0x2209b80
+void RandomEvent_Terrain::SetTerrainType(const char* terrainType) {
+    m_TerrainType = terrainType ? terrainType : "";
+    m_TerrainTypeHash = terrainType ? c6::initialization::MakeHash(terrainType) : 0;
 }
 
 // XP2 pending 0x2246120

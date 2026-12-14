@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class Terrain_YieldChangeCollectionBuilder {
 public:
-    // XP2 declaration 0x221a060
     static GameCore::Definition::Terrain_YieldChange * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

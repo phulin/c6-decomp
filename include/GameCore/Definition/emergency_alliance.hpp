@@ -5,9 +5,19 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class EmergencyAlliance : public IProperties {
 public:
+    std::string m_EmergencyText{};
+    std::uint32_t m_EmergencyTextHash{};
+    std::string m_GoalText{};
+    std::uint32_t m_GoalTextHash{};
+    std::string m_GoalTrigger{};
+    std::string m_Trigger{};
+
     std::int32_t m_DatabaseRowId{};
     bool m_InformTarget{};
     const EmergencyText* m_EmergencyTextBlock{};
@@ -107,21 +117,13 @@ public:
     // Linux XP2 RVA 0x2159930
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EmergencyTypeHash; }
 
-    // XP2 declaration 0x21f5d50
     void SetEmergencyText(const char * emergencyText);
-    // XP2 declaration 0x21f5d90
     void SetEmergencyType(const char * emergencyType);
-    // XP2 declaration 0x21f5dd0
     void SetGoalText(const char * goalText);
-    // XP2 declaration 0x21f5e10
     void SetGoalTrigger(const char * goalTrigger);
-    // XP2 declaration 0x21f5e50
     void SetMemberRequirementSet(const char * memberRequirementSet);
-    // XP2 declaration 0x21f5eb0
     void SetName(const char * name);
-    // XP2 declaration 0x21f5ed0
     void SetTargetRequirementSet(const char * targetRequirementSet);
-    // XP2 declaration 0x21f5f30
     void SetTrigger(const char * trigger);
     // XP2 declaration 0x2230ed0
     static void Construct();

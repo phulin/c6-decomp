@@ -35,9 +35,7 @@ public:
     // Linux XP2 RVA 0x2296b70
     void SetHeroClassReference(const HeroClass* heroClassReference) { m_HeroClassReference = heroClassReference; }
 
-    // XP2 declaration 0x21fec10
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x21fec50
     void SetHeroClassType(const char * heroClassType);
     HeroClassProgression();
     virtual ~HeroClassProgression();

@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Religion : public IProperties {
 public:
+    std::string m_Color{};
+    std::string m_IconString{};
+
     std::int32_t m_DatabaseRowId{};
     bool m_Pantheon{};
 
@@ -45,13 +51,9 @@ public:
     // Linux XP2 RVA 0x217a740
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ReligionTypeHash; }
 
-    // XP2 declaration 0x220a070
     void SetColor(const char * color);
-    // XP2 declaration 0x220a090
     void SetIconString(const char * iconString);
-    // XP2 declaration 0x220a0b0
     void SetName(const char * name);
-    // XP2 declaration 0x220a0d0
     void SetReligionType(const char * religionType);
     // XP2 declaration 0x2246310
     static void Construct();

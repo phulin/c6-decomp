@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class RandomAgendaCivicTagCollectionBuilder {
 public:
-    // XP2 declaration 0x2207ef0
     static GameCore::Definition::RandomAgendaCivicTag * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

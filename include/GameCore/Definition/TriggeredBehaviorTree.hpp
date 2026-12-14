@@ -29,23 +29,16 @@ public:
     // Linux XP2 RVA 0x2323780
     void SetTreeReference(const BehaviorTree* treeReference) { m_TreeReference = treeReference; }
 
-    // XP2 declaration 0x21124b0
     const char * GetTreeName() const;
-    // XP2 declaration 0x21124c0
     const char * GetOperationName() const;
-    // XP2 declaration 0x221a4a0
     void SetAIEvent(const char * aIEvent);
-    // XP2 declaration 0x221a4e0
     void SetOperationName(const char * operationName);
-    // XP2 declaration 0x221a540
     void SetTreeName(const char * treeName);
-    // XP2 declaration 0x221a560
     void SetTriggerType(const char * triggerType);
     TriggeredBehaviorTree();
     virtual ~TriggeredBehaviorTree();
     // XP2 declaration 0x231eaf0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231eb20
     const char * GetTypeName() const;
 
 private:

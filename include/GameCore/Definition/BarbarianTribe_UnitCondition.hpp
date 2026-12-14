@@ -25,17 +25,13 @@ public:
     // Linux XP2 RVA 0x263d540
     [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
 
-    // XP2 declaration 0x21eacd0
     void SetReplacesUnitType(const char * replacesUnitType);
-    // XP2 declaration 0x21ead50
     void SetTribeType(const char * tribeType);
-    // XP2 declaration 0x21ead90
     void SetUnitType(const char * unitType);
     BarbarianTribe_UnitCondition();
     virtual ~BarbarianTribe_UnitCondition();
     // XP2 declaration 0x231ade0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x263d550
     const char * GetReplacesUnitType() const;
 
 private:

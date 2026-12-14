@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class Feature_UnitMovementCollectionBuilder {
 public:
-    // XP2 declaration 0x21f95b0
     static GameCore::Definition::Feature_UnitMovement * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

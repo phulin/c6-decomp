@@ -24,7 +24,7 @@ registry::Definitions slots() {
 struct Scenario : Fixture {
     Unit& unit = *grants.InitUnit(0, apostle, center);
     rel::PlayerReligion& player = grants.State(0).religion;
-    Definition flags[2]{{true, true}, {}};
+    Definition flags[2]{};
     Rules rules{cities, *this, flags, {}, &transfer};
     std::vector<Failure> failures;
     registry::Definitions rows = slots();
@@ -43,6 +43,8 @@ struct Scenario : Fixture {
     registry::UnitOperations api{requests};
 
     Scenario() {
+        flags[0].SetIsEvangelizeBelief(true);
+        flags[0].SetIsLaunchInquisition(true);
         religions.religions.Edit().push_back({1, 0, center});
         religions.beliefs.class_count = 4;
         player.beliefs_earned = 2;

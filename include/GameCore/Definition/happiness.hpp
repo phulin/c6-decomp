@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Happiness : public IProperties {
 public:
+    std::string m_Name{};
+
     std::int32_t m_DatabaseRowId{};
     std::int32_t m_RebellionPoints{};
 
@@ -53,9 +58,7 @@ public:
     // Linux XP2 RVA 0x22dbf40
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_HappinessTypeHash; }
 
-    // XP2 declaration 0x21fe3b0
     void SetHappinessType(const char * happinessType);
-    // XP2 declaration 0x21fe3f0
     void SetName(const char * name);
     // XP2 declaration 0x22397c0
     static void Construct();
@@ -64,9 +67,7 @@ public:
     void Destruct();
     // XP2 declaration 0x231c940
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x2907630
     const char * GetHappinessType() const;
-    // XP2 declaration 0x295d400
     const char * GetName() const;
 };
 }

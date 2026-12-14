@@ -14,11 +14,8 @@ public:
     // Linux XP2 RVA 0x22b8000
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x21efdd0
     void SetCapitalName(const char * capitalName);
-    // XP2 declaration 0x21efdf0
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x21efe10
     void SetLeaderType(const char * leaderType);
     CivilizationLeader();
     virtual ~CivilizationLeader();

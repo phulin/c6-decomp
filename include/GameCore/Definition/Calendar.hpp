@@ -17,15 +17,12 @@ public:
     // Linux XP2 RVA 0x22b50a0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CalendarTypeHash; }
 
-    // XP2 declaration 0x21eebc0
     void SetCalendarType(const char * calendarType);
-    // XP2 declaration 0x21eec00
     void SetDescription(const char * description);
     Calendar();
     virtual ~Calendar();
     // XP2 declaration 0x231b1a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b1d0
     const char * GetTypeName() const;
 
 private:

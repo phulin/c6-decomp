@@ -5,9 +5,16 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Building_GreatWork : public IProperties {
 public:
+    std::string m_BuildingType{};
+    std::string m_GreatWorkSlotType{};
+    std::optional<std::string> m_ThemingBonusDescription{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     GreatWorkObjectTypeReferenceCollection m_ValidObjectTypes{};
@@ -75,11 +82,8 @@ public:
     // Linux XP2 RVA 0x2059040
     [[nodiscard]] std::int32_t GetThemingYieldMultiplier() const { return m_ThemingYieldMultiplier; }
 
-    // XP2 declaration 0x21ede30
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x21ede50
     void SetGreatWorkSlotType(const char * greatWorkSlotType);
-    // XP2 declaration 0x21ede90
     void SetThemingBonusDescription(const char * themingBonusDescription);
     // XP2 declaration 0x2227330
     static void Construct();

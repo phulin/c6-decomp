@@ -1,68 +1,27 @@
 #include "GameCore/Definition/adjacent_appeal_yield_change.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21e7d50
-void Adjacent_AppealYieldChange::SetBuildingType(const char * buildingType) {
-    /* XP2 assembly
-    0x21e7d50: push   r14
-    0x21e7d52: push   rbx
-    0x21e7d53: push   rax
-    0x21e7d54: mov    rbx,rsi
-    0x21e7d57: mov    r14,rdi
-    0x21e7d5a: lea    rdi,[r14+0x28]
-    0x21e7d5e: test   rbx,rbx
-    0x21e7d61: je     21e7d75
-    0x21e7d63: mov    rsi,rbx
-    0x21e7d66: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e7d6b: mov    rdi,rbx
-    0x21e7d6e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21e7d73: jmp    21e7d7c
-    0x21e7d75: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21e7d7a: xor    eax,eax
-    0x21e7d7c: mov    DWORD PTR [r14+0x18],eax
-    0x21e7d80: add    rsp,0x8
-    0x21e7d84: pop    rbx
-    0x21e7d85: pop    r14
-    0x21e7d87: ret
-    */
-    ::xp2::unimplemented(0x21e7d50);
+// Linux XP2 RVA 0x21e7d50
+void Adjacent_AppealYieldChange::SetBuildingType(const char* buildingType) {
+    m_BuildingType = buildingType ? buildingType : "";
+    m_BuildingTypeHash = buildingType ? c6::initialization::MakeHash(buildingType) : 0;
 }
 
-// XP2 pending 0x21e7d90
-void Adjacent_AppealYieldChange::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21e7d90: add    rdi,0x30
-    0x21e7d94: test   rsi,rsi
-    0x21e7d97: je     21e7d9e
-    0x21e7d99: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e7d9e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21e7d90);
+// Linux XP2 RVA 0x21e7d90
+void Adjacent_AppealYieldChange::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x21e7db0
-void Adjacent_AppealYieldChange::SetDistrictType(const char * districtType) {
-    /* XP2 assembly
-    0x21e7db0: add    rdi,0x38
-    0x21e7db4: test   rsi,rsi
-    0x21e7db7: je     21e7dbe
-    0x21e7db9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e7dbe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21e7db0);
+// Linux XP2 RVA 0x21e7db0
+void Adjacent_AppealYieldChange::SetDistrictType(const char* districtType) {
+    m_DistrictType = districtType ? districtType : "";
 }
 
-// XP2 pending 0x21e7dd0
-void Adjacent_AppealYieldChange::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x21e7dd0: add    rdi,0x40
-    0x21e7dd4: test   rsi,rsi
-    0x21e7dd7: je     21e7dde
-    0x21e7dd9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e7dde: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21e7dd0);
+// Linux XP2 RVA 0x21e7dd0
+void Adjacent_AppealYieldChange::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
 }
 
 // XP2 pending 0x22205b0

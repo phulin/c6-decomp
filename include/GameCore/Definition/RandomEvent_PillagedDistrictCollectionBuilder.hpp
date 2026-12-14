@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class RandomEvent_PillagedDistrictCollectionBuilder {
 public:
-    // XP2 declaration 0x2209980
     static GameCore::Definition::RandomEvent_PillagedDistrict * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

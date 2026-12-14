@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class RandomEvent_Notification : public IProperties {
 public:
+    std::string m_NotificationType{};
+    std::string m_RandomEventType{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x2245f90
@@ -49,13 +55,9 @@ public:
     // Linux XP2 RVA 0x2974c80
     [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
 
-    // XP2 declaration 0x22094d0
     void SetNotificationType(const char * notificationType);
-    // XP2 declaration 0x2209510
     void SetRandomEventType(const char * randomEventType);
-    // XP2 declaration 0x2209550
     void SetSummary(const char * summary);
-    // XP2 declaration 0x2209570
     void SetTitle(const char * title);
     // XP2 declaration 0x2245ee0
     static void Construct();

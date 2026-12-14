@@ -1,14 +1,6 @@
 #include "GameCore/Definition/great_person_class.hpp"
 
-// XP2 test 0x21fc200 GreatPersonClass::SetActionIcon
-// XP2 test 0x21fc220 GreatPersonClass::SetDistrictType
-// XP2 test 0x21fc240 GreatPersonClass::SetGreatPersonClassType
-// XP2 test 0x21fc280 GreatPersonClass::SetIconString
-// XP2 test 0x21fc2a0 GreatPersonClass::SetName
-// XP2 test 0x21fc2c0 GreatPersonClass::SetPseudoYieldType
-// XP2 test 0x21fc320 GreatPersonClass::SetUnitType
 // XP2 test 0x22376a0 GreatPersonClass::GreatPersonClass
 // XP2 test 0x227cb90 GreatPersonClass::~GreatPersonClass
 // XP2 test 0x227cc00 GreatPersonClass::~GreatPersonClass
 // XP2 test 0x231c6d0 GreatPersonClass::ResolveProperties
-// XP2 test 0x2c970d0 GreatPersonClass::GetIconString

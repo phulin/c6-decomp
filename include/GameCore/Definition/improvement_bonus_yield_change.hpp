@@ -5,9 +5,17 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Improvement_BonusYieldChange : public IProperties {
 public:
+    std::string m_ImprovementType{};
+    std::optional<std::string> m_PrereqCivic{};
+    std::optional<std::string> m_PrereqTech{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::int32_t m_Id{};
@@ -48,13 +56,9 @@ public:
     // Linux XP2 RVA 0x2a41510
     [[nodiscard]] std::int32_t GetBonusYieldChange() const { return m_BonusYieldChange; }
 
-    // XP2 declaration 0x21ffd70
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x21ffd90
     void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x21ffdf0
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x21ffe50
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x223b920
     static void Construct();

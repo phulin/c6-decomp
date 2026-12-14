@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GreatWork_YieldChange : public IProperties {
 public:
+    std::string m_GreatWorkType{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -32,9 +38,7 @@ public:
     // Linux XP2 RVA 0x20592f0
     [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
 
-    // XP2 declaration 0x21fe280
     void SetGreatWorkType(const char * greatWorkType);
-    // XP2 declaration 0x21fe2a0
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x2239640
     static void Construct();

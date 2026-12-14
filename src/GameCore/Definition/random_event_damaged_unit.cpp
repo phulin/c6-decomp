@@ -1,59 +1,18 @@
 #include "GameCore/Definition/random_event_damaged_unit.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2208fb0
-void RandomEvent_DamagedUnit::SetRandomEventType(const char * randomEventType) {
-    /* XP2 assembly
-    0x2208fb0: push   r14
-    0x2208fb2: push   rbx
-    0x2208fb3: push   rax
-    0x2208fb4: mov    rbx,rsi
-    0x2208fb7: mov    r14,rdi
-    0x2208fba: lea    rdi,[r14+0x20]
-    0x2208fbe: test   rbx,rbx
-    0x2208fc1: je     2208fd5
-    0x2208fc3: mov    rsi,rbx
-    0x2208fc6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2208fcb: mov    rdi,rbx
-    0x2208fce: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2208fd3: jmp    2208fdc
-    0x2208fd5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2208fda: xor    eax,eax
-    0x2208fdc: mov    DWORD PTR [r14+0x18],eax
-    0x2208fe0: add    rsp,0x8
-    0x2208fe4: pop    rbx
-    0x2208fe5: pop    r14
-    0x2208fe7: ret
-    */
-    ::xp2::unimplemented(0x2208fb0);
+// Linux XP2 RVA 0x2208fb0
+void RandomEvent_DamagedUnit::SetRandomEventType(const char* randomEventType) {
+    m_RandomEventType = randomEventType ? randomEventType : "";
+    m_RandomEventTypeHash = randomEventType ? c6::initialization::MakeHash(randomEventType) : 0;
 }
 
-// XP2 pending 0x2208ff0
-void RandomEvent_DamagedUnit::SetUnitType(const char * unitType) {
-    /* XP2 assembly
-    0x2208ff0: push   r14
-    0x2208ff2: push   rbx
-    0x2208ff3: push   rax
-    0x2208ff4: mov    rbx,rsi
-    0x2208ff7: mov    r14,rdi
-    0x2208ffa: lea    rdi,[r14+0x28]
-    0x2208ffe: test   rbx,rbx
-    0x2209001: je     2209015
-    0x2209003: mov    rsi,rbx
-    0x2209006: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220900b: mov    rdi,rbx
-    0x220900e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2209013: jmp    220901c
-    0x2209015: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x220901a: xor    eax,eax
-    0x220901c: mov    DWORD PTR [r14+0x1c],eax
-    0x2209020: add    rsp,0x8
-    0x2209024: pop    rbx
-    0x2209025: pop    r14
-    0x2209027: ret
-    */
-    ::xp2::unimplemented(0x2208ff0);
+// Linux XP2 RVA 0x2208ff0
+void RandomEvent_DamagedUnit::SetUnitType(const char* unitType) {
+    m_UnitType = unitType ? unitType : "";
+    m_UnitTypeHash = unitType ? c6::initialization::MakeHash(unitType) : 0;
 }
 
 // XP2 pending 0x2245d10

@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Policy_XP1 : public IProperties {
 public:
+    std::string m_PolicyType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -51,11 +56,8 @@ public:
     // Linux XP2 RVA 0x203ec10
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_PolicyTypeHash; }
 
-    // XP2 declaration 0x22059f0
     void SetMaximumGameEra(const char * maximumGameEra);
-    // XP2 declaration 0x2205a50
     void SetMinimumGameEra(const char * minimumGameEra);
-    // XP2 declaration 0x2205ab0
     void SetPolicyType(const char * policyType);
     // XP2 declaration 0x2241c90
     static void Construct();
@@ -64,7 +66,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231d4c0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d4f0
     const char * GetTypeName() const;
 };
 }

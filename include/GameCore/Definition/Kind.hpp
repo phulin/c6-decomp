@@ -16,7 +16,6 @@ public:
     // Linux XP2 RVA 0x223d950
     void SetHash(std::int32_t hash) { m_Hash = hash; }
 
-    // XP2 declaration 0x2201270
     void SetKind(const char * kind);
     Kind();
     virtual ~Kind();

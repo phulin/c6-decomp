@@ -4,9 +4,15 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class AppealHousingChange : public IProperties {
 public:
+    std::string m_Description{};
+    std::string m_DistrictType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -29,9 +35,7 @@ public:
     // Linux XP2 RVA 0x288c700
     [[nodiscard]] std::int32_t GetMinimumValue() const { return m_MinimumValue; }
 
-    // XP2 declaration 0x21e92d0
     void SetDescription(const char * description);
-    // XP2 declaration 0x21e92f0
     void SetDistrictType(const char * districtType);
     // XP2 declaration 0x2221b30
     static void Construct();

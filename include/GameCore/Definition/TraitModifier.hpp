@@ -18,9 +18,7 @@ public:
     // Linux XP2 RVA 0x29156b0
     [[nodiscard]] std::uint32_t GetModifierIdHash() const { return m_ModifierIdHash; }
 
-    // XP2 declaration 0x221a380
     void SetModifierId(const char * modifierId);
-    // XP2 declaration 0x221a3c0
     void SetTraitType(const char * traitType);
     TraitModifier();
     virtual ~TraitModifier();

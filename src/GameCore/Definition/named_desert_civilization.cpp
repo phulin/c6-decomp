@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2203880
-void NamedDesertCivilization::SetCivilizationType(const char * civilizationType) {
-    /* XP2 assembly
-    0x2203880: add    rdi,0x18
-    0x2203884: test   rsi,rsi
-    0x2203887: je     220388e
-    0x2203889: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220388e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2203880);
+// Linux XP2 RVA 0x2203880
+void NamedDesertCivilization::SetCivilizationType(const char* civilizationType) {
+    m_CivilizationType = civilizationType ? civilizationType : "";
 }
 
-// XP2 pending 0x22038a0
-void NamedDesertCivilization::SetNamedDesertType(const char * namedDesertType) {
-    /* XP2 assembly
-    0x22038a0: add    rdi,0x20
-    0x22038a4: test   rsi,rsi
-    0x22038a7: je     22038ae
-    0x22038a9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22038ae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22038a0);
+// Linux XP2 RVA 0x22038a0
+void NamedDesertCivilization::SetNamedDesertType(const char* namedDesertType) {
+    m_NamedDesertType = namedDesertType ? namedDesertType : "";
 }
 
 // XP2 pending 0x223fb80

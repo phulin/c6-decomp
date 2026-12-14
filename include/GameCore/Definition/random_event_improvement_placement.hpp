@@ -4,9 +4,15 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class RandomEvent_ImprovementPlacement : public IProperties {
 public:
+    std::string m_ImprovementType{};
+    std::string m_RandomEventType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -23,9 +29,7 @@ public:
     // Linux XP2 RVA 0x2974e40
     [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
 
-    // XP2 declaration 0x2209390
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x22093d0
     void SetRandomEventType(const char * randomEventType);
     // XP2 declaration 0x2245e70
     static void Construct();

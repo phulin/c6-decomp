@@ -1,254 +1,48 @@
 #include "GameCore/Definition/BarbarianAttackForce.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21e9410
-void BarbarianAttackForce::SetAttackForceType(const char * attackForceType) {
-    /* XP2 assembly
-    0x21e9410: push   r14
-    0x21e9412: push   rbx
-    0x21e9413: push   rax
-    0x21e9414: mov    rbx,rsi
-    0x21e9417: mov    r14,rdi
-    0x21e941a: lea    rdi,[r14+0x30]
-    0x21e941e: test   rbx,rbx
-    0x21e9421: je     21e9435
-    0x21e9423: mov    rsi,rbx
-    0x21e9426: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e942b: mov    rdi,rbx
-    0x21e942e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21e9433: jmp    21e943c
-    0x21e9435: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21e943a: xor    eax,eax
-    0x21e943c: mov    DWORD PTR [r14+0x18],eax
-    0x21e9440: add    rsp,0x8
-    0x21e9444: pop    rbx
-    0x21e9445: pop    r14
-    0x21e9447: ret
-    */
-    xp2::unimplemented(0x21e9410);
+// Linux XP2 RVA 0x21e9410
+void BarbarianAttackForce::SetAttackForceType(const char* attackForceType) {
+    m_AttackForceType = attackForceType ? attackForceType : "";
+    m_AttackForceTypeHash = attackForceType ? c6::initialization::MakeHash(attackForceType) : 0;
 }
 
-// XP2 pending 0x21e9450
-void BarbarianAttackForce::SetMaxTargetDifficulty(const char * maxTargetDifficulty) {
-    /* XP2 assembly
-    0x21e9450: push   r14
-    0x21e9452: push   rbx
-    0x21e9453: push   rax
-    0x21e9454: mov    rbx,rdi
-    0x21e9457: test   rsi,rsi
-    0x21e945a: je     21e9486
-    0x21e945c: mov    r14,rsp
-    0x21e945f: mov    rdi,r14
-    0x21e9462: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e9467: add    rbx,0x38
-    0x21e946b: mov    rdi,rbx
-    0x21e946e: mov    rsi,r14
-    0x21e9471: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e9476: mov    rdi,rsp
-    0x21e9479: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e947e: add    rsp,0x8
-    0x21e9482: pop    rbx
-    0x21e9483: pop    r14
-    0x21e9485: ret
-    0x21e9486: add    rbx,0x38
-    0x21e948a: mov    rdi,rbx
-    0x21e948d: add    rsp,0x8
-    0x21e9491: pop    rbx
-    0x21e9492: pop    r14
-    0x21e9494: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e9499: mov    rbx,rax
-    0x21e949c: mov    rdi,rsp
-    0x21e949f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e94a4: mov    rdi,rbx
-    0x21e94a7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21e9450);
+// Linux XP2 RVA 0x21e9450
+void BarbarianAttackForce::SetMaxTargetDifficulty(const char* maxTargetDifficulty) {
+    if (maxTargetDifficulty) m_MaxTargetDifficulty = maxTargetDifficulty;
+    else m_MaxTargetDifficulty.reset();
 }
 
-// XP2 pending 0x21e94b0
-void BarbarianAttackForce::SetMeleeTag(const char * meleeTag) {
-    /* XP2 assembly
-    0x21e94b0: push   r14
-    0x21e94b2: push   rbx
-    0x21e94b3: push   rax
-    0x21e94b4: mov    rbx,rdi
-    0x21e94b7: test   rsi,rsi
-    0x21e94ba: je     21e94e6
-    0x21e94bc: mov    r14,rsp
-    0x21e94bf: mov    rdi,r14
-    0x21e94c2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e94c7: add    rbx,0x48
-    0x21e94cb: mov    rdi,rbx
-    0x21e94ce: mov    rsi,r14
-    0x21e94d1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e94d6: mov    rdi,rsp
-    0x21e94d9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e94de: add    rsp,0x8
-    0x21e94e2: pop    rbx
-    0x21e94e3: pop    r14
-    0x21e94e5: ret
-    0x21e94e6: add    rbx,0x48
-    0x21e94ea: mov    rdi,rbx
-    0x21e94ed: add    rsp,0x8
-    0x21e94f1: pop    rbx
-    0x21e94f2: pop    r14
-    0x21e94f4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e94f9: mov    rbx,rax
-    0x21e94fc: mov    rdi,rsp
-    0x21e94ff: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e9504: mov    rdi,rbx
-    0x21e9507: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21e94b0);
+// Linux XP2 RVA 0x21e94b0
+void BarbarianAttackForce::SetMeleeTag(const char* meleeTag) {
+    if (meleeTag) m_MeleeTag = meleeTag;
+    else m_MeleeTag.reset();
 }
 
-// XP2 pending 0x21e9510
-void BarbarianAttackForce::SetMinTargetDifficulty(const char * minTargetDifficulty) {
-    /* XP2 assembly
-    0x21e9510: push   r14
-    0x21e9512: push   rbx
-    0x21e9513: push   rax
-    0x21e9514: mov    rbx,rdi
-    0x21e9517: test   rsi,rsi
-    0x21e951a: je     21e9546
-    0x21e951c: mov    r14,rsp
-    0x21e951f: mov    rdi,r14
-    0x21e9522: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e9527: add    rbx,0x58
-    0x21e952b: mov    rdi,rbx
-    0x21e952e: mov    rsi,r14
-    0x21e9531: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e9536: mov    rdi,rsp
-    0x21e9539: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e953e: add    rsp,0x8
-    0x21e9542: pop    rbx
-    0x21e9543: pop    r14
-    0x21e9545: ret
-    0x21e9546: add    rbx,0x58
-    0x21e954a: mov    rdi,rbx
-    0x21e954d: add    rsp,0x8
-    0x21e9551: pop    rbx
-    0x21e9552: pop    r14
-    0x21e9554: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e9559: mov    rbx,rax
-    0x21e955c: mov    rdi,rsp
-    0x21e955f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e9564: mov    rdi,rbx
-    0x21e9567: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21e9510);
+// Linux XP2 RVA 0x21e9510
+void BarbarianAttackForce::SetMinTargetDifficulty(const char* minTargetDifficulty) {
+    if (minTargetDifficulty) m_MinTargetDifficulty = minTargetDifficulty;
+    else m_MinTargetDifficulty.reset();
 }
 
-// XP2 pending 0x21e9570
-void BarbarianAttackForce::SetRangeTag(const char * rangeTag) {
-    /* XP2 assembly
-    0x21e9570: push   r14
-    0x21e9572: push   rbx
-    0x21e9573: push   rax
-    0x21e9574: mov    rbx,rdi
-    0x21e9577: test   rsi,rsi
-    0x21e957a: je     21e95a6
-    0x21e957c: mov    r14,rsp
-    0x21e957f: mov    rdi,r14
-    0x21e9582: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e9587: add    rbx,0x68
-    0x21e958b: mov    rdi,rbx
-    0x21e958e: mov    rsi,r14
-    0x21e9591: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e9596: mov    rdi,rsp
-    0x21e9599: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e959e: add    rsp,0x8
-    0x21e95a2: pop    rbx
-    0x21e95a3: pop    r14
-    0x21e95a5: ret
-    0x21e95a6: add    rbx,0x68
-    0x21e95aa: mov    rdi,rbx
-    0x21e95ad: add    rsp,0x8
-    0x21e95b1: pop    rbx
-    0x21e95b2: pop    r14
-    0x21e95b4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e95b9: mov    rbx,rax
-    0x21e95bc: mov    rdi,rsp
-    0x21e95bf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e95c4: mov    rdi,rbx
-    0x21e95c7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21e9570);
+// Linux XP2 RVA 0x21e9570
+void BarbarianAttackForce::SetRangeTag(const char* rangeTag) {
+    if (rangeTag) m_RangeTag = rangeTag;
+    else m_RangeTag.reset();
 }
 
-// XP2 pending 0x21e95d0
-void BarbarianAttackForce::SetSiegeTag(const char * siegeTag) {
-    /* XP2 assembly
-    0x21e95d0: push   r14
-    0x21e95d2: push   rbx
-    0x21e95d3: push   rax
-    0x21e95d4: mov    rbx,rdi
-    0x21e95d7: test   rsi,rsi
-    0x21e95da: je     21e9606
-    0x21e95dc: mov    r14,rsp
-    0x21e95df: mov    rdi,r14
-    0x21e95e2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e95e7: add    rbx,0x78
-    0x21e95eb: mov    rdi,rbx
-    0x21e95ee: mov    rsi,r14
-    0x21e95f1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e95f6: mov    rdi,rsp
-    0x21e95f9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e95fe: add    rsp,0x8
-    0x21e9602: pop    rbx
-    0x21e9603: pop    r14
-    0x21e9605: ret
-    0x21e9606: add    rbx,0x78
-    0x21e960a: mov    rdi,rbx
-    0x21e960d: add    rsp,0x8
-    0x21e9611: pop    rbx
-    0x21e9612: pop    r14
-    0x21e9614: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e9619: mov    rbx,rax
-    0x21e961c: mov    rdi,rsp
-    0x21e961f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e9624: mov    rdi,rbx
-    0x21e9627: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21e95d0);
+// Linux XP2 RVA 0x21e95d0
+void BarbarianAttackForce::SetSiegeTag(const char* siegeTag) {
+    if (siegeTag) m_SiegeTag = siegeTag;
+    else m_SiegeTag.reset();
 }
 
-// XP2 pending 0x21e9630
-void BarbarianAttackForce::SetSupportTag(const char * supportTag) {
-    /* XP2 assembly
-    0x21e9630: push   r14
-    0x21e9632: push   rbx
-    0x21e9633: push   rax
-    0x21e9634: mov    rbx,rdi
-    0x21e9637: test   rsi,rsi
-    0x21e963a: je     21e9669
-    0x21e963c: mov    r14,rsp
-    0x21e963f: mov    rdi,r14
-    0x21e9642: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e9647: add    rbx,0x88
-    0x21e964e: mov    rdi,rbx
-    0x21e9651: mov    rsi,r14
-    0x21e9654: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e9659: mov    rdi,rsp
-    0x21e965c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e9661: add    rsp,0x8
-    0x21e9665: pop    rbx
-    0x21e9666: pop    r14
-    0x21e9668: ret
-    0x21e9669: add    rbx,0x88
-    0x21e9670: mov    rdi,rbx
-    0x21e9673: add    rsp,0x8
-    0x21e9677: pop    rbx
-    0x21e9678: pop    r14
-    0x21e967a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e967f: mov    rbx,rax
-    0x21e9682: mov    rdi,rsp
-    0x21e9685: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e968a: mov    rdi,rbx
-    0x21e968d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21e9630);
+// Linux XP2 RVA 0x21e9630
+void BarbarianAttackForce::SetSupportTag(const char* supportTag) {
+    if (supportTag) m_SupportTag = supportTag;
+    else m_SupportTag.reset();
 }
 
 // Linux XP2 RVA 0x2221bc0
@@ -278,101 +72,29 @@ void BarbarianAttackForce::ResolveProperties(Database::IDatabaseQuery1 * pQuery)
     xp2::unimplemented(0x231acc0);
 }
 
-// XP2 pending 0x231acf0
-const char * BarbarianAttackForce::GetTypeName() const {
-    /* XP2 assembly
-    0x231acf0: add    rdi,0x30
-    0x231acf4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231acf0);
+// Linux XP2 RVA 0x231acf0
+const char* BarbarianAttackForce::GetTypeName() const {
+    return m_AttackForceType.c_str();
 }
 
-// XP2 pending 0x26b32a0
-const char * BarbarianAttackForce::GetMeleeTag() const {
-    /* XP2 assembly
-    0x26b32a0: push   rbx
-    0x26b32a1: mov    rbx,rdi
-    0x26b32a4: add    rbx,0x48
-    0x26b32a8: mov    rdi,rbx
-    0x26b32ab: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x26b32b0: test   al,al
-    0x26b32b2: je     26b32c5
-    0x26b32b4: mov    rdi,rbx
-    0x26b32b7: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x26b32bc: mov    rdi,rax
-    0x26b32bf: pop    rbx
-    0x26b32c0: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x26b32c5: xor    eax,eax
-    0x26b32c7: pop    rbx
-    0x26b32c8: ret
-    */
-    xp2::unimplemented(0x26b32a0);
+// Linux XP2 RVA 0x26b32a0
+const char* BarbarianAttackForce::GetMeleeTag() const {
+    return m_MeleeTag ? m_MeleeTag->c_str() : nullptr;
 }
 
-// XP2 pending 0x26b32d0
-const char * BarbarianAttackForce::GetRangeTag() const {
-    /* XP2 assembly
-    0x26b32d0: push   rbx
-    0x26b32d1: mov    rbx,rdi
-    0x26b32d4: add    rbx,0x68
-    0x26b32d8: mov    rdi,rbx
-    0x26b32db: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x26b32e0: test   al,al
-    0x26b32e2: je     26b32f5
-    0x26b32e4: mov    rdi,rbx
-    0x26b32e7: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x26b32ec: mov    rdi,rax
-    0x26b32ef: pop    rbx
-    0x26b32f0: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x26b32f5: xor    eax,eax
-    0x26b32f7: pop    rbx
-    0x26b32f8: ret
-    */
-    xp2::unimplemented(0x26b32d0);
+// Linux XP2 RVA 0x26b32d0
+const char* BarbarianAttackForce::GetRangeTag() const {
+    return m_RangeTag ? m_RangeTag->c_str() : nullptr;
 }
 
-// XP2 pending 0x26b3300
-const char * BarbarianAttackForce::GetSiegeTag() const {
-    /* XP2 assembly
-    0x26b3300: push   rbx
-    0x26b3301: mov    rbx,rdi
-    0x26b3304: add    rbx,0x78
-    0x26b3308: mov    rdi,rbx
-    0x26b330b: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x26b3310: test   al,al
-    0x26b3312: je     26b3325
-    0x26b3314: mov    rdi,rbx
-    0x26b3317: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x26b331c: mov    rdi,rax
-    0x26b331f: pop    rbx
-    0x26b3320: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x26b3325: xor    eax,eax
-    0x26b3327: pop    rbx
-    0x26b3328: ret
-    */
-    xp2::unimplemented(0x26b3300);
+// Linux XP2 RVA 0x26b3300
+const char* BarbarianAttackForce::GetSiegeTag() const {
+    return m_SiegeTag ? m_SiegeTag->c_str() : nullptr;
 }
 
-// XP2 pending 0x26b3330
-const char * BarbarianAttackForce::GetSupportTag() const {
-    /* XP2 assembly
-    0x26b3330: push   rbx
-    0x26b3331: mov    rbx,rdi
-    0x26b3334: add    rbx,0x88
-    0x26b333b: mov    rdi,rbx
-    0x26b333e: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x26b3343: test   al,al
-    0x26b3345: je     26b3358
-    0x26b3347: mov    rdi,rbx
-    0x26b334a: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x26b334f: mov    rdi,rax
-    0x26b3352: pop    rbx
-    0x26b3353: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x26b3358: xor    eax,eax
-    0x26b335a: pop    rbx
-    0x26b335b: ret
-    */
-    xp2::unimplemented(0x26b3330);
+// Linux XP2 RVA 0x26b3330
+const char* BarbarianAttackForce::GetSupportTag() const {
+    return m_SupportTag ? m_SupportTag->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

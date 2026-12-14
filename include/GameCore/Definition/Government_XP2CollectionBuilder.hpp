@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class Government_XP2CollectionBuilder {
 public:
-    // XP2 declaration 0x21fb320
     static GameCore::Definition::Government_XP2 * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

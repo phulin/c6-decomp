@@ -16,17 +16,13 @@ public:
     // Linux XP2 RVA 0x2304180
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_SeasonTypeHash; }
 
-    // XP2 declaration 0x2217630
     void SetDescription(const char * description);
-    // XP2 declaration 0x2217650
     void SetSeasonType(const char * seasonType);
     Season();
     virtual ~Season();
     // XP2 declaration 0x231e310
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231e340
     const char * GetTypeName() const;
-    // XP2 declaration 0x29651f0
     const char * GetDescription() const;
 
 private:

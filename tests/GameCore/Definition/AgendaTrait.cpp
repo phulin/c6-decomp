@@ -1,5 +1,3 @@
 #include "GameCore/Definition/AgendaTrait.hpp"
 
-// XP2 test 0x21e8410 AgendaTrait::SetAgendaType
-// XP2 test 0x21e8430 AgendaTrait::SetTraitType
 // XP2 test 0x231aa40 AgendaTrait::ResolveProperties

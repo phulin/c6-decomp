@@ -1,70 +1,23 @@
 #include "GameCore/Definition/ProposalType.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2207660
-void ProposalType::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x2207660: add    rdi,0x28
-    0x2207664: test   rsi,rsi
-    0x2207667: je     220766e
-    0x2207669: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220766e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x2207660);
+// Linux XP2 RVA 0x2207660
+void ProposalType::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x2207680
-void ProposalType::SetName(const char * name) {
-    /* XP2 assembly
-    0x2207680: add    rdi,0x30
-    0x2207684: test   rsi,rsi
-    0x2207687: je     220768e
-    0x2207689: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220768e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x2207680);
+// Linux XP2 RVA 0x2207680
+void ProposalType::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x22076a0
-void ProposalType::SetProposalType(const char * proposalType) {
-    /* XP2 assembly
-    0x22076a0: push   r15
-    0x22076a2: push   r14
-    0x22076a4: push   rbx
-    0x22076a5: sub    rsp,0x10
-    0x22076a9: mov    rbx,rsi
-    0x22076ac: mov    r14,rdi
-    0x22076af: test   rbx,rbx
-    0x22076b2: je     22076e4
-    0x22076b4: lea    r15,[rsp+0x8]
-    0x22076b9: mov    rdi,r15
-    0x22076bc: mov    rsi,rbx
-    0x22076bf: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x22076c4: lea    rdi,[r14+0x38]
-    0x22076c8: mov    rsi,r15
-    0x22076cb: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x22076d0: lea    rdi,[rsp+0x8]
-    0x22076d5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22076da: mov    rdi,rbx
-    0x22076dd: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22076e2: jmp    22076ef
-    0x22076e4: lea    rdi,[r14+0x38]
-    0x22076e8: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x22076ed: xor    eax,eax
-    0x22076ef: mov    DWORD PTR [r14+0x18],eax
-    0x22076f3: add    rsp,0x10
-    0x22076f7: pop    rbx
-    0x22076f8: pop    r14
-    0x22076fa: pop    r15
-    0x22076fc: ret
-    0x22076fd: mov    rbx,rax
-    0x2207700: lea    rdi,[rsp+0x8]
-    0x2207705: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220770a: mov    rdi,rbx
-    0x220770d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x22076a0);
+// Linux XP2 RVA 0x22076a0
+void ProposalType::SetProposalType(const char* proposalType) {
+    if (proposalType) m_ProposalType = proposalType;
+    else m_ProposalType.reset();
+    m_ProposalTypeHash = proposalType ? c6::initialization::MakeHash(proposalType) : 0;
 }
 
 // Linux XP2 RVA 0x22440e0
@@ -94,26 +47,9 @@ void ProposalType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     xp2::unimplemented(0x231d760);
 }
 
-// XP2 pending 0x231d790
-const char * ProposalType::GetTypeName() const {
-    /* XP2 assembly
-    0x231d790: push   rbx
-    0x231d791: mov    rbx,rdi
-    0x231d794: add    rbx,0x38
-    0x231d798: mov    rdi,rbx
-    0x231d79b: call   1f17730 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator bool() const@plt>
-    0x231d7a0: test   al,al
-    0x231d7a2: je     231d7b5
-    0x231d7a4: mov    rdi,rbx
-    0x231d7a7: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x231d7ac: mov    rdi,rax
-    0x231d7af: pop    rbx
-    0x231d7b0: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x231d7b5: xor    eax,eax
-    0x231d7b7: pop    rbx
-    0x231d7b8: ret
-    */
-    xp2::unimplemented(0x231d790);
+// Linux XP2 RVA 0x231d790
+const char* ProposalType::GetTypeName() const {
+    return m_ProposalType ? m_ProposalType->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

@@ -4,9 +4,15 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GreatWork_ValidSubType : public IProperties {
 public:
+    std::string m_GreatWorkObjectType{};
+    std::string m_GreatWorkSlotType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const GreatWorkObjectType* m_ObjectReference{};
@@ -35,9 +41,7 @@ public:
     // Linux XP2 RVA 0x297abd0
     [[nodiscard]] std::uint32_t GetGreatWorkSlotTypeHash() const { return m_GreatWorkSlotTypeHash; }
 
-    // XP2 declaration 0x21fe120
     void SetGreatWorkObjectType(const char * greatWorkObjectType);
-    // XP2 declaration 0x21fe160
     void SetGreatWorkSlotType(const char * greatWorkSlotType);
     // XP2 declaration 0x22393d0
     static void Construct();

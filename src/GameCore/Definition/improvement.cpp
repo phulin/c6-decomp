@@ -1,340 +1,72 @@
 #include "GameCore/Definition/improvement.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ff060
-void Improvement::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21ff060: push   r14
-    0x21ff062: push   rbx
-    0x21ff063: push   rax
-    0x21ff064: mov    rbx,rdi
-    0x21ff067: test   rsi,rsi
-    0x21ff06a: je     21ff099
-    0x21ff06c: mov    r14,rsp
-    0x21ff06f: mov    rdi,r14
-    0x21ff072: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ff077: add    rbx,0xa8
-    0x21ff07e: mov    rdi,rbx
-    0x21ff081: mov    rsi,r14
-    0x21ff084: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ff089: mov    rdi,rsp
-    0x21ff08c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ff091: add    rsp,0x8
-    0x21ff095: pop    rbx
-    0x21ff096: pop    r14
-    0x21ff098: ret
-    0x21ff099: add    rbx,0xa8
-    0x21ff0a0: mov    rdi,rbx
-    0x21ff0a3: add    rsp,0x8
-    0x21ff0a7: pop    rbx
-    0x21ff0a8: pop    r14
-    0x21ff0aa: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ff0af: mov    rbx,rax
-    0x21ff0b2: mov    rdi,rsp
-    0x21ff0b5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ff0ba: mov    rdi,rbx
-    0x21ff0bd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21ff060);
+// Linux XP2 RVA 0x21ff060
+void Improvement::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
-// XP2 pending 0x21ff0d0
-void Improvement::SetDomain(const char * domain) {
-    /* XP2 assembly
-    0x21ff0d0: push   r14
-    0x21ff0d2: push   rbx
-    0x21ff0d3: push   rax
-    0x21ff0d4: mov    rbx,rsi
-    0x21ff0d7: mov    r14,rdi
-    0x21ff0da: sub    rdi,0xffffffffffffff80
-    0x21ff0de: test   rbx,rbx
-    0x21ff0e1: je     21ff0f5
-    0x21ff0e3: mov    rsi,rbx
-    0x21ff0e6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ff0eb: mov    rdi,rbx
-    0x21ff0ee: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ff0f3: jmp    21ff0fc
-    0x21ff0f5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ff0fa: xor    eax,eax
-    0x21ff0fc: mov    DWORD PTR [r14+0x18],eax
-    0x21ff100: add    rsp,0x8
-    0x21ff104: pop    rbx
-    0x21ff105: pop    r14
-    0x21ff107: ret
-    */
-    ::xp2::unimplemented(0x21ff0d0);
+// Linux XP2 RVA 0x21ff0d0
+void Improvement::SetDomain(const char* domain) {
+    m_Domain = domain ? domain : "";
+    m_DomainHash = domain ? c6::initialization::MakeHash(domain) : 0;
 }
 
-// XP2 pending 0x21ff110
-void Improvement::SetIcon(const char * icon) {
-    /* XP2 assembly
-    0x21ff110: add    rdi,0x88
-    0x21ff117: test   rsi,rsi
-    0x21ff11a: je     21ff121
-    0x21ff11c: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ff121: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ff110);
+// Linux XP2 RVA 0x21ff110
+void Improvement::SetIcon(const char* icon) {
+    m_Icon = icon ? icon : "";
 }
 
-// XP2 pending 0x21ff130
-void Improvement::SetImprovementOnRemove(const char * improvementOnRemove) {
-    /* XP2 assembly
-    0x21ff130: push   r15
-    0x21ff132: push   r14
-    0x21ff134: push   rbx
-    0x21ff135: sub    rsp,0x10
-    0x21ff139: mov    rbx,rsi
-    0x21ff13c: mov    r14,rdi
-    0x21ff13f: test   rbx,rbx
-    0x21ff142: je     21ff177
-    0x21ff144: lea    r15,[rsp+0x8]
-    0x21ff149: mov    rdi,r15
-    0x21ff14c: mov    rsi,rbx
-    0x21ff14f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ff154: lea    rdi,[r14+0xb8]
-    0x21ff15b: mov    rsi,r15
-    0x21ff15e: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ff163: lea    rdi,[rsp+0x8]
-    0x21ff168: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ff16d: mov    rdi,rbx
-    0x21ff170: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ff175: jmp    21ff185
-    0x21ff177: lea    rdi,[r14+0xb8]
-    0x21ff17e: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ff183: xor    eax,eax
-    0x21ff185: mov    DWORD PTR [r14+0x24],eax
-    0x21ff189: add    rsp,0x10
-    0x21ff18d: pop    rbx
-    0x21ff18e: pop    r14
-    0x21ff190: pop    r15
-    0x21ff192: ret
-    0x21ff193: mov    rbx,rax
-    0x21ff196: lea    rdi,[rsp+0x8]
-    0x21ff19b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ff1a0: mov    rdi,rbx
-    0x21ff1a3: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21ff130);
+// Linux XP2 RVA 0x21ff130
+void Improvement::SetImprovementOnRemove(const char* improvementOnRemove) {
+    if (improvementOnRemove) m_ImprovementOnRemove = improvementOnRemove;
+    else m_ImprovementOnRemove.reset();
+    m_ImprovementOnRemoveHash = improvementOnRemove ? c6::initialization::MakeHash(improvementOnRemove) : 0;
 }
 
-// XP2 pending 0x21ff1b0
-void Improvement::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x21ff1b0: push   r14
-    0x21ff1b2: push   rbx
-    0x21ff1b3: push   rax
-    0x21ff1b4: mov    rbx,rsi
-    0x21ff1b7: mov    r14,rdi
-    0x21ff1ba: lea    rdi,[r14+0x90]
-    0x21ff1c1: test   rbx,rbx
-    0x21ff1c4: je     21ff1d8
-    0x21ff1c6: mov    rsi,rbx
-    0x21ff1c9: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ff1ce: mov    rdi,rbx
-    0x21ff1d1: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ff1d6: jmp    21ff1df
-    0x21ff1d8: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ff1dd: xor    eax,eax
-    0x21ff1df: mov    DWORD PTR [r14+0x1c],eax
-    0x21ff1e3: add    rsp,0x8
-    0x21ff1e7: pop    rbx
-    0x21ff1e8: pop    r14
-    0x21ff1ea: ret
-    */
-    ::xp2::unimplemented(0x21ff1b0);
+// Linux XP2 RVA 0x21ff1b0
+void Improvement::SetImprovementType(const char* improvementType) {
+    m_ImprovementType = improvementType ? improvementType : "";
+    m_ImprovementTypeHash = improvementType ? c6::initialization::MakeHash(improvementType) : 0;
 }
 
-// XP2 pending 0x21ff1f0
-void Improvement::SetName(const char * name) {
-    /* XP2 assembly
-    0x21ff1f0: add    rdi,0x98
-    0x21ff1f7: test   rsi,rsi
-    0x21ff1fa: je     21ff201
-    0x21ff1fc: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ff201: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ff1f0);
+// Linux XP2 RVA 0x21ff1f0
+void Improvement::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x21ff210
-void Improvement::SetPlunderType(const char * plunderType) {
-    /* XP2 assembly
-    0x21ff210: push   r14
-    0x21ff212: push   rbx
-    0x21ff213: push   rax
-    0x21ff214: mov    rbx,rsi
-    0x21ff217: mov    r14,rdi
-    0x21ff21a: lea    rdi,[r14+0xa0]
-    0x21ff221: test   rbx,rbx
-    0x21ff224: je     21ff238
-    0x21ff226: mov    rsi,rbx
-    0x21ff229: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ff22e: mov    rdi,rbx
-    0x21ff231: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ff236: jmp    21ff23f
-    0x21ff238: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ff23d: xor    eax,eax
-    0x21ff23f: mov    DWORD PTR [r14+0x20],eax
-    0x21ff243: add    rsp,0x8
-    0x21ff247: pop    rbx
-    0x21ff248: pop    r14
-    0x21ff24a: ret
-    */
-    ::xp2::unimplemented(0x21ff210);
+// Linux XP2 RVA 0x21ff210
+void Improvement::SetPlunderType(const char* plunderType) {
+    m_PlunderType = plunderType ? plunderType : "";
+    m_PlunderTypeHash = plunderType ? c6::initialization::MakeHash(plunderType) : 0;
 }
 
-// XP2 pending 0x21ff250
-void Improvement::SetPrereqCivic(const char * prereqCivic) {
-    /* XP2 assembly
-    0x21ff250: push   r14
-    0x21ff252: push   rbx
-    0x21ff253: push   rax
-    0x21ff254: mov    rbx,rdi
-    0x21ff257: test   rsi,rsi
-    0x21ff25a: je     21ff289
-    0x21ff25c: mov    r14,rsp
-    0x21ff25f: mov    rdi,r14
-    0x21ff262: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ff267: add    rbx,0xc8
-    0x21ff26e: mov    rdi,rbx
-    0x21ff271: mov    rsi,r14
-    0x21ff274: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ff279: mov    rdi,rsp
-    0x21ff27c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ff281: add    rsp,0x8
-    0x21ff285: pop    rbx
-    0x21ff286: pop    r14
-    0x21ff288: ret
-    0x21ff289: add    rbx,0xc8
-    0x21ff290: mov    rdi,rbx
-    0x21ff293: add    rsp,0x8
-    0x21ff297: pop    rbx
-    0x21ff298: pop    r14
-    0x21ff29a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ff29f: mov    rbx,rax
-    0x21ff2a2: mov    rdi,rsp
-    0x21ff2a5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ff2aa: mov    rdi,rbx
-    0x21ff2ad: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21ff250);
+// Linux XP2 RVA 0x21ff250
+void Improvement::SetPrereqCivic(const char* prereqCivic) {
+    if (prereqCivic) m_PrereqCivic = prereqCivic;
+    else m_PrereqCivic.reset();
 }
 
-// XP2 pending 0x21ff2c0
-void Improvement::SetPrereqTech(const char * prereqTech) {
-    /* XP2 assembly
-    0x21ff2c0: push   r14
-    0x21ff2c2: push   rbx
-    0x21ff2c3: push   rax
-    0x21ff2c4: mov    rbx,rdi
-    0x21ff2c7: test   rsi,rsi
-    0x21ff2ca: je     21ff2f9
-    0x21ff2cc: mov    r14,rsp
-    0x21ff2cf: mov    rdi,r14
-    0x21ff2d2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ff2d7: add    rbx,0xd8
-    0x21ff2de: mov    rdi,rbx
-    0x21ff2e1: mov    rsi,r14
-    0x21ff2e4: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ff2e9: mov    rdi,rsp
-    0x21ff2ec: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ff2f1: add    rsp,0x8
-    0x21ff2f5: pop    rbx
-    0x21ff2f6: pop    r14
-    0x21ff2f8: ret
-    0x21ff2f9: add    rbx,0xd8
-    0x21ff300: mov    rdi,rbx
-    0x21ff303: add    rsp,0x8
-    0x21ff307: pop    rbx
-    0x21ff308: pop    r14
-    0x21ff30a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ff30f: mov    rbx,rax
-    0x21ff312: mov    rdi,rsp
-    0x21ff315: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ff31a: mov    rdi,rbx
-    0x21ff31d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21ff2c0);
+// Linux XP2 RVA 0x21ff2c0
+void Improvement::SetPrereqTech(const char* prereqTech) {
+    if (prereqTech) m_PrereqTech = prereqTech;
+    else m_PrereqTech.reset();
 }
 
-// XP2 pending 0x21ff330
-void Improvement::SetTraitType(const char * traitType) {
-    /* XP2 assembly
-    0x21ff330: push   r14
-    0x21ff332: push   rbx
-    0x21ff333: push   rax
-    0x21ff334: mov    rbx,rdi
-    0x21ff337: test   rsi,rsi
-    0x21ff33a: je     21ff369
-    0x21ff33c: mov    r14,rsp
-    0x21ff33f: mov    rdi,r14
-    0x21ff342: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ff347: add    rbx,0xe8
-    0x21ff34e: mov    rdi,rbx
-    0x21ff351: mov    rsi,r14
-    0x21ff354: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ff359: mov    rdi,rsp
-    0x21ff35c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ff361: add    rsp,0x8
-    0x21ff365: pop    rbx
-    0x21ff366: pop    r14
-    0x21ff368: ret
-    0x21ff369: add    rbx,0xe8
-    0x21ff370: mov    rdi,rbx
-    0x21ff373: add    rsp,0x8
-    0x21ff377: pop    rbx
-    0x21ff378: pop    r14
-    0x21ff37a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ff37f: mov    rbx,rax
-    0x21ff382: mov    rdi,rsp
-    0x21ff385: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ff38a: mov    rdi,rbx
-    0x21ff38d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21ff330);
+// Linux XP2 RVA 0x21ff330
+void Improvement::SetTraitType(const char* traitType) {
+    if (traitType) m_TraitType = traitType;
+    else m_TraitType.reset();
 }
 
-// XP2 pending 0x21ff3a0
-void Improvement::SetYieldFromAppeal(const char * yieldFromAppeal) {
-    /* XP2 assembly
-    0x21ff3a0: push   r15
-    0x21ff3a2: push   r14
-    0x21ff3a4: push   rbx
-    0x21ff3a5: sub    rsp,0x10
-    0x21ff3a9: mov    rbx,rsi
-    0x21ff3ac: mov    r14,rdi
-    0x21ff3af: test   rbx,rbx
-    0x21ff3b2: je     21ff3e7
-    0x21ff3b4: lea    r15,[rsp+0x8]
-    0x21ff3b9: mov    rdi,r15
-    0x21ff3bc: mov    rsi,rbx
-    0x21ff3bf: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ff3c4: lea    rdi,[r14+0xf8]
-    0x21ff3cb: mov    rsi,r15
-    0x21ff3ce: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ff3d3: lea    rdi,[rsp+0x8]
-    0x21ff3d8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ff3dd: mov    rdi,rbx
-    0x21ff3e0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ff3e5: jmp    21ff3f5
-    0x21ff3e7: lea    rdi,[r14+0xf8]
-    0x21ff3ee: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ff3f3: xor    eax,eax
-    0x21ff3f5: mov    DWORD PTR [r14+0x28],eax
-    0x21ff3f9: add    rsp,0x10
-    0x21ff3fd: pop    rbx
-    0x21ff3fe: pop    r14
-    0x21ff400: pop    r15
-    0x21ff402: ret
-    0x21ff403: mov    rbx,rax
-    0x21ff406: lea    rdi,[rsp+0x8]
-    0x21ff40b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ff410: mov    rdi,rbx
-    0x21ff413: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21ff3a0);
+// Linux XP2 RVA 0x21ff3a0
+void Improvement::SetYieldFromAppeal(const char* yieldFromAppeal) {
+    if (yieldFromAppeal) m_YieldFromAppeal = yieldFromAppeal;
+    else m_YieldFromAppeal.reset();
+    m_YieldFromAppealHash = yieldFromAppeal ? c6::initialization::MakeHash(yieldFromAppeal) : 0;
 }
 
 // XP2 pending 0x223a0a0

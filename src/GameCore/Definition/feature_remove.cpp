@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f9430
-void Feature_Remove::SetFeatureType(const char * featureType) {
-    /* XP2 assembly
-    0x21f9430: add    rdi,0x20
-    0x21f9434: test   rsi,rsi
-    0x21f9437: je     21f943e
-    0x21f9439: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f943e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f9430);
+// Linux XP2 RVA 0x21f9430
+void Feature_Remove::SetFeatureType(const char* featureType) {
+    m_FeatureType = featureType ? featureType : "";
 }
 
-// XP2 pending 0x21f9450
-void Feature_Remove::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x21f9450: add    rdi,0x28
-    0x21f9454: test   rsi,rsi
-    0x21f9457: je     21f945e
-    0x21f9459: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f945e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f9450);
+// Linux XP2 RVA 0x21f9450
+void Feature_Remove::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
 }
 
 // XP2 pending 0x2234b40

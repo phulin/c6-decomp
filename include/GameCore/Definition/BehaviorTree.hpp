@@ -23,13 +23,11 @@ public:
     // Linux XP2 RVA 0x2283fb0
     void SetTriggerCollection(TriggeredBehaviorTreeReferenceCollection&& triggerCollection) { m_TriggerCollection = std::move(triggerCollection); }
 
-    // XP2 declaration 0x21eaef0
     void SetTreeName(const char * treeName);
     BehaviorTree();
     virtual ~BehaviorTree();
     // XP2 declaration 0x231ae60
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x26e22b0
     const char * GetTreeName() const;
 
 private:

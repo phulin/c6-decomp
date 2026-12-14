@@ -1,32 +1,12 @@
 #include "GameCore/Definition/project_xp1.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2206f00
-void Project_XP1::SetProjectType(const char * projectType) {
-    /* XP2 assembly
-    0x2206f00: push   r14
-    0x2206f02: push   rbx
-    0x2206f03: push   rax
-    0x2206f04: mov    rbx,rsi
-    0x2206f07: mov    r14,rdi
-    0x2206f0a: lea    rdi,[r14+0x20]
-    0x2206f0e: test   rbx,rbx
-    0x2206f11: je     2206f25
-    0x2206f13: mov    rsi,rbx
-    0x2206f16: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2206f1b: mov    rdi,rbx
-    0x2206f1e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2206f23: jmp    2206f2c
-    0x2206f25: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2206f2a: xor    eax,eax
-    0x2206f2c: mov    DWORD PTR [r14+0x18],eax
-    0x2206f30: add    rsp,0x8
-    0x2206f34: pop    rbx
-    0x2206f35: pop    r14
-    0x2206f37: ret
-    */
-    ::xp2::unimplemented(0x2206f00);
+// Linux XP2 RVA 0x2206f00
+void Project_XP1::SetProjectType(const char* projectType) {
+    m_ProjectType = projectType ? projectType : "";
+    m_ProjectTypeHash = projectType ? c6::initialization::MakeHash(projectType) : 0;
 }
 
 // XP2 pending 0x2243810
@@ -101,13 +81,9 @@ void Project_XP1::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231d640);
 }
 
-// XP2 pending 0x231d670
-const char * Project_XP1::GetTypeName() const {
-    /* XP2 assembly
-    0x231d670: add    rdi,0x20
-    0x231d674: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231d670);
+// Linux XP2 RVA 0x231d670
+const char* Project_XP1::GetTypeName() const {
+    return m_ProjectType.c_str();
 }
 
 } // namespace GameCore::Definition

@@ -41,29 +41,19 @@ public:
     // Linux XP2 RVA 0x2320f60
     void SetGovernorReference(const Governor* governorReference) { m_GovernorReference = governorReference; }
 
-    // XP2 declaration 0x2217750
     void SetDescription(const char * description);
-    // XP2 declaration 0x2217770
     void SetDiscoveryText(const char * discoveryText);
-    // XP2 declaration 0x2217790
     void SetGovernorType(const char * governorType);
-    // XP2 declaration 0x22177f0
     void SetIconString(const char * iconString);
-    // XP2 declaration 0x2217810
     void SetMembershipText(const char * membershipText);
-    // XP2 declaration 0x2217830
     void SetName(const char * name);
-    // XP2 declaration 0x2217850
     void SetSecretSocietyType(const char * secretSocietyType);
-    // XP2 declaration 0x2217890
     void SetSmallIcon(const char * smallIcon);
     SecretSociety();
     virtual ~SecretSociety();
     // XP2 declaration 0x231e370
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231e3a0
     const char * GetTypeName() const;
-    // XP2 declaration 0x295d800
     const char * GetName() const;
 
 private:

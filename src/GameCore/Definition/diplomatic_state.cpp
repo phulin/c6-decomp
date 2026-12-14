@@ -1,53 +1,22 @@
 #include "GameCore/Definition/diplomatic_state.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2096fd0
-const char * DiplomaticState::GetStateType() const {
-    /* XP2 assembly
-    0x2096fd0: add    rdi,0x30
-    0x2096fd4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2096fd0);
+// Linux XP2 RVA 0x2096fd0
+const char* DiplomaticState::GetStateType() const {
+    return m_StateType.c_str();
 }
 
-// XP2 pending 0x21f3420
-void DiplomaticState::SetName(const char * name) {
-    /* XP2 assembly
-    0x21f3420: add    rdi,0x28
-    0x21f3424: test   rsi,rsi
-    0x21f3427: je     21f342e
-    0x21f3429: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f342e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f3420);
+// Linux XP2 RVA 0x21f3420
+void DiplomaticState::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x21f3440
-void DiplomaticState::SetStateType(const char * stateType) {
-    /* XP2 assembly
-    0x21f3440: push   r14
-    0x21f3442: push   rbx
-    0x21f3443: push   rax
-    0x21f3444: mov    rbx,rsi
-    0x21f3447: mov    r14,rdi
-    0x21f344a: lea    rdi,[r14+0x30]
-    0x21f344e: test   rbx,rbx
-    0x21f3451: je     21f3465
-    0x21f3453: mov    rsi,rbx
-    0x21f3456: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f345b: mov    rdi,rbx
-    0x21f345e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f3463: jmp    21f346c
-    0x21f3465: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f346a: xor    eax,eax
-    0x21f346c: mov    DWORD PTR [r14+0x18],eax
-    0x21f3470: add    rsp,0x8
-    0x21f3474: pop    rbx
-    0x21f3475: pop    r14
-    0x21f3477: ret
-    */
-    ::xp2::unimplemented(0x21f3440);
+// Linux XP2 RVA 0x21f3440
+void DiplomaticState::SetStateType(const char* stateType) {
+    m_StateType = stateType ? stateType : "";
+    m_StateTypeHash = stateType ? c6::initialization::MakeHash(stateType) : 0;
 }
 
 // XP2 pending 0x222c9e0
@@ -143,22 +112,14 @@ void DiplomaticState::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231b8b0);
 }
 
-// XP2 pending 0x231b8e0
-const char * DiplomaticState::GetTypeName() const {
-    /* XP2 assembly
-    0x231b8e0: add    rdi,0x30
-    0x231b8e4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231b8e0);
+// Linux XP2 RVA 0x231b8e0
+const char* DiplomaticState::GetTypeName() const {
+    return m_StateType.c_str();
 }
 
-// XP2 pending 0x295c680
-const char * DiplomaticState::GetName() const {
-    /* XP2 assembly
-    0x295c680: add    rdi,0x28
-    0x295c684: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295c680);
+// Linux XP2 RVA 0x295c680
+const char* DiplomaticState::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

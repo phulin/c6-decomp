@@ -16,9 +16,7 @@ public:
     // Linux XP2 RVA 0x22b9650
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x21f0490
     void SetCommemorationType(const char * commemorationType);
-    // XP2 declaration 0x21f04b0
     void SetModifierId(const char * modifierId);
     CommemorationModifiers();
     virtual ~CommemorationModifiers();

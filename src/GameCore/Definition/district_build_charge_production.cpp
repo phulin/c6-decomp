@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f5570
-void District_BuildChargeProduction::SetDistrictType(const char * districtType) {
-    /* XP2 assembly
-    0x21f5570: add    rdi,0x20
-    0x21f5574: test   rsi,rsi
-    0x21f5577: je     21f557e
-    0x21f5579: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f557e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f5570);
+// Linux XP2 RVA 0x21f5570
+void District_BuildChargeProduction::SetDistrictType(const char* districtType) {
+    m_DistrictType = districtType ? districtType : "";
 }
 
-// XP2 pending 0x21f5590
-void District_BuildChargeProduction::SetUnitType(const char * unitType) {
-    /* XP2 assembly
-    0x21f5590: add    rdi,0x28
-    0x21f5594: test   rsi,rsi
-    0x21f5597: je     21f559e
-    0x21f5599: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f559e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f5590);
+// Linux XP2 RVA 0x21f5590
+void District_BuildChargeProduction::SetUnitType(const char* unitType) {
+    m_UnitType = unitType ? unitType : "";
 }
 
 // XP2 pending 0x2230390

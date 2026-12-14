@@ -1,276 +1,53 @@
 #include "GameCore/Definition/emergency_score_source.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f6ea0
-void EmergencyScoreSource::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21f6ea0: push   r14
-    0x21f6ea2: push   rbx
-    0x21f6ea3: push   rax
-    0x21f6ea4: mov    rbx,rdi
-    0x21f6ea7: test   rsi,rsi
-    0x21f6eaa: je     21f6ed6
-    0x21f6eac: mov    r14,rsp
-    0x21f6eaf: mov    rdi,r14
-    0x21f6eb2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f6eb7: add    rbx,0x40
-    0x21f6ebb: mov    rdi,rbx
-    0x21f6ebe: mov    rsi,r14
-    0x21f6ec1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f6ec6: mov    rdi,rsp
-    0x21f6ec9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f6ece: add    rsp,0x8
-    0x21f6ed2: pop    rbx
-    0x21f6ed3: pop    r14
-    0x21f6ed5: ret
-    0x21f6ed6: add    rbx,0x40
-    0x21f6eda: mov    rdi,rbx
-    0x21f6edd: add    rsp,0x8
-    0x21f6ee1: pop    rbx
-    0x21f6ee2: pop    r14
-    0x21f6ee4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f6ee9: mov    rbx,rax
-    0x21f6eec: mov    rdi,rsp
-    0x21f6eef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f6ef4: mov    rdi,rbx
-    0x21f6ef7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f6ea0);
+// Linux XP2 RVA 0x21f6ea0
+void EmergencyScoreSource::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
-// XP2 pending 0x21f6f00
-void EmergencyScoreSource::SetEmergencyType(const char * emergencyType) {
-    /* XP2 assembly
-    0x21f6f00: push   r14
-    0x21f6f02: push   rbx
-    0x21f6f03: push   rax
-    0x21f6f04: mov    rbx,rsi
-    0x21f6f07: mov    r14,rdi
-    0x21f6f0a: lea    rdi,[r14+0x38]
-    0x21f6f0e: test   rbx,rbx
-    0x21f6f11: je     21f6f25
-    0x21f6f13: mov    rsi,rbx
-    0x21f6f16: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f6f1b: mov    rdi,rbx
-    0x21f6f1e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f6f23: jmp    21f6f2c
-    0x21f6f25: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f6f2a: xor    eax,eax
-    0x21f6f2c: mov    DWORD PTR [r14+0x18],eax
-    0x21f6f30: add    rsp,0x8
-    0x21f6f34: pop    rbx
-    0x21f6f35: pop    r14
-    0x21f6f37: ret
-    */
-    ::xp2::unimplemented(0x21f6f00);
+// Linux XP2 RVA 0x21f6f00
+void EmergencyScoreSource::SetEmergencyType(const char* emergencyType) {
+    m_EmergencyType = emergencyType ? emergencyType : "";
+    m_EmergencyTypeHash = emergencyType ? c6::initialization::MakeHash(emergencyType) : 0;
 }
 
-// XP2 pending 0x21f6f40
-void EmergencyScoreSource::SetFromBuilding(const char * fromBuilding) {
-    /* XP2 assembly
-    0x21f6f40: push   r15
-    0x21f6f42: push   r14
-    0x21f6f44: push   rbx
-    0x21f6f45: sub    rsp,0x10
-    0x21f6f49: mov    rbx,rsi
-    0x21f6f4c: mov    r14,rdi
-    0x21f6f4f: test   rbx,rbx
-    0x21f6f52: je     21f6f84
-    0x21f6f54: lea    r15,[rsp+0x8]
-    0x21f6f59: mov    rdi,r15
-    0x21f6f5c: mov    rsi,rbx
-    0x21f6f5f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f6f64: lea    rdi,[r14+0x50]
-    0x21f6f68: mov    rsi,r15
-    0x21f6f6b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f6f70: lea    rdi,[rsp+0x8]
-    0x21f6f75: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f6f7a: mov    rdi,rbx
-    0x21f6f7d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f6f82: jmp    21f6f8f
-    0x21f6f84: lea    rdi,[r14+0x50]
-    0x21f6f88: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f6f8d: xor    eax,eax
-    0x21f6f8f: mov    DWORD PTR [r14+0x1c],eax
-    0x21f6f93: add    rsp,0x10
-    0x21f6f97: pop    rbx
-    0x21f6f98: pop    r14
-    0x21f6f9a: pop    r15
-    0x21f6f9c: ret
-    0x21f6f9d: mov    rbx,rax
-    0x21f6fa0: lea    rdi,[rsp+0x8]
-    0x21f6fa5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f6faa: mov    rdi,rbx
-    0x21f6fad: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f6f40);
+// Linux XP2 RVA 0x21f6f40
+void EmergencyScoreSource::SetFromBuilding(const char* fromBuilding) {
+    if (fromBuilding) m_FromBuilding = fromBuilding;
+    else m_FromBuilding.reset();
+    m_FromBuildingHash = fromBuilding ? c6::initialization::MakeHash(fromBuilding) : 0;
 }
 
-// XP2 pending 0x21f6fc0
-void EmergencyScoreSource::SetFromDistrict(const char * fromDistrict) {
-    /* XP2 assembly
-    0x21f6fc0: push   r15
-    0x21f6fc2: push   r14
-    0x21f6fc4: push   rbx
-    0x21f6fc5: sub    rsp,0x10
-    0x21f6fc9: mov    rbx,rsi
-    0x21f6fcc: mov    r14,rdi
-    0x21f6fcf: test   rbx,rbx
-    0x21f6fd2: je     21f7004
-    0x21f6fd4: lea    r15,[rsp+0x8]
-    0x21f6fd9: mov    rdi,r15
-    0x21f6fdc: mov    rsi,rbx
-    0x21f6fdf: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f6fe4: lea    rdi,[r14+0x60]
-    0x21f6fe8: mov    rsi,r15
-    0x21f6feb: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f6ff0: lea    rdi,[rsp+0x8]
-    0x21f6ff5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f6ffa: mov    rdi,rbx
-    0x21f6ffd: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f7002: jmp    21f700f
-    0x21f7004: lea    rdi,[r14+0x60]
-    0x21f7008: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f700d: xor    eax,eax
-    0x21f700f: mov    DWORD PTR [r14+0x20],eax
-    0x21f7013: add    rsp,0x10
-    0x21f7017: pop    rbx
-    0x21f7018: pop    r14
-    0x21f701a: pop    r15
-    0x21f701c: ret
-    0x21f701d: mov    rbx,rax
-    0x21f7020: lea    rdi,[rsp+0x8]
-    0x21f7025: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f702a: mov    rdi,rbx
-    0x21f702d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f6fc0);
+// Linux XP2 RVA 0x21f6fc0
+void EmergencyScoreSource::SetFromDistrict(const char* fromDistrict) {
+    if (fromDistrict) m_FromDistrict = fromDistrict;
+    else m_FromDistrict.reset();
+    m_FromDistrictHash = fromDistrict ? c6::initialization::MakeHash(fromDistrict) : 0;
 }
 
-// XP2 pending 0x21f7040
-void EmergencyScoreSource::SetFromGreatPerson(const char * fromGreatPerson) {
-    /* XP2 assembly
-    0x21f7040: push   r15
-    0x21f7042: push   r14
-    0x21f7044: push   rbx
-    0x21f7045: sub    rsp,0x10
-    0x21f7049: mov    rbx,rsi
-    0x21f704c: mov    r14,rdi
-    0x21f704f: test   rbx,rbx
-    0x21f7052: je     21f7084
-    0x21f7054: lea    r15,[rsp+0x8]
-    0x21f7059: mov    rdi,r15
-    0x21f705c: mov    rsi,rbx
-    0x21f705f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f7064: lea    rdi,[r14+0x70]
-    0x21f7068: mov    rsi,r15
-    0x21f706b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f7070: lea    rdi,[rsp+0x8]
-    0x21f7075: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f707a: mov    rdi,rbx
-    0x21f707d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f7082: jmp    21f708f
-    0x21f7084: lea    rdi,[r14+0x70]
-    0x21f7088: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f708d: xor    eax,eax
-    0x21f708f: mov    DWORD PTR [r14+0x24],eax
-    0x21f7093: add    rsp,0x10
-    0x21f7097: pop    rbx
-    0x21f7098: pop    r14
-    0x21f709a: pop    r15
-    0x21f709c: ret
-    0x21f709d: mov    rbx,rax
-    0x21f70a0: lea    rdi,[rsp+0x8]
-    0x21f70a5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f70aa: mov    rdi,rbx
-    0x21f70ad: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f7040);
+// Linux XP2 RVA 0x21f7040
+void EmergencyScoreSource::SetFromGreatPerson(const char* fromGreatPerson) {
+    if (fromGreatPerson) m_FromGreatPerson = fromGreatPerson;
+    else m_FromGreatPerson.reset();
+    m_FromGreatPersonHash = fromGreatPerson ? c6::initialization::MakeHash(fromGreatPerson) : 0;
 }
 
-// XP2 pending 0x21f70c0
-void EmergencyScoreSource::SetFromProject(const char * fromProject) {
-    /* XP2 assembly
-    0x21f70c0: push   r15
-    0x21f70c2: push   r14
-    0x21f70c4: push   rbx
-    0x21f70c5: sub    rsp,0x10
-    0x21f70c9: mov    rbx,rsi
-    0x21f70cc: mov    r14,rdi
-    0x21f70cf: test   rbx,rbx
-    0x21f70d2: je     21f7107
-    0x21f70d4: lea    r15,[rsp+0x8]
-    0x21f70d9: mov    rdi,r15
-    0x21f70dc: mov    rsi,rbx
-    0x21f70df: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f70e4: mov    rdi,r14
-    0x21f70e7: sub    rdi,0xffffffffffffff80
-    0x21f70eb: mov    rsi,r15
-    0x21f70ee: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f70f3: lea    rdi,[rsp+0x8]
-    0x21f70f8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f70fd: mov    rdi,rbx
-    0x21f7100: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f7105: jmp    21f7115
-    0x21f7107: mov    rdi,r14
-    0x21f710a: sub    rdi,0xffffffffffffff80
-    0x21f710e: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f7113: xor    eax,eax
-    0x21f7115: mov    DWORD PTR [r14+0x28],eax
-    0x21f7119: add    rsp,0x10
-    0x21f711d: pop    rbx
-    0x21f711e: pop    r14
-    0x21f7120: pop    r15
-    0x21f7122: ret
-    0x21f7123: mov    rbx,rax
-    0x21f7126: lea    rdi,[rsp+0x8]
-    0x21f712b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f7130: mov    rdi,rbx
-    0x21f7133: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f70c0);
+// Linux XP2 RVA 0x21f70c0
+void EmergencyScoreSource::SetFromProject(const char* fromProject) {
+    if (fromProject) m_FromProject = fromProject;
+    else m_FromProject.reset();
+    m_FromProjectHash = fromProject ? c6::initialization::MakeHash(fromProject) : 0;
 }
 
-// XP2 pending 0x21f7140
-void EmergencyScoreSource::SetScoreSourceType(const char * scoreSourceType) {
-    /* XP2 assembly
-    0x21f7140: push   r15
-    0x21f7142: push   r14
-    0x21f7144: push   rbx
-    0x21f7145: sub    rsp,0x10
-    0x21f7149: mov    rbx,rsi
-    0x21f714c: mov    r14,rdi
-    0x21f714f: test   rbx,rbx
-    0x21f7152: je     21f7187
-    0x21f7154: lea    r15,[rsp+0x8]
-    0x21f7159: mov    rdi,r15
-    0x21f715c: mov    rsi,rbx
-    0x21f715f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f7164: lea    rdi,[r14+0x90]
-    0x21f716b: mov    rsi,r15
-    0x21f716e: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f7173: lea    rdi,[rsp+0x8]
-    0x21f7178: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f717d: mov    rdi,rbx
-    0x21f7180: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f7185: jmp    21f7195
-    0x21f7187: lea    rdi,[r14+0x90]
-    0x21f718e: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f7193: xor    eax,eax
-    0x21f7195: mov    DWORD PTR [r14+0x2c],eax
-    0x21f7199: add    rsp,0x10
-    0x21f719d: pop    rbx
-    0x21f719e: pop    r14
-    0x21f71a0: pop    r15
-    0x21f71a2: ret
-    0x21f71a3: mov    rbx,rax
-    0x21f71a6: lea    rdi,[rsp+0x8]
-    0x21f71ab: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f71b0: mov    rdi,rbx
-    0x21f71b3: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f7140);
+// Linux XP2 RVA 0x21f7140
+void EmergencyScoreSource::SetScoreSourceType(const char* scoreSourceType) {
+    if (scoreSourceType) m_ScoreSourceType = scoreSourceType;
+    else m_ScoreSourceType.reset();
+    m_ScoreSourceTypeHash = scoreSourceType ? c6::initialization::MakeHash(scoreSourceType) : 0;
 }
 
 // XP2 pending 0x2231cf0
@@ -411,48 +188,14 @@ void EmergencyScoreSource::ResolveProperties(Database::IDatabaseQuery1 * pQuery)
     ::xp2::unimplemented(0x231bce0);
 }
 
-// XP2 pending 0x231bd10
-const char * EmergencyScoreSource::GetTypeName() const {
-    /* XP2 assembly
-    0x231bd10: push   rbx
-    0x231bd11: mov    rbx,rdi
-    0x231bd14: add    rbx,0x90
-    0x231bd1b: mov    rdi,rbx
-    0x231bd1e: call   1f17730 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator bool() const@plt>
-    0x231bd23: test   al,al
-    0x231bd25: je     231bd38
-    0x231bd27: mov    rdi,rbx
-    0x231bd2a: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x231bd2f: mov    rdi,rax
-    0x231bd32: pop    rbx
-    0x231bd33: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x231bd38: xor    eax,eax
-    0x231bd3a: pop    rbx
-    0x231bd3b: ret
-    */
-    ::xp2::unimplemented(0x231bd10);
+// Linux XP2 RVA 0x231bd10
+const char* EmergencyScoreSource::GetTypeName() const {
+    return m_ScoreSourceType ? m_ScoreSourceType->c_str() : nullptr;
 }
 
-// XP2 pending 0x272e9f0
-const char * EmergencyScoreSource::GetDescription() const {
-    /* XP2 assembly
-    0x272e9f0: push   rbx
-    0x272e9f1: mov    rbx,rdi
-    0x272e9f4: add    rbx,0x40
-    0x272e9f8: mov    rdi,rbx
-    0x272e9fb: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x272ea00: test   al,al
-    0x272ea02: je     272ea15
-    0x272ea04: mov    rdi,rbx
-    0x272ea07: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x272ea0c: mov    rdi,rax
-    0x272ea0f: pop    rbx
-    0x272ea10: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x272ea15: xor    eax,eax
-    0x272ea17: pop    rbx
-    0x272ea18: ret
-    */
-    ::xp2::unimplemented(0x272e9f0);
+// Linux XP2 RVA 0x272e9f0
+const char* EmergencyScoreSource::GetDescription() const {
+    return m_Description ? m_Description->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

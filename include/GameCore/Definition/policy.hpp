@@ -5,9 +5,18 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Policy : public IProperties {
 public:
+    std::optional<std::string> m_Description{};
+    std::string m_GovernmentSlotType{};
+    std::string m_Name{};
+    std::optional<std::string> m_PrereqCivic{};
+    std::optional<std::string> m_PrereqTech{};
+
     std::int32_t m_DatabaseRowId{};
     PolicyModifierReferenceCollection m_PolicyModifiers{};
 
@@ -64,17 +73,11 @@ public:
     // Linux XP2 RVA 0x2036890
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_PolicyTypeHash; }
 
-    // XP2 declaration 0x2205320
     void SetDescription(const char * description);
-    // XP2 declaration 0x2205380
     void SetGovernmentSlotType(const char * governmentSlotType);
-    // XP2 declaration 0x22053a0
     void SetName(const char * name);
-    // XP2 declaration 0x22053c0
     void SetPolicyType(const char * policyType);
-    // XP2 declaration 0x2205400
     void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x2205460
     void SetPrereqTech(const char * prereqTech);
     // XP2 declaration 0x2241660
     static void Construct();
@@ -83,9 +86,7 @@ public:
     void Destruct();
     // XP2 declaration 0x231d450
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x2849c90
     const char * GetGovernmentSlotType() const;
-    // XP2 declaration 0x295ba60
     const char * GetName() const;
 };
 }

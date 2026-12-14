@@ -1,83 +1,28 @@
 #include "GameCore/Definition/random_event_notification.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22094d0
-void RandomEvent_Notification::SetNotificationType(const char * notificationType) {
-    /* XP2 assembly
-    0x22094d0: push   r14
-    0x22094d2: push   rbx
-    0x22094d3: push   rax
-    0x22094d4: mov    rbx,rsi
-    0x22094d7: mov    r14,rdi
-    0x22094da: lea    rdi,[r14+0x38]
-    0x22094de: test   rbx,rbx
-    0x22094e1: je     22094f5
-    0x22094e3: mov    rsi,rbx
-    0x22094e6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22094eb: mov    rdi,rbx
-    0x22094ee: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22094f3: jmp    22094fc
-    0x22094f5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22094fa: xor    eax,eax
-    0x22094fc: mov    DWORD PTR [r14+0x18],eax
-    0x2209500: add    rsp,0x8
-    0x2209504: pop    rbx
-    0x2209505: pop    r14
-    0x2209507: ret
-    */
-    ::xp2::unimplemented(0x22094d0);
+// Linux XP2 RVA 0x22094d0
+void RandomEvent_Notification::SetNotificationType(const char* notificationType) {
+    m_NotificationType = notificationType ? notificationType : "";
+    m_NotificationTypeHash = notificationType ? c6::initialization::MakeHash(notificationType) : 0;
 }
 
-// XP2 pending 0x2209510
-void RandomEvent_Notification::SetRandomEventType(const char * randomEventType) {
-    /* XP2 assembly
-    0x2209510: push   r14
-    0x2209512: push   rbx
-    0x2209513: push   rax
-    0x2209514: mov    rbx,rsi
-    0x2209517: mov    r14,rdi
-    0x220951a: lea    rdi,[r14+0x40]
-    0x220951e: test   rbx,rbx
-    0x2209521: je     2209535
-    0x2209523: mov    rsi,rbx
-    0x2209526: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220952b: mov    rdi,rbx
-    0x220952e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2209533: jmp    220953c
-    0x2209535: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x220953a: xor    eax,eax
-    0x220953c: mov    DWORD PTR [r14+0x1c],eax
-    0x2209540: add    rsp,0x8
-    0x2209544: pop    rbx
-    0x2209545: pop    r14
-    0x2209547: ret
-    */
-    ::xp2::unimplemented(0x2209510);
+// Linux XP2 RVA 0x2209510
+void RandomEvent_Notification::SetRandomEventType(const char* randomEventType) {
+    m_RandomEventType = randomEventType ? randomEventType : "";
+    m_RandomEventTypeHash = randomEventType ? c6::initialization::MakeHash(randomEventType) : 0;
 }
 
-// XP2 pending 0x2209550
-void RandomEvent_Notification::SetSummary(const char * summary) {
-    /* XP2 assembly
-    0x2209550: add    rdi,0x48
-    0x2209554: test   rsi,rsi
-    0x2209557: je     220955e
-    0x2209559: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220955e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2209550);
+// Linux XP2 RVA 0x2209550
+void RandomEvent_Notification::SetSummary(const char* summary) {
+    m_Summary = summary ? summary : "";
 }
 
-// XP2 pending 0x2209570
-void RandomEvent_Notification::SetTitle(const char * title) {
-    /* XP2 assembly
-    0x2209570: add    rdi,0x50
-    0x2209574: test   rsi,rsi
-    0x2209577: je     220957e
-    0x2209579: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220957e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2209570);
+// Linux XP2 RVA 0x2209570
+void RandomEvent_Notification::SetTitle(const char* title) {
+    m_Title = title ? title : "";
 }
 
 // XP2 pending 0x2245ee0

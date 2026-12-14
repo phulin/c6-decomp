@@ -1,44 +1,17 @@
 #include "GameCore/Definition/random_agenda_xp2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22083b0
-void RandomAgenda_XP2::SetAgendaTag(const char * agendaTag) {
-    /* XP2 assembly
-    0x22083b0: add    rdi,0x20
-    0x22083b4: test   rsi,rsi
-    0x22083b7: je     22083be
-    0x22083b9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22083be: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22083b0);
+// Linux XP2 RVA 0x22083b0
+void RandomAgenda_XP2::SetAgendaTag(const char* agendaTag) {
+    m_AgendaTag = agendaTag ? agendaTag : "";
 }
 
-// XP2 pending 0x22083d0
-void RandomAgenda_XP2::SetAgendaType(const char * agendaType) {
-    /* XP2 assembly
-    0x22083d0: push   r14
-    0x22083d2: push   rbx
-    0x22083d3: push   rax
-    0x22083d4: mov    rbx,rsi
-    0x22083d7: mov    r14,rdi
-    0x22083da: lea    rdi,[r14+0x28]
-    0x22083de: test   rbx,rbx
-    0x22083e1: je     22083f5
-    0x22083e3: mov    rsi,rbx
-    0x22083e6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22083eb: mov    rdi,rbx
-    0x22083ee: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22083f3: jmp    22083fc
-    0x22083f5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22083fa: xor    eax,eax
-    0x22083fc: mov    DWORD PTR [r14+0x18],eax
-    0x2208400: add    rsp,0x8
-    0x2208404: pop    rbx
-    0x2208405: pop    r14
-    0x2208407: ret
-    */
-    ::xp2::unimplemented(0x22083d0);
+// Linux XP2 RVA 0x22083d0
+void RandomAgenda_XP2::SetAgendaType(const char* agendaType) {
+    m_AgendaType = agendaType ? agendaType : "";
+    m_AgendaTypeHash = agendaType ? c6::initialization::MakeHash(agendaType) : 0;
 }
 
 // XP2 pending 0x2244e40
@@ -126,13 +99,9 @@ void RandomAgenda_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231d8c0);
 }
 
-// XP2 pending 0x231d8f0
-const char * RandomAgenda_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231d8f0: add    rdi,0x28
-    0x231d8f4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231d8f0);
+// Linux XP2 RVA 0x231d8f0
+const char* RandomAgenda_XP2::GetTypeName() const {
+    return m_AgendaType.c_str();
 }
 
 } // namespace GameCore::Definition

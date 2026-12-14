@@ -1,69 +1,18 @@
 #include "GameCore/Definition/governor_promotion_condition.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fbb20
-void GovernorPromotionCondition::SetEarliestGameEra(const char * earliestGameEra) {
-    /* XP2 assembly
-    0x21fbb20: push   r14
-    0x21fbb22: push   rbx
-    0x21fbb23: push   rax
-    0x21fbb24: mov    rbx,rdi
-    0x21fbb27: test   rsi,rsi
-    0x21fbb2a: je     21fbb56
-    0x21fbb2c: mov    r14,rsp
-    0x21fbb2f: mov    rdi,r14
-    0x21fbb32: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fbb37: add    rbx,0x28
-    0x21fbb3b: mov    rdi,rbx
-    0x21fbb3e: mov    rsi,r14
-    0x21fbb41: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fbb46: mov    rdi,rsp
-    0x21fbb49: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fbb4e: add    rsp,0x8
-    0x21fbb52: pop    rbx
-    0x21fbb53: pop    r14
-    0x21fbb55: ret
-    0x21fbb56: add    rbx,0x28
-    0x21fbb5a: mov    rdi,rbx
-    0x21fbb5d: add    rsp,0x8
-    0x21fbb61: pop    rbx
-    0x21fbb62: pop    r14
-    0x21fbb64: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fbb69: mov    rbx,rax
-    0x21fbb6c: mov    rdi,rsp
-    0x21fbb6f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fbb74: mov    rdi,rbx
-    0x21fbb77: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21fbb20);
+// Linux XP2 RVA 0x21fbb20
+void GovernorPromotionCondition::SetEarliestGameEra(const char* earliestGameEra) {
+    if (earliestGameEra) m_EarliestGameEra = earliestGameEra;
+    else m_EarliestGameEra.reset();
 }
 
-// XP2 pending 0x21fbb80
-void GovernorPromotionCondition::SetGovernorPromotionType(const char * governorPromotionType) {
-    /* XP2 assembly
-    0x21fbb80: push   r14
-    0x21fbb82: push   rbx
-    0x21fbb83: push   rax
-    0x21fbb84: mov    rbx,rsi
-    0x21fbb87: mov    r14,rdi
-    0x21fbb8a: lea    rdi,[r14+0x20]
-    0x21fbb8e: test   rbx,rbx
-    0x21fbb91: je     21fbba5
-    0x21fbb93: mov    rsi,rbx
-    0x21fbb96: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fbb9b: mov    rdi,rbx
-    0x21fbb9e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fbba3: jmp    21fbbac
-    0x21fbba5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fbbaa: xor    eax,eax
-    0x21fbbac: mov    DWORD PTR [r14+0x18],eax
-    0x21fbbb0: add    rsp,0x8
-    0x21fbbb4: pop    rbx
-    0x21fbbb5: pop    r14
-    0x21fbbb7: ret
-    */
-    ::xp2::unimplemented(0x21fbb80);
+// Linux XP2 RVA 0x21fbb80
+void GovernorPromotionCondition::SetGovernorPromotionType(const char* governorPromotionType) {
+    m_GovernorPromotionType = governorPromotionType ? governorPromotionType : "";
+    m_GovernorPromotionTypeHash = governorPromotionType ? c6::initialization::MakeHash(governorPromotionType) : 0;
 }
 
 // XP2 pending 0x2237000
@@ -147,13 +96,9 @@ void GovernorPromotionCondition::ResolveProperties(Database::IDatabaseQuery1 * p
     ::xp2::unimplemented(0x231c610);
 }
 
-// XP2 pending 0x231c640
-const char * GovernorPromotionCondition::GetTypeName() const {
-    /* XP2 assembly
-    0x231c640: add    rdi,0x20
-    0x231c644: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c640);
+// Linux XP2 RVA 0x231c640
+const char* GovernorPromotionCondition::GetTypeName() const {
+    return m_GovernorPromotionType.c_str();
 }
 
 } // namespace GameCore::Definition

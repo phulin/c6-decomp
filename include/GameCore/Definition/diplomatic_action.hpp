@@ -5,9 +5,16 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class DiplomaticAction : public IProperties {
 public:
+    std::optional<std::string> m_CivilopediaKey{};
+    std::optional<std::string> m_Description{};
+    std::optional<std::string> m_UIGroup{};
+
     std::int32_t m_DatabaseRowId{};
     bool m_RequiresArchaeologyIntrusion{};
     bool m_RequiresCapitalPath{};
@@ -191,27 +198,16 @@ public:
     // Linux XP2 RVA 0x2ab7410
     [[nodiscard]] std::int32_t GetWarmongerPercent() const { return m_WarmongerPercent; }
 
-    // XP2 declaration 0x206f030
     const char * GetDiplomaticActionType() const;
-    // XP2 declaration 0x21f23a0
     void SetCivilopediaKey(const char * civilopediaKey);
-    // XP2 declaration 0x21f2400
     void SetDescription(const char * description);
-    // XP2 declaration 0x21f2460
     void SetDiplomaticActionType(const char * diplomaticActionType);
-    // XP2 declaration 0x21f24a0
     void SetInitiatorObsoleteCivic(const char * initiatorObsoleteCivic);
-    // XP2 declaration 0x21f2500
     void SetInitiatorPrereqCivic(const char * initiatorPrereqCivic);
-    // XP2 declaration 0x21f2560
     void SetInitiatorPrereqTech(const char * initiatorPrereqTech);
-    // XP2 declaration 0x21f25c0
     void SetName(const char * name);
-    // XP2 declaration 0x21f2630
     void SetTargetPrereqCivic(const char * targetPrereqCivic);
-    // XP2 declaration 0x21f26a0
     void SetTargetPrereqTech(const char * targetPrereqTech);
-    // XP2 declaration 0x21f2710
     void SetUIGroup(const char * uIGroup);
     // XP2 declaration 0x222b850
     static void Construct();

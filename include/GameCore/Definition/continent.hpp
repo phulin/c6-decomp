@@ -31,9 +31,7 @@ public:
     // Linux XP2 RVA 0x22bacc0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ContinentTypeHash; }
 
-    // XP2 declaration 0x21f0ef0
     void SetContinentType(const char * continentType);
-    // XP2 declaration 0x21f0f30
     void SetDescription(const char * description);
     // XP2 declaration 0x222b430
     static void Construct();
@@ -42,7 +40,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231b570
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b5a0
     const char * GetTypeName() const;
 };
 }

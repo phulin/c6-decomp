@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21eda60
-void Building_BuildChargeProduction::SetBuildingType(const char * buildingType) {
-    /* XP2 assembly
-    0x21eda60: add    rdi,0x20
-    0x21eda64: test   rsi,rsi
-    0x21eda67: je     21eda6e
-    0x21eda69: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eda6e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21eda60);
+// Linux XP2 RVA 0x21eda60
+void Building_BuildChargeProduction::SetBuildingType(const char* buildingType) {
+    m_BuildingType = buildingType ? buildingType : "";
 }
 
-// XP2 pending 0x21eda80
-void Building_BuildChargeProduction::SetUnitType(const char * unitType) {
-    /* XP2 assembly
-    0x21eda80: add    rdi,0x28
-    0x21eda84: test   rsi,rsi
-    0x21eda87: je     21eda8e
-    0x21eda89: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eda8e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21eda80);
+// Linux XP2 RVA 0x21eda80
+void Building_BuildChargeProduction::SetUnitType(const char* unitType) {
+    m_UnitType = unitType ? unitType : "";
 }
 
 // XP2 pending 0x2226eb0

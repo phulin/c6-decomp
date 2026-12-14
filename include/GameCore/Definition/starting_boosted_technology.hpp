@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class StartingBoostedTechnology : public IProperties {
 public:
+    std::string m_Era{};
+    std::string m_Technology{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Era* m_EraReference{};
@@ -28,9 +34,7 @@ public:
     // Linux XP2 RVA 0x2b2c580
     [[nodiscard]] const Technology* GetTechnologyReference() const { return m_TechnologyReference; }
 
-    // XP2 declaration 0x2218640
     void SetEra(const char * era);
-    // XP2 declaration 0x2218660
     void SetTechnology(const char * technology);
     // XP2 declaration 0x226f350
     static void Construct();

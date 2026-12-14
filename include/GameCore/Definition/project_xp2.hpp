@@ -5,9 +5,18 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Project_XP2 : public IProperties {
 public:
+    std::optional<std::string> m_CreateBuilding{};
+    std::uint32_t m_CreateBuildingHash{};
+    std::string m_ProjectType{};
+    std::optional<std::string> m_RequiredBuilding{};
+    std::uint32_t m_RequiredBuildingHash{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     Project_BuildingCostReferenceCollection m_BuildingCostCollectionReference{};
@@ -72,13 +81,9 @@ public:
     // Linux XP2 RVA 0x1fe84f0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ProjectTypeHash; }
 
-    // XP2 declaration 0x21d6190
     const char * GetCreateBuilding() const;
-    // XP2 declaration 0x2207020
     void SetCreateBuilding(const char * createBuilding);
-    // XP2 declaration 0x22070a0
     void SetProjectType(const char * projectType);
-    // XP2 declaration 0x22070e0
     void SetRequiredBuilding(const char * requiredBuilding);
     // XP2 declaration 0x2243880
     static void Construct();
@@ -87,7 +92,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231d680
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d6b0
     const char * GetTypeName() const;
 };
 }

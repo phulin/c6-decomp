@@ -21,21 +21,13 @@ public:
     // Linux XP2 RVA 0x2282f90
     void SetMinDifficultyReference(const Difficulty* minDifficultyReference) { m_MinDifficultyReference = minDifficultyReference; }
 
-    // XP2 declaration 0x21dd600
     const char * GetListType() const;
-    // XP2 declaration 0x21dd610
     const char * GetSystem() const;
-    // XP2 declaration 0x21e8850
     void SetAgendaType(const char * agendaType);
-    // XP2 declaration 0x21e88b0
     void SetLeaderType(const char * leaderType);
-    // XP2 declaration 0x21e8910
     void SetListType(const char * listType);
-    // XP2 declaration 0x21e8930
     void SetMaxDifficulty(const char * maxDifficulty);
-    // XP2 declaration 0x21e8990
     void SetMinDifficulty(const char * minDifficulty);
-    // XP2 declaration 0x21e89f0
     void SetSystem(const char * system);
     AiList();
     virtual ~AiList();

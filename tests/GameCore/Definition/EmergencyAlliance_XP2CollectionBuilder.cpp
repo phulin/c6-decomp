@@ -1,3 +1,1 @@
 #include "GameCore/Definition/EmergencyAlliance_XP2CollectionBuilder.hpp"
-
-// XP2 test 0x21f63d0 EmergencyAlliance_XP2CollectionBuilder::BuildDefinition

@@ -14,9 +14,7 @@ public:
     // Linux XP2 RVA 0x22d58b0
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x21fb840
     void SetGovernorType(const char * governorType);
-    // XP2 declaration 0x21fb860
     void SetModifierId(const char * modifierId);
     GovernorModifiers();
     virtual ~GovernorModifiers();

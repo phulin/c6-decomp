@@ -1,68 +1,27 @@
 #include "GameCore/Definition/religion.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x220a070
-void Religion::SetColor(const char * color) {
-    /* XP2 assembly
-    0x220a070: add    rdi,0x20
-    0x220a074: test   rsi,rsi
-    0x220a077: je     220a07e
-    0x220a079: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220a07e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x220a070);
+// Linux XP2 RVA 0x220a070
+void Religion::SetColor(const char* color) {
+    m_Color = color ? color : "";
 }
 
-// XP2 pending 0x220a090
-void Religion::SetIconString(const char * iconString) {
-    /* XP2 assembly
-    0x220a090: add    rdi,0x28
-    0x220a094: test   rsi,rsi
-    0x220a097: je     220a09e
-    0x220a099: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220a09e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x220a090);
+// Linux XP2 RVA 0x220a090
+void Religion::SetIconString(const char* iconString) {
+    m_IconString = iconString ? iconString : "";
 }
 
-// XP2 pending 0x220a0b0
-void Religion::SetName(const char * name) {
-    /* XP2 assembly
-    0x220a0b0: add    rdi,0x30
-    0x220a0b4: test   rsi,rsi
-    0x220a0b7: je     220a0be
-    0x220a0b9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220a0be: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x220a0b0);
+// Linux XP2 RVA 0x220a0b0
+void Religion::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x220a0d0
-void Religion::SetReligionType(const char * religionType) {
-    /* XP2 assembly
-    0x220a0d0: push   r14
-    0x220a0d2: push   rbx
-    0x220a0d3: push   rax
-    0x220a0d4: mov    rbx,rsi
-    0x220a0d7: mov    r14,rdi
-    0x220a0da: lea    rdi,[r14+0x38]
-    0x220a0de: test   rbx,rbx
-    0x220a0e1: je     220a0f5
-    0x220a0e3: mov    rsi,rbx
-    0x220a0e6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220a0eb: mov    rdi,rbx
-    0x220a0ee: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x220a0f3: jmp    220a0fc
-    0x220a0f5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x220a0fa: xor    eax,eax
-    0x220a0fc: mov    DWORD PTR [r14+0x18],eax
-    0x220a100: add    rsp,0x8
-    0x220a104: pop    rbx
-    0x220a105: pop    r14
-    0x220a107: ret
-    */
-    ::xp2::unimplemented(0x220a0d0);
+// Linux XP2 RVA 0x220a0d0
+void Religion::SetReligionType(const char* religionType) {
+    m_ReligionType = religionType ? religionType : "";
+    m_ReligionTypeHash = religionType ? c6::initialization::MakeHash(religionType) : 0;
 }
 
 // XP2 pending 0x2246310

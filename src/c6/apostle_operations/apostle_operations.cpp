@@ -71,18 +71,6 @@ bool find_barbarians(const Rules& rules, const Unit& unit,
 
 } // namespace
 
-// Linux XP2 RVA 0x213cce0
-bool Definition::IsEvangelizeBelief() const { return evangelize; }
-
-// Linux XP2 RVA 0x2273880
-void Definition::SetIsEvangelizeBelief(bool value) { evangelize = value; }
-
-// Linux XP2 RVA 0x26d76c0
-bool Definition::IsLaunchInquisition() const { return inquisition; }
-
-// Linux XP2 RVA 0x2273950
-void Definition::SetIsLaunchInquisition(bool value) { inquisition = value; }
-
 // Linux XP2 RVA 0x23a5520
 bool AdjustInquisitionStartCharges::Initialize(std::optional<religion::Q8> amount_q8) {
     amount = amount_q8.value_or(-256) >> 8;

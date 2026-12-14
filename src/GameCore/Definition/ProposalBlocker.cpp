@@ -1,44 +1,17 @@
 #include "GameCore/Definition/ProposalBlocker.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2207540
-void ProposalBlocker::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x2207540: add    rdi,0x20
-    0x2207544: test   rsi,rsi
-    0x2207547: je     220754e
-    0x2207549: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220754e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x2207540);
+// Linux XP2 RVA 0x2207540
+void ProposalBlocker::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x2207560
-void ProposalBlocker::SetProposalBlockerType(const char * proposalBlockerType) {
-    /* XP2 assembly
-    0x2207560: push   r14
-    0x2207562: push   rbx
-    0x2207563: push   rax
-    0x2207564: mov    rbx,rsi
-    0x2207567: mov    r14,rdi
-    0x220756a: lea    rdi,[r14+0x28]
-    0x220756e: test   rbx,rbx
-    0x2207571: je     2207585
-    0x2207573: mov    rsi,rbx
-    0x2207576: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220757b: mov    rdi,rbx
-    0x220757e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2207583: jmp    220758c
-    0x2207585: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x220758a: xor    eax,eax
-    0x220758c: mov    DWORD PTR [r14+0x18],eax
-    0x2207590: add    rsp,0x8
-    0x2207594: pop    rbx
-    0x2207595: pop    r14
-    0x2207597: ret
-    */
-    xp2::unimplemented(0x2207560);
+// Linux XP2 RVA 0x2207560
+void ProposalBlocker::SetProposalBlockerType(const char* proposalBlockerType) {
+    m_ProposalBlockerType = proposalBlockerType ? proposalBlockerType : "";
+    m_ProposalBlockerTypeHash = proposalBlockerType ? c6::initialization::MakeHash(proposalBlockerType) : 0;
 }
 
 // Linux XP2 RVA 0x2244070
@@ -68,13 +41,9 @@ void ProposalBlocker::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     xp2::unimplemented(0x231d700);
 }
 
-// XP2 pending 0x231d730
-const char * ProposalBlocker::GetTypeName() const {
-    /* XP2 assembly
-    0x231d730: add    rdi,0x28
-    0x231d734: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231d730);
+// Linux XP2 RVA 0x231d730
+const char* ProposalBlocker::GetTypeName() const {
+    return m_ProposalBlockerType.c_str();
 }
 
 } // namespace GameCore::Definition

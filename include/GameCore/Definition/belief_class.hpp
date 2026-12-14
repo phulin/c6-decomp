@@ -26,15 +26,12 @@ public:
     // Linux XP2 RVA 0x2223140
     void SetMaxInReligion(std::int32_t maxInReligion) { m_MaxInReligion = maxInReligion; }
 
-    // XP2 declaration 0x21eb1b0
     void SetBeliefClassType(const char * beliefClassType);
-    // XP2 declaration 0x21eb1f0
     void SetName(const char * name);
     BeliefClass();
     virtual ~BeliefClass();
     // XP2 declaration 0x231aed0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231af00
     const char * GetTypeName() const;
 
 private:

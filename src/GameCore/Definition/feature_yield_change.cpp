@@ -1,59 +1,18 @@
 #include "GameCore/Definition/feature_yield_change.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f9800
-void Feature_YieldChange::SetFeatureType(const char * featureType) {
-    /* XP2 assembly
-    0x21f9800: push   r14
-    0x21f9802: push   rbx
-    0x21f9803: push   rax
-    0x21f9804: mov    rbx,rsi
-    0x21f9807: mov    r14,rdi
-    0x21f980a: lea    rdi,[r14+0x28]
-    0x21f980e: test   rbx,rbx
-    0x21f9811: je     21f9825
-    0x21f9813: mov    rsi,rbx
-    0x21f9816: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f981b: mov    rdi,rbx
-    0x21f981e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f9823: jmp    21f982c
-    0x21f9825: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f982a: xor    eax,eax
-    0x21f982c: mov    DWORD PTR [r14+0x18],eax
-    0x21f9830: add    rsp,0x8
-    0x21f9834: pop    rbx
-    0x21f9835: pop    r14
-    0x21f9837: ret
-    */
-    ::xp2::unimplemented(0x21f9800);
+// Linux XP2 RVA 0x21f9800
+void Feature_YieldChange::SetFeatureType(const char* featureType) {
+    m_FeatureType = featureType ? featureType : "";
+    m_FeatureTypeHash = featureType ? c6::initialization::MakeHash(featureType) : 0;
 }
 
-// XP2 pending 0x21f9840
-void Feature_YieldChange::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x21f9840: push   r14
-    0x21f9842: push   rbx
-    0x21f9843: push   rax
-    0x21f9844: mov    rbx,rsi
-    0x21f9847: mov    r14,rdi
-    0x21f984a: lea    rdi,[r14+0x30]
-    0x21f984e: test   rbx,rbx
-    0x21f9851: je     21f9865
-    0x21f9853: mov    rsi,rbx
-    0x21f9856: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f985b: mov    rdi,rbx
-    0x21f985e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f9863: jmp    21f986c
-    0x21f9865: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f986a: xor    eax,eax
-    0x21f986c: mov    DWORD PTR [r14+0x1c],eax
-    0x21f9870: add    rsp,0x8
-    0x21f9874: pop    rbx
-    0x21f9875: pop    r14
-    0x21f9877: ret
-    */
-    ::xp2::unimplemented(0x21f9840);
+// Linux XP2 RVA 0x21f9840
+void Feature_YieldChange::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
+    m_YieldTypeHash = yieldType ? c6::initialization::MakeHash(yieldType) : 0;
 }
 
 // XP2 pending 0x2234ed0

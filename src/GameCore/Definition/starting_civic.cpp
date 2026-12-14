@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22189a0
-void StartingCivic::SetCivic(const char * civic) {
-    /* XP2 assembly
-    0x22189a0: add    rdi,0x18
-    0x22189a4: test   rsi,rsi
-    0x22189a7: je     22189ae
-    0x22189a9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22189ae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22189a0);
+// Linux XP2 RVA 0x22189a0
+void StartingCivic::SetCivic(const char* civic) {
+    m_Civic = civic ? civic : "";
 }
 
-// XP2 pending 0x22189c0
-void StartingCivic::SetEra(const char * era) {
-    /* XP2 assembly
-    0x22189c0: add    rdi,0x20
-    0x22189c4: test   rsi,rsi
-    0x22189c7: je     22189ce
-    0x22189c9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22189ce: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22189c0);
+// Linux XP2 RVA 0x22189c0
+void StartingCivic::SetEra(const char* era) {
+    m_Era = era ? era : "";
 }
 
 // XP2 pending 0x226fa70

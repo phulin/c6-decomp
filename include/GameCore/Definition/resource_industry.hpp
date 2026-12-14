@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class ResourceIndustry : public IProperties {
 public:
+    std::optional<std::string> m_ResourceEffect{};
+    std::string m_ResourceType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -26,11 +32,8 @@ public:
     // Linux XP2 RVA 0x2300770
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ResourceTypeHash; }
 
-    // XP2 declaration 0x2215760
     void SetResourceEffect(const char * resourceEffect);
-    // XP2 declaration 0x22157c0
     void SetResourceEffectTExt(const char * resourceEffectTExt);
-    // XP2 declaration 0x2215820
     void SetResourceType(const char * resourceType);
     // XP2 declaration 0x226c420
     static void Construct();
@@ -39,7 +42,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231e040
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231e070
     const char * GetTypeName() const;
 };
 }

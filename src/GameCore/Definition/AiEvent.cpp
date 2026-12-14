@@ -1,32 +1,12 @@
 #include "GameCore/Definition/AiEvent.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21e8770
-void AiEvent::SetEventType(const char * eventType) {
-    /* XP2 assembly
-    0x21e8770: push   r14
-    0x21e8772: push   rbx
-    0x21e8773: push   rax
-    0x21e8774: mov    rbx,rsi
-    0x21e8777: mov    r14,rdi
-    0x21e877a: lea    rdi,[r14+0x20]
-    0x21e877e: test   rbx,rbx
-    0x21e8781: je     21e8795
-    0x21e8783: mov    rsi,rbx
-    0x21e8786: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e878b: mov    rdi,rbx
-    0x21e878e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21e8793: jmp    21e879c
-    0x21e8795: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21e879a: xor    eax,eax
-    0x21e879c: mov    DWORD PTR [r14+0x18],eax
-    0x21e87a0: add    rsp,0x8
-    0x21e87a4: pop    rbx
-    0x21e87a5: pop    r14
-    0x21e87a7: ret
-    */
-    xp2::unimplemented(0x21e8770);
+// Linux XP2 RVA 0x21e8770
+void AiEvent::SetEventType(const char* eventType) {
+    m_EventType = eventType ? eventType : "";
+    m_EventTypeHash = eventType ? c6::initialization::MakeHash(eventType) : 0;
 }
 
 // Linux XP2 RVA 0x2221480
@@ -56,22 +36,14 @@ void AiEvent::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     xp2::unimplemented(0x231aa80);
 }
 
-// XP2 pending 0x231aab0
-const char * AiEvent::GetTypeName() const {
-    /* XP2 assembly
-    0x231aab0: add    rdi,0x20
-    0x231aab4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231aab0);
+// Linux XP2 RVA 0x231aab0
+const char* AiEvent::GetTypeName() const {
+    return m_EventType.c_str();
 }
 
-// XP2 pending 0x26e6190
-const char * AiEvent::GetEventType() const {
-    /* XP2 assembly
-    0x26e6190: add    rdi,0x20
-    0x26e6194: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x26e6190);
+// Linux XP2 RVA 0x26e6190
+const char* AiEvent::GetEventType() const {
+    return m_EventType.c_str();
 }
 
 } // namespace GameCore::Definition

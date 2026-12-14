@@ -20,13 +20,11 @@ public:
     // Linux XP2 RVA 0x22b58c0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EventTypeHash; }
 
-    // XP2 declaration 0x21eed40
     void SetEventType(const char * eventType);
     CityEvent();
     virtual ~CityEvent();
     // XP2 declaration 0x231b200
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b230
     const char * GetTypeName() const;
 
 private:

@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2209a40
-void RandomEvent_PillagedImprovement::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x2209a40: add    rdi,0x18
-    0x2209a44: test   rsi,rsi
-    0x2209a47: je     2209a4e
-    0x2209a49: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2209a4e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2209a40);
+// Linux XP2 RVA 0x2209a40
+void RandomEvent_PillagedImprovement::SetImprovementType(const char* improvementType) {
+    m_ImprovementType = improvementType ? improvementType : "";
 }
 
-// XP2 pending 0x2209a60
-void RandomEvent_PillagedImprovement::SetRandomEventType(const char * randomEventType) {
-    /* XP2 assembly
-    0x2209a60: add    rdi,0x20
-    0x2209a64: test   rsi,rsi
-    0x2209a67: je     2209a6e
-    0x2209a69: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2209a6e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2209a60);
+// Linux XP2 RVA 0x2209a60
+void RandomEvent_PillagedImprovement::SetRandomEventType(const char* randomEventType) {
+    m_RandomEventType = randomEventType ? randomEventType : "";
 }
 
 // XP2 pending 0x22460b0

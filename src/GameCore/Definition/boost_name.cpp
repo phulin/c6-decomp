@@ -1,32 +1,12 @@
 #include "GameCore/Definition/boost_name.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ec570
-void BoostName::SetBoostType(const char * boostType) {
-    /* XP2 assembly
-    0x21ec570: push   r14
-    0x21ec572: push   rbx
-    0x21ec573: push   rax
-    0x21ec574: mov    rbx,rsi
-    0x21ec577: mov    r14,rdi
-    0x21ec57a: lea    rdi,[r14+0x20]
-    0x21ec57e: test   rbx,rbx
-    0x21ec581: je     21ec595
-    0x21ec583: mov    rsi,rbx
-    0x21ec586: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ec58b: mov    rdi,rbx
-    0x21ec58e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ec593: jmp    21ec59c
-    0x21ec595: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ec59a: xor    eax,eax
-    0x21ec59c: mov    DWORD PTR [r14+0x18],eax
-    0x21ec5a0: add    rsp,0x8
-    0x21ec5a4: pop    rbx
-    0x21ec5a5: pop    r14
-    0x21ec5a7: ret
-    */
-    ::xp2::unimplemented(0x21ec570);
+// Linux XP2 RVA 0x21ec570
+void BoostName::SetBoostType(const char* boostType) {
+    m_BoostType = boostType ? boostType : "";
+    m_BoostTypeHash = boostType ? c6::initialization::MakeHash(boostType) : 0;
 }
 
 // XP2 pending 0x22245e0
@@ -101,13 +81,9 @@ void BoostName::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231af60);
 }
 
-// XP2 pending 0x231af90
-const char * BoostName::GetTypeName() const {
-    /* XP2 assembly
-    0x231af90: add    rdi,0x20
-    0x231af94: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231af90);
+// Linux XP2 RVA 0x231af90
+const char* BoostName::GetTypeName() const {
+    return m_BoostType.c_str();
 }
 
 } // namespace GameCore::Definition

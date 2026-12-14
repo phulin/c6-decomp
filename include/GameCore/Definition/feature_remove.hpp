@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Feature_Remove : public IProperties {
 public:
+    std::string m_FeatureType{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Feature* m_FeatureReference{};
@@ -35,9 +41,7 @@ public:
     // Linux XP2 RVA 0x21d67c0
     [[nodiscard]] std::int32_t GetYield() const { return m_Yield; }
 
-    // XP2 declaration 0x21f9430
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x21f9450
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x2234b40
     static void Construct();

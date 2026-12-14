@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2202420
-void Map_GreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
-    /* XP2 assembly
-    0x2202420: add    rdi,0x20
-    0x2202424: test   rsi,rsi
-    0x2202427: je     220242e
-    0x2202429: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220242e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2202420);
+// Linux XP2 RVA 0x2202420
+void Map_GreatPersonClass::SetGreatPersonClassType(const char* greatPersonClassType) {
+    m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
 }
 
-// XP2 pending 0x2202440
-void Map_GreatPersonClass::SetMapSizeType(const char * mapSizeType) {
-    /* XP2 assembly
-    0x2202440: add    rdi,0x28
-    0x2202444: test   rsi,rsi
-    0x2202447: je     220244e
-    0x2202449: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220244e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2202440);
+// Linux XP2 RVA 0x2202440
+void Map_GreatPersonClass::SetMapSizeType(const char* mapSizeType) {
+    m_MapSizeType = mapSizeType ? mapSizeType : "";
 }
 
 // XP2 pending 0x223e990

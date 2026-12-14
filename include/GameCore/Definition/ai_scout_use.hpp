@@ -4,9 +4,14 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class AiScoutUse : public IProperties {
 public:
+    std::string m_ScoutUseType{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x210f9c0
@@ -24,7 +29,6 @@ public:
     // Linux XP2 RVA 0x2151410
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ScoutUseTypeHash; }
 
-    // XP2 declaration 0x21e8cf0
     void SetScoutUseType(const char * scoutUseType);
     // XP2 declaration 0x2221810
     static void Construct();
@@ -33,7 +37,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231ab50
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ab80
     const char * GetTypeName() const;
 };
 }

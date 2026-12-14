@@ -4,9 +4,15 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class District_CitizenYieldChange : public IProperties {
 public:
+    std::string m_DistrictType{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const District* m_DistrictReference{};
@@ -33,9 +39,7 @@ public:
     // Linux XP2 RVA 0x2bf6940
     [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
 
-    // XP2 declaration 0x21f57d0
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x21f57f0
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x2230690
     static void Construct();

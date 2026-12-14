@@ -2,102 +2,26 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22008d0
-void Improvement_ValidFeature::SetFeatureType(const char * featureType) {
-    /* XP2 assembly
-    0x22008d0: add    rdi,0x18
-    0x22008d4: test   rsi,rsi
-    0x22008d7: je     22008de
-    0x22008d9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22008de: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22008d0);
+// Linux XP2 RVA 0x22008d0
+void Improvement_ValidFeature::SetFeatureType(const char* featureType) {
+    m_FeatureType = featureType ? featureType : "";
 }
 
-// XP2 pending 0x22008f0
-void Improvement_ValidFeature::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x22008f0: add    rdi,0x20
-    0x22008f4: test   rsi,rsi
-    0x22008f7: je     22008fe
-    0x22008f9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22008fe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22008f0);
+// Linux XP2 RVA 0x22008f0
+void Improvement_ValidFeature::SetImprovementType(const char* improvementType) {
+    m_ImprovementType = improvementType ? improvementType : "";
 }
 
-// XP2 pending 0x2200910
-void Improvement_ValidFeature::SetPrereqCivic(const char * prereqCivic) {
-    /* XP2 assembly
-    0x2200910: push   r14
-    0x2200912: push   rbx
-    0x2200913: push   rax
-    0x2200914: mov    rbx,rdi
-    0x2200917: test   rsi,rsi
-    0x220091a: je     2200946
-    0x220091c: mov    r14,rsp
-    0x220091f: mov    rdi,r14
-    0x2200922: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2200927: add    rbx,0x28
-    0x220092b: mov    rdi,rbx
-    0x220092e: mov    rsi,r14
-    0x2200931: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2200936: mov    rdi,rsp
-    0x2200939: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220093e: add    rsp,0x8
-    0x2200942: pop    rbx
-    0x2200943: pop    r14
-    0x2200945: ret
-    0x2200946: add    rbx,0x28
-    0x220094a: mov    rdi,rbx
-    0x220094d: add    rsp,0x8
-    0x2200951: pop    rbx
-    0x2200952: pop    r14
-    0x2200954: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2200959: mov    rbx,rax
-    0x220095c: mov    rdi,rsp
-    0x220095f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2200964: mov    rdi,rbx
-    0x2200967: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2200910);
+// Linux XP2 RVA 0x2200910
+void Improvement_ValidFeature::SetPrereqCivic(const char* prereqCivic) {
+    if (prereqCivic) m_PrereqCivic = prereqCivic;
+    else m_PrereqCivic.reset();
 }
 
-// XP2 pending 0x2200970
-void Improvement_ValidFeature::SetPrereqTech(const char * prereqTech) {
-    /* XP2 assembly
-    0x2200970: push   r14
-    0x2200972: push   rbx
-    0x2200973: push   rax
-    0x2200974: mov    rbx,rdi
-    0x2200977: test   rsi,rsi
-    0x220097a: je     22009a6
-    0x220097c: mov    r14,rsp
-    0x220097f: mov    rdi,r14
-    0x2200982: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2200987: add    rbx,0x38
-    0x220098b: mov    rdi,rbx
-    0x220098e: mov    rsi,r14
-    0x2200991: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2200996: mov    rdi,rsp
-    0x2200999: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220099e: add    rsp,0x8
-    0x22009a2: pop    rbx
-    0x22009a3: pop    r14
-    0x22009a5: ret
-    0x22009a6: add    rbx,0x38
-    0x22009aa: mov    rdi,rbx
-    0x22009ad: add    rsp,0x8
-    0x22009b1: pop    rbx
-    0x22009b2: pop    r14
-    0x22009b4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x22009b9: mov    rbx,rax
-    0x22009bc: mov    rdi,rsp
-    0x22009bf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22009c4: mov    rdi,rbx
-    0x22009c7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2200970);
+// Linux XP2 RVA 0x2200970
+void Improvement_ValidFeature::SetPrereqTech(const char* prereqTech) {
+    if (prereqTech) m_PrereqTech = prereqTech;
+    else m_PrereqTech.reset();
 }
 
 // XP2 pending 0x223cae0

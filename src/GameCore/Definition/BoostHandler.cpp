@@ -1,275 +1,55 @@
 #include "GameCore/Definition/BoostHandler.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2113a00
-const char * BoostHandler::GetBehaviorTree() const {
-    /* XP2 assembly
-    0x2113a00: push   rbx
-    0x2113a01: mov    rbx,rdi
-    0x2113a04: add    rbx,0x30
-    0x2113a08: mov    rdi,rbx
-    0x2113a0b: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x2113a10: test   al,al
-    0x2113a12: je     2113a25
-    0x2113a14: mov    rdi,rbx
-    0x2113a17: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x2113a1c: mov    rdi,rax
-    0x2113a1f: pop    rbx
-    0x2113a20: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2113a25: xor    eax,eax
-    0x2113a27: pop    rbx
-    0x2113a28: ret
-    */
-    xp2::unimplemented(0x2113a00);
+// Linux XP2 RVA 0x2113a00
+const char* BoostHandler::GetBehaviorTree() const {
+    return m_BehaviorTree ? m_BehaviorTree->c_str() : nullptr;
 }
 
-// XP2 pending 0x21ec070
-void BoostHandler::SetBehaviorTree(const char * behaviorTree) {
-    /* XP2 assembly
-    0x21ec070: push   r14
-    0x21ec072: push   rbx
-    0x21ec073: push   rax
-    0x21ec074: mov    rbx,rdi
-    0x21ec077: test   rsi,rsi
-    0x21ec07a: je     21ec0a6
-    0x21ec07c: mov    r14,rsp
-    0x21ec07f: mov    rdi,r14
-    0x21ec082: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ec087: add    rbx,0x30
-    0x21ec08b: mov    rdi,rbx
-    0x21ec08e: mov    rsi,r14
-    0x21ec091: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ec096: mov    rdi,rsp
-    0x21ec099: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ec09e: add    rsp,0x8
-    0x21ec0a2: pop    rbx
-    0x21ec0a3: pop    r14
-    0x21ec0a5: ret
-    0x21ec0a6: add    rbx,0x30
-    0x21ec0aa: mov    rdi,rbx
-    0x21ec0ad: add    rsp,0x8
-    0x21ec0b1: pop    rbx
-    0x21ec0b2: pop    r14
-    0x21ec0b4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ec0b9: mov    rbx,rax
-    0x21ec0bc: mov    rdi,rsp
-    0x21ec0bf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ec0c4: mov    rdi,rbx
-    0x21ec0c7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21ec070);
+// Linux XP2 RVA 0x21ec070
+void BoostHandler::SetBehaviorTree(const char* behaviorTree) {
+    if (behaviorTree) m_BehaviorTree = behaviorTree;
+    else m_BehaviorTree.reset();
 }
 
-// XP2 pending 0x21ec0d0
-void BoostHandler::SetHandlerId(const char * handlerId) {
-    /* XP2 assembly
-    0x21ec0d0: push   r14
-    0x21ec0d2: push   rbx
-    0x21ec0d3: push   rax
-    0x21ec0d4: mov    rbx,rdi
-    0x21ec0d7: test   rsi,rsi
-    0x21ec0da: je     21ec106
-    0x21ec0dc: mov    r14,rsp
-    0x21ec0df: mov    rdi,r14
-    0x21ec0e2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ec0e7: add    rbx,0x40
-    0x21ec0eb: mov    rdi,rbx
-    0x21ec0ee: mov    rsi,r14
-    0x21ec0f1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ec0f6: mov    rdi,rsp
-    0x21ec0f9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ec0fe: add    rsp,0x8
-    0x21ec102: pop    rbx
-    0x21ec103: pop    r14
-    0x21ec105: ret
-    0x21ec106: add    rbx,0x40
-    0x21ec10a: mov    rdi,rbx
-    0x21ec10d: add    rsp,0x8
-    0x21ec111: pop    rbx
-    0x21ec112: pop    r14
-    0x21ec114: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ec119: mov    rbx,rax
-    0x21ec11c: mov    rdi,rsp
-    0x21ec11f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ec124: mov    rdi,rbx
-    0x21ec127: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21ec0d0);
+// Linux XP2 RVA 0x21ec0d0
+void BoostHandler::SetHandlerId(const char* handlerId) {
+    if (handlerId) m_HandlerId = handlerId;
+    else m_HandlerId.reset();
 }
 
-// XP2 pending 0x21ec130
-void BoostHandler::SetLuaScript(const char * luaScript) {
-    /* XP2 assembly
-    0x21ec130: push   r14
-    0x21ec132: push   rbx
-    0x21ec133: push   rax
-    0x21ec134: mov    rbx,rdi
-    0x21ec137: test   rsi,rsi
-    0x21ec13a: je     21ec166
-    0x21ec13c: mov    r14,rsp
-    0x21ec13f: mov    rdi,r14
-    0x21ec142: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ec147: add    rbx,0x50
-    0x21ec14b: mov    rdi,rbx
-    0x21ec14e: mov    rsi,r14
-    0x21ec151: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ec156: mov    rdi,rsp
-    0x21ec159: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ec15e: add    rsp,0x8
-    0x21ec162: pop    rbx
-    0x21ec163: pop    r14
-    0x21ec165: ret
-    0x21ec166: add    rbx,0x50
-    0x21ec16a: mov    rdi,rbx
-    0x21ec16d: add    rsp,0x8
-    0x21ec171: pop    rbx
-    0x21ec172: pop    r14
-    0x21ec174: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ec179: mov    rbx,rax
-    0x21ec17c: mov    rdi,rsp
-    0x21ec17f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ec184: mov    rdi,rbx
-    0x21ec187: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21ec130);
+// Linux XP2 RVA 0x21ec130
+void BoostHandler::SetLuaScript(const char* luaScript) {
+    if (luaScript) m_LuaScript = luaScript;
+    else m_LuaScript.reset();
 }
 
-// XP2 pending 0x21ec190
-void BoostHandler::SetOperationName(const char * operationName) {
-    /* XP2 assembly
-    0x21ec190: push   r15
-    0x21ec192: push   r14
-    0x21ec194: push   rbx
-    0x21ec195: sub    rsp,0x10
-    0x21ec199: mov    rbx,rsi
-    0x21ec19c: mov    r14,rdi
-    0x21ec19f: test   rbx,rbx
-    0x21ec1a2: je     21ec1d4
-    0x21ec1a4: lea    r15,[rsp+0x8]
-    0x21ec1a9: mov    rdi,r15
-    0x21ec1ac: mov    rsi,rbx
-    0x21ec1af: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ec1b4: lea    rdi,[r14+0x60]
-    0x21ec1b8: mov    rsi,r15
-    0x21ec1bb: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ec1c0: lea    rdi,[rsp+0x8]
-    0x21ec1c5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ec1ca: mov    rdi,rbx
-    0x21ec1cd: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ec1d2: jmp    21ec1df
-    0x21ec1d4: lea    rdi,[r14+0x60]
-    0x21ec1d8: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ec1dd: xor    eax,eax
-    0x21ec1df: mov    DWORD PTR [r14+0x18],eax
-    0x21ec1e3: add    rsp,0x10
-    0x21ec1e7: pop    rbx
-    0x21ec1e8: pop    r14
-    0x21ec1ea: pop    r15
-    0x21ec1ec: ret
-    0x21ec1ed: mov    rbx,rax
-    0x21ec1f0: lea    rdi,[rsp+0x8]
-    0x21ec1f5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ec1fa: mov    rdi,rbx
-    0x21ec1fd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21ec190);
+// Linux XP2 RVA 0x21ec190
+void BoostHandler::SetOperationName(const char* operationName) {
+    if (operationName) m_OperationName = operationName;
+    else m_OperationName.reset();
+    m_OperationNameHash = operationName ? c6::initialization::MakeHash(operationName) : 0;
 }
 
-// XP2 pending 0x21ec210
-void BoostHandler::SetTechBoostType(const char * techBoostType) {
-    /* XP2 assembly
-    0x21ec210: add    rdi,0x28
-    0x21ec214: test   rsi,rsi
-    0x21ec217: je     21ec21e
-    0x21ec219: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ec21e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x21ec210);
+// Linux XP2 RVA 0x21ec210
+void BoostHandler::SetTechBoostType(const char* techBoostType) {
+    m_TechBoostType = techBoostType ? techBoostType : "";
 }
 
-// XP2 pending 0x21ec230
-void BoostHandler::SetUniquenessTag(const char * uniquenessTag) {
-    /* XP2 assembly
-    0x21ec230: push   r15
-    0x21ec232: push   r14
-    0x21ec234: push   rbx
-    0x21ec235: sub    rsp,0x10
-    0x21ec239: mov    rbx,rsi
-    0x21ec23c: mov    r14,rdi
-    0x21ec23f: test   rbx,rbx
-    0x21ec242: je     21ec274
-    0x21ec244: lea    r15,[rsp+0x8]
-    0x21ec249: mov    rdi,r15
-    0x21ec24c: mov    rsi,rbx
-    0x21ec24f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ec254: lea    rdi,[r14+0x70]
-    0x21ec258: mov    rsi,r15
-    0x21ec25b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ec260: lea    rdi,[rsp+0x8]
-    0x21ec265: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ec26a: mov    rdi,rbx
-    0x21ec26d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ec272: jmp    21ec27f
-    0x21ec274: lea    rdi,[r14+0x70]
-    0x21ec278: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ec27d: xor    eax,eax
-    0x21ec27f: mov    DWORD PTR [r14+0x1c],eax
-    0x21ec283: add    rsp,0x10
-    0x21ec287: pop    rbx
-    0x21ec288: pop    r14
-    0x21ec28a: pop    r15
-    0x21ec28c: ret
-    0x21ec28d: mov    rbx,rax
-    0x21ec290: lea    rdi,[rsp+0x8]
-    0x21ec295: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ec29a: mov    rdi,rbx
-    0x21ec29d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21ec230);
+// Linux XP2 RVA 0x21ec230
+void BoostHandler::SetUniquenessTag(const char* uniquenessTag) {
+    if (uniquenessTag) m_UniquenessTag = uniquenessTag;
+    else m_UniquenessTag.reset();
+    m_UniquenessTagHash = uniquenessTag ? c6::initialization::MakeHash(uniquenessTag) : 0;
 }
 
-// XP2 pending 0x21ec2b0
-void BoostHandler::SetWinnowFunction(const char * winnowFunction) {
-    /* XP2 assembly
-    0x21ec2b0: push   r15
-    0x21ec2b2: push   r14
-    0x21ec2b4: push   rbx
-    0x21ec2b5: sub    rsp,0x10
-    0x21ec2b9: mov    rbx,rsi
-    0x21ec2bc: mov    r14,rdi
-    0x21ec2bf: test   rbx,rbx
-    0x21ec2c2: je     21ec2f7
-    0x21ec2c4: lea    r15,[rsp+0x8]
-    0x21ec2c9: mov    rdi,r15
-    0x21ec2cc: mov    rsi,rbx
-    0x21ec2cf: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ec2d4: mov    rdi,r14
-    0x21ec2d7: sub    rdi,0xffffffffffffff80
-    0x21ec2db: mov    rsi,r15
-    0x21ec2de: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ec2e3: lea    rdi,[rsp+0x8]
-    0x21ec2e8: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ec2ed: mov    rdi,rbx
-    0x21ec2f0: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ec2f5: jmp    21ec305
-    0x21ec2f7: mov    rdi,r14
-    0x21ec2fa: sub    rdi,0xffffffffffffff80
-    0x21ec2fe: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ec303: xor    eax,eax
-    0x21ec305: mov    DWORD PTR [r14+0x20],eax
-    0x21ec309: add    rsp,0x10
-    0x21ec30d: pop    rbx
-    0x21ec30e: pop    r14
-    0x21ec310: pop    r15
-    0x21ec312: ret
-    0x21ec313: mov    rbx,rax
-    0x21ec316: lea    rdi,[rsp+0x8]
-    0x21ec31b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ec320: mov    rdi,rbx
-    0x21ec323: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21ec2b0);
+// Linux XP2 RVA 0x21ec2b0
+void BoostHandler::SetWinnowFunction(const char* winnowFunction) {
+    if (winnowFunction) m_WinnowFunction = winnowFunction;
+    else m_WinnowFunction.reset();
+    m_WinnowFunctionHash = winnowFunction ? c6::initialization::MakeHash(winnowFunction) : 0;
 }
 
 // Linux XP2 RVA 0x22243d0

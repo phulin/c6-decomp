@@ -1,44 +1,17 @@
 #include "GameCore/Definition/named_volcano.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2204520
-void NamedVolcano::SetName(const char * name) {
-    /* XP2 assembly
-    0x2204520: add    rdi,0x20
-    0x2204524: test   rsi,rsi
-    0x2204527: je     220452e
-    0x2204529: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220452e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2204520);
+// Linux XP2 RVA 0x2204520
+void NamedVolcano::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x2204540
-void NamedVolcano::SetNamedVolcanoType(const char * namedVolcanoType) {
-    /* XP2 assembly
-    0x2204540: push   r14
-    0x2204542: push   rbx
-    0x2204543: push   rax
-    0x2204544: mov    rbx,rsi
-    0x2204547: mov    r14,rdi
-    0x220454a: lea    rdi,[r14+0x28]
-    0x220454e: test   rbx,rbx
-    0x2204551: je     2204565
-    0x2204553: mov    rsi,rbx
-    0x2204556: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220455b: mov    rdi,rbx
-    0x220455e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2204563: jmp    220456c
-    0x2204565: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x220456a: xor    eax,eax
-    0x220456c: mov    DWORD PTR [r14+0x18],eax
-    0x2204570: add    rsp,0x8
-    0x2204574: pop    rbx
-    0x2204575: pop    r14
-    0x2204577: ret
-    */
-    ::xp2::unimplemented(0x2204540);
+// Linux XP2 RVA 0x2204540
+void NamedVolcano::SetNamedVolcanoType(const char* namedVolcanoType) {
+    m_NamedVolcanoType = namedVolcanoType ? namedVolcanoType : "";
+    m_NamedVolcanoTypeHash = namedVolcanoType ? c6::initialization::MakeHash(namedVolcanoType) : 0;
 }
 
 // XP2 pending 0x2240c90
@@ -126,13 +99,9 @@ void NamedVolcano::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231d2d0);
 }
 
-// XP2 pending 0x231d300
-const char * NamedVolcano::GetTypeName() const {
-    /* XP2 assembly
-    0x231d300: add    rdi,0x28
-    0x231d304: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231d300);
+// Linux XP2 RVA 0x231d300
+const char* NamedVolcano::GetTypeName() const {
+    return m_NamedVolcanoType.c_str();
 }
 
 } // namespace GameCore::Definition

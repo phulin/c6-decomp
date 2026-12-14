@@ -1,106 +1,24 @@
 #include "GameCore/Definition/policy_xp1.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22059f0
-void Policy_XP1::SetMaximumGameEra(const char * maximumGameEra) {
-    /* XP2 assembly
-    0x22059f0: push   r14
-    0x22059f2: push   rbx
-    0x22059f3: push   rax
-    0x22059f4: mov    rbx,rdi
-    0x22059f7: test   rsi,rsi
-    0x22059fa: je     2205a26
-    0x22059fc: mov    r14,rsp
-    0x22059ff: mov    rdi,r14
-    0x2205a02: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2205a07: add    rbx,0x28
-    0x2205a0b: mov    rdi,rbx
-    0x2205a0e: mov    rsi,r14
-    0x2205a11: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2205a16: mov    rdi,rsp
-    0x2205a19: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2205a1e: add    rsp,0x8
-    0x2205a22: pop    rbx
-    0x2205a23: pop    r14
-    0x2205a25: ret
-    0x2205a26: add    rbx,0x28
-    0x2205a2a: mov    rdi,rbx
-    0x2205a2d: add    rsp,0x8
-    0x2205a31: pop    rbx
-    0x2205a32: pop    r14
-    0x2205a34: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2205a39: mov    rbx,rax
-    0x2205a3c: mov    rdi,rsp
-    0x2205a3f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2205a44: mov    rdi,rbx
-    0x2205a47: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22059f0);
+// Linux XP2 RVA 0x22059f0
+void Policy_XP1::SetMaximumGameEra(const char* maximumGameEra) {
+    if (maximumGameEra) m_MaximumGameEra = maximumGameEra;
+    else m_MaximumGameEra.reset();
 }
 
-// XP2 pending 0x2205a50
-void Policy_XP1::SetMinimumGameEra(const char * minimumGameEra) {
-    /* XP2 assembly
-    0x2205a50: push   r14
-    0x2205a52: push   rbx
-    0x2205a53: push   rax
-    0x2205a54: mov    rbx,rdi
-    0x2205a57: test   rsi,rsi
-    0x2205a5a: je     2205a86
-    0x2205a5c: mov    r14,rsp
-    0x2205a5f: mov    rdi,r14
-    0x2205a62: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2205a67: add    rbx,0x38
-    0x2205a6b: mov    rdi,rbx
-    0x2205a6e: mov    rsi,r14
-    0x2205a71: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2205a76: mov    rdi,rsp
-    0x2205a79: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2205a7e: add    rsp,0x8
-    0x2205a82: pop    rbx
-    0x2205a83: pop    r14
-    0x2205a85: ret
-    0x2205a86: add    rbx,0x38
-    0x2205a8a: mov    rdi,rbx
-    0x2205a8d: add    rsp,0x8
-    0x2205a91: pop    rbx
-    0x2205a92: pop    r14
-    0x2205a94: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2205a99: mov    rbx,rax
-    0x2205a9c: mov    rdi,rsp
-    0x2205a9f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2205aa4: mov    rdi,rbx
-    0x2205aa7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2205a50);
+// Linux XP2 RVA 0x2205a50
+void Policy_XP1::SetMinimumGameEra(const char* minimumGameEra) {
+    if (minimumGameEra) m_MinimumGameEra = minimumGameEra;
+    else m_MinimumGameEra.reset();
 }
 
-// XP2 pending 0x2205ab0
-void Policy_XP1::SetPolicyType(const char * policyType) {
-    /* XP2 assembly
-    0x2205ab0: push   r14
-    0x2205ab2: push   rbx
-    0x2205ab3: push   rax
-    0x2205ab4: mov    rbx,rsi
-    0x2205ab7: mov    r14,rdi
-    0x2205aba: lea    rdi,[r14+0x20]
-    0x2205abe: test   rbx,rbx
-    0x2205ac1: je     2205ad5
-    0x2205ac3: mov    rsi,rbx
-    0x2205ac6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2205acb: mov    rdi,rbx
-    0x2205ace: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2205ad3: jmp    2205adc
-    0x2205ad5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2205ada: xor    eax,eax
-    0x2205adc: mov    DWORD PTR [r14+0x18],eax
-    0x2205ae0: add    rsp,0x8
-    0x2205ae4: pop    rbx
-    0x2205ae5: pop    r14
-    0x2205ae7: ret
-    */
-    ::xp2::unimplemented(0x2205ab0);
+// Linux XP2 RVA 0x2205ab0
+void Policy_XP1::SetPolicyType(const char* policyType) {
+    m_PolicyType = policyType ? policyType : "";
+    m_PolicyTypeHash = policyType ? c6::initialization::MakeHash(policyType) : 0;
 }
 
 // XP2 pending 0x2241c90
@@ -197,13 +115,9 @@ void Policy_XP1::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231d4c0);
 }
 
-// XP2 pending 0x231d4f0
-const char * Policy_XP1::GetTypeName() const {
-    /* XP2 assembly
-    0x231d4f0: add    rdi,0x20
-    0x231d4f4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231d4f0);
+// Linux XP2 RVA 0x231d4f0
+const char* Policy_XP1::GetTypeName() const {
+    return m_PolicyType.c_str();
 }
 
 } // namespace GameCore::Definition

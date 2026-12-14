@@ -1,69 +1,18 @@
 #include "GameCore/Definition/Calendar.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21eebc0
-void Calendar::SetCalendarType(const char * calendarType) {
-    /* XP2 assembly
-    0x21eebc0: push   r14
-    0x21eebc2: push   rbx
-    0x21eebc3: push   rax
-    0x21eebc4: mov    rbx,rsi
-    0x21eebc7: mov    r14,rdi
-    0x21eebca: lea    rdi,[r14+0x20]
-    0x21eebce: test   rbx,rbx
-    0x21eebd1: je     21eebe5
-    0x21eebd3: mov    rsi,rbx
-    0x21eebd6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eebdb: mov    rdi,rbx
-    0x21eebde: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21eebe3: jmp    21eebec
-    0x21eebe5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21eebea: xor    eax,eax
-    0x21eebec: mov    DWORD PTR [r14+0x18],eax
-    0x21eebf0: add    rsp,0x8
-    0x21eebf4: pop    rbx
-    0x21eebf5: pop    r14
-    0x21eebf7: ret
-    */
-    xp2::unimplemented(0x21eebc0);
+// Linux XP2 RVA 0x21eebc0
+void Calendar::SetCalendarType(const char* calendarType) {
+    m_CalendarType = calendarType ? calendarType : "";
+    m_CalendarTypeHash = calendarType ? c6::initialization::MakeHash(calendarType) : 0;
 }
 
-// XP2 pending 0x21eec00
-void Calendar::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21eec00: push   r14
-    0x21eec02: push   rbx
-    0x21eec03: push   rax
-    0x21eec04: mov    rbx,rdi
-    0x21eec07: test   rsi,rsi
-    0x21eec0a: je     21eec36
-    0x21eec0c: mov    r14,rsp
-    0x21eec0f: mov    rdi,r14
-    0x21eec12: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21eec17: add    rbx,0x28
-    0x21eec1b: mov    rdi,rbx
-    0x21eec1e: mov    rsi,r14
-    0x21eec21: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21eec26: mov    rdi,rsp
-    0x21eec29: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21eec2e: add    rsp,0x8
-    0x21eec32: pop    rbx
-    0x21eec33: pop    r14
-    0x21eec35: ret
-    0x21eec36: add    rbx,0x28
-    0x21eec3a: mov    rdi,rbx
-    0x21eec3d: add    rsp,0x8
-    0x21eec41: pop    rbx
-    0x21eec42: pop    r14
-    0x21eec44: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21eec49: mov    rbx,rax
-    0x21eec4c: mov    rdi,rsp
-    0x21eec4f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21eec54: mov    rdi,rbx
-    0x21eec57: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21eec00);
+// Linux XP2 RVA 0x21eec00
+void Calendar::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
 // Linux XP2 RVA 0x22283b0
@@ -93,13 +42,9 @@ void Calendar::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     xp2::unimplemented(0x231b1a0);
 }
 
-// XP2 pending 0x231b1d0
-const char * Calendar::GetTypeName() const {
-    /* XP2 assembly
-    0x231b1d0: add    rdi,0x20
-    0x231b1d4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231b1d0);
+// Linux XP2 RVA 0x231b1d0
+const char* Calendar::GetTypeName() const {
+    return m_CalendarType.c_str();
 }
 
 } // namespace GameCore::Definition

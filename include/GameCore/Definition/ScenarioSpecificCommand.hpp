@@ -15,11 +15,8 @@ public:
     // Linux XP2 RVA 0x23028d0
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x2216fa0
     void SetCommandName(const char * commandName);
-    // XP2 declaration 0x2216fc0
     void SetTargetHeuristic(const char * targetHeuristic);
-    // XP2 declaration 0x2217040
     void SetTraitName(const char * traitName);
     ScenarioSpecificCommand();
     virtual ~ScenarioSpecificCommand();

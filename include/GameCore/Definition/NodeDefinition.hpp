@@ -22,17 +22,13 @@ public:
     // Linux XP2 RVA 0x2241030
     void SetShapeId(std::int32_t shapeId) { m_ShapeId = shapeId; }
 
-    // XP2 declaration 0x2204770
     void SetDescription(const char * description);
-    // XP2 declaration 0x2204790
     void SetNodeType(const char * nodeType);
     NodeDefinition();
     virtual ~NodeDefinition();
     // XP2 declaration 0x231d340
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d370
     const char * GetTypeName() const;
-    // XP2 declaration 0x26b8600
     const char * GetNodeType() const;
 
 private:

@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class AgendaTag : public IProperties {
 public:
+    std::string m_AgendaTagType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_AgendaTagTypeHash{};
@@ -28,7 +33,6 @@ public:
     // Linux XP2 RVA 0x29fbb00
     [[nodiscard]] const DefinitionReferenceCollection<Agenda>& GetRandomAgendaCollection() const { return m_RandomAgendaCollection; }
 
-    // XP2 declaration 0x21e8320
     void SetAgendaTagType(const char * agendaTagType);
     // XP2 declaration 0x2220fa0
     static void Construct();
@@ -37,7 +41,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231a9e0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231aa10
     const char * GetTypeName() const;
 };
 }

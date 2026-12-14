@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class DiplomaticAction_XP1 : public IProperties {
 public:
+    std::string m_DiplomaticActionType{};
+    std::optional<std::string> m_RequiresGoldenAgeCommemorationType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     bool m_RequiresBrokenPromise{};
@@ -49,11 +55,8 @@ public:
     // Linux XP2 RVA 0x208edf0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DiplomaticActionTypeHash; }
 
-    // XP2 declaration 0x21f2d40
     void SetAllianceType(const char * allianceType);
-    // XP2 declaration 0x21f2da0
     void SetDiplomaticActionType(const char * diplomaticActionType);
-    // XP2 declaration 0x21f2de0
     void SetRequiresGoldenAgeCommemorationType(const char * requiresGoldenAgeCommemorationType);
     // XP2 declaration 0x222c2c0
     static void Construct();
@@ -62,7 +65,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231b800
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b830
     const char * GetTypeName() const;
 };
 }

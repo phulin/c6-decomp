@@ -1,93 +1,28 @@
 #include "GameCore/Definition/goody_hut_sub_type.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fa260
-void GoodyHutSubType::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21fa260: push   r14
-    0x21fa262: push   rbx
-    0x21fa263: push   rax
-    0x21fa264: mov    rbx,rdi
-    0x21fa267: test   rsi,rsi
-    0x21fa26a: je     21fa296
-    0x21fa26c: mov    r14,rsp
-    0x21fa26f: mov    rdi,r14
-    0x21fa272: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fa277: add    rbx,0x40
-    0x21fa27b: mov    rdi,rbx
-    0x21fa27e: mov    rsi,r14
-    0x21fa281: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fa286: mov    rdi,rsp
-    0x21fa289: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fa28e: add    rsp,0x8
-    0x21fa292: pop    rbx
-    0x21fa293: pop    r14
-    0x21fa295: ret
-    0x21fa296: add    rbx,0x40
-    0x21fa29a: mov    rdi,rbx
-    0x21fa29d: add    rsp,0x8
-    0x21fa2a1: pop    rbx
-    0x21fa2a2: pop    r14
-    0x21fa2a4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fa2a9: mov    rbx,rax
-    0x21fa2ac: mov    rdi,rsp
-    0x21fa2af: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fa2b4: mov    rdi,rbx
-    0x21fa2b7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21fa260);
+// Linux XP2 RVA 0x21fa260
+void GoodyHutSubType::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
-// XP2 pending 0x21fa2c0
-void GoodyHutSubType::SetGoodyHut(const char * goodyHut) {
-    /* XP2 assembly
-    0x21fa2c0: add    rdi,0x28
-    0x21fa2c4: test   rsi,rsi
-    0x21fa2c7: je     21fa2ce
-    0x21fa2c9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fa2ce: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fa2c0);
+// Linux XP2 RVA 0x21fa2c0
+void GoodyHutSubType::SetGoodyHut(const char* goodyHut) {
+    m_GoodyHut = goodyHut ? goodyHut : "";
 }
 
-// XP2 pending 0x21fa2e0
-void GoodyHutSubType::SetModifierID(const char * modifierID) {
-    /* XP2 assembly
-    0x21fa2e0: add    rdi,0x30
-    0x21fa2e4: test   rsi,rsi
-    0x21fa2e7: je     21fa2ee
-    0x21fa2e9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fa2ee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fa2e0);
+// Linux XP2 RVA 0x21fa2e0
+void GoodyHutSubType::SetModifierID(const char* modifierID) {
+    m_ModifierID = modifierID ? modifierID : "";
 }
 
-// XP2 pending 0x21fa300
-void GoodyHutSubType::SetSubTypeGoodyHut(const char * subTypeGoodyHut) {
-    /* XP2 assembly
-    0x21fa300: push   r14
-    0x21fa302: push   rbx
-    0x21fa303: push   rax
-    0x21fa304: mov    rbx,rsi
-    0x21fa307: mov    r14,rdi
-    0x21fa30a: lea    rdi,[r14+0x38]
-    0x21fa30e: test   rbx,rbx
-    0x21fa311: je     21fa325
-    0x21fa313: mov    rsi,rbx
-    0x21fa316: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fa31b: mov    rdi,rbx
-    0x21fa31e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fa323: jmp    21fa32c
-    0x21fa325: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fa32a: xor    eax,eax
-    0x21fa32c: mov    DWORD PTR [r14+0x18],eax
-    0x21fa330: add    rsp,0x8
-    0x21fa334: pop    rbx
-    0x21fa335: pop    r14
-    0x21fa337: ret
-    */
-    ::xp2::unimplemented(0x21fa300);
+// Linux XP2 RVA 0x21fa300
+void GoodyHutSubType::SetSubTypeGoodyHut(const char* subTypeGoodyHut) {
+    m_SubTypeGoodyHut = subTypeGoodyHut ? subTypeGoodyHut : "";
+    m_SubTypeGoodyHutHash = subTypeGoodyHut ? c6::initialization::MakeHash(subTypeGoodyHut) : 0;
 }
 
 // XP2 pending 0x2235a70
@@ -193,35 +128,14 @@ void GoodyHutSubType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c200);
 }
 
-// XP2 pending 0x231c230
-const char * GoodyHutSubType::GetTypeName() const {
-    /* XP2 assembly
-    0x231c230: add    rdi,0x38
-    0x231c234: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c230);
+// Linux XP2 RVA 0x231c230
+const char* GoodyHutSubType::GetTypeName() const {
+    return m_SubTypeGoodyHut.c_str();
 }
 
-// XP2 pending 0x2b07dd0
-const char * GoodyHutSubType::GetDescription() const {
-    /* XP2 assembly
-    0x2b07dd0: push   rbx
-    0x2b07dd1: mov    rbx,rdi
-    0x2b07dd4: add    rbx,0x40
-    0x2b07dd8: mov    rdi,rbx
-    0x2b07ddb: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x2b07de0: test   al,al
-    0x2b07de2: je     2b07df5
-    0x2b07de4: mov    rdi,rbx
-    0x2b07de7: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x2b07dec: mov    rdi,rax
-    0x2b07def: pop    rbx
-    0x2b07df0: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2b07df5: xor    eax,eax
-    0x2b07df7: pop    rbx
-    0x2b07df8: ret
-    */
-    ::xp2::unimplemented(0x2b07dd0);
+// Linux XP2 RVA 0x2b07dd0
+const char* GoodyHutSubType::GetDescription() const {
+    return m_Description ? m_Description->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

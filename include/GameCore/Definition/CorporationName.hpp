@@ -16,9 +16,7 @@ public:
     // Linux XP2 RVA 0x222b510
     void SetID(std::int32_t iD) { m_ID = iD; }
 
-    // XP2 declaration 0x21f1a30
     void SetNameType(const char * nameType);
-    // XP2 declaration 0x21f1a50
     void SetTextKey(const char * textKey);
     CorporationName();
     virtual ~CorporationName();

@@ -18,9 +18,7 @@ public:
     // Linux XP2 RVA 0x228cc30
     void SetStateReference(const DiplomaticState* stateReference) { m_StateReference = stateReference; }
 
-    // XP2 declaration 0x21f3eb0
     void SetRequiredState(const char * requiredState);
-    // XP2 declaration 0x21f3ed0
     void SetTriggerType(const char * triggerType);
     DiplomaticTriggers_RequiredState();
     virtual ~DiplomaticTriggers_RequiredState();

@@ -2,41 +2,10 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f35c0
-void DiplomaticStateAction::SetTransitionToState(const char * transitionToState) {
-    /* XP2 assembly
-    0x21f35c0: push   r14
-    0x21f35c2: push   rbx
-    0x21f35c3: push   rax
-    0x21f35c4: mov    rbx,rdi
-    0x21f35c7: test   rsi,rsi
-    0x21f35ca: je     21f35f6
-    0x21f35cc: mov    r14,rsp
-    0x21f35cf: mov    rdi,r14
-    0x21f35d2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f35d7: add    rbx,0x28
-    0x21f35db: mov    rdi,rbx
-    0x21f35de: mov    rsi,r14
-    0x21f35e1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f35e6: mov    rdi,rsp
-    0x21f35e9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f35ee: add    rsp,0x8
-    0x21f35f2: pop    rbx
-    0x21f35f3: pop    r14
-    0x21f35f5: ret
-    0x21f35f6: add    rbx,0x28
-    0x21f35fa: mov    rdi,rbx
-    0x21f35fd: add    rsp,0x8
-    0x21f3601: pop    rbx
-    0x21f3602: pop    r14
-    0x21f3604: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f3609: mov    rbx,rax
-    0x21f360c: mov    rdi,rsp
-    0x21f360f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f3614: mov    rdi,rbx
-    0x21f3617: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f35c0);
+// Linux XP2 RVA 0x21f35c0
+void DiplomaticStateAction::SetTransitionToState(const char* transitionToState) {
+    if (transitionToState) m_TransitionToState = transitionToState;
+    else m_TransitionToState.reset();
 }
 
 // XP2 pending 0x222ce20

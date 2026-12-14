@@ -1,32 +1,12 @@
 #include "GameCore/Definition/era_xp2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f8110
-void Era_XP2::SetEraType(const char * eraType) {
-    /* XP2 assembly
-    0x21f8110: push   r14
-    0x21f8112: push   rbx
-    0x21f8113: push   rax
-    0x21f8114: mov    rbx,rsi
-    0x21f8117: mov    r14,rdi
-    0x21f811a: lea    rdi,[r14+0x38]
-    0x21f811e: test   rbx,rbx
-    0x21f8121: je     21f8135
-    0x21f8123: mov    rsi,rbx
-    0x21f8126: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f812b: mov    rdi,rbx
-    0x21f812e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f8133: jmp    21f813c
-    0x21f8135: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f813a: xor    eax,eax
-    0x21f813c: mov    DWORD PTR [r14+0x18],eax
-    0x21f8140: add    rsp,0x8
-    0x21f8144: pop    rbx
-    0x21f8145: pop    r14
-    0x21f8147: ret
-    */
-    ::xp2::unimplemented(0x21f8110);
+// Linux XP2 RVA 0x21f8110
+void Era_XP2::SetEraType(const char* eraType) {
+    m_EraType = eraType ? eraType : "";
+    m_EraTypeHash = eraType ? c6::initialization::MakeHash(eraType) : 0;
 }
 
 // XP2 pending 0x2232f10
@@ -105,13 +85,9 @@ void Era_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231be50);
 }
 
-// XP2 pending 0x231be80
-const char * Era_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231be80: add    rdi,0x38
-    0x231be84: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231be80);
+// Linux XP2 RVA 0x231be80
+const char* Era_XP2::GetTypeName() const {
+    return m_EraType.c_str();
 }
 
 } // namespace GameCore::Definition

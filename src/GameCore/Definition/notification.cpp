@@ -1,266 +1,51 @@
 #include "GameCore/Definition/notification.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22048d0
-void Notification::SetGroupType(const char * groupType) {
-    /* XP2 assembly
-    0x22048d0: push   r15
-    0x22048d2: push   r14
-    0x22048d4: push   rbx
-    0x22048d5: sub    rsp,0x10
-    0x22048d9: mov    rbx,rsi
-    0x22048dc: mov    r14,rdi
-    0x22048df: test   rbx,rbx
-    0x22048e2: je     2204914
-    0x22048e4: lea    r15,[rsp+0x8]
-    0x22048e9: mov    rdi,r15
-    0x22048ec: mov    rsi,rbx
-    0x22048ef: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x22048f4: lea    rdi,[r14+0x30]
-    0x22048f8: mov    rsi,r15
-    0x22048fb: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2204900: lea    rdi,[rsp+0x8]
-    0x2204905: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220490a: mov    rdi,rbx
-    0x220490d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2204912: jmp    220491f
-    0x2204914: lea    rdi,[r14+0x30]
-    0x2204918: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x220491d: xor    eax,eax
-    0x220491f: mov    DWORD PTR [r14+0x1c],eax
-    0x2204923: add    rsp,0x10
-    0x2204927: pop    rbx
-    0x2204928: pop    r14
-    0x220492a: pop    r15
-    0x220492c: ret
-    0x220492d: mov    rbx,rax
-    0x2204930: lea    rdi,[rsp+0x8]
-    0x2204935: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220493a: mov    rdi,rbx
-    0x220493d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22048d0);
+// Linux XP2 RVA 0x22048d0
+void Notification::SetGroupType(const char* groupType) {
+    if (groupType) m_GroupType = groupType;
+    else m_GroupType.reset();
+    m_GroupTypeHash = groupType ? c6::initialization::MakeHash(groupType) : 0;
 }
 
-// XP2 pending 0x2204950
-void Notification::SetIcon(const char * icon) {
-    /* XP2 assembly
-    0x2204950: push   r14
-    0x2204952: push   rbx
-    0x2204953: push   rax
-    0x2204954: mov    rbx,rdi
-    0x2204957: test   rsi,rsi
-    0x220495a: je     2204986
-    0x220495c: mov    r14,rsp
-    0x220495f: mov    rdi,r14
-    0x2204962: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2204967: add    rbx,0x40
-    0x220496b: mov    rdi,rbx
-    0x220496e: mov    rsi,r14
-    0x2204971: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2204976: mov    rdi,rsp
-    0x2204979: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220497e: add    rsp,0x8
-    0x2204982: pop    rbx
-    0x2204983: pop    r14
-    0x2204985: ret
-    0x2204986: add    rbx,0x40
-    0x220498a: mov    rdi,rbx
-    0x220498d: add    rsp,0x8
-    0x2204991: pop    rbx
-    0x2204992: pop    r14
-    0x2204994: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2204999: mov    rbx,rax
-    0x220499c: mov    rdi,rsp
-    0x220499f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22049a4: mov    rdi,rbx
-    0x22049a7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2204950);
+// Linux XP2 RVA 0x2204950
+void Notification::SetIcon(const char* icon) {
+    if (icon) m_Icon = icon;
+    else m_Icon.reset();
 }
 
-// XP2 pending 0x22049b0
-void Notification::SetMessage(const char * message) {
-    /* XP2 assembly
-    0x22049b0: push   r14
-    0x22049b2: push   rbx
-    0x22049b3: push   rax
-    0x22049b4: mov    rbx,rdi
-    0x22049b7: test   rsi,rsi
-    0x22049ba: je     22049e6
-    0x22049bc: mov    r14,rsp
-    0x22049bf: mov    rdi,r14
-    0x22049c2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x22049c7: add    rbx,0x50
-    0x22049cb: mov    rdi,rbx
-    0x22049ce: mov    rsi,r14
-    0x22049d1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x22049d6: mov    rdi,rsp
-    0x22049d9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22049de: add    rsp,0x8
-    0x22049e2: pop    rbx
-    0x22049e3: pop    r14
-    0x22049e5: ret
-    0x22049e6: add    rbx,0x50
-    0x22049ea: mov    rdi,rbx
-    0x22049ed: add    rsp,0x8
-    0x22049f1: pop    rbx
-    0x22049f2: pop    r14
-    0x22049f4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x22049f9: mov    rbx,rax
-    0x22049fc: mov    rdi,rsp
-    0x22049ff: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2204a04: mov    rdi,rbx
-    0x2204a07: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22049b0);
+// Linux XP2 RVA 0x22049b0
+void Notification::SetMessage(const char* message) {
+    if (message) m_Message = message;
+    else m_Message.reset();
 }
 
-// XP2 pending 0x2204a10
-void Notification::SetNotificationType(const char * notificationType) {
-    /* XP2 assembly
-    0x2204a10: push   r14
-    0x2204a12: push   rbx
-    0x2204a13: push   rax
-    0x2204a14: mov    rbx,rsi
-    0x2204a17: mov    r14,rdi
-    0x2204a1a: lea    rdi,[r14+0x28]
-    0x2204a1e: test   rbx,rbx
-    0x2204a21: je     2204a35
-    0x2204a23: mov    rsi,rbx
-    0x2204a26: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2204a2b: mov    rdi,rbx
-    0x2204a2e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2204a33: jmp    2204a3c
-    0x2204a35: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2204a3a: xor    eax,eax
-    0x2204a3c: mov    DWORD PTR [r14+0x18],eax
-    0x2204a40: add    rsp,0x8
-    0x2204a44: pop    rbx
-    0x2204a45: pop    r14
-    0x2204a47: ret
-    */
-    ::xp2::unimplemented(0x2204a10);
+// Linux XP2 RVA 0x2204a10
+void Notification::SetNotificationType(const char* notificationType) {
+    m_NotificationType = notificationType ? notificationType : "";
+    m_NotificationTypeHash = notificationType ? c6::initialization::MakeHash(notificationType) : 0;
 }
 
-// XP2 pending 0x2204a50
-void Notification::SetSeverityType(const char * severityType) {
-    /* XP2 assembly
-    0x2204a50: push   r15
-    0x2204a52: push   r14
-    0x2204a54: push   rbx
-    0x2204a55: sub    rsp,0x10
-    0x2204a59: mov    rbx,rsi
-    0x2204a5c: mov    r14,rdi
-    0x2204a5f: test   rbx,rbx
-    0x2204a62: je     2204a94
-    0x2204a64: lea    r15,[rsp+0x8]
-    0x2204a69: mov    rdi,r15
-    0x2204a6c: mov    rsi,rbx
-    0x2204a6f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2204a74: lea    rdi,[r14+0x60]
-    0x2204a78: mov    rsi,r15
-    0x2204a7b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2204a80: lea    rdi,[rsp+0x8]
-    0x2204a85: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2204a8a: mov    rdi,rbx
-    0x2204a8d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2204a92: jmp    2204a9f
-    0x2204a94: lea    rdi,[r14+0x60]
-    0x2204a98: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2204a9d: xor    eax,eax
-    0x2204a9f: mov    DWORD PTR [r14+0x20],eax
-    0x2204aa3: add    rsp,0x10
-    0x2204aa7: pop    rbx
-    0x2204aa8: pop    r14
-    0x2204aaa: pop    r15
-    0x2204aac: ret
-    0x2204aad: mov    rbx,rax
-    0x2204ab0: lea    rdi,[rsp+0x8]
-    0x2204ab5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2204aba: mov    rdi,rbx
-    0x2204abd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2204a50);
+// Linux XP2 RVA 0x2204a50
+void Notification::SetSeverityType(const char* severityType) {
+    if (severityType) m_SeverityType = severityType;
+    else m_SeverityType.reset();
+    m_SeverityTypeHash = severityType ? c6::initialization::MakeHash(severityType) : 0;
 }
 
-// XP2 pending 0x2204ad0
-void Notification::SetSubType(const char * subType) {
-    /* XP2 assembly
-    0x2204ad0: push   r15
-    0x2204ad2: push   r14
-    0x2204ad4: push   rbx
-    0x2204ad5: sub    rsp,0x10
-    0x2204ad9: mov    rbx,rsi
-    0x2204adc: mov    r14,rdi
-    0x2204adf: test   rbx,rbx
-    0x2204ae2: je     2204b14
-    0x2204ae4: lea    r15,[rsp+0x8]
-    0x2204ae9: mov    rdi,r15
-    0x2204aec: mov    rsi,rbx
-    0x2204aef: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2204af4: lea    rdi,[r14+0x70]
-    0x2204af8: mov    rsi,r15
-    0x2204afb: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2204b00: lea    rdi,[rsp+0x8]
-    0x2204b05: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2204b0a: mov    rdi,rbx
-    0x2204b0d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2204b12: jmp    2204b1f
-    0x2204b14: lea    rdi,[r14+0x70]
-    0x2204b18: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2204b1d: xor    eax,eax
-    0x2204b1f: mov    DWORD PTR [r14+0x24],eax
-    0x2204b23: add    rsp,0x10
-    0x2204b27: pop    rbx
-    0x2204b28: pop    r14
-    0x2204b2a: pop    r15
-    0x2204b2c: ret
-    0x2204b2d: mov    rbx,rax
-    0x2204b30: lea    rdi,[rsp+0x8]
-    0x2204b35: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2204b3a: mov    rdi,rbx
-    0x2204b3d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2204ad0);
+// Linux XP2 RVA 0x2204ad0
+void Notification::SetSubType(const char* subType) {
+    if (subType) m_SubType = subType;
+    else m_SubType.reset();
+    m_SubTypeHash = subType ? c6::initialization::MakeHash(subType) : 0;
 }
 
-// XP2 pending 0x2204b50
-void Notification::SetSummary(const char * summary) {
-    /* XP2 assembly
-    0x2204b50: push   r14
-    0x2204b52: push   rbx
-    0x2204b53: push   rax
-    0x2204b54: mov    rbx,rdi
-    0x2204b57: test   rsi,rsi
-    0x2204b5a: je     2204b86
-    0x2204b5c: mov    r14,rsp
-    0x2204b5f: mov    rdi,r14
-    0x2204b62: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2204b67: sub    rbx,0xffffffffffffff80
-    0x2204b6b: mov    rdi,rbx
-    0x2204b6e: mov    rsi,r14
-    0x2204b71: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2204b76: mov    rdi,rsp
-    0x2204b79: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2204b7e: add    rsp,0x8
-    0x2204b82: pop    rbx
-    0x2204b83: pop    r14
-    0x2204b85: ret
-    0x2204b86: sub    rbx,0xffffffffffffff80
-    0x2204b8a: mov    rdi,rbx
-    0x2204b8d: add    rsp,0x8
-    0x2204b91: pop    rbx
-    0x2204b92: pop    r14
-    0x2204b94: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2204b99: mov    rbx,rax
-    0x2204b9c: mov    rdi,rsp
-    0x2204b9f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2204ba4: mov    rdi,rbx
-    0x2204ba7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2204b50);
+// Linux XP2 RVA 0x2204b50
+void Notification::SetSummary(const char* summary) {
+    if (summary) m_Summary = summary;
+    else m_Summary.reset();
 }
 
 // XP2 pending 0x2241040
@@ -400,35 +185,14 @@ void Notification::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231d3a0);
 }
 
-// XP2 pending 0x231d3d0
-const char * Notification::GetTypeName() const {
-    /* XP2 assembly
-    0x231d3d0: add    rdi,0x28
-    0x231d3d4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231d3d0);
+// Linux XP2 RVA 0x231d3d0
+const char* Notification::GetTypeName() const {
+    return m_NotificationType.c_str();
 }
 
-// XP2 pending 0x2cd0340
-const char * Notification::GetIcon() const {
-    /* XP2 assembly
-    0x2cd0340: push   rbx
-    0x2cd0341: mov    rbx,rdi
-    0x2cd0344: add    rbx,0x40
-    0x2cd0348: mov    rdi,rbx
-    0x2cd034b: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x2cd0350: test   al,al
-    0x2cd0352: je     2cd0365
-    0x2cd0354: mov    rdi,rbx
-    0x2cd0357: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x2cd035c: mov    rdi,rax
-    0x2cd035f: pop    rbx
-    0x2cd0360: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2cd0365: xor    eax,eax
-    0x2cd0367: pop    rbx
-    0x2cd0368: ret
-    */
-    ::xp2::unimplemented(0x2cd0340);
+// Linux XP2 RVA 0x2cd0340
+const char* Notification::GetIcon() const {
+    return m_Icon ? m_Icon->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class CityEventCollectionBuilder {
 public:
-    // XP2 declaration 0x21eed80
     static GameCore::Definition::CityEvent * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

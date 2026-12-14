@@ -1,122 +1,30 @@
 #include "GameCore/Definition/Gossip.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fa680
-void Gossip::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21fa680: push   r14
-    0x21fa682: push   rbx
-    0x21fa683: push   rax
-    0x21fa684: mov    rbx,rdi
-    0x21fa687: test   rsi,rsi
-    0x21fa68a: je     21fa6b6
-    0x21fa68c: mov    r14,rsp
-    0x21fa68f: mov    rdi,r14
-    0x21fa692: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fa697: add    rbx,0x40
-    0x21fa69b: mov    rdi,rbx
-    0x21fa69e: mov    rsi,r14
-    0x21fa6a1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fa6a6: mov    rdi,rsp
-    0x21fa6a9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fa6ae: add    rsp,0x8
-    0x21fa6b2: pop    rbx
-    0x21fa6b3: pop    r14
-    0x21fa6b5: ret
-    0x21fa6b6: add    rbx,0x40
-    0x21fa6ba: mov    rdi,rbx
-    0x21fa6bd: add    rsp,0x8
-    0x21fa6c1: pop    rbx
-    0x21fa6c2: pop    r14
-    0x21fa6c4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fa6c9: mov    rbx,rax
-    0x21fa6cc: mov    rdi,rsp
-    0x21fa6cf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fa6d4: mov    rdi,rbx
-    0x21fa6d7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21fa680);
+// Linux XP2 RVA 0x21fa680
+void Gossip::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
-// XP2 pending 0x21fa6e0
-void Gossip::SetGossipType(const char * gossipType) {
-    /* XP2 assembly
-    0x21fa6e0: push   r14
-    0x21fa6e2: push   rbx
-    0x21fa6e3: push   rax
-    0x21fa6e4: mov    rbx,rsi
-    0x21fa6e7: mov    r14,rdi
-    0x21fa6ea: lea    rdi,[r14+0x30]
-    0x21fa6ee: test   rbx,rbx
-    0x21fa6f1: je     21fa705
-    0x21fa6f3: mov    rsi,rbx
-    0x21fa6f6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fa6fb: mov    rdi,rbx
-    0x21fa6fe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fa703: jmp    21fa70c
-    0x21fa705: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fa70a: xor    eax,eax
-    0x21fa70c: mov    DWORD PTR [r14+0x18],eax
-    0x21fa710: add    rsp,0x8
-    0x21fa714: pop    rbx
-    0x21fa715: pop    r14
-    0x21fa717: ret
-    */
-    xp2::unimplemented(0x21fa6e0);
+// Linux XP2 RVA 0x21fa6e0
+void Gossip::SetGossipType(const char* gossipType) {
+    m_GossipType = gossipType ? gossipType : "";
+    m_GossipTypeHash = gossipType ? c6::initialization::MakeHash(gossipType) : 0;
 }
 
-// XP2 pending 0x21fa720
-void Gossip::SetGroupType(const char * groupType) {
-    /* XP2 assembly
-    0x21fa720: push   r15
-    0x21fa722: push   r14
-    0x21fa724: push   rbx
-    0x21fa725: sub    rsp,0x10
-    0x21fa729: mov    rbx,rsi
-    0x21fa72c: mov    r14,rdi
-    0x21fa72f: test   rbx,rbx
-    0x21fa732: je     21fa764
-    0x21fa734: lea    r15,[rsp+0x8]
-    0x21fa739: mov    rdi,r15
-    0x21fa73c: mov    rsi,rbx
-    0x21fa73f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fa744: lea    rdi,[r14+0x50]
-    0x21fa748: mov    rsi,r15
-    0x21fa74b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fa750: lea    rdi,[rsp+0x8]
-    0x21fa755: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fa75a: mov    rdi,rbx
-    0x21fa75d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fa762: jmp    21fa76f
-    0x21fa764: lea    rdi,[r14+0x50]
-    0x21fa768: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fa76d: xor    eax,eax
-    0x21fa76f: mov    DWORD PTR [r14+0x1c],eax
-    0x21fa773: add    rsp,0x10
-    0x21fa777: pop    rbx
-    0x21fa778: pop    r14
-    0x21fa77a: pop    r15
-    0x21fa77c: ret
-    0x21fa77d: mov    rbx,rax
-    0x21fa780: lea    rdi,[rsp+0x8]
-    0x21fa785: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fa78a: mov    rdi,rbx
-    0x21fa78d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21fa720);
+// Linux XP2 RVA 0x21fa720
+void Gossip::SetGroupType(const char* groupType) {
+    if (groupType) m_GroupType = groupType;
+    else m_GroupType.reset();
+    m_GroupTypeHash = groupType ? c6::initialization::MakeHash(groupType) : 0;
 }
 
-// XP2 pending 0x21fa7a0
-void Gossip::SetMessage(const char * message) {
-    /* XP2 assembly
-    0x21fa7a0: add    rdi,0x38
-    0x21fa7a4: test   rsi,rsi
-    0x21fa7a7: je     21fa7ae
-    0x21fa7a9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fa7ae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x21fa7a0);
+// Linux XP2 RVA 0x21fa7a0
+void Gossip::SetMessage(const char* message) {
+    m_Message = message ? message : "";
 }
 
 // Linux XP2 RVA 0x2235c10
@@ -146,35 +54,14 @@ void Gossip::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     xp2::unimplemented(0x231c2c0);
 }
 
-// XP2 pending 0x231c2f0
-const char * Gossip::GetTypeName() const {
-    /* XP2 assembly
-    0x231c2f0: add    rdi,0x30
-    0x231c2f4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231c2f0);
+// Linux XP2 RVA 0x231c2f0
+const char* Gossip::GetTypeName() const {
+    return m_GossipType.c_str();
 }
 
-// XP2 pending 0x295be30
-const char * Gossip::GetDescription() const {
-    /* XP2 assembly
-    0x295be30: push   rbx
-    0x295be31: mov    rbx,rdi
-    0x295be34: add    rbx,0x40
-    0x295be38: mov    rdi,rbx
-    0x295be3b: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x295be40: test   al,al
-    0x295be42: je     295be55
-    0x295be44: mov    rdi,rbx
-    0x295be47: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x295be4c: mov    rdi,rax
-    0x295be4f: pop    rbx
-    0x295be50: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x295be55: xor    eax,eax
-    0x295be57: pop    rbx
-    0x295be58: ret
-    */
-    xp2::unimplemented(0x295be30);
+// Linux XP2 RVA 0x295be30
+const char* Gossip::GetDescription() const {
+    return m_Description ? m_Description->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class Era_XP2CollectionBuilder {
 public:
-    // XP2 declaration 0x21f8150
     static GameCore::Definition::Era_XP2 * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

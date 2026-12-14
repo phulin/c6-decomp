@@ -1,201 +1,46 @@
 #include "GameCore/Definition/era.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21e3c50
-const char * Era::GetEraType() const {
-    /* XP2 assembly
-    0x21e3c50: add    rdi,0x40
-    0x21e3c54: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x21e3c50);
+// Linux XP2 RVA 0x21e3c50
+const char* Era::GetEraType() const {
+    return m_EraType.c_str();
 }
 
-// XP2 pending 0x21f7a10
-void Era::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21f7a10: push   r14
-    0x21f7a12: push   rbx
-    0x21f7a13: push   rax
-    0x21f7a14: mov    rbx,rdi
-    0x21f7a17: test   rsi,rsi
-    0x21f7a1a: je     21f7a46
-    0x21f7a1c: mov    r14,rsp
-    0x21f7a1f: mov    rdi,r14
-    0x21f7a22: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f7a27: add    rbx,0x50
-    0x21f7a2b: mov    rdi,rbx
-    0x21f7a2e: mov    rsi,r14
-    0x21f7a31: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f7a36: mov    rdi,rsp
-    0x21f7a39: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f7a3e: add    rsp,0x8
-    0x21f7a42: pop    rbx
-    0x21f7a43: pop    r14
-    0x21f7a45: ret
-    0x21f7a46: add    rbx,0x50
-    0x21f7a4a: mov    rdi,rbx
-    0x21f7a4d: add    rsp,0x8
-    0x21f7a51: pop    rbx
-    0x21f7a52: pop    r14
-    0x21f7a54: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f7a59: mov    rbx,rax
-    0x21f7a5c: mov    rdi,rsp
-    0x21f7a5f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f7a64: mov    rdi,rbx
-    0x21f7a67: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f7a10);
+// Linux XP2 RVA 0x21f7a10
+void Era::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
-// XP2 pending 0x21f7a70
-void Era::SetEraCivicBackgroundTexture(const char * eraCivicBackgroundTexture) {
-    /* XP2 assembly
-    0x21f7a70: push   r14
-    0x21f7a72: push   rbx
-    0x21f7a73: push   rax
-    0x21f7a74: mov    rbx,rdi
-    0x21f7a77: test   rsi,rsi
-    0x21f7a7a: je     21f7aa6
-    0x21f7a7c: mov    r14,rsp
-    0x21f7a7f: mov    rdi,r14
-    0x21f7a82: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f7a87: add    rbx,0x60
-    0x21f7a8b: mov    rdi,rbx
-    0x21f7a8e: mov    rsi,r14
-    0x21f7a91: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f7a96: mov    rdi,rsp
-    0x21f7a99: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f7a9e: add    rsp,0x8
-    0x21f7aa2: pop    rbx
-    0x21f7aa3: pop    r14
-    0x21f7aa5: ret
-    0x21f7aa6: add    rbx,0x60
-    0x21f7aaa: mov    rdi,rbx
-    0x21f7aad: add    rsp,0x8
-    0x21f7ab1: pop    rbx
-    0x21f7ab2: pop    r14
-    0x21f7ab4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f7ab9: mov    rbx,rax
-    0x21f7abc: mov    rdi,rsp
-    0x21f7abf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f7ac4: mov    rdi,rbx
-    0x21f7ac7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f7a70);
+// Linux XP2 RVA 0x21f7a70
+void Era::SetEraCivicBackgroundTexture(const char* eraCivicBackgroundTexture) {
+    if (eraCivicBackgroundTexture) m_EraCivicBackgroundTexture = eraCivicBackgroundTexture;
+    else m_EraCivicBackgroundTexture.reset();
 }
 
-// XP2 pending 0x21f7ad0
-void Era::SetEraTechBackgroundTexture(const char * eraTechBackgroundTexture) {
-    /* XP2 assembly
-    0x21f7ad0: push   r14
-    0x21f7ad2: push   rbx
-    0x21f7ad3: push   rax
-    0x21f7ad4: mov    rbx,rdi
-    0x21f7ad7: test   rsi,rsi
-    0x21f7ada: je     21f7b06
-    0x21f7adc: mov    r14,rsp
-    0x21f7adf: mov    rdi,r14
-    0x21f7ae2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f7ae7: add    rbx,0x70
-    0x21f7aeb: mov    rdi,rbx
-    0x21f7aee: mov    rsi,r14
-    0x21f7af1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f7af6: mov    rdi,rsp
-    0x21f7af9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f7afe: add    rsp,0x8
-    0x21f7b02: pop    rbx
-    0x21f7b03: pop    r14
-    0x21f7b05: ret
-    0x21f7b06: add    rbx,0x70
-    0x21f7b0a: mov    rdi,rbx
-    0x21f7b0d: add    rsp,0x8
-    0x21f7b11: pop    rbx
-    0x21f7b12: pop    r14
-    0x21f7b14: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f7b19: mov    rbx,rax
-    0x21f7b1c: mov    rdi,rsp
-    0x21f7b1f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f7b24: mov    rdi,rbx
-    0x21f7b27: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f7ad0);
+// Linux XP2 RVA 0x21f7ad0
+void Era::SetEraTechBackgroundTexture(const char* eraTechBackgroundTexture) {
+    if (eraTechBackgroundTexture) m_EraTechBackgroundTexture = eraTechBackgroundTexture;
+    else m_EraTechBackgroundTexture.reset();
 }
 
-// XP2 pending 0x21f7b30
-void Era::SetEraType(const char * eraType) {
-    /* XP2 assembly
-    0x21f7b30: push   r14
-    0x21f7b32: push   rbx
-    0x21f7b33: push   rax
-    0x21f7b34: mov    rbx,rsi
-    0x21f7b37: mov    r14,rdi
-    0x21f7b3a: lea    rdi,[r14+0x40]
-    0x21f7b3e: test   rbx,rbx
-    0x21f7b41: je     21f7b55
-    0x21f7b43: mov    rsi,rbx
-    0x21f7b46: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f7b4b: mov    rdi,rbx
-    0x21f7b4e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f7b53: jmp    21f7b5c
-    0x21f7b55: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f7b5a: xor    eax,eax
-    0x21f7b5c: mov    DWORD PTR [r14+0x18],eax
-    0x21f7b60: add    rsp,0x8
-    0x21f7b64: pop    rbx
-    0x21f7b65: pop    r14
-    0x21f7b67: ret
-    */
-    ::xp2::unimplemented(0x21f7b30);
+// Linux XP2 RVA 0x21f7b30
+void Era::SetEraType(const char* eraType) {
+    m_EraType = eraType ? eraType : "";
+    m_EraTypeHash = eraType ? c6::initialization::MakeHash(eraType) : 0;
 }
 
-// XP2 pending 0x21f7b70
-void Era::SetName(const char * name) {
-    /* XP2 assembly
-    0x21f7b70: add    rdi,0x48
-    0x21f7b74: test   rsi,rsi
-    0x21f7b77: je     21f7b7e
-    0x21f7b79: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f7b7e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f7b70);
+// Linux XP2 RVA 0x21f7b70
+void Era::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x21f7b90
-void Era::SetWarmongerLevelDescription(const char * warmongerLevelDescription) {
-    /* XP2 assembly
-    0x21f7b90: push   r14
-    0x21f7b92: push   rbx
-    0x21f7b93: push   rax
-    0x21f7b94: mov    rbx,rdi
-    0x21f7b97: test   rsi,rsi
-    0x21f7b9a: je     21f7bc6
-    0x21f7b9c: mov    r14,rsp
-    0x21f7b9f: mov    rdi,r14
-    0x21f7ba2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f7ba7: sub    rbx,0xffffffffffffff80
-    0x21f7bab: mov    rdi,rbx
-    0x21f7bae: mov    rsi,r14
-    0x21f7bb1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f7bb6: mov    rdi,rsp
-    0x21f7bb9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f7bbe: add    rsp,0x8
-    0x21f7bc2: pop    rbx
-    0x21f7bc3: pop    r14
-    0x21f7bc5: ret
-    0x21f7bc6: sub    rbx,0xffffffffffffff80
-    0x21f7bca: mov    rdi,rbx
-    0x21f7bcd: add    rsp,0x8
-    0x21f7bd1: pop    rbx
-    0x21f7bd2: pop    r14
-    0x21f7bd4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f7bd9: mov    rbx,rax
-    0x21f7bdc: mov    rdi,rsp
-    0x21f7bdf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f7be4: mov    rdi,rbx
-    0x21f7be7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f7b90);
+// Linux XP2 RVA 0x21f7b90
+void Era::SetWarmongerLevelDescription(const char* warmongerLevelDescription) {
+    if (warmongerLevelDescription) m_WarmongerLevelDescription = warmongerLevelDescription;
+    else m_WarmongerLevelDescription.reset();
 }
 
 // XP2 pending 0x22320c0
@@ -367,26 +212,9 @@ void Era::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231bda0);
 }
 
-// XP2 pending 0x2bf1ea0
-const char * Era::GetWarmongerLevelDescription() const {
-    /* XP2 assembly
-    0x2bf1ea0: push   rbx
-    0x2bf1ea1: mov    rbx,rdi
-    0x2bf1ea4: sub    rbx,0xffffffffffffff80
-    0x2bf1ea8: mov    rdi,rbx
-    0x2bf1eab: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x2bf1eb0: test   al,al
-    0x2bf1eb2: je     2bf1ec5
-    0x2bf1eb4: mov    rdi,rbx
-    0x2bf1eb7: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x2bf1ebc: mov    rdi,rax
-    0x2bf1ebf: pop    rbx
-    0x2bf1ec0: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2bf1ec5: xor    eax,eax
-    0x2bf1ec7: pop    rbx
-    0x2bf1ec8: ret
-    */
-    ::xp2::unimplemented(0x2bf1ea0);
+// Linux XP2 RVA 0x2bf1ea0
+const char* Era::GetWarmongerLevelDescription() const {
+    return m_WarmongerLevelDescription ? m_WarmongerLevelDescription->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

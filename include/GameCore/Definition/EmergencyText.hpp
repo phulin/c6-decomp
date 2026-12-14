@@ -19,35 +19,22 @@ public:
     // Linux XP2 RVA 0x22c8190
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TypeHash; }
 
-    // XP2 declaration 0x21f7570
     void SetDescription(const char * description);
-    // XP2 declaration 0x21f75d0
     void SetDescriptionShorter(const char * descriptionShorter);
-    // XP2 declaration 0x21f7630
     void SetExtraEffects(const char * extraEffects);
-    // XP2 declaration 0x21f7690
     void SetExtraFailureRewards(const char * extraFailureRewards);
-    // XP2 declaration 0x21f76f0
     void SetExtraRewards(const char * extraRewards);
-    // XP2 declaration 0x21f7750
     void SetFlavor(const char * flavor);
-    // XP2 declaration 0x21f77b0
     void SetType(const char * type);
     EmergencyText();
     virtual ~EmergencyText();
     // XP2 declaration 0x231bd60
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231bd90
     const char * GetTypeName() const;
-    // XP2 declaration 0x272ea40
     const char * GetDescription() const;
-    // XP2 declaration 0x272ea70
     const char * GetDescriptionShorter() const;
-    // XP2 declaration 0x272ebd0
     const char * GetFlavor() const;
-    // XP2 declaration 0x272ec00
     const char * GetExtraEffects() const;
-    // XP2 declaration 0x272ec30
     const char * GetExtraRewards() const;
 
 private:

@@ -23,17 +23,13 @@ public:
     // Linux XP2 RVA 0x223e980
     void SetScale(const std::optional<float>& scale) { m_Scale = scale; }
 
-    // XP2 declaration 0x22021f0
     void SetDescription(const char * description);
-    // XP2 declaration 0x2202210
     void SetMapTemperatureType(const char * mapTemperatureType);
-    // XP2 declaration 0x2202250
     void SetName(const char * name);
     MapTemperature();
     virtual ~MapTemperature();
     // XP2 declaration 0x231cea0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ced0
     const char * GetTypeName() const;
 
 private:

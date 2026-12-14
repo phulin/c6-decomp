@@ -2,53 +2,15 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221e590
-void Unit_RebellionTag::SetForbiddenTag(const char * forbiddenTag) {
-    /* XP2 assembly
-    0x221e590: push   r14
-    0x221e592: push   rbx
-    0x221e593: push   rax
-    0x221e594: mov    rbx,rdi
-    0x221e597: test   rsi,rsi
-    0x221e59a: je     221e5c6
-    0x221e59c: mov    r14,rsp
-    0x221e59f: mov    rdi,r14
-    0x221e5a2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221e5a7: add    rbx,0x28
-    0x221e5ab: mov    rdi,rbx
-    0x221e5ae: mov    rsi,r14
-    0x221e5b1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221e5b6: mov    rdi,rsp
-    0x221e5b9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221e5be: add    rsp,0x8
-    0x221e5c2: pop    rbx
-    0x221e5c3: pop    r14
-    0x221e5c5: ret
-    0x221e5c6: add    rbx,0x28
-    0x221e5ca: mov    rdi,rbx
-    0x221e5cd: add    rsp,0x8
-    0x221e5d1: pop    rbx
-    0x221e5d2: pop    r14
-    0x221e5d4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221e5d9: mov    rbx,rax
-    0x221e5dc: mov    rdi,rsp
-    0x221e5df: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221e5e4: mov    rdi,rbx
-    0x221e5e7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221e590);
+// Linux XP2 RVA 0x221e590
+void Unit_RebellionTag::SetForbiddenTag(const char* forbiddenTag) {
+    if (forbiddenTag) m_ForbiddenTag = forbiddenTag;
+    else m_ForbiddenTag.reset();
 }
 
-// XP2 pending 0x221e5f0
-void Unit_RebellionTag::SetTag(const char * tag) {
-    /* XP2 assembly
-    0x221e5f0: add    rdi,0x20
-    0x221e5f4: test   rsi,rsi
-    0x221e5f7: je     221e5fe
-    0x221e5f9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221e5fe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221e5f0);
+// Linux XP2 RVA 0x221e5f0
+void Unit_RebellionTag::SetTag(const char* tag) {
+    m_Tag = tag ? tag : "";
 }
 
 // XP2 pending 0x2277290

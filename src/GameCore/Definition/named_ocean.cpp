@@ -1,44 +1,17 @@
 #include "GameCore/Definition/named_ocean.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2203e30
-void NamedOcean::SetName(const char * name) {
-    /* XP2 assembly
-    0x2203e30: add    rdi,0x20
-    0x2203e34: test   rsi,rsi
-    0x2203e37: je     2203e3e
-    0x2203e39: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2203e3e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2203e30);
+// Linux XP2 RVA 0x2203e30
+void NamedOcean::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x2203e50
-void NamedOcean::SetNamedOceanType(const char * namedOceanType) {
-    /* XP2 assembly
-    0x2203e50: push   r14
-    0x2203e52: push   rbx
-    0x2203e53: push   rax
-    0x2203e54: mov    rbx,rsi
-    0x2203e57: mov    r14,rdi
-    0x2203e5a: lea    rdi,[r14+0x28]
-    0x2203e5e: test   rbx,rbx
-    0x2203e61: je     2203e75
-    0x2203e63: mov    rsi,rbx
-    0x2203e66: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2203e6b: mov    rdi,rbx
-    0x2203e6e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2203e73: jmp    2203e7c
-    0x2203e75: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2203e7a: xor    eax,eax
-    0x2203e7c: mov    DWORD PTR [r14+0x18],eax
-    0x2203e80: add    rsp,0x8
-    0x2203e84: pop    rbx
-    0x2203e85: pop    r14
-    0x2203e87: ret
-    */
-    ::xp2::unimplemented(0x2203e50);
+// Linux XP2 RVA 0x2203e50
+void NamedOcean::SetNamedOceanType(const char* namedOceanType) {
+    m_NamedOceanType = namedOceanType ? namedOceanType : "";
+    m_NamedOceanTypeHash = namedOceanType ? c6::initialization::MakeHash(namedOceanType) : 0;
 }
 
 // XP2 pending 0x2240330
@@ -126,13 +99,9 @@ void NamedOcean::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231d1e0);
 }
 
-// XP2 pending 0x231d210
-const char * NamedOcean::GetTypeName() const {
-    /* XP2 assembly
-    0x231d210: add    rdi,0x28
-    0x231d214: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231d210);
+// Linux XP2 RVA 0x231d210
+const char* NamedOcean::GetTypeName() const {
+    return m_NamedOceanType.c_str();
 }
 
 } // namespace GameCore::Definition

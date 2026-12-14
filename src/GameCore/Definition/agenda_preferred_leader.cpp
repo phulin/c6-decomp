@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21e81e0
-void AgendaPreferredLeader::SetAgendaType(const char * agendaType) {
-    /* XP2 assembly
-    0x21e81e0: add    rdi,0x20
-    0x21e81e4: test   rsi,rsi
-    0x21e81e7: je     21e81ee
-    0x21e81e9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e81ee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21e81e0);
+// Linux XP2 RVA 0x21e81e0
+void AgendaPreferredLeader::SetAgendaType(const char* agendaType) {
+    m_AgendaType = agendaType ? agendaType : "";
 }
 
-// XP2 pending 0x21e8200
-void AgendaPreferredLeader::SetLeaderType(const char * leaderType) {
-    /* XP2 assembly
-    0x21e8200: add    rdi,0x28
-    0x21e8204: test   rsi,rsi
-    0x21e8207: je     21e820e
-    0x21e8209: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e820e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21e8200);
+// Linux XP2 RVA 0x21e8200
+void AgendaPreferredLeader::SetLeaderType(const char* leaderType) {
+    m_LeaderType = leaderType ? leaderType : "";
 }
 
 // XP2 pending 0x2220d20

@@ -5,9 +5,27 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GreatPersonIndividual : public IProperties {
 public:
+    std::uint32_t m_ActionEffectTextOverrideHash{};
+    std::uint32_t m_ActionNameTextOverrideHash{};
+    std::uint32_t m_ActionRequiresCityGreatWorkObjectTypeHash{};
+    std::uint32_t m_ActionRequiresCompletedDistrictTypeHash{};
+    std::uint32_t m_ActionRequiresMissingBuildingTypeHash{};
+    std::uint32_t m_ActionRequiresOnOrAdjacentFeatureTypeHash{};
+    std::optional<std::string> m_BirthEffectTextOverride{};
+    std::uint32_t m_BirthEffectTextOverrideHash{};
+    std::optional<std::string> m_BirthNameTextOverride{};
+    std::uint32_t m_BirthNameTextOverrideHash{};
+    std::string m_EraType{};
+    std::string m_Gender{};
+    std::uint32_t m_GenderHash{};
+    std::string m_GreatPersonClassType{};
+
     std::int32_t m_DatabaseRowId{};
     std::optional<std::int32_t> m_AreaHighlightRadius{};
     bool m_ActionEffectTileHighlighting{};
@@ -214,39 +232,22 @@ public:
     // Linux XP2 RVA 0x22d8540
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GreatPersonIndividualTypeHash; }
 
-    // XP2 declaration 0x21fc5d0
     void SetActionEffectTextOverride(const char * actionEffectTextOverride);
-    // XP2 declaration 0x21fc650
     void SetActionNameTextOverride(const char * actionNameTextOverride);
-    // XP2 declaration 0x21fc6d0
     void SetActionRequiresCityGreatWorkObjectType(const char * actionRequiresCityGreatWorkObjectType);
-    // XP2 declaration 0x21fc750
     void SetActionRequiresCompletedDistrictType(const char * actionRequiresCompletedDistrictType);
-    // XP2 declaration 0x21fc7d0
     void SetActionRequiresMilitaryUnitDomain(const char * actionRequiresMilitaryUnitDomain);
-    // XP2 declaration 0x21fc850
     void SetActionRequiresMissingBuildingType(const char * actionRequiresMissingBuildingType);
-    // XP2 declaration 0x21fc8d0
     void SetActionRequiresNearbyUnitWithTagA(const char * actionRequiresNearbyUnitWithTagA);
-    // XP2 declaration 0x21fc940
     void SetActionRequiresNearbyUnitWithTagB(const char * actionRequiresNearbyUnitWithTagB);
-    // XP2 declaration 0x21fc9b0
     void SetActionRequiresOnOrAdjacentFeatureType(const char * actionRequiresOnOrAdjacentFeatureType);
-    // XP2 declaration 0x21fca30
     void SetActionRequiresUnitMilitaryFormation(const char * actionRequiresUnitMilitaryFormation);
-    // XP2 declaration 0x21fcab0
     void SetBirthEffectTextOverride(const char * birthEffectTextOverride);
-    // XP2 declaration 0x21fcb30
     void SetBirthNameTextOverride(const char * birthNameTextOverride);
-    // XP2 declaration 0x21fcbb0
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x21fcbd0
     void SetGender(const char * gender);
-    // XP2 declaration 0x21fcc10
     void SetGreatPersonClassType(const char * greatPersonClassType);
-    // XP2 declaration 0x21fcc30
     void SetGreatPersonIndividualType(const char * greatPersonIndividualType);
-    // XP2 declaration 0x21fcc70
     void SetName(const char * name);
     // XP2 declaration 0x2237c20
     static void Construct();
@@ -257,11 +258,8 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // Linux XP2 RVA 0x231c730
     [[nodiscard]] const char* GetTypeName() const { return m_GreatPersonIndividualType.c_str(); }
-    // XP2 declaration 0x29074b0
     const char * GetGreatPersonClassType() const;
-    // XP2 declaration 0x29d40b0
     const char * GetBirthNameTextOverride() const;
-    // XP2 declaration 0x29d40e0
     const char * GetBirthEffectTextOverride() const;
 };
 }

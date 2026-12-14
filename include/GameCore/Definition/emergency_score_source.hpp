@@ -5,9 +5,16 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class EmergencyScoreSource : public IProperties {
 public:
+    std::optional<std::string> m_Description{};
+    std::string m_EmergencyType{};
+    std::optional<std::string> m_ScoreSourceType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_ScoreSourceTypeHash{};
@@ -122,19 +129,12 @@ public:
     // Linux XP2 RVA 0x2939320
     [[nodiscard]] std::int32_t GetScoreAmount() const { return m_ScoreAmount; }
 
-    // XP2 declaration 0x21f6ea0
     void SetDescription(const char * description);
-    // XP2 declaration 0x21f6f00
     void SetEmergencyType(const char * emergencyType);
-    // XP2 declaration 0x21f6f40
     void SetFromBuilding(const char * fromBuilding);
-    // XP2 declaration 0x21f6fc0
     void SetFromDistrict(const char * fromDistrict);
-    // XP2 declaration 0x21f7040
     void SetFromGreatPerson(const char * fromGreatPerson);
-    // XP2 declaration 0x21f70c0
     void SetFromProject(const char * fromProject);
-    // XP2 declaration 0x21f7140
     void SetScoreSourceType(const char * scoreSourceType);
     // XP2 declaration 0x2231cf0
     static void Construct();
@@ -143,9 +143,7 @@ public:
     void Destruct();
     // XP2 declaration 0x231bce0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231bd10
     const char * GetTypeName() const;
-    // XP2 declaration 0x272e9f0
     const char * GetDescription() const;
 };
 }

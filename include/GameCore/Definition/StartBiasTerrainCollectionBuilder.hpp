@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class StartBiasTerrainCollectionBuilder {
 public:
-    // XP2 declaration 0x2217fe0
     static GameCore::Definition::StartBiasTerrain * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

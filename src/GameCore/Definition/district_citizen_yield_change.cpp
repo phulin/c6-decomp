@@ -1,44 +1,17 @@
 #include "GameCore/Definition/district_citizen_yield_change.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f57d0
-void District_CitizenYieldChange::SetDistrictType(const char * districtType) {
-    /* XP2 assembly
-    0x21f57d0: add    rdi,0x20
-    0x21f57d4: test   rsi,rsi
-    0x21f57d7: je     21f57de
-    0x21f57d9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f57de: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f57d0);
+// Linux XP2 RVA 0x21f57d0
+void District_CitizenYieldChange::SetDistrictType(const char* districtType) {
+    m_DistrictType = districtType ? districtType : "";
 }
 
-// XP2 pending 0x21f57f0
-void District_CitizenYieldChange::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x21f57f0: push   r14
-    0x21f57f2: push   rbx
-    0x21f57f3: push   rax
-    0x21f57f4: mov    rbx,rsi
-    0x21f57f7: mov    r14,rdi
-    0x21f57fa: lea    rdi,[r14+0x28]
-    0x21f57fe: test   rbx,rbx
-    0x21f5801: je     21f5815
-    0x21f5803: mov    rsi,rbx
-    0x21f5806: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f580b: mov    rdi,rbx
-    0x21f580e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f5813: jmp    21f581c
-    0x21f5815: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f581a: xor    eax,eax
-    0x21f581c: mov    DWORD PTR [r14+0x18],eax
-    0x21f5820: add    rsp,0x8
-    0x21f5824: pop    rbx
-    0x21f5825: pop    r14
-    0x21f5827: ret
-    */
-    ::xp2::unimplemented(0x21f57f0);
+// Linux XP2 RVA 0x21f57f0
+void District_CitizenYieldChange::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
+    m_YieldTypeHash = yieldType ? c6::initialization::MakeHash(yieldType) : 0;
 }
 
 // XP2 pending 0x2230690

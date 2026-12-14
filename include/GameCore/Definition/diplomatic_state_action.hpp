@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class DiplomaticStateAction : public IProperties {
 public:
+    std::optional<std::string> m_TransitionToState{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::int32_t m_Cost{};
@@ -56,7 +61,6 @@ public:
     // Linux XP2 RVA 0x2ab7040
     [[nodiscard]] bool IsTeamOnly() const { return m_TeamOnly; }
 
-    // XP2 declaration 0x21f35c0
     void SetTransitionToState(const char * transitionToState);
     // XP2 declaration 0x222ce20
     static void Construct();

@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2218640
-void StartingBoostedTechnology::SetEra(const char * era) {
-    /* XP2 assembly
-    0x2218640: add    rdi,0x18
-    0x2218644: test   rsi,rsi
-    0x2218647: je     221864e
-    0x2218649: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221864e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2218640);
+// Linux XP2 RVA 0x2218640
+void StartingBoostedTechnology::SetEra(const char* era) {
+    m_Era = era ? era : "";
 }
 
-// XP2 pending 0x2218660
-void StartingBoostedTechnology::SetTechnology(const char * technology) {
-    /* XP2 assembly
-    0x2218660: add    rdi,0x20
-    0x2218664: test   rsi,rsi
-    0x2218667: je     221866e
-    0x2218669: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221866e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2218660);
+// Linux XP2 RVA 0x2218660
+void StartingBoostedTechnology::SetTechnology(const char* technology) {
+    m_Technology = technology ? technology : "";
 }
 
 // XP2 pending 0x226f350

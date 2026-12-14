@@ -20,9 +20,7 @@ public:
     // Linux XP2 RVA 0x2292980
     void SetAgendaTwoReference(const Agenda* agendaTwoReference) { m_AgendaTwoReference = agendaTwoReference; }
 
-    // XP2 declaration 0x21f8620
     void SetAgendaOne(const char * agendaOne);
-    // XP2 declaration 0x21f8640
     void SetAgendaTwo(const char * agendaTwo);
     ExclusiveAgenda();
     virtual ~ExclusiveAgenda();

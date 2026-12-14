@@ -5,9 +5,17 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class BarbarianTribeName : public IProperties {
 public:
+    std::optional<std::string> m_RaidingBehaviorTree{};
+    std::optional<std::string> m_ScoutingBehaviorTree{};
+    std::string m_TribeNameType{};
+    std::string m_TribeType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_TribeNameTypeHash{};
     BarbarianAttackForceReferenceCollection m_AttackCollection{};
@@ -65,15 +73,10 @@ public:
     // Linux XP2 RVA 0x282a3b0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
-    // XP2 declaration 0x21ea170
     void SetRaidingBehaviorTree(const char * raidingBehaviorTree);
-    // XP2 declaration 0x21ea1d0
     void SetScoutingBehaviorTree(const char * scoutingBehaviorTree);
-    // XP2 declaration 0x21ea230
     void SetTribeDisplayName(const char * tribeDisplayName);
-    // XP2 declaration 0x21ea250
     void SetTribeNameType(const char * tribeNameType);
-    // XP2 declaration 0x21ea290
     void SetTribeType(const char * tribeType);
     // XP2 declaration 0x2222570
     static void Construct();
@@ -82,13 +85,9 @@ public:
     void Destruct();
     // XP2 declaration 0x231ae20
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ae50
     const char * GetTypeName() const;
-    // XP2 declaration 0x2829460
     const char * GetTribeNameType() const;
-    // XP2 declaration 0x2829760
     const char * GetScoutingBehaviorTree() const;
-    // XP2 declaration 0x28298f0
     const char * GetRaidingBehaviorTree() const;
 };
 }

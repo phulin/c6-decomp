@@ -1,7 +1,3 @@
 #include "GameCore/Definition/GreatWork_ImprovementType.hpp"
 
-// XP2 test 0x21fdd20 GreatWork_ImprovementType::SetGreatWorkType
-// XP2 test 0x21fdd60 GreatWork_ImprovementType::SetImprovementType
-// XP2 test 0x21fdde0 GreatWork_ImprovementType::SetResourceType
 // XP2 test 0x231c7a0 GreatWork_ImprovementType::ResolveProperties
-// XP2 test 0x231c7d0 GreatWork_ImprovementType::GetTypeName

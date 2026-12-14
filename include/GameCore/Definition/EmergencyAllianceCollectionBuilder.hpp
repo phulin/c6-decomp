@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class EmergencyAllianceCollectionBuilder {
 public:
-    // XP2 declaration 0x21f5f70
     static GameCore::Definition::EmergencyAlliance * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

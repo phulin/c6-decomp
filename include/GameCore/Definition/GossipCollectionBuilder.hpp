@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class GossipCollectionBuilder {
 public:
-    // XP2 declaration 0x21fa7c0
     static GameCore::Definition::Gossip * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

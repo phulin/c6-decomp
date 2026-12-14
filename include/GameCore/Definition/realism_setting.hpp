@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class RealismSetting : public IProperties {
 public:
+    std::string m_Name{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x22462d0
@@ -44,9 +49,7 @@ public:
     // Linux XP2 RVA 0x22fb690
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_RealismSettingTypeHash; }
 
-    // XP2 declaration 0x2209ef0
     void SetName(const char * name);
-    // XP2 declaration 0x2209f10
     void SetRealismSettingType(const char * realismSettingType);
     // XP2 declaration 0x2246270
     static void Construct();
@@ -57,7 +60,6 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // Linux XP2 RVA 0x231dc60
     [[nodiscard]] const char* GetTypeName() const { return m_RealismSettingType.c_str(); }
-    // XP2 declaration 0x295e100
     const char * GetName() const;
 };
 }

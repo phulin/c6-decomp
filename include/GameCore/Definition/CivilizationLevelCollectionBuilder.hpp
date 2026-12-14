@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class CivilizationLevelCollectionBuilder {
 public:
-    // XP2 declaration 0x21eff50
     static GameCore::Definition::CivilizationLevel * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

@@ -29,9 +29,7 @@ public:
     // Linux XP2 RVA 0x2296c60
     void SetUnitCommandReference(const UnitCommand* unitCommandReference) { m_UnitCommandReference = unitCommandReference; }
 
-    // XP2 declaration 0x21fee90
     void SetHeroClassType(const char * heroClassType);
-    // XP2 declaration 0x21feed0
     void SetUnitCommandType(const char * unitCommandType);
     HeroClassUnitCommand();
     virtual ~HeroClassUnitCommand();

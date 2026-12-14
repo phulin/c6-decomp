@@ -5,9 +5,16 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class RandomEvent_Frequency : public IProperties {
 public:
+    std::string m_RandomEventType{};
+    std::uint32_t m_RandomEventTypeHash{};
+    std::string m_RealismSettingType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -30,9 +37,7 @@ public:
     // Linux XP2 RVA 0x29aaba0
     [[nodiscard]] std::uint32_t GetRealismSettingTypeHash() const { return m_RealismSettingTypeHash; }
 
-    // XP2 declaration 0x2209230
     void SetRandomEventType(const char * randomEventType);
-    // XP2 declaration 0x2209270
     void SetRealismSettingType(const char * realismSettingType);
     // XP2 declaration 0x2245df0
     static void Construct();

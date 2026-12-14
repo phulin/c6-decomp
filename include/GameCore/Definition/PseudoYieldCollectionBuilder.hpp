@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class PseudoYieldCollectionBuilder {
 public:
-    // XP2 declaration 0x2207900
     static GameCore::Definition::PseudoYield * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

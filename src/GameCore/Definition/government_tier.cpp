@@ -1,32 +1,12 @@
 #include "GameCore/Definition/government_tier.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fb070
-void GovernmentTier::SetTierType(const char * tierType) {
-    /* XP2 assembly
-    0x21fb070: push   r14
-    0x21fb072: push   rbx
-    0x21fb073: push   rax
-    0x21fb074: mov    rbx,rsi
-    0x21fb077: mov    r14,rdi
-    0x21fb07a: lea    rdi,[r14+0x20]
-    0x21fb07e: test   rbx,rbx
-    0x21fb081: je     21fb095
-    0x21fb083: mov    rsi,rbx
-    0x21fb086: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb08b: mov    rdi,rbx
-    0x21fb08e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fb093: jmp    21fb09c
-    0x21fb095: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fb09a: xor    eax,eax
-    0x21fb09c: mov    DWORD PTR [r14+0x18],eax
-    0x21fb0a0: add    rsp,0x8
-    0x21fb0a4: pop    rbx
-    0x21fb0a5: pop    r14
-    0x21fb0a7: ret
-    */
-    ::xp2::unimplemented(0x21fb070);
+// Linux XP2 RVA 0x21fb070
+void GovernmentTier::SetTierType(const char* tierType) {
+    m_TierType = tierType ? tierType : "";
+    m_TierTypeHash = tierType ? c6::initialization::MakeHash(tierType) : 0;
 }
 
 // XP2 pending 0x22363d0
@@ -105,13 +85,9 @@ void GovernmentTier::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c460);
 }
 
-// XP2 pending 0x231c490
-const char * GovernmentTier::GetTypeName() const {
-    /* XP2 assembly
-    0x231c490: add    rdi,0x20
-    0x231c494: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c490);
+// Linux XP2 RVA 0x231c490
+const char* GovernmentTier::GetTypeName() const {
+    return m_TierType.c_str();
 }
 
 } // namespace GameCore::Definition

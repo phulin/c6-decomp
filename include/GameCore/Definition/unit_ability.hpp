@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class UnitAbility : public IProperties {
 public:
+    std::optional<std::string> m_Description{};
+    std::optional<std::string> m_Name{};
+
     std::int32_t m_DatabaseRowId{};
     bool m_ShowFloatTextWhenEarned{};
     UnitAbilityModifierReferenceCollection m_UnitAbilityModifierCollection{};
@@ -50,11 +56,8 @@ public:
     // Linux XP2 RVA 0x2312290
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_UnitAbilityTypeHash; }
 
-    // XP2 declaration 0x221c1a0
     void SetDescription(const char * description);
-    // XP2 declaration 0x221c200
     void SetName(const char * name);
-    // XP2 declaration 0x221c260
     void SetUnitAbilityType(const char * unitAbilityType);
     // XP2 declaration 0x2275210
     static void Construct();
@@ -63,7 +66,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231ee70
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x295b9e0
     const char * GetName() const;
 };
 }

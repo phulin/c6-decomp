@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Project_ResourceCost : public IProperties {
 public:
+    std::string m_ProjectType{};
+    std::string m_ResourceType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -37,9 +43,7 @@ public:
     // Linux XP2 RVA 0x285f6b0
     [[nodiscard]] std::int32_t GetStartProductionCost() const { return m_StartProductionCost; }
 
-    // XP2 declaration 0x2206dc0
     void SetProjectType(const char * projectType);
-    // XP2 declaration 0x2206de0
     void SetResourceType(const char * resourceType);
     // XP2 declaration 0x2243590
     static void Construct();

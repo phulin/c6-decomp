@@ -1,68 +1,27 @@
 #include "GameCore/Definition/defeat.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f1cd0
-void Defeat::SetBlurb(const char * blurb) {
-    /* XP2 assembly
-    0x21f1cd0: add    rdi,0x20
-    0x21f1cd4: test   rsi,rsi
-    0x21f1cd7: je     21f1cde
-    0x21f1cd9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f1cde: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f1cd0);
+// Linux XP2 RVA 0x21f1cd0
+void Defeat::SetBlurb(const char* blurb) {
+    m_Blurb = blurb ? blurb : "";
 }
 
-// XP2 pending 0x21f1cf0
-void Defeat::SetDefeatType(const char * defeatType) {
-    /* XP2 assembly
-    0x21f1cf0: push   r14
-    0x21f1cf2: push   rbx
-    0x21f1cf3: push   rax
-    0x21f1cf4: mov    rbx,rsi
-    0x21f1cf7: mov    r14,rdi
-    0x21f1cfa: lea    rdi,[r14+0x28]
-    0x21f1cfe: test   rbx,rbx
-    0x21f1d01: je     21f1d15
-    0x21f1d03: mov    rsi,rbx
-    0x21f1d06: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f1d0b: mov    rdi,rbx
-    0x21f1d0e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f1d13: jmp    21f1d1c
-    0x21f1d15: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f1d1a: xor    eax,eax
-    0x21f1d1c: mov    DWORD PTR [r14+0x18],eax
-    0x21f1d20: add    rsp,0x8
-    0x21f1d24: pop    rbx
-    0x21f1d25: pop    r14
-    0x21f1d27: ret
-    */
-    ::xp2::unimplemented(0x21f1cf0);
+// Linux XP2 RVA 0x21f1cf0
+void Defeat::SetDefeatType(const char* defeatType) {
+    m_DefeatType = defeatType ? defeatType : "";
+    m_DefeatTypeHash = defeatType ? c6::initialization::MakeHash(defeatType) : 0;
 }
 
-// XP2 pending 0x21f1d30
-void Defeat::SetName(const char * name) {
-    /* XP2 assembly
-    0x21f1d30: add    rdi,0x30
-    0x21f1d34: test   rsi,rsi
-    0x21f1d37: je     21f1d3e
-    0x21f1d39: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f1d3e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f1d30);
+// Linux XP2 RVA 0x21f1d30
+void Defeat::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x21f1d50
-void Defeat::SetRequirementSetId(const char * requirementSetId) {
-    /* XP2 assembly
-    0x21f1d50: add    rdi,0x38
-    0x21f1d54: test   rsi,rsi
-    0x21f1d57: je     21f1d5e
-    0x21f1d59: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f1d5e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f1d50);
+// Linux XP2 RVA 0x21f1d50
+void Defeat::SetRequirementSetId(const char* requirementSetId) {
+    m_RequirementSetId = requirementSetId ? requirementSetId : "";
 }
 
 // XP2 pending 0x222b5c0
@@ -170,13 +129,9 @@ void Defeat::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231b660);
 }
 
-// XP2 pending 0x295c8c0
-const char * Defeat::GetName() const {
-    /* XP2 assembly
-    0x295c8c0: add    rdi,0x30
-    0x295c8c4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295c8c0);
+// Linux XP2 RVA 0x295c8c0
+const char* Defeat::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

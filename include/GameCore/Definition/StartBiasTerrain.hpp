@@ -22,9 +22,7 @@ public:
     // Linux XP2 RVA 0x23210b0
     void SetTerrainReference(const Terrain* terrainReference) { m_TerrainReference = terrainReference; }
 
-    // XP2 declaration 0x2217f80
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x2217fc0
     void SetTerrainType(const char * terrainType);
     StartBiasTerrain();
     virtual ~StartBiasTerrain();

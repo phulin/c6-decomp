@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class UnitPromotionClass : public IProperties {
 public:
+    std::string m_Name{};
+
     std::int32_t m_DatabaseRowId{};
     UnitPromotionReferenceCollection m_PromotionCollection{};
     UnitReferenceCollection m_UnitCollection{};
@@ -40,9 +45,7 @@ public:
     // Linux XP2 RVA 0x20e9c50
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_PromotionClassTypeHash; }
 
-    // XP2 declaration 0x221dc40
     void SetName(const char * name);
-    // XP2 declaration 0x221dc60
     void SetPromotionClassType(const char * promotionClassType);
     // XP2 declaration 0x22764e0
     static void Construct();
@@ -51,7 +54,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231f120
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x295e360
     const char * GetName() const;
 };
 }

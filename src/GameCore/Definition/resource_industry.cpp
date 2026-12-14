@@ -1,106 +1,24 @@
 #include "GameCore/Definition/resource_industry.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2215760
-void ResourceIndustry::SetResourceEffect(const char * resourceEffect) {
-    /* XP2 assembly
-    0x2215760: push   r14
-    0x2215762: push   rbx
-    0x2215763: push   rax
-    0x2215764: mov    rbx,rdi
-    0x2215767: test   rsi,rsi
-    0x221576a: je     2215796
-    0x221576c: mov    r14,rsp
-    0x221576f: mov    rdi,r14
-    0x2215772: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2215777: add    rbx,0x28
-    0x221577b: mov    rdi,rbx
-    0x221577e: mov    rsi,r14
-    0x2215781: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2215786: mov    rdi,rsp
-    0x2215789: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221578e: add    rsp,0x8
-    0x2215792: pop    rbx
-    0x2215793: pop    r14
-    0x2215795: ret
-    0x2215796: add    rbx,0x28
-    0x221579a: mov    rdi,rbx
-    0x221579d: add    rsp,0x8
-    0x22157a1: pop    rbx
-    0x22157a2: pop    r14
-    0x22157a4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x22157a9: mov    rbx,rax
-    0x22157ac: mov    rdi,rsp
-    0x22157af: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22157b4: mov    rdi,rbx
-    0x22157b7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2215760);
+// Linux XP2 RVA 0x2215760
+void ResourceIndustry::SetResourceEffect(const char* resourceEffect) {
+    if (resourceEffect) m_ResourceEffect = resourceEffect;
+    else m_ResourceEffect.reset();
 }
 
-// XP2 pending 0x22157c0
-void ResourceIndustry::SetResourceEffectTExt(const char * resourceEffectTExt) {
-    /* XP2 assembly
-    0x22157c0: push   r14
-    0x22157c2: push   rbx
-    0x22157c3: push   rax
-    0x22157c4: mov    rbx,rdi
-    0x22157c7: test   rsi,rsi
-    0x22157ca: je     22157f6
-    0x22157cc: mov    r14,rsp
-    0x22157cf: mov    rdi,r14
-    0x22157d2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x22157d7: add    rbx,0x38
-    0x22157db: mov    rdi,rbx
-    0x22157de: mov    rsi,r14
-    0x22157e1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x22157e6: mov    rdi,rsp
-    0x22157e9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22157ee: add    rsp,0x8
-    0x22157f2: pop    rbx
-    0x22157f3: pop    r14
-    0x22157f5: ret
-    0x22157f6: add    rbx,0x38
-    0x22157fa: mov    rdi,rbx
-    0x22157fd: add    rsp,0x8
-    0x2215801: pop    rbx
-    0x2215802: pop    r14
-    0x2215804: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2215809: mov    rbx,rax
-    0x221580c: mov    rdi,rsp
-    0x221580f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2215814: mov    rdi,rbx
-    0x2215817: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22157c0);
+// Linux XP2 RVA 0x22157c0
+void ResourceIndustry::SetResourceEffectTExt(const char* resourceEffectTExt) {
+    if (resourceEffectTExt) m_ResourceEffectTExt = resourceEffectTExt;
+    else m_ResourceEffectTExt.reset();
 }
 
-// XP2 pending 0x2215820
-void ResourceIndustry::SetResourceType(const char * resourceType) {
-    /* XP2 assembly
-    0x2215820: push   r14
-    0x2215822: push   rbx
-    0x2215823: push   rax
-    0x2215824: mov    rbx,rsi
-    0x2215827: mov    r14,rdi
-    0x221582a: lea    rdi,[r14+0x20]
-    0x221582e: test   rbx,rbx
-    0x2215831: je     2215845
-    0x2215833: mov    rsi,rbx
-    0x2215836: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221583b: mov    rdi,rbx
-    0x221583e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2215843: jmp    221584c
-    0x2215845: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221584a: xor    eax,eax
-    0x221584c: mov    DWORD PTR [r14+0x18],eax
-    0x2215850: add    rsp,0x8
-    0x2215854: pop    rbx
-    0x2215855: pop    r14
-    0x2215857: ret
-    */
-    ::xp2::unimplemented(0x2215820);
+// Linux XP2 RVA 0x2215820
+void ResourceIndustry::SetResourceType(const char* resourceType) {
+    m_ResourceType = resourceType ? resourceType : "";
+    m_ResourceTypeHash = resourceType ? c6::initialization::MakeHash(resourceType) : 0;
 }
 
 // XP2 pending 0x226c420
@@ -197,13 +115,9 @@ void ResourceIndustry::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231e040);
 }
 
-// XP2 pending 0x231e070
-const char * ResourceIndustry::GetTypeName() const {
-    /* XP2 assembly
-    0x231e070: add    rdi,0x20
-    0x231e074: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231e070);
+// Linux XP2 RVA 0x231e070
+const char* ResourceIndustry::GetTypeName() const {
+    return m_ResourceType.c_str();
 }
 
 } // namespace GameCore::Definition

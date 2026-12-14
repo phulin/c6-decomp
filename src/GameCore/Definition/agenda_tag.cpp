@@ -1,32 +1,12 @@
 #include "GameCore/Definition/agenda_tag.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21e8320
-void AgendaTag::SetAgendaTagType(const char * agendaTagType) {
-    /* XP2 assembly
-    0x21e8320: push   r14
-    0x21e8322: push   rbx
-    0x21e8323: push   rax
-    0x21e8324: mov    rbx,rsi
-    0x21e8327: mov    r14,rdi
-    0x21e832a: lea    rdi,[r14+0x20]
-    0x21e832e: test   rbx,rbx
-    0x21e8331: je     21e8345
-    0x21e8333: mov    rsi,rbx
-    0x21e8336: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e833b: mov    rdi,rbx
-    0x21e833e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21e8343: jmp    21e834c
-    0x21e8345: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21e834a: xor    eax,eax
-    0x21e834c: mov    DWORD PTR [r14+0x18],eax
-    0x21e8350: add    rsp,0x8
-    0x21e8354: pop    rbx
-    0x21e8355: pop    r14
-    0x21e8357: ret
-    */
-    ::xp2::unimplemented(0x21e8320);
+// Linux XP2 RVA 0x21e8320
+void AgendaTag::SetAgendaTagType(const char* agendaTagType) {
+    m_AgendaTagType = agendaTagType ? agendaTagType : "";
+    m_AgendaTagTypeHash = agendaTagType ? c6::initialization::MakeHash(agendaTagType) : 0;
 }
 
 // XP2 pending 0x2220fa0
@@ -105,13 +85,9 @@ void AgendaTag::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231a9e0);
 }
 
-// XP2 pending 0x231aa10
-const char * AgendaTag::GetTypeName() const {
-    /* XP2 assembly
-    0x231aa10: add    rdi,0x20
-    0x231aa14: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231aa10);
+// Linux XP2 RVA 0x231aa10
+const char* AgendaTag::GetTypeName() const {
+    return m_AgendaTagType.c_str();
 }
 
 } // namespace GameCore::Definition

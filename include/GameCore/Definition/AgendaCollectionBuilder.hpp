@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class AgendaCollectionBuilder {
 public:
-    // XP2 declaration 0x21e8060
     static GameCore::Definition::Agenda * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

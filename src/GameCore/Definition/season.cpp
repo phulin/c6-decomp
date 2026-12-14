@@ -1,44 +1,17 @@
 #include "GameCore/Definition/season.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2217630
-void Season::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x2217630: add    rdi,0x20
-    0x2217634: test   rsi,rsi
-    0x2217637: je     221763e
-    0x2217639: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221763e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2217630);
+// Linux XP2 RVA 0x2217630
+void Season::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x2217650
-void Season::SetSeasonType(const char * seasonType) {
-    /* XP2 assembly
-    0x2217650: push   r14
-    0x2217652: push   rbx
-    0x2217653: push   rax
-    0x2217654: mov    rbx,rsi
-    0x2217657: mov    r14,rdi
-    0x221765a: lea    rdi,[r14+0x28]
-    0x221765e: test   rbx,rbx
-    0x2217661: je     2217675
-    0x2217663: mov    rsi,rbx
-    0x2217666: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221766b: mov    rdi,rbx
-    0x221766e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2217673: jmp    221767c
-    0x2217675: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221767a: xor    eax,eax
-    0x221767c: mov    DWORD PTR [r14+0x18],eax
-    0x2217680: add    rsp,0x8
-    0x2217684: pop    rbx
-    0x2217685: pop    r14
-    0x2217687: ret
-    */
-    ::xp2::unimplemented(0x2217650);
+// Linux XP2 RVA 0x2217650
+void Season::SetSeasonType(const char* seasonType) {
+    m_SeasonType = seasonType ? seasonType : "";
+    m_SeasonTypeHash = seasonType ? c6::initialization::MakeHash(seasonType) : 0;
 }
 
 // Linux XP2 RVA 0x226e1e0
@@ -68,22 +41,14 @@ void Season::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231e310);
 }
 
-// XP2 pending 0x231e340
-const char * Season::GetTypeName() const {
-    /* XP2 assembly
-    0x231e340: add    rdi,0x28
-    0x231e344: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231e340);
+// Linux XP2 RVA 0x231e340
+const char* Season::GetTypeName() const {
+    return m_SeasonType.c_str();
 }
 
-// XP2 pending 0x29651f0
-const char * Season::GetDescription() const {
-    /* XP2 assembly
-    0x29651f0: add    rdi,0x20
-    0x29651f4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x29651f0);
+// Linux XP2 RVA 0x29651f0
+const char* Season::GetDescription() const {
+    return m_Description.c_str();
 }
 
 } // namespace GameCore::Definition

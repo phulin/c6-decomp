@@ -31,13 +31,9 @@ public:
     // Linux XP2 RVA 0x228bbc0
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    // XP2 declaration 0x21f0b90
     void SetDiscussionType(const char * discussionType);
-    // XP2 declaration 0x21f0bf0
     void SetPseudoYieldType(const char * pseudoYieldType);
-    // XP2 declaration 0x21f0c50
     void SetResolutionType(const char * resolutionType);
-    // XP2 declaration 0x21f0cb0
     void SetYieldType(const char * yieldType);
     CongressAiChange();
     virtual ~CongressAiChange();

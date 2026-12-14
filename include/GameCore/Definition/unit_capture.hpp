@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class UnitCapture : public IProperties {
 public:
+    std::string m_BecomesUnitType{};
+    std::string m_CapturedUnitType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -25,9 +31,7 @@ public:
     // Linux XP2 RVA 0x21d65e0
     [[nodiscard]] const Unit* GetBecomeUnitReference() const { return m_BecomeUnitReference; }
 
-    // XP2 declaration 0x221c7f0
     void SetBecomesUnitType(const char * becomesUnitType);
-    // XP2 declaration 0x221c810
     void SetCapturedUnitType(const char * capturedUnitType);
     // XP2 declaration 0x2275680
     static void Construct();

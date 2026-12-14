@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class Improvement_ValidFeatureCollectionBuilder {
 public:
-    // XP2 declaration 0x22009d0
     static GameCore::Definition::Improvement_ValidFeature * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

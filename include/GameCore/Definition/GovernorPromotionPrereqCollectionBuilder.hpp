@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class GovernorPromotionPrereqCollectionBuilder {
 public:
-    // XP2 declaration 0x21fbe20
     static GameCore::Definition::GovernorPromotionPrereq * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

@@ -1,226 +1,53 @@
 #include "GameCore/Definition/emergency_alliance.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f5d50
-void EmergencyAlliance::SetEmergencyText(const char * emergencyText) {
-    /* XP2 assembly
-    0x21f5d50: push   r14
-    0x21f5d52: push   rbx
-    0x21f5d53: push   rax
-    0x21f5d54: mov    rbx,rsi
-    0x21f5d57: mov    r14,rdi
-    0x21f5d5a: lea    rdi,[r14+0x38]
-    0x21f5d5e: test   rbx,rbx
-    0x21f5d61: je     21f5d75
-    0x21f5d63: mov    rsi,rbx
-    0x21f5d66: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f5d6b: mov    rdi,rbx
-    0x21f5d6e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f5d73: jmp    21f5d7c
-    0x21f5d75: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f5d7a: xor    eax,eax
-    0x21f5d7c: mov    DWORD PTR [r14+0x18],eax
-    0x21f5d80: add    rsp,0x8
-    0x21f5d84: pop    rbx
-    0x21f5d85: pop    r14
-    0x21f5d87: ret
-    */
-    ::xp2::unimplemented(0x21f5d50);
+// Linux XP2 RVA 0x21f5d50
+void EmergencyAlliance::SetEmergencyText(const char* emergencyText) {
+    m_EmergencyText = emergencyText ? emergencyText : "";
+    m_EmergencyTextHash = emergencyText ? c6::initialization::MakeHash(emergencyText) : 0;
 }
 
-// XP2 pending 0x21f5d90
-void EmergencyAlliance::SetEmergencyType(const char * emergencyType) {
-    /* XP2 assembly
-    0x21f5d90: push   r14
-    0x21f5d92: push   rbx
-    0x21f5d93: push   rax
-    0x21f5d94: mov    rbx,rsi
-    0x21f5d97: mov    r14,rdi
-    0x21f5d9a: lea    rdi,[r14+0x40]
-    0x21f5d9e: test   rbx,rbx
-    0x21f5da1: je     21f5db5
-    0x21f5da3: mov    rsi,rbx
-    0x21f5da6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f5dab: mov    rdi,rbx
-    0x21f5dae: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f5db3: jmp    21f5dbc
-    0x21f5db5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f5dba: xor    eax,eax
-    0x21f5dbc: mov    DWORD PTR [r14+0x1c],eax
-    0x21f5dc0: add    rsp,0x8
-    0x21f5dc4: pop    rbx
-    0x21f5dc5: pop    r14
-    0x21f5dc7: ret
-    */
-    ::xp2::unimplemented(0x21f5d90);
+// Linux XP2 RVA 0x21f5d90
+void EmergencyAlliance::SetEmergencyType(const char* emergencyType) {
+    m_EmergencyType = emergencyType ? emergencyType : "";
+    m_EmergencyTypeHash = emergencyType ? c6::initialization::MakeHash(emergencyType) : 0;
 }
 
-// XP2 pending 0x21f5dd0
-void EmergencyAlliance::SetGoalText(const char * goalText) {
-    /* XP2 assembly
-    0x21f5dd0: push   r14
-    0x21f5dd2: push   rbx
-    0x21f5dd3: push   rax
-    0x21f5dd4: mov    rbx,rsi
-    0x21f5dd7: mov    r14,rdi
-    0x21f5dda: lea    rdi,[r14+0x48]
-    0x21f5dde: test   rbx,rbx
-    0x21f5de1: je     21f5df5
-    0x21f5de3: mov    rsi,rbx
-    0x21f5de6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f5deb: mov    rdi,rbx
-    0x21f5dee: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f5df3: jmp    21f5dfc
-    0x21f5df5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f5dfa: xor    eax,eax
-    0x21f5dfc: mov    DWORD PTR [r14+0x20],eax
-    0x21f5e00: add    rsp,0x8
-    0x21f5e04: pop    rbx
-    0x21f5e05: pop    r14
-    0x21f5e07: ret
-    */
-    ::xp2::unimplemented(0x21f5dd0);
+// Linux XP2 RVA 0x21f5dd0
+void EmergencyAlliance::SetGoalText(const char* goalText) {
+    m_GoalText = goalText ? goalText : "";
+    m_GoalTextHash = goalText ? c6::initialization::MakeHash(goalText) : 0;
 }
 
-// XP2 pending 0x21f5e10
-void EmergencyAlliance::SetGoalTrigger(const char * goalTrigger) {
-    /* XP2 assembly
-    0x21f5e10: push   r14
-    0x21f5e12: push   rbx
-    0x21f5e13: push   rax
-    0x21f5e14: mov    rbx,rsi
-    0x21f5e17: mov    r14,rdi
-    0x21f5e1a: lea    rdi,[r14+0x50]
-    0x21f5e1e: test   rbx,rbx
-    0x21f5e21: je     21f5e35
-    0x21f5e23: mov    rsi,rbx
-    0x21f5e26: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f5e2b: mov    rdi,rbx
-    0x21f5e2e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f5e33: jmp    21f5e3c
-    0x21f5e35: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f5e3a: xor    eax,eax
-    0x21f5e3c: mov    DWORD PTR [r14+0x24],eax
-    0x21f5e40: add    rsp,0x8
-    0x21f5e44: pop    rbx
-    0x21f5e45: pop    r14
-    0x21f5e47: ret
-    */
-    ::xp2::unimplemented(0x21f5e10);
+// Linux XP2 RVA 0x21f5e10
+void EmergencyAlliance::SetGoalTrigger(const char* goalTrigger) {
+    m_GoalTrigger = goalTrigger ? goalTrigger : "";
+    m_GoalTriggerHash = goalTrigger ? c6::initialization::MakeHash(goalTrigger) : 0;
 }
 
-// XP2 pending 0x21f5e50
-void EmergencyAlliance::SetMemberRequirementSet(const char * memberRequirementSet) {
-    /* XP2 assembly
-    0x21f5e50: push   r14
-    0x21f5e52: push   rbx
-    0x21f5e53: push   rax
-    0x21f5e54: mov    rbx,rdi
-    0x21f5e57: test   rsi,rsi
-    0x21f5e5a: je     21f5e86
-    0x21f5e5c: mov    r14,rsp
-    0x21f5e5f: mov    rdi,r14
-    0x21f5e62: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f5e67: add    rbx,0x68
-    0x21f5e6b: mov    rdi,rbx
-    0x21f5e6e: mov    rsi,r14
-    0x21f5e71: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f5e76: mov    rdi,rsp
-    0x21f5e79: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f5e7e: add    rsp,0x8
-    0x21f5e82: pop    rbx
-    0x21f5e83: pop    r14
-    0x21f5e85: ret
-    0x21f5e86: add    rbx,0x68
-    0x21f5e8a: mov    rdi,rbx
-    0x21f5e8d: add    rsp,0x8
-    0x21f5e91: pop    rbx
-    0x21f5e92: pop    r14
-    0x21f5e94: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f5e99: mov    rbx,rax
-    0x21f5e9c: mov    rdi,rsp
-    0x21f5e9f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f5ea4: mov    rdi,rbx
-    0x21f5ea7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f5e50);
+// Linux XP2 RVA 0x21f5e50
+void EmergencyAlliance::SetMemberRequirementSet(const char* memberRequirementSet) {
+    if (memberRequirementSet) m_MemberRequirementSet = memberRequirementSet;
+    else m_MemberRequirementSet.reset();
 }
 
-// XP2 pending 0x21f5eb0
-void EmergencyAlliance::SetName(const char * name) {
-    /* XP2 assembly
-    0x21f5eb0: add    rdi,0x58
-    0x21f5eb4: test   rsi,rsi
-    0x21f5eb7: je     21f5ebe
-    0x21f5eb9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f5ebe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f5eb0);
+// Linux XP2 RVA 0x21f5eb0
+void EmergencyAlliance::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x21f5ed0
-void EmergencyAlliance::SetTargetRequirementSet(const char * targetRequirementSet) {
-    /* XP2 assembly
-    0x21f5ed0: push   r14
-    0x21f5ed2: push   rbx
-    0x21f5ed3: push   rax
-    0x21f5ed4: mov    rbx,rdi
-    0x21f5ed7: test   rsi,rsi
-    0x21f5eda: je     21f5f06
-    0x21f5edc: mov    r14,rsp
-    0x21f5edf: mov    rdi,r14
-    0x21f5ee2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f5ee7: add    rbx,0x78
-    0x21f5eeb: mov    rdi,rbx
-    0x21f5eee: mov    rsi,r14
-    0x21f5ef1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f5ef6: mov    rdi,rsp
-    0x21f5ef9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f5efe: add    rsp,0x8
-    0x21f5f02: pop    rbx
-    0x21f5f03: pop    r14
-    0x21f5f05: ret
-    0x21f5f06: add    rbx,0x78
-    0x21f5f0a: mov    rdi,rbx
-    0x21f5f0d: add    rsp,0x8
-    0x21f5f11: pop    rbx
-    0x21f5f12: pop    r14
-    0x21f5f14: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f5f19: mov    rbx,rax
-    0x21f5f1c: mov    rdi,rsp
-    0x21f5f1f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f5f24: mov    rdi,rbx
-    0x21f5f27: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f5ed0);
+// Linux XP2 RVA 0x21f5ed0
+void EmergencyAlliance::SetTargetRequirementSet(const char* targetRequirementSet) {
+    if (targetRequirementSet) m_TargetRequirementSet = targetRequirementSet;
+    else m_TargetRequirementSet.reset();
 }
 
-// XP2 pending 0x21f5f30
-void EmergencyAlliance::SetTrigger(const char * trigger) {
-    /* XP2 assembly
-    0x21f5f30: push   r14
-    0x21f5f32: push   rbx
-    0x21f5f33: push   rax
-    0x21f5f34: mov    rbx,rsi
-    0x21f5f37: mov    r14,rdi
-    0x21f5f3a: lea    rdi,[r14+0x60]
-    0x21f5f3e: test   rbx,rbx
-    0x21f5f41: je     21f5f55
-    0x21f5f43: mov    rsi,rbx
-    0x21f5f46: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f5f4b: mov    rdi,rbx
-    0x21f5f4e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f5f53: jmp    21f5f5c
-    0x21f5f55: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f5f5a: xor    eax,eax
-    0x21f5f5c: mov    DWORD PTR [r14+0x28],eax
-    0x21f5f60: add    rsp,0x8
-    0x21f5f64: pop    rbx
-    0x21f5f65: pop    r14
-    0x21f5f67: ret
-    */
-    ::xp2::unimplemented(0x21f5f30);
+// Linux XP2 RVA 0x21f5f30
+void EmergencyAlliance::SetTrigger(const char* trigger) {
+    m_Trigger = trigger ? trigger : "";
+    m_TriggerHash = trigger ? c6::initialization::MakeHash(trigger) : 0;
 }
 
 // XP2 pending 0x2230ed0

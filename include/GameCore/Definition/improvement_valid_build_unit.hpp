@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Improvement_ValidBuildUnit : public IProperties {
 public:
+    std::string m_ImprovementType{};
+    std::string m_UnitType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -35,9 +41,7 @@ public:
     // Linux XP2 RVA 0x2daa6f0
     [[nodiscard]] bool IsValidRepairOnly() const { return m_ValidRepairOnly; }
 
-    // XP2 declaration 0x2200780
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x22007a0
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x223c950
     static void Construct();

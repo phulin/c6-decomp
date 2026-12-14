@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221e370
-void Unit_BuildingPrereq::SetPrereqBuilding(const char * prereqBuilding) {
-    /* XP2 assembly
-    0x221e370: add    rdi,0x20
-    0x221e374: test   rsi,rsi
-    0x221e377: je     221e37e
-    0x221e379: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221e37e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221e370);
+// Linux XP2 RVA 0x221e370
+void Unit_BuildingPrereq::SetPrereqBuilding(const char* prereqBuilding) {
+    m_PrereqBuilding = prereqBuilding ? prereqBuilding : "";
 }
 
-// XP2 pending 0x221e390
-void Unit_BuildingPrereq::SetUnit(const char * unit) {
-    /* XP2 assembly
-    0x221e390: add    rdi,0x28
-    0x221e394: test   rsi,rsi
-    0x221e397: je     221e39e
-    0x221e399: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221e39e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221e390);
+// Linux XP2 RVA 0x221e390
+void Unit_BuildingPrereq::SetUnit(const char* unit) {
+    m_Unit = unit ? unit : "";
 }
 
 // XP2 pending 0x2276fb0

@@ -1,59 +1,18 @@
 #include "GameCore/Definition/barbarian_tribe_extra_unit.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ea630
-void BarbarianTribe_ExtraUnit::SetTribeType(const char * tribeType) {
-    /* XP2 assembly
-    0x21ea630: push   r14
-    0x21ea632: push   rbx
-    0x21ea633: push   rax
-    0x21ea634: mov    rbx,rsi
-    0x21ea637: mov    r14,rdi
-    0x21ea63a: lea    rdi,[r14+0x28]
-    0x21ea63e: test   rbx,rbx
-    0x21ea641: je     21ea655
-    0x21ea643: mov    rsi,rbx
-    0x21ea646: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ea64b: mov    rdi,rbx
-    0x21ea64e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ea653: jmp    21ea65c
-    0x21ea655: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ea65a: xor    eax,eax
-    0x21ea65c: mov    DWORD PTR [r14+0x18],eax
-    0x21ea660: add    rsp,0x8
-    0x21ea664: pop    rbx
-    0x21ea665: pop    r14
-    0x21ea667: ret
-    */
-    ::xp2::unimplemented(0x21ea630);
+// Linux XP2 RVA 0x21ea630
+void BarbarianTribe_ExtraUnit::SetTribeType(const char* tribeType) {
+    m_TribeType = tribeType ? tribeType : "";
+    m_TribeTypeHash = tribeType ? c6::initialization::MakeHash(tribeType) : 0;
 }
 
-// XP2 pending 0x21ea670
-void BarbarianTribe_ExtraUnit::SetUnitType(const char * unitType) {
-    /* XP2 assembly
-    0x21ea670: push   r14
-    0x21ea672: push   rbx
-    0x21ea673: push   rax
-    0x21ea674: mov    rbx,rsi
-    0x21ea677: mov    r14,rdi
-    0x21ea67a: lea    rdi,[r14+0x30]
-    0x21ea67e: test   rbx,rbx
-    0x21ea681: je     21ea695
-    0x21ea683: mov    rsi,rbx
-    0x21ea686: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ea68b: mov    rdi,rbx
-    0x21ea68e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ea693: jmp    21ea69c
-    0x21ea695: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ea69a: xor    eax,eax
-    0x21ea69c: mov    DWORD PTR [r14+0x1c],eax
-    0x21ea6a0: add    rsp,0x8
-    0x21ea6a4: pop    rbx
-    0x21ea6a5: pop    r14
-    0x21ea6a7: ret
-    */
-    ::xp2::unimplemented(0x21ea670);
+// Linux XP2 RVA 0x21ea670
+void BarbarianTribe_ExtraUnit::SetUnitType(const char* unitType) {
+    m_UnitType = unitType ? unitType : "";
+    m_UnitTypeHash = unitType ? c6::initialization::MakeHash(unitType) : 0;
 }
 
 // XP2 pending 0x2222910

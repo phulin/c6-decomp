@@ -5,9 +5,23 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Building : public IProperties {
 public:
+    std::optional<std::string> m_AdjacentDistrict{};
+    std::uint32_t m_AdjacentDistrictHash{};
+    std::optional<std::string> m_AdjacentImprovement{};
+    std::optional<std::string> m_AdjacentResource{};
+    std::optional<std::string> m_AdvisorType{};
+    std::optional<std::string> m_Description{};
+    std::optional<std::string> m_PurchaseYield{};
+    std::optional<std::string> m_Quote{};
+    std::optional<std::string> m_QuoteAudio{};
+    std::optional<std::string> m_TraitType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_PurchaseYieldHash{};
     bool m_MustPurchase{};
@@ -326,39 +340,22 @@ public:
     // Linux XP2 RVA 0x1fe5b70
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_BuildingTypeHash; }
 
-    // XP2 declaration 0x21ec670
     void SetAdjacentDistrict(const char * adjacentDistrict);
-    // XP2 declaration 0x21ec6f0
     void SetAdjacentImprovement(const char * adjacentImprovement);
-    // XP2 declaration 0x21ec760
     void SetAdjacentResource(const char * adjacentResource);
-    // XP2 declaration 0x21ec7d0
     void SetAdvisorType(const char * advisorType);
-    // XP2 declaration 0x21ec840
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x21ec880
     void SetCityAdjacentTerrain(const char * cityAdjacentTerrain);
-    // XP2 declaration 0x21ec8f0
     void SetDescription(const char * description);
-    // XP2 declaration 0x21ec960
     void SetGovernmentTierRequirement(const char * governmentTierRequirement);
-    // XP2 declaration 0x21ec9d0
     void SetName(const char * name);
-    // XP2 declaration 0x21ec9f0
     void SetObsoleteEra(const char * obsoleteEra);
-    // XP2 declaration 0x21eca10
     void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x21eca80
     void SetPrereqDistrict(const char * prereqDistrict);
-    // XP2 declaration 0x21ecaf0
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x21ecb60
     void SetPurchaseYield(const char * purchaseYield);
-    // XP2 declaration 0x21ecbe0
     void SetQuote(const char * quote);
-    // XP2 declaration 0x21ecc50
     void SetQuoteAudio(const char * quoteAudio);
-    // XP2 declaration 0x21eccc0
     void SetTraitType(const char * traitType);
     // XP2 declaration 0x2224640
     static void Construct();

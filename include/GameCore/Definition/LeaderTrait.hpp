@@ -14,9 +14,7 @@ public:
     // Linux XP2 RVA 0x22e32a0
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x22016b0
     void SetLeaderType(const char * leaderType);
-    // XP2 declaration 0x22016d0
     void SetTraitType(const char * traitType);
     LeaderTrait();
     virtual ~LeaderTrait();

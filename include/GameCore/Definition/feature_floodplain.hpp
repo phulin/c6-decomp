@@ -4,9 +4,14 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Feature_Floodplain : public IProperties {
 public:
+    std::string m_FeatureType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -20,7 +25,6 @@ public:
     // Linux XP2 RVA 0x22cbc40
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_FeatureTypeHash; }
 
-    // XP2 declaration 0x21f9350
     void SetFeatureType(const char * featureType);
     // XP2 declaration 0x2234af0
     static void Construct();
@@ -29,7 +33,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231bf60
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231bf90
     const char * GetTypeName() const;
 };
 }

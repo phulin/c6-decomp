@@ -16,11 +16,8 @@ public:
     // Linux XP2 RVA 0x2312570
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x20dfbf0
     const char * GetModifierId() const;
-    // XP2 declaration 0x221c420
     void SetModifierId(const char * modifierId);
-    // XP2 declaration 0x221c440
     void SetUnitAbilityType(const char * unitAbilityType);
     UnitAbilityModifier();
     virtual ~UnitAbilityModifier();

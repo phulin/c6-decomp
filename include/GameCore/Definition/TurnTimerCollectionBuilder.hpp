@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class TurnTimerCollectionBuilder {
 public:
-    // XP2 declaration 0x221ad20
     static GameCore::Definition::TurnTimer * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

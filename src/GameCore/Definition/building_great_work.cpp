@@ -1,81 +1,23 @@
 #include "GameCore/Definition/building_great_work.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ede30
-void Building_GreatWork::SetBuildingType(const char * buildingType) {
-    /* XP2 assembly
-    0x21ede30: add    rdi,0x30
-    0x21ede34: test   rsi,rsi
-    0x21ede37: je     21ede3e
-    0x21ede39: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ede3e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ede30);
+// Linux XP2 RVA 0x21ede30
+void Building_GreatWork::SetBuildingType(const char* buildingType) {
+    m_BuildingType = buildingType ? buildingType : "";
 }
 
-// XP2 pending 0x21ede50
-void Building_GreatWork::SetGreatWorkSlotType(const char * greatWorkSlotType) {
-    /* XP2 assembly
-    0x21ede50: push   r14
-    0x21ede52: push   rbx
-    0x21ede53: push   rax
-    0x21ede54: mov    rbx,rsi
-    0x21ede57: mov    r14,rdi
-    0x21ede5a: lea    rdi,[r14+0x38]
-    0x21ede5e: test   rbx,rbx
-    0x21ede61: je     21ede75
-    0x21ede63: mov    rsi,rbx
-    0x21ede66: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ede6b: mov    rdi,rbx
-    0x21ede6e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ede73: jmp    21ede7c
-    0x21ede75: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ede7a: xor    eax,eax
-    0x21ede7c: mov    DWORD PTR [r14+0x18],eax
-    0x21ede80: add    rsp,0x8
-    0x21ede84: pop    rbx
-    0x21ede85: pop    r14
-    0x21ede87: ret
-    */
-    ::xp2::unimplemented(0x21ede50);
+// Linux XP2 RVA 0x21ede50
+void Building_GreatWork::SetGreatWorkSlotType(const char* greatWorkSlotType) {
+    m_GreatWorkSlotType = greatWorkSlotType ? greatWorkSlotType : "";
+    m_GreatWorkSlotTypeHash = greatWorkSlotType ? c6::initialization::MakeHash(greatWorkSlotType) : 0;
 }
 
-// XP2 pending 0x21ede90
-void Building_GreatWork::SetThemingBonusDescription(const char * themingBonusDescription) {
-    /* XP2 assembly
-    0x21ede90: push   r14
-    0x21ede92: push   rbx
-    0x21ede93: push   rax
-    0x21ede94: mov    rbx,rdi
-    0x21ede97: test   rsi,rsi
-    0x21ede9a: je     21edec6
-    0x21ede9c: mov    r14,rsp
-    0x21ede9f: mov    rdi,r14
-    0x21edea2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21edea7: add    rbx,0x40
-    0x21edeab: mov    rdi,rbx
-    0x21edeae: mov    rsi,r14
-    0x21edeb1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21edeb6: mov    rdi,rsp
-    0x21edeb9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21edebe: add    rsp,0x8
-    0x21edec2: pop    rbx
-    0x21edec3: pop    r14
-    0x21edec5: ret
-    0x21edec6: add    rbx,0x40
-    0x21edeca: mov    rdi,rbx
-    0x21edecd: add    rsp,0x8
-    0x21eded1: pop    rbx
-    0x21eded2: pop    r14
-    0x21eded4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21eded9: mov    rbx,rax
-    0x21ededc: mov    rdi,rsp
-    0x21ededf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21edee4: mov    rdi,rbx
-    0x21edee7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21ede90);
+// Linux XP2 RVA 0x21ede90
+void Building_GreatWork::SetThemingBonusDescription(const char* themingBonusDescription) {
+    if (themingBonusDescription) m_ThemingBonusDescription = themingBonusDescription;
+    else m_ThemingBonusDescription.reset();
 }
 
 // XP2 pending 0x2227330

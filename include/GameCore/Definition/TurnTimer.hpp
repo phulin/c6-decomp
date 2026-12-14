@@ -16,19 +16,14 @@ public:
     // Linux XP2 RVA 0x230ebb0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TurnTimerTypeHash; }
 
-    // XP2 declaration 0x221aca0
     void SetDescription(const char * description);
-    // XP2 declaration 0x221acc0
     void SetName(const char * name);
-    // XP2 declaration 0x221ace0
     void SetTurnTimerType(const char * turnTimerType);
     TurnTimer();
     virtual ~TurnTimer();
     // XP2 declaration 0x231ebe0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ec10
     const char * GetTypeName() const;
-    // XP2 declaration 0x2c85530
     const char * GetName() const;
 
 private:

@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f5690
-void District_CitizenGreatPersonPoint::SetDistrictType(const char * districtType) {
-    /* XP2 assembly
-    0x21f5690: add    rdi,0x20
-    0x21f5694: test   rsi,rsi
-    0x21f5697: je     21f569e
-    0x21f5699: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f569e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f5690);
+// Linux XP2 RVA 0x21f5690
+void District_CitizenGreatPersonPoint::SetDistrictType(const char* districtType) {
+    m_DistrictType = districtType ? districtType : "";
 }
 
-// XP2 pending 0x21f56b0
-void District_CitizenGreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
-    /* XP2 assembly
-    0x21f56b0: add    rdi,0x28
-    0x21f56b4: test   rsi,rsi
-    0x21f56b7: je     21f56be
-    0x21f56b9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f56be: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f56b0);
+// Linux XP2 RVA 0x21f56b0
+void District_CitizenGreatPersonPoint::SetGreatPersonClassType(const char* greatPersonClassType) {
+    m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
 }
 
 // XP2 pending 0x2230410

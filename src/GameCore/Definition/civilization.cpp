@@ -1,142 +1,39 @@
 #include "GameCore/Definition/civilization.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ef930
-void Civilization::SetAdjective(const char * adjective) {
-    /* XP2 assembly
-    0x21ef930: add    rdi,0x20
-    0x21ef934: test   rsi,rsi
-    0x21ef937: je     21ef93e
-    0x21ef939: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ef93e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ef930);
+// Linux XP2 RVA 0x21ef930
+void Civilization::SetAdjective(const char* adjective) {
+    m_Adjective = adjective ? adjective : "";
 }
 
-// XP2 pending 0x21ef950
-void Civilization::SetCivilizationType(const char * civilizationType) {
-    /* XP2 assembly
-    0x21ef950: push   r14
-    0x21ef952: push   rbx
-    0x21ef953: push   rax
-    0x21ef954: mov    rbx,rsi
-    0x21ef957: mov    r14,rdi
-    0x21ef95a: lea    rdi,[r14+0x28]
-    0x21ef95e: test   rbx,rbx
-    0x21ef961: je     21ef975
-    0x21ef963: mov    rsi,rbx
-    0x21ef966: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ef96b: mov    rdi,rbx
-    0x21ef96e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ef973: jmp    21ef97c
-    0x21ef975: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ef97a: xor    eax,eax
-    0x21ef97c: mov    DWORD PTR [r14+0x18],eax
-    0x21ef980: add    rsp,0x8
-    0x21ef984: pop    rbx
-    0x21ef985: pop    r14
-    0x21ef987: ret
-    */
-    ::xp2::unimplemented(0x21ef950);
+// Linux XP2 RVA 0x21ef950
+void Civilization::SetCivilizationType(const char* civilizationType) {
+    m_CivilizationType = civilizationType ? civilizationType : "";
+    m_CivilizationTypeHash = civilizationType ? c6::initialization::MakeHash(civilizationType) : 0;
 }
 
-// XP2 pending 0x21ef990
-void Civilization::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21ef990: push   r14
-    0x21ef992: push   rbx
-    0x21ef993: push   rax
-    0x21ef994: mov    rbx,rdi
-    0x21ef997: test   rsi,rsi
-    0x21ef99a: je     21ef9c6
-    0x21ef99c: mov    r14,rsp
-    0x21ef99f: mov    rdi,r14
-    0x21ef9a2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ef9a7: add    rbx,0x38
-    0x21ef9ab: mov    rdi,rbx
-    0x21ef9ae: mov    rsi,r14
-    0x21ef9b1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ef9b6: mov    rdi,rsp
-    0x21ef9b9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ef9be: add    rsp,0x8
-    0x21ef9c2: pop    rbx
-    0x21ef9c3: pop    r14
-    0x21ef9c5: ret
-    0x21ef9c6: add    rbx,0x38
-    0x21ef9ca: mov    rdi,rbx
-    0x21ef9cd: add    rsp,0x8
-    0x21ef9d1: pop    rbx
-    0x21ef9d2: pop    r14
-    0x21ef9d4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ef9d9: mov    rbx,rax
-    0x21ef9dc: mov    rdi,rsp
-    0x21ef9df: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ef9e4: mov    rdi,rbx
-    0x21ef9e7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21ef990);
+// Linux XP2 RVA 0x21ef990
+void Civilization::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
-// XP2 pending 0x21ef9f0
-void Civilization::SetEthnicity(const char * ethnicity) {
-    /* XP2 assembly
-    0x21ef9f0: push   r14
-    0x21ef9f2: push   rbx
-    0x21ef9f3: push   rax
-    0x21ef9f4: mov    rbx,rdi
-    0x21ef9f7: test   rsi,rsi
-    0x21ef9fa: je     21efa26
-    0x21ef9fc: mov    r14,rsp
-    0x21ef9ff: mov    rdi,r14
-    0x21efa02: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21efa07: add    rbx,0x48
-    0x21efa0b: mov    rdi,rbx
-    0x21efa0e: mov    rsi,r14
-    0x21efa11: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21efa16: mov    rdi,rsp
-    0x21efa19: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21efa1e: add    rsp,0x8
-    0x21efa22: pop    rbx
-    0x21efa23: pop    r14
-    0x21efa25: ret
-    0x21efa26: add    rbx,0x48
-    0x21efa2a: mov    rdi,rbx
-    0x21efa2d: add    rsp,0x8
-    0x21efa31: pop    rbx
-    0x21efa32: pop    r14
-    0x21efa34: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21efa39: mov    rbx,rax
-    0x21efa3c: mov    rdi,rsp
-    0x21efa3f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21efa44: mov    rdi,rbx
-    0x21efa47: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21ef9f0);
+// Linux XP2 RVA 0x21ef9f0
+void Civilization::SetEthnicity(const char* ethnicity) {
+    if (ethnicity) m_Ethnicity = ethnicity;
+    else m_Ethnicity.reset();
 }
 
-// XP2 pending 0x21efa50
-void Civilization::SetName(const char * name) {
-    /* XP2 assembly
-    0x21efa50: add    rdi,0x58
-    0x21efa54: test   rsi,rsi
-    0x21efa57: je     21efa5e
-    0x21efa59: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21efa5e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21efa50);
+// Linux XP2 RVA 0x21efa50
+void Civilization::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x21efa70
-void Civilization::SetStartingCivilizationLevelType(const char * startingCivilizationLevelType) {
-    /* XP2 assembly
-    0x21efa70: add    rdi,0x30
-    0x21efa74: test   rsi,rsi
-    0x21efa77: je     21efa7e
-    0x21efa79: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21efa7e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21efa70);
+// Linux XP2 RVA 0x21efa70
+void Civilization::SetStartingCivilizationLevelType(const char* startingCivilizationLevelType) {
+    m_StartingCivilizationLevelType = startingCivilizationLevelType ? startingCivilizationLevelType : "";
 }
 
 // XP2 pending 0x2229950

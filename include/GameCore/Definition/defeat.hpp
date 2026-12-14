@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Defeat : public IProperties {
 public:
+    std::string m_Blurb{};
+    std::string m_Name{};
+
     std::int32_t m_DatabaseRowId{};
     std::optional<bool> m_OneMoreTurn{};
 
@@ -44,13 +50,9 @@ public:
     // Linux XP2 RVA 0x22bc020
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DefeatTypeHash; }
 
-    // XP2 declaration 0x21f1cd0
     void SetBlurb(const char * blurb);
-    // XP2 declaration 0x21f1cf0
     void SetDefeatType(const char * defeatType);
-    // XP2 declaration 0x21f1d30
     void SetName(const char * name);
-    // XP2 declaration 0x21f1d50
     void SetRequirementSetId(const char * requirementSetId);
     // XP2 declaration 0x222b5c0
     static void Construct();
@@ -59,7 +61,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231b660
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x295c8c0
     const char * GetName() const;
 };
 }

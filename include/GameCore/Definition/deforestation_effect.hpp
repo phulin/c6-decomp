@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class DeforestationEffect : public IProperties {
 public:
+    std::string m_DeforestationEffectType{};
+    std::optional<std::string> m_Name{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_DeforestationEffectTypeHash{};
@@ -35,9 +41,7 @@ public:
     // Linux XP2 RVA 0x29743e0
     [[nodiscard]] std::int32_t GetCO2PercentModifier() const { return m_CO2PercentModifier; }
 
-    // XP2 declaration 0x21f1f20
     void SetDeforestationEffectType(const char * deforestationEffectType);
-    // XP2 declaration 0x21f1f60
     void SetName(const char * name);
     // XP2 declaration 0x222b6a0
     static void Construct();
@@ -46,9 +50,7 @@ public:
     void Destruct();
     // XP2 declaration 0x231b6c0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b6f0
     const char * GetTypeName() const;
-    // XP2 declaration 0x295e7b0
     const char * GetName() const;
 };
 }

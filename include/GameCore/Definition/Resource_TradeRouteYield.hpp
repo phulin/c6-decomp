@@ -20,9 +20,7 @@ public:
     // Linux XP2 RVA 0x23205a0
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    // XP2 declaration 0x2216500
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x2216520
     void SetYieldType(const char * yieldType);
     Resource_TradeRouteYield();
     virtual ~Resource_TradeRouteYield();

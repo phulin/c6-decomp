@@ -1,144 +1,44 @@
 #include "GameCore/Definition/great_person_class.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fc200
-void GreatPersonClass::SetActionIcon(const char * actionIcon) {
-    /* XP2 assembly
-    0x21fc200: add    rdi,0x28
-    0x21fc204: test   rsi,rsi
-    0x21fc207: je     21fc20e
-    0x21fc209: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fc20e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fc200);
+// Linux XP2 RVA 0x21fc200
+void GreatPersonClass::SetActionIcon(const char* actionIcon) {
+    m_ActionIcon = actionIcon ? actionIcon : "";
 }
 
-// XP2 pending 0x21fc220
-void GreatPersonClass::SetDistrictType(const char * districtType) {
-    /* XP2 assembly
-    0x21fc220: add    rdi,0x30
-    0x21fc224: test   rsi,rsi
-    0x21fc227: je     21fc22e
-    0x21fc229: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fc22e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fc220);
+// Linux XP2 RVA 0x21fc220
+void GreatPersonClass::SetDistrictType(const char* districtType) {
+    m_DistrictType = districtType ? districtType : "";
 }
 
-// XP2 pending 0x21fc240
-void GreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
-    /* XP2 assembly
-    0x21fc240: push   r14
-    0x21fc242: push   rbx
-    0x21fc243: push   rax
-    0x21fc244: mov    rbx,rsi
-    0x21fc247: mov    r14,rdi
-    0x21fc24a: lea    rdi,[r14+0x38]
-    0x21fc24e: test   rbx,rbx
-    0x21fc251: je     21fc265
-    0x21fc253: mov    rsi,rbx
-    0x21fc256: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fc25b: mov    rdi,rbx
-    0x21fc25e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fc263: jmp    21fc26c
-    0x21fc265: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fc26a: xor    eax,eax
-    0x21fc26c: mov    DWORD PTR [r14+0x18],eax
-    0x21fc270: add    rsp,0x8
-    0x21fc274: pop    rbx
-    0x21fc275: pop    r14
-    0x21fc277: ret
-    */
-    ::xp2::unimplemented(0x21fc240);
+// Linux XP2 RVA 0x21fc240
+void GreatPersonClass::SetGreatPersonClassType(const char* greatPersonClassType) {
+    m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
+    m_GreatPersonClassTypeHash = greatPersonClassType ? c6::initialization::MakeHash(greatPersonClassType) : 0;
 }
 
-// XP2 pending 0x21fc280
-void GreatPersonClass::SetIconString(const char * iconString) {
-    /* XP2 assembly
-    0x21fc280: add    rdi,0x40
-    0x21fc284: test   rsi,rsi
-    0x21fc287: je     21fc28e
-    0x21fc289: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fc28e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fc280);
+// Linux XP2 RVA 0x21fc280
+void GreatPersonClass::SetIconString(const char* iconString) {
+    m_IconString = iconString ? iconString : "";
 }
 
-// XP2 pending 0x21fc2a0
-void GreatPersonClass::SetName(const char * name) {
-    /* XP2 assembly
-    0x21fc2a0: add    rdi,0x48
-    0x21fc2a4: test   rsi,rsi
-    0x21fc2a7: je     21fc2ae
-    0x21fc2a9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fc2ae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fc2a0);
+// Linux XP2 RVA 0x21fc2a0
+void GreatPersonClass::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x21fc2c0
-void GreatPersonClass::SetPseudoYieldType(const char * pseudoYieldType) {
-    /* XP2 assembly
-    0x21fc2c0: push   r14
-    0x21fc2c2: push   rbx
-    0x21fc2c3: push   rax
-    0x21fc2c4: mov    rbx,rdi
-    0x21fc2c7: test   rsi,rsi
-    0x21fc2ca: je     21fc2f6
-    0x21fc2cc: mov    r14,rsp
-    0x21fc2cf: mov    rdi,r14
-    0x21fc2d2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fc2d7: add    rbx,0x58
-    0x21fc2db: mov    rdi,rbx
-    0x21fc2de: mov    rsi,r14
-    0x21fc2e1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fc2e6: mov    rdi,rsp
-    0x21fc2e9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fc2ee: add    rsp,0x8
-    0x21fc2f2: pop    rbx
-    0x21fc2f3: pop    r14
-    0x21fc2f5: ret
-    0x21fc2f6: add    rbx,0x58
-    0x21fc2fa: mov    rdi,rbx
-    0x21fc2fd: add    rsp,0x8
-    0x21fc301: pop    rbx
-    0x21fc302: pop    r14
-    0x21fc304: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fc309: mov    rbx,rax
-    0x21fc30c: mov    rdi,rsp
-    0x21fc30f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fc314: mov    rdi,rbx
-    0x21fc317: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21fc2c0);
+// Linux XP2 RVA 0x21fc2c0
+void GreatPersonClass::SetPseudoYieldType(const char* pseudoYieldType) {
+    if (pseudoYieldType) m_PseudoYieldType = pseudoYieldType;
+    else m_PseudoYieldType.reset();
 }
 
-// XP2 pending 0x21fc320
-void GreatPersonClass::SetUnitType(const char * unitType) {
-    /* XP2 assembly
-    0x21fc320: push   r14
-    0x21fc322: push   rbx
-    0x21fc323: push   rax
-    0x21fc324: mov    rbx,rsi
-    0x21fc327: mov    r14,rdi
-    0x21fc32a: lea    rdi,[r14+0x50]
-    0x21fc32e: test   rbx,rbx
-    0x21fc331: je     21fc345
-    0x21fc333: mov    rsi,rbx
-    0x21fc336: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fc33b: mov    rdi,rbx
-    0x21fc33e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fc343: jmp    21fc34c
-    0x21fc345: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fc34a: xor    eax,eax
-    0x21fc34c: mov    DWORD PTR [r14+0x1c],eax
-    0x21fc350: add    rsp,0x8
-    0x21fc354: pop    rbx
-    0x21fc355: pop    r14
-    0x21fc357: ret
-    */
-    ::xp2::unimplemented(0x21fc320);
+// Linux XP2 RVA 0x21fc320
+void GreatPersonClass::SetUnitType(const char* unitType) {
+    m_UnitType = unitType ? unitType : "";
+    m_UnitTypeHash = unitType ? c6::initialization::MakeHash(unitType) : 0;
 }
 
 // XP2 pending 0x22376a0
@@ -283,13 +183,9 @@ void GreatPersonClass::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c6d0);
 }
 
-// XP2 pending 0x2c970d0
-const char * GreatPersonClass::GetIconString() const {
-    /* XP2 assembly
-    0x2c970d0: add    rdi,0x40
-    0x2c970d4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2c970d0);
+// Linux XP2 RVA 0x2c970d0
+const char* GreatPersonClass::GetIconString() const {
+    return m_IconString.c_str();
 }
 
 } // namespace GameCore::Definition

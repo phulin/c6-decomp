@@ -5,11 +5,18 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Agenda : public IProperties {
     std::int32_t m_DatabaseRowId{};
 
 public:
+    std::string m_Description{};
+    std::string m_Name{};
+    std::optional<std::string> m_OperationList{};
+
     TraitReferenceCollection m_TraitCollection{};
 
     // Linux XP2 RVA 0x22a6e30
@@ -47,15 +54,10 @@ public:
 
 public:
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x214f8a0
     const char * GetOperationList() const;
-    // XP2 declaration 0x21e7f80
     void SetAgendaType(const char * agendaType);
-    // XP2 declaration 0x21e7fc0
     void SetDescription(const char * description);
-    // XP2 declaration 0x21e7fe0
     void SetName(const char * name);
-    // XP2 declaration 0x21e8000
     void SetOperationList(const char * operationList);
     // XP2 declaration 0x2220790
     static void Construct();
@@ -66,9 +68,7 @@ public:
     void SetFirstExclusions(GameCore::Definition::AgendaReferenceCollection && firstExclusions);
     // XP2 declaration 0x231a990
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231a9c0
     const char * GetTypeName() const;
-    // XP2 declaration 0x26ae8e0
     const char * GetName() const;
 };
 }

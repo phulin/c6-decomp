@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2203620
-void MutuallyExclusiveDistrict::SetDistrict(const char * district) {
-    /* XP2 assembly
-    0x2203620: add    rdi,0x18
-    0x2203624: test   rsi,rsi
-    0x2203627: je     220362e
-    0x2203629: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220362e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2203620);
+// Linux XP2 RVA 0x2203620
+void MutuallyExclusiveDistrict::SetDistrict(const char* district) {
+    m_District = district ? district : "";
 }
 
-// XP2 pending 0x2203640
-void MutuallyExclusiveDistrict::SetMutuallyExclusiveDistrict(const char * mutuallyExclusiveDistrict) {
-    /* XP2 assembly
-    0x2203640: add    rdi,0x20
-    0x2203644: test   rsi,rsi
-    0x2203647: je     220364e
-    0x2203649: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220364e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2203640);
+// Linux XP2 RVA 0x2203640
+void MutuallyExclusiveDistrict::SetMutuallyExclusiveDistrict(const char* mutuallyExclusiveDistrict) {
+    m_MutuallyExclusiveDistrict = mutuallyExclusiveDistrict ? mutuallyExclusiveDistrict : "";
 }
 
 // XP2 pending 0x223f760

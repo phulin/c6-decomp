@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2204660
-void NamedVolcanoCivilization::SetCivilizationType(const char * civilizationType) {
-    /* XP2 assembly
-    0x2204660: add    rdi,0x18
-    0x2204664: test   rsi,rsi
-    0x2204667: je     220466e
-    0x2204669: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220466e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2204660);
+// Linux XP2 RVA 0x2204660
+void NamedVolcanoCivilization::SetCivilizationType(const char* civilizationType) {
+    m_CivilizationType = civilizationType ? civilizationType : "";
 }
 
-// XP2 pending 0x2204680
-void NamedVolcanoCivilization::SetNamedVolcanoType(const char * namedVolcanoType) {
-    /* XP2 assembly
-    0x2204680: add    rdi,0x20
-    0x2204684: test   rsi,rsi
-    0x2204687: je     220468e
-    0x2204689: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220468e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2204680);
+// Linux XP2 RVA 0x2204680
+void NamedVolcanoCivilization::SetNamedVolcanoType(const char* namedVolcanoType) {
+    m_NamedVolcanoType = namedVolcanoType ? namedVolcanoType : "";
 }
 
 // XP2 pending 0x2240e40

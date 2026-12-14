@@ -4,9 +4,14 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class PseudoYield : public IProperties {
 public:
+    std::string m_PseudoYieldType{};
+
     std::int32_t m_DatabaseRowId{};
     float m_DefaultValue{};
 
@@ -29,7 +34,6 @@ public:
     // Linux XP2 RVA 0x1ff8340
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_PseudoYieldTypeHash; }
 
-    // XP2 declaration 0x22078c0
     void SetPseudoYieldType(const char * pseudoYieldType);
     // XP2 declaration 0x22441b0
     static void Construct();
@@ -38,7 +42,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231d7e0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d810
     const char * GetTypeName() const;
 };
 }

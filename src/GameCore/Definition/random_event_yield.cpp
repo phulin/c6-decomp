@@ -1,86 +1,24 @@
 #include "GameCore/Definition/random_event_yield.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2209c80
-void RandomEvent_Yield::SetFeatureType(const char * featureType) {
-    /* XP2 assembly
-    0x2209c80: push   r14
-    0x2209c82: push   rbx
-    0x2209c83: push   rax
-    0x2209c84: mov    rbx,rsi
-    0x2209c87: mov    r14,rdi
-    0x2209c8a: lea    rdi,[r14+0x38]
-    0x2209c8e: test   rbx,rbx
-    0x2209c91: je     2209ca5
-    0x2209c93: mov    rsi,rbx
-    0x2209c96: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2209c9b: mov    rdi,rbx
-    0x2209c9e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2209ca3: jmp    2209cac
-    0x2209ca5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2209caa: xor    eax,eax
-    0x2209cac: mov    DWORD PTR [r14+0x18],eax
-    0x2209cb0: add    rsp,0x8
-    0x2209cb4: pop    rbx
-    0x2209cb5: pop    r14
-    0x2209cb7: ret
-    */
-    ::xp2::unimplemented(0x2209c80);
+// Linux XP2 RVA 0x2209c80
+void RandomEvent_Yield::SetFeatureType(const char* featureType) {
+    m_FeatureType = featureType ? featureType : "";
+    m_FeatureTypeHash = featureType ? c6::initialization::MakeHash(featureType) : 0;
 }
 
-// XP2 pending 0x2209cc0
-void RandomEvent_Yield::SetRandomEventType(const char * randomEventType) {
-    /* XP2 assembly
-    0x2209cc0: push   r14
-    0x2209cc2: push   rbx
-    0x2209cc3: push   rax
-    0x2209cc4: mov    rbx,rsi
-    0x2209cc7: mov    r14,rdi
-    0x2209cca: lea    rdi,[r14+0x40]
-    0x2209cce: test   rbx,rbx
-    0x2209cd1: je     2209ce5
-    0x2209cd3: mov    rsi,rbx
-    0x2209cd6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2209cdb: mov    rdi,rbx
-    0x2209cde: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2209ce3: jmp    2209cec
-    0x2209ce5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2209cea: xor    eax,eax
-    0x2209cec: mov    DWORD PTR [r14+0x1c],eax
-    0x2209cf0: add    rsp,0x8
-    0x2209cf4: pop    rbx
-    0x2209cf5: pop    r14
-    0x2209cf7: ret
-    */
-    ::xp2::unimplemented(0x2209cc0);
+// Linux XP2 RVA 0x2209cc0
+void RandomEvent_Yield::SetRandomEventType(const char* randomEventType) {
+    m_RandomEventType = randomEventType ? randomEventType : "";
+    m_RandomEventTypeHash = randomEventType ? c6::initialization::MakeHash(randomEventType) : 0;
 }
 
-// XP2 pending 0x2209d00
-void RandomEvent_Yield::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x2209d00: push   r14
-    0x2209d02: push   rbx
-    0x2209d03: push   rax
-    0x2209d04: mov    rbx,rsi
-    0x2209d07: mov    r14,rdi
-    0x2209d0a: lea    rdi,[r14+0x48]
-    0x2209d0e: test   rbx,rbx
-    0x2209d11: je     2209d25
-    0x2209d13: mov    rsi,rbx
-    0x2209d16: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2209d1b: mov    rdi,rbx
-    0x2209d1e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2209d23: jmp    2209d2c
-    0x2209d25: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2209d2a: xor    eax,eax
-    0x2209d2c: mov    DWORD PTR [r14+0x20],eax
-    0x2209d30: add    rsp,0x8
-    0x2209d34: pop    rbx
-    0x2209d35: pop    r14
-    0x2209d37: ret
-    */
-    ::xp2::unimplemented(0x2209d00);
+// Linux XP2 RVA 0x2209d00
+void RandomEvent_Yield::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
+    m_YieldTypeHash = yieldType ? c6::initialization::MakeHash(yieldType) : 0;
 }
 
 // XP2 pending 0x2246190

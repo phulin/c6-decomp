@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class BuildingCondition : public IProperties {
 public:
+    std::string m_BuildingType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Building* m_BuildingReference{};
@@ -35,7 +40,6 @@ public:
     // Linux XP2 RVA 0x2a5d240
     [[nodiscard]] std::uint32_t GetBuildingTypeHash() const { return m_BuildingTypeHash; }
 
-    // XP2 declaration 0x21ed6f0
     void SetBuildingType(const char * buildingType);
     // XP2 declaration 0x2226870
     static void Construct();
@@ -44,7 +48,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231b120
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b150
     const char * GetTypeName() const;
 };
 }

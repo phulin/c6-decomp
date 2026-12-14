@@ -5,9 +5,17 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class EmergencyAlliance_XP2 : public IProperties {
 public:
+    std::optional<std::string> m_EmergencyType{};
+    std::optional<std::string> m_UIBackgroundPrefix{};
+    std::optional<std::string> m_UIType{};
+    std::uint32_t m_UITypeHash{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     bool m_NoTarget{};
@@ -51,11 +59,8 @@ public:
     // Linux XP2 RVA 0x2053d00
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EmergencyTypeHash; }
 
-    // XP2 declaration 0x21f6270
     void SetEmergencyType(const char * emergencyType);
-    // XP2 declaration 0x21f62f0
     void SetUIBackgroundPrefix(const char * uIBackgroundPrefix);
-    // XP2 declaration 0x21f6350
     void SetUIType(const char * uIType);
     // XP2 declaration 0x2231550
     static void Construct();
@@ -64,7 +69,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231bbc0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231bbf0
     const char * GetTypeName() const;
 };
 }

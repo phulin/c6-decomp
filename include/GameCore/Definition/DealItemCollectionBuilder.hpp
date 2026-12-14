@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class DealItemCollectionBuilder {
 public:
-    // XP2 declaration 0x21f1bd0
     static GameCore::Definition::DealItem * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

@@ -1,73 +1,19 @@
 #include "GameCore/Definition/great_work_mode.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fdf80
-void GreatWork_MODE::SetGreatWorkType(const char * greatWorkType) {
-    /* XP2 assembly
-    0x21fdf80: push   r14
-    0x21fdf82: push   rbx
-    0x21fdf83: push   rax
-    0x21fdf84: mov    rbx,rsi
-    0x21fdf87: mov    r14,rdi
-    0x21fdf8a: lea    rdi,[r14+0x20]
-    0x21fdf8e: test   rbx,rbx
-    0x21fdf91: je     21fdfa5
-    0x21fdf93: mov    rsi,rbx
-    0x21fdf96: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fdf9b: mov    rdi,rbx
-    0x21fdf9e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fdfa3: jmp    21fdfac
-    0x21fdfa5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fdfaa: xor    eax,eax
-    0x21fdfac: mov    DWORD PTR [r14+0x18],eax
-    0x21fdfb0: add    rsp,0x8
-    0x21fdfb4: pop    rbx
-    0x21fdfb5: pop    r14
-    0x21fdfb7: ret
-    */
-    ::xp2::unimplemented(0x21fdf80);
+// Linux XP2 RVA 0x21fdf80
+void GreatWork_MODE::SetGreatWorkType(const char* greatWorkType) {
+    m_GreatWorkType = greatWorkType ? greatWorkType : "";
+    m_GreatWorkTypeHash = greatWorkType ? c6::initialization::MakeHash(greatWorkType) : 0;
 }
 
-// XP2 pending 0x21fdfc0
-void GreatWork_MODE::SetRequiredGovernor(const char * requiredGovernor) {
-    /* XP2 assembly
-    0x21fdfc0: push   r15
-    0x21fdfc2: push   r14
-    0x21fdfc4: push   rbx
-    0x21fdfc5: sub    rsp,0x10
-    0x21fdfc9: mov    rbx,rsi
-    0x21fdfcc: mov    r14,rdi
-    0x21fdfcf: test   rbx,rbx
-    0x21fdfd2: je     21fe004
-    0x21fdfd4: lea    r15,[rsp+0x8]
-    0x21fdfd9: mov    rdi,r15
-    0x21fdfdc: mov    rsi,rbx
-    0x21fdfdf: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fdfe4: lea    rdi,[r14+0x28]
-    0x21fdfe8: mov    rsi,r15
-    0x21fdfeb: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fdff0: lea    rdi,[rsp+0x8]
-    0x21fdff5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fdffa: mov    rdi,rbx
-    0x21fdffd: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fe002: jmp    21fe00f
-    0x21fe004: lea    rdi,[r14+0x28]
-    0x21fe008: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fe00d: xor    eax,eax
-    0x21fe00f: mov    DWORD PTR [r14+0x1c],eax
-    0x21fe013: add    rsp,0x10
-    0x21fe017: pop    rbx
-    0x21fe018: pop    r14
-    0x21fe01a: pop    r15
-    0x21fe01c: ret
-    0x21fe01d: mov    rbx,rax
-    0x21fe020: lea    rdi,[rsp+0x8]
-    0x21fe025: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fe02a: mov    rdi,rbx
-    0x21fe02d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21fdfc0);
+// Linux XP2 RVA 0x21fdfc0
+void GreatWork_MODE::SetRequiredGovernor(const char* requiredGovernor) {
+    if (requiredGovernor) m_RequiredGovernor = requiredGovernor;
+    else m_RequiredGovernor.reset();
+    m_RequiredGovernorHash = requiredGovernor ? c6::initialization::MakeHash(requiredGovernor) : 0;
 }
 
 // XP2 pending 0x2239360
@@ -151,13 +97,9 @@ void GreatWork_MODE::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c800);
 }
 
-// XP2 pending 0x231c830
-const char * GreatWork_MODE::GetTypeName() const {
-    /* XP2 assembly
-    0x231c830: add    rdi,0x20
-    0x231c834: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c830);
+// Linux XP2 RVA 0x231c830
+const char* GreatWork_MODE::GetTypeName() const {
+    return m_GreatWorkType.c_str();
 }
 
 } // namespace GameCore::Definition

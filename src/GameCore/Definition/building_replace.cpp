@@ -1,44 +1,17 @@
 #include "GameCore/Definition/building_replace.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ed920
-void BuildingReplace::SetCivUniqueBuildingType(const char * civUniqueBuildingType) {
-    /* XP2 assembly
-    0x21ed920: push   r14
-    0x21ed922: push   rbx
-    0x21ed923: push   rax
-    0x21ed924: mov    rbx,rsi
-    0x21ed927: mov    r14,rdi
-    0x21ed92a: lea    rdi,[r14+0x20]
-    0x21ed92e: test   rbx,rbx
-    0x21ed931: je     21ed945
-    0x21ed933: mov    rsi,rbx
-    0x21ed936: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ed93b: mov    rdi,rbx
-    0x21ed93e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ed943: jmp    21ed94c
-    0x21ed945: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ed94a: xor    eax,eax
-    0x21ed94c: mov    DWORD PTR [r14+0x18],eax
-    0x21ed950: add    rsp,0x8
-    0x21ed954: pop    rbx
-    0x21ed955: pop    r14
-    0x21ed957: ret
-    */
-    ::xp2::unimplemented(0x21ed920);
+// Linux XP2 RVA 0x21ed920
+void BuildingReplace::SetCivUniqueBuildingType(const char* civUniqueBuildingType) {
+    m_CivUniqueBuildingType = civUniqueBuildingType ? civUniqueBuildingType : "";
+    m_CivUniqueBuildingTypeHash = civUniqueBuildingType ? c6::initialization::MakeHash(civUniqueBuildingType) : 0;
 }
 
-// XP2 pending 0x21ed960
-void BuildingReplace::SetReplacesBuildingType(const char * replacesBuildingType) {
-    /* XP2 assembly
-    0x21ed960: add    rdi,0x28
-    0x21ed964: test   rsi,rsi
-    0x21ed967: je     21ed96e
-    0x21ed969: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ed96e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ed960);
+// Linux XP2 RVA 0x21ed960
+void BuildingReplace::SetReplacesBuildingType(const char* replacesBuildingType) {
+    m_ReplacesBuildingType = replacesBuildingType ? replacesBuildingType : "";
 }
 
 // XP2 pending 0x2226c40

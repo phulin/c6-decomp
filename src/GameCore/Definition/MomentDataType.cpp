@@ -1,32 +1,12 @@
 #include "GameCore/Definition/MomentDataType.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2203030
-void MomentDataType::SetMomentDataType(const char * momentDataType) {
-    /* XP2 assembly
-    0x2203030: push   r14
-    0x2203032: push   rbx
-    0x2203033: push   rax
-    0x2203034: mov    rbx,rsi
-    0x2203037: mov    r14,rdi
-    0x220303a: lea    rdi,[r14+0x28]
-    0x220303e: test   rbx,rbx
-    0x2203041: je     2203055
-    0x2203043: mov    rsi,rbx
-    0x2203046: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220304b: mov    rdi,rbx
-    0x220304e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2203053: jmp    220305c
-    0x2203055: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x220305a: xor    eax,eax
-    0x220305c: mov    DWORD PTR [r14+0x18],eax
-    0x2203060: add    rsp,0x8
-    0x2203064: pop    rbx
-    0x2203065: pop    r14
-    0x2203067: ret
-    */
-    xp2::unimplemented(0x2203030);
+// Linux XP2 RVA 0x2203030
+void MomentDataType::SetMomentDataType(const char* momentDataType) {
+    m_MomentDataType = momentDataType ? momentDataType : "";
+    m_MomentDataTypeHash = momentDataType ? c6::initialization::MakeHash(momentDataType) : 0;
 }
 
 // Linux XP2 RVA 0x223f320
@@ -56,13 +36,9 @@ void MomentDataType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     xp2::unimplemented(0x231cfa0);
 }
 
-// XP2 pending 0x231cfd0
-const char * MomentDataType::GetTypeName() const {
-    /* XP2 assembly
-    0x231cfd0: add    rdi,0x28
-    0x231cfd4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231cfd0);
+// Linux XP2 RVA 0x231cfd0
+const char* MomentDataType::GetTypeName() const {
+    return m_MomentDataType.c_str();
 }
 
 } // namespace GameCore::Definition

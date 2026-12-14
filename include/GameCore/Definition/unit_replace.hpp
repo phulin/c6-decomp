@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class UnitReplace : public IProperties {
 public:
+    std::string m_CivUniqueUnitType{};
+    std::string m_ReplacesUnitType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_CivUniqueUnitTypeHash{};
@@ -33,9 +39,7 @@ public:
     // Linux XP2 RVA 0x26aeb80
     [[nodiscard]] const Unit* GetReplacementUnitReference() const { return m_ReplacementUnitReference; }
 
-    // XP2 declaration 0x221de70
     void SetCivUniqueUnitType(const char * civUniqueUnitType);
-    // XP2 declaration 0x221deb0
     void SetReplacesUnitType(const char * replacesUnitType);
     // XP2 declaration 0x2276a30
     static void Construct();
@@ -44,7 +48,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231f1a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231f1d0
     const char * GetTypeName() const;
 };
 }

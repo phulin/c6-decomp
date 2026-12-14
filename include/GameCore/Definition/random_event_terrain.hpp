@@ -4,9 +4,16 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class RandomEvent_Terrain : public IProperties {
 public:
+    std::string m_RandomEventType{};
+    std::uint32_t m_RandomEventTypeHash{};
+    std::string m_TerrainType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -22,9 +29,7 @@ public:
     // Linux XP2 RVA 0x2974990
     [[nodiscard]] std::uint32_t GetTerrainTypeHash() const { return m_TerrainTypeHash; }
 
-    // XP2 declaration 0x2209b40
     void SetRandomEventType(const char * randomEventType);
-    // XP2 declaration 0x2209b80
     void SetTerrainType(const char * terrainType);
     // XP2 declaration 0x2246120
     static void Construct();

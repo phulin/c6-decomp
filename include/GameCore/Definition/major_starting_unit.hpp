@@ -5,9 +5,17 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class MajorStartingUnit : public IProperties {
 public:
+    std::string m_District{};
+    std::string m_Era{};
+    std::optional<std::string> m_MinDifficulty{};
+    std::string m_Unit{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Era* m_EraReference{};
@@ -63,13 +71,9 @@ public:
     // Linux XP2 RVA 0x2b2c330
     [[nodiscard]] std::int32_t GetQuantity() const { return m_Quantity; }
 
-    // XP2 declaration 0x2201b90
     void SetDistrict(const char * district);
-    // XP2 declaration 0x2201bd0
     void SetEra(const char * era);
-    // XP2 declaration 0x2201bf0
     void SetMinDifficulty(const char * minDifficulty);
-    // XP2 declaration 0x2201c50
     void SetUnit(const char * unit);
     // XP2 declaration 0x223e210
     static void Construct();

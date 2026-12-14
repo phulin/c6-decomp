@@ -1,32 +1,12 @@
 #include "GameCore/Definition/governor_xp2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fc100
-void Governor_XP2::SetGovernorType(const char * governorType) {
-    /* XP2 assembly
-    0x21fc100: push   r14
-    0x21fc102: push   rbx
-    0x21fc103: push   rax
-    0x21fc104: mov    rbx,rsi
-    0x21fc107: mov    r14,rdi
-    0x21fc10a: lea    rdi,[r14+0x20]
-    0x21fc10e: test   rbx,rbx
-    0x21fc111: je     21fc125
-    0x21fc113: mov    rsi,rbx
-    0x21fc116: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fc11b: mov    rdi,rbx
-    0x21fc11e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fc123: jmp    21fc12c
-    0x21fc125: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fc12a: xor    eax,eax
-    0x21fc12c: mov    DWORD PTR [r14+0x18],eax
-    0x21fc130: add    rsp,0x8
-    0x21fc134: pop    rbx
-    0x21fc135: pop    r14
-    0x21fc137: ret
-    */
-    ::xp2::unimplemented(0x21fc100);
+// Linux XP2 RVA 0x21fc100
+void Governor_XP2::SetGovernorType(const char* governorType) {
+    m_GovernorType = governorType ? governorType : "";
+    m_GovernorTypeHash = governorType ? c6::initialization::MakeHash(governorType) : 0;
 }
 
 // XP2 pending 0x2237640
@@ -101,13 +81,9 @@ void Governor_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c500);
 }
 
-// XP2 pending 0x231c530
-const char * Governor_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231c530: add    rdi,0x20
-    0x231c534: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c530);
+// Linux XP2 RVA 0x231c530
+const char* Governor_XP2::GetTypeName() const {
+    return m_GovernorType.c_str();
 }
 
 } // namespace GameCore::Definition

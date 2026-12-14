@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Leader : public IProperties {
 public:
+    std::optional<std::string> m_InheritFrom{};
+    std::optional<std::string> m_OperationList{};
+
     std::int32_t m_DatabaseRowId{};
     std::int32_t m_SameSexPercentage{};
     std::int32_t m_SceneLayers{};
@@ -76,17 +82,11 @@ public:
     // Linux XP2 RVA 0x22e2790
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_LeaderTypeHash; }
 
-    // XP2 declaration 0x214f660
     const char * GetOperationList() const;
-    // XP2 declaration 0x2201350
     void SetInheritFrom(const char * inheritFrom);
-    // XP2 declaration 0x22013b0
     void SetLeaderType(const char * leaderType);
-    // XP2 declaration 0x22013f0
     void SetName(const char * name);
-    // XP2 declaration 0x2201410
     void SetOperationList(const char * operationList);
-    // XP2 declaration 0x2201470
     void SetSex(const char * sex);
     // XP2 declaration 0x223d960
     static void Construct();

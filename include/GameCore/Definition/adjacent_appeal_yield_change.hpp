@@ -5,9 +5,17 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Adjacent_AppealYieldChange : public IProperties {
 public:
+    std::string m_BuildingType{};
+    std::string m_Description{};
+    std::string m_DistrictType{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -50,13 +58,9 @@ public:
     // Linux XP2 RVA 0x2bf6b60
     [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
 
-    // XP2 declaration 0x21e7d50
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x21e7d90
     void SetDescription(const char * description);
-    // XP2 declaration 0x21e7db0
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x21e7dd0
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x22205b0
     static void Construct();

@@ -1,32 +1,12 @@
 #include "GameCore/Definition/StartBiasRiver.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2217e80
-void StartBiasRiver::SetCivilizationType(const char * civilizationType) {
-    /* XP2 assembly
-    0x2217e80: push   r14
-    0x2217e82: push   rbx
-    0x2217e83: push   rax
-    0x2217e84: mov    rbx,rsi
-    0x2217e87: mov    r14,rdi
-    0x2217e8a: lea    rdi,[r14+0x20]
-    0x2217e8e: test   rbx,rbx
-    0x2217e91: je     2217ea5
-    0x2217e93: mov    rsi,rbx
-    0x2217e96: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2217e9b: mov    rdi,rbx
-    0x2217e9e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2217ea3: jmp    2217eac
-    0x2217ea5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2217eaa: xor    eax,eax
-    0x2217eac: mov    DWORD PTR [r14+0x18],eax
-    0x2217eb0: add    rsp,0x8
-    0x2217eb4: pop    rbx
-    0x2217eb5: pop    r14
-    0x2217eb7: ret
-    */
-    xp2::unimplemented(0x2217e80);
+// Linux XP2 RVA 0x2217e80
+void StartBiasRiver::SetCivilizationType(const char* civilizationType) {
+    m_CivilizationType = civilizationType ? civilizationType : "";
+    m_CivilizationTypeHash = civilizationType ? c6::initialization::MakeHash(civilizationType) : 0;
 }
 
 // Linux XP2 RVA 0x226ea10
@@ -56,13 +36,9 @@ void StartBiasRiver::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     xp2::unimplemented(0x231e4b0);
 }
 
-// XP2 pending 0x231e4e0
-const char * StartBiasRiver::GetTypeName() const {
-    /* XP2 assembly
-    0x231e4e0: add    rdi,0x20
-    0x231e4e4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231e4e0);
+// Linux XP2 RVA 0x231e4e0
+const char* StartBiasRiver::GetTypeName() const {
+    return m_CivilizationType.c_str();
 }
 
 } // namespace GameCore::Definition

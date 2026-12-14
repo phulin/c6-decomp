@@ -49,19 +49,12 @@ public:
     // Linux XP2 RVA 0x228ca30
     void SetTransitionStateReference(const DiplomaticState* transitionStateReference) { m_TransitionStateReference = transitionStateReference; }
 
-    // XP2 declaration 0x2096a90
     const char * GetTransitionState() const;
-    // XP2 declaration 0x2096b50
     const char * GetAllowTransitionCheck() const;
-    // XP2 declaration 0x2096b90
     const char * GetOnTransitionAction() const;
-    // XP2 declaration 0x21f37b0
     void SetAllowTransitionCheck(const char * allowTransitionCheck);
-    // XP2 declaration 0x21f3830
     void SetBaseState(const char * baseState);
-    // XP2 declaration 0x21f3850
     void SetOnTransitionAction(const char * onTransitionAction);
-    // XP2 declaration 0x21f38d0
     void SetTransitionState(const char * transitionState);
     DiplomaticStateTransition();
     virtual ~DiplomaticStateTransition();

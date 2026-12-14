@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22041c0
-void NamedRiverCivilization::SetCivilizationType(const char * civilizationType) {
-    /* XP2 assembly
-    0x22041c0: add    rdi,0x18
-    0x22041c4: test   rsi,rsi
-    0x22041c7: je     22041ce
-    0x22041c9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22041ce: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22041c0);
+// Linux XP2 RVA 0x22041c0
+void NamedRiverCivilization::SetCivilizationType(const char* civilizationType) {
+    m_CivilizationType = civilizationType ? civilizationType : "";
 }
 
-// XP2 pending 0x22041e0
-void NamedRiverCivilization::SetNamedRiverType(const char * namedRiverType) {
-    /* XP2 assembly
-    0x22041e0: add    rdi,0x20
-    0x22041e4: test   rsi,rsi
-    0x22041e7: je     22041ee
-    0x22041e9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22041ee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22041e0);
+// Linux XP2 RVA 0x22041e0
+void NamedRiverCivilization::SetNamedRiverType(const char* namedRiverType) {
+    m_NamedRiverType = namedRiverType ? namedRiverType : "";
 }
 
 // XP2 pending 0x2240800

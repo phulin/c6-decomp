@@ -5,9 +5,17 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Era : public IProperties {
 public:
+    std::optional<std::string> m_Description{};
+    std::optional<std::string> m_EraCivicBackgroundTexture{};
+    std::optional<std::string> m_EraTechBackgroundTexture{};
+    std::optional<std::string> m_WarmongerLevelDescription{};
+
     std::int32_t m_DatabaseRowId{};
     std::int32_t m_EraCivicBackgroundTextureOffsetX{};
     std::int32_t m_EraTechBackgroundTextureOffsetX{};
@@ -112,19 +120,12 @@ public:
     // Linux XP2 RVA 0x28e1270
     [[nodiscard]] std::int32_t GetWarmongerPoints() const { return m_WarmongerPoints; }
 
-    // XP2 declaration 0x21e3c50
     const char * GetEraType() const;
-    // XP2 declaration 0x21f7a10
     void SetDescription(const char * description);
-    // XP2 declaration 0x21f7a70
     void SetEraCivicBackgroundTexture(const char * eraCivicBackgroundTexture);
-    // XP2 declaration 0x21f7ad0
     void SetEraTechBackgroundTexture(const char * eraTechBackgroundTexture);
-    // XP2 declaration 0x21f7b30
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x21f7b70
     void SetName(const char * name);
-    // XP2 declaration 0x21f7b90
     void SetWarmongerLevelDescription(const char * warmongerLevelDescription);
     // XP2 declaration 0x22320c0
     static void Construct();
@@ -133,7 +134,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231bda0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x2bf1ea0
     const char * GetWarmongerLevelDescription() const;
 };
 }

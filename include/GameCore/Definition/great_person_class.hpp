@@ -5,9 +5,18 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GreatPersonClass : public IProperties {
 public:
+    std::string m_ActionIcon{};
+    std::string m_DistrictType{};
+    std::string m_IconString{};
+    std::optional<std::string> m_PseudoYieldType{};
+    std::string m_UnitType{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x2287690
@@ -75,19 +84,12 @@ public:
     // Linux XP2 RVA 0x2429d60
     [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
 
-    // XP2 declaration 0x21fc200
     void SetActionIcon(const char * actionIcon);
-    // XP2 declaration 0x21fc220
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x21fc240
     void SetGreatPersonClassType(const char * greatPersonClassType);
-    // XP2 declaration 0x21fc280
     void SetIconString(const char * iconString);
-    // XP2 declaration 0x21fc2a0
     void SetName(const char * name);
-    // XP2 declaration 0x21fc2c0
     void SetPseudoYieldType(const char * pseudoYieldType);
-    // XP2 declaration 0x21fc320
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x22376a0
     static void Construct();
@@ -96,7 +98,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231c6d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x2c970d0
     const char * GetIconString() const;
 };
 }

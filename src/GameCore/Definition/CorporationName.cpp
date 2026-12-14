@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f1a30
-void CorporationName::SetNameType(const char * nameType) {
-    /* XP2 assembly
-    0x21f1a30: add    rdi,0x20
-    0x21f1a34: test   rsi,rsi
-    0x21f1a37: je     21f1a3e
-    0x21f1a39: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f1a3e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x21f1a30);
+// Linux XP2 RVA 0x21f1a30
+void CorporationName::SetNameType(const char* nameType) {
+    m_NameType = nameType ? nameType : "";
 }
 
-// XP2 pending 0x21f1a50
-void CorporationName::SetTextKey(const char * textKey) {
-    /* XP2 assembly
-    0x21f1a50: add    rdi,0x28
-    0x21f1a54: test   rsi,rsi
-    0x21f1a57: je     21f1a5e
-    0x21f1a59: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f1a5e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x21f1a50);
+// Linux XP2 RVA 0x21f1a50
+void CorporationName::SetTextKey(const char* textKey) {
+    m_TextKey = textKey ? textKey : "";
 }
 
 // Linux XP2 RVA 0x222b4a0

@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fbde0
-void GovernorPromotionPrereq::SetGovernorPromotionType(const char * governorPromotionType) {
-    /* XP2 assembly
-    0x21fbde0: add    rdi,0x18
-    0x21fbde4: test   rsi,rsi
-    0x21fbde7: je     21fbdee
-    0x21fbde9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fbdee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x21fbde0);
+// Linux XP2 RVA 0x21fbde0
+void GovernorPromotionPrereq::SetGovernorPromotionType(const char* governorPromotionType) {
+    m_GovernorPromotionType = governorPromotionType ? governorPromotionType : "";
 }
 
-// XP2 pending 0x21fbe00
-void GovernorPromotionPrereq::SetPrereqGovernorPromotion(const char * prereqGovernorPromotion) {
-    /* XP2 assembly
-    0x21fbe00: add    rdi,0x20
-    0x21fbe04: test   rsi,rsi
-    0x21fbe07: je     21fbe0e
-    0x21fbe09: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fbe0e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x21fbe00);
+// Linux XP2 RVA 0x21fbe00
+void GovernorPromotionPrereq::SetPrereqGovernorPromotion(const char* prereqGovernorPromotion) {
+    m_PrereqGovernorPromotion = prereqGovernorPromotion ? prereqGovernorPromotion : "";
 }
 
 // Linux XP2 RVA 0x22372f0

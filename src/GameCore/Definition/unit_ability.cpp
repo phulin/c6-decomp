@@ -1,106 +1,24 @@
 #include "GameCore/Definition/unit_ability.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221c1a0
-void UnitAbility::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x221c1a0: push   r14
-    0x221c1a2: push   rbx
-    0x221c1a3: push   rax
-    0x221c1a4: mov    rbx,rdi
-    0x221c1a7: test   rsi,rsi
-    0x221c1aa: je     221c1d6
-    0x221c1ac: mov    r14,rsp
-    0x221c1af: mov    rdi,r14
-    0x221c1b2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221c1b7: add    rbx,0x30
-    0x221c1bb: mov    rdi,rbx
-    0x221c1be: mov    rsi,r14
-    0x221c1c1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221c1c6: mov    rdi,rsp
-    0x221c1c9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221c1ce: add    rsp,0x8
-    0x221c1d2: pop    rbx
-    0x221c1d3: pop    r14
-    0x221c1d5: ret
-    0x221c1d6: add    rbx,0x30
-    0x221c1da: mov    rdi,rbx
-    0x221c1dd: add    rsp,0x8
-    0x221c1e1: pop    rbx
-    0x221c1e2: pop    r14
-    0x221c1e4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221c1e9: mov    rbx,rax
-    0x221c1ec: mov    rdi,rsp
-    0x221c1ef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221c1f4: mov    rdi,rbx
-    0x221c1f7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221c1a0);
+// Linux XP2 RVA 0x221c1a0
+void UnitAbility::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
-// XP2 pending 0x221c200
-void UnitAbility::SetName(const char * name) {
-    /* XP2 assembly
-    0x221c200: push   r14
-    0x221c202: push   rbx
-    0x221c203: push   rax
-    0x221c204: mov    rbx,rdi
-    0x221c207: test   rsi,rsi
-    0x221c20a: je     221c236
-    0x221c20c: mov    r14,rsp
-    0x221c20f: mov    rdi,r14
-    0x221c212: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221c217: add    rbx,0x40
-    0x221c21b: mov    rdi,rbx
-    0x221c21e: mov    rsi,r14
-    0x221c221: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221c226: mov    rdi,rsp
-    0x221c229: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221c22e: add    rsp,0x8
-    0x221c232: pop    rbx
-    0x221c233: pop    r14
-    0x221c235: ret
-    0x221c236: add    rbx,0x40
-    0x221c23a: mov    rdi,rbx
-    0x221c23d: add    rsp,0x8
-    0x221c241: pop    rbx
-    0x221c242: pop    r14
-    0x221c244: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221c249: mov    rbx,rax
-    0x221c24c: mov    rdi,rsp
-    0x221c24f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221c254: mov    rdi,rbx
-    0x221c257: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221c200);
+// Linux XP2 RVA 0x221c200
+void UnitAbility::SetName(const char* name) {
+    if (name) m_Name = name;
+    else m_Name.reset();
 }
 
-// XP2 pending 0x221c260
-void UnitAbility::SetUnitAbilityType(const char * unitAbilityType) {
-    /* XP2 assembly
-    0x221c260: push   r14
-    0x221c262: push   rbx
-    0x221c263: push   rax
-    0x221c264: mov    rbx,rsi
-    0x221c267: mov    r14,rdi
-    0x221c26a: lea    rdi,[r14+0x20]
-    0x221c26e: test   rbx,rbx
-    0x221c271: je     221c285
-    0x221c273: mov    rsi,rbx
-    0x221c276: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221c27b: mov    rdi,rbx
-    0x221c27e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221c283: jmp    221c28c
-    0x221c285: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221c28a: xor    eax,eax
-    0x221c28c: mov    DWORD PTR [r14+0x18],eax
-    0x221c290: add    rsp,0x8
-    0x221c294: pop    rbx
-    0x221c295: pop    r14
-    0x221c297: ret
-    */
-    ::xp2::unimplemented(0x221c260);
+// Linux XP2 RVA 0x221c260
+void UnitAbility::SetUnitAbilityType(const char* unitAbilityType) {
+    m_UnitAbilityType = unitAbilityType ? unitAbilityType : "";
+    m_UnitAbilityTypeHash = unitAbilityType ? c6::initialization::MakeHash(unitAbilityType) : 0;
 }
 
 // XP2 pending 0x2275210
@@ -201,26 +119,9 @@ void UnitAbility::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231ee70);
 }
 
-// XP2 pending 0x295b9e0
-const char * UnitAbility::GetName() const {
-    /* XP2 assembly
-    0x295b9e0: push   rbx
-    0x295b9e1: mov    rbx,rdi
-    0x295b9e4: add    rbx,0x40
-    0x295b9e8: mov    rdi,rbx
-    0x295b9eb: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x295b9f0: test   al,al
-    0x295b9f2: je     295ba05
-    0x295b9f4: mov    rdi,rbx
-    0x295b9f7: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x295b9fc: mov    rdi,rax
-    0x295b9ff: pop    rbx
-    0x295ba00: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x295ba05: xor    eax,eax
-    0x295ba07: pop    rbx
-    0x295ba08: ret
-    */
-    ::xp2::unimplemented(0x295b9e0);
+// Linux XP2 RVA 0x295b9e0
+const char* UnitAbility::GetName() const {
+    return m_Name ? m_Name->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

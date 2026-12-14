@@ -2,40 +2,19 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ee8f0
-void Building_YieldDistrictCopy::SetBuildingType(const char * buildingType) {
-    /* XP2 assembly
-    0x21ee8f0: add    rdi,0x18
-    0x21ee8f4: test   rsi,rsi
-    0x21ee8f7: je     21ee8fe
-    0x21ee8f9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ee8fe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ee8f0);
+// Linux XP2 RVA 0x21ee8f0
+void Building_YieldDistrictCopy::SetBuildingType(const char* buildingType) {
+    m_BuildingType = buildingType ? buildingType : "";
 }
 
-// XP2 pending 0x21ee910
-void Building_YieldDistrictCopy::SetNewYieldType(const char * newYieldType) {
-    /* XP2 assembly
-    0x21ee910: add    rdi,0x20
-    0x21ee914: test   rsi,rsi
-    0x21ee917: je     21ee91e
-    0x21ee919: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ee91e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ee910);
+// Linux XP2 RVA 0x21ee910
+void Building_YieldDistrictCopy::SetNewYieldType(const char* newYieldType) {
+    m_NewYieldType = newYieldType ? newYieldType : "";
 }
 
-// XP2 pending 0x21ee930
-void Building_YieldDistrictCopy::SetOldYieldType(const char * oldYieldType) {
-    /* XP2 assembly
-    0x21ee930: add    rdi,0x28
-    0x21ee934: test   rsi,rsi
-    0x21ee937: je     21ee93e
-    0x21ee939: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ee93e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ee930);
+// Linux XP2 RVA 0x21ee930
+void Building_YieldDistrictCopy::SetOldYieldType(const char* oldYieldType) {
+    m_OldYieldType = oldYieldType ? oldYieldType : "";
 }
 
 // XP2 pending 0x2227fa0

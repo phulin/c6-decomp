@@ -22,15 +22,12 @@ public:
     // Linux XP2 RVA 0x2324da0
     void SetUnitAiTypeReference(const UnitAiType* unitAiTypeReference) { m_UnitAiTypeReference = unitAiTypeReference; }
 
-    // XP2 declaration 0x221c520
     void SetAiType(const char * aiType);
-    // XP2 declaration 0x221c560
     void SetUnitType(const char * unitType);
     UnitAiInfo();
     virtual ~UnitAiInfo();
     // XP2 declaration 0x231eef0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x2702be0
     const char * GetUnitType() const;
 
 private:

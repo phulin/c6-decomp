@@ -1,59 +1,18 @@
 #include "GameCore/Definition/random_event_improvement_placement.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2209390
-void RandomEvent_ImprovementPlacement::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x2209390: push   r14
-    0x2209392: push   rbx
-    0x2209393: push   rax
-    0x2209394: mov    rbx,rsi
-    0x2209397: mov    r14,rdi
-    0x220939a: lea    rdi,[r14+0x20]
-    0x220939e: test   rbx,rbx
-    0x22093a1: je     22093b5
-    0x22093a3: mov    rsi,rbx
-    0x22093a6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22093ab: mov    rdi,rbx
-    0x22093ae: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22093b3: jmp    22093bc
-    0x22093b5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22093ba: xor    eax,eax
-    0x22093bc: mov    DWORD PTR [r14+0x18],eax
-    0x22093c0: add    rsp,0x8
-    0x22093c4: pop    rbx
-    0x22093c5: pop    r14
-    0x22093c7: ret
-    */
-    ::xp2::unimplemented(0x2209390);
+// Linux XP2 RVA 0x2209390
+void RandomEvent_ImprovementPlacement::SetImprovementType(const char* improvementType) {
+    m_ImprovementType = improvementType ? improvementType : "";
+    m_ImprovementTypeHash = improvementType ? c6::initialization::MakeHash(improvementType) : 0;
 }
 
-// XP2 pending 0x22093d0
-void RandomEvent_ImprovementPlacement::SetRandomEventType(const char * randomEventType) {
-    /* XP2 assembly
-    0x22093d0: push   r14
-    0x22093d2: push   rbx
-    0x22093d3: push   rax
-    0x22093d4: mov    rbx,rsi
-    0x22093d7: mov    r14,rdi
-    0x22093da: lea    rdi,[r14+0x28]
-    0x22093de: test   rbx,rbx
-    0x22093e1: je     22093f5
-    0x22093e3: mov    rsi,rbx
-    0x22093e6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22093eb: mov    rdi,rbx
-    0x22093ee: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22093f3: jmp    22093fc
-    0x22093f5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22093fa: xor    eax,eax
-    0x22093fc: mov    DWORD PTR [r14+0x1c],eax
-    0x2209400: add    rsp,0x8
-    0x2209404: pop    rbx
-    0x2209405: pop    r14
-    0x2209407: ret
-    */
-    ::xp2::unimplemented(0x22093d0);
+// Linux XP2 RVA 0x22093d0
+void RandomEvent_ImprovementPlacement::SetRandomEventType(const char* randomEventType) {
+    m_RandomEventType = randomEventType ? randomEventType : "";
+    m_RandomEventTypeHash = randomEventType ? c6::initialization::MakeHash(randomEventType) : 0;
 }
 
 // XP2 pending 0x2245e70

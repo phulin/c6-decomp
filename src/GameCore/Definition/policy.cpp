@@ -1,167 +1,40 @@
 #include "GameCore/Definition/policy.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2205320
-void Policy::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x2205320: push   r14
-    0x2205322: push   rbx
-    0x2205323: push   rax
-    0x2205324: mov    rbx,rdi
-    0x2205327: test   rsi,rsi
-    0x220532a: je     2205356
-    0x220532c: mov    r14,rsp
-    0x220532f: mov    rdi,r14
-    0x2205332: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2205337: add    rbx,0x38
-    0x220533b: mov    rdi,rbx
-    0x220533e: mov    rsi,r14
-    0x2205341: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2205346: mov    rdi,rsp
-    0x2205349: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220534e: add    rsp,0x8
-    0x2205352: pop    rbx
-    0x2205353: pop    r14
-    0x2205355: ret
-    0x2205356: add    rbx,0x38
-    0x220535a: mov    rdi,rbx
-    0x220535d: add    rsp,0x8
-    0x2205361: pop    rbx
-    0x2205362: pop    r14
-    0x2205364: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2205369: mov    rbx,rax
-    0x220536c: mov    rdi,rsp
-    0x220536f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2205374: mov    rdi,rbx
-    0x2205377: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2205320);
+// Linux XP2 RVA 0x2205320
+void Policy::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
-// XP2 pending 0x2205380
-void Policy::SetGovernmentSlotType(const char * governmentSlotType) {
-    /* XP2 assembly
-    0x2205380: add    rdi,0x20
-    0x2205384: test   rsi,rsi
-    0x2205387: je     220538e
-    0x2205389: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220538e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2205380);
+// Linux XP2 RVA 0x2205380
+void Policy::SetGovernmentSlotType(const char* governmentSlotType) {
+    m_GovernmentSlotType = governmentSlotType ? governmentSlotType : "";
 }
 
-// XP2 pending 0x22053a0
-void Policy::SetName(const char * name) {
-    /* XP2 assembly
-    0x22053a0: add    rdi,0x28
-    0x22053a4: test   rsi,rsi
-    0x22053a7: je     22053ae
-    0x22053a9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22053ae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22053a0);
+// Linux XP2 RVA 0x22053a0
+void Policy::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x22053c0
-void Policy::SetPolicyType(const char * policyType) {
-    /* XP2 assembly
-    0x22053c0: push   r14
-    0x22053c2: push   rbx
-    0x22053c3: push   rax
-    0x22053c4: mov    rbx,rsi
-    0x22053c7: mov    r14,rdi
-    0x22053ca: lea    rdi,[r14+0x30]
-    0x22053ce: test   rbx,rbx
-    0x22053d1: je     22053e5
-    0x22053d3: mov    rsi,rbx
-    0x22053d6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22053db: mov    rdi,rbx
-    0x22053de: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22053e3: jmp    22053ec
-    0x22053e5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22053ea: xor    eax,eax
-    0x22053ec: mov    DWORD PTR [r14+0x18],eax
-    0x22053f0: add    rsp,0x8
-    0x22053f4: pop    rbx
-    0x22053f5: pop    r14
-    0x22053f7: ret
-    */
-    ::xp2::unimplemented(0x22053c0);
+// Linux XP2 RVA 0x22053c0
+void Policy::SetPolicyType(const char* policyType) {
+    m_PolicyType = policyType ? policyType : "";
+    m_PolicyTypeHash = policyType ? c6::initialization::MakeHash(policyType) : 0;
 }
 
-// XP2 pending 0x2205400
-void Policy::SetPrereqCivic(const char * prereqCivic) {
-    /* XP2 assembly
-    0x2205400: push   r14
-    0x2205402: push   rbx
-    0x2205403: push   rax
-    0x2205404: mov    rbx,rdi
-    0x2205407: test   rsi,rsi
-    0x220540a: je     2205436
-    0x220540c: mov    r14,rsp
-    0x220540f: mov    rdi,r14
-    0x2205412: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2205417: add    rbx,0x48
-    0x220541b: mov    rdi,rbx
-    0x220541e: mov    rsi,r14
-    0x2205421: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2205426: mov    rdi,rsp
-    0x2205429: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220542e: add    rsp,0x8
-    0x2205432: pop    rbx
-    0x2205433: pop    r14
-    0x2205435: ret
-    0x2205436: add    rbx,0x48
-    0x220543a: mov    rdi,rbx
-    0x220543d: add    rsp,0x8
-    0x2205441: pop    rbx
-    0x2205442: pop    r14
-    0x2205444: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2205449: mov    rbx,rax
-    0x220544c: mov    rdi,rsp
-    0x220544f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2205454: mov    rdi,rbx
-    0x2205457: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2205400);
+// Linux XP2 RVA 0x2205400
+void Policy::SetPrereqCivic(const char* prereqCivic) {
+    if (prereqCivic) m_PrereqCivic = prereqCivic;
+    else m_PrereqCivic.reset();
 }
 
-// XP2 pending 0x2205460
-void Policy::SetPrereqTech(const char * prereqTech) {
-    /* XP2 assembly
-    0x2205460: push   r14
-    0x2205462: push   rbx
-    0x2205463: push   rax
-    0x2205464: mov    rbx,rdi
-    0x2205467: test   rsi,rsi
-    0x220546a: je     2205496
-    0x220546c: mov    r14,rsp
-    0x220546f: mov    rdi,r14
-    0x2205472: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2205477: add    rbx,0x58
-    0x220547b: mov    rdi,rbx
-    0x220547e: mov    rsi,r14
-    0x2205481: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2205486: mov    rdi,rsp
-    0x2205489: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220548e: add    rsp,0x8
-    0x2205492: pop    rbx
-    0x2205493: pop    r14
-    0x2205495: ret
-    0x2205496: add    rbx,0x58
-    0x220549a: mov    rdi,rbx
-    0x220549d: add    rsp,0x8
-    0x22054a1: pop    rbx
-    0x22054a2: pop    r14
-    0x22054a4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x22054a9: mov    rbx,rax
-    0x22054ac: mov    rdi,rsp
-    0x22054af: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22054b4: mov    rdi,rbx
-    0x22054b7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2205460);
+// Linux XP2 RVA 0x2205460
+void Policy::SetPrereqTech(const char* prereqTech) {
+    if (prereqTech) m_PrereqTech = prereqTech;
+    else m_PrereqTech.reset();
 }
 
 // XP2 pending 0x2241660
@@ -295,22 +168,14 @@ void Policy::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231d450);
 }
 
-// XP2 pending 0x2849c90
-const char * Policy::GetGovernmentSlotType() const {
-    /* XP2 assembly
-    0x2849c90: add    rdi,0x20
-    0x2849c94: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2849c90);
+// Linux XP2 RVA 0x2849c90
+const char* Policy::GetGovernmentSlotType() const {
+    return m_GovernmentSlotType.c_str();
 }
 
-// XP2 pending 0x295ba60
-const char * Policy::GetName() const {
-    /* XP2 assembly
-    0x295ba60: add    rdi,0x28
-    0x295ba64: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295ba60);
+// Linux XP2 RVA 0x295ba60
+const char* Policy::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

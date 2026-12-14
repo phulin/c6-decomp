@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21edcf0
-void Building_GreatPersonPoint::SetBuildingType(const char * buildingType) {
-    /* XP2 assembly
-    0x21edcf0: add    rdi,0x20
-    0x21edcf4: test   rsi,rsi
-    0x21edcf7: je     21edcfe
-    0x21edcf9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21edcfe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21edcf0);
+// Linux XP2 RVA 0x21edcf0
+void Building_GreatPersonPoint::SetBuildingType(const char* buildingType) {
+    m_BuildingType = buildingType ? buildingType : "";
 }
 
-// XP2 pending 0x21edd10
-void Building_GreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
-    /* XP2 assembly
-    0x21edd10: add    rdi,0x28
-    0x21edd14: test   rsi,rsi
-    0x21edd17: je     21edd1e
-    0x21edd19: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21edd1e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21edd10);
+// Linux XP2 RVA 0x21edd10
+void Building_GreatPersonPoint::SetGreatPersonClassType(const char* greatPersonClassType) {
+    m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
 }
 
 // XP2 pending 0x22270b0

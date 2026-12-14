@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class NamedVolcano : public IProperties {
 public:
+    std::string m_NamedVolcanoType{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x229a580
@@ -35,9 +40,7 @@ public:
     // Linux XP2 RVA 0x22ed6a0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NamedVolcanoTypeHash; }
 
-    // XP2 declaration 0x2204520
     void SetName(const char * name);
-    // XP2 declaration 0x2204540
     void SetNamedVolcanoType(const char * namedVolcanoType);
     // XP2 declaration 0x2240c90
     static void Construct();
@@ -46,7 +49,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231d2d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d300
     const char * GetTypeName() const;
 };
 }

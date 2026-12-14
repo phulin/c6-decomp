@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class NamedOceanCollectionBuilder {
 public:
-    // XP2 declaration 0x2203e90
     static GameCore::Definition::NamedOcean * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

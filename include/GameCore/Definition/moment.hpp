@@ -5,9 +5,21 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Moment : public IProperties {
 public:
+    std::optional<std::string> m_BackgroundTexture{};
+    std::optional<std::string> m_CommemorationType{};
+    std::optional<std::string> m_IconTexture{};
+    std::optional<std::string> m_MaximumGameEra{};
+    std::optional<std::string> m_MinimumGameEra{};
+    std::optional<std::string> m_MomentIllustrationType{};
+    std::string m_MomentType{};
+    std::optional<std::string> m_ObsoleteEra{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::int32_t m_InterestLevel{};
@@ -69,27 +81,16 @@ public:
     // Linux XP2 RVA 0x22e69c0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MomentTypeHash; }
 
-    // XP2 declaration 0x2202860
     void SetBackgroundTexture(const char * backgroundTexture);
-    // XP2 declaration 0x22028c0
     void SetCommemorationType(const char * commemorationType);
-    // XP2 declaration 0x2202920
     void SetDescription(const char * description);
-    // XP2 declaration 0x2202940
     void SetIconTexture(const char * iconTexture);
-    // XP2 declaration 0x22029a0
     void SetInstanceDescription(const char * instanceDescription);
-    // XP2 declaration 0x2202a10
     void SetMaximumGameEra(const char * maximumGameEra);
-    // XP2 declaration 0x2202a70
     void SetMinimumGameEra(const char * minimumGameEra);
-    // XP2 declaration 0x2202ad0
     void SetMomentIllustrationType(const char * momentIllustrationType);
-    // XP2 declaration 0x2202b40
     void SetMomentType(const char * momentType);
-    // XP2 declaration 0x2202b80
     void SetName(const char * name);
-    // XP2 declaration 0x2202ba0
     void SetObsoleteEra(const char * obsoleteEra);
     // XP2 declaration 0x223ed30
     static void Construct();
@@ -98,11 +99,8 @@ public:
     void Destruct();
     // XP2 declaration 0x231cf40
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231cf70
     const char * GetTypeName() const;
-    // XP2 declaration 0x242fb40
     const char * GetCommemorationType() const;
-    // XP2 declaration 0x2792530
     const char * GetMomentType() const;
 };
 }

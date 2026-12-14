@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fe280
-void GreatWork_YieldChange::SetGreatWorkType(const char * greatWorkType) {
-    /* XP2 assembly
-    0x21fe280: add    rdi,0x20
-    0x21fe284: test   rsi,rsi
-    0x21fe287: je     21fe28e
-    0x21fe289: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fe28e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fe280);
+// Linux XP2 RVA 0x21fe280
+void GreatWork_YieldChange::SetGreatWorkType(const char* greatWorkType) {
+    m_GreatWorkType = greatWorkType ? greatWorkType : "";
 }
 
-// XP2 pending 0x21fe2a0
-void GreatWork_YieldChange::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x21fe2a0: add    rdi,0x28
-    0x21fe2a4: test   rsi,rsi
-    0x21fe2a7: je     21fe2ae
-    0x21fe2a9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fe2ae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fe2a0);
+// Linux XP2 RVA 0x21fe2a0
+void GreatWork_YieldChange::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
 }
 
 // XP2 pending 0x2239640

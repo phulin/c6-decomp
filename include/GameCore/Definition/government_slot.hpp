@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GovernmentSlot : public IProperties {
 public:
+    std::string m_Name{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x2294ee0
@@ -35,9 +40,7 @@ public:
     // Linux XP2 RVA 0x203c3e0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GovernmentSlotTypeHash; }
 
-    // XP2 declaration 0x21faf30
     void SetGovernmentSlotType(const char * governmentSlotType);
-    // XP2 declaration 0x21faf70
     void SetName(const char * name);
     // XP2 declaration 0x2236350
     static void Construct();
@@ -46,7 +49,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231c430
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x29c6000
     const char * GetName() const;
 };
 }

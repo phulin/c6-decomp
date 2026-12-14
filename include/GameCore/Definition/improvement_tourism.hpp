@@ -5,9 +5,17 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Improvement_Tourism : public IProperties {
 public:
+    std::string m_ImprovementType{};
+    std::optional<std::string> m_PrereqCivic{};
+    std::optional<std::string> m_PrereqTech{};
+    std::string m_TourismSource{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::int32_t m_ScalingFactor{};
@@ -48,13 +56,9 @@ public:
     // Linux XP2 RVA 0x22df710
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ImprovementTypeHash; }
 
-    // XP2 declaration 0x2200270
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x22002b0
     void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x2200310
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x2200370
     void SetTourismSource(const char * tourismSource);
     // XP2 declaration 0x223c0c0
     static void Construct();
@@ -63,7 +67,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231caf0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231cb20
     const char * GetTypeName() const;
 };
 }

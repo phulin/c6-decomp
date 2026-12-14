@@ -5,9 +5,19 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class DiplomaticVisibilitySource : public IProperties {
 public:
+    std::string m_ActionDescription{};
+    std::string m_Description{};
+    std::string m_GossipString{};
+    std::optional<std::string> m_GreatPersonIndividualType{};
+    std::optional<std::string> m_PrereqTech{};
+    std::optional<std::string> m_TraitType{};
+
     std::int32_t m_DatabaseRowId{};
     bool m_FromCitizen{};
 
@@ -75,19 +85,12 @@ public:
     // Linux XP2 RVA 0x21b6f80
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_VisibilitySourceTypeHash; }
 
-    // XP2 declaration 0x21f3fc0
     void SetActionDescription(const char * actionDescription);
-    // XP2 declaration 0x21f3fe0
     void SetDescription(const char * description);
-    // XP2 declaration 0x21f4000
     void SetGossipString(const char * gossipString);
-    // XP2 declaration 0x21f4020
     void SetGreatPersonIndividualType(const char * greatPersonIndividualType);
-    // XP2 declaration 0x21f4080
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x21f40e0
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x21f4140
     void SetVisibilitySourceType(const char * visibilitySourceType);
     // XP2 declaration 0x222db90
     static void Construct();
@@ -96,7 +99,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231b970
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x29b36c0
     const char * GetGossipString() const;
 };
 }

@@ -19,13 +19,11 @@ public:
     // Linux XP2 RVA 0x223f380
     void SetName(const std::optional<std::int32_t>& name) { m_Name = name; }
 
-    // XP2 declaration 0x2203030
     void SetMomentDataType(const char * momentDataType);
     MomentDataType();
     virtual ~MomentDataType();
     // XP2 declaration 0x231cfa0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231cfd0
     const char * GetTypeName() const;
 
 private:

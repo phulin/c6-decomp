@@ -1,65 +1,27 @@
 #include "GameCore/Definition/governor_promotion.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2104380
-const char * GovernorPromotion::GetGovernorPromotionType() const {
-    /* XP2 assembly
-    0x2104380: add    rdi,0x30
-    0x2104384: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2104380);
+// Linux XP2 RVA 0x2104380
+const char* GovernorPromotion::GetGovernorPromotionType() const {
+    return m_GovernorPromotionType.c_str();
 }
 
-// XP2 pending 0x21fb940
-void GovernorPromotion::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21fb940: add    rdi,0x28
-    0x21fb944: test   rsi,rsi
-    0x21fb947: je     21fb94e
-    0x21fb949: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb94e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fb940);
+// Linux XP2 RVA 0x21fb940
+void GovernorPromotion::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x21fb960
-void GovernorPromotion::SetGovernorPromotionType(const char * governorPromotionType) {
-    /* XP2 assembly
-    0x21fb960: push   r14
-    0x21fb962: push   rbx
-    0x21fb963: push   rax
-    0x21fb964: mov    rbx,rsi
-    0x21fb967: mov    r14,rdi
-    0x21fb96a: lea    rdi,[r14+0x30]
-    0x21fb96e: test   rbx,rbx
-    0x21fb971: je     21fb985
-    0x21fb973: mov    rsi,rbx
-    0x21fb976: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb97b: mov    rdi,rbx
-    0x21fb97e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fb983: jmp    21fb98c
-    0x21fb985: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fb98a: xor    eax,eax
-    0x21fb98c: mov    DWORD PTR [r14+0x18],eax
-    0x21fb990: add    rsp,0x8
-    0x21fb994: pop    rbx
-    0x21fb995: pop    r14
-    0x21fb997: ret
-    */
-    ::xp2::unimplemented(0x21fb960);
+// Linux XP2 RVA 0x21fb960
+void GovernorPromotion::SetGovernorPromotionType(const char* governorPromotionType) {
+    m_GovernorPromotionType = governorPromotionType ? governorPromotionType : "";
+    m_GovernorPromotionTypeHash = governorPromotionType ? c6::initialization::MakeHash(governorPromotionType) : 0;
 }
 
-// XP2 pending 0x21fb9a0
-void GovernorPromotion::SetName(const char * name) {
-    /* XP2 assembly
-    0x21fb9a0: add    rdi,0x38
-    0x21fb9a4: test   rsi,rsi
-    0x21fb9a7: je     21fb9ae
-    0x21fb9a9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb9ae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fb9a0);
+// Linux XP2 RVA 0x21fb9a0
+void GovernorPromotion::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
 // XP2 pending 0x2236cd0
@@ -164,13 +126,9 @@ void GovernorPromotion::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c5d0);
 }
 
-// XP2 pending 0x295d3e0
-const char * GovernorPromotion::GetName() const {
-    /* XP2 assembly
-    0x295d3e0: add    rdi,0x38
-    0x295d3e4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295d3e0);
+// Linux XP2 RVA 0x295d3e0
+const char* GovernorPromotion::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

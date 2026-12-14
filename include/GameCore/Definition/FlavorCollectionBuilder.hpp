@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class FlavorCollectionBuilder {
 public:
-    // XP2 declaration 0x21f99b0
     static GameCore::Definition::Flavor * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GovernorPromotion : public IProperties {
 public:
+    std::string m_Description{};
+    std::string m_Name{};
+
     std::int32_t m_DatabaseRowId{};
     std::int32_t m_Column{};
     std::int32_t m_Level{};
@@ -55,13 +61,9 @@ public:
     // Linux XP2 RVA 0x21195c0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GovernorPromotionTypeHash; }
 
-    // XP2 declaration 0x2104380
     const char * GetGovernorPromotionType() const;
-    // XP2 declaration 0x21fb940
     void SetDescription(const char * description);
-    // XP2 declaration 0x21fb960
     void SetGovernorPromotionType(const char * governorPromotionType);
-    // XP2 declaration 0x21fb9a0
     void SetName(const char * name);
     // XP2 declaration 0x2236cd0
     static void Construct();
@@ -70,7 +72,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231c5d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x295d3e0
     const char * GetName() const;
 };
 }

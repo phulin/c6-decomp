@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class MutuallyExclusiveDistrict : public IProperties {
 public:
+    std::string m_District{};
+    std::string m_MutuallyExclusiveDistrict{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const District* m_DistrictReference{};
@@ -28,9 +34,7 @@ public:
     // Linux XP2 RVA 0x285fcd0
     [[nodiscard]] const District* GetMutuallyExclusiveDistrictReference() const { return m_MutuallyExclusiveDistrictReference; }
 
-    // XP2 declaration 0x2203620
     void SetDistrict(const char * district);
-    // XP2 declaration 0x2203640
     void SetMutuallyExclusiveDistrict(const char * mutuallyExclusiveDistrict);
     // XP2 declaration 0x223f760
     static void Construct();

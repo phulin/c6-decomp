@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class Building_YieldPerEraCollectionBuilder {
 public:
-    // XP2 declaration 0x21eeae0
     static GameCore::Definition::Building_YieldPerEra * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class NamedMountainCivilization : public IProperties {
 public:
+    std::string m_NamedMountainType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -28,9 +33,7 @@ public:
     // Linux XP2 RVA 0x2df2bb0
     [[nodiscard]] const NamedMountain* GetNamedMountainReference() const { return m_NamedMountainReference; }
 
-    // XP2 declaration 0x2203d20
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x2203d40
     void SetNamedMountainType(const char * namedMountainType);
     // XP2 declaration 0x22401c0
     static void Construct();

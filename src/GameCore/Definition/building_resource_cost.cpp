@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ee100
-void Building_ResourceCost::SetBuildingType(const char * buildingType) {
-    /* XP2 assembly
-    0x21ee100: add    rdi,0x20
-    0x21ee104: test   rsi,rsi
-    0x21ee107: je     21ee10e
-    0x21ee109: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ee10e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ee100);
+// Linux XP2 RVA 0x21ee100
+void Building_ResourceCost::SetBuildingType(const char* buildingType) {
+    m_BuildingType = buildingType ? buildingType : "";
 }
 
-// XP2 pending 0x21ee120
-void Building_ResourceCost::SetResourceType(const char * resourceType) {
-    /* XP2 assembly
-    0x21ee120: add    rdi,0x28
-    0x21ee124: test   rsi,rsi
-    0x21ee127: je     21ee12e
-    0x21ee129: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ee12e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ee120);
+// Linux XP2 RVA 0x21ee120
+void Building_ResourceCost::SetResourceType(const char* resourceType) {
+    m_ResourceType = resourceType ? resourceType : "";
 }
 
 // XP2 pending 0x2227590

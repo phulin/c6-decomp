@@ -1,7 +1,5 @@
 #include "GameCore/Definition/random_event_pillaged_district.hpp"
 
-// XP2 test 0x2209900 RandomEvent_PillagedDistrict::SetDistrictType
-// XP2 test 0x2209940 RandomEvent_PillagedDistrict::SetRandomEventType
 // XP2 test 0x2246040 RandomEvent_PillagedDistrict::RandomEvent_PillagedDistrict
 // XP2 test 0x227f7d0 RandomEvent_PillagedDistrict::~RandomEvent_PillagedDistrict
 // XP2 test 0x227f800 RandomEvent_PillagedDistrict::~RandomEvent_PillagedDistrict

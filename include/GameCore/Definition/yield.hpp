@@ -60,11 +60,8 @@ public:
     // Linux XP2 RVA 0x24295a0
     [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
 
-    // XP2 declaration 0x221f7d0
     void SetIconString(const char * iconString);
-    // XP2 declaration 0x221f7f0
     void SetName(const char * name);
-    // XP2 declaration 0x221f810
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x2277a70
     static void Construct();

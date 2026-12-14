@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Resource_Condition : public IProperties {
 public:
+    std::string m_ResourceType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Resource* m_ResourceReference{};
@@ -35,7 +40,6 @@ public:
     // Linux XP2 RVA 0x2b74840
     [[nodiscard]] std::uint32_t GetResourceTypeHash() const { return m_ResourceTypeHash; }
 
-    // XP2 declaration 0x2215980
     void SetResourceType(const char * resourceType);
     // XP2 declaration 0x226c4b0
     static void Construct();
@@ -44,7 +48,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231ddd0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231de00
     const char * GetTypeName() const;
 };
 }

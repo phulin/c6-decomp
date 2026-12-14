@@ -1,44 +1,17 @@
 #include "GameCore/Definition/Type.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221ae00
-void Type::SetKind(const char * kind) {
-    /* XP2 assembly
-    0x221ae00: add    rdi,0x20
-    0x221ae04: test   rsi,rsi
-    0x221ae07: je     221ae0e
-    0x221ae09: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221ae0e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x221ae00);
+// Linux XP2 RVA 0x221ae00
+void Type::SetKind(const char* kind) {
+    m_Kind = kind ? kind : "";
 }
 
-// XP2 pending 0x221ae20
-void Type::SetType(const char * type) {
-    /* XP2 assembly
-    0x221ae20: push   r14
-    0x221ae22: push   rbx
-    0x221ae23: push   rax
-    0x221ae24: mov    rbx,rsi
-    0x221ae27: mov    r14,rdi
-    0x221ae2a: lea    rdi,[r14+0x28]
-    0x221ae2e: test   rbx,rbx
-    0x221ae31: je     221ae45
-    0x221ae33: mov    rsi,rbx
-    0x221ae36: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221ae3b: mov    rdi,rbx
-    0x221ae3e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221ae43: jmp    221ae4c
-    0x221ae45: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221ae4a: xor    eax,eax
-    0x221ae4c: mov    DWORD PTR [r14+0x18],eax
-    0x221ae50: add    rsp,0x8
-    0x221ae54: pop    rbx
-    0x221ae55: pop    r14
-    0x221ae57: ret
-    */
-    xp2::unimplemented(0x221ae20);
+// Linux XP2 RVA 0x221ae20
+void Type::SetType(const char* type) {
+    m_Type = type ? type : "";
+    m_TypeHash = type ? c6::initialization::MakeHash(type) : 0;
 }
 
 // Linux XP2 RVA 0x22732b0
@@ -68,13 +41,9 @@ void Type::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     xp2::unimplemented(0x231ec40);
 }
 
-// XP2 pending 0x231ec70
-const char * Type::GetTypeName() const {
-    /* XP2 assembly
-    0x231ec70: add    rdi,0x28
-    0x231ec74: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231ec70);
+// Linux XP2 RVA 0x231ec70
+const char* Type::GetTypeName() const {
+    return m_Type.c_str();
 }
 
 } // namespace GameCore::Definition

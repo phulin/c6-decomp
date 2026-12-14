@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class RandomAgendaForCivic : public IProperties {
 public:
+    std::string m_CivicType{};
+    std::string m_VisibilityType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_CivicTypeHash{};
@@ -45,9 +51,7 @@ public:
     // Linux XP2 RVA 0x2b02770
     [[nodiscard]] std::int32_t GetNumAgendas() const { return m_NumAgendas; }
 
-    // XP2 declaration 0x22080b0
     void SetCivicType(const char * civicType);
-    // XP2 declaration 0x22080f0
     void SetVisibilityType(const char * visibilityType);
     // XP2 declaration 0x22446c0
     static void Construct();
@@ -56,7 +60,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231d960
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d990
     const char * GetTypeName() const;
 };
 }

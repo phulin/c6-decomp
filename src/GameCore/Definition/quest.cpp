@@ -1,191 +1,50 @@
 #include "GameCore/Definition/quest.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22079c0
-void Quest::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x22079c0: add    rdi,0x20
-    0x22079c4: test   rsi,rsi
-    0x22079c7: je     22079ce
-    0x22079c9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22079ce: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22079c0);
+// Linux XP2 RVA 0x22079c0
+void Quest::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x22079e0
-void Quest::SetIconString(const char * iconString) {
-    /* XP2 assembly
-    0x22079e0: add    rdi,0x28
-    0x22079e4: test   rsi,rsi
-    0x22079e7: je     22079ee
-    0x22079e9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22079ee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22079e0);
+// Linux XP2 RVA 0x22079e0
+void Quest::SetIconString(const char* iconString) {
+    m_IconString = iconString ? iconString : "";
 }
 
-// XP2 pending 0x2207a00
-void Quest::SetInstanceDescription(const char * instanceDescription) {
-    /* XP2 assembly
-    0x2207a00: push   r14
-    0x2207a02: push   rbx
-    0x2207a03: push   rax
-    0x2207a04: mov    rbx,rdi
-    0x2207a07: test   rsi,rsi
-    0x2207a0a: je     2207a36
-    0x2207a0c: mov    r14,rsp
-    0x2207a0f: mov    rdi,r14
-    0x2207a12: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2207a17: add    rbx,0x48
-    0x2207a1b: mov    rdi,rbx
-    0x2207a1e: mov    rsi,r14
-    0x2207a21: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2207a26: mov    rdi,rsp
-    0x2207a29: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2207a2e: add    rsp,0x8
-    0x2207a32: pop    rbx
-    0x2207a33: pop    r14
-    0x2207a35: ret
-    0x2207a36: add    rbx,0x48
-    0x2207a3a: mov    rdi,rbx
-    0x2207a3d: add    rsp,0x8
-    0x2207a41: pop    rbx
-    0x2207a42: pop    r14
-    0x2207a44: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2207a49: mov    rbx,rax
-    0x2207a4c: mov    rdi,rsp
-    0x2207a4f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2207a54: mov    rdi,rbx
-    0x2207a57: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2207a00);
+// Linux XP2 RVA 0x2207a00
+void Quest::SetInstanceDescription(const char* instanceDescription) {
+    if (instanceDescription) m_InstanceDescription = instanceDescription;
+    else m_InstanceDescription.reset();
 }
 
-// XP2 pending 0x2207a60
-void Quest::SetInstanceName(const char * instanceName) {
-    /* XP2 assembly
-    0x2207a60: push   r14
-    0x2207a62: push   rbx
-    0x2207a63: push   rax
-    0x2207a64: mov    rbx,rdi
-    0x2207a67: test   rsi,rsi
-    0x2207a6a: je     2207a96
-    0x2207a6c: mov    r14,rsp
-    0x2207a6f: mov    rdi,r14
-    0x2207a72: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2207a77: add    rbx,0x58
-    0x2207a7b: mov    rdi,rbx
-    0x2207a7e: mov    rsi,r14
-    0x2207a81: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2207a86: mov    rdi,rsp
-    0x2207a89: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2207a8e: add    rsp,0x8
-    0x2207a92: pop    rbx
-    0x2207a93: pop    r14
-    0x2207a95: ret
-    0x2207a96: add    rbx,0x58
-    0x2207a9a: mov    rdi,rbx
-    0x2207a9d: add    rsp,0x8
-    0x2207aa1: pop    rbx
-    0x2207aa2: pop    r14
-    0x2207aa4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2207aa9: mov    rbx,rax
-    0x2207aac: mov    rdi,rsp
-    0x2207aaf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2207ab4: mov    rdi,rbx
-    0x2207ab7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2207a60);
+// Linux XP2 RVA 0x2207a60
+void Quest::SetInstanceName(const char* instanceName) {
+    if (instanceName) m_InstanceName = instanceName;
+    else m_InstanceName.reset();
 }
 
-// XP2 pending 0x2207ac0
-void Quest::SetInstanceReward(const char * instanceReward) {
-    /* XP2 assembly
-    0x2207ac0: push   r14
-    0x2207ac2: push   rbx
-    0x2207ac3: push   rax
-    0x2207ac4: mov    rbx,rdi
-    0x2207ac7: test   rsi,rsi
-    0x2207aca: je     2207af6
-    0x2207acc: mov    r14,rsp
-    0x2207acf: mov    rdi,r14
-    0x2207ad2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2207ad7: add    rbx,0x68
-    0x2207adb: mov    rdi,rbx
-    0x2207ade: mov    rsi,r14
-    0x2207ae1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2207ae6: mov    rdi,rsp
-    0x2207ae9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2207aee: add    rsp,0x8
-    0x2207af2: pop    rbx
-    0x2207af3: pop    r14
-    0x2207af5: ret
-    0x2207af6: add    rbx,0x68
-    0x2207afa: mov    rdi,rbx
-    0x2207afd: add    rsp,0x8
-    0x2207b01: pop    rbx
-    0x2207b02: pop    r14
-    0x2207b04: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2207b09: mov    rbx,rax
-    0x2207b0c: mov    rdi,rsp
-    0x2207b0f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2207b14: mov    rdi,rbx
-    0x2207b17: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2207ac0);
+// Linux XP2 RVA 0x2207ac0
+void Quest::SetInstanceReward(const char* instanceReward) {
+    if (instanceReward) m_InstanceReward = instanceReward;
+    else m_InstanceReward.reset();
 }
 
-// XP2 pending 0x2207b20
-void Quest::SetName(const char * name) {
-    /* XP2 assembly
-    0x2207b20: add    rdi,0x30
-    0x2207b24: test   rsi,rsi
-    0x2207b27: je     2207b2e
-    0x2207b29: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2207b2e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2207b20);
+// Linux XP2 RVA 0x2207b20
+void Quest::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x2207b40
-void Quest::SetQuestType(const char * questType) {
-    /* XP2 assembly
-    0x2207b40: push   r14
-    0x2207b42: push   rbx
-    0x2207b43: push   rax
-    0x2207b44: mov    rbx,rsi
-    0x2207b47: mov    r14,rdi
-    0x2207b4a: lea    rdi,[r14+0x38]
-    0x2207b4e: test   rbx,rbx
-    0x2207b51: je     2207b65
-    0x2207b53: mov    rsi,rbx
-    0x2207b56: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2207b5b: mov    rdi,rbx
-    0x2207b5e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2207b63: jmp    2207b6c
-    0x2207b65: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2207b6a: xor    eax,eax
-    0x2207b6c: mov    DWORD PTR [r14+0x18],eax
-    0x2207b70: add    rsp,0x8
-    0x2207b74: pop    rbx
-    0x2207b75: pop    r14
-    0x2207b77: ret
-    */
-    ::xp2::unimplemented(0x2207b40);
+// Linux XP2 RVA 0x2207b40
+void Quest::SetQuestType(const char* questType) {
+    m_QuestType = questType ? questType : "";
+    m_QuestTypeHash = questType ? c6::initialization::MakeHash(questType) : 0;
 }
 
-// XP2 pending 0x2207b80
-void Quest::SetReward(const char * reward) {
-    /* XP2 assembly
-    0x2207b80: add    rdi,0x40
-    0x2207b84: test   rsi,rsi
-    0x2207b87: je     2207b8e
-    0x2207b89: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2207b8e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2207b80);
+// Linux XP2 RVA 0x2207b80
+void Quest::SetReward(const char* reward) {
+    m_Reward = reward ? reward : "";
 }
 
 // XP2 pending 0x2244210
@@ -333,44 +192,19 @@ void Quest::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231d840);
 }
 
-// XP2 pending 0x231d870
-const char * Quest::GetTypeName() const {
-    /* XP2 assembly
-    0x231d870: add    rdi,0x38
-    0x231d874: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231d870);
+// Linux XP2 RVA 0x231d870
+const char* Quest::GetTypeName() const {
+    return m_QuestType.c_str();
 }
 
-// XP2 pending 0x2c95770
-const char * Quest::GetDescription() const {
-    /* XP2 assembly
-    0x2c95770: add    rdi,0x20
-    0x2c95774: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2c95770);
+// Linux XP2 RVA 0x2c95770
+const char* Quest::GetDescription() const {
+    return m_Description.c_str();
 }
 
-// XP2 pending 0x2c970a0
-const char * Quest::GetInstanceDescription() const {
-    /* XP2 assembly
-    0x2c970a0: push   rbx
-    0x2c970a1: mov    rbx,rdi
-    0x2c970a4: add    rbx,0x48
-    0x2c970a8: mov    rdi,rbx
-    0x2c970ab: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x2c970b0: test   al,al
-    0x2c970b2: je     2c970c5
-    0x2c970b4: mov    rdi,rbx
-    0x2c970b7: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x2c970bc: mov    rdi,rax
-    0x2c970bf: pop    rbx
-    0x2c970c0: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2c970c5: xor    eax,eax
-    0x2c970c7: pop    rbx
-    0x2c970c8: ret
-    */
-    ::xp2::unimplemented(0x2c970a0);
+// Linux XP2 RVA 0x2c970a0
+const char* Quest::GetInstanceDescription() const {
+    return m_InstanceDescription ? m_InstanceDescription->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

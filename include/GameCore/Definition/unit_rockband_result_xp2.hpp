@@ -5,9 +5,16 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Unit_RockbandResult_XP2 : public IProperties {
 public:
+    std::string m_Description{};
+    std::string m_Name{};
+    std::string m_ResultType{};
+
     std::int32_t m_DatabaseRowId{};
     std::int32_t m_PerformanceStars{};
 
@@ -58,11 +65,8 @@ public:
     // Linux XP2 RVA 0x2311240
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ResultTypeHash; }
 
-    // XP2 declaration 0x221e730
     void SetDescription(const char * description);
-    // XP2 declaration 0x221e750
     void SetName(const char * name);
-    // XP2 declaration 0x221e770
     void SetResultType(const char * resultType);
     // XP2 declaration 0x2277320
     static void Construct();
@@ -71,9 +75,7 @@ public:
     void Destruct();
     // XP2 declaration 0x231edb0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ede0
     const char * GetTypeName() const;
-    // XP2 declaration 0x295e350
     const char * GetName() const;
 };
 }

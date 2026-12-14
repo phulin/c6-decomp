@@ -21,13 +21,9 @@ public:
     // Linux XP2 RVA 0x2228530
     void SetSortIndex(std::int32_t sortIndex) { m_SortIndex = sortIndex; }
 
-    // XP2 declaration 0x21eee20
     void SetCityName(const char * cityName);
-    // XP2 declaration 0x21eee40
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x21eeea0
     void SetContinentType(const char * continentType);
-    // XP2 declaration 0x21eef00
     void SetLeaderType(const char * leaderType);
     CityName();
     virtual ~CityName();

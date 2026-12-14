@@ -5,9 +5,16 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Building_YieldDistrictCopy : public IProperties {
 public:
+    std::string m_BuildingType{};
+    std::string m_NewYieldType{};
+    std::string m_OldYieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Building* m_BuildingReference{};
@@ -33,11 +40,8 @@ public:
     // Linux XP2 RVA 0x2869a70
     [[nodiscard]] const Yield* GetOldYieldTypeReference() const { return m_OldYieldTypeReference; }
 
-    // XP2 declaration 0x21ee8f0
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x21ee910
     void SetNewYieldType(const char * newYieldType);
-    // XP2 declaration 0x21ee930
     void SetOldYieldType(const char * oldYieldType);
     // XP2 declaration 0x2227fa0
     static void Construct();

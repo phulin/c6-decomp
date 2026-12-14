@@ -35,23 +35,16 @@ public:
     // Linux XP2 RVA 0x2283ca0
     void SetMapConditionSetTypeReference(const BarbarianTribe_MapConditionSet* mapConditionSetTypeReference) { m_MapConditionSetTypeReference = mapConditionSetTypeReference; }
 
-    // XP2 declaration 0x21ea790
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x21ea810
     void SetMapConditionSetType(const char * mapConditionSetType);
-    // XP2 declaration 0x21ea850
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x21ea8d0
     void SetTerrainType(const char * terrainType);
     BarbarianTribe_MapCondition();
     virtual ~BarbarianTribe_MapCondition();
     // XP2 declaration 0x231ad70
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x263d050
     const char * GetTerrainType() const;
-    // XP2 declaration 0x263d090
     const char * GetFeatureType() const;
-    // XP2 declaration 0x263d0d0
     const char * GetResourceType() const;
 
 private:

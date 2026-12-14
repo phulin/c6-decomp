@@ -18,15 +18,12 @@ public:
     // Linux XP2 RVA 0x2273320
     void SetHash(std::int32_t hash) { m_Hash = hash; }
 
-    // XP2 declaration 0x221ae00
     void SetKind(const char * kind);
-    // XP2 declaration 0x221ae20
     void SetType(const char * type);
     Type();
     virtual ~Type();
     // XP2 declaration 0x231ec40
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ec70
     const char * GetTypeName() const;
 
 private:

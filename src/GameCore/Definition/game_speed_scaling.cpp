@@ -1,71 +1,23 @@
 #include "GameCore/Definition/game_speed_scaling.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f9e20
-void GameSpeed_Scaling::SetGameSpeedScalingType(const char * gameSpeedScalingType) {
-    /* XP2 assembly
-    0x21f9e20: push   r14
-    0x21f9e22: push   rbx
-    0x21f9e23: push   rax
-    0x21f9e24: mov    rbx,rsi
-    0x21f9e27: mov    r14,rdi
-    0x21f9e2a: lea    rdi,[r14+0x28]
-    0x21f9e2e: test   rbx,rbx
-    0x21f9e31: je     21f9e45
-    0x21f9e33: mov    rsi,rbx
-    0x21f9e36: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f9e3b: mov    rdi,rbx
-    0x21f9e3e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f9e43: jmp    21f9e4c
-    0x21f9e45: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f9e4a: xor    eax,eax
-    0x21f9e4c: mov    DWORD PTR [r14+0x18],eax
-    0x21f9e50: add    rsp,0x8
-    0x21f9e54: pop    rbx
-    0x21f9e55: pop    r14
-    0x21f9e57: ret
-    */
-    ::xp2::unimplemented(0x21f9e20);
+// Linux XP2 RVA 0x21f9e20
+void GameSpeed_Scaling::SetGameSpeedScalingType(const char* gameSpeedScalingType) {
+    m_GameSpeedScalingType = gameSpeedScalingType ? gameSpeedScalingType : "";
+    m_GameSpeedScalingTypeHash = gameSpeedScalingType ? c6::initialization::MakeHash(gameSpeedScalingType) : 0;
 }
 
-// XP2 pending 0x21f9e60
-void GameSpeed_Scaling::SetGameSpeedType(const char * gameSpeedType) {
-    /* XP2 assembly
-    0x21f9e60: add    rdi,0x30
-    0x21f9e64: test   rsi,rsi
-    0x21f9e67: je     21f9e6e
-    0x21f9e69: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f9e6e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f9e60);
+// Linux XP2 RVA 0x21f9e60
+void GameSpeed_Scaling::SetGameSpeedType(const char* gameSpeedType) {
+    m_GameSpeedType = gameSpeedType ? gameSpeedType : "";
 }
 
-// XP2 pending 0x21f9e80
-void GameSpeed_Scaling::SetScalingType(const char * scalingType) {
-    /* XP2 assembly
-    0x21f9e80: push   r14
-    0x21f9e82: push   rbx
-    0x21f9e83: push   rax
-    0x21f9e84: mov    rbx,rsi
-    0x21f9e87: mov    r14,rdi
-    0x21f9e8a: lea    rdi,[r14+0x38]
-    0x21f9e8e: test   rbx,rbx
-    0x21f9e91: je     21f9ea5
-    0x21f9e93: mov    rsi,rbx
-    0x21f9e96: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f9e9b: mov    rdi,rbx
-    0x21f9e9e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f9ea3: jmp    21f9eac
-    0x21f9ea5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f9eaa: xor    eax,eax
-    0x21f9eac: mov    DWORD PTR [r14+0x1c],eax
-    0x21f9eb0: add    rsp,0x8
-    0x21f9eb4: pop    rbx
-    0x21f9eb5: pop    r14
-    0x21f9eb7: ret
-    */
-    ::xp2::unimplemented(0x21f9e80);
+// Linux XP2 RVA 0x21f9e80
+void GameSpeed_Scaling::SetScalingType(const char* scalingType) {
+    m_ScalingType = scalingType ? scalingType : "";
+    m_ScalingTypeHash = scalingType ? c6::initialization::MakeHash(scalingType) : 0;
 }
 
 // XP2 pending 0x2235450
@@ -166,13 +118,9 @@ void GameSpeed_Scaling::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c150);
 }
 
-// XP2 pending 0x231c180
-const char * GameSpeed_Scaling::GetTypeName() const {
-    /* XP2 assembly
-    0x231c180: add    rdi,0x28
-    0x231c184: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c180);
+// Linux XP2 RVA 0x231c180
+const char* GameSpeed_Scaling::GetTypeName() const {
+    return m_GameSpeedScalingType.c_str();
 }
 
 } // namespace GameCore::Definition

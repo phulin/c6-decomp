@@ -1,59 +1,18 @@
 #include "GameCore/Definition/terrain_yield_change.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2219fe0
-void Terrain_YieldChange::SetTerrainType(const char * terrainType) {
-    /* XP2 assembly
-    0x2219fe0: push   r14
-    0x2219fe2: push   rbx
-    0x2219fe3: push   rax
-    0x2219fe4: mov    rbx,rsi
-    0x2219fe7: mov    r14,rdi
-    0x2219fea: lea    rdi,[r14+0x28]
-    0x2219fee: test   rbx,rbx
-    0x2219ff1: je     221a005
-    0x2219ff3: mov    rsi,rbx
-    0x2219ff6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2219ffb: mov    rdi,rbx
-    0x2219ffe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221a003: jmp    221a00c
-    0x221a005: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221a00a: xor    eax,eax
-    0x221a00c: mov    DWORD PTR [r14+0x18],eax
-    0x221a010: add    rsp,0x8
-    0x221a014: pop    rbx
-    0x221a015: pop    r14
-    0x221a017: ret
-    */
-    ::xp2::unimplemented(0x2219fe0);
+// Linux XP2 RVA 0x2219fe0
+void Terrain_YieldChange::SetTerrainType(const char* terrainType) {
+    m_TerrainType = terrainType ? terrainType : "";
+    m_TerrainTypeHash = terrainType ? c6::initialization::MakeHash(terrainType) : 0;
 }
 
-// XP2 pending 0x221a020
-void Terrain_YieldChange::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x221a020: push   r14
-    0x221a022: push   rbx
-    0x221a023: push   rax
-    0x221a024: mov    rbx,rsi
-    0x221a027: mov    r14,rdi
-    0x221a02a: lea    rdi,[r14+0x30]
-    0x221a02e: test   rbx,rbx
-    0x221a031: je     221a045
-    0x221a033: mov    rsi,rbx
-    0x221a036: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221a03b: mov    rdi,rbx
-    0x221a03e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221a043: jmp    221a04c
-    0x221a045: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221a04a: xor    eax,eax
-    0x221a04c: mov    DWORD PTR [r14+0x1c],eax
-    0x221a050: add    rsp,0x8
-    0x221a054: pop    rbx
-    0x221a055: pop    r14
-    0x221a057: ret
-    */
-    ::xp2::unimplemented(0x221a020);
+// Linux XP2 RVA 0x221a020
+void Terrain_YieldChange::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
+    m_YieldTypeHash = yieldType ? c6::initialization::MakeHash(yieldType) : 0;
 }
 
 // XP2 pending 0x22727e0

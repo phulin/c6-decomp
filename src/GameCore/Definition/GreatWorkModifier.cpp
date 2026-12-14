@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fd960
-void GreatWorkModifier::SetGreatWorkType(const char * greatWorkType) {
-    /* XP2 assembly
-    0x21fd960: add    rdi,0x18
-    0x21fd964: test   rsi,rsi
-    0x21fd967: je     21fd96e
-    0x21fd969: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fd96e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x21fd960);
+// Linux XP2 RVA 0x21fd960
+void GreatWorkModifier::SetGreatWorkType(const char* greatWorkType) {
+    m_GreatWorkType = greatWorkType ? greatWorkType : "";
 }
 
-// XP2 pending 0x21fd980
-void GreatWorkModifier::SetModifierID(const char * modifierID) {
-    /* XP2 assembly
-    0x21fd980: add    rdi,0x20
-    0x21fd984: test   rsi,rsi
-    0x21fd987: je     21fd98e
-    0x21fd989: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fd98e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x21fd980);
+// Linux XP2 RVA 0x21fd980
+void GreatWorkModifier::SetModifierID(const char* modifierID) {
+    m_ModifierID = modifierID ? modifierID : "";
 }
 
 // Linux XP2 RVA 0x2238f20

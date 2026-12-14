@@ -26,11 +26,8 @@ public:
     // Linux XP2 RVA 0x228c1e0
     void SetPlayerCivLevelReference(const CivilizationLevel* playerCivLevelReference) { m_PlayerCivLevelReference = playerCivLevelReference; }
 
-    // XP2 declaration 0x21f32b0
     void SetDiplomaticStateType(const char * diplomaticStateType);
-    // XP2 declaration 0x21f32d0
     void SetOpponentCivLevel(const char * opponentCivLevel);
-    // XP2 declaration 0x21f32f0
     void SetPlayerCivLevel(const char * playerCivLevel);
     DiplomaticStartState();
     virtual ~DiplomaticStartState();

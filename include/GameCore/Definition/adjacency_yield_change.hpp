@@ -5,11 +5,25 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Adjacency_YieldChange : public IProperties {
     std::int32_t m_DatabaseRowId{};
 
 public:
+    std::optional<std::string> m_AdjacentDistrict{};
+    std::optional<std::string> m_AdjacentFeature{};
+    std::optional<std::string> m_AdjacentImprovement{};
+    std::optional<std::string> m_AdjacentTerrain{};
+    std::string m_Description{};
+    std::optional<std::string> m_ObsoleteCivic{};
+    std::optional<std::string> m_ObsoleteTech{};
+    std::optional<std::string> m_PrereqCivic{};
+    std::optional<std::string> m_PrereqTech{};
+    std::string m_YieldType{};
+
     std::uint32_t m_CollectionIndex{};
 
     // Linux XP2 RVA 0x22a6810
@@ -113,29 +127,17 @@ public:
     // Linux XP2 RVA 0x2a41310
     [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
 
-    // XP2 declaration 0x21e7550
     void SetAdjacentDistrict(const char * adjacentDistrict);
-    // XP2 declaration 0x21e75b0
     void SetAdjacentFeature(const char * adjacentFeature);
-    // XP2 declaration 0x21e7610
     void SetAdjacentImprovement(const char * adjacentImprovement);
-    // XP2 declaration 0x21e7670
     void SetAdjacentResourceClass(const char * adjacentResourceClass);
-    // XP2 declaration 0x21e7690
     void SetAdjacentTerrain(const char * adjacentTerrain);
-    // XP2 declaration 0x21e76f0
     void SetDescription(const char * description);
-    // XP2 declaration 0x21e7710
     void SetID(const char * iD);
-    // XP2 declaration 0x21e7730
     void SetObsoleteCivic(const char * obsoleteCivic);
-    // XP2 declaration 0x21e7790
     void SetObsoleteTech(const char * obsoleteTech);
-    // XP2 declaration 0x21e7800
     void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x21e7870
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x21e78e0
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x221f9f0
     static void Construct();
@@ -147,7 +149,6 @@ public:
     void SetDistrictReference(const GameCore::Definition::District * districtReference);
     // XP2 declaration 0x231a970
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x2a41420
     const char * GetDescription() const;
 };
 }

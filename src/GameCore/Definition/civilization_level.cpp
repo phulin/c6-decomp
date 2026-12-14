@@ -1,32 +1,12 @@
 #include "GameCore/Definition/civilization_level.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21eff10
-void CivilizationLevel::SetCivilizationLevelType(const char * civilizationLevelType) {
-    /* XP2 assembly
-    0x21eff10: push   r14
-    0x21eff12: push   rbx
-    0x21eff13: push   rax
-    0x21eff14: mov    rbx,rsi
-    0x21eff17: mov    r14,rdi
-    0x21eff1a: lea    rdi,[r14+0x20]
-    0x21eff1e: test   rbx,rbx
-    0x21eff21: je     21eff35
-    0x21eff23: mov    rsi,rbx
-    0x21eff26: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eff2b: mov    rdi,rbx
-    0x21eff2e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21eff33: jmp    21eff3c
-    0x21eff35: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21eff3a: xor    eax,eax
-    0x21eff3c: mov    DWORD PTR [r14+0x18],eax
-    0x21eff40: add    rsp,0x8
-    0x21eff44: pop    rbx
-    0x21eff45: pop    r14
-    0x21eff47: ret
-    */
-    ::xp2::unimplemented(0x21eff10);
+// Linux XP2 RVA 0x21eff10
+void CivilizationLevel::SetCivilizationLevelType(const char* civilizationLevelType) {
+    m_CivilizationLevelType = civilizationLevelType ? civilizationLevelType : "";
+    m_CivilizationLevelTypeHash = civilizationLevelType ? c6::initialization::MakeHash(civilizationLevelType) : 0;
 }
 
 // XP2 pending 0x222a540
@@ -105,13 +85,9 @@ void CivilizationLevel::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231b3d0);
 }
 
-// XP2 pending 0x231b400
-const char * CivilizationLevel::GetTypeName() const {
-    /* XP2 assembly
-    0x231b400: add    rdi,0x20
-    0x231b404: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231b400);
+// Linux XP2 RVA 0x231b400
+const char* CivilizationLevel::GetTypeName() const {
+    return m_CivilizationLevelType.c_str();
 }
 
 } // namespace GameCore::Definition

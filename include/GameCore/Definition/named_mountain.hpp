@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class NamedMountain : public IProperties {
 public:
+    std::string m_NamedMountainType{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x229a140
@@ -35,9 +40,7 @@ public:
     // Linux XP2 RVA 0x22ea9e0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NamedMountainTypeHash; }
 
-    // XP2 declaration 0x2203be0
     void SetName(const char * name);
-    // XP2 declaration 0x2203c00
     void SetNamedMountainType(const char * namedMountainType);
     // XP2 declaration 0x2240010
     static void Construct();
@@ -46,7 +49,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231d190
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d1c0
     const char * GetTypeName() const;
 };
 }

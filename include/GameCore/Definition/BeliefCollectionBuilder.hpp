@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class BeliefCollectionBuilder {
 public:
-    // XP2 declaration 0x21eb0a0
     static GameCore::Definition::Belief * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

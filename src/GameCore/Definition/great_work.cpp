@@ -1,256 +1,53 @@
 #include "GameCore/Definition/great_work.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fd440
-void GreatWork::SetAudio(const char * audio) {
-    /* XP2 assembly
-    0x21fd440: push   r14
-    0x21fd442: push   rbx
-    0x21fd443: push   rax
-    0x21fd444: mov    rbx,rdi
-    0x21fd447: test   rsi,rsi
-    0x21fd44a: je     21fd476
-    0x21fd44c: mov    r14,rsp
-    0x21fd44f: mov    rdi,r14
-    0x21fd452: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fd457: add    rbx,0x40
-    0x21fd45b: mov    rdi,rbx
-    0x21fd45e: mov    rsi,r14
-    0x21fd461: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fd466: mov    rdi,rsp
-    0x21fd469: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fd46e: add    rsp,0x8
-    0x21fd472: pop    rbx
-    0x21fd473: pop    r14
-    0x21fd475: ret
-    0x21fd476: add    rbx,0x40
-    0x21fd47a: mov    rdi,rbx
-    0x21fd47d: add    rsp,0x8
-    0x21fd481: pop    rbx
-    0x21fd482: pop    r14
-    0x21fd484: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fd489: mov    rbx,rax
-    0x21fd48c: mov    rdi,rsp
-    0x21fd48f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fd494: mov    rdi,rbx
-    0x21fd497: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21fd440);
+// Linux XP2 RVA 0x21fd440
+void GreatWork::SetAudio(const char* audio) {
+    if (audio) m_Audio = audio;
+    else m_Audio.reset();
 }
 
-// XP2 pending 0x21fd4a0
-void GreatWork::SetEraType(const char * eraType) {
-    /* XP2 assembly
-    0x21fd4a0: push   r14
-    0x21fd4a2: push   rbx
-    0x21fd4a3: push   rax
-    0x21fd4a4: mov    rbx,rdi
-    0x21fd4a7: test   rsi,rsi
-    0x21fd4aa: je     21fd4d6
-    0x21fd4ac: mov    r14,rsp
-    0x21fd4af: mov    rdi,r14
-    0x21fd4b2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fd4b7: add    rbx,0x50
-    0x21fd4bb: mov    rdi,rbx
-    0x21fd4be: mov    rsi,r14
-    0x21fd4c1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fd4c6: mov    rdi,rsp
-    0x21fd4c9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fd4ce: add    rsp,0x8
-    0x21fd4d2: pop    rbx
-    0x21fd4d3: pop    r14
-    0x21fd4d5: ret
-    0x21fd4d6: add    rbx,0x50
-    0x21fd4da: mov    rdi,rbx
-    0x21fd4dd: add    rsp,0x8
-    0x21fd4e1: pop    rbx
-    0x21fd4e2: pop    r14
-    0x21fd4e4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fd4e9: mov    rbx,rax
-    0x21fd4ec: mov    rdi,rsp
-    0x21fd4ef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fd4f4: mov    rdi,rbx
-    0x21fd4f7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21fd4a0);
+// Linux XP2 RVA 0x21fd4a0
+void GreatWork::SetEraType(const char* eraType) {
+    if (eraType) m_EraType = eraType;
+    else m_EraType.reset();
 }
 
-// XP2 pending 0x21fd500
-void GreatWork::SetGreatPersonIndividualType(const char * greatPersonIndividualType) {
-    /* XP2 assembly
-    0x21fd500: push   r14
-    0x21fd502: push   rbx
-    0x21fd503: push   rax
-    0x21fd504: mov    rbx,rdi
-    0x21fd507: test   rsi,rsi
-    0x21fd50a: je     21fd536
-    0x21fd50c: mov    r14,rsp
-    0x21fd50f: mov    rdi,r14
-    0x21fd512: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fd517: add    rbx,0x60
-    0x21fd51b: mov    rdi,rbx
-    0x21fd51e: mov    rsi,r14
-    0x21fd521: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fd526: mov    rdi,rsp
-    0x21fd529: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fd52e: add    rsp,0x8
-    0x21fd532: pop    rbx
-    0x21fd533: pop    r14
-    0x21fd535: ret
-    0x21fd536: add    rbx,0x60
-    0x21fd53a: mov    rdi,rbx
-    0x21fd53d: add    rsp,0x8
-    0x21fd541: pop    rbx
-    0x21fd542: pop    r14
-    0x21fd544: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fd549: mov    rbx,rax
-    0x21fd54c: mov    rdi,rsp
-    0x21fd54f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fd554: mov    rdi,rbx
-    0x21fd557: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21fd500);
+// Linux XP2 RVA 0x21fd500
+void GreatWork::SetGreatPersonIndividualType(const char* greatPersonIndividualType) {
+    if (greatPersonIndividualType) m_GreatPersonIndividualType = greatPersonIndividualType;
+    else m_GreatPersonIndividualType.reset();
 }
 
-// XP2 pending 0x21fd560
-void GreatWork::SetGreatWorkObjectType(const char * greatWorkObjectType) {
-    /* XP2 assembly
-    0x21fd560: push   r14
-    0x21fd562: push   rbx
-    0x21fd563: push   rax
-    0x21fd564: mov    rbx,rsi
-    0x21fd567: mov    r14,rdi
-    0x21fd56a: lea    rdi,[r14+0x28]
-    0x21fd56e: test   rbx,rbx
-    0x21fd571: je     21fd585
-    0x21fd573: mov    rsi,rbx
-    0x21fd576: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fd57b: mov    rdi,rbx
-    0x21fd57e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fd583: jmp    21fd58c
-    0x21fd585: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fd58a: xor    eax,eax
-    0x21fd58c: mov    DWORD PTR [r14+0x18],eax
-    0x21fd590: add    rsp,0x8
-    0x21fd594: pop    rbx
-    0x21fd595: pop    r14
-    0x21fd597: ret
-    */
-    ::xp2::unimplemented(0x21fd560);
+// Linux XP2 RVA 0x21fd560
+void GreatWork::SetGreatWorkObjectType(const char* greatWorkObjectType) {
+    m_GreatWorkObjectType = greatWorkObjectType ? greatWorkObjectType : "";
+    m_GreatWorkObjectTypeHash = greatWorkObjectType ? c6::initialization::MakeHash(greatWorkObjectType) : 0;
 }
 
-// XP2 pending 0x21fd5a0
-void GreatWork::SetGreatWorkType(const char * greatWorkType) {
-    /* XP2 assembly
-    0x21fd5a0: push   r14
-    0x21fd5a2: push   rbx
-    0x21fd5a3: push   rax
-    0x21fd5a4: mov    rbx,rsi
-    0x21fd5a7: mov    r14,rdi
-    0x21fd5aa: lea    rdi,[r14+0x30]
-    0x21fd5ae: test   rbx,rbx
-    0x21fd5b1: je     21fd5c5
-    0x21fd5b3: mov    rsi,rbx
-    0x21fd5b6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fd5bb: mov    rdi,rbx
-    0x21fd5be: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fd5c3: jmp    21fd5cc
-    0x21fd5c5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fd5ca: xor    eax,eax
-    0x21fd5cc: mov    DWORD PTR [r14+0x1c],eax
-    0x21fd5d0: add    rsp,0x8
-    0x21fd5d4: pop    rbx
-    0x21fd5d5: pop    r14
-    0x21fd5d7: ret
-    */
-    ::xp2::unimplemented(0x21fd5a0);
+// Linux XP2 RVA 0x21fd5a0
+void GreatWork::SetGreatWorkType(const char* greatWorkType) {
+    m_GreatWorkType = greatWorkType ? greatWorkType : "";
+    m_GreatWorkTypeHash = greatWorkType ? c6::initialization::MakeHash(greatWorkType) : 0;
 }
 
-// XP2 pending 0x21fd5e0
-void GreatWork::SetImage(const char * image) {
-    /* XP2 assembly
-    0x21fd5e0: push   r14
-    0x21fd5e2: push   rbx
-    0x21fd5e3: push   rax
-    0x21fd5e4: mov    rbx,rdi
-    0x21fd5e7: test   rsi,rsi
-    0x21fd5ea: je     21fd616
-    0x21fd5ec: mov    r14,rsp
-    0x21fd5ef: mov    rdi,r14
-    0x21fd5f2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fd5f7: add    rbx,0x70
-    0x21fd5fb: mov    rdi,rbx
-    0x21fd5fe: mov    rsi,r14
-    0x21fd601: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fd606: mov    rdi,rsp
-    0x21fd609: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fd60e: add    rsp,0x8
-    0x21fd612: pop    rbx
-    0x21fd613: pop    r14
-    0x21fd615: ret
-    0x21fd616: add    rbx,0x70
-    0x21fd61a: mov    rdi,rbx
-    0x21fd61d: add    rsp,0x8
-    0x21fd621: pop    rbx
-    0x21fd622: pop    r14
-    0x21fd624: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fd629: mov    rbx,rax
-    0x21fd62c: mov    rdi,rsp
-    0x21fd62f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fd634: mov    rdi,rbx
-    0x21fd637: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21fd5e0);
+// Linux XP2 RVA 0x21fd5e0
+void GreatWork::SetImage(const char* image) {
+    if (image) m_Image = image;
+    else m_Image.reset();
 }
 
-// XP2 pending 0x21fd640
-void GreatWork::SetName(const char * name) {
-    /* XP2 assembly
-    0x21fd640: add    rdi,0x38
-    0x21fd644: test   rsi,rsi
-    0x21fd647: je     21fd64e
-    0x21fd649: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fd64e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fd640);
+// Linux XP2 RVA 0x21fd640
+void GreatWork::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x21fd660
-void GreatWork::SetQuote(const char * quote) {
-    /* XP2 assembly
-    0x21fd660: push   r14
-    0x21fd662: push   rbx
-    0x21fd663: push   rax
-    0x21fd664: mov    rbx,rdi
-    0x21fd667: test   rsi,rsi
-    0x21fd66a: je     21fd696
-    0x21fd66c: mov    r14,rsp
-    0x21fd66f: mov    rdi,r14
-    0x21fd672: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fd677: sub    rbx,0xffffffffffffff80
-    0x21fd67b: mov    rdi,rbx
-    0x21fd67e: mov    rsi,r14
-    0x21fd681: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fd686: mov    rdi,rsp
-    0x21fd689: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fd68e: add    rsp,0x8
-    0x21fd692: pop    rbx
-    0x21fd693: pop    r14
-    0x21fd695: ret
-    0x21fd696: sub    rbx,0xffffffffffffff80
-    0x21fd69a: mov    rdi,rbx
-    0x21fd69d: add    rsp,0x8
-    0x21fd6a1: pop    rbx
-    0x21fd6a2: pop    r14
-    0x21fd6a4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fd6a9: mov    rbx,rax
-    0x21fd6ac: mov    rdi,rsp
-    0x21fd6af: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fd6b4: mov    rdi,rbx
-    0x21fd6b7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21fd660);
+// Linux XP2 RVA 0x21fd660
+void GreatWork::SetQuote(const char* quote) {
+    if (quote) m_Quote = quote;
+    else m_Quote.reset();
 }
 
 // XP2 pending 0x2238860
@@ -408,13 +205,9 @@ void GreatWork::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c740);
 }
 
-// XP2 pending 0x242fb70
-const char * GreatWork::GetGreatWorkType() const {
-    /* XP2 assembly
-    0x242fb70: add    rdi,0x30
-    0x242fb74: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x242fb70);
+// Linux XP2 RVA 0x242fb70
+const char* GreatWork::GetGreatWorkType() const {
+    return m_GreatWorkType.c_str();
 }
 
 } // namespace GameCore::Definition

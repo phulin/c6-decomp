@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GoodyHutSubType : public IProperties {
 public:
+    std::optional<std::string> m_Description{};
+    std::string m_ModifierID{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x22946c0
@@ -80,13 +86,9 @@ public:
     // Linux XP2 RVA 0x2b07a70
     [[nodiscard]] std::int32_t GetWeight() const { return m_Weight; }
 
-    // XP2 declaration 0x21fa260
     void SetDescription(const char * description);
-    // XP2 declaration 0x21fa2c0
     void SetGoodyHut(const char * goodyHut);
-    // XP2 declaration 0x21fa2e0
     void SetModifierID(const char * modifierID);
-    // XP2 declaration 0x21fa300
     void SetSubTypeGoodyHut(const char * subTypeGoodyHut);
     // XP2 declaration 0x2235a70
     static void Construct();
@@ -95,9 +97,7 @@ public:
     void Destruct();
     // XP2 declaration 0x231c200
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c230
     const char * GetTypeName() const;
-    // XP2 declaration 0x2b07dd0
     const char * GetDescription() const;
 };
 }

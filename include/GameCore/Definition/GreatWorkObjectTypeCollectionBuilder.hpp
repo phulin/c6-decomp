@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class GreatWorkObjectTypeCollectionBuilder {
 public:
-    // XP2 declaration 0x21fdb00
     static GameCore::Definition::GreatWorkObjectType * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

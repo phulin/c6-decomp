@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class GreatPersonIndividualCollectionBuilder {
 public:
-    // XP2 declaration 0x21fcc90
     static GameCore::Definition::GreatPersonIndividual * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

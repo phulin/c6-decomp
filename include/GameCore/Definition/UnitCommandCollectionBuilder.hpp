@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class UnitCommandCollectionBuilder {
 public:
-    // XP2 declaration 0x221cca0
     static GameCore::Definition::UnitCommand * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

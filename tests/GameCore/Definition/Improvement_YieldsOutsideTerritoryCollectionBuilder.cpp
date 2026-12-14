@@ -1,3 +1,1 @@
 #include "GameCore/Definition/Improvement_YieldsOutsideTerritoryCollectionBuilder.hpp"
-
-// XP2 test 0x22011d0 Improvement_YieldsOutsideTerritoryCollectionBuilder::BuildDefinition

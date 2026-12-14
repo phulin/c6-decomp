@@ -1,142 +1,39 @@
 #include "GameCore/Definition/victory.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221ec10
-void Victory::SetBlurb(const char * blurb) {
-    /* XP2 assembly
-    0x221ec10: add    rdi,0x20
-    0x221ec14: test   rsi,rsi
-    0x221ec17: je     221ec1e
-    0x221ec19: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221ec1e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221ec10);
+// Linux XP2 RVA 0x221ec10
+void Victory::SetBlurb(const char* blurb) {
+    m_Blurb = blurb ? blurb : "";
 }
 
-// XP2 pending 0x221ec30
-void Victory::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x221ec30: push   r14
-    0x221ec32: push   rbx
-    0x221ec33: push   rax
-    0x221ec34: mov    rbx,rdi
-    0x221ec37: test   rsi,rsi
-    0x221ec3a: je     221ec66
-    0x221ec3c: mov    r14,rsp
-    0x221ec3f: mov    rdi,r14
-    0x221ec42: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221ec47: add    rbx,0x40
-    0x221ec4b: mov    rdi,rbx
-    0x221ec4e: mov    rsi,r14
-    0x221ec51: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221ec56: mov    rdi,rsp
-    0x221ec59: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221ec5e: add    rsp,0x8
-    0x221ec62: pop    rbx
-    0x221ec63: pop    r14
-    0x221ec65: ret
-    0x221ec66: add    rbx,0x40
-    0x221ec6a: mov    rdi,rbx
-    0x221ec6d: add    rsp,0x8
-    0x221ec71: pop    rbx
-    0x221ec72: pop    r14
-    0x221ec74: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221ec79: mov    rbx,rax
-    0x221ec7c: mov    rdi,rsp
-    0x221ec7f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221ec84: mov    rdi,rbx
-    0x221ec87: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221ec30);
+// Linux XP2 RVA 0x221ec30
+void Victory::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
-// XP2 pending 0x221ec90
-void Victory::SetIcon(const char * icon) {
-    /* XP2 assembly
-    0x221ec90: push   r14
-    0x221ec92: push   rbx
-    0x221ec93: push   rax
-    0x221ec94: mov    rbx,rdi
-    0x221ec97: test   rsi,rsi
-    0x221ec9a: je     221ecc6
-    0x221ec9c: mov    r14,rsp
-    0x221ec9f: mov    rdi,r14
-    0x221eca2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221eca7: add    rbx,0x50
-    0x221ecab: mov    rdi,rbx
-    0x221ecae: mov    rsi,r14
-    0x221ecb1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221ecb6: mov    rdi,rsp
-    0x221ecb9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221ecbe: add    rsp,0x8
-    0x221ecc2: pop    rbx
-    0x221ecc3: pop    r14
-    0x221ecc5: ret
-    0x221ecc6: add    rbx,0x50
-    0x221ecca: mov    rdi,rbx
-    0x221eccd: add    rsp,0x8
-    0x221ecd1: pop    rbx
-    0x221ecd2: pop    r14
-    0x221ecd4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221ecd9: mov    rbx,rax
-    0x221ecdc: mov    rdi,rsp
-    0x221ecdf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221ece4: mov    rdi,rbx
-    0x221ece7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221ec90);
+// Linux XP2 RVA 0x221ec90
+void Victory::SetIcon(const char* icon) {
+    if (icon) m_Icon = icon;
+    else m_Icon.reset();
 }
 
-// XP2 pending 0x221ecf0
-void Victory::SetName(const char * name) {
-    /* XP2 assembly
-    0x221ecf0: add    rdi,0x28
-    0x221ecf4: test   rsi,rsi
-    0x221ecf7: je     221ecfe
-    0x221ecf9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221ecfe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221ecf0);
+// Linux XP2 RVA 0x221ecf0
+void Victory::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x221ed10
-void Victory::SetRequirementSetId(const char * requirementSetId) {
-    /* XP2 assembly
-    0x221ed10: add    rdi,0x30
-    0x221ed14: test   rsi,rsi
-    0x221ed17: je     221ed1e
-    0x221ed19: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221ed1e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221ed10);
+// Linux XP2 RVA 0x221ed10
+void Victory::SetRequirementSetId(const char* requirementSetId) {
+    m_RequirementSetId = requirementSetId ? requirementSetId : "";
 }
 
-// XP2 pending 0x221ed30
-void Victory::SetVictoryType(const char * victoryType) {
-    /* XP2 assembly
-    0x221ed30: push   r14
-    0x221ed32: push   rbx
-    0x221ed33: push   rax
-    0x221ed34: mov    rbx,rsi
-    0x221ed37: mov    r14,rdi
-    0x221ed3a: lea    rdi,[r14+0x38]
-    0x221ed3e: test   rbx,rbx
-    0x221ed41: je     221ed55
-    0x221ed43: mov    rsi,rbx
-    0x221ed46: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221ed4b: mov    rdi,rbx
-    0x221ed4e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221ed53: jmp    221ed5c
-    0x221ed55: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221ed5a: xor    eax,eax
-    0x221ed5c: mov    DWORD PTR [r14+0x18],eax
-    0x221ed60: add    rsp,0x8
-    0x221ed64: pop    rbx
-    0x221ed65: pop    r14
-    0x221ed67: ret
-    */
-    ::xp2::unimplemented(0x221ed30);
+// Linux XP2 RVA 0x221ed30
+void Victory::SetVictoryType(const char* victoryType) {
+    m_VictoryType = victoryType ? victoryType : "";
+    m_VictoryTypeHash = victoryType ? c6::initialization::MakeHash(victoryType) : 0;
 }
 
 // XP2 pending 0x2277620
@@ -266,22 +163,14 @@ void Victory::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231f260);
 }
 
-// XP2 pending 0x2907470
-const char * Victory::GetVictoryType() const {
-    /* XP2 assembly
-    0x2907470: add    rdi,0x38
-    0x2907474: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2907470);
+// Linux XP2 RVA 0x2907470
+const char* Victory::GetVictoryType() const {
+    return m_VictoryType.c_str();
 }
 
-// XP2 pending 0x295c900
-const char * Victory::GetName() const {
-    /* XP2 assembly
-    0x295c900: add    rdi,0x28
-    0x295c904: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295c900);
+// Linux XP2 RVA 0x295c900
+const char* Victory::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

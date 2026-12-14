@@ -1,69 +1,18 @@
 #include "GameCore/Definition/continent.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f0ef0
-void Continent::SetContinentType(const char * continentType) {
-    /* XP2 assembly
-    0x21f0ef0: push   r14
-    0x21f0ef2: push   rbx
-    0x21f0ef3: push   rax
-    0x21f0ef4: mov    rbx,rsi
-    0x21f0ef7: mov    r14,rdi
-    0x21f0efa: lea    rdi,[r14+0x20]
-    0x21f0efe: test   rbx,rbx
-    0x21f0f01: je     21f0f15
-    0x21f0f03: mov    rsi,rbx
-    0x21f0f06: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f0f0b: mov    rdi,rbx
-    0x21f0f0e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f0f13: jmp    21f0f1c
-    0x21f0f15: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f0f1a: xor    eax,eax
-    0x21f0f1c: mov    DWORD PTR [r14+0x18],eax
-    0x21f0f20: add    rsp,0x8
-    0x21f0f24: pop    rbx
-    0x21f0f25: pop    r14
-    0x21f0f27: ret
-    */
-    ::xp2::unimplemented(0x21f0ef0);
+// Linux XP2 RVA 0x21f0ef0
+void Continent::SetContinentType(const char* continentType) {
+    m_ContinentType = continentType ? continentType : "";
+    m_ContinentTypeHash = continentType ? c6::initialization::MakeHash(continentType) : 0;
 }
 
-// XP2 pending 0x21f0f30
-void Continent::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21f0f30: push   r14
-    0x21f0f32: push   rbx
-    0x21f0f33: push   rax
-    0x21f0f34: mov    rbx,rdi
-    0x21f0f37: test   rsi,rsi
-    0x21f0f3a: je     21f0f66
-    0x21f0f3c: mov    r14,rsp
-    0x21f0f3f: mov    rdi,r14
-    0x21f0f42: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f0f47: add    rbx,0x28
-    0x21f0f4b: mov    rdi,rbx
-    0x21f0f4e: mov    rsi,r14
-    0x21f0f51: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f0f56: mov    rdi,rsp
-    0x21f0f59: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f0f5e: add    rsp,0x8
-    0x21f0f62: pop    rbx
-    0x21f0f63: pop    r14
-    0x21f0f65: ret
-    0x21f0f66: add    rbx,0x28
-    0x21f0f6a: mov    rdi,rbx
-    0x21f0f6d: add    rsp,0x8
-    0x21f0f71: pop    rbx
-    0x21f0f72: pop    r14
-    0x21f0f74: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f0f79: mov    rbx,rax
-    0x21f0f7c: mov    rdi,rsp
-    0x21f0f7f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f0f84: mov    rdi,rbx
-    0x21f0f87: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f0f30);
+// Linux XP2 RVA 0x21f0f30
+void Continent::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
 // XP2 pending 0x222b430
@@ -147,13 +96,9 @@ void Continent::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231b570);
 }
 
-// XP2 pending 0x231b5a0
-const char * Continent::GetTypeName() const {
-    /* XP2 assembly
-    0x231b5a0: add    rdi,0x20
-    0x231b5a4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231b5a0);
+// Linux XP2 RVA 0x231b5a0
+const char* Continent::GetTypeName() const {
+    return m_ContinentType.c_str();
 }
 
 } // namespace GameCore::Definition

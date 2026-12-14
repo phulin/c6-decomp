@@ -1,114 +1,26 @@
 #include "GameCore/Definition/project_mode.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2206b60
-void Project_MODE::SetPrereqImprovement(const char * prereqImprovement) {
-    /* XP2 assembly
-    0x2206b60: push   r15
-    0x2206b62: push   r14
-    0x2206b64: push   rbx
-    0x2206b65: sub    rsp,0x10
-    0x2206b69: mov    rbx,rsi
-    0x2206b6c: mov    r14,rdi
-    0x2206b6f: test   rbx,rbx
-    0x2206b72: je     2206ba4
-    0x2206b74: lea    r15,[rsp+0x8]
-    0x2206b79: mov    rdi,r15
-    0x2206b7c: mov    rsi,rbx
-    0x2206b7f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2206b84: lea    rdi,[r14+0x30]
-    0x2206b88: mov    rsi,r15
-    0x2206b8b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2206b90: lea    rdi,[rsp+0x8]
-    0x2206b95: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2206b9a: mov    rdi,rbx
-    0x2206b9d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2206ba2: jmp    2206baf
-    0x2206ba4: lea    rdi,[r14+0x30]
-    0x2206ba8: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2206bad: xor    eax,eax
-    0x2206baf: mov    DWORD PTR [r14+0x1c],eax
-    0x2206bb3: add    rsp,0x10
-    0x2206bb7: pop    rbx
-    0x2206bb8: pop    r14
-    0x2206bba: pop    r15
-    0x2206bbc: ret
-    0x2206bbd: mov    rbx,rax
-    0x2206bc0: lea    rdi,[rsp+0x8]
-    0x2206bc5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2206bca: mov    rdi,rbx
-    0x2206bcd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2206b60);
+// Linux XP2 RVA 0x2206b60
+void Project_MODE::SetPrereqImprovement(const char* prereqImprovement) {
+    if (prereqImprovement) m_PrereqImprovement = prereqImprovement;
+    else m_PrereqImprovement.reset();
+    m_PrereqImprovementHash = prereqImprovement ? c6::initialization::MakeHash(prereqImprovement) : 0;
 }
 
-// XP2 pending 0x2206be0
-void Project_MODE::SetProjectType(const char * projectType) {
-    /* XP2 assembly
-    0x2206be0: push   r14
-    0x2206be2: push   rbx
-    0x2206be3: push   rax
-    0x2206be4: mov    rbx,rsi
-    0x2206be7: mov    r14,rdi
-    0x2206bea: lea    rdi,[r14+0x28]
-    0x2206bee: test   rbx,rbx
-    0x2206bf1: je     2206c05
-    0x2206bf3: mov    rsi,rbx
-    0x2206bf6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2206bfb: mov    rdi,rbx
-    0x2206bfe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2206c03: jmp    2206c0c
-    0x2206c05: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2206c0a: xor    eax,eax
-    0x2206c0c: mov    DWORD PTR [r14+0x18],eax
-    0x2206c10: add    rsp,0x8
-    0x2206c14: pop    rbx
-    0x2206c15: pop    r14
-    0x2206c17: ret
-    */
-    ::xp2::unimplemented(0x2206be0);
+// Linux XP2 RVA 0x2206be0
+void Project_MODE::SetProjectType(const char* projectType) {
+    m_ProjectType = projectType ? projectType : "";
+    m_ProjectTypeHash = projectType ? c6::initialization::MakeHash(projectType) : 0;
 }
 
-// XP2 pending 0x2206c20
-void Project_MODE::SetResourceType(const char * resourceType) {
-    /* XP2 assembly
-    0x2206c20: push   r15
-    0x2206c22: push   r14
-    0x2206c24: push   rbx
-    0x2206c25: sub    rsp,0x10
-    0x2206c29: mov    rbx,rsi
-    0x2206c2c: mov    r14,rdi
-    0x2206c2f: test   rbx,rbx
-    0x2206c32: je     2206c64
-    0x2206c34: lea    r15,[rsp+0x8]
-    0x2206c39: mov    rdi,r15
-    0x2206c3c: mov    rsi,rbx
-    0x2206c3f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2206c44: lea    rdi,[r14+0x40]
-    0x2206c48: mov    rsi,r15
-    0x2206c4b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2206c50: lea    rdi,[rsp+0x8]
-    0x2206c55: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2206c5a: mov    rdi,rbx
-    0x2206c5d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2206c62: jmp    2206c6f
-    0x2206c64: lea    rdi,[r14+0x40]
-    0x2206c68: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2206c6d: xor    eax,eax
-    0x2206c6f: mov    DWORD PTR [r14+0x20],eax
-    0x2206c73: add    rsp,0x10
-    0x2206c77: pop    rbx
-    0x2206c78: pop    r14
-    0x2206c7a: pop    r15
-    0x2206c7c: ret
-    0x2206c7d: mov    rbx,rax
-    0x2206c80: lea    rdi,[rsp+0x8]
-    0x2206c85: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2206c8a: mov    rdi,rbx
-    0x2206c8d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2206c20);
+// Linux XP2 RVA 0x2206c20
+void Project_MODE::SetResourceType(const char* resourceType) {
+    if (resourceType) m_ResourceType = resourceType;
+    else m_ResourceType.reset();
+    m_ResourceTypeHash = resourceType ? c6::initialization::MakeHash(resourceType) : 0;
 }
 
 // XP2 pending 0x2243500
@@ -205,13 +117,9 @@ void Project_MODE::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231d5d0);
 }
 
-// XP2 pending 0x231d600
-const char * Project_MODE::GetTypeName() const {
-    /* XP2 assembly
-    0x231d600: add    rdi,0x28
-    0x231d604: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231d600);
+// Linux XP2 RVA 0x231d600
+const char* Project_MODE::GetTypeName() const {
+    return m_ProjectType.c_str();
 }
 
 } // namespace GameCore::Definition

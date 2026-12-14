@@ -1,44 +1,17 @@
 #include "GameCore/Definition/difficulty.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f2280
-void Difficulty::SetDifficultyType(const char * difficultyType) {
-    /* XP2 assembly
-    0x21f2280: push   r14
-    0x21f2282: push   rbx
-    0x21f2283: push   rax
-    0x21f2284: mov    rbx,rsi
-    0x21f2287: mov    r14,rdi
-    0x21f228a: lea    rdi,[r14+0x20]
-    0x21f228e: test   rbx,rbx
-    0x21f2291: je     21f22a5
-    0x21f2293: mov    rsi,rbx
-    0x21f2296: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f229b: mov    rdi,rbx
-    0x21f229e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f22a3: jmp    21f22ac
-    0x21f22a5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f22aa: xor    eax,eax
-    0x21f22ac: mov    DWORD PTR [r14+0x18],eax
-    0x21f22b0: add    rsp,0x8
-    0x21f22b4: pop    rbx
-    0x21f22b5: pop    r14
-    0x21f22b7: ret
-    */
-    ::xp2::unimplemented(0x21f2280);
+// Linux XP2 RVA 0x21f2280
+void Difficulty::SetDifficultyType(const char* difficultyType) {
+    m_DifficultyType = difficultyType ? difficultyType : "";
+    m_DifficultyTypeHash = difficultyType ? c6::initialization::MakeHash(difficultyType) : 0;
 }
 
-// XP2 pending 0x21f22c0
-void Difficulty::SetName(const char * name) {
-    /* XP2 assembly
-    0x21f22c0: add    rdi,0x28
-    0x21f22c4: test   rsi,rsi
-    0x21f22c7: je     21f22ce
-    0x21f22c9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f22ce: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f22c0);
+// Linux XP2 RVA 0x21f22c0
+void Difficulty::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
 // XP2 pending 0x222b7e0
@@ -122,22 +95,14 @@ void Difficulty::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231b780);
 }
 
-// XP2 pending 0x26db250
-const char * Difficulty::GetDifficultyType() const {
-    /* XP2 assembly
-    0x26db250: add    rdi,0x20
-    0x26db254: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x26db250);
+// Linux XP2 RVA 0x26db250
+const char* Difficulty::GetDifficultyType() const {
+    return m_DifficultyType.c_str();
 }
 
-// XP2 pending 0x295c0a0
-const char * Difficulty::GetName() const {
-    /* XP2 assembly
-    0x295c0a0: add    rdi,0x28
-    0x295c0a4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295c0a0);
+// Linux XP2 RVA 0x295c0a0
+const char* Difficulty::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

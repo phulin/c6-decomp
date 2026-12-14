@@ -22,13 +22,11 @@ public:
     // Linux XP2 RVA 0x2321050
     void SetCivilizationReference(const Civilization* civilizationReference) { m_CivilizationReference = civilizationReference; }
 
-    // XP2 declaration 0x2217e80
     void SetCivilizationType(const char * civilizationType);
     StartBiasRiver();
     virtual ~StartBiasRiver();
     // XP2 declaration 0x231e4b0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231e4e0
     const char * GetTypeName() const;
 
 private:

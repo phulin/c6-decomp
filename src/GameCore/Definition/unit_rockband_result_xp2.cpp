@@ -1,56 +1,22 @@
 #include "GameCore/Definition/unit_rockband_result_xp2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221e730
-void Unit_RockbandResult_XP2::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x221e730: add    rdi,0x30
-    0x221e734: test   rsi,rsi
-    0x221e737: je     221e73e
-    0x221e739: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221e73e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221e730);
+// Linux XP2 RVA 0x221e730
+void Unit_RockbandResult_XP2::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x221e750
-void Unit_RockbandResult_XP2::SetName(const char * name) {
-    /* XP2 assembly
-    0x221e750: add    rdi,0x38
-    0x221e754: test   rsi,rsi
-    0x221e757: je     221e75e
-    0x221e759: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221e75e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221e750);
+// Linux XP2 RVA 0x221e750
+void Unit_RockbandResult_XP2::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x221e770
-void Unit_RockbandResult_XP2::SetResultType(const char * resultType) {
-    /* XP2 assembly
-    0x221e770: push   r14
-    0x221e772: push   rbx
-    0x221e773: push   rax
-    0x221e774: mov    rbx,rsi
-    0x221e777: mov    r14,rdi
-    0x221e77a: lea    rdi,[r14+0x40]
-    0x221e77e: test   rbx,rbx
-    0x221e781: je     221e795
-    0x221e783: mov    rsi,rbx
-    0x221e786: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221e78b: mov    rdi,rbx
-    0x221e78e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221e793: jmp    221e79c
-    0x221e795: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221e79a: xor    eax,eax
-    0x221e79c: mov    DWORD PTR [r14+0x18],eax
-    0x221e7a0: add    rsp,0x8
-    0x221e7a4: pop    rbx
-    0x221e7a5: pop    r14
-    0x221e7a7: ret
-    */
-    ::xp2::unimplemented(0x221e770);
+// Linux XP2 RVA 0x221e770
+void Unit_RockbandResult_XP2::SetResultType(const char* resultType) {
+    m_ResultType = resultType ? resultType : "";
+    m_ResultTypeHash = resultType ? c6::initialization::MakeHash(resultType) : 0;
 }
 
 // XP2 pending 0x2277320
@@ -147,22 +113,14 @@ void Unit_RockbandResult_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQue
     ::xp2::unimplemented(0x231edb0);
 }
 
-// XP2 pending 0x231ede0
-const char * Unit_RockbandResult_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231ede0: add    rdi,0x40
-    0x231ede4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231ede0);
+// Linux XP2 RVA 0x231ede0
+const char* Unit_RockbandResult_XP2::GetTypeName() const {
+    return m_ResultType.c_str();
 }
 
-// XP2 pending 0x295e350
-const char * Unit_RockbandResult_XP2::GetName() const {
-    /* XP2 assembly
-    0x295e350: add    rdi,0x38
-    0x295e354: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295e350);
+// Linux XP2 RVA 0x295e350
+const char* Unit_RockbandResult_XP2::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

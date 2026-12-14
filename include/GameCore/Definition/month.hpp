@@ -16,17 +16,13 @@ public:
     // Linux XP2 RVA 0x22e8550
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MonthTypeHash; }
 
-    // XP2 declaration 0x22033e0
     void SetDescription(const char * description);
-    // XP2 declaration 0x2203400
     void SetMonthType(const char * monthType);
     Month();
     virtual ~Month();
     // XP2 declaration 0x231d090
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d0c0
     const char * GetTypeName() const;
-    // XP2 declaration 0x29651a0
     const char * GetDescription() const;
 
 private:

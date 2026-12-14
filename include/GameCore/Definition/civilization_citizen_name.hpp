@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class CivilizationCitizenName : public IProperties {
 public:
+    std::string m_CivilizationType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -33,9 +38,7 @@ public:
     // Linux XP2 RVA 0x2b557d0
     [[nodiscard]] bool IsModern() const { return m_Modern; }
 
-    // XP2 declaration 0x21efc90
     void SetCitizenName(const char * citizenName);
-    // XP2 declaration 0x21efcb0
     void SetCivilizationType(const char * civilizationType);
     // XP2 declaration 0x222a420
     static void Construct();

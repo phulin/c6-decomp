@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Unit_XP2 : public IProperties {
 public:
+    std::string m_UnitType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     bool m_CanCauseDisasters{};
@@ -79,9 +84,7 @@ public:
     // Linux XP2 RVA 0x21c15e0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_UnitTypeHash; }
 
-    // XP2 declaration 0x221e960
     void SetResourceMaintenanceType(const char * resourceMaintenanceType);
-    // XP2 declaration 0x221e9e0
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x2277420
     static void Construct();
@@ -90,7 +93,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231ee10
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ee40
     const char * GetTypeName() const;
 };
 }

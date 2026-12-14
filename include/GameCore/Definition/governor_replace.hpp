@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GovernorReplace : public IProperties {
 public:
+    std::string m_ReplacesGovernorType{};
+    std::string m_UniqueGovernorType{};
+
     std::int32_t m_DatabaseRowId{};
     const Governor* m_ReplacementGovernorReference{};
 
@@ -32,9 +38,7 @@ public:
     // Linux XP2 RVA 0x2b0d5c0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
-    // XP2 declaration 0x21fbfe0
     void SetReplacesGovernorType(const char * replacesGovernorType);
-    // XP2 declaration 0x21fc000
     void SetUniqueGovernorType(const char * uniqueGovernorType);
     // XP2 declaration 0x22373d0
     static void Construct();

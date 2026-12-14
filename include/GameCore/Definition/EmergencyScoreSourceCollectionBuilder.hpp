@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class EmergencyScoreSourceCollectionBuilder {
 public:
-    // XP2 declaration 0x21f71c0
     static GameCore::Definition::EmergencyScoreSource * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

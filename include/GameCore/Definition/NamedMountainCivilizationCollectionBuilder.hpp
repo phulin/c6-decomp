@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class NamedMountainCivilizationCollectionBuilder {
 public:
-    // XP2 declaration 0x2203d60
     static GameCore::Definition::NamedMountainCivilization * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

@@ -4,9 +4,15 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Improvement_ValidAdjacentResource : public IProperties {
 public:
+    std::string m_ImprovementType{};
+    std::string m_ResourceType{};
+
     std::int32_t m_DatabaseRowId{};
     const Improvement* m_ImprovementReference{};
     const Resource* m_ResourceReference{};
@@ -27,9 +33,7 @@ public:
     // Linux XP2 RVA 0x2a3e430
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
-    // XP2 declaration 0x2200540
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x2200560
     void SetResourceType(const char * resourceType);
     // XP2 declaration 0x223c470
     static void Construct();

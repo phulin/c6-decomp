@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class BuildingPrereqCollectionBuilder {
 public:
-    // XP2 declaration 0x21ed840
     static GameCore::Definition::BuildingPrereq * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

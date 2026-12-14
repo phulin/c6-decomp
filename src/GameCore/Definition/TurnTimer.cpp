@@ -1,56 +1,22 @@
 #include "GameCore/Definition/TurnTimer.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221aca0
-void TurnTimer::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x221aca0: add    rdi,0x20
-    0x221aca4: test   rsi,rsi
-    0x221aca7: je     221acae
-    0x221aca9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221acae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x221aca0);
+// Linux XP2 RVA 0x221aca0
+void TurnTimer::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x221acc0
-void TurnTimer::SetName(const char * name) {
-    /* XP2 assembly
-    0x221acc0: add    rdi,0x28
-    0x221acc4: test   rsi,rsi
-    0x221acc7: je     221acce
-    0x221acc9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221acce: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x221acc0);
+// Linux XP2 RVA 0x221acc0
+void TurnTimer::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x221ace0
-void TurnTimer::SetTurnTimerType(const char * turnTimerType) {
-    /* XP2 assembly
-    0x221ace0: push   r14
-    0x221ace2: push   rbx
-    0x221ace3: push   rax
-    0x221ace4: mov    rbx,rsi
-    0x221ace7: mov    r14,rdi
-    0x221acea: lea    rdi,[r14+0x30]
-    0x221acee: test   rbx,rbx
-    0x221acf1: je     221ad05
-    0x221acf3: mov    rsi,rbx
-    0x221acf6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221acfb: mov    rdi,rbx
-    0x221acfe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221ad03: jmp    221ad0c
-    0x221ad05: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221ad0a: xor    eax,eax
-    0x221ad0c: mov    DWORD PTR [r14+0x18],eax
-    0x221ad10: add    rsp,0x8
-    0x221ad14: pop    rbx
-    0x221ad15: pop    r14
-    0x221ad17: ret
-    */
-    xp2::unimplemented(0x221ace0);
+// Linux XP2 RVA 0x221ace0
+void TurnTimer::SetTurnTimerType(const char* turnTimerType) {
+    m_TurnTimerType = turnTimerType ? turnTimerType : "";
+    m_TurnTimerTypeHash = turnTimerType ? c6::initialization::MakeHash(turnTimerType) : 0;
 }
 
 // Linux XP2 RVA 0x2273220
@@ -80,22 +46,14 @@ void TurnTimer::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     xp2::unimplemented(0x231ebe0);
 }
 
-// XP2 pending 0x231ec10
-const char * TurnTimer::GetTypeName() const {
-    /* XP2 assembly
-    0x231ec10: add    rdi,0x30
-    0x231ec14: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231ec10);
+// Linux XP2 RVA 0x231ec10
+const char* TurnTimer::GetTypeName() const {
+    return m_TurnTimerType.c_str();
 }
 
-// XP2 pending 0x2c85530
-const char * TurnTimer::GetName() const {
-    /* XP2 assembly
-    0x2c85530: add    rdi,0x28
-    0x2c85534: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x2c85530);
+// Linux XP2 RVA 0x2c85530
+const char* TurnTimer::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

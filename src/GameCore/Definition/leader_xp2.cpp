@@ -1,69 +1,18 @@
 #include "GameCore/Definition/leader_xp2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22017b0
-void Leader_XP2::SetLeaderType(const char * leaderType) {
-    /* XP2 assembly
-    0x22017b0: push   r14
-    0x22017b2: push   rbx
-    0x22017b3: push   rax
-    0x22017b4: mov    rbx,rsi
-    0x22017b7: mov    r14,rdi
-    0x22017ba: lea    rdi,[r14+0x20]
-    0x22017be: test   rbx,rbx
-    0x22017c1: je     22017d5
-    0x22017c3: mov    rsi,rbx
-    0x22017c6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22017cb: mov    rdi,rbx
-    0x22017ce: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22017d3: jmp    22017dc
-    0x22017d5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22017da: xor    eax,eax
-    0x22017dc: mov    DWORD PTR [r14+0x18],eax
-    0x22017e0: add    rsp,0x8
-    0x22017e4: pop    rbx
-    0x22017e5: pop    r14
-    0x22017e7: ret
-    */
-    ::xp2::unimplemented(0x22017b0);
+// Linux XP2 RVA 0x22017b0
+void Leader_XP2::SetLeaderType(const char* leaderType) {
+    m_LeaderType = leaderType ? leaderType : "";
+    m_LeaderTypeHash = leaderType ? c6::initialization::MakeHash(leaderType) : 0;
 }
 
-// XP2 pending 0x22017f0
-void Leader_XP2::SetMinorCivBonusType(const char * minorCivBonusType) {
-    /* XP2 assembly
-    0x22017f0: push   r14
-    0x22017f2: push   rbx
-    0x22017f3: push   rax
-    0x22017f4: mov    rbx,rdi
-    0x22017f7: test   rsi,rsi
-    0x22017fa: je     2201826
-    0x22017fc: mov    r14,rsp
-    0x22017ff: mov    rdi,r14
-    0x2201802: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2201807: add    rbx,0x28
-    0x220180b: mov    rdi,rbx
-    0x220180e: mov    rsi,r14
-    0x2201811: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2201816: mov    rdi,rsp
-    0x2201819: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220181e: add    rsp,0x8
-    0x2201822: pop    rbx
-    0x2201823: pop    r14
-    0x2201825: ret
-    0x2201826: add    rbx,0x28
-    0x220182a: mov    rdi,rbx
-    0x220182d: add    rsp,0x8
-    0x2201831: pop    rbx
-    0x2201832: pop    r14
-    0x2201834: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2201839: mov    rbx,rax
-    0x220183c: mov    rdi,rsp
-    0x220183f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2201844: mov    rdi,rbx
-    0x2201847: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22017f0);
+// Linux XP2 RVA 0x22017f0
+void Leader_XP2::SetMinorCivBonusType(const char* minorCivBonusType) {
+    if (minorCivBonusType) m_MinorCivBonusType = minorCivBonusType;
+    else m_MinorCivBonusType.reset();
 }
 
 // XP2 pending 0x223e0b0
@@ -147,13 +96,9 @@ void Leader_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231ccf0);
 }
 
-// XP2 pending 0x231cd20
-const char * Leader_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231cd20: add    rdi,0x20
-    0x231cd24: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231cd20);
+// Linux XP2 RVA 0x231cd20
+const char* Leader_XP2::GetTypeName() const {
+    return m_LeaderType.c_str();
 }
 
 } // namespace GameCore::Definition

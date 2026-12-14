@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2203f70
-void NamedOceanCivilization::SetCivilizationType(const char * civilizationType) {
-    /* XP2 assembly
-    0x2203f70: add    rdi,0x18
-    0x2203f74: test   rsi,rsi
-    0x2203f77: je     2203f7e
-    0x2203f79: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2203f7e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2203f70);
+// Linux XP2 RVA 0x2203f70
+void NamedOceanCivilization::SetCivilizationType(const char* civilizationType) {
+    m_CivilizationType = civilizationType ? civilizationType : "";
 }
 
-// XP2 pending 0x2203f90
-void NamedOceanCivilization::SetNamedOceanType(const char * namedOceanType) {
-    /* XP2 assembly
-    0x2203f90: add    rdi,0x20
-    0x2203f94: test   rsi,rsi
-    0x2203f97: je     2203f9e
-    0x2203f99: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2203f9e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2203f90);
+// Linux XP2 RVA 0x2203f90
+void NamedOceanCivilization::SetNamedOceanType(const char* namedOceanType) {
+    m_NamedOceanType = namedOceanType ? namedOceanType : "";
 }
 
 // XP2 pending 0x22404e0

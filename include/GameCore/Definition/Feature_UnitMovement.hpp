@@ -22,13 +22,11 @@ public:
     // Linux XP2 RVA 0x2234e20
     void SetIsAllowPassthrough(bool allowPassthrough) { m_AllowPassthrough = allowPassthrough; }
 
-    // XP2 declaration 0x21f9570
     void SetFeatureType(const char * featureType);
     Feature_UnitMovement();
     virtual ~Feature_UnitMovement();
     // XP2 declaration 0x231bfd0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c000
     const char * GetTypeName() const;
 
 private:

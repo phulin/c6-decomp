@@ -27,21 +27,13 @@ public:
     // Linux XP2 RVA 0x22845a0
     void SetBoostTypeReference(const BoostName* boostTypeReference) { m_BoostTypeReference = boostTypeReference; }
 
-    // XP2 declaration 0x2113a00
     const char * GetBehaviorTree() const;
-    // XP2 declaration 0x21ec070
     void SetBehaviorTree(const char * behaviorTree);
-    // XP2 declaration 0x21ec0d0
     void SetHandlerId(const char * handlerId);
-    // XP2 declaration 0x21ec130
     void SetLuaScript(const char * luaScript);
-    // XP2 declaration 0x21ec190
     void SetOperationName(const char * operationName);
-    // XP2 declaration 0x21ec210
     void SetTechBoostType(const char * techBoostType);
-    // XP2 declaration 0x21ec230
     void SetUniquenessTag(const char * uniquenessTag);
-    // XP2 declaration 0x21ec2b0
     void SetWinnowFunction(const char * winnowFunction);
     BoostHandler();
     virtual ~BoostHandler();

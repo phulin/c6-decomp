@@ -1,3 +1,1 @@
 #include "GameCore/Definition/Building_YieldChangeBonusWithPowerCollectionBuilder.hpp"
-
-// XP2 test 0x21ee800 Building_YieldChangeBonusWithPowerCollectionBuilder::BuildDefinition

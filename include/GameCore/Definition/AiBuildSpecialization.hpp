@@ -33,11 +33,8 @@ public:
     // Linux XP2 RVA 0x2282ea0
     void SetYieldReference(const Yield* yieldReference) { m_YieldReference = yieldReference; }
 
-    // XP2 declaration 0x21e8510
     void SetBuildingYield(const char * buildingYield);
-    // XP2 declaration 0x21e8570
     void SetPrioritizationYield(const char * prioritizationYield);
-    // XP2 declaration 0x21e8590
     void SetSpecializationType(const char * specializationType);
     AiBuildSpecialization();
     virtual ~AiBuildSpecialization();

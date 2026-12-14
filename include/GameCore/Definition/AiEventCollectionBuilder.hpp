@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class AiEventCollectionBuilder {
 public:
-    // XP2 declaration 0x21e87b0
     static GameCore::Definition::AiEvent * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

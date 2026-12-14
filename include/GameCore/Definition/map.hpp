@@ -6,10 +6,17 @@
 
 #include "GameCore/Definition/references.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Map_GreatPersonClass;
 class Map : public IProperties {
 public:
+    std::optional<std::string> m_Description{};
+    std::string m_MapSizeType{};
+    std::string m_Name{};
+
     std::int32_t m_DatabaseRowId{};
     std::int32_t m_DefaultPlayers{};
     std::int32_t m_EstimatedNumCities{};
@@ -90,11 +97,8 @@ public:
     // Linux XP2 RVA 0x22e4620
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MapSizeTypeHash; }
 
-    // XP2 declaration 0x2201e50
     void SetDescription(const char * description);
-    // XP2 declaration 0x2201eb0
     void SetMapSizeType(const char * mapSizeType);
-    // XP2 declaration 0x2201ef0
     void SetName(const char * name);
     // XP2 declaration 0x223e600
     static void Construct();
@@ -103,11 +107,8 @@ public:
     void Destruct();
     // XP2 declaration 0x231cdd0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ce00
     const char * GetTypeName() const;
-    // XP2 declaration 0x2907330
     const char * GetMapSizeType() const;
-    // XP2 declaration 0x295bce0
     const char * GetName() const;
 };
 }

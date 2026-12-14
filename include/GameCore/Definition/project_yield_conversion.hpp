@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Project_YieldConversion : public IProperties {
 public:
+    std::string m_ProjectType{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Project* m_ProjectReference{};
@@ -35,9 +41,7 @@ public:
     // Linux XP2 RVA 0x285f790
     [[nodiscard]] std::int32_t GetPercentOfProductionRate() const { return m_PercentOfProductionRate; }
 
-    // XP2 declaration 0x2207400
     void SetProjectType(const char * projectType);
-    // XP2 declaration 0x2207420
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x2243df0
     static void Construct();

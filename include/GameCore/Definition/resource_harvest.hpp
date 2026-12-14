@@ -5,9 +5,16 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Resource_Harvest : public IProperties {
 public:
+    std::optional<std::string> m_PrereqTech{};
+    std::string m_ResourceType{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Yield* m_YieldReference{};
@@ -40,11 +47,8 @@ public:
     // Linux XP2 RVA 0x2bcd370
     [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
 
-    // XP2 declaration 0x2215dc0
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x2215e20
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x2215e40
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x226c960
     static void Construct();

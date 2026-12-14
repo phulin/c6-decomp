@@ -24,15 +24,12 @@ public:
     // Linux XP2 RVA 0x22778c0
     void SetIsNoUpvote(bool noUpvote) { m_NoUpvote = noUpvote; }
 
-    // XP2 declaration 0x221f210
     void SetDescription(const char * description);
-    // XP2 declaration 0x221f230
     void SetVotingBlockerType(const char * votingBlockerType);
     VotingBlocker();
     virtual ~VotingBlocker();
     // XP2 declaration 0x231f380
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231f3b0
     const char * GetTypeName() const;
 
 private:

@@ -5,9 +5,16 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Government_SlotCount : public IProperties {
 public:
+    std::string m_GovernmentSlotType{};
+    std::string m_GovernmentType{};
+    std::uint32_t m_GovernmentTypeHash{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Government* m_GovernmentReference{};
@@ -35,9 +42,7 @@ public:
     // Linux XP2 RVA 0x21d5ba0
     [[nodiscard]] std::int32_t GetNumSlots() const { return m_NumSlots; }
 
-    // XP2 declaration 0x21fb180
     void SetGovernmentSlotType(const char * governmentSlotType);
-    // XP2 declaration 0x21fb1a0
     void SetGovernmentType(const char * governmentType);
     // XP2 declaration 0x2236570
     static void Construct();

@@ -36,9 +36,7 @@ public:
     // Linux XP2 RVA 0x2879350
     [[nodiscard]] std::int32_t GetRebellionLevel() const { return m_RebellionLevel; }
 
-    // XP2 declaration 0x221e590
     void SetForbiddenTag(const char * forbiddenTag);
-    // XP2 declaration 0x221e5f0
     void SetTag(const char * tag);
     // XP2 declaration 0x2277290
     static void Construct();

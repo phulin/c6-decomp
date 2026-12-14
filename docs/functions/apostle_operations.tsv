@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x213cce0	c6::apostle_operations::Definition::IsEvangelizeBelief	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
-0x2273880	c6::apostle_operations::Definition::SetIsEvangelizeBelief	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
-0x2273950	c6::apostle_operations::Definition::SetIsLaunchInquisition	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
+0x213cce0	GameCore::Definition::Unit::IsEvangelizeBelief	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
+0x2273880	GameCore::Definition::Unit::SetIsEvangelizeBelief	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
+0x2273950	GameCore::Definition::Unit::SetIsLaunchInquisition	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
 0x23568d0	c6::apostle_operations::AdjustUnitConvertsBarbarians::Initialize	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	Resolved optional effect argument
 0x2356940	c6::apostle_operations::AdjustUnitConvertsBarbarians::Apply	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
 0x2356970	c6::apostle_operations::AdjustUnitConvertsBarbarians::Remove	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
@@ -10,7 +10,7 @@ rva	implementation	test	status	limits
 0x23a55d0	c6::apostle_operations::AdjustInquisitionStartCharges::Remove	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
 0x23a55f0	c6::apostle_operations::AdjustInquisitionStartCharges::SupportsRemove	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
 0x24289b0	c6::religion::PlayerReligion::SetStartInquisitionCharges	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
-0x26d76c0	c6::apostle_operations::Definition::IsLaunchInquisition	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
+0x26d76c0	GameCore::Definition::Unit::IsLaunchInquisition	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
 0x2b61290	c6::religion::PlayerReligion::HasLaunchedInquisition	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
 0x2b612a0	c6::religion::PlayerReligion::SetLaunchedInquisition	tests/c6/apostle_operations/apostle_operations.cpp apostle_modifiers	implemented	-
 0x2d9b280	c6::apostle_operations::ConvertBarbarians::Register	tests/c6/apostle_operations/apostle_operations.cpp registration	implemented	-

@@ -5,9 +5,27 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Unit : public IProperties {
 public:
+    std::optional<std::string> m_AdvisorType{};
+    std::string m_CostProgressionModel{};
+    std::optional<std::string> m_Description{};
+    std::optional<std::string> m_Flavor{};
+    std::optional<std::string> m_LeaderType{};
+    std::optional<std::string> m_MandatoryObsoleteCivic{};
+    std::optional<std::string> m_MandatoryObsoleteTech{};
+    std::optional<std::string> m_ObsoleteCivic{};
+    std::optional<std::string> m_ObsoleteTech{};
+    std::optional<std::string> m_PrereqDistrict{};
+    std::optional<std::string> m_PromotionClass{};
+    std::optional<std::string> m_PseudoYieldType{};
+    std::optional<std::string> m_PurchaseYield{};
+    std::optional<std::string> m_TraitType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_PurchaseYieldHash{};
     std::int32_t m_BaseMoves{};
@@ -177,6 +195,17 @@ public:
 
     std::optional<std::int32_t> m_PopulationCost{};
     bool m_AllowBarbarians{};
+    bool m_EvangelizeBelief{};
+    bool m_LaunchInquisition{};
+
+    // Linux XP2 RVA 0x213cce0
+    [[nodiscard]] bool IsEvangelizeBelief() const { return m_EvangelizeBelief; }
+    // Linux XP2 RVA 0x2273880
+    void SetIsEvangelizeBelief(bool value) { m_EvangelizeBelief = value; }
+    // Linux XP2 RVA 0x26d76c0
+    [[nodiscard]] bool IsLaunchInquisition() const { return m_LaunchInquisition; }
+    // Linux XP2 RVA 0x2273950
+    void SetIsLaunchInquisition(bool value) { m_LaunchInquisition = value; }
 
     // Linux XP2 RVA 0x281db00
     [[nodiscard]] std::optional<std::int32_t> GetPopulationCost() const { return m_PopulationCost; }
@@ -374,47 +403,26 @@ public:
     // Linux XP2 RVA 0x1fe5a70
     [[nodiscard]] std::uint32_t GetUnitTypeHash() const { return m_UnitTypeHash; }
 
-    // XP2 declaration 0x221af40
     void SetAdvisorType(const char * advisorType);
-    // XP2 declaration 0x221afb0
     void SetCostProgressionModel(const char * costProgressionModel);
-    // XP2 declaration 0x221aff0
     void SetDescription(const char * description);
-    // XP2 declaration 0x221b060
     void SetDomain(const char * domain);
-    // XP2 declaration 0x221b0a0
     void SetFlavor(const char * flavor);
-    // XP2 declaration 0x221b110
     void SetFormationClass(const char * formationClass);
-    // XP2 declaration 0x221b150
     void SetLeaderType(const char * leaderType);
-    // XP2 declaration 0x221b1c0
     void SetMandatoryObsoleteCivic(const char * mandatoryObsoleteCivic);
-    // XP2 declaration 0x221b230
     void SetMandatoryObsoleteTech(const char * mandatoryObsoleteTech);
-    // XP2 declaration 0x221b2a0
     void SetName(const char * name);
-    // XP2 declaration 0x221b2c0
     void SetObsoleteCivic(const char * obsoleteCivic);
-    // XP2 declaration 0x221b330
     void SetObsoleteTech(const char * obsoleteTech);
-    // XP2 declaration 0x221b3a0
     void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x221b410
     void SetPrereqDistrict(const char * prereqDistrict);
-    // XP2 declaration 0x221b480
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x221b4f0
     void SetPromotionClass(const char * promotionClass);
-    // XP2 declaration 0x221b570
     void SetPseudoYieldType(const char * pseudoYieldType);
-    // XP2 declaration 0x221b5e0
     void SetPurchaseYield(const char * purchaseYield);
-    // XP2 declaration 0x221b660
     void SetStrategicResource(const char * strategicResource);
-    // XP2 declaration 0x221b6d0
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x221b740
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x2273330
     static void Construct();
@@ -423,7 +431,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231eca0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x29c75d0
     const char * GetTraitType() const;
 };
 }

@@ -31,21 +31,15 @@ public:
     // Linux XP2 RVA 0x2241650
     void SetValue(std::int32_t value) { m_Value = value; }
 
-    // XP2 declaration 0x2126b90
     const char * GetPoorTooltipString() const;
-    // XP2 declaration 0x2126cd0
     const char * GetGoodTooltipString() const;
-    // XP2 declaration 0x22050b0
     void SetConditionType(const char * conditionType);
-    // XP2 declaration 0x22050f0
     void SetGoodTooltipString(const char * goodTooltipString);
-    // XP2 declaration 0x2205150
     void SetPoorTooltipString(const char * poorTooltipString);
     PlotEvalCondition();
     virtual ~PlotEvalCondition();
     // XP2 declaration 0x231d410
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d440
     const char * GetTypeName() const;
 
 private:

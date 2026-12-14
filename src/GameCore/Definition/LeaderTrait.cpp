@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22016b0
-void LeaderTrait::SetLeaderType(const char * leaderType) {
-    /* XP2 assembly
-    0x22016b0: add    rdi,0x18
-    0x22016b4: test   rsi,rsi
-    0x22016b7: je     22016be
-    0x22016b9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22016be: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x22016b0);
+// Linux XP2 RVA 0x22016b0
+void LeaderTrait::SetLeaderType(const char* leaderType) {
+    m_LeaderType = leaderType ? leaderType : "";
 }
 
-// XP2 pending 0x22016d0
-void LeaderTrait::SetTraitType(const char * traitType) {
-    /* XP2 assembly
-    0x22016d0: add    rdi,0x20
-    0x22016d4: test   rsi,rsi
-    0x22016d7: je     22016de
-    0x22016d9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22016de: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x22016d0);
+// Linux XP2 RVA 0x22016d0
+void LeaderTrait::SetTraitType(const char* traitType) {
+    m_TraitType = traitType ? traitType : "";
 }
 
 // Linux XP2 RVA 0x223e040

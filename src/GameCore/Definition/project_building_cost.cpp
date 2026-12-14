@@ -1,59 +1,18 @@
 #include "GameCore/Definition/project_building_cost.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2206840
-void Project_BuildingCost::SetConsumedBuildingType(const char * consumedBuildingType) {
-    /* XP2 assembly
-    0x2206840: push   r14
-    0x2206842: push   rbx
-    0x2206843: push   rax
-    0x2206844: mov    rbx,rsi
-    0x2206847: mov    r14,rdi
-    0x220684a: lea    rdi,[r14+0x20]
-    0x220684e: test   rbx,rbx
-    0x2206851: je     2206865
-    0x2206853: mov    rsi,rbx
-    0x2206856: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220685b: mov    rdi,rbx
-    0x220685e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2206863: jmp    220686c
-    0x2206865: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x220686a: xor    eax,eax
-    0x220686c: mov    DWORD PTR [r14+0x18],eax
-    0x2206870: add    rsp,0x8
-    0x2206874: pop    rbx
-    0x2206875: pop    r14
-    0x2206877: ret
-    */
-    ::xp2::unimplemented(0x2206840);
+// Linux XP2 RVA 0x2206840
+void Project_BuildingCost::SetConsumedBuildingType(const char* consumedBuildingType) {
+    m_ConsumedBuildingType = consumedBuildingType ? consumedBuildingType : "";
+    m_ConsumedBuildingTypeHash = consumedBuildingType ? c6::initialization::MakeHash(consumedBuildingType) : 0;
 }
 
-// XP2 pending 0x2206880
-void Project_BuildingCost::SetProjectType(const char * projectType) {
-    /* XP2 assembly
-    0x2206880: push   r14
-    0x2206882: push   rbx
-    0x2206883: push   rax
-    0x2206884: mov    rbx,rsi
-    0x2206887: mov    r14,rdi
-    0x220688a: lea    rdi,[r14+0x28]
-    0x220688e: test   rbx,rbx
-    0x2206891: je     22068a5
-    0x2206893: mov    rsi,rbx
-    0x2206896: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220689b: mov    rdi,rbx
-    0x220689e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22068a3: jmp    22068ac
-    0x22068a5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22068aa: xor    eax,eax
-    0x22068ac: mov    DWORD PTR [r14+0x1c],eax
-    0x22068b0: add    rsp,0x8
-    0x22068b4: pop    rbx
-    0x22068b5: pop    r14
-    0x22068b7: ret
-    */
-    ::xp2::unimplemented(0x2206880);
+// Linux XP2 RVA 0x2206880
+void Project_BuildingCost::SetProjectType(const char* projectType) {
+    m_ProjectType = projectType ? projectType : "";
+    m_ProjectTypeHash = projectType ? c6::initialization::MakeHash(projectType) : 0;
 }
 
 // XP2 pending 0x2242fe0

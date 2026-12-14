@@ -2,348 +2,72 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21e7550
-void Adjacency_YieldChange::SetAdjacentDistrict(const char * adjacentDistrict) {
-    /* XP2 assembly
-    0x21e7550: push   r14
-    0x21e7552: push   rbx
-    0x21e7553: push   rax
-    0x21e7554: mov    rbx,rdi
-    0x21e7557: test   rsi,rsi
-    0x21e755a: je     21e7586
-    0x21e755c: mov    r14,rsp
-    0x21e755f: mov    rdi,r14
-    0x21e7562: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e7567: add    rbx,0x40
-    0x21e756b: mov    rdi,rbx
-    0x21e756e: mov    rsi,r14
-    0x21e7571: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e7576: mov    rdi,rsp
-    0x21e7579: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e757e: add    rsp,0x8
-    0x21e7582: pop    rbx
-    0x21e7583: pop    r14
-    0x21e7585: ret
-    0x21e7586: add    rbx,0x40
-    0x21e758a: mov    rdi,rbx
-    0x21e758d: add    rsp,0x8
-    0x21e7591: pop    rbx
-    0x21e7592: pop    r14
-    0x21e7594: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e7599: mov    rbx,rax
-    0x21e759c: mov    rdi,rsp
-    0x21e759f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e75a4: mov    rdi,rbx
-    0x21e75a7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21e7550);
+// Linux XP2 RVA 0x21e7550
+void Adjacency_YieldChange::SetAdjacentDistrict(const char* adjacentDistrict) {
+    if (adjacentDistrict) m_AdjacentDistrict = adjacentDistrict;
+    else m_AdjacentDistrict.reset();
 }
 
-// XP2 pending 0x21e75b0
-void Adjacency_YieldChange::SetAdjacentFeature(const char * adjacentFeature) {
-    /* XP2 assembly
-    0x21e75b0: push   r14
-    0x21e75b2: push   rbx
-    0x21e75b3: push   rax
-    0x21e75b4: mov    rbx,rdi
-    0x21e75b7: test   rsi,rsi
-    0x21e75ba: je     21e75e6
-    0x21e75bc: mov    r14,rsp
-    0x21e75bf: mov    rdi,r14
-    0x21e75c2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e75c7: add    rbx,0x50
-    0x21e75cb: mov    rdi,rbx
-    0x21e75ce: mov    rsi,r14
-    0x21e75d1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e75d6: mov    rdi,rsp
-    0x21e75d9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e75de: add    rsp,0x8
-    0x21e75e2: pop    rbx
-    0x21e75e3: pop    r14
-    0x21e75e5: ret
-    0x21e75e6: add    rbx,0x50
-    0x21e75ea: mov    rdi,rbx
-    0x21e75ed: add    rsp,0x8
-    0x21e75f1: pop    rbx
-    0x21e75f2: pop    r14
-    0x21e75f4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e75f9: mov    rbx,rax
-    0x21e75fc: mov    rdi,rsp
-    0x21e75ff: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e7604: mov    rdi,rbx
-    0x21e7607: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21e75b0);
+// Linux XP2 RVA 0x21e75b0
+void Adjacency_YieldChange::SetAdjacentFeature(const char* adjacentFeature) {
+    if (adjacentFeature) m_AdjacentFeature = adjacentFeature;
+    else m_AdjacentFeature.reset();
 }
 
-// XP2 pending 0x21e7610
-void Adjacency_YieldChange::SetAdjacentImprovement(const char * adjacentImprovement) {
-    /* XP2 assembly
-    0x21e7610: push   r14
-    0x21e7612: push   rbx
-    0x21e7613: push   rax
-    0x21e7614: mov    rbx,rdi
-    0x21e7617: test   rsi,rsi
-    0x21e761a: je     21e7646
-    0x21e761c: mov    r14,rsp
-    0x21e761f: mov    rdi,r14
-    0x21e7622: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e7627: add    rbx,0x60
-    0x21e762b: mov    rdi,rbx
-    0x21e762e: mov    rsi,r14
-    0x21e7631: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e7636: mov    rdi,rsp
-    0x21e7639: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e763e: add    rsp,0x8
-    0x21e7642: pop    rbx
-    0x21e7643: pop    r14
-    0x21e7645: ret
-    0x21e7646: add    rbx,0x60
-    0x21e764a: mov    rdi,rbx
-    0x21e764d: add    rsp,0x8
-    0x21e7651: pop    rbx
-    0x21e7652: pop    r14
-    0x21e7654: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e7659: mov    rbx,rax
-    0x21e765c: mov    rdi,rsp
-    0x21e765f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e7664: mov    rdi,rbx
-    0x21e7667: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21e7610);
+// Linux XP2 RVA 0x21e7610
+void Adjacency_YieldChange::SetAdjacentImprovement(const char* adjacentImprovement) {
+    if (adjacentImprovement) m_AdjacentImprovement = adjacentImprovement;
+    else m_AdjacentImprovement.reset();
 }
 
-// XP2 pending 0x21e7670
-void Adjacency_YieldChange::SetAdjacentResourceClass(const char * adjacentResourceClass) {
-    /* XP2 assembly
-    0x21e7670: add    rdi,0x20
-    0x21e7674: test   rsi,rsi
-    0x21e7677: je     21e767e
-    0x21e7679: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e767e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21e7670);
+// Linux XP2 RVA 0x21e7670
+void Adjacency_YieldChange::SetAdjacentResourceClass(const char* adjacentResourceClass) {
+    m_AdjacentResourceClass = adjacentResourceClass ? adjacentResourceClass : "";
 }
 
-// XP2 pending 0x21e7690
-void Adjacency_YieldChange::SetAdjacentTerrain(const char * adjacentTerrain) {
-    /* XP2 assembly
-    0x21e7690: push   r14
-    0x21e7692: push   rbx
-    0x21e7693: push   rax
-    0x21e7694: mov    rbx,rdi
-    0x21e7697: test   rsi,rsi
-    0x21e769a: je     21e76c6
-    0x21e769c: mov    r14,rsp
-    0x21e769f: mov    rdi,r14
-    0x21e76a2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e76a7: add    rbx,0x70
-    0x21e76ab: mov    rdi,rbx
-    0x21e76ae: mov    rsi,r14
-    0x21e76b1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e76b6: mov    rdi,rsp
-    0x21e76b9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e76be: add    rsp,0x8
-    0x21e76c2: pop    rbx
-    0x21e76c3: pop    r14
-    0x21e76c5: ret
-    0x21e76c6: add    rbx,0x70
-    0x21e76ca: mov    rdi,rbx
-    0x21e76cd: add    rsp,0x8
-    0x21e76d1: pop    rbx
-    0x21e76d2: pop    r14
-    0x21e76d4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e76d9: mov    rbx,rax
-    0x21e76dc: mov    rdi,rsp
-    0x21e76df: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e76e4: mov    rdi,rbx
-    0x21e76e7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21e7690);
+// Linux XP2 RVA 0x21e7690
+void Adjacency_YieldChange::SetAdjacentTerrain(const char* adjacentTerrain) {
+    if (adjacentTerrain) m_AdjacentTerrain = adjacentTerrain;
+    else m_AdjacentTerrain.reset();
 }
 
-// XP2 pending 0x21e76f0
-void Adjacency_YieldChange::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21e76f0: add    rdi,0x28
-    0x21e76f4: test   rsi,rsi
-    0x21e76f7: je     21e76fe
-    0x21e76f9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e76fe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21e76f0);
+// Linux XP2 RVA 0x21e76f0
+void Adjacency_YieldChange::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x21e7710
-void Adjacency_YieldChange::SetID(const char * iD) {
-    /* XP2 assembly
-    0x21e7710: add    rdi,0x30
-    0x21e7714: test   rsi,rsi
-    0x21e7717: je     21e771e
-    0x21e7719: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e771e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21e7710);
+// Linux XP2 RVA 0x21e7710
+void Adjacency_YieldChange::SetID(const char* iD) {
+    m_ID = iD ? iD : "";
 }
 
-// XP2 pending 0x21e7730
-void Adjacency_YieldChange::SetObsoleteCivic(const char * obsoleteCivic) {
-    /* XP2 assembly
-    0x21e7730: push   r14
-    0x21e7732: push   rbx
-    0x21e7733: push   rax
-    0x21e7734: mov    rbx,rdi
-    0x21e7737: test   rsi,rsi
-    0x21e773a: je     21e7766
-    0x21e773c: mov    r14,rsp
-    0x21e773f: mov    rdi,r14
-    0x21e7742: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e7747: sub    rbx,0xffffffffffffff80
-    0x21e774b: mov    rdi,rbx
-    0x21e774e: mov    rsi,r14
-    0x21e7751: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e7756: mov    rdi,rsp
-    0x21e7759: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e775e: add    rsp,0x8
-    0x21e7762: pop    rbx
-    0x21e7763: pop    r14
-    0x21e7765: ret
-    0x21e7766: sub    rbx,0xffffffffffffff80
-    0x21e776a: mov    rdi,rbx
-    0x21e776d: add    rsp,0x8
-    0x21e7771: pop    rbx
-    0x21e7772: pop    r14
-    0x21e7774: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e7779: mov    rbx,rax
-    0x21e777c: mov    rdi,rsp
-    0x21e777f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e7784: mov    rdi,rbx
-    0x21e7787: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21e7730);
+// Linux XP2 RVA 0x21e7730
+void Adjacency_YieldChange::SetObsoleteCivic(const char* obsoleteCivic) {
+    if (obsoleteCivic) m_ObsoleteCivic = obsoleteCivic;
+    else m_ObsoleteCivic.reset();
 }
 
-// XP2 pending 0x21e7790
-void Adjacency_YieldChange::SetObsoleteTech(const char * obsoleteTech) {
-    /* XP2 assembly
-    0x21e7790: push   r14
-    0x21e7792: push   rbx
-    0x21e7793: push   rax
-    0x21e7794: mov    rbx,rdi
-    0x21e7797: test   rsi,rsi
-    0x21e779a: je     21e77c9
-    0x21e779c: mov    r14,rsp
-    0x21e779f: mov    rdi,r14
-    0x21e77a2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e77a7: add    rbx,0x90
-    0x21e77ae: mov    rdi,rbx
-    0x21e77b1: mov    rsi,r14
-    0x21e77b4: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e77b9: mov    rdi,rsp
-    0x21e77bc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e77c1: add    rsp,0x8
-    0x21e77c5: pop    rbx
-    0x21e77c6: pop    r14
-    0x21e77c8: ret
-    0x21e77c9: add    rbx,0x90
-    0x21e77d0: mov    rdi,rbx
-    0x21e77d3: add    rsp,0x8
-    0x21e77d7: pop    rbx
-    0x21e77d8: pop    r14
-    0x21e77da: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e77df: mov    rbx,rax
-    0x21e77e2: mov    rdi,rsp
-    0x21e77e5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e77ea: mov    rdi,rbx
-    0x21e77ed: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21e7790);
+// Linux XP2 RVA 0x21e7790
+void Adjacency_YieldChange::SetObsoleteTech(const char* obsoleteTech) {
+    if (obsoleteTech) m_ObsoleteTech = obsoleteTech;
+    else m_ObsoleteTech.reset();
 }
 
-// XP2 pending 0x21e7800
-void Adjacency_YieldChange::SetPrereqCivic(const char * prereqCivic) {
-    /* XP2 assembly
-    0x21e7800: push   r14
-    0x21e7802: push   rbx
-    0x21e7803: push   rax
-    0x21e7804: mov    rbx,rdi
-    0x21e7807: test   rsi,rsi
-    0x21e780a: je     21e7839
-    0x21e780c: mov    r14,rsp
-    0x21e780f: mov    rdi,r14
-    0x21e7812: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e7817: add    rbx,0xa0
-    0x21e781e: mov    rdi,rbx
-    0x21e7821: mov    rsi,r14
-    0x21e7824: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e7829: mov    rdi,rsp
-    0x21e782c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e7831: add    rsp,0x8
-    0x21e7835: pop    rbx
-    0x21e7836: pop    r14
-    0x21e7838: ret
-    0x21e7839: add    rbx,0xa0
-    0x21e7840: mov    rdi,rbx
-    0x21e7843: add    rsp,0x8
-    0x21e7847: pop    rbx
-    0x21e7848: pop    r14
-    0x21e784a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e784f: mov    rbx,rax
-    0x21e7852: mov    rdi,rsp
-    0x21e7855: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e785a: mov    rdi,rbx
-    0x21e785d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21e7800);
+// Linux XP2 RVA 0x21e7800
+void Adjacency_YieldChange::SetPrereqCivic(const char* prereqCivic) {
+    if (prereqCivic) m_PrereqCivic = prereqCivic;
+    else m_PrereqCivic.reset();
 }
 
-// XP2 pending 0x21e7870
-void Adjacency_YieldChange::SetPrereqTech(const char * prereqTech) {
-    /* XP2 assembly
-    0x21e7870: push   r14
-    0x21e7872: push   rbx
-    0x21e7873: push   rax
-    0x21e7874: mov    rbx,rdi
-    0x21e7877: test   rsi,rsi
-    0x21e787a: je     21e78a9
-    0x21e787c: mov    r14,rsp
-    0x21e787f: mov    rdi,r14
-    0x21e7882: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e7887: add    rbx,0xb0
-    0x21e788e: mov    rdi,rbx
-    0x21e7891: mov    rsi,r14
-    0x21e7894: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e7899: mov    rdi,rsp
-    0x21e789c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e78a1: add    rsp,0x8
-    0x21e78a5: pop    rbx
-    0x21e78a6: pop    r14
-    0x21e78a8: ret
-    0x21e78a9: add    rbx,0xb0
-    0x21e78b0: mov    rdi,rbx
-    0x21e78b3: add    rsp,0x8
-    0x21e78b7: pop    rbx
-    0x21e78b8: pop    r14
-    0x21e78ba: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e78bf: mov    rbx,rax
-    0x21e78c2: mov    rdi,rsp
-    0x21e78c5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e78ca: mov    rdi,rbx
-    0x21e78cd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21e7870);
+// Linux XP2 RVA 0x21e7870
+void Adjacency_YieldChange::SetPrereqTech(const char* prereqTech) {
+    if (prereqTech) m_PrereqTech = prereqTech;
+    else m_PrereqTech.reset();
 }
 
-// XP2 pending 0x21e78e0
-void Adjacency_YieldChange::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x21e78e0: add    rdi,0x38
-    0x21e78e4: test   rsi,rsi
-    0x21e78e7: je     21e78ee
-    0x21e78e9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e78ee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21e78e0);
+// Linux XP2 RVA 0x21e78e0
+void Adjacency_YieldChange::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
 }
 
 // XP2 pending 0x221f9f0
@@ -537,13 +261,9 @@ void Adjacency_YieldChange::ResolveProperties(Database::IDatabaseQuery1 * db) {
     ::xp2::unimplemented(0x231a970);
 }
 
-// XP2 pending 0x2a41420
-const char * Adjacency_YieldChange::GetDescription() const {
-    /* XP2 assembly
-    0x2a41420: add    rdi,0x28
-    0x2a41424: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2a41420);
+// Linux XP2 RVA 0x2a41420
+const char* Adjacency_YieldChange::GetDescription() const {
+    return m_Description.c_str();
 }
 
 } // namespace GameCore::Definition

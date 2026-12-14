@@ -1,69 +1,18 @@
 #include "GameCore/Definition/deforestation_effect.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f1f20
-void DeforestationEffect::SetDeforestationEffectType(const char * deforestationEffectType) {
-    /* XP2 assembly
-    0x21f1f20: push   r14
-    0x21f1f22: push   rbx
-    0x21f1f23: push   rax
-    0x21f1f24: mov    rbx,rsi
-    0x21f1f27: mov    r14,rdi
-    0x21f1f2a: lea    rdi,[r14+0x28]
-    0x21f1f2e: test   rbx,rbx
-    0x21f1f31: je     21f1f45
-    0x21f1f33: mov    rsi,rbx
-    0x21f1f36: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f1f3b: mov    rdi,rbx
-    0x21f1f3e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f1f43: jmp    21f1f4c
-    0x21f1f45: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f1f4a: xor    eax,eax
-    0x21f1f4c: mov    DWORD PTR [r14+0x18],eax
-    0x21f1f50: add    rsp,0x8
-    0x21f1f54: pop    rbx
-    0x21f1f55: pop    r14
-    0x21f1f57: ret
-    */
-    ::xp2::unimplemented(0x21f1f20);
+// Linux XP2 RVA 0x21f1f20
+void DeforestationEffect::SetDeforestationEffectType(const char* deforestationEffectType) {
+    m_DeforestationEffectType = deforestationEffectType ? deforestationEffectType : "";
+    m_DeforestationEffectTypeHash = deforestationEffectType ? c6::initialization::MakeHash(deforestationEffectType) : 0;
 }
 
-// XP2 pending 0x21f1f60
-void DeforestationEffect::SetName(const char * name) {
-    /* XP2 assembly
-    0x21f1f60: push   r14
-    0x21f1f62: push   rbx
-    0x21f1f63: push   rax
-    0x21f1f64: mov    rbx,rdi
-    0x21f1f67: test   rsi,rsi
-    0x21f1f6a: je     21f1f96
-    0x21f1f6c: mov    r14,rsp
-    0x21f1f6f: mov    rdi,r14
-    0x21f1f72: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f1f77: add    rbx,0x30
-    0x21f1f7b: mov    rdi,rbx
-    0x21f1f7e: mov    rsi,r14
-    0x21f1f81: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f1f86: mov    rdi,rsp
-    0x21f1f89: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f1f8e: add    rsp,0x8
-    0x21f1f92: pop    rbx
-    0x21f1f93: pop    r14
-    0x21f1f95: ret
-    0x21f1f96: add    rbx,0x30
-    0x21f1f9a: mov    rdi,rbx
-    0x21f1f9d: add    rsp,0x8
-    0x21f1fa1: pop    rbx
-    0x21f1fa2: pop    r14
-    0x21f1fa4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f1fa9: mov    rbx,rax
-    0x21f1fac: mov    rdi,rsp
-    0x21f1faf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f1fb4: mov    rdi,rbx
-    0x21f1fb7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f1f60);
+// Linux XP2 RVA 0x21f1f60
+void DeforestationEffect::SetName(const char* name) {
+    if (name) m_Name = name;
+    else m_Name.reset();
 }
 
 // XP2 pending 0x222b6a0
@@ -147,35 +96,14 @@ void DeforestationEffect::ResolveProperties(Database::IDatabaseQuery1 * pQuery) 
     ::xp2::unimplemented(0x231b6c0);
 }
 
-// XP2 pending 0x231b6f0
-const char * DeforestationEffect::GetTypeName() const {
-    /* XP2 assembly
-    0x231b6f0: add    rdi,0x28
-    0x231b6f4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231b6f0);
+// Linux XP2 RVA 0x231b6f0
+const char* DeforestationEffect::GetTypeName() const {
+    return m_DeforestationEffectType.c_str();
 }
 
-// XP2 pending 0x295e7b0
-const char * DeforestationEffect::GetName() const {
-    /* XP2 assembly
-    0x295e7b0: push   rbx
-    0x295e7b1: mov    rbx,rdi
-    0x295e7b4: add    rbx,0x30
-    0x295e7b8: mov    rdi,rbx
-    0x295e7bb: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x295e7c0: test   al,al
-    0x295e7c2: je     295e7d5
-    0x295e7c4: mov    rdi,rbx
-    0x295e7c7: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x295e7cc: mov    rdi,rax
-    0x295e7cf: pop    rbx
-    0x295e7d0: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x295e7d5: xor    eax,eax
-    0x295e7d7: pop    rbx
-    0x295e7d8: ret
-    */
-    ::xp2::unimplemented(0x295e7b0);
+// Linux XP2 RVA 0x295e7b0
+const char* DeforestationEffect::GetName() const {
+    return m_Name ? m_Name->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

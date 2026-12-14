@@ -19,17 +19,13 @@ public:
     // Linux XP2 RVA 0x264cd90
     [[nodiscard]] std::uint32_t GetResourceTypeHash() const { return m_ResourceTypeHash; }
 
-    // XP2 declaration 0x21fdd20
     void SetGreatWorkType(const char * greatWorkType);
-    // XP2 declaration 0x21fdd60
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x21fdde0
     void SetResourceType(const char * resourceType);
     GreatWork_ImprovementType();
     virtual ~GreatWork_ImprovementType();
     // XP2 declaration 0x231c7a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c7d0
     const char * GetTypeName() const;
 
 private:

@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class Strategy_PriorityCollectionBuilder {
 public:
-    // XP2 declaration 0x22190a0
     static GameCore::Definition::Strategy_Priority * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

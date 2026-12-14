@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2200660
-void Improvement_ValidAdjacentTerrain::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x2200660: add    rdi,0x18
-    0x2200664: test   rsi,rsi
-    0x2200667: je     220066e
-    0x2200669: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220066e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2200660);
+// Linux XP2 RVA 0x2200660
+void Improvement_ValidAdjacentTerrain::SetImprovementType(const char* improvementType) {
+    m_ImprovementType = improvementType ? improvementType : "";
 }
 
-// XP2 pending 0x2200680
-void Improvement_ValidAdjacentTerrain::SetTerrainType(const char * terrainType) {
-    /* XP2 assembly
-    0x2200680: add    rdi,0x20
-    0x2200684: test   rsi,rsi
-    0x2200687: je     220068e
-    0x2200689: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220068e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2200680);
+// Linux XP2 RVA 0x2200680
+void Improvement_ValidAdjacentTerrain::SetTerrainType(const char* terrainType) {
+    m_TerrainType = terrainType ? terrainType : "";
 }
 
 // XP2 pending 0x223c6e0

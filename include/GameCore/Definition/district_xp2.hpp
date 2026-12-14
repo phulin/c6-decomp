@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class District_XP2 : public IProperties {
 public:
+    std::string m_DistrictType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -50,7 +55,6 @@ public:
     // Linux XP2 RVA 0x21d6dd0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DistrictTypeHash; }
 
-    // XP2 declaration 0x21f5be0
     void SetDistrictType(const char * districtType);
     // XP2 declaration 0x2230e30
     static void Construct();
@@ -59,7 +63,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231bb00
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231bb30
     const char * GetTypeName() const;
 };
 }

@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class RandomAgendaInEra : public IProperties {
 public:
+    std::string m_EraType{};
+    std::string m_VisibilityType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_EraTypeHash{};
@@ -45,9 +51,7 @@ public:
     // Linux XP2 RVA 0x29fba20
     [[nodiscard]] std::int32_t GetNumAgendas() const { return m_NumAgendas; }
 
-    // XP2 declaration 0x2208230
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x2208270
     void SetVisibilityType(const char * visibilityType);
     // XP2 declaration 0x2244a80
     static void Construct();
@@ -56,7 +60,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231d9a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d9d0
     const char * GetTypeName() const;
 };
 }

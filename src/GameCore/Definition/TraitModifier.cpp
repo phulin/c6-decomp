@@ -1,44 +1,17 @@
 #include "GameCore/Definition/TraitModifier.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221a380
-void TraitModifier::SetModifierId(const char * modifierId) {
-    /* XP2 assembly
-    0x221a380: push   r14
-    0x221a382: push   rbx
-    0x221a383: push   rax
-    0x221a384: mov    rbx,rsi
-    0x221a387: mov    r14,rdi
-    0x221a38a: lea    rdi,[r14+0x20]
-    0x221a38e: test   rbx,rbx
-    0x221a391: je     221a3a5
-    0x221a393: mov    rsi,rbx
-    0x221a396: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221a39b: mov    rdi,rbx
-    0x221a39e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221a3a3: jmp    221a3ac
-    0x221a3a5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221a3aa: xor    eax,eax
-    0x221a3ac: mov    DWORD PTR [r14+0x18],eax
-    0x221a3b0: add    rsp,0x8
-    0x221a3b4: pop    rbx
-    0x221a3b5: pop    r14
-    0x221a3b7: ret
-    */
-    xp2::unimplemented(0x221a380);
+// Linux XP2 RVA 0x221a380
+void TraitModifier::SetModifierId(const char* modifierId) {
+    m_ModifierId = modifierId ? modifierId : "";
+    m_ModifierIdHash = modifierId ? c6::initialization::MakeHash(modifierId) : 0;
 }
 
-// XP2 pending 0x221a3c0
-void TraitModifier::SetTraitType(const char * traitType) {
-    /* XP2 assembly
-    0x221a3c0: add    rdi,0x28
-    0x221a3c4: test   rsi,rsi
-    0x221a3c7: je     221a3ce
-    0x221a3c9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221a3ce: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    xp2::unimplemented(0x221a3c0);
+// Linux XP2 RVA 0x221a3c0
+void TraitModifier::SetTraitType(const char* traitType) {
+    m_TraitType = traitType ? traitType : "";
 }
 
 // Linux XP2 RVA 0x2272b40

@@ -1,32 +1,12 @@
 #include "GameCore/Definition/Visibility_XP2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221f0f0
-void Visibility_XP2::SetVisibilityType(const char * visibilityType) {
-    /* XP2 assembly
-    0x221f0f0: push   r14
-    0x221f0f2: push   rbx
-    0x221f0f3: push   rax
-    0x221f0f4: mov    rbx,rsi
-    0x221f0f7: mov    r14,rdi
-    0x221f0fa: lea    rdi,[r14+0x20]
-    0x221f0fe: test   rbx,rbx
-    0x221f101: je     221f115
-    0x221f103: mov    rsi,rbx
-    0x221f106: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221f10b: mov    rdi,rbx
-    0x221f10e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221f113: jmp    221f11c
-    0x221f115: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221f11a: xor    eax,eax
-    0x221f11c: mov    DWORD PTR [r14+0x18],eax
-    0x221f120: add    rsp,0x8
-    0x221f124: pop    rbx
-    0x221f125: pop    r14
-    0x221f127: ret
-    */
-    xp2::unimplemented(0x221f0f0);
+// Linux XP2 RVA 0x221f0f0
+void Visibility_XP2::SetVisibilityType(const char* visibilityType) {
+    m_VisibilityType = visibilityType ? visibilityType : "";
+    m_VisibilityTypeHash = visibilityType ? c6::initialization::MakeHash(visibilityType) : 0;
 }
 
 // Linux XP2 RVA 0x22777d0
@@ -56,13 +36,9 @@ void Visibility_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     xp2::unimplemented(0x231f320);
 }
 
-// XP2 pending 0x231f350
-const char * Visibility_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231f350: add    rdi,0x20
-    0x231f354: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231f350);
+// Linux XP2 RVA 0x231f350
+const char* Visibility_XP2::GetTypeName() const {
+    return m_VisibilityType.c_str();
 }
 
 } // namespace GameCore::Definition

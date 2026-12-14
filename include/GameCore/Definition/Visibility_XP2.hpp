@@ -20,13 +20,11 @@ public:
     // Linux XP2 RVA 0x2277830
     void SetIsEspionageViewCapital(bool espionageViewCapital) { m_EspionageViewCapital = espionageViewCapital; }
 
-    // XP2 declaration 0x221f0f0
     void SetVisibilityType(const char * visibilityType);
     Visibility_XP2();
     virtual ~Visibility_XP2();
     // XP2 declaration 0x231f320
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231f350
     const char * GetTypeName() const;
 
 private:

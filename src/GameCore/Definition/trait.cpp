@@ -1,106 +1,24 @@
 #include "GameCore/Definition/trait.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221a140
-void Trait::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x221a140: push   r14
-    0x221a142: push   rbx
-    0x221a143: push   rax
-    0x221a144: mov    rbx,rdi
-    0x221a147: test   rsi,rsi
-    0x221a14a: je     221a176
-    0x221a14c: mov    r14,rsp
-    0x221a14f: mov    rdi,r14
-    0x221a152: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221a157: add    rbx,0x30
-    0x221a15b: mov    rdi,rbx
-    0x221a15e: mov    rsi,r14
-    0x221a161: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221a166: mov    rdi,rsp
-    0x221a169: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221a16e: add    rsp,0x8
-    0x221a172: pop    rbx
-    0x221a173: pop    r14
-    0x221a175: ret
-    0x221a176: add    rbx,0x30
-    0x221a17a: mov    rdi,rbx
-    0x221a17d: add    rsp,0x8
-    0x221a181: pop    rbx
-    0x221a182: pop    r14
-    0x221a184: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221a189: mov    rbx,rax
-    0x221a18c: mov    rdi,rsp
-    0x221a18f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221a194: mov    rdi,rbx
-    0x221a197: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221a140);
+// Linux XP2 RVA 0x221a140
+void Trait::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
-// XP2 pending 0x221a1a0
-void Trait::SetName(const char * name) {
-    /* XP2 assembly
-    0x221a1a0: push   r14
-    0x221a1a2: push   rbx
-    0x221a1a3: push   rax
-    0x221a1a4: mov    rbx,rdi
-    0x221a1a7: test   rsi,rsi
-    0x221a1aa: je     221a1d6
-    0x221a1ac: mov    r14,rsp
-    0x221a1af: mov    rdi,r14
-    0x221a1b2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221a1b7: add    rbx,0x40
-    0x221a1bb: mov    rdi,rbx
-    0x221a1be: mov    rsi,r14
-    0x221a1c1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221a1c6: mov    rdi,rsp
-    0x221a1c9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221a1ce: add    rsp,0x8
-    0x221a1d2: pop    rbx
-    0x221a1d3: pop    r14
-    0x221a1d5: ret
-    0x221a1d6: add    rbx,0x40
-    0x221a1da: mov    rdi,rbx
-    0x221a1dd: add    rsp,0x8
-    0x221a1e1: pop    rbx
-    0x221a1e2: pop    r14
-    0x221a1e4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221a1e9: mov    rbx,rax
-    0x221a1ec: mov    rdi,rsp
-    0x221a1ef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221a1f4: mov    rdi,rbx
-    0x221a1f7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221a1a0);
+// Linux XP2 RVA 0x221a1a0
+void Trait::SetName(const char* name) {
+    if (name) m_Name = name;
+    else m_Name.reset();
 }
 
-// XP2 pending 0x221a200
-void Trait::SetTraitType(const char * traitType) {
-    /* XP2 assembly
-    0x221a200: push   r14
-    0x221a202: push   rbx
-    0x221a203: push   rax
-    0x221a204: mov    rbx,rsi
-    0x221a207: mov    r14,rdi
-    0x221a20a: lea    rdi,[r14+0x20]
-    0x221a20e: test   rbx,rbx
-    0x221a211: je     221a225
-    0x221a213: mov    rsi,rbx
-    0x221a216: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221a21b: mov    rdi,rbx
-    0x221a21e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221a223: jmp    221a22c
-    0x221a225: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221a22a: xor    eax,eax
-    0x221a22c: mov    DWORD PTR [r14+0x18],eax
-    0x221a230: add    rsp,0x8
-    0x221a234: pop    rbx
-    0x221a235: pop    r14
-    0x221a237: ret
-    */
-    ::xp2::unimplemented(0x221a200);
+// Linux XP2 RVA 0x221a200
+void Trait::SetTraitType(const char* traitType) {
+    m_TraitType = traitType ? traitType : "";
+    m_TraitTypeHash = traitType ? c6::initialization::MakeHash(traitType) : 0;
 }
 
 // XP2 pending 0x2272960
@@ -201,22 +119,14 @@ void Trait::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231ea60);
 }
 
-// XP2 pending 0x231ea90
-const char * Trait::GetTypeName() const {
-    /* XP2 assembly
-    0x231ea90: add    rdi,0x20
-    0x231ea94: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231ea90);
+// Linux XP2 RVA 0x231ea90
+const char* Trait::GetTypeName() const {
+    return m_TraitType.c_str();
 }
 
-// XP2 pending 0x263d5c0
-const char * Trait::GetTraitType() const {
-    /* XP2 assembly
-    0x263d5c0: add    rdi,0x20
-    0x263d5c4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x263d5c0);
+// Linux XP2 RVA 0x263d5c0
+const char* Trait::GetTraitType() const {
+    return m_TraitType.c_str();
 }
 
 } // namespace GameCore::Definition

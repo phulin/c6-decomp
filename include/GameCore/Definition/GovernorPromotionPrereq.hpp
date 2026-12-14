@@ -14,9 +14,7 @@ public:
     // Linux XP2 RVA 0x22d6ef0
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x21fbde0
     void SetGovernorPromotionType(const char * governorPromotionType);
-    // XP2 declaration 0x21fbe00
     void SetPrereqGovernorPromotion(const char * prereqGovernorPromotion);
     GovernorPromotionPrereq();
     virtual ~GovernorPromotionPrereq();

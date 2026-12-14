@@ -51,33 +51,21 @@ public:
     // Linux XP2 RVA 0x2283360
     void SetMinDifficultyReference(const Difficulty* minDifficultyReference) { m_MinDifficultyReference = minDifficultyReference; }
 
-    // XP2 declaration 0x21e9410
     void SetAttackForceType(const char * attackForceType);
-    // XP2 declaration 0x21e9450
     void SetMaxTargetDifficulty(const char * maxTargetDifficulty);
-    // XP2 declaration 0x21e94b0
     void SetMeleeTag(const char * meleeTag);
-    // XP2 declaration 0x21e9510
     void SetMinTargetDifficulty(const char * minTargetDifficulty);
-    // XP2 declaration 0x21e9570
     void SetRangeTag(const char * rangeTag);
-    // XP2 declaration 0x21e95d0
     void SetSiegeTag(const char * siegeTag);
-    // XP2 declaration 0x21e9630
     void SetSupportTag(const char * supportTag);
     BarbarianAttackForce();
     virtual ~BarbarianAttackForce();
     // XP2 declaration 0x231acc0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231acf0
     const char * GetTypeName() const;
-    // XP2 declaration 0x26b32a0
     const char * GetMeleeTag() const;
-    // XP2 declaration 0x26b32d0
     const char * GetRangeTag() const;
-    // XP2 declaration 0x26b3300
     const char * GetSiegeTag() const;
-    // XP2 declaration 0x26b3330
     const char * GetSupportTag() const;
 
 private:

@@ -20,9 +20,7 @@ public:
     // Linux XP2 RVA 0x22874f0
     void SetPrereqBuildingReference(const Building* prereqBuildingReference) { m_PrereqBuildingReference = prereqBuildingReference; }
 
-    // XP2 declaration 0x21ed800
     void SetBuilding(const char * building);
-    // XP2 declaration 0x21ed820
     void SetPrereqBuilding(const char * prereqBuilding);
     BuildingPrereq();
     virtual ~BuildingPrereq();

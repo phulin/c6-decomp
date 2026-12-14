@@ -1,59 +1,18 @@
 #include "GameCore/Definition/building_yield_per_era.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21eea60
-void Building_YieldPerEra::SetBuildingType(const char * buildingType) {
-    /* XP2 assembly
-    0x21eea60: push   r14
-    0x21eea62: push   rbx
-    0x21eea63: push   rax
-    0x21eea64: mov    rbx,rsi
-    0x21eea67: mov    r14,rdi
-    0x21eea6a: lea    rdi,[r14+0x28]
-    0x21eea6e: test   rbx,rbx
-    0x21eea71: je     21eea85
-    0x21eea73: mov    rsi,rbx
-    0x21eea76: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eea7b: mov    rdi,rbx
-    0x21eea7e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21eea83: jmp    21eea8c
-    0x21eea85: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21eea8a: xor    eax,eax
-    0x21eea8c: mov    DWORD PTR [r14+0x18],eax
-    0x21eea90: add    rsp,0x8
-    0x21eea94: pop    rbx
-    0x21eea95: pop    r14
-    0x21eea97: ret
-    */
-    ::xp2::unimplemented(0x21eea60);
+// Linux XP2 RVA 0x21eea60
+void Building_YieldPerEra::SetBuildingType(const char* buildingType) {
+    m_BuildingType = buildingType ? buildingType : "";
+    m_BuildingTypeHash = buildingType ? c6::initialization::MakeHash(buildingType) : 0;
 }
 
-// XP2 pending 0x21eeaa0
-void Building_YieldPerEra::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x21eeaa0: push   r14
-    0x21eeaa2: push   rbx
-    0x21eeaa3: push   rax
-    0x21eeaa4: mov    rbx,rsi
-    0x21eeaa7: mov    r14,rdi
-    0x21eeaaa: lea    rdi,[r14+0x30]
-    0x21eeaae: test   rbx,rbx
-    0x21eeab1: je     21eeac5
-    0x21eeab3: mov    rsi,rbx
-    0x21eeab6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eeabb: mov    rdi,rbx
-    0x21eeabe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21eeac3: jmp    21eeacc
-    0x21eeac5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21eeaca: xor    eax,eax
-    0x21eeacc: mov    DWORD PTR [r14+0x1c],eax
-    0x21eead0: add    rsp,0x8
-    0x21eead4: pop    rbx
-    0x21eead5: pop    r14
-    0x21eead7: ret
-    */
-    ::xp2::unimplemented(0x21eeaa0);
+// Linux XP2 RVA 0x21eeaa0
+void Building_YieldPerEra::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
+    m_YieldTypeHash = yieldType ? c6::initialization::MakeHash(yieldType) : 0;
 }
 
 // XP2 pending 0x2228330

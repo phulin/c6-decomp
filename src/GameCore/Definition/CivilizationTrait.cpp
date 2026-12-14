@@ -1,59 +1,18 @@
 #include "GameCore/Definition/CivilizationTrait.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f0130
-void CivilizationTrait::SetCivilizationType(const char * civilizationType) {
-    /* XP2 assembly
-    0x21f0130: push   r14
-    0x21f0132: push   rbx
-    0x21f0133: push   rax
-    0x21f0134: mov    rbx,rsi
-    0x21f0137: mov    r14,rdi
-    0x21f013a: lea    rdi,[r14+0x20]
-    0x21f013e: test   rbx,rbx
-    0x21f0141: je     21f0155
-    0x21f0143: mov    rsi,rbx
-    0x21f0146: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f014b: mov    rdi,rbx
-    0x21f014e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f0153: jmp    21f015c
-    0x21f0155: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f015a: xor    eax,eax
-    0x21f015c: mov    DWORD PTR [r14+0x18],eax
-    0x21f0160: add    rsp,0x8
-    0x21f0164: pop    rbx
-    0x21f0165: pop    r14
-    0x21f0167: ret
-    */
-    xp2::unimplemented(0x21f0130);
+// Linux XP2 RVA 0x21f0130
+void CivilizationTrait::SetCivilizationType(const char* civilizationType) {
+    m_CivilizationType = civilizationType ? civilizationType : "";
+    m_CivilizationTypeHash = civilizationType ? c6::initialization::MakeHash(civilizationType) : 0;
 }
 
-// XP2 pending 0x21f0170
-void CivilizationTrait::SetTraitType(const char * traitType) {
-    /* XP2 assembly
-    0x21f0170: push   r14
-    0x21f0172: push   rbx
-    0x21f0173: push   rax
-    0x21f0174: mov    rbx,rsi
-    0x21f0177: mov    r14,rdi
-    0x21f017a: lea    rdi,[r14+0x28]
-    0x21f017e: test   rbx,rbx
-    0x21f0181: je     21f0195
-    0x21f0183: mov    rsi,rbx
-    0x21f0186: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f018b: mov    rdi,rbx
-    0x21f018e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f0193: jmp    21f019c
-    0x21f0195: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f019a: xor    eax,eax
-    0x21f019c: mov    DWORD PTR [r14+0x1c],eax
-    0x21f01a0: add    rsp,0x8
-    0x21f01a4: pop    rbx
-    0x21f01a5: pop    r14
-    0x21f01a7: ret
-    */
-    xp2::unimplemented(0x21f0170);
+// Linux XP2 RVA 0x21f0170
+void CivilizationTrait::SetTraitType(const char* traitType) {
+    m_TraitType = traitType ? traitType : "";
+    m_TraitTypeHash = traitType ? c6::initialization::MakeHash(traitType) : 0;
 }
 
 // Linux XP2 RVA 0x222a7f0
@@ -71,22 +30,14 @@ void CivilizationTrait::ResolveProperties(Database::IDatabaseQuery1 * db) {
     xp2::unimplemented(0x231b430);
 }
 
-// XP2 pending 0x263d5b0
-const char * CivilizationTrait::GetTraitType() const {
-    /* XP2 assembly
-    0x263d5b0: add    rdi,0x28
-    0x263d5b4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x263d5b0);
+// Linux XP2 RVA 0x263d5b0
+const char* CivilizationTrait::GetTraitType() const {
+    return m_TraitType.c_str();
 }
 
-// XP2 pending 0x263d600
-const char * CivilizationTrait::GetCivilizationType() const {
-    /* XP2 assembly
-    0x263d600: add    rdi,0x20
-    0x263d604: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x263d600);
+// Linux XP2 RVA 0x263d600
+const char* CivilizationTrait::GetCivilizationType() const {
+    return m_CivilizationType.c_str();
 }
 
 } // namespace GameCore::Definition

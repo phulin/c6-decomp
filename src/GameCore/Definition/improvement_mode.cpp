@@ -1,32 +1,12 @@
 #include "GameCore/Definition/improvement_mode.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2200150
-void Improvement_MODE::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x2200150: push   r14
-    0x2200152: push   rbx
-    0x2200153: push   rax
-    0x2200154: mov    rbx,rsi
-    0x2200157: mov    r14,rdi
-    0x220015a: lea    rdi,[r14+0x20]
-    0x220015e: test   rbx,rbx
-    0x2200161: je     2200175
-    0x2200163: mov    rsi,rbx
-    0x2200166: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220016b: mov    rdi,rbx
-    0x220016e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2200173: jmp    220017c
-    0x2200175: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x220017a: xor    eax,eax
-    0x220017c: mov    DWORD PTR [r14+0x18],eax
-    0x2200180: add    rsp,0x8
-    0x2200184: pop    rbx
-    0x2200185: pop    r14
-    0x2200187: ret
-    */
-    ::xp2::unimplemented(0x2200150);
+// Linux XP2 RVA 0x2200150
+void Improvement_MODE::SetImprovementType(const char* improvementType) {
+    m_ImprovementType = improvementType ? improvementType : "";
+    m_ImprovementTypeHash = improvementType ? c6::initialization::MakeHash(improvementType) : 0;
 }
 
 // XP2 pending 0x223c050
@@ -101,13 +81,9 @@ void Improvement_MODE::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231cab0);
 }
 
-// XP2 pending 0x231cae0
-const char * Improvement_MODE::GetTypeName() const {
-    /* XP2 assembly
-    0x231cae0: add    rdi,0x20
-    0x231cae4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231cae0);
+// Linux XP2 RVA 0x231cae0
+const char* Improvement_MODE::GetTypeName() const {
+    return m_ImprovementType.c_str();
 }
 
 } // namespace GameCore::Definition

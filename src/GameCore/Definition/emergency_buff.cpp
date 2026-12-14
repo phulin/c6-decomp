@@ -1,96 +1,24 @@
 #include "GameCore/Definition/emergency_buff.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f65b0
-void EmergencyBuff::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21f65b0: push   r14
-    0x21f65b2: push   rbx
-    0x21f65b3: push   rax
-    0x21f65b4: mov    rbx,rdi
-    0x21f65b7: test   rsi,rsi
-    0x21f65ba: je     21f65e6
-    0x21f65bc: mov    r14,rsp
-    0x21f65bf: mov    rdi,r14
-    0x21f65c2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f65c7: add    rbx,0x30
-    0x21f65cb: mov    rdi,rbx
-    0x21f65ce: mov    rsi,r14
-    0x21f65d1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f65d6: mov    rdi,rsp
-    0x21f65d9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f65de: add    rsp,0x8
-    0x21f65e2: pop    rbx
-    0x21f65e3: pop    r14
-    0x21f65e5: ret
-    0x21f65e6: add    rbx,0x30
-    0x21f65ea: mov    rdi,rbx
-    0x21f65ed: add    rsp,0x8
-    0x21f65f1: pop    rbx
-    0x21f65f2: pop    r14
-    0x21f65f4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f65f9: mov    rbx,rax
-    0x21f65fc: mov    rdi,rsp
-    0x21f65ff: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f6604: mov    rdi,rbx
-    0x21f6607: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f65b0);
+// Linux XP2 RVA 0x21f65b0
+void EmergencyBuff::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
-// XP2 pending 0x21f6610
-void EmergencyBuff::SetEmergencyType(const char * emergencyType) {
-    /* XP2 assembly
-    0x21f6610: push   r14
-    0x21f6612: push   rbx
-    0x21f6613: push   rax
-    0x21f6614: mov    rbx,rsi
-    0x21f6617: mov    r14,rdi
-    0x21f661a: lea    rdi,[r14+0x20]
-    0x21f661e: test   rbx,rbx
-    0x21f6621: je     21f6635
-    0x21f6623: mov    rsi,rbx
-    0x21f6626: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f662b: mov    rdi,rbx
-    0x21f662e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f6633: jmp    21f663c
-    0x21f6635: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f663a: xor    eax,eax
-    0x21f663c: mov    DWORD PTR [r14+0x18],eax
-    0x21f6640: add    rsp,0x8
-    0x21f6644: pop    rbx
-    0x21f6645: pop    r14
-    0x21f6647: ret
-    */
-    ::xp2::unimplemented(0x21f6610);
+// Linux XP2 RVA 0x21f6610
+void EmergencyBuff::SetEmergencyType(const char* emergencyType) {
+    m_EmergencyType = emergencyType ? emergencyType : "";
+    m_EmergencyTypeHash = emergencyType ? c6::initialization::MakeHash(emergencyType) : 0;
 }
 
-// XP2 pending 0x21f6650
-void EmergencyBuff::SetModifierID(const char * modifierID) {
-    /* XP2 assembly
-    0x21f6650: push   r14
-    0x21f6652: push   rbx
-    0x21f6653: push   rax
-    0x21f6654: mov    rbx,rsi
-    0x21f6657: mov    r14,rdi
-    0x21f665a: lea    rdi,[r14+0x28]
-    0x21f665e: test   rbx,rbx
-    0x21f6661: je     21f6675
-    0x21f6663: mov    rsi,rbx
-    0x21f6666: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f666b: mov    rdi,rbx
-    0x21f666e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f6673: jmp    21f667c
-    0x21f6675: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f667a: xor    eax,eax
-    0x21f667c: mov    DWORD PTR [r14+0x1c],eax
-    0x21f6680: add    rsp,0x8
-    0x21f6684: pop    rbx
-    0x21f6685: pop    r14
-    0x21f6687: ret
-    */
-    ::xp2::unimplemented(0x21f6650);
+// Linux XP2 RVA 0x21f6650
+void EmergencyBuff::SetModifierID(const char* modifierID) {
+    m_ModifierID = modifierID ? modifierID : "";
+    m_ModifierIDHash = modifierID ? c6::initialization::MakeHash(modifierID) : 0;
 }
 
 // XP2 pending 0x2231980
@@ -175,26 +103,9 @@ void EmergencyBuff::ResolveProperties(Database::IDatabaseQuery1 * db) {
     ::xp2::unimplemented(0x231bc20);
 }
 
-// XP2 pending 0x272e920
-const char * EmergencyBuff::GetDescription() const {
-    /* XP2 assembly
-    0x272e920: push   rbx
-    0x272e921: mov    rbx,rdi
-    0x272e924: add    rbx,0x30
-    0x272e928: mov    rdi,rbx
-    0x272e92b: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x272e930: test   al,al
-    0x272e932: je     272e945
-    0x272e934: mov    rdi,rbx
-    0x272e937: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x272e93c: mov    rdi,rax
-    0x272e93f: pop    rbx
-    0x272e940: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x272e945: xor    eax,eax
-    0x272e947: pop    rbx
-    0x272e948: ret
-    */
-    ::xp2::unimplemented(0x272e920);
+// Linux XP2 RVA 0x272e920
+const char* EmergencyBuff::GetDescription() const {
+    return m_Description ? m_Description->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

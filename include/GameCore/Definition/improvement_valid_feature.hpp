@@ -49,13 +49,9 @@ public:
     // Linux XP2 RVA 0x2a3e4f0
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
-    // XP2 declaration 0x22008d0
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x22008f0
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x2200910
     void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x2200970
     void SetPrereqTech(const char * prereqTech);
     // XP2 declaration 0x223cae0
     static void Construct();

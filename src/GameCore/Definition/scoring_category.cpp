@@ -1,44 +1,17 @@
 #include "GameCore/Definition/scoring_category.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2217160
-void ScoringCategory::SetCategoryType(const char * categoryType) {
-    /* XP2 assembly
-    0x2217160: push   r14
-    0x2217162: push   rbx
-    0x2217163: push   rax
-    0x2217164: mov    rbx,rsi
-    0x2217167: mov    r14,rdi
-    0x221716a: lea    rdi,[r14+0x20]
-    0x221716e: test   rbx,rbx
-    0x2217171: je     2217185
-    0x2217173: mov    rsi,rbx
-    0x2217176: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221717b: mov    rdi,rbx
-    0x221717e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2217183: jmp    221718c
-    0x2217185: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221718a: xor    eax,eax
-    0x221718c: mov    DWORD PTR [r14+0x18],eax
-    0x2217190: add    rsp,0x8
-    0x2217194: pop    rbx
-    0x2217195: pop    r14
-    0x2217197: ret
-    */
-    ::xp2::unimplemented(0x2217160);
+// Linux XP2 RVA 0x2217160
+void ScoringCategory::SetCategoryType(const char* categoryType) {
+    m_CategoryType = categoryType ? categoryType : "";
+    m_CategoryTypeHash = categoryType ? c6::initialization::MakeHash(categoryType) : 0;
 }
 
-// XP2 pending 0x22171a0
-void ScoringCategory::SetName(const char * name) {
-    /* XP2 assembly
-    0x22171a0: add    rdi,0x28
-    0x22171a4: test   rsi,rsi
-    0x22171a7: je     22171ae
-    0x22171a9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22171ae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22171a0);
+// Linux XP2 RVA 0x22171a0
+void ScoringCategory::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
 // XP2 pending 0x226dca0
@@ -126,13 +99,9 @@ void ScoringCategory::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231e250);
 }
 
-// XP2 pending 0x231e280
-const char * ScoringCategory::GetTypeName() const {
-    /* XP2 assembly
-    0x231e280: add    rdi,0x20
-    0x231e284: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231e280);
+// Linux XP2 RVA 0x231e280
+const char* ScoringCategory::GetTypeName() const {
+    return m_CategoryType.c_str();
 }
 
 } // namespace GameCore::Definition

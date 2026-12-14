@@ -1,59 +1,18 @@
 #include "GameCore/Definition/terrain_class.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2219e90
-void TerrainClass::SetName(const char * name) {
-    /* XP2 assembly
-    0x2219e90: push   r14
-    0x2219e92: push   rbx
-    0x2219e93: push   rax
-    0x2219e94: mov    rbx,rsi
-    0x2219e97: mov    r14,rdi
-    0x2219e9a: lea    rdi,[r14+0x20]
-    0x2219e9e: test   rbx,rbx
-    0x2219ea1: je     2219eb5
-    0x2219ea3: mov    rsi,rbx
-    0x2219ea6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2219eab: mov    rdi,rbx
-    0x2219eae: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2219eb3: jmp    2219ebc
-    0x2219eb5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2219eba: xor    eax,eax
-    0x2219ebc: mov    DWORD PTR [r14+0x18],eax
-    0x2219ec0: add    rsp,0x8
-    0x2219ec4: pop    rbx
-    0x2219ec5: pop    r14
-    0x2219ec7: ret
-    */
-    ::xp2::unimplemented(0x2219e90);
+// Linux XP2 RVA 0x2219e90
+void TerrainClass::SetName(const char* name) {
+    m_Name = name ? name : "";
+    m_NameHash = name ? c6::initialization::MakeHash(name) : 0;
 }
 
-// XP2 pending 0x2219ed0
-void TerrainClass::SetTerrainClassType(const char * terrainClassType) {
-    /* XP2 assembly
-    0x2219ed0: push   r14
-    0x2219ed2: push   rbx
-    0x2219ed3: push   rax
-    0x2219ed4: mov    rbx,rsi
-    0x2219ed7: mov    r14,rdi
-    0x2219eda: lea    rdi,[r14+0x28]
-    0x2219ede: test   rbx,rbx
-    0x2219ee1: je     2219ef5
-    0x2219ee3: mov    rsi,rbx
-    0x2219ee6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2219eeb: mov    rdi,rbx
-    0x2219eee: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2219ef3: jmp    2219efc
-    0x2219ef5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2219efa: xor    eax,eax
-    0x2219efc: mov    DWORD PTR [r14+0x1c],eax
-    0x2219f00: add    rsp,0x8
-    0x2219f04: pop    rbx
-    0x2219f05: pop    r14
-    0x2219f07: ret
-    */
-    ::xp2::unimplemented(0x2219ed0);
+// Linux XP2 RVA 0x2219ed0
+void TerrainClass::SetTerrainClassType(const char* terrainClassType) {
+    m_TerrainClassType = terrainClassType ? terrainClassType : "";
+    m_TerrainClassTypeHash = terrainClassType ? c6::initialization::MakeHash(terrainClassType) : 0;
 }
 
 // XP2 pending 0x2272630
@@ -141,13 +100,9 @@ void TerrainClass::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231ea00);
 }
 
-// XP2 pending 0x295bc90
-const char * TerrainClass::GetName() const {
-    /* XP2 assembly
-    0x295bc90: add    rdi,0x20
-    0x295bc94: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295bc90);
+// Linux XP2 RVA 0x295bc90
+const char* TerrainClass::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

@@ -1,44 +1,17 @@
 #include "GameCore/Definition/random_agenda_in_era.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2208230
-void RandomAgendaInEra::SetEraType(const char * eraType) {
-    /* XP2 assembly
-    0x2208230: push   r14
-    0x2208232: push   rbx
-    0x2208233: push   rax
-    0x2208234: mov    rbx,rsi
-    0x2208237: mov    r14,rdi
-    0x220823a: lea    rdi,[r14+0x20]
-    0x220823e: test   rbx,rbx
-    0x2208241: je     2208255
-    0x2208243: mov    rsi,rbx
-    0x2208246: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220824b: mov    rdi,rbx
-    0x220824e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2208253: jmp    220825c
-    0x2208255: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x220825a: xor    eax,eax
-    0x220825c: mov    DWORD PTR [r14+0x18],eax
-    0x2208260: add    rsp,0x8
-    0x2208264: pop    rbx
-    0x2208265: pop    r14
-    0x2208267: ret
-    */
-    ::xp2::unimplemented(0x2208230);
+// Linux XP2 RVA 0x2208230
+void RandomAgendaInEra::SetEraType(const char* eraType) {
+    m_EraType = eraType ? eraType : "";
+    m_EraTypeHash = eraType ? c6::initialization::MakeHash(eraType) : 0;
 }
 
-// XP2 pending 0x2208270
-void RandomAgendaInEra::SetVisibilityType(const char * visibilityType) {
-    /* XP2 assembly
-    0x2208270: add    rdi,0x28
-    0x2208274: test   rsi,rsi
-    0x2208277: je     220827e
-    0x2208279: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220827e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2208270);
+// Linux XP2 RVA 0x2208270
+void RandomAgendaInEra::SetVisibilityType(const char* visibilityType) {
+    m_VisibilityType = visibilityType ? visibilityType : "";
 }
 
 // XP2 pending 0x2244a80
@@ -126,13 +99,9 @@ void RandomAgendaInEra::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231d9a0);
 }
 
-// XP2 pending 0x231d9d0
-const char * RandomAgendaInEra::GetTypeName() const {
-    /* XP2 assembly
-    0x231d9d0: add    rdi,0x20
-    0x231d9d4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231d9d0);
+// Linux XP2 RVA 0x231d9d0
+const char* RandomAgendaInEra::GetTypeName() const {
+    return m_EraType.c_str();
 }
 
 } // namespace GameCore::Definition

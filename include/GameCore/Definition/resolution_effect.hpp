@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class ResolutionEffect : public IProperties {
 public:
+    std::string m_ResolutionType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::int32_t m_ResolutionEffectId{};
@@ -33,9 +38,7 @@ public:
     // Linux XP2 RVA 0x242c490
     [[nodiscard]] std::int32_t GetWhichEffect() const { return m_WhichEffect; }
 
-    // XP2 declaration 0x2215020
     void SetModifierId(const char * modifierId);
-    // XP2 declaration 0x2215040
     void SetResolutionType(const char * resolutionType);
     // XP2 declaration 0x226b470
     static void Construct();

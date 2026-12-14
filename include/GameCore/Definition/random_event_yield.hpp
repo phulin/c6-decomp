@@ -5,9 +5,17 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class RandomEvent_Yield : public IProperties {
 public:
+    std::string m_FeatureType{};
+    std::string m_RandomEventType{};
+    std::uint32_t m_RandomEventTypeHash{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -48,11 +56,8 @@ public:
     // Linux XP2 RVA 0x2974b10
     [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
 
-    // XP2 declaration 0x2209c80
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x2209cc0
     void SetRandomEventType(const char * randomEventType);
-    // XP2 declaration 0x2209d00
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x2246190
     static void Construct();

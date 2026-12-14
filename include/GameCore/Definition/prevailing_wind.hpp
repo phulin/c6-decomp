@@ -38,7 +38,6 @@ public:
     // Linux XP2 RVA 0x2974830
     [[nodiscard]] std::int32_t GetWeight() const { return m_Weight; }
 
-    // XP2 declaration 0x2205c70
     void SetDirectionType(const char * directionType);
     // XP2 declaration 0x2241f40
     static void Construct();

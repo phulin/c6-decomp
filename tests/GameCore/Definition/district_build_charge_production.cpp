@@ -1,7 +1,5 @@
 #include "GameCore/Definition/district_build_charge_production.hpp"
 
-// XP2 test 0x21f5570 District_BuildChargeProduction::SetDistrictType
-// XP2 test 0x21f5590 District_BuildChargeProduction::SetUnitType
 // XP2 test 0x2230390 District_BuildChargeProduction::District_BuildChargeProduction
 // XP2 test 0x227b140 District_BuildChargeProduction::~District_BuildChargeProduction
 // XP2 test 0x227b170 District_BuildChargeProduction::~District_BuildChargeProduction

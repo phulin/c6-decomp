@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Improvement_InvalidAdjacentFeature : public IProperties {
 public:
+    std::string m_FeatureType{};
+    std::string m_ImprovementType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Improvement* m_ImprovementReference{};
@@ -28,9 +34,7 @@ public:
     // Linux XP2 RVA 0x2a3e4a0
     [[nodiscard]] const Feature* GetFeatureReference() const { return m_FeatureReference; }
 
-    // XP2 declaration 0x2200030
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x2200050
     void SetImprovementType(const char * improvementType);
     // XP2 declaration 0x223bde0
     static void Construct();

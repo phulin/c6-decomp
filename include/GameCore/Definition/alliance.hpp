@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Alliance : public IProperties {
 public:
+    std::string m_Description{};
+    std::string m_Name{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x2112910
@@ -40,11 +46,8 @@ public:
     // Linux XP2 RVA 0x2082e90
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_AllianceTypeHash; }
 
-    // XP2 declaration 0x21e8dd0
     void SetAllianceType(const char * allianceType);
-    // XP2 declaration 0x21e8e50
     void SetDescription(const char * description);
-    // XP2 declaration 0x21e8e70
     void SetName(const char * name);
     // XP2 declaration 0x2221860
     static void Construct();
@@ -53,7 +56,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231ab90
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x295c0b0
     const char * GetName() const;
 };
 }

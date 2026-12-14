@@ -4,9 +4,15 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class RandomEvent_Feature : public IProperties {
 public:
+    std::string m_FeatureType{};
+    std::string m_RandomEventType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -23,9 +29,7 @@ public:
     // Linux XP2 RVA 0x29749d0
     [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
 
-    // XP2 declaration 0x22090f0
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x2209130
     void SetRandomEventType(const char * randomEventType);
     // XP2 declaration 0x2245d80
     static void Construct();

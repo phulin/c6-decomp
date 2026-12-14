@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class BuildingReplace : public IProperties {
 public:
+    std::string m_CivUniqueBuildingType{};
+    std::string m_ReplacesBuildingType{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x2285940
@@ -37,9 +43,7 @@ public:
     // Linux XP2 RVA 0x2a5be20
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
-    // XP2 declaration 0x21ed920
     void SetCivUniqueBuildingType(const char * civUniqueBuildingType);
-    // XP2 declaration 0x21ed960
     void SetReplacesBuildingType(const char * replacesBuildingType);
     // XP2 declaration 0x2226c40
     static void Construct();

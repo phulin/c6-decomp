@@ -33,6 +33,7 @@ cpp_checks!(definition_row_lifetimes);
 cpp_checks!(definition_accessors);
 cpp_checks!(definition_scalars, definition_properties, definition_values);
 cpp_checks!(definition_collections);
+cpp_checks!(definition_builder_rows);
 cpp_checks!(definition_builder_sql);
 cpp_checks!(definition_property_builders);
 cpp_checks!(rules_catalog, rule_services);

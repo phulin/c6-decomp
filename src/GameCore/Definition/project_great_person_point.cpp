@@ -1,56 +1,22 @@
 #include "GameCore/Definition/project_great_person_point.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22069a0
-void Project_GreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
-    /* XP2 assembly
-    0x22069a0: add    rdi,0x28
-    0x22069a4: test   rsi,rsi
-    0x22069a7: je     22069ae
-    0x22069a9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22069ae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22069a0);
+// Linux XP2 RVA 0x22069a0
+void Project_GreatPersonPoint::SetGreatPersonClassType(const char* greatPersonClassType) {
+    m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
 }
 
-// XP2 pending 0x22069c0
-void Project_GreatPersonPoint::SetPointProgressionModel(const char * pointProgressionModel) {
-    /* XP2 assembly
-    0x22069c0: push   r14
-    0x22069c2: push   rbx
-    0x22069c3: push   rax
-    0x22069c4: mov    rbx,rsi
-    0x22069c7: mov    r14,rdi
-    0x22069ca: lea    rdi,[r14+0x30]
-    0x22069ce: test   rbx,rbx
-    0x22069d1: je     22069e5
-    0x22069d3: mov    rsi,rbx
-    0x22069d6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22069db: mov    rdi,rbx
-    0x22069de: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22069e3: jmp    22069ec
-    0x22069e5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22069ea: xor    eax,eax
-    0x22069ec: mov    DWORD PTR [r14+0x18],eax
-    0x22069f0: add    rsp,0x8
-    0x22069f4: pop    rbx
-    0x22069f5: pop    r14
-    0x22069f7: ret
-    */
-    ::xp2::unimplemented(0x22069c0);
+// Linux XP2 RVA 0x22069c0
+void Project_GreatPersonPoint::SetPointProgressionModel(const char* pointProgressionModel) {
+    m_PointProgressionModel = pointProgressionModel ? pointProgressionModel : "";
+    m_PointProgressionModelHash = pointProgressionModel ? c6::initialization::MakeHash(pointProgressionModel) : 0;
 }
 
-// XP2 pending 0x2206a00
-void Project_GreatPersonPoint::SetProjectType(const char * projectType) {
-    /* XP2 assembly
-    0x2206a00: add    rdi,0x38
-    0x2206a04: test   rsi,rsi
-    0x2206a07: je     2206a0e
-    0x2206a09: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2206a0e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2206a00);
+// Linux XP2 RVA 0x2206a00
+void Project_GreatPersonPoint::SetProjectType(const char* projectType) {
+    m_ProjectType = projectType ? projectType : "";
 }
 
 // XP2 pending 0x2243250

@@ -31,9 +31,7 @@ public:
     // Linux XP2 RVA 0x2d7ef40
     [[nodiscard]] std::int32_t GetPercentProductionPerCharge() const { return m_PercentProductionPerCharge; }
 
-    // XP2 declaration 0x21eda60
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x21eda80
     void SetUnitType(const char * unitType);
     // XP2 declaration 0x2226eb0
     static void Construct();

@@ -14,9 +14,7 @@ public:
     // Linux XP2 RVA 0x22f74b0
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x2207fb0
     void SetAgendaTag(const char * agendaTag);
-    // XP2 declaration 0x2207fd0
     void SetEraType(const char * eraType);
     RandomAgendaEraTag();
     virtual ~RandomAgendaEraTag();

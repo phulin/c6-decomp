@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class TerrainClass : public IProperties {
 public:
+    std::string m_Name{};
+    std::uint32_t m_NameHash{};
+
     std::int32_t m_DatabaseRowId{};
     TerrainReferenceCollection m_Terrains{};
 
@@ -35,9 +41,7 @@ public:
     // Linux XP2 RVA 0x230c4f0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TerrainClassTypeHash; }
 
-    // XP2 declaration 0x2219e90
     void SetName(const char * name);
-    // XP2 declaration 0x2219ed0
     void SetTerrainClassType(const char * terrainClassType);
     // XP2 declaration 0x2272630
     static void Construct();
@@ -46,7 +50,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231ea00
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x295bc90
     const char * GetName() const;
 };
 }

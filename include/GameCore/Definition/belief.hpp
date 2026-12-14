@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Belief : public IProperties {
 public:
+    std::string m_BeliefClassType{};
+    std::string m_Description{};
+
     std::int32_t m_DatabaseRowId{};
     const BeliefClass* m_BeliefClassTypeReference{};
 
@@ -43,13 +49,9 @@ public:
     // Linux XP2 RVA 0x20e90f0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_BeliefTypeHash; }
 
-    // XP2 declaration 0x21eafe0
     void SetBeliefClassType(const char * beliefClassType);
-    // XP2 declaration 0x21eb020
     void SetBeliefType(const char * beliefType);
-    // XP2 declaration 0x21eb060
     void SetDescription(const char * description);
-    // XP2 declaration 0x21eb080
     void SetName(const char * name);
     // XP2 declaration 0x2222f20
     static void Construct();

@@ -1,73 +1,19 @@
 #include "GameCore/Definition/unit_xp2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221e960
-void Unit_XP2::SetResourceMaintenanceType(const char * resourceMaintenanceType) {
-    /* XP2 assembly
-    0x221e960: push   r15
-    0x221e962: push   r14
-    0x221e964: push   rbx
-    0x221e965: sub    rsp,0x10
-    0x221e969: mov    rbx,rsi
-    0x221e96c: mov    r14,rdi
-    0x221e96f: test   rbx,rbx
-    0x221e972: je     221e9a4
-    0x221e974: lea    r15,[rsp+0x8]
-    0x221e979: mov    rdi,r15
-    0x221e97c: mov    rsi,rbx
-    0x221e97f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221e984: lea    rdi,[r14+0x38]
-    0x221e988: mov    rsi,r15
-    0x221e98b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221e990: lea    rdi,[rsp+0x8]
-    0x221e995: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221e99a: mov    rdi,rbx
-    0x221e99d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221e9a2: jmp    221e9af
-    0x221e9a4: lea    rdi,[r14+0x38]
-    0x221e9a8: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221e9ad: xor    eax,eax
-    0x221e9af: mov    DWORD PTR [r14+0x1c],eax
-    0x221e9b3: add    rsp,0x10
-    0x221e9b7: pop    rbx
-    0x221e9b8: pop    r14
-    0x221e9ba: pop    r15
-    0x221e9bc: ret
-    0x221e9bd: mov    rbx,rax
-    0x221e9c0: lea    rdi,[rsp+0x8]
-    0x221e9c5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221e9ca: mov    rdi,rbx
-    0x221e9cd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221e960);
+// Linux XP2 RVA 0x221e960
+void Unit_XP2::SetResourceMaintenanceType(const char* resourceMaintenanceType) {
+    if (resourceMaintenanceType) m_ResourceMaintenanceType = resourceMaintenanceType;
+    else m_ResourceMaintenanceType.reset();
+    m_ResourceMaintenanceTypeHash = resourceMaintenanceType ? c6::initialization::MakeHash(resourceMaintenanceType) : 0;
 }
 
-// XP2 pending 0x221e9e0
-void Unit_XP2::SetUnitType(const char * unitType) {
-    /* XP2 assembly
-    0x221e9e0: push   r14
-    0x221e9e2: push   rbx
-    0x221e9e3: push   rax
-    0x221e9e4: mov    rbx,rsi
-    0x221e9e7: mov    r14,rdi
-    0x221e9ea: lea    rdi,[r14+0x30]
-    0x221e9ee: test   rbx,rbx
-    0x221e9f1: je     221ea05
-    0x221e9f3: mov    rsi,rbx
-    0x221e9f6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221e9fb: mov    rdi,rbx
-    0x221e9fe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221ea03: jmp    221ea0c
-    0x221ea05: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221ea0a: xor    eax,eax
-    0x221ea0c: mov    DWORD PTR [r14+0x18],eax
-    0x221ea10: add    rsp,0x8
-    0x221ea14: pop    rbx
-    0x221ea15: pop    r14
-    0x221ea17: ret
-    */
-    ::xp2::unimplemented(0x221e9e0);
+// Linux XP2 RVA 0x221e9e0
+void Unit_XP2::SetUnitType(const char* unitType) {
+    m_UnitType = unitType ? unitType : "";
+    m_UnitTypeHash = unitType ? c6::initialization::MakeHash(unitType) : 0;
 }
 
 // XP2 pending 0x2277420
@@ -151,13 +97,9 @@ void Unit_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231ee10);
 }
 
-// XP2 pending 0x231ee40
-const char * Unit_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231ee40: add    rdi,0x30
-    0x231ee44: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231ee40);
+// Linux XP2 RVA 0x231ee40
+const char* Unit_XP2::GetTypeName() const {
+    return m_UnitType.c_str();
 }
 
 } // namespace GameCore::Definition

@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class District_BuildChargeProductionCollectionBuilder {
 public:
-    // XP2 declaration 0x21f55b0
     static GameCore::Definition::District_BuildChargeProduction * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

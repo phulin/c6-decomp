@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21efc90
-void CivilizationCitizenName::SetCitizenName(const char * citizenName) {
-    /* XP2 assembly
-    0x21efc90: add    rdi,0x18
-    0x21efc94: test   rsi,rsi
-    0x21efc97: je     21efc9e
-    0x21efc99: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21efc9e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21efc90);
+// Linux XP2 RVA 0x21efc90
+void CivilizationCitizenName::SetCitizenName(const char* citizenName) {
+    m_CitizenName = citizenName ? citizenName : "";
 }
 
-// XP2 pending 0x21efcb0
-void CivilizationCitizenName::SetCivilizationType(const char * civilizationType) {
-    /* XP2 assembly
-    0x21efcb0: add    rdi,0x20
-    0x21efcb4: test   rsi,rsi
-    0x21efcb7: je     21efcbe
-    0x21efcb9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21efcbe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21efcb0);
+// Linux XP2 RVA 0x21efcb0
+void CivilizationCitizenName::SetCivilizationType(const char* civilizationType) {
+    m_CivilizationType = civilizationType ? civilizationType : "";
 }
 
 // XP2 pending 0x222a420

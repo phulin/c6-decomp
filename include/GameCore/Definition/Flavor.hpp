@@ -16,13 +16,11 @@ public:
     // Linux XP2 RVA 0x22cdac0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_FlavorTypeHash; }
 
-    // XP2 declaration 0x21f9970
     void SetFlavorType(const char * flavorType);
     Flavor();
     virtual ~Flavor();
     // XP2 declaration 0x231c0a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c0d0
     const char * GetTypeName() const;
 
 private:

@@ -1,41 +1,17 @@
 #include "GameCore/Definition/target_type.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x213d7a0
-const char * TargetType::GetTargetType() const {
-    /* XP2 assembly
-    0x213d7a0: add    rdi,0x20
-    0x213d7a4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x213d7a0);
+// Linux XP2 RVA 0x213d7a0
+const char* TargetType::GetTargetType() const {
+    return m_TargetType.c_str();
 }
 
-// XP2 pending 0x22193e0
-void TargetType::SetTargetType(const char * targetType) {
-    /* XP2 assembly
-    0x22193e0: push   r14
-    0x22193e2: push   rbx
-    0x22193e3: push   rax
-    0x22193e4: mov    rbx,rsi
-    0x22193e7: mov    r14,rdi
-    0x22193ea: lea    rdi,[r14+0x20]
-    0x22193ee: test   rbx,rbx
-    0x22193f1: je     2219405
-    0x22193f3: mov    rsi,rbx
-    0x22193f6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22193fb: mov    rdi,rbx
-    0x22193fe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2219403: jmp    221940c
-    0x2219405: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221940a: xor    eax,eax
-    0x221940c: mov    DWORD PTR [r14+0x18],eax
-    0x2219410: add    rsp,0x8
-    0x2219414: pop    rbx
-    0x2219415: pop    r14
-    0x2219417: ret
-    */
-    ::xp2::unimplemented(0x22193e0);
+// Linux XP2 RVA 0x22193e0
+void TargetType::SetTargetType(const char* targetType) {
+    m_TargetType = targetType ? targetType : "";
+    m_TargetTypeHash = targetType ? c6::initialization::MakeHash(targetType) : 0;
 }
 
 // XP2 pending 0x2270970
@@ -110,13 +86,9 @@ void TargetType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231e800);
 }
 
-// XP2 pending 0x231e830
-const char * TargetType::GetTypeName() const {
-    /* XP2 assembly
-    0x231e830: add    rdi,0x20
-    0x231e834: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231e830);
+// Linux XP2 RVA 0x231e830
+const char* TargetType::GetTypeName() const {
+    return m_TargetType.c_str();
 }
 
 } // namespace GameCore::Definition

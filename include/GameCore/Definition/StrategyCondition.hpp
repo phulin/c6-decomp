@@ -37,13 +37,9 @@ public:
     // Linux XP2 RVA 0x2321e60
     void SetStrategyReference(const Strategy* strategyReference) { m_StrategyReference = strategyReference; }
 
-    // XP2 declaration 0x21dd4d0
     const char * GetStringValue() const;
-    // XP2 declaration 0x2218d70
     void SetConditionFunction(const char * conditionFunction);
-    // XP2 declaration 0x2218df0
     void SetStrategyType(const char * strategyType);
-    // XP2 declaration 0x2218e50
     void SetStringValue(const char * stringValue);
     StrategyCondition();
     virtual ~StrategyCondition();

@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class ProjectPrereq : public IProperties {
 public:
+    std::string m_PrereqProjectType{};
+    std::string m_ProjectType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Project* m_ProjectReference{};
@@ -37,9 +43,7 @@ public:
     // Linux XP2 RVA 0x285fd60
     [[nodiscard]] std::int32_t GetMinimumPlayerInstances() const { return m_MinimumPlayerInstances; }
 
-    // XP2 declaration 0x2206700
     void SetPrereqProjectType(const char * prereqProjectType);
-    // XP2 declaration 0x2206720
     void SetProjectType(const char * projectType);
     // XP2 declaration 0x2242d60
     static void Construct();

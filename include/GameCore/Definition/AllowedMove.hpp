@@ -26,13 +26,11 @@ public:
     // Linux XP2 RVA 0x2221b20
     void SetValue(std::int32_t value) { m_Value = value; }
 
-    // XP2 declaration 0x21e9190
     void SetAllowedMoveType(const char * allowedMoveType);
     AllowedMove();
     virtual ~AllowedMove();
     // XP2 declaration 0x231ac50
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ac80
     const char * GetTypeName() const;
 
 private:

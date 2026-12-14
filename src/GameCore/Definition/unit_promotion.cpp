@@ -1,134 +1,35 @@
 #include "GameCore/Definition/unit_promotion.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221d940
-void UnitPromotion::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x221d940: add    rdi,0x50
-    0x221d944: test   rsi,rsi
-    0x221d947: je     221d94e
-    0x221d949: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221d94e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221d940);
+// Linux XP2 RVA 0x221d940
+void UnitPromotion::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x221d960
-void UnitPromotion::SetName(const char * name) {
-    /* XP2 assembly
-    0x221d960: add    rdi,0x58
-    0x221d964: test   rsi,rsi
-    0x221d967: je     221d96e
-    0x221d969: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221d96e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221d960);
+// Linux XP2 RVA 0x221d960
+void UnitPromotion::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x221d980
-void UnitPromotion::SetPromotionClass(const char * promotionClass) {
-    /* XP2 assembly
-    0x221d980: push   r15
-    0x221d982: push   r14
-    0x221d984: push   rbx
-    0x221d985: sub    rsp,0x10
-    0x221d989: mov    rbx,rsi
-    0x221d98c: mov    r14,rdi
-    0x221d98f: test   rbx,rbx
-    0x221d992: je     221d9c4
-    0x221d994: lea    r15,[rsp+0x8]
-    0x221d999: mov    rdi,r15
-    0x221d99c: mov    rsi,rbx
-    0x221d99f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221d9a4: lea    rdi,[r14+0x30]
-    0x221d9a8: mov    rsi,r15
-    0x221d9ab: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221d9b0: lea    rdi,[rsp+0x8]
-    0x221d9b5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221d9ba: mov    rdi,rbx
-    0x221d9bd: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221d9c2: jmp    221d9cf
-    0x221d9c4: lea    rdi,[r14+0x30]
-    0x221d9c8: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221d9cd: xor    eax,eax
-    0x221d9cf: mov    DWORD PTR [r14+0x1c],eax
-    0x221d9d3: add    rsp,0x10
-    0x221d9d7: pop    rbx
-    0x221d9d8: pop    r14
-    0x221d9da: pop    r15
-    0x221d9dc: ret
-    0x221d9dd: mov    rbx,rax
-    0x221d9e0: lea    rdi,[rsp+0x8]
-    0x221d9e5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221d9ea: mov    rdi,rbx
-    0x221d9ed: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221d980);
+// Linux XP2 RVA 0x221d980
+void UnitPromotion::SetPromotionClass(const char* promotionClass) {
+    if (promotionClass) m_PromotionClass = promotionClass;
+    else m_PromotionClass.reset();
+    m_PromotionClassHash = promotionClass ? c6::initialization::MakeHash(promotionClass) : 0;
 }
 
-// XP2 pending 0x221da00
-void UnitPromotion::SetSpecialization(const char * specialization) {
-    /* XP2 assembly
-    0x221da00: push   r14
-    0x221da02: push   rbx
-    0x221da03: push   rax
-    0x221da04: mov    rbx,rdi
-    0x221da07: test   rsi,rsi
-    0x221da0a: je     221da36
-    0x221da0c: mov    r14,rsp
-    0x221da0f: mov    rdi,r14
-    0x221da12: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221da17: add    rbx,0x40
-    0x221da1b: mov    rdi,rbx
-    0x221da1e: mov    rsi,r14
-    0x221da21: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221da26: mov    rdi,rsp
-    0x221da29: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221da2e: add    rsp,0x8
-    0x221da32: pop    rbx
-    0x221da33: pop    r14
-    0x221da35: ret
-    0x221da36: add    rbx,0x40
-    0x221da3a: mov    rdi,rbx
-    0x221da3d: add    rsp,0x8
-    0x221da41: pop    rbx
-    0x221da42: pop    r14
-    0x221da44: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221da49: mov    rbx,rax
-    0x221da4c: mov    rdi,rsp
-    0x221da4f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221da54: mov    rdi,rbx
-    0x221da57: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221da00);
+// Linux XP2 RVA 0x221da00
+void UnitPromotion::SetSpecialization(const char* specialization) {
+    if (specialization) m_Specialization = specialization;
+    else m_Specialization.reset();
 }
 
-// XP2 pending 0x221da60
-void UnitPromotion::SetUnitPromotionType(const char * unitPromotionType) {
-    /* XP2 assembly
-    0x221da60: push   r14
-    0x221da62: push   rbx
-    0x221da63: push   rax
-    0x221da64: mov    rbx,rsi
-    0x221da67: mov    r14,rdi
-    0x221da6a: lea    rdi,[r14+0x28]
-    0x221da6e: test   rbx,rbx
-    0x221da71: je     221da85
-    0x221da73: mov    rsi,rbx
-    0x221da76: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221da7b: mov    rdi,rbx
-    0x221da7e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221da83: jmp    221da8c
-    0x221da85: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221da8a: xor    eax,eax
-    0x221da8c: mov    DWORD PTR [r14+0x18],eax
-    0x221da90: add    rsp,0x8
-    0x221da94: pop    rbx
-    0x221da95: pop    r14
-    0x221da97: ret
-    */
-    ::xp2::unimplemented(0x221da60);
+// Linux XP2 RVA 0x221da60
+void UnitPromotion::SetUnitPromotionType(const char* unitPromotionType) {
+    m_UnitPromotionType = unitPromotionType ? unitPromotionType : "";
+    m_UnitPromotionTypeHash = unitPromotionType ? c6::initialization::MakeHash(unitPromotionType) : 0;
 }
 
 // XP2 pending 0x22761c0
@@ -251,13 +152,9 @@ void UnitPromotion::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231f0c0);
 }
 
-// XP2 pending 0x295bde0
-const char * UnitPromotion::GetName() const {
-    /* XP2 assembly
-    0x295bde0: add    rdi,0x58
-    0x295bde4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295bde0);
+// Linux XP2 RVA 0x295bde0
+const char* UnitPromotion::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

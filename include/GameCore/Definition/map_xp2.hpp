@@ -4,9 +4,14 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Map_XP2 : public IProperties {
 public:
+    std::string m_MapSizeType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -50,7 +55,6 @@ public:
     // Linux XP2 RVA 0x22e5150
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MapSizeTypeHash; }
 
-    // XP2 declaration 0x22025b0
     void SetMapSizeType(const char * mapSizeType);
     // XP2 declaration 0x223ec10
     static void Construct();
@@ -59,7 +63,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231ce40
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ce70
     const char * GetTypeName() const;
 };
 }

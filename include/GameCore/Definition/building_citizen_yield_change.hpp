@@ -4,9 +4,16 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Building_CitizenYieldChange : public IProperties {
 public:
+    std::string m_BuildingType{};
+    std::uint32_t m_BuildingTypeHash{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Yield* m_YieldReference{};
@@ -30,9 +37,7 @@ public:
     // Linux XP2 RVA 0x2bf6990
     [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
 
-    // XP2 declaration 0x21edb80
     void SetBuildingType(const char * buildingType);
-    // XP2 declaration 0x21edbc0
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x2226f30
     static void Construct();

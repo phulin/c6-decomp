@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class UnitOperation_XP2 : public IProperties {
 public:
+    std::string m_OperationType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::int32_t m_CO2Production{};
@@ -35,7 +40,6 @@ public:
     // Linux XP2 RVA 0x2c2c240
     [[nodiscard]] std::uint32_t GetOperationTypeHash() const { return m_OperationTypeHash; }
 
-    // XP2 declaration 0x221d820
     void SetOperationType(const char * operationType);
     // XP2 declaration 0x2276150
     static void Construct();
@@ -44,7 +48,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231f060
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231f090
     const char * GetTypeName() const;
 };
 }

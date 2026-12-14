@@ -4,9 +4,15 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Feature_YieldChange : public IProperties {
 public:
+    std::string m_FeatureType{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Yield* m_YieldReference{};
@@ -35,9 +41,7 @@ public:
     // Linux XP2 RVA 0x2bf6a50
     [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
 
-    // XP2 declaration 0x21f9800
     void SetFeatureType(const char * featureType);
-    // XP2 declaration 0x21f9840
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x2234ed0
     static void Construct();

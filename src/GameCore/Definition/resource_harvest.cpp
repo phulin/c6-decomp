@@ -1,81 +1,23 @@
 #include "GameCore/Definition/resource_harvest.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2215dc0
-void Resource_Harvest::SetPrereqTech(const char * prereqTech) {
-    /* XP2 assembly
-    0x2215dc0: push   r14
-    0x2215dc2: push   rbx
-    0x2215dc3: push   rax
-    0x2215dc4: mov    rbx,rdi
-    0x2215dc7: test   rsi,rsi
-    0x2215dca: je     2215df6
-    0x2215dcc: mov    r14,rsp
-    0x2215dcf: mov    rdi,r14
-    0x2215dd2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2215dd7: add    rbx,0x30
-    0x2215ddb: mov    rdi,rbx
-    0x2215dde: mov    rsi,r14
-    0x2215de1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2215de6: mov    rdi,rsp
-    0x2215de9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2215dee: add    rsp,0x8
-    0x2215df2: pop    rbx
-    0x2215df3: pop    r14
-    0x2215df5: ret
-    0x2215df6: add    rbx,0x30
-    0x2215dfa: mov    rdi,rbx
-    0x2215dfd: add    rsp,0x8
-    0x2215e01: pop    rbx
-    0x2215e02: pop    r14
-    0x2215e04: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2215e09: mov    rbx,rax
-    0x2215e0c: mov    rdi,rsp
-    0x2215e0f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2215e14: mov    rdi,rbx
-    0x2215e17: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2215dc0);
+// Linux XP2 RVA 0x2215dc0
+void Resource_Harvest::SetPrereqTech(const char* prereqTech) {
+    if (prereqTech) m_PrereqTech = prereqTech;
+    else m_PrereqTech.reset();
 }
 
-// XP2 pending 0x2215e20
-void Resource_Harvest::SetResourceType(const char * resourceType) {
-    /* XP2 assembly
-    0x2215e20: add    rdi,0x20
-    0x2215e24: test   rsi,rsi
-    0x2215e27: je     2215e2e
-    0x2215e29: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2215e2e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2215e20);
+// Linux XP2 RVA 0x2215e20
+void Resource_Harvest::SetResourceType(const char* resourceType) {
+    m_ResourceType = resourceType ? resourceType : "";
 }
 
-// XP2 pending 0x2215e40
-void Resource_Harvest::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x2215e40: push   r14
-    0x2215e42: push   rbx
-    0x2215e43: push   rax
-    0x2215e44: mov    rbx,rsi
-    0x2215e47: mov    r14,rdi
-    0x2215e4a: lea    rdi,[r14+0x28]
-    0x2215e4e: test   rbx,rbx
-    0x2215e51: je     2215e65
-    0x2215e53: mov    rsi,rbx
-    0x2215e56: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2215e5b: mov    rdi,rbx
-    0x2215e5e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2215e63: jmp    2215e6c
-    0x2215e65: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2215e6a: xor    eax,eax
-    0x2215e6c: mov    DWORD PTR [r14+0x18],eax
-    0x2215e70: add    rsp,0x8
-    0x2215e74: pop    rbx
-    0x2215e75: pop    r14
-    0x2215e77: ret
-    */
-    ::xp2::unimplemented(0x2215e40);
+// Linux XP2 RVA 0x2215e40
+void Resource_Harvest::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
+    m_YieldTypeHash = yieldType ? c6::initialization::MakeHash(yieldType) : 0;
 }
 
 // XP2 pending 0x226c960

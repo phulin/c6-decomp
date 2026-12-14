@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Definition/unit.hpp"
 
 #include "c6/religion/found_religion.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
@@ -15,13 +16,7 @@ using unit_operations::Id;
 using unit_operations::Registry;
 using Unit = initialization::StartingUnit;
 
-struct Definition {
-    bool evangelize = false, inquisition = false;
-    [[nodiscard]] bool IsEvangelizeBelief() const;
-    void SetIsEvangelizeBelief(bool);
-    [[nodiscard]] bool IsLaunchInquisition() const;
-    void SetIsLaunchInquisition(bool);
-};
+using Definition = GameCore::Definition::Unit;
 
 struct AdjustInquisitionStartCharges {
     Id amount = -1;

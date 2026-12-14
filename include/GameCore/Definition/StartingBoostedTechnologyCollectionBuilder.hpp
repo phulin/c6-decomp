@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class StartingBoostedTechnologyCollectionBuilder {
 public:
-    // XP2 declaration 0x2218680
     static GameCore::Definition::StartingBoostedTechnology * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

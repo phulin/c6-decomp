@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class RandomEvent_Damage : public IProperties {
 public:
+    std::string m_DamageType{};
+    std::string m_RandomEventType{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x229c890
@@ -75,9 +81,7 @@ public:
     // Linux XP2 RVA 0x2a13410
     [[nodiscard]] std::uint32_t GetRandomEventTypeHash() const { return m_RandomEventTypeHash; }
 
-    // XP2 declaration 0x2208ca0
     void SetDamageType(const char * damageType);
-    // XP2 declaration 0x2208ce0
     void SetRandomEventType(const char * randomEventType);
     // XP2 declaration 0x2245b00
     static void Construct();

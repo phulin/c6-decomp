@@ -5,9 +5,16 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Project_GreatPersonPoint : public IProperties {
 public:
+    std::string m_GreatPersonClassType{};
+    std::string m_PointProgressionModel{};
+    std::string m_ProjectType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Project* m_ProjectReference{};
@@ -43,11 +50,8 @@ public:
     // Linux XP2 RVA 0x21d60c0
     [[nodiscard]] std::int32_t GetPoints() const { return m_Points; }
 
-    // XP2 declaration 0x22069a0
     void SetGreatPersonClassType(const char * greatPersonClassType);
-    // XP2 declaration 0x22069c0
     void SetPointProgressionModel(const char * pointProgressionModel);
-    // XP2 declaration 0x2206a00
     void SetProjectType(const char * projectType);
     // XP2 declaration 0x2243250
     static void Construct();

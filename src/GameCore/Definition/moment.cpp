@@ -1,352 +1,70 @@
 #include "GameCore/Definition/moment.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2202860
-void Moment::SetBackgroundTexture(const char * backgroundTexture) {
-    /* XP2 assembly
-    0x2202860: push   r14
-    0x2202862: push   rbx
-    0x2202863: push   rax
-    0x2202864: mov    rbx,rdi
-    0x2202867: test   rsi,rsi
-    0x220286a: je     2202896
-    0x220286c: mov    r14,rsp
-    0x220286f: mov    rdi,r14
-    0x2202872: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2202877: add    rbx,0x38
-    0x220287b: mov    rdi,rbx
-    0x220287e: mov    rsi,r14
-    0x2202881: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2202886: mov    rdi,rsp
-    0x2202889: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220288e: add    rsp,0x8
-    0x2202892: pop    rbx
-    0x2202893: pop    r14
-    0x2202895: ret
-    0x2202896: add    rbx,0x38
-    0x220289a: mov    rdi,rbx
-    0x220289d: add    rsp,0x8
-    0x22028a1: pop    rbx
-    0x22028a2: pop    r14
-    0x22028a4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x22028a9: mov    rbx,rax
-    0x22028ac: mov    rdi,rsp
-    0x22028af: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22028b4: mov    rdi,rbx
-    0x22028b7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2202860);
+// Linux XP2 RVA 0x2202860
+void Moment::SetBackgroundTexture(const char* backgroundTexture) {
+    if (backgroundTexture) m_BackgroundTexture = backgroundTexture;
+    else m_BackgroundTexture.reset();
 }
 
-// XP2 pending 0x22028c0
-void Moment::SetCommemorationType(const char * commemorationType) {
-    /* XP2 assembly
-    0x22028c0: push   r14
-    0x22028c2: push   rbx
-    0x22028c3: push   rax
-    0x22028c4: mov    rbx,rdi
-    0x22028c7: test   rsi,rsi
-    0x22028ca: je     22028f6
-    0x22028cc: mov    r14,rsp
-    0x22028cf: mov    rdi,r14
-    0x22028d2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x22028d7: add    rbx,0x48
-    0x22028db: mov    rdi,rbx
-    0x22028de: mov    rsi,r14
-    0x22028e1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x22028e6: mov    rdi,rsp
-    0x22028e9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22028ee: add    rsp,0x8
-    0x22028f2: pop    rbx
-    0x22028f3: pop    r14
-    0x22028f5: ret
-    0x22028f6: add    rbx,0x48
-    0x22028fa: mov    rdi,rbx
-    0x22028fd: add    rsp,0x8
-    0x2202901: pop    rbx
-    0x2202902: pop    r14
-    0x2202904: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2202909: mov    rbx,rax
-    0x220290c: mov    rdi,rsp
-    0x220290f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2202914: mov    rdi,rbx
-    0x2202917: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22028c0);
+// Linux XP2 RVA 0x22028c0
+void Moment::SetCommemorationType(const char* commemorationType) {
+    if (commemorationType) m_CommemorationType = commemorationType;
+    else m_CommemorationType.reset();
 }
 
-// XP2 pending 0x2202920
-void Moment::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x2202920: add    rdi,0xa8
-    0x2202927: test   rsi,rsi
-    0x220292a: je     2202931
-    0x220292c: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2202931: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2202920);
+// Linux XP2 RVA 0x2202920
+void Moment::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x2202940
-void Moment::SetIconTexture(const char * iconTexture) {
-    /* XP2 assembly
-    0x2202940: push   r14
-    0x2202942: push   rbx
-    0x2202943: push   rax
-    0x2202944: mov    rbx,rdi
-    0x2202947: test   rsi,rsi
-    0x220294a: je     2202976
-    0x220294c: mov    r14,rsp
-    0x220294f: mov    rdi,r14
-    0x2202952: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2202957: add    rbx,0x58
-    0x220295b: mov    rdi,rbx
-    0x220295e: mov    rsi,r14
-    0x2202961: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2202966: mov    rdi,rsp
-    0x2202969: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220296e: add    rsp,0x8
-    0x2202972: pop    rbx
-    0x2202973: pop    r14
-    0x2202975: ret
-    0x2202976: add    rbx,0x58
-    0x220297a: mov    rdi,rbx
-    0x220297d: add    rsp,0x8
-    0x2202981: pop    rbx
-    0x2202982: pop    r14
-    0x2202984: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2202989: mov    rbx,rax
-    0x220298c: mov    rdi,rsp
-    0x220298f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2202994: mov    rdi,rbx
-    0x2202997: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2202940);
+// Linux XP2 RVA 0x2202940
+void Moment::SetIconTexture(const char* iconTexture) {
+    if (iconTexture) m_IconTexture = iconTexture;
+    else m_IconTexture.reset();
 }
 
-// XP2 pending 0x22029a0
-void Moment::SetInstanceDescription(const char * instanceDescription) {
-    /* XP2 assembly
-    0x22029a0: push   r14
-    0x22029a2: push   rbx
-    0x22029a3: push   rax
-    0x22029a4: mov    rbx,rdi
-    0x22029a7: test   rsi,rsi
-    0x22029aa: je     22029d9
-    0x22029ac: mov    r14,rsp
-    0x22029af: mov    rdi,r14
-    0x22029b2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x22029b7: add    rbx,0xb8
-    0x22029be: mov    rdi,rbx
-    0x22029c1: mov    rsi,r14
-    0x22029c4: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x22029c9: mov    rdi,rsp
-    0x22029cc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22029d1: add    rsp,0x8
-    0x22029d5: pop    rbx
-    0x22029d6: pop    r14
-    0x22029d8: ret
-    0x22029d9: add    rbx,0xb8
-    0x22029e0: mov    rdi,rbx
-    0x22029e3: add    rsp,0x8
-    0x22029e7: pop    rbx
-    0x22029e8: pop    r14
-    0x22029ea: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x22029ef: mov    rbx,rax
-    0x22029f2: mov    rdi,rsp
-    0x22029f5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22029fa: mov    rdi,rbx
-    0x22029fd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22029a0);
+// Linux XP2 RVA 0x22029a0
+void Moment::SetInstanceDescription(const char* instanceDescription) {
+    if (instanceDescription) m_InstanceDescription = instanceDescription;
+    else m_InstanceDescription.reset();
 }
 
-// XP2 pending 0x2202a10
-void Moment::SetMaximumGameEra(const char * maximumGameEra) {
-    /* XP2 assembly
-    0x2202a10: push   r14
-    0x2202a12: push   rbx
-    0x2202a13: push   rax
-    0x2202a14: mov    rbx,rdi
-    0x2202a17: test   rsi,rsi
-    0x2202a1a: je     2202a46
-    0x2202a1c: mov    r14,rsp
-    0x2202a1f: mov    rdi,r14
-    0x2202a22: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2202a27: add    rbx,0x68
-    0x2202a2b: mov    rdi,rbx
-    0x2202a2e: mov    rsi,r14
-    0x2202a31: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2202a36: mov    rdi,rsp
-    0x2202a39: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2202a3e: add    rsp,0x8
-    0x2202a42: pop    rbx
-    0x2202a43: pop    r14
-    0x2202a45: ret
-    0x2202a46: add    rbx,0x68
-    0x2202a4a: mov    rdi,rbx
-    0x2202a4d: add    rsp,0x8
-    0x2202a51: pop    rbx
-    0x2202a52: pop    r14
-    0x2202a54: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2202a59: mov    rbx,rax
-    0x2202a5c: mov    rdi,rsp
-    0x2202a5f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2202a64: mov    rdi,rbx
-    0x2202a67: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2202a10);
+// Linux XP2 RVA 0x2202a10
+void Moment::SetMaximumGameEra(const char* maximumGameEra) {
+    if (maximumGameEra) m_MaximumGameEra = maximumGameEra;
+    else m_MaximumGameEra.reset();
 }
 
-// XP2 pending 0x2202a70
-void Moment::SetMinimumGameEra(const char * minimumGameEra) {
-    /* XP2 assembly
-    0x2202a70: push   r14
-    0x2202a72: push   rbx
-    0x2202a73: push   rax
-    0x2202a74: mov    rbx,rdi
-    0x2202a77: test   rsi,rsi
-    0x2202a7a: je     2202aa6
-    0x2202a7c: mov    r14,rsp
-    0x2202a7f: mov    rdi,r14
-    0x2202a82: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2202a87: add    rbx,0x78
-    0x2202a8b: mov    rdi,rbx
-    0x2202a8e: mov    rsi,r14
-    0x2202a91: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2202a96: mov    rdi,rsp
-    0x2202a99: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2202a9e: add    rsp,0x8
-    0x2202aa2: pop    rbx
-    0x2202aa3: pop    r14
-    0x2202aa5: ret
-    0x2202aa6: add    rbx,0x78
-    0x2202aaa: mov    rdi,rbx
-    0x2202aad: add    rsp,0x8
-    0x2202ab1: pop    rbx
-    0x2202ab2: pop    r14
-    0x2202ab4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2202ab9: mov    rbx,rax
-    0x2202abc: mov    rdi,rsp
-    0x2202abf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2202ac4: mov    rdi,rbx
-    0x2202ac7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2202a70);
+// Linux XP2 RVA 0x2202a70
+void Moment::SetMinimumGameEra(const char* minimumGameEra) {
+    if (minimumGameEra) m_MinimumGameEra = minimumGameEra;
+    else m_MinimumGameEra.reset();
 }
 
-// XP2 pending 0x2202ad0
-void Moment::SetMomentIllustrationType(const char * momentIllustrationType) {
-    /* XP2 assembly
-    0x2202ad0: push   r14
-    0x2202ad2: push   rbx
-    0x2202ad3: push   rax
-    0x2202ad4: mov    rbx,rdi
-    0x2202ad7: test   rsi,rsi
-    0x2202ada: je     2202b09
-    0x2202adc: mov    r14,rsp
-    0x2202adf: mov    rdi,r14
-    0x2202ae2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2202ae7: add    rbx,0x88
-    0x2202aee: mov    rdi,rbx
-    0x2202af1: mov    rsi,r14
-    0x2202af4: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2202af9: mov    rdi,rsp
-    0x2202afc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2202b01: add    rsp,0x8
-    0x2202b05: pop    rbx
-    0x2202b06: pop    r14
-    0x2202b08: ret
-    0x2202b09: add    rbx,0x88
-    0x2202b10: mov    rdi,rbx
-    0x2202b13: add    rsp,0x8
-    0x2202b17: pop    rbx
-    0x2202b18: pop    r14
-    0x2202b1a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2202b1f: mov    rbx,rax
-    0x2202b22: mov    rdi,rsp
-    0x2202b25: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2202b2a: mov    rdi,rbx
-    0x2202b2d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2202ad0);
+// Linux XP2 RVA 0x2202ad0
+void Moment::SetMomentIllustrationType(const char* momentIllustrationType) {
+    if (momentIllustrationType) m_MomentIllustrationType = momentIllustrationType;
+    else m_MomentIllustrationType.reset();
 }
 
-// XP2 pending 0x2202b40
-void Moment::SetMomentType(const char * momentType) {
-    /* XP2 assembly
-    0x2202b40: push   r14
-    0x2202b42: push   rbx
-    0x2202b43: push   rax
-    0x2202b44: mov    rbx,rsi
-    0x2202b47: mov    r14,rdi
-    0x2202b4a: lea    rdi,[r14+0x30]
-    0x2202b4e: test   rbx,rbx
-    0x2202b51: je     2202b65
-    0x2202b53: mov    rsi,rbx
-    0x2202b56: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2202b5b: mov    rdi,rbx
-    0x2202b5e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2202b63: jmp    2202b6c
-    0x2202b65: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2202b6a: xor    eax,eax
-    0x2202b6c: mov    DWORD PTR [r14+0x18],eax
-    0x2202b70: add    rsp,0x8
-    0x2202b74: pop    rbx
-    0x2202b75: pop    r14
-    0x2202b77: ret
-    */
-    ::xp2::unimplemented(0x2202b40);
+// Linux XP2 RVA 0x2202b40
+void Moment::SetMomentType(const char* momentType) {
+    m_MomentType = momentType ? momentType : "";
+    m_MomentTypeHash = momentType ? c6::initialization::MakeHash(momentType) : 0;
 }
 
-// XP2 pending 0x2202b80
-void Moment::SetName(const char * name) {
-    /* XP2 assembly
-    0x2202b80: add    rdi,0xb0
-    0x2202b87: test   rsi,rsi
-    0x2202b8a: je     2202b91
-    0x2202b8c: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2202b91: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2202b80);
+// Linux XP2 RVA 0x2202b80
+void Moment::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x2202ba0
-void Moment::SetObsoleteEra(const char * obsoleteEra) {
-    /* XP2 assembly
-    0x2202ba0: push   r14
-    0x2202ba2: push   rbx
-    0x2202ba3: push   rax
-    0x2202ba4: mov    rbx,rdi
-    0x2202ba7: test   rsi,rsi
-    0x2202baa: je     2202bd9
-    0x2202bac: mov    r14,rsp
-    0x2202baf: mov    rdi,r14
-    0x2202bb2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2202bb7: add    rbx,0x98
-    0x2202bbe: mov    rdi,rbx
-    0x2202bc1: mov    rsi,r14
-    0x2202bc4: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2202bc9: mov    rdi,rsp
-    0x2202bcc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2202bd1: add    rsp,0x8
-    0x2202bd5: pop    rbx
-    0x2202bd6: pop    r14
-    0x2202bd8: ret
-    0x2202bd9: add    rbx,0x98
-    0x2202be0: mov    rdi,rbx
-    0x2202be3: add    rsp,0x8
-    0x2202be7: pop    rbx
-    0x2202be8: pop    r14
-    0x2202bea: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2202bef: mov    rbx,rax
-    0x2202bf2: mov    rdi,rsp
-    0x2202bf5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2202bfa: mov    rdi,rbx
-    0x2202bfd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2202ba0);
+// Linux XP2 RVA 0x2202ba0
+void Moment::SetObsoleteEra(const char* obsoleteEra) {
+    if (obsoleteEra) m_ObsoleteEra = obsoleteEra;
+    else m_ObsoleteEra.reset();
 }
 
 // XP2 pending 0x223ed30
@@ -528,44 +246,19 @@ void Moment::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231cf40);
 }
 
-// XP2 pending 0x231cf70
-const char * Moment::GetTypeName() const {
-    /* XP2 assembly
-    0x231cf70: add    rdi,0x30
-    0x231cf74: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231cf70);
+// Linux XP2 RVA 0x231cf70
+const char* Moment::GetTypeName() const {
+    return m_MomentType.c_str();
 }
 
-// XP2 pending 0x242fb40
-const char * Moment::GetCommemorationType() const {
-    /* XP2 assembly
-    0x242fb40: push   rbx
-    0x242fb41: mov    rbx,rdi
-    0x242fb44: add    rbx,0x48
-    0x242fb48: mov    rdi,rbx
-    0x242fb4b: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x242fb50: test   al,al
-    0x242fb52: je     242fb65
-    0x242fb54: mov    rdi,rbx
-    0x242fb57: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x242fb5c: mov    rdi,rax
-    0x242fb5f: pop    rbx
-    0x242fb60: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x242fb65: xor    eax,eax
-    0x242fb67: pop    rbx
-    0x242fb68: ret
-    */
-    ::xp2::unimplemented(0x242fb40);
+// Linux XP2 RVA 0x242fb40
+const char* Moment::GetCommemorationType() const {
+    return m_CommemorationType ? m_CommemorationType->c_str() : nullptr;
 }
 
-// XP2 pending 0x2792530
-const char * Moment::GetMomentType() const {
-    /* XP2 assembly
-    0x2792530: add    rdi,0x30
-    0x2792534: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2792530);
+// Linux XP2 RVA 0x2792530
+const char* Moment::GetMomentType() const {
+    return m_MomentType.c_str();
 }
 
 } // namespace GameCore::Definition

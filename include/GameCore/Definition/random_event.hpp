@@ -5,9 +5,19 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class RandomEvent : public IProperties {
 public:
+    std::string m_Description{};
+    std::optional<std::string> m_EffectOperatorType{};
+    std::optional<std::string> m_EffectString{};
+    std::optional<std::string> m_IconLarge{};
+    std::optional<std::string> m_IconSmall{};
+    std::optional<std::string> m_NaturalWonder{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x229c7f0
@@ -158,23 +168,14 @@ public:
     // Linux XP2 RVA 0x22f8d60
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_RandomEventTypeHash; }
 
-    // XP2 declaration 0x2208520
     void SetDescription(const char * description);
-    // XP2 declaration 0x2208540
     void SetEffectOperatorType(const char * effectOperatorType);
-    // XP2 declaration 0x22085c0
     void SetEffectString(const char * effectString);
-    // XP2 declaration 0x2208620
     void SetIconLarge(const char * iconLarge);
-    // XP2 declaration 0x2208690
     void SetIconSmall(const char * iconSmall);
-    // XP2 declaration 0x2208700
     void SetLongDescription(const char * longDescription);
-    // XP2 declaration 0x2208770
     void SetName(const char * name);
-    // XP2 declaration 0x2208790
     void SetNaturalWonder(const char * naturalWonder);
-    // XP2 declaration 0x2208800
     void SetRandomEventType(const char * randomEventType);
     // XP2 declaration 0x2245100
     static void Construct();

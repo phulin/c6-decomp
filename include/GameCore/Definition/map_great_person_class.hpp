@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Map_GreatPersonClass : public IProperties {
 public:
+    std::string m_GreatPersonClassType{};
+    std::string m_MapSizeType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Map* m_MapSizeReference{};
@@ -33,9 +39,7 @@ public:
     // Linux XP2 RVA 0x29d4150
     [[nodiscard]] std::optional<std::int32_t> GetMaxWorldInstances() const { return m_MaxWorldInstances; }
 
-    // XP2 declaration 0x2202420
     void SetGreatPersonClassType(const char * greatPersonClassType);
-    // XP2 declaration 0x2202440
     void SetMapSizeType(const char * mapSizeType);
     // XP2 declaration 0x223e990
     static void Construct();

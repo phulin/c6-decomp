@@ -1,152 +1,39 @@
 #include "GameCore/Definition/leader.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x214f660
-const char * Leader::GetOperationList() const {
-    /* XP2 assembly
-    0x214f660: push   rbx
-    0x214f661: mov    rbx,rdi
-    0x214f664: add    rbx,0x50
-    0x214f668: mov    rdi,rbx
-    0x214f66b: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x214f670: test   al,al
-    0x214f672: je     214f685
-    0x214f674: mov    rdi,rbx
-    0x214f677: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x214f67c: mov    rdi,rax
-    0x214f67f: pop    rbx
-    0x214f680: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x214f685: xor    eax,eax
-    0x214f687: pop    rbx
-    0x214f688: ret
-    */
-    ::xp2::unimplemented(0x214f660);
+// Linux XP2 RVA 0x214f660
+const char* Leader::GetOperationList() const {
+    return m_OperationList ? m_OperationList->c_str() : nullptr;
 }
 
-// XP2 pending 0x2201350
-void Leader::SetInheritFrom(const char * inheritFrom) {
-    /* XP2 assembly
-    0x2201350: push   r14
-    0x2201352: push   rbx
-    0x2201353: push   rax
-    0x2201354: mov    rbx,rdi
-    0x2201357: test   rsi,rsi
-    0x220135a: je     2201386
-    0x220135c: mov    r14,rsp
-    0x220135f: mov    rdi,r14
-    0x2201362: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2201367: add    rbx,0x40
-    0x220136b: mov    rdi,rbx
-    0x220136e: mov    rsi,r14
-    0x2201371: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2201376: mov    rdi,rsp
-    0x2201379: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220137e: add    rsp,0x8
-    0x2201382: pop    rbx
-    0x2201383: pop    r14
-    0x2201385: ret
-    0x2201386: add    rbx,0x40
-    0x220138a: mov    rdi,rbx
-    0x220138d: add    rsp,0x8
-    0x2201391: pop    rbx
-    0x2201392: pop    r14
-    0x2201394: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2201399: mov    rbx,rax
-    0x220139c: mov    rdi,rsp
-    0x220139f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22013a4: mov    rdi,rbx
-    0x22013a7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2201350);
+// Linux XP2 RVA 0x2201350
+void Leader::SetInheritFrom(const char* inheritFrom) {
+    if (inheritFrom) m_InheritFrom = inheritFrom;
+    else m_InheritFrom.reset();
 }
 
-// XP2 pending 0x22013b0
-void Leader::SetLeaderType(const char * leaderType) {
-    /* XP2 assembly
-    0x22013b0: push   r14
-    0x22013b2: push   rbx
-    0x22013b3: push   rax
-    0x22013b4: mov    rbx,rsi
-    0x22013b7: mov    r14,rdi
-    0x22013ba: lea    rdi,[r14+0x28]
-    0x22013be: test   rbx,rbx
-    0x22013c1: je     22013d5
-    0x22013c3: mov    rsi,rbx
-    0x22013c6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22013cb: mov    rdi,rbx
-    0x22013ce: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22013d3: jmp    22013dc
-    0x22013d5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22013da: xor    eax,eax
-    0x22013dc: mov    DWORD PTR [r14+0x18],eax
-    0x22013e0: add    rsp,0x8
-    0x22013e4: pop    rbx
-    0x22013e5: pop    r14
-    0x22013e7: ret
-    */
-    ::xp2::unimplemented(0x22013b0);
+// Linux XP2 RVA 0x22013b0
+void Leader::SetLeaderType(const char* leaderType) {
+    m_LeaderType = leaderType ? leaderType : "";
+    m_LeaderTypeHash = leaderType ? c6::initialization::MakeHash(leaderType) : 0;
 }
 
-// XP2 pending 0x22013f0
-void Leader::SetName(const char * name) {
-    /* XP2 assembly
-    0x22013f0: add    rdi,0x30
-    0x22013f4: test   rsi,rsi
-    0x22013f7: je     22013fe
-    0x22013f9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22013fe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22013f0);
+// Linux XP2 RVA 0x22013f0
+void Leader::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x2201410
-void Leader::SetOperationList(const char * operationList) {
-    /* XP2 assembly
-    0x2201410: push   r14
-    0x2201412: push   rbx
-    0x2201413: push   rax
-    0x2201414: mov    rbx,rdi
-    0x2201417: test   rsi,rsi
-    0x220141a: je     2201446
-    0x220141c: mov    r14,rsp
-    0x220141f: mov    rdi,r14
-    0x2201422: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2201427: add    rbx,0x50
-    0x220142b: mov    rdi,rbx
-    0x220142e: mov    rsi,r14
-    0x2201431: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2201436: mov    rdi,rsp
-    0x2201439: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220143e: add    rsp,0x8
-    0x2201442: pop    rbx
-    0x2201443: pop    r14
-    0x2201445: ret
-    0x2201446: add    rbx,0x50
-    0x220144a: mov    rdi,rbx
-    0x220144d: add    rsp,0x8
-    0x2201451: pop    rbx
-    0x2201452: pop    r14
-    0x2201454: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2201459: mov    rbx,rax
-    0x220145c: mov    rdi,rsp
-    0x220145f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2201464: mov    rdi,rbx
-    0x2201467: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2201410);
+// Linux XP2 RVA 0x2201410
+void Leader::SetOperationList(const char* operationList) {
+    if (operationList) m_OperationList = operationList;
+    else m_OperationList.reset();
 }
 
-// XP2 pending 0x2201470
-void Leader::SetSex(const char * sex) {
-    /* XP2 assembly
-    0x2201470: add    rdi,0x38
-    0x2201474: test   rsi,rsi
-    0x2201477: je     220147e
-    0x2201479: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220147e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2201470);
+// Linux XP2 RVA 0x2201470
+void Leader::SetSex(const char* sex) {
+    m_Sex = sex ? sex : "";
 }
 
 // XP2 pending 0x223d960

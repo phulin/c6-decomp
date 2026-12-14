@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class ExcludedDistrict : public IProperties {
 public:
+    std::string m_DistrictType{};
+    std::string m_TraitType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -25,9 +31,7 @@ public:
     // Linux XP2 RVA 0x2ae4820
     [[nodiscard]] const Trait* GetTraitReference() const { return m_TraitReference; }
 
-    // XP2 declaration 0x21f8400
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x21f8420
     void SetTraitType(const char * traitType);
     // XP2 declaration 0x2233120
     static void Construct();

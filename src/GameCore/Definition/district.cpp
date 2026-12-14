@@ -1,4 +1,5 @@
 #include "GameCore/Definition/district.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
@@ -7,309 +8,63 @@ int32_t District::GetDatabaseRowId() const {
     return m_DatabaseRowId;
 }
 
-// XP2 pending 0x21f4860
-void District::SetAdvisorType(const char * advisorType) {
-    /* XP2 assembly
-    0x21f4860: push   r14
-    0x21f4862: push   rbx
-    0x21f4863: push   rax
-    0x21f4864: mov    rbx,rdi
-    0x21f4867: test   rsi,rsi
-    0x21f486a: je     21f4899
-    0x21f486c: mov    r14,rsp
-    0x21f486f: mov    rdi,r14
-    0x21f4872: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f4877: add    rbx,0x90
-    0x21f487e: mov    rdi,rbx
-    0x21f4881: mov    rsi,r14
-    0x21f4884: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f4889: mov    rdi,rsp
-    0x21f488c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f4891: add    rsp,0x8
-    0x21f4895: pop    rbx
-    0x21f4896: pop    r14
-    0x21f4898: ret
-    0x21f4899: add    rbx,0x90
-    0x21f48a0: mov    rdi,rbx
-    0x21f48a3: add    rsp,0x8
-    0x21f48a7: pop    rbx
-    0x21f48a8: pop    r14
-    0x21f48aa: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f48af: mov    rbx,rax
-    0x21f48b2: mov    rdi,rsp
-    0x21f48b5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f48ba: mov    rdi,rbx
-    0x21f48bd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f4860);
+// Linux XP2 RVA 0x21f4860
+void District::SetAdvisorType(const char* advisorType) {
+    if (advisorType) m_AdvisorType = advisorType;
+    else m_AdvisorType.reset();
 }
 
-// XP2 pending 0x21f48d0
-void District::SetCostProgressionModel(const char * costProgressionModel) {
-    /* XP2 assembly
-    0x21f48d0: push   r14
-    0x21f48d2: push   rbx
-    0x21f48d3: push   rax
-    0x21f48d4: mov    rbx,rsi
-    0x21f48d7: mov    r14,rdi
-    0x21f48da: lea    rdi,[r14+0x68]
-    0x21f48de: test   rbx,rbx
-    0x21f48e1: je     21f48f5
-    0x21f48e3: mov    rsi,rbx
-    0x21f48e6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f48eb: mov    rdi,rbx
-    0x21f48ee: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f48f3: jmp    21f48fc
-    0x21f48f5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f48fa: xor    eax,eax
-    0x21f48fc: mov    DWORD PTR [r14+0x18],eax
-    0x21f4900: add    rsp,0x8
-    0x21f4904: pop    rbx
-    0x21f4905: pop    r14
-    0x21f4907: ret
-    */
-    ::xp2::unimplemented(0x21f48d0);
+// Linux XP2 RVA 0x21f48d0
+void District::SetCostProgressionModel(const char* costProgressionModel) {
+    m_CostProgressionModel = costProgressionModel ? costProgressionModel : "";
+    m_CostProgressionModelHash = costProgressionModel ? c6::initialization::MakeHash(costProgressionModel) : 0;
 }
 
-// XP2 pending 0x21f4910
-void District::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21f4910: push   r14
-    0x21f4912: push   rbx
-    0x21f4913: push   rax
-    0x21f4914: mov    rbx,rdi
-    0x21f4917: test   rsi,rsi
-    0x21f491a: je     21f4949
-    0x21f491c: mov    r14,rsp
-    0x21f491f: mov    rdi,r14
-    0x21f4922: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f4927: add    rbx,0xa0
-    0x21f492e: mov    rdi,rbx
-    0x21f4931: mov    rsi,r14
-    0x21f4934: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f4939: mov    rdi,rsp
-    0x21f493c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f4941: add    rsp,0x8
-    0x21f4945: pop    rbx
-    0x21f4946: pop    r14
-    0x21f4948: ret
-    0x21f4949: add    rbx,0xa0
-    0x21f4950: mov    rdi,rbx
-    0x21f4953: add    rsp,0x8
-    0x21f4957: pop    rbx
-    0x21f4958: pop    r14
-    0x21f495a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f495f: mov    rbx,rax
-    0x21f4962: mov    rdi,rsp
-    0x21f4965: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f496a: mov    rdi,rbx
-    0x21f496d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f4910);
+// Linux XP2 RVA 0x21f4910
+void District::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
-// XP2 pending 0x21f4980
-void District::SetDistrictType(const char * districtType) {
-    /* XP2 assembly
-    0x21f4980: push   r14
-    0x21f4982: push   rbx
-    0x21f4983: push   rax
-    0x21f4984: mov    rbx,rsi
-    0x21f4987: mov    r14,rdi
-    0x21f498a: lea    rdi,[r14+0x70]
-    0x21f498e: test   rbx,rbx
-    0x21f4991: je     21f49a5
-    0x21f4993: mov    rsi,rbx
-    0x21f4996: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f499b: mov    rdi,rbx
-    0x21f499e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f49a3: jmp    21f49ac
-    0x21f49a5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f49aa: xor    eax,eax
-    0x21f49ac: mov    DWORD PTR [r14+0x1c],eax
-    0x21f49b0: add    rsp,0x8
-    0x21f49b4: pop    rbx
-    0x21f49b5: pop    r14
-    0x21f49b7: ret
-    */
-    ::xp2::unimplemented(0x21f4980);
+// Linux XP2 RVA 0x21f4980
+void District::SetDistrictType(const char* districtType) {
+    m_DistrictType = districtType ? districtType : "";
+    m_DistrictTypeHash = districtType ? c6::initialization::MakeHash(districtType) : 0;
 }
 
-// XP2 pending 0x21f49c0
-void District::SetMilitaryDomain(const char * militaryDomain) {
-    /* XP2 assembly
-    0x21f49c0: push   r14
-    0x21f49c2: push   rbx
-    0x21f49c3: push   rax
-    0x21f49c4: mov    rbx,rsi
-    0x21f49c7: mov    r14,rdi
-    0x21f49ca: lea    rdi,[r14+0x78]
-    0x21f49ce: test   rbx,rbx
-    0x21f49d1: je     21f49e5
-    0x21f49d3: mov    rsi,rbx
-    0x21f49d6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f49db: mov    rdi,rbx
-    0x21f49de: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f49e3: jmp    21f49ec
-    0x21f49e5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f49ea: xor    eax,eax
-    0x21f49ec: mov    DWORD PTR [r14+0x20],eax
-    0x21f49f0: add    rsp,0x8
-    0x21f49f4: pop    rbx
-    0x21f49f5: pop    r14
-    0x21f49f7: ret
-    */
-    ::xp2::unimplemented(0x21f49c0);
+// Linux XP2 RVA 0x21f49c0
+void District::SetMilitaryDomain(const char* militaryDomain) {
+    m_MilitaryDomain = militaryDomain ? militaryDomain : "";
+    m_MilitaryDomainHash = militaryDomain ? c6::initialization::MakeHash(militaryDomain) : 0;
 }
 
-// XP2 pending 0x21f4a00
-void District::SetName(const char * name) {
-    /* XP2 assembly
-    0x21f4a00: sub    rdi,0xffffffffffffff80
-    0x21f4a04: test   rsi,rsi
-    0x21f4a07: je     21f4a0e
-    0x21f4a09: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f4a0e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f4a00);
+// Linux XP2 RVA 0x21f4a00
+void District::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x21f4a20
-void District::SetPlunderType(const char * plunderType) {
-    /* XP2 assembly
-    0x21f4a20: push   r14
-    0x21f4a22: push   rbx
-    0x21f4a23: push   rax
-    0x21f4a24: mov    rbx,rsi
-    0x21f4a27: mov    r14,rdi
-    0x21f4a2a: lea    rdi,[r14+0x88]
-    0x21f4a31: test   rbx,rbx
-    0x21f4a34: je     21f4a48
-    0x21f4a36: mov    rsi,rbx
-    0x21f4a39: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f4a3e: mov    rdi,rbx
-    0x21f4a41: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f4a46: jmp    21f4a4f
-    0x21f4a48: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f4a4d: xor    eax,eax
-    0x21f4a4f: mov    DWORD PTR [r14+0x24],eax
-    0x21f4a53: add    rsp,0x8
-    0x21f4a57: pop    rbx
-    0x21f4a58: pop    r14
-    0x21f4a5a: ret
-    */
-    ::xp2::unimplemented(0x21f4a20);
+// Linux XP2 RVA 0x21f4a20
+void District::SetPlunderType(const char* plunderType) {
+    m_PlunderType = plunderType ? plunderType : "";
+    m_PlunderTypeHash = plunderType ? c6::initialization::MakeHash(plunderType) : 0;
 }
 
-// XP2 pending 0x21f4a60
-void District::SetPrereqCivic(const char * prereqCivic) {
-    /* XP2 assembly
-    0x21f4a60: push   r14
-    0x21f4a62: push   rbx
-    0x21f4a63: push   rax
-    0x21f4a64: mov    rbx,rdi
-    0x21f4a67: test   rsi,rsi
-    0x21f4a6a: je     21f4a99
-    0x21f4a6c: mov    r14,rsp
-    0x21f4a6f: mov    rdi,r14
-    0x21f4a72: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f4a77: add    rbx,0xb0
-    0x21f4a7e: mov    rdi,rbx
-    0x21f4a81: mov    rsi,r14
-    0x21f4a84: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f4a89: mov    rdi,rsp
-    0x21f4a8c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f4a91: add    rsp,0x8
-    0x21f4a95: pop    rbx
-    0x21f4a96: pop    r14
-    0x21f4a98: ret
-    0x21f4a99: add    rbx,0xb0
-    0x21f4aa0: mov    rdi,rbx
-    0x21f4aa3: add    rsp,0x8
-    0x21f4aa7: pop    rbx
-    0x21f4aa8: pop    r14
-    0x21f4aaa: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f4aaf: mov    rbx,rax
-    0x21f4ab2: mov    rdi,rsp
-    0x21f4ab5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f4aba: mov    rdi,rbx
-    0x21f4abd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f4a60);
+// Linux XP2 RVA 0x21f4a60
+void District::SetPrereqCivic(const char* prereqCivic) {
+    if (prereqCivic) m_PrereqCivic = prereqCivic;
+    else m_PrereqCivic.reset();
 }
 
-// XP2 pending 0x21f4ad0
-void District::SetPrereqTech(const char * prereqTech) {
-    /* XP2 assembly
-    0x21f4ad0: push   r14
-    0x21f4ad2: push   rbx
-    0x21f4ad3: push   rax
-    0x21f4ad4: mov    rbx,rdi
-    0x21f4ad7: test   rsi,rsi
-    0x21f4ada: je     21f4b09
-    0x21f4adc: mov    r14,rsp
-    0x21f4adf: mov    rdi,r14
-    0x21f4ae2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f4ae7: add    rbx,0xc0
-    0x21f4aee: mov    rdi,rbx
-    0x21f4af1: mov    rsi,r14
-    0x21f4af4: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f4af9: mov    rdi,rsp
-    0x21f4afc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f4b01: add    rsp,0x8
-    0x21f4b05: pop    rbx
-    0x21f4b06: pop    r14
-    0x21f4b08: ret
-    0x21f4b09: add    rbx,0xc0
-    0x21f4b10: mov    rdi,rbx
-    0x21f4b13: add    rsp,0x8
-    0x21f4b17: pop    rbx
-    0x21f4b18: pop    r14
-    0x21f4b1a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f4b1f: mov    rbx,rax
-    0x21f4b22: mov    rdi,rsp
-    0x21f4b25: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f4b2a: mov    rdi,rbx
-    0x21f4b2d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f4ad0);
+// Linux XP2 RVA 0x21f4ad0
+void District::SetPrereqTech(const char* prereqTech) {
+    if (prereqTech) m_PrereqTech = prereqTech;
+    else m_PrereqTech.reset();
 }
 
-// XP2 pending 0x21f4b40
-void District::SetTraitType(const char * traitType) {
-    /* XP2 assembly
-    0x21f4b40: push   r14
-    0x21f4b42: push   rbx
-    0x21f4b43: push   rax
-    0x21f4b44: mov    rbx,rdi
-    0x21f4b47: test   rsi,rsi
-    0x21f4b4a: je     21f4b79
-    0x21f4b4c: mov    r14,rsp
-    0x21f4b4f: mov    rdi,r14
-    0x21f4b52: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f4b57: add    rbx,0xd0
-    0x21f4b5e: mov    rdi,rbx
-    0x21f4b61: mov    rsi,r14
-    0x21f4b64: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f4b69: mov    rdi,rsp
-    0x21f4b6c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f4b71: add    rsp,0x8
-    0x21f4b75: pop    rbx
-    0x21f4b76: pop    r14
-    0x21f4b78: ret
-    0x21f4b79: add    rbx,0xd0
-    0x21f4b80: mov    rdi,rbx
-    0x21f4b83: add    rsp,0x8
-    0x21f4b87: pop    rbx
-    0x21f4b88: pop    r14
-    0x21f4b8a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f4b8f: mov    rbx,rax
-    0x21f4b92: mov    rdi,rsp
-    0x21f4b95: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f4b9a: mov    rdi,rbx
-    0x21f4b9d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f4b40);
+// Linux XP2 RVA 0x21f4b40
+void District::SetTraitType(const char* traitType) {
+    if (traitType) m_TraitType = traitType;
+    else m_TraitType.reset();
 }
 
 // XP2 pending 0x222e470
@@ -559,35 +314,14 @@ void District::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231ba30);
 }
 
-// XP2 pending 0x284bfb0
-const char * District::GetName() const {
-    /* XP2 assembly
-    0x284bfb0: sub    rdi,0xffffffffffffff80
-    0x284bfb4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x284bfb0);
+// Linux XP2 RVA 0x284bfb0
+const char* District::GetName() const {
+    return m_Name.c_str();
 }
 
-// XP2 pending 0x2a81250
-const char * District::GetPrereqCivic() const {
-    /* XP2 assembly
-    0x2a81250: push   rbx
-    0x2a81251: mov    rbx,rdi
-    0x2a81254: add    rbx,0xb0
-    0x2a8125b: mov    rdi,rbx
-    0x2a8125e: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x2a81263: test   al,al
-    0x2a81265: je     2a81278
-    0x2a81267: mov    rdi,rbx
-    0x2a8126a: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x2a8126f: mov    rdi,rax
-    0x2a81272: pop    rbx
-    0x2a81273: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2a81278: xor    eax,eax
-    0x2a8127a: pop    rbx
-    0x2a8127b: ret
-    */
-    ::xp2::unimplemented(0x2a81250);
+// Linux XP2 RVA 0x2a81250
+const char* District::GetPrereqCivic() const {
+    return m_PrereqCivic ? m_PrereqCivic->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

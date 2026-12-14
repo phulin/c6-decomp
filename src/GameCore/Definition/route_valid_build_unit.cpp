@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2216c00
-void Route_ValidBuildUnit::SetRouteType(const char * routeType) {
-    /* XP2 assembly
-    0x2216c00: add    rdi,0x18
-    0x2216c04: test   rsi,rsi
-    0x2216c07: je     2216c0e
-    0x2216c09: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2216c0e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2216c00);
+// Linux XP2 RVA 0x2216c00
+void Route_ValidBuildUnit::SetRouteType(const char* routeType) {
+    m_RouteType = routeType ? routeType : "";
 }
 
-// XP2 pending 0x2216c20
-void Route_ValidBuildUnit::SetUnitType(const char * unitType) {
-    /* XP2 assembly
-    0x2216c20: add    rdi,0x20
-    0x2216c24: test   rsi,rsi
-    0x2216c27: je     2216c2e
-    0x2216c29: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2216c2e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2216c20);
+// Linux XP2 RVA 0x2216c20
+void Route_ValidBuildUnit::SetUnitType(const char* unitType) {
+    m_UnitType = unitType ? unitType : "";
 }
 
 // XP2 pending 0x226d6c0

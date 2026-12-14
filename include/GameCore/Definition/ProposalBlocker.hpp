@@ -16,15 +16,12 @@ public:
     // Linux XP2 RVA 0x22f4600
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ProposalBlockerTypeHash; }
 
-    // XP2 declaration 0x2207540
     void SetDescription(const char * description);
-    // XP2 declaration 0x2207560
     void SetProposalBlockerType(const char * proposalBlockerType);
     ProposalBlocker();
     virtual ~ProposalBlocker();
     // XP2 declaration 0x231d700
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d730
     const char * GetTypeName() const;
 
 private:

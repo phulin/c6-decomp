@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class DiplomaticVisibilitySource_XP1 : public IProperties {
 public:
+    std::optional<std::string> m_TradePostTrait{};
+    std::string m_VisibilitySourceType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -30,9 +36,7 @@ public:
     // Linux XP2 RVA 0x21b7320
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_VisibilitySourceTypeHash; }
 
-    // XP2 declaration 0x21f4420
     void SetTradePostTrait(const char * tradePostTrait);
-    // XP2 declaration 0x21f4480
     void SetVisibilitySourceType(const char * visibilitySourceType);
     // XP2 declaration 0x222e000
     static void Construct();
@@ -41,7 +45,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231b9b0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b9e0
     const char * GetTypeName() const;
 };
 }

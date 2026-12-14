@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class MutuallyExclusiveBuilding : public IProperties {
 public:
+    std::string m_Building{};
+    std::string m_MutuallyExclusiveBuilding{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Building* m_BuildingReference{};
@@ -28,9 +34,7 @@ public:
     // Linux XP2 RVA 0x1fe5320
     [[nodiscard]] const Building* GetMutuallyExclusiveBuildingReference() const { return m_MutuallyExclusiveBuildingReference; }
 
-    // XP2 declaration 0x2203500
     void SetBuilding(const char * building);
-    // XP2 declaration 0x2203520
     void SetMutuallyExclusiveBuilding(const char * mutuallyExclusiveBuilding);
     // XP2 declaration 0x223f4f0
     static void Construct();

@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2203500
-void MutuallyExclusiveBuilding::SetBuilding(const char * building) {
-    /* XP2 assembly
-    0x2203500: add    rdi,0x18
-    0x2203504: test   rsi,rsi
-    0x2203507: je     220350e
-    0x2203509: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220350e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2203500);
+// Linux XP2 RVA 0x2203500
+void MutuallyExclusiveBuilding::SetBuilding(const char* building) {
+    m_Building = building ? building : "";
 }
 
-// XP2 pending 0x2203520
-void MutuallyExclusiveBuilding::SetMutuallyExclusiveBuilding(const char * mutuallyExclusiveBuilding) {
-    /* XP2 assembly
-    0x2203520: add    rdi,0x20
-    0x2203524: test   rsi,rsi
-    0x2203527: je     220352e
-    0x2203529: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220352e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2203520);
+// Linux XP2 RVA 0x2203520
+void MutuallyExclusiveBuilding::SetMutuallyExclusiveBuilding(const char* mutuallyExclusiveBuilding) {
+    m_MutuallyExclusiveBuilding = mutuallyExclusiveBuilding ? mutuallyExclusiveBuilding : "";
 }
 
 // XP2 pending 0x223f4f0

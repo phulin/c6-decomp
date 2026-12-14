@@ -20,13 +20,11 @@ public:
     // Linux XP2 RVA 0x23025f0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_SavingTypeHash; }
 
-    // XP2 declaration 0x2216ec0
     void SetSavingType(const char * savingType);
     SavingType();
     virtual ~SavingType();
     // XP2 declaration 0x231e1c0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231e1f0
     const char * GetTypeName() const;
 
 private:

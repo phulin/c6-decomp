@@ -16,11 +16,8 @@ public:
     // Linux XP2 RVA 0x2308d40
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x21dd5d0
     const char * GetListType() const;
-    // XP2 declaration 0x2219060
     void SetListType(const char * listType);
-    // XP2 declaration 0x2219080
     void SetStrategyType(const char * strategyType);
     Strategy_Priority();
     virtual ~Strategy_Priority();

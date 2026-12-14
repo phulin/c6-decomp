@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2206dc0
-void Project_ResourceCost::SetProjectType(const char * projectType) {
-    /* XP2 assembly
-    0x2206dc0: add    rdi,0x20
-    0x2206dc4: test   rsi,rsi
-    0x2206dc7: je     2206dce
-    0x2206dc9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2206dce: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2206dc0);
+// Linux XP2 RVA 0x2206dc0
+void Project_ResourceCost::SetProjectType(const char* projectType) {
+    m_ProjectType = projectType ? projectType : "";
 }
 
-// XP2 pending 0x2206de0
-void Project_ResourceCost::SetResourceType(const char * resourceType) {
-    /* XP2 assembly
-    0x2206de0: add    rdi,0x28
-    0x2206de4: test   rsi,rsi
-    0x2206de7: je     2206dee
-    0x2206de9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2206dee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2206de0);
+// Linux XP2 RVA 0x2206de0
+void Project_ResourceCost::SetResourceType(const char* resourceType) {
+    m_ResourceType = resourceType ? resourceType : "";
 }
 
 // XP2 pending 0x2243590

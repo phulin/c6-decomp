@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class Resource_HarvestCollectionBuilder {
 public:
-    // XP2 declaration 0x2215e80
     static GameCore::Definition::Resource_Harvest * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

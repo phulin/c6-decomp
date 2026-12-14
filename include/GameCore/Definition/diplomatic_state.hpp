@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class DiplomaticState : public IProperties {
 public:
+    std::string m_Name{};
+    std::string m_StateType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_StateTypeHash{};
@@ -48,11 +54,8 @@ public:
     // Linux XP2 RVA 0x208c4a0
     [[nodiscard]] const DefinitionReferenceCollection<DiplomaticStateAction>& GetValidActions() const { return m_ValidActions; }
 
-    // XP2 declaration 0x2096fd0
     const char * GetStateType() const;
-    // XP2 declaration 0x21f3420
     void SetName(const char * name);
-    // XP2 declaration 0x21f3440
     void SetStateType(const char * stateType);
     // XP2 declaration 0x222c9e0
     static void Construct();
@@ -61,9 +64,7 @@ public:
     void Destruct();
     // XP2 declaration 0x231b8b0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b8e0
     const char * GetTypeName() const;
-    // XP2 declaration 0x295c680
     const char * GetName() const;
 };
 }

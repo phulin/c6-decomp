@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class StartingGovernment : public IProperties {
 public:
+    std::string m_Era{};
+    std::string m_Government{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Era* m_EraReference{};
@@ -33,9 +39,7 @@ public:
     // Linux XP2 RVA 0x2b2c4b0
     [[nodiscard]] bool IsChange() const { return m_Change; }
 
-    // XP2 declaration 0x2218aa0
     void SetEra(const char * era);
-    // XP2 declaration 0x2218ac0
     void SetGovernment(const char * government);
     // XP2 declaration 0x226fce0
     static void Construct();

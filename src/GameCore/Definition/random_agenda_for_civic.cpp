@@ -1,44 +1,17 @@
 #include "GameCore/Definition/random_agenda_for_civic.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x22080b0
-void RandomAgendaForCivic::SetCivicType(const char * civicType) {
-    /* XP2 assembly
-    0x22080b0: push   r14
-    0x22080b2: push   rbx
-    0x22080b3: push   rax
-    0x22080b4: mov    rbx,rsi
-    0x22080b7: mov    r14,rdi
-    0x22080ba: lea    rdi,[r14+0x20]
-    0x22080be: test   rbx,rbx
-    0x22080c1: je     22080d5
-    0x22080c3: mov    rsi,rbx
-    0x22080c6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22080cb: mov    rdi,rbx
-    0x22080ce: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22080d3: jmp    22080dc
-    0x22080d5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22080da: xor    eax,eax
-    0x22080dc: mov    DWORD PTR [r14+0x18],eax
-    0x22080e0: add    rsp,0x8
-    0x22080e4: pop    rbx
-    0x22080e5: pop    r14
-    0x22080e7: ret
-    */
-    ::xp2::unimplemented(0x22080b0);
+// Linux XP2 RVA 0x22080b0
+void RandomAgendaForCivic::SetCivicType(const char* civicType) {
+    m_CivicType = civicType ? civicType : "";
+    m_CivicTypeHash = civicType ? c6::initialization::MakeHash(civicType) : 0;
 }
 
-// XP2 pending 0x22080f0
-void RandomAgendaForCivic::SetVisibilityType(const char * visibilityType) {
-    /* XP2 assembly
-    0x22080f0: add    rdi,0x28
-    0x22080f4: test   rsi,rsi
-    0x22080f7: je     22080fe
-    0x22080f9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22080fe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22080f0);
+// Linux XP2 RVA 0x22080f0
+void RandomAgendaForCivic::SetVisibilityType(const char* visibilityType) {
+    m_VisibilityType = visibilityType ? visibilityType : "";
 }
 
 // XP2 pending 0x22446c0
@@ -126,13 +99,9 @@ void RandomAgendaForCivic::ResolveProperties(Database::IDatabaseQuery1 * pQuery)
     ::xp2::unimplemented(0x231d960);
 }
 
-// XP2 pending 0x231d990
-const char * RandomAgendaForCivic::GetTypeName() const {
-    /* XP2 assembly
-    0x231d990: add    rdi,0x20
-    0x231d994: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231d990);
+// Linux XP2 RVA 0x231d990
+const char* RandomAgendaForCivic::GetTypeName() const {
+    return m_CivicType.c_str();
 }
 
 } // namespace GameCore::Definition

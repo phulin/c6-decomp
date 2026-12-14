@@ -1,8 +1,5 @@
 #include "GameCore/Definition/building_yield_district_copy.hpp"
 
-// XP2 test 0x21ee8f0 Building_YieldDistrictCopy::SetBuildingType
-// XP2 test 0x21ee910 Building_YieldDistrictCopy::SetNewYieldType
-// XP2 test 0x21ee930 Building_YieldDistrictCopy::SetOldYieldType
 // XP2 test 0x2227fa0 Building_YieldDistrictCopy::Building_YieldDistrictCopy
 // XP2 test 0x22797c0 Building_YieldDistrictCopy::~Building_YieldDistrictCopy
 // XP2 test 0x2279800 Building_YieldDistrictCopy::~Building_YieldDistrictCopy

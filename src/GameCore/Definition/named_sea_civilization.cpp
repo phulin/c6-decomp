@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2204410
-void NamedSeaCivilization::SetCivilizationType(const char * civilizationType) {
-    /* XP2 assembly
-    0x2204410: add    rdi,0x18
-    0x2204414: test   rsi,rsi
-    0x2204417: je     220441e
-    0x2204419: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220441e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2204410);
+// Linux XP2 RVA 0x2204410
+void NamedSeaCivilization::SetCivilizationType(const char* civilizationType) {
+    m_CivilizationType = civilizationType ? civilizationType : "";
 }
 
-// XP2 pending 0x2204430
-void NamedSeaCivilization::SetNamedSeaType(const char * namedSeaType) {
-    /* XP2 assembly
-    0x2204430: add    rdi,0x20
-    0x2204434: test   rsi,rsi
-    0x2204437: je     220443e
-    0x2204439: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220443e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2204430);
+// Linux XP2 RVA 0x2204430
+void NamedSeaCivilization::SetNamedSeaType(const char* namedSeaType) {
+    m_NamedSeaType = namedSeaType ? namedSeaType : "";
 }
 
 // XP2 pending 0x2240b20

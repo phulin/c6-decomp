@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2215020
-void ResolutionEffect::SetModifierId(const char * modifierId) {
-    /* XP2 assembly
-    0x2215020: add    rdi,0x20
-    0x2215024: test   rsi,rsi
-    0x2215027: je     221502e
-    0x2215029: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221502e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2215020);
+// Linux XP2 RVA 0x2215020
+void ResolutionEffect::SetModifierId(const char* modifierId) {
+    m_ModifierId = modifierId ? modifierId : "";
 }
 
-// XP2 pending 0x2215040
-void ResolutionEffect::SetResolutionType(const char * resolutionType) {
-    /* XP2 assembly
-    0x2215040: add    rdi,0x28
-    0x2215044: test   rsi,rsi
-    0x2215047: je     221504e
-    0x2215049: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221504e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2215040);
+// Linux XP2 RVA 0x2215040
+void ResolutionEffect::SetResolutionType(const char* resolutionType) {
+    m_ResolutionType = resolutionType ? resolutionType : "";
 }
 
 // XP2 pending 0x226b470

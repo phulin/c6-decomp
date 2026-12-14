@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class NamedVolcanoCivilization : public IProperties {
 public:
+    std::string m_NamedVolcanoType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -28,9 +33,7 @@ public:
     // Linux XP2 RVA 0x2dd9660
     [[nodiscard]] const NamedVolcano* GetNamedVolcanoReference() const { return m_NamedVolcanoReference; }
 
-    // XP2 declaration 0x2204660
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x2204680
     void SetNamedVolcanoType(const char * namedVolcanoType);
     // XP2 declaration 0x2240e40
     static void Construct();

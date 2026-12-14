@@ -1,32 +1,12 @@
 #include "GameCore/Definition/feature_xp2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f9690
-void Feature_XP2::SetFeatureType(const char * featureType) {
-    /* XP2 assembly
-    0x21f9690: push   r14
-    0x21f9692: push   rbx
-    0x21f9693: push   rax
-    0x21f9694: mov    rbx,rsi
-    0x21f9697: mov    r14,rdi
-    0x21f969a: lea    rdi,[r14+0x20]
-    0x21f969e: test   rbx,rbx
-    0x21f96a1: je     21f96b5
-    0x21f96a3: mov    rsi,rbx
-    0x21f96a6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f96ab: mov    rdi,rbx
-    0x21f96ae: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f96b3: jmp    21f96bc
-    0x21f96b5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f96ba: xor    eax,eax
-    0x21f96bc: mov    DWORD PTR [r14+0x18],eax
-    0x21f96c0: add    rsp,0x8
-    0x21f96c4: pop    rbx
-    0x21f96c5: pop    r14
-    0x21f96c7: ret
-    */
-    ::xp2::unimplemented(0x21f9690);
+// Linux XP2 RVA 0x21f9690
+void Feature_XP2::SetFeatureType(const char* featureType) {
+    m_FeatureType = featureType ? featureType : "";
+    m_FeatureTypeHash = featureType ? c6::initialization::MakeHash(featureType) : 0;
 }
 
 // XP2 pending 0x2234e30
@@ -101,13 +81,9 @@ void Feature_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c030);
 }
 
-// XP2 pending 0x231c060
-const char * Feature_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231c060: add    rdi,0x20
-    0x231c064: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c060);
+// Linux XP2 RVA 0x231c060
+const char* Feature_XP2::GetTypeName() const {
+    return m_FeatureType.c_str();
 }
 
 } // namespace GameCore::Definition

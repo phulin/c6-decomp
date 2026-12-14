@@ -2,102 +2,26 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2200c80
-void Improvement_ValidTerrain::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x2200c80: add    rdi,0x18
-    0x2200c84: test   rsi,rsi
-    0x2200c87: je     2200c8e
-    0x2200c89: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2200c8e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2200c80);
+// Linux XP2 RVA 0x2200c80
+void Improvement_ValidTerrain::SetImprovementType(const char* improvementType) {
+    m_ImprovementType = improvementType ? improvementType : "";
 }
 
-// XP2 pending 0x2200ca0
-void Improvement_ValidTerrain::SetPrereqCivic(const char * prereqCivic) {
-    /* XP2 assembly
-    0x2200ca0: push   r14
-    0x2200ca2: push   rbx
-    0x2200ca3: push   rax
-    0x2200ca4: mov    rbx,rdi
-    0x2200ca7: test   rsi,rsi
-    0x2200caa: je     2200cd6
-    0x2200cac: mov    r14,rsp
-    0x2200caf: mov    rdi,r14
-    0x2200cb2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2200cb7: add    rbx,0x28
-    0x2200cbb: mov    rdi,rbx
-    0x2200cbe: mov    rsi,r14
-    0x2200cc1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2200cc6: mov    rdi,rsp
-    0x2200cc9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2200cce: add    rsp,0x8
-    0x2200cd2: pop    rbx
-    0x2200cd3: pop    r14
-    0x2200cd5: ret
-    0x2200cd6: add    rbx,0x28
-    0x2200cda: mov    rdi,rbx
-    0x2200cdd: add    rsp,0x8
-    0x2200ce1: pop    rbx
-    0x2200ce2: pop    r14
-    0x2200ce4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2200ce9: mov    rbx,rax
-    0x2200cec: mov    rdi,rsp
-    0x2200cef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2200cf4: mov    rdi,rbx
-    0x2200cf7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2200ca0);
+// Linux XP2 RVA 0x2200ca0
+void Improvement_ValidTerrain::SetPrereqCivic(const char* prereqCivic) {
+    if (prereqCivic) m_PrereqCivic = prereqCivic;
+    else m_PrereqCivic.reset();
 }
 
-// XP2 pending 0x2200d00
-void Improvement_ValidTerrain::SetPrereqTech(const char * prereqTech) {
-    /* XP2 assembly
-    0x2200d00: push   r14
-    0x2200d02: push   rbx
-    0x2200d03: push   rax
-    0x2200d04: mov    rbx,rdi
-    0x2200d07: test   rsi,rsi
-    0x2200d0a: je     2200d36
-    0x2200d0c: mov    r14,rsp
-    0x2200d0f: mov    rdi,r14
-    0x2200d12: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2200d17: add    rbx,0x38
-    0x2200d1b: mov    rdi,rbx
-    0x2200d1e: mov    rsi,r14
-    0x2200d21: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2200d26: mov    rdi,rsp
-    0x2200d29: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2200d2e: add    rsp,0x8
-    0x2200d32: pop    rbx
-    0x2200d33: pop    r14
-    0x2200d35: ret
-    0x2200d36: add    rbx,0x38
-    0x2200d3a: mov    rdi,rbx
-    0x2200d3d: add    rsp,0x8
-    0x2200d41: pop    rbx
-    0x2200d42: pop    r14
-    0x2200d44: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2200d49: mov    rbx,rax
-    0x2200d4c: mov    rdi,rsp
-    0x2200d4f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2200d54: mov    rdi,rbx
-    0x2200d57: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2200d00);
+// Linux XP2 RVA 0x2200d00
+void Improvement_ValidTerrain::SetPrereqTech(const char* prereqTech) {
+    if (prereqTech) m_PrereqTech = prereqTech;
+    else m_PrereqTech.reset();
 }
 
-// XP2 pending 0x2200d60
-void Improvement_ValidTerrain::SetTerrainType(const char * terrainType) {
-    /* XP2 assembly
-    0x2200d60: add    rdi,0x20
-    0x2200d64: test   rsi,rsi
-    0x2200d67: je     2200d6e
-    0x2200d69: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2200d6e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2200d60);
+// Linux XP2 RVA 0x2200d60
+void Improvement_ValidTerrain::SetTerrainType(const char* terrainType) {
+    m_TerrainType = terrainType ? terrainType : "";
 }
 
 // XP2 pending 0x223d100

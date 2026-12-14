@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2201050
-void Improvement_YieldChange::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x2201050: add    rdi,0x20
-    0x2201054: test   rsi,rsi
-    0x2201057: je     220105e
-    0x2201059: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220105e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2201050);
+// Linux XP2 RVA 0x2201050
+void Improvement_YieldChange::SetImprovementType(const char* improvementType) {
+    m_ImprovementType = improvementType ? improvementType : "";
 }
 
-// XP2 pending 0x2201070
-void Improvement_YieldChange::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x2201070: add    rdi,0x28
-    0x2201074: test   rsi,rsi
-    0x2201077: je     220107e
-    0x2201079: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220107e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2201070);
+// Linux XP2 RVA 0x2201070
+void Improvement_YieldChange::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
 }
 
 // XP2 pending 0x223d630

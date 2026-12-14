@@ -25,17 +25,13 @@ public:
     // Linux XP2 RVA 0x22441a0
     void SetSort(std::int32_t sort) { m_Sort = sort; }
 
-    // XP2 declaration 0x2207660
     void SetDescription(const char * description);
-    // XP2 declaration 0x2207680
     void SetName(const char * name);
-    // XP2 declaration 0x22076a0
     void SetProposalType(const char * proposalType);
     ProposalType();
     virtual ~ProposalType();
     // XP2 declaration 0x231d760
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d790
     const char * GetTypeName() const;
 
 private:

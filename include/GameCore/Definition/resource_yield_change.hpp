@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Resource_YieldChange : public IProperties {
 public:
+    std::string m_ResourceType{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -32,9 +38,7 @@ public:
     // Linux XP2 RVA 0x21d6850
     [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
 
-    // XP2 declaration 0x2216720
     void SetResourceType(const char * resourceType);
-    // XP2 declaration 0x2216740
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x226cf90
     static void Construct();

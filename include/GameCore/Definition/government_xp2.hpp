@@ -4,9 +4,14 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Government_XP2 : public IProperties {
 public:
+    std::string m_GovernmentType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -25,7 +30,6 @@ public:
     // Linux XP2 RVA 0x21d6fc0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GovernmentTypeHash; }
 
-    // XP2 declaration 0x21fb2e0
     void SetGovernmentType(const char * governmentType);
     // XP2 declaration 0x22367f0
     static void Construct();
@@ -34,7 +38,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231c370
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c3a0
     const char * GetTypeName() const;
 };
 }

@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class StartingBoostedCivicCollectionBuilder {
 public:
-    // XP2 declaration 0x2218580
     static GameCore::Definition::StartingBoostedCivic * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221c7f0
-void UnitCapture::SetBecomesUnitType(const char * becomesUnitType) {
-    /* XP2 assembly
-    0x221c7f0: add    rdi,0x18
-    0x221c7f4: test   rsi,rsi
-    0x221c7f7: je     221c7fe
-    0x221c7f9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221c7fe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221c7f0);
+// Linux XP2 RVA 0x221c7f0
+void UnitCapture::SetBecomesUnitType(const char* becomesUnitType) {
+    m_BecomesUnitType = becomesUnitType ? becomesUnitType : "";
 }
 
-// XP2 pending 0x221c810
-void UnitCapture::SetCapturedUnitType(const char * capturedUnitType) {
-    /* XP2 assembly
-    0x221c810: add    rdi,0x20
-    0x221c814: test   rsi,rsi
-    0x221c817: je     221c81e
-    0x221c819: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221c81e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221c810);
+// Linux XP2 RVA 0x221c810
+void UnitCapture::SetCapturedUnitType(const char* capturedUnitType) {
+    m_CapturedUnitType = capturedUnitType ? capturedUnitType : "";
 }
 
 // XP2 pending 0x2275680

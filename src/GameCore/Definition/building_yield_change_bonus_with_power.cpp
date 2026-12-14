@@ -1,44 +1,17 @@
 #include "GameCore/Definition/building_yield_change_bonus_with_power.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ee7a0
-void Building_YieldChangeBonusWithPower::SetBuildingType(const char * buildingType) {
-    /* XP2 assembly
-    0x21ee7a0: push   r14
-    0x21ee7a2: push   rbx
-    0x21ee7a3: push   rax
-    0x21ee7a4: mov    rbx,rsi
-    0x21ee7a7: mov    r14,rdi
-    0x21ee7aa: lea    rdi,[r14+0x20]
-    0x21ee7ae: test   rbx,rbx
-    0x21ee7b1: je     21ee7c5
-    0x21ee7b3: mov    rsi,rbx
-    0x21ee7b6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ee7bb: mov    rdi,rbx
-    0x21ee7be: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ee7c3: jmp    21ee7cc
-    0x21ee7c5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ee7ca: xor    eax,eax
-    0x21ee7cc: mov    DWORD PTR [r14+0x18],eax
-    0x21ee7d0: add    rsp,0x8
-    0x21ee7d4: pop    rbx
-    0x21ee7d5: pop    r14
-    0x21ee7d7: ret
-    */
-    ::xp2::unimplemented(0x21ee7a0);
+// Linux XP2 RVA 0x21ee7a0
+void Building_YieldChangeBonusWithPower::SetBuildingType(const char* buildingType) {
+    m_BuildingType = buildingType ? buildingType : "";
+    m_BuildingTypeHash = buildingType ? c6::initialization::MakeHash(buildingType) : 0;
 }
 
-// XP2 pending 0x21ee7e0
-void Building_YieldChangeBonusWithPower::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x21ee7e0: add    rdi,0x28
-    0x21ee7e4: test   rsi,rsi
-    0x21ee7e7: je     21ee7ee
-    0x21ee7e9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ee7ee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ee7e0);
+// Linux XP2 RVA 0x21ee7e0
+void Building_YieldChangeBonusWithPower::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
 }
 
 // XP2 pending 0x2227e20

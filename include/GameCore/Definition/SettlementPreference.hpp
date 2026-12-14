@@ -21,13 +21,11 @@ public:
     // Linux XP2 RVA 0x23051c0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_PreferenceTypeHash; }
 
-    // XP2 declaration 0x2217ac0
     void SetPreferenceType(const char * preferenceType);
     SettlementPreference();
     virtual ~SettlementPreference();
     // XP2 declaration 0x231e3d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231e400
     const char * GetTypeName() const;
 
 private:

@@ -1,32 +1,12 @@
 #include "GameCore/Definition/government_xp2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fb2e0
-void Government_XP2::SetGovernmentType(const char * governmentType) {
-    /* XP2 assembly
-    0x21fb2e0: push   r14
-    0x21fb2e2: push   rbx
-    0x21fb2e3: push   rax
-    0x21fb2e4: mov    rbx,rsi
-    0x21fb2e7: mov    r14,rdi
-    0x21fb2ea: lea    rdi,[r14+0x20]
-    0x21fb2ee: test   rbx,rbx
-    0x21fb2f1: je     21fb305
-    0x21fb2f3: mov    rsi,rbx
-    0x21fb2f6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb2fb: mov    rdi,rbx
-    0x21fb2fe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fb303: jmp    21fb30c
-    0x21fb305: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fb30a: xor    eax,eax
-    0x21fb30c: mov    DWORD PTR [r14+0x18],eax
-    0x21fb310: add    rsp,0x8
-    0x21fb314: pop    rbx
-    0x21fb315: pop    r14
-    0x21fb317: ret
-    */
-    ::xp2::unimplemented(0x21fb2e0);
+// Linux XP2 RVA 0x21fb2e0
+void Government_XP2::SetGovernmentType(const char* governmentType) {
+    m_GovernmentType = governmentType ? governmentType : "";
+    m_GovernmentTypeHash = governmentType ? c6::initialization::MakeHash(governmentType) : 0;
 }
 
 // XP2 pending 0x22367f0
@@ -101,13 +81,9 @@ void Government_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c370);
 }
 
-// XP2 pending 0x231c3a0
-const char * Government_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231c3a0: add    rdi,0x20
-    0x231c3a4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c3a0);
+// Linux XP2 RVA 0x231c3a0
+const char* Government_XP2::GetTypeName() const {
+    return m_GovernmentType.c_str();
 }
 
 } // namespace GameCore::Definition

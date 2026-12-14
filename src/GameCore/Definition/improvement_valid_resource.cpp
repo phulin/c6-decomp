@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2200b40
-void Improvement_ValidResource::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x2200b40: add    rdi,0x18
-    0x2200b44: test   rsi,rsi
-    0x2200b47: je     2200b4e
-    0x2200b49: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2200b4e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2200b40);
+// Linux XP2 RVA 0x2200b40
+void Improvement_ValidResource::SetImprovementType(const char* improvementType) {
+    m_ImprovementType = improvementType ? improvementType : "";
 }
 
-// XP2 pending 0x2200b60
-void Improvement_ValidResource::SetResourceType(const char * resourceType) {
-    /* XP2 assembly
-    0x2200b60: add    rdi,0x20
-    0x2200b64: test   rsi,rsi
-    0x2200b67: je     2200b6e
-    0x2200b69: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2200b6e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2200b60);
+// Linux XP2 RVA 0x2200b60
+void Improvement_ValidResource::SetResourceType(const char* resourceType) {
+    m_ResourceType = resourceType ? resourceType : "";
 }
 
 // XP2 pending 0x223ce80

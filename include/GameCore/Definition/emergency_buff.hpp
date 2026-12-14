@@ -5,9 +5,16 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class EmergencyBuff : public IProperties {
 public:
+    std::optional<std::string> m_Description{};
+    std::string m_EmergencyType{};
+    std::uint32_t m_EmergencyTypeHash{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const EmergencyAlliance* m_EmergencyRef{};
@@ -31,11 +38,8 @@ public:
     // Linux XP2 RVA 0x2939130
     [[nodiscard]] std::uint32_t GetModifierIDHash() const { return m_ModifierIDHash; }
 
-    // XP2 declaration 0x21f65b0
     void SetDescription(const char * description);
-    // XP2 declaration 0x21f6610
     void SetEmergencyType(const char * emergencyType);
-    // XP2 declaration 0x21f6650
     void SetModifierID(const char * modifierID);
     // XP2 declaration 0x2231980
     static void Construct();
@@ -44,7 +48,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231bc20
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x272e920
     const char * GetDescription() const;
 };
 }

@@ -4,9 +4,14 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class BoostName : public IProperties {
 public:
+    std::string m_BoostType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_BoostTypeHash{};
@@ -27,7 +32,6 @@ public:
     // Linux XP2 RVA 0x1fccba0
     [[nodiscard]] std::int32_t GetBoostValue() const { return m_BoostValue; }
 
-    // XP2 declaration 0x21ec570
     void SetBoostType(const char * boostType);
     // XP2 declaration 0x22245e0
     static void Construct();
@@ -36,7 +40,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231af60
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231af90
     const char * GetTypeName() const;
 };
 }

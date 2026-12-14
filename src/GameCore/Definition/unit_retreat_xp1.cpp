@@ -1,141 +1,32 @@
 #include "GameCore/Definition/unit_retreat_xp1.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221df90
-void UnitRetreat_XP1::SetBuildingType(const char * buildingType) {
-    /* XP2 assembly
-    0x221df90: push   r15
-    0x221df92: push   r14
-    0x221df94: push   rbx
-    0x221df95: sub    rsp,0x10
-    0x221df99: mov    rbx,rsi
-    0x221df9c: mov    r14,rdi
-    0x221df9f: test   rbx,rbx
-    0x221dfa2: je     221dfd4
-    0x221dfa4: lea    r15,[rsp+0x8]
-    0x221dfa9: mov    rdi,r15
-    0x221dfac: mov    rsi,rbx
-    0x221dfaf: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221dfb4: lea    rdi,[r14+0x38]
-    0x221dfb8: mov    rsi,r15
-    0x221dfbb: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221dfc0: lea    rdi,[rsp+0x8]
-    0x221dfc5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221dfca: mov    rdi,rbx
-    0x221dfcd: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221dfd2: jmp    221dfdf
-    0x221dfd4: lea    rdi,[r14+0x38]
-    0x221dfd8: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221dfdd: xor    eax,eax
-    0x221dfdf: mov    DWORD PTR [r14+0x20],eax
-    0x221dfe3: add    rsp,0x10
-    0x221dfe7: pop    rbx
-    0x221dfe8: pop    r14
-    0x221dfea: pop    r15
-    0x221dfec: ret
-    0x221dfed: mov    rbx,rax
-    0x221dff0: lea    rdi,[rsp+0x8]
-    0x221dff5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221dffa: mov    rdi,rbx
-    0x221dffd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221df90);
+// Linux XP2 RVA 0x221df90
+void UnitRetreat_XP1::SetBuildingType(const char* buildingType) {
+    if (buildingType) m_BuildingType = buildingType;
+    else m_BuildingType.reset();
+    m_BuildingTypeHash = buildingType ? c6::initialization::MakeHash(buildingType) : 0;
 }
 
-// XP2 pending 0x221e010
-void UnitRetreat_XP1::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x221e010: push   r15
-    0x221e012: push   r14
-    0x221e014: push   rbx
-    0x221e015: sub    rsp,0x10
-    0x221e019: mov    rbx,rsi
-    0x221e01c: mov    r14,rdi
-    0x221e01f: test   rbx,rbx
-    0x221e022: je     221e054
-    0x221e024: lea    r15,[rsp+0x8]
-    0x221e029: mov    rdi,r15
-    0x221e02c: mov    rsi,rbx
-    0x221e02f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x221e034: lea    rdi,[r14+0x48]
-    0x221e038: mov    rsi,r15
-    0x221e03b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x221e040: lea    rdi,[rsp+0x8]
-    0x221e045: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221e04a: mov    rdi,rbx
-    0x221e04d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221e052: jmp    221e05f
-    0x221e054: lea    rdi,[r14+0x48]
-    0x221e058: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x221e05d: xor    eax,eax
-    0x221e05f: mov    DWORD PTR [r14+0x24],eax
-    0x221e063: add    rsp,0x10
-    0x221e067: pop    rbx
-    0x221e068: pop    r14
-    0x221e06a: pop    r15
-    0x221e06c: ret
-    0x221e06d: mov    rbx,rax
-    0x221e070: lea    rdi,[rsp+0x8]
-    0x221e075: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221e07a: mov    rdi,rbx
-    0x221e07d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x221e010);
+// Linux XP2 RVA 0x221e010
+void UnitRetreat_XP1::SetImprovementType(const char* improvementType) {
+    if (improvementType) m_ImprovementType = improvementType;
+    else m_ImprovementType.reset();
+    m_ImprovementTypeHash = improvementType ? c6::initialization::MakeHash(improvementType) : 0;
 }
 
-// XP2 pending 0x221e090
-void UnitRetreat_XP1::SetUnitRetreatType(const char * unitRetreatType) {
-    /* XP2 assembly
-    0x221e090: push   r14
-    0x221e092: push   rbx
-    0x221e093: push   rax
-    0x221e094: mov    rbx,rsi
-    0x221e097: mov    r14,rdi
-    0x221e09a: lea    rdi,[r14+0x28]
-    0x221e09e: test   rbx,rbx
-    0x221e0a1: je     221e0b5
-    0x221e0a3: mov    rsi,rbx
-    0x221e0a6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221e0ab: mov    rdi,rbx
-    0x221e0ae: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221e0b3: jmp    221e0bc
-    0x221e0b5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221e0ba: xor    eax,eax
-    0x221e0bc: mov    DWORD PTR [r14+0x18],eax
-    0x221e0c0: add    rsp,0x8
-    0x221e0c4: pop    rbx
-    0x221e0c5: pop    r14
-    0x221e0c7: ret
-    */
-    ::xp2::unimplemented(0x221e090);
+// Linux XP2 RVA 0x221e090
+void UnitRetreat_XP1::SetUnitRetreatType(const char* unitRetreatType) {
+    m_UnitRetreatType = unitRetreatType ? unitRetreatType : "";
+    m_UnitRetreatTypeHash = unitRetreatType ? c6::initialization::MakeHash(unitRetreatType) : 0;
 }
 
-// XP2 pending 0x221e0d0
-void UnitRetreat_XP1::SetUnitType(const char * unitType) {
-    /* XP2 assembly
-    0x221e0d0: push   r14
-    0x221e0d2: push   rbx
-    0x221e0d3: push   rax
-    0x221e0d4: mov    rbx,rsi
-    0x221e0d7: mov    r14,rdi
-    0x221e0da: lea    rdi,[r14+0x30]
-    0x221e0de: test   rbx,rbx
-    0x221e0e1: je     221e0f5
-    0x221e0e3: mov    rsi,rbx
-    0x221e0e6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221e0eb: mov    rdi,rbx
-    0x221e0ee: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221e0f3: jmp    221e0fc
-    0x221e0f5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221e0fa: xor    eax,eax
-    0x221e0fc: mov    DWORD PTR [r14+0x1c],eax
-    0x221e100: add    rsp,0x8
-    0x221e104: pop    rbx
-    0x221e105: pop    r14
-    0x221e107: ret
-    */
-    ::xp2::unimplemented(0x221e0d0);
+// Linux XP2 RVA 0x221e0d0
+void UnitRetreat_XP1::SetUnitType(const char* unitType) {
+    m_UnitType = unitType ? unitType : "";
+    m_UnitTypeHash = unitType ? c6::initialization::MakeHash(unitType) : 0;
 }
 
 // XP2 pending 0x2276ca0

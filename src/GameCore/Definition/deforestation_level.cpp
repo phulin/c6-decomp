@@ -1,56 +1,22 @@
 #include "GameCore/Definition/deforestation_level.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f20e0
-void DeforestationLevel::SetDeforestationType(const char * deforestationType) {
-    /* XP2 assembly
-    0x21f20e0: push   r14
-    0x21f20e2: push   rbx
-    0x21f20e3: push   rax
-    0x21f20e4: mov    rbx,rsi
-    0x21f20e7: mov    r14,rdi
-    0x21f20ea: lea    rdi,[r14+0x28]
-    0x21f20ee: test   rbx,rbx
-    0x21f20f1: je     21f2105
-    0x21f20f3: mov    rsi,rbx
-    0x21f20f6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f20fb: mov    rdi,rbx
-    0x21f20fe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f2103: jmp    21f210c
-    0x21f2105: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f210a: xor    eax,eax
-    0x21f210c: mov    DWORD PTR [r14+0x18],eax
-    0x21f2110: add    rsp,0x8
-    0x21f2114: pop    rbx
-    0x21f2115: pop    r14
-    0x21f2117: ret
-    */
-    ::xp2::unimplemented(0x21f20e0);
+// Linux XP2 RVA 0x21f20e0
+void DeforestationLevel::SetDeforestationType(const char* deforestationType) {
+    m_DeforestationType = deforestationType ? deforestationType : "";
+    m_DeforestationTypeHash = deforestationType ? c6::initialization::MakeHash(deforestationType) : 0;
 }
 
-// XP2 pending 0x21f2120
-void DeforestationLevel::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21f2120: add    rdi,0x30
-    0x21f2124: test   rsi,rsi
-    0x21f2127: je     21f212e
-    0x21f2129: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f212e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f2120);
+// Linux XP2 RVA 0x21f2120
+void DeforestationLevel::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x21f2140
-void DeforestationLevel::SetName(const char * name) {
-    /* XP2 assembly
-    0x21f2140: add    rdi,0x38
-    0x21f2144: test   rsi,rsi
-    0x21f2147: je     21f214e
-    0x21f2149: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f214e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f2140);
+// Linux XP2 RVA 0x21f2140
+void DeforestationLevel::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
 // XP2 pending 0x222b730
@@ -147,22 +113,14 @@ void DeforestationLevel::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231b720);
 }
 
-// XP2 pending 0x231b750
-const char * DeforestationLevel::GetTypeName() const {
-    /* XP2 assembly
-    0x231b750: add    rdi,0x28
-    0x231b754: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231b750);
+// Linux XP2 RVA 0x231b750
+const char* DeforestationLevel::GetTypeName() const {
+    return m_DeforestationType.c_str();
 }
 
-// XP2 pending 0x295e590
-const char * DeforestationLevel::GetName() const {
-    /* XP2 assembly
-    0x295e590: add    rdi,0x38
-    0x295e594: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295e590);
+// Linux XP2 RVA 0x295e590
+const char* DeforestationLevel::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

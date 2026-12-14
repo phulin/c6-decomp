@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f5a70
-void District_TradeRouteYield::SetDistrictType(const char * districtType) {
-    /* XP2 assembly
-    0x21f5a70: add    rdi,0x28
-    0x21f5a74: test   rsi,rsi
-    0x21f5a77: je     21f5a7e
-    0x21f5a79: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f5a7e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f5a70);
+// Linux XP2 RVA 0x21f5a70
+void District_TradeRouteYield::SetDistrictType(const char* districtType) {
+    m_DistrictType = districtType ? districtType : "";
 }
 
-// XP2 pending 0x21f5a90
-void District_TradeRouteYield::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x21f5a90: add    rdi,0x30
-    0x21f5a94: test   rsi,rsi
-    0x21f5a97: je     21f5a9e
-    0x21f5a99: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f5a9e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f5a90);
+// Linux XP2 RVA 0x21f5a90
+void District_TradeRouteYield::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
 }
 
 // XP2 pending 0x2230b90

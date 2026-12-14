@@ -4,9 +4,16 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class War : public IProperties {
 public:
+    std::optional<std::string> m_Description{};
+    std::optional<std::string> m_Name{};
+    std::string m_WarType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -24,11 +31,8 @@ public:
     // Linux XP2 RVA 0x2c6db10
     [[nodiscard]] std::uint32_t GetWarTypeHash() const { return m_WarTypeHash; }
 
-    // XP2 declaration 0x221f5b0
     void SetDescription(const char * description);
-    // XP2 declaration 0x221f610
     void SetName(const char * name);
-    // XP2 declaration 0x221f670
     void SetWarType(const char * warType);
     // XP2 declaration 0x22779e0
     static void Construct();
@@ -37,7 +41,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231f3e0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231f410
     const char * GetTypeName() const;
 };
 }

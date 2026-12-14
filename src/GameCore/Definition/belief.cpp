@@ -1,83 +1,28 @@
 #include "GameCore/Definition/belief.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21eafe0
-void Belief::SetBeliefClassType(const char * beliefClassType) {
-    /* XP2 assembly
-    0x21eafe0: push   r14
-    0x21eafe2: push   rbx
-    0x21eafe3: push   rax
-    0x21eafe4: mov    rbx,rsi
-    0x21eafe7: mov    r14,rdi
-    0x21eafea: lea    rdi,[r14+0x20]
-    0x21eafee: test   rbx,rbx
-    0x21eaff1: je     21eb005
-    0x21eaff3: mov    rsi,rbx
-    0x21eaff6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eaffb: mov    rdi,rbx
-    0x21eaffe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21eb003: jmp    21eb00c
-    0x21eb005: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21eb00a: xor    eax,eax
-    0x21eb00c: mov    DWORD PTR [r14+0x18],eax
-    0x21eb010: add    rsp,0x8
-    0x21eb014: pop    rbx
-    0x21eb015: pop    r14
-    0x21eb017: ret
-    */
-    ::xp2::unimplemented(0x21eafe0);
+// Linux XP2 RVA 0x21eafe0
+void Belief::SetBeliefClassType(const char* beliefClassType) {
+    m_BeliefClassType = beliefClassType ? beliefClassType : "";
+    m_BeliefClassTypeHash = beliefClassType ? c6::initialization::MakeHash(beliefClassType) : 0;
 }
 
-// XP2 pending 0x21eb020
-void Belief::SetBeliefType(const char * beliefType) {
-    /* XP2 assembly
-    0x21eb020: push   r14
-    0x21eb022: push   rbx
-    0x21eb023: push   rax
-    0x21eb024: mov    rbx,rsi
-    0x21eb027: mov    r14,rdi
-    0x21eb02a: lea    rdi,[r14+0x28]
-    0x21eb02e: test   rbx,rbx
-    0x21eb031: je     21eb045
-    0x21eb033: mov    rsi,rbx
-    0x21eb036: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eb03b: mov    rdi,rbx
-    0x21eb03e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21eb043: jmp    21eb04c
-    0x21eb045: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21eb04a: xor    eax,eax
-    0x21eb04c: mov    DWORD PTR [r14+0x1c],eax
-    0x21eb050: add    rsp,0x8
-    0x21eb054: pop    rbx
-    0x21eb055: pop    r14
-    0x21eb057: ret
-    */
-    ::xp2::unimplemented(0x21eb020);
+// Linux XP2 RVA 0x21eb020
+void Belief::SetBeliefType(const char* beliefType) {
+    m_BeliefType = beliefType ? beliefType : "";
+    m_BeliefTypeHash = beliefType ? c6::initialization::MakeHash(beliefType) : 0;
 }
 
-// XP2 pending 0x21eb060
-void Belief::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21eb060: add    rdi,0x30
-    0x21eb064: test   rsi,rsi
-    0x21eb067: je     21eb06e
-    0x21eb069: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eb06e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21eb060);
+// Linux XP2 RVA 0x21eb060
+void Belief::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x21eb080
-void Belief::SetName(const char * name) {
-    /* XP2 assembly
-    0x21eb080: add    rdi,0x38
-    0x21eb084: test   rsi,rsi
-    0x21eb087: je     21eb08e
-    0x21eb089: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eb08e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21eb080);
+// Linux XP2 RVA 0x21eb080
+void Belief::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
 // XP2 pending 0x2222f20

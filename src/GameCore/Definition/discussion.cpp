@@ -1,124 +1,35 @@
 #include "GameCore/Definition/discussion.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f45b0
-void Discussion::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21f45b0: add    rdi,0x28
-    0x21f45b4: test   rsi,rsi
-    0x21f45b7: je     21f45be
-    0x21f45b9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f45be: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f45b0);
+// Linux XP2 RVA 0x21f45b0
+void Discussion::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x21f45d0
-void Discussion::SetDiscussionType(const char * discussionType) {
-    /* XP2 assembly
-    0x21f45d0: push   r14
-    0x21f45d2: push   rbx
-    0x21f45d3: push   rax
-    0x21f45d4: mov    rbx,rsi
-    0x21f45d7: mov    r14,rdi
-    0x21f45da: lea    rdi,[r14+0x30]
-    0x21f45de: test   rbx,rbx
-    0x21f45e1: je     21f45f5
-    0x21f45e3: mov    rsi,rbx
-    0x21f45e6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f45eb: mov    rdi,rbx
-    0x21f45ee: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f45f3: jmp    21f45fc
-    0x21f45f5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f45fa: xor    eax,eax
-    0x21f45fc: mov    DWORD PTR [r14+0x18],eax
-    0x21f4600: add    rsp,0x8
-    0x21f4604: pop    rbx
-    0x21f4605: pop    r14
-    0x21f4607: ret
-    */
-    ::xp2::unimplemented(0x21f45d0);
+// Linux XP2 RVA 0x21f45d0
+void Discussion::SetDiscussionType(const char* discussionType) {
+    m_DiscussionType = discussionType ? discussionType : "";
+    m_DiscussionTypeHash = discussionType ? c6::initialization::MakeHash(discussionType) : 0;
 }
 
-// XP2 pending 0x21f4610
-void Discussion::SetEmergencyType(const char * emergencyType) {
-    /* XP2 assembly
-    0x21f4610: push   r15
-    0x21f4612: push   r14
-    0x21f4614: push   rbx
-    0x21f4615: sub    rsp,0x10
-    0x21f4619: mov    rbx,rsi
-    0x21f461c: mov    r14,rdi
-    0x21f461f: test   rbx,rbx
-    0x21f4622: je     21f4654
-    0x21f4624: lea    r15,[rsp+0x8]
-    0x21f4629: mov    rdi,r15
-    0x21f462c: mov    rsi,rbx
-    0x21f462f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f4634: lea    rdi,[r14+0x48]
-    0x21f4638: mov    rsi,r15
-    0x21f463b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f4640: lea    rdi,[rsp+0x8]
-    0x21f4645: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f464a: mov    rdi,rbx
-    0x21f464d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f4652: jmp    21f465f
-    0x21f4654: lea    rdi,[r14+0x48]
-    0x21f4658: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f465d: xor    eax,eax
-    0x21f465f: mov    DWORD PTR [r14+0x20],eax
-    0x21f4663: add    rsp,0x10
-    0x21f4667: pop    rbx
-    0x21f4668: pop    r14
-    0x21f466a: pop    r15
-    0x21f466c: ret
-    0x21f466d: mov    rbx,rax
-    0x21f4670: lea    rdi,[rsp+0x8]
-    0x21f4675: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f467a: mov    rdi,rbx
-    0x21f467d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f4610);
+// Linux XP2 RVA 0x21f4610
+void Discussion::SetEmergencyType(const char* emergencyType) {
+    if (emergencyType) m_EmergencyType = emergencyType;
+    else m_EmergencyType.reset();
+    m_EmergencyTypeHash = emergencyType ? c6::initialization::MakeHash(emergencyType) : 0;
 }
 
-// XP2 pending 0x21f4690
-void Discussion::SetName(const char * name) {
-    /* XP2 assembly
-    0x21f4690: add    rdi,0x38
-    0x21f4694: test   rsi,rsi
-    0x21f4697: je     21f469e
-    0x21f4699: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f469e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f4690);
+// Linux XP2 RVA 0x21f4690
+void Discussion::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x21f46b0
-void Discussion::SetProposalType(const char * proposalType) {
-    /* XP2 assembly
-    0x21f46b0: push   r14
-    0x21f46b2: push   rbx
-    0x21f46b3: push   rax
-    0x21f46b4: mov    rbx,rsi
-    0x21f46b7: mov    r14,rdi
-    0x21f46ba: lea    rdi,[r14+0x40]
-    0x21f46be: test   rbx,rbx
-    0x21f46c1: je     21f46d5
-    0x21f46c3: mov    rsi,rbx
-    0x21f46c6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f46cb: mov    rdi,rbx
-    0x21f46ce: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f46d3: jmp    21f46dc
-    0x21f46d5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f46da: xor    eax,eax
-    0x21f46dc: mov    DWORD PTR [r14+0x1c],eax
-    0x21f46e0: add    rsp,0x8
-    0x21f46e4: pop    rbx
-    0x21f46e5: pop    r14
-    0x21f46e7: ret
-    */
-    ::xp2::unimplemented(0x21f46b0);
+// Linux XP2 RVA 0x21f46b0
+void Discussion::SetProposalType(const char* proposalType) {
+    m_ProposalType = proposalType ? proposalType : "";
+    m_ProposalTypeHash = proposalType ? c6::initialization::MakeHash(proposalType) : 0;
 }
 
 // XP2 pending 0x222e170
@@ -241,40 +152,24 @@ void Discussion::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231b9f0);
 }
 
-// XP2 pending 0x231ba20
-const char * Discussion::GetTypeName() const {
-    /* XP2 assembly
-    0x231ba20: add    rdi,0x30
-    0x231ba24: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231ba20);
+// Linux XP2 RVA 0x231ba20
+const char* Discussion::GetTypeName() const {
+    return m_DiscussionType.c_str();
 }
 
-// XP2 pending 0x27ba8b0
-const char * Discussion::GetName() const {
-    /* XP2 assembly
-    0x27ba8b0: add    rdi,0x38
-    0x27ba8b4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x27ba8b0);
+// Linux XP2 RVA 0x27ba8b0
+const char* Discussion::GetName() const {
+    return m_Name.c_str();
 }
 
-// XP2 pending 0x27ba8d0
-const char * Discussion::GetDescription() const {
-    /* XP2 assembly
-    0x27ba8d0: add    rdi,0x28
-    0x27ba8d4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x27ba8d0);
+// Linux XP2 RVA 0x27ba8d0
+const char* Discussion::GetDescription() const {
+    return m_Description.c_str();
 }
 
-// XP2 pending 0x2c4feb0
-const char * Discussion::GetDiscussionType() const {
-    /* XP2 assembly
-    0x2c4feb0: add    rdi,0x30
-    0x2c4feb4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2c4feb0);
+// Linux XP2 RVA 0x2c4feb0
+const char* Discussion::GetDiscussionType() const {
+    return m_DiscussionType.c_str();
 }
 
 } // namespace GameCore::Definition

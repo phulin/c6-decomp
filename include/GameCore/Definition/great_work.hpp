@@ -5,9 +5,17 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GreatWork : public IProperties {
 public:
+    std::optional<std::string> m_Audio{};
+    std::optional<std::string> m_EraType{};
+    std::optional<std::string> m_Image{};
+    std::optional<std::string> m_Quote{};
+
     std::int32_t m_DatabaseRowId{};
     BuildingReferenceCollection m_BuildingCollection{};
     const GreatPersonIndividual* m_GreatPersonReference{};
@@ -74,21 +82,13 @@ public:
     // Linux XP2 RVA 0x22d8d70
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GreatWorkTypeHash; }
 
-    // XP2 declaration 0x21fd440
     void SetAudio(const char * audio);
-    // XP2 declaration 0x21fd4a0
     void SetEraType(const char * eraType);
-    // XP2 declaration 0x21fd500
     void SetGreatPersonIndividualType(const char * greatPersonIndividualType);
-    // XP2 declaration 0x21fd560
     void SetGreatWorkObjectType(const char * greatWorkObjectType);
-    // XP2 declaration 0x21fd5a0
     void SetGreatWorkType(const char * greatWorkType);
-    // XP2 declaration 0x21fd5e0
     void SetImage(const char * image);
-    // XP2 declaration 0x21fd640
     void SetName(const char * name);
-    // XP2 declaration 0x21fd660
     void SetQuote(const char * quote);
     // XP2 declaration 0x2238860
     static void Construct();
@@ -97,7 +97,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231c740
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x242fb70
     const char * GetGreatWorkType() const;
 };
 }

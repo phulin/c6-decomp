@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class ResolutionEffectCollectionBuilder {
 public:
-    // XP2 declaration 0x2215060
     static GameCore::Definition::ResolutionEffect * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

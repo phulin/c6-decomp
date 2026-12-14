@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GovernmentTier : public IProperties {
 public:
+    std::string m_TierType{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x2284450
@@ -39,7 +44,6 @@ public:
     // Linux XP2 RVA 0x22d3d70
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TierTypeHash; }
 
-    // XP2 declaration 0x21fb070
     void SetTierType(const char * tierType);
     // XP2 declaration 0x22363d0
     static void Construct();
@@ -48,7 +52,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231c460
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c490
     const char * GetTypeName() const;
 };
 }

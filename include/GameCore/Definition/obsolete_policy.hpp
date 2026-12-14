@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class ObsoletePolicy : public IProperties {
 public:
+    std::string m_PolicyType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -41,11 +46,8 @@ public:
     // Linux XP2 RVA 0x2a81040
     [[nodiscard]] const GreatPersonClass* GetRequiresAvailableGreatPersonClassReference() const { return m_RequiresAvailableGreatPersonClassReference; }
 
-    // XP2 declaration 0x2204e80
     void SetObsoletePolicy(const char * obsoletePolicy);
-    // XP2 declaration 0x2204ee0
     void SetPolicyType(const char * policyType);
-    // XP2 declaration 0x2204f00
     void SetRequiresAvailableGreatPersonClass(const char * requiresAvailableGreatPersonClass);
     // XP2 declaration 0x2241210
     static void Construct();

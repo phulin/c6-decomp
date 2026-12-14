@@ -56,17 +56,13 @@ public:
     // Linux XP2 RVA 0x22779d0
     void SetMaintenance(std::int32_t maintenance) { m_Maintenance = maintenance; }
 
-    // XP2 declaration 0x20e3270
     const char * GetTypeName() const;
-    // XP2 declaration 0x221f370
     void SetName(const char * name);
-    // XP2 declaration 0x221f390
     void SetWeaponType(const char * weaponType);
     WMD();
     virtual ~WMD();
     // XP2 declaration 0x231f440
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x295c090
     const char * GetName() const;
 
 private:

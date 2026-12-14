@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GovernorPromotionModifier : public IProperties {
 public:
+    std::string m_GovernorPromotionType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -28,9 +33,7 @@ public:
     // Linux XP2 RVA 0x242fa90
     [[nodiscard]] const char* GetModifierId() const { return m_ModifierId.c_str(); }
 
-    // XP2 declaration 0x21fbcd0
     void SetGovernorPromotionType(const char * governorPromotionType);
-    // XP2 declaration 0x21fbcf0
     void SetModifierId(const char * modifierId);
     // XP2 declaration 0x2237180
     static void Construct();

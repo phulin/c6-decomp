@@ -1,44 +1,17 @@
 #include "GameCore/Definition/happiness.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fe3b0
-void Happiness::SetHappinessType(const char * happinessType) {
-    /* XP2 assembly
-    0x21fe3b0: push   r14
-    0x21fe3b2: push   rbx
-    0x21fe3b3: push   rax
-    0x21fe3b4: mov    rbx,rsi
-    0x21fe3b7: mov    r14,rdi
-    0x21fe3ba: lea    rdi,[r14+0x40]
-    0x21fe3be: test   rbx,rbx
-    0x21fe3c1: je     21fe3d5
-    0x21fe3c3: mov    rsi,rbx
-    0x21fe3c6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fe3cb: mov    rdi,rbx
-    0x21fe3ce: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fe3d3: jmp    21fe3dc
-    0x21fe3d5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fe3da: xor    eax,eax
-    0x21fe3dc: mov    DWORD PTR [r14+0x18],eax
-    0x21fe3e0: add    rsp,0x8
-    0x21fe3e4: pop    rbx
-    0x21fe3e5: pop    r14
-    0x21fe3e7: ret
-    */
-    ::xp2::unimplemented(0x21fe3b0);
+// Linux XP2 RVA 0x21fe3b0
+void Happiness::SetHappinessType(const char* happinessType) {
+    m_HappinessType = happinessType ? happinessType : "";
+    m_HappinessTypeHash = happinessType ? c6::initialization::MakeHash(happinessType) : 0;
 }
 
-// XP2 pending 0x21fe3f0
-void Happiness::SetName(const char * name) {
-    /* XP2 assembly
-    0x21fe3f0: add    rdi,0x48
-    0x21fe3f4: test   rsi,rsi
-    0x21fe3f7: je     21fe3fe
-    0x21fe3f9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fe3fe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fe3f0);
+// Linux XP2 RVA 0x21fe3f0
+void Happiness::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
 // XP2 pending 0x22397c0
@@ -130,22 +103,14 @@ void Happiness::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c940);
 }
 
-// XP2 pending 0x2907630
-const char * Happiness::GetHappinessType() const {
-    /* XP2 assembly
-    0x2907630: add    rdi,0x40
-    0x2907634: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2907630);
+// Linux XP2 RVA 0x2907630
+const char* Happiness::GetHappinessType() const {
+    return m_HappinessType.c_str();
 }
 
-// XP2 pending 0x295d400
-const char * Happiness::GetName() const {
-    /* XP2 assembly
-    0x295d400: add    rdi,0x48
-    0x295d404: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295d400);
+// Linux XP2 RVA 0x295d400
+const char* Happiness::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

@@ -24,9 +24,7 @@ public:
     // Linux XP2 RVA 0x2a80f10
     [[nodiscard]] const char* GetPolicyType() const { return m_PolicyType ? m_PolicyType->c_str() : nullptr; }
 
-    // XP2 declaration 0x2205830
     void SetGovernmentType(const char * governmentType);
-    // XP2 declaration 0x2205890
     void SetPolicyType(const char * policyType);
     // XP2 declaration 0x2241c20
     static void Construct();

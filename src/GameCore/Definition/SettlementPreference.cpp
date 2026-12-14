@@ -1,46 +1,13 @@
 #include "GameCore/Definition/SettlementPreference.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2217ac0
-void SettlementPreference::SetPreferenceType(const char * preferenceType) {
-    /* XP2 assembly
-    0x2217ac0: push   r15
-    0x2217ac2: push   r14
-    0x2217ac4: push   rbx
-    0x2217ac5: sub    rsp,0x10
-    0x2217ac9: mov    rbx,rsi
-    0x2217acc: mov    r14,rdi
-    0x2217acf: test   rbx,rbx
-    0x2217ad2: je     2217b04
-    0x2217ad4: lea    r15,[rsp+0x8]
-    0x2217ad9: mov    rdi,r15
-    0x2217adc: mov    rsi,rbx
-    0x2217adf: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2217ae4: lea    rdi,[r14+0x20]
-    0x2217ae8: mov    rsi,r15
-    0x2217aeb: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2217af0: lea    rdi,[rsp+0x8]
-    0x2217af5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2217afa: mov    rdi,rbx
-    0x2217afd: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2217b02: jmp    2217b0f
-    0x2217b04: lea    rdi,[r14+0x20]
-    0x2217b08: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2217b0d: xor    eax,eax
-    0x2217b0f: mov    DWORD PTR [r14+0x18],eax
-    0x2217b13: add    rsp,0x10
-    0x2217b17: pop    rbx
-    0x2217b18: pop    r14
-    0x2217b1a: pop    r15
-    0x2217b1c: ret
-    0x2217b1d: mov    rbx,rax
-    0x2217b20: lea    rdi,[rsp+0x8]
-    0x2217b25: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2217b2a: mov    rdi,rbx
-    0x2217b2d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2217ac0);
+// Linux XP2 RVA 0x2217ac0
+void SettlementPreference::SetPreferenceType(const char* preferenceType) {
+    if (preferenceType) m_PreferenceType = preferenceType;
+    else m_PreferenceType.reset();
+    m_PreferenceTypeHash = preferenceType ? c6::initialization::MakeHash(preferenceType) : 0;
 }
 
 // Linux XP2 RVA 0x226e4c0
@@ -70,26 +37,9 @@ void SettlementPreference::ResolveProperties(Database::IDatabaseQuery1 * pQuery)
     xp2::unimplemented(0x231e3d0);
 }
 
-// XP2 pending 0x231e400
-const char * SettlementPreference::GetTypeName() const {
-    /* XP2 assembly
-    0x231e400: push   rbx
-    0x231e401: mov    rbx,rdi
-    0x231e404: add    rbx,0x20
-    0x231e408: mov    rdi,rbx
-    0x231e40b: call   1f17730 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator bool() const@plt>
-    0x231e410: test   al,al
-    0x231e412: je     231e425
-    0x231e414: mov    rdi,rbx
-    0x231e417: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x231e41c: mov    rdi,rax
-    0x231e41f: pop    rbx
-    0x231e420: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x231e425: xor    eax,eax
-    0x231e427: pop    rbx
-    0x231e428: ret
-    */
-    xp2::unimplemented(0x231e400);
+// Linux XP2 RVA 0x231e400
+const char* SettlementPreference::GetTypeName() const {
+    return m_PreferenceType ? m_PreferenceType->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

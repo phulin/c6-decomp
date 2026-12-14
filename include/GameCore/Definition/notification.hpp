@@ -5,9 +5,17 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Notification : public IProperties {
 public:
+    std::optional<std::string> m_Icon{};
+    std::string m_NotificationType{};
+    std::optional<std::string> m_SubType{};
+    std::uint32_t m_SubTypeHash{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     bool m_VisibleInUI{};
@@ -73,19 +81,12 @@ public:
     // Linux XP2 RVA 0x22eea00
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NotificationTypeHash; }
 
-    // XP2 declaration 0x22048d0
     void SetGroupType(const char * groupType);
-    // XP2 declaration 0x2204950
     void SetIcon(const char * icon);
-    // XP2 declaration 0x22049b0
     void SetMessage(const char * message);
-    // XP2 declaration 0x2204a10
     void SetNotificationType(const char * notificationType);
-    // XP2 declaration 0x2204a50
     void SetSeverityType(const char * severityType);
-    // XP2 declaration 0x2204ad0
     void SetSubType(const char * subType);
-    // XP2 declaration 0x2204b50
     void SetSummary(const char * summary);
     // XP2 declaration 0x2241040
     static void Construct();
@@ -94,9 +95,7 @@ public:
     void Destruct();
     // XP2 declaration 0x231d3a0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d3d0
     const char * GetTypeName() const;
-    // XP2 declaration 0x2cd0340
     const char * GetIcon() const;
 };
 }

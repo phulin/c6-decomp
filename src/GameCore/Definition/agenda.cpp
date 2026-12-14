@@ -1,4 +1,5 @@
 #include "GameCore/Definition/agenda.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
@@ -7,114 +8,31 @@ int32_t Agenda::GetDatabaseRowId() const {
     return m_DatabaseRowId;
 }
 
-// XP2 pending 0x214f8a0
-const char * Agenda::GetOperationList() const {
-    /* XP2 assembly
-    0x214f8a0: push   rbx
-    0x214f8a1: mov    rbx,rdi
-    0x214f8a4: add    rbx,0x38
-    0x214f8a8: mov    rdi,rbx
-    0x214f8ab: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x214f8b0: test   al,al
-    0x214f8b2: je     214f8c5
-    0x214f8b4: mov    rdi,rbx
-    0x214f8b7: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x214f8bc: mov    rdi,rax
-    0x214f8bf: pop    rbx
-    0x214f8c0: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x214f8c5: xor    eax,eax
-    0x214f8c7: pop    rbx
-    0x214f8c8: ret
-    */
-    ::xp2::unimplemented(0x214f8a0);
+// Linux XP2 RVA 0x214f8a0
+const char* Agenda::GetOperationList() const {
+    return m_OperationList ? m_OperationList->c_str() : nullptr;
 }
 
-// XP2 pending 0x21e7f80
-void Agenda::SetAgendaType(const char * agendaType) {
-    /* XP2 assembly
-    0x21e7f80: push   r14
-    0x21e7f82: push   rbx
-    0x21e7f83: push   rax
-    0x21e7f84: mov    rbx,rsi
-    0x21e7f87: mov    r14,rdi
-    0x21e7f8a: lea    rdi,[r14+0x20]
-    0x21e7f8e: test   rbx,rbx
-    0x21e7f91: je     21e7fa5
-    0x21e7f93: mov    rsi,rbx
-    0x21e7f96: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e7f9b: mov    rdi,rbx
-    0x21e7f9e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21e7fa3: jmp    21e7fac
-    0x21e7fa5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21e7faa: xor    eax,eax
-    0x21e7fac: mov    DWORD PTR [r14+0x18],eax
-    0x21e7fb0: add    rsp,0x8
-    0x21e7fb4: pop    rbx
-    0x21e7fb5: pop    r14
-    0x21e7fb7: ret
-    */
-    ::xp2::unimplemented(0x21e7f80);
+// Linux XP2 RVA 0x21e7f80
+void Agenda::SetAgendaType(const char* agendaType) {
+    m_AgendaType = agendaType ? agendaType : "";
+    m_AgendaTypeHash = agendaType ? c6::initialization::MakeHash(agendaType) : 0;
 }
 
-// XP2 pending 0x21e7fc0
-void Agenda::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21e7fc0: add    rdi,0x28
-    0x21e7fc4: test   rsi,rsi
-    0x21e7fc7: je     21e7fce
-    0x21e7fc9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e7fce: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21e7fc0);
+// Linux XP2 RVA 0x21e7fc0
+void Agenda::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x21e7fe0
-void Agenda::SetName(const char * name) {
-    /* XP2 assembly
-    0x21e7fe0: add    rdi,0x30
-    0x21e7fe4: test   rsi,rsi
-    0x21e7fe7: je     21e7fee
-    0x21e7fe9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e7fee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21e7fe0);
+// Linux XP2 RVA 0x21e7fe0
+void Agenda::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x21e8000
-void Agenda::SetOperationList(const char * operationList) {
-    /* XP2 assembly
-    0x21e8000: push   r14
-    0x21e8002: push   rbx
-    0x21e8003: push   rax
-    0x21e8004: mov    rbx,rdi
-    0x21e8007: test   rsi,rsi
-    0x21e800a: je     21e8036
-    0x21e800c: mov    r14,rsp
-    0x21e800f: mov    rdi,r14
-    0x21e8012: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21e8017: add    rbx,0x38
-    0x21e801b: mov    rdi,rbx
-    0x21e801e: mov    rsi,r14
-    0x21e8021: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21e8026: mov    rdi,rsp
-    0x21e8029: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e802e: add    rsp,0x8
-    0x21e8032: pop    rbx
-    0x21e8033: pop    r14
-    0x21e8035: ret
-    0x21e8036: add    rbx,0x38
-    0x21e803a: mov    rdi,rbx
-    0x21e803d: add    rsp,0x8
-    0x21e8041: pop    rbx
-    0x21e8042: pop    r14
-    0x21e8044: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21e8049: mov    rbx,rax
-    0x21e804c: mov    rdi,rsp
-    0x21e804f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21e8054: mov    rdi,rbx
-    0x21e8057: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21e8000);
+// Linux XP2 RVA 0x21e8000
+void Agenda::SetOperationList(const char* operationList) {
+    if (operationList) m_OperationList = operationList;
+    else m_OperationList.reset();
 }
 
 // XP2 pending 0x2220790
@@ -246,22 +164,14 @@ void Agenda::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231a990);
 }
 
-// XP2 pending 0x231a9c0
-const char * Agenda::GetTypeName() const {
-    /* XP2 assembly
-    0x231a9c0: add    rdi,0x20
-    0x231a9c4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231a9c0);
+// Linux XP2 RVA 0x231a9c0
+const char* Agenda::GetTypeName() const {
+    return m_AgendaType.c_str();
 }
 
-// XP2 pending 0x26ae8e0
-const char * Agenda::GetName() const {
-    /* XP2 assembly
-    0x26ae8e0: add    rdi,0x30
-    0x26ae8e4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x26ae8e0);
+// Linux XP2 RVA 0x26ae8e0
+const char* Agenda::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

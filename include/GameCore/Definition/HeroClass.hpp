@@ -37,33 +37,21 @@ public:
     // Linux XP2 RVA 0x2296ac0
     void SetUnitReference(const Unit* unitReference) { m_UnitReference = unitReference; }
 
-    // XP2 declaration 0x20e32e0
     const char * GetTypeName() const;
-    // XP2 declaration 0x21fe780
     void SetArtifactGreatWorkType(const char * artifactGreatWorkType);
-    // XP2 declaration 0x21fe800
     void SetCreationProjectType(const char * creationProjectType);
-    // XP2 declaration 0x21fe840
     void SetDescription(const char * description);
-    // XP2 declaration 0x21fe860
     void SetDiscoveryMinEraType(const char * discoveryMinEraType);
-    // XP2 declaration 0x21fe8e0
     void SetEpicGreatWorkType(const char * epicGreatWorkType);
-    // XP2 declaration 0x21fe960
     void SetHeroClassType(const char * heroClassType);
-    // XP2 declaration 0x21fe9a0
     void SetName(const char * name);
-    // XP2 declaration 0x21fe9c0
     void SetUnitType(const char * unitType);
     HeroClass();
     virtual ~HeroClass();
     // XP2 declaration 0x231c9e0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x265a750
     const char * GetName() const;
-    // XP2 declaration 0x265b1e0
     const char * GetEpicGreatWorkType() const;
-    // XP2 declaration 0x265b290
     const char * GetArtifactGreatWorkType() const;
 
 private:

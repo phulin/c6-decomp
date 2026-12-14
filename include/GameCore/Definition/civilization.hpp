@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Civilization : public IProperties {
 public:
+    std::optional<std::string> m_Ethnicity{};
+
     std::int32_t m_DatabaseRowId{};
     CityNameReferenceCollection m_CityNameCollection{};
     ReligionReferenceCollection m_ReligionCollection{};
@@ -81,17 +86,11 @@ public:
     // Linux XP2 RVA 0x1fce710
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CivilizationTypeHash; }
 
-    // XP2 declaration 0x21ef930
     void SetAdjective(const char * adjective);
-    // XP2 declaration 0x21ef950
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x21ef990
     void SetDescription(const char * description);
-    // XP2 declaration 0x21ef9f0
     void SetEthnicity(const char * ethnicity);
-    // XP2 declaration 0x21efa50
     void SetName(const char * name);
-    // XP2 declaration 0x21efa70
     void SetStartingCivilizationLevelType(const char * startingCivilizationLevelType);
     // XP2 declaration 0x2229950
     static void Construct();

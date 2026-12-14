@@ -2,90 +2,21 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2204e80
-void ObsoletePolicy::SetObsoletePolicy(const char * obsoletePolicy) {
-    /* XP2 assembly
-    0x2204e80: push   r14
-    0x2204e82: push   rbx
-    0x2204e83: push   rax
-    0x2204e84: mov    rbx,rdi
-    0x2204e87: test   rsi,rsi
-    0x2204e8a: je     2204eb6
-    0x2204e8c: mov    r14,rsp
-    0x2204e8f: mov    rdi,r14
-    0x2204e92: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2204e97: add    rbx,0x20
-    0x2204e9b: mov    rdi,rbx
-    0x2204e9e: mov    rsi,r14
-    0x2204ea1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2204ea6: mov    rdi,rsp
-    0x2204ea9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2204eae: add    rsp,0x8
-    0x2204eb2: pop    rbx
-    0x2204eb3: pop    r14
-    0x2204eb5: ret
-    0x2204eb6: add    rbx,0x20
-    0x2204eba: mov    rdi,rbx
-    0x2204ebd: add    rsp,0x8
-    0x2204ec1: pop    rbx
-    0x2204ec2: pop    r14
-    0x2204ec4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2204ec9: mov    rbx,rax
-    0x2204ecc: mov    rdi,rsp
-    0x2204ecf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2204ed4: mov    rdi,rbx
-    0x2204ed7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2204e80);
+// Linux XP2 RVA 0x2204e80
+void ObsoletePolicy::SetObsoletePolicy(const char* obsoletePolicy) {
+    if (obsoletePolicy) m_ObsoletePolicy = obsoletePolicy;
+    else m_ObsoletePolicy.reset();
 }
 
-// XP2 pending 0x2204ee0
-void ObsoletePolicy::SetPolicyType(const char * policyType) {
-    /* XP2 assembly
-    0x2204ee0: add    rdi,0x18
-    0x2204ee4: test   rsi,rsi
-    0x2204ee7: je     2204eee
-    0x2204ee9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2204eee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2204ee0);
+// Linux XP2 RVA 0x2204ee0
+void ObsoletePolicy::SetPolicyType(const char* policyType) {
+    m_PolicyType = policyType ? policyType : "";
 }
 
-// XP2 pending 0x2204f00
-void ObsoletePolicy::SetRequiresAvailableGreatPersonClass(const char * requiresAvailableGreatPersonClass) {
-    /* XP2 assembly
-    0x2204f00: push   r14
-    0x2204f02: push   rbx
-    0x2204f03: push   rax
-    0x2204f04: mov    rbx,rdi
-    0x2204f07: test   rsi,rsi
-    0x2204f0a: je     2204f36
-    0x2204f0c: mov    r14,rsp
-    0x2204f0f: mov    rdi,r14
-    0x2204f12: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2204f17: add    rbx,0x30
-    0x2204f1b: mov    rdi,rbx
-    0x2204f1e: mov    rsi,r14
-    0x2204f21: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2204f26: mov    rdi,rsp
-    0x2204f29: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2204f2e: add    rsp,0x8
-    0x2204f32: pop    rbx
-    0x2204f33: pop    r14
-    0x2204f35: ret
-    0x2204f36: add    rbx,0x30
-    0x2204f3a: mov    rdi,rbx
-    0x2204f3d: add    rsp,0x8
-    0x2204f41: pop    rbx
-    0x2204f42: pop    r14
-    0x2204f44: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2204f49: mov    rbx,rax
-    0x2204f4c: mov    rdi,rsp
-    0x2204f4f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2204f54: mov    rdi,rbx
-    0x2204f57: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2204f00);
+// Linux XP2 RVA 0x2204f00
+void ObsoletePolicy::SetRequiresAvailableGreatPersonClass(const char* requiresAvailableGreatPersonClass) {
+    if (requiresAvailableGreatPersonClass) m_RequiresAvailableGreatPersonClass = requiresAvailableGreatPersonClass;
+    else m_RequiresAvailableGreatPersonClass.reset();
 }
 
 // XP2 pending 0x2241210

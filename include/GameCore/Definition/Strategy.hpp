@@ -42,17 +42,13 @@ public:
     // Linux XP2 RVA 0x2321da0
     void SetYieldCollection(Strategy_YieldPriorityReferenceCollection&& yieldCollection) { m_YieldCollection = std::move(yieldCollection); }
 
-    // XP2 declaration 0x21ddea0
     const char * GetStrategyType() const;
-    // XP2 declaration 0x2218bc0
     void SetStrategyType(const char * strategyType);
-    // XP2 declaration 0x2218c00
     void SetVictoryType(const char * victoryType);
     Strategy();
     virtual ~Strategy();
     // XP2 declaration 0x231e710
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231e740
     const char * GetTypeName() const;
 
 private:

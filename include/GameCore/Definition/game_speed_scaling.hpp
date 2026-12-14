@@ -5,9 +5,16 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GameSpeed_Scaling : public IProperties {
 public:
+    std::string m_GameSpeedScalingType{};
+    std::string m_GameSpeedType{};
+    std::string m_ScalingType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::uint32_t m_GameSpeedScalingTypeHash{};
@@ -38,11 +45,8 @@ public:
     // Linux XP2 RVA 0x2be59c0
     [[nodiscard]] std::uint32_t GetScalingTypeHash() const { return m_ScalingTypeHash; }
 
-    // XP2 declaration 0x21f9e20
     void SetGameSpeedScalingType(const char * gameSpeedScalingType);
-    // XP2 declaration 0x21f9e60
     void SetGameSpeedType(const char * gameSpeedType);
-    // XP2 declaration 0x21f9e80
     void SetScalingType(const char * scalingType);
     // XP2 declaration 0x2235450
     static void Construct();
@@ -51,7 +55,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231c150
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c180
     const char * GetTypeName() const;
 };
 }

@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2206700
-void ProjectPrereq::SetPrereqProjectType(const char * prereqProjectType) {
-    /* XP2 assembly
-    0x2206700: add    rdi,0x20
-    0x2206704: test   rsi,rsi
-    0x2206707: je     220670e
-    0x2206709: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220670e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2206700);
+// Linux XP2 RVA 0x2206700
+void ProjectPrereq::SetPrereqProjectType(const char* prereqProjectType) {
+    m_PrereqProjectType = prereqProjectType ? prereqProjectType : "";
 }
 
-// XP2 pending 0x2206720
-void ProjectPrereq::SetProjectType(const char * projectType) {
-    /* XP2 assembly
-    0x2206720: add    rdi,0x28
-    0x2206724: test   rsi,rsi
-    0x2206727: je     220672e
-    0x2206729: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220672e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2206720);
+// Linux XP2 RVA 0x2206720
+void ProjectPrereq::SetProjectType(const char* projectType) {
+    m_ProjectType = projectType ? projectType : "";
 }
 
 // XP2 pending 0x2242d60

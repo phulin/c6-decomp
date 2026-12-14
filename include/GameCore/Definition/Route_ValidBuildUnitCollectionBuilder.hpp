@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class Route_ValidBuildUnitCollectionBuilder {
 public:
-    // XP2 declaration 0x2216c40
     static GameCore::Definition::Route_ValidBuildUnit * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

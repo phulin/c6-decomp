@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class NamedRiver : public IProperties {
 public:
+    std::string m_NamedRiverType{};
+
     std::int32_t m_DatabaseRowId{};
 
     // Linux XP2 RVA 0x229a360
@@ -35,9 +40,7 @@ public:
     // Linux XP2 RVA 0x22ec040
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_NamedRiverTypeHash; }
 
-    // XP2 declaration 0x2204080
     void SetName(const char * name);
-    // XP2 declaration 0x22040a0
     void SetNamedRiverType(const char * namedRiverType);
     // XP2 declaration 0x2240650
     static void Construct();
@@ -46,7 +49,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231d230
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d260
     const char * GetTypeName() const;
 };
 }

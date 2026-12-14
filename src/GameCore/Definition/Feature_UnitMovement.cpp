@@ -1,32 +1,12 @@
 #include "GameCore/Definition/Feature_UnitMovement.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f9570
-void Feature_UnitMovement::SetFeatureType(const char * featureType) {
-    /* XP2 assembly
-    0x21f9570: push   r14
-    0x21f9572: push   rbx
-    0x21f9573: push   rax
-    0x21f9574: mov    rbx,rsi
-    0x21f9577: mov    r14,rdi
-    0x21f957a: lea    rdi,[r14+0x20]
-    0x21f957e: test   rbx,rbx
-    0x21f9581: je     21f9595
-    0x21f9583: mov    rsi,rbx
-    0x21f9586: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f958b: mov    rdi,rbx
-    0x21f958e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f9593: jmp    21f959c
-    0x21f9595: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f959a: xor    eax,eax
-    0x21f959c: mov    DWORD PTR [r14+0x18],eax
-    0x21f95a0: add    rsp,0x8
-    0x21f95a4: pop    rbx
-    0x21f95a5: pop    r14
-    0x21f95a7: ret
-    */
-    xp2::unimplemented(0x21f9570);
+// Linux XP2 RVA 0x21f9570
+void Feature_UnitMovement::SetFeatureType(const char* featureType) {
+    m_FeatureType = featureType ? featureType : "";
+    m_FeatureTypeHash = featureType ? c6::initialization::MakeHash(featureType) : 0;
 }
 
 // Linux XP2 RVA 0x2234dc0
@@ -56,13 +36,9 @@ void Feature_UnitMovement::ResolveProperties(Database::IDatabaseQuery1 * pQuery)
     xp2::unimplemented(0x231bfd0);
 }
 
-// XP2 pending 0x231c000
-const char * Feature_UnitMovement::GetTypeName() const {
-    /* XP2 assembly
-    0x231c000: add    rdi,0x20
-    0x231c004: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231c000);
+// Linux XP2 RVA 0x231c000
+const char* Feature_UnitMovement::GetTypeName() const {
+    return m_FeatureType.c_str();
 }
 
 } // namespace GameCore::Definition

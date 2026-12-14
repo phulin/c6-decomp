@@ -1,32 +1,12 @@
 #include "GameCore/Definition/district_xp2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f5be0
-void District_XP2::SetDistrictType(const char * districtType) {
-    /* XP2 assembly
-    0x21f5be0: push   r14
-    0x21f5be2: push   rbx
-    0x21f5be3: push   rax
-    0x21f5be4: mov    rbx,rsi
-    0x21f5be7: mov    r14,rdi
-    0x21f5bea: lea    rdi,[r14+0x20]
-    0x21f5bee: test   rbx,rbx
-    0x21f5bf1: je     21f5c05
-    0x21f5bf3: mov    rsi,rbx
-    0x21f5bf6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f5bfb: mov    rdi,rbx
-    0x21f5bfe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f5c03: jmp    21f5c0c
-    0x21f5c05: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f5c0a: xor    eax,eax
-    0x21f5c0c: mov    DWORD PTR [r14+0x18],eax
-    0x21f5c10: add    rsp,0x8
-    0x21f5c14: pop    rbx
-    0x21f5c15: pop    r14
-    0x21f5c17: ret
-    */
-    ::xp2::unimplemented(0x21f5be0);
+// Linux XP2 RVA 0x21f5be0
+void District_XP2::SetDistrictType(const char* districtType) {
+    m_DistrictType = districtType ? districtType : "";
+    m_DistrictTypeHash = districtType ? c6::initialization::MakeHash(districtType) : 0;
 }
 
 // XP2 pending 0x2230e30
@@ -101,13 +81,9 @@ void District_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231bb00);
 }
 
-// XP2 pending 0x231bb30
-const char * District_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231bb30: add    rdi,0x20
-    0x231bb34: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231bb30);
+// Linux XP2 RVA 0x231bb30
+const char* District_XP2::GetTypeName() const {
+    return m_DistrictType.c_str();
 }
 
 } // namespace GameCore::Definition

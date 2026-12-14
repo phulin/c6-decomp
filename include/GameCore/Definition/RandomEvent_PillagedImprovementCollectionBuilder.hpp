@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class RandomEvent_PillagedImprovementCollectionBuilder {
 public:
-    // XP2 declaration 0x2209a80
     static GameCore::Definition::RandomEvent_PillagedImprovement * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

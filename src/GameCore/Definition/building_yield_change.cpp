@@ -1,44 +1,17 @@
 #include "GameCore/Definition/building_yield_change.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ee650
-void Building_YieldChange::SetBuildingType(const char * buildingType) {
-    /* XP2 assembly
-    0x21ee650: push   r14
-    0x21ee652: push   rbx
-    0x21ee653: push   rax
-    0x21ee654: mov    rbx,rsi
-    0x21ee657: mov    r14,rdi
-    0x21ee65a: lea    rdi,[r14+0x20]
-    0x21ee65e: test   rbx,rbx
-    0x21ee661: je     21ee675
-    0x21ee663: mov    rsi,rbx
-    0x21ee666: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ee66b: mov    rdi,rbx
-    0x21ee66e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ee673: jmp    21ee67c
-    0x21ee675: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ee67a: xor    eax,eax
-    0x21ee67c: mov    DWORD PTR [r14+0x18],eax
-    0x21ee680: add    rsp,0x8
-    0x21ee684: pop    rbx
-    0x21ee685: pop    r14
-    0x21ee687: ret
-    */
-    ::xp2::unimplemented(0x21ee650);
+// Linux XP2 RVA 0x21ee650
+void Building_YieldChange::SetBuildingType(const char* buildingType) {
+    m_BuildingType = buildingType ? buildingType : "";
+    m_BuildingTypeHash = buildingType ? c6::initialization::MakeHash(buildingType) : 0;
 }
 
-// XP2 pending 0x21ee690
-void Building_YieldChange::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x21ee690: add    rdi,0x28
-    0x21ee694: test   rsi,rsi
-    0x21ee697: je     21ee69e
-    0x21ee699: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ee69e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ee690);
+// Linux XP2 RVA 0x21ee690
+void Building_YieldChange::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
 }
 
 // XP2 pending 0x2227ca0

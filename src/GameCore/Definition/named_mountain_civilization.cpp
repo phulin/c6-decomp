@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2203d20
-void NamedMountainCivilization::SetCivilizationType(const char * civilizationType) {
-    /* XP2 assembly
-    0x2203d20: add    rdi,0x18
-    0x2203d24: test   rsi,rsi
-    0x2203d27: je     2203d2e
-    0x2203d29: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2203d2e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2203d20);
+// Linux XP2 RVA 0x2203d20
+void NamedMountainCivilization::SetCivilizationType(const char* civilizationType) {
+    m_CivilizationType = civilizationType ? civilizationType : "";
 }
 
-// XP2 pending 0x2203d40
-void NamedMountainCivilization::SetNamedMountainType(const char * namedMountainType) {
-    /* XP2 assembly
-    0x2203d40: add    rdi,0x20
-    0x2203d44: test   rsi,rsi
-    0x2203d47: je     2203d4e
-    0x2203d49: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2203d4e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2203d40);
+// Linux XP2 RVA 0x2203d40
+void NamedMountainCivilization::SetNamedMountainType(const char* namedMountainType) {
+    m_NamedMountainType = namedMountainType ? namedMountainType : "";
 }
 
 // XP2 pending 0x22401c0

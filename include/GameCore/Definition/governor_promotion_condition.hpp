@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GovernorPromotionCondition : public IProperties {
 public:
+    std::optional<std::string> m_EarliestGameEra{};
+    std::string m_GovernorPromotionType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     bool m_HiddenWithoutPrereqs{};
@@ -35,9 +41,7 @@ public:
     // Linux XP2 RVA 0x2b0d940
     [[nodiscard]] std::uint32_t GetGovernorPromotionTypeHash() const { return m_GovernorPromotionTypeHash; }
 
-    // XP2 declaration 0x21fbb20
     void SetEarliestGameEra(const char * earliestGameEra);
-    // XP2 declaration 0x21fbb80
     void SetGovernorPromotionType(const char * governorPromotionType);
     // XP2 declaration 0x2237000
     static void Construct();
@@ -46,7 +50,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231c610
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c640
     const char * GetTypeName() const;
 };
 }

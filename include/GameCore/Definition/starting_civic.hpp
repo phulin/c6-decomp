@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class StartingCivic : public IProperties {
 public:
+    std::string m_Civic{};
+    std::string m_Era{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Era* m_EraReference{};
@@ -28,9 +34,7 @@ public:
     // Linux XP2 RVA 0x2b2c4f0
     [[nodiscard]] const Civic* GetCivicReference() const { return m_CivicReference; }
 
-    // XP2 declaration 0x22189a0
     void SetCivic(const char * civic);
-    // XP2 declaration 0x22189c0
     void SetEra(const char * era);
     // XP2 declaration 0x226fa70
     static void Construct();

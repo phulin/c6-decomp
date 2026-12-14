@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2218aa0
-void StartingGovernment::SetEra(const char * era) {
-    /* XP2 assembly
-    0x2218aa0: add    rdi,0x18
-    0x2218aa4: test   rsi,rsi
-    0x2218aa7: je     2218aae
-    0x2218aa9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2218aae: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2218aa0);
+// Linux XP2 RVA 0x2218aa0
+void StartingGovernment::SetEra(const char* era) {
+    m_Era = era ? era : "";
 }
 
-// XP2 pending 0x2218ac0
-void StartingGovernment::SetGovernment(const char * government) {
-    /* XP2 assembly
-    0x2218ac0: add    rdi,0x20
-    0x2218ac4: test   rsi,rsi
-    0x2218ac7: je     2218ace
-    0x2218ac9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2218ace: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2218ac0);
+// Linux XP2 RVA 0x2218ac0
+void StartingGovernment::SetGovernment(const char* government) {
+    m_Government = government ? government : "";
 }
 
 // XP2 pending 0x226fce0

@@ -1,32 +1,12 @@
 #include "GameCore/Definition/great_work_slot_type.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fdc40
-void GreatWorkSlotType::SetGreatWorkSlotType(const char * greatWorkSlotType) {
-    /* XP2 assembly
-    0x21fdc40: push   r14
-    0x21fdc42: push   rbx
-    0x21fdc43: push   rax
-    0x21fdc44: mov    rbx,rsi
-    0x21fdc47: mov    r14,rdi
-    0x21fdc4a: lea    rdi,[r14+0x20]
-    0x21fdc4e: test   rbx,rbx
-    0x21fdc51: je     21fdc65
-    0x21fdc53: mov    rsi,rbx
-    0x21fdc56: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fdc5b: mov    rdi,rbx
-    0x21fdc5e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fdc63: jmp    21fdc6c
-    0x21fdc65: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fdc6a: xor    eax,eax
-    0x21fdc6c: mov    DWORD PTR [r14+0x18],eax
-    0x21fdc70: add    rsp,0x8
-    0x21fdc74: pop    rbx
-    0x21fdc75: pop    r14
-    0x21fdc77: ret
-    */
-    ::xp2::unimplemented(0x21fdc40);
+// Linux XP2 RVA 0x21fdc40
+void GreatWorkSlotType::SetGreatWorkSlotType(const char* greatWorkSlotType) {
+    m_GreatWorkSlotType = greatWorkSlotType ? greatWorkSlotType : "";
+    m_GreatWorkSlotTypeHash = greatWorkSlotType ? c6::initialization::MakeHash(greatWorkSlotType) : 0;
 }
 
 // XP2 pending 0x2239280
@@ -101,13 +81,9 @@ void GreatWorkSlotType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c8e0);
 }
 
-// XP2 pending 0x231c910
-const char * GreatWorkSlotType::GetTypeName() const {
-    /* XP2 assembly
-    0x231c910: add    rdi,0x20
-    0x231c914: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c910);
+// Linux XP2 RVA 0x231c910
+const char* GreatWorkSlotType::GetTypeName() const {
+    return m_GreatWorkSlotType.c_str();
 }
 
 } // namespace GameCore::Definition

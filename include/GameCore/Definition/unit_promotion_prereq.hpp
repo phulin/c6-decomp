@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class UnitPromotionPrereq : public IProperties {
 public:
+    std::string m_PrereqUnitPromotion{};
+    std::string m_UnitPromotion{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const UnitPromotion* m_UnitPromotionReference{};
@@ -28,9 +34,7 @@ public:
     // Linux XP2 RVA 0x2c190e0
     [[nodiscard]] const UnitPromotion* GetPrereqUnitPromotionReference() const { return m_PrereqUnitPromotionReference; }
 
-    // XP2 declaration 0x221dd70
     void SetPrereqUnitPromotion(const char * prereqUnitPromotion);
-    // XP2 declaration 0x221dd90
     void SetUnitPromotion(const char * unitPromotion);
     // XP2 declaration 0x22767c0
     static void Construct();

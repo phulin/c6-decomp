@@ -1,32 +1,12 @@
 #include "GameCore/Definition/unit_operation_xp2.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221d820
-void UnitOperation_XP2::SetOperationType(const char * operationType) {
-    /* XP2 assembly
-    0x221d820: push   r14
-    0x221d822: push   rbx
-    0x221d823: push   rax
-    0x221d824: mov    rbx,rsi
-    0x221d827: mov    r14,rdi
-    0x221d82a: lea    rdi,[r14+0x20]
-    0x221d82e: test   rbx,rbx
-    0x221d831: je     221d845
-    0x221d833: mov    rsi,rbx
-    0x221d836: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221d83b: mov    rdi,rbx
-    0x221d83e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221d843: jmp    221d84c
-    0x221d845: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221d84a: xor    eax,eax
-    0x221d84c: mov    DWORD PTR [r14+0x18],eax
-    0x221d850: add    rsp,0x8
-    0x221d854: pop    rbx
-    0x221d855: pop    r14
-    0x221d857: ret
-    */
-    ::xp2::unimplemented(0x221d820);
+// Linux XP2 RVA 0x221d820
+void UnitOperation_XP2::SetOperationType(const char* operationType) {
+    m_OperationType = operationType ? operationType : "";
+    m_OperationTypeHash = operationType ? c6::initialization::MakeHash(operationType) : 0;
 }
 
 // XP2 pending 0x2276150
@@ -101,13 +81,9 @@ void UnitOperation_XP2::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231f060);
 }
 
-// XP2 pending 0x231f090
-const char * UnitOperation_XP2::GetTypeName() const {
-    /* XP2 assembly
-    0x231f090: add    rdi,0x20
-    0x231f094: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231f090);
+// Linux XP2 RVA 0x231f090
+const char* UnitOperation_XP2::GetTypeName() const {
+    return m_OperationType.c_str();
 }
 
 } // namespace GameCore::Definition

@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class AgendaPreferredLeader : public IProperties {
 public:
+    std::string m_AgendaType{};
+    std::string m_LeaderType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Leader* m_LeaderReference{};
@@ -35,9 +41,7 @@ public:
     // Linux XP2 RVA 0x29fbcb0
     [[nodiscard]] std::int32_t GetPercentageChance() const { return m_PercentageChance; }
 
-    // XP2 declaration 0x21e81e0
     void SetAgendaType(const char * agendaType);
-    // XP2 declaration 0x21e8200
     void SetLeaderType(const char * leaderType);
     // XP2 declaration 0x2220d20
     static void Construct();

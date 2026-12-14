@@ -2,16 +2,9 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2205c70
-void PrevailingWind::SetDirectionType(const char * directionType) {
-    /* XP2 assembly
-    0x2205c70: add    rdi,0x28
-    0x2205c74: test   rsi,rsi
-    0x2205c77: je     2205c7e
-    0x2205c79: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2205c7e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2205c70);
+// Linux XP2 RVA 0x2205c70
+void PrevailingWind::SetDirectionType(const char* directionType) {
+    m_DirectionType = directionType ? directionType : "";
 }
 
 // XP2 pending 0x2241f40

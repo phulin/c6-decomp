@@ -1,44 +1,17 @@
 #include "GameCore/Definition/government_slot_count.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fb180
-void Government_SlotCount::SetGovernmentSlotType(const char * governmentSlotType) {
-    /* XP2 assembly
-    0x21fb180: add    rdi,0x20
-    0x21fb184: test   rsi,rsi
-    0x21fb187: je     21fb18e
-    0x21fb189: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb18e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fb180);
+// Linux XP2 RVA 0x21fb180
+void Government_SlotCount::SetGovernmentSlotType(const char* governmentSlotType) {
+    m_GovernmentSlotType = governmentSlotType ? governmentSlotType : "";
 }
 
-// XP2 pending 0x21fb1a0
-void Government_SlotCount::SetGovernmentType(const char * governmentType) {
-    /* XP2 assembly
-    0x21fb1a0: push   r14
-    0x21fb1a2: push   rbx
-    0x21fb1a3: push   rax
-    0x21fb1a4: mov    rbx,rsi
-    0x21fb1a7: mov    r14,rdi
-    0x21fb1aa: lea    rdi,[r14+0x28]
-    0x21fb1ae: test   rbx,rbx
-    0x21fb1b1: je     21fb1c5
-    0x21fb1b3: mov    rsi,rbx
-    0x21fb1b6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fb1bb: mov    rdi,rbx
-    0x21fb1be: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fb1c3: jmp    21fb1cc
-    0x21fb1c5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fb1ca: xor    eax,eax
-    0x21fb1cc: mov    DWORD PTR [r14+0x18],eax
-    0x21fb1d0: add    rsp,0x8
-    0x21fb1d4: pop    rbx
-    0x21fb1d5: pop    r14
-    0x21fb1d7: ret
-    */
-    ::xp2::unimplemented(0x21fb1a0);
+// Linux XP2 RVA 0x21fb1a0
+void Government_SlotCount::SetGovernmentType(const char* governmentType) {
+    m_GovernmentType = governmentType ? governmentType : "";
+    m_GovernmentTypeHash = governmentType ? c6::initialization::MakeHash(governmentType) : 0;
 }
 
 // XP2 pending 0x2236570

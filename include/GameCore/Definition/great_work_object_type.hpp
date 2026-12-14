@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GreatWorkObjectType : public IProperties {
 public:
+    std::string m_PseudoYieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::int32_t m_Value{};
     const PseudoYield* m_PseudoYieldReference{};
@@ -53,13 +58,9 @@ public:
     // Linux XP2 RVA 0x203be90
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_GreatWorkObjectTypeHash; }
 
-    // XP2 declaration 0x21fda60
     void SetGreatWorkObjectType(const char * greatWorkObjectType);
-    // XP2 declaration 0x21fdaa0
     void SetIconString(const char * iconString);
-    // XP2 declaration 0x21fdac0
     void SetName(const char * name);
-    // XP2 declaration 0x21fdae0
     void SetPseudoYieldType(const char * pseudoYieldType);
     // XP2 declaration 0x2238f90
     static void Construct();

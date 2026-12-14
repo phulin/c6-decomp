@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class BuildingReplaceCollectionBuilder {
 public:
-    // XP2 declaration 0x21ed980
     static GameCore::Definition::BuildingReplace * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

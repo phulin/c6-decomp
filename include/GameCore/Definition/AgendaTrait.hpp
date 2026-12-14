@@ -14,9 +14,7 @@ public:
     // Linux XP2 RVA 0x22a8150
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x21e8410
     void SetAgendaType(const char * agendaType);
-    // XP2 declaration 0x21e8430
     void SetTraitType(const char * traitType);
     AgendaTrait();
     virtual ~AgendaTrait();

@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class District_GreatPersonPoint : public IProperties {
 public:
+    std::string m_DistrictType{};
+    std::string m_GreatPersonClassType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -37,9 +43,7 @@ public:
     // Linux XP2 RVA 0x21d5960
     [[nodiscard]] std::int32_t GetPointsPerTurn() const { return m_PointsPerTurn; }
 
-    // XP2 declaration 0x21f5930
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x21f5950
     void SetGreatPersonClassType(const char * greatPersonClassType);
     // XP2 declaration 0x2230910
     static void Construct();

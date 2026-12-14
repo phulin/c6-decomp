@@ -2,16 +2,9 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f9fd0
-void GameSpeed_Turn::SetGameSpeedType(const char * gameSpeedType) {
-    /* XP2 assembly
-    0x21f9fd0: add    rdi,0x20
-    0x21f9fd4: test   rsi,rsi
-    0x21f9fd7: je     21f9fde
-    0x21f9fd9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f9fde: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f9fd0);
+// Linux XP2 RVA 0x21f9fd0
+void GameSpeed_Turn::SetGameSpeedType(const char* gameSpeedType) {
+    m_GameSpeedType = gameSpeedType ? gameSpeedType : "";
 }
 
 // XP2 pending 0x2235630

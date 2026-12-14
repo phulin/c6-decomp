@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Improvement_Adjacency : public IProperties {
 public:
+    std::string m_ImprovementType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -28,9 +33,7 @@ public:
     // Linux XP2 RVA 0x21d5df0
     [[nodiscard]] const Adjacency_YieldChange* GetYieldChangeReference() const { return m_YieldChangeReference; }
 
-    // XP2 declaration 0x21ffc60
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x21ffc80
     void SetYieldChangeId(const char * yieldChangeId);
     // XP2 declaration 0x223b7b0
     static void Construct();

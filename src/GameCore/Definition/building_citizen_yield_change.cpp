@@ -1,59 +1,18 @@
 #include "GameCore/Definition/building_citizen_yield_change.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21edb80
-void Building_CitizenYieldChange::SetBuildingType(const char * buildingType) {
-    /* XP2 assembly
-    0x21edb80: push   r14
-    0x21edb82: push   rbx
-    0x21edb83: push   rax
-    0x21edb84: mov    rbx,rsi
-    0x21edb87: mov    r14,rdi
-    0x21edb8a: lea    rdi,[r14+0x28]
-    0x21edb8e: test   rbx,rbx
-    0x21edb91: je     21edba5
-    0x21edb93: mov    rsi,rbx
-    0x21edb96: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21edb9b: mov    rdi,rbx
-    0x21edb9e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21edba3: jmp    21edbac
-    0x21edba5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21edbaa: xor    eax,eax
-    0x21edbac: mov    DWORD PTR [r14+0x18],eax
-    0x21edbb0: add    rsp,0x8
-    0x21edbb4: pop    rbx
-    0x21edbb5: pop    r14
-    0x21edbb7: ret
-    */
-    ::xp2::unimplemented(0x21edb80);
+// Linux XP2 RVA 0x21edb80
+void Building_CitizenYieldChange::SetBuildingType(const char* buildingType) {
+    m_BuildingType = buildingType ? buildingType : "";
+    m_BuildingTypeHash = buildingType ? c6::initialization::MakeHash(buildingType) : 0;
 }
 
-// XP2 pending 0x21edbc0
-void Building_CitizenYieldChange::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x21edbc0: push   r14
-    0x21edbc2: push   rbx
-    0x21edbc3: push   rax
-    0x21edbc4: mov    rbx,rsi
-    0x21edbc7: mov    r14,rdi
-    0x21edbca: lea    rdi,[r14+0x30]
-    0x21edbce: test   rbx,rbx
-    0x21edbd1: je     21edbe5
-    0x21edbd3: mov    rsi,rbx
-    0x21edbd6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21edbdb: mov    rdi,rbx
-    0x21edbde: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21edbe3: jmp    21edbec
-    0x21edbe5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21edbea: xor    eax,eax
-    0x21edbec: mov    DWORD PTR [r14+0x1c],eax
-    0x21edbf0: add    rsp,0x8
-    0x21edbf4: pop    rbx
-    0x21edbf5: pop    r14
-    0x21edbf7: ret
-    */
-    ::xp2::unimplemented(0x21edbc0);
+// Linux XP2 RVA 0x21edbc0
+void Building_CitizenYieldChange::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
+    m_YieldTypeHash = yieldType ? c6::initialization::MakeHash(yieldType) : 0;
 }
 
 // XP2 pending 0x2226f30

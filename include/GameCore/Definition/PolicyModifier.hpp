@@ -16,9 +16,7 @@ public:
     // Linux XP2 RVA 0x22f0b30
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x2205730
     void SetModifierId(const char * modifierId);
-    // XP2 declaration 0x2205750
     void SetPolicyType(const char * policyType);
     PolicyModifier();
     virtual ~PolicyModifier();

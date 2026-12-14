@@ -4,9 +4,17 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Project_MODE : public IProperties {
 public:
+    std::optional<std::string> m_PrereqImprovement{};
+    std::uint32_t m_PrereqImprovementHash{};
+    std::string m_ProjectType{};
+    std::optional<std::string> m_ResourceType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -23,11 +31,8 @@ public:
     // Linux XP2 RVA 0x22f2490
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ProjectTypeHash; }
 
-    // XP2 declaration 0x2206b60
     void SetPrereqImprovement(const char * prereqImprovement);
-    // XP2 declaration 0x2206be0
     void SetProjectType(const char * projectType);
-    // XP2 declaration 0x2206c20
     void SetResourceType(const char * resourceType);
     // XP2 declaration 0x2243500
     static void Construct();
@@ -36,7 +41,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231d5d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d600
     const char * GetTypeName() const;
 };
 }

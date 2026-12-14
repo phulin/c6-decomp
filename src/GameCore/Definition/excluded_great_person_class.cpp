@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f8510
-void ExcludedGreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
-    /* XP2 assembly
-    0x21f8510: add    rdi,0x18
-    0x21f8514: test   rsi,rsi
-    0x21f8517: je     21f851e
-    0x21f8519: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f851e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f8510);
+// Linux XP2 RVA 0x21f8510
+void ExcludedGreatPersonClass::SetGreatPersonClassType(const char* greatPersonClassType) {
+    m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
 }
 
-// XP2 pending 0x21f8530
-void ExcludedGreatPersonClass::SetTraitType(const char * traitType) {
-    /* XP2 assembly
-    0x21f8530: add    rdi,0x20
-    0x21f8534: test   rsi,rsi
-    0x21f8537: je     21f853e
-    0x21f8539: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f853e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f8530);
+// Linux XP2 RVA 0x21f8530
+void ExcludedGreatPersonClass::SetTraitType(const char* traitType) {
+    m_TraitType = traitType ? traitType : "";
 }
 
 // XP2 pending 0x2233290

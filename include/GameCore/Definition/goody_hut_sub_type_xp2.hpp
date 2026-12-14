@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class GoodyHutSubType_XP2 : public IProperties {
 public:
+    std::string m_SubTypeGoodyHut{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -33,7 +38,6 @@ public:
     // Linux XP2 RVA 0x22d09a0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_SubTypeGoodyHutHash; }
 
-    // XP2 declaration 0x21fa560
     void SetSubTypeGoodyHut(const char * subTypeGoodyHut);
     // XP2 declaration 0x2235ba0
     static void Construct();
@@ -42,7 +46,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231c260
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c290
     const char * GetTypeName() const;
 };
 }

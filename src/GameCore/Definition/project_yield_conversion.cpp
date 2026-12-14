@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2207400
-void Project_YieldConversion::SetProjectType(const char * projectType) {
-    /* XP2 assembly
-    0x2207400: add    rdi,0x20
-    0x2207404: test   rsi,rsi
-    0x2207407: je     220740e
-    0x2207409: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220740e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2207400);
+// Linux XP2 RVA 0x2207400
+void Project_YieldConversion::SetProjectType(const char* projectType) {
+    m_ProjectType = projectType ? projectType : "";
 }
 
-// XP2 pending 0x2207420
-void Project_YieldConversion::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x2207420: add    rdi,0x28
-    0x2207424: test   rsi,rsi
-    0x2207427: je     220742e
-    0x2207429: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220742e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2207420);
+// Linux XP2 RVA 0x2207420
+void Project_YieldConversion::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
 }
 
 // XP2 pending 0x2243df0

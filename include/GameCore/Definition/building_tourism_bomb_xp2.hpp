@@ -4,9 +4,14 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Building_TourismBomb_XP2 : public IProperties {
 public:
+    std::string m_BuildingType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Building* m_BuildingReference{};
@@ -30,7 +35,6 @@ public:
     // Linux XP2 RVA 0x22b2620
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_BuildingTypeHash; }
 
-    // XP2 declaration 0x21ee260
     void SetBuildingType(const char * buildingType);
     // XP2 declaration 0x2227820
     static void Construct();
@@ -39,7 +43,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231b040
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b070
     const char * GetTypeName() const;
 };
 }

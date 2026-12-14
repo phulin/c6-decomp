@@ -14,9 +14,7 @@ public:
     // Linux XP2 RVA 0x22da6b0
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x21fd960
     void SetGreatWorkType(const char * greatWorkType);
-    // XP2 declaration 0x21fd980
     void SetModifierID(const char * modifierID);
     GreatWorkModifier();
     virtual ~GreatWorkModifier();

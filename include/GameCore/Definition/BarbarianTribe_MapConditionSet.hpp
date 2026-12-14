@@ -28,17 +28,13 @@ public:
     // Linux XP2 RVA 0x2283cf0
     void SetTribeTypeReference(const BarbarianTribe* tribeTypeReference) { m_TribeTypeReference = tribeTypeReference; }
 
-    // XP2 declaration 0x21eab00
     void SetMapConditionSetType(const char * mapConditionSetType);
-    // XP2 declaration 0x21eab40
     void SetTest(const char * test);
-    // XP2 declaration 0x21eab80
     void SetTribeType(const char * tribeType);
     BarbarianTribe_MapConditionSet();
     virtual ~BarbarianTribe_MapConditionSet();
     // XP2 declaration 0x231ad80
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231adb0
     const char * GetTypeName() const;
 
 private:

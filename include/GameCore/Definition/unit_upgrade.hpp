@@ -5,9 +5,16 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class UnitUpgrade : public IProperties {
 public:
+    std::string m_Unit{};
+    std::uint32_t m_UnitHash{};
+    std::string m_UpgradeUnit{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Unit* m_UnitReference{};
@@ -30,9 +37,7 @@ public:
     // Linux XP2 RVA 0x285fa30
     [[nodiscard]] const Unit* GetUpgradeUnitReference() const { return m_UpgradeUnitReference; }
 
-    // XP2 declaration 0x221e250
     void SetUnit(const char * unit);
-    // XP2 declaration 0x221e290
     void SetUpgradeUnit(const char * upgradeUnit);
     // XP2 declaration 0x2276d40
     static void Construct();

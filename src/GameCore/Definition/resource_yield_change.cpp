@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2216720
-void Resource_YieldChange::SetResourceType(const char * resourceType) {
-    /* XP2 assembly
-    0x2216720: add    rdi,0x20
-    0x2216724: test   rsi,rsi
-    0x2216727: je     221672e
-    0x2216729: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221672e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2216720);
+// Linux XP2 RVA 0x2216720
+void Resource_YieldChange::SetResourceType(const char* resourceType) {
+    m_ResourceType = resourceType ? resourceType : "";
 }
 
-// XP2 pending 0x2216740
-void Resource_YieldChange::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x2216740: add    rdi,0x28
-    0x2216744: test   rsi,rsi
-    0x2216747: je     221674e
-    0x2216749: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221674e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2216740);
+// Linux XP2 RVA 0x2216740
+void Resource_YieldChange::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
 }
 
 // XP2 pending 0x226cf90

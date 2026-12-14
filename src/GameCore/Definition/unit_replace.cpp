@@ -1,44 +1,17 @@
 #include "GameCore/Definition/unit_replace.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221de70
-void UnitReplace::SetCivUniqueUnitType(const char * civUniqueUnitType) {
-    /* XP2 assembly
-    0x221de70: push   r14
-    0x221de72: push   rbx
-    0x221de73: push   rax
-    0x221de74: mov    rbx,rsi
-    0x221de77: mov    r14,rdi
-    0x221de7a: lea    rdi,[r14+0x20]
-    0x221de7e: test   rbx,rbx
-    0x221de81: je     221de95
-    0x221de83: mov    rsi,rbx
-    0x221de86: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221de8b: mov    rdi,rbx
-    0x221de8e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221de93: jmp    221de9c
-    0x221de95: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221de9a: xor    eax,eax
-    0x221de9c: mov    DWORD PTR [r14+0x18],eax
-    0x221dea0: add    rsp,0x8
-    0x221dea4: pop    rbx
-    0x221dea5: pop    r14
-    0x221dea7: ret
-    */
-    ::xp2::unimplemented(0x221de70);
+// Linux XP2 RVA 0x221de70
+void UnitReplace::SetCivUniqueUnitType(const char* civUniqueUnitType) {
+    m_CivUniqueUnitType = civUniqueUnitType ? civUniqueUnitType : "";
+    m_CivUniqueUnitTypeHash = civUniqueUnitType ? c6::initialization::MakeHash(civUniqueUnitType) : 0;
 }
 
-// XP2 pending 0x221deb0
-void UnitReplace::SetReplacesUnitType(const char * replacesUnitType) {
-    /* XP2 assembly
-    0x221deb0: add    rdi,0x28
-    0x221deb4: test   rsi,rsi
-    0x221deb7: je     221debe
-    0x221deb9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221debe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221deb0);
+// Linux XP2 RVA 0x221deb0
+void UnitReplace::SetReplacesUnitType(const char* replacesUnitType) {
+    m_ReplacesUnitType = replacesUnitType ? replacesUnitType : "";
 }
 
 // XP2 pending 0x2276a30
@@ -122,13 +95,9 @@ void UnitReplace::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231f1a0);
 }
 
-// XP2 pending 0x231f1d0
-const char * UnitReplace::GetTypeName() const {
-    /* XP2 assembly
-    0x231f1d0: add    rdi,0x20
-    0x231f1d4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231f1d0);
+// Linux XP2 RVA 0x231f1d0
+const char* UnitReplace::GetTypeName() const {
+    return m_CivUniqueUnitType.c_str();
 }
 
 } // namespace GameCore::Definition

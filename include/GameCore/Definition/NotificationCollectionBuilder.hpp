@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class NotificationCollectionBuilder {
 public:
-    // XP2 declaration 0x2204bb0
     static GameCore::Definition::Notification * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

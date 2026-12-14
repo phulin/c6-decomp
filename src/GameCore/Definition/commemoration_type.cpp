@@ -1,254 +1,48 @@
 #include "GameCore/Definition/commemoration_type.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f0590
-void CommemorationType::SetCategoryDescription(const char * categoryDescription) {
-    /* XP2 assembly
-    0x21f0590: push   r14
-    0x21f0592: push   rbx
-    0x21f0593: push   rax
-    0x21f0594: mov    rbx,rdi
-    0x21f0597: test   rsi,rsi
-    0x21f059a: je     21f05c6
-    0x21f059c: mov    r14,rsp
-    0x21f059f: mov    rdi,r14
-    0x21f05a2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f05a7: add    rbx,0x48
-    0x21f05ab: mov    rdi,rbx
-    0x21f05ae: mov    rsi,r14
-    0x21f05b1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f05b6: mov    rdi,rsp
-    0x21f05b9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f05be: add    rsp,0x8
-    0x21f05c2: pop    rbx
-    0x21f05c3: pop    r14
-    0x21f05c5: ret
-    0x21f05c6: add    rbx,0x48
-    0x21f05ca: mov    rdi,rbx
-    0x21f05cd: add    rsp,0x8
-    0x21f05d1: pop    rbx
-    0x21f05d2: pop    r14
-    0x21f05d4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f05d9: mov    rbx,rax
-    0x21f05dc: mov    rdi,rsp
-    0x21f05df: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f05e4: mov    rdi,rbx
-    0x21f05e7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f0590);
+// Linux XP2 RVA 0x21f0590
+void CommemorationType::SetCategoryDescription(const char* categoryDescription) {
+    if (categoryDescription) m_CategoryDescription = categoryDescription;
+    else m_CategoryDescription.reset();
 }
 
-// XP2 pending 0x21f05f0
-void CommemorationType::SetCommemorationType(const char * commemorationType) {
-    /* XP2 assembly
-    0x21f05f0: push   r14
-    0x21f05f2: push   rbx
-    0x21f05f3: push   rax
-    0x21f05f4: mov    rbx,rsi
-    0x21f05f7: mov    r14,rdi
-    0x21f05fa: lea    rdi,[r14+0x20]
-    0x21f05fe: test   rbx,rbx
-    0x21f0601: je     21f0615
-    0x21f0603: mov    rsi,rbx
-    0x21f0606: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f060b: mov    rdi,rbx
-    0x21f060e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f0613: jmp    21f061c
-    0x21f0615: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f061a: xor    eax,eax
-    0x21f061c: mov    DWORD PTR [r14+0x18],eax
-    0x21f0620: add    rsp,0x8
-    0x21f0624: pop    rbx
-    0x21f0625: pop    r14
-    0x21f0627: ret
-    */
-    ::xp2::unimplemented(0x21f05f0);
+// Linux XP2 RVA 0x21f05f0
+void CommemorationType::SetCommemorationType(const char* commemorationType) {
+    m_CommemorationType = commemorationType ? commemorationType : "";
+    m_CommemorationTypeHash = commemorationType ? c6::initialization::MakeHash(commemorationType) : 0;
 }
 
-// XP2 pending 0x21f0630
-void CommemorationType::SetDarkAgeBonusDescription(const char * darkAgeBonusDescription) {
-    /* XP2 assembly
-    0x21f0630: push   r14
-    0x21f0632: push   rbx
-    0x21f0633: push   rax
-    0x21f0634: mov    rbx,rdi
-    0x21f0637: test   rsi,rsi
-    0x21f063a: je     21f0666
-    0x21f063c: mov    r14,rsp
-    0x21f063f: mov    rdi,r14
-    0x21f0642: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f0647: add    rbx,0x58
-    0x21f064b: mov    rdi,rbx
-    0x21f064e: mov    rsi,r14
-    0x21f0651: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f0656: mov    rdi,rsp
-    0x21f0659: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f065e: add    rsp,0x8
-    0x21f0662: pop    rbx
-    0x21f0663: pop    r14
-    0x21f0665: ret
-    0x21f0666: add    rbx,0x58
-    0x21f066a: mov    rdi,rbx
-    0x21f066d: add    rsp,0x8
-    0x21f0671: pop    rbx
-    0x21f0672: pop    r14
-    0x21f0674: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f0679: mov    rbx,rax
-    0x21f067c: mov    rdi,rsp
-    0x21f067f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f0684: mov    rdi,rbx
-    0x21f0687: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f0630);
+// Linux XP2 RVA 0x21f0630
+void CommemorationType::SetDarkAgeBonusDescription(const char* darkAgeBonusDescription) {
+    if (darkAgeBonusDescription) m_DarkAgeBonusDescription = darkAgeBonusDescription;
+    else m_DarkAgeBonusDescription.reset();
 }
 
-// XP2 pending 0x21f0690
-void CommemorationType::SetGoldenAgeBonusDescription(const char * goldenAgeBonusDescription) {
-    /* XP2 assembly
-    0x21f0690: push   r14
-    0x21f0692: push   rbx
-    0x21f0693: push   rax
-    0x21f0694: mov    rbx,rdi
-    0x21f0697: test   rsi,rsi
-    0x21f069a: je     21f06c6
-    0x21f069c: mov    r14,rsp
-    0x21f069f: mov    rdi,r14
-    0x21f06a2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f06a7: add    rbx,0x68
-    0x21f06ab: mov    rdi,rbx
-    0x21f06ae: mov    rsi,r14
-    0x21f06b1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f06b6: mov    rdi,rsp
-    0x21f06b9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f06be: add    rsp,0x8
-    0x21f06c2: pop    rbx
-    0x21f06c3: pop    r14
-    0x21f06c5: ret
-    0x21f06c6: add    rbx,0x68
-    0x21f06ca: mov    rdi,rbx
-    0x21f06cd: add    rsp,0x8
-    0x21f06d1: pop    rbx
-    0x21f06d2: pop    r14
-    0x21f06d4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f06d9: mov    rbx,rax
-    0x21f06dc: mov    rdi,rsp
-    0x21f06df: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f06e4: mov    rdi,rbx
-    0x21f06e7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f0690);
+// Linux XP2 RVA 0x21f0690
+void CommemorationType::SetGoldenAgeBonusDescription(const char* goldenAgeBonusDescription) {
+    if (goldenAgeBonusDescription) m_GoldenAgeBonusDescription = goldenAgeBonusDescription;
+    else m_GoldenAgeBonusDescription.reset();
 }
 
-// XP2 pending 0x21f06f0
-void CommemorationType::SetMaximumGameEra(const char * maximumGameEra) {
-    /* XP2 assembly
-    0x21f06f0: push   r14
-    0x21f06f2: push   rbx
-    0x21f06f3: push   rax
-    0x21f06f4: mov    rbx,rdi
-    0x21f06f7: test   rsi,rsi
-    0x21f06fa: je     21f0726
-    0x21f06fc: mov    r14,rsp
-    0x21f06ff: mov    rdi,r14
-    0x21f0702: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f0707: add    rbx,0x28
-    0x21f070b: mov    rdi,rbx
-    0x21f070e: mov    rsi,r14
-    0x21f0711: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f0716: mov    rdi,rsp
-    0x21f0719: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f071e: add    rsp,0x8
-    0x21f0722: pop    rbx
-    0x21f0723: pop    r14
-    0x21f0725: ret
-    0x21f0726: add    rbx,0x28
-    0x21f072a: mov    rdi,rbx
-    0x21f072d: add    rsp,0x8
-    0x21f0731: pop    rbx
-    0x21f0732: pop    r14
-    0x21f0734: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f0739: mov    rbx,rax
-    0x21f073c: mov    rdi,rsp
-    0x21f073f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f0744: mov    rdi,rbx
-    0x21f0747: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f06f0);
+// Linux XP2 RVA 0x21f06f0
+void CommemorationType::SetMaximumGameEra(const char* maximumGameEra) {
+    if (maximumGameEra) m_MaximumGameEra = maximumGameEra;
+    else m_MaximumGameEra.reset();
 }
 
-// XP2 pending 0x21f0750
-void CommemorationType::SetMinimumGameEra(const char * minimumGameEra) {
-    /* XP2 assembly
-    0x21f0750: push   r14
-    0x21f0752: push   rbx
-    0x21f0753: push   rax
-    0x21f0754: mov    rbx,rdi
-    0x21f0757: test   rsi,rsi
-    0x21f075a: je     21f0786
-    0x21f075c: mov    r14,rsp
-    0x21f075f: mov    rdi,r14
-    0x21f0762: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f0767: add    rbx,0x38
-    0x21f076b: mov    rdi,rbx
-    0x21f076e: mov    rsi,r14
-    0x21f0771: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f0776: mov    rdi,rsp
-    0x21f0779: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f077e: add    rsp,0x8
-    0x21f0782: pop    rbx
-    0x21f0783: pop    r14
-    0x21f0785: ret
-    0x21f0786: add    rbx,0x38
-    0x21f078a: mov    rdi,rbx
-    0x21f078d: add    rsp,0x8
-    0x21f0791: pop    rbx
-    0x21f0792: pop    r14
-    0x21f0794: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f0799: mov    rbx,rax
-    0x21f079c: mov    rdi,rsp
-    0x21f079f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f07a4: mov    rdi,rbx
-    0x21f07a7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f0750);
+// Linux XP2 RVA 0x21f0750
+void CommemorationType::SetMinimumGameEra(const char* minimumGameEra) {
+    if (minimumGameEra) m_MinimumGameEra = minimumGameEra;
+    else m_MinimumGameEra.reset();
 }
 
-// XP2 pending 0x21f07b0
-void CommemorationType::SetNormalAgeBonusDescription(const char * normalAgeBonusDescription) {
-    /* XP2 assembly
-    0x21f07b0: push   r14
-    0x21f07b2: push   rbx
-    0x21f07b3: push   rax
-    0x21f07b4: mov    rbx,rdi
-    0x21f07b7: test   rsi,rsi
-    0x21f07ba: je     21f07e6
-    0x21f07bc: mov    r14,rsp
-    0x21f07bf: mov    rdi,r14
-    0x21f07c2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f07c7: add    rbx,0x78
-    0x21f07cb: mov    rdi,rbx
-    0x21f07ce: mov    rsi,r14
-    0x21f07d1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f07d6: mov    rdi,rsp
-    0x21f07d9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f07de: add    rsp,0x8
-    0x21f07e2: pop    rbx
-    0x21f07e3: pop    r14
-    0x21f07e5: ret
-    0x21f07e6: add    rbx,0x78
-    0x21f07ea: mov    rdi,rbx
-    0x21f07ed: add    rsp,0x8
-    0x21f07f1: pop    rbx
-    0x21f07f2: pop    r14
-    0x21f07f4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f07f9: mov    rbx,rax
-    0x21f07fc: mov    rdi,rsp
-    0x21f07ff: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f0804: mov    rdi,rbx
-    0x21f0807: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f07b0);
+// Linux XP2 RVA 0x21f07b0
+void CommemorationType::SetNormalAgeBonusDescription(const char* normalAgeBonusDescription) {
+    if (normalAgeBonusDescription) m_NormalAgeBonusDescription = normalAgeBonusDescription;
+    else m_NormalAgeBonusDescription.reset();
 }
 
 // XP2 pending 0x222a990
@@ -395,13 +189,9 @@ void CommemorationType::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231b4d0);
 }
 
-// XP2 pending 0x231b500
-const char * CommemorationType::GetTypeName() const {
-    /* XP2 assembly
-    0x231b500: add    rdi,0x20
-    0x231b504: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231b500);
+// Linux XP2 RVA 0x231b500
+const char* CommemorationType::GetTypeName() const {
+    return m_CommemorationType.c_str();
 }
 
 } // namespace GameCore::Definition

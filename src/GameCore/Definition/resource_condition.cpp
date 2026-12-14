@@ -1,32 +1,12 @@
 #include "GameCore/Definition/resource_condition.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2215980
-void Resource_Condition::SetResourceType(const char * resourceType) {
-    /* XP2 assembly
-    0x2215980: push   r14
-    0x2215982: push   rbx
-    0x2215983: push   rax
-    0x2215984: mov    rbx,rsi
-    0x2215987: mov    r14,rdi
-    0x221598a: lea    rdi,[r14+0x20]
-    0x221598e: test   rbx,rbx
-    0x2215991: je     22159a5
-    0x2215993: mov    rsi,rbx
-    0x2215996: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221599b: mov    rdi,rbx
-    0x221599e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22159a3: jmp    22159ac
-    0x22159a5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22159aa: xor    eax,eax
-    0x22159ac: mov    DWORD PTR [r14+0x18],eax
-    0x22159b0: add    rsp,0x8
-    0x22159b4: pop    rbx
-    0x22159b5: pop    r14
-    0x22159b7: ret
-    */
-    ::xp2::unimplemented(0x2215980);
+// Linux XP2 RVA 0x2215980
+void Resource_Condition::SetResourceType(const char* resourceType) {
+    m_ResourceType = resourceType ? resourceType : "";
+    m_ResourceTypeHash = resourceType ? c6::initialization::MakeHash(resourceType) : 0;
 }
 
 // XP2 pending 0x226c4b0
@@ -101,13 +81,9 @@ void Resource_Condition::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231ddd0);
 }
 
-// XP2 pending 0x231de00
-const char * Resource_Condition::GetTypeName() const {
-    /* XP2 assembly
-    0x231de00: add    rdi,0x20
-    0x231de04: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231de00);
+// Linux XP2 RVA 0x231de00
+const char* Resource_Condition::GetTypeName() const {
+    return m_ResourceType.c_str();
 }
 
 } // namespace GameCore::Definition

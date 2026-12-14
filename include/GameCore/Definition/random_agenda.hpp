@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class RandomAgenda : public IProperties {
 public:
+    std::string m_AgendaType{};
+
     std::int32_t m_DatabaseRowId{};
     LeaderReferenceCollection m_LeaderCollection{};
 
@@ -42,7 +47,6 @@ public:
     // Linux XP2 RVA 0x29fbb60
     [[nodiscard]] std::int32_t GetGameLimit() const { return m_GameLimit; }
 
-    // XP2 declaration 0x2207d80
     void SetAgendaType(const char * agendaType);
     // XP2 declaration 0x2244340
     static void Construct();
@@ -51,7 +55,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231d880
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d8b0
     const char * GetTypeName() const;
 };
 }

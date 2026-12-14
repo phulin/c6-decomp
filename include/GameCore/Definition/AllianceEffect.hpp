@@ -17,9 +17,7 @@ public:
     // Linux XP2 RVA 0x2221aa0
     void SetLevelRequirement(std::int32_t levelRequirement) { m_LevelRequirement = levelRequirement; }
 
-    // XP2 declaration 0x21e8fb0
     void SetAllianceType(const char * allianceType);
-    // XP2 declaration 0x21e9010
     void SetModifierID(const char * modifierID);
     AllianceEffect();
     virtual ~AllianceEffect();

@@ -1,59 +1,18 @@
 #include "GameCore/Definition/random_event_damage.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2208ca0
-void RandomEvent_Damage::SetDamageType(const char * damageType) {
-    /* XP2 assembly
-    0x2208ca0: push   r14
-    0x2208ca2: push   rbx
-    0x2208ca3: push   rax
-    0x2208ca4: mov    rbx,rsi
-    0x2208ca7: mov    r14,rdi
-    0x2208caa: lea    rdi,[r14+0x50]
-    0x2208cae: test   rbx,rbx
-    0x2208cb1: je     2208cc5
-    0x2208cb3: mov    rsi,rbx
-    0x2208cb6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2208cbb: mov    rdi,rbx
-    0x2208cbe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2208cc3: jmp    2208ccc
-    0x2208cc5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2208cca: xor    eax,eax
-    0x2208ccc: mov    DWORD PTR [r14+0x18],eax
-    0x2208cd0: add    rsp,0x8
-    0x2208cd4: pop    rbx
-    0x2208cd5: pop    r14
-    0x2208cd7: ret
-    */
-    ::xp2::unimplemented(0x2208ca0);
+// Linux XP2 RVA 0x2208ca0
+void RandomEvent_Damage::SetDamageType(const char* damageType) {
+    m_DamageType = damageType ? damageType : "";
+    m_DamageTypeHash = damageType ? c6::initialization::MakeHash(damageType) : 0;
 }
 
-// XP2 pending 0x2208ce0
-void RandomEvent_Damage::SetRandomEventType(const char * randomEventType) {
-    /* XP2 assembly
-    0x2208ce0: push   r14
-    0x2208ce2: push   rbx
-    0x2208ce3: push   rax
-    0x2208ce4: mov    rbx,rsi
-    0x2208ce7: mov    r14,rdi
-    0x2208cea: lea    rdi,[r14+0x58]
-    0x2208cee: test   rbx,rbx
-    0x2208cf1: je     2208d05
-    0x2208cf3: mov    rsi,rbx
-    0x2208cf6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2208cfb: mov    rdi,rbx
-    0x2208cfe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2208d03: jmp    2208d0c
-    0x2208d05: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2208d0a: xor    eax,eax
-    0x2208d0c: mov    DWORD PTR [r14+0x1c],eax
-    0x2208d10: add    rsp,0x8
-    0x2208d14: pop    rbx
-    0x2208d15: pop    r14
-    0x2208d17: ret
-    */
-    ::xp2::unimplemented(0x2208ce0);
+// Linux XP2 RVA 0x2208ce0
+void RandomEvent_Damage::SetRandomEventType(const char* randomEventType) {
+    m_RandomEventType = randomEventType ? randomEventType : "";
+    m_RandomEventTypeHash = randomEventType ? c6::initialization::MakeHash(randomEventType) : 0;
 }
 
 // XP2 pending 0x2245b00

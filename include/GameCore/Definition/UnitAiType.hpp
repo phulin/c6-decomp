@@ -29,13 +29,11 @@ public:
     // Linux XP2 RVA 0x2275670
     void SetTypeValue(const std::optional<std::int32_t>& typeValue) { m_TypeValue = typeValue; }
 
-    // XP2 declaration 0x221c640
     void SetAiType(const char * aiType);
     UnitAiType();
     virtual ~UnitAiType();
     // XP2 declaration 0x231ef20
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ef50
     const char * GetTypeName() const;
 
 private:

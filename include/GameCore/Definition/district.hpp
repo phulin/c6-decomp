@@ -5,11 +5,22 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class District : public IProperties {
     std::int32_t m_DatabaseRowId{};
 
 public:
+    std::optional<std::string> m_AdvisorType{};
+    std::string m_CostProgressionModel{};
+    std::optional<std::string> m_Description{};
+    std::string m_Name{};
+    std::string m_PlunderType{};
+    std::optional<std::string> m_PrereqCivic{};
+    std::optional<std::string> m_TraitType{};
+
     std::int32_t m_Appeal{};
     std::int32_t m_TravelTime{};
     bool m_CanAttack{};
@@ -281,25 +292,15 @@ public:
 
 public:
     int32_t GetDatabaseRowId() const;
-    // XP2 declaration 0x21f4860
     void SetAdvisorType(const char * advisorType);
-    // XP2 declaration 0x21f48d0
     void SetCostProgressionModel(const char * costProgressionModel);
-    // XP2 declaration 0x21f4910
     void SetDescription(const char * description);
-    // XP2 declaration 0x21f4980
     void SetDistrictType(const char * districtType);
-    // XP2 declaration 0x21f49c0
     void SetMilitaryDomain(const char * militaryDomain);
-    // XP2 declaration 0x21f4a00
     void SetName(const char * name);
-    // XP2 declaration 0x21f4a20
     void SetPlunderType(const char * plunderType);
-    // XP2 declaration 0x21f4a60
     void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x21f4ad0
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x21f4b40
     void SetTraitType(const char * traitType);
     // XP2 declaration 0x222e470
     static void Construct();
@@ -310,9 +311,7 @@ public:
     void SetAdjacencyYieldChanges(GameCore::Definition::District_AdjacencyReferenceCollection && adjacencyYieldChanges);
     // XP2 declaration 0x231ba30
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x284bfb0
     const char * GetName() const;
-    // XP2 declaration 0x2a81250
     const char * GetPrereqCivic() const;
 };
 }

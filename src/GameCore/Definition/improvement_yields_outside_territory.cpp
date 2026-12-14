@@ -1,32 +1,12 @@
 #include "GameCore/Definition/improvement_yields_outside_territory.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2201190
-void Improvement_YieldsOutsideTerritory::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x2201190: push   r14
-    0x2201192: push   rbx
-    0x2201193: push   rax
-    0x2201194: mov    rbx,rsi
-    0x2201197: mov    r14,rdi
-    0x220119a: lea    rdi,[r14+0x20]
-    0x220119e: test   rbx,rbx
-    0x22011a1: je     22011b5
-    0x22011a3: mov    rsi,rbx
-    0x22011a6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22011ab: mov    rdi,rbx
-    0x22011ae: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22011b3: jmp    22011bc
-    0x22011b5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22011ba: xor    eax,eax
-    0x22011bc: mov    DWORD PTR [r14+0x18],eax
-    0x22011c0: add    rsp,0x8
-    0x22011c4: pop    rbx
-    0x22011c5: pop    r14
-    0x22011c7: ret
-    */
-    ::xp2::unimplemented(0x2201190);
+// Linux XP2 RVA 0x2201190
+void Improvement_YieldsOutsideTerritory::SetImprovementType(const char* improvementType) {
+    m_ImprovementType = improvementType ? improvementType : "";
+    m_ImprovementTypeHash = improvementType ? c6::initialization::MakeHash(improvementType) : 0;
 }
 
 // XP2 pending 0x223d8b0
@@ -101,13 +81,9 @@ void Improvement_YieldsOutsideTerritory::ResolveProperties(Database::IDatabaseQu
     ::xp2::unimplemented(0x231cc20);
 }
 
-// XP2 pending 0x231cc50
-const char * Improvement_YieldsOutsideTerritory::GetTypeName() const {
-    /* XP2 assembly
-    0x231cc50: add    rdi,0x20
-    0x231cc54: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231cc50);
+// Linux XP2 RVA 0x231cc50
+const char* Improvement_YieldsOutsideTerritory::GetTypeName() const {
+    return m_ImprovementType.c_str();
 }
 
 } // namespace GameCore::Definition

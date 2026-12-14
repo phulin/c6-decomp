@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class Unit_RebellionTagCollectionBuilder {
 public:
-    // XP2 declaration 0x221e610
     static GameCore::Definition::Unit_RebellionTag * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

@@ -5,9 +5,19 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class CommemorationType : public IProperties {
 public:
+    std::optional<std::string> m_CategoryDescription{};
+    std::optional<std::string> m_DarkAgeBonusDescription{};
+    std::optional<std::string> m_GoldenAgeBonusDescription{};
+    std::optional<std::string> m_MaximumGameEra{};
+    std::optional<std::string> m_MinimumGameEra{};
+    std::optional<std::string> m_NormalAgeBonusDescription{};
+
     std::int32_t m_DatabaseRowId{};
     CommemorationModifiersReferenceCollection m_CommemorationCollection{};
     ComplimentModifiersReferenceCollection m_ComplimentCollection{};
@@ -46,19 +56,12 @@ public:
     // Linux XP2 RVA 0x22b9e90
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CommemorationTypeHash; }
 
-    // XP2 declaration 0x21f0590
     void SetCategoryDescription(const char * categoryDescription);
-    // XP2 declaration 0x21f05f0
     void SetCommemorationType(const char * commemorationType);
-    // XP2 declaration 0x21f0630
     void SetDarkAgeBonusDescription(const char * darkAgeBonusDescription);
-    // XP2 declaration 0x21f0690
     void SetGoldenAgeBonusDescription(const char * goldenAgeBonusDescription);
-    // XP2 declaration 0x21f06f0
     void SetMaximumGameEra(const char * maximumGameEra);
-    // XP2 declaration 0x21f0750
     void SetMinimumGameEra(const char * minimumGameEra);
-    // XP2 declaration 0x21f07b0
     void SetNormalAgeBonusDescription(const char * normalAgeBonusDescription);
     // XP2 declaration 0x222a990
     static void Construct();
@@ -67,7 +70,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231b4d0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b500
     const char * GetTypeName() const;
 };
 }

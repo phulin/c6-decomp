@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class ScoringCategory : public IProperties {
 public:
+    std::string m_Name{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CategoryTypeHash{};
 
@@ -40,9 +45,7 @@ public:
     // Linux XP2 RVA 0x2b7c570
     [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
 
-    // XP2 declaration 0x2217160
     void SetCategoryType(const char * categoryType);
-    // XP2 declaration 0x22171a0
     void SetName(const char * name);
     // XP2 declaration 0x226dca0
     static void Construct();
@@ -51,7 +54,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231e250
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231e280
     const char * GetTypeName() const;
 };
 }

@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class Project_XP1CollectionBuilder {
 public:
-    // XP2 declaration 0x2206f40
     static GameCore::Definition::Project_XP1 * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

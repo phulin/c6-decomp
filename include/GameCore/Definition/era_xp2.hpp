@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Era_XP2 : public IProperties {
 public:
+    std::string m_EraType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::int32_t m_TensionDecayRate{};
@@ -41,7 +46,6 @@ public:
     // Linux XP2 RVA 0x22c9a00
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_EraTypeHash; }
 
-    // XP2 declaration 0x21f8110
     void SetEraType(const char * eraType);
     // XP2 declaration 0x2232f10
     static void Construct();
@@ -50,7 +54,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231be50
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231be80
     const char * GetTypeName() const;
 };
 }

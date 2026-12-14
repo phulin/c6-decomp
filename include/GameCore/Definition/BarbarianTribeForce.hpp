@@ -15,11 +15,8 @@ public:
     // Linux XP2 RVA 0x22ada30
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x21e9f70
     void SetAttackForceType(const char * attackForceType);
-    // XP2 declaration 0x21e9f90
     void SetSpecificTribeType(const char * specificTribeType);
-    // XP2 declaration 0x21e9ff0
     void SetTribeType(const char * tribeType);
     BarbarianTribeForce();
     virtual ~BarbarianTribeForce();

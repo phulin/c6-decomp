@@ -2,102 +2,26 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2218740
-void StartingBuilding::SetBuilding(const char * building) {
-    /* XP2 assembly
-    0x2218740: add    rdi,0x18
-    0x2218744: test   rsi,rsi
-    0x2218747: je     221874e
-    0x2218749: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221874e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2218740);
+// Linux XP2 RVA 0x2218740
+void StartingBuilding::SetBuilding(const char* building) {
+    m_Building = building ? building : "";
 }
 
-// XP2 pending 0x2218760
-void StartingBuilding::SetDistrict(const char * district) {
-    /* XP2 assembly
-    0x2218760: push   r14
-    0x2218762: push   rbx
-    0x2218763: push   rax
-    0x2218764: mov    rbx,rdi
-    0x2218767: test   rsi,rsi
-    0x221876a: je     2218796
-    0x221876c: mov    r14,rsp
-    0x221876f: mov    rdi,r14
-    0x2218772: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2218777: add    rbx,0x28
-    0x221877b: mov    rdi,rbx
-    0x221877e: mov    rsi,r14
-    0x2218781: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2218786: mov    rdi,rsp
-    0x2218789: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221878e: add    rsp,0x8
-    0x2218792: pop    rbx
-    0x2218793: pop    r14
-    0x2218795: ret
-    0x2218796: add    rbx,0x28
-    0x221879a: mov    rdi,rbx
-    0x221879d: add    rsp,0x8
-    0x22187a1: pop    rbx
-    0x22187a2: pop    r14
-    0x22187a4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x22187a9: mov    rbx,rax
-    0x22187ac: mov    rdi,rsp
-    0x22187af: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22187b4: mov    rdi,rbx
-    0x22187b7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2218760);
+// Linux XP2 RVA 0x2218760
+void StartingBuilding::SetDistrict(const char* district) {
+    if (district) m_District = district;
+    else m_District.reset();
 }
 
-// XP2 pending 0x22187c0
-void StartingBuilding::SetEra(const char * era) {
-    /* XP2 assembly
-    0x22187c0: add    rdi,0x20
-    0x22187c4: test   rsi,rsi
-    0x22187c7: je     22187ce
-    0x22187c9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22187ce: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22187c0);
+// Linux XP2 RVA 0x22187c0
+void StartingBuilding::SetEra(const char* era) {
+    m_Era = era ? era : "";
 }
 
-// XP2 pending 0x22187e0
-void StartingBuilding::SetMinDifficulty(const char * minDifficulty) {
-    /* XP2 assembly
-    0x22187e0: push   r14
-    0x22187e2: push   rbx
-    0x22187e3: push   rax
-    0x22187e4: mov    rbx,rdi
-    0x22187e7: test   rsi,rsi
-    0x22187ea: je     2218816
-    0x22187ec: mov    r14,rsp
-    0x22187ef: mov    rdi,r14
-    0x22187f2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x22187f7: add    rbx,0x38
-    0x22187fb: mov    rdi,rbx
-    0x22187fe: mov    rsi,r14
-    0x2218801: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2218806: mov    rdi,rsp
-    0x2218809: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x221880e: add    rsp,0x8
-    0x2218812: pop    rbx
-    0x2218813: pop    r14
-    0x2218815: ret
-    0x2218816: add    rbx,0x38
-    0x221881a: mov    rdi,rbx
-    0x221881d: add    rsp,0x8
-    0x2218821: pop    rbx
-    0x2218822: pop    r14
-    0x2218824: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2218829: mov    rbx,rax
-    0x221882c: mov    rdi,rsp
-    0x221882f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2218834: mov    rdi,rbx
-    0x2218837: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22187e0);
+// Linux XP2 RVA 0x22187e0
+void StartingBuilding::SetMinDifficulty(const char* minDifficulty) {
+    if (minDifficulty) m_MinDifficulty = minDifficulty;
+    else m_MinDifficulty.reset();
 }
 
 // XP2 pending 0x226f5c0

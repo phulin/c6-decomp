@@ -2,28 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fbfe0
-void GovernorReplace::SetReplacesGovernorType(const char * replacesGovernorType) {
-    /* XP2 assembly
-    0x21fbfe0: add    rdi,0x18
-    0x21fbfe4: test   rsi,rsi
-    0x21fbfe7: je     21fbfee
-    0x21fbfe9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fbfee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fbfe0);
+// Linux XP2 RVA 0x21fbfe0
+void GovernorReplace::SetReplacesGovernorType(const char* replacesGovernorType) {
+    m_ReplacesGovernorType = replacesGovernorType ? replacesGovernorType : "";
 }
 
-// XP2 pending 0x21fc000
-void GovernorReplace::SetUniqueGovernorType(const char * uniqueGovernorType) {
-    /* XP2 assembly
-    0x21fc000: add    rdi,0x20
-    0x21fc004: test   rsi,rsi
-    0x21fc007: je     21fc00e
-    0x21fc009: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fc00e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fc000);
+// Linux XP2 RVA 0x21fc000
+void GovernorReplace::SetUniqueGovernorType(const char* uniqueGovernorType) {
+    m_UniqueGovernorType = uniqueGovernorType ? uniqueGovernorType : "";
 }
 
 // XP2 pending 0x22373d0

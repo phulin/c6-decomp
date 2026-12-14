@@ -1,32 +1,12 @@
 #include "GameCore/Definition/MomentIllustrationType.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2203300
-void MomentIllustrationType::SetMomentIllustrationType(const char * momentIllustrationType) {
-    /* XP2 assembly
-    0x2203300: push   r14
-    0x2203302: push   rbx
-    0x2203303: push   rax
-    0x2203304: mov    rbx,rsi
-    0x2203307: mov    r14,rdi
-    0x220330a: lea    rdi,[r14+0x20]
-    0x220330e: test   rbx,rbx
-    0x2203311: je     2203325
-    0x2203313: mov    rsi,rbx
-    0x2203316: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220331b: mov    rdi,rbx
-    0x220331e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2203323: jmp    220332c
-    0x2203325: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x220332a: xor    eax,eax
-    0x220332c: mov    DWORD PTR [r14+0x18],eax
-    0x2203330: add    rsp,0x8
-    0x2203334: pop    rbx
-    0x2203335: pop    r14
-    0x2203337: ret
-    */
-    xp2::unimplemented(0x2203300);
+// Linux XP2 RVA 0x2203300
+void MomentIllustrationType::SetMomentIllustrationType(const char* momentIllustrationType) {
+    m_MomentIllustrationType = momentIllustrationType ? momentIllustrationType : "";
+    m_MomentIllustrationTypeHash = momentIllustrationType ? c6::initialization::MakeHash(momentIllustrationType) : 0;
 }
 
 // Linux XP2 RVA 0x223f430
@@ -56,13 +36,9 @@ void MomentIllustrationType::ResolveProperties(Database::IDatabaseQuery1 * pQuer
     xp2::unimplemented(0x231d030);
 }
 
-// XP2 pending 0x231d060
-const char * MomentIllustrationType::GetTypeName() const {
-    /* XP2 assembly
-    0x231d060: add    rdi,0x20
-    0x231d064: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231d060);
+// Linux XP2 RVA 0x231d060
+const char* MomentIllustrationType::GetTypeName() const {
+    return m_MomentIllustrationType.c_str();
 }
 
 } // namespace GameCore::Definition

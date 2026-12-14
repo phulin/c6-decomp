@@ -1,44 +1,17 @@
 #include "GameCore/Definition/goody_hut.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fa0e0
-void GoodyHut::SetGoodyHutType(const char * goodyHutType) {
-    /* XP2 assembly
-    0x21fa0e0: push   r14
-    0x21fa0e2: push   rbx
-    0x21fa0e3: push   rax
-    0x21fa0e4: mov    rbx,rsi
-    0x21fa0e7: mov    r14,rdi
-    0x21fa0ea: lea    rdi,[r14+0x20]
-    0x21fa0ee: test   rbx,rbx
-    0x21fa0f1: je     21fa105
-    0x21fa0f3: mov    rsi,rbx
-    0x21fa0f6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fa0fb: mov    rdi,rbx
-    0x21fa0fe: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fa103: jmp    21fa10c
-    0x21fa105: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fa10a: xor    eax,eax
-    0x21fa10c: mov    DWORD PTR [r14+0x18],eax
-    0x21fa110: add    rsp,0x8
-    0x21fa114: pop    rbx
-    0x21fa115: pop    r14
-    0x21fa117: ret
-    */
-    ::xp2::unimplemented(0x21fa0e0);
+// Linux XP2 RVA 0x21fa0e0
+void GoodyHut::SetGoodyHutType(const char* goodyHutType) {
+    m_GoodyHutType = goodyHutType ? goodyHutType : "";
+    m_GoodyHutTypeHash = goodyHutType ? c6::initialization::MakeHash(goodyHutType) : 0;
 }
 
-// XP2 pending 0x21fa120
-void GoodyHut::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x21fa120: add    rdi,0x28
-    0x21fa124: test   rsi,rsi
-    0x21fa127: je     21fa12e
-    0x21fa129: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fa12e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21fa120);
+// Linux XP2 RVA 0x21fa120
+void GoodyHut::SetImprovementType(const char* improvementType) {
+    m_ImprovementType = improvementType ? improvementType : "";
 }
 
 // XP2 pending 0x22357a0
@@ -126,13 +99,9 @@ void GoodyHut::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c1a0);
 }
 
-// XP2 pending 0x231c1d0
-const char * GoodyHut::GetTypeName() const {
-    /* XP2 assembly
-    0x231c1d0: add    rdi,0x20
-    0x231c1d4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231c1d0);
+// Linux XP2 RVA 0x231c1d0
+const char* GoodyHut::GetTypeName() const {
+    return m_GoodyHutType.c_str();
 }
 
 } // namespace GameCore::Definition

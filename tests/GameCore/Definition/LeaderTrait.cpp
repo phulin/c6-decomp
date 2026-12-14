@@ -1,5 +1,3 @@
 #include "GameCore/Definition/LeaderTrait.hpp"
 
-// XP2 test 0x22016b0 LeaderTrait::SetLeaderType
-// XP2 test 0x22016d0 LeaderTrait::SetTraitType
 // XP2 test 0x231cd50 LeaderTrait::ResolveProperties

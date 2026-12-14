@@ -37,21 +37,15 @@ public:
     // Linux XP2 RVA 0x2235ce0
     void SetVisibilityLevel(std::int32_t visibilityLevel) { m_VisibilityLevel = visibilityLevel; }
 
-    // XP2 declaration 0x21fa680
     void SetDescription(const char * description);
-    // XP2 declaration 0x21fa6e0
     void SetGossipType(const char * gossipType);
-    // XP2 declaration 0x21fa720
     void SetGroupType(const char * groupType);
-    // XP2 declaration 0x21fa7a0
     void SetMessage(const char * message);
     Gossip();
     virtual ~Gossip();
     // XP2 declaration 0x231c2c0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231c2f0
     const char * GetTypeName() const;
-    // XP2 declaration 0x295be30
     const char * GetDescription() const;
 
 private:

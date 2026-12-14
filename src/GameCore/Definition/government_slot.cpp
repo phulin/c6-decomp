@@ -1,44 +1,17 @@
 #include "GameCore/Definition/government_slot.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21faf30
-void GovernmentSlot::SetGovernmentSlotType(const char * governmentSlotType) {
-    /* XP2 assembly
-    0x21faf30: push   r14
-    0x21faf32: push   rbx
-    0x21faf33: push   rax
-    0x21faf34: mov    rbx,rsi
-    0x21faf37: mov    r14,rdi
-    0x21faf3a: lea    rdi,[r14+0x20]
-    0x21faf3e: test   rbx,rbx
-    0x21faf41: je     21faf55
-    0x21faf43: mov    rsi,rbx
-    0x21faf46: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21faf4b: mov    rdi,rbx
-    0x21faf4e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21faf53: jmp    21faf5c
-    0x21faf55: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21faf5a: xor    eax,eax
-    0x21faf5c: mov    DWORD PTR [r14+0x18],eax
-    0x21faf60: add    rsp,0x8
-    0x21faf64: pop    rbx
-    0x21faf65: pop    r14
-    0x21faf67: ret
-    */
-    ::xp2::unimplemented(0x21faf30);
+// Linux XP2 RVA 0x21faf30
+void GovernmentSlot::SetGovernmentSlotType(const char* governmentSlotType) {
+    m_GovernmentSlotType = governmentSlotType ? governmentSlotType : "";
+    m_GovernmentSlotTypeHash = governmentSlotType ? c6::initialization::MakeHash(governmentSlotType) : 0;
 }
 
-// XP2 pending 0x21faf70
-void GovernmentSlot::SetName(const char * name) {
-    /* XP2 assembly
-    0x21faf70: add    rdi,0x28
-    0x21faf74: test   rsi,rsi
-    0x21faf77: je     21faf7e
-    0x21faf79: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21faf7e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21faf70);
+// Linux XP2 RVA 0x21faf70
+void GovernmentSlot::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
 // XP2 pending 0x2236350
@@ -122,13 +95,9 @@ void GovernmentSlot::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231c430);
 }
 
-// XP2 pending 0x29c6000
-const char * GovernmentSlot::GetName() const {
-    /* XP2 assembly
-    0x29c6000: add    rdi,0x28
-    0x29c6004: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x29c6000);
+// Linux XP2 RVA 0x29c6000
+const char* GovernmentSlot::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

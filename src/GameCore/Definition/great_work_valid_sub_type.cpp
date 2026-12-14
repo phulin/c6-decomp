@@ -1,59 +1,18 @@
 #include "GameCore/Definition/great_work_valid_sub_type.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fe120
-void GreatWork_ValidSubType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
-    /* XP2 assembly
-    0x21fe120: push   r14
-    0x21fe122: push   rbx
-    0x21fe123: push   rax
-    0x21fe124: mov    rbx,rsi
-    0x21fe127: mov    r14,rdi
-    0x21fe12a: lea    rdi,[r14+0x20]
-    0x21fe12e: test   rbx,rbx
-    0x21fe131: je     21fe145
-    0x21fe133: mov    rsi,rbx
-    0x21fe136: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fe13b: mov    rdi,rbx
-    0x21fe13e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fe143: jmp    21fe14c
-    0x21fe145: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fe14a: xor    eax,eax
-    0x21fe14c: mov    DWORD PTR [r14+0x18],eax
-    0x21fe150: add    rsp,0x8
-    0x21fe154: pop    rbx
-    0x21fe155: pop    r14
-    0x21fe157: ret
-    */
-    ::xp2::unimplemented(0x21fe120);
+// Linux XP2 RVA 0x21fe120
+void GreatWork_ValidSubType::SetGreatWorkObjectType(const char* greatWorkObjectType) {
+    m_GreatWorkObjectType = greatWorkObjectType ? greatWorkObjectType : "";
+    m_GreatWorkObjectTypeHash = greatWorkObjectType ? c6::initialization::MakeHash(greatWorkObjectType) : 0;
 }
 
-// XP2 pending 0x21fe160
-void GreatWork_ValidSubType::SetGreatWorkSlotType(const char * greatWorkSlotType) {
-    /* XP2 assembly
-    0x21fe160: push   r14
-    0x21fe162: push   rbx
-    0x21fe163: push   rax
-    0x21fe164: mov    rbx,rsi
-    0x21fe167: mov    r14,rdi
-    0x21fe16a: lea    rdi,[r14+0x28]
-    0x21fe16e: test   rbx,rbx
-    0x21fe171: je     21fe185
-    0x21fe173: mov    rsi,rbx
-    0x21fe176: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fe17b: mov    rdi,rbx
-    0x21fe17e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fe183: jmp    21fe18c
-    0x21fe185: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fe18a: xor    eax,eax
-    0x21fe18c: mov    DWORD PTR [r14+0x1c],eax
-    0x21fe190: add    rsp,0x8
-    0x21fe194: pop    rbx
-    0x21fe195: pop    r14
-    0x21fe197: ret
-    */
-    ::xp2::unimplemented(0x21fe160);
+// Linux XP2 RVA 0x21fe160
+void GreatWork_ValidSubType::SetGreatWorkSlotType(const char* greatWorkSlotType) {
+    m_GreatWorkSlotType = greatWorkSlotType ? greatWorkSlotType : "";
+    m_GreatWorkSlotTypeHash = greatWorkSlotType ? c6::initialization::MakeHash(greatWorkSlotType) : 0;
 }
 
 // XP2 pending 0x22393d0

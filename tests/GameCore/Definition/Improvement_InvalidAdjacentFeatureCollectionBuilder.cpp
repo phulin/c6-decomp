@@ -1,3 +1,1 @@
 #include "GameCore/Definition/Improvement_InvalidAdjacentFeatureCollectionBuilder.hpp"
-
-// XP2 test 0x2200070 Improvement_InvalidAdjacentFeatureCollectionBuilder::BuildDefinition

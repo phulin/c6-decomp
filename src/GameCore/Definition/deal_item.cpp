@@ -1,56 +1,22 @@
 #include "GameCore/Definition/deal_item.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f1b50
-void DealItem::SetDealItemType(const char * dealItemType) {
-    /* XP2 assembly
-    0x21f1b50: push   r14
-    0x21f1b52: push   rbx
-    0x21f1b53: push   rax
-    0x21f1b54: mov    rbx,rsi
-    0x21f1b57: mov    r14,rdi
-    0x21f1b5a: lea    rdi,[r14+0x20]
-    0x21f1b5e: test   rbx,rbx
-    0x21f1b61: je     21f1b75
-    0x21f1b63: mov    rsi,rbx
-    0x21f1b66: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f1b6b: mov    rdi,rbx
-    0x21f1b6e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f1b73: jmp    21f1b7c
-    0x21f1b75: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f1b7a: xor    eax,eax
-    0x21f1b7c: mov    DWORD PTR [r14+0x18],eax
-    0x21f1b80: add    rsp,0x8
-    0x21f1b84: pop    rbx
-    0x21f1b85: pop    r14
-    0x21f1b87: ret
-    */
-    ::xp2::unimplemented(0x21f1b50);
+// Linux XP2 RVA 0x21f1b50
+void DealItem::SetDealItemType(const char* dealItemType) {
+    m_DealItemType = dealItemType ? dealItemType : "";
+    m_DealItemTypeHash = dealItemType ? c6::initialization::MakeHash(dealItemType) : 0;
 }
 
-// XP2 pending 0x21f1b90
-void DealItem::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21f1b90: add    rdi,0x28
-    0x21f1b94: test   rsi,rsi
-    0x21f1b97: je     21f1b9e
-    0x21f1b99: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f1b9e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f1b90);
+// Linux XP2 RVA 0x21f1b90
+void DealItem::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x21f1bb0
-void DealItem::SetName(const char * name) {
-    /* XP2 assembly
-    0x21f1bb0: add    rdi,0x30
-    0x21f1bb4: test   rsi,rsi
-    0x21f1bb7: je     21f1bbe
-    0x21f1bb9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f1bbe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f1bb0);
+// Linux XP2 RVA 0x21f1bb0
+void DealItem::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
 // XP2 pending 0x222b520
@@ -147,22 +113,14 @@ void DealItem::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231b600);
 }
 
-// XP2 pending 0x231b630
-const char * DealItem::GetTypeName() const {
-    /* XP2 assembly
-    0x231b630: add    rdi,0x20
-    0x231b634: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231b630);
+// Linux XP2 RVA 0x231b630
+const char* DealItem::GetTypeName() const {
+    return m_DealItemType.c_str();
 }
 
-// XP2 pending 0x2c85330
-const char * DealItem::GetName() const {
-    /* XP2 assembly
-    0x2c85330: add    rdi,0x30
-    0x2c85334: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2c85330);
+// Linux XP2 RVA 0x2c85330
+const char* DealItem::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

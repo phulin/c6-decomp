@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Trait : public IProperties {
 public:
+    std::optional<std::string> m_Description{};
+    std::string m_TraitType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     bool m_InternalOnly{};
@@ -38,11 +44,8 @@ public:
     // Linux XP2 RVA 0x230cd20
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_TraitTypeHash; }
 
-    // XP2 declaration 0x221a140
     void SetDescription(const char * description);
-    // XP2 declaration 0x221a1a0
     void SetName(const char * name);
-    // XP2 declaration 0x221a200
     void SetTraitType(const char * traitType);
     // XP2 declaration 0x2272960
     static void Construct();
@@ -51,9 +54,7 @@ public:
     void Destruct();
     // XP2 declaration 0x231ea60
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ea90
     const char * GetTypeName() const;
-    // XP2 declaration 0x263d5c0
     const char * GetTraitType() const;
 };
 }

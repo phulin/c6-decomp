@@ -5,9 +5,21 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Improvement : public IProperties {
 public:
+    std::optional<std::string> m_Description{};
+    std::string m_Domain{};
+    std::string m_Icon{};
+    std::optional<std::string> m_ImprovementOnRemove{};
+    std::uint32_t m_ImprovementOnRemoveHash{};
+    std::string m_PlunderType{};
+    std::optional<std::string> m_TraitType{};
+    std::optional<std::string> m_YieldFromAppeal{};
+
     std::int32_t m_DatabaseRowId{};
     std::int32_t m_AirSlots{};
     std::int32_t m_Appeal{};
@@ -297,27 +309,16 @@ public:
     // Linux XP2 RVA 0x21d5e20
     [[nodiscard]] std::int32_t GetYieldFromAppealPercent() const { return m_YieldFromAppealPercent; }
 
-    // XP2 declaration 0x21ff060
     void SetDescription(const char * description);
-    // XP2 declaration 0x21ff0d0
     void SetDomain(const char * domain);
-    // XP2 declaration 0x21ff110
     void SetIcon(const char * icon);
-    // XP2 declaration 0x21ff130
     void SetImprovementOnRemove(const char * improvementOnRemove);
-    // XP2 declaration 0x21ff1b0
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x21ff1f0
     void SetName(const char * name);
-    // XP2 declaration 0x21ff210
     void SetPlunderType(const char * plunderType);
-    // XP2 declaration 0x21ff250
     void SetPrereqCivic(const char * prereqCivic);
-    // XP2 declaration 0x21ff2c0
     void SetPrereqTech(const char * prereqTech);
-    // XP2 declaration 0x21ff330
     void SetTraitType(const char * traitType);
-    // XP2 declaration 0x21ff3a0
     void SetYieldFromAppeal(const char * yieldFromAppeal);
     // XP2 declaration 0x223a0a0
     static void Construct();

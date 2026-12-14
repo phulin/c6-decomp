@@ -1,32 +1,12 @@
 #include "GameCore/Definition/AllowedMove.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21e9190
-void AllowedMove::SetAllowedMoveType(const char * allowedMoveType) {
-    /* XP2 assembly
-    0x21e9190: push   r14
-    0x21e9192: push   rbx
-    0x21e9193: push   rax
-    0x21e9194: mov    rbx,rsi
-    0x21e9197: mov    r14,rdi
-    0x21e919a: lea    rdi,[r14+0x20]
-    0x21e919e: test   rbx,rbx
-    0x21e91a1: je     21e91b5
-    0x21e91a3: mov    rsi,rbx
-    0x21e91a6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21e91ab: mov    rdi,rbx
-    0x21e91ae: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21e91b3: jmp    21e91bc
-    0x21e91b5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21e91ba: xor    eax,eax
-    0x21e91bc: mov    DWORD PTR [r14+0x18],eax
-    0x21e91c0: add    rsp,0x8
-    0x21e91c4: pop    rbx
-    0x21e91c5: pop    r14
-    0x21e91c7: ret
-    */
-    xp2::unimplemented(0x21e9190);
+// Linux XP2 RVA 0x21e9190
+void AllowedMove::SetAllowedMoveType(const char* allowedMoveType) {
+    m_AllowedMoveType = allowedMoveType ? allowedMoveType : "";
+    m_AllowedMoveTypeHash = allowedMoveType ? c6::initialization::MakeHash(allowedMoveType) : 0;
 }
 
 // Linux XP2 RVA 0x2221ab0
@@ -56,13 +36,9 @@ void AllowedMove::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     xp2::unimplemented(0x231ac50);
 }
 
-// XP2 pending 0x231ac80
-const char * AllowedMove::GetTypeName() const {
-    /* XP2 assembly
-    0x231ac80: add    rdi,0x20
-    0x231ac84: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231ac80);
+// Linux XP2 RVA 0x231ac80
+const char* AllowedMove::GetTypeName() const {
+    return m_AllowedMoveType.c_str();
 }
 
 } // namespace GameCore::Definition

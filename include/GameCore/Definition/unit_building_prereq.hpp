@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Unit_BuildingPrereq : public IProperties {
 public:
+    std::string m_PrereqBuilding{};
+    std::string m_Unit{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Unit* m_UnitReference{};
@@ -35,9 +41,7 @@ public:
     // Linux XP2 RVA 0x2869270
     [[nodiscard]] std::int32_t GetNumSupported() const { return m_NumSupported; }
 
-    // XP2 declaration 0x221e370
     void SetPrereqBuilding(const char * prereqBuilding);
-    // XP2 declaration 0x221e390
     void SetUnit(const char * unit);
     // XP2 declaration 0x2276fb0
     static void Construct();

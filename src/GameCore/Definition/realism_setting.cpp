@@ -1,44 +1,17 @@
 #include "GameCore/Definition/realism_setting.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2209ef0
-void RealismSetting::SetName(const char * name) {
-    /* XP2 assembly
-    0x2209ef0: add    rdi,0x28
-    0x2209ef4: test   rsi,rsi
-    0x2209ef7: je     2209efe
-    0x2209ef9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2209efe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2209ef0);
+// Linux XP2 RVA 0x2209ef0
+void RealismSetting::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x2209f10
-void RealismSetting::SetRealismSettingType(const char * realismSettingType) {
-    /* XP2 assembly
-    0x2209f10: push   r14
-    0x2209f12: push   rbx
-    0x2209f13: push   rax
-    0x2209f14: mov    rbx,rsi
-    0x2209f17: mov    r14,rdi
-    0x2209f1a: lea    rdi,[r14+0x30]
-    0x2209f1e: test   rbx,rbx
-    0x2209f21: je     2209f35
-    0x2209f23: mov    rsi,rbx
-    0x2209f26: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2209f2b: mov    rdi,rbx
-    0x2209f2e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2209f33: jmp    2209f3c
-    0x2209f35: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x2209f3a: xor    eax,eax
-    0x2209f3c: mov    DWORD PTR [r14+0x18],eax
-    0x2209f40: add    rsp,0x8
-    0x2209f44: pop    rbx
-    0x2209f45: pop    r14
-    0x2209f47: ret
-    */
-    ::xp2::unimplemented(0x2209f10);
+// Linux XP2 RVA 0x2209f10
+void RealismSetting::SetRealismSettingType(const char* realismSettingType) {
+    m_RealismSettingType = realismSettingType ? realismSettingType : "";
+    m_RealismSettingTypeHash = realismSettingType ? c6::initialization::MakeHash(realismSettingType) : 0;
 }
 
 // XP2 pending 0x2246270
@@ -122,13 +95,9 @@ void RealismSetting::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231dc30);
 }
 
-// XP2 pending 0x295e100
-const char * RealismSetting::GetName() const {
-    /* XP2 assembly
-    0x295e100: add    rdi,0x28
-    0x295e104: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x295e100);
+// Linux XP2 RVA 0x295e100
+const char* RealismSetting::GetName() const {
+    return m_Name.c_str();
 }
 
 } // namespace GameCore::Definition

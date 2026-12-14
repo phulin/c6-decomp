@@ -1,59 +1,18 @@
 #include "GameCore/Definition/random_event_pillaged_district.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2209900
-void RandomEvent_PillagedDistrict::SetDistrictType(const char * districtType) {
-    /* XP2 assembly
-    0x2209900: push   r14
-    0x2209902: push   rbx
-    0x2209903: push   rax
-    0x2209904: mov    rbx,rsi
-    0x2209907: mov    r14,rdi
-    0x220990a: lea    rdi,[r14+0x20]
-    0x220990e: test   rbx,rbx
-    0x2209911: je     2209925
-    0x2209913: mov    rsi,rbx
-    0x2209916: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220991b: mov    rdi,rbx
-    0x220991e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2209923: jmp    220992c
-    0x2209925: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x220992a: xor    eax,eax
-    0x220992c: mov    DWORD PTR [r14+0x18],eax
-    0x2209930: add    rsp,0x8
-    0x2209934: pop    rbx
-    0x2209935: pop    r14
-    0x2209937: ret
-    */
-    ::xp2::unimplemented(0x2209900);
+// Linux XP2 RVA 0x2209900
+void RandomEvent_PillagedDistrict::SetDistrictType(const char* districtType) {
+    m_DistrictType = districtType ? districtType : "";
+    m_DistrictTypeHash = districtType ? c6::initialization::MakeHash(districtType) : 0;
 }
 
-// XP2 pending 0x2209940
-void RandomEvent_PillagedDistrict::SetRandomEventType(const char * randomEventType) {
-    /* XP2 assembly
-    0x2209940: push   r14
-    0x2209942: push   rbx
-    0x2209943: push   rax
-    0x2209944: mov    rbx,rsi
-    0x2209947: mov    r14,rdi
-    0x220994a: lea    rdi,[r14+0x28]
-    0x220994e: test   rbx,rbx
-    0x2209951: je     2209965
-    0x2209953: mov    rsi,rbx
-    0x2209956: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220995b: mov    rdi,rbx
-    0x220995e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2209963: jmp    220996c
-    0x2209965: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x220996a: xor    eax,eax
-    0x220996c: mov    DWORD PTR [r14+0x1c],eax
-    0x2209970: add    rsp,0x8
-    0x2209974: pop    rbx
-    0x2209975: pop    r14
-    0x2209977: ret
-    */
-    ::xp2::unimplemented(0x2209940);
+// Linux XP2 RVA 0x2209940
+void RandomEvent_PillagedDistrict::SetRandomEventType(const char* randomEventType) {
+    m_RandomEventType = randomEventType ? randomEventType : "";
+    m_RandomEventTypeHash = randomEventType ? c6::initialization::MakeHash(randomEventType) : 0;
 }
 
 // XP2 pending 0x2246040

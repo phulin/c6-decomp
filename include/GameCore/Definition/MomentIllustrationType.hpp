@@ -16,13 +16,11 @@ public:
     // Linux XP2 RVA 0x22e7d20
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_MomentIllustrationTypeHash; }
 
-    // XP2 declaration 0x2203300
     void SetMomentIllustrationType(const char * momentIllustrationType);
     MomentIllustrationType();
     virtual ~MomentIllustrationType();
     // XP2 declaration 0x231d030
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231d060
     const char * GetTypeName() const;
 
 private:

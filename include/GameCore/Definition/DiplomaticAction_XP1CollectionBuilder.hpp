@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class DiplomaticAction_XP1CollectionBuilder {
 public:
-    // XP2 declaration 0x21f2e40
     static GameCore::Definition::DiplomaticAction_XP1 * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

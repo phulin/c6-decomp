@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class LoyaltyLevel : public IProperties {
 public:
+    std::optional<std::string> m_Description{};
+    std::string m_LoyaltyLevelType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_LoyaltyLevelTypeHash{};
     float m_IdentityChange{};
@@ -51,11 +57,8 @@ public:
     // Linux XP2 RVA 0x2878f50
     [[nodiscard]] std::int32_t GetLoyaltyMin() const { return m_LoyaltyMin; }
 
-    // XP2 declaration 0x2201950
     void SetDescription(const char * description);
-    // XP2 declaration 0x22019b0
     void SetLoyaltyLevelType(const char * loyaltyLevelType);
-    // XP2 declaration 0x22019f0
     void SetName(const char * name);
     // XP2 declaration 0x223e130
     static void Construct();
@@ -64,7 +67,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231cd80
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231cdb0
     const char * GetTypeName() const;
 };
 }

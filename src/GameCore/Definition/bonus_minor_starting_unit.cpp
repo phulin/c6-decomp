@@ -1,93 +1,28 @@
 #include "GameCore/Definition/bonus_minor_starting_unit.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21eb310
-void BonusMinorStartingUnit::SetDistrict(const char * district) {
-    /* XP2 assembly
-    0x21eb310: push   r14
-    0x21eb312: push   rbx
-    0x21eb313: push   rax
-    0x21eb314: mov    rbx,rsi
-    0x21eb317: mov    r14,rdi
-    0x21eb31a: lea    rdi,[r14+0x28]
-    0x21eb31e: test   rbx,rbx
-    0x21eb321: je     21eb335
-    0x21eb323: mov    rsi,rbx
-    0x21eb326: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eb32b: mov    rdi,rbx
-    0x21eb32e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21eb333: jmp    21eb33c
-    0x21eb335: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21eb33a: xor    eax,eax
-    0x21eb33c: mov    DWORD PTR [r14+0x18],eax
-    0x21eb340: add    rsp,0x8
-    0x21eb344: pop    rbx
-    0x21eb345: pop    r14
-    0x21eb347: ret
-    */
-    ::xp2::unimplemented(0x21eb310);
+// Linux XP2 RVA 0x21eb310
+void BonusMinorStartingUnit::SetDistrict(const char* district) {
+    m_District = district ? district : "";
+    m_DistrictHash = district ? c6::initialization::MakeHash(district) : 0;
 }
 
-// XP2 pending 0x21eb350
-void BonusMinorStartingUnit::SetEra(const char * era) {
-    /* XP2 assembly
-    0x21eb350: add    rdi,0x30
-    0x21eb354: test   rsi,rsi
-    0x21eb357: je     21eb35e
-    0x21eb359: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eb35e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21eb350);
+// Linux XP2 RVA 0x21eb350
+void BonusMinorStartingUnit::SetEra(const char* era) {
+    m_Era = era ? era : "";
 }
 
-// XP2 pending 0x21eb370
-void BonusMinorStartingUnit::SetMinDifficulty(const char * minDifficulty) {
-    /* XP2 assembly
-    0x21eb370: push   r14
-    0x21eb372: push   rbx
-    0x21eb373: push   rax
-    0x21eb374: mov    rbx,rdi
-    0x21eb377: test   rsi,rsi
-    0x21eb37a: je     21eb3a6
-    0x21eb37c: mov    r14,rsp
-    0x21eb37f: mov    rdi,r14
-    0x21eb382: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21eb387: add    rbx,0x40
-    0x21eb38b: mov    rdi,rbx
-    0x21eb38e: mov    rsi,r14
-    0x21eb391: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21eb396: mov    rdi,rsp
-    0x21eb399: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21eb39e: add    rsp,0x8
-    0x21eb3a2: pop    rbx
-    0x21eb3a3: pop    r14
-    0x21eb3a5: ret
-    0x21eb3a6: add    rbx,0x40
-    0x21eb3aa: mov    rdi,rbx
-    0x21eb3ad: add    rsp,0x8
-    0x21eb3b1: pop    rbx
-    0x21eb3b2: pop    r14
-    0x21eb3b4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21eb3b9: mov    rbx,rax
-    0x21eb3bc: mov    rdi,rsp
-    0x21eb3bf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21eb3c4: mov    rdi,rbx
-    0x21eb3c7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21eb370);
+// Linux XP2 RVA 0x21eb370
+void BonusMinorStartingUnit::SetMinDifficulty(const char* minDifficulty) {
+    if (minDifficulty) m_MinDifficulty = minDifficulty;
+    else m_MinDifficulty.reset();
 }
 
-// XP2 pending 0x21eb3d0
-void BonusMinorStartingUnit::SetUnit(const char * unit) {
-    /* XP2 assembly
-    0x21eb3d0: add    rdi,0x38
-    0x21eb3d4: test   rsi,rsi
-    0x21eb3d7: je     21eb3de
-    0x21eb3d9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eb3de: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21eb3d0);
+// Linux XP2 RVA 0x21eb3d0
+void BonusMinorStartingUnit::SetUnit(const char* unit) {
+    m_Unit = unit ? unit : "";
 }
 
 // XP2 pending 0x2223150

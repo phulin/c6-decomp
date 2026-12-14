@@ -1,130 +1,34 @@
 #include "GameCore/Definition/barbarian_tribe_name.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ea170
-void BarbarianTribeName::SetRaidingBehaviorTree(const char * raidingBehaviorTree) {
-    /* XP2 assembly
-    0x21ea170: push   r14
-    0x21ea172: push   rbx
-    0x21ea173: push   rax
-    0x21ea174: mov    rbx,rdi
-    0x21ea177: test   rsi,rsi
-    0x21ea17a: je     21ea1a6
-    0x21ea17c: mov    r14,rsp
-    0x21ea17f: mov    rdi,r14
-    0x21ea182: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ea187: add    rbx,0x60
-    0x21ea18b: mov    rdi,rbx
-    0x21ea18e: mov    rsi,r14
-    0x21ea191: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ea196: mov    rdi,rsp
-    0x21ea199: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ea19e: add    rsp,0x8
-    0x21ea1a2: pop    rbx
-    0x21ea1a3: pop    r14
-    0x21ea1a5: ret
-    0x21ea1a6: add    rbx,0x60
-    0x21ea1aa: mov    rdi,rbx
-    0x21ea1ad: add    rsp,0x8
-    0x21ea1b1: pop    rbx
-    0x21ea1b2: pop    r14
-    0x21ea1b4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ea1b9: mov    rbx,rax
-    0x21ea1bc: mov    rdi,rsp
-    0x21ea1bf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ea1c4: mov    rdi,rbx
-    0x21ea1c7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21ea170);
+// Linux XP2 RVA 0x21ea170
+void BarbarianTribeName::SetRaidingBehaviorTree(const char* raidingBehaviorTree) {
+    if (raidingBehaviorTree) m_RaidingBehaviorTree = raidingBehaviorTree;
+    else m_RaidingBehaviorTree.reset();
 }
 
-// XP2 pending 0x21ea1d0
-void BarbarianTribeName::SetScoutingBehaviorTree(const char * scoutingBehaviorTree) {
-    /* XP2 assembly
-    0x21ea1d0: push   r14
-    0x21ea1d2: push   rbx
-    0x21ea1d3: push   rax
-    0x21ea1d4: mov    rbx,rdi
-    0x21ea1d7: test   rsi,rsi
-    0x21ea1da: je     21ea206
-    0x21ea1dc: mov    r14,rsp
-    0x21ea1df: mov    rdi,r14
-    0x21ea1e2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21ea1e7: add    rbx,0x70
-    0x21ea1eb: mov    rdi,rbx
-    0x21ea1ee: mov    rsi,r14
-    0x21ea1f1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21ea1f6: mov    rdi,rsp
-    0x21ea1f9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ea1fe: add    rsp,0x8
-    0x21ea202: pop    rbx
-    0x21ea203: pop    r14
-    0x21ea205: ret
-    0x21ea206: add    rbx,0x70
-    0x21ea20a: mov    rdi,rbx
-    0x21ea20d: add    rsp,0x8
-    0x21ea211: pop    rbx
-    0x21ea212: pop    r14
-    0x21ea214: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21ea219: mov    rbx,rax
-    0x21ea21c: mov    rdi,rsp
-    0x21ea21f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21ea224: mov    rdi,rbx
-    0x21ea227: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21ea1d0);
+// Linux XP2 RVA 0x21ea1d0
+void BarbarianTribeName::SetScoutingBehaviorTree(const char* scoutingBehaviorTree) {
+    if (scoutingBehaviorTree) m_ScoutingBehaviorTree = scoutingBehaviorTree;
+    else m_ScoutingBehaviorTree.reset();
 }
 
-// XP2 pending 0x21ea230
-void BarbarianTribeName::SetTribeDisplayName(const char * tribeDisplayName) {
-    /* XP2 assembly
-    0x21ea230: add    rdi,0x48
-    0x21ea234: test   rsi,rsi
-    0x21ea237: je     21ea23e
-    0x21ea239: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ea23e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ea230);
+// Linux XP2 RVA 0x21ea230
+void BarbarianTribeName::SetTribeDisplayName(const char* tribeDisplayName) {
+    m_TribeDisplayName = tribeDisplayName ? tribeDisplayName : "";
 }
 
-// XP2 pending 0x21ea250
-void BarbarianTribeName::SetTribeNameType(const char * tribeNameType) {
-    /* XP2 assembly
-    0x21ea250: push   r14
-    0x21ea252: push   rbx
-    0x21ea253: push   rax
-    0x21ea254: mov    rbx,rsi
-    0x21ea257: mov    r14,rdi
-    0x21ea25a: lea    rdi,[r14+0x50]
-    0x21ea25e: test   rbx,rbx
-    0x21ea261: je     21ea275
-    0x21ea263: mov    rsi,rbx
-    0x21ea266: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ea26b: mov    rdi,rbx
-    0x21ea26e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21ea273: jmp    21ea27c
-    0x21ea275: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21ea27a: xor    eax,eax
-    0x21ea27c: mov    DWORD PTR [r14+0x18],eax
-    0x21ea280: add    rsp,0x8
-    0x21ea284: pop    rbx
-    0x21ea285: pop    r14
-    0x21ea287: ret
-    */
-    ::xp2::unimplemented(0x21ea250);
+// Linux XP2 RVA 0x21ea250
+void BarbarianTribeName::SetTribeNameType(const char* tribeNameType) {
+    m_TribeNameType = tribeNameType ? tribeNameType : "";
+    m_TribeNameTypeHash = tribeNameType ? c6::initialization::MakeHash(tribeNameType) : 0;
 }
 
-// XP2 pending 0x21ea290
-void BarbarianTribeName::SetTribeType(const char * tribeType) {
-    /* XP2 assembly
-    0x21ea290: add    rdi,0x58
-    0x21ea294: test   rsi,rsi
-    0x21ea297: je     21ea29e
-    0x21ea299: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21ea29e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21ea290);
+// Linux XP2 RVA 0x21ea290
+void BarbarianTribeName::SetTribeType(const char* tribeType) {
+    m_TribeType = tribeType ? tribeType : "";
 }
 
 // XP2 pending 0x2222570
@@ -257,66 +161,24 @@ void BarbarianTribeName::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231ae20);
 }
 
-// XP2 pending 0x231ae50
-const char * BarbarianTribeName::GetTypeName() const {
-    /* XP2 assembly
-    0x231ae50: add    rdi,0x50
-    0x231ae54: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231ae50);
+// Linux XP2 RVA 0x231ae50
+const char* BarbarianTribeName::GetTypeName() const {
+    return m_TribeNameType.c_str();
 }
 
-// XP2 pending 0x2829460
-const char * BarbarianTribeName::GetTribeNameType() const {
-    /* XP2 assembly
-    0x2829460: add    rdi,0x50
-    0x2829464: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x2829460);
+// Linux XP2 RVA 0x2829460
+const char* BarbarianTribeName::GetTribeNameType() const {
+    return m_TribeNameType.c_str();
 }
 
-// XP2 pending 0x2829760
-const char * BarbarianTribeName::GetScoutingBehaviorTree() const {
-    /* XP2 assembly
-    0x2829760: push   rbx
-    0x2829761: mov    rbx,rdi
-    0x2829764: add    rbx,0x70
-    0x2829768: mov    rdi,rbx
-    0x282976b: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x2829770: test   al,al
-    0x2829772: je     2829785
-    0x2829774: mov    rdi,rbx
-    0x2829777: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x282977c: mov    rdi,rax
-    0x282977f: pop    rbx
-    0x2829780: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2829785: xor    eax,eax
-    0x2829787: pop    rbx
-    0x2829788: ret
-    */
-    ::xp2::unimplemented(0x2829760);
+// Linux XP2 RVA 0x2829760
+const char* BarbarianTribeName::GetScoutingBehaviorTree() const {
+    return m_ScoutingBehaviorTree ? m_ScoutingBehaviorTree->c_str() : nullptr;
 }
 
-// XP2 pending 0x28298f0
-const char * BarbarianTribeName::GetRaidingBehaviorTree() const {
-    /* XP2 assembly
-    0x28298f0: push   rbx
-    0x28298f1: mov    rbx,rdi
-    0x28298f4: add    rbx,0x60
-    0x28298f8: mov    rdi,rbx
-    0x28298fb: call   1e8df60 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::IsValid() const@plt>
-    0x2829900: test   al,al
-    0x2829902: je     2829915
-    0x2829904: mov    rdi,rbx
-    0x2829907: call   1e63aa0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Get() const@plt>
-    0x282990c: mov    rdi,rax
-    0x282990f: pop    rbx
-    0x2829910: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x2829915: xor    eax,eax
-    0x2829917: pop    rbx
-    0x2829918: ret
-    */
-    ::xp2::unimplemented(0x28298f0);
+// Linux XP2 RVA 0x28298f0
+const char* BarbarianTribeName::GetRaidingBehaviorTree() const {
+    return m_RaidingBehaviorTree ? m_RaidingBehaviorTree->c_str() : nullptr;
 }
 
 } // namespace GameCore::Definition

@@ -1,7 +1,3 @@
 #include "GameCore/Definition/month.hpp"
 
-// XP2 test 0x22033e0 Month::SetDescription
-// XP2 test 0x2203400 Month::SetMonthType
 // XP2 test 0x231d090 Month::ResolveProperties
-// XP2 test 0x231d0c0 Month::GetTypeName
-// XP2 test 0x29651a0 Month::GetDescription

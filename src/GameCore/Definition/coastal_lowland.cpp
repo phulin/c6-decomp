@@ -1,110 +1,34 @@
 #include "GameCore/Definition/coastal_lowland.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f0270
-void CoastalLowland::SetCoastalLowlandType(const char * coastalLowlandType) {
-    /* XP2 assembly
-    0x21f0270: push   r14
-    0x21f0272: push   rbx
-    0x21f0273: push   rax
-    0x21f0274: mov    rbx,rsi
-    0x21f0277: mov    r14,rdi
-    0x21f027a: lea    rdi,[r14+0x28]
-    0x21f027e: test   rbx,rbx
-    0x21f0281: je     21f0295
-    0x21f0283: mov    rsi,rbx
-    0x21f0286: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f028b: mov    rdi,rbx
-    0x21f028e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f0293: jmp    21f029c
-    0x21f0295: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f029a: xor    eax,eax
-    0x21f029c: mov    DWORD PTR [r14+0x18],eax
-    0x21f02a0: add    rsp,0x8
-    0x21f02a4: pop    rbx
-    0x21f02a5: pop    r14
-    0x21f02a7: ret
-    */
-    ::xp2::unimplemented(0x21f0270);
+// Linux XP2 RVA 0x21f0270
+void CoastalLowland::SetCoastalLowlandType(const char* coastalLowlandType) {
+    m_CoastalLowlandType = coastalLowlandType ? coastalLowlandType : "";
+    m_CoastalLowlandTypeHash = coastalLowlandType ? c6::initialization::MakeHash(coastalLowlandType) : 0;
 }
 
-// XP2 pending 0x21f02b0
-void CoastalLowland::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21f02b0: add    rdi,0x30
-    0x21f02b4: test   rsi,rsi
-    0x21f02b7: je     21f02be
-    0x21f02b9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f02be: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f02b0);
+// Linux XP2 RVA 0x21f02b0
+void CoastalLowland::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x21f02d0
-void CoastalLowland::SetFloodedEvent(const char * floodedEvent) {
-    /* XP2 assembly
-    0x21f02d0: push   r14
-    0x21f02d2: push   rbx
-    0x21f02d3: push   rax
-    0x21f02d4: mov    rbx,rsi
-    0x21f02d7: mov    r14,rdi
-    0x21f02da: lea    rdi,[r14+0x38]
-    0x21f02de: test   rbx,rbx
-    0x21f02e1: je     21f02f5
-    0x21f02e3: mov    rsi,rbx
-    0x21f02e6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f02eb: mov    rdi,rbx
-    0x21f02ee: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f02f3: jmp    21f02fc
-    0x21f02f5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f02fa: xor    eax,eax
-    0x21f02fc: mov    DWORD PTR [r14+0x1c],eax
-    0x21f0300: add    rsp,0x8
-    0x21f0304: pop    rbx
-    0x21f0305: pop    r14
-    0x21f0307: ret
-    */
-    ::xp2::unimplemented(0x21f02d0);
+// Linux XP2 RVA 0x21f02d0
+void CoastalLowland::SetFloodedEvent(const char* floodedEvent) {
+    m_FloodedEvent = floodedEvent ? floodedEvent : "";
+    m_FloodedEventHash = floodedEvent ? c6::initialization::MakeHash(floodedEvent) : 0;
 }
 
-// XP2 pending 0x21f0310
-void CoastalLowland::SetName(const char * name) {
-    /* XP2 assembly
-    0x21f0310: add    rdi,0x40
-    0x21f0314: test   rsi,rsi
-    0x21f0317: je     21f031e
-    0x21f0319: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f031e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f0310);
+// Linux XP2 RVA 0x21f0310
+void CoastalLowland::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x21f0330
-void CoastalLowland::SetSubmergedEvent(const char * submergedEvent) {
-    /* XP2 assembly
-    0x21f0330: push   r14
-    0x21f0332: push   rbx
-    0x21f0333: push   rax
-    0x21f0334: mov    rbx,rsi
-    0x21f0337: mov    r14,rdi
-    0x21f033a: lea    rdi,[r14+0x48]
-    0x21f033e: test   rbx,rbx
-    0x21f0341: je     21f0355
-    0x21f0343: mov    rsi,rbx
-    0x21f0346: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f034b: mov    rdi,rbx
-    0x21f034e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f0353: jmp    21f035c
-    0x21f0355: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f035a: xor    eax,eax
-    0x21f035c: mov    DWORD PTR [r14+0x20],eax
-    0x21f0360: add    rsp,0x8
-    0x21f0364: pop    rbx
-    0x21f0365: pop    r14
-    0x21f0367: ret
-    */
-    ::xp2::unimplemented(0x21f0330);
+// Linux XP2 RVA 0x21f0330
+void CoastalLowland::SetSubmergedEvent(const char* submergedEvent) {
+    m_SubmergedEvent = submergedEvent ? submergedEvent : "";
+    m_SubmergedEventHash = submergedEvent ? c6::initialization::MakeHash(submergedEvent) : 0;
 }
 
 // XP2 pending 0x222a860
@@ -223,13 +147,9 @@ void CoastalLowland::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231b460);
 }
 
-// XP2 pending 0x231b490
-const char * CoastalLowland::GetTypeName() const {
-    /* XP2 assembly
-    0x231b490: add    rdi,0x28
-    0x231b494: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231b490);
+// Linux XP2 RVA 0x231b490
+const char* CoastalLowland::GetTypeName() const {
+    return m_CoastalLowlandType.c_str();
 }
 
 } // namespace GameCore::Definition

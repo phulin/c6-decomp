@@ -5,9 +5,19 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class BarbarianTribe : public IProperties {
 public:
+    std::string m_CityAttackOperation{};
+    std::optional<std::string> m_Name{};
+    std::string m_RaidingBehaviorTree{};
+    std::optional<std::string> m_RequiredResource{};
+    std::string m_ScoutingBehaviorTree{};
+    std::string m_TribeType{};
+
     std::int32_t m_DatabaseRowId{};
     BarbarianAttackForceReferenceCollection m_AttackCollection{};
 
@@ -92,29 +102,17 @@ public:
     // Linux XP2 RVA 0x28299c0
     [[nodiscard]] std::int32_t GetTurnsToWarriorSpawn() const { return m_TurnsToWarriorSpawn; }
 
-    // XP2 declaration 0x21e9990
     void SetCityAttackOperation(const char * cityAttackOperation);
-    // XP2 declaration 0x21e99b0
     void SetDefenderTag(const char * defenderTag);
-    // XP2 declaration 0x21e99d0
     void SetMeleeTag(const char * meleeTag);
-    // XP2 declaration 0x21e99f0
     void SetName(const char * name);
-    // XP2 declaration 0x21e9a50
     void SetRaidingBehaviorTree(const char * raidingBehaviorTree);
-    // XP2 declaration 0x21e9a70
     void SetRangedTag(const char * rangedTag);
-    // XP2 declaration 0x21e9a90
     void SetRequiredResource(const char * requiredResource);
-    // XP2 declaration 0x21e9b00
     void SetScoutingBehaviorTree(const char * scoutingBehaviorTree);
-    // XP2 declaration 0x21e9b20
     void SetScoutTag(const char * scoutTag);
-    // XP2 declaration 0x21e9b40
     void SetSiegeTag(const char * siegeTag);
-    // XP2 declaration 0x21e9b60
     void SetSupportTag(const char * supportTag);
-    // XP2 declaration 0x21e9bd0
     void SetTribeType(const char * tribeType);
     // XP2 declaration 0x2221f40
     static void Construct();
@@ -123,13 +121,9 @@ public:
     void Destruct();
     // XP2 declaration 0x231ad00
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231ad30
     const char * GetTypeName() const;
-    // XP2 declaration 0x2829790
     const char * GetScoutingBehaviorTree() const;
-    // XP2 declaration 0x2829920
     const char * GetRaidingBehaviorTree() const;
-    // XP2 declaration 0x2829940
     const char * GetCityAttackOperation() const;
 };
 }

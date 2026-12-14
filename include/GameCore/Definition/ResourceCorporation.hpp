@@ -17,19 +17,14 @@ public:
     // Linux XP2 RVA 0x22fff40
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_ResourceTypeHash; }
 
-    // XP2 declaration 0x2215540
     void SetResourceEffect(const char * resourceEffect);
-    // XP2 declaration 0x22155a0
     void SetResourceEffectTExt(const char * resourceEffectTExt);
-    // XP2 declaration 0x2215600
     void SetResourceType(const char * resourceType);
     ResourceCorporation();
     virtual ~ResourceCorporation();
     // XP2 declaration 0x231dfe0
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231e010
     const char * GetTypeName() const;
-    // XP2 declaration 0x2d98840
     const char * GetResourceEffectTExt() const;
 
 private:

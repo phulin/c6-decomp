@@ -22,9 +22,7 @@ public:
     // Linux XP2 RVA 0x2320fc0
     void SetFeatureReference(const Feature* featureReference) { m_FeatureReference = featureReference; }
 
-    // XP2 declaration 0x2217c00
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x2217c40
     void SetFeatureType(const char * featureType);
     StartBiasFeature();
     virtual ~StartBiasFeature();

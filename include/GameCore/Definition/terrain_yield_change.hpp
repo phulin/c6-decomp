@@ -4,9 +4,15 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Terrain_YieldChange : public IProperties {
 public:
+    std::string m_TerrainType{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Yield* m_YieldReference{};
@@ -33,9 +39,7 @@ public:
     // Linux XP2 RVA 0x2bf69f0
     [[nodiscard]] std::uint32_t GetYieldTypeHash() const { return m_YieldTypeHash; }
 
-    // XP2 declaration 0x2219fe0
     void SetTerrainType(const char * terrainType);
-    // XP2 declaration 0x221a020
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x22727e0
     static void Construct();

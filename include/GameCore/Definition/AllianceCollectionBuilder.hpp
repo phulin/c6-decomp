@@ -6,7 +6,6 @@ namespace GameCore::Definition {
 
 class AllianceCollectionBuilder {
 public:
-    // XP2 declaration 0x21e8e90
     static GameCore::Definition::Alliance * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
     static const char * GetBuilderCountSql();
     static const char * GetBuilderSql();

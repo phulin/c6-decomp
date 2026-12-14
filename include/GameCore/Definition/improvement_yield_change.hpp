@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Improvement_YieldChange : public IProperties {
 public:
+    std::string m_ImprovementType{};
+    std::string m_YieldType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Improvement* m_ImprovementReference{};
@@ -35,9 +41,7 @@ public:
     // Linux XP2 RVA 0x21d5da0
     [[nodiscard]] std::int32_t GetYieldChange() const { return m_YieldChange; }
 
-    // XP2 declaration 0x2201050
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x2201070
     void SetYieldType(const char * yieldType);
     // XP2 declaration 0x223d630
     static void Construct();

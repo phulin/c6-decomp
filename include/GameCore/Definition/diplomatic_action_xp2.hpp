@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class DiplomaticAction_XP2 : public IProperties {
 public:
+    std::string m_DiplomaticActionType{};
+    std::optional<std::string> m_PromiseType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     std::int32_t m_GrievanceCost{};
@@ -50,11 +56,8 @@ public:
     // Linux XP2 RVA 0x22bf0f0
     [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DiplomaticActionTypeHash; }
 
-    // XP2 declaration 0x21f2fe0
     void SetDiplomaticActionType(const char * diplomaticActionType);
-    // XP2 declaration 0x21f3020
     void SetPromiseType(const char * promiseType);
-    // XP2 declaration 0x21f30a0
     void SetRequiredPromise(const char * requiredPromise);
     // XP2 declaration 0x222c580
     static void Construct();
@@ -63,7 +66,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231b860
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b890
     const char * GetTypeName() const;
 };
 }

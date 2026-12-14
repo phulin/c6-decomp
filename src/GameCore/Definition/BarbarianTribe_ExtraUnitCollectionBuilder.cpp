@@ -1,64 +1,17 @@
 #include "GameCore/Definition/BarbarianTribe_ExtraUnitCollectionBuilder.hpp"
+#include "Database/interfaces.hpp"
+#include "GameCore/Definition/barbarian_tribe_extra_unit.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ea6b0
-GameCore::Definition::BarbarianTribe_ExtraUnit * BarbarianTribe_ExtraUnitCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * pQuery) {
-    /* XP2 assembly
-    0x21ea6b0: push   r14
-    0x21ea6b2: push   rbx
-    0x21ea6b3: push   rax
-    0x21ea6b4: mov    r14,rdi
-    0x21ea6b7: mov    edi,0x38
-    0x21ea6bc: call   1e72570 <operator new(unsigned long)@plt>
-    0x21ea6c1: mov    rbx,rax
-    0x21ea6c4: xorps  xmm0,xmm0
-    0x21ea6c7: movaps XMMWORD PTR [rbx+0x20],xmm0
-    0x21ea6cb: movaps XMMWORD PTR [rbx+0x10],xmm0
-    0x21ea6cf: movaps XMMWORD PTR [rbx],xmm0
-    0x21ea6d2: mov    QWORD PTR [rbx+0x30],0x0
-    0x21ea6da: mov    rdi,rbx
-    0x21ea6dd: call   1e40a40 <GameCore::Definition::BarbarianTribe_ExtraUnit::BarbarianTribe_ExtraUnit()@plt>
-    0x21ea6e2: mov    rax,QWORD PTR [r14]
-    0x21ea6e5: xor    esi,esi
-    0x21ea6e7: mov    rdi,r14
-    0x21ea6ea: call   QWORD PTR [rax+0xf8]
-    0x21ea6f0: mov    rdi,rbx
-    0x21ea6f3: mov    esi,eax
-    0x21ea6f5: call   1e23d50 <GameCore::Definition::BarbarianTribe_ExtraUnit::SetDatabaseRowId(int)@plt>
-    0x21ea6fa: mov    rax,QWORD PTR [r14]
-    0x21ea6fd: mov    esi,0x1
-    0x21ea702: mov    rdi,r14
-    0x21ea705: call   QWORD PTR [rax+0xf8]
-    0x21ea70b: mov    rdi,rbx
-    0x21ea70e: mov    esi,eax
-    0x21ea710: call   1e8ea00 <GameCore::Definition::BarbarianTribe_ExtraUnit::SetNumber(int)@plt>
-    0x21ea715: mov    rax,QWORD PTR [r14]
-    0x21ea718: mov    esi,0x2
-    0x21ea71d: mov    rdi,r14
-    0x21ea720: call   QWORD PTR [rax+0xe8]
-    0x21ea726: mov    rdi,rbx
-    0x21ea729: mov    rsi,rax
-    0x21ea72c: call   1e12fa0 <GameCore::Definition::BarbarianTribe_ExtraUnit::SetTribeType(char const*)@plt>
-    0x21ea731: mov    rax,QWORD PTR [r14]
-    0x21ea734: mov    esi,0x3
-    0x21ea739: mov    rdi,r14
-    0x21ea73c: call   QWORD PTR [rax+0xe8]
-    0x21ea742: mov    rdi,rbx
-    0x21ea745: mov    rsi,rax
-    0x21ea748: call   1e4c2e0 <GameCore::Definition::BarbarianTribe_ExtraUnit::SetUnitType(char const*)@plt>
-    0x21ea74d: mov    rax,rbx
-    0x21ea750: add    rsp,0x8
-    0x21ea754: pop    rbx
-    0x21ea755: pop    r14
-    0x21ea757: ret
-    0x21ea758: mov    r14,rax
-    0x21ea75b: mov    rdi,rbx
-    0x21ea75e: call   1e79f60 <operator delete(void*)@plt>
-    0x21ea763: mov    rdi,r14
-    0x21ea766: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21ea6b0);
+// Linux XP2 RVA 0x21ea6b0
+BarbarianTribe_ExtraUnit* BarbarianTribe_ExtraUnitCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1* query) {
+    auto row = std::make_unique<BarbarianTribe_ExtraUnit>();
+    row->SetDatabaseRowId(query->GetInt(0));
+    row->SetNumber(query->GetInt(1));
+    row->SetTribeType(query->GetText(2));
+    row->SetUnitType(query->GetText(3));
+    return row.release();
 }
 
 // Linux XP2 RVA 0x21ea770

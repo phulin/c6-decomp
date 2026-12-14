@@ -1,179 +1,45 @@
 #include "GameCore/Definition/diplomatic_visibility_source.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21f3fc0
-void DiplomaticVisibilitySource::SetActionDescription(const char * actionDescription) {
-    /* XP2 assembly
-    0x21f3fc0: add    rdi,0x20
-    0x21f3fc4: test   rsi,rsi
-    0x21f3fc7: je     21f3fce
-    0x21f3fc9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f3fce: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f3fc0);
+// Linux XP2 RVA 0x21f3fc0
+void DiplomaticVisibilitySource::SetActionDescription(const char* actionDescription) {
+    m_ActionDescription = actionDescription ? actionDescription : "";
 }
 
-// XP2 pending 0x21f3fe0
-void DiplomaticVisibilitySource::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x21f3fe0: add    rdi,0x28
-    0x21f3fe4: test   rsi,rsi
-    0x21f3fe7: je     21f3fee
-    0x21f3fe9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f3fee: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f3fe0);
+// Linux XP2 RVA 0x21f3fe0
+void DiplomaticVisibilitySource::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x21f4000
-void DiplomaticVisibilitySource::SetGossipString(const char * gossipString) {
-    /* XP2 assembly
-    0x21f4000: add    rdi,0x30
-    0x21f4004: test   rsi,rsi
-    0x21f4007: je     21f400e
-    0x21f4009: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f400e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21f4000);
+// Linux XP2 RVA 0x21f4000
+void DiplomaticVisibilitySource::SetGossipString(const char* gossipString) {
+    m_GossipString = gossipString ? gossipString : "";
 }
 
-// XP2 pending 0x21f4020
-void DiplomaticVisibilitySource::SetGreatPersonIndividualType(const char * greatPersonIndividualType) {
-    /* XP2 assembly
-    0x21f4020: push   r14
-    0x21f4022: push   rbx
-    0x21f4023: push   rax
-    0x21f4024: mov    rbx,rdi
-    0x21f4027: test   rsi,rsi
-    0x21f402a: je     21f4056
-    0x21f402c: mov    r14,rsp
-    0x21f402f: mov    rdi,r14
-    0x21f4032: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f4037: add    rbx,0x40
-    0x21f403b: mov    rdi,rbx
-    0x21f403e: mov    rsi,r14
-    0x21f4041: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f4046: mov    rdi,rsp
-    0x21f4049: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f404e: add    rsp,0x8
-    0x21f4052: pop    rbx
-    0x21f4053: pop    r14
-    0x21f4055: ret
-    0x21f4056: add    rbx,0x40
-    0x21f405a: mov    rdi,rbx
-    0x21f405d: add    rsp,0x8
-    0x21f4061: pop    rbx
-    0x21f4062: pop    r14
-    0x21f4064: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f4069: mov    rbx,rax
-    0x21f406c: mov    rdi,rsp
-    0x21f406f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f4074: mov    rdi,rbx
-    0x21f4077: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f4020);
+// Linux XP2 RVA 0x21f4020
+void DiplomaticVisibilitySource::SetGreatPersonIndividualType(const char* greatPersonIndividualType) {
+    if (greatPersonIndividualType) m_GreatPersonIndividualType = greatPersonIndividualType;
+    else m_GreatPersonIndividualType.reset();
 }
 
-// XP2 pending 0x21f4080
-void DiplomaticVisibilitySource::SetPrereqTech(const char * prereqTech) {
-    /* XP2 assembly
-    0x21f4080: push   r14
-    0x21f4082: push   rbx
-    0x21f4083: push   rax
-    0x21f4084: mov    rbx,rdi
-    0x21f4087: test   rsi,rsi
-    0x21f408a: je     21f40b6
-    0x21f408c: mov    r14,rsp
-    0x21f408f: mov    rdi,r14
-    0x21f4092: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f4097: add    rbx,0x50
-    0x21f409b: mov    rdi,rbx
-    0x21f409e: mov    rsi,r14
-    0x21f40a1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f40a6: mov    rdi,rsp
-    0x21f40a9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f40ae: add    rsp,0x8
-    0x21f40b2: pop    rbx
-    0x21f40b3: pop    r14
-    0x21f40b5: ret
-    0x21f40b6: add    rbx,0x50
-    0x21f40ba: mov    rdi,rbx
-    0x21f40bd: add    rsp,0x8
-    0x21f40c1: pop    rbx
-    0x21f40c2: pop    r14
-    0x21f40c4: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f40c9: mov    rbx,rax
-    0x21f40cc: mov    rdi,rsp
-    0x21f40cf: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f40d4: mov    rdi,rbx
-    0x21f40d7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f4080);
+// Linux XP2 RVA 0x21f4080
+void DiplomaticVisibilitySource::SetPrereqTech(const char* prereqTech) {
+    if (prereqTech) m_PrereqTech = prereqTech;
+    else m_PrereqTech.reset();
 }
 
-// XP2 pending 0x21f40e0
-void DiplomaticVisibilitySource::SetTraitType(const char * traitType) {
-    /* XP2 assembly
-    0x21f40e0: push   r14
-    0x21f40e2: push   rbx
-    0x21f40e3: push   rax
-    0x21f40e4: mov    rbx,rdi
-    0x21f40e7: test   rsi,rsi
-    0x21f40ea: je     21f4116
-    0x21f40ec: mov    r14,rsp
-    0x21f40ef: mov    rdi,r14
-    0x21f40f2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21f40f7: add    rbx,0x60
-    0x21f40fb: mov    rdi,rbx
-    0x21f40fe: mov    rsi,r14
-    0x21f4101: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21f4106: mov    rdi,rsp
-    0x21f4109: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f410e: add    rsp,0x8
-    0x21f4112: pop    rbx
-    0x21f4113: pop    r14
-    0x21f4115: ret
-    0x21f4116: add    rbx,0x60
-    0x21f411a: mov    rdi,rbx
-    0x21f411d: add    rsp,0x8
-    0x21f4121: pop    rbx
-    0x21f4122: pop    r14
-    0x21f4124: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21f4129: mov    rbx,rax
-    0x21f412c: mov    rdi,rsp
-    0x21f412f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21f4134: mov    rdi,rbx
-    0x21f4137: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21f40e0);
+// Linux XP2 RVA 0x21f40e0
+void DiplomaticVisibilitySource::SetTraitType(const char* traitType) {
+    if (traitType) m_TraitType = traitType;
+    else m_TraitType.reset();
 }
 
-// XP2 pending 0x21f4140
-void DiplomaticVisibilitySource::SetVisibilitySourceType(const char * visibilitySourceType) {
-    /* XP2 assembly
-    0x21f4140: push   r14
-    0x21f4142: push   rbx
-    0x21f4143: push   rax
-    0x21f4144: mov    rbx,rsi
-    0x21f4147: mov    r14,rdi
-    0x21f414a: lea    rdi,[r14+0x38]
-    0x21f414e: test   rbx,rbx
-    0x21f4151: je     21f4165
-    0x21f4153: mov    rsi,rbx
-    0x21f4156: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21f415b: mov    rdi,rbx
-    0x21f415e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21f4163: jmp    21f416c
-    0x21f4165: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21f416a: xor    eax,eax
-    0x21f416c: mov    DWORD PTR [r14+0x18],eax
-    0x21f4170: add    rsp,0x8
-    0x21f4174: pop    rbx
-    0x21f4175: pop    r14
-    0x21f4177: ret
-    */
-    ::xp2::unimplemented(0x21f4140);
+// Linux XP2 RVA 0x21f4140
+void DiplomaticVisibilitySource::SetVisibilitySourceType(const char* visibilitySourceType) {
+    m_VisibilitySourceType = visibilitySourceType ? visibilitySourceType : "";
+    m_VisibilitySourceTypeHash = visibilitySourceType ? c6::initialization::MakeHash(visibilitySourceType) : 0;
 }
 
 // XP2 pending 0x222db90
@@ -312,13 +178,9 @@ void DiplomaticVisibilitySource::ResolveProperties(Database::IDatabaseQuery1 * p
     ::xp2::unimplemented(0x231b970);
 }
 
-// XP2 pending 0x29b36c0
-const char * DiplomaticVisibilitySource::GetGossipString() const {
-    /* XP2 assembly
-    0x29b36c0: add    rdi,0x30
-    0x29b36c4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x29b36c0);
+// Linux XP2 RVA 0x29b36c0
+const char* DiplomaticVisibilitySource::GetGossipString() const {
+    return m_GossipString.c_str();
 }
 
 } // namespace GameCore::Definition

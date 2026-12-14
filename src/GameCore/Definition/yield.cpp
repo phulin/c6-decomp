@@ -1,56 +1,22 @@
 #include "GameCore/Definition/yield.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221f7d0
-void Yield::SetIconString(const char * iconString) {
-    /* XP2 assembly
-    0x221f7d0: add    rdi,0x28
-    0x221f7d4: test   rsi,rsi
-    0x221f7d7: je     221f7de
-    0x221f7d9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221f7de: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221f7d0);
+// Linux XP2 RVA 0x221f7d0
+void Yield::SetIconString(const char* iconString) {
+    m_IconString = iconString ? iconString : "";
 }
 
-// XP2 pending 0x221f7f0
-void Yield::SetName(const char * name) {
-    /* XP2 assembly
-    0x221f7f0: add    rdi,0x30
-    0x221f7f4: test   rsi,rsi
-    0x221f7f7: je     221f7fe
-    0x221f7f9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221f7fe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221f7f0);
+// Linux XP2 RVA 0x221f7f0
+void Yield::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x221f810
-void Yield::SetYieldType(const char * yieldType) {
-    /* XP2 assembly
-    0x221f810: push   r14
-    0x221f812: push   rbx
-    0x221f813: push   rax
-    0x221f814: mov    rbx,rsi
-    0x221f817: mov    r14,rdi
-    0x221f81a: lea    rdi,[r14+0x38]
-    0x221f81e: test   rbx,rbx
-    0x221f821: je     221f835
-    0x221f823: mov    rsi,rbx
-    0x221f826: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221f82b: mov    rdi,rbx
-    0x221f82e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221f833: jmp    221f83c
-    0x221f835: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221f83a: xor    eax,eax
-    0x221f83c: mov    DWORD PTR [r14+0x18],eax
-    0x221f840: add    rsp,0x8
-    0x221f844: pop    rbx
-    0x221f845: pop    r14
-    0x221f847: ret
-    */
-    ::xp2::unimplemented(0x221f810);
+// Linux XP2 RVA 0x221f810
+void Yield::SetYieldType(const char* yieldType) {
+    m_YieldType = yieldType ? yieldType : "";
+    m_YieldTypeHash = yieldType ? c6::initialization::MakeHash(yieldType) : 0;
 }
 
 // XP2 pending 0x2277a70

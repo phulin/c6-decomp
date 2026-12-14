@@ -1,114 +1,26 @@
 #include "GameCore/Definition/GreatWork_ImprovementType.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21fdd20
-void GreatWork_ImprovementType::SetGreatWorkType(const char * greatWorkType) {
-    /* XP2 assembly
-    0x21fdd20: push   r14
-    0x21fdd22: push   rbx
-    0x21fdd23: push   rax
-    0x21fdd24: mov    rbx,rsi
-    0x21fdd27: mov    r14,rdi
-    0x21fdd2a: lea    rdi,[r14+0x28]
-    0x21fdd2e: test   rbx,rbx
-    0x21fdd31: je     21fdd45
-    0x21fdd33: mov    rsi,rbx
-    0x21fdd36: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21fdd3b: mov    rdi,rbx
-    0x21fdd3e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fdd43: jmp    21fdd4c
-    0x21fdd45: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21fdd4a: xor    eax,eax
-    0x21fdd4c: mov    DWORD PTR [r14+0x18],eax
-    0x21fdd50: add    rsp,0x8
-    0x21fdd54: pop    rbx
-    0x21fdd55: pop    r14
-    0x21fdd57: ret
-    */
-    xp2::unimplemented(0x21fdd20);
+// Linux XP2 RVA 0x21fdd20
+void GreatWork_ImprovementType::SetGreatWorkType(const char* greatWorkType) {
+    m_GreatWorkType = greatWorkType ? greatWorkType : "";
+    m_GreatWorkTypeHash = greatWorkType ? c6::initialization::MakeHash(greatWorkType) : 0;
 }
 
-// XP2 pending 0x21fdd60
-void GreatWork_ImprovementType::SetImprovementType(const char * improvementType) {
-    /* XP2 assembly
-    0x21fdd60: push   r15
-    0x21fdd62: push   r14
-    0x21fdd64: push   rbx
-    0x21fdd65: sub    rsp,0x10
-    0x21fdd69: mov    rbx,rsi
-    0x21fdd6c: mov    r14,rdi
-    0x21fdd6f: test   rbx,rbx
-    0x21fdd72: je     21fdda4
-    0x21fdd74: lea    r15,[rsp+0x8]
-    0x21fdd79: mov    rdi,r15
-    0x21fdd7c: mov    rsi,rbx
-    0x21fdd7f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fdd84: lea    rdi,[r14+0x30]
-    0x21fdd88: mov    rsi,r15
-    0x21fdd8b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fdd90: lea    rdi,[rsp+0x8]
-    0x21fdd95: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fdd9a: mov    rdi,rbx
-    0x21fdd9d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fdda2: jmp    21fddaf
-    0x21fdda4: lea    rdi,[r14+0x30]
-    0x21fdda8: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fddad: xor    eax,eax
-    0x21fddaf: mov    DWORD PTR [r14+0x1c],eax
-    0x21fddb3: add    rsp,0x10
-    0x21fddb7: pop    rbx
-    0x21fddb8: pop    r14
-    0x21fddba: pop    r15
-    0x21fddbc: ret
-    0x21fddbd: mov    rbx,rax
-    0x21fddc0: lea    rdi,[rsp+0x8]
-    0x21fddc5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fddca: mov    rdi,rbx
-    0x21fddcd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21fdd60);
+// Linux XP2 RVA 0x21fdd60
+void GreatWork_ImprovementType::SetImprovementType(const char* improvementType) {
+    if (improvementType) m_ImprovementType = improvementType;
+    else m_ImprovementType.reset();
+    m_ImprovementTypeHash = improvementType ? c6::initialization::MakeHash(improvementType) : 0;
 }
 
-// XP2 pending 0x21fdde0
-void GreatWork_ImprovementType::SetResourceType(const char * resourceType) {
-    /* XP2 assembly
-    0x21fdde0: push   r15
-    0x21fdde2: push   r14
-    0x21fdde4: push   rbx
-    0x21fdde5: sub    rsp,0x10
-    0x21fdde9: mov    rbx,rsi
-    0x21fddec: mov    r14,rdi
-    0x21fddef: test   rbx,rbx
-    0x21fddf2: je     21fde24
-    0x21fddf4: lea    r15,[rsp+0x8]
-    0x21fddf9: mov    rdi,r15
-    0x21fddfc: mov    rsi,rbx
-    0x21fddff: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x21fde04: lea    rdi,[r14+0x40]
-    0x21fde08: mov    rsi,r15
-    0x21fde0b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x21fde10: lea    rdi,[rsp+0x8]
-    0x21fde15: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fde1a: mov    rdi,rbx
-    0x21fde1d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21fde22: jmp    21fde2f
-    0x21fde24: lea    rdi,[r14+0x40]
-    0x21fde28: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x21fde2d: xor    eax,eax
-    0x21fde2f: mov    DWORD PTR [r14+0x20],eax
-    0x21fde33: add    rsp,0x10
-    0x21fde37: pop    rbx
-    0x21fde38: pop    r14
-    0x21fde3a: pop    r15
-    0x21fde3c: ret
-    0x21fde3d: mov    rbx,rax
-    0x21fde40: lea    rdi,[rsp+0x8]
-    0x21fde45: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x21fde4a: mov    rdi,rbx
-    0x21fde4d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21fdde0);
+// Linux XP2 RVA 0x21fdde0
+void GreatWork_ImprovementType::SetResourceType(const char* resourceType) {
+    if (resourceType) m_ResourceType = resourceType;
+    else m_ResourceType.reset();
+    m_ResourceTypeHash = resourceType ? c6::initialization::MakeHash(resourceType) : 0;
 }
 
 // Linux XP2 RVA 0x22392d0
@@ -138,13 +50,9 @@ void GreatWork_ImprovementType::ResolveProperties(Database::IDatabaseQuery1 * pQ
     xp2::unimplemented(0x231c7a0);
 }
 
-// XP2 pending 0x231c7d0
-const char * GreatWork_ImprovementType::GetTypeName() const {
-    /* XP2 assembly
-    0x231c7d0: add    rdi,0x28
-    0x231c7d4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x231c7d0);
+// Linux XP2 RVA 0x231c7d0
+const char* GreatWork_ImprovementType::GetTypeName() const {
+    return m_GreatWorkType.c_str();
 }
 
 } // namespace GameCore::Definition

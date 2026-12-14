@@ -1,81 +1,23 @@
 #include "GameCore/Definition/loyalty_level.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2201950
-void LoyaltyLevel::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x2201950: push   r14
-    0x2201952: push   rbx
-    0x2201953: push   rax
-    0x2201954: mov    rbx,rdi
-    0x2201957: test   rsi,rsi
-    0x220195a: je     2201986
-    0x220195c: mov    r14,rsp
-    0x220195f: mov    rdi,r14
-    0x2201962: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2201967: add    rbx,0x40
-    0x220196b: mov    rdi,rbx
-    0x220196e: mov    rsi,r14
-    0x2201971: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2201976: mov    rdi,rsp
-    0x2201979: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220197e: add    rsp,0x8
-    0x2201982: pop    rbx
-    0x2201983: pop    r14
-    0x2201985: ret
-    0x2201986: add    rbx,0x40
-    0x220198a: mov    rdi,rbx
-    0x220198d: add    rsp,0x8
-    0x2201991: pop    rbx
-    0x2201992: pop    r14
-    0x2201994: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2201999: mov    rbx,rax
-    0x220199c: mov    rdi,rsp
-    0x220199f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22019a4: mov    rdi,rbx
-    0x22019a7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2201950);
+// Linux XP2 RVA 0x2201950
+void LoyaltyLevel::SetDescription(const char* description) {
+    if (description) m_Description = description;
+    else m_Description.reset();
 }
 
-// XP2 pending 0x22019b0
-void LoyaltyLevel::SetLoyaltyLevelType(const char * loyaltyLevelType) {
-    /* XP2 assembly
-    0x22019b0: push   r14
-    0x22019b2: push   rbx
-    0x22019b3: push   rax
-    0x22019b4: mov    rbx,rsi
-    0x22019b7: mov    r14,rdi
-    0x22019ba: lea    rdi,[r14+0x30]
-    0x22019be: test   rbx,rbx
-    0x22019c1: je     22019d5
-    0x22019c3: mov    rsi,rbx
-    0x22019c6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22019cb: mov    rdi,rbx
-    0x22019ce: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x22019d3: jmp    22019dc
-    0x22019d5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x22019da: xor    eax,eax
-    0x22019dc: mov    DWORD PTR [r14+0x18],eax
-    0x22019e0: add    rsp,0x8
-    0x22019e4: pop    rbx
-    0x22019e5: pop    r14
-    0x22019e7: ret
-    */
-    ::xp2::unimplemented(0x22019b0);
+// Linux XP2 RVA 0x22019b0
+void LoyaltyLevel::SetLoyaltyLevelType(const char* loyaltyLevelType) {
+    m_LoyaltyLevelType = loyaltyLevelType ? loyaltyLevelType : "";
+    m_LoyaltyLevelTypeHash = loyaltyLevelType ? c6::initialization::MakeHash(loyaltyLevelType) : 0;
 }
 
-// XP2 pending 0x22019f0
-void LoyaltyLevel::SetName(const char * name) {
-    /* XP2 assembly
-    0x22019f0: add    rdi,0x38
-    0x22019f4: test   rsi,rsi
-    0x22019f7: je     22019fe
-    0x22019f9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x22019fe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x22019f0);
+// Linux XP2 RVA 0x22019f0
+void LoyaltyLevel::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
 // XP2 pending 0x223e130
@@ -172,13 +114,9 @@ void LoyaltyLevel::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231cd80);
 }
 
-// XP2 pending 0x231cdb0
-const char * LoyaltyLevel::GetTypeName() const {
-    /* XP2 assembly
-    0x231cdb0: add    rdi,0x30
-    0x231cdb4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231cdb0);
+// Linux XP2 RVA 0x231cdb0
+const char* LoyaltyLevel::GetTypeName() const {
+    return m_LoyaltyLevelType.c_str();
 }
 
 } // namespace GameCore::Definition

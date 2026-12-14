@@ -1,44 +1,17 @@
 #include "GameCore/Definition/unit_upgrade.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x221e250
-void UnitUpgrade::SetUnit(const char * unit) {
-    /* XP2 assembly
-    0x221e250: push   r14
-    0x221e252: push   rbx
-    0x221e253: push   rax
-    0x221e254: mov    rbx,rsi
-    0x221e257: mov    r14,rdi
-    0x221e25a: lea    rdi,[r14+0x20]
-    0x221e25e: test   rbx,rbx
-    0x221e261: je     221e275
-    0x221e263: mov    rsi,rbx
-    0x221e266: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221e26b: mov    rdi,rbx
-    0x221e26e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x221e273: jmp    221e27c
-    0x221e275: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x221e27a: xor    eax,eax
-    0x221e27c: mov    DWORD PTR [r14+0x18],eax
-    0x221e280: add    rsp,0x8
-    0x221e284: pop    rbx
-    0x221e285: pop    r14
-    0x221e287: ret
-    */
-    ::xp2::unimplemented(0x221e250);
+// Linux XP2 RVA 0x221e250
+void UnitUpgrade::SetUnit(const char* unit) {
+    m_Unit = unit ? unit : "";
+    m_UnitHash = unit ? c6::initialization::MakeHash(unit) : 0;
 }
 
-// XP2 pending 0x221e290
-void UnitUpgrade::SetUpgradeUnit(const char * upgradeUnit) {
-    /* XP2 assembly
-    0x221e290: add    rdi,0x28
-    0x221e294: test   rsi,rsi
-    0x221e297: je     221e29e
-    0x221e299: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x221e29e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x221e290);
+// Linux XP2 RVA 0x221e290
+void UnitUpgrade::SetUpgradeUnit(const char* upgradeUnit) {
+    m_UpgradeUnit = upgradeUnit ? upgradeUnit : "";
 }
 
 // XP2 pending 0x2276d40

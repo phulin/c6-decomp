@@ -1,282 +1,59 @@
 #include "GameCore/Definition/random_event.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x2208520
-void RandomEvent::SetDescription(const char * description) {
-    /* XP2 assembly
-    0x2208520: add    rdi,0x50
-    0x2208524: test   rsi,rsi
-    0x2208527: je     220852e
-    0x2208529: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220852e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2208520);
+// Linux XP2 RVA 0x2208520
+void RandomEvent::SetDescription(const char* description) {
+    m_Description = description ? description : "";
 }
 
-// XP2 pending 0x2208540
-void RandomEvent::SetEffectOperatorType(const char * effectOperatorType) {
-    /* XP2 assembly
-    0x2208540: push   r15
-    0x2208542: push   r14
-    0x2208544: push   rbx
-    0x2208545: sub    rsp,0x10
-    0x2208549: mov    rbx,rsi
-    0x220854c: mov    r14,rdi
-    0x220854f: test   rbx,rbx
-    0x2208552: je     2208584
-    0x2208554: lea    r15,[rsp+0x8]
-    0x2208559: mov    rdi,r15
-    0x220855c: mov    rsi,rbx
-    0x220855f: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2208564: lea    rdi,[r14+0x68]
-    0x2208568: mov    rsi,r15
-    0x220856b: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2208570: lea    rdi,[rsp+0x8]
-    0x2208575: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220857a: mov    rdi,rbx
-    0x220857d: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2208582: jmp    220858f
-    0x2208584: lea    rdi,[r14+0x68]
-    0x2208588: call   1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x220858d: xor    eax,eax
-    0x220858f: mov    DWORD PTR [r14+0x1c],eax
-    0x2208593: add    rsp,0x10
-    0x2208597: pop    rbx
-    0x2208598: pop    r14
-    0x220859a: pop    r15
-    0x220859c: ret
-    0x220859d: mov    rbx,rax
-    0x22085a0: lea    rdi,[rsp+0x8]
-    0x22085a5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22085aa: mov    rdi,rbx
-    0x22085ad: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2208540);
+// Linux XP2 RVA 0x2208540
+void RandomEvent::SetEffectOperatorType(const char* effectOperatorType) {
+    if (effectOperatorType) m_EffectOperatorType = effectOperatorType;
+    else m_EffectOperatorType.reset();
+    m_EffectOperatorTypeHash = effectOperatorType ? c6::initialization::MakeHash(effectOperatorType) : 0;
 }
 
-// XP2 pending 0x22085c0
-void RandomEvent::SetEffectString(const char * effectString) {
-    /* XP2 assembly
-    0x22085c0: push   r14
-    0x22085c2: push   rbx
-    0x22085c3: push   rax
-    0x22085c4: mov    rbx,rdi
-    0x22085c7: test   rsi,rsi
-    0x22085ca: je     22085f6
-    0x22085cc: mov    r14,rsp
-    0x22085cf: mov    rdi,r14
-    0x22085d2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x22085d7: add    rbx,0x78
-    0x22085db: mov    rdi,rbx
-    0x22085de: mov    rsi,r14
-    0x22085e1: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x22085e6: mov    rdi,rsp
-    0x22085e9: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22085ee: add    rsp,0x8
-    0x22085f2: pop    rbx
-    0x22085f3: pop    r14
-    0x22085f5: ret
-    0x22085f6: add    rbx,0x78
-    0x22085fa: mov    rdi,rbx
-    0x22085fd: add    rsp,0x8
-    0x2208601: pop    rbx
-    0x2208602: pop    r14
-    0x2208604: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x2208609: mov    rbx,rax
-    0x220860c: mov    rdi,rsp
-    0x220860f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2208614: mov    rdi,rbx
-    0x2208617: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x22085c0);
+// Linux XP2 RVA 0x22085c0
+void RandomEvent::SetEffectString(const char* effectString) {
+    if (effectString) m_EffectString = effectString;
+    else m_EffectString.reset();
 }
 
-// XP2 pending 0x2208620
-void RandomEvent::SetIconLarge(const char * iconLarge) {
-    /* XP2 assembly
-    0x2208620: push   r14
-    0x2208622: push   rbx
-    0x2208623: push   rax
-    0x2208624: mov    rbx,rdi
-    0x2208627: test   rsi,rsi
-    0x220862a: je     2208659
-    0x220862c: mov    r14,rsp
-    0x220862f: mov    rdi,r14
-    0x2208632: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2208637: add    rbx,0x88
-    0x220863e: mov    rdi,rbx
-    0x2208641: mov    rsi,r14
-    0x2208644: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2208649: mov    rdi,rsp
-    0x220864c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2208651: add    rsp,0x8
-    0x2208655: pop    rbx
-    0x2208656: pop    r14
-    0x2208658: ret
-    0x2208659: add    rbx,0x88
-    0x2208660: mov    rdi,rbx
-    0x2208663: add    rsp,0x8
-    0x2208667: pop    rbx
-    0x2208668: pop    r14
-    0x220866a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x220866f: mov    rbx,rax
-    0x2208672: mov    rdi,rsp
-    0x2208675: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220867a: mov    rdi,rbx
-    0x220867d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2208620);
+// Linux XP2 RVA 0x2208620
+void RandomEvent::SetIconLarge(const char* iconLarge) {
+    if (iconLarge) m_IconLarge = iconLarge;
+    else m_IconLarge.reset();
 }
 
-// XP2 pending 0x2208690
-void RandomEvent::SetIconSmall(const char * iconSmall) {
-    /* XP2 assembly
-    0x2208690: push   r14
-    0x2208692: push   rbx
-    0x2208693: push   rax
-    0x2208694: mov    rbx,rdi
-    0x2208697: test   rsi,rsi
-    0x220869a: je     22086c9
-    0x220869c: mov    r14,rsp
-    0x220869f: mov    rdi,r14
-    0x22086a2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x22086a7: add    rbx,0x98
-    0x22086ae: mov    rdi,rbx
-    0x22086b1: mov    rsi,r14
-    0x22086b4: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x22086b9: mov    rdi,rsp
-    0x22086bc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22086c1: add    rsp,0x8
-    0x22086c5: pop    rbx
-    0x22086c6: pop    r14
-    0x22086c8: ret
-    0x22086c9: add    rbx,0x98
-    0x22086d0: mov    rdi,rbx
-    0x22086d3: add    rsp,0x8
-    0x22086d7: pop    rbx
-    0x22086d8: pop    r14
-    0x22086da: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x22086df: mov    rbx,rax
-    0x22086e2: mov    rdi,rsp
-    0x22086e5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22086ea: mov    rdi,rbx
-    0x22086ed: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2208690);
+// Linux XP2 RVA 0x2208690
+void RandomEvent::SetIconSmall(const char* iconSmall) {
+    if (iconSmall) m_IconSmall = iconSmall;
+    else m_IconSmall.reset();
 }
 
-// XP2 pending 0x2208700
-void RandomEvent::SetLongDescription(const char * longDescription) {
-    /* XP2 assembly
-    0x2208700: push   r14
-    0x2208702: push   rbx
-    0x2208703: push   rax
-    0x2208704: mov    rbx,rdi
-    0x2208707: test   rsi,rsi
-    0x220870a: je     2208739
-    0x220870c: mov    r14,rsp
-    0x220870f: mov    rdi,r14
-    0x2208712: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x2208717: add    rbx,0xa8
-    0x220871e: mov    rdi,rbx
-    0x2208721: mov    rsi,r14
-    0x2208724: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x2208729: mov    rdi,rsp
-    0x220872c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x2208731: add    rsp,0x8
-    0x2208735: pop    rbx
-    0x2208736: pop    r14
-    0x2208738: ret
-    0x2208739: add    rbx,0xa8
-    0x2208740: mov    rdi,rbx
-    0x2208743: add    rsp,0x8
-    0x2208747: pop    rbx
-    0x2208748: pop    r14
-    0x220874a: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x220874f: mov    rbx,rax
-    0x2208752: mov    rdi,rsp
-    0x2208755: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x220875a: mov    rdi,rbx
-    0x220875d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2208700);
+// Linux XP2 RVA 0x2208700
+void RandomEvent::SetLongDescription(const char* longDescription) {
+    if (longDescription) m_LongDescription = longDescription;
+    else m_LongDescription.reset();
 }
 
-// XP2 pending 0x2208770
-void RandomEvent::SetName(const char * name) {
-    /* XP2 assembly
-    0x2208770: add    rdi,0x58
-    0x2208774: test   rsi,rsi
-    0x2208777: je     220877e
-    0x2208779: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220877e: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x2208770);
+// Linux XP2 RVA 0x2208770
+void RandomEvent::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
-// XP2 pending 0x2208790
-void RandomEvent::SetNaturalWonder(const char * naturalWonder) {
-    /* XP2 assembly
-    0x2208790: push   r14
-    0x2208792: push   rbx
-    0x2208793: push   rax
-    0x2208794: mov    rbx,rdi
-    0x2208797: test   rsi,rsi
-    0x220879a: je     22087c9
-    0x220879c: mov    r14,rsp
-    0x220879f: mov    rdi,r14
-    0x22087a2: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
-    0x22087a7: add    rbx,0xb8
-    0x22087ae: mov    rdi,rbx
-    0x22087b1: mov    rsi,r14
-    0x22087b4: call   1e20eb0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x22087b9: mov    rdi,rsp
-    0x22087bc: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22087c1: add    rsp,0x8
-    0x22087c5: pop    rbx
-    0x22087c6: pop    r14
-    0x22087c8: ret
-    0x22087c9: add    rbx,0xb8
-    0x22087d0: mov    rdi,rbx
-    0x22087d3: add    rsp,0x8
-    0x22087d7: pop    rbx
-    0x22087d8: pop    r14
-    0x22087da: jmp    1e16cd0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Clear()@plt>
-    0x22087df: mov    rbx,rax
-    0x22087e2: mov    rdi,rsp
-    0x22087e5: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    0x22087ea: mov    rdi,rbx
-    0x22087ed: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2208790);
+// Linux XP2 RVA 0x2208790
+void RandomEvent::SetNaturalWonder(const char* naturalWonder) {
+    if (naturalWonder) m_NaturalWonder = naturalWonder;
+    else m_NaturalWonder.reset();
 }
 
-// XP2 pending 0x2208800
-void RandomEvent::SetRandomEventType(const char * randomEventType) {
-    /* XP2 assembly
-    0x2208800: push   r14
-    0x2208802: push   rbx
-    0x2208803: push   rax
-    0x2208804: mov    rbx,rsi
-    0x2208807: mov    r14,rdi
-    0x220880a: lea    rdi,[r14+0x60]
-    0x220880e: test   rbx,rbx
-    0x2208811: je     2208825
-    0x2208813: mov    rsi,rbx
-    0x2208816: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x220881b: mov    rdi,rbx
-    0x220881e: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2208823: jmp    220882c
-    0x2208825: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x220882a: xor    eax,eax
-    0x220882c: mov    DWORD PTR [r14+0x18],eax
-    0x2208830: add    rsp,0x8
-    0x2208834: pop    rbx
-    0x2208835: pop    r14
-    0x2208837: ret
-    */
-    ::xp2::unimplemented(0x2208800);
+// Linux XP2 RVA 0x2208800
+void RandomEvent::SetRandomEventType(const char* randomEventType) {
+    m_RandomEventType = randomEventType ? randomEventType : "";
+    m_RandomEventTypeHash = randomEventType ? c6::initialization::MakeHash(randomEventType) : 0;
 }
 
 // XP2 pending 0x2245100

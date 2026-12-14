@@ -5,9 +5,15 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class Improvement_ValidAdjacentTerrain : public IProperties {
 public:
+    std::string m_ImprovementType{};
+    std::string m_TerrainType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     const Improvement* m_ImprovementReference{};
@@ -28,9 +34,7 @@ public:
     // Linux XP2 RVA 0x2a3e460
     [[nodiscard]] const Terrain* GetTerrainReference() const { return m_TerrainReference; }
 
-    // XP2 declaration 0x2200660
     void SetImprovementType(const char * improvementType);
-    // XP2 declaration 0x2200680
     void SetTerrainType(const char * terrainType);
     // XP2 declaration 0x223c6e0
     static void Construct();

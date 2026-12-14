@@ -5,9 +5,17 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class EmergencyReward : public IProperties {
 public:
+    std::optional<std::string> m_Description{};
+    std::string m_EmergencyType{};
+    std::uint32_t m_EmergencyTypeHash{};
+    std::uint32_t m_ModifierIDHash{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
     bool m_BottomTier{};
@@ -43,11 +51,8 @@ public:
     // Linux XP2 RVA 0x272e9b0
     [[nodiscard]] bool IsOnSuccess() const { return m_OnSuccess; }
 
-    // XP2 declaration 0x21f6c40
     void SetDescription(const char * description);
-    // XP2 declaration 0x21f6ca0
     void SetEmergencyType(const char * emergencyType);
-    // XP2 declaration 0x21f6ce0
     void SetModifierID(const char * modifierID);
     // XP2 declaration 0x2231c20
     static void Construct();
@@ -56,7 +61,6 @@ public:
     void Destruct();
     // XP2 declaration 0x231bcb0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
-    // XP2 declaration 0x272e980
     const char * GetDescription() const;
 };
 }

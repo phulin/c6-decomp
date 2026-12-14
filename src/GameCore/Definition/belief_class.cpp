@@ -1,44 +1,17 @@
 #include "GameCore/Definition/belief_class.hpp"
+#include "c6/initialization/make_hash.hpp"
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21eb1b0
-void BeliefClass::SetBeliefClassType(const char * beliefClassType) {
-    /* XP2 assembly
-    0x21eb1b0: push   r14
-    0x21eb1b2: push   rbx
-    0x21eb1b3: push   rax
-    0x21eb1b4: mov    rbx,rsi
-    0x21eb1b7: mov    r14,rdi
-    0x21eb1ba: lea    rdi,[r14+0x28]
-    0x21eb1be: test   rbx,rbx
-    0x21eb1c1: je     21eb1d5
-    0x21eb1c3: mov    rsi,rbx
-    0x21eb1c6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eb1cb: mov    rdi,rbx
-    0x21eb1ce: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x21eb1d3: jmp    21eb1dc
-    0x21eb1d5: call   1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    0x21eb1da: xor    eax,eax
-    0x21eb1dc: mov    DWORD PTR [r14+0x18],eax
-    0x21eb1e0: add    rsp,0x8
-    0x21eb1e4: pop    rbx
-    0x21eb1e5: pop    r14
-    0x21eb1e7: ret
-    */
-    ::xp2::unimplemented(0x21eb1b0);
+// Linux XP2 RVA 0x21eb1b0
+void BeliefClass::SetBeliefClassType(const char* beliefClassType) {
+    m_BeliefClassType = beliefClassType ? beliefClassType : "";
+    m_BeliefClassTypeHash = beliefClassType ? c6::initialization::MakeHash(beliefClassType) : 0;
 }
 
-// XP2 pending 0x21eb1f0
-void BeliefClass::SetName(const char * name) {
-    /* XP2 assembly
-    0x21eb1f0: add    rdi,0x30
-    0x21eb1f4: test   rsi,rsi
-    0x21eb1f7: je     21eb1fe
-    0x21eb1f9: jmp    1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x21eb1fe: jmp    1e500c0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Empty()@plt>
-    */
-    ::xp2::unimplemented(0x21eb1f0);
+// Linux XP2 RVA 0x21eb1f0
+void BeliefClass::SetName(const char* name) {
+    m_Name = name ? name : "";
 }
 
 // Linux XP2 RVA 0x22230c0
@@ -68,13 +41,9 @@ void BeliefClass::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
     ::xp2::unimplemented(0x231aed0);
 }
 
-// XP2 pending 0x231af00
-const char * BeliefClass::GetTypeName() const {
-    /* XP2 assembly
-    0x231af00: add    rdi,0x28
-    0x231af04: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x231af00);
+// Linux XP2 RVA 0x231af00
+const char* BeliefClass::GetTypeName() const {
+    return m_BeliefClassType.c_str();
 }
 
 } // namespace GameCore::Definition

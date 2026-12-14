@@ -15,11 +15,8 @@ public:
     // Linux XP2 RVA 0x22ca8e0
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x21f8740
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x21f87a0
     void SetLeaderType(const char * leaderType);
-    // XP2 declaration 0x21f8800
     void SetReligionType(const char * religionType);
     FavoredReligion();
     virtual ~FavoredReligion();

@@ -32,15 +32,10 @@ public:
     // Linux XP2 RVA 0x228cbd0
     void SetTriggerReference(const DiplomaticTrigger* triggerReference) { m_TriggerReference = triggerReference; }
 
-    // XP2 declaration 0x2096d20
     const char * GetTransitionState() const;
-    // XP2 declaration 0x21f3cf0
     void SetCivilizationLevel(const char * civilizationLevel);
-    // XP2 declaration 0x21f3d10
     void SetOpponentCivilizationLevel(const char * opponentCivilizationLevel);
-    // XP2 declaration 0x21f3d30
     void SetTransitionState(const char * transitionState);
-    // XP2 declaration 0x21f3d50
     void SetTriggerType(const char * triggerType);
     DiplomaticTriggeredTransition();
     virtual ~DiplomaticTriggeredTransition();

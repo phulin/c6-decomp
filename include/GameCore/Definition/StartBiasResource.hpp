@@ -22,9 +22,7 @@ public:
     // Linux XP2 RVA 0x2321020
     void SetResourceReference(const Resource* resourceReference) { m_ResourceReference = resourceReference; }
 
-    // XP2 declaration 0x2217d40
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x2217d80
     void SetResourceType(const char * resourceType);
     StartBiasResource();
     virtual ~StartBiasResource();

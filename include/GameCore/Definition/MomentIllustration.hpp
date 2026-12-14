@@ -14,13 +14,9 @@ public:
     // Linux XP2 RVA 0x22e74d0
     void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
 
-    // XP2 declaration 0x2203180
     void SetGameDataType(const char * gameDataType);
-    // XP2 declaration 0x22031a0
     void SetMomentDataType(const char * momentDataType);
-    // XP2 declaration 0x22031c0
     void SetMomentIllustrationType(const char * momentIllustrationType);
-    // XP2 declaration 0x22031e0
     void SetTexture(const char * texture);
     MomentIllustration();
     virtual ~MomentIllustration();

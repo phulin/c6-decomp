@@ -25,13 +25,11 @@ public:
     // Linux XP2 RVA 0x228ca90
     void SetRequiredStateCollection(DiplomaticStateReferenceCollection&& requiredStateCollection) { m_RequiredStateCollection = std::move(requiredStateCollection); }
 
-    // XP2 declaration 0x21f3c00
     void SetTriggerType(const char * triggerType);
     DiplomaticTrigger();
     virtual ~DiplomaticTrigger();
     // XP2 declaration 0x231b910
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x231b940
     const char * GetTypeName() const;
 
 private:

@@ -5,9 +5,14 @@
 #include "GameCore/Definition/references.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class NamedOceanCivilization : public IProperties {
 public:
+    std::string m_NamedOceanType{};
+
     std::int32_t m_DatabaseRowId{};
     std::uint32_t m_CollectionIndex{};
 
@@ -28,9 +33,7 @@ public:
     // Linux XP2 RVA 0x2df2e20
     [[nodiscard]] const NamedOcean* GetNamedOceanReference() const { return m_NamedOceanReference; }
 
-    // XP2 declaration 0x2203f70
     void SetCivilizationType(const char * civilizationType);
-    // XP2 declaration 0x2203f90
     void SetNamedOceanType(const char * namedOceanType);
     // XP2 declaration 0x22404e0
     static void Construct();
