@@ -7,7 +7,6 @@
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/PlotEvalCondition.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
-#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
 #include "GameCore/Cache/AI/CityBuild.hpp"
 #include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
