@@ -60,22 +60,14 @@ GameCore::Definition::UnitOperation_XP2 * UnitOperation_XP2CollectionBuilder::Bu
     xp2::unimplemented(0x221d860);
 }
 
-// XP2 pending 0x221d920
-const char * UnitOperation_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221d920: lea    rax,[rip+0xc25785]        # 2e430ac <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd48c>
-    0x221d927: ret
-    */
-    xp2::unimplemented(0x221d920);
+// Linux XP2 RVA 0x221d920
+const char* UnitOperation_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitOperations_XP2";
 }
 
-// XP2 pending 0x221d930
-const char * UnitOperation_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221d930: lea    rax,[rip+0xc2579d]        # 2e430d4 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd4b4>
-    0x221d937: ret
-    */
-    xp2::unimplemented(0x221d930);
+// Linux XP2 RVA 0x221d930
+const char* UnitOperation_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CO2Production, IsDisabled, OperationType FROM UnitOperations_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

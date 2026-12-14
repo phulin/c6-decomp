@@ -150,22 +150,15 @@ GameCore::Definition::Victory * VictoryCollectionBuilder::BuildDefinition(Databa
     xp2::unimplemented(0x221ed70);
 }
 
-// XP2 pending 0x221ef90
-const char * VictoryCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221ef90: lea    rax,[rip+0xc2481e]        # 2e437b5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xdb95>
-    0x221ef97: ret
-    */
-    xp2::unimplemented(0x221ef90);
+// Linux XP2 RVA 0x221ef90
+const char* VictoryCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Victories";
 }
 
-// XP2 pending 0x221efa0
-const char * VictoryCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221efa0: lea    rax,[rip+0xc2482d]        # 2e437d4 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xdbb4>
-    0x221efa7: ret
-    */
-    xp2::unimplemented(0x221efa0);
+// Linux XP2 RVA 0x221efa0
+const char* VictoryCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Blurb, CriticalPercentage, Description, EnabledByDefault, Icon, Name, OneMoreTurn, "
+           "RequirementSetId, RequiresMultipleTeams, VictoryType FROM Victories ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

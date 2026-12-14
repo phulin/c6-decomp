@@ -54,22 +54,14 @@ GameCore::Definition::Route_ValidBuildUnit * Route_ValidBuildUnitCollectionBuild
     xp2::unimplemented(0x2216c40);
 }
 
-// XP2 pending 0x2216ce0
-const char * Route_ValidBuildUnitCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2216ce0: lea    rax,[rip+0xc2a3d2]        # 2e410b9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb499>
-    0x2216ce7: ret
-    */
-    xp2::unimplemented(0x2216ce0);
+// Linux XP2 RVA 0x2216ce0
+const char* Route_ValidBuildUnitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Route_ValidBuildUnits";
 }
 
-// XP2 pending 0x2216cf0
-const char * Route_ValidBuildUnitCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2216cf0: lea    rax,[rip+0xc2a3ed]        # 2e410e4 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb4c4>
-    0x2216cf7: ret
-    */
-    xp2::unimplemented(0x2216cf0);
+// Linux XP2 RVA 0x2216cf0
+const char* Route_ValidBuildUnitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, RouteType, UnitType FROM Route_ValidBuildUnits ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

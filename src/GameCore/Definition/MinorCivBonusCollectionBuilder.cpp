@@ -53,22 +53,14 @@ GameCore::Definition::MinorCivBonus * MinorCivBonusCollectionBuilder::BuildDefin
     xp2::unimplemented(0x22027a0);
 }
 
-// XP2 pending 0x2202840
-const char * MinorCivBonusCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2202840: lea    rax,[rip+0xc3b7f8]        # 2e3e03f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x841f>
-    0x2202847: ret
-    */
-    xp2::unimplemented(0x2202840);
+// Linux XP2 RVA 0x2202840
+const char* MinorCivBonusCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MinorCivBonuses";
 }
 
-// XP2 pending 0x2202850
-const char * MinorCivBonusCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2202850: lea    rax,[rip+0xc3b80d]        # 2e3e064 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8444>
-    0x2202857: ret
-    */
-    xp2::unimplemented(0x2202850);
+// Linux XP2 RVA 0x2202850
+const char* MinorCivBonusCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MinorCivBonusType, Name FROM MinorCivBonuses ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

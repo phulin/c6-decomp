@@ -54,22 +54,14 @@ GameCore::Definition::MutuallyExclusiveBuilding * MutuallyExclusiveBuildingColle
     xp2::unimplemented(0x2203540);
 }
 
-// XP2 pending 0x22035e0
-const char * MutuallyExclusiveBuildingCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22035e0: lea    rax,[rip+0xc3adc9]        # 2e3e3b0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8790>
-    0x22035e7: ret
-    */
-    xp2::unimplemented(0x22035e0);
+// Linux XP2 RVA 0x22035e0
+const char* MutuallyExclusiveBuildingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MutuallyExclusiveBuildings";
 }
 
-// XP2 pending 0x22035f0
-const char * MutuallyExclusiveBuildingCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22035f0: lea    rax,[rip+0xc3ade9]        # 2e3e3e0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x87c0>
-    0x22035f7: ret
-    */
-    xp2::unimplemented(0x22035f0);
+// Linux XP2 RVA 0x22035f0
+const char* MutuallyExclusiveBuildingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Building, MutuallyExclusiveBuilding FROM MutuallyExclusiveBuildings ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

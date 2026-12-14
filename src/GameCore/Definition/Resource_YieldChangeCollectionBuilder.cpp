@@ -61,22 +61,14 @@ GameCore::Definition::Resource_YieldChange * Resource_YieldChangeCollectionBuild
     xp2::unimplemented(0x2216760);
 }
 
-// XP2 pending 0x2216820
-const char * Resource_YieldChangeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2216820: lea    rax,[rip+0xc2a6a9]        # 2e40ed0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb2b0>
-    0x2216827: ret
-    */
-    xp2::unimplemented(0x2216820);
+// Linux XP2 RVA 0x2216820
+const char* Resource_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_YieldChanges";
 }
 
-// XP2 pending 0x2216830
-const char * Resource_YieldChangeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2216830: lea    rax,[rip+0xc2a6c4]        # 2e40efb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb2db>
-    0x2216837: ret
-    */
-    xp2::unimplemented(0x2216830);
+// Linux XP2 RVA 0x2216830
+const char* Resource_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ResourceType, YieldChange, YieldType FROM Resource_YieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -191,22 +191,16 @@ GameCore::Definition::Resolution * ResolutionCollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x2214d40);
 }
 
-// XP2 pending 0x2215000
-const char * ResolutionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2215000: lea    rax,[rip+0xc2b65e]        # 2e40665 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xaa45>
-    0x2215007: ret
-    */
-    xp2::unimplemented(0x2215000);
+// Linux XP2 RVA 0x2215000
+const char* ResolutionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resolutions";
 }
 
-// XP2 pending 0x2215010
-const char * ResolutionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2215010: lea    rax,[rip+0xc2b66f]        # 2e40686 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xaa66>
-    0x2215017: ret
-    */
-    xp2::unimplemented(0x2215010);
+// Linux XP2 RVA 0x2215010
+const char* ResolutionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AILuaTargetChooser, AITargetChooser, EarliestEra, Effect1Description, "
+           "Effect2Description, InjectionOnly, LatestEra, Name, ResolutionType, TargetKind, ValidationLua FROM "
+           "Resolutions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

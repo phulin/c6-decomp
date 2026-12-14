@@ -60,22 +60,15 @@ GameCore::Definition::GoodyHutSubType_XP2 * GoodyHutSubType_XP2CollectionBuilder
     xp2::unimplemented(0x21fa5a0);
 }
 
-// XP2 pending 0x21fa660
-const char * GoodyHutSubType_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fa660: lea    rax,[rip+0xc40ee5]        # 2e3b54c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x592c>
-    0x21fa667: ret
-    */
-    xp2::unimplemented(0x21fa660);
+// Linux XP2 RVA 0x21fa660
+const char* GoodyHutSubType_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GoodyHutSubTypes_XP2";
 }
 
-// XP2 pending 0x21fa670
-const char * GoodyHutSubType_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fa670: lea    rax,[rip+0xc40eff]        # 2e3b576 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5956>
-    0x21fa677: ret
-    */
-    xp2::unimplemented(0x21fa670);
+// Linux XP2 RVA 0x21fa670
+const char* GoodyHutSubType_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CityState, StrategicResources, SubTypeGoodyHut FROM GoodyHutSubTypes_XP2 ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

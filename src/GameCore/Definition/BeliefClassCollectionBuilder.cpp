@@ -68,22 +68,14 @@ GameCore::Definition::BeliefClass * BeliefClassCollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x21eb210);
 }
 
-// XP2 pending 0x21eb2f0
-const char * BeliefClassCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21eb2f0: lea    rax,[rip+0xc4b9eb]        # 2e36ce2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x10c2>
-    0x21eb2f7: ret
-    */
-    xp2::unimplemented(0x21eb2f0);
+// Linux XP2 RVA 0x21eb2f0
+const char* BeliefClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BeliefClasses";
 }
 
-// XP2 pending 0x21eb300
-const char * BeliefClassCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21eb300: lea    rax,[rip+0xc4b9fe]        # 2e36d05 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x10e5>
-    0x21eb307: ret
-    */
-    xp2::unimplemented(0x21eb300);
+// Linux XP2 RVA 0x21eb300
+const char* BeliefClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdoptionOrder, BeliefClassType, MaxInReligion, Name FROM BeliefClasses ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

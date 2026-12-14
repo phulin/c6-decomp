@@ -80,22 +80,15 @@ GameCore::Definition::GreatWork_ImprovementType * GreatWork_ImprovementTypeColle
     xp2::unimplemented(0x21fde60);
 }
 
-// XP2 pending 0x21fdf60
-const char * GreatWork_ImprovementTypeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fdf60: lea    rax,[rip+0xc3e891]        # 2e3c7f8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6bd8>
-    0x21fdf67: ret
-    */
-    xp2::unimplemented(0x21fdf60);
+// Linux XP2 RVA 0x21fdf60
+const char* GreatWork_ImprovementTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorks_ImprovementType";
 }
 
-// XP2 pending 0x21fdf70
-const char * GreatWork_ImprovementTypeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fdf70: lea    rax,[rip+0xc3e8b1]        # 2e3c828 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6c08>
-    0x21fdf77: ret
-    */
-    xp2::unimplemented(0x21fdf70);
+// Linux XP2 RVA 0x21fdf70
+const char* GreatWork_ImprovementTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkType, ImprovementType, ResourceType FROM GreatWorks_ImprovementType ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

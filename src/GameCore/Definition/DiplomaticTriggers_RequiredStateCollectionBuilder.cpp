@@ -53,22 +53,14 @@ GameCore::Definition::DiplomaticTriggers_RequiredState * DiplomaticTriggers_Requ
     xp2::unimplemented(0x21f3ef0);
 }
 
-// XP2 pending 0x21f3f90
-const char * DiplomaticTriggers_RequiredStateCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f3f90: lea    rax,[rip+0xc45654]        # 2e395eb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x39cb>
-    0x21f3f97: ret
-    */
-    xp2::unimplemented(0x21f3f90);
+// Linux XP2 RVA 0x21f3f90
+const char* DiplomaticTriggers_RequiredStateCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticTriggers_RequiredStates";
 }
 
-// XP2 pending 0x21f3fa0
-const char * DiplomaticTriggers_RequiredStateCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f3fa0: lea    rax,[rip+0xc4567b]        # 2e39622 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3a02>
-    0x21f3fa7: ret
-    */
-    xp2::unimplemented(0x21f3fa0);
+// Linux XP2 RVA 0x21f3fa0
+const char* DiplomaticTriggers_RequiredStateCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, RequiredState, TriggerType FROM DiplomaticTriggers_RequiredStates ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

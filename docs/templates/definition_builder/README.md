@@ -34,3 +34,16 @@ unwinding. The C++ rows use standard strings and smart pointers, including
 cleanup of uncommitted rows on exception. The tests do not run XP2, execute
 every specialization, or implement the remaining row builders and property
 consumers.
+
+## SQL getters
+
+The 648 concrete getter methods each return an XP2 data literal. The paired
+addresses were checked against the inlined loads above. Two addresses appear
+in [the district records](../../functions/definition_builder.tsv), with the
+remaining 646 in [the SQL records](../../functions/builder_sql.tsv).
+[The SQL test](../../../tests/GameCore/Definition/builder_sql.cpp) calls every
+pair and checks FNV-1a on both strings including their NUL terminators against
+the bytes from the pinned image. It constructs empty SQLite tables using the
+returned column lists and checks counts and row order with two synthetic
+rows per table. This checks query text and execution independently of the
+pending row decoders. It does not validate a real rules database schema.

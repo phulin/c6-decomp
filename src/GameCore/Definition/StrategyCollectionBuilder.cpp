@@ -75,22 +75,14 @@ GameCore::Definition::Strategy * StrategyCollectionBuilder::BuildDefinition(Data
     xp2::unimplemented(0x2218c60);
 }
 
-// XP2 pending 0x2218d50
-const char * StrategyCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2218d50: lea    rax,[rip+0xc28fdb]        # 2e41d32 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc112>
-    0x2218d57: ret
-    */
-    xp2::unimplemented(0x2218d50);
+// Linux XP2 RVA 0x2218d50
+const char* StrategyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Strategies";
 }
 
-// XP2 pending 0x2218d60
-const char * StrategyCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2218d60: lea    rax,[rip+0xc28feb]        # 2e41d52 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc132>
-    0x2218d67: ret
-    */
-    xp2::unimplemented(0x2218d60);
+// Linux XP2 RVA 0x2218d60
+const char* StrategyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, NumConditionsNeeded, StrategyType, VictoryType FROM Strategies ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

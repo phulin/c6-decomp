@@ -78,22 +78,15 @@ GameCore::Definition::BarbarianTribe_UnitCondition * BarbarianTribe_UnitConditio
     xp2::unimplemented(0x21eadd0);
 }
 
-// XP2 pending 0x21eaed0
-const char * BarbarianTribe_UnitConditionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21eaed0: lea    rax,[rip+0xc4bc93]        # 2e36b6a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xf4a>
-    0x21eaed7: ret
-    */
-    xp2::unimplemented(0x21eaed0);
+// Linux XP2 RVA 0x21eaed0
+const char* BarbarianTribe_UnitConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribe_UnitConditions";
 }
 
-// XP2 pending 0x21eaee0
-const char * BarbarianTribe_UnitConditionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21eaee0: lea    rax,[rip+0xc4bcb6]        # 2e36b9d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xf7d>
-    0x21eaee7: ret
-    */
-    xp2::unimplemented(0x21eaee0);
+// Linux XP2 RVA 0x21eaee0
+const char* BarbarianTribe_UnitConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MaxPerTribe, ReplacesUnitType, TribeType, UnitType FROM BarbarianTribe_UnitConditions "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

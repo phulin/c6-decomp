@@ -76,22 +76,15 @@ GameCore::Definition::DeforestationEffect * DeforestationEffectCollectionBuilder
     xp2::unimplemented(0x21f1fc0);
 }
 
-// XP2 pending 0x21f20c0
-const char * DeforestationEffectCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f20c0: lea    rax,[rip+0xc46a3c]        # 2e38b03 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2ee3>
-    0x21f20c7: ret
-    */
-    xp2::unimplemented(0x21f20c0);
+// Linux XP2 RVA 0x21f20c0
+const char* DeforestationEffectCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DeforestationEffects";
 }
 
-// XP2 pending 0x21f20d0
-const char * DeforestationEffectCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f20d0: lea    rax,[rip+0xc46a56]        # 2e38b2d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2f0d>
-    0x21f20d7: ret
-    */
-    xp2::unimplemented(0x21f20d0);
+// Linux XP2 RVA 0x21f20d0
+const char* DeforestationEffectCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CO2PercentModifier, DeforestationEffectType, MaxAverageDeforestation, Name FROM "
+           "DeforestationEffects ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -118,22 +118,15 @@ GameCore::Definition::StrategyCondition * StrategyConditionCollectionBuilder::Bu
     xp2::unimplemented(0x2218eb0);
 }
 
-// XP2 pending 0x2219040
-const char * StrategyConditionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2219040: lea    rax,[rip+0xc28d67]        # 2e41dae <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc18e>
-    0x2219047: ret
-    */
-    xp2::unimplemented(0x2219040);
+// Linux XP2 RVA 0x2219040
+const char* StrategyConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StrategyConditions";
 }
 
-// XP2 pending 0x2219050
-const char * StrategyConditionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2219050: lea    rax,[rip+0xc28d7f]        # 2e41dd6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc1b6>
-    0x2219057: ret
-    */
-    xp2::unimplemented(0x2219050);
+// Linux XP2 RVA 0x2219050
+const char* StrategyConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ConditionFunction, Disqualifier, Exclusive, Forbidden, StrategyType, StringValue, "
+           "ThresholdValue FROM StrategyConditions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

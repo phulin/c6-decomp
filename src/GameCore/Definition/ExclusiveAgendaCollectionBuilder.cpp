@@ -54,22 +54,14 @@ GameCore::Definition::ExclusiveAgenda * ExclusiveAgendaCollectionBuilder::BuildD
     xp2::unimplemented(0x21f8660);
 }
 
-// XP2 pending 0x21f8700
-const char * ExclusiveAgendaCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f8700: lea    rax,[rip+0xc423be]        # 2e3aac5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4ea5>
-    0x21f8707: ret
-    */
-    xp2::unimplemented(0x21f8700);
+// Linux XP2 RVA 0x21f8700
+const char* ExclusiveAgendaCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ExclusiveAgendas";
 }
 
-// XP2 pending 0x21f8710
-const char * ExclusiveAgendaCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f8710: lea    rax,[rip+0xc423d4]        # 2e3aaeb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4ecb>
-    0x21f8717: ret
-    */
-    xp2::unimplemented(0x21f8710);
+// Linux XP2 RVA 0x21f8710
+const char* ExclusiveAgendaCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaOne, AgendaTwo FROM ExclusiveAgendas ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

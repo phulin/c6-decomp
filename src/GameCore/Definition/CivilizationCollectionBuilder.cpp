@@ -106,22 +106,15 @@ GameCore::Definition::Civilization * CivilizationCollectionBuilder::BuildDefinit
     xp2::unimplemented(0x21efa90);
 }
 
-// XP2 pending 0x21efbf0
-const char * CivilizationCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21efbf0: lea    rax,[rip+0xc48497]        # 2e3808e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x246e>
-    0x21efbf7: ret
-    */
-    xp2::unimplemented(0x21efbf0);
+// Linux XP2 RVA 0x21efbf0
+const char* CivilizationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Civilizations";
 }
 
-// XP2 pending 0x21efc00
-const char * CivilizationCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21efc00: lea    rax,[rip+0xc484aa]        # 2e380b1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2491>
-    0x21efc07: ret
-    */
-    xp2::unimplemented(0x21efc00);
+// Linux XP2 RVA 0x21efc00
+const char* CivilizationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Adjective, CivilizationType, Description, Ethnicity, Name, RandomCityNameDepth, "
+           "StartingCivilizationLevelType FROM Civilizations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

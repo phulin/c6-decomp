@@ -61,22 +61,14 @@ GameCore::Definition::Feature_Remove * Feature_RemoveCollectionBuilder::BuildDef
     xp2::unimplemented(0x21f9470);
 }
 
-// XP2 pending 0x21f9530
-const char * Feature_RemoveCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f9530: lea    rax,[rip+0xc41996]        # 2e3aecd <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x52ad>
-    0x21f9537: ret
-    */
-    xp2::unimplemented(0x21f9530);
+// Linux XP2 RVA 0x21f9530
+const char* Feature_RemoveCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Feature_Removes";
 }
 
-// XP2 pending 0x21f9540
-const char * Feature_RemoveCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f9540: lea    rax,[rip+0xc419ab]        # 2e3aef2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x52d2>
-    0x21f9547: ret
-    */
-    xp2::unimplemented(0x21f9540);
+// Linux XP2 RVA 0x21f9540
+const char* Feature_RemoveCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, Yield, YieldType FROM Feature_Removes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

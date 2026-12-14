@@ -69,22 +69,15 @@ GameCore::Definition::BarbarianTribe_MapConditionSet * BarbarianTribe_MapConditi
     xp2::unimplemented(0x21eabc0);
 }
 
-// XP2 pending 0x21eaca0
-const char * BarbarianTribe_MapConditionSetCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21eaca0: lea    rax,[rip+0xc4be1d]        # 2e36ac4 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xea4>
-    0x21eaca7: ret
-    */
-    xp2::unimplemented(0x21eaca0);
+// Linux XP2 RVA 0x21eaca0
+const char* BarbarianTribe_MapConditionSetCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribe_MapConditionSets";
 }
 
-// XP2 pending 0x21eacb0
-const char * BarbarianTribe_MapConditionSetCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21eacb0: lea    rax,[rip+0xc4be42]        # 2e36af9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xed9>
-    0x21eacb7: ret
-    */
-    xp2::unimplemented(0x21eacb0);
+// Linux XP2 RVA 0x21eacb0
+const char* BarbarianTribe_MapConditionSetCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MapConditionSetType, Priority, Test, TribeType FROM BarbarianTribe_MapConditionSets "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -53,22 +53,14 @@ GameCore::Definition::CommemorationModifiers * CommemorationModifiersCollectionB
     xp2::unimplemented(0x21f04d0);
 }
 
-// XP2 pending 0x21f0570
-const char * CommemorationModifiersCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f0570: lea    rax,[rip+0xc47f70]        # 2e384e7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x28c7>
-    0x21f0577: ret
-    */
-    xp2::unimplemented(0x21f0570);
+// Linux XP2 RVA 0x21f0570
+const char* CommemorationModifiersCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CommemorationModifiers";
 }
 
-// XP2 pending 0x21f0580
-const char * CommemorationModifiersCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f0580: lea    rax,[rip+0xc47f8c]        # 2e38513 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x28f3>
-    0x21f0587: ret
-    */
-    xp2::unimplemented(0x21f0580);
+// Linux XP2 RVA 0x21f0580
+const char* CommemorationModifiersCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CommemorationType, ModifierId FROM CommemorationModifiers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

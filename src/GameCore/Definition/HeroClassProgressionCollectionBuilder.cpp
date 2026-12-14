@@ -129,22 +129,15 @@ GameCore::Definition::HeroClassProgression * HeroClassProgressionCollectionBuild
     xp2::unimplemented(0x21fec90);
 }
 
-// XP2 pending 0x21fee60
-const char * HeroClassProgressionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fee60: lea    rax,[rip+0xc3ddc9]        # 2e3cc30 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7010>
-    0x21fee67: ret
-    */
-    xp2::unimplemented(0x21fee60);
+// Linux XP2 RVA 0x21fee60
+const char* HeroClassProgressionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from HeroClassProgressions";
 }
 
-// XP2 pending 0x21fee70
-const char * HeroClassProgressionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fee70: lea    rax,[rip+0xc3dde4]        # 2e3cc5b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x703b>
-    0x21fee77: ret
-    */
-    xp2::unimplemented(0x21fee70);
+// Linux XP2 RVA 0x21fee70
+const char* HeroClassProgressionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AbilityCharges, CombatStrength, EraType, HeroClassType, RangedCombatStrength FROM "
+           "HeroClassProgressions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

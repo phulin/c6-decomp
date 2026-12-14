@@ -60,22 +60,14 @@ GameCore::Definition::CivilizationLeader * CivilizationLeaderCollectionBuilder::
     xp2::unimplemented(0x21efe30);
 }
 
-// XP2 pending 0x21efef0
-const char * CivilizationLeaderCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21efef0: lea    rax,[rip+0xc482ef]        # 2e381e6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x25c6>
-    0x21efef7: ret
-    */
-    xp2::unimplemented(0x21efef0);
+// Linux XP2 RVA 0x21efef0
+const char* CivilizationLeaderCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CivilizationLeaders";
 }
 
-// XP2 pending 0x21eff00
-const char * CivilizationLeaderCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21eff00: lea    rax,[rip+0xc48308]        # 2e3820f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x25ef>
-    0x21eff07: ret
-    */
-    xp2::unimplemented(0x21eff00);
+// Linux XP2 RVA 0x21eff00
+const char* CivilizationLeaderCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CapitalName, CivilizationType, LeaderType FROM CivilizationLeaders ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

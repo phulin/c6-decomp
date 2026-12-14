@@ -52,22 +52,14 @@ GameCore::Definition::PseudoYield * PseudoYieldCollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x2207900);
 }
 
-// XP2 pending 0x22079a0
-const char * PseudoYieldCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22079a0: lea    rax,[rip+0xc37eed]        # 2e3f894 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9c74>
-    0x22079a7: ret
-    */
-    xp2::unimplemented(0x22079a0);
+// Linux XP2 RVA 0x22079a0
+const char* PseudoYieldCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from PseudoYields";
 }
 
-// XP2 pending 0x22079b0
-const char * PseudoYieldCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22079b0: lea    rax,[rip+0xc37eff]        # 2e3f8b6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9c96>
-    0x22079b7: ret
-    */
-    xp2::unimplemented(0x22079b0);
+// Linux XP2 RVA 0x22079b0
+const char* PseudoYieldCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DefaultValue, PseudoYieldType FROM PseudoYields ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

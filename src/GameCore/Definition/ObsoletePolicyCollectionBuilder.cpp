@@ -81,22 +81,15 @@ GameCore::Definition::ObsoletePolicy * ObsoletePolicyCollectionBuilder::BuildDef
     xp2::unimplemented(0x2204f60);
 }
 
-// XP2 pending 0x2205060
-const char * ObsoletePolicyCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2205060: lea    rax,[rip+0xc39c74]        # 2e3ecdb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x90bb>
-    0x2205067: ret
-    */
-    xp2::unimplemented(0x2205060);
+// Linux XP2 RVA 0x2205060
+const char* ObsoletePolicyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ObsoletePolicies";
 }
 
-// XP2 pending 0x2205070
-const char * ObsoletePolicyCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2205070: lea    rax,[rip+0xc39c8a]        # 2e3ed01 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x90e1>
-    0x2205077: ret
-    */
-    xp2::unimplemented(0x2205070);
+// Linux XP2 RVA 0x2205070
+const char* ObsoletePolicyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ObsoletePolicy, PolicyType, RequiresAvailableGreatPersonClass FROM ObsoletePolicies "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

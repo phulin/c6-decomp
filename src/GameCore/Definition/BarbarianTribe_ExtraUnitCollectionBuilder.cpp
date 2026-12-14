@@ -61,22 +61,14 @@ GameCore::Definition::BarbarianTribe_ExtraUnit * BarbarianTribe_ExtraUnitCollect
     xp2::unimplemented(0x21ea6b0);
 }
 
-// XP2 pending 0x21ea770
-const char * BarbarianTribe_ExtraUnitCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ea770: lea    rax,[rip+0xc4c20a]        # 2e36981 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd61>
-    0x21ea777: ret
-    */
-    xp2::unimplemented(0x21ea770);
+// Linux XP2 RVA 0x21ea770
+const char* BarbarianTribe_ExtraUnitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribe_ExtraUnits";
 }
 
-// XP2 pending 0x21ea780
-const char * BarbarianTribe_ExtraUnitCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ea780: lea    rax,[rip+0xc4c229]        # 2e369b0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd90>
-    0x21ea787: ret
-    */
-    xp2::unimplemented(0x21ea780);
+// Linux XP2 RVA 0x21ea780
+const char* BarbarianTribe_ExtraUnitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Number, TribeType, UnitType FROM BarbarianTribe_ExtraUnits ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

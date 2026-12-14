@@ -63,22 +63,14 @@ GameCore::Definition::RandomAgenda_XP2 * RandomAgenda_XP2CollectionBuilder::Buil
     xp2::unimplemented(0x2208410);
 }
 
-// XP2 pending 0x22084e0
-const char * RandomAgenda_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22084e0: lea    rax,[rip+0xc37722]        # 2e3fc09 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9fe9>
-    0x22084e7: ret
-    */
-    xp2::unimplemented(0x22084e0);
+// Linux XP2 RVA 0x22084e0
+const char* RandomAgenda_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomAgendas_XP2";
 }
 
-// XP2 pending 0x22084f0
-const char * RandomAgenda_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22084f0: lea    rax,[rip+0xc37739]        # 2e3fc30 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa010>
-    0x22084f7: ret
-    */
-    xp2::unimplemented(0x22084f0);
+// Linux XP2 RVA 0x22084f0
+const char* RandomAgenda_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaTag, AgendaType, RequiresReligion FROM RandomAgendas_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

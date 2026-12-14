@@ -109,22 +109,15 @@ GameCore::Definition::Defeat * DefeatCollectionBuilder::BuildDefinition(Database
     xp2::unimplemented(0x21f1d70);
 }
 
-// XP2 pending 0x21f1f00
-const char * DefeatCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f1f00: lea    rax,[rip+0xc46b64]        # 2e38a6b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2e4b>
-    0x21f1f07: ret
-    */
-    xp2::unimplemented(0x21f1f00);
+// Linux XP2 RVA 0x21f1f00
+const char* DefeatCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Defeats";
 }
 
-// XP2 pending 0x21f1f10
-const char * DefeatCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f1f10: lea    rax,[rip+0xc46b71]        # 2e38a88 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2e68>
-    0x21f1f17: ret
-    */
-    xp2::unimplemented(0x21f1f10);
+// Linux XP2 RVA 0x21f1f10
+const char* DefeatCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Blurb, DefeatType, EnabledByDefault, Global, Name, OneMoreTurn, RequirementSetId FROM "
+           "Defeats ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

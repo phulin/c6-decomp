@@ -81,22 +81,15 @@ GameCore::Definition::District_XP2 * District_XP2CollectionBuilder::BuildDefinit
     xp2::unimplemented(0x21f5c20);
 }
 
-// XP2 pending 0x21f5d30
-const char * District_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f5d30: lea    rax,[rip+0xc4427f]        # 2e39fb6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4396>
-    0x21f5d37: ret
-    */
-    xp2::unimplemented(0x21f5d30);
+// Linux XP2 RVA 0x21f5d30
+const char* District_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Districts_XP2";
 }
 
-// XP2 pending 0x21f5d40
-const char * District_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f5d40: lea    rax,[rip+0xc44292]        # 2e39fd9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x43b9>
-    0x21f5d47: ret
-    */
-    xp2::unimplemented(0x21f5d40);
+// Linux XP2 RVA 0x21f5d40
+const char* District_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AttackRange, Canal, DistrictType, OnePerRiver, PreventsDrought, PreventsFloods FROM "
+           "Districts_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

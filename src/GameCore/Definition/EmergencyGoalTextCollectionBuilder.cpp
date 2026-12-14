@@ -148,22 +148,15 @@ GameCore::Definition::EmergencyGoalText * EmergencyGoalTextCollectionBuilder::Bu
     xp2::unimplemented(0x21f6a20);
 }
 
-// XP2 pending 0x21f6c20
-const char * EmergencyGoalTextCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f6c20: lea    rax,[rip+0xc43683]        # 2e3a2aa <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x468a>
-    0x21f6c27: ret
-    */
-    xp2::unimplemented(0x21f6c20);
+// Linux XP2 RVA 0x21f6c20
+const char* EmergencyGoalTextCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyGoalTexts";
 }
 
-// XP2 pending 0x21f6c30
-const char * EmergencyGoalTextCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f6c30: lea    rax,[rip+0xc4369b]        # 2e3a2d2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x46b2>
-    0x21f6c37: ret
-    */
-    xp2::unimplemented(0x21f6c30);
+// Linux XP2 RVA 0x21f6c30
+const char* EmergencyGoalTextCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GoalDescription, GoalType, ListGoal, ShortGoalDescription, ShortTargetGoalDescription,"
+           " TargetListGoal, TentativeGoalDescription FROM EmergencyGoalTexts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

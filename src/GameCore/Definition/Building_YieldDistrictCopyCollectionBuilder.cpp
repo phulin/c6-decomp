@@ -62,22 +62,15 @@ GameCore::Definition::Building_YieldDistrictCopy * Building_YieldDistrictCopyCol
     xp2::unimplemented(0x21ee950);
 }
 
-// XP2 pending 0x21eea10
-const char * Building_YieldDistrictCopyCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21eea10: lea    rax,[rip+0xc491fc]        # 2e37c13 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1ff3>
-    0x21eea17: ret
-    */
-    xp2::unimplemented(0x21eea10);
+// Linux XP2 RVA 0x21eea10
+const char* Building_YieldDistrictCopyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_YieldDistrictCopies";
 }
 
-// XP2 pending 0x21eea20
-const char * Building_YieldDistrictCopyCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21eea20: lea    rax,[rip+0xc4921e]        # 2e37c45 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2025>
-    0x21eea27: ret
-    */
-    xp2::unimplemented(0x21eea20);
+// Linux XP2 RVA 0x21eea20
+const char* Building_YieldDistrictCopyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, NewYieldType, OldYieldType FROM Building_YieldDistrictCopies ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

@@ -53,22 +53,14 @@ GameCore::Definition::BoostName * BoostNameCollectionBuilder::BuildDefinition(Da
     xp2::unimplemented(0x21ec5b0);
 }
 
-// XP2 pending 0x21ec650
-const char * BoostNameCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ec650: lea    rax,[rip+0xc4a9fb]        # 2e37052 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1432>
-    0x21ec657: ret
-    */
-    xp2::unimplemented(0x21ec650);
+// Linux XP2 RVA 0x21ec650
+const char* BoostNameCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BoostNames";
 }
 
-// XP2 pending 0x21ec660
-const char * BoostNameCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ec660: lea    rax,[rip+0xc4aa0b]        # 2e37072 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1452>
-    0x21ec667: ret
-    */
-    xp2::unimplemented(0x21ec660);
+// Linux XP2 RVA 0x21ec660
+const char* BoostNameCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BoostType, BoostValue FROM BoostNames ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

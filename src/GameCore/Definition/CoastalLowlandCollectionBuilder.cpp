@@ -76,22 +76,15 @@ GameCore::Definition::CoastalLowland * CoastalLowlandCollectionBuilder::BuildDef
     xp2::unimplemented(0x21f0370);
 }
 
-// XP2 pending 0x21f0470
-const char * CoastalLowlandCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f0470: lea    rax,[rip+0xc47fd5]        # 2e3844c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x282c>
-    0x21f0477: ret
-    */
-    xp2::unimplemented(0x21f0470);
+// Linux XP2 RVA 0x21f0470
+const char* CoastalLowlandCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CoastalLowlands";
 }
 
-// XP2 pending 0x21f0480
-const char * CoastalLowlandCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f0480: lea    rax,[rip+0xc47fea]        # 2e38471 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2851>
-    0x21f0487: ret
-    */
-    xp2::unimplemented(0x21f0480);
+// Linux XP2 RVA 0x21f0480
+const char* CoastalLowlandCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CoastalLowlandType, Description, FloodedEvent, Name, SubmergedEvent FROM "
+           "CoastalLowlands ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

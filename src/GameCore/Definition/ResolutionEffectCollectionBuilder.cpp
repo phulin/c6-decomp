@@ -67,22 +67,15 @@ GameCore::Definition::ResolutionEffect * ResolutionEffectCollectionBuilder::Buil
     xp2::unimplemented(0x2215060);
 }
 
-// XP2 pending 0x2215140
-const char * ResolutionEffectCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2215140: lea    rax,[rip+0xc2b611]        # 2e40758 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xab38>
-    0x2215147: ret
-    */
-    xp2::unimplemented(0x2215140);
+// Linux XP2 RVA 0x2215140
+const char* ResolutionEffectCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ResolutionEffects";
 }
 
-// XP2 pending 0x2215150
-const char * ResolutionEffectCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2215150: lea    rax,[rip+0xc2b628]        # 2e4077f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xab5f>
-    0x2215157: ret
-    */
-    xp2::unimplemented(0x2215150);
+// Linux XP2 RVA 0x2215150
+const char* ResolutionEffectCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ModifierId, ResolutionEffectId, ResolutionType, WhichEffect FROM ResolutionEffects "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

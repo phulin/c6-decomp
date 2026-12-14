@@ -73,22 +73,15 @@ GameCore::Definition::District_TradeRouteYield * District_TradeRouteYieldCollect
     xp2::unimplemented(0x21f5ab0);
 }
 
-// XP2 pending 0x21f5ba0
-const char * District_TradeRouteYieldCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f5ba0: lea    rax,[rip+0xc4432e]        # 2e39ed5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x42b5>
-    0x21f5ba7: ret
-    */
-    xp2::unimplemented(0x21f5ba0);
+// Linux XP2 RVA 0x21f5ba0
+const char* District_TradeRouteYieldCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from District_TradeRouteYields";
 }
 
-// XP2 pending 0x21f5bb0
-const char * District_TradeRouteYieldCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f5bb0: lea    rax,[rip+0xc4434d]        # 2e39f04 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x42e4>
-    0x21f5bb7: ret
-    */
-    xp2::unimplemented(0x21f5bb0);
+// Linux XP2 RVA 0x21f5bb0
+const char* District_TradeRouteYieldCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictType, YieldChangeAsDomesticDestination, YieldChangeAsInternationalDestination,"
+           " YieldChangeAsOrigin, YieldType FROM District_TradeRouteYields ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

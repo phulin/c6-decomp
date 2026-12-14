@@ -88,22 +88,15 @@ GameCore::Definition::Discussion * DiscussionCollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x21f46f0);
 }
 
-// XP2 pending 0x21f4820
-const char * DiscussionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f4820: lea    rax,[rip+0xc45013]        # 2e3983a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3c1a>
-    0x21f4827: ret
-    */
-    xp2::unimplemented(0x21f4820);
+// Linux XP2 RVA 0x21f4820
+const char* DiscussionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Discussions";
 }
 
-// XP2 pending 0x21f4830
-const char * DiscussionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f4830: lea    rax,[rip+0xc45024]        # 2e3985b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3c3b>
-    0x21f4837: ret
-    */
-    xp2::unimplemented(0x21f4830);
+// Linux XP2 RVA 0x21f4830
+const char* DiscussionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, DiscussionType, EmergencyType, Name, ProposalType FROM Discussions ORDER "
+           "BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -78,22 +78,14 @@ GameCore::Definition::Resource_Harvest * Resource_HarvestCollectionBuilder::Buil
     xp2::unimplemented(0x2215e80);
 }
 
-// XP2 pending 0x2215f80
-const char * Resource_HarvestCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2215f80: lea    rax,[rip+0xc2ac81]        # 2e40c08 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xafe8>
-    0x2215f87: ret
-    */
-    xp2::unimplemented(0x2215f80);
+// Linux XP2 RVA 0x2215f80
+const char* Resource_HarvestCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_Harvests";
 }
 
-// XP2 pending 0x2215f90
-const char * Resource_HarvestCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2215f90: lea    rax,[rip+0xc2ac98]        # 2e40c2f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb00f>
-    0x2215f97: ret
-    */
-    xp2::unimplemented(0x2215f90);
+// Linux XP2 RVA 0x2215f90
+const char* Resource_HarvestCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Amount, PrereqTech, ResourceType, YieldType FROM Resource_Harvests ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

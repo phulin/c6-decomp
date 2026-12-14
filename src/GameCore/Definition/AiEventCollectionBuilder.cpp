@@ -46,22 +46,14 @@ GameCore::Definition::AiEvent * AiEventCollectionBuilder::BuildDefinition(Databa
     xp2::unimplemented(0x21e87b0);
 }
 
-// XP2 pending 0x21e8830
-const char * AiEventCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e8830: lea    rax,[rip+0xc4d984]        # 2e361bb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x59b>
-    0x21e8837: ret
-    */
-    xp2::unimplemented(0x21e8830);
+// Linux XP2 RVA 0x21e8830
+const char* AiEventCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AiEvents";
 }
 
-// XP2 pending 0x21e8840
-const char * AiEventCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e8840: lea    rax,[rip+0xc4d992]        # 2e361d9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5b9>
-    0x21e8847: ret
-    */
-    xp2::unimplemented(0x21e8840);
+// Linux XP2 RVA 0x21e8840
+const char* AiEventCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, EventType FROM AiEvents ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

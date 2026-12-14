@@ -54,22 +54,14 @@ GameCore::Definition::Resource_Condition * Resource_ConditionCollectionBuilder::
     xp2::unimplemented(0x22159c0);
 }
 
-// XP2 pending 0x2215a60
-const char * Resource_ConditionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2215a60: lea    rax,[rip+0xc2afab]        # 2e40a12 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xadf2>
-    0x2215a67: ret
-    */
-    xp2::unimplemented(0x2215a60);
+// Linux XP2 RVA 0x2215a60
+const char* Resource_ConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_Conditions";
 }
 
-// XP2 pending 0x2215a70
-const char * Resource_ConditionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2215a70: lea    rax,[rip+0xc2afc4]        # 2e40a3b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xae1b>
-    0x2215a77: ret
-    */
-    xp2::unimplemented(0x2215a70);
+// Linux XP2 RVA 0x2215a70
+const char* Resource_ConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ResourceType, UnlocksFromEffect FROM Resource_Conditions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -123,22 +123,16 @@ GameCore::Definition::TurnSegment * TurnSegmentCollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x221aad0);
 }
 
-// XP2 pending 0x221ac80
-const char * TurnSegmentCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221ac80: lea    rax,[rip+0xc279af]        # 2e42636 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xca16>
-    0x221ac87: ret
-    */
-    xp2::unimplemented(0x221ac80);
+// Linux XP2 RVA 0x221ac80
+const char* TurnSegmentCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TurnSegments";
 }
 
-// XP2 pending 0x221ac90
-const char * TurnSegmentCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221ac90: lea    rax,[rip+0xc279c1]        # 2e42658 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xca38>
-    0x221ac97: ret
-    */
-    xp2::unimplemented(0x221ac90);
+// Linux XP2 RVA 0x221ac90
+const char* TurnSegmentCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllowStrategicCommands, AllowTacticalCommands, AllowTurnUnready, Name, Sound, "
+           "TimeLimit_Base, TimeLimit_PerCity, TimeLimit_PerUnit, TurnSegmentType FROM TurnSegments ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

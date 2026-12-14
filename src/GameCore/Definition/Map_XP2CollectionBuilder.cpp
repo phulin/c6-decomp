@@ -89,22 +89,15 @@ GameCore::Definition::Map_XP2 * Map_XP2CollectionBuilder::BuildDefinition(Databa
     xp2::unimplemented(0x22025f0);
 }
 
-// XP2 pending 0x2202720
-const char * Map_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2202720: lea    rax,[rip+0xc3b838]        # 2e3df5f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x833f>
-    0x2202727: ret
-    */
-    xp2::unimplemented(0x2202720);
+// Linux XP2 RVA 0x2202720
+const char* Map_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Maps_XP2";
 }
 
-// XP2 pending 0x2202730
-const char * Map_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2202730: lea    rax,[rip+0xc3b846]        # 2e3df7d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x835d>
-    0x2202737: ret
-    */
-    xp2::unimplemented(0x2202730);
+// Linux XP2 RVA 0x2202730
+const char* Map_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CO2For1DegreeTempRise, DesertPlotCountToLabel, LakePlotCountToLabel, MapSizeType, "
+           "MountainPlotCountToLabel, OceanPlotCountToLabel, SeaPlotCountToLabel FROM Maps_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -63,22 +63,14 @@ GameCore::Definition::Calendar * CalendarCollectionBuilder::BuildDefinition(Data
     xp2::unimplemented(0x21eec60);
 }
 
-// XP2 pending 0x21eed20
-const char * CalendarCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21eed20: lea    rax,[rip+0xc4900e]        # 2e37d35 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2115>
-    0x21eed27: ret
-    */
-    xp2::unimplemented(0x21eed20);
+// Linux XP2 RVA 0x21eed20
+const char* CalendarCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Calendars";
 }
 
-// XP2 pending 0x21eed30
-const char * CalendarCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21eed30: lea    rax,[rip+0xc4901d]        # 2e37d54 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2134>
-    0x21eed37: ret
-    */
-    xp2::unimplemented(0x21eed30);
+// Linux XP2 RVA 0x21eed30
+const char* CalendarCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CalendarType, Description FROM Calendars ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

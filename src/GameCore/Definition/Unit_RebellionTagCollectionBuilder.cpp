@@ -77,22 +77,14 @@ GameCore::Definition::Unit_RebellionTag * Unit_RebellionTagCollectionBuilder::Bu
     xp2::unimplemented(0x221e610);
 }
 
-// XP2 pending 0x221e710
-const char * Unit_RebellionTagCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221e710: lea    rax,[rip+0xc24e15]        # 2e4352c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd90c>
-    0x221e717: ret
-    */
-    xp2::unimplemented(0x221e710);
+// Linux XP2 RVA 0x221e710
+const char* Unit_RebellionTagCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Unit_RebellionTags";
 }
 
-// XP2 pending 0x221e720
-const char * Unit_RebellionTagCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221e720: lea    rax,[rip+0xc24e2d]        # 2e43554 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd934>
-    0x221e727: ret
-    */
-    xp2::unimplemented(0x221e720);
+// Linux XP2 RVA 0x221e720
+const char* Unit_RebellionTagCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ForbiddenTag, NumCreated, RebellionLevel, Tag FROM Unit_RebellionTags ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

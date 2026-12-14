@@ -219,22 +219,16 @@ GameCore::Definition::UnitCommand * UnitCommandCollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x221cca0);
 }
 
-// XP2 pending 0x221cfc0
-const char * UnitCommandCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221cfc0: lea    rax,[rip+0xc25ea2]        # 2e42e69 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd249>
-    0x221cfc7: ret
-    */
-    xp2::unimplemented(0x221cfc0);
+// Linux XP2 RVA 0x221cfc0
+const char* UnitCommandCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitCommands";
 }
 
-// XP2 pending 0x221cfd0
-const char * UnitCommandCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221cfd0: lea    rax,[rip+0xc25eb4]        # 2e42e8b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd26b>
-    0x221cfd7: ret
-    */
-    xp2::unimplemented(0x221cfd0);
+// Linux XP2 RVA 0x221cfd0
+const char* UnitCommandCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CategoryInUI, CommandType, Description, DisabledHelp, Help, HoldCycling, HotkeyId, "
+           "Icon, InterfaceMode, MaxEra, PrereqCivic, PrereqTech, Sound, VisibleInUI FROM UnitCommands ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

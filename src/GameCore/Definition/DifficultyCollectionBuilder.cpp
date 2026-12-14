@@ -53,22 +53,14 @@ GameCore::Definition::Difficulty * DifficultyCollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x21f22e0);
 }
 
-// XP2 pending 0x21f2380
-const char * DifficultyCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f2380: lea    rax,[rip+0xc468e1]        # 2e38c68 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3048>
-    0x21f2387: ret
-    */
-    xp2::unimplemented(0x21f2380);
+// Linux XP2 RVA 0x21f2380
+const char* DifficultyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Difficulties";
 }
 
-// XP2 pending 0x21f2390
-const char * DifficultyCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f2390: lea    rax,[rip+0xc468f3]        # 2e38c8a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x306a>
-    0x21f2397: ret
-    */
-    xp2::unimplemented(0x21f2390);
+// Linux XP2 RVA 0x21f2390
+const char* DifficultyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DifficultyType, Name FROM Difficulties ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

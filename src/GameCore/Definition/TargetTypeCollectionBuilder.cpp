@@ -46,22 +46,14 @@ GameCore::Definition::TargetType * TargetTypeCollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x2219420);
 }
 
-// XP2 pending 0x22194a0
-const char * TargetTypeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22194a0: lea    rax,[rip+0xc28ade]        # 2e41f85 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc365>
-    0x22194a7: ret
-    */
-    xp2::unimplemented(0x22194a0);
+// Linux XP2 RVA 0x22194a0
+const char* TargetTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TargetTypes";
 }
 
-// XP2 pending 0x22194b0
-const char * TargetTypeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22194b0: lea    rax,[rip+0xc28aef]        # 2e41fa6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc386>
-    0x22194b7: ret
-    */
-    xp2::unimplemented(0x22194b0);
+// Linux XP2 RVA 0x22194b0
+const char* TargetTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TargetType FROM TargetTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

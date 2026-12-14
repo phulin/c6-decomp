@@ -8,9 +8,7 @@ class Feature_YieldChangeCollectionBuilder {
 public:
     // XP2 declaration 0x21f9880
     static GameCore::Definition::Feature_YieldChange * BuildDefinition(Database::IDatabaseQuery1 * pQuery);
-    // XP2 declaration 0x21f9940
     static const char * GetBuilderCountSql();
-    // XP2 declaration 0x21f9950
     static const char * GetBuilderSql();
 };
 

@@ -60,22 +60,14 @@ GameCore::Definition::CorporationName * CorporationNameCollectionBuilder::BuildD
     xp2::unimplemented(0x21f1a70);
 }
 
-// XP2 pending 0x21f1b30
-const char * CorporationNameCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f1b30: lea    rax,[rip+0xc46e46]        # 2e3897d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2d5d>
-    0x21f1b37: ret
-    */
-    xp2::unimplemented(0x21f1b30);
+// Linux XP2 RVA 0x21f1b30
+const char* CorporationNameCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CorporationNames";
 }
 
-// XP2 pending 0x21f1b40
-const char * CorporationNameCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f1b40: lea    rax,[rip+0xc46e5c]        # 2e389a3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2d83>
-    0x21f1b47: ret
-    */
-    xp2::unimplemented(0x21f1b40);
+// Linux XP2 RVA 0x21f1b40
+const char* CorporationNameCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ID, NameType, TextKey FROM CorporationNames ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

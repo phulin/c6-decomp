@@ -86,22 +86,15 @@ GameCore::Definition::TriggeredBehaviorTree * TriggeredBehaviorTreeCollectionBui
     xp2::unimplemented(0x221a5a0);
 }
 
-// XP2 pending 0x221a6c0
-const char * TriggeredBehaviorTreeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221a6c0: lea    rax,[rip+0xc27e35]        # 2e424fc <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc8dc>
-    0x221a6c7: ret
-    */
-    xp2::unimplemented(0x221a6c0);
+// Linux XP2 RVA 0x221a6c0
+const char* TriggeredBehaviorTreeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TriggeredBehaviorTrees";
 }
 
-// XP2 pending 0x221a6d0
-const char * TriggeredBehaviorTreeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221a6d0: lea    rax,[rip+0xc27e51]        # 2e42528 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc908>
-    0x221a6d7: ret
-    */
-    xp2::unimplemented(0x221a6d0);
+// Linux XP2 RVA 0x221a6d0
+const char* TriggeredBehaviorTreeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AIEvent, OperationName, Priority, TreeName, TriggerType FROM TriggeredBehaviorTrees "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

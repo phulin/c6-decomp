@@ -55,22 +55,14 @@ GameCore::Definition::NamedLake * NamedLakeCollectionBuilder::BuildDefinition(Da
     xp2::unimplemented(0x22039f0);
 }
 
-// XP2 pending 0x2203aa0
-const char * NamedLakeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2203aa0: lea    rax,[rip+0xc3ab1d]        # 2e3e5c4 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x89a4>
-    0x2203aa7: ret
-    */
-    xp2::unimplemented(0x2203aa0);
+// Linux XP2 RVA 0x2203aa0
+const char* NamedLakeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedLakes";
 }
 
-// XP2 pending 0x2203ab0
-const char * NamedLakeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2203ab0: lea    rax,[rip+0xc3ab2d]        # 2e3e5e4 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x89c4>
-    0x2203ab7: ret
-    */
-    xp2::unimplemented(0x2203ab0);
+// Linux XP2 RVA 0x2203ab0
+const char* NamedLakeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedLakeType FROM NamedLakes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

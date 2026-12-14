@@ -54,22 +54,14 @@ GameCore::Definition::UnitUpgrade * UnitUpgradeCollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x221e2b0);
 }
 
-// XP2 pending 0x221e350
-const char * UnitUpgradeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221e350: lea    rax,[rip+0xc25089]        # 2e433e0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd7c0>
-    0x221e357: ret
-    */
-    xp2::unimplemented(0x221e350);
+// Linux XP2 RVA 0x221e350
+const char* UnitUpgradeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitUpgrades";
 }
 
-// XP2 pending 0x221e360
-const char * UnitUpgradeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221e360: lea    rax,[rip+0xc2509b]        # 2e43402 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd7e2>
-    0x221e367: ret
-    */
-    xp2::unimplemented(0x221e360);
+// Linux XP2 RVA 0x221e360
+const char* UnitUpgradeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Unit, UpgradeUnit FROM UnitUpgrades ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -59,22 +59,15 @@ GameCore::Definition::Project_XP1 * Project_XP1CollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x2206f40);
 }
 
-// XP2 pending 0x2207000
-const char * Project_XP1CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2207000: lea    rax,[rip+0xc3856b]        # 2e3f572 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9952>
-    0x2207007: ret
-    */
-    xp2::unimplemented(0x2207000);
+// Linux XP2 RVA 0x2207000
+const char* Project_XP1CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Projects_XP1";
 }
 
-// XP2 pending 0x2207010
-const char * Project_XP1CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2207010: lea    rax,[rip+0xc3857d]        # 2e3f594 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9974>
-    0x2207017: ret
-    */
-    xp2::unimplemented(0x2207010);
+// Linux XP2 RVA 0x2207010
+const char* Project_XP1CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, IdentityPerCitizenChange, ProjectType, UnlocksFromEffect FROM Projects_XP1 ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

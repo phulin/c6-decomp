@@ -490,22 +490,28 @@ GameCore::Definition::GreatPersonIndividual * GreatPersonIndividualCollectionBui
     xp2::unimplemented(0x21fcc90);
 }
 
-// XP2 pending 0x21fd3b0
-const char * GreatPersonIndividualCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fd3b0: lea    rax,[rip+0xc3ed12]        # 2e3c0c9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x64a9>
-    0x21fd3b7: ret
-    */
-    xp2::unimplemented(0x21fd3b0);
+// Linux XP2 RVA 0x21fd3b0
+const char* GreatPersonIndividualCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatPersonIndividuals";
 }
 
-// XP2 pending 0x21fd3c0
-const char * GreatPersonIndividualCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fd3c0: lea    rax,[rip+0xc3ed2e]        # 2e3c0f5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x64d5>
-    0x21fd3c7: ret
-    */
-    xp2::unimplemented(0x21fd3c0);
+// Linux XP2 RVA 0x21fd3c0
+const char* GreatPersonIndividualCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ActionCharges, ActionEffectTextOverride, ActionEffectTileHighlighting, "
+           "ActionNameTextOverride, ActionRequiresAdjacentBarbarianUnit, ActionRequiresAdjacentMountain, "
+           "ActionRequiresAdjacentOwnedTile, ActionRequiresCityGreatWorkObjectType, "
+           "ActionRequiresCityStateTerritory, ActionRequiresCompletedDistrictType, "
+           "ActionRequiresEnemyMilitaryUnitWithinXTiles, ActionRequiresEnemyTerritory, ActionRequiresGoldCost, "
+           "ActionRequiresIncompleteSpaceRaceProject, ActionRequiresIncompleteWonder, "
+           "ActionRequiresLandMilitaryUnitWithinXTiles, ActionRequiresMilitaryUnitDomain, "
+           "ActionRequiresMissingBuildingType, ActionRequiresNearbyUnitWithTagA, "
+           "ActionRequiresNearbyUnitWithTagB, ActionRequiresNoMilitaryUnit, ActionRequiresNonHostileTerritory, "
+           "ActionRequiresOnOrAdjacentFeatureType, ActionRequiresOnOrAdjacentNaturalWonder, "
+           "ActionRequiresOwnedTile, ActionRequiresPlayerRelicSlot, ActionRequiresSuzerainTerritory, "
+           "ActionRequiresUnitCanGainExperience, ActionRequiresUnitMilitaryFormation, ActionRequiresUnownedTile,"
+           " ActionRequiresVisibleLuxury, AreaHighlightRadius, BirthEffectTextOverride, BirthNameTextOverride, "
+           "EraType, Gender, GreatPersonClassType, GreatPersonIndividualType, Name FROM GreatPersonIndividuals "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -146,22 +146,15 @@ GameCore::Definition::Policy * PolicyCollectionBuilder::BuildDefinition(Database
     xp2::unimplemented(0x22054c0);
 }
 
-// XP2 pending 0x22056d0
-const char * PolicyCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22056d0: lea    rax,[rip+0xc39749]        # 2e3ee20 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9200>
-    0x22056d7: ret
-    */
-    xp2::unimplemented(0x22056d0);
+// Linux XP2 RVA 0x22056d0
+const char* PolicyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Policies";
 }
 
-// XP2 pending 0x22056e0
-const char * PolicyCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22056e0: lea    rax,[rip+0xc39757]        # 2e3ee3e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x921e>
-    0x22056e7: ret
-    */
-    xp2::unimplemented(0x22056e0);
+// Linux XP2 RVA 0x22056e0
+const char* PolicyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, ExplicitUnlock, GovernmentSlotType, Name, PolicyType, PrereqCivic, "
+           "PrereqTech, RequiresGovernmentUnlock FROM Policies ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

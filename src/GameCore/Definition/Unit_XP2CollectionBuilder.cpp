@@ -128,22 +128,16 @@ GameCore::Definition::Unit_XP2 * Unit_XP2CollectionBuilder::BuildDefinition(Data
     xp2::unimplemented(0x221ea20);
 }
 
-// XP2 pending 0x221ebf0
-const char * Unit_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221ebf0: lea    rax,[rip+0xc24aa5]        # 2e4369c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xda7c>
-    0x221ebf7: ret
-    */
-    xp2::unimplemented(0x221ebf0);
+// Linux XP2 RVA 0x221ebf0
+const char* Unit_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Units_XP2";
 }
 
-// XP2 pending 0x221ec00
-const char * Unit_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221ec00: lea    rax,[rip+0xc24ab4]        # 2e436bb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xda9b>
-    0x221ec07: ret
-    */
-    xp2::unimplemented(0x221ec00);
+// Linux XP2 RVA 0x221ec00
+const char* Unit_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CanCauseDisasters, CanEarnExperience, CanFormMilitaryFormation, CanSacrificeUnits, "
+           "MajorCivOnly, ResourceCost, ResourceMaintenanceAmount, ResourceMaintenanceType, TourismBomb, "
+           "TourismBombPossible, UnitType FROM Units_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

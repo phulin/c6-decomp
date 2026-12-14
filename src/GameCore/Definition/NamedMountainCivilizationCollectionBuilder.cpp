@@ -53,22 +53,14 @@ GameCore::Definition::NamedMountainCivilization * NamedMountainCivilizationColle
     xp2::unimplemented(0x2203d60);
 }
 
-// XP2 pending 0x2203e00
-const char * NamedMountainCivilizationCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2203e00: lea    rax,[rip+0xc3a910]        # 2e3e717 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8af7>
-    0x2203e07: ret
-    */
-    xp2::unimplemented(0x2203e00);
+// Linux XP2 RVA 0x2203e00
+const char* NamedMountainCivilizationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedMountainCivilizations";
 }
 
-// XP2 pending 0x2203e10
-const char * NamedMountainCivilizationCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2203e10: lea    rax,[rip+0xc3a930]        # 2e3e747 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8b27>
-    0x2203e17: ret
-    */
-    xp2::unimplemented(0x2203e10);
+// Linux XP2 RVA 0x2203e10
+const char* NamedMountainCivilizationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, NamedMountainType FROM NamedMountainCivilizations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

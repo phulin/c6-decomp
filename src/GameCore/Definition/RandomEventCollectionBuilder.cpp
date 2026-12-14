@@ -275,22 +275,18 @@ GameCore::Definition::RandomEvent * RandomEventCollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x2208840);
 }
 
-// XP2 pending 0x2208c20
-const char * RandomEventCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2208c20: lea    rax,[rip+0xc37065]        # 2e3fc8c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa06c>
-    0x2208c27: ret
-    */
-    xp2::unimplemented(0x2208c20);
+// Linux XP2 RVA 0x2208c20
+const char* RandomEventCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvents";
 }
 
-// XP2 pending 0x2208c30
-const char * RandomEventCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2208c30: lea    rax,[rip+0xc37077]        # 2e3fcae <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa08e>
-    0x2208c37: ret
-    */
-    xp2::unimplemented(0x2208c30);
+// Linux XP2 RVA 0x2208c30
+const char* RandomEventCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AvoidTerritory, ChanceIncreasePerDegree, ClimateChangePoints, Description, Duration, "
+           "EffectOperatorType, EffectString, FertilityRemovalChance, Global, HaltsFloodFertility, "
+           "HaltsStormFertility, Hexes, IceLoss, IconLarge, IconSmall, LongDescription, MinTurnAtRisk, "
+           "MitigatedYieldReduction, Movement, Name, NaturalWonder, RandomEventType, Severity, Spacing, "
+           "TargetCities, UnitTriggered FROM RandomEvents ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

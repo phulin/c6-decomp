@@ -70,22 +70,14 @@ GameCore::Definition::Leader_XP2 * Leader_XP2CollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x2201850);
 }
 
-// XP2 pending 0x2201930
-const char * Leader_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2201930: lea    rax,[rip+0xc3c173]        # 2e3daaa <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7e8a>
-    0x2201937: ret
-    */
-    xp2::unimplemented(0x2201930);
+// Linux XP2 RVA 0x2201930
+const char* Leader_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Leaders_XP2";
 }
 
-// XP2 pending 0x2201940
-const char * Leader_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2201940: lea    rax,[rip+0xc3c184]        # 2e3dacb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7eab>
-    0x2201947: ret
-    */
-    xp2::unimplemented(0x2201940);
+// Linux XP2 RVA 0x2201940
+const char* Leader_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, LeaderType, MinorCivBonusType, OceanStart FROM Leaders_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

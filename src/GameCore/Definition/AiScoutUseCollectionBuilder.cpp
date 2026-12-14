@@ -46,22 +46,14 @@ GameCore::Definition::AiScoutUse * AiScoutUseCollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x21e8d30);
 }
 
-// XP2 pending 0x21e8db0
-const char * AiScoutUseCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e8db0: lea    rax,[rip+0xc4d553]        # 2e3630a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6ea>
-    0x21e8db7: ret
-    */
-    xp2::unimplemented(0x21e8db0);
+// Linux XP2 RVA 0x21e8db0
+const char* AiScoutUseCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AiScoutUses";
 }
 
-// XP2 pending 0x21e8dc0
-const char * AiScoutUseCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e8dc0: lea    rax,[rip+0xc4d564]        # 2e3632b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x70b>
-    0x21e8dc7: ret
-    */
-    xp2::unimplemented(0x21e8dc0);
+// Linux XP2 RVA 0x21e8dc0
+const char* AiScoutUseCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ScoutUseType FROM AiScoutUses ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -53,22 +53,14 @@ GameCore::Definition::NamedDesertCivilization * NamedDesertCivilizationCollectio
     xp2::unimplemented(0x22038c0);
 }
 
-// XP2 pending 0x2203960
-const char * NamedDesertCivilizationCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2203960: lea    rax,[rip+0xc3abd2]        # 2e3e539 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8919>
-    0x2203967: ret
-    */
-    xp2::unimplemented(0x2203960);
+// Linux XP2 RVA 0x2203960
+const char* NamedDesertCivilizationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedDesertCivilizations";
 }
 
-// XP2 pending 0x2203970
-const char * NamedDesertCivilizationCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2203970: lea    rax,[rip+0xc3abf0]        # 2e3e567 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8947>
-    0x2203977: ret
-    */
-    xp2::unimplemented(0x2203970);
+// Linux XP2 RVA 0x2203970
+const char* NamedDesertCivilizationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, NamedDesertType FROM NamedDesertCivilizations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

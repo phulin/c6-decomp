@@ -53,22 +53,14 @@ GameCore::Definition::Month * MonthCollectionBuilder::BuildDefinition(Database::
     xp2::unimplemented(0x2203440);
 }
 
-// XP2 pending 0x22034e0
-const char * MonthCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22034e0: lea    rax,[rip+0xc3ae6d]        # 2e3e354 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8734>
-    0x22034e7: ret
-    */
-    xp2::unimplemented(0x22034e0);
+// Linux XP2 RVA 0x22034e0
+const char* MonthCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Months";
 }
 
-// XP2 pending 0x22034f0
-const char * MonthCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22034f0: lea    rax,[rip+0xc3ae79]        # 2e3e370 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8750>
-    0x22034f7: ret
-    */
-    xp2::unimplemented(0x22034f0);
+// Linux XP2 RVA 0x22034f0
+const char* MonthCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, MonthType FROM Months ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

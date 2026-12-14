@@ -53,22 +53,14 @@ GameCore::Definition::UnitAbilityModifier * UnitAbilityModifierCollectionBuilder
     xp2::unimplemented(0x221c460);
 }
 
-// XP2 pending 0x221c500
-const char * UnitAbilityModifierCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221c500: lea    rax,[rip+0xc267a7]        # 2e42cae <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd08e>
-    0x221c507: ret
-    */
-    xp2::unimplemented(0x221c500);
+// Linux XP2 RVA 0x221c500
+const char* UnitAbilityModifierCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitAbilityModifiers";
 }
 
-// XP2 pending 0x221c510
-const char * UnitAbilityModifierCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221c510: lea    rax,[rip+0xc267c1]        # 2e42cd8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd0b8>
-    0x221c517: ret
-    */
-    xp2::unimplemented(0x221c510);
+// Linux XP2 RVA 0x221c510
+const char* UnitAbilityModifierCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ModifierId, UnitAbilityType FROM UnitAbilityModifiers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

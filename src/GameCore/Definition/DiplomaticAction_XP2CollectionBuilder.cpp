@@ -109,22 +109,15 @@ GameCore::Definition::DiplomaticAction_XP2 * DiplomaticAction_XP2CollectionBuild
     xp2::unimplemented(0x21f3120);
 }
 
-// XP2 pending 0x21f3290
-const char * DiplomaticAction_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f3290: lea    rax,[rip+0xc45e53]        # 2e390ea <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x34ca>
-    0x21f3297: ret
-    */
-    xp2::unimplemented(0x21f3290);
+// Linux XP2 RVA 0x21f3290
+const char* DiplomaticAction_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticActions_XP2";
 }
 
-// XP2 pending 0x21f32a0
-const char * DiplomaticAction_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f32a0: lea    rax,[rip+0xc45e6e]        # 2e39115 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x34f5>
-    0x21f32a7: ret
-    */
-    xp2::unimplemented(0x21f32a0);
+// Linux XP2 RVA 0x21f32a0
+const char* DiplomaticAction_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DiplomaticActionType, FavorCost, GrievanceCost, GrievancesForRefusal, "
+           "GrievancesPerIncursion, PromiseType, RequiredPromise FROM DiplomaticActions_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

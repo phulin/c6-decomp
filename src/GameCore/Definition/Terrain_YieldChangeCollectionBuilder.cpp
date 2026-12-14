@@ -61,22 +61,14 @@ GameCore::Definition::Terrain_YieldChange * Terrain_YieldChangeCollectionBuilder
     xp2::unimplemented(0x221a060);
 }
 
-// XP2 pending 0x221a120
-const char * Terrain_YieldChangeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221a120: lea    rax,[rip+0xc28275]        # 2e4239c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc77c>
-    0x221a127: ret
-    */
-    xp2::unimplemented(0x221a120);
+// Linux XP2 RVA 0x221a120
+const char* Terrain_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Terrain_YieldChanges";
 }
 
-// XP2 pending 0x221a130
-const char * Terrain_YieldChangeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221a130: lea    rax,[rip+0xc2828f]        # 2e423c6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc7a6>
-    0x221a137: ret
-    */
-    xp2::unimplemented(0x221a130);
+// Linux XP2 RVA 0x221a130
+const char* Terrain_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TerrainType, YieldChange, YieldType FROM Terrain_YieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

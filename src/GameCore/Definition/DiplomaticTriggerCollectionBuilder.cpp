@@ -47,22 +47,14 @@ GameCore::Definition::DiplomaticTrigger * DiplomaticTriggerCollectionBuilder::Bu
     xp2::unimplemented(0x21f3c40);
 }
 
-// XP2 pending 0x21f3cc0
-const char * DiplomaticTriggerCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f3cc0: lea    rax,[rip+0xc457fb]        # 2e394c2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x38a2>
-    0x21f3cc7: ret
-    */
-    xp2::unimplemented(0x21f3cc0);
+// Linux XP2 RVA 0x21f3cc0
+const char* DiplomaticTriggerCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticTriggers";
 }
 
-// XP2 pending 0x21f3cd0
-const char * DiplomaticTriggerCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f3cd0: lea    rax,[rip+0xc45813]        # 2e394ea <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x38ca>
-    0x21f3cd7: ret
-    */
-    xp2::unimplemented(0x21f3cd0);
+// Linux XP2 RVA 0x21f3cd0
+const char* DiplomaticTriggerCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TriggerType FROM DiplomaticTriggers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

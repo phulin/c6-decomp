@@ -113,22 +113,15 @@ GameCore::Definition::TurnPhase * TurnPhaseCollectionBuilder::BuildDefinition(Da
     xp2::unimplemented(0x221a820);
 }
 
-// XP2 pending 0x221a9b0
-const char * TurnPhaseCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221a9b0: lea    rax,[rip+0xc27be2]        # 2e42599 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc979>
-    0x221a9b7: ret
-    */
-    xp2::unimplemented(0x221a9b0);
+// Linux XP2 RVA 0x221a9b0
+const char* TurnPhaseCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TurnPhases";
 }
 
-// XP2 pending 0x221a9c0
-const char * TurnPhaseCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221a9c0: lea    rax,[rip+0xc27bf2]        # 2e425b9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc999>
-    0x221a9c7: ret
-    */
-    xp2::unimplemented(0x221a9c0);
+// Linux XP2 RVA 0x221a9c0
+const char* TurnPhaseCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ActiveSegmentType, ID, InactiveSegmentType, PhaseOrder, TurnMode, TurnPhaseType FROM "
+           "TurnPhases ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

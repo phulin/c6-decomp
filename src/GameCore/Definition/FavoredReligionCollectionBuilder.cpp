@@ -79,22 +79,14 @@ GameCore::Definition::FavoredReligion * FavoredReligionCollectionBuilder::BuildD
     xp2::unimplemented(0x21f8820);
 }
 
-// XP2 pending 0x21f8920
-const char * FavoredReligionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f8920: lea    rax,[rip+0xc4220c]        # 2e3ab33 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4f13>
-    0x21f8927: ret
-    */
-    xp2::unimplemented(0x21f8920);
+// Linux XP2 RVA 0x21f8920
+const char* FavoredReligionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from FavoredReligions";
 }
 
-// XP2 pending 0x21f8930
-const char * FavoredReligionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f8930: lea    rax,[rip+0xc42222]        # 2e3ab59 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4f39>
-    0x21f8937: ret
-    */
-    xp2::unimplemented(0x21f8930);
+// Linux XP2 RVA 0x21f8930
+const char* FavoredReligionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, LeaderType, ReligionType FROM FavoredReligions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

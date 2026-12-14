@@ -157,22 +157,16 @@ GameCore::Definition::Project_XP2 * Project_XP2CollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x2207160);
 }
 
-// XP2 pending 0x22073a0
-const char * Project_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22073a0: lea    rax,[rip+0xc38255]        # 2e3f5fc <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x99dc>
-    0x22073a7: ret
-    */
-    xp2::unimplemented(0x22073a0);
+// Linux XP2 RVA 0x22073a0
+const char* Project_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Projects_XP2";
 }
 
-// XP2 pending 0x22073b0
-const char * Project_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22073b0: lea    rax,[rip+0xc38267]        # 2e3f61e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x99fe>
-    0x22073b7: ret
-    */
-    xp2::unimplemented(0x22073b0);
+// Linux XP2 RVA 0x22073b0
+const char* Project_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CreateBuilding, FullyPoweredWhileActive, MaxSimultaneousInstances, ProjectType, "
+           "ReligiousPressureModifier, RequiredBuilding, RequiredPowerWhileActive, UnlocksFromEffect FROM "
+           "Projects_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

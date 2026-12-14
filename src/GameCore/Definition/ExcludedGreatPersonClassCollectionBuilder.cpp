@@ -53,22 +53,14 @@ GameCore::Definition::ExcludedGreatPersonClass * ExcludedGreatPersonClassCollect
     xp2::unimplemented(0x21f8550);
 }
 
-// XP2 pending 0x21f85f0
-const char * ExcludedGreatPersonClassCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f85f0: lea    rax,[rip+0xc42441]        # 2e3aa38 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4e18>
-    0x21f85f7: ret
-    */
-    xp2::unimplemented(0x21f85f0);
+// Linux XP2 RVA 0x21f85f0
+const char* ExcludedGreatPersonClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ExcludedGreatPersonClasses";
 }
 
-// XP2 pending 0x21f8600
-const char * ExcludedGreatPersonClassCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f8600: lea    rax,[rip+0xc42461]        # 2e3aa68 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4e48>
-    0x21f8607: ret
-    */
-    xp2::unimplemented(0x21f8600);
+// Linux XP2 RVA 0x21f8600
+const char* ExcludedGreatPersonClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatPersonClassType, TraitType FROM ExcludedGreatPersonClasses ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

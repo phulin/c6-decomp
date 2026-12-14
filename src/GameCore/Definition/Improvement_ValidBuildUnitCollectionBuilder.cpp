@@ -68,22 +68,15 @@ GameCore::Definition::Improvement_ValidBuildUnit * Improvement_ValidBuildUnitCol
     xp2::unimplemented(0x22007c0);
 }
 
-// XP2 pending 0x22008a0
-const char * Improvement_ValidBuildUnitCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22008a0: lea    rax,[rip+0xc3cc3b]        # 2e3d4e2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x78c2>
-    0x22008a7: ret
-    */
-    xp2::unimplemented(0x22008a0);
+// Linux XP2 RVA 0x22008a0
+const char* Improvement_ValidBuildUnitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_ValidBuildUnits";
 }
 
-// XP2 pending 0x22008b0
-const char * Improvement_ValidBuildUnitCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22008b0: lea    rax,[rip+0xc3cc5c]        # 2e3d513 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x78f3>
-    0x22008b7: ret
-    */
-    xp2::unimplemented(0x22008b0);
+// Linux XP2 RVA 0x22008b0
+const char* Improvement_ValidBuildUnitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ConsumesCharge, ImprovementType, UnitType, ValidRepairOnly FROM "
+           "Improvement_ValidBuildUnits ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

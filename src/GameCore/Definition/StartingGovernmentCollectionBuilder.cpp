@@ -61,22 +61,14 @@ GameCore::Definition::StartingGovernment * StartingGovernmentCollectionBuilder::
     xp2::unimplemented(0x2218ae0);
 }
 
-// XP2 pending 0x2218ba0
-const char * StartingGovernmentCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2218ba0: lea    rax,[rip+0xc29114]        # 2e41cbb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc09b>
-    0x2218ba7: ret
-    */
-    xp2::unimplemented(0x2218ba0);
+// Linux XP2 RVA 0x2218ba0
+const char* StartingGovernmentCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingGovernments";
 }
 
-// XP2 pending 0x2218bb0
-const char * StartingGovernmentCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2218bb0: lea    rax,[rip+0xc2912d]        # 2e41ce4 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc0c4>
-    0x2218bb7: ret
-    */
-    xp2::unimplemented(0x2218bb0);
+// Linux XP2 RVA 0x2218bb0
+const char* StartingGovernmentCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Change, Era, Government FROM StartingGovernments ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

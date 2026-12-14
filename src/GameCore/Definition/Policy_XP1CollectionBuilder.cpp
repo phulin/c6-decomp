@@ -95,22 +95,15 @@ GameCore::Definition::Policy_XP1 * Policy_XP1CollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x2205af0);
 }
 
-// XP2 pending 0x2205c30
-const char * Policy_XP1CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2205c30: lea    rax,[rip+0xc393a7]        # 2e3efde <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x93be>
-    0x2205c37: ret
-    */
-    xp2::unimplemented(0x2205c30);
+// Linux XP2 RVA 0x2205c30
+const char* Policy_XP1CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Policies_XP1";
 }
 
-// XP2 pending 0x2205c40
-const char * Policy_XP1CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2205c40: lea    rax,[rip+0xc393b9]        # 2e3f000 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x93e0>
-    0x2205c47: ret
-    */
-    xp2::unimplemented(0x2205c40);
+// Linux XP2 RVA 0x2205c40
+const char* Policy_XP1CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MaximumGameEra, MinimumGameEra, PolicyType, RequiresDarkAge, RequiresGoldenAge FROM "
+           "Policies_XP1 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

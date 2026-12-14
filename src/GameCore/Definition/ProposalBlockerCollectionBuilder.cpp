@@ -53,22 +53,14 @@ GameCore::Definition::ProposalBlocker * ProposalBlockerCollectionBuilder::BuildD
     xp2::unimplemented(0x22075a0);
 }
 
-// XP2 pending 0x2207640
-const char * ProposalBlockerCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2207640: lea    rax,[rip+0xc38148]        # 2e3f78f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9b6f>
-    0x2207647: ret
-    */
-    xp2::unimplemented(0x2207640);
+// Linux XP2 RVA 0x2207640
+const char* ProposalBlockerCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ProposalBlockers";
 }
 
-// XP2 pending 0x2207650
-const char * ProposalBlockerCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2207650: lea    rax,[rip+0xc3815e]        # 2e3f7b5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9b95>
-    0x2207657: ret
-    */
-    xp2::unimplemented(0x2207650);
+// Linux XP2 RVA 0x2207650
+const char* ProposalBlockerCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, ProposalBlockerType FROM ProposalBlockers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -185,22 +185,17 @@ GameCore::Definition::Era * EraCollectionBuilder::BuildDefinition(Database::IDat
     xp2::unimplemented(0x21f7bf0);
 }
 
-// XP2 pending 0x21f7e80
-const char * EraCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f7e80: lea    rax,[rip+0xc42839]        # 2e3a6c0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4aa0>
-    0x21f7e87: ret
-    */
-    xp2::unimplemented(0x21f7e80);
+// Linux XP2 RVA 0x21f7e80
+const char* EraCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Eras";
 }
 
-// XP2 pending 0x21f7e90
-const char * EraCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f7e90: lea    rax,[rip+0xc42843]        # 2e3a6da <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4aba>
-    0x21f7e97: ret
-    */
-    xp2::unimplemented(0x21f7e90);
+// Linux XP2 RVA 0x21f7e90
+const char* EraCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ChronologyIndex, Description, EmbarkedUnitStrength, EraCivicBackgroundTexture, "
+           "EraCivicBackgroundTextureOffsetX, EraTechBackgroundTexture, EraTechBackgroundTextureOffsetX, "
+           "EraType, GreatPersonBaseCost, Name, TechTreeLayoutMethod, WarmongerLevelDescription, WarmongerPoints"
+           " FROM Eras ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

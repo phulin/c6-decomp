@@ -74,22 +74,15 @@ GameCore::Definition::Improvement_XP2 * Improvement_XP2CollectionBuilder::BuildD
     xp2::unimplemented(0x2200f40);
 }
 
-// XP2 pending 0x2201030
-const char * Improvement_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2201030: lea    rax,[rip+0xc3c735]        # 2e3d76c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7b4c>
-    0x2201037: ret
-    */
-    xp2::unimplemented(0x2201030);
+// Linux XP2 RVA 0x2201030
+const char* Improvement_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvements_XP2";
 }
 
-// XP2 pending 0x2201040
-const char * Improvement_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2201040: lea    rax,[rip+0xc3c74b]        # 2e3d792 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7b72>
-    0x2201047: ret
-    */
-    xp2::unimplemented(0x2201040);
+// Linux XP2 RVA 0x2201040
+const char* Improvement_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllowImpassableMovement, BuildOnAdjacentPlot, DisasterResistant, ImprovementType, "
+           "PreventsDrought FROM Improvements_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

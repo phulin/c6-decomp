@@ -54,22 +54,14 @@ GameCore::Definition::StartingBoostedTechnology * StartingBoostedTechnologyColle
     xp2::unimplemented(0x2218680);
 }
 
-// XP2 pending 0x2218720
-const char * StartingBoostedTechnologyCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2218720: lea    rax,[rip+0xc29428]        # 2e41b4f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbf2f>
-    0x2218727: ret
-    */
-    xp2::unimplemented(0x2218720);
+// Linux XP2 RVA 0x2218720
+const char* StartingBoostedTechnologyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingBoostedTechnologies";
 }
 
-// XP2 pending 0x2218730
-const char * StartingBoostedTechnologyCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2218730: lea    rax,[rip+0xc29449]        # 2e41b80 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbf60>
-    0x2218737: ret
-    */
-    xp2::unimplemented(0x2218730);
+// Linux XP2 RVA 0x2218730
+const char* StartingBoostedTechnologyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Era, Technology FROM StartingBoostedTechnologies ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -53,22 +53,14 @@ GameCore::Definition::NamedOceanCivilization * NamedOceanCivilizationCollectionB
     xp2::unimplemented(0x2203fb0);
 }
 
-// XP2 pending 0x2204050
-const char * NamedOceanCivilizationCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2204050: lea    rax,[rip+0xc3a7b5]        # 2e3e80c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8bec>
-    0x2204057: ret
-    */
-    xp2::unimplemented(0x2204050);
+// Linux XP2 RVA 0x2204050
+const char* NamedOceanCivilizationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedOceanCivilizations";
 }
 
-// XP2 pending 0x2204060
-const char * NamedOceanCivilizationCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2204060: lea    rax,[rip+0xc3a7d2]        # 2e3e839 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8c19>
-    0x2204067: ret
-    */
-    xp2::unimplemented(0x2204060);
+// Linux XP2 RVA 0x2204060
+const char* NamedOceanCivilizationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, NamedOceanType FROM NamedOceanCivilizations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

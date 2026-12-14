@@ -54,22 +54,14 @@ GameCore::Definition::GovernorReplace * GovernorReplaceCollectionBuilder::BuildD
     xp2::unimplemented(0x21fc020);
 }
 
-// XP2 pending 0x21fc0c0
-const char * GovernorReplaceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fc0c0: lea    rax,[rip+0xc3fe11]        # 2e3bed8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x62b8>
-    0x21fc0c7: ret
-    */
-    xp2::unimplemented(0x21fc0c0);
+// Linux XP2 RVA 0x21fc0c0
+const char* GovernorReplaceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorReplaces";
 }
 
-// XP2 pending 0x21fc0d0
-const char * GovernorReplaceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fc0d0: lea    rax,[rip+0xc3fe27]        # 2e3befe <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x62de>
-    0x21fc0d7: ret
-    */
-    xp2::unimplemented(0x21fc0d0);
+// Linux XP2 RVA 0x21fc0d0
+const char* GovernorReplaceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ReplacesGovernorType, UniqueGovernorType FROM GovernorReplaces ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

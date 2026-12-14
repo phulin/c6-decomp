@@ -114,22 +114,15 @@ GameCore::Definition::MajorStartingUnit * MajorStartingUnitCollectionBuilder::Bu
     xp2::unimplemented(0x2201c70);
 }
 
-// XP2 pending 0x2201e00
-const char * MajorStartingUnitCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2201e00: lea    rax,[rip+0xc3bdd6]        # 2e3dbdd <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7fbd>
-    0x2201e07: ret
-    */
-    xp2::unimplemented(0x2201e00);
+// Linux XP2 RVA 0x2201e00
+const char* MajorStartingUnitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MajorStartingUnits";
 }
 
-// XP2 pending 0x2201e10
-const char * MajorStartingUnitCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2201e10: lea    rax,[rip+0xc3bdee]        # 2e3dc05 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7fe5>
-    0x2201e17: ret
-    */
-    xp2::unimplemented(0x2201e10);
+// Linux XP2 RVA 0x2201e10
+const char* MajorStartingUnitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AiOnly, DifficultyDelta, District, Era, MinDifficulty, NotStartTile, "
+           "OnDistrictCreated, Quantity, Unit FROM MajorStartingUnits ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

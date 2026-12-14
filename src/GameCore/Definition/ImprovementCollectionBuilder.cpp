@@ -489,22 +489,22 @@ GameCore::Definition::Improvement * ImprovementCollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x21ff420);
 }
 
-// XP2 pending 0x21ffb50
-const char * ImprovementCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ffb50: lea    rax,[rip+0xc3d214]        # 2e3cd6b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x714b>
-    0x21ffb57: ret
-    */
-    xp2::unimplemented(0x21ffb50);
+// Linux XP2 RVA 0x21ffb50
+const char* ImprovementCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvements";
 }
 
-// XP2 pending 0x21ffb60
-const char * ImprovementCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ffb60: lea    rax,[rip+0xc3d226]        # 2e3cd8d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x716d>
-    0x21ffb67: ret
-    */
-    xp2::unimplemented(0x21ffb60);
+// Linux XP2 RVA 0x21ffb60
+const char* ImprovementCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdjacentSeaResource, AdjacentToLand, AirSlots, Appeal, BarbarianCamp, Buildable, "
+           "BuildInLine, BuildOnFrontier, CanBuildOutsideTerritory, Capturable, Coast, DefenseModifier, "
+           "Description, DispersalGold, Domain, EnforceTerrain, Goody, GoodyNotify, GoodyRange, "
+           "GrantFortification, Housing, Icon, ImprovementOnRemove, ImprovementType, MinimumAppeal, "
+           "MovementChange, Name, NoAdjacentSpecialtyDistrict, OnePerCity, OnlyOpenBorders, PlunderAmount, "
+           "PlunderType, PrereqCivic, PrereqTech, ReligiousUnitHealRate, Removable, RemoveOnEntry, "
+           "RequiresAdjacentBonusOrLuxury, RequiresAdjacentLuxury, RequiresRiver, SameAdjacentValid, "
+           "TilesPerGoody, TilesRequired, TraitType, ValidAdjacentTerrainAmount, WeaponSlots, Workable, "
+           "YieldFromAppeal, YieldFromAppealPercent FROM Improvements ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

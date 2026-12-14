@@ -142,22 +142,15 @@ GameCore::Definition::GoodyHutSubType * GoodyHutSubTypeCollectionBuilder::BuildD
     xp2::unimplemented(0x21fa340);
 }
 
-// XP2 pending 0x21fa540
-const char * GoodyHutSubTypeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fa540: lea    rax,[rip+0xc40f23]        # 2e3b46a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x584a>
-    0x21fa547: ret
-    */
-    xp2::unimplemented(0x21fa540);
+// Linux XP2 RVA 0x21fa540
+const char* GoodyHutSubTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GoodyHutSubTypes";
 }
 
-// XP2 pending 0x21fa550
-const char * GoodyHutSubTypeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fa550: lea    rax,[rip+0xc40f39]        # 2e3b490 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5870>
-    0x21fa557: ret
-    */
-    xp2::unimplemented(0x21fa550);
+// Linux XP2 RVA 0x21fa550
+const char* GoodyHutSubTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, Experience, GoodyHut, Heal, MinOneCity, ModifierID, Relic, RequiresUnit, "
+           "SubTypeGoodyHut, Trader, Turn, UpgradeUnit, Weight FROM GoodyHutSubTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

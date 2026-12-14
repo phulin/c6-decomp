@@ -68,22 +68,15 @@ GameCore::Definition::VotingBlocker * VotingBlockerCollectionBuilder::BuildDefin
     xp2::unimplemented(0x221f270);
 }
 
-// XP2 pending 0x221f350
-const char * VotingBlockerCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221f350: lea    rax,[rip+0xc24636]        # 2e4398d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xdd6d>
-    0x221f357: ret
-    */
-    xp2::unimplemented(0x221f350);
+// Linux XP2 RVA 0x221f350
+const char* VotingBlockerCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from VotingBlockers";
 }
 
-// XP2 pending 0x221f360
-const char * VotingBlockerCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221f360: lea    rax,[rip+0xc2464a]        # 2e439b1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xdd91>
-    0x221f367: ret
-    */
-    xp2::unimplemented(0x221f360);
+// Linux XP2 RVA 0x221f360
+const char* VotingBlockerCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, NoDownvote, NoUpvote, VotingBlockerType FROM VotingBlockers ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

@@ -53,22 +53,14 @@ GameCore::Definition::Resource_ValidFeature * Resource_ValidFeatureCollectionBui
     xp2::unimplemented(0x2216660);
 }
 
-// XP2 pending 0x2216700
-const char * Resource_ValidFeatureCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2216700: lea    rax,[rip+0xc2a74a]        # 2e40e51 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb231>
-    0x2216707: ret
-    */
-    xp2::unimplemented(0x2216700);
+// Linux XP2 RVA 0x2216700
+const char* Resource_ValidFeatureCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_ValidFeatures";
 }
 
-// XP2 pending 0x2216710
-const char * Resource_ValidFeatureCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2216710: lea    rax,[rip+0xc2a766]        # 2e40e7d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb25d>
-    0x2216717: ret
-    */
-    xp2::unimplemented(0x2216710);
+// Linux XP2 RVA 0x2216710
+const char* Resource_ValidFeatureCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, ResourceType FROM Resource_ValidFeatures ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

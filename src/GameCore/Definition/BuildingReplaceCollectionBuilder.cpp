@@ -54,22 +54,14 @@ GameCore::Definition::BuildingReplace * BuildingReplaceCollectionBuilder::BuildD
     xp2::unimplemented(0x21ed980);
 }
 
-// XP2 pending 0x21eda20
-const char * BuildingReplaceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21eda20: lea    rax,[rip+0xc49a91]        # 2e374b8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1898>
-    0x21eda27: ret
-    */
-    xp2::unimplemented(0x21eda20);
+// Linux XP2 RVA 0x21eda20
+const char* BuildingReplaceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BuildingReplaces";
 }
 
-// XP2 pending 0x21eda30
-const char * BuildingReplaceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21eda30: lea    rax,[rip+0xc49aa7]        # 2e374de <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x18be>
-    0x21eda37: ret
-    */
-    xp2::unimplemented(0x21eda30);
+// Linux XP2 RVA 0x21eda30
+const char* BuildingReplaceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivUniqueBuildingType, ReplacesBuildingType FROM BuildingReplaces ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

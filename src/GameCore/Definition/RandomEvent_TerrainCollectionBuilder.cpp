@@ -53,22 +53,14 @@ GameCore::Definition::RandomEvent_Terrain * RandomEvent_TerrainCollectionBuilder
     xp2::unimplemented(0x2209bc0);
 }
 
-// XP2 pending 0x2209c60
-const char * RandomEvent_TerrainCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2209c60: lea    rax,[rip+0xc36799]        # 2e40400 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa7e0>
-    0x2209c67: ret
-    */
-    xp2::unimplemented(0x2209c60);
+// Linux XP2 RVA 0x2209c60
+const char* RandomEvent_TerrainCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_Terrains";
 }
 
-// XP2 pending 0x2209c70
-const char * RandomEvent_TerrainCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2209c70: lea    rax,[rip+0xc367b3]        # 2e4042a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa80a>
-    0x2209c77: ret
-    */
-    xp2::unimplemented(0x2209c70);
+// Linux XP2 RVA 0x2209c70
+const char* RandomEvent_TerrainCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, RandomEventType, TerrainType FROM RandomEvent_Terrains ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -179,22 +179,16 @@ GameCore::Definition::EmergencyAlliance * EmergencyAllianceCollectionBuilder::Bu
     xp2::unimplemented(0x21f5f70);
 }
 
-// XP2 pending 0x21f6210
-const char * EmergencyAllianceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f6210: lea    rax,[rip+0xc43e41]        # 2e3a058 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4438>
-    0x21f6217: ret
-    */
-    xp2::unimplemented(0x21f6210);
+// Linux XP2 RVA 0x21f6210
+const char* EmergencyAllianceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyAlliances";
 }
 
-// XP2 pending 0x21f6220
-const char * EmergencyAllianceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f6220: lea    rax,[rip+0xc43e59]        # 2e3a080 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4460>
-    0x21f6227: ret
-    */
-    xp2::unimplemented(0x21f6220);
+// Linux XP2 RVA 0x21f6220
+const char* EmergencyAllianceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Duration, EmergencyText, EmergencyType, GoalText, GoalTrigger, InformTarget, "
+           "KillFriendship, LockoutTime, MemberRequirementSet, Name, OpenBorders, RemovesWarState, ShareVis, "
+           "TargetRequirementSet, Trigger, WarOnTarget FROM EmergencyAlliances ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

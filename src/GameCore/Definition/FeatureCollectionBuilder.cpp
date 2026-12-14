@@ -345,22 +345,19 @@ GameCore::Definition::Feature * FeatureCollectionBuilder::BuildDefinition(Databa
     xp2::unimplemented(0x21f8c40);
 }
 
-// XP2 pending 0x21f9140
-const char * FeatureCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f9140: lea    rax,[rip+0xc41a70]        # 2e3abb7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4f97>
-    0x21f9147: ret
-    */
-    xp2::unimplemented(0x21f9140);
+// Linux XP2 RVA 0x21f9140
+const char* FeatureCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Features";
 }
 
-// XP2 pending 0x21f9150
-const char * FeatureCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f9150: lea    rax,[rip+0xc41a7e]        # 2e3abd5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4fb5>
-    0x21f9157: ret
-    */
-    xp2::unimplemented(0x21f9150);
+// Linux XP2 RVA 0x21f9150
+const char* FeatureCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AddCivic, AddsFreshWater, Adjacent, AntiquityPriority, Appeal, Coast, CustomPlacement,"
+           " DangerValue, DefenseModifier, Description, DoubleAdjacentTerrainYield, FeatureType, "
+           "FollowRulesInWB, Forest, Impassable, Lake, MaxDistanceLand, MinDistanceLand, MinDistanceNW, "
+           "MovementChange, Name, NaturalWonder, NoAdjacentFeatures, NoCoast, NoResource, NoRiver, NotCliff, "
+           "NotNearFeature, Quote, QuoteAudio, Removable, RemoveTech, RequiresRiver, Settlement, "
+           "SightThroughModifier, Tiles FROM Features ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

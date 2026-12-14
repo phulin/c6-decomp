@@ -196,22 +196,16 @@ GameCore::Definition::DiplomaticStateTransition * DiplomaticStateTransitionColle
     xp2::unimplemented(0x21f38f0);
 }
 
-// XP2 pending 0x21f3bc0
-const char * DiplomaticStateTransitionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f3bc0: lea    rax,[rip+0xc457e6]        # 2e393ad <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x378d>
-    0x21f3bc7: ret
-    */
-    xp2::unimplemented(0x21f3bc0);
+// Linux XP2 RVA 0x21f3bc0
+const char* DiplomaticStateTransitionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticStateTransitions";
 }
 
-// XP2 pending 0x21f3bd0
-const char * DiplomaticStateTransitionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f3bd0: lea    rax,[rip+0xc45806]        # 2e393dd <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x37bd>
-    0x21f3bd7: ret
-    */
-    xp2::unimplemented(0x21f3bd0);
+// Linux XP2 RVA 0x21f3bd0
+const char* DiplomaticStateTransitionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllowTransitionCheck, AllowTransitionMax, AllowTransitionMin, BaseState, "
+           "OnTransitionAction, RequireTransitionMax, RequireTransitionMin, ThrottleTurns, TransitionState FROM "
+           "DiplomaticStateTransitions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

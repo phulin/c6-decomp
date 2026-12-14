@@ -273,22 +273,17 @@ GameCore::Definition::UnitOperation * UnitOperationCollectionBuilder::BuildDefin
     xp2::unimplemented(0x221d410);
 }
 
-// XP2 pending 0x221d800
-const char * UnitOperationCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221d800: lea    rax,[rip+0xc2574f]        # 2e42f56 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd336>
-    0x221d807: ret
-    */
-    xp2::unimplemented(0x221d800);
+// Linux XP2 RVA 0x221d800
+const char* UnitOperationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitOperations";
 }
 
-// XP2 pending 0x221d810
-const char * UnitOperationCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221d810: lea    rax,[rip+0xc25763]        # 2e42f7a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd35a>
-    0x221d817: ret
-    */
-    xp2::unimplemented(0x221d810);
+// Linux XP2 RVA 0x221d810
+const char* UnitOperationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BaseProbability, CategoryInUI, Description, DisabledHelp, EnemyLevelProbChange, "
+           "EnemyProbChange, Help, HoldCycling, HotkeyId, Icon, InterfaceMode, LevelProbChange, Offensive, "
+           "OperationType, PrereqCivic, PrereqTech, Sound, TargetDistrict, Turns, VisibleInUI FROM "
+           "UnitOperations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

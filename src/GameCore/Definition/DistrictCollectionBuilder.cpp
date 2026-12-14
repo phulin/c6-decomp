@@ -416,22 +416,20 @@ GameCore::Definition::District * DistrictCollectionBuilder::BuildDefinition(Data
     xp2::unimplemented(0x21f4bb0);
 }
 
-// XP2 pending 0x21f51d0
-const char * DistrictCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f51d0: lea    rax,[rip+0xc446f1]        # 2e398c8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3ca8>
-    0x21f51d7: ret
-    */
-    xp2::unimplemented(0x21f51d0);
+// Linux XP2 RVA 0x21f51d0
+const char* DistrictCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Districts";
 }
 
-// XP2 pending 0x21f51e0
-const char * DistrictCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f51e0: lea    rax,[rip+0xc44700]        # 2e398e7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3cc7>
-    0x21f51e7: ret
-    */
-    xp2::unimplemented(0x21f51e0);
+// Linux XP2 RVA 0x21f51e0
+const char* DistrictCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdjacentToLand, AdvisorType, AirSlots, AllowsHolyCity, Appeal, Aqueduct, CanAttack, "
+           "CaptureRemovesBuildings, CaptureRemovesCityDefenses, CaptureRemovesDistrict, CitizenSlots, "
+           "CityCenter, CityStrengthModifier, Coast, Cost, CostProgressionModel, CostProgressionParam1, "
+           "Description, DistrictType, Entertainment, FreeEmbark, HitPoints, Housing, InternalOnly, Maintenance,"
+           " MaxPerPlayer, MilitaryDomain, Name, NoAdjacentCity, OnePerCity, PlunderAmount, PlunderType, "
+           "PrereqCivic, PrereqTech, RequiresPlacement, RequiresPopulation, TradeEmbark, TraitType, TravelTime, "
+           "ZOC FROM Districts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

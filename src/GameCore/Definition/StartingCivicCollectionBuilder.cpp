@@ -54,22 +54,14 @@ GameCore::Definition::StartingCivic * StartingCivicCollectionBuilder::BuildDefin
     xp2::unimplemented(0x22189e0);
 }
 
-// XP2 pending 0x2218a80
-const char * StartingCivicCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2218a80: lea    rax,[rip+0xc291d4]        # 2e41c5b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc03b>
-    0x2218a87: ret
-    */
-    xp2::unimplemented(0x2218a80);
+// Linux XP2 RVA 0x2218a80
+const char* StartingCivicCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingCivics";
 }
 
-// XP2 pending 0x2218a90
-const char * StartingCivicCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2218a90: lea    rax,[rip+0xc291e8]        # 2e41c7f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc05f>
-    0x2218a97: ret
-    */
-    xp2::unimplemented(0x2218a90);
+// Linux XP2 RVA 0x2218a90
+const char* StartingCivicCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Civic, Era FROM StartingCivics ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

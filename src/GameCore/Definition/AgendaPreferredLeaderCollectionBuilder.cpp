@@ -61,22 +61,14 @@ GameCore::Definition::AgendaPreferredLeader * AgendaPreferredLeaderCollectionBui
     xp2::unimplemented(0x21e8220);
 }
 
-// XP2 pending 0x21e82e0
-const char * AgendaPreferredLeaderCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e82e0: lea    rax,[rip+0xc4dc8c]        # 2e35f73 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x353>
-    0x21e82e7: ret
-    */
-    xp2::unimplemented(0x21e82e0);
+// Linux XP2 RVA 0x21e82e0
+const char* AgendaPreferredLeaderCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AgendaPreferredLeaders";
 }
 
-// XP2 pending 0x21e82f0
-const char * AgendaPreferredLeaderCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e82f0: lea    rax,[rip+0xc4dca8]        # 2e35f9f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x37f>
-    0x21e82f7: ret
-    */
-    xp2::unimplemented(0x21e82f0);
+// Linux XP2 RVA 0x21e82f0
+const char* AgendaPreferredLeaderCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaType, LeaderType, PercentageChance FROM AgendaPreferredLeaders ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -61,22 +61,15 @@ GameCore::Definition::District_CitizenGreatPersonPoint * District_CitizenGreatPe
     xp2::unimplemented(0x21f56d0);
 }
 
-// XP2 pending 0x21f5790
-const char * District_CitizenGreatPersonPointCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f5790: lea    rax,[rip+0xc4455c]        # 2e39cf3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x40d3>
-    0x21f5797: ret
-    */
-    xp2::unimplemented(0x21f5790);
+// Linux XP2 RVA 0x21f5790
+const char* District_CitizenGreatPersonPointCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from District_CitizenGreatPersonPoints";
 }
 
-// XP2 pending 0x21f57a0
-const char * District_CitizenGreatPersonPointCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f57a0: lea    rax,[rip+0xc44583]        # 2e39d2a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x410a>
-    0x21f57a7: ret
-    */
-    xp2::unimplemented(0x21f57a0);
+// Linux XP2 RVA 0x21f57a0
+const char* District_CitizenGreatPersonPointCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictType, GreatPersonClassType, PointsPerTurn FROM "
+           "District_CitizenGreatPersonPoints ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

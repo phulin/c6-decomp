@@ -63,22 +63,15 @@ GameCore::Definition::DiplomaticVisibilitySource_XP1 * DiplomaticVisibilitySourc
     xp2::unimplemented(0x21f44c0);
 }
 
-// XP2 pending 0x21f4580
-const char * DiplomaticVisibilitySource_XP1CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f4580: lea    rax,[rip+0xc45217]        # 2e3979e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3b7e>
-    0x21f4587: ret
-    */
-    xp2::unimplemented(0x21f4580);
+// Linux XP2 RVA 0x21f4580
+const char* DiplomaticVisibilitySource_XP1CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticVisibilitySources_XP1";
 }
 
-// XP2 pending 0x21f4590
-const char * DiplomaticVisibilitySource_XP1CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f4590: lea    rax,[rip+0xc4523c]        # 2e397d3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3bb3>
-    0x21f4597: ret
-    */
-    xp2::unimplemented(0x21f4590);
+// Linux XP2 RVA 0x21f4590
+const char* DiplomaticVisibilitySource_XP1CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TradePostTrait, VisibilitySourceType FROM DiplomaticVisibilitySources_XP1 ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

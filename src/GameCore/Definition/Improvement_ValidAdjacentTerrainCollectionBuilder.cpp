@@ -54,22 +54,14 @@ GameCore::Definition::Improvement_ValidAdjacentTerrain * Improvement_ValidAdjace
     xp2::unimplemented(0x22006a0);
 }
 
-// XP2 pending 0x2200740
-const char * Improvement_ValidAdjacentTerrainCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2200740: lea    rax,[rip+0xc3cd03]        # 2e3d44a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x782a>
-    0x2200747: ret
-    */
-    xp2::unimplemented(0x2200740);
+// Linux XP2 RVA 0x2200740
+const char* Improvement_ValidAdjacentTerrainCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_ValidAdjacentTerrains";
 }
 
-// XP2 pending 0x2200750
-const char * Improvement_ValidAdjacentTerrainCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2200750: lea    rax,[rip+0xc3cd2a]        # 2e3d481 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7861>
-    0x2200757: ret
-    */
-    xp2::unimplemented(0x2200750);
+// Linux XP2 RVA 0x2200750
+const char* Improvement_ValidAdjacentTerrainCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, TerrainType FROM Improvement_ValidAdjacentTerrains ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

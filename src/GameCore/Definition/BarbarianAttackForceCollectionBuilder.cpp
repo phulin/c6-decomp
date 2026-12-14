@@ -192,22 +192,16 @@ GameCore::Definition::BarbarianAttackForce * BarbarianAttackForceCollectionBuild
     xp2::unimplemented(0x21e96a0);
 }
 
-// XP2 pending 0x21e9950
-const char * BarbarianAttackForceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e9950: lea    rax,[rip+0xc4cc13]        # 2e3656a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x94a>
-    0x21e9957: ret
-    */
-    xp2::unimplemented(0x21e9950);
+// Linux XP2 RVA 0x21e9950
+const char* BarbarianAttackForceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianAttackForces";
 }
 
-// XP2 pending 0x21e9960
-const char * BarbarianAttackForceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e9960: lea    rax,[rip+0xc4cc2e]        # 2e36595 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x975>
-    0x21e9967: ret
-    */
-    xp2::unimplemented(0x21e9960);
+// Linux XP2 RVA 0x21e9960
+const char* BarbarianAttackForceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AttackForceType, MaxTargetDifficulty, MeleeTag, MinTargetDifficulty, NumMeleeUnits, "
+           "NumRangeUnits, NumSiegeUnits, NumSupportUnits, RaidingForce, RangeTag, SiegeTag, SpawnRate, "
+           "SupportTag FROM BarbarianAttackForces ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

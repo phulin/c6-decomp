@@ -53,22 +53,14 @@ GameCore::Definition::CivilizationTrait * CivilizationTraitCollectionBuilder::Bu
     xp2::unimplemented(0x21f01b0);
 }
 
-// XP2 pending 0x21f0250
-const char * CivilizationTraitCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f0250: lea    rax,[rip+0xc4817c]        # 2e383d3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x27b3>
-    0x21f0257: ret
-    */
-    xp2::unimplemented(0x21f0250);
+// Linux XP2 RVA 0x21f0250
+const char* CivilizationTraitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CivilizationTraits";
 }
 
-// XP2 pending 0x21f0260
-const char * CivilizationTraitCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f0260: lea    rax,[rip+0xc48194]        # 2e383fb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x27db>
-    0x21f0267: ret
-    */
-    xp2::unimplemented(0x21f0260);
+// Linux XP2 RVA 0x21f0260
+const char* CivilizationTraitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, TraitType FROM CivilizationTraits ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

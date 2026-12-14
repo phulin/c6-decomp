@@ -79,22 +79,15 @@ GameCore::Definition::Yield * YieldCollectionBuilder::BuildDefinition(Database::
     xp2::unimplemented(0x221f850);
 }
 
-// XP2 pending 0x221f960
-const char * YieldCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221f960: lea    rax,[rip+0xc241fd]        # 2e43b64 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xdf44>
-    0x221f967: ret
-    */
-    xp2::unimplemented(0x221f960);
+// Linux XP2 RVA 0x221f960
+const char* YieldCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Yields";
 }
 
-// XP2 pending 0x221f970
-const char * YieldCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221f970: lea    rax,[rip+0xc24209]        # 2e43b80 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xdf60>
-    0x221f977: ret
-    */
-    xp2::unimplemented(0x221f970);
+// Linux XP2 RVA 0x221f970
+const char* YieldCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DefaultValue, IconString, Name, OccupiedCityChange, YieldType FROM Yields ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

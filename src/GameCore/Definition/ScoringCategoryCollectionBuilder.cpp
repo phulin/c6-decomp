@@ -61,22 +61,14 @@ GameCore::Definition::ScoringCategory * ScoringCategoryCollectionBuilder::BuildD
     xp2::unimplemented(0x22171c0);
 }
 
-// XP2 pending 0x2217280
-const char * ScoringCategoryCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2217280: lea    rax,[rip+0xc2a021]        # 2e412a8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb688>
-    0x2217287: ret
-    */
-    xp2::unimplemented(0x2217280);
+// Linux XP2 RVA 0x2217280
+const char* ScoringCategoryCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ScoringCategories";
 }
 
-// XP2 pending 0x2217290
-const char * ScoringCategoryCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2217290: lea    rax,[rip+0xc2a038]        # 2e412cf <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb6af>
-    0x2217297: ret
-    */
-    xp2::unimplemented(0x2217290);
+// Linux XP2 RVA 0x2217290
+const char* ScoringCategoryCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CategoryType, Multiplier, Name FROM ScoringCategories ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -53,22 +53,14 @@ GameCore::Definition::GovernorCannotAssign * GovernorCannotAssignCollectionBuild
     xp2::unimplemented(0x21fb780);
 }
 
-// XP2 pending 0x21fb820
-const char * GovernorCannotAssignCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fb820: lea    rax,[rip+0xc402c7]        # 2e3baee <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5ece>
-    0x21fb827: ret
-    */
-    xp2::unimplemented(0x21fb820);
+// Linux XP2 RVA 0x21fb820
+const char* GovernorCannotAssignCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorsCannotAssign";
 }
 
-// XP2 pending 0x21fb830
-const char * GovernorCannotAssignCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fb830: lea    rax,[rip+0xc402e2]        # 2e3bb19 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5ef9>
-    0x21fb837: ret
-    */
-    xp2::unimplemented(0x21fb830);
+// Linux XP2 RVA 0x21fb830
+const char* GovernorCannotAssignCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CannotAssign, GovernorType FROM GovernorsCannotAssign ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

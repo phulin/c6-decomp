@@ -61,22 +61,14 @@ GameCore::Definition::Building_YieldPerEra * Building_YieldPerEraCollectionBuild
     xp2::unimplemented(0x21eeae0);
 }
 
-// XP2 pending 0x21eeba0
-const char * Building_YieldPerEraCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21eeba0: lea    rax,[rip+0xc49106]        # 2e37cad <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x208d>
-    0x21eeba7: ret
-    */
-    xp2::unimplemented(0x21eeba0);
+// Linux XP2 RVA 0x21eeba0
+const char* Building_YieldPerEraCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_YieldsPerEra";
 }
 
-// XP2 pending 0x21eebb0
-const char * Building_YieldPerEraCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21eebb0: lea    rax,[rip+0xc49121]        # 2e37cd8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x20b8>
-    0x21eebb7: ret
-    */
-    xp2::unimplemented(0x21eebb0);
+// Linux XP2 RVA 0x21eebb0
+const char* Building_YieldPerEraCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, YieldChange, YieldType FROM Building_YieldsPerEra ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -149,22 +149,15 @@ GameCore::Definition::BoostHandler * BoostHandlerCollectionBuilder::BuildDefinit
     xp2::unimplemented(0x21ec330);
 }
 
-// XP2 pending 0x21ec540
-const char * BoostHandlerCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ec540: lea    rax,[rip+0xc4aa58]        # 2e36f9f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x137f>
-    0x21ec547: ret
-    */
-    xp2::unimplemented(0x21ec540);
+// Linux XP2 RVA 0x21ec540
+const char* BoostHandlerCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BoostHandlers";
 }
 
-// XP2 pending 0x21ec550
-const char * BoostHandlerCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ec550: lea    rax,[rip+0xc4aa6b]        # 2e36fc2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x13a2>
-    0x21ec557: ret
-    */
-    xp2::unimplemented(0x21ec550);
+// Linux XP2 RVA 0x21ec550
+const char* BoostHandlerCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BehaviorTree, HandlerId, LuaScript, OperationName, TechBoostType, UniquenessTag, "
+           "WinnowFunction FROM BoostHandlers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

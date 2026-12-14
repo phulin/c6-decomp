@@ -68,22 +68,14 @@ GameCore::Definition::DealItem * DealItemCollectionBuilder::BuildDefinition(Data
     xp2::unimplemented(0x21f1bd0);
 }
 
-// XP2 pending 0x21f1cb0
-const char * DealItemCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f1cb0: lea    rax,[rip+0xc46d35]        # 2e389ec <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2dcc>
-    0x21f1cb7: ret
-    */
-    xp2::unimplemented(0x21f1cb0);
+// Linux XP2 RVA 0x21f1cb0
+const char* DealItemCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DealItems";
 }
 
-// XP2 pending 0x21f1cc0
-const char * DealItemCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f1cc0: lea    rax,[rip+0xc46d44]        # 2e38a0b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2deb>
-    0x21f1cc7: ret
-    */
-    xp2::unimplemented(0x21f1cc0);
+// Linux XP2 RVA 0x21f1cc0
+const char* DealItemCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllowDurationTrade, DealItemType, Description, Name FROM DealItems ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -258,22 +258,17 @@ GameCore::Definition::Adjacency_YieldChange * Adjacency_YieldChangeCollectionBui
     xp2::unimplemented(0x21e7900);
 }
 
-// XP2 pending 0x21e7ca0
-const char * Adjacency_YieldChangeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e7ca0: lea    rax,[rip+0xc4dfd5]        # 2e35c7c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5c>
-    0x21e7ca7: ret
-    */
-    xp2::unimplemented(0x21e7ca0);
+// Linux XP2 RVA 0x21e7ca0
+const char* Adjacency_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Adjacency_YieldChanges";
 }
 
-// XP2 pending 0x21e7cb0
-const char * Adjacency_YieldChangeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e7cb0: lea    rax,[rip+0xc4dff1]        # 2e35ca8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x88>
-    0x21e7cb7: ret
-    */
-    xp2::unimplemented(0x21e7cb0);
+// Linux XP2 RVA 0x21e7cb0
+const char* Adjacency_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdjacentDistrict, AdjacentFeature, AdjacentImprovement, AdjacentNaturalWonder, "
+           "AdjacentResource, AdjacentResourceClass, AdjacentRiver, AdjacentSeaResource, AdjacentTerrain, "
+           "AdjacentWonder, Description, ID, ObsoleteCivic, ObsoleteTech, OtherDistrictAdjacent, PrereqCivic, "
+           "PrereqTech, Self, TilesRequired, YieldChange, YieldType FROM Adjacency_YieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

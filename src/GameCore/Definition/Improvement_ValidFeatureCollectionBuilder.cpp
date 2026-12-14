@@ -88,22 +88,15 @@ GameCore::Definition::Improvement_ValidFeature * Improvement_ValidFeatureCollect
     xp2::unimplemented(0x22009d0);
 }
 
-// XP2 pending 0x2200af0
-const char * Improvement_ValidFeatureCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2200af0: lea    rax,[rip+0xc3ca95]        # 2e3d58c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x796c>
-    0x2200af7: ret
-    */
-    xp2::unimplemented(0x2200af0);
+// Linux XP2 RVA 0x2200af0
+const char* Improvement_ValidFeatureCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_ValidFeatures";
 }
 
-// XP2 pending 0x2200b00
-const char * Improvement_ValidFeatureCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2200b00: lea    rax,[rip+0xc3cab4]        # 2e3d5bb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x799b>
-    0x2200b07: ret
-    */
-    xp2::unimplemented(0x2200b00);
+// Linux XP2 RVA 0x2200b00
+const char* Improvement_ValidFeatureCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, ImprovementType, PrereqCivic, PrereqTech FROM Improvement_ValidFeatures "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

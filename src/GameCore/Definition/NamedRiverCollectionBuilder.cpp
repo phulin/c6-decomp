@@ -55,22 +55,14 @@ GameCore::Definition::NamedRiver * NamedRiverCollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x22040e0);
 }
 
-// XP2 pending 0x2204190
-const char * NamedRiverCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2204190: lea    rax,[rip+0xc3a6fd]        # 2e3e894 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8c74>
-    0x2204197: ret
-    */
-    xp2::unimplemented(0x2204190);
+// Linux XP2 RVA 0x2204190
+const char* NamedRiverCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedRivers";
 }
 
-// XP2 pending 0x22041a0
-const char * NamedRiverCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22041a0: lea    rax,[rip+0xc3a70e]        # 2e3e8b5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8c95>
-    0x22041a7: ret
-    */
-    xp2::unimplemented(0x22041a0);
+// Linux XP2 RVA 0x22041a0
+const char* NamedRiverCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedRiverType FROM NamedRivers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

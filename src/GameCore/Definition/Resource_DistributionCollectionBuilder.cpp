@@ -74,22 +74,15 @@ GameCore::Definition::Resource_Distribution * Resource_DistributionCollectionBui
     xp2::unimplemented(0x2215cb0);
 }
 
-// XP2 pending 0x2215da0
-const char * Resource_DistributionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2215da0: lea    rax,[rip+0xc2adc6]        # 2e40b6d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xaf4d>
-    0x2215da7: ret
-    */
-    xp2::unimplemented(0x2215da0);
+// Linux XP2 RVA 0x2215da0
+const char* Resource_DistributionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_Distribution";
 }
 
-// XP2 pending 0x2215db0
-const char * Resource_DistributionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2215db0: lea    rax,[rip+0xc2ade1]        # 2e40b98 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xaf78>
-    0x2215db7: ret
-    */
-    xp2::unimplemented(0x2215db0);
+// Linux XP2 RVA 0x2215db0
+const char* Resource_DistributionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Average, Continents, PercentAdjusted, Plentiful, Scarce FROM Resource_Distribution "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

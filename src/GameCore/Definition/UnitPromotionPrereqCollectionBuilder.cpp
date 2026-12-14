@@ -54,22 +54,14 @@ GameCore::Definition::UnitPromotionPrereq * UnitPromotionPrereqCollectionBuilder
     xp2::unimplemented(0x221ddb0);
 }
 
-// XP2 pending 0x221de50
-const char * UnitPromotionPrereqCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221de50: lea    rax,[rip+0xc253fe]        # 2e43255 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd635>
-    0x221de57: ret
-    */
-    xp2::unimplemented(0x221de50);
+// Linux XP2 RVA 0x221de50
+const char* UnitPromotionPrereqCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitPromotionPrereqs";
 }
 
-// XP2 pending 0x221de60
-const char * UnitPromotionPrereqCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221de60: lea    rax,[rip+0xc25418]        # 2e4327f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd65f>
-    0x221de67: ret
-    */
-    xp2::unimplemented(0x221de60);
+// Linux XP2 RVA 0x221de60
+const char* UnitPromotionPrereqCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PrereqUnitPromotion, UnitPromotion FROM UnitPromotionPrereqs ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

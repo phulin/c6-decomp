@@ -53,22 +53,14 @@ GameCore::Definition::Government_XP2 * Government_XP2CollectionBuilder::BuildDef
     xp2::unimplemented(0x21fb320);
 }
 
-// XP2 pending 0x21fb3c0
-const char * Government_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fb3c0: lea    rax,[rip+0xc405f3]        # 2e3b9ba <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5d9a>
-    0x21fb3c7: ret
-    */
-    xp2::unimplemented(0x21fb3c0);
+// Linux XP2 RVA 0x21fb3c0
+const char* Government_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Governments_XP2";
 }
 
-// XP2 pending 0x21fb3d0
-const char * Government_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fb3d0: lea    rax,[rip+0xc40608]        # 2e3b9df <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5dbf>
-    0x21fb3d7: ret
-    */
-    xp2::unimplemented(0x21fb3d0);
+// Linux XP2 RVA 0x21fb3d0
+const char* Government_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Favor, GovernmentType FROM Governments_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

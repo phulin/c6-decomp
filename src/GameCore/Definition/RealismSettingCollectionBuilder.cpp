@@ -75,22 +75,15 @@ GameCore::Definition::RealismSetting * RealismSettingCollectionBuilder::BuildDef
     xp2::unimplemented(0x2209f50);
 }
 
-// XP2 pending 0x220a050
-const char * RealismSettingCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x220a050: lea    rax,[rip+0xc364d6]        # 2e4052d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa90d>
-    0x220a057: ret
-    */
-    xp2::unimplemented(0x220a050);
+// Linux XP2 RVA 0x220a050
+const char* RealismSettingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RealismSettings";
 }
 
-// XP2 pending 0x220a060
-const char * RealismSettingCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x220a060: lea    rax,[rip+0xc364eb]        # 2e40552 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa932>
-    0x220a067: ret
-    */
-    xp2::unimplemented(0x220a060);
+// Linux XP2 RVA 0x220a060
+const char* RealismSettingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ClimateChangePoints, ExtraRange, Name, PercentVolcanoesActive, RealismSettingType FROM"
+           " RealismSettings ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

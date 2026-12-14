@@ -122,22 +122,15 @@ GameCore::Definition::AiList * AiListCollectionBuilder::BuildDefinition(Database
     xp2::unimplemented(0x21e8a10);
 }
 
-// XP2 pending 0x21e8bb0
-const char * AiListCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e8bb0: lea    rax,[rip+0xc4d657]        # 2e3620e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5ee>
-    0x21e8bb7: ret
-    */
-    xp2::unimplemented(0x21e8bb0);
+// Linux XP2 RVA 0x21e8bb0
+const char* AiListCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AiLists";
 }
 
-// XP2 pending 0x21e8bc0
-const char * AiListCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e8bc0: lea    rax,[rip+0xc4d664]        # 2e3622b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x60b>
-    0x21e8bc7: ret
-    */
-    xp2::unimplemented(0x21e8bc0);
+// Linux XP2 RVA 0x21e8bc0
+const char* AiListCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaType, LeaderType, ListType, MaxDifficulty, MinDifficulty, System FROM AiLists "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

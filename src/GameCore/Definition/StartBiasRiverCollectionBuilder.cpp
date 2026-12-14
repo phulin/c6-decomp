@@ -53,22 +53,14 @@ GameCore::Definition::StartBiasRiver * StartBiasRiverCollectionBuilder::BuildDef
     xp2::unimplemented(0x2217ec0);
 }
 
-// XP2 pending 0x2217f60
-const char * StartBiasRiverCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2217f60: lea    rax,[rip+0xc29834]        # 2e4179b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbb7b>
-    0x2217f67: ret
-    */
-    xp2::unimplemented(0x2217f60);
+// Linux XP2 RVA 0x2217f60
+const char* StartBiasRiverCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartBiasRivers";
 }
 
-// XP2 pending 0x2217f70
-const char * StartBiasRiverCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2217f70: lea    rax,[rip+0xc29849]        # 2e417c0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbba0>
-    0x2217f77: ret
-    */
-    xp2::unimplemented(0x2217f70);
+// Linux XP2 RVA 0x2217f70
+const char* StartBiasRiverCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, Tier FROM StartBiasRivers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

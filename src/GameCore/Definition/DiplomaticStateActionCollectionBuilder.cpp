@@ -99,22 +99,15 @@ GameCore::Definition::DiplomaticStateAction * DiplomaticStateActionCollectionBui
     xp2::unimplemented(0x21f3620);
 }
 
-// XP2 pending 0x21f3770
-const char * DiplomaticStateActionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f3770: lea    rax,[rip+0xc45b7c]        # 2e392f3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x36d3>
-    0x21f3777: ret
-    */
-    xp2::unimplemented(0x21f3770);
+// Linux XP2 RVA 0x21f3770
+const char* DiplomaticStateActionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticStateActions";
 }
 
-// XP2 pending 0x21f3780
-const char * DiplomaticStateActionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f3780: lea    rax,[rip+0xc45b98]        # 2e3931f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x36ff>
-    0x21f3787: ret
-    */
-    xp2::unimplemented(0x21f3780);
+// Linux XP2 RVA 0x21f3780
+const char* DiplomaticStateActionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AiAllowed, Cost, DiplomaticActionType, StateType, TeamOnly, TransitionToState, Worth "
+           "FROM DiplomaticStateActions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

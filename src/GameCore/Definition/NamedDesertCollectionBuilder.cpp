@@ -55,22 +55,14 @@ GameCore::Definition::NamedDesert * NamedDesertCollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x22037a0);
 }
 
-// XP2 pending 0x2203850
-const char * NamedDesertCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2203850: lea    rax,[rip+0xc3ac7b]        # 2e3e4d2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x88b2>
-    0x2203857: ret
-    */
-    xp2::unimplemented(0x2203850);
+// Linux XP2 RVA 0x2203850
+const char* NamedDesertCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedDeserts";
 }
 
-// XP2 pending 0x2203860
-const char * NamedDesertCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2203860: lea    rax,[rip+0xc3ac8d]        # 2e3e4f4 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x88d4>
-    0x2203867: ret
-    */
-    xp2::unimplemented(0x2203860);
+// Linux XP2 RVA 0x2203860
+const char* NamedDesertCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedDesertType FROM NamedDeserts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

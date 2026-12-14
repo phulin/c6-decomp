@@ -54,22 +54,14 @@ GameCore::Definition::DistrictReplace * DistrictReplaceCollectionBuilder::BuildD
     xp2::unimplemented(0x21f5380);
 }
 
-// XP2 pending 0x21f5420
-const char * DistrictReplaceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f5420: lea    rax,[rip+0xc44720]        # 2e39b47 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3f27>
-    0x21f5427: ret
-    */
-    xp2::unimplemented(0x21f5420);
+// Linux XP2 RVA 0x21f5420
+const char* DistrictReplaceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DistrictReplaces";
 }
 
-// XP2 pending 0x21f5430
-const char * DistrictReplaceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f5430: lea    rax,[rip+0xc44736]        # 2e39b6d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3f4d>
-    0x21f5437: ret
-    */
-    xp2::unimplemented(0x21f5430);
+// Linux XP2 RVA 0x21f5430
+const char* DistrictReplaceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivUniqueDistrictType, ReplacesDistrictType FROM DistrictReplaces ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

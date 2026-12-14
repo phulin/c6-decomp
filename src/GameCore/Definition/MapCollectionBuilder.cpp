@@ -188,22 +188,17 @@ GameCore::Definition::Map * MapCollectionBuilder::BuildDefinition(Database::IDat
     xp2::unimplemented(0x2201f10);
 }
 
-// XP2 pending 0x22021c0
-const char * MapCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22021c0: lea    rax,[rip+0xc3bada]        # 2e3dca1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8081>
-    0x22021c7: ret
-    */
-    xp2::unimplemented(0x22021c0);
+// Linux XP2 RVA 0x22021c0
+const char* MapCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Maps";
 }
 
-// XP2 pending 0x22021d0
-const char * MapCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22021d0: lea    rax,[rip+0xc3bae4]        # 2e3dcbb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x809b>
-    0x22021d7: ret
-    */
-    xp2::unimplemented(0x22021d0);
+// Linux XP2 RVA 0x22021d0
+const char* MapCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Continents, DefaultPlayers, Description, EstimatedNumCities, FeatureGrainChange, "
+           "FogTilesPerBarbarianCamp, GridHeight, GridWidth, MapSizeType, Name, NumCitiesPolicyCostMod, "
+           "NumCitiesTechCostMod, NumCitiesUnhealthPercent, NumNaturalWonders, PlateValue, ResearchPercent, "
+           "TargetNumCities, TerrainGrainChange, UnitNameModifier FROM Maps ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

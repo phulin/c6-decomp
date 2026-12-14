@@ -144,22 +144,15 @@ GameCore::Definition::RandomEvent_Notification * RandomEvent_NotificationCollect
     xp2::unimplemented(0x2209590);
 }
 
-// XP2 pending 0x22097a0
-const char * RandomEvent_NotificationCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22097a0: lea    rax,[rip+0xc369db]        # 2e40182 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa562>
-    0x22097a7: ret
-    */
-    xp2::unimplemented(0x22097a0);
+// Linux XP2 RVA 0x22097a0
+const char* RandomEvent_NotificationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_Notifications";
 }
 
-// XP2 pending 0x22097b0
-const char * RandomEvent_NotificationCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22097b0: lea    rax,[rip+0xc369fa]        # 2e401b1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa591>
-    0x22097b7: ret
-    */
-    xp2::unimplemented(0x22097b0);
+// Linux XP2 RVA 0x22097b0
+const char* RandomEvent_NotificationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CompilationRadius, MaxTurn, MinTurn, NotificationType, RandomEventType, Summary, Title"
+           " FROM RandomEvent_Notifications ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -96,22 +96,15 @@ GameCore::Definition::StartingBuilding * StartingBuildingCollectionBuilder::Buil
     xp2::unimplemented(0x2218840);
 }
 
-// XP2 pending 0x2218980
-const char * StartingBuildingCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2218980: lea    rax,[rip+0xc29247]        # 2e41bce <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbfae>
-    0x2218987: ret
-    */
-    xp2::unimplemented(0x2218980);
+// Linux XP2 RVA 0x2218980
+const char* StartingBuildingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingBuildings";
 }
 
-// XP2 pending 0x2218990
-const char * StartingBuildingCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2218990: lea    rax,[rip+0xc2925e]        # 2e41bf5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbfd5>
-    0x2218997: ret
-    */
-    xp2::unimplemented(0x2218990);
+// Linux XP2 RVA 0x2218990
+const char* StartingBuildingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Building, District, Era, MinDifficulty, MinorOnly FROM StartingBuildings ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

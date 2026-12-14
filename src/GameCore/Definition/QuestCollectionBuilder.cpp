@@ -127,22 +127,15 @@ GameCore::Definition::Quest * QuestCollectionBuilder::BuildDefinition(Database::
     xp2::unimplemented(0x2207ba0);
 }
 
-// XP2 pending 0x2207d60
-const char * QuestCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2207d60: lea    rax,[rip+0xc37b9c]        # 2e3f903 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9ce3>
-    0x2207d67: ret
-    */
-    xp2::unimplemented(0x2207d60);
+// Linux XP2 RVA 0x2207d60
+const char* QuestCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Quests";
 }
 
-// XP2 pending 0x2207d70
-const char * QuestCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2207d70: lea    rax,[rip+0xc37ba8]        # 2e3f91f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9cff>
-    0x2207d77: ret
-    */
-    xp2::unimplemented(0x2207d70);
+// Linux XP2 RVA 0x2207d70
+const char* QuestCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, IconString, InstanceDescription, InstanceName, InstanceReward, Name, "
+           "QuestType, Reward FROM Quests ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

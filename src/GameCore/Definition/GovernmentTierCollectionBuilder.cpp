@@ -54,22 +54,14 @@ GameCore::Definition::GovernmentTier * GovernmentTierCollectionBuilder::BuildDef
     xp2::unimplemented(0x21fb0b0);
 }
 
-// XP2 pending 0x21fb150
-const char * GovernmentTierCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fb150: lea    rax,[rip+0xc4076a]        # 2e3b8c1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5ca1>
-    0x21fb157: ret
-    */
-    xp2::unimplemented(0x21fb150);
+// Linux XP2 RVA 0x21fb150
+const char* GovernmentTierCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernmentTiers";
 }
 
-// XP2 pending 0x21fb160
-const char * GovernmentTierCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fb160: lea    rax,[rip+0xc4077f]        # 2e3b8e6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5cc6>
-    0x21fb167: ret
-    */
-    xp2::unimplemented(0x21fb160);
+// Linux XP2 RVA 0x21fb160
+const char* GovernmentTierCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Sorting, TierType FROM GovernmentTiers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -89,22 +89,15 @@ GameCore::Definition::Improvement_ValidTerrain * Improvement_ValidTerrainCollect
     xp2::unimplemented(0x2200d80);
 }
 
-// XP2 pending 0x2200ea0
-const char * Improvement_ValidTerrainCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2200ea0: lea    rax,[rip+0xc3c824]        # 2e3d6cb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7aab>
-    0x2200ea7: ret
-    */
-    xp2::unimplemented(0x2200ea0);
+// Linux XP2 RVA 0x2200ea0
+const char* Improvement_ValidTerrainCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_ValidTerrains";
 }
 
-// XP2 pending 0x2200eb0
-const char * Improvement_ValidTerrainCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2200eb0: lea    rax,[rip+0xc3c843]        # 2e3d6fa <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7ada>
-    0x2200eb7: ret
-    */
-    xp2::unimplemented(0x2200eb0);
+// Linux XP2 RVA 0x2200eb0
+const char* Improvement_ValidTerrainCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, PrereqCivic, PrereqTech, TerrainType FROM Improvement_ValidTerrains "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

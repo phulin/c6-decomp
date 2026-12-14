@@ -80,22 +80,15 @@ GameCore::Definition::ResourceIndustry * ResourceIndustryCollectionBuilder::Buil
     xp2::unimplemented(0x2215860);
 }
 
-// XP2 pending 0x2215960
-const char * ResourceIndustryCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2215960: lea    rax,[rip+0xc2b01d]        # 2e40984 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xad64>
-    0x2215967: ret
-    */
-    xp2::unimplemented(0x2215960);
+// Linux XP2 RVA 0x2215960
+const char* ResourceIndustryCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ResourceIndustries";
 }
 
-// XP2 pending 0x2215970
-const char * ResourceIndustryCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2215970: lea    rax,[rip+0xc2b035]        # 2e409ac <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xad8c>
-    0x2215977: ret
-    */
-    xp2::unimplemented(0x2215970);
+// Linux XP2 RVA 0x2215970
+const char* ResourceIndustryCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ResourceEffect, ResourceEffectTExt, ResourceType FROM ResourceIndustries ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

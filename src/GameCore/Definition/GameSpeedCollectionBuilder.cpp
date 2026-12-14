@@ -112,22 +112,15 @@ GameCore::Definition::GameSpeed * GameSpeedCollectionBuilder::BuildDefinition(Da
     xp2::unimplemented(0x21f9b50);
 }
 
-// XP2 pending 0x21f9ce0
-const char * GameSpeedCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f9ce0: lea    rax,[rip+0xc41479]        # 2e3b160 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5540>
-    0x21f9ce7: ret
-    */
-    xp2::unimplemented(0x21f9ce0);
+// Linux XP2 RVA 0x21f9ce0
+const char* GameSpeedCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GameSpeeds";
 }
 
-// XP2 pending 0x21f9cf0
-const char * GameSpeedCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f9cf0: lea    rax,[rip+0xc41489]        # 2e3b180 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5560>
-    0x21f9cf7: ret
-    */
-    xp2::unimplemented(0x21f9cf0);
+// Linux XP2 RVA 0x21f9cf0
+const char* GameSpeedCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivicUnlockMaxCost, CivicUnlockMinCost, CivicUnlockPerTurnDrop, CostMultiplier, "
+           "Description, GameSpeedType, Name FROM GameSpeeds ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

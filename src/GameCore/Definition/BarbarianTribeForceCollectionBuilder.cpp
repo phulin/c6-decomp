@@ -79,22 +79,14 @@ GameCore::Definition::BarbarianTribeForce * BarbarianTribeForceCollectionBuilder
     xp2::unimplemented(0x21ea050);
 }
 
-// XP2 pending 0x21ea150
-const char * BarbarianTribeForceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ea150: lea    rax,[rip+0xc4c694]        # 2e367eb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbcb>
-    0x21ea157: ret
-    */
-    xp2::unimplemented(0x21ea150);
+// Linux XP2 RVA 0x21ea150
+const char* BarbarianTribeForceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribeForces";
 }
 
-// XP2 pending 0x21ea160
-const char * BarbarianTribeForceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ea160: lea    rax,[rip+0xc4c6ae]        # 2e36815 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbf5>
-    0x21ea167: ret
-    */
-    xp2::unimplemented(0x21ea160);
+// Linux XP2 RVA 0x21ea160
+const char* BarbarianTribeForceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AttackForceType, SpecificTribeType, TribeType FROM BarbarianTribeForces ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

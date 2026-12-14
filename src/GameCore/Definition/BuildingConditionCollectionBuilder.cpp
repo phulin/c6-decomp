@@ -54,22 +54,14 @@ GameCore::Definition::BuildingCondition * BuildingConditionCollectionBuilder::Bu
     xp2::unimplemented(0x21ed730);
 }
 
-// XP2 pending 0x21ed7d0
-const char * BuildingConditionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ed7d0: lea    rax,[rip+0xc49bf4]        # 2e373cb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x17ab>
-    0x21ed7d7: ret
-    */
-    xp2::unimplemented(0x21ed7d0);
+// Linux XP2 RVA 0x21ed7d0
+const char* BuildingConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BuildingConditions";
 }
 
-// XP2 pending 0x21ed7e0
-const char * BuildingConditionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ed7e0: lea    rax,[rip+0xc49c0c]        # 2e373f3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x17d3>
-    0x21ed7e7: ret
-    */
-    xp2::unimplemented(0x21ed7e0);
+// Linux XP2 RVA 0x21ed7e0
+const char* BuildingConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, UnlocksFromEffect FROM BuildingConditions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

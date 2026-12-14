@@ -53,22 +53,14 @@ GameCore::Definition::ComplimentModifiers * ComplimentModifiersCollectionBuilder
     xp2::unimplemented(0x21f0ad0);
 }
 
-// XP2 pending 0x21f0b70
-const char * ComplimentModifiersCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f0b70: lea    rax,[rip+0xc47ae6]        # 2e3865d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2a3d>
-    0x21f0b77: ret
-    */
-    xp2::unimplemented(0x21f0b70);
+// Linux XP2 RVA 0x21f0b70
+const char* ComplimentModifiersCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ComplimentModifiers";
 }
 
-// XP2 pending 0x21f0b80
-const char * ComplimentModifiersCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f0b80: lea    rax,[rip+0xc47aff]        # 2e38686 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2a66>
-    0x21f0b87: ret
-    */
-    xp2::unimplemented(0x21f0b80);
+// Linux XP2 RVA 0x21f0b80
+const char* ComplimentModifiersCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CommemorationType, ModifierId FROM ComplimentModifiers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

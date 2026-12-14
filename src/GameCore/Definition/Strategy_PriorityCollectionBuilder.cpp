@@ -53,22 +53,14 @@ GameCore::Definition::Strategy_Priority * Strategy_PriorityCollectionBuilder::Bu
     xp2::unimplemented(0x22190a0);
 }
 
-// XP2 pending 0x2219140
-const char * Strategy_PriorityCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2219140: lea    rax,[rip+0xc28d25]        # 2e41e6c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc24c>
-    0x2219147: ret
-    */
-    xp2::unimplemented(0x2219140);
+// Linux XP2 RVA 0x2219140
+const char* Strategy_PriorityCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Strategy_Priorities";
 }
 
-// XP2 pending 0x2219150
-const char * Strategy_PriorityCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2219150: lea    rax,[rip+0xc28d3e]        # 2e41e95 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc275>
-    0x2219157: ret
-    */
-    xp2::unimplemented(0x2219150);
+// Linux XP2 RVA 0x2219150
+const char* Strategy_PriorityCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ListType, StrategyType FROM Strategy_Priorities ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

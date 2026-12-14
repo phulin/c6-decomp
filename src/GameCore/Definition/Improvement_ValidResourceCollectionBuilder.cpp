@@ -61,22 +61,15 @@ GameCore::Definition::Improvement_ValidResource * Improvement_ValidResourceColle
     xp2::unimplemented(0x2200b80);
 }
 
-// XP2 pending 0x2200c40
-const char * Improvement_ValidResourceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2200c40: lea    rax,[rip+0xc3c9e6]        # 2e3d62d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7a0d>
-    0x2200c47: ret
-    */
-    xp2::unimplemented(0x2200c40);
+// Linux XP2 RVA 0x2200c40
+const char* Improvement_ValidResourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_ValidResources";
 }
 
-// XP2 pending 0x2200c50
-const char * Improvement_ValidResourceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2200c50: lea    rax,[rip+0xc3ca06]        # 2e3d65d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7a3d>
-    0x2200c57: ret
-    */
-    xp2::unimplemented(0x2200c50);
+// Linux XP2 RVA 0x2200c50
+const char* Improvement_ValidResourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, MustRemoveFeature, ResourceType FROM Improvement_ValidResources ORDER"
+           " BY rowid";
 }
 
 } // namespace GameCore::Definition

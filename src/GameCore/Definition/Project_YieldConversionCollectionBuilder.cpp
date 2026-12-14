@@ -61,22 +61,15 @@ GameCore::Definition::Project_YieldConversion * Project_YieldConversionCollectio
     xp2::unimplemented(0x2207440);
 }
 
-// XP2 pending 0x2207500
-const char * Project_YieldConversionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2207500: lea    rax,[rip+0xc381ef]        # 2e3f6f6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9ad6>
-    0x2207507: ret
-    */
-    xp2::unimplemented(0x2207500);
+// Linux XP2 RVA 0x2207500
+const char* Project_YieldConversionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Project_YieldConversions";
 }
 
-// XP2 pending 0x2207510
-const char * Project_YieldConversionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2207510: lea    rax,[rip+0xc3820d]        # 2e3f724 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9b04>
-    0x2207517: ret
-    */
-    xp2::unimplemented(0x2207510);
+// Linux XP2 RVA 0x2207510
+const char* Project_YieldConversionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PercentOfProductionRate, ProjectType, YieldType FROM Project_YieldConversions ORDER BY"
+           " rowid";
 }
 
 } // namespace GameCore::Definition

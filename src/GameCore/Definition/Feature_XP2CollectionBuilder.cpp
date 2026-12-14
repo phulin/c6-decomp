@@ -81,22 +81,15 @@ GameCore::Definition::Feature_XP2 * Feature_XP2CollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x21f96d0);
 }
 
-// XP2 pending 0x21f97e0
-const char * Feature_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f97e0: lea    rax,[rip+0xc417ee]        # 2e3afd5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x53b5>
-    0x21f97e7: ret
-    */
-    xp2::unimplemented(0x21f97e0);
+// Linux XP2 RVA 0x21f97e0
+const char* Feature_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Features_XP2";
 }
 
-// XP2 pending 0x21f97f0
-const char * Feature_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f97f0: lea    rax,[rip+0xc41800]        # 2e3aff7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x53d7>
-    0x21f97f7: ret
-    */
-    xp2::unimplemented(0x21f97f0);
+// Linux XP2 RVA 0x21f97f0
+const char* Feature_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Eruptable, FeatureType, ValidDistrictPlacement, ValidForReplacement, "
+           "ValidWonderPlacement, Volcano FROM Features_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

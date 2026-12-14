@@ -53,22 +53,14 @@ GameCore::Definition::NamedVolcanoCivilization * NamedVolcanoCivilizationCollect
     xp2::unimplemented(0x22046a0);
 }
 
-// XP2 pending 0x2204740
-const char * NamedVolcanoCivilizationCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2204740: lea    rax,[rip+0xc3a385]        # 2e3eacc <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8eac>
-    0x2204747: ret
-    */
-    xp2::unimplemented(0x2204740);
+// Linux XP2 RVA 0x2204740
+const char* NamedVolcanoCivilizationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedVolcanoCivilizations";
 }
 
-// XP2 pending 0x2204750
-const char * NamedVolcanoCivilizationCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2204750: lea    rax,[rip+0xc3a3a4]        # 2e3eafb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8edb>
-    0x2204757: ret
-    */
-    xp2::unimplemented(0x2204750);
+// Linux XP2 RVA 0x2204750
+const char* NamedVolcanoCivilizationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, NamedVolcanoType FROM NamedVolcanoCivilizations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -117,22 +117,15 @@ GameCore::Definition::Gossip * GossipCollectionBuilder::BuildDefinition(Database
     xp2::unimplemented(0x21fa7c0);
 }
 
-// XP2 pending 0x21fa960
-const char * GossipCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fa960: lea    rax,[rip+0xc40c75]        # 2e3b5dc <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x59bc>
-    0x21fa967: ret
-    */
-    xp2::unimplemented(0x21fa960);
+// Linux XP2 RVA 0x21fa960
+const char* GossipCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Gossips";
 }
 
-// XP2 pending 0x21fa970
-const char * GossipCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fa970: lea    rax,[rip+0xc40c82]        # 2e3b5f9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x59d9>
-    0x21fa977: ret
-    */
-    xp2::unimplemented(0x21fa970);
+// Linux XP2 RVA 0x21fa970
+const char* GossipCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, ErasUntilObsolete, Filter, GossipType, GroupType, LevelRequired, Message,"
+           " VisibilityLevel FROM Gossips ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

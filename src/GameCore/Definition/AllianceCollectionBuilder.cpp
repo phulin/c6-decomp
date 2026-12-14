@@ -72,22 +72,14 @@ GameCore::Definition::Alliance * AllianceCollectionBuilder::BuildDefinition(Data
     xp2::unimplemented(0x21e8e90);
 }
 
-// XP2 pending 0x21e8f80
-const char * AllianceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e8f80: lea    rax,[rip+0xc4d3df]        # 2e36366 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x746>
-    0x21e8f87: ret
-    */
-    xp2::unimplemented(0x21e8f80);
+// Linux XP2 RVA 0x21e8f80
+const char* AllianceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Alliances";
 }
 
-// XP2 pending 0x21e8f90
-const char * AllianceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e8f90: lea    rax,[rip+0xc4d3ee]        # 2e36385 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x765>
-    0x21e8f97: ret
-    */
-    xp2::unimplemented(0x21e8f90);
+// Linux XP2 RVA 0x21e8f90
+const char* AllianceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllianceType, Description, Name FROM Alliances ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

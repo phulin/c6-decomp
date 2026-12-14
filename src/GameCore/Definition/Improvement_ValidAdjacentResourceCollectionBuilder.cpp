@@ -54,22 +54,14 @@ GameCore::Definition::Improvement_ValidAdjacentResource * Improvement_ValidAdjac
     xp2::unimplemented(0x2200580);
 }
 
-// XP2 pending 0x2200620
-const char * Improvement_ValidAdjacentResourceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2200620: lea    rax,[rip+0xc3cd88]        # 2e3d3af <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x778f>
-    0x2200627: ret
-    */
-    xp2::unimplemented(0x2200620);
+// Linux XP2 RVA 0x2200620
+const char* Improvement_ValidAdjacentResourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_ValidAdjacentResources";
 }
 
-// XP2 pending 0x2200630
-const char * Improvement_ValidAdjacentResourceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2200630: lea    rax,[rip+0xc3cdb0]        # 2e3d3e7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x77c7>
-    0x2200637: ret
-    */
-    xp2::unimplemented(0x2200630);
+// Linux XP2 RVA 0x2200630
+const char* Improvement_ValidAdjacentResourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, ResourceType FROM Improvement_ValidAdjacentResources ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

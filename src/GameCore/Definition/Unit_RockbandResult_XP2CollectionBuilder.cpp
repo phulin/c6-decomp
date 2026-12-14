@@ -111,22 +111,15 @@ GameCore::Definition::Unit_RockbandResult_XP2 * Unit_RockbandResult_XP2Collectio
     xp2::unimplemented(0x221e7b0);
 }
 
-// XP2 pending 0x221e940
-const char * Unit_RockbandResult_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221e940: lea    rax,[rip+0xc24c70]        # 2e435b7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd997>
-    0x221e947: ret
-    */
-    xp2::unimplemented(0x221e940);
+// Linux XP2 RVA 0x221e940
+const char* Unit_RockbandResult_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Unit_RockbandResults_XP2";
 }
 
-// XP2 pending 0x221e950
-const char * Unit_RockbandResult_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221e950: lea    rax,[rip+0xc24c8e]        # 2e435e5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd9c5>
-    0x221e957: ret
-    */
-    xp2::unimplemented(0x221e950);
+// Linux XP2 RVA 0x221e950
+const char* Unit_RockbandResult_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AlbumSales, BaseProbability, Description, Dies, ExtraPromotion, GainsLevel, Name, "
+           "PerformanceStars, ResultType, TourismBomb FROM Unit_RockbandResults_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -53,22 +53,14 @@ GameCore::Definition::RandomEvent_Feature * RandomEvent_FeatureCollectionBuilder
     xp2::unimplemented(0x2209170);
 }
 
-// XP2 pending 0x2209210
-const char * RandomEvent_FeatureCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2209210: lea    rax,[rip+0xc36db0]        # 2e3ffc7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa3a7>
-    0x2209217: ret
-    */
-    xp2::unimplemented(0x2209210);
+// Linux XP2 RVA 0x2209210
+const char* RandomEvent_FeatureCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_Features";
 }
 
-// XP2 pending 0x2209220
-const char * RandomEvent_FeatureCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2209220: lea    rax,[rip+0xc36dca]        # 2e3fff1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa3d1>
-    0x2209227: ret
-    */
-    xp2::unimplemented(0x2209220);
+// Linux XP2 RVA 0x2209220
+const char* RandomEvent_FeatureCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, RandomEventType FROM RandomEvent_Features ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

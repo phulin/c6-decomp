@@ -257,22 +257,16 @@ GameCore::Definition::Moment * MomentCollectionBuilder::BuildDefinition(Database
     xp2::unimplemented(0x2202c10);
 }
 
-// XP2 pending 0x2202fd0
-const char * MomentCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2202fd0: lea    rax,[rip+0xc3b0d7]        # 2e3e0ae <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x848e>
-    0x2202fd7: ret
-    */
-    xp2::unimplemented(0x2202fd0);
+// Linux XP2 RVA 0x2202fd0
+const char* MomentCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Moments";
 }
 
-// XP2 pending 0x2202fe0
-const char * MomentCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2202fe0: lea    rax,[rip+0xc3b0e4]        # 2e3e0cb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x84ab>
-    0x2202fe7: ret
-    */
-    xp2::unimplemented(0x2202fe0);
+// Linux XP2 RVA 0x2202fe0
+const char* MomentCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BackgroundTexture, CommemorationType, Description, EraScore, IconTexture, "
+           "InstanceDescription, InterestLevel, MaximumGameEra, MinimumGameEra, MomentIllustrationType, "
+           "MomentType, Name, ObsoleteEra, RepeatTurnCooldown FROM Moments ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

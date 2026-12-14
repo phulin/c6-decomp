@@ -163,22 +163,16 @@ GameCore::Definition::DiplomaticVisibilitySource * DiplomaticVisibilitySourceCol
     xp2::unimplemented(0x21f4180);
 }
 
-// XP2 pending 0x21f43d0
-const char * DiplomaticVisibilitySourceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f43d0: lea    rax,[rip+0xc452aa]        # 2e39681 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3a61>
-    0x21f43d7: ret
-    */
-    xp2::unimplemented(0x21f43d0);
+// Linux XP2 RVA 0x21f43d0
+const char* DiplomaticVisibilitySourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticVisibilitySources";
 }
 
-// XP2 pending 0x21f43e0
-const char * DiplomaticVisibilitySourceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f43e0: lea    rax,[rip+0xc452cb]        # 2e396b2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3a92>
-    0x21f43e7: ret
-    */
-    xp2::unimplemented(0x21f43e0);
+// Linux XP2 RVA 0x21f43e0
+const char* DiplomaticVisibilitySourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ActionDescription, Ally, Delegate, Description, FromCitizen, GossipString, "
+           "GreatPersonIndividualType, LevelRequired, PrereqTech, Spy, Trader, TraitType, VisibilitySourceType "
+           "FROM DiplomaticVisibilitySources ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

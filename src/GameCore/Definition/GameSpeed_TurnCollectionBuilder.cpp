@@ -60,22 +60,14 @@ GameCore::Definition::GameSpeed_Turn * GameSpeed_TurnCollectionBuilder::BuildDef
     xp2::unimplemented(0x21f9ff0);
 }
 
-// XP2 pending 0x21fa0b0
-const char * GameSpeed_TurnCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fa0b0: lea    rax,[rip+0xc412ae]        # 2e3b365 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5745>
-    0x21fa0b7: ret
-    */
-    xp2::unimplemented(0x21fa0b0);
+// Linux XP2 RVA 0x21fa0b0
+const char* GameSpeed_TurnCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GameSpeed_Turns";
 }
 
-// XP2 pending 0x21fa0c0
-const char * GameSpeed_TurnCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fa0c0: lea    rax,[rip+0xc412c3]        # 2e3b38a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x576a>
-    0x21fa0c7: ret
-    */
-    xp2::unimplemented(0x21fa0c0);
+// Linux XP2 RVA 0x21fa0c0
+const char* GameSpeed_TurnCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GameSpeedType, MonthIncrement, TurnsPerIncrement FROM GameSpeed_Turns ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

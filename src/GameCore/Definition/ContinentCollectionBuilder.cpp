@@ -63,22 +63,14 @@ GameCore::Definition::Continent * ContinentCollectionBuilder::BuildDefinition(Da
     xp2::unimplemented(0x21f0f90);
 }
 
-// XP2 pending 0x21f1050
-const char * ContinentCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f1050: lea    rax,[rip+0xc47720]        # 2e38777 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2b57>
-    0x21f1057: ret
-    */
-    xp2::unimplemented(0x21f1050);
+// Linux XP2 RVA 0x21f1050
+const char* ContinentCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Continents";
 }
 
-// XP2 pending 0x21f1060
-const char * ContinentCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f1060: lea    rax,[rip+0xc47730]        # 2e38797 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2b77>
-    0x21f1067: ret
-    */
-    xp2::unimplemented(0x21f1060);
+// Linux XP2 RVA 0x21f1060
+const char* ContinentCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ContinentType, Description FROM Continents ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

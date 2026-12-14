@@ -71,22 +71,15 @@ GameCore::Definition::GovernorPromotionCondition * GovernorPromotionConditionCol
     xp2::unimplemented(0x21fbbc0);
 }
 
-// XP2 pending 0x21fbca0
-const char * GovernorPromotionConditionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fbca0: lea    rax,[rip+0xc3ffdb]        # 2e3bc82 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6062>
-    0x21fbca7: ret
-    */
-    xp2::unimplemented(0x21fbca0);
+// Linux XP2 RVA 0x21fbca0
+const char* GovernorPromotionConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorPromotionConditions";
 }
 
-// XP2 pending 0x21fbcb0
-const char * GovernorPromotionConditionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fbcb0: lea    rax,[rip+0xc3fffc]        # 2e3bcb3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6093>
-    0x21fbcb7: ret
-    */
-    xp2::unimplemented(0x21fbcb0);
+// Linux XP2 RVA 0x21fbcb0
+const char* GovernorPromotionConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, EarliestGameEra, GovernorPromotionType, HiddenWithoutPrereqs FROM "
+           "GovernorPromotionConditions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

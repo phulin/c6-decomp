@@ -111,22 +111,15 @@ GameCore::Definition::Era_XP2 * Era_XP2CollectionBuilder::BuildDefinition(Databa
     xp2::unimplemented(0x21f8150);
 }
 
-// XP2 pending 0x21f82d0
-const char * Era_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f82d0: lea    rax,[rip+0xc425c7]        # 2e3a89e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4c7e>
-    0x21f82d7: ret
-    */
-    xp2::unimplemented(0x21f82d0);
+// Linux XP2 RVA 0x21f82d0
+const char* Era_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Eras_XP2";
 }
 
-// XP2 pending 0x21f82e0
-const char * Era_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f82e0: lea    rax,[rip+0xc425d5]        # 2e3a8bc <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4c9c>
-    0x21f82e7: ret
-    */
-    xp2::unimplemented(0x21f82e0);
+// Linux XP2 RVA 0x21f82e0
+const char* Era_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, EraScoreThresholdShift, EraType, GrievanceDecayRate, TensionDecayRate, "
+           "TradeRouteMinimumEndTurnChange FROM Eras_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

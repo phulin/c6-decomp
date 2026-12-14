@@ -61,22 +61,14 @@ GameCore::Definition::Unit_BuildingPrereq * Unit_BuildingPrereqCollectionBuilder
     xp2::unimplemented(0x221e3b0);
 }
 
-// XP2 pending 0x221e470
-const char * Unit_BuildingPrereqCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221e470: lea    rax,[rip+0xc24fcc]        # 2e43443 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd823>
-    0x221e477: ret
-    */
-    xp2::unimplemented(0x221e470);
+// Linux XP2 RVA 0x221e470
+const char* Unit_BuildingPrereqCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Unit_BuildingPrereqs";
 }
 
-// XP2 pending 0x221e480
-const char * Unit_BuildingPrereqCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221e480: lea    rax,[rip+0xc24fe6]        # 2e4346d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd84d>
-    0x221e487: ret
-    */
-    xp2::unimplemented(0x221e480);
+// Linux XP2 RVA 0x221e480
+const char* Unit_BuildingPrereqCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, NumSupported, PrereqBuilding, Unit FROM Unit_BuildingPrereqs ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

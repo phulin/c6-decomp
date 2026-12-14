@@ -79,22 +79,14 @@ GameCore::Definition::AllianceEffect * AllianceEffectCollectionBuilder::BuildDef
     xp2::unimplemented(0x21e9070);
 }
 
-// XP2 pending 0x21e9170
-const char * AllianceEffectCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e9170: lea    rax,[rip+0xc4d25a]        # 2e363d1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7b1>
-    0x21e9177: ret
-    */
-    xp2::unimplemented(0x21e9170);
+// Linux XP2 RVA 0x21e9170
+const char* AllianceEffectCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AllianceEffects";
 }
 
-// XP2 pending 0x21e9180
-const char * AllianceEffectCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e9180: lea    rax,[rip+0xc4d26f]        # 2e363f6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7d6>
-    0x21e9187: ret
-    */
-    xp2::unimplemented(0x21e9180);
+// Linux XP2 RVA 0x21e9180
+const char* AllianceEffectCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllianceType, LevelRequirement, ModifierID FROM AllianceEffects ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

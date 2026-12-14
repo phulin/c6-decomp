@@ -60,22 +60,15 @@ GameCore::Definition::Visibility_XP2 * Visibility_XP2CollectionBuilder::BuildDef
     xp2::unimplemented(0x221f130);
 }
 
-// XP2 pending 0x221f1f0
-const char * Visibility_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221f1f0: lea    rax,[rip+0xc24706]        # 2e438fd <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xdcdd>
-    0x221f1f7: ret
-    */
-    xp2::unimplemented(0x221f1f0);
+// Linux XP2 RVA 0x221f1f0
+const char* Visibility_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Visibilities_XP2";
 }
 
-// XP2 pending 0x221f200
-const char * Visibility_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221f200: lea    rax,[rip+0xc2471c]        # 2e43923 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xdd03>
-    0x221f207: ret
-    */
-    xp2::unimplemented(0x221f200);
+// Linux XP2 RVA 0x221f200
+const char* Visibility_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, EspionageViewAll, EspionageViewCapital, VisibilityType FROM Visibilities_XP2 ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

@@ -72,22 +72,14 @@ GameCore::Definition::Policy_GovernmentExclusive_XP2 * Policy_GovernmentExclusiv
     xp2::unimplemented(0x22058f0);
 }
 
-// XP2 pending 0x22059d0
-const char * Policy_GovernmentExclusive_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22059d0: lea    rax,[rip+0xc39575]        # 2e3ef4c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x932c>
-    0x22059d7: ret
-    */
-    xp2::unimplemented(0x22059d0);
+// Linux XP2 RVA 0x22059d0
+const char* Policy_GovernmentExclusive_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Policy_GovernmentExclusives_XP2";
 }
 
-// XP2 pending 0x22059e0
-const char * Policy_GovernmentExclusive_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22059e0: lea    rax,[rip+0xc3959a]        # 2e3ef81 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9361>
-    0x22059e7: ret
-    */
-    xp2::unimplemented(0x22059e0);
+// Linux XP2 RVA 0x22059e0
+const char* Policy_GovernmentExclusive_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GovernmentType, PolicyType FROM Policy_GovernmentExclusives_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

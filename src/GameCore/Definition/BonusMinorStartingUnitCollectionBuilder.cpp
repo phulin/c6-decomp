@@ -100,22 +100,15 @@ GameCore::Definition::BonusMinorStartingUnit * BonusMinorStartingUnitCollectionB
     xp2::unimplemented(0x21eb3f0);
 }
 
-// XP2 pending 0x21eb550
-const char * BonusMinorStartingUnitCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21eb550: lea    rax,[rip+0xc4b812]        # 2e36d69 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1149>
-    0x21eb557: ret
-    */
-    xp2::unimplemented(0x21eb550);
+// Linux XP2 RVA 0x21eb550
+const char* BonusMinorStartingUnitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BonusMinorStartingUnits";
 }
 
-// XP2 pending 0x21eb560
-const char * BonusMinorStartingUnitCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21eb560: lea    rax,[rip+0xc4b82f]        # 2e36d96 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1176>
-    0x21eb567: ret
-    */
-    xp2::unimplemented(0x21eb560);
+// Linux XP2 RVA 0x21eb560
+const char* BonusMinorStartingUnitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DifficultyDelta, District, Era, MinDifficulty, OnDistrictCreated, Quantity, Unit FROM "
+           "BonusMinorStartingUnits ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

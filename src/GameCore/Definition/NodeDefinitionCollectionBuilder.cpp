@@ -68,22 +68,14 @@ GameCore::Definition::NodeDefinition * NodeDefinitionCollectionBuilder::BuildDef
     xp2::unimplemented(0x22047d0);
 }
 
-// XP2 pending 0x22048b0
-const char * NodeDefinitionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22048b0: lea    rax,[rip+0xc3a2a3]        # 2e3eb5a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8f3a>
-    0x22048b7: ret
-    */
-    xp2::unimplemented(0x22048b0);
+// Linux XP2 RVA 0x22048b0
+const char* NodeDefinitionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NodeDefinitions";
 }
 
-// XP2 pending 0x22048c0
-const char * NodeDefinitionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22048c0: lea    rax,[rip+0xc3a2b8]        # 2e3eb7f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8f5f>
-    0x22048c7: ret
-    */
-    xp2::unimplemented(0x22048c0);
+// Linux XP2 RVA 0x22048c0
+const char* NodeDefinitionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, NodeId, NodeType, ShapeId FROM NodeDefinitions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

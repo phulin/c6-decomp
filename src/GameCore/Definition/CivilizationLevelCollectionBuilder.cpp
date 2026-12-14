@@ -118,22 +118,17 @@ GameCore::Definition::CivilizationLevel * CivilizationLevelCollectionBuilder::Bu
     xp2::unimplemented(0x21eff50);
 }
 
-// XP2 pending 0x21f0100
-const char * CivilizationLevelCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f0100: lea    rax,[rip+0xc48168]        # 2e3826f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x264f>
-    0x21f0107: ret
-    */
-    xp2::unimplemented(0x21f0100);
+// Linux XP2 RVA 0x21f0100
+const char* CivilizationLevelCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CivilizationLevels";
 }
 
-// XP2 pending 0x21f0110
-const char * CivilizationLevelCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f0110: lea    rax,[rip+0xc48180]        # 2e38297 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2677>
-    0x21f0117: ret
-    */
-    xp2::unimplemented(0x21f0110);
+// Linux XP2 RVA 0x21f0110
+const char* CivilizationLevelCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CanAnnexTilesWithCulture, CanAnnexTilesWithGold, CanAnnexTilesWithReceivedInfluence, "
+           "CanBuildWonders, CanEarnGreatPeople, CanFoundCities, CanGiveInfluence, CanReceiveInfluence, "
+           "CivilizationLevelType, IgnoresUnitStrategicResourceRequirements, StartingTilesForCity FROM "
+           "CivilizationLevels ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

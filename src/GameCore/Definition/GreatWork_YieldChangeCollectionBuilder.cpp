@@ -61,22 +61,14 @@ GameCore::Definition::GreatWork_YieldChange * GreatWork_YieldChangeCollectionBui
     xp2::unimplemented(0x21fe2c0);
 }
 
-// XP2 pending 0x21fe380
-const char * GreatWork_YieldChangeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fe380: lea    rax,[rip+0xc3e610]        # 2e3c997 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6d77>
-    0x21fe387: ret
-    */
-    xp2::unimplemented(0x21fe380);
+// Linux XP2 RVA 0x21fe380
+const char* GreatWork_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWork_YieldChanges";
 }
 
-// XP2 pending 0x21fe390
-const char * GreatWork_YieldChangeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fe390: lea    rax,[rip+0xc3e62c]        # 2e3c9c3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6da3>
-    0x21fe397: ret
-    */
-    xp2::unimplemented(0x21fe390);
+// Linux XP2 RVA 0x21fe390
+const char* GreatWork_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkType, YieldChange, YieldType FROM GreatWork_YieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

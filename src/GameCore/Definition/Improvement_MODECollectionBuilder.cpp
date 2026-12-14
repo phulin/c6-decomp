@@ -60,22 +60,14 @@ GameCore::Definition::Improvement_MODE * Improvement_MODECollectionBuilder::Buil
     xp2::unimplemented(0x2200190);
 }
 
-// XP2 pending 0x2200250
-const char * Improvement_MODECollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2200250: lea    rax,[rip+0xc3d030]        # 2e3d287 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7667>
-    0x2200257: ret
-    */
-    xp2::unimplemented(0x2200250);
+// Linux XP2 RVA 0x2200250
+const char* Improvement_MODECollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvements_MODE";
 }
 
-// XP2 pending 0x2200260
-const char * Improvement_MODECollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2200260: lea    rax,[rip+0xc3d047]        # 2e3d2ae <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x768e>
-    0x2200267: ret
-    */
-    xp2::unimplemented(0x2200260);
+// Linux XP2 RVA 0x2200260
+const char* Improvement_MODECollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Corporation, ImprovementType, Industry FROM Improvements_MODE ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -136,22 +136,17 @@ GameCore::Definition::Building_GreatWork * Building_GreatWorkCollectionBuilder::
     xp2::unimplemented(0x21edef0);
 }
 
-// XP2 pending 0x21ee0d0
-const char * Building_GreatWorkCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ee0d0: lea    rax,[rip+0xc49645]        # 2e3771c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1afc>
-    0x21ee0d7: ret
-    */
-    xp2::unimplemented(0x21ee0d0);
+// Linux XP2 RVA 0x21ee0d0
+const char* Building_GreatWorkCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_GreatWorks";
 }
 
-// XP2 pending 0x21ee0e0
-const char * Building_GreatWorkCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ee0e0: lea    rax,[rip+0xc4965e]        # 2e37745 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1b25>
-    0x21ee0e7: ret
-    */
-    xp2::unimplemented(0x21ee0e0);
+// Linux XP2 RVA 0x21ee0e0
+const char* Building_GreatWorkCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, GreatWorkSlotType, NonUniquePersonTourism, NonUniquePersonYield, "
+           "NumSlots, ThemingBonusDescription, ThemingSameEras, ThemingSameObjectType, ThemingTourismMultiplier,"
+           " ThemingUniqueCivs, ThemingUniquePerson, ThemingYieldMultiplier FROM Building_GreatWorks ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

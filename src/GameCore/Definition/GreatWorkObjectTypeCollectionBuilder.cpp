@@ -77,22 +77,15 @@ GameCore::Definition::GreatWorkObjectType * GreatWorkObjectTypeCollectionBuilder
     xp2::unimplemented(0x21fdb00);
 }
 
-// XP2 pending 0x21fdc00
-const char * GreatWorkObjectTypeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fdc00: lea    rax,[rip+0xc3eae3]        # 2e3c6ea <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6aca>
-    0x21fdc07: ret
-    */
-    xp2::unimplemented(0x21fdc00);
+// Linux XP2 RVA 0x21fdc00
+const char* GreatWorkObjectTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorkObjectTypes";
 }
 
-// XP2 pending 0x21fdc10
-const char * GreatWorkObjectTypeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fdc10: lea    rax,[rip+0xc3eafd]        # 2e3c714 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6af4>
-    0x21fdc17: ret
-    */
-    xp2::unimplemented(0x21fdc10);
+// Linux XP2 RVA 0x21fdc10
+const char* GreatWorkObjectTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkObjectType, IconString, Name, PseudoYieldType, Value FROM "
+           "GreatWorkObjectTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

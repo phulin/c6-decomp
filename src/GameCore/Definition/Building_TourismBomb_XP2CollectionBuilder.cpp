@@ -53,22 +53,14 @@ GameCore::Definition::Building_TourismBomb_XP2 * Building_TourismBomb_XP2Collect
     xp2::unimplemented(0x21ee2a0);
 }
 
-// XP2 pending 0x21ee340
-const char * Building_TourismBomb_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ee340: lea    rax,[rip+0xc495d4]        # 2e3791b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1cfb>
-    0x21ee347: ret
-    */
-    xp2::unimplemented(0x21ee340);
+// Linux XP2 RVA 0x21ee340
+const char* Building_TourismBomb_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_TourismBombs_XP2";
 }
 
-// XP2 pending 0x21ee350
-const char * Building_TourismBomb_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ee350: lea    rax,[rip+0xc495f3]        # 2e3794a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1d2a>
-    0x21ee357: ret
-    */
-    xp2::unimplemented(0x21ee350);
+// Linux XP2 RVA 0x21ee350
+const char* Building_TourismBomb_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, TourismBombValue FROM Building_TourismBombs_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

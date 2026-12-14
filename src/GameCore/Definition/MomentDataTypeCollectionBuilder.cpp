@@ -70,22 +70,14 @@ GameCore::Definition::MomentDataType * MomentDataTypeCollectionBuilder::BuildDef
     xp2::unimplemented(0x2203070);
 }
 
-// XP2 pending 0x2203160
-const char * MomentDataTypeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2203160: lea    rax,[rip+0xc3b066]        # 2e3e1cd <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x85ad>
-    0x2203167: ret
-    */
-    xp2::unimplemented(0x2203160);
+// Linux XP2 RVA 0x2203160
+const char* MomentDataTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MomentDataTypes";
 }
 
-// XP2 pending 0x2203170
-const char * MomentDataTypeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2203170: lea    rax,[rip+0xc3b07b]        # 2e3e1f2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x85d2>
-    0x2203177: ret
-    */
-    xp2::unimplemented(0x2203170);
+// Linux XP2 RVA 0x2203170
+const char* MomentDataTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MomentDataType, Name FROM MomentDataTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -99,22 +99,15 @@ GameCore::Definition::EmergencyReward * EmergencyRewardCollectionBuilder::BuildD
     xp2::unimplemented(0x21f6d20);
 }
 
-// XP2 pending 0x21f6e80
-const char * EmergencyRewardCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f6e80: lea    rax,[rip+0xc43500]        # 2e3a387 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4767>
-    0x21f6e87: ret
-    */
-    xp2::unimplemented(0x21f6e80);
+// Linux XP2 RVA 0x21f6e80
+const char* EmergencyRewardCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyRewards";
 }
 
-// XP2 pending 0x21f6e90
-const char * EmergencyRewardCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f6e90: lea    rax,[rip+0xc43516]        # 2e3a3ad <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x478d>
-    0x21f6e97: ret
-    */
-    xp2::unimplemented(0x21f6e90);
+// Linux XP2 RVA 0x21f6e90
+const char* EmergencyRewardCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BottomTier, Description, EmergencyType, FirstPlace, ModifierID, OnSuccess, TopTier "
+           "FROM EmergencyRewards ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

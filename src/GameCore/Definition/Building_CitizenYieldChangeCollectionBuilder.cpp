@@ -61,22 +61,14 @@ GameCore::Definition::Building_CitizenYieldChange * Building_CitizenYieldChangeC
     xp2::unimplemented(0x21edc00);
 }
 
-// XP2 pending 0x21edcc0
-const char * Building_CitizenYieldChangeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21edcc0: lea    rax,[rip+0xc49920]        # 2e375e7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x19c7>
-    0x21edcc7: ret
-    */
-    xp2::unimplemented(0x21edcc0);
+// Linux XP2 RVA 0x21edcc0
+const char* Building_CitizenYieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_CitizenYieldChanges";
 }
 
-// XP2 pending 0x21edcd0
-const char * Building_CitizenYieldChangeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21edcd0: lea    rax,[rip+0xc49942]        # 2e37619 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x19f9>
-    0x21edcd7: ret
-    */
-    xp2::unimplemented(0x21edcd0);
+// Linux XP2 RVA 0x21edcd0
+const char* Building_CitizenYieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, YieldChange, YieldType FROM Building_CitizenYieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

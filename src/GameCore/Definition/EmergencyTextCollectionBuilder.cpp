@@ -148,22 +148,15 @@ GameCore::Definition::EmergencyText * EmergencyTextCollectionBuilder::BuildDefin
     xp2::unimplemented(0x21f77f0);
 }
 
-// XP2 pending 0x21f79f0
-const char * EmergencyTextCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f79f0: lea    rax,[rip+0xc42c15]        # 2e3a60c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x49ec>
-    0x21f79f7: ret
-    */
-    xp2::unimplemented(0x21f79f0);
+// Linux XP2 RVA 0x21f79f0
+const char* EmergencyTextCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyTexts";
 }
 
-// XP2 pending 0x21f7a00
-const char * EmergencyTextCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f7a00: lea    rax,[rip+0xc42c29]        # 2e3a630 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4a10>
-    0x21f7a07: ret
-    */
-    xp2::unimplemented(0x21f7a00);
+// Linux XP2 RVA 0x21f7a00
+const char* EmergencyTextCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, DescriptionShorter, ExtraEffects, ExtraFailureRewards, ExtraRewards, "
+           "Flavor, Type FROM EmergencyTexts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

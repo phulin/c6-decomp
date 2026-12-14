@@ -61,22 +61,15 @@ GameCore::Definition::Project_ResourceCost * Project_ResourceCostCollectionBuild
     xp2::unimplemented(0x2206e00);
 }
 
-// XP2 pending 0x2206ec0
-const char * Project_ResourceCostCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2206ec0: lea    rax,[rip+0xc38619]        # 2e3f4e0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x98c0>
-    0x2206ec7: ret
-    */
-    xp2::unimplemented(0x2206ec0);
+// Linux XP2 RVA 0x2206ec0
+const char* Project_ResourceCostCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Project_ResourceCosts";
 }
 
-// XP2 pending 0x2206ed0
-const char * Project_ResourceCostCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2206ed0: lea    rax,[rip+0xc38634]        # 2e3f50b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x98eb>
-    0x2206ed7: ret
-    */
-    xp2::unimplemented(0x2206ed0);
+// Linux XP2 RVA 0x2206ed0
+const char* Project_ResourceCostCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ProjectType, ResourceType, StartProductionCost FROM Project_ResourceCosts ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

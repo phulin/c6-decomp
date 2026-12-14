@@ -557,22 +557,22 @@ GameCore::Definition::Building * BuildingCollectionBuilder::BuildDefinition(Data
     xp2::unimplemented(0x21ecd30);
 }
 
-// XP2 pending 0x21ed540
-const char * BuildingCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ed540: lea    rax,[rip+0xc49b6e]        # 2e370b5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1495>
-    0x21ed547: ret
-    */
-    xp2::unimplemented(0x21ed540);
+// Linux XP2 RVA 0x21ed540
+const char* BuildingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Buildings";
 }
 
-// XP2 pending 0x21ed550
-const char * BuildingCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ed550: lea    rax,[rip+0xc49b7d]        # 2e370d4 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x14b4>
-    0x21ed557: ret
-    */
-    xp2::unimplemented(0x21ed550);
+// Linux XP2 RVA 0x21ed550
+const char* BuildingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdjacentCapital, AdjacentDistrict, AdjacentImprovement, AdjacentResource, "
+           "AdjacentToMountain, AdvisorType, AllowsHolyCity, BuildingType, Capital, CitizenSlots, "
+           "CityAdjacentTerrain, Coast, Cost, DefenseModifier, Description, EnabledByReligion, Entertainment, "
+           "GovernmentTierRequirement, GrantFortification, Housing, InternalOnly, IsWonder, Maintenance, "
+           "MaxPlayerInstances, MaxWorldInstances, MustBeAdjacentLand, MustBeLake, MustNotBeLake, MustPurchase, "
+           "Name, ObsoleteEra, OuterDefenseHitPoints, OuterDefenseStrength, PrereqCivic, PrereqDistrict, "
+           "PrereqTech, PurchaseYield, Quote, QuoteAudio, RegionalRange, RequiresAdjacentRiver, "
+           "RequiresPlacement, RequiresReligion, RequiresRiver, TraitType, UnlocksGovernmentPolicy FROM "
+           "Buildings ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

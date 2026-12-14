@@ -101,22 +101,15 @@ GameCore::Definition::PlotEvalCondition * PlotEvalConditionCollectionBuilder::Bu
     xp2::unimplemented(0x22051b0);
 }
 
-// XP2 pending 0x2205300
-const char * PlotEvalConditionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2205300: lea    rax,[rip+0xc39a6b]        # 2e3ed72 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9152>
-    0x2205307: ret
-    */
-    xp2::unimplemented(0x2205300);
+// Linux XP2 RVA 0x2205300
+const char* PlotEvalConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from PlotEvalConditions";
 }
 
-// XP2 pending 0x2205310
-const char * PlotEvalConditionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2205310: lea    rax,[rip+0xc39a83]        # 2e3ed9a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x917a>
-    0x2205317: ret
-    */
-    xp2::unimplemented(0x2205310);
+// Linux XP2 RVA 0x2205310
+const char* PlotEvalConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ConditionType, GoodTooltipString, GoodValue, PoorTooltipString, PoorValue, Value FROM "
+           "PlotEvalConditions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

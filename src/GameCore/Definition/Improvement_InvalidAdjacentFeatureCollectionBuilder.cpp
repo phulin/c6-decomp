@@ -54,22 +54,14 @@ GameCore::Definition::Improvement_InvalidAdjacentFeature * Improvement_InvalidAd
     xp2::unimplemented(0x2200070);
 }
 
-// XP2 pending 0x2200110
-const char * Improvement_InvalidAdjacentFeatureCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2200110: lea    rax,[rip+0xc3d0d4]        # 2e3d1eb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x75cb>
-    0x2200117: ret
-    */
-    xp2::unimplemented(0x2200110);
+// Linux XP2 RVA 0x2200110
+const char* Improvement_InvalidAdjacentFeatureCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_InvalidAdjacentFeatures";
 }
 
-// XP2 pending 0x2200120
-const char * Improvement_InvalidAdjacentFeatureCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2200120: lea    rax,[rip+0xc3d0fd]        # 2e3d224 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7604>
-    0x2200127: ret
-    */
-    xp2::unimplemented(0x2200120);
+// Linux XP2 RVA 0x2200120
+const char* Improvement_InvalidAdjacentFeatureCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, ImprovementType FROM Improvement_InvalidAdjacentFeatures ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

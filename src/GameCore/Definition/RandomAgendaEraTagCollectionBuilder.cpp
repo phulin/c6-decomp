@@ -53,22 +53,14 @@ GameCore::Definition::RandomAgendaEraTag * RandomAgendaEraTagCollectionBuilder::
     xp2::unimplemented(0x2207ff0);
 }
 
-// XP2 pending 0x2208090
-const char * RandomAgendaEraTagCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2208090: lea    rax,[rip+0xc379f6]        # 2e3fa8d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9e6d>
-    0x2208097: ret
-    */
-    xp2::unimplemented(0x2208090);
+// Linux XP2 RVA 0x2208090
+const char* RandomAgendaEraTagCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomAgendaEraTags";
 }
 
-// XP2 pending 0x22080a0
-const char * RandomAgendaEraTagCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22080a0: lea    rax,[rip+0xc37a0f]        # 2e3fab6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9e96>
-    0x22080a7: ret
-    */
-    xp2::unimplemented(0x22080a0);
+// Linux XP2 RVA 0x22080a0
+const char* RandomAgendaEraTagCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaTag, EraType FROM RandomAgendaEraTags ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

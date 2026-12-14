@@ -162,22 +162,16 @@ GameCore::Definition::Resource * ResourceCollectionBuilder::BuildDefinition(Data
     xp2::unimplemented(0x22152e0);
 }
 
-// XP2 pending 0x2215520
-const char * ResourceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2215520: lea    rax,[rip+0xc2b2c8]        # 2e407ef <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xabcf>
-    0x2215527: ret
-    */
-    xp2::unimplemented(0x2215520);
+// Linux XP2 RVA 0x2215520
+const char* ResourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resources";
 }
 
-// XP2 pending 0x2215530
-const char * ResourceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2215530: lea    rax,[rip+0xc2b2d7]        # 2e4080e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xabee>
-    0x2215537: ret
-    */
-    xp2::unimplemented(0x2215530);
+// Linux XP2 RVA 0x2215530
+const char* ResourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdjacentToLand, Clumped, Frequency, Happiness, LakeEligible, Name, NoRiver, PeakEra, "
+           "PrereqCivic, PrereqTech, RequiresRiver, ResourceClassType, ResourceType, RevealedEra, SeaFrequency "
+           "FROM Resources ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

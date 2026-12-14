@@ -54,22 +54,14 @@ GameCore::Definition::BuildingPrereq * BuildingPrereqCollectionBuilder::BuildDef
     xp2::unimplemented(0x21ed840);
 }
 
-// XP2 pending 0x21ed8e0
-const char * BuildingPrereqCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ed8e0: lea    rax,[rip+0xc49b61]        # 2e37448 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1828>
-    0x21ed8e7: ret
-    */
-    xp2::unimplemented(0x21ed8e0);
+// Linux XP2 RVA 0x21ed8e0
+const char* BuildingPrereqCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BuildingPrereqs";
 }
 
-// XP2 pending 0x21ed8f0
-const char * BuildingPrereqCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ed8f0: lea    rax,[rip+0xc49b76]        # 2e3746d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x184d>
-    0x21ed8f7: ret
-    */
-    xp2::unimplemented(0x21ed8f0);
+// Linux XP2 RVA 0x21ed8f0
+const char* BuildingPrereqCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Building, PrereqBuilding FROM BuildingPrereqs ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

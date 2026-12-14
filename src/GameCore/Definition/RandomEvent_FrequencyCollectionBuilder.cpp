@@ -60,22 +60,15 @@ GameCore::Definition::RandomEvent_Frequency * RandomEvent_FrequencyCollectionBui
     xp2::unimplemented(0x22092b0);
 }
 
-// XP2 pending 0x2209370
-const char * RandomEvent_FrequencyCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2209370: lea    rax,[rip+0xc36cce]        # 2e40045 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa425>
-    0x2209377: ret
-    */
-    xp2::unimplemented(0x2209370);
+// Linux XP2 RVA 0x2209370
+const char* RandomEvent_FrequencyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_Frequencies";
 }
 
-// XP2 pending 0x2209380
-const char * RandomEvent_FrequencyCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2209380: lea    rax,[rip+0xc36ceb]        # 2e40072 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa452>
-    0x2209387: ret
-    */
-    xp2::unimplemented(0x2209380);
+// Linux XP2 RVA 0x2209380
+const char* RandomEvent_FrequencyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, OccurrencesPerGame, RandomEventType, RealismSettingType FROM RandomEvent_Frequencies "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

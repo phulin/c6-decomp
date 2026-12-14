@@ -54,22 +54,14 @@ GameCore::Definition::UnitAiInfo * UnitAiInfoCollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x221c580);
 }
 
-// XP2 pending 0x221c620
-const char * UnitAiInfoCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221c620: lea    rax,[rip+0xc26704]        # 2e42d2b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd10b>
-    0x221c627: ret
-    */
-    xp2::unimplemented(0x221c620);
+// Linux XP2 RVA 0x221c620
+const char* UnitAiInfoCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitAiInfos";
 }
 
-// XP2 pending 0x221c630
-const char * UnitAiInfoCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221c630: lea    rax,[rip+0xc26715]        # 2e42d4c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd12c>
-    0x221c637: ret
-    */
-    xp2::unimplemented(0x221c630);
+// Linux XP2 RVA 0x221c630
+const char* UnitAiInfoCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AiType, UnitType FROM UnitAiInfos ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

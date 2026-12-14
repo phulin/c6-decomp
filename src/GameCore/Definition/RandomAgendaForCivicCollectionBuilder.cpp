@@ -63,22 +63,14 @@ GameCore::Definition::RandomAgendaForCivic * RandomAgendaForCivicCollectionBuild
     xp2::unimplemented(0x2208110);
 }
 
-// XP2 pending 0x22081e0
-const char * RandomAgendaForCivicCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22081e0: lea    rax,[rip+0xc37918]        # 2e3faff <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9edf>
-    0x22081e7: ret
-    */
-    xp2::unimplemented(0x22081e0);
+// Linux XP2 RVA 0x22081e0
+const char* RandomAgendaForCivicCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomAgendasForCivic";
 }
 
-// XP2 pending 0x22081f0
-const char * RandomAgendaForCivicCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22081f0: lea    rax,[rip+0xc37933]        # 2e3fb2a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9f0a>
-    0x22081f7: ret
-    */
-    xp2::unimplemented(0x22081f0);
+// Linux XP2 RVA 0x22081f0
+const char* RandomAgendaForCivicCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivicType, NumAgendas, VisibilityType FROM RandomAgendasForCivic ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

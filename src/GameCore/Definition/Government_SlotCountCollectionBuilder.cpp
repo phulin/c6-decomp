@@ -61,22 +61,14 @@ GameCore::Definition::Government_SlotCount * Government_SlotCountCollectionBuild
     xp2::unimplemented(0x21fb1e0);
 }
 
-// XP2 pending 0x21fb2a0
-const char * Government_SlotCountCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fb2a0: lea    rax,[rip+0xc40683]        # 2e3b92a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5d0a>
-    0x21fb2a7: ret
-    */
-    xp2::unimplemented(0x21fb2a0);
+// Linux XP2 RVA 0x21fb2a0
+const char* Government_SlotCountCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Government_SlotCounts";
 }
 
-// XP2 pending 0x21fb2b0
-const char * Government_SlotCountCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fb2b0: lea    rax,[rip+0xc4069e]        # 2e3b955 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5d35>
-    0x21fb2b7: ret
-    */
-    xp2::unimplemented(0x21fb2b0);
+// Linux XP2 RVA 0x21fb2b0
+const char* Government_SlotCountCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GovernmentSlotType, GovernmentType, NumSlots FROM Government_SlotCounts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

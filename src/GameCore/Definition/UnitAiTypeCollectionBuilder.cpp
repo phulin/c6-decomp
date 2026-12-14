@@ -97,22 +97,14 @@ GameCore::Definition::UnitAiType * UnitAiTypeCollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x221c680);
 }
 
-// XP2 pending 0x221c7d0
-const char * UnitAiTypeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221c7d0: lea    rax,[rip+0xc265b4]        # 2e42d8b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd16b>
-    0x221c7d7: ret
-    */
-    xp2::unimplemented(0x221c7d0);
+// Linux XP2 RVA 0x221c7d0
+const char* UnitAiTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitAiTypes";
 }
 
-// XP2 pending 0x221c7e0
-const char * UnitAiTypeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221c7e0: lea    rax,[rip+0xc265c5]        # 2e42dac <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd18c>
-    0x221c7e7: ret
-    */
-    xp2::unimplemented(0x221c7e0);
+// Linux XP2 RVA 0x221c7e0
+const char* UnitAiTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AiType, Priority, TypeValue FROM UnitAiTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

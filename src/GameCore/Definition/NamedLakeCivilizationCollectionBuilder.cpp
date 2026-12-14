@@ -53,22 +53,14 @@ GameCore::Definition::NamedLakeCivilization * NamedLakeCivilizationCollectionBui
     xp2::unimplemented(0x2203b10);
 }
 
-// XP2 pending 0x2203bb0
-const char * NamedLakeCivilizationCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2203bb0: lea    rax,[rip+0xc3aa6e]        # 2e3e625 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8a05>
-    0x2203bb7: ret
-    */
-    xp2::unimplemented(0x2203bb0);
+// Linux XP2 RVA 0x2203bb0
+const char* NamedLakeCivilizationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedLakeCivilizations";
 }
 
-// XP2 pending 0x2203bc0
-const char * NamedLakeCivilizationCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2203bc0: lea    rax,[rip+0xc3aa8a]        # 2e3e651 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8a31>
-    0x2203bc7: ret
-    */
-    xp2::unimplemented(0x2203bc0);
+// Linux XP2 RVA 0x2203bc0
+const char* NamedLakeCivilizationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, NamedLakeType FROM NamedLakeCivilizations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

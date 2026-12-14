@@ -46,22 +46,14 @@ GameCore::Definition::Improvement_YieldsOutsideTerritory * Improvement_YieldsOut
     xp2::unimplemented(0x22011d0);
 }
 
-// XP2 pending 0x2201250
-const char * Improvement_YieldsOutsideTerritoryCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2201250: lea    rax,[rip+0xc3c661]        # 2e3d8b8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7c98>
-    0x2201257: ret
-    */
-    xp2::unimplemented(0x2201250);
+// Linux XP2 RVA 0x2201250
+const char* Improvement_YieldsOutsideTerritoryCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_YieldsOutsideTerritories";
 }
 
-// XP2 pending 0x2201260
-const char * Improvement_YieldsOutsideTerritoryCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2201260: lea    rax,[rip+0xc3c68b]        # 2e3d8f2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7cd2>
-    0x2201267: ret
-    */
-    xp2::unimplemented(0x2201260);
+// Linux XP2 RVA 0x2201260
+const char* Improvement_YieldsOutsideTerritoryCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType FROM Improvement_YieldsOutsideTerritories ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

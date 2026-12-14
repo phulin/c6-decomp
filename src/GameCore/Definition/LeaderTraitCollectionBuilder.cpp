@@ -53,22 +53,14 @@ GameCore::Definition::LeaderTrait * LeaderTraitCollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x22016f0);
 }
 
-// XP2 pending 0x2201790
-const char * LeaderTraitCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2201790: lea    rax,[rip+0xc3c2ac]        # 2e3da43 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7e23>
-    0x2201797: ret
-    */
-    xp2::unimplemented(0x2201790);
+// Linux XP2 RVA 0x2201790
+const char* LeaderTraitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from LeaderTraits";
 }
 
-// XP2 pending 0x22017a0
-const char * LeaderTraitCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22017a0: lea    rax,[rip+0xc3c2be]        # 2e3da65 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7e45>
-    0x22017a7: ret
-    */
-    xp2::unimplemented(0x22017a0);
+// Linux XP2 RVA 0x22017a0
+const char* LeaderTraitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, LeaderType, TraitType FROM LeaderTraits ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

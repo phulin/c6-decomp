@@ -111,22 +111,15 @@ GameCore::Definition::ProposalType * ProposalTypeCollectionBuilder::BuildDefinit
     xp2::unimplemented(0x2207720);
 }
 
-// XP2 pending 0x22078a0
-const char * ProposalTypeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22078a0: lea    rax,[rip+0xc37f62]        # 2e3f809 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9be9>
-    0x22078a7: ret
-    */
-    xp2::unimplemented(0x22078a0);
+// Linux XP2 RVA 0x22078a0
+const char* ProposalTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ProposalTypes";
 }
 
-// XP2 pending 0x22078b0
-const char * ProposalTypeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22078b0: lea    rax,[rip+0xc37f75]        # 2e3f82c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9c0c>
-    0x22078b7: ret
-    */
-    xp2::unimplemented(0x22078b0);
+// Linux XP2 RVA 0x22078b0
+const char* ProposalTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BigVersion, Description, Icon, Name, ProposalType, Sort FROM ProposalTypes ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

@@ -53,22 +53,14 @@ GameCore::Definition::PolicyModifier * PolicyModifierCollectionBuilder::BuildDef
     xp2::unimplemented(0x2205770);
 }
 
-// XP2 pending 0x2205810
-const char * PolicyModifierCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2205810: lea    rax,[rip+0xc396c7]        # 2e3eede <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x92be>
-    0x2205817: ret
-    */
-    xp2::unimplemented(0x2205810);
+// Linux XP2 RVA 0x2205810
+const char* PolicyModifierCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from PolicyModifiers";
 }
 
-// XP2 pending 0x2205820
-const char * PolicyModifierCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2205820: lea    rax,[rip+0xc396dc]        # 2e3ef03 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x92e3>
-    0x2205827: ret
-    */
-    xp2::unimplemented(0x2205820);
+// Linux XP2 RVA 0x2205820
+const char* PolicyModifierCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ModifierId, PolicyType FROM PolicyModifiers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

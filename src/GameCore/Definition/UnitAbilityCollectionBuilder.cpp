@@ -103,22 +103,15 @@ GameCore::Definition::UnitAbility * UnitAbilityCollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x221c2a0);
 }
 
-// XP2 pending 0x221c400
-const char * UnitAbilityCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221c400: lea    rax,[rip+0xc26803]        # 2e42c0a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xcfea>
-    0x221c407: ret
-    */
-    xp2::unimplemented(0x221c400);
+// Linux XP2 RVA 0x221c400
+const char* UnitAbilityCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitAbilities";
 }
 
-// XP2 pending 0x221c410
-const char * UnitAbilityCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221c410: lea    rax,[rip+0xc26816]        # 2e42c2d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd00d>
-    0x221c417: ret
-    */
-    xp2::unimplemented(0x221c410);
+// Linux XP2 RVA 0x221c410
+const char* UnitAbilityCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, Inactive, Name, Permanent, ShowFloatTextWhenEarned, UnitAbilityType FROM "
+           "UnitAbilities ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

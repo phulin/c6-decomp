@@ -167,22 +167,16 @@ GameCore::Definition::Government * GovernmentCollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x21fab80);
 }
 
-// XP2 pending 0x21fadf0
-const char * GovernmentCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fadf0: lea    rax,[rip+0xc40893]        # 2e3b68a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5a6a>
-    0x21fadf7: ret
-    */
-    xp2::unimplemented(0x21fadf0);
+// Linux XP2 RVA 0x21fadf0
+const char* GovernmentCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Governments";
 }
 
-// XP2 pending 0x21fae00
-const char * GovernmentCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fae00: lea    rax,[rip+0xc408a4]        # 2e3b6ab <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5a8b>
-    0x21fae07: ret
-    */
-    xp2::unimplemented(0x21fae00);
+// Linux XP2 RVA 0x21fae00
+const char* GovernmentCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AccumulatedBonusDesc, AccumulatedBonusShortDesc, BonusType, GovernmentType, "
+           "InfluencePointsPerTurn, InfluencePointsThreshold, InfluenceTokensPerThreshold, InherentBonusDesc, "
+           "Name, OtherGovernmentIntolerance, PolicyToUnlock, PrereqCivic, Tier FROM Governments ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -104,22 +104,15 @@ GameCore::Definition::Era_XP1 * Era_XP1CollectionBuilder::BuildDefinition(Databa
     xp2::unimplemented(0x21f7f80);
 }
 
-// XP2 pending 0x21f80f0
-const char * Era_XP1CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f80f0: lea    rax,[rip+0xc4271b]        # 2e3a812 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4bf2>
-    0x21f80f7: ret
-    */
-    xp2::unimplemented(0x21f80f0);
+// Linux XP2 RVA 0x21f80f0
+const char* Era_XP1CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Eras_XP1";
 }
 
-// XP2 pending 0x21f8100
-const char * Era_XP1CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f8100: lea    rax,[rip+0xc42729]        # 2e3a830 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4c10>
-    0x21f8107: ret
-    */
-    xp2::unimplemented(0x21f8100);
+// Linux XP2 RVA 0x21f8100
+const char* Era_XP1CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, EraType, GameEraMaximumTurns, GameEraMinimumTurns, LiberatedEnvoys FROM Eras_XP1 ORDER"
+           " BY rowid";
 }
 
 } // namespace GameCore::Definition

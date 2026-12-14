@@ -75,22 +75,15 @@ GameCore::Definition::DeforestationLevel * DeforestationLevelCollectionBuilder::
     xp2::unimplemented(0x21f2160);
 }
 
-// XP2 pending 0x21f2260
-const char * DeforestationLevelCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f2260: lea    rax,[rip+0xc46948]        # 2e38baf <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2f8f>
-    0x21f2267: ret
-    */
-    xp2::unimplemented(0x21f2260);
+// Linux XP2 RVA 0x21f2260
+const char* DeforestationLevelCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DeforestationLevels";
 }
 
-// XP2 pending 0x21f2270
-const char * DeforestationLevelCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f2270: lea    rax,[rip+0xc46961]        # 2e38bd8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2fb8>
-    0x21f2277: ret
-    */
-    xp2::unimplemented(0x21f2270);
+// Linux XP2 RVA 0x21f2270
+const char* DeforestationLevelCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DeforestationPointsPerTurn, DeforestationType, Description, MaxDeforestationPercent, "
+           "Name FROM DeforestationLevels ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

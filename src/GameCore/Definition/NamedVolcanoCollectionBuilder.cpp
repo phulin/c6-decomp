@@ -55,22 +55,14 @@ GameCore::Definition::NamedVolcano * NamedVolcanoCollectionBuilder::BuildDefinit
     xp2::unimplemented(0x2204580);
 }
 
-// XP2 pending 0x2204630
-const char * NamedVolcanoCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2204630: lea    rax,[rip+0xc3a429]        # 2e3ea60 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8e40>
-    0x2204637: ret
-    */
-    xp2::unimplemented(0x2204630);
+// Linux XP2 RVA 0x2204630
+const char* NamedVolcanoCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedVolcanoes";
 }
 
-// XP2 pending 0x2204640
-const char * NamedVolcanoCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2204640: lea    rax,[rip+0xc3a43d]        # 2e3ea84 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8e64>
-    0x2204647: ret
-    */
-    xp2::unimplemented(0x2204640);
+// Linux XP2 RVA 0x2204640
+const char* NamedVolcanoCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedVolcanoType FROM NamedVolcanoes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

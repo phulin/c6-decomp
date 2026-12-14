@@ -53,22 +53,14 @@ GameCore::Definition::RandomEvent_PillagedImprovement * RandomEvent_PillagedImpr
     xp2::unimplemented(0x2209a80);
 }
 
-// XP2 pending 0x2209b20
-const char * RandomEvent_PillagedImprovementCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2209b20: lea    rax,[rip+0xc3683f]        # 2e40366 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa746>
-    0x2209b27: ret
-    */
-    xp2::unimplemented(0x2209b20);
+// Linux XP2 RVA 0x2209b20
+const char* RandomEvent_PillagedImprovementCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_PillagedImprovements";
 }
 
-// XP2 pending 0x2209b30
-const char * RandomEvent_PillagedImprovementCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2209b30: lea    rax,[rip+0xc36865]        # 2e4039c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa77c>
-    0x2209b37: ret
-    */
-    xp2::unimplemented(0x2209b30);
+// Linux XP2 RVA 0x2209b30
+const char* RandomEvent_PillagedImprovementCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, RandomEventType FROM RandomEvent_PillagedImprovements ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

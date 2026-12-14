@@ -2,22 +2,14 @@
 
 namespace GameCore::Definition {
 
-// XP2 pending 0x21ef910
-const char * Civic_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ef910: lea    rax,[rip+0xc486f6]        # 2e3800d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x23ed>
-    0x21ef917: ret
-    */
-    xp2::unimplemented(0x21ef910);
+// Linux XP2 RVA 0x21ef910
+const char* Civic_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Civics_XP2";
 }
 
-// XP2 pending 0x21ef920
-const char * Civic_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ef920: lea    rax,[rip+0xc48706]        # 2e3802d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x240d>
-    0x21ef927: ret
-    */
-    xp2::unimplemented(0x21ef920);
+// Linux XP2 RVA 0x21ef920
+const char* Civic_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivicType, HiddenUntilPrereqComplete, RandomPrereqs FROM Civics_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

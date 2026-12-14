@@ -68,22 +68,15 @@ GameCore::Definition::Building_ResourceCost * Building_ResourceCostCollectionBui
     xp2::unimplemented(0x21ee140);
 }
 
-// XP2 pending 0x21ee220
-const char * Building_ResourceCostCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ee220: lea    rax,[rip+0xc49647]        # 2e3786e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1c4e>
-    0x21ee227: ret
-    */
-    xp2::unimplemented(0x21ee220);
+// Linux XP2 RVA 0x21ee220
+const char* Building_ResourceCostCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_ResourceCosts";
 }
 
-// XP2 pending 0x21ee230
-const char * Building_ResourceCostCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ee230: lea    rax,[rip+0xc49663]        # 2e3789a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1c7a>
-    0x21ee237: ret
-    */
-    xp2::unimplemented(0x21ee230);
+// Linux XP2 RVA 0x21ee230
+const char* Building_ResourceCostCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, PerTurnMaintenanceCost, ResourceType, StartProductionCost FROM "
+           "Building_ResourceCosts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

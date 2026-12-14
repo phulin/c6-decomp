@@ -55,22 +55,14 @@ GameCore::Definition::NamedMountain * NamedMountainCollectionBuilder::BuildDefin
     xp2::unimplemented(0x2203c40);
 }
 
-// XP2 pending 0x2203cf0
-const char * NamedMountainCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2203cf0: lea    rax,[rip+0xc3a9b3]        # 2e3e6aa <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8a8a>
-    0x2203cf7: ret
-    */
-    xp2::unimplemented(0x2203cf0);
+// Linux XP2 RVA 0x2203cf0
+const char* NamedMountainCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedMountains";
 }
 
-// XP2 pending 0x2203d00
-const char * NamedMountainCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2203d00: lea    rax,[rip+0xc3a9c7]        # 2e3e6ce <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8aae>
-    0x2203d07: ret
-    */
-    xp2::unimplemented(0x2203d00);
+// Linux XP2 RVA 0x2203d00
+const char* NamedMountainCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedMountainType FROM NamedMountains ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

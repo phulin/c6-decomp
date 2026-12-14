@@ -98,22 +98,15 @@ GameCore::Definition::Adjacent_AppealYieldChange * Adjacent_AppealYieldChangeCol
     xp2::unimplemented(0x21e7df0);
 }
 
-// XP2 pending 0x21e7f50
-const char * Adjacent_AppealYieldChangeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e7f50: lea    rax,[rip+0xc4ded1]        # 2e35e28 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x208>
-    0x21e7f57: ret
-    */
-    xp2::unimplemented(0x21e7f50);
+// Linux XP2 RVA 0x21e7f50
+const char* Adjacent_AppealYieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Adjacent_AppealYieldChanges";
 }
 
-// XP2 pending 0x21e7f60
-const char * Adjacent_AppealYieldChangeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e7f60: lea    rax,[rip+0xc4def2]        # 2e35e59 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x239>
-    0x21e7f67: ret
-    */
-    xp2::unimplemented(0x21e7f60);
+// Linux XP2 RVA 0x21e7f60
+const char* Adjacent_AppealYieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, Description, DistrictType, MaximumValue, MinimumValue, Unimproved, "
+           "YieldChange, YieldType FROM Adjacent_AppealYieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

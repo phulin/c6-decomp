@@ -123,22 +123,15 @@ GameCore::Definition::Leader * LeaderCollectionBuilder::BuildDefinition(Database
     xp2::unimplemented(0x2201490);
 }
 
-// XP2 pending 0x2201640
-const char * LeaderCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2201640: lea    rax,[rip+0xc3c350]        # 2e3d997 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7d77>
-    0x2201647: ret
-    */
-    xp2::unimplemented(0x2201640);
+// Linux XP2 RVA 0x2201640
+const char* LeaderCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Leaders";
 }
 
-// XP2 pending 0x2201650
-const char * LeaderCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2201650: lea    rax,[rip+0xc3c35d]        # 2e3d9b4 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7d94>
-    0x2201657: ret
-    */
-    xp2::unimplemented(0x2201650);
+// Linux XP2 RVA 0x2201650
+const char* LeaderCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, InheritFrom, IsBarbarianLeader, LeaderType, Name, OperationList, SameSexPercentage, "
+           "SceneLayers, Sex FROM Leaders ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

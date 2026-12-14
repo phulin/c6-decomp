@@ -46,22 +46,14 @@ GameCore::Definition::Flavor * FlavorCollectionBuilder::BuildDefinition(Database
     xp2::unimplemented(0x21f99b0);
 }
 
-// XP2 pending 0x21f9a30
-const char * FlavorCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f9a30: lea    rax,[rip+0xc416d7]        # 2e3b10e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x54ee>
-    0x21f9a37: ret
-    */
-    xp2::unimplemented(0x21f9a30);
+// Linux XP2 RVA 0x21f9a30
+const char* FlavorCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Flavors";
 }
 
-// XP2 pending 0x21f9a40
-const char * FlavorCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f9a40: lea    rax,[rip+0xc416e4]        # 2e3b12b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x550b>
-    0x21f9a47: ret
-    */
-    xp2::unimplemented(0x21f9a40);
+// Linux XP2 RVA 0x21f9a40
+const char* FlavorCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FlavorType FROM Flavors ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

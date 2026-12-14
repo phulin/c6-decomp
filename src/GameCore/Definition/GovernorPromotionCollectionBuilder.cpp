@@ -86,22 +86,15 @@ GameCore::Definition::GovernorPromotion * GovernorPromotionCollectionBuilder::Bu
     xp2::unimplemented(0x21fb9c0);
 }
 
-// XP2 pending 0x21fbae0
-const char * GovernorPromotionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fbae0: lea    rax,[rip+0xc400f9]        # 2e3bbe0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5fc0>
-    0x21fbae7: ret
-    */
-    xp2::unimplemented(0x21fbae0);
+// Linux XP2 RVA 0x21fbae0
+const char* GovernorPromotionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorPromotions";
 }
 
-// XP2 pending 0x21fbaf0
-const char * GovernorPromotionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fbaf0: lea    rax,[rip+0xc40111]        # 2e3bc08 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5fe8>
-    0x21fbaf7: ret
-    */
-    xp2::unimplemented(0x21fbaf0);
+// Linux XP2 RVA 0x21fbaf0
+const char* GovernorPromotionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BaseAbility, Column, Description, GovernorPromotionType, Level, Name FROM "
+           "GovernorPromotions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

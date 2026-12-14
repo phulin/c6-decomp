@@ -78,22 +78,15 @@ GameCore::Definition::Route_XP2 * Route_XP2CollectionBuilder::BuildDefinition(Da
     xp2::unimplemented(0x2216da0);
 }
 
-// XP2 pending 0x2216ea0
-const char * Route_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2216ea0: lea    rax,[rip+0xc2a289]        # 2e41130 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb510>
-    0x2216ea7: ret
-    */
-    xp2::unimplemented(0x2216ea0);
+// Linux XP2 RVA 0x2216ea0
+const char* Route_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Routes_XP2";
 }
 
-// XP2 pending 0x2216eb0
-const char * Route_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2216eb0: lea    rax,[rip+0xc2a299]        # 2e41150 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb530>
-    0x2216eb7: ret
-    */
-    xp2::unimplemented(0x2216eb0);
+// Linux XP2 RVA 0x2216eb0
+const char* Route_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildOnlyWithUnit, BuildWithUnitChargeCost, PrereqTech, RouteType FROM Routes_XP2 "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

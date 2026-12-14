@@ -46,22 +46,14 @@ GameCore::Definition::GreatWorkSlotType * GreatWorkSlotTypeCollectionBuilder::Bu
     xp2::unimplemented(0x21fdc80);
 }
 
-// XP2 pending 0x21fdd00
-const char * GreatWorkSlotTypeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fdd00: lea    rax,[rip+0xc3ea82]        # 2e3c789 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6b69>
-    0x21fdd07: ret
-    */
-    xp2::unimplemented(0x21fdd00);
+// Linux XP2 RVA 0x21fdd00
+const char* GreatWorkSlotTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorkSlotTypes";
 }
 
-// XP2 pending 0x21fdd10
-const char * GreatWorkSlotTypeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fdd10: lea    rax,[rip+0xc3ea9a]        # 2e3c7b1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6b91>
-    0x21fdd17: ret
-    */
-    xp2::unimplemented(0x21fdd10);
+// Linux XP2 RVA 0x21fdd10
+const char* GreatWorkSlotTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkSlotType FROM GreatWorkSlotTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

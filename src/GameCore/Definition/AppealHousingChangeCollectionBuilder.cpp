@@ -67,22 +67,15 @@ GameCore::Definition::AppealHousingChange * AppealHousingChangeCollectionBuilder
     xp2::unimplemented(0x21e9310);
 }
 
-// XP2 pending 0x21e93f0
-const char * AppealHousingChangeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e93f0: lea    rax,[rip+0xc4d0dc]        # 2e364d3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8b3>
-    0x21e93f7: ret
-    */
-    xp2::unimplemented(0x21e93f0);
+// Linux XP2 RVA 0x21e93f0
+const char* AppealHousingChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AppealHousingChanges";
 }
 
-// XP2 pending 0x21e9400
-const char * AppealHousingChangeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e9400: lea    rax,[rip+0xc4d0f6]        # 2e364fd <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8dd>
-    0x21e9407: ret
-    */
-    xp2::unimplemented(0x21e9400);
+// Linux XP2 RVA 0x21e9400
+const char* AppealHousingChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AppealChange, Description, DistrictType, MinimumValue FROM AppealHousingChanges ORDER "
+           "BY rowid";
 }
 
 } // namespace GameCore::Definition

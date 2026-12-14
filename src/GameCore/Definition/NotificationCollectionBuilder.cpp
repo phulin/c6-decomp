@@ -191,22 +191,16 @@ GameCore::Definition::Notification * NotificationCollectionBuilder::BuildDefinit
     xp2::unimplemented(0x2204bb0);
 }
 
-// XP2 pending 0x2204e60
-const char * NotificationCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2204e60: lea    rax,[rip+0xc39d71]        # 2e3ebd8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8fb8>
-    0x2204e67: ret
-    */
-    xp2::unimplemented(0x2204e60);
+// Linux XP2 RVA 0x2204e60
+const char* NotificationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Notifications";
 }
 
-// XP2 pending 0x2204e70
-const char * NotificationCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2204e70: lea    rax,[rip+0xc39d84]        # 2e3ebfb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8fdb>
-    0x2204e77: ret
-    */
-    xp2::unimplemented(0x2204e70);
+// Linux XP2 RVA 0x2204e70
+const char* NotificationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AutoActivate, AutoNotify, ExpiresEndOfNextTurn, ExpiresEndOfTurn, GroupType, Icon, "
+           "Message, NotificationType, SeverityType, ShowIconSinglePlayer, SubType, Summary, VisibleInUI FROM "
+           "Notifications ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

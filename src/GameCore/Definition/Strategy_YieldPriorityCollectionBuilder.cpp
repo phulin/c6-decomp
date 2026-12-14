@@ -97,22 +97,15 @@ GameCore::Definition::Strategy_YieldPriority * Strategy_YieldPriorityCollectionB
     xp2::unimplemented(0x2219280);
 }
 
-// XP2 pending 0x22193c0
-const char * Strategy_YieldPriorityCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22193c0: lea    rax,[rip+0xc28b1b]        # 2e41ee2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc2c2>
-    0x22193c7: ret
-    */
-    xp2::unimplemented(0x22193c0);
+// Linux XP2 RVA 0x22193c0
+const char* Strategy_YieldPriorityCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Strategy_YieldPriorities";
 }
 
-// XP2 pending 0x22193d0
-const char * Strategy_YieldPriorityCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22193d0: lea    rax,[rip+0xc28b39]        # 2e41f10 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc2f0>
-    0x22193d7: ret
-    */
-    xp2::unimplemented(0x22193d0);
+// Linux XP2 RVA 0x22193d0
+const char* Strategy_YieldPriorityCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PercentageDelta, PseudoYieldType, StrategyType, YieldType FROM "
+           "Strategy_YieldPriorities ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

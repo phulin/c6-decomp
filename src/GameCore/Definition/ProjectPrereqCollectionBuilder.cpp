@@ -61,22 +61,15 @@ GameCore::Definition::ProjectPrereq * ProjectPrereqCollectionBuilder::BuildDefin
     xp2::unimplemented(0x2206740);
 }
 
-// XP2 pending 0x2206800
-const char * ProjectPrereqCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2206800: lea    rax,[rip+0xc38a84]        # 2e3f28b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x966b>
-    0x2206807: ret
-    */
-    xp2::unimplemented(0x2206800);
+// Linux XP2 RVA 0x2206800
+const char* ProjectPrereqCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ProjectPrereqs";
 }
 
-// XP2 pending 0x2206810
-const char * ProjectPrereqCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2206810: lea    rax,[rip+0xc38a98]        # 2e3f2af <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x968f>
-    0x2206817: ret
-    */
-    xp2::unimplemented(0x2206810);
+// Linux XP2 RVA 0x2206810
+const char* ProjectPrereqCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MinimumPlayerInstances, PrereqProjectType, ProjectType FROM ProjectPrereqs ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

@@ -53,22 +53,14 @@ GameCore::Definition::RandomEvent_PillagedBuilding * RandomEvent_PillagedBuildin
     xp2::unimplemented(0x2209840);
 }
 
-// XP2 pending 0x22098e0
-const char * RandomEvent_PillagedBuildingCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22098e0: lea    rax,[rip+0xc3695d]        # 2e40244 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa624>
-    0x22098e7: ret
-    */
-    xp2::unimplemented(0x22098e0);
+// Linux XP2 RVA 0x22098e0
+const char* RandomEvent_PillagedBuildingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_PillagedBuildings";
 }
 
-// XP2 pending 0x22098f0
-const char * RandomEvent_PillagedBuildingCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22098f0: lea    rax,[rip+0xc36980]        # 2e40277 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa657>
-    0x22098f7: ret
-    */
-    xp2::unimplemented(0x22098f0);
+// Linux XP2 RVA 0x22098f0
+const char* RandomEvent_PillagedBuildingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, RandomEventType FROM RandomEvent_PillagedBuildings ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

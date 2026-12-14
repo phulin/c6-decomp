@@ -54,22 +54,14 @@ GameCore::Definition::Project_BuildingCost * Project_BuildingCostCollectionBuild
     xp2::unimplemented(0x22068c0);
 }
 
-// XP2 pending 0x2206960
-const char * Project_BuildingCostCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2206960: lea    rax,[rip+0xc389b0]        # 2e3f317 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x96f7>
-    0x2206967: ret
-    */
-    xp2::unimplemented(0x2206960);
+// Linux XP2 RVA 0x2206960
+const char* Project_BuildingCostCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Project_BuildingCosts";
 }
 
-// XP2 pending 0x2206970
-const char * Project_BuildingCostCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2206970: lea    rax,[rip+0xc389cb]        # 2e3f342 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9722>
-    0x2206977: ret
-    */
-    xp2::unimplemented(0x2206970);
+// Linux XP2 RVA 0x2206970
+const char* Project_BuildingCostCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ConsumedBuildingType, ProjectType FROM Project_BuildingCosts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

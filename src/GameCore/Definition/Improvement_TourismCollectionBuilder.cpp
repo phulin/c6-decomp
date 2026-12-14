@@ -96,22 +96,15 @@ GameCore::Definition::Improvement_Tourism * Improvement_TourismCollectionBuilder
     xp2::unimplemented(0x22003b0);
 }
 
-// XP2 pending 0x22004f0
-const char * Improvement_TourismCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22004f0: lea    rax,[rip+0xc3ce12]        # 2e3d309 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x76e9>
-    0x22004f7: ret
-    */
-    xp2::unimplemented(0x22004f0);
+// Linux XP2 RVA 0x22004f0
+const char* Improvement_TourismCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_Tourism";
 }
 
-// XP2 pending 0x2200500
-const char * Improvement_TourismCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2200500: lea    rax,[rip+0xc3ce2b]        # 2e3d332 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7712>
-    0x2200507: ret
-    */
-    xp2::unimplemented(0x2200500);
+// Linux XP2 RVA 0x2200500
+const char* Improvement_TourismCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, PrereqCivic, PrereqTech, ScalingFactor, TourismSource FROM "
+           "Improvement_Tourism ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

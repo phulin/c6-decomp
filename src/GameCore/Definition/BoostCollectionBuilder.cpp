@@ -303,22 +303,17 @@ GameCore::Definition::Boost * BoostCollectionBuilder::BuildDefinition(Database::
     xp2::unimplemented(0x21ebb60);
 }
 
-// XP2 pending 0x21ebf90
-const char * BoostCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ebf90: lea    rax,[rip+0xc4ae8a]        # 2e36e21 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1201>
-    0x21ebf97: ret
-    */
-    xp2::unimplemented(0x21ebf90);
+// Linux XP2 RVA 0x21ebf90
+const char* BoostCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Boosts";
 }
 
-// XP2 pending 0x21ebfa0
-const char * BoostCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ebfa0: lea    rax,[rip+0xc4ae96]        # 2e36e3d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x121d>
-    0x21ebfa7: ret
-    */
-    xp2::unimplemented(0x21ebfa0);
+// Linux XP2 RVA 0x21ebfa0
+const char* BoostCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Boost, BoostClass, BoostID, BoostingCivicType, BoostingTechType, BuildingType, "
+           "CivicType, DistrictType, GovernmentSlotType, GovernmentTierType, ImprovementType, NumItems, "
+           "RequirementSetId, RequiresResource, ResourceType, TechnologyType, TriggerDescription, TriggerId, "
+           "TriggerLongDescription, Unit1Type, Unit2Type FROM Boosts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

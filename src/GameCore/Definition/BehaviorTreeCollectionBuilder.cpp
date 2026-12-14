@@ -47,22 +47,14 @@ GameCore::Definition::BehaviorTree * BehaviorTreeCollectionBuilder::BuildDefinit
     xp2::unimplemented(0x21eaf30);
 }
 
-// XP2 pending 0x21eafb0
-const char * BehaviorTreeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21eafb0: lea    rax,[rip+0xc4bc59]        # 2e36c10 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xff0>
-    0x21eafb7: ret
-    */
-    xp2::unimplemented(0x21eafb0);
+// Linux XP2 RVA 0x21eafb0
+const char* BehaviorTreeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BehaviorTrees";
 }
 
-// XP2 pending 0x21eafc0
-const char * BehaviorTreeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21eafc0: lea    rax,[rip+0xc4bc6c]        # 2e36c33 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1013>
-    0x21eafc7: ret
-    */
-    xp2::unimplemented(0x21eafc0);
+// Linux XP2 RVA 0x21eafc0
+const char* BehaviorTreeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TreeName FROM BehaviorTrees ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

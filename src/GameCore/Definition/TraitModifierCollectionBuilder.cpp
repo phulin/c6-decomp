@@ -53,22 +53,14 @@ GameCore::Definition::TraitModifier * TraitModifierCollectionBuilder::BuildDefin
     xp2::unimplemented(0x221a3e0);
 }
 
-// XP2 pending 0x221a480
-const char * TraitModifierCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221a480: lea    rax,[rip+0xc2800a]        # 2e42491 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc871>
-    0x221a487: ret
-    */
-    xp2::unimplemented(0x221a480);
+// Linux XP2 RVA 0x221a480
+const char* TraitModifierCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TraitModifiers";
 }
 
-// XP2 pending 0x221a490
-const char * TraitModifierCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221a490: lea    rax,[rip+0xc2801e]        # 2e424b5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc895>
-    0x221a497: ret
-    */
-    xp2::unimplemented(0x221a490);
+// Linux XP2 RVA 0x221a490
+const char* TraitModifierCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ModifierId, TraitType FROM TraitModifiers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

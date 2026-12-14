@@ -53,22 +53,14 @@ GameCore::Definition::ExcludedDistrict * ExcludedDistrictCollectionBuilder::Buil
     xp2::unimplemented(0x21f8440);
 }
 
-// XP2 pending 0x21f84e0
-const char * ExcludedDistrictCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f84e0: lea    rax,[rip+0xc424de]        # 2e3a9c5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4da5>
-    0x21f84e7: ret
-    */
-    xp2::unimplemented(0x21f84e0);
+// Linux XP2 RVA 0x21f84e0
+const char* ExcludedDistrictCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ExcludedDistricts";
 }
 
-// XP2 pending 0x21f84f0
-const char * ExcludedDistrictCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f84f0: lea    rax,[rip+0xc424f5]        # 2e3a9ec <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4dcc>
-    0x21f84f7: ret
-    */
-    xp2::unimplemented(0x21f84f0);
+// Linux XP2 RVA 0x21f84f0
+const char* ExcludedDistrictCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictType, TraitType FROM ExcludedDistricts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

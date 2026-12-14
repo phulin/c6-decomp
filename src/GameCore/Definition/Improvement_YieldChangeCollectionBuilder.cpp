@@ -61,22 +61,14 @@ GameCore::Definition::Improvement_YieldChange * Improvement_YieldChangeCollectio
     xp2::unimplemented(0x2201090);
 }
 
-// XP2 pending 0x2201150
-const char * Improvement_YieldChangeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2201150: lea    rax,[rip+0xc3c6d0]        # 2e3d827 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7c07>
-    0x2201157: ret
-    */
-    xp2::unimplemented(0x2201150);
+// Linux XP2 RVA 0x2201150
+const char* Improvement_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_YieldChanges";
 }
 
-// XP2 pending 0x2201160
-const char * Improvement_YieldChangeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2201160: lea    rax,[rip+0xc3c6ee]        # 2e3d855 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7c35>
-    0x2201167: ret
-    */
-    xp2::unimplemented(0x2201160);
+// Linux XP2 RVA 0x2201160
+const char* Improvement_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, YieldChange, YieldType FROM Improvement_YieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

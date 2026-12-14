@@ -89,22 +89,14 @@ GameCore::Definition::Trait * TraitCollectionBuilder::BuildDefinition(Database::
     xp2::unimplemented(0x221a240);
 }
 
-// XP2 pending 0x221a360
-const char * TraitCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221a360: lea    rax,[rip+0xc280ba]        # 2e42421 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc801>
-    0x221a367: ret
-    */
-    xp2::unimplemented(0x221a360);
+// Linux XP2 RVA 0x221a360
+const char* TraitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Traits";
 }
 
-// XP2 pending 0x221a370
-const char * TraitCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221a370: lea    rax,[rip+0xc280c6]        # 2e4243d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc81d>
-    0x221a377: ret
-    */
-    xp2::unimplemented(0x221a370);
+// Linux XP2 RVA 0x221a370
+const char* TraitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, InternalOnly, Name, TraitType FROM Traits ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

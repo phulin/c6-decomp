@@ -55,22 +55,14 @@ GameCore::Definition::NamedOcean * NamedOceanCollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x2203e90);
 }
 
-// XP2 pending 0x2203f40
-const char * NamedOceanCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2203f40: lea    rax,[rip+0xc3a861]        # 2e3e7a8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8b88>
-    0x2203f47: ret
-    */
-    xp2::unimplemented(0x2203f40);
+// Linux XP2 RVA 0x2203f40
+const char* NamedOceanCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedOceans";
 }
 
-// XP2 pending 0x2203f50
-const char * NamedOceanCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2203f50: lea    rax,[rip+0xc3a872]        # 2e3e7c9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8ba9>
-    0x2203f57: ret
-    */
-    xp2::unimplemented(0x2203f50);
+// Linux XP2 RVA 0x2203f50
+const char* NamedOceanCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedOceanType FROM NamedOceans ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

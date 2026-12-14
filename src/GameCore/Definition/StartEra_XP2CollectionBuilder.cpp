@@ -62,22 +62,14 @@ GameCore::Definition::StartEra_XP2 * StartEra_XP2CollectionBuilder::BuildDefinit
     xp2::unimplemented(0x2218460);
 }
 
-// XP2 pending 0x2218520
-const char * StartEra_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2218520: lea    rax,[rip+0xc29556]        # 2e41a7d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbe5d>
-    0x2218527: ret
-    */
-    xp2::unimplemented(0x2218520);
+// Linux XP2 RVA 0x2218520
+const char* StartEra_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartEras_XP2";
 }
 
-// XP2 pending 0x2218530
-const char * StartEra_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2218530: lea    rax,[rip+0xc29569]        # 2e41aa0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbe80>
-    0x2218537: ret
-    */
-    xp2::unimplemented(0x2218530);
+// Linux XP2 RVA 0x2218530
+const char* StartEra_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DiploVP, EraType FROM StartEras_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

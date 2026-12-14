@@ -125,22 +125,15 @@ GameCore::Definition::Governor * GovernorCollectionBuilder::BuildDefinition(Data
     xp2::unimplemented(0x21fb540);
 }
 
-// XP2 pending 0x21fb700
-const char * GovernorCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fb700: lea    rax,[rip+0xc40320]        # 2e3ba27 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5e07>
-    0x21fb707: ret
-    */
-    xp2::unimplemented(0x21fb700);
+// Linux XP2 RVA 0x21fb700
+const char* GovernorCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Governors";
 }
 
-// XP2 pending 0x21fb710
-const char * GovernorCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fb710: lea    rax,[rip+0xc4032f]        # 2e3ba46 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5e26>
-    0x21fb717: ret
-    */
-    xp2::unimplemented(0x21fb710);
+// Linux XP2 RVA 0x21fb710
+const char* GovernorCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AssignCityState, Description, GovernorType, IdentityPressure, Image, Name, ShortTitle,"
+           " Title, TraitType, TransitionStrength FROM Governors ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

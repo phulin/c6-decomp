@@ -54,22 +54,14 @@ GameCore::Definition::MutuallyExclusiveDistrict * MutuallyExclusiveDistrictColle
     xp2::unimplemented(0x2203660);
 }
 
-// XP2 pending 0x2203700
-const char * MutuallyExclusiveDistrictCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2203700: lea    rax,[rip+0xc3ad3a]        # 2e3e441 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8821>
-    0x2203707: ret
-    */
-    xp2::unimplemented(0x2203700);
+// Linux XP2 RVA 0x2203700
+const char* MutuallyExclusiveDistrictCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MutuallyExclusiveDistricts";
 }
 
-// XP2 pending 0x2203710
-const char * MutuallyExclusiveDistrictCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2203710: lea    rax,[rip+0xc3ad5a]        # 2e3e471 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8851>
-    0x2203717: ret
-    */
-    xp2::unimplemented(0x2203710);
+// Linux XP2 RVA 0x2203710
+const char* MutuallyExclusiveDistrictCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, District, MutuallyExclusiveDistrict FROM MutuallyExclusiveDistricts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

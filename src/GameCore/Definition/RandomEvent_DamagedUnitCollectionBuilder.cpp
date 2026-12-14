@@ -53,22 +53,14 @@ GameCore::Definition::RandomEvent_DamagedUnit * RandomEvent_DamagedUnitCollectio
     xp2::unimplemented(0x2209030);
 }
 
-// XP2 pending 0x22090d0
-const char * RandomEvent_DamagedUnitCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22090d0: lea    rax,[rip+0xc36e6d]        # 2e3ff44 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa324>
-    0x22090d7: ret
-    */
-    xp2::unimplemented(0x22090d0);
+// Linux XP2 RVA 0x22090d0
+const char* RandomEvent_DamagedUnitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_DamagedUnits";
 }
 
-// XP2 pending 0x22090e0
-const char * RandomEvent_DamagedUnitCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22090e0: lea    rax,[rip+0xc36e8b]        # 2e3ff72 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa352>
-    0x22090e7: ret
-    */
-    xp2::unimplemented(0x22090e0);
+// Linux XP2 RVA 0x22090e0
+const char* RandomEvent_DamagedUnitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, RandomEventType, UnitType FROM RandomEvent_DamagedUnits ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

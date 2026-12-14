@@ -71,22 +71,14 @@ GameCore::Definition::EmergencyBuff * EmergencyBuffCollectionBuilder::BuildDefin
     xp2::unimplemented(0x21f6690);
 }
 
-// XP2 pending 0x21f6770
-const char * EmergencyBuffCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f6770: lea    rax,[rip+0xc43ab7]        # 2e3a22e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x460e>
-    0x21f6777: ret
-    */
-    xp2::unimplemented(0x21f6770);
+// Linux XP2 RVA 0x21f6770
+const char* EmergencyBuffCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyBuffs";
 }
 
-// XP2 pending 0x21f6780
-const char * EmergencyBuffCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f6780: lea    rax,[rip+0xc43acb]        # 2e3a252 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4632>
-    0x21f6787: ret
-    */
-    xp2::unimplemented(0x21f6780);
+// Linux XP2 RVA 0x21f6780
+const char* EmergencyBuffCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, EmergencyType, ModifierID FROM EmergencyBuffs ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -46,22 +46,14 @@ GameCore::Definition::Feature_Floodplain * Feature_FloodplainCollectionBuilder::
     xp2::unimplemented(0x21f9390);
 }
 
-// XP2 pending 0x21f9410
-const char * Feature_FloodplainCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f9410: lea    rax,[rip+0xc41a4b]        # 2e3ae62 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5242>
-    0x21f9417: ret
-    */
-    xp2::unimplemented(0x21f9410);
+// Linux XP2 RVA 0x21f9410
+const char* Feature_FloodplainCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Feature_Floodplains";
 }
 
-// XP2 pending 0x21f9420
-const char * Feature_FloodplainCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f9420: lea    rax,[rip+0xc41a64]        # 2e3ae8b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x526b>
-    0x21f9427: ret
-    */
-    xp2::unimplemented(0x21f9420);
+// Linux XP2 RVA 0x21f9420
+const char* Feature_FloodplainCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType FROM Feature_Floodplains ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -67,22 +67,15 @@ GameCore::Definition::CivilizationCitizenName * CivilizationCitizenNameCollectio
     xp2::unimplemented(0x21efcd0);
 }
 
-// XP2 pending 0x21efdb0
-const char * CivilizationCitizenNameCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21efdb0: lea    rax,[rip+0xc48398]        # 2e3814f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x252f>
-    0x21efdb7: ret
-    */
-    xp2::unimplemented(0x21efdb0);
+// Linux XP2 RVA 0x21efdb0
+const char* CivilizationCitizenNameCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CivilizationCitizenNames";
 }
 
-// XP2 pending 0x21efdc0
-const char * CivilizationCitizenNameCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21efdc0: lea    rax,[rip+0xc483b6]        # 2e3817d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x255d>
-    0x21efdc7: ret
-    */
-    xp2::unimplemented(0x21efdc0);
+// Linux XP2 RVA 0x21efdc0
+const char* CivilizationCitizenNameCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CitizenName, CivilizationType, Female, Modern FROM CivilizationCitizenNames ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

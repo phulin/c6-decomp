@@ -70,22 +70,15 @@ GameCore::Definition::DiplomaticTriggeredTransition * DiplomaticTriggeredTransit
     xp2::unimplemented(0x21f3d70);
 }
 
-// XP2 pending 0x21f3e50
-const char * DiplomaticTriggeredTransitionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f3e50: lea    rax,[rip+0xc456d4]        # 2e3952b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x390b>
-    0x21f3e57: ret
-    */
-    xp2::unimplemented(0x21f3e50);
+// Linux XP2 RVA 0x21f3e50
+const char* DiplomaticTriggeredTransitionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticTriggeredTransitions";
 }
 
-// XP2 pending 0x21f3e60
-const char * DiplomaticTriggeredTransitionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f3e60: lea    rax,[rip+0xc456f8]        # 2e3955f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x393f>
-    0x21f3e67: ret
-    */
-    xp2::unimplemented(0x21f3e60);
+// Linux XP2 RVA 0x21f3e60
+const char* DiplomaticTriggeredTransitionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationLevel, OpponentCivilizationLevel, TransitionState, TriggerType FROM "
+           "DiplomaticTriggeredTransitions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

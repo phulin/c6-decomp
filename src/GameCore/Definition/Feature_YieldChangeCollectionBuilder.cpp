@@ -61,22 +61,14 @@ GameCore::Definition::Feature_YieldChange * Feature_YieldChangeCollectionBuilder
     xp2::unimplemented(0x21f9880);
 }
 
-// XP2 pending 0x21f9940
-const char * Feature_YieldChangeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f9940: lea    rax,[rip+0xc41742]        # 2e3b089 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5469>
-    0x21f9947: ret
-    */
-    xp2::unimplemented(0x21f9940);
+// Linux XP2 RVA 0x21f9940
+const char* Feature_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Feature_YieldChanges";
 }
 
-// XP2 pending 0x21f9950
-const char * Feature_YieldChangeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f9950: lea    rax,[rip+0xc4175c]        # 2e3b0b3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5493>
-    0x21f9957: ret
-    */
-    xp2::unimplemented(0x21f9950);
+// Linux XP2 RVA 0x21f9950
+const char* Feature_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, YieldChange, YieldType FROM Feature_YieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

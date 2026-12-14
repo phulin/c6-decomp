@@ -46,22 +46,14 @@ GameCore::Definition::MomentIllustrationType * MomentIllustrationTypeCollectionB
     xp2::unimplemented(0x2203340);
 }
 
-// XP2 pending 0x22033c0
-const char * MomentIllustrationTypeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22033c0: lea    rax,[rip+0xc3af0f]        # 2e3e2d6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x86b6>
-    0x22033c7: ret
-    */
-    xp2::unimplemented(0x22033c0);
+// Linux XP2 RVA 0x22033c0
+const char* MomentIllustrationTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MomentIllustrationTypes";
 }
 
-// XP2 pending 0x22033d0
-const char * MomentIllustrationTypeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22033d0: lea    rax,[rip+0xc3af2c]        # 2e3e303 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x86e3>
-    0x22033d7: ret
-    */
-    xp2::unimplemented(0x22033d0);
+// Linux XP2 RVA 0x22033d0
+const char* MomentIllustrationTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MomentIllustrationType FROM MomentIllustrationTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

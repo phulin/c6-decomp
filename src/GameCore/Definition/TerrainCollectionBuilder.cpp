@@ -147,22 +147,16 @@ GameCore::Definition::Terrain * TerrainCollectionBuilder::BuildDefinition(Databa
     xp2::unimplemented(0x2219c40);
 }
 
-// XP2 pending 0x2219e70
-const char * TerrainCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2219e70: lea    rax,[rip+0xc283be]        # 2e42235 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc615>
-    0x2219e77: ret
-    */
-    xp2::unimplemented(0x2219e70);
+// Linux XP2 RVA 0x2219e70
+const char* TerrainCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Terrains";
 }
 
-// XP2 pending 0x2219e80
-const char * TerrainCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2219e80: lea    rax,[rip+0xc283cc]        # 2e42253 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc633>
-    0x2219e87: ret
-    */
-    xp2::unimplemented(0x2219e80);
+// Linux XP2 RVA 0x2219e80
+const char* TerrainCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AntiquityPriority, Appeal, DefenseModifier, Hills, Impassable, InfluenceCost, "
+           "Mountain, MovementCost, Name, ShallowWater, SightModifier, SightThroughModifier, TerrainType, Water "
+           "FROM Terrains ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

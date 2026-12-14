@@ -158,22 +158,15 @@ GameCore::Definition::GreatWork * GreatWorkCollectionBuilder::BuildDefinition(Da
     xp2::unimplemented(0x21fd6c0);
 }
 
-// XP2 pending 0x21fd8f0
-const char * GreatWorkCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fd8f0: lea    rax,[rip+0xc3ecc4]        # 2e3c5bb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x699b>
-    0x21fd8f7: ret
-    */
-    xp2::unimplemented(0x21fd8f0);
+// Linux XP2 RVA 0x21fd8f0
+const char* GreatWorkCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorks";
 }
 
-// XP2 pending 0x21fd900
-const char * GreatWorkCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fd900: lea    rax,[rip+0xc3ecd4]        # 2e3c5db <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x69bb>
-    0x21fd907: ret
-    */
-    xp2::unimplemented(0x21fd900);
+// Linux XP2 RVA 0x21fd900
+const char* GreatWorkCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Audio, EraType, GreatPersonIndividualType, GreatWorkObjectType, GreatWorkType, Image, "
+           "Name, Quote, Tourism FROM GreatWorks ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

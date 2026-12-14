@@ -53,22 +53,14 @@ GameCore::Definition::Unit_MODE * Unit_MODECollectionBuilder::BuildDefinition(Da
     xp2::unimplemented(0x221e4d0);
 }
 
-// XP2 pending 0x221e570
-const char * Unit_MODECollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221e570: lea    rax,[rip+0xc24f50]        # 2e434c7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd8a7>
-    0x221e577: ret
-    */
-    xp2::unimplemented(0x221e570);
+// Linux XP2 RVA 0x221e570
+const char* Unit_MODECollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Units_MODE";
 }
 
-// XP2 pending 0x221e580
-const char * Unit_MODECollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221e580: lea    rax,[rip+0xc24f60]        # 2e434e7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd8c7>
-    0x221e587: ret
-    */
-    xp2::unimplemented(0x221e580);
+// Linux XP2 RVA 0x221e580
+const char* Unit_MODECollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ActionCharges, UnitType FROM Units_MODE ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

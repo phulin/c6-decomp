@@ -53,22 +53,14 @@ GameCore::Definition::AiOperationType * AiOperationTypeCollectionBuilder::BuildD
     xp2::unimplemented(0x21e8c30);
 }
 
-// XP2 pending 0x21e8cd0
-const char * AiOperationTypeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e8cd0: lea    rax,[rip+0xc4d5c5]        # 2e3629c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x67c>
-    0x21e8cd7: ret
-    */
-    xp2::unimplemented(0x21e8cd0);
+// Linux XP2 RVA 0x21e8cd0
+const char* AiOperationTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AiOperationTypes";
 }
 
-// XP2 pending 0x21e8ce0
-const char * AiOperationTypeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e8ce0: lea    rax,[rip+0xc4d5db]        # 2e362c2 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6a2>
-    0x21e8ce7: ret
-    */
-    xp2::unimplemented(0x21e8ce0);
+// Linux XP2 RVA 0x21e8ce0
+const char* AiOperationTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, OperationType, Value FROM AiOperationTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

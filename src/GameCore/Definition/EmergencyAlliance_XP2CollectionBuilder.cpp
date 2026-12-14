@@ -114,22 +114,15 @@ GameCore::Definition::EmergencyAlliance_XP2 * EmergencyAlliance_XP2CollectionBui
     xp2::unimplemented(0x21f63d0);
 }
 
-// XP2 pending 0x21f6560
-const char * EmergencyAlliance_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f6560: lea    rax,[rip+0xc43c27]        # 2e3a18e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x456e>
-    0x21f6567: ret
-    */
-    xp2::unimplemented(0x21f6560);
+// Linux XP2 RVA 0x21f6560
+const char* EmergencyAlliance_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Emergencies_XP2";
 }
 
-// XP2 pending 0x21f6570
-const char * EmergencyAlliance_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f6570: lea    rax,[rip+0xc43c3c]        # 2e3a1b3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4593>
-    0x21f6577: ret
-    */
-    xp2::unimplemented(0x21f6570);
+// Linux XP2 RVA 0x21f6570
+const char* EmergencyAlliance_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, EmergencyType, Hostile, NoCongress, NoTarget, UIBackgroundPrefix, UIType FROM "
+           "Emergencies_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

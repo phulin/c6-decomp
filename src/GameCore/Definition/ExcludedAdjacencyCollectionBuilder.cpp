@@ -53,22 +53,14 @@ GameCore::Definition::ExcludedAdjacency * ExcludedAdjacencyCollectionBuilder::Bu
     xp2::unimplemented(0x21f8330);
 }
 
-// XP2 pending 0x21f83d0
-const char * ExcludedAdjacencyCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f83d0: lea    rax,[rip+0xc42576]        # 2e3a94d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4d2d>
-    0x21f83d7: ret
-    */
-    xp2::unimplemented(0x21f83d0);
+// Linux XP2 RVA 0x21f83d0
+const char* ExcludedAdjacencyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ExcludedAdjacencies";
 }
 
-// XP2 pending 0x21f83e0
-const char * ExcludedAdjacencyCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f83e0: lea    rax,[rip+0xc4258f]        # 2e3a976 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4d56>
-    0x21f83e7: ret
-    */
-    xp2::unimplemented(0x21f83e0);
+// Linux XP2 RVA 0x21f83e0
+const char* ExcludedAdjacencyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TraitType, YieldChangeId FROM ExcludedAdjacencies ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -144,22 +144,16 @@ GameCore::Definition::GreatPersonClass * GreatPersonClassCollectionBuilder::Buil
     xp2::unimplemented(0x21fc360);
 }
 
-// XP2 pending 0x21fc570
-const char * GreatPersonClassCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fc570: lea    rax,[rip+0xc3fa52]        # 2e3bfc9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x63a9>
-    0x21fc577: ret
-    */
-    xp2::unimplemented(0x21fc570);
+// Linux XP2 RVA 0x21fc570
+const char* GreatPersonClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatPersonClasses";
 }
 
-// XP2 pending 0x21fc580
-const char * GreatPersonClassCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fc580: lea    rax,[rip+0xc3fa6a]        # 2e3bff1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x63d1>
-    0x21fc587: ret
-    */
-    xp2::unimplemented(0x21fc580);
+// Linux XP2 RVA 0x21fc580
+const char* GreatPersonClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ActionIcon, AvailableInTimeline, DistrictType, GenerateDuplicateIndividuals, "
+           "GreatPersonClassType, IconString, MaxPlayerInstances, Name, PseudoYieldType, UnitType FROM "
+           "GreatPersonClasses ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

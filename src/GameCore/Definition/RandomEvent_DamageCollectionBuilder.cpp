@@ -166,22 +166,15 @@ GameCore::Definition::RandomEvent_Damage * RandomEvent_DamageCollectionBuilder::
     xp2::unimplemented(0x2208d20);
 }
 
-// XP2 pending 0x2208f80
-const char * RandomEvent_DamageCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2208f80: lea    rax,[rip+0xc36ed5]        # 2e3fe5c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa23c>
-    0x2208f87: ret
-    */
-    xp2::unimplemented(0x2208f80);
+// Linux XP2 RVA 0x2208f80
+const char* RandomEvent_DamageCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_Damages";
 }
 
-// XP2 pending 0x2208f90
-const char * RandomEvent_DamageCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2208f90: lea    rax,[rip+0xc36eee]        # 2e3fe85 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa265>
-    0x2208f97: ret
-    */
-    xp2::unimplemented(0x2208f90);
+// Linux XP2 RVA 0x2208f90
+const char* RandomEvent_DamageCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CoastalLowlandPercentage, DamageType, ExtraRangePercentage, FalloutDuration, MaxHP, "
+           "MaxTurn, MinHP, MinTurn, Percentage, RandomEventType FROM RandomEvent_Damages ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

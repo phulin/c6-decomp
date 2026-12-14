@@ -80,22 +80,14 @@ GameCore::Definition::War * WarCollectionBuilder::BuildDefinition(Database::IDat
     xp2::unimplemented(0x221f6b0);
 }
 
-// XP2 pending 0x221f7b0
-const char * WarCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221f7b0: lea    rax,[rip+0xc24351]        # 2e43b08 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xdee8>
-    0x221f7b7: ret
-    */
-    xp2::unimplemented(0x221f7b0);
+// Linux XP2 RVA 0x221f7b0
+const char* WarCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Wars";
 }
 
-// XP2 pending 0x221f7c0
-const char * WarCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221f7c0: lea    rax,[rip+0xc2435b]        # 2e43b22 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xdf02>
-    0x221f7c7: ret
-    */
-    xp2::unimplemented(0x221f7c0);
+// Linux XP2 RVA 0x221f7c0
+const char* WarCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, Name, WarType FROM Wars ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -303,22 +303,17 @@ GameCore::Definition::Project * ProjectCollectionBuilder::BuildDefinition(Databa
     xp2::unimplemented(0x2206200);
 }
 
-// XP2 pending 0x2206640
-const char * ProjectCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2206640: lea    rax,[rip+0xc38ac6]        # 2e3f10d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x94ed>
-    0x2206647: ret
-    */
-    xp2::unimplemented(0x2206640);
+// Linux XP2 RVA 0x2206640
+const char* ProjectCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Projects";
 }
 
-// XP2 pending 0x2206650
-const char * ProjectCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2206650: lea    rax,[rip+0xc38ad4]        # 2e3f12b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x950b>
-    0x2206657: ret
-    */
-    xp2::unimplemented(0x2206650);
+// Linux XP2 RVA 0x2206650
+const char* ProjectCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdvisorType, AmenitiesWhileActive, Cost, CostProgressionModel, CostProgressionParam1, "
+           "Description, MaxPlayerInstances, Name, OuterDefenseRepair, PopupText, PrereqCivic, PrereqDistrict, "
+           "PrereqResource, PrereqTech, ProjectType, RequiredBuilding, ShortName, SpaceRace, UnlocksFromEffect, "
+           "VisualBuildingType, WMD FROM Projects ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

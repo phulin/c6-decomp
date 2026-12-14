@@ -46,22 +46,14 @@ GameCore::Definition::GovernmentBonusName * GovernmentBonusNameCollectionBuilder
     xp2::unimplemented(0x21fae90);
 }
 
-// XP2 pending 0x21faf10
-const char * GovernmentBonusNameCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21faf10: lea    rax,[rip+0xc408b4]        # 2e3b7cb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5bab>
-    0x21faf17: ret
-    */
-    xp2::unimplemented(0x21faf10);
+// Linux XP2 RVA 0x21faf10
+const char* GovernmentBonusNameCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernmentBonusNames";
 }
 
-// XP2 pending 0x21faf20
-const char * GovernmentBonusNameCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21faf20: lea    rax,[rip+0xc408ce]        # 2e3b7f5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5bd5>
-    0x21faf27: ret
-    */
-    xp2::unimplemented(0x21faf20);
+// Linux XP2 RVA 0x21faf20
+const char* GovernmentBonusNameCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GovernmentBonusType FROM GovernmentBonusNames ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

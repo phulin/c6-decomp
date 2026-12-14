@@ -72,22 +72,15 @@ GameCore::Definition::DiplomaticState * DiplomaticStateCollectionBuilder::BuildD
     xp2::unimplemented(0x21f3480);
 }
 
-// XP2 pending 0x21f3570
-const char * DiplomaticStateCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f3570: lea    rax,[rip+0xc45cea]        # 2e39261 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3641>
-    0x21f3577: ret
-    */
-    xp2::unimplemented(0x21f3570);
+// Linux XP2 RVA 0x21f3570
+const char* DiplomaticStateCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticStates";
 }
 
-// XP2 pending 0x21f3580
-const char * DiplomaticStateCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f3580: lea    rax,[rip+0xc45d00]        # 2e39287 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3667>
-    0x21f3587: ret
-    */
-    xp2::unimplemented(0x21f3580);
+// Linux XP2 RVA 0x21f3580
+const char* DiplomaticStateCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DiplomaticYieldBonus, Name, RelationshipLevel, StateType FROM DiplomaticStates ORDER "
+           "BY rowid";
 }
 
 } // namespace GameCore::Definition

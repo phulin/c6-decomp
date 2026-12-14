@@ -688,22 +688,24 @@ GameCore::Definition::Unit * UnitCollectionBuilder::BuildDefinition(Database::ID
     xp2::unimplemented(0x221b780);
 }
 
-// XP2 pending 0x221c180
-const char * UnitCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221c180: lea    rax,[rip+0xc26656]        # 2e427dd <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xcbbd>
-    0x221c187: ret
-    */
-    xp2::unimplemented(0x221c180);
+// Linux XP2 RVA 0x221c180
+const char* UnitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Units";
 }
 
-// XP2 pending 0x221c190
-const char * UnitCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221c190: lea    rax,[rip+0xc26661]        # 2e427f8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xcbd8>
-    0x221c197: ret
-    */
-    xp2::unimplemented(0x221c190);
+// Linux XP2 RVA 0x221c190
+const char* UnitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdvisorType, AirSlots, AllowBarbarians, AntiAirCombat, BaseMoves, BaseSightRange, "
+           "Bombard, BuildCharges, CanCapture, CanEarnExperience, CanRetreatWhenCaptured, CanTargetAir, "
+           "CanTrain, Combat, Cost, CostProgressionModel, CostProgressionParam1, Description, DisasterCharges, "
+           "Domain, EnabledByReligion, EvangelizeBelief, ExtractsArtifacts, Flavor, FormationClass, FoundCity, "
+           "FoundReligion, IgnoreMoves, ImmediatelyName, InitialLevel, LaunchInquisition, LeaderType, "
+           "Maintenance, MakeTradeRoute, MandatoryObsoleteCivic, MandatoryObsoleteTech, MustPurchase, Name, "
+           "NumRandomChoices, ObsoleteCivic, ObsoleteTech, ParkCharges, PopulationCost, PrereqCivic, "
+           "PrereqDistrict, PrereqPopulation, PrereqTech, PromotionClass, PseudoYieldType, PurchaseYield, Range,"
+           " RangedCombat, ReligionEvictPercent, ReligiousHealCharges, ReligiousStrength, RequiresInquisition, "
+           "SpreadCharges, Spy, Stackable, StrategicResource, TeamVisibility, TrackReligion, TraitType, "
+           "UnitType, UseMaxMeleeTrainedStrength, WMDCapable, ZoneOfControl FROM Units ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

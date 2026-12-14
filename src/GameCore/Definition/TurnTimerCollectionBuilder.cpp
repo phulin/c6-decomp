@@ -61,22 +61,14 @@ GameCore::Definition::TurnTimer * TurnTimerCollectionBuilder::BuildDefinition(Da
     xp2::unimplemented(0x221ad20);
 }
 
-// XP2 pending 0x221ade0
-const char * TurnTimerCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221ade0: lea    rax,[rip+0xc27934]        # 2e4271b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xcafb>
-    0x221ade7: ret
-    */
-    xp2::unimplemented(0x221ade0);
+// Linux XP2 RVA 0x221ade0
+const char* TurnTimerCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TurnTimers";
 }
 
-// XP2 pending 0x221adf0
-const char * TurnTimerCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221adf0: lea    rax,[rip+0xc27944]        # 2e4273b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xcb1b>
-    0x221adf7: ret
-    */
-    xp2::unimplemented(0x221adf0);
+// Linux XP2 RVA 0x221adf0
+const char* TurnTimerCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, Name, TurnTimerType FROM TurnTimers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

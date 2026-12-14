@@ -78,22 +78,15 @@ GameCore::Definition::Map_GreatPersonClass * Map_GreatPersonClassCollectionBuild
     xp2::unimplemented(0x2202460);
 }
 
-// XP2 pending 0x2202570
-const char * Map_GreatPersonClassCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2202570: lea    rax,[rip+0xc3b94e]        # 2e3dec5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x82a5>
-    0x2202577: ret
-    */
-    xp2::unimplemented(0x2202570);
+// Linux XP2 RVA 0x2202570
+const char* Map_GreatPersonClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Map_GreatPersonClasses";
 }
 
-// XP2 pending 0x2202580
-const char * Map_GreatPersonClassCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2202580: lea    rax,[rip+0xc3b96a]        # 2e3def1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x82d1>
-    0x2202587: ret
-    */
-    xp2::unimplemented(0x2202580);
+// Linux XP2 RVA 0x2202580
+const char* Map_GreatPersonClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatPersonClassType, MapSizeType, MaxWorldInstances FROM Map_GreatPersonClasses ORDER"
+           " BY rowid";
 }
 
 } // namespace GameCore::Definition

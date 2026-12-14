@@ -61,22 +61,14 @@ GameCore::Definition::Visibility * VisibilityCollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x221f010);
 }
 
-// XP2 pending 0x221f0d0
-const char * VisibilityCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221f0d0: lea    rax,[rip+0xc247b1]        # 2e43888 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xdc68>
-    0x221f0d7: ret
-    */
-    xp2::unimplemented(0x221f0d0);
+// Linux XP2 RVA 0x221f0d0
+const char* VisibilityCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Visibilities";
 }
 
-// XP2 pending 0x221f0e0
-const char * VisibilityCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221f0e0: lea    rax,[rip+0xc247c3]        # 2e438aa <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xdc8a>
-    0x221f0e7: ret
-    */
-    xp2::unimplemented(0x221f0e0);
+// Linux XP2 RVA 0x221f0e0
+const char* VisibilityCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, RevealAgendas, VisibilityType FROM Visibilities ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

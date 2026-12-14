@@ -130,22 +130,15 @@ GameCore::Definition::CityName * CityNameCollectionBuilder::BuildDefinition(Data
     xp2::unimplemented(0x21eef60);
 }
 
-// XP2 pending 0x21ef120
-const char * CityNameCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ef120: lea    rax,[rip+0xc48cca]        # 2e37df1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x21d1>
-    0x21ef127: ret
-    */
-    xp2::unimplemented(0x21ef120);
+// Linux XP2 RVA 0x21ef120
+const char* CityNameCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CityNames";
 }
 
-// XP2 pending 0x21ef130
-const char * CityNameCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ef130: lea    rax,[rip+0xc48cd9]        # 2e37e10 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x21f0>
-    0x21ef137: ret
-    */
-    xp2::unimplemented(0x21ef130);
+// Linux XP2 RVA 0x21ef130
+const char* CityNameCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CityName, CivilizationType, ContinentType, ID, LeaderType, SortIndex FROM CityNames "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

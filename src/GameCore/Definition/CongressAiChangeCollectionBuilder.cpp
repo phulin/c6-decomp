@@ -115,22 +115,15 @@ GameCore::Definition::CongressAiChange * CongressAiChangeCollectionBuilder::Buil
     xp2::unimplemented(0x21f0d10);
 }
 
-// XP2 pending 0x21f0e90
-const char * CongressAiChangeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f0e90: lea    rax,[rip+0xc47843]        # 2e386da <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2aba>
-    0x21f0e97: ret
-    */
-    xp2::unimplemented(0x21f0e90);
+// Linux XP2 RVA 0x21f0e90
+const char* CongressAiChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CongressAiChanges";
 }
 
-// XP2 pending 0x21f0ea0
-const char * CongressAiChangeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f0ea0: lea    rax,[rip+0xc4785a]        # 2e38701 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2ae1>
-    0x21f0ea7: ret
-    */
-    xp2::unimplemented(0x21f0ea0);
+// Linux XP2 RVA 0x21f0ea0
+const char* CongressAiChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DiscussionType, PseudoYieldType, ResolutionType, Value, YieldType FROM "
+           "CongressAiChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

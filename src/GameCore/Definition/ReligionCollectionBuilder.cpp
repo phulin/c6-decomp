@@ -83,22 +83,15 @@ GameCore::Definition::Religion * ReligionCollectionBuilder::BuildDefinition(Data
     xp2::unimplemented(0x220a110);
 }
 
-// XP2 pending 0x220a230
-const char * ReligionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x220a230: lea    rax,[rip+0xc3639f]        # 2e405d6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa9b6>
-    0x220a237: ret
-    */
-    xp2::unimplemented(0x220a230);
+// Linux XP2 RVA 0x220a230
+const char* ReligionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Religions";
 }
 
-// XP2 pending 0x220a240
-const char * ReligionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x220a240: lea    rax,[rip+0xc363ae]        # 2e405f5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa9d5>
-    0x220a247: ret
-    */
-    xp2::unimplemented(0x220a240);
+// Linux XP2 RVA 0x220a240
+const char* ReligionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Color, IconString, Name, Pantheon, ReligionType, RequiresCustomName FROM Religions "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

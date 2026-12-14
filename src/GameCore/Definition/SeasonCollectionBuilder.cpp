@@ -53,22 +53,14 @@ GameCore::Definition::Season * SeasonCollectionBuilder::BuildDefinition(Database
     xp2::unimplemented(0x2217690);
 }
 
-// XP2 pending 0x2217730
-const char * SeasonCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2217730: lea    rax,[rip+0xc29d4f]        # 2e41486 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb866>
-    0x2217737: ret
-    */
-    xp2::unimplemented(0x2217730);
+// Linux XP2 RVA 0x2217730
+const char* SeasonCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Seasons";
 }
 
-// XP2 pending 0x2217740
-const char * SeasonCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2217740: lea    rax,[rip+0xc29d5c]        # 2e414a3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb883>
-    0x2217747: ret
-    */
-    xp2::unimplemented(0x2217740);
+// Linux XP2 RVA 0x2217740
+const char* SeasonCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, SeasonType FROM Seasons ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

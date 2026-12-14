@@ -365,22 +365,22 @@ GameCore::Definition::DiplomaticAction * DiplomaticActionCollectionBuilder::Buil
     xp2::unimplemented(0x21f2780);
 }
 
-// XP2 pending 0x21f2cc0
-const char * DiplomaticActionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f2cc0: lea    rax,[rip+0xc46007]        # 2e38cce <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x30ae>
-    0x21f2cc7: ret
-    */
-    xp2::unimplemented(0x21f2cc0);
+// Linux XP2 RVA 0x21f2cc0
+const char* DiplomaticActionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticActions";
 }
 
-// XP2 pending 0x21f2cd0
-const char * DiplomaticActionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f2cd0: lea    rax,[rip+0xc4601e]        # 2e38cf5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x30d5>
-    0x21f2cd7: ret
-    */
-    xp2::unimplemented(0x21f2cd0);
+// Linux XP2 RVA 0x21f2cd0
+const char* DiplomaticActionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Agreement, CaptureWarmongerPercent, CivilopediaKey, Cost, DenouncementTurnsRequired, "
+           "Description, DiplomaticActionType, Duration, InitiatorObsoleteCivic, InitiatorPrereqCivic, "
+           "InitiatorPrereqTech, Name, NoCurrentDefensivePact, NoCurrentDelegation, NoCurrentDenunciation, "
+           "NoCurrentDOF, NoCurrentEmbassy, NoCurrentOpenBorders, NoCurrentResearchAgreement, "
+           "RazeWarmongerPercent, RequiresAdjacentEmpires, RequiresAlliance, RequiresArchaeologyIntrusion, "
+           "RequiresCapitalPath, RequiresConvertedCity, RequiresEspionageIntrusion, RequiresLeadXEras, "
+           "RequiresOccupiedCity, RequiresOccupiedFriendlyCity, RequiresTeamMembership, "
+           "RequiresWarOnAlliedCityState, TargetPrereqCivic, TargetPrereqTech, UIGroup, WarmongerPercent FROM "
+           "DiplomaticActions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

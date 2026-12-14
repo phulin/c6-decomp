@@ -62,22 +62,15 @@ GameCore::Definition::DiplomaticStartState * DiplomaticStartStateCollectionBuild
     xp2::unimplemented(0x21f3310);
 }
 
-// XP2 pending 0x21f33d0
-const char * DiplomaticStartStateCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f33d0: lea    rax,[rip+0xc45df1]        # 2e391c8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x35a8>
-    0x21f33d7: ret
-    */
-    xp2::unimplemented(0x21f33d0);
+// Linux XP2 RVA 0x21f33d0
+const char* DiplomaticStartStateCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticStartStates";
 }
 
-// XP2 pending 0x21f33e0
-const char * DiplomaticStartStateCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f33e0: lea    rax,[rip+0xc45e0c]        # 2e391f3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x35d3>
-    0x21f33e7: ret
-    */
-    xp2::unimplemented(0x21f33e0);
+// Linux XP2 RVA 0x21f33e0
+const char* DiplomaticStartStateCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DiplomaticStateType, OpponentCivLevel, PlayerCivLevel FROM DiplomaticStartStates ORDER"
+           " BY rowid";
 }
 
 } // namespace GameCore::Definition

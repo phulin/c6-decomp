@@ -54,22 +54,14 @@ GameCore::Definition::StartingBoostedCivic * StartingBoostedCivicCollectionBuild
     xp2::unimplemented(0x2218580);
 }
 
-// XP2 pending 0x2218620
-const char * StartingBoostedCivicCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2218620: lea    rax,[rip+0xc294ba]        # 2e41ae1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbec1>
-    0x2218627: ret
-    */
-    xp2::unimplemented(0x2218620);
+// Linux XP2 RVA 0x2218620
+const char* StartingBoostedCivicCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingBoostedCivics";
 }
 
-// XP2 pending 0x2218630
-const char * StartingBoostedCivicCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2218630: lea    rax,[rip+0xc294d5]        # 2e41b0c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbeec>
-    0x2218637: ret
-    */
-    xp2::unimplemented(0x2218630);
+// Linux XP2 RVA 0x2218630
+const char* StartingBoostedCivicCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Civic, Era FROM StartingBoostedCivics ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -107,22 +107,15 @@ GameCore::Definition::Resource_Consumption * Resource_ConsumptionCollectionBuild
     xp2::unimplemented(0x2215b20);
 }
 
-// XP2 pending 0x2215c90
-const char * Resource_ConsumptionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2215c90: lea    rax,[rip+0xc2adfa]        # 2e40a91 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xae71>
-    0x2215c97: ret
-    */
-    xp2::unimplemented(0x2215c90);
+// Linux XP2 RVA 0x2215c90
+const char* Resource_ConsumptionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_Consumption";
 }
 
-// XP2 pending 0x2215ca0
-const char * Resource_ConsumptionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2215ca0: lea    rax,[rip+0xc2ae14]        # 2e40abb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xae9b>
-    0x2215ca7: ret
-    */
-    xp2::unimplemented(0x2215ca0);
+// Linux XP2 RVA 0x2215ca0
+const char* Resource_ConsumptionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Accumulate, BaseExtractionRate, CO2perkWh, ImprovedExtractionRate, ObsoleteTech, "
+           "PowerProvided, ResourceType, StockpileCap FROM Resource_Consumption ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -53,22 +53,14 @@ GameCore::Definition::Governor_XP2 * Governor_XP2CollectionBuilder::BuildDefinit
     xp2::unimplemented(0x21fc140);
 }
 
-// XP2 pending 0x21fc1e0
-const char * Governor_XP2CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fc1e0: lea    rax,[rip+0xc3fd73]        # 2e3bf5a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x633a>
-    0x21fc1e7: ret
-    */
-    xp2::unimplemented(0x21fc1e0);
+// Linux XP2 RVA 0x21fc1e0
+const char* Governor_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Governors_XP2";
 }
 
-// XP2 pending 0x21fc1f0
-const char * Governor_XP2CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fc1f0: lea    rax,[rip+0xc3fd86]        # 2e3bf7d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x635d>
-    0x21fc1f7: ret
-    */
-    xp2::unimplemented(0x21fc1f0);
+// Linux XP2 RVA 0x21fc1f0
+const char* Governor_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AssignToMajor, GovernorType FROM Governors_XP2 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

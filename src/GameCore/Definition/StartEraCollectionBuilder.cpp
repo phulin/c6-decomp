@@ -191,22 +191,19 @@ GameCore::Definition::StartEra * StartEraCollectionBuilder::BuildDefinition(Data
     xp2::unimplemented(0x2218100);
 }
 
-// XP2 pending 0x22183c0
-const char * StartEraCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22183c0: lea    rax,[rip+0xc294c1]        # 2e41888 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbc68>
-    0x22183c7: ret
-    */
-    xp2::unimplemented(0x22183c0);
+// Linux XP2 RVA 0x22183c0
+const char* StartEraCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartEras";
 }
 
-// XP2 pending 0x22183d0
-const char * StartEraCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22183d0: lea    rax,[rip+0xc294d0]        # 2e418a7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbc87>
-    0x22183d7: ret
-    */
-    xp2::unimplemented(0x22183d0);
+// Linux XP2 RVA 0x22183d0
+const char* StartEraCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictProductionRate, EraType, Faith, FirstTurnCivicChange, Gold, GrowthRate, "
+           "IgnoreGoodyHutTurn, ObsoleteReligion, ProductionRate, StartingAmenitiesCapital, "
+           "StartingAmenitiesOtherCities, StartingHousingCapital, StartingHousingOtherCities, "
+           "StartingMeleeStrengthMajor, StartingMeleeStrengthMinor, StartingPopulationCapital, "
+           "StartingPopulationOtherCities, StartingRangedStrengthMajor, StartingRangedStrengthMinor, Tiles, Year"
+           " FROM StartEras ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

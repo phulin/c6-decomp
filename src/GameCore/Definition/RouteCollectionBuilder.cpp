@@ -115,22 +115,16 @@ GameCore::Definition::Route * RouteCollectionBuilder::BuildDefinition(Database::
     xp2::unimplemented(0x2216920);
 }
 
-// XP2 pending 0x2216ac0
-const char * RouteCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2216ac0: lea    rax,[rip+0xc2a491]        # 2e40f58 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb338>
-    0x2216ac7: ret
-    */
-    xp2::unimplemented(0x2216ac0);
+// Linux XP2 RVA 0x2216ac0
+const char* RouteCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Routes";
 }
 
-// XP2 pending 0x2216ad0
-const char * RouteCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2216ad0: lea    rax,[rip+0xc2a49d]        # 2e40f74 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb354>
-    0x2216ad7: ret
-    */
-    xp2::unimplemented(0x2216ad0);
+// Linux XP2 RVA 0x2216ad0
+const char* RouteCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, MovementCost, Name, PlacementRequiresOwnedTile, "
+           "PlacementRequiresRoutePresent, PlacementValue, PrereqEra, RouteType, SupportsBridges FROM Routes "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

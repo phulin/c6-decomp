@@ -110,22 +110,15 @@ GameCore::Definition::RandomEvent_Yield * RandomEvent_YieldCollectionBuilder::Bu
     xp2::unimplemented(0x2209d40);
 }
 
-// XP2 pending 0x2209ed0
-const char * RandomEvent_YieldCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2209ed0: lea    rax,[rip+0xc365a7]        # 2e4047e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa85e>
-    0x2209ed7: ret
-    */
-    xp2::unimplemented(0x2209ed0);
+// Linux XP2 RVA 0x2209ed0
+const char* RandomEvent_YieldCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_Yields";
 }
 
-// XP2 pending 0x2209ee0
-const char * RandomEvent_YieldCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2209ee0: lea    rax,[rip+0xc365bf]        # 2e404a6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xa886>
-    0x2209ee7: ret
-    */
-    xp2::unimplemented(0x2209ee0);
+// Linux XP2 RVA 0x2209ee0
+const char* RandomEvent_YieldCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Amount, FeatureType, Percentage, RandomEventType, ReplaceFeature, Turn, YieldType FROM"
+           " RandomEvent_Yields ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

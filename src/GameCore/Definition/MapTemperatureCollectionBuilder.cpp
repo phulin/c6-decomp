@@ -112,22 +112,15 @@ GameCore::Definition::MapTemperature * MapTemperatureCollectionBuilder::BuildDef
     xp2::unimplemented(0x2202270);
 }
 
-// XP2 pending 0x2202400
-const char * MapTemperatureCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2202400: lea    rax,[rip+0xc3ba1e]        # 2e3de25 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8205>
-    0x2202407: ret
-    */
-    xp2::unimplemented(0x2202400);
+// Linux XP2 RVA 0x2202400
+const char* MapTemperatureCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MapTemperatures";
 }
 
-// XP2 pending 0x2202410
-const char * MapTemperatureCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2202410: lea    rax,[rip+0xc3ba33]        # 2e3de4a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x822a>
-    0x2202417: ret
-    */
-    xp2::unimplemented(0x2202410);
+// Linux XP2 RVA 0x2202410
+const char* MapTemperatureCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AverageStartingTemperature, Description, MapTemperatureType, Name, Scale FROM "
+           "MapTemperatures ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

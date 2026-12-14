@@ -61,22 +61,14 @@ GameCore::Definition::StartBiasResource * StartBiasResourceCollectionBuilder::Bu
     xp2::unimplemented(0x2217da0);
 }
 
-// XP2 pending 0x2217e60
-const char * StartBiasResourceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2217e60: lea    rax,[rip+0xc298b2]        # 2e41719 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbaf9>
-    0x2217e67: ret
-    */
-    xp2::unimplemented(0x2217e60);
+// Linux XP2 RVA 0x2217e60
+const char* StartBiasResourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartBiasResources";
 }
 
-// XP2 pending 0x2217e70
-const char * StartBiasResourceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2217e70: lea    rax,[rip+0xc298ca]        # 2e41741 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xbb21>
-    0x2217e77: ret
-    */
-    xp2::unimplemented(0x2217e70);
+// Linux XP2 RVA 0x2217e70
+const char* StartBiasResourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, ResourceType, Tier FROM StartBiasResources ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

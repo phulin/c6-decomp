@@ -61,22 +61,15 @@ GameCore::Definition::Building_GreatPersonPoint * Building_GreatPersonPointColle
     xp2::unimplemented(0x21edd30);
 }
 
-// XP2 pending 0x21eddf0
-const char * Building_GreatPersonPointCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21eddf0: lea    rax,[rip+0xc49886]        # 2e3767d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1a5d>
-    0x21eddf7: ret
-    */
-    xp2::unimplemented(0x21eddf0);
+// Linux XP2 RVA 0x21eddf0
+const char* Building_GreatPersonPointCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_GreatPersonPoints";
 }
 
-// XP2 pending 0x21ede00
-const char * Building_GreatPersonPointCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ede00: lea    rax,[rip+0xc498a6]        # 2e376ad <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1a8d>
-    0x21ede07: ret
-    */
-    xp2::unimplemented(0x21ede00);
+// Linux XP2 RVA 0x21ede00
+const char* Building_GreatPersonPointCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, GreatPersonClassType, PointsPerTurn FROM Building_GreatPersonPoints "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

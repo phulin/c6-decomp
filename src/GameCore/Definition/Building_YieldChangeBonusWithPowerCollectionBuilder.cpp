@@ -61,22 +61,15 @@ GameCore::Definition::Building_YieldChangeBonusWithPower * Building_YieldChangeB
     xp2::unimplemented(0x21ee800);
 }
 
-// XP2 pending 0x21ee8c0
-const char * Building_YieldChangeBonusWithPowerCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ee8c0: lea    rax,[rip+0xc492a8]        # 2e37b6f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1f4f>
-    0x21ee8c7: ret
-    */
-    xp2::unimplemented(0x21ee8c0);
+// Linux XP2 RVA 0x21ee8c0
+const char* Building_YieldChangeBonusWithPowerCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_YieldChangesBonusWithPower";
 }
 
-// XP2 pending 0x21ee8d0
-const char * Building_YieldChangeBonusWithPowerCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ee8d0: lea    rax,[rip+0xc492d1]        # 2e37ba8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1f88>
-    0x21ee8d7: ret
-    */
-    xp2::unimplemented(0x21ee8d0);
+// Linux XP2 RVA 0x21ee8d0
+const char* Building_YieldChangeBonusWithPowerCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, YieldChange, YieldType FROM Building_YieldChangesBonusWithPower ORDER BY"
+           " rowid";
 }
 
 } // namespace GameCore::Definition

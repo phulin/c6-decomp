@@ -201,22 +201,17 @@ GameCore::Definition::ScoringLineItem * ScoringLineItemCollectionBuilder::BuildD
     xp2::unimplemented(0x2217320);
 }
 
-// XP2 pending 0x2217610
-const char * ScoringLineItemCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2217610: lea    rax,[rip+0xc29d0b]        # 2e41322 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb702>
-    0x2217617: ret
-    */
-    xp2::unimplemented(0x2217610);
+// Linux XP2 RVA 0x2217610
+const char* ScoringLineItemCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ScoringLineItems";
 }
 
-// XP2 pending 0x2217620
-const char * ScoringLineItemCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2217620: lea    rax,[rip+0xc29d21]        # 2e41348 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb728>
-    0x2217627: ret
-    */
-    xp2::unimplemented(0x2217620);
+// Linux XP2 RVA 0x2217620
+const char* ScoringLineItemCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Buildings, Category, Cities, Civics, Converted, Districts, EraScore, GoldPerTurn, "
+           "GreatPeople, LineItemType, Multiplier, Name, Pillage, Population, Religion, ScaleByCost, "
+           "ScoringScenario1, ScoringScenario2, ScoringScenario3, Techs, TieBreakerPriority, Trade, Wonders FROM"
+           " ScoringLineItems ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

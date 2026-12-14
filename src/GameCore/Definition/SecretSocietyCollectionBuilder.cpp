@@ -137,22 +137,16 @@ GameCore::Definition::SecretSociety * SecretSocietyCollectionBuilder::BuildDefin
     xp2::unimplemented(0x22178b0);
 }
 
-// XP2 pending 0x2217aa0
-const char * SecretSocietyCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2217aa0: lea    rax,[rip+0xc29a3e]        # 2e414e5 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb8c5>
-    0x2217aa7: ret
-    */
-    xp2::unimplemented(0x2217aa0);
+// Linux XP2 RVA 0x2217aa0
+const char* SecretSocietyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from SecretSocieties";
 }
 
-// XP2 pending 0x2217ab0
-const char * SecretSocietyCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2217ab0: lea    rax,[rip+0xc29a53]        # 2e4150a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb8ea>
-    0x2217ab7: ret
-    */
-    xp2::unimplemented(0x2217ab0);
+// Linux XP2 RVA 0x2217ab0
+const char* SecretSocietyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, DiscoverAtBarbarianCampBaseChance, DiscoverAtCityStateBaseChance, "
+           "DiscoverAtGoodyHutBaseChance, DiscoverAtNaturalWonderBaseChance, DiscoveryText, GovernorType, "
+           "IconString, MembershipText, Name, SecretSocietyType, SmallIcon FROM SecretSocieties ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

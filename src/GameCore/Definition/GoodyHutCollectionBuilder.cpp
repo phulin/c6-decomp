@@ -70,22 +70,14 @@ GameCore::Definition::GoodyHut * GoodyHutCollectionBuilder::BuildDefinition(Data
     xp2::unimplemented(0x21fa140);
 }
 
-// XP2 pending 0x21fa220
-const char * GoodyHutCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fa220: lea    rax,[rip+0xc411c6]        # 2e3b3ed <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x57cd>
-    0x21fa227: ret
-    */
-    xp2::unimplemented(0x21fa220);
+// Linux XP2 RVA 0x21fa220
+const char* GoodyHutCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GoodyHuts";
 }
 
-// XP2 pending 0x21fa230
-const char * GoodyHutCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fa230: lea    rax,[rip+0xc411d5]        # 2e3b40c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x57ec>
-    0x21fa237: ret
-    */
-    xp2::unimplemented(0x21fa230);
+// Linux XP2 RVA 0x21fa230
+const char* GoodyHutCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GoodyHutType, ImprovementType, ShowMoment, Weight FROM GoodyHuts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

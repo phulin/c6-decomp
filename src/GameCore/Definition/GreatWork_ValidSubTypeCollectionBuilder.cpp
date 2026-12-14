@@ -54,22 +54,14 @@ GameCore::Definition::GreatWork_ValidSubType * GreatWork_ValidSubTypeCollectionB
     xp2::unimplemented(0x21fe1a0);
 }
 
-// XP2 pending 0x21fe240
-const char * GreatWork_ValidSubTypeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fe240: lea    rax,[rip+0xc3e6c2]        # 2e3c909 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6ce9>
-    0x21fe247: ret
-    */
-    xp2::unimplemented(0x21fe240);
+// Linux XP2 RVA 0x21fe240
+const char* GreatWork_ValidSubTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWork_ValidSubTypes";
 }
 
-// XP2 pending 0x21fe250
-const char * GreatWork_ValidSubTypeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fe250: lea    rax,[rip+0xc3e6df]        # 2e3c936 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6d16>
-    0x21fe257: ret
-    */
-    xp2::unimplemented(0x21fe250);
+// Linux XP2 RVA 0x21fe250
+const char* GreatWork_ValidSubTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkObjectType, GreatWorkSlotType FROM GreatWork_ValidSubTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

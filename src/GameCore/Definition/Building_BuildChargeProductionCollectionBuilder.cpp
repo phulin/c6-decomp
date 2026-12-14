@@ -60,22 +60,15 @@ GameCore::Definition::Building_BuildChargeProduction * Building_BuildChargeProdu
     xp2::unimplemented(0x21edaa0);
 }
 
-// XP2 pending 0x21edb60
-const char * Building_BuildChargeProductionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21edb60: lea    rax,[rip+0xc499d6]        # 2e3753d <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x191d>
-    0x21edb67: ret
-    */
-    xp2::unimplemented(0x21edb60);
+// Linux XP2 RVA 0x21edb60
+const char* Building_BuildChargeProductionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_BuildChargeProductions";
 }
 
-// XP2 pending 0x21edb70
-const char * Building_BuildChargeProductionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21edb70: lea    rax,[rip+0xc499fb]        # 2e37572 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1952>
-    0x21edb77: ret
-    */
-    xp2::unimplemented(0x21edb70);
+// Linux XP2 RVA 0x21edb70
+const char* Building_BuildChargeProductionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, PercentProductionPerCharge, UnitType FROM "
+           "Building_BuildChargeProductions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

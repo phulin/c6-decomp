@@ -61,22 +61,14 @@ GameCore::Definition::Route_ResourceCost * Route_ResourceCostCollectionBuilder::
     xp2::unimplemented(0x2216b20);
 }
 
-// XP2 pending 0x2216be0
-const char * Route_ResourceCostCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2216be0: lea    rax,[rip+0xc2a448]        # 2e4102f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb40f>
-    0x2216be7: ret
-    */
-    xp2::unimplemented(0x2216be0);
+// Linux XP2 RVA 0x2216be0
+const char* Route_ResourceCostCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Route_ResourceCosts";
 }
 
-// XP2 pending 0x2216bf0
-const char * Route_ResourceCostCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2216bf0: lea    rax,[rip+0xc2a461]        # 2e41058 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb438>
-    0x2216bf7: ret
-    */
-    xp2::unimplemented(0x2216bf0);
+// Linux XP2 RVA 0x2216bf0
+const char* Route_ResourceCostCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildWithUnitCost, ResourceType, RouteType FROM Route_ResourceCosts ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

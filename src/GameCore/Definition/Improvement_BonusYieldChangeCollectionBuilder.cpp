@@ -103,22 +103,15 @@ GameCore::Definition::Improvement_BonusYieldChange * Improvement_BonusYieldChang
     xp2::unimplemented(0x21ffe70);
 }
 
-// XP2 pending 0x21fffd0
-const char * Improvement_BonusYieldChangeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fffd0: lea    rax,[rip+0xc3d157]        # 2e3d12e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x750e>
-    0x21fffd7: ret
-    */
-    xp2::unimplemented(0x21fffd0);
+// Linux XP2 RVA 0x21fffd0
+const char* Improvement_BonusYieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_BonusYieldChanges";
 }
 
-// XP2 pending 0x21fffe0
-const char * Improvement_BonusYieldChangeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fffe0: lea    rax,[rip+0xc3d17a]        # 2e3d161 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7541>
-    0x21fffe7: ret
-    */
-    xp2::unimplemented(0x21fffe0);
+// Linux XP2 RVA 0x21fffe0
+const char* Improvement_BonusYieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BonusYieldChange, Id, ImprovementType, PrereqCivic, PrereqTech, YieldType FROM "
+           "Improvement_BonusYieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

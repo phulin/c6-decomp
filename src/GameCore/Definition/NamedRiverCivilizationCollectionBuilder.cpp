@@ -53,22 +53,14 @@ GameCore::Definition::NamedRiverCivilization * NamedRiverCivilizationCollectionB
     xp2::unimplemented(0x2204200);
 }
 
-// XP2 pending 0x22042a0
-const char * NamedRiverCivilizationCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x22042a0: lea    rax,[rip+0xc3a651]        # 2e3e8f8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8cd8>
-    0x22042a7: ret
-    */
-    xp2::unimplemented(0x22042a0);
+// Linux XP2 RVA 0x22042a0
+const char* NamedRiverCivilizationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedRiverCivilizations";
 }
 
-// XP2 pending 0x22042b0
-const char * NamedRiverCivilizationCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x22042b0: lea    rax,[rip+0xc3a66e]        # 2e3e925 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8d05>
-    0x22042b7: ret
-    */
-    xp2::unimplemented(0x22042b0);
+// Linux XP2 RVA 0x22042b0
+const char* NamedRiverCivilizationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, NamedRiverType FROM NamedRiverCivilizations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

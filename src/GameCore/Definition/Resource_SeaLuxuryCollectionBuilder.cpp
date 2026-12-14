@@ -177,22 +177,15 @@ GameCore::Definition::Resource_SeaLuxury * Resource_SeaLuxuryCollectionBuilder::
     xp2::unimplemented(0x2215fa0);
 }
 
-// XP2 pending 0x2216230
-const char * Resource_SeaLuxuryCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2216230: lea    rax,[rip+0xc2aa58]        # 2e40c8f <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb06f>
-    0x2216237: ret
-    */
-    xp2::unimplemented(0x2216230);
+// Linux XP2 RVA 0x2216230
+const char* Resource_SeaLuxuryCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_SeaLuxuries";
 }
 
-// XP2 pending 0x2216240
-const char * Resource_SeaLuxuryCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2216240: lea    rax,[rip+0xc2aa72]        # 2e40cb9 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb099>
-    0x2216247: ret
-    */
-    xp2::unimplemented(0x2216240);
+// Linux XP2 RVA 0x2216240
+const char* Resource_SeaLuxuryCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Duel, Huge, Large, MapArgument, Small, Standard, Tiny FROM Resource_SeaLuxuries ORDER "
+           "BY rowid";
 }
 
 } // namespace GameCore::Definition

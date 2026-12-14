@@ -248,22 +248,18 @@ GameCore::Definition::EmergencyScoreSource * EmergencyScoreSourceCollectionBuild
     xp2::unimplemented(0x21f71c0);
 }
 
-// XP2 pending 0x21f7550
-const char * EmergencyScoreSourceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f7550: lea    rax,[rip+0xc42edc]        # 2e3a433 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4813>
-    0x21f7557: ret
-    */
-    xp2::unimplemented(0x21f7550);
+// Linux XP2 RVA 0x21f7550
+const char* EmergencyScoreSourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyScoreSources";
 }
 
-// XP2 pending 0x21f7560
-const char * EmergencyScoreSourceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f7560: lea    rax,[rip+0xc42ef7]        # 2e3a45e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x483e>
-    0x21f7567: ret
-    */
-    xp2::unimplemented(0x21f7560);
+// Linux XP2 RVA 0x21f7560
+const char* EmergencyScoreSourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AttackedEnemyCity, Description, EmergencyType, FromAtWar, FromBadCO2Footprint, "
+           "FromBuilding, FromCO2Footprint, FromDistrict, FromFavor, FromGold, FromGreatPerson, FromProject, "
+           "FromSacrificedUnitStrength, KilledEnemyUnit, MilitaryInEnemyTerritory, ReligionAttackedEnemy, "
+           "ReligiousInEnemyTerritory, ReligiousUnitsInEnemyTerritory, ScoreAmount, ScoreSourceType, "
+           "SpreadReligion FROM EmergencyScoreSources ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

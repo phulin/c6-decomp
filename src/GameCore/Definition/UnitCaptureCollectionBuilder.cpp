@@ -53,22 +53,14 @@ GameCore::Definition::UnitCapture * UnitCaptureCollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x221c830);
 }
 
-// XP2 pending 0x221c8d0
-const char * UnitCaptureCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221c8d0: lea    rax,[rip+0xc2651f]        # 2e42df6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd1d6>
-    0x221c8d7: ret
-    */
-    xp2::unimplemented(0x221c8d0);
+// Linux XP2 RVA 0x221c8d0
+const char* UnitCaptureCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitCaptures";
 }
 
-// XP2 pending 0x221c8e0
-const char * UnitCaptureCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221c8e0: lea    rax,[rip+0xc26531]        # 2e42e18 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xd1f8>
-    0x221c8e7: ret
-    */
-    xp2::unimplemented(0x221c8e0);
+// Linux XP2 RVA 0x221c8e0
+const char* UnitCaptureCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BecomesUnitType, CapturedUnitType FROM UnitCaptures ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

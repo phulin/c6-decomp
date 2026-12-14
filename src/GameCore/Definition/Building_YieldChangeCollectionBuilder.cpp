@@ -61,22 +61,14 @@ GameCore::Definition::Building_YieldChange * Building_YieldChangeCollectionBuild
     xp2::unimplemented(0x21ee6b0);
 }
 
-// XP2 pending 0x21ee770
-const char * Building_YieldChangeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ee770: lea    rax,[rip+0xc49370]        # 2e37ae7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1ec7>
-    0x21ee777: ret
-    */
-    xp2::unimplemented(0x21ee770);
+// Linux XP2 RVA 0x21ee770
+const char* Building_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_YieldChanges";
 }
 
-// XP2 pending 0x21ee780
-const char * Building_YieldChangeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ee780: lea    rax,[rip+0xc4938b]        # 2e37b12 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x1ef2>
-    0x21ee787: ret
-    */
-    xp2::unimplemented(0x21ee780);
+// Linux XP2 RVA 0x21ee780
+const char* Building_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, YieldChange, YieldType FROM Building_YieldChanges ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

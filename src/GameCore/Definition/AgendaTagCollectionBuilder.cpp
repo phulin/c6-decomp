@@ -47,22 +47,14 @@ GameCore::Definition::AgendaTag * AgendaTagCollectionBuilder::BuildDefinition(Da
     xp2::unimplemented(0x21e8360);
 }
 
-// XP2 pending 0x21e83e0
-const char * AgendaTagCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e83e0: lea    rax,[rip+0xc4dc1a]        # 2e36001 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x3e1>
-    0x21e83e7: ret
-    */
-    xp2::unimplemented(0x21e83e0);
+// Linux XP2 RVA 0x21e83e0
+const char* AgendaTagCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AgendaTags";
 }
 
-// XP2 pending 0x21e83f0
-const char * AgendaTagCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e83f0: lea    rax,[rip+0xc4dc2a]        # 2e36021 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x401>
-    0x21e83f7: ret
-    */
-    xp2::unimplemented(0x21e83f0);
+// Linux XP2 RVA 0x21e83f0
+const char* AgendaTagCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaTagType FROM AgendaTags ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

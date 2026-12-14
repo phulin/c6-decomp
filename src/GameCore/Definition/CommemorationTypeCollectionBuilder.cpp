@@ -152,22 +152,16 @@ GameCore::Definition::CommemorationType * CommemorationTypeCollectionBuilder::Bu
     xp2::unimplemented(0x21f0810);
 }
 
-// XP2 pending 0x21f0a30
-const char * CommemorationTypeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f0a30: lea    rax,[rip+0xc47b33]        # 2e3856a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x294a>
-    0x21f0a37: ret
-    */
-    xp2::unimplemented(0x21f0a30);
+// Linux XP2 RVA 0x21f0a30
+const char* CommemorationTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CommemorationTypes";
 }
 
-// XP2 pending 0x21f0a40
-const char * CommemorationTypeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f0a40: lea    rax,[rip+0xc47b4b]        # 2e38592 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x2972>
-    0x21f0a47: ret
-    */
-    xp2::unimplemented(0x21f0a40);
+// Linux XP2 RVA 0x21f0a40
+const char* CommemorationTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CategoryDescription, CommemorationType, DarkAgeBonusDescription, "
+           "GoldenAgeBonusDescription, MaximumGameEra, MinimumGameEra, NormalAgeBonusDescription FROM "
+           "CommemorationTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -113,22 +113,15 @@ GameCore::Definition::BarbarianTribe_MapCondition * BarbarianTribe_MapConditionC
     xp2::unimplemented(0x21ea950);
 }
 
-// XP2 pending 0x21eaad0
-const char * BarbarianTribe_MapConditionCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21eaad0: lea    rax,[rip+0xc4bf31]        # 2e36a08 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xde8>
-    0x21eaad7: ret
-    */
-    xp2::unimplemented(0x21eaad0);
+// Linux XP2 RVA 0x21eaad0
+const char* BarbarianTribe_MapConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribe_MapConditions";
 }
 
-// XP2 pending 0x21eaae0
-const char * BarbarianTribe_MapConditionCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21eaae0: lea    rax,[rip+0xc4bf53]        # 2e36a3a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xe1a>
-    0x21eaae7: ret
-    */
-    xp2::unimplemented(0x21eaae0);
+// Linux XP2 RVA 0x21eaae0
+const char* BarbarianTribe_MapConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, Invert, MapConditionSetType, Range, ResourceType, TerrainType FROM "
+           "BarbarianTribe_MapConditions ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

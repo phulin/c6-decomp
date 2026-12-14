@@ -60,22 +60,15 @@ GameCore::Definition::GameSpeed_Duration * GameSpeed_DurationCollectionBuilder::
     xp2::unimplemented(0x21f9d40);
 }
 
-// XP2 pending 0x21f9e00
-const char * GameSpeed_DurationCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f9e00: lea    rax,[rip+0xc41417]        # 2e3b21e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x55fe>
-    0x21f9e07: ret
-    */
-    xp2::unimplemented(0x21f9e00);
+// Linux XP2 RVA 0x21f9e00
+const char* GameSpeed_DurationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GameSpeed_Durations";
 }
 
-// XP2 pending 0x21f9e10
-const char * GameSpeed_DurationCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f9e10: lea    rax,[rip+0xc41430]        # 2e3b247 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x5627>
-    0x21f9e17: ret
-    */
-    xp2::unimplemented(0x21f9e10);
+// Linux XP2 RVA 0x21f9e10
+const char* GameSpeed_DurationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GameSpeedScalingType, NumberOfTurnsOnStandard, NumberOfTurnsScaled FROM "
+           "GameSpeed_Durations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

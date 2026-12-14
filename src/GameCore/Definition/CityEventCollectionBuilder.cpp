@@ -46,22 +46,14 @@ GameCore::Definition::CityEvent * CityEventCollectionBuilder::BuildDefinition(Da
     xp2::unimplemented(0x21eed80);
 }
 
-// XP2 pending 0x21eee00
-const char * CityEventCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21eee00: lea    rax,[rip+0xc48f93]        # 2e37d9a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x217a>
-    0x21eee07: ret
-    */
-    xp2::unimplemented(0x21eee00);
+// Linux XP2 RVA 0x21eee00
+const char* CityEventCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CityEvents";
 }
 
-// XP2 pending 0x21eee10
-const char * CityEventCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21eee10: lea    rax,[rip+0xc48fa3]        # 2e37dba <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x219a>
-    0x21eee17: ret
-    */
-    xp2::unimplemented(0x21eee10);
+// Linux XP2 RVA 0x21eee10
+const char* CityEventCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, EventType FROM CityEvents ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

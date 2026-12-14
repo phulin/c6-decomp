@@ -80,22 +80,14 @@ GameCore::Definition::Project_MODE * Project_MODECollectionBuilder::BuildDefinit
     xp2::unimplemented(0x2206ca0);
 }
 
-// XP2 pending 0x2206da0
-const char * Project_MODECollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2206da0: lea    rax,[rip+0xc386b9]        # 2e3f460 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9840>
-    0x2206da7: ret
-    */
-    xp2::unimplemented(0x2206da0);
+// Linux XP2 RVA 0x2206da0
+const char* Project_MODECollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Projects_MODE";
 }
 
-// XP2 pending 0x2206db0
-const char * Project_MODECollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2206db0: lea    rax,[rip+0xc386cc]        # 2e3f483 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9863>
-    0x2206db7: ret
-    */
-    xp2::unimplemented(0x2206db0);
+// Linux XP2 RVA 0x2206db0
+const char* Project_MODECollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PrereqImprovement, ProjectType, ResourceType FROM Projects_MODE ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

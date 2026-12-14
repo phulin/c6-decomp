@@ -107,22 +107,16 @@ GameCore::Definition::AiBuildSpecialization * AiBuildSpecializationCollectionBui
     xp2::unimplemented(0x21e85b0);
 }
 
-// XP2 pending 0x21e8730
-const char * AiBuildSpecializationCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e8730: lea    rax,[rip+0xc4d98c]        # 2e360c3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4a3>
-    0x21e8737: ret
-    */
-    xp2::unimplemented(0x21e8730);
+// Linux XP2 RVA 0x21e8730
+const char* AiBuildSpecializationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AiBuildSpecializations";
 }
 
-// XP2 pending 0x21e8740
-const char * AiBuildSpecializationCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e8740: lea    rax,[rip+0xc4d9a8]        # 2e360ef <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x4cf>
-    0x21e8747: ret
-    */
-    xp2::unimplemented(0x21e8740);
+// Linux XP2 RVA 0x21e8740
+const char* AiBuildSpecializationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingYield, IncludeDefense, IncludeMilitaryUnits, IncludePopulation, "
+           "IncludeTradeUnits, PrioritizationYield, PriorityOffset, SpecializationType FROM "
+           "AiBuildSpecializations ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

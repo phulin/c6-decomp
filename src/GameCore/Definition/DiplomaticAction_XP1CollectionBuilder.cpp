@@ -102,22 +102,16 @@ GameCore::Definition::DiplomaticAction_XP1 * DiplomaticAction_XP1CollectionBuild
     xp2::unimplemented(0x21f2e40);
 }
 
-// XP2 pending 0x21f2fa0
-const char * DiplomaticAction_XP1CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f2fa0: lea    rax,[rip+0xc46046]        # 2e38fed <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x33cd>
-    0x21f2fa7: ret
-    */
-    xp2::unimplemented(0x21f2fa0);
+// Linux XP2 RVA 0x21f2fa0
+const char* DiplomaticAction_XP1CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticActions_XP1";
 }
 
-// XP2 pending 0x21f2fb0
-const char * DiplomaticAction_XP1CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f2fb0: lea    rax,[rip+0xc46061]        # 2e39018 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x33f8>
-    0x21f2fb7: ret
-    */
-    xp2::unimplemented(0x21f2fb0);
+// Linux XP2 RVA 0x21f2fb0
+const char* DiplomaticAction_XP1CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllianceType, DiplomaticActionType, RequiresAllianceSoonToEnd, RequiresBrokenPromise, "
+           "RequiresDifferentLateGovernment, RequiresGoldenAgeCommemorationType FROM DiplomaticActions_XP1 ORDER"
+           " BY rowid";
 }
 
 } // namespace GameCore::Definition

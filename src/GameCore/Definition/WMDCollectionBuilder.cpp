@@ -125,22 +125,16 @@ GameCore::Definition::WMD * WMDCollectionBuilder::BuildDefinition(Database::IDat
     xp2::unimplemented(0x221f3d0);
 }
 
-// XP2 pending 0x221f590
-const char * WMDCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x221f590: lea    rax,[rip+0xc24480]        # 2e43a17 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xddf7>
-    0x221f597: ret
-    */
-    xp2::unimplemented(0x221f590);
+// Linux XP2 RVA 0x221f590
+const char* WMDCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from WMDs";
 }
 
-// XP2 pending 0x221f5a0
-const char * WMDCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x221f5a0: lea    rax,[rip+0xc2448a]        # 2e43a31 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xde11>
-    0x221f5a7: ret
-    */
-    xp2::unimplemented(0x221f5a0);
+// Linux XP2 RVA 0x221f5a0
+const char* WMDCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AffectBuildings, AffectImprovements, AffectPopulation, AffectResources, AffectRoutes, "
+           "AffectUnits, BlastRadius, FalloutDuration, ICBMStrikeRange, Maintenance, Name, WeaponType FROM WMDs "
+           "ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

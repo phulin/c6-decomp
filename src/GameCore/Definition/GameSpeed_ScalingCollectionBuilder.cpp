@@ -70,22 +70,15 @@ GameCore::Definition::GameSpeed_Scaling * GameSpeed_ScalingCollectionBuilder::Bu
     xp2::unimplemented(0x21f9ec0);
 }
 
-// XP2 pending 0x21f9fa0
-const char * GameSpeed_ScalingCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21f9fa0: lea    rax,[rip+0xc41319]        # 2e3b2c0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x56a0>
-    0x21f9fa7: ret
-    */
-    xp2::unimplemented(0x21f9fa0);
+// Linux XP2 RVA 0x21f9fa0
+const char* GameSpeed_ScalingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GameSpeed_Scalings";
 }
 
-// XP2 pending 0x21f9fb0
-const char * GameSpeed_ScalingCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21f9fb0: lea    rax,[rip+0xc41331]        # 2e3b2e8 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x56c8>
-    0x21f9fb7: ret
-    */
-    xp2::unimplemented(0x21f9fb0);
+// Linux XP2 RVA 0x21f9fb0
+const char* GameSpeed_ScalingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DefaultCostMultiplier, GameSpeedScalingType, GameSpeedType, ScalingType FROM "
+           "GameSpeed_Scalings ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -55,22 +55,14 @@ GameCore::Definition::SettlementPreference * SettlementPreferenceCollectionBuild
     xp2::unimplemented(0x2217b40);
 }
 
-// XP2 pending 0x2217be0
-const char * SettlementPreferenceCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2217be0: lea    rax,[rip+0xc29a41]        # 2e41628 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xba08>
-    0x2217be7: ret
-    */
-    xp2::unimplemented(0x2217be0);
+// Linux XP2 RVA 0x2217be0
+const char* SettlementPreferenceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from SettlementPreferences";
 }
 
-// XP2 pending 0x2217bf0
-const char * SettlementPreferenceCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2217bf0: lea    rax,[rip+0xc29a5c]        # 2e41653 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xba33>
-    0x2217bf7: ret
-    */
-    xp2::unimplemented(0x2217bf0);
+// Linux XP2 RVA 0x2217bf0
+const char* SettlementPreferenceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PreferenceType FROM SettlementPreferences ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

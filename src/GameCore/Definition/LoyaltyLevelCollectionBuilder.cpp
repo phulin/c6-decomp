@@ -103,22 +103,15 @@ GameCore::Definition::LoyaltyLevel * LoyaltyLevelCollectionBuilder::BuildDefinit
     xp2::unimplemented(0x2201a10);
 }
 
-// XP2 pending 0x2201b70
-const char * LoyaltyLevelCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2201b70: lea    rax,[rip+0xc3bfac]        # 2e3db23 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7f03>
-    0x2201b77: ret
-    */
-    xp2::unimplemented(0x2201b70);
+// Linux XP2 RVA 0x2201b70
+const char* LoyaltyLevelCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from LoyaltyLevels";
 }
 
-// XP2 pending 0x2201b80
-const char * LoyaltyLevelCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2201b80: lea    rax,[rip+0xc3bfbf]        # 2e3db46 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x7f26>
-    0x2201b87: ret
-    */
-    xp2::unimplemented(0x2201b80);
+// Linux XP2 RVA 0x2201b80
+const char* LoyaltyLevelCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, GrowthChange, IdentityChange, LoyaltyLevelType, LoyaltyMax, LoyaltyMin, "
+           "Name, YieldChange FROM LoyaltyLevels ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

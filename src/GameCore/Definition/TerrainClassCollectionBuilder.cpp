@@ -55,22 +55,14 @@ GameCore::Definition::TerrainClass * TerrainClassCollectionBuilder::BuildDefinit
     xp2::unimplemented(0x2219f10);
 }
 
-// XP2 pending 0x2219fc0
-const char * TerrainClassCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2219fc0: lea    rax,[rip+0xc28369]        # 2e42330 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc710>
-    0x2219fc7: ret
-    */
-    xp2::unimplemented(0x2219fc0);
+// Linux XP2 RVA 0x2219fc0
+const char* TerrainClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TerrainClasses";
 }
 
-// XP2 pending 0x2219fd0
-const char * TerrainClassCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2219fd0: lea    rax,[rip+0xc2837d]        # 2e42354 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc734>
-    0x2219fd7: ret
-    */
-    xp2::unimplemented(0x2219fd0);
+// Linux XP2 RVA 0x2219fd0
+const char* TerrainClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, TerrainClassType FROM TerrainClasses ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

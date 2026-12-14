@@ -63,22 +63,14 @@ GameCore::Definition::GreatWork_MODE * GreatWork_MODECollectionBuilder::BuildDef
     xp2::unimplemented(0x21fe040);
 }
 
-// XP2 pending 0x21fe100
-const char * GreatWork_MODECollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fe100: lea    rax,[rip+0xc3e78b]        # 2e3c892 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6c72>
-    0x21fe107: ret
-    */
-    xp2::unimplemented(0x21fe100);
+// Linux XP2 RVA 0x21fe100
+const char* GreatWork_MODECollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorks_MODE";
 }
 
-// XP2 pending 0x21fe110
-const char * GreatWork_MODECollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fe110: lea    rax,[rip+0xc3e7a0]        # 2e3c8b7 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6c97>
-    0x21fe117: ret
-    */
-    xp2::unimplemented(0x21fe110);
+// Linux XP2 RVA 0x21fe110
+const char* GreatWork_MODECollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkType, RequiredGovernor FROM GreatWorks_MODE ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

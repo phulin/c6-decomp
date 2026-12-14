@@ -67,22 +67,14 @@ GameCore::Definition::AllowedMove * AllowedMoveCollectionBuilder::BuildDefinitio
     xp2::unimplemented(0x21e91d0);
 }
 
-// XP2 pending 0x21e92b0
-const char * AllowedMoveCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21e92b0: lea    rax,[rip+0xc4d19c]        # 2e36453 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x833>
-    0x21e92b7: ret
-    */
-    xp2::unimplemented(0x21e92b0);
+// Linux XP2 RVA 0x21e92b0
+const char* AllowedMoveCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AllowedMoves";
 }
 
-// XP2 pending 0x21e92c0
-const char * AllowedMoveCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21e92c0: lea    rax,[rip+0xc4d1ae]        # 2e36475 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x855>
-    0x21e92c7: ret
-    */
-    xp2::unimplemented(0x21e92c0);
+// Linux XP2 RVA 0x21e92c0
+const char* AllowedMoveCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllowedMoveType, IsHomeland, IsTactical, Value FROM AllowedMoves ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

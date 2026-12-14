@@ -221,22 +221,16 @@ GameCore::Definition::BarbarianTribeName * BarbarianTribeNameCollectionBuilder::
     xp2::unimplemented(0x21ea2b0);
 }
 
-// XP2 pending 0x21ea5f0
-const char * BarbarianTribeNameCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21ea5f0: lea    rax,[rip+0xc4c283]        # 2e3687a <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc5a>
-    0x21ea5f7: ret
-    */
-    xp2::unimplemented(0x21ea5f0);
+// Linux XP2 RVA 0x21ea5f0
+const char* BarbarianTribeNameCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribeNames";
 }
 
-// XP2 pending 0x21ea600
-const char * BarbarianTribeNameCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21ea600: lea    rax,[rip+0xc4c29c]        # 2e368a3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xc83>
-    0x21ea607: ret
-    */
-    xp2::unimplemented(0x21ea600);
+// Linux XP2 RVA 0x21ea600
+const char* BarbarianTribeNameCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, NumMilitary, NumScouts, PercentRangedUnits, RaidingBehaviorTree, RaidingBoldness, "
+           "ScoutingBehaviorTree, TribeDisplayName, TribeNameType, TribeType, TurnsToWarriorSpawn FROM "
+           "BarbarianTribeNames ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

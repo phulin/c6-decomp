@@ -53,22 +53,14 @@ GameCore::Definition::Happiness_XP1 * Happiness_XP1CollectionBuilder::BuildDefin
     xp2::unimplemented(0x21fe6c0);
 }
 
-// XP2 pending 0x21fe760
-const char * Happiness_XP1CollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fe760: lea    rax,[rip+0xc3e37f]        # 2e3cae6 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6ec6>
-    0x21fe767: ret
-    */
-    xp2::unimplemented(0x21fe760);
+// Linux XP2 RVA 0x21fe760
+const char* Happiness_XP1CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Happinesses_XP1";
 }
 
-// XP2 pending 0x21fe770
-const char * Happiness_XP1CollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fe770: lea    rax,[rip+0xc3e394]        # 2e3cb0b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6eeb>
-    0x21fe777: ret
-    */
-    xp2::unimplemented(0x21fe770);
+// Linux XP2 RVA 0x21fe770
+const char* Happiness_XP1CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, HappinessType, IdentityPerTurnChange FROM Happinesses_XP1 ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

@@ -76,22 +76,15 @@ GameCore::Definition::Project_GreatPersonPoint * Project_GreatPersonPointCollect
     xp2::unimplemented(0x2206a20);
 }
 
-// XP2 pending 0x2206b20
-const char * Project_GreatPersonPointCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2206b20: lea    rax,[rip+0xc38875]        # 2e3f39c <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x977c>
-    0x2206b27: ret
-    */
-    xp2::unimplemented(0x2206b20);
+// Linux XP2 RVA 0x2206b20
+const char* Project_GreatPersonPointCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Project_GreatPersonPoints";
 }
 
-// XP2 pending 0x2206b30
-const char * Project_GreatPersonPointCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2206b30: lea    rax,[rip+0xc38894]        # 2e3f3cb <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x97ab>
-    0x2206b37: ret
-    */
-    xp2::unimplemented(0x2206b30);
+// Linux XP2 RVA 0x2206b30
+const char* Project_GreatPersonPointCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatPersonClassType, PointProgressionModel, PointProgressionParam1, Points, "
+           "ProjectType FROM Project_GreatPersonPoints ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

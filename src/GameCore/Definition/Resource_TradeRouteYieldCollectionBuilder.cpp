@@ -61,22 +61,14 @@ GameCore::Definition::Resource_TradeRouteYield * Resource_TradeRouteYieldCollect
     xp2::unimplemented(0x2216540);
 }
 
-// XP2 pending 0x2216600
-const char * Resource_TradeRouteYieldCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2216600: lea    rax,[rip+0xc2a7ba]        # 2e40dc1 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb1a1>
-    0x2216607: ret
-    */
-    xp2::unimplemented(0x2216600);
+// Linux XP2 RVA 0x2216600
+const char* Resource_TradeRouteYieldCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_TradeRouteYields";
 }
 
-// XP2 pending 0x2216610
-const char * Resource_TradeRouteYieldCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2216610: lea    rax,[rip+0xc2a7d9]        # 2e40df0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb1d0>
-    0x2216617: ret
-    */
-    xp2::unimplemented(0x2216610);
+// Linux XP2 RVA 0x2216610
+const char* Resource_TradeRouteYieldCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ResourceType, YieldChange, YieldType FROM Resource_TradeRouteYields ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

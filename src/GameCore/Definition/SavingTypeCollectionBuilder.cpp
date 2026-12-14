@@ -46,22 +46,14 @@ GameCore::Definition::SavingType * SavingTypeCollectionBuilder::BuildDefinition(
     xp2::unimplemented(0x2216f00);
 }
 
-// XP2 pending 0x2216f80
-const char * SavingTypeCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2216f80: lea    rax,[rip+0xc2a238]        # 2e411bf <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb59f>
-    0x2216f87: ret
-    */
-    xp2::unimplemented(0x2216f80);
+// Linux XP2 RVA 0x2216f80
+const char* SavingTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from SavingTypes";
 }
 
-// XP2 pending 0x2216f90
-const char * SavingTypeCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2216f90: lea    rax,[rip+0xc2a249]        # 2e411e0 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0xb5c0>
-    0x2216f97: ret
-    */
-    xp2::unimplemented(0x2216f90);
+// Linux XP2 RVA 0x2216f90
+const char* SavingTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, SavingType FROM SavingTypes ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition

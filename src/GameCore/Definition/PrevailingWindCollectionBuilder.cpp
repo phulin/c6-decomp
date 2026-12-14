@@ -67,22 +67,15 @@ GameCore::Definition::PrevailingWind * PrevailingWindCollectionBuilder::BuildDef
     xp2::unimplemented(0x2205c90);
 }
 
-// XP2 pending 0x2205d60
-const char * PrevailingWindCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x2205d60: lea    rax,[rip+0xc39317]        # 2e3f07e <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x945e>
-    0x2205d67: ret
-    */
-    xp2::unimplemented(0x2205d60);
+// Linux XP2 RVA 0x2205d60
+const char* PrevailingWindCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from PrevailingWinds";
 }
 
-// XP2 pending 0x2205d70
-const char * PrevailingWindCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x2205d70: lea    rax,[rip+0xc3932c]        # 2e3f0a3 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x9483>
-    0x2205d77: ret
-    */
-    xp2::unimplemented(0x2205d70);
+// Linux XP2 RVA 0x2205d70
+const char* PrevailingWindCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DirectionType, MaximumLatitude, MinimumLatitude, Weight FROM PrevailingWinds ORDER BY "
+           "rowid";
 }
 
 } // namespace GameCore::Definition

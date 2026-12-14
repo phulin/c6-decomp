@@ -53,22 +53,14 @@ GameCore::Definition::GreatWorkModifier * GreatWorkModifierCollectionBuilder::Bu
     xp2::unimplemented(0x21fd9a0);
 }
 
-// XP2 pending 0x21fda40
-const char * GreatWorkModifierCollectionBuilder::GetBuilderCountSql() {
-    /* XP2 assembly
-    0x21fda40: lea    rax,[rip+0xc3ec2c]        # 2e3c673 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6a53>
-    0x21fda47: ret
-    */
-    xp2::unimplemented(0x21fda40);
+// Linux XP2 RVA 0x21fda40
+const char* GreatWorkModifierCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorkModifiers";
 }
 
-// XP2 pending 0x21fda50
-const char * GreatWorkModifierCollectionBuilder::GetBuilderSql() {
-    /* XP2 assembly
-    0x21fda50: lea    rax,[rip+0xc3ec44]        # 2e3c69b <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x6a7b>
-    0x21fda57: ret
-    */
-    xp2::unimplemented(0x21fda50);
+// Linux XP2 RVA 0x21fda50
+const char* GreatWorkModifierCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkType, ModifierID FROM GreatWorkModifiers ORDER BY rowid";
 }
 
 } // namespace GameCore::Definition
