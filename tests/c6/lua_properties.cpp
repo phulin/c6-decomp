@@ -1,3 +1,11 @@
+#include "GameCore/Lua/IFreeCities.hpp"
+#include "GameCore/Lua/IGameConfiguration.hpp"
+#include "GameCore/Lua/IMapConfiguration.hpp"
+#include "GameCore/Lua/IPlayerConfiguration.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Lua/IWorldBuilderPlayerManager.hpp"
+#include "c6/initialization/start_regions.hpp"
+#include "c6/npc.hpp"
 #include "map/fixture.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Lua/ICity.hpp"
@@ -32,6 +40,171 @@ void run(lua_State* L, const char* source) {
     if (luaL_loadstring(L, source) || lua_pcall(L, 0, 0, 0))
         throw std::runtime_error(lua_tolstring(L, -1, nullptr));
     check(lua_gettop(L) == 0, "stack balance");
+}
+
+struct GameQueries : lua::IGameConfiguration {
+    using IGameConfiguration::lIsHotseat;
+    using IGameConfiguration::lIsLAN;
+};
+
+void configuration() {
+    Fixture f{6, 3};
+    f.world.Initialize();
+    auto& config = f.game.config;
+    using init::MakeHash;
+    using namespace std::string_view_literals;
+
+    check(!config.GetRuleSet() && !int(config.GetTurnTimerType()) && !config.IsLAN(),
+          "missing game values");
+    config.SetRuleSet("FIRST");
+    check(config.GetRuleSet() == "FIRST"sv, "create game child");
+    Data::TypedVariantMap root;
+    auto child = [&](const char* name) -> Data::TypedVariantMap& {
+        auto& value = root[MakeHash(name)];
+        value.type = 10;
+        value.entries = std::make_shared<Data::TypedVariantMap>();
+        return *value.entries;
+    };
+    auto& game = child("GAME_ROOT");
+    game[MakeHash("GAME_MODE")].Set(0x0138409au);
+    game[MakeHash("GAME_MAX_TURNS")].Set(120);
+    game[MakeHash("GAME_START_YEAR")].Set(-4000);
+    game[MakeHash("GAME_START_ERA")].Set(33);
+    game[MakeHash("GAME_SPEED_TYPE")].Set(0x138c84f1);
+    game[MakeHash("RULESET")].Set("RULESET_EXPANSION_2");
+    game[MakeHash("TURN_TIMER_TYPE")].Set(-1525060181);
+    game[0].Set(19);
+    auto& mapValues = child("MAP_ROOT");
+    mapValues[MakeHash("MAP_SCRIPT")].Set("Île.lua");
+    mapValues[MakeHash("IS_RANDOM_MAP_SCRIPT")].Set(true);
+    mapValues[MakeHash("IS_RANDOM_MAP_SIZE")].Set(false);
+    mapValues[9].Set(-7);
+    auto& values = child("PLAYER_0");
+    values[MakeHash("SLOT_STATUS")].Set(3);
+    values[MakeHash("CIVILIZATION_LEVEL_TYPE_NAME")].Set("LEVEL_A");
+    values[MakeHash("CIVILIZATION_LEVEL_TYPE_ID")].Set(41);
+    values[MakeHash("CIVILIZATION_TYPE_ID")].Set(31);
+    values[MakeHash("CIVILIZATION_TYPE_NAME")].Set("CIV_A");
+    values[MakeHash("CIVILIZATION_DESCRIPTION")].Set("Civilization");
+    values[MakeHash("CIVILIZATION_SHORT_DESCRIPTION")].Set("Civ");
+    values[MakeHash("LEADER_NAME")].Set("Leader");
+    values[MakeHash("LEADER_TYPE_NAME")].Set("LEADER_A");
+    values[MakeHash("LEADER_TYPE_ID")].Set(29);
+    values[MakeHash("NICK_NAME")].Set("Guest");
+    values[MakeHash("HANDICAP_TYPE_ID")].Set(10);
+    values[MakeHash("PLAYER_COLOR_TYPE")].Set(0xfffffffeu);
+    values[MakeHash("STARTING_ERA_TYPE_NAME")].Set("ERA_A");
+    child("PLAYER_1")[MakeHash("STARTING_ERA_TYPE_NAME")].Set(17);
+    config = root;
+    auto& slot = config.EditPlayers()[0];
+    slot.position = {2, 1};
+    check(&config.GetRootValues() == &config.EditRootValues() && config.IsLAN() &&
+          int(config.GetGameMode()) == 0x0138409a && config.GetRuleSet() == "RULESET_EXPANSION_2"sv &&
+          int(config.GetTurnTimerType()) == -1525060181, "loaded game options");
+    check(slot.GetStartingEraTypeName(true) == "ERA_A"sv && slot.GetStartingEraTypeName(false) == "ERA_A"sv &&
+          config.slots[1].GetStartingEraTypeName(true) == "DEFAULT"sv &&
+          config.slots[2].GetStartingEraTypeName(true) == "UNDEFINED"sv &&
+          !config.slots[2].GetStartingEraTypeName(false), "era name resolution");
+    slot.SetStartingEraTypeName("uNdEfInEd");
+    check(!slot.GetStartingEraTypeName(false) && slot.GetStartingEraTypeName(true) == "UNDEFINED"sv,
+          "remove era");
+    slot.SetStartingEraTypeName("ERA_B");
+    check(slot.GetStartingEraTypeName(true) == "ERA_B"sv, "replace era");
+    slot.SetStartingEraTypeName(nullptr);
+    check(slot.GetStartingEraTypeName(true) == "DEFAULT"sv, "empty era");
+    auto& map = config.EditMapConfiguration();
+    char path[300] = "!";
+    char16_t wide[260]{};
+    check(!map.GetMapImportFilename(path, sizeof path) && path[0] == '!' &&
+          map.GetScript(path, 4) && path == "Îl"sv && map.GetScript(wide, 260) && wide == u"Île.lua"sv &&
+          map.IsRandomMapScript() && !map.IsRandomMapSize(), "loaded path and map options");
+    map.SetMapImportFilename(u"北🌊.tmx");
+    check(map.GetMapImportFilename(path, sizeof path) && path == "北🌊.tmx"sv, "UTF-16 import");
+    const auto& starts = f.world.GetStartPositioner();
+    const auto missing = init::StartPositions::None();
+    check(missing.type == init::StartType::empty && missing.index == -1 &&
+          starts.GetStartPosInfo(-1) == missing && int(starts.GetStartPosType(-1)) == 0 &&
+          f.game.starts.positions.empty(), "absent start does not insert");
+    f.game.starts.positions[8] = init::StartPositions::PlayerInfo(3);
+    check(starts.GetStartPosInfo(8).index == 3 && int(starts.GetStartPosType(8)) == 1, "player start");
+    f.game.starts.positions[9] = {init::StartType::leader, 7};
+    f.game.starts.positions[10] = {init::StartType::civilization, 4};
+    f.game.starts.positions[11] = init::StartPositions::RandomMajor();
+    f.game.starts.positions[12] = init::StartPositions::RandomMinor();
+    GameCore::Player::UnitID id;
+    id.Set(GameCore::Player::ComponentID{-3, 7, 0xfedcba98u});
+    id.Set(id);
+    check(id.GetOwner() == -3 && id.GetID() == 0xfedcba98u && id.GetType() == 1, "unit type preserved");
+
+    FreeCity city;
+    city.index = 12;
+    city.location = {2, 1};
+    city.urban_defenses = 75;
+    check(&city.GetLocation() == &city.location, "borrowed coordinates");
+    map_turn::RiverManager rivers{f.yields};
+    lua::ScriptMapBindings host{{f.world}, rivers};
+    std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
+    auto* L = vm.get();
+    check(L, "configuration Lua state");
+    luaL_openlibs(L);
+    host.Bind(L);
+    lua::IGameConfiguration::Register(L);
+    lua::IMapConfiguration::Register(L);
+    lua::IPlayerConfiguration::Register(L);
+    lua::IMap::Register(L);
+    lua_createtable(L, 0, 2);
+    lua::IWorldBuilderPlayerManager::PushMethods(L, -2);
+    lua_setfield(L, lua::detail::globals, "starts");
+    lua::IFreeCities::Push(L, &city);
+    lua_setfield(L, lua::detail::globals, "city");
+    check(lua::IGameConfiguration::GetInstance(L, 0) == &config &&
+          lua::IMapConfiguration::GetInstance(L, 0) == &map &&
+          GameQueries::lIsLAN(L) == 1 && lua_toboolean(L, -1) &&
+          GameQueries::lIsHotseat(L) == 1 && !lua_toboolean(L, -1), "unregistered mode accessors");
+    lua_settop(L, 0);
+    lua_pushinteger(L, config.GetStartTurn());
+    lua_setfield(L, lua::detail::globals, "startTurn");
+    run(L, R"(
+        local g, m, p = GameConfiguration, MapConfiguration, PlayerConfigurations[0]
+        assert(g.GetValue(0) == 19 and g.GetValue("RULESET") == "RULESET_EXPANSION_2")
+        assert(select("#",g.GetValue(false)) == 0 and select("#",g.GetValue("")) == 0)
+        assert(g.GetStartTurn() == startTurn and g.GetStartYear() == -4000 and g.GetMaxTurns() == 120)
+        assert(g.GetGameSpeedType() == 0x138c84f1 and g.GetStartEra() == 33)
+        assert(g.IsNetworkMultiplayer() and g.IsAnyMultiplayer() and g.GetTurnTimerType() == -1525060181)
+        assert(g.IsLAN == nil and g.IsHotseat == nil)
+        assert(m.GetValue("MAP_SCRIPT") == "Île.lua" and m.GetValue("9") == -7)
+        assert(select("#",m.GetValue("MISSING")) == 0 and select("#",m.GetValue({})) == 0)
+        assert(p:GetColor() == -2 and p:GetCivilizationLevelTypeName() == "LEVEL_A")
+        assert(p:GetCivilizationTypeID() == 31 and p:GetCivilizationTypeName() == "CIV_A")
+        assert(p:GetCivilizationDescription() == "Civilization" and p:GetCivilizationShortDescription() == "Civ")
+        assert(p:GetCivilizationLevelTypeID() == 41 and p:GetHandicapTypeID() == 10)
+        assert(p:GetLeaderTypeID() == 29 and p:GetLeaderTypeName(true) == "LEADER_A" and p:GetLeaderName() == "Leader")
+        assert(p:GetSlotStatus() == 3 and p:GetNickName() == "Guest" and p:GetPlayerName() == "Guest")
+        assert(p:GetSlotName() == "Guest" and p:GetStartingPosition().x == 2 and p:GetStartingPosition().y == 1)
+        assert(PlayerConfigurations[1]:GetColor() == 0 and PlayerConfigurations[1]:GetCivilizationLevelTypeName() == nil)
+        assert(PlayerConfigurations[1]:GetLeaderTypeName(true) == "UNDEFINED")
+        assert(city:GetIndex() == 12 and city:GetX() == 2 and city:GetY() == 1 and city:GetUrbanDefenses() == 75)
+        assert(starts:GetStartPositionInfo() == nil and starts:GetStartPositionPlayer() == -1)
+        assert(starts:GetStartPositionInfo(0) == nil and starts:GetStartPositionInfo(-1,1) == nil)
+        assert(starts:GetStartPositionPlayer(2,1) == 3 and starts:GetStartPositionPlayer(9) == -1)
+        local start = starts:GetStartPositionInfo(city:GetPlot())
+        assert(start.Type == "Player" and start.Player == 3)
+        assert(starts:GetStartPositionInfo(9).Leader == 7 and starts:GetStartPositionInfo(10).Civilization == 4)
+        assert(starts:GetStartPositionInfo(11).Type == "RandomMajor")
+        assert(starts:GetStartPositionInfo(12).Type == "RandomMinor")
+        local c = city:GetLocation()
+        assert(c.x == 2 and c.y == 1 and city:GetPlot() == Map.GetPlot(2,1))
+    )");
+    config.SetRuleSet(nullptr);
+    slot.SetColor(41);
+    city.location = {-9999, -9999};
+    run(L, R"(
+        assert(select("#",GameConfiguration.GetValue("RULESET")) == 0)
+        assert(PlayerConfigurations[0]:GetColor() == 41 and select("#",city:GetPlot()) == 0)
+    )");
+    map.SetScript(u"北🌊.lua");
+    check(!config.GetRuleSet() && map.GetScript(path, sizeof path) && path == "北🌊.lua"sv &&
+          map.GetScript(wide, 260) && wide == u"北🌊.lua"sv, "live string updates");
 }
 
 void exercise() {
@@ -242,6 +415,7 @@ void exercise() {
 
 int main() {
     try {
+        configuration();
         exercise();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

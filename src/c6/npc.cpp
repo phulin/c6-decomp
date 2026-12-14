@@ -6427,40 +6427,24 @@ void FreeCity::Destruct() {
     ::xp2::unimplemented(0x29507b0);
 }
 
-// XP2 pending 0x2cb2630
-const GameCore::PlotCoord & FreeCity::GetLocation() const {
-    /* XP2 assembly
-    0x2cb2630: lea    rax,[rdi+0xc]
-    0x2cb2634: ret
-    */
-    ::xp2::unimplemented(0x2cb2630);
+// Linux XP2 RVA 0x2cb2630
+const PlotCoord& FreeCity::GetLocation() const {
+    return location;
 }
 
-// XP2 pending 0x2cb2690
+// Linux XP2 RVA 0x2cb2690
 int FreeCity::GetIndex() const {
-    /* XP2 assembly
-    0x2cb2690: mov    eax,DWORD PTR [rdi+0x8]
-    0x2cb2693: ret
-    */
-    ::xp2::unimplemented(0x2cb2690);
+    return index;
 }
 
-// XP2 pending 0x2cb26a0
+// Linux XP2 RVA 0x2cb26a0
 int FreeCity::GetX() const {
-    /* XP2 assembly
-    0x2cb26a0: mov    eax,DWORD PTR [rdi+0xc]
-    0x2cb26a3: ret
-    */
-    ::xp2::unimplemented(0x2cb26a0);
+    return location.x;
 }
 
-// XP2 pending 0x2cb26b0
+// Linux XP2 RVA 0x2cb26b0
 int FreeCity::GetY() const {
-    /* XP2 assembly
-    0x2cb26b0: mov    eax,DWORD PTR [rdi+0x10]
-    0x2cb26b3: ret
-    */
-    ::xp2::unimplemented(0x2cb26b0);
+    return location.y;
 }
 
 } // namespace c6

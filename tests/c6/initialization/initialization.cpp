@@ -3210,11 +3210,6 @@ int main(int argc, char** argv) {
 
 // XP2 test 0x28e45f0 Instance::Instance
 // XP2 test 0x28e4730 Instance::DisconnectValues
-// XP2 test 0x28e4750 Instance::GetRuleSet
-// XP2 test 0x28e4770 Instance::SetRuleSet
-// XP2 test 0x28e4850 Instance::GetTurnTimerType
-// XP2 test 0x28e4d20 Instance::IsLAN
-// XP2 test 0x28e4e60 Instance::GetGameMode
 // XP2 test 0x28e4f50 Instance::GetAvailablePlayerCount
 // XP2 test 0x28e5080 Instance::GetInUsePlayerCount
 // XP2 test 0x28e50d0 Instance::GetHumanPlayerCount
@@ -3225,14 +3220,9 @@ int main(int argc, char** argv) {
 // XP2 test 0x28e52f0 Instance::GetTeamName
 // XP2 test 0x28e5650 Instance::GetRequiredMods
 // XP2 test 0x28e57e0 Instance::GetEnabledMods
-// XP2 test 0x2c7e600 Instance::GetRootValues
 
 // XP2 test 0x28eae80 Instance::UnInitialize
-// XP2 test 0x28eb2f0 Instance::GetCivilizationLevelTypeName
 // XP2 test 0x28ebf40 Instance::GetAgendaTypeName
-// XP2 test 0x28ebf60 Instance::SetStartingEraTypeName
-// XP2 test 0x28ec020 Instance::GetColor
-// XP2 test 0x28ec0b0 Instance::GetStartingEraTypeName
 // XP2 test 0x28ec240 Instance::IsAI
 // XP2 test 0x28ec250 Instance::IsClosed
 // XP2 test 0x28ec260 Instance::IsLocked

@@ -1,6 +1,20 @@
 #include "GameCore/Lua/IWorldBuilderPlayerManager.hpp"
 
+#include "GameCore/Lua/ScriptMap.hpp"
+#include "GameCore/Lua/Utility/functions.hpp"
+
 namespace GameCore::Lua {
+namespace {
+c6::initialization::StartPosInfo startInfoAt(lua_State* L) {
+    const auto& world = ScriptMapBindings::Get(L).map.world;
+    c6::PlotCoord location;
+    int next;
+    if (lua_gettop(L) < 2 || !Utility::GetPlotLocation(L, &location, 2, 0, &next) ||
+        !world.grid.IsPlot(location))
+        return {c6::initialization::StartType::empty, -1};
+    return world.GetStartPositioner().GetStartPosInfo(world.grid.GetPlotIndex(location));
+}
+} // namespace
 
 // Linux XP2 RVA 0x2d46610
 void IWorldBuilderPlayerManager::PushMethods(lua_State* L, int t) {
@@ -1215,156 +1229,38 @@ int32_t IWorldBuilderPlayerManager::lPlayerHasCivic(lua_State * L) {
     xp2::unimplemented(0x2d47800);
 }
 
-// XP2 pending 0x2d478a0
-int32_t IWorldBuilderPlayerManager::lGetStartPositionInfo(lua_State * L) {
-    /* XP2 assembly
-    0x2d478a0: push   r15
-    0x2d478a2: push   r14
-    0x2d478a4: push   rbx
-    0x2d478a5: sub    rsp,0x10
-    0x2d478a9: mov    r15,rdi
-    0x2d478ac: call   1eef550 <GameCore::Map::GetInstance()@plt>
-    0x2d478b1: mov    rbx,rax
-    0x2d478b4: mov    rdi,rsp
-    0x2d478b7: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2d478bc: mov    rdi,r15
-    0x2d478bf: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2d478c4: cmp    eax,0x2
-    0x2d478c7: jl     2d47954
-    0x2d478cd: mov    rsi,rsp
-    0x2d478d0: lea    r8,[rsp+0xc]
-    0x2d478d5: mov    edx,0x2
-    0x2d478da: xor    ecx,ecx
-    0x2d478dc: mov    rdi,r15
-    0x2d478df: call   1eb6b70 <GameCore::Lua::IMapPlot::GetPlotLocation(lua_State*, GameCore::PlotCoord*, int, int, int*)@plt>
-    0x2d478e4: test   al,al
-    0x2d478e6: je     2d47954
-    0x2d478e8: mov    rsi,rsp
-    0x2d478eb: mov    rdi,rbx
-    0x2d478ee: call   1e95500 <GameCore::Map::IInstance::IsPlot(GameCore::PlotCoord const&) const@plt>
-    0x2d478f3: test   al,al
-    0x2d478f5: je     2d47954
-    0x2d478f7: mov    rdi,rbx
-    0x2d478fa: call   1ec1cd0 <GameCore::Map::Instance::GetStartPositioner() const@plt>
-    0x2d478ff: mov    r14,rax
-    0x2d47902: mov    rsi,rsp
-    0x2d47905: mov    rdi,rbx
-    0x2d47908: call   1ebe460 <GameCore::Map::IInstance::GetPlotIndex(GameCore::PlotCoord const&) const@plt>
-    0x2d4790d: mov    rdi,r14
-    0x2d47910: mov    esi,eax
-    0x2d47912: call   1f124a0 <GameCore::Map::StartPositioner::GetStartPosInfo(int) const@plt>
-    0x2d47917: mov    r14,rax
-    0x2d4791a: test   r14d,r14d
-    0x2d4791d: je     2d47954
-    0x2d4791f: xor    esi,esi
-    0x2d47921: mov    edx,0x2
-    0x2d47926: mov    rdi,r15
-    0x2d47929: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2d4792e: lea    eax,[r14-0x1]
-    0x2d47932: cmp    eax,0x4
-    0x2d47935: ja     2d4795c
-    0x2d47937: shr    r14,0x20
-    0x2d4793b: lea    rcx,[rip+0x24115e]        # 2f88aa0 <GameSummaryRepository_CurrentVersion+0x1430>
-    0x2d47942: movsxd rax,DWORD PTR [rcx+rax*4]
-    0x2d47946: add    rax,rcx
-    0x2d47949: jmp    rax
-    0x2d4794b: lea    rbx,[rip+0x1a82d9]        # 2eefc2b <typeinfo name for GameCore::Game::Economic::Manager+0x10b>
-    0x2d47952: jmp    2d4797b
-    0x2d47954: mov    rdi,r15
-    0x2d47957: call   1eea980 <lua_pushnil(lua_State*)@plt>
-    0x2d4795c: mov    eax,0x1
-    0x2d47961: add    rsp,0x10
-    0x2d47965: pop    rbx
-    0x2d47966: pop    r14
-    0x2d47968: pop    r15
-    0x2d4796a: ret
-    0x2d4796b: lea    rbx,[rip+0x244b77]        # 2f8c4e9 <rapidjson::internal::Pow10(int)::e+0x9d9>
-    0x2d47972: jmp    2d4797b
-    0x2d47974: lea    rbx,[rip+0x229409]        # 2f70d84 <typeinfo name for FAutoVariable<bool, GameCore::Unit::CInstance>+0x54>
-    0x2d4797b: mov    rdi,r15
-    0x2d4797e: mov    rsi,rbx
-    0x2d47981: call   1f91d40 <lua_pushstring(lua_State*, char const*)@plt>
-    0x2d47986: lea    rdx,[rip+0x219891]        # 2f6121e <Serialization::CurrentVersion+0x4e>
-    0x2d4798d: mov    esi,0xfffffffe
-    0x2d47992: mov    rdi,r15
-    0x2d47995: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d4799a: mov    rdi,r15
-    0x2d4799d: mov    esi,r14d
-    0x2d479a0: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2d479a5: mov    esi,0xfffffffe
-    0x2d479aa: mov    rdi,r15
-    0x2d479ad: mov    rdx,rbx
-    0x2d479b0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d479b5: jmp    2d4795c
-    0x2d479b7: lea    rsi,[rip+0x241320]        # 2f88cde <GameSummaryRepository_CurrentVersion+0x166e>
-    0x2d479be: jmp    2d479c7
-    0x2d479c0: lea    rsi,[rip+0x241323]        # 2f88cea <GameSummaryRepository_CurrentVersion+0x167a>
-    0x2d479c7: mov    rdi,r15
-    0x2d479ca: call   1f91d40 <lua_pushstring(lua_State*, char const*)@plt>
-    0x2d479cf: lea    rdx,[rip+0x219848]        # 2f6121e <Serialization::CurrentVersion+0x4e>
-    0x2d479d6: mov    esi,0xfffffffe
-    0x2d479db: mov    rdi,r15
-    0x2d479de: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d479e3: jmp    2d4795c
-    */
-    xp2::unimplemented(0x2d478a0);
+// Linux XP2 RVA 0x2d478a0
+int32_t IWorldBuilderPlayerManager::lGetStartPositionInfo(lua_State* L) {
+    using enum c6::initialization::StartType;
+    const auto info = startInfoAt(L);
+    if (info.type == empty) {
+        lua_pushnil(L);
+        return 1;
+    }
+    lua_createtable(L, 0, 2);
+    const char* name;
+    switch (info.type) {
+    case player: name = "Player"; break;
+    case leader: name = "Leader"; break;
+    case civilization: name = "Civilization"; break;
+    case random_major: name = "RandomMajor"; break;
+    case random_minor: name = "RandomMinor"; break;
+    default: return 1;
+    }
+    lua_pushstring(L, name);
+    lua_setfield(L, -2, "Type");
+    if (info.type != random_major && info.type != random_minor) {
+        lua_pushinteger(L, info.index);
+        lua_setfield(L, -2, name);
+    }
+    return 1;
 }
 
-// XP2 pending 0x2d479f0
-int32_t IWorldBuilderPlayerManager::lGetStartPositionPlayer(lua_State * L) {
-    /* XP2 assembly
-    0x2d479f0: push   rbp
-    0x2d479f1: push   r14
-    0x2d479f3: push   rbx
-    0x2d479f4: sub    rsp,0x10
-    0x2d479f8: mov    rbx,rdi
-    0x2d479fb: call   1eef550 <GameCore::Map::GetInstance()@plt>
-    0x2d47a00: mov    r14,rax
-    0x2d47a03: mov    rdi,rsp
-    0x2d47a06: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2d47a0b: mov    rdi,rbx
-    0x2d47a0e: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2d47a13: mov    ebp,0xffffffff
-    0x2d47a18: cmp    eax,0x2
-    0x2d47a1b: jl     2d47a79
-    0x2d47a1d: mov    rsi,rsp
-    0x2d47a20: lea    r8,[rsp+0xc]
-    0x2d47a25: mov    edx,0x2
-    0x2d47a2a: xor    ecx,ecx
-    0x2d47a2c: mov    rdi,rbx
-    0x2d47a2f: call   1eb6b70 <GameCore::Lua::IMapPlot::GetPlotLocation(lua_State*, GameCore::PlotCoord*, int, int, int*)@plt>
-    0x2d47a34: test   al,al
-    0x2d47a36: je     2d47a79
-    0x2d47a38: mov    rsi,rsp
-    0x2d47a3b: mov    rdi,r14
-    0x2d47a3e: call   1e95500 <GameCore::Map::IInstance::IsPlot(GameCore::PlotCoord const&) const@plt>
-    0x2d47a43: test   al,al
-    0x2d47a45: je     2d47a79
-    0x2d47a47: mov    rdi,r14
-    0x2d47a4a: call   1ec1cd0 <GameCore::Map::Instance::GetStartPositioner() const@plt>
-    0x2d47a4f: mov    rbp,rax
-    0x2d47a52: mov    rsi,rsp
-    0x2d47a55: mov    rdi,r14
-    0x2d47a58: call   1ebe460 <GameCore::Map::IInstance::GetPlotIndex(GameCore::PlotCoord const&) const@plt>
-    0x2d47a5d: mov    rdi,rbp
-    0x2d47a60: mov    esi,eax
-    0x2d47a62: call   1f124a0 <GameCore::Map::StartPositioner::GetStartPosInfo(int) const@plt>
-    0x2d47a67: mov    rcx,rax
-    0x2d47a6a: shr    rcx,0x20
-    0x2d47a6e: cmp    eax,0x1
-    0x2d47a71: mov    ebp,0xffffffff
-    0x2d47a76: cmove  ebp,ecx
-    0x2d47a79: mov    rdi,rbx
-    0x2d47a7c: mov    esi,ebp
-    0x2d47a7e: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2d47a83: mov    eax,0x1
-    0x2d47a88: add    rsp,0x10
-    0x2d47a8c: pop    rbx
-    0x2d47a8d: pop    r14
-    0x2d47a8f: pop    rbp
-    0x2d47a90: ret
-    */
-    xp2::unimplemented(0x2d479f0);
+// Linux XP2 RVA 0x2d479f0
+int32_t IWorldBuilderPlayerManager::lGetStartPositionPlayer(lua_State* L) {
+    const auto info = startInfoAt(L);
+    lua_pushinteger(L, info.type == c6::initialization::StartType::player ? info.index : -1);
+    return 1;
 }
 
 } // namespace GameCore::Lua

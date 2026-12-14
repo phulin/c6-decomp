@@ -18,7 +18,6 @@ public:
     UnitID(const GameCore::Player::UnitID &);
     // XP2 declaration 0x21a7700
     GameCore::Player::UnitID & operator=(const GameCore::Player::UnitID &);
-    // XP2 declaration 0x2d48240
     void Set(const GameCore::Player::ComponentID & kSource);
 };
 

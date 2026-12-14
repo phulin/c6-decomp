@@ -23,5 +23,3 @@
 // XP2 test 0x2d47740 IWorldBuilderPlayerManager::lGetMaxPlayers
 // XP2 test 0x2d47760 IWorldBuilderPlayerManager::lPlayerHasTech
 // XP2 test 0x2d47800 IWorldBuilderPlayerManager::lPlayerHasCivic
-// XP2 test 0x2d478a0 IWorldBuilderPlayerManager::lGetStartPositionInfo
-// XP2 test 0x2d479f0 IWorldBuilderPlayerManager::lGetStartPositionPlayer

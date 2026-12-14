@@ -75,7 +75,7 @@ struct SlotValues {
 
     std::string description, short_description, display_name, nickname, level_name;
     std::optional<std::string> agenda_name, starting_era_name;
-    Hash agenda = 0, color = none;
+    Hash agenda = 0, color = 0;
     plot_yield::PropertyMap variants{}; // Retain additional keys from the player record.
 };
 
@@ -146,15 +146,11 @@ private:
 public:
     // XP2 declaration 0x28eae80
     void UnInitialize();
-    // XP2 declaration 0x28eb2f0
     const char * GetCivilizationLevelTypeName() const;
     // XP2 declaration 0x28ebf40
     const char * GetAgendaTypeName() const;
-    // XP2 declaration 0x28ebf60
     void SetStartingEraTypeName(const char * pszTypeName);
-    // XP2 declaration 0x28ec020
     GameCore::PlayerColorTypes GetColor() const;
-    // XP2 declaration 0x28ec0b0
     const char * GetStartingEraTypeName(bool bReturnUnresolvedTypes) const;
     // XP2 declaration 0x28ec240
     bool IsAI() const;
@@ -399,15 +395,10 @@ public:
     // XP2 declaration 0x28e4730
     // DWARF: GameCore::Configuration::Game::Instance::MapType * DisconnectValues();
     ::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> * DisconnectValues();
-    // XP2 declaration 0x28e4750
     const char * GetRuleSet() const;
-    // XP2 declaration 0x28e4770
     void SetRuleSet(const char * pszRuleset);
-    // XP2 declaration 0x28e4850
     GameCore::TurnTimerTypes GetTurnTimerType() const;
-    // XP2 declaration 0x28e4d20
     bool IsLAN() const;
-    // XP2 declaration 0x28e4e60
     GameCore::Configuration::GameModeTypes GetGameMode() const;
     // XP2 declaration 0x28e4f50
     unsigned int GetAvailablePlayerCount() const;
@@ -432,9 +423,9 @@ public:
     // XP2 declaration 0x28e57e0
     // DWARF: std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > > GetEnabledMods() const;
     std::vector<std::pair<const char *, const char *>> GetEnabledMods() const;
-    // XP2 declaration 0x2c7e600
     // DWARF: const GameCore::Configuration::Game::Instance::MapType & GetRootValues() const;
-    const ::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> & GetRootValues() const;
+    const ConfigurationRoot& GetRootValues() const;
+    [[nodiscard]] const plot_yield::PropertyMap* GameVariants() const;
 };
 
 std::istream& operator>>(std::istream&, Slot&);

@@ -5,6 +5,7 @@
 #include "c6/geometry.hpp"
 
 namespace Lua::Details {
+void Push(lua_State* L, const c6::PlotCoord& location);
 bool Get(lua_State* L, GameCore::Player::ComponentID* out, int index);
 }
 

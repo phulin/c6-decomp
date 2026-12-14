@@ -9,11 +9,9 @@ class IMapConfiguration : public GameCore::Lua::StaticInstance<GameCore::Lua::IM
 public:
     // Linux XP2 RVA 0x2cc5b40
     static const char* GetInstanceName() { return "MapConfiguration"; }
-    // XP2 declaration 0x2cc5b50
     static const GameCore::Configuration::Map::Instance * GetInstance(lua_State *, int);
     static void RegisterMembers(lua_State * L);
 protected:
-    // XP2 declaration 0x2cc5b90
     static int32_t lGetValue(lua_State * L);
 };
 

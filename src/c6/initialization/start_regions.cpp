@@ -703,68 +703,19 @@ void StartRegions::Destruct() {
     ::xp2::unimplemented(0x2d0cf00);
 }
 
-// XP2 pending 0x2d0f550
-GameCore::Map::StartPosInfo StartRegions::GetStartPosInfo(int iPlot) const {
-    /* XP2 assembly
-    0x2d0f550: push   rbx
-    0x2d0f551: sub    rsp,0x20
-    0x2d0f555: mov    rbx,rdi
-    0x2d0f558: mov    DWORD PTR [rsp+0xc],esi
-    0x2d0f55c: add    rbx,0x70
-    0x2d0f560: lea    rsi,[rsp+0xc]
-    0x2d0f565: mov    rdi,rbx
-    0x2d0f568: call   1e80120 <eastl::rbtree<int, eastl::pair<int const, GameCore::Map::StartPosInfo>, eastl::less<int>, eastl::allocator, eastl::use_first<eastl::pair<int const, GameCore::Map::StartPosInfo> >, true, true>::find(int const&) const@plt>
-    0x2d0f56d: mov    QWORD PTR [rsp+0x10],rax
-    0x2d0f572: mov    rdi,rbx
-    0x2d0f575: call   1e97ab0 <eastl::rbtree<int, eastl::pair<int const, GameCore::Map::StartPosInfo>, eastl::less<int>, eastl::allocator, eastl::use_first<eastl::pair<int const, GameCore::Map::StartPosInfo> >, true, true>::end() const@plt>
-    0x2d0f57a: mov    QWORD PTR [rsp+0x18],rax
-    0x2d0f57f: lea    rdi,[rsp+0x10]
-    0x2d0f584: lea    rsi,[rsp+0x18]
-    0x2d0f589: call   1f0dc80 <bool eastl::operator!=<eastl::pair<int const, GameCore::Map::StartPosInfo>, eastl::pair<int const, GameCore::Map::StartPosInfo> const*, eastl::pair<int const, GameCore::Map::StartPosInfo> const&>(eastl::rbtree_iterator<eastl::pair<int const, GameCore::Map::StartPosInfo>, eastl::pair<int const, GameCore::Map::StartPosInfo> const*, eastl::pair<int const, GameCore::Map::StartPosInfo> const&> const&, eastl::rbtree_iterator<eastl::pair<int const, GameCore::Map::StartPosInfo>, eastl::pair<int const, GameCore::Map::StartPosInfo> const*, eastl::pair<int const, GameCore::Map::StartPosInfo> const&> const&)@plt>
-    0x2d0f58e: test   al,al
-    0x2d0f590: je     2d0f5a2
-    0x2d0f592: lea    rdi,[rsp+0x10]
-    0x2d0f597: call   1f32050 <eastl::rbtree_iterator<eastl::pair<int const, GameCore::Map::StartPosInfo>, eastl::pair<int const, GameCore::Map::StartPosInfo> const*, eastl::pair<int const, GameCore::Map::StartPosInfo> const&>::operator->() const@plt>
-    0x2d0f59c: mov    rax,QWORD PTR [rax+0x4]
-    0x2d0f5a0: jmp    2d0f5a7
-    0x2d0f5a2: call   1fac340 <GameCore::Map::StartPosInfo::None()@plt>
-    0x2d0f5a7: add    rsp,0x20
-    0x2d0f5ab: pop    rbx
-    0x2d0f5ac: ret
-    */
-    ::xp2::unimplemented(0x2d0f550);
+// Linux XP2 RVA 0x2d0f550
+StartPosInfo StartRegions::GetStartPosInfo(int plot) const {
+    const auto& starts = game.starts.positions;
+    const auto found = starts.find(plot);
+    return found == starts.end() ? StartPositions::None() : found->second;
 }
 
-// XP2 pending 0x2d0f5b0
-GameCore::Map::StartPosType StartRegions::GetStartPosType(int iPlot) const {
-    /* XP2 assembly
-    0x2d0f5b0: push   rbx
-    0x2d0f5b1: sub    rsp,0x20
-    0x2d0f5b5: mov    rbx,rdi
-    0x2d0f5b8: mov    DWORD PTR [rsp+0xc],esi
-    0x2d0f5bc: add    rbx,0x70
-    0x2d0f5c0: lea    rsi,[rsp+0xc]
-    0x2d0f5c5: mov    rdi,rbx
-    0x2d0f5c8: call   1e80120 <eastl::rbtree<int, eastl::pair<int const, GameCore::Map::StartPosInfo>, eastl::less<int>, eastl::allocator, eastl::use_first<eastl::pair<int const, GameCore::Map::StartPosInfo> >, true, true>::find(int const&) const@plt>
-    0x2d0f5cd: mov    QWORD PTR [rsp+0x10],rax
-    0x2d0f5d2: mov    rdi,rbx
-    0x2d0f5d5: call   1e97ab0 <eastl::rbtree<int, eastl::pair<int const, GameCore::Map::StartPosInfo>, eastl::less<int>, eastl::allocator, eastl::use_first<eastl::pair<int const, GameCore::Map::StartPosInfo> >, true, true>::end() const@plt>
-    0x2d0f5da: mov    QWORD PTR [rsp+0x18],rax
-    0x2d0f5df: lea    rdi,[rsp+0x10]
-    0x2d0f5e4: lea    rsi,[rsp+0x18]
-    0x2d0f5e9: call   1f0dc80 <bool eastl::operator!=<eastl::pair<int const, GameCore::Map::StartPosInfo>, eastl::pair<int const, GameCore::Map::StartPosInfo> const*, eastl::pair<int const, GameCore::Map::StartPosInfo> const&>(eastl::rbtree_iterator<eastl::pair<int const, GameCore::Map::StartPosInfo>, eastl::pair<int const, GameCore::Map::StartPosInfo> const*, eastl::pair<int const, GameCore::Map::StartPosInfo> const&> const&, eastl::rbtree_iterator<eastl::pair<int const, GameCore::Map::StartPosInfo>, eastl::pair<int const, GameCore::Map::StartPosInfo> const*, eastl::pair<int const, GameCore::Map::StartPosInfo> const&> const&)@plt>
-    0x2d0f5ee: mov    ecx,eax
-    0x2d0f5f0: xor    eax,eax
-    0x2d0f5f2: test   cl,cl
-    0x2d0f5f4: je     2d0f603
-    0x2d0f5f6: lea    rdi,[rsp+0x10]
-    0x2d0f5fb: call   1f32050 <eastl::rbtree_iterator<eastl::pair<int const, GameCore::Map::StartPosInfo>, eastl::pair<int const, GameCore::Map::StartPosInfo> const*, eastl::pair<int const, GameCore::Map::StartPosInfo> const&>::operator->() const@plt>
-    0x2d0f600: mov    eax,DWORD PTR [rax+0x4]
-    0x2d0f603: add    rsp,0x20
-    0x2d0f607: pop    rbx
-    0x2d0f608: ret
-    */
-    ::xp2::unimplemented(0x2d0f5b0);
+// Linux XP2 RVA 0x2d0f5b0
+GameCore::Map::StartPosType StartRegions::GetStartPosType(int plot) const {
+    const auto& starts = game.starts.positions;
+    const auto found = starts.find(plot);
+    return found == starts.end() ? GameCore::Map::StartPosType{}
+                                    : static_cast<GameCore::Map::StartPosType>(found->second.type);
 }
 
 // XP2 pending 0x2d0f750

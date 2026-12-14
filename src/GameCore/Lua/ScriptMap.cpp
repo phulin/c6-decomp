@@ -1,6 +1,8 @@
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IMap.hpp"
+#include "GameCore/Lua/IFreeCities.hpp"
+#include "c6/npc.hpp"
 #include "GameCore/Lua/IMapAreaBuilder.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Lua/IMapResourceBuilder.hpp"
@@ -161,6 +163,13 @@ int IMap::lGetLandResourceCount(lua_State* L) {
 // Lua entry for 0x2cc36f0
 int IMap::lGetFeatureCount(lua_State* L) {
     return pushInt(L, bindings(L).map.GetFeatureCount(numberOrHash(L, 1).value_or(-1)));
+}
+
+// Linux XP2 RVA 0x2cb2480
+int32_t IFreeCities::lGetPlot(lua_State* L) {
+    const auto& location = GetInstance(L, 1)->GetLocation();
+    const auto* plot = bindings(L).map.world.grid.GetPlot(location);
+    return plot ? pushPlot(L, plot) : 0;
 }
 
 // Lua entry for 0x2cc3730

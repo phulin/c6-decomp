@@ -31,8 +31,7 @@ struct StartPositions {
     void SetStartPosition(Id plot, Civilization);
 
 public:
-    // XP2 declaration 0x2d134e0
-    static GameCore::Map::StartPosInfo None();
+    static StartPosInfo None();
     // XP2 declaration 0x2d14250
     static void Construct();
 };

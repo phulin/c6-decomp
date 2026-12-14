@@ -140,9 +140,7 @@ struct StartRegions {
 public:
     // XP2 declaration 0x2d0cf00
     void Destruct();
-    // XP2 declaration 0x2d0f550
-    GameCore::Map::StartPosInfo GetStartPosInfo(int iPlot) const;
-    // XP2 declaration 0x2d0f5b0
+    StartPosInfo GetStartPosInfo(int iPlot) const;
     GameCore::Map::StartPosType GetStartPosType(int iPlot) const;
     // XP2 declaration 0x2d0f750
     bool RestoreVisualState();

@@ -5,6 +5,17 @@
 #include <cmath>
 #include <cstring>
 
+namespace Lua::Details {
+// Linux XP2 RVA 0x2ce75d0
+void Push(lua_State* L, const c6::PlotCoord& location) {
+    lua_createtable(L, 0, 2);
+    lua_pushinteger(L, location.x);
+    lua_setfield(L, -2, "x");
+    lua_pushinteger(L, location.y);
+    lua_setfield(L, -2, "y");
+}
+} // namespace Lua::Details
+
 namespace GameCore::Lua::Utility {
 namespace {
 

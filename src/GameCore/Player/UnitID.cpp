@@ -58,26 +58,10 @@ GameCore::Player::UnitID & UnitID::operator=(const GameCore::Player::UnitID &) {
     xp2::unimplemented(0x21a7700);
 }
 
-// XP2 pending 0x2d48240
-void UnitID::Set(const GameCore::Player::ComponentID & kSource) {
-    /* XP2 assembly
-    0x2d48240: push   r14
-    0x2d48242: push   rbx
-    0x2d48243: push   rax
-    0x2d48244: mov    rbx,rsi
-    0x2d48247: mov    r14,rdi
-    0x2d4824a: mov    rdi,rbx
-    0x2d4824d: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
-    0x2d48252: mov    WORD PTR [r14],ax
-    0x2d48256: mov    rdi,rbx
-    0x2d48259: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x2d4825e: mov    DWORD PTR [r14+0x4],eax
-    0x2d48262: add    rsp,0x8
-    0x2d48266: pop    rbx
-    0x2d48267: pop    r14
-    0x2d48269: ret
-    */
-    xp2::unimplemented(0x2d48240);
+// Linux XP2 RVA 0x2d48240
+void UnitID::Set(const GameCore::Player::ComponentID& source) {
+    SetOwner(source.GetOwner());
+    SetID(source.GetID());
 }
 
 } // namespace GameCore::Player

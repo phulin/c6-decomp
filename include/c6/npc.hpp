@@ -716,13 +716,9 @@ public:
     bool StartRetaliationBehaviorTree(GameCore::PlayerTypes target);
     // XP2 declaration 0x29507b0
     void Destruct();
-    // XP2 declaration 0x2cb2630
-    const GameCore::PlotCoord & GetLocation() const;
-    // XP2 declaration 0x2cb2690
+    const PlotCoord& GetLocation() const;
     int GetIndex() const;
-    // XP2 declaration 0x2cb26a0
     int GetX() const;
-    // XP2 declaration 0x2cb26b0
     int GetY() const;
 };
 

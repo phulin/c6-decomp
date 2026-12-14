@@ -57,9 +57,7 @@ protected:
     static int32_t lPlayerHasTech(lua_State * L);
     // XP2 declaration 0x2d47800
     static int32_t lPlayerHasCivic(lua_State * L);
-    // XP2 declaration 0x2d478a0
     static int32_t lGetStartPositionInfo(lua_State * L);
-    // XP2 declaration 0x2d479f0
     static int32_t lGetStartPositionPlayer(lua_State * L);
 public:
     // Linux XP2 RVA 0x2d47aa0

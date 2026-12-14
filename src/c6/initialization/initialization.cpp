@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <codecvt>
+#include <cctype>
 #include <locale>
 #include <stdexcept>
 #include <sstream>
@@ -276,7 +277,6 @@ bool flag(const plot_yield::Property& v) {
 
 void decode_slot(Slot& slot, Properties values) {
     slot.EditValues() = SlotValues{};
-    slot.color = 0;
     slot.variants = std::move(values);
     if (slot.variants.empty()) return;
     const auto field = [&](const char* key) { return lookup(slot.variants, key); };
@@ -2038,93 +2038,44 @@ void Configuration::Construct(::xp2::Type<"GameCore::Configuration::Game::Instan
     ::xp2::unimplemented(0x28e4730);
 }
 
-// XP2 pending 0x28e4750
-const char * Configuration::GetRuleSet() const {
-    /* XP2 assembly
-    0x28e4750: push   rax
-    0x28e4751: mov    rdi,QWORD PTR [rdi+0x88]
-    0x28e4758: mov    rax,QWORD PTR [rdi]
-    0x28e475b: mov    rcx,QWORD PTR [rip+0x122a46e]        # 3b0ebd0 <GameCore::Configuration::Game::Key_RuleSet-0xf4ff8>
-    0x28e4762: mov    esi,DWORD PTR [rcx]
-    0x28e4764: call   QWORD PTR [rax+0x70]
-    0x28e4767: mov    rdi,rax
-    0x28e476a: pop    rax
-    0x28e476b: jmp    1f73750 <Data::TypedVariant::operator char const*() const@plt>
-    */
-    ::xp2::unimplemented(0x28e4750);
+const plot_yield::PropertyMap* Configuration::GameVariants() const {
+    return GetRootValues().values.GetVariant(MakeHash("GAME_ROOT")).AsMap();
 }
 
-// XP2 pending 0x28e4770
-void Configuration::SetRuleSet(const char * pszRuleset) {
-    /* XP2 assembly
-    0x28e4770: mov    rax,rsi
-    0x28e4773: mov    rdi,QWORD PTR [rdi+0x88]
-    0x28e477a: test   rax,rax
-    0x28e477d: je     28e4797
-    0x28e477f: mov    rcx,QWORD PTR [rdi]
-    0x28e4782: mov    rcx,QWORD PTR [rcx+0xb8]
-    0x28e4789: mov    rdx,QWORD PTR [rip+0x122a440]        # 3b0ebd0 <GameCore::Configuration::Game::Key_RuleSet-0xf4ff8>
-    0x28e4790: mov    esi,DWORD PTR [rdx]
-    0x28e4792: mov    rdx,rax
-    0x28e4795: jmp    rcx
-    0x28e4797: mov    rax,QWORD PTR [rdi]
-    0x28e479a: mov    rax,QWORD PTR [rax+0x148]
-    0x28e47a1: mov    rcx,QWORD PTR [rip+0x122a428]        # 3b0ebd0 <GameCore::Configuration::Game::Key_RuleSet-0xf4ff8>
-    0x28e47a8: mov    esi,DWORD PTR [rcx]
-    0x28e47aa: jmp    rax
-    */
-    ::xp2::unimplemented(0x28e4770);
+// Linux XP2 RVA 0x28e4750
+const char* Configuration::GetRuleSet() const {
+    const auto* values = GameVariants();
+    return values ? values->GetVariant(MakeHash("RULESET")).AsString() : nullptr;
 }
 
-// XP2 pending 0x28e4850
+// Linux XP2 RVA 0x28e4770
+void Configuration::SetRuleSet(const char* ruleset) {
+    const auto key = MakeHash("RULESET");
+    if (!ruleset && !GameVariants()) return;
+    auto& child = EditRootValues().values[MakeHash("GAME_ROOT")];
+    if (!child.AsMap()) {
+        child.type = 10;
+        child.entries = std::make_shared<plot_yield::PropertyMap>();
+    }
+    if (ruleset) child.entries->SetVariant(key, ruleset);
+    else child.entries->RemoveVariant(key);
+}
+
+// Linux XP2 RVA 0x28e4850
 GameCore::TurnTimerTypes Configuration::GetTurnTimerType() const {
-    /* XP2 assembly
-    0x28e4850: push   rax
-    0x28e4851: mov    rdi,QWORD PTR [rdi+0x88]
-    0x28e4858: mov    rax,QWORD PTR [rdi]
-    0x28e485b: mov    rcx,QWORD PTR [rip+0x123191e]        # 3b16180 <GameCore::Configuration::Game::Key_TurnTimerType-0xeda5c>
-    0x28e4862: mov    esi,DWORD PTR [rcx]
-    0x28e4864: call   QWORD PTR [rax+0x70]
-    0x28e4867: mov    rdi,rax
-    0x28e486a: pop    rax
-    0x28e486b: jmp    1f8f990 <Data::TypedVariant::operator int() const@plt>
-    */
-    ::xp2::unimplemented(0x28e4850);
+    const auto* values = GameVariants();
+    return static_cast<GameCore::TurnTimerTypes>(
+        values ? values->GetVariant(MakeHash("TURN_TIMER_TYPE")).AsInt() : 0);
 }
 
-// XP2 pending 0x28e4d20
+// Linux XP2 RVA 0x28e4d20
 bool Configuration::IsLAN() const {
-    /* XP2 assembly
-    0x28e4d20: push   rax
-    0x28e4d21: mov    rdi,QWORD PTR [rdi+0x88]
-    0x28e4d28: mov    rax,QWORD PTR [rdi]
-    0x28e4d2b: mov    rcx,QWORD PTR [rip+0x1239e06]        # 3b1eb38 <GameCore::Configuration::Game::Key_GameMode-0xe50c8>
-    0x28e4d32: mov    esi,DWORD PTR [rcx]
-    0x28e4d34: call   QWORD PTR [rax+0x70]
-    0x28e4d37: mov    rdi,rax
-    0x28e4d3a: call   1ed79b0 <Data::TypedVariant::operator unsigned int() const@plt>
-    0x28e4d3f: cmp    eax,0x138409a
-    0x28e4d44: sete   al
-    0x28e4d47: pop    rcx
-    0x28e4d48: ret
-    */
-    ::xp2::unimplemented(0x28e4d20);
+    return GetGameValues().game_mode == 0x0138409a;
 }
 
-// XP2 pending 0x28e4e60
+// Linux XP2 RVA 0x28e4e60
 GameCore::Configuration::GameModeTypes Configuration::GetGameMode() const {
-    /* XP2 assembly
-    0x28e4e60: push   rax
-    0x28e4e61: mov    rdi,QWORD PTR [rdi+0x88]
-    0x28e4e68: mov    rax,QWORD PTR [rdi]
-    0x28e4e6b: mov    rcx,QWORD PTR [rip+0x1239cc6]        # 3b1eb38 <GameCore::Configuration::Game::Key_GameMode-0xe50c8>
-    0x28e4e72: mov    esi,DWORD PTR [rcx]
-    0x28e4e74: call   QWORD PTR [rax+0x70]
-    0x28e4e77: mov    rdi,rax
-    0x28e4e7a: pop    rax
-    0x28e4e7b: jmp    1f8f990 <Data::TypedVariant::operator int() const@plt>
-    */
-    ::xp2::unimplemented(0x28e4e60);
+    return static_cast<GameCore::Configuration::GameModeTypes>(GetGameValues().game_mode);
 }
 
 // XP2 pending 0x28e4f50
@@ -2648,13 +2599,9 @@ std::vector<std::pair<const char *, const char *>> Configuration::GetEnabledMods
     ::xp2::unimplemented(0x28e57e0);
 }
 
-// XP2 pending 0x2c7e600
-const ::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> & Configuration::GetRootValues() const {
-    /* XP2 assembly
-    0x2c7e600: mov    rax,QWORD PTR [rdi+0x80]
-    0x2c7e607: ret
-    */
-    ::xp2::unimplemented(0x2c7e600);
+// Linux XP2 RVA 0x2c7e600
+const ConfigurationRoot& Configuration::GetRootValues() const {
+    return *root_;
 }
 
 } // namespace c6::initialization
@@ -2742,20 +2689,9 @@ void Slot::UnInitialize() {
     ::xp2::unimplemented(0x28eae80);
 }
 
-// XP2 pending 0x28eb2f0
-const char * Slot::GetCivilizationLevelTypeName() const {
-    /* XP2 assembly
-    0x28eb2f0: push   rax
-    0x28eb2f1: mov    rdi,QWORD PTR [rdi+0x10]
-    0x28eb2f5: mov    rax,QWORD PTR [rdi]
-    0x28eb2f8: mov    rcx,QWORD PTR [rip+0x122d8a1]        # 3b18ba0 <GameCore::Configuration::Player::Key_CivilizationLevelTypeName-0xec258>
-    0x28eb2ff: mov    esi,DWORD PTR [rcx]
-    0x28eb301: call   QWORD PTR [rax+0x70]
-    0x28eb304: mov    rdi,rax
-    0x28eb307: pop    rax
-    0x28eb308: jmp    1f73750 <Data::TypedVariant::operator char const*() const@plt>
-    */
-    ::xp2::unimplemented(0x28eb2f0);
+// Linux XP2 RVA 0x28eb2f0
+const char* Slot::GetCivilizationLevelTypeName() const {
+    return level_name.empty() ? nullptr : level_name.c_str();
 }
 
 // XP2 pending 0x28ebf40
@@ -2774,109 +2710,32 @@ const char * Slot::GetAgendaTypeName() const {
     ::xp2::unimplemented(0x28ebf40);
 }
 
-// XP2 pending 0x28ebf60
-void Slot::SetStartingEraTypeName(const char * pszTypeName) {
-    /* XP2 assembly
-    0x28ebf60: push   r14
-    0x28ebf62: push   rbx
-    0x28ebf63: push   rax
-    0x28ebf64: mov    rbx,rsi
-    0x28ebf67: mov    r14,rdi
-    0x28ebf6a: test   rbx,rbx
-    0x28ebf6d: je     28ebfa3
-    0x28ebf6f: cmp    BYTE PTR [rbx],0x0
-    0x28ebf72: je     28ebfa3
-    0x28ebf74: lea    rdi,[rip+0x639dff]        # 2f25d7a <GameCore::Configuration::Game::CurrentVersion+0x49e>
-    0x28ebf7b: mov    rsi,rbx
-    0x28ebf7e: call   1e80620 <Platform::_stricmp(char const*, char const*)@plt>
-    0x28ebf83: mov    rdi,QWORD PTR [r14+0x10]
-    0x28ebf87: test   eax,eax
-    0x28ebf89: je     28ebfca
-    0x28ebf8b: mov    rax,QWORD PTR [rdi]
-    0x28ebf8e: mov    rax,QWORD PTR [rax+0xb8]
-    0x28ebf95: mov    rcx,QWORD PTR [rip+0x121f2ac]        # 3b0b248 <GameCore::Configuration::Player::Key_StartingEraTypeName-0xf9bc0>
-    0x28ebf9c: mov    esi,DWORD PTR [rcx]
-    0x28ebf9e: mov    rdx,rbx
-    0x28ebfa1: jmp    28ebfc1
-    0x28ebfa3: mov    rdi,QWORD PTR [r14+0x10]
-    0x28ebfa7: mov    rax,QWORD PTR [rdi]
-    0x28ebfaa: mov    rax,QWORD PTR [rax+0xb8]
-    0x28ebfb1: mov    rcx,QWORD PTR [rip+0x121f290]        # 3b0b248 <GameCore::Configuration::Player::Key_StartingEraTypeName-0xf9bc0>
-    0x28ebfb8: mov    esi,DWORD PTR [rcx]
-    0x28ebfba: lea    rdx,[rip+0x510d91]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x28ebfc1: add    rsp,0x8
-    0x28ebfc5: pop    rbx
-    0x28ebfc6: pop    r14
-    0x28ebfc8: jmp    rax
-    0x28ebfca: mov    rax,QWORD PTR [rdi]
-    0x28ebfcd: mov    rax,QWORD PTR [rax+0x148]
-    0x28ebfd4: mov    rcx,QWORD PTR [rip+0x121f26d]        # 3b0b248 <GameCore::Configuration::Player::Key_StartingEraTypeName-0xf9bc0>
-    0x28ebfdb: mov    esi,DWORD PTR [rcx]
-    0x28ebfdd: add    rsp,0x8
-    0x28ebfe1: pop    rbx
-    0x28ebfe2: pop    r14
-    0x28ebfe4: jmp    rax
-    */
-    ::xp2::unimplemented(0x28ebf60);
+// Linux XP2 RVA 0x28ebf60
+void Slot::SetStartingEraTypeName(const char* name) {
+    const auto key = MakeHash("STARTING_ERA_TYPE_NAME");
+    if (name && std::ranges::equal(std::string_view(name), std::string_view("UNDEFINED"),
+                                   [](unsigned char a, char b) { return std::toupper(a) == b; })) {
+        variants.RemoveVariant(key);
+        starting_era_name.reset();
+        era = 0;
+    } else {
+        starting_era_name = name ? name : "";
+        variants.SetVariant(key, starting_era_name->c_str());
+    }
 }
 
-// XP2 pending 0x28ec020
+// Linux XP2 RVA 0x28ec020
 GameCore::PlayerColorTypes Slot::GetColor() const {
-    /* XP2 assembly
-    0x28ec020: push   rax
-    0x28ec021: mov    rdi,QWORD PTR [rdi+0x10]
-    0x28ec025: mov    rax,QWORD PTR [rdi]
-    0x28ec028: mov    rcx,QWORD PTR [rip+0x121fe31]        # 3b0be60 <GameCore::Configuration::Player::Key_PlayerColorType-0xf8fac>
-    0x28ec02f: mov    esi,DWORD PTR [rcx]
-    0x28ec031: call   QWORD PTR [rax+0x68]
-    0x28ec034: test   rax,rax
-    0x28ec037: je     28ec042
-    0x28ec039: mov    rdi,rax
-    0x28ec03c: pop    rax
-    0x28ec03d: jmp    1f8f990 <Data::TypedVariant::operator int() const@plt>
-    0x28ec042: xor    eax,eax
-    0x28ec044: pop    rcx
-    0x28ec045: ret
-    */
-    ::xp2::unimplemented(0x28ec020);
+    return static_cast<GameCore::PlayerColorTypes>(color);
 }
 
-// XP2 pending 0x28ec0b0
-const char * Slot::GetStartingEraTypeName(bool bReturnUnresolvedTypes) const {
-    /* XP2 assembly
-    0x28ec0b0: push   rax
-    0x28ec0b1: mov    rdi,QWORD PTR [rdi+0x10]
-    0x28ec0b5: mov    rax,QWORD PTR [rdi]
-    0x28ec0b8: mov    rcx,QWORD PTR [rip+0x121f189]        # 3b0b248 <GameCore::Configuration::Player::Key_StartingEraTypeName-0xf9bc0>
-    0x28ec0bf: test   esi,esi
-    0x28ec0c1: je     28ec0ed
-    0x28ec0c3: mov    esi,DWORD PTR [rcx]
-    0x28ec0c5: call   QWORD PTR [rax+0x68]
-    0x28ec0c8: test   rax,rax
-    0x28ec0cb: je     28ec0fb
-    0x28ec0cd: mov    rdi,rax
-    0x28ec0d0: call   1f9cda0 <char const* Data::TypedVariant::GetAs<char>() const@plt>
-    0x28ec0d5: test   rax,rax
-    0x28ec0d8: je     28ec104
-    0x28ec0da: cmp    BYTE PTR [rax],0x0
-    0x28ec0dd: lea    rcx,[rip+0x652259]        # 2f3e33d <typeinfo name for GameCore::Message::Slot<GameCore::Game::Fallout::Manager, void, GameCore::Map::Instance*>(GameCore::Game::Fallout::Manager*, void (GameCore::Game::Fallout::Manager::*)(GameCore::Map::Instance*))::{lambda(GameCore::Map::Instance*)#1}+0x327d>
-    0x28ec0e4: cmovne rcx,rax
-    0x28ec0e8: mov    rax,rcx
-    0x28ec0eb: pop    rcx
-    0x28ec0ec: ret
-    0x28ec0ed: mov    esi,DWORD PTR [rcx]
-    0x28ec0ef: call   QWORD PTR [rax+0x70]
-    0x28ec0f2: mov    rdi,rax
-    0x28ec0f5: pop    rax
-    0x28ec0f6: jmp    1f73750 <Data::TypedVariant::operator char const*() const@plt>
-    0x28ec0fb: lea    rax,[rip+0x639c78]        # 2f25d7a <GameCore::Configuration::Game::CurrentVersion+0x49e>
-    0x28ec102: pop    rcx
-    0x28ec103: ret
-    0x28ec104: lea    rax,[rip+0x652232]        # 2f3e33d <typeinfo name for GameCore::Message::Slot<GameCore::Game::Fallout::Manager, void, GameCore::Map::Instance*>(GameCore::Game::Fallout::Manager*, void (GameCore::Game::Fallout::Manager::*)(GameCore::Map::Instance*))::{lambda(GameCore::Map::Instance*)#1}+0x327d>
-    0x28ec10b: pop    rcx
-    0x28ec10c: ret
-    */
-    ::xp2::unimplemented(0x28ec0b0);
+// Linux XP2 RVA 0x28ec0b0
+const char* Slot::GetStartingEraTypeName(bool unresolved) const {
+    if (!starting_era_name) {
+        if (!unresolved) return nullptr;
+        return variants.contains(MakeHash("STARTING_ERA_TYPE_NAME")) ? "DEFAULT" : "UNDEFINED";
+    }
+    return unresolved && starting_era_name->empty() ? "DEFAULT" : starting_era_name->c_str();
 }
 
 // XP2 pending 0x28ec240
